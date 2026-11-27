@@ -400,6 +400,13 @@ button:focus-visible {
   background: var(--navy-0);
 }
 
+.role-head {
+  padding-top: 10px;
+  font-size: 0.85em;
+  letter-spacing: 0.14em;
+  color: var(--ochre-3);
+}
+
 .slot .offers {
   padding: 0 8px;
 }

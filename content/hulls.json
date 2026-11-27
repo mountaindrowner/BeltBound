@@ -35,7 +35,9 @@
       "description": "Inherited Union Works survey-miner. Slow, forgiving and easy to keep running.",
       "spriteByModule": {
         "module.utility.cargo-rack": "ship.kestrel.standard"
-      }
+      },
+      "role": "common",
+      "class": "S"
     },
     {
       "id": "hull.vela.needle",
@@ -69,7 +71,9 @@
           "id": "utility-2",
           "type": "utility"
         }
-      ]
+      ],
+      "role": "military",
+      "class": "S"
     },
     {
       "id": "hull.ragline.jackal",
@@ -111,7 +115,9 @@
           "id": "utility-3",
           "type": "utility"
         }
-      ]
+      ],
+      "role": "raider",
+      "class": "M"
     }
   ]
 }

@@ -24,6 +24,8 @@ const hullSchema = z.strictObject({
   id: id('hull'),
   name: z.string().min(1),
   manufacturer: z.string().regex(/^[a-z-]+$/),
+  role: z.enum(['common', 'industrial', 'raider', 'military']),
+  class: z.enum(['S', 'M', 'H']),
   sprite: z.string().min(1),
   price: quantity,
   description: z.string().min(1),
@@ -70,7 +72,7 @@ const sectorSchema = z.strictObject({
       sockets: z.array(z.strictObject({ x: z.number().int(), y: z.number().int() })).min(1).max(24),
     }),
   ).default([]),
-  threat: z.strictObject({ enemy: id('enemy'), firstDelaySeconds: z.number().int().min(0), intervalSeconds: z.number().int().min(30), safeRadius: z.number().positive(), spawnDistance: z.number().positive() }).nullable().default(null),
+  threat: z.strictObject({ enemies: z.array(id('enemy')).min(1), firstDelaySeconds: z.number().int().min(0), intervalSeconds: z.number().int().min(30), safeRadius: z.number().positive(), spawnDistance: z.number().positive() }).nullable().default(null),
   contacts: z.array(z.strictObject({ id: id('contact'), name: z.string().min(1), sprite: z.string().min(1), x: z.number(), y: z.number(), heading: z.number(), collisionRadius: z.number().positive(), talkRadius: z.number().positive(), dialogue: id('dialogue') })),
   fixedAsteroids: z.array(z.strictObject({ kind: z.enum(['small', 'medium', 'large']), x: z.number(), y: z.number(), resource: id('resource'), yield: z.number().int().min(1) })),
   field: z.strictObject({ count: quantity, clearRadius: z.number().min(0), yieldMin: z.number().int().min(1), yieldMax: z.number().int().min(1), resources: z.array(z.strictObject({ resource: id('resource'), weight: z.number().int().min(1) })).min(1) }),
@@ -190,7 +192,7 @@ export function loadContent(raw: RawContent): Content {
       for (const m of station.moduleShop) if (!modules.has(m)) errors.push(`${station.id}: shop lists unknown ${m}`);
       for (const h of station.hangar) if (!hulls.has(h)) errors.push(`${station.id}: hangar lists unknown ${h}`);
     }
-    if (sector.threat && !enemies.has(sector.threat.enemy)) errors.push(`${sector.id}: threat uses unknown ${sector.threat.enemy}`);
+    for (const e of sector.threat?.enemies ?? []) if (!enemies.has(e)) errors.push(`${sector.id}: threat uses unknown ${e}`);
     for (const site of sector.claimSites) for (const b of Object.keys(site.starterGrants)) if (!buildings.has(b)) errors.push(`${site.id}: starter kit lists unknown ${b}`);
     for (const c of sector.contacts) if (!dialogues.has(c.dialogue)) errors.push(`${c.id}: unknown ${c.dialogue}`);
     for (const a of sector.fixedAsteroids) if (!resources.has(a.resource)) errors.push(`${sector.id}: fixed asteroid uses unknown ${a.resource}`);

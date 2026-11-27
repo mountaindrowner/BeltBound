@@ -1,5 +1,6 @@
 import type { Game } from '../application/game.ts';
 import { selectColony, selectDialogue, selectHangar, selectTrade, selectWorkshop } from '../application/selectors.ts';
+import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
 import { el, h } from './dom.ts';
 
 export interface MenuActions {
@@ -27,6 +28,7 @@ export class Panels {
   private readonly notify: (text: string) => void;
   private open: Open = { kind: 'none' };
   private pressing = false;
+  private hangarFilter: HullRole | 'all' = 'all';
 
   constructor(game: Game, menu: MenuActions, notify: (text: string) => void) {
     this.game = game;
@@ -249,13 +251,26 @@ export class Panels {
     }
     yours.append(yourRows);
     const sale = h('div', { class: 'slot' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, 'FOR SALE'), h('div', { class: 'sub' }, 'Hulls come empty: fit them from your locker or the Workshop.'))));
+    const ROLE_LABEL: Record<HullRole | 'all', string> = { all: 'All', common: 'Common', industrial: 'Industrial', raider: 'Raider', military: 'Military' };
+    const chips = h('div', { class: 'jobs', role: 'toolbar', 'aria-label': 'Filter hulls by role' });
+    for (const r of ['all', ...HULL_ROLES] as const) {
+      const n = r === 'all' ? view.forSale.length : view.forSale.filter((f) => f.role === r).length;
+      chips.append(h('button', { type: 'button', 'aria-pressed': String(this.hangarFilter === r), 'data-filter': r, disabled: n === 0, click: () => { this.hangarFilter = r; this.render(); } }, `${ROLE_LABEL[r]} ${n}`));
+    }
+    sale.append(h('div', { class: 'row' }, chips));
     const saleRows = h('div', { class: 'offers' });
+    let lastRole: HullRole | null = null;
     for (const f of view.forSale) {
+      if (this.hangarFilter !== 'all' && f.role !== this.hangarFilter) continue;
+      if (f.role !== lastRole) {
+        saleRows.append(h('div', { class: 'row role-head' }, ROLE_LABEL[f.role].toUpperCase()));
+        lastRole = f.role;
+      }
       saleRows.append(
         h(
           'div',
           { class: 'row' },
-          h('div', { class: 'grow' }, h('div', {}, `${f.name} · ${maker(f.manufacturer)}`), h('div', { class: 'sub' }, f.description), h('div', { class: 'sub' }, f.summary), h('div', { class: f.blocked ? 'sub warn' : 'sub good' }, f.blocked ?? `${f.price.toLocaleString('en-US')} Cr`)),
+          h('div', { class: 'grow' }, h('div', {}, `${f.name} · ${maker(f.manufacturer)} · ${f.className}`), h('div', { class: 'sub' }, f.description), h('div', { class: 'sub' }, f.summary), h('div', { class: f.blocked ? 'sub warn' : 'sub good' }, f.blocked ?? `${f.price.toLocaleString('en-US')} Cr`)),
           h('button', { type: 'button', class: 'primary', disabled: f.blocked !== null, 'data-buy-hull': f.hull, click: () => this.run(game.dispatch({ type: 'BuyHull', hull: f.hull })) }, `Buy · −${f.price.toLocaleString('en-US')}`),
         ),
       );

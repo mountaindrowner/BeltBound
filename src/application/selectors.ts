@@ -2,7 +2,7 @@ import { batchTicks, buildingCost, hasUnits, machineStatus, powerReport, storage
 import { droneCapacity } from '../domain/drones.ts';
 import { enemyIntent } from '../domain/combat.ts';
 import { checkFit, colonyInReach, distanceToAsteroidSurface, miningBlocker, miningBlockerText, sectorOf } from '../domain/commands.ts';
-import type { Content, ModuleDef } from '../domain/content-types.ts';
+import type { Content, HullRole, ModuleDef } from '../domain/content-types.ts';
 import { quoteBuy, quoteSell } from '../domain/market.ts';
 import { cargoUsed, type DroneTask, type GameState } from '../domain/state.ts';
 import { evaluateFit, shipStats, type ShipStats } from '../domain/stats.ts';
@@ -503,6 +503,8 @@ export interface OwnedShipView {
 
 export interface HullOffer {
   readonly hull: string;
+  readonly role: HullRole;
+  readonly className: string;
   readonly name: string;
   readonly manufacturer: string;
   readonly description: string;
@@ -515,6 +517,8 @@ export interface HangarView {
   readonly owned: readonly OwnedShipView[];
   readonly forSale: readonly HullOffer[];
 }
+
+const CLASS_NAMES = { S: 'Small', M: 'Medium', H: 'Heavy' } as const;
 
 function hullSummary(content: Content, hullId: string): string {
   const h = content.hulls.get(hullId)!;
@@ -540,10 +544,11 @@ export function selectHangar(content: Content, state: GameState): HangarView | n
       return { id: sh.id, name: sh.name, hull: sh.hullId, hullName: h.name, manufacturer: h.manufacturer, active: false, summary: hullSummary(content, sh.hullId), condition: `Hull ${Math.ceil(sh.hull / 1000)}/${st.hullMax} · ${fitted.length ? fitted.join(', ') : 'nothing fitted'}`, blocked };
     }),
   ];
-  const forSale = station.hangar.map((id): HullOffer => {
+  const order = { common: 0, industrial: 1, raider: 2, military: 3 } as const;
+  const forSale = [...station.hangar].sort((a, b) => order[content.hulls.get(a)!.role] - order[content.hulls.get(b)!.role] || content.hulls.get(a)!.price - content.hulls.get(b)!.price).map((id): HullOffer => {
     const h = content.hulls.get(id)!;
     const blocked = state.hangar.length + 1 >= 6 ? 'Your hangar is full' : h.price > state.credits ? `Needs ${h.price.toLocaleString('en-US')} Cr` : null;
-    return { hull: id, name: h.name, manufacturer: h.manufacturer, description: h.description, summary: hullSummary(content, id), price: h.price, blocked };
+    return { hull: id, role: h.role, className: CLASS_NAMES[h.class], name: h.name, manufacturer: h.manufacturer, description: h.description, summary: hullSummary(content, id), price: h.price, blocked };
   });
   return { owned, forSale };
 }

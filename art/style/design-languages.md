@@ -11,6 +11,25 @@ Why each culture's ships look the way they do, and the rules that keep them reco
 - No language may borrow another's signature shape. If two hulls could swap makers unnoticed, one is wrong.
 - Species are not monocultures: these are *engineering traditions*. Anyone can fly anything.
 
+## The Reach Standard Frame (mass-produced human ships)
+
+Most ships in the Reach are not bespoke. Union Works and Vela Dynamics sell most of their civilian hulls built from one standardized parts catalogue, and you should be able to tell at 1x that a Pipit, a Burro and a Mule come from the same factories, the way trucks from one maker share cabs, wheels and badges. Every common and industrial Union/Vela hull uses these parts unchanged unless its role demands otherwise:
+
+| Part | Standard form | Notes |
+|---|---|---|
+| Cockpit pod | a 2×2 `coolant-teal` glass cluster in a 1-px `steel` collar, set into a darker `steel` tone-0 recess | the same pod on a courier and on a 100-px excavator: on big hulls it reads tiny, which sells the scale |
+| Thruster bell | the Kestrel's thruster (`art/recipes/kits/union-thruster-s.json`): 6 px wide, ochre band, dark bell | large hulls use two or more of them side by side, never a bigger bespoke bell |
+| Cargo cage | 6×6 steel frame holding 2×2 ochre crates (see `kit.union.cargo-rack`) | freighters show their capacity as a count of cages |
+| Hazard band | alternating `industrial-ochre` 3 / `space-navy` 1, 1 px tall, across the hull's widest structural member | Union only; Vela uses a single thin `coolant-teal` line instead |
+| Registration lamp | one `hazard-red` tone-3 pixel at the port wingtip or outrigger | every standard hull, so traffic is lit the same way |
+| Grid | hull lengths and widths are multiples of 4 px; structural blocks snap to a 4-px grid | big ships read as assembled from standard sections |
+
+**Classes** (masterplan §07.2): small 24–48 px long, medium 48–72, heavy 72–112. Role reads from mass distribution: couriers are long and thin with engines dominant; haulers are mostly cages; miners carry their tools forward of the cockpit; escorts put weapons forward and armour on the flanks.
+
+**Raider rule.** Red Wake raiders and scavenger gangs fly standard frames they stole and cut up. Keep at least one standard part recognisable (a standard cockpit pod, a standard thruster) so the theft is legible, then break the symmetry with welded-on salvage, a mismatched engine and `ragline-rust` patching. The Red Wake mark is three `hazard-red` chevrons pointing aft; scavengers have no mark, only patches.
+
+**Industrial rule.** Industrial hulls are heavy and blunt: tools and intakes forward, processing or cargo amidships, a bank of standard thrusters aft. Alien industrial makers (Klykk, Glubbi, Tessel) keep their own language below, scaled up, and do not use the human standard parts.
+
 ## The traditions
 
 Each entry: the idea behind the ships → silhouette grammar → materials (palette ramps) → signature details → engines and plume → never.

@@ -158,7 +158,9 @@
         }
       ],
       "threat": {
-        "enemy": "enemy.red-wake.skirmisher",
+        "enemies": [
+          "enemy.red-wake.skirmisher"
+        ],
         "firstDelaySeconds": 240,
         "intervalSeconds": 480,
         "safeRadius": 230,

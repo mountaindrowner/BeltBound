@@ -100,7 +100,8 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
   // Spawning: only once onboarding is over, out in open space, away from the station's guns.
   const tutorialDone = s.tutorial.step >= content.tutorialSteps.length - 1;
   if (threat && encounter.enemy === null && encounter.nextSpawnTick !== null && s.tick >= encounter.nextSpawnTick && s.dockedAt === null && tutorialDone && !inSafeZone(sector, s.ship.x, s.ship.y)) {
-    const def = content.enemies.get(threat.enemy)!;
+    // Pirate types take turns, so the first is always the gentlest of the list.
+    const def = content.enemies.get(threat.enemies[(encounter.nextEnemy - 1) % threat.enemies.length]!)!;
     const enemy = spawnEnemy(content, sector, s, def);
     encounter = { ...encounter, enemy, nextEnemy: encounter.nextEnemy + 1, nextSpawnTick: null };
     events.push({ type: 'EnemySpawned', enemy: enemy.id, def: def.id });
@@ -120,7 +121,7 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
     const uy = dy / dist;
     let mode = enemy.mode;
     if (mode !== 'flee' && (s.dockedAt !== null || inSafeZone(sector, s.ship.x, s.ship.y))) mode = 'flee';
-    if (mode !== 'flee' && enemy.hull * 100 < def.hull * 1000 * def.fleeBelowPercent) mode = 'flee';
+    if (mode !== 'flee' && def.fleeBelowPercent > 0 && enemy.hull * 100 < def.hull * 1000 * def.fleeBelowPercent) mode = 'flee';
     if (mode === 'approach' && dist <= def.weapon.range * 0.85) mode = 'attack';
     if (mode === 'attack' && dist > def.weapon.range * 1.4) mode = 'approach';
 
@@ -170,7 +171,7 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
         events.push({ type: 'TargetChanged', target: null });
       }
     } else if (mode === 'flee' && range > LEAVE_DISTANCE) {
-      events.push({ type: 'EnemyLeft', enemy: enemy.id, reason: enemy.hull * 100 < def.hull * 1000 * def.fleeBelowPercent ? 'fled' : 'broke-off' });
+      events.push({ type: 'EnemyLeft', enemy: enemy.id, reason: def.fleeBelowPercent > 0 && enemy.hull * 100 < def.hull * 1000 * def.fleeBelowPercent ? 'fled' : 'broke-off' });
       encounter = { ...encounter, enemy: null, nextSpawnTick: s.tick + threat!.intervalSeconds * SIM_HZ };
       combat = { ...combat, firing: false };
       if (s.target === enemy.id) {

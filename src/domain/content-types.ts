@@ -15,6 +15,8 @@ export interface ResourceDef {
 }
 
 export type SlotType = 'mining' | 'weapon' | 'utility';
+export type HullRole = 'common' | 'industrial' | 'raider' | 'military';
+export const HULL_ROLES: readonly HullRole[] = ['common', 'industrial', 'raider', 'military'];
 
 export interface WeaponDef {
   /** Nominal sustained damage per second. */
@@ -47,6 +49,10 @@ export interface HullDef {
   readonly sprite: string;
   readonly collisionRadius: number;
   readonly manufacturer: string;
+  /** Catalogue grouping: everyday ships, heavy industry, pirate hulls, warships. */
+  readonly role: HullRole;
+  /** Size class (masterplan §07.2): S 24–48 px long, M 48–72, H 72–112. */
+  readonly class: 'S' | 'M' | 'H';
   readonly price: number;
   readonly description: string;
   /** Composite sprites shown when a given module is fitted (e.g. the Kestrel's cargo rack). */
@@ -154,7 +160,8 @@ export interface EnemyDef {
 
 /** Roaming pirates in a sector: who, how soon after a claim, how often, and where it is safe. */
 export interface ThreatDef {
-  readonly enemy: string;
+  /** Pirate types that take turns, in order. */
+  readonly enemies: readonly string[];
   readonly firstDelaySeconds: number;
   readonly intervalSeconds: number;
   /** Around each station: pirates neither spawn nor follow you in here. */

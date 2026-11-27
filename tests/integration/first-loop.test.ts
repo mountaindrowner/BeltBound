@@ -47,7 +47,7 @@ describe('content', () => {
     const bad = {
       resources: { resources: [{ id: 'resource.a', name: 'A', referencePrice: 5, hardnessPermille: 1000, protected: false, kind: 'raw', asteroidSprite: 'asteroid.ferrite' }] },
       modules: { modules: [] },
-      hulls: { hulls: [{ id: 'hull.x.y', name: 'Y', manufacturer: 'm', sprite: 's', price: 1, description: 'd', collisionRadius: 5, base: { cargo: 1, power: 1, hull: 10, shield: 0, speed: 100 }, slots: [{ id: 'mining-1', type: 'mining' }] }] },
+      hulls: { hulls: [{ id: 'hull.x.y', name: 'Y', manufacturer: 'm', role: 'common', class: 'S', sprite: 's', price: 1, description: 'd', collisionRadius: 5, base: { cargo: 1, power: 1, hull: 10, shield: 0, speed: 100 }, slots: [{ id: 'mining-1', type: 'mining' }] }] },
       sectors: { sectors: [] },
       dialogues: [{ id: 'dialogue.d', start: 'a', nodes: { a: { speaker: 'S', text: 't', choices: [{ id: 'c', text: 't', next: 'missing', effects: [] }] }, orphan: { speaker: 'S', text: 't', choices: [{ id: 'c', text: 't', next: 'a', effects: [] }] } } }],
       buildings: { buildings: [] },
