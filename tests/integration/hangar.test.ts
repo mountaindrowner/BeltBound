@@ -110,7 +110,8 @@ describe('hangar view and saves', () => {
     let s = docked(6000);
     let view = selectHangar(content, s)!;
     expect(view.owned.map((o) => [o.name, o.active])).toEqual([['Kestrel', true]]);
-    expect(view.forSale.map((f) => [f.hull, f.blocked])).toEqual([[NEEDLE, null], [JACKAL, 'Needs 14,000 Cr']]);
+    // Grouped by role (common, industrial, raider, military), then by price.
+    expect(view.forSale.map((f) => [f.hull, f.role, f.blocked])).toEqual([[JACKAL, 'raider', 'Needs 14,000 Cr'], [NEEDLE, 'military', null]]);
     s = must(content, s, { type: 'BuyHull', hull: NEEDLE });
     s = { ...s, cargo: { 'resource.ferrite-ore': 30 } };
     view = selectHangar(content, s)!;
