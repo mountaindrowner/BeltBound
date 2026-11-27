@@ -1,7 +1,44 @@
 # Status
 
-**Phase:** M1 — five-minute loop.
-**State:** M1 engineering is complete and verified by automated tests and a scripted touch play-through in a browser. **The M1 gate is not passed**: it requires real newcomers on real devices, and nobody has played this build. M0's open items (device tests, native spike, portrait, owner art approval) are still open; the owner chose to continue building.
+**Phase:** M2 — first home vertical slice, part one of three.
+**State:** claim, building, power, refining and hauling are implemented and verified by automated tests and a scripted touch play-through. M2 is **not complete** (drones, combat, second ship, offline production outstanding) and **no human has played any build**; the M0 and M1 gates that need people and devices remain open.
+
+## 2026-11-27 — tickets M2-01, M2-02, M2-03 (+ part of M2-05)
+
+Goal: an end-to-end colony loop — claim a rock, build, power a refinery, turn ore into plates while away, haul and sell.
+
+Changes: `content/buildings.json`, `content/recipes.json`, claim site and processed goods in content; `src/domain/colony.ts`; commands `Claim`, `Build`, `SetRecipe`, `Transfer`; colony tick in `stepWorld`; three new tutorial steps; colony selectors with a single named bottleneck; colony panel; home-rock, building and lamp rendering; save schema 2 with v1 migration and fixture.
+
+### Verified
+
+Environment as before (Linux container, Node v22.23.5, headless Chromium). Working tree at the commit that adds this entry.
+
+| Command | Result |
+|---|---|
+| `npm run check` | repo ok (55 required paths); typecheck ok; lint ok; art ok (73 sprite recipes, 3 loadouts, 91 hashed outputs); game data ok (7 resources, 5 modules, 1 hull, 1 sector, 1 dialogue, 3 buildings, 3 recipes, 11 tutorial steps); **86/86 tests pass in 9 files** |
+| `npm run build` | ok |
+| `npm run test:e2e` | ok in 77 s |
+
+New tests cover: claim range, once-only binding and starter kit; free-then-paid building with credit and material costs; socket validation; 4 ore → 3 plates per 12 s with inputs reserved at batch start; no work and no reservation without power, exact resume when powered; build-order power allocation; storage limits with reserved inputs counted; cancel/switch returns exactly the reserved inputs and 20 start/cancel cycles mint nothing; production continues while docked or away and is identical after save/reload mid-batch; orders refused out of reach; hauling limits; plates out-earn the raw ore; tutorial claim → build → refine with the named bottleneck at each stage; a real schema-1 save loads, migrates, plays and re-saves as schema 2; v1 payloads mislabelled as v2 and future versions are rejected.
+
+Play-through additions (touch only): after first contact the script mined 16 more ore, tapped and flew to the big rock, CLAIM → MANAGE; the panel pointed at the starter kit; placed the refinery for 0 Cr and a solar array for exactly 300 Cr; unloaded; set plates; waited for the first real batch (3 plates); loaded them; left; reloaded the page and found the same two buildings, credits and progress.
+
+Screenshots looked at: `docs/testing/evidence/m1/11-colony-working.png`, `12-home-rock.png` (plus `03-mining.png`, `08-first-contact.png` from the same run).
+
+### Not verified / known gaps
+
+- No human play, no real device, CI never run, no clean-clone run for this commit (same blockers as below).
+- Buildings are hard to read against the rock at 1x, and the objective strip can cover them; the home rock sits in front of the ring giant.
+- Earning rates were not measured; a refinery roughly triples nothing yet — 4 ore (~50 Cr) become 3 plates (~60–75 Cr at Dock Nine's starting stock), so the first refinery's value is modest by design of the masterplan numbers.
+- No offline production; no drones, so every unit is hauled by hand.
+
+### Handoff
+
+Branch `claude/optimistic-newton-c2ems9`, clean after commit; nothing opened or changed on the remote besides the branch push. Next tasks: `docs/production/NEXT.md`.
+
+---
+
+# Earlier entries
 
 ## 2026-11-27 — tickets M1-01 … M1-08
 
@@ -66,8 +103,6 @@ Screenshots looked at: `docs/testing/evidence/m1/03-mining.png`, `05-workshop.pn
 - Next: `docs/production/NEXT.md` (M2). Defaults taken: `docs/production/DECISIONS.md`.
 
 ---
-
-# Earlier entries
 
 Note: the M0 screenshots referenced below (`docs/testing/evidence/m0/`) were removed when the M1 set replaced them; they remain in Git history.
 

@@ -1,0 +1,37 @@
+{
+  "id": "building.union.solar-array",
+  "assetVersion": 1,
+  "kind": "building",
+  "approval": "candidate",
+  "description": "Union Works solar array: two dark panel wings on a steel mast.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "species": "human",
+  "size": [16, 11],
+  "pivot": [8, 5],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
+    "Y": { "ramp": "industrial-ochre", "tone": 3, "shade": "flat" },
+    "P": { "ramp": "space-navy", "tone": 2, "shade": "flat" },
+    "p": { "ramp": "space-navy", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    "................",
+    ".PpPPpP..PpPPpP.",
+    ".PPPPPP..PPPPPP.",
+    ".PpPPpPSSPpPPpP.",
+    ".PPPPPPSSPPPPPP.",
+    ".PpPPpPSSPpPPpP.",
+    ".PPPPPP..PPPPPP.",
+    ".PpPPpP..PpPPpP.",
+    "......SSSS......",
+    "......SYYS......",
+    "................"
+  ],
+  "anchors": []
+}

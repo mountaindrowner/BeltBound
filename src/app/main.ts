@@ -18,7 +18,7 @@ import { Panels } from '../ui/panels.ts';
 const MIRROR_KEY = 'beltborn.settings.mirror-controls';
 const AUTOSAVE_TICKS = 30 * 30;
 /** Transactions that must be durable before anything else happens (masterplan §05.4). */
-const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed']);
+const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['Claimed', 'Built', 'RecipeSet', 'Transferred', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed']);
 
 function loadMirrorSetting(): boolean {
   try {
@@ -54,6 +54,7 @@ async function boot(): Promise<void> {
   let menuPaused = false;
   let saveNote = 'Not saved yet.';
   let reviewIndex = -1;
+  let liveCounter = 0;
 
   if (!webglAvailable()) {
     el('fatal').textContent = 'BELTBORN needs WebGL, which this browser or device does not provide.';
@@ -104,7 +105,14 @@ async function boot(): Promise<void> {
       action.kind === 'mine' ? game.dispatch({ type: 'StartMining' })
       : action.kind === 'stop' ? game.dispatch({ type: 'StopMining' })
       : action.kind === 'dock' ? game.dispatch({ type: 'Dock', station: target.id })
-      : game.dispatch({ type: 'Talk', contact: target.id });
+      : action.kind === 'claim' ? game.dispatch({ type: 'Claim', site: target.id })
+      : action.kind === 'talk' ? game.dispatch({ type: 'Talk', contact: target.id })
+      : null;
+    if (result === null) {
+      input.cancelAll();
+      panels.openColony();
+      return;
+    }
     if (!result.ok) hud.showToast(result.detail);
   };
   const hud = new Hud(
@@ -157,6 +165,7 @@ async function boot(): Promise<void> {
       if (e.type === 'MiningStopped' && reasons[e.reason]) hud.showToast(reasons[e.reason]!);
       if (e.type === 'Sold') hud.showToast(`Sold ${e.units} for ${e.credits} Cr`);
       if (e.type === 'ModuleInstalled') hud.showToast(`${content.modules.get(e.module)!.name} fitted`);
+      if (e.type === 'Claimed') hud.showToast('Claim registered. This rock is yours.');
     }
     if (panelChange) {
       input.cancelAll();
@@ -191,6 +200,7 @@ async function boot(): Promise<void> {
         input.takeActionRequest();
       }
       hud.setFlightVisible(panels.kind === 'none' || panels.kind === 'menu');
+      if (++liveCounter % 20 === 0) panels.refreshLive();
       hud.update(selectHud(content, game.state), selectTarget(content, game.state), input.stick, input.braking);
       document.body.dataset['tutorial'] = content.tutorialSteps[game.state.tutorial.step]!.id;
       if (!saving && game.state.tick - lastSavedTick >= AUTOSAVE_TICKS) save();

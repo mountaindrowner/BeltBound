@@ -1,4 +1,5 @@
-import type { Content, SectorDef } from './content-types.ts';
+import { addUnits, buildingCost, hasUnits, storageCapacity, storageUsed } from './colony.ts';
+import type { ClaimSiteDef, Content, SectorDef } from './content-types.ts';
 import { quoteBuy, quoteSell } from './market.ts';
 import { cargoUsed, fail, isQuantity, MAX_CREDITS, ok, type GameEvent, type GameState, type Result } from './state.ts';
 import { evaluateFit, shipStats } from './stats.ts';
@@ -18,7 +19,11 @@ export type Command =
   | { readonly id: string; readonly type: 'Uninstall'; readonly slot: string; readonly expectedFitVersion: number }
   | { readonly id: string; readonly type: 'Talk'; readonly contact: string }
   | { readonly id: string; readonly type: 'ResolveChoice'; readonly dialogue: string; readonly node: string; readonly choice: string }
-  | { readonly id: string; readonly type: 'SkipTutorial' };
+  | { readonly id: string; readonly type: 'SkipTutorial' }
+  | { readonly id: string; readonly type: 'Claim'; readonly site: string }
+  | { readonly id: string; readonly type: 'Build'; readonly def: string; readonly socket: number }
+  | { readonly id: string; readonly type: 'SetRecipe'; readonly building: string; readonly recipe: string | null }
+  | { readonly id: string; readonly type: 'Transfer'; readonly resource: string; readonly units: number; readonly direction: 'to-colony' | 'to-ship' };
 
 export interface Outcome {
   readonly state: GameState;
@@ -39,6 +44,14 @@ export function distanceToAsteroidSurface(state: GameState, asteroidId: string):
   const a = state.asteroids.find((x) => x.id === asteroidId);
   if (!a) return null;
   return Math.hypot(state.ship.x - a.x, state.ship.y - a.y) - a.radius;
+}
+
+/** The claim site the ship is close enough to manage, if it is the player's colony. */
+export function colonyInReach(content: Content, state: GameState): ClaimSiteDef | null {
+  if (state.colony === null || state.dockedAt !== null) return null;
+  const site = sectorOf(content, state).claimSites.find((s) => s.id === state.colony!.site);
+  if (!site) return null;
+  return Math.hypot(state.ship.x - site.x, state.ship.y - site.y) <= site.manageRadius ? site : null;
 }
 
 /** Why mining cannot start/continue right now, or null if it can. */
@@ -88,7 +101,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
   switch (command.type) {
     case 'SelectTarget': {
       if (command.target !== null) {
-        const exists = state.asteroids.some((a) => a.id === command.target && a.remaining > 0) || sector.stations.some((s) => s.id === command.target) || sector.contacts.some((c) => c.id === command.target);
+        const exists = state.asteroids.some((a) => a.id === command.target && a.remaining > 0) || sector.stations.some((s) => s.id === command.target) || sector.contacts.some((c) => c.id === command.target) || sector.claimSites.some((c) => c.id === command.target);
         if (!exists) return fail('unknown-target', `nothing to select: ${String(command.target)}`);
       }
       if (command.target === state.target) return done(state);
@@ -280,6 +293,82 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         next = { ...next, dialogue: { id: dialogue.id, node: choice.next } };
       }
       return done(next, ...events);
+    }
+
+    case 'Claim': {
+      if (state.dockedAt !== null) return fail('docked', 'undock first');
+      const site = sector.claimSites.find((s) => s.id === command.site);
+      if (!site) return fail('unknown-site', `no claim site ${command.site}`);
+      if (state.colony !== null) return fail('already-claimed', state.colony.site === site.id ? 'this rock is already yours' : 'your transponder is already bound to another claim');
+      if (Math.hypot(state.ship.x - site.x, state.ship.y - site.y) > site.manageRadius) return fail('out-of-range', 'fly closer to claim');
+      const next: GameState = { ...state, colony: { site: site.id, buildings: [], storage: {}, grants: { ...site.starterGrants }, nextBuilding: 1 } };
+      return done(setFlag(next, 'did.claim'), { type: 'Claimed', site: site.id });
+    }
+
+    case 'Build': {
+      const site = colonyInReach(content, state);
+      const colony = state.colony;
+      if (!colony) return fail('no-colony', 'claim a rock first');
+      if (!site) return fail('out-of-range', 'fly to your rock to build');
+      const def = content.buildings.get(command.def);
+      if (!def) return fail('unknown-building', `no building ${command.def}`);
+      if (!Number.isInteger(command.socket) || command.socket < 0 || command.socket >= site.sockets.length) return fail('bad-socket', 'no such socket');
+      if (colony.buildings.some((b) => b.socket === command.socket)) return fail('socket-occupied', 'that socket is already built on');
+      const cost = buildingCost(def, colony);
+      if (cost.credits > state.credits) return fail('insufficient-credits', `needs ${cost.credits} Cr`);
+      if (!hasUnits(colony.storage, cost.materials)) return fail('insufficient-materials', 'the colony storage lacks the materials');
+      const id = `building.instance.${colony.nextBuilding}`;
+      const grants = cost.free ? addUnits(colony.grants, { [def.id]: 1 }, -1) : colony.grants;
+      const next: GameState = {
+        ...state,
+        credits: state.credits - cost.credits,
+        colony: {
+          ...colony,
+          grants,
+          storage: addUnits(colony.storage, cost.materials, -1),
+          buildings: [...colony.buildings, { id, def: def.id, socket: command.socket, recipe: null, reserved: null, progress: 0 }],
+          nextBuilding: colony.nextBuilding + 1,
+        },
+      };
+      return done(next, { type: 'Built', building: id, def: def.id, socket: command.socket });
+    }
+
+    case 'SetRecipe': {
+      const colony = state.colony;
+      if (!colony) return fail('no-colony', 'claim a rock first');
+      if (!colonyInReach(content, state)) return fail('out-of-range', 'fly to your rock to give orders');
+      const building = colony.buildings.find((b) => b.id === command.building);
+      if (!building) return fail('unknown-building', 'no such building');
+      const machine = content.buildings.get(building.def)!.machine;
+      if (machine === null) return fail('not-a-machine', 'that building does not run recipes');
+      if (command.recipe !== null) {
+        const recipe = content.recipes.get(command.recipe);
+        if (!recipe || recipe.machine !== machine) return fail('wrong-recipe', 'that machine cannot run this recipe');
+      }
+      if (command.recipe === building.recipe) return done(state);
+      // Changing or clearing the order cancels the batch in progress and returns its reserved inputs.
+      // Reserved inputs already count against capacity, so there is always room to put them back.
+      const storage = building.reserved ? addUnits(colony.storage, building.reserved, 1) : colony.storage;
+      const buildings = colony.buildings.map((b) => (b.id === building.id ? { ...b, recipe: command.recipe, reserved: null, progress: 0 } : b));
+      return done({ ...state, colony: { ...colony, storage, buildings } }, { type: 'RecipeSet', building: building.id, recipe: command.recipe });
+    }
+
+    case 'Transfer': {
+      const colony = state.colony;
+      if (!colony) return fail('no-colony', 'claim a rock first');
+      if (!colonyInReach(content, state)) return fail('out-of-range', 'fly to your rock to move cargo');
+      if (!isQuantity(command.units) || command.units === 0) return fail('bad-quantity', 'choose a whole number of units');
+      if (!content.resources.has(command.resource)) return fail('unknown-resource', `no resource ${command.resource}`);
+      if (command.direction === 'to-colony') {
+        if ((state.cargo[command.resource] ?? 0) < command.units) return fail('insufficient-cargo', 'you do not hold that many units');
+        if (storageUsed(colony) + command.units > storageCapacity(content, colony)) return fail('storage-full', 'colony storage is full');
+        const next: GameState = { ...state, cargo: addUnits(state.cargo, { [command.resource]: command.units }, -1), colony: { ...colony, storage: addUnits(colony.storage, { [command.resource]: command.units }, 1) } };
+        return done(next, { type: 'Transferred', resource: command.resource, units: command.units, direction: 'to-colony' });
+      }
+      if ((colony.storage[command.resource] ?? 0) < command.units) return fail('insufficient-storage', 'the colony does not hold that many units');
+      if (cargoUsed(state.cargo) + command.units > shipStats(content, state).cargoCapacity) return fail('cargo-full', 'not enough cargo space');
+      const next: GameState = { ...state, cargo: addUnits(state.cargo, { [command.resource]: command.units }, 1), colony: { ...colony, storage: addUnits(colony.storage, { [command.resource]: command.units }, -1) } };
+      return done(next, { type: 'Transferred', resource: command.resource, units: command.units, direction: 'to-ship' });
     }
 
     case 'SkipTutorial': {

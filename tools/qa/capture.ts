@@ -239,15 +239,55 @@ try {
     await page.waitForSelector('#panel', { state: 'hidden' });
     s = await player.state();
     check(s.credits === 900 + quoted - 450 + 150, 'Brrk deposit should add exactly 150 Cr');
-    check((await tutorial()) === 'free', `tutorial should be finished, got ${await tutorial()}`);
-    await player.shot('09-free-flight.png');
-    const loopSeconds = Math.round(s.tick / 30);
-    log.push(`loop finished in ${loopSeconds} s of game time (scripted pilot, not a human)`);
+    check((await tutorial()) === 'claim', `tutorial should move on to the claim, got ${await tutorial()}`);
+    await player.shot('09-after-contact.png');
+    log.push(`first loop finished in ${Math.round(s.tick / 30)} s of game time (scripted pilot, not a human)`);
+
+    // ---------- First home: mine a load, claim the rock, build, refine ----------
+    await player.flyTo(60, 110, 30);
+    await player.tapWorld(rock.x, rock.y);
+    await player.flyTo(rock.x, rock.y, rock.radius + 45);
+    await page.locator('#btn-action').tap();
+    await page.waitForFunction(() => Number(document.body.dataset['cargo']) >= 16, undefined, { timeout: 20_000 });
+    await page.locator('#btn-action').tap(); // STOP
+    await player.flyTo(250, -120, 30);
+    await player.tapWorld(330, -215); // the visible lower part of the big rock
+    s = await player.state();
+    check(s.target === 'site.anchor.first-claim', 'tapping the big rock did not select the claim site');
+    await player.flyTo(330, -250, 105);
+    await player.shot('10-unclaimed-rock.png');
+    check(((await page.locator('#btn-action').textContent()) ?? '') === 'CLAIM', 'context action should be CLAIM');
+    await page.locator('#btn-action').tap();
+    await page.waitForFunction(() => document.body.dataset['tutorial'] === 'build');
+    check(((await page.locator('#btn-action').textContent()) ?? '') === 'MANAGE', 'context action should become MANAGE');
+    await page.locator('#btn-action').tap();
+    await page.waitForSelector('#colony-bottleneck');
+    check(((await page.locator('#colony-bottleneck').textContent()) ?? '').includes('starter kit'), 'colony should point at the starter kit first');
+    const creditsBeforeBuild = (await player.state()).credits;
+    await page.locator('button[data-build="building.industry.refinery"]').tap();
+    await page.locator('button[data-build="building.power.solar-array"]').tap();
+    await page.waitForFunction(() => document.body.dataset['tutorial'] === 'refine');
+    check((await player.state()).credits === creditsBeforeBuild - 300, 'starter refinery should be free and the solar array exactly 300 Cr');
+    await page.locator('#btn-unload-all').tap();
+    await page.waitForFunction(() => Number(document.body.dataset['cargo']) === 0);
+    await page.locator('button[data-recipe="recipe.ferrite-plates"]').tap();
+    await page.waitForTimeout(1500);
+    await player.shot('11-colony-working.png');
+    await page.waitForFunction(() => document.body.dataset['tutorial'] === 'free', undefined, { timeout: 25_000 });
+    const withPlates = (await player.state()) as Probe & { colony: { storage: Record<string, number>; buildings: unknown[] } };
+    check((withPlates.colony.storage['resource.ferrite-plates'] ?? 0) >= 3, 'the first batch should have produced 3 plates');
+    await page.locator('button[data-load="resource.ferrite-plates"]').tap();
+    await page.waitForFunction(() => Number(document.body.dataset['cargo']) >= 3);
+    await page.locator('#btn-colony-close').tap();
+    await page.waitForSelector('#panel', { state: 'hidden' });
+    await page.waitForTimeout(300);
+    await player.shot('12-home-rock.png');
+    log.push('claimed the rock, placed the free refinery, built a solar array, refined ore into plates and loaded them');
 
     // Save, kill the page, reopen: everything must come back exactly once.
     await page.locator('#btn-pause').tap();
     await page.waitForSelector('#btn-resume');
-    await player.shot('10-menu.png');
+    await player.shot('13-menu.png');
     await page.waitForFunction(() => document.body.dataset['saved'] !== undefined && document.body.dataset['saved'] !== 'failed');
     const before = await player.state();
     await page.close();
@@ -257,9 +297,10 @@ try {
     check(JSON.stringify(after.fit) === JSON.stringify(before.fit) && JSON.stringify(after.modules) === JSON.stringify(before.modules), 'fit or owned modules changed across reload');
     check(after.tutorial.step === before.tutorial.step && after.flags['brrk.helped-free'] === true, 'story progress lost across reload');
     check(after.asteroids[0]!.remaining === before.asteroids[0]!.remaining, 'asteroid yield changed across reload');
+    check(JSON.stringify((after as unknown as { colony: { buildings: { def: string }[] } }).colony.buildings.map((b) => b.def)) === JSON.stringify(['building.industry.refinery', 'building.power.solar-array']), 'colony buildings lost across reload');
     check(((await again.page.locator('#cargo').textContent()) ?? '').includes('/70'), 'reloaded HUD should still show a 70-unit hold');
-    await again.player.shot('11-after-reload.png');
-    log.push('reload restored credits, fit, story flags and asteroid yields');
+    await again.player.shot('14-after-reload.png');
+    log.push('reload restored credits, fit, story flags, asteroid yields and the colony');
 
     // Lifecycle: a hidden tab pauses and a HUD button never steers.
     const t0 = (await again.player.state()).ship;

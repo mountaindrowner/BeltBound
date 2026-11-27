@@ -1,5 +1,5 @@
 import type { Game } from '../application/game.ts';
-import { selectDialogue, selectTrade, selectWorkshop } from '../application/selectors.ts';
+import { selectColony, selectDialogue, selectTrade, selectWorkshop } from '../application/selectors.ts';
 import { el, h } from './dom.ts';
 
 export interface MenuActions {
@@ -10,7 +10,7 @@ export interface MenuActions {
   readonly onClose: () => void;
 }
 
-type Open = { kind: 'none' } | { kind: 'station'; tab: 'trade' | 'workshop' } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean };
+type Open = { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: 'trade' | 'workshop' } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean };
 
 /**
  * Modal DOM panels. Every button dispatches a real command through the Game
@@ -23,11 +23,20 @@ export class Panels {
   private readonly menu: MenuActions;
   private readonly notify: (text: string) => void;
   private open: Open = { kind: 'none' };
+  private pressing = false;
 
   constructor(game: Game, menu: MenuActions, notify: (text: string) => void) {
     this.game = game;
     this.menu = menu;
     this.notify = notify;
+    this.root.addEventListener('pointerdown', () => {
+      this.pressing = true;
+    });
+    for (const type of ['pointerup', 'pointercancel', 'pointerleave'] as const) {
+      this.root.addEventListener(type, () => {
+        this.pressing = false;
+      });
+    }
   }
 
   get isOpen(): boolean {
@@ -43,12 +52,24 @@ export class Panels {
     const state = this.game.state;
     if (state.dialogue !== null) this.open = { kind: 'dialogue' };
     else if (this.open.kind === 'dialogue') this.open = { kind: 'none' };
-    if (this.open.kind !== 'menu' && this.open.kind !== 'dialogue') {
+    if (this.open.kind === 'colony' && selectColony(this.game.content, state)?.inReach !== true) this.open = { kind: 'none' };
+    if (this.open.kind !== 'menu' && this.open.kind !== 'dialogue' && this.open.kind !== 'colony') {
       if (state.dockedAt !== null) {
         if (this.open.kind !== 'station') this.open = { kind: 'station', tab: 'trade' };
       } else if (this.open.kind === 'station') this.open = { kind: 'none' };
     }
     this.render();
+  }
+
+  openColony(): void {
+    this.open = { kind: 'colony' };
+    this.render();
+  }
+
+  /** Live panels (colony progress) are redrawn periodically while open. */
+  refreshLive(): void {
+    // Never swap buttons out from under a finger that is already down.
+    if (this.open.kind === 'colony' && !this.pressing) this.render();
   }
 
   openMenu(): void {
@@ -58,6 +79,11 @@ export class Panels {
 
   /** Back behaviour: close the top-most thing. Returns true if something closed. */
   back(): boolean {
+    if (this.open.kind === 'colony') {
+      this.open = { kind: 'none' };
+      this.sync();
+      return true;
+    }
     if (this.open.kind === 'menu') {
       this.open = { kind: 'none' };
       this.menu.onClose();
@@ -81,6 +107,7 @@ export class Panels {
     if (this.open.kind === 'station') this.root.append(this.station(this.open.tab));
     else if (this.open.kind === 'dialogue') this.root.append(this.dialogue());
     else if (this.open.kind === 'menu') this.root.append(this.menuSheet(this.open.confirmNew));
+    else if (this.open.kind === 'colony') this.root.append(this.colony());
     const body = this.root.querySelector('.body');
     if (body) body.scrollTop = scroll;
   }
@@ -193,6 +220,87 @@ export class Panels {
       body.append(h('div', { class: 'slot' }, head, offers));
     }
     return body;
+  }
+
+  private colony(): HTMLElement {
+    const { game } = this;
+    const view = selectColony(game.content, game.state)!;
+    const body = h('div', { class: 'body' });
+    body.append(
+      h(
+        'div',
+        { class: 'summary', id: 'colony-summary' },
+        h('span', {}, 'Power ', h('b', {}, `${view.powerDemand}/${view.powerSupply}`)),
+        h('span', {}, 'Storage ', h('b', {}, `${view.storageUsed}/${view.storageCapacity}`)),
+        h('span', {}, 'Sockets ', h('b', {}, `${view.buildings.length}/${view.buildings.length + view.freeSockets.length}`)),
+        h('span', {}, 'Credits ', h('b', {}, `${game.state.credits.toLocaleString('en-US')} Cr`)),
+      ),
+      h('p', { class: view.bottleneck ? 'note warn' : 'note good', id: 'colony-bottleneck' }, view.bottleneck ? `Next: ${view.bottleneck}` : 'Everything is running.'),
+    );
+
+    for (const b of view.buildings) {
+      const head = h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, b.name), h('div', { class: b.working ? 'sub good' : 'sub warn', 'data-status': b.id }, b.status)));
+      const box = h('div', { class: 'slot' }, head);
+      if (b.isMachine) {
+        const offers = h('div', { class: 'offers' });
+        for (const r of b.recipes) {
+          const active = b.recipe === r.id;
+          offers.append(
+            h(
+              'div',
+              { class: 'row' },
+              h('div', { class: 'grow sub' }, r.label),
+              h('button', { type: 'button', 'aria-pressed': String(active), 'data-recipe': r.id, click: () => this.run(game.dispatch({ type: 'SetRecipe', building: b.id, recipe: active ? null : r.id })) }, active ? 'Stop' : 'Make'),
+            ),
+          );
+        }
+        box.append(offers);
+      }
+      body.append(box);
+    }
+
+    const next = view.freeSockets[0];
+    const build = h('div', { class: 'slot' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, 'BUILD'), h('div', { class: 'sub' }, next === undefined ? 'Every socket is in use' : `${view.freeSockets.length} free socket${view.freeSockets.length === 1 ? '' : 's'}`))));
+    const options = h('div', { class: 'offers' });
+    for (const o of view.buildOptions) {
+      options.append(
+        h(
+          'div',
+          { class: 'row' },
+          h('div', { class: 'grow' }, h('div', {}, o.name), h('div', { class: 'sub' }, o.description), h('div', { class: o.blocked ? 'sub warn' : 'sub good' }, o.blocked ?? o.costText)),
+          h('button', { type: 'button', class: 'primary', disabled: o.blocked !== null || next === undefined, 'data-build': o.def, click: () => this.run(game.dispatch({ type: 'Build', def: o.def, socket: next ?? 0 })) }, o.costText.startsWith('Free') ? 'Place' : 'Build'),
+        ),
+      );
+    }
+    build.append(options);
+    body.append(build);
+
+    const store = h('div', { class: 'slot' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, 'STORAGE'), h('div', { class: 'sub' }, `${view.storageUsed}/${view.storageCapacity} used`)),
+      h('button', { type: 'button', class: 'primary', id: 'btn-unload-all', disabled: view.unloadAllUnits === 0, click: () => {
+        // One tap, one real transfer per resource, each validated.
+        for (const row of selectColony(game.content, game.state)!.storage) {
+          const fresh = selectColony(game.content, game.state)!.storage.find((r) => r.resource === row.resource)!;
+          if (fresh.canUnload > 0) game.dispatch({ type: 'Transfer', resource: row.resource, units: fresh.canUnload, direction: 'to-colony' });
+        }
+        this.sync();
+      } }, view.unloadAllUnits === 0 ? 'Nothing to unload' : `Unload ${view.unloadAllUnits} from ship`)));
+    const rows = h('div', { class: 'offers' });
+    if (view.storage.length === 0) rows.append(h('p', { class: 'note' }, 'Empty. Bring ore here to refine it.'));
+    for (const row of view.storage) {
+      rows.append(
+        h(
+          'div',
+          { class: 'row' },
+          h('div', { class: 'grow' }, h('div', {}, row.name), h('div', { class: 'sub' }, `Colony ${row.inColony} · ship ${row.onShip}`)),
+          h('button', { type: 'button', disabled: row.canUnload === 0, 'data-unload': row.resource, click: () => this.run(game.dispatch({ type: 'Transfer', resource: row.resource, units: row.canUnload, direction: 'to-colony' })) }, row.canUnload === 0 ? 'Unload' : `Unload ${row.canUnload}`),
+          h('button', { type: 'button', disabled: row.canLoad === 0, 'data-load': row.resource, click: () => this.run(game.dispatch({ type: 'Transfer', resource: row.resource, units: row.canLoad, direction: 'to-ship' })) }, row.canLoad === 0 ? 'Load' : `Load ${row.canLoad}`),
+        ),
+      );
+    }
+    store.append(rows);
+    body.append(store);
+
+    return h('section', { class: 'sheet', 'aria-label': 'Colony' }, h('header', {}, h('h2', {}, view.name), h('button', { type: 'button', id: 'btn-colony-close', class: 'primary', click: () => this.back() }, 'Leave')), body);
   }
 
   private dialogue(): HTMLElement {

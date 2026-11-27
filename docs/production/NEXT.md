@@ -10,20 +10,22 @@ Bounded tasks in priority order.
 4. **Native spike (M0-08):** app identifier, device floor, macOS/Xcode host, Android tooling.
 5. **Repository governance:** licence, CODEOWNERS, branch protection, and whether to open a pull request so CI runs (it has never run).
 
-## M2 — first home vertical slice (next engineering milestone)
+## M2 — first home vertical slice (in progress)
+
+Done: M2-01 claim and sockets, M2-02 power and construction, M2-03 refinery and recipe jobs, and the single-blocker part of M2-05.
 
 | ID | Task | Acceptance |
 |---|---|---|
-| M2-01 | Claim and asteroid sockets | one valid home rock, claim deed from a first job, no duplicate claim, persists |
-| M2-02 | Power and building construction | cost reserved atomically; nothing produces unpowered |
-| M2-03 | Refinery and recipe jobs | ferrite → plates with reserved inputs, full-output and cancel cases, save/reload mid-job |
-| M2-04 | Miner and hauler drones | bounded orders, real stock movement, no double extraction |
-| M2-05 | Bottleneck panel | names the actual blocker and a compatible fix |
-| M2-06 | First pirate encounter | retreat, fail and recovery; pause works in combat |
+| M2-04 | Miner and hauler drones | bounded orders, real stock movement between rocks, colony and (later) the dock; no double extraction with the player on the same rock |
+| M2-05b | Bottleneck panel: recommend a compatible building, show per-resource flow | names the blocker and offers the fix without buying it |
+| M2-06 | First pirate encounter | hull/shield, a weapon module for the empty weapon slot, retreat, defeat and recovery; pause works in combat |
 | M2-07 | Ship ownership and second ship | hangar, switching, saved fits (replaces the art-review switcher) |
-| M2-08 | Vertical slice end to end | 1–2 hours playable; first save migration with a fixture |
+| M2-09 | Capped offline production | applied once from saved wall clock, clamped, tested with clock-backwards and 48 h gaps |
+| M2-08 | Vertical slice end to end | 1–2 hours playable with story context; human playtest |
 
-## Carried M1 follow-ups (small)
+## Carried follow-ups (small)
+
+- Building art reads poorly against the rock (low contrast); manual socket placement; demolish/refund.
 
 - Station stock drifting back toward target over active time; selling modules back.
 - Mining depth from the masterplan: heat, weak-point bonus, overflow bundles.

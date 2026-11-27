@@ -62,6 +62,43 @@ export interface ContactDef {
   readonly dialogue: string;
 }
 
+export interface BuildingDef {
+  readonly id: string;
+  readonly name: string;
+  readonly sprite: string;
+  readonly cost: { readonly credits: number; readonly materials: Readonly<Record<string, number>> };
+  /** Positive supplies power, negative draws it while working. */
+  readonly power: number;
+  readonly storage: number;
+  readonly machine: string | null;
+  readonly description: string;
+}
+
+export interface RecipeDef {
+  readonly id: string;
+  readonly name: string;
+  readonly machine: string;
+  readonly seconds: number;
+  readonly inputs: Readonly<Record<string, number>>;
+  readonly outputs: Readonly<Record<string, number>>;
+}
+
+export interface ClaimSiteDef {
+  readonly id: string;
+  readonly name: string;
+  readonly claimedName: string;
+  readonly sprite: string;
+  readonly x: number;
+  readonly y: number;
+  readonly collisionRadius: number;
+  readonly manageRadius: number;
+  readonly baseStorage: number;
+  /** Buildings the claim kit provides free, by definition id. */
+  readonly starterGrants: Readonly<Record<string, number>>;
+  /** Socket positions relative to the site centre. */
+  readonly sockets: readonly { readonly x: number; readonly y: number }[];
+}
+
 export interface SectorDef {
   readonly id: string;
   readonly name: string;
@@ -72,6 +109,7 @@ export interface SectorDef {
   readonly miningRange: number;
   readonly stations: readonly StationDef[];
   readonly contacts: readonly ContactDef[];
+  readonly claimSites: readonly ClaimSiteDef[];
   readonly fixedAsteroids: readonly { readonly kind: 'small' | 'medium' | 'large'; readonly x: number; readonly y: number; readonly resource: string; readonly yield: number }[];
   readonly field: {
     readonly count: number;
@@ -118,6 +156,8 @@ export interface Content {
   readonly hulls: ReadonlyMap<string, HullDef>;
   readonly sectors: ReadonlyMap<string, SectorDef>;
   readonly dialogues: ReadonlyMap<string, DialogueDef>;
+  readonly buildings: ReadonlyMap<string, BuildingDef>;
+  readonly recipes: ReadonlyMap<string, RecipeDef>;
   readonly tutorialSteps: readonly { readonly id: string; readonly text: string }[];
   readonly newGame: NewGameDef;
 }

@@ -1,4 +1,5 @@
 import { SIM_HZ } from './clock.ts';
+import { stepColony } from './colony.ts';
 import { miningBlocker, sectorOf } from './commands.ts';
 import type { Content } from './content-types.ts';
 import { stepShip, type FlightInput } from './flight.ts';
@@ -30,6 +31,7 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
       ...next.asteroids.filter((a) => a.remaining > 0),
       ...sector.stations.map((s) => ({ x: s.x, y: s.y, radius: s.collisionRadius })),
       ...sector.contacts.map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
+      ...sector.claimSites.map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
     ];
     next = { ...next, ship: resolveCollisions(moved, hull.collisionRadius, { halfWidth: sector.halfWidth, halfHeight: sector.halfHeight, asteroids: obstacles }) };
 
@@ -69,6 +71,15 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
           next = { ...next, mining: { active: true, accumulator } };
         }
       }
+    }
+  }
+
+  // The colony works whether the ship is near, far or docked.
+  if (next.colony !== null) {
+    const colony = stepColony(content, next.colony, events);
+    if (colony !== next.colony) {
+      next = { ...next, colony };
+      if (events.some((e) => e.type === 'BatchFinished') && !next.flags['did.refine']) next = { ...next, flags: { ...next.flags, 'did.refine': true } };
     }
   }
 

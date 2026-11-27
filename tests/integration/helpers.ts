@@ -1,4 +1,5 @@
 import { applyCommand, type Command } from '../../src/domain/commands.ts';
+import { storageCapacity, storageUsed } from '../../src/domain/colony.ts';
 import type { Content } from '../../src/domain/content-types.ts';
 import type { FlightInput } from '../../src/domain/flight.ts';
 import { cargoUsed, type GameEvent, type GameState } from '../../src/domain/state.ts';
@@ -63,6 +64,13 @@ export function assertInvariants(content: Content, state: GameState): void {
   for (const m of Object.values(state.markets)) for (const [r, n] of Object.entries(m.stock)) if (!Number.isSafeInteger(n) || n < 0) problems.push(`stock ${r}=${n}`);
   for (const v of Object.values(state.ship)) if (!Number.isFinite(v)) problems.push('ship not finite');
   if (state.mining.active && state.dockedAt !== null) problems.push('mining while docked');
+  if (state.colony !== null) {
+    const c = state.colony;
+    for (const [r, n] of Object.entries(c.storage)) if (!Number.isSafeInteger(n) || n <= 0) problems.push(`colony ${r}=${n}`);
+    if (storageUsed(c) > storageCapacity(content, c)) problems.push('colony storage over capacity');
+    if (new Set(c.buildings.map((b) => b.socket)).size !== c.buildings.length) problems.push('two buildings on one socket');
+    for (const b of c.buildings) if (b.reserved !== null && b.recipe === null) problems.push('reserved inputs without a recipe');
+  }
   if (problems.length > 0) throw new Error(`invariant broken: ${problems.join('; ')}`);
 }
 

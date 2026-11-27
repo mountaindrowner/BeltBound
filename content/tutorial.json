@@ -1,12 +1,48 @@
 {
   "steps": [
-    { "id": "move", "text": "Drag on the left side of the screen to fly." },
-    { "id": "select", "text": "Tap the nearby asteroid to select it." },
-    { "id": "mine", "text": "Fly close and press MINE. Gather 10 ore." },
-    { "id": "dock", "text": "Tap Dock Nine, fly into range and press DOCK." },
-    { "id": "sell", "text": "Open Trade and sell your ore." },
-    { "id": "fit", "text": "Open Workshop: buy a module and fit it to a free slot." },
-    { "id": "talk", "text": "Undock. Someone is signalling to the south-west — tap their ship and TALK." },
-    { "id": "free", "text": "You're on your own, contractor. Mine, trade and refit." }
+    {
+      "id": "move",
+      "text": "Drag on the left side of the screen to fly."
+    },
+    {
+      "id": "select",
+      "text": "Tap the nearby asteroid to select it."
+    },
+    {
+      "id": "mine",
+      "text": "Fly close and press MINE. Gather 10 ore."
+    },
+    {
+      "id": "dock",
+      "text": "Tap Dock Nine, fly into range and press DOCK."
+    },
+    {
+      "id": "sell",
+      "text": "Open Trade and sell your ore."
+    },
+    {
+      "id": "fit",
+      "text": "Open Workshop: buy a module and fit it to a free slot."
+    },
+    {
+      "id": "talk",
+      "text": "Undock. Someone is signalling to the south-west \u2014 tap their ship and TALK."
+    },
+    {
+      "id": "claim",
+      "text": "Your employer left you a claim transponder. Find the big rock to the north-east, select it and CLAIM it."
+    },
+    {
+      "id": "build",
+      "text": "Open MANAGE at your rock. Place the refinery from your starter kit and a solar array to power it."
+    },
+    {
+      "id": "refine",
+      "text": "Unload ferrite ore into colony storage and set the refinery to make plates."
+    },
+    {
+      "id": "free",
+      "text": "You have a home. Mine, refine, trade and grow it."
+    }
   ]
 }

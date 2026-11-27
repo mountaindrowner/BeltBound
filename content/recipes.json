@@ -1,0 +1,40 @@
+{
+  "recipes": [
+    {
+      "id": "recipe.ferrite-plates",
+      "name": "Ferrite plates",
+      "machine": "refinery",
+      "seconds": 12,
+      "inputs": {
+        "resource.ferrite-ore": 4
+      },
+      "outputs": {
+        "resource.ferrite-plates": 3
+      }
+    },
+    {
+      "id": "recipe.glass",
+      "name": "Glass",
+      "machine": "refinery",
+      "seconds": 12,
+      "inputs": {
+        "resource.silicate": 3
+      },
+      "outputs": {
+        "resource.glass": 2
+      }
+    },
+    {
+      "id": "recipe.coolant",
+      "name": "Coolant",
+      "machine": "refinery",
+      "seconds": 12,
+      "inputs": {
+        "resource.water-ice": 4
+      },
+      "outputs": {
+        "resource.coolant": 3
+      }
+    }
+  ]
+}

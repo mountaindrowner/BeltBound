@@ -20,7 +20,10 @@ try {
   for (const sector of content.sectors.values()) {
     for (const s of sector.stations) need(s.sprite, s.id);
     for (const c of sector.contacts) need(c.sprite, c.id);
+    for (const site of sector.claimSites) need(site.sprite, site.id);
   }
+  for (const b of content.buildings.values()) need(b.sprite, b.id);
+  need('building.union.claim-beacon', 'colony');
   const state = createNewGame(content);
   const sector = content.sectors.get(state.sectorId)!;
   if (state.asteroids.length < sector.fixedAsteroids.length + sector.field.count) errors.push(`${sector.id}: only ${state.asteroids.length} asteroids could be placed`);
@@ -33,7 +36,7 @@ try {
       if (m.power > hull.base.power) errors.push(`${id}: can never be powered by ${hull.id}`);
     }
   }
-  summary = `${content.resources.size} resources, ${content.modules.size} modules, ${content.hulls.size} hulls, ${content.sectors.size} sectors, ${content.dialogues.size} dialogues, ${content.tutorialSteps.length} tutorial steps`;
+  summary = `${content.resources.size} resources, ${content.modules.size} modules, ${content.hulls.size} hulls, ${content.sectors.size} sectors, ${content.dialogues.size} dialogues, ${content.buildings.size} buildings, ${content.recipes.size} recipes, ${content.tutorialSteps.length} tutorial steps`;
 } catch (error) {
   errors.push(error instanceof Error ? error.message : String(error));
 }

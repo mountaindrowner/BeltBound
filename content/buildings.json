@@ -1,0 +1,45 @@
+{
+  "buildings": [
+    {
+      "id": "building.power.solar-array",
+      "name": "Solar array",
+      "sprite": "building.union.solar-array",
+      "cost": {
+        "credits": 300,
+        "materials": {}
+      },
+      "power": 20,
+      "storage": 0,
+      "machine": null,
+      "description": "Twenty units of power. Everything that works needs some."
+    },
+    {
+      "id": "building.industry.refinery",
+      "name": "Refinery",
+      "sprite": "building.union.refinery",
+      "cost": {
+        "credits": 650,
+        "materials": {
+          "resource.ferrite-plates": 12
+        }
+      },
+      "power": -15,
+      "storage": 0,
+      "machine": "refinery",
+      "description": "Turns raw ore into plates, glass or coolant, one batch at a time."
+    },
+    {
+      "id": "building.storage.depot",
+      "name": "Storage depot",
+      "sprite": "building.union.depot",
+      "cost": {
+        "credits": 250,
+        "materials": {}
+      },
+      "power": 0,
+      "storage": 200,
+      "machine": null,
+      "description": "Two hundred more units of colony storage."
+    }
+  ]
+}

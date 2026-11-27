@@ -59,3 +59,18 @@ Owner instruction: "Keep building the whole game." Taken as approval to proceed 
 | Art-review hull switcher | Moved behind `?review=1`; not part of the game | remove when a real hangar exists (M2-07) |
 | State probe for the play-through | `?e2e=1` exposes a read-only state getter; it cannot issue commands | keep read-only |
 | Runtime validation | zod now ships in the game bundle (content and save validation) | — |
+
+## 2026-11-27 — M2 part one: first home
+
+| Topic | Default taken | Revisit when |
+|---|---|---|
+| How the claim is obtained | Free, using the transponder the player inherits (masterplan Part IV §1), instead of a deed earned from three Chapter 1 jobs — those jobs do not exist yet | Chapter 1 missions |
+| Claim site | One authored 8-socket rock near Dock Nine; one claim per transponder | more sites in later sectors |
+| Starter machinery | The claim kit grants one free refinery (masterplan: "the tutorial supplies the first one"); later refineries cost 650 Cr + 12 plates per the masterplan | — |
+| Other building costs | Solar array 300 Cr / +20 power; depot 250 Cr / +200 storage; base storage 100. Not in the masterplan tables: provisional | economy pass |
+| Power model | Supply minus demand, allocated in build order; machines with no recipe set draw nothing | priorities UI (masterplan "reserve priorities") |
+| Recipes | Three refinery recipes at masterplan rates and times | — |
+| Presence | Building, orders and transfers require flying to the rock; production runs regardless | drones and remote orders (M2-04, M3) |
+| Socket choice | The build button uses the next free socket; no manual placement yet | when adjacency or layout matters |
+| Offline production | Not implemented: the colony advances only while the game runs | capped offline accounting (masterplan §05.4) |
+| Save schema | Bumped to 2; v1 saves migrate (`colony: null`) and finished-tutorial players are led to the claim | every future schema change gets a fixture |

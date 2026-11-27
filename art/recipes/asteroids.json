@@ -10,6 +10,7 @@
     { "id": "asteroid.silicate.large", "seed": 3363, "size": 62, "vertices": 12, "facets": 20, "craters": 6, "oreFlecks": 8, "ramp": "silicate-rock", "fleckRamp": "vela-alloy" },
     { "id": "asteroid.ice.small", "seed": 1191, "size": 22, "vertices": 8, "facets": 6, "craters": 0, "oreFlecks": 3, "ramp": "ice-rock", "fleckRamp": "meridian-pale" },
     { "id": "asteroid.ice.medium", "seed": 2297, "size": 38, "vertices": 10, "facets": 11, "craters": 1, "oreFlecks": 5, "ramp": "ice-rock", "fleckRamp": "meridian-pale" },
-    { "id": "asteroid.ice.large", "seed": 3403, "size": 62, "vertices": 12, "facets": 20, "craters": 4, "oreFlecks": 8, "ramp": "ice-rock", "fleckRamp": "meridian-pale" }
+    { "id": "asteroid.ice.large", "seed": 3403, "size": 62, "vertices": 12, "facets": 20, "craters": 4, "oreFlecks": 8, "ramp": "ice-rock", "fleckRamp": "meridian-pale" },
+    { "id": "asteroid.home.claim", "seed": 9001, "size": 116, "vertices": 16, "facets": 46, "craters": 12, "oreFlecks": 14, "ramp": "belt-rock", "fleckRamp": "industrial-ochre" }
   ]
 }

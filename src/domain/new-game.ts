@@ -22,7 +22,7 @@ export function createNewGame(content: Content): GameState {
     remaining: a.yield,
   }));
 
-  const obstacles = [...sector.stations.map((s) => ({ x: s.x, y: s.y, r: s.collisionRadius })), ...sector.contacts.map((c) => ({ x: c.x, y: c.y, r: c.collisionRadius }))];
+  const obstacles = [...sector.stations.map((s) => ({ x: s.x, y: s.y, r: s.collisionRadius })), ...sector.contacts.map((c) => ({ x: c.x, y: c.y, r: c.collisionRadius })), ...sector.claimSites.map((c) => ({ x: c.x, y: c.y, r: c.collisionRadius + 40 }))];
   const totalWeight = sector.field.resources.reduce((sum, r) => sum + r.weight, 0);
   let attempts = 0;
   const wanted = sector.fixedAsteroids.length + sector.field.count;
@@ -65,7 +65,7 @@ export function createNewGame(content: Content): GameState {
   }
 
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     contentVersion: def.contentVersion,
     revision: 0,
     tick: 0,
@@ -81,6 +81,7 @@ export function createNewGame(content: Content): GameState {
     cargo: {},
     asteroids,
     markets,
+    colony: null,
     dockedAt: null,
     target: null,
     mining: { active: false, accumulator: 0 },

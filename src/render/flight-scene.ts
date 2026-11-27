@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { Game as GameController } from '../application/game.ts';
 import { selectTarget } from '../application/selectors.ts';
 import { FixedStepAccumulator } from '../domain/clock.ts';
+import { machineStatus, powerReport } from '../domain/colony.ts';
 import { sectorOf } from '../domain/commands.ts';
 import type { FlightInput } from '../domain/flight.ts';
 import type { GameEvent } from '../domain/state.ts';
@@ -55,6 +56,8 @@ export class FlightScene extends Phaser.Scene {
   private fragments: Fragment[] = [];
   private pendingFragments: { x: number; y: number }[] = [];
   private frameCount = 0;
+  private colonySprites: Phaser.GameObjects.Image[] = [];
+  private colonyKey = '';
 
   constructor(deps: FlightSceneDeps) {
     super('flight');
@@ -97,10 +100,12 @@ export class FlightScene extends Phaser.Scene {
 
     for (const s of sector.stations) this.placeSprite(s.sprite, s.x, s.y, 0);
     for (const c of sector.contacts) this.placeSprite(c.sprite, c.x, c.y, c.heading);
+    for (const site of sector.claimSites) this.add.image(site.x, site.y, 'sprites', site.sprite);
 
     this.ship = this.add.image(0, 0, 'sprites', 'ship.kestrel.base');
     this.overlay = this.add.graphics();
     this.syncRocks();
+    this.syncColony();
     this.syncShipSprite();
 
     game.subscribe((events) => this.onGameEvents(events));
@@ -142,6 +147,27 @@ export class FlightScene extends Phaser.Scene {
     this.children.bringToTop(this.overlay);
   }
 
+  /** Buildings on the home rock, placed on their sockets. The first home visibly grows. */
+  private syncColony(): void {
+    const { game } = this.deps;
+    const colony = game.state.colony;
+    const key = colony === null ? '' : `${colony.site}|${colony.buildings.map((b) => `${b.def}@${b.socket}`).join(',')}`;
+    if (key === this.colonyKey) return;
+    this.colonyKey = key;
+    for (const s of this.colonySprites) s.destroy();
+    this.colonySprites = [];
+    if (colony === null) return;
+    const site = sectorOf(game.content, game.state).claimSites.find((s) => s.id === colony.site)!;
+    this.colonySprites.push(this.add.image(site.x, site.y, 'sprites', 'building.union.claim-beacon'));
+    for (const b of colony.buildings) {
+      const socket = site.sockets[b.socket]!;
+      this.colonySprites.push(this.add.image(site.x + socket.x, site.y + socket.y, 'sprites', game.content.buildings.get(b.def)!.sprite));
+    }
+    this.children.bringToTop(this.ship);
+    for (const e of this.exhausts) this.children.bringToTop(e.sprite);
+    this.children.bringToTop(this.overlay);
+  }
+
   /** Pick the composite that matches what is actually fitted. */
   private syncShipSprite(): void {
     const { game, registry } = this.deps;
@@ -175,12 +201,14 @@ export class FlightScene extends Phaser.Scene {
       if (e.type === 'ModuleInstalled' || e.type === 'ModuleRemoved') this.shipSpriteId = '';
     }
     if (rocksChanged) this.syncRocks();
+    this.syncColony();
   }
 
   /** After a load or new game. */
   resync(): void {
     this.shipSpriteId = '';
     this.syncRocks();
+    this.syncColony();
   }
 
   private layoutLayers(): void {
@@ -259,6 +287,22 @@ export class FlightScene extends Phaser.Scene {
       g.strokeCircle(c.x, c.y, Math.round(c.collisionRadius + 6 + phase * 22));
     }
 
+    // Colony lamps: steady teal when a machine works, slow red blink when it is stuck.
+    if (state.colony !== null) {
+      const colony = state.colony;
+      const site = sector.claimSites.find((s) => s.id === colony.site)!;
+      const power = powerReport(game.content, colony);
+      for (const b of colony.buildings) {
+        if (game.content.buildings.get(b.def)!.machine === null) continue;
+        const status = machineStatus(game.content, colony, b, power);
+        const socket = site.sockets[b.socket]!;
+        const lx = site.x + socket.x + 6;
+        const ly = site.y + socket.y - 8;
+        if (status === 'running') g.fillStyle(0x74c5b3, 1).fillRect(lx, ly, 2, 2);
+        else if (status !== 'no-recipe' && this.frameCount % 60 < 30) g.fillStyle(0xef8269, 1).fillRect(lx, ly, 2, 2);
+      }
+    }
+
     const target = selectTarget(game.content, state);
     if (target) {
       // Corner brackets: shape, not colour, marks the selection.
@@ -310,6 +354,7 @@ export class FlightScene extends Phaser.Scene {
       else g.fillTriangle(mx - 4, my + 3, mx + 4, my + 3, mx, my - 4);
     };
     for (const st of sector.stations) if (st.id !== state.target) mark(st.x, st.y, 'square', 0xa7bbc4);
+    for (const cs of sector.claimSites) if (cs.id !== state.target) mark(cs.x, cs.y, 'square', 0xe2ad58);
     for (const c of sector.contacts) if (c.id !== state.target && !state.flags[`dialogue.done.${c.dialogue}`]) mark(c.x, c.y, 'diamond', 0xe2ad58);
     if (target) mark(target.x, target.y, 'triangle', 0xc2f1da);
 

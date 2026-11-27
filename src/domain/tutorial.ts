@@ -23,6 +23,15 @@ function stepSatisfied(content: Content, state: GameState, id: string): boolean 
       return state.flags['did.fit'] === true;
     case 'talk':
       return state.flags['did.talk'] === true;
+    case 'claim':
+      return state.colony !== null;
+    case 'build': {
+      if (state.colony === null) return false;
+      const defs = state.colony.buildings.map((b) => content.buildings.get(b.def)!);
+      return defs.some((d) => d.machine !== null) && defs.some((d) => d.power > 0);
+    }
+    case 'refine':
+      return state.flags['did.refine'] === true;
     default:
       return false;
   }

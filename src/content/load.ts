@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Content, DialogueDef, HullDef, ModuleDef, ResourceDef, SectorDef } from '../domain/content-types.ts';
+import type { BuildingDef, Content, DialogueDef, HullDef, ModuleDef, RecipeDef, ResourceDef, SectorDef } from '../domain/content-types.ts';
 
 /**
  * Parse and cross-check raw content JSON. Used at boot, by tests and by
@@ -48,9 +48,42 @@ const sectorSchema = z.strictObject({
       moduleShop: z.array(id('module')),
     }),
   ),
+  claimSites: z.array(
+    z.strictObject({
+      id: id('site'),
+      name: z.string().min(1),
+      claimedName: z.string().min(1),
+      sprite: z.string().min(1),
+      x: z.number(),
+      y: z.number(),
+      collisionRadius: z.number().positive(),
+      manageRadius: z.number().positive(),
+      baseStorage: quantity,
+      starterGrants: z.record(id('building'), z.number().int().min(1).max(9)),
+      sockets: z.array(z.strictObject({ x: z.number().int(), y: z.number().int() })).min(1).max(24),
+    }),
+  ).default([]),
   contacts: z.array(z.strictObject({ id: id('contact'), name: z.string().min(1), sprite: z.string().min(1), x: z.number(), y: z.number(), heading: z.number(), collisionRadius: z.number().positive(), talkRadius: z.number().positive(), dialogue: id('dialogue') })),
   fixedAsteroids: z.array(z.strictObject({ kind: z.enum(['small', 'medium', 'large']), x: z.number(), y: z.number(), resource: id('resource'), yield: z.number().int().min(1) })),
   field: z.strictObject({ count: quantity, clearRadius: z.number().min(0), yieldMin: z.number().int().min(1), yieldMax: z.number().int().min(1), resources: z.array(z.strictObject({ resource: id('resource'), weight: z.number().int().min(1) })).min(1) }),
+});
+const buildingSchema = z.strictObject({
+  id: id('building'),
+  name: z.string().min(1),
+  sprite: z.string().min(1),
+  cost: z.strictObject({ credits: quantity, materials: z.record(id('resource'), z.number().int().min(1)) }),
+  power: z.number().int().min(-1000).max(1000),
+  storage: quantity,
+  machine: z.string().regex(/^[a-z-]+$/).nullable(),
+  description: z.string().min(1),
+});
+const recipeSchema = z.strictObject({
+  id: id('recipe'),
+  name: z.string().min(1),
+  machine: z.string().regex(/^[a-z-]+$/),
+  seconds: z.number().int().min(1).max(600),
+  inputs: z.record(id('resource'), z.number().int().min(1)),
+  outputs: z.record(id('resource'), z.number().int().min(1)),
 });
 const effectSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('flag'), key: z.string().regex(/^[a-z0-9.-]+$/) }),
@@ -70,7 +103,7 @@ const dialogueSchema = z.strictObject({
     }),
   ),
 });
-const tutorialSchema = z.strictObject({ steps: z.array(z.strictObject({ id: z.enum(['move', 'select', 'mine', 'dock', 'sell', 'fit', 'talk', 'free']), text: z.string().min(1).max(140) })).min(1) });
+const tutorialSchema = z.strictObject({ steps: z.array(z.strictObject({ id: z.enum(['move', 'select', 'mine', 'dock', 'sell', 'fit', 'talk', 'claim', 'build', 'refine', 'free']), text: z.string().min(1).max(140) })).min(1) });
 const newGameSchema = z.strictObject({ contentVersion: z.string().regex(/^\d+\.\d+\.\d+$/), credits: quantity, sector: id('sector'), hull: id('hull'), fit: z.record(z.string(), id('module')) });
 
 export interface RawContent {
@@ -79,6 +112,8 @@ export interface RawContent {
   readonly hulls: unknown;
   readonly sectors: unknown;
   readonly dialogues: readonly unknown[];
+  readonly buildings: unknown;
+  readonly recipes: unknown;
   readonly tutorial: unknown;
   readonly newGame: unknown;
 }
@@ -100,6 +135,8 @@ export function loadContent(raw: RawContent): Content {
   const hulls = index<HullDef>('hull', z.strictObject({ hulls: z.array(hullSchema) }).parse(raw.hulls).hulls, errors);
   const sectors = index<SectorDef>('sector', z.strictObject({ sectors: z.array(sectorSchema) }).parse(raw.sectors).sectors, errors);
   const dialogues = index<DialogueDef>('dialogue', raw.dialogues.map((d) => dialogueSchema.parse(d)), errors);
+  const buildings = index<BuildingDef>('building', z.strictObject({ buildings: z.array(buildingSchema) }).parse(raw.buildings).buildings, errors);
+  const recipes = index<RecipeDef>('recipe', z.strictObject({ recipes: z.array(recipeSchema) }).parse(raw.recipes).recipes, errors);
   const tutorialSteps = tutorialSchema.parse(raw.tutorial).steps;
   const newGame = newGameSchema.parse(raw.newGame);
 
@@ -111,10 +148,17 @@ export function loadContent(raw: RawContent): Content {
       for (const r of Object.keys(station.market)) if (!resources.has(r)) errors.push(`${station.id}: market lists unknown ${r}`);
       for (const m of station.moduleShop) if (!modules.has(m)) errors.push(`${station.id}: shop lists unknown ${m}`);
     }
+    for (const site of sector.claimSites) for (const b of Object.keys(site.starterGrants)) if (!buildings.has(b)) errors.push(`${site.id}: starter kit lists unknown ${b}`);
     for (const c of sector.contacts) if (!dialogues.has(c.dialogue)) errors.push(`${c.id}: unknown ${c.dialogue}`);
     for (const a of sector.fixedAsteroids) if (!resources.has(a.resource)) errors.push(`${sector.id}: fixed asteroid uses unknown ${a.resource}`);
     for (const r of sector.field.resources) if (!resources.has(r.resource)) errors.push(`${sector.id}: field uses unknown ${r.resource}`);
     if (sector.field.yieldMax < sector.field.yieldMin) errors.push(`${sector.id}: yieldMax < yieldMin`);
+  }
+  const machines = new Set([...buildings.values()].map((b) => b.machine).filter((m) => m !== null));
+  for (const b of buildings.values()) for (const r of Object.keys(b.cost.materials)) if (!resources.has(r)) errors.push(`${b.id}: cost uses unknown ${r}`);
+  for (const r of recipes.values()) {
+    if (!machines.has(r.machine)) errors.push(`${r.id}: no building provides machine "${r.machine}"`);
+    for (const x of [...Object.keys(r.inputs), ...Object.keys(r.outputs)]) if (!resources.has(x)) errors.push(`${r.id}: unknown ${x}`);
   }
   for (const d of dialogues.values()) {
     if (!d.nodes[d.start]) errors.push(`${d.id}: start node "${d.start}" missing`);
@@ -157,5 +201,5 @@ export function loadContent(raw: RawContent): Content {
   if (tutorialSteps.at(-1)?.id !== 'free') errors.push('tutorial: last step must be "free"');
 
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, tutorialSteps, newGame };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, tutorialSteps, newGame };
 }

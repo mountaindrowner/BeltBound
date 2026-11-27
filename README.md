@@ -2,19 +2,20 @@
 
 A premium, offline-first, pixel-art space mining / industry / adventure RPG for iOS and Android. This repository is the durable source of truth for the project; the full design and production specification is [`docs/BELTBORN_MASTERPLAN.md`](docs/BELTBORN_MASTERPLAN.md).
 
-**Current milestone: M1 — the five-minute loop (engineering complete, human playtest outstanding).** See [`docs/production/STATUS.md`](docs/production/STATUS.md) for verified results and [`docs/production/NEXT.md`](docs/production/NEXT.md) for the next tasks.
+**Current milestone: M2 — first home (claim, building, power and refining done; drones, combat and a second ship still to do).** See [`docs/production/STATUS.md`](docs/production/STATUS.md) for verified results and [`docs/production/NEXT.md`](docs/production/NEXT.md) for the next tasks.
 
 ## What works today
 
 - **The first loop, start to finish:** fly the Kestrel from Dock Nine, tap an asteroid, mine it with the cutting laser, haul the ore back, dock, sell at live prices, buy a module and snap it onto a slot, undock, answer Brrk-of-Seven's distress call and make a choice.
+- **A first home:** claim the big rock with your transponder, build solar arrays, a refinery and depots on its sockets, refine ore into plates, glass and coolant while you are away, and haul goods to market. The colony screen tells you the one thing holding it back.
 - **Real systems behind every number:** an integer credit and cargo ledger, three minable ores with their own rock art, a station market whose prices move with stock, five modules that change cargo, mining rate, speed and scanning, a reactor power budget, and a tutorial that follows actual state (and can be skipped).
-- **Saves:** two rotating verified slots in the browser; autosave on every transaction, every 30 seconds of play and when the app is backgrounded. Damaged saves are detected and skipped.
+- **Saves:** two rotating verified slots in the browser, with a tested migration from the previous save format; autosave on every transaction, every 30 seconds of play and when the app is backgrounded. Damaged saves are detected and skipped.
 - **Touch controls:** floating thumbstick, tap-to-select, one context action button (MINE / STOP / DOCK / TALK) that explains why it is unavailable, held BRAKE, mirrored layout, menu pause.
 - **Art pipeline:** deterministic offline compiler; 16 candidate hulls in 16 species design languages ([`art/style/design-languages.md`](art/style/design-languages.md), [`art/review/fleet-candidates.png`](art/review/fleet-candidates.png)), Dock Nine, ore-specific asteroids.
 
 ## What does not exist yet
 
-Colonies, drones, refining, combat, salvage, other sectors and systems, contracts, factions beyond one reputation number, languages, more than one flyable hull, audio, portraits (the dialogue shows a marked placeholder frame), and native iOS/Android packaging are **planned, not implemented** (M2 onward). All art is **candidate** art awaiting owner review. Nothing has been tested on a real phone or by a human player.
+Drones, combat, salvage, a second ship, other sectors and systems, contracts, factions beyond one reputation number, languages, more than one flyable hull, audio, portraits (the dialogue shows a marked placeholder frame), and native iOS/Android packaging are **planned, not implemented** (M2 onward). All art is **candidate** art awaiting owner review. Nothing has been tested on a real phone or by a human player.
 
 ## First-time setup
 
@@ -48,7 +49,7 @@ Add `?review=1` to the URL for art-review mode (a **Next hull** button cycles ev
 |---|---|---|
 | Steer and thrust | Drag on the left half (floating stick) | WASD / arrow keys |
 | Select something | Tap it (asteroid, station, ship); tap empty space to clear | — |
-| Context action (MINE, STOP, DOCK, TALK) | Large button, bottom right | E or Enter |
+| Context action (MINE, STOP, DOCK, TALK, CLAIM, MANAGE) | Large button, bottom right | E or Enter |
 | Brake | Hold **BRAKE** | Space |
 | Menu (pause, mirror controls, skip tutorial, new game) | **Menu** | Esc |
 
@@ -57,8 +58,8 @@ Edge markers point to things off screen: a square for the station, a diamond for
 ## Repository layout
 
 ```text
-content/         game data (resources, modules, hulls, sectors, dialogues, tutorial, new game)
-src/domain/      pure rules: commands, world step, market, stats, tutorial — no Phaser/DOM
+content/         game data (resources, modules, hulls, sectors, buildings, recipes, dialogues, tutorial, new game)
+src/domain/      pure rules: commands, world step, colony, market, stats, tutorial — no Phaser/DOM
 src/application/ Game controller, UI selectors, save codec and service
 src/content/     content schemas, loader and cross-validation
 src/platform/    input router + DOM binding, save stores (IndexedDB, memory)

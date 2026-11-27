@@ -2,6 +2,15 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.3.0 — M2 first home, part one (unreleased)
+
+- Claim the big rock north-east of Dock Nine with your inherited transponder.
+- Build on eight sockets: solar arrays, a refinery (the first one is free), storage depots.
+- Refine ferrite into plates, silicate into glass and ice into coolant; the colony keeps working while you fly, trade or dock.
+- Haul goods between ship and colony storage; plates, glass and coolant sell at Dock Nine.
+- The colony screen names the one thing holding production back.
+- Saves from 0.2.0 load and continue.
+
 ## 0.2.0 — M1 five-minute loop (unreleased)
 
 - Mine asteroids, haul ore, dock at Dock Nine, sell at prices that move with station stock.

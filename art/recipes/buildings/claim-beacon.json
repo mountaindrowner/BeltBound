@@ -1,0 +1,34 @@
+{
+  "id": "building.union.claim-beacon",
+  "assetVersion": 1,
+  "kind": "building",
+  "approval": "candidate",
+  "description": "Claim transponder mast with a red lamp.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "species": "human",
+  "size": [6, 8],
+  "pivot": [3, 4],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
+    "D": { "ramp": "steel", "tone": 0, "shade": "flat" },
+    "Y": { "ramp": "industrial-ochre", "tone": 3, "shade": "flat" },
+    "R": { "ramp": "hazard-red", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    "......",
+    "..RR..",
+    "..SS..",
+    "..SS..",
+    ".SYYS.",
+    ".SSSS.",
+    ".DSSD.",
+    "......"
+  ],
+  "anchors": []
+}

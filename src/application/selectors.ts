@@ -1,4 +1,5 @@
-import { checkFit, distanceToAsteroidSurface, miningBlocker, miningBlockerText, sectorOf } from '../domain/commands.ts';
+import { batchTicks, buildingCost, hasUnits, machineStatus, powerReport, storageCapacity, storageUsed } from '../domain/colony.ts';
+import { checkFit, colonyInReach, distanceToAsteroidSurface, miningBlocker, miningBlockerText, sectorOf } from '../domain/commands.ts';
 import type { Content, ModuleDef } from '../domain/content-types.ts';
 import { quoteBuy, quoteSell } from '../domain/market.ts';
 import { cargoUsed, type GameState } from '../domain/state.ts';
@@ -32,7 +33,7 @@ export function selectHud(content: Content, state: GameState): HudView {
 
 export type ContextAction =
   | { readonly kind: 'none' }
-  | { readonly kind: 'mine' | 'stop' | 'dock' | 'talk'; readonly label: string; readonly enabled: boolean; readonly reason: string };
+  | { readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage'; readonly label: string; readonly enabled: boolean; readonly reason: string };
 
 export interface TargetView {
   readonly id: string;
@@ -74,6 +75,19 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     return {
       id: station.id, name: station.name, detail: 'Station · trade and workshop', distance: Math.max(0, Math.round(d - station.dockRadius)), x: station.x, y: station.y, radius: station.collisionRadius,
       action: { kind: 'dock', label: 'DOCK', enabled: inRange, reason: inRange ? 'In range' : 'Fly closer' },
+    };
+  }
+
+  const site = sector.claimSites.find((s) => s.id === state.target);
+  if (site) {
+    const d = Math.hypot(state.ship.x - site.x, state.ship.y - site.y);
+    const inRange = d <= site.manageRadius;
+    const mine = state.colony?.site === site.id;
+    const reason = inRange ? 'In range' : 'Fly closer';
+    return {
+      id: site.id, name: mine ? site.claimedName : site.name, detail: mine ? `Your claim · ${state.colony!.buildings.length}/${site.sockets.length} sockets built` : state.colony ? 'Your transponder is bound elsewhere' : `Unclaimed · ${site.sockets.length} building sockets`,
+      distance: Math.max(0, Math.round(d - site.manageRadius)), x: site.x, y: site.y, radius: site.collisionRadius,
+      action: mine ? { kind: 'manage', label: 'MANAGE', enabled: inRange, reason } : state.colony ? { kind: 'none' } : { kind: 'claim', label: 'CLAIM', enabled: inRange, reason },
     };
   }
 
@@ -237,6 +251,7 @@ export function pickEntity(content: Content, state: GameState, x: number, y: num
     ...state.asteroids.filter((a) => a.remaining > 0).map((a) => ({ id: a.id, x: a.x, y: a.y, r: a.radius })),
     ...sector.stations.map((s) => ({ id: s.id, x: s.x, y: s.y, r: s.collisionRadius })),
     ...sector.contacts.map((c) => ({ id: c.id, x: c.x, y: c.y, r: c.collisionRadius })),
+    ...sector.claimSites.map((c) => ({ id: c.id, x: c.x, y: c.y, r: c.collisionRadius })),
   ];
   let best: string | null = null;
   let bestD = Infinity;
@@ -248,4 +263,133 @@ export function pickEntity(content: Content, state: GameState, x: number, y: num
     }
   }
   return best;
+}
+
+export interface ColonyBuildingView {
+  readonly id: string;
+  readonly name: string;
+  readonly socket: number;
+  readonly isMachine: boolean;
+  readonly recipe: string | null;
+  /** One readable line: what it is doing or exactly why it is not. */
+  readonly status: string;
+  readonly working: boolean;
+  readonly progressPercent: number;
+  readonly recipes: readonly { readonly id: string; readonly label: string }[];
+}
+
+export interface BuildOption {
+  readonly def: string;
+  readonly name: string;
+  readonly description: string;
+  readonly costText: string;
+  readonly blocked: string | null;
+}
+
+export interface ColonyStorageRow {
+  readonly resource: string;
+  readonly name: string;
+  readonly inColony: number;
+  readonly onShip: number;
+  /** Largest transfers currently possible in each direction. */
+  readonly canUnload: number;
+  readonly canLoad: number;
+}
+
+export interface ColonyView {
+  readonly name: string;
+  readonly powerSupply: number;
+  readonly powerDemand: number;
+  readonly storageUsed: number;
+  readonly storageCapacity: number;
+  readonly buildings: readonly ColonyBuildingView[];
+  readonly freeSockets: readonly number[];
+  readonly buildOptions: readonly BuildOption[];
+  readonly storage: readonly ColonyStorageRow[];
+  readonly unloadAllUnits: number;
+  /** The single most useful thing to fix next, or null when everything runs. */
+  readonly bottleneck: string | null;
+  readonly inReach: boolean;
+}
+
+function bagText(content: Content, bag: Readonly<Record<string, number>>): string {
+  return Object.entries(bag).map(([id, n]) => `${n} ${content.resources.get(id)!.name.toLowerCase()}`).join(' + ');
+}
+
+export function selectColony(content: Content, state: GameState): ColonyView | null {
+  const colony = state.colony;
+  if (colony === null) return null;
+  const site = sectorOf(content, state).claimSites.find((s) => s.id === colony.site)!;
+  const power = powerReport(content, colony);
+  const capacity = storageCapacity(content, colony);
+  const used = storageUsed(colony);
+  let bottleneck: string | null = null;
+  const note = (text: string): void => {
+    bottleneck ??= text;
+  };
+
+  const buildings = colony.buildings.map((b): ColonyBuildingView => {
+    const def = content.buildings.get(b.def)!;
+    const recipes = [...content.recipes.values()].filter((r) => r.machine === def.machine).map((r) => ({ id: r.id, label: `${r.name}: ${bagText(content, r.inputs)} → ${bagText(content, r.outputs)} in ${r.seconds}s` }));
+    if (def.machine === null) {
+      const status = def.power > 0 ? `Supplying ${def.power} power` : def.storage > 0 ? `+${def.storage} storage` : 'Standing by';
+      return { id: b.id, name: def.name, socket: b.socket, isMachine: false, recipe: null, status, working: true, progressPercent: 0, recipes };
+    }
+    const status = machineStatus(content, colony, b, power);
+    const recipe = b.recipe === null ? null : content.recipes.get(b.recipe)!;
+    let text: string;
+    let percent = 0;
+    switch (status) {
+      case 'no-recipe':
+        text = 'Idle: no recipe set';
+        note(`${def.name} has no recipe: pick what it should make.`);
+        break;
+      case 'unpowered':
+        text = `Unpowered: needs ${-def.power}, colony supplies ${power.supply}`;
+        note(`Not enough power (${power.demand} needed, ${power.supply} supplied): build a solar array.`);
+        break;
+      case 'waiting-inputs':
+        text = `Waiting for ${bagText(content, recipe!.inputs)}`;
+        note(`${def.name} is out of inputs: unload ${bagText(content, recipe!.inputs)} into storage.`);
+        break;
+      case 'output-blocked':
+        text = 'Finished batch waiting: storage full';
+        percent = 100;
+        note('Storage is full: haul goods out or build a depot.');
+        break;
+      case 'running':
+        percent = Math.floor((b.progress * 100) / batchTicks(content, b.recipe!));
+        text = `Making ${recipe!.name.toLowerCase()} · ${percent}%`;
+        break;
+    }
+    return { id: b.id, name: def.name, socket: b.socket, isMachine: true, recipe: b.recipe, status: text, working: status === 'running', progressPercent: percent, recipes };
+  });
+
+  const occupied = new Set(colony.buildings.map((b) => b.socket));
+  const freeSockets = site.sockets.map((_, i) => i).filter((i) => !occupied.has(i));
+  const buildOptions = [...content.buildings.values()].map((def): BuildOption => {
+    const cost = buildingCost(def, colony);
+    const costText = cost.free ? 'Free (starter kit)' : [`${cost.credits} Cr`, ...(Object.keys(cost.materials).length ? [bagText(content, cost.materials)] : [])].join(' + ');
+    const blocked = freeSockets.length === 0 ? 'No free socket' : cost.credits > state.credits ? `Needs ${cost.credits} Cr` : !hasUnits(colony.storage, cost.materials) ? `Needs ${bagText(content, cost.materials)} in storage` : null;
+    return { def: def.id, name: def.name, description: def.description, costText, blocked };
+  });
+  if (Object.keys(colony.grants).length > 0) bottleneck = `Your starter kit still holds a ${content.buildings.get(Object.keys(colony.grants)[0]!)!.name.toLowerCase()}: place it on a free socket.`;
+  else if (colony.buildings.length === 0) bottleneck = 'Nothing is built yet: place a building on a free socket.';
+
+  const shipSpace = shipStats(content, state).cargoCapacity - cargoUsed(state.cargo);
+  let room = capacity - used;
+  let unloadAll = 0;
+  for (const units of Object.values(state.cargo)) {
+    const n = Math.min(units, room - unloadAll);
+    if (n > 0) unloadAll += n;
+  }
+  room = capacity - used;
+  const ids = new Set([...Object.keys(colony.storage), ...Object.keys(state.cargo)]);
+  const storage = [...ids].sort().map((id): ColonyStorageRow => {
+    const inColony = colony.storage[id] ?? 0;
+    const onShip = state.cargo[id] ?? 0;
+    return { resource: id, name: content.resources.get(id)!.name, inColony, onShip, canUnload: Math.max(0, Math.min(onShip, room)), canLoad: Math.max(0, Math.min(inColony, shipSpace)) };
+  });
+
+  return { name: site.claimedName, powerSupply: power.supply, powerDemand: power.demand, storageUsed: used, storageCapacity: capacity, buildings, freeSockets, buildOptions, storage, unloadAllUnits: unloadAll, bottleneck, inReach: colonyInReach(content, state) !== null };
 }

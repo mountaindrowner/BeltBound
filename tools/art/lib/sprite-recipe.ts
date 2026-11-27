@@ -40,7 +40,7 @@ export type Anchor = z.infer<typeof anchorSchema>;
 export const spriteRecipeSchema = z.strictObject({
   id: z.string().regex(idPattern),
   assetVersion: z.number().int().positive(),
-  kind: z.enum(['hull', 'kit', 'fx', 'station']),
+  kind: z.enum(['hull', 'kit', 'fx', 'station', 'building']),
   approval: z.enum(['candidate', 'approved']),
   description: z.string().min(1),
   forward: z.literal('north'),

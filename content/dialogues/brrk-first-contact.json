@@ -29,7 +29,7 @@
     },
     "leads": {
       "speaker": "Brrk-of-Seven",
-      "text": "Three things pay in the Reach. Rock: Dock Nine is short of ferrite, so prices are good until you fill them up. Trade: buy where a thing is common, sell where it is not. Tools: a rack or a hotter laser pays for itself in a few runs. Pick one. I shall be here, eating.",
+      "text": "Three things pay in the Reach. Rock: Dock Nine is short of ferrite, so prices are good until you fill them up. Trade: buy where a thing is common, sell where it is not. Tools: a rack or a hotter laser pays for itself in a few runs. Pick one. And that transponder blinking on your dash? It is a claim key. The big rock north-east of the Dock is nobody's. I shall be here, eating.",
       "choices": [
         { "id": "lead-mining", "text": "I'll keep mining.", "next": null, "effects": [{ "type": "flag", "key": "lead.mining" }] },
         { "id": "lead-upgrades", "text": "I'll save for better tools.", "next": null, "effects": [{ "type": "flag", "key": "lead.upgrades" }] },

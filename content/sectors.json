@@ -6,7 +6,10 @@
       "seed": 20261127,
       "halfWidth": 900,
       "halfHeight": 600,
-      "start": { "x": 0, "y": 95 },
+      "start": {
+        "x": 0,
+        "y": 95
+      },
       "miningRange": 70,
       "stations": [
         {
@@ -18,19 +21,64 @@
           "sprite": "station.union.dock-nine",
           "dockRadius": 120,
           "market": {
-            "resource.ferrite-ore": { "target": 400, "stock": 320 },
-            "resource.silicate": { "target": 300, "stock": 240 },
-            "resource.water-ice": { "target": 300, "stock": 260 },
-            "resource.copper-ore": { "target": 200, "stock": 150 }
+            "resource.ferrite-ore": {
+              "target": 400,
+              "stock": 320
+            },
+            "resource.silicate": {
+              "target": 300,
+              "stock": 240
+            },
+            "resource.water-ice": {
+              "target": 300,
+              "stock": 260
+            },
+            "resource.copper-ore": {
+              "target": 200,
+              "stock": 150
+            },
+            "resource.ferrite-plates": {
+              "target": 150,
+              "stock": 60
+            },
+            "resource.glass": {
+              "target": 120,
+              "stock": 50
+            },
+            "resource.coolant": {
+              "target": 150,
+              "stock": 70
+            }
           },
-          "moduleShop": ["module.utility.cargo-rack", "module.utility.thruster-tune", "module.utility.survey-scanner", "module.mining.laser-mk2"]
+          "moduleShop": [
+            "module.utility.cargo-rack",
+            "module.utility.thruster-tune",
+            "module.utility.survey-scanner",
+            "module.mining.laser-mk2"
+          ]
         }
       ],
       "contacts": [
-        { "id": "contact.brrk-of-seven", "name": "Brrk-of-Seven", "sprite": "hull.klykk.vow", "x": -230, "y": 150, "heading": 0.9, "collisionRadius": 20, "talkRadius": 90, "dialogue": "dialogue.brrk.first-contact" }
+        {
+          "id": "contact.brrk-of-seven",
+          "name": "Brrk-of-Seven",
+          "sprite": "hull.klykk.vow",
+          "x": -230,
+          "y": 150,
+          "heading": 0.9,
+          "collisionRadius": 20,
+          "talkRadius": 90,
+          "dialogue": "dialogue.brrk.first-contact"
+        }
       ],
       "fixedAsteroids": [
-        { "kind": "medium", "x": 170, "y": 60, "resource": "resource.ferrite-ore", "yield": 60 }
+        {
+          "kind": "medium",
+          "x": 170,
+          "y": 60,
+          "resource": "resource.ferrite-ore",
+          "yield": 60
+        }
       ],
       "field": {
         "count": 30,
@@ -38,11 +86,70 @@
         "yieldMin": 24,
         "yieldMax": 70,
         "resources": [
-          { "resource": "resource.ferrite-ore", "weight": 5 },
-          { "resource": "resource.silicate", "weight": 3 },
-          { "resource": "resource.water-ice", "weight": 2 }
+          {
+            "resource": "resource.ferrite-ore",
+            "weight": 5
+          },
+          {
+            "resource": "resource.silicate",
+            "weight": 3
+          },
+          {
+            "resource": "resource.water-ice",
+            "weight": 2
+          }
         ]
-      }
+      },
+      "claimSites": [
+        {
+          "id": "site.anchor.first-claim",
+          "name": "Unclaimed asteroid",
+          "claimedName": "Home rock",
+          "sprite": "asteroid.home.claim",
+          "x": 330,
+          "y": -250,
+          "collisionRadius": 52,
+          "manageRadius": 130,
+          "baseStorage": 100,
+          "starterGrants": {
+            "building.industry.refinery": 1
+          },
+          "sockets": [
+            {
+              "x": -30,
+              "y": -30
+            },
+            {
+              "x": 0,
+              "y": -40
+            },
+            {
+              "x": 30,
+              "y": -28
+            },
+            {
+              "x": 40,
+              "y": 4
+            },
+            {
+              "x": 26,
+              "y": 32
+            },
+            {
+              "x": -4,
+              "y": 40
+            },
+            {
+              "x": -32,
+              "y": 26
+            },
+            {
+              "x": -42,
+              "y": -2
+            }
+          ]
+        }
+      ]
     }
   ]
 }

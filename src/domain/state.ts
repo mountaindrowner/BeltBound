@@ -25,8 +25,29 @@ export interface MarketState {
   readonly stock: Readonly<Record<string, number>>;
 }
 
+export interface BuildingState {
+  readonly id: string;
+  readonly def: string;
+  readonly socket: number;
+  /** Machines only: the recipe set to repeat, or null when idle by choice. */
+  readonly recipe: string | null;
+  /** Inputs taken out of storage for the batch in progress; returned on cancel. */
+  readonly reserved: Readonly<Record<string, number>> | null;
+  /** Ticks of powered work done on the current batch. */
+  readonly progress: number;
+}
+
+export interface ColonyState {
+  readonly site: string;
+  readonly buildings: readonly BuildingState[];
+  readonly storage: Readonly<Record<string, number>>;
+  /** Free buildings still owed by the claim kit, by definition id. */
+  readonly grants: Readonly<Record<string, number>>;
+  readonly nextBuilding: number;
+}
+
 export interface GameState {
-  readonly schemaVersion: 1;
+  readonly schemaVersion: 2;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -47,6 +68,7 @@ export interface GameState {
 
   readonly asteroids: readonly AsteroidState[];
   readonly markets: Readonly<Record<string, MarketState>>;
+  readonly colony: ColonyState | null;
 
   readonly dockedAt: string | null;
   readonly target: string | null;
@@ -78,7 +100,12 @@ export type GameEvent =
   | { readonly type: 'ChoiceResolved'; readonly dialogue: string; readonly node: string; readonly choice: string }
   | { readonly type: 'DialogueClosed'; readonly dialogue: string }
   | { readonly type: 'TutorialAdvanced'; readonly step: number }
-  | { readonly type: 'TargetChanged'; readonly target: string | null };
+  | { readonly type: 'TargetChanged'; readonly target: string | null }
+  | { readonly type: 'Claimed'; readonly site: string }
+  | { readonly type: 'Built'; readonly building: string; readonly def: string; readonly socket: number }
+  | { readonly type: 'RecipeSet'; readonly building: string; readonly recipe: string | null }
+  | { readonly type: 'Transferred'; readonly resource: string; readonly units: number; readonly direction: 'to-colony' | 'to-ship' }
+  | { readonly type: 'BatchFinished'; readonly building: string; readonly recipe: string };
 
 export function cargoUsed(cargo: Readonly<Record<string, number>>): number {
   let total = 0;
