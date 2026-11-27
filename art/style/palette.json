@@ -2,7 +2,7 @@
   "id": "palette.beltborn.provisional",
   "version": 2,
   "status": "provisional",
-  "note": "Ramps from masterplan \u00a707.3 plus belt-rock and exhaust (M0) and per-culture ramps added for the species design languages (see art/style/DESIGN_LANGUAGES.md). All provisional until an owner-approved golden board.",
+  "note": "Ramps from masterplan \u00a707.3 plus belt-rock and exhaust (M0) and per-culture ramps added for the species design languages (see art/style/design-languages.md). All provisional until an owner-approved golden board.",
   "ramps": {
     "space-navy": ["#080D19", "#152137", "#253651", "#435A73"],
     "steel": ["#26313E", "#47596B", "#70889A", "#A7BBC4", "#D7E0DE"],

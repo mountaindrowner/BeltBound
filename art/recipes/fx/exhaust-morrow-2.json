@@ -1,0 +1,30 @@
+{
+  "id": "fx.exhaust.morrow-2",
+  "assetVersion": 1,
+  "kind": "fx",
+  "approval": "candidate",
+  "description": "Morrow dim violet baffled exhaust, frame 2 (length grows with throttle).",
+  "forward": "north",
+  "size": [6, 10],
+  "pivot": [3, 0],
+  "mirror": false,
+  "outline": null,
+  "legend": {
+    "a": { "ramp": "quor-violet", "tone": 0, "shade": "flat" },
+    "b": { "ramp": "quor-violet", "tone": 1, "shade": "flat" },
+    "c": { "ramp": "quor-violet", "tone": 2, "shade": "flat" }
+  },
+  "rows": [
+    ".bccb.",
+    ".bccb.",
+    "..bb..",
+    "..aa..",
+    "..a...",
+    "......",
+    "......",
+    "......",
+    "......",
+    "......"
+  ],
+  "anchors": []
+}

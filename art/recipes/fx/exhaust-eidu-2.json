@@ -1,0 +1,31 @@
+{
+  "id": "fx.exhaust.eidu-2",
+  "assetVersion": 1,
+  "kind": "fx",
+  "approval": "candidate",
+  "description": "Eidu ribbon-drive plume, green-white, with a slight sway; frame 2 (length grows with throttle).",
+  "forward": "north",
+  "size": [6, 10],
+  "pivot": [3, 0],
+  "mirror": false,
+  "outline": null,
+  "legend": {
+    "a": { "ramp": "eidu-ribbon", "tone": 1, "shade": "flat" },
+    "b": { "ramp": "eidu-ribbon", "tone": 2, "shade": "flat" },
+    "c": { "ramp": "eidu-ribbon", "tone": 3, "shade": "flat" },
+    "d": { "ramp": "eidu-ribbon", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    ".cddc.",
+    ".cddc.",
+    ".cddc.",
+    ".bccb.",
+    ".bcc..",
+    "..cb..",
+    "..bb..",
+    "...b..",
+    "..a...",
+    "...a.."
+  ],
+  "anchors": []
+}

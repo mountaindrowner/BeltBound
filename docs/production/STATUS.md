@@ -65,3 +65,21 @@ Browser run of the production build (`npm run qa:capture`, working tree at the s
 - Branch: `claude/optimistic-newton-c2ems9`. Verified commit: `003be1f` (this status file is added in the following commit).
 - Working tree: clean after commit. No pull request, tag or remote setting was created.
 - Next tasks and owner decisions: `docs/production/NEXT.md`. Defaults taken: `docs/production/DECISIONS.md`.
+
+## 2026-11-27 — ticket M0-06b: ship design languages
+
+Goal: a distinct, defensible design language for every species' engineering tradition, with one candidate hull each.
+
+Changes: `art/style/design-languages.md` (16 traditions); palette v2 (15 new provisional ramps); rasteriser dome shading and tinted selective outlines; 15 new hull recipes and 15 three-frame plume sets; loadouts split per maker; `tools/art/preview.ts`; fleet line-up sheet; registry carries maker/species/plume per hull; in-game **Next hull** art-review control; collision radius follows the flown hull.
+
+Verified (working tree, same environment as above):
+
+| Command | Result |
+|---|---|
+| `npm run check` | `validate:repo` ok (42 required paths); typecheck ok; lint ok; `validate:content` ok (68 sprite recipes, 2 loadouts, 78 hashed outputs); **50/50 unit tests pass** (new: one hull per maker, all 13 species tags present, nozzle-backed exhausts, complete plume sets, size limits) |
+| `npm run build` | ok |
+| `npm run qa:capture` | ok; in addition to the earlier flow, it flew all 17 flyable sprites (16 hulls, Kestrel in two loadouts) with touch input and captured each to `artifacts/qa/hulls/` (ignored) with no page errors |
+
+Looked at: the fleet sheet at 1x/3x and in-game captures of the Rookery and Jellyjar. Not every hull was inspected in motion.
+
+Not verified: clean-clone run for this commit was not repeated; no real device; no human art scoring. Hulls were authored in parallel batches and each author's own weaknesses list is recorded in `ART_REVIEW.md` rather than fixed.

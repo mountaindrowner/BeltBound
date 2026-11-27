@@ -128,3 +128,51 @@ describe('atlas packer', () => {
     expect(atlas.raster.alpha(f.x + 1, f.y)).toBe(0);
   });
 });
+
+describe('fleet design languages', () => {
+  const hulls = [...build.recipes.values()].filter((r) => r.kind === 'hull');
+
+  it('covers every engineering tradition with a distinct hull', () => {
+    const makers = new Set(hulls.map((h) => h.manufacturer));
+    expect(hulls.length).toBeGreaterThanOrEqual(16);
+    expect(makers.size).toBe(hulls.length);
+    const species = new Set(hulls.map((h) => h.species));
+    for (const s of ['human', 'klykk', 'glubbi', 'varkuun', 'ool', 'nimbri', 'thrum', 'quor', 'tessel', 'morrow', 'pelagi', 'eidu', 'ancient']) {
+      expect(species.has(s), s).toBe(true);
+    }
+  });
+
+  it('gives every hull a manufacturer, species, collision radius, cockpit light and nozzle-backed exhausts', () => {
+    for (const h of hulls) {
+      expect(h.manufacturer, h.id).toBeTruthy();
+      expect(h.species, h.id).toBeTruthy();
+      expect(h.collisionRadius, h.id).toBeGreaterThan(0);
+      expect(h.anchors.some((a) => a.type === 'emission'), `${h.id} cockpit light`).toBe(true);
+      const raster = build.sprites.get(h.id)!.raster;
+      const exhausts = h.anchors.filter((a) => a.type === 'exhaust');
+      expect(exhausts.length, `${h.id} exhausts`).toBeGreaterThan(0);
+      for (const e of exhausts) {
+        const x = h.pivot[0] + e.x;
+        const y = h.pivot[1] + e.y;
+        const backed = [x - 1, x].some((px) => raster.alpha(px, y - 1) === 255 || raster.alpha(px, y - 2) === 255);
+        expect(backed, `${h.id} ${e.id} has no nozzle above it`).toBe(true);
+      }
+    }
+  });
+
+  it('has a complete three-frame plume set for every hull', () => {
+    for (const h of hulls) {
+      const fx = h.exhaustFx ?? 'fx.exhaust.small';
+      for (const n of [0, 1, 2]) expect(build.sprites.has(`${fx}-${n}`), `${h.id} ${fx}-${n}`).toBe(true);
+    }
+  });
+
+  it('keeps hulls within the size guideline and visually distinct', () => {
+    const hashes = hulls.map((h) => build.hashes[h.id]);
+    expect(new Set(hashes).size).toBe(hulls.length);
+    for (const h of hulls) {
+      expect(Math.max(...h.size), h.id).toBeLessThanOrEqual(112);
+      expect(Math.min(...h.size), h.id).toBeGreaterThanOrEqual(24);
+    }
+  });
+});

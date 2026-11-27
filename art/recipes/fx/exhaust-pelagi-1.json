@@ -1,0 +1,31 @@
+{
+  "id": "fx.exhaust.pelagi-1",
+  "assetVersion": 1,
+  "kind": "fx",
+  "approval": "candidate",
+  "description": "Pelagi coral-pink siphon jet pulsing in rings, frame 1 (length grows with throttle).",
+  "forward": "north",
+  "size": [6, 10],
+  "pivot": [3, 0],
+  "mirror": false,
+  "outline": null,
+  "legend": {
+    "a": { "ramp": "pelagi-coral", "tone": 1, "shade": "flat" },
+    "b": { "ramp": "pelagi-coral", "tone": 2, "shade": "flat" },
+    "c": { "ramp": "pelagi-coral", "tone": 3, "shade": "flat" },
+    "d": { "ramp": "pelagi-coral", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    ".cddc.",
+    ".cddc.",
+    "..cc..",
+    ".b..b.",
+    "..bb..",
+    "a....a",
+    "......",
+    "......",
+    "......",
+    "......"
+  ],
+  "anchors": []
+}

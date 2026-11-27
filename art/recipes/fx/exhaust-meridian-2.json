@@ -1,0 +1,31 @@
+{
+  "id": "fx.exhaust.meridian-2",
+  "assetVersion": 1,
+  "kind": "fx",
+  "approval": "candidate",
+  "description": "Meridian seam light, thin and perfectly straight, blue-white; frame 2 (length grows with throttle).",
+  "forward": "north",
+  "size": [6, 10],
+  "pivot": [3, 0],
+  "mirror": false,
+  "outline": null,
+  "legend": {
+    "a": { "ramp": "meridian-seam", "tone": 0, "shade": "flat" },
+    "b": { "ramp": "meridian-seam", "tone": 1, "shade": "flat" },
+    "c": { "ramp": "meridian-seam", "tone": 2, "shade": "flat" },
+    "d": { "ramp": "meridian-pale", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    "..dd..",
+    "..dd..",
+    "..dd..",
+    "..cc..",
+    "..cc..",
+    "..cc..",
+    "..bb..",
+    "..bb..",
+    "..aa..",
+    "..aa.."
+  ],
+  "anchors": []
+}

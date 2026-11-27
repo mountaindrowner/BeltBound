@@ -1,0 +1,31 @@
+{
+  "id": "fx.exhaust.vela-0",
+  "assetVersion": 1,
+  "kind": "fx",
+  "approval": "candidate",
+  "description": "Vela narrow pale blue-white plume, frame 0 (length grows with throttle).",
+  "forward": "north",
+  "size": [6, 10],
+  "pivot": [3, 0],
+  "mirror": false,
+  "outline": null,
+  "legend": {
+    "a": { "ramp": "meridian-seam", "tone": 0, "shade": "flat" },
+    "b": { "ramp": "meridian-seam", "tone": 1, "shade": "flat" },
+    "c": { "ramp": "meridian-seam", "tone": 2, "shade": "flat" },
+    "d": { "ramp": "vela-alloy", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    "..dd..",
+    "..dd..",
+    "..cc..",
+    "..bb..",
+    "..a...",
+    "......",
+    "......",
+    "......",
+    "......",
+    "......"
+  ],
+  "anchors": []
+}

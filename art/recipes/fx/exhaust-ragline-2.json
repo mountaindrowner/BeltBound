@@ -1,0 +1,32 @@
+{
+  "id": "fx.exhaust.ragline-2",
+  "assetVersion": 1,
+  "kind": "fx",
+  "approval": "candidate",
+  "description": "Ragline sooty orange plume, frame 2 (length grows with throttle).",
+  "forward": "north",
+  "size": [6, 10],
+  "pivot": [3, 0],
+  "mirror": false,
+  "outline": null,
+  "legend": {
+    "s": { "ramp": "ragline-rust", "tone": 0, "shade": "flat" },
+    "a": { "ramp": "ragline-rust", "tone": 2, "shade": "flat" },
+    "b": { "ramp": "exhaust", "tone": 0, "shade": "flat" },
+    "c": { "ramp": "exhaust", "tone": 1, "shade": "flat" },
+    "d": { "ramp": "exhaust", "tone": 2, "shade": "flat" }
+  },
+  "rows": [
+    ".cddc.",
+    ".cddc.",
+    ".bccb.",
+    ".bccb.",
+    ".abba.",
+    "..aa..",
+    "..sa..",
+    "..s...",
+    "...s..",
+    "..s..."
+  ],
+  "anchors": []
+}

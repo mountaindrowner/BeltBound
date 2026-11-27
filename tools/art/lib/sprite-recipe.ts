@@ -140,8 +140,11 @@ export function rasterizeRecipe(recipe: SpriteRecipe, palette: Palette): Raster 
       for (const [x, y] of region) {
         const nx = (x + 0.5 - (minX + maxX + 1) / 2) / halfW;
         const ny = (y + 0.5 - (minY + maxY + 1) / 2) / halfH;
-        const lit = -(nx + ny) * 0.7071;
-        roundDelta[y * w + x] = lit > 0.42 ? 1 : lit < -0.38 ? -1 : 0;
+        // Sphere normal lit from the upper-left and slightly toward the viewer:
+        // a curved highlight cap and a crescent of shadow, not straight bands.
+        const nz = Math.sqrt(Math.max(0, 1 - Math.min(1, nx * nx + ny * ny)));
+        const lit = -0.5 * nx - 0.5 * ny + 0.7 * nz;
+        roundDelta[y * w + x] = lit > 0.86 ? 1 : lit < 0.3 ? -1 : 0;
         const d = (nx + 0.4) ** 2 + (ny + 0.4) ** 2;
         if (d < best) {
           best = d;

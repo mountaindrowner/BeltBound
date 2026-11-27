@@ -26,3 +26,17 @@ Deliberately **not** done (needs owner approval):
 - No pull request, issues, labels, tags, branch rules or repository settings changes.
 - No `LICENSE`, no `CODEOWNERS`, no app identifier, no Capacitor/native project.
 - No third-party art; the OpenGameArt reference mentioned in the masterplan was not supplied.
+
+## 2026-11-27 — ship design languages per species
+
+Owner instruction: "Exquisite design behind ships. Make great variety and design languages depending on races and species."
+
+| Topic | Decision | Status |
+|---|---|---|
+| Design authority for ship looks | `art/style/design-languages.md`: one written language per engineering tradition (idea, silhouette grammar, materials, signature details, engines, "never" list) | provisional, owner review |
+| Six traditions beyond the masterplan's ten manufacturers | Added Varkuun yards, Ool drift-craft, Nimbri wing-yards, Morrow quiet-hulls, Pelagi tide-works, Eidu pair-craft so every species has its own language. This extends §08.3; it does not add hull families — every hull used is already in the masterplan roster | owner-directed; names are proposals |
+| First hull per tradition | Kestrel, Needle, Wasp, Jackal, Vow, Osprey (assigned to Tessel Assembly), Bell, Bloom, Jellyjar, Sporelight, Rookery, Murmur, Cuttle, Palisade, Thread, Reliquary | all candidate |
+| Content IDs | `hull.<maker>.<family>` (e.g. `hull.klykk.vow`). Still changeable while candidate; immutable once approved | proposal |
+| Palette | v2 adds 15 provisional per-culture ramps. Known cross-tradition borrowing to clean up: Helix/Nimbri/Vow lamps use `klykk-brass` or `exhaust`; Morrow plume uses `quor-violet`; Vela plume and Bell core use Meridian ramps | follow-up in NEXT |
+| Authoring method | Workers drafted some pixel grids with throwaway local drawing scripts, then hand-edited. Only the JSON grids are tracked; no external generator or reference image was used | recorded in provenance |
+| In-game "Next hull" button | An art-review control, labelled as such, so hulls can be judged in motion at phone scale. Not a gameplay feature; ship ownership arrives with M2-07 | temporary |

@@ -24,6 +24,31 @@ Sheet: [`art/review/m0-candidates.png`](../../art/review/m0-candidates.png) (1x,
 
 ## Still missing from the M0 art gate
 
-- Two more gold hulls (fast scout, heavy freighter) — ticket M0-05/06 follow-up, masterplan §17.2.
+- A heavy freighter gold hull (the fast scout and 14 other hulls now exist as candidates).
 - One alien portrait — needs owner approval for a PixelLab batch (or another source).
 - Owner-supplied style reference (the OpenGameArt pack mentioned in the masterplan was not available).
+
+## Fleet candidates — one hull per design language (2026-11-27)
+
+Line-up: [`art/review/fleet-candidates.png`](../../art/review/fleet-candidates.png) (1x and 3x). Rules each hull must obey: [`art/style/design-languages.md`](../../art/style/design-languages.md). In game: **Next hull** button. All **candidate**; owner scores pending.
+
+| Hull | Tradition (species) | Size | Reads as | Known weaknesses (author's notes) | Owner decision |
+|---|---|---|---|---|---|
+| `hull.union.kestrel` | Union Works (human) | 40×43 | split-nose industrial miner | tidy and symmetric; wants one worn, inherited detail | pending |
+| `hull.vela.needle` | Vela Dynamics (human) | 32×45 | white dart on pylons | nacelles slightly blocky; pale skin washes out detail at 1x | pending |
+| `hull.helix.wasp` | Helix Forge (human) | 44×55 | black stepped wedge | very dark: barrels and seams nearly vanish at 1x; short nose | pending |
+| `hull.ragline.jackal` | Ragline (human) | 50×54 | asymmetric claw raider | core is an upright slab; bow is busy at 1x | pending |
+| `hull.klykk.vow` | Klykk Foundries (Klykk) | 52×58 | three-fold hex core and trident claw | rear arms thin; engine pods plain | pending |
+| `hull.tessel.osprey` | Tessel Assembly (Tessel) | 56×59 | cube grid with drone bays | front is weak at 1x; outer pods under-detailed | pending |
+| `hull.quor.bell` | Quor Resonance (Quor) | 36×46 | twin crystal spires in a ring | ring reads as a continuous band, not separate crystals | pending |
+| `hull.glubbi.bloom` | Glubbi Fluidworks (Glubbi) | 52×64 | glass tanks, pipes, a Glubbi visible inside | rear is busy; fins narrower than "wide" | pending |
+| `hull.ool.jellyjar` | Ool drift-craft (Ool) | 64×90 | hanging gas sacs and ribbons | gas jars half hidden behind the gondola | pending |
+| `hull.verdant.sporelight` | Verdant Engineering (Thrum) | 72×84 | grown trunk, antler fronds, glowing seam | trunk too straight; 1-px antler tips will shimmer when rotated | pending |
+| `hull.nimbri.rookery` | Nimbri wing-yards (Nimbri) | 64×56 | spread-winged bird | dark-to-light feathers can read as flame | pending |
+| `hull.morrow.murmur` | Morrow quiet-hulls (Morrow) | 46×30 | dark crescent with two eyes | interior detail invisible at 1x by design | pending |
+| `hull.pelagi.cuttle` | Pelagi tide-works (Pelagi) | 46×68 | mantle over rib arches, trailing arms | arms hook a little crab-like | pending |
+| `hull.varkuun.palisade` | Varkuun yards (Varkuun) | 66×80 | shield wall of scarred slabs, six eyes | rear third muddier than the front | pending |
+| `hull.eidu.thread` | Eidu pair-craft (Eidu) | 60×88 | unequal twin hulls bound by ribbons | bodies are plain rockets; thin loops dot at 1x | pending |
+| `hull.meridian.reliquary` | Meridian Legacy (ancient) | 74×88 | interlocked rings and floating shards | core is a sparkle, not a monolith | pending |
+
+Cross-fleet notes: silhouettes are distinguishable in pure black, which was the goal. Value range varies a lot (Wasp and Murmur are near the backdrop; Needle and Reliquary are near white) — worth checking on a real phone in daylight. Thin features (ribbons, antlers, quills) will suffer most from runtime rotation. None of the new hulls has snap-on kits yet; only Union Works does.

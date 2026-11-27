@@ -1,0 +1,31 @@
+{
+  "id": "fx.exhaust.tessel-2",
+  "assetVersion": 1,
+  "kind": "fx",
+  "approval": "candidate",
+  "description": "Tessel square cyan-white nozzle plume, frame 2 (length grows with throttle).",
+  "forward": "north",
+  "size": [6, 10],
+  "pivot": [3, 0],
+  "mirror": false,
+  "outline": null,
+  "legend": {
+    "a": { "ramp": "tessel-trace", "tone": 0, "shade": "flat" },
+    "b": { "ramp": "tessel-trace", "tone": 1, "shade": "flat" },
+    "c": { "ramp": "tessel-trace", "tone": 2, "shade": "flat" },
+    "d": { "ramp": "tessel-trace", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    ".cddc.",
+    ".cddc.",
+    ".cddc.",
+    ".cddc.",
+    ".bccb.",
+    ".bccb.",
+    ".bbbb.",
+    "......",
+    "..aa..",
+    "..aa.."
+  ],
+  "anchors": []
+}

@@ -1,0 +1,30 @@
+{
+  "id": "fx.exhaust.glubbi-0",
+  "assetVersion": 1,
+  "kind": "fx",
+  "approval": "candidate",
+  "description": "Glubbi steam vent plume, frame 0 (length grows with throttle).",
+  "forward": "north",
+  "size": [6, 10],
+  "pivot": [3, 0],
+  "mirror": false,
+  "outline": null,
+  "legend": {
+    "b": { "ramp": "coolant-teal", "tone": 2, "shade": "flat" },
+    "c": { "ramp": "coolant-teal", "tone": 3, "shade": "flat" },
+    "d": { "ramp": "coolant-teal", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    ".cddc.",
+    ".cddc.",
+    "bccccb",
+    ".b..b.",
+    "......",
+    "......",
+    "......",
+    "......",
+    "......",
+    "......"
+  ],
+  "anchors": []
+}

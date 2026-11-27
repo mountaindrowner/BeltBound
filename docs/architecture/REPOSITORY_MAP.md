@@ -35,15 +35,16 @@ src/
   ui/                             [T] hud.ts, hud.css (DOM overlay)
 art/
   style/palette.json              [T] provisional palette ramps
+  style/design-languages.md       [T] why each tradition's ships look the way they do; per-maker rules
   recipes/hulls, kits, fx/        [T] hand-authored indexed pixel templates
-  recipes/loadouts.json           [T] hull + kit composites
+  recipes/loadouts/               [T] hull + kit composites, one file per maker
   recipes/asteroids.json          [T] seeded rock recipes
   recipes/backgrounds/            [T] background composition manifests
   recipes/expected-hashes.json    [T] pixel hashes of every compiled output (drift gate)
   provenance/m0-local-generation.json   [T]
-  review/m0-candidates.png        [R] contact sheet written by `npm run art:review`
+  review/m0-candidates.png, fleet-candidates.png   [R] sheets written by `npm run art:review`
 tools/
-  art/compile.ts, review.ts, validate.ts, lib/   [T] deterministic art compiler
+  art/compile.ts, review.ts, validate.ts, preview.ts, lib/   [T] deterministic art compiler
   qa/validate-repo.ts, capture.ts                [T]
 tests/unit/                       [T] Vitest: domain, input router, pixel maths, art pipeline
 public/assets/                    [G] sprites.png, sprites.json, registry.json, bg/*.png

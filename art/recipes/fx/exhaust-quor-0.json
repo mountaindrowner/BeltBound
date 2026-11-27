@@ -1,0 +1,30 @@
+{
+  "id": "fx.exhaust.quor-0",
+  "assetVersion": 1,
+  "kind": "fx",
+  "approval": "candidate",
+  "description": "Quor violet prism glow plume, frame 0 (length grows with throttle).",
+  "forward": "north",
+  "size": [6, 10],
+  "pivot": [3, 0],
+  "mirror": false,
+  "outline": null,
+  "legend": {
+    "b": { "ramp": "quor-violet", "tone": 2, "shade": "flat" },
+    "c": { "ramp": "quor-violet", "tone": 3, "shade": "flat" },
+    "d": { "ramp": "quor-violet", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    "..dd..",
+    ".cddc.",
+    "..cc..",
+    "..bb..",
+    "......",
+    "......",
+    "......",
+    "......",
+    "......",
+    "......"
+  ],
+  "anchors": []
+}

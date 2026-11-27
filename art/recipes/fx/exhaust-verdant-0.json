@@ -1,0 +1,30 @@
+{
+  "id": "fx.exhaust.verdant-0",
+  "assetVersion": 1,
+  "kind": "fx",
+  "approval": "candidate",
+  "description": "Thrum spore-vent plume, frame 0 (length grows with throttle).",
+  "forward": "north",
+  "size": [6, 10],
+  "pivot": [3, 0],
+  "mirror": false,
+  "outline": null,
+  "legend": {
+    "b": { "ramp": "organic-green", "tone": 3, "shade": "flat" },
+    "c": { "ramp": "thrum-glow", "tone": 1, "shade": "flat" },
+    "d": { "ramp": "thrum-glow", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    ".cddc.",
+    "..cc..",
+    ".b..c.",
+    "...b..",
+    "......",
+    "......",
+    "......",
+    "......",
+    "......",
+    "......"
+  ],
+  "anchors": []
+}

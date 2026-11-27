@@ -1,0 +1,31 @@
+{
+  "id": "fx.exhaust.varkuun-1",
+  "assetVersion": 1,
+  "kind": "fx",
+  "approval": "candidate",
+  "description": "Varkuun wide furnace plume, red-orange; frame 1 (length grows with throttle).",
+  "forward": "north",
+  "size": [6, 10],
+  "pivot": [3, 0],
+  "mirror": false,
+  "outline": null,
+  "legend": {
+    "a": { "ramp": "hazard-red", "tone": 1, "shade": "flat" },
+    "b": { "ramp": "hazard-red", "tone": 2, "shade": "flat" },
+    "c": { "ramp": "hazard-red", "tone": 3, "shade": "flat" },
+    "d": { "ramp": "exhaust", "tone": 2, "shade": "flat" }
+  },
+  "rows": [
+    "cddddc",
+    "cddddc",
+    "cddddc",
+    "bccccb",
+    "bccccb",
+    ".bccb.",
+    ".abba.",
+    "..ab..",
+    "..a...",
+    "......"
+  ],
+  "anchors": []
+}

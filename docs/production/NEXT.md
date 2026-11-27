@@ -4,7 +4,7 @@ Bounded tasks in priority order. M1 does not start until the owner accepts M0 (m
 
 ## Owner decisions that unblock work
 
-1. **Review the candidate art** (`art/review/m0-candidates.png`, screenshots in `docs/testing/evidence/m0/`) and record approve / change requests in `docs/production/ART_REVIEW.md`. Supply the OpenGameArt style reference if you still want it used.
+1. **Review the candidate art** (`art/review/fleet-candidates.png`, `art/style/design-languages.md`, `art/review/m0-candidates.png`, screenshots in `docs/testing/evidence/m0/`) and record approve / change requests in `docs/production/ART_REVIEW.md`. Supply the OpenGameArt style reference if you still want it used.
 2. **Portrait batch:** approve (or decline) a small PixelLab pilot — proposed cap: 1 Klykk portrait (Brrk, neutral, 96×112) plus up to 3 variants — or name another portrait source.
 3. **Native spike (M0-08):** choose the app identifier and target device floor; provide access to a macOS/Xcode host and an Android device or toolchain. Without these the native gate stays blocked.
 4. **Repository governance:** project licence, CODEOWNERS account(s), whether `main` should be protected with required check `m0-verification`, and whether to open a pull request for this branch (none has been opened).
@@ -13,7 +13,8 @@ Bounded tasks in priority order. M1 does not start until the owner accepts M0 (m
 
 | ID | Task | Acceptance |
 |---|---|---|
-| M0-06b | Two more gold hulls (Vela fast scout, heavy freighter) with kits, per masterplan §17.2 | distinct manufacturer grammar at 1x; recipes validate; contact sheet updated; all candidate |
+| M0-06c | Revise the weakest fleet candidates from the notes in `ART_REVIEW.md` (Wasp/Murmur visibility, Bell ring, Thread bodies, Osprey front) after owner feedback | owner picks which to keep, change or redraw |
+| M0-06d | Signature snap-on kits per tradition (engine + tool) and one loadout each; remove cross-tradition palette borrowing (dedicated lamp/plume ramps) | each maker's kit is attributable at 1x; no ramp shared between traditions' signature colours |
 | M0-04b | Benchmark cached 32-heading rotation atlas against runtime rotation | side-by-side screenshots at 1x and phone scale for 8 headings; decision recorded in an ADR update |
 | M0-09 | Split CI into `source-checks`, `domain-tests`, `content-assets`, `web-build` once the first CI run is green | each job runs the real script; names recorded in STATUS |
 

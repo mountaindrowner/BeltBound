@@ -1,0 +1,30 @@
+{
+  "id": "fx.exhaust.ool-0",
+  "assetVersion": 1,
+  "kind": "fx",
+  "approval": "candidate",
+  "description": "Ool drift-engine plume, frame 0 (length grows with throttle).",
+  "forward": "north",
+  "size": [6, 10],
+  "pivot": [3, 0],
+  "mirror": false,
+  "outline": null,
+  "legend": {
+    "b": { "ramp": "ool-mist", "tone": 2, "shade": "flat" },
+    "c": { "ramp": "ool-mist", "tone": 3, "shade": "flat" },
+    "d": { "ramp": "ool-mist", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    "..dd..",
+    ".cddc.",
+    "..cc..",
+    "..b...",
+    "......",
+    "......",
+    "......",
+    "......",
+    "......",
+    "......"
+  ],
+  "anchors": []
+}

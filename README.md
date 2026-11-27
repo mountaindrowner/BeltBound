@@ -6,7 +6,8 @@ A premium, offline-first, pixel-art space mining / industry / adventure RPG for 
 
 ## What works today
 
-- A playable flight scene: fly the Kestrel survey-miner around a deterministic asteroid sector over a parallax background.
+- A playable flight scene: fly any of 16 candidate hulls around a deterministic asteroid sector over a parallax background.
+- Sixteen ship design languages, one per engineering tradition (all twelve species plus the ancient builders), each with its own hull and thruster plume: [`art/style/design-languages.md`](art/style/design-languages.md), line-up in [`art/review/fleet-candidates.png`](art/review/fleet-candidates.png).
 - Fixed-step (30 Hz) deterministic simulation with a seeded RNG, pure and unit-tested.
 - Touch controls (floating thumbstick + brake zone, mirrored layout, pause), plus keyboard for desktop development.
 - A deterministic, offline art compiler: hand-authored pixel recipes and anchored snap-on kits compiled into a runtime atlas, with palette/alpha/anchor validation, reproducible pixel hashes and review contact sheets.
@@ -34,7 +35,8 @@ Other scripts:
 |---|---|
 | `npm run art:compile` | Rebuild `public/assets/` from `art/recipes`. Fails if pixels drift from `art/recipes/expected-hashes.json`. |
 | `npm run art:compile -- --update-hashes` | Promote reviewed art changes by updating the tracked hashes. |
-| `npm run art:review` | Write contact sheets (`art/review/m0-candidates.png`, larger sheets in `artifacts/art-review/`). |
+| `npm run art:review` | Write contact sheets (`art/review/m0-candidates.png`, `art/review/fleet-candidates.png`, larger sheets in `artifacts/art-review/`). |
+| `node tools/art/preview.ts <recipe.json>` | Fast authoring loop: render one recipe at 1x/2x/6x into `artifacts/art-review/preview/`. |
 | `npm run validate:content` | Validate art recipes, loadouts, palette use, hash drift and provenance. |
 | `npm run validate:repo` | Check required paths, forbidden files, pinned dependencies and CI action pins. |
 | `npm run qa:capture` | After `npm run build`: drive the production build in headless Chromium with real touch/keyboard events and save screenshots to `docs/testing/evidence/m0/`. Needs a Playwright Chromium (`npx playwright install chromium` on a fresh machine). |
@@ -46,6 +48,7 @@ Other scripts:
 | Steer and thrust | Drag anywhere on the left half (floating stick) | WASD / arrow keys |
 | Brake | Hold the right half | Space |
 | Swap sides | **Mirror** button | — |
+| Fly the next candidate hull (art review) | **Next hull** button | — |
 | Pause / resume | **Pause** button | — |
 
 Leaving the tab or backgrounding the app pauses the game; you resume deliberately.
