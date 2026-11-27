@@ -8,10 +8,10 @@ import { evaluateFit } from '../domain/stats.ts';
 /**
  * 1 = M1 first loop. 2 = adds `colony`. 3 = adds drones and `wallClockMs` (offline production).
  * 4 = adds `combat` and `encounter` (pirates). 5 = adds owned ships in hangars.
- * 6 = adds `sectorRocks` (several sectors per system).
+ * 6 = adds `sectorRocks` (several sectors per system). 7 = adds the disable meter on pirates and `boarding`.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 6;
+export const SAVE_SCHEMA_VERSION = 7;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -117,10 +117,18 @@ const stateV5Shape = {
 };
 const stateV5Schema = z.strictObject(stateV5Shape);
 const asteroidSchema = z.strictObject({ id: z.string(), kind: z.enum(['small', 'medium', 'large']), x: finite, y: finite, radius: finite, resource: z.string(), initialYield: q, remaining: q });
-const stateSchema = z.strictObject({
+const stateV6Shape = {
   ...stateV5Shape,
   schemaVersion: z.literal(6),
   sectorRocks: z.record(z.string(), z.strictObject({ asteroids: z.array(asteroidSchema).max(2000), leftTick: q })),
+};
+const stateV6Schema = z.strictObject(stateV6Shape);
+const enemyV7Schema = z.strictObject({ ...enemySchema.shape, disable: q, disabledUntilTick: q });
+const stateSchema = z.strictObject({
+  ...stateV6Shape,
+  schemaVersion: z.literal(7),
+  encounter: z.strictObject({ enemy: enemyV7Schema.nullable(), nextSpawnTick: q.nullable(), defeated: q, nextEnemy: q }),
+  boarding: z.strictObject({ enemy: z.string(), ticks: q }).nullable(),
 });
 
 /**
@@ -172,10 +180,16 @@ function migrateV4toV5(v4: z.infer<typeof stateV4Schema>, content: Content): z.i
   return { ...v4, schemaVersion: 5, activeShipId: 'ship.instance.1', shipName: content.hulls.get(v4.hullId)?.name ?? 'Ship', hangar: [], nextShip: 2 };
 }
 
-function migrateV5toV6(v5: z.infer<typeof stateV5Schema>): z.infer<typeof stateSchema> {
+function migrateV5toV6(v5: z.infer<typeof stateV5Schema>): z.infer<typeof stateV6Schema> {
   // v6 splits the world into sectors. The sector the save is in keeps its rocks
   // exactly as they were; other sectors are generated on first visit.
   return { ...v5, schemaVersion: 6, sectorRocks: {} };
+}
+
+function migrateV6toV7(v6: z.infer<typeof stateV6Schema>): z.infer<typeof stateSchema> {
+  // v7 adds boarding: pirates get an empty disable meter, nobody is mid-boarding.
+  const enemy = v6.encounter.enemy === null ? null : { ...v6.encounter.enemy, disable: 0, disabledUntilTick: 0 };
+  return { ...v6, schemaVersion: 7, encounter: { ...v6.encounter, enemy }, boarding: null };
 }
 
 export interface DecodedSave {
@@ -207,30 +221,57 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
   }
   let state: GameState;
   const savedAt = envelope.data.savedAtUtcMs;
-  if (envelope.data.schemaVersion === 1) {
-    const v1 = stateV1Schema.safeParse(payload);
-    if (!v1.success) return fail('corrupt', 'save payload is malformed');
-    state = migrateV5toV6(migrateV4toV5(migrateV3toV4(migrateV2toV3(migrateV1toV2(v1.data), savedAt), content), content)) as GameState;
-  } else if (envelope.data.schemaVersion === 2) {
-    const v2 = stateV2Schema.safeParse(payload);
-    if (!v2.success) return fail('corrupt', 'save payload is malformed');
-    state = migrateV5toV6(migrateV4toV5(migrateV3toV4(migrateV2toV3(v2.data, savedAt), content), content)) as GameState;
-  } else if (envelope.data.schemaVersion === 3) {
-    const v3 = stateV3Schema.safeParse(payload);
-    if (!v3.success) return fail('corrupt', 'save payload is malformed');
-    state = migrateV5toV6(migrateV4toV5(migrateV3toV4(v3.data, content), content)) as GameState;
-  } else if (envelope.data.schemaVersion === 4) {
-    const v4 = stateV4Schema.safeParse(payload);
-    if (!v4.success) return fail('corrupt', 'save payload is malformed');
-    state = migrateV5toV6(migrateV4toV5(v4.data, content)) as GameState;
-  } else if (envelope.data.schemaVersion === 5) {
-    const v5 = stateV5Schema.safeParse(payload);
-    if (!v5.success) return fail('corrupt', 'save payload is malformed');
-    state = migrateV5toV6(v5.data) as GameState;
-  } else {
+  const version = envelope.data.schemaVersion;
+  const malformed = fail('corrupt', 'save payload is malformed');
+  // Parse at the version it was written with, then walk the migrations forward.
+  if (version === SAVE_SCHEMA_VERSION) {
     const parsed = stateSchema.safeParse(payload);
-    if (!parsed.success) return fail('corrupt', 'save payload is malformed');
+    if (!parsed.success) return malformed;
     state = parsed.data as GameState;
+  } else {
+    let v6: z.infer<typeof stateV6Schema>;
+    if (version === 6) {
+      const p6 = stateV6Schema.safeParse(payload);
+      if (!p6.success) return malformed;
+      v6 = p6.data;
+    } else {
+      let v5: z.infer<typeof stateV5Schema>;
+      if (version === 5) {
+        const p5 = stateV5Schema.safeParse(payload);
+        if (!p5.success) return malformed;
+        v5 = p5.data;
+      } else {
+        let v4: z.infer<typeof stateV4Schema>;
+        if (version === 4) {
+          const p4 = stateV4Schema.safeParse(payload);
+          if (!p4.success) return malformed;
+          v4 = p4.data;
+        } else {
+          let v3: z.infer<typeof stateV3Schema>;
+          if (version === 3) {
+            const p3 = stateV3Schema.safeParse(payload);
+            if (!p3.success) return malformed;
+            v3 = p3.data;
+          } else {
+            let v2: z.infer<typeof stateV2Schema>;
+            if (version === 2) {
+              const p2 = stateV2Schema.safeParse(payload);
+              if (!p2.success) return malformed;
+              v2 = p2.data;
+            } else {
+              const p1 = stateV1Schema.safeParse(payload);
+              if (!p1.success) return malformed;
+              v2 = migrateV1toV2(p1.data);
+            }
+            v3 = migrateV2toV3(v2, savedAt);
+          }
+          v4 = migrateV3toV4(v3, content);
+        }
+        v5 = migrateV4toV5(v4, content);
+      }
+      v6 = migrateV5toV6(v5);
+    }
+    state = migrateV6toV7(v6) as GameState;
   }
 
   const sector = content.sectors.get(state.sectorId);
@@ -253,7 +294,7 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
   for (const sh of state.hangar) {
     const h = content.hulls.get(sh.hullId);
     if (!h) return fail('unknown-content', `save references unknown hull ${sh.hullId}`);
-    if (!sector.stations.some((st) => st.id === sh.station)) return fail('invalid', 'a ship is parked at an unknown station');
+    if (![...content.sectors.values()].some((sec) => sec.stations.some((st) => st.id === sh.station))) return fail('invalid', 'a ship is parked at an unknown station');
     for (const [slot, instance] of Object.entries(sh.fit)) {
       const def = content.modules.get(state.modules[instance] ?? '');
       const sl = h.slots.find((x) => x.id === slot);
@@ -275,7 +316,7 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
   if (state.dialogue !== null && !content.dialogues.get(state.dialogue.id)?.nodes[state.dialogue.node]) return fail('invalid', 'conversation state is inconsistent');
   if (state.colony !== null) {
     const colony = state.colony;
-    const site = sector.claimSites.find((s) => s.id === colony.site);
+    const site = [...content.sectors.values()].flatMap((x) => x.claimSites).find((s) => s.id === colony.site);
     if (!site) return fail('unknown-content', 'save references an unknown claim site');
     const sockets = new Set<number>();
     for (const b of colony.buildings) {
@@ -308,7 +349,9 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     const def = content.enemies.get(enemy.def);
     if (!def) return fail('unknown-content', `save references unknown enemy ${enemy.def}`);
     if (enemy.hull > def.hull * 1000 || enemy.shield > def.shield * 1000 || enemy.hull === 0) return fail('invalid', 'enemy state is inconsistent');
+    if (enemy.disable > def.hull * 1000 || enemy.disabledUntilTick > state.tick + 60 * SIM_HZ) return fail('invalid', 'enemy disable state is inconsistent');
   }
+  if (state.boarding !== null && (enemy === null || state.boarding.enemy !== enemy.id || state.dockedAt !== null)) return fail('invalid', 'boarding a ship that is not there');
   if (state.tutorial.step >= content.tutorialSteps.length) return fail('invalid', 'tutorial step out of range');
 
   return ok({ state, sequence: envelope.data.revision, savedAtUtcMs: envelope.data.savedAtUtcMs });

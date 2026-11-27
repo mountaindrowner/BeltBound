@@ -15,12 +15,18 @@ export interface ShipStats {
   readonly hullMax: number;
   readonly shieldMax: number;
   readonly weapon: WeaponDef | null;
+  /** Boarding strength: crew security by hull size plus any boarding pod; 0 means no pod, so no boarding. */
+  readonly boarding: number;
+  readonly security: number;
 }
 
 /**
  * Single source of truth for what a fit does. Used by the simulation, by
  * fitting validation and by UI previews (dry runs), so they can never disagree.
  */
+/** Crew security by hull size (masterplan: crew abstracted into ratings). */
+export const SECURITY_BY_CLASS = { S: 15, M: 25, H: 40, C: 60 } as const;
+
 export function evaluateFit(content: Content, hullId: string, fittedModuleIds: readonly string[]): ShipStats {
   const hull = content.hulls.get(hullId);
   if (!hull) throw new Error(`unknown hull ${hullId}`);
@@ -30,6 +36,7 @@ export function evaluateFit(content: Content, hullId: string, fittedModuleIds: r
   let speed = 100;
   let scan = 0;
   let weapon: WeaponDef | null = null;
+  let pod = 0;
   for (const id of fittedModuleIds) {
     const def = content.modules.get(id);
     if (!def) throw new Error(`unknown module ${id}`);
@@ -39,8 +46,9 @@ export function evaluateFit(content: Content, hullId: string, fittedModuleIds: r
     speed += def.effects.speedPercent ?? 0;
     scan = Math.max(scan, def.effects.scanRange ?? 0);
     weapon ??= def.effects.weapon ?? null;
+    pod += def.effects.boarding ?? 0;
   }
-  return { cargoCapacity: Math.max(0, cargo), powerBudget: hull.base.power, powerUsed, miningRateMilli: mining, speedPercent: Math.max(40, speed), scanRange: scan, maxSpeed: (hull.base.speed * Math.max(40, speed)) / 100, hullMax: hull.base.hull, shieldMax: hull.base.shield, weapon };
+  return { cargoCapacity: Math.max(0, cargo), powerBudget: hull.base.power, powerUsed, miningRateMilli: mining, speedPercent: Math.max(40, speed), scanRange: scan, maxSpeed: (hull.base.speed * Math.max(40, speed)) / 100, hullMax: hull.base.hull, shieldMax: hull.base.shield, weapon, security: SECURITY_BY_CLASS[hull.class], boarding: pod > 0 ? SECURITY_BY_CLASS[hull.class] + pod : 0 };
 }
 
 export function fittedModuleIds(state: Pick<GameState, 'fit' | 'modules'>): string[] {

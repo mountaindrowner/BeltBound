@@ -4,6 +4,7 @@ import { el } from './dom.ts';
 
 export interface HudCallbacks {
   readonly onAction: () => void;
+  readonly onSecondary: () => void;
   readonly onMenu: () => void;
   readonly onNextHull: () => void;
 }
@@ -23,6 +24,7 @@ export class Hud {
   private readonly targetDetail = el('target-detail');
   private readonly targetRange = el('target-range');
   private readonly action = el<HTMLButtonElement>('btn-action');
+  private readonly secondary = el<HTMLButtonElement>('btn-action2');
   private readonly toast = el('toast');
   private readonly hud = el('hud');
   private toastTimer = 0;
@@ -30,6 +32,7 @@ export class Hud {
 
   constructor(callbacks: HudCallbacks, reviewMode: boolean) {
     this.action.addEventListener('click', () => callbacks.onAction());
+    this.secondary.addEventListener('click', () => callbacks.onSecondary());
     el('btn-pause').addEventListener('click', () => callbacks.onMenu());
     const hull = el('btn-hull');
     hull.hidden = !reviewMode;
@@ -64,7 +67,7 @@ export class Hud {
     this.brake.classList.toggle('active', braking);
 
     const action = target?.action;
-    const key = JSON.stringify([view.shipName, view.credits, view.hull, view.shield, view.cargoUsed, view.cargoCapacity, view.objective, target?.id, target?.detail, target?.distance, action]);
+    const key = JSON.stringify([view.shipName, view.credits, view.hull, view.shield, view.cargoUsed, view.cargoCapacity, view.objective, target?.id, target?.detail, target?.distance, action, target?.secondary]);
     if (key === this.cache) return;
     this.cache = key;
 
@@ -94,6 +97,17 @@ export class Hud {
       this.action.disabled = !action.enabled;
       this.action.dataset['kind'] = action.kind;
       this.action.setAttribute('aria-label', action.enabled ? action.label : `${action.label} unavailable: ${action.reason}`);
+    }
+    const second = target?.secondary;
+    this.secondary.hidden = !second || second.kind === 'none';
+    if (second && second.kind !== 'none') {
+      this.secondary.textContent = second.label;
+      this.secondary.disabled = !second.enabled;
+      this.secondary.dataset['kind'] = second.kind;
+      this.secondary.title = second.reason;
+      this.secondary.setAttribute('aria-label', second.enabled ? `${second.label}: ${second.reason}` : `${second.label} unavailable: ${second.reason}`);
+      // The reason line under the target shows whichever matters more: boarding once it is possible.
+      if (second.enabled) this.targetRange.textContent = second.reason;
     }
   }
 

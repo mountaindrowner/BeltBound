@@ -3,7 +3,8 @@ import type { Game as GameController } from '../application/game.ts';
 import { selectTarget } from '../application/selectors.ts';
 import { FixedStepAccumulator } from '../domain/clock.ts';
 import { machineStatus, powerReport } from '../domain/colony.ts';
-import { enemyIntent } from '../domain/combat.ts';
+import { LINK_TICKS } from '../domain/boarding.ts';
+import { enemyIntent, isDisabled } from '../domain/combat.ts';
 import { sectorOf } from '../domain/commands.ts';
 import type { FlightInput } from '../domain/flight.ts';
 import type { GameEvent } from '../domain/state.ts';
@@ -244,6 +245,9 @@ export class FlightScene extends Phaser.Scene {
       this.children.bringToTop(this.overlay);
     }
     this.enemySprite.setPosition(Math.round(enemy.x), Math.round(enemy.y)).setRotation(quantizeHeading(enemy.heading));
+    // Engines and guns down: the hull goes dark (a flat palette shade, not a filter).
+    if (isDisabled(enemy, game.state.tick)) this.enemySprite.setTint(0x6c7a93);
+    else this.enemySprite.clearTint();
   }
 
   /** Drones are drawn where the simulation says they are, nose toward travel. */
@@ -445,7 +449,25 @@ export class FlightScene extends Phaser.Scene {
       const ex = Math.round(enemy.x);
       const ey = Math.round(enemy.y);
       const d = Math.hypot(ex - sx, ey - sy) || 1;
-      const intent = enemyIntent(enemy);
+      const disabled = isDisabled(enemy, state.tick);
+      const intent = disabled ? 'repositioning' : enemyIntent(enemy);
+      if (disabled) {
+        // Ion arcs crawling over a dead hull: two flickering pixel sparks on the collision ring.
+        for (const k of [0, 1]) {
+          const a = ((state.tick * (5 + k * 3) + k * 97) % 360) * (Math.PI / 180);
+          if ((state.tick + k * 2) % 5 < 3) g.fillStyle(k === 0 ? 0xc2f1da : 0x74c5b3, 1).fillRect(Math.round(ex + Math.cos(a) * def.collisionRadius * 0.7), Math.round(ey + Math.sin(a) * def.collisionRadius * 0.7), 2, 2);
+        }
+      }
+      if (state.boarding !== null && state.boarding.enemy === enemy.id) {
+        // The pod's tether, and the team's progress as a closing ring.
+        g.lineStyle(1, 0xe2ad58, 1);
+        const steps = Math.max(2, Math.floor(d / 6));
+        for (let i = 0; i < steps; i += 2) g.lineBetween(sx + ((ex - sx) * i) / steps, sy + ((ey - sy) * i) / steps, sx + ((ex - sx) * (i + 1)) / steps, sy + ((ey - sy) * (i + 1)) / steps);
+        const p = state.boarding.ticks / LINK_TICKS;
+        g.beginPath();
+        g.arc(ex, ey, def.collisionRadius + 6, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2);
+        g.strokePath();
+      }
       if (intent === 'charging' && this.frameCount % 8 < 4) g.lineStyle(1, 0xef8269, 1).strokeCircle(ex, ey, def.collisionRadius + 4);
       if (intent === 'firing' && d <= def.weapon.range && state.dockedAt === null && state.tick % 4 < 2) {
         const k = 6 + ((state.tick * 7) % 10);

@@ -5,6 +5,8 @@ import { courseWaypoint, selectSectorMap, type Course } from '../application/nav
 import { pickEntity, selectHud, selectTarget } from '../application/selectors.ts';
 import { drawSector } from '../ui/map-draw.ts';
 import { bundledContent } from '../content/bundled.ts';
+import { LINK_TICKS } from '../domain/boarding.ts';
+import { SIM_HZ } from '../domain/clock.ts';
 import { NO_INPUT } from '../domain/flight.ts';
 import { createNewGame } from '../domain/new-game.ts';
 import type { GameEvent } from '../domain/state.ts';
@@ -20,7 +22,7 @@ import { Panels } from '../ui/panels.ts';
 const MIRROR_KEY = 'beltborn.settings.mirror-controls';
 const AUTOSAVE_TICKS = 30 * 30;
 /** Transactions that must be durable before anything else happens (masterplan §05.4). */
-const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed']);
+const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'ShipCaptured', 'ShipSold', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed']);
 
 function loadMirrorSetting(): boolean {
   try {
@@ -115,10 +117,11 @@ async function boot(): Promise<void> {
     });
   };
 
+  const stationName = (id: string): string => [...content.sectors.values()].flatMap((x) => x.stations).find((x) => x.id === id)?.name ?? 'the station';
   const input = new DomInput(el('surface'), el('btn-brake'), mirrored);
-  const doAction = (): void => {
+  const doAction = (secondary = false): void => {
     const target = selectTarget(content, game.state);
-    const action = target?.action;
+    const action = secondary ? target?.secondary : target?.action;
     if (!target || !action || action.kind === 'none') return;
     const result =
       action.kind === 'mine' ? game.dispatch({ type: 'StartMining' })
@@ -130,6 +133,8 @@ async function boot(): Promise<void> {
       : action.kind === 'cease' ? game.dispatch({ type: 'SetFiring', firing: false })
       : action.kind === 'jump' ? game.dispatch({ type: 'Jump', gate: target.id })
       : action.kind === 'salvage' ? game.dispatch({ type: 'Salvage', landmark: target.id })
+      : action.kind === 'board' ? game.dispatch({ type: 'StartBoarding' })
+      : action.kind === 'abort-board' ? game.dispatch({ type: 'CancelBoarding' })
       : null;
     if (result === null) {
       input.cancelAll();
@@ -140,7 +145,8 @@ async function boot(): Promise<void> {
   };
   const hud = new Hud(
     {
-      onAction: doAction,
+      onAction: () => doAction(false),
+      onSecondary: () => doAction(true),
       onMenu: () => {
         menuPaused = true;
         input.cancelAll();
@@ -219,8 +225,14 @@ async function boot(): Promise<void> {
       if (e.type === 'EnemyLeft') hud.showToast(e.reason === 'fled' ? 'The pirate limped away.' : 'The pirate broke off.');
       if (e.type === 'ShipDisabled') {
         const lost = Object.entries(e.lost).map(([id, n]) => `${n} ${content.resources.get(id)!.name.toLowerCase()}`).join(', ');
-        hud.showToast(`Kestrel disabled and towed to Dock Nine. Tow fee ${e.fee} Cr${lost ? `, lost ${lost}` : ''}. Repair in the Workshop.`, 6000);
+        hud.showToast(`${game.state.shipName} disabled and towed to ${stationName(e.station)}. Tow fee ${e.fee} Cr${lost ? `, lost ${lost}` : ''}. Repair in the Workshop.`, 6000);
       }
+      if (e.type === 'EnemyDisabled') hud.showToast(selectTarget(content, game.state)?.secondary ? 'Engines and guns down! Close in and BOARD, or finish it.' : 'Engines and guns down! Fit a boarding pod to take ships like this.', 4000);
+      if (e.type === 'BoardingStarted') hud.showToast(`Pod attached. Hold position for ${LINK_TICKS / SIM_HZ} seconds.`);
+      if (e.type === 'BoardingBroken' && e.reason !== 'cancelled') hud.showToast({ range: 'Boarding link broken: you drifted out of range.', shields: 'Boarding link broken: its shields came back.', docked: 'Boarding team recalled.', gone: 'Boarding team recalled.' }[e.reason]);
+      if (e.type === 'BoardingRepelled') hud.showToast('Boarders repelled: its crew held the bridge.', 4000);
+      if (e.type === 'ShipCaptured') hud.showToast(`Captured a ${content.hulls.get(e.hull)!.name}! It is parked at ${stationName(e.station)}.${e.chargeUsed ? ' One boarding charge used.' : ''} Its owners will remember this.`, 6000);
+      if (e.type === 'ShipSold') hud.showToast(`Broker paid ${e.credits.toLocaleString('en-US')} Cr.${e.modulesReturned > 0 ? ` ${e.modulesReturned} module(s) moved to your locker.` : ''}`);
       if (e.type === 'HullBought') hud.showToast(`${content.hulls.get(e.hull)!.name} bought. It waits in the Hangar.`);
       if (e.type === 'ShipSwitched') hud.showToast(`Now flying your ${game.state.shipName}.`);
       if (e.type === 'Repaired') hud.showToast(`Repaired ${e.hull} hull for ${e.credits} Cr`);

@@ -1,6 +1,22 @@
 # Status
 
-**Phase:** M3 — core sandbox systems, started (exploration of the Anchor system). **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need## 2026-11-27 — the Anchor system: large sectors, gates, maps (owner request)
+**Phase:** M3 — core sandbox systems, started (exploration of the Anchor system; boarding and capture). **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+
+## 2026-11-27 — ticket M3-03: boarding and capture
+
+Goal (masterplan Part IV §9.4): take ships instead of only destroying them.
+
+Changes: ion cannon (strips shields, fills a disable meter at 2× its damage) and boarding pod at Dock Nine; boarding charges in its market; a disable meter on every pirate (engines and guns down for 20 s when it fills; a disabled ship cannot move, fire, recharge or flee); `src/domain/boarding.ts` with a deterministic contest (crew security by hull size + pod vs. the target's security × hull left × 0.5 if disabled + size penalty): at even odds certain, from 75% with a charge, below that impossible; a five-second link within 60 units, broken by range, shields returning, docking or jumping; commands `StartBoarding`, `CancelBoarding`, `SellShip` (ship broker, 25% of price × condition, at least half); captured ships go to the system's first station, damaged and empty, with −10 reputation with the owner's faction and no bounty; the Gnat as a capture-only hull; save schema 7 with v6→v7 migration (fixture `save-v6-shale-with-pirate.json`); BOARD / BOARD +CHARGE button beside ATTACK with its odds, ABORT while linked, "ENGINES DOWN" on the target card, a tether and progress ring, a darkened hull with ion sparks; Sell with a confirm tap in the Hangar.
+
+Found and fixed: saves made outside Dock Nine with a ship parked at Dock Nine, or with the colony there, were **rejected on load** (the decoder looked only at the current sector's stations and claim sites). The new v6 fixture is exactly that case.
+
+Verified: see the table in the entry's commit; `npm run check`, `npm run build`, `npm run test:e2e`. New tests: an ion cannon disables a skirmisher with most of its hull left, and a disabled ship holds still, holds fire and recovers after 20 s; an autocannon kills before it disables; boarding refused without a pod, with shields up, out of range or docked; a capture after exactly 150 ticks lands a damaged, empty Jackal at Dock Nine with −10 Red Wake and no bounty, and round-trips through a save; range, returning shields, cancel and docking break the link; marginal odds spend one charge; an untouched runner is too strong; same fight, same result; broker price and refusals; a sold ship's modules stay in the locker; the v6 fixture loads in Shale Belt with its parked Pipit and colony; HUD shows BOARD, odds, ENGINES DOWN and ABORT from the same functions as the command.
+
+Not verified: human play, real devices, CI; whether captures (a Jackal sells for ~2,800 Cr vs a 350 Cr bounty) unbalance the early economy; the masterplan's "faction response" is only reputation so far (no consequences yet: M3-06).
+
+---
+
+## 2026-11-27 — the Anchor system: large sectors, gates, maps (owner request)
 
 Goal: a whole solar system that is large and explorable, with a map to know what you are doing.
 
@@ -13,8 +29,6 @@ Found and fixed: the open map was rebuilt every 20 frames and flickered (caught 
 Looked at: the system chart, the Reach, the sector chart after salvage, and arriving in Shale Belt. Not verified: human play, real devices, CI; whether the sectors feel too big or too empty; frame rate on a phone with 100+ rocks.
 
 ---
-
- people and devices also remain open.
 
 ## 2026-11-27 — full roster: remaining heavy and capital hulls (owner: "keep going")
 

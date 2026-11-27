@@ -48,6 +48,10 @@
             "resource.coolant": {
               "target": 150,
               "stock": 70
+            },
+            "resource.boarding-charge": {
+              "target": 20,
+              "stock": 12
             }
           },
           "moduleShop": [
@@ -56,7 +60,9 @@
             "module.utility.survey-scanner",
             "module.mining.laser-mk2",
             "module.weapon.autocannon-mk1",
-            "module.weapon.pulse-laser-mk1"
+            "module.weapon.pulse-laser-mk1",
+            "module.weapon.ion-cannon-mk1",
+            "module.utility.boarding-pod"
           ],
           "repairPricePerHull": 2,
           "hangar": [
@@ -89,8 +95,10 @@
             "hull.helix.dominion",
             "hull.union.worldbreaker",
             "hull.meridian.meridian-one",
+            "hull.ragline.gnat",
             "hull.union.kestrel"
-          ]
+          ],
+          "brokerPercent": 25
         }
       ],
       "contacts": [

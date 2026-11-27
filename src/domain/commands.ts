@@ -1,3 +1,4 @@
+import { boardingBlocker, boardingBlockerText, contest, MAX_SHIPS } from './boarding.ts';
 import { addUnits, buildingCost, hasUnits, storageCapacity, storageUsed } from './colony.ts';
 import type { ClaimSiteDef, Content, SectorDef } from './content-types.ts';
 import { droneCapacity } from './drones.ts';
@@ -31,6 +32,9 @@ export type Command =
   | { readonly id: string; readonly type: 'Jump'; readonly gate: string }
   | { readonly id: string; readonly type: 'Salvage'; readonly landmark: string }
   | { readonly id: string; readonly type: 'SwitchShip'; readonly ship: string }
+  | { readonly id: string; readonly type: 'SellShip'; readonly ship: string }
+  | { readonly id: string; readonly type: 'StartBoarding' }
+  | { readonly id: string; readonly type: 'CancelBoarding' }
   | { readonly id: string; readonly type: 'BuyDrone'; readonly def: string }
   | { readonly id: string; readonly type: 'AssignDrone'; readonly drone: string; readonly task: DroneTask | null }
   | { readonly id: string; readonly type: 'Transfer'; readonly resource: string; readonly units: number; readonly direction: 'to-colony' | 'to-ship' };
@@ -43,8 +47,7 @@ export interface Outcome {
 }
 
 const PROCESSED_LIMIT = 64;
-/** Ships owned in total, including the one being flown. */
-export const MAX_SHIPS = 6;
+export { MAX_SHIPS };
 export const JUMP_RANGE = 70;
 export const SALVAGE_RANGE = 70;
 
@@ -146,9 +149,11 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (Math.hypot(state.ship.x - station.x, state.ship.y - station.y) > station.dockRadius) return fail('out-of-range', 'fly closer to dock');
       const events: GameEvent[] = [];
       if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'docked' });
+      if (state.boarding) events.push({ type: 'BoardingBroken', enemy: state.boarding.enemy, reason: 'docked' });
       events.push({ type: 'Docked', station: station.id });
       const next: GameState = {
         ...state,
+        boarding: null,
         dockedAt: station.id,
         target: station.id,
         mining: { active: false, accumulator: 0 },
@@ -469,6 +474,34 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       return done(next, { type: 'ShipSwitched', from: state.activeShipId, to: target.id, hull: target.hullId });
     }
 
+    case 'SellShip': {
+      const station = sector.stations.find((s) => s.id === state.dockedAt);
+      if (!station) return fail('not-docked', 'dock to see the broker');
+      const ship = state.hangar.find((sh) => sh.id === command.ship);
+      if (!ship) return fail('unknown-ship', 'you can only sell a ship parked in a hangar');
+      if (ship.station !== station.id) return fail('elsewhere', 'that ship is parked at another station');
+      const credits = brokerOffer(content, station.brokerPercent, ship.hullId, ship.hull);
+      if (state.credits + credits > MAX_CREDITS) return fail('credit-cap', 'credit balance limit reached');
+      // Its modules come off first and go to your locker; the broker buys the bare hull.
+      return done(
+        { ...state, credits: state.credits + credits, hangar: state.hangar.filter((sh) => sh.id !== ship.id) },
+        { type: 'ShipSold', ship: ship.id, hull: ship.hullId, credits, modulesReturned: Object.keys(ship.fit).length },
+      );
+    }
+
+    case 'StartBoarding': {
+      const blocker = boardingBlocker(content, state);
+      if (blocker !== null) return fail(blocker, boardingBlockerText(blocker));
+      const enemy = state.encounter.enemy!;
+      const odds = contest(content, state, enemy).oddsPermille;
+      return done({ ...state, boarding: { enemy: enemy.id, ticks: 0 }, combat: { ...state.combat, firing: false } }, { type: 'BoardingStarted', enemy: enemy.id, chancePermille: Math.min(1000, odds) });
+    }
+
+    case 'CancelBoarding': {
+      if (state.boarding === null) return fail('not-boarding', 'no boarding team is out');
+      return done({ ...state, boarding: null }, { type: 'BoardingBroken', enemy: state.boarding.enemy, reason: 'cancelled' });
+    }
+
     case 'BuyDrone': {
       const colony = state.colony;
       if (!colony) return fail('no-colony', 'claim a rock first');
@@ -535,6 +568,13 @@ function execute(content: Content, state: GameState, command: Command): Exec {
 }
 
 /** Shared by Install/Uninstall and by UI dry runs. */
+/** What the broker pays for a parked hull: its share of the price, scaled by condition (never below half). */
+export function brokerOffer(content: Content, brokerPercent: number, hullId: string, hullMilli: number): number {
+  const hull = content.hulls.get(hullId)!;
+  const condition = Math.max(500, Math.floor(hullMilli / hull.base.hull));
+  return Math.floor((hull.price * brokerPercent * condition) / 100_000);
+}
+
 export function checkFit(content: Content, state: GameState, fit: Readonly<Record<string, string>>): Result<null> {
   const stats = evaluateFit(content, state.hullId, Object.values(fit).map((instance) => state.modules[instance]!));
   if (stats.powerUsed > stats.powerBudget) return fail('power-deficit', `needs ${stats.powerUsed} power, reactor supplies ${stats.powerBudget}`);

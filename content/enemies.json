@@ -13,12 +13,15 @@
         "dps": 9,
         "range": 150,
         "hullPermille": 1000,
-        "shieldPermille": 1000
+        "shieldPermille": 1000,
+        "disablePermille": 0
       },
       "bounty": 350,
       "fleeBelowPercent": 15,
       "fleeSpeedPercent": 60,
-      "description": "A salvaged Ragline raider flying Red Wake colours. Bolder than it is well armed."
+      "description": "A salvaged Ragline raider flying Red Wake colours. Bolder than it is well armed.",
+      "captureHull": "hull.ragline.jackal",
+      "security": 60
     },
     {
       "id": "enemy.scavenger.gnat",
@@ -33,12 +36,15 @@
         "dps": 6,
         "range": 120,
         "hullPermille": 1000,
-        "shieldPermille": 1000
+        "shieldPermille": 1000,
+        "disablePermille": 0
       },
       "bounty": 120,
       "fleeBelowPercent": 0,
       "fleeSpeedPercent": 100,
-      "description": "A stolen cockpit pod, one thruster and a welded-on gun. Fast, fragile, and never alone for long."
+      "description": "A stolen cockpit pod, one thruster and a welded-on gun. Fast, fragile, and never alone for long.",
+      "captureHull": "hull.ragline.gnat",
+      "security": 20
     },
     {
       "id": "enemy.red-wake.runner",
@@ -53,12 +59,15 @@
         "dps": 11,
         "range": 170,
         "hullPermille": 1100,
-        "shieldPermille": 900
+        "shieldPermille": 900,
+        "disablePermille": 0
       },
       "bounty": 520,
       "fleeBelowPercent": 20,
       "fleeSpeedPercent": 90,
-      "description": "A blacked-out runner with an oversized engine. Hard to catch once it decides to leave."
+      "description": "A blacked-out runner with an oversized engine. Hard to catch once it decides to leave.",
+      "captureHull": "hull.ragline.shade",
+      "security": 80
     }
   ]
 }

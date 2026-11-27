@@ -53,6 +53,7 @@ export function enterSector(content: Content, state: GameState, to: string, x: n
   else asteroids = stored.asteroids;
   const sectorRocks = Object.fromEntries(Object.entries(parked).filter(([id]) => id !== to));
   if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'manual' });
+  if (state.boarding) events.push({ type: 'BoardingBroken', enemy: state.boarding.enemy, reason: 'gone' });
   if (state.encounter.enemy) events.push({ type: 'EnemyLeft', enemy: state.encounter.enemy.id, reason: 'broke-off' });
   if (state.target !== null) events.push({ type: 'TargetChanged', target: null });
   events.push({ type: 'SectorChanged', from, to });
@@ -65,6 +66,7 @@ export function enterSector(content: Content, state: GameState, to: string, x: n
     mining: { active: false, accumulator: 0 },
     combat: { ...state.combat, firing: false },
     encounter: { ...state.encounter, enemy: null },
+    boarding: null,
     ship: { x, y, vx: 0, vy: 0, heading: heading + 0, throttle: 0 },
     flags: { ...state.flags, [`visited.${to}`]: true },
   };

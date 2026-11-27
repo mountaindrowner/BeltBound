@@ -92,6 +92,16 @@ export interface EnemyState {
   readonly mode: EnemyMode;
   /** Position in its firing rhythm: charge, fire, reposition (ticks). */
   readonly cycle: number;
+  /** Disable meter in milli-points; at the enemy's full hull its engines and guns go dark. */
+  readonly disable: number;
+  /** Engines and guns are down until this tick (0 = never disabled). */
+  readonly disabledUntilTick: number;
+}
+
+/** A boarding link in progress: the pod is attached and the team is working. */
+export interface BoardingState {
+  readonly enemy: string;
+  readonly ticks: number;
 }
 
 export interface EncounterState {
@@ -115,7 +125,7 @@ export interface StoredShip {
 }
 
 export interface GameState {
-  readonly schemaVersion: 6;
+  readonly schemaVersion: 7;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -135,6 +145,7 @@ export interface GameState {
   readonly ship: ShipState;
   readonly combat: CombatState;
   readonly encounter: EncounterState;
+  readonly boarding: BoardingState | null;
   /** slot id -> owned module instance id */
   readonly fit: Readonly<Record<string, string>>;
   readonly fitVersion: number;
@@ -195,6 +206,12 @@ export type GameEvent =
   | { readonly type: 'ShipHit'; readonly shield: number; readonly hull: number }
   | { readonly type: 'ShipDisabled'; readonly station: string; readonly fee: number; readonly lost: Readonly<Record<string, number>> }
   | { readonly type: 'FiringChanged'; readonly firing: boolean }
+  | { readonly type: 'EnemyDisabled'; readonly enemy: string; readonly untilTick: number }
+  | { readonly type: 'BoardingStarted'; readonly enemy: string; readonly chancePermille: number }
+  | { readonly type: 'BoardingBroken'; readonly enemy: string; readonly reason: 'range' | 'shields' | 'docked' | 'gone' | 'cancelled' }
+  | { readonly type: 'BoardingRepelled'; readonly enemy: string }
+  | { readonly type: 'ShipCaptured'; readonly enemy: string; readonly ship: string; readonly hull: string; readonly station: string; readonly chargeUsed: boolean }
+  | { readonly type: 'ShipSold'; readonly ship: string; readonly hull: string; readonly credits: number; readonly modulesReturned: number }
   | { readonly type: 'HullBought'; readonly ship: string; readonly hull: string; readonly credits: number }
   | { readonly type: 'ShipSwitched'; readonly from: string; readonly to: string; readonly hull: string }
   | { readonly type: 'Repaired'; readonly hull: number; readonly credits: number }

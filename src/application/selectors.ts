@@ -1,8 +1,10 @@
 import { batchTicks, buildingCost, hasUnits, machineStatus, powerReport, storageCapacity, storageUsed } from '../domain/colony.ts';
 import { droneCapacity } from '../domain/drones.ts';
 import { isVisited } from './navigation.ts';
-import { enemyIntent } from '../domain/combat.ts';
-import { checkFit, colonyInReach, distanceToAsteroidSurface, JUMP_RANGE, miningBlocker, miningBlockerText, SALVAGE_RANGE, sectorOf } from '../domain/commands.ts';
+import { boardingBlocker, boardingBlockerText, contest, LINK_TICKS } from '../domain/boarding.ts';
+import { enemyIntent, isDisabled } from '../domain/combat.ts';
+import { SIM_HZ } from '../domain/clock.ts';
+import { brokerOffer, checkFit, colonyInReach, distanceToAsteroidSurface, JUMP_RANGE, miningBlocker, miningBlockerText, SALVAGE_RANGE, sectorOf } from '../domain/commands.ts';
 import type { Content, HullRole, ModuleDef } from '../domain/content-types.ts';
 import { quoteBuy, quoteSell } from '../domain/market.ts';
 import { cargoUsed, type DroneTask, type GameState } from '../domain/state.ts';
@@ -47,7 +49,7 @@ export function selectHud(content: Content, state: GameState): HudView {
 
 export type ContextAction =
   | { readonly kind: 'none' }
-  | { readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage' | 'attack' | 'cease' | 'jump' | 'salvage'; readonly label: string; readonly enabled: boolean; readonly reason: string };
+  | { readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage' | 'attack' | 'cease' | 'jump' | 'salvage' | 'board' | 'abort-board'; readonly label: string; readonly enabled: boolean; readonly reason: string };
 
 export interface TargetView {
   readonly id: string;
@@ -58,6 +60,8 @@ export interface TargetView {
   readonly y: number;
   readonly radius: number;
   readonly action: ContextAction;
+  /** A second button beside the main one: boarding, when a boarding pod is fitted. */
+  readonly secondary?: ContextAction;
   readonly hostile?: boolean;
 }
 
@@ -98,15 +102,32 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const def = content.enemies.get(enemy.def)!;
     const d = Math.hypot(state.ship.x - enemy.x, state.ship.y - enemy.y);
     const weapon = stats.weapon;
-    const intent = { closing: 'Closing in', charging: 'Charging guns', firing: 'Shooting at you', repositioning: 'Repositioning', fleeing: 'Fleeing' }[enemyIntent(enemy)];
-    const detail = `Hull ${Math.ceil(enemy.hull / 1000)}/${def.hull} · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield} · ${intent}`;
+    const disabled = isDisabled(enemy, state.tick);
+    const intent = disabled
+      ? `ENGINES DOWN ${Math.ceil((enemy.disabledUntilTick - state.tick) / SIM_HZ)}s`
+      : { closing: 'Closing in', charging: 'Charging guns', firing: 'Shooting at you', repositioning: 'Repositioning', fleeing: 'Fleeing' }[enemyIntent(enemy)];
+    const meter = !disabled && enemy.disable > 0 ? ` · Disable ${Math.floor((enemy.disable * 100) / (def.hull * 1000))}%` : '';
+    const detail = `Hull ${Math.ceil(enemy.hull / 1000)}/${def.hull} · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}${meter} · ${intent}`;
     const inRange = weapon !== null && d <= weapon.range;
     const action: ContextAction = weapon === null
       ? { kind: 'attack', label: 'ATTACK', enabled: false, reason: 'No weapon fitted' }
       : state.combat.firing
         ? { kind: 'cease', label: 'CEASE FIRE', enabled: true, reason: inRange ? 'Your guns are firing' : 'Out of range: close in' }
         : { kind: 'attack', label: 'ATTACK', enabled: true, reason: inRange ? 'In range' : 'Auto-fires once in range' };
-    return { id: enemy.id, name: def.name, detail, distance: Math.max(0, Math.round(d - (weapon?.range ?? 0))), x: enemy.x, y: enemy.y, radius: def.collisionRadius, action, hostile: true };
+    let secondary: ContextAction | undefined;
+    if (state.boarding !== null) {
+      secondary = { kind: 'abort-board', label: 'ABORT', enabled: true, reason: `Boarding team aboard · ${Math.floor((state.boarding.ticks * 100) / LINK_TICKS)}%` };
+    } else if (stats.boarding > 0) {
+      const c = contest(content, state, enemy);
+      const blocker = boardingBlocker(content, state);
+      const odds = `odds ${Math.floor(c.oddsPermille / 10)}%`;
+      const label = c.outcome === 'needs-charge' ? 'BOARD +CHARGE' : 'BOARD';
+      const reason = blocker !== null ? `${boardingBlockerText(blocker)} · ${odds}` : c.outcome === 'certain' ? `Board: crew outmatched (${odds})` : `Board with a charge (${odds})`;
+      secondary = { kind: 'board', label, enabled: blocker === null, reason };
+    }
+    // While boarding, the link is the thing to watch.
+    const shown = state.boarding !== null ? secondary! : action;
+    return { id: enemy.id, name: def.name, detail, distance: Math.max(0, Math.round(d - (weapon?.range ?? 0))), x: enemy.x, y: enemy.y, radius: def.collisionRadius, action: shown, ...(state.boarding === null && secondary ? { secondary } : {}), hostile: true };
   }
 
   const gate = sector.gates.find((g) => g.id === state.target);
@@ -525,6 +546,8 @@ export interface OwnedShipView {
   readonly condition: string;
   /** Why it cannot be flown right now, or null. */
   readonly blocked: string | null;
+  /** What the station's broker pays for it, or null if it cannot be sold here. */
+  readonly brokerOffer: number | null;
 }
 
 export interface HullOffer {
@@ -560,14 +583,14 @@ export function selectHangar(content: Content, state: GameState): HangarView | n
   const owned: OwnedShipView[] = [
     {
       id: state.activeShipId, name: state.shipName, hull: state.hullId, hullName: content.hulls.get(state.hullId)!.name, manufacturer: content.hulls.get(state.hullId)!.manufacturer, active: true,
-      summary: hullSummary(content, state.hullId), condition: `Hull ${Math.ceil(state.combat.hull / 1000)}/${activeStats.hullMax}`, blocked: null,
+      summary: hullSummary(content, state.hullId), condition: `Hull ${Math.ceil(state.combat.hull / 1000)}/${activeStats.hullMax}`, blocked: null, brokerOffer: null,
     },
     ...state.hangar.map((sh): OwnedShipView => {
       const st = evaluateFit(content, sh.hullId, Object.values(sh.fit).map((i) => state.modules[i]!));
       const h = content.hulls.get(sh.hullId)!;
       const blocked = sh.station !== station.id ? 'Parked at another station' : used > st.cargoCapacity ? `Hold too small for your cargo (${st.cargoCapacity})` : null;
       const fitted = Object.values(sh.fit).map((i) => content.modules.get(state.modules[i]!)!.name);
-      return { id: sh.id, name: sh.name, hull: sh.hullId, hullName: h.name, manufacturer: h.manufacturer, active: false, summary: hullSummary(content, sh.hullId), condition: `Hull ${Math.ceil(sh.hull / 1000)}/${st.hullMax} · ${fitted.length ? fitted.join(', ') : 'nothing fitted'}`, blocked };
+      return { id: sh.id, name: sh.name, hull: sh.hullId, hullName: h.name, manufacturer: h.manufacturer, active: false, summary: hullSummary(content, sh.hullId), condition: `Hull ${Math.ceil(sh.hull / 1000)}/${st.hullMax} · ${fitted.length ? fitted.join(', ') : 'nothing fitted'}`, blocked, brokerOffer: sh.station === station.id ? brokerOffer(content, station.brokerPercent, sh.hullId, sh.hull) : null };
     }),
   ];
   const order = { common: 0, industrial: 1, raider: 2, military: 3 } as const;
@@ -575,7 +598,7 @@ export function selectHangar(content: Content, state: GameState): HangarView | n
   const locked = (id: string): number => (content.hulls.get(id)!.acquisition.kind === 'shop' ? 0 : 1);
   const forSale = [...station.hangar].sort((a, b) => order[content.hulls.get(a)!.role] - order[content.hulls.get(b)!.role] || locked(a) - locked(b) || content.hulls.get(a)!.price - content.hulls.get(b)!.price).map((id): HullOffer => {
     const h = content.hulls.get(id)!;
-    const blocked = h.acquisition.kind !== 'shop' ? `Not for sale: ${h.acquisition.how}` : state.hangar.length + 1 >= 6 ? 'Your hangar is full' : h.price > state.credits ? `Needs ${h.price.toLocaleString('en-US')} Cr` : null;
+    const blocked = h.acquisition.kind === 'capture' ? `Capture only: ${h.acquisition.how}` : h.acquisition.kind !== 'shop' ? `Not for sale: ${h.acquisition.how}` : state.hangar.length + 1 >= 6 ? 'Your hangar is full' : h.price > state.credits ? `Needs ${h.price.toLocaleString('en-US')} Cr` : null;
     return { hull: id, role: h.role, className: CLASS_NAMES[h.class], name: h.name, manufacturer: h.manufacturer, description: h.description, summary: hullSummary(content, id), price: h.price, blocked };
   });
   return { owned, forSale };

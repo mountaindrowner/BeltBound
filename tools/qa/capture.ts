@@ -72,6 +72,7 @@ class Player {
   private readonly page: Page;
   private readonly cdp: CDPSession;
   private nextId = 1;
+  private stickDown = 0;
 
   constructor(page: Page, cdp: CDPSession) {
     this.page = page;
@@ -161,6 +162,20 @@ class Player {
     return gone;
   }
 
+  /** Hold the stick in a direction (unit vector) at a deflection in pixels; the first call puts the thumb down. */
+  async touchStick(ux: number, uy: number, k: number, id: number): Promise<void> {
+    if (!this.stickDown) {
+      await this.touch('touchStart', [{ ...STICK, id }]);
+      this.stickDown = id;
+    }
+    await this.touch('touchMove', [{ x: STICK.x + ux * k, y: STICK.y + uy * k, id }]);
+  }
+
+  async releaseStick(): Promise<void> {
+    if (this.stickDown) await this.touch('touchEnd', []);
+    this.stickDown = 0;
+  }
+
   async shot(name: string): Promise<void> {
     await this.page.screenshot({ path: join(OUT, name) });
   }
@@ -208,6 +223,30 @@ function preparedPirateSave(): GameState {
   s = r.value.state;
   s = { ...s, ship: { ...s.ship, x: 520, y: 260 }, encounter: { ...s.encounter, nextSpawnTick: s.tick + 30 } };
   return s;
+}
+
+/** A Kestrel refitted for taking ships (ion cannon, boarding pod), out east of Dock Nine with a skirmisher due. */
+function preparedRaiderSave(): GameState {
+  const content = bundledContent();
+  const dock = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
+  let s: GameState = createNewGame(content);
+  s = { ...s, credits: 4000, ship: { ...s.ship, x: dock.x, y: dock.y + 90 } };
+  let n = 0;
+  const run = (body: Record<string, unknown>): void => {
+    const r = applyCommand(content, s, { ...body, id: `prep.r${n++}` } as Command);
+    if (!r.ok) throw new Error(`prepare: ${r.detail}`);
+    s = r.value.state;
+  };
+  const owned = (def: string): string => Object.entries(s.modules).find(([, d]) => d === def)![0];
+  run({ type: 'SkipTutorial' });
+  run({ type: 'Dock', station: dock.id });
+  run({ type: 'Uninstall', slot: 'weapon-1', expectedFitVersion: s.fitVersion });
+  run({ type: 'BuyModule', module: 'module.weapon.ion-cannon-mk1' });
+  run({ type: 'Install', slot: 'weapon-1', instance: owned('module.weapon.ion-cannon-mk1'), expectedFitVersion: s.fitVersion });
+  run({ type: 'BuyModule', module: 'module.utility.boarding-pod' });
+  run({ type: 'Install', slot: 'utility-1', instance: owned('module.utility.boarding-pod'), expectedFitVersion: s.fitVersion });
+  run({ type: 'Undock' });
+  return { ...s, target: null, ship: { ...s.ship, x: 520, y: 260 }, encounter: { ...s.encounter, nextSpawnTick: s.tick + 30 } };
 }
 
 /** Free flight at a point in Dock Nine, onboarding done. */
@@ -489,6 +528,79 @@ try {
     await player.shot('20-pirate-destroyed.png');
     log.push(`first pirate: auto-selected, fought with ATTACK and the stick, destroyed for +350 Cr; Kestrel finished at hull ${Math.ceil(after.combat.hull / 1000)}, shield ${Math.ceil(after.combat.shield / 1000)}`);
     check(errors.length === 0, `combat console errors: ${errors.join(' | ')}`);
+    await fresh.close();
+  }
+
+  // ---------- Taking a ship: ion cannon, boarding pod, capture, broker ----------
+  {
+    type EnemyProbe = { x: number; y: number; shield: number; disabledUntilTick: number } | null;
+    type RaidProbe = Probe & { tick: number; encounter: { enemy: EnemyProbe }; hangar: { id: string; hullId: string; hull: number }[]; reputation: Record<string, number>; boarding: unknown };
+    const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+    const first = await open(fresh, '?e2e=1');
+    await injectSave(first.page, encodeSave(preparedRaiderSave(), 1000, Date.now()));
+    await first.page.close();
+    const { page, player, errors } = await open(fresh, '?e2e=1');
+    await page.waitForFunction(() => (window as unknown as { beltbornState: () => { encounter: { enemy: unknown } } }).beltbornState().encounter.enemy !== null, undefined, { timeout: 10_000 });
+    await page.waitForTimeout(400);
+    check(((await page.locator('#btn-action2').textContent()) ?? '') === 'BOARD', 'a boarding pod should offer BOARD beside ATTACK');
+    check(await page.locator('#btn-action2').isDisabled(), 'BOARD should be unavailable while its shields are up');
+    await page.locator('#btn-action').tap();
+    // Hold the pirate in the stick's sights until the ion cannon knocks its engines out.
+    const id = 900;
+    let disabledAt: RaidProbe | null = null;
+    const until = Date.now() + 60_000;
+    while (Date.now() < until) {
+      const s = (await player.state()) as RaidProbe;
+      const e = s.encounter.enemy;
+      if (e === null) break;
+      if (e.disabledUntilTick > s.tick) {
+        disabledAt = s;
+        break;
+      }
+      const dx = e.x - s.ship.x;
+      const dy = e.y - s.ship.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const k = d > 110 ? 42 : 0;
+      await player.touchStick(dx / d, dy / d, k, id);
+      await page.waitForTimeout(60);
+    }
+    await player.releaseStick();
+    check(disabledAt !== null, 'the ion cannon should have disabled the skirmisher');
+    await page.waitForTimeout(300);
+    await player.shot('30-ion-disabled.png');
+    const e = disabledAt!.encounter.enemy!;
+    await player.flyTo(e.x, e.y, 40);
+    check(((await page.locator('#btn-action2').textContent()) ?? '') === 'BOARD' && !(await page.locator('#btn-action2').isDisabled()), 'BOARD should be available alongside a disabled ship');
+    await page.locator('#btn-action2').tap();
+    await page.waitForTimeout(2000);
+    await player.shot('31-boarding.png');
+    await page.waitForFunction(() => (window as unknown as { beltbornState: () => { hangar: unknown[] } }).beltbornState().hangar.length === 1, undefined, { timeout: 8000 });
+    const won = (await player.state()) as RaidProbe;
+    check(won.hangar[0]!.hullId === 'hull.ragline.jackal' && won.encounter.enemy === null && won.boarding === null, 'the Jackal should be ours and the pirate gone');
+    check(won.reputation['faction.red-wake'] === -10, 'Red Wake should hold the capture against us');
+    await page.waitForTimeout(300);
+    await player.shot('32-captured.png');
+    log.push(`capture: ion cannon disabled the skirmisher, BOARD held for five seconds, a Jackal (hull ${Math.ceil(won.hangar[0]!.hull / 1000)}/250) went to Dock Nine's hangar; Red Wake reputation -10`);
+    // Home to the broker.
+    const dock = bundledContent().sectors.get('sector.anchor.dock-nine')!.stations[0]!;
+    await player.flyTo(dock.x, dock.y + 70, 25);
+    await player.tapWorld(dock.x, dock.y);
+    check(((await page.locator('#btn-action').textContent()) ?? '') === 'DOCK', 'the station should offer DOCK');
+    await page.locator('#btn-action').tap();
+    await page.waitForSelector('#tab-hangar');
+    await page.locator('#tab-hangar').tap();
+    const sell = page.locator(`button[data-sell-ship="${won.hangar[0]!.id}"]`);
+    const offer = Number(((await sell.textContent()) ?? '').replace(/[^0-9]/g, ''));
+    await sell.tap();
+    check(((await sell.textContent()) ?? '').startsWith('Confirm sale'), 'selling should ask for confirmation');
+    await player.shot('33-broker.png');
+    const credits = (await player.state()).credits;
+    await sell.tap();
+    await page.waitForFunction(() => (window as unknown as { beltbornState: () => { hangar: unknown[] } }).beltbornState().hangar.length === 0, undefined, { timeout: 3000 });
+    const sold = await player.state();
+    check(sold.credits === credits + offer && offer > 0, `the broker should pay exactly the quoted ${offer} Cr`);
+    log.push(`broker: sold the captured Jackal at Dock Nine for ${offer} Cr after a confirm tap`);
+    check(errors.length === 0, `capture console errors: ${errors.join(' | ')}`);
     await fresh.close();
   }
 

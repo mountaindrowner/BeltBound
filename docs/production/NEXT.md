@@ -12,12 +12,11 @@ Bounded tasks in priority order.
 
 ## M3 — core sandbox systems (started)
 
-Done: Anchor as a three-sector system with gates, persistence, discovery, salvage, minimap and full map with courses.
+Done: Anchor as a three-sector system with gates, persistence, discovery, salvage, minimap and full map with courses; M3-03 boarding and capture with a ship broker.
 
 | ID | Task | Acceptance |
 |---|---|---|
 | M3-02 | Active scanner pulse and deep scan | reveals signal classes at 1,500 units, 8 s cooldown; deep scan shows yields and wreck contents |
-| M3-03 | Boarding and capture | disabled pirates can be boarded and captured into the hangar (masterplan §9); no duplication with salvage |
 | M3-04 | Contracts at Dock Nine | haul, mine and bounty contracts with real demand and rewards |
 | M3-05 | Fleet orders | send owned ships on mining or hauling jobs (three-tap flow) |
 | M3-06 | Faction reputation | Union / Red Wake / Klykk Mutual standing with visible consequences |
@@ -36,6 +35,7 @@ Done: M2-01 claim and sockets, M2-02 power and construction, M2-03 refinery and 
 
 - Building art reads poorly against the rock (low contrast); manual socket placement; demolish/refund.
 
+- Boarding: Red Wake response to captures (bounty hunters, closed docks) belongs to M3-06; capture tutorial mission 3.2 with the campaign; the masterplan capture loop's scan step (M3-02) and a surrender choice for badly damaged crews; towing the prize home instead of an instant transfer.
 - Station stock drifting back toward target over active time; selling modules back.
 - Mining depth from the masterplan: heat, weak-point bonus, overflow bundles.
 - Tap-to-move / one-thumb mode, pinch zoom, text-size setting, hints toggle.

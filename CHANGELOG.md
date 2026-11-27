@@ -2,6 +2,15 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.10.0 — Taking ships (unreleased)
+
+- New at Dock Nine: the ion cannon, which strips shields and knocks out engines and guns, and the boarding pod.
+- Disable a pirate, fly alongside and press BOARD: hold position for five seconds and the ship is yours, parked in Dock Nine's hangar. The button shows your odds first; close odds need a boarding charge (sold at Dock Nine).
+- Captured ships come damaged and empty, and their owners remember. There is no bounty for a ship you take.
+- Sell parked ships to the Dock Nine broker from the Hangar; their modules stay in your locker.
+- Scavenger skiffs can be captured as a Gnat, a ship nobody sells.
+- Fixed: a save made away from Dock Nine with a ship or colony there could fail to load.
+
 ## 0.9.0 — The Anchor system (unreleased)
 
 - Anchor is now a solar system of three large sectors joined by jump gates: Dock Nine (four times its old area), Shale Belt and Hollow-17, each with its own sky.

@@ -258,11 +258,26 @@ export class Panels {
     return body;
   }
 
+  /** Selling a ship cannot be undone, so the broker asks twice. */
+  private sellButton(ship: string, offer: number): HTMLElement {
+    const button = h('button', { type: 'button', 'data-sell-ship': ship }, `Sell · +${offer.toLocaleString('en-US')}`);
+    button.addEventListener('click', () => {
+      if (button.dataset['armed'] !== 'yes') {
+        button.dataset['armed'] = 'yes';
+        button.textContent = `Confirm sale · +${offer.toLocaleString('en-US')}`;
+        button.classList.add('warn');
+        return;
+      }
+      this.run(this.game.dispatch({ type: 'SellShip', ship }));
+    });
+    return button;
+  }
+
   private hangarBody(): HTMLElement {
     const { game } = this;
     const view = selectHangar(game.content, game.state)!;
     const body = h('div', { class: 'body' });
-    const yours = h('div', { class: 'slot' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, 'YOUR SHIPS'), h('div', { class: 'sub' }, 'Switch ships here. Each keeps its own fit and damage; modules come from one shared locker.'))));
+    const yours = h('div', { class: 'slot' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, 'YOUR SHIPS'), h('div', { class: 'sub' }, 'Switch ships here. Each keeps its own fit and damage; modules come from one shared locker. The broker buys parked ships; their modules stay in your locker.'))));
     const yourRows = h('div', { class: 'offers' });
     for (const o of view.owned) {
       yourRows.append(
@@ -271,6 +286,7 @@ export class Panels {
           { class: 'row' },
           h('div', { class: 'grow' }, h('div', {}, `${o.name}${o.name === o.hullName ? '' : ` (${o.hullName})`} · ${maker(o.manufacturer)}`), h('div', { class: 'sub' }, o.condition), h('div', { class: 'sub' }, o.summary), o.blocked ? h('div', { class: 'sub warn' }, o.blocked) : null),
           o.active ? h('button', { type: 'button', disabled: true, 'aria-pressed': 'true' }, 'Flying') : h('button', { type: 'button', class: 'primary', disabled: o.blocked !== null, 'data-fly': o.id, click: () => this.run(game.dispatch({ type: 'SwitchShip', ship: o.id })) }, 'Fly this ship'),
+          o.brokerOffer === null ? null : this.sellButton(o.id, o.brokerOffer),
         ),
       );
     }
@@ -296,7 +312,7 @@ export class Panels {
           'div',
           { class: 'row' },
           h('div', { class: 'grow' }, h('div', {}, `${f.name} · ${maker(f.manufacturer)} · ${f.className}`), h('div', { class: 'sub' }, f.description), h('div', { class: 'sub' }, f.summary), h('div', { class: f.blocked ? 'sub warn' : 'sub good' }, f.blocked ?? `${f.price.toLocaleString('en-US')} Cr`)),
-          h('button', { type: 'button', class: 'primary', disabled: f.blocked !== null, 'data-buy-hull': f.hull, click: () => this.run(game.dispatch({ type: 'BuyHull', hull: f.hull })) }, f.blocked?.startsWith('Not for sale') ? 'Locked' : `Buy · −${f.price.toLocaleString('en-US')}`),
+          h('button', { type: 'button', class: 'primary', disabled: f.blocked !== null, 'data-buy-hull': f.hull, click: () => this.run(game.dispatch({ type: 'BuyHull', hull: f.hull })) }, f.blocked?.startsWith('Not for sale') || f.blocked?.startsWith('Capture only') ? 'Locked' : `Buy · −${f.price.toLocaleString('en-US')}`),
         ),
       );
     }

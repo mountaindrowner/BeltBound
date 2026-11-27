@@ -112,7 +112,8 @@ body {
 }
 
 #btn-action[data-kind='attack'],
-#btn-action[data-kind='cease'] {
+#btn-action[data-kind='cease'],
+#btn-action[data-kind='abort-board'] {
   border-color: var(--red-3);
   color: var(--red-3);
 }
@@ -222,6 +223,21 @@ button:focus-visible {
   background: var(--navy-1);
 }
 
+#btn-action2 {
+  min-width: 88px;
+  min-height: 56px;
+  border-color: var(--ochre-3);
+  color: var(--ochre-4);
+  background: var(--navy-1);
+}
+
+#btn-action2:disabled {
+  border-style: dashed;
+  border-color: var(--navy-3);
+  color: var(--steel-3);
+  background: rgb(8 13 25 / 78%);
+}
+
 #btn-action:disabled {
   border-style: dashed;
   border-color: var(--navy-3);
@@ -259,15 +275,22 @@ button:focus-visible {
 
 #toast {
   position: absolute;
-  left: 50%;
+  /* Centred in the space between the thumbstick side and the action buttons, never over them. */
+  left: calc(var(--pad-l) + 96px);
+  right: calc(var(--pad-r) + 312px);
   bottom: calc(var(--pad-b) + 16px);
-  transform: translateX(-50%);
-  max-width: 46vw;
+  width: fit-content;
+  margin: 0 auto;
   padding: 8px 14px;
   text-align: center;
   border: 2px solid var(--ochre-3);
   background: rgb(8 13 25 / 92%);
   color: var(--ochre-4);
+}
+
+.mirrored #toast {
+  left: calc(var(--pad-l) + 312px);
+  right: calc(var(--pad-r) + 96px);
 }
 
 /* ---- Modal panels (station, dialogue, menu) ---- */

@@ -6,6 +6,7 @@
     {"id": "resource.copper-ore", "name": "Copper ore", "referencePrice": 18, "hardnessPermille": 800, "protected": false, "asteroidSprite": "asteroid.ferrite", "kind": "raw"},
     {"id": "resource.ferrite-plates", "name": "Ferrite plates", "referencePrice": 20, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ferrite", "kind": "processed"},
     {"id": "resource.glass", "name": "Glass", "referencePrice": 25, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.silicate", "kind": "processed"},
-    {"id": "resource.coolant", "name": "Coolant", "referencePrice": 16, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ice", "kind": "processed"}
+    {"id": "resource.coolant", "name": "Coolant", "referencePrice": 16, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ice", "kind": "processed"},
+    {"id": "resource.boarding-charge", "name": "Boarding charge", "referencePrice": 110, "hardnessPermille": 1000, "protected": true, "kind": "processed", "asteroidSprite": "asteroid.ferrite"}
   ]
 }

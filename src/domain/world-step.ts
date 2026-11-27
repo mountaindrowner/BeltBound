@@ -1,5 +1,6 @@
 import { SIM_HZ } from './clock.ts';
 import { stepColony } from './colony.ts';
+import { stepBoarding } from './boarding.ts';
 import { stepCombat } from './combat.ts';
 import { miningBlocker, sectorOf } from './commands.ts';
 
@@ -92,6 +93,7 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
   }
 
   next = stepCombat(content, next, events);
+  next = stepBoarding(content, next, events);
 
   // The colony works whether the ship is near, far or docked.
   if (next.colony !== null) {

@@ -1,4 +1,6 @@
 /** Read-only content definitions. Parsed and validated in src/content; the domain only sees these types. */
+export type HullClass = 'S' | 'M' | 'H' | 'C';
+
 export interface ResourceDef {
   readonly id: string;
   readonly name: string;
@@ -25,6 +27,8 @@ export interface WeaponDef {
   /** Damage multipliers against hull and shields, in permille. */
   readonly hullPermille: number;
   readonly shieldPermille: number;
+  /** How fast it knocks out engines and guns, relative to its damage, in permille (ion cannons are high). */
+  readonly disablePermille: number;
 }
 
 export interface ModuleDef {
@@ -39,6 +43,8 @@ export interface ModuleDef {
     readonly speedPercent?: number | undefined;
     readonly scanRange?: number | undefined;
     readonly weapon?: WeaponDef | undefined;
+    /** Boarding strength a pod adds. */
+    readonly boarding?: number | undefined;
   };
   readonly description: string;
 }
@@ -52,9 +58,9 @@ export interface HullDef {
   /** Catalogue grouping: everyday ships, heavy industry, pirate hulls, warships. */
   readonly role: HullRole;
   /** Size class (masterplan §07.2): S 24–48 px long, M 48–72, H 72–112, C (capital) 112–192. */
-  readonly class: 'S' | 'M' | 'H' | 'C';
+  readonly class: HullClass;
   /** Bought in a hangar, or obtained another way (shown locked, with how). */
-  readonly acquisition: { readonly kind: 'shop' } | { readonly kind: 'story'; readonly how: string };
+  readonly acquisition: { readonly kind: 'shop' } | { readonly kind: 'story' | 'capture'; readonly how: string };
   readonly price: number;
   readonly description: string;
   /** Composite sprites shown when a given module is fitted (e.g. the Kestrel's cargo rack). */
@@ -78,6 +84,8 @@ export interface StationDef {
   readonly repairPricePerHull: number;
   /** Hulls for sale in the station's hangar. */
   readonly hangar: readonly string[];
+  /** Share of a hull's price the broker pays for a ship you sell, in percent. */
+  readonly brokerPercent: number;
 }
 
 export interface ContactDef {
@@ -155,6 +163,10 @@ export interface EnemyDef {
   readonly collisionRadius: number;
   readonly weapon: WeaponDef;
   readonly bounty: number;
+  /** The hull a successful boarding adds to your hangar. */
+  readonly captureHull: string;
+  /** Crew security rating used in the boarding contest. */
+  readonly security: number;
   readonly fleeBelowPercent: number;
   readonly fleeSpeedPercent: number;
   readonly description: string;

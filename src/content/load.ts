@@ -10,14 +10,14 @@ const quantity = z.number().int().min(0).max(1_000_000);
 
 const resourceSchema = z.strictObject({ id: id('resource'), name: z.string().min(1), referencePrice: z.number().int().min(1), hardnessPermille: z.number().int().min(100).max(2000), protected: z.boolean(), kind: z.enum(['raw', 'processed']), asteroidSprite: z.string().regex(/^asteroid\.[a-z-]+$/) });
 const slotType = z.enum(['mining', 'weapon', 'utility']);
-const weaponSchema = z.strictObject({ dps: z.number().int().min(1).max(500), range: z.number().int().min(20).max(2000), hullPermille: z.number().int().min(100).max(3000), shieldPermille: z.number().int().min(100).max(3000) });
+const weaponSchema = z.strictObject({ dps: z.number().int().min(1).max(500), range: z.number().int().min(20).max(2000), hullPermille: z.number().int().min(100).max(3000), shieldPermille: z.number().int().min(100).max(3000), disablePermille: z.number().int().min(0).max(5000) });
 const moduleSchema = z.strictObject({
   id: id('module'),
   name: z.string().min(1),
   slotType,
   power: quantity,
   price: quantity,
-  effects: z.strictObject({ miningRateMilli: quantity.optional(), cargo: z.number().int().optional(), speedPercent: z.number().int().min(-60).max(100).optional(), scanRange: quantity.optional(), weapon: weaponSchema.optional() }),
+  effects: z.strictObject({ miningRateMilli: quantity.optional(), cargo: z.number().int().optional(), speedPercent: z.number().int().min(-60).max(100).optional(), scanRange: quantity.optional(), weapon: weaponSchema.optional(), boarding: quantity.optional() }),
   description: z.string().min(1),
 });
 const hullSchema = z.strictObject({
@@ -26,7 +26,7 @@ const hullSchema = z.strictObject({
   manufacturer: z.string().regex(/^[a-z-]+$/),
   role: z.enum(['common', 'industrial', 'raider', 'military']),
   class: z.enum(['S', 'M', 'H', 'C']),
-  acquisition: z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('shop') }), z.strictObject({ kind: z.literal('story'), how: z.string().min(1).max(160) })]).default({ kind: 'shop' }),
+  acquisition: z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('shop') }), z.strictObject({ kind: z.enum(['story', 'capture']), how: z.string().min(1).max(160) })]).default({ kind: 'shop' }),
   sprite: z.string().min(1),
   price: quantity,
   description: z.string().min(1),
@@ -79,6 +79,7 @@ const sectorSchema = z.strictObject({
       moduleShop: z.array(id('module')),
       repairPricePerHull: z.number().int().min(0).max(1000),
       hangar: z.array(id('hull')).default([]),
+      brokerPercent: z.number().int().min(0).max(100).default(40),
     }),
   ),
   claimSites: z.array(
@@ -130,6 +131,8 @@ const enemySchema = z.strictObject({
   collisionRadius: z.number().positive(),
   weapon: weaponSchema,
   bounty: quantity,
+  captureHull: id('hull'),
+  security: z.number().int().min(0).max(500),
   fleeBelowPercent: z.number().int().min(0).max(90),
   fleeSpeedPercent: z.number().int().min(10).max(200),
   description: z.string().min(1),
@@ -229,6 +232,7 @@ export function loadContent(raw: RawContent): Content {
     .parse(raw.systems);
   const systems = index<SystemDef>('system', systemsRaw.systems, errors);
   for (const [a, b] of systemsRaw.links) if (!systems.has(a) || !systems.has(b)) errors.push(`system link ${a}-${b} names an unknown system`);
+  for (const e of enemies.values()) if (!hulls.has(e.captureHull)) errors.push(`${e.id}: capture gives unknown ${e.captureHull}`);
   for (const d of drones.values()) if (d.role === 'miner' && d.miningRateMilli === 0) errors.push(`${d.id}: a mining drone needs a mining rate`);
   const tutorialSteps = tutorialSchema.parse(raw.tutorial).steps;
   const newGame = newGameSchema.parse(raw.newGame);

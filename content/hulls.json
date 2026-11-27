@@ -1697,6 +1697,38 @@
           "type": "utility"
         }
       ]
+    },
+    {
+      "id": "hull.ragline.gnat",
+      "name": "Gnat",
+      "manufacturer": "ragline",
+      "role": "raider",
+      "class": "S",
+      "sprite": "hull.ragline.gnat",
+      "price": 1800,
+      "collisionRadius": 9,
+      "description": "Scavenger swarm skiff: a stolen cockpit pod, one thruster and a welded-on gun. Nobody sells these; you take one.",
+      "acquisition": {
+        "kind": "capture",
+        "how": "board a disabled scavenger swarm skiff"
+      },
+      "base": {
+        "cargo": 20,
+        "power": 24,
+        "hull": 60,
+        "shield": 20,
+        "speed": 150
+      },
+      "slots": [
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        }
+      ]
     }
   ]
 }

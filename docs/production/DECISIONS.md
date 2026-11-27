@@ -152,3 +152,16 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Map pauses the game | Like the menu (masterplan: tactical pause everywhere) | — |
 | Courses | Player intent held by the app, not saved; routed through gates | save it if players ask |
 | Towing | A ship lost in a sector without a station is towed to the system's first station (Dock Nine) | more stations |
+
+## 2026-11-27 — M3-03: boarding and capture
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Contest | Masterplan formula, made deterministic: attacker = crew security (S 15 / M 25 / H 40 / C 60) + pod 30; defender = target security × hull fraction × 0.5 if disabled + size penalty (S 0 / M 10 / H 25 / C 50). ≥ 100% certain, 75–99% needs a charge, < 75% impossible. No dice: the odds are shown before you commit | balance pass; crew and skills |
+| Range | 60 units (masterplan 120) to match this world's scale: weapon ranges here are 120–190 | — |
+| Disable | Ion cannons fill a disable meter at 2× their damage once shields are down (others 0.3×); full meter = 20 s with engines and guns down; it then resets | more weapons, EMP |
+| Link | 150 ticks uninterrupted; broken by range, shields returning, docking or a jump; firing stops when the link starts or the target is disabled, so a prize is not shot to pieces by accident | — |
+| Prize | Hull rescaled from the pirate's remaining hull, empty fit, parked at the system's first station; −10 reputation with the owner's faction; no bounty (no duplicate loot); counts as a defeat for the spawn timer | faction consequences (M3-06) |
+| Broker | Dock Nine buys parked ships at 25% of price × condition (never below half condition); fitted modules go back to the locker; a confirm tap | economy pass |
+| Transfer | The prize appears at the station at once (an abstracted prize crew flies it home); no escort or tow yet. Not counted as a wreck and gives no bounty, so a reload cannot pay twice | fleet orders (M3-05) |
+| Gnat | New capture-only hull entry (Ragline swarm skiff, existing sprite); Jackal and Shade come from skirmishers and runners | — |

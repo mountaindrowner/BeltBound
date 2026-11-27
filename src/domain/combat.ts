@@ -1,5 +1,5 @@
 import { SIM_HZ } from './clock.ts';
-import type { Content, EnemyDef, SectorDef, WeaponDef } from './content-types.ts';
+import type { Content, EnemyDef, SectorDef, StationDef, WeaponDef } from './content-types.ts';
 import { resolveCollisions } from './sector.ts';
 import { enterSector } from './world.ts';
 import type { CombatState, EnemyState, GameEvent, GameState } from './state.ts';
@@ -17,6 +17,8 @@ const RECHARGE_DELAY_TICKS = 5 * SIM_HZ;
 /** Charge 0.7 s (telegraph), fire 2.5 s, reposition 0.8 s. */
 export const CYCLE = { charge: 21, fire: 75, total: 120 } as const;
 const LEAVE_DISTANCE = 460;
+/** How long engines and guns stay down once the disable meter fills. */
+export const DISABLE_TICKS = 20 * SIM_HZ;
 const TOW_FEE_CAP = 300;
 
 export type Intent = 'closing' | 'charging' | 'firing' | 'repositioning' | 'fleeing';
@@ -44,6 +46,17 @@ function recharge(shield: number, shieldMax: number, lastHitTick: number, tick: 
   if (tick - lastHitTick < RECHARGE_DELAY_TICKS || shield >= shieldMax * 1000) return shield;
   // 4% of max per second.
   return Math.min(shieldMax * 1000, shield + Math.max(1, Math.floor((shieldMax * 1000 * 4) / (100 * SIM_HZ))));
+}
+
+export function isDisabled(enemy: EnemyState, tick: number): boolean {
+  return tick < enemy.disabledUntilTick;
+}
+
+/** Where towed and captured ships end up: a station in this sector, or else the first station in the system. */
+export function homeStation(content: Content, sector: SectorDef): { sector: SectorDef; station: StationDef } {
+  const system = content.systems.get(sector.system);
+  const home = sector.stations.length > 0 ? sector : (system?.sectors.map((x) => content.sectors.get(x.sector)!).find((x) => x.stations.length > 0) ?? sector);
+  return { sector: home, station: home.stations[0]! };
 }
 
 export function inSafeZone(sector: SectorDef, x: number, y: number): boolean {
@@ -78,7 +91,7 @@ function spawnEnemy(content: Content, sector: SectorDef, state: GameState, def: 
     { halfWidth: sector.halfWidth, halfHeight: sector.halfHeight, asteroids: obstacles(sector, state) },
   );
   void content;
-  return { id: `enemy.instance.${state.encounter.nextEnemy}`, def: def.id, x: placed.x, y: placed.y, heading: Math.atan2(-dx, dy) + 0, hull: def.hull * 1000, shield: def.shield * 1000, lastHitTick: 0, mode: 'approach', cycle: 0 };
+  return { id: `enemy.instance.${state.encounter.nextEnemy}`, def: def.id, x: placed.x, y: placed.y, heading: Math.atan2(-dx, dy) + 0, hull: def.hull * 1000, shield: def.shield * 1000, lastHitTick: 0, mode: 'approach', cycle: 0, disable: 0, disabledUntilTick: 0 };
 }
 
 function moveEnemy(sector: SectorDef, state: GameState, def: EnemyDef, e: EnemyState, vx: number, vy: number): EnemyState {
@@ -121,16 +134,22 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
     const dist = Math.hypot(dx, dy) || 1;
     const ux = dx / dist;
     const uy = dy / dist;
+    const disabled = isDisabled(enemy, s.tick);
     let mode = enemy.mode;
-    if (mode !== 'flee' && (s.dockedAt !== null || inSafeZone(sector, s.ship.x, s.ship.y))) mode = 'flee';
-    if (mode !== 'flee' && def.fleeBelowPercent > 0 && enemy.hull * 100 < def.hull * 1000 * def.fleeBelowPercent) mode = 'flee';
-    if (mode === 'approach' && dist <= def.weapon.range * 0.85) mode = 'attack';
-    if (mode === 'attack' && dist > def.weapon.range * 1.4) mode = 'approach';
+    if (disabled) {
+      // Engines and guns dark: it drifts in place and cannot fire, recharge or run.
+    } else if (mode !== 'flee' && (s.dockedAt !== null || inSafeZone(sector, s.ship.x, s.ship.y))) mode = 'flee';
+    else if (mode !== 'flee' && def.fleeBelowPercent > 0 && enemy.hull * 100 < def.hull * 1000 * def.fleeBelowPercent) mode = 'flee';
+    if (!disabled && mode === 'approach' && dist <= def.weapon.range * 0.85) mode = 'attack';
+    if (!disabled && mode === 'attack' && dist > def.weapon.range * 1.4) mode = 'approach';
 
     let vx: number;
     let vy: number;
     let cycle = enemy.cycle;
-    if (mode === 'approach') {
+    if (disabled) {
+      vx = 0;
+      vy = 0;
+    } else if (mode === 'approach') {
       vx = ux * def.speed;
       vy = uy * def.speed;
       cycle = 0;
@@ -147,11 +166,11 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
       vy = -uy * speed;
     }
     enemy = moveEnemy(sector, s, def, { ...enemy, mode, cycle }, vx, vy);
-    enemy = { ...enemy, shield: recharge(enemy.shield, def.shield, enemy.lastHitTick, s.tick) };
+    if (!disabled) enemy = { ...enemy, shield: recharge(enemy.shield, def.shield, enemy.lastHitTick, s.tick) };
 
     // Enemy fire: only in the firing part of its rhythm, in range, and never at a docked ship.
     const range = Math.hypot(s.ship.x - enemy.x, s.ship.y - enemy.y);
-    if (mode === 'attack' && enemyIntent(enemy) === 'firing' && range <= def.weapon.range && s.dockedAt === null && s.dialogue === null) {
+    if (!disabled && mode === 'attack' && enemyIntent(enemy) === 'firing' && range <= def.weapon.range && s.dockedAt === null && s.dialogue === null) {
       const hit = applyHit(def.weapon, combat);
       combat = { ...combat, shield: hit.shield, hull: hit.hull, lastHitTick: s.tick };
       events.push({ type: 'ShipHit', shield: hit.toShield, hull: hit.toHull });
@@ -161,6 +180,15 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
     if (combat.firing && s.target === enemy.id && stats.weapon !== null && range <= stats.weapon.range && s.dockedAt === null) {
       const hit = applyHit(stats.weapon, enemy);
       enemy = { ...enemy, shield: hit.shield, hull: hit.hull, lastHitTick: s.tick };
+      // Once the shield is down, every hit also works on its engines and guns.
+      if (!disabled && hit.shield === 0 && hit.hull > 0) {
+        const disable = enemy.disable + Math.floor((Math.floor((stats.weapon.dps * 1000) / SIM_HZ) * stats.weapon.disablePermille) / 1000);
+        if (disable >= def.hull * 1000) {
+          enemy = { ...enemy, disable: 0, disabledUntilTick: s.tick + DISABLE_TICKS };
+          combat = { ...combat, firing: false };
+          events.push({ type: 'EnemyDisabled', enemy: enemy.id, untilTick: enemy.disabledUntilTick });
+        } else enemy = { ...enemy, disable };
+      }
     }
 
     if (enemy.hull <= 0) {
@@ -172,7 +200,7 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
         s = { ...s, target: null };
         events.push({ type: 'TargetChanged', target: null });
       }
-    } else if (mode === 'flee' && range > LEAVE_DISTANCE) {
+    } else if (!disabled && mode === 'flee' && range > LEAVE_DISTANCE) {
       events.push({ type: 'EnemyLeft', enemy: enemy.id, reason: def.fleeBelowPercent > 0 && enemy.hull * 100 < def.hull * 1000 * def.fleeBelowPercent ? 'fled' : 'broke-off' });
       encounter = { ...encounter, enemy: null, nextSpawnTick: s.tick + threat!.intervalSeconds * SIM_HZ };
       combat = { ...combat, firing: false };
@@ -196,9 +224,7 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
  */
 function disableShip(content: Content, sector: SectorDef, state: GameState, events: GameEvent[]): GameState {
   // Towed to a station in this sector, or else to the first station in the system.
-  const system = content.systems.get(sector.system);
-  const homeSector = sector.stations.length > 0 ? sector : (system?.sectors.map((x) => content.sectors.get(x.sector)!).find((x) => x.stations.length > 0) ?? sector);
-  const station = homeSector.stations[0]!;
+  const { sector: homeSector, station } = homeStation(content, sector);
   if (homeSector.id !== state.sectorId) state = enterSector(content, state, homeSector.id, station.x, station.y + station.dockRadius * 0.6, 0, events);
   const stats = shipStats(content, state);
   const lost: Record<string, number> = {};
@@ -224,5 +250,6 @@ function disableShip(content: Content, sector: SectorDef, state: GameState, even
     ship: { ...state.ship, x: station.x, y: station.y + station.dockRadius * 0.6, vx: 0, vy: 0, throttle: 0 },
     combat: { hull: Math.floor(stats.hullMax * 1000 * 0.3), shield: stats.shieldMax * 1000, lastHitTick: state.tick, firing: false },
     encounter: { ...state.encounter, enemy: null, nextSpawnTick: threat ? state.tick + threat.intervalSeconds * SIM_HZ : null },
+    boarding: null,
   };
 }

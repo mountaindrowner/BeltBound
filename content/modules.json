@@ -67,7 +67,8 @@
           "dps": 16,
           "range": 160,
           "hullPermille": 1150,
-          "shieldPermille": 850
+          "shieldPermille": 850,
+          "disablePermille": 300
         }
       },
       "description": "Union Works chain gun. Chews through hull plating, less good against shields."
@@ -83,10 +84,39 @@
           "dps": 18,
           "range": 190,
           "hullPermille": 900,
-          "shieldPermille": 1200
+          "shieldPermille": 1200,
+          "disablePermille": 300
         }
       },
       "description": "Longer reach and strips shields fast. Draws more power."
+    },
+    {
+      "id": "module.weapon.ion-cannon-mk1",
+      "name": "Ion cannon Mk I",
+      "slotType": "weapon",
+      "power": 16,
+      "price": 1400,
+      "effects": {
+        "weapon": {
+          "dps": 9,
+          "range": 175,
+          "hullPermille": 400,
+          "shieldPermille": 1300,
+          "disablePermille": 2000
+        }
+      },
+      "description": "Strips shields and knocks out engines and guns while barely scratching the hull. The tool for taking ships, not wrecking them."
+    },
+    {
+      "id": "module.utility.boarding-pod",
+      "name": "Boarding pod",
+      "slotType": "utility",
+      "power": 4,
+      "price": 1200,
+      "effects": {
+        "boarding": 30
+      },
+      "description": "A docking collar and a breaching team. Board a disabled ship within 60 units and hold the link for five seconds."
     }
   ]
 }
