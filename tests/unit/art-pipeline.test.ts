@@ -178,7 +178,7 @@ describe('fleet design languages', () => {
     const hashes = hulls.map((h) => build.hashes[h.id]);
     expect(new Set(hashes).size).toBe(hulls.length);
     for (const h of hulls) {
-      expect(Math.max(...h.size), h.id).toBeLessThanOrEqual(112);
+      expect(Math.max(...h.size), h.id).toBeLessThanOrEqual(192);
       expect(Math.min(...h.size), h.id).toBeGreaterThanOrEqual(24);
     }
   });

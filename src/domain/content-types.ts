@@ -51,8 +51,10 @@ export interface HullDef {
   readonly manufacturer: string;
   /** Catalogue grouping: everyday ships, heavy industry, pirate hulls, warships. */
   readonly role: HullRole;
-  /** Size class (masterplan §07.2): S 24–48 px long, M 48–72, H 72–112. */
-  readonly class: 'S' | 'M' | 'H';
+  /** Size class (masterplan §07.2): S 24–48 px long, M 48–72, H 72–112, C (capital) 112–192. */
+  readonly class: 'S' | 'M' | 'H' | 'C';
+  /** Bought in a hangar, or obtained another way (shown locked, with how). */
+  readonly acquisition: { readonly kind: 'shop' } | { readonly kind: 'story'; readonly how: string };
   readonly price: number;
   readonly description: string;
   /** Composite sprites shown when a given module is fitted (e.g. the Kestrel's cargo rack). */

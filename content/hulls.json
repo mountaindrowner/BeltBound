@@ -464,7 +464,7 @@
       "name": "Osprey",
       "manufacturer": "tessel-assembly",
       "role": "industrial",
-      "class": "H",
+      "class": "M",
       "sprite": "hull.tessel.osprey",
       "price": 42000,
       "collisionRadius": 24,

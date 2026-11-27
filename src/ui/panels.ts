@@ -271,7 +271,7 @@ export class Panels {
           'div',
           { class: 'row' },
           h('div', { class: 'grow' }, h('div', {}, `${f.name} · ${maker(f.manufacturer)} · ${f.className}`), h('div', { class: 'sub' }, f.description), h('div', { class: 'sub' }, f.summary), h('div', { class: f.blocked ? 'sub warn' : 'sub good' }, f.blocked ?? `${f.price.toLocaleString('en-US')} Cr`)),
-          h('button', { type: 'button', class: 'primary', disabled: f.blocked !== null, 'data-buy-hull': f.hull, click: () => this.run(game.dispatch({ type: 'BuyHull', hull: f.hull })) }, `Buy · −${f.price.toLocaleString('en-US')}`),
+          h('button', { type: 'button', class: 'primary', disabled: f.blocked !== null, 'data-buy-hull': f.hull, click: () => this.run(game.dispatch({ type: 'BuyHull', hull: f.hull })) }, f.blocked?.startsWith('Not for sale') ? 'Locked' : `Buy · −${f.price.toLocaleString('en-US')}`),
         ),
       );
     }

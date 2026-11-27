@@ -6,6 +6,7 @@ import { applyCommand, MAX_SHIPS } from '../../src/domain/commands.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameState } from '../../src/domain/state.ts';
 import { flightProfile, shipStats } from '../../src/domain/stats.ts';
+import { buildArt } from '../../tools/art/lib/build.ts';
 import { assertInvariants, cmd, flyTo, must, steps } from './helpers.ts';
 
 const content = bundledContent();
@@ -119,7 +120,7 @@ describe('hangar view and saves', () => {
       const prices = view.forSale.filter((f) => f.role === role).map((f) => content.hulls.get(f.hull)!.price);
       expect(prices).toEqual([...prices].sort((a, b) => a - b));
     }
-    expect(view.forSale.length).toBe(19);
+    expect(view.forSale.length).toBe(dock.hangar.length);
     expect(view.forSale.find((f) => f.hull === JACKAL)).toMatchObject({ role: 'raider', className: 'Medium', blocked: 'Needs 14,000 Cr' });
     expect(view.forSale.find((f) => f.hull === NEEDLE)!.blocked).toBeNull();
     s = must(content, s, { type: 'BuyHull', hull: NEEDLE });
@@ -160,6 +161,27 @@ describe('standardized catalogue', () => {
     expect(avg('military', (h) => h.base.speed)).toBeGreaterThan(avg('industrial', (h) => h.base.speed));
   });
 
+  it('size class matches the sprite length (S 24–48, M 48–72, H 72–112, C 112–192)', () => {
+    const bounds = { S: [24, 48], M: [48, 72], H: [72, 112], C: [112, 192] } as const;
+    const recipes = new Map(buildArt().recipes);
+    for (const hull of content.hulls.values()) {
+      const length = recipes.get(hull.sprite)?.size[1] ?? recipes.get(content.hulls.get(hull.id)!.id)!.size[1];
+      const [lo, hi] = bounds[hull.class];
+      expect(length, `${hull.id} (${hull.class})`).toBeGreaterThanOrEqual(lo);
+      expect(length, `${hull.id} (${hull.class})`).toBeLessThanOrEqual(hi);
+    }
+  });
+
+  it('ships obtained another way are listed but cannot be bought', () => {
+    const story = [...content.hulls.values()].filter((h) => h.acquisition.kind === 'story');
+    const s = docked(10_000_000);
+    for (const h of story) {
+      if (!dock.hangar.includes(h.id)) continue;
+      expect(applyCommand(content, s, cmd({ type: 'BuyHull', hull: h.id }))).toMatchObject({ ok: false, code: 'not-for-sale' });
+      expect(selectHangar(content, s)!.forSale.find((f) => f.hull === h.id)!.blocked).toMatch(/^Not for sale/);
+    }
+  });
+
   it('mining rate scales with the number of tools fitted to a multi-tool hull', () => {
     let s = docked(200_000);
     s = must(content, s, { type: 'BuyHull', hull: 'hull.union.titan' });
@@ -174,6 +196,7 @@ describe('standardized catalogue', () => {
 
   it('every hull can be bought, flown out of the dock and back without breaking anything', () => {
     for (const hull of content.hulls.values()) {
+      if (hull.acquisition.kind !== 'shop') continue;
       let s = must(content, docked(500_000), { type: 'BuyHull', hull: hull.id });
       s = must(content, s, { type: 'SwitchShip', ship: s.hangar.at(-1)!.id });
       s = must(content, s, { type: 'Undock' });

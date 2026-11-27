@@ -401,6 +401,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (!station) return fail('not-docked', 'dock to visit the hangar');
       const hull = content.hulls.get(command.hull);
       if (!hull || !station.hangar.includes(hull.id)) return fail('not-sold-here', 'this hangar does not sell that hull');
+      if (hull.acquisition.kind !== 'shop') return fail('not-for-sale', hull.acquisition.how);
       if (state.hangar.length + 1 >= MAX_SHIPS) return fail('hangar-full', `you can own up to ${MAX_SHIPS} ships`);
       if (hull.price > state.credits) return fail('insufficient-credits', `needs ${hull.price} Cr`);
       const id = `ship.instance.${state.nextShip}`;
