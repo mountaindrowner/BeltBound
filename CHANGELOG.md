@@ -2,6 +2,16 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.7.0 — Ship catalogue (unreleased)
+
+- 19 ships for sale at Dock Nine, grouped as Common, Industrial, Raider and Military, with filters in the Hangar.
+- New common ships: Pipit courier, Burro cargo skiff, Mole prospector, Lantern survey ship, Mule freighter; a second Kestrel can be bought too.
+- New industrial ships: Sifter salvager, Dredger deep miner, Atlas heavy hauler (Klykk), Osprey drone tender (Tessel), Hammerhead cutter, Hearth mobile refinery (Glubbi), Titan bulk excavator.
+- New raider and military ships: Shade blockade runner, Wasp interceptor, Tern escort corvette, Specter stealth frigate.
+- Human civilian ships are built from one standard frame: the same cockpit, thrusters, cargo cages and markings, so a maker's product line reads as a family.
+- Two new pirate types take turns with the skirmisher: scavenger swarm skiffs and Red Wake blockade runners.
+- Multi-tool mining hulls mine faster with every tool fitted.
+
 ## 0.6.0 — M2 second ship (unreleased)
 
 - Dock Nine has a Hangar: buy the Vela Needle light fighter (5,500 Cr) or the Ragline Jackal raider (14,000 Cr).

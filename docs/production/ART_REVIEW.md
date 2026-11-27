@@ -63,3 +63,27 @@ Cross-fleet notes: silhouettes are distinguishable in pure black, which was the 
 | Dialogue portrait | — | **missing**: marked placeholder frame in game | needs approved source |
 
 Author's notes: the station is a clean wheel but generic for Union Works (no cargo arms, no clutter); worked rocks only darken in three steps rather than showing chips and cracks.
+
+## Standardized catalogue (2026-11-27)
+
+Sheet: [`art/review/ship-catalogue.png`](../../art/review/ship-catalogue.png) shows every buyable hull grouped by role at 2x. Rules: the "Reach Standard Frame" section of [`art/style/design-languages.md`](../../art/style/design-languages.md). All **candidate**.
+
+| Hull | Role / class | Size | Author's notes (not approval) |
+|---|---|---|---|
+| `hull.vela.pipit` | common S | 28×36 | engines dominant as intended; 2-px pylons may shimmer when rotated |
+| `hull.union.burro` | common S | 40×44 | unmistakably a cage hauler; silhouette is a flat rectangle |
+| `hull.union.mole` | common M | 48×56 | gantry I-beam reads as a prospector; thin braces; cages merge at 1x |
+| `hull.vela.lantern` | common M | 40×56 | dish and fins read as survey; straight-sided amidships |
+| `hull.union.mule` | common M | 56×72 | cage count reads as capacity; near-rectangular, cheek guns barely visible |
+| `hull.ragline.sifter` | industrial M | 48×60 | asymmetric crane salvager; boxy slab, thin boom |
+| `hull.union.dredger` | industrial H | 64×84 | clear deep miner; plain core |
+| `hull.klykk.atlas` | industrial H | 76×100 | strong three-arm silhouette; faint ribs at 1x |
+| `hull.union.hammerhead` | industrial H | 72×96 | hammer head unmistakable; flat ochre face |
+| `hull.glubbi.hearth` | industrial H | 72×96 | rich detail; can read as a face; grey-heavy |
+| `hull.union.titan` | industrial H | 80×108 | sells scale; reads as a bigger Dredger; dense cage grid may shimmer |
+| `hull.ragline.shade` | raider M | 42×58 | theft legible; wings dim at 1x |
+| `hull.ragline.gnat` | raider S (pirates only) | 26×26 | frame, plate and gun read; stolen pod not obvious |
+| `hull.helix.tern` | military M | 44×60 | Helix wedge on standard thrusters; dark, close to the Wasp |
+| `hull.helix.specter` | military H | 52×76 | stepped stealth wedge; weapons nearly invisible at 1x |
+
+Reviewer's notes across the set (Claude, not approval): the Union line (Burro, Mole, Mule, Dredger, Hammerhead, Titan) clearly shares one factory's parts, which was the goal. The three Helix warships (Wasp, Tern, Specter) are all very dark and the Tern is too close to the Wasp; Titan and Dredger are close. These are the first candidates to revise.

@@ -114,3 +114,16 @@ Owner instruction: "Keep building the whole game." Taken as approval to proceed 
 | Fits | Each ship keeps its own fit; one shared module locker; a module is fitted to one ship at most | — |
 | Shields | Full after any stay in the hangar; hull damage persists per ship | — |
 | Art-review hull switcher | Still behind `?review=1`; the real hangar replaces it for play | remove when all hulls are in content |
+
+## 2026-11-27 — standardized ship catalogue
+
+Owner instruction: "Let's build lots of the other types of ships. Common types. Raider types. More industrial. Standardized."
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| "Standardized" | Taken two ways: (1) one standard frame of shared parts for mass-produced human hulls (design guide), and (2) one catalogue shape for every hull: role, size class, price, stats and slot layout | owner says otherwise |
+| Which hulls | 15 new from the masterplan's 30-hull roster (Pipit, Burro, Mole, Lantern, Mule, Sifter, Dredger, Atlas, Osprey, Hammerhead, Hearth, Titan, Shade, Wasp, Tern, Specter), plus the Gnat as a pirate-only skiff | remaining roster hulls (Needle–Meridian One) and the 30 v1.1 bases |
+| Stats | Masterplan roster table (hull/shield, speed, cargo, power, mining/weapon/utility slots, price); speed scaled 190 → 110 | balance pass |
+| Makers | Most new hulls are Union, Vela, Helix or Ragline; Atlas is Klykk, Hearth Glubbi, Osprey Tessel, so heavy industry is not only human | — |
+| Availability | Everything is sold at Dock Nine, gated only by price (no chapters yet); a second Kestrel is buyable | chapter gating (M4) |
+| Pirates | Three types take turns: skirmisher, scavenger skiff (45 hull, never flees, 120 Cr), blockade runner (120 hull / 70 shield, 520 Cr) | balance pass |

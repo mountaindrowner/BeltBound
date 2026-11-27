@@ -2,6 +2,18 @@
 
 **Phase:** M2 — first home vertical slice. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-11-27 — standardized ship catalogue (owner request)
+
+Goal: many more ship types (common, raider, industrial) on one standard.
+
+Changes: "Reach Standard Frame" rules in the design guide; `role` and `class` on every hull; 15 new candidate hull recipes (five parallel authoring batches, each with its own look-and-revise passes); 16 new catalogue entries from the masterplan roster (19 hulls for sale); filterable Hangar grouped by role; three rotating pirate types; a catalogue review sheet.
+
+Verified: `npm run check` (repo ok; art 91 recipes / 109 hashes; game data 19 hulls; **133/133 tests pass**), `npm run build`, `npm run test:e2e` (ok in 123 s; art review flew 33 hull sprites). New tests: standard-frame hulls on the 4-px grid; every hull has a role, class and valid slots; industrial hulls slower and roomier than common ones on average; a five-tool Titan mines at 15 units/s with five Mk II lasers; every one of the 19 hulls can be bought, flown out and docked again; pirate types rotate in order; a scavenger skiff never flees and dies to the starter autocannon.
+
+Looked at: `art/review/ship-catalogue.png` (whole set), the Titan flying at phone scale, the filtered Hangar. Not verified: human play, real device, CI; no balance testing of 19 hulls against the economy or pirates.
+
+---
+
 ## 2026-11-27 — ticket M2-07: ship ownership and a second ship
 
 Goal: own more than one ship, buy a second, switch between them, and keep each one's fit and damage.

@@ -19,6 +19,46 @@
       "fleeBelowPercent": 15,
       "fleeSpeedPercent": 60,
       "description": "A salvaged Ragline raider flying Red Wake colours. Bolder than it is well armed."
+    },
+    {
+      "id": "enemy.scavenger.gnat",
+      "name": "Scavenger swarm skiff",
+      "faction": "faction.scavengers",
+      "sprite": "hull.ragline.gnat",
+      "hull": 45,
+      "shield": 0,
+      "speed": 120,
+      "collisionRadius": 9,
+      "weapon": {
+        "dps": 6,
+        "range": 120,
+        "hullPermille": 1000,
+        "shieldPermille": 1000
+      },
+      "bounty": 120,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "description": "A stolen cockpit pod, one thruster and a welded-on gun. Fast, fragile, and never alone for long."
+    },
+    {
+      "id": "enemy.red-wake.runner",
+      "name": "Red Wake blockade runner",
+      "faction": "faction.red-wake",
+      "sprite": "hull.ragline.shade",
+      "hull": 120,
+      "shield": 70,
+      "speed": 115,
+      "collisionRadius": 15,
+      "weapon": {
+        "dps": 11,
+        "range": 170,
+        "hullPermille": 1100,
+        "shieldPermille": 900
+      },
+      "bounty": 520,
+      "fleeBelowPercent": 20,
+      "fleeSpeedPercent": 90,
+      "description": "A blacked-out runner with an oversized engine. Hard to catch once it decides to leave."
     }
   ]
 }

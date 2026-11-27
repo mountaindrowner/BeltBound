@@ -6,7 +6,7 @@
  * small tracked review sheet art/review/m0-candidates.png and larger working
  * sheets to artifacts/art-review/ (ignored).
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildArt, REPO_ROOT } from './lib/build.ts';
 import { drawText, textWidth } from './lib/pixel-font.ts';
@@ -109,10 +109,50 @@ for (const { c, x: px, y: py } of fleetPlaced) {
 }
 writeFileSync(join(REPO_ROOT, 'art/review/fleet-candidates.png'), fleetSheet.toPng());
 
+// --- Ship catalogue: every hull in content/hulls.json, grouped by role, at 1x (as in game) and 2x. ---
+const catalogue = (JSON.parse(readFileSync(join(REPO_ROOT, 'content/hulls.json'), 'utf8')) as { hulls: { id: string; name: string; role: string; class: string; sprite: string; price: number }[] }).hulls;
+const ROLES = ['common', 'industrial', 'raider', 'military'];
+const CAT_W = 640;
+const rowsOut: { text: string; items: typeof catalogue }[] = ROLES.map((r) => ({ text: r.toUpperCase(), items: catalogue.filter((h) => h.role === r).sort((a, b) => a.price - b.price) }));
+const pieces: { kind: 'label' | 'ship'; x: number; y: number; text?: string; sprite?: Raster; name?: string }[] = [];
+let cy = GAP;
+for (const row of rowsOut) {
+  if (row.items.length === 0) continue;
+  pieces.push({ kind: 'label', x: GAP, y: cy, text: row.text });
+  cy += 10;
+  let cx = GAP;
+  let rowH = 0;
+  for (const h of row.items) {
+    const sprite = build.sprites.get(h.sprite)?.raster;
+    if (!sprite) continue;
+    const w = Math.max(sprite.width * 2, textWidth(h.name)) + GAP * 2;
+    if (cx + w > CAT_W) {
+      cx = GAP;
+      cy += rowH + 12;
+      rowH = 0;
+    }
+    pieces.push({ kind: 'ship', x: cx, y: cy, sprite, name: `${h.name} ${h.class}` });
+    cx += w;
+    rowH = Math.max(rowH, sprite.height * 2);
+  }
+  cy += rowH + 18;
+}
+const catSheet = new Raster(CAT_W, cy);
+catSheet.fill(backdrop);
+for (const p of pieces) {
+  if (p.kind === 'label') drawText(catSheet, p.text!, p.x, p.y, build.palette.colour('industrial-ochre', 3));
+  else {
+    catSheet.blit(p.sprite!.scaled(2), p.x, p.y);
+    drawText(catSheet, p.name!, p.x, p.y + p.sprite!.height * 2 + 3, label);
+  }
+}
+writeFileSync(join(REPO_ROOT, 'art/review/ship-catalogue.png'), catSheet.toPng());
+
 const outDir = join(REPO_ROOT, 'artifacts/art-review');
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'm0-candidates@3x.png'), sheet.scaled(3).toPng());
 writeFileSync(join(outDir, 'fleet-candidates@2x.png'), fleetSheet.scaled(2).toPng());
+writeFileSync(join(outDir, 'ship-catalogue@2x.png'), catSheet.scaled(2).toPng());
 for (const id of build.loadoutIds) {
   writeFileSync(join(outDir, `${id}@8x.png`), build.sprites.get(id)!.raster.scaled(8).toPng());
 }

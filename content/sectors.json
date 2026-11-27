@@ -61,7 +61,24 @@
           "repairPricePerHull": 2,
           "hangar": [
             "hull.vela.needle",
-            "hull.ragline.jackal"
+            "hull.ragline.jackal",
+            "hull.vela.pipit",
+            "hull.union.burro",
+            "hull.union.mole",
+            "hull.vela.lantern",
+            "hull.union.mule",
+            "hull.ragline.sifter",
+            "hull.union.dredger",
+            "hull.klykk.atlas",
+            "hull.tessel.osprey",
+            "hull.union.hammerhead",
+            "hull.glubbi.hearth",
+            "hull.union.titan",
+            "hull.ragline.shade",
+            "hull.helix.wasp",
+            "hull.helix.tern",
+            "hull.helix.specter",
+            "hull.union.kestrel"
           ]
         }
       ],
@@ -159,7 +176,9 @@
       ],
       "threat": {
         "enemies": [
-          "enemy.red-wake.skirmisher"
+          "enemy.red-wake.skirmisher",
+          "enemy.scavenger.gnat",
+          "enemy.red-wake.runner"
         ],
         "firstDelaySeconds": 240,
         "intervalSeconds": 480,

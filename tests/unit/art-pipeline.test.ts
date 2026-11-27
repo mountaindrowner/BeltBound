@@ -132,10 +132,10 @@ describe('atlas packer', () => {
 describe('fleet design languages', () => {
   const hulls = [...build.recipes.values()].filter((r) => r.kind === 'hull');
 
-  it('covers every engineering tradition with a distinct hull', () => {
+  it('covers every engineering tradition', () => {
     const makers = new Set(hulls.map((h) => h.manufacturer));
-    expect(hulls.length).toBeGreaterThanOrEqual(16);
-    expect(makers.size).toBe(hulls.length);
+    expect(hulls.length).toBeGreaterThanOrEqual(31);
+    expect(makers.size).toBe(16);
     const species = new Set(hulls.map((h) => h.species));
     for (const s of ['human', 'klykk', 'glubbi', 'varkuun', 'ool', 'nimbri', 'thrum', 'quor', 'tessel', 'morrow', 'pelagi', 'eidu', 'ancient']) {
       expect(species.has(s), s).toBe(true);
@@ -164,6 +164,13 @@ describe('fleet design languages', () => {
     for (const h of hulls) {
       const fx = h.exhaustFx ?? 'fx.exhaust.small';
       for (const n of [0, 1, 2]) expect(build.sprites.has(`${fx}-${n}`), `${h.id} ${fx}-${n}`).toBe(true);
+    }
+  });
+
+  it('keeps standard-frame human hulls on the 4-px grid', () => {
+    for (const h of hulls.filter((x) => ['hull.vela.pipit', 'hull.union.burro', 'hull.union.mole', 'hull.vela.lantern', 'hull.union.mule', 'hull.union.dredger', 'hull.union.hammerhead', 'hull.union.titan'].includes(x.id))) {
+      expect(h.size[0] % 4, `${h.id} width`).toBe(0);
+      expect(h.size[1] % 4, `${h.id} height`).toBe(0);
     }
   });
 

@@ -22,7 +22,7 @@ const REQUIRED_M0 = [
   'docs/BELTBORN_MASTERPLAN.md', 'docs/architecture/REPOSITORY_MAP.md', 'docs/architecture/SYSTEM_MAP.md',
   'docs/adr/0001-stack-and-pixel-pipeline.md',
   'docs/production/STATUS.md', 'docs/production/NEXT.md', 'docs/production/DECISIONS.md', 'docs/production/ART_REVIEW.md',
-  'art/style/palette.json', 'art/style/design-languages.md', 'art/review/fleet-candidates.png', 'art/recipes/expected-hashes.json', 'art/provenance/m0-local-generation.json', 'art/review/m0-candidates.png',
+  'art/style/palette.json', 'art/style/design-languages.md', 'art/review/fleet-candidates.png', 'art/review/ship-catalogue.png', 'art/recipes/expected-hashes.json', 'art/provenance/m0-local-generation.json', 'art/review/m0-candidates.png',
   'src/app/main.ts', 'src/domain/commands.ts', 'src/application/game.ts', 'tools/art/compile.ts', 'tools/content/validate.ts',
   'tests/integration/hangar.test.ts', 'tests/fixtures/save-v4-docked-damaged.json',
   'content/enemies.json', 'src/domain/combat.ts', 'tests/integration/combat.test.ts', 'tests/fixtures/save-v3-drones-out.json',

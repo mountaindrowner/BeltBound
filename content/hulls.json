@@ -118,6 +118,774 @@
       ],
       "role": "raider",
       "class": "M"
+    },
+    {
+      "id": "hull.vela.pipit",
+      "name": "Pipit",
+      "manufacturer": "vela-dynamics",
+      "role": "common",
+      "class": "S",
+      "sprite": "hull.vela.pipit",
+      "price": 3200,
+      "collisionRadius": 11,
+      "description": "Vela Dynamics courier on the standard frame. Quickest way to carry something small and urgent across a sector.",
+      "base": {
+        "cargo": 35,
+        "power": 35,
+        "hull": 95,
+        "shield": 55,
+        "speed": 153
+      },
+      "slots": [
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.union.burro",
+      "name": "Burro",
+      "manufacturer": "union-works",
+      "role": "common",
+      "class": "S",
+      "sprite": "hull.union.burro",
+      "price": 4200,
+      "collisionRadius": 17,
+      "description": "Union Works cargo skiff: standard cages around a standard cockpit. Slow, cheap, holds more than its size suggests.",
+      "base": {
+        "cargo": 115,
+        "power": 40,
+        "hull": 170,
+        "shield": 50,
+        "speed": 87
+      },
+      "slots": [
+        {
+          "id": "mining-1",
+          "type": "mining"
+        },
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.union.mole",
+      "name": "Mole",
+      "manufacturer": "union-works",
+      "role": "common",
+      "class": "M",
+      "sprite": "hull.union.mole",
+      "price": 6800,
+      "collisionRadius": 21,
+      "description": "Union Works prospector with two cutting tools. The usual next step up from a Kestrel.",
+      "base": {
+        "cargo": 90,
+        "power": 55,
+        "hull": 190,
+        "shield": 80,
+        "speed": 101
+      },
+      "slots": [
+        {
+          "id": "mining-1",
+          "type": "mining"
+        },
+        {
+          "id": "mining-2",
+          "type": "mining"
+        },
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.vela.lantern",
+      "name": "Lantern",
+      "manufacturer": "vela-dynamics",
+      "role": "common",
+      "class": "M",
+      "sprite": "hull.vela.lantern",
+      "price": 8000,
+      "collisionRadius": 16,
+      "description": "Vela Dynamics survey ship: sensor mast forward, four utility mounts, a light mining tool.",
+      "base": {
+        "cargo": 55,
+        "power": 60,
+        "hull": 125,
+        "shield": 105,
+        "speed": 142
+      },
+      "slots": [
+        {
+          "id": "mining-1",
+          "type": "mining"
+        },
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        },
+        {
+          "id": "utility-4",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.union.mule",
+      "name": "Mule",
+      "manufacturer": "union-works",
+      "role": "common",
+      "class": "M",
+      "sprite": "hull.union.mule",
+      "price": 18000,
+      "collisionRadius": 26,
+      "description": "Union Works freighter: rows of standard cages on a long spine. The backbone of belt trade.",
+      "base": {
+        "cargo": 300,
+        "power": 85,
+        "hull": 320,
+        "shield": 100,
+        "speed": 75
+      },
+      "slots": [
+        {
+          "id": "mining-1",
+          "type": "mining"
+        },
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.ragline.sifter",
+      "name": "Sifter",
+      "manufacturer": "ragline",
+      "role": "industrial",
+      "class": "M",
+      "sprite": "hull.ragline.sifter",
+      "price": 7200,
+      "collisionRadius": 20,
+      "description": "Ragline salvager with a side crane and a sorting hopper. Built from other people's ships, and proud of it.",
+      "base": {
+        "cargo": 95,
+        "power": 55,
+        "hull": 175,
+        "shield": 75,
+        "speed": 104
+      },
+      "slots": [
+        {
+          "id": "mining-1",
+          "type": "mining"
+        },
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.union.dredger",
+      "name": "Dredger",
+      "manufacturer": "union-works",
+      "role": "industrial",
+      "class": "H",
+      "sprite": "hull.union.dredger",
+      "price": 22000,
+      "collisionRadius": 33,
+      "description": "Union Works deep miner: three cutters on a forward rig and bunkers for what they bring up.",
+      "base": {
+        "cargo": 180,
+        "power": 92,
+        "hull": 330,
+        "shield": 130,
+        "speed": 87
+      },
+      "slots": [
+        {
+          "id": "mining-1",
+          "type": "mining"
+        },
+        {
+          "id": "mining-2",
+          "type": "mining"
+        },
+        {
+          "id": "mining-3",
+          "type": "mining"
+        },
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.klykk.atlas",
+      "name": "Atlas",
+      "manufacturer": "klykk-foundries",
+      "role": "industrial",
+      "class": "H",
+      "sprite": "hull.klykk.atlas",
+      "price": 38000,
+      "collisionRadius": 34,
+      "description": "Klykk Foundries heavy hauler: three jointed arms, each gripping a container stack. Every arm is a separate contract.",
+      "base": {
+        "cargo": 580,
+        "power": 130,
+        "hull": 520,
+        "shield": 180,
+        "speed": 67
+      },
+      "slots": [
+        {
+          "id": "mining-1",
+          "type": "mining"
+        },
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        },
+        {
+          "id": "utility-4",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.tessel.osprey",
+      "name": "Osprey",
+      "manufacturer": "tessel-assembly",
+      "role": "industrial",
+      "class": "H",
+      "sprite": "hull.tessel.osprey",
+      "price": 42000,
+      "collisionRadius": 24,
+      "description": "Tessel Assembly drone tender: a strict grid of modules with open drone bays.",
+      "base": {
+        "cargo": 160,
+        "power": 135,
+        "hull": 360,
+        "shield": 240,
+        "speed": 107
+      },
+      "slots": [
+        {
+          "id": "mining-1",
+          "type": "mining"
+        },
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        },
+        {
+          "id": "utility-4",
+          "type": "utility"
+        },
+        {
+          "id": "utility-5",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.union.hammerhead",
+      "name": "Hammerhead",
+      "manufacturer": "union-works",
+      "role": "industrial",
+      "class": "H",
+      "sprite": "hull.union.hammerhead",
+      "price": 56000,
+      "collisionRadius": 38,
+      "description": "Union Works industrial cutter: four tools across a hammer-shaped head.",
+      "base": {
+        "cargo": 400,
+        "power": 160,
+        "hull": 600,
+        "shield": 240,
+        "speed": 78
+      },
+      "slots": [
+        {
+          "id": "mining-1",
+          "type": "mining"
+        },
+        {
+          "id": "mining-2",
+          "type": "mining"
+        },
+        {
+          "id": "mining-3",
+          "type": "mining"
+        },
+        {
+          "id": "mining-4",
+          "type": "mining"
+        },
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        },
+        {
+          "id": "utility-4",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.glubbi.hearth",
+      "name": "Hearth",
+      "manufacturer": "glubbi-fluidworks",
+      "role": "industrial",
+      "class": "H",
+      "sprite": "hull.glubbi.hearth",
+      "price": 65000,
+      "collisionRadius": 32,
+      "description": "Glubbi Fluidworks mobile refinery: furnaces and coolant tanks you can see into, radiators like wings.",
+      "base": {
+        "cargo": 480,
+        "power": 170,
+        "hull": 520,
+        "shield": 270,
+        "speed": 72
+      },
+      "slots": [
+        {
+          "id": "mining-1",
+          "type": "mining"
+        },
+        {
+          "id": "mining-2",
+          "type": "mining"
+        },
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        },
+        {
+          "id": "utility-4",
+          "type": "utility"
+        },
+        {
+          "id": "utility-5",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.union.titan",
+      "name": "Titan",
+      "manufacturer": "union-works",
+      "role": "industrial",
+      "class": "H",
+      "sprite": "hull.union.titan",
+      "price": 125000,
+      "collisionRadius": 44,
+      "description": "Union Works bulk excavator. Five excavation tools and a hold the size of a small station.",
+      "base": {
+        "cargo": 850,
+        "power": 235,
+        "hull": 950,
+        "shield": 380,
+        "speed": 55
+      },
+      "slots": [
+        {
+          "id": "mining-1",
+          "type": "mining"
+        },
+        {
+          "id": "mining-2",
+          "type": "mining"
+        },
+        {
+          "id": "mining-3",
+          "type": "mining"
+        },
+        {
+          "id": "mining-4",
+          "type": "mining"
+        },
+        {
+          "id": "mining-5",
+          "type": "mining"
+        },
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-3",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        },
+        {
+          "id": "utility-4",
+          "type": "utility"
+        },
+        {
+          "id": "utility-5",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.ragline.shade",
+      "name": "Shade",
+      "manufacturer": "ragline",
+      "role": "raider",
+      "class": "M",
+      "sprite": "hull.ragline.shade",
+      "price": 25000,
+      "collisionRadius": 18,
+      "description": "Blacked-out blockade runner on a stolen fast frame, with an engine it should not have. Red Wake favourite.",
+      "base": {
+        "cargo": 95,
+        "power": 80,
+        "hull": 170,
+        "shield": 140,
+        "speed": 174
+      },
+      "slots": [
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        },
+        {
+          "id": "utility-4",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.helix.wasp",
+      "name": "Wasp",
+      "manufacturer": "helix-forge",
+      "role": "military",
+      "class": "M",
+      "sprite": "hull.helix.wasp",
+      "price": 24000,
+      "collisionRadius": 18,
+      "description": "Helix Forge interceptor: a black stepped wedge with three gun mounts and very little else.",
+      "base": {
+        "cargo": 35,
+        "power": 90,
+        "hull": 190,
+        "shield": 170,
+        "speed": 182
+      },
+      "slots": [
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-3",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.helix.tern",
+      "name": "Tern",
+      "manufacturer": "helix-forge",
+      "role": "military",
+      "class": "M",
+      "sprite": "hull.helix.tern",
+      "price": 30000,
+      "collisionRadius": 19,
+      "description": "Helix Forge escort corvette, a production model on the standard frame. Guns forward, armour on the flanks.",
+      "base": {
+        "cargo": 100,
+        "power": 110,
+        "hull": 350,
+        "shield": 230,
+        "speed": 136
+      },
+      "slots": [
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-3",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-4",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.helix.specter",
+      "name": "Specter",
+      "manufacturer": "helix-forge",
+      "role": "military",
+      "class": "H",
+      "sprite": "hull.helix.specter",
+      "price": 45000,
+      "collisionRadius": 24,
+      "description": "Helix Forge stealth frigate: faceted low-signature plating and recessed weapons.",
+      "base": {
+        "cargo": 110,
+        "power": 145,
+        "hull": 310,
+        "shield": 250,
+        "speed": 151
+      },
+      "slots": [
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-3",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-4",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        },
+        {
+          "id": "utility-4",
+          "type": "utility"
+        }
+      ]
     }
   ]
 }
