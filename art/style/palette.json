@@ -1,8 +1,8 @@
 {
   "id": "palette.beltborn.provisional",
-  "version": 1,
+  "version": 2,
   "status": "provisional",
-  "note": "Ramps from masterplan §07.3 plus belt-rock and exhaust ramps added for M0. To be revised after an owner-approved golden board.",
+  "note": "Ramps from masterplan \u00a707.3 plus belt-rock and exhaust (M0) and per-culture ramps added for the species design languages (see art/style/DESIGN_LANGUAGES.md). All provisional until an owner-approved golden board.",
   "ramps": {
     "space-navy": ["#080D19", "#152137", "#253651", "#435A73"],
     "steel": ["#26313E", "#47596B", "#70889A", "#A7BBC4", "#D7E0DE"],
@@ -12,6 +12,21 @@
     "hazard-red": ["#512636", "#883A47", "#C35454", "#EF8269", "#FFD6A8"],
     "organic-green": ["#253C35", "#41634A", "#6D9257", "#A8C56A", "#E2E7A0"],
     "belt-rock": ["#2A2530", "#463B44", "#6A5650", "#927862", "#BFA583"],
-    "exhaust": ["#B5532E", "#F08A3C", "#FFD27A", "#FFF6D8"]
+    "exhaust": ["#B5532E", "#F08A3C", "#FFD27A", "#FFF6D8"],
+    "vela-alloy": ["#3A4658", "#6F8096", "#A9B8C6", "#DCE5EA", "#FFFFFF"],
+    "helix-gunmetal": ["#14171F", "#262B38", "#3C4354", "#5B6478", "#8690A3"],
+    "ragline-rust": ["#3B1F1E", "#6B2F27", "#9C4630", "#C96F3F", "#E9A66A"],
+    "klykk-brass": ["#3A2A1C", "#6B4A22", "#A27A2E", "#D4AE4C", "#F6E08E"],
+    "tessel-graphite": ["#1B1E24", "#2E333C", "#4A515D", "#737C89", "#AEB6C0"],
+    "tessel-trace": ["#1E5A7A", "#3FA3C9", "#9EE6F5", "#F2FFFF"],
+    "meridian-pale": ["#5E6470", "#8D94A0", "#BFC5CC", "#E6E9EA", "#FFFFFF"],
+    "meridian-seam": ["#3F6FD8", "#7FB4FF", "#D6ECFF"],
+    "varkuun-slate": ["#2B2622", "#4A413A", "#6F6355", "#998A74", "#C7B99C"],
+    "ool-mist": ["#4A3F66", "#7C6B98", "#B29CC4", "#E0CBE2", "#FFF1F4"],
+    "nimbri-plume": ["#5A2130", "#963A3E", "#CE6A4A", "#EFA869", "#FBE3B0"],
+    "morrow-dusk": ["#0E0F1C", "#1B1D33", "#2C2F50", "#454A75", "#6C73A6"],
+    "pelagi-coral": ["#4A1F45", "#853268", "#C4557F", "#EE8E94", "#FFD0BC"],
+    "eidu-ribbon": ["#16434F", "#1F7A7A", "#3DB89B", "#96E6A8", "#EEFFC8"],
+    "thrum-glow": ["#7A5A12", "#D9A21E", "#FFE66B", "#FFFBD0"]
   }
 }

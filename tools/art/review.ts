@@ -39,7 +39,7 @@ const cells = order.map((id) => {
   return { s, text, width: Math.max(artWidth, textWidth(text) + GAP), height: s.raster.height * 4 + 12 };
 });
 
-const SHEET_W = 480;
+const SHEET_W = 640;
 let x = GAP;
 let y = GAP;
 let rowH = 0;
@@ -70,9 +70,49 @@ for (const { c, x: px, y: py } of placed) {
 const trackedPath = join(REPO_ROOT, 'art/review/m0-candidates.png');
 writeFileSync(trackedPath, sheet.toPng());
 
+// --- Fleet line-up: every flyable hull side by side at 1x and 3x, grouped by tradition. ---
+const hullsWithLoadout = new Set(build.loadoutIds.map((id) => id.split('.')[1]));
+const fleet = [...build.sprites.keys()]
+  .filter((id) => id.startsWith('ship.') || (id.startsWith('hull.') && !hullsWithLoadout.has(id.split('.')[2])))
+  .sort((a, b) => makerOf(a).localeCompare(makerOf(b)) || a.localeCompare(b));
+function makerOf(id: string): string {
+  const hullId = id.startsWith('hull.') ? id : [...build.recipes.values()].find((r) => r.kind === 'hull' && r.id.endsWith(`.${id.split('.')[1]}`))?.id;
+  return build.recipes.get(hullId ?? '')?.manufacturer ?? 'unknown';
+}
+const FLEET_W = 640;
+const fleetCells = fleet.map((id) => {
+  const s = build.sprites.get(id)!;
+  const lines = [id.replace(/^(ship|hull)\./, ''), makerOf(id)];
+  return { s, lines, width: Math.max(s.raster.width * 4 + GAP, ...lines.map((l) => textWidth(l) + GAP)), height: s.raster.height * 3 + 18 };
+});
+let fx = GAP;
+let fy = GAP;
+let fRow = 0;
+const fleetPlaced = fleetCells.map((c) => {
+  if (fx + c.width > FLEET_W) {
+    fx = GAP;
+    fy += fRow + GAP * 2;
+    fRow = 0;
+  }
+  const pos = { c, x: fx, y: fy };
+  fx += c.width + GAP;
+  fRow = Math.max(fRow, c.height);
+  return pos;
+});
+const fleetSheet = new Raster(FLEET_W, fy + fRow + GAP);
+fleetSheet.fill(backdrop);
+for (const { c, x: px, y: py } of fleetPlaced) {
+  fleetSheet.blit(c.s.raster, px, py + c.height - 16 - c.s.raster.height);
+  fleetSheet.blit(c.s.raster.scaled(3), px + c.s.raster.width + GAP, py + c.height - 16 - c.s.raster.height * 3);
+  drawText(fleetSheet, c.lines[0]!, px, py + c.height - 13, label);
+  drawText(fleetSheet, c.lines[1]!, px, py + c.height - 6, build.palette.colour('space-navy', 3));
+}
+writeFileSync(join(REPO_ROOT, 'art/review/fleet-candidates.png'), fleetSheet.toPng());
+
 const outDir = join(REPO_ROOT, 'artifacts/art-review');
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'm0-candidates@3x.png'), sheet.scaled(3).toPng());
+writeFileSync(join(outDir, 'fleet-candidates@2x.png'), fleetSheet.scaled(2).toPng());
 for (const id of build.loadoutIds) {
   writeFileSync(join(outDir, `${id}@8x.png`), build.sprites.get(id)!.raster.scaled(8).toPng());
 }

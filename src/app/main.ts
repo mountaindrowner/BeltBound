@@ -27,6 +27,25 @@ function saveMirrorSetting(mirrored: boolean): void {
   }
 }
 
+/**
+ * Sprites that can be flown in the art-review build: every compiled loadout,
+ * plus every bare hull that has no loadout yet. Sorted by maker then name.
+ */
+function listFlyable(registry: AssetRegistry): string[] {
+  const entries = Object.entries(registry.sprites);
+  const hullsWithLoadout = new Set(entries.filter(([id]) => id.startsWith('ship.')).map(([, s]) => s.hull));
+  return entries
+    .filter(([id, s]) => s.hull !== undefined && (id.startsWith('ship.') || !hullsWithLoadout.has(id)))
+    .map(([id]) => id)
+    .sort();
+}
+
+function describeHull(id: string, manufacturer: string | undefined): string {
+  const parts = id.split('.');
+  const name = id.startsWith('ship.') ? `${parts[1]} ${parts[2]}` : (parts[2] ?? id);
+  return manufacturer ? `${name} · ${manufacturer.replaceAll('-', ' ')}` : name;
+}
+
 function webglAvailable(): boolean {
   const canvas = document.createElement('canvas');
   return canvas.getContext('webgl2') !== null || canvas.getContext('webgl') !== null;
@@ -35,6 +54,7 @@ function webglAvailable(): boolean {
 async function boot(): Promise<void> {
   let paused = false;
   let mirrored = loadMirrorSetting();
+  let cycleHull: () => void = () => undefined;
   const surface = document.getElementById('surface')!;
   const input = new DomInput(surface, mirrored);
   const hud = new Hud(
@@ -43,6 +63,7 @@ async function boot(): Promise<void> {
         paused = p;
         input.cancelAll();
       },
+      onNextHull: () => cycleHull(),
       onMirrorChange: (m) => {
         mirrored = m;
         input.setMirrored(m);
@@ -63,11 +84,22 @@ async function boot(): Promise<void> {
   if (registry.registryVersion !== 1) throw new Error('unsupported asset registry version');
 
   const simulation = new Simulation(M0_SECTOR_SEED);
+  const hulls = listFlyable(registry);
+  if (hulls.length === 0) throw new Error('asset registry contains no flyable hull');
+  let hullIndex = Math.max(0, hulls.indexOf('ship.kestrel.standard'));
+  const applyHull = (): void => {
+    const id = hulls[hullIndex]!;
+    const meta = registry.sprites[id]!;
+    simulation.setShipCollisionRadius(meta.collisionRadius ?? 14);
+    hud.setHullLabel(describeHull(id, meta.manufacturer), hullIndex + 1, hulls.length);
+  };
+  applyHull();
   const view = fitView(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
 
   const scene = new FlightScene({
     simulation,
     registry,
+    initialShip: hulls[hullIndex]!,
     readInput: () => (paused ? NO_INPUT : input.read()),
     isPaused: () => paused,
     onFrame: ({ speed }) => hud.update(input.stick, input.braking, speed),
@@ -91,6 +123,12 @@ async function boot(): Promise<void> {
     scale: { mode: Phaser.Scale.NONE, autoRound: true },
     scene,
   });
+
+  cycleHull = (): void => {
+    hullIndex = (hullIndex + 1) % hulls.length;
+    applyHull();
+    scene.setShip(hulls[hullIndex]!);
+  };
 
   const applyFit = (): void => {
     const fit = fitView(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);

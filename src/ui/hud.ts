@@ -9,6 +9,8 @@ function el<T extends HTMLElement>(id: string): T {
 export interface HudCallbacks {
   readonly onPauseChange: (paused: boolean) => void;
   readonly onMirrorChange: (mirrored: boolean) => void;
+  /** Art-review control: fly the next candidate hull. */
+  readonly onNextHull: () => void;
 }
 
 /** DOM overlay. Shows state it is given; owns no game state of its own. */
@@ -21,6 +23,7 @@ export class Hud {
   private readonly pausePanel = el('pause-panel');
   private readonly pauseButton = el<HTMLButtonElement>('btn-pause');
   private readonly mirrorButton = el<HTMLButtonElement>('btn-mirror');
+  private readonly hullLabel = el('hull-label');
   private lastReadout = '';
   private paused = false;
   private mirrored: boolean;
@@ -36,6 +39,7 @@ export class Hud {
       this.setPaused(false);
       callbacks.onPauseChange(false);
     });
+    el('btn-hull').addEventListener('click', () => callbacks.onNextHull());
     this.mirrorButton.addEventListener('click', () => {
       this.mirrored = !this.mirrored;
       this.applyMirror();
@@ -46,6 +50,10 @@ export class Hud {
   private applyMirror(): void {
     this.stage.classList.toggle('mirrored', this.mirrored);
     this.mirrorButton.setAttribute('aria-pressed', String(this.mirrored));
+  }
+
+  setHullLabel(name: string, index: number, total: number): void {
+    this.hullLabel.textContent = `${name.toUpperCase()}  ${index}/${total}`;
   }
 
   setPaused(paused: boolean): void {

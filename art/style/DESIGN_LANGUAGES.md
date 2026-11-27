@@ -1,0 +1,84 @@
+# Ship design languages
+
+Why each culture's ships look the way they do, and the rules that keep them recognisable at 1x. A ship should be attributable to its builders from the silhouette alone, before colour. Extends masterplan §08.3 (ten manufacturers) to every engineering tradition in the Reach. Status: **provisional**, pending owner review.
+
+## Rules shared by every hull
+
+- Authored facing north at true logical resolution; light from the upper-left; hard alpha; palette ramps only.
+- The front must be unambiguous. Engines are visible at the rear and each has an `exhaust` anchor on its nozzle.
+- Three reads, in order: **silhouette** (who built it), **mass distribution** (what it does), **accent** (one saturated signal colour, used sparingly).
+- Detail is structural, never noise: every cluster is a plate, seam, vent, window, joint, tank or light.
+- No language may borrow another's signature shape. If two hulls could swap makers unnoticed, one is wrong.
+- Species are not monocultures: these are *engineering traditions*. Anyone can fly anything.
+
+## The traditions
+
+Each entry: the idea behind the ships → silhouette grammar → materials (palette ramps) → signature details → engines and plume → never.
+
+### Union Works — human frontier industry
+*Built to be repaired with a wrench by someone tired.* Square core, robust outriggers, forward tool forks; negative space between core and outriggers. `industrial-ochre` panels over exposed `steel`; hazard stripes; teal cockpit glass. Bolted cages, visible struts. Squat bell nozzles, warm `exhaust` plume. Never: curves, hidden mechanisms, symmetry-breaking flourishes.
+
+### Vela Dynamics — human speed and sensors
+*Everything that is not thrust or seeing has been removed.* Swept teardrop or dart, long slim nacelles held on thin pylons, needle prow. `vela-alloy` near-white skin with `coolant-teal` trim and a single thin accent line; compact dark canopy. Panel seams follow the airflow; folded sensor fins. Long narrow nozzles, pale blue-white plume. Never: boxes, exposed bolts, hazard stripes.
+
+### Helix Forge — human corporate power
+*A product, and a threat.* Hard wedge with an armoured dorsal spine and layered weapon flats stepping back from the nose. `helix-gunmetal` with thin `klykk-brass`/amber status strips and white light slits. Chamfered plates, recessed hardpoints, no visible cockpit glass (a slit). Paired rectangular vectored nozzles, tight amber plume. Never: warmth, visible repairs, round forms.
+
+### Ragline — salvagers and the Red Wake
+*Every part had a previous owner.* Deliberately **asymmetric**: one side carries a crane, claw or oversized engine; the other a patched plate or a mismatched pod. `ragline-rust` and scavenged `steel`, with one stolen panel in another maker's colour. Weld seams, mismatched plate sizes — curated, not random. Engines of different sizes, sooty orange plume. Never: mirror symmetry, clean paint.
+
+### Klykk Foundries — Klykk
+*A ship is a contract made of joints.* Klykk have three articulated arms and count obligations; their ships are **three-fold**: tripod layouts, three arms or three pods around a hexagonal core, every member visibly jointed so it can be unbolted and repaid. `klykk-brass` joints and ribs over dark `steel`; amber lamps like eyes. Ribbed segmented limbs, hex plating, articulated manipulators forward. Three small engines in a triangle, amber plume. Never: a single unbroken hull surface, even pairs where a triple would do.
+
+### Glubbi Fluidworks — Glubbi
+*The crew is liquid, so the ship is plumbing.* Glubbi live in mobile tanks and share memory; their ships are clusters of **rounded pressure vessels** joined by pipes, with wide heat-exchanger fins. `coolant-teal` glass (dome-shaded, specular dot) held in `steel` collars. You can see into the tanks. Pipes loop outside the hull; pump rings. Broad low nozzles venting pale teal steam. Never: sharp points, opaque crew sections.
+
+### Quor Resonance — Quor
+*Geometry is grammar.* Quor are crystalline and read resonance as speech; their ships are **faceted crystals in a tuned lattice**: spires, a floating ring or tuning fork, thin struts holding crystals apart so they can ring. `quor-violet` facets (hand-placed light/dark planes, bright edge facets) on a sparse `steel`/`space-navy` frame. No visible engine machinery: a rear prism glows; violet plume. Never: rounded blobs, plating, clutter.
+
+### Tessel Assembly — Tessel
+*Repair or replacement? Build it so the question never needs asking.* Tessel are modular synthetic people; their ships are **interlocking cubes on a strict grid**, every module the same size or exact multiples, with visible gaps between modules. `tessel-graphite` blocks with `tessel-trace` light lines running along module edges. Perfect orthogonality; robot-bay doors; sensor blocks. Square nozzle arrays, cyan-white plume. Never: diagonals longer than a chamfer, curves, decoration.
+
+### Varkuun yards — Varkuun
+*Armour is a résumé.* Varkuun are mineral-plated and earn prestige by demonstrable achievement; their ships are **blunt overlapping slabs**, heaviest at the front, like scales or a shield wall, scarred and proudly unrepaired. `varkuun-slate` plates with `hazard-red` trophy marks and six small eye-like sensor lights in two rows. Thick chamfered slabs overlapping front-to-back; tally marks. Wide low engines buried under the rear slab, red-orange plume. Never: thin struts, fragile fins, glass.
+
+### Ool drift-craft — Ool
+*Nothing should hurry.* Ool are floating gas-sac beings; their ships **hang from buoyancy sacs**: one or more large pale gas envelopes (dome-shaded) with the small gondola slung beneath or behind, trailing ribbons and a breathing-harness frame. `ool-mist` sacs, thin `steel` harness, soft `coolant-teal` lamps. Long trailing ribbon-vanes at the rear instead of fins. Engines are small and apologetic; pale lavender plume. Never: armour, aggressive angles, compact dense masses.
+
+### Nimbri wing-yards — Nimbri
+*A ship is a song you fly inside.* Nimbri are small avian gliders, couriers and archivists; their ships have **fanned feather-fins** — overlapping tapered vanes spreading from a slim body like a spread wing or tail fan — and a crest. `nimbri-plume` feathers graded dark-root to light-tip over a light `vela-alloy` body. Each vane is distinct; antenna quills. A single engine in the tail fan, warm gold plume. Never: boxes, heavy plating, blunt noses.
+
+### Morrow quiet-hulls — Morrow
+*Be the gap between the stars.* Morrow are nocturnal burrowers who prize privacy; their ships are **low crescents and folded shapes** with almost no highlights: the silhouette is seen as an absence. `morrow-dusk` with the fewest possible light pixels; two small reflective eye-lights (`steel` high tone) and nothing else. Smooth unbroken upper surface, baffled intakes. Hidden engines; dim violet plume. Never: bright accents, antennae, exposed machinery.
+
+### Pelagi tide-works — Pelagi
+*A hull should be able to change its mind.* Pelagi are cephalopod people who speak in colour; their ships have a **soft mantle over ribs**: a rounded mantle body, exposed rib arches along the flanks, and trailing arm-fins. `pelagi-coral` mantle (dome-shaded) with pattern spots that would shift colour; `steel` exosuit ribs. Chromatophore spots in rows; a siphon. Propulsion is a rear siphon jet, coral-pink plume. Never: straight lines longer than a rib, bolted plates.
+
+### Verdant Engineering — Thrum and the Verdant Accord
+*Grown, then asked nicely.* Thrum are fungal colonies; their ships are **branching living structures**: a trunk that forks into fins and fronds, shell plates like bracket fungus, glowing filaments in the seams. `organic-green` body, `thrum-glow` filaments and spore lights. Asymmetry within symmetry: branches differ slightly in length. Spore-vent engines, green-gold plume. Never: straight machined edges, rivets, glass.
+
+### Eidu pair-craft — Eidu
+*Two who may disagree, travelling together.* Eidu are ribbon-bodied symbionts around small hosts; their ships are **twin hulls bound by ribbons**: two slender bodies of unequal size, joined by flowing bands that cross between them. `eidu-ribbon` bands over `vela-alloy` or `steel` bodies; the two hulls carry different accent tones. The ribbons are the structure. One engine per hull, of different sizes; green-white plume. Never: a single dominant hull, rigid trusses.
+
+### Meridian Legacy — the ancient builders
+*Not built for anyone alive.* **Interlocked rings and fractured monoliths**: pale slabs that do not quite touch, held around a core by nothing visible, with luminous seams. `meridian-pale` stone-alloy, `meridian-seam` light in every gap. Impossible geometry kept legible: gaps of exactly one or two pixels, concentric arcs. No engine; a seam at the rear brightens; blue-white plume. Never: bolts, windows, anything that explains how it works.
+
+## Coverage of the twelve species
+
+| Species | Tradition above | First hull (candidate) |
+|---|---|---|
+| Humans | Union Works, Vela Dynamics, Helix Forge, Ragline | Kestrel, Needle, Wasp, Jackal |
+| Klykk | Klykk Foundries | Vow |
+| Glubbi | Glubbi Fluidworks | Bloom |
+| Varkuun | Varkuun yards | Palisade |
+| Ool | Ool drift-craft | Jellyjar |
+| Nimbri | Nimbri wing-yards | Rookery |
+| Thrum | Verdant Engineering | Sporelight |
+| Quor | Quor Resonance | Bell |
+| Tessel | Tessel Assembly | Osprey |
+| Morrow | Morrow quiet-hulls | Murmur |
+| Pelagi | Pelagi tide-works | Cuttle |
+| Eidu | Eidu pair-craft | Thread |
+| (ancient) | Meridian Legacy | Reliquary |
+
+The masterplan lists ten manufacturers; Varkuun, Ool, Nimbri, Morrow, Pelagi and Eidu traditions are additions made at the owner's direction (2026-11-27) and are recorded in `docs/production/DECISIONS.md`.

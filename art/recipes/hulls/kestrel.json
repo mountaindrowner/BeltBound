@@ -6,6 +6,7 @@
   "description": "Union Works Kestrel survey-miner: split-nose tool forks, square ochre core, twin engine outriggers.",
   "forward": "north",
   "manufacturer": "union-works",
+  "species": "human",
   "size": [40, 43],
   "pivot": [20, 22],
   "mirror": true,

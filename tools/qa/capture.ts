@@ -101,6 +101,20 @@ try {
     if ((await speed(page)) !== 0) failures.push('phone: tapping a HUD button moved the ship');
     await page.screenshot({ path: join(OUT, 'phone-844x390-paused.png') });
     await page.locator('#btn-resume').tap();
+
+    // Art review: fly every candidate hull in turn and capture each at phone scale.
+    const total = Number((await page.locator('#hull-label').textContent())?.match(/\/(\d+)/)?.[1] ?? '0');
+    if (total < 1) failures.push('phone: hull label missing');
+    for (let i = 0; i < total; i++) {
+      const labelText = (await page.locator('#hull-label').textContent()) ?? '';
+      const slug = labelText.split('·')[0]!.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      await touch('touchStart', [{ x: 150, y: 280, id: 10 + i }]);
+      await touch('touchMove', [{ x: 150 + (i % 2 === 0 ? 30 : -30), y: 245, id: 10 + i }]);
+      await waitForSpeed(page, 'moving');
+      await page.screenshot({ path: join(ROOT, 'artifacts/qa/hulls', `${String(i + 1).padStart(2, '0')}-${slug}.png`), clip: { x: 272, y: 45, width: 300, height: 300 } });
+      await touch('touchEnd', []);
+      await page.locator('#btn-hull').tap();
+    }
     if (errors.length) failures.push(`phone console errors: ${errors.join(' | ')}`);
     await context.close();
   }

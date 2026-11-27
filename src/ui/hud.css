@@ -120,6 +120,17 @@ body {
   white-space: nowrap;
 }
 
+#hull-label {
+  position: absolute;
+  left: 50%;
+  top: calc(max(10px, env(safe-area-inset-top)) + 18px);
+  transform: translateX(-50%);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--ochre-3);
+  white-space: nowrap;
+}
+
 #buttons {
   position: absolute;
   right: max(12px, env(safe-area-inset-right));

@@ -5,13 +5,13 @@ import type { Simulation } from '../domain/simulation.ts';
 import type { AssetRegistry, RegistryBackground } from './asset-registry.ts';
 import { lerp, lerpAngle, quantizeHeading, rotateAnchor } from './pixel-math.ts';
 
-const SHIP_ID = 'ship.kestrel.standard';
 const BACKGROUND_ID = 'background.anchor.amber-belt';
-const EXHAUST_FRAMES = ['fx.exhaust.small-0', 'fx.exhaust.small-1', 'fx.exhaust.small-2'] as const;
 
 export interface FlightSceneDeps {
   readonly simulation: Simulation;
   readonly registry: AssetRegistry;
+  /** Registry id of the ship sprite to show first. */
+  readonly initialShip: string;
   readonly readInput: () => FlightInput;
   readonly isPaused: () => boolean;
   readonly onFrame: (info: { speed: number; tick: number }) => void;
@@ -35,6 +35,7 @@ export class FlightScene extends Phaser.Scene {
   private layers: ParallaxLayer[] = [];
   private ship!: Phaser.GameObjects.Image;
   private exhausts: { sprite: Phaser.GameObjects.Image; ax: number; ay: number }[] = [];
+  private exhaustFrames: readonly string[] = [];
 
   constructor(deps: FlightSceneDeps) {
     super('flight');
@@ -55,7 +56,7 @@ export class FlightScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { registry, simulation } = this.deps;
+    const { simulation } = this.deps;
     const bg = this.background();
     this.cameras.main.setBackgroundColor(bg.backdropColour);
     this.cameras.main.setRoundPixels(true);
@@ -79,19 +80,26 @@ export class FlightScene extends Phaser.Scene {
       this.add.image(a.x, a.y, 'sprites', `asteroid.belt-rock.${a.kind}`);
     }
 
-    const shipMeta = registry.sprites[SHIP_ID];
-    if (!shipMeta) throw new Error(`asset registry has no ${SHIP_ID}`);
-    for (const anchor of shipMeta.anchors.filter((a) => a.type === 'exhaust')) {
-      const sprite = this.add.image(0, 0, 'sprites', EXHAUST_FRAMES[0]).setOrigin(0.5, 0).setVisible(false);
-      this.exhausts.push({ sprite, ax: anchor.x, ay: anchor.y });
-    }
-    this.ship = this.add
-      .image(0, 0, 'sprites', SHIP_ID)
-      .setOrigin(shipMeta.pivot[0] / shipMeta.size[0], shipMeta.pivot[1] / shipMeta.size[1]);
+    this.ship = this.add.image(0, 0, 'sprites', this.deps.initialShip);
+    this.setShip(this.deps.initialShip);
 
     this.scale.on(Phaser.Scale.Events.RESIZE, () => this.layoutLayers());
     this.layoutLayers();
     this.deps.onReady();
+  }
+
+  /** Swap the presented hull: sprite, pivot, plume set and plume anchors. */
+  setShip(id: string): void {
+    const meta = this.deps.registry.sprites[id];
+    if (!meta) throw new Error(`asset registry has no ${id}`);
+    for (const e of this.exhausts) e.sprite.destroy();
+    const fx = meta.exhaustFx ?? 'fx.exhaust.small';
+    this.exhaustFrames = [0, 1, 2].map((n) => `${fx}-${n}`);
+    this.exhausts = meta.anchors
+      .filter((a) => a.type === 'exhaust')
+      .map((a) => ({ sprite: this.add.image(0, 0, 'sprites', this.exhaustFrames[0]).setOrigin(0.5, 0).setVisible(false), ax: a.x, ay: a.y }));
+    this.ship.setFrame(id).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]);
+    this.children.bringToTop(this.ship);
   }
 
   private layoutLayers(): void {
@@ -127,7 +135,7 @@ export class FlightScene extends Phaser.Scene {
         continue;
       }
       const off = rotateAnchor(e.ax, e.ay, heading);
-      e.sprite.setVisible(true).setFrame(EXHAUST_FRAMES[frameIndex]!).setPosition(sx + Math.round(off.x), sy + Math.round(off.y)).setRotation(heading);
+      e.sprite.setVisible(true).setFrame(this.exhaustFrames[frameIndex]!).setPosition(sx + Math.round(off.x), sy + Math.round(off.y)).setRotation(heading);
     }
 
     const cam = this.cameras.main;

@@ -94,7 +94,12 @@ export function buildArt(): ArtBuild {
     }
   }
 
-  const loadouts = loadoutFileSchema.parse(readJson(join(ART_ROOT, 'recipes/loadouts.json'))).loadouts;
+  const loadouts = listJson(join(ART_ROOT, 'recipes/loadouts')).flatMap((f) => loadoutFileSchema.parse(readJson(f)).loadouts);
+  const loadoutIdSet = new Set<string>();
+  for (const l of loadouts) {
+    if (loadoutIdSet.has(l.id)) errors.push(`duplicate loadout id ${l.id}`);
+    loadoutIdSet.add(l.id);
+  }
   const asteroidFile = asteroidFileSchema.parse(readJson(join(ART_ROOT, 'recipes/asteroids.json')));
   const backgrounds = listJson(join(ART_ROOT, 'recipes/backgrounds')).map((f) => backgroundSchema.parse(readJson(f)));
   for (const l of loadouts) errors.push(...validateLoadout(l, recipes));
@@ -140,7 +145,18 @@ export function buildArt(): ArtBuild {
   for (const id of [...sprites.keys()].sort()) {
     const s = sprites.get(id)!;
     hashes[id] = s.raster.hash();
-    registrySprites[id] = { size: [s.raster.width, s.raster.height], pivot: s.pivot, anchors: s.anchors, ...(s.collisionRadius !== undefined ? { collisionRadius: s.collisionRadius } : {}), approval: s.approval, hash: hashes[id] };
+    const hullRecipe = recipes.get(loadouts.find((l) => l.id === id)?.hull ?? id);
+    const hullMeta = hullRecipe?.kind === 'hull' ? hullRecipe : undefined;
+    if (hullMeta?.exhaustFx) for (const n of [0, 1, 2]) if (!recipes.has(`${hullMeta.exhaustFx}-${n}`)) errors.push(`${hullMeta.id}: missing plume frame ${hullMeta.exhaustFx}-${n}`);
+    registrySprites[id] = {
+      size: [s.raster.width, s.raster.height],
+      pivot: s.pivot,
+      anchors: s.anchors,
+      ...(s.collisionRadius !== undefined ? { collisionRadius: s.collisionRadius } : {}),
+      ...(hullMeta ? { hull: hullMeta.id, exhaustFx: hullMeta.exhaustFx ?? 'fx.exhaust.small', ...(hullMeta.manufacturer ? { manufacturer: hullMeta.manufacturer } : {}), ...(hullMeta.species ? { species: hullMeta.species } : {}), description: hullMeta.description } : {}),
+      approval: s.approval,
+      hash: hashes[id],
+    };
   }
   hashes['atlas.sprites'] = atlas.raster.hash();
 

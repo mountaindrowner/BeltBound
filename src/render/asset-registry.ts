@@ -17,6 +17,12 @@ export interface RegistrySprite {
   readonly pivot: readonly [number, number];
   readonly anchors: readonly RegistryAnchor[];
   readonly collisionRadius?: number;
+  /** Hulls and ship composites only. */
+  readonly hull?: string;
+  readonly exhaustFx?: string;
+  readonly manufacturer?: string;
+  readonly species?: string;
+  readonly description?: string;
   readonly approval: 'candidate' | 'approved';
   readonly hash: string;
 }

@@ -36,7 +36,7 @@ export class Simulation {
   private current: SimulationState;
   private previousShip: ShipState;
   private readonly profile: FlightProfile;
-  private readonly shipRadius: number;
+  private shipRadius: number;
 
   constructor(seed: number, profile: FlightProfile = KESTREL_M0_PROFILE, spec: SectorSpec = M0_SECTOR_SPEC) {
     const rng = new SeededRandom(seed);
@@ -54,6 +54,12 @@ export class Simulation {
   /** Ship state before the most recent step, for render interpolation only. */
   get previous(): ShipState {
     return this.previousShip;
+  }
+
+  /** Collision radius of the hull currently flown (comes from the hull definition). */
+  setShipCollisionRadius(radius: number): void {
+    if (!Number.isFinite(radius) || radius <= 0) throw new RangeError(`invalid collision radius ${String(radius)}`);
+    this.shipRadius = radius;
   }
 
   step(input: FlightInput): void {

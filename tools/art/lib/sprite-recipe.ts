@@ -10,14 +10,21 @@ import { Raster } from './raster.ts';
  *
  * shade "auto": +1 tone on edges facing the light (up/left neighbour is a
  * different cluster), -1 tone on edges facing away (down/right). "flat": the
- * tone is used exactly as authored.
+ * tone is used exactly as authored. "round": each connected region of the
+ * character is lit as a dome (tanks, sacs, shells): lighter toward the
+ * upper-left, darker toward the lower-right, with one specular pixel on
+ * regions big enough to carry it.
+ *
+ * outline mode "navy" (default) draws one dark colour around the silhouette;
+ * mode "ramp" (selective outline) uses tone 0 of the ramp of the pixel it
+ * borders, so warm hulls get warm edges and glass gets glass-dark edges.
  */
 const idPattern = /^[a-z0-9]+(\.[a-z0-9-]+)+$/;
 
 const legendEntry = z.strictObject({
   ramp: z.string(),
   tone: z.number().int().min(0).max(5),
-  shade: z.enum(['auto', 'flat']),
+  shade: z.enum(['auto', 'flat', 'round']),
 });
 
 export const anchorSchema = z.strictObject({
@@ -42,7 +49,11 @@ export const spriteRecipeSchema = z.strictObject({
   /** Pivot in pixel coordinates of this sprite's own raster. */
   pivot: z.tuple([z.number().int(), z.number().int()]),
   mirror: z.boolean(),
-  outline: z.strictObject({ ramp: z.string(), tone: z.number().int().min(0) }).nullable(),
+  outline: z.strictObject({ ramp: z.string(), tone: z.number().int().min(0), mode: z.enum(['navy', 'ramp']).optional() }).nullable(),
+  /** Species / engineering tradition this design language belongs to. */
+  species: z.string().regex(/^[a-z-]+$/).optional(),
+  /** Hulls: id prefix of a 3-frame plume set (`<prefix>-0..2`). Defaults to fx.exhaust.small. */
+  exhaustFx: z.string().regex(/^fx\.exhaust\.[a-z0-9-]+$/).optional(),
   collisionRadius: z.number().positive().optional(),
   legend: z.record(z.string().length(1), legendEntry),
   rows: z.array(z.string()).min(1),
@@ -96,6 +107,51 @@ export function rasterizeRecipe(recipe: SpriteRecipe, palette: Palette): Raster 
   const at = (x: number, y: number): string => (x < 0 || y < 0 || x >= w || y >= h ? '.' : grid[y]![x]!);
   const out = new Raster(w, h);
 
+  // Dome shading: flood-fill each connected region of a "round" character and
+  // light it by position inside the region's bounding box.
+  const roundDelta = new Int8Array(w * h);
+  const seen = new Uint8Array(w * h);
+  for (let y0 = 0; y0 < h; y0++) {
+    for (let x0 = 0; x0 < w; x0++) {
+      const ch = at(x0, y0);
+      if (ch === '.' || seen[y0 * w + x0] || recipe.legend[ch]!.shade !== 'round') continue;
+      const region: [number, number][] = [];
+      const stack: [number, number][] = [[x0, y0]];
+      seen[y0 * w + x0] = 1;
+      while (stack.length > 0) {
+        const [x, y] = stack.pop()!;
+        region.push([x, y]);
+        for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]] as const) {
+          if (at(nx, ny) !== ch || seen[ny * w + nx]) continue;
+          seen[ny * w + nx] = 1;
+          stack.push([nx, ny]);
+        }
+      }
+      const xs = region.map((p) => p[0]);
+      const ys = region.map((p) => p[1]);
+      const minX = Math.min(...xs);
+      const maxX = Math.max(...xs);
+      const minY = Math.min(...ys);
+      const maxY = Math.max(...ys);
+      const halfW = Math.max(1, (maxX - minX + 1) / 2);
+      const halfH = Math.max(1, (maxY - minY + 1) / 2);
+      let best = Infinity;
+      let spec = -1;
+      for (const [x, y] of region) {
+        const nx = (x + 0.5 - (minX + maxX + 1) / 2) / halfW;
+        const ny = (y + 0.5 - (minY + maxY + 1) / 2) / halfH;
+        const lit = -(nx + ny) * 0.7071;
+        roundDelta[y * w + x] = lit > 0.42 ? 1 : lit < -0.38 ? -1 : 0;
+        const d = (nx + 0.4) ** 2 + (ny + 0.4) ** 2;
+        if (d < best) {
+          best = d;
+          spec = y * w + x;
+        }
+      }
+      if (region.length >= 12 && spec >= 0) roundDelta[spec] = 2;
+    }
+  }
+
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const ch = at(x, y);
@@ -107,17 +163,23 @@ export function rasterizeRecipe(recipe: SpriteRecipe, palette: Palette): Raster 
         const shadowed = at(x, y + 1) !== ch || at(x + 1, y) !== ch;
         if (lit && !shadowed) tone += 1;
         else if (shadowed && !lit) tone -= 1;
+      } else if (entry.shade === 'round') {
+        tone += roundDelta[y * w + x]!;
       }
       out.set(x, y, palette.colour(entry.ramp, tone));
     }
   }
 
   if (recipe.outline) {
-    const c = palette.colour(recipe.outline.ramp, recipe.outline.tone);
+    const fixed = palette.colour(recipe.outline.ramp, recipe.outline.tone);
+    const selective = recipe.outline.mode === 'ramp';
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         if (at(x, y) !== '.') continue;
-        if (at(x - 1, y) !== '.' || at(x + 1, y) !== '.' || at(x, y - 1) !== '.' || at(x, y + 1) !== '.') out.set(x, y, c);
+        // Prefer the neighbour toward the sprite body (below/right first keeps top-left edges crisp).
+        const neighbour = [at(x, y + 1), at(x + 1, y), at(x - 1, y), at(x, y - 1)].find((c) => c !== '.');
+        if (neighbour === undefined) continue;
+        out.set(x, y, selective ? palette.colour(recipe.legend[neighbour]!.ramp, 0) : fixed);
       }
     }
   }
