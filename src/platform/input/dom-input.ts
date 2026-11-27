@@ -1,5 +1,5 @@
 import type { FlightInput } from '../../domain/flight.ts';
-import { KeyboardControls, mergeInputs, TouchControls, type StickView } from './touch-controls.ts';
+import { KeyboardControls, mergeInputs, TouchControls, type StickView, type Tap } from './touch-controls.ts';
 
 /** Binds DOM pointer/keyboard/lifecycle events to the pure control routers. */
 export class DomInput {
@@ -7,8 +7,10 @@ export class DomInput {
   private readonly keys = new KeyboardControls();
   private readonly surface: HTMLElement;
   private mirrored: boolean;
+  private brakeHeld = false;
+  private actionRequested = false;
 
-  constructor(surface: HTMLElement, mirrored: boolean) {
+  constructor(surface: HTMLElement, brakeButton: HTMLElement, mirrored: boolean) {
     this.surface = surface;
     this.mirrored = mirrored;
     this.touch = new TouchControls(this.layout());
@@ -18,20 +20,35 @@ export class DomInput {
       e.preventDefault();
       surface.setPointerCapture(e.pointerId);
       const p = this.local(e);
-      this.touch.pointerDown(e.pointerId, p.x, p.y);
+      this.touch.pointerDown(e.pointerId, p.x, p.y, e.timeStamp);
     });
     surface.addEventListener('pointermove', (e) => {
       const p = this.local(e);
       this.touch.pointerMove(e.pointerId, p.x, p.y);
     });
+    surface.addEventListener('pointerup', (e) => this.touch.pointerUp(e.pointerId, e.timeStamp));
     const end = (e: PointerEvent): void => this.touch.pointerEnd(e.pointerId);
-    surface.addEventListener('pointerup', end);
     surface.addEventListener('pointercancel', end);
     surface.addEventListener('lostpointercapture', end);
     surface.addEventListener('contextmenu', (e) => e.preventDefault());
 
+    // Brake is a held HUD button with its own pointer; it can never steer.
+    brakeButton.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      brakeButton.setPointerCapture(e.pointerId);
+      this.brakeHeld = true;
+    });
+    const release = (): void => {
+      this.brakeHeld = false;
+    };
+    brakeButton.addEventListener('pointerup', release);
+    brakeButton.addEventListener('pointercancel', release);
+    brakeButton.addEventListener('lostpointercapture', release);
+    brakeButton.addEventListener('contextmenu', (e) => e.preventDefault());
+
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
+      if (e.code === 'KeyE' || e.code === 'Enter') this.actionRequested = true;
       this.keys.keyDown(e.code);
     });
     window.addEventListener('keyup', (e) => this.keys.keyUp(e.code));
@@ -63,6 +80,8 @@ export class DomInput {
   cancelAll(): void {
     this.touch.cancelAll();
     this.keys.cancelAll();
+    this.brakeHeld = false;
+    this.actionRequested = false;
   }
 
   get stick(): StickView {
@@ -70,10 +89,24 @@ export class DomInput {
   }
 
   get braking(): boolean {
-    return this.touch.braking || this.keys.read().brake;
+    return this.brakeHeld || this.keys.read().brake;
+  }
+
+  /** Taps on the play surface, in CSS pixels relative to the viewport. */
+  takeTaps(): Tap[] {
+    const r = this.surface.getBoundingClientRect();
+    return this.touch.takeTaps().map((t) => ({ x: t.x + r.left, y: t.y + r.top }));
+  }
+
+  /** Desktop shortcut (E / Enter) for the context action. */
+  takeActionRequest(): boolean {
+    const v = this.actionRequested;
+    this.actionRequested = false;
+    return v;
   }
 
   read(): FlightInput {
-    return mergeInputs(this.touch.read(), this.keys.read());
+    const merged = mergeInputs(this.touch.read(), this.keys.read());
+    return { thrust: merged.thrust, brake: merged.brake || this.brakeHeld };
   }
 }

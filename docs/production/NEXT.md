@@ -1,23 +1,34 @@
 # Next
 
-Bounded tasks in priority order. M1 does not start until the owner accepts M0 (masterplan §04.5.7).
+Bounded tasks in priority order.
 
-## Owner decisions that unblock work
+## Owner input that unblocks gates (none of this stops engineering)
 
-1. **Review the candidate art** (`art/review/fleet-candidates.png`, `art/style/design-languages.md`, `art/review/m0-candidates.png`, screenshots in `docs/testing/evidence/m0/`) and record approve / change requests in `docs/production/ART_REVIEW.md`. Supply the OpenGameArt style reference if you still want it used.
-2. **Portrait batch:** approve (or decline) a small PixelLab pilot — proposed cap: 1 Klykk portrait (Brrk, neutral, 96×112) plus up to 3 variants — or name another portrait source.
-3. **Native spike (M0-08):** choose the app identifier and target device floor; provide access to a macOS/Xcode host and an Android device or toolchain. Without these the native gate stays blocked.
-4. **Repository governance:** project licence, CODEOWNERS account(s), whether `main` should be protected with required check `m0-verification`, and whether to open a pull request for this branch (none has been opened).
+1. **Play it.** `npm run dev`, or the built `dist/` on a phone browser in landscape. The M1 gate needs real people: ideally five newcomers, no coaching, timing first move → first ore → first sale → first fitting → first choice (masterplan §06.3). Nobody has played this build; only a script has.
+2. **Art review:** `art/review/fleet-candidates.png`, `art/style/design-languages.md`, `docs/production/ART_REVIEW.md`.
+3. **Portraits:** approve or decline a small PixelLab pilot (proposed: Brrk neutral 96×112 plus up to 3 variants). The dialogue shows a marked placeholder frame until then.
+4. **Native spike (M0-08):** app identifier, device floor, macOS/Xcode host, Android tooling.
+5. **Repository governance:** licence, CODEOWNERS, branch protection, and whether to open a pull request so CI runs (it has never run).
 
-## Next three engineering tasks (no owner input needed)
+## M2 — first home vertical slice (next engineering milestone)
 
 | ID | Task | Acceptance |
 |---|---|---|
-| M0-06c | Revise the weakest fleet candidates from the notes in `ART_REVIEW.md` (Wasp/Murmur visibility, Bell ring, Thread bodies, Osprey front) after owner feedback | owner picks which to keep, change or redraw |
-| M0-06d | Signature snap-on kits per tradition (engine + tool) and one loadout each; remove cross-tradition palette borrowing (dedicated lamp/plume ramps) | each maker's kit is attributable at 1x; no ramp shared between traditions' signature colours |
-| M0-04b | Benchmark cached 32-heading rotation atlas against runtime rotation | side-by-side screenshots at 1x and phone scale for 8 headings; decision recorded in an ADR update |
-| M0-09 | Split CI into `source-checks`, `domain-tests`, `content-assets`, `web-build` once the first CI run is green | each job runs the real script; names recorded in STATUS |
+| M2-01 | Claim and asteroid sockets | one valid home rock, claim deed from a first job, no duplicate claim, persists |
+| M2-02 | Power and building construction | cost reserved atomically; nothing produces unpowered |
+| M2-03 | Refinery and recipe jobs | ferrite → plates with reserved inputs, full-output and cancel cases, save/reload mid-job |
+| M2-04 | Miner and hauler drones | bounded orders, real stock movement, no double extraction |
+| M2-05 | Bottleneck panel | names the actual blocker and a compatible fix |
+| M2-06 | First pirate encounter | retreat, fail and recovery; pause works in combat |
+| M2-07 | Ship ownership and second ship | hangar, switching, saved fits (replaces the art-review switcher) |
+| M2-08 | Vertical slice end to end | 1–2 hours playable; first save migration with a fixture |
 
-## Then M1 (after M0 acceptance), in dependency order
+## Carried M1 follow-ups (small)
 
-M1-01 sector and entity state → M1-02 Kestrel motion/camera (tap-to-move, tuned handling) → M1-03 mining and inventory → M1-04 market → M1-05 fitting → M1-06 dual-slot saves → M1-07 first dialogue → M1-08 five-minute onboarding. Add Playwright E2E (`browser-e2e`) with M1-01.
+- Station stock drifting back toward target over active time; selling modules back.
+- Mining depth from the masterplan: heat, weak-point bonus, overflow bundles.
+- Tap-to-move / one-thumb mode, pinch zoom, text-size setting, hints toggle.
+- Three flyable hulls (the M1 gate lists three; one exists in gameplay).
+- Asteroid erosion art instead of tint stages; cached 32-heading rotation benchmark (M0-04b).
+- Per-tradition snap-on kits and palette clean-up (M0-06d); revise weakest hulls after feedback (M0-06c).
+- Split `m0-verification` into the §04.5.4 job names after the first green CI run.

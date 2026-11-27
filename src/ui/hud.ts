@@ -1,69 +1,59 @@
+import type { HudView, TargetView } from '../application/selectors.ts';
 import type { StickView } from '../platform/input/touch-controls.ts';
-
-function el<T extends HTMLElement>(id: string): T {
-  const node = document.getElementById(id);
-  if (!node) throw new Error(`missing #${id}`);
-  return node as T;
-}
+import { el } from './dom.ts';
 
 export interface HudCallbacks {
-  readonly onPauseChange: (paused: boolean) => void;
-  readonly onMirrorChange: (mirrored: boolean) => void;
-  /** Art-review control: fly the next candidate hull. */
+  readonly onAction: () => void;
+  readonly onMenu: () => void;
   readonly onNextHull: () => void;
 }
 
-/** DOM overlay. Shows state it is given; owns no game state of its own. */
+/** Flight HUD. Shows views it is given; holds no game state. */
 export class Hud {
   private readonly stage = el('stage');
   private readonly stickBase = el('stick-base');
   private readonly stickKnob = el('stick-knob');
-  private readonly brake = el('brake-hint');
-  private readonly readout = el('readout');
-  private readonly pausePanel = el('pause-panel');
-  private readonly pauseButton = el<HTMLButtonElement>('btn-pause');
-  private readonly mirrorButton = el<HTMLButtonElement>('btn-mirror');
-  private readonly hullLabel = el('hull-label');
-  private lastReadout = '';
-  private paused = false;
-  private mirrored: boolean;
+  private readonly brake = el('btn-brake');
+  private readonly credits = el('credits');
+  private readonly cargo = el('cargo');
+  private readonly objective = el('objective');
+  private readonly targetCard = el('target-card');
+  private readonly targetName = el('target-name');
+  private readonly targetDetail = el('target-detail');
+  private readonly targetRange = el('target-range');
+  private readonly action = el<HTMLButtonElement>('btn-action');
+  private readonly toast = el('toast');
+  private readonly hud = el('hud');
+  private toastTimer = 0;
+  private cache = '';
 
-  constructor(callbacks: HudCallbacks, mirrored: boolean) {
-    this.mirrored = mirrored;
-    this.applyMirror();
-    this.pauseButton.addEventListener('click', () => {
-      this.setPaused(!this.paused);
-      callbacks.onPauseChange(this.paused);
-    });
-    el('btn-resume').addEventListener('click', () => {
-      this.setPaused(false);
-      callbacks.onPauseChange(false);
-    });
-    el('btn-hull').addEventListener('click', () => callbacks.onNextHull());
-    this.mirrorButton.addEventListener('click', () => {
-      this.mirrored = !this.mirrored;
-      this.applyMirror();
-      callbacks.onMirrorChange(this.mirrored);
-    });
+  constructor(callbacks: HudCallbacks, reviewMode: boolean) {
+    this.action.addEventListener('click', () => callbacks.onAction());
+    el('btn-pause').addEventListener('click', () => callbacks.onMenu());
+    const hull = el('btn-hull');
+    hull.hidden = !reviewMode;
+    hull.addEventListener('click', () => callbacks.onNextHull());
   }
 
-  private applyMirror(): void {
-    this.stage.classList.toggle('mirrored', this.mirrored);
-    this.mirrorButton.setAttribute('aria-pressed', String(this.mirrored));
+  setMirrored(mirrored: boolean): void {
+    this.stage.classList.toggle('mirrored', mirrored);
   }
 
-  setHullLabel(name: string, index: number, total: number): void {
-    this.hullLabel.textContent = `${name.toUpperCase()}  ${index}/${total}`;
+  setFlightVisible(visible: boolean): void {
+    this.hud.hidden = !visible;
   }
 
-  setPaused(paused: boolean): void {
-    this.paused = paused;
-    this.pausePanel.hidden = !paused;
-    this.pauseButton.setAttribute('aria-pressed', String(paused));
+  showToast(text: string): void {
+    this.toast.textContent = text;
+    this.toast.hidden = false;
+    window.clearTimeout(this.toastTimer);
+    this.toastTimer = window.setTimeout(() => {
+      this.toast.hidden = true;
+    }, 2200);
   }
 
-  /** Called once per rendered frame; touches the DOM only when values change. */
-  update(stick: StickView, braking: boolean, speed: number): void {
+  /** Called once per rendered frame; touches the DOM only when something changed. */
+  update(view: HudView, target: TargetView | null, stick: StickView, braking: boolean): void {
     this.stickBase.hidden = !stick.active;
     if (stick.active) {
       this.stickBase.style.left = `${stick.originX}px`;
@@ -71,10 +61,33 @@ export class Hud {
       this.stickKnob.style.transform = `translate(${stick.knobX - stick.originX}px, ${stick.knobY - stick.originY}px)`;
     }
     this.brake.classList.toggle('active', braking);
-    const text = `SPD ${String(Math.round(speed)).padStart(3, '0')}`;
-    if (text !== this.lastReadout) {
-      this.lastReadout = text;
-      this.readout.textContent = text;
+
+    const action = target?.action;
+    const key = JSON.stringify([view.credits, view.cargoUsed, view.cargoCapacity, view.objective, target?.id, target?.detail, target?.distance, action]);
+    if (key === this.cache) return;
+    this.cache = key;
+
+    this.credits.textContent = `${view.credits.toLocaleString('en-US')} Cr`;
+    this.cargo.textContent = `Cargo ${view.cargoUsed}/${view.cargoCapacity}${view.cargoUsed >= view.cargoCapacity ? ' FULL' : ''}`;
+    this.cargo.classList.toggle('full', view.cargoUsed >= view.cargoCapacity);
+    this.objective.textContent = view.objective;
+    document.body.dataset['cargo'] = String(view.cargoUsed);
+    document.body.dataset['credits'] = String(view.credits);
+
+    this.targetCard.hidden = target === null;
+    if (target) {
+      this.targetName.textContent = target.name;
+      this.targetDetail.textContent = target.detail;
+      this.targetRange.textContent = action && action.kind !== 'none' ? (action.enabled ? action.reason : `${action.reason} · ${target.distance} away`) : '';
+    }
+    if (!action || action.kind === 'none') {
+      this.action.hidden = true;
+    } else {
+      this.action.hidden = false;
+      this.action.textContent = action.label;
+      this.action.disabled = !action.enabled;
+      this.action.dataset['kind'] = action.kind;
+      this.action.setAttribute('aria-label', action.enabled ? action.label : `${action.label} unavailable: ${action.reason}`);
     }
   }
 

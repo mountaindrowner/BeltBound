@@ -1,0 +1,230 @@
+import type { Game } from '../application/game.ts';
+import { selectDialogue, selectTrade, selectWorkshop } from '../application/selectors.ts';
+import { el, h } from './dom.ts';
+
+export interface MenuActions {
+  readonly isMirrored: () => boolean;
+  readonly toggleMirror: () => void;
+  readonly newGame: () => void;
+  readonly saveStatus: () => string;
+  readonly onClose: () => void;
+}
+
+type Open = { kind: 'none' } | { kind: 'station'; tab: 'trade' | 'workshop' } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean };
+
+/**
+ * Modal DOM panels. Every button dispatches a real command through the Game
+ * controller and then re-renders from fresh selectors; the panel keeps no
+ * copy of prices, stock or stats.
+ */
+export class Panels {
+  private readonly root = el('panel');
+  private readonly game: Game;
+  private readonly menu: MenuActions;
+  private readonly notify: (text: string) => void;
+  private open: Open = { kind: 'none' };
+
+  constructor(game: Game, menu: MenuActions, notify: (text: string) => void) {
+    this.game = game;
+    this.menu = menu;
+    this.notify = notify;
+  }
+
+  get isOpen(): boolean {
+    return this.open.kind !== 'none';
+  }
+
+  get kind(): Open['kind'] {
+    return this.open.kind;
+  }
+
+  /** Make the visible panel match game state (docked -> station, talking -> dialogue). */
+  sync(): void {
+    const state = this.game.state;
+    if (state.dialogue !== null) this.open = { kind: 'dialogue' };
+    else if (this.open.kind === 'dialogue') this.open = { kind: 'none' };
+    if (this.open.kind !== 'menu' && this.open.kind !== 'dialogue') {
+      if (state.dockedAt !== null) {
+        if (this.open.kind !== 'station') this.open = { kind: 'station', tab: 'trade' };
+      } else if (this.open.kind === 'station') this.open = { kind: 'none' };
+    }
+    this.render();
+  }
+
+  openMenu(): void {
+    this.open = { kind: 'menu', confirmNew: false };
+    this.render();
+  }
+
+  /** Back behaviour: close the top-most thing. Returns true if something closed. */
+  back(): boolean {
+    if (this.open.kind === 'menu') {
+      this.open = { kind: 'none' };
+      this.menu.onClose();
+      this.sync();
+      return true;
+    }
+    return false;
+  }
+
+  private run(result: { ok: boolean; detail?: string }): void {
+    if (!result.ok && result.detail) this.notify(result.detail);
+    this.sync();
+  }
+
+  private render(): void {
+    const scroll = this.root.querySelector('.body')?.scrollTop ?? 0;
+    this.root.replaceChildren();
+    this.root.className = `panel ${this.open.kind}`;
+    this.root.hidden = this.open.kind === 'none';
+    document.body.dataset['panel'] = this.open.kind;
+    if (this.open.kind === 'station') this.root.append(this.station(this.open.tab));
+    else if (this.open.kind === 'dialogue') this.root.append(this.dialogue());
+    else if (this.open.kind === 'menu') this.root.append(this.menuSheet(this.open.confirmNew));
+    const body = this.root.querySelector('.body');
+    if (body) body.scrollTop = scroll;
+  }
+
+  private station(tab: 'trade' | 'workshop'): HTMLElement {
+    const { game } = this;
+    const trade = selectTrade(game.content, game.state);
+    const setTab = (t: 'trade' | 'workshop') => (): void => {
+      this.open = { kind: 'station', tab: t };
+      this.render();
+    };
+    const header = h(
+      'header',
+      {},
+      h('h2', {}, trade?.station ?? 'Station'),
+      h('div', { class: 'tabs', role: 'tablist' }, h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'trade'), id: 'tab-trade', click: setTab('trade') }, 'Trade'), h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'workshop'), id: 'tab-workshop', click: setTab('workshop') }, 'Workshop')),
+      h('button', { type: 'button', id: 'btn-undock', class: 'primary', click: () => this.run(game.dispatch({ type: 'Undock' })) }, 'Undock'),
+    );
+    return h('section', { class: 'sheet', 'aria-label': 'Station' }, header, tab === 'trade' ? this.tradeBody() : this.workshopBody());
+  }
+
+  private tradeBody(): HTMLElement {
+    const { game } = this;
+    const view = selectTrade(game.content, game.state)!;
+    const hud = game.state;
+    const body = h('div', { class: 'body' });
+    body.append(
+      h('div', { class: 'summary' }, h('span', {}, 'Credits ', h('b', {}, `${hud.credits.toLocaleString('en-US')} Cr`)), h('span', {}, 'Sellable cargo ', h('b', {}, `${view.sellEverythingUnits} units`))),
+      h(
+        'button',
+        { type: 'button', id: 'btn-sell-all', class: 'primary', disabled: view.sellEverythingUnits === 0, click: () => this.run(game.dispatch({ type: 'SellAll', quoteVersion: view.quoteVersion })) },
+        view.sellEverythingUnits === 0 ? 'Nothing to sell' : `Sell all ore: ${view.sellEverythingUnits} units for ${view.sellEverythingTotal.toLocaleString('en-US')} Cr`,
+      ),
+    );
+    for (const row of view.rows) {
+      body.append(
+        h(
+          'div',
+          { class: 'row' },
+          h('div', { class: 'grow' }, h('div', {}, row.name), h('div', { class: 'sub' }, `You hold ${row.held} · station has ${row.stock} · pays ${row.unitSell} · asks ${row.unitBuy}`)),
+          h(
+            'button',
+            { type: 'button', disabled: row.held === 0, 'data-sell': row.resource, click: () => this.run(game.dispatch({ type: 'Sell', resource: row.resource, units: row.held, quoteVersion: view.quoteVersion })) },
+            row.held === 0 ? 'Sell' : `Sell ${row.held} · +${row.sellAllTotal}`,
+          ),
+          h(
+            'button',
+            { type: 'button', disabled: row.buyBlocked !== null, title: row.buyBlocked ?? undefined, 'data-buy': row.resource, click: () => this.run(game.dispatch({ type: 'Buy', resource: row.resource, units: row.buyUnits, quoteVersion: view.quoteVersion })) },
+            row.buyBlocked ?? `Buy ${row.buyUnits} · −${row.buyTotal}`,
+          ),
+        ),
+      );
+    }
+    body.append(h('p', { class: 'note' }, 'Prices move as the station fills up or runs short. Every button shows the exact total before you press it.'));
+    return body;
+  }
+
+  private workshopBody(): HTMLElement {
+    const { game } = this;
+    const view = selectWorkshop(game.content, game.state)!;
+    const body = h('div', { class: 'body' });
+    const s = view.stats;
+    body.append(
+      h(
+        'div',
+        { class: 'summary', id: 'ship-stats' },
+        h('span', {}, 'Credits ', h('b', {}, `${view.credits.toLocaleString('en-US')} Cr`)),
+        h('span', {}, 'Cargo ', h('b', {}, String(s.cargoCapacity))),
+        h('span', {}, 'Mining ', h('b', {}, `${(s.miningRateMilli / 1000).toFixed(1)}/s`)),
+        h('span', {}, 'Speed ', h('b', {}, `${s.speedPercent}%`)),
+        h('span', {}, 'Power ', h('b', {}, `${s.powerUsed}/${s.powerBudget}`)),
+      ),
+    );
+    for (const slot of view.slots) {
+      const head = h(
+        'div',
+        { class: 'row' },
+        h('div', { class: 'grow' }, h('div', {}, `${slot.type.toUpperCase()} SLOT`), h('div', { class: 'sub' }, slot.fitted ? slot.fitted.name : 'Empty')),
+        slot.fitted
+          ? h('button', { type: 'button', disabled: slot.removeBlocked !== null, title: slot.removeBlocked ?? undefined, click: () => this.run(game.dispatch({ type: 'Uninstall', slot: slot.slot, expectedFitVersion: view.fitVersion })) }, slot.removeBlocked ? 'Hold too full' : 'Remove')
+          : null,
+      );
+      const offers = h('div', { class: 'offers' });
+      if (slot.offers.length === 0) offers.append(h('p', { class: 'note' }, slot.type === 'weapon' ? 'No weapons are sold here yet.' : 'Nothing else fits this slot here.'));
+      for (const offer of slot.offers) {
+        const owned = offer.instance !== null;
+        const act = (): void => {
+          if (offer.instance !== null) {
+            this.run(game.dispatch({ type: 'Install', slot: slot.slot, instance: offer.instance, expectedFitVersion: view.fitVersion }));
+            return;
+          }
+          // Buy, then snap straight onto the chosen slot: one decision, two real commands.
+          const bought = game.dispatch({ type: 'BuyModule', module: offer.module.id });
+          if (!bought.ok) {
+            this.run(bought);
+            return;
+          }
+          const event = bought.value.find((e) => e.type === 'ModuleBought');
+          if (event?.type === 'ModuleBought') this.run(game.dispatch({ type: 'Install', slot: slot.slot, instance: event.instance, expectedFitVersion: game.state.fitVersion }));
+        };
+        offers.append(
+          h(
+            'div',
+            { class: 'row' },
+            h('div', { class: 'grow' }, h('div', {}, offer.module.name), h('div', { class: 'sub' }, offer.effects), h('div', { class: offer.blocked ? 'sub warn' : 'sub good' }, offer.blocked ?? `After fitting: ${offer.delta}`)),
+            h('button', { type: 'button', class: 'primary', disabled: offer.blocked !== null, 'data-module': offer.module.id, 'data-slot': slot.slot, click: act }, owned ? 'Fit (owned)' : `Buy & fit · −${offer.module.price}`),
+          ),
+        );
+      }
+      body.append(h('div', { class: 'slot' }, head, offers));
+    }
+    return body;
+  }
+
+  private dialogue(): HTMLElement {
+    const { game } = this;
+    const view = selectDialogue(game.content, game.state)!;
+    const choices = h('div', { class: 'choices' });
+    for (const choice of view.choices) {
+      choices.append(h('button', { type: 'button', 'data-choice': choice.id, click: () => this.run(game.dispatch({ type: 'ResolveChoice', dialogue: view.dialogue, node: view.node, choice: choice.id })) }, choice.text));
+    }
+    return h(
+      'section',
+      { class: 'sheet', 'aria-label': `Conversation with ${view.speaker}` },
+      h('header', {}, h('h2', {}, view.speaker)),
+      h('div', { class: 'body' }, h('div', { class: 'speaker' }, h('div', { class: 'portrait-placeholder', 'aria-hidden': 'true' }, 'portrait pending art approval'), h('p', { class: 'speech' }, view.text)), choices),
+    );
+  }
+
+  private menuSheet(confirmNew: boolean): HTMLElement {
+    const { game, menu } = this;
+    const tutorialDone = game.state.tutorial.step >= game.content.tutorialSteps.length - 1;
+    const body = h('div', { class: 'body' });
+    body.append(
+      h('button', { type: 'button', id: 'btn-resume', class: 'primary', click: () => this.back() }, 'Resume'),
+      h('button', { type: 'button', 'aria-pressed': String(menu.isMirrored()), click: () => { menu.toggleMirror(); this.render(); } }, `Controls: stick on the ${menu.isMirrored() ? 'right' : 'left'}`),
+      h('button', { type: 'button', id: 'btn-skip-tutorial', disabled: tutorialDone, click: () => { this.run(game.dispatch({ type: 'SkipTutorial' })); this.openMenu(); } }, tutorialDone ? 'Tutorial finished' : 'Skip tutorial'),
+    );
+    if (confirmNew) {
+      body.append(h('p', { class: 'note warn' }, 'Start over? Your current save will be replaced.'), h('button', { type: 'button', id: 'btn-new-game-confirm', click: () => { menu.newGame(); this.open = { kind: 'none' }; this.menu.onClose(); this.sync(); } }, 'Yes, start a new game'), h('button', { type: 'button', click: () => this.openMenu() }, 'Keep playing'));
+    } else {
+      body.append(h('button', { type: 'button', id: 'btn-new-game', click: () => { this.open = { kind: 'menu', confirmNew: true }; this.render(); } }, 'New game…'));
+    }
+    body.append(h('p', { class: 'note', id: 'save-status' }, menu.saveStatus()));
+    return h('section', { class: 'sheet', 'aria-label': 'Menu' }, h('header', {}, h('h2', {}, 'Paused')), body);
+  }
+}

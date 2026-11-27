@@ -1,0 +1,161 @@
+import { z } from 'zod';
+import type { Content, DialogueDef, HullDef, ModuleDef, ResourceDef, SectorDef } from '../domain/content-types.ts';
+
+/**
+ * Parse and cross-check raw content JSON. Used at boot, by tests and by
+ * `npm run validate:content`. Content is data only: nothing here is evaluated.
+ */
+const id = (prefix: string) => z.string().regex(new RegExp(`^${prefix}\\.[a-z0-9]+([.-][a-z0-9]+)*$`));
+const quantity = z.number().int().min(0).max(1_000_000);
+
+const resourceSchema = z.strictObject({ id: id('resource'), name: z.string().min(1), referencePrice: z.number().int().min(1), hardnessPermille: z.number().int().min(100).max(2000), protected: z.boolean(), asteroidSprite: z.string().regex(/^asteroid\.[a-z-]+$/) });
+const slotType = z.enum(['mining', 'weapon', 'utility']);
+const moduleSchema = z.strictObject({
+  id: id('module'),
+  name: z.string().min(1),
+  slotType,
+  power: quantity,
+  price: quantity,
+  effects: z.strictObject({ miningRateMilli: quantity.optional(), cargo: z.number().int().optional(), speedPercent: z.number().int().min(-60).max(100).optional(), scanRange: quantity.optional() }),
+  description: z.string().min(1),
+});
+const hullSchema = z.strictObject({
+  id: id('hull'),
+  name: z.string().min(1),
+  sprite: z.string().min(1),
+  collisionRadius: z.number().positive(),
+  base: z.strictObject({ cargo: quantity, power: quantity }),
+  slots: z.array(z.strictObject({ id: z.string().regex(/^[a-z]+-\d+$/), type: slotType })).min(1),
+});
+const sectorSchema = z.strictObject({
+  id: id('sector'),
+  name: z.string().min(1),
+  seed: z.number().int(),
+  halfWidth: z.number().int().positive(),
+  halfHeight: z.number().int().positive(),
+  start: z.strictObject({ x: z.number(), y: z.number() }),
+  miningRange: z.number().positive(),
+  stations: z.array(
+    z.strictObject({
+      id: id('station'),
+      name: z.string().min(1),
+      x: z.number(),
+      y: z.number(),
+      collisionRadius: z.number().positive(),
+      sprite: z.string().min(1),
+      dockRadius: z.number().positive(),
+      market: z.record(id('resource'), z.strictObject({ target: z.number().int().min(1), stock: quantity })),
+      moduleShop: z.array(id('module')),
+    }),
+  ),
+  contacts: z.array(z.strictObject({ id: id('contact'), name: z.string().min(1), sprite: z.string().min(1), x: z.number(), y: z.number(), heading: z.number(), collisionRadius: z.number().positive(), talkRadius: z.number().positive(), dialogue: id('dialogue') })),
+  fixedAsteroids: z.array(z.strictObject({ kind: z.enum(['small', 'medium', 'large']), x: z.number(), y: z.number(), resource: id('resource'), yield: z.number().int().min(1) })),
+  field: z.strictObject({ count: quantity, clearRadius: z.number().min(0), yieldMin: z.number().int().min(1), yieldMax: z.number().int().min(1), resources: z.array(z.strictObject({ resource: id('resource'), weight: z.number().int().min(1) })).min(1) }),
+});
+const effectSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('flag'), key: z.string().regex(/^[a-z0-9.-]+$/) }),
+  z.strictObject({ type: z.literal('credits'), amount: z.number().int().min(0).max(100_000) }),
+  z.strictObject({ type: z.literal('reputation'), faction: id('faction'), amount: z.number().int().min(-100).max(100) }),
+]);
+const dialogueSchema = z.strictObject({
+  id: id('dialogue'),
+  start: z.string(),
+  repeat: z.string().nullable().default(null),
+  nodes: z.record(
+    z.string().regex(/^[a-z0-9-]+$/),
+    z.strictObject({
+      speaker: z.string().min(1),
+      text: z.string().min(1).max(600),
+      choices: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(120), next: z.string().nullable(), effects: z.array(effectSchema) })).min(1).max(4),
+    }),
+  ),
+});
+const tutorialSchema = z.strictObject({ steps: z.array(z.strictObject({ id: z.enum(['move', 'select', 'mine', 'dock', 'sell', 'fit', 'talk', 'free']), text: z.string().min(1).max(140) })).min(1) });
+const newGameSchema = z.strictObject({ contentVersion: z.string().regex(/^\d+\.\d+\.\d+$/), credits: quantity, sector: id('sector'), hull: id('hull'), fit: z.record(z.string(), id('module')) });
+
+export interface RawContent {
+  readonly resources: unknown;
+  readonly modules: unknown;
+  readonly hulls: unknown;
+  readonly sectors: unknown;
+  readonly dialogues: readonly unknown[];
+  readonly tutorial: unknown;
+  readonly newGame: unknown;
+}
+
+function index<T extends { id: string }>(kind: string, items: readonly T[], errors: string[]): Map<string, T> {
+  const map = new Map<string, T>();
+  for (const item of items) {
+    if (map.has(item.id)) errors.push(`duplicate ${kind} id ${item.id}`);
+    map.set(item.id, item);
+  }
+  return map;
+}
+
+/** Throws with every problem listed if content is malformed or inconsistent. */
+export function loadContent(raw: RawContent): Content {
+  const errors: string[] = [];
+  const resources = index<ResourceDef>('resource', z.strictObject({ resources: z.array(resourceSchema) }).parse(raw.resources).resources, errors);
+  const modules = index<ModuleDef>('module', z.strictObject({ modules: z.array(moduleSchema) }).parse(raw.modules).modules, errors);
+  const hulls = index<HullDef>('hull', z.strictObject({ hulls: z.array(hullSchema) }).parse(raw.hulls).hulls, errors);
+  const sectors = index<SectorDef>('sector', z.strictObject({ sectors: z.array(sectorSchema) }).parse(raw.sectors).sectors, errors);
+  const dialogues = index<DialogueDef>('dialogue', raw.dialogues.map((d) => dialogueSchema.parse(d)), errors);
+  const tutorialSteps = tutorialSchema.parse(raw.tutorial).steps;
+  const newGame = newGameSchema.parse(raw.newGame);
+
+  for (const hull of hulls.values()) {
+    if (new Set(hull.slots.map((s) => s.id)).size !== hull.slots.length) errors.push(`${hull.id}: duplicate slot ids`);
+  }
+  for (const sector of sectors.values()) {
+    for (const station of sector.stations) {
+      for (const r of Object.keys(station.market)) if (!resources.has(r)) errors.push(`${station.id}: market lists unknown ${r}`);
+      for (const m of station.moduleShop) if (!modules.has(m)) errors.push(`${station.id}: shop lists unknown ${m}`);
+    }
+    for (const c of sector.contacts) if (!dialogues.has(c.dialogue)) errors.push(`${c.id}: unknown ${c.dialogue}`);
+    for (const a of sector.fixedAsteroids) if (!resources.has(a.resource)) errors.push(`${sector.id}: fixed asteroid uses unknown ${a.resource}`);
+    for (const r of sector.field.resources) if (!resources.has(r.resource)) errors.push(`${sector.id}: field uses unknown ${r.resource}`);
+    if (sector.field.yieldMax < sector.field.yieldMin) errors.push(`${sector.id}: yieldMax < yieldMin`);
+  }
+  for (const d of dialogues.values()) {
+    if (!d.nodes[d.start]) errors.push(`${d.id}: start node "${d.start}" missing`);
+    if (d.repeat !== null && !d.nodes[d.repeat]) errors.push(`${d.id}: repeat node "${d.repeat}" missing`);
+    const reachable = new Set<string>([d.start, ...(d.repeat ? [d.repeat] : [])]);
+    const queue = [...reachable];
+    let canEnd = false;
+    while (queue.length > 0) {
+      const node = d.nodes[queue.pop()!];
+      if (!node) continue;
+      if (new Set(node.choices.map((c) => c.id)).size !== node.choices.length) errors.push(`${d.id}: duplicate choice ids in a node`);
+      for (const c of node.choices) {
+        if (c.next === null) canEnd = true;
+        else if (!d.nodes[c.next]) errors.push(`${d.id}: choice "${c.id}" points to missing node "${c.next}"`);
+        else if (!reachable.has(c.next)) {
+          reachable.add(c.next);
+          queue.push(c.next);
+        }
+      }
+    }
+    for (const n of Object.keys(d.nodes)) if (!reachable.has(n)) errors.push(`${d.id}: node "${n}" is unreachable`);
+    if (!canEnd) errors.push(`${d.id}: conversation can never end`);
+  }
+  const sector = sectors.get(newGame.sector);
+  const hull = hulls.get(newGame.hull);
+  if (!sector) errors.push(`new game: unknown ${newGame.sector}`);
+  if (!hull) errors.push(`new game: unknown ${newGame.hull}`);
+  else {
+    let power = 0;
+    for (const [slot, moduleId] of Object.entries(newGame.fit)) {
+      const s = hull.slots.find((x) => x.id === slot);
+      const m = modules.get(moduleId);
+      if (!s) errors.push(`new game: hull has no slot ${slot}`);
+      if (!m) errors.push(`new game: unknown ${moduleId}`);
+      if (s && m && s.type !== m.slotType) errors.push(`new game: ${moduleId} does not fit ${slot}`);
+      power += m?.power ?? 0;
+    }
+    if (power > hull.base.power) errors.push('new game: starting fit exceeds reactor power');
+  }
+  if (tutorialSteps.at(-1)?.id !== 'free') errors.push('tutorial: last step must be "free"');
+
+  if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
+  return { resources, modules, hulls, sectors, dialogues, tutorialSteps, newGame };
+}

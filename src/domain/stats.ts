@@ -1,0 +1,57 @@
+import type { Content } from './content-types.ts';
+import type { FlightProfile } from './flight.ts';
+import type { GameState } from './state.ts';
+
+export interface ShipStats {
+  readonly cargoCapacity: number;
+  readonly powerBudget: number;
+  readonly powerUsed: number;
+  /** Total extraction rate of fitted mining tools, milli-units per second on ordinary ore. */
+  readonly miningRateMilli: number;
+  readonly speedPercent: number;
+  readonly scanRange: number;
+}
+
+/**
+ * Single source of truth for what a fit does. Used by the simulation, by
+ * fitting validation and by UI previews (dry runs), so they can never disagree.
+ */
+export function evaluateFit(content: Content, hullId: string, fittedModuleIds: readonly string[]): ShipStats {
+  const hull = content.hulls.get(hullId);
+  if (!hull) throw new Error(`unknown hull ${hullId}`);
+  let cargo = hull.base.cargo;
+  let powerUsed = 0;
+  let mining = 0;
+  let speed = 100;
+  let scan = 0;
+  for (const id of fittedModuleIds) {
+    const def = content.modules.get(id);
+    if (!def) throw new Error(`unknown module ${id}`);
+    powerUsed += def.power;
+    cargo += def.effects.cargo ?? 0;
+    mining += def.effects.miningRateMilli ?? 0;
+    speed += def.effects.speedPercent ?? 0;
+    scan = Math.max(scan, def.effects.scanRange ?? 0);
+  }
+  return { cargoCapacity: Math.max(0, cargo), powerBudget: hull.base.power, powerUsed, miningRateMilli: mining, speedPercent: Math.max(40, speed), scanRange: scan };
+}
+
+export function fittedModuleIds(state: Pick<GameState, 'fit' | 'modules'>): string[] {
+  return Object.values(state.fit).map((instance) => {
+    const def = state.modules[instance];
+    if (def === undefined) throw new Error(`fit references unowned module instance ${instance}`);
+    return def;
+  });
+}
+
+export function shipStats(content: Content, state: Pick<GameState, 'hullId' | 'fit' | 'modules'>): ShipStats {
+  return evaluateFit(content, state.hullId, fittedModuleIds(state));
+}
+
+/** Provisional Kestrel handling (see ADR 0001); modules scale speed and thrust together. */
+const BASE_PROFILE: FlightProfile = Object.freeze({ maxSpeed: 110, acceleration: 150, brakeDeceleration: 220, coastDeceleration: 28, turnRate: 4.2 });
+
+export function flightProfile(stats: ShipStats): FlightProfile {
+  const k = stats.speedPercent / 100;
+  return { ...BASE_PROFILE, maxSpeed: BASE_PROFILE.maxSpeed * k, acceleration: BASE_PROFILE.acceleration * k };
+}

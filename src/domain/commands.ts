@@ -1,0 +1,310 @@
+import type { Content, SectorDef } from './content-types.ts';
+import { quoteBuy, quoteSell } from './market.ts';
+import { cargoUsed, fail, isQuantity, MAX_CREDITS, ok, type GameEvent, type GameState, type Result } from './state.ts';
+import { evaluateFit, shipStats } from './stats.ts';
+import { advanceTutorial, lastTutorialStep } from './tutorial.ts';
+
+export type Command =
+  | { readonly id: string; readonly type: 'SelectTarget'; readonly target: string | null }
+  | { readonly id: string; readonly type: 'StartMining' }
+  | { readonly id: string; readonly type: 'StopMining' }
+  | { readonly id: string; readonly type: 'Dock'; readonly station: string }
+  | { readonly id: string; readonly type: 'Undock' }
+  | { readonly id: string; readonly type: 'Sell'; readonly resource: string; readonly units: number; readonly quoteVersion: number }
+  | { readonly id: string; readonly type: 'SellAll'; readonly quoteVersion: number }
+  | { readonly id: string; readonly type: 'Buy'; readonly resource: string; readonly units: number; readonly quoteVersion: number }
+  | { readonly id: string; readonly type: 'BuyModule'; readonly module: string }
+  | { readonly id: string; readonly type: 'Install'; readonly slot: string; readonly instance: string; readonly expectedFitVersion: number }
+  | { readonly id: string; readonly type: 'Uninstall'; readonly slot: string; readonly expectedFitVersion: number }
+  | { readonly id: string; readonly type: 'Talk'; readonly contact: string }
+  | { readonly id: string; readonly type: 'ResolveChoice'; readonly dialogue: string; readonly node: string; readonly choice: string }
+  | { readonly id: string; readonly type: 'SkipTutorial' };
+
+export interface Outcome {
+  readonly state: GameState;
+  readonly events: readonly GameEvent[];
+  /** True when this command id was already applied; state is unchanged. */
+  readonly duplicate: boolean;
+}
+
+const PROCESSED_LIMIT = 64;
+
+export function sectorOf(content: Content, state: GameState): SectorDef {
+  const sector = content.sectors.get(state.sectorId);
+  if (!sector) throw new Error(`state references unknown sector ${state.sectorId}`);
+  return sector;
+}
+
+export function distanceToAsteroidSurface(state: GameState, asteroidId: string): number | null {
+  const a = state.asteroids.find((x) => x.id === asteroidId);
+  if (!a) return null;
+  return Math.hypot(state.ship.x - a.x, state.ship.y - a.y) - a.radius;
+}
+
+/** Why mining cannot start/continue right now, or null if it can. */
+export function miningBlocker(content: Content, state: GameState): 'no-target' | 'docked' | 'no-tool' | 'depleted' | 'out-of-range' | 'cargo-full' | null {
+  if (state.dockedAt !== null) return 'docked';
+  const asteroid = state.asteroids.find((a) => a.id === state.target);
+  if (!asteroid) return 'no-target';
+  const stats = shipStats(content, state);
+  if (stats.miningRateMilli <= 0) return 'no-tool';
+  if (asteroid.remaining <= 0) return 'depleted';
+  if (Math.hypot(state.ship.x - asteroid.x, state.ship.y - asteroid.y) - asteroid.radius > sectorOf(content, state).miningRange) return 'out-of-range';
+  if (cargoUsed(state.cargo) >= stats.cargoCapacity) return 'cargo-full';
+  return null;
+}
+
+/**
+ * Validate and apply one command atomically. On failure the state is
+ * untouched. Re-sending an already applied command id is a no-op that
+ * reports `duplicate`, so retries can never double-pay or double-charge.
+ */
+export function applyCommand(content: Content, state: GameState, command: Command): Result<Outcome> {
+  if (typeof command.id !== 'string' || command.id.length === 0) return fail('bad-command', 'command id is required');
+  if (state.processedCommands.includes(command.id)) return ok({ state, events: [], duplicate: true });
+
+  const result = execute(content, state, command);
+  if (!result.ok) return result;
+  const events = [...result.value.events];
+  const committed: GameState = {
+    ...result.value.state,
+    revision: state.revision + 1,
+    processedCommands: [...state.processedCommands, command.id].slice(-PROCESSED_LIMIT),
+  };
+  const withTutorial = advanceTutorial(content, committed, events);
+  return ok({ state: withTutorial, events, duplicate: false });
+}
+
+type Exec = Result<{ state: GameState; events: GameEvent[] }>;
+const done = (state: GameState, ...events: GameEvent[]): Exec => ok({ state, events });
+const setFlag = (state: GameState, key: string): GameState => (state.flags[key] ? state : { ...state, flags: { ...state.flags, [key]: true } });
+
+function execute(content: Content, state: GameState, command: Command): Exec {
+  const sector = sectorOf(content, state);
+
+  // While a conversation is open the world is paused; only the answer is accepted.
+  if (state.dialogue !== null && command.type !== 'ResolveChoice') return fail('in-dialogue', 'finish the conversation first');
+
+  switch (command.type) {
+    case 'SelectTarget': {
+      if (command.target !== null) {
+        const exists = state.asteroids.some((a) => a.id === command.target && a.remaining > 0) || sector.stations.some((s) => s.id === command.target) || sector.contacts.some((c) => c.id === command.target);
+        if (!exists) return fail('unknown-target', `nothing to select: ${String(command.target)}`);
+      }
+      if (command.target === state.target) return done(state);
+      const mining = state.mining.active ? { active: false, accumulator: 0 } : state.mining;
+      const events: GameEvent[] = [{ type: 'TargetChanged', target: command.target }];
+      if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'manual' });
+      return done({ ...state, target: command.target, mining }, ...events);
+    }
+
+    case 'StartMining': {
+      const blocker = miningBlocker(content, state);
+      if (blocker !== null) return fail(blocker, miningBlockerText(blocker));
+      if (state.mining.active) return done(state);
+      return done({ ...state, mining: { active: true, accumulator: 0 } }, { type: 'MiningStarted', asteroid: state.target! });
+    }
+
+    case 'StopMining': {
+      if (!state.mining.active) return done(state);
+      return done({ ...state, mining: { active: false, accumulator: 0 } }, { type: 'MiningStopped', reason: 'manual' });
+    }
+
+    case 'Dock': {
+      if (state.dockedAt !== null) return fail('already-docked', 'already docked');
+      const station = sector.stations.find((s) => s.id === command.station);
+      if (!station) return fail('unknown-station', `no station ${command.station}`);
+      if (Math.hypot(state.ship.x - station.x, state.ship.y - station.y) > station.dockRadius) return fail('out-of-range', 'fly closer to dock');
+      const events: GameEvent[] = [];
+      if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'docked' });
+      events.push({ type: 'Docked', station: station.id });
+      const next: GameState = {
+        ...state,
+        dockedAt: station.id,
+        target: station.id,
+        mining: { active: false, accumulator: 0 },
+        ship: { ...state.ship, vx: 0, vy: 0, throttle: 0 },
+      };
+      return done(setFlag(next, 'did.dock'), ...events);
+    }
+
+    case 'Undock': {
+      if (state.dockedAt === null) return fail('not-docked', 'not docked');
+      return done({ ...state, dockedAt: null }, { type: 'Undocked', station: state.dockedAt });
+    }
+
+    case 'Sell':
+    case 'SellAll': {
+      const station = sector.stations.find((s) => s.id === state.dockedAt);
+      if (!station) return fail('not-docked', 'dock to trade');
+      const market = state.markets[station.id]!;
+      if (command.quoteVersion !== market.version) return fail('stale-quote', 'prices changed; review the new quote');
+      const lines: { resource: string; units: number }[] = [];
+      if (command.type === 'Sell') {
+        if (!isQuantity(command.units) || command.units === 0) return fail('bad-quantity', 'choose a whole number of units');
+        if ((state.cargo[command.resource] ?? 0) < command.units) return fail('insufficient-cargo', 'you do not hold that many units');
+        lines.push({ resource: command.resource, units: command.units });
+      } else {
+        for (const [resource, units] of Object.entries(state.cargo)) {
+          const def = content.resources.get(resource);
+          if (units > 0 && def && !def.protected && station.market[resource]) lines.push({ resource, units });
+        }
+        if (lines.length === 0) return fail('nothing-to-sell', 'no sellable cargo aboard');
+      }
+      const cargo = { ...state.cargo };
+      const stock = { ...market.stock };
+      let credits = state.credits;
+      const events: GameEvent[] = [];
+      for (const line of lines) {
+        const def = content.resources.get(line.resource);
+        const entry = station.market[line.resource];
+        if (!def || !entry) return fail('not-traded', `${line.resource} is not traded here`);
+        const quote = quoteSell(def, { target: entry.target, stock: stock[line.resource] ?? 0 }, line.units);
+        credits += quote.total;
+        stock[line.resource] = quote.stockAfter;
+        cargo[line.resource] = (cargo[line.resource] ?? 0) - line.units;
+        events.push({ type: 'Sold', resource: line.resource, units: line.units, credits: quote.total });
+      }
+      if (credits > MAX_CREDITS) return fail('credit-cap', 'credit balance limit reached');
+      const held = Object.fromEntries(Object.entries(cargo).filter(([, units]) => units > 0));
+      const next: GameState = { ...state, credits, cargo: held, markets: { ...state.markets, [station.id]: { version: market.version + 1, stock } } };
+      return done(setFlag(next, 'did.sell'), ...events);
+    }
+
+    case 'Buy': {
+      const station = sector.stations.find((s) => s.id === state.dockedAt);
+      if (!station) return fail('not-docked', 'dock to trade');
+      const market = state.markets[station.id]!;
+      if (command.quoteVersion !== market.version) return fail('stale-quote', 'prices changed; review the new quote');
+      if (!isQuantity(command.units) || command.units === 0) return fail('bad-quantity', 'choose a whole number of units');
+      const def = content.resources.get(command.resource);
+      const entry = station.market[command.resource];
+      if (!def || !entry) return fail('not-traded', `${command.resource} is not traded here`);
+      const quote = quoteBuy(def, { target: entry.target, stock: market.stock[command.resource] ?? 0 }, command.units);
+      if (quote.units < command.units) return fail('insufficient-stock', 'the station does not have that many units');
+      if (quote.total > state.credits) return fail('insufficient-credits', 'not enough credits');
+      if (cargoUsed(state.cargo) + command.units > shipStats(content, state).cargoCapacity) return fail('cargo-full', 'not enough cargo space');
+      const next: GameState = {
+        ...state,
+        credits: state.credits - quote.total,
+        cargo: { ...state.cargo, [command.resource]: (state.cargo[command.resource] ?? 0) + command.units },
+        markets: { ...state.markets, [station.id]: { version: market.version + 1, stock: { ...market.stock, [command.resource]: quote.stockAfter } } },
+      };
+      return done(next, { type: 'Bought', resource: command.resource, units: command.units, credits: quote.total });
+    }
+
+    case 'BuyModule': {
+      const station = sector.stations.find((s) => s.id === state.dockedAt);
+      if (!station) return fail('not-docked', 'dock to use the workshop');
+      const def = content.modules.get(command.module);
+      if (!def || !station.moduleShop.includes(command.module)) return fail('not-sold-here', 'this workshop does not sell that module');
+      if (def.price > state.credits) return fail('insufficient-credits', `needs ${def.price} Cr`);
+      const instance = `module-instance.${state.nextInstance}`;
+      const next: GameState = { ...state, credits: state.credits - def.price, modules: { ...state.modules, [instance]: def.id }, nextInstance: state.nextInstance + 1 };
+      return done(next, { type: 'ModuleBought', module: def.id, instance, credits: def.price });
+    }
+
+    case 'Install': {
+      if (state.dockedAt === null) return fail('not-docked', 'dock to refit');
+      if (command.expectedFitVersion !== state.fitVersion) return fail('stale-fit', 'the fit changed; review it again');
+      const hull = content.hulls.get(state.hullId)!;
+      const slot = hull.slots.find((s) => s.id === command.slot);
+      if (!slot) return fail('unknown-slot', `no slot ${command.slot}`);
+      const defId = state.modules[command.instance];
+      const def = defId === undefined ? undefined : content.modules.get(defId);
+      if (!def) return fail('not-owned', 'you do not own that module');
+      if (Object.values(state.fit).includes(command.instance)) return fail('already-fitted', 'that module is already fitted');
+      if (def.slotType !== slot.type) return fail('wrong-slot', `${def.name} needs a ${def.slotType} slot`);
+      const fit = { ...state.fit, [slot.id]: command.instance };
+      const check = checkFit(content, state, fit);
+      if (!check.ok) return check;
+      const events: GameEvent[] = [];
+      const previous = state.fit[slot.id];
+      if (previous !== undefined) events.push({ type: 'ModuleRemoved', slot: slot.id, module: state.modules[previous]! });
+      events.push({ type: 'ModuleInstalled', slot: slot.id, module: def.id });
+      return done(setFlag({ ...state, fit, fitVersion: state.fitVersion + 1 }, 'did.fit'), ...events);
+    }
+
+    case 'Uninstall': {
+      if (state.dockedAt === null) return fail('not-docked', 'dock to refit');
+      if (command.expectedFitVersion !== state.fitVersion) return fail('stale-fit', 'the fit changed; review it again');
+      const instance = state.fit[command.slot];
+      if (instance === undefined) return fail('empty-slot', 'that slot is already empty');
+      const fit = Object.fromEntries(Object.entries(state.fit).filter(([slot]) => slot !== command.slot));
+      const check = checkFit(content, state, fit);
+      if (!check.ok) return check;
+      return done({ ...state, fit, fitVersion: state.fitVersion + 1 }, { type: 'ModuleRemoved', slot: command.slot, module: state.modules[instance]! });
+    }
+
+    case 'Talk': {
+      if (state.dockedAt !== null) return fail('docked', 'undock first');
+      const contact = sector.contacts.find((c) => c.id === command.contact);
+      if (!contact) return fail('unknown-contact', `no contact ${command.contact}`);
+      if (Math.hypot(state.ship.x - contact.x, state.ship.y - contact.y) > contact.talkRadius) return fail('out-of-range', 'fly closer to talk');
+      const dialogue = content.dialogues.get(contact.dialogue);
+      if (!dialogue) return fail('unknown-dialogue', `missing dialogue ${contact.dialogue}`);
+      const node = state.flags[`dialogue.done.${dialogue.id}`] && dialogue.repeat !== null ? dialogue.repeat : dialogue.start;
+      const events: GameEvent[] = [];
+      if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'manual' });
+      events.push({ type: 'DialogueOpened', dialogue: dialogue.id });
+      return done({ ...state, dialogue: { id: dialogue.id, node }, mining: { active: false, accumulator: 0 }, ship: { ...state.ship, vx: 0, vy: 0, throttle: 0 } }, ...events);
+    }
+
+    case 'ResolveChoice': {
+      if (state.dialogue === null || state.dialogue.id !== command.dialogue || state.dialogue.node !== command.node) return fail('stale-choice', 'that conversation moved on');
+      const dialogue = content.dialogues.get(command.dialogue)!;
+      const node = dialogue.nodes[command.node]!;
+      const choice = node.choices.find((c) => c.id === command.choice);
+      if (!choice) return fail('unknown-choice', `no choice ${command.choice}`);
+      const key = `${dialogue.id}/${command.node}`;
+      let next: GameState = state;
+      // A node pays out once, ever: replays and repeat visits change nothing.
+      if (state.resolvedChoices[key] === undefined) {
+        let credits = state.credits;
+        const flags: Record<string, true> = { ...state.flags };
+        const reputation = { ...state.reputation };
+        for (const effect of choice.effects) {
+          if (effect.type === 'credits') credits += effect.amount;
+          else if (effect.type === 'flag') flags[effect.key] = true;
+          else reputation[effect.faction] = Math.max(-100, Math.min(100, (reputation[effect.faction] ?? 0) + effect.amount));
+        }
+        if (credits < 0 || credits > MAX_CREDITS) return fail('credit-range', 'that would leave an invalid balance');
+        next = { ...state, credits, flags, reputation, resolvedChoices: { ...state.resolvedChoices, [key]: choice.id } };
+      }
+      const events: GameEvent[] = [{ type: 'ChoiceResolved', dialogue: dialogue.id, node: command.node, choice: choice.id }];
+      if (choice.next === null) {
+        events.push({ type: 'DialogueClosed', dialogue: dialogue.id });
+        next = setFlag(setFlag({ ...next, dialogue: null }, `dialogue.done.${dialogue.id}`), 'did.talk');
+      } else {
+        if (!dialogue.nodes[choice.next]) return fail('broken-dialogue', `missing node ${choice.next}`);
+        next = { ...next, dialogue: { id: dialogue.id, node: choice.next } };
+      }
+      return done(next, ...events);
+    }
+
+    case 'SkipTutorial': {
+      const last = lastTutorialStep(content);
+      if (state.tutorial.step >= last) return done(state);
+      return done({ ...state, tutorial: { step: last, skipped: true } }, { type: 'TutorialAdvanced', step: last });
+    }
+  }
+}
+
+/** Shared by Install/Uninstall and by UI dry runs. */
+export function checkFit(content: Content, state: GameState, fit: Readonly<Record<string, string>>): Result<null> {
+  const stats = evaluateFit(content, state.hullId, Object.values(fit).map((instance) => state.modules[instance]!));
+  if (stats.powerUsed > stats.powerBudget) return fail('power-deficit', `needs ${stats.powerUsed} power, reactor supplies ${stats.powerBudget}`);
+  if (cargoUsed(state.cargo) > stats.cargoCapacity) return fail('cargo-over-capacity', 'sell or store cargo first: the hold would overflow');
+  return ok(null);
+}
+
+export function miningBlockerText(blocker: NonNullable<ReturnType<typeof miningBlocker>>): string {
+  switch (blocker) {
+    case 'no-target': return 'Select an asteroid first';
+    case 'docked': return 'Undock first';
+    case 'no-tool': return 'No mining tool fitted';
+    case 'depleted': return 'This rock is mined out';
+    case 'out-of-range': return 'Fly closer';
+    case 'cargo-full': return 'Cargo full — sell at Dock Nine';
+  }
+}

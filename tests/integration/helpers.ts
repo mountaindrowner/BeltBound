@@ -1,0 +1,75 @@
+import { applyCommand, type Command } from '../../src/domain/commands.ts';
+import type { Content } from '../../src/domain/content-types.ts';
+import type { FlightInput } from '../../src/domain/flight.ts';
+import { cargoUsed, type GameEvent, type GameState } from '../../src/domain/state.ts';
+import { shipStats } from '../../src/domain/stats.ts';
+import { stepWorld } from '../../src/domain/world-step.ts';
+
+let counter = 0;
+type Body = Command extends infer C ? (C extends { id: string } ? Omit<C, 'id'> : never) : never;
+
+export function cmd(body: Body, id = `t.${counter++}`): Command {
+  return { ...body, id } as Command;
+}
+
+/** Apply a command that must succeed. */
+export function must(content: Content, state: GameState, body: Body): GameState {
+  const r = applyCommand(content, state, cmd(body));
+  if (!r.ok) throw new Error(`${body.type} failed: ${r.code} ${r.detail}`);
+  return r.value.state;
+}
+
+export function steps(content: Content, state: GameState, input: FlightInput, n: number, events: GameEvent[] = []): GameState {
+  let s = state;
+  for (let i = 0; i < n; i++) {
+    const out = stepWorld(content, s, input);
+    s = out.state;
+    events.push(...out.events);
+  }
+  return s;
+}
+
+const IDLE: FlightInput = { thrust: { x: 0, y: 0 }, brake: true };
+
+/** Autopilot for tests: steer straight at a point until within `distance`, then brake to rest. */
+export function flyTo(content: Content, state: GameState, x: number, y: number, distance: number): GameState {
+  let s = state;
+  for (let i = 0; i < 3000; i++) {
+    const dx = x - s.ship.x;
+    const dy = y - s.ship.y;
+    const d = Math.hypot(dx, dy);
+    if (d <= distance) break;
+    const speed = Math.hypot(s.ship.vx, s.ship.vy);
+    // Brake early enough to stop inside the target distance.
+    const mustBrake = speed > 8 && d - distance < (speed * speed) / (2 * 200) + 4;
+    const input: FlightInput = mustBrake ? IDLE : { thrust: { x: dx / d, y: dy / d }, brake: false };
+    s = stepWorld(content, s, input).state;
+  }
+  return steps(content, s, IDLE, 40);
+}
+
+/** Invariants that must hold after any sequence of commands and ticks. */
+export function assertInvariants(content: Content, state: GameState): void {
+  const problems: string[] = [];
+  if (!Number.isSafeInteger(state.credits) || state.credits < 0) problems.push(`credits ${state.credits}`);
+  for (const [r, n] of Object.entries(state.cargo)) if (!Number.isSafeInteger(n) || n <= 0) problems.push(`cargo ${r}=${n}`);
+  const stats = shipStats(content, state);
+  if (cargoUsed(state.cargo) > stats.cargoCapacity) problems.push('cargo over capacity');
+  if (stats.powerUsed > stats.powerBudget) problems.push('power over budget');
+  const fitted = Object.values(state.fit);
+  if (new Set(fitted).size !== fitted.length) problems.push('module fitted twice');
+  for (const i of fitted) if (state.modules[i] === undefined) problems.push(`fitted unowned ${i}`);
+  for (const a of state.asteroids) if (a.remaining < 0 || a.remaining > a.initialYield || !Number.isSafeInteger(a.remaining)) problems.push(`asteroid ${a.id} remaining ${a.remaining}`);
+  for (const m of Object.values(state.markets)) for (const [r, n] of Object.entries(m.stock)) if (!Number.isSafeInteger(n) || n < 0) problems.push(`stock ${r}=${n}`);
+  for (const v of Object.values(state.ship)) if (!Number.isFinite(v)) problems.push('ship not finite');
+  if (state.mining.active && state.dockedAt !== null) problems.push('mining while docked');
+  if (problems.length > 0) throw new Error(`invariant broken: ${problems.join('; ')}`);
+}
+
+/** Ore is conserved: everything missing from rocks is in the hold or was sold into station stock. */
+export function totalOre(content: Content, state: GameState, initial: GameState): number {
+  const inRocks = state.asteroids.reduce((sum, a) => sum + a.remaining, 0);
+  const stockGain = Object.entries(state.markets).reduce((sum, [id, m]) => sum + Object.entries(m.stock).reduce((s, [r, n]) => s + n - (initial.markets[id]!.stock[r] ?? 0), 0), 0);
+  void content;
+  return inRocks + cargoUsed(state.cargo) + stockGain;
+}

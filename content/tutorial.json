@@ -1,0 +1,12 @@
+{
+  "steps": [
+    { "id": "move", "text": "Drag on the left side of the screen to fly." },
+    { "id": "select", "text": "Tap the nearby asteroid to select it." },
+    { "id": "mine", "text": "Fly close and press MINE. Gather 10 ore." },
+    { "id": "dock", "text": "Tap Dock Nine, fly into range and press DOCK." },
+    { "id": "sell", "text": "Open Trade and sell your ore." },
+    { "id": "fit", "text": "Open Workshop: buy a module and fit it to a free slot." },
+    { "id": "talk", "text": "Undock. Someone is signalling to the south-west — tap their ship and TALK." },
+    { "id": "free", "text": "You're on your own, contractor. Mine, trade and refit." }
+  ]
+}

@@ -2,7 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { NO_INPUT, normalizeAngle, stepShip, type FlightInput, type ShipState } from '../../src/domain/flight.ts';
 import { SeededRandom } from '../../src/domain/random.ts';
 import { generateSector, resolveCollisions } from '../../src/domain/sector.ts';
-import { KESTREL_COLLISION_RADIUS, KESTREL_M0_PROFILE, M0_SECTOR_SPEC, Simulation } from '../../src/domain/simulation.ts';
+import { bundledContent } from '../../src/content/bundled.ts';
+import { createNewGame } from '../../src/domain/new-game.ts';
+import type { SectorSpec } from '../../src/domain/sector.ts';
+import { flightProfile, shipStats } from '../../src/domain/stats.ts';
+import { stepWorld } from '../../src/domain/world-step.ts';
+
+const content = bundledContent();
+const KESTREL_M0_PROFILE = flightProfile(shipStats(content, createNewGame(content)));
+const KESTREL_COLLISION_RADIUS = content.hulls.get('hull.union.kestrel')!.collisionRadius;
+const M0_SECTOR_SPEC: SectorSpec = { halfWidth: 900, halfHeight: 600, asteroidCount: 34, clearRadius: 70 };
 
 const REST: ShipState = { x: 0, y: 0, vx: 0, vy: 0, heading: 0, throttle: 0 };
 
@@ -90,40 +99,38 @@ describe('sector', () => {
   });
 });
 
-describe('Simulation determinism', () => {
-  it('same seed + same command stream => identical state history', () => {
+describe('world step determinism', () => {
+  it('same content + same command stream => identical state history', () => {
     const commands = commandStream(1234, 1800);
     const run = (): string[] => {
-      const sim = new Simulation(777);
+      let state = createNewGame(content);
       return commands.map((c) => {
-        sim.step(c);
-        return JSON.stringify(sim.state.ship);
+        state = stepWorld(content, state, c).state;
+        return JSON.stringify(state.ship);
       });
     };
     expect(run()).toEqual(run());
   });
 
-  it('advances the clock one tick per step and keeps previous state for interpolation', () => {
-    const sim = new Simulation(1);
-    sim.step({ thrust: { x: 0, y: -1 }, brake: false });
-    const first = sim.state.ship;
-    sim.step({ thrust: { x: 0, y: -1 }, brake: false });
-    expect(sim.state.clock.tick).toBe(2);
-    expect(sim.state.clock.activeMs).toBeCloseTo(2000 / 30, 9);
-    expect(sim.previous).toEqual(first);
+  it('advances one tick per step', () => {
+    let state = createNewGame(content);
+    state = stepWorld(content, state, { thrust: { x: 0, y: -1 }, brake: false }).state;
+    state = stepWorld(content, state, { thrust: { x: 0, y: -1 }, brake: false }).state;
+    expect(state.tick).toBe(2);
   });
 
-  it('random command streams never produce invalid or out-of-world state', () => {
+  it('random command streams never produce invalid or out-of-world state, or enter solid objects', () => {
+    const sector = content.sectors.get('sector.anchor.dock-nine')!;
     for (const seed of [3, 17, 2026]) {
-      const sim = new Simulation(seed);
+      let state = createNewGame(content);
       for (const c of commandStream(seed * 31, 3000)) {
-        sim.step(c);
-        const { ship, sector } = sim.state;
+        state = stepWorld(content, state, c).state;
+        const { ship } = state;
         for (const v of Object.values(ship)) expect(Number.isFinite(v)).toBe(true);
         expect(Math.abs(ship.x)).toBeLessThanOrEqual(sector.halfWidth);
         expect(Math.abs(ship.y)).toBeLessThanOrEqual(sector.halfHeight);
         expect(Math.hypot(ship.vx, ship.vy)).toBeLessThanOrEqual(KESTREL_M0_PROFILE.maxSpeed + 1e-9);
-        for (const a of sector.asteroids) {
+        for (const a of [...state.asteroids, ...sector.stations.map((s) => ({ x: s.x, y: s.y, radius: s.collisionRadius })), ...sector.contacts.map((k) => ({ x: k.x, y: k.y, radius: k.collisionRadius }))]) {
           expect(Math.hypot(ship.x - a.x, ship.y - a.y)).toBeGreaterThanOrEqual(a.radius + KESTREL_COLLISION_RADIUS - 1e-6);
         }
       }

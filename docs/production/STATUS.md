@@ -1,7 +1,75 @@
 # Status
 
-**Phase:** M0 — foundation and art/engine spike.
-**State:** engineering work done and verified in a browser. **The M0 gate is not passed**: real-device evidence, the native spike, the portrait, two more gold hulls and owner art approval are outstanding (see "Not verified / blocked").
+**Phase:** M1 — five-minute loop.
+**State:** M1 engineering is complete and verified by automated tests and a scripted touch play-through in a browser. **The M1 gate is not passed**: it requires real newcomers on real devices, and nobody has played this build. M0's open items (device tests, native spike, portrait, owner art approval) are still open; the owner chose to continue building.
+
+## 2026-11-27 — tickets M1-01 … M1-08
+
+Goal: a real flight → mine → sell → fit → first-contact loop a newcomer can finish in five minutes, with saves.
+
+### What exists and works
+
+| Ticket | Result |
+|---|---|
+| M1-01 sector and entity state | Content-driven sector: Dock Nine, Brrk's ship, one guaranteed ferrite rock, 30 seeded rocks of three ores; deterministic; solid obstacles; bounds |
+| M1-02 motion / select | Thumbstick flight, held BRAKE, tap-to-select with brackets and off-screen markers. Tap-to-move is not done |
+| M1-03 mining and inventory | Integer accumulator, whole units only, stops with a stated reason (hold full, out of range, mined out); ore conserved exactly |
+| M1-04 market | Masterplan pricing, unit-by-unit price impact, quote versions, buy and sell, positive spread at every stock level |
+| M1-05 fitting | Buy and snap-on, slot types, reactor power gate, hold-overflow gate, swap to locker, stat deltas from the real evaluator |
+| M1-06 saves | Two rotating verified slots (IndexedDB), checksum + schema + rule validation on load, autosave policy |
+| M1-07 first dialogue | Brrk-of-Seven graph with three answers, once-only effects, world paused while talking, repeat visit |
+| M1-08 tutorial | Eight steps that follow real state, skippable. **Not tested with a person** |
+
+### Verified (actual commands and results)
+
+Environment: Linux x86-64 container, Node v22.23.5, headless Chromium (Playwright 1.63.0). Working tree at the commit that adds this entry.
+
+| Command | Result |
+|---|---|
+| `npm run check` | `validate:repo` ok (50 required paths); typecheck ok; lint ok; art validation ok (69 sprite recipes, 3 loadouts, 86 hashed outputs); game data ok (4 resources, 5 modules, 1 hull, 1 sector, 1 dialogue, 8 tutorial steps); **72/72 tests pass in 8 files** |
+| `npm run build` | ok; JS bundle 1.36 MB (368 kB gzip) |
+| `npm run test:e2e` | ok in 42 s — see below |
+
+What the tests cover: exact ore conservation; no ore from stop/start cycling; sale paid once under replay, stale quote and bad quantities; buy limits; no profitable buy/sell cycle at any stock level for all four resources; fitting gates and rollback; dialogue pays once and survives replays; the whole loop with tutorial order; four seeded streams of 700 random legal and illegal commands with invariants checked after each; save round-trip, corruption, forged-but-checksummed saves, slot fallback, failed write, kill-after-purchase, overlapping saves.
+
+Scripted touch play-through of the production build (844×390, DPR 3, touch events only): new game at 900 Cr → tap rock (MINE disabled out of range) → fly → MINE → 14 units hauled, rock + hold conserved → tap and dock at Dock Nine → sell-all button quoted 174 Cr and the ledger rose by exactly 174 → workshop: buy and fit cargo rack for exactly 450 Cr, cargo 50 → 70 → undock (rack visible on the ship) → tap Brrk, fly, TALK, world frozen during the conversation, answer, +150 Cr → tutorial finished → page closed and reopened: credits, fit, flags and asteroid yields identical → menu does not move the ship → no console errors. Then art-review mode flew 18 hull sprites.
+
+Screenshots looked at: `docs/testing/evidence/m1/03-mining.png`, `05-workshop.png`, `08-first-contact.png` (others in the same folder were generated but not individually inspected).
+
+### Found and fixed during this work
+
+- Station and dialogue sheets did not scroll on a 390-px-tall phone, hiding the cargo rack offer (caught by the play-through).
+- Test autopilot could stall just outside its goal; fixed in the test helper.
+
+### Not verified / blocked
+
+| Item | Why | Needs |
+|---|---|---|
+| Five-minute novice test (the actual M1 gate) | Requires people; the scripted pilot's time is not evidence of learnability or fun | Owner / testers |
+| Real iOS/Android: touch comfort, frame pacing, safe areas, suspend/kill, IndexedDB persistence in a WebView | No devices; no native wrapper | Devices, M0-08 |
+| OS kill immediately after a purchase | Simulated at the save-service level and by closing the page, not by killing a real app process | Device test |
+| CI | Both jobs are defined; neither has ever run (no pull request, no push to `main`) | Owner decision |
+| Clean-clone run for this commit | Last done for M0 commit `003be1f`; not repeated | Next session or CI |
+| M1 gate item "3 hulls" | One hull is playable; 16 exist as art | M2-07 |
+| Balance | Prices and yields follow the masterplan tables but earning rate was not measured against the 1.5–3k Cr/h target | Balance pass with play data |
+
+### Risks
+
+- Onboarding is unproven; the objective strip may overlap scenery on small screens and the stick/tap split may confuse first-time players.
+- Floating-point ship kinematics are in the save; cross-engine determinism is not guaranteed (owned quantities are integers and unaffected).
+- Runtime ship rotation still roughens sprites at diagonal headings.
+- The whole state is rewritten on each save (a few kB now); revisit when colonies grow it.
+
+### Handoff
+
+- Branch `claude/optimistic-newton-c2ems9`; working tree clean after commit; no pull request, tag or remote setting created.
+- Next: `docs/production/NEXT.md` (M2). Defaults taken: `docs/production/DECISIONS.md`.
+
+---
+
+# Earlier entries
+
+Note: the M0 screenshots referenced below (`docs/testing/evidence/m0/`) were removed when the M1 set replaced them; they remain in Git history.
 
 ## 2026-11-27 — tickets M0-01 … M0-07
 

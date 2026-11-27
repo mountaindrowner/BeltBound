@@ -1,0 +1,72 @@
+import { applyCommand, type Command } from '../domain/commands.ts';
+import type { Content } from '../domain/content-types.ts';
+import type { FlightInput, ShipState } from '../domain/flight.ts';
+import { createNewGame } from '../domain/new-game.ts';
+import { fail, type GameEvent, type GameState, type Result } from '../domain/state.ts';
+import { stepWorld } from '../domain/world-step.ts';
+
+type CommandBody = Command extends infer C ? (C extends { id: string } ? Omit<C, 'id'> : never) : never;
+type Listener = (events: readonly GameEvent[], state: GameState) => void;
+
+/**
+ * The only write path into game state for UI, input and rendering:
+ * `dispatch` for player intents, `step` for simulation ticks.
+ */
+export class Game {
+  readonly content: Content;
+  private current: GameState;
+  private previousShip: ShipState;
+  private readonly listeners = new Set<Listener>();
+  private commandCounter = 0;
+  private readonly sessionId: string;
+
+  constructor(content: Content, state?: GameState, sessionId = 's') {
+    this.content = content;
+    this.current = state ?? createNewGame(content);
+    this.previousShip = this.current.ship;
+    this.sessionId = sessionId;
+  }
+
+  get state(): GameState {
+    return this.current;
+  }
+
+  /** Ship state before the most recent tick, for render interpolation only. */
+  get previous(): ShipState {
+    return this.previousShip;
+  }
+
+  subscribe(listener: Listener): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  private emit(events: readonly GameEvent[]): void {
+    if (events.length === 0) return;
+    for (const l of this.listeners) l(events, this.current);
+  }
+
+  dispatch(body: CommandBody): Result<readonly GameEvent[]> {
+    const command = { ...body, id: `${this.sessionId}.${this.current.revision}.${this.commandCounter++}` } as Command;
+    const result = applyCommand(this.content, this.current, command);
+    if (!result.ok) return fail(result.code, result.detail);
+    this.current = result.value.state;
+    if (body.type === 'Dock' || body.type === 'Talk') this.previousShip = this.current.ship;
+    this.emit(result.value.events);
+    return { ok: true, value: result.value.events };
+  }
+
+  step(input: FlightInput): void {
+    const before = this.current.ship;
+    const { state, events } = stepWorld(this.content, this.current, input);
+    this.previousShip = before;
+    this.current = state;
+    this.emit(events);
+  }
+
+  /** Replace the whole state (new game / load). */
+  reset(state: GameState): void {
+    this.current = state;
+    this.previousShip = state.ship;
+  }
+}

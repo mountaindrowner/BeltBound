@@ -1,20 +1,24 @@
 import Phaser from 'phaser';
+import type { Game as GameController } from '../application/game.ts';
+import { selectTarget } from '../application/selectors.ts';
 import { FixedStepAccumulator } from '../domain/clock.ts';
+import { sectorOf } from '../domain/commands.ts';
 import type { FlightInput } from '../domain/flight.ts';
-import type { Simulation } from '../domain/simulation.ts';
-import type { AssetRegistry, RegistryBackground } from './asset-registry.ts';
+import type { GameEvent } from '../domain/state.ts';
+import { fittedModuleIds } from '../domain/stats.ts';
+import type { AssetRegistry, RegistryBackground, RegistrySprite } from './asset-registry.ts';
 import { lerp, lerpAngle, quantizeHeading, rotateAnchor } from './pixel-math.ts';
 
 const BACKGROUND_ID = 'background.anchor.amber-belt';
 
 export interface FlightSceneDeps {
-  readonly simulation: Simulation;
+  readonly game: GameController;
   readonly registry: AssetRegistry;
-  /** Registry id of the ship sprite to show first. */
-  readonly initialShip: string;
   readonly readInput: () => FlightInput;
   readonly isPaused: () => boolean;
-  readonly onFrame: (info: { speed: number; tick: number }) => void;
+  /** Art-review override: show this sprite instead of the fitted ship. */
+  readonly reviewSprite: () => string | null;
+  readonly onFrame: () => void;
   readonly onReady: () => void;
 }
 
@@ -25,17 +29,32 @@ interface ParallaxLayer {
   readonly screenAnchor?: readonly [number, number];
 }
 
+interface Fragment {
+  readonly sprite: Phaser.GameObjects.Rectangle;
+  readonly fromX: number;
+  readonly fromY: number;
+  age: number;
+}
+
 /**
- * Read-only presentation of the simulation. It steps the fixed clock, then
- * draws an interpolated snapshot; it never changes domain state itself.
+ * Read-only presentation of the game. It steps the fixed clock through the
+ * Game controller, then draws an interpolated snapshot. Effects here are
+ * visual only: nothing in this file grants ore, credits or progress.
  */
 export class FlightScene extends Phaser.Scene {
   private readonly deps: FlightSceneDeps;
   private readonly accumulator = new FixedStepAccumulator();
   private layers: ParallaxLayer[] = [];
   private ship!: Phaser.GameObjects.Image;
+  private shipSpriteId = '';
+  private shipMeta!: RegistrySprite;
   private exhausts: { sprite: Phaser.GameObjects.Image; ax: number; ay: number }[] = [];
   private exhaustFrames: readonly string[] = [];
+  private readonly rocks = new Map<string, Phaser.GameObjects.Image>();
+  private overlay!: Phaser.GameObjects.Graphics;
+  private fragments: Fragment[] = [];
+  private pendingFragments: { x: number; y: number }[] = [];
+  private frameCount = 0;
 
   constructor(deps: FlightSceneDeps) {
     super('flight');
@@ -56,7 +75,7 @@ export class FlightScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { simulation } = this.deps;
+    const { game } = this.deps;
     const bg = this.background();
     this.cameras.main.setBackgroundColor(bg.backdropColour);
     this.cameras.main.setRoundPixels(true);
@@ -71,27 +90,69 @@ export class FlightScene extends Phaser.Scene {
       }
     }
 
-    const { sector } = simulation.state;
+    const sector = sectorOf(game.content, game.state);
     const border = this.add.graphics();
     border.lineStyle(1, 0x253651, 1);
     border.strokeRect(-sector.halfWidth, -sector.halfHeight, sector.halfWidth * 2, sector.halfHeight * 2);
 
-    for (const a of sector.asteroids) {
-      this.add.image(a.x, a.y, 'sprites', `asteroid.belt-rock.${a.kind}`);
-    }
+    for (const s of sector.stations) this.placeSprite(s.sprite, s.x, s.y, 0);
+    for (const c of sector.contacts) this.placeSprite(c.sprite, c.x, c.y, c.heading);
 
-    this.ship = this.add.image(0, 0, 'sprites', this.deps.initialShip);
-    this.setShip(this.deps.initialShip);
+    this.ship = this.add.image(0, 0, 'sprites', 'ship.kestrel.base');
+    this.overlay = this.add.graphics();
+    this.syncRocks();
+    this.syncShipSprite();
 
+    game.subscribe((events) => this.onGameEvents(events));
     this.scale.on(Phaser.Scale.Events.RESIZE, () => this.layoutLayers());
     this.layoutLayers();
     this.deps.onReady();
   }
 
-  /** Swap the presented hull: sprite, pivot, plume set and plume anchors. */
-  setShip(id: string): void {
+  private placeSprite(id: string, x: number, y: number, heading: number): void {
     const meta = this.deps.registry.sprites[id];
     if (!meta) throw new Error(`asset registry has no ${id}`);
+    this.add.image(x, y, 'sprites', id).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]).setRotation(quantizeHeading(heading));
+  }
+
+  /** Create/remove rock sprites to match the domain; mined-out rocks disappear. */
+  syncRocks(): void {
+    const { game } = this.deps;
+    const alive = new Set<string>();
+    for (const a of game.state.asteroids) {
+      if (a.remaining <= 0) continue;
+      alive.add(a.id);
+      let sprite = this.rocks.get(a.id);
+      if (!sprite) {
+        const family = game.content.resources.get(a.resource)!.asteroidSprite;
+        sprite = this.add.image(a.x, a.y, 'sprites', `${family}.${a.kind}`);
+        this.rocks.set(a.id, sprite);
+      }
+      // Worked rocks darken in three visible stages as they empty.
+      const left = a.remaining / a.initialYield;
+      sprite.setTint(left > 0.66 ? 0xffffff : left > 0.33 ? 0xd0d0d8 : 0xa0a0b0);
+    }
+    for (const [id, sprite] of this.rocks) {
+      if (alive.has(id)) continue;
+      sprite.destroy();
+      this.rocks.delete(id);
+    }
+    this.children.bringToTop(this.ship);
+    for (const e of this.exhausts) this.children.bringToTop(e.sprite);
+    this.children.bringToTop(this.overlay);
+  }
+
+  /** Pick the composite that matches what is actually fitted. */
+  private syncShipSprite(): void {
+    const { game, registry } = this.deps;
+    const review = this.deps.reviewSprite();
+    const fitted = fittedModuleIds(game.state);
+    const id = review ?? (fitted.includes('module.utility.cargo-rack') ? 'ship.kestrel.standard' : 'ship.kestrel.base');
+    if (id === this.shipSpriteId) return;
+    const meta = registry.sprites[id];
+    if (!meta) throw new Error(`asset registry has no ${id}`);
+    this.shipSpriteId = id;
+    this.shipMeta = meta;
     for (const e of this.exhausts) e.sprite.destroy();
     const fx = meta.exhaustFx ?? 'fx.exhaust.small';
     this.exhaustFrames = [0, 1, 2].map((n) => `${fx}-${n}`);
@@ -100,25 +161,55 @@ export class FlightScene extends Phaser.Scene {
       .map((a) => ({ sprite: this.add.image(0, 0, 'sprites', this.exhaustFrames[0]).setOrigin(0.5, 0).setVisible(false), ax: a.x, ay: a.y }));
     this.ship.setFrame(id).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]);
     this.children.bringToTop(this.ship);
+    this.children.bringToTop(this.overlay);
+  }
+
+  private onGameEvents(events: readonly GameEvent[]): void {
+    let rocksChanged = false;
+    for (const e of events) {
+      if (e.type === 'OreExtracted') {
+        rocksChanged = true;
+        const rock = this.deps.game.state.asteroids.find((a) => a.id === e.asteroid);
+        if (rock) for (let i = 0; i < Math.min(3, e.units); i++) this.pendingFragments.push({ x: rock.x, y: rock.y });
+      }
+      if (e.type === 'ModuleInstalled' || e.type === 'ModuleRemoved') this.shipSpriteId = '';
+    }
+    if (rocksChanged) this.syncRocks();
+  }
+
+  /** After a load or new game. */
+  resync(): void {
+    this.shipSpriteId = '';
+    this.syncRocks();
   }
 
   private layoutLayers(): void {
     for (const layer of this.layers) layer.tile?.setSize(this.scale.width, this.scale.height);
   }
 
+  /** Convert a viewport position in CSS pixels to world coordinates. */
+  screenToWorld(clientX: number, clientY: number): { x: number; y: number } {
+    const rect = this.game.canvas.getBoundingClientRect();
+    const cam = this.cameras.main;
+    return { x: cam.scrollX + ((clientX - rect.left) / rect.width) * cam.width, y: cam.scrollY + ((clientY - rect.top) / rect.height) * cam.height };
+  }
+
   override update(_time: number, delta: number): void {
-    const { simulation } = this.deps;
+    const { game } = this.deps;
     let alpha = 1;
     if (this.deps.isPaused()) {
       this.accumulator.reset();
     } else {
       const frame = this.accumulator.advance(delta);
-      for (let i = 0; i < frame.steps; i++) simulation.step(this.deps.readInput());
+      for (let i = 0; i < frame.steps; i++) game.step(this.deps.readInput());
       alpha = frame.alpha;
     }
+    this.frameCount++;
+    this.syncShipSprite();
 
-    const prev = simulation.previous;
-    const { ship, clock } = simulation.state;
+    const prev = game.previous;
+    const state = game.state;
+    const ship = state.ship;
     const x = lerp(prev.x, ship.x, alpha);
     const y = lerp(prev.y, ship.y, alpha);
     const heading = quantizeHeading(lerpAngle(prev.heading, ship.heading, alpha));
@@ -126,9 +217,9 @@ export class FlightScene extends Phaser.Scene {
     // Round only at the rendering boundary; simulation stays continuous.
     const sx = Math.round(x);
     const sy = Math.round(y);
-    this.ship.setPosition(sx, sy).setRotation(heading);
+    this.ship.setPosition(sx, sy).setRotation(heading).setVisible(state.dockedAt === null);
 
-    const frameIndex = ship.throttle <= 0.02 ? -1 : Math.min(2, Math.floor(ship.throttle * 2.2 + (clock.tick % 4 < 2 ? 0.45 : 0)));
+    const frameIndex = ship.throttle <= 0.02 || state.dockedAt !== null ? -1 : Math.min(2, Math.floor(ship.throttle * 2.2 + (state.tick % 4 < 2 ? 0.45 : 0)));
     for (const e of this.exhausts) {
       if (frameIndex < 0) {
         e.sprite.setVisible(false);
@@ -149,6 +240,94 @@ export class FlightScene extends Phaser.Scene {
       }
     }
 
-    this.deps.onFrame({ speed: Math.hypot(ship.vx, ship.vy), tick: clock.tick });
+    this.drawOverlay(sx, sy, heading, delta);
+    this.deps.onFrame();
+  }
+
+  private drawOverlay(sx: number, sy: number, heading: number, delta: number): void {
+    const { game } = this.deps;
+    const state = game.state;
+    const g = this.overlay;
+    g.clear();
+
+    // Signal ring on contacts the player has not finished talking to.
+    const sector = sectorOf(game.content, state);
+    for (const c of sector.contacts) {
+      if (state.flags[`dialogue.done.${c.dialogue}`]) continue;
+      const phase = (this.frameCount % 90) / 90;
+      g.lineStyle(1, 0xe2ad58, 1 - phase);
+      g.strokeCircle(c.x, c.y, Math.round(c.collisionRadius + 6 + phase * 22));
+    }
+
+    const target = selectTarget(game.content, state);
+    if (target) {
+      // Corner brackets: shape, not colour, marks the selection.
+      const r = Math.round(target.radius + 5);
+      const arm = Math.max(3, Math.round(r / 3));
+      const tx = Math.round(target.x);
+      const ty = Math.round(target.y);
+      const inRange = target.action.kind !== 'none' && target.action.enabled;
+      g.lineStyle(1, inRange ? 0xc2f1da : 0xa7bbc4, 1);
+      for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+        g.lineBetween(tx + dx * r, ty + dy * r, tx + dx * (r - arm), ty + dy * r);
+        g.lineBetween(tx + dx * r, ty + dy * r, tx + dx * r, ty + dy * (r - arm));
+      }
+      if (inRange && this.frameCount % 40 < 20) g.fillStyle(0xc2f1da, 1).fillRect(tx - 1, ty - r - 4, 2, 2);
+    }
+
+    if (state.mining.active && target) {
+      // Beam from the cutter's emitter anchor to the rock face.
+      const beam = this.shipMeta.anchors.find((a) => a.type === 'beam') ?? { x: 0, y: -this.shipMeta.pivot[1] };
+      const off = rotateAnchor(beam.x, beam.y, heading);
+      const bx = sx + Math.round(off.x);
+      const by = sy + Math.round(off.y);
+      const d = Math.hypot(target.x - bx, target.y - by) || 1;
+      const reach = Math.max(0, d - target.radius * 0.7);
+      const ex = Math.round(bx + ((target.x - bx) / d) * reach);
+      const ey = Math.round(by + ((target.y - by) / d) * reach);
+      const pulse = state.tick % 6 < 3;
+      g.lineStyle(3, pulse ? 0xc35454 : 0xef8269, 0.9).lineBetween(bx, by, ex, ey);
+      g.lineStyle(1, 0xffd6a8, 1).lineBetween(bx, by, ex, ey);
+      // Endpoint sparks, positions derived from the tick (no gameplay effect).
+      for (let i = 0; i < 4; i++) {
+        const k = (state.tick * 7 + i * 13) % 11;
+        g.fillStyle(i % 2 ? 0xffe1a0 : 0xffffff, 1).fillRect(ex + (k % 5) - 2, ey + ((k * 3) % 5) - 2, 1, 1);
+      }
+    }
+
+    // Edge markers for off-screen places: square = station, diamond = contact, triangle = current target.
+    const cam = this.cameras.main;
+    const margin = 7;
+    const mark = (wx: number, wy: number, shape: 'square' | 'diamond' | 'triangle', colour: number): void => {
+      const lx = wx - cam.scrollX;
+      const ly = wy - cam.scrollY;
+      if (lx >= 0 && ly >= 0 && lx <= cam.width && ly <= cam.height) return;
+      const mx = Math.round(cam.scrollX + Math.max(margin, Math.min(cam.width - margin, lx)));
+      const my = Math.round(cam.scrollY + Math.max(margin + 34, Math.min(cam.height - margin, ly)));
+      g.lineStyle(1, colour, 1).fillStyle(colour, 1);
+      if (shape === 'square') g.strokeRect(mx - 3, my - 3, 6, 6);
+      else if (shape === 'diamond') g.strokePoints([{ x: mx, y: my - 4 }, { x: mx + 4, y: my }, { x: mx, y: my + 4 }, { x: mx - 4, y: my }], true);
+      else g.fillTriangle(mx - 4, my + 3, mx + 4, my + 3, mx, my - 4);
+    };
+    for (const st of sector.stations) if (st.id !== state.target) mark(st.x, st.y, 'square', 0xa7bbc4);
+    for (const c of sector.contacts) if (c.id !== state.target && !state.flags[`dialogue.done.${c.dialogue}`]) mark(c.x, c.y, 'diamond', 0xe2ad58);
+    if (target) mark(target.x, target.y, 'triangle', 0xc2f1da);
+
+    // Ore fragments drift from the rock into the hold.
+    for (const p of this.pendingFragments.splice(0)) {
+      const jx = ((this.frameCount * 5 + this.fragments.length * 7) % 9) - 4;
+      const sprite = this.add.rectangle(p.x + jx, p.y - jx, 2, 2, 0xe2ad58);
+      this.fragments.push({ sprite, fromX: p.x + jx, fromY: p.y - jx, age: 0 });
+    }
+    this.fragments = this.fragments.filter((f) => {
+      f.age += delta / 450;
+      if (f.age >= 1) {
+        f.sprite.destroy();
+        return false;
+      }
+      const t = f.age * f.age;
+      f.sprite.setPosition(Math.round(lerp(f.fromX, sx, t)), Math.round(lerp(f.fromY, sy, t)));
+      return true;
+    });
   }
 }

@@ -1,15 +1,24 @@
 import Phaser from 'phaser';
+import { Game } from '../application/game.ts';
+import { SaveService } from '../application/save-service.ts';
+import { pickEntity, selectHud, selectTarget } from '../application/selectors.ts';
+import { bundledContent } from '../content/bundled.ts';
 import { NO_INPUT } from '../domain/flight.ts';
-import { Simulation } from '../domain/simulation.ts';
+import { createNewGame } from '../domain/new-game.ts';
+import type { GameEvent } from '../domain/state.ts';
 import { DomInput } from '../platform/input/dom-input.ts';
+import { IndexedDbSaveStore } from '../platform/save/indexeddb-store.ts';
 import type { AssetRegistry } from '../render/asset-registry.ts';
 import { FlightScene } from '../render/flight-scene.ts';
 import { fitView } from '../render/pixel-math.ts';
+import { el } from '../ui/dom.ts';
 import { Hud } from '../ui/hud.ts';
+import { Panels } from '../ui/panels.ts';
 
-/** Fixed seed so the M0 sector is identical on every launch and in evidence captures. */
-const M0_SECTOR_SEED = 20261127;
 const MIRROR_KEY = 'beltborn.settings.mirror-controls';
+const AUTOSAVE_TICKS = 30 * 30;
+/** Transactions that must be durable before anything else happens (masterplan §05.4). */
+const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed']);
 
 function loadMirrorSetting(): boolean {
   try {
@@ -23,27 +32,8 @@ function saveMirrorSetting(mirrored: boolean): void {
   try {
     localStorage.setItem(MIRROR_KEY, mirrored ? '1' : '0');
   } catch {
-    // A convenience preference only; flight works without storage.
+    // A convenience preference only; the game works without storage.
   }
-}
-
-/**
- * Sprites that can be flown in the art-review build: every compiled loadout,
- * plus every bare hull that has no loadout yet. Sorted by maker then name.
- */
-function listFlyable(registry: AssetRegistry): string[] {
-  const entries = Object.entries(registry.sprites);
-  const hullsWithLoadout = new Set(entries.filter(([id]) => id.startsWith('ship.')).map(([, s]) => s.hull));
-  return entries
-    .filter(([id, s]) => s.hull !== undefined && (id.startsWith('ship.') || !hullsWithLoadout.has(id)))
-    .map(([id]) => id)
-    .sort();
-}
-
-function describeHull(id: string, manufacturer: string | undefined): string {
-  const parts = id.split('.');
-  const name = id.startsWith('ship.') ? `${parts[1]} ${parts[2]}` : (parts[2] ?? id);
-  return manufacturer ? `${name} · ${manufacturer.replaceAll('-', ' ')}` : name;
 }
 
 function webglAvailable(): boolean {
@@ -51,64 +41,168 @@ function webglAvailable(): boolean {
   return canvas.getContext('webgl2') !== null || canvas.getContext('webgl') !== null;
 }
 
+/** Art-review mode (?review=1): cycle through every candidate hull sprite. */
+function reviewHulls(registry: AssetRegistry): string[] {
+  const entries = Object.entries(registry.sprites);
+  const withLoadout = new Set(entries.filter(([id]) => id.startsWith('ship.')).map(([, s]) => s.hull));
+  return entries.filter(([id, s]) => s.hull !== undefined && (id.startsWith('ship.') || !withLoadout.has(id))).map(([id]) => id).sort();
+}
+
 async function boot(): Promise<void> {
-  let paused = false;
+  const reviewMode = new URLSearchParams(location.search).get('review') === '1';
   let mirrored = loadMirrorSetting();
-  let cycleHull: () => void = () => undefined;
-  const surface = document.getElementById('surface')!;
-  const input = new DomInput(surface, mirrored);
-  const hud = new Hud(
-    {
-      onPauseChange: (p) => {
-        paused = p;
-        input.cancelAll();
-      },
-      onNextHull: () => cycleHull(),
-      onMirrorChange: (m) => {
-        mirrored = m;
-        input.setMirrored(m);
-        saveMirrorSetting(m);
-      },
-    },
-    mirrored,
-  );
+  let menuPaused = false;
+  let saveNote = 'Not saved yet.';
+  let reviewIndex = -1;
 
   if (!webglAvailable()) {
-    hud.showFatal('BELTBORN needs WebGL, which this browser or device does not provide.');
+    el('fatal').textContent = 'BELTBORN needs WebGL, which this browser or device does not provide.';
+    el('fatal').hidden = false;
     return;
   }
 
+  const content = bundledContent();
   const response = await fetch('assets/registry.json');
   if (!response.ok) throw new Error(`could not load asset registry (${response.status})`);
   const registry = (await response.json()) as AssetRegistry;
   if (registry.registryVersion !== 1) throw new Error('unsupported asset registry version');
+  const hulls = reviewHulls(registry);
 
-  const simulation = new Simulation(M0_SECTOR_SEED);
-  const hulls = listFlyable(registry);
-  if (hulls.length === 0) throw new Error('asset registry contains no flyable hull');
-  let hullIndex = Math.max(0, hulls.indexOf('ship.kestrel.standard'));
-  const applyHull = (): void => {
-    const id = hulls[hullIndex]!;
-    const meta = registry.sprites[id]!;
-    simulation.setShipCollisionRadius(meta.collisionRadius ?? 14);
-    hud.setHullLabel(describeHull(id, meta.manufacturer), hullIndex + 1, hulls.length);
+  const saves = new SaveService(new IndexedDbSaveStore(), content, () => Date.now());
+  let loadProblems: readonly string[] = [];
+  let loaded = null;
+  try {
+    const report = await saves.load();
+    loaded = report.save;
+    loadProblems = report.problems;
+  } catch (error) {
+    loadProblems = [`saves unavailable: ${String(error)}`];
+  }
+  const game = new Game(content, loaded?.state, `s${Date.now().toString(36)}`);
+  if (loaded) saveNote = 'Continued from your last save.';
+
+  let saving = false;
+  let lastSavedTick = game.state.tick;
+  const save = (): void => {
+    if (reviewMode) return;
+    saving = true;
+    lastSavedTick = game.state.tick;
+    void saves.save(game.state).then((okay) => {
+      saving = false;
+      saveNote = okay ? `Saved at ${new Date().toLocaleTimeString()}.` : 'Could not save: storage is unavailable or full. Progress is kept while the game stays open.';
+      document.body.dataset['saved'] = okay ? String(game.state.revision) : 'failed';
+      if (!okay) hud.showToast('Could not save');
+    });
   };
-  applyHull();
-  const view = fitView(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
 
+  const input = new DomInput(el('surface'), el('btn-brake'), mirrored);
+  const doAction = (): void => {
+    const target = selectTarget(content, game.state);
+    const action = target?.action;
+    if (!target || !action || action.kind === 'none') return;
+    const result =
+      action.kind === 'mine' ? game.dispatch({ type: 'StartMining' })
+      : action.kind === 'stop' ? game.dispatch({ type: 'StopMining' })
+      : action.kind === 'dock' ? game.dispatch({ type: 'Dock', station: target.id })
+      : game.dispatch({ type: 'Talk', contact: target.id });
+    if (!result.ok) hud.showToast(result.detail);
+  };
+  const hud = new Hud(
+    {
+      onAction: doAction,
+      onMenu: () => {
+        menuPaused = true;
+        input.cancelAll();
+        panels.openMenu();
+      },
+      onNextHull: () => {
+        reviewIndex = (reviewIndex + 1) % hulls.length;
+        hud.showToast(hulls[reviewIndex]!);
+      },
+    },
+    reviewMode,
+  );
+  hud.setMirrored(mirrored);
+
+  const panels = new Panels(
+    game,
+    {
+      isMirrored: () => mirrored,
+      toggleMirror: () => {
+        mirrored = !mirrored;
+        input.setMirrored(mirrored);
+        hud.setMirrored(mirrored);
+        saveMirrorSetting(mirrored);
+      },
+      newGame: () => {
+        game.reset(createNewGame(content));
+        scene.resync();
+        save();
+      },
+      saveStatus: () => (reviewMode ? 'Art review mode: saving is off.' : saveNote),
+      onClose: () => {
+        menuPaused = false;
+      },
+    },
+    (text) => hud.showToast(text),
+  );
+
+  const reasons: Record<string, string> = { 'cargo-full': 'Cargo full — sell at Dock Nine', 'out-of-range': 'Out of range — mining stopped', depleted: 'Rock mined out', 'no-tool': 'No mining tool fitted' };
+  game.subscribe((events) => {
+    let panelChange = false;
+    let mustSave = false;
+    for (const e of events) {
+      if (SAVE_ON.has(e.type)) mustSave = true;
+      if (e.type === 'Docked' || e.type === 'Undocked' || e.type === 'DialogueOpened' || e.type === 'DialogueClosed' || e.type === 'ChoiceResolved') panelChange = true;
+      if (e.type === 'MiningStopped' && reasons[e.reason]) hud.showToast(reasons[e.reason]!);
+      if (e.type === 'Sold') hud.showToast(`Sold ${e.units} for ${e.credits} Cr`);
+      if (e.type === 'ModuleInstalled') hud.showToast(`${content.modules.get(e.module)!.name} fitted`);
+    }
+    if (panelChange) {
+      input.cancelAll();
+      panels.sync();
+    }
+    if (mustSave) save();
+  });
+
+  // Read-only state probe for the browser play-through script. Off unless asked for; it cannot change anything.
+  if (new URLSearchParams(location.search).get('e2e') === '1') {
+    (window as unknown as { beltbornState: () => unknown }).beltbornState = () => game.state;
+  }
+
+  const view = fitView(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
+  const isPaused = (): boolean => menuPaused || document.hidden;
   const scene = new FlightScene({
-    simulation,
+    game,
     registry,
-    initialShip: hulls[hullIndex]!,
-    readInput: () => (paused ? NO_INPUT : input.read()),
-    isPaused: () => paused,
-    onFrame: ({ speed }) => hud.update(input.stick, input.braking, speed),
+    readInput: () => (panels.isOpen ? NO_INPUT : input.read()),
+    isPaused,
+    reviewSprite: () => (reviewIndex >= 0 ? hulls[reviewIndex]! : null),
+    onFrame: () => {
+      if (!panels.isOpen) {
+        for (const tap of input.takeTaps()) {
+          const world = scene.screenToWorld(tap.x, tap.y);
+          const picked = pickEntity(content, game.state, world.x, world.y, 14);
+          if (picked !== game.state.target) game.dispatch({ type: 'SelectTarget', target: picked });
+        }
+        if (input.takeActionRequest()) doAction();
+      } else {
+        input.takeTaps();
+        input.takeActionRequest();
+      }
+      hud.setFlightVisible(panels.kind === 'none' || panels.kind === 'menu');
+      hud.update(selectHud(content, game.state), selectTarget(content, game.state), input.stick, input.braking);
+      document.body.dataset['tutorial'] = content.tutorialSteps[game.state.tutorial.step]!.id;
+      if (!saving && game.state.tick - lastSavedTick >= AUTOSAVE_TICKS) save();
+    },
     onReady: () => {
+      panels.sync();
+      if (loadProblems.length > 0) hud.showToast(loaded ? 'A damaged save was skipped; older save loaded' : 'Saved game could not be read; starting fresh');
       document.body.dataset['ready'] = 'true';
     },
   });
 
-  const game = new Phaser.Game({
+  const phaser = new Phaser.Game({
     type: Phaser.WEBGL,
     parent: 'game',
     width: view.width,
@@ -124,27 +218,32 @@ async function boot(): Promise<void> {
     scene,
   });
 
-  cycleHull = (): void => {
-    hullIndex = (hullIndex + 1) % hulls.length;
-    applyHull();
-    scene.setShip(hulls[hullIndex]!);
-  };
-
   const applyFit = (): void => {
     const fit = fitView(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
-    game.scale.resize(fit.width, fit.height);
-    game.canvas.style.width = `${fit.cssWidth}px`;
-    game.canvas.style.height = `${fit.cssHeight}px`;
+    phaser.scale.resize(fit.width, fit.height);
+    phaser.canvas.style.width = `${fit.cssWidth}px`;
+    phaser.canvas.style.height = `${fit.cssHeight}px`;
   };
   applyFit();
   window.addEventListener('resize', applyFit);
 
-  // Backgrounding pauses the simulation; the player resumes deliberately.
+  // Backgrounding saves and pauses; the player resumes from the menu deliberately.
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      paused = true;
-      hud.setPaused(true);
+    if (!document.hidden) return;
+    input.cancelAll();
+    save();
+    if (!panels.isOpen) {
+      menuPaused = true;
+      panels.openMenu();
+    }
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.code !== 'Escape') return;
+    if (panels.back()) return;
+    if (!panels.isOpen) {
+      menuPaused = true;
       input.cancelAll();
+      panels.openMenu();
     }
   });
 }

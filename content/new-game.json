@@ -1,0 +1,7 @@
+{
+  "contentVersion": "0.2.0",
+  "credits": 900,
+  "sector": "sector.anchor.dock-nine",
+  "hull": "hull.union.kestrel",
+  "fit": { "mining-1": "module.mining.laser-mk1" }
+}

@@ -2,7 +2,7 @@
 
 All art below is **candidate**. Nothing is approved until the owner says so here. Scores use the masterplan §08.6 rubric (1–5 for silhouette, palette/material, craft, scale readability, integration); they need a human reviewer and are intentionally blank.
 
-Sheet: [`art/review/m0-candidates.png`](../../art/review/m0-candidates.png) (1x, 2x, 4x on the game backdrop). In-game: [`docs/testing/evidence/m0/`](../testing/evidence/m0/). Regenerate with `npm run art:review`.
+Sheet: [`art/review/m0-candidates.png`](../../art/review/m0-candidates.png) (1x, 2x, 4x on the game backdrop). In-game: [`docs/testing/evidence/m1/`](../testing/evidence/m1/). Regenerate with `npm run art:review`.
 
 | Asset | Size | State | Automated gates | Owner decision |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@ Sheet: [`art/review/m0-candidates.png`](../../art/review/m0-candidates.png) (1x,
 
 - Kestrel: the split-nose forks, square ochre core and outriggers read at 1x and the front is unambiguous. The core is fairly symmetrical and "tidy"; it could use an asymmetric detail (antenna, patched plate) to feel inherited and worn.
 - Kits change the silhouette (second cutter) and the centre read (crates vs teal tank), but the two loadouts are still close at 1x.
-- Rotation: at non-cardinal headings the runtime nearest-neighbour rotation roughens edges (see `phone-844x390-thrust.png`). A cached 32-heading atlas should be compared before approving any hull.
+- Rotation: at non-cardinal headings the runtime nearest-neighbour rotation roughens edges (visible in any diagonal-flight screenshot). A cached 32-heading atlas should be compared before approving any hull.
 - Asteroids: faceting and craters read well at 4x; the small rock is close to a blob at 1x.
 - Background: ring giant is the focal point, up and right of the action; the dust band is deliberately faint. The 256 px star tiles may show repetition on a 640-wide view.
 
@@ -52,3 +52,14 @@ Line-up: [`art/review/fleet-candidates.png`](../../art/review/fleet-candidates.p
 | `hull.meridian.reliquary` | Meridian Legacy (ancient) | 74×88 | interlocked rings and floating shards | core is a sparkle, not a monolith | pending |
 
 Cross-fleet notes: silhouettes are distinguishable in pure black, which was the goal. Value range varies a lot (Wasp and Murmur are near the backdrop; Needle and Reliquary are near white) — worth checking on a real phone in daylight. Thin features (ribbons, antlers, quills) will suffer most from runtime rotation. None of the new hulls has snap-on kits yet; only Union Works does.
+
+## M1 additions (2026-11-27)
+
+| Asset | Size | State | Owner decision |
+|---|---|---|---|
+| `station.union.dock-nine` (wheel station) | 96×96 | candidate | pending |
+| `asteroid.ferrite.*`, `asteroid.silicate.*`, `asteroid.ice.*` | 22 / 38 / 62 | candidate — ore type reads from rock colour and seam | pending |
+| `ship.kestrel.base` (no rack) | 40×48 | candidate | pending |
+| Dialogue portrait | — | **missing**: marked placeholder frame in game | needs approved source |
+
+Author's notes: the station is a clean wheel but generic for Union Works (no cargo arms, no clutter); worked rocks only darken in three steps rather than showing chips and cracks.

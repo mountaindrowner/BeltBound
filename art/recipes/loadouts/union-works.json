@@ -1,15 +1,46 @@
 {
-  "note": "M0 art-compiler loadouts (visual composites only). Gameplay slot data arrives with fitting in M1-05.",
+  "note": "Union Works composites. ship.kestrel.base and .standard are what the game shows (rack fitted or not); .bore is an art-compiler sample.",
   "loadouts": [
+    {
+      "id": "ship.kestrel.base",
+      "hull": "hull.union.kestrel",
+      "description": "Kestrel as inherited: one cutting laser, twin thrusters, empty utility bay.",
+      "mounts": [
+        {
+          "anchor": "engine-left",
+          "kit": "kit.union.thruster-s"
+        },
+        {
+          "anchor": "engine-right",
+          "kit": "kit.union.thruster-s"
+        },
+        {
+          "anchor": "tool-left",
+          "kit": "kit.union.cutter-laser"
+        }
+      ]
+    },
     {
       "id": "ship.kestrel.standard",
       "hull": "hull.union.kestrel",
-      "description": "Inherited survey-miner: one cutting laser, cargo rack, twin thrusters.",
+      "description": "Kestrel with the bolt-on cargo rack in the utility bay.",
       "mounts": [
-        { "anchor": "engine-left", "kit": "kit.union.thruster-s" },
-        { "anchor": "engine-right", "kit": "kit.union.thruster-s" },
-        { "anchor": "tool-left", "kit": "kit.union.cutter-laser" },
-        { "anchor": "utility-center", "kit": "kit.union.cargo-rack" }
+        {
+          "anchor": "engine-left",
+          "kit": "kit.union.thruster-s"
+        },
+        {
+          "anchor": "engine-right",
+          "kit": "kit.union.thruster-s"
+        },
+        {
+          "anchor": "tool-left",
+          "kit": "kit.union.cutter-laser"
+        },
+        {
+          "anchor": "utility-center",
+          "kit": "kit.union.cargo-rack"
+        }
       ]
     },
     {
@@ -17,11 +48,26 @@
       "hull": "hull.union.kestrel",
       "description": "Bore fit: twin cutting lasers fed by a coolant tank in place of the cargo rack.",
       "mounts": [
-        { "anchor": "engine-left", "kit": "kit.union.thruster-s" },
-        { "anchor": "engine-right", "kit": "kit.union.thruster-s" },
-        { "anchor": "tool-left", "kit": "kit.union.cutter-laser" },
-        { "anchor": "tool-right", "kit": "kit.union.cutter-laser" },
-        { "anchor": "utility-center", "kit": "kit.union.coolant-tank" }
+        {
+          "anchor": "engine-left",
+          "kit": "kit.union.thruster-s"
+        },
+        {
+          "anchor": "engine-right",
+          "kit": "kit.union.thruster-s"
+        },
+        {
+          "anchor": "tool-left",
+          "kit": "kit.union.cutter-laser"
+        },
+        {
+          "anchor": "tool-right",
+          "kit": "kit.union.cutter-laser"
+        },
+        {
+          "anchor": "utility-center",
+          "kit": "kit.union.coolant-tank"
+        }
       ]
     }
   ]

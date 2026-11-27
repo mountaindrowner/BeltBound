@@ -1,6 +1,6 @@
 {
   "id": "palette.beltborn.provisional",
-  "version": 2,
+  "version": 3,
   "status": "provisional",
   "note": "Ramps from masterplan \u00a707.3 plus belt-rock and exhaust (M0) and per-culture ramps added for the species design languages (see art/style/design-languages.md). All provisional until an owner-approved golden board.",
   "ramps": {
@@ -12,6 +12,8 @@
     "hazard-red": ["#512636", "#883A47", "#C35454", "#EF8269", "#FFD6A8"],
     "organic-green": ["#253C35", "#41634A", "#6D9257", "#A8C56A", "#E2E7A0"],
     "belt-rock": ["#2A2530", "#463B44", "#6A5650", "#927862", "#BFA583"],
+    "ice-rock": ["#1E3A4C", "#3A6A82", "#6BA3B8", "#A9D6E0", "#E6F8FA"],
+    "silicate-rock": ["#2C2F3A", "#4A5060", "#727A88", "#A0A8B0", "#D2D6D4"],
     "exhaust": ["#B5532E", "#F08A3C", "#FFD27A", "#FFF6D8"],
     "vela-alloy": ["#3A4658", "#6F8096", "#A9B8C6", "#DCE5EA", "#FFFFFF"],
     "helix-gunmetal": ["#14171F", "#262B38", "#3C4354", "#5B6478", "#8690A3"],

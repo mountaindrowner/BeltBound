@@ -1,35 +1,60 @@
 /**
  * npm run qa:capture   (requires a prior `npm run build`)
  *
- * Serves the production build with `vite preview`, drives it with real
- * pointer/touch events in headless Chromium at landscape phone and desktop
- * viewports, checks that input moves the ship and that nothing errors, and
- * saves evidence screenshots to docs/testing/evidence/m0/.
+ * Browser play-through of the production build in headless Chromium at a
+ * landscape phone viewport, using real touch events only: fly, tap-select,
+ * mine, dock, sell, buy and fit a module, undock, talk, choose — then reload
+ * and confirm the save restored everything. Screenshots go to
+ * docs/testing/evidence/m1/. A second pass flies every candidate hull in
+ * art-review mode (captures in artifacts/qa/hulls/, ignored).
  *
+ * The script reads state through a read-only probe (?e2e=1) to know where to
+ * steer; every change to the game goes through the same touches a player uses.
  * Browser emulation is not device verification (masterplan §16.1).
  */
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { chromium, type Page } from 'playwright';
+import { chromium, type BrowserContext, type CDPSession, type Page } from 'playwright';
 
 const ROOT = resolve(import.meta.dirname, '../..');
-const OUT = join(ROOT, 'docs/testing/evidence/m0');
-const URL = 'http://127.0.0.1:4173/';
+const OUT = join(ROOT, 'docs/testing/evidence/m1');
+const BASE = 'http://127.0.0.1:4173/';
+const VIEW = { width: 844, height: 390 };
+const STICK = { x: 150, y: 285 };
 
 if (!existsSync(join(ROOT, 'dist/index.html'))) {
   console.error('dist/ is missing; run `npm run build` first');
   process.exit(1);
 }
 mkdirSync(OUT, { recursive: true });
+mkdirSync(join(ROOT, 'artifacts/qa/hulls'), { recursive: true });
 
 const server = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview'], { cwd: ROOT, stdio: 'ignore' });
 const failures: string[] = [];
+const log: string[] = [];
+const check = (condition: boolean, message: string): void => {
+  if (!condition) failures.push(message);
+};
+
+interface Probe {
+  ship: { x: number; y: number; vx: number; vy: number };
+  credits: number;
+  cargo: Record<string, number>;
+  target: string | null;
+  dockedAt: string | null;
+  tick: number;
+  fit: Record<string, string>;
+  modules: Record<string, string>;
+  tutorial: { step: number };
+  flags: Record<string, true>;
+  asteroids: { id: string; x: number; y: number; radius: number; remaining: number }[];
+}
 
 async function waitForServer(): Promise<void> {
   for (let i = 0; i < 50; i++) {
     try {
-      if ((await fetch(URL)).ok) return;
+      if ((await fetch(BASE)).ok) return;
     } catch {
       // not up yet
     }
@@ -38,112 +63,241 @@ async function waitForServer(): Promise<void> {
   throw new Error('vite preview did not start');
 }
 
-async function speed(page: Page): Promise<number> {
-  return Number((await page.locator('#readout').textContent())?.replace(/\D/g, '') ?? '0');
+class Player {
+  private readonly page: Page;
+  private readonly cdp: CDPSession;
+  private nextId = 1;
+
+  constructor(page: Page, cdp: CDPSession) {
+    this.page = page;
+    this.cdp = cdp;
+  }
+
+  state(): Promise<Probe> {
+    return this.page.evaluate(() => (window as unknown as { beltbornState: () => unknown }).beltbornState()) as Promise<Probe>;
+  }
+
+  private touch(type: 'touchStart' | 'touchMove' | 'touchEnd', points: { x: number; y: number; id: number }[]): Promise<unknown> {
+    return this.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+  }
+
+  /** Where a world point currently is on screen, in CSS pixels. */
+  async screenOf(wx: number, wy: number): Promise<{ x: number; y: number }> {
+    const s = await this.state();
+    const rect = await this.page.locator('#game canvas').evaluate((c: HTMLCanvasElement) => {
+      const r = c.getBoundingClientRect();
+      return { left: r.left, top: r.top, width: r.width, height: r.height, lw: c.width, lh: c.height };
+    });
+    const scale = rect.width / rect.lw;
+    return { x: rect.left + rect.width / 2 + (wx - Math.round(s.ship.x)) * scale, y: rect.top + rect.height / 2 + (wy - Math.round(s.ship.y)) * scale };
+  }
+
+  /** A quick still touch on the play surface, as a finger tap. */
+  async tapWorld(wx: number, wy: number): Promise<void> {
+    const p = await this.screenOf(wx, wy);
+    check(p.x > 0 && p.y > 50 && p.x < VIEW.width && p.y < VIEW.height, `tap target off screen at ${Math.round(p.x)},${Math.round(p.y)}`);
+    const id = this.nextId++;
+    await this.touch('touchStart', [{ ...p, id }]);
+    await this.page.waitForTimeout(60);
+    await this.touch('touchEnd', []);
+    await this.page.waitForTimeout(120);
+  }
+
+  /** Steer with the thumbstick until within `distance` of a world point, then hold BRAKE to a stop. */
+  async flyTo(wx: number, wy: number, distance: number): Promise<void> {
+    const id = this.nextId++;
+    await this.touch('touchStart', [{ ...STICK, id }]);
+    let arrived = false;
+    for (let i = 0; i < 400; i++) {
+      const s = await this.state();
+      const dx = wx - s.ship.x;
+      const dy = wy - s.ship.y;
+      const d = Math.hypot(dx, dy);
+      const speed = Math.hypot(s.ship.vx, s.ship.vy);
+      if (d - distance < (speed * speed) / (2 * 200) + 12) {
+        arrived = true;
+        break;
+      }
+      await this.touch('touchMove', [{ x: STICK.x + (dx / d) * 42, y: STICK.y + (dy / d) * 42, id }]);
+      await this.page.waitForTimeout(50);
+    }
+    await this.touch('touchEnd', []);
+    check(arrived, `never arrived near ${wx},${wy}`);
+    const brake = await this.page.locator('#btn-brake').boundingBox();
+    const bid = this.nextId++;
+    await this.touch('touchStart', [{ x: brake!.x + brake!.width / 2, y: brake!.y + brake!.height / 2, id: bid }]);
+    await this.page.waitForFunction(() => {
+      const s = (window as unknown as { beltbornState: () => { ship: { vx: number; vy: number } } }).beltbornState();
+      return Math.hypot(s.ship.vx, s.ship.vy) === 0;
+    }, undefined, { timeout: 8000 });
+    await this.touch('touchEnd', []);
+  }
+
+  async shot(name: string): Promise<void> {
+    await this.page.screenshot({ path: join(OUT, name) });
+  }
 }
 
-async function waitForSpeed(page: Page, predicate: 'moving' | 'stopped'): Promise<void> {
-  await page.waitForFunction(
-    (want) => {
-      const v = Number(document.getElementById('readout')?.textContent?.replace(/\D/g, '') ?? '0');
-      return want === 'moving' ? v >= 60 : v === 0;
-    },
-    predicate,
-    { timeout: 15_000 },
-  );
+async function open(context: BrowserContext, query: string): Promise<{ page: Page; player: Player; errors: string[] }> {
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  await page.goto(BASE + query);
+  await page.waitForSelector('body[data-ready="true"]', { timeout: 20_000 });
+  return { page, player: new Player(page, await context.newCDPSession(page)), errors };
 }
 
+const started = Date.now();
 try {
   await waitForServer();
   const browser = await chromium.launch();
+  const context = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
 
-  // --- Landscape phone, touch, DPR 3 ---
+  // ---------- The five-minute loop, touch only ----------
   {
-    const context = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
-    const page = await context.newPage();
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (m) => {
-      if (m.type() === 'error') errors.push(m.text());
-    });
-    await page.goto(URL);
-    await page.waitForSelector('body[data-ready="true"]', { timeout: 20_000 });
+    const { page, player, errors } = await open(context, '?e2e=1');
+    const tutorial = (): Promise<string | undefined> => page.evaluate(() => document.body.dataset['tutorial']);
     const canvas = await page.locator('#game canvas').evaluate((c: HTMLCanvasElement) => ({ w: c.width, h: c.height, cssH: c.getBoundingClientRect().height, dpr: devicePixelRatio }));
-    const perPixel = (canvas.cssH * canvas.dpr) / canvas.h;
-    if (canvas.h !== 270 || !Number.isInteger(perPixel)) failures.push(`phone: logical ${canvas.w}x${canvas.h}, ${perPixel} device px per logical px (expected integer)`);
-    console.log(`phone canvas ${canvas.w}x${canvas.h} logical, ${perPixel} device px per logical px`);
-    await page.screenshot({ path: join(OUT, 'phone-844x390-idle.png') });
+    check(canvas.h === 270 && Number.isInteger((canvas.cssH * canvas.dpr) / canvas.h), 'canvas is not on an integer device-pixel grid');
 
-    const cdp = await context.newCDPSession(page);
-    const touch = (type: string, points: { x: number; y: number; id: number }[]): Promise<unknown> =>
-      cdp.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints: points });
-    // Thumb down on the left, push up-right: ship should turn and accelerate.
-    await touch('touchStart', [{ x: 150, y: 280, id: 1 }]);
-    await touch('touchMove', [{ x: 185, y: 245, id: 1 }]);
-    await waitForSpeed(page, 'moving');
-    await page.screenshot({ path: join(OUT, 'phone-844x390-thrust.png') });
-    // Second finger on the right brakes while the first is still held (multitouch).
-    await touch('touchMove', [{ x: 150, y: 280, id: 1 }]);
-    await touch('touchStart', [{ x: 150, y: 280, id: 1 }, { x: 700, y: 300, id: 2 }]);
-    await waitForSpeed(page, 'stopped');
-    await touch('touchEnd', []);
-    // touchcancel mid-thrust must not leave the ship thrusting.
-    await touch('touchStart', [{ x: 150, y: 280, id: 3 }]);
-    await touch('touchMove', [{ x: 150, y: 236, id: 3 }]);
-    await waitForSpeed(page, 'moving');
-    await touch('touchCancel', []);
-    // The HUD reflects input on the next rendered frame.
-    await page.waitForSelector('#stick-base', { state: 'hidden', timeout: 2000 }).catch(() => failures.push('phone: stick still active after touchcancel'));
-    await waitForSpeed(page, 'stopped');
-    // Pause via the HUD button: must not steer, and must freeze the simulation.
+    let s = await player.state();
+    check(s.credits === 900 && (await tutorial()) === 'move', 'new game should start at 900 Cr on the "move" step');
+    await player.shot('01-start.png');
+
+    const rock = s.asteroids[0]!;
+    await player.tapWorld(rock.x, rock.y);
+    s = await player.state();
+    check(s.target === rock.id, 'tapping the first asteroid did not select it');
+    check(await page.locator('#btn-action').isDisabled(), 'MINE should be disabled out of range');
+    await player.shot('02-selected-out-of-range.png');
+
+    await player.flyTo(rock.x, rock.y, rock.radius + 45);
+    check((await tutorial()) === 'mine', `expected tutorial "mine", got ${await tutorial()}`);
+    await page.locator('#btn-action').tap();
+    await page.waitForFunction(() => Number(document.body.dataset['cargo']) >= 6, undefined, { timeout: 10_000 });
+    await player.shot('03-mining.png');
+    await page.waitForFunction(() => Number(document.body.dataset['cargo']) >= 14, undefined, { timeout: 15_000 });
+    s = await player.state();
+    const mined = Object.values(s.cargo).reduce((a, b) => a + b, 0);
+    check(mined + s.asteroids[0]!.remaining === rock.remaining, 'ore was not conserved between rock and hold');
+    check((await tutorial()) === 'dock', `expected tutorial "dock", got ${await tutorial()}`);
+
+    // Dock Nine: tap it, fly in, DOCK.
+    await player.tapWorld(0, -40);
+    s = await player.state();
+    check(s.target === 'station.anchor.dock-nine', 'tapping Dock Nine did not select it');
+    await player.flyTo(0, -40, 100);
+    await page.locator('#btn-action').tap();
+    await page.waitForSelector('#btn-sell-all');
+    s = await player.state();
+    const held = Object.values(s.cargo).reduce((a, b) => a + b, 0);
+    log.push(`mined and hauled ${held} units`);
+    await player.shot('04-docked-trade.png');
+    const label = (await page.locator('#btn-sell-all').textContent()) ?? '';
+    const quoted = Number(label.match(/for ([\d,]+) Cr/)?.[1]?.replace(/,/g, ''));
+    await page.locator('#btn-sell-all').tap();
+    await page.waitForFunction(() => Number(document.body.dataset['cargo']) === 0);
+    s = await player.state();
+    check(s.credits === 900 + quoted, `credits ${s.credits} do not equal 900 + quoted ${quoted}`);
+    check(await page.locator('#btn-sell-all').isDisabled(), 'sell-all should be disabled with an empty hold');
+    log.push(`sold for ${quoted} Cr (quote shown on the button matched the ledger)`);
+
+    await page.locator('#tab-workshop').tap();
+    await player.shot('05-workshop.png');
+    await page.locator('button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]').tap();
+    await page.waitForFunction(() => document.body.dataset['tutorial'] === 'talk');
+    s = await player.state();
+    check(s.credits === 900 + quoted - 450, 'cargo rack should cost exactly 450 Cr');
+    check(Object.values(s.modules).filter((m) => m === 'module.utility.cargo-rack').length === 1, 'exactly one cargo rack should be owned');
+    check(((await page.locator('#ship-stats').textContent()) ?? '').includes('Cargo 70'), 'workshop should show cargo 70 after fitting the rack');
+    await player.shot('06-rack-fitted.png');
+
+    await page.locator('#btn-undock').tap();
+    await page.waitForSelector('#panel', { state: 'hidden' });
+    await page.waitForTimeout(300);
+    check(((await page.locator('#cargo').textContent()) ?? '').includes('/70'), 'HUD should show a 70-unit hold');
+    await player.shot('07-undocked-with-rack.png');
+
+    // Brrk: tap, fly, TALK, answer.
+    await player.flyTo(-120, 110, 30);
+    await player.tapWorld(-230, 150);
+    s = await player.state();
+    check(s.target === 'contact.brrk-of-seven', 'tapping Brrk did not select the contact');
+    await player.flyTo(-230, 150, 70);
+    await page.locator('#btn-action').tap();
+    await page.waitForSelector('button[data-choice="help-free"]');
+    await player.shot('08-first-contact.png');
+    const tickBefore = (await player.state()).tick;
+    await page.waitForTimeout(400);
+    check((await player.state()).tick === tickBefore, 'the world should be paused during a conversation');
+    await page.locator('button[data-choice="help-free"]').tap();
+    await page.locator('button[data-choice="next"]').tap();
+    await page.locator('button[data-choice="lead-mining"]').tap();
+    await page.waitForSelector('#panel', { state: 'hidden' });
+    s = await player.state();
+    check(s.credits === 900 + quoted - 450 + 150, 'Brrk deposit should add exactly 150 Cr');
+    check((await tutorial()) === 'free', `tutorial should be finished, got ${await tutorial()}`);
+    await player.shot('09-free-flight.png');
+    const loopSeconds = Math.round(s.tick / 30);
+    log.push(`loop finished in ${loopSeconds} s of game time (scripted pilot, not a human)`);
+
+    // Save, kill the page, reopen: everything must come back exactly once.
     await page.locator('#btn-pause').tap();
-    if (!(await page.locator('#pause-panel').isVisible())) failures.push('phone: pause panel not shown');
-    if ((await speed(page)) !== 0) failures.push('phone: tapping a HUD button moved the ship');
-    await page.screenshot({ path: join(OUT, 'phone-844x390-paused.png') });
-    await page.locator('#btn-resume').tap();
+    await page.waitForSelector('#btn-resume');
+    await player.shot('10-menu.png');
+    await page.waitForFunction(() => document.body.dataset['saved'] !== undefined && document.body.dataset['saved'] !== 'failed');
+    const before = await player.state();
+    await page.close();
+    const again = await open(context, '?e2e=1');
+    const after = await again.player.state();
+    check(after.credits === before.credits, `credits after reload ${after.credits} != ${before.credits}`);
+    check(JSON.stringify(after.fit) === JSON.stringify(before.fit) && JSON.stringify(after.modules) === JSON.stringify(before.modules), 'fit or owned modules changed across reload');
+    check(after.tutorial.step === before.tutorial.step && after.flags['brrk.helped-free'] === true, 'story progress lost across reload');
+    check(after.asteroids[0]!.remaining === before.asteroids[0]!.remaining, 'asteroid yield changed across reload');
+    check(((await again.page.locator('#cargo').textContent()) ?? '').includes('/70'), 'reloaded HUD should still show a 70-unit hold');
+    await again.player.shot('11-after-reload.png');
+    log.push('reload restored credits, fit, story flags and asteroid yields');
 
-    // Art review: fly every candidate hull in turn and capture each at phone scale.
-    const total = Number((await page.locator('#hull-label').textContent())?.match(/\/(\d+)/)?.[1] ?? '0');
-    if (total < 1) failures.push('phone: hull label missing');
-    for (let i = 0; i < total; i++) {
-      const labelText = (await page.locator('#hull-label').textContent()) ?? '';
-      const slug = labelText.split('·')[0]!.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      await touch('touchStart', [{ x: 150, y: 280, id: 10 + i }]);
-      await touch('touchMove', [{ x: 150 + (i % 2 === 0 ? 30 : -30), y: 245, id: 10 + i }]);
-      await waitForSpeed(page, 'moving');
-      await page.screenshot({ path: join(ROOT, 'artifacts/qa/hulls', `${String(i + 1).padStart(2, '0')}-${slug}.png`), clip: { x: 272, y: 45, width: 300, height: 300 } });
-      await touch('touchEnd', []);
-      await page.locator('#btn-hull').tap();
-    }
-    if (errors.length) failures.push(`phone console errors: ${errors.join(' | ')}`);
-    await context.close();
+    // Lifecycle: a hidden tab pauses and a HUD button never steers.
+    const t0 = (await again.player.state()).ship;
+    await again.page.locator('#btn-pause').tap();
+    await again.page.waitForTimeout(300);
+    const t1 = (await again.player.state()).ship;
+    check(t0.x === t1.x && t0.y === t1.y, 'opening the menu moved the ship');
+    check([...errors, ...again.errors].length === 0, `console errors: ${[...errors, ...again.errors].join(' | ')}`);
+    await again.page.close();
   }
 
-  // --- Desktop, keyboard ---
+  // ---------- Art review: fly every candidate hull ----------
   {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
-    const page = await context.newPage();
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto(URL);
-    await page.waitForSelector('body[data-ready="true"]', { timeout: 20_000 });
-    await page.keyboard.down('KeyD');
-    await waitForSpeed(page, 'moving');
-    await page.waitForTimeout(1500);
-    await page.screenshot({ path: join(OUT, 'desktop-1280x720-flight.png') });
-    await page.keyboard.up('KeyD');
-    await page.keyboard.down('Space');
-    await waitForSpeed(page, 'stopped');
-    await page.keyboard.up('Space');
-    // Window blur while thrusting must clear held keys.
-    await page.keyboard.down('KeyW');
-    await waitForSpeed(page, 'moving');
-    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
-    await waitForSpeed(page, 'stopped');
-    if (errors.length) failures.push(`desktop errors: ${errors.join(' | ')}`);
-    await context.close();
+    const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+    const { page, player, errors } = await open(fresh, '?e2e=1&review=1');
+    const cdp = await fresh.newCDPSession(page);
+    let count = 0;
+    const seen = new Set<string>();
+    for (let i = 0; i < 40; i++) {
+      await page.locator('#btn-hull').tap();
+      const name = ((await page.locator('#toast').textContent()) ?? '').trim();
+      if (seen.has(name)) break;
+      seen.add(name);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...STICK, id: 500 + i }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: STICK.x + (i % 2 ? 30 : -30), y: STICK.y - 30, id: 500 + i }] });
+      await page.waitForTimeout(700);
+      await page.screenshot({ path: join(ROOT, 'artifacts/qa/hulls', `${String(i + 1).padStart(2, '0')}-${name.replace(/[^a-z0-9]+/g, '-')}.png`), clip: { x: 272, y: 45, width: 300, height: 300 } });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      count++;
+    }
+    void player;
+    check(count >= 16, `expected at least 16 review hulls, flew ${count}`);
+    check(errors.length === 0, `review-mode console errors: ${errors.join(' | ')}`);
+    log.push(`art review: flew ${count} candidate hull sprites`);
+    await fresh.close();
   }
 
+  await context.close();
   await browser.close();
 } catch (error) {
   failures.push(String(error));
@@ -151,8 +305,9 @@ try {
   server.kill();
 }
 
+for (const line of log) console.log(`  ${line}`);
 if (failures.length > 0) {
-  console.error(`qa:capture FAILED:\n  ${failures.join('\n  ')}`);
+  console.error(`qa:capture FAILED (${Math.round((Date.now() - started) / 1000)} s):\n  ${failures.join('\n  ')}`);
   process.exit(1);
 }
-console.log(`qa:capture ok — screenshots in ${OUT}`);
+console.log(`qa:capture ok in ${Math.round((Date.now() - started) / 1000)} s — screenshots in ${OUT}`);

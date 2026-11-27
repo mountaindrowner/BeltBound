@@ -5,13 +5,14 @@ import type { FlightInput } from '../../domain/flight.ts';
  * feeds it pointer events in CSS pixels; HUD buttons live outside the flight
  * surface and never reach this router, so they cannot steer the ship.
  *
- * One pointer owns the floating thumbstick, one owns the brake zone. Any
- * cancel/blur clears all held state so input can never stick.
+ * One pointer on the stick side owns the floating thumbstick. Any pointer
+ * that goes down and up quickly without travelling is reported as a tap
+ * (world selection). Any cancel/blur clears held state so input never sticks.
  */
 export interface ControlLayout {
   readonly width: number;
   readonly height: number;
-  /** When true the stick is on the right and brake on the left. */
+  /** When true the stick is on the right half instead of the left. */
   readonly mirrored: boolean;
 }
 
@@ -23,17 +24,25 @@ export interface StickView {
   readonly knobY: number;
 }
 
+export interface Tap {
+  readonly x: number;
+  readonly y: number;
+}
+
 export const STICK_RADIUS_CSS = 44;
 export const STICK_DEADZONE = 0.14;
+export const TAP_MAX_TRAVEL_CSS = 10;
+export const TAP_MAX_MS = 350;
 
 export class TouchControls {
   private layout: ControlLayout;
   private stickPointer: number | null = null;
-  private brakePointer: number | null = null;
   private originX = 0;
   private originY = 0;
   private knobX = 0;
   private knobY = 0;
+  private readonly downs = new Map<number, { x: number; y: number; t: number; travelled: boolean }>();
+  private readonly taps: Tap[] = [];
 
   constructor(layout: ControlLayout) {
     this.layout = layout;
@@ -50,18 +59,18 @@ export class TouchControls {
     return this.layout.mirrored ? !left : left;
   }
 
-  pointerDown(id: number, x: number, y: number): void {
-    if (this.isStickSide(x)) {
-      if (this.stickPointer !== null) return;
+  pointerDown(id: number, x: number, y: number, timeMs: number): void {
+    this.downs.set(id, { x, y, t: timeMs, travelled: false });
+    if (this.isStickSide(x) && this.stickPointer === null) {
       this.stickPointer = id;
       this.originX = this.knobX = x;
       this.originY = this.knobY = y;
-    } else if (this.brakePointer === null) {
-      this.brakePointer = id;
     }
   }
 
   pointerMove(id: number, x: number, y: number): void {
+    const down = this.downs.get(id);
+    if (down && Math.hypot(x - down.x, y - down.y) > TAP_MAX_TRAVEL_CSS) down.travelled = true;
     if (id !== this.stickPointer) return;
     const dx = x - this.originX;
     const dy = y - this.originY;
@@ -71,24 +80,33 @@ export class TouchControls {
     this.knobY = this.originY + dy * k;
   }
 
-  /** Handles both pointerup and pointercancel for a single pointer. */
-  pointerEnd(id: number): void {
-    if (id === this.stickPointer) this.stickPointer = null;
-    if (id === this.brakePointer) this.brakePointer = null;
+  /** pointerup: may complete a tap. */
+  pointerUp(id: number, timeMs: number): void {
+    const down = this.downs.get(id);
+    if (down && !down.travelled && timeMs - down.t <= TAP_MAX_MS) this.taps.push({ x: down.x, y: down.y });
+    this.pointerEnd(id);
   }
 
-  /** Blur, visibility loss, orientation change, pause. */
+  /** pointercancel / lost capture: never a tap. */
+  pointerEnd(id: number): void {
+    this.downs.delete(id);
+    if (id === this.stickPointer) this.stickPointer = null;
+  }
+
+  /** Blur, visibility loss, orientation change, pause, panel opening. */
   cancelAll(): void {
     this.stickPointer = null;
-    this.brakePointer = null;
+    this.downs.clear();
+    this.taps.length = 0;
+  }
+
+  /** Taps completed since the last call. */
+  takeTaps(): Tap[] {
+    return this.taps.splice(0, this.taps.length);
   }
 
   get stick(): StickView {
     return { active: this.stickPointer !== null, originX: this.originX, originY: this.originY, knobX: this.knobX, knobY: this.knobY };
-  }
-
-  get braking(): boolean {
-    return this.brakePointer !== null;
   }
 
   read(): FlightInput {
@@ -108,7 +126,7 @@ export class TouchControls {
         y = (y / len) * scaled;
       }
     }
-    return { thrust: { x, y }, brake: this.brakePointer !== null };
+    return { thrust: { x, y }, brake: false };
   }
 }
 

@@ -1,0 +1,77 @@
+import { SIM_HZ } from './clock.ts';
+import { miningBlocker, sectorOf } from './commands.ts';
+import type { Content } from './content-types.ts';
+import { stepShip, type FlightInput } from './flight.ts';
+import { resolveCollisions } from './sector.ts';
+import { cargoUsed, type GameEvent, type GameState } from './state.ts';
+import { flightProfile, shipStats } from './stats.ts';
+import { advanceTutorial } from './tutorial.ts';
+
+/** One unit of ore is extracted each time the accumulator reaches this. */
+const UNIT_THRESHOLD = 1000 * SIM_HZ;
+
+/**
+ * Advance the world by one fixed tick. Pure. Ore quantities move in whole
+ * units through an integer accumulator, never from frame time.
+ */
+export function stepWorld(content: Content, state: GameState, input: FlightInput): { state: GameState; events: GameEvent[] } {
+  const events: GameEvent[] = [];
+  // Conversations pause the world so nothing happens behind the text.
+  if (state.dialogue !== null) return { state, events };
+
+  let next: GameState = { ...state, tick: state.tick + 1 };
+
+  if (next.dockedAt === null) {
+    const sector = sectorOf(content, next);
+    const stats = shipStats(content, next);
+    const hull = content.hulls.get(next.hullId)!;
+    const moved = stepShip(next.ship, input, flightProfile(stats));
+    const obstacles = [
+      ...next.asteroids.filter((a) => a.remaining > 0),
+      ...sector.stations.map((s) => ({ x: s.x, y: s.y, radius: s.collisionRadius })),
+      ...sector.contacts.map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
+    ];
+    next = { ...next, ship: resolveCollisions(moved, hull.collisionRadius, { halfWidth: sector.halfWidth, halfHeight: sector.halfHeight, asteroids: obstacles }) };
+
+    if (next.mining.active) {
+      const blocker = miningBlocker(content, next);
+      if (blocker !== null) {
+        next = { ...next, mining: { active: false, accumulator: 0 } };
+        events.push({ type: 'MiningStopped', reason: blocker === 'no-target' ? 'manual' : blocker });
+      } else {
+        const asteroid = next.asteroids.find((a) => a.id === next.target)!;
+        const hardness = content.resources.get(asteroid.resource)!.hardnessPermille;
+        let accumulator = next.mining.accumulator + Math.floor((stats.miningRateMilli * hardness) / 1000);
+        let extracted = 0;
+        const space = stats.cargoCapacity - cargoUsed(next.cargo);
+        while (accumulator >= UNIT_THRESHOLD && extracted < asteroid.remaining && extracted < space) {
+          accumulator -= UNIT_THRESHOLD;
+          extracted++;
+        }
+        if (extracted > 0) {
+          const remaining = asteroid.remaining - extracted;
+          next = {
+            ...next,
+            asteroids: next.asteroids.map((a) => (a.id === asteroid.id ? { ...a, remaining } : a)),
+            cargo: { ...next.cargo, [asteroid.resource]: (next.cargo[asteroid.resource] ?? 0) + extracted },
+          };
+          events.push({ type: 'OreExtracted', resource: asteroid.resource, units: extracted, asteroid: asteroid.id });
+          if (remaining === 0) {
+            next = { ...next, mining: { active: false, accumulator: 0 }, target: null };
+            events.push({ type: 'MiningStopped', reason: 'depleted' }, { type: 'TargetChanged', target: null });
+          } else if (extracted >= space) {
+            next = { ...next, mining: { active: false, accumulator: 0 } };
+            events.push({ type: 'MiningStopped', reason: 'cargo-full' });
+          } else {
+            next = { ...next, mining: { active: true, accumulator } };
+          }
+        } else {
+          next = { ...next, mining: { active: true, accumulator } };
+        }
+      }
+    }
+  }
+
+  next = advanceTutorial(content, next, events);
+  return { state: next, events };
+}

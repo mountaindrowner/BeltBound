@@ -1,9 +1,15 @@
 {
-  "note": "Seeded belt-rock recipes for the M0 flight spike. Sprite size is independent of the collision radius in src/domain/sector.ts.",
+  "note": "Seeded rock recipes, one family per minable resource so ore type reads from colour and seam. Sprite size is independent of the collision radius in src/domain/sector.ts.",
   "approval": "candidate",
   "asteroids": [
-    { "id": "asteroid.belt-rock.small", "seed": 1101, "size": 22, "vertices": 8, "facets": 6, "craters": 1, "oreFlecks": 1 },
-    { "id": "asteroid.belt-rock.medium", "seed": 2207, "size": 38, "vertices": 10, "facets": 11, "craters": 3, "oreFlecks": 3 },
-    { "id": "asteroid.belt-rock.large", "seed": 3313, "size": 62, "vertices": 12, "facets": 20, "craters": 6, "oreFlecks": 6 }
+    { "id": "asteroid.ferrite.small", "seed": 1101, "size": 22, "vertices": 8, "facets": 6, "craters": 1, "oreFlecks": 1, "ramp": "belt-rock", "fleckRamp": "industrial-ochre" },
+    { "id": "asteroid.ferrite.medium", "seed": 2207, "size": 38, "vertices": 10, "facets": 11, "craters": 3, "oreFlecks": 3, "ramp": "belt-rock", "fleckRamp": "industrial-ochre" },
+    { "id": "asteroid.ferrite.large", "seed": 3313, "size": 62, "vertices": 12, "facets": 20, "craters": 6, "oreFlecks": 6, "ramp": "belt-rock", "fleckRamp": "industrial-ochre" },
+    { "id": "asteroid.silicate.small", "seed": 1151, "size": 22, "vertices": 8, "facets": 6, "craters": 1, "oreFlecks": 3, "ramp": "silicate-rock", "fleckRamp": "vela-alloy" },
+    { "id": "asteroid.silicate.medium", "seed": 2257, "size": 38, "vertices": 10, "facets": 11, "craters": 3, "oreFlecks": 5, "ramp": "silicate-rock", "fleckRamp": "vela-alloy" },
+    { "id": "asteroid.silicate.large", "seed": 3363, "size": 62, "vertices": 12, "facets": 20, "craters": 6, "oreFlecks": 8, "ramp": "silicate-rock", "fleckRamp": "vela-alloy" },
+    { "id": "asteroid.ice.small", "seed": 1191, "size": 22, "vertices": 8, "facets": 6, "craters": 0, "oreFlecks": 3, "ramp": "ice-rock", "fleckRamp": "meridian-pale" },
+    { "id": "asteroid.ice.medium", "seed": 2297, "size": 38, "vertices": 10, "facets": 11, "craters": 1, "oreFlecks": 5, "ramp": "ice-rock", "fleckRamp": "meridian-pale" },
+    { "id": "asteroid.ice.large", "seed": 3403, "size": 62, "vertices": 12, "facets": 20, "craters": 4, "oreFlecks": 8, "ramp": "ice-rock", "fleckRamp": "meridian-pale" }
   ]
 }

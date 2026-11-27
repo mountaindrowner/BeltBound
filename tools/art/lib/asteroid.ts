@@ -11,6 +11,9 @@ export interface AsteroidSpec {
   readonly facets: number;
   readonly craters: number;
   readonly oreFlecks: number;
+  /** Rock body ramp and the ramp of its exposed seams. */
+  readonly ramp: string;
+  readonly fleckRamp: string;
 }
 
 function pointInPolygon(px: number, py: number, poly: readonly (readonly [number, number])[]): boolean {
@@ -103,7 +106,7 @@ export function generateAsteroid(spec: AsteroidSpec, palette: Palette): Raster {
       // Consistent lit rim on the light side, shaded rim on the far side.
       if (!inside(x - 1, y) || !inside(x, y - 1)) t = Math.min(4, t + 1);
       else if (!inside(x + 1, y) || !inside(x, y + 1)) t = Math.max(0, t - 1);
-      out.set(x, y, palette.colour('belt-rock', t));
+      out.set(x, y, palette.colour(spec.ramp, t));
     }
   }
 
@@ -117,7 +120,7 @@ export function generateAsteroid(spec: AsteroidSpec, palette: Palette): Raster {
     const dx = rng.nextInt(2) === 0 ? 1 : -1;
     for (let k = 0; k < len; k++) {
       if (inside(x, y) && inside(x - 1, y) && inside(x + 1, y) && inside(x, y - 1) && inside(x, y + 1)) {
-        out.set(x, y, palette.colour('industrial-ochre', k === 0 ? 3 : 2));
+        out.set(x, y, palette.colour(spec.fleckRamp, k === 0 ? 4 : 3));
       }
       x += dx;
       if (rng.nextInt(2) === 0) y += 1;

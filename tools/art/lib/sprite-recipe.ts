@@ -40,12 +40,12 @@ export type Anchor = z.infer<typeof anchorSchema>;
 export const spriteRecipeSchema = z.strictObject({
   id: z.string().regex(idPattern),
   assetVersion: z.number().int().positive(),
-  kind: z.enum(['hull', 'kit', 'fx']),
+  kind: z.enum(['hull', 'kit', 'fx', 'station']),
   approval: z.enum(['candidate', 'approved']),
   description: z.string().min(1),
   forward: z.literal('north'),
   manufacturer: z.string().optional(),
-  size: z.tuple([z.number().int().positive(), z.number().int().positive()]),
+  size: z.tuple([z.number().int().positive().max(192), z.number().int().positive().max(192)]),
   /** Pivot in pixel coordinates of this sprite's own raster. */
   pivot: z.tuple([z.number().int(), z.number().int()]),
   mirror: z.boolean(),

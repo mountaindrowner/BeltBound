@@ -27,6 +27,8 @@ const asteroidFileSchema = z.strictObject({
       facets: z.number().int().min(2).max(64),
       craters: z.number().int().min(0).max(24),
       oreFlecks: z.number().int().min(0).max(24),
+      ramp: z.string(),
+      fleckRamp: z.string(),
     }),
   ),
 });
@@ -78,7 +80,7 @@ export function buildArt(): ArtBuild {
   const palette = Palette.load(join(ART_ROOT, 'style/palette.json'));
 
   const recipes = new Map<string, SpriteRecipe>();
-  for (const dir of ['hulls', 'kits', 'fx']) {
+  for (const dir of ['hulls', 'kits', 'fx', 'stations']) {
     for (const file of listJson(join(ART_ROOT, 'recipes', dir))) {
       const parsed = spriteRecipeSchema.safeParse(readJson(file));
       if (!parsed.success) {
@@ -87,7 +89,7 @@ export function buildArt(): ArtBuild {
       }
       const recipe = parsed.data;
       if (recipes.has(recipe.id)) errors.push(`duplicate recipe id ${recipe.id}`);
-      const expectedKind = dir === 'hulls' ? 'hull' : dir === 'kits' ? 'kit' : 'fx';
+      const expectedKind = dir === 'hulls' ? 'hull' : dir === 'kits' ? 'kit' : dir === 'stations' ? 'station' : 'fx';
       if (recipe.kind !== expectedKind) errors.push(`${recipe.id}: kind ${recipe.kind} does not belong in recipes/${dir}`);
       errors.push(...validateRecipe(recipe, palette));
       recipes.set(recipe.id, recipe);

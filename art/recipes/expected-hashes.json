@@ -1,8 +1,14 @@
 {
-  "asteroid.belt-rock.large": "44d1d1f487ce06c5971343f26b3c1f789f7f4947a7a607d92eb40eba421b2861",
-  "asteroid.belt-rock.medium": "b83cf75725d50bba1e555d1179029df53c4a5127c484198d5c0cd814e6ce7870",
-  "asteroid.belt-rock.small": "68c5ed7a815981426077cab6a7538ac1cfe64d3bebdccbf1c4517599296de683",
-  "atlas.sprites": "e2ca2efa2efc2c81b8267e0384a81992b6e470edba8052a49c57205707c2afca",
+  "asteroid.ferrite.large": "ca84e226ec997e1e53c1b1c6beebceef1427007f81b29780b1b4bb7e90a0bf7b",
+  "asteroid.ferrite.medium": "52a6ed1ef832bb8d0916a3f31415b040f73d1c752cf8b85657809185237fb382",
+  "asteroid.ferrite.small": "b76be74156d42228e0b67834309f8eaff0c4efb260738e2c50af310ab080f548",
+  "asteroid.ice.large": "8663b2ba4593be19b0eef5fc7fabef538e689ceed9931ab56ce075f4c2aee540",
+  "asteroid.ice.medium": "d6280c0a7b3fec0b1e20d1f12df51acb938d7a30995c13470cd4a3e13ac51943",
+  "asteroid.ice.small": "c046c0d57b7c6bdce0496146a852c5abbf1dada5b3fb41d2a8856debc757c205",
+  "asteroid.silicate.large": "0eacc9206607a93972946a43adee4b7eb292744074f6273590a98d41ec23726c",
+  "asteroid.silicate.medium": "49204a5fc0841c606145134cc00a359ef094130b3ba21fb74c4f6a1691555cfe",
+  "asteroid.silicate.small": "cda49743b9530ebe136ea4e2059df91ad895da8870a71a4591434106a06389cd",
+  "atlas.sprites": "043f4fd37d2e7b96a05b1ffd608d34f11a9c4bd59db9d43272ae875e46f62449",
   "bg.anchor.dust": "cd6e403a3889cdee8c6363c0e13f25ce35cfdb864f46532a21bc7f01c7a1c9b8",
   "bg.anchor.ring-giant": "6b42fc9d091ce1ce636a666cee714645c46549cad65f35397801f6701586a97b",
   "bg.anchor.stars-far": "417eef7c3fa32bd8a58de396d8449fa55a028dc8b0ebcd65d394fe2999a52074",
@@ -75,6 +81,8 @@
   "kit.union.coolant-tank": "55d3c99f7830c5324c7152f6e293b3aa62b94384a4e10facea3bc9d8febcd6f4",
   "kit.union.cutter-laser": "b3824dc8fbbc227eab4454cfda32e9a21a50c4b5ff1bc6b2c21e5e8a4930e6c6",
   "kit.union.thruster-s": "c8264d93611a3dae575811fea7106bf167ef3bf99ec47cf814b9216d8ca36765",
+  "ship.kestrel.base": "e2c65868fa5cb2712967a8828cdd252d851adc94b13d27c57490b9a0061190a9",
   "ship.kestrel.bore": "f503bd599eaea53f3dd264fd7bd1fe5a30c938950f22ce56515eaaae91522d9f",
-  "ship.kestrel.standard": "e14d02ed7e38d69d2b287c8f6e92d59b953fcd79f76bd5e98595b78935f6ce23"
+  "ship.kestrel.standard": "e14d02ed7e38d69d2b287c8f6e92d59b953fcd79f76bd5e98595b78935f6ce23",
+  "station.union.dock-nine": "f0885180fe7a644e4eefc453d518e80e68a247d7b06f85785c999c1ecaaedf31"
 }

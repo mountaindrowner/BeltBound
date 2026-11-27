@@ -53,7 +53,14 @@ export function generateSector(spec: SectorSpec, rng: RandomSource): Sector {
  * Keep the ship inside the sector and outside asteroid collision circles.
  * Removes the velocity component pointing into the obstacle (no bounce).
  */
-export function resolveCollisions(ship: ShipState, shipRadius: number, sector: Sector): ShipState {
+export interface CollisionWorld {
+  readonly halfWidth: number;
+  readonly halfHeight: number;
+  /** Circular obstacles (named for the M0 sector; any circle works). */
+  readonly asteroids: readonly { readonly x: number; readonly y: number; readonly radius: number }[];
+}
+
+export function resolveCollisions(ship: ShipState, shipRadius: number, sector: CollisionWorld): ShipState {
   let { x, y, vx, vy } = ship;
 
   for (const a of sector.asteroids) {

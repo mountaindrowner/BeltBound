@@ -1,6 +1,6 @@
 # Repository map
 
-Actual layout as of M0. Keep this file in sync with the tree; `npm run validate:repo` checks the required paths.
+Actual layout as of M1. Keep this file in sync with the tree; `npm run validate:repo` checks the required paths.
 
 Marks (masterplan §04.5.1): `[T]` tracked source/config · `[A]` tracked authored binary · `[G]` generated, not tracked · `[L]` local-only · `[R]` review evidence · `[P:Mx]` planned for milestone x (does not exist yet).
 
@@ -16,7 +16,7 @@ package.json / package-lock.json  [T] exact pinned dependencies and scripts
 index.html                        [T] Vite entry and HUD markup
 tsconfig.json / vite.config.ts / vitest.config.ts / eslint.config.js   [T]
 .github/
-  workflows/ci.yml                [T] aggregate job "m0-verification"
+  workflows/ci.yml                [T] jobs "m0-verification" and "browser-e2e"
   pull_request_template.md        [T]
   ISSUE_TEMPLATE/bug.yml, feature.yml   [T]
 .claude/
@@ -26,17 +26,23 @@ docs/
   adr/0001-stack-and-pixel-pipeline.md  [T]
   architecture/REPOSITORY_MAP.md, SYSTEM_MAP.md   [T]
   production/STATUS.md, NEXT.md, DECISIONS.md, ART_REVIEW.md   [T]
-  testing/evidence/m0/*.png       [R] browser capture screenshots from `npm run qa:capture`
+  testing/evidence/m1/*.png       [R] screenshots from the touch play-through (`npm run test:e2e`)
+content/
+  resources.json, modules.json, hulls.json, sectors.json, new-game.json, tutorial.json   [T] game data
+  dialogues/                      [T] authored conversation graphs
 src/
-  app/main.ts                     [T] bootstrap, view fit, lifecycle pause
-  domain/                         [T] clock, random, flight, sector, simulation (pure)
+  app/main.ts                     [T] bootstrap, autosave policy, lifecycle pause
+  domain/                         [T] commands, world-step, market, stats, tutorial, new-game, state, flight, sector, clock, random (pure)
+  application/                    [T] game (controller), selectors (UI views), save-codec, save-service
+  content/                        [T] load (schemas + cross-validation), bundled (JSON imports)
   platform/input/                 [T] touch-controls (pure router), dom-input (DOM binding)
+  platform/save/                  [T] save-store (port + memory store), indexeddb-store
   render/                         [T] flight-scene (Phaser), pixel-math, asset-registry types
-  ui/                             [T] hud.ts, hud.css (DOM overlay)
+  ui/                             [T] hud, panels (station/dialogue/menu), dom helper, hud.css
 art/
   style/palette.json              [T] provisional palette ramps
   style/design-languages.md       [T] why each tradition's ships look the way they do; per-maker rules
-  recipes/hulls, kits, fx/        [T] hand-authored indexed pixel templates
+  recipes/hulls, kits, fx, stations/   [T] indexed pixel templates
   recipes/loadouts/               [T] hull + kit composites, one file per maker
   recipes/asteroids.json          [T] seeded rock recipes
   recipes/backgrounds/            [T] background composition manifests
@@ -45,8 +51,10 @@ art/
   review/m0-candidates.png, fleet-candidates.png   [R] sheets written by `npm run art:review`
 tools/
   art/compile.ts, review.ts, validate.ts, preview.ts, lib/   [T] deterministic art compiler
-  qa/validate-repo.ts, capture.ts                [T]
-tests/unit/                       [T] Vitest: domain, input router, pixel maths, art pipeline
+  content/validate.ts                            [T] game-data validation and sprite cross-check
+  qa/validate-repo.ts, capture.ts                [T] repo contract check; touch play-through
+tests/unit/                       [T] flight, clock, RNG, input router, pixel maths, art pipeline
+tests/integration/                [T] first loop, market, fitting, dialogue, randomised command streams, saves
 public/assets/                    [G] sprites.png, sprites.json, registry.json, bg/*.png
 dist/                             [G] production web build
 artifacts/                        [G] larger review sheets and reports
@@ -61,10 +69,8 @@ node_modules/                     [G,L]
 | `.github/CODEOWNERS` | [T] | owner confirms real accounts |
 | `.env.example` | [T] | first environment variable (none exist) |
 | `.claude/settings.json`, `.claude/skills/`, `.claude/agents/` | [T] | owner review of shared Claude configuration |
-| `playwright.config.*`, `tests/e2e/` | [T,P:M1] | browser-e2e job |
-| `tests/integration/`, `tests/fixtures/` | [T,P:M1] | saves and cross-system tests |
-| `src/application/`, `src/content/`, `src/audio/` | [T,P:M1+] | commands, content registry, audio |
-| `content/` | [T,P:M1] | first game data (resources, modules, dialogue) |
+| `tests/fixtures/` | [T,P:M2] | first save migration fixture |
+| `src/audio/`, `audio-src/` | [T,P:M7] | audio |
 | `art/sources/` | [A] | first non-recipe art (e.g. approved PixelLab portraits) |
 | `capacitor.config.ts`, `ios/`, `android/` | [T,P:M0-08] | native spike, after owner approves app ID |
 | `docs/release/`, `audio-src/` | [T]/[A] | release and audio phases |
