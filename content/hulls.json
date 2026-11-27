@@ -3,13 +3,14 @@
     {
       "id": "hull.union.kestrel",
       "name": "Kestrel",
-      "sprite": "ship.kestrel.standard",
+      "sprite": "ship.kestrel.base",
       "collisionRadius": 14,
       "base": {
         "cargo": 50,
         "power": 40,
         "hull": 130,
-        "shield": 60
+        "shield": 60,
+        "speed": 110
       },
       "slots": [
         {
@@ -26,6 +27,88 @@
         },
         {
           "id": "utility-2",
+          "type": "utility"
+        }
+      ],
+      "manufacturer": "union-works",
+      "price": 2000,
+      "description": "Inherited Union Works survey-miner. Slow, forgiving and easy to keep running.",
+      "spriteByModule": {
+        "module.utility.cargo-rack": "ship.kestrel.standard"
+      }
+    },
+    {
+      "id": "hull.vela.needle",
+      "name": "Needle",
+      "manufacturer": "vela-dynamics",
+      "sprite": "hull.vela.needle",
+      "price": 5500,
+      "collisionRadius": 11,
+      "description": "Vela Dynamics light fighter. Fast and sharp, two weapon mounts, no mining gear and a small hold.",
+      "base": {
+        "cargo": 25,
+        "power": 45,
+        "hull": 115,
+        "shield": 85,
+        "speed": 165
+      },
+      "slots": [
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.ragline.jackal",
+      "name": "Jackal",
+      "manufacturer": "ragline",
+      "sprite": "hull.ragline.jackal",
+      "price": 14000,
+      "collisionRadius": 20,
+      "description": "Ragline salvage raider, the hull Red Wake pirates fly. Tough, three weapon mounts, room for cargo, no mining gear.",
+      "base": {
+        "cargo": 60,
+        "power": 72,
+        "hull": 250,
+        "shield": 110,
+        "speed": 139
+      },
+      "slots": [
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-3",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
           "type": "utility"
         }
       ]

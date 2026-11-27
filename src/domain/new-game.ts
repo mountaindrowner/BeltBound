@@ -67,7 +67,7 @@ export function createNewGame(content: Content): GameState {
   }
 
   return {
-    schemaVersion: 4,
+    schemaVersion: 5,
     contentVersion: def.contentVersion,
     revision: 0,
     tick: 0,
@@ -76,6 +76,10 @@ export function createNewGame(content: Content): GameState {
     wallClockMs: 0,
     credits: def.credits,
     hullId: def.hull,
+    activeShipId: 'ship.instance.1',
+    shipName: hullDef.name,
+    hangar: [],
+    nextShip: 2,
     ship: { x: sector.start.x, y: sector.start.y, vx: 0, vy: 0, heading: 0, throttle: 0 },
     combat: { hull: hullDef.base.hull * 1000, shield: hullDef.base.shield * 1000, lastHitTick: 0, firing: false },
     encounter: { enemy: null, nextSpawnTick: null, defeated: 0, nextEnemy: 1 },

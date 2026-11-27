@@ -210,6 +210,20 @@ function preparedPirateSave(): GameState {
   return s;
 }
 
+/** Docked at Dock Nine with money, onboarding done. */
+function preparedDockedSave(credits: number): GameState {
+  const content = bundledContent();
+  const dock = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
+  let s: GameState = createNewGame(content);
+  s = { ...s, credits, ship: { ...s.ship, x: dock.x, y: dock.y + 90 } };
+  for (const [i, body] of [{ type: 'SkipTutorial' }, { type: 'Dock', station: dock.id }].entries()) {
+    const r = applyCommand(content, s, { ...body, id: `prep.d${i}` } as Command);
+    if (!r.ok) throw new Error(r.detail);
+    s = r.value.state;
+  }
+  return s;
+}
+
 /** Put a save into the game's IndexedDB slots, as if the game had written it. */
 async function injectSave(page: Page, text: string): Promise<void> {
   await page.evaluate(
@@ -465,6 +479,38 @@ try {
     await player.shot('20-pirate-destroyed.png');
     log.push(`first pirate: auto-selected, fought with ATTACK and the stick, destroyed for +350 Cr; Kestrel finished at hull ${Math.ceil(after.combat.hull / 1000)}, shield ${Math.ceil(after.combat.shield / 1000)}`);
     check(errors.length === 0, `combat console errors: ${errors.join(' | ')}`);
+    await fresh.close();
+  }
+
+  // ---------- A second ship: buy, fit and fly the Needle, then reload ----------
+  {
+    const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+    const first = await open(fresh, '?e2e=1');
+    await injectSave(first.page, encodeSave(preparedDockedSave(7000), 1000, Date.now()));
+    await first.page.close();
+    const { page, player, errors } = await open(fresh, '?e2e=1');
+    await page.waitForSelector('#tab-hangar');
+    await page.locator('#tab-hangar').tap();
+    await player.shot('21-hangar.png');
+    await page.locator('button[data-buy-hull="hull.vela.needle"]').tap();
+    await page.locator('button[data-fly="ship.instance.2"]').tap();
+    await page.locator('#tab-workshop').tap();
+    await page.locator('button[data-module="module.weapon.pulse-laser-mk1"][data-slot="weapon-1"]').tap();
+    let s = (await player.state()) as Probe & { activeShipId: string; hullId: string; hangar: { id: string; fit: Record<string, string> }[] };
+    check(s.activeShipId === 'ship.instance.2' && s.hullId === 'hull.vela.needle', 'should now be flying the Needle');
+    check(s.credits === 7000 - 5500 - 850, `Needle and pulse laser should cost exactly 6,350 Cr (credits ${s.credits})`);
+    check(Object.keys(s.hangar[0]!.fit).length === 2, 'the Kestrel should keep its own fit in the hangar');
+    await page.locator('#btn-undock').tap();
+    await page.waitForSelector('#panel', { state: 'hidden' });
+    await player.flyTo(160, 220, 30);
+    await player.shot('22-flying-the-needle.png');
+    check(((await page.locator('#hullbar').textContent()) ?? '').startsWith('Needle: hull 115/115'), 'HUD should name the Needle and its hull');
+    await page.close();
+    const again = await open(fresh, '?e2e=1');
+    s = (await again.player.state()) as typeof s;
+    check(s.activeShipId === 'ship.instance.2' && s.hangar.length === 1 && s.hangar[0]!.id === 'ship.instance.1', 'the fleet should survive a reload');
+    log.push('second ship: bought the Needle, flew it, fitted a pulse laser; the Kestrel kept its fit in the hangar; the fleet survived a reload');
+    check([...errors, ...again.errors].length === 0, `hangar console errors: ${[...errors, ...again.errors].join(' | ')}`);
     await fresh.close();
   }
 

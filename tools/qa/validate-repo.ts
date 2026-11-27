@@ -24,6 +24,7 @@ const REQUIRED_M0 = [
   'docs/production/STATUS.md', 'docs/production/NEXT.md', 'docs/production/DECISIONS.md', 'docs/production/ART_REVIEW.md',
   'art/style/palette.json', 'art/style/design-languages.md', 'art/review/fleet-candidates.png', 'art/recipes/expected-hashes.json', 'art/provenance/m0-local-generation.json', 'art/review/m0-candidates.png',
   'src/app/main.ts', 'src/domain/commands.ts', 'src/application/game.ts', 'tools/art/compile.ts', 'tools/content/validate.ts',
+  'tests/integration/hangar.test.ts', 'tests/fixtures/save-v4-docked-damaged.json',
   'content/enemies.json', 'src/domain/combat.ts', 'tests/integration/combat.test.ts', 'tests/fixtures/save-v3-drones-out.json',
   'content/drones.json', 'src/domain/drones.ts', 'src/domain/offline.ts', 'tests/integration/drones.test.ts', 'tests/integration/migrations.test.ts', 'tests/fixtures/save-v2-colony-mid-batch.json',
   'content/buildings.json', 'content/recipes.json', 'src/domain/colony.ts', 'tests/integration/colony.test.ts', 'tests/fixtures/save-v1-after-first-loop.json',

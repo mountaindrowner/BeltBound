@@ -78,6 +78,19 @@ describe('save migrations', () => {
     assertInvariants(content, after);
   });
 
+  it('v4 (docked, damaged, spare laser) becomes a one-ship fleet keeping its damage and locker', () => {
+    const decoded = decodeSave(fixture('save-v4-docked-damaged.json'), content);
+    if (!decoded.ok) throw new Error(`${decoded.code}: ${decoded.detail}`);
+    const s = decoded.value.state;
+    expect(s).toMatchObject({ schemaVersion: SAVE_SCHEMA_VERSION, activeShipId: 'ship.instance.1', shipName: 'Kestrel', hangar: [], nextShip: 2, dockedAt: 'station.anchor.dock-nine', credits: 2400 });
+    expect(s.combat.hull).toBe(88_000);
+    expect(s.modules['module-instance.4']).toBe('module.weapon.pulse-laser-mk1');
+    expect(Object.values(s.fit)).not.toContain('module-instance.4');
+    const bought = must(content, { ...s, credits: 9000 }, { type: 'BuyHull', hull: 'hull.vela.needle' });
+    expect(bought.hangar[0]!.id).toBe('ship.instance.2');
+    assertInvariants(content, bought);
+  });
+
   it('rejects payloads whose shape does not match their declared version, and future versions', () => {
     const v1 = JSON.parse(fixture('save-v1-after-first-loop.json')) as Record<string, unknown>;
     const v2 = JSON.parse(fixture('save-v2-colony-mid-batch.json')) as Record<string, unknown>;
@@ -88,5 +101,7 @@ describe('save migrations', () => {
     expect(decodeSave(JSON.stringify({ ...v2, schemaVersion: 3 }), content)).toMatchObject({ ok: false, code: 'corrupt' });
     const v3 = JSON.parse(fixture('save-v3-drones-out.json')) as Record<string, unknown>;
     expect(decodeSave(JSON.stringify({ ...v3, schemaVersion: 4 }), content)).toMatchObject({ ok: false, code: 'corrupt' });
+    const v4 = JSON.parse(fixture('save-v4-docked-damaged.json')) as Record<string, unknown>;
+    expect(decodeSave(JSON.stringify({ ...v4, schemaVersion: 5 }), content)).toMatchObject({ ok: false, code: 'corrupt' });
   });
 });

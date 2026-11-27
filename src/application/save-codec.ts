@@ -7,10 +7,10 @@ import { evaluateFit } from '../domain/stats.ts';
 
 /**
  * 1 = M1 first loop. 2 = adds `colony`. 3 = adds drones and `wallClockMs` (offline production).
- * 4 = adds `combat` and `encounter` (pirates).
+ * 4 = adds `combat` and `encounter` (pirates). 5 = adds owned ships in hangars.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 4;
+export const SAVE_SCHEMA_VERSION = 5;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -98,11 +98,21 @@ const stateV2Schema = z.strictObject({ ...stateV1Shape, schemaVersion: z.literal
 const stateV3Shape = { ...stateV1Shape, schemaVersion: z.literal(3), wallClockMs: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER), colony: colonySchema.nullable() };
 const stateV3Schema = z.strictObject(stateV3Shape);
 const enemySchema = z.strictObject({ id: z.string(), def: z.string(), x: finite, y: finite, heading: finite, hull: q, shield: q, lastHitTick: q, mode: z.enum(['approach', 'attack', 'flee']), cycle: q });
-const stateSchema = z.strictObject({
+const stateV4Shape = {
   ...stateV3Shape,
   schemaVersion: z.literal(4),
   combat: z.strictObject({ hull: q, shield: q, lastHitTick: q, firing: z.boolean() }),
   encounter: z.strictObject({ enemy: enemySchema.nullable(), nextSpawnTick: q.nullable(), defeated: q, nextEnemy: q }),
+};
+const stateV4Schema = z.strictObject(stateV4Shape);
+const storedShipSchema = z.strictObject({ id: z.string(), hullId: z.string(), name: z.string().min(1).max(40), fit: z.record(z.string(), z.string()), fitVersion: q, hull: q, station: z.string() });
+const stateSchema = z.strictObject({
+  ...stateV4Shape,
+  schemaVersion: z.literal(5),
+  activeShipId: z.string(),
+  shipName: z.string().min(1).max(40),
+  hangar: z.array(storedShipSchema).max(16),
+  nextShip: q,
 });
 
 /**
@@ -121,7 +131,7 @@ function migrateV2toV3(v2: z.infer<typeof stateV2Schema>, savedAtUtcMs: number):
   return { ...v2, schemaVersion: 3, wallClockMs: Math.max(0, Math.floor(savedAtUtcMs)), colony: v2.colony === null ? null : { ...v2.colony, drones: [], nextDrone: 1 } };
 }
 
-function migrateV3toV4(v3: z.infer<typeof stateV3Schema>, content: Content): z.infer<typeof stateSchema> {
+function migrateV3toV4(v3: z.infer<typeof stateV3Schema>, content: Content): z.infer<typeof stateV4Schema> {
   // v4 adds hull/shield (full on arrival) and pirates. A player who already owns a
   // colony gets their first pirate after the normal delay. Saves from before the
   // Kestrel carried its weapon receive the starter autocannon: fitted if the slot is
@@ -147,6 +157,11 @@ function migrateV3toV4(v3: z.infer<typeof stateV3Schema>, content: Content): z.i
     combat: { hull: (hull?.base.hull ?? 1) * 1000, shield: (hull?.base.shield ?? 0) * 1000, lastHitTick: 0, firing: false },
     encounter: { enemy: null, nextSpawnTick: v3.colony !== null && threat ? v3.tick + threat.firstDelaySeconds * SIM_HZ : null, defeated: 0, nextEnemy: 1 },
   };
+}
+
+function migrateV4toV5(v4: z.infer<typeof stateV4Schema>, content: Content): z.infer<typeof stateSchema> {
+  // v5 lets the player own several ships. The ship they were flying becomes ship 1.
+  return { ...v4, schemaVersion: 5, activeShipId: 'ship.instance.1', shipName: content.hulls.get(v4.hullId)?.name ?? 'Ship', hangar: [], nextShip: 2 };
 }
 
 export interface DecodedSave {
@@ -181,15 +196,19 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
   if (envelope.data.schemaVersion === 1) {
     const v1 = stateV1Schema.safeParse(payload);
     if (!v1.success) return fail('corrupt', 'save payload is malformed');
-    state = migrateV3toV4(migrateV2toV3(migrateV1toV2(v1.data), savedAt), content) as GameState;
+    state = migrateV4toV5(migrateV3toV4(migrateV2toV3(migrateV1toV2(v1.data), savedAt), content), content) as GameState;
   } else if (envelope.data.schemaVersion === 2) {
     const v2 = stateV2Schema.safeParse(payload);
     if (!v2.success) return fail('corrupt', 'save payload is malformed');
-    state = migrateV3toV4(migrateV2toV3(v2.data, savedAt), content) as GameState;
+    state = migrateV4toV5(migrateV3toV4(migrateV2toV3(v2.data, savedAt), content), content) as GameState;
   } else if (envelope.data.schemaVersion === 3) {
     const v3 = stateV3Schema.safeParse(payload);
     if (!v3.success) return fail('corrupt', 'save payload is malformed');
-    state = migrateV3toV4(v3.data, content) as GameState;
+    state = migrateV4toV5(migrateV3toV4(v3.data, content), content) as GameState;
+  } else if (envelope.data.schemaVersion === 4) {
+    const v4 = stateV4Schema.safeParse(payload);
+    if (!v4.success) return fail('corrupt', 'save payload is malformed');
+    state = migrateV4toV5(v4.data, content) as GameState;
   } else {
     const parsed = stateSchema.safeParse(payload);
     if (!parsed.success) return fail('corrupt', 'save payload is malformed');
@@ -203,7 +222,23 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
   for (const r of Object.keys(state.cargo)) if (!content.resources.has(r)) return fail('unknown-content', `save references unknown resource ${r}`);
   for (const a of state.asteroids) if (!content.resources.has(a.resource) || a.remaining > a.initialYield) return fail('invalid', 'asteroid data is inconsistent');
   const fitted = Object.entries(state.fit);
-  if (new Set(fitted.map(([, i]) => i)).size !== fitted.length) return fail('invalid', 'a module is fitted twice');
+  const everyFitted = [...fitted.map(([, i]) => i), ...state.hangar.flatMap((sh) => Object.values(sh.fit))];
+  if (new Set(everyFitted).size !== everyFitted.length) return fail('invalid', 'a module is fitted twice');
+  const shipIds = [state.activeShipId, ...state.hangar.map((sh) => sh.id)];
+  if (new Set(shipIds).size !== shipIds.length) return fail('invalid', 'duplicate ship ids');
+  for (const sh of state.hangar) {
+    const h = content.hulls.get(sh.hullId);
+    if (!h) return fail('unknown-content', `save references unknown hull ${sh.hullId}`);
+    if (!sector.stations.some((st) => st.id === sh.station)) return fail('invalid', 'a ship is parked at an unknown station');
+    for (const [slot, instance] of Object.entries(sh.fit)) {
+      const def = content.modules.get(state.modules[instance] ?? '');
+      const sl = h.slots.find((x) => x.id === slot);
+      if (!def || !sl || def.slotType !== sl.type) return fail('invalid', `the fit of your ${sh.name} is inconsistent`);
+    }
+    const st = evaluateFit(content, sh.hullId, Object.values(sh.fit).map((i) => state.modules[i]!));
+    if (st.powerUsed > st.powerBudget) return fail('invalid', `the fit of your ${sh.name} exceeds its reactor`);
+    if (sh.hull === 0 || sh.hull > st.hullMax * 1000) return fail('invalid', `the hull of your ${sh.name} is out of range`);
+  }
   for (const [slot, instance] of fitted) {
     const s = hull.slots.find((x) => x.id === slot);
     const def = content.modules.get(state.modules[instance] ?? '');

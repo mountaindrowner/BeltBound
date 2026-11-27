@@ -10,6 +10,8 @@ export interface ShipStats {
   readonly miningRateMilli: number;
   readonly speedPercent: number;
   readonly scanRange: number;
+  /** Top speed in world units per second, after modules. */
+  readonly maxSpeed: number;
   readonly hullMax: number;
   readonly shieldMax: number;
   readonly weapon: WeaponDef | null;
@@ -38,7 +40,7 @@ export function evaluateFit(content: Content, hullId: string, fittedModuleIds: r
     scan = Math.max(scan, def.effects.scanRange ?? 0);
     weapon ??= def.effects.weapon ?? null;
   }
-  return { cargoCapacity: Math.max(0, cargo), powerBudget: hull.base.power, powerUsed, miningRateMilli: mining, speedPercent: Math.max(40, speed), scanRange: scan, hullMax: hull.base.hull, shieldMax: hull.base.shield, weapon };
+  return { cargoCapacity: Math.max(0, cargo), powerBudget: hull.base.power, powerUsed, miningRateMilli: mining, speedPercent: Math.max(40, speed), scanRange: scan, maxSpeed: (hull.base.speed * Math.max(40, speed)) / 100, hullMax: hull.base.hull, shieldMax: hull.base.shield, weapon };
 }
 
 export function fittedModuleIds(state: Pick<GameState, 'fit' | 'modules'>): string[] {
@@ -57,6 +59,7 @@ export function shipStats(content: Content, state: Pick<GameState, 'hullId' | 'f
 const BASE_PROFILE: FlightProfile = Object.freeze({ maxSpeed: 110, acceleration: 150, brakeDeceleration: 220, coastDeceleration: 28, turnRate: 4.2 });
 
 export function flightProfile(stats: ShipStats): FlightProfile {
-  const k = stats.speedPercent / 100;
+  // Faster hulls also accelerate harder, so every ship takes about the same time to reach top speed.
+  const k = stats.maxSpeed / BASE_PROFILE.maxSpeed;
   return { ...BASE_PROFILE, maxSpeed: BASE_PROFILE.maxSpeed * k, acceleration: BASE_PROFILE.acceleration * k };
 }

@@ -225,7 +225,9 @@ export class FlightScene extends Phaser.Scene {
     const { game, registry } = this.deps;
     const review = this.deps.reviewSprite();
     const fitted = fittedModuleIds(game.state);
-    const id = review ?? (fitted.includes('module.utility.cargo-rack') ? 'ship.kestrel.standard' : 'ship.kestrel.base');
+    const hull = game.content.hulls.get(game.state.hullId)!;
+    const variant = Object.entries(hull.spriteByModule).find(([module]) => fitted.includes(module))?.[1];
+    const id = review ?? variant ?? hull.sprite;
     if (id === this.shipSpriteId) return;
     const meta = registry.sprites[id];
     if (!meta) throw new Error(`asset registry has no ${id}`);
@@ -253,7 +255,7 @@ export class FlightScene extends Phaser.Scene {
         const rock = this.deps.game.state.asteroids.find((a) => a.id === e.asteroid);
         if (rock) for (let i = 0; i < Math.min(3, e.units); i++) this.pendingFragments.push({ x: rock.x, y: rock.y });
       }
-      if (e.type === 'ModuleInstalled' || e.type === 'ModuleRemoved') this.shipSpriteId = '';
+      if (e.type === 'ModuleInstalled' || e.type === 'ModuleRemoved' || e.type === 'ShipSwitched') this.shipSpriteId = '';
     }
     if (rocksChanged) this.syncRocks();
     this.syncColony();

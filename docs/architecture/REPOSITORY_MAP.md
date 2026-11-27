@@ -54,7 +54,7 @@ tools/
   content/validate.ts                            [T] game-data validation and sprite cross-check
   qa/validate-repo.ts, capture.ts                [T] repo contract check; touch play-through
 tests/unit/                       [T] flight, clock, RNG, input router, pixel maths, art pipeline
-tests/integration/                [T] first loop, market, fitting, dialogue, colony, drones, offline, combat, migrations, randomised command streams, saves
+tests/integration/                [T] first loop, market, fitting, dialogue, colony, drones, offline, combat, hangar, migrations, randomised command streams, saves
 tests/fixtures/                   [T] saves written by earlier schema versions (migration proofs)
 public/assets/                    [G] sprites.png, sprites.json, registry.json, bg/*.png
 dist/                             [G] production web build

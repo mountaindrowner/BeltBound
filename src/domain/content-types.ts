@@ -46,7 +46,13 @@ export interface HullDef {
   readonly name: string;
   readonly sprite: string;
   readonly collisionRadius: number;
-  readonly base: { readonly cargo: number; readonly power: number; readonly hull: number; readonly shield: number };
+  readonly manufacturer: string;
+  readonly price: number;
+  readonly description: string;
+  /** Composite sprites shown when a given module is fitted (e.g. the Kestrel's cargo rack). */
+  readonly spriteByModule: Readonly<Record<string, string>>;
+  /** speed: top speed in world units per second. */
+  readonly base: { readonly cargo: number; readonly power: number; readonly hull: number; readonly shield: number; readonly speed: number };
   readonly slots: readonly { readonly id: string; readonly type: SlotType }[];
 }
 
@@ -62,6 +68,8 @@ export interface StationDef {
   readonly moduleShop: readonly string[];
   /** Credits per hull point repaired. */
   readonly repairPricePerHull: number;
+  /** Hulls for sale in the station's hangar. */
+  readonly hangar: readonly string[];
 }
 
 export interface ContactDef {

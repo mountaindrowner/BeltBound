@@ -2,6 +2,13 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.6.0 — M2 second ship (unreleased)
+
+- Dock Nine has a Hangar: buy the Vela Needle light fighter (5,500 Cr) or the Ragline Jackal raider (14,000 Cr).
+- Own up to six ships and switch while docked. Each keeps its own fit and hull damage; modules come from one shared locker.
+- The HUD names the ship you are flying.
+- Saves from every earlier version load and continue.
+
 ## 0.5.0 — M2 first pirate (unreleased)
 
 - The Kestrel now has a hull (130) and shields (60) and carries its autocannon; a pulse laser is for sale at Dock Nine.

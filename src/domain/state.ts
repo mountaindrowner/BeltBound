@@ -102,8 +102,20 @@ export interface EncounterState {
   readonly nextEnemy: number;
 }
 
+/** A ship the player owns but is not flying, parked in a station hangar with its own fit and damage. */
+export interface StoredShip {
+  readonly id: string;
+  readonly hullId: string;
+  readonly name: string;
+  readonly fit: Readonly<Record<string, string>>;
+  readonly fitVersion: number;
+  /** Hull in milli-points; shields are always full after a stay in the hangar. */
+  readonly hull: number;
+  readonly station: string;
+}
+
 export interface GameState {
-  readonly schemaVersion: 4;
+  readonly schemaVersion: 5;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -115,6 +127,11 @@ export interface GameState {
 
   readonly credits: number;
   readonly hullId: string;
+  /** The ship being flown: its id and name. Its hull, fit and combat state are the top-level fields. */
+  readonly activeShipId: string;
+  readonly shipName: string;
+  readonly hangar: readonly StoredShip[];
+  readonly nextShip: number;
   readonly ship: ShipState;
   readonly combat: CombatState;
   readonly encounter: EncounterState;
@@ -175,6 +192,8 @@ export type GameEvent =
   | { readonly type: 'ShipHit'; readonly shield: number; readonly hull: number }
   | { readonly type: 'ShipDisabled'; readonly station: string; readonly fee: number; readonly lost: Readonly<Record<string, number>> }
   | { readonly type: 'FiringChanged'; readonly firing: boolean }
+  | { readonly type: 'HullBought'; readonly ship: string; readonly hull: string; readonly credits: number }
+  | { readonly type: 'ShipSwitched'; readonly from: string; readonly to: string; readonly hull: string }
   | { readonly type: 'Repaired'; readonly hull: number; readonly credits: number }
   | { readonly type: 'DroneSold'; readonly drone: string; readonly resource: string; readonly units: number; readonly credits: number };
 

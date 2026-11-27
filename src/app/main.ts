@@ -18,7 +18,7 @@ import { Panels } from '../ui/panels.ts';
 const MIRROR_KEY = 'beltborn.settings.mirror-controls';
 const AUTOSAVE_TICKS = 30 * 30;
 /** Transactions that must be durable before anything else happens (masterplan §05.4). */
-const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed']);
+const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['HullBought', 'ShipSwitched', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed']);
 
 function loadMirrorSetting(): boolean {
   try {
@@ -174,7 +174,7 @@ async function boot(): Promise<void> {
     (text) => hud.showToast(text),
   );
 
-  const reasons: Record<string, string> = { 'cargo-full': 'Cargo full — sell at Dock Nine', 'out-of-range': 'Out of range — mining stopped', depleted: 'Rock mined out', 'no-tool': 'No mining tool fitted' };
+  const reasons: Record<string, string> = { 'cargo-full': 'Cargo full: sell at Dock Nine', 'out-of-range': 'Out of range — mining stopped', depleted: 'Rock mined out', 'no-tool': 'No mining tool fitted' };
   game.subscribe((events) => {
     let panelChange = false;
     let mustSave = false;
@@ -193,6 +193,8 @@ async function boot(): Promise<void> {
         const lost = Object.entries(e.lost).map(([id, n]) => `${n} ${content.resources.get(id)!.name.toLowerCase()}`).join(', ');
         hud.showToast(`Kestrel disabled and towed to Dock Nine. Tow fee ${e.fee} Cr${lost ? `, lost ${lost}` : ''}. Repair in the Workshop.`, 6000);
       }
+      if (e.type === 'HullBought') hud.showToast(`${content.hulls.get(e.hull)!.name} bought. It waits in the Hangar.`);
+      if (e.type === 'ShipSwitched') hud.showToast(`Now flying your ${game.state.shipName}.`);
       if (e.type === 'Repaired') hud.showToast(`Repaired ${e.hull} hull for ${e.credits} Cr`);
       if (e.type === 'DroneSold') hud.showToast(`Cargo drone sold ${e.units} ${content.resources.get(e.resource)!.name.toLowerCase()} for ${e.credits} Cr`);
     }

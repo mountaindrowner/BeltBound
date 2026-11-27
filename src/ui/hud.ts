@@ -64,7 +64,7 @@ export class Hud {
     this.brake.classList.toggle('active', braking);
 
     const action = target?.action;
-    const key = JSON.stringify([view.credits, view.hull, view.shield, view.cargoUsed, view.cargoCapacity, view.objective, target?.id, target?.detail, target?.distance, action]);
+    const key = JSON.stringify([view.shipName, view.credits, view.hull, view.shield, view.cargoUsed, view.cargoCapacity, view.objective, target?.id, target?.detail, target?.distance, action]);
     if (key === this.cache) return;
     this.cache = key;
 
@@ -72,7 +72,7 @@ export class Hud {
     this.cargo.textContent = `Cargo ${view.cargoUsed}/${view.cargoCapacity}${view.cargoUsed >= view.cargoCapacity ? ' FULL' : ''}`;
     this.cargo.classList.toggle('full', view.cargoUsed >= view.cargoCapacity);
     const low = view.hull * 100 < view.hullMax * 35;
-    this.hullbar.textContent = `Hull ${view.hull}/${view.hullMax}${low ? ' LOW' : ''} · Shield ${view.shield}/${view.shieldMax}`;
+    this.hullbar.textContent = `${view.shipName}: hull ${view.hull}/${view.hullMax}${low ? ' LOW' : ''} · shield ${view.shield}/${view.shieldMax}`;
     this.hullbar.classList.toggle('low', low);
     document.body.dataset['hull'] = String(view.hull);
     this.objective.textContent = view.objective;

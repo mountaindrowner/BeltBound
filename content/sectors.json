@@ -58,7 +58,11 @@
             "module.weapon.autocannon-mk1",
             "module.weapon.pulse-laser-mk1"
           ],
-          "repairPricePerHull": 2
+          "repairPricePerHull": 2,
+          "hangar": [
+            "hull.vela.needle",
+            "hull.ragline.jackal"
+          ]
         }
       ],
       "contacts": [

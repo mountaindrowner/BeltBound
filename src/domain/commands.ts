@@ -26,6 +26,8 @@ export type Command =
   | { readonly id: string; readonly type: 'SetRecipe'; readonly building: string; readonly recipe: string | null }
   | { readonly id: string; readonly type: 'SetFiring'; readonly firing: boolean }
   | { readonly id: string; readonly type: 'Repair' }
+  | { readonly id: string; readonly type: 'BuyHull'; readonly hull: string }
+  | { readonly id: string; readonly type: 'SwitchShip'; readonly ship: string }
   | { readonly id: string; readonly type: 'BuyDrone'; readonly def: string }
   | { readonly id: string; readonly type: 'AssignDrone'; readonly drone: string; readonly task: DroneTask | null }
   | { readonly id: string; readonly type: 'Transfer'; readonly resource: string; readonly units: number; readonly direction: 'to-colony' | 'to-ship' };
@@ -38,6 +40,8 @@ export interface Outcome {
 }
 
 const PROCESSED_LIMIT = 64;
+/** Ships owned in total, including the one being flown. */
+export const MAX_SHIPS = 6;
 
 export function sectorOf(content: Content, state: GameState): SectorDef {
   const sector = content.sectors.get(state.sectorId);
@@ -235,6 +239,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const def = defId === undefined ? undefined : content.modules.get(defId);
       if (!def) return fail('not-owned', 'you do not own that module');
       if (Object.values(state.fit).includes(command.instance)) return fail('already-fitted', 'that module is already fitted');
+      const elsewhere = state.hangar.find((sh) => Object.values(sh.fit).includes(command.instance));
+      if (elsewhere) return fail('fitted-elsewhere', `that module is fitted to your ${elsewhere.name}; remove it there first`);
       if (def.slotType !== slot.type) return fail('wrong-slot', `${def.name} needs a ${def.slotType} slot`);
       const fit = { ...state.fit, [slot.id]: command.instance };
       const check = checkFit(content, state, fit);
@@ -388,6 +394,42 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const cost = affordable * station.repairPricePerHull;
       const hull = Math.min(stats.hullMax * 1000, state.combat.hull + affordable * 1000);
       return done({ ...state, credits: state.credits - cost, combat: { ...state.combat, hull } }, { type: 'Repaired', hull: affordable, credits: cost });
+    }
+
+    case 'BuyHull': {
+      const station = sector.stations.find((s) => s.id === state.dockedAt);
+      if (!station) return fail('not-docked', 'dock to visit the hangar');
+      const hull = content.hulls.get(command.hull);
+      if (!hull || !station.hangar.includes(hull.id)) return fail('not-sold-here', 'this hangar does not sell that hull');
+      if (state.hangar.length + 1 >= MAX_SHIPS) return fail('hangar-full', `you can own up to ${MAX_SHIPS} ships`);
+      if (hull.price > state.credits) return fail('insufficient-credits', `needs ${hull.price} Cr`);
+      const id = `ship.instance.${state.nextShip}`;
+      const sameKind = 1 + state.hangar.filter((sh) => sh.hullId === hull.id).length + (state.hullId === hull.id ? 1 : 0);
+      const stored = { id, hullId: hull.id, name: sameKind > 1 ? `${hull.name} ${sameKind}` : hull.name, fit: {}, fitVersion: 1, hull: hull.base.hull * 1000, station: station.id };
+      return done({ ...state, credits: state.credits - hull.price, hangar: [...state.hangar, stored], nextShip: state.nextShip + 1 }, { type: 'HullBought', ship: id, hull: hull.id, credits: hull.price });
+    }
+
+    case 'SwitchShip': {
+      const station = sector.stations.find((s) => s.id === state.dockedAt);
+      if (!station) return fail('not-docked', 'dock to change ships');
+      const target = state.hangar.find((sh) => sh.id === command.ship);
+      if (!target) return fail('unknown-ship', 'you do not have that ship here');
+      if (target.station !== station.id) return fail('elsewhere', 'that ship is parked at another station');
+      const targetStats = evaluateFit(content, target.hullId, Object.values(target.fit).map((i) => state.modules[i]!));
+      if (cargoUsed(state.cargo) > targetStats.cargoCapacity) return fail('cargo-over-capacity', `sell cargo first: the ${target.name} holds ${targetStats.cargoCapacity}`);
+      const parked = { id: state.activeShipId, hullId: state.hullId, name: state.shipName, fit: state.fit, fitVersion: state.fitVersion, hull: state.combat.hull, station: station.id };
+      const next: GameState = {
+        ...state,
+        activeShipId: target.id,
+        shipName: target.name,
+        hullId: target.hullId,
+        fit: target.fit,
+        fitVersion: state.fitVersion + target.fitVersion + 1,
+        hangar: state.hangar.map((sh) => (sh.id === target.id ? parked : sh)),
+        combat: { hull: target.hull, shield: targetStats.shieldMax * 1000, lastHitTick: state.tick, firing: false },
+        mining: { active: false, accumulator: 0 },
+      };
+      return done(next, { type: 'ShipSwitched', from: state.activeShipId, to: target.id, hull: target.hullId });
     }
 
     case 'BuyDrone': {

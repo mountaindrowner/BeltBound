@@ -23,9 +23,13 @@ const moduleSchema = z.strictObject({
 const hullSchema = z.strictObject({
   id: id('hull'),
   name: z.string().min(1),
+  manufacturer: z.string().regex(/^[a-z-]+$/),
   sprite: z.string().min(1),
+  price: quantity,
+  description: z.string().min(1),
+  spriteByModule: z.record(id('module'), z.string().min(1)).default({}),
   collisionRadius: z.number().positive(),
-  base: z.strictObject({ cargo: quantity, power: quantity, hull: z.number().int().min(1).max(100_000), shield: z.number().int().min(0).max(100_000) }),
+  base: z.strictObject({ cargo: quantity, power: quantity, hull: z.number().int().min(1).max(100_000), shield: z.number().int().min(0).max(100_000), speed: z.number().positive().max(400) }),
   slots: z.array(z.strictObject({ id: z.string().regex(/^[a-z]+-\d+$/), type: slotType })).min(1),
 });
 const sectorSchema = z.strictObject({
@@ -48,6 +52,7 @@ const sectorSchema = z.strictObject({
       market: z.record(id('resource'), z.strictObject({ target: z.number().int().min(1), stock: quantity })),
       moduleShop: z.array(id('module')),
       repairPricePerHull: z.number().int().min(0).max(1000),
+      hangar: z.array(id('hull')).default([]),
     }),
   ),
   claimSites: z.array(
@@ -183,6 +188,7 @@ export function loadContent(raw: RawContent): Content {
     for (const station of sector.stations) {
       for (const r of Object.keys(station.market)) if (!resources.has(r)) errors.push(`${station.id}: market lists unknown ${r}`);
       for (const m of station.moduleShop) if (!modules.has(m)) errors.push(`${station.id}: shop lists unknown ${m}`);
+      for (const h of station.hangar) if (!hulls.has(h)) errors.push(`${station.id}: hangar lists unknown ${h}`);
     }
     if (sector.threat && !enemies.has(sector.threat.enemy)) errors.push(`${sector.id}: threat uses unknown ${sector.threat.enemy}`);
     for (const site of sector.claimSites) for (const b of Object.keys(site.starterGrants)) if (!buildings.has(b)) errors.push(`${site.id}: starter kit lists unknown ${b}`);

@@ -10,6 +10,7 @@ import { evaluateFit, shipStats, type ShipStats } from '../domain/stats.ts';
 /** Read-only views for the UI. The UI never recomputes game rules itself. */
 
 export interface HudView {
+  readonly shipName: string;
   readonly credits: number;
   readonly hull: number;
   readonly hullMax: number;
@@ -27,6 +28,7 @@ export function selectHud(content: Content, state: GameState): HudView {
   const stats = shipStats(content, state);
   const last = content.tutorialSteps.length - 1;
   return {
+    shipName: state.shipName,
     credits: state.credits,
     hull: Math.ceil(state.combat.hull / 1000),
     hullMax: stats.hullMax,
@@ -232,7 +234,7 @@ export function selectWorkshop(content: Content, state: GameState): WorkshopView
   if (!station) return null;
   const hull = content.hulls.get(state.hullId)!;
   const stats = shipStats(content, state);
-  const fittedInstances = new Set(Object.values(state.fit));
+  const fittedInstances = new Set([...Object.values(state.fit), ...state.hangar.flatMap((sh) => Object.values(sh.fit))]);
   const spare = Object.entries(state.modules).filter(([instance]) => !fittedInstances.has(instance));
 
   const slots = hull.slots.map((slot): SlotView => {
@@ -484,4 +486,64 @@ export function selectColony(content: Content, state: GameState): ColonyView | n
   }));
 
   return { drones, droneCapacity: capacityDrones, droneOffers, name: site.claimedName, powerSupply: power.supply, powerDemand: power.demand, storageUsed: used, storageCapacity: capacity, buildings, freeSockets, buildOptions, storage, unloadAllUnits: unloadAll, bottleneck, inReach: colonyInReach(content, state) !== null };
+}
+
+export interface OwnedShipView {
+  readonly id: string;
+  readonly name: string;
+  readonly hull: string;
+  readonly hullName: string;
+  readonly manufacturer: string;
+  readonly active: boolean;
+  readonly summary: string;
+  readonly condition: string;
+  /** Why it cannot be flown right now, or null. */
+  readonly blocked: string | null;
+}
+
+export interface HullOffer {
+  readonly hull: string;
+  readonly name: string;
+  readonly manufacturer: string;
+  readonly description: string;
+  readonly summary: string;
+  readonly price: number;
+  readonly blocked: string | null;
+}
+
+export interface HangarView {
+  readonly owned: readonly OwnedShipView[];
+  readonly forSale: readonly HullOffer[];
+}
+
+function hullSummary(content: Content, hullId: string): string {
+  const h = content.hulls.get(hullId)!;
+  const count = (t: string): number => h.slots.filter((s) => s.type === t).length;
+  return `Hull ${h.base.hull} · Shield ${h.base.shield} · Speed ${h.base.speed} · Cargo ${h.base.cargo} · Power ${h.base.power} · Slots: ${count('mining')} mining, ${count('weapon')} weapon, ${count('utility')} utility`;
+}
+
+export function selectHangar(content: Content, state: GameState): HangarView | null {
+  const station = sectorOf(content, state).stations.find((s) => s.id === state.dockedAt);
+  if (!station) return null;
+  const used = cargoUsed(state.cargo);
+  const activeStats = shipStats(content, state);
+  const owned: OwnedShipView[] = [
+    {
+      id: state.activeShipId, name: state.shipName, hull: state.hullId, hullName: content.hulls.get(state.hullId)!.name, manufacturer: content.hulls.get(state.hullId)!.manufacturer, active: true,
+      summary: hullSummary(content, state.hullId), condition: `Hull ${Math.ceil(state.combat.hull / 1000)}/${activeStats.hullMax}`, blocked: null,
+    },
+    ...state.hangar.map((sh): OwnedShipView => {
+      const st = evaluateFit(content, sh.hullId, Object.values(sh.fit).map((i) => state.modules[i]!));
+      const h = content.hulls.get(sh.hullId)!;
+      const blocked = sh.station !== station.id ? 'Parked at another station' : used > st.cargoCapacity ? `Hold too small for your cargo (${st.cargoCapacity})` : null;
+      const fitted = Object.values(sh.fit).map((i) => content.modules.get(state.modules[i]!)!.name);
+      return { id: sh.id, name: sh.name, hull: sh.hullId, hullName: h.name, manufacturer: h.manufacturer, active: false, summary: hullSummary(content, sh.hullId), condition: `Hull ${Math.ceil(sh.hull / 1000)}/${st.hullMax} · ${fitted.length ? fitted.join(', ') : 'nothing fitted'}`, blocked };
+    }),
+  ];
+  const forSale = station.hangar.map((id): HullOffer => {
+    const h = content.hulls.get(id)!;
+    const blocked = state.hangar.length + 1 >= 6 ? 'Your hangar is full' : h.price > state.credits ? `Needs ${h.price.toLocaleString('en-US')} Cr` : null;
+    return { hull: id, name: h.name, manufacturer: h.manufacturer, description: h.description, summary: hullSummary(content, id), price: h.price, blocked };
+  });
+  return { owned, forSale };
 }

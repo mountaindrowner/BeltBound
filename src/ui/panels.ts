@@ -1,5 +1,5 @@
 import type { Game } from '../application/game.ts';
-import { selectColony, selectDialogue, selectTrade, selectWorkshop } from '../application/selectors.ts';
+import { selectColony, selectDialogue, selectHangar, selectTrade, selectWorkshop } from '../application/selectors.ts';
 import { el, h } from './dom.ts';
 
 export interface MenuActions {
@@ -10,7 +10,10 @@ export interface MenuActions {
   readonly onClose: () => void;
 }
 
-type Open = { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: 'trade' | 'workshop' } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean };
+/** 'union-works' -> 'Union Works' */
+const maker = (id: string): string => id.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+
+type Open = { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: 'trade' | 'workshop' | 'hangar' } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean };
 
 /**
  * Modal DOM panels. Every button dispatches a real command through the Game
@@ -112,10 +115,10 @@ export class Panels {
     if (body) body.scrollTop = scroll;
   }
 
-  private station(tab: 'trade' | 'workshop'): HTMLElement {
+  private station(tab: 'trade' | 'workshop' | 'hangar'): HTMLElement {
     const { game } = this;
     const trade = selectTrade(game.content, game.state);
-    const setTab = (t: 'trade' | 'workshop') => (): void => {
+    const setTab = (t: 'trade' | 'workshop' | 'hangar') => (): void => {
       this.open = { kind: 'station', tab: t };
       this.render();
     };
@@ -123,10 +126,10 @@ export class Panels {
       'header',
       {},
       h('h2', {}, trade?.station ?? 'Station'),
-      h('div', { class: 'tabs', role: 'tablist' }, h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'trade'), id: 'tab-trade', click: setTab('trade') }, 'Trade'), h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'workshop'), id: 'tab-workshop', click: setTab('workshop') }, 'Workshop')),
+      h('div', { class: 'tabs', role: 'tablist' }, h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'trade'), id: 'tab-trade', click: setTab('trade') }, 'Trade'), h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'workshop'), id: 'tab-workshop', click: setTab('workshop') }, 'Workshop'), h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'hangar'), id: 'tab-hangar', click: setTab('hangar') }, 'Hangar')),
       h('button', { type: 'button', id: 'btn-undock', class: 'primary', click: () => this.run(game.dispatch({ type: 'Undock' })) }, 'Undock'),
     );
-    return h('section', { class: 'sheet', 'aria-label': 'Station' }, header, tab === 'trade' ? this.tradeBody() : this.workshopBody());
+    return h('section', { class: 'sheet', 'aria-label': 'Station' }, header, tab === 'trade' ? this.tradeBody() : tab === 'workshop' ? this.workshopBody() : this.hangarBody());
   }
 
   private tradeBody(): HTMLElement {
@@ -225,6 +228,40 @@ export class Panels {
       }
       body.append(h('div', { class: 'slot' }, head, offers));
     }
+    return body;
+  }
+
+  private hangarBody(): HTMLElement {
+    const { game } = this;
+    const view = selectHangar(game.content, game.state)!;
+    const body = h('div', { class: 'body' });
+    const yours = h('div', { class: 'slot' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, 'YOUR SHIPS'), h('div', { class: 'sub' }, 'Switch ships here. Each keeps its own fit and damage; modules come from one shared locker.'))));
+    const yourRows = h('div', { class: 'offers' });
+    for (const o of view.owned) {
+      yourRows.append(
+        h(
+          'div',
+          { class: 'row' },
+          h('div', { class: 'grow' }, h('div', {}, `${o.name}${o.name === o.hullName ? '' : ` (${o.hullName})`} · ${maker(o.manufacturer)}`), h('div', { class: 'sub' }, o.condition), h('div', { class: 'sub' }, o.summary), o.blocked ? h('div', { class: 'sub warn' }, o.blocked) : null),
+          o.active ? h('button', { type: 'button', disabled: true, 'aria-pressed': 'true' }, 'Flying') : h('button', { type: 'button', class: 'primary', disabled: o.blocked !== null, 'data-fly': o.id, click: () => this.run(game.dispatch({ type: 'SwitchShip', ship: o.id })) }, 'Fly this ship'),
+        ),
+      );
+    }
+    yours.append(yourRows);
+    const sale = h('div', { class: 'slot' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, 'FOR SALE'), h('div', { class: 'sub' }, 'Hulls come empty: fit them from your locker or the Workshop.'))));
+    const saleRows = h('div', { class: 'offers' });
+    for (const f of view.forSale) {
+      saleRows.append(
+        h(
+          'div',
+          { class: 'row' },
+          h('div', { class: 'grow' }, h('div', {}, `${f.name} · ${maker(f.manufacturer)}`), h('div', { class: 'sub' }, f.description), h('div', { class: 'sub' }, f.summary), h('div', { class: f.blocked ? 'sub warn' : 'sub good' }, f.blocked ?? `${f.price.toLocaleString('en-US')} Cr`)),
+          h('button', { type: 'button', class: 'primary', disabled: f.blocked !== null, 'data-buy-hull': f.hull, click: () => this.run(game.dispatch({ type: 'BuyHull', hull: f.hull })) }, `Buy · −${f.price.toLocaleString('en-US')}`),
+        ),
+      );
+    }
+    sale.append(saleRows);
+    body.append(yours, sale);
     return body;
   }
 

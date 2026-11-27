@@ -102,3 +102,15 @@ Owner instruction: "Keep building the whole game." Taken as approval to proceed 
 | Defeat | Towed to Dock Nine at 30% hull; fee 10% of credits capped at 300 Cr; 10% of each raw resource lost; processed goods kept (masterplan Part IV §9) | — |
 | Repairs | 2 Cr per hull point at Dock Nine, partial if short of money | — |
 | Not in this slice | Pirates do not attack drones or the colony; no boarding, capture, salvage or surrender yet (M3) | M3 |
+
+## 2026-11-27 — M2-07: ship ownership and second ship
+
+| Topic | Default taken | Revisit when |
+|---|---|---|
+| Hulls on sale | Needle (Vela, 5,500 Cr) and Jackal (Ragline, 14,000 Cr) at Dock Nine; stat lines from the masterplan roster; speeds scaled by Kestrel 190 → 110 | chapter gating and more hulls (M4) |
+| Why these two | They already have candidate art and differ clearly: a fast fighter with no mining slot and a tough raider; masterplan lists Jackal as "capture/broker" | capture route (M3) |
+| Fleet size | Six ships | fleet orders (M3) |
+| Hangar location | Ships park at the station where you switch; switching only while docked there | more stations |
+| Fits | Each ship keeps its own fit; one shared module locker; a module is fitted to one ship at most | — |
+| Shields | Full after any stay in the hangar; hull damage persists per ship | — |
+| Art-review hull switcher | Still behind `?review=1`; the real hangar replaces it for play | remove when all hulls are in content |

@@ -1,7 +1,32 @@
 # Status
 
-**Phase:** M2 — first home vertical slice, nearly complete.
-**State:** claim, building, refining, drones, offline production and the first pirate encounter are implemented and verified by automated tests and a scripted touch play-through. M2 still needs a second ship (M2-07) and a human playtest; **no human has played any build**, and the M0/M1 gates that need people and devices remain open.
+**Phase:** M2 — first home vertical slice. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+
+## 2026-11-27 — ticket M2-07: ship ownership and a second ship
+
+Goal: own more than one ship, buy a second, switch between them, and keep each one's fit and damage.
+
+Changes: hull catalogue fields (maker, price, description, speed, module-dependent sprites); Needle and Jackal in content and Dock Nine's hangar; fleet state (`activeShipId`, `shipName`, `hangar`, `nextShip`); commands `BuyHull`, `SwitchShip`; fleet-wide "fitted once" rule; hull-driven speed and sprites; save schema 5 with v4→v5 migration (fixture `save-v4-docked-damaged.json`); Hangar tab; ship name on the HUD.
+
+### Verified
+
+| Command | Result |
+|---|---|
+| `npm run check` | repo ok (67 required paths); typecheck; lint; art ok; game data ok (7 resources, 7 modules, 3 hulls, 4 buildings, 3 recipes, 2 drones, 11 tutorial steps); **127/127 tests pass** |
+| `npm run build` | ok |
+| `npm run test:e2e` | ok in 112 s |
+
+New tests cover: buying at the listed price with an empty fit and numbered repeat names; the six-ship cap; switching both ways keeping each ship's fit and hull damage, with full shields after the hangar; a module fitted to one ship refused on another until removed; switching refused when cargo would not fit; stale fit versions refused across a switch; the new hull's speed cap, missing mining slot and collisions; hangar view blockers; a parked fleet round-tripping through a save; duplicate-fit, duplicate-id and wrecked-ship saves rejected; all five old save versions migrating (v4 keeps its damage and spare module).
+
+Play-through addition: from a prepared docked save, by touch: Hangar → buy Needle → Fly this ship → Workshop: buy and fit a pulse laser (exactly 6,350 Cr in total) → undock and fly → HUD reads "Needle: hull 115/115" → reload: the fleet is intact.
+
+Screenshots looked at: `docs/testing/evidence/m1/21-hangar.png`, `22-flying-the-needle.png`.
+
+### Not verified
+
+No human play, no real device, CI never run, no clean-clone run for this commit. The Needle and Jackal use candidate art and are untuned against the pirate and economy.
+
+---
 
 ## 2026-11-27 — ticket M2-06: first pirate encounter
 
