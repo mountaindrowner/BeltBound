@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#080D19" />
+    <title>BELTBORN — M0 flight spike</title>
+    <link rel="stylesheet" href="/src/ui/hud.css" />
+  </head>
+  <body>
+    <div id="stage">
+      <div id="game"></div>
+      <div id="surface" aria-label="Flight controls: drag to steer, hold the other side to brake"></div>
+      <div id="hud">
+        <div id="stick-base" hidden><div id="stick-knob"></div></div>
+        <div id="brake-hint">BRAKE</div>
+        <div id="readout" aria-live="off">SPD 000</div>
+        <div id="build-tag">M0 SPIKE · CANDIDATE ART</div>
+        <div id="buttons">
+          <button id="btn-mirror" type="button" aria-pressed="false">Mirror</button>
+          <button id="btn-pause" type="button" aria-pressed="false">Pause</button>
+        </div>
+        <div id="pause-panel" hidden>
+          <p>Paused</p>
+          <button id="btn-resume" type="button">Resume</button>
+        </div>
+      </div>
+      <div id="rotate-hint">Rotate your device to landscape</div>
+      <div id="fatal" hidden></div>
+    </div>
+    <script type="module" src="/src/app/main.ts"></script>
+  </body>
+</html>
