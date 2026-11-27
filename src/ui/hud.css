@@ -118,14 +118,14 @@ body {
   color: var(--red-3);
 }
 
+/* Its own row under the status box: the top centre is shared with the status box on narrow phones. */
 #objective {
   position: absolute;
-  left: 50%;
-  top: var(--pad-t);
-  transform: translateX(-50%);
-  max-width: min(52vw, 430px);
+  left: var(--pad-l);
+  top: calc(var(--pad-t) + 90px);
+  max-width: min(46vw, 400px);
   padding: 6px 12px;
-  text-align: center;
+  text-align: left;
   line-height: 1.3;
   border: 2px solid var(--navy-2);
   background: rgb(8 13 25 / 78%);
@@ -143,12 +143,6 @@ body {
   display: flex;
   gap: 8px;
   pointer-events: auto;
-}
-
-.mirrored #status {
-  left: auto;
-  right: var(--pad-r);
-  top: calc(var(--pad-t) + 54px);
 }
 
 button {

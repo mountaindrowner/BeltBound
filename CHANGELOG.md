@@ -2,6 +2,13 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.11.0 — Contracts (unreleased)
+
+- Dock Nine has a Jobs board: ore orders, refined-goods deliveries, raider bounties and survey charting, paid well above market value.
+- Take up to three at a time. They never expire; abandoning one costs a little standing with the Belt Union.
+- Your first contract is shown at the top of the screen with its progress.
+- New jobs come in as you take or decline them, and when you come back after a while.
+
 ## 0.10.0 — Taking ships (unreleased)
 
 - New at Dock Nine: the ion cannon, which strips shields and knocks out engines and guns, and the boarding pod.

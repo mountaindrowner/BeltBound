@@ -98,6 +98,38 @@ export interface EnemyState {
   readonly disabledUntilTick: number;
 }
 
+export type ContractTerms =
+  | { readonly kind: 'deliver'; readonly resource: string; readonly units: number }
+  | { readonly kind: 'bounty'; readonly sector: string; readonly count: number }
+  | { readonly kind: 'survey'; readonly sector: string; readonly landmark: string };
+
+/** A contract on a board or accepted. Terms and pay are fixed when it is offered. */
+export interface ContractState {
+  readonly id: string;
+  readonly template: string;
+  /** The station that issued it; hand it in there. */
+  readonly station: string;
+  readonly terms: ContractTerms;
+  readonly reward: number;
+  readonly reputation: number;
+  /** Bounties: raiders destroyed or taken so far. */
+  readonly progress: number;
+}
+
+export interface ContractBoardState {
+  readonly offers: readonly ContractState[];
+  /** Offers taken, declined or completed since the last refill. */
+  readonly turnover: number;
+  /** Tick the player undocked; null while docked or never left. */
+  readonly leftTick: number | null;
+}
+
+export interface ContractsState {
+  readonly boards: Readonly<Record<string, ContractBoardState>>;
+  readonly accepted: readonly ContractState[];
+  readonly nextSerial: number;
+}
+
 /** A boarding link in progress: the pod is attached and the team is working. */
 export interface BoardingState {
   readonly enemy: string;
@@ -125,7 +157,7 @@ export interface StoredShip {
 }
 
 export interface GameState {
-  readonly schemaVersion: 7;
+  readonly schemaVersion: 8;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -146,6 +178,7 @@ export interface GameState {
   readonly combat: CombatState;
   readonly encounter: EncounterState;
   readonly boarding: BoardingState | null;
+  readonly contracts: ContractsState;
   /** slot id -> owned module instance id */
   readonly fit: Readonly<Record<string, string>>;
   readonly fitVersion: number;
@@ -211,6 +244,10 @@ export type GameEvent =
   | { readonly type: 'BoardingBroken'; readonly enemy: string; readonly reason: 'range' | 'shields' | 'docked' | 'gone' | 'cancelled' }
   | { readonly type: 'BoardingRepelled'; readonly enemy: string }
   | { readonly type: 'ShipCaptured'; readonly enemy: string; readonly ship: string; readonly hull: string; readonly station: string; readonly chargeUsed: boolean }
+  | { readonly type: 'ContractAccepted'; readonly contract: string }
+  | { readonly type: 'ContractDeclined'; readonly contract: string }
+  | { readonly type: 'ContractCompleted'; readonly contract: string; readonly credits: number; readonly faction: string; readonly reputation: number }
+  | { readonly type: 'ContractAbandoned'; readonly contract: string; readonly faction: string; readonly reputation: number }
   | { readonly type: 'ShipSold'; readonly ship: string; readonly hull: string; readonly credits: number; readonly modulesReturned: number }
   | { readonly type: 'HullBought'; readonly ship: string; readonly hull: string; readonly credits: number }
   | { readonly type: 'ShipSwitched'; readonly from: string; readonly to: string; readonly hull: string }

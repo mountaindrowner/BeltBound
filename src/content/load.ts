@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { BuildingDef, Content, DroneDef, EnemyDef, SystemDef, DialogueDef, HullDef, ModuleDef, RecipeDef, ResourceDef, SectorDef } from '../domain/content-types.ts';
+import type { BuildingDef, Content, ContractTemplateDef, DroneDef, EnemyDef, SystemDef, DialogueDef, HullDef, ModuleDef, RecipeDef, ResourceDef, SectorDef } from '../domain/content-types.ts';
 
 /**
  * Parse and cross-check raw content JSON. Used at boot, by tests and by
@@ -80,6 +80,8 @@ const sectorSchema = z.strictObject({
       repairPricePerHull: z.number().int().min(0).max(1000),
       hangar: z.array(id('hull')).default([]),
       brokerPercent: z.number().int().min(0).max(100).default(40),
+      faction: id('faction').default('faction.belt-union'),
+      contracts: z.strictObject({ size: z.number().int().min(1).max(6), templates: z.array(id('contract')).min(1) }).nullable().default(null),
     }),
   ),
   claimSites: z.array(
@@ -187,10 +189,19 @@ export interface RawContent {
   readonly recipes: unknown;
   readonly drones: unknown;
   readonly enemies: unknown;
+  readonly contracts: unknown;
   readonly systems: unknown;
   readonly tutorial: unknown;
   readonly newGame: unknown;
 }
+
+const range = z.tuple([z.number().int().min(1), z.number().int().min(1)]).refine(([a, b]) => a <= b, 'range must be [min, max]');
+const contractBase = { id: id('contract'), name: z.string().min(1).max(40), brief: z.string().min(1).max(240), reputation: z.number().int().min(0).max(25) };
+const contractSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ ...contractBase, kind: z.literal('deliver'), resources: z.array(id('resource')).min(1), units: range, payPermille: range }),
+  z.strictObject({ ...contractBase, kind: z.literal('bounty'), count: range, payPerTarget: range }),
+  z.strictObject({ ...contractBase, kind: z.literal('survey'), pay: range }),
+]);
 
 function index<T extends { id: string }>(kind: string, items: readonly T[], errors: string[]): Map<string, T> {
   const map = new Map<string, T>();
@@ -213,6 +224,7 @@ export function loadContent(raw: RawContent): Content {
   const recipes = index<RecipeDef>('recipe', z.strictObject({ recipes: z.array(recipeSchema) }).parse(raw.recipes).recipes, errors);
   const drones = index<DroneDef>('drone', z.strictObject({ drones: z.array(droneSchema) }).parse(raw.drones).drones, errors);
   const enemies = index<EnemyDef>('enemy', z.strictObject({ enemies: z.array(enemySchema) }).parse(raw.enemies).enemies, errors);
+  const contractTemplates = index<ContractTemplateDef>('contract', z.strictObject({ templates: z.array(contractSchema) }).parse(raw.contracts).templates, errors);
   const systemsRaw = z
     .strictObject({
       systems: z.array(
@@ -232,6 +244,10 @@ export function loadContent(raw: RawContent): Content {
     .parse(raw.systems);
   const systems = index<SystemDef>('system', systemsRaw.systems, errors);
   for (const [a, b] of systemsRaw.links) if (!systems.has(a) || !systems.has(b)) errors.push(`system link ${a}-${b} names an unknown system`);
+  for (const t of contractTemplates.values()) {
+    if (t.kind === 'deliver') for (const r of t.resources) if (!resources.has(r)) errors.push(`${t.id}: unknown ${r}`);
+    if (t.kind === 'deliver' && t.units[1] > 200) errors.push(`${t.id}: more units than any hold carries`);
+  }
   for (const e of enemies.values()) if (!hulls.has(e.captureHull)) errors.push(`${e.id}: capture gives unknown ${e.captureHull}`);
   for (const d of drones.values()) if (d.role === 'miner' && d.miningRateMilli === 0) errors.push(`${d.id}: a mining drone needs a mining rate`);
   const tutorialSteps = tutorialSchema.parse(raw.tutorial).steps;
@@ -248,6 +264,7 @@ export function loadContent(raw: RawContent): Content {
       for (const h of station.hangar) if (!hulls.has(h)) errors.push(`${station.id}: hangar lists unknown ${h}`);
     }
     for (const e of sector.threat?.enemies ?? []) if (!enemies.has(e)) errors.push(`${sector.id}: threat uses unknown ${e}`);
+    for (const st of sector.stations) for (const t of st.contracts?.templates ?? []) if (!contractTemplates.has(t)) errors.push(`${st.id}: board uses unknown ${t}`);
     if (!systems.has(sector.system)) errors.push(`${sector.id}: unknown system ${sector.system}`);
     else if (!systems.get(sector.system)!.sectors.some((x) => x.sector === sector.id)) errors.push(`${sector.id}: not placed on the ${sector.system} map`);
     for (const g of sector.gates) {
@@ -315,5 +332,5 @@ export function loadContent(raw: RawContent): Content {
   if (tutorialSteps.at(-1)?.id !== 'free') errors.push('tutorial: last step must be "free"');
 
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, systems, systemLinks: systemsRaw.links, tutorialSteps, newGame };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, systems, systemLinks: systemsRaw.links, tutorialSteps, newGame };
 }

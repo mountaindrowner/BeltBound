@@ -4,14 +4,16 @@ import { storageCapacity, storageUsed } from '../domain/colony.ts';
 import { SIM_HZ } from '../domain/clock.ts';
 import { cargoUsed, fail, ok, type GameState, type Result } from '../domain/state.ts';
 import { evaluateFit } from '../domain/stats.ts';
+import { MAX_ACCEPTED } from '../domain/contracts.ts';
 
 /**
  * 1 = M1 first loop. 2 = adds `colony`. 3 = adds drones and `wallClockMs` (offline production).
  * 4 = adds `combat` and `encounter` (pirates). 5 = adds owned ships in hangars.
  * 6 = adds `sectorRocks` (several sectors per system). 7 = adds the disable meter on pirates and `boarding`.
+ * 8 = adds `contracts` (station boards and accepted contracts).
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 7;
+export const SAVE_SCHEMA_VERSION = 8;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -124,11 +126,27 @@ const stateV6Shape = {
 };
 const stateV6Schema = z.strictObject(stateV6Shape);
 const enemyV7Schema = z.strictObject({ ...enemySchema.shape, disable: q, disabledUntilTick: q });
-const stateSchema = z.strictObject({
+const stateV7Shape = {
   ...stateV6Shape,
   schemaVersion: z.literal(7),
   encounter: z.strictObject({ enemy: enemyV7Schema.nullable(), nextSpawnTick: q.nullable(), defeated: q, nextEnemy: q }),
   boarding: z.strictObject({ enemy: z.string(), ticks: q }).nullable(),
+};
+const stateV7Schema = z.strictObject(stateV7Shape);
+const contractTerms = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('deliver'), resource: z.string(), units: z.number().int().min(1).max(10_000) }),
+  z.strictObject({ kind: z.literal('bounty'), sector: z.string(), count: z.number().int().min(1).max(100) }),
+  z.strictObject({ kind: z.literal('survey'), sector: z.string(), landmark: z.string() }),
+]);
+const contractSchema = z.strictObject({ id: z.string(), template: z.string(), station: z.string(), terms: contractTerms, reward: q, reputation: z.number().int().min(0).max(100), progress: q });
+const stateSchema = z.strictObject({
+  ...stateV7Shape,
+  schemaVersion: z.literal(8),
+  contracts: z.strictObject({
+    boards: z.record(z.string(), z.strictObject({ offers: z.array(contractSchema).max(8), turnover: q, leftTick: q.nullable() })),
+    accepted: z.array(contractSchema).max(8),
+    nextSerial: q,
+  }),
 });
 
 /**
@@ -186,10 +204,32 @@ function migrateV5toV6(v5: z.infer<typeof stateV5Schema>): z.infer<typeof stateV
   return { ...v5, schemaVersion: 6, sectorRocks: {} };
 }
 
-function migrateV6toV7(v6: z.infer<typeof stateV6Schema>): z.infer<typeof stateSchema> {
+function migrateV6toV7(v6: z.infer<typeof stateV6Schema>): z.infer<typeof stateV7Schema> {
   // v7 adds boarding: pirates get an empty disable meter, nobody is mid-boarding.
   const enemy = v6.encounter.enemy === null ? null : { ...v6.encounter.enemy, disable: 0, disabledUntilTick: 0 };
   return { ...v6, schemaVersion: 7, encounter: { ...v6.encounter, enemy }, boarding: null };
+}
+
+function migrateV7toV8(v7: z.infer<typeof stateV7Schema>): z.infer<typeof stateSchema> {
+  // v8 adds contract boards. Boards are made on the next dock, so a save made
+  // while docked gets its board then; nothing is accepted yet.
+  return { ...v7, schemaVersion: 8, contracts: { boards: {}, accepted: [], nextSerial: 1 } };
+}
+
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateSchema } as const;
+
+/** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
+function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
+  switch (from) {
+    case 1: return migrateV1toV2(s as z.infer<typeof stateV1Schema>);
+    case 2: return migrateV2toV3(s as z.infer<typeof stateV2Schema>, savedAtUtcMs);
+    case 3: return migrateV3toV4(s as z.infer<typeof stateV3Schema>, content);
+    case 4: return migrateV4toV5(s as z.infer<typeof stateV4Schema>, content);
+    case 5: return migrateV5toV6(s as z.infer<typeof stateV5Schema>);
+    case 6: return migrateV6toV7(s as z.infer<typeof stateV6Schema>);
+    case 7: return migrateV7toV8(s as z.infer<typeof stateV7Schema>);
+    default: throw new Error(`no migration from save schema ${from}`);
+  }
 }
 
 export interface DecodedSave {
@@ -219,60 +259,13 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
   } catch {
     return fail('corrupt', 'save payload is not valid JSON');
   }
-  let state: GameState;
-  const savedAt = envelope.data.savedAtUtcMs;
   const version = envelope.data.schemaVersion;
-  const malformed = fail('corrupt', 'save payload is malformed');
-  // Parse at the version it was written with, then walk the migrations forward.
-  if (version === SAVE_SCHEMA_VERSION) {
-    const parsed = stateSchema.safeParse(payload);
-    if (!parsed.success) return malformed;
-    state = parsed.data as GameState;
-  } else {
-    let v6: z.infer<typeof stateV6Schema>;
-    if (version === 6) {
-      const p6 = stateV6Schema.safeParse(payload);
-      if (!p6.success) return malformed;
-      v6 = p6.data;
-    } else {
-      let v5: z.infer<typeof stateV5Schema>;
-      if (version === 5) {
-        const p5 = stateV5Schema.safeParse(payload);
-        if (!p5.success) return malformed;
-        v5 = p5.data;
-      } else {
-        let v4: z.infer<typeof stateV4Schema>;
-        if (version === 4) {
-          const p4 = stateV4Schema.safeParse(payload);
-          if (!p4.success) return malformed;
-          v4 = p4.data;
-        } else {
-          let v3: z.infer<typeof stateV3Schema>;
-          if (version === 3) {
-            const p3 = stateV3Schema.safeParse(payload);
-            if (!p3.success) return malformed;
-            v3 = p3.data;
-          } else {
-            let v2: z.infer<typeof stateV2Schema>;
-            if (version === 2) {
-              const p2 = stateV2Schema.safeParse(payload);
-              if (!p2.success) return malformed;
-              v2 = p2.data;
-            } else {
-              const p1 = stateV1Schema.safeParse(payload);
-              if (!p1.success) return malformed;
-              v2 = migrateV1toV2(p1.data);
-            }
-            v3 = migrateV2toV3(v2, savedAt);
-          }
-          v4 = migrateV3toV4(v3, content);
-        }
-        v5 = migrateV4toV5(v4, content);
-      }
-      v6 = migrateV5toV6(v5);
-    }
-    state = migrateV6toV7(v6) as GameState;
-  }
+  // Parse at the version it was written with, then walk the migrations forward one step at a time.
+  const parsed = SCHEMAS[version as keyof typeof SCHEMAS].safeParse(payload);
+  if (!parsed.success) return fail('corrupt', 'save payload is malformed');
+  let migrated: unknown = parsed.data;
+  for (let v = version; v < SAVE_SCHEMA_VERSION; v++) migrated = migrateStep(v, migrated, envelope.data.savedAtUtcMs, content);
+  const state = migrated as GameState;
 
   const sector = content.sectors.get(state.sectorId);
   const hull = content.hulls.get(state.hullId);
@@ -352,6 +345,31 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     if (enemy.disable > def.hull * 1000 || enemy.disabledUntilTick > state.tick + 60 * SIM_HZ) return fail('invalid', 'enemy disable state is inconsistent');
   }
   if (state.boarding !== null && (enemy === null || state.boarding.enemy !== enemy.id || state.dockedAt !== null)) return fail('invalid', 'boarding a ship that is not there');
+  const allStations = [...content.sectors.values()].flatMap((x) => x.stations);
+  const contractProblem = (c: GameState['contracts']['accepted'][number]): string | null => {
+    if (!content.contractTemplates.has(c.template)) return `unknown contract template ${c.template}`;
+    if (!allStations.some((st) => st.id === c.station && st.contracts)) return `a contract from unknown station ${c.station}`;
+    const t = c.terms;
+    if (t.kind === 'deliver' && !content.resources.has(t.resource)) return `a contract wants unknown ${t.resource}`;
+    if (t.kind !== 'deliver' && !content.sectors.has(t.sector)) return `a contract points at unknown ${t.sector}`;
+    if (t.kind === 'survey' && !content.sectors.get(t.sector)!.landmarks.some((l) => l.id === t.landmark)) return `a contract points at unknown ${t.landmark}`;
+    if (t.kind === 'bounty' ? c.progress > t.count : c.progress !== 0) return 'contract progress is inconsistent';
+    return null;
+  };
+  for (const [stationId, board] of Object.entries(state.contracts.boards)) {
+    if (!allStations.some((st) => st.id === stationId && st.contracts)) return fail('unknown-content', `save has a contract board for unknown ${stationId}`);
+    for (const c of board.offers) {
+      const problem = c.station === stationId ? contractProblem(c) : 'an offer is on the wrong board';
+      if (problem) return fail('invalid', problem);
+    }
+  }
+  if (state.contracts.accepted.length > MAX_ACCEPTED) return fail('invalid', 'too many accepted contracts');
+  for (const c of state.contracts.accepted) {
+    const problem = contractProblem(c);
+    if (problem) return fail('invalid', problem);
+  }
+  const contractIds = [...state.contracts.accepted, ...Object.values(state.contracts.boards).flatMap((b) => b.offers)].map((c) => c.id);
+  if (new Set(contractIds).size !== contractIds.length) return fail('invalid', 'duplicate contract ids');
   if (state.tutorial.step >= content.tutorialSteps.length) return fail('invalid', 'tutorial step out of range');
 
   return ok({ state, sequence: envelope.data.revision, savedAtUtcMs: envelope.data.savedAtUtcMs });

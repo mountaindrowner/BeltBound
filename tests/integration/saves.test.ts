@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Game } from '../../src/application/game.ts';
-import { checksum, decodeSave, encodeSave } from '../../src/application/save-codec.ts';
+import { checksum, decodeSave, encodeSave, SAVE_SCHEMA_VERSION } from '../../src/application/save-codec.ts';
 import { SaveService } from '../../src/application/save-service.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
@@ -43,7 +43,7 @@ describe('save codec', () => {
       const copy = JSON.parse(JSON.stringify(state)) as Record<string, unknown>;
       mutate(copy);
       const payload = JSON.stringify(copy);
-      return JSON.stringify({ schemaVersion: 7, contentVersion: state.contentVersion, revision: 2, savedAtUtcMs: 0, checksum: checksum(payload), payload });
+      return JSON.stringify({ schemaVersion: SAVE_SCHEMA_VERSION, contentVersion: state.contentVersion, revision: 2, savedAtUtcMs: 0, checksum: checksum(payload), payload });
     };
     expect(decodeSave(forge((s) => (s['credits'] = -5)), content).ok).toBe(false);
     expect(decodeSave(forge((s) => (s['cargo'] = { 'resource.ferrite-ore': 5000 })), content)).toMatchObject({ ok: false, code: 'invalid' });

@@ -1,6 +1,22 @@
 # Status
 
-**Phase:** M3 — core sandbox systems, started (exploration of the Anchor system; boarding and capture). **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+**Phase:** M3 — core sandbox systems, started (exploration of the Anchor system; boarding and capture; contracts). **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+
+## 2026-11-27 — ticket M3-04: contracts at Dock Nine
+
+Goal (masterplan v1.0 "Repeatable contract system"): a contract board with real jobs and fair pay.
+
+Changes: `content/contracts.json` with four templates (ore order, refined goods, raider bounty, survey charting); Dock Nine's board (four offers, Belt Union); `src/domain/contracts.ts`: deterministic offers (offer *n* at a station always has the same terms, so re-docking cannot reroll), no duplicate jobs on a board, surveys only of uncharted places, bounties only in sectors with raiders; holes refill after two offers are taken or declined; the whole board refreshes on return after 10 active minutes away; up to three accepted, never expiring; commands `AcceptContract`, `DeclineContract`, `CompleteContract` (hand in at the issuer: deliveries come out of the hold, bounties count raiders destroyed or captured in their sector, surveys need the place charted) and `AbandonContract` (−2 standing); Belt Union reputation +3 to +5 per job; save schema 8 with v7→v8 migration (fixture `save-v7-mid-boarding.json`); the decoder now walks one migration step at a time; a **Jobs** tab at the station; the first accepted contract is the HUD objective once onboarding is over.
+
+Pay: deliveries 1.4–1.7× reference value for raw ore (masterplan: 60 copper, 1,080 reference, pays 1,500–1,800) and 1.5–1.8× for refined goods; bounties 320–460 per raider on top of the normal bounty; surveys 260–420, +120 outside Dock Nine.
+
+Verified: `npm run check` (repo ok, 81 required paths; game data adds 4 contract templates; **173/173 tests pass**), `npm run build`; e2e result in the commit message. New tests: the board is identical in every game; 30 boards' worth of offers stay inside their template ranges; a quick re-dock keeps the board, ten minutes away refreshes it; refill after two; the three-contract cap; deliveries take the goods and pay once (command replay is a no-op); bounties count only their sector and do not overshoot; surveys complete once charted; abandoning costs two standing; contracts round-trip through saves and tampered ones are refused; the v7 fixture loads mid-boarding, the capture completes after migration, and the board appears on the next dock.
+
+Found and fixed (HUD): the objective strip overlapped the status box on a phone-width screen since M1 (visible in the first screenshot all along); it now sits in its own row under the status box. In the left-handed layout the status box was moved on top of the minimap; it now stays top-left. The toast no longer covers BRAKE now that a second action button exists.
+
+Not verified: human play, devices, CI; whether a four-offer board is enough variety; contract pay against the drone economy over hours (no balance harness yet).
+
+---
 
 ## 2026-11-27 — ticket M3-03: boarding and capture
 

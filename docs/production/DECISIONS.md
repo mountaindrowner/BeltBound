@@ -165,3 +165,16 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Broker | Dock Nine buys parked ships at 25% of price × condition (never below half condition); fitted modules go back to the locker; a confirm tap | economy pass |
 | Transfer | The prize appears at the station at once (an abstracted prize crew flies it home); no escort or tow yet. Not counted as a wreck and gives no bounty, so a reload cannot pay twice | fleet orders (M3-05) |
 | Gnat | New capture-only hull entry (Ragline swarm skiff, existing sprite); Jackal and Shade come from skirmishers and runners | — |
+
+## 2026-11-27 — M3-04: contracts at Dock Nine
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Templates | Four of the masterplan's eight now: mine-and-deliver, refine-and-deliver, bounty/disable, salvage survey (charting). Escort, arbitrage, creature and colony-emergency need systems that do not exist yet | those systems |
+| Determinism | Offer *n* at a station is seeded from the station id and *n*; a board only changes by taking or declining (refill after two) or by returning after 10 active minutes. Re-docking or reloading cannot reroll | — |
+| Board size | Four offers (masterplan: 3–5); three accepted at once; accepted contracts never expire (no timers yet) | after play |
+| Pay | Deliveries 1.4–1.7× (raw) / 1.5–1.8× (refined) reference value, matching the masterplan's copper example; bounties 320–460 per raider on top of the normal bounty; surveys 260–420 (+120 for another sector) | balance harness |
+| Delivery source | The ship's hold only, so goods cannot be both sold and delivered | colony deliveries |
+| Abandon | Allowed anywhere; costs 2 standing with the issuer, no money | — |
+| Standing | Dock Nine is a Belt Union station; jobs give +3 to +5. Shown on the board; no effects yet | M3-06 |
+| Tab label | "Jobs": five tabs plus Undock must fit a phone header | — |

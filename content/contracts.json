@@ -1,0 +1,41 @@
+{
+  "templates": [
+    {
+      "id": "contract.template.ore-order",
+      "kind": "deliver",
+      "name": "Ore order",
+      "brief": "The Union smelter is short of {resource}. Bring {units} to {station}.",
+      "resources": ["resource.ferrite-ore", "resource.silicate", "resource.water-ice", "resource.copper-ore"],
+      "units": [20, 60],
+      "payPermille": [1400, 1700],
+      "reputation": 3
+    },
+    {
+      "id": "contract.template.refined-order",
+      "kind": "deliver",
+      "name": "Refined goods",
+      "brief": "A habitat refit needs {units} {resource}, refined and ready. Deliver to {station}.",
+      "resources": ["resource.ferrite-plates", "resource.glass", "resource.coolant"],
+      "units": [8, 24],
+      "payPermille": [1500, 1800],
+      "reputation": 4
+    },
+    {
+      "id": "contract.template.bounty",
+      "kind": "bounty",
+      "name": "Raider bounty",
+      "brief": "Raiders are hitting haulers in {sector}. Destroy or take {count} of their ships there.",
+      "count": [1, 2],
+      "payPerTarget": [320, 460],
+      "reputation": 5
+    },
+    {
+      "id": "contract.template.survey",
+      "kind": "survey",
+      "name": "Survey charting",
+      "brief": "The Union chart office has a gap: {landmark} in {sector}. Fly within scanner range to chart it, then report back.",
+      "pay": [260, 420],
+      "reputation": 3
+    }
+  ]
+}

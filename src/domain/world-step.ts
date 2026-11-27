@@ -2,6 +2,7 @@ import { SIM_HZ } from './clock.ts';
 import { stepColony } from './colony.ts';
 import { stepBoarding } from './boarding.ts';
 import { stepCombat } from './combat.ts';
+import { stepContracts } from './contracts.ts';
 import { miningBlocker, sectorOf } from './commands.ts';
 
 /** Passive scanner range in world units. */
@@ -94,6 +95,7 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
 
   next = stepCombat(content, next, events);
   next = stepBoarding(content, next, events);
+  next = stepContracts(next, events);
 
   // The colony works whether the ship is near, far or docked.
   if (next.colony !== null) {

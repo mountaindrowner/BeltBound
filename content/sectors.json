@@ -98,7 +98,17 @@
             "hull.ragline.gnat",
             "hull.union.kestrel"
           ],
-          "brokerPercent": 25
+          "brokerPercent": 25,
+          "faction": "faction.belt-union",
+          "contracts": {
+            "size": 4,
+            "templates": [
+              "contract.template.ore-order",
+              "contract.template.refined-order",
+              "contract.template.bounty",
+              "contract.template.survey"
+            ]
+          }
         }
       ],
       "contacts": [

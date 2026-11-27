@@ -3,11 +3,12 @@ import { droneCapacity } from '../domain/drones.ts';
 import { isVisited } from './navigation.ts';
 import { boardingBlocker, boardingBlockerText, contest, LINK_TICKS } from '../domain/boarding.ts';
 import { enemyIntent, isDisabled } from '../domain/combat.ts';
+import { completionBlocker, dockedBoardStation, MAX_ACCEPTED } from '../domain/contracts.ts';
 import { SIM_HZ } from '../domain/clock.ts';
 import { brokerOffer, checkFit, colonyInReach, distanceToAsteroidSurface, JUMP_RANGE, miningBlocker, miningBlockerText, SALVAGE_RANGE, sectorOf } from '../domain/commands.ts';
 import type { Content, HullRole, ModuleDef } from '../domain/content-types.ts';
 import { quoteBuy, quoteSell } from '../domain/market.ts';
-import { cargoUsed, type DroneTask, type GameState } from '../domain/state.ts';
+import { cargoUsed, type ContractState, type DroneTask, type GameState } from '../domain/state.ts';
 import { evaluateFit, shipStats, type ShipStats } from '../domain/stats.ts';
 
 /** Read-only views for the UI. The UI never recomputes game rules itself. */
@@ -40,7 +41,8 @@ export function selectHud(content: Content, state: GameState): HudView {
     cargoUsed: cargoUsed(state.cargo),
     cargoCapacity: stats.cargoCapacity,
     // Once onboarding is over the strip disappears; the final line is shown once as a toast instead.
-    objective: state.tutorial.step >= last ? '' : content.tutorialSteps[state.tutorial.step]!.text,
+    // After it, the first accepted contract's next step is the standing objective (the journal always shows the next action).
+    objective: state.tutorial.step >= last ? contractObjective(content, state) : content.tutorialSteps[state.tutorial.step]!.text,
     tutorialDone: state.tutorial.step >= last,
     docked: state.dockedAt !== null,
     inDialogue: state.dialogue !== null,
@@ -602,4 +604,79 @@ export function selectHangar(content: Content, state: GameState): HangarView | n
     return { hull: id, role: h.role, className: CLASS_NAMES[h.class], name: h.name, manufacturer: h.manufacturer, description: h.description, summary: hullSummary(content, id), price: h.price, blocked };
   });
   return { owned, forSale };
+}
+
+/** "faction.belt-union" -> "Belt Union", until factions have their own content (M3-06). */
+export function factionName(id: string): string {
+  return id.replace(/^faction\./, '').split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
+
+function stationName(content: Content, id: string): string {
+  return [...content.sectors.values()].flatMap((x) => x.stations).find((x) => x.id === id)?.name ?? 'the station';
+}
+
+export interface ContractView {
+  readonly id: string;
+  readonly title: string;
+  readonly brief: string;
+  readonly reward: number;
+  readonly rewardText: string;
+  /** Where it stands, e.g. "12/40 copper ore in the hold". */
+  readonly progress: string;
+  /** Why it cannot be handed in now; null when it can. Offers: why it cannot be accepted. */
+  readonly blocked: string | null;
+}
+
+export interface ContractsView {
+  readonly station: string;
+  readonly faction: string;
+  readonly standing: number;
+  readonly offers: readonly ContractView[];
+  readonly accepted: readonly ContractView[];
+}
+
+function contractView(content: Content, state: GameState, c: ContractState, offer: boolean): ContractView {
+  const template = content.contractTemplates.get(c.template)!;
+  const t = c.terms;
+  const sector = t.kind === 'deliver' ? '' : content.sectors.get(t.sector)!.name;
+  const landmark = t.kind === 'survey' ? (content.sectors.get(t.sector)!.landmarks.find((l) => l.id === t.landmark)?.name ?? '') : '';
+  const resource = t.kind === 'deliver' ? content.resources.get(t.resource)!.name.toLowerCase() : '';
+  const brief = template.brief
+    .replaceAll('{resource}', resource)
+    .replaceAll('{units}', t.kind === 'deliver' ? String(t.units) : '')
+    .replaceAll('{count}', t.kind === 'bounty' ? String(t.count) : '')
+    .replaceAll('{station}', stationName(content, c.station))
+    .replaceAll('{sector}', sector)
+    .replaceAll('{landmark}', landmark);
+  const progress =
+    t.kind === 'deliver' ? `${Math.min(t.units, state.cargo[t.resource] ?? 0)}/${t.units} ${resource} in the hold`
+    : t.kind === 'bounty' ? `${c.progress}/${t.count} raiders in ${sector}`
+    : state.flags[`seen.${t.landmark}`] ? `${landmark} charted` : `${landmark} not charted yet`;
+  const blocked = offer ? (state.contracts.accepted.length >= MAX_ACCEPTED ? `You hold ${MAX_ACCEPTED} contracts already` : null) : completionBlocker(content, state, c);
+  return { id: c.id, title: template.name, brief, reward: c.reward, rewardText: `${c.reward.toLocaleString('en-US')} Cr · +${c.reputation} ${factionName(stationFaction(content, c.station))}`, progress, blocked };
+}
+
+function stationFaction(content: Content, id: string): string {
+  return [...content.sectors.values()].flatMap((x) => x.stations).find((x) => x.id === id)?.faction ?? 'faction.unknown';
+}
+
+export function selectContracts(content: Content, state: GameState): ContractsView | null {
+  const station = dockedBoardStation(content, state);
+  if (!station) return null;
+  const board = state.contracts.boards[station.id];
+  return {
+    station: station.name,
+    faction: factionName(station.faction),
+    standing: state.reputation[station.faction] ?? 0,
+    offers: (board?.offers ?? []).map((c) => contractView(content, state, c, true)),
+    accepted: state.contracts.accepted.map((c) => contractView(content, state, c, false)),
+  };
+}
+
+/** The HUD line for the first accepted contract, or '' with none. */
+export function contractObjective(content: Content, state: GameState): string {
+  const c = state.contracts.accepted[0];
+  if (!c) return '';
+  const v = contractView(content, state, c, false);
+  return v.blocked === null || v.blocked === 'Hand in at the station that issued it' ? `${v.title}: done · hand in at ${stationName(content, c.station)}` : `${v.title}: ${v.progress}`;
 }

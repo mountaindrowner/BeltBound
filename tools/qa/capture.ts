@@ -604,6 +604,49 @@ try {
     await fresh.close();
   }
 
+  // ---------- Contracts: the Dock Nine board ----------
+  {
+    // Boards are deterministic: find the first delivery on a fresh board and stock the hold for it.
+    const content = bundledContent();
+    const dock = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
+    const probe = applyCommand(content, preparedDockedSave(1000), { type: 'Undock', id: 'prep.c0' } as Command);
+    if (!probe.ok) throw new Error(probe.detail);
+    const redock = applyCommand(content, { ...probe.value.state, contracts: { boards: {}, accepted: [], nextSerial: 1 } }, { type: 'Dock', station: dock.id, id: 'prep.c1' } as Command);
+    if (!redock.ok) throw new Error(redock.detail);
+    const offer = redock.value.state.contracts.boards[dock.id]!.offers.find((c) => c.terms.kind === 'deliver');
+    check(offer !== undefined && offer.terms.kind === 'deliver', 'a fresh Dock Nine board should offer a delivery');
+    const terms = offer!.terms as { resource: string; units: number };
+    const save = { ...redock.value.state, cargo: { [terms.resource]: terms.units } };
+    const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+    const first = await open(fresh, '?e2e=1');
+    await injectSave(first.page, encodeSave(save, 1000, Date.now()));
+    await first.page.close();
+    const { page, player, errors } = await open(fresh, '?e2e=1');
+    await page.waitForSelector('#tab-contracts');
+    await page.locator('#tab-contracts').tap();
+    await player.shot('34-jobs-board.png');
+    await page.locator(`button[data-accept="${offer!.id}"]`).tap();
+    const credits = (await player.state()).credits;
+    await page.locator(`button[data-complete="${offer!.id}"]`).tap();
+    await page.waitForFunction((c) => (window as unknown as { beltbornState: () => { credits: number } }).beltbornState().credits > c, credits, { timeout: 3000 });
+    const after = (await player.state()) as Probe & { reputation: Record<string, number> };
+    check(after.credits === credits + offer!.reward && (after.cargo[terms.resource] ?? 0) === 0, `the delivery should pay exactly ${offer!.reward} Cr and take the goods`);
+    check(after.reputation['faction.belt-union'] === offer!.reputation, `the Union should note the job (+${offer!.reputation}, got ${after.reputation['faction.belt-union']})`);
+    await page.waitForTimeout(300);
+    await player.shot('35-contract-done.png');
+    // A second job, taken and carried out into space: the HUD shows its progress.
+    const next = page.locator('button[data-accept]').first();
+    await next.tap();
+    await page.locator('#btn-undock').tap();
+    await page.waitForSelector('#panel', { state: 'hidden' });
+    const objective = (await page.locator('#objective').textContent()) ?? '';
+    check(objective.includes(':'), `the HUD should show the accepted contract, got "${objective}"`);
+    await player.shot('36-contract-objective.png');
+    log.push(`contracts: took a ${offer!.reward} Cr delivery of ${terms.units} ${terms.resource.replace('resource.', '')} from the Dock Nine board and handed it in (+${offer!.reputation} Union standing); a second job shows on the HUD as "${objective}"`);
+    check(errors.length === 0, `contract console errors: ${errors.join(' | ')}`);
+    await fresh.close();
+  }
+
   // ---------- A second ship: buy, fit and fly the Needle, then reload ----------
   {
     const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });

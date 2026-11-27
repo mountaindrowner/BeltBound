@@ -86,7 +86,19 @@ export interface StationDef {
   readonly hangar: readonly string[];
   /** Share of a hull's price the broker pays for a ship you sell, in percent. */
   readonly brokerPercent: number;
+  /** Who runs the station: contract reputation goes to this faction. */
+  readonly faction: string;
+  /** The station's contract board, if it has one. */
+  readonly contracts: { readonly size: number; readonly templates: readonly string[] } | null;
 }
+
+export type Range = readonly [number, number];
+
+/** A repeatable contract pattern (masterplan v1.0 "Repeatable contract system"). Briefs use {resource} {units} {station} {sector} {landmark} {count}. */
+export type ContractTemplateDef =
+  | { readonly id: string; readonly kind: 'deliver'; readonly name: string; readonly brief: string; readonly resources: readonly string[]; readonly units: Range; readonly payPermille: Range; readonly reputation: number }
+  | { readonly id: string; readonly kind: 'bounty'; readonly name: string; readonly brief: string; readonly count: Range; readonly payPerTarget: Range; readonly reputation: number }
+  | { readonly id: string; readonly kind: 'survey'; readonly name: string; readonly brief: string; readonly pay: Range; readonly reputation: number };
 
 export interface ContactDef {
   readonly id: string;
@@ -303,6 +315,7 @@ export interface Content {
   readonly recipes: ReadonlyMap<string, RecipeDef>;
   readonly drones: ReadonlyMap<string, DroneDef>;
   readonly enemies: ReadonlyMap<string, EnemyDef>;
+  readonly contractTemplates: ReadonlyMap<string, ContractTemplateDef>;
   readonly systems: ReadonlyMap<string, SystemDef>;
   readonly systemLinks: readonly (readonly [string, string])[];
   readonly tutorialSteps: readonly { readonly id: string; readonly text: string }[];

@@ -4,6 +4,7 @@ import { resolveCollisions } from './sector.ts';
 import { enterSector } from './world.ts';
 import type { CombatState, EnemyState, GameEvent, GameState } from './state.ts';
 import { shipStats } from './stats.ts';
+import { refreshBoardOnDock } from './contracts.ts';
 
 /**
  * Real-time combat, deliberately small (masterplan Part IV §9): auto-aimed
@@ -240,7 +241,7 @@ function disableShip(content: Content, sector: SectorDef, state: GameState, even
   events.push({ type: 'ShipDisabled', station: station.id, fee, lost });
   if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'docked' });
   events.push({ type: 'Docked', station: station.id });
-  return {
+  return refreshBoardOnDock(content, {
     ...state,
     credits: state.credits - fee,
     cargo,
@@ -251,5 +252,5 @@ function disableShip(content: Content, sector: SectorDef, state: GameState, even
     combat: { hull: Math.floor(stats.hullMax * 1000 * 0.3), shield: stats.shieldMax * 1000, lastHitTick: state.tick, firing: false },
     encounter: { ...state.encounter, enemy: null, nextSpawnTick: threat ? state.tick + threat.intervalSeconds * SIM_HZ : null },
     boarding: null,
-  };
+  }, station);
 }

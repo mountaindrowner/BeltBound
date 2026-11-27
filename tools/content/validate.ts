@@ -41,7 +41,7 @@ try {
       if (m.power > hull.base.power) errors.push(`${id}: can never be powered by ${hull.id}`);
     }
   }
-  summary = `${content.resources.size} resources, ${content.modules.size} modules, ${content.hulls.size} hulls, ${content.sectors.size} sectors in ${content.systems.size} systems, ${content.dialogues.size} dialogues, ${content.buildings.size} buildings, ${content.recipes.size} recipes, ${content.drones.size} drones, ${content.tutorialSteps.length} tutorial steps`;
+  summary = `${content.resources.size} resources, ${content.modules.size} modules, ${content.hulls.size} hulls, ${content.sectors.size} sectors in ${content.systems.size} systems, ${content.dialogues.size} dialogues, ${content.buildings.size} buildings, ${content.recipes.size} recipes, ${content.drones.size} drones, ${content.contractTemplates.size} contract templates, ${content.tutorialSteps.length} tutorial steps`;
 } catch (error) {
   errors.push(error instanceof Error ? error.message : String(error));
 }

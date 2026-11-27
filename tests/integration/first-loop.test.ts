@@ -53,6 +53,7 @@ describe('content', () => {
       buildings: { buildings: [] },
       drones: { drones: [] },
       enemies: { enemies: [] },
+      contracts: { templates: [] },
       systems: { systems: [], links: [] },
       recipes: { recipes: [{ id: 'recipe.r', name: 'R', machine: 'smelter', seconds: 5, inputs: { 'resource.a': 1 }, outputs: { 'resource.zzz': 1 } }] },
       tutorial: { steps: [{ id: 'move', text: 'm' }] },

@@ -1,4 +1,5 @@
 import { boardingBlocker, boardingBlockerText, contest, MAX_SHIPS } from './boarding.ts';
+import { ABANDON_REPUTATION, completionBlocker, dockedBoardStation, markBoardLeft, MAX_ACCEPTED, refreshBoardOnDock, turnOver } from './contracts.ts';
 import { addUnits, buildingCost, hasUnits, storageCapacity, storageUsed } from './colony.ts';
 import type { ClaimSiteDef, Content, SectorDef } from './content-types.ts';
 import { droneCapacity } from './drones.ts';
@@ -34,6 +35,10 @@ export type Command =
   | { readonly id: string; readonly type: 'SwitchShip'; readonly ship: string }
   | { readonly id: string; readonly type: 'SellShip'; readonly ship: string }
   | { readonly id: string; readonly type: 'StartBoarding' }
+  | { readonly id: string; readonly type: 'AcceptContract'; readonly contract: string }
+  | { readonly id: string; readonly type: 'DeclineContract'; readonly contract: string }
+  | { readonly id: string; readonly type: 'CompleteContract'; readonly contract: string }
+  | { readonly id: string; readonly type: 'AbandonContract'; readonly contract: string }
   | { readonly id: string; readonly type: 'CancelBoarding' }
   | { readonly id: string; readonly type: 'BuyDrone'; readonly def: string }
   | { readonly id: string; readonly type: 'AssignDrone'; readonly drone: string; readonly task: DroneTask | null }
@@ -160,12 +165,12 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         combat: { ...state.combat, firing: false },
         ship: { ...state.ship, vx: 0, vy: 0, throttle: 0 },
       };
-      return done(setFlag(next, 'did.dock'), ...events);
+      return done(setFlag(refreshBoardOnDock(content, next, station), 'did.dock'), ...events);
     }
 
     case 'Undock': {
       if (state.dockedAt === null) return fail('not-docked', 'not docked');
-      return done({ ...state, dockedAt: null }, { type: 'Undocked', station: state.dockedAt });
+      return done(markBoardLeft({ ...state, dockedAt: null }, state.dockedAt), { type: 'Undocked', station: state.dockedAt });
     }
 
     case 'Sell':
@@ -495,6 +500,42 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const enemy = state.encounter.enemy!;
       const odds = contest(content, state, enemy).oddsPermille;
       return done({ ...state, boarding: { enemy: enemy.id, ticks: 0 }, combat: { ...state.combat, firing: false } }, { type: 'BoardingStarted', enemy: enemy.id, chancePermille: Math.min(1000, odds) });
+    }
+
+    case 'AcceptContract':
+    case 'DeclineContract': {
+      const station = dockedBoardStation(content, state);
+      if (!station) return fail('not-docked', 'dock at a station with a contract board');
+      const board = state.contracts.boards[station.id];
+      const offer = board?.offers.find((c) => c.id === command.contract);
+      if (!board || !offer) return fail('unknown-contract', 'that contract is no longer on the board');
+      if (command.type === 'AcceptContract' && state.contracts.accepted.length >= MAX_ACCEPTED) return fail('too-many-contracts', `you can hold ${MAX_ACCEPTED} contracts at once`);
+      const offers = board.offers.filter((c) => c.id !== offer.id);
+      const accepted = command.type === 'AcceptContract' ? [...state.contracts.accepted, offer] : state.contracts.accepted;
+      const next = turnOver(content, { ...state, contracts: { ...state.contracts, accepted, boards: { ...state.contracts.boards, [station.id]: { ...board, offers } } } }, station);
+      return done(next, { type: command.type === 'AcceptContract' ? 'ContractAccepted' : 'ContractDeclined', contract: offer.id });
+    }
+
+    case 'CompleteContract': {
+      const contract = state.contracts.accepted.find((c) => c.id === command.contract);
+      if (!contract) return fail('unknown-contract', 'you have not accepted that contract');
+      const blocker = completionBlocker(content, state, contract);
+      if (blocker !== null) return fail('not-complete', blocker);
+      const station = dockedBoardStation(content, state)!;
+      if (state.credits + contract.reward > MAX_CREDITS) return fail('credit-cap', 'credit balance limit reached');
+      const cargo = contract.terms.kind === 'deliver' ? addUnits(state.cargo, { [contract.terms.resource]: contract.terms.units }, -1) : state.cargo;
+      const reputation = { ...state.reputation, [station.faction]: Math.max(-100, Math.min(100, (state.reputation[station.faction] ?? 0) + contract.reputation)) };
+      const accepted = state.contracts.accepted.filter((c) => c.id !== contract.id);
+      const paid: GameState = { ...state, credits: state.credits + contract.reward, cargo, reputation, contracts: { ...state.contracts, accepted } };
+      return done(setFlag(turnOver(content, paid, station), 'did.first-contract'), { type: 'ContractCompleted', contract: contract.id, credits: contract.reward, faction: station.faction, reputation: contract.reputation });
+    }
+
+    case 'AbandonContract': {
+      const contract = state.contracts.accepted.find((c) => c.id === command.contract);
+      if (!contract) return fail('unknown-contract', 'you have not accepted that contract');
+      const issuer = [...content.sectors.values()].flatMap((x) => x.stations).find((x) => x.id === contract.station)!;
+      const reputation = { ...state.reputation, [issuer.faction]: Math.max(-100, (state.reputation[issuer.faction] ?? 0) + ABANDON_REPUTATION) };
+      return done({ ...state, reputation, contracts: { ...state.contracts, accepted: state.contracts.accepted.filter((c) => c.id !== contract.id) } }, { type: 'ContractAbandoned', contract: contract.id, faction: issuer.faction, reputation: ABANDON_REPUTATION });
     }
 
     case 'CancelBoarding': {

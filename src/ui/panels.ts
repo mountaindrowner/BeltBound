@@ -1,5 +1,5 @@
 import type { Game } from '../application/game.ts';
-import { selectColony, selectDialogue, selectHangar, selectTrade, selectWorkshop } from '../application/selectors.ts';
+import { selectColony, selectContracts, selectDialogue, selectHangar, selectTrade, selectWorkshop, type ContractView } from '../application/selectors.ts';
 import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
 import { courseWaypoint, selectReachMap, selectSectorMap, selectSystemMap, type Course } from '../application/navigation.ts';
 import { el, h } from './dom.ts';
@@ -22,7 +22,8 @@ export interface MenuActions {
 const maker = (id: string): string => id.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
 type MapTab = 'sector' | 'system' | 'reach';
-type Open = { kind: 'map'; tab: MapTab; sector: string; selected: string | null } | { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: 'trade' | 'workshop' | 'hangar' } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean };
+type StationTab = 'trade' | 'workshop' | 'hangar' | 'contracts';
+type Open = { kind: 'map'; tab: MapTab; sector: string; selected: string | null } | { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: StationTab } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean };
 
 /**
  * Modal DOM panels. Every button dispatches a real command through the Game
@@ -142,10 +143,11 @@ export class Panels {
     draw?.();
   }
 
-  private station(tab: 'trade' | 'workshop' | 'hangar'): HTMLElement {
+  private station(tab: StationTab): HTMLElement {
     const { game } = this;
     const trade = selectTrade(game.content, game.state);
-    const setTab = (t: 'trade' | 'workshop' | 'hangar') => (): void => {
+    const contracts = selectContracts(game.content, game.state) !== null;
+    const setTab = (t: StationTab) => (): void => {
       this.open = { kind: 'station', tab: t };
       this.render();
     };
@@ -153,10 +155,10 @@ export class Panels {
       'header',
       {},
       h('h2', {}, trade?.station ?? 'Station'),
-      h('div', { class: 'tabs', role: 'tablist' }, h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'trade'), id: 'tab-trade', click: setTab('trade') }, 'Trade'), h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'workshop'), id: 'tab-workshop', click: setTab('workshop') }, 'Workshop'), h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'hangar'), id: 'tab-hangar', click: setTab('hangar') }, 'Hangar')),
+      h('div', { class: 'tabs', role: 'tablist' }, h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'trade'), id: 'tab-trade', click: setTab('trade') }, 'Trade'), h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'workshop'), id: 'tab-workshop', click: setTab('workshop') }, 'Workshop'), h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'hangar'), id: 'tab-hangar', click: setTab('hangar') }, 'Hangar'), contracts ? h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'contracts'), id: 'tab-contracts', click: setTab('contracts') }, 'Jobs') : null),
       h('button', { type: 'button', id: 'btn-undock', class: 'primary', click: () => this.run(game.dispatch({ type: 'Undock' })) }, 'Undock'),
     );
-    return h('section', { class: 'sheet', 'aria-label': 'Station' }, header, tab === 'trade' ? this.tradeBody() : tab === 'workshop' ? this.workshopBody() : this.hangarBody());
+    return h('section', { class: 'sheet', 'aria-label': 'Station' }, header, tab === 'trade' ? this.tradeBody() : tab === 'workshop' ? this.workshopBody() : tab === 'contracts' ? this.contractsBody() : this.hangarBody());
   }
 
   private tradeBody(): HTMLElement {
@@ -258,19 +260,69 @@ export class Panels {
     return body;
   }
 
-  /** Selling a ship cannot be undone, so the broker asks twice. */
-  private sellButton(ship: string, offer: number): HTMLElement {
-    const button = h('button', { type: 'button', 'data-sell-ship': ship }, `Sell · +${offer.toLocaleString('en-US')}`);
+  private contractsBody(): HTMLElement {
+    const { game } = this;
+    const view = selectContracts(game.content, game.state)!;
+    const body = h('div', { class: 'body' });
+    const card = (c: ContractView, buttons: (HTMLElement | null)[], showProgress: boolean): HTMLElement =>
+      h(
+        'div',
+        { class: 'row', 'data-contract': c.id },
+        h(
+          'div',
+          { class: 'grow' },
+          h('div', {}, `${c.title} · ${c.rewardText}`),
+          h('div', { class: 'sub' }, c.brief),
+          showProgress ? h('div', { class: c.blocked ? 'sub' : 'sub good' }, c.blocked === null ? `${c.progress} · ready to hand in` : `${c.progress} · ${c.blocked}`) : c.blocked ? h('div', { class: 'sub warn' }, c.blocked) : null,
+        ),
+        ...buttons,
+      );
+    const yours = h('div', { class: 'slot' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, 'YOUR CONTRACTS'), h('div', { class: 'sub' }, view.accepted.length === 0 ? 'None yet. Take one from the board below; they never expire.' : 'Hand in here when done. Abandoning costs 2 standing with the issuer.'))));
+    const yourRows = h('div', { class: 'offers' });
+    for (const c of view.accepted) {
+      yourRows.append(
+        card(c, [
+          h('button', { type: 'button', class: 'primary', disabled: c.blocked !== null, 'data-complete': c.id, click: () => this.run(game.dispatch({ type: 'CompleteContract', contract: c.id })) }, `Hand in · +${c.reward.toLocaleString('en-US')}`),
+          this.confirmButton('Abandon', 'Confirm abandon', { 'data-abandon': c.id }, () => this.run(game.dispatch({ type: 'AbandonContract', contract: c.id }))),
+        ], true),
+      );
+    }
+    yours.append(yourRows);
+    const board = h('div', { class: 'slot' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, `${view.station.toUpperCase()} BOARD`), h('div', { class: 'sub' }, `${view.faction} standing ${view.standing > 0 ? '+' : ''}${view.standing}. New jobs come in as you take or decline them, and when you come back after a while.`))));
+    const offers = h('div', { class: 'offers' });
+    if (view.offers.length === 0) offers.append(h('div', { class: 'row' }, h('div', { class: 'grow sub' }, 'The board is empty for now. Come back later.')));
+    for (const c of view.offers) {
+      offers.append(
+        card(c, [
+          h('button', { type: 'button', class: 'primary', disabled: c.blocked !== null, 'data-accept': c.id, click: () => this.run(game.dispatch({ type: 'AcceptContract', contract: c.id })) }, 'Accept'),
+          h('button', { type: 'button', 'data-decline': c.id, click: () => this.run(game.dispatch({ type: 'DeclineContract', contract: c.id })) }, 'Decline'),
+        ], false),
+      );
+    }
+    board.append(offers);
+    body.append(yours, board);
+    return body;
+  }
+
+  /** A button that asks again before doing something that cannot be undone. */
+  private confirmButton(label: string, confirm: string, attrs: Record<string, string>, act: () => void): HTMLElement {
+    const button = h('button', { type: 'button', ...attrs }, label);
     button.addEventListener('click', () => {
       if (button.dataset['armed'] !== 'yes') {
         button.dataset['armed'] = 'yes';
-        button.textContent = `Confirm sale · +${offer.toLocaleString('en-US')}`;
+        button.textContent = confirm;
         button.classList.add('warn');
         return;
       }
-      this.run(this.game.dispatch({ type: 'SellShip', ship }));
+      act();
     });
     return button;
+  }
+
+  /** Selling a ship cannot be undone, so the broker asks twice. */
+  private sellButton(ship: string, offer: number): HTMLElement {
+    const price = offer.toLocaleString('en-US');
+    return this.confirmButton(`Sell · +${price}`, `Confirm sale · +${price}`, { 'data-sell-ship': ship }, () => this.run(this.game.dispatch({ type: 'SellShip', ship })));
   }
 
   private hangarBody(): HTMLElement {
