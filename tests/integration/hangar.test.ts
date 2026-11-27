@@ -117,7 +117,7 @@ describe('hangar view and saves', () => {
     const roles = view.forSale.map((f) => f.role);
     expect(roles).toEqual([...roles].sort((a, b) => ['common', 'industrial', 'raider', 'military'].indexOf(a) - ['common', 'industrial', 'raider', 'military'].indexOf(b)));
     for (const role of new Set(roles)) {
-      const prices = view.forSale.filter((f) => f.role === role).map((f) => content.hulls.get(f.hull)!.price);
+      const prices = view.forSale.filter((f) => f.role === role && content.hulls.get(f.hull)!.acquisition.kind === 'shop').map((f) => content.hulls.get(f.hull)!.price);
       expect(prices).toEqual([...prices].sort((a, b) => a - b));
     }
     expect(view.forSale.length).toBe(dock.hangar.length);
@@ -147,7 +147,7 @@ describe('standardized catalogue', () => {
   it('every hull has a role, class, price, working slots and handling derived from its stats', () => {
     for (const hull of content.hulls.values()) {
       expect(['common', 'industrial', 'raider', 'military']).toContain(hull.role);
-      expect(['S', 'M', 'H']).toContain(hull.class);
+      expect(['S', 'M', 'H', 'C']).toContain(hull.class);
       expect(hull.slots.length).toBeGreaterThan(0);
       expect(new Set(hull.slots.map((s) => s.id)).size).toBe(hull.slots.length);
     }

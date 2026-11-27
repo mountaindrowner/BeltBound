@@ -2,6 +2,13 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.8.0 — The full roster (unreleased)
+
+- Every hull in the masterplan's original 30-ship roster now exists: 30 ships in the Hangar.
+- New heavy ships: Manta (Pelagi bio-adapted scout), Bastion (Helix defense frigate), Nomad (Vela expedition cruiser), Chimera (Ragline monster hunter), Reliquary (restored Meridian science ship).
+- Capital ships: Leviathan battlecruiser, Dominion dreadnought, Forge Ark mobile factory, Mothership carrier, and two campaign rewards shown locked with how to get them: Worldbreaker and Meridian One.
+- Redesigned the Tern (no longer a Wasp look-alike) and the Titan (a bucket-drum excavator instead of a bigger Dredger).
+
 ## 0.7.0 — Ship catalogue (unreleased)
 
 - 19 ships for sale at Dock Nine, grouped as Common, Industrial, Raider and Military, with filters in the Hangar.

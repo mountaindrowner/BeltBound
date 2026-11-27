@@ -545,7 +545,9 @@ export function selectHangar(content: Content, state: GameState): HangarView | n
     }),
   ];
   const order = { common: 0, industrial: 1, raider: 2, military: 3 } as const;
-  const forSale = [...station.hangar].sort((a, b) => order[content.hulls.get(a)!.role] - order[content.hulls.get(b)!.role] || content.hulls.get(a)!.price - content.hulls.get(b)!.price).map((id): HullOffer => {
+  // Within a role: buyable ships by price, then locked ones.
+  const locked = (id: string): number => (content.hulls.get(id)!.acquisition.kind === 'shop' ? 0 : 1);
+  const forSale = [...station.hangar].sort((a, b) => order[content.hulls.get(a)!.role] - order[content.hulls.get(b)!.role] || locked(a) - locked(b) || content.hulls.get(a)!.price - content.hulls.get(b)!.price).map((id): HullOffer => {
     const h = content.hulls.get(id)!;
     const blocked = h.acquisition.kind !== 'shop' ? `Not for sale: ${h.acquisition.how}` : state.hangar.length + 1 >= 6 ? 'Your hangar is full' : h.price > state.credits ? `Needs ${h.price.toLocaleString('en-US')} Cr` : null;
     return { hull: id, role: h.role, className: CLASS_NAMES[h.class], name: h.name, manufacturer: h.manufacturer, description: h.description, summary: hullSummary(content, id), price: h.price, blocked };

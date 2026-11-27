@@ -635,7 +635,7 @@
       "class": "H",
       "sprite": "hull.union.titan",
       "price": 125000,
-      "collisionRadius": 44,
+      "collisionRadius": 42,
       "description": "Union Works bulk excavator. Five excavation tools and a hold the size of a small station.",
       "base": {
         "cargo": 850,
@@ -795,7 +795,7 @@
       "class": "M",
       "sprite": "hull.helix.tern",
       "price": 30000,
-      "collisionRadius": 19,
+      "collisionRadius": 20,
       "description": "Helix Forge escort corvette, a production model on the standard frame. Guns forward, armour on the flanks.",
       "base": {
         "cargo": 100,
@@ -883,6 +883,817 @@
         },
         {
           "id": "utility-4",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.pelagi.manta",
+      "name": "Manta",
+      "manufacturer": "pelagi-tide-works",
+      "role": "common",
+      "class": "M",
+      "sprite": "hull.pelagi.manta",
+      "price": 68000,
+      "collisionRadius": 22,
+      "description": "Pelagi tide-works bio-adapted scout: a living wing with ribs under the skin. Fast and quiet, built for research flights.",
+      "acquisition": {
+        "kind": "shop"
+      },
+      "base": {
+        "cargo": 130,
+        "power": 165,
+        "hull": 340,
+        "shield": 360,
+        "speed": 162
+      },
+      "slots": [
+        {
+          "id": "mining-1",
+          "type": "mining"
+        },
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-3",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        },
+        {
+          "id": "utility-4",
+          "type": "utility"
+        },
+        {
+          "id": "utility-5",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.helix.bastion",
+      "name": "Bastion",
+      "manufacturer": "helix-forge",
+      "role": "military",
+      "class": "H",
+      "sprite": "hull.helix.bastion",
+      "price": 72000,
+      "collisionRadius": 32,
+      "description": "Helix Forge defense frigate: a shield wall with five gun batteries and a forward shield projector.",
+      "acquisition": {
+        "kind": "shop"
+      },
+      "base": {
+        "cargo": 125,
+        "power": 180,
+        "hull": 760,
+        "shield": 430,
+        "speed": 93
+      },
+      "slots": [
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-3",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-4",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-5",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        },
+        {
+          "id": "utility-4",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.vela.nomad",
+      "name": "Nomad",
+      "manufacturer": "vela-dynamics",
+      "role": "common",
+      "class": "H",
+      "sprite": "hull.vela.nomad",
+      "price": 78000,
+      "collisionRadius": 30,
+      "description": "Vela Dynamics expedition cruiser: crew section, survey masts, two mining tools and a long cargo spine. A home for long trips.",
+      "acquisition": {
+        "kind": "shop"
+      },
+      "base": {
+        "cargo": 270,
+        "power": 190,
+        "hull": 650,
+        "shield": 400,
+        "speed": 113
+      },
+      "slots": [
+        {
+          "id": "mining-1",
+          "type": "mining"
+        },
+        {
+          "id": "mining-2",
+          "type": "mining"
+        },
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-3",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-4",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        },
+        {
+          "id": "utility-4",
+          "type": "utility"
+        },
+        {
+          "id": "utility-5",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.ragline.chimera",
+      "name": "Chimera",
+      "manufacturer": "ragline",
+      "role": "military",
+      "class": "H",
+      "sprite": "hull.ragline.chimera",
+      "price": 100000,
+      "collisionRadius": 34,
+      "description": "Ragline monster hunter: harpoon booms, a ram prow and trophy plates. Built to bring down what lives between the stars.",
+      "acquisition": {
+        "kind": "shop"
+      },
+      "base": {
+        "cargo": 180,
+        "power": 210,
+        "hull": 780,
+        "shield": 500,
+        "speed": 116
+      },
+      "slots": [
+        {
+          "id": "mining-1",
+          "type": "mining"
+        },
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-3",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-4",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-5",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-6",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        },
+        {
+          "id": "utility-4",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.meridian.reliquary",
+      "name": "Reliquary",
+      "manufacturer": "meridian-legacy",
+      "role": "common",
+      "class": "H",
+      "sprite": "hull.meridian.reliquary",
+      "price": 110000,
+      "collisionRadius": 28,
+      "description": "Meridian Legacy science ship: rings and floating slabs around a core held by nothing visible. Restored from a vault wreck.",
+      "acquisition": {
+        "kind": "shop"
+      },
+      "base": {
+        "cargo": 260,
+        "power": 250,
+        "hull": 600,
+        "shield": 650,
+        "speed": 116
+      },
+      "slots": [
+        {
+          "id": "mining-1",
+          "type": "mining"
+        },
+        {
+          "id": "mining-2",
+          "type": "mining"
+        },
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-3",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        },
+        {
+          "id": "utility-4",
+          "type": "utility"
+        },
+        {
+          "id": "utility-5",
+          "type": "utility"
+        },
+        {
+          "id": "utility-6",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.helix.leviathan",
+      "name": "Leviathan",
+      "manufacturer": "helix-forge",
+      "role": "military",
+      "class": "C",
+      "sprite": "hull.helix.leviathan",
+      "price": 220000,
+      "collisionRadius": 54,
+      "description": "Helix Forge battlecruiser: eight turrets on stepped decks along an armoured spine.",
+      "acquisition": {
+        "kind": "shop"
+      },
+      "base": {
+        "cargo": 320,
+        "power": 360,
+        "hull": 1500,
+        "shield": 850,
+        "speed": 84
+      },
+      "slots": [
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-3",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-4",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-5",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-6",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-7",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-8",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        },
+        {
+          "id": "utility-4",
+          "type": "utility"
+        },
+        {
+          "id": "utility-5",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.union.forge-ark",
+      "name": "Forge Ark",
+      "manufacturer": "union-works",
+      "role": "industrial",
+      "class": "C",
+      "sprite": "hull.union.forge-ark",
+      "price": 245000,
+      "collisionRadius": 56,
+      "description": "Union Works mobile factory: refinery towers, smelters and a fabrication bay on a flying deck.",
+      "acquisition": {
+        "kind": "shop"
+      },
+      "base": {
+        "cargo": 1200,
+        "power": 390,
+        "hull": 1450,
+        "shield": 650,
+        "speed": 49
+      },
+      "slots": [
+        {
+          "id": "mining-1",
+          "type": "mining"
+        },
+        {
+          "id": "mining-2",
+          "type": "mining"
+        },
+        {
+          "id": "mining-3",
+          "type": "mining"
+        },
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-3",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-4",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        },
+        {
+          "id": "utility-4",
+          "type": "utility"
+        },
+        {
+          "id": "utility-5",
+          "type": "utility"
+        },
+        {
+          "id": "utility-6",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.tessel.mothership",
+      "name": "Mothership",
+      "manufacturer": "tessel-assembly",
+      "role": "military",
+      "class": "C",
+      "sprite": "hull.tessel.mothership",
+      "price": 280000,
+      "collisionRadius": 52,
+      "description": "Tessel Assembly carrier: a strict grid of modules with rows of open launch bays.",
+      "acquisition": {
+        "kind": "shop"
+      },
+      "base": {
+        "cargo": 500,
+        "power": 420,
+        "hull": 1250,
+        "shield": 950,
+        "speed": 64
+      },
+      "slots": [
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-3",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-4",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-5",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        },
+        {
+          "id": "utility-4",
+          "type": "utility"
+        },
+        {
+          "id": "utility-5",
+          "type": "utility"
+        },
+        {
+          "id": "utility-6",
+          "type": "utility"
+        },
+        {
+          "id": "utility-7",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.helix.dominion",
+      "name": "Dominion",
+      "manufacturer": "helix-forge",
+      "role": "military",
+      "class": "C",
+      "sprite": "hull.helix.dominion",
+      "price": 360000,
+      "collisionRadius": 72,
+      "description": "Helix Forge dreadnought: twin armoured hulls around a central citadel, ten gun mounts.",
+      "acquisition": {
+        "kind": "shop"
+      },
+      "base": {
+        "cargo": 400,
+        "power": 500,
+        "hull": 2100,
+        "shield": 1200,
+        "speed": 55
+      },
+      "slots": [
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-3",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-4",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-5",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-6",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-7",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-8",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-9",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-10",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        },
+        {
+          "id": "utility-4",
+          "type": "utility"
+        },
+        {
+          "id": "utility-5",
+          "type": "utility"
+        },
+        {
+          "id": "utility-6",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.union.worldbreaker",
+      "name": "Worldbreaker",
+      "manufacturer": "union-works",
+      "role": "industrial",
+      "class": "C",
+      "sprite": "hull.union.worldbreaker",
+      "price": 325000,
+      "collisionRadius": 58,
+      "description": "Union Works excavation capital, built to take asteroids apart. Assembled from the Heart schematic.",
+      "acquisition": {
+        "kind": "story",
+        "how": "assembled from the Meridian Heart schematic in the campaign (not in this build)"
+      },
+      "base": {
+        "cargo": 1800,
+        "power": 470,
+        "hull": 2000,
+        "shield": 750,
+        "speed": 41
+      },
+      "slots": [
+        {
+          "id": "mining-1",
+          "type": "mining"
+        },
+        {
+          "id": "mining-2",
+          "type": "mining"
+        },
+        {
+          "id": "mining-3",
+          "type": "mining"
+        },
+        {
+          "id": "mining-4",
+          "type": "mining"
+        },
+        {
+          "id": "mining-5",
+          "type": "mining"
+        },
+        {
+          "id": "mining-6",
+          "type": "mining"
+        },
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-3",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-4",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        },
+        {
+          "id": "utility-4",
+          "type": "utility"
+        },
+        {
+          "id": "utility-5",
+          "type": "utility"
+        },
+        {
+          "id": "utility-6",
+          "type": "utility"
+        },
+        {
+          "id": "utility-7",
+          "type": "utility"
+        }
+      ]
+    },
+    {
+      "id": "hull.meridian.meridian-one",
+      "name": "Meridian One",
+      "manufacturer": "meridian-legacy",
+      "role": "military",
+      "class": "C",
+      "sprite": "hull.meridian.meridian-one",
+      "price": 0,
+      "collisionRadius": 48,
+      "description": "The Meridian builders' own flagship, older than the Reach. Not built for anyone alive.",
+      "acquisition": {
+        "kind": "story",
+        "how": "recovered in the final campaign chapter, or from a postgame broker (not in this build)"
+      },
+      "base": {
+        "cargo": 600,
+        "power": 550,
+        "hull": 1650,
+        "shield": 1400,
+        "speed": 78
+      },
+      "slots": [
+        {
+          "id": "mining-1",
+          "type": "mining"
+        },
+        {
+          "id": "mining-2",
+          "type": "mining"
+        },
+        {
+          "id": "mining-3",
+          "type": "mining"
+        },
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-2",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-3",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-4",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-5",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-6",
+          "type": "weapon"
+        },
+        {
+          "id": "weapon-7",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        },
+        {
+          "id": "utility-3",
+          "type": "utility"
+        },
+        {
+          "id": "utility-4",
+          "type": "utility"
+        },
+        {
+          "id": "utility-5",
+          "type": "utility"
+        },
+        {
+          "id": "utility-6",
+          "type": "utility"
+        },
+        {
+          "id": "utility-7",
           "type": "utility"
         }
       ]

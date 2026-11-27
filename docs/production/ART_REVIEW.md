@@ -87,3 +87,23 @@ Sheet: [`art/review/ship-catalogue.png`](../../art/review/ship-catalogue.png) sh
 | `hull.helix.specter` | military H | 52×76 | stepped stealth wedge; weapons nearly invisible at 1x |
 
 Reviewer's notes across the set (Claude, not approval): the Union line (Burro, Mole, Mule, Dredger, Hammerhead, Titan) clearly shares one factory's parts, which was the goal. The three Helix warships (Wasp, Tern, Specter) are all very dark and the Tern is too close to the Wasp; Titan and Dredger are close. These are the first candidates to revise.
+
+## Full roster (2026-11-27)
+
+Same sheet, now 30 hulls: [`art/review/ship-catalogue.png`](../../art/review/ship-catalogue.png). All **candidate**.
+
+| Hull | Role / class | Size | Author's notes (not approval) |
+|---|---|---|---|
+| `hull.pelagi.manta` | common M | 60×68 | unmistakable ray; ribs streak the wing shading; plain tail |
+| `hull.vela.nomad` | common H | 60×100 | Vela expedition cruiser on the standard frame; cargo pods read as ladder rungs; thin ring may shimmer |
+| `hull.meridian.reliquary` | common H | 74×88 | (earlier candidate, now in the catalogue) |
+| `hull.helix.bastion` | military H | 64×88 | light-grey shield wall, clearly not a Wasp; stepped rectangle, plain panels |
+| `hull.ragline.chimera` | military H | 68×92 | harpoon booms, ram prow, trophy plates; turrets look like taps |
+| `hull.helix.leviathan` | military C | 96×150 | stepped Helix wedge with eight turrets; plain engine block |
+| `hull.helix.dominion` | military C | 120×184 | arrowhead over twin hulls; reads well in flight; flat arrowhead plate |
+| `hull.tessel.mothership` | military C | 111×156 | carrier decks with drone bays; nozzles small for a capital |
+| `hull.meridian.meridian-one` | military C, locked | 122×168 | sceptre through a broken ring; low-contrast seams |
+| `hull.union.forge-ark` | industrial C | 112×168 | flying factory with a hull on the slip; plain aft yoke |
+| `hull.union.worldbreaker` | industrial C, locked | 120×184 | arms clamping an asteroid; the rock may read as a real asteroid in flight |
+| `hull.helix.tern` (redesign) | military M | 44×58 | wide-shouldered sponsons, squared stern; now distinct from the Wasp |
+| `hull.union.titan` (redesign) | industrial H | 80×108 | bucket drum, conveyor spine, hoppers on struts; distinct from the Dredger |

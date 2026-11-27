@@ -2,6 +2,14 @@
 
 **Phase:** M2 — first home vertical slice. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-11-27 — full roster: remaining heavy and capital hulls (owner: "keep going")
+
+Changes: 10 new candidate hulls (Manta, Bastion, Nomad, Chimera, Leviathan, Dominion, Forge Ark, Worldbreaker, Mothership, Meridian One) plus the existing Reliquary in the catalogue: 30 hulls, matching the masterplan's original roster; Tern and Titan redesigned; capital size class; story-only ships listed locked; locked ships sorted last.
+
+Verified: `npm run check` (repo ok; art 101 recipes / 119 hashes; game data 30 hulls; **135/135 tests pass**), `npm run build`, `npm run test:e2e` (ok in 135 s; art review flew 40 hull sprites). Looked at: the full catalogue sheet and the Dominion flying at phone scale. Not verified: human play, real device, CI; capital ships are unbalanced against everything (a 360k dreadnought vs a 140-hull pirate).
+
+---
+
 ## 2026-11-27 — standardized ship catalogue (owner request)
 
 Goal: many more ship types (common, raider, industrial) on one standard.

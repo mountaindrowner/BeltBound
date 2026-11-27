@@ -110,7 +110,7 @@ for (const { c, x: px, y: py } of fleetPlaced) {
 writeFileSync(join(REPO_ROOT, 'art/review/fleet-candidates.png'), fleetSheet.toPng());
 
 // --- Ship catalogue: every hull in content/hulls.json, grouped by role, at 1x (as in game) and 2x. ---
-const catalogue = (JSON.parse(readFileSync(join(REPO_ROOT, 'content/hulls.json'), 'utf8')) as { hulls: { id: string; name: string; role: string; class: string; sprite: string; price: number }[] }).hulls;
+const catalogue = (JSON.parse(readFileSync(join(REPO_ROOT, 'content/hulls.json'), 'utf8')) as { hulls: { id: string; name: string; role: string; class: string; sprite: string; price: number; acquisition?: { kind: string } }[] }).hulls.map((h) => ({ ...h, price: h.acquisition?.kind === 'story' ? Number.MAX_SAFE_INTEGER : h.price }));
 const ROLES = ['common', 'industrial', 'raider', 'military'];
 const CAT_W = 640;
 const rowsOut: { text: string; items: typeof catalogue }[] = ROLES.map((r) => ({ text: r.toUpperCase(), items: catalogue.filter((h) => h.role === r).sort((a, b) => a.price - b.price) }));

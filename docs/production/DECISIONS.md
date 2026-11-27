@@ -127,3 +127,12 @@ Owner instruction: "Let's build lots of the other types of ships. Common types. 
 | Makers | Most new hulls are Union, Vela, Helix or Ragline; Atlas is Klykk, Hearth Glubbi, Osprey Tessel, so heavy industry is not only human | — |
 | Availability | Everything is sold at Dock Nine, gated only by price (no chapters yet); a second Kestrel is buyable | chapter gating (M4) |
 | Pirates | Three types take turns: skirmisher, scavenger skiff (45 hull, never flees, 120 Cr), blockade runner (120 hull / 70 shield, 520 Cr) | balance pass |
+
+## 2026-11-27 — full roster and capital ships
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Capital class | Class C, 112–192 px long (masterplan §07.2); a test ties every hull's class to its sprite length, which reclassed Osprey and Manta as medium | — |
+| Story-only hulls | Worldbreaker and Meridian One are listed locked with how they are obtained (masterplan: Heart schematic; final recovery or postgame broker), and cannot be bought | campaign (M5) |
+| Other capitals | Sold at Dock Nine at roster prices (Leviathan 220k, Forge Ark 245k, Mothership 280k, Dominion 360k); masterplan gates them by chapter and project contracts | chapter gating (M4) |
+| Manta, Reliquary | Bought at roster prices (68k, 110k); masterplan routes are a research blueprint and restoring a vault wreck | research and salvage (M3) |
