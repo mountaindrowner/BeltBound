@@ -98,7 +98,22 @@ body {
   color: var(--ochre-4);
 }
 
-#cargo.full {
+#cargo.full,
+#hullbar.low {
+  color: var(--red-3);
+}
+
+#hullbar {
+  color: var(--steel-3);
+}
+
+#target-card.hostile {
+  border-color: var(--red-3);
+}
+
+#btn-action[data-kind='attack'],
+#btn-action[data-kind='cease'] {
+  border-color: var(--red-3);
   color: var(--red-3);
 }
 

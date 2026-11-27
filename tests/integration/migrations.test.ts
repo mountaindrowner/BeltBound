@@ -20,7 +20,11 @@ describe('save migrations', () => {
     expect(s.colony).toBeNull();
     expect(s.credits).toBe(946);
     expect(s.cargo).toEqual({ [FERRITE]: 12 });
-    expect(Object.values(s.modules)).toEqual(['module.mining.laser-mk1', 'module.utility.cargo-rack']);
+    // The starter autocannon arrives with v4 and is fitted into the empty weapon slot.
+    expect(Object.values(s.modules)).toEqual(['module.mining.laser-mk1', 'module.utility.cargo-rack', 'module.weapon.autocannon-mk1']);
+    expect(s.fit['weapon-1']).toBe('module-instance.3');
+    expect(s.combat).toEqual({ hull: 130_000, shield: 60_000, lastHitTick: 0, firing: false });
+    expect(s.encounter).toEqual({ enemy: null, nextSpawnTick: null, defeated: 0, nextEnemy: 1 });
     expect(s.flags['brrk.helped-paid']).toBe(true);
     expect(content.tutorialSteps[s.tutorial.step]!.id).toBe('claim');
     // Offline production is anchored to when the old save was written.
@@ -33,7 +37,9 @@ describe('save migrations', () => {
     const decoded = decodeSave(fixture('save-v2-colony-mid-batch.json'), content);
     if (!decoded.ok) throw new Error(`${decoded.code}: ${decoded.detail}`);
     const s = decoded.value.state;
-    expect(s.schemaVersion).toBe(3);
+    expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
+    // A colony owner gets the first pirate after the normal delay from where they left off.
+    expect(s.encounter.nextSpawnTick).toBe(s.tick + 240 * 30);
     expect(s.colony).toMatchObject({ storage: { [FERRITE]: 4, 'resource.ferrite-plates': 3 }, drones: [], nextDrone: 1 });
     expect(s.colony!.buildings.map((b) => [b.def, b.progress, b.reserved])).toEqual([
       ['building.industry.refinery', 140, { [FERRITE]: 4 }],
@@ -59,6 +65,19 @@ describe('save migrations', () => {
     expect(a.appliedMs).toBe(10 * 60 * 1000);
   });
 
+  it('v3 (drone out mining) keeps the drone mid-job with its cargo', () => {
+    const decoded = decodeSave(fixture('save-v3-drones-out.json'), content);
+    if (!decoded.ok) throw new Error(`${decoded.code}: ${decoded.detail}`);
+    const s = decoded.value.state;
+    expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
+    expect(s.colony!.drones.map((d) => [d.phase, d.status, d.cargo])).toEqual([['working', 'mining', { [FERRITE]: 2 }]]);
+    expect(s.credits).toBe(3250);
+    expect(s.wallClockMs).toBe(1795200000000);
+    const after = steps(content, s, { thrust: { x: 0, y: 0 }, brake: true }, 60 * 30);
+    expect(after.colony!.storage[FERRITE]! + (after.colony!.drones[0]!.cargo[FERRITE] ?? 0)).toBeGreaterThan(16 + 2);
+    assertInvariants(content, after);
+  });
+
   it('rejects payloads whose shape does not match their declared version, and future versions', () => {
     const v1 = JSON.parse(fixture('save-v1-after-first-loop.json')) as Record<string, unknown>;
     const v2 = JSON.parse(fixture('save-v2-colony-mid-batch.json')) as Record<string, unknown>;
@@ -67,5 +86,7 @@ describe('save migrations', () => {
     expect(decodeSave(JSON.stringify({ ...v1, schemaVersion: 2 }), content)).toMatchObject({ ok: false, code: 'corrupt' });
     expect(decodeSave(JSON.stringify({ ...v2, schemaVersion: 1 }), content)).toMatchObject({ ok: false, code: 'corrupt' });
     expect(decodeSave(JSON.stringify({ ...v2, schemaVersion: 3 }), content)).toMatchObject({ ok: false, code: 'corrupt' });
+    const v3 = JSON.parse(fixture('save-v3-drones-out.json')) as Record<string, unknown>;
+    expect(decodeSave(JSON.stringify({ ...v3, schemaVersion: 4 }), content)).toMatchObject({ ok: false, code: 'corrupt' });
   });
 });

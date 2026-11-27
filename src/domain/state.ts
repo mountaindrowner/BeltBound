@@ -68,8 +68,42 @@ export interface ColonyState {
   readonly nextDrone: number;
 }
 
+/** Hull and shield in milli-points (integers), so damage per tick never needs fractions. */
+export interface CombatState {
+  readonly hull: number;
+  readonly shield: number;
+  /** Tick of the last hit taken; shields recharge 5 s after it. */
+  readonly lastHitTick: number;
+  /** Auto-fire at the selected hostile while in range. */
+  readonly firing: boolean;
+}
+
+export type EnemyMode = 'approach' | 'attack' | 'flee';
+
+export interface EnemyState {
+  readonly id: string;
+  readonly def: string;
+  readonly x: number;
+  readonly y: number;
+  readonly heading: number;
+  readonly hull: number;
+  readonly shield: number;
+  readonly lastHitTick: number;
+  readonly mode: EnemyMode;
+  /** Position in its firing rhythm: charge, fire, reposition (ticks). */
+  readonly cycle: number;
+}
+
+export interface EncounterState {
+  readonly enemy: EnemyState | null;
+  /** Earliest tick for the next pirate; null until there is something worth raiding. */
+  readonly nextSpawnTick: number | null;
+  readonly defeated: number;
+  readonly nextEnemy: number;
+}
+
 export interface GameState {
-  readonly schemaVersion: 3;
+  readonly schemaVersion: 4;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -82,6 +116,8 @@ export interface GameState {
   readonly credits: number;
   readonly hullId: string;
   readonly ship: ShipState;
+  readonly combat: CombatState;
+  readonly encounter: EncounterState;
   /** slot id -> owned module instance id */
   readonly fit: Readonly<Record<string, string>>;
   readonly fitVersion: number;
@@ -133,6 +169,13 @@ export type GameEvent =
   | { readonly type: 'DroneBought'; readonly drone: string; readonly def: string; readonly credits: number }
   | { readonly type: 'DroneAssigned'; readonly drone: string; readonly task: DroneTask | null }
   | { readonly type: 'DroneMined'; readonly drone: string; readonly asteroid: string; readonly resource: string; readonly units: number }
+  | { readonly type: 'EnemySpawned'; readonly enemy: string; readonly def: string }
+  | { readonly type: 'EnemyDestroyed'; readonly enemy: string; readonly bounty: number }
+  | { readonly type: 'EnemyLeft'; readonly enemy: string; readonly reason: 'fled' | 'broke-off' }
+  | { readonly type: 'ShipHit'; readonly shield: number; readonly hull: number }
+  | { readonly type: 'ShipDisabled'; readonly station: string; readonly fee: number; readonly lost: Readonly<Record<string, number>> }
+  | { readonly type: 'FiringChanged'; readonly firing: boolean }
+  | { readonly type: 'Repaired'; readonly hull: number; readonly credits: number }
   | { readonly type: 'DroneSold'; readonly drone: string; readonly resource: string; readonly units: number; readonly credits: number };
 
 export function cargoUsed(cargo: Readonly<Record<string, number>>): number {

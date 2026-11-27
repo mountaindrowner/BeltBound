@@ -28,11 +28,11 @@ docs/
   production/STATUS.md, NEXT.md, DECISIONS.md, ART_REVIEW.md   [T]
   testing/evidence/m1/*.png       [R] screenshots from the touch play-through (`npm run test:e2e`)
 content/
-  resources.json, modules.json, hulls.json, sectors.json, buildings.json, recipes.json, drones.json, new-game.json, tutorial.json   [T] game data
+  resources.json, modules.json, hulls.json, sectors.json, buildings.json, recipes.json, drones.json, enemies.json, new-game.json, tutorial.json   [T] game data
   dialogues/                      [T] authored conversation graphs
 src/
   app/main.ts                     [T] bootstrap, autosave policy, lifecycle pause
-  domain/                         [T] commands, world-step, colony, drones, offline, market, stats, tutorial, new-game, state, flight, sector, clock, random (pure)
+  domain/                         [T] commands, world-step, combat, colony, drones, offline, market, stats, tutorial, new-game, state, flight, sector, clock, random (pure)
   application/                    [T] game (controller), selectors (UI views), save-codec, save-service
   content/                        [T] load (schemas + cross-validation), bundled (JSON imports)
   platform/input/                 [T] touch-controls (pure router), dom-input (DOM binding)
@@ -54,7 +54,7 @@ tools/
   content/validate.ts                            [T] game-data validation and sprite cross-check
   qa/validate-repo.ts, capture.ts                [T] repo contract check; touch play-through
 tests/unit/                       [T] flight, clock, RNG, input router, pixel maths, art pipeline
-tests/integration/                [T] first loop, market, fitting, dialogue, colony, drones, offline, migrations, randomised command streams, saves
+tests/integration/                [T] first loop, market, fitting, dialogue, colony, drones, offline, combat, migrations, randomised command streams, saves
 tests/fixtures/                   [T] saves written by earlier schema versions (migration proofs)
 public/assets/                    [G] sprites.png, sprites.json, registry.json, bg/*.png
 dist/                             [G] production web build

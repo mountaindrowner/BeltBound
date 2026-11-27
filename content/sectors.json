@@ -54,8 +54,11 @@
             "module.utility.cargo-rack",
             "module.utility.thruster-tune",
             "module.utility.survey-scanner",
-            "module.mining.laser-mk2"
-          ]
+            "module.mining.laser-mk2",
+            "module.weapon.autocannon-mk1",
+            "module.weapon.pulse-laser-mk1"
+          ],
+          "repairPricePerHull": 2
         }
       ],
       "contacts": [
@@ -149,7 +152,14 @@
             }
           ]
         }
-      ]
+      ],
+      "threat": {
+        "enemy": "enemy.red-wake.skirmisher",
+        "firstDelaySeconds": 240,
+        "intervalSeconds": 480,
+        "safeRadius": 230,
+        "spawnDistance": 300
+      }
     }
   ]
 }

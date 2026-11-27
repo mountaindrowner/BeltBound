@@ -3,10 +3,11 @@ import type { Game as GameController } from '../application/game.ts';
 import { selectTarget } from '../application/selectors.ts';
 import { FixedStepAccumulator } from '../domain/clock.ts';
 import { machineStatus, powerReport } from '../domain/colony.ts';
+import { enemyIntent } from '../domain/combat.ts';
 import { sectorOf } from '../domain/commands.ts';
 import type { FlightInput } from '../domain/flight.ts';
 import type { GameEvent } from '../domain/state.ts';
-import { fittedModuleIds } from '../domain/stats.ts';
+import { fittedModuleIds, shipStats } from '../domain/stats.ts';
 import type { AssetRegistry, RegistryBackground, RegistrySprite } from './asset-registry.ts';
 import { lerp, lerpAngle, quantizeHeading, rotateAnchor } from './pixel-math.ts';
 
@@ -59,6 +60,10 @@ export class FlightScene extends Phaser.Scene {
   private colonySprites: Phaser.GameObjects.Image[] = [];
   private colonyKey = '';
   private readonly droneSprites = new Map<string, Phaser.GameObjects.Image>();
+  private enemySprite: Phaser.GameObjects.Image | null = null;
+  private enemyId = '';
+  private bursts: { x: number; y: number; age: number }[] = [];
+  private lastShieldHit = -100;
 
   constructor(deps: FlightSceneDeps) {
     super('flight');
@@ -169,6 +174,26 @@ export class FlightScene extends Phaser.Scene {
     this.children.bringToTop(this.overlay);
   }
 
+  private syncEnemy(): void {
+    const { game } = this.deps;
+    const enemy = game.state.encounter.enemy;
+    if (enemy === null) {
+      this.enemySprite?.destroy();
+      this.enemySprite = null;
+      this.enemyId = '';
+      return;
+    }
+    if (enemy.id !== this.enemyId || this.enemySprite === null) {
+      this.enemySprite?.destroy();
+      const def = game.content.enemies.get(enemy.def)!;
+      const meta = this.deps.registry.sprites[def.sprite]!;
+      this.enemySprite = this.add.image(0, 0, 'sprites', def.sprite).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]);
+      this.enemyId = enemy.id;
+      this.children.bringToTop(this.overlay);
+    }
+    this.enemySprite.setPosition(Math.round(enemy.x), Math.round(enemy.y)).setRotation(quantizeHeading(enemy.heading));
+  }
+
   /** Drones are drawn where the simulation says they are, nose toward travel. */
   private syncDrones(): void {
     const { game } = this.deps;
@@ -221,6 +246,8 @@ export class FlightScene extends Phaser.Scene {
     let rocksChanged = false;
     for (const e of events) {
       if (e.type === 'DroneMined') rocksChanged = true;
+      if (e.type === 'EnemyDestroyed' && this.enemySprite) this.bursts.push({ x: this.enemySprite.x, y: this.enemySprite.y, age: 0 });
+      if (e.type === 'ShipHit' && e.shield > 0) this.lastShieldHit = this.deps.game.state.tick;
       if (e.type === 'OreExtracted') {
         rocksChanged = true;
         const rock = this.deps.game.state.asteroids.find((a) => a.id === e.asteroid);
@@ -297,6 +324,7 @@ export class FlightScene extends Phaser.Scene {
     }
 
     this.syncDrones();
+    this.syncEnemy();
     this.drawOverlay(sx, sy, heading, delta);
     this.deps.onFrame();
   }
@@ -340,13 +368,50 @@ export class FlightScene extends Phaser.Scene {
       const tx = Math.round(target.x);
       const ty = Math.round(target.y);
       const inRange = target.action.kind !== 'none' && target.action.enabled;
-      g.lineStyle(1, inRange ? 0xc2f1da : 0xa7bbc4, 1);
+      g.lineStyle(1, target.hostile ? 0xef8269 : inRange ? 0xc2f1da : 0xa7bbc4, 1);
       for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
         g.lineBetween(tx + dx * r, ty + dy * r, tx + dx * (r - arm), ty + dy * r);
         g.lineBetween(tx + dx * r, ty + dy * r, tx + dx * r, ty + dy * (r - arm));
       }
       if (inRange && this.frameCount % 40 < 20) g.fillStyle(0xc2f1da, 1).fillRect(tx - 1, ty - r - 4, 2, 2);
     }
+
+    // Combat: tracers both ways, a shield ring when the shield takes a hit, red edge marker.
+    const enemy = state.encounter.enemy;
+    if (enemy) {
+      const def = game.content.enemies.get(enemy.def)!;
+      const ex = Math.round(enemy.x);
+      const ey = Math.round(enemy.y);
+      const d = Math.hypot(ex - sx, ey - sy) || 1;
+      const intent = enemyIntent(enemy);
+      if (intent === 'charging' && this.frameCount % 8 < 4) g.lineStyle(1, 0xef8269, 1).strokeCircle(ex, ey, def.collisionRadius + 4);
+      if (intent === 'firing' && d <= def.weapon.range && state.dockedAt === null && state.tick % 4 < 2) {
+        const k = 6 + ((state.tick * 7) % 10);
+        g.lineStyle(1, 0xef8269, 1).lineBetween(ex + ((sx - ex) / d) * k, ey + ((sy - ey) / d) * k, ex + ((sx - ex) / d) * (k + 9), ey + ((sy - ey) / d) * (k + 9));
+        g.lineBetween(ex + ((sx - ex) / d) * (d * 0.5), ey + ((sy - ey) / d) * (d * 0.5), ex + ((sx - ex) / d) * (d * 0.5 + 8), ey + ((sy - ey) / d) * (d * 0.5 + 8));
+      }
+      const weapon = state.combat.firing && state.target === enemy.id ? shipStats(game.content, state).weapon : null;
+      if (weapon && d <= weapon.range && state.tick % 3 === 0) {
+        for (const f of [0.25, 0.6]) {
+          const px = sx + ((ex - sx) / d) * d * f;
+          const py = sy + ((ey - sy) / d) * d * f;
+          g.lineStyle(1, 0xffe1a0, 1).lineBetween(px, py, px + ((ex - sx) / d) * 6, py + ((ey - sy) / d) * 6);
+        }
+        g.fillStyle(0xffffff, 1).fillRect(ex - 1 + ((state.tick * 3) % 5) - 2, ey - 1 + ((state.tick * 7) % 5) - 2, 2, 2);
+      }
+      if (state.tick - this.lastShieldHit < 6) g.lineStyle(1, 0x74c5b3, 0.9).strokeCircle(sx, sy, 22);
+    }
+    this.bursts = this.bursts.filter((b) => {
+      b.age += delta / 600;
+      if (b.age >= 1) return false;
+      const r = Math.round(4 + b.age * 26);
+      g.lineStyle(2, b.age < 0.4 ? 0xffe1a0 : 0xef8269, 1 - b.age).strokeCircle(b.x, b.y, r);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + b.age;
+        g.fillStyle(0xe2ad58, 1 - b.age).fillRect(Math.round(b.x + Math.cos(a) * r * 1.3), Math.round(b.y + Math.sin(a) * r * 1.3), 2, 2);
+      }
+      return true;
+    });
 
     // Drone cutting beams: short and thin, from the drone's prong to the rock.
     for (const d of state.colony?.drones ?? []) {
@@ -398,7 +463,8 @@ export class FlightScene extends Phaser.Scene {
     for (const st of sector.stations) if (st.id !== state.target) mark(st.x, st.y, 'square', 0xa7bbc4);
     for (const cs of sector.claimSites) if (cs.id !== state.target) mark(cs.x, cs.y, 'square', 0xe2ad58);
     for (const c of sector.contacts) if (c.id !== state.target && !state.flags[`dialogue.done.${c.dialogue}`]) mark(c.x, c.y, 'diamond', 0xe2ad58);
-    if (target) mark(target.x, target.y, 'triangle', 0xc2f1da);
+    if (state.encounter.enemy && state.encounter.enemy.id !== state.target) mark(state.encounter.enemy.x, state.encounter.enemy.y, 'triangle', 0xef8269);
+    if (target) mark(target.x, target.y, 'triangle', target.hostile ? 0xef8269 : 0xc2f1da);
 
     // Ore fragments drift from the rock into the hold.
     for (const p of this.pendingFragments.splice(0)) {

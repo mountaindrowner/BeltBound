@@ -8,11 +8,22 @@ export interface ResourceDef {
   readonly hardnessPermille: number;
   /** Protected items are never included in "sell all". */
   readonly protected: boolean;
+  /** Raw cargo can be lost when the ship is disabled; processed goods are packed securely. */
+  readonly kind: 'raw' | 'processed';
   /** Sprite family for rocks bearing this resource: `<family>.<small|medium|large>`. */
   readonly asteroidSprite: string;
 }
 
 export type SlotType = 'mining' | 'weapon' | 'utility';
+
+export interface WeaponDef {
+  /** Nominal sustained damage per second. */
+  readonly dps: number;
+  readonly range: number;
+  /** Damage multipliers against hull and shields, in permille. */
+  readonly hullPermille: number;
+  readonly shieldPermille: number;
+}
 
 export interface ModuleDef {
   readonly id: string;
@@ -25,6 +36,7 @@ export interface ModuleDef {
     readonly cargo?: number | undefined;
     readonly speedPercent?: number | undefined;
     readonly scanRange?: number | undefined;
+    readonly weapon?: WeaponDef | undefined;
   };
   readonly description: string;
 }
@@ -34,7 +46,7 @@ export interface HullDef {
   readonly name: string;
   readonly sprite: string;
   readonly collisionRadius: number;
-  readonly base: { readonly cargo: number; readonly power: number };
+  readonly base: { readonly cargo: number; readonly power: number; readonly hull: number; readonly shield: number };
   readonly slots: readonly { readonly id: string; readonly type: SlotType }[];
 }
 
@@ -48,6 +60,8 @@ export interface StationDef {
   readonly dockRadius: number;
   readonly market: Readonly<Record<string, { readonly target: number; readonly stock: number }>>;
   readonly moduleShop: readonly string[];
+  /** Credits per hull point repaired. */
+  readonly repairPricePerHull: number;
 }
 
 export interface ContactDef {
@@ -114,6 +128,32 @@ export interface ClaimSiteDef {
   readonly sockets: readonly { readonly x: number; readonly y: number }[];
 }
 
+export interface EnemyDef {
+  readonly id: string;
+  readonly name: string;
+  readonly faction: string;
+  readonly sprite: string;
+  readonly hull: number;
+  readonly shield: number;
+  readonly speed: number;
+  readonly collisionRadius: number;
+  readonly weapon: WeaponDef;
+  readonly bounty: number;
+  readonly fleeBelowPercent: number;
+  readonly fleeSpeedPercent: number;
+  readonly description: string;
+}
+
+/** Roaming pirates in a sector: who, how soon after a claim, how often, and where it is safe. */
+export interface ThreatDef {
+  readonly enemy: string;
+  readonly firstDelaySeconds: number;
+  readonly intervalSeconds: number;
+  /** Around each station: pirates neither spawn nor follow you in here. */
+  readonly safeRadius: number;
+  readonly spawnDistance: number;
+}
+
 export interface SectorDef {
   readonly id: string;
   readonly name: string;
@@ -125,6 +165,7 @@ export interface SectorDef {
   readonly stations: readonly StationDef[];
   readonly contacts: readonly ContactDef[];
   readonly claimSites: readonly ClaimSiteDef[];
+  readonly threat: ThreatDef | null;
   readonly fixedAsteroids: readonly { readonly kind: 'small' | 'medium' | 'large'; readonly x: number; readonly y: number; readonly resource: string; readonly yield: number }[];
   readonly field: {
     readonly count: number;
@@ -174,6 +215,7 @@ export interface Content {
   readonly buildings: ReadonlyMap<string, BuildingDef>;
   readonly recipes: ReadonlyMap<string, RecipeDef>;
   readonly drones: ReadonlyMap<string, DroneDef>;
+  readonly enemies: ReadonlyMap<string, EnemyDef>;
   readonly tutorialSteps: readonly { readonly id: string; readonly text: string }[];
   readonly newGame: NewGameDef;
 }

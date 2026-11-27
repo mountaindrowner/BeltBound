@@ -1,14 +1,16 @@
 import { z } from 'zod';
 import type { Content } from '../domain/content-types.ts';
 import { storageCapacity, storageUsed } from '../domain/colony.ts';
+import { SIM_HZ } from '../domain/clock.ts';
 import { cargoUsed, fail, ok, type GameState, type Result } from '../domain/state.ts';
 import { evaluateFit } from '../domain/stats.ts';
 
 /**
  * 1 = M1 first loop. 2 = adds `colony`. 3 = adds drones and `wallClockMs` (offline production).
+ * 4 = adds `combat` and `encounter` (pirates).
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 3;
+export const SAVE_SCHEMA_VERSION = 4;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -93,7 +95,15 @@ const stateV1Shape = {
 };
 const stateV1Schema = z.strictObject(stateV1Shape);
 const stateV2Schema = z.strictObject({ ...stateV1Shape, schemaVersion: z.literal(2), colony: colonyV2Schema.nullable() });
-const stateSchema = z.strictObject({ ...stateV1Shape, schemaVersion: z.literal(3), wallClockMs: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER), colony: colonySchema.nullable() });
+const stateV3Shape = { ...stateV1Shape, schemaVersion: z.literal(3), wallClockMs: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER), colony: colonySchema.nullable() };
+const stateV3Schema = z.strictObject(stateV3Shape);
+const enemySchema = z.strictObject({ id: z.string(), def: z.string(), x: finite, y: finite, heading: finite, hull: q, shield: q, lastHitTick: q, mode: z.enum(['approach', 'attack', 'flee']), cycle: q });
+const stateSchema = z.strictObject({
+  ...stateV3Shape,
+  schemaVersion: z.literal(4),
+  combat: z.strictObject({ hull: q, shield: q, lastHitTick: q, firing: z.boolean() }),
+  encounter: z.strictObject({ enemy: enemySchema.nullable(), nextSpawnTick: q.nullable(), defeated: q, nextEnemy: q }),
+});
 
 /**
  * Deterministic migrations, oldest first. Each takes a validated older payload
@@ -105,10 +115,38 @@ function migrateV1toV2(v1: z.infer<typeof stateV1Schema>): z.infer<typeof stateV
   return { ...v1, schemaVersion: 2, colony: null };
 }
 
-function migrateV2toV3(v2: z.infer<typeof stateV2Schema>, savedAtUtcMs: number): z.infer<typeof stateSchema> {
+function migrateV2toV3(v2: z.infer<typeof stateV2Schema>, savedAtUtcMs: number): z.infer<typeof stateV3Schema> {
   // v3 adds drones (none yet) and the wall-clock anchor for offline production,
   // which starts from the moment the old save was written.
   return { ...v2, schemaVersion: 3, wallClockMs: Math.max(0, Math.floor(savedAtUtcMs)), colony: v2.colony === null ? null : { ...v2.colony, drones: [], nextDrone: 1 } };
+}
+
+function migrateV3toV4(v3: z.infer<typeof stateV3Schema>, content: Content): z.infer<typeof stateSchema> {
+  // v4 adds hull/shield (full on arrival) and pirates. A player who already owns a
+  // colony gets their first pirate after the normal delay. Saves from before the
+  // Kestrel carried its weapon receive the starter autocannon: fitted if the slot is
+  // empty and the reactor can power it, otherwise kept in the locker.
+  const hull = content.hulls.get(v3.hullId);
+  const threat = content.sectors.get(v3.sectorId)?.threat ?? null;
+  const starterWeapon = Object.entries(content.newGame.fit).find(([, m]) => content.modules.get(m)?.slotType === 'weapon');
+  let { fit, modules, nextInstance } = v3;
+  if (starterWeapon && hull && !Object.values(modules).includes(starterWeapon[1])) {
+    const instance = `module-instance.${nextInstance}`;
+    modules = { ...modules, [instance]: starterWeapon[1] };
+    nextInstance += 1;
+    const slot = hull.slots.find((x) => x.type === 'weapon' && fit[x.id] === undefined);
+    const power = Object.values(fit).reduce((n, i) => n + (content.modules.get(modules[i] ?? '')?.power ?? 0), 0) + (content.modules.get(starterWeapon[1])?.power ?? 0);
+    if (slot && power <= hull.base.power) fit = { ...fit, [slot.id]: instance };
+  }
+  return {
+    ...v3,
+    schemaVersion: 4,
+    fit,
+    modules,
+    nextInstance,
+    combat: { hull: (hull?.base.hull ?? 1) * 1000, shield: (hull?.base.shield ?? 0) * 1000, lastHitTick: 0, firing: false },
+    encounter: { enemy: null, nextSpawnTick: v3.colony !== null && threat ? v3.tick + threat.firstDelaySeconds * SIM_HZ : null, defeated: 0, nextEnemy: 1 },
+  };
 }
 
 export interface DecodedSave {
@@ -143,11 +181,15 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
   if (envelope.data.schemaVersion === 1) {
     const v1 = stateV1Schema.safeParse(payload);
     if (!v1.success) return fail('corrupt', 'save payload is malformed');
-    state = migrateV2toV3(migrateV1toV2(v1.data), savedAt) as GameState;
+    state = migrateV3toV4(migrateV2toV3(migrateV1toV2(v1.data), savedAt), content) as GameState;
   } else if (envelope.data.schemaVersion === 2) {
     const v2 = stateV2Schema.safeParse(payload);
     if (!v2.success) return fail('corrupt', 'save payload is malformed');
-    state = migrateV2toV3(v2.data, savedAt) as GameState;
+    state = migrateV3toV4(migrateV2toV3(v2.data, savedAt), content) as GameState;
+  } else if (envelope.data.schemaVersion === 3) {
+    const v3 = stateV3Schema.safeParse(payload);
+    if (!v3.success) return fail('corrupt', 'save payload is malformed');
+    state = migrateV3toV4(v3.data, content) as GameState;
   } else {
     const parsed = stateSchema.safeParse(payload);
     if (!parsed.success) return fail('corrupt', 'save payload is malformed');
@@ -199,6 +241,14 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
       if (d.task !== null && !content.resources.has(d.task.resource)) return fail('unknown-content', 'a drone works an unknown resource');
       if (d.task !== null && (d.task.kind === 'mine') !== (def.role === 'miner')) return fail('invalid', 'a drone has a job it cannot do');
     }
+  }
+  if (state.combat.hull > stats.hullMax * 1000 || state.combat.shield > stats.shieldMax * 1000) return fail('invalid', 'hull or shield above maximum');
+  if (state.combat.hull === 0 && state.dockedAt === null) return fail('invalid', 'a wrecked ship cannot be in flight');
+  const enemy = state.encounter.enemy;
+  if (enemy !== null) {
+    const def = content.enemies.get(enemy.def);
+    if (!def) return fail('unknown-content', `save references unknown enemy ${enemy.def}`);
+    if (enemy.hull > def.hull * 1000 || enemy.shield > def.shield * 1000 || enemy.hull === 0) return fail('invalid', 'enemy state is inconsistent');
   }
   if (state.tutorial.step >= content.tutorialSteps.length) return fail('invalid', 'tutorial step out of range');
 

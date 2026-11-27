@@ -1,4 +1,5 @@
 import buildings from '../../content/buildings.json' with { type: 'json' };
+import enemies from '../../content/enemies.json' with { type: 'json' };
 import drones from '../../content/drones.json' with { type: 'json' };
 import recipes from '../../content/recipes.json' with { type: 'json' };
 import brrk from '../../content/dialogues/brrk-first-contact.json' with { type: 'json' };
@@ -14,6 +15,6 @@ import { loadContent } from './load.ts';
 /** The content shipped inside the app bundle, validated on first use. */
 let cached: Content | null = null;
 export function bundledContent(): Content {
-  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk], buildings, recipes, drones, tutorial, newGame });
+  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk], buildings, recipes, drones, enemies, tutorial, newGame });
   return cached;
 }

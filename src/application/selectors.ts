@@ -1,5 +1,6 @@
 import { batchTicks, buildingCost, hasUnits, machineStatus, powerReport, storageCapacity, storageUsed } from '../domain/colony.ts';
 import { droneCapacity } from '../domain/drones.ts';
+import { enemyIntent } from '../domain/combat.ts';
 import { checkFit, colonyInReach, distanceToAsteroidSurface, miningBlocker, miningBlockerText, sectorOf } from '../domain/commands.ts';
 import type { Content, ModuleDef } from '../domain/content-types.ts';
 import { quoteBuy, quoteSell } from '../domain/market.ts';
@@ -10,6 +11,10 @@ import { evaluateFit, shipStats, type ShipStats } from '../domain/stats.ts';
 
 export interface HudView {
   readonly credits: number;
+  readonly hull: number;
+  readonly hullMax: number;
+  readonly shield: number;
+  readonly shieldMax: number;
   readonly cargoUsed: number;
   readonly cargoCapacity: number;
   readonly objective: string;
@@ -23,6 +28,10 @@ export function selectHud(content: Content, state: GameState): HudView {
   const last = content.tutorialSteps.length - 1;
   return {
     credits: state.credits,
+    hull: Math.ceil(state.combat.hull / 1000),
+    hullMax: stats.hullMax,
+    shield: Math.ceil(state.combat.shield / 1000),
+    shieldMax: stats.shieldMax,
     cargoUsed: cargoUsed(state.cargo),
     cargoCapacity: stats.cargoCapacity,
     // Once onboarding is over the strip disappears; the final line is shown once as a toast instead.
@@ -35,7 +44,7 @@ export function selectHud(content: Content, state: GameState): HudView {
 
 export type ContextAction =
   | { readonly kind: 'none' }
-  | { readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage'; readonly label: string; readonly enabled: boolean; readonly reason: string };
+  | { readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage' | 'attack' | 'cease'; readonly label: string; readonly enabled: boolean; readonly reason: string };
 
 export interface TargetView {
   readonly id: string;
@@ -46,6 +55,7 @@ export interface TargetView {
   readonly y: number;
   readonly radius: number;
   readonly action: ContextAction;
+  readonly hostile?: boolean;
 }
 
 export function selectTarget(content: Content, state: GameState): TargetView | null {
@@ -78,6 +88,22 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
       id: station.id, name: station.name, detail: 'Station · trade and workshop', distance: Math.max(0, Math.round(d - station.dockRadius)), x: station.x, y: station.y, radius: station.collisionRadius,
       action: { kind: 'dock', label: 'DOCK', enabled: inRange, reason: inRange ? 'In range' : 'Fly closer' },
     };
+  }
+
+  const enemy = state.encounter.enemy;
+  if (enemy && enemy.id === state.target) {
+    const def = content.enemies.get(enemy.def)!;
+    const d = Math.hypot(state.ship.x - enemy.x, state.ship.y - enemy.y);
+    const weapon = stats.weapon;
+    const intent = { closing: 'Closing in', charging: 'Charging guns', firing: 'Shooting at you', repositioning: 'Repositioning', fleeing: 'Fleeing' }[enemyIntent(enemy)];
+    const detail = `Hull ${Math.ceil(enemy.hull / 1000)}/${def.hull} · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield} · ${intent}`;
+    const inRange = weapon !== null && d <= weapon.range;
+    const action: ContextAction = weapon === null
+      ? { kind: 'attack', label: 'ATTACK', enabled: false, reason: 'No weapon fitted' }
+      : state.combat.firing
+        ? { kind: 'cease', label: 'CEASE FIRE', enabled: true, reason: inRange ? 'Your guns are firing' : 'Out of range: close in' }
+        : { kind: 'attack', label: 'ATTACK', enabled: true, reason: inRange ? 'In range' : 'Auto-fires once in range' };
+    return { id: enemy.id, name: def.name, detail, distance: Math.max(0, Math.round(d - (weapon?.range ?? 0))), x: enemy.x, y: enemy.y, radius: def.collisionRadius, action, hostile: true };
   }
 
   const site = sector.claimSites.find((s) => s.id === state.target);
@@ -172,6 +198,7 @@ export interface SlotView {
 
 export interface WorkshopView {
   readonly fitVersion: number;
+  readonly repair: { readonly hull: number; readonly hullMax: number; readonly cost: number; readonly affordableHull: number } | null;
   readonly stats: ShipStats;
   readonly credits: number;
   readonly slots: readonly SlotView[];
@@ -183,6 +210,7 @@ function describeEffects(m: ModuleDef): string {
   if (m.effects.cargo) parts.push(`${m.effects.cargo > 0 ? '+' : ''}${m.effects.cargo} cargo`);
   if (m.effects.speedPercent) parts.push(`${m.effects.speedPercent > 0 ? '+' : ''}${m.effects.speedPercent}% speed`);
   if (m.effects.scanRange) parts.push(`scan ${m.effects.scanRange}`);
+  if (m.effects.weapon) parts.push(`${m.effects.weapon.dps} dps, range ${m.effects.weapon.range}, vs hull ×${m.effects.weapon.hullPermille / 1000}, vs shields ×${m.effects.weapon.shieldPermille / 1000}`);
   parts.push(`power ${m.power}`);
   return parts.join(' · ');
 }
@@ -194,6 +222,7 @@ function describeDelta(before: ShipStats, after: ShipStats): string {
   if (after.miningRateMilli !== before.miningRateMilli) parts.push(`mining ${sign((after.miningRateMilli - before.miningRateMilli) / 1000)}/s`);
   if (after.speedPercent !== before.speedPercent) parts.push(`speed ${sign(after.speedPercent - before.speedPercent)}%`);
   if (after.scanRange !== before.scanRange) parts.push(`scan ${sign(after.scanRange - before.scanRange)}`);
+  if ((after.weapon?.dps ?? 0) !== (before.weapon?.dps ?? 0)) parts.push(`damage ${sign((after.weapon?.dps ?? 0) - (before.weapon?.dps ?? 0))} dps`);
   parts.push(`power ${after.powerUsed}/${after.powerBudget}`);
   return parts.join(' · ');
 }
@@ -229,7 +258,10 @@ export function selectWorkshop(content: Content, state: GameState): WorkshopView
     for (const id of station.moduleShop) consider(content.modules.get(id)!, null);
     return { slot: slot.id, type: slot.type, fitted, removeBlocked: removeCheck && !removeCheck.ok ? removeCheck.detail : null, offers };
   });
-  return { fitVersion: state.fitVersion, stats, credits: state.credits, slots };
+  const missing = Math.ceil((stats.hullMax * 1000 - state.combat.hull) / 1000);
+  const price = station.repairPricePerHull;
+  const repair = missing > 0 ? { hull: Math.ceil(state.combat.hull / 1000), hullMax: stats.hullMax, cost: missing * price, affordableHull: price === 0 ? missing : Math.min(missing, Math.floor(state.credits / price)) } : null;
+  return { fitVersion: state.fitVersion, repair, stats, credits: state.credits, slots };
 }
 
 export interface DialogueView {
@@ -254,6 +286,7 @@ export function pickEntity(content: Content, state: GameState, x: number, y: num
     ...sector.stations.map((s) => ({ id: s.id, x: s.x, y: s.y, r: s.collisionRadius })),
     ...sector.contacts.map((c) => ({ id: c.id, x: c.x, y: c.y, r: c.collisionRadius })),
     ...sector.claimSites.map((c) => ({ id: c.id, x: c.x, y: c.y, r: c.collisionRadius })),
+    ...(state.encounter.enemy ? [{ id: state.encounter.enemy.id, x: state.encounter.enemy.x, y: state.encounter.enemy.y, r: content.enemies.get(state.encounter.enemy.def)!.collisionRadius + 6 }] : []),
   ];
   let best: string | null = null;
   let bestD = Infinity;

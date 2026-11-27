@@ -9,7 +9,10 @@ import { stepWorld } from '../../src/domain/world-step.ts';
 let counter = 0;
 type Body = Command extends infer C ? (C extends { id: string } ? Omit<C, 'id'> : never) : never;
 
-export function cmd(body: Body, id = `test-cmd.${counter++}`): Command {
+/** Unique per test run, so ids never collide with commands recorded inside fixture saves. */
+const RUN = `${Date.now().toString(36)}${process.pid.toString(36)}`;
+
+export function cmd(body: Body, id = `test-cmd.${RUN}.${counter++}`): Command {
   return { ...body, id } as Command;
 }
 

@@ -1,0 +1,221 @@
+import { SIM_HZ } from './clock.ts';
+import type { Content, EnemyDef, SectorDef, WeaponDef } from './content-types.ts';
+import { resolveCollisions } from './sector.ts';
+import type { CombatState, EnemyState, GameEvent, GameState } from './state.ts';
+import { shipStats } from './stats.ts';
+
+/**
+ * Real-time combat, deliberately small (masterplan Part IV §9): auto-aimed
+ * weapons within range, shields that absorb first and recharge 4%/s after 5 s
+ * without a hit, a pirate with a readable rhythm (charge, fire, reposition),
+ * retreat at low hull, a safe zone around stations, and recovery instead of
+ * game over. Hull and shield are integer milli-points.
+ */
+
+const RECHARGE_DELAY_TICKS = 5 * SIM_HZ;
+/** Charge 0.7 s (telegraph), fire 2.5 s, reposition 0.8 s. */
+export const CYCLE = { charge: 21, fire: 75, total: 120 } as const;
+const LEAVE_DISTANCE = 460;
+const TOW_FEE_CAP = 300;
+
+export type Intent = 'closing' | 'charging' | 'firing' | 'repositioning' | 'fleeing';
+
+export function enemyIntent(enemy: EnemyState): Intent {
+  if (enemy.mode === 'flee') return 'fleeing';
+  if (enemy.mode === 'approach') return 'closing';
+  if (enemy.cycle < CYCLE.charge) return 'charging';
+  if (enemy.cycle < CYCLE.charge + CYCLE.fire) return 'firing';
+  return 'repositioning';
+}
+
+/** Damage one tick of a weapon does, split across shield then hull. Pure integer maths. */
+export function applyHit(weapon: WeaponDef, target: { shield: number; hull: number }): { shield: number; hull: number; toShield: number; toHull: number } {
+  const base = Math.floor((weapon.dps * 1000) / SIM_HZ);
+  const vsShield = Math.floor((base * weapon.shieldPermille) / 1000);
+  if (target.shield >= vsShield) return { shield: target.shield - vsShield, hull: target.hull, toShield: vsShield, toHull: 0 };
+  // Whatever the shield could not stop reaches the hull at the hull multiplier.
+  const leftover = vsShield === 0 ? base : Math.floor(((vsShield - target.shield) * base) / vsShield);
+  const vsHull = Math.max(1, Math.floor((leftover * weapon.hullPermille) / 1000));
+  return { shield: 0, hull: Math.max(0, target.hull - vsHull), toShield: target.shield, toHull: Math.min(target.hull, vsHull) };
+}
+
+function recharge(shield: number, shieldMax: number, lastHitTick: number, tick: number): number {
+  if (tick - lastHitTick < RECHARGE_DELAY_TICKS || shield >= shieldMax * 1000) return shield;
+  // 4% of max per second.
+  return Math.min(shieldMax * 1000, shield + Math.max(1, Math.floor((shieldMax * 1000 * 4) / (100 * SIM_HZ))));
+}
+
+export function inSafeZone(sector: SectorDef, x: number, y: number): boolean {
+  if (!sector.threat) return true;
+  return sector.stations.some((s) => Math.hypot(s.x - x, s.y - y) <= sector.threat!.safeRadius);
+}
+
+function obstacles(sector: SectorDef, state: GameState): { x: number; y: number; radius: number }[] {
+  return [
+    ...state.asteroids.filter((a) => a.remaining > 0),
+    ...sector.stations.map((s) => ({ x: s.x, y: s.y, radius: s.collisionRadius })),
+    ...sector.contacts.map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
+    ...sector.claimSites.map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
+  ];
+}
+
+function spawnEnemy(content: Content, sector: SectorDef, state: GameState, def: EnemyDef): EnemyState {
+  const threat = sector.threat!;
+  const station = sector.stations[0]!;
+  // Come in from the side away from the station, so the dock is the way out.
+  let dx = state.ship.x - station.x;
+  let dy = state.ship.y - station.y;
+  const len = Math.hypot(dx, dy) || 1;
+  dx /= len;
+  dy /= len;
+  const margin = def.collisionRadius + 10;
+  const raw = { x: state.ship.x + dx * threat.spawnDistance, y: state.ship.y + dy * threat.spawnDistance, vx: 0, vy: 0, heading: 0, throttle: 0 };
+  const placed = resolveCollisions(
+    { ...raw, x: Math.max(-sector.halfWidth + margin, Math.min(sector.halfWidth - margin, raw.x)), y: Math.max(-sector.halfHeight + margin, Math.min(sector.halfHeight - margin, raw.y)) },
+    def.collisionRadius,
+    { halfWidth: sector.halfWidth, halfHeight: sector.halfHeight, asteroids: obstacles(sector, state) },
+  );
+  void content;
+  return { id: `enemy.instance.${state.encounter.nextEnemy}`, def: def.id, x: placed.x, y: placed.y, heading: Math.atan2(-dx, dy) + 0, hull: def.hull * 1000, shield: def.shield * 1000, lastHitTick: 0, mode: 'approach', cycle: 0 };
+}
+
+function moveEnemy(sector: SectorDef, state: GameState, def: EnemyDef, e: EnemyState, vx: number, vy: number): EnemyState {
+  const moved = resolveCollisions({ x: e.x + vx / SIM_HZ, y: e.y + vy / SIM_HZ, vx, vy, heading: e.heading, throttle: 0 }, def.collisionRadius, { halfWidth: sector.halfWidth, halfHeight: sector.halfHeight, asteroids: obstacles(sector, state) });
+  const heading = Math.hypot(vx, vy) > 1 ? Math.atan2(vx, -vy) + 0 : e.heading;
+  return { ...e, x: moved.x, y: moved.y, heading };
+}
+
+/**
+ * One combat tick. Runs after the player's ship has moved. Pure.
+ * Docked or talking: the encounter ends or pauses as appropriate.
+ */
+export function stepCombat(content: Content, state: GameState, events: GameEvent[]): GameState {
+  const sector = content.sectors.get(state.sectorId)!;
+  const stats = shipStats(content, state);
+  let s = state;
+  let combat: CombatState = { ...s.combat, shield: recharge(s.combat.shield, stats.shieldMax, s.combat.lastHitTick, s.tick) };
+  let encounter = s.encounter;
+  const threat = sector.threat;
+
+  // Spawning: only once onboarding is over, out in open space, away from the station's guns.
+  const tutorialDone = s.tutorial.step >= content.tutorialSteps.length - 1;
+  if (threat && encounter.enemy === null && encounter.nextSpawnTick !== null && s.tick >= encounter.nextSpawnTick && s.dockedAt === null && tutorialDone && !inSafeZone(sector, s.ship.x, s.ship.y)) {
+    const def = content.enemies.get(threat.enemy)!;
+    const enemy = spawnEnemy(content, sector, s, def);
+    encounter = { ...encounter, enemy, nextEnemy: encounter.nextEnemy + 1, nextSpawnTick: null };
+    events.push({ type: 'EnemySpawned', enemy: enemy.id, def: def.id });
+    if (s.target === null) {
+      s = { ...s, target: enemy.id };
+      events.push({ type: 'TargetChanged', target: enemy.id });
+    }
+  }
+
+  let enemy = encounter.enemy;
+  if (enemy !== null) {
+    const def = content.enemies.get(enemy.def)!;
+    const dx = s.ship.x - enemy.x;
+    const dy = s.ship.y - enemy.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const ux = dx / dist;
+    const uy = dy / dist;
+    let mode = enemy.mode;
+    if (mode !== 'flee' && (s.dockedAt !== null || inSafeZone(sector, s.ship.x, s.ship.y))) mode = 'flee';
+    if (mode !== 'flee' && enemy.hull * 100 < def.hull * 1000 * def.fleeBelowPercent) mode = 'flee';
+    if (mode === 'approach' && dist <= def.weapon.range * 0.85) mode = 'attack';
+    if (mode === 'attack' && dist > def.weapon.range * 1.4) mode = 'approach';
+
+    let vx: number;
+    let vy: number;
+    let cycle = enemy.cycle;
+    if (mode === 'approach') {
+      vx = ux * def.speed;
+      vy = uy * def.speed;
+      cycle = 0;
+    } else if (mode === 'attack') {
+      // Circle at about 70% of weapon range: tangent plus a correction toward that ring.
+      const ideal = def.weapon.range * 0.7;
+      const radial = Math.max(-1, Math.min(1, (dist - ideal) / 40));
+      vx = (-uy * 0.8 + ux * radial) * def.speed;
+      vy = (ux * 0.8 + uy * radial) * def.speed;
+      cycle = (cycle + 1) % CYCLE.total;
+    } else {
+      const speed = (def.speed * def.fleeSpeedPercent) / 100;
+      vx = -ux * speed;
+      vy = -uy * speed;
+    }
+    enemy = moveEnemy(sector, s, def, { ...enemy, mode, cycle }, vx, vy);
+    enemy = { ...enemy, shield: recharge(enemy.shield, def.shield, enemy.lastHitTick, s.tick) };
+
+    // Enemy fire: only in the firing part of its rhythm, in range, and never at a docked ship.
+    const range = Math.hypot(s.ship.x - enemy.x, s.ship.y - enemy.y);
+    if (mode === 'attack' && enemyIntent(enemy) === 'firing' && range <= def.weapon.range && s.dockedAt === null && s.dialogue === null) {
+      const hit = applyHit(def.weapon, combat);
+      combat = { ...combat, shield: hit.shield, hull: hit.hull, lastHitTick: s.tick };
+      events.push({ type: 'ShipHit', shield: hit.toShield, hull: hit.toHull });
+    }
+
+    // Player fire: auto-aimed at the selected hostile while in range.
+    if (combat.firing && s.target === enemy.id && stats.weapon !== null && range <= stats.weapon.range && s.dockedAt === null) {
+      const hit = applyHit(stats.weapon, enemy);
+      enemy = { ...enemy, shield: hit.shield, hull: hit.hull, lastHitTick: s.tick };
+    }
+
+    if (enemy.hull <= 0) {
+      s = { ...s, credits: s.credits + def.bounty, flags: { ...s.flags, 'did.first-pirate': true } };
+      events.push({ type: 'EnemyDestroyed', enemy: enemy.id, bounty: def.bounty });
+      encounter = { ...encounter, enemy: null, defeated: encounter.defeated + 1, nextSpawnTick: s.tick + threat!.intervalSeconds * SIM_HZ };
+      combat = { ...combat, firing: false };
+      if (s.target === enemy.id) {
+        s = { ...s, target: null };
+        events.push({ type: 'TargetChanged', target: null });
+      }
+    } else if (mode === 'flee' && range > LEAVE_DISTANCE) {
+      events.push({ type: 'EnemyLeft', enemy: enemy.id, reason: enemy.hull * 100 < def.hull * 1000 * def.fleeBelowPercent ? 'fled' : 'broke-off' });
+      encounter = { ...encounter, enemy: null, nextSpawnTick: s.tick + threat!.intervalSeconds * SIM_HZ };
+      combat = { ...combat, firing: false };
+      if (s.target === enemy.id) {
+        s = { ...s, target: null };
+        events.push({ type: 'TargetChanged', target: null });
+      }
+    } else {
+      encounter = { ...encounter, enemy };
+    }
+  }
+
+  s = { ...s, combat, encounter };
+  if (combat.hull <= 0) s = disableShip(content, sector, s, events);
+  return s;
+}
+
+/**
+ * Emergency recovery (masterplan Part IV §9): never game over. Towed to the
+ * station with a damaged hull, up to 10% of raw cargo lost, a capped fee.
+ */
+function disableShip(content: Content, sector: SectorDef, state: GameState, events: GameEvent[]): GameState {
+  const station = sector.stations[0]!;
+  const stats = shipStats(content, state);
+  const lost: Record<string, number> = {};
+  const cargo: Record<string, number> = {};
+  for (const [id, units] of Object.entries(state.cargo)) {
+    const raw = content.resources.get(id)?.kind === 'raw';
+    const loss = raw ? Math.floor(units / 10) : 0;
+    if (loss > 0) lost[id] = loss;
+    if (units - loss > 0) cargo[id] = units - loss;
+  }
+  const fee = Math.min(TOW_FEE_CAP, Math.floor(state.credits / 10));
+  const threat = sector.threat;
+  events.push({ type: 'ShipDisabled', station: station.id, fee, lost });
+  if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'docked' });
+  events.push({ type: 'Docked', station: station.id });
+  return {
+    ...state,
+    credits: state.credits - fee,
+    cargo,
+    dockedAt: station.id,
+    target: station.id,
+    mining: { active: false, accumulator: 0 },
+    ship: { ...state.ship, x: station.x, y: station.y + station.dockRadius * 0.6, vx: 0, vy: 0, throttle: 0 },
+    combat: { hull: Math.floor(stats.hullMax * 1000 * 0.3), shield: stats.shieldMax * 1000, lastHitTick: state.tick, firing: false },
+    encounter: { ...state.encounter, enemy: null, nextSpawnTick: threat ? state.tick + threat.intervalSeconds * SIM_HZ : null },
+  };
+}

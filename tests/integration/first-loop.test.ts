@@ -35,22 +35,24 @@ describe('content', () => {
   it('loads, cross-validates and matches the M1 starting brief', () => {
     const s = createNewGame(content);
     expect(s.credits).toBe(900);
-    expect(shipStats(content, s)).toMatchObject({ cargoCapacity: 50, powerBudget: 40, powerUsed: 12, miningRateMilli: 2000 });
+    expect(shipStats(content, s)).toMatchObject({ cargoCapacity: 50, powerBudget: 40, powerUsed: 22, miningRateMilli: 2000, hullMax: 130, shieldMax: 60, weapon: { dps: 16 } });
+    expect(s.combat).toEqual({ hull: 130_000, shield: 60_000, lastHitTick: 0, firing: false });
     expect(content.resources.size).toBe(7);
-    expect(content.modules.size).toBe(5);
+    expect(content.modules.size).toBe(7);
     expect(s.asteroids.length).toBe(sector.fixedAsteroids.length + sector.field.count);
     expect(createNewGame(content)).toEqual(s);
   });
 
   it('rejects broken content with every problem listed', () => {
     const bad = {
-      resources: { resources: [{ id: 'resource.a', name: 'A', referencePrice: 5, hardnessPermille: 1000, protected: false, asteroidSprite: 'asteroid.ferrite' }] },
+      resources: { resources: [{ id: 'resource.a', name: 'A', referencePrice: 5, hardnessPermille: 1000, protected: false, kind: 'raw', asteroidSprite: 'asteroid.ferrite' }] },
       modules: { modules: [] },
-      hulls: { hulls: [{ id: 'hull.x.y', name: 'Y', sprite: 's', collisionRadius: 5, base: { cargo: 1, power: 1 }, slots: [{ id: 'mining-1', type: 'mining' }] }] },
+      hulls: { hulls: [{ id: 'hull.x.y', name: 'Y', sprite: 's', collisionRadius: 5, base: { cargo: 1, power: 1, hull: 10, shield: 0 }, slots: [{ id: 'mining-1', type: 'mining' }] }] },
       sectors: { sectors: [] },
       dialogues: [{ id: 'dialogue.d', start: 'a', nodes: { a: { speaker: 'S', text: 't', choices: [{ id: 'c', text: 't', next: 'missing', effects: [] }] }, orphan: { speaker: 'S', text: 't', choices: [{ id: 'c', text: 't', next: 'a', effects: [] }] } } }],
       buildings: { buildings: [] },
       drones: { drones: [] },
+      enemies: { enemies: [] },
       recipes: { recipes: [{ id: 'recipe.r', name: 'R', machine: 'smelter', seconds: 5, inputs: { 'resource.a': 1 }, outputs: { 'resource.zzz': 1 } }] },
       tutorial: { steps: [{ id: 'move', text: 'm' }] },
       newGame: { contentVersion: '0.0.1', credits: 1, sector: 'sector.none', hull: 'hull.x.y', fit: { 'mining-1': 'module.none' } },
@@ -211,7 +213,7 @@ describe('fitting', () => {
     expect(shipStats(content, s)).toMatchObject({ cargoCapacity: 70, speedPercent: 95 });
     expect(applyCommand(content, s, cmd({ type: 'Install', slot: 'utility-2', instance: rack, expectedFitVersion: s.fitVersion }))).toMatchObject({ ok: false, code: 'already-fitted' });
 
-    // Power: Mk II laser (18) + tuning (10) + scanner (8) = 36 fits; the rack is free.
+    // Power: Mk II laser (18) + autocannon (10) + tuning (10) = 38 of 40; the rack is free.
     s = { ...s, credits: 5000 };
     for (const m of ['module.mining.laser-mk2', 'module.utility.thruster-tune', 'module.utility.survey-scanner']) s = must(content, s, { type: 'BuyModule', module: m });
     const inst = (def: string): string => Object.keys(s.modules).find((i) => s.modules[i] === def)!;
@@ -220,7 +222,10 @@ describe('fitting', () => {
     expect(Object.values(s.fit)).not.toContain(inst('module.mining.laser-mk1')); // swapped out to storage, still owned
     expect(s.modules[inst('module.mining.laser-mk1')]).toBe('module.mining.laser-mk1');
     s = must(content, s, { type: 'Install', slot: 'utility-2', instance: inst('module.utility.thruster-tune'), expectedFitVersion: s.fitVersion });
-    expect(shipStats(content, s)).toMatchObject({ powerUsed: 28, speedPercent: 107 });
+    expect(shipStats(content, s)).toMatchObject({ powerUsed: 38, speedPercent: 107 });
+    // The scanner (8) would take it to 46: refused, nothing changes.
+    const scanner = inst('module.utility.survey-scanner');
+    expect(applyCommand(content, s, cmd({ type: 'Install', slot: 'utility-1', instance: scanner, expectedFitVersion: s.fitVersion }))).toMatchObject({ ok: false, code: 'power-deficit' });
 
     // A hold holding more than the hull alone can carry blocks removing the rack.
     const loaded = { ...s, cargo: { [FERRITE]: 60 } };

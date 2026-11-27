@@ -1,7 +1,35 @@
 # Status
 
-**Phase:** M2 — first home vertical slice, part two of three.
-**State:** claim, building, power, refining, drones and capped offline production are implemented and verified by automated tests and a scripted touch play-through. M2 is **not complete** (pirate encounter and second ship outstanding) and **no human has played any build**; the M0 and M1 gates that need people and devices remain open.
+**Phase:** M2 — first home vertical slice, nearly complete.
+**State:** claim, building, refining, drones, offline production and the first pirate encounter are implemented and verified by automated tests and a scripted touch play-through. M2 still needs a second ship (M2-07) and a human playtest; **no human has played any build**, and the M0/M1 gates that need people and devices remain open.
+
+## 2026-11-27 — ticket M2-06: first pirate encounter
+
+Goal: a first fight that can be won, fled from or lost without losing the game.
+
+Changes: hull/shield on hulls; weapon modules (autocannon, pulse laser) with damage multipliers; `content/enemies.json` and a sector threat; `src/domain/combat.ts`; commands `SetFiring`, `Repair`; firing stops on retarget or docking; save schema 4 with v3→v4 migration (fixture `save-v3-drones-out.json`); HUD hull/shield line, ATTACK / CEASE FIRE, hostile target card with intent, repair row, pirate sprite, tracers, shield ring, explosion, red edge marker.
+
+### Verified
+
+| Command | Result |
+|---|---|
+| `npm run check` | repo ok; typecheck; lint; art and game data ok; **118/118 tests pass** |
+| `npm run build` | ok |
+| `npm run test:e2e` | ok in 103 s |
+
+New tests cover: shield-then-hull damage split with multipliers in integer maths; the charge/fire/reposition rhythm; spawning only after a claim, after onboarding and outside the safe zone; arrival from away from the station with auto-selection and intent shown; a full fight to destruction for the exact bounty with return fire; fleeing at low hull; breaking off on entering the safe zone or docking, with no damage to a docked ship; firing needing a hostile, a weapon and open space; shield recharge timing; tow-to-dock recovery with the exact fee cap, cargo loss on raw goods only and 30% hull; full and partial repairs; a broke player still recovers; a fight in progress surviving save/reload and continuing identically; impossible combat states rejected; v1, v2 and v3 fixtures migrating to v4 (older Kestrels receive the autocannon).
+
+Play-through addition: a prepared save put the Kestrel in open space with a pirate due; it arrived and was auto-selected with ATTACK offered; the script tapped ATTACK and chased with the stick until the pirate was destroyed; credits rose by exactly 350.
+
+Screenshot looked at: `docs/testing/evidence/m1/19-dogfight.png`.
+
+### Not verified / known gaps
+
+- The scripted fight ended with the Kestrel at full hull and 12 shield: the first pirate is probably too easy. Not tuned; needs human play.
+- No heat, no aim cone, no attacks on drones or the colony, no capture or salvage.
+- Same standing gaps: no human play, no real device, CI never run, no clean-clone run for this commit.
+
+---
 
 ## 2026-11-27 — tickets M2-04 (drones) and M2-09 (offline production)
 

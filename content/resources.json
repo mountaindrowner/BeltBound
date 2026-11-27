@@ -1,11 +1,11 @@
 {
   "resources": [
-    {"id": "resource.ferrite-ore", "name": "Ferrite ore", "referencePrice": 12, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ferrite"},
-    {"id": "resource.silicate", "name": "Silicate", "referencePrice": 14, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.silicate"},
-    {"id": "resource.water-ice", "name": "Water ice", "referencePrice": 10, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ice"},
-    {"id": "resource.copper-ore", "name": "Copper ore", "referencePrice": 18, "hardnessPermille": 800, "protected": false, "asteroidSprite": "asteroid.ferrite"},
-    {"id": "resource.ferrite-plates", "name": "Ferrite plates", "referencePrice": 20, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ferrite"},
-    {"id": "resource.glass", "name": "Glass", "referencePrice": 25, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.silicate"},
-    {"id": "resource.coolant", "name": "Coolant", "referencePrice": 16, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ice"}
+    {"id": "resource.ferrite-ore", "name": "Ferrite ore", "referencePrice": 12, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ferrite", "kind": "raw"},
+    {"id": "resource.silicate", "name": "Silicate", "referencePrice": 14, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.silicate", "kind": "raw"},
+    {"id": "resource.water-ice", "name": "Water ice", "referencePrice": 10, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ice", "kind": "raw"},
+    {"id": "resource.copper-ore", "name": "Copper ore", "referencePrice": 18, "hardnessPermille": 800, "protected": false, "asteroidSprite": "asteroid.ferrite", "kind": "raw"},
+    {"id": "resource.ferrite-plates", "name": "Ferrite plates", "referencePrice": 20, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ferrite", "kind": "processed"},
+    {"id": "resource.glass", "name": "Glass", "referencePrice": 25, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.silicate", "kind": "processed"},
+    {"id": "resource.coolant", "name": "Coolant", "referencePrice": 16, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ice", "kind": "processed"}
   ]
 }

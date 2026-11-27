@@ -179,8 +179,14 @@ export class Panels {
         h('span', {}, 'Mining ', h('b', {}, `${(s.miningRateMilli / 1000).toFixed(1)}/s`)),
         h('span', {}, 'Speed ', h('b', {}, `${s.speedPercent}%`)),
         h('span', {}, 'Power ', h('b', {}, `${s.powerUsed}/${s.powerBudget}`)),
+        h('span', {}, 'Hull ', h('b', {}, `${view.repair ? view.repair.hull : s.hullMax}/${s.hullMax}`)),
       ),
     );
+    if (view.repair) {
+      const r = view.repair;
+      const label = r.affordableHull === 0 ? 'Cannot afford repairs' : r.affordableHull < r.hullMax - r.hull ? `Repair ${r.affordableHull} of ${r.hullMax - r.hull} · −${r.affordableHull * (r.cost / (r.hullMax - r.hull))}` : `Repair hull · −${r.cost}`;
+      body.append(h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', { class: 'warn' }, `Hull damaged: ${r.hull}/${r.hullMax}`), h('div', { class: 'sub' }, 'Shields recharge on their own; hull needs the yard.')), h('button', { type: 'button', class: 'primary', id: 'btn-repair', disabled: r.affordableHull === 0, click: () => this.run(game.dispatch({ type: 'Repair' })) }, label)));
+    }
     for (const slot of view.slots) {
       const head = h(
         'div',
@@ -191,7 +197,7 @@ export class Panels {
           : null,
       );
       const offers = h('div', { class: 'offers' });
-      if (slot.offers.length === 0) offers.append(h('p', { class: 'note' }, slot.type === 'weapon' ? 'No weapons are sold here yet.' : 'Nothing else fits this slot here.'));
+      if (slot.offers.length === 0) offers.append(h('p', { class: 'note' }, 'Nothing else fits this slot here.'));
       for (const offer of slot.offers) {
         const owned = offer.instance !== null;
         const act = (): void => {

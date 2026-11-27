@@ -1,0 +1,24 @@
+{
+  "enemies": [
+    {
+      "id": "enemy.red-wake.skirmisher",
+      "name": "Red Wake skirmisher",
+      "faction": "faction.red-wake",
+      "sprite": "hull.ragline.jackal",
+      "hull": 140,
+      "shield": 40,
+      "speed": 85,
+      "collisionRadius": 18,
+      "weapon": {
+        "dps": 9,
+        "range": 150,
+        "hullPermille": 1000,
+        "shieldPermille": 1000
+      },
+      "bounty": 350,
+      "fleeBelowPercent": 15,
+      "fleeSpeedPercent": 60,
+      "description": "A salvaged Ragline raider flying Red Wake colours. Bolder than it is well armed."
+    }
+  ]
+}

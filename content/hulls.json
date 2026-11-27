@@ -5,12 +5,29 @@
       "name": "Kestrel",
       "sprite": "ship.kestrel.standard",
       "collisionRadius": 14,
-      "base": { "cargo": 50, "power": 40 },
+      "base": {
+        "cargo": 50,
+        "power": 40,
+        "hull": 130,
+        "shield": 60
+      },
       "slots": [
-        { "id": "mining-1", "type": "mining" },
-        { "id": "weapon-1", "type": "weapon" },
-        { "id": "utility-1", "type": "utility" },
-        { "id": "utility-2", "type": "utility" }
+        {
+          "id": "mining-1",
+          "type": "mining"
+        },
+        {
+          "id": "weapon-1",
+          "type": "weapon"
+        },
+        {
+          "id": "utility-1",
+          "type": "utility"
+        },
+        {
+          "id": "utility-2",
+          "type": "utility"
+        }
       ]
     }
   ]

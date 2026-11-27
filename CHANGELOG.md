@@ -2,6 +2,14 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.5.0 — M2 first pirate (unreleased)
+
+- The Kestrel now has a hull (130) and shields (60) and carries its autocannon; a pulse laser is for sale at Dock Nine.
+- A while after you claim your rock, Red Wake skirmishers come looking for you. Fight with ATTACK (weapons aim themselves when in range), or run for Dock Nine: they won't follow you into the station's guns.
+- Pirates telegraph: they charge, fire, then reposition. Shields recharge after five seconds without a hit.
+- Lose the fight and you are towed to Dock Nine with a damaged hull, a small fee and a little raw cargo lost; repair in the Workshop.
+- Saves from earlier versions load; Kestrels from older saves receive their missing autocannon.
+
 ## 0.4.0 — M2 first home, part two (unreleased)
 
 - Drone bay and two drones: a mining drone that keeps your colony supplied with the ore you choose, and a cargo drone that sells your goods at Dock Nine.

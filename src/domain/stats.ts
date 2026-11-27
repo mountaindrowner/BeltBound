@@ -1,4 +1,4 @@
-import type { Content } from './content-types.ts';
+import type { Content, WeaponDef } from './content-types.ts';
 import type { FlightProfile } from './flight.ts';
 import type { GameState } from './state.ts';
 
@@ -10,6 +10,9 @@ export interface ShipStats {
   readonly miningRateMilli: number;
   readonly speedPercent: number;
   readonly scanRange: number;
+  readonly hullMax: number;
+  readonly shieldMax: number;
+  readonly weapon: WeaponDef | null;
 }
 
 /**
@@ -24,6 +27,7 @@ export function evaluateFit(content: Content, hullId: string, fittedModuleIds: r
   let mining = 0;
   let speed = 100;
   let scan = 0;
+  let weapon: WeaponDef | null = null;
   for (const id of fittedModuleIds) {
     const def = content.modules.get(id);
     if (!def) throw new Error(`unknown module ${id}`);
@@ -32,8 +36,9 @@ export function evaluateFit(content: Content, hullId: string, fittedModuleIds: r
     mining += def.effects.miningRateMilli ?? 0;
     speed += def.effects.speedPercent ?? 0;
     scan = Math.max(scan, def.effects.scanRange ?? 0);
+    weapon ??= def.effects.weapon ?? null;
   }
-  return { cargoCapacity: Math.max(0, cargo), powerBudget: hull.base.power, powerUsed, miningRateMilli: mining, speedPercent: Math.max(40, speed), scanRange: scan };
+  return { cargoCapacity: Math.max(0, cargo), powerBudget: hull.base.power, powerUsed, miningRateMilli: mining, speedPercent: Math.max(40, speed), scanRange: scan, hullMax: hull.base.hull, shieldMax: hull.base.shield, weapon };
 }
 
 export function fittedModuleIds(state: Pick<GameState, 'fit' | 'modules'>): string[] {

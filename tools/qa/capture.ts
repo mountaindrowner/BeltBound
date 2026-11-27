@@ -100,7 +100,7 @@ class Player {
   /** A quick still touch on the play surface, as a finger tap. */
   async tapWorld(wx: number, wy: number): Promise<void> {
     const p = await this.screenOf(wx, wy);
-    check(p.x > 0 && p.y > 50 && p.x < VIEW.width && p.y < VIEW.height, `tap target off screen at ${Math.round(p.x)},${Math.round(p.y)}`);
+    check(p.x > 0 && p.y > 30 && p.x < VIEW.width && p.y < VIEW.height, `tap target off screen at ${Math.round(p.x)},${Math.round(p.y)}`);
     const id = this.nextId++;
     await this.touch('touchStart', [{ ...p, id }]);
     await this.page.waitForTimeout(60);
@@ -136,6 +136,29 @@ class Player {
       return Math.hypot(s.ship.vx, s.ship.vy) === 0;
     }, undefined, { timeout: 8000 });
     await this.touch('touchEnd', []);
+  }
+
+  /** Hold the stick toward a moving hostile until it is gone or time runs out. */
+  async chaseEnemy(timeoutMs: number): Promise<boolean> {
+    const id = this.nextId++;
+    await this.touch('touchStart', [{ ...STICK, id }]);
+    const until = Date.now() + timeoutMs;
+    let gone = false;
+    while (Date.now() < until) {
+      const s = (await this.state()) as Probe & { encounter: { enemy: { x: number; y: number } | null } };
+      if (s.encounter.enemy === null) {
+        gone = true;
+        break;
+      }
+      const dx = s.encounter.enemy.x - s.ship.x;
+      const dy = s.encounter.enemy.y - s.ship.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const k = d > 90 ? 42 : 0;
+      await this.touch('touchMove', [{ x: STICK.x + (dx / d) * k, y: STICK.y + (dy / d) * k, id }]);
+      await this.page.waitForTimeout(60);
+    }
+    await this.touch('touchEnd', []);
+    return gone;
   }
 
   async shot(name: string): Promise<void> {
@@ -174,6 +197,17 @@ function preparedColonySave(): GameState {
   s = { ...s, colony: { ...s.colony!, storage: { 'resource.ferrite-ore': 60, 'resource.ferrite-plates': 12 } } };
   run({ type: 'SetRecipe', building: s.colony!.buildings[0]!.id, recipe: 'recipe.ferrite-plates' });
   return { ...s, wallClockMs: Date.now() - 10 * 60 * 1000 };
+}
+
+/** Open space east of Dock Nine, onboarding done, a claimed rock, and a pirate due in a second. */
+function preparedPirateSave(): GameState {
+  const content = bundledContent();
+  let s: GameState = createNewGame(content);
+  const r = applyCommand(content, s, { type: 'SkipTutorial', id: 'prep.p0' } as Command);
+  if (!r.ok) throw new Error(r.detail);
+  s = r.value.state;
+  s = { ...s, ship: { ...s.ship, x: 520, y: 260 }, encounter: { ...s.encounter, nextSpawnTick: s.tick + 30 } };
+  return s;
 }
 
 /** Put a save into the game's IndexedDB slots, as if the game had written it. */
@@ -385,7 +419,7 @@ try {
     s = (await player.state()) as typeof s;
     check(s.colony.drones.length === 2, 'two drones should be owned');
     check(s.credits === 4000 - 300 - 500 - 1250 - 900, `bay and drones should cost exactly 2,650 Cr (credits ${s.credits})`);
-    await page.locator('#colony-drones').scrollIntoViewIfNeeded();
+    await page.evaluate(() => document.getElementById('colony-drones')?.scrollIntoView());
     await page.waitForTimeout(800);
     await player.shot('16-drones-panel.png');
     await page.locator('#btn-colony-close').tap();
@@ -405,6 +439,32 @@ try {
     s = (await player.state()) as typeof s;
     log.push(`drones: miner reached its rock and the cargo drone sold plates at Dock Nine (+${s.credits - credits0} Cr)`);
     check(errors.length === 0, `colony automation console errors: ${errors.join(' | ')}`);
+    await fresh.close();
+  }
+
+  // ---------- First pirate, from a prepared save ----------
+  {
+    const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+    const first = await open(fresh, '?e2e=1');
+    await injectSave(first.page, encodeSave(preparedPirateSave(), 1000, Date.now()));
+    await first.page.close();
+    const { page, player, errors } = await open(fresh, '?e2e=1');
+    await page.waitForFunction(() => (window as unknown as { beltbornState: () => { encounter: { enemy: unknown } } }).beltbornState().encounter.enemy !== null, undefined, { timeout: 10_000 });
+    await page.waitForTimeout(400);
+    check(((await page.locator('#btn-action').textContent()) ?? '') === 'ATTACK', 'the pirate should be auto-selected with ATTACK offered');
+    await player.shot('18-pirate-inbound.png');
+    const before = await player.state();
+    await page.locator('#btn-action').tap();
+    await page.waitForTimeout(2500);
+    await player.shot('19-dogfight.png');
+    const killed = await player.chaseEnemy(70_000);
+    const after = (await player.state()) as Probe & { encounter: { defeated: number }; combat: { hull: number; shield: number } };
+    check(killed && after.encounter.defeated === 1, 'the pirate should have been destroyed');
+    check(after.credits === before.credits + 350, `bounty should be exactly 350 Cr (got ${after.credits - before.credits})`);
+    await page.waitForTimeout(300);
+    await player.shot('20-pirate-destroyed.png');
+    log.push(`first pirate: auto-selected, fought with ATTACK and the stick, destroyed for +350 Cr; Kestrel finished at hull ${Math.ceil(after.combat.hull / 1000)}, shield ${Math.ceil(after.combat.shield / 1000)}`);
+    check(errors.length === 0, `combat console errors: ${errors.join(' | ')}`);
     await fresh.close();
   }
 

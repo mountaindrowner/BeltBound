@@ -88,3 +88,17 @@ Owner instruction: "Keep building the whole game." Taken as approval to proceed 
 | Offline anchor | `wallClockMs` stamped on every save; old saves anchor to when they were written | — |
 | Objective strip | Hidden once onboarding finishes; the closing line is shown once as a toast | hints setting |
 | Prepared saves in the play-through | The browser test writes a save built with real commands into IndexedDB to reach mid-game without minutes of scripted mining | — |
+
+## 2026-11-27 — M2-06: first pirate encounter
+
+| Topic | Default taken | Revisit when |
+|---|---|---|
+| World scale for weapons | Masterplan ranges scaled to this world (autocannon 330 → 160, pulse laser 400 → 190); DPS and damage multipliers as in the masterplan table | world-scale pass |
+| Aiming | Weapons auto-aim at the selected hostile in range, from any heading (masterplan "configurable auto-aim"); no cone yet | manual aim option, M7 tuning |
+| Heat | Not implemented yet (masterplan heat/lockout) | M3 combat depth |
+| Starter weapon | New Kestrels carry the autocannon (masterplan: Kestrel has one weapon). v3 saves receive one in migration | — |
+| First pirate | Red Wake skirmisher (salvaged Ragline hull): 140 hull, 40 shield, 9 dps, 85 speed, 350 Cr bounty; first 4 min after claiming, then every 8 min; flees below 15% hull at 60% speed | balance pass; the first scripted fight ended with the Kestrel barely scratched |
+| Safe zone | 230 units around Dock Nine: pirates never spawn there and break off when you enter | — |
+| Defeat | Towed to Dock Nine at 30% hull; fee 10% of credits capped at 300 Cr; 10% of each raw resource lost; processed goods kept (masterplan Part IV §9) | — |
+| Repairs | 2 Cr per hull point at Dock Nine, partial if short of money | — |
+| Not in this slice | Pirates do not attack drones or the colony; no boarding, capture, salvage or surrender yet (M3) | M3 |

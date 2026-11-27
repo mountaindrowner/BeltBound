@@ -1,9 +1,92 @@
 {
   "modules": [
-    { "id": "module.mining.laser-mk1", "name": "Cutting laser Mk I", "slotType": "mining", "power": 12, "price": 400, "effects": { "miningRateMilli": 2000 }, "description": "Union Works starter laser. About two units of ordinary ore a second." },
-    { "id": "module.mining.laser-mk2", "name": "Cutting laser Mk II", "slotType": "mining", "power": 18, "price": 900, "effects": { "miningRateMilli": 3000 }, "description": "Hotter focus, half again the extraction rate, and a bigger bite of the reactor." },
-    { "id": "module.utility.cargo-rack", "name": "Bolt-on cargo rack", "slotType": "utility", "power": 0, "price": 450, "effects": { "cargo": 20, "speedPercent": -5 }, "description": "A steel cage for twenty more units. The extra mass costs a little speed." },
-    { "id": "module.utility.thruster-tune", "name": "Thruster tuning kit", "slotType": "utility", "power": 10, "price": 700, "effects": { "speedPercent": 12 }, "description": "Re-timed injectors. Noticeably quicker, noticeably hungrier." },
-    { "id": "module.utility.survey-scanner", "name": "Survey scanner", "slotType": "utility", "power": 8, "price": 600, "effects": { "scanRange": 420 }, "description": "Reads what a rock holds and how much is left before you fly to it." }
+    {
+      "id": "module.mining.laser-mk1",
+      "name": "Cutting laser Mk I",
+      "slotType": "mining",
+      "power": 12,
+      "price": 400,
+      "effects": {
+        "miningRateMilli": 2000
+      },
+      "description": "Union Works starter laser. About two units of ordinary ore a second."
+    },
+    {
+      "id": "module.mining.laser-mk2",
+      "name": "Cutting laser Mk II",
+      "slotType": "mining",
+      "power": 18,
+      "price": 900,
+      "effects": {
+        "miningRateMilli": 3000
+      },
+      "description": "Hotter focus, half again the extraction rate, and a bigger bite of the reactor."
+    },
+    {
+      "id": "module.utility.cargo-rack",
+      "name": "Bolt-on cargo rack",
+      "slotType": "utility",
+      "power": 0,
+      "price": 450,
+      "effects": {
+        "cargo": 20,
+        "speedPercent": -5
+      },
+      "description": "A steel cage for twenty more units. The extra mass costs a little speed."
+    },
+    {
+      "id": "module.utility.thruster-tune",
+      "name": "Thruster tuning kit",
+      "slotType": "utility",
+      "power": 10,
+      "price": 700,
+      "effects": {
+        "speedPercent": 12
+      },
+      "description": "Re-timed injectors. Noticeably quicker, noticeably hungrier."
+    },
+    {
+      "id": "module.utility.survey-scanner",
+      "name": "Survey scanner",
+      "slotType": "utility",
+      "power": 8,
+      "price": 600,
+      "effects": {
+        "scanRange": 420
+      },
+      "description": "Reads what a rock holds and how much is left before you fly to it."
+    },
+    {
+      "id": "module.weapon.autocannon-mk1",
+      "name": "Autocannon Mk I",
+      "slotType": "weapon",
+      "power": 10,
+      "price": 600,
+      "effects": {
+        "weapon": {
+          "dps": 16,
+          "range": 160,
+          "hullPermille": 1150,
+          "shieldPermille": 850
+        }
+      },
+      "description": "Union Works chain gun. Chews through hull plating, less good against shields."
+    },
+    {
+      "id": "module.weapon.pulse-laser-mk1",
+      "name": "Pulse laser Mk I",
+      "slotType": "weapon",
+      "power": 14,
+      "price": 850,
+      "effects": {
+        "weapon": {
+          "dps": 18,
+          "range": 190,
+          "hullPermille": 900,
+          "shieldPermille": 1200
+        }
+      },
+      "description": "Longer reach and strips shields fast. Draws more power."
+    }
   ]
 }

@@ -9,6 +9,8 @@ export function createNewGame(content: Content): GameState {
   const sector = content.sectors.get(def.sector);
   if (!sector) throw new Error(`new game references unknown sector ${def.sector}`);
   const rng = new SeededRandom(sector.seed);
+  const hullDef = content.hulls.get(def.hull);
+  if (!hullDef) throw new Error(`new game references unknown hull ${def.hull}`);
 
   const radiusOf = (kind: AsteroidState['kind']): number => ASTEROID_KINDS.find((k) => k.kind === kind)!.radius;
   const asteroids: AsteroidState[] = sector.fixedAsteroids.map((a, i) => ({
@@ -65,7 +67,7 @@ export function createNewGame(content: Content): GameState {
   }
 
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
     contentVersion: def.contentVersion,
     revision: 0,
     tick: 0,
@@ -75,6 +77,8 @@ export function createNewGame(content: Content): GameState {
     credits: def.credits,
     hullId: def.hull,
     ship: { x: sector.start.x, y: sector.start.y, vx: 0, vy: 0, heading: 0, throttle: 0 },
+    combat: { hull: hullDef.base.hull * 1000, shield: hullDef.base.shield * 1000, lastHitTick: 0, firing: false },
+    encounter: { enemy: null, nextSpawnTick: null, defeated: 0, nextEnemy: 1 },
     fit,
     fitVersion: 1,
     modules,

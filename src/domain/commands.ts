@@ -24,6 +24,8 @@ export type Command =
   | { readonly id: string; readonly type: 'Claim'; readonly site: string }
   | { readonly id: string; readonly type: 'Build'; readonly def: string; readonly socket: number }
   | { readonly id: string; readonly type: 'SetRecipe'; readonly building: string; readonly recipe: string | null }
+  | { readonly id: string; readonly type: 'SetFiring'; readonly firing: boolean }
+  | { readonly id: string; readonly type: 'Repair' }
   | { readonly id: string; readonly type: 'BuyDrone'; readonly def: string }
   | { readonly id: string; readonly type: 'AssignDrone'; readonly drone: string; readonly task: DroneTask | null }
   | { readonly id: string; readonly type: 'Transfer'; readonly resource: string; readonly units: number; readonly direction: 'to-colony' | 'to-ship' };
@@ -104,14 +106,16 @@ function execute(content: Content, state: GameState, command: Command): Exec {
   switch (command.type) {
     case 'SelectTarget': {
       if (command.target !== null) {
-        const exists = state.asteroids.some((a) => a.id === command.target && a.remaining > 0) || sector.stations.some((s) => s.id === command.target) || sector.contacts.some((c) => c.id === command.target) || sector.claimSites.some((c) => c.id === command.target);
+        const exists = state.asteroids.some((a) => a.id === command.target && a.remaining > 0) || sector.stations.some((s) => s.id === command.target) || sector.contacts.some((c) => c.id === command.target) || sector.claimSites.some((c) => c.id === command.target) || state.encounter.enemy?.id === command.target;
         if (!exists) return fail('unknown-target', `nothing to select: ${String(command.target)}`);
       }
       if (command.target === state.target) return done(state);
       const mining = state.mining.active ? { active: false, accumulator: 0 } : state.mining;
       const events: GameEvent[] = [{ type: 'TargetChanged', target: command.target }];
       if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'manual' });
-      return done({ ...state, target: command.target, mining }, ...events);
+      const combat = state.combat.firing ? { ...state.combat, firing: false } : state.combat;
+      if (state.combat.firing) events.push({ type: 'FiringChanged', firing: false });
+      return done({ ...state, target: command.target, mining, combat }, ...events);
     }
 
     case 'StartMining': {
@@ -139,6 +143,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         dockedAt: station.id,
         target: station.id,
         mining: { active: false, accumulator: 0 },
+        combat: { ...state.combat, firing: false },
         ship: { ...state.ship, vx: 0, vy: 0, throttle: 0 },
       };
       return done(setFlag(next, 'did.dock'), ...events);
@@ -304,7 +309,12 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (!site) return fail('unknown-site', `no claim site ${command.site}`);
       if (state.colony !== null) return fail('already-claimed', state.colony.site === site.id ? 'this rock is already yours' : 'your transponder is already bound to another claim');
       if (Math.hypot(state.ship.x - site.x, state.ship.y - site.y) > site.manageRadius) return fail('out-of-range', 'fly closer to claim');
-      const next: GameState = { ...state, colony: { site: site.id, buildings: [], storage: {}, grants: { ...site.starterGrants }, nextBuilding: 1, drones: [], nextDrone: 1 } };
+      const firstPirate = sector.threat ? state.tick + sector.threat.firstDelaySeconds * 30 : null;
+      const next: GameState = {
+        ...state,
+        colony: { site: site.id, buildings: [], storage: {}, grants: { ...site.starterGrants }, nextBuilding: 1, drones: [], nextDrone: 1 },
+        encounter: { ...state.encounter, nextSpawnTick: state.encounter.nextSpawnTick ?? firstPirate },
+      };
       return done(setFlag(next, 'did.claim'), { type: 'Claimed', site: site.id });
     }
 
@@ -354,6 +364,30 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const storage = building.reserved ? addUnits(colony.storage, building.reserved, 1) : colony.storage;
       const buildings = colony.buildings.map((b) => (b.id === building.id ? { ...b, recipe: command.recipe, reserved: null, progress: 0 } : b));
       return done({ ...state, colony: { ...colony, storage, buildings } }, { type: 'RecipeSet', building: building.id, recipe: command.recipe });
+    }
+
+    case 'SetFiring': {
+      if (command.firing === state.combat.firing) return done(state);
+      if (command.firing) {
+        const enemy = state.encounter.enemy;
+        if (!enemy || state.target !== enemy.id) return fail('no-hostile', 'select a hostile ship first');
+        if (state.dockedAt !== null) return fail('docked', 'undock first');
+        if (shipStats(content, state).weapon === null) return fail('no-weapon', 'fit a weapon at Dock Nine first');
+      }
+      return done({ ...state, combat: { ...state.combat, firing: command.firing } }, { type: 'FiringChanged', firing: command.firing });
+    }
+
+    case 'Repair': {
+      const station = sector.stations.find((s) => s.id === state.dockedAt);
+      if (!station) return fail('not-docked', 'dock to repair');
+      const stats = shipStats(content, state);
+      const missing = Math.ceil((stats.hullMax * 1000 - state.combat.hull) / 1000);
+      if (missing <= 0) return fail('no-damage', 'the hull is already sound');
+      const affordable = station.repairPricePerHull === 0 ? missing : Math.min(missing, Math.floor(state.credits / station.repairPricePerHull));
+      if (affordable <= 0) return fail('insufficient-credits', `needs ${station.repairPricePerHull} Cr per hull point`);
+      const cost = affordable * station.repairPricePerHull;
+      const hull = Math.min(stats.hullMax * 1000, state.combat.hull + affordable * 1000);
+      return done({ ...state, credits: state.credits - cost, combat: { ...state.combat, hull } }, { type: 'Repaired', hull: affordable, credits: cost });
     }
 
     case 'BuyDrone': {

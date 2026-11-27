@@ -16,6 +16,7 @@ export class Hud {
   private readonly brake = el('btn-brake');
   private readonly credits = el('credits');
   private readonly cargo = el('cargo');
+  private readonly hullbar = el('hullbar');
   private readonly objective = el('objective');
   private readonly targetCard = el('target-card');
   private readonly targetName = el('target-name');
@@ -43,13 +44,13 @@ export class Hud {
     this.hud.hidden = !visible;
   }
 
-  showToast(text: string): void {
+  showToast(text: string, ms = 2200): void {
     this.toast.textContent = text;
     this.toast.hidden = false;
     window.clearTimeout(this.toastTimer);
     this.toastTimer = window.setTimeout(() => {
       this.toast.hidden = true;
-    }, 2200);
+    }, ms);
   }
 
   /** Called once per rendered frame; touches the DOM only when something changed. */
@@ -63,18 +64,23 @@ export class Hud {
     this.brake.classList.toggle('active', braking);
 
     const action = target?.action;
-    const key = JSON.stringify([view.credits, view.cargoUsed, view.cargoCapacity, view.objective, target?.id, target?.detail, target?.distance, action]);
+    const key = JSON.stringify([view.credits, view.hull, view.shield, view.cargoUsed, view.cargoCapacity, view.objective, target?.id, target?.detail, target?.distance, action]);
     if (key === this.cache) return;
     this.cache = key;
 
     this.credits.textContent = `${view.credits.toLocaleString('en-US')} Cr`;
     this.cargo.textContent = `Cargo ${view.cargoUsed}/${view.cargoCapacity}${view.cargoUsed >= view.cargoCapacity ? ' FULL' : ''}`;
     this.cargo.classList.toggle('full', view.cargoUsed >= view.cargoCapacity);
+    const low = view.hull * 100 < view.hullMax * 35;
+    this.hullbar.textContent = `Hull ${view.hull}/${view.hullMax}${low ? ' LOW' : ''} · Shield ${view.shield}/${view.shieldMax}`;
+    this.hullbar.classList.toggle('low', low);
+    document.body.dataset['hull'] = String(view.hull);
     this.objective.textContent = view.objective;
     document.body.dataset['cargo'] = String(view.cargoUsed);
     document.body.dataset['credits'] = String(view.credits);
 
     this.targetCard.hidden = target === null;
+    this.targetCard.classList.toggle('hostile', target?.hostile === true);
     if (target) {
       this.targetName.textContent = target.name;
       this.targetDetail.textContent = target.detail;
