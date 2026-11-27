@@ -364,6 +364,27 @@ button:focus-visible {
   border-bottom: none;
 }
 
+.row.wrap {
+  flex-wrap: wrap;
+}
+
+/* Drone rows: the description takes the full width, job buttons wrap underneath. */
+.row.wrap > .grow {
+  flex-basis: 100%;
+}
+
+.jobs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.jobs button[aria-pressed='true'] {
+  border-color: var(--teal-3);
+  color: var(--teal-3);
+  background: var(--navy-0);
+}
+
 .slot .offers {
   padding: 0 8px;
 }

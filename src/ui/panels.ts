@@ -275,6 +275,28 @@ export class Panels {
     build.append(options);
     body.append(build);
 
+    const fleet = h('div', { class: 'slot', id: 'colony-drones' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, 'DRONES'), h('div', { class: 'sub' }, view.droneCapacity === 0 ? 'Build a drone bay to launch drones' : `${view.drones.length}/${view.droneCapacity} cradles in use`))));
+    const fleetRows = h('div', { class: 'offers' });
+    for (const d of view.drones) {
+      const jobs = h('div', { class: 'jobs' });
+      for (const job of d.jobs) {
+        jobs.append(h('button', { type: 'button', 'aria-pressed': String(job.active), 'data-drone': d.id, 'data-job': job.task === null ? 'none' : `${job.task.kind}:${job.task.resource}`, disabled: job.active, click: () => this.run(game.dispatch({ type: 'AssignDrone', drone: d.id, task: job.task })) }, job.label));
+      }
+      fleetRows.append(h('div', { class: 'row wrap' }, h('div', { class: 'grow' }, h('div', {}, d.name), h('div', { class: d.working ? 'sub good' : 'sub warn', 'data-drone-status': d.id }, d.status), h('div', { class: 'sub' }, `Carrying: ${d.carrying}`)), jobs));
+    }
+    for (const o of view.droneOffers) {
+      fleetRows.append(
+        h(
+          'div',
+          { class: 'row' },
+          h('div', { class: 'grow' }, h('div', {}, o.name), h('div', { class: 'sub' }, o.description), h('div', { class: o.blocked ? 'sub warn' : 'sub good' }, o.blocked ?? `${o.price.toLocaleString('en-US')} Cr`)),
+          h('button', { type: 'button', class: 'primary', disabled: o.blocked !== null, 'data-buy-drone': o.def, click: () => this.run(game.dispatch({ type: 'BuyDrone', def: o.def })) }, `Buy · −${o.price.toLocaleString('en-US')}`),
+        ),
+      );
+    }
+    fleet.append(fleetRows);
+    body.append(fleet);
+
     const store = h('div', { class: 'slot' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, 'STORAGE'), h('div', { class: 'sub' }, `${view.storageUsed}/${view.storageCapacity} used`)),
       h('button', { type: 'button', class: 'primary', id: 'btn-unload-all', disabled: view.unloadAllUnits === 0, click: () => {
         // One tap, one real transfer per resource, each validated.

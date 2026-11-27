@@ -87,5 +87,5 @@ export function resolveCollisions(ship: ShipState, shipRadius: number, sector: C
   if (y < -maxY) { y = -maxY; if (vy < 0) vy = 0; }
   if (y > maxY) { y = maxY; if (vy > 0) vy = 0; }
 
-  return { ...ship, x, y, vx, vy };
+  return { ...ship, x: x + 0, y: y + 0, vx: vx + 0, vy: vy + 0 };
 }

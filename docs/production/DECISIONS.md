@@ -74,3 +74,17 @@ Owner instruction: "Keep building the whole game." Taken as approval to proceed 
 | Socket choice | The build button uses the next free socket; no manual placement yet | when adjacency or layout matters |
 | Offline production | Not implemented: the colony advances only while the game runs | capped offline accounting (masterplan §05.4) |
 | Save schema | Bumped to 2; v1 saves migrate (`colony: null`) and finished-tutorial players are led to the claim | every future schema change gets a fixture |
+
+## 2026-11-27 — M2 part two: drones and offline production
+
+| Topic | Default taken | Revisit when |
+|---|---|---|
+| Drone bay | 500 Cr + 6 plates, two cradles, no power draw | power and upkeep pass |
+| Drone prices | Mining drone 1,250 Cr (masterplan retail); cargo drone 900 Cr (masterplan lists 650 as manufacturing value only) | drone fabrication from parts (masterplan "drone fab") |
+| Mining drone | 1 unit/s, 10-unit loads, picks the nearest live rock of the chosen ore to the colony and moves on when it runs dry | targeting a specific rock |
+| Cargo drone | 30-unit loads, flies only once a third of a load is ready, sells at Dock Nine at the live price; can only sell | routes between colonies and stations, buy orders (M3) |
+| Giving orders | Requires flying to the rock, like other colony orders | remote orders (M3) |
+| Offline cap | 30 minutes, masterplan initial value; machines only, never drones, markets, ship or story | economy pass |
+| Offline anchor | `wallClockMs` stamped on every save; old saves anchor to when they were written | — |
+| Objective strip | Hidden once onboarding finishes; the closing line is shown once as a toast | hints setting |
+| Prepared saves in the play-through | The browser test writes a save built with real commands into IndexedDB to reach mid-game without minutes of scripted mining | — |

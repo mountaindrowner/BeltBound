@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
 import { selectColony } from '../../src/application/selectors.ts';
@@ -42,7 +41,7 @@ describe('claim', () => {
   it('needs range, binds the transponder once and hands over the starter kit', () => {
     expect(applyCommand(content, createNewGame(content), cmd({ type: 'Claim', site: site.id }))).toMatchObject({ ok: false, code: 'out-of-range' });
     const s = claimed();
-    expect(s.colony).toMatchObject({ site: site.id, buildings: [], storage: {}, grants: { [REFINERY]: 1 } });
+    expect(s.colony).toMatchObject({ site: site.id, buildings: [], storage: {}, grants: { [REFINERY]: 1 }, drones: [] });
     expect(applyCommand(content, s, cmd({ type: 'Claim', site: site.id }))).toMatchObject({ ok: false, code: 'already-claimed' });
     expect(applyCommand(content, atSite(), cmd({ type: 'Claim', site: 'site.none' }))).toMatchObject({ ok: false, code: 'unknown-site' });
     expect(applyCommand(content, atSite(), cmd({ type: 'Build', def: SOLAR, socket: 0 }))).toMatchObject({ ok: false, code: 'no-colony' });
@@ -248,34 +247,5 @@ describe('tutorial and bottleneck', () => {
     s = steps(content, s, HOLD, 12 * SECOND + 2);
     expect(stepId()).toBe('free');
     expect(selectColony(content, s)!.bottleneck).toBeNull();
-  });
-});
-
-describe('save migration v1 -> v2', () => {
-  it('loads the shipped M1 fixture unchanged apart from the new colony field', () => {
-    const text = readFileSync('tests/fixtures/save-v1-after-first-loop.json', 'utf8').trim();
-    const decoded = decodeSave(text, content);
-    if (!decoded.ok) throw new Error(`${decoded.code}: ${decoded.detail}`);
-    const s = decoded.value.state;
-    expect(decoded.value.sequence).toBe(12);
-    expect(s.schemaVersion).toBe(2);
-    expect(s.colony).toBeNull();
-    expect(s.credits).toBe(946);
-    expect(s.cargo).toEqual({ [FERRITE]: 12 });
-    expect(Object.values(s.modules)).toEqual(['module.mining.laser-mk1', 'module.utility.cargo-rack']);
-    expect(s.flags['brrk.helped-paid']).toBe(true);
-    // A player who had finished the M1 tutorial is led on to their claim.
-    expect(content.tutorialSteps[s.tutorial.step]!.id).toBe('claim');
-    // The migrated save is playable and re-saves as v2.
-    const played = steps(content, must(content, s, { type: 'SelectTarget', target: site.id }), HOLD, 30);
-    const again = decodeSave(encodeSave(played, 13, 0), content);
-    expect(again.ok && again.value.state.schemaVersion).toBe(2);
-    assertInvariants(content, played);
-  });
-
-  it('still rejects a v1 payload that carries v2-only fields, and future versions', () => {
-    const env = JSON.parse(readFileSync('tests/fixtures/save-v1-after-first-loop.json', 'utf8')) as { schemaVersion: number };
-    expect(decodeSave(JSON.stringify({ ...env, schemaVersion: 3 }), content)).toMatchObject({ ok: false, code: 'unsupported-version' });
-    expect(decodeSave(JSON.stringify({ ...env, schemaVersion: 2 }), content)).toMatchObject({ ok: false, code: 'corrupt' });
   });
 });

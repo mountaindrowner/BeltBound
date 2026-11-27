@@ -16,6 +16,11 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium, type BrowserContext, type CDPSession, type Page } from 'playwright';
+import { encodeSave } from '../../src/application/save-codec.ts';
+import { bundledContent } from '../../src/content/bundled.ts';
+import { applyCommand, type Command } from '../../src/domain/commands.ts';
+import { createNewGame } from '../../src/domain/new-game.ts';
+import type { GameState } from '../../src/domain/state.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const OUT = join(ROOT, 'docs/testing/evidence/m1');
@@ -148,6 +153,47 @@ async function open(context: BrowserContext, query: string): Promise<{ page: Pag
   await page.goto(BASE + query);
   await page.waitForSelector('body[data-ready="true"]', { timeout: 20_000 });
   return { page, player: new Player(page, await context.newCDPSession(page)), errors };
+}
+
+/** A mid-game colony built through real commands: refinery, power, ore in storage, money to spend. */
+function preparedColonySave(): GameState {
+  const content = bundledContent();
+  const site = content.sectors.get('sector.anchor.dock-nine')!.claimSites[0]!;
+  let s: GameState = createNewGame(content);
+  s = { ...s, credits: 4000, ship: { ...s.ship, x: site.x - 20, y: site.y + site.manageRadius - 30 } };
+  let n = 0;
+  const run = (body: Record<string, unknown>): void => {
+    const r = applyCommand(content, s, { ...body, id: `prep.${n++}` } as Command);
+    if (!r.ok) throw new Error(`prepare: ${r.detail}`);
+    s = r.value.state;
+  };
+  run({ type: 'SkipTutorial' });
+  run({ type: 'Claim', site: site.id });
+  run({ type: 'Build', def: 'building.industry.refinery', socket: 0 });
+  run({ type: 'Build', def: 'building.power.solar-array', socket: 1 });
+  s = { ...s, colony: { ...s.colony!, storage: { 'resource.ferrite-ore': 60, 'resource.ferrite-plates': 12 } } };
+  run({ type: 'SetRecipe', building: s.colony!.buildings[0]!.id, recipe: 'recipe.ferrite-plates' });
+  return { ...s, wallClockMs: Date.now() - 10 * 60 * 1000 };
+}
+
+/** Put a save into the game's IndexedDB slots, as if the game had written it. */
+async function injectSave(page: Page, text: string): Promise<void> {
+  await page.evaluate(
+    (value) =>
+      new Promise<void>((resolve, reject) => {
+        const req = indexedDB.open('beltborn', 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('saves');
+        req.onsuccess = () => {
+          const tx = req.result.transaction('saves', 'readwrite');
+          tx.objectStore('saves').put(value, 'save.slot-a');
+          tx.objectStore('saves').delete('save.slot-b');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        };
+        req.onerror = () => reject(req.error);
+      }),
+    text,
+  );
 }
 
 const started = Date.now();
@@ -310,6 +356,56 @@ try {
     check(t0.x === t1.x && t0.y === t1.y, 'opening the menu moved the ship');
     check([...errors, ...again.errors].length === 0, `console errors: ${[...errors, ...again.errors].join(' | ')}`);
     await again.page.close();
+  }
+
+  // ---------- Colony automation and offline credit, from a prepared save ----------
+  {
+    const prepared = preparedColonySave();
+    const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+    const first = await open(fresh, '?e2e=1');
+    await injectSave(first.page, encodeSave(prepared, 1000, Date.now() - 10 * 60 * 1000));
+    await first.page.close();
+    const { page, player, errors } = await open(fresh, '?e2e=1');
+    const toast = (await page.locator('#toast').textContent()) ?? '';
+    check(toast.includes('While you were away (10 min)'), `expected an offline production toast, got "${toast}"`);
+    let s = (await player.state()) as Probe & { colony: { storage: Record<string, number>; drones: { id: string; status: string; phase: string }[] } };
+    // 10 minutes = 50 batches of 12 s, but 60 ore only feeds 15 batches: exactly 45 plates, then the refinery waits.
+    check((s.colony.storage['resource.ferrite-plates'] ?? 0) === 12 + 45 && (s.colony.storage['resource.ferrite-ore'] ?? 0) === 0, `offline credit should turn all 60 ore into 45 plates (got ${JSON.stringify(s.colony.storage)})`);
+    await player.shot('15-back-after-ten-minutes.png');
+    log.push('loaded a save written 10 minutes earlier: the refinery was credited its 15 possible batches, no more');
+
+    await player.tapWorld(330, -200);
+    await page.locator('#btn-action').tap();
+    await page.waitForSelector('#colony-drones');
+    await page.locator('button[data-build="building.industry.drone-bay"]').tap();
+    await page.locator('button[data-buy-drone="drone.mining.mk1"]').tap();
+    await page.locator('button[data-drone="drone.instance.1"][data-job="mine:resource.ferrite-ore"]').tap();
+    await page.locator('button[data-buy-drone="drone.cargo.mk1"]').tap();
+    await page.locator('button[data-drone="drone.instance.2"][data-job="sell:resource.ferrite-plates"]').tap();
+    s = (await player.state()) as typeof s;
+    check(s.colony.drones.length === 2, 'two drones should be owned');
+    check(s.credits === 4000 - 300 - 500 - 1250 - 900, `bay and drones should cost exactly 2,650 Cr (credits ${s.credits})`);
+    await page.locator('#colony-drones').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    await player.shot('16-drones-panel.png');
+    await page.locator('#btn-colony-close').tap();
+    await page.waitForSelector('#panel', { state: 'hidden' });
+    await page.waitForTimeout(2500);
+    await player.shot('17-drones-at-work.png');
+    const credits0 = s.credits;
+    await page.waitForFunction(
+      () => {
+        const st = (window as unknown as { beltbornState: () => { colony: { drones: { status: string }[] } } }).beltbornState();
+        return st.colony.drones[0]!.status === 'mining';
+      },
+      undefined,
+      { timeout: 20_000 },
+    );
+    await page.waitForFunction((c) => (window as unknown as { beltbornState: () => { credits: number } }).beltbornState().credits > c, credits0, { timeout: 40_000 });
+    s = (await player.state()) as typeof s;
+    log.push(`drones: miner reached its rock and the cargo drone sold plates at Dock Nine (+${s.credits - credits0} Cr)`);
+    check(errors.length === 0, `colony automation console errors: ${errors.join(' | ')}`);
+    await fresh.close();
   }
 
   // ---------- Art review: fly every candidate hull ----------

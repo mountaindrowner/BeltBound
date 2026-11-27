@@ -1,7 +1,8 @@
 import { addUnits, buildingCost, hasUnits, storageCapacity, storageUsed } from './colony.ts';
 import type { ClaimSiteDef, Content, SectorDef } from './content-types.ts';
+import { droneCapacity } from './drones.ts';
 import { quoteBuy, quoteSell } from './market.ts';
-import { cargoUsed, fail, isQuantity, MAX_CREDITS, ok, type GameEvent, type GameState, type Result } from './state.ts';
+import { cargoUsed, fail, isQuantity, type DroneTask, MAX_CREDITS, ok, type GameEvent, type GameState, type Result } from './state.ts';
 import { evaluateFit, shipStats } from './stats.ts';
 import { advanceTutorial, lastTutorialStep } from './tutorial.ts';
 
@@ -23,6 +24,8 @@ export type Command =
   | { readonly id: string; readonly type: 'Claim'; readonly site: string }
   | { readonly id: string; readonly type: 'Build'; readonly def: string; readonly socket: number }
   | { readonly id: string; readonly type: 'SetRecipe'; readonly building: string; readonly recipe: string | null }
+  | { readonly id: string; readonly type: 'BuyDrone'; readonly def: string }
+  | { readonly id: string; readonly type: 'AssignDrone'; readonly drone: string; readonly task: DroneTask | null }
   | { readonly id: string; readonly type: 'Transfer'; readonly resource: string; readonly units: number; readonly direction: 'to-colony' | 'to-ship' };
 
 export interface Outcome {
@@ -301,7 +304,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (!site) return fail('unknown-site', `no claim site ${command.site}`);
       if (state.colony !== null) return fail('already-claimed', state.colony.site === site.id ? 'this rock is already yours' : 'your transponder is already bound to another claim');
       if (Math.hypot(state.ship.x - site.x, state.ship.y - site.y) > site.manageRadius) return fail('out-of-range', 'fly closer to claim');
-      const next: GameState = { ...state, colony: { site: site.id, buildings: [], storage: {}, grants: { ...site.starterGrants }, nextBuilding: 1 } };
+      const next: GameState = { ...state, colony: { site: site.id, buildings: [], storage: {}, grants: { ...site.starterGrants }, nextBuilding: 1, drones: [], nextDrone: 1 } };
       return done(setFlag(next, 'did.claim'), { type: 'Claimed', site: site.id });
     }
 
@@ -351,6 +354,45 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const storage = building.reserved ? addUnits(colony.storage, building.reserved, 1) : colony.storage;
       const buildings = colony.buildings.map((b) => (b.id === building.id ? { ...b, recipe: command.recipe, reserved: null, progress: 0 } : b));
       return done({ ...state, colony: { ...colony, storage, buildings } }, { type: 'RecipeSet', building: building.id, recipe: command.recipe });
+    }
+
+    case 'BuyDrone': {
+      const colony = state.colony;
+      if (!colony) return fail('no-colony', 'claim a rock first');
+      const site = colonyInReach(content, state);
+      if (!site) return fail('out-of-range', 'fly to your rock to buy drones');
+      const def = content.drones.get(command.def);
+      if (!def) return fail('unknown-drone', `no drone ${command.def}`);
+      if (colony.drones.length >= droneCapacity(content, state)) return fail('no-bay', 'build a drone bay first: every cradle is full');
+      if (def.price > state.credits) return fail('insufficient-credits', `needs ${def.price} Cr`);
+      const id = `drone.instance.${colony.nextDrone}`;
+      const drone = { id, def: def.id, task: null, phase: 'home' as const, status: 'idle' as const, rock: null, x: site.x, y: site.y, heading: 0, cargo: {}, accumulator: 0 };
+      return done({ ...state, credits: state.credits - def.price, colony: { ...colony, drones: [...colony.drones, drone], nextDrone: colony.nextDrone + 1 } }, { type: 'DroneBought', drone: id, def: def.id, credits: def.price });
+    }
+
+    case 'AssignDrone': {
+      const colony = state.colony;
+      if (!colony) return fail('no-colony', 'claim a rock first');
+      if (!colonyInReach(content, state)) return fail('out-of-range', 'fly to your rock to give orders');
+      const drone = colony.drones.find((d) => d.id === command.drone);
+      if (!drone) return fail('unknown-drone', 'no such drone');
+      const def = content.drones.get(drone.def)!;
+      const task = command.task;
+      if (task !== null) {
+        if (task.kind === 'mine') {
+          if (def.role !== 'miner') return fail('wrong-role', `a ${def.name.toLowerCase()} cannot mine`);
+          if (!content.resources.has(task.resource) || !state.asteroids.some((a) => a.resource === task.resource)) return fail('unknown-resource', 'nothing of that kind to mine here');
+        } else {
+          if (def.role !== 'hauler') return fail('wrong-role', `a ${def.name.toLowerCase()} cannot haul`);
+          const station = sector.stations.find((s) => s.id === task.station);
+          if (!station || !station.market[task.resource]) return fail('not-traded', 'that station does not buy those goods');
+        }
+      }
+      if (JSON.stringify(task) === JSON.stringify(drone.task)) return done(state);
+      // A drone with cargo aboard brings it home before starting the new job.
+      const phase: 'home' | 'inbound' = drone.phase === 'home' ? 'home' : 'inbound';
+      const updated = { ...drone, task, phase, status: phase === 'home' ? ('idle' as const) : ('returning' as const), rock: null, accumulator: 0 };
+      return done({ ...state, colony: { ...colony, drones: colony.drones.map((d) => (d.id === drone.id ? updated : d)) } }, { type: 'DroneAssigned', drone: drone.id, task });
     }
 
     case 'Transfer': {

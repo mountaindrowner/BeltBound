@@ -1,6 +1,7 @@
 import { SIM_HZ } from './clock.ts';
 import { stepColony } from './colony.ts';
 import { miningBlocker, sectorOf } from './commands.ts';
+import { stepDrones } from './drones.ts';
 import type { Content } from './content-types.ts';
 import { stepShip, type FlightInput } from './flight.ts';
 import { resolveCollisions } from './sector.ts';
@@ -81,6 +82,17 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
       next = { ...next, colony };
       if (events.some((e) => e.type === 'BatchFinished') && !next.flags['did.refine']) next = { ...next, flags: { ...next.flags, 'did.refine': true } };
     }
+    next = stepDrones(content, next, events);
+  }
+
+  // A rock emptied by a drone stops being a target for the player too.
+  if (next.target !== null && next.asteroids.some((a) => a.id === next.target && a.remaining <= 0)) {
+    if (next.mining.active) {
+      next = { ...next, mining: { active: false, accumulator: 0 } };
+      events.push({ type: 'MiningStopped', reason: 'depleted' });
+    }
+    next = { ...next, target: null };
+    events.push({ type: 'TargetChanged', target: null });
   }
 
   next = advanceTutorial(content, next, events);

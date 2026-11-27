@@ -12,15 +12,13 @@ Bounded tasks in priority order.
 
 ## M2 — first home vertical slice (in progress)
 
-Done: M2-01 claim and sockets, M2-02 power and construction, M2-03 refinery and recipe jobs, and the single-blocker part of M2-05.
+Done: M2-01 claim and sockets, M2-02 power and construction, M2-03 refinery and recipe jobs, M2-04 mining and cargo drones, M2-09 capped offline production, and the single-blocker part of M2-05.
 
 | ID | Task | Acceptance |
 |---|---|---|
-| M2-04 | Miner and hauler drones | bounded orders, real stock movement between rocks, colony and (later) the dock; no double extraction with the player on the same rock |
 | M2-05b | Bottleneck panel: recommend a compatible building, show per-resource flow | names the blocker and offers the fix without buying it |
 | M2-06 | First pirate encounter | hull/shield, a weapon module for the empty weapon slot, retreat, defeat and recovery; pause works in combat |
 | M2-07 | Ship ownership and second ship | hangar, switching, saved fits (replaces the art-review switcher) |
-| M2-09 | Capped offline production | applied once from saved wall clock, clamped, tested with clock-backwards and 48 h gaps |
 | M2-08 | Vertical slice end to end | 1–2 hours playable with story context; human playtest |
 
 ## Carried follow-ups (small)

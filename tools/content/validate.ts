@@ -23,6 +23,7 @@ try {
     for (const site of sector.claimSites) need(site.sprite, site.id);
   }
   for (const b of content.buildings.values()) need(b.sprite, b.id);
+  for (const d of content.drones.values()) need(d.sprite, d.id);
   need('building.union.claim-beacon', 'colony');
   const state = createNewGame(content);
   const sector = content.sectors.get(state.sectorId)!;
@@ -36,7 +37,7 @@ try {
       if (m.power > hull.base.power) errors.push(`${id}: can never be powered by ${hull.id}`);
     }
   }
-  summary = `${content.resources.size} resources, ${content.modules.size} modules, ${content.hulls.size} hulls, ${content.sectors.size} sectors, ${content.dialogues.size} dialogues, ${content.buildings.size} buildings, ${content.recipes.size} recipes, ${content.tutorialSteps.length} tutorial steps`;
+  summary = `${content.resources.size} resources, ${content.modules.size} modules, ${content.hulls.size} hulls, ${content.sectors.size} sectors, ${content.dialogues.size} dialogues, ${content.buildings.size} buildings, ${content.recipes.size} recipes, ${content.drones.size} drones, ${content.tutorialSteps.length} tutorial steps`;
 } catch (error) {
   errors.push(error instanceof Error ? error.message : String(error));
 }

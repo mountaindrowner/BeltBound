@@ -1,0 +1,38 @@
+{
+  "id": "building.union.drone-bay",
+  "assetVersion": 1,
+  "kind": "building",
+  "approval": "candidate",
+  "description": "Union Works drone bay: two launch cradles with charging lamps.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "species": "human",
+  "size": [18, 11],
+  "pivot": [9, 5],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
+    "D": { "ramp": "steel", "tone": 0, "shade": "flat" },
+    "O": { "ramp": "industrial-ochre", "tone": 2, "shade": "auto" },
+    "Y": { "ramp": "industrial-ochre", "tone": 3, "shade": "flat" },
+    "T": { "ramp": "coolant-teal", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    "..................",
+    ".SSSSSSSSSSSSSSSS.",
+    ".SDDDDDDSSDDDDDDS.",
+    ".SDYYYYDSSDYYYYDS.",
+    ".SDDDDDDSSDDDDDDS.",
+    ".SSSSSSSOOSSSSSSS.",
+    ".SOOOOOOOOOOOOOOS.",
+    ".SOTOOTOOOOTOOTOS.",
+    ".SSSSSSSSSSSSSSSS.",
+    ".DD............DD.",
+    ".................."
+  ],
+  "anchors": []
+}

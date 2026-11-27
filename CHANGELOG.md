@@ -2,6 +2,13 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.4.0 — M2 first home, part two (unreleased)
+
+- Drone bay and two drones: a mining drone that keeps your colony supplied with the ore you choose, and a cargo drone that sells your goods at Dock Nine.
+- Your colony keeps refining while the game is closed or in the background, up to 30 minutes, and tells you what it made when you return.
+- The objective strip goes away once the tutorial is over.
+- Saves from 0.2.0 and 0.3.0 load and continue.
+
 ## 0.3.0 — M2 first home, part one (unreleased)
 
 - Claim the big rock north-east of Dock Nine with your inherited transponder.

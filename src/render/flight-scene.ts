@@ -58,6 +58,7 @@ export class FlightScene extends Phaser.Scene {
   private frameCount = 0;
   private colonySprites: Phaser.GameObjects.Image[] = [];
   private colonyKey = '';
+  private readonly droneSprites = new Map<string, Phaser.GameObjects.Image>();
 
   constructor(deps: FlightSceneDeps) {
     super('flight');
@@ -168,6 +169,32 @@ export class FlightScene extends Phaser.Scene {
     this.children.bringToTop(this.overlay);
   }
 
+  /** Drones are drawn where the simulation says they are, nose toward travel. */
+  private syncDrones(): void {
+    const { game } = this.deps;
+    const drones = game.state.colony?.drones ?? [];
+    const alive = new Set<string>();
+    for (const d of drones) {
+      alive.add(d.id);
+      let sprite = this.droneSprites.get(d.id);
+      if (!sprite) {
+        sprite = this.add.image(0, 0, 'sprites', game.content.drones.get(d.def)!.sprite);
+        this.droneSprites.set(d.id, sprite);
+        this.children.bringToTop(this.ship);
+        this.children.bringToTop(this.overlay);
+      }
+      // Parked drones sit on their bay instead of all stacking on the rock's centre.
+      const parked = d.phase === 'home';
+      const index = drones.indexOf(d);
+      sprite.setPosition(Math.round(d.x + (parked ? -10 + index * 8 : 0)), Math.round(d.y + (parked ? 46 : 0))).setRotation(parked ? 0 : quantizeHeading(d.heading));
+    }
+    for (const [id, sprite] of this.droneSprites) {
+      if (alive.has(id)) continue;
+      sprite.destroy();
+      this.droneSprites.delete(id);
+    }
+  }
+
   /** Pick the composite that matches what is actually fitted. */
   private syncShipSprite(): void {
     const { game, registry } = this.deps;
@@ -193,6 +220,7 @@ export class FlightScene extends Phaser.Scene {
   private onGameEvents(events: readonly GameEvent[]): void {
     let rocksChanged = false;
     for (const e of events) {
+      if (e.type === 'DroneMined') rocksChanged = true;
       if (e.type === 'OreExtracted') {
         rocksChanged = true;
         const rock = this.deps.game.state.asteroids.find((a) => a.id === e.asteroid);
@@ -268,6 +296,7 @@ export class FlightScene extends Phaser.Scene {
       }
     }
 
+    this.syncDrones();
     this.drawOverlay(sx, sy, heading, delta);
     this.deps.onFrame();
   }
@@ -317,6 +346,19 @@ export class FlightScene extends Phaser.Scene {
         g.lineBetween(tx + dx * r, ty + dy * r, tx + dx * r, ty + dy * (r - arm));
       }
       if (inRange && this.frameCount % 40 < 20) g.fillStyle(0xc2f1da, 1).fillRect(tx - 1, ty - r - 4, 2, 2);
+    }
+
+    // Drone cutting beams: short and thin, from the drone's prong to the rock.
+    for (const d of state.colony?.drones ?? []) {
+      if (d.phase !== 'working') continue;
+      const rock = state.asteroids.find((a) => a.id === d.rock);
+      if (!rock) continue;
+      const tip = rotateAnchor(0, -5, d.heading);
+      const bx = Math.round(d.x + tip.x);
+      const by = Math.round(d.y + tip.y);
+      const dist = Math.hypot(rock.x - bx, rock.y - by) || 1;
+      const reach = Math.max(0, dist - rock.radius * 0.7);
+      g.lineStyle(1, state.tick % 6 < 3 ? 0xef8269 : 0xffd6a8, 1).lineBetween(bx, by, Math.round(bx + ((rock.x - bx) / dist) * reach), Math.round(by + ((rock.y - by) / dist) * reach));
     }
 
     if (state.mining.active && target) {

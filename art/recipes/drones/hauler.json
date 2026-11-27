@@ -1,0 +1,36 @@
+{
+  "id": "drone.union.hauler",
+  "assetVersion": 1,
+  "kind": "drone",
+  "approval": "candidate",
+  "description": "Union Works cargo drone: a steel cage of crates between two thruster pods.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "species": "human",
+  "size": [12, 9],
+  "pivot": [6, 4],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
+    "D": { "ramp": "steel", "tone": 0, "shade": "flat" },
+    "O": { "ramp": "industrial-ochre", "tone": 2, "shade": "auto" },
+    "Y": { "ramp": "industrial-ochre", "tone": 3, "shade": "flat" },
+    "T": { "ramp": "coolant-teal", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    "............",
+    "..SS....SS..",
+    ".SOOSSSSOOS.",
+    ".SOYOOOOYOS.",
+    ".SOOOTTOOOS.",
+    ".SOYOOOOYOS.",
+    ".SOOSSSSOOS.",
+    "..DD....DD..",
+    "............"
+  ],
+  "anchors": []
+}

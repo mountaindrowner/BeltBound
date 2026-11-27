@@ -35,7 +35,9 @@ tools/art ─► art/recipes ──(npm run art:compile)──► public/assets 
 - **Pauses.** A conversation freezes the world in the domain. The menu and a hidden tab stop stepping in the scene; held input is cleared on blur, pause, panel changes and pointer cancel.
 - **Durability.** Saves are written to the slot that does not hold the newest valid save, read back and verified; load picks the newest slot that passes checksum, schema and rule checks.
 - **Colony.** `stepColony` runs every tick wherever the ship is. Inputs leave storage only when a batch starts; reserved inputs still count against capacity, so a cancel can always return them; outputs enter storage only when there is room; power is granted in build order. Orders, building and transfers need the ship within reach of the rock.
-- **Save versions.** Schema 2 adds the colony. Schema 1 saves are validated against the old shape, migrated, then checked against current rules; `tests/fixtures/` holds a real v1 save.
+- **Drones.** `stepDrones` runs after the colony each tick: a small state machine per drone (home → outbound → working → inbound). Every unit comes from a real source (a rock, colony storage) and goes to a real sink (storage, the station market, at the same unit-by-unit price as the player). A drone holding cargo when its job changes brings it home.
+- **Offline production.** `applyOffline` credits real time since `wallClockMs` (stamped on every save), capped at 30 minutes, to colony machines only; drones, the ship and markets do not move. The result depends only on the saved state and the current time, so reloading the same save twice cannot pay twice.
+- **Save versions.** Schema 1 → 2 adds the colony, 2 → 3 adds drones and `wallClockMs`. Each old version is validated against its own shape, migrated step by step, then checked against current rules; `tests/fixtures/` holds a real save from each old version.
 - **Effects are visual only.** Beam, sparks, ore fragments and markers never grant anything.
 
 ## Not built yet

@@ -4,8 +4,11 @@ import { storageCapacity, storageUsed } from '../domain/colony.ts';
 import { cargoUsed, fail, ok, type GameState, type Result } from '../domain/state.ts';
 import { evaluateFit } from '../domain/stats.ts';
 
-/** 1 = M1 first loop. 2 = adds `colony` (M2). Every shipped version keeps a migration and a fixture. */
-export const SAVE_SCHEMA_VERSION = 2;
+/**
+ * 1 = M1 first loop. 2 = adds `colony`. 3 = adds drones and `wallClockMs` (offline production).
+ * Every shipped version keeps a migration and a fixture in tests/fixtures.
+ */
+export const SAVE_SCHEMA_VERSION = 3;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -38,13 +41,29 @@ const q = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 const finite = z.number().refine(Number.isFinite, 'must be finite');
 const envelopeSchema = z.strictObject({ schemaVersion: z.number().int(), contentVersion: z.string(), revision: q, savedAtUtcMs: finite, checksum: z.string(), payload: z.string().max(4_000_000) });
 const bag = z.record(z.string(), q);
-const colonySchema = z.strictObject({
+const colonyV2Shape = {
   site: z.string(),
   buildings: z.array(z.strictObject({ id: z.string(), def: z.string(), socket: q, recipe: z.string().nullable(), reserved: bag.nullable(), progress: q })).max(64),
   storage: bag,
   grants: bag,
   nextBuilding: q,
+};
+const colonyV2Schema = z.strictObject(colonyV2Shape);
+const droneTask = z.union([z.strictObject({ kind: z.literal('mine'), resource: z.string() }), z.strictObject({ kind: z.literal('sell'), resource: z.string(), station: z.string() })]);
+const droneSchema = z.strictObject({
+  id: z.string(),
+  def: z.string(),
+  task: droneTask.nullable(),
+  phase: z.enum(['home', 'outbound', 'working', 'inbound']),
+  status: z.enum(['idle', 'outbound', 'mining', 'returning', 'selling', 'waiting-storage', 'waiting-goods', 'no-rock']),
+  rock: z.string().nullable(),
+  x: finite,
+  y: finite,
+  heading: finite,
+  cargo: bag,
+  accumulator: q,
 });
+const colonySchema = z.strictObject({ ...colonyV2Shape, drones: z.array(droneSchema).max(64), nextDrone: q });
 const stateV1Shape = {
   schemaVersion: z.literal(1),
   contentVersion: z.string(),
@@ -73,16 +92,23 @@ const stateV1Shape = {
   processedCommands: z.array(z.string()).max(256),
 };
 const stateV1Schema = z.strictObject(stateV1Shape);
-const stateSchema = z.strictObject({ ...stateV1Shape, schemaVersion: z.literal(2), colony: colonySchema.nullable() });
+const stateV2Schema = z.strictObject({ ...stateV1Shape, schemaVersion: z.literal(2), colony: colonyV2Schema.nullable() });
+const stateSchema = z.strictObject({ ...stateV1Shape, schemaVersion: z.literal(3), wallClockMs: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER), colony: colonySchema.nullable() });
 
 /**
  * Deterministic migrations, oldest first. Each takes a validated older payload
  * and returns the next version. Never reinterpret or drop a player's ids here.
  */
-function migrateV1toV2(v1: z.infer<typeof stateV1Schema>): z.infer<typeof stateSchema> {
+function migrateV1toV2(v1: z.infer<typeof stateV1Schema>): z.infer<typeof stateV2Schema> {
   // v2 adds the colony. The M1 tutorial ended at step 7 ("free"); in v2 the same
   // index is the new "claim" step, so finished players are led on to their first home.
   return { ...v1, schemaVersion: 2, colony: null };
+}
+
+function migrateV2toV3(v2: z.infer<typeof stateV2Schema>, savedAtUtcMs: number): z.infer<typeof stateSchema> {
+  // v3 adds drones (none yet) and the wall-clock anchor for offline production,
+  // which starts from the moment the old save was written.
+  return { ...v2, schemaVersion: 3, wallClockMs: Math.max(0, Math.floor(savedAtUtcMs)), colony: v2.colony === null ? null : { ...v2.colony, drones: [], nextDrone: 1 } };
 }
 
 export interface DecodedSave {
@@ -113,10 +139,15 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     return fail('corrupt', 'save payload is not valid JSON');
   }
   let state: GameState;
+  const savedAt = envelope.data.savedAtUtcMs;
   if (envelope.data.schemaVersion === 1) {
     const v1 = stateV1Schema.safeParse(payload);
     if (!v1.success) return fail('corrupt', 'save payload is malformed');
-    state = migrateV1toV2(v1.data) as GameState;
+    state = migrateV2toV3(migrateV1toV2(v1.data), savedAt) as GameState;
+  } else if (envelope.data.schemaVersion === 2) {
+    const v2 = stateV2Schema.safeParse(payload);
+    if (!v2.success) return fail('corrupt', 'save payload is malformed');
+    state = migrateV2toV3(v2.data, savedAt) as GameState;
   } else {
     const parsed = stateSchema.safeParse(payload);
     if (!parsed.success) return fail('corrupt', 'save payload is malformed');
@@ -157,6 +188,17 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     }
     for (const r of Object.keys(colony.storage)) if (!content.resources.has(r)) return fail('unknown-content', `save references unknown resource ${r}`);
     if (storageUsed(colony) > storageCapacity(content, colony)) return fail('invalid', 'colony storage exceeds capacity');
+    const bays = colony.buildings.reduce((n, b) => n + content.buildings.get(b.def)!.drones, 0);
+    if (colony.drones.length > bays) return fail('invalid', 'more drones than drone bays can hold');
+    if (new Set(colony.drones.map((d) => d.id)).size !== colony.drones.length) return fail('invalid', 'duplicate drone ids');
+    for (const d of colony.drones) {
+      const def = content.drones.get(d.def);
+      if (!def) return fail('unknown-content', `save references unknown drone ${d.def}`);
+      if (Object.values(d.cargo).reduce((a, b) => a + b, 0) > def.cargo) return fail('invalid', 'a drone carries more than it can');
+      for (const r of Object.keys(d.cargo)) if (!content.resources.has(r)) return fail('unknown-content', `save references unknown resource ${r}`);
+      if (d.task !== null && !content.resources.has(d.task.resource)) return fail('unknown-content', 'a drone works an unknown resource');
+      if (d.task !== null && (d.task.kind === 'mine') !== (def.role === 'miner')) return fail('invalid', 'a drone has a job it cannot do');
+    }
   }
   if (state.tutorial.step >= content.tutorialSteps.length) return fail('invalid', 'tutorial step out of range');
 

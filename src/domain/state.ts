@@ -37,6 +37,26 @@ export interface BuildingState {
   readonly progress: number;
 }
 
+export type DroneTask = { readonly kind: 'mine'; readonly resource: string } | { readonly kind: 'sell'; readonly resource: string; readonly station: string };
+
+/** What the drone is doing, as a code; the UI turns it into one readable line. */
+export type DroneStatus = 'idle' | 'outbound' | 'mining' | 'returning' | 'selling' | 'waiting-storage' | 'waiting-goods' | 'no-rock';
+
+export interface DroneState {
+  readonly id: string;
+  readonly def: string;
+  readonly task: DroneTask | null;
+  readonly phase: 'home' | 'outbound' | 'working' | 'inbound';
+  readonly status: DroneStatus;
+  /** Asteroid being worked, for miners. */
+  readonly rock: string | null;
+  readonly x: number;
+  readonly y: number;
+  readonly heading: number;
+  readonly cargo: Readonly<Record<string, number>>;
+  readonly accumulator: number;
+}
+
 export interface ColonyState {
   readonly site: string;
   readonly buildings: readonly BuildingState[];
@@ -44,16 +64,20 @@ export interface ColonyState {
   /** Free buildings still owed by the claim kit, by definition id. */
   readonly grants: Readonly<Record<string, number>>;
   readonly nextBuilding: number;
+  readonly drones: readonly DroneState[];
+  readonly nextDrone: number;
 }
 
 export interface GameState {
-  readonly schemaVersion: 2;
+  readonly schemaVersion: 3;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
   readonly tick: number;
   readonly sectorId: string;
   readonly rng: RandomState;
+  /** Real-world time (ms since epoch) up to which the colony has been accounted for. 0 = never recorded. */
+  readonly wallClockMs: number;
 
   readonly credits: number;
   readonly hullId: string;
@@ -105,7 +129,11 @@ export type GameEvent =
   | { readonly type: 'Built'; readonly building: string; readonly def: string; readonly socket: number }
   | { readonly type: 'RecipeSet'; readonly building: string; readonly recipe: string | null }
   | { readonly type: 'Transferred'; readonly resource: string; readonly units: number; readonly direction: 'to-colony' | 'to-ship' }
-  | { readonly type: 'BatchFinished'; readonly building: string; readonly recipe: string };
+  | { readonly type: 'BatchFinished'; readonly building: string; readonly recipe: string }
+  | { readonly type: 'DroneBought'; readonly drone: string; readonly def: string; readonly credits: number }
+  | { readonly type: 'DroneAssigned'; readonly drone: string; readonly task: DroneTask | null }
+  | { readonly type: 'DroneMined'; readonly drone: string; readonly asteroid: string; readonly resource: string; readonly units: number }
+  | { readonly type: 'DroneSold'; readonly drone: string; readonly resource: string; readonly units: number; readonly credits: number };
 
 export function cargoUsed(cargo: Readonly<Record<string, number>>): number {
   let total = 0;

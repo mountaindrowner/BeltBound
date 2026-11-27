@@ -71,6 +71,21 @@ export interface BuildingDef {
   readonly power: number;
   readonly storage: number;
   readonly machine: string | null;
+  /** How many drones this building can house. */
+  readonly drones: number;
+  readonly description: string;
+}
+
+export interface DroneDef {
+  readonly id: string;
+  readonly name: string;
+  readonly role: 'miner' | 'hauler';
+  readonly sprite: string;
+  readonly price: number;
+  /** World units per second. */
+  readonly speed: number;
+  readonly cargo: number;
+  readonly miningRateMilli: number;
   readonly description: string;
 }
 
@@ -158,6 +173,7 @@ export interface Content {
   readonly dialogues: ReadonlyMap<string, DialogueDef>;
   readonly buildings: ReadonlyMap<string, BuildingDef>;
   readonly recipes: ReadonlyMap<string, RecipeDef>;
+  readonly drones: ReadonlyMap<string, DroneDef>;
   readonly tutorialSteps: readonly { readonly id: string; readonly text: string }[];
   readonly newGame: NewGameDef;
 }

@@ -2,6 +2,7 @@ import { applyCommand, type Command } from '../domain/commands.ts';
 import type { Content } from '../domain/content-types.ts';
 import type { FlightInput, ShipState } from '../domain/flight.ts';
 import { createNewGame } from '../domain/new-game.ts';
+import { applyOffline, type OfflineResult } from '../domain/offline.ts';
 import { fail, type GameEvent, type GameState, type Result } from '../domain/state.ts';
 import { stepWorld } from '../domain/world-step.ts';
 
@@ -62,6 +63,18 @@ export class Game {
     this.previousShip = before;
     this.current = state;
     this.emit(events);
+  }
+
+  /** Credit capped offline production up to `nowMs` (load, or return from background). */
+  creditOffline(nowMs: number): OfflineResult {
+    const result = applyOffline(this.content, this.current, nowMs);
+    this.current = result.state;
+    return result;
+  }
+
+  /** Mark the colony as accounted for up to `nowMs` (called on every save while playing). */
+  recordWallClock(nowMs: number): void {
+    if (Number.isFinite(nowMs) && nowMs > 0) this.current = { ...this.current, wallClockMs: Math.floor(nowMs) };
   }
 
   /** Replace the whole state (new game / load). */

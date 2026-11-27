@@ -1,7 +1,40 @@
 # Status
 
-**Phase:** M2 — first home vertical slice, part one of three.
-**State:** claim, building, power, refining and hauling are implemented and verified by automated tests and a scripted touch play-through. M2 is **not complete** (drones, combat, second ship, offline production outstanding) and **no human has played any build**; the M0 and M1 gates that need people and devices remain open.
+**Phase:** M2 — first home vertical slice, part two of three.
+**State:** claim, building, power, refining, drones and capped offline production are implemented and verified by automated tests and a scripted touch play-through. M2 is **not complete** (pirate encounter and second ship outstanding) and **no human has played any build**; the M0 and M1 gates that need people and devices remain open.
+
+## 2026-11-27 — tickets M2-04 (drones) and M2-09 (offline production)
+
+Goal: a colony that runs itself — drones bring ore in and take goods to market — and that keeps working, within limits, while the game is closed.
+
+Changes: `content/drones.json`, drone bay building; `src/domain/drones.ts` (state machine), `src/domain/offline.ts`; commands `BuyDrone`, `AssignDrone`; save schema 3 with v1 → v2 → v3 migration and a new v2 fixture; drone section in the colony panel; drone sprites, flight and beams in the scene; offline credit on load and on return from the background; objective strip hidden after onboarding.
+
+### Verified
+
+| Command | Result |
+|---|---|
+| `npm run check` | repo ok (61 required paths); typecheck; lint; art ok (76 recipes, 94 hashed outputs); game data ok (7 resources, 5 modules, 4 buildings, 3 recipes, 2 drones, 11 tutorial steps); **104/104 tests pass** |
+| `npm run build` | ok |
+| `npm run test:e2e` | ok in 86 s |
+
+New tests cover: buying needs a free cradle, credits and presence; jobs must suit the drone; miners conserve every unit and deliver to storage; a miner keeps a refinery fed with no hauling by the player; it moves to the next rock and reports when none is left; player and drone sharing a rock take exactly what it held; a miner waits rather than dropping ore when storage is full; cargo drones sell at the live price, move the market and invalidate the player's stale quotes; reassigning mid-trip brings cargo home; a drone mid-flight survives save/reload and continues identically; overloaded or excess drones in a save are rejected; offline credit at the normal rate, limited by inputs, capped at 30 minutes, zero for clocks moving backwards, NaN or never-recorded clocks, never touching drones, ship or markets; reloading one save twice credits the same time once; v1 and v2 fixtures migrate with all data and continue.
+
+Play-through additions: a save prepared with real commands was written 10 minutes in the past into IndexedDB; on load the game reported the absence and the refinery had turned exactly its 60 ore into 45 plates; then by touch: tapped the rock, MANAGE, built a drone bay, bought both drones (exactly 2,650 Cr), set jobs, left; the mining drone reached a rock and began mining and the cargo drone sold plates at Dock Nine (+721 Cr).
+
+Screenshots looked at: `docs/testing/evidence/m1/16-drones-panel.png`, `17-drones-at-work.png`.
+
+### Found and fixed
+
+- Offline ticks were computed with floating-point division and lost one tick in 3,600.
+- Ship and drone velocities could be `-0`, which JSON saves as `0`: state now round-trips exactly.
+- Test commands reused ids already present in the v1 fixture, which replay protection correctly ignored; tests now use their own prefix.
+- Drone rows squeezed their text on phone width; the finished-tutorial strip covered the top of the screen.
+
+### Not verified
+
+No human play, no real device, CI never run, no clean-clone run for this commit. Drones are small at 1x and hard to follow; colony and drone balance is unmeasured.
+
+---
 
 ## 2026-11-27 — tickets M2-01, M2-02, M2-03 (+ part of M2-05)
 

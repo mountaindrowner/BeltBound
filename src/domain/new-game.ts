@@ -65,12 +65,13 @@ export function createNewGame(content: Content): GameState {
   }
 
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     contentVersion: def.contentVersion,
     revision: 0,
     tick: 0,
     sectorId: sector.id,
     rng: rng.getState(),
+    wallClockMs: 0,
     credits: def.credits,
     hullId: def.hull,
     ship: { x: sector.start.x, y: sector.start.y, vx: 0, vy: 0, heading: 0, throttle: 0 },

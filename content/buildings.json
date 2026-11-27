@@ -11,7 +11,8 @@
       "power": 20,
       "storage": 0,
       "machine": null,
-      "description": "Twenty units of power. Everything that works needs some."
+      "description": "Twenty units of power. Everything that works needs some.",
+      "drones": 0
     },
     {
       "id": "building.industry.refinery",
@@ -26,7 +27,8 @@
       "power": -15,
       "storage": 0,
       "machine": "refinery",
-      "description": "Turns raw ore into plates, glass or coolant, one batch at a time."
+      "description": "Turns raw ore into plates, glass or coolant, one batch at a time.",
+      "drones": 0
     },
     {
       "id": "building.storage.depot",
@@ -39,7 +41,24 @@
       "power": 0,
       "storage": 200,
       "machine": null,
-      "description": "Two hundred more units of colony storage."
+      "description": "Two hundred more units of colony storage.",
+      "drones": 0
+    },
+    {
+      "id": "building.industry.drone-bay",
+      "name": "Drone bay",
+      "sprite": "building.union.drone-bay",
+      "cost": {
+        "credits": 500,
+        "materials": {
+          "resource.ferrite-plates": 6
+        }
+      },
+      "power": 0,
+      "storage": 0,
+      "machine": null,
+      "drones": 2,
+      "description": "Launch cradle and charging rails for two drones."
     }
   ]
 }

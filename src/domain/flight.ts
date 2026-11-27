@@ -102,5 +102,6 @@ export function stepShip(ship: ShipState, rawInput: FlightInput, profile: Flight
     vy *= profile.maxSpeed / clamped;
   }
 
-  return { x: ship.x + vx * dt, y: ship.y + vy * dt, vx, vy, heading, throttle: applied };
+  // `+ 0` turns -0 into 0 so state survives a JSON save round-trip exactly.
+  return { x: ship.x + vx * dt + 0, y: ship.y + vy * dt + 0, vx: vx + 0, vy: vy + 0, heading: heading + 0, throttle: applied + 0 };
 }

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { BuildingDef, Content, DialogueDef, HullDef, ModuleDef, RecipeDef, ResourceDef, SectorDef } from '../domain/content-types.ts';
+import type { BuildingDef, Content, DroneDef, DialogueDef, HullDef, ModuleDef, RecipeDef, ResourceDef, SectorDef } from '../domain/content-types.ts';
 
 /**
  * Parse and cross-check raw content JSON. Used at boot, by tests and by
@@ -75,6 +75,18 @@ const buildingSchema = z.strictObject({
   power: z.number().int().min(-1000).max(1000),
   storage: quantity,
   machine: z.string().regex(/^[a-z-]+$/).nullable(),
+  drones: z.number().int().min(0).max(8).default(0),
+  description: z.string().min(1),
+});
+const droneSchema = z.strictObject({
+  id: id('drone'),
+  name: z.string().min(1),
+  role: z.enum(['miner', 'hauler']),
+  sprite: z.string().min(1),
+  price: quantity,
+  speed: z.number().positive().max(400),
+  cargo: z.number().int().min(1).max(500),
+  miningRateMilli: quantity,
   description: z.string().min(1),
 });
 const recipeSchema = z.strictObject({
@@ -114,6 +126,7 @@ export interface RawContent {
   readonly dialogues: readonly unknown[];
   readonly buildings: unknown;
   readonly recipes: unknown;
+  readonly drones: unknown;
   readonly tutorial: unknown;
   readonly newGame: unknown;
 }
@@ -137,6 +150,8 @@ export function loadContent(raw: RawContent): Content {
   const dialogues = index<DialogueDef>('dialogue', raw.dialogues.map((d) => dialogueSchema.parse(d)), errors);
   const buildings = index<BuildingDef>('building', z.strictObject({ buildings: z.array(buildingSchema) }).parse(raw.buildings).buildings, errors);
   const recipes = index<RecipeDef>('recipe', z.strictObject({ recipes: z.array(recipeSchema) }).parse(raw.recipes).recipes, errors);
+  const drones = index<DroneDef>('drone', z.strictObject({ drones: z.array(droneSchema) }).parse(raw.drones).drones, errors);
+  for (const d of drones.values()) if (d.role === 'miner' && d.miningRateMilli === 0) errors.push(`${d.id}: a mining drone needs a mining rate`);
   const tutorialSteps = tutorialSchema.parse(raw.tutorial).steps;
   const newGame = newGameSchema.parse(raw.newGame);
 
@@ -201,5 +216,5 @@ export function loadContent(raw: RawContent): Content {
   if (tutorialSteps.at(-1)?.id !== 'free') errors.push('tutorial: last step must be "free"');
 
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, tutorialSteps, newGame };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, tutorialSteps, newGame };
 }

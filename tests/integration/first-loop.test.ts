@@ -50,6 +50,7 @@ describe('content', () => {
       sectors: { sectors: [] },
       dialogues: [{ id: 'dialogue.d', start: 'a', nodes: { a: { speaker: 'S', text: 't', choices: [{ id: 'c', text: 't', next: 'missing', effects: [] }] }, orphan: { speaker: 'S', text: 't', choices: [{ id: 'c', text: 't', next: 'a', effects: [] }] } } }],
       buildings: { buildings: [] },
+      drones: { drones: [] },
       recipes: { recipes: [{ id: 'recipe.r', name: 'R', machine: 'smelter', seconds: 5, inputs: { 'resource.a': 1 }, outputs: { 'resource.zzz': 1 } }] },
       tutorial: { steps: [{ id: 'move', text: 'm' }] },
       newGame: { contentVersion: '0.0.1', credits: 1, sector: 'sector.none', hull: 'hull.x.y', fit: { 'mining-1': 'module.none' } },

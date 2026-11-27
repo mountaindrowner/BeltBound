@@ -18,7 +18,7 @@ import { Panels } from '../ui/panels.ts';
 const MIRROR_KEY = 'beltborn.settings.mirror-controls';
 const AUTOSAVE_TICKS = 30 * 30;
 /** Transactions that must be durable before anything else happens (masterplan §05.4). */
-const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['Claimed', 'Built', 'RecipeSet', 'Transferred', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed']);
+const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed']);
 
 function loadMirrorSetting(): boolean {
   try {
@@ -81,12 +81,28 @@ async function boot(): Promise<void> {
   }
   const game = new Game(content, loaded?.state, `s${Date.now().toString(36)}`);
   if (loaded) saveNote = 'Continued from your last save.';
+  let offlineNote: string | null = null;
+  const creditAway = (): void => {
+    const before = game.state.colony?.storage ?? {};
+    const result = game.creditOffline(Date.now());
+    if (result.batches === 0) return;
+    const after = game.state.colony?.storage ?? {};
+    const gained = Object.entries(after)
+      .map(([id, n]) => [id, n - (before[id] ?? 0)] as const)
+      .filter(([, n]) => n > 0)
+      .map(([id, n]) => `${n} ${content.resources.get(id)!.name.toLowerCase()}`);
+    offlineNote = `While you were away (${Math.max(1, Math.round(result.appliedMs / 60000))} min): ${gained.join(', ') || `${result.batches} batches`}`;
+  };
+  if (loaded) creditAway();
+  else game.recordWallClock(Date.now());
+  let hiddenAt = 0;
 
   let saving = false;
   let lastSavedTick = game.state.tick;
   const save = (): void => {
     if (reviewMode) return;
     saving = true;
+    game.recordWallClock(Date.now());
     lastSavedTick = game.state.tick;
     void saves.save(game.state).then((okay) => {
       saving = false;
@@ -144,6 +160,7 @@ async function boot(): Promise<void> {
       },
       newGame: () => {
         game.reset(createNewGame(content));
+        game.recordWallClock(Date.now());
         scene.resync();
         save();
       },
@@ -166,6 +183,8 @@ async function boot(): Promise<void> {
       if (e.type === 'Sold') hud.showToast(`Sold ${e.units} for ${e.credits} Cr`);
       if (e.type === 'ModuleInstalled') hud.showToast(`${content.modules.get(e.module)!.name} fitted`);
       if (e.type === 'Claimed') hud.showToast('Claim registered. This rock is yours.');
+      if (e.type === 'TutorialAdvanced' && e.step === content.tutorialSteps.length - 1 && !game.state.tutorial.skipped) hud.showToast(content.tutorialSteps[e.step]!.text);
+      if (e.type === 'DroneSold') hud.showToast(`Cargo drone sold ${e.units} ${content.resources.get(e.resource)!.name.toLowerCase()} for ${e.credits} Cr`);
     }
     if (panelChange) {
       input.cancelAll();
@@ -208,6 +227,7 @@ async function boot(): Promise<void> {
     onReady: () => {
       panels.sync();
       if (loadProblems.length > 0) hud.showToast(loaded ? 'A damaged save was skipped; older save loaded' : 'Saved game could not be read; starting fresh');
+      else if (offlineNote) hud.showToast(offlineNote);
       document.body.dataset['ready'] = 'true';
     },
   });
@@ -239,7 +259,18 @@ async function boot(): Promise<void> {
 
   // Backgrounding saves and pauses; the player resumes from the menu deliberately.
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) return;
+    if (!document.hidden) {
+      // Back from the background: the colony gets credit for the time away, once.
+      if (hiddenAt > 0 && Date.now() - hiddenAt > 2000 && !reviewMode) {
+        offlineNote = null;
+        creditAway();
+        if (offlineNote) hud.showToast(offlineNote);
+        save();
+      }
+      hiddenAt = 0;
+      return;
+    }
+    hiddenAt = Date.now();
     input.cancelAll();
     save();
     if (!panels.isOpen) {

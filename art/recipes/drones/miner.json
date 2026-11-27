@@ -1,0 +1,40 @@
+{
+  "id": "drone.union.miner",
+  "assetVersion": 1,
+  "kind": "drone",
+  "approval": "candidate",
+  "description": "Union Works mining drone: ochre body, forward cutter prong, twin skids.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "species": "human",
+  "size": [11, 10],
+  "pivot": [5, 5],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
+    "D": { "ramp": "steel", "tone": 0, "shade": "flat" },
+    "O": { "ramp": "industrial-ochre", "tone": 2, "shade": "auto" },
+    "Y": { "ramp": "industrial-ochre", "tone": 3, "shade": "flat" },
+    "R": { "ramp": "hazard-red", "tone": 3, "shade": "flat" },
+    "T": { "ramp": "coolant-teal", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    "...........",
+    ".....R.....",
+    ".....S.....",
+    "..S.SOS.S..",
+    ".SOSOYOSOS.",
+    ".SOOOTOOOS.",
+    "..SOOOOOS..",
+    "...SDDDS...",
+    "...D...D...",
+    "..........."
+  ],
+  "anchors": [
+    { "id": "beam", "type": "beam", "x": 0, "y": -4, "layer": 50 }
+  ]
+}

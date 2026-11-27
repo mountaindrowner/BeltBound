@@ -1,8 +1,9 @@
 import { batchTicks, buildingCost, hasUnits, machineStatus, powerReport, storageCapacity, storageUsed } from '../domain/colony.ts';
+import { droneCapacity } from '../domain/drones.ts';
 import { checkFit, colonyInReach, distanceToAsteroidSurface, miningBlocker, miningBlockerText, sectorOf } from '../domain/commands.ts';
 import type { Content, ModuleDef } from '../domain/content-types.ts';
 import { quoteBuy, quoteSell } from '../domain/market.ts';
-import { cargoUsed, type GameState } from '../domain/state.ts';
+import { cargoUsed, type DroneTask, type GameState } from '../domain/state.ts';
 import { evaluateFit, shipStats, type ShipStats } from '../domain/stats.ts';
 
 /** Read-only views for the UI. The UI never recomputes game rules itself. */
@@ -24,7 +25,8 @@ export function selectHud(content: Content, state: GameState): HudView {
     credits: state.credits,
     cargoUsed: cargoUsed(state.cargo),
     cargoCapacity: stats.cargoCapacity,
-    objective: content.tutorialSteps[state.tutorial.step]!.text,
+    // Once onboarding is over the strip disappears; the final line is shown once as a toast instead.
+    objective: state.tutorial.step >= last ? '' : content.tutorialSteps[state.tutorial.step]!.text,
     tutorialDone: state.tutorial.step >= last,
     docked: state.dockedAt !== null,
     inDialogue: state.dialogue !== null,
@@ -296,6 +298,26 @@ export interface ColonyStorageRow {
   readonly canLoad: number;
 }
 
+export interface DroneView {
+  readonly id: string;
+  readonly name: string;
+  readonly role: 'miner' | 'hauler';
+  /** One readable line: what it is doing or exactly why it is not. */
+  readonly status: string;
+  readonly working: boolean;
+  readonly carrying: string;
+  /** Jobs this drone can take, with the current one marked. */
+  readonly jobs: readonly { readonly label: string; readonly task: DroneTask | null; readonly active: boolean }[];
+}
+
+export interface DroneOffer {
+  readonly def: string;
+  readonly name: string;
+  readonly description: string;
+  readonly price: number;
+  readonly blocked: string | null;
+}
+
 export interface ColonyView {
   readonly name: string;
   readonly powerSupply: number;
@@ -310,6 +332,9 @@ export interface ColonyView {
   /** The single most useful thing to fix next, or null when everything runs. */
   readonly bottleneck: string | null;
   readonly inReach: boolean;
+  readonly drones: readonly DroneView[];
+  readonly droneCapacity: number;
+  readonly droneOffers: readonly DroneOffer[];
 }
 
 function bagText(content: Content, bag: Readonly<Record<string, number>>): string {
@@ -391,5 +416,39 @@ export function selectColony(content: Content, state: GameState): ColonyView | n
     return { resource: id, name: content.resources.get(id)!.name, inColony, onShip, canUnload: Math.max(0, Math.min(onShip, room)), canLoad: Math.max(0, Math.min(inColony, shipSpace)) };
   });
 
-  return { name: site.claimedName, powerSupply: power.supply, powerDemand: power.demand, storageUsed: used, storageCapacity: capacity, buildings, freeSockets, buildOptions, storage, unloadAllUnits: unloadAll, bottleneck, inReach: colonyInReach(content, state) !== null };
+  const sector = sectorOf(content, state);
+  const station = sector.stations[0]!;
+  const minable = [...new Set(state.asteroids.map((a) => a.resource))].sort();
+  const capacityDrones = droneCapacity(content, state);
+  const drones = colony.drones.map((d): DroneView => {
+    const def = content.drones.get(d.def)!;
+    const name = (id: string): string => content.resources.get(id)!.name.toLowerCase();
+    const task = d.task;
+    const what = task === null ? '' : task.kind === 'mine' ? name(task.resource) : name(task.resource);
+    let status: string;
+    switch (d.status) {
+      case 'idle': status = task === null ? 'Idle: give it a job' : 'Getting ready'; break;
+      case 'outbound': status = task?.kind === 'sell' ? `Flying ${what} to ${station.name}` : `Flying to a ${what} rock`; break;
+      case 'mining': status = `Mining ${what}`; break;
+      case 'returning': status = 'Returning home'; break;
+      case 'selling': status = `Selling at ${station.name}`; break;
+      case 'waiting-storage': status = 'Waiting: colony storage is full'; break;
+      case 'waiting-goods': status = `Waiting for ${Math.ceil(def.cargo / 3)}+ ${what} in storage`; break;
+      case 'no-rock': status = `Stopped: no ${what} rock left in the sector`; break;
+    }
+    const carried = Object.entries(d.cargo);
+    const jobs: DroneView['jobs'] =
+      def.role === 'miner'
+        ? minable.map((r) => ({ label: `Mine ${name(r)}`, task: { kind: 'mine' as const, resource: r }, active: task?.kind === 'mine' && task.resource === r }))
+        : Object.keys(station.market).filter((r) => (colony.storage[r] ?? 0) > 0 || (task?.kind === 'sell' && task.resource === r) || content.resources.get(r)!.referencePrice >= 16).map((r) => ({ label: `Sell ${name(r)}`, task: { kind: 'sell' as const, resource: r, station: station.id }, active: task?.kind === 'sell' && task.resource === r }));
+    const working = d.status === 'mining' || d.status === 'outbound' || d.status === 'returning' || d.status === 'selling';
+    if (!working && task !== null && bottleneck === null && (d.status === 'waiting-storage' || d.status === 'no-rock')) bottleneck = `${def.name}: ${status.replace(/^\w+: /, '')}`;
+    return { id: d.id, name: `${def.name} ${d.id.split('.').at(-1)}`, role: def.role, status, working, carrying: carried.length === 0 ? 'Empty' : carried.map(([r, n]) => `${n} ${name(r)}`).join(', '), jobs: [...jobs, { label: 'Stand down', task: null, active: task === null }] };
+  });
+  const droneOffers = [...content.drones.values()].map((def): DroneOffer => ({
+    def: def.id, name: def.name, description: def.description, price: def.price,
+    blocked: colony.drones.length >= capacityDrones ? (capacityDrones === 0 ? 'Build a drone bay first' : 'Every cradle is full: build another bay') : def.price > state.credits ? `Needs ${def.price} Cr` : null,
+  }));
+
+  return { drones, droneCapacity: capacityDrones, droneOffers, name: site.claimedName, powerSupply: power.supply, powerDemand: power.demand, storageUsed: used, storageCapacity: capacity, buildings, freeSockets, buildOptions, storage, unloadAllUnits: unloadAll, bottleneck, inReach: colonyInReach(content, state) !== null };
 }
