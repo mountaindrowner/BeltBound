@@ -1,0 +1,329 @@
+import type { Place, ReachMapView, SectorMapView, SystemMapView } from '../application/navigation.ts';
+
+/**
+ * Map drawing on a 2D canvas, in the game's palette, with hard pixels
+ * (integer coordinates, no smoothing). Shapes, not colour alone, tell kinds
+ * apart: square station, ring gate, diamond contact, cross wreck, triangle ship.
+ */
+const C = {
+  space: '#080D19',
+  grid: '#152137',
+  edge: '#253651',
+  dim: '#435A73',
+  text: '#A7BBC4',
+  bright: '#D7E0DE',
+  ochre: '#E2AD58',
+  teal: '#74C5B3',
+  mint: '#C2F1DA',
+  red: '#EF8269',
+  violet: '#BBA5E5',
+} as const;
+
+const ROCK_COLOUR: Record<string, string> = {
+  'resource.ferrite-ore': '#BA7B38',
+  'resource.copper-ore': '#C35454',
+  'resource.silicate': '#A0A8B0',
+  'resource.water-ice': '#6BA3B8',
+};
+
+export function prepare(canvas: HTMLCanvasElement): { ctx: CanvasRenderingContext2D; w: number; h: number; k: number } {
+  const k = Math.max(1, Math.round(window.devicePixelRatio || 1));
+  const w = Math.max(1, Math.floor(canvas.clientWidth));
+  const h = Math.max(1, Math.floor(canvas.clientHeight));
+  if (canvas.width !== w * k || canvas.height !== h * k) {
+    canvas.width = w * k;
+    canvas.height = h * k;
+  }
+  const ctx = canvas.getContext('2d')!;
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  return { ctx, w, h, k };
+}
+
+function placeIcon(ctx: CanvasRenderingContext2D, p: Place, x: number, y: number, size: number): void {
+  const s = Math.max(2, Math.round(size));
+  ctx.lineWidth = 1;
+  switch (p.kind) {
+    case 'station':
+      ctx.strokeStyle = C.bright;
+      ctx.strokeRect(x - s + 0.5, y - s + 0.5, s * 2, s * 2);
+      break;
+    case 'colony':
+    case 'claim':
+      ctx.strokeStyle = C.ochre;
+      ctx.strokeRect(x - s + 0.5, y - s + 0.5, s * 2, s * 2);
+      if (p.kind === 'colony') {
+        ctx.fillStyle = C.ochre;
+        ctx.fillRect(x - 1, y - 1, 2, 2);
+      }
+      break;
+    case 'gate':
+      ctx.strokeStyle = C.teal;
+      ctx.beginPath();
+      ctx.arc(x, y, s, 0, Math.PI * 2);
+      ctx.stroke();
+      break;
+    case 'contact':
+      ctx.strokeStyle = C.ochre;
+      ctx.beginPath();
+      ctx.moveTo(x, y - s);
+      ctx.lineTo(x + s, y);
+      ctx.lineTo(x, y + s);
+      ctx.lineTo(x - s, y);
+      ctx.closePath();
+      ctx.stroke();
+      break;
+    case 'wreck':
+    case 'ruin':
+      ctx.strokeStyle = p.note === 'Stripped' ? C.dim : C.violet;
+      ctx.beginPath();
+      ctx.moveTo(x - s, y - s);
+      ctx.lineTo(x + s, y + s);
+      ctx.moveTo(x + s, y - s);
+      ctx.lineTo(x - s, y + s);
+      ctx.stroke();
+      break;
+    case 'field':
+      break;
+  }
+}
+
+/** Sector chart: rocks, places, ship, course. Used by the minimap (compact) and the map panel. */
+export function drawSector(canvas: HTMLCanvasElement, view: SectorMapView, opts: { compact: boolean; waypoint: { x: number; y: number } | null; selected: string | null }): (px: number, py: number) => { x: number; y: number } {
+  const { ctx, w, h } = prepare(canvas);
+  const pad = opts.compact ? 3 : 10;
+  const scale = Math.min((w - pad * 2) / (view.halfWidth * 2), (h - pad * 2) / (view.halfHeight * 2));
+  const ox = w / 2;
+  const oy = h / 2;
+  const tx = (x: number): number => Math.round(ox + x * scale);
+  const ty = (y: number): number => Math.round(oy + y * scale);
+  ctx.fillStyle = C.space;
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = C.edge;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(tx(-view.halfWidth) + 0.5, ty(-view.halfHeight) + 0.5, Math.round(view.halfWidth * 2 * scale) - 1, Math.round(view.halfHeight * 2 * scale) - 1);
+  if (!opts.compact) {
+    ctx.strokeStyle = C.grid;
+    for (let gx = -view.halfWidth + 500; gx < view.halfWidth; gx += 500) {
+      ctx.beginPath();
+      ctx.moveTo(tx(gx) + 0.5, ty(-view.halfHeight));
+      ctx.lineTo(tx(gx) + 0.5, ty(view.halfHeight));
+      ctx.stroke();
+    }
+    for (let gy = -view.halfHeight + 500; gy < view.halfHeight; gy += 500) {
+      ctx.beginPath();
+      ctx.moveTo(tx(-view.halfWidth), ty(gy) + 0.5);
+      ctx.lineTo(tx(view.halfWidth), ty(gy) + 0.5);
+      ctx.stroke();
+    }
+  }
+  for (const p of view.places) {
+    if (p.kind !== 'field' || opts.compact) continue;
+    ctx.strokeStyle = C.edge;
+    ctx.setLineDash([2, 3]);
+    ctx.beginPath();
+    ctx.arc(tx(p.x), ty(p.y), Math.max(4, p.radius * scale), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  for (const r of view.rocks) {
+    ctx.fillStyle = r.empty ? C.grid : (ROCK_COLOUR[r.resource] ?? C.dim);
+    const s = opts.compact ? 1 : Math.max(1, Math.round(r.r * scale * 0.9));
+    ctx.fillRect(tx(r.x) - (s >> 1), ty(r.y) - (s >> 1), s, s);
+  }
+  const iconSize = opts.compact ? 2 : 4;
+  for (const p of view.places) {
+    if (p.kind === 'field') continue;
+    placeIcon(ctx, p, tx(p.x), ty(p.y), iconSize);
+    if (p.id === opts.selected) {
+      ctx.strokeStyle = C.mint;
+      ctx.strokeRect(tx(p.x) - iconSize - 3.5, ty(p.y) - iconSize - 3.5, iconSize * 2 + 7, iconSize * 2 + 7);
+    }
+  }
+  if (!opts.compact) {
+    ctx.font = '10px ui-monospace, Menlo, Consolas, monospace';
+    ctx.textBaseline = 'middle';
+    for (const p of view.places) {
+      if (p.kind === 'field' || p.kind === 'gate' || p.kind === 'station' || p.kind === 'colony' || p.kind === 'claim' || p.id === opts.selected) {
+        ctx.fillStyle = p.kind === 'field' ? C.dim : C.text;
+        const label = p.name;
+        const lx = Math.min(w - ctx.measureText(label).width - 2, Math.max(2, tx(p.x) + 8));
+        ctx.fillText(label, lx, ty(p.y) + (p.kind === 'field' ? -Math.max(6, p.radius * scale) : 0));
+      }
+    }
+  }
+  if (view.enemy) {
+    ctx.fillStyle = C.red;
+    ctx.fillRect(tx(view.enemy.x) - 2, ty(view.enemy.y) - 2, 4, 4);
+  }
+  if (opts.waypoint) {
+    ctx.strokeStyle = C.mint;
+    const wx = tx(opts.waypoint.x);
+    const wy = ty(opts.waypoint.y);
+    ctx.beginPath();
+    ctx.arc(wx, wy, opts.compact ? 3 : 6, 0, Math.PI * 2);
+    ctx.stroke();
+    if (view.ship) {
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath();
+      ctx.moveTo(tx(view.ship.x), ty(view.ship.y));
+      ctx.lineTo(wx, wy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+  if (view.ship) {
+    const sx = tx(view.ship.x);
+    const sy = ty(view.ship.y);
+    const a = view.ship.heading;
+    const len = opts.compact ? 4 : 7;
+    ctx.fillStyle = C.mint;
+    ctx.beginPath();
+    ctx.moveTo(sx + Math.sin(a) * len, sy - Math.cos(a) * len);
+    ctx.lineTo(sx + Math.sin(a + 2.5) * len * 0.7, sy - Math.cos(a + 2.5) * len * 0.7);
+    ctx.lineTo(sx + Math.sin(a - 2.5) * len * 0.7, sy - Math.cos(a - 2.5) * len * 0.7);
+    ctx.closePath();
+    ctx.fill();
+  }
+  // Inverse transform for taps on the chart.
+  return (px, py) => ({ x: (px - ox) / scale, y: (py - oy) / scale });
+}
+
+const STAR: Record<string, string> = {
+  'industrial-ochre': '#FFE1A0',
+  'hazard-red': '#EF8269',
+  'quor-violet': '#BBA5E5',
+  'vela-alloy': '#DCE5EA',
+  'coolant-teal': '#C2F1DA',
+  'organic-green': '#A8C56A',
+  'meridian-seam': '#7FB4FF',
+};
+
+/** System chart: star, orbits, sectors on their orbits, gate lanes. Returns hit areas for sectors. */
+export function drawSystem(canvas: HTMLCanvasElement, view: SystemMapView, selected: string | null): { id: string; x: number; y: number; r: number }[] {
+  const { ctx, w, h } = prepare(canvas);
+  ctx.fillStyle = C.space;
+  ctx.fillRect(0, 0, w, h);
+  const cx = Math.round(w / 2);
+  const cy = Math.round(h / 2);
+  const R = Math.min(w, h) / 2 - 18;
+  // Star with a dithered corona.
+  const star = STAR[view.star] ?? C.bright;
+  for (let y = -16; y <= 16; y++) {
+    for (let x = -16; x <= 16; x++) {
+      const d = Math.hypot(x, y);
+      if (d <= 5) ctx.fillStyle = star;
+      else if (d <= 16 && (x + y) % 2 === 0 && d < 5 + 11 * (((x * 7 + y * 13) & 7) / 8)) ctx.fillStyle = C.ochre;
+      else continue;
+      ctx.fillRect(cx + x, cy + y, 1, 1);
+    }
+  }
+  const pos = new Map<string, { x: number; y: number }>();
+  for (const s of view.sectors) {
+    ctx.strokeStyle = C.grid;
+    ctx.beginPath();
+    ctx.arc(cx, cy, s.orbit * R, 0, Math.PI * 2);
+    ctx.stroke();
+    pos.set(s.id, { x: Math.round(cx + Math.cos(s.angle) * s.orbit * R), y: Math.round(cy + Math.sin(s.angle) * s.orbit * R) });
+  }
+  ctx.strokeStyle = C.teal;
+  ctx.setLineDash([3, 3]);
+  for (const [a, b] of view.lanes) {
+    const pa = pos.get(a)!;
+    const pb = pos.get(b)!;
+    ctx.beginPath();
+    ctx.moveTo(pa.x, pa.y);
+    ctx.lineTo(pb.x, pb.y);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.font = '11px ui-monospace, Menlo, Consolas, monospace';
+  ctx.textBaseline = 'middle';
+  const hits: { id: string; x: number; y: number; r: number }[] = [];
+  for (const s of view.sectors) {
+    const p = pos.get(s.id)!;
+    ctx.fillStyle = s.visited ? '#253651' : C.space;
+    ctx.strokeStyle = s.id === selected ? C.mint : s.visited ? C.text : C.dim;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    if (s.colony) {
+      ctx.fillStyle = C.ochre;
+      ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+    }
+    if (s.here) {
+      ctx.fillStyle = C.mint;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y - 20);
+      ctx.lineTo(p.x + 5, p.y - 27);
+      ctx.lineTo(p.x - 5, p.y - 27);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.fillStyle = s.visited ? C.bright : C.text;
+    const label = s.visited ? s.name : `${s.name} (uncharted)`;
+    const tw = ctx.measureText(label).width;
+    // Label on the side away from the star, so it never crosses it.
+    const ux = Math.cos(s.angle);
+    const uy = Math.sin(s.angle);
+    const lx = ux >= 0 ? p.x + 18 : p.x - 18 - tw;
+    const ly = p.y + uy * 22;
+    ctx.fillText(label, Math.min(w - tw - 4, Math.max(4, lx)), Math.min(h - 8, Math.max(8, ly)));
+    hits.push({ id: s.id, x: p.x, y: p.y, r: 22 });
+  }
+  return hits;
+}
+
+/** The Reach: eight systems and their lanes; only built systems are open. */
+export function drawReach(canvas: HTMLCanvasElement, view: ReachMapView, selected: string | null): { id: string; x: number; y: number; r: number }[] {
+  const { ctx, w, h } = prepare(canvas);
+  ctx.fillStyle = C.space;
+  ctx.fillRect(0, 0, w, h);
+  const px = (x: number): number => Math.round(24 + x * (w - 48));
+  const py = (y: number): number => Math.round(18 + y * (h - 40));
+  const at = new Map(view.systems.map((s) => [s.id, s]));
+  for (const [a, b] of view.links) {
+    const sa = at.get(a)!;
+    const sb = at.get(b)!;
+    ctx.strokeStyle = sa.open && sb.open ? C.teal : C.edge;
+    ctx.setLineDash(sa.open && sb.open ? [] : [3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(px(sa.x), py(sa.y));
+    ctx.lineTo(px(sb.x), py(sb.y));
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.font = '11px ui-monospace, Menlo, Consolas, monospace';
+  ctx.textBaseline = 'middle';
+  const hits: { id: string; x: number; y: number; r: number }[] = [];
+  for (const s of view.systems) {
+    const x = px(s.x);
+    const y = py(s.y);
+    ctx.fillStyle = s.open ? (STAR[s.star] ?? C.bright) : C.dim;
+    ctx.beginPath();
+    ctx.arc(x, y, s.open ? 6 : 4, 0, Math.PI * 2);
+    ctx.fill();
+    if (s.id === selected) {
+      ctx.strokeStyle = C.mint;
+      ctx.beginPath();
+      ctx.arc(x, y, 11, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if (s.here) {
+      ctx.fillStyle = C.mint;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 12);
+      ctx.lineTo(x + 5, y - 19);
+      ctx.lineTo(x - 5, y - 19);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.fillStyle = s.open ? C.bright : C.dim;
+    const label = s.open ? s.name : `${s.name} · ch ${s.chapter}`;
+    const tw = ctx.measureText(label).width;
+    ctx.fillText(label, Math.min(w - tw - 4, Math.max(4, x - tw / 2)), y + 16);
+    hits.push({ id: s.id, x, y, r: 18 });
+  }
+  return hits;
+}

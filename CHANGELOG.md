@@ -2,6 +2,15 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.9.0 — The Anchor system (unreleased)
+
+- Anchor is now a solar system of three large sectors joined by jump gates: Dock Nine (four times its old area), Shale Belt and Hollow-17, each with its own sky.
+- Asteroid clusters worth seeking out (Ochre Drift, Ice Shelf, The Shale, Copper Seam, Frost Ring), and landmarks your scanner charts when you come within range: wrecks and ruins you can SALVAGE once.
+- Fly into a gate ring and press JUMP. Your colony and drones keep working in the sector you left; mined-out rocks grow back after you have been away a while.
+- A minimap, and a full map with three views: this sector, the Anchor system and the whole Reach. Tap a place and press Go, or set a course to another sector, and a marker leads you there, gate by gate.
+- Opening the map pauses the game.
+- Lose your ship in a sector without a station and you are towed home to Dock Nine.
+
 ## 0.8.0 — The full roster (unreleased)
 
 - Every hull in the masterplan's original 30-ship roster now exists: 30 ships in the Hangar.

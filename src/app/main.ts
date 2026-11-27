@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { Game } from '../application/game.ts';
 import { SaveService } from '../application/save-service.ts';
+import { courseWaypoint, selectSectorMap, type Course } from '../application/navigation.ts';
 import { pickEntity, selectHud, selectTarget } from '../application/selectors.ts';
+import { drawSector } from '../ui/map-draw.ts';
 import { bundledContent } from '../content/bundled.ts';
 import { NO_INPUT } from '../domain/flight.ts';
 import { createNewGame } from '../domain/new-game.ts';
@@ -18,7 +20,7 @@ import { Panels } from '../ui/panels.ts';
 const MIRROR_KEY = 'beltborn.settings.mirror-controls';
 const AUTOSAVE_TICKS = 30 * 30;
 /** Transactions that must be durable before anything else happens (masterplan §05.4). */
-const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['HullBought', 'ShipSwitched', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed']);
+const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed']);
 
 function loadMirrorSetting(): boolean {
   try {
@@ -55,6 +57,7 @@ async function boot(): Promise<void> {
   let saveNote = 'Not saved yet.';
   let reviewIndex = -1;
   let liveCounter = 0;
+  let course: Course | null = null;
 
   if (!webglAvailable()) {
     el('fatal').textContent = 'BELTBORN needs WebGL, which this browser or device does not provide.';
@@ -125,6 +128,8 @@ async function boot(): Promise<void> {
       : action.kind === 'talk' ? game.dispatch({ type: 'Talk', contact: target.id })
       : action.kind === 'attack' ? game.dispatch({ type: 'SetFiring', firing: true })
       : action.kind === 'cease' ? game.dispatch({ type: 'SetFiring', firing: false })
+      : action.kind === 'jump' ? game.dispatch({ type: 'Jump', gate: target.id })
+      : action.kind === 'salvage' ? game.dispatch({ type: 'Salvage', landmark: target.id })
       : null;
     if (result === null) {
       input.cancelAll();
@@ -172,7 +177,24 @@ async function boot(): Promise<void> {
       },
     },
     (text) => hud.showToast(text),
+    {
+      course: () => course,
+      setCourse: (c) => {
+        course = c;
+      },
+    },
   );
+  const minimap = el<HTMLCanvasElement>('minimap');
+  minimap.addEventListener('click', () => {
+    menuPaused = true;
+    input.cancelAll();
+    panels.openMap('sector');
+  });
+  el('btn-map').addEventListener('click', () => {
+    menuPaused = true;
+    input.cancelAll();
+    panels.openMap('system');
+  });
 
   const reasons: Record<string, string> = { 'cargo-full': 'Cargo full: sell at Dock Nine', 'out-of-range': 'Out of range — mining stopped', depleted: 'Rock mined out', 'no-tool': 'No mining tool fitted' };
   game.subscribe((events) => {
@@ -185,6 +207,12 @@ async function boot(): Promise<void> {
       if (e.type === 'Sold') hud.showToast(`Sold ${e.units} for ${e.credits} Cr`);
       if (e.type === 'ModuleInstalled') hud.showToast(`${content.modules.get(e.module)!.name} fitted`);
       if (e.type === 'Claimed') hud.showToast('Claim registered. This rock is yours.');
+      if (e.type === 'SectorChanged') hud.showToast(`Entered ${content.sectors.get(e.to)!.name}`);
+      if (e.type === 'Discovered') {
+        const l = content.sectors.get(game.state.sectorId)!.landmarks.find((x) => x.id === e.landmark);
+        if (l) hud.showToast(`Scanner: ${l.name} charted`);
+      }
+      if (e.type === 'Salvaged') hud.showToast(`Salvaged ${[e.credits > 0 ? `${e.credits} Cr` : '', ...Object.entries(e.cargo).map(([r, n]) => `${n} ${content.resources.get(r)!.name.toLowerCase()}`)].filter(Boolean).join(', ')}`);
       if (e.type === 'TutorialAdvanced' && e.step === content.tutorialSteps.length - 1 && !game.state.tutorial.skipped) hud.showToast(content.tutorialSteps[e.step]!.text);
       if (e.type === 'EnemySpawned') hud.showToast(`${content.enemies.get(e.def)!.name} closing in! Tap ATTACK, or run for Dock Nine.`);
       if (e.type === 'EnemyDestroyed') hud.showToast(`Pirate destroyed. Union bounty +${e.bounty} Cr`);
@@ -212,12 +240,14 @@ async function boot(): Promise<void> {
 
   const view = fitView(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
   const isPaused = (): boolean => menuPaused || document.hidden;
+  const waypoint = (): { x: number; y: number; label: string; distance: number; viaGate: boolean } | null => (course ? courseWaypoint(content, game.state, course) : null);
   const scene = new FlightScene({
     game,
     registry,
     readInput: () => (panels.isOpen ? NO_INPUT : input.read()),
     isPaused,
     reviewSprite: () => (reviewIndex >= 0 ? hulls[reviewIndex]! : null),
+    waypoint: () => waypoint(),
     onFrame: () => {
       if (!panels.isOpen) {
         for (const tap of input.takeTaps()) {
@@ -232,6 +262,20 @@ async function boot(): Promise<void> {
       }
       hud.setFlightVisible(panels.kind === 'none' || panels.kind === 'menu');
       if (++liveCounter % 20 === 0) panels.refreshLive();
+      // Course: arrive, or show where to go next.
+      const wp = waypoint();
+      if (course && wp && !wp.viaGate && wp.distance < 90) {
+        hud.showToast(`Arrived: ${course.label}`);
+        course = null;
+      }
+      const courseText = course && wp ? `${wp.label} · ${wp.distance.toLocaleString('en-US')}` : course ? `${course.label} · no route` : '';
+      const courseEl = el('course');
+      if (courseEl.textContent !== courseText) courseEl.textContent = courseText;
+      const sectorName = content.sectors.get(game.state.sectorId)!.name.toUpperCase();
+      const sectorEl = el('sector-name');
+      if (sectorEl.textContent !== sectorName) sectorEl.textContent = sectorName;
+      document.body.dataset['sector'] = game.state.sectorId;
+      if (liveCounter % 6 === 0 && !panels.isOpen) drawSector(minimap, selectSectorMap(content, game.state), { compact: true, waypoint: wp, selected: game.state.target });
       hud.update(selectHud(content, game.state), selectTarget(content, game.state), input.stick, input.braking);
       document.body.dataset['tutorial'] = content.tutorialSteps[game.state.tutorial.step]!.id;
       if (!saving && game.state.tick - lastSavedTick >= AUTOSAVE_TICKS) save();

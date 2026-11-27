@@ -1,0 +1,12 @@
+{
+  "id": "background.anchor.blue-dusk",
+  "approval": "candidate",
+  "description": "Anchor system, Shale Belt: a cold blue gas giant low on the left, dense star planes, a teal-tinted dust band.",
+  "backdropColour": { "ramp": "space-navy", "tone": 0 },
+  "layers": [
+    { "id": "bg.shale.stars-far", "generator": "stars", "seed": 5101, "size": 256, "count": 190, "bright": 6, "parallax": 0.03 },
+    { "id": "bg.shale.dust", "generator": "dust", "seed": 5102, "size": 512, "accent": "coolant-teal", "parallax": 0.07 },
+    { "id": "bg.shale.blue-giant", "generator": "ring-giant", "seed": 5103, "radius": 56, "ramp": "coolant-teal", "ring": false, "parallax": 0.04, "screenAnchor": [0.2, 0.74] },
+    { "id": "bg.shale.stars-near", "generator": "stars", "seed": 5104, "size": 256, "count": 50, "bright": 12, "parallax": 0.14 }
+  ]
+}

@@ -2,10 +2,10 @@
   "sectors": [
     {
       "id": "sector.anchor.dock-nine",
-      "name": "Dock Nine approach",
+      "name": "Dock Nine",
       "seed": 20261127,
-      "halfWidth": 900,
-      "halfHeight": 600,
+      "halfWidth": 1800,
+      "halfHeight": 1200,
       "start": {
         "x": 0,
         "y": 95
@@ -116,7 +116,7 @@
         }
       ],
       "field": {
-        "count": 30,
+        "count": 70,
         "clearRadius": 260,
         "yieldMin": 24,
         "yieldMax": 70,
@@ -132,6 +132,42 @@
           {
             "resource": "resource.water-ice",
             "weight": 2
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cluster.ochre-drift",
+            "name": "Ochre Drift",
+            "x": 1150,
+            "y": -650,
+            "radius": 320,
+            "count": 16,
+            "yieldPercent": 160,
+            "resources": [
+              {
+                "resource": "resource.ferrite-ore",
+                "weight": 4
+              },
+              {
+                "resource": "resource.copper-ore",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.ice-shelf",
+            "name": "Ice Shelf",
+            "x": -1250,
+            "y": 750,
+            "radius": 300,
+            "count": 14,
+            "yieldPercent": 130,
+            "resources": [
+              {
+                "resource": "resource.water-ice",
+                "weight": 1
+              }
+            ]
           }
         ]
       },
@@ -195,7 +231,325 @@
         "intervalSeconds": 480,
         "safeRadius": 230,
         "spawnDistance": 300
-      }
+      },
+      "system": "system.anchor",
+      "background": "background.anchor.amber-belt",
+      "description": "Home of Dock Nine and the Union's last working market in Anchor. Busy, patrolled and safe close to the station.",
+      "resourcesNote": "Ferrite, silicate and water ice; a rich ferrite drift to the north-east.",
+      "threatNote": "Low. Red Wake scouts away from the station.",
+      "gates": [
+        {
+          "id": "gate.dock-nine.shale",
+          "name": "Shale Gate",
+          "x": 1680,
+          "y": 280,
+          "to": {
+            "sector": "sector.anchor.shale-belt",
+            "gate": "gate.shale.anchor"
+          }
+        },
+        {
+          "id": "gate.dock-nine.hollow",
+          "name": "Hollow Gate",
+          "x": -1560,
+          "y": -1000,
+          "to": {
+            "sector": "sector.anchor.hollow-17",
+            "gate": "gate.hollow.anchor"
+          }
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "landmark.patience",
+          "name": "Wreck of the Patience",
+          "kind": "wreck",
+          "sprite": "hull.union.mule",
+          "rotation": 2.2,
+          "x": -950,
+          "y": -520,
+          "description": "A Union freighter, stripped and left to drift after the company folded.",
+          "salvage": {
+            "credits": 150,
+            "cargo": {
+              "resource.ferrite-plates": 12
+            }
+          }
+        },
+        {
+          "id": "landmark.old-relay",
+          "name": "Old Union relay",
+          "kind": "ruin",
+          "sprite": "building.union.solar-array",
+          "rotation": 0.4,
+          "x": 1320,
+          "y": 880,
+          "description": "A dead traffic relay. Its log still lists ships that never came back.",
+          "salvage": {
+            "credits": 220,
+            "cargo": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "sector.anchor.shale-belt",
+      "name": "Shale Belt",
+      "system": "system.anchor",
+      "background": "background.anchor.blue-dusk",
+      "seed": 7311,
+      "halfWidth": 2600,
+      "halfHeight": 1700,
+      "start": {
+        "x": -2300,
+        "y": 0
+      },
+      "miningRange": 70,
+      "description": "A wide, crowded belt under a blue gas giant. No station, good rock, and the Red Wake knows it.",
+      "resourcesNote": "Dense silicate and ferrite; copper in the Copper Seam.",
+      "threatNote": "Moderate. Runners and scavengers; nobody patrols here.",
+      "stations": [],
+      "claimSites": [],
+      "threat": {
+        "enemies": [
+          "enemy.scavenger.gnat",
+          "enemy.red-wake.runner",
+          "enemy.red-wake.skirmisher"
+        ],
+        "firstDelaySeconds": 240,
+        "intervalSeconds": 420,
+        "safeRadius": 230,
+        "spawnDistance": 300
+      },
+      "contacts": [],
+      "fixedAsteroids": [],
+      "field": {
+        "count": 120,
+        "clearRadius": 220,
+        "yieldMin": 30,
+        "yieldMax": 80,
+        "resources": [
+          {
+            "resource": "resource.silicate",
+            "weight": 4
+          },
+          {
+            "resource": "resource.ferrite-ore",
+            "weight": 3
+          },
+          {
+            "resource": "resource.copper-ore",
+            "weight": 2
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cluster.the-shale",
+            "name": "The Shale",
+            "x": 200,
+            "y": 300,
+            "radius": 700,
+            "count": 40,
+            "yieldPercent": 110,
+            "resources": [
+              {
+                "resource": "resource.silicate",
+                "weight": 3
+              },
+              {
+                "resource": "resource.ferrite-ore",
+                "weight": 2
+              }
+            ]
+          },
+          {
+            "id": "cluster.copper-seam",
+            "name": "Copper Seam",
+            "x": 1700,
+            "y": -950,
+            "radius": 380,
+            "count": 18,
+            "yieldPercent": 190,
+            "resources": [
+              {
+                "resource": "resource.copper-ore",
+                "weight": 1
+              }
+            ]
+          }
+        ]
+      },
+      "gates": [
+        {
+          "id": "gate.shale.anchor",
+          "name": "Dock Nine Gate",
+          "x": -2450,
+          "y": 0,
+          "to": {
+            "sector": "sector.anchor.dock-nine",
+            "gate": "gate.dock-nine.shale"
+          }
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "landmark.red-skiff",
+          "name": "Burned-out skiff",
+          "kind": "wreck",
+          "sprite": "hull.ragline.gnat",
+          "rotation": 0.9,
+          "x": -600,
+          "y": -1100,
+          "description": "A scavenger skiff someone else got to first.",
+          "salvage": {
+            "credits": 220,
+            "cargo": {
+              "resource.copper-ore": 8
+            }
+          }
+        },
+        {
+          "id": "landmark.kettle",
+          "name": "Wreck of the Kettle",
+          "kind": "wreck",
+          "sprite": "hull.union.burro",
+          "rotation": 4.0,
+          "x": 1900,
+          "y": 1200,
+          "description": "A cargo skiff with its cages still half full of silicate.",
+          "salvage": {
+            "credits": 80,
+            "cargo": {
+              "resource.silicate": 20
+            }
+          }
+        },
+        {
+          "id": "landmark.wake-cache",
+          "name": "Red Wake cache",
+          "kind": "ruin",
+          "sprite": "building.union.depot",
+          "rotation": 1.2,
+          "x": 2350,
+          "y": -1450,
+          "description": "Crates chained to a rock at the edge of the belt. Not yours, strictly speaking.",
+          "salvage": {
+            "credits": 600,
+            "cargo": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "sector.anchor.hollow-17",
+      "name": "Hollow-17",
+      "system": "system.anchor",
+      "background": "background.anchor.quiet-horizon",
+      "seed": 9177,
+      "halfWidth": 2200,
+      "halfHeight": 2200,
+      "start": {
+        "x": 1500,
+        "y": -1800
+      },
+      "miningRange": 70,
+      "description": "Cold, quiet and full of ice around a gutted mining rock the old charts call Hollow-17. Its crew left in a hurry.",
+      "resourcesNote": "Water ice everywhere; a little ferrite and silicate.",
+      "threatNote": "Low. Scavengers picking over the old workings.",
+      "stations": [],
+      "claimSites": [],
+      "threat": {
+        "enemies": [
+          "enemy.scavenger.gnat"
+        ],
+        "firstDelaySeconds": 240,
+        "intervalSeconds": 540,
+        "safeRadius": 230,
+        "spawnDistance": 300
+      },
+      "contacts": [],
+      "fixedAsteroids": [],
+      "field": {
+        "count": 85,
+        "clearRadius": 220,
+        "yieldMin": 28,
+        "yieldMax": 75,
+        "resources": [
+          {
+            "resource": "resource.water-ice",
+            "weight": 6
+          },
+          {
+            "resource": "resource.ferrite-ore",
+            "weight": 1
+          },
+          {
+            "resource": "resource.silicate",
+            "weight": 1
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cluster.frost-ring",
+            "name": "Frost Ring",
+            "x": -900,
+            "y": 900,
+            "radius": 450,
+            "count": 24,
+            "yieldPercent": 150,
+            "resources": [
+              {
+                "resource": "resource.water-ice",
+                "weight": 1
+              }
+            ]
+          }
+        ]
+      },
+      "gates": [
+        {
+          "id": "gate.hollow.anchor",
+          "name": "Dock Nine Gate",
+          "x": 1600,
+          "y": -2050,
+          "to": {
+            "sector": "sector.anchor.dock-nine",
+            "gate": "gate.dock-nine.hollow"
+          }
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "landmark.hollow-17",
+          "name": "Hollow-17",
+          "kind": "ruin",
+          "sprite": "asteroid.home.claim",
+          "rotation": 2.6,
+          "x": 0,
+          "y": 0,
+          "description": "A mined-out asteroid habitat. The airlocks are open and the logs end mid-shift.",
+          "salvage": {
+            "credits": 400,
+            "cargo": {
+              "resource.coolant": 15
+            }
+          }
+        },
+        {
+          "id": "landmark.wren",
+          "name": "Survey drone Wren",
+          "kind": "wreck",
+          "sprite": "hull.vela.pipit",
+          "rotation": 5.1,
+          "x": -1700,
+          "y": -1300,
+          "description": "A Vela survey courier with a cracked canopy. Its survey data is still aboard.",
+          "salvage": {
+            "credits": 300,
+            "cargo": {}
+          }
+        }
+      ]
     }
   ]
 }

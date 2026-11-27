@@ -21,6 +21,10 @@ try {
     for (const s of sector.stations) need(s.sprite, s.id);
     for (const c of sector.contacts) need(c.sprite, c.id);
     for (const site of sector.claimSites) need(site.sprite, site.id);
+    for (const l of sector.landmarks) need(l.sprite, l.id);
+    if (sector.gates.length > 0) need('station.union.jump-gate', sector.id);
+    const registry = art.json.get('registry.json') as { backgrounds: Record<string, unknown> } | undefined;
+    if (!registry?.backgrounds[sector.background]) errors.push(`${sector.id}: background ${sector.background} is not produced by the art compiler`);
   }
   for (const b of content.buildings.values()) need(b.sprite, b.id);
   for (const d of content.drones.values()) need(d.sprite, d.id);
@@ -37,7 +41,7 @@ try {
       if (m.power > hull.base.power) errors.push(`${id}: can never be powered by ${hull.id}`);
     }
   }
-  summary = `${content.resources.size} resources, ${content.modules.size} modules, ${content.hulls.size} hulls, ${content.sectors.size} sectors, ${content.dialogues.size} dialogues, ${content.buildings.size} buildings, ${content.recipes.size} recipes, ${content.drones.size} drones, ${content.tutorialSteps.length} tutorial steps`;
+  summary = `${content.resources.size} resources, ${content.modules.size} modules, ${content.hulls.size} hulls, ${content.sectors.size} sectors in ${content.systems.size} systems, ${content.dialogues.size} dialogues, ${content.buildings.size} buildings, ${content.recipes.size} recipes, ${content.drones.size} drones, ${content.tutorialSteps.length} tutorial steps`;
 } catch (error) {
   errors.push(error instanceof Error ? error.message : String(error));
 }

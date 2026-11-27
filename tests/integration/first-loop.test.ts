@@ -39,7 +39,7 @@ describe('content', () => {
     expect(s.combat).toEqual({ hull: 130_000, shield: 60_000, lastHitTick: 0, firing: false });
     expect(content.resources.size).toBe(7);
     expect(content.modules.size).toBe(7);
-    expect(s.asteroids.length).toBe(sector.fixedAsteroids.length + sector.field.count);
+    expect(s.asteroids.length).toBe(sector.fixedAsteroids.length + sector.field.count + sector.field.clusters.reduce((n, c) => n + c.count, 0));
     expect(createNewGame(content)).toEqual(s);
   });
 
@@ -53,6 +53,7 @@ describe('content', () => {
       buildings: { buildings: [] },
       drones: { drones: [] },
       enemies: { enemies: [] },
+      systems: { systems: [], links: [] },
       recipes: { recipes: [{ id: 'recipe.r', name: 'R', machine: 'smelter', seconds: 5, inputs: { 'resource.a': 1 }, outputs: { 'resource.zzz': 1 } }] },
       tutorial: { steps: [{ id: 'move', text: 'm' }] },
       newGame: { contentVersion: '0.0.1', credits: 1, sector: 'sector.none', hull: 'hull.x.y', fit: { 'mining-1': 'module.none' } },

@@ -136,3 +136,19 @@ Owner instruction: "Let's build lots of the other types of ships. Common types. 
 | Story-only hulls | Worldbreaker and Meridian One are listed locked with how they are obtained (masterplan: Heart schematic; final recovery or postgame broker), and cannot be bought | campaign (M5) |
 | Other capitals | Sold at Dock Nine at roster prices (Leviathan 220k, Forge Ark 245k, Mothership 280k, Dominion 360k); masterplan gates them by chapter and project contracts | chapter gating (M4) |
 | Manta, Reliquary | Bought at roster prices (68k, 110k); masterplan routes are a research blueprint and restoring a vault wreck | research and salvage (M3) |
+
+## 2026-11-27 — the Anchor system: large sectors, gates, maps
+
+Owner instruction: "make sure that every section is massive, large, explorable. It's a whole solar system... break it up into a map and visualize the map."
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Structure | Masterplan model: a system is a hub and zones, each a bounded local sector; travel between them through gates. Anchor's three sectors: Dock Nine (3,600 × 2,400), Shale Belt (5,200 × 3,400), Hollow-17 (4,400 × 4,400), against 1,800 × 1,200 before | after play: are they too big or too empty? |
+| Content in a sector | 70–120 field rocks plus 1–2 named rich clusters, 2–3 landmarks (wrecks and ruins) with one-time salvage, a gate per neighbour; Shale Belt and Hollow-17 have no station | masterplan's 8–16 nodes per zone is much sparser; owner asked for large and explorable |
+| Travel | Gates two-way; JUMP inside the ring (70 units); arrival 90 units inside the far gate; no fuel in Anchor (masterplan: starter sectors need none); a 0.45 s fade instead of the masterplan's 2–5 s transition | fuel and system-to-system lanes |
+| Persistence | Visited sectors keep their rocks; a sector left for 15 active minutes grows its rocks back | economy pass |
+| Scanner | Passive range 600 (masterplan) charts landmarks permanently; no active pulse yet | scanning depth (M3) |
+| Map | Minimap plus a full map with Sector / System / The Reach. Charts show only what has been visited or scanned; the seven other systems appear locked with their chapter | the campaign opens lanes |
+| Map pauses the game | Like the menu (masterplan: tactical pause everywhere) | — |
+| Courses | Player intent held by the app, not saved; routed through gates | save it if players ask |
+| Towing | A ship lost in a sector without a station is towed to the system's first station (Dock Nine) | more stations |

@@ -2,6 +2,7 @@ import { SIM_HZ } from './clock.ts';
 import { addUnits, siteOf, storageCapacity, storageUsed, sumUnits } from './colony.ts';
 import type { Content, DroneDef } from './content-types.ts';
 import { quoteSell } from './market.ts';
+import { rocksIn, sectorOfSite, withRocks } from './world.ts';
 import { MAX_CREDITS, type AsteroidState, type DroneState, type GameEvent, type GameState } from './state.ts';
 
 /**
@@ -21,7 +22,7 @@ export function droneCapacity(content: Content, state: GameState): number {
 }
 
 /** Nearest live rock of a resource to the colony; ties broken by id so the choice is stable. */
-export function nearestRock(state: GameState, resource: string, fromX: number, fromY: number): AsteroidState | null {
+export function nearestRock(state: { readonly asteroids: readonly AsteroidState[] }, resource: string, fromX: number, fromY: number): AsteroidState | null {
   let best: AsteroidState | null = null;
   let bestD = Infinity;
   for (const a of state.asteroids) {
@@ -58,7 +59,10 @@ export function stepDrones(content: Content, state: GameState, events: GameEvent
   if (colony === null || colony.drones.length === 0) return state;
   const site = siteOf(content, colony);
   const home = { x: site.x, y: site.y };
+  // Drones work in their colony's sector, wherever the player is.
+  const where = sectorOfSite(content, colony.site);
   let s = state;
+  const rocks = (): readonly AsteroidState[] => rocksIn(content, s, where);
 
   for (let i = 0; i < colony.drones.length; i++) {
     let d = s.colony!.drones[i]!;
@@ -92,7 +96,7 @@ export function stepDrones(content: Content, state: GameState, events: GameEvent
           break;
         }
         if (task.kind === 'mine') {
-          const rock = nearestRock(s, task.resource, home.x, home.y);
+          const rock = nearestRock({ asteroids: rocks() }, task.resource, home.x, home.y);
           d = rock === null ? { ...d, status: 'no-rock', rock: null } : { ...d, phase: 'outbound', status: 'outbound', rock: rock.id, accumulator: 0 };
           break;
         }
@@ -115,9 +119,9 @@ export function stepDrones(content: Content, state: GameState, events: GameEvent
           break;
         }
         if (task.kind === 'mine') {
-          const rock = s.asteroids.find((a) => a.id === d.rock);
+          const rock = rocks().find((a) => a.id === d.rock);
           if (!rock || rock.remaining <= 0) {
-            const next = nearestRock(s, task.resource, home.x, home.y);
+            const next = nearestRock({ asteroids: rocks() }, task.resource, home.x, home.y);
             d = next === null ? { ...d, phase: 'inbound', status: 'returning', rock: null } : { ...d, rock: next.id };
             break;
           }
@@ -126,7 +130,7 @@ export function stepDrones(content: Content, state: GameState, events: GameEvent
           d = m.arrived ? { ...m.drone, phase: 'working', status: 'mining', accumulator: 0 } : m.drone;
           break;
         }
-        const station = content.sectors.get(s.sectorId)!.stations.find((st) => st.id === task.station);
+        const station = content.sectors.get(where)!.stations.find((st) => st.id === task.station);
         if (!station) {
           d = { ...d, phase: 'inbound', status: 'returning' };
           break;
@@ -155,12 +159,12 @@ export function stepDrones(content: Content, state: GameState, events: GameEvent
       }
 
       case 'working': {
-        const rock = s.asteroids.find((a) => a.id === d.rock);
+        const rock = rocks().find((a) => a.id === d.rock);
         const space = def.cargo - sumUnits(d.cargo);
         if (task === null || task.kind !== 'mine' || !rock || rock.remaining <= 0 || space <= 0) {
           if (sumUnits(d.cargo) > 0 || task === null || task.kind !== 'mine') d = { ...d, phase: 'inbound', status: 'returning', accumulator: 0 };
           else {
-            const next = nearestRock(s, task.resource, home.x, home.y);
+            const next = nearestRock({ asteroids: rocks() }, task.resource, home.x, home.y);
             d = next === null ? { ...d, phase: 'inbound', status: 'returning', rock: null } : { ...d, phase: 'outbound', status: 'outbound', rock: next.id, accumulator: 0 };
           }
           break;
@@ -174,7 +178,7 @@ export function stepDrones(content: Content, state: GameState, events: GameEvent
         }
         if (units > 0) {
           const remaining = rock.remaining - units;
-          s = { ...s, asteroids: s.asteroids.map((a) => (a.id === rock.id ? { ...a, remaining } : a)) };
+          s = withRocks(s, where, rocks().map((a) => (a.id === rock.id ? { ...a, remaining } : a)));
           d = { ...d, cargo: addUnits(d.cargo, { [rock.resource]: units }, 1) };
           events.push({ type: 'DroneMined', drone: d.id, asteroid: rock.id, resource: rock.resource, units });
         }

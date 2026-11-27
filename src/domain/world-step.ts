@@ -2,6 +2,9 @@ import { SIM_HZ } from './clock.ts';
 import { stepColony } from './colony.ts';
 import { stepCombat } from './combat.ts';
 import { miningBlocker, sectorOf } from './commands.ts';
+
+/** Passive scanner range in world units. */
+export const SCANNER_RANGE = 600;
 import { stepDrones } from './drones.ts';
 import type { Content } from './content-types.ts';
 import { stepShip, type FlightInput } from './flight.ts';
@@ -34,6 +37,7 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
       ...sector.stations.map((s) => ({ x: s.x, y: s.y, radius: s.collisionRadius })),
       ...sector.contacts.map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
       ...sector.claimSites.map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
+      ...sector.landmarks.filter((l) => l.collisionRadius > 0).map((l) => ({ x: l.x, y: l.y, radius: l.collisionRadius })),
     ];
     next = { ...next, ship: resolveCollisions(moved, hull.collisionRadius, { halfWidth: sector.halfWidth, halfHeight: sector.halfHeight, asteroids: obstacles }) };
 
@@ -72,6 +76,17 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
         } else {
           next = { ...next, mining: { active: true, accumulator } };
         }
+      }
+    }
+  }
+
+  // Passive scanner (masterplan: 600 units): landmarks are charted the first time they come in range.
+  if (next.dockedAt === null) {
+    for (const l of sectorOf(content, next).landmarks) {
+      if (next.flags[`seen.${l.id}`]) continue;
+      if (Math.hypot(next.ship.x - l.x, next.ship.y - l.y) <= SCANNER_RANGE) {
+        next = { ...next, flags: { ...next.flags, [`seen.${l.id}`]: true } };
+        events.push({ type: 'Discovered', landmark: l.id });
       }
     }
   }

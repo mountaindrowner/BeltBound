@@ -1,6 +1,7 @@
 import { addUnits, buildingCost, hasUnits, storageCapacity, storageUsed } from './colony.ts';
 import type { ClaimSiteDef, Content, SectorDef } from './content-types.ts';
 import { droneCapacity } from './drones.ts';
+import { arrivalAt, enterSector } from './world.ts';
 import { quoteBuy, quoteSell } from './market.ts';
 import { cargoUsed, fail, isQuantity, type DroneTask, MAX_CREDITS, ok, type GameEvent, type GameState, type Result } from './state.ts';
 import { evaluateFit, shipStats } from './stats.ts';
@@ -27,6 +28,8 @@ export type Command =
   | { readonly id: string; readonly type: 'SetFiring'; readonly firing: boolean }
   | { readonly id: string; readonly type: 'Repair' }
   | { readonly id: string; readonly type: 'BuyHull'; readonly hull: string }
+  | { readonly id: string; readonly type: 'Jump'; readonly gate: string }
+  | { readonly id: string; readonly type: 'Salvage'; readonly landmark: string }
   | { readonly id: string; readonly type: 'SwitchShip'; readonly ship: string }
   | { readonly id: string; readonly type: 'BuyDrone'; readonly def: string }
   | { readonly id: string; readonly type: 'AssignDrone'; readonly drone: string; readonly task: DroneTask | null }
@@ -42,6 +45,8 @@ export interface Outcome {
 const PROCESSED_LIMIT = 64;
 /** Ships owned in total, including the one being flown. */
 export const MAX_SHIPS = 6;
+export const JUMP_RANGE = 70;
+export const SALVAGE_RANGE = 70;
 
 export function sectorOf(content: Content, state: GameState): SectorDef {
   const sector = content.sectors.get(state.sectorId);
@@ -110,7 +115,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
   switch (command.type) {
     case 'SelectTarget': {
       if (command.target !== null) {
-        const exists = state.asteroids.some((a) => a.id === command.target && a.remaining > 0) || sector.stations.some((s) => s.id === command.target) || sector.contacts.some((c) => c.id === command.target) || sector.claimSites.some((c) => c.id === command.target) || state.encounter.enemy?.id === command.target;
+        const exists = state.asteroids.some((a) => a.id === command.target && a.remaining > 0) || sector.stations.some((s) => s.id === command.target) || sector.contacts.some((c) => c.id === command.target) || sector.claimSites.some((c) => c.id === command.target) || state.encounter.enemy?.id === command.target || sector.gates.some((g) => g.id === command.target) || sector.landmarks.some((l) => l.id === command.target);
         if (!exists) return fail('unknown-target', `nothing to select: ${String(command.target)}`);
       }
       if (command.target === state.target) return done(state);
@@ -394,6 +399,37 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const cost = affordable * station.repairPricePerHull;
       const hull = Math.min(stats.hullMax * 1000, state.combat.hull + affordable * 1000);
       return done({ ...state, credits: state.credits - cost, combat: { ...state.combat, hull } }, { type: 'Repaired', hull: affordable, credits: cost });
+    }
+
+    case 'Jump': {
+      if (state.dockedAt !== null) return fail('docked', 'undock first');
+      const gate = sector.gates.find((g) => g.id === command.gate);
+      if (!gate) return fail('unknown-gate', `no gate ${command.gate} here`);
+      if (Math.hypot(state.ship.x - gate.x, state.ship.y - gate.y) > JUMP_RANGE) return fail('out-of-range', 'fly into the gate ring');
+      const at = arrivalAt(content, gate.to.sector, gate.to.gate);
+      const events: GameEvent[] = [];
+      const next = enterSector(content, state, gate.to.sector, at.x, at.y, at.heading, events);
+      return done(next, ...events);
+    }
+
+    case 'Salvage': {
+      if (state.dockedAt !== null) return fail('docked', 'undock first');
+      const landmark = sector.landmarks.find((l) => l.id === command.landmark);
+      if (!landmark) return fail('unknown-landmark', `nothing called ${command.landmark} here`);
+      if (!landmark.salvage) return fail('nothing-to-salvage', 'there is nothing to take here');
+      if (state.flags[`salvaged.${landmark.id}`]) return fail('already-salvaged', 'already stripped');
+      if (Math.hypot(state.ship.x - landmark.x, state.ship.y - landmark.y) > SALVAGE_RANGE + landmark.collisionRadius) return fail('out-of-range', 'fly closer to salvage');
+      const units = Object.values(landmark.salvage.cargo).reduce((n, u) => n + u, 0);
+      const space = shipStats(content, state).cargoCapacity - cargoUsed(state.cargo);
+      if (units > space) return fail('cargo-full', `make room: needs ${units} cargo space`);
+      if (state.credits + landmark.salvage.credits > MAX_CREDITS) return fail('credit-cap', 'credit balance limit reached');
+      const next: GameState = {
+        ...state,
+        credits: state.credits + landmark.salvage.credits,
+        cargo: addUnits(state.cargo, landmark.salvage.cargo, 1),
+        flags: { ...state.flags, [`salvaged.${landmark.id}`]: true, [`seen.${landmark.id}`]: true },
+      };
+      return done(next, { type: 'Salvaged', landmark: landmark.id, credits: landmark.salvage.credits, cargo: landmark.salvage.cargo });
     }
 
     case 'BuyHull': {

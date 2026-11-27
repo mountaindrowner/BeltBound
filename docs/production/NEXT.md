@@ -10,7 +10,20 @@ Bounded tasks in priority order.
 4. **Native spike (M0-08):** app identifier, device floor, macOS/Xcode host, Android tooling.
 5. **Repository governance:** licence, CODEOWNERS, branch protection, and whether to open a pull request so CI runs (it has never run).
 
-## M2 — first home vertical slice (in progress)
+## M3 — core sandbox systems (started)
+
+Done: Anchor as a three-sector system with gates, persistence, discovery, salvage, minimap and full map with courses.
+
+| ID | Task | Acceptance |
+|---|---|---|
+| M3-02 | Active scanner pulse and deep scan | reveals signal classes at 1,500 units, 8 s cooldown; deep scan shows yields and wreck contents |
+| M3-03 | Boarding and capture | disabled pirates can be boarded and captured into the hangar (masterplan §9); no duplication with salvage |
+| M3-04 | Contracts at Dock Nine | haul, mine and bounty contracts with real demand and rewards |
+| M3-05 | Fleet orders | send owned ships on mining or hauling jobs (three-tap flow) |
+| M3-06 | Faction reputation | Union / Red Wake / Klykk Mutual standing with visible consequences |
+| M3-07 | Second system | Cinder: three sectors, lane from Anchor, fuel cells |
+
+## M2 — first home vertical slice (engineering done)
 
 Done: M2-01 claim and sockets, M2-02 power and construction, M2-03 refinery and recipe jobs, M2-04 mining and cargo drones, M2-09 capped offline production, M2-06 first pirate encounter, M2-07 ship ownership and a second ship, and the single-blocker part of M2-05.
 

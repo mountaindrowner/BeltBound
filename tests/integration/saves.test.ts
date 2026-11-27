@@ -43,7 +43,7 @@ describe('save codec', () => {
       const copy = JSON.parse(JSON.stringify(state)) as Record<string, unknown>;
       mutate(copy);
       const payload = JSON.stringify(copy);
-      return JSON.stringify({ schemaVersion: 5, contentVersion: state.contentVersion, revision: 2, savedAtUtcMs: 0, checksum: checksum(payload), payload });
+      return JSON.stringify({ schemaVersion: 6, contentVersion: state.contentVersion, revision: 2, savedAtUtcMs: 0, checksum: checksum(payload), payload });
     };
     expect(decodeSave(forge((s) => (s['credits'] = -5)), content).ok).toBe(false);
     expect(decodeSave(forge((s) => (s['cargo'] = { 'resource.ferrite-ore': 5000 })), content)).toMatchObject({ ok: false, code: 'invalid' });

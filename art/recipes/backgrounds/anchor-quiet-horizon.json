@@ -1,0 +1,12 @@
+{
+  "id": "background.anchor.quiet-horizon",
+  "approval": "candidate",
+  "description": "Anchor system, Hollow-17: the far, small Anchor sun high on the right, sparse stars, almost no dust. Cold and quiet.",
+  "backdropColour": { "ramp": "space-navy", "tone": 0 },
+  "layers": [
+    { "id": "bg.hollow.stars-far", "generator": "stars", "seed": 6101, "size": 256, "count": 110, "bright": 3, "parallax": 0.03 },
+    { "id": "bg.hollow.sun", "generator": "sun", "seed": 6102, "radius": 6, "ramp": "industrial-ochre", "parallax": 0.02, "screenAnchor": [0.82, 0.22] },
+    { "id": "bg.hollow.dust", "generator": "dust", "seed": 6103, "size": 512, "accent": "space-navy", "parallax": 0.06 },
+    { "id": "bg.hollow.stars-near", "generator": "stars", "seed": 6104, "size": 256, "count": 30, "bright": 6, "parallax": 0.13 }
+  ]
+}

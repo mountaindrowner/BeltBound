@@ -1,6 +1,20 @@
 # Status
 
-**Phase:** M2 — first home vertical slice. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+**Phase:** M3 — core sandbox systems, started (exploration of the Anchor system). **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need## 2026-11-27 — the Anchor system: large sectors, gates, maps (owner request)
+
+Goal: a whole solar system that is large and explorable, with a map to know what you are doing.
+
+Changes: `content/systems.json` (eight systems and their lanes, Anchor open); three Anchor sectors with clusters, gates, landmarks and their own backgrounds (two new background compositions, a jump-gate sprite, planet/dust/sun generator options); `src/domain/world.ts` (parked sectors, generation on first visit, refresh, travel); commands `Jump`, `Salvage`; passive-scanner discovery; drones working their own sector while the player is away; pirates and towing in sectors without a station; save schema 6 with v5→v6 migration (fixture `save-v5-fleet-in-flight.json`); `src/application/navigation.ts` (maps, gate routing, course waypoints); minimap, Map button, map panel (Sector / System / The Reach), course HUD line and markers; the map pauses the game.
+
+Verified: `npm run check` (repo ok; art 102 recipes / 128 hashes; game data 30 hulls, 3 sectors in 8 systems; **150/150 tests pass**), `npm run build`, `npm run test:e2e` (ok in ~171 s). New tests: three sectors at least the old Dock Nine's size with two-way gates; deterministic generation with clusters and clear space around gates; jump range and arrival; cargo, credits and fit carried across; parked rocks kept and regrown after 15 minutes; pirates do not follow through a gate; scanner charts a landmark once; salvage once, with range and space checks; Hollow-17 is solid; drones mine the home sector while the player is elsewhere, conserving every unit; a ship lost in Shale Belt is towed to Dock Nine; parked sectors round-trip through saves and bad parking is rejected; a v5 save migrates and can travel; gate routing and course waypoints; maps show only charted things. Play-through addition: Map → System → set a course to Shale Belt → HUD reads "Shale Belt via Shale Gate" → fly, tap the gate, JUMP → arrive under the blue giant → fly to the burned-out skiff (scanner charts it) → SALVAGE: exactly +220 Cr and 8 copper ore → open the sector chart from the minimap.
+
+Found and fixed: the open map was rebuilt every 20 frames and flickered (caught by a blank screenshot); system labels crossed the star; the starting sector showed as uncharted.
+
+Looked at: the system chart, the Reach, the sector chart after salvage, and arriving in Shale Belt. Not verified: human play, real devices, CI; whether the sectors feel too big or too empty; frame rate on a phone with 100+ rocks.
+
+---
+
+ people and devices also remain open.
 
 ## 2026-11-27 — full roster: remaining heavy and capital hulls (owner: "keep going")
 

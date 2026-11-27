@@ -1,0 +1,198 @@
+{
+  "systems": [
+    {
+      "id": "system.anchor",
+      "name": "Anchor",
+      "chapter": 1,
+      "star": "industrial-ochre",
+      "map": {
+        "x": 0.12,
+        "y": 0.55
+      },
+      "description": "Home system: a tired yellow star, a working belt and the first claim.",
+      "sectors": [
+        {
+          "sector": "sector.anchor.dock-nine",
+          "orbit": 0.36,
+          "angle": -0.5
+        },
+        {
+          "sector": "sector.anchor.shale-belt",
+          "orbit": 0.62,
+          "angle": 0.55
+        },
+        {
+          "sector": "sector.anchor.hollow-17",
+          "orbit": 0.86,
+          "angle": -1.9
+        }
+      ],
+      "zones": [
+        "Dock Nine",
+        "Shale Belt",
+        "Hollow-17"
+      ]
+    },
+    {
+      "id": "system.cinder",
+      "name": "Cinder",
+      "chapter": 2,
+      "star": "hazard-red",
+      "map": {
+        "x": 0.3,
+        "y": 0.38
+      },
+      "description": "Copper and heat: a red star, slag fields and a busy foundry exchange.",
+      "sectors": [],
+      "zones": [
+        "Ember Ring",
+        "Slag Fields",
+        "Foundry Exchange"
+      ]
+    },
+    {
+      "id": "system.drift",
+      "name": "Drift",
+      "chapter": 3,
+      "star": "quor-violet",
+      "map": {
+        "x": 0.42,
+        "y": 0.72
+      },
+      "description": "Wrecks, crystals and pirates around a lavender graveyard of ships.",
+      "sectors": [],
+      "zones": [
+        "Freeport",
+        "Broken Armada",
+        "Glass Shoal"
+      ]
+    },
+    {
+      "id": "system.kepler",
+      "name": "Kepler",
+      "chapter": 4,
+      "star": "vela-alloy",
+      "map": {
+        "x": 0.55,
+        "y": 0.3
+      },
+      "description": "Corporate space: Helix markets, blockades and claim disputes.",
+      "sectors": [],
+      "zones": [
+        "Helix Gate",
+        "Narrow Crossing",
+        "Ore Crown"
+      ]
+    },
+    {
+      "id": "system.pale",
+      "name": "Pale",
+      "chapter": 5,
+      "star": "coolant-teal",
+      "map": {
+        "x": 0.66,
+        "y": 0.62
+      },
+      "description": "A comet's long tail of volatile ice and rare ore.",
+      "sectors": [],
+      "zones": [
+        "Comet Approach",
+        "Tail Field",
+        "Deep Core"
+      ]
+    },
+    {
+      "id": "system.nacre",
+      "name": "Nacre",
+      "chapter": 6,
+      "star": "organic-green",
+      "map": {
+        "x": 0.8,
+        "y": 0.78
+      },
+      "description": "Living reefs, creatures and a vault no one should open.",
+      "sectors": [],
+      "zones": [
+        "Farwatch Lab",
+        "Nursery",
+        "Silent Vault"
+      ]
+    },
+    {
+      "id": "system.red-meridian",
+      "name": "Red Meridian",
+      "chapter": 7,
+      "star": "hazard-red",
+      "map": {
+        "x": 0.76,
+        "y": 0.22
+      },
+      "description": "Red Wake territory: heavy fleets, siege lines and a forge graveyard.",
+      "sectors": [],
+      "zones": [
+        "Red Wake Den",
+        "Siege Line",
+        "Forge Graveyard"
+      ]
+    },
+    {
+      "id": "system.terminus",
+      "name": "Terminus",
+      "chapter": 8,
+      "star": "meridian-seam",
+      "map": {
+        "x": 0.92,
+        "y": 0.5
+      },
+      "description": "The broken gate at the end of the Reach, and what waits behind it.",
+      "sectors": [],
+      "zones": [
+        "Broken Gate",
+        "Archive",
+        "Heart Chamber"
+      ]
+    }
+  ],
+  "links": [
+    [
+      "system.anchor",
+      "system.cinder"
+    ],
+    [
+      "system.cinder",
+      "system.drift"
+    ],
+    [
+      "system.cinder",
+      "system.kepler"
+    ],
+    [
+      "system.drift",
+      "system.kepler"
+    ],
+    [
+      "system.drift",
+      "system.pale"
+    ],
+    [
+      "system.kepler",
+      "system.pale"
+    ],
+    [
+      "system.kepler",
+      "system.red-meridian"
+    ],
+    [
+      "system.pale",
+      "system.nacre"
+    ],
+    [
+      "system.nacre",
+      "system.terminus"
+    ],
+    [
+      "system.red-meridian",
+      "system.terminus"
+    ]
+  ]
+}

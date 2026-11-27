@@ -1,7 +1,8 @@
 import { batchTicks, buildingCost, hasUnits, machineStatus, powerReport, storageCapacity, storageUsed } from '../domain/colony.ts';
 import { droneCapacity } from '../domain/drones.ts';
+import { isVisited } from './navigation.ts';
 import { enemyIntent } from '../domain/combat.ts';
-import { checkFit, colonyInReach, distanceToAsteroidSurface, miningBlocker, miningBlockerText, sectorOf } from '../domain/commands.ts';
+import { checkFit, colonyInReach, distanceToAsteroidSurface, JUMP_RANGE, miningBlocker, miningBlockerText, SALVAGE_RANGE, sectorOf } from '../domain/commands.ts';
 import type { Content, HullRole, ModuleDef } from '../domain/content-types.ts';
 import { quoteBuy, quoteSell } from '../domain/market.ts';
 import { cargoUsed, type DroneTask, type GameState } from '../domain/state.ts';
@@ -46,7 +47,7 @@ export function selectHud(content: Content, state: GameState): HudView {
 
 export type ContextAction =
   | { readonly kind: 'none' }
-  | { readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage' | 'attack' | 'cease'; readonly label: string; readonly enabled: boolean; readonly reason: string };
+  | { readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage' | 'attack' | 'cease' | 'jump' | 'salvage'; readonly label: string; readonly enabled: boolean; readonly reason: string };
 
 export interface TargetView {
   readonly id: string;
@@ -106,6 +107,29 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
         ? { kind: 'cease', label: 'CEASE FIRE', enabled: true, reason: inRange ? 'Your guns are firing' : 'Out of range: close in' }
         : { kind: 'attack', label: 'ATTACK', enabled: true, reason: inRange ? 'In range' : 'Auto-fires once in range' };
     return { id: enemy.id, name: def.name, detail, distance: Math.max(0, Math.round(d - (weapon?.range ?? 0))), x: enemy.x, y: enemy.y, radius: def.collisionRadius, action, hostile: true };
+  }
+
+  const gate = sector.gates.find((g) => g.id === state.target);
+  if (gate) {
+    const d = Math.hypot(state.ship.x - gate.x, state.ship.y - gate.y);
+    const dest = content.sectors.get(gate.to.sector)!;
+    const inRange = d <= JUMP_RANGE;
+    return {
+      id: gate.id, name: gate.name, detail: `Jump gate to ${dest.name}${isVisited(content, state, dest.id) ? '' : ' · uncharted'}`, distance: Math.max(0, Math.round(d - JUMP_RANGE)), x: gate.x, y: gate.y, radius: 24,
+      action: { kind: 'jump', label: 'JUMP', enabled: inRange, reason: inRange ? 'In the ring' : 'Fly into the ring' },
+    };
+  }
+
+  const landmark = sector.landmarks.find((l) => l.id === state.target);
+  if (landmark) {
+    const d = Math.hypot(state.ship.x - landmark.x, state.ship.y - landmark.y);
+    const reach = SALVAGE_RANGE + landmark.collisionRadius;
+    const stripped = state.flags[`salvaged.${landmark.id}`] === true;
+    const loot = landmark.salvage;
+    const what = loot ? [loot.credits > 0 ? `${loot.credits} Cr` : '', ...Object.entries(loot.cargo).map(([r, n]) => `${n} ${content.resources.get(r)!.name.toLowerCase()}`)].filter(Boolean).join(', ') : '';
+    const detail = stripped ? 'Already stripped' : loot ? `Salvage: ${what}` : landmark.description;
+    const action: ContextAction = !loot || stripped ? { kind: 'none' } : { kind: 'salvage', label: 'SALVAGE', enabled: d <= reach, reason: d <= reach ? 'In range' : 'Fly closer' };
+    return { id: landmark.id, name: landmark.name, detail, distance: Math.max(0, Math.round(d - reach)), x: landmark.x, y: landmark.y, radius: Math.max(14, landmark.collisionRadius), action };
   }
 
   const site = sector.claimSites.find((s) => s.id === state.target);
@@ -288,6 +312,8 @@ export function pickEntity(content: Content, state: GameState, x: number, y: num
     ...sector.stations.map((s) => ({ id: s.id, x: s.x, y: s.y, r: s.collisionRadius })),
     ...sector.contacts.map((c) => ({ id: c.id, x: c.x, y: c.y, r: c.collisionRadius })),
     ...sector.claimSites.map((c) => ({ id: c.id, x: c.x, y: c.y, r: c.collisionRadius })),
+    ...sector.gates.map((g) => ({ id: g.id, x: g.x, y: g.y, r: 24 })),
+    ...sector.landmarks.map((l) => ({ id: l.id, x: l.x, y: l.y, r: Math.max(14, l.collisionRadius) })),
     ...(state.encounter.enemy ? [{ id: state.encounter.enemy.id, x: state.encounter.enemy.x, y: state.encounter.enemy.y, r: content.enemies.get(state.encounter.enemy.def)!.collisionRadius + 6 }] : []),
   ];
   let best: string | null = null;

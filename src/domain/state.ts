@@ -115,7 +115,7 @@ export interface StoredShip {
 }
 
 export interface GameState {
-  readonly schemaVersion: 5;
+  readonly schemaVersion: 6;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -143,7 +143,10 @@ export interface GameState {
   readonly nextInstance: number;
   readonly cargo: Readonly<Record<string, number>>;
 
+  /** Rocks of the sector the ship is in. */
   readonly asteroids: readonly AsteroidState[];
+  /** Rocks of other visited sectors, and when the player last left them. */
+  readonly sectorRocks: Readonly<Record<string, { readonly asteroids: readonly AsteroidState[]; readonly leftTick: number }>>;
   readonly markets: Readonly<Record<string, MarketState>>;
   readonly colony: ColonyState | null;
 
@@ -195,6 +198,9 @@ export type GameEvent =
   | { readonly type: 'HullBought'; readonly ship: string; readonly hull: string; readonly credits: number }
   | { readonly type: 'ShipSwitched'; readonly from: string; readonly to: string; readonly hull: string }
   | { readonly type: 'Repaired'; readonly hull: number; readonly credits: number }
+  | { readonly type: 'SectorChanged'; readonly from: string; readonly to: string }
+  | { readonly type: 'Discovered'; readonly landmark: string }
+  | { readonly type: 'Salvaged'; readonly landmark: string; readonly credits: number; readonly cargo: Readonly<Record<string, number>> }
   | { readonly type: 'DroneSold'; readonly drone: string; readonly resource: string; readonly units: number; readonly credits: number };
 
 export function cargoUsed(cargo: Readonly<Record<string, number>>): number {

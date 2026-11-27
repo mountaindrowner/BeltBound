@@ -11,7 +11,6 @@ import { fittedModuleIds, shipStats } from '../domain/stats.ts';
 import type { AssetRegistry, RegistryBackground, RegistrySprite } from './asset-registry.ts';
 import { lerp, lerpAngle, quantizeHeading, rotateAnchor } from './pixel-math.ts';
 
-const BACKGROUND_ID = 'background.anchor.amber-belt';
 
 export interface FlightSceneDeps {
   readonly game: GameController;
@@ -22,6 +21,8 @@ export interface FlightSceneDeps {
   readonly reviewSprite: () => string | null;
   readonly onFrame: () => void;
   readonly onReady: () => void;
+  /** Where the player's course points in this sector, if anywhere. */
+  readonly waypoint: () => { x: number; y: number } | null;
 }
 
 interface ParallaxLayer {
@@ -64,6 +65,9 @@ export class FlightScene extends Phaser.Scene {
   private enemyId = '';
   private bursts: { x: number; y: number; age: number }[] = [];
   private lastShieldHit = -100;
+  private readonly landmarkSprites = new Map<string, Phaser.GameObjects.Image>();
+  private readyFired = false;
+  private arrived = false;
 
   constructor(deps: FlightSceneDeps) {
     super('flight');
@@ -73,18 +77,38 @@ export class FlightScene extends Phaser.Scene {
   preload(): void {
     const { registry } = this.deps;
     this.load.setPath('assets/');
-    this.load.atlas('sprites', registry.atlas.image, registry.atlas.data);
-    for (const layer of this.background().layers) this.load.image(layer.id, layer.file);
+    if (!this.textures.exists('sprites')) this.load.atlas('sprites', registry.atlas.image, registry.atlas.data);
+    // Every sector's background, so jumping never waits on the network.
+    for (const bg of Object.values(registry.backgrounds)) for (const layer of bg.layers) if (!this.textures.exists(layer.id)) this.load.image(layer.id, layer.file);
   }
 
   private background(): RegistryBackground {
-    const bg = this.deps.registry.backgrounds[BACKGROUND_ID];
-    if (!bg) throw new Error(`asset registry has no ${BACKGROUND_ID}`);
+    const id = sectorOf(this.deps.game.content, this.deps.game.state).background;
+    const bg = this.deps.registry.backgrounds[id];
+    if (!bg) throw new Error(`asset registry has no ${id}`);
     return bg;
+  }
+
+  /** The scene is rebuilt on every jump; drop references to the old sector's objects. */
+  private resetSectorObjects(): void {
+    this.layers = [];
+    this.rocks.clear();
+    this.colonySprites = [];
+    this.colonyKey = '';
+    this.droneSprites.clear();
+    this.enemySprite = null;
+    this.enemyId = '';
+    this.bursts = [];
+    this.fragments = [];
+    this.pendingFragments = [];
+    this.exhausts = [];
+    this.shipSpriteId = '';
+    this.landmarkSprites.clear();
   }
 
   create(): void {
     const { game } = this.deps;
+    this.resetSectorObjects();
     const bg = this.background();
     this.cameras.main.setBackgroundColor(bg.backdropColour);
     this.cameras.main.setRoundPixels(true);
@@ -107,6 +131,13 @@ export class FlightScene extends Phaser.Scene {
     for (const s of sector.stations) this.placeSprite(s.sprite, s.x, s.y, 0);
     for (const c of sector.contacts) this.placeSprite(c.sprite, c.x, c.y, c.heading);
     for (const site of sector.claimSites) this.add.image(site.x, site.y, 'sprites', site.sprite);
+    for (const g of sector.gates) this.placeSprite('station.union.jump-gate', g.x, g.y, 0);
+    for (const l of sector.landmarks) {
+      const meta = this.deps.registry.sprites[l.sprite]!;
+      const img = this.add.image(l.x, l.y, 'sprites', l.sprite).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]).setRotation(quantizeHeading(l.rotation));
+      this.landmarkSprites.set(l.id, img);
+    }
+    this.syncLandmarks();
 
     this.ship = this.add.image(0, 0, 'sprites', 'ship.kestrel.base');
     this.overlay = this.add.graphics();
@@ -114,10 +145,19 @@ export class FlightScene extends Phaser.Scene {
     this.syncColony();
     this.syncShipSprite();
 
-    game.subscribe((events) => this.onGameEvents(events));
-    this.scale.on(Phaser.Scale.Events.RESIZE, () => this.layoutLayers());
+    const unsubscribe = game.subscribe((events) => this.onGameEvents(events));
+    const onResize = (): void => this.layoutLayers();
+    this.scale.on(Phaser.Scale.Events.RESIZE, onResize);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      unsubscribe();
+      this.scale.off(Phaser.Scale.Events.RESIZE, onResize);
+    });
     this.layoutLayers();
-    this.deps.onReady();
+    if (this.arrived) this.cameras.main.fadeIn(450, 8, 13, 25);
+    if (!this.readyFired) {
+      this.readyFired = true;
+      this.deps.onReady();
+    }
   }
 
   private placeSprite(id: string, x: number, y: number, heading: number): void {
@@ -153,6 +193,17 @@ export class FlightScene extends Phaser.Scene {
     this.children.bringToTop(this.overlay);
   }
 
+  /** Wrecks look dead; stripped ones look stripped. */
+  private syncLandmarks(): void {
+    const { game } = this.deps;
+    for (const l of sectorOf(game.content, game.state).landmarks) {
+      const img = this.landmarkSprites.get(l.id);
+      if (!img) continue;
+      const stripped = game.state.flags[`salvaged.${l.id}`] === true;
+      img.setTint(l.kind === 'wreck' ? (stripped ? 0x4a4f5a : 0x7a808c) : stripped ? 0x6a6f7a : 0x9aa0ac);
+    }
+  }
+
   /** Buildings on the home rock, placed on their sockets. The first home visibly grows. */
   private syncColony(): void {
     const { game } = this.deps;
@@ -163,7 +214,8 @@ export class FlightScene extends Phaser.Scene {
     for (const s of this.colonySprites) s.destroy();
     this.colonySprites = [];
     if (colony === null) return;
-    const site = sectorOf(game.content, game.state).claimSites.find((s) => s.id === colony.site)!;
+    const site = sectorOf(game.content, game.state).claimSites.find((s) => s.id === colony.site);
+    if (!site) return; // the colony is in another sector
     this.colonySprites.push(this.add.image(site.x, site.y, 'sprites', 'building.union.claim-beacon'));
     for (const b of colony.buildings) {
       const socket = site.sockets[b.socket]!;
@@ -197,7 +249,8 @@ export class FlightScene extends Phaser.Scene {
   /** Drones are drawn where the simulation says they are, nose toward travel. */
   private syncDrones(): void {
     const { game } = this.deps;
-    const drones = game.state.colony?.drones ?? [];
+    const colonyHere = game.state.colony !== null && sectorOf(game.content, game.state).claimSites.some((c) => c.id === game.state.colony!.site);
+    const drones = colonyHere ? game.state.colony!.drones : [];
     const alive = new Set<string>();
     for (const d of drones) {
       alive.add(d.id);
@@ -248,6 +301,13 @@ export class FlightScene extends Phaser.Scene {
     let rocksChanged = false;
     for (const e of events) {
       if (e.type === 'DroneMined') rocksChanged = true;
+      if (e.type === 'Salvaged') this.syncLandmarks();
+      if (e.type === 'SectorChanged') {
+        // Rebuild the world for the new sector after this frame.
+        this.arrived = true;
+        this.scene.restart();
+        return;
+      }
       if (e.type === 'EnemyDestroyed' && this.enemySprite) this.bursts.push({ x: this.enemySprite.x, y: this.enemySprite.y, age: 0 });
       if (e.type === 'ShipHit' && e.shield > 0) this.lastShieldHit = this.deps.game.state.tick;
       if (e.type === 'OreExtracted') {
@@ -349,14 +409,14 @@ export class FlightScene extends Phaser.Scene {
     // Colony lamps: steady teal when a machine works, slow red blink when it is stuck.
     if (state.colony !== null) {
       const colony = state.colony;
-      const site = sector.claimSites.find((s) => s.id === colony.site)!;
+      const site = sector.claimSites.find((s) => s.id === colony.site);
       const power = powerReport(game.content, colony);
-      for (const b of colony.buildings) {
+      for (const b of site ? colony.buildings : []) {
         if (game.content.buildings.get(b.def)!.machine === null) continue;
         const status = machineStatus(game.content, colony, b, power);
-        const socket = site.sockets[b.socket]!;
-        const lx = site.x + socket.x + 6;
-        const ly = site.y + socket.y - 8;
+        const socket = site!.sockets[b.socket]!;
+        const lx = site!.x + socket.x + 6;
+        const ly = site!.y + socket.y - 8;
         if (status === 'running') g.fillStyle(0x74c5b3, 1).fillRect(lx, ly, 2, 2);
         else if (status !== 'no-recipe' && this.frameCount % 60 < 30) g.fillStyle(0xef8269, 1).fillRect(lx, ly, 2, 2);
       }
@@ -416,7 +476,7 @@ export class FlightScene extends Phaser.Scene {
     });
 
     // Drone cutting beams: short and thin, from the drone's prong to the rock.
-    for (const d of state.colony?.drones ?? []) {
+    for (const d of this.droneSprites.size > 0 ? (state.colony?.drones ?? []) : []) {
       if (d.phase !== 'working') continue;
       const rock = state.asteroids.find((a) => a.id === d.rock);
       if (!rock) continue;
@@ -451,7 +511,7 @@ export class FlightScene extends Phaser.Scene {
     // Edge markers for off-screen places: square = station, diamond = contact, triangle = current target.
     const cam = this.cameras.main;
     const margin = 7;
-    const mark = (wx: number, wy: number, shape: 'square' | 'diamond' | 'triangle', colour: number): void => {
+    const mark = (wx: number, wy: number, shape: 'square' | 'diamond' | 'triangle' | 'ring' | 'chevron', colour: number): void => {
       const lx = wx - cam.scrollX;
       const ly = wy - cam.scrollY;
       if (lx >= 0 && ly >= 0 && lx <= cam.width && ly <= cam.height) return;
@@ -459,11 +519,23 @@ export class FlightScene extends Phaser.Scene {
       const my = Math.round(cam.scrollY + Math.max(margin + 34, Math.min(cam.height - margin, ly)));
       g.lineStyle(1, colour, 1).fillStyle(colour, 1);
       if (shape === 'square') g.strokeRect(mx - 3, my - 3, 6, 6);
-      else if (shape === 'diamond') g.strokePoints([{ x: mx, y: my - 4 }, { x: mx + 4, y: my }, { x: mx, y: my + 4 }, { x: mx - 4, y: my }], true);
+      else if (shape === 'ring') g.strokeCircle(mx, my, 4);
+      else if (shape === 'chevron') {
+        const a = Math.atan2(ly - cam.height / 2, lx - cam.width / 2);
+        g.fillTriangle(mx + Math.cos(a) * 6, my + Math.sin(a) * 6, mx + Math.cos(a + 2.4) * 5, my + Math.sin(a + 2.4) * 5, mx + Math.cos(a - 2.4) * 5, my + Math.sin(a - 2.4) * 5);
+      } else if (shape === 'diamond') g.strokePoints([{ x: mx, y: my - 4 }, { x: mx + 4, y: my }, { x: mx, y: my + 4 }, { x: mx - 4, y: my }], true);
       else g.fillTriangle(mx - 4, my + 3, mx + 4, my + 3, mx, my - 4);
     };
     for (const st of sector.stations) if (st.id !== state.target) mark(st.x, st.y, 'square', 0xa7bbc4);
     for (const cs of sector.claimSites) if (cs.id !== state.target) mark(cs.x, cs.y, 'square', 0xe2ad58);
+    for (const gt of sector.gates) if (gt.id !== state.target) mark(gt.x, gt.y, 'ring', 0x74c5b3);
+    // Course waypoint: a pulsing ring in the world and a chevron at the screen edge.
+    const wp = this.deps.waypoint();
+    if (wp) {
+      const pulse = 10 + (this.frameCount % 40) / 4;
+      g.lineStyle(1, 0xc2f1da, 0.9).strokeCircle(Math.round(wp.x), Math.round(wp.y), Math.round(pulse));
+      mark(wp.x, wp.y, 'chevron', 0xc2f1da);
+    }
     for (const c of sector.contacts) if (c.id !== state.target && !state.flags[`dialogue.done.${c.dialogue}`]) mark(c.x, c.y, 'diamond', 0xe2ad58);
     if (state.encounter.enemy && state.encounter.enemy.id !== state.target) mark(state.encounter.enemy.x, state.encounter.enemy.y, 'triangle', 0xef8269);
     if (target) mark(target.x, target.y, 'triangle', target.hostile ? 0xef8269 : 0xc2f1da);

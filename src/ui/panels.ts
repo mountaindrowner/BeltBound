@@ -1,7 +1,14 @@
 import type { Game } from '../application/game.ts';
 import { selectColony, selectDialogue, selectHangar, selectTrade, selectWorkshop } from '../application/selectors.ts';
 import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
+import { courseWaypoint, selectReachMap, selectSectorMap, selectSystemMap, type Course } from '../application/navigation.ts';
 import { el, h } from './dom.ts';
+import { drawReach, drawSector, drawSystem } from './map-draw.ts';
+
+export interface NavActions {
+  readonly course: () => Course | null;
+  readonly setCourse: (course: Course | null) => void;
+}
 
 export interface MenuActions {
   readonly isMirrored: () => boolean;
@@ -14,7 +21,8 @@ export interface MenuActions {
 /** 'union-works' -> 'Union Works' */
 const maker = (id: string): string => id.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
-type Open = { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: 'trade' | 'workshop' | 'hangar' } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean };
+type MapTab = 'sector' | 'system' | 'reach';
+type Open = { kind: 'map'; tab: MapTab; sector: string; selected: string | null } | { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: 'trade' | 'workshop' | 'hangar' } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean };
 
 /**
  * Modal DOM panels. Every button dispatches a real command through the Game
@@ -29,8 +37,13 @@ export class Panels {
   private open: Open = { kind: 'none' };
   private pressing = false;
   private hangarFilter: HullRole | 'all' = 'all';
+  /** Drawing that needs the panel laid out (map canvases); runs right after the panel is attached. */
+  private afterRender: (() => void) | null = null;
 
-  constructor(game: Game, menu: MenuActions, notify: (text: string) => void) {
+  private readonly nav: NavActions;
+
+  constructor(game: Game, menu: MenuActions, notify: (text: string) => void, nav: NavActions) {
+    this.nav = nav;
     this.game = game;
     this.menu = menu;
     this.notify = notify;
@@ -58,11 +71,16 @@ export class Panels {
     if (state.dialogue !== null) this.open = { kind: 'dialogue' };
     else if (this.open.kind === 'dialogue') this.open = { kind: 'none' };
     if (this.open.kind === 'colony' && selectColony(this.game.content, state)?.inReach !== true) this.open = { kind: 'none' };
-    if (this.open.kind !== 'menu' && this.open.kind !== 'dialogue' && this.open.kind !== 'colony') {
+    if (this.open.kind !== 'menu' && this.open.kind !== 'dialogue' && this.open.kind !== 'colony' && this.open.kind !== 'map') {
       if (state.dockedAt !== null) {
         if (this.open.kind !== 'station') this.open = { kind: 'station', tab: 'trade' };
       } else if (this.open.kind === 'station') this.open = { kind: 'none' };
     }
+    this.render();
+  }
+
+  openMap(tab: MapTab = 'sector'): void {
+    this.open = { kind: 'map', tab, sector: this.game.state.sectorId, selected: null };
     this.render();
   }
 
@@ -74,6 +92,7 @@ export class Panels {
   /** Live panels (colony progress) are redrawn periodically while open. */
   refreshLive(): void {
     // Never swap buttons out from under a finger that is already down.
+    // The map pauses the game, so it never needs a live refresh (rebuilding it would flicker).
     if (this.open.kind === 'colony' && !this.pressing) this.render();
   }
 
@@ -84,7 +103,9 @@ export class Panels {
 
   /** Back behaviour: close the top-most thing. Returns true if something closed. */
   back(): boolean {
-    if (this.open.kind === 'colony') {
+    if (this.open.kind === 'colony' || this.open.kind === 'map') {
+      // The map pauses the game like the menu does; closing it resumes.
+      if (this.open.kind === 'map') this.menu.onClose();
       this.open = { kind: 'none' };
       this.sync();
       return true;
@@ -113,8 +134,12 @@ export class Panels {
     else if (this.open.kind === 'dialogue') this.root.append(this.dialogue());
     else if (this.open.kind === 'menu') this.root.append(this.menuSheet(this.open.confirmNew));
     else if (this.open.kind === 'colony') this.root.append(this.colony());
+    else if (this.open.kind === 'map') this.root.append(this.map(this.open));
     const body = this.root.querySelector('.body');
     if (body) body.scrollTop = scroll;
+    const draw = this.afterRender;
+    this.afterRender = null;
+    draw?.();
   }
 
   private station(tab: 'trade' | 'workshop' | 'hangar'): HTMLElement {
@@ -278,6 +303,119 @@ export class Panels {
     sale.append(saleRows);
     body.append(yours, sale);
     return body;
+  }
+
+  private map(open: Extract<Open, { kind: 'map' }>): HTMLElement {
+    const { game } = this;
+    const state = game.state;
+    const course = this.nav.course();
+    const setTab = (tab: MapTab, sector = open.sector) => (): void => {
+      this.open = { kind: 'map', tab, sector, selected: null };
+      this.render();
+    };
+    const select = (id: string | null): void => {
+      this.open = { ...open, selected: id };
+      this.render();
+    };
+    const tabs = h(
+      'div',
+      { class: 'tabs', role: 'tablist' },
+      h('button', { type: 'button', role: 'tab', id: 'map-tab-sector', 'aria-selected': String(open.tab === 'sector'), click: setTab('sector') }, 'Sector'),
+      h('button', { type: 'button', role: 'tab', id: 'map-tab-system', 'aria-selected': String(open.tab === 'system'), click: setTab('system') }, 'System'),
+      h('button', { type: 'button', role: 'tab', id: 'map-tab-reach', 'aria-selected': String(open.tab === 'reach'), click: setTab('reach') }, 'The Reach'),
+    );
+    const canvas = h('canvas', { class: 'map-canvas', id: 'map-canvas', 'aria-label': 'Map' });
+    const side = h('div', { class: 'map-side' });
+    const courseLine = course ? h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', { class: 'good' }, `Course: ${course.label}`), h('div', { class: 'sub' }, (() => {
+      const wp = courseWaypoint(game.content, state, course);
+      return wp ? `${wp.distance.toLocaleString('en-US')} to ${wp.viaGate ? 'the next gate' : 'go'}` : 'No route';
+    })())), h('button', { type: 'button', id: 'btn-clear-course', click: () => { this.nav.setCourse(null); this.render(); } }, 'Clear')) : null;
+    if (courseLine) side.append(courseLine);
+
+    let title: string;
+    if (open.tab === 'sector') {
+      const view = selectSectorMap(game.content, state, open.sector);
+      title = `${view.name}${view.here ? '' : ' (chart)'}`;
+      const wp = course && course.sector === open.sector ? { x: course.x, y: course.y } : null;
+      this.afterRender = () => {
+        const toWorld = drawSector(canvas, view, { compact: false, waypoint: view.here && course ? (courseWaypoint(game.content, state, course) ?? wp) : wp, selected: open.selected });
+        canvas.onclick = (e) => {
+          const r = canvas.getBoundingClientRect();
+          const p = toWorld(e.clientX - r.left, e.clientY - r.top);
+          let best: string | null = null;
+          let bestD = Infinity;
+          for (const pl of view.places) {
+            const d = Math.hypot(pl.x - p.x, pl.y - p.y) - (pl.kind === 'field' ? pl.radius : Math.max(pl.radius, 60));
+            if (d < bestD) {
+              bestD = d;
+              best = pl.id;
+            }
+          }
+          select(bestD < 200 ? best : null);
+        };
+      };
+      const places = [...view.places].sort((a, b) => (a.id === open.selected ? -1 : b.id === open.selected ? 1 : 0) || (view.ship ? Math.hypot(a.x - view.ship.x, a.y - view.ship.y) - Math.hypot(b.x - view.ship.x, b.y - view.ship.y) : 0));
+      for (const pl of places) {
+        const dist = view.ship ? ` · ${Math.round(Math.hypot(pl.x - view.ship.x, pl.y - view.ship.y)).toLocaleString('en-US')}` : '';
+        side.append(
+          h(
+            'div',
+            { class: pl.id === open.selected ? 'row selected' : 'row' },
+            h('div', { class: 'grow', click: () => select(pl.id) }, h('div', {}, `${pl.name}`), h('div', { class: 'sub' }, `${pl.note}${dist}`)),
+            h('button', { type: 'button', 'data-course': pl.id, click: () => { this.nav.setCourse({ sector: open.sector, x: pl.x, y: pl.y, label: pl.name }); this.notify(`Course set: ${pl.name}`); this.back(); } }, 'Go'),
+          ),
+        );
+      }
+      side.append(h('p', { class: 'note' }, view.uncharted > 0 ? `${view.uncharted} signal${view.uncharted === 1 ? '' : 's'} not yet charted here. Fly within scanner range (600) to find them.` : 'Everything here is charted.'));
+    } else if (open.tab === 'system') {
+      const view = selectSystemMap(game.content, state);
+      title = `${view.name} system`;
+      this.afterRender = () => {
+        const hits = drawSystem(canvas, view, open.selected);
+        canvas.onclick = (e) => {
+          const r = canvas.getBoundingClientRect();
+          const hit = hits.find((x) => Math.hypot(x.x - (e.clientX - r.left), x.y - (e.clientY - r.top)) <= x.r);
+          select(hit?.id ?? null);
+        };
+      };
+      const chosen = view.sectors.find((s) => s.id === open.selected) ?? view.sectors.find((s) => s.here)!;
+      side.append(
+        h('p', { class: 'note' }, view.description),
+        h('div', { class: 'row selected' }, h('div', { class: 'grow' }, h('div', {}, `${chosen.name}${chosen.here ? ' · you are here' : ''}${chosen.colony ? ' · your colony' : ''}`), h('div', { class: 'sub' }, chosen.description), h('div', { class: 'sub' }, `Resources: ${chosen.resourcesNote}`), h('div', { class: 'sub' }, `Threat: ${chosen.threatNote}`), h('div', { class: 'sub' }, `Landmarks charted: ${chosen.charted} of ${chosen.landmarks}`))),
+        h(
+          'div',
+          { class: 'jobs' },
+          h('button', { type: 'button', id: 'btn-view-sector', disabled: !chosen.visited, click: setTab('sector', chosen.id) }, chosen.visited ? 'Open chart' : 'Not charted yet'),
+          chosen.here ? null : h('button', { type: 'button', class: 'primary', 'data-course-sector': chosen.id, click: () => { const s = game.content.sectors.get(chosen.id)!; this.nav.setCourse({ sector: s.id, x: s.start.x, y: s.start.y, label: s.name }); this.notify(`Course set: ${s.name}`); this.back(); } }, 'Set course'),
+        ),
+      );
+      for (const s of view.sectors) {
+        if (s.id === chosen.id) continue;
+        side.append(h('div', { class: 'row', click: () => select(s.id) }, h('div', { class: 'grow' }, h('div', {}, `${s.name}${s.here ? ' · you are here' : ''}`), h('div', { class: 'sub' }, s.visited ? s.resourcesNote : 'Uncharted'))));
+      }
+    } else {
+      const view = selectReachMap(game.content, state);
+      title = 'The Reach';
+      this.afterRender = () => {
+        const hits = drawReach(canvas, view, open.selected);
+        canvas.onclick = (e) => {
+          const r = canvas.getBoundingClientRect();
+          const hit = hits.find((x) => Math.hypot(x.x - (e.clientX - r.left), x.y - (e.clientY - r.top)) <= x.r);
+          select(hit?.id ?? null);
+        };
+      };
+      const chosen = view.systems.find((s) => s.id === open.selected) ?? view.systems.find((s) => s.here)!;
+      side.append(
+        h('div', { class: 'row selected' }, h('div', { class: 'grow' }, h('div', {}, `${chosen.name}${chosen.here ? ' · you are here' : ''}`), h('div', { class: 'sub' }, chosen.description), h('div', { class: 'sub' }, `Zones: ${chosen.zones.join(', ')}`), h('div', { class: chosen.open ? 'sub good' : 'sub warn' }, chosen.open ? 'Open' : `Opens in chapter ${chosen.chapter} (not in this build)`))),
+        h('p', { class: 'note' }, 'Gate lanes between systems open with the campaign. Solid lines are open, dashed are not yet.'),
+      );
+    }
+    return h(
+      'section',
+      { class: 'sheet map-sheet', 'aria-label': 'Map' },
+      h('header', {}, h('h2', {}, title), tabs, h('button', { type: 'button', id: 'btn-map-close', class: 'primary', click: () => this.back() }, 'Close')),
+      h('div', { class: 'body map-body' }, canvas, side),
+    );
   }
 
   private colony(): HTMLElement {

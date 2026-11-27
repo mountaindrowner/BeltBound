@@ -8,52 +8,15 @@ export function createNewGame(content: Content): GameState {
   const def = content.newGame;
   const sector = content.sectors.get(def.sector);
   if (!sector) throw new Error(`new game references unknown sector ${def.sector}`);
-  const rng = new SeededRandom(sector.seed);
   const hullDef = content.hulls.get(def.hull);
   if (!hullDef) throw new Error(`new game references unknown hull ${def.hull}`);
 
-  const radiusOf = (kind: AsteroidState['kind']): number => ASTEROID_KINDS.find((k) => k.kind === kind)!.radius;
-  const asteroids: AsteroidState[] = sector.fixedAsteroids.map((a, i) => ({
-    id: `asteroid.${String(i).padStart(3, '0')}`,
-    kind: a.kind,
-    x: a.x,
-    y: a.y,
-    radius: radiusOf(a.kind),
-    resource: a.resource,
-    initialYield: a.yield,
-    remaining: a.yield,
-  }));
-
-  const obstacles = [...sector.stations.map((s) => ({ x: s.x, y: s.y, r: s.collisionRadius })), ...sector.contacts.map((c) => ({ x: c.x, y: c.y, r: c.collisionRadius })), ...sector.claimSites.map((c) => ({ x: c.x, y: c.y, r: c.collisionRadius + 40 }))];
-  const totalWeight = sector.field.resources.reduce((sum, r) => sum + r.weight, 0);
-  let attempts = 0;
-  const wanted = sector.fixedAsteroids.length + sector.field.count;
-  while (asteroids.length < wanted && attempts < sector.field.count * 60) {
-    attempts++;
-    const kind = ASTEROID_KINDS[rng.nextInt(ASTEROID_KINDS.length)]!;
-    const margin = kind.radius + 8;
-    const x = Math.round((rng.nextFloat() * 2 - 1) * (sector.halfWidth - margin));
-    const y = Math.round((rng.nextFloat() * 2 - 1) * (sector.halfHeight - margin));
-    let roll = rng.nextInt(totalWeight);
-    let resource = sector.field.resources[0]!.resource;
-    for (const r of sector.field.resources) {
-      if (roll < r.weight) {
-        resource = r.resource;
-        break;
-      }
-      roll -= r.weight;
-    }
-    const units = sector.field.yieldMin + rng.nextInt(sector.field.yieldMax - sector.field.yieldMin + 1);
-    if (Math.hypot(x - sector.start.x, y - sector.start.y) < sector.field.clearRadius + kind.radius) continue;
-    if (obstacles.some((o) => Math.hypot(o.x - x, o.y - y) < o.r + kind.radius + 60)) continue;
-    if (asteroids.some((a) => Math.hypot(a.x - x, a.y - y) < a.radius + kind.radius + 14)) continue;
-    // Bigger rocks hold proportionally more.
-    const scaled = kind.kind === 'large' ? Math.round(units * 1.6) : kind.kind === 'small' ? Math.round(units * 0.6) : units;
-    asteroids.push({ id: `asteroid.${String(asteroids.length).padStart(3, '0')}`, kind: kind.kind, x, y, radius: kind.radius, resource, initialYield: scaled, remaining: scaled });
-  }
+  const asteroids = generateSectorRocks(content, sector.id);
+  // The player's own RNG stream is separate from world generation.
+  const rng = new SeededRandom(sector.seed);
 
   const markets: Record<string, MarketState> = {};
-  for (const s of sector.stations) {
+  for (const s of [...content.sectors.values()].flatMap((x) => x.stations)) {
     markets[s.id] = { version: 1, stock: Object.fromEntries(Object.entries(s.market).map(([id, m]) => [id, m.stock])) };
   }
 
@@ -67,7 +30,7 @@ export function createNewGame(content: Content): GameState {
   }
 
   return {
-    schemaVersion: 5,
+    schemaVersion: 6,
     contentVersion: def.contentVersion,
     revision: 0,
     tick: 0,
@@ -89,6 +52,7 @@ export function createNewGame(content: Content): GameState {
     nextInstance: next,
     cargo: {},
     asteroids,
+    sectorRocks: {},
     markets,
     colony: null,
     dockedAt: null,
@@ -101,4 +65,71 @@ export function createNewGame(content: Content): GameState {
     tutorial: { step: 0, skipped: false },
     processedCommands: [],
   };
+}
+
+/**
+ * The rocks of a sector as first found: authored fixed rocks, then authored
+ * clusters, then a scattered field. Depends only on content (the sector's
+ * seed), so a sector looks the same on every first visit.
+ */
+export function generateSectorRocks(content: Content, sectorId: string): AsteroidState[] {
+  const sector = content.sectors.get(sectorId);
+  if (!sector) throw new Error(`unknown sector ${sectorId}`);
+  const rng = new SeededRandom(sector.seed);
+  const radiusOf = (kind: AsteroidState['kind']): number => ASTEROID_KINDS.find((k) => k.kind === kind)!.radius;
+  const asteroids: AsteroidState[] = sector.fixedAsteroids.map((a, i) => ({
+    id: `asteroid.${String(i).padStart(3, '0')}`,
+    kind: a.kind,
+    x: a.x,
+    y: a.y,
+    radius: radiusOf(a.kind),
+    resource: a.resource,
+    initialYield: a.yield,
+    remaining: a.yield,
+  }));
+  const obstacles = [
+    ...sector.stations.map((s) => ({ x: s.x, y: s.y, r: s.collisionRadius })),
+    ...sector.contacts.map((c) => ({ x: c.x, y: c.y, r: c.collisionRadius })),
+    ...sector.claimSites.map((c) => ({ x: c.x, y: c.y, r: c.collisionRadius + 40 })),
+    ...sector.gates.map((g) => ({ x: g.x, y: g.y, r: 70 })),
+    ...sector.landmarks.map((l) => ({ x: l.x, y: l.y, r: Math.max(40, l.collisionRadius + 30) })),
+  ];
+  const pick = (list: readonly { resource: string; weight: number }[]): string => {
+    let roll = rng.nextInt(list.reduce((n, r) => n + r.weight, 0));
+    for (const r of list) {
+      if (roll < r.weight) return r.resource;
+      roll -= r.weight;
+    }
+    return list[0]!.resource;
+  };
+  const place = (count: number, where: () => { x: number; y: number }, resources: readonly { resource: string; weight: number }[], yieldPercent: number): void => {
+    const target = asteroids.length + count;
+    let attempts = 0;
+    while (asteroids.length < target && attempts < count * 60) {
+      attempts++;
+      const kind = ASTEROID_KINDS[rng.nextInt(ASTEROID_KINDS.length)]!;
+      const margin = kind.radius + 8;
+      const p = where();
+      const x = Math.round(Math.max(-sector.halfWidth + margin, Math.min(sector.halfWidth - margin, p.x)));
+      const y = Math.round(Math.max(-sector.halfHeight + margin, Math.min(sector.halfHeight - margin, p.y)));
+      const resource = pick(resources);
+      const units = sector.field.yieldMin + rng.nextInt(sector.field.yieldMax - sector.field.yieldMin + 1);
+      if (Math.hypot(x - sector.start.x, y - sector.start.y) < sector.field.clearRadius + kind.radius) continue;
+      if (obstacles.some((o) => Math.hypot(o.x - x, o.y - y) < o.r + kind.radius + 60)) continue;
+      if (asteroids.some((a) => Math.hypot(a.x - x, a.y - y) < a.radius + kind.radius + 14)) continue;
+      // Bigger rocks hold proportionally more; rich clusters more again.
+      const sized = kind.kind === 'large' ? units * 1.6 : kind.kind === 'small' ? units * 0.6 : units;
+      const amount = Math.max(1, Math.round((sized * yieldPercent) / 100));
+      asteroids.push({ id: `asteroid.${String(asteroids.length).padStart(3, '0')}`, kind: kind.kind, x, y, radius: kind.radius, resource, initialYield: amount, remaining: amount });
+    }
+  };
+  for (const c of sector.field.clusters) {
+    place(c.count, () => {
+      const a = rng.nextFloat() * Math.PI * 2;
+      const r = Math.sqrt(rng.nextFloat()) * c.radius;
+      return { x: c.x + Math.cos(a) * r, y: c.y + Math.sin(a) * r };
+    }, c.resources, c.yieldPercent);
+  }
+  place(sector.field.count, () => ({ x: (rng.nextFloat() * 2 - 1) * sector.halfWidth, y: (rng.nextFloat() * 2 - 1) * sector.halfHeight }), sector.field.resources, 100);
+  return asteroids;
 }

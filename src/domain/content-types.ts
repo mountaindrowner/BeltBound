@@ -171,9 +171,66 @@ export interface ThreatDef {
   readonly spawnDistance: number;
 }
 
+export interface GateDef {
+  readonly id: string;
+  readonly name: string;
+  readonly x: number;
+  readonly y: number;
+  readonly to: { readonly sector: string; readonly gate: string };
+}
+
+export interface LandmarkDef {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: 'wreck' | 'ruin';
+  readonly sprite: string;
+  readonly rotation: number;
+  readonly x: number;
+  readonly y: number;
+  /** 0 = you fly over it. */
+  readonly collisionRadius: number;
+  readonly description: string;
+  /** One-time salvage, taken with SALVAGE when close. */
+  readonly salvage: { readonly credits: number; readonly cargo: Readonly<Record<string, number>> } | null;
+}
+
+export interface ClusterDef {
+  readonly id: string;
+  readonly name: string;
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  readonly count: number;
+  /** Yield relative to the sector's normal range. */
+  readonly yieldPercent: number;
+  readonly resources: readonly { readonly resource: string; readonly weight: number }[];
+}
+
+export interface SystemDef {
+  readonly id: string;
+  readonly name: string;
+  readonly chapter: number;
+  /** Palette ramp for the star on the map. */
+  readonly star: string;
+  /** Position on the map of the Reach, 0..1. */
+  readonly map: { readonly x: number; readonly y: number };
+  readonly description: string;
+  /** Sectors you can fly to, with their place on the system map (orbit 0..1 of the map radius, angle in radians). */
+  readonly sectors: readonly { readonly sector: string; readonly orbit: number; readonly angle: number }[];
+  /** Names of the zones the masterplan gives the system, shown before it is built. */
+  readonly zones: readonly string[];
+}
+
 export interface SectorDef {
   readonly id: string;
   readonly name: string;
+  readonly system: string;
+  readonly background: string;
+  readonly description: string;
+  readonly resourcesNote: string;
+  readonly threatNote: string;
+  readonly gates: readonly GateDef[];
+  readonly landmarks: readonly LandmarkDef[];
   readonly seed: number;
   readonly halfWidth: number;
   readonly halfHeight: number;
@@ -190,6 +247,7 @@ export interface SectorDef {
     readonly yieldMin: number;
     readonly yieldMax: number;
     readonly resources: readonly { readonly resource: string; readonly weight: number }[];
+    readonly clusters: readonly ClusterDef[];
   };
 }
 
@@ -233,6 +291,8 @@ export interface Content {
   readonly recipes: ReadonlyMap<string, RecipeDef>;
   readonly drones: ReadonlyMap<string, DroneDef>;
   readonly enemies: ReadonlyMap<string, EnemyDef>;
+  readonly systems: ReadonlyMap<string, SystemDef>;
+  readonly systemLinks: readonly (readonly [string, string])[];
   readonly tutorialSteps: readonly { readonly id: string; readonly text: string }[];
   readonly newGame: NewGameDef;
 }

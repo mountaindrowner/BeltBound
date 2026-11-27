@@ -210,6 +210,16 @@ function preparedPirateSave(): GameState {
   return s;
 }
 
+/** Free flight at a point in Dock Nine, onboarding done. */
+function preparedOpenSpaceSave(x: number, y: number): GameState {
+  const content = bundledContent();
+  let s: GameState = createNewGame(content);
+  const r = applyCommand(content, s, { type: 'SkipTutorial', id: 'prep.o0' } as Command);
+  if (!r.ok) throw new Error(r.detail);
+  s = r.value.state;
+  return { ...s, ship: { ...s.ship, x, y } };
+}
+
 /** Docked at Dock Nine with money, onboarding done. */
 function preparedDockedSave(credits: number): GameState {
   const content = bundledContent();
@@ -511,6 +521,60 @@ try {
     check(s.activeShipId === 'ship.instance.2' && s.hangar.length === 1 && s.hangar[0]!.id === 'ship.instance.1', 'the fleet should survive a reload');
     log.push('second ship: bought the Needle, flew it, fitted a pulse laser; the Kestrel kept its fit in the hangar; the fleet survived a reload');
     check([...errors, ...again.errors].length === 0, `hangar console errors: ${[...errors, ...again.errors].join(' | ')}`);
+    await fresh.close();
+  }
+
+  // ---------- Travel: map, course, gate jump, discovery, salvage ----------
+  {
+    const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+    const first = await open(fresh, '?e2e=1');
+    await injectSave(first.page, encodeSave(preparedOpenSpaceSave(1200, 200), 1000, Date.now()));
+    await first.page.close();
+    const { page, player, errors } = await open(fresh, '?e2e=1');
+    await page.waitForTimeout(400);
+    await player.shot('23-minimap.png');
+    await page.locator('#btn-map').tap();
+    await page.waitForSelector('#map-canvas');
+    await page.waitForTimeout(300);
+    await player.shot('24-map-system.png');
+    await page.locator('#map-tab-reach').tap();
+    await page.waitForTimeout(300);
+    await player.shot('25-map-reach.png');
+    await page.locator('#map-tab-system').tap();
+    await page.locator('#map-canvas').waitFor();
+    // Choose Shale Belt on the system chart via its list row, then set a course.
+    await page.locator('.map-side .row', { hasText: 'Shale Belt' }).first().tap();
+    await page.locator('button[data-course-sector="sector.anchor.shale-belt"]').tap();
+    await page.waitForSelector('#panel', { state: 'hidden' });
+    const courseText = (await page.locator('#course').textContent()) ?? '';
+    check(courseText.startsWith('Shale Belt via Shale Gate'), `HUD course should lead through Shale Gate, got "${courseText}"`);
+    await player.shot('26-course-set.png');
+    await player.flyTo(1680, 280, 30);
+    await player.tapWorld(1680, 280);
+    check(((await page.locator('#btn-action').textContent()) ?? '') === 'JUMP', 'the gate should offer JUMP');
+    await page.locator('#btn-action').tap();
+    await page.waitForFunction(() => document.body.dataset['sector'] === 'sector.anchor.shale-belt', undefined, { timeout: 5000 });
+    await page.waitForTimeout(900);
+    await player.shot('27-arrived-shale-belt.png');
+    log.push('travel: set a course on the system map, followed it to Shale Gate and jumped to Shale Belt');
+    // The red skiff wreck: fly there, the scanner charts it on the way, then salvage it.
+    const before = await player.state();
+    await player.flyTo(-600, -1100, 45);
+    const seen = (await player.state()) as Probe;
+    check(seen.flags['seen.landmark.red-skiff'] === true, 'the passive scanner should have charted the wreck');
+    await player.tapWorld(-600, -1100);
+    check(((await page.locator('#btn-action').textContent()) ?? '') === 'SALVAGE', 'the wreck should offer SALVAGE');
+    await page.locator('#btn-action').tap();
+    await page.waitForFunction(() => Number(document.body.dataset['cargo']) === 8, undefined, { timeout: 3000 });
+    const after = await player.state();
+    check(after.credits === before.credits + 220 && after.cargo['resource.copper-ore'] === 8, 'salvage should pay exactly 220 Cr and 8 copper ore');
+    await player.shot('28-salvaged-wreck.png');
+    await page.locator('#minimap').tap();
+    await page.waitForSelector('#map-canvas');
+    await page.waitForTimeout(300);
+    await player.shot('29-map-sector.png');
+    log.push('exploration: the scanner charted a wreck in Shale Belt; SALVAGE paid 220 Cr and 8 copper ore once');
+    check(errors.length === 0, `travel console errors: ${errors.join(' | ')}`);
     await fresh.close();
   }
 

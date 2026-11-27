@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { BuildingDef, Content, DroneDef, EnemyDef, DialogueDef, HullDef, ModuleDef, RecipeDef, ResourceDef, SectorDef } from '../domain/content-types.ts';
+import type { BuildingDef, Content, DroneDef, EnemyDef, SystemDef, DialogueDef, HullDef, ModuleDef, RecipeDef, ResourceDef, SectorDef } from '../domain/content-types.ts';
 
 /**
  * Parse and cross-check raw content JSON. Used at boot, by tests and by
@@ -35,9 +35,32 @@ const hullSchema = z.strictObject({
   base: z.strictObject({ cargo: quantity, power: quantity, hull: z.number().int().min(1).max(100_000), shield: z.number().int().min(0).max(100_000), speed: z.number().positive().max(400) }),
   slots: z.array(z.strictObject({ id: z.string().regex(/^[a-z]+-\d+$/), type: slotType })).min(1),
 });
+const weighted = z.array(z.strictObject({ resource: id('resource'), weight: z.number().int().min(1) })).min(1);
 const sectorSchema = z.strictObject({
   id: id('sector'),
   name: z.string().min(1),
+  system: id('system'),
+  background: z.string().min(1),
+  description: z.string().min(1).max(300),
+  resourcesNote: z.string().min(1).max(160),
+  threatNote: z.string().min(1).max(160),
+  gates: z.array(z.strictObject({ id: id('gate'), name: z.string().min(1), x: z.number(), y: z.number(), to: z.strictObject({ sector: id('sector'), gate: id('gate') }) })).default([]),
+  landmarks: z
+    .array(
+      z.strictObject({
+        id: id('landmark'),
+        name: z.string().min(1),
+        kind: z.enum(['wreck', 'ruin']),
+        sprite: z.string().min(1),
+        rotation: z.number(),
+        x: z.number(),
+        y: z.number(),
+        collisionRadius: z.number().min(0).default(0),
+        description: z.string().min(1).max(200),
+        salvage: z.strictObject({ credits: z.number().int().min(0).max(100_000), cargo: z.record(id('resource'), z.number().int().min(1).max(500)) }).nullable().default(null),
+      }),
+    )
+    .default([]),
   seed: z.number().int(),
   halfWidth: z.number().int().positive(),
   halfHeight: z.number().int().positive(),
@@ -76,7 +99,14 @@ const sectorSchema = z.strictObject({
   threat: z.strictObject({ enemies: z.array(id('enemy')).min(1), firstDelaySeconds: z.number().int().min(0), intervalSeconds: z.number().int().min(30), safeRadius: z.number().positive(), spawnDistance: z.number().positive() }).nullable().default(null),
   contacts: z.array(z.strictObject({ id: id('contact'), name: z.string().min(1), sprite: z.string().min(1), x: z.number(), y: z.number(), heading: z.number(), collisionRadius: z.number().positive(), talkRadius: z.number().positive(), dialogue: id('dialogue') })),
   fixedAsteroids: z.array(z.strictObject({ kind: z.enum(['small', 'medium', 'large']), x: z.number(), y: z.number(), resource: id('resource'), yield: z.number().int().min(1) })),
-  field: z.strictObject({ count: quantity, clearRadius: z.number().min(0), yieldMin: z.number().int().min(1), yieldMax: z.number().int().min(1), resources: z.array(z.strictObject({ resource: id('resource'), weight: z.number().int().min(1) })).min(1) }),
+  field: z.strictObject({
+    count: quantity,
+    clearRadius: z.number().min(0),
+    yieldMin: z.number().int().min(1),
+    yieldMax: z.number().int().min(1),
+    resources: weighted,
+    clusters: z.array(z.strictObject({ id: id('cluster'), name: z.string().min(1), x: z.number(), y: z.number(), radius: z.number().positive(), count: quantity, yieldPercent: z.number().int().min(10).max(1000), resources: weighted })).default([]),
+  }),
 });
 const buildingSchema = z.strictObject({
   id: id('building'),
@@ -154,6 +184,7 @@ export interface RawContent {
   readonly recipes: unknown;
   readonly drones: unknown;
   readonly enemies: unknown;
+  readonly systems: unknown;
   readonly tutorial: unknown;
   readonly newGame: unknown;
 }
@@ -179,6 +210,25 @@ export function loadContent(raw: RawContent): Content {
   const recipes = index<RecipeDef>('recipe', z.strictObject({ recipes: z.array(recipeSchema) }).parse(raw.recipes).recipes, errors);
   const drones = index<DroneDef>('drone', z.strictObject({ drones: z.array(droneSchema) }).parse(raw.drones).drones, errors);
   const enemies = index<EnemyDef>('enemy', z.strictObject({ enemies: z.array(enemySchema) }).parse(raw.enemies).enemies, errors);
+  const systemsRaw = z
+    .strictObject({
+      systems: z.array(
+        z.strictObject({
+          id: id('system'),
+          name: z.string().min(1),
+          chapter: z.number().int().min(1).max(8),
+          star: z.string().min(1),
+          map: z.strictObject({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }),
+          description: z.string().min(1),
+          sectors: z.array(z.strictObject({ sector: id('sector'), orbit: z.number().min(0.1).max(1), angle: z.number() })),
+          zones: z.array(z.string().min(1)).min(1),
+        }),
+      ),
+      links: z.array(z.tuple([id('system'), id('system')])),
+    })
+    .parse(raw.systems);
+  const systems = index<SystemDef>('system', systemsRaw.systems, errors);
+  for (const [a, b] of systemsRaw.links) if (!systems.has(a) || !systems.has(b)) errors.push(`system link ${a}-${b} names an unknown system`);
   for (const d of drones.values()) if (d.role === 'miner' && d.miningRateMilli === 0) errors.push(`${d.id}: a mining drone needs a mining rate`);
   const tutorialSteps = tutorialSchema.parse(raw.tutorial).steps;
   const newGame = newGameSchema.parse(raw.newGame);
@@ -194,6 +244,20 @@ export function loadContent(raw: RawContent): Content {
       for (const h of station.hangar) if (!hulls.has(h)) errors.push(`${station.id}: hangar lists unknown ${h}`);
     }
     for (const e of sector.threat?.enemies ?? []) if (!enemies.has(e)) errors.push(`${sector.id}: threat uses unknown ${e}`);
+    if (!systems.has(sector.system)) errors.push(`${sector.id}: unknown system ${sector.system}`);
+    else if (!systems.get(sector.system)!.sectors.some((x) => x.sector === sector.id)) errors.push(`${sector.id}: not placed on the ${sector.system} map`);
+    for (const g of sector.gates) {
+      const other = sectors.get(g.to.sector);
+      const back = other?.gates.find((x) => x.id === g.to.gate);
+      if (!back) errors.push(`${g.id}: leads to a missing gate ${g.to.gate}`);
+      else if (back.to.gate !== g.id || back.to.sector !== sector.id) errors.push(`${g.id}: ${back.id} does not lead back`);
+      if (Math.abs(g.x) > sector.halfWidth - 30 || Math.abs(g.y) > sector.halfHeight - 30) errors.push(`${g.id}: outside the sector`);
+    }
+    for (const l of sector.landmarks) {
+      for (const r of Object.keys(l.salvage?.cargo ?? {})) if (!resources.has(r)) errors.push(`${l.id}: salvage gives unknown ${r}`);
+      if (Math.abs(l.x) > sector.halfWidth || Math.abs(l.y) > sector.halfHeight) errors.push(`${l.id}: outside the sector`);
+    }
+    for (const c of sector.field.clusters) for (const r of c.resources) if (!resources.has(r.resource)) errors.push(`${c.id}: unknown ${r.resource}`);
     for (const site of sector.claimSites) for (const b of Object.keys(site.starterGrants)) if (!buildings.has(b)) errors.push(`${site.id}: starter kit lists unknown ${b}`);
     for (const c of sector.contacts) if (!dialogues.has(c.dialogue)) errors.push(`${c.id}: unknown ${c.dialogue}`);
     for (const a of sector.fixedAsteroids) if (!resources.has(a.resource)) errors.push(`${sector.id}: fixed asteroid uses unknown ${a.resource}`);
@@ -247,5 +311,5 @@ export function loadContent(raw: RawContent): Content {
   if (tutorialSteps.at(-1)?.id !== 'free') errors.push('tutorial: last step must be "free"');
 
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, tutorialSteps, newGame };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, systems, systemLinks: systemsRaw.links, tutorialSteps, newGame };
 }

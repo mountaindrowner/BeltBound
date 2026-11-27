@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { AssetRegistry, RegistryBackgroundLayer, RegistrySprite } from '../../../src/render/asset-registry.ts';
 import { generateAsteroid } from './asteroid.ts';
 import { packAtlas } from './atlas.ts';
-import { generateDustTile, generateRingGiant, generateStarTile } from './background.ts';
+import { generateDustTile, generateRingGiant, generateStarTile, generateSun } from './background.ts';
 import { composeLoadout, loadoutFileSchema, validateLoadout, type CompiledSprite } from './composite.ts';
 import { Palette } from './palette.ts';
 import type { Raster } from './raster.ts';
@@ -42,8 +42,9 @@ const backgroundSchema = z.strictObject({
   layers: z.array(
     z.discriminatedUnion('generator', [
       z.strictObject({ ...layerBase, generator: z.literal('stars'), size: z.number().int().min(64).max(1024), count: z.number().int().min(0), bright: z.number().int().min(0) }),
-      z.strictObject({ ...layerBase, generator: z.literal('dust'), size: z.number().int().min(64).max(1024) }),
-      z.strictObject({ ...layerBase, generator: z.literal('ring-giant'), radius: z.number().int().min(8).max(120), screenAnchor: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]) }),
+      z.strictObject({ ...layerBase, generator: z.literal('dust'), size: z.number().int().min(64).max(1024), accent: z.string().default('industrial-ochre') }),
+      z.strictObject({ ...layerBase, generator: z.literal('ring-giant'), radius: z.number().int().min(8).max(120), ramp: z.string().default('industrial-ochre'), ring: z.boolean().default(true), screenAnchor: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]) }),
+      z.strictObject({ ...layerBase, generator: z.literal('sun'), radius: z.number().int().min(2).max(40), ramp: z.string(), screenAnchor: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]) }),
     ]),
   ),
 });
@@ -167,8 +168,9 @@ export function buildArt(): ArtBuild {
       const layers: RegistryBackgroundLayer[] = bg.layers.map((layer) => {
         const raster =
           layer.generator === 'stars' ? generateStarTile(layer.seed, layer.size, layer.count, layer.bright, palette)
-          : layer.generator === 'dust' ? generateDustTile(layer.seed, layer.size, palette)
-          : generateRingGiant(layer.seed, layer.radius, palette);
+          : layer.generator === 'dust' ? generateDustTile(layer.seed, layer.size, palette, layer.accent)
+          : layer.generator === 'sun' ? generateSun(layer.seed, layer.radius, palette, layer.ramp)
+          : generateRingGiant(layer.seed, layer.radius, palette, layer.ramp, layer.ring);
         const file = `bg/${layer.id.replace(/^bg\./, '').replaceAll('.', '-')}.png`;
         images.set(file, raster);
         hashes[layer.id] = raster.hash();
@@ -176,10 +178,10 @@ export function buildArt(): ArtBuild {
         return {
           id: layer.id,
           file,
-          kind: layer.generator === 'ring-giant' ? 'landmark' : 'tile',
+          kind: layer.generator === 'ring-giant' || layer.generator === 'sun' ? 'landmark' : 'tile',
           size: [raster.width, raster.height],
           parallax: layer.parallax,
-          ...(layer.generator === 'ring-giant' ? { screenAnchor: layer.screenAnchor } : {}),
+          ...(layer.generator === 'ring-giant' || layer.generator === 'sun' ? { screenAnchor: layer.screenAnchor } : {}),
           hash: hashes[layer.id]!,
         };
       });

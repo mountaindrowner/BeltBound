@@ -62,11 +62,11 @@ function periodicNoise(seed: number, cells: number): (u: number, v: number) => n
  * diagonal drift, quantised into hard clusters with ordered dither between
  * tones (no blurred gradients). Mostly transparent so stars show through.
  */
-export function generateDustTile(seed: number, size: number, palette: Palette): Raster {
+export function generateDustTile(seed: number, size: number, palette: Palette, accent = 'industrial-ochre'): Raster {
   const low = periodicNoise(seed, 5);
   const high = periodicNoise(seed + 1, 13);
   const out = new Raster(size, size);
-  const tones = [palette.colour('space-navy', 1), palette.colour('space-navy', 1), palette.colour('industrial-ochre', 0)];
+  const tones = [palette.colour('space-navy', 1), palette.colour('space-navy', 1), palette.colour(accent, 0)];
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const u = x / size;
@@ -87,7 +87,7 @@ export function generateDustTile(seed: number, size: number, palette: Palette): 
  * upper-left) and a tilted ring that passes behind the upper half and in
  * front of the lower half of the planet.
  */
-export function generateRingGiant(seed: number, radius: number, palette: Palette): Raster {
+export function generateRingGiant(seed: number, radius: number, palette: Palette, ramp = 'industrial-ochre', withRing = true): Raster {
   const rng = new SeededRandom(seed);
   const ringOuter = Math.round(radius * 1.95);
   const w = ringOuter * 2 + 2;
@@ -95,7 +95,7 @@ export function generateRingGiant(seed: number, radius: number, palette: Palette
   const cx = w / 2;
   const cy = h / 2;
   const out = new Raster(w, h);
-  const ochre = (t: number) => palette.colour('industrial-ochre', t);
+  const ochre = (t: number) => palette.colour(ramp, t);
 
   // Latitude bands: alternating tones with slightly irregular edges.
   const bands: number[] = [];
@@ -111,6 +111,7 @@ export function generateRingGiant(seed: number, radius: number, palette: Palette
 
   const tilt = 0.3; // ring minor/major axis ratio
   const ringTone = (dx: number, dy: number): number | null => {
+    if (!withRing) return null;
     const d = Math.hypot(dx, dy / tilt);
     if (d < radius * 1.28 || d > ringOuter) return null;
     const f = (d - radius * 1.28) / (ringOuter - radius * 1.28);
@@ -144,16 +145,45 @@ export function generateRingGiant(seed: number, radius: number, palette: Palette
         // Ring is dimmer where the planet's shadow falls (lower right).
         const shadowed = dx > radius * 0.2 && dy < radius * 0.5 && dy > -radius * 0.2 && !ringInFront;
         const dither = bayer(x, y) > 0.3;
-        if (shadowed) colour = dither ? palette.colour('industrial-ochre', 0) : null;
+        if (shadowed) colour = dither ? palette.colour(ramp, 0) : null;
         else {
           // Brighter where the ring crosses in front of the disc so it reads against the bands.
           const lift = onDisc ? 1 : 0;
           const hi = ring === 3 ? 3 : 1;
-          colour = palette.colour('industrial-ochre', (dither ? hi : hi - 1) + lift);
+          colour = palette.colour(ramp, (dither ? hi : hi - 1) + lift);
         }
       }
       if (colour) out.set(x, y, colour);
     }
+  }
+  return out;
+}
+
+/**
+ * A distant sun: a hard bright core, a dithered corona that thins with
+ * distance in ordered-dither steps, and four short diffraction spikes.
+ */
+export function generateSun(seed: number, radius: number, palette: Palette, ramp: string): Raster {
+  void seed;
+  const size = radius * 6 + 2;
+  const c = size / 2;
+  const out = new Raster(size, size);
+  const top = palette.rampLength(ramp) - 1;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const d = Math.hypot(x + 0.5 - c, y + 0.5 - c) / radius;
+      if (d <= 0.6) out.set(x, y, palette.colour(ramp, top));
+      else if (d <= 1) out.set(x, y, palette.colour(ramp, top - 1));
+      else if (d <= 3) {
+        // Corona: fewer pixels further out, on a fixed dither pattern.
+        const level = (3 - d) / 2;
+        if (level > bayer(x, y) * 1.4) out.set(x, y, palette.colour(ramp, d < 1.8 ? top - 2 : Math.max(0, top - 3)));
+      }
+    }
+  }
+  for (let k = Math.round(radius * 1.1); k < radius * 2.8; k++) {
+    const tone = palette.colour(ramp, k < radius * 1.8 ? top - 1 : top - 2);
+    for (const [dx, dy] of [[k, 0], [-k, 0], [0, k], [0, -k]] as const) out.set(Math.floor(c + dx), Math.floor(c + dy), tone);
   }
   return out;
 }

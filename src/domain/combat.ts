@@ -1,6 +1,7 @@
 import { SIM_HZ } from './clock.ts';
 import type { Content, EnemyDef, SectorDef, WeaponDef } from './content-types.ts';
 import { resolveCollisions } from './sector.ts';
+import { enterSector } from './world.ts';
 import type { CombatState, EnemyState, GameEvent, GameState } from './state.ts';
 import { shipStats } from './stats.ts';
 
@@ -56,13 +57,14 @@ function obstacles(sector: SectorDef, state: GameState): { x: number; y: number;
     ...sector.stations.map((s) => ({ x: s.x, y: s.y, radius: s.collisionRadius })),
     ...sector.contacts.map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
     ...sector.claimSites.map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
+    ...sector.landmarks.filter((l) => l.collisionRadius > 0).map((l) => ({ x: l.x, y: l.y, radius: l.collisionRadius })),
   ];
 }
 
 function spawnEnemy(content: Content, sector: SectorDef, state: GameState, def: EnemyDef): EnemyState {
   const threat = sector.threat!;
-  const station = sector.stations[0]!;
-  // Come in from the side away from the station, so the dock is the way out.
+  // Come in from the side away from the station (or the gate home), so the way out is behind the player.
+  const station = sector.stations[0] ?? sector.gates[0] ?? { x: 0, y: 0 };
   let dx = state.ship.x - station.x;
   let dy = state.ship.y - station.y;
   const len = Math.hypot(dx, dy) || 1;
@@ -193,7 +195,11 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
  * station with a damaged hull, up to 10% of raw cargo lost, a capped fee.
  */
 function disableShip(content: Content, sector: SectorDef, state: GameState, events: GameEvent[]): GameState {
-  const station = sector.stations[0]!;
+  // Towed to a station in this sector, or else to the first station in the system.
+  const system = content.systems.get(sector.system);
+  const homeSector = sector.stations.length > 0 ? sector : (system?.sectors.map((x) => content.sectors.get(x.sector)!).find((x) => x.stations.length > 0) ?? sector);
+  const station = homeSector.stations[0]!;
+  if (homeSector.id !== state.sectorId) state = enterSector(content, state, homeSector.id, station.x, station.y + station.dockRadius * 0.6, 0, events);
   const stats = shipStats(content, state);
   const lost: Record<string, number> = {};
   const cargo: Record<string, number> = {};
