@@ -29,7 +29,7 @@ Screenshots looked at: `docs/testing/evidence/m1/11-colony-working.png`, `12-hom
 
 - No human play, no real device, CI never run, no clean-clone run for this commit (same blockers as below).
 - Buildings are hard to read against the rock at 1x, and the objective strip can cover them; the home rock sits in front of the ring giant.
-- Earning rates were not measured; a refinery roughly triples nothing yet — 4 ore (~50 Cr) become 3 plates (~60–75 Cr at Dock Nine's starting stock), so the first refinery's value is modest by design of the masterplan numbers.
+- Earning rates were not measured. On the masterplan numbers the gain from refining is modest: 4 ore (about 50 Cr) become 3 plates (about 60–75 Cr at Dock Nine's starting stock).
 - No offline production; no drones, so every unit is hauled by hand.
 
 ### Handoff
