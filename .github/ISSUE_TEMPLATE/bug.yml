@@ -1,0 +1,39 @@
+name: Bug report
+description: A reproducible defect in the game, tools or build.
+labels: ["type:bug"]
+body:
+  - type: input
+    id: build
+    attributes:
+      label: Build / commit
+      description: Commit hash or version, and platform (browser + OS, or device model + OS).
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps from a fresh launch. Include the sector seed or save fixture if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity (masterplan §16.3)
+      options:
+        - P0 — crash, data loss, duplication exploit, unfinishable story, unusable controls
+        - P1 — serious performance, softlock, inaccessible control, missing acquisition route
+        - P2 — polish, rare cosmetic, typo
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Screenshots, console output, logs. Never attach real player saves or credentials.

@@ -1,0 +1,40 @@
+name: Feature ticket
+description: One bounded implementation slice tied to a roadmap milestone.
+labels: ["type:feature"]
+body:
+  - type: input
+    id: ticket
+    attributes:
+      label: Ticket ID and milestone
+      description: e.g. M1-04 (milestone M1). See masterplan §15.1.
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: Player-visible purpose
+    validations:
+      required: true
+  - type: textarea
+    id: prerequisites
+    attributes:
+      label: Prerequisites
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance checks
+      description: Concrete, testable cases. Include save/reload and failure cases where relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: paths
+    attributes:
+      label: Affected paths
+  - type: textarea
+    id: nongoals
+    attributes:
+      label: Non-goals
+  - type: textarea
+    id: risks
+    attributes:
+      label: Risks and rollback
