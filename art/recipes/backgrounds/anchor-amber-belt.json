@@ -1,0 +1,12 @@
+{
+  "id": "background.anchor.amber-belt",
+  "approval": "candidate",
+  "description": "Anchor system, warm amber belt: ring giant high on the right, sparse star planes, a drifting ochre dust band. Centre of the view stays low-contrast.",
+  "backdropColour": { "ramp": "space-navy", "tone": 0 },
+  "layers": [
+    { "id": "bg.anchor.stars-far", "generator": "stars", "seed": 4001, "size": 256, "count": 150, "bright": 5, "parallax": 0.03 },
+    { "id": "bg.anchor.dust", "generator": "dust", "seed": 4002, "size": 512, "parallax": 0.07 },
+    { "id": "bg.anchor.ring-giant", "generator": "ring-giant", "seed": 4003, "radius": 44, "parallax": 0.05, "screenAnchor": [0.76, 0.3] },
+    { "id": "bg.anchor.stars-near", "generator": "stars", "seed": 4004, "size": 256, "count": 40, "bright": 10, "parallax": 0.14 }
+  ]
+}

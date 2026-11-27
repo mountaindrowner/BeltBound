@@ -1,0 +1,35 @@
+{
+  "id": "kit.union.cutter-laser",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Union Works cutting laser head that caps a tool fork; hot emitter tip.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "size": [6, 8],
+  "pivot": [3, 8],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
+    "D": { "ramp": "steel", "tone": 0, "shade": "flat" },
+    "Y": { "ramp": "industrial-ochre", "tone": 3, "shade": "flat" },
+    "R": { "ramp": "hazard-red", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    "......",
+    "..RR..",
+    ".SSSS.",
+    ".SDDS.",
+    ".SYYS.",
+    ".SDDS.",
+    ".SSSS.",
+    ".SSSS."
+  ],
+  "anchors": [
+    { "id": "beam", "type": "beam", "x": 0, "y": -7, "layer": 50 }
+  ]
+}

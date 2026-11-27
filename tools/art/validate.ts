@@ -1,0 +1,55 @@
+/**
+ * npm run validate:content
+ *
+ * M0 scope: the only authored data is art (palette, sprite recipes, loadouts,
+ * asteroid and background recipes, provenance). Validates schemas, cross
+ * references, palette/alpha style gates, hash drift and provenance coverage.
+ * Game content registries (hulls, resources, missions...) join here from M1.
+ */
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { z } from 'zod';
+import { ART_ROOT, buildArt, hashDrift } from './lib/build.ts';
+
+const provenanceSchema = z.strictObject({
+  note: z.string(),
+  records: z.array(
+    z.strictObject({
+      match: z.string().min(1),
+      method: z.string().min(1),
+      author: z.string().min(1),
+      externalSources: z.array(z.string()),
+      license: z.string().min(1),
+      approval: z.enum(['candidate', 'approved']),
+    }),
+  ),
+});
+
+const errors: string[] = [];
+const build = buildArt();
+errors.push(...build.errors);
+if (build.errors.length === 0) errors.push(...hashDrift(build.hashes));
+
+const provenancePath = join(ART_ROOT, 'provenance/m0-local-generation.json');
+if (!existsSync(provenancePath)) {
+  errors.push('missing art/provenance/m0-local-generation.json');
+} else {
+  const parsed = provenanceSchema.safeParse(JSON.parse(readFileSync(provenancePath, 'utf8')));
+  if (!parsed.success) errors.push(`provenance: ${parsed.error.message}`);
+  else {
+    for (const id of Object.keys(build.hashes)) {
+      if (id.startsWith('atlas.')) continue;
+      if (!parsed.data.records.some((r) => id.startsWith(r.match))) errors.push(`no provenance record covers ${id}`);
+    }
+  }
+}
+
+// Each loadout must be visibly different from its bare hull and from the others.
+const loadoutHashes = build.loadoutIds.map((id) => build.hashes[id]);
+if (new Set(loadoutHashes).size !== loadoutHashes.length) errors.push('two loadouts compile to identical pixels');
+
+if (errors.length > 0) {
+  console.error(`validate:content failed:\n  ${errors.join('\n  ')}`);
+  process.exit(1);
+}
+console.log(`validate:content ok — ${build.recipes.size} sprite recipes, ${build.loadoutIds.length} loadouts, ${Object.keys(build.hashes).length} hashed outputs`);

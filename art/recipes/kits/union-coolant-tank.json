@@ -1,0 +1,33 @@
+{
+  "id": "kit.union.coolant-tank",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Twin coolant chambers feeding a second cutting laser; teal glass between steel caps.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "size": [12, 8],
+  "pivot": [6, 4],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
+    "G": { "ramp": "coolant-teal", "tone": 2, "shade": "auto" },
+    "g": { "ramp": "coolant-teal", "tone": 4, "shade": "flat" },
+    "T": { "ramp": "coolant-teal", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    "............",
+    "..SSSSSSSS..",
+    ".SGGgGGGGGS.",
+    ".SGGGGGGGGS.",
+    ".STSSSSSSTS.",
+    ".SGGgGGGGGS.",
+    "..SSSSSSSS..",
+    "............"
+  ],
+  "anchors": []
+}

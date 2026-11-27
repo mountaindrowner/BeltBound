@@ -1,0 +1,17 @@
+{
+  "id": "palette.beltborn.provisional",
+  "version": 1,
+  "status": "provisional",
+  "note": "Ramps from masterplan §07.3 plus belt-rock and exhaust ramps added for M0. To be revised after an owner-approved golden board.",
+  "ramps": {
+    "space-navy": ["#080D19", "#152137", "#253651", "#435A73"],
+    "steel": ["#26313E", "#47596B", "#70889A", "#A7BBC4", "#D7E0DE"],
+    "industrial-ochre": ["#483022", "#81502E", "#BA7B38", "#E2AD58", "#FFE1A0"],
+    "coolant-teal": ["#12383E", "#235F67", "#398B89", "#74C5B3", "#C2F1DA"],
+    "quor-violet": ["#352B54", "#59458A", "#8770C1", "#BBA5E5", "#F1D9FF"],
+    "hazard-red": ["#512636", "#883A47", "#C35454", "#EF8269", "#FFD6A8"],
+    "organic-green": ["#253C35", "#41634A", "#6D9257", "#A8C56A", "#E2E7A0"],
+    "belt-rock": ["#2A2530", "#463B44", "#6A5650", "#927862", "#BFA583"],
+    "exhaust": ["#B5532E", "#F08A3C", "#FFD27A", "#FFF6D8"]
+  }
+}

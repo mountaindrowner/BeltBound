@@ -1,0 +1,130 @@
+import { describe, expect, it } from 'vitest';
+import { packAtlas } from '../../tools/art/lib/atlas.ts';
+import { buildArt, hashDrift } from '../../tools/art/lib/build.ts';
+import { composeLoadout } from '../../tools/art/lib/composite.ts';
+import { Raster } from '../../tools/art/lib/raster.ts';
+import { rasterizeRecipe, validateRecipe, type SpriteRecipe } from '../../tools/art/lib/sprite-recipe.ts';
+
+const build = buildArt();
+
+describe('art compiler', () => {
+  it('validates all tracked recipes', () => {
+    expect(build.errors).toEqual([]);
+  });
+
+  it('is reproducible: two builds give identical pixel hashes', () => {
+    expect(buildArt().hashes).toEqual(build.hashes);
+  });
+
+  it('matches the tracked expected hashes (no unreviewed art drift)', () => {
+    expect(hashDrift(build.hashes)).toEqual([]);
+  });
+
+  it('uses only palette colours and hard alpha', () => {
+    const allowed = build.palette.allColours();
+    for (const s of build.sprites.values()) {
+      expect(s.raster.hasPartialAlpha(), s.id).toBe(false);
+      for (const c of s.raster.colours()) expect(allowed.has(c), `${s.id} ${c}`).toBe(true);
+    }
+  });
+
+  it('compiles two visibly different Kestrel loadouts that both differ from the bare hull', () => {
+    const hull = build.hashes['hull.union.kestrel'];
+    const standard = build.hashes['ship.kestrel.standard'];
+    const bore = build.hashes['ship.kestrel.bore'];
+    expect(new Set([hull, standard, bore]).size).toBe(3);
+  });
+
+  it('keeps the Kestrel hull mirror-symmetric in silhouette', () => {
+    const hull = build.sprites.get('hull.union.kestrel')!.raster;
+    for (let y = 0; y < hull.height; y++) {
+      for (let x = 0; x < hull.width / 2; x++) {
+        expect(hull.alpha(x, y) > 0, `${x},${y}`).toBe(hull.alpha(hull.width - 1 - x, y) > 0);
+      }
+    }
+  });
+
+  it('aligns mounts: kits land on their anchors and kit anchors are re-based to the hull pivot', () => {
+    const hull = build.recipes.get('hull.union.kestrel')!;
+    const cutter = build.recipes.get('kit.union.cutter-laser')!;
+    const composite = build.sprites.get('ship.kestrel.bore')!;
+    const tool = hull.anchors.find((a) => a.id === 'tool-left')!;
+    const beam = composite.anchors.find((a) => a.id === 'tool-left.beam')!;
+    expect(beam).toMatchObject({ x: tool.x + cutter.anchors[0]!.x, y: tool.y + cutter.anchors[0]!.y });
+    // The cutter overhangs the nose, so the composite grows upward and the pivot moves with it.
+    expect(composite.raster.height).toBeGreaterThan(hull.size[1]);
+    expect(composite.pivot[1] - hull.pivot[1]).toBe(composite.raster.height - hull.size[1]);
+    // Emitter tip pixel sits directly below the beam origin, in the hot emitter colour.
+    const tip = composite.raster.get(composite.pivot[0] + beam.x, composite.pivot[1] + beam.y);
+    expect(tip.slice(0, 3)).toEqual([0xef, 0x82, 0x69]);
+    // Mirrored mounts are symmetric.
+    const right = composite.anchors.find((a) => a.id === 'tool-right.beam')!;
+    expect(right).toMatchObject({ x: -beam.x, y: beam.y });
+  });
+
+  it('keeps exhaust anchors just behind the engine nozzles', () => {
+    const ship = build.sprites.get('ship.kestrel.standard')!;
+    const exhausts = ship.anchors.filter((a) => a.type === 'exhaust');
+    expect(exhausts.length).toBe(3);
+    for (const e of exhausts) {
+      const x = ship.pivot[0] + e.x;
+      const y = ship.pivot[1] + e.y;
+      expect(ship.raster.alpha(x, y - 2), `${e.id} nozzle above`).toBe(255);
+      expect(y).toBeLessThanOrEqual(ship.raster.height);
+    }
+  });
+
+  it('rejects broken recipes with useful errors', () => {
+    const good = build.recipes.get('kit.union.thruster-s')!;
+    const bad: SpriteRecipe = { ...good, rows: [...good.rows.slice(1), 'S?'], anchors: [{ id: 'a', type: 'beam', x: 99, y: 0, layer: 1 }] };
+    const errors = validateRecipe(bad, build.palette).join('\n');
+    expect(errors).toMatch(/has 2 chars/);
+    expect(errors).toMatch(/unknown legend char "\?"/);
+    expect(errors).toMatch(/far outside/);
+  });
+
+  it('auto-shades lit and shadowed edges from the upper-left', () => {
+    const recipe: SpriteRecipe = {
+      id: 'kit.test.block', assetVersion: 1, kind: 'kit', approval: 'candidate', description: 't', forward: 'north',
+      size: [3, 3], pivot: [1, 1], mirror: false, outline: null,
+      legend: { S: { ramp: 'steel', tone: 2, shade: 'auto' } }, rows: ['SSS', 'SSS', 'SSS'], anchors: [],
+    };
+    const r = rasterizeRecipe(recipe, build.palette);
+    expect(r.get(0, 0)).toEqual(build.palette.colour('steel', 3));
+    expect(r.get(1, 1)).toEqual(build.palette.colour('steel', 2));
+    expect(r.get(2, 2)).toEqual(build.palette.colour('steel', 1));
+  });
+
+  it('composes loadouts without mutating recipes', () => {
+    const before = JSON.stringify([...build.recipes.values()]);
+    composeLoadout({ id: 'ship.kestrel.test', hull: 'hull.union.kestrel', description: 't', mounts: [{ anchor: 'tool-right', kit: 'kit.union.cutter-laser' }] }, build.recipes, build.palette);
+    expect(JSON.stringify([...build.recipes.values()])).toBe(before);
+  });
+});
+
+describe('atlas packer', () => {
+  it('packs every frame without overlap and with padding', () => {
+    const atlas = packAtlas([...build.sprites.values()].map((s) => ({ id: s.id, raster: s.raster })));
+    expect(atlas.frames.length).toBe(build.sprites.size);
+    for (const a of atlas.frames) {
+      expect(a.x + a.w).toBeLessThanOrEqual(atlas.raster.width);
+      expect(a.y + a.h).toBeLessThanOrEqual(atlas.raster.height);
+      for (const b of atlas.frames) {
+        if (a === b) continue;
+        const apart = a.x + a.w + 2 <= b.x || b.x + b.w + 2 <= a.x || a.y + a.h + 2 <= b.y || b.y + b.h + 2 <= a.y;
+        expect(apart, `${a.id} vs ${b.id}`).toBe(true);
+      }
+    }
+  });
+
+  it('copies pixels exactly', () => {
+    const src = new Raster(2, 2);
+    src.set(0, 0, [1, 2, 3, 255]);
+    src.set(1, 1, [4, 5, 6, 255]);
+    const atlas = packAtlas([{ id: 'x', raster: src }]);
+    const f = atlas.frames[0]!;
+    expect(atlas.raster.get(f.x, f.y)).toEqual([1, 2, 3, 255]);
+    expect(atlas.raster.get(f.x + 1, f.y + 1)).toEqual([4, 5, 6, 255]);
+    expect(atlas.raster.alpha(f.x + 1, f.y)).toBe(0);
+  });
+});

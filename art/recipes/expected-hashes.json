@@ -1,0 +1,20 @@
+{
+  "asteroid.belt-rock.large": "44d1d1f487ce06c5971343f26b3c1f789f7f4947a7a607d92eb40eba421b2861",
+  "asteroid.belt-rock.medium": "b83cf75725d50bba1e555d1179029df53c4a5127c484198d5c0cd814e6ce7870",
+  "asteroid.belt-rock.small": "68c5ed7a815981426077cab6a7538ac1cfe64d3bebdccbf1c4517599296de683",
+  "atlas.sprites": "a4d7241db33c98be4eebb192dd0cd3cdbaf0e91d6d133e807022efc0e9387c3d",
+  "bg.anchor.dust": "cd6e403a3889cdee8c6363c0e13f25ce35cfdb864f46532a21bc7f01c7a1c9b8",
+  "bg.anchor.ring-giant": "6b42fc9d091ce1ce636a666cee714645c46549cad65f35397801f6701586a97b",
+  "bg.anchor.stars-far": "417eef7c3fa32bd8a58de396d8449fa55a028dc8b0ebcd65d394fe2999a52074",
+  "bg.anchor.stars-near": "74dc228561e3745122c2654eb8b0af6f687d2f003253addef77ceb9fca5ea83e",
+  "fx.exhaust.small-0": "cd1c2cc3075b0c9aa418aefe290d2d4f405094a69561abd87dfa36782f76ca55",
+  "fx.exhaust.small-1": "716a6fc23f715c04ff1ab220e3c5aaf485c7a464e24d04dcd5f9103c809638e2",
+  "fx.exhaust.small-2": "cc0070bd672be6c93cffcbb449b1c388c19c9cfd86a037820446d5d25093c6d9",
+  "hull.union.kestrel": "e7f88a96b7a6204451a5f7da70ff0e0ecccb014267fb6f2f67599becd0c2f141",
+  "kit.union.cargo-rack": "60b0b09d9aad4d9643a0924de452b2d3a35b21c46d5336a4841007a134c083b2",
+  "kit.union.coolant-tank": "55d3c99f7830c5324c7152f6e293b3aa62b94384a4e10facea3bc9d8febcd6f4",
+  "kit.union.cutter-laser": "b3824dc8fbbc227eab4454cfda32e9a21a50c4b5ff1bc6b2c21e5e8a4930e6c6",
+  "kit.union.thruster-s": "c8264d93611a3dae575811fea7106bf167ef3bf99ec47cf814b9216d8ca36765",
+  "ship.kestrel.bore": "f503bd599eaea53f3dd264fd7bd1fe5a30c938950f22ce56515eaaae91522d9f",
+  "ship.kestrel.standard": "e14d02ed7e38d69d2b287c8f6e92d59b953fcd79f76bd5e98595b78935f6ce23"
+}

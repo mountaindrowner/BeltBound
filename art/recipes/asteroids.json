@@ -1,0 +1,9 @@
+{
+  "note": "Seeded belt-rock recipes for the M0 flight spike. Sprite size is independent of the collision radius in src/domain/sector.ts.",
+  "approval": "candidate",
+  "asteroids": [
+    { "id": "asteroid.belt-rock.small", "seed": 1101, "size": 22, "vertices": 8, "facets": 6, "craters": 1, "oreFlecks": 1 },
+    { "id": "asteroid.belt-rock.medium", "seed": 2207, "size": 38, "vertices": 10, "facets": 11, "craters": 3, "oreFlecks": 3 },
+    { "id": "asteroid.belt-rock.large", "seed": 3313, "size": 62, "vertices": 12, "facets": 20, "craters": 6, "oreFlecks": 6 }
+  ]
+}

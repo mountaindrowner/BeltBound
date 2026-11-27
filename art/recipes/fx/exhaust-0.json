@@ -1,0 +1,31 @@
+{
+  "id": "fx.exhaust.small-0",
+  "assetVersion": 1,
+  "kind": "fx",
+  "approval": "candidate",
+  "description": "Small thruster plume, frame 0 (length grows with throttle).",
+  "forward": "north",
+  "size": [6, 10],
+  "pivot": [3, 0],
+  "mirror": false,
+  "outline": null,
+  "legend": {
+    "a": { "ramp": "exhaust", "tone": 0, "shade": "flat" },
+    "b": { "ramp": "exhaust", "tone": 1, "shade": "flat" },
+    "c": { "ramp": "exhaust", "tone": 2, "shade": "flat" },
+    "d": { "ramp": "exhaust", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    ".cddc.",
+    ".cddc.",
+    ".bccb.",
+    "..bb..",
+    "..aa..",
+    "......",
+    "......",
+    "......",
+    "......",
+    "......"
+  ],
+  "anchors": []
+}

@@ -1,0 +1,32 @@
+{
+  "id": "kit.union.thruster-s",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Union Works small bolted thruster with hazard band and dark nozzle bell.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "size": [8, 7],
+  "pivot": [4, 1],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
+    "D": { "ramp": "steel", "tone": 0, "shade": "flat" },
+    "O": { "ramp": "industrial-ochre", "tone": 2, "shade": "auto" },
+    "Y": { "ramp": "industrial-ochre", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    "........",
+    ".SSSSSS.",
+    ".SOYYOS.",
+    ".SSSSSS.",
+    "..SDDS..",
+    "..DDDD..",
+    "........"
+  ],
+  "anchors": []
+}
