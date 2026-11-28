@@ -45,6 +45,8 @@ Rendered offline in Chromium through the game's own mix chain (group level, mast
 | `comms.pip` | 0.23 | -20.9 | -31.0 |
 | `mission.objective` | 0.39 | -15.7 | -27.2 |
 | `mission.complete` | 1.10 | -11.1 | -22.0 |
+| `combat.telegraph` | 0.68 | -12.5 | -22.9 |
+| `combat.boss-phase` | 1.42 | -8.1 | -19.0 |
 | `loop.engine` | 2.00 | -15.7 | -26.2 |
 | `loop.mining.ferrite` | 2.00 | -17.9 | -31.0 |
 | `loop.mining.silicate` | 2.00 | -13.9 | -23.3 |
@@ -58,3 +60,6 @@ Rendered offline in Chromium through the game's own mix chain (group level, mast
 | `music.cinderlight.explore` | 11.00 | -11.4 | -23.8 |
 | `music.cinderlight.tension` | 11.00 | -12.2 | -24.8 |
 | `music.cinderlight.combat` | 11.00 | -6.1 | -23.4 |
+| `music.driftwood-stars.explore` | 13.63 | -8.8 | -22.4 |
+| `music.driftwood-stars.tension` | 13.63 | -10.0 | -23.6 |
+| `music.driftwood-stars.combat` | 13.63 | -6.4 | -23.3 |
