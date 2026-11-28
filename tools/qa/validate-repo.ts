@@ -32,6 +32,7 @@ const REQUIRED_M0 = [
   'tools/balance/agents.ts', 'tools/balance/run.ts', 'docs/balance/FINDINGS.md', 'docs/testing/evidence/performance.md',
   'content/missions.json', 'content/supplies.json', 'src/domain/missions.ts', 'tests/integration/missions.test.ts', 'tests/fixtures/save-v11-colony-before-campaign.json',
   'src/domain/colony-flow.ts', 'tests/integration/chapter2.test.ts', 'tests/integration/colony-advice.test.ts', 'tests/unit/touch-controls.test.ts',
+  'src/domain/trade.ts', 'src/domain/encounters.ts', 'tests/integration/drift.test.ts', 'tests/integration/chapter3.test.ts', 'tests/integration/chapter3-trade.test.ts', 'tests/integration/chapter3-encounters.test.ts', 'tests/fixtures/save-v12-shale-raider-after-trading.json',
   'content/audio.json', 'src/audio/routing.ts', 'src/platform/audio/web-audio-engine.ts', 'tests/unit/audio.test.ts',
   'content/languages.json', 'src/domain/language.ts', 'tests/integration/language.test.ts', 'tests/fixtures/save-v10-docked-in-cinder.json',
   'src/domain/hazards.ts', 'tests/integration/cinder.test.ts', 'art/recipes/stations/foundry-exchange.json', 'art/recipes/backgrounds/cinder-ember-ring.json',

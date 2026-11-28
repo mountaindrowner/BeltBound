@@ -124,3 +124,10 @@ All **candidate**, made with the deterministic local generators and recipes; no 
 | Mission waypoints | procedural (palette colours, no sprite) | candidate | a 3×7 beacon with a blinking lamp and a ring; chevron at the screen edge; a flag glyph on the chart |
 | Tikk-of-Two (contact) | reuses `hull.klykk.vow` (Brrk's ship) | candidate | Brrk's uncle; a family resemblance is plausible but a variant would read better |
 | Dory Kask's miner (contact) | reuses `hull.union.burro` | candidate | — |
+| `station.compact.freeport` | 104×104, pivot (52,52) | candidate | patchwork ring on an old ore carrier, scaffold gap, mooring spars with lamps, salvage crane |
+| `asteroid.carbon.small/medium/large` | 22/38/62 | candidate | gunmetal body, steel glints |
+| `asteroid.quartz.small/medium/large` | 22/38/62 | candidate | indigo body, a cluster of violet prisms |
+| `background.drift.freeport` / `.broken-armada` / `.glass-shoal` | tiles 256–512 plus layers | candidate | antenna field; lavender graveyard with wreck-rib arches (may read as wire frames); red static band (check it never hides rocks) |
+| `building.union.smelter`, `building.union.chemical-plant` | building size | candidate | — |
+| Contacts Sorrel Vane, Vess Nine, Captain Kade; Mara's Freeport tug; the Dazzle wreck | reuse `hull.nimbri.rookery`, `hull.varkuun.palisade`, `hull.ragline.chimera`, `hull.ragline.sifter`, `hull.ragline.jackal` | candidate | Kade may deserve his own flagship sprite; portraits remain placeholders |
+| The Breaker (boss) | reuses `hull.ragline.chimera` | candidate | telegraph ring and regroup shimmer are procedural |

@@ -18,12 +18,15 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 
 ## M4 — chapters 1–4 (started)
 
-Done: M4-01 the mission engine and chapter 1 (Broken Contract, The Empty Rock, Hollow-17), journal, comms, waypoints; M4-02 chapter 2 (More Than One Pair of Hands, The Ember Run, Second Seat) with stage routes and automation objectives.
+Done: M4-06 the Drift; M4-07 chapter 3 mechanics (trade memory and brokerage, surrender, wreck recovery, scripted bosses, licences); M4-08 chapter 3; M4-05 chapter 2 by touch in the e2e. Before that: M4-01 the mission engine and chapter 1 (Broken Contract, The Empty Rock, Hollow-17), journal, comms, waypoints; M4-02 chapter 2 (More Than One Pair of Hands, The Ember Run, Second Seat) with stage routes and automation objectives.
 
 | ID | Task | Acceptance |
 |---|---|---|
 | M4-03 | Deferred campaign rewards: starter docking pad (colony docking), first three mastery nodes (mastery system), circuit recipe and assembler blueprint (assembler), storage reserves, captain voucher (vouchers), an advanced scanner and upgraded beam (new modules, owner art/approval) | masterplan rewards complete |
-| M4-05 | E2E: play chapter 2 by touch (2.1 drones, 2.2 Cinder routes, 2.3 lease) | capture passes through Second Seat |
+| M4-09 | Kepler (fourth system) and chapter 4 (Ore Crown Dispute, Supply Line, Crownbreaker) | Union and Helix, a second claim, trade routes, the Crownbreaker boss |
+| M4-10 | E2E: chapter 3 by touch (one route each), and a mid-chapter save/reload by touch | capture passes through Broken Armada |
+| M4-11 | Economy follow-ups from chapter 3: station stock drifting back toward target over active time; fire every fitted weapon (boss length); nickel and volatile-ice sources come with Kepler and Pale | owner balance decision first |
+| M4-12 | HUD: edge markers can sit under the minimap; the large target card covers a boss during its fight | phone screenshots |
 | M4-04 | Drift (third system) and chapter 3 | Freeport Compact, trade spreads, the capture tutorial 3.2 |
 
 ## M3 — core sandbox systems (done in engineering)

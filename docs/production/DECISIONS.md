@@ -303,3 +303,18 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | New characters | Tikk-of-Two (Brrk's uncle, giver of 2.2: the masterplan names none) and Dory Kask (stranded miner); sprites reused (`hull.klykk.vow`, `hull.union.burro`) | owner story/art review |
 | Bottleneck advice | Ranked: unplaced starter kit, nothing built, full storage blocking work, machines in build order, then drones. Recommendations use the commands' own blocker functions and never buy | playtest |
 | Flow forecast | A one-minute forecast from machine status and exact drone trip timings; it ignores a rock running dry mid-minute | — |
+
+## 2026-11-28 — the Drift and chapter 3
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Lane | Cinder ↔ Drift from the Slag Fields (masterplan graph Anchor—Cinder—Drift), locked by `unlock.drift`, chapter 2's exit | — |
+| Old saves and new flag rewards | Flag rewards added to missions a save already finished are set on load (flags only; idempotent; nothing pays twice) | — |
+| Freeport economics | "Higher brokerage fees" and "black-market access" read as: a station brokerage fee that Compact registration lowers (6% → 2%, 300 Cr), bad standing raises; cheap boarding charges; the best ship broker. Prices undercut other hubs on carbon, quartz and salvage | balance pass |
+| Bosses | A scripted encounter takes the one enemy slot when you enter its radius (raids hold off inside it); leaving past the leash, docking, a tow or a jump makes it withdraw; it returns at the phase reached with shields full. The campaign cannot fail | — |
+| Surrender | Beaten crews (shields down, disabled or under 25% hull) take terms for credits from content: −4 standing (capture −10), no bounty; bosses only in their last phase | balance pass |
+| Wreck recovery | Towing and stripping are alternatives; a towed wreck leaves the world. 3.2's tow route counts a wreck towed early | — |
+| Licences | Content `requires` on buildings and recipes; the smelter and chemical plant need nickel and volatile ice, which arrive with Kepler and Pale (masterplan order) | M4-09 |
+| Chapter 3 mappings | "Trade rules": a flag and an authored rules card; "salvager or weapon upgrade plan": a Sifter hull or two pulse lasers (no blueprints exist; values differ: owner decision); "recovered hull or credit equivalent": the hull taken is the reward; Meridian fragments: three salvaged seals; Kepler: a flag only; nothing gates medium hulls | blueprints, Kepler |
+| Dialogue payouts | A node pays out once, ever; a choice that pays or charges sits in a single-choice confirmation node | — |
+| Characters | Sorrel Vane (Nimbri registrar), Vess Nine (Varkuun broker), Captain Kade (Red Wake; keeps his word, prices everything) | owner story review |

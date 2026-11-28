@@ -2,6 +2,18 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.22.0 — Chapter 3: Beyond the Rim, and the Drift (unreleased)
+
+- **The Drift**, a third system past Cinder: the Freeport (a Compact station welded from other people's ships), the Broken Armada (a graveyard of derelicts) and the Glass Shoal (quartz and carbon). New rocks, skies, a station and the "Driftwood Stars" theme.
+- **Chapter 3**: **Freeport Passage** (Sorrel Vane: run a profitable cargo between hubs, then register with the Compact or take Vess Nine's terms), **A Ship Without a Captain** (Mara: board a damaged Jackal, take its surrender, or tow a vacant wreck home), **Broken Armada** (recover the seals, then deal with Captain Kade: fight his Breaker, pay his share, or slip past in the dark). The smelter and chemical licences, and Kade's promise of something bigger.
+- Trade: the Trade tab remembers prices you have seen, shows the best run you know and the profit on a full hold; stations may charge brokerage, which registration lowers.
+- Pirates can surrender: pay their price (TERMS) and the hull is yours with a smaller standing cost than boarding.
+- Vacant wrecks can be towed home whole (TOW).
+- Named boss fights with telegraphed phases, regroup checkpoints and a retreat that never fails the campaign.
+- Licensed buildings and recipes (smelter, chemical plant) shown locked with the reason until licensed.
+- Fixed: a save made in the middle of a trade objective could not be loaded.
+- Saves move to schema 13 (remembered prices, scripted encounters, boss phases); older saves migrate.
+
 ## 0.21.0 — Chapter 2: Let the Machines Work (unreleased)
 
 - Chapter 2: **More Than One Pair of Hands** (Ivo: a granted drone bay, two Union drones, the first automated delivery), **The Ember Run** (Cinder: Tikk-of-Two at the Foundry Exchange; rescue Dory Kask with coolant or take her ore; deliver 80 copper or run the recon route through the vents) and **Second Seat** (Mara: a second hull by broker, capture or a lease; a captain; a remote mining job).
