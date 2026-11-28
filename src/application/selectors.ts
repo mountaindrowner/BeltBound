@@ -240,7 +240,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
           ? 'CHARGING'
           : patrolling
             ? now === 'fleeing' ? 'Patrol: moving on' : hailOf(def, state)?.warning === true ? 'Patrol: closing to warn you' : 'Patrol: closing to check your transponder'
-            : { closing: 'Closing in', charging: 'Charging guns', firing: `Shooting at ${victim(enemy.aim)}`, repositioning: 'Repositioning', fleeing: enemy.encounter !== null ? 'Returning to its post' : 'Fleeing', regrouping: 'Regrouping' }[now];
+            : { closing: 'Closing in', charging: 'Charging guns', firing: `Shooting at ${victim(enemy.aim)}`, repositioning: 'Repositioning', fleeing: enemy.encounter !== null ? 'Returning to its post' : def.wildlife !== null ? 'Going home' : 'Fleeing', regrouping: 'Regrouping', resting: def.wildlife !== null ? 'At rest' : 'Holding still' }[now];
     // A boss with limbs or a calm route (the Glassmother) keeps both in view on its note line, and its chime cues the nodules.
     const parts = wing ? null : partsNote(content, state, def, enemy);
     const telegraph = !disabled && now === 'charging' && phase !== null ? (parts !== null ? partsTelegraph(content, state, phase.telegraph, enemy) : phase.telegraph) : null;
@@ -252,7 +252,10 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const role = !wing ? '' : enemy.group!.startsWith('escort:') ? 'Escort · ' : enemy.aim?.startsWith('ally.') ? 'Raiding the convoy · ' : enemy.aim?.startsWith('structure.') ? 'Attacking the zone · ' : enemy.group!.startsWith('run:') ? 'Interceptor · ' : '';
     // Chapter 6: a wild creature's mood, a limb or a beacon of a boss, a vault sentry (src/application/chapter6-views.ts).
     const nacre = wing ? (faunaLine(content, state, enemy) ?? partLine(content, state, enemy)) : null;
-    const detail = `${role}${nacre !== null ? `${nacre} · ` : ''}${boss ? `${boss.phaseName} (${boss.phase}/${boss.phases}) · ` : ''}Hull ${Math.ceil(enemy.hull / 1000)}/${def.hull} · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}${meter}${outage} · ${intent}`;
+    // A creature's mood line already says what it is doing; a shieldless body does not list an empty shield.
+    const shieldText = def.shield > 0 ? ` · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}` : '';
+    const doing = nacre !== null && def.wildlife !== null && !disabled ? '' : ` · ${intent}`;
+    const detail = `${role}${nacre !== null ? `${nacre} · ` : ''}${boss ? `${boss.phaseName} (${boss.phase}/${boss.phases}) · ` : ''}Hull ${Math.ceil(enemy.hull / 1000)}/${def.hull}${def.creature || def.construct ? shieldText : ` · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}`}${meter}${outage}${doing}`;
     // Every fitted gun fires on its own range: say how many reach it.
     const reaching = weaponsInRange(stats, d).length;
     const inRange = reaching > 0;

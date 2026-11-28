@@ -56,11 +56,13 @@ const LEAVE_DISTANCE = 460;
 export const DISABLE_TICKS = 20 * SIM_HZ;
 const TOW_FEE_CAP = 300;
 
-export type Intent = 'closing' | 'charging' | 'firing' | 'repositioning' | 'fleeing' | 'regrouping';
+export type Intent = 'closing' | 'charging' | 'firing' | 'repositioning' | 'fleeing' | 'regrouping' | 'resting';
 
 /** What it is doing now. Pass its definition for a boss's own rhythm, and the tick to see a regroup. */
 export function enemyIntent(enemy: EnemyState, def?: EnemyDef, tick?: number): Intent {
   if (enemy.mode === 'flee') return 'fleeing';
+  // A wild creature at its nest, a limb, a beacon, a sentry with nothing in range (M4-17b).
+  if (enemy.mode === 'idle') return 'resting';
   if (tick !== undefined && isRegrouping(enemy, tick)) return 'regrouping';
   if (enemy.mode === 'approach') return 'closing';
   const rhythm = enemyRhythm(def, enemy);
