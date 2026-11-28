@@ -1306,6 +1306,7 @@ export function selectCodex(content: Content, state: GameState): CodexLanguage[]
 
 function objectiveLine(content: Content, state: GameState, mission: string, o: ObjectiveDef): string {
   const st = objectiveStatus(content, state, state.missions.active[mission]!, o);
+  if (o.kind === 'trade' && st.need !== null) return `${o.text} (${(st.have ?? 0).toLocaleString('en-US')}/${st.need.toLocaleString('en-US')} Cr)`;
   return st.need !== null && st.need > 1 ? `${o.text} (${st.have}/${st.need})` : o.text;
 }
 

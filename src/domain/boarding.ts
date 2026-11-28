@@ -82,7 +82,7 @@ export function boardingBlockerText(blocker: BoardingBlocker): string {
     case 'already-boarding': return 'Boarding team already aboard';
     case 'docked': return 'Undock first';
     case 'no-hostile': return 'Select a hostile ship first';
-    case 'no-pod': return 'Fit a boarding pod at Dock Nine';
+    case 'no-pod': return 'Fit a boarding pod (Dock Nine and the Freeport sell them)';
     case 'protected': return 'Not while it still fights in earnest: wear it down to its last stand';
     case 'shields-up': return 'Knock its shields down first';
     case 'out-of-range': return `Close to ${BOARD_RANGE} to attach the pod`;

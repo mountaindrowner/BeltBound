@@ -2,24 +2,520 @@
   "id": "dialogue.sorrel.harbourmaster",
   "start": "hail",
   "repeat": "again",
+  "entries": [
+    {
+      "flag": "kepler.filed",
+      "node": "kepler-after"
+    },
+    {
+      "flag": "credentials.debrief",
+      "node": "kepler-debrief"
+    },
+    {
+      "flag": "credentials.offered",
+      "node": "credentials-wait"
+    },
+    {
+      "flag": "passage.paid",
+      "node": "after"
+    },
+    {
+      "flag": "passage.debrief",
+      "node": "debrief"
+    },
+    {
+      "flag": "freeport.registered",
+      "node": "registered"
+    },
+    {
+      "flag": "vess.deal",
+      "node": "unpapered"
+    },
+    {
+      "flag": "sorrel.met",
+      "node": "again"
+    }
+  ],
   "nodes": {
     "hail": {
       "speaker": "Sorrel Vane",
-      "text": "Harbour office, Sorrel Vane. You came in on the Cinder lane, burned one cell, and tied up without scraping anybody. That puts you ahead of most of today. The Freeport has two ways in. Register with the Compact: papers, a fee, a record that says who you are. Or go the freeport way: no papers, no questions, and no one here who will vouch for you.",
+      "text": "Harbour office. Sorrel Vane, registrar for the Freeport Compact. You came in on the Cinder lane, burned one cell and tied up without scraping anybody, which puts you ahead of most of today. Forgive the crest. It stands up when someone new arrives. It is not a greeting; it is a filing reflex.",
       "choices": [
-        { "id": "difference", "text": "What does registering buy me?", "next": "difference", "effects": [] },
-        { "id": "later", "text": "I'll think about it.", "next": null, "effects": [] }
+        {
+          "id": "rules",
+          "text": "How does the Freeport work?",
+          "next": "rules",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "sorrel.met"
+            }
+          ]
+        },
+        {
+          "id": "ways",
+          "text": "Mara Venn said something about papers.",
+          "next": "ways",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "sorrel.met"
+            }
+          ]
+        },
+        {
+          "id": "trade",
+          "text": "I'm just here to trade.",
+          "next": "trade",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "sorrel.met"
+            }
+          ]
+        }
+      ]
+    },
+    "rules": {
+      "speaker": "Sorrel Vane",
+      "text": "Anyone may dock. Anyone may trade. The brokers take six in the hundred on every trade, and the board shows it before you sign. Prices move with what a market holds: buy a hold and each unit costs a little more than the last. Carry what the next station lacks and you are a trader. Carry what it has and you are a delivery service.",
+      "choices": [
+        {
+          "id": "trade",
+          "text": "So what sells?",
+          "next": "trade",
+          "effects": []
+        },
+        {
+          "id": "ways",
+          "text": "And the papers?",
+          "next": "ways",
+          "effects": []
+        }
+      ]
+    },
+    "trade": {
+      "speaker": "Sorrel Vane",
+      "text": "Carbon, quartz and salvage plate are cheap here; the Armada keeps giving them up. Cinder and Dock Nine pay well for all three. The Trade tab remembers every station you have seen and works out a hold's run. The Compact pays a bounty to captains who prove a lane pays: turn six hundred credits on Freeport goods and I will record it.",
+      "choices": [
+        {
+          "id": "ways",
+          "text": "And the papers Mara mentioned?",
+          "next": "ways",
+          "effects": []
+        },
+        {
+          "id": "bye",
+          "text": "Six hundred. Noted.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "ways": {
+      "speaker": "Sorrel Vane",
+      "text": "Two ways in. Register with the Compact: three hundred credits, your name in my ledger, and the brokers' cut falls from six in the hundred to two. Or the freeport way: no papers, no fee, full brokerage, and nobody to vouch for you. Vess Nine deals with the unpapered: the large one by the scrap barge, gentler than she looks.",
+      "choices": [
+        {
+          "id": "register",
+          "text": "Register me. (300 Cr)",
+          "next": "sign",
+          "effects": [],
+          "requires": [
+            {
+              "type": "credits",
+              "amount": 300
+            },
+            {
+              "type": "standing",
+              "faction": "faction.freeport-compact",
+              "min": -59,
+              "text": "The Compact registers no one it is hostile to: make amends at the Freeport first"
+            }
+          ]
+        },
+        {
+          "id": "why",
+          "text": "What does a name in your ledger buy me?",
+          "next": "difference",
+          "effects": []
+        },
+        {
+          "id": "vess",
+          "text": "I'll hear Vess out first.",
+          "next": null,
+          "effects": []
+        }
       ]
     },
     "difference": {
       "speaker": "Sorrel Vane",
-      "text": "A name in my ledger. When a Union patrol asks whose ship that is, I can answer. When nobody asks, it buys you nothing at all, and I will still charge for it. The office is open until the lamps go out, and the lamps do not go out.",
-      "choices": [{ "id": "bye", "text": "Noted, harbourmaster.", "next": null, "effects": [] }]
+      "text": "When a Union patrol asks whose ship that is, I can answer. When a broker asks whether you are good for it, I can answer. When nobody asks, it buys you nothing at all, and I will still have charged for it. The office is open until the lamps go out, and the lamps do not go out.",
+      "choices": [
+        {
+          "id": "register",
+          "text": "Then register me. (300 Cr)",
+          "next": "sign",
+          "effects": [],
+          "requires": [
+            {
+              "type": "credits",
+              "amount": 300
+            },
+            {
+              "type": "standing",
+              "faction": "faction.freeport-compact",
+              "min": -59,
+              "text": "The Compact registers no one it is hostile to: make amends at the Freeport first"
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "text": "Not today.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "registered-now": {
+      "speaker": "Sorrel Vane",
+      "text": "Filed. Stamped. The stamp is insured, which is a separate form, which I have also filed. Welcome to the ledger, Kestrel. The brokers will see it before you finish docking: two in the hundred from now on. Now go and make some money, so that I have something interesting to record.",
+      "choices": [
+        {
+          "id": "bye",
+          "text": "Thank you, harbourmaster.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "registered": {
+      "speaker": "Sorrel Vane",
+      "text": "Registered and trading, I hope. The ledger shows two in the hundred on your trades now. When it also shows six hundred credits of profit on Freeport goods, come and see me.",
+      "choices": [
+        {
+          "id": "bye",
+          "text": "Working on it.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "unpapered": {
+      "speaker": "Sorrel Vane",
+      "text": "You went to Vess. That is your right, and it is in my ledger too; the ledger keeps a column for people who are not in it. If you change your mind, the fee is still three hundred and the lamps are still lit.",
+      "choices": [
+        {
+          "id": "register",
+          "text": "Register me after all. (300 Cr)",
+          "next": "sign",
+          "effects": [],
+          "requires": [
+            {
+              "type": "credits",
+              "amount": 300
+            },
+            {
+              "type": "standing",
+              "faction": "faction.freeport-compact",
+              "min": -59,
+              "text": "The Compact registers no one it is hostile to: make amends at the Freeport first"
+            }
+          ]
+        },
+        {
+          "id": "bye",
+          "text": "Not yet.",
+          "next": null,
+          "effects": []
+        }
+      ]
     },
     "again": {
       "speaker": "Sorrel Vane",
-      "text": "Still deciding? The ledger is patient. I am mostly patient.",
-      "choices": [{ "id": "bye", "text": "Still deciding.", "next": null, "effects": [] }]
+      "text": "Still deciding? Register with me for two in the hundred, or see Vess Nine for the freeport way. The ledger is patient. I am mostly patient.",
+      "choices": [
+        {
+          "id": "register",
+          "text": "Register me. (300 Cr)",
+          "next": "sign",
+          "effects": [],
+          "requires": [
+            {
+              "type": "credits",
+              "amount": 300
+            },
+            {
+              "type": "standing",
+              "faction": "faction.freeport-compact",
+              "min": -59,
+              "text": "The Compact registers no one it is hostile to: make amends at the Freeport first"
+            }
+          ]
+        },
+        {
+          "id": "rules",
+          "text": "Remind me how the trading works.",
+          "next": "rules",
+          "effects": []
+        },
+        {
+          "id": "vess",
+          "text": "Where is Vess?",
+          "next": "vess-where",
+          "effects": []
+        },
+        {
+          "id": "bye",
+          "text": "Still deciding.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "vess-where": {
+      "speaker": "Sorrel Vane",
+      "text": "By the scrap barge, east of the dock. You cannot miss her. People try.",
+      "choices": [
+        {
+          "id": "bye",
+          "text": "Thanks.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "debrief": {
+      "speaker": "Sorrel Vane",
+      "text": "Your trades reached my ledger before you did. A profit, a decision and no scraped paint: the Compact's passage bounty is four thousand credits, and the harbour owes you four fuel cells for proving the lane pays. Where would you like the cells?",
+      "choices": [
+        {
+          "id": "hold",
+          "text": "In my hold.",
+          "next": "rules-card",
+          "effects": [
+            {
+              "type": "giveCargo",
+              "resource": "resource.fuel-cell",
+              "units": 4
+            },
+            {
+              "type": "flag",
+              "key": "passage.paid"
+            }
+          ],
+          "requires": [
+            {
+              "type": "space",
+              "units": 4
+            }
+          ]
+        },
+        {
+          "id": "rock",
+          "text": "Ship them to my rock's storage.",
+          "next": "rules-card",
+          "effects": [
+            {
+              "type": "giveStorage",
+              "resource": "resource.fuel-cell",
+              "units": 4
+            },
+            {
+              "type": "flag",
+              "key": "passage.paid"
+            }
+          ]
+        }
+      ]
+    },
+    "rules-card": {
+      "speaker": "Sorrel Vane",
+      "text": "Done. And here are the Compact's trade rules, which every new captain receives and nobody reads. One: the brokers' cut is shown before you sign. Two: a market remembers what you sold it. Three: the best price is always somewhere you are not. Four: there is no rule four, but people feel better with four.",
+      "choices": [
+        {
+          "id": "read",
+          "text": "I'll read them. Probably.",
+          "next": null,
+          "effects": []
+        },
+        {
+          "id": "four",
+          "text": "I like rule four.",
+          "next": "four",
+          "effects": []
+        }
+      ]
+    },
+    "four": {
+      "speaker": "Sorrel Vane",
+      "text": "Everyone does. I wrote it. Fly safe, captain; dead captains are very bad for the paperwork.",
+      "choices": [
+        {
+          "id": "bye",
+          "text": "I'll keep the paperwork tidy.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "after": {
+      "speaker": "Sorrel Vane",
+      "text": "Captain. The ledger is quiet today, which I like. The Armada is never quiet. If you go out there, come back.",
+      "choices": [
+        {
+          "id": "bye",
+          "text": "I always do.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "credentials-wait": {
+      "speaker": "Sorrel Vane",
+      "text": "Three seals: the picket Long Division, the carrier Quiet Arithmetic and the factory ark Bountiful Remainder. Then the Ninth Hour, then my office. The charter is patient. Kade is not.",
+      "choices": [
+        {
+          "id": "bye",
+          "text": "On it.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "kepler-debrief": {
+      "speaker": "Sorrel Vane",
+      "text": "The Ninth Hour sent its credentials and the Freeport's mast caught every bar: the Helix Gate's handshake, forty years late, filed by me, personally, with the good stamp. Kepler's lane is the Compact's to keep open now. The bounty is five thousand credits, with smelter and chemical licences. And Vess insists you take something from her yard.",
+      "choices": [
+        {
+          "id": "choose",
+          "text": "What's in Vess's yard?",
+          "next": "yard",
+          "effects": []
+        },
+        {
+          "id": "licences",
+          "text": "What do the licences let me do?",
+          "next": "licences",
+          "effects": []
+        }
+      ]
+    },
+    "licences": {
+      "speaker": "Sorrel Vane",
+      "text": "A smelter and a chemical plant at your rock: alloy plate from nickel and ferrite plate, fuel cells from coolant and volatile ice. Nickel comes out of Kepler and the ice from further still, so the licences will wait for you. The Compact issues them for a fee, which the Compact has just waived, which has never happened before. I will be writing about it.",
+      "choices": [
+        {
+          "id": "choose",
+          "text": "And Vess's yard?",
+          "next": "yard",
+          "effects": []
+        }
+      ]
+    },
+    "kepler-close": {
+      "speaker": "Sorrel Vane",
+      "text": "Filed. The gate will take time to wake; gates are like registrars before lunch. When it does, Kepler is Helix space, and Helix loves a form. You will do well there. You already know how to fill one in.",
+      "choices": [
+        {
+          "id": "bye",
+          "text": "Thank you, Sorrel.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "kepler-after": {
+      "speaker": "Sorrel Vane",
+      "text": "The Helix Gate is still asleep, but it is ours now, on paper, which is where everything important starts.",
+      "choices": [
+        {
+          "id": "bye",
+          "text": "Sleep well, gate.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "sign": {
+      "speaker": "Sorrel Vane",
+      "text": "Three hundred credits. Sign here, and here, and where the crest is pointing. The ledger does the rest.",
+      "choices": [
+        {
+          "id": "sign",
+          "text": "Sign. (300 Cr)",
+          "next": "registered-now",
+          "effects": [
+            {
+              "type": "pay",
+              "amount": 300
+            },
+            {
+              "type": "flag",
+              "key": "freeport.registered"
+            },
+            {
+              "type": "reputation",
+              "faction": "faction.freeport-compact",
+              "amount": 5
+            }
+          ],
+          "requires": [
+            {
+              "type": "credits",
+              "amount": 300
+            },
+            {
+              "type": "standing",
+              "faction": "faction.freeport-compact",
+              "min": -59,
+              "text": "The Compact registers no one it is hostile to: make amends at the Freeport first"
+            }
+          ]
+        }
+      ]
+    },
+    "yard": {
+      "speaker": "Sorrel Vane",
+      "text": "Two things she will part with. A Sifter, the Ragline salvager with the side crane, which she swears has never been in a fight. Or a pair of pulse lasers, which she swears have. She would like you to choose quickly; she has a seedling that needs repotting.",
+      "choices": [
+        {
+          "id": "sifter",
+          "text": "The Sifter salvager.",
+          "next": "kepler-close",
+          "effects": [
+            {
+              "type": "grantHull",
+              "hull": "hull.ragline.sifter",
+              "station": "station.drift.freeport"
+            },
+            {
+              "type": "flag",
+              "key": "kepler.filed"
+            }
+          ]
+        },
+        {
+          "id": "guns",
+          "text": "The pair of pulse lasers.",
+          "next": "kepler-close",
+          "effects": [
+            {
+              "type": "giveModule",
+              "module": "module.weapon.pulse-laser-mk1"
+            },
+            {
+              "type": "giveModule",
+              "module": "module.weapon.pulse-laser-mk1"
+            },
+            {
+              "type": "flag",
+              "key": "kepler.filed"
+            }
+          ]
+        }
+      ]
     }
   }
 }

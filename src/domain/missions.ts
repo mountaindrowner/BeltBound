@@ -4,7 +4,7 @@ import type { ChoiceRequirement, Content, DialogueDef, Effect, MissionDef, Missi
 import { droneCapacity } from './drones.ts';
 import { armEncounter, outcomeFlag, ownsHull, parkHull, standDown } from './encounters.ts';
 import { learnPhrase } from './language.ts';
-import { changeReputation } from './reputation.ts';
+import { changeReputation, standingWith } from './reputation.ts';
 import { cargoUsed, MAX_CREDITS, type GameEvent, type GameState, type MissionProgress } from './state.ts';
 import { shipStats } from './stats.ts';
 import { SIM_HZ } from './clock.ts';
@@ -175,6 +175,7 @@ export function choiceBlocker(content: Content, state: GameState, requires: read
       if (free < r.units) return `Needs ${r.units} free cargo space (${free} free)`;
     }
     if (r.type === 'berth' && state.hangar.length + 1 >= MAX_SHIPS) return `Your hangar is full: you can own up to ${MAX_SHIPS} ships`;
+    if (r.type === 'standing' && standingWith(state, r.faction) < r.min) return r.text;
   }
   return null;
 }

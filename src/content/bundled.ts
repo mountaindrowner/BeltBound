@@ -23,6 +23,19 @@ import maraShipment from '../../content/dialogues/mara-first-shipment.json' with
 import sorrelHarbour from '../../content/dialogues/sorrel-harbourmaster.json' with { type: 'json' };
 import vessBroker from '../../content/dialogues/vess-salvage-broker.json' with { type: 'json' };
 import kadeArmada from '../../content/dialogues/kade-armada.json' with { type: 'json' };
+import maraDriftLane from '../../content/dialogues/mara-drift-lane.json' with { type: 'json' };
+import sorrelBooks from '../../content/dialogues/sorrel-books.json' with { type: 'json' };
+import maraDriftHail from '../../content/dialogues/mara-drift-hail.json' with { type: 'json' };
+import maraNoCaptain from '../../content/dialogues/mara-no-captain.json' with { type: 'json' };
+import maraPrize from '../../content/dialogues/mara-prize.json' with { type: 'json' };
+import kadeFirstCall from '../../content/dialogues/kade-first-call.json' with { type: 'json' };
+import sorrelCredentials from '../../content/dialogues/sorrel-credentials.json' with { type: 'json' };
+import kadeShareCall from '../../content/dialogues/kade-share-call.json' with { type: 'json' };
+import kadeAfterBreaker from '../../content/dialogues/kade-after-breaker.json' with { type: 'json' };
+import kadeBypassed from '../../content/dialogues/kade-bypassed.json' with { type: 'json' };
+import pipHandshake from '../../content/dialogues/pip-handshake.json' with { type: 'json' };
+import sorrelHandshake from '../../content/dialogues/sorrel-handshake.json' with { type: 'json' };
+import pipLicences from '../../content/dialogues/pip-licences.json' with { type: 'json' };
 import missions from '../../content/missions.json' with { type: 'json' };
 import supplies from '../../content/supplies.json' with { type: 'json' };
 import hulls from '../../content/hulls.json' with { type: 'json' };
@@ -37,6 +50,6 @@ import { loadContent } from './load.ts';
 /** The content shipped inside the app bundle, validated on first use. */
 let cached: Content | null = null;
 export function bundledContent(): Content {
-  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk, pipNext, maraHail, maraJob, ivoHollow, ivoRegistered, ivoDroneBay, ivoDronesWorking, brrkEmber, tikkEmber, doryStranded, maraSeat, maraShipment, sorrelHarbour, vessBroker, kadeArmada], buildings, recipes, drones, enemies, contracts, factions, fleet, languages, systems, tutorial, missions, supplies, newGame });
+  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk, pipNext, maraHail, maraJob, ivoHollow, ivoRegistered, ivoDroneBay, ivoDronesWorking, brrkEmber, tikkEmber, doryStranded, maraSeat, maraShipment, sorrelHarbour, vessBroker, kadeArmada, maraDriftLane, sorrelBooks, maraDriftHail, maraNoCaptain, maraPrize, kadeFirstCall, sorrelCredentials, kadeShareCall, kadeAfterBreaker, kadeBypassed, pipHandshake, sorrelHandshake, pipLicences], buildings, recipes, drones, enemies, contracts, factions, fleet, languages, systems, tutorial, missions, supplies, newGame });
   return cached;
 }

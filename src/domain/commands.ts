@@ -419,7 +419,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         const enemy = state.encounter.enemy;
         if (!enemy || state.target !== enemy.id) return fail('no-hostile', 'select a hostile ship first');
         if (state.dockedAt !== null) return fail('docked', 'undock first');
-        if (shipStats(content, state).weapon === null) return fail('no-weapon', 'fit a weapon at Dock Nine first');
+        if (shipStats(content, state).weapon === null) return fail('no-weapon', 'fit a weapon at a station workshop first');
       }
       return done({ ...state, combat: { ...state.combat, firing: command.firing } }, { type: 'FiringChanged', firing: command.firing });
     }
@@ -821,7 +821,7 @@ export function miningBlockerText(blocker: NonNullable<ReturnType<typeof miningB
     case 'no-tool': return 'No mining tool fitted';
     case 'depleted': return 'This rock is mined out';
     case 'out-of-range': return 'Fly closer';
-    case 'cargo-full': return 'Cargo full — sell at Dock Nine';
+    case 'cargo-full': return 'Cargo full — sell at a station';
   }
 }
 

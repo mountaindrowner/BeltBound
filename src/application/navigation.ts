@@ -1,7 +1,7 @@
 import type { Content, SectorDef } from '../domain/content-types.ts';
 import type { GameState } from '../domain/state.ts';
 import { gateRoute, presentLandmarks, rocksIn, sectorOfSite, visibleContacts } from '../domain/world.ts';
-import { objectiveStatus } from '../domain/missions.ts';
+import { leadingRoute, objectiveStatus } from '../domain/missions.ts';
 
 export { gateRoute };
 
@@ -177,8 +177,13 @@ export function missionMarkers(content: Content, state: GameState, sectorId = st
   // The player's own rock when it is in this sector, else the sector's first claim site (for claiming one).
   const site = (state.colony !== null ? sector.claimSites.find((c) => c.id === state.colony!.site) : undefined) ?? (state.colony === null ? sector.claimSites[0] : undefined);
   const stationsHere = (ids: readonly string[]) => sector.stations.filter((st) => ids.includes(st.id));
-  for (const o of def.stages[progress.stage]!.objectives) {
+  const stage = def.stages[progress.stage]!;
+  // Once a route is under way, only its objectives (and the shared ones) are marked; before that, every route's are.
+  const started = stage.objectives.some((o) => o.route !== null && objectiveStatus(content, state, progress, o).done);
+  const lead = started ? leadingRoute(content, state, progress, stage) : null;
+  for (const o of stage.objectives) {
     if (objectiveStatus(content, state, progress, o).done) continue;
+    if (lead !== null && o.route !== null && o.route !== lead.id) continue;
     if (o.kind === 'reach' && o.sector === sectorId) out.push({ x: o.x, y: o.y, label: o.text, kind: 'waypoint' });
     if (o.kind === 'salvage') {
       const l = sector.landmarks.find((x) => x.id === o.landmark);
@@ -190,6 +195,27 @@ export function missionMarkers(content: Content, state: GameState, sectorId = st
     if (o.kind === 'ships') for (const st of sector.stations.filter((x) => x.hangar.length > 0)) out.push({ x: st.x, y: st.y, label: o.text, kind: 'site' });
     // Captains and jobs are given where the parked ships are.
     if (o.kind === 'captains' || o.kind === 'fleetJob' || (o.kind === 'delivery' && o.by === 'fleet')) for (const st of stationsHere(state.hangar.map((sh) => sh.station))) out.push({ x: st.x, y: st.y, label: o.text, kind: 'site' });
+    // A conversation: the contact who settles it. A flag named for a landmark (scanned, recovered, salvaged): that landmark.
+    if (o.kind === 'flag') {
+      const contact = o.at === null ? undefined : visibleContacts(sector, state).find((c) => c.id === o.at);
+      if (contact) out.push({ x: contact.x, y: contact.y, label: o.text, kind: 'site' });
+      const named = /^(scanned|recovered|salvaged)\.(.+)$/.exec(o.key);
+      const l = named ? presentLandmarks(sector, state).find((x) => x.id === named[2]) : undefined;
+      if (l) out.push({ x: l.x, y: l.y, label: o.text, kind: 'site' });
+    }
+    // Market work: the station named, or for a trade the station to buy at, then (with goods bought) the others that take them.
+    if ((o.kind === 'dock' || o.kind === 'buy' || o.kind === 'sell') && o.station !== null) for (const st of stationsHere([o.station])) out.push({ x: st.x, y: st.y, label: o.text, kind: 'site' });
+    if (o.kind === 'trade') {
+      const held = Object.keys(progress.counts).filter((k) => k.startsWith(`${o.id}.units.`) && (progress.counts[k] ?? 0) > 0).map((k) => k.slice(`${o.id}.units.`.length));
+      const stations = held.length === 0 ? sector.stations.filter((st) => o.from === null || st.id === o.from) : sector.stations.filter((st) => st.id !== o.from && (o.to === null || st.id === o.to) && held.some((r) => st.market[r]));
+      for (const st of stations) out.push({ x: st.x, y: st.y, label: o.text, kind: 'site' });
+    }
+    // A scripted fight: its post. A hull to take: the posts of armed ships that would yield it, and wrecks that can be towed whole.
+    if (o.kind === 'encounter') for (const post of state.encounter.scripted.filter((e) => e.id === o.encounter && e.sector === sectorId)) out.push({ x: post.x, y: post.y, label: o.text, kind: 'site' });
+    if (o.kind === 'acquire') {
+      if (o.via !== 'recover') for (const post of state.encounter.scripted.filter((e) => e.sector === sectorId && (o.hull === null || content.enemies.get(e.enemy)?.captureHull === o.hull))) out.push({ x: post.x, y: post.y, label: o.text, kind: 'site' });
+      if (o.via === null || o.via === 'recover') for (const l of presentLandmarks(sector, state).filter((x) => x.recover !== null && (o.hull === null || x.recover.hull === o.hull) && !state.flags[`salvaged.${x.id}`])) out.push({ x: l.x, y: l.y, label: o.text, kind: 'site' });
+    }
   }
   return out;
 }

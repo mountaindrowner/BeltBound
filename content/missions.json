@@ -296,6 +296,180 @@
         { "type": "transmission", "dialogue": "dialogue.mara.first-shipment" }
       ],
       "rewardText": "2,500 Cr, and the Drift lane opens"
+    },
+    {
+      "id": "mission.ch3.freeport-passage",
+      "chapter": 3,
+      "code": "3.1",
+      "title": "Freeport Passage",
+      "giver": "Sorrel Vane",
+      "summary": "The Drift lane is lit. Jump to the Freeport, meet its harbourmaster, prove the lane pays by selling Freeport goods at a profit in another hub, and choose how you live there: registered with the Freeport Compact, or the freeport way with no papers at all.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch2.second-seat"], "flags": ["unlock.drift"] },
+      "minutes": [25, 45],
+      "startEffects": [
+        { "type": "flag", "key": "freeport.harbourmaster" },
+        { "type": "flag", "key": "freeport.broker" },
+        { "type": "transmission", "dialogue": "dialogue.mara.drift-lane" }
+      ],
+      "stages": [
+        {
+          "id": "passage",
+          "text": "Make the Drift passage and prove that it pays",
+          "routes": [
+            { "id": "papers", "text": "Register with the Compact", "effects": [] },
+            { "id": "freeport", "text": "Go the freeport way", "effects": [] }
+          ],
+          "objectives": [
+            { "id": "dock-freeport", "kind": "dock", "station": "station.drift.freeport", "text": "Dock at the Freeport, one lane jump past the Slag Fields (1 fuel cell)" },
+            { "id": "meet-sorrel", "kind": "flag", "key": "sorrel.met", "at": "contact.sorrel-vane", "text": "Talk to Sorrel Vane, the harbourmaster, outside the dock" },
+            { "id": "trade-run", "kind": "trade", "resource": null, "from": "station.drift.freeport", "to": null, "profit": 600, "text": "Sell Freeport goods in another hub for 600 Cr profit" },
+            { "id": "papers", "kind": "flag", "key": "freeport.registered", "at": "contact.sorrel-vane", "route": "papers", "text": "Register with Sorrel Vane (300 Cr): brokerage falls from 6% to 2%" },
+            { "id": "unpapered", "kind": "flag", "key": "vess.deal", "at": "contact.vess-nine", "route": "freeport", "text": "Take Vess Nine's terms: her Armada charts and two boarding charges" }
+          ],
+          "effects": [
+            { "type": "flag", "key": "passage.debrief" },
+            { "type": "transmission", "dialogue": "dialogue.sorrel.books" }
+          ]
+        },
+        {
+          "id": "bounty",
+          "text": "Collect the passage bounty",
+          "objectives": [{ "id": "collect", "kind": "flag", "key": "passage.paid", "at": "contact.sorrel-vane", "text": "Collect the passage bounty from Sorrel Vane at the Freeport" }],
+          "effects": []
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 4000 },
+        { "type": "flag", "key": "rules.freeport-trade" }
+      ],
+      "rewardText": "4,000 Cr, four fuel cells and the Compact's trade rules"
+    },
+    {
+      "id": "mission.ch3.no-captain",
+      "chapter": 3,
+      "code": "3.2",
+      "title": "A Ship Without a Captain",
+      "giver": "Mara Venn",
+      "summary": "Mara has found a damaged Red Wake Jackal limping round the Glass Shoal, and she has a spare ion cannon. Take the Jackal by boarding it or by buying its crew's surrender, or tow its abandoned wingmate home without firing a shot.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch3.freeport-passage"], "flags": [] },
+      "minutes": [15, 35],
+      "startEffects": [
+        { "type": "flag", "key": "mara.drift" },
+        { "type": "transmission", "dialogue": "dialogue.mara.drift-hail" }
+      ],
+      "stages": [
+        {
+          "id": "loaner",
+          "text": "Meet Mara at the Freeport",
+          "objectives": [{ "id": "meet-mara", "kind": "flag", "key": "mara.loaner", "at": "contact.mara-drift", "text": "Find Mara Venn at the Freeport, west of the dock" }],
+          "effects": [
+            { "type": "giveModule", "module": "module.weapon.ion-cannon-mk1" },
+            { "type": "flag", "key": "seen.landmark.dazzle" },
+            { "type": "encounter", "id": "encounter.marked-jackal", "enemy": "enemy.red-wake.skirmisher", "sector": "sector.drift.glass-shoal", "x": -1500, "y": -600, "radius": 450, "hullPermille": 450 }
+          ]
+        },
+        {
+          "id": "jackal",
+          "text": "Take the Jackal",
+          "routes": [
+            { "id": "board", "text": "Board the Jackal", "effects": [{ "type": "flag", "key": "jackal.boarded" }] },
+            { "id": "terms", "text": "Take its surrender", "effects": [{ "type": "flag", "key": "jackal.terms" }] },
+            { "id": "tow", "text": "Tow the Dazzle instead", "effects": [{ "type": "flag", "key": "jackal.towed" }] }
+          ],
+          "objectives": [
+            { "id": "board", "kind": "acquire", "hull": "hull.ragline.jackal", "via": "capture", "count": 1, "route": "board", "text": "Disable the Jackal in the Glass Shoal and board it (boarding pod)" },
+            { "id": "terms", "kind": "acquire", "hull": "hull.ragline.jackal", "via": "surrender", "count": 1, "route": "terms", "text": "Beat the Jackal and pay its crew's terms (1,500 Cr)" },
+            { "id": "tow", "kind": "flag", "key": "recovered.landmark.dazzle", "route": "tow", "text": "Tow the vacant Jackal Dazzle from the Glass Shoal (250 Cr tug)" }
+          ],
+          "effects": [{ "type": "standDown", "encounter": "encounter.marked-jackal" }]
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 3000 },
+        { "type": "giveModule", "module": "module.utility.boarding-pod" },
+        { "type": "flag", "key": "jackal.done" },
+        { "type": "transmission", "dialogue": "dialogue.mara.prize" },
+        { "type": "transmission", "dialogue": "dialogue.kade.first-call" }
+      ],
+      "rewardText": "The Jackal, a 3,000 Cr prize bounty and a boarding pod; Mara's ion cannon is yours to keep"
+    },
+    {
+      "id": "mission.ch3.broken-armada",
+      "chapter": 3,
+      "code": "3.3",
+      "title": "Broken Armada",
+      "giver": "Sorrel Vane",
+      "summary": "The Kepler lane's credentials sleep aboard the Ninth Hour, a Meridian tender in the Broken Armada. Recover three officers' seals from the derelict fleet, settle Captain Kade's demand for a share by fight, by payment or by stealth, and wake the handshake.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch3.no-captain"], "flags": [] },
+      "minutes": [30, 55],
+      "startEffects": [
+        { "type": "flag", "key": "credentials.offered" },
+        { "type": "flag", "key": "armada.kade" },
+        { "type": "transmission", "dialogue": "dialogue.sorrel.credentials" }
+      ],
+      "stages": [
+        {
+          "id": "seals",
+          "text": "Recover the officers' seals (Meridian fragments)",
+          "objectives": [
+            { "id": "seal-picket", "kind": "salvage", "landmark": "landmark.long-division", "text": "Salvage the picket Long Division for its officer's seal" },
+            { "id": "seal-carrier", "kind": "salvage", "landmark": "landmark.quiet-arithmetic", "text": "Salvage the carrier Quiet Arithmetic for its officer's seal" },
+            { "id": "seal-ark", "kind": "salvage", "landmark": "landmark.bountiful-remainder", "text": "Salvage the factory ark Bountiful Remainder (needs 40 cargo space)" }
+          ],
+          "effects": [
+            { "type": "flag", "key": "credentials.seals" },
+            { "type": "transmission", "dialogue": "dialogue.kade.share-call" }
+          ]
+        },
+        {
+          "id": "share",
+          "text": "Settle Kade's share",
+          "routes": [
+            { "id": "fight", "text": "Fight Kade's Breaker", "effects": [{ "type": "flag", "key": "kade.beaten" }, { "type": "transmission", "dialogue": "dialogue.kade.after-breaker" }, { "type": "transmission", "dialogue": "dialogue.pip.handshake" }] },
+            { "id": "negotiate", "text": "Pay Kade's share", "effects": [{ "type": "transmission", "dialogue": "dialogue.pip.handshake" }] },
+            { "id": "bypass", "text": "Slip past on the scan route", "effects": [{ "type": "standDown", "encounter": "encounter.kade-breaker" }, { "type": "flag", "key": "kade.bypassed" }, { "type": "transmission", "dialogue": "dialogue.kade.bypassed" }] }
+          ],
+          "objectives": [
+            { "id": "refuse", "kind": "flag", "key": "kade.fight", "at": "contact.captain-kade", "route": "fight", "text": "Refuse Kade his share, to his face, in the graveyard core" },
+            { "id": "breaker", "kind": "encounter", "encounter": "encounter.kade-breaker", "outcome": "won", "route": "fight", "text": "Beat Kade's Breaker in the graveyard core" },
+            { "id": "share", "kind": "flag", "key": "kade.paid", "at": "contact.captain-kade", "route": "negotiate", "text": "Pay Kade his share: 40 carbon or credits (talk to him in the core)" },
+            { "id": "shadow-carrier", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 2500, "y": 1000, "radius": 140, "route": "bypass", "text": "Dark lane: the shadow of the carrier Quiet Arithmetic" },
+            { "id": "shadow-tollkeeper", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 2850, "y": -300, "radius": 140, "route": "bypass", "text": "Dark lane: past the Last Tollkeeper, along the east edge" },
+            { "id": "shadow-last", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 2450, "y": -1200, "radius": 140, "route": "bypass", "text": "Dark lane: the last shadow, in scanner reach of the Ninth Hour" },
+            { "id": "scan-dark", "kind": "flag", "key": "scanned.landmark.ninth-hour", "route": "bypass", "text": "Deep scan the Ninth Hour from the dark (within 1,500)" }
+          ],
+          "effects": []
+        },
+        {
+          "id": "handshake",
+          "text": "Wake the Ninth Hour",
+          "objectives": [{ "id": "handshake", "kind": "flag", "key": "scanned.landmark.ninth-hour", "text": "Deep scan the Ninth Hour with the seals aboard (within 1,500)" }],
+          "effects": [
+            { "type": "flag", "key": "credentials.debrief" },
+            { "type": "transmission", "dialogue": "dialogue.sorrel.handshake" }
+          ]
+        },
+        {
+          "id": "file",
+          "text": "File the credentials",
+          "objectives": [{ "id": "file", "kind": "flag", "key": "kepler.filed", "at": "contact.sorrel-vane", "text": "File the credentials with Sorrel Vane and choose from Vess's yard" }],
+          "effects": []
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 5000 },
+        { "type": "flag", "key": "licence.smelter" },
+        { "type": "flag", "key": "licence.chemical" },
+        { "type": "flag", "key": "unlock.kepler" },
+        { "type": "transmission", "dialogue": "dialogue.pip.licences" }
+      ],
+      "rewardText": "5,000 Cr, smelter and chemical licences, a Sifter salvager or two pulse lasers, and Kepler's credentials"
     }
   ]
 }

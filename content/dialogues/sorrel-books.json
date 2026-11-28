@@ -1,0 +1,17 @@
+{
+  "id": "dialogue.sorrel.books",
+  "start": "call",
+  "entries": [{ "flag": "freeport.registered", "node": "call-registered" }],
+  "nodes": {
+    "call": {
+      "speaker": "Sorrel Vane",
+      "text": "Harbour office, for the captain with no papers. The brokers' ledger says you turned six hundred credits on Freeport goods, full cut and all. The lane pays; I have written that down. Come by the office for the passage bounty.",
+      "choices": [{ "id": "ok", "text": "On my way, harbourmaster.", "next": null, "effects": [] }]
+    },
+    "call-registered": {
+      "speaker": "Sorrel Vane",
+      "text": "Harbour office, for my newest registered captain. The brokers' ledger says you turned six hundred credits on Freeport goods at two in the hundred. The lane pays; I have written that down, twice, because the first one was neat. Come by the office for the passage bounty.",
+      "choices": [{ "id": "ok", "text": "On my way, harbourmaster.", "next": null, "effects": [] }]
+    }
+  }
+}

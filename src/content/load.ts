@@ -227,11 +227,12 @@ const requirementSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('credits'), amount: z.number().int().min(1).max(1_000_000) }),
   z.strictObject({ type: z.literal('space'), units }),
   z.strictObject({ type: z.literal('berth') }),
+  z.strictObject({ type: z.literal('standing'), faction: id('faction'), min: z.number().int().min(-100).max(100), text: z.string().min(1).max(120) }),
 ]);
 const objectiveBase = { id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(90), optional: z.boolean().default(false), route: z.string().regex(/^[a-z0-9-]+$/).nullable().default(null) };
 const fewCount = z.number().int().min(1).max(24);
 const objectiveSchema = z.discriminatedUnion('kind', [
-  z.strictObject({ ...objectiveBase, kind: z.literal('flag'), key: flagKey }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('flag'), key: flagKey, at: id('contact').nullable().default(null) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('sell'), resource: id('resource').nullable(), units, station: id('station').nullable().default(null) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('buy'), resource: id('resource').nullable(), units, station: id('station').nullable().default(null) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('trade'), resource: id('resource').nullable(), from: id('station').nullable().default(null), to: id('station').nullable().default(null), profit: z.number().int().min(1).max(1_000_000) }),
@@ -553,6 +554,7 @@ export function loadContent(raw: RawContent): Content {
   const encounterDefs = new Map<string, Effect & { type: 'encounter' }>();
   const stoodDown: { where: string; id: string }[] = [];
   const stationIds = new Set(allStationDefs.map((x) => x.id));
+  const contactIds = new Set([...sectors.values()].flatMap((x) => x.contacts.map((c) => c.id)));
   const checkEffects = (where: string, effects: readonly Effect[]): void => {
     for (const e of effects) {
       if (e.type === 'startMission' && !missions.has(e.mission)) errors.push(`${where}: starts unknown ${e.mission}`);
@@ -599,6 +601,7 @@ export function loadContent(raw: RawContent): Content {
       for (const c of node.choices) {
         checkEffects(`${d.id}/${nodeId}/${c.id}`, c.effects);
         for (const r of c.requires) if (r.type === 'cargo' && !resources.has(r.resource)) errors.push(`${d.id}/${nodeId}/${c.id}: requires unknown ${r.resource}`);
+        for (const r of c.requires) if (r.type === 'standing' && !factions.has(r.faction)) errors.push(`${d.id}/${nodeId}/${c.id}: requires standing with unknown ${r.faction}`);
         // A delivery must check the goods before taking them.
         for (const e of c.effects) if (e.type === 'takeCargo' && !c.requires.some((r) => r.type === 'cargo' && r.resource === e.resource && r.units >= e.units)) errors.push(`${d.id}/${nodeId}/${c.id}: takes ${e.resource} without requiring it`);
         // Goods and hulls handed over must fit, and a priced hull must be affordable, before the choice can be picked.
@@ -649,6 +652,7 @@ export function loadContent(raw: RawContent): Content {
         if ((o.kind === 'drones' || (o.kind === 'delivery' && o.by === 'drone')) && ![...buildings.values()].some((b) => b.drones > 0)) errors.push(`${m.id}/${o.id}: no building houses drones`);
         if (o.kind === 'delivery' && o.by === 'drone' && ![...drones.values()].some((d) => d.role === 'hauler')) errors.push(`${m.id}/${o.id}: no drone can deliver`);
         if (o.kind === 'salvage' && !landmarks.has(o.landmark)) errors.push(`${m.id}/${o.id}: unknown ${o.landmark}`);
+        if (o.kind === 'flag' && o.at !== null && !contactIds.has(o.at)) errors.push(`${m.id}/${o.id}: points at unknown ${o.at}`);
         if (o.kind === 'reach') {
           const sec = sectors.get(o.sector);
           if (!sec) errors.push(`${m.id}/${o.id}: unknown ${o.sector}`);

@@ -455,7 +455,9 @@ export type ChoiceRequirement =
   /** Free cargo space in the hold. */
   | { readonly type: 'space'; readonly units: number }
   /** A free berth: room for one more ship. */
-  | { readonly type: 'berth' };
+  | { readonly type: 'berth' }
+  /** Standing with a faction at least this high (a contact who will not deal with you while it is lower); `text` says why. */
+  | { readonly type: 'standing'; readonly faction: string; readonly min: number; readonly text: string };
 
 /** Ship-locker consumables (masterplan: repair kit). */
 export interface SupplyDef {
@@ -471,7 +473,8 @@ export type EncounterOutcome = 'destroyed' | 'captured' | 'surrendered' | 'stood
 
 /** Reusable objective nodes (masterplan §12.4). Counted objectives count from the moment their stage begins. */
 export type ObjectiveKind =
-  | { readonly kind: 'flag'; readonly key: string }
+  /** A story flag; `at` names the contact who sets it (a conversation), so the HUD can point at them. */
+  | { readonly kind: 'flag'; readonly key: string; readonly at: string | null }
   /** Units sold since the stage began, anywhere or at one station. */
   | { readonly kind: 'sell'; readonly resource: string | null; readonly units: number; readonly station: string | null }
   /** Units bought since the stage began, anywhere or at one station. */

@@ -1,0 +1,19 @@
+{
+  "id": "dialogue.mara.drift-hail",
+  "start": "hail",
+  "nodes": {
+    "hail": {
+      "speaker": "Mara Venn",
+      "text": "Kestrel, Mara. I'm in the Freeport, tied up west of the dock where Sorrel can't see my paperwork. Come and find me. I've got a job, and it comes with a ship.",
+      "choices": [
+        { "id": "ok", "text": "On my way.", "next": null, "effects": [] },
+        { "id": "ship", "text": "What kind of ship?", "next": "ship", "effects": [] }
+      ]
+    },
+    "ship": {
+      "speaker": "Mara Venn",
+      "text": "The kind that isn't yours yet.",
+      "choices": [{ "id": "ok", "text": "On my way.", "next": null, "effects": [] }]
+    }
+  }
+}
