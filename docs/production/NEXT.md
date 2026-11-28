@@ -18,12 +18,12 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 
 ## M4 — chapters 1–4 (started)
 
-Done: M4-01 the mission engine and chapter 1 (Broken Contract, The Empty Rock, Hollow-17), journal, comms, waypoints.
+Done: M4-01 the mission engine and chapter 1 (Broken Contract, The Empty Rock, Hollow-17), journal, comms, waypoints; M4-02 chapter 2 (More Than One Pair of Hands, The Ember Run, Second Seat) with stage routes and automation objectives.
 
 | ID | Task | Acceptance |
 |---|---|---|
-| M4-02 | Chapter 2, Let the Machines Work (2.1 drones, 2.2 The Ember Run in Cinder with the stranded-miner choice, 2.3 Second Seat) | three missions in data, every route completable, tests through commands |
-| M4-03 | Chapter 1 follow-ups: starter docking pad (needs docking at a colony), the first three mastery nodes (needs a mastery system), a skip/replay for story transmissions | masterplan rewards complete |
+| M4-03 | Deferred campaign rewards: starter docking pad (colony docking), first three mastery nodes (mastery system), circuit recipe and assembler blueprint (assembler), storage reserves, captain voucher (vouchers), an advanced scanner and upgraded beam (new modules, owner art/approval) | masterplan rewards complete |
+| M4-05 | E2E: play chapter 2 by touch (2.1 drones, 2.2 Cinder routes, 2.3 lease) | capture passes through Second Seat |
 | M4-04 | Drift (third system) and chapter 3 | Freeport Compact, trade spreads, the capture tutorial 3.2 |
 
 ## M3 — core sandbox systems (done in engineering)
@@ -33,13 +33,12 @@ Done: Anchor as a three-sector system with gates, persistence, discovery, salvag
 | ID | Task | Acceptance |
 |---|---|---|
 
-## M2 — first home vertical slice (engineering done)
+## M2 — first home vertical slice (engineering done; M2-05b done 2026-11-28)
 
 Done: M2-01 claim and sockets, M2-02 power and construction, M2-03 refinery and recipe jobs, M2-04 mining and cargo drones, M2-09 capped offline production, M2-06 first pirate encounter, M2-07 ship ownership and a second ship, and the single-blocker part of M2-05.
 
 | ID | Task | Acceptance |
 |---|---|---|
-| M2-05b | Bottleneck panel: recommend a compatible building, show per-resource flow | names the blocker and offers the fix without buying it |
 | M2-08 | Vertical slice end to end | 1–2 hours playable with story context; human playtest |
 
 ## Carried follow-ups (small)

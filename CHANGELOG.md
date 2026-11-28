@@ -2,6 +2,15 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.21.0 — Chapter 2: Let the Machines Work (unreleased)
+
+- Chapter 2: **More Than One Pair of Hands** (Ivo: a granted drone bay, two Union drones, the first automated delivery), **The Ember Run** (Cinder: Tikk-of-Two at the Foundry Exchange; rescue Dory Kask with coolant or take her ore; deliver 80 copper or run the recon route through the vents) and **Second Seat** (Mara: a second hull by broker, capture or a lease; a captain; a remote mining job).
+- Missions can offer alternative routes; the journal shows EITHER/OR and the HUD names both until you commit.
+- Command points grow with the campaign chapter.
+- Colony: the bottleneck line names a specific fix (a solar array, a depot, unloading ore, a miner drone) and takes you to it without buying anything; a collapsed Flow view shows what moves in and out per minute.
+- Touch: brushing the thumbstick never clears your target; a tap there on an object still selects it. The first hint names the stick's side, so it reads right with mirrored controls.
+- Journal: transmissions you have heard can be read again, with the answers you gave.
+
 ## 0.20.0 — Chapter 1: A Ship and a Claim (unreleased)
 
 - The campaign begins. Three missions: **Broken Contract** (your first credits, with PIP), **The Empty Rock** (Mara Venn's salvage job, a raider, a claim deed and a laser of your choice) and **Hollow-17** (survey, claim and light up your rock for Ivo Serrat of the Belt Union).

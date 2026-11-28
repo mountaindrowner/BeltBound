@@ -122,3 +122,5 @@ All **candidate**, made with the deterministic local generators and recipes; no 
 | Mara Venn's tug (contact) | reuses `hull.ragline.sifter` | candidate | an independent salvager flying a scavenger-tradition hull; owner may want a bespoke tug later |
 | Survey skiff Tallow (wreck) | reuses `hull.vela.pipit` | candidate | — |
 | Mission waypoints | procedural (palette colours, no sprite) | candidate | a 3×7 beacon with a blinking lamp and a ring; chevron at the screen edge; a flag glyph on the chart |
+| Tikk-of-Two (contact) | reuses `hull.klykk.vow` (Brrk's ship) | candidate | Brrk's uncle; a family resemblance is plausible but a variant would read better |
+| Dory Kask's miner (contact) | reuses `hull.union.burro` | candidate | — |

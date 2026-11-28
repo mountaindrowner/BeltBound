@@ -1303,12 +1303,21 @@ export interface TransmissionLogEntry {
  * Transmissions already heard, for the journal (masterplan §06.1 Dialogue: history, replay). Derived from
  * the `dialogue.done.<id>` flag set when a conversation ends, so it needs no state of its own.
  */
+/**
+ * The node a heard transmission actually opened at: a flag-chosen entry (as `openingNode` picks them) or the
+ * start, whichever the player answered. Flags set later must not rewrite what was heard.
+ */
+function heardOpening(d: DialogueDef, state: GameState): string {
+  const candidates = [...d.entries.filter((e) => state.flags[e.flag]).map((e) => e.node), d.start];
+  return candidates.find((n) => state.resolvedChoices[`${d.id}/${n}`] !== undefined) ?? d.start;
+}
+
 export function selectTransmissionLog(content: Content, state: GameState): TransmissionLogEntry[] {
   return transmissionIds(content)
     .filter((id) => state.flags[`dialogue.done.${id}`] === true && content.dialogues.has(id))
     .map((id) => {
       const d = content.dialogues.get(id)!;
-      const start = d.nodes[d.start]!;
+      const start = d.nodes[heardOpening(d, state)]!;
       return { id, speaker: start.speaker, firstLine: firstLine(start.text) };
     });
 }
@@ -1332,7 +1341,7 @@ export function selectTransmissionReplay(content: Content, state: GameState, id:
   const d = content.dialogues.get(id)!;
   const lines: TransmissionReplayLine[] = [];
   const seen = new Set<string>();
-  let nodeId: string | null = d.start;
+  let nodeId: string | null = heardOpening(d, state);
   while (nodeId !== null && !seen.has(nodeId)) {
     seen.add(nodeId);
     const node: DialogueNode | undefined = d.nodes[nodeId];
@@ -1342,7 +1351,7 @@ export function selectTransmissionReplay(content: Content, state: GameState, id:
     lines.push({ speaker: node.speaker, text: node.text, reply: choice?.text ?? null });
     nodeId = choice?.next ?? null;
   }
-  return { id, speaker: d.nodes[d.start]!.speaker, lines };
+  return { id, speaker: lines[0]?.speaker ?? d.nodes[d.start]!.speaker, lines };
 }
 
 

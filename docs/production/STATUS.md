@@ -1,6 +1,24 @@
 # Status
 
-**Phase:** M4 started: the mission engine and chapter 1 of the campaign are built (M4-01). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+**Phase:** M4 under way: the mission engine and chapters 1–2 of the campaign are built (M4-01, M4-02); M2-05b (bottleneck panel) done. M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+
+## 2026-11-28 — parallel batch: M4-02 chapter 2, M2-05b bottleneck panel, touch and transmission replay
+
+Owner: "deploy agents to keep going". Three agents worked in separate worktrees; the coordinator merged, integrated and verified.
+
+**M4-02 chapter 2, Let the Machines Work** (`content/missions.json`, seven new conversations, `tests/integration/chapter2.test.ts`): 2.1 More Than One Pair of Hands (Ivo; granted drone bay; two Union drones arrive with the bay, or their price when the cradles are full; deploy a miner and a hauler; one drone delivery; 1,200 Cr), 2.2 The Ember Run (Brrk's call opens by how you paid him in chapter 1; Tikk-of-Two at the Foundry Exchange; Dory Kask stranded by a vent: rescue with 10 coolant for Belt Union standing or take her 30-copper pod; then deliver 80 copper in two loads or the recon route: the scorched hauler's beacon and two vent rims inside the heat; 2,000 Cr, +5 Klykk Mutual, survey scanner or Mk II laser), 2.3 Second Seat (Mara; any second hull by broker, capture or a one-time 1,500 Cr Burro lease; a captain; a mining job; one load sold; 2,500 Cr). Engine: alternative **routes** within a stage; objective kinds `drones`, `ships`, `captains`, `fleetJob`, `delivery`; effects `grantBuilding`, `giveDrone`, `giveCargo`, `giveHull` (the last two dialogue-only, validated against the check the player sees); choice requirements `credits`, `space`, `berth`; contacts can leave by flag; transmissions open at flag-chosen nodes; **command points follow the campaign chapter** (masterplan table). Save schema unchanged (12).
+
+**M2-05b bottleneck panel** (`src/domain/colony-flow.ts`, `tests/integration/colony-advice.test.ts`): the colony sheet names the real blocker and a specific fix (power deficit → solar array; full storage → depot; missing input → unload, assign or buy a miner, or build a bay), previewed with the Build/BuyDrone commands' own blocker functions (now shared helpers `buildBlocker`, `freeSockets`, `droneBuyBlocker`) and never bought for you; a Show button scrolls to and outlines the row. A collapsed Flow view: per-resource in/out/net per minute, storage trend, power. The forecast is checked against simulated ticks (the refinery exactly over 60 s; drone round trips exactly one forecast apart).
+
+**Touch and replay**: a quick touch starting on the stick side never clears the target but still selects an object it lands on (pure `resolveTap`, mirrored too); the first tutorial hint names the stick's side; the journal lists heard transmissions with a read-only replay of the answers given (no command, no state).
+
+Integration: one import conflict; one cross-branch bug found and fixed by the coordinator: the replay started at a dialogue's default opening, but chapter 2's transmissions open at flag-chosen nodes, so Brrk's Ember Run call replayed a line the player never heard (fixed: replay from the opening actually answered; tested). Agent worktrees are ignored by ESLint (they live under `.claude/worktrees/`).
+
+Verified: `npm run check` (**286 tests**), `npm run build`. `npm run qa:capture`: pending, recorded in the next commit. Agents looked at the bottleneck panel, Flow view, mirrored hint and transmission replay in screenshots.
+
+Not verified: chapter 2 in a browser by touch (the e2e stops in chapter 1.3), anyone playing either chapter, balance of the two Ember Run routes, real-device touch.
+
+---
 
 ## 2026-11-28 — ticket M4-01: missions and chapter 1 (A Ship and a Claim)
 

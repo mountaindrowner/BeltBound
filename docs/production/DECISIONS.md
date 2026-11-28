@@ -287,3 +287,19 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Stick-side taps | A quick touch that starts in the stick zone never clears the selection; it still selects an object it lands on. Rejected: ignoring stick-side taps entirely (the camera centres the ship, so nothing left of it could be tapped), and shrinking the stick zone (a larger UX change) | real-device touch test |
 | Mirrored hint | Tutorial text names the stick's side with a `{stick}` placeholder filled from the mirrored setting; other placeholders are refused by validation | — |
 | Transmission replay | Read-only, derived from existing state (finished transmissions), shows the answers given; no command, no state, effects never re-run | — |
+
+## 2026-11-28 — chapter 2 and the bottleneck panel
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Alternatives | A mission's alternatives are routes within a stage (shared objectives plus any one route; only that route's effects apply), not branching stages | a mission needs diverging later stages |
+| Command points | Follow the campaign chapter reached (masterplan table: 1 in chapter 1, 3 in chapter 2); without this, 2.3 could not use a medium hull | chapter 3 |
+| 2.1 drones | The two Union drones arrive when the granted bay is built (so they can be deployed in the mission), or as their price (2,150 Cr) when the cradles are full | — |
+| 2.2 rewards | No "advanced scanner" or "upgraded beam" exists: the choice is the survey scanner or the Mk II laser (Mara also offers the Mk II in 1.2). New modules need owner approval | module catalogue pass |
+| 2.2 copper | 80 copper in two loads of 40 (a Kestrel holds 50, 70 with a rack). Both routes pay the same; recon also yields the hauler's salvage (120 Cr, 24 copper), the copper route spends about 1,440 Cr of ore. Balance not measured | balance pass |
+| Standing | Rescuing Dory +10 Belt Union (between the masterplan's small and pivotal bands); 2.2 adds +5 Klykk Mutual | balance pass |
+| 2.3 lease | A one-time Burro lease through Mara at 1,500 Cr (the masterplan gives no price) | owner |
+| Deferred | Circuit recipe, storage reserves, captain voucher, assembler blueprint, Drift and jump-fuel unlock: systems that do not exist; listed as M4-03, nothing faked | M4-03 |
+| New characters | Tikk-of-Two (Brrk's uncle, giver of 2.2: the masterplan names none) and Dory Kask (stranded miner); sprites reused (`hull.klykk.vow`, `hull.union.burro`) | owner story/art review |
+| Bottleneck advice | Ranked: unplaced starter kit, nothing built, full storage blocking work, machines in build order, then drones. Recommendations use the commands' own blocker functions and never buy | playtest |
+| Flow forecast | A one-minute forecast from machine status and exact drone trip timings; it ignores a rock running dry mid-minute | — |

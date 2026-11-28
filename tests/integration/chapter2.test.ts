@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
 import { missionMarkers } from '../../src/application/navigation.ts';
-import { selectDialogue, selectHangar, selectHud, selectJournal } from '../../src/application/selectors.ts';
+import { selectDialogue, selectHangar, selectHud, selectJournal, selectTransmissionLog, selectTransmissionReplay } from '../../src/application/selectors.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent } from '../../src/content/load.ts';
 import { applyCommand } from '../../src/domain/commands.ts';
@@ -652,6 +652,21 @@ describe('chapter 2 effects and choice requirements', () => {
     expect(openingNode(call, { ...s, flags: {} })).toBe('hello');
     expect(openingNode(call, { ...s, flags: { 'brrk.helped-paid': true } })).toBe('balanced');
     expect(openingNode(call, { ...s, flags: { 'brrk.shared-sandwich': true } })).toBe('sandwich');
+  });
+});
+
+describe('transmission replay with flag-chosen openings', () => {
+  it("replays Brrk's call from the opening the player heard, not the dialogue's default start", () => {
+    const s = chapterOne();
+    // A pilot who helped Brrk for free hears the "favour" opening; the replay must start there.
+    const heard: GameState = { ...s, flags: { ...s.flags, 'brrk.helped-free': true, 'dialogue.done.dialogue.brrk.ember-run': true }, resolvedChoices: { ...s.resolvedChoices, 'dialogue.brrk.ember-run/favour': 'uncle', 'dialogue.brrk.ember-run/job': 'go' } };
+    const call = content.dialogues.get('dialogue.brrk.ember-run')!;
+    const log = selectTransmissionLog(content, heard).find((t) => t.id === call.id)!;
+    expect(log.firstLine.length).toBeGreaterThan(0);
+    expect(call.nodes['favour']!.text.startsWith(log.firstLine.replace(/…$/, ''))).toBe(true);
+    const replay = selectTransmissionReplay(content, heard, call.id)!;
+    expect(replay.lines[0]!.text).toBe(call.nodes['favour']!.text);
+    expect(replay.lines.map((l) => l.reply)).toEqual([call.nodes['favour']!.choices.find((c) => c.id === 'uncle')!.text, call.nodes['job']!.choices.find((c) => c.id === 'go')!.text]);
   });
 });
 
