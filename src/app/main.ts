@@ -29,6 +29,7 @@ import type { TitleSettings } from '../ui/title.ts';
 import { AudioDirector } from './audio-director.ts';
 import { FrontEnd } from './front-end.ts';
 import { selectSaveSummary } from '../application/save-summary.ts';
+import { panelEffect } from '../application/panel-events.ts';
 import pkg from '../../package.json' with { type: 'json' };
 import { audioManifest } from '../audio/manifest.ts';
 import { renderAll, WebAudioEngine } from '../platform/audio/web-audio-engine.ts';
@@ -373,13 +374,11 @@ async function boot(): Promise<void> {
   });
   game.onRejected(() => audio.onRejected());
   game.subscribe((events) => {
-    let panelChange = false;
+    // A panel opening or closing drops the touch in progress; a fleet trip only refreshes what the Hangar shows.
+    const panelChange = panelEffect(events);
     let mustSave = false;
     for (const e of events) {
       if (SAVE_ON.has(e.type)) mustSave = true;
-      if (e.type === 'Docked' || e.type === 'Undocked' || e.type === 'DialogueOpened' || e.type === 'DialogueClosed' || e.type === 'ChoiceResolved') panelChange = true;
-      // Fleet trips change what the Hangar shows while you are docked.
-      if (e.type === 'FleetSold' || e.type === 'FleetJobEnded') panelChange = true;
       if (e.type === 'MiningStopped' && reasons[e.reason]) hud.showToast(reasons[e.reason]!);
       if (e.type === 'Sold') hud.showToast(`Sold ${e.units} for ${e.credits.toLocaleString('en-US')} Cr${e.fee > 0 ? ` (brokerage ${e.fee.toLocaleString('en-US')})` : ''}`);
       if (e.type === 'ModuleInstalled') hud.showToast(`${content.modules.get(e.module)!.name} fitted`);
@@ -494,10 +493,8 @@ async function boot(): Promise<void> {
       const o = content.missions.get(objective.mission)!.stages.flatMap((x) => x.objectives).find((x) => x.id === objective.objective);
       if (o) hud.showToast(`Done: ${o.text}`);
     }
-    if (panelChange) {
-      input.cancelAll();
-      panels.sync();
-    }
+    if (panelChange === 'reopen') input.cancelAll();
+    if (panelChange !== 'none') panels.sync();
     if (mustSave) save();
   });
 
