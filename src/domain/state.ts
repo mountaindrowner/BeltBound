@@ -1,5 +1,6 @@
 import type { ShipState } from './flight.ts';
 import type { RandomState } from './random.ts';
+import type { DamageType, SubsystemId } from './content-types.ts';
 
 export type Result<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly code: string; readonly detail: string };
 export const ok = <T>(value: T): Result<T> => ({ ok: true, value });
@@ -139,6 +140,58 @@ export interface EnemyState {
   readonly generatorDownUntilTick: number;
   /** Tick its ram last connected (a ram phase hits at most once per run; 0 = never). */
   readonly rammedTick: number;
+  /** Subsystem damage (masterplan §9): engines, guns and shield generator each down until a tick (0 = working). */
+  readonly subsystems: SubsystemsState;
+  /** Hull lost since its last subsystem was knocked out, milli-points; and which subsystem goes next. */
+  readonly hullLoss: number;
+  readonly nextSubsystem: number;
+}
+
+/** Each subsystem's outage: down until this tick (0, or a tick already past, = working). */
+export interface SubsystemsState {
+  readonly engines: number;
+  readonly weapons: number;
+  readonly shields: number;
+}
+
+/** A homing missile in flight (src/domain/missiles.ts). `from` and `target` are 'player' or a hostile instance id. */
+export interface MissileState {
+  readonly id: string;
+  readonly from: string;
+  readonly target: string;
+  readonly x: number;
+  readonly y: number;
+  readonly heading: number;
+  readonly speed: number;
+  /** Damage it lands, milli-points before the target's resistances, and the gun's multipliers and type. */
+  readonly damage: number;
+  readonly type: DamageType;
+  readonly hullPermille: number;
+  readonly shieldPermille: number;
+  readonly disablePermille: number;
+  readonly expiresTick: number;
+}
+
+/**
+ * The player's ship systems in a fight (M4-13; masterplan §8 "weapon and mining heat share a real-time heat budget
+ * (0-100)", §9 subsystem damage): heat in milli-points, an overheat lockout, subsystem outages, adaptive plating's
+ * current hardening, the phase screen, and every missile in flight in the sector (both sides).
+ */
+export interface ShipSystemsState {
+  readonly heat: number;
+  /** Tick the lockout began, or null while guns and tools may run. */
+  readonly overheatedTick: number | null;
+  /** Tick heat was last added (guns firing or a tool cutting): cooling is slower while in use. */
+  readonly heatedTick: number;
+  readonly subsystems: SubsystemsState;
+  readonly hullLoss: number;
+  readonly nextSubsystem: number;
+  /** Adaptive plating: the damage type it has hardened against and how far, permille. */
+  readonly adaptive: { readonly type: DamageType | null; readonly permille: number };
+  /** Phase screen: incoming fire misses until `untilTick`; it can be used again from `readyTick`. */
+  readonly phase: { readonly untilTick: number; readonly readyTick: number };
+  readonly missiles: readonly MissileState[];
+  readonly nextMissile: number;
 }
 
 /**
@@ -352,7 +405,7 @@ export interface TutorialState {
 }
 
 export interface GameState {
-  readonly schemaVersion: 16;
+  readonly schemaVersion: 17;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -371,6 +424,8 @@ export interface GameState {
   readonly nextShip: number;
   readonly ship: ShipState;
   readonly combat: CombatState;
+  /** Heat, subsystems, adaptive plating, the phase screen and missiles in flight (schema 17). */
+  readonly systems: ShipSystemsState;
   readonly encounter: EncounterState;
   readonly scenarios: ScenariosState;
   readonly boarding: BoardingState | null;
@@ -544,6 +599,20 @@ export type GameEvent =
   | { readonly type: 'GeneratorRestored'; readonly enemy: string }
   /** A ramming boss connected (the damage itself is a ShipHit). */
   | { readonly type: 'RamHit'; readonly enemy: string }
+  /** Heat reached the top of the budget: guns and cutters lock out until it falls below the resume mark. */
+  | { readonly type: 'Overheated' }
+  | { readonly type: 'HeatRecovered' }
+  /** Sustained hull damage knocked a subsystem out until `untilTick` (`ship` 'player' or a hostile instance id). */
+  | { readonly type: 'SubsystemDown'; readonly ship: string; readonly subsystem: SubsystemId; readonly untilTick: number }
+  | { readonly type: 'MissileLaunched'; readonly missile: string; readonly from: string; readonly target: string }
+  /** Shot down by point defence (`by` is whose point defence: 'player' or a hostile id). */
+  | { readonly type: 'MissileIntercepted'; readonly missile: string; readonly by: string; readonly x: number; readonly y: number }
+  | { readonly type: 'MissileHit'; readonly missile: string; readonly target: string; readonly shield: number; readonly hull: number; readonly x: number; readonly y: number }
+  /** A hit on a hostile: what the shields took, what reached the hull, what armour turned aside (for sparks and shimmer). */
+  | { readonly type: 'HostileHit'; readonly enemy: string; readonly shield: number; readonly hull: number; readonly deflected: number; readonly damageType: DamageType }
+  | { readonly type: 'PhaseActivated'; readonly untilTick: number }
+  /** Incoming fire passed through the phase screen. */
+  | { readonly type: 'PhaseEvaded' }
   /** A set piece is armed (waiting for the player) or under way: a convoy, a defended zone, an evasion run. */
   | { readonly type: 'ScenarioArmed'; readonly kind: ScenarioKind; readonly id: string }
   | { readonly type: 'ScenarioStarted'; readonly kind: ScenarioKind; readonly id: string }
@@ -559,6 +628,9 @@ export type GameEvent =
   | { readonly type: 'RunWaypoint'; readonly run: string; readonly waypoint: number; readonly of: number };
 
 export type ScenarioKind = 'convoy' | 'defence' | 'run';
+
+/** Fresh systems: cool, every subsystem working, nothing in flight. */
+export const QUIET_SYSTEMS: ShipSystemsState = Object.freeze({ heat: 0, overheatedTick: null, heatedTick: 0, subsystems: Object.freeze({ engines: 0, weapons: 0, shields: 0 }), hullLoss: 0, nextSubsystem: 0, adaptive: Object.freeze({ type: null, permille: 0 }), phase: Object.freeze({ untilTick: 0, readyTick: 0 }), missiles: Object.freeze([]) as readonly MissileState[], nextMissile: 1 });
 export type ScenarioOutcome = 'arrived' | 'lost' | 'held' | 'fell' | 'escaped' | 'caught';
 
 export function cargoUsed(cargo: Readonly<Record<string, number>>): number {
@@ -570,3 +642,6 @@ export function cargoUsed(cargo: Readonly<Record<string, number>>): number {
 export function isQuantity(n: unknown): n is number {
   return typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
 }
+
+/** The subsystem fields every fresh hostile starts with: all working, no hull lost yet. */
+export const ENEMY_SYSTEMS = Object.freeze({ subsystems: Object.freeze({ engines: 0, weapons: 0, shields: 0 }), hullLoss: 0, nextSubsystem: 0 });

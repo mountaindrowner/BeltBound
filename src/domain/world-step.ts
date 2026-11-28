@@ -19,6 +19,7 @@ import { resolveCollisions } from './sector.ts';
 import { cargoUsed, type GameEvent, type GameState } from './state.ts';
 import { flightProfile, shipStats } from './stats.ts';
 import { advanceTutorial } from './tutorial.ts';
+import { heatOutputPermille, isOverheated, subsystemDown } from './systems.ts';
 import { stepMissions } from './missions.ts';
 import { presentLandmarks, visibleContacts } from './world.ts';
 
@@ -40,7 +41,10 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
     const sector = sectorOf(content, next);
     const stats = shipStats(content, next);
     const hull = content.hulls.get(next.hullId)!;
-    const moved = stepShip(next.ship, input, flightProfile(stats));
+    // A knocked-out engine subsystem (masterplan: thrust -75%) slows the ship until it comes back.
+    const rules = content.combat.subsystems;
+    const engines = subsystemDown(next.systems.subsystems, 'engines', next.tick) ? { speedPermille: rules.enginesSpeedPermille, thrustPermille: rules.enginesThrustPermille } : null;
+    const moved = stepShip(next.ship, input, flightProfile(stats, engines));
     const obstacles = [
       ...next.asteroids.filter((a) => a.remaining > 0),
       ...sector.stations.map((s) => ({ x: s.x, y: s.y, radius: s.collisionRadius })),
@@ -55,10 +59,14 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
       if (blocker !== null) {
         next = { ...next, mining: { active: false, accumulator: 0 } };
         events.push({ type: 'MiningStopped', reason: blocker === 'no-target' ? 'manual' : blocker });
+      } else if (isOverheated(next)) {
+        // Locked out by heat (src/domain/systems.ts): the cutter holds until the ship cools; mining resumes by itself.
       } else {
         const asteroid = next.asteroids.find((a) => a.id === next.target)!;
         const hardness = content.resources.get(asteroid.resource)!.hardnessPermille;
-        let accumulator = next.mining.accumulator + Math.floor((stats.miningRateMilli * hardness) / 1000);
+        // From the soft mark the cutter gives the soft output, like the guns.
+        const output = heatOutputPermille(content.combat, next.systems);
+        let accumulator = next.mining.accumulator + Math.floor((Math.floor((stats.miningRateMilli * hardness) / 1000) * output) / 1000);
         let extracted = 0;
         const space = stats.cargoCapacity - cargoUsed(next.cargo);
         while (accumulator >= UNIT_THRESHOLD && extracted < asteroid.remaining && extracted < space) {

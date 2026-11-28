@@ -8,6 +8,7 @@ export interface HudCallbacks {
   readonly onTertiary: () => void;
   readonly onMenu: () => void;
   readonly onScan: () => void;
+  readonly onPhase: () => void;
   readonly onComms: () => void;
   readonly onNextHull: () => void;
 }
@@ -21,6 +22,12 @@ export class Hud {
   private readonly credits = el('credits');
   private readonly cargo = el('cargo');
   private readonly hullbar = el('hullbar');
+  private readonly heatbar = el('heatbar');
+  private readonly heatFill = el('heat-fill');
+  private readonly heatLabel = el('heat-label');
+  private readonly shipAlert = el('ship-alert');
+  private readonly phase = el<HTMLButtonElement>('btn-phase');
+  private readonly targetDefence = el('target-defence');
   private readonly objective = el('objective');
   private readonly targetCard = el('target-card');
   private readonly targetName = el('target-name');
@@ -54,6 +61,7 @@ export class Hud {
     this.tertiary.addEventListener('click', () => callbacks.onTertiary());
     el('btn-pause').addEventListener('click', () => callbacks.onMenu());
     this.scan.addEventListener('click', () => callbacks.onScan());
+    this.phase.addEventListener('click', () => callbacks.onPhase());
     this.comms.addEventListener('click', () => callbacks.onComms());
     const hull = el('btn-hull');
     hull.hidden = !reviewMode;
@@ -90,7 +98,7 @@ export class Hud {
     this.brake.classList.toggle('active', braking);
 
     const action = target?.action;
-    const key = JSON.stringify([view.shipName, view.credits, view.hull, view.shield, view.cargoUsed, view.cargoCapacity, view.objective, target?.id, target?.detail, target?.distance, action, target?.secondary, target?.tertiary, target?.boss, view.scan, view.comms]);
+    const key = JSON.stringify([view.shipName, view.credits, view.hull, view.shield, view.cargoUsed, view.cargoCapacity, view.objective, target?.id, target?.detail, target?.defence, target?.distance, action, target?.secondary, target?.tertiary, target?.boss, view.scan, view.comms, view.heat, view.alert, view.phase]);
     if (key === this.cache) return;
     this.cache = key;
 
@@ -100,6 +108,19 @@ export class Hud {
       this.comms.textContent = view.comms.count > 1 ? `Comms ${view.comms.count}` : 'Comms';
       this.comms.setAttribute('aria-label', `Incoming transmission from ${view.comms.from}${view.comms.count > 1 ? `, ${view.comms.count} waiting` : ''}`);
       this.comms.title = view.comms.from;
+    }
+    // Heat: a stepped bar, its level as data for colour, and the words (never colour alone).
+    this.heatbar.dataset['level'] = view.heat.level;
+    this.heatFill.style.width = `${view.heat.percent}%`;
+    this.heatLabel.textContent = view.heat.label;
+    this.shipAlert.textContent = view.alert ? `· ${view.alert}` : '';
+    this.heatbar.setAttribute('aria-label', view.alert ? `${view.heat.label}. ${view.alert}` : view.heat.label);
+    this.phase.hidden = view.phase === null;
+    if (view.phase) {
+      this.phase.textContent = view.phase.label;
+      this.phase.disabled = !view.phase.enabled;
+      this.phase.title = view.phase.reason;
+      this.phase.setAttribute('aria-label', view.phase.enabled ? `Phase screen: ${view.phase.reason}` : `Phase screen unavailable: ${view.phase.reason}`);
     }
     this.scan.textContent = view.scan.label;
     this.scan.disabled = !view.scan.ready;
@@ -132,6 +153,7 @@ export class Hud {
     if (target) {
       this.targetName.textContent = target.boss ? `${target.name} · ${target.boss.title}` : target.name;
       this.targetDetail.textContent = target.detail;
+      this.targetDefence.textContent = target.defence ?? '';
       this.targetRange.textContent = action && action.kind !== 'none' ? (action.enabled ? action.reason : `${action.reason} · ${target.distance} away`) : '';
     }
     if (!action || action.kind === 'none') {

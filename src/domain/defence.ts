@@ -51,7 +51,7 @@ export function turretShots(content: Content, state: GameState, enemy: EnemyStat
       if (d > def.turret.range) continue;
       // Another hostile strictly nearer this turret (and in its reach) takes its fire instead.
       if (others.some((o) => o.id !== enemy.id && fairGame(state, o) && Math.hypot(o.x - at.x, o.y - at.y) < d)) continue;
-      shots.push({ site: colony.site, building: b.id, x: at.x, y: at.y, weapon: { dps: def.turret.dps, range: def.turret.range, hullPermille: def.turret.hullPermille, shieldPermille: def.turret.shieldPermille, disablePermille: 0 } });
+      shots.push({ site: colony.site, building: b.id, x: at.x, y: at.y, weapon: { dps: def.turret.dps, range: def.turret.range, hullPermille: def.turret.hullPermille, shieldPermille: def.turret.shieldPermille, disablePermille: 0, type: 'kinetic', heatPerSecond: 0, trackingPermille: 1000, cadenceTicks: 1, missile: null } });
     }
   }
   return shots;
