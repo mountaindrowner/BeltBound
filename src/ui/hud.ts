@@ -1,4 +1,4 @@
-import type { HudView, TargetView } from '../application/selectors.ts';
+import { withControlSide, type HudView, type TargetView } from '../application/selectors.ts';
 import type { StickView } from '../platform/input/touch-controls.ts';
 import { el } from './dom.ts';
 
@@ -35,6 +35,7 @@ export class Hud {
   private cache = '';
   private lastCredits: number | null = null;
   private lastCargo: number | null = null;
+  private mirrored = false;
 
   private pulse(node: HTMLElement, dir: 'up' | 'down'): void {
     node.classList.remove('pulse-up', 'pulse-down');
@@ -56,6 +57,8 @@ export class Hud {
 
   setMirrored(mirrored: boolean): void {
     this.stage.classList.toggle('mirrored', mirrored);
+    this.mirrored = mirrored;
+    this.cache = ''; // the tutorial line names the stick's side
   }
 
   setFlightVisible(visible: boolean): void {
@@ -108,7 +111,7 @@ export class Hud {
     this.hullbar.textContent = `${view.shipName}: hull ${view.hull}/${view.hullMax}${low ? ' LOW' : ''} · shield ${view.shield}/${view.shieldMax}`;
     this.hullbar.classList.toggle('low', low);
     document.body.dataset['hull'] = String(view.hull);
-    this.objective.textContent = view.objective;
+    this.objective.textContent = withControlSide(view.objective, this.mirrored);
     document.body.dataset['cargo'] = String(view.cargoUsed);
     document.body.dataset['credits'] = String(view.credits);
 

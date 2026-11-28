@@ -38,6 +38,14 @@ export interface HudView {
   readonly comms: { readonly count: number; readonly from: string } | null;
 }
 
+/** Placeholders a tutorial line may use; the content loader refuses any other `{...}`. */
+export const CONTROL_SIDE_PLACEHOLDER = '{stick}';
+
+/** Fill in the thumbstick's side, which depends on the device's mirrored-controls setting (masterplan §06.2: mirror controls). */
+export function withControlSide(text: string, mirrored: boolean): string {
+  return text.replaceAll(CONTROL_SIDE_PLACEHOLDER, mirrored ? 'right' : 'left');
+}
+
 export function selectHud(content: Content, state: GameState): HudView {
   const stats = shipStats(content, state);
   const last = content.tutorialSteps.length - 1;

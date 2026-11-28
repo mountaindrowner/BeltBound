@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
 import { missionMarkers, selectSectorMap } from '../../src/application/navigation.ts';
-import { selectDialogue, selectHud, selectJournal } from '../../src/application/selectors.ts';
+import { selectDialogue, selectHud, selectJournal, withControlSide } from '../../src/application/selectors.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent, type RawContent } from '../../src/content/load.ts';
 import { applyCommand } from '../../src/domain/commands.ts';
@@ -392,6 +392,17 @@ describe('mission content validation (masterplan §12.1)', () => {
   it('the shipped campaign loads', () => {
     expect(() => loadContent(raw())).not.toThrow();
     expect([...content.missions.keys()]).toEqual([OPENING, MARA, HOLLOW]);
+  });
+
+  it('the first tutorial line names the stick side for either hand, and an unknown placeholder is refused', () => {
+    const move = content.tutorialSteps[0]!.text;
+    expect(withControlSide(move, false)).toBe('Drag on the left side of the screen to fly.');
+    expect(withControlSide(move, true)).toBe('Drag on the right side of the screen to fly.');
+    for (const step of content.tutorialSteps) for (const mirrored of [false, true]) expect(withControlSide(step.text, mirrored)).not.toMatch(/[{}]/);
+    const r = raw();
+    const tutorial = r.tutorial as { steps: { id: string; text: string }[] };
+    tutorial.steps[0]!.text = 'Drag on the {side} side to fly.';
+    expect(() => loadContent(r)).toThrow(/tutorial move: unknown placeholder \{side\}/);
   });
 
   it('refuses prerequisite cycles, unknown references, unstartable missions and deliveries that do not check the goods', () => {

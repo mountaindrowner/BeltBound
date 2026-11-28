@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { Game } from '../application/game.ts';
 import { SaveService } from '../application/save-service.ts';
 import { courseWaypoint, selectSectorMap, type Course } from '../application/navigation.ts';
-import { factionName, pickEntity, selectHud, selectTarget } from '../application/selectors.ts';
+import { factionName, pickEntity, selectHud, selectTarget, withControlSide } from '../application/selectors.ts';
 import { translate } from '../domain/language.ts';
 import { drawSector } from '../ui/map-draw.ts';
 import { bundledContent } from '../content/bundled.ts';
@@ -12,6 +12,7 @@ import { NO_INPUT } from '../domain/flight.ts';
 import { createNewGame } from '../domain/new-game.ts';
 import type { GameEvent } from '../domain/state.ts';
 import { DomInput } from '../platform/input/dom-input.ts';
+import { resolveTap } from '../platform/input/touch-controls.ts';
 import { IndexedDbSaveStore } from '../platform/save/indexeddb-store.ts';
 import type { AssetRegistry } from '../render/asset-registry.ts';
 import { FlightScene } from '../render/flight-scene.ts';
@@ -343,7 +344,7 @@ async function boot(): Promise<void> {
         if (l) hud.showToast(`Scanner: ${l.name} charted`);
       }
       if (e.type === 'Salvaged') hud.showToast(`Salvaged ${[e.credits > 0 ? `${e.credits} Cr` : '', ...Object.entries(e.cargo).map(([r, n]) => `${n} ${content.resources.get(r)!.name.toLowerCase()}`)].filter(Boolean).join(', ')}`);
-      if (e.type === 'TutorialAdvanced' && e.step === content.tutorialSteps.length - 1 && !game.state.tutorial.skipped && !events.some((x) => x.type === 'MissionCompleted')) hud.showToast(content.tutorialSteps[e.step]!.text);
+      if (e.type === 'TutorialAdvanced' && e.step === content.tutorialSteps.length - 1 && !game.state.tutorial.skipped && !events.some((x) => x.type === 'MissionCompleted')) hud.showToast(withControlSide(content.tutorialSteps[e.step]!.text, mirrored));
       if (e.type === 'EnemySpawned') hud.showToast(`${content.enemies.get(e.def)!.name} closing in! Tap ATTACK, or run for Dock Nine.`);
       if (e.type === 'EnemyDestroyed') hud.showToast(`Pirate destroyed. Union bounty +${e.bounty} Cr`);
       if (e.type === 'EnemyLeft') hud.showToast(e.reason === 'fled' ? 'The pirate limped away.' : 'The pirate broke off.');
@@ -453,8 +454,9 @@ async function boot(): Promise<void> {
       if (!panels.isOpen) {
         for (const tap of input.takeTaps()) {
           const world = scene.screenToWorld(tap.x, tap.y);
-          const picked = pickEntity(content, game.state, world.x, world.y, 14);
-          if (picked !== game.state.target) game.dispatch({ type: 'SelectTarget', target: picked });
+          // A brush of the stick never clears the target; a tap on an object anywhere selects it.
+          const target = resolveTap(tap, pickEntity(content, game.state, world.x, world.y, 14), game.state.target);
+          if (target !== undefined) game.dispatch({ type: 'SelectTarget', target });
         }
         if (input.takeActionRequest()) doAction();
       } else {

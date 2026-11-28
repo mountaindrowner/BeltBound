@@ -2,7 +2,7 @@
   "steps": [
     {
       "id": "move",
-      "text": "Drag on the left side of the screen to fly."
+      "text": "Drag on the {stick} side of the screen to fly."
     },
     {
       "id": "select",

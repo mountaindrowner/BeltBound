@@ -466,6 +466,8 @@ export function loadContent(raw: RawContent): Content {
     if (power > hull.base.power) errors.push('new game: starting fit exceeds reactor power');
   }
   if (tutorialSteps.at(-1)?.id !== 'free') errors.push('tutorial: last step must be "free"');
+  // The HUD fills in only `{stick}` (the thumbstick's side, which mirrors); anything else would show raw.
+  for (const step of tutorialSteps) for (const p of step.text.match(/\{[^}]*\}/g) ?? []) if (p !== '{stick}') errors.push(`tutorial ${step.id}: unknown placeholder ${p}`);
 
   // Effects anywhere (dialogue choices, mission stages and rewards) must point at real things.
   const landmarks = new Set([...sectors.values()].flatMap((x) => x.landmarks.map((l) => l.id)));

@@ -95,7 +95,7 @@ export class DomInput {
   /** Taps on the play surface, in CSS pixels relative to the viewport. */
   takeTaps(): Tap[] {
     const r = this.surface.getBoundingClientRect();
-    return this.touch.takeTaps().map((t) => ({ x: t.x + r.left, y: t.y + r.top }));
+    return this.touch.takeTaps().map((t) => ({ x: t.x + r.left, y: t.y + r.top, stickZone: t.stickZone }));
   }
 
   /** Desktop shortcut (E / Enter) for the context action. */

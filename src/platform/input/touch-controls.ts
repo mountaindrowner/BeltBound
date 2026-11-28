@@ -7,7 +7,9 @@ import type { FlightInput } from '../../domain/flight.ts';
  *
  * One pointer on the stick side owns the floating thumbstick. Any pointer
  * that goes down and up quickly without travelling is reported as a tap
- * (world selection). Any cancel/blur clears held state so input never sticks.
+ * (world selection), marked with whether it started in the stick zone so a
+ * brush of the stick never clears the target (see `resolveTap`). Any
+ * cancel/blur clears held state so input never sticks.
  */
 export interface ControlLayout {
   readonly width: number;
@@ -27,6 +29,28 @@ export interface StickView {
 export interface Tap {
   readonly x: number;
   readonly y: number;
+  /** The touch started in the stick zone (left half, or right half when mirrored). */
+  readonly stickZone: boolean;
+}
+
+/** The half of the surface the stick owns: the left half, or the right half when controls are mirrored. */
+export function inStickZone(layout: ControlLayout, x: number): boolean {
+  const left = x < layout.width / 2;
+  return layout.mirrored ? !left : left;
+}
+
+/**
+ * What a tap does to the selection (masterplan §06.2: tap a target to highlight it, tap empty space to
+ * clear; gesture ownership is distinct). `picked` is the entity under the tap or null for empty space.
+ * Returns the new target, or `undefined` for "leave the selection alone".
+ *
+ * A touch that starts in the stick zone belongs to the stick: if it lands on nothing it is a brush of
+ * the stick, not a tap on empty space, so it never clears the target. It still selects an object it
+ * lands on, because the camera keeps the ship centred and half the world is on the stick side.
+ */
+export function resolveTap(tap: Pick<Tap, 'stickZone'>, picked: string | null, current: string | null): string | null | undefined {
+  if (picked === null && tap.stickZone) return undefined;
+  return picked === current ? undefined : picked;
 }
 
 export const STICK_RADIUS_CSS = 44;
@@ -41,7 +65,7 @@ export class TouchControls {
   private originY = 0;
   private knobX = 0;
   private knobY = 0;
-  private readonly downs = new Map<number, { x: number; y: number; t: number; travelled: boolean }>();
+  private readonly downs = new Map<number, { x: number; y: number; t: number; travelled: boolean; stickZone: boolean }>();
   private readonly taps: Tap[] = [];
 
   constructor(layout: ControlLayout) {
@@ -54,14 +78,10 @@ export class TouchControls {
     if (sideChanged) this.cancelAll();
   }
 
-  private isStickSide(x: number): boolean {
-    const left = x < this.layout.width / 2;
-    return this.layout.mirrored ? !left : left;
-  }
-
   pointerDown(id: number, x: number, y: number, timeMs: number): void {
-    this.downs.set(id, { x, y, t: timeMs, travelled: false });
-    if (this.isStickSide(x) && this.stickPointer === null) {
+    const stickZone = inStickZone(this.layout, x);
+    this.downs.set(id, { x, y, t: timeMs, travelled: false, stickZone });
+    if (stickZone && this.stickPointer === null) {
       this.stickPointer = id;
       this.originX = this.knobX = x;
       this.originY = this.knobY = y;
@@ -83,7 +103,7 @@ export class TouchControls {
   /** pointerup: may complete a tap. */
   pointerUp(id: number, timeMs: number): void {
     const down = this.downs.get(id);
-    if (down && !down.travelled && timeMs - down.t <= TAP_MAX_MS) this.taps.push({ x: down.x, y: down.y });
+    if (down && !down.travelled && timeMs - down.t <= TAP_MAX_MS) this.taps.push({ x: down.x, y: down.y, stickZone: down.stickZone });
     this.pointerEnd(id);
   }
 
