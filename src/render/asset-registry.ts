@@ -1,3 +1,5 @@
+import type { SkyBodySpec, SkyDrift } from './sky-body.ts';
+
 /**
  * Shape of public/assets/registry.json, emitted by `npm run art:compile`.
  * The runtime only reads this compiled registry; it never reads art recipes.
@@ -35,6 +37,12 @@ export interface RegistryBackgroundLayer {
   readonly parallax: number;
   /** Landmarks only: position as a fraction of the view. */
   readonly screenAnchor?: readonly [number, number];
+  /** Image origin placed at the screen anchor (default the middle); sky bodies use their centre, which a crop moves. */
+  readonly origin?: readonly [number, number];
+  /** Living sky body: the model the renderer animates; the PNG is its frame at t = 0. */
+  readonly sky?: SkyBodySpec;
+  /** Slow drift of the whole layer (moons on their orbits). */
+  readonly drift?: SkyDrift;
   readonly hash: string;
 }
 

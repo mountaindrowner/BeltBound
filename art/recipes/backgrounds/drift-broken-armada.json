@@ -1,14 +1,21 @@
 {
   "id": "background.drift.broken-armada",
   "approval": "candidate",
-  "description": "Drift system, Broken Armada: the lavender graveyard. Lavender dust over a violet-black sky, the rib arches of a giant hull low on the right, a smaller broken frame high on the left, a small pale violet sun.",
+  "description": "Drift system, Broken Armada: the lavender graveyard. Lavender dust over a violet-black sky, a small pale violet sun high on the left, a dead lavender giant with a fractured ring rising behind the rib arches of a giant hull low on the right, a smaller broken frame high on the left.",
   "backdropColour": { "ramp": "morrow-dusk", "tone": 0 },
   "layers": [
     { "id": "bg.armada.stars-far", "generator": "stars", "seed": 9401, "size": 256, "count": 140, "bright": 4, "parallax": 0.03 },
     { "id": "bg.armada.dust", "generator": "dust", "seed": 9403, "size": 512, "accent": "ool-mist", "base": "morrow-dusk", "parallax": 0.07 },
-    { "id": "bg.armada.sun", "generator": "sun", "seed": 9402, "radius": 5, "ramp": "quor-violet", "parallax": 0.02, "screenAnchor": [0.1, 0.12] },
+    { "id": "bg.armada.stars-near", "generator": "stars", "seed": 9406, "size": 256, "count": 30, "bright": 6, "parallax": 0.14 },
+    { "id": "bg.armada.sun", "generator": "sun", "seed": 9402, "radius": 6, "parallax": 0.015, "screenAnchor": [0.1, 0.12], "ramp": "quor-violet", "corona": 3.4, "spikes": 3.2, "spin": 0.5 },
+    {
+      "id": "bg.armada.dead-giant", "generator": "giant", "seed": 9407, "radius": 130, "parallax": 0.02, "screenAnchor": [0.78, 1.2], "crop": [-400, -400, 800, 392],
+      "ramp": "ool-mist", "maxTone": 2, "night": { "ramp": "morrow-dusk", "tone": 1 },
+      "atmosphere": { "ramp": "ool-mist", "halo": 0, "limb": 3 },
+      "ring": { "inner": 1.25, "outer": 1.7, "ramp": "morrow-dusk", "gaps": 5 },
+      "roll": -10, "pitch": 38, "spin": 1.1
+    },
     { "id": "bg.armada.far-frame", "generator": "derelicts", "seed": 9404, "kind": "arches", "width": 96, "height": 40, "ramp": "morrow-dusk", "parallax": 0.03, "screenAnchor": [0.3, 0.2] },
-    { "id": "bg.armada.arches", "generator": "derelicts", "seed": 9405, "kind": "arches", "width": 220, "height": 84, "ramp": "morrow-dusk", "parallax": 0.05, "screenAnchor": [0.74, 0.84] },
-    { "id": "bg.armada.stars-near", "generator": "stars", "seed": 9406, "size": 256, "count": 30, "bright": 6, "parallax": 0.14 }
+    { "id": "bg.armada.arches", "generator": "derelicts", "seed": 9405, "kind": "arches", "width": 220, "height": 84, "ramp": "morrow-dusk", "parallax": 0.05, "screenAnchor": [0.74, 0.84] }
   ]
 }

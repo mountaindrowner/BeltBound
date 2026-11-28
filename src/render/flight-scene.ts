@@ -15,6 +15,10 @@ import type { GameEvent } from '../domain/state.ts';
 import { fittedModuleIds, shipStats } from '../domain/stats.ts';
 import type { AssetRegistry, RegistryBackground, RegistrySprite } from './asset-registry.ts';
 import { lerp, lerpAngle, quantizeHeading, rotateAnchor } from './pixel-math.ts';
+import { advanceSkyClock, driftOffset, SkyBody, SkyScheduler, type SkyClock, type SkyDrift } from './sky-body.ts';
+
+/** Pixels of sky-body rendering per frame, shared by every living body in the sector (see docs/testing/evidence/performance.md). */
+const SKY_BUDGET = 5_000;
 
 
 export interface FlightSceneDeps {
@@ -49,6 +53,17 @@ interface ParallaxLayer {
   readonly tile?: Phaser.GameObjects.TileSprite;
   readonly landmark?: Phaser.GameObjects.Image;
   readonly screenAnchor?: readonly [number, number];
+  readonly drift?: SkyDrift;
+}
+
+/** A living sky body: its static PNG shows until the first animated frame is ready in its texture. */
+interface LivingSky {
+  readonly body: SkyBody;
+  readonly image: Phaser.GameObjects.Image;
+  readonly key: string;
+  readonly texture: Phaser.Textures.Texture;
+  /** The body's pixel buffer as bytes, uploaded straight to the GPU (no 2D canvas in between). */
+  readonly bytes: Uint8Array;
 }
 
 interface Fragment {
@@ -67,6 +82,10 @@ export class FlightScene extends Phaser.Scene {
   private readonly deps: FlightSceneDeps;
   private readonly accumulator = new FixedStepAccumulator();
   private layers: ParallaxLayer[] = [];
+  private living: LivingSky[] = [];
+  private skyScheduler = new SkyScheduler([]);
+  /** Sky time in seconds since the sector was entered; it stops while paused and with Reduce motion. */
+  private skyClock: SkyClock | null = null;
   private ship!: Phaser.GameObjects.Image;
   private shipSpriteId = '';
   private shipMeta!: RegistrySprite;
@@ -128,6 +147,9 @@ export class FlightScene extends Phaser.Scene {
   private resetSectorObjects(): void {
     this.contactSprites.clear();
     this.layers = [];
+    this.living = [];
+    this.skyScheduler = new SkyScheduler([]);
+    this.skyClock = null;
     this.rocks.clear();
     this.colonySprites = [];
     this.colonyKey = '';
@@ -167,9 +189,15 @@ export class FlightScene extends Phaser.Scene {
         this.layers.push({ parallax: layer.parallax, tile });
       } else {
         const landmark = this.add.image(0, 0, layer.id).setScrollFactor(0);
-        this.layers.push({ parallax: layer.parallax, landmark, screenAnchor: layer.screenAnchor ?? [0.5, 0.5] });
+        if (layer.origin) landmark.setOrigin(layer.origin[0], layer.origin[1]);
+        this.layers.push({ parallax: layer.parallax, landmark, screenAnchor: layer.screenAnchor ?? [0.5, 0.5], ...(layer.drift ? { drift: layer.drift } : {}) });
+        if (layer.sky) this.living.push(this.livingSky(layer.id, layer.sky, landmark));
       }
     }
+    this.skyScheduler = new SkyScheduler(this.living.map((l) => l.body));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      for (const l of this.living) this.textures.remove(l.key);
+    });
 
     const sector = sectorOf(game.content, game.state);
     const border = this.add.graphics();
@@ -208,6 +236,30 @@ export class FlightScene extends Phaser.Scene {
     if (!this.readyFired) {
       this.readyFired = true;
       this.deps.onReady();
+    }
+  }
+
+  /** A raw RGBA texture the body's animated frames are uploaded into; the image keeps its PNG until the first frame. */
+  private livingSky(id: string, spec: NonNullable<RegistryBackground['layers'][number]['sky']>, image: Phaser.GameObjects.Image): LivingSky {
+    const body = new SkyBody(spec);
+    const key = `${id}.live`;
+    if (this.textures.exists(key)) this.textures.remove(key);
+    const bytes = new Uint8Array(body.pixels.buffer, body.pixels.byteOffset, body.pixels.byteLength);
+    const texture = this.textures.addUint8Array(key, bytes, body.width, body.height)!;
+    return { body, image, key, texture, bytes };
+  }
+
+  /** Advance the living sky within its pixel budget; publish finished frames. Frozen with Reduce motion or while paused. */
+  private stepSky(): void {
+    const frozen = this.deps.reducedMotion() || this.deps.isPaused();
+    this.skyClock = advanceSkyClock(this.skyClock, this.deps.game.state.tick, frozen);
+    if (frozen || this.living.length === 0 || this.skyClock.t === 0) return;
+    for (const index of this.skyScheduler.step(this.skyClock.t, SKY_BUDGET)) {
+      const l = this.living[index]!;
+      // texImage2D from the typed array: one copy, no canvas readback (masterplan §14.1: no per-frame canvas churn).
+      const gl = l.texture.source[0]!.glTexture;
+      if (gl) gl.update(l.bytes, gl.width, gl.height, gl.flipY, gl.wrapS, gl.wrapT, gl.minFilter, gl.magFilter, gl.format);
+      if (l.image.texture.key !== l.key) l.image.setTexture(l.key);
     }
   }
 
@@ -498,12 +550,14 @@ export class FlightScene extends Phaser.Scene {
     this.shipFlashLeft = Math.max(0, this.shipFlashLeft - delta);
     if (this.shipFlashLeft > 0 && !this.deps.reducedMotion()) this.ship.setTint(0xef8269);
     else this.ship.clearTint();
+    this.stepSky();
     for (const layer of this.layers) {
       const px = Math.round(sx * layer.parallax);
       const py = Math.round(sy * layer.parallax);
       if (layer.tile) layer.tile.setTilePosition(px, py);
       else if (layer.landmark && layer.screenAnchor) {
-        layer.landmark.setPosition(Math.round(cam.width * layer.screenAnchor[0]) - px, Math.round(cam.height * layer.screenAnchor[1]) - py);
+        const [dx, dy] = driftOffset(layer.drift, this.skyClock?.t ?? 0);
+        layer.landmark.setPosition(Math.round(cam.width * layer.screenAnchor[0]) - px + dx, Math.round(cam.height * layer.screenAnchor[1]) - py + dy);
       }
     }
 

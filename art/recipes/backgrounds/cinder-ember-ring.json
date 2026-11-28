@@ -1,12 +1,13 @@
 {
   "id": "background.cinder.ember-ring",
   "approval": "candidate",
-  "description": "Cinder system, Ember Ring: the swollen red star close and low on the right, hot red dust, few stars. The centre stays dark enough to read ships and vents against.",
+  "description": "Cinder system, Ember Ring: the swollen red star close and huge in the lower right corner, its spotted surface turning and its corona streamers flickering; a dark moon crosses in front of the corona. Hot red dust, few stars. The centre stays dark enough to read ships and vents against.",
   "backdropColour": { "ramp": "space-navy", "tone": 0 },
   "layers": [
     { "id": "bg.ember.stars-far", "generator": "stars", "seed": 7101, "size": 256, "count": 90, "bright": 3, "parallax": 0.03 },
-    { "id": "bg.ember.sun", "generator": "sun", "seed": 7102, "radius": 26, "ramp": "hazard-red", "parallax": 0.02, "screenAnchor": [0.86, 0.78] },
     { "id": "bg.ember.dust", "generator": "dust", "seed": 7103, "size": 512, "accent": "hazard-red", "parallax": 0.07 },
-    { "id": "bg.ember.stars-near", "generator": "stars", "seed": 7104, "size": 256, "count": 26, "bright": 8, "parallax": 0.14 }
+    { "id": "bg.ember.stars-near", "generator": "stars", "seed": 7104, "size": 256, "count": 26, "bright": 8, "parallax": 0.14 },
+    { "id": "bg.ember.sun", "generator": "sun", "seed": 7102, "radius": 110, "parallax": 0.015, "screenAnchor": [0.98, 1.08], "crop": [-200, -200, 280, 266], "ramp": "hazard-red", "corona": 1.8, "spikes": 0, "spin": 1.6 },
+    { "id": "bg.ember.moon", "generator": "moon", "seed": 7105, "radius": 15, "parallax": 0.05, "screenAnchor": [0.79, 0.62], "ramp": "varkuun-slate", "maxTone": 2, "night": { "ramp": "space-navy", "tone": 1 }, "craters": 4, "roll": 0, "pitch": 6, "spin": 0.3, "light": { "azimuth": 40, "elevation": -35, "sway": 4, "period": 300 }, "drift": { "amplitude": [16, 5], "period": 320 } }
   ]
 }

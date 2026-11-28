@@ -1,12 +1,18 @@
 {
   "id": "background.anchor.blue-dusk",
   "approval": "candidate",
-  "description": "Anchor system, Shale Belt: a cold blue gas giant low on the left, dense star planes, a teal-tinted dust band.",
+  "description": "Anchor system, Shale Belt: a cold teal gas giant rises out of the lower left, a quarter of the sky, with a pale storm and a green aurora over its night side; a small ice moon hangs in front at a nearer depth.",
   "backdropColour": { "ramp": "space-navy", "tone": 0 },
   "layers": [
     { "id": "bg.shale.stars-far", "generator": "stars", "seed": 5101, "size": 256, "count": 190, "bright": 6, "parallax": 0.03 },
     { "id": "bg.shale.dust", "generator": "dust", "seed": 5102, "size": 512, "accent": "coolant-teal", "parallax": 0.07 },
-    { "id": "bg.shale.blue-giant", "generator": "ring-giant", "seed": 5103, "radius": 56, "ramp": "coolant-teal", "ring": false, "parallax": 0.04, "screenAnchor": [0.2, 0.74] },
-    { "id": "bg.shale.stars-near", "generator": "stars", "seed": 5104, "size": 256, "count": 50, "bright": 12, "parallax": 0.14 }
+    { "id": "bg.shale.stars-near", "generator": "stars", "seed": 5104, "size": 256, "count": 50, "bright": 12, "parallax": 0.14 },
+    {
+      "id": "bg.shale.blue-giant", "generator": "giant", "seed": 5103, "radius": 124, "parallax": 0.022, "screenAnchor": [0.1, 0.98],
+      "ramp": "coolant-teal", "maxTone": 3, "night": { "ramp": "space-navy", "tone": 1 }, "storms": "ice-rock", "aurora": "eidu-ribbon",
+      "atmosphere": { "ramp": "coolant-teal", "halo": 1, "limb": 4 },
+      "roll": 12, "pitch": 24, "spin": 2.2, "light": { "azimuth": -150, "elevation": -15, "sway": 8, "period": 300 }
+    },
+    { "id": "bg.shale.ice-moon", "generator": "moon", "seed": 5105, "radius": 11, "parallax": 0.06, "screenAnchor": [0.37, 0.7], "ramp": "ice-rock", "maxTone": 2, "night": { "ramp": "space-navy", "tone": 1 }, "craters": 5, "roll": 0, "pitch": 8, "spin": 0.25, "drift": { "amplitude": [10, 4], "period": 300 } }
   ]
 }

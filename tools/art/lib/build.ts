@@ -4,7 +4,8 @@ import { z } from 'zod';
 import type { AssetRegistry, RegistryBackgroundLayer, RegistrySprite } from '../../../src/render/asset-registry.ts';
 import { generateAsteroid } from './asteroid.ts';
 import { packAtlas } from './atlas.ts';
-import { generateDerelicts, generateDustTile, generateRingGiant, generateStarTile, generateStaticTile, generateSun } from './background.ts';
+import { generateDerelicts, generateDustTile, generateSkyBody, generateStarTile, generateStaticTile } from './background.ts';
+import { skyWindow, type SkyBodySpec } from '../../../src/render/sky-body.ts';
 import { composeLoadout, loadoutFileSchema, validateLoadout, type CompiledSprite } from './composite.ts';
 import { Palette } from './palette.ts';
 import type { Raster } from './raster.ts';
@@ -35,22 +36,70 @@ const asteroidFileSchema = z.strictObject({
 });
 
 const layerBase = { id: z.string().regex(/^bg\.[a-z0-9-]+\.[a-z0-9-]+$/), seed: z.number().int(), parallax: z.number().min(0).max(0.5) };
+/** Body centre as a fraction of the view; big bodies may sit mostly off screen. */
+const screenAnchor = z.tuple([z.number().min(-1).max(3), z.number().min(-1).max(3)]);
+const tone = z.strictObject({ ramp: z.string(), tone: z.number().int().min(0) });
+const skyLight = z.strictObject({ azimuth: z.number().min(-360).max(360), elevation: z.number().min(-89).max(89), sway: z.number().min(0).max(45), period: z.number().min(0) });
+const skyCommon = {
+  ...layerBase,
+  radius: z.number().int().min(4).max(400),
+  screenAnchor,
+  /** [x, y, w, h], x and y relative to the body centre. */
+  crop: z.tuple([z.number().int(), z.number().int(), z.number().int().min(1), z.number().int().min(1)]).optional(),
+  drift: z.strictObject({ amplitude: z.tuple([z.number(), z.number()]), period: z.number().positive() }).optional(),
+};
+const DEFAULT_LIGHT = { azimuth: -135, elevation: 30, sway: 7, period: 300 };
 const backgroundSchema = z.strictObject({
   id: z.string().regex(/^background\.[a-z0-9-]+\.[a-z0-9-]+$/),
   approval,
   description: z.string().min(1),
-  backdropColour: z.strictObject({ ramp: z.string(), tone: z.number().int().min(0) }),
+  backdropColour: tone,
   layers: z.array(
     z.discriminatedUnion('generator', [
       z.strictObject({ ...layerBase, generator: z.literal('stars'), size: z.number().int().min(64).max(1024), count: z.number().int().min(0), bright: z.number().int().min(0) }),
       z.strictObject({ ...layerBase, generator: z.literal('dust'), size: z.number().int().min(64).max(1024), accent: z.string().default('industrial-ochre'), base: z.string().default('space-navy') }),
-      z.strictObject({ ...layerBase, generator: z.literal('ring-giant'), radius: z.number().int().min(8).max(120), ramp: z.string().default('industrial-ochre'), ring: z.boolean().default(true), screenAnchor: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]) }),
-      z.strictObject({ ...layerBase, generator: z.literal('sun'), radius: z.number().int().min(2).max(40), ramp: z.string(), screenAnchor: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]) }),
+      z.strictObject({
+        ...skyCommon, generator: z.literal('giant'), ramp: z.string(), maxTone: z.number().int().min(1).max(5), night: tone,
+        storms: z.string().optional(), aurora: z.string().optional(), atmosphere: z.strictObject({ ramp: z.string(), halo: z.number().int().min(0), limb: z.number().int().min(0) }),
+        ring: z.strictObject({ inner: z.number().min(1.05).max(3), outer: z.number().min(1.1).max(3), ramp: z.string(), gaps: z.number().int().min(0).max(6) }).optional(),
+        roll: z.number().min(-90).max(90), pitch: z.number().min(1).max(60), light: skyLight.optional(), spin: z.number().min(0).max(8),
+      }),
+      z.strictObject({
+        ...skyCommon, generator: z.literal('moon'), ramp: z.string(), maxTone: z.number().int().min(1).max(5), night: tone, craters: z.number().int().min(0).max(16),
+        molten: z.string().optional(), roll: z.number().min(-90).max(90), pitch: z.number().min(0).max(60), light: skyLight.optional(), spin: z.number().min(0).max(8),
+      }),
+      z.strictObject({ ...skyCommon, generator: z.literal('sun'), ramp: z.string(), corona: z.number().min(1.2).max(4), spikes: z.number().min(0).max(5), spin: z.number().min(0).max(8) }),
       z.strictObject({ ...layerBase, generator: z.literal('static'), size: z.number().int().min(64).max(1024), ramp: z.string() }),
-      z.strictObject({ ...layerBase, generator: z.literal('derelicts'), kind: z.enum(['arches', 'antennae']), width: z.number().int().min(32).max(512), height: z.number().int().min(16).max(256), ramp: z.string(), screenAnchor: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]) }),
+      z.strictObject({ ...layerBase, generator: z.literal('derelicts'), kind: z.enum(['arches', 'antennae']), width: z.number().int().min(32).max(512), height: z.number().int().min(16).max(256), ramp: z.string(), screenAnchor }),
     ]),
   ),
 });
+type BackgroundLayer = z.infer<typeof backgroundSchema>['layers'][number];
+
+/** Resolve a sky-body recipe layer into the runtime spec: ramp names become palette colours. */
+function skySpec(layer: BackgroundLayer, palette: Palette): SkyBodySpec | null {
+  const ramp = (name: string): string[] => palette.data.ramps[name] ?? (() => { throw new Error(`${layer.id}: unknown palette ramp "${name}"`); })();
+  const hex = (t: { ramp: string; tone: number }): string => { const r = ramp(t.ramp); return r[Math.min(r.length - 1, t.tone)]!; };
+  const crop = 'crop' in layer && layer.crop ? layer.crop : null;
+  if (layer.generator === 'giant') {
+    const atmo = ramp(layer.atmosphere.ramp);
+    return {
+      kind: 'giant', seed: layer.seed, radius: layer.radius, ramp: ramp(layer.ramp), maxTone: layer.maxTone, night: hex(layer.night),
+      storms: layer.storms ? ramp(layer.storms) : null, aurora: layer.aurora ? ramp(layer.aurora) : null,
+      atmosphere: [atmo[Math.min(atmo.length - 1, layer.atmosphere.halo)]!, atmo[Math.min(atmo.length - 1, layer.atmosphere.limb)]!],
+      ring: layer.ring ? { inner: layer.ring.inner, outer: layer.ring.outer, ramp: ramp(layer.ring.ramp), gaps: layer.ring.gaps } : null,
+      roll: layer.roll, pitch: layer.pitch, light: layer.light ?? DEFAULT_LIGHT, spin: layer.spin, crop,
+    };
+  }
+  if (layer.generator === 'moon') {
+    return {
+      kind: 'moon', seed: layer.seed, radius: layer.radius, ramp: ramp(layer.ramp), maxTone: layer.maxTone, night: hex(layer.night), craters: layer.craters,
+      molten: layer.molten ? ramp(layer.molten) : null, roll: layer.roll, pitch: layer.pitch, light: layer.light ?? DEFAULT_LIGHT, spin: layer.spin, crop,
+    };
+  }
+  if (layer.generator === 'sun') return { kind: 'sun', seed: layer.seed, radius: layer.radius, ramp: ramp(layer.ramp), corona: layer.corona, spikes: layer.spikes, spin: layer.spin, crop };
+  return null;
+}
 
 export interface ArtBuild {
   readonly palette: Palette;
@@ -169,18 +218,21 @@ export function buildArt(): ArtBuild {
   const registryBackgrounds: AssetRegistry['backgrounds'] = Object.fromEntries(
     backgrounds.map((bg) => {
       const layers: RegistryBackgroundLayer[] = bg.layers.map((layer) => {
+        const sky = skySpec(layer, palette);
         const raster =
           layer.generator === 'stars' ? generateStarTile(layer.seed, layer.size, layer.count, layer.bright, palette)
           : layer.generator === 'dust' ? generateDustTile(layer.seed, layer.size, palette, layer.accent, layer.base)
-          : layer.generator === 'sun' ? generateSun(layer.seed, layer.radius, palette, layer.ramp)
           : layer.generator === 'static' ? generateStaticTile(layer.seed, layer.size, palette, layer.ramp)
           : layer.generator === 'derelicts' ? generateDerelicts(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.kind)
-          : generateRingGiant(layer.seed, layer.radius, palette, layer.ramp, layer.ring);
-        const landmark = layer.generator === 'ring-giant' || layer.generator === 'sun' || layer.generator === 'derelicts';
+          : generateSkyBody(sky!);
+        const landmark = sky !== null || layer.generator === 'derelicts';
         const file = `bg/${layer.id.replace(/^bg\./, '').replaceAll('.', '-')}.png`;
         images.set(file, raster);
         hashes[layer.id] = raster.hash();
+        if (raster.hasPartialAlpha()) errors.push(`${layer.id}: partial alpha is not allowed`);
         for (const c of raster.colours()) if (!allowed.has(c)) errors.push(`${layer.id}: colour ${c} is not in ${palette.data.id}`);
+        // A sky body is positioned by its centre, which a crop moves off the middle of the image.
+        const win = sky ? skyWindow(sky) : null;
         return {
           id: layer.id,
           file,
@@ -188,6 +240,8 @@ export function buildArt(): ArtBuild {
           size: [raster.width, raster.height],
           parallax: layer.parallax,
           ...('screenAnchor' in layer ? { screenAnchor: layer.screenAnchor } : {}),
+          ...(sky && win ? { sky, origin: [(win.box.cx - win.x) / win.w, (win.box.cy - win.y) / win.h] as const } : {}),
+          ...('drift' in layer && layer.drift ? { drift: layer.drift } : {}),
           hash: hashes[layer.id]!,
         };
       });
