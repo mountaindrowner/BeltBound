@@ -52,6 +52,10 @@
             "resource.boarding-charge": {
               "target": 20,
               "stock": 12
+            },
+            "resource.fuel-cell": {
+              "target": 40,
+              "stock": 30
             }
           },
           "moduleShop": [
@@ -407,6 +411,17 @@
             "sector": "sector.anchor.dock-nine",
             "gate": "gate.dock-nine.shale"
           }
+        },
+        {
+          "id": "gate.shale.cinder-lane",
+          "name": "Cinder Lane",
+          "x": 2450,
+          "y": 350,
+          "fuel": 1,
+          "to": {
+            "sector": "sector.cinder.foundry-exchange",
+            "gate": "gate.foundry.anchor-lane"
+          }
         }
       ],
       "landmarks": [
@@ -565,6 +580,493 @@
           "salvage": {
             "credits": 300,
             "cargo": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "sector.cinder.foundry-exchange",
+      "name": "Foundry Exchange",
+      "system": "system.cinder",
+      "background": "background.cinder.foundry",
+      "seed": 8101,
+      "halfWidth": 2200,
+      "halfHeight": 1500,
+      "start": {
+        "x": -1650,
+        "y": 0
+      },
+      "miningRange": 70,
+      "description": "Cinder's trading hub: a Klykk Mutual exchange where the red system's copper and iron are bought by the shipload.",
+      "resourcesNote": "Thin ferrite and copper; this is where you sell, not where you mine.",
+      "threatNote": "Low. Scavenger skiffs pick at the edges; Klykk patrols keep the exchange quiet.",
+      "stations": [
+        {
+          "id": "station.cinder.foundry-exchange",
+          "name": "Foundry Exchange",
+          "x": 0,
+          "y": -60,
+          "collisionRadius": 44,
+          "sprite": "station.klykk.foundry-exchange",
+          "dockRadius": 120,
+          "market": {
+            "resource.ferrite-ore": {
+              "target": 500,
+              "stock": 300
+            },
+            "resource.silicate": {
+              "target": 200,
+              "stock": 180
+            },
+            "resource.water-ice": {
+              "target": 200,
+              "stock": 190
+            },
+            "resource.copper-ore": {
+              "target": 500,
+              "stock": 260
+            },
+            "resource.ferrite-plates": {
+              "target": 220,
+              "stock": 80
+            },
+            "resource.glass": {
+              "target": 120,
+              "stock": 70
+            },
+            "resource.coolant": {
+              "target": 220,
+              "stock": 60
+            },
+            "resource.fuel-cell": {
+              "target": 80,
+              "stock": 70
+            },
+            "resource.boarding-charge": {
+              "target": 20,
+              "stock": 14
+            }
+          },
+          "moduleShop": [
+            "module.mining.laser-mk2",
+            "module.utility.cargo-rack",
+            "module.utility.thruster-tune",
+            "module.utility.survey-scanner",
+            "module.weapon.autocannon-mk1",
+            "module.weapon.pulse-laser-mk1"
+          ],
+          "repairPricePerHull": 3,
+          "hangar": [
+            "hull.klykk.atlas",
+            "hull.union.burro",
+            "hull.union.mule",
+            "hull.union.dredger",
+            "hull.union.hammerhead",
+            "hull.union.titan",
+            "hull.union.kestrel"
+          ],
+          "brokerPercent": 30,
+          "faction": "faction.klykk-mutual",
+          "contracts": {
+            "size": 4,
+            "templates": [
+              "contract.template.ore-order",
+              "contract.template.refined-order",
+              "contract.template.bounty",
+              "contract.template.survey"
+            ]
+          }
+        }
+      ],
+      "contacts": [],
+      "fixedAsteroids": [],
+      "claimSites": [],
+      "threat": {
+        "enemies": [
+          "enemy.scavenger.gnat"
+        ],
+        "firstDelaySeconds": 300,
+        "intervalSeconds": 600,
+        "safeRadius": 230,
+        "spawnDistance": 300
+      },
+      "field": {
+        "count": 60,
+        "clearRadius": 300,
+        "yieldMin": 20,
+        "yieldMax": 60,
+        "resources": [
+          {
+            "resource": "resource.ferrite-ore",
+            "weight": 3
+          },
+          {
+            "resource": "resource.copper-ore",
+            "weight": 2
+          }
+        ],
+        "clusters": []
+      },
+      "hazards": [],
+      "gates": [
+        {
+          "id": "gate.foundry.anchor-lane",
+          "name": "Anchor Lane",
+          "x": -1850,
+          "y": 0,
+          "fuel": 1,
+          "to": {
+            "sector": "sector.anchor.shale-belt",
+            "gate": "gate.shale.cinder-lane"
+          }
+        },
+        {
+          "id": "gate.foundry.ember",
+          "name": "Ember Gate",
+          "x": 1700,
+          "y": -1050,
+          "to": {
+            "sector": "sector.cinder.ember-ring",
+            "gate": "gate.ember.foundry"
+          }
+        },
+        {
+          "id": "gate.foundry.slag",
+          "name": "Slag Gate",
+          "x": 1700,
+          "y": 1050,
+          "to": {
+            "sector": "sector.cinder.slag-fields",
+            "gate": "gate.slag.foundry"
+          }
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "landmark.cold-crucible",
+          "name": "Cold crucible",
+          "kind": "ruin",
+          "sprite": "building.union.refinery",
+          "rotation": 0.4,
+          "x": -900,
+          "y": 1050,
+          "collisionRadius": 0,
+          "description": "A smelting crucible cut loose when the exchange was rebuilt. The Klykk counted it as paid for and left it.",
+          "salvage": {
+            "credits": 180,
+            "cargo": {
+              "resource.ferrite-plates": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sector.cinder.ember-ring",
+      "name": "Ember Ring",
+      "system": "system.cinder",
+      "background": "background.cinder.ember-ring",
+      "seed": 8201,
+      "halfWidth": 2800,
+      "halfHeight": 1900,
+      "start": {
+        "x": -2400,
+        "y": 800
+      },
+      "miningRange": 70,
+      "description": "A ring of hot rock close to the red star. The richest copper in Cinder sits beside vents that will cook an unshielded hull.",
+      "resourcesNote": "Rich copper in the Ember Seam, rich ferrite in the Iron Bloom; heat vents beside both.",
+      "threatNote": "Moderate. Skirmishers and skiffs hunt miners who linger by the vents.",
+      "stations": [],
+      "contacts": [],
+      "fixedAsteroids": [],
+      "claimSites": [],
+      "threat": {
+        "enemies": [
+          "enemy.scavenger.gnat",
+          "enemy.red-wake.skirmisher"
+        ],
+        "firstDelaySeconds": 240,
+        "intervalSeconds": 480,
+        "safeRadius": 230,
+        "spawnDistance": 300
+      },
+      "field": {
+        "count": 110,
+        "clearRadius": 220,
+        "yieldMin": 30,
+        "yieldMax": 80,
+        "resources": [
+          {
+            "resource": "resource.copper-ore",
+            "weight": 3
+          },
+          {
+            "resource": "resource.ferrite-ore",
+            "weight": 3
+          },
+          {
+            "resource": "resource.silicate",
+            "weight": 1
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cluster.ember-seam",
+            "name": "Ember Seam",
+            "x": 900,
+            "y": -700,
+            "radius": 420,
+            "count": 22,
+            "yieldPercent": 210,
+            "resources": [
+              {
+                "resource": "resource.copper-ore",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.iron-bloom",
+            "name": "Iron Bloom",
+            "x": -600,
+            "y": -1100,
+            "radius": 380,
+            "count": 20,
+            "yieldPercent": 220,
+            "resources": [
+              {
+                "resource": "resource.ferrite-ore",
+                "weight": 1
+              }
+            ]
+          }
+        ]
+      },
+      "hazards": [
+        {
+          "id": "hazard.ember.vent-1",
+          "name": "Heat vent",
+          "kind": "heat",
+          "x": 1150,
+          "y": -500,
+          "radius": 200,
+          "damagePerSecond": 10
+        },
+        {
+          "id": "hazard.ember.vent-2",
+          "name": "Heat vent",
+          "kind": "heat",
+          "x": 650,
+          "y": -1000,
+          "radius": 160,
+          "damagePerSecond": 10
+        },
+        {
+          "id": "hazard.ember.vent-3",
+          "name": "Heat vent",
+          "kind": "heat",
+          "x": -850,
+          "y": -850,
+          "radius": 180,
+          "damagePerSecond": 10
+        },
+        {
+          "id": "hazard.ember.vent-4",
+          "name": "Great vent",
+          "kind": "heat",
+          "x": 1800,
+          "y": 900,
+          "radius": 320,
+          "damagePerSecond": 18
+        }
+      ],
+      "gates": [
+        {
+          "id": "gate.ember.foundry",
+          "name": "Foundry Gate",
+          "x": -2600,
+          "y": 800,
+          "to": {
+            "sector": "sector.cinder.foundry-exchange",
+            "gate": "gate.foundry.ember"
+          }
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "landmark.scorched-hauler",
+          "name": "Scorched hauler",
+          "kind": "wreck",
+          "sprite": "hull.union.mule",
+          "rotation": 2.2,
+          "x": 1350,
+          "y": -250,
+          "collisionRadius": 0,
+          "description": "A freighter that parked too close to a vent. Its hold is still full of copper.",
+          "salvage": {
+            "credits": 120,
+            "cargo": {
+              "resource.copper-ore": 24
+            }
+          }
+        },
+        {
+          "id": "landmark.glass-garden",
+          "name": "Glass garden",
+          "kind": "ruin",
+          "sprite": "building.union.solar-array",
+          "rotation": 0.0,
+          "x": -1900,
+          "y": -1400,
+          "collisionRadius": 0,
+          "description": "Somebody's solar farm, slumped and fused into green glass by the star.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.glass": 16
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sector.cinder.slag-fields",
+      "name": "Slag Fields",
+      "system": "system.cinder",
+      "background": "background.cinder.slag-fields",
+      "seed": 8301,
+      "halfWidth": 3000,
+      "halfHeight": 2000,
+      "start": {
+        "x": -2600,
+        "y": -800
+      },
+      "miningRange": 70,
+      "description": "Centuries of smelter waste: heaped slag, half-buried wrecks, and raiders who know every hiding place.",
+      "resourcesNote": "Ferrite and silicate everywhere; the Slag Heaps are rich in ferrite.",
+      "threatNote": "High for Cinder. Red Wake runners and skirmishers use the heaps for cover.",
+      "stations": [],
+      "contacts": [],
+      "fixedAsteroids": [],
+      "claimSites": [],
+      "threat": {
+        "enemies": [
+          "enemy.red-wake.skirmisher",
+          "enemy.scavenger.gnat",
+          "enemy.red-wake.runner"
+        ],
+        "firstDelaySeconds": 200,
+        "intervalSeconds": 420,
+        "safeRadius": 230,
+        "spawnDistance": 300
+      },
+      "field": {
+        "count": 130,
+        "clearRadius": 220,
+        "yieldMin": 30,
+        "yieldMax": 80,
+        "resources": [
+          {
+            "resource": "resource.ferrite-ore",
+            "weight": 4
+          },
+          {
+            "resource": "resource.silicate",
+            "weight": 3
+          },
+          {
+            "resource": "resource.copper-ore",
+            "weight": 1
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cluster.slag-heaps",
+            "name": "Slag Heaps",
+            "x": 600,
+            "y": 500,
+            "radius": 650,
+            "count": 36,
+            "yieldPercent": 160,
+            "resources": [
+              {
+                "resource": "resource.ferrite-ore",
+                "weight": 3
+              },
+              {
+                "resource": "resource.silicate",
+                "weight": 1
+              }
+            ]
+          }
+        ]
+      },
+      "hazards": [
+        {
+          "id": "hazard.slag.vent-1",
+          "name": "Slag vent",
+          "kind": "heat",
+          "x": 1500,
+          "y": 1200,
+          "radius": 220,
+          "damagePerSecond": 10
+        },
+        {
+          "id": "hazard.slag.vent-2",
+          "name": "Slag vent",
+          "kind": "heat",
+          "x": -300,
+          "y": 1500,
+          "radius": 180,
+          "damagePerSecond": 10
+        }
+      ],
+      "gates": [
+        {
+          "id": "gate.slag.foundry",
+          "name": "Foundry Gate",
+          "x": -2800,
+          "y": -800,
+          "to": {
+            "sector": "sector.cinder.foundry-exchange",
+            "gate": "gate.foundry.slag"
+          }
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "landmark.pyre",
+          "name": "Wreck of the Pyre",
+          "kind": "wreck",
+          "sprite": "hull.ragline.jackal",
+          "rotation": 5.1,
+          "x": 2300,
+          "y": -1300,
+          "collisionRadius": 0,
+          "description": "A Red Wake raider gutted by its own crew. The strongbox is still welded shut.",
+          "salvage": {
+            "credits": 450,
+            "cargo": {
+              "resource.boarding-charge": 2
+            }
+          }
+        },
+        {
+          "id": "landmark.foundry-graveyard",
+          "name": "Foundry graveyard",
+          "kind": "ruin",
+          "sprite": "building.union.depot",
+          "rotation": 2.6,
+          "x": -1200,
+          "y": 1300,
+          "collisionRadius": 0,
+          "description": "Old Union smelter modules sunk in slag. Some of the plate stock never shipped.",
+          "salvage": {
+            "credits": 60,
+            "cargo": {
+              "resource.ferrite-plates": 18
+            }
           }
         }
       ]

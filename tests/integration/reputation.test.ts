@@ -143,7 +143,8 @@ describe('raiders remember', () => {
     expect(rows.map((r) => r.name)).toEqual(['Belt Union', 'Klykk Mutual', 'Red Wake', 'Scavenger crews']);
     expect(rows[0]).toMatchObject({ bandName: 'Trusted', effects: ['Prices -5% at their stations; one more job on their boards'] });
     expect(rows[2]!.effects).toEqual(['Their raiders hunt you: raids come a quarter sooner']);
-    expect(rows[1]!.effects).toEqual(['No dealings in reach yet']);
+    // Klykk Mutual runs the Foundry Exchange in Cinder.
+    expect(rows[1]!.effects).toEqual(['Standard prices at their stations']);
   });
 });
 

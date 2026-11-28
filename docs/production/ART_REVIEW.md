@@ -107,3 +107,15 @@ Same sheet, now 30 hulls: [`art/review/ship-catalogue.png`](../../art/review/shi
 | `hull.union.worldbreaker` | industrial C, locked | 120×184 | arms clamping an asteroid; the rock may read as a real asteroid in flight |
 | `hull.helix.tern` (redesign) | military M | 44×58 | wide-shouldered sponsons, squared stern; now distinct from the Wasp |
 | `hull.union.titan` (redesign) | industrial H | 80×108 | bucket drum, conveyor spine, hoppers on struts; distinct from the Dredger |
+
+## Cinder (2026-11-28)
+
+All **candidate**, made with the deterministic local generators and recipes; no paid or external generation.
+
+| Asset | Size | State | Author's notes (not approval) |
+|---|---|---|---|
+| `station.klykk.foundry-exchange` | 96×96, pivot at the hub (48, 58) | candidate | Klykk three-fold: hex core and glass dome, three ribbed arms with brass joints, hex pods with amber lamps, a faint steel brace frame. Distinct from Dock Nine at a glance; the diagonal arms step visibly and the brace frame is very faint at 1x |
+| `background.cinder.ember-ring` (red sun close, red dust) | tiles 256–512 | candidate | hottest sky; check the centre stays dark enough to read vents |
+| `background.cinder.slag-fields` (rust giant, ochre dust) | tiles 256–512 | candidate | — |
+| `background.cinder.foundry` (small red sun, brass ringed giant) | tiles 256–512 | candidate | — |
+| Heat vents | procedural (palette colours, no sprite) | candidate | rim, pulsing ring, hot core and embers drawn each frame |

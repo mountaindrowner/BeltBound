@@ -41,7 +41,7 @@ export function courseWaypoint(content: Content, state: GameState, course: Cours
   return { x, y, label, distance: Math.round(Math.hypot(state.ship.x - x, state.ship.y - y)), viaGate };
 }
 
-export type PlaceKind = 'station' | 'colony' | 'claim' | 'gate' | 'wreck' | 'ruin' | 'contact' | 'field' | 'signal';
+export type PlaceKind = 'station' | 'colony' | 'claim' | 'gate' | 'wreck' | 'ruin' | 'contact' | 'field' | 'signal' | 'hazard';
 
 export interface Place {
   readonly id: string;
@@ -79,10 +79,12 @@ export function selectSectorMap(content: Content, state: GameState, sectorId = s
   }
   for (const g of sector.gates) {
     const dest = content.sectors.get(g.to.sector)!;
-    places.push({ id: g.id, kind: 'gate', name: g.name, note: `To ${dest.name}${isVisited(content, state, dest.id) ? '' : ' (uncharted)'}`, x: g.x, y: g.y, radius: 24 });
+    const lane = g.fuel > 0 ? ` in ${content.systems.get(dest.system)!.name} · ${g.fuel} fuel cell` : '';
+    places.push({ id: g.id, kind: 'gate', name: g.name, note: `To ${dest.name}${lane}${isVisited(content, state, dest.id) ? '' : ' (uncharted)'}`, x: g.x, y: g.y, radius: 24 });
   }
   for (const c of sector.contacts) places.push({ id: c.id, kind: 'contact', name: c.name, note: state.flags[`dialogue.done.${c.dialogue}`] ? 'Met' : 'Signalling', x: c.x, y: c.y, radius: c.collisionRadius });
   if (visited) for (const f of sector.field.clusters) places.push({ id: f.id, kind: 'field', name: f.name, note: `Rich field: ${[...new Set(f.resources.map((r) => content.resources.get(r.resource)!.name.toLowerCase()))].join(', ')}`, x: f.x, y: f.y, radius: f.radius });
+  if (visited) for (const hz of sector.hazards) places.push({ id: hz.id, kind: 'hazard', name: hz.name, note: `Burns ${hz.damagePerSecond} shield or hull a second inside`, x: hz.x, y: hz.y, radius: hz.radius });
   let uncharted = 0;
   for (const l of sector.landmarks) {
     if (!state.flags[`seen.${l.id}`]) {
@@ -135,7 +137,8 @@ export function selectSystemMap(content: Content, state: GameState): SystemMapVi
     };
   });
   const lanes: (readonly [string, string])[] = [];
-  for (const p of system.sectors) for (const g of content.sectors.get(p.sector)!.gates) if (p.sector < g.to.sector) lanes.push([p.sector, g.to.sector]);
+  // Gates inside the system only; lanes to other systems belong on the Reach map.
+  for (const p of system.sectors) for (const g of content.sectors.get(p.sector)!.gates) if (p.sector < g.to.sector && g.fuel === 0) lanes.push([p.sector, g.to.sector]);
   return { id: system.id, name: system.name, star: system.star, description: system.description, sectors, lanes };
 }
 

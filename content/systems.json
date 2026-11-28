@@ -43,7 +43,23 @@
         "y": 0.38
       },
       "description": "Copper and heat: a red star, slag fields and a busy foundry exchange.",
-      "sectors": [],
+      "sectors": [
+        {
+          "sector": "sector.cinder.foundry-exchange",
+          "orbit": 0.4,
+          "angle": 0.3
+        },
+        {
+          "sector": "sector.cinder.ember-ring",
+          "orbit": 0.22,
+          "angle": -2.2
+        },
+        {
+          "sector": "sector.cinder.slag-fields",
+          "orbit": 0.78,
+          "angle": 2.4
+        }
+      ],
       "zones": [
         "Ember Ring",
         "Slag Fields",

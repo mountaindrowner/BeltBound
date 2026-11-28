@@ -44,7 +44,8 @@ const sectorSchema = z.strictObject({
   description: z.string().min(1).max(300),
   resourcesNote: z.string().min(1).max(160),
   threatNote: z.string().min(1).max(160),
-  gates: z.array(z.strictObject({ id: id('gate'), name: z.string().min(1), x: z.number(), y: z.number(), to: z.strictObject({ sector: id('sector'), gate: id('gate') }) })).default([]),
+  gates: z.array(z.strictObject({ id: id('gate'), name: z.string().min(1), x: z.number(), y: z.number(), fuel: z.number().int().min(0).max(10).default(0), to: z.strictObject({ sector: id('sector'), gate: id('gate') }) })).default([]),
+  hazards: z.array(z.strictObject({ id: id('hazard'), name: z.string().min(1).max(40), kind: z.literal('heat'), x: z.number(), y: z.number(), radius: z.number().positive().max(2000), damagePerSecond: z.number().int().min(1).max(200) })).default([]),
   landmarks: z
     .array(
       z.strictObject({
@@ -294,6 +295,15 @@ export function loadContent(raw: RawContent): Content {
       if (!back) errors.push(`${g.id}: leads to a missing gate ${g.to.gate}`);
       else if (back.to.gate !== g.id || back.to.sector !== sector.id) errors.push(`${g.id}: ${back.id} does not lead back`);
       if (Math.abs(g.x) > sector.halfWidth - 30 || Math.abs(g.y) > sector.halfHeight - 30) errors.push(`${g.id}: outside the sector`);
+      // Lanes between systems cost fuel both ways; gates inside a system never do.
+      if (other && (other.system !== sector.system) !== g.fuel > 0) errors.push(`${g.id}: fuel ${g.fuel} does not match a ${other.system === sector.system ? 'local gate' : 'lane'}`);
+      if (back && back.fuel !== g.fuel) errors.push(`${g.id}: costs ${g.fuel} fuel one way and ${back.fuel} the other`);
+    }
+    for (const hz of sector.hazards) {
+      if (Math.abs(hz.x) > sector.halfWidth || Math.abs(hz.y) > sector.halfHeight) errors.push(`${hz.id}: outside the sector`);
+      for (const st of sector.stations) if (Math.hypot(st.x - hz.x, st.y - hz.y) < hz.radius + st.dockRadius) errors.push(`${hz.id}: too close to ${st.id}`);
+      for (const g of sector.gates) if (Math.hypot(g.x - hz.x, g.y - hz.y) < hz.radius + 120) errors.push(`${hz.id}: too close to ${g.id}`);
+      if (Math.hypot(sector.start.x - hz.x, sector.start.y - hz.y) < hz.radius + 120) errors.push(`${hz.id}: too close to the sector start`);
     }
     for (const l of sector.landmarks) {
       for (const r of Object.keys(l.salvage?.cargo ?? {})) if (!resources.has(r)) errors.push(`${l.id}: salvage gives unknown ${r}`);

@@ -1,0 +1,12 @@
+{
+  "id": "background.cinder.slag-fields",
+  "approval": "candidate",
+  "description": "Cinder system, Slag Fields: a rust-red banded giant without rings high on the left, ochre dust from old smelting, a scatter of near stars.",
+  "backdropColour": { "ramp": "space-navy", "tone": 0 },
+  "layers": [
+    { "id": "bg.slag.stars-far", "generator": "stars", "seed": 7201, "size": 256, "count": 140, "bright": 4, "parallax": 0.03 },
+    { "id": "bg.slag.dust", "generator": "dust", "seed": 7202, "size": 512, "accent": "industrial-ochre", "parallax": 0.07 },
+    { "id": "bg.slag.giant", "generator": "ring-giant", "seed": 7203, "radius": 50, "ramp": "hazard-red", "ring": false, "parallax": 0.04, "screenAnchor": [0.18, 0.24] },
+    { "id": "bg.slag.stars-near", "generator": "stars", "seed": 7204, "size": 256, "count": 44, "bright": 10, "parallax": 0.14 }
+  ]
+}

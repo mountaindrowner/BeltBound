@@ -18,7 +18,8 @@ import { join, resolve } from 'node:path';
 import { chromium, type BrowserContext, type CDPSession, type Page } from 'playwright';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
-import { applyCommand, type Command } from '../../src/domain/commands.ts';
+import { applyCommand, FUEL_CELL, type Command } from '../../src/domain/commands.ts';
+import { gateRoute } from '../../src/domain/world.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameState } from '../../src/domain/state.ts';
 
@@ -247,6 +248,26 @@ function preparedRaiderSave(): GameState {
   run({ type: 'Install', slot: 'utility-1', instance: owned('module.utility.boarding-pod'), expectedFitVersion: s.fitVersion });
   run({ type: 'Undock' });
   return { ...s, target: null, ship: { ...s.ship, x: 520, y: 260 }, encounter: { ...s.encounter, nextSpawnTick: s.tick + 30 } };
+}
+
+/** Onboarding done, carried through the gates (by prepared jumps) into another sector, then placed at a point. */
+function preparedInSector(sector: string, x: number, y: number, fuel: number): GameState {
+  const content = bundledContent();
+  let s: GameState = createNewGame(content);
+  let n = 0;
+  const run = (body: Record<string, unknown>): void => {
+    const r = applyCommand(content, s, { ...body, id: `prep.t${n++}` } as Command);
+    if (!r.ok) throw new Error(`prepare: ${r.detail}`);
+    s = r.value.state;
+  };
+  run({ type: 'SkipTutorial' });
+  s = { ...s, cargo: { [FUEL_CELL]: fuel + 4 } };
+  for (const gateId of gateRoute(content, s.sectorId, sector)!) {
+    const gate = content.sectors.get(s.sectorId)!.gates.find((g) => g.id === gateId)!;
+    s = { ...s, ship: { ...s.ship, x: gate.x, y: gate.y, vx: 0, vy: 0 } };
+    run({ type: 'Jump', gate: gateId });
+  }
+  return { ...s, cargo: fuel > 0 ? { [FUEL_CELL]: fuel } : {}, ship: { ...s.ship, x, y, vx: 0, vy: 0 } };
 }
 
 /** Free flight at a point in Dock Nine, onboarding done. */
@@ -749,6 +770,55 @@ try {
     await fresh.close();
   }
 
+  // ---------- Cinder: the lane, the Foundry Exchange, a heat vent ----------
+  {
+    const content = bundledContent();
+    const lane = content.sectors.get('sector.anchor.shale-belt')!.gates.find((g) => g.id === 'gate.shale.cinder-lane')!;
+    const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+    const first = await open(fresh, '?e2e=1');
+    await injectSave(first.page, encodeSave(preparedInSector('sector.anchor.shale-belt', lane.x - 150, lane.y, 2), 1000, Date.now()));
+    await first.page.close();
+    const { page, player, errors } = await open(fresh, '?e2e=1');
+    await page.waitForTimeout(400);
+    await player.flyTo(lane.x - 20, lane.y, 25);
+    await player.tapWorld(lane.x, lane.y);
+    check(((await page.locator('#btn-action').textContent()) ?? '') === 'JUMP · 1 FUEL', 'the lane should show its fuel cost on JUMP');
+    await player.shot('44-cinder-lane.png');
+    await page.locator('#btn-action').tap();
+    await page.waitForFunction(() => document.body.dataset['sector'] === 'sector.cinder.foundry-exchange', undefined, { timeout: 5000 });
+    await page.waitForTimeout(3200);
+    const there = await player.state();
+    check((there.cargo['resource.fuel-cell'] ?? 0) === 1, 'the lane should burn exactly one fuel cell');
+    const station = content.sectors.get('sector.cinder.foundry-exchange')!.stations[0]!;
+    await player.flyTo(station.x, station.y + 140, 30);
+    await player.shot('45-foundry-exchange.png');
+    await page.locator('#btn-map').tap();
+    await page.waitForSelector('#map-canvas');
+    await page.waitForTimeout(300);
+    await player.shot('46-map-cinder.png');
+    log.push('cinder: JUMP · 1 FUEL at the Cinder Lane burned one fuel cell after a long transit; flew to the Klykk Foundry Exchange; the system map shows Cinder');
+    check(errors.length === 0, `cinder console errors: ${errors.join(' | ')}`);
+    await fresh.close();
+
+    // A heat vent in Ember Ring, approached from outside.
+    const vent = content.sectors.get('sector.cinder.ember-ring')!.hazards[0]!;
+    const ctx2 = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+    const first2 = await open(ctx2, '?e2e=1');
+    await injectSave(first2.page, encodeSave(preparedInSector('sector.cinder.ember-ring', vent.x - vent.radius - 120, vent.y, 1), 1000, Date.now()));
+    await first2.page.close();
+    const b = await open(ctx2, '?e2e=1');
+    await b.page.waitForTimeout(400);
+    const before = (await b.player.state()) as Probe & { combat: { shield: number } };
+    await b.player.flyTo(vent.x - vent.radius + 40, vent.y, 10);
+    await b.page.waitForTimeout(600);
+    await b.player.shot('47-heat-vent.png');
+    const burned = (await b.player.state()) as Probe & { combat: { shield: number } };
+    check(burned.combat.shield < before.combat.shield, 'a heat vent should burn the shield');
+    log.push(`cinder: flying into an Ember Ring heat vent burned the shield from ${Math.ceil(before.combat.shield / 1000)} to ${Math.ceil(burned.combat.shield / 1000)}`);
+    check(b.errors.length === 0, `vent console errors: ${b.errors.join(' | ')}`);
+    await ctx2.close();
+  }
+
   // ---------- A second ship: buy, fit and fly the Needle, then reload ----------
   {
     const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
@@ -803,6 +873,8 @@ try {
     await page.locator('.map-side .row', { hasText: 'Shale Belt' }).first().tap();
     await page.locator('button[data-course-sector="sector.anchor.shale-belt"]').tap();
     await page.waitForSelector('#panel', { state: 'hidden' });
+    // The HUD fills the course line on its next frame.
+    await page.waitForFunction(() => (document.querySelector('#course')?.textContent ?? '') !== '', undefined, { timeout: 3000 });
     const courseText = (await page.locator('#course').textContent()) ?? '';
     check(courseText.startsWith('Shale Belt via Shale Gate'), `HUD course should lead through Shale Gate, got "${courseText}"`);
     await player.shot('26-course-set.png');

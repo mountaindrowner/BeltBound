@@ -8,7 +8,7 @@ import { assignBlocker, captainFee, commandCost, commandPoints, commandUsed, has
 import { completionBlocker, dockedBoardStation, MAX_ACCEPTED } from '../domain/contracts.ts';
 import { BAND_NAMES, bandOf, contractRefusal, priceAt, priceChangePercent, restitutionCost, type Band } from '../domain/reputation.ts';
 import { SIM_HZ } from '../domain/clock.ts';
-import { brokerOffer, checkFit, colonyInReach, repairPrice, distanceToAsteroidSurface, JUMP_RANGE, miningBlocker, miningBlockerText, SALVAGE_RANGE, sectorOf } from '../domain/commands.ts';
+import { brokerOffer, checkFit, colonyInReach, FUEL_CELL, repairPrice, distanceToAsteroidSurface, JUMP_RANGE, miningBlocker, miningBlockerText, SALVAGE_RANGE, sectorOf } from '../domain/commands.ts';
 import type { Content, HullRole, ModuleDef, StationDef } from '../domain/content-types.ts';
 import { quoteBuy, quoteSell } from '../domain/market.ts';
 import { cargoUsed, type ContractState, type DroneTask, type FleetOrder, type GameState, type StoredShip } from '../domain/state.ts';
@@ -153,9 +153,14 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const d = Math.hypot(state.ship.x - gate.x, state.ship.y - gate.y);
     const dest = content.sectors.get(gate.to.sector)!;
     const inRange = d <= JUMP_RANGE;
+    const fuel = state.cargo[FUEL_CELL] ?? 0;
+    const lane = gate.fuel > 0;
+    const system = content.systems.get(dest.system)!.name;
+    const detail = lane ? `Lane to ${system}: ${dest.name}${isVisited(content, state, dest.id) ? '' : ' · uncharted'} · ${gate.fuel} fuel cell (you carry ${fuel})` : `Jump gate to ${dest.name}${isVisited(content, state, dest.id) ? '' : ' · uncharted'}`;
+    const reason = lane && fuel < gate.fuel ? `Needs ${gate.fuel} fuel cell: buy at a station` : inRange ? 'In the ring' : 'Fly into the ring';
     return {
-      id: gate.id, name: gate.name, detail: `Jump gate to ${dest.name}${isVisited(content, state, dest.id) ? '' : ' · uncharted'}`, distance: Math.max(0, Math.round(d - JUMP_RANGE)), x: gate.x, y: gate.y, radius: 24,
-      action: { kind: 'jump', label: 'JUMP', enabled: inRange, reason: inRange ? 'In the ring' : 'Fly into the ring' },
+      id: gate.id, name: gate.name, detail, distance: Math.max(0, Math.round(d - JUMP_RANGE)), x: gate.x, y: gate.y, radius: 24,
+      action: { kind: 'jump', label: lane ? `JUMP · ${gate.fuel} FUEL` : 'JUMP', enabled: inRange && fuel >= gate.fuel, reason },
     };
   }
 

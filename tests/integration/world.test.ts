@@ -250,11 +250,12 @@ describe('navigation', () => {
     const shale = selectSectorMap(content, s, SHALE);
     expect(shale.rocks).toEqual([]);
     expect(shale.uncharted).toBe(3);
-    expect(shale.places.map((p) => p.kind)).toEqual(['gate']);
+    // Gates are always known (the one home and the Cinder Lane); nothing else until charted.
+    expect(shale.places.map((p) => p.kind)).toEqual(['gate', 'gate']);
     const system = selectSystemMap(content, s);
     expect(system.sectors.map((x) => [x.name, x.here, x.visited])).toEqual([['Dock Nine', true, true], ['Shale Belt', false, false], ['Hollow-17', false, false]]);
     expect(system.lanes.length).toBe(2);
     const reach = selectReachMap(content, s);
-    expect(reach.systems.filter((x) => x.open).map((x) => x.name)).toEqual(['Anchor']);
+    expect(reach.systems.filter((x) => x.open).map((x) => x.name)).toEqual(['Anchor', 'Cinder']);
   });
 });

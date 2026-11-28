@@ -16,7 +16,7 @@ export const PULSE_RANGE = 1500;
 export const PULSE_COOLDOWN_TICKS = 8 * SIM_HZ;
 export const DEEP_SCAN_TICKS = 2 * SIM_HZ;
 
-export type SignalKind = 'wreck' | 'ruin' | 'ore' | 'hostile';
+export type SignalKind = 'wreck' | 'ruin' | 'ore' | 'hostile' | 'hazard';
 
 export interface Signal {
   readonly id: string;
@@ -39,6 +39,7 @@ export function pulseSignals(content: Content, state: GameState): Signal[] {
   };
   for (const l of sector.landmarks) add(l.id, l.kind, l.x, l.y, 0, state.flags[`seen.${l.id}`] === true);
   for (const f of sector.field.clusters) add(f.id, 'ore', f.x, f.y, f.radius, true);
+  for (const h of sector.hazards) add(h.id, 'hazard', h.x, h.y, h.radius, true);
   const enemy = state.encounter.enemy;
   if (enemy) add(enemy.id, 'hostile', enemy.x, enemy.y, 0, true);
   return out.sort((a, b) => a.distance - b.distance);

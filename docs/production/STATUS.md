@@ -1,6 +1,20 @@
 # Status
 
-**Phase:** M3 — core sandbox systems, started (exploration of the Anchor system; boarding and capture; contracts; faction standing; active scanning; fleet orders). **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+**Phase:** M3 — core sandbox systems: every M3 engineering ticket is built (two systems, boarding and capture, contracts, faction standing, active scanning, fleet orders). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+
+## 2026-11-28 — ticket M3-07: the second system, Cinder
+
+Goal (masterplan §3 map table and NEXT): Cinder with three sectors, a lane from Anchor and fuel cells.
+
+Changes: Cinder opens on the Reach map with Foundry Exchange (hub), Ember Ring and Slag Fields, each with its own field, rich clusters, landmarks, raiders and a new candidate background (red star, red and ochre dust, a rust giant, a brass ringed giant; deterministic generators, no paid art). The Foundry Exchange is a Klykk Mutual station with its own candidate sprite (three-fold: hex core, three jointed arms, brass joints, amber lamps, per the Klykk design language), market, workshop, hangar, broker and contract board. The Cinder Lane in Shale Belt joins the two systems; lanes cost one fuel cell each way (sold at both stations; gates inside a system stay free, as the masterplan asks), and a lane jump plays a longer transit. Heat vents (`hazards` in sector content): inside one the ship burns at the vent's rate, shields first, with no recharge; losing the hull there is an ordinary tow to the Foundry Exchange. Vents are drawn in flight, at true size on both maps, and pinged by the scanner. Content checks: lanes must cost fuel both ways, local gates never; vents may not sit on stations, gates or sector starts. Old saves gain the new station's market and newly listed goods on load (content growth, no schema change).
+
+Found and fixed: adding a station broke **every existing save** ("market data is missing"), now handled by filling content defaults on load; the system map drew the inter-system lane as a line to a sector not on the map; the e2e script read the HUD course line one frame too early.
+
+Verified: `npm run check` (game data: 9 resources, 6 sectors in 8 systems; **205/205 tests pass**), `npm run build`; e2e in the commit. New tests: Cinder open with three sectors; lane fuel both ways and no fuel inside systems; courses route across the lane; no fuel, no jump (and the button says why); exactly one cell burned with a LaneJumped event; the Foundry Exchange is Klykk Mutual, sells fuel and offers Cinder work; vents report entry once, burn at exactly their rate from the shield, then the hull with no recharge, and appear on the map and to the scanner; a hull burned out in a vent is towed to the Foundry Exchange; a pre-Cinder save loads with the new markets and round-trips.
+
+Not verified: human play, devices, CI; the Cinder economy (copper prices, contract pay) against Anchor; whether vents are readable at phone size. Not built: Cinder's story missions, its own enemy types (the masterplan wants "weak raiders": it reuses the Anchor ones), heat as a ship stat.
+
+---
 
 ## 2026-11-28 — ticket M3-05: fleet orders
 

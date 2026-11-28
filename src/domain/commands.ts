@@ -64,6 +64,8 @@ const PROCESSED_LIMIT = 64;
 export { MAX_SHIPS };
 export const JUMP_RANGE = 70;
 export const SALVAGE_RANGE = 70;
+/** Lanes between systems burn these (masterplan: one per jump). */
+export const FUEL_CELL = 'resource.fuel-cell';
 
 export function sectorOf(content: Content, state: GameState): SectorDef {
   const sector = content.sectors.get(state.sectorId);
@@ -429,9 +431,13 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const gate = sector.gates.find((g) => g.id === command.gate);
       if (!gate) return fail('unknown-gate', `no gate ${command.gate} here`);
       if (Math.hypot(state.ship.x - gate.x, state.ship.y - gate.y) > JUMP_RANGE) return fail('out-of-range', 'fly into the gate ring');
+      const fuel = state.cargo[FUEL_CELL] ?? 0;
+      if (gate.fuel > fuel) return fail('no-fuel', `the lane needs ${gate.fuel} fuel cell${gate.fuel === 1 ? '' : 's'}: buy them at a station`);
       const at = arrivalAt(content, gate.to.sector, gate.to.gate);
       const events: GameEvent[] = [];
-      const next = enterSector(content, state, gate.to.sector, at.x, at.y, at.heading, events);
+      const fuelled = gate.fuel > 0 ? { ...state, cargo: addUnits(state.cargo, { [FUEL_CELL]: gate.fuel }, -1) } : state;
+      if (gate.fuel > 0) events.push({ type: 'LaneJumped', gate: gate.id, fuel: gate.fuel, system: content.sectors.get(gate.to.sector)!.system });
+      const next = enterSector(content, fuelled, gate.to.sector, at.x, at.y, at.heading, events);
       return done(next, ...events);
     }
 

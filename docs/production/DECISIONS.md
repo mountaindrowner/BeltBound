@@ -213,3 +213,15 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Offline | No remote jobs while the game is closed (masterplan) | — |
 | Parked repairs | Not possible: fly the ship to repair it | yard work orders |
 | Where | Assign and recall in the Hangar where the ship is parked | a fleet page |
+
+## 2026-11-28 — M3-07: Cinder
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Opening it | Cinder is open from the start (no chapters exist yet); the masterplan places it at chapter two | campaign chapters |
+| Lane | One lane, Shale Belt ↔ Foundry Exchange, 1 fuel cell each way (masterplan: 1 per system jump; starter sectors free). Transit is a 2.6 s fade, not 5–12 s | after play |
+| Fuel | A protected processed good, 45 Cr reference, sold at Dock Nine and the Foundry Exchange; a lane jump without one is refused with a reason | fuel production |
+| Hub owner | Klykk Mutual (masterplan: bulk trade, fabrication), so Klykk standing now has price consequences | — |
+| Station art | A new candidate sprite in the Klykk three-fold language, authored as a recipe (script output kept as rows) | owner art review |
+| Vents | Content hazards; heat burns shield then hull at a per-vent rate with no recharge inside; drawn procedurally; never near stations, gates or starts | heat as a stat |
+| Old saves | New stations and newly listed goods get content defaults on load; no schema change | — |

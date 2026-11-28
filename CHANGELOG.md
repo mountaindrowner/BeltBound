@@ -2,6 +2,14 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.15.0 — Cinder (unreleased)
+
+- A second system opens: Cinder, a red star with three sectors. Take the Cinder Lane from Shale Belt.
+- Lanes between systems burn a fuel cell each way; buy them at Dock Nine or in Cinder. Gates inside a system stay free.
+- The Foundry Exchange, a Klykk Mutual trading hub, buys Cinder's copper and iron and has its own shipyard and job board.
+- Ember Ring holds the richest copper and iron so far, beside heat vents that burn shields and then hull. Slag Fields hides wrecks and raiders among old smelter waste.
+- Fixed: older saves keep loading when new stations and goods appear.
+
 ## 0.14.0 — Fleet orders (unreleased)
 
 - Parked ships can work for you. Hire a captain in the Hangar, open Jobs and assign one: mine a sector, or haul your colony's goods to Dock Nine.

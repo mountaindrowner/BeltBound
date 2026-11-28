@@ -83,6 +83,8 @@ function placeIcon(ctx: CanvasRenderingContext2D, p: Place, x: number, y: number
       ctx.lineTo(x - s, y + s);
       ctx.stroke();
       break;
+    case 'hazard':
+      break;
     case 'signal':
       // An unidentified pulse return: a dashed violet ring with a dot.
       ctx.strokeStyle = C.violet;
@@ -129,6 +131,16 @@ export function drawSector(canvas: HTMLCanvasElement, view: SectorMapView, opts:
     }
   }
   for (const p of view.places) {
+    if (p.kind === 'hazard') {
+      // Heat vents at their true size, on the minimap too: they matter when steering.
+      ctx.strokeStyle = C.red;
+      ctx.setLineDash([2, 2]);
+      ctx.beginPath();
+      ctx.arc(tx(p.x), ty(p.y), Math.max(2, p.radius * scale), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      continue;
+    }
     if (p.kind !== 'field' || opts.compact) continue;
     ctx.strokeStyle = C.edge;
     ctx.setLineDash([2, 3]);
@@ -144,7 +156,7 @@ export function drawSector(canvas: HTMLCanvasElement, view: SectorMapView, opts:
   }
   const iconSize = opts.compact ? 2 : 4;
   for (const p of view.places) {
-    if (p.kind === 'field') continue;
+    if (p.kind === 'field' || p.kind === 'hazard') continue;
     placeIcon(ctx, p, tx(p.x), ty(p.y), iconSize);
     if (p.id === opts.selected) {
       ctx.strokeStyle = C.mint;

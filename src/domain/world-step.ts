@@ -5,6 +5,7 @@ import { stepCombat } from './combat.ts';
 import { stepContracts } from './contracts.ts';
 import { stepScanner } from './scanner.ts';
 import { stepFleet } from './fleet.ts';
+import { stepHazards } from './hazards.ts';
 import { miningBlocker, sectorOf } from './commands.ts';
 
 /** Passive scanner range in world units. */
@@ -95,6 +96,8 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
     }
   }
 
+  // Heat before combat, so a hull burned out in a vent is towed by the same recovery path.
+  next = stepHazards(content, state, next, events);
   next = stepCombat(content, next, events);
   next = stepBoarding(content, next, events);
   next = stepContracts(next, events);

@@ -68,6 +68,7 @@ export class FlightScene extends Phaser.Scene {
   private bursts: { x: number; y: number; age: number }[] = [];
   /** Seconds since the last active pulse, or null; pings show for four seconds. */
   private pulseAge: number | null = null;
+  private laneTransit = false;
   private lastShieldHit = -100;
   private readonly landmarkSprites = new Map<string, Phaser.GameObjects.Image>();
   private readyFired = false;
@@ -157,7 +158,9 @@ export class FlightScene extends Phaser.Scene {
       this.scale.off(Phaser.Scale.Events.RESIZE, onResize);
     });
     this.layoutLayers();
-    if (this.arrived) this.cameras.main.fadeIn(450, 8, 13, 25);
+    // Gates inside a system fade quickly; a lane to another system takes a longer transit.
+    if (this.arrived) this.cameras.main.fadeIn(this.laneTransit ? 2600 : 450, 8, 13, 25);
+    this.laneTransit = false;
     if (!this.readyFired) {
       this.readyFired = true;
       this.deps.onReady();
@@ -309,6 +312,7 @@ export class FlightScene extends Phaser.Scene {
     for (const e of events) {
       if (e.type === 'DroneMined') rocksChanged = true;
       if (e.type === 'Salvaged') this.syncLandmarks();
+      if (e.type === 'LaneJumped') this.laneTransit = true;
       if (e.type === 'SectorChanged') {
         // Rebuild the world for the new sector after this frame.
         this.arrived = true;
@@ -444,6 +448,25 @@ export class FlightScene extends Phaser.Scene {
         g.lineBetween(tx + dx * r, ty + dy * r, tx + dx * r, ty + dy * (r - arm));
       }
       if (inRange && this.frameCount % 40 < 20) g.fillStyle(0xc2f1da, 1).fillRect(tx - 1, ty - r - 4, 2, 2);
+    }
+
+    // Heat vents: a hot core, a slow pulsing rim and flickering embers, all in palette colours.
+    const view = this.cameras.main;
+    for (const hz of sector.hazards) {
+      const inView = hz.x + hz.radius > view.scrollX && hz.x - hz.radius < view.scrollX + view.width && hz.y + hz.radius > view.scrollY && hz.y - hz.radius < view.scrollY + view.height;
+      if (!inView) continue;
+      const hx = Math.round(hz.x);
+      const hy = Math.round(hz.y);
+      const beat = (this.frameCount % 90) / 90;
+      g.lineStyle(1, 0xc35454, 0.55).strokeCircle(hx, hy, hz.radius);
+      g.lineStyle(1, 0xef8269, 0.35 + 0.35 * (1 - beat)).strokeCircle(hx, hy, Math.round(hz.radius * (0.55 + 0.4 * beat)));
+      g.fillStyle(0x883a47, 0.35).fillCircle(hx, hy, Math.round(hz.radius * 0.28));
+      g.fillStyle(0xef8269, 0.5).fillCircle(hx, hy, Math.round(hz.radius * 0.12));
+      for (let i = 0; i < 10; i++) {
+        const a = ((i * 137 + this.frameCount * (i % 3 === 0 ? 2 : 1)) % 360) * (Math.PI / 180);
+        const r = ((i * 53 + this.frameCount) % 100) / 100;
+        if ((this.frameCount + i * 7) % 12 < 8) g.fillStyle(i % 2 ? 0xffd6a8 : 0xef8269, 1).fillRect(Math.round(hx + Math.cos(a) * hz.radius * r), Math.round(hy + Math.sin(a) * hz.radius * r), 1, 1);
+      }
     }
 
     // Combat: tracers both ways, a shield ring when the shield takes a hit, red edge marker.

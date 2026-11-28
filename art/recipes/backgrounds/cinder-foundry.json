@@ -1,0 +1,13 @@
+{
+  "id": "background.cinder.foundry",
+  "approval": "candidate",
+  "description": "Cinder system, Foundry Exchange: the red star small and high in the middle distance, a brass-tinted ringed giant low on the left, dense far stars from the busy lanes.",
+  "backdropColour": { "ramp": "space-navy", "tone": 0 },
+  "layers": [
+    { "id": "bg.foundry.stars-far", "generator": "stars", "seed": 7301, "size": 256, "count": 170, "bright": 5, "parallax": 0.03 },
+    { "id": "bg.foundry.sun", "generator": "sun", "seed": 7302, "radius": 9, "ramp": "hazard-red", "parallax": 0.02, "screenAnchor": [0.64, 0.16] },
+    { "id": "bg.foundry.giant", "generator": "ring-giant", "seed": 7303, "radius": 38, "ramp": "klykk-brass", "ring": true, "parallax": 0.05, "screenAnchor": [0.14, 0.8] },
+    { "id": "bg.foundry.dust", "generator": "dust", "seed": 7304, "size": 512, "accent": "industrial-ochre", "parallax": 0.07 },
+    { "id": "bg.foundry.stars-near", "generator": "stars", "seed": 7305, "size": 256, "count": 36, "bright": 9, "parallax": 0.14 }
+  ]
+}

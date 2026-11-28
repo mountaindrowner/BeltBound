@@ -224,6 +224,19 @@ export interface GateDef {
   readonly x: number;
   readonly y: number;
   readonly to: { readonly sector: string; readonly gate: string };
+  /** Fuel cells a jump costs: 0 inside a system, 1 on a lane between systems (masterplan §3). */
+  readonly fuel: number;
+}
+
+/** An area that damages ships inside it: heat vents burn shields, then hull. */
+export interface HazardDef {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: 'heat';
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  readonly damagePerSecond: number;
 }
 
 export interface LandmarkDef {
@@ -276,6 +289,7 @@ export interface SectorDef {
   readonly description: string;
   readonly resourcesNote: string;
   readonly threatNote: string;
+  readonly hazards: readonly HazardDef[];
   readonly gates: readonly GateDef[];
   readonly landmarks: readonly LandmarkDef[];
   readonly seed: number;

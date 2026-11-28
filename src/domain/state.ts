@@ -282,6 +282,8 @@ export type GameEvent =
   | { readonly type: 'JobRecalled'; readonly ship: string }
   | { readonly type: 'FleetSold'; readonly ship: string; readonly resource: string; readonly units: number; readonly credits: number }
   | { readonly type: 'FleetJobEnded'; readonly ship: string; readonly reason: 'recalled' | 'damaged' }
+  | { readonly type: 'LaneJumped'; readonly gate: string; readonly fuel: number; readonly system: string }
+  | { readonly type: 'HazardEntered'; readonly hazard: string }
   | { readonly type: 'ShipSold'; readonly ship: string; readonly hull: string; readonly credits: number; readonly modulesReturned: number }
   | { readonly type: 'HullBought'; readonly ship: string; readonly hull: string; readonly credits: number }
   | { readonly type: 'ShipSwitched'; readonly from: string; readonly to: string; readonly hull: string }

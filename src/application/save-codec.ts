@@ -259,6 +259,24 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
   }
 }
 
+/**
+ * Content grows between builds without a schema change: a new station gets
+ * its opening market, and goods newly listed at an existing station start at
+ * their listed stock. Nothing the player owns is touched.
+ */
+function withNewContent(content: Content, state: GameState): GameState {
+  let markets = state.markets;
+  for (const sector of content.sectors.values()) {
+    for (const st of sector.stations) {
+      const have = markets[st.id];
+      const missing = Object.entries(st.market).filter(([id]) => have?.stock[id] === undefined);
+      if (have && missing.length === 0) continue;
+      markets = { ...markets, [st.id]: { version: have?.version ?? 1, stock: { ...(have?.stock ?? {}), ...Object.fromEntries(missing.map(([id, m]) => [id, m.stock])) } } };
+    }
+  }
+  return markets === state.markets ? state : { ...state, markets };
+}
+
 export interface DecodedSave {
   readonly state: GameState;
   readonly sequence: number;
@@ -292,7 +310,7 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
   if (!parsed.success) return fail('corrupt', 'save payload is malformed');
   let migrated: unknown = parsed.data;
   for (let v = version; v < SAVE_SCHEMA_VERSION; v++) migrated = migrateStep(v, migrated, envelope.data.savedAtUtcMs, content);
-  const state = migrated as GameState;
+  const state = withNewContent(content, migrated as GameState);
 
   const sector = content.sectors.get(state.sectorId);
   const hull = content.hulls.get(state.hullId);
