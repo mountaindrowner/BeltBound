@@ -4,6 +4,7 @@ import { powerReport } from '../domain/colony.ts';
 import type { Content } from '../domain/content-types.ts';
 import { activeEscort, dismissBlocker, escrowOf, hireBlocker, launchBlocker, launchesFrom, manifestLines, onExpedition, type ManifestLine } from '../domain/expeditions.ts';
 import { lurableHere, lureBlocker } from '../domain/lure.ts';
+import { glassFrame } from './chapter6-views.ts';
 import { buildQuote, inYard, jobTicks, restoreQuote, yardStation, type YardQuote } from '../domain/shipyard.ts';
 import { MAX_SHIPS } from '../domain/boarding.ts';
 import type { BuildingState, ColonyState, GameState } from '../domain/state.ts';
@@ -206,6 +207,9 @@ export function creatureFrame(content: Content, state: GameState, enemy: GameSta
   if (enemy === null) return 'base';
   const def = content.enemies.get(enemy.def);
   if (!def?.creature) return 'base';
+  // A boss with limbs (the Glassmother, M4-17b) shows damage by its broken limbs (src/application/chapter6-views.ts).
+  const glass = enemy.encounter !== null ? glassFrame(content, state, enemy) : null;
+  if (glass !== null) return glass;
   const phase = def.boss?.phases[Math.min(enemy.phase, (def.boss?.phases.length ?? 1) - 1)];
   const rhythm = phase?.rhythm;
   if (rhythm && enemy.mode === 'attack' && enemy.cycle < rhythm.charge && state.tick >= enemy.regroupUntilTick) return 'telegraph';
