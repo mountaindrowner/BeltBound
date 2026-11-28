@@ -522,6 +522,35 @@ describe('defending a fortified zone (masterplan v1.0 4.3 "defend a fortified zo
     expect(run(content, at, DEFENCE_REGROUP_SECONDS * SECOND + 1).state.scenarios.defences[0]!.status).toBe('active');
   });
 
+  it('a powered turret at the claim fires on the nearest attacker, and a shield array takes its share of the hits on the structure', () => {
+    const build = (def: string): GameState => {
+      let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
+      s = { ...s, credits: 200_000, ship: { ...s.ship, x: home.x + 60, y: home.y + 60, vx: 0, vy: 0 }, asteroids: [], encounter: { ...s.encounter, nextSpawnTick: null }, flags: { ...s.flags, 'licence.shield-array': true } };
+      s = must(content, s, { type: 'Claim', site: HOME });
+      s = must(content, s, { type: 'Build', def: 'building.power.solar-array', socket: 1 });
+      s = { ...s, colonies: s.colonies.map((c) => ({ ...c, storage: { ...c.storage, 'resource.alloy-plates': 12, 'resource.glass': 4 } })) };
+      return must(content, s, { type: 'Build', def, socket: 2 });
+    };
+    const attacker = (id: string, dx: number): EnemyState => ({ id, def: SKIRMISHER, x: home.x + dx, y: home.y, heading: 0, hull: 140_000, shield: 40_000, lastHitTick: 0, mode: 'attack', cycle: 30, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null, ...ENEMY_EXTRAS, group: `defence:${DEFENCE}`, aim: structureId(DEFENCE) });
+    const under = (s: GameState): GameState => {
+      const a = applyEffects(content, s, [{ type: 'defence', defence: DEFENCE, action: 'arm' }], []);
+      const active = { ...a, scenarios: { ...a.scenarios, defences: a.scenarios.defences.map((d) => ({ ...d, status: 'active' as const, nextWaveTick: null })) } };
+      return { ...active, encounter: { ...active.encounter, wing: [attacker('enemy.instance.81', 140), attacker('enemy.instance.82', 200)], nextEnemy: 83 } };
+    };
+    // The turret works the nearer attacker only (never split), whether or not the player fires.
+    const guarded = under(build('building.defence.turret'));
+    const next = stepWorld(content, guarded, HOLD).state;
+    const [near, far] = [next.encounter.wing.find((e) => e.id === 'enemy.instance.81')!, next.encounter.wing.find((e) => e.id === 'enemy.instance.82')!];
+    expect(near.shield + near.hull).toBeLessThan(180_000);
+    expect(far.shield + far.hull).toBe(180_000);
+    // A shield array over the structure: the same raider fire takes less integrity than without one.
+    const lost = (s: GameState): number => s.scenarios.defences[0]!.integrity - run(content, s, 4 * SECOND).state.scenarios.defences[0]!.integrity;
+    const shielded = under(build('building.defence.shield-array'));
+    const bare = { ...shielded, colonies: shielded.colonies.map((c) => ({ ...c, buildings: c.buildings.filter((b) => b.def !== 'building.defence.shield-array') })) };
+    expect(lost(shielded)).toBeGreaterThan(0);
+    expect(lost(shielded)).toBeLessThan(lost(bare));
+  });
+
   it('docking mid-defence is a retreat: the attackers pull back and the zone waits at its wave with the structure patched', () => {
     let s = armed();
     s = { ...s, ship: { ...s.ship, x: home.x + 100 } };
