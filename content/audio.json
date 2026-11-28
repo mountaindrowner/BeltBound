@@ -1732,7 +1732,11 @@
             "q": 1
           }
         }
-      ]
+      ],
+      "sample": {
+        "file": "combat.missile-launch.mp3",
+        "gain": 0.24
+      }
     },
     {
       "id": "combat.missile-hit",
@@ -1766,7 +1770,11 @@
           "release": 0.2,
           "gain": 0.5
         }
-      ]
+      ],
+      "sample": {
+        "file": "combat.missile-hit.mp3",
+        "gain": 0.29
+      }
     },
     {
       "id": "combat.point-defence",
@@ -1797,7 +1805,11 @@
             "q": 1
           }
         }
-      ]
+      ],
+      "sample": {
+        "file": "combat.point-defence.mp3",
+        "gain": 0.296
+      }
     },
     {
       "id": "combat.railgun",
@@ -1837,7 +1849,11 @@
             "q": 1
           }
         }
-      ]
+      ],
+      "sample": {
+        "file": "combat.railgun.mp3",
+        "gain": 0.502
+      }
     },
     {
       "id": "combat.plasma",
@@ -1877,7 +1893,11 @@
             "q": 1
           }
         }
-      ]
+      ],
+      "sample": {
+        "file": "combat.plasma.mp3",
+        "gain": 0.202
+      }
     },
     {
       "id": "combat.shield-resist",
@@ -1911,7 +1931,11 @@
           "release": 0.2,
           "gain": 0.3
         }
-      ]
+      ],
+      "sample": {
+        "file": "combat.shield-resist.mp3",
+        "gain": 0.108
+      }
     },
     {
       "id": "combat.deflect",
@@ -1945,7 +1969,11 @@
             "q": 1
           }
         }
-      ]
+      ],
+      "sample": {
+        "file": "combat.deflect.mp3",
+        "gain": 0.151
+      }
     },
     {
       "id": "combat.overheat",
@@ -2002,7 +2030,11 @@
             "q": 1
           }
         }
-      ]
+      ],
+      "sample": {
+        "file": "combat.overheat.mp3",
+        "gain": 0.355
+      }
     },
     {
       "id": "combat.cooldown",
@@ -2036,7 +2068,11 @@
           "release": 0.12,
           "gain": 0.5
         }
-      ]
+      ],
+      "sample": {
+        "file": "combat.cooldown.mp3",
+        "gain": 0.29
+      }
     },
     {
       "id": "combat.subsystem-down",
@@ -2069,7 +2105,11 @@
             "q": 1
           }
         }
-      ]
+      ],
+      "sample": {
+        "file": "combat.subsystem-down.mp3",
+        "gain": 0.538
+      }
     },
     {
       "id": "combat.subsystem-up",
@@ -2111,7 +2151,11 @@
             "q": 1
           }
         }
-      ]
+      ],
+      "sample": {
+        "file": "combat.subsystem-up.mp3",
+        "gain": 0.259
+      }
     },
     {
       "id": "combat.phase-on",
@@ -2149,7 +2193,11 @@
             "q": 2
           }
         }
-      ]
+      ],
+      "sample": {
+        "file": "combat.phase-on.mp3",
+        "gain": 0.503
+      }
     },
     {
       "id": "combat.phase-off",
@@ -2187,7 +2235,11 @@
             "q": 1
           }
         }
-      ]
+      ],
+      "sample": {
+        "file": "combat.phase-off.mp3",
+        "gain": 0.705
+      }
     },
     {
       "id": "title.sting",

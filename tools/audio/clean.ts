@@ -29,7 +29,7 @@ const REVIEW = join(ROOT, 'audio/review');
 const RATE = 44100;
 
 interface MusicRecipe { readonly id: string; readonly raw: string; readonly loopStart?: number; readonly loopEnd?: number; readonly note?: string }
-interface EffectRecipe { readonly id: string; readonly raw: string; readonly start?: number; readonly end?: number; readonly fadeOut?: number; readonly note?: string }
+interface EffectRecipe { readonly id: string; readonly raw: string; readonly start?: number; readonly end?: number; readonly fadeOut?: number; readonly peakDb?: number; readonly note?: string }
 interface LoopRecipe { readonly id: string; readonly raw: string; readonly start: number; readonly length: number; readonly crossfade: number; readonly note?: string }
 interface Recipes { readonly music: readonly MusicRecipe[]; readonly effects: readonly EffectRecipe[]; readonly loops: readonly LoopRecipe[] }
 
@@ -176,7 +176,8 @@ function cleanEffect(r: EffectRecipe): CleanEntry {
   pcm = slice(pcm, 1, start, end);
   const seconds = pcm.length / RATE;
   fadeEnds(pcm, 0.002, r.fadeOut ?? Math.max(0.01, Math.min(0.08, seconds * 0.2)));
-  const gainDb = -1.5 - dB(peak(pcm));
+  // Peak target -1.5 dBFS; a recipe may lower it for a take whose MP3 encoding overshoots past the -0.9 dBFS ceiling.
+  const gainDb = (r.peakDb ?? -1.5) - dB(peak(pcm));
   scale(pcm, 10 ** (gainDb / 20));
   // 10 ms of silence first: Chromium's MP3 decoder loses part of a transient in the file's first milliseconds
   // (a click at the very start rendered 7.7 dB low in the browser check); the lead-in keeps the onset whole.

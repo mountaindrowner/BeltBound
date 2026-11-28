@@ -59,7 +59,20 @@
     { "id": "mission.complete", "raw": "mission.complete/1.wav", "end": 1.2, "fadeOut": 0.5 },
     { "id": "faction.better", "raw": "faction.better/1.wav", "end": 0.84, "fadeOut": 0.3 },
     { "id": "faction.worse", "raw": "faction.worse/1.wav", "fadeOut": 0.2 },
-    { "id": "alien.klykk", "raw": "alien.klykk/1.wav", "end": 0.84, "fadeOut": 0.1 }
+    { "id": "alien.klykk", "raw": "alien.klykk/1.wav", "end": 0.84, "fadeOut": 0.1 },
+    { "id": "combat.missile-launch", "raw": "combat.missile-launch/1.wav", "end": 0.9, "fadeOut": 0.3 },
+    { "id": "combat.missile-hit", "raw": "combat.missile-hit/1.wav", "end": 0.95, "fadeOut": 0.25 },
+    { "id": "combat.point-defence", "raw": "combat.point-defence/1.wav", "end": 0.75, "fadeOut": 0.15 },
+    { "id": "combat.railgun", "raw": "combat.railgun/1.wav", "end": 0.92, "fadeOut": 0.2 },
+    { "id": "combat.plasma", "raw": "combat.plasma/1.wav", "end": 0.42, "fadeOut": 0.08 },
+    { "id": "combat.shield-resist", "raw": "combat.shield-resist/1.wav", "end": 0.5, "fadeOut": 0.2 },
+    { "id": "combat.deflect", "raw": "combat.deflect/1.wav", "end": 0.45, "fadeOut": 0.15 },
+    { "id": "combat.overheat", "raw": "combat.overheat/1.wav", "end": 0.7, "fadeOut": 0.25 },
+    { "id": "combat.cooldown", "raw": "combat.cooldown/1.wav", "end": 0.75, "fadeOut": 0.45 },
+    { "id": "combat.subsystem-down", "raw": "combat.subsystem-down/1.wav", "end": 0.85, "fadeOut": 0.3, "peakDb": -2.5, "note": "peak target lowered: at -1.5 the MP3 overshot to -0.75 dBFS" },
+    { "id": "combat.subsystem-up", "raw": "combat.subsystem-up/1.wav", "end": 0.6, "fadeOut": 0.2 },
+    { "id": "combat.phase-on", "raw": "combat.phase-on/1.wav", "end": 0.9, "fadeOut": 0.3 },
+    { "id": "combat.phase-off", "raw": "combat.phase-off/1.wav", "end": 0.815, "fadeOut": 0.04 }
   ],
   "loops": [
     { "id": "loop.mining.ferrite", "raw": "loop.mining.ferrite/1.wav", "start": 0.3, "length": 2.2, "crossfade": 0.3 },
