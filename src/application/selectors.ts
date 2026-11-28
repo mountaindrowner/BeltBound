@@ -700,7 +700,7 @@ export function selectColony(content: Content, state: GameState, siteId?: string
     const base = { id: b.id, name: def.name, socket: b.socket, recipes, routes: [] as RouteOption[], route: null as string | null, routeNote: null as string | null };
     if (def.machine === null) {
       const powered = power.powered.has(b.id);
-      const unpowered = `Unpowered: needs ${-def.power}, colony supplies ${power.supply}`;
+      const unpowered = `Unpowered: needs ${-def.power} (colony: ${power.demand} asked, ${power.supply} supplied)`;
       let status: string;
       let working = true;
       let routes: RouteOption[] = [];
@@ -741,7 +741,7 @@ export function selectColony(content: Content, state: GameState, siteId?: string
         text = 'Idle: no recipe set';
         break;
       case 'unpowered':
-        text = `Unpowered: needs ${-def.power}, colony supplies ${power.supply}`;
+        text = `Unpowered: needs ${-def.power} (colony: ${power.demand} asked, ${power.supply} supplied)`;
         break;
       case 'waiting-inputs':
         text = `Waiting for ${bagText(content, recipe!.inputs)}`;
@@ -1084,6 +1084,11 @@ function colonyAdvice(content: Content, state: GameState, colony: ColonyState, f
     const target: AdviceTarget = { kind: 'building', id: b.id };
     const label = `Show ${def.name.toLowerCase()}`;
     if (wantsPower(def, b) && !power.powered.has(b.id)) return powerAdvice(target, label);
+  }
+  for (const b of colony.buildings) {
+    const def = content.buildings.get(b.def)!;
+    const target: AdviceTarget = { kind: 'building', id: b.id };
+    const label = `Show ${def.name.toLowerCase()}`;
     if (def.trade !== null && b.route === null) return { code: 'no-route', text: `${def.name} has no route: give it something to sell or buy.`, target, targetLabel: label, build: null };
   }
 

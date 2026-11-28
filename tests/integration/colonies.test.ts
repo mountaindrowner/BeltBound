@@ -380,6 +380,10 @@ describe('fusion reactor', () => {
     let s = fusionColony(content, 0);
     s = must(content, s, { type: 'SetRecipe', building: 'building.instance.2', recipe: 'recipe.ferrite-plates' });
     expect(selectColony(content, s)!.advice).toMatchObject({ code: 'out-of-fuel', text: 'Power deficit: 15 needed, 0 supplied: the fusion reactor is dark, out of fuel cells: bring fuel cells here and unload them (Dock Nine sells them).' });
+    // A dock with no order yet does not hide the dark reactor: power problems come first.
+    const withDock = must(content, stock(s, HOME, { [ALLOY]: 20, [GLASS]: 8 }), { type: 'Build', def: DOCK, socket: 3 });
+    expect(selectColony(content, withDock)!.advice!.code).toBe('out-of-fuel');
+    expect(selectColony(content, { ...withDock, colonies: withDock.colonies.map((c) => ({ ...c, buildings: c.buildings.filter((b) => b.def !== REFINERY) })) })!.advice).toMatchObject({ code: 'no-route', text: 'Trade dock has no route: give it something to sell or buy.' });
     const carrying = { ...s, cargo: { [FUEL]: 4 } };
     expect(selectColony(content, carrying)!.advice).toMatchObject({ code: 'out-of-fuel', target: { kind: 'storage', resource: FUEL } });
     expect(selectColony(content, carrying)!.advice!.text).toContain('unload 4 fuel cells from your ship');
