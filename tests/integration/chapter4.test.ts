@@ -601,14 +601,15 @@ function authorize(state: GameState, route: 'fight' | 'hold' | 'ceasefire'): Gam
   for (const f of ['shipyard.authorization', 'unlock.pale', 'helix.permit']) expect(s.flags[f]).toBe(true);
   expect(s.claimSlots).toBe(2);
   // Larger ship plans: the Helix permit opens the restricted heavy hulls at the Gate's broker.
-  expect(s.comms).toEqual(['dialogue.rook.permit', 'dialogue.pip.chapter-four']);
+  // Chapter 5 begins at once: the Procession's news (Rill) and Ivo's call follow PIP's note.
+  expect(s.comms).toEqual(['dialogue.rook.permit', 'dialogue.pip.chapter-four', 'dialogue.rill.comet-news', 'dialogue.ivo.pale-call']);
   s = readComms(s);
   // Exit check (masterplan): supply contract and threat resolved.
   expect(s.missions.completed).toEqual(expect.arrayContaining([DISPUTE, SUPPLY, CROWNBREAKER]));
   const after = steps(content, s, HOLD, 5 * SECOND);
   expect(after.missions.completed.filter((m) => m === CROWNBREAKER)).toHaveLength(1);
   expect(after.credits).toBe(s.credits);
-  expect(Object.keys(after.missions.active)).toEqual([]);
+  expect(Object.keys(after.missions.active)).toEqual(['mission.ch5.tail-of-the-giant']);
   assertInvariants(content, after);
   return after;
 }
@@ -769,7 +770,7 @@ const CH4_DIALOGUES = [
 
 describe('chapter 4 content', () => {
   it('loads: three primary missions after chapter 3, each started by the one before, at the masterplan reward values', () => {
-    expect([...content.missions.keys()].slice(9)).toEqual([DISPUTE, SUPPLY, CROWNBREAKER]);
+    expect([...content.missions.keys()].slice(9, 12)).toEqual([DISPUTE, SUPPLY, CROWNBREAKER]);
     expect(content.missions.get(DISPUTE)!.requires).toEqual({ missions: ['mission.ch3.broken-armada'], flags: ['unlock.kepler'] });
     expect(content.missions.get(SUPPLY)!.requires.missions).toEqual([DISPUTE]);
     expect(content.missions.get(CROWNBREAKER)!.requires.missions).toEqual([SUPPLY]);

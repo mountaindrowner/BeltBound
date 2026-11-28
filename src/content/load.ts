@@ -319,6 +319,7 @@ const effectSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('expedition'), expedition: id('expedition'), action: z.enum(['offer', 'complete', 'stop']) }),
   z.strictObject({ type: z.literal('voucher'), id: id('voucher'), hull: id('hull').nullable().default(null), hullClass: z.enum(['S', 'M', 'H', 'C']).nullable().default(null), partsPermille: z.number().int().min(0).max(1000), assemblyPermille: z.number().int().min(0).max(1000).default(0), text: z.string().min(1).max(120) }),
   z.strictObject({ type: z.literal('blueprint'), plan: z.string().regex(/^[a-z0-9]+([.-][a-z0-9]+)*$/) }),
+  z.strictObject({ type: z.literal('contractHull'), plan: id('plan'), station: id('station'), feePermille: z.number().int().min(0).max(5000) }),
 ]);
 const requirementSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('cargo'), resource: id('resource'), units }),
@@ -327,6 +328,7 @@ const requirementSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('space'), units }),
   z.strictObject({ type: z.literal('berth') }),
   z.strictObject({ type: z.literal('standing'), faction: id('faction'), min: z.number().int().min(-100).max(100), text: z.string().min(1).max(120) }),
+  z.strictObject({ type: z.literal('contract'), plan: id('plan'), feePermille: z.number().int().min(0).max(5000) }),
 ]);
 const objectiveBase = { id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(90), optional: z.boolean().default(false), route: z.string().regex(/^[a-z0-9-]+$/).nullable().default(null) };
 const fewCount = z.number().int().min(1).max(24);
@@ -337,7 +339,7 @@ const objectiveSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...objectiveBase, kind: z.literal('trade'), resource: id('resource').nullable(), from: id('station').nullable().default(null), to: id('station').nullable().default(null), profit: z.number().int().min(1).max(1_000_000) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('dock'), station: id('station') }),
   z.strictObject({ ...objectiveBase, kind: z.literal('acquire'), hull: id('hull').nullable().default(null), via: z.enum(['capture', 'surrender', 'recover']).nullable().default(null), count: z.number().int().min(1).max(5) }),
-  z.strictObject({ ...objectiveBase, kind: z.literal('encounter'), encounter: id('encounter'), outcome: z.enum(['won', 'destroyed', 'captured', 'surrendered', 'stood-down', 'decoyed']) }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('encounter'), encounter: id('encounter'), outcome: z.enum(['won', 'ended', 'destroyed', 'captured', 'surrendered', 'stood-down', 'decoyed']) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('mine'), resource: id('resource').nullable(), units }),
   z.strictObject({ ...objectiveBase, kind: z.literal('reach'), sector: id('sector'), x: z.number(), y: z.number(), radius: z.number().positive().max(2000) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('carry'), resource: id('resource'), units }),
@@ -357,7 +359,7 @@ const objectiveSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...objectiveBase, kind: z.literal('expedition'), expedition: id('expedition'), status: z.enum(['launched', 'complete']) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('haul'), expedition: id('expedition'), units: z.number().int().min(1).max(100_000).nullable().default(null), value: z.number().int().min(1).max(10_000_000).nullable().default(null), checkpoint: z.number().int().min(1).max(8).nullable().default(null) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('escort'), expedition: id('expedition'), outcome: z.enum(['hired', 'settled']) }),
-  z.strictObject({ ...objectiveBase, kind: z.literal('manufacture'), hull: id('hull').nullable().default(null), hullClass: z.enum(['S', 'M', 'H', 'C']).nullable().default(null), via: z.enum(['build', 'restore']).nullable().default(null), count: z.number().int().min(1).max(5) }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('manufacture'), hull: id('hull').nullable().default(null), hullClass: z.enum(['S', 'M', 'H', 'C']).nullable().default(null), via: z.enum(['build', 'restore', 'contract']).nullable().default(null), count: z.number().int().min(1).max(5) }),
 ]);
 const routeSchema = z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(90), effects: z.array(effectSchema).default([]) });
 const missionSchema = z.strictObject({
@@ -869,6 +871,12 @@ export function loadContent(raw: RawContent): Content {
         if (e.partsPermille === 0 && e.assemblyPermille === 0) errors.push(`${where}: a voucher that pays nothing`);
       }
       if ((e.type === 'convoy' && e.action === 'start') || (e.type === 'defence' && e.action === 'arm') || (e.type === 'evasion' && e.action === 'arm')) scenarioStarts.add(e.type === 'convoy' ? e.convoy : e.type === 'defence' ? e.defence : e.run);
+      if (e.type === 'contractHull') {
+        const station = allStationDefs.find((x) => x.id === e.station);
+        if (!shipyard.plans.has(e.plan)) errors.push(`${where}: contracts unknown build plan ${e.plan}`);
+        if (!station) errors.push(`${where}: parks a hull at unknown ${e.station}`);
+        else if (station.hangar.length === 0) errors.push(`${where}: ${e.station} has no hangar`);
+      }
       if (e.type === 'giveHull' || e.type === 'grantHull') {
         const station = allStationDefs.find((x) => x.id === e.station);
         if (!hulls.has(e.hull)) errors.push(`${where}: gives unknown ${e.hull}`);
@@ -894,7 +902,7 @@ export function loadContent(raw: RawContent): Content {
   };
   // Effects that need a check the player can see first: only dialogue choices can carry them.
   const dialogueOnly = (where: string, effects: readonly Effect[]): void => {
-    for (const e of effects) if (e.type === 'giveCargo' || e.type === 'giveHull' || e.type === 'pay') errors.push(`${where}: ${e.type} belongs on a dialogue choice that requires it`);
+    for (const e of effects) if (e.type === 'giveCargo' || e.type === 'giveHull' || e.type === 'pay' || e.type === 'contractHull') errors.push(`${where}: ${e.type} belongs on a dialogue choice that requires it`);
   };
   for (const d of dialogues.values()) {
     for (const [nodeId, node] of Object.entries(d.nodes)) {
@@ -914,7 +922,10 @@ export function loadContent(raw: RawContent): Content {
           if (!c.requires.some((r) => r.type === 'berth')) errors.push(`${d.id}/${nodeId}/${c.id}: gives a hull without requiring a berth`);
           if (e.price > 0 && !c.requires.some((r) => r.type === 'credits' && r.amount >= e.price)) errors.push(`${d.id}/${nodeId}/${c.id}: sells a hull without requiring the credits`);
         }
-        if (c.effects.filter((e) => e.type === 'giveHull').length > 1) errors.push(`${d.id}/${nodeId}/${c.id}: one hull per choice`);
+        if (c.effects.filter((e) => e.type === 'giveHull' || e.type === 'contractHull').length > 1) errors.push(`${d.id}/${nodeId}/${c.id}: one hull per choice`);
+        for (const r of c.requires) if (r.type === 'contract' && !shipyard.plans.has(r.plan)) errors.push(`${d.id}/${nodeId}/${c.id}: requires unknown build plan ${r.plan}`);
+        // A contracted build checks the hold, the fee, the licence and a berth first: the same plan at the same fee.
+        for (const e of c.effects) if (e.type === 'contractHull' && !c.requires.some((r) => r.type === 'contract' && r.plan === e.plan && r.feePermille === e.feePermille)) errors.push(`${d.id}/${nodeId}/${c.id}: builds ${e.plan} without requiring the contract`);
       }
     }
   }

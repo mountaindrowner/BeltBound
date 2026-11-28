@@ -1,52 +1,161 @@
 {
   "id": "dialogue.auntie-ool.procession-watch",
   "start": "meet",
-  "repeat": "again",
+  "repeat": "waiting",
   "entries": [
-    { "flag": "auntie-ool.met", "node": "again" }
+    {"flag": "haul.done", "node": "after"},
+    {"flag": "haul.compact", "node": "hauling"},
+    {"flag": "haul.solo", "node": "hauling"},
+    {"flag": "comet.reported", "node": "terms"},
+    {"flag": "core.tagged", "node": "tagged"},
+    {"flag": "comet.briefed", "node": "waiting"}
   ],
   "nodes": {
     "meet": {
       "speaker": "Auntie Ool",
-      "text": "...Ah. ...A new one. ...Welcome to Procession Watch, little captain. I am Auntie Ool, navigator to the Choir of Routes, and, so far, to four hundred and eleven captains. You may be four hundred and twelve. ...Do not answer quickly. Quick answers sound like leaving.",
+      "text": "...Ah. ...A new one. ...Welcome to Procession Watch, little captain. I am Auntie Ool, navigator to the Choir of Routes, and aunt, so far, to four hundred and eleven captains. You may be four hundred and twelve. ...Do not answer quickly. Quick answers sound like leaving.",
       "choices": [
-        { "id": "watch", "text": "(Wait.) What does the Watch watch?", "next": "watch", "effects": [{ "type": "flag", "key": "auntie-ool.met" }] },
-        { "id": "routes", "text": "(Wait.) Can you tell me the safe ways through?", "next": "routes", "effects": [{ "type": "flag", "key": "auntie-ool.met" }] },
-        { "id": "bye", "text": "Thank you, Auntie. I'll come back.", "next": null, "effects": [{ "type": "flag", "key": "auntie-ool.met" }] }
+        {"id": "wait", "text": "(Wait. Let her finish.)", "next": "patient", "effects": []},
+        {"id": "hurry", "text": "Sorry, I'm in a hurry. The comet?", "next": "hurried", "effects": []}
       ]
     },
-    "watch": {
+    "patient": {
       "speaker": "Auntie Ool",
-      "text": "...The Procession. A comet older than the gates, coming in on its long road, shedding ice the whole way. Its tail streams out past the Watch into the Tail Field, and its heart, the Deep Core, is a hard place to be young in. ...We count it, we sing its lanes, and we tell the captains where it is about to be.",
+      "expression": "pleased",
+      "text": "...Good. ...You waited. The comet has waited forty years; you can wait four breaths. ...Four hundred and twelve, then. I will give you the true route, dear, and I will give you advice. Half of my advice is wrong. All of my routes are true.",
       "choices": [
-        { "id": "routes", "text": "Where is it about to be?", "next": "routes", "effects": [] },
-        { "id": "bye", "text": "I'll keep count with you.", "next": null, "effects": [] }
+        {"id": "manifest", "text": "Then tell me about the haul.", "next": "manifest", "effects": [{"type": "flag", "key": "ool.patient"}, {"type": "reputation", "faction": "faction.choir-of-routes", "amount": 5}]}
+      ]
+    },
+    "hurried": {
+      "speaker": "Auntie Ool",
+      "expression": "concerned",
+      "text": "...Hurry? ...The comet does not hurry, dear. It has been coming for forty years. ...Now I have lost my place. ...You are... a captain. Yes. You want the manifest. Everyone in a hurry wants the manifest.",
+      "choices": [
+        {"id": "manifest", "text": "Yes. The manifest, please.", "next": "manifest", "effects": []}
+      ]
+    },
+    "manifest": {
+      "speaker": "Auntie Ool",
+      "text": "...The Great Haul. Every forty years the Procession comes close enough to touch, and someone tries to carry it home. The Watch keeps the manifest: two fuel cells, room in your hold, a hull that will not mind the ice. Coolant, if you are wise. Friends, if you have them. ...No clock runs until you launch.",
+      "choices": [
+        {"id": "go", "text": "I'll fill the manifest and launch.", "next": null, "effects": [{"type": "expedition", "expedition": "expedition.great-haul", "action": "offer"}, {"type": "flag", "key": "comet.briefed"}]},
+        {"id": "comet", "text": "Tell me about the comet first.", "next": "procession", "effects": [{"type": "expedition", "expedition": "expedition.great-haul", "action": "offer"}, {"type": "flag", "key": "comet.briefed"}]}
+      ]
+    },
+    "procession": {
+      "speaker": "Auntie Ool",
+      "text": "...The Procession. Older than the gates. Its tail runs out past the Watch into the Tail Field, where the ice falls in walls that move. Its heart is the Deep Core, and something lives in the Hollow there. ...Nobody has tagged the core in forty years. The last tag froze silent.",
+      "choices": [
+        {"id": "first", "text": "Who tagged it last?", "next": "first-haul", "effects": []},
+        {"id": "routes", "text": "Where are the safe ways?", "next": "routes", "effects": []},
+        {"id": "bye", "text": "I'll go and see.", "next": null, "effects": []}
+      ]
+    },
+    "first-haul": {
+      "speaker": "Auntie Ool",
+      "expression": "concerned",
+      "text": "...Captain thirty-eight. Hesper Long, of the First Haul, a bulk excavator. She cut the core, and the core went quiet around her, and she never came home. Her bins are still full, dear. ...If you go to the Deep Core, say hello.",
+      "choices": [
+        {"id": "routes", "text": "I will. The safe ways?", "next": "routes", "effects": []},
+        {"id": "bye", "text": "I'm sorry, Auntie.", "next": null, "effects": []}
       ]
     },
     "routes": {
       "speaker": "Auntie Ool",
-      "text": "...Everywhere, slowly. The tail moves, and it carries its ice and its weather with it. I will draw you routes when you need them. Half of my advice is wrong, dear, but all of my routes are true. ...Remember which half.",
+      "text": "...The Tail Field: its ice falls from the north in walls, with two columns of clear water, one a little east of the middle and one seven hundred west of it. The crosswind blows along the Sweep, the open water across the tail, and passes it by. In the Deep Core the shards come up from the south-west; one channel runs through the heart. ...Wear a scarf. Comets can smell fear.",
       "choices": [
-        { "id": "which", "text": "Which half is wrong?", "next": "which", "effects": [] },
-        { "id": "bye", "text": "I'll remember.", "next": null, "effects": [] }
+        {"id": "smell", "text": "Comets can't smell.", "next": "scarf", "effects": []},
+        {"id": "bye", "text": "Thank you, Auntie.", "next": null, "effects": []}
       ]
     },
-    "which": {
-      "speaker": "Auntie Ool",
-      "expression": "concerned",
-      "text": "...The half about eating properly, the captains tell me. I do not agree. ...Eat properly.",
-      "choices": [
-        { "id": "bye", "text": "Yes, Auntie.", "next": null, "effects": [] }
-      ]
-    },
-    "again": {
+    "scarf": {
       "speaker": "Auntie Ool",
       "expression": "pleased",
-      "text": "...Captain four hundred and twelve. ...You came back. Good. The Procession is still coming, and so, it seems, are you.",
+      "text": "...That is the wrong half, dear. ...Wear the scarf anyway.",
       "choices": [
-        { "id": "watch", "text": "Tell me about the Procession again.", "next": "watch", "effects": [] },
-        { "id": "routes", "text": "Any routes for me?", "next": "routes", "effects": [] },
-        { "id": "bye", "text": "Just saying hello.", "next": null, "effects": [] }
+        {"id": "bye", "text": "Yes, Auntie.", "next": null, "effects": []}
+      ]
+    },
+    "waiting": {
+      "speaker": "Auntie Ool",
+      "text": "...Four hundred and twelve. ...You are still here. The manifest is on the Watch's Expedition board. Launch when you are ready: the comet is patient, and I am more patient than the comet.",
+      "choices": [
+        {"id": "routes", "text": "The routes again?", "next": "routes", "effects": []},
+        {"id": "comet", "text": "The comet again?", "next": "procession", "effects": []},
+        {"id": "bye", "text": "On my way.", "next": null, "effects": []}
+      ]
+    },
+    "tagged": {
+      "speaker": "Auntie Ool",
+      "expression": "pleased",
+      "text": "...You tagged it. ...I heard the new tag sing from here. A little flat; Rill will fix it. ...Forty years, dear. Tell me everything. Slowly.",
+      "choices": [
+        {"id": "tell", "text": "(Tell her. Slowly.)", "next": "reported", "effects": []}
+      ]
+    },
+    "reported": {
+      "speaker": "Auntie Ool",
+      "text": "...Hesper's marker, silent. Your tag, singing. The Hollow, kept clear. ...Good. The Choir pays for a true tag. And I have a plan for your chemists: bio-gel, for a plant that can make it. Nobody can, yet. ...Take it anyway. Advice and plans are both better kept than needed.",
+      "choices": [
+        {"id": "thanks", "text": "Thank you, Auntie.", "next": null, "effects": [{"type": "flag", "key": "comet.reported"}]},
+        {"id": "gel", "text": "Bio-gel?", "next": "gel", "effects": [{"type": "flag", "key": "comet.reported"}]}
+      ]
+    },
+    "gel": {
+      "speaker": "Auntie Ool",
+      "text": "...Made from living things. Biomass. Nobody sells it this side of Nacre, wherever that is. ...The plan will wait. Plans are patient. Like aunts.",
+      "choices": [
+        {"id": "bye", "text": "Like aunts.", "next": null, "effects": []}
+      ]
+    },
+    "terms": {
+      "speaker": "Auntie Ool",
+      "text": "...Now everybody wants the comet. The Union, the Consortium, the Mutual, a Wake captain or two. ...The Choir offers a compact: share the lanes, share the escorts, share the thanks. Or you may haul alone. Both are allowed. ...Only one is kind.",
+      "choices": [
+        {"id": "sign", "text": "I'll sign the compact.", "next": "sign", "effects": []},
+        {"id": "alone", "text": "I'll haul alone.", "next": "alone", "effects": []},
+        {"id": "think", "text": "Let me think about it.", "next": null, "effects": []}
+      ]
+    },
+    "sign": {
+      "speaker": "Auntie Ool",
+      "expression": "pleased",
+      "text": "...Then you are one of many, dear, which is the safest thing to be on a comet. The Union flies pickets, the Mutual counts favours, Helix files paperwork, and the Choir sings everyone home. ...Haul well, four hundred and twelve.",
+      "choices": [
+        {"id": "bye", "text": "Haul well, Auntie.", "next": null, "effects": [{"type": "flag", "key": "haul.compact"}]}
+      ]
+    },
+    "alone": {
+      "speaker": "Auntie Ool",
+      "expression": "concerned",
+      "text": "...Alone. ...Some captains must. You will keep every credit and every risk. ...I will sing your lanes anyway, dear. Aunts are not part of anybody's terms.",
+      "choices": [
+        {"id": "bye", "text": "Thank you, Auntie.", "next": null, "effects": [{"type": "flag", "key": "haul.solo"}]}
+      ]
+    },
+    "hauling": {
+      "speaker": "Auntie Ool",
+      "text": "...Four hundred and twelve. The haul goes on. The Watch keeps your books: every ton you sell anywhere that buys the comet. ...Did you eat? You did not. ...The routes, if you want them.",
+      "choices": [
+        {"id": "routes", "text": "The routes, please.", "next": "routes", "effects": []},
+        {"id": "bye", "text": "I'll eat. Later.", "next": null, "effects": []}
+      ]
+    },
+    "after": {
+      "speaker": "Auntie Ool",
+      "expression": "pleased",
+      "text": "...A thousand tons, near enough, and every hauler came home. ...Forty years from now, someone young will come to the Watch, and I will tell them about you. Slowly.",
+      "choices": [
+        {"id": "good", "text": "Make me sound good.", "next": "good", "effects": []},
+        {"id": "bye", "text": "Goodbye, Auntie.", "next": null, "effects": []}
+      ]
+    },
+    "good": {
+      "speaker": "Auntie Ool",
+      "text": "...I will make you sound like you ate properly. That is the best thing an aunt can say about anyone.",
+      "choices": [
+        {"id": "bye", "text": "Goodbye, Auntie.", "next": null, "effects": []}
       ]
     }
   }

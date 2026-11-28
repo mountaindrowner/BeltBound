@@ -1,0 +1,31 @@
+{
+  "id": "dialogue.nim-tave.core-tagged",
+  "start": "tag",
+  "nodes": {
+    "tag": {
+      "speaker": "Nim",
+      "expression": "eager",
+      "text": "Captain! We heard it! Your tag, singing off the core, the first in forty years! Did you read the old marker? What did the First Haul say?",
+      "choices": [
+        {"id": "log", "text": "'Core cut. Bins full. Going quiet now.'", "next": "tave", "effects": []},
+        {"id": "hello", "text": "It said to say hello to Auntie.", "next": "tave", "effects": []}
+      ]
+    },
+    "tave": {
+      "speaker": "Tave",
+      "text": "Then she went quiet with full bins, which is the worst way to go quiet. Captain, the Hollow beside your tag is clear for a reason. Report to the Watch, and do not go in there alone.",
+      "choices": [
+        {"id": "pro", "text": "Is that professional advice?", "next": "pro", "effects": []},
+        {"id": "ok", "text": "Understood.", "next": null, "effects": []}
+      ]
+    },
+    "pro": {
+      "speaker": "Tave",
+      "expression": "sceptical",
+      "text": "It is free advice. Professional advice costs six hundred credits and comes with repair kits.",
+      "choices": [
+        {"id": "ok", "text": "Ha.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

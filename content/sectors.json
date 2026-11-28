@@ -3749,6 +3749,91 @@
           "collisionRadius": 0,
           "description": "A Combine science ship that met the Procession forty years ago and stayed. Frost has filled her rings; something inside still keeps a light on.",
           "salvage": null
+        },
+        {
+          "id": "landmark.maw-plate-west",
+          "name": "Shed plate, west",
+          "kind": "ruin",
+          "sprite": "asteroid.quartz.large",
+          "rotation": 0.6,
+          "x": 620,
+          "y": -470,
+          "collisionRadius": 0,
+          "description": "An ice plate the size of a skiff, moulted by whatever keeps the Hollow clear. Comet specimens are frozen all through it, like seeds in a fruit.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.comet-specimen": 20
+            }
+          }
+        },
+        {
+          "id": "landmark.maw-plate-north",
+          "name": "Shed plate, north",
+          "kind": "ruin",
+          "sprite": "asteroid.quartz.large",
+          "rotation": 2.1,
+          "x": 1320,
+          "y": -430,
+          "collisionRadius": 0,
+          "description": "An ice plate the size of a skiff, moulted by whatever keeps the Hollow clear. Comet specimens are frozen all through it, like seeds in a fruit.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.comet-specimen": 20
+            }
+          }
+        },
+        {
+          "id": "landmark.maw-plate-east",
+          "name": "Shed plate, east",
+          "kind": "ruin",
+          "sprite": "asteroid.quartz.large",
+          "rotation": 3.7,
+          "x": 1300,
+          "y": 150,
+          "collisionRadius": 0,
+          "description": "An ice plate the size of a skiff, moulted by whatever keeps the Hollow clear. Comet specimens are frozen all through it, like seeds in a fruit.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.comet-specimen": 20
+            }
+          }
+        },
+        {
+          "id": "landmark.maw-plate-south",
+          "name": "Shed plate, south",
+          "kind": "ruin",
+          "sprite": "asteroid.quartz.large",
+          "rotation": 5.0,
+          "x": 700,
+          "y": 230,
+          "collisionRadius": 0,
+          "description": "An ice plate the size of a skiff, moulted by whatever keeps the Hollow clear. Comet specimens are frozen all through it, like seeds in a fruit.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.comet-specimen": 20
+            }
+          }
+        },
+        {
+          "id": "landmark.maw-plate-heart",
+          "name": "Shed plate, heart",
+          "kind": "ruin",
+          "sprite": "asteroid.quartz.large",
+          "rotation": 1.4,
+          "x": 1050,
+          "y": -120,
+          "collisionRadius": 0,
+          "description": "An ice plate the size of a skiff, moulted by whatever keeps the Hollow clear. Comet specimens are frozen all through it, like seeds in a fruit.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.comet-specimen": 20
+            }
+          }
         }
       ]
     }

@@ -60,6 +60,26 @@ import pipChapterFour from '../../content/dialogues/pip-chapter-four.json' with 
 import auntieOolWatch from '../../content/dialogues/auntie-ool-procession-watch.json' with { type: 'json' };
 import rillBeacon from '../../content/dialogues/rill-lane-beacon.json' with { type: 'json' };
 import nimTaveTail from '../../content/dialogues/nim-tave-tail-field.json' with { type: 'json' };
+import rillCometNews from '../../content/dialogues/rill-comet-news.json' with { type: 'json' };
+import ivoPaleCall from '../../content/dialogues/ivo-pale-call.json' with { type: 'json' };
+import nimTaveCoreTagged from '../../content/dialogues/nim-tave-core-tagged.json' with { type: 'json' };
+import auntieOolRouteCall from '../../content/dialogues/auntie-ool-route-call.json' with { type: 'json' };
+import pipComet from '../../content/dialogues/pip-comet.json' with { type: 'json' };
+import zekkCometClaims from '../../content/dialogues/zekk-comet-claims.json' with { type: 'json' };
+import nimTaveMawSighting from '../../content/dialogues/nim-tave-maw-sighting.json' with { type: 'json' };
+import kadeTailCall from '../../content/dialogues/kade-tail-call.json' with { type: 'json' };
+import maraRivalHauler from '../../content/dialogues/mara-rival-hauler.json' with { type: 'json' };
+import maraTimeCall from '../../content/dialogues/mara-time-call.json' with { type: 'json' };
+import maraHaulDone from '../../content/dialogues/mara-haul-done.json' with { type: 'json' };
+import rookCometPatent from '../../content/dialogues/rook-comet-patent.json' with { type: 'json' };
+import brrkHaulLedger from '../../content/dialogues/brrk-haul-ledger.json' with { type: 'json' };
+import zekkShares from '../../content/dialogues/zekk-shares.json' with { type: 'json' };
+import pipThousandTons from '../../content/dialogues/pip-thousand-tons.json' with { type: 'json' };
+import ivoYardCall from '../../content/dialogues/ivo-yard-call.json' with { type: 'json' };
+import pipFirstHull from '../../content/dialogues/pip-first-hull.json' with { type: 'json' };
+import ivoFirstHull from '../../content/dialogues/ivo-first-hull.json' with { type: 'json' };
+import pipChapterFive from '../../content/dialogues/pip-chapter-five.json' with { type: 'json' };
+import rillHaulSong from '../../content/dialogues/rill-haul-song.json' with { type: 'json' };
 import missions from '../../content/missions.json' with { type: 'json' };
 import supplies from '../../content/supplies.json' with { type: 'json' };
 import hulls from '../../content/hulls.json' with { type: 'json' };
@@ -78,6 +98,6 @@ import { loadContent } from './load.ts';
 /** The content shipped inside the app bundle, validated on first use. */
 let cached: Content | null = null;
 export function bundledContent(): Content {
-  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk, pipNext, maraHail, maraJob, ivoHollow, ivoRegistered, ivoDroneBay, ivoDronesWorking, brrkEmber, tikkEmber, doryStranded, maraSeat, maraShipment, sorrelHarbour, vessBroker, kadeArmada, maraDriftLane, sorrelBooks, maraDriftHail, maraNoCaptain, maraPrize, kadeFirstCall, sorrelCredentials, kadeShareCall, kadeAfterBreaker, kadeBypassed, pipHandshake, sorrelHandshake, pipLicences, rookHelixGate, vargaCheckpoint, bandaCrownWatch, ivoOreCrown, achterbergSurvey, zekkArbiter, ivoKeplerCall, rookCall, bandaBought, pipSecondClaim, ivoSupplyCall, bandaSupplied, kadeCrownCall, kadeCrownbreaker, kadeAfterCrownbreaker, kadeClaimHeld, kadeHearing, maraCrownbreaker, rookPermit, pipChapterFour, auntieOolWatch, rillBeacon, nimTaveTail], buildings, recipes, drones, enemies, contracts, factions, fleet, languages, systems, tutorial, missions, supplies, newGame, portraits, scenarios, combat, expeditions, shipyard });
+  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk, pipNext, maraHail, maraJob, ivoHollow, ivoRegistered, ivoDroneBay, ivoDronesWorking, brrkEmber, tikkEmber, doryStranded, maraSeat, maraShipment, sorrelHarbour, vessBroker, kadeArmada, maraDriftLane, sorrelBooks, maraDriftHail, maraNoCaptain, maraPrize, kadeFirstCall, sorrelCredentials, kadeShareCall, kadeAfterBreaker, kadeBypassed, pipHandshake, sorrelHandshake, pipLicences, rookHelixGate, vargaCheckpoint, bandaCrownWatch, ivoOreCrown, achterbergSurvey, zekkArbiter, ivoKeplerCall, rookCall, bandaBought, pipSecondClaim, ivoSupplyCall, bandaSupplied, kadeCrownCall, kadeCrownbreaker, kadeAfterCrownbreaker, kadeClaimHeld, kadeHearing, maraCrownbreaker, rookPermit, pipChapterFour, auntieOolWatch, rillBeacon, nimTaveTail, rillCometNews, ivoPaleCall, nimTaveCoreTagged, auntieOolRouteCall, pipComet, zekkCometClaims, nimTaveMawSighting, kadeTailCall, maraRivalHauler, maraTimeCall, maraHaulDone, rookCometPatent, brrkHaulLedger, zekkShares, pipThousandTons, ivoYardCall, pipFirstHull, ivoFirstHull, pipChapterFive, rillHaulSong], buildings, recipes, drones, enemies, contracts, factions, fleet, languages, systems, tutorial, missions, supplies, newGame, portraits, scenarios, combat, expeditions, shipyard });
   return cached;
 }

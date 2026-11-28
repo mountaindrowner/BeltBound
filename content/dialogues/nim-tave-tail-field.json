@@ -3,41 +3,164 @@
   "start": "meet",
   "repeat": "again",
   "entries": [
-    { "flag": "nim-tave.met", "node": "again" }
+    {"flag": "haul.done", "node": "after"},
+    {"flag": "won.encounter.comet-maw", "node": "maw-dead"},
+    {"flag": "decoyed.encounter.comet-maw", "node": "maw-alive"},
+    {"flag": "core.tagged", "node": "tagged"},
+    {"flag": "tave.policy", "node": "again-insured"},
+    {"flag": "nim-tave.met", "node": "again"}
   ],
   "nodes": {
     "meet": {
       "speaker": "Nim",
       "expression": "eager",
-      "text": "A ship! From the Watch side! I'm Nim, this is Tave, we're Eidu, we go together, and I have been dying to know what's past the Plume and Tave won't let us go and look.",
+      "text": "A ship! From the Watch side! I'm Nim, this is Tave, we're Eidu, we go together. Are you going to the Deep Core? Nobody has tagged it in forty years, and Tave won't let us go and look.",
       "choices": [
-        { "id": "tave", "text": "Why won't Tave go?", "next": "tave", "effects": [{ "type": "flag", "key": "nim-tave.met" }] },
-        { "id": "bye", "text": "Nice to meet you both.", "next": null, "effects": [{ "type": "flag", "key": "nim-tave.met" }] }
+        {"id": "tave", "text": "Why won't Tave go?", "next": "tave", "effects": [{"type": "flag", "key": "nim-tave.met"}]},
+        {"id": "core", "text": "I'm going to tag it.", "next": "core", "effects": [{"type": "flag", "key": "nim-tave.met"}]},
+        {"id": "bye", "text": "Nice to meet you both.", "next": null, "effects": [{"type": "flag", "key": "nim-tave.met"}]}
       ]
     },
     "tave": {
       "speaker": "Tave",
-      "text": "Because nothing past the Plume is insured. Tave, Eidu pair-craft, travel cover and expedition escrow. If you are hauling out of this tail, captain, you want someone holding the money who does not want your cargo. That is us. That is mostly me.",
+      "expression": "sceptical",
+      "text": "Because nothing in the Deep Core is insured. Tave, Eidu pair-craft: travel cover and expedition escrow. Something keeps the Hollow clear of rock, Captain, and things that clear rock are not, as a class, insurable.",
       "choices": [
-        { "id": "nim", "text": "And Nim?", "next": "nim", "effects": [] },
-        { "id": "bye", "text": "I'll keep it in mind.", "next": null, "effects": [] }
+        {"id": "hollow", "text": "What keeps it clear?", "next": "hollow", "effects": []},
+        {"id": "policy", "text": "What would you insure?", "next": "policy-terms", "effects": []},
+        {"id": "bye", "text": "Goodbye, both of you.", "next": null, "effects": []}
       ]
     },
-    "nim": {
+    "core": {
       "speaker": "Nim",
       "expression": "eager",
-      "text": "I find the places worth insuring! The Deep Core, the Xenon Drifts, the bit of the tail that sparkles. Tave writes the policy, I write the map. We disagree about everything, and we're both right, which is very annoying for everyone else.",
+      "text": "The old marker's on the Hollow's edge, south-west side. Deep scan it and you'll read the First Haul's last log, then plant yours right beside it! The Hollow itself is... big. Clear. Something's in it. I'd love to see it. Tave would love me not to.",
       "choices": [
-        { "id": "bye", "text": "Both right. Noted.", "next": null, "effects": [] }
+        {"id": "hollow", "text": "What's in it?", "next": "hollow", "effects": []},
+        {"id": "bye", "text": "I'll tell you what I find.", "next": null, "effects": []}
+      ]
+    },
+    "hollow": {
+      "speaker": "Nim",
+      "text": "Something that eats ice and sheds plates. The Hollow's floor is covered in shed ice plates, and the plates are full of comet specimens: the rarest thing on the comet, just lying there, under whatever shed them.",
+      "choices": [
+        {"id": "plates", "text": "Plates full of specimens?", "next": "plates", "effects": []},
+        {"id": "bye", "text": "Good to know.", "next": null, "effects": []}
+      ]
+    },
+    "plates": {
+      "speaker": "Tave",
+      "expression": "sceptical",
+      "text": "Two hundred and twenty credits a specimen at the Helix Gate, which buys them for research. Worth considerably less to a pilot inside something's mouth. I note both figures, professionally.",
+      "choices": [
+        {"id": "bye", "text": "Noted, professionally.", "next": null, "effects": []}
+      ]
+    },
+    "policy-terms": {
+      "speaker": "Tave",
+      "text": "A hull policy for the haul: six hundred credits. In lieu of a payout, the insured receives, in advance, the means of not needing one. I find it is the only kind of policy that pays out on a comet.",
+      "choices": [
+        {"id": "buy", "text": "Write it. (600 Cr)", "next": "policy", "effects": [], "requires": [{"type": "credits", "amount": 600}]},
+        {"id": "bye", "text": "Not today, Tave.", "next": null, "effects": []}
+      ]
+    },
+    "policy": {
+      "speaker": "Tave",
+      "text": "Signed, sealed, in Prismcant and in Basic. Two repair kits, issued. Use them before you need us.",
+      "choices": [
+        {"id": "kits", "text": "That's just two repair kits.", "next": "nim-kits", "effects": [{"type": "pay", "amount": 600}, {"type": "giveSupply", "supply": "supply.repair-kit", "units": 2}, {"type": "flag", "key": "tave.policy"}], "requires": [{"type": "credits", "amount": 600}]},
+        {"id": "ok", "text": "Thank you, Tave.", "next": null, "effects": [{"type": "pay", "amount": 600}, {"type": "giveSupply", "supply": "supply.repair-kit", "units": 2}, {"type": "flag", "key": "tave.policy"}], "requires": [{"type": "credits", "amount": 600}]}
+      ]
+    },
+    "nim-kits": {
+      "speaker": "Nim",
+      "expression": "eager",
+      "text": "That's what I said! Tave says it's a policy. We're both right. It's very annoying.",
+      "choices": [
+        {"id": "bye", "text": "Very.", "next": null, "effects": []}
       ]
     },
     "again": {
       "speaker": "Tave",
-      "expression": "sceptical",
-      "text": "Captain. Your hull is still in one piece, which I note, professionally. Nim wants to know if you have been past the Plume yet. Do not encourage Nim.",
+      "text": "Captain. Your hull is still in one piece, which I note, professionally. Nim wants to know if you have been to the Deep Core yet. Do not encourage Nim.",
       "choices": [
-        { "id": "nim", "text": "What has Nim found lately?", "next": "nim", "effects": [] },
-        { "id": "bye", "text": "I won't encourage Nim.", "next": null, "effects": [] }
+        {"id": "hollow", "text": "What did Nim find in the Hollow?", "next": "hollow", "effects": []},
+        {"id": "policy", "text": "About that policy.", "next": "policy-terms", "effects": []},
+        {"id": "bye", "text": "I won't encourage Nim.", "next": null, "effects": []}
+      ]
+    },
+    "again-insured": {
+      "speaker": "Tave",
+      "text": "Captain. Insured, intact, and therefore my favourite kind of client. Nim wants to know if you have been to the Deep Core yet. Do not encourage Nim.",
+      "choices": [
+        {"id": "hollow", "text": "What did Nim find in the Hollow?", "next": "hollow", "effects": []},
+        {"id": "bye", "text": "I won't encourage Nim.", "next": null, "effects": []}
+      ]
+    },
+    "tagged": {
+      "speaker": "Nim",
+      "expression": "eager",
+      "text": "You tagged it! I heard it sing all the way out here! Did you look into the Hollow? Did you see it? Tave, they tagged it and they're fine, write that down.",
+      "choices": [
+        {"id": "saw", "text": "I saw plates. Not what shed them.", "next": "hollow", "effects": []},
+        {"id": "fine", "text": "I'm fine. Write it down.", "next": "tave-note", "effects": []},
+        {"id": "bye", "text": "Later, Nim.", "next": null, "effects": []}
+      ]
+    },
+    "tave-note": {
+      "speaker": "Tave",
+      "expression": "sceptical",
+      "text": "Noted. Fine, for now. 'For now' is my favourite clause.",
+      "choices": [
+        {"id": "bye", "text": "Ha.", "next": null, "effects": []}
+      ]
+    },
+    "maw-alive": {
+      "speaker": "Nim",
+      "expression": "eager",
+      "text": "You fed it! You fed it and it went! Tave, it's still alive, it's still out there, we can go and see it!",
+      "choices": [
+        {"id": "tave", "text": "Tave?", "next": "tave-alive", "effects": []},
+        {"id": "bye", "text": "Go and see it, Nim.", "next": null, "effects": []}
+      ]
+    },
+    "tave-alive": {
+      "speaker": "Tave",
+      "expression": "sceptical",
+      "text": "It is alive, Nim. That is the problem I insure against. Captain: a decoy is the cheapest policy I have ever seen pay out. Thirty units of ice. I am almost impressed.",
+      "choices": [
+        {"id": "bye", "text": "Almost.", "next": null, "effects": []}
+      ]
+    },
+    "maw-dead": {
+      "speaker": "Tave",
+      "text": "It's dead. The Hollow is open, its plates are free for the taking, and nothing on this comet will bite a hauler this procession. Professionally, I am relieved. Nim is not speaking to either of us.",
+      "choices": [
+        {"id": "nim", "text": "Nim?", "next": "nim-dead", "effects": []},
+        {"id": "bye", "text": "It was it or me.", "next": null, "effects": []}
+      ]
+    },
+    "nim-dead": {
+      "speaker": "Nim",
+      "text": "It was the only one, you know. Probably. Nobody counted. ...Tave's right that you're safer. I'm right that it was beautiful. We're both right. I hate that.",
+      "choices": [
+        {"id": "bye", "text": "I'm sorry, Nim.", "next": null, "effects": []}
+      ]
+    },
+    "after": {
+      "speaker": "Nim",
+      "expression": "eager",
+      "text": "A thousand tons! Tave has calculated the odds of that twice and won't tell me either answer. Where are you going next? Can we come? Tave says no. Tave says that about everything.",
+      "choices": [
+        {"id": "tave", "text": "Tave?", "next": "tave-after", "effects": []},
+        {"id": "bye", "text": "Next time, Nim.", "next": null, "effects": []}
+      ]
+    },
+    "tave-after": {
+      "speaker": "Tave",
+      "text": "You came home every trip, Captain. In my line of work, that is the whole story. Go well.",
+      "choices": [
+        {"id": "bye", "text": "Go well, Tave.", "next": null, "effects": []}
       ]
     }
   }

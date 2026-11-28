@@ -1,0 +1,40 @@
+{
+  "id": "dialogue.mara.time-call",
+  "start": "checkin",
+  "entries": [
+    {"flag": "mara.wager", "node": "lost"}
+  ],
+  "nodes": {
+    "checkin": {
+      "speaker": "Mara Venn",
+      "text": "Venn. Forty-five minutes on your expedition clock. Mine says fifty, and my tanks are full of the wrong ice. Still hauling. You?",
+      "choices": [
+        {"id": "ok", "text": "Still hauling.", "next": null, "effects": []}
+      ]
+    },
+    "lost": {
+      "speaker": "Mara Venn",
+      "expression": "pleased",
+      "text": "Venn. Forty-five minutes on the Watch's clock, and you're not at eight hundred. Four thousand credits, Contractor. I'll take it now, or I'll take it as a favour later. I'm not Klykk, but I can count.",
+      "choices": [
+        {"id": "pay", "text": "Pay her. (4,000 Cr)", "next": "paid", "effects": [], "requires": [{"type": "credits", "amount": 4000}]},
+        {"id": "owe", "text": "I owe you.", "next": "owed", "effects": []}
+      ]
+    },
+    "paid": {
+      "speaker": "Mara Venn",
+      "text": "Pleasure doing business. Finish the haul anyway. I'd hate to have beaten a quitter.",
+      "choices": [
+        {"id": "ok", "text": "Next time, Mara.", "next": null, "effects": [{"type": "pay", "amount": 4000}, {"type": "flag", "key": "mara.settled"}, {"type": "flag", "key": "mara.paid"}], "requires": [{"type": "credits", "amount": 4000}]}
+      ]
+    },
+    "owed": {
+      "speaker": "Mara Venn",
+      "expression": "stern",
+      "text": "A debt to Mara Venn. Brrk would frame that. I'll collect it some day you can least afford it.",
+      "choices": [
+        {"id": "ok", "text": "I'm sure you will.", "next": null, "effects": [{"type": "flag", "key": "mara.settled"}, {"type": "flag", "key": "mara.owed"}]}
+      ]
+    }
+  }
+}

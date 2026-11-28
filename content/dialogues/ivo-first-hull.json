@@ -1,0 +1,39 @@
+{
+  "id": "dialogue.ivo.first-hull",
+  "start": "kept",
+  "entries": [
+    {"flag": "yard.first-sold", "node": "sold"}
+  ],
+  "nodes": {
+    "kept": {
+      "speaker": "Ivo Serrat",
+      "expression": "pleased",
+      "text": "Ivo. I heard. You kept her. Twenty years I've built hulls out of other people's parts, and today a ship came off a yard I helped license, out of xenon from a comet, and her captain flew her out. ...Sorry. The hall is very loud.",
+      "choices": [
+        {"id": "good", "text": "It's a good hull, Ivo.", "next": "licence", "effects": []}
+      ]
+    },
+    "sold": {
+      "speaker": "Ivo Serrat",
+      "text": "Ivo. You sold her. Good. A yard that sells its first hull is a yard that means to build a second. Ask me how I know.",
+      "choices": [
+        {"id": "how", "text": "How do you know?", "next": "know", "effects": []}
+      ]
+    },
+    "know": {
+      "speaker": "Ivo Serrat",
+      "expression": "wary",
+      "text": "I kept my first. She's still in a hangar at Dock Nine with something nesting in the intake. Not a bird. Long story.",
+      "choices": [
+        {"id": "good", "text": "Tell me some day.", "next": "licence", "effects": []}
+      ]
+    },
+    "licence": {
+      "speaker": "Ivo Serrat",
+      "text": "The Union has done the paperwork. A shipyard licence, so your yard takes light hull plans too. Heavy plans are open, and the Hammerhead voucher is live. And a drone fabricator plan, for a building nobody in the Reach has built yet; it's on file for when someone does.",
+      "choices": [
+        {"id": "ok", "text": "Thanks, Ivo. For all of it.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

@@ -367,8 +367,43 @@ describe('just-in-time lessons', () => {
     expect(due(must(content, fusion, { type: 'DismissLesson', lesson: 'lesson.fusion' }))).not.toContain('lesson.fusion');
   });
 
+  it('chapter 5: the expedition manifest until launch, escrow until an escort is hired, a band telegraphing, a shipyard until a hull is queued', () => {
+    const pale = content.sectors.get('sector.pale.comet-approach')!;
+    const watch = pale.stations[0]!;
+    let s = applyEffects(content, { ...skipped(), credits: 20_000, cargo: { 'resource.fuel-cell': 2 } }, [{ type: 'expedition', expedition: 'expedition.great-haul', action: 'offer' }], []);
+    s = { ...s, sectorId: pale.id, asteroids: [], ship: { ...s.ship, x: watch.x, y: watch.y + 60, vx: 0, vy: 0 } };
+    expect(due(s)).not.toContain('lesson.expedition');
+    s = must(content, s, { type: 'Dock', station: watch.id });
+    expect(due(s)).toEqual(expect.arrayContaining(['lesson.expedition', 'lesson.escrow']));
+    // On the Expedition tab: LAUNCH, then the escrow card; from the Trade tab the way there is the tab.
+    expect(selectorsOf(selectCoach(content, s, atStation('expedition')).find((c) => c.id === 'lesson.expedition'))).toEqual(['#btn-launch', '#expedition-body']);
+    expect(selectorsOf(selectCoach(content, s, atStation('trade')).find((c) => c.id === 'lesson.expedition'))).toEqual(['#tab-expedition']);
+    expect(selectorsOf(selectCoach(content, s, atStation('expedition')).find((c) => c.id === 'lesson.escrow'))).toEqual(['#escrow']);
+    let out = act(s, { type: 'LaunchExpedition', expedition: 'expedition.great-haul' });
+    expect(learnedBy(out.events)).toContain('lesson.expedition');
+    out = act(out.state, { type: 'HireEscort', expedition: 'expedition.great-haul', offer: 'escort.union-pickets' });
+    expect(learnedBy(out.events)).toContain('lesson.escrow');
+    // A band telegraphing in your sector, in flight: the bands lesson, pointing at the HUD's warning line.
+    const band = content.bands.get('band.pale.approach-debris')!;
+    const flying = { ...must(content, out.state, { type: 'Undock' }), tick: 0 };
+    const warned = { ...flying, tick: (band.periodSeconds - band.offsetSeconds) * SECOND };
+    expect(lessonCondition(content, warned, 'band-incoming')).toBe(true);
+    expect(selectorsOf(selectCoach(content, warned, ctx()).find((c) => c.id === 'lesson.bands'))).toEqual(['#ship-alert']);
+    // A shipyard at the home rock: offered (in the colony sheet, at the plans) until a hull is queued.
+    let home = must(content, flyTo(content, skipped(), site.x, site.y, site.manageRadius - 25), { type: 'Claim', site: site.id });
+    home = { ...home, credits: 20_000, flags: { ...home.flags, 'shipyard.authorization': true } };
+    home = applyEffects(content, home, [{ type: 'grantBuilding', building: 'building.industry.shipyard', site: site.id }], []);
+    home = must(content, home, { type: 'Build', def: 'building.industry.shipyard', socket: 0 });
+    expect(due(home)).toContain('lesson.shipyard');
+    expect(selectorsOf(selectCoach(content, home, ctx({ panel: 'colony' })).find((c) => c.id === 'lesson.shipyard'))).toEqual(['#btn-yard-plans', '[data-yard]']);
+    const yard = home.colonies[0]!.buildings.find((b) => b.def === 'building.industry.shipyard')!;
+    const stocked = applyEffects(content, home, Object.entries({ 'resource.alloy-plates': 49, 'resource.carbon-composite': 24, 'resource.circuit': 12, 'resource.power-core': 4, 'resource.shield-coil': 3 }).map(([resource, units]) => ({ type: 'giveStorage' as const, resource, units, site: site.id })), []);
+    const queued = act(stocked, { type: 'QueueHull', building: yard.id, plan: 'plan.hull.union.mole' });
+    expect(learnedBy(queued.events)).toContain('lesson.shipyard');
+  });
+
   it('every lesson in the content has a test above (a new lesson needs one)', () => {
-    const covered = ['lesson.raider', 'lesson.boss', 'lesson.beaten', 'lesson.tow', 'lesson.comms', 'lesson.claim', 'lesson.manage', 'lesson.build', 'lesson.recipe', 'lesson.unload', 'lesson.advice', 'lesson.drones', 'lesson.scan', 'lesson.deep-scan', 'lesson.map', 'lesson.gate', 'lesson.lane', 'lesson.journal', 'lesson.contracts', 'lesson.standing', 'lesson.hangar', 'lesson.trade-memory', 'lesson.second-claim', 'lesson.trade-dock', 'lesson.fusion'];
+    const covered = ['lesson.raider', 'lesson.boss', 'lesson.beaten', 'lesson.tow', 'lesson.comms', 'lesson.claim', 'lesson.manage', 'lesson.build', 'lesson.recipe', 'lesson.unload', 'lesson.advice', 'lesson.drones', 'lesson.scan', 'lesson.deep-scan', 'lesson.map', 'lesson.gate', 'lesson.lane', 'lesson.journal', 'lesson.contracts', 'lesson.standing', 'lesson.hangar', 'lesson.trade-memory', 'lesson.second-claim', 'lesson.trade-dock', 'lesson.fusion', 'lesson.expedition', 'lesson.escrow', 'lesson.bands', 'lesson.shipyard'];
     expect(content.lessons.map((l) => l.id).sort()).toEqual([...covered].sort());
   });
 

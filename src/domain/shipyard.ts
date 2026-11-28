@@ -209,11 +209,47 @@ export function stepYards(content: Content, state: GameState, events: GameEvent[
       const fresh = s.colonies.find((c) => c.id === colony.id)!;
       const buildings = fresh.buildings.map((x) => (x.id === b.id ? { ...x, yard: { jobs: x.yard!.jobs.slice(1) } } : x));
       s = withColony(s, { ...fresh, buildings });
-      s = { ...s, industry: { ...s.industry, built: s.industry.built + (job.kind === 'build' ? 1 : 0), restored: s.industry.restored + (job.kind === 'restore' ? 1 : 0) } };
+      // `made.<ship>`: this ship came out of your yard (selling one sets `did.sell-made`, which 5.3's sell-or-keep reads).
+      s = { ...s, flags: { ...s.flags, [`made.${ship}`]: true }, industry: { ...s.industry, built: s.industry.built + (job.kind === 'build' ? 1 : 0), restored: s.industry.restored + (job.kind === 'restore' ? 1 : 0) } };
       events.push({ type: 'HullManufactured', site: colony.site, job: job.id, kind: job.kind, hull: job.hull, ship, station: job.station });
     }
   }
   return s;
+}
+
+// ---------- Contracted builds at an allied yard (masterplan 5.3 "build or access allied shipyard") ----------
+
+/**
+ * What a contracted build of `planId` costs: the plan's bill (after a matching voucher) carried in the hold, and the
+ * allied yard's fee (`feePermille` of the assembly fee due). The yard is someone else's, so it needs no shipyard of
+ * your own and no time in your queue; the plan's licence still applies. Shared by the choice requirement and the effect.
+ */
+export function contractQuote(content: Content, state: GameState, planId: string, feePermille: number): { readonly lines: readonly BillLine[]; readonly credits: number; readonly voucher: VoucherState | null; readonly blocker: string | null } | null {
+  const plan = content.shipyard.plans.get(planId);
+  if (!plan || content.shipyard.classes[content.hulls.get(plan.hull)!.class] === undefined) return null;
+  const voucher = voucherFor(content, state, plan);
+  const due = withVoucher(planBill(content, plan), voucher);
+  const credits = Math.ceil((due.credits * feePermille) / 1000);
+  const rows = lines(due.materials, state.cargo);
+  const blocker =
+    (plan.requires !== null && !state.flags[plan.requires.flag] ? plan.requires.lockedText : null) ??
+    (state.hangar.length + 1 >= MAX_SHIPS ? `Your hangar is full: you can own up to ${MAX_SHIPS} ships` : null) ??
+    (rows.some((l) => l.missing > 0) ? `Needs in the hold: ${rows.filter((l) => l.missing > 0).map((l) => `${l.need} ${content.resources.get(l.resource)?.name.toLowerCase() ?? l.resource} (${l.have})`).join(', ')}` : null) ??
+    (state.credits < credits ? `Needs ${credits.toLocaleString('en-US')} Cr for the yard's fee` : null);
+  return { lines: rows, credits, voucher, blocker };
+}
+
+/** The `contractHull` effect: the bill out of the hold, the fee paid, the voucher spent, the hull parked. Re-checks, so it never overdraws. */
+export function contractHull(content: Content, state: GameState, planId: string, station: string, feePermille: number, events: GameEvent[]): GameState {
+  const quote = contractQuote(content, state, planId, feePermille);
+  if (quote === null || quote.blocker !== null) return state;
+  const plan = content.shipyard.plans.get(planId)!;
+  const materials = Object.fromEntries(quote.lines.map((l) => [l.resource, l.need]));
+  const vouchers = quote.voucher === null ? state.industry.vouchers : state.industry.vouchers.filter((v) => v.id !== quote.voucher!.id);
+  const hull = content.hulls.get(plan.hull)!;
+  const parked = parkHull(content, { ...state, credits: state.credits - quote.credits, cargo: addUnits(state.cargo, materials, -1), industry: { ...state.industry, vouchers } }, hull.id, hull.base.hull * 1000, station);
+  events.push({ type: 'HullContracted', plan: planId, hull: hull.id, ship: parked.ship, station, credits: quote.credits, voucher: quote.voucher?.id ?? null });
+  return { ...parked.state, flags: { ...parked.state.flags, [`made.${parked.ship}`]: true } };
 }
 
 /** The `voucher` effect: held until a matching build spends it; the same id is granted at most once. */

@@ -1,0 +1,22 @@
+{
+  "id": "dialogue.pip.comet",
+  "start": "note",
+  "nodes": {
+    "note": {
+      "speaker": "PIP",
+      "text": "Tail of the Giant: logged. 10,000 Cr from the Choir, and a bio-gel plan for the chemical plant. The plan cannot run yet: bio-gel needs biomass, and no market in the Reach sells any. I will tell you when one does. The expedition stays open, and its clock runs only while you are out in Pale.",
+      "choices": [
+        {"id": "ok", "text": "Thanks, PIP.", "next": null, "effects": []},
+        {"id": "more", "text": "Anything else?", "next": "more", "effects": []}
+      ]
+    },
+    "more": {
+      "speaker": "PIP",
+      "expression": "thinking",
+      "text": "The haul's books are open: every comet good you sell, anywhere that buys it, counts toward 800 units. Xenon is worth the most per hold of ordinary goods, specimens the most per unit. Also, your tag on the core is slightly flat.",
+      "choices": [
+        {"id": "ok", "text": "Rill will fix it.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

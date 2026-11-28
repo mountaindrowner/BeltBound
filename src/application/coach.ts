@@ -198,6 +198,15 @@ export function coachPoint(content: Content, state: GameState, ctx: CoachContext
       return tab('hangar', el(['button[data-hire]:not([disabled])', 'button[data-fly]:not([disabled])']));
     case 'best-run':
       return tab('trade', el('#trade-best-run'));
+    // Chapter 5: the manifest and LAUNCH, the escrow card, a band's telegraph on the HUD, and the yard in the colony sheet.
+    case 'expedition':
+      return tab('expedition', el(['#btn-launch', '#expedition-body']));
+    case 'escrow':
+      return tab('expedition', el('#escrow'));
+    case 'band':
+      return flight ? el('#ship-alert') : null;
+    case 'yard':
+      return viaManage(el(['#btn-yard-plans', '[data-yard]']));
   }
 }
 

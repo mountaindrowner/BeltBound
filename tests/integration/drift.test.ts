@@ -356,7 +356,8 @@ describe('Drift content rules', () => {
     expect(() => loadContent(raw as unknown as RawContent)).toThrow(/clearing\.lost: outside the sector[\s\S]*clearing\.greedy: covers the centre of cluster\.the-shoal/);
   });
 
-  it('art: quartz reads as crystal by its silhouette, and the Drift skies and station are their own candidate art', () => {
+  // Compiles the whole art set (seconds, more on a loaded machine): its own timeout, the assertions unchanged.
+  it('art: quartz reads as crystal by its silhouette, and the Drift skies and station are their own candidate art', { timeout: 30_000 }, () => {
     const art = buildArt();
     expect(art.errors).toEqual([]);
     for (const family of ['carbon', 'quartz']) for (const size of ['small', 'medium', 'large']) expect(art.sprites.has(`asteroid.${family}.${size}`)).toBe(true);

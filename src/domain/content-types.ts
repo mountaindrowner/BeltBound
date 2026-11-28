@@ -681,7 +681,13 @@ export type Effect =
    */
   | { readonly type: 'voucher'; readonly id: string; readonly hull: string | null; readonly hullClass: HullClass | null; readonly partsPermille: number; readonly assemblyPermille: number; readonly text: string }
   /** A blueprint learned (sets `blueprint.<plan>`, which build plans and recipes can require). */
-  | { readonly type: 'blueprint'; readonly plan: string };
+  | { readonly type: 'blueprint'; readonly plan: string }
+  /**
+   * A contracted build at an allied yard (masterplan 5.3 "build or access allied shipyard"): the plan's bill (after a
+   * matching voucher, which it spends) comes out of the hold, the yard's fee (`feePermille` of the assembly fee) out of
+   * your credits, and the finished hull is parked at `station`. Dialogue only: the choice must require it (`contract`).
+   */
+  | { readonly type: 'contractHull'; readonly plan: string; readonly station: string; readonly feePermille: number };
 export type DialogueEffect = Effect;
 
 /** What a dialogue choice needs before it can be picked; the UI shows the reason instead of hiding the choice. */
@@ -694,7 +700,9 @@ export type ChoiceRequirement =
   /** A free berth: room for one more ship. */
   | { readonly type: 'berth' }
   /** Standing with a faction at least this high (a contact who will not deal with you while it is lower); `text` says why. */
-  | { readonly type: 'standing'; readonly faction: string; readonly min: number; readonly text: string };
+  | { readonly type: 'standing'; readonly faction: string; readonly min: number; readonly text: string }
+  /** The hold carries a plan's bill (after any matching voucher), the credits for the yard's fee, the plan's licence and a free berth (a contracted build). */
+  | { readonly type: 'contract'; readonly plan: string; readonly feePermille: number };
 
 /** Ship-locker consumables (masterplan: repair kit). */
 export interface SupplyDef {
@@ -732,8 +740,8 @@ export type ObjectiveKind =
   | { readonly kind: 'dock'; readonly station: string }
   /** Hulls taken since the stage began: by capture, by surrender or by towing a wreck home (null = any way). */
   | { readonly kind: 'acquire'; readonly hull: string | null; readonly via: 'capture' | 'surrender' | 'recover' | null; readonly count: number }
-  /** A scripted encounter's outcome: 'won' is any of destroyed, captured or surrendered. */
-  | { readonly kind: 'encounter'; readonly encounter: string; readonly outcome: EncounterOutcome | 'won' }
+  /** A scripted encounter's outcome: 'won' is any of destroyed, captured or surrendered; 'ended' is any outcome at all (fought or decoyed). */
+  | { readonly kind: 'encounter'; readonly encounter: string; readonly outcome: EncounterOutcome | 'won' | 'ended' }
   | { readonly kind: 'mine'; readonly resource: string | null; readonly units: number }
   | { readonly kind: 'reach'; readonly sector: string; readonly x: number; readonly y: number; readonly radius: number }
   /** Live, not latched: the goods must be in the hold when the stage completes. */
@@ -773,8 +781,8 @@ export type ObjectiveKind =
   | { readonly kind: 'haul'; readonly expedition: string; readonly units: number | null; readonly value: number | null; readonly checkpoint: number | null }
   /** An escort contract on an expedition: `hired` (escrow paid in) or `settled` (paid out on arrival after a delivery). Latched flags. */
   | { readonly kind: 'escort'; readonly expedition: string; readonly outcome: 'hired' | 'settled' }
-  /** Hulls finished by your shipyard since the stage began: built from a plan or restored, of a hull or class (null = any). */
-  | { readonly kind: 'manufacture'; readonly hull: string | null; readonly hullClass: HullClass | null; readonly via: 'build' | 'restore' | null; readonly count: number };
+  /** Hulls finished since the stage began: built from a plan or restored at your shipyard, or built under contract at an allied yard; of a hull or class (null = any). */
+  | { readonly kind: 'manufacture'; readonly hull: string | null; readonly hullClass: HullClass | null; readonly via: 'build' | 'restore' | 'contract' | null; readonly count: number };
 
 export type ObjectiveDef = ObjectiveKind & {
   readonly id: string;
@@ -906,7 +914,7 @@ export interface PortraitDef {
  * name against the state and the open screen into a concrete highlight: a world object, a HUD
  * or panel element, or the thumbstick zone.
  */
-export const COACH_TARGETS = ['none', 'stick', 'asteroid', 'mine', 'dock', 'sell', 'fit', 'talk', 'claim', 'manage', 'build', 'recipe', 'unload', 'advice', 'drones', 'attack', 'scan', 'deep-scan', 'map', 'jump', 'journal', 'comms', 'contracts', 'standing', 'hangar', 'best-run', 'terms', 'tow', 'boss'] as const;
+export const COACH_TARGETS = ['none', 'stick', 'asteroid', 'mine', 'dock', 'sell', 'fit', 'talk', 'claim', 'manage', 'build', 'recipe', 'unload', 'advice', 'drones', 'attack', 'scan', 'deep-scan', 'map', 'jump', 'journal', 'comms', 'contracts', 'standing', 'hangar', 'best-run', 'terms', 'tow', 'boss', 'expedition', 'escrow', 'band', 'yard'] as const;
 export type CoachTarget = (typeof COACH_TARGETS)[number];
 
 /** Named state tests a lesson is triggered or completed by (implemented in tutorial.ts; content may only name these). */
@@ -919,6 +927,7 @@ export const LESSON_CONDITIONS = [
   'uncharted-here', 'scanned', 'deep-scan-ready', 'deep-scanned', 'wider-reach', 'gate-targeted', 'jumped', 'lane-targeted', 'lane-jumped',
   'two-jobs', 'comms-waiting', 'comms-opened', 'board-here', 'contract-taken', 'standing-changed', 'second-ship', 'ship-crewed', 'markets-known',
   'second-claim-ready', 'has-second-colony', 'has-trade-dock', 'route-set', 'has-fusion',
+  'expedition-offered', 'expedition-launched', 'band-incoming', 'escort-offered', 'escort-hired', 'has-shipyard', 'hull-queued',
 ] as const;
 export type LessonCondition = (typeof LESSON_CONDITIONS)[number];
 

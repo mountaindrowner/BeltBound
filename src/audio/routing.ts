@@ -171,6 +171,7 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'YardQueued': return 'industry.shipyard';
     case 'YardCancelled': return 'ui.back';
     case 'HullManufactured': return 'industry.hull-complete';
+    case 'HullContracted': return 'industry.hull-complete';
     case 'VoucherGranted': return null; // arrives with the mission reward's cue
     case 'BlueprintLearned': return null;
     default: {

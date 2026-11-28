@@ -1,0 +1,34 @@
+{
+  "id": "dialogue.rill.haul-song",
+  "start": "news",
+  "entries": [
+    {"flag": "rill.jingle-bought", "node": "jingle"}
+  ],
+  "nodes": {
+    "news": {
+      "speaker": "Rill",
+      "expression": "singing",
+      "text": "(Sung, on every Choir beacon.) The haul goes on, the haul goes on, a thousand tons and the comet's half gone... This is Rill. Somebody out on the tail is still hauling. I'm told it's you. Still not famous, but the Watch's books are getting long.",
+      "choices": [
+        {"id": "ok", "text": "Keep singing, Rill.", "next": null, "effects": []}
+      ]
+    },
+    "jingle": {
+      "speaker": "Rill",
+      "expression": "singing",
+      "text": "(Sung, on every Choir beacon.) Who hauls the tail when the tail hauls back? You do, Captain, and you're never coming back... You paid for it, so here it is: your jingle, on every beacon in the Reach, twice an hour, until somebody pays me to stop.",
+      "choices": [
+        {"id": "twice", "text": "Twice an hour?", "next": "twice", "effects": []},
+        {"id": "ok", "text": "Perfect.", "next": null, "effects": []}
+      ]
+    },
+    "twice": {
+      "speaker": "Rill",
+      "expression": "unimpressed",
+      "text": "You paid for a jingle, not for mercy. Still not impressed, by the way.",
+      "choices": [
+        {"id": "ok", "text": "Fair.", "next": null, "effects": []}
+      ]
+    }
+  }
+}
