@@ -744,7 +744,11 @@ export class Panels {
     if (view.active.length === 0) body.append(h('p', { class: 'note' }, 'No jobs in the journal. Station boards always have work.'));
     for (const m of view.active) {
       const objectives = h('div', { class: 'offers' });
+      let route: string | null = null;
       for (const o of m.objectives) {
+        // Alternative routes get a heading each: any one of them completes this part of the job.
+        if (o.route !== null && o.route !== route) objectives.append(h('div', { class: 'role-head', 'data-route': o.route }, route === null ? `EITHER · ${o.route}` : `OR · ${o.route}`));
+        route = o.route;
         objectives.append(h('div', { class: `row objective${o.done ? ' done' : ''}`, 'data-objective': o.id }, h('span', { class: o.done ? 'good' : 'sub', 'aria-hidden': 'true' }, o.done ? '✓' : o.optional ? '○' : '•'), h('div', { class: 'grow' }, h('div', { class: o.done ? 'sub good' : '' }, o.text, o.done ? h('span', { class: 'sr-only' }, ' (done)') : null), o.optional ? h('div', { class: 'sub' }, 'Optional') : null)));
       }
       body.append(

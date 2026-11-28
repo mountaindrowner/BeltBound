@@ -142,6 +142,8 @@ export interface ContactDef {
   readonly dialogue: string;
   /** Only present in the world once this flag is set (a character who arrives with a mission); null = always there. */
   readonly appearsWith: string | null;
+  /** Gone from the world once this flag is set (a character who moves on); null = stays. */
+  readonly leavesWith: string | null;
 }
 
 export interface BuildingDef {
@@ -351,11 +353,26 @@ export type Effect =
   /** Consumables kept in the ship's locker, outside the cargo hold. */
   | { readonly type: 'giveSupply'; readonly supply: string; readonly units: number }
   /** The sector's raiders come this many seconds from now (once onboarding is over and away from station guns). */
-  | { readonly type: 'raid'; readonly delaySeconds: number };
+  | { readonly type: 'raid'; readonly delaySeconds: number }
+  /** One free building owed to the claim (a starter parts grant): the next one built costs nothing. No claim, no grant. */
+  | { readonly type: 'grantBuilding'; readonly building: string }
+  /** A drone into a free cradle at the colony; with every cradle full, its price in credits instead. */
+  | { readonly type: 'giveDrone'; readonly drone: string }
+  /** Goods into the hold, as far as it has room. Dialogue only: the choice must require the space. */
+  | { readonly type: 'giveCargo'; readonly resource: string; readonly units: number }
+  /** A bare hull parked at a station's hangar, for this price (0 = a gift). Dialogue only: the choice must require the credits and a free berth. */
+  | { readonly type: 'giveHull'; readonly hull: string; readonly station: string; readonly price: number };
 export type DialogueEffect = Effect;
 
 /** What a dialogue choice needs before it can be picked; the UI shows the reason instead of hiding the choice. */
-export type ChoiceRequirement = { readonly type: 'cargo'; readonly resource: string; readonly units: number } | { readonly type: 'flag'; readonly key: string; readonly text: string };
+export type ChoiceRequirement =
+  | { readonly type: 'cargo'; readonly resource: string; readonly units: number }
+  | { readonly type: 'flag'; readonly key: string; readonly text: string }
+  | { readonly type: 'credits'; readonly amount: number }
+  /** Free cargo space in the hold. */
+  | { readonly type: 'space'; readonly units: number }
+  /** A free berth: room for one more ship. */
+  | { readonly type: 'berth' };
 
 /** Ship-locker consumables (masterplan: repair kit). */
 export interface SupplyDef {
@@ -378,20 +395,43 @@ export type ObjectiveKind =
   | { readonly kind: 'build'; readonly building: string; readonly count: number }
   | { readonly kind: 'produce'; readonly resource: string; readonly units: number }
   | { readonly kind: 'salvage'; readonly landmark: string }
-  | { readonly kind: 'destroy'; readonly count: number };
+  | { readonly kind: 'destroy'; readonly count: number }
+  /** Colony drones of a role (null = any) that have a task: drones at work, however they were acquired. */
+  | { readonly kind: 'drones'; readonly role: 'miner' | 'hauler' | null; readonly count: number }
+  /** Ships owned: the one flown plus those parked in hangars. */
+  | { readonly kind: 'ships'; readonly count: number }
+  /** Parked ships with a hired captain. */
+  | { readonly kind: 'captains'; readonly count: number }
+  /** Parked ships out on a remote job of this kind (null = any). */
+  | { readonly kind: 'fleetJob'; readonly order: 'mine' | 'haul' | null; readonly count: number }
+  /** Loads sold by automation since the stage began: cargo drones (DroneSold) or fleet jobs (FleetSold). */
+  | { readonly kind: 'delivery'; readonly by: 'drone' | 'fleet'; readonly count: number };
 
 export type ObjectiveDef = ObjectiveKind & {
   readonly id: string;
   readonly text: string;
   /** Optional objectives never block the stage; missed ones stay visible as missed. */
   readonly optional: boolean;
+  /** Belongs to one of the stage's alternative routes; null = needed whichever route is taken. */
+  readonly route: string | null;
 };
+
+/** One way through a stage (masterplan: "deliver 80 copper OR perform salvage/recon"). */
+export interface MissionRouteDef {
+  readonly id: string;
+  /** Shown above the route's objectives in the journal. */
+  readonly text: string;
+  /** Applied once, when this route is the one that completes the stage. */
+  readonly effects: readonly Effect[];
+}
 
 export interface MissionStageDef {
   readonly id: string;
   /** One line for the journal: what this part of the job is. */
   readonly text: string;
   readonly objectives: readonly ObjectiveDef[];
+  /** Alternative routes (none, or at least two): the stage completes when its shared objectives and any one route's required objectives are done. */
+  readonly routes: readonly MissionRouteDef[];
   /** Applied once when the stage completes. */
   readonly effects: readonly Effect[];
 }

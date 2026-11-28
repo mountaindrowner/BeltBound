@@ -31,7 +31,7 @@ const pipitOf = (s: GameState) => s.hangar.find((x) => x.id === PIPIT)!;
 describe('captains and command points', () => {
   it('a light hull needs a 500 Cr captain and one of the single chapter-one command point', () => {
     let s = fleetSave();
-    expect(commandPoints(content)).toBe(1);
+    expect(commandPoints(content, s)).toBe(1);
     expect(applyCommand(content, s, cmd({ type: 'AssignJob', ship: PIPIT, order: HAUL }))).toMatchObject({ ok: false, code: 'cannot-assign', detail: 'Hire a captain first' });
     const credits = s.credits;
     s = must(content, s, { type: 'HireCaptain', ship: PIPIT });

@@ -92,6 +92,10 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'ModuleGiven': return null;
     case 'GoodsGiven': return null;
     case 'CargoHandedOver': return 'ui.confirm';
+    case 'MissionRouteTaken': return null; // the stage's objective cue already plays
+    case 'BuildingGranted': return null; // arrives with the mission's transmission
+    case 'DroneGiven': return 'ui.reward';
+    case 'HullGiven': return 'ui.reward';
     default: {
       const unhandled: never = e;
       return unhandled;

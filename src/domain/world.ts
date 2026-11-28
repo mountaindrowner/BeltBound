@@ -113,5 +113,5 @@ export function gateRoute(content: Content, from: string, to: string): string[] 
 
 /** Contacts present in the world now: some characters only arrive with their mission. */
 export function visibleContacts(sector: SectorDef, state: GameState): readonly ContactDef[] {
-  return sector.contacts.filter((c) => c.appearsWith === null || state.flags[c.appearsWith] === true);
+  return sector.contacts.filter((c) => (c.appearsWith === null || state.flags[c.appearsWith] === true) && (c.leavesWith === null || state.flags[c.leavesWith] !== true));
 }

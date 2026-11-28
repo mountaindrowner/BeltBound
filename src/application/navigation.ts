@@ -174,6 +174,9 @@ export function missionMarkers(content: Content, state: GameState, sectorId = st
   const progress = state.missions.active[id]!;
   const sector = content.sectors.get(sectorId)!;
   const out: MissionMarker[] = [];
+  // The player's own rock when it is in this sector, else the sector's first claim site (for claiming one).
+  const site = (state.colony !== null ? sector.claimSites.find((c) => c.id === state.colony!.site) : undefined) ?? (state.colony === null ? sector.claimSites[0] : undefined);
+  const stationsHere = (ids: readonly string[]) => sector.stations.filter((st) => ids.includes(st.id));
   for (const o of def.stages[progress.stage]!.objectives) {
     if (objectiveStatus(content, state, progress, o).done) continue;
     if (o.kind === 'reach' && o.sector === sectorId) out.push({ x: o.x, y: o.y, label: o.text, kind: 'waypoint' });
@@ -181,7 +184,12 @@ export function missionMarkers(content: Content, state: GameState, sectorId = st
       const l = sector.landmarks.find((x) => x.id === o.landmark);
       if (l) out.push({ x: l.x, y: l.y, label: o.text, kind: 'site' });
     }
-    if ((o.kind === 'claim' || o.kind === 'build' || o.kind === 'produce') && sector.claimSites[0]) out.push({ x: sector.claimSites[0].x, y: sector.claimSites[0].y, label: o.text, kind: 'site' });
+    // Colony work (claim, build, produce, drones and their deliveries) happens at the rock.
+    if ((o.kind === 'claim' || o.kind === 'build' || o.kind === 'produce' || o.kind === 'drones' || (o.kind === 'delivery' && o.by === 'drone')) && site) out.push({ x: site.x, y: site.y, label: o.text, kind: 'site' });
+    // A second ship comes from a hangar: mark the stations here that have one.
+    if (o.kind === 'ships') for (const st of sector.stations.filter((x) => x.hangar.length > 0)) out.push({ x: st.x, y: st.y, label: o.text, kind: 'site' });
+    // Captains and jobs are given where the parked ships are.
+    if (o.kind === 'captains' || o.kind === 'fleetJob' || (o.kind === 'delivery' && o.by === 'fleet')) for (const st of stationsHere(state.hangar.map((sh) => sh.station))) out.push({ x: st.x, y: st.y, label: o.text, kind: 'site' });
   }
   return out;
 }
