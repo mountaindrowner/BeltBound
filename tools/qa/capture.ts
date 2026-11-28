@@ -347,6 +347,10 @@ try {
     await page.locator('#btn-mute').tap();
     const stored = await page.evaluate(() => localStorage.getItem('beltborn.settings.sound'));
     check((stored ?? '').includes('"muted":true'), 'mute should be remembered');
+    await page.locator('#btn-sound-back').tap();
+    await page.locator('#btn-motion').tap();
+    const reduced = await page.evaluate(() => document.body.classList.contains('reduce-motion') && localStorage.getItem('beltborn.settings.reduce-motion') === '1');
+    check(reduced, 'Reduce motion should apply at once and be remembered');
     const worst = Math.max(...result.stats.map((s) => s.peakDb));
     log.push(`audio: ${result.stats.length} cues, loops and music layers rendered; loudest peak ${worst.toFixed(1)} dBFS, none silent; audio stayed off until the first touch, then started`);
     check(errors.length === 0, `audio console errors: ${errors.join(' | ')}`);

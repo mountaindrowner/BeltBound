@@ -287,6 +287,47 @@ button:focus-visible {
   right: calc(var(--pad-r) + 96px);
 }
 
+/* HUD pulses when money or cargo change. */
+@keyframes pulse-up {
+  0% { color: var(--teal-3); transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@keyframes pulse-down {
+  0% { color: var(--red-3); transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+#credits,
+#cargo {
+  transform-origin: left center;
+}
+
+.pulse-up {
+  animation: pulse-up 380ms ease-out;
+}
+
+.pulse-down {
+  animation: pulse-down 380ms ease-out;
+}
+
+/* Reduced motion: a colour change only, no movement. */
+@keyframes pulse-up-still {
+  0%, 60% { color: var(--teal-3); }
+}
+
+@keyframes pulse-down-still {
+  0%, 60% { color: var(--red-3); }
+}
+
+.reduce-motion .pulse-up {
+  animation-name: pulse-up-still;
+}
+
+.reduce-motion .pulse-down {
+  animation-name: pulse-down-still;
+}
+
 /* Volume sliders: large touch targets, palette accent. */
 .row.volume input[type='range'] {
   width: 42%;

@@ -31,6 +31,15 @@ export class Hud {
   private readonly hud = el('hud');
   private toastTimer = 0;
   private cache = '';
+  private lastCredits: number | null = null;
+  private lastCargo: number | null = null;
+
+  private pulse(node: HTMLElement, dir: 'up' | 'down'): void {
+    node.classList.remove('pulse-up', 'pulse-down');
+    // Restart the animation on the next frame.
+    void node.offsetWidth;
+    node.classList.add(dir === 'up' ? 'pulse-up' : 'pulse-down');
+  }
 
   constructor(callbacks: HudCallbacks, reviewMode: boolean) {
     this.action.addEventListener('click', () => callbacks.onAction());
@@ -77,6 +86,11 @@ export class Hud {
     this.scan.textContent = view.scan.label;
     this.scan.disabled = !view.scan.ready;
     this.scan.setAttribute('aria-label', view.scan.ready ? 'Active scan pulse' : `Scanner recharging: ${view.scan.label}`);
+    // Feedback when money or cargo changes: a short pulse, green up, red down (colour plus motion, and the number itself).
+    if (this.lastCredits !== null && view.credits !== this.lastCredits) this.pulse(this.credits, view.credits > this.lastCredits ? 'up' : 'down');
+    if (this.lastCargo !== null && view.cargoUsed > this.lastCargo) this.pulse(this.cargo, 'up');
+    this.lastCredits = view.credits;
+    this.lastCargo = view.cargoUsed;
     this.credits.textContent = `${view.credits.toLocaleString('en-US')} Cr`;
     this.cargo.textContent = `Cargo ${view.cargoUsed}/${view.cargoCapacity}${view.cargoUsed >= view.cargoCapacity ? ' FULL' : ''}`;
     this.cargo.classList.toggle('full', view.cargoUsed >= view.cargoCapacity);

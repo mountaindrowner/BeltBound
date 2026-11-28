@@ -25,6 +25,20 @@ export interface FlightSceneDeps {
   readonly onReady: () => void;
   /** Where the player's course points in this sector, if anywhere. */
   readonly waypoint: () => { x: number; y: number } | null;
+  /** Accessibility: no camera shake or flashes. */
+  readonly reducedMotion: () => boolean;
+}
+
+/** One piece of an explosion: drifts, spins and fades. Render-only. */
+interface Debris {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  age: number;
+  life: number;
+  size: number;
+  colour: number;
 }
 
 interface ParallaxLayer {
@@ -66,6 +80,15 @@ export class FlightScene extends Phaser.Scene {
   private enemySprite: Phaser.GameObjects.Image | null = null;
   private enemyId = '';
   private bursts: { x: number; y: number; age: number }[] = [];
+  private debris: Debris[] = [];
+  private fireballs: { x: number; y: number; age: number }[] = [];
+  /** Camera shake: amplitude in pixels and time left in ms (feedback only, never gameplay). */
+  private shakeAmp = 0;
+  private shakeLeft = 0;
+  private shipFlashLeft = 0;
+  private enemyFlashLeft = 0;
+  private lastEnemyHull = -1;
+  private dockRing: { x: number; y: number; age: number } | null = null;
   /** Seconds since the last active pulse, or null; pings show for four seconds. */
   private pulseAge: number | null = null;
   private laneTransit = false;
@@ -104,6 +127,10 @@ export class FlightScene extends Phaser.Scene {
     this.enemySprite = null;
     this.enemyId = '';
     this.bursts = [];
+    this.debris = [];
+    this.fireballs = [];
+    this.shakeLeft = 0;
+    this.dockRing = null;
     this.fragments = [];
     this.pendingFragments = [];
     this.exhausts = [];
@@ -251,8 +278,12 @@ export class FlightScene extends Phaser.Scene {
       this.children.bringToTop(this.overlay);
     }
     this.enemySprite.setPosition(Math.round(enemy.x), Math.round(enemy.y)).setRotation(quantizeHeading(enemy.heading));
-    // Engines and guns down: the hull goes dark (a flat palette shade, not a filter).
+    // A hull hit flashes the pirate briefly; engines and guns down turn it dark (flat palette shades).
+    if (this.lastEnemyHull >= 0 && enemy.hull < this.lastEnemyHull && this.enemyFlashLeft <= 0) this.enemyFlashLeft = 60;
+    this.lastEnemyHull = enemy.hull;
+    this.enemyFlashLeft = Math.max(0, this.enemyFlashLeft - this.game.loop.delta);
     if (isDisabled(enemy, game.state.tick)) this.enemySprite.setTint(0x6c7a93);
+    else if (this.enemyFlashLeft > 30 && !this.deps.reducedMotion()) this.enemySprite.setTintFill(0xffe1a0);
     else this.enemySprite.clearTint();
   }
 
@@ -319,7 +350,19 @@ export class FlightScene extends Phaser.Scene {
         this.scene.restart();
         return;
       }
-      if (e.type === 'EnemyDestroyed' && this.enemySprite) this.bursts.push({ x: this.enemySprite.x, y: this.enemySprite.y, age: 0 });
+      if (e.type === 'EnemyDestroyed' && this.enemySprite) this.explode(this.enemySprite.x, this.enemySprite.y);
+      if (e.type === 'EnemyDestroyed') this.shake(2.5, 280);
+      if (e.type === 'ShipHit' && e.hull > 0) {
+        this.shake(1.5, 120);
+        this.shipFlashLeft = 90;
+      }
+      if (e.type === 'ShipDisabled') this.shake(4, 450);
+      if (e.type === 'BoardingStarted' || e.type === 'EnemyDisabled') this.shake(1, 120);
+      if (e.type === 'Docked') {
+        this.shake(1, 140);
+        const st = sectorOf(this.deps.game.content, this.deps.game.state).stations.find((x) => x.id === e.station);
+        if (st) this.dockRing = { x: st.x, y: st.y, age: 0 };
+      }
       if (e.type === 'ScanPulsed') this.pulseAge = 0;
       if (e.type === 'ShipHit' && e.shield > 0) this.lastShieldHit = this.deps.game.state.tick;
       if (e.type === 'OreExtracted') {
@@ -331,6 +374,35 @@ export class FlightScene extends Phaser.Scene {
     }
     if (rocksChanged) this.syncRocks();
     this.syncColony();
+  }
+
+  private shake(amp: number, ms: number): void {
+    if (amp >= this.shakeAmp || this.shakeLeft <= 0) this.shakeAmp = amp;
+    this.shakeLeft = Math.max(this.shakeLeft, ms);
+  }
+
+  /** A pirate breaks up: a flash, a ring, hull plates flying apart, embers and smoke. */
+  private explode(x: number, y: number): void {
+    this.bursts.push({ x, y, age: 0 });
+    this.fireballs.push({ x, y, age: 0 });
+    // Two late secondary blasts, offset: the hull breaking up, not a single pop.
+    this.fireballs.push({ x: x + 9, y: y - 5, age: -0.18 }, { x: x - 7, y: y + 8, age: -0.32 });
+    const plates = [0x6c7a93, 0xa7bbc4, 0xd7e0de, 0x883a47];
+    for (let i = 0; i < 34; i++) {
+      // A fixed fan of directions with a little spread, so every explosion reads the same way.
+      const a = (i / 34) * Math.PI * 2 + ((i * 37) % 11) / 20;
+      const speed = 40 + ((i * 53) % 90);
+      const kind = i % 3;
+      this.debris.push({
+        x, y,
+        age: 0,
+        vx: kind === 0 ? Math.cos(a) * speed * 0.35 : Math.cos(a) * speed,
+        vy: kind === 0 ? Math.sin(a) * speed * 0.35 : Math.sin(a) * speed,
+        life: kind === 0 ? 1.5 : 0.7 + ((i * 29) % 5) / 10,
+        size: kind === 0 ? 7 + (i % 4) : kind === 1 ? 3 : 2,
+        colour: kind === 0 ? 0x435a73 : kind === 1 ? plates[i % plates.length]! : i % 2 ? 0xffe1a0 : 0xef8269,
+      });
+    }
   }
 
   /** After a load or new game. */
@@ -388,6 +460,21 @@ export class FlightScene extends Phaser.Scene {
 
     const cam = this.cameras.main;
     cam.setScroll(sx - Math.floor(cam.width / 2), sy - Math.floor(cam.height / 2));
+    // Shake: whole-pixel offsets from a fixed pattern, decaying; off with reduced motion.
+    if (this.shakeLeft > 0) {
+      this.shakeLeft -= delta;
+      if (!this.deps.reducedMotion()) {
+        const k = Math.max(0, this.shakeLeft) / 200;
+        const amp = Math.round(this.shakeAmp * Math.min(1, k + 0.3));
+        const pattern = [[1, 0], [-1, 1], [0, -1], [1, 1], [-1, -1], [0, 1]] as const;
+        const [jx, jy] = pattern[this.frameCount % pattern.length]!;
+        cam.setScroll(cam.scrollX + jx * amp, cam.scrollY + jy * amp);
+      }
+    }
+    // Hit flashes in palette colours (none with reduced motion).
+    this.shipFlashLeft = Math.max(0, this.shipFlashLeft - delta);
+    if (this.shipFlashLeft > 0 && !this.deps.reducedMotion()) this.ship.setTint(0xef8269);
+    else this.ship.clearTint();
     for (const layer of this.layers) {
       const px = Math.round(sx * layer.parallax);
       const py = Math.round(sy * layer.parallax);
@@ -512,10 +599,41 @@ export class FlightScene extends Phaser.Scene {
       }
       if (state.tick - this.lastShieldHit < 6) g.lineStyle(1, 0x74c5b3, 0.9).strokeCircle(sx, sy, 22);
     }
+    // Explosion debris and smoke: integer positions, palette colours, gone in under a second and a half.
+    this.debris = this.debris.filter((d) => {
+      d.age += delta / 1000;
+      if (d.age >= d.life) return false;
+      const t = d.age / d.life;
+      d.x += (d.vx * delta) / 1000;
+      d.y += (d.vy * delta) / 1000;
+      d.vx *= 0.985;
+      d.vy *= 0.985;
+      if (d.size >= 5) g.fillStyle(d.colour, 0.45 * (1 - t)).fillCircle(Math.round(d.x), Math.round(d.y), Math.round(d.size * (0.6 + t)));
+      else g.fillStyle(d.colour, 1 - t * t).fillRect(Math.round(d.x), Math.round(d.y), d.size, d.size);
+      return true;
+    });
+    // Fireballs: stepped palette discs (hot core, flame, ember rim) that swell and burn out.
+    this.fireballs = this.fireballs.filter((f) => {
+      f.age += delta / 520;
+      if (f.age >= 1) return false;
+      if (f.age < 0) return true;
+      const r = Math.round(6 + 16 * Math.sqrt(f.age));
+      const fade = 1 - f.age;
+      g.fillStyle(0x883a47, 0.8 * fade).fillCircle(Math.round(f.x), Math.round(f.y), r + 3);
+      g.fillStyle(0xef8269, fade).fillCircle(Math.round(f.x), Math.round(f.y), r);
+      if (f.age < 0.6) g.fillStyle(0xffd6a8, 1 - f.age / 0.6).fillCircle(Math.round(f.x), Math.round(f.y), Math.max(2, Math.round(r * 0.55 * (1 - f.age))));
+      return true;
+    });
+    if (this.dockRing) {
+      this.dockRing.age += delta / 500;
+      if (this.dockRing.age >= 1) this.dockRing = null;
+      else g.lineStyle(1, 0xc2f1da, 1 - this.dockRing.age).strokeCircle(this.dockRing.x, this.dockRing.y, Math.round(30 + this.dockRing.age * 40));
+    }
     this.bursts = this.bursts.filter((b) => {
       b.age += delta / 600;
       if (b.age >= 1) return false;
       const r = Math.round(4 + b.age * 26);
+      if (b.age < 0.12 && !this.deps.reducedMotion()) g.fillStyle(0xffe1a0, 1 - b.age * 6).fillCircle(b.x, b.y, Math.round(10 + b.age * 40));
       g.lineStyle(2, b.age < 0.4 ? 0xffe1a0 : 0xef8269, 1 - b.age).strokeCircle(b.x, b.y, r);
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2 + b.age;

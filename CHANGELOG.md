@@ -2,6 +2,12 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.18.0 — Game feel (unreleased)
+
+- Hits shake the view a little; pirates flash when your shots land and break apart in fire, flying plates and smoke when destroyed.
+- Docking pulses a ring from the station; credits and cargo pulse when they change.
+- A Reduce motion setting turns off the shake and flashes (on automatically if your device asks for reduced motion).
+
 ## 0.17.0 — Sound (unreleased)
 
 - The game has sound: engines, mining lasers that sound different on each ore, weapons with their own voices, shields and hull hits, explosions, docking clunks, jumps and lane transits, scanner pings, heat vents, drones, Klykk clicks and quiet interface sounds.

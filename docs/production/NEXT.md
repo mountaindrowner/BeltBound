@@ -4,7 +4,7 @@ Bounded tasks in priority order.
 
 ## Quality passes ("triple A standards", owner 2026-11-28)
 
-Done: sound (synthesised prototype cues, music layers, mixer, measured levels). Next, in order: game feel (hit, kill, mining, docking feedback with a reduced-motion setting); balance harness (seeded agents and an economy report, then tuning); accessibility settings and a performance budget measured in busy sectors.
+Done: sound (synthesised prototype cues, music layers, mixer, measured levels); game feel (shake, flashes, explosions, HUD pulses, Reduce motion). Next, in order: balance harness (seeded agents and an economy report, then tuning); accessibility settings and a performance budget measured in busy sectors.
 
 ## Owner input that unblocks gates (none of this stops engineering)
 

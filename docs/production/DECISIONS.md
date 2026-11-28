@@ -246,3 +246,12 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Mix | Groups music 0.30, effects 0.80, ambience 0.60, dialogue 0.80 into a hard limiter; measured offline every run; peaks below -1 dBFS | phone listening |
 | Unlock and lifecycle | Context on the first touch, suspended when hidden, resumed when visible | native lifecycle adapter |
 | Settings | Music, effects, ambience and alien chatter sliders plus mute, stored on the device, not in the save | — |
+
+## 2026-11-28 — game feel
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Where | Render and HUD only; driven by events the simulation already emits; nothing feeds back into the game | — |
+| Shake | Whole-pixel offsets from a fixed six-step pattern, decaying; amplitudes 1–4 px by event | phone feel test |
+| Flashes | Palette tints for under 100 ms; no full-screen flashes anywhere | photosensitivity review |
+| Reduce motion | A menu setting, defaulting to `prefers-reduced-motion`; removes shake and flashes, keeps colour feedback | — |

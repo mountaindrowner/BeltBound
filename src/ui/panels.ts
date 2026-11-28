@@ -21,6 +21,8 @@ export interface SoundSettings {
 export interface MenuActions {
   readonly sound: () => SoundSettings;
   readonly setSound: (s: SoundSettings) => void;
+  readonly reducedMotion: () => boolean;
+  readonly toggleReducedMotion: () => void;
   readonly isMirrored: () => boolean;
   readonly toggleMirror: () => void;
   readonly newGame: () => void;
@@ -707,6 +709,7 @@ export class Panels {
     } else {
       body.append(h('button', { type: 'button', id: 'btn-new-game', click: () => { this.open = { kind: 'menu', confirmNew: true }; this.render(); } }, 'New game…'));
     }
+    body.append(h('button', { type: 'button', id: 'btn-motion', 'aria-pressed': String(menu.reducedMotion()), click: () => { menu.toggleReducedMotion(); this.render(); } }, menu.reducedMotion() ? 'Reduce motion: on (no shake or flashes)' : 'Reduce motion: off'));
     body.append(h('button', { type: 'button', id: 'btn-sound', click: () => { this.open = { kind: 'menu', confirmNew: false, sound: true }; this.render(); } }, menu.sound().muted ? 'Sound: muted' : 'Sound'));
     body.append(h('button', { type: 'button', id: 'btn-codex', click: () => { this.open = { kind: 'menu', confirmNew: false, codex: true }; this.render(); } }, 'Codex: languages'));
     body.append(h('button', { type: 'button', id: 'btn-standing', click: () => { this.open = { kind: 'menu', confirmNew: false, standing: true }; this.render(); } }, 'Standing with factions'));

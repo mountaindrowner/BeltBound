@@ -25,6 +25,18 @@ import { renderAll, WebAudioEngine } from '../platform/audio/web-audio-engine.ts
 
 const MIRROR_KEY = 'beltborn.settings.mirror-controls';
 const SOUND_KEY = 'beltborn.settings.sound';
+const MOTION_KEY = 'beltborn.settings.reduce-motion';
+
+/** Reduced motion: the stored choice, or else the device setting. */
+function loadReducedMotion(): boolean {
+  try {
+    const v = localStorage.getItem(MOTION_KEY);
+    if (v !== null) return v === '1';
+  } catch {
+    // fall through to the device preference
+  }
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+}
 const DEFAULT_SOUND: SoundSettings = { music: 0.8, effects: 0.9, ambience: 0.8, dialogue: 0.9, muted: false };
 
 function loadSoundSettings(): SoundSettings {
@@ -81,6 +93,8 @@ async function boot(): Promise<void> {
   const reviewMode = new URLSearchParams(location.search).get('review') === '1';
   let mirrored = loadMirrorSetting();
   let sound = loadSoundSettings();
+  let reducedMotion = loadReducedMotion();
+  document.body.classList.toggle('reduce-motion', reducedMotion);
   let menuPaused = false;
   let saveNote = 'Not saved yet.';
   let reviewIndex = -1;
@@ -216,6 +230,16 @@ async function boot(): Promise<void> {
         sound = s;
         audioEngine.setSettings(s);
         saveSoundSettings(s);
+      },
+      reducedMotion: () => reducedMotion,
+      toggleReducedMotion: () => {
+        reducedMotion = !reducedMotion;
+        document.body.classList.toggle('reduce-motion', reducedMotion);
+        try {
+          localStorage.setItem(MOTION_KEY, reducedMotion ? '1' : '0');
+        } catch {
+          // session only
+        }
       },
       isMirrored: () => mirrored,
       toggleMirror: () => {
@@ -363,6 +387,7 @@ async function boot(): Promise<void> {
     isPaused,
     reviewSprite: () => (reviewIndex >= 0 ? hulls[reviewIndex]! : null),
     waypoint: () => waypoint(),
+    reducedMotion: () => reducedMotion,
     onFrame: () => {
       audio.onFrame(game.state, isPaused() || panels.kind === 'map');
       if (!panels.isOpen) {

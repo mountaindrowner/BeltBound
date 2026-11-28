@@ -1,6 +1,18 @@
 # Status
 
-**Phase:** M3 complete in engineering; quality passes under way (sound done). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+**Phase:** M3 complete in engineering; quality passes under way (sound and game feel done). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+
+## 2026-11-28 — quality pass 2: game feel
+
+Goal: hits, kills, docking and earnings that feel like something happened, without ever changing the simulation, and with a way to turn the motion off.
+
+Changes (render and HUD only): camera shake scaled to the event (a hull hit 1.5 px, a kill 2.5 px, being towed 4 px, docking and boarding 1 px), in whole pixels from a fixed pattern so the pixel grid stays crisp; your ship flashes on a hull hit and a pirate flashes when your shots reach its hull; a pirate now breaks up in a stepped palette fireball with two late secondary blasts, flying hull plates and embers, then smoke that thins out over about 1.5 s; a ring pulses from the station when you dock; credits pulse green up and red down, and cargo pulses as ore comes in. A **Reduce motion** setting in the menu (defaulting to the device's reduced-motion preference) removes the shake and flashes and turns the pulses into a colour change only.
+
+Verified: `npm run check` (225/225), `npm run build`; a scripted frame sequence of a pirate being destroyed at phone scale, looked at frame by frame (the first version read weakly at 1x: a 70 ms flash nobody would see, tiny debris and navy smoke on a navy sky; reworked); e2e in the commit (the Reduce motion toggle applies at once and is remembered).
+
+Not verified: how it feels in the hand on a phone; whether the shake is too much or too little is a human call.
+
+---
 
 ## 2026-11-28 — quality pass 1: sound (owner: "go with triple A standards")
 
