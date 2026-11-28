@@ -170,3 +170,22 @@ All **candidate** (PixelLab-assisted; one provenance record per file in `audio/p
 | Loops: `loop.mining.{ferrite,silicate,ice,copper,nickel}`, `loop.engine`, `loop.vent`, `loop.deep-scan` | 8 loops | candidate | seams measured, not heard |
 | Kept synthesised | `title.sting`, `title.start`, `intro.*`, `alien.phrase` | candidate | timed to authored beats or the language prototype |
 
+## Pale and chapter 5 (2026-11-28)
+
+All **candidate**. Procedural recipes unless marked PixelLab-assisted (owner-approved batch M5-ART-03, `art/provenance/pixellab-m5-art-03.md`). Notes are the authors', not approval.
+
+| Asset | Size | State | Author's notes (not approval) |
+|---|---|---|---|
+| `background.pale.{comet-approach,tail-field,deep-core}` with the `comet` living-sky body | tiles + runtime frames | candidate | evidence `docs/testing/evidence/m4-pale/`; a comet window refreshes about once a second at the pixel budget (phone cost unmeasured) |
+| `station.choir.procession-watch` | station size | candidate | Ool buoyancy sacs, Nimbri vanes, beacon mast |
+| `asteroid.xenon.*`, `asteroid.volatile.*` | 22/38/62 | candidate | glowing gas pockets; sublimation vents |
+| Shed plates in the Hollow | reuse `asteroid.quartz.large` | candidate | not judged at phone size |
+| Hazard bands | procedural | candidate | hatched strip, chevrons, dotted safe lanes |
+| `building.industry.{assembler,shipyard}` | building size | candidate | — |
+| `creature.comet-maw`, `.telegraph`, `.damaged` | 160×160 | candidate (PixelLab-assisted) | ice-plated serpent; open jaw for its telegraph; cracked plates and violet core when damaged; the palette has no saturated cyan, so the throat glow is paler than drawn (a glow tone is the owner's call) |
+| `portrait.ool.auntie.{neutral,pleased,concerned}` | 96×112 | candidate (PixelLab-assisted) | lilac gas sac, spectacles, shawl, breathing harness; first base rerolled (it drew a human face) |
+| `portrait.nimbri.rill.{neutral,singing,unimpressed}` | 96×112 | candidate (PixelLab-assisted) | russet plumage (distinct from Sorrel), bells and a tuning fork; "unimpressed" instead of "worried" to fit her lines |
+| `portrait.eidu.nim.{neutral,eager}`, `portrait.eidu.tave.{neutral,sceptical}` | 96×112 | candidate (PixelLab-assisted) | the first Eidu: ribbon beings coiled round a small host companion; Tave indigo to tell the pair apart |
+| `music.pale-procession.{calm,tension,combat}` | 3 loops | candidate (PixelLab-assisted) | E dorian bells, celesta, fretless bass; the combat seam's correlation (0.83) is the lowest of the recorded music, no click visible |
+| `hazard.*`, `mining.xenon`, `loop.mining.xenon`, `industry.{assembler,shipyard,hull-complete}`, `creature.maw-*`, `expedition.launch` | 12 effects | candidate (PixelLab-assisted) | synthesised fallbacks for each; nobody has listened |
+

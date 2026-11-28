@@ -2,6 +2,17 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.25.0 — Pale and chapter 5: The Great Haul (unreleased)
+
+- **Pale**, a fifth system past the Freeport and the Helix Gate: Comet Approach and Procession Watch (the Choir of Routes, who charge no tolls), the Tail Field and the Deep Core, under a living comet with a coma, jets and two tails. Xenon and volatile ice to mine; its own recorded theme, Pale Procession.
+- **Chapter 5**: **Tail of the Giant** (Auntie Ool's true route: fill the manifest, launch, cross the comet's sweeping ice bands and tag the deep core), **A Thousand Tons** (deliver 800 units of comet goods: hire escorts with escrow, send your fleet, haul alone or chase rare specimens; sign the Procession compact or go it alone; meet the Comet Maw, and fight it or lure it away), **From Rock to Ship** (build, restore or contract your first hull, then keep it or sell it).
+- **Hazard bands** that telegraph, sweep and leave safe lanes; **expeditions** with a manifest and no clock until you launch; **escorts** paid from escrow and refunded if lost.
+- **The Comet Maw**, a creature boss with ice plates to shatter, a gulp and an inhale (bespoke candidate art).
+- **Industry**: the assembler (copper wire, carbon composite, optical lattice, circuits, power cores, drone chassis, shield coils) and the **shipyard** (hull plans, a build queue in active minutes, restoration).
+- New faces: Auntie Ool, Rill, and the Eidu Nim and Tave (candidate portraits, PixelLab-assisted); new sound effects for the comet, the Maw and the shipyard.
+- Fixed: countable goods are pluralised in messages ("4 comet specimens").
+- Saves move to schema 18 (expeditions, industry); older saves migrate.
+
 ## 0.24.0 — Kepler, chapter 4: The Price of Ownership, combat depth and recorded music (unreleased)
 
 - **Kepler**, a fourth system past Cinder and the Drift: Helix Gate (the Consortium's hub, a premium workshop and a restricted list), Narrow Crossing (the patrol corridor and Crossing Customs) and Ore Crown (the disputed rock and the Reach's richest nickel). Helix patrols that hail and move on, unless you have made them your enemy.

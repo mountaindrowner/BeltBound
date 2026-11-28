@@ -397,3 +397,27 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Topic | Decision | Revisit when |
 |---|---|---|
 | PixelLab approval | Owner approved batch M5-ART-03 for chapter 5 (Pale, The Great Haul): portraits for chapter 5's new speakers (2–4 expressions each), the Pale Procession theme (calm, tension and combat loops), the Comet Maw creature art, and comet, xenon and shipyard sound effects; hard cap **600 subscription generations** (balance 6,948.7 before the batch). Same discipline as batches 1–2 and the audio batch: manifest first, raw results unmodified with sidecars, per-asset provenance, all candidate, never in scripts or CI | after review |
+
+## 2026-11-28 — Pale and chapter 5 (M4-15)
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Who runs Procession Watch | The Choir of Routes (beacon songs, navigation, against tolls): the masterplan names no Pale faction, and it fits a navigation-heavy system and chapter 4's dark beacons. No brokerage | owner story review |
+| Xenon mining | Frozen pockets the beam frees at 0.7 of the ore rate (masterplan: "gas uses a scoop module", but no scoop exists) | gas scoop module |
+| Pale's "rare ore" | No new resource: the Deep Core has deep veins (230–260% yield) of xenon, volatile ice and comet-borne nickel | rare-ore design |
+| Pale Anchor claim | Not built (the masterplan lists it among the claimable rocks); avoided scope growth | owner decision |
+| Dormant content | An expedition or band whose system has no sectors is validated but not loaded | — |
+| Hazard bands | Pure functions of the tick (telegraph, sweep, idle), burn shields first and drag thrust inside, fixed safe lanes always exist; the Maw regrows its plates inside a band | phone feel |
+| Expeditions | No clock before launch; the clock runs only while launched, undocked and in the expedition's sectors; timed events fire once; coolant aboard vents an overheat. The Great Haul launches and hires escorts only at Procession Watch; free hold required 40 (not 60) so a starter Kestrel can launch | balance pass |
+| Escrow | Hiring takes the escrow; paid out on haul delivery from your hold at a haul station; a lost ship refunds its share at once; dismissal, tow or recall refunds everything. Escorts take up to 60% of fire aimed at you, not rams | — |
+| Comet Maw | 11,000 hull, ice plates (25% through until shattered by kinetic/explosive fire, 14 s open, 4 specimens shed), gulp, inhale; a lure of 30 volatile ice within 420 decoys it in any phase; a creature (no boarding, no standing). TTK 3.9–5.3 min with rail, missile or the chapter 5 kinetic fit; 9–11 min with energy or undefended fits | balance pass |
+| Assembler | 1,100 Cr, 12 plates and 4 glass (glass stands in for the masterplan's circuits, which cannot exist before an assembler), power −15; `licence.assembler` from Ivo at the start of 5.1 (power cores need Pale's xenon) | — |
+| Shipyard | Masterplan cost (8,000 Cr, 36 alloy, 4 cores), power −35 (the game's scale for 22 kW); three-job queue; 1/2/4 active minutes; finished hulls park at the colony's station; heavy bill reads the 12 armour tiles as 24 more alloy until tungsten exists; plans' extras within 20% of their class bill (checked at load); light plans need `licence.shipyard`, Helix plans `helix.permit`, the Hammerhead `unlock.heavy-hulls` | tungsten |
+| Vouchers | Single-use, spent by the next matching build (a named-hull voucher first), returned on cancel. The 5.2 Hammerhead voucher is usable once heavy hulls unlock at chapter 5's exit (the Hammerhead is class H) | owner decision |
+| Allied shipyard | Brrk's Mutual assembly berth at Dock Nine: parts from the hold, 1.5× the assembly fee, instant (the masterplan's Klykk rapid assembly), a favour owed | — |
+| Chapter 5 reward mappings | "Chemical plans" is a bio-gel blueprint flag (the chemical licence came with 3.3; bio-gel needs biomass, not built); the "shipyard parts kit" is a free shipyard building (like 4.2's trade dock kit); the drone fabricator plan is a blueprint flag (no building yet); `unlock.nacre` is a flag (PIP: the lane is not yet charted) | Nacre, biomass |
+| Comet specimens | A new good (220 Cr reference), shed by the Maw's plates and salvaged from five "shed plate" ruins in the Hollow (20 each, guarded by the Maw); sold at the Helix Gate | balance pass |
+| Balance notes for the owner | Haul by route (game minutes from 5.2's start): escort in a Kestrel 35.5 min (+22.7k beyond the reward), trips in a Mule 18.9 min (+31.9k), specimens 16.9 min (+44.1k, the most lucrative), fleet 9.3 min of active time (+23.4k). Chapter rewards 40,000 Cr plus 20–45k from the haul; a focused run is much faster than the masterplan's 4 hours | balance pass |
+| PixelLab batch 3 spend | 44 calls, 221 generations of the 600 cap (part 1: 101; part 2: 120 including two paid rerolls); 379 remain | — |
+| Test timeouts | Tests that compile the whole art set inside a test carry `{ timeout: 30_000 }`; assertions unchanged | — |
+

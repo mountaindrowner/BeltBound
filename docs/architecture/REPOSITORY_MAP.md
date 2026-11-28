@@ -100,3 +100,12 @@ node_modules/                     [G,L]
 - `src/ui/hud-layout.ts`, `src/render/edge-markers.ts`, `src/application/panel-events.ts` [T] HUD placement, edge markers, what a batch of events means for panels and touch
 - `public/assets/audio/` [G] compiled samples
 
+## Added in agent batch 5 (Pale and chapter 5)
+- `content/expeditions.json` (hazard bands, expeditions, escorts), `content/shipyard.json` (class bills, hull plans, restoration) [T]
+- `src/domain/{bands,expeditions,shipyard}.ts` [T]
+- `tools/art/lib/comet-sky.ts` [T] shards and opal tile generators; `art/recipes/backgrounds/pale-*.json`, `art/recipes/stations/procession-watch.json` [T]
+- `art/pixellab/clean/creature.*.png` [T] bespoke creatures placed into the atlas by `addBespokeCreatures` (`tools/art/lib/build.ts`), keeping a same-id placeholder's anchors
+- `art/pixellab/` batch M5-ART-03 (manifest, raw with sidecars, clean) and `art/provenance/pixellab-m5-art-03.md` [T]
+- `tests/integration/{pale,chapter5-mechanics,industry,chapter5}.test.ts`, `tests/unit/goods-name.test.ts`; fixture `save-v17-*` [T]
+- `docs/testing/evidence/{m4-pale,m4-ch5-mechanics,m4-ch5,m5-art-03}/` [R]
+
