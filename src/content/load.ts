@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { expandEditions } from './editions.ts';
-import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type CombatRulesDef, type TypeTable, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type TutorialStepDef } from '../domain/content-types.ts';
+import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type BandDef, type ExpeditionDef, type HullBillDef, type HullClass, type HullPlanDef, type ShipyardDef, type CombatRulesDef, type TypeTable, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type TutorialStepDef } from '../domain/content-types.ts';
 
 /**
  * Parse and cross-check raw content JSON. Used at boot, by tests and by
@@ -205,6 +205,7 @@ const buildingSchema = z.strictObject({
   turret: z.strictObject({ dps: z.number().positive().max(200), range: z.number().positive().max(800), hullPermille: z.number().int().min(0).max(3000), shieldPermille: z.number().int().min(0).max(3000) }).nullable().default(null),
   shield: z.strictObject({ radius: z.number().positive().max(800), reductionPermille: z.number().int().min(1).max(750) }).nullable().default(null),
   trade: z.strictObject({ cargo: z.number().int().min(1).max(500), loadSeconds: z.number().int().min(0).max(120), sameSector: z.number().int().min(1).max(600), perGate: z.number().int().min(1).max(600) }).nullable().default(null),
+  shipyard: z.strictObject({ queue: z.number().int().min(1).max(6) }).nullable().default(null),
 });
 const enemySchema = z.strictObject({
   id: id('enemy'),
@@ -217,7 +218,7 @@ const enemySchema = z.strictObject({
   collisionRadius: z.number().positive(),
   weapon: weaponSchema,
   bounty: quantity,
-  captureHull: id('hull'),
+  captureHull: id('hull').nullable().default(null),
   security: z.number().int().min(0).max(500),
   fleeBelowPercent: z.number().int().min(0).max(90),
   fleeSpeedPercent: z.number().int().min(10).max(200),
@@ -227,6 +228,8 @@ const enemySchema = z.strictObject({
     .strictObject({ armourPermille: permille.default(0), shieldResist: typeTable, hullResist: typeTable, pointDefence: z.strictObject({ range: z.number().int().min(20).max(400), everyTicks: z.number().int().min(3).max(120) }).nullable().default(null) })
     .default({ armourPermille: 0, shieldResist: { kinetic: 0, energy: 0, ion: 0, explosive: 0 }, hullResist: { kinetic: 0, energy: 0, ion: 0, explosive: 0 }, pointDefence: null }),
   kits: z.array(z.strictObject({ anchor: z.string().regex(/^[a-z0-9-]+$/), kit: z.string().regex(/^kit\.[a-z0-9.-]+$/) })).max(12).default([]),
+  creature: z.boolean().default(false),
+  lure: z.strictObject({ resource: id('resource'), units: z.number().int().min(1).max(500), range: z.number().int().min(60).max(1500), text: z.string().min(1).max(120) }).nullable().default(null),
   patrol: z
     .strictObject({ engagesAtOrBelow: z.number().int().min(-100).max(100), warnsAtOrBelow: z.number().int().min(-100).max(100), hail: z.string().min(1).max(160), warning: z.string().min(1).max(160), provokedReputation: z.number().int().min(-25).max(0) })
     .nullable()
@@ -248,6 +251,17 @@ const enemySchema = z.strictObject({
             escorts: z.strictObject({ enemy: id('enemy'), count: z.number().int().min(1).max(4) }).nullable().default(null),
             shieldWall: z.strictObject({ strength: z.number().int().min(10).max(5000), downSeconds: z.number().int().min(3).max(60), passPermille: z.number().int().min(0).max(500).default(0) }).nullable().default(null),
             ram: z.strictObject({ speedPercent: z.number().int().min(150).max(600), damage: z.number().int().min(1).max(500) }).nullable().default(null),
+            plates: z
+              .strictObject({
+                strength: z.number().int().min(10).max(5000),
+                downSeconds: z.number().int().min(3).max(60),
+                passPermille: z.number().int().min(0).max(500).default(0),
+                typePermille: z.strictObject({ kinetic: z.number().int().min(0).max(3000).default(1000), energy: z.number().int().min(0).max(3000).default(1000), ion: z.number().int().min(0).max(3000).default(1000), explosive: z.number().int().min(0).max(3000).default(1000) }).default({ kinetic: 1000, energy: 1000, ion: 1000, explosive: 1000 }),
+                shed: z.strictObject({ resource: id('resource'), units: z.number().int().min(1).max(50) }).nullable().default(null),
+                feedsOnBands: z.boolean().default(false),
+              })
+              .nullable()
+              .default(null),
           }),
         )
         .min(2)
@@ -302,6 +316,9 @@ const effectSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('convoy'), convoy: id('convoy'), action: z.enum(['start', 'stop']) }),
   z.strictObject({ type: z.literal('defence'), defence: id('defence'), action: z.enum(['arm', 'stop']) }),
   z.strictObject({ type: z.literal('evasion'), run: id('run'), action: z.enum(['arm', 'stop']) }),
+  z.strictObject({ type: z.literal('expedition'), expedition: id('expedition'), action: z.enum(['offer', 'complete', 'stop']) }),
+  z.strictObject({ type: z.literal('voucher'), id: id('voucher'), hull: id('hull').nullable().default(null), hullClass: z.enum(['S', 'M', 'H', 'C']).nullable().default(null), partsPermille: z.number().int().min(0).max(1000), assemblyPermille: z.number().int().min(0).max(1000).default(0), text: z.string().min(1).max(120) }),
+  z.strictObject({ type: z.literal('blueprint'), plan: z.string().regex(/^[a-z0-9]+([.-][a-z0-9]+)*$/) }),
 ]);
 const requirementSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('cargo'), resource: id('resource'), units }),
@@ -320,7 +337,7 @@ const objectiveSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...objectiveBase, kind: z.literal('trade'), resource: id('resource').nullable(), from: id('station').nullable().default(null), to: id('station').nullable().default(null), profit: z.number().int().min(1).max(1_000_000) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('dock'), station: id('station') }),
   z.strictObject({ ...objectiveBase, kind: z.literal('acquire'), hull: id('hull').nullable().default(null), via: z.enum(['capture', 'surrender', 'recover']).nullable().default(null), count: z.number().int().min(1).max(5) }),
-  z.strictObject({ ...objectiveBase, kind: z.literal('encounter'), encounter: id('encounter'), outcome: z.enum(['won', 'destroyed', 'captured', 'surrendered', 'stood-down']) }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('encounter'), encounter: id('encounter'), outcome: z.enum(['won', 'destroyed', 'captured', 'surrendered', 'stood-down', 'decoyed']) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('mine'), resource: id('resource').nullable(), units }),
   z.strictObject({ ...objectiveBase, kind: z.literal('reach'), sector: id('sector'), x: z.number(), y: z.number(), radius: z.number().positive().max(2000) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('carry'), resource: id('resource'), units }),
@@ -337,6 +354,10 @@ const objectiveSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...objectiveBase, kind: z.literal('convoy'), convoy: id('convoy'), outcome: z.enum(['arrived', 'lost']), minSurvivors: z.number().int().min(1).max(4).default(1) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('defend'), defence: id('defence'), outcome: z.enum(['held', 'fell']) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('evade'), run: id('run'), outcome: z.enum(['escaped', 'caught']) }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('expedition'), expedition: id('expedition'), status: z.enum(['launched', 'complete']) }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('haul'), expedition: id('expedition'), units: z.number().int().min(1).max(100_000).nullable().default(null), value: z.number().int().min(1).max(10_000_000).nullable().default(null), checkpoint: z.number().int().min(1).max(8).nullable().default(null) }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('escort'), expedition: id('expedition'), outcome: z.enum(['hired', 'settled']) }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('manufacture'), hull: id('hull').nullable().default(null), hullClass: z.enum(['S', 'M', 'H', 'C']).nullable().default(null), via: z.enum(['build', 'restore']).nullable().default(null), count: z.number().int().min(1).max(5) }),
 ]);
 const routeSchema = z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(90), effects: z.array(effectSchema).default([]) });
 const missionSchema = z.strictObject({
@@ -471,6 +492,10 @@ export interface RawContent {
   readonly scenarios?: unknown;
   /** content/combat.json: damage types, resistances, shields, heat, subsystems, sizes and editions. */
   readonly combat: unknown;
+  /** content/expeditions.json: moving hazard bands and expeditions (absent = none). */
+  readonly expeditions?: unknown;
+  /** content/shipyard.json: hull build plans and restoration (absent = no shipyard work). */
+  readonly shipyard?: unknown;
 }
 
 const range = z.tuple([z.number().int().min(1), z.number().int().min(1)]).refine(([a, b]) => a <= b, 'range must be [min, max]');
@@ -585,7 +610,7 @@ export function loadContent(raw: RawContent): Content {
     if (t.kind === 'bounty') for (const f of t.targets) if (!factions.has(f)) errors.push(`${t.id}: targets unknown ${f}`);
   }
   for (const e of enemies.values()) if (!factions.has(e.faction)) errors.push(`${e.id}: unknown ${e.faction}`);
-  for (const e of enemies.values()) if (!hulls.has(e.captureHull)) errors.push(`${e.id}: capture gives unknown ${e.captureHull}`);
+  for (const e of enemies.values()) if (e.captureHull === null ? !e.creature : !hulls.has(e.captureHull)) errors.push(`${e.id}: capture gives unknown ${e.captureHull ?? "nothing (only a creature has no hull to take)"}`);
   for (const e of enemies.values()) {
     if (e.boss === null) continue;
     // Phases open at falling hull thresholds, the first at full hull; a boss stands its ground (retreat is the player's choice).
@@ -603,8 +628,16 @@ export function loadContent(raw: RawContent): Content {
       // A shield wall needs shields to wall with; a ram drives through its fire window, so it needs one.
       if (p.shieldWall !== null && e.shield === 0) errors.push(`${e.id}/${p.id}: a shield wall needs a shield`);
       if (p.ram !== null && p.rhythm.fire < 6) errors.push(`${e.id}/${p.id}: a ram needs a fire window of at least 6 ticks`);
-      if (p.ram !== null && p.shieldWall !== null) errors.push(`${e.id}/${p.id}: one mechanic per phase (ram or shield wall)`);
+      if ([p.ram, p.shieldWall, p.plates].filter((x) => x !== null).length > 1) errors.push(`${e.id}/${p.id}: one mechanic per phase (ram, shield wall or ice plates)`);
+      if (p.plates?.shed && !resources.has(p.plates.shed.resource)) errors.push(`${e.id}/${p.id}: plates shed unknown ${p.plates.shed.resource}`);
     }
+  }
+  for (const e of enemies.values()) {
+    // A creature is nobody's ship: no terms, no patrol papers; a lure names real cargo.
+    if (e.creature && (e.surrender !== null || e.patrol !== null)) errors.push(`${e.id}: a creature takes no terms and checks no papers`);
+    if (e.lure !== null && !resources.has(e.lure.resource)) errors.push(`${e.id}: lure uses unknown ${e.lure.resource}`);
+    if (e.lure !== null && !e.creature) errors.push(`${e.id}: only a creature follows a lure`);
+    if (!e.creature && e.boss?.phases.some((p) => p.plates !== null)) errors.push(`${e.id}: ice plates belong to a creature`);
   }
   for (const e of enemies.values()) {
     if (e.patrol === null) continue;
@@ -614,6 +647,11 @@ export function loadContent(raw: RawContent): Content {
   }
   for (const d of drones.values()) if (d.role === 'miner' && d.miningRateMilli === 0) errors.push(`${d.id}: a mining drone needs a mining rate`);
   const scenarios = loadScenarios(raw.scenarios, sectors, enemies, factions, errors);
+  const shipyard = loadShipyard(raw.shipyard, hulls, resources, errors);
+  const expeditionsRaw = loadExpeditions(raw.expeditions, sectors, systems, resources, factions, hulls, errors);
+  const bands = expeditionsRaw.bands;
+  const expeditions = expeditionsRaw.expeditions;
+  for (const b of buildings.values()) if (b.shipyard !== null && b.power >= 0) errors.push(`${b.id}: a shipyard draws power`);
   const tutorialRaw = tutorialSchema.parse(raw.tutorial);
   const tutorialSteps: TutorialStepDef[] = tutorialRaw.steps;
   const lessons: LessonDef[] = tutorialRaw.lessons;
@@ -653,6 +691,13 @@ export function loadContent(raw: RawContent): Content {
     if (new Set(hull.slots.map((s) => s.id)).size !== hull.slots.length) errors.push(`${hull.id}: duplicate slot ids`);
   }
   const allStationDefs = [...sectors.values()].flatMap((x) => x.stations);
+  for (const x of expeditions.values()) {
+    for (const st of [...x.launchFrom, ...x.haul.to]) if (!allStationDefs.some((d) => d.id === st)) errors.push(`${x.id}: unknown station ${st}`);
+    for (const r of x.haul.goods) {
+      const tradedAt = x.haul.to.length === 0 ? allStationDefs : allStationDefs.filter((d) => x.haul.to.includes(d.id));
+      if (resources.has(r) && !tradedAt.some((d) => d.market[r])) errors.push(`${x.id}: no haul station buys ${r}`);
+    }
+  }
   const allSites = [...sectors.values()].flatMap((x) => x.claimSites);
   const siteIds = new Set(allSites.map((x) => x.id));
   if (siteIds.size !== allSites.length) errors.push('claim site ids must be unique across sectors');
@@ -816,6 +861,13 @@ export function loadContent(raw: RawContent): Content {
       if (e.type === 'convoy' && !scenarios.convoys.has(e.convoy)) errors.push(`${where}: names unknown ${e.convoy}`);
       if (e.type === 'defence' && !scenarios.defences.has(e.defence)) errors.push(`${where}: names unknown ${e.defence}`);
       if (e.type === 'evasion' && !scenarios.runs.has(e.run)) errors.push(`${where}: names unknown ${e.run}`);
+      if (e.type === 'expedition' && !expeditions.has(e.expedition)) errors.push(`${where}: names unknown ${e.expedition}`);
+      if (e.type === 'voucher') {
+        if ((e.hull === null) === (e.hullClass === null)) errors.push(`${where}: a voucher names a hull or a hull class, not both or neither`);
+        if (e.hull !== null && ![...shipyard.plans.values()].some((p) => p.hull === e.hull)) errors.push(`${where}: no build plan for ${e.hull}`);
+        if (e.hullClass !== null && shipyard.classes[e.hullClass] === undefined) errors.push(`${where}: no bill for class ${e.hullClass} hulls`);
+        if (e.partsPermille === 0 && e.assemblyPermille === 0) errors.push(`${where}: a voucher that pays nothing`);
+      }
       if ((e.type === 'convoy' && e.action === 'start') || (e.type === 'defence' && e.action === 'arm') || (e.type === 'evasion' && e.action === 'arm')) scenarioStarts.add(e.type === 'convoy' ? e.convoy : e.type === 'defence' ? e.defence : e.run);
       if (e.type === 'giveHull' || e.type === 'grantHull') {
         const station = allStationDefs.find((x) => x.id === e.station);
@@ -932,6 +984,19 @@ export function loadContent(raw: RawContent): Content {
         }
         if (o.kind === 'defend') scenarioObjectives.push({ where: `${m.id}/${o.id}`, id: o.defence, known: scenarios.defences.has(o.defence) });
         if (o.kind === 'evade') scenarioObjectives.push({ where: `${m.id}/${o.id}`, id: o.run, known: scenarios.runs.has(o.run) });
+        if ((o.kind === 'expedition' || o.kind === 'haul' || o.kind === 'escort') && !expeditions.has(o.expedition)) errors.push(`${m.id}/${o.id}: unknown ${o.expedition}`);
+        if (o.kind === 'haul') {
+          const x = expeditions.get(o.expedition);
+          if ([o.units, o.value, o.checkpoint].every((v) => v === null)) errors.push(`${m.id}/${o.id}: a haul objective needs units, value or a checkpoint`);
+          if (o.checkpoint !== null && (o.units !== null || o.value !== null)) errors.push(`${m.id}/${o.id}: a checkpoint objective counts nothing else`);
+          if (x && o.checkpoint !== null && o.checkpoint > x.haul.checkpoints.length) errors.push(`${m.id}/${o.id}: ${o.expedition} has ${x.haul.checkpoints.length} checkpoints`);
+        }
+        if (o.kind === 'escort' && expeditions.get(o.expedition)?.escorts.length === 0) errors.push(`${m.id}/${o.id}: ${o.expedition} offers no escorts`);
+        if (o.kind === 'manufacture') {
+          if (o.hull !== null && !(o.via === 'restore' ? hulls.has(o.hull) : [...shipyard.plans.values()].some((p) => p.hull === o.hull))) errors.push(`${m.id}/${o.id}: no way to manufacture ${o.hull}`);
+          if (o.hullClass !== null && shipyard.classes[o.hullClass] === undefined) errors.push(`${m.id}/${o.id}: no bill for class ${o.hullClass}`);
+          if (![...buildings.values()].some((b) => b.shipyard !== null)) errors.push(`${m.id}/${o.id}: no building is a shipyard`);
+        }
       }
     }
   }
@@ -967,9 +1032,199 @@ export function loadContent(raw: RawContent): Content {
   for (const d of dialogues.values()) for (const n of Object.values(d.nodes)) for (const c of n.choices) for (const e of c.effects) if (e.type === 'startMission') startedBy.add(e.mission);
   for (const m of missions.values()) for (const e of [...m.startEffects, ...m.rewards, ...m.stages.flatMap((x) => x.effects)]) if (e.type === 'startMission') startedBy.add(e.mission);
   for (const m of missions.values()) if (m.start === 'effect' && !startedBy.has(m.id)) errors.push(`${m.id}: nothing ever starts it`);
+  // Expedition events and checkpoints act through the same whitelist (and the same checks) as missions.
+  for (const x of expeditions.values()) {
+    x.events.forEach((ev, i) => {
+      checkEffects(`${x.id} event ${i + 1}`, ev.effects);
+      dialogueOnly(`${x.id} event ${i + 1}`, ev.effects);
+    });
+    x.haul.checkpoints.forEach((cp, i) => {
+      checkEffects(`${x.id} checkpoint ${i + 1}`, cp.effects);
+      dialogueOnly(`${x.id} checkpoint ${i + 1}`, cp.effects);
+    });
+  }
 
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, shipyard };
+}
+
+const shipyardSchema = z.strictObject({
+  note: z.string().optional(),
+  classes: z.strictObject({
+    S: z.strictObject({ materials: z.record(id('resource'), z.number().int().min(1).max(1000)), credits: quantity, seconds: z.number().int().min(10).max(3600) }).optional(),
+    M: z.strictObject({ materials: z.record(id('resource'), z.number().int().min(1).max(1000)), credits: quantity, seconds: z.number().int().min(10).max(3600) }).optional(),
+    H: z.strictObject({ materials: z.record(id('resource'), z.number().int().min(1).max(1000)), credits: quantity, seconds: z.number().int().min(10).max(3600) }).optional(),
+    C: z.strictObject({ materials: z.record(id('resource'), z.number().int().min(1).max(1000)), credits: quantity, seconds: z.number().int().min(10).max(3600) }).optional(),
+  }),
+  plans: z.array(z.strictObject({ id: id('plan'), hull: id('hull'), extra: z.record(id('resource'), z.number().int().min(1).max(200)).default({}), requires: lock })),
+  restoration: z.strictObject({ belowPermille: z.number().int().min(100).max(1000), commonPermille: z.number().int().min(100).max(1000), rarePermille: z.number().int().min(100).max(1000), secondsPermille: z.number().int().min(100).max(1000), rare: z.array(id('hull')).default([]) }),
+});
+
+/** content/shipyard.json: class bills and plans (masterplan §8 manufacturing). Absent = no plans at all. */
+function loadShipyard(raw: unknown, hulls: ReadonlyMap<string, HullDef>, resources: ReadonlyMap<string, ResourceDef>, errors: string[]): ShipyardDef {
+  if (raw === undefined) return { classes: {}, plans: new Map(), restoration: { belowPermille: 600, commonPermille: 400, rarePermille: 600, secondsPermille: 500, rare: [] } };
+  const parsed = shipyardSchema.parse(raw);
+  const classes = parsed.classes as Partial<Record<HullClass, HullBillDef>>;
+  const plans = index<HullPlanDef>('plan', parsed.plans, errors);
+  const value = (bag: Readonly<Record<string, number>>): number => Object.entries(bag).reduce((n, [r, k]) => n + k * (resources.get(r)?.referencePrice ?? 0), 0);
+  for (const [cls, bill] of Object.entries(classes)) for (const r of Object.keys(bill!.materials)) if (!resources.has(r)) errors.push(`shipyard: class ${cls} uses unknown ${r}`);
+  // Masterplan: 1/2/4/6 active minutes light through capital, never hours.
+  const minutes: Record<HullClass, number> = { S: 1, M: 2, H: 4, C: 6 };
+  for (const [cls, bill] of Object.entries(classes)) if (bill!.seconds !== minutes[cls as HullClass] * 60) errors.push(`shipyard: class ${cls} takes ${minutes[cls as HullClass]} active minutes (has ${bill!.seconds} s)`);
+  const planned = new Set<string>();
+  for (const p of plans.values()) {
+    const hull = hulls.get(p.hull);
+    if (!hull) {
+      errors.push(`${p.id}: unknown ${p.hull}`);
+      continue;
+    }
+    if (planned.has(p.hull)) errors.push(`${p.id}: ${p.hull} has two plans`);
+    planned.add(p.hull);
+    const bill = classes[hull.class];
+    if (!bill) errors.push(`${p.id}: no bill for class ${hull.class} hulls`);
+    for (const r of Object.keys(p.extra)) if (!resources.has(r)) errors.push(`${p.id}: extra uses unknown ${r}`);
+    // Masterplan: "a model's additional materials are 0–20% of base bill for standard hulls".
+    if (bill && value(p.extra) * 5 > value(bill.materials)) errors.push(`${p.id}: extras are more than 20% of the class bill`);
+  }
+  for (const h of parsed.restoration.rare) if (!hulls.has(h)) errors.push(`shipyard: restoration lists unknown ${h}`);
+  if (parsed.restoration.rarePermille < parsed.restoration.commonPermille) errors.push('shipyard: restoring a rare hull costs at least a common one');
+  return { classes, plans, restoration: parsed.restoration };
+}
+
+const manifestBase = { id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(80), required: z.boolean() };
+const expeditionsSchema = z.strictObject({
+  note: z.string().optional(),
+  bands: z.array(
+    z.strictObject({
+      id: id('band'),
+      name: z.string().min(1).max(40),
+      kind: z.enum(['ice', 'debris']),
+      system: id('system'),
+      sector: id('sector'),
+      heading: z.number().min(-7).max(7),
+      width: z.number().int().min(60).max(1200),
+      speed: z.number().int().min(20).max(400),
+      periodSeconds: z.number().int().min(20).max(1800),
+      offsetSeconds: z.number().int().min(0).max(1800),
+      warnSeconds: z.number().int().min(3).max(60),
+      damagePerSecond: z.number().int().min(0).max(100),
+      slowPermille: z.number().int().min(0).max(700),
+      lanes: z.array(z.strictObject({ at: z.number(), width: z.number().int().min(60).max(1500) })).min(1).max(4),
+      description: z.string().min(1).max(200),
+    }),
+  ).default([]),
+  expeditions: z.array(
+    z.strictObject({
+      id: id('expedition'),
+      name: z.string().min(1).max(40),
+      system: id('system'),
+      sectors: z.array(id('sector')).min(1).max(6),
+      launchFrom: z.array(id('station')).max(6).default([]),
+      manifest: z.array(
+        z.discriminatedUnion('kind', [
+          z.strictObject({ ...manifestBase, kind: z.literal('cargo'), resource: id('resource'), units: z.number().int().min(1).max(1000) }),
+          z.strictObject({ ...manifestBase, kind: z.literal('space'), units: z.number().int().min(1).max(2000) }),
+          z.strictObject({ ...manifestBase, kind: z.literal('hull'), permille: z.number().int().min(100).max(1000) }),
+          z.strictObject({ ...manifestBase, kind: z.literal('escort') }),
+          z.strictObject({ ...manifestBase, kind: z.literal('fleet'), count: z.number().int().min(1).max(5) }),
+        ]),
+      ).min(1).max(8),
+      coolant: z.strictObject({ resource: id('resource'), units: z.number().int().min(1).max(20) }).nullable().default(null),
+      events: z.array(z.strictObject({ atSeconds: z.number().int().min(1).max(7200), text: z.string().min(1).max(120), effects: z.array(effectSchema).min(1) })).max(12).default([]),
+      haul: z.strictObject({
+        goods: z.array(id('resource')).min(1).max(8),
+        to: z.array(id('station')).max(6).default([]),
+        units: z.number().int().min(1).max(100_000),
+        value: z.number().int().min(1).max(10_000_000),
+        checkpoints: z.array(z.strictObject({ units: z.number().int().min(1).max(100_000), text: z.string().min(1).max(120), effects: z.array(effectSchema).default([]) })).max(8).default([]),
+      }),
+      escorts: z.array(
+        z.strictObject({
+          id: id('escort'),
+          name: z.string().min(1).max(40),
+          faction: id('faction'),
+          sprite: z.string().min(1),
+          ships: z.number().int().min(1).max(4),
+          escrowPerShip: z.number().int().min(1).max(100_000),
+          hull: z.number().int().min(1).max(5000),
+          shield: z.number().int().min(0).max(5000),
+          dps: z.number().int().min(1).max(100),
+          range: z.number().int().min(60).max(800),
+          damageType: z.enum(['kinetic', 'energy', 'ion', 'explosive']).default('kinetic'),
+          coverPermille: z.number().int().min(0).max(300),
+          collisionRadius: z.number().positive().max(80),
+          description: z.string().min(1).max(200),
+        }),
+      ).max(4).default([]),
+      description: z.string().min(1).max(320),
+    }),
+  ).default([]),
+});
+
+/**
+ * content/expeditions.json: moving hazard bands and expeditions. An entry belongs to a `system`; while that system
+ * has no sectors yet (it is listed on the map of the Reach but not built: Pale before its sectors exist) the entry
+ * is **dormant**: everything else in it is checked, but its sector references wait, and it is left out of the
+ * loaded content (it can do nothing: no one can fly there). Once the system has any sectors, every sector it names
+ * must exist and belong to it, and the entry is live. Other content cannot point at a dormant entry.
+ */
+function loadExpeditions(raw: unknown, sectors: ReadonlyMap<string, SectorDef>, systems: ReadonlyMap<string, SystemDef>, resources: ReadonlyMap<string, ResourceDef>, factions: ReadonlyMap<string, FactionDef>, hulls: ReadonlyMap<string, HullDef>, errors: string[]): { bands: Map<string, BandDef>; expeditions: Map<string, ExpeditionDef> } {
+  const bands = new Map<string, BandDef>();
+  const expeditions = new Map<string, ExpeditionDef>();
+  if (raw === undefined) return { bands, expeditions };
+  const parsed = expeditionsSchema.parse(raw);
+  const live = (where: string, system: string, named: readonly string[]): boolean => {
+    const sys = systems.get(system);
+    if (!sys) {
+      errors.push(`${where}: unknown ${system}`);
+      return false;
+    }
+    if (sys.sectors.length === 0) return false;
+    let ok = true;
+    for (const sec of named) {
+      if (!sectors.has(sec)) {
+        errors.push(`${where}: unknown ${sec}`);
+        ok = false;
+      } else if (sectors.get(sec)!.system !== system) {
+        errors.push(`${where}: ${sec} is not in ${system}`);
+        ok = false;
+      }
+    }
+    return ok;
+  };
+  // A lane must let the largest hull through with room to steer.
+  const widest = Math.max(...[...hulls.values()].map((h) => h.collisionRadius));
+  const seen = new Set<string>();
+  for (const b of parsed.bands as BandDef[]) {
+    if (seen.has(b.id)) errors.push(`duplicate band id ${b.id}`);
+    seen.add(b.id);
+    for (const l of b.lanes) if (l.width < 2 * widest + 40) errors.push(`${b.id}: a lane ${l.width} wide is too narrow for the largest hull (needs ${2 * widest + 40})`);
+    if (!live(b.id, b.system, [b.sector])) continue;
+    const sector = sectors.get(b.sector)!;
+    const along = Math.abs(Math.sin(b.heading)) * sector.halfWidth + Math.abs(Math.cos(b.heading)) * sector.halfHeight;
+    const across = Math.abs(Math.cos(b.heading)) * sector.halfWidth + Math.abs(Math.sin(b.heading)) * sector.halfHeight;
+    const sweep = (2 * along + b.width) / b.speed;
+    if (b.warnSeconds + sweep > b.periodSeconds) errors.push(`${b.id}: its warning and sweep (${Math.ceil(b.warnSeconds + sweep)} s) do not fit its ${b.periodSeconds} s period`);
+    for (const l of b.lanes) if (Math.abs(l.at) + l.width / 2 > across) errors.push(`${b.id}: a lane lies outside ${b.sector}`);
+    bands.set(b.id, b);
+  }
+  for (const x of parsed.expeditions as unknown as ExpeditionDef[]) {
+    if (expeditions.has(x.id) || seen.has(x.id)) errors.push(`duplicate expedition id ${x.id}`);
+    seen.add(x.id);
+    for (const r of [...x.haul.goods, ...(x.coolant ? [x.coolant.resource] : []), ...x.manifest.flatMap((m) => (m.kind === 'cargo' ? [m.resource] : []))]) if (!resources.has(r)) errors.push(`${x.id}: unknown ${r}`);
+    if (new Set(x.manifest.map((m) => m.id)).size !== x.manifest.length) errors.push(`${x.id}: duplicate manifest lines`);
+    if (x.manifest.some((m) => m.kind === 'escort') && x.escorts.length === 0) errors.push(`${x.id}: the manifest asks for escorts nobody offers`);
+    if (x.manifest.some((m) => m.kind === 'escort' && m.required)) errors.push(`${x.id}: escorts are a choice, never required to launch`);
+    for (const o of x.escorts) if (!factions.has(o.faction)) errors.push(`${x.id}/${o.id}: unknown ${o.faction}`);
+    if (new Set(x.escorts.map((o) => o.id)).size !== x.escorts.length) errors.push(`${x.id}: duplicate escort ids`);
+    if (x.events.some((e, i) => i > 0 && e.atSeconds < x.events[i - 1]!.atSeconds)) errors.push(`${x.id}: timed events run in order`);
+    const cps = x.haul.checkpoints;
+    if (cps.some((c, i) => i > 0 && c.units <= cps[i - 1]!.units)) errors.push(`${x.id}: checkpoints rise`);
+    if (cps.some((c) => c.units > x.haul.units)) errors.push(`${x.id}: a checkpoint past the haul target`);
+    if (!live(x.id, x.system, x.sectors)) continue;
+    expeditions.set(x.id, x);
+  }
+  return { bands, expeditions };
 }
 
 /** The combat tables hold together, and only weapons, shields and armour have editions. */

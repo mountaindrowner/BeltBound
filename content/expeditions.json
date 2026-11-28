@@ -1,0 +1,138 @@
+{
+  "note": "Chapter 5 mechanics (M4-15b): moving hazard bands and the Great Haul expedition (masterplan 5.1-5.2). Each entry names its system; while that system has no sectors it is dormant (checked, not loaded), so this file could describe Pale before Pale's sectors existed (they do now: M4-15a). In the Tail Field the crosswind band's lane is the Sweep (clearing.tail-sweep-1..7); the Comet Maw's place is the Deep Core's Hollow (clearing.core-hollow) for the missions to arm. Bands are sector-relative (heading, width, lanes measured from the sector centre) so they fit whatever size the Pale sectors are; once Pale is built the loader checks that each sweep fits its period and each lane lies inside its sector. Headings: 0 = north, clockwise, radians. The expedition launches from any station and takes delivery at any station that buys the goods, until the chapter 5 missions narrow it; its timed events and checkpoint effects are left for the missions to fill. Escort numbers: escrow about 2.7-3.2k against the masterplan's 18,000 Cr chapter payout.",
+  "bands": [
+    {
+      "id": "band.pale.approach-debris",
+      "name": "Approach debris band",
+      "kind": "debris",
+      "system": "system.pale",
+      "sector": "sector.pale.comet-approach",
+      "heading": 1.5708,
+      "width": 260,
+      "speed": 110,
+      "periodSeconds": 140,
+      "offsetSeconds": 30,
+      "warnSeconds": 8,
+      "damagePerSecond": 6,
+      "slowPermille": 300,
+      "lanes": [{ "at": -420, "width": 240 }, { "at": 520, "width": 220 }],
+      "description": "Gravel shed by the comet's head, sweeping east across the approach. The gaps in it are the old survey lanes."
+    },
+    {
+      "id": "band.pale.tail-ice-north",
+      "name": "Tail ice band",
+      "kind": "ice",
+      "system": "system.pale",
+      "sector": "sector.pale.tail-field",
+      "heading": 3.1416,
+      "width": 300,
+      "speed": 95,
+      "periodSeconds": 150,
+      "offsetSeconds": 0,
+      "warnSeconds": 9,
+      "damagePerSecond": 8,
+      "slowPermille": 350,
+      "lanes": [{ "at": -150, "width": 230 }, { "at": 700, "width": 240 }],
+      "description": "A wall of tail ice falling south through the field. It burns shields and drags at thrust; fly the gaps or wait it out."
+    },
+    {
+      "id": "band.pale.tail-ice-west",
+      "name": "Crosswind ice band",
+      "kind": "ice",
+      "system": "system.pale",
+      "sector": "sector.pale.tail-field",
+      "heading": 4.7124,
+      "width": 220,
+      "speed": 120,
+      "periodSeconds": 150,
+      "offsetSeconds": 75,
+      "warnSeconds": 8,
+      "damagePerSecond": 7,
+      "slowPermille": 300,
+      "lanes": [{ "at": 100, "width": 300 }],
+      "description": "Ice blown west along the Sweep by the comet's own outgassing, half a cycle after the south band. The Sweep's own channel (y about -100) is its safe lane."
+    },
+    {
+      "id": "band.pale.core-shards",
+      "name": "Core shard band",
+      "kind": "ice",
+      "system": "system.pale",
+      "sector": "sector.pale.deep-core",
+      "heading": 0.7854,
+      "width": 240,
+      "speed": 100,
+      "periodSeconds": 160,
+      "offsetSeconds": 50,
+      "warnSeconds": 10,
+      "damagePerSecond": 10,
+      "slowPermille": 400,
+      "lanes": [{ "at": 0, "width": 260 }],
+      "description": "Shards thrown off the core as it turns, sweeping north-east. One clear channel runs through the middle of it."
+    }
+  ],
+  "expeditions": [
+    {
+      "id": "expedition.great-haul",
+      "name": "The Great Haul",
+      "system": "system.pale",
+      "sectors": ["sector.pale.comet-approach", "sector.pale.tail-field", "sector.pale.deep-core"],
+      "launchFrom": [],
+      "manifest": [
+        { "id": "fuel", "kind": "cargo", "resource": "resource.fuel-cell", "units": 2, "required": true, "text": "Fuel cells for the lane out and back" },
+        { "id": "hold", "kind": "space", "units": 40, "required": true, "text": "Free hold space for the first load" },
+        { "id": "hull", "kind": "hull", "permille": 700, "required": true, "text": "A sound hull: the tail ice burns" },
+        { "id": "coolant", "kind": "cargo", "resource": "resource.coolant", "units": 10, "required": false, "text": "Coolant: each unit vents an overheat in the tail" },
+        { "id": "escort", "kind": "escort", "required": false, "text": "An escort contract (escrow, paid on arrival)" },
+        { "id": "haulers", "kind": "fleet", "count": 1, "required": false, "text": "Allies: a fleet ship hauling on a job" }
+      ],
+      "coolant": { "resource": "resource.coolant", "units": 1 },
+      "events": [],
+      "haul": {
+        "goods": ["resource.volatile-ice", "resource.xenon-gas", "resource.water-ice", "resource.comet-specimen"],
+        "to": [],
+        "units": 800,
+        "value": 36000,
+        "checkpoints": [
+          { "units": 200, "text": "A quarter of the haul is in: the first phase is banked" },
+          { "units": 400, "text": "Half the haul is in: the second phase is banked" },
+          { "units": 600, "text": "Three quarters of the haul is in: the third phase is banked" }
+        ]
+      },
+      "escorts": [
+        {
+          "id": "escort.union-pickets",
+          "name": "Belt Union pickets",
+          "faction": "faction.belt-union",
+          "sprite": "hull.vela.needle",
+          "ships": 3,
+          "escrowPerShip": 900,
+          "hull": 160,
+          "shield": 70,
+          "dps": 6,
+          "range": 260,
+          "damageType": "kinetic",
+          "coverPermille": 120,
+          "collisionRadius": 14,
+          "description": "Three Union pilots in light fighters. Cheap, plucky and kinetic: good on ice plates, thin against a broadside."
+        },
+        {
+          "id": "escort.klykk-contract",
+          "name": "Klykk Mutual contract escort",
+          "faction": "faction.klykk-mutual",
+          "sprite": "hull.klykk.vow",
+          "ships": 2,
+          "escrowPerShip": 1600,
+          "hull": 280,
+          "shield": 140,
+          "dps": 9,
+          "range": 300,
+          "damageType": "energy",
+          "coverPermille": 180,
+          "collisionRadius": 22,
+          "description": "Two Vow-class escorts on a Klykk favour contract. They take more of the fire meant for you, and count every credit of it."
+        }
+      ],
+      "description": "Haul 800 units of the comet's ice, xenon and specimens to market over as many trips as it takes (or reference value 36,000 Cr in rarer goods), by hold, trade dock or fleet. No clock runs until you launch; it runs only while you are out in Pale."
+    }
+  ]
+}

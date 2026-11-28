@@ -203,6 +203,51 @@
         "flag": "licence.fusion",
         "lockedText": "Needs a fusion licence: reactors in the Reach are licensed"
       }
+    },
+    {
+      "id": "building.industry.assembler",
+      "name": "Assembler",
+      "sprite": "building.union.assembler",
+      "cost": {
+        "credits": 1100,
+        "materials": {
+          "resource.ferrite-plates": 12,
+          "resource.glass": 4
+        }
+      },
+      "power": -15,
+      "storage": 0,
+      "machine": "assembler",
+      "drones": 0,
+      "description": "A gantry of pick-and-place arms: wire and glass into circuits, crystal into optical lattice, and alloy and xenon into power cores and shield coils.",
+      "requires": {
+        "flag": "licence.assembler",
+        "lockedText": "Needs an assembler licence"
+      }
+    },
+    {
+      "id": "building.industry.shipyard",
+      "name": "Shipyard",
+      "sprite": "building.union.shipyard",
+      "cost": {
+        "credits": 8000,
+        "materials": {
+          "resource.alloy-plates": 36,
+          "resource.power-core": 4
+        }
+      },
+      "power": -35,
+      "storage": 0,
+      "machine": null,
+      "drones": 0,
+      "description": "A slipway under a frame crane. Queue a hull from a build plan, or bring a damaged ship in to be made whole; finished hulls go to the hangar of this system's station.",
+      "requires": {
+        "flag": "shipyard.authorization",
+        "lockedText": "Needs a shipyard project authorization (chapter 4)"
+      },
+      "shipyard": {
+        "queue": 3
+      }
     }
   ]
 }

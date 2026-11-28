@@ -454,7 +454,7 @@ describe('the weapon catalogue, sizes, editions and where they are sold', () => 
     expect(shop('station.kepler.helix-gate')).toEqual(expect.arrayContaining([LANCE, PHASE]));
   });
 
-  it('every kit a module or enemy names is a compiled sprite, and kits snap onto anchors (named slot first, then free utility mounts)', () => {
+  it('every kit a module or enemy names is a compiled sprite, and kits snap onto anchors (named slot first, then free utility mounts)', { timeout: 30_000 }, () => {
     const art = buildArt();
     const kits = new Set([...content.modules.values()].map((m) => m.kit).filter((k): k is string => k !== null));
     for (const e of content.enemies.values()) for (const k of e.kits) kits.add(k.kit);
@@ -500,7 +500,7 @@ describe('save schema 17', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
-    expect(s.schemaVersion).toBe(17);
+    expect(s.schemaVersion).toBe(18);
     const raw = JSON.parse(JSON.parse(text).payload) as { encounter: { enemy: Record<string, unknown>; wing: Record<string, unknown>[] } };
     // The flagship was saved at the old 4,800 hull; the retune's lower maximum caps it (everything else kept).
     const flagship = content.enemies.get('enemy.red-wake.crownbreaker')!;

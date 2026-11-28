@@ -3,6 +3,7 @@
  * cross references via the same loader the game uses at boot, plus checks
  * that every sprite the content names exists in the compiled art.
  */
+import { readFileSync } from 'node:fs';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import { buildArt } from '../art/lib/build.ts';
@@ -33,6 +34,9 @@ try {
   for (const c of content.scenarios.convoys.values()) for (const sh of c.ships) need(sh.sprite, `${c.id}/${sh.name}`);
   for (const d of content.scenarios.defences.values()) if (d.structure.sprite !== null) need(d.structure.sprite, d.id);
   need('building.union.claim-beacon', 'colony');
+  // Escort wings fly hull sprites; dormant expeditions (a system not built yet) are checked from the file itself.
+  const expeditionFile = JSON.parse(readFileSync('content/expeditions.json', 'utf8')) as { expeditions: { id: string; escorts: { id: string; sprite: string }[] }[] };
+  for (const x of expeditionFile.expeditions) for (const o of x.escorts) need(o.sprite, `${x.id}/${o.id}`);
   // Every face content/portraits.json promises exists in the compiled art (portraits come from art/pixellab/clean).
   const compiled = (art.json.get('registry.json') as { portraits?: Record<string, unknown> } | undefined)?.portraits ?? {};
   for (const p of content.portraits.values()) for (const e of p.expressions) if (p.portrait !== null && !compiled[`${p.portrait}.${e}`]) errors.push(`portraits: ${p.speaker} → ${p.portrait}.${e} is not produced by the art compiler`);

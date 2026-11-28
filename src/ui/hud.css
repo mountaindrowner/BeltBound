@@ -138,6 +138,11 @@ body {
   display: none;
 }
 
+/* A launched expedition's haul, clock and escort (M4-15b): its own line, in the haul's ochre, never colour alone (it says it). */
+#objective .expedition-line {
+  color: var(--ochre-4);
+}
+
 #top-buttons {
   position: absolute;
   right: var(--pad-r);
@@ -1002,4 +1007,15 @@ details.advanced dt {
 
 details.advanced dd {
   margin: 0;
+}
+
+/* Chapter 5 (M4-15b): section heads in the Expedition tab, and the shipyard rows. */
+.sheet .sub.section {
+  margin: 10px 0 2px;
+  letter-spacing: 0.08em;
+  color: var(--ochre-3);
+}
+
+.sheet .offers.yard .plans {
+  margin-top: 4px;
 }

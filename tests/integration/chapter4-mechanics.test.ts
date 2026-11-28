@@ -822,7 +822,7 @@ describe('save schema 16', () => {
     const d = decodeSave(text, shipped);
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
-    expect(s.schemaVersion).toBe(17);
+    expect(s.schemaVersion).toBe(18);
     const raw = JSON.parse(JSON.parse(text).payload) as { encounter: { enemy: Record<string, unknown> } };
     expect(s.encounter.enemy).toEqual({ ...raw.encounter.enemy, ...ENEMY_EXTRAS });
     expect(s.encounter.wing).toEqual([]);

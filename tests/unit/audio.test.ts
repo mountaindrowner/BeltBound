@@ -27,7 +27,7 @@ describe('audio manifest', () => {
     for (const id of asked) expect(cueIds.has(id), `${id} is asked for but not in content/audio.json`).toBe(true);
     // Chapter 5 sounds (batch M5-ART-03) ship ahead of the chapter 5 mechanics, which route them on their own
     // branch. TEMPORARY: this list must be empty once that branch is merged; an entry that is routed fails here.
-    const awaitingRoute = new Set(['hazard.band-warning', 'hazard.band-hit', 'mining.xenon', 'industry.assembler', 'industry.shipyard', 'industry.hull-complete', 'creature.maw-roar', 'creature.maw-swallow', 'creature.maw-hit', 'creature.maw-crack', 'expedition.launch']);
+    const awaitingRoute = new Set<string>([]);
     for (const id of cueIds) expect(asked.has(id) || awaitingRoute.has(id), `${id} is never played`).toBe(true);
     for (const id of Object.keys(MIN_GAP_MS)) expect(cueIds.has(id)).toBe(true);
     const loopsAsked = new Set([...sources.matchAll(/'(loop\.[a-z.-]+)'/g)].map((m) => m[1]!));
