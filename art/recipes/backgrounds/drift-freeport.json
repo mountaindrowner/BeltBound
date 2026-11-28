@@ -1,13 +1,19 @@
 {
   "id": "background.drift.freeport",
   "approval": "candidate",
-  "description": "Drift system, Freeport: the smuggler freeport at midnight. No sun on this side: a banded violet giant high on the right, a field of dead antenna masts low on the left with a few lamps still lit, thin violet dust and sparse stars.",
+  "description": "Drift system, Freeport: the smuggler freeport at midnight. No sun on this side: a huge banded violet giant fills the right of the sky, only a crescent lit, a green aurora curtaining over its night side; a small slate moon above; a field of dead antenna masts low on the left with a few lamps still lit; thin violet dust and sparse stars.",
   "backdropColour": { "ramp": "space-navy", "tone": 0 },
   "layers": [
     { "id": "bg.freeport.stars-far", "generator": "stars", "seed": 9301, "size": 256, "count": 120, "bright": 4, "parallax": 0.03 },
     { "id": "bg.freeport.dust", "generator": "dust", "seed": 9303, "size": 512, "accent": "morrow-dusk", "base": "morrow-dusk", "parallax": 0.06 },
-    { "id": "bg.freeport.moon", "generator": "ring-giant", "seed": 9302, "radius": 26, "ramp": "quor-violet", "ring": false, "parallax": 0.03, "screenAnchor": [0.84, 0.7] },
-    { "id": "bg.freeport.antennae", "generator": "derelicts", "seed": 9304, "kind": "antennae", "width": 168, "height": 64, "ramp": "morrow-dusk", "parallax": 0.05, "screenAnchor": [0.16, 0.86] },
-    { "id": "bg.freeport.stars-near", "generator": "stars", "seed": 9305, "size": 256, "count": 34, "bright": 7, "parallax": 0.14 }
+    { "id": "bg.freeport.stars-near", "generator": "stars", "seed": 9305, "size": 256, "count": 34, "bright": 7, "parallax": 0.14 },
+    {
+      "id": "bg.freeport.moon", "generator": "giant", "seed": 9302, "radius": 120, "parallax": 0.022, "screenAnchor": [0.94, 0.6],
+      "ramp": "quor-violet", "maxTone": 3, "night": { "ramp": "morrow-dusk", "tone": 1 }, "storms": "pelagi-coral", "aurora": "eidu-ribbon",
+      "atmosphere": { "ramp": "ool-mist", "halo": 1, "limb": 3 },
+      "roll": 14, "pitch": 22, "spin": 1.9, "light": { "azimuth": -150, "elevation": -38, "sway": 8, "period": 300 }
+    },
+    { "id": "bg.freeport.small-moon", "generator": "moon", "seed": 9306, "radius": 9, "parallax": 0.05, "screenAnchor": [0.66, 0.17], "ramp": "varkuun-slate", "maxTone": 2, "night": { "ramp": "morrow-dusk", "tone": 1 }, "craters": 4, "roll": 0, "pitch": 6, "spin": 0.3, "drift": { "amplitude": [10, 3], "period": 260 } },
+    { "id": "bg.freeport.antennae", "generator": "derelicts", "seed": 9304, "kind": "antennae", "width": 168, "height": 64, "ramp": "morrow-dusk", "parallax": 0.05, "screenAnchor": [0.16, 0.86] }
   ]
 }

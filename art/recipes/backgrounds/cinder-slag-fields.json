@@ -1,12 +1,18 @@
 {
   "id": "background.cinder.slag-fields",
   "approval": "candidate",
-  "description": "Cinder system, Slag Fields: a rust-red banded giant without rings high on the left, ochre dust from old smelting, a scatter of near stars.",
+  "description": "Cinder system, Slag Fields: a rust-red banded giant without rings fills the left of the sky, a plume-coloured storm in its bands; a molten moon hangs in front of its limb, cracks glowing and cooling in turn. Ochre dust from old smelting, a scatter of near stars.",
   "backdropColour": { "ramp": "space-navy", "tone": 0 },
   "layers": [
     { "id": "bg.slag.stars-far", "generator": "stars", "seed": 7201, "size": 256, "count": 140, "bright": 4, "parallax": 0.03 },
     { "id": "bg.slag.dust", "generator": "dust", "seed": 7202, "size": 512, "accent": "industrial-ochre", "parallax": 0.07 },
-    { "id": "bg.slag.giant", "generator": "ring-giant", "seed": 7203, "radius": 50, "ramp": "hazard-red", "ring": false, "parallax": 0.04, "screenAnchor": [0.18, 0.24] },
-    { "id": "bg.slag.stars-near", "generator": "stars", "seed": 7204, "size": 256, "count": 44, "bright": 10, "parallax": 0.14 }
+    { "id": "bg.slag.stars-near", "generator": "stars", "seed": 7204, "size": 256, "count": 44, "bright": 10, "parallax": 0.14 },
+    {
+      "id": "bg.slag.giant", "generator": "giant", "seed": 7203, "radius": 112, "parallax": 0.022, "screenAnchor": [0.05, 0.3],
+      "ramp": "ragline-rust", "maxTone": 3, "night": { "ramp": "space-navy", "tone": 1 }, "storms": "nimbri-plume",
+      "atmosphere": { "ramp": "ragline-rust", "halo": 1, "limb": 4 },
+      "roll": -8, "pitch": 18, "spin": 2.1
+    },
+    { "id": "bg.slag.molten-moon", "generator": "moon", "seed": 7205, "radius": 20, "parallax": 0.055, "screenAnchor": [0.24, 0.62], "ramp": "varkuun-slate", "maxTone": 2, "night": { "ramp": "space-navy", "tone": 1 }, "craters": 4, "molten": "hazard-red", "roll": 0, "pitch": 8, "spin": 0.35, "drift": { "amplitude": [12, 4], "period": 300 } }
   ]
 }

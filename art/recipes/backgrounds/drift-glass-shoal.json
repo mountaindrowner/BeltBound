@@ -1,12 +1,19 @@
 {
   "id": "background.drift.glass-shoal",
   "approval": "candidate",
-  "description": "Drift system, Glass Shoal: a red static nebula in broken horizontal streaks, a cold white star low on the left that the crystals catch, dense bright near stars like glints off glass.",
+  "description": "Drift system, Glass Shoal: a red static nebula in broken horizontal streaks, a cold white star high on the left with a wide corona that the crystals catch, a pale ice giant hanging from the top right with a glassy ring whose particles glint as they orbit, dense bright near stars like glints off glass.",
   "backdropColour": { "ramp": "space-navy", "tone": 0 },
   "layers": [
     { "id": "bg.shoal.stars-far", "generator": "stars", "seed": 9501, "size": 256, "count": 160, "bright": 5, "parallax": 0.03 },
     { "id": "bg.shoal.static", "generator": "static", "seed": 9502, "size": 512, "ramp": "hazard-red", "parallax": 0.05 },
-    { "id": "bg.shoal.sun", "generator": "sun", "seed": 9503, "radius": 7, "ramp": "ice-rock", "parallax": 0.02, "screenAnchor": [0.14, 0.72] },
-    { "id": "bg.shoal.stars-near", "generator": "stars", "seed": 9504, "size": 256, "count": 44, "bright": 14, "parallax": 0.14 }
+    { "id": "bg.shoal.stars-near", "generator": "stars", "seed": 9504, "size": 256, "count": 44, "bright": 14, "parallax": 0.14 },
+    { "id": "bg.shoal.sun", "generator": "sun", "seed": 9503, "radius": 13, "parallax": 0.015, "screenAnchor": [0.13, 0.22], "ramp": "ice-rock", "corona": 3.2, "spikes": 3.4, "spin": 0.6 },
+    {
+      "id": "bg.shoal.ice-giant", "generator": "giant", "seed": 9505, "radius": 88, "parallax": 0.022, "screenAnchor": [0.8, 0.03], "crop": [-400, -56, 800, 400],
+      "ramp": "ice-rock", "maxTone": 2, "night": { "ramp": "space-navy", "tone": 1 },
+      "atmosphere": { "ramp": "ice-rock", "halo": 1, "limb": 3 },
+      "ring": { "inner": 1.35, "outer": 2.05, "ramp": "ice-rock", "gaps": 3 },
+      "roll": -18, "pitch": 15, "spin": 1.6
+    }
   ]
 }

@@ -232,6 +232,56 @@ const STAR: Record<string, string> = {
 };
 
 /** System chart: star, orbits, sectors on their orbits, gate lanes. Returns hit areas for sectors. */
+/**
+ * The body each sector's sky is built around (art/recipes/backgrounds), echoed
+ * as a small pixel glyph on the system chart: palette colours for the lit and
+ * shaded side, an optional ring, or a sun. Presentation only.
+ */
+interface BodyGlyph {
+  readonly lit: string;
+  readonly shade: string;
+  readonly ring?: string;
+  readonly sun?: boolean;
+}
+const SECTOR_BODY: Record<string, BodyGlyph> = {
+  'sector.anchor.dock-nine': { lit: '#E2AD58', shade: '#81502E', ring: '#BA7B38' },
+  'sector.anchor.shale-belt': { lit: '#74C5B3', shade: '#235F67' },
+  'sector.anchor.hollow-17': { lit: '#A9D6E0', shade: '#3A6A82' },
+  'sector.cinder.foundry-exchange': { lit: '#D4AE4C', shade: '#6B4A22', ring: '#A27A2E' },
+  'sector.cinder.ember-ring': { lit: '#FFD6A8', shade: '#EF8269', sun: true },
+  'sector.cinder.slag-fields': { lit: '#C96F3F', shade: '#6B2F27' },
+  'sector.drift.freeport': { lit: '#BBA5E5', shade: '#352B54' },
+  'sector.drift.broken-armada': { lit: '#B29CC4', shade: '#4A3F66', ring: '#454A75' },
+  'sector.drift.glass-shoal': { lit: '#A9D6E0', shade: '#3A6A82', ring: '#6BA3B8' },
+};
+
+const SUN_RAYS: readonly (readonly [number, number])[] = [[0, -7], [0, -6], [0, 6], [0, 7], [-7, 0], [-6, 0], [6, 0], [7, 0]];
+
+/** A 9-pixel planet with its terminator (lit from the upper-left), a ring line or a sun's rays, in hard pixels. */
+function drawBodyGlyph(ctx: CanvasRenderingContext2D, x: number, y: number, body: BodyGlyph): void {
+  const r = 4;
+  for (let dy = -r; dy <= r; dy++) {
+    for (let dx = -r; dx <= r; dx++) {
+      if (dx * dx + dy * dy > r * r + 1) continue;
+      ctx.fillStyle = body.sun || dx + dy < 2 ? body.lit : body.shade;
+      ctx.fillRect(x + dx, y + dy, 1, 1);
+    }
+  }
+  if (body.ring) {
+    ctx.fillStyle = body.ring;
+    for (let dx = -7; dx <= 7; dx++) {
+      const dy = Math.round(dx * -0.25);
+      // The ring passes behind the disc above its middle and in front below it.
+      if (Math.abs(dx) <= r && dy < 0) continue;
+      ctx.fillRect(x + dx, y + dy, 1, 1);
+    }
+  }
+  if (body.sun) {
+    ctx.fillStyle = body.shade;
+    for (const [dx, dy] of SUN_RAYS) ctx.fillRect(x + dx, y + dy, 1, 1);
+  }
+}
+
 export function drawSystem(canvas: HTMLCanvasElement, view: SystemMapView, selected: string | null): { id: string; x: number; y: number; r: number }[] {
   const { ctx, w, h } = prepare(canvas);
   ctx.fillStyle = C.space;
@@ -280,7 +330,13 @@ export function drawSystem(canvas: HTMLCanvasElement, view: SystemMapView, selec
     ctx.arc(p.x, p.y, 12, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    // Charted sectors show the body their sky is built around.
+    const body = SECTOR_BODY[s.id];
+    if (body && s.visited) drawBodyGlyph(ctx, p.x, p.y, body);
     if (s.colony) {
+      // A dark frame keeps the colony mark readable over the sector's planet glyph.
+      ctx.fillStyle = C.space;
+      ctx.fillRect(p.x - 3, p.y - 3, 6, 6);
       ctx.fillStyle = C.ochre;
       ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
     }

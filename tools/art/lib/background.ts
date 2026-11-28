@@ -1,6 +1,7 @@
 import { SeededRandom } from '../../../src/domain/random.ts';
 import type { Palette } from './palette.ts';
 import { Raster } from './raster.ts';
+import { renderSkyFrame, type SkyBodySpec } from '../../../src/render/sky-body.ts';
 
 const BAYER4 = [
   [0, 8, 2, 10],
@@ -83,108 +84,14 @@ export function generateDustTile(seed: number, size: number, palette: Palette, a
 }
 
 /**
- * Amber ring giant: banded disc with a dithered terminator (light from the
- * upper-left) and a tilted ring that passes behind the upper half and in
- * front of the lower half of the planet.
+ * A living sky body (giant, moon or sun) at frame t = 0, from the same pure
+ * model the flight scene animates (src/render/sky-body.ts). Native size,
+ * palette ramps only, hard alpha, ordered dither; nothing is scaled.
  */
-export function generateRingGiant(seed: number, radius: number, palette: Palette, ramp = 'industrial-ochre', withRing = true): Raster {
-  const rng = new SeededRandom(seed);
-  const ringOuter = Math.round(radius * 1.95);
-  const w = ringOuter * 2 + 2;
-  const h = radius * 2 + 2;
-  const cx = w / 2;
-  const cy = h / 2;
-  const out = new Raster(w, h);
-  const ochre = (t: number) => palette.colour(ramp, t);
-
-  // Latitude bands: alternating tones with slightly irregular edges.
-  const bands: number[] = [];
-  let lat = -radius;
-  let t = 2;
-  while (lat < radius) {
-    const thickness = 3 + rng.nextInt(Math.max(2, Math.floor(radius / 5)));
-    for (let i = 0; i < thickness; i++) bands.push(t);
-    lat += thickness;
-    t = t === 2 ? 3 : t === 3 ? 1 : 2;
-  }
-  const wobble = periodicNoise(seed + 7, 6);
-
-  const tilt = 0.3; // ring minor/major axis ratio
-  const ringTone = (dx: number, dy: number): number | null => {
-    if (!withRing) return null;
-    const d = Math.hypot(dx, dy / tilt);
-    if (d < radius * 1.28 || d > ringOuter) return null;
-    const f = (d - radius * 1.28) / (ringOuter - radius * 1.28);
-    if (f > 0.42 && f < 0.5) return null; // gap between ring bands
-    return f < 0.42 ? 3 : 2;
-  };
-
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const dx = x + 0.5 - cx;
-      const dy = y + 0.5 - cy;
-      const onDisc = Math.hypot(dx, dy) <= radius;
-      const ring = ringTone(dx, dy);
-      const ringInFront = dy > 0;
-
-      let colour = null;
-      if (onDisc) {
-        const row = Math.max(0, Math.min(bands.length - 1, Math.floor(dy + radius + (wobble(x / w, y / h) - 0.5) * 3)));
-        let tone = bands[row]!;
-        // Terminator: darken away from the light with ordered dither.
-        const lit = (-dx * 0.7071 - dy * 0.7071) / radius; // 1 = facing light
-        const shade = lit + (bayer(x, y) - 0.5) * 0.35;
-        if (shade < -0.55) tone = 0;
-        else if (shade < -0.15) tone = Math.max(0, tone - 1);
-        else if (shade > 0.62) tone = Math.min(4, tone + 1);
-        colour = ochre(tone);
-        // Ring shadow falling across the lower disc.
-        if (ring === null && Math.abs(dy - radius * 0.34 - dx * 0.05) < 1.5) colour = ochre(Math.max(0, tone - 1));
-      }
-      if (ring !== null && (!onDisc || ringInFront)) {
-        // Ring is dimmer where the planet's shadow falls (lower right).
-        const shadowed = dx > radius * 0.2 && dy < radius * 0.5 && dy > -radius * 0.2 && !ringInFront;
-        const dither = bayer(x, y) > 0.3;
-        if (shadowed) colour = dither ? palette.colour(ramp, 0) : null;
-        else {
-          // Brighter where the ring crosses in front of the disc so it reads against the bands.
-          const lift = onDisc ? 1 : 0;
-          const hi = ring === 3 ? 3 : 1;
-          colour = palette.colour(ramp, (dither ? hi : hi - 1) + lift);
-        }
-      }
-      if (colour) out.set(x, y, colour);
-    }
-  }
-  return out;
-}
-
-/**
- * A distant sun: a hard bright core, a dithered corona that thins with
- * distance in ordered-dither steps, and four short diffraction spikes.
- */
-export function generateSun(seed: number, radius: number, palette: Palette, ramp: string): Raster {
-  void seed;
-  const size = radius * 6 + 2;
-  const c = size / 2;
-  const out = new Raster(size, size);
-  const top = palette.rampLength(ramp) - 1;
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const d = Math.hypot(x + 0.5 - c, y + 0.5 - c) / radius;
-      if (d <= 0.6) out.set(x, y, palette.colour(ramp, top));
-      else if (d <= 1) out.set(x, y, palette.colour(ramp, top - 1));
-      else if (d <= 3) {
-        // Corona: fewer pixels further out, on a fixed dither pattern.
-        const level = (3 - d) / 2;
-        if (level > bayer(x, y) * 1.4) out.set(x, y, palette.colour(ramp, d < 1.8 ? top - 2 : Math.max(0, top - 3)));
-      }
-    }
-  }
-  for (let k = Math.round(radius * 1.1); k < radius * 2.8; k++) {
-    const tone = palette.colour(ramp, k < radius * 1.8 ? top - 1 : top - 2);
-    for (const [dx, dy] of [[k, 0], [-k, 0], [0, k], [0, -k]] as const) out.set(Math.floor(c + dx), Math.floor(c + dy), tone);
-  }
+export function generateSkyBody(spec: SkyBodySpec): Raster {
+  const frame = renderSkyFrame(spec, 0);
+  const out = new Raster(frame.width, frame.height);
+  out.data.set(new Uint8Array(frame.pixels.buffer, frame.pixels.byteOffset, frame.pixels.byteLength));
   return out;
 }
 

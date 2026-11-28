@@ -1,12 +1,19 @@
 {
   "id": "background.anchor.amber-belt",
   "approval": "candidate",
-  "description": "Anchor system, warm amber belt: ring giant high on the right, sparse star planes, a drifting ochre dust band. Centre of the view stays low-contrast.",
+  "description": "Anchor system, Dock Nine: the orange ring giant fills the right of the sky, partly off screen, its bands drifting and a red storm turning; a small grey moon drifts across in front of it at a nearer depth. Bands kept to mid ochre tones so rocks and ships read over them.",
   "backdropColour": { "ramp": "space-navy", "tone": 0 },
   "layers": [
     { "id": "bg.anchor.stars-far", "generator": "stars", "seed": 4001, "size": 256, "count": 150, "bright": 5, "parallax": 0.03 },
     { "id": "bg.anchor.dust", "generator": "dust", "seed": 4002, "size": 512, "parallax": 0.07 },
-    { "id": "bg.anchor.ring-giant", "generator": "ring-giant", "seed": 4003, "radius": 44, "parallax": 0.05, "screenAnchor": [0.76, 0.3] },
-    { "id": "bg.anchor.stars-near", "generator": "stars", "seed": 4004, "size": 256, "count": 40, "bright": 10, "parallax": 0.14 }
+    { "id": "bg.anchor.stars-near", "generator": "stars", "seed": 4004, "size": 256, "count": 40, "bright": 10, "parallax": 0.14 },
+    {
+      "id": "bg.anchor.ring-giant", "generator": "giant", "seed": 4003, "radius": 96, "parallax": 0.025, "screenAnchor": [0.86, 0.38],
+      "ramp": "industrial-ochre", "maxTone": 3, "night": { "ramp": "space-navy", "tone": 1 }, "storms": "hazard-red",
+      "atmosphere": { "ramp": "industrial-ochre", "halo": 1, "limb": 4 },
+      "ring": { "inner": 1.32, "outer": 1.9, "ramp": "industrial-ochre", "gaps": 2 },
+      "roll": -14, "pitch": 16, "spin": 1.9
+    },
+    { "id": "bg.anchor.moon", "generator": "moon", "seed": 4005, "radius": 16, "parallax": 0.06, "screenAnchor": [0.6, 0.13], "ramp": "silicate-rock", "maxTone": 2, "night": { "ramp": "space-navy", "tone": 1 }, "craters": 7, "roll": 0, "pitch": 10, "spin": 0.3, "drift": { "amplitude": [14, 3], "period": 360 } }
   ]
 }
