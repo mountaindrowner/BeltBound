@@ -124,7 +124,7 @@ body {
   position: absolute;
   left: var(--pad-l);
   /* Just under the status box, whose height follows the text size. */
-  top: calc(var(--pad-t) + 6.4em);
+  top: calc(var(--pad-t) + 7.9em);
   max-width: min(46vw, 400px);
   padding: 6px 12px;
   text-align: left;
@@ -281,6 +281,7 @@ button:focus-visible {
 }
 
 #target-card.compact #target-detail,
+#target-card.compact #target-defence,
 #target-card.compact #target-range {
   display: none;
 }
@@ -895,4 +896,110 @@ button:focus-visible {
   to {
     background: var(--navy-2);
   }
+}
+
+/* M4-13: the shared heat budget (masterplan §8), a stepped bar plus words, so colour is never the only cue. */
+#heatbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--steel-3);
+  white-space: nowrap;
+}
+
+#heat-meter {
+  display: inline-block;
+  width: 44px;
+  height: 6px;
+  border: 1px solid var(--navy-3);
+  background: var(--navy-0);
+}
+
+#heat-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--teal-3);
+}
+
+#heatbar[data-level='warm'] #heat-fill {
+  background: var(--ochre-3);
+}
+
+#heatbar[data-level='hot'] #heat-fill,
+#heatbar[data-level='locked'] #heat-fill {
+  background: var(--red-3);
+}
+
+#heatbar[data-level='hot'] #heat-label,
+#heatbar[data-level='locked'] #heat-label,
+#ship-alert {
+  color: var(--red-3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion) #heatbar[data-level='locked'] #heat-label {
+    animation: heat-blink 0.8s steps(2) infinite;
+  }
+}
+
+@keyframes heat-blink {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+#btn-phase:not([disabled]) {
+  border-color: var(--teal-3);
+  color: var(--teal-4);
+}
+
+#target-defence {
+  color: var(--steel-3);
+}
+
+#target-defence:empty {
+  display: none;
+}
+
+/* Workshop: six large stats, then the advanced view. */
+#ship-stats.stats6 {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px 10px;
+}
+
+#ship-stats.stats6 span {
+  display: flex;
+  flex-direction: column;
+}
+
+#ship-stats.stats6 b {
+  font-size: 1.25em;
+}
+
+details.advanced {
+  margin: 4px 0 8px;
+  border: 1px solid var(--navy-2);
+  padding: 4px 8px;
+}
+
+details.advanced summary {
+  cursor: pointer;
+  color: var(--teal-3);
+}
+
+details.advanced dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 10px;
+  margin: 6px 0 2px;
+}
+
+details.advanced dt {
+  color: var(--steel-3);
+}
+
+details.advanced dd {
+  margin: 0;
 }

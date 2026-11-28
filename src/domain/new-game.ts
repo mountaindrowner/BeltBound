@@ -1,7 +1,7 @@
 import type { Content } from './content-types.ts';
 import { SeededRandom } from './random.ts';
 import { ASTEROID_KINDS } from './sector.ts';
-import type { AsteroidState, GameState, MarketState } from './state.ts';
+import { QUIET_SYSTEMS, type AsteroidState, type GameState, type MarketState } from './state.ts';
 
 /** Build the initial state from content. Deterministic for a given content set. */
 export function createNewGame(content: Content): GameState {
@@ -34,7 +34,7 @@ export function createNewGame(content: Content): GameState {
   const active = Object.fromEntries(opening.map((m) => [m.id, { stage: 0, counts: {}, done: [], missed: [], startedTick: 0 }]));
 
   return {
-    schemaVersion: 16,
+    schemaVersion: 17,
     contentVersion: def.contentVersion,
     revision: 0,
     tick: 0,
@@ -49,6 +49,7 @@ export function createNewGame(content: Content): GameState {
     nextShip: 2,
     ship: { x: sector.start.x, y: sector.start.y, vx: 0, vy: 0, heading: 0, throttle: 0 },
     combat: { hull: hullDef.base.hull * 1000, shield: hullDef.base.shield * 1000, lastHitTick: 0, firing: false },
+    systems: QUIET_SYSTEMS,
     encounter: { enemy: null, wing: [], nextSpawnTick: null, defeated: 0, nextEnemy: 1, scripted: [] },
     scenarios: { convoys: [], defences: [], runs: [], arrivals: {} },
     boarding: null,

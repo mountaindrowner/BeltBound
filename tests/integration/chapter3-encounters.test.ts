@@ -13,7 +13,7 @@ import { applyEffects, objectiveStatus } from '../../src/domain/missions.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import type { EnemyState, GameEvent, GameState, StoredShip } from '../../src/domain/state.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { armedPilot, fightBoss, POST } from './encounter-helpers.ts';
+import { armedPilot, fightBoss, fightFlagship, POST } from './encounter-helpers.ts';
 import { assertInvariants, cmd, must, openWorld, rawContent, steps } from './helpers.ts';
 
 const content = bundledContent();
@@ -181,9 +181,11 @@ describe('vacant wreck recovery (masterplan 3.2 "recover a vacant equivalent wre
 
 describe('scripted encounters and the Breaker (masterplan §9 boss roster; 3.3 "fight the Breaker challenge")', () => {
   it('a reasonably fitted mid-chapter-3 ship that reads the telegraphs beats it through all three phases', () => {
-    const start = armedPilot(content, 'jackal');
+    // M4-13: the chapter's own guns (the autocannon and 3.2's ion cannon), retreating to repair below 30% hull as a
+    // player would; the Breaker is a five-to-eight-minute fight now (masterplan boss length; tools/balance/ttk.ts).
+    const start = armedPilot(content, 'jackal', ['module.weapon.ion-cannon-mk1']);
     expect(start.encounter.scripted).toEqual([{ ...POST, phase: 0 }]);
-    const log = fightBoss(content, start, 30 * 600);
+    const log = fightFlagship(content, start, 30 * 60 * 12, 0.3);
     const s = log.state;
     const types = log.events.map((e) => e.type);
     expect(types).toContain('EncounterEngaged');
@@ -193,12 +195,12 @@ describe('scripted encounters and the Breaker (masterplan §9 boss roster; 3.3 "
     expect(s.flags[`won.${POST.id}`] && s.flags[`destroyed.${POST.id}`]).toBe(true);
     expect(s.encounter.scripted).toEqual([]);
     expect(s.credits).toBe(start.credits + 2500);
-    // A real fight: well over a minute and a half, and it costs hull.
-    expect(log.ticks).toBeGreaterThan(30 * 90);
-    expect(s.combat.hull).toBeLessThan(250_000);
+    // A real boss fight: five to eight minutes for this fit, retreats included.
+    expect(log.ticks).toBeGreaterThan(30 * 60 * 5);
+    expect(log.ticks).toBeLessThan(30 * 60 * 8);
     assertInvariants(content, s);
     // Deterministic: the same inputs give the same fight.
-    const replay = fightBoss(content, start, 30 * 600).state;
+    const replay = fightFlagship(content, start, 30 * 60 * 12, 0.3).state;
     expect({ ...replay, processedCommands: [] }).toEqual({ ...s, processedCommands: [] });
     // Re-arming a resolved encounter does nothing.
     const events: GameEvent[] = [];
@@ -219,13 +221,17 @@ describe('scripted encounters and the Breaker (masterplan §9 boss roster; 3.3 "
     const charging = { ...s, encounter: { ...s.encounter, enemy: { ...boss, mode: 'attack' as const, cycle: 0 } } };
     const view = selectTarget(content, charging)!;
     expect(view.boss).toEqual({ title: "Captain Kade's flagship", phase: 1, phases: 3, phaseName: 'Broadside', warning: 'Broadside charging: it fires in a moment', note: null });
-    expect(view.detail).toMatch(/^Broadside \(1\/3\) · Hull 900\/900 · Shield 160\/160 · CHARGING$/);
-    // Fall through the 65% threshold: phase two regroups (no fire, shields full) and is a checkpoint.
-    const hurt = { ...s, combat: { ...s.combat, firing: true }, encounter: { ...s.encounter, enemy: { ...boss, mode: 'attack' as const, x: s.ship.x + 100, y: s.ship.y, hull: 585_100, shield: 0 } } };
+    const def = content.enemies.get('enemy.red-wake.breaker')!;
+    expect(view.detail).toBe(`Broadside (1/3) · Hull ${def.hull}/${def.hull} · Shield ${def.shield}/${def.shield} · CHARGING`);
+    // M4-13: its plating at a glance.
+    expect(view.defence).toBe('Shields resist NRG 15% · Armour 15% (+NRG 10%)');
+    // Fall through the second phase's threshold: phase two regroups (no fire, shields full) and is a checkpoint.
+    const threshold = Math.floor((def.hull * 1000 * def.boss!.phases[1]!.belowPermille) / 1000);
+    const hurt = { ...s, combat: { ...s.combat, firing: true }, encounter: { ...s.encounter, enemy: { ...boss, mode: 'attack' as const, x: s.ship.x + 100, y: s.ship.y, hull: threshold + 100, shield: 0 } } };
     const out = stepWorld(content, hurt, IDLE);
     const e2 = out.state.encounter.enemy!;
     expect(out.events).toContainEqual({ type: 'BossPhaseChanged', enemy: boss.id, def: 'enemy.red-wake.breaker', phase: 1 });
-    expect(e2).toMatchObject({ phase: 1, shield: 160_000, regroupUntilTick: out.state.tick + 4 * 30 });
+    expect(e2).toMatchObject({ phase: 1, shield: def.shield * 1000, regroupUntilTick: out.state.tick + 4 * 30 });
     expect(out.state.encounter.scripted[0]!.phase).toBe(1);
     expect(selectTarget(content, out.state)!.detail).toMatch(/^Ram-cannon \(2\/3\) .* · Regrouping 4s$/);
     const quiet = steps(content, { ...out.state, combat: { ...out.state.combat, firing: false } }, IDLE, 3 * 30);
@@ -241,7 +247,9 @@ describe('scripted encounters and the Breaker (masterplan §9 boss roster; 3.3 "
     s = { ...s, ship: { ...s.ship, x: POST.x - 400 } };
     s = steps(content, s, IDLE, 1);
     const boss = s.encounter.enemy!;
-    s = { ...s, encounter: { ...s.encounter, enemy: { ...boss, hull: 500_000, phase: 1 }, scripted: [{ ...s.encounter.scripted[0]!, phase: 1 }] } };
+    const def = content.enemies.get('enemy.red-wake.breaker')!;
+    const threshold = Math.floor((def.hull * 1000 * def.boss!.phases[1]!.belowPermille) / 1000);
+    s = { ...s, encounter: { ...s.encounter, enemy: { ...boss, hull: threshold - 400_000, phase: 1 }, scripted: [{ ...s.encounter.scripted[0]!, phase: 1 }] } };
     // Run west, out of the leash.
     const events: GameEvent[] = [];
     for (let i = 0; i < 30 * 40 && s.encounter.enemy !== null; i++) {
@@ -260,7 +268,7 @@ describe('scripted encounters and the Breaker (masterplan §9 boss roster; 3.3 "
     // Coming back in: it engages again at the second phase's threshold, shields full, damage from the first try gone.
     s = { ...s, ship: { ...s.ship, x: POST.x - 300, y: POST.y, vx: 0, vy: 0 } };
     s = steps(content, s, IDLE, 1);
-    expect(s.encounter.enemy).toMatchObject({ phase: 1, hull: 585_000, shield: 160_000, encounter: POST.id });
+    expect(s.encounter.enemy).toMatchObject({ phase: 1, hull: threshold, shield: def.shield * 1000, encounter: POST.id });
   });
 
   it('losing is never the end: towed home, it waits at its checkpoint, and a retry can win', () => {
@@ -348,7 +356,7 @@ describe('scripted encounters and the Breaker (masterplan §9 boss roster; 3.3 "
     // Boss phases must start at full hull and fall; a boss never flees on low hull.
     const bad = rawContent() as RawContent & { enemies: { enemies: { id: string; boss: { phases: { belowPermille: number }[] } | null; fleeBelowPercent: number }[] } };
     const breaker = bad.enemies.enemies.find((e) => e.id === 'enemy.red-wake.breaker')!;
-    breaker.boss!.phases[2]!.belowPermille = 700;
+    breaker.boss!.phases[2]!.belowPermille = 800;
     breaker.fleeBelowPercent = 10;
     expect(() => loadContent(bad)).toThrow(/boss phases must start at 1000 and fall[\s\S]*does not flee/);
   });

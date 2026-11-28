@@ -55,7 +55,7 @@ describe('damage model', () => {
   it('shields absorb first at the shield multiplier, the rest reaches the hull at the hull multiplier', () => {
     const cannon = content.modules.get('module.weapon.autocannon-mk1')!.effects.weapon!;
     // 16 dps = 533 milli per tick; vs shields x0.85 = 453.
-    expect(applyHit(cannon, { shield: 10_000, hull: 50_000 })).toEqual({ shield: 9_547, hull: 50_000, toShield: 453, toHull: 0 });
+    expect(applyHit(cannon, { shield: 10_000, hull: 50_000 })).toEqual({ shield: 9_547, hull: 50_000, toShield: 453, toHull: 0, deflected: 0 });
     // Shield nearly gone: 53 absorbed, the remaining 400/453 of the shot hits hull at x1.15.
     const split = applyHit(cannon, { shield: 53, hull: 50_000 });
     expect(split.shield).toBe(0);

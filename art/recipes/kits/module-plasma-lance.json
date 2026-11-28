@@ -1,0 +1,61 @@
+{
+  "id": "kit.module.plasma-lance",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Plasma lance: a thick focusing barrel with an orange-hot core and cooling collars.",
+  "forward": "north",
+  "size": [
+    9,
+    15
+  ],
+  "pivot": [
+    4,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "H": {
+      "ramp": "hazard-red",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "O": {
+      "ramp": "exhaust",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 0,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    ".........",
+    "...SSS...",
+    "...SHS...",
+    "...SHS...",
+    "..SSSSS..",
+    "...SHS...",
+    "...SHS...",
+    "..SSSSS..",
+    "...SHS...",
+    "..SSHSS..",
+    ".SSOOOSS.",
+    ".SOOHOOS.",
+    ".SSOOOSS.",
+    "..SSDSS..",
+    "........."
+  ],
+  "anchors": []
+}

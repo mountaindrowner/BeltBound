@@ -22,7 +22,9 @@ import type { Content, ConvoyDef, DialogueDef, Effect, HullRole, ModuleDef, Obje
 import { choiceBlocker, nextObjective, objectiveStatus } from '../domain/missions.ts';
 import { gateRoute, presentLandmarks, rocksIn, sectorOfSite, visibleContacts } from '../domain/world.ts';
 import { cargoUsed, type BuildingState, type ColonyState, type ContractState, type DroneTask, type FleetOrder, type GameState, type StoredShip, type TradeOrder } from '../domain/state.ts';
-import { evaluateFit, shipStats, type ShipStats } from '../domain/stats.ts';
+import { evaluateFit, shipStats, slotBlocker, sustainedShare, type ShipStats } from '../domain/stats.ts';
+import { heatOutputPermille, lockoutSeconds, phaseActive, phaseBlocker, subsystemDown } from '../domain/systems.ts';
+import { DAMAGE_TYPES, SUBSYSTEMS, type CombatRulesDef, type DamageType, type EnemyDef } from '../domain/content-types.ts';
 
 /** Read-only views for the UI. The UI never recomputes game rules itself. */
 
@@ -43,6 +45,33 @@ export interface HudView {
   readonly scan: { readonly ready: boolean; readonly label: string };
   /** Waiting transmissions: how many, and who is calling first. */
   readonly comms: { readonly count: number; readonly from: string } | null;
+  /** The shared heat budget (masterplan §8): a percent, a level for colour, and words that say it without colour. */
+  readonly heat: { readonly percent: number; readonly level: 'cool' | 'warm' | 'hot' | 'locked'; readonly label: string };
+  /** A knocked-out subsystem of yours and missiles coming in, as one line (null when nothing is wrong). */
+  readonly alert: string | null;
+  /** The phase screen button, when one is fitted. */
+  readonly phase: { readonly label: string; readonly enabled: boolean; readonly reason: string } | null;
+}
+
+const SUBSYSTEM_WORDS: Readonly<Record<string, string>> = { engines: 'ENGINES HIT', weapons: 'GUNS OFFLINE', shields: 'SHIELD GENERATOR DOWN' };
+
+/** Heat as the HUD shows it: the same output rule the guns and cutters obey (src/domain/systems.ts). */
+export function heatView(content: Content, state: GameState): HudView['heat'] {
+  const rules = content.combat;
+  const percent = Math.min(100, Math.ceil(state.systems.heat / 1000));
+  if (state.systems.overheatedTick !== null) return { percent, level: 'locked', label: `OVERHEATED ${lockoutSeconds(rules, shipStats(content, state), state.systems, state.tick)}s` };
+  const soft = heatOutputPermille(rules, state.systems) < 1000;
+  return { percent, level: soft ? 'hot' : percent >= 50 ? 'warm' : 'cool', label: soft ? `Heat ${percent} · guns ${Math.round(rules.heat.softOutputPermille / 10)}%` : `Heat ${percent}` };
+}
+
+/** Your knocked-out subsystem with its countdown, and incoming missiles. */
+function alertLine(state: GameState): string | null {
+  const parts: string[] = [];
+  for (const s of SUBSYSTEMS) if (subsystemDown(state.systems.subsystems, s, state.tick)) parts.push(`${SUBSYSTEM_WORDS[s]} ${Math.ceil((state.systems.subsystems[s] - state.tick) / SIM_HZ)}s`);
+  const incoming = state.systems.missiles.filter((m) => m.target === 'player').length;
+  if (incoming > 0) parts.push(`${incoming} MISSILE${incoming === 1 ? '' : 'S'} INBOUND`);
+  if (phaseActive(state)) parts.push(`PHASED ${Math.ceil((state.systems.phase.untilTick - state.tick) / SIM_HZ)}s`);
+  return parts.length === 0 ? null : parts.join(' · ');
 }
 
 /** Placeholders a tutorial line may use; the content loader refuses any other `{...}`. */
@@ -78,7 +107,32 @@ export function selectHud(content: Content, state: GameState): HudView {
     inDialogue: state.dialogue !== null,
     scan: pulseReadyIn(state) === 0 ? { ready: true, label: 'Scan' } : { ready: false, label: `Scan ${Math.ceil(pulseReadyIn(state) / SIM_HZ)}s` },
     comms: selectComms(content, state),
+    heat: heatView(content, state),
+    alert: alertLine(state),
+    phase: stats.phase === null ? null : phaseButton(stats, state),
   };
+}
+
+function phaseButton(stats: ShipStats, state: GameState): NonNullable<HudView['phase']> {
+  const blocked = phaseBlocker(stats, state);
+  if (phaseActive(state)) return { label: `PHASED ${Math.ceil((state.systems.phase.untilTick - state.tick) / SIM_HZ)}s`, enabled: false, reason: 'Incoming fire passes through' };
+  if (blocked !== null && state.tick < state.systems.phase.readyTick) return { label: `Phase ${Math.ceil((state.systems.phase.readyTick - state.tick) / SIM_HZ)}s`, enabled: false, reason: blocked };
+  return { label: 'Phase', enabled: blocked === null, reason: blocked ?? `${stats.phase!.seconds} s of evasion, +${stats.phase!.heat} heat` };
+}
+
+/** A hostile's shields, armour and point defence at a glance (target card). */
+export function defenceLine(content: Content, def: EnemyDef): string {
+  const name = (t: DamageType): string => content.combat.damageTypes.find((x) => x.id === t)?.short ?? t;
+  const d = def.defence;
+  const parts: string[] = [];
+  const shieldRes = DAMAGE_TYPES.filter((t) => d.shieldResist[t] > 0).map((t) => `${name(t)} ${Math.round(d.shieldResist[t] / 10)}%`);
+  if (def.shield > 0) parts.push(shieldRes.length > 0 ? `Shields resist ${shieldRes.join(', ')}` : 'Plain shields');
+  else parts.push('No shields');
+  const hullRes = DAMAGE_TYPES.filter((t) => d.hullResist[t] > 0).map((t) => `${name(t)} ${Math.round(d.hullResist[t] / 10)}%`);
+  if (d.armourPermille > 0) parts.push(`Armour ${Math.round(d.armourPermille / 10)}%${hullRes.length > 0 ? ` (+${hullRes.join(', ')})` : ''}`);
+  else if (hullRes.length > 0) parts.push(`Hull resists ${hullRes.join(', ')}`);
+  if (d.pointDefence !== null) parts.push('Point defence');
+  return parts.join(' · ');
 }
 
 export type ContextAction =
@@ -106,6 +160,8 @@ export interface TargetView {
    * standing note on its phase mechanic (a shield wall's generator, escorts out), both for the boss intent line.
    */
   readonly boss?: { readonly title: string; readonly phase: number; readonly phases: number; readonly phaseName: string; readonly warning: string | null; readonly note: string | null };
+  /** A hostile's shields, armour and point defence at a glance (e.g. "Shields resist NRG 40% · Armour 12% · Point defence"). */
+  readonly defence?: string;
 }
 
 /** The DEEP SCAN button for a landmark or rock, or SCANNING with progress while one runs. */
@@ -174,9 +230,11 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
             : { closing: 'Closing in', charging: 'Charging guns', firing: `Shooting at ${victim(enemy.aim)}`, repositioning: 'Repositioning', fleeing: enemy.encounter !== null ? 'Returning to its post' : 'Fleeing', regrouping: 'Regrouping' }[now];
     const boss = def.boss === null || phase === null ? undefined : { title: def.boss.title, phase: enemy.phase + 1, phases: def.boss.phases.length, phaseName: phase.name, warning: !disabled && now === 'charging' ? phase.telegraph : null, note: bossNote(state, def, enemy) };
     const meter = !disabled && enemy.disable > 0 ? ` · Disable ${Math.floor((enemy.disable * 100) / (def.hull * 1000))}%` : '';
+    // A knocked-out subsystem is telegraphed with its countdown (masterplan "damage cues indicate subsystem consequences").
+    const outage = SUBSYSTEMS.filter((x) => subsystemDown(enemy.subsystems, x, state.tick)).map((x) => ` · ${SUBSYSTEM_WORDS[x]} ${Math.ceil((enemy.subsystems[x] - state.tick) / SIM_HZ)}s`).join('');
     // A wing ship says what it is after: you, a freighter, a structure, or its flagship's flank.
     const role = !wing ? '' : enemy.group!.startsWith('escort:') ? 'Escort · ' : enemy.aim?.startsWith('ally.') ? 'Raiding the convoy · ' : enemy.aim?.startsWith('structure.') ? 'Attacking the zone · ' : enemy.group!.startsWith('run:') ? 'Interceptor · ' : '';
-    const detail = `${role}${boss ? `${boss.phaseName} (${boss.phase}/${boss.phases}) · ` : ''}Hull ${Math.ceil(enemy.hull / 1000)}/${def.hull} · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}${meter} · ${intent}`;
+    const detail = `${role}${boss ? `${boss.phaseName} (${boss.phase}/${boss.phases}) · ` : ''}Hull ${Math.ceil(enemy.hull / 1000)}/${def.hull} · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}${meter}${outage} · ${intent}`;
     // Every fitted gun fires on its own range: say how many reach it.
     const reaching = weaponsInRange(stats, d).length;
     const inRange = reaching > 0;
@@ -185,7 +243,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const action: ContextAction = weapon === null
       ? { kind: 'attack', label: 'ATTACK', enabled: false, reason: 'No weapon fitted' }
       : state.combat.firing
-        ? { kind: 'cease', label: 'CEASE FIRE', enabled: true, reason: inRange ? (reach ?? (guns > 1 ? `All ${guns} guns firing` : 'Your guns are firing')) : 'Out of range: close in' }
+        ? { kind: 'cease', label: 'CEASE FIRE', enabled: true, reason: state.systems.overheatedTick !== null ? 'Guns locked: overheated, cooling down' : subsystemDown(state.systems.subsystems, 'weapons', state.tick) ? 'Guns offline: weapons subsystem hit' : inRange ? (reach ?? (guns > 1 ? `All ${guns} guns firing` : 'Your guns are firing')) : 'Out of range: close in' }
         : patrolling
           ? { kind: 'attack', label: 'ATTACK', enabled: true, reason: `Not hostile: firing on it costs ${-(def.patrol?.provokedReputation ?? 0)} ${factionName(content, def.faction)} standing` }
           : { kind: 'attack', label: 'ATTACK', enabled: true, reason: inRange ? (reach ?? 'In range') : 'Auto-fires once in range' };
@@ -215,7 +273,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     // Without a pod, the terms sit beside ATTACK; with one, they come third.
     const second = state.boarding === null ? (secondary ?? terms) : undefined;
     const third = state.boarding === null && secondary !== undefined ? terms : undefined;
-    return { id: enemy.id, name: def.name, detail, distance: Math.max(0, Math.round(d - stats.weaponRange)), x: enemy.x, y: enemy.y, radius: def.collisionRadius, action: shown, ...(second ? { secondary: second } : {}), ...(third ? { tertiary: third } : {}), hostile: !patrolling, ...(boss ? { boss } : {}) };
+    return { id: enemy.id, name: def.name, detail, distance: Math.max(0, Math.round(d - stats.weaponRange)), x: enemy.x, y: enemy.y, radius: def.collisionRadius, action: shown, ...(second ? { secondary: second } : {}), ...(third ? { tertiary: third } : {}), hostile: !patrolling, ...(boss ? { boss } : {}), defence: defenceLine(content, def) };
   }
 
   const ally = convoyOfAlly(state, state.target);
@@ -436,6 +494,8 @@ export function selectTrade(content: Content, state: GameState): TradeView | nul
 
 export interface ModuleOffer {
   readonly module: ModuleDef;
+  /** One plain line on what it does differently (the edition's trade-off first). */
+  readonly line: string;
   /** Owned instance ready to fit, or null when it must be bought first. */
   readonly instance: string | null;
   readonly effects: string;
@@ -454,8 +514,25 @@ export interface SlotView {
   readonly offers: readonly ModuleOffer[];
 }
 
+/** One of the six large stats (masterplan §06.2 basic view). */
+export interface StatCell {
+  readonly label: string;
+  readonly value: string;
+  /** A short second line (what heat lets the guns keep up). */
+  readonly note?: string;
+}
+
+/** A row of the advanced view (heat, power, range, tracking, shield recovery, resistances, sustained output). */
+export interface AdvancedRow {
+  readonly label: string;
+  readonly value: string;
+}
+
 export interface WorkshopView {
   readonly fitVersion: number;
+  /** Six large stats, and the advanced view, both from the same ShipStats the commands use. */
+  readonly basic: readonly StatCell[];
+  readonly advanced: readonly AdvancedRow[];
   readonly repair: { readonly hull: number; readonly hullMax: number; readonly cost: number; readonly affordableHull: number } | null;
   readonly stats: ShipStats;
   readonly credits: number;
@@ -464,13 +541,33 @@ export interface WorkshopView {
   readonly priceNote: string | null;
 }
 
-function describeEffects(m: ModuleDef): string {
+function typeName(content: Content, t: DamageType): string {
+  return content.combat.damageTypes.find((x) => x.id === t)?.name.toLowerCase() ?? t;
+}
+
+function describeEffects(content: Content, m: ModuleDef): string {
+  const e = m.effects;
   const parts: string[] = [];
-  if (m.effects.miningRateMilli) parts.push(`mines ${(m.effects.miningRateMilli / 1000).toFixed(1)}/s`);
-  if (m.effects.cargo) parts.push(`${m.effects.cargo > 0 ? '+' : ''}${m.effects.cargo} cargo`);
-  if (m.effects.speedPercent) parts.push(`${m.effects.speedPercent > 0 ? '+' : ''}${m.effects.speedPercent}% speed`);
-  if (m.effects.scanRange) parts.push(`scan ${m.effects.scanRange}`);
-  if (m.effects.weapon) parts.push(`${m.effects.weapon.dps} dps, range ${m.effects.weapon.range}, vs hull ×${m.effects.weapon.hullPermille / 1000}, vs shields ×${m.effects.weapon.shieldPermille / 1000}`);
+  if (m.size !== 'S') parts.push(`size ${m.size}`);
+  if (e.miningRateMilli) parts.push(`mines ${(e.miningRateMilli / 1000).toFixed(1)}/s${e.heatPerSecond ? `, heat ${e.heatPerSecond}/s` : ''}`);
+  if (e.cargo) parts.push(`${e.cargo > 0 ? '+' : ''}${e.cargo} cargo`);
+  if (e.scanRange) parts.push(`scan ${e.scanRange}`);
+  if (e.weapon) {
+    const w = e.weapon;
+    parts.push(`${typeName(content, w.type)} ${w.dps} dps, range ${w.range}, vs hull ×${w.hullPermille / 1000}, vs shields ×${w.shieldPermille / 1000}, heat ${w.heatPerSecond}/s`);
+    if (w.cadenceTicks > 1) parts.push(w.missile ? `salvo every ${(w.cadenceTicks / SIM_HZ).toFixed(1)} s` : `a slug every ${(w.cadenceTicks / SIM_HZ).toFixed(1)} s`);
+    if (w.trackingPermille < 1000) parts.push(`${Math.round(w.trackingPermille / 10)}% on small ships`);
+  }
+  if (e.shield) parts.push(`+${e.shield.capacity} shield${e.shield.rechargeBonusPermille > 0 ? `, recharge +${Math.round(e.shield.rechargeBonusPermille / 10)}%` : ''}`);
+  if (e.armour) {
+    const res = DAMAGE_TYPES.filter((x) => e.armour!.resist[x] > 0).map((x) => `${typeName(content, x)} ${Math.round(e.armour!.resist[x] / 10)}%`);
+    parts.push(`+${e.armour.hull} hull, armour ${Math.round(e.armour.armourPermille / 10)}%${res.length > 0 ? `, resists ${res.join(', ')}` : ''}`);
+  }
+  if (e.adaptive) parts.push(`adapts up to ${Math.round(e.adaptive.maxPermille / 10)}% to the damage taken`);
+  if (e.pointDefence) parts.push(`shoots down a missile every ${(e.pointDefence.everyTicks / SIM_HZ).toFixed(1)} s within ${e.pointDefence.range}`);
+  if (e.cooling) parts.push(`cooling +${e.cooling}/s`);
+  if (e.phase) parts.push(`${e.phase.seconds} s evasion, ${e.phase.cooldownSeconds} s recharge, +${e.phase.heat} heat`);
+  if (e.speedPercent) parts.push(`${e.speedPercent > 0 ? '+' : ''}${e.speedPercent}% speed`);
   parts.push(`power ${m.power}`);
   return parts.join(' · ');
 }
@@ -478,14 +575,59 @@ function describeEffects(m: ModuleDef): string {
 function describeDelta(before: ShipStats, after: ShipStats): string {
   const sign = (n: number): string => (n > 0 ? `+${n}` : String(n));
   const parts: string[] = [];
+  if (after.hullMax !== before.hullMax) parts.push(`hull ${sign(after.hullMax - before.hullMax)}`);
+  if (after.shieldMax !== before.shieldMax) parts.push(`shield ${sign(after.shieldMax - before.shieldMax)}`);
+  if (after.defences.armourPermille !== before.defences.armourPermille) parts.push(`armour ${sign(Math.round((after.defences.armourPermille - before.defences.armourPermille) / 10))}%`);
   if (after.cargoCapacity !== before.cargoCapacity) parts.push(`cargo ${sign(after.cargoCapacity - before.cargoCapacity)}`);
   if (after.miningRateMilli !== before.miningRateMilli) parts.push(`mining ${sign((after.miningRateMilli - before.miningRateMilli) / 1000)}/s`);
   if (after.speedPercent !== before.speedPercent) parts.push(`speed ${sign(after.speedPercent - before.speedPercent)}%`);
   if (after.scanRange !== before.scanRange) parts.push(`scan ${sign(after.scanRange - before.scanRange)}`);
-  // Every fitted gun fires, so the change is to the whole battery's damage.
+  // Every fitted gun fires, so the change is to the whole battery's damage, and what heat lets it keep up.
   if (after.weaponDps !== before.weaponDps) parts.push(`damage ${sign(after.weaponDps - before.weaponDps)} dps`);
+  if (after.sustainedDps !== before.sustainedDps) parts.push(`sustained ${sign(Math.round((after.sustainedDps - before.sustainedDps) * 10) / 10)} dps`);
+  if (after.heat.coolingActive !== before.heat.coolingActive) parts.push(`cooling ${sign(after.heat.coolingActive - before.heat.coolingActive)}/s`);
   parts.push(`power ${after.powerUsed}/${after.powerBudget}`);
   return parts.join(' · ');
+}
+
+/** The six large stats (masterplan §06.2): hull, shield, damage, speed, cargo, power. */
+export function basicStats(stats: ShipStats, hull: number): StatCell[] {
+  return [
+    { label: 'Hull', value: `${hull}/${stats.hullMax}` },
+    { label: 'Shield', value: String(stats.shieldMax) },
+    { label: 'Damage', value: `${stats.weaponDps}/s`, ...(stats.weaponDps === stats.sustainedDps ? {} : { note: `${Math.round(stats.sustainedDps)}/s held` }) },
+    { label: 'Speed', value: `${stats.speedPercent}%` },
+    { label: 'Cargo', value: String(stats.cargoCapacity) },
+    { label: 'Power', value: `${stats.powerUsed}/${stats.powerBudget}` },
+  ];
+}
+
+/** The advanced view, every number from the fit's ShipStats and the content heat rules (no rule re-derived here). */
+export function advancedStats(content: Content, stats: ShipStats): AdvancedRow[] {
+  const heat: CombatRulesDef['heat'] = content.combat.heat;
+  const rows: AdvancedRow[] = [];
+  const h = stats.heat;
+  rows.push({ label: 'Heat', value: `guns ${h.weapons}/s, cutters ${h.mining}/s · cooling ${h.coolingActive}/s in use, ${h.coolingIdle}/s idle` });
+  const net = h.weapons - h.coolingActive;
+  rows.push({ label: 'Overheat', value: stats.weapons.length === 0 ? 'No guns fitted' : net <= 0 ? 'All guns together never overheat' : `All guns firing: ${heat.softAt} heat (guns at ${Math.round(heat.softOutputPermille / 10)}%) in ${(heat.softAt / net).toFixed(1)} s, locked ${heat.lockSeconds} s at ${heat.max}` });
+  const share = sustainedShare(h.weapons, h.coolingActive, h.coolingIdle, heat);
+  rows.push({ label: 'Sustained damage', value: stats.weapons.length === 0 ? '—' : `${stats.sustainedDps}/s of ${stats.weaponDps}/s nominal (${Math.round(share / 10)}%)` });
+  if (stats.weapons.length > 0) {
+    rows.push({ label: 'Effective range', value: stats.weaponMinRange === stats.weaponRange ? String(stats.weaponRange) : `${stats.weaponMinRange} to ${stats.weaponRange} (each gun its own)` });
+    const byType = DAMAGE_TYPES.map((x) => [x, stats.weapons.filter((w) => w.def.type === x).reduce((n, w) => n + w.def.dps, 0)] as const).filter(([, n]) => n > 0);
+    rows.push({ label: 'Damage types', value: byType.map(([x, n]) => `${typeName(content, x)} ${n}/s`).join(', ') });
+    const slow = stats.weapons.filter((w) => w.def.trackingPermille < 1000);
+    rows.push({ label: 'Tracking', value: slow.length === 0 ? 'Every gun stays on small, quick ships' : slow.map((w) => `${content.modules.get(w.module)?.name ?? w.module}: ${Math.round(w.def.trackingPermille / 10)}% on small ships`).join('; ') });
+  }
+  rows.push({ label: 'Shield recovery', value: stats.shieldMax === 0 ? 'No shield' : `${((stats.shieldMax * stats.shieldRechargePermille) / 1000).toFixed(1)}/s after ${(stats.shieldDelayTicks / SIM_HZ).toFixed(1)} s without a hit` });
+  const res = DAMAGE_TYPES.filter((x) => stats.defences.hullResist[x] > 0).map((x) => `${typeName(content, x)} ${Math.round(stats.defences.hullResist[x] / 10)}%`);
+  rows.push({ label: 'Armour', value: stats.defences.armourPermille === 0 && res.length === 0 ? 'None: every hull hit lands in full' : `${Math.round(stats.defences.armourPermille / 10)}% of every hull hit${res.length > 0 ? `; resists ${res.join(', ')}` : ''}` });
+  if (stats.adaptive) rows.push({ label: 'Adaptive plating', value: `up to ${Math.round(stats.adaptive.maxPermille / 10)}% against the type you are taking, ${Math.round(stats.adaptive.perSecondPermille / 10)}% a second` });
+  if (stats.pointDefence.length > 0) rows.push({ label: 'Point defence', value: stats.pointDefence.map((pd) => `one missile every ${(pd.everyTicks / SIM_HZ).toFixed(1)} s within ${pd.range}`).join('; ') });
+  if (stats.phase) rows.push({ label: 'Phase screen', value: `${stats.phase.seconds} s of evasion, ${stats.phase.cooldownSeconds} s recharge, +${stats.phase.heat} heat` });
+  rows.push({ label: 'Mining', value: stats.miningRateMilli === 0 ? 'No cutter' : `${(stats.miningRateMilli / 1000).toFixed(1)}/s on ordinary ore` });
+  rows.push({ label: 'Power', value: `${stats.powerUsed} of ${stats.powerBudget} (static draw)` });
+  return rows;
 }
 
 export function selectWorkshop(content: Content, state: GameState): WorkshopView | null {
@@ -509,13 +651,16 @@ export function selectWorkshop(content: Content, state: GameState): WorkshopView
       // Dry run with the same evaluator and validation the real command uses.
       const trialIds = [...Object.values(without).map((i) => state.modules[i]!), module.id];
       const after = evaluateFit(content, state.hullId, trialIds);
-      let blocked: string | null = null;
-      if (after.powerUsed > after.powerBudget) blocked = `Power deficit: needs ${after.powerUsed}/${after.powerBudget}`;
+      // Size and one-per-ship first: the same rule the Install command applies (masterplan "explain the reason").
+      let blocked: string | null = slotBlocker(content, state.hullId, slot.id, module.id, Object.fromEntries(Object.entries(without).map(([s, i]) => [s, state.modules[i]!])));
+      if (blocked !== null) {
+        // the reason stands
+      } else if (after.powerUsed > after.powerBudget) blocked = `Power deficit: needs ${after.powerUsed}/${after.powerBudget}`;
       else if (cargoUsed(state.cargo) > after.cargoCapacity) blocked = 'Hold would overflow';
       const price = priceAt(state, station, module.price);
       if (blocked === null && instance === null) blocked = restrictedBlocker(content, state, station, module.id);
       if (blocked === null && instance === null && price > state.credits) blocked = `Needs ${price} Cr`;
-      offers.push({ module, instance, effects: describeEffects(module), delta: describeDelta(stats, after), price, blocked });
+      offers.push({ module, instance, line: module.description, effects: describeEffects(content, module), delta: describeDelta(stats, after), price, blocked });
     };
     for (const [instance, defId] of spare) consider(content.modules.get(defId)!, instance);
     for (const id of station.moduleShop) consider(content.modules.get(id)!, null);
@@ -524,7 +669,7 @@ export function selectWorkshop(content: Content, state: GameState): WorkshopView
   const missing = Math.ceil((stats.hullMax * 1000 - state.combat.hull) / 1000);
   const price = repairPrice(state, station);
   const repair = missing > 0 ? { hull: Math.ceil(state.combat.hull / 1000), hullMax: stats.hullMax, cost: missing * price, affordableHull: price === 0 ? missing : Math.min(missing, Math.floor(state.credits / price)) } : null;
-  return { fitVersion: state.fitVersion, repair, stats, credits: state.credits, slots, priceNote: priceNote(content, state, station) };
+  return { fitVersion: state.fitVersion, basic: basicStats(stats, Math.ceil(state.combat.hull / 1000)), advanced: advancedStats(content, stats), repair, stats, credits: state.credits, slots, priceNote: priceNote(content, state, station) };
 }
 
 export interface DialogueView {

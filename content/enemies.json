@@ -14,7 +14,8 @@
         "range": 150,
         "hullPermille": 1000,
         "shieldPermille": 1000,
-        "disablePermille": 0
+        "disablePermille": 0,
+        "type": "kinetic"
       },
       "bounty": 350,
       "fleeBelowPercent": 15,
@@ -24,7 +25,18 @@
       "security": 60,
       "surrender": {
         "credits": 1500
-      }
+      },
+      "defence": {
+        "armourPermille": 100,
+        "shieldResist": {},
+        "hullResist": {}
+      },
+      "kits": [
+        {
+          "anchor": "utility-dorsal",
+          "kit": "kit.module.armour-plate"
+        }
+      ]
     },
     {
       "id": "enemy.scavenger.gnat",
@@ -40,7 +52,8 @@
         "range": 120,
         "hullPermille": 1000,
         "shieldPermille": 1000,
-        "disablePermille": 0
+        "disablePermille": 0,
+        "type": "kinetic"
       },
       "bounty": 120,
       "fleeBelowPercent": 0,
@@ -63,7 +76,8 @@
         "range": 170,
         "hullPermille": 1100,
         "shieldPermille": 900,
-        "disablePermille": 0
+        "disablePermille": 0,
+        "type": "energy"
       },
       "bounty": 520,
       "fleeBelowPercent": 20,
@@ -73,23 +87,86 @@
       "security": 80,
       "surrender": {
         "credits": 2800
-      }
+      },
+      "defence": {
+        "armourPermille": 50,
+        "shieldResist": {
+          "energy": 100
+        },
+        "hullResist": {}
+      },
+      "kits": [
+        {
+          "anchor": "utility-1",
+          "kit": "kit.module.shield-emitter"
+        }
+      ]
+    },
+    {
+      "id": "enemy.red-wake.missile-raider",
+      "name": "Red Wake missile raider",
+      "faction": "faction.red-wake",
+      "sprite": "hull.ragline.sifter",
+      "hull": 170,
+      "shield": 50,
+      "speed": 95,
+      "collisionRadius": 18,
+      "weapon": {
+        "dps": 12,
+        "range": 220,
+        "hullPermille": 1150,
+        "shieldPermille": 800,
+        "disablePermille": 0,
+        "type": "explosive",
+        "cadenceTicks": 60,
+        "missile": {
+          "speed": 200,
+          "lifeSeconds": 3
+        }
+      },
+      "bounty": 650,
+      "fleeBelowPercent": 15,
+      "fleeSpeedPercent": 60,
+      "description": "A salvage hauler with missile racks welded on. Keeps its distance and sends salvos; close in, or shoot the missiles down.",
+      "captureHull": "hull.ragline.sifter",
+      "security": 50,
+      "surrender": {
+        "credits": 2200
+      },
+      "defence": {
+        "armourPermille": 80,
+        "shieldResist": {},
+        "hullResist": {
+          "explosive": 150
+        }
+      },
+      "kits": [
+        {
+          "anchor": "weapon-1",
+          "kit": "kit.module.missile-pod"
+        },
+        {
+          "anchor": "utility-1",
+          "kit": "kit.module.missile-pod"
+        }
+      ]
     },
     {
       "id": "enemy.red-wake.breaker",
       "name": "Breaker",
       "faction": "faction.red-wake",
       "sprite": "hull.ragline.chimera",
-      "hull": 900,
-      "shield": 160,
+      "hull": 3600,
+      "shield": 220,
       "speed": 72,
       "collisionRadius": 30,
       "weapon": {
-        "dps": 9,
+        "dps": 6,
         "range": 190,
         "hullPermille": 1000,
         "shieldPermille": 1000,
-        "disablePermille": 0
+        "disablePermille": 0,
+        "type": "kinetic"
       },
       "bounty": 2500,
       "fleeBelowPercent": 0,
@@ -106,11 +183,12 @@
             "name": "Broadside",
             "belowPermille": 1000,
             "weapon": {
-              "dps": 9,
+              "dps": 6,
               "range": 190,
               "hullPermille": 1000,
               "shieldPermille": 1000,
-              "disablePermille": 0
+              "disablePermille": 0,
+              "type": "kinetic"
             },
             "speedPercent": 100,
             "rhythm": {
@@ -124,13 +202,14 @@
           {
             "id": "ram-cannon",
             "name": "Ram-cannon",
-            "belowPermille": 650,
+            "belowPermille": 720,
             "weapon": {
-              "dps": 30,
+              "dps": 24,
               "range": 150,
               "hullPermille": 1200,
               "shieldPermille": 900,
-              "disablePermille": 0
+              "disablePermille": 0,
+              "type": "kinetic"
             },
             "speedPercent": 120,
             "rhythm": {
@@ -144,13 +223,14 @@
           {
             "id": "last-stand",
             "name": "Last stand",
-            "belowPermille": 300,
+            "belowPermille": 200,
             "weapon": {
-              "dps": 13,
+              "dps": 7,
               "range": 200,
               "hullPermille": 1000,
               "shieldPermille": 1000,
-              "disablePermille": 0
+              "disablePermille": 0,
+              "type": "explosive"
             },
             "speedPercent": 125,
             "rhythm": {
@@ -162,23 +242,52 @@
             "regroupSeconds": 4
           }
         ]
-      }
+      },
+      "defence": {
+        "armourPermille": 150,
+        "shieldResist": {
+          "energy": 150
+        },
+        "hullResist": {
+          "kinetic": 0,
+          "energy": 100
+        }
+      },
+      "kits": [
+        {
+          "anchor": "utility-1",
+          "kit": "kit.module.armour-plate"
+        },
+        {
+          "anchor": "utility-2",
+          "kit": "kit.module.armour-plate"
+        },
+        {
+          "anchor": "weapon-1",
+          "kit": "kit.module.railgun"
+        },
+        {
+          "anchor": "weapon-2",
+          "kit": "kit.module.railgun"
+        }
+      ]
     },
     {
       "id": "enemy.red-wake.crownbreaker",
       "name": "Crownbreaker",
       "faction": "faction.red-wake",
       "sprite": "hull.helix.leviathan",
-      "hull": 4800,
+      "hull": 4000,
       "shield": 300,
       "speed": 58,
       "collisionRadius": 50,
       "weapon": {
-        "dps": 7,
+        "dps": 6,
         "range": 230,
         "hullPermille": 1000,
         "shieldPermille": 1000,
-        "disablePermille": 0
+        "disablePermille": 0,
+        "type": "kinetic"
       },
       "bounty": 6000,
       "fleeBelowPercent": 0,
@@ -195,11 +304,12 @@
             "name": "Picket screen",
             "belowPermille": 1000,
             "weapon": {
-              "dps": 7,
+              "dps": 6,
               "range": 230,
               "hullPermille": 1000,
               "shieldPermille": 1000,
-              "disablePermille": 0
+              "disablePermille": 0,
+              "type": "kinetic"
             },
             "speedPercent": 100,
             "rhythm": {
@@ -217,13 +327,14 @@
           {
             "id": "shield-wall",
             "name": "Shield wall",
-            "belowPermille": 750,
+            "belowPermille": 850,
             "weapon": {
-              "dps": 8,
+              "dps": 7,
               "range": 240,
               "hullPermille": 1000,
               "shieldPermille": 1000,
-              "disablePermille": 0
+              "disablePermille": 0,
+              "type": "energy"
             },
             "speedPercent": 80,
             "rhythm": {
@@ -242,13 +353,14 @@
           {
             "id": "ram-run",
             "name": "Ram run",
-            "belowPermille": 500,
+            "belowPermille": 550,
             "weapon": {
               "dps": 20,
               "range": 260,
               "hullPermille": 1200,
               "shieldPermille": 900,
-              "disablePermille": 0
+              "disablePermille": 0,
+              "type": "kinetic"
             },
             "speedPercent": 110,
             "rhythm": {
@@ -268,11 +380,17 @@
             "name": "Last broadside",
             "belowPermille": 180,
             "weapon": {
-              "dps": 10,
-              "range": 220,
-              "hullPermille": 1000,
-              "shieldPermille": 1000,
-              "disablePermille": 0
+              "dps": 8,
+              "range": 280,
+              "hullPermille": 1150,
+              "shieldPermille": 800,
+              "disablePermille": 0,
+              "type": "explosive",
+              "cadenceTicks": 45,
+              "missile": {
+                "speed": 200,
+                "lifeSeconds": 3
+              }
             },
             "speedPercent": 115,
             "rhythm": {
@@ -280,7 +398,7 @@
               "fire": 75,
               "reposition": 24
             },
-            "telegraph": "Every gun charging: break line or brace",
+            "telegraph": "MISSILE SALVO: point defence, or break its line",
             "regroupSeconds": 5,
             "escorts": {
               "enemy": "enemy.red-wake.runner",
@@ -288,7 +406,50 @@
             }
           }
         ]
-      }
+      },
+      "defence": {
+        "armourPermille": 150,
+        "shieldResist": {
+          "energy": 200
+        },
+        "hullResist": {
+          "kinetic": 100
+        },
+        "pointDefence": {
+          "range": 120,
+          "everyTicks": 18
+        }
+      },
+      "kits": [
+        {
+          "anchor": "utility-1",
+          "kit": "kit.module.shield-emitter"
+        },
+        {
+          "anchor": "utility-2",
+          "kit": "kit.module.shield-emitter"
+        },
+        {
+          "anchor": "utility-3",
+          "kit": "kit.module.armour-plate"
+        },
+        {
+          "anchor": "utility-4",
+          "kit": "kit.module.armour-plate"
+        },
+        {
+          "anchor": "weapon-5",
+          "kit": "kit.module.missile-pod"
+        },
+        {
+          "anchor": "weapon-6",
+          "kit": "kit.module.missile-pod"
+        },
+        {
+          "anchor": "utility-5",
+          "kit": "kit.module.point-defence"
+        }
+      ]
     },
     {
       "id": "enemy.helix.patrol-corvette",
@@ -304,7 +465,8 @@
         "range": 190,
         "hullPermille": 1000,
         "shieldPermille": 1100,
-        "disablePermille": 0
+        "disablePermille": 0,
+        "type": "energy"
       },
       "bounty": 0,
       "fleeBelowPercent": 20,
@@ -318,7 +480,20 @@
         "hail": "Helix Security, Kepler corridor patrol. Transponder read and logged. Keep to the marked lanes, captain, and enjoy Consortium space.",
         "warning": "Helix Security. Your account with the Consortium is flagged. Conduct your business, keep moving, and do not give this patrol a reason.",
         "provokedReputation": -6
-      }
+      },
+      "defence": {
+        "armourPermille": 80,
+        "shieldResist": {
+          "energy": 250
+        },
+        "hullResist": {}
+      },
+      "kits": [
+        {
+          "anchor": "utility-1",
+          "kit": "kit.module.shield-emitter"
+        }
+      ]
     },
     {
       "id": "enemy.helix.shield-frigate",
@@ -334,7 +509,8 @@
         "range": 210,
         "hullPermille": 900,
         "shieldPermille": 1300,
-        "disablePermille": 0
+        "disablePermille": 0,
+        "type": "energy"
       },
       "bounty": 0,
       "fleeBelowPercent": 0,
@@ -348,7 +524,32 @@
         "hail": "Helix Security picket. This corridor is monitored for your safety and ours. Thank you for flying to Consortium standard.",
         "warning": "Helix Security picket. You are on the watch list, captain. Further marks and this frigate is instructed to detain your ship.",
         "provokedReputation": -8
-      }
+      },
+      "defence": {
+        "armourPermille": 120,
+        "shieldResist": {
+          "energy": 400
+        },
+        "hullResist": {},
+        "pointDefence": {
+          "range": 110,
+          "everyTicks": 15
+        }
+      },
+      "kits": [
+        {
+          "anchor": "utility-1",
+          "kit": "kit.module.shield-emitter"
+        },
+        {
+          "anchor": "utility-2",
+          "kit": "kit.module.shield-emitter"
+        },
+        {
+          "anchor": "utility-3",
+          "kit": "kit.module.point-defence"
+        }
+      ]
     }
   ]
 }

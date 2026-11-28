@@ -277,6 +277,10 @@ async function boot(): Promise<void> {
         const r = game.dispatch({ type: 'ScanPulse' });
         if (!r.ok) hud.showToast(r.detail);
       },
+      onPhase: () => {
+        const r = game.dispatch({ type: 'ActivatePhase' });
+        if (!r.ok) hud.showToast(r.detail);
+      },
       onMenu: () => {
         menuPaused = true;
         input.cancelAll();

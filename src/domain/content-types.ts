@@ -20,15 +20,51 @@ export type SlotType = 'mining' | 'weapon' | 'utility';
 export type HullRole = 'common' | 'industrial' | 'raider' | 'military';
 export const HULL_ROLES: readonly HullRole[] = ['common', 'industrial', 'raider', 'military'];
 
+/** Damage types (masterplan §13.3 "kinetic/energy/ion etc"; content/combat.json documents each). */
+export type DamageType = 'kinetic' | 'energy' | 'ion' | 'explosive';
+export const DAMAGE_TYPES: readonly DamageType[] = ['kinetic', 'energy', 'ion', 'explosive'];
+/** A resistance by damage type, in permille (0 = none). */
+export type TypeTable = Readonly<Record<DamageType, number>>;
+/** Equipment size rating (masterplan §8: small ships S, medium S/M, heavy and capital all ratings). */
+export type ModuleSize = 'S' | 'M' | 'L';
+export type EditionId = 'standard' | 'efficient' | 'heavy' | 'precision';
+export const EDITIONS: readonly EditionId[] = ['standard', 'efficient', 'heavy', 'precision'];
+
 export interface WeaponDef {
-  /** Nominal sustained damage per second. */
+  /** Nominal sustained damage per second (before heat, hit rate and resistances). */
   readonly dps: number;
   readonly range: number;
-  /** Damage multipliers against hull and shields, in permille. */
+  /** The weapon's own multipliers against hull and shields, in permille (masterplan §9 weapon table "Special"). */
   readonly hullPermille: number;
   readonly shieldPermille: number;
   /** How fast it knocks out engines and guns, relative to its damage, in permille (ion cannons are high). */
   readonly disablePermille: number;
+  /** Which resistance it meets (content/combat.json). */
+  readonly type: DamageType;
+  /** Heat it adds to the shared 0-100 budget per second while it fires (masterplan §9 weapon table). */
+  readonly heatPerSecond: number;
+  /** Hit rate against the smallest targets in permille (1000 = always on target; rails and lances turn slowly). */
+  readonly trackingPermille: number;
+  /** Ticks between shots: 1 = continuous; a railgun lands one heavy slug every `cadenceTicks`. */
+  readonly cadenceTicks: number;
+  /** Homing missiles in flight that point defence can shoot down; null = it hits as it fires. */
+  readonly missile: { readonly speed: number; readonly lifeSeconds: number } | null;
+}
+
+/** Shield generator effect (a shield booster): extra capacity, and faster or earlier recharge. */
+export interface ShieldEffect {
+  readonly capacity: number;
+  /** Recharge rate bonus, permille of the base rate (150 = 15% faster). */
+  readonly rechargeBonusPermille: number;
+  /** A shorter wait after a hit before recharge starts, permille of the base delay (150 = 15% sooner). */
+  readonly delayCutPermille: number;
+}
+
+/** Armour plating: extra hull, a flat share of hull damage stopped, and resistance by damage type. */
+export interface ArmourEffect {
+  readonly hull: number;
+  readonly armourPermille: number;
+  readonly resist: TypeTable;
 }
 
 export interface ModuleDef {
@@ -37,6 +73,16 @@ export interface ModuleDef {
   readonly slotType: SlotType;
   readonly power: number;
   readonly price: number;
+  /** Size rating: S fits every hull, M medium and larger hulls, L heavy and capital hulls. */
+  readonly size: ModuleSize;
+  /** At most one of these on a ship (adaptive plating, a phase screen). */
+  readonly unique: boolean;
+  /** Manufacturer edition (v1.1 §6): standard, efficient, heavy-duty or precision. */
+  readonly edition: EditionId;
+  /** The standard module this edition is made from (itself for a standard one). */
+  readonly family: string;
+  /** Snap-on kit sprite drawn at the slot's anchor when fitted (art/recipes/kits), or null when it is internal. */
+  readonly kit: string | null;
   readonly effects: {
     readonly miningRateMilli?: number | undefined;
     readonly cargo?: number | undefined;
@@ -45,6 +91,18 @@ export interface ModuleDef {
     readonly weapon?: WeaponDef | undefined;
     /** Boarding strength a pod adds. */
     readonly boarding?: number | undefined;
+    /** Heat a mining tool adds per second while it cuts. */
+    readonly heatPerSecond?: number | undefined;
+    readonly shield?: ShieldEffect | undefined;
+    readonly armour?: ArmourEffect | undefined;
+    /** Adaptive plating: resistance that builds toward the damage type being taken, up to `maxPermille`. */
+    readonly adaptive?: { readonly maxPermille: number; readonly perSecondPermille: number } | undefined;
+    /** Point defence: shoots down one hostile missile within `range` every `everyTicks`. */
+    readonly pointDefence?: { readonly range: number; readonly everyTicks: number } | undefined;
+    /** A thermal sink: extra cooling in heat points per second, in use and idle. */
+    readonly cooling?: number | undefined;
+    /** Phase screen (an active module): incoming fire misses for `seconds`, then it recharges. */
+    readonly phase?: { readonly seconds: number; readonly cooldownSeconds: number; readonly heat: number } | undefined;
   };
   readonly description: string;
 }
@@ -280,6 +338,60 @@ export interface EnemyDef {
   readonly boss: BossDef | null;
   /** A security patrol that checks papers before it shoots (masterplan §9 "Helix security"; v1.0 "checkpoints"); null = it attacks on sight. */
   readonly patrol: PatrolDef | null;
+  /** Its armour and resistances (capped by content/combat.json), and any point defence. */
+  readonly defence: EnemyDefenceDef;
+  /** Snap-on kits drawn on its hull art (shield emitters, armour plates, missile pods): presentation only. */
+  readonly kits: readonly { readonly anchor: string; readonly kit: string }[];
+}
+
+export interface EnemyDefenceDef {
+  readonly armourPermille: number;
+  readonly shieldResist: TypeTable;
+  readonly hullResist: TypeTable;
+  readonly pointDefence: { readonly range: number; readonly everyTicks: number } | null;
+}
+
+export type SubsystemId = 'engines' | 'weapons' | 'shields';
+export const SUBSYSTEMS: readonly SubsystemId[] = ['engines', 'weapons', 'shields'];
+
+/** How an edition changes its standard module, each in permille of the standard value (1000 = unchanged). */
+export interface EditionRuleDef {
+  readonly name: string;
+  /** The one plain line a module card shows for the edition. */
+  readonly line: string;
+  /** The module's main effect: damage, shield capacity, armour. */
+  readonly primaryPermille: number;
+  readonly powerPermille: number;
+  readonly heatPermille: number;
+  /** Speed lost to a passive module's mass (armour). */
+  readonly massPermille: number;
+  /** The role-specific quality: weapon range and tracking, shield recharge, armour resistances. */
+  readonly precisionPermille: number;
+  readonly pricePermille: number;
+}
+
+/**
+ * The combat rule tables (content/combat.json; masterplan §9 combat rules, §13.3): damage types, the resistance
+ * caps, shield recharge, the heat budget, subsystem damage, hit rate by target size, module size by hull class
+ * and the manufacturer editions.
+ */
+export interface CombatRulesDef {
+  readonly damageTypes: readonly { readonly id: DamageType; readonly name: string; readonly short: string; readonly summary: string }[];
+  readonly caps: { readonly typeResistPermille: number; readonly armourPermille: number; readonly mitigationPermille: number };
+  readonly shields: { readonly rechargePermillePerSecond: number; readonly delaySeconds: number };
+  readonly heat: {
+    readonly max: number;
+    readonly softAt: number;
+    readonly softOutputPermille: number;
+    readonly lockSeconds: number;
+    readonly resumeBelow: number;
+    /** Cooling in heat points per second by hull class: while guns or tools run, and idle. */
+    readonly cooling: Readonly<Record<HullClass, { readonly active: number; readonly idle: number }>>;
+  };
+  readonly subsystems: { readonly everyHullPermille: number; readonly playerSeconds: number; readonly enemySeconds: number; readonly order: readonly SubsystemId[]; readonly enginesSpeedPermille: number; readonly enginesThrustPermille: number };
+  readonly tracking: { readonly smallRadius: number; readonly largeRadius: number };
+  readonly sizes: Readonly<Record<HullClass, readonly ModuleSize[]>>;
+  readonly editions: Readonly<Record<Exclude<EditionId, 'standard'>, EditionRuleDef>>;
 }
 
 /**
@@ -901,4 +1013,6 @@ export interface Content {
   readonly portraits: ReadonlyMap<string, PortraitDef>;
   /** Convoys, defended zones and evasion runs that missions can start (content/scenarios.json). */
   readonly scenarios: ScenariosDef;
+  /** Damage types, resistances, shields, heat, subsystems, sizes and editions (content/combat.json). */
+  readonly combat: CombatRulesDef;
 }
