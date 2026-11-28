@@ -16,7 +16,7 @@
     },
     "vault": {
       "speaker": "Prism-Under-Rain",
-      "text": "Nine pylons, three doors, one heart, and a sequence carved on the fallen stone at the causeway. Three words, repeated. I can hear that they rhyme. I cannot hear with what.",
+      "text": "Eighteen pylons, three doors, one heart, and a sequence carved on the fallen stone at the causeway. Three words, repeated. I can hear that they rhyme. I cannot hear with what.",
       "choices": [
         { "id": "bye", "text": "If you work it out, tell me.", "next": null, "effects": [] }
       ]

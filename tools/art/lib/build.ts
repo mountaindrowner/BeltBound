@@ -90,8 +90,8 @@ const backgroundSchema = z.strictObject({
       z.strictObject({ ...layerBase, generator: z.literal('static'), size: z.number().int().min(64).max(1024), ramp: z.string() }),
       z.strictObject({ ...layerBase, generator: z.literal('spores'), size: z.number().int().min(64).max(1024), count: z.number().int().min(1).max(600), ramp: z.string() }),
       z.strictObject({ ...layerBase, generator: z.literal('ribbon'), size: z.number().int().min(64).max(1024), ramp: z.string(), accent: z.string(), width: z.number().min(2).max(64) }),
-      z.strictObject({ ...layerBase, generator: z.literal('monoliths'), width: z.number().int().min(32).max(640), height: z.number().int().min(16).max(256), ramp: z.string(), accent: z.string(), screenAnchor }),
-      z.strictObject({ ...layerBase, generator: z.literal('reef'), width: z.number().int().min(32).max(640), height: z.number().int().min(16).max(256), ramp: z.string(), accent: z.string(), screenAnchor }),
+      z.strictObject({ ...layerBase, generator: z.literal('monoliths'), width: z.number().int().min(32).max(1024), height: z.number().int().min(16).max(256), foot: z.number().int().min(0).max(256).default(0), ramp: z.string(), accent: z.string(), screenAnchor }),
+      z.strictObject({ ...layerBase, generator: z.literal('reef'), width: z.number().int().min(32).max(1024), height: z.number().int().min(16).max(256), foot: z.number().int().min(0).max(256).default(0), ramp: z.string(), accent: z.string(), screenAnchor }),
       z.strictObject({ ...layerBase, generator: z.literal('derelicts'), kind: z.enum(['arches', 'antennae', 'skyline', 'arrays']), width: z.number().int().min(32).max(512), height: z.number().int().min(16).max(256), ramp: z.string(), screenAnchor }),
       z.strictObject({ ...layerBase, generator: z.literal('shards'), size: z.number().int().min(64).max(1024), count: z.number().int().min(1).max(400), ramp: z.string() }),
       z.strictObject({ ...layerBase, generator: z.literal('opal'), size: z.number().int().min(64).max(1024), ramps: z.array(z.string()).min(2).max(4), cover: z.number().min(0.3).max(0.8).default(0.5) }),
@@ -268,8 +268,8 @@ export function buildArt(): ArtBuild {
           : layer.generator === 'opal' ? generateOpalTile(layer.seed, layer.size, palette, layer.ramps, layer.cover)
           : layer.generator === 'spores' ? generateSporeTile(layer.seed, layer.size, layer.count, palette, layer.ramp)
           : layer.generator === 'ribbon' ? generateRibbonTile(layer.seed, layer.size, palette, layer.ramp, layer.accent, layer.width)
-          : layer.generator === 'reef' ? generateReefHorizon(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.accent)
-          : layer.generator === 'monoliths' ? generateMonolithHorizon(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.accent)
+          : layer.generator === 'reef' ? generateReefHorizon(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.accent, layer.foot)
+          : layer.generator === 'monoliths' ? generateMonolithHorizon(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.accent, layer.foot)
           : layer.generator === 'lanes' ? generateLanesTile(layer.seed, layer.size, palette, layer.ramp, layer.accent, layer.cover, layer.wakeTone)
           : layer.generator === 'derelicts' ? (layer.kind === 'skyline' || layer.kind === 'arrays' ? generateOrbitalWorks(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.kind) : generateDerelicts(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.kind))
           : generateSkyBody(sky!);

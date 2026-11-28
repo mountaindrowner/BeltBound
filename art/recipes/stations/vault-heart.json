@@ -21,32 +21,32 @@
   "legend": {
     "A": {
       "ramp": "tessel-graphite",
-      "tone": 1,
+      "tone": 2,
       "shade": "flat"
     },
     "B": {
       "ramp": "tessel-graphite",
-      "tone": 2,
+      "tone": 3,
       "shade": "flat"
     },
     "E": {
       "ramp": "tessel-graphite",
-      "tone": 3,
+      "tone": 4,
       "shade": "flat"
     },
     "e": {
       "ramp": "tessel-graphite",
-      "tone": 0,
+      "tone": 1,
       "shade": "flat"
     },
     "m": {
       "ramp": "meridian-seam",
-      "tone": 0,
+      "tone": 1,
       "shade": "flat"
     },
     "M": {
       "ramp": "meridian-seam",
-      "tone": 1,
+      "tone": 2,
       "shade": "flat"
     },
     "r": {

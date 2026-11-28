@@ -82,7 +82,6 @@ export function generateRibbonTile(seed: number, size: number, palette: Palette,
   const rng = new SeededRandom(seed);
   const out = new Raster(size, size);
   const top = palette.rampLength(ramp) - 1;
-  const accentTop = palette.rampLength(accent) - 1;
   const p1 = rng.nextFloat() * Math.PI * 2;
   const p2 = rng.nextFloat() * Math.PI * 2;
   // High in the tile, so a view that starts at its top sees the ribbon; one slow wave and a gentler second per tile.
@@ -102,10 +101,10 @@ export function generateRibbonTile(seed: number, size: number, palette: Palette,
         const level = glow * 3 + (b - 0.5) * 1.1;
         if (level < 0.35) continue;
         // Soft: the core reaches tone 2 only along its thickest stretches; the rest stays in tones 0-1.
-        const tone = level > 2.75 && w > width * 0.85 ? Math.min(top, 2) : level > 1.6 ? 1 : 0;
+        const tone = level > 2.75 && w > width * 0.85 && b < 0.4 ? Math.min(top, 2) : level > 1.9 ? 1 : 0;
         out.set(x, y, palette.colour(ramp, Math.min(top, tone)));
       } else if (d2 < 1 && (1 - d2) * 2 + (b - 0.5) > 0.8) {
-        out.set(x, y, palette.colour(accent, Math.min(accentTop, 1)));
+        out.set(x, y, palette.colour(accent, 0));
       }
     }
   }
@@ -116,9 +115,23 @@ export function generateRibbonTile(seed: number, size: number, palette: Palette,
  * A violet living reef on the horizon (a landmark layer anchored low on the screen): a mass of rounded coral
  * heads along the bottom, branching fans and tall fronds rising out of it, lit faintly on the upper-left edges,
  * with polyp lights in the accent ramp scattered over the upper growth. Opaque below its skyline so it reads as
- * one living mass, transparent above.
+ * one living mass, transparent above. `foot` rows of the dark mass continue under it, so parallax in a tall sector
+ * never lifts the reef's bottom edge into view.
  */
-export function generateReefHorizon(seed: number, width: number, height: number, palette: Palette, ramp: string, accent: string): Raster {
+export function generateReefHorizon(seed: number, width: number, height: number, palette: Palette, ramp: string, accent: string, foot: number): Raster {
+  return withFoot(reefGrowth(seed, width, height, palette, ramp, accent), foot, palette, ramp);
+}
+
+/** `foot` rows of the ramp's darkest tone under a horizon, so parallax never lifts its bottom edge into view. */
+function withFoot(top: Raster, foot: number, palette: Palette, ramp: string): Raster {
+  if (foot <= 0) return top;
+  const out = new Raster(top.width, top.height + foot);
+  out.blit(top, 0, 0);
+  for (let y = top.height; y < top.height + foot; y++) for (let x = 0; x < top.width; x++) out.set(x, y, palette.colour(ramp, 0));
+  return out;
+}
+
+function reefGrowth(seed: number, width: number, height: number, palette: Palette, ramp: string, accent: string): Raster {
   const rng = new SeededRandom(seed);
   const out = new Raster(width, height);
   const top = palette.rampLength(ramp) - 1;
@@ -170,8 +183,9 @@ export function generateReefHorizon(seed: number, width: number, height: number,
       const b = bayer(x, y);
       const edge = !at(x - 1, y) || !at(x, y - 1);
       const depth = y / height + (shadeNoise(x / width, y / height) - 0.5) * 0.3 + (b - 0.5) * 0.18;
-      let tone = depth > 0.82 ? 0 : 1;
-      if (edge) tone = Math.min(top, 2);
+      // The reef stays a dark mass behind play (minable reef growths are a ramp step or two brighter): tone 0, the lit edge 1.
+      let tone = depth < 0.4 && b < 0.3 ? 1 : 0;
+      if (edge) tone = Math.min(top, 1);
       out.set(x, y, palette.colour(ramp, tone));
     }
   }
@@ -191,7 +205,11 @@ export function generateReefHorizon(seed: number, width: number, height: number,
  * monoliths, some standing, some leaning, some broken off at an angle, lit faintly along their upper-left edges,
  * with a few seams of dead Meridian light running up their faces. Transparent above the skyline.
  */
-export function generateMonolithHorizon(seed: number, width: number, height: number, palette: Palette, ramp: string, accent: string): Raster {
+export function generateMonolithHorizon(seed: number, width: number, height: number, palette: Palette, ramp: string, accent: string, foot: number): Raster {
+  return withFoot(monoliths(seed, width, height, palette, ramp, accent), foot, palette, ramp);
+}
+
+function monoliths(seed: number, width: number, height: number, palette: Palette, ramp: string, accent: string): Raster {
   const rng = new SeededRandom(seed);
   const out = new Raster(width, height);
   const solid = new Uint8Array(width * height);

@@ -432,21 +432,23 @@ describe('the three zones', () => {
     expect(nursery.field.clusters.map((c) => c.id)).toEqual(['cluster.reef-wall', 'cluster.spore-meadow', 'cluster.moulting-grounds']);
   });
 
-  it('the Silent Vault: nine pylons ring the Nave with three doors, the sealed Heart at its centre, three console alcoves inside and a causeway of open water from the gate', () => {
+  it('the Silent Vault: eighteen pylons ring the Nave with three doors, the sealed Heart at its centre, three console alcoves inside and a causeway of open water from the gate', () => {
     const vault = sector(VAULT);
     const nave = vault.field.clearings.find((c) => c.id === 'clearing.vault-nave')!;
     expect(nave).toMatchObject({ x: 900, y: -100, radius: 720 });
     const rocks = generateSectorRocks(content, VAULT);
     for (const c of vault.field.clearings) for (const a of rocks) expect(Math.hypot(a.x - c.x, a.y - c.y), c.id).toBeGreaterThanOrEqual(c.radius + a.radius);
     const pylons = vault.landmarks.filter((l) => l.id.startsWith('landmark.vault-pylon-'));
-    expect(pylons.length).toBe(9);
+    expect(pylons.length).toBe(18);
     for (const p of pylons) {
       expect(Math.round(Math.hypot(p.x - nave.x, p.y - nave.y))).toBe(820);
       expect(p.collisionRadius).toBeGreaterThan(30);
     }
-    // Three doorways: the gaps in the ring at 180 (west, toward the gate), 300 and 60 degrees.
-    const angles = pylons.map((p) => Math.round((((Math.atan2(p.y - nave.y, p.x - nave.x) * 180) / Math.PI) + 360) % 360)).sort((a, b) => a - b);
-    expect(angles).toEqual([0, 30, 90, 120, 150, 210, 240, 270, 330]);
+    // A colonnade every 15 degrees with three doorways: the gaps at 180 (west, toward the gate), 300 and 60 degrees.
+    const angles = pylons.map((p) => (((Math.atan2(p.y - nave.y, p.x - nave.x) * 180) / Math.PI) + 360) % 360).sort((a, b) => a - b);
+    const ring = Array.from({ length: 24 }, (_, k) => k * 15 + 7.5).filter((d) => ![52.5, 67.5, 172.5, 187.5, 292.5, 307.5].includes(d));
+    expect(angles.map((a) => Math.round(a * 2) / 2)).toEqual(ring);
+    for (const door of [60, 180, 300]) for (const a of angles) expect(Math.abs(((a - door + 540) % 360) - 180), `door ${door}`).toBeGreaterThan(20);
     const heart = vault.landmarks.find((l) => l.id === 'landmark.vault-heart')!;
     expect([heart.x, heart.y]).toEqual([nave.x, nave.y]);
     const consoles = vault.field.clearings.filter((c) => c.id.startsWith('clearing.vault-console-'));
