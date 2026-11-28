@@ -5,7 +5,7 @@ import { learnPhrase } from './language.ts';
 import { presentLandmarks } from './world.ts';
 import { hostileById } from './hostiles.ts';
 import { catalogueEntryOf, recordCatalogue, sensorsFouled } from './fauna.ts';
-import { noduleAt, scanNodule } from './parts.ts';
+import { noduleAt, noduleResonance, scanNodule } from './parts.ts';
 import { consoleAt, revealGlyph } from './vaults.ts';
 
 /**
@@ -121,8 +121,11 @@ export function stepScanner(content: Content, state: GameState, events: GameEven
   if (blocker === 'out-of-range') return broken('range');
   if (blocker === 'fouled') return broken('fouled');
   if (blocker !== null) return { ...state, scanner: { ...state.scanner, deep: null } };
+  // A resonant nodule rings only while its creature chimes (src/domain/parts.ts): the scan holds between chimes.
+  const resonance = noduleResonance(content, state, deep.target);
+  if (resonance !== null && !resonance.ringing) return state;
   const ticks = deep.ticks + 1;
-  if (ticks < DEEP_SCAN_TICKS) return { ...state, scanner: { ...state.scanner, deep: { ...deep, ticks } } };
+  if (ticks < (resonance?.ticks ?? DEEP_SCAN_TICKS)) return { ...state, scanner: { ...state.scanner, deep: { ...deep, ticks } } };
   events.push({ type: 'DeepScanned', target: deep.target });
   const cleared: GameState = { ...state, scanner: { ...state.scanner, deep: null } };
   // A creature: read and catalogued (once per creature per visit; the entry once ever).

@@ -420,7 +420,7 @@ export interface PartsDef {
 /**
  * The pacify route (masterplan 6.2): scan every resonant nodule on its body (deep scan, at offsets from its centre,
  * facing north) and knock out every Meridian beacon in its arena (structures at offsets from the encounter post,
- * fought as `beacon`). Each standing beacon makes it `agitationPermille` more dangerous (an environmental mechanic
+ * fought as `beacon`); a nodule can be read only while the creature chimes (`resonanceSeconds` of it). Each standing beacon makes it `agitationPermille` more dangerous (an environmental mechanic
  * that helps the hunt too). Once all are done the encounter ends `pacified` and `reward` is recovered (hold first,
  * the rest at reference price).
  */
@@ -429,6 +429,12 @@ export interface PacifyDef {
   readonly beacon: string;
   readonly beacons: readonly { readonly id: string; readonly name: string; readonly x: number; readonly y: number }[];
   readonly agitationPermille: number;
+  /**
+   * A nodule only rings while the creature chimes (its telegraph, the charge before each attack): a focused scan of one
+   * advances only then, and needs this many seconds of ringing (masterplan 6.2 "three-stage telegraph pattern": the
+   * calm route is read off the same telegraphs the hunt dodges).
+   */
+  readonly resonanceSeconds: number;
   readonly reward: Readonly<Record<string, number>>;
   readonly text: string;
 }

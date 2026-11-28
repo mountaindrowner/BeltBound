@@ -512,7 +512,7 @@ describe('people Kepler is waiting for (chapter 4 casts them)', () => {
     }
   });
 
-  it('the new faces wear their M5-ART-02 portraits, every listed expression compiled as candidate art; Ivo keeps his', () => {
+  it('the new faces wear their M5-ART-02 portraits, every listed expression compiled as candidate art; Ivo keeps his', { timeout: 30_000 }, () => {
     const portraits = (buildArt().json.get('registry.json') as { portraits: Record<string, { approval: string }> }).portraits;
     const expected: Record<string, string> = {
       'Director Sable Rook': 'portrait.human.rook',

@@ -5,6 +5,7 @@ import type { Content } from '../../src/domain/content-types.ts';
 import { enemyWeapon, LEASH_MARGIN } from '../../src/domain/encounters.ts';
 import type { FlightInput } from '../../src/domain/flight.ts';
 import { freshEnemy } from '../../src/domain/hostiles.ts';
+import { guardingLimb, nodulesHere } from '../../src/domain/parts.ts';
 import { applyEffects } from '../../src/domain/missions.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
@@ -58,6 +59,9 @@ export const NEW_LOADOUTS: readonly Loadout[] = [
   { id: 'ch4 Jackal AC+PL+ION sink+shield+armour', chapter: 4, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.pulse-laser-mk1', 'weapon-3': 'module.weapon.ion-cannon-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' } },
   { id: 'ch3 Jackal AC+ION sink+shield', chapter: 3, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.ion-cannon-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster' } },
   { id: 'ch4 Jackal RAIL+PL+MSL sink+PD+armour', chapter: 4, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.railgun-mk1', 'weapon-2': 'module.weapon.pulse-laser-mk1', 'weapon-3': 'module.weapon.missile-rack-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.point-defence', 'utility-3': 'module.defence.armour-tile' } },
+  // Chapter 6 (M4-17b): the chapter 5 kinetic fit is the chapter 6 baseline (no new guns arrive before Nacre); an ion fit for the pacify route.
+  { id: 'ch6 Jackal AC+RAIL+ION sink+shield+armour', chapter: 6, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.railgun-mk1', 'weapon-3': 'module.weapon.ion-cannon-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' } },
+  { id: 'ch6 Jackal ION+ION+AC sink+shield+armour', chapter: 6, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.ion-cannon-mk1', 'weapon-2': 'module.weapon.ion-cannon-mk1', 'weapon-3': 'module.weapon.autocannon-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' } },
   // Chapter 5 (M4-15b): kinetic fits for the comet (the Maw's ice plates crack best under kinetic and explosive fire), and the energy fit it punishes.
   { id: 'ch5 Jackal AC+RAIL+ION sink+shield+armour', chapter: 5, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.railgun-mk1', 'weapon-3': 'module.weapon.ion-cannon-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' } },
   { id: 'ch5 Jackal AC+AC+MSL sink+shield+armour', chapter: 5, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.autocannon-mk1', 'weapon-3': 'module.weapon.missile-rack-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' } },
@@ -157,12 +161,14 @@ export function bossFight(content: Content, start: GameState, enemyId: string, m
       const nearest = [...escorts].sort((a, b) => Math.hypot(a.x - s.ship.x, a.y - s.ship.y) - Math.hypot(b.x - s.ship.x, b.y - s.ship.y))[0];
       const target = nearest ?? boss;
       if (s.target !== target.id) s = must(content, s, { type: 'SelectTarget', target: target.id });
+      // A core behind armoured limbs (the Glassmother): the guns strike the nearest limb, so the pilot closes on that limb.
+      const limb = target === boss ? guardingLimb(s, boss.id) : null;
       if (!s.combat.firing) s = must(content, s, { type: 'SetFiring', firing: true });
       const bx = boss.x - s.ship.x;
       const by = boss.y - s.ship.y;
       const bd = Math.hypot(bx, by) || 1;
-      const tx = target.x - s.ship.x;
-      const ty = target.y - s.ship.y;
+      const tx = (limb ?? target).x - s.ship.x;
+      const ty = (limb ?? target).y - s.ship.y;
       const td = Math.hypot(tx, ty) || 1;
       const intent = enemyIntent(boss, def, s.tick);
       const phase = def.boss?.phases[boss.phase];
@@ -188,6 +194,76 @@ export function bossFight(content: Content, start: GameState, enemyId: string, m
     if (out.events.some((e) => e.type === 'ShipDisabled')) return { minutes: null, retreats, phases, overheats };
   }
   return { minutes: null, retreats, phases, overheats };
+}
+
+/**
+ * The pacify route (M4-17b, the Glassmother): a pilot that never shoots the creature. It knocks out each Meridian
+ * beacon in the arena (guns on the beacon, ion fits fastest), then reads each resonant nodule with a focused scan from
+ * close by, breaking away from heavy telegraphs and retreating to repair below 30% hull like `bossFight`.
+ */
+export function pacifyFight(content: Content, start: GameState, enemyId: string, maxMinutes = 14, retreatBelow = 0.3): { minutes: number | null; retreats: number; outcome: string | null } {
+  const post = { id: 'encounter.ttk-pacify', enemy: enemyId, sector: SHALE, x: -1200, y: 300, radius: 600, hullPermille: 1000 };
+  let s = applyEffects(content, start, [{ type: 'encounter', ...post }], []);
+  let retreats = 0;
+  let retreating = false;
+  for (let t = 0; t < maxMinutes * 1800; t++) {
+    const boss = s.encounter.enemy;
+    const stats = shipStats(content, s);
+    let input: FlightInput = HOLD;
+    if (retreating) {
+      const dx = s.ship.x - post.x;
+      const dy = s.ship.y - post.y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (boss === null && d > post.radius + LEASH_MARGIN + 50) {
+        s = { ...s, combat: { ...s.combat, hull: stats.hullMax * 1000, shield: stats.shieldMax * 1000 } };
+        retreating = false;
+      } else input = { thrust: { x: dx / d, y: dy / d }, brake: false };
+    } else if (boss !== null) {
+      if (s.combat.hull < stats.hullMax * 1000 * retreatBelow) {
+        retreating = true;
+        retreats++;
+        continue;
+      }
+      const def = content.enemies.get(boss.def)!;
+      const beacon = s.encounter.wing.filter((e) => e.group?.startsWith(`beacon:${boss.id}:`)).sort((a, b) => Math.hypot(a.x - s.ship.x, a.y - s.ship.y) - Math.hypot(b.x - s.ship.x, b.y - s.ship.y))[0];
+      const nodule = beacon ? null : nodulesHere(content, s).find((n) => !n.known) ?? null;
+      const bx = boss.x - s.ship.x;
+      const by = boss.y - s.ship.y;
+      const bd = Math.hypot(bx, by) || 1;
+      const intent = enemyIntent(boss, def, s.tick);
+      const phase = def.boss?.phases[boss.phase];
+      const gun = enemyWeapon(def, boss);
+      if (beacon) {
+        if (s.target !== beacon.id) s = must(content, s, { type: 'SelectTarget', target: beacon.id });
+        if (!s.combat.firing) s = must(content, s, { type: 'SetFiring', firing: true });
+        const dx = beacon.x - s.ship.x;
+        const dy = beacon.y - s.ship.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d > stats.weaponMinRange - 12) input = { thrust: { x: dx / d, y: dy / d }, brake: false };
+      } else if (nodule) {
+        if (s.target !== nodule.id) s = must(content, s, { type: 'SelectTarget', target: nodule.id });
+        if (s.scanner.deep === null && applyCommand(content, s, { type: 'StartDeepScan', id: `ttk.${serial}` }).ok) s = must(content, s, { type: 'StartDeepScan' });
+        const dx = nodule.x - s.ship.x;
+        const dy = nodule.y - s.ship.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d > 300) input = { thrust: { x: dx / d, y: dy / d }, brake: false };
+      }
+      // Heavy telegraphs: break away (rams sideways, a pulse straight out), as in bossFight.
+      if (phase?.ram && (intent === 'charging' || intent === 'firing') && bd < gun.range + 120) input = { thrust: { x: Math.cos(boss.heading) * 0.9 - (bx / bd) * 0.3, y: Math.sin(boss.heading) * 0.9 - (by / bd) * 0.3 }, brake: false };
+      else if (gun.dps >= 20 && !phase?.ram && (intent === 'charging' || intent === 'firing') && bd < gun.range + 25) input = { thrust: { x: -bx / bd, y: -by / bd }, brake: false };
+    } else if (s.dockedAt === null && s.encounter.scripted.length > 0) {
+      const dx = post.x - s.ship.x;
+      const dy = post.y - s.ship.y;
+      const d = Math.hypot(dx, dy) || 1;
+      input = { thrust: { x: dx / d, y: dy / d }, brake: false };
+    } else break;
+    const out = stepWorld(content, s, input);
+    s = out.state;
+    const resolved = out.events.find((e) => e.type === 'EncounterResolved');
+    if (resolved && resolved.type === 'EncounterResolved') return { minutes: (t + 1) / 1800, retreats, outcome: resolved.outcome };
+    if (out.events.some((e) => e.type === 'ShipDisabled')) return { minutes: null, retreats, outcome: null };
+  }
+  return { minutes: null, retreats, outcome: null };
 }
 
 const isMain = process.argv[1] !== undefined && import.meta.url.endsWith(process.argv[1].split('/').pop()!);
@@ -222,6 +298,12 @@ if (isMain) {
     ['enemy.creature.comet-maw', 'ch5 Jackal AC+RAIL+ION sink+shield+armour'],
     ['enemy.creature.comet-maw', 'ch5 Jackal AC+AC+MSL sink+shield+armour'],
     ['enemy.creature.comet-maw', 'ch5 Jackal PL+PL+PL sink+shield+armour'],
+    // The Glassmother (chapter 6, mandatory, hunt route): limbs first (guns on the core strike the nearest limb), then the core.
+    ['enemy.creature.glassmother', 'ch6 Jackal AC+RAIL+ION sink+shield+armour'],
+    ['enemy.creature.glassmother', 'ch5 Jackal AC+AC+MSL sink+shield+armour'],
+    ['enemy.creature.glassmother', 'ch5 Jackal PL+PL+PL sink+shield+armour'],
+    ['enemy.creature.glassmother', 'ch4 Jackal RAIL+PL+MSL sink+PD+armour'],
+    ['enemy.creature.glassmother', 'ch4 Jackal AC+PL+ION sink+shield+armour'],
   ];
   for (const [boss, lid] of bosses) {
     const l = all.find((x) => x.id === lid)!;
@@ -229,5 +311,15 @@ if (isMain) {
     if (p === null) continue;
     const r = bossFight(content, p, boss);
     console.log(`| ${boss.replace('enemy.', '')} | ${lid} | ${r.minutes === null ? 'not beaten' : r.minutes.toFixed(1)} | ${r.retreats} | ${r.phases} | ${r.overheats} |`);
+  }
+  console.log('');
+  console.log('| Pacify route | Loadout | Minutes | Retreats | Outcome |');
+  console.log('|---|---|---|---|---|');
+  for (const lid of ['ch6 Jackal AC+RAIL+ION sink+shield+armour', 'ch6 Jackal ION+ION+AC sink+shield+armour', 'ch5 Jackal PL+PL+PL sink+shield+armour']) {
+    const l = all.find((x) => x.id === lid)!;
+    const p = pilot(content, l);
+    if (p === null) continue;
+    const r = pacifyFight(content, p, 'enemy.creature.glassmother');
+    console.log(`| creature.glassmother | ${lid} | ${r.minutes === null ? 'not calmed' : r.minutes.toFixed(1)} | ${r.retreats} | ${r.outcome ?? '-'} |`);
   }
 }

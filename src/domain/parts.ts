@@ -1,3 +1,4 @@
+import { SIM_HZ } from './clock.ts';
 import type { Content, EnemyDef } from './content-types.ts';
 import { standDown } from './encounters.ts';
 import { takeSpoils } from './fauna.ts';
@@ -186,6 +187,20 @@ export function noduleAt(content: Content, state: GameState, target: string): { 
   const at = bodyPoint(boss.x, boss.y, boss.heading, n.x, n.y);
   return { ...at, known: state.flags[noduleFlag(boss.encounter, n.id)] === true, encounter: boss.encounter, nodule: n.id, name: n.name };
 }
+
+/**
+ * A nodule target's resonance: it rings only while its creature charges (the telegraph), and a scan needs
+ * `resonanceSeconds` of ringing. Null for any other target. Shared by the scanner and the HUD.
+ */
+export function noduleResonance(content: Content, state: GameState, target: string): { ringing: boolean; ticks: number } | null {
+  if (noduleAt(content, state, target) === null) return null;
+  const boss = state.encounter.enemy!;
+  const def = content.enemies.get(boss.def)!;
+  const ringing = state.tick >= boss.regroupUntilTick && boss.mode === 'attack' && boss.cycle < (bossPhaseRhythm(def, boss)?.charge ?? 0) && state.tick >= boss.disabledUntilTick;
+  return { ringing, ticks: def.pacify!.resonanceSeconds * SIM_HZ };
+}
+
+const bossPhaseRhythm = (def: EnemyDef, boss: EnemyState): { charge: number } | null => def.boss?.phases[Math.min(boss.phase, def.boss.phases.length - 1)]?.rhythm ?? null;
 
 /** Nodule targets of the boss fighting now (for selection, taps and markers). */
 export function nodulesHere(content: Content, state: GameState): { id: string; x: number; y: number; known: boolean; name: string }[] {

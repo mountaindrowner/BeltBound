@@ -830,7 +830,7 @@
       "name": "Glassmother limb",
       "faction": "faction.farwatch",
       "sprite": "creature.glassmother.limb",
-      "hull": 650,
+      "hull": 600,
       "shield": 0,
       "speed": 1,
       "collisionRadius": 22,
@@ -853,7 +853,8 @@
         "armourPermille": 100,
         "shieldResist": {},
         "hullResist": {
-          "energy": 250
+          "energy": 100,
+          "explosive": 300
         }
       }
     },
@@ -862,8 +863,8 @@
       "name": "Meridian beacon",
       "faction": "faction.meridian-legacy",
       "sprite": "station.meridian.beacon",
-      "hull": 220,
-      "shield": 140,
+      "hull": 900,
+      "shield": 300,
       "speed": 1,
       "collisionRadius": 16,
       "weapon": {
@@ -926,12 +927,12 @@
       "name": "Glassmother",
       "faction": "faction.farwatch",
       "sprite": "creature.glassmother",
-      "hull": 7200,
+      "hull": 8000,
       "shield": 0,
       "speed": 40,
       "collisionRadius": 76,
       "weapon": {
-        "dps": 10,
+        "dps": 8,
         "range": 300,
         "hullPermille": 1000,
         "shieldPermille": 1000,
@@ -1020,11 +1021,12 @@
             "y": 600
           }
         ],
-        "agitationPermille": 150,
+        "agitationPermille": 100,
         "reward": {
           "resource.research-sample": 10
         },
-        "text": "Calm it: read its three resonant nodules and silence the Meridian beacons driving it"
+        "text": "Calm it: read its three resonant nodules and silence the Meridian beacons driving it",
+        "resonanceSeconds": 10
       },
       "boss": {
         "title": "Mother of the Nursery",
@@ -1034,7 +1036,7 @@
             "name": "Chorus",
             "belowPermille": 1000,
             "weapon": {
-              "dps": 10,
+              "dps": 8,
               "range": 300,
               "hullPermille": 1000,
               "shieldPermille": 1000,
@@ -1056,7 +1058,7 @@
             "belowPermille": 650,
             "weapon": {
               "dps": 6,
-              "range": 240,
+              "range": 200,
               "hullPermille": 1000,
               "shieldPermille": 1000,
               "disablePermille": 0,
@@ -1064,9 +1066,9 @@
             },
             "speedPercent": 105,
             "rhythm": {
-              "charge": 60,
-              "fire": 30,
-              "reposition": 45
+              "charge": 50,
+              "fire": 24,
+              "reposition": 75
             },
             "telegraph": "GLASS RINGING: it lunges; get off its line",
             "regroupSeconds": 4,
@@ -1081,7 +1083,7 @@
             "belowPermille": 300,
             "weapon": {
               "dps": 22,
-              "range": 200,
+              "range": 170,
               "hullPermille": 1100,
               "shieldPermille": 900,
               "disablePermille": 0,
@@ -1089,11 +1091,11 @@
             },
             "speedPercent": 110,
             "rhythm": {
-              "charge": 60,
+              "charge": 54,
               "fire": 24,
-              "reposition": 40
+              "reposition": 60
             },
-            "telegraph": "RESONANCE PEAK: get beyond 200 now",
+            "telegraph": "RESONANCE PEAK: get beyond 170 now",
             "regroupSeconds": 4
           }
         ]
@@ -1102,8 +1104,9 @@
         "armourPermille": 150,
         "shieldResist": {},
         "hullResist": {
-          "energy": 250,
-          "ion": 300
+          "energy": 150,
+          "ion": 300,
+          "explosive": 200
         }
       }
     }

@@ -270,6 +270,7 @@ const enemySchema = z.strictObject({
       beacon: id('enemy'),
       beacons: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), name: z.string().min(1).max(30), x: z.number().int().min(-1500).max(1500), y: z.number().int().min(-1500).max(1500) })).min(1).max(4),
       agitationPermille: z.number().int().min(0).max(1000),
+      resonanceSeconds: z.number().int().min(1).max(20),
       reward: z.record(id('resource'), z.number().int().min(1).max(200)),
       text: z.string().min(1).max(140),
     })
