@@ -25,8 +25,6 @@ export interface TitleActions {
   /** New game chosen (after the confirmation when a save exists). */
   readonly onNewGame: () => void;
   readonly onStory: () => void;
-  /** A sheet opened or closed, so the controller can play a cue. */
-  readonly onNavigate: (kind: 'open' | 'back') => void;
 }
 
 export interface CreditsInfo {
@@ -69,13 +67,13 @@ export function menuView(summary: SaveSummary | null, notice: string | null, act
   return nav;
 }
 
-export function confirmSheet(summary: SaveSummary, actions: TitleActions, close: () => void): HTMLElement {
+export function confirmSheet(summary: SaveSummary, onNewGame: () => void, close: () => void): HTMLElement {
   const body = h(
     'div',
     { class: 'body' },
     h('p', {}, 'Start over from the beginning?'),
     h('p', { class: 'note warn' }, `Your save (${summary.ship}, ${summary.credits}, ${summary.mission ?? `chapter ${summary.chapter}`}, played ${summary.playTime}) is replaced when the new game begins, after the story intro. Until then it stays as it is.`),
-    h('button', { type: 'button', id: 'title-new-confirm', class: 'primary', click: actions.onNewGame }, 'Start a new game'),
+    h('button', { type: 'button', id: 'title-new-confirm', class: 'primary', click: onNewGame }, 'Start a new game'),
     h('button', { type: 'button', id: 'title-confirm-back', click: close }, 'Keep my save'),
   );
   return h('section', { class: 'sheet', 'aria-label': 'New game' }, h('header', {}, h('h2', {}, 'New game'), h('button', { type: 'button', id: 'title-new-back', click: close }, 'Back')), body);

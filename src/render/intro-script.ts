@@ -49,10 +49,10 @@ export function typeMs(beat: IntroBeat): number {
   return Math.round((beat.text.length / TYPE_CPS) * 1000);
 }
 
-/** Time to read a finished line: about 3.3 words a second, never rushed, never dragging. */
+/** Time to hold a finished line (reading starts while it types): never rushed, never dragging. */
 export function readMs(beat: IntroBeat): number {
   const words = beat.text.split(/\s+/).filter(Boolean).length;
-  return Math.max(3000, Math.min(7500, 1600 + words * 300));
+  return Math.max(3000, Math.min(5500, 1200 + words * 220));
 }
 
 /** When the line starts typing, from the beat's start. */

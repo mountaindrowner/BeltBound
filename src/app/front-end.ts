@@ -220,7 +220,6 @@ export class FrontEnd {
           onContinue: () => this.continueGame(),
           onNewGame: () => this.startIntro('new'),
           onStory: () => this.startIntro('replay'),
-          onNavigate: () => undefined,
         },
         (sheet) => this.openSheet(sheet),
       ),
@@ -241,14 +240,15 @@ export class FrontEnd {
     const close = (): void => this.openSheet('none');
     const rerender = (): void => this.openSheet(this.sheet, true);
     const summary = host.summary();
-    const scenes = [...(this.assets?.sceneInfo.values() ?? [])];
+    // Foreground layers ("<id>.fg") belong to their scene and are not counted on their own.
+    const scenes = [...(this.assets?.sceneInfo ?? [])].filter(([id]) => !id.endsWith('.fg')).map(([, s]) => s);
     this.sheetEl.replaceChildren(
       sheet === 'settings'
         ? settingsSheet(host.settings, () => this.startIntro('replay'), rerender, close)
         : sheet === 'credits'
-          ? creditsSheet({ version: host.version, scenes: this.assets?.scenes.size ?? 0, pixellabScenes: scenes.filter((s) => /pixellab/i.test(s.source ?? '')).length, portraits: this.assets?.portraitCount ?? 0 }, close)
+          ? creditsSheet({ version: host.version, scenes: scenes.length, pixellabScenes: scenes.filter((s) => /pixellab/i.test(s.source ?? '')).length, portraits: this.assets?.portraitCount ?? 0 }, close)
           : summary
-            ? confirmSheet(summary, { onContinue: () => undefined, onNewGame: () => this.startIntro('new'), onStory: () => undefined, onNavigate: () => undefined }, close)
+            ? confirmSheet(summary, () => this.startIntro('new'), close)
             : h('div', {}),
     );
     if (this.keyboard) this.sheetEl.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });

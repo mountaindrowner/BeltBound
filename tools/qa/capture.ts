@@ -9,6 +9,9 @@
  * campaign. Screenshots go to docs/testing/evidence/m1/. A last pass flies
  * every candidate hull in art-review mode (captures in artifacts/qa/hulls/, ignored).
  *
+ * The first section plays the front end (?e2e=1&intro=1): the title, its menu, the whole story intro, Continue and
+ * a skipped New game over a save; every other section opens with plain ?e2e=1, which goes straight to the game.
+ *
  * The script reads state through a read-only probe (?e2e=1) to know where to
  * steer; every change to the game goes through the same touches a player uses.
  * Browser emulation is not device verification (masterplan §16.1).
