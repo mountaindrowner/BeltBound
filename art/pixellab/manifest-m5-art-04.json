@@ -102,7 +102,20 @@
         }
       ],
       "expectedGenerations": 14,
-      "output": "audio/pixellab/clean/music.nacre-gardens.tension.mp3 (stereo MP3 96 kbps, loop body 60-120 s, -16 LUFS integrated)"
+      "output": "audio/pixellab/clean/music.nacre-gardens.tension.mp3 (stereo MP3 96 kbps, loop body 60-120 s, -16 LUFS integrated)",
+      "reroll": {
+        "reason": "both takes of the first tension restyle (10 generations) put 45% of their energy under 60 Hz (the calm pick has 28%, every earlier recorded take 8-20%): a phone speaker loses it and the take would sit thin and quiet once levelled, and it would mask low effects. This reroll keeps the melody and mood and asks for a light low end.",
+        "expectedGenerations": 14,
+        "request": {
+          "style": "The same melody, darker and watchful, with a light low end: the melody on a thin glassy bowed synth, a soft muted mid-register synth pulse like a slow distant heartbeat, creaking organic textures like shells and chitin, sparse ticking wooden percussion, uneasy clustered chords on a dark shimmering pad, no deep bass drones. Something moves in the dark reef; restrained suspense, steady tempo, no big drum fills, keeps flowing with no ending.",
+          "instrumental": true,
+          "bpm": 66,
+          "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, deep bass drone, 808 bass, dubstep wobble, long fade out",
+          "style_weight": 0.6,
+          "name": "BELTBORN Nacre Gardens (tension)",
+          "restyle_song_id": "623780c1-6a20-43d7-8f98-465f97dfe1cb"
+        }
+      }
     },
     {
       "assetId": "music.nacre-gardens.combat",
