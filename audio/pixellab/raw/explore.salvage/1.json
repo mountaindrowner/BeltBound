@@ -1,0 +1,35 @@
+{
+  "asset": "explore.salvage",
+  "date": "2026-11-28T16:56:06.453091+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "salvaging scrap from a wreck: a magnetic grab and metal scraps clattering into a hold",
+    "seconds": 0.8,
+    "name": "BELTBORN explore.salvage"
+  },
+  "note": "sub-batch S5: industry, explore, comms, mission, faction and Klykk chatter",
+  "backgroundJobId": "88665eaa-f786-492c-aa06-2e1a35fa7950",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "88665eaa-f786-492c-aa06-2e1a35fa7950",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00216
+  },
+  "result": {
+    "id": "ed5a7bfe-17b7-42c3-b414-ba506bf9d26e",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN explore.salvage",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/06c6a9ea-9428-4316-b97e-1d6e81e2863a/beltborn-explore-salvage.wav",
+    "duration_ms": 836,
+    "prompt": "salvaging scrap from a wreck: a magnetic grab and metal scraps clattering into a hold",
+    "seconds": 0.8,
+    "created_at": "2026-11-28T16:56:06.596354+00:00"
+  },
+  "file": "1.wav"
+}

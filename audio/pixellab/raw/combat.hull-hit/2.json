@@ -1,0 +1,35 @@
+{
+  "asset": "combat.hull-hit",
+  "date": "2026-11-28T16:53:23.077337+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a laser shot hitting spaceship hull plating: a short heavy metallic impact clang with sparks",
+    "seconds": 0.6,
+    "name": "BELTBORN combat.hull-hit"
+  },
+  "note": "sub-batch S2: weapons, hits, alarm, explosion",
+  "backgroundJobId": "a7709731-8af0-412c-b9b3-4917659351eb",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "a7709731-8af0-412c-b9b3-4917659351eb",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00162
+  },
+  "result": {
+    "id": "f9bbf959-3996-47c7-9a2f-41f3d345d828",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN combat.hull-hit",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/0b1dd923-5fcf-4d36-b215-76067bf6d872/beltborn-combat-hull-hit.wav",
+    "duration_ms": 557,
+    "prompt": "a laser shot hitting spaceship hull plating: a short heavy metallic impact clang with sparks",
+    "seconds": 0.6,
+    "created_at": "2026-11-28T16:53:23.199702+00:00"
+  },
+  "file": "2.wav"
+}

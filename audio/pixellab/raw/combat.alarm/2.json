@@ -1,0 +1,35 @@
+{
+  "asset": "combat.alarm",
+  "date": "2026-11-28T16:53:41.700644+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a short spaceship cockpit hostile-contact alert: two urgent rising warning tones",
+    "seconds": 1.0,
+    "name": "BELTBORN combat.alarm"
+  },
+  "note": "sub-batch S2: weapons, hits, alarm, explosion",
+  "backgroundJobId": "eaa7e79f-0bba-4f0e-b78e-acfd26944a4c",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "eaa7e79f-0bba-4f0e-b78e-acfd26944a4c",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.0027
+  },
+  "result": {
+    "id": "660226ae-35b0-4d26-82bd-48290b6ff442",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN combat.alarm",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/7b8a1602-d57b-444c-85a8-8605be9ac237/beltborn-combat-alarm.wav",
+    "duration_ms": 1022,
+    "prompt": "a short spaceship cockpit hostile-contact alert: two urgent rising warning tones",
+    "seconds": 1.0,
+    "created_at": "2026-11-28T16:53:41.813921+00:00"
+  },
+  "file": "2.wav"
+}

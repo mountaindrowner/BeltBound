@@ -1,0 +1,35 @@
+{
+  "asset": "industry.built",
+  "date": "2026-11-28T16:55:19.123754+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "construction complete at a space colony: a power tool finishing, a clamp locking and a satisfying power-up hum",
+    "seconds": 1.0,
+    "name": "BELTBORN industry.built"
+  },
+  "note": "sub-batch S5: industry, explore, comms, mission, faction and Klykk chatter",
+  "backgroundJobId": "20cb09f9-cfa8-4c04-851a-dc0f90ed32f8",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "20cb09f9-cfa8-4c04-851a-dc0f90ed32f8",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.0027
+  },
+  "result": {
+    "id": "9ffd1e88-f9e9-4714-af4a-5f5e95165960",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN industry.built",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/6c1f6dc5-06a0-4615-afb5-0915393cf482/beltborn-industry-built.wav",
+    "duration_ms": 1022,
+    "prompt": "construction complete at a space colony: a power tool finishing, a clamp locking and a satisfying power-up hum",
+    "seconds": 1.0,
+    "created_at": "2026-11-28T16:55:19.316422+00:00"
+  },
+  "file": "1.wav"
+}

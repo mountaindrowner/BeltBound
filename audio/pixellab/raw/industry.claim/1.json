@@ -1,0 +1,35 @@
+{
+  "asset": "industry.claim",
+  "date": "2026-11-28T16:55:09.817819+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "planting a mining claim beacon on an asteroid: a heavy metal stake thunk and a rising radio beacon ping",
+    "seconds": 1.5,
+    "name": "BELTBORN industry.claim"
+  },
+  "note": "sub-batch S5: industry, explore, comms, mission, faction and Klykk chatter",
+  "backgroundJobId": "5294edfe-cc5c-4a24-a8f2-c7ce816d3e6d",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "5294edfe-cc5c-4a24-a8f2-c7ce816d3e6d",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00405
+  },
+  "result": {
+    "id": "5798404d-5446-44a6-9b5f-8b3bc251d781",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN industry.claim",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/d5276c00-1d3a-44fa-9c52-98028b795774/beltborn-industry-claim.wav",
+    "duration_ms": 1486,
+    "prompt": "planting a mining claim beacon on an asteroid: a heavy metal stake thunk and a rising radio beacon ping",
+    "seconds": 1.5,
+    "created_at": "2026-11-28T16:55:09.946088+00:00"
+  },
+  "file": "1.wav"
+}

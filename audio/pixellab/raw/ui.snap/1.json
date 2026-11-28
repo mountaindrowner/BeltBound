@@ -1,0 +1,35 @@
+{
+  "asset": "ui.snap",
+  "date": "2026-11-28T16:50:55.585667+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a chunky satisfying mechanical snap of a metal ship module locking into its mount, short and clean",
+    "seconds": 0.5,
+    "name": "BELTBORN ui.snap"
+  },
+  "note": "sub-batch S1: UI and mining one-shots",
+  "backgroundJobId": "a7a798c1-79be-4b5e-8c16-fe12f619f65e",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "a7a798c1-79be-4b5e-8c16-fe12f619f65e",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00135
+  },
+  "result": {
+    "id": "2a722067-a16f-4bfc-aade-960f33959106",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN ui.snap",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/2aea6c26-4eda-4646-98e8-cf87cce4bd33/beltborn-ui-snap.wav",
+    "duration_ms": 464,
+    "prompt": "a chunky satisfying mechanical snap of a metal ship module locking into its mount, short and clean",
+    "seconds": 0.5,
+    "created_at": "2026-11-28T16:50:55.713453+00:00"
+  },
+  "file": "1.wav"
+}

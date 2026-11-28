@@ -1,0 +1,35 @@
+{
+  "asset": "loop.vent",
+  "date": "2026-11-28T16:55:07.453448+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a steady hissing volcanic steam vent with low bubbling roar, constant ambience, no start or end",
+    "seconds": 4.0,
+    "name": "BELTBORN loop.vent"
+  },
+  "note": "sub-batch S3: mining beam, engine, vent and deep-scan loops",
+  "backgroundJobId": "ff76395a-02ef-4f07-a803-1b2076996ac6",
+  "quotedGenerations": 3,
+  "usage": null,
+  "generationsChargedForCall": 3,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "ff76395a-02ef-4f07-a803-1b2076996ac6",
+    "status": "processing",
+    "quoted_generations": 3,
+    "quoted_credits_usd": 0.0108
+  },
+  "result": {
+    "id": "59a17ef9-1454-4d84-bd97-1dd18ed8721a",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN loop.vent",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/fd765b0c-b5c3-4a15-a67d-1e0b8082768c/beltborn-loop-vent.wav",
+    "duration_ms": 3994,
+    "prompt": "a steady hissing volcanic steam vent with low bubbling roar, constant ambience, no start or end",
+    "seconds": 4.0,
+    "created_at": "2026-11-28T16:55:07.608734+00:00"
+  },
+  "file": "1.wav"
+}

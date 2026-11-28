@@ -1,0 +1,35 @@
+{
+  "asset": "comms.incoming",
+  "date": "2026-11-28T16:56:25.133870+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a short incoming radio transmission chirp of two soft notes",
+    "seconds": 0.5,
+    "name": "BELTBORN comms.incoming"
+  },
+  "note": "sub-batch S5: industry, explore, comms, mission, faction and Klykk chatter",
+  "backgroundJobId": "542549da-716d-4edb-936c-b846d573dcb2",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "542549da-716d-4edb-936c-b846d573dcb2",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00135
+  },
+  "result": {
+    "id": "ba5a9355-db12-44aa-b5c8-0d36ba5dd367",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN comms.incoming",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/ea6f6c7f-ebb3-44e4-843c-ce97861f783e/beltborn-comms-incoming.wav",
+    "duration_ms": 464,
+    "prompt": "a short incoming radio transmission chirp of two soft notes",
+    "seconds": 0.5,
+    "created_at": "2026-11-28T16:56:25.277172+00:00"
+  },
+  "file": "1.wav"
+}

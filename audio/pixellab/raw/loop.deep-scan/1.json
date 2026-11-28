@@ -1,0 +1,35 @@
+{
+  "asset": "loop.deep-scan",
+  "date": "2026-11-28T16:55:17.151559+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a steady soft pulsing sci-fi scanner hum with faint data chirps, constant, no start or end",
+    "seconds": 3.2,
+    "name": "BELTBORN loop.deep-scan"
+  },
+  "note": "sub-batch S3: mining beam, engine, vent and deep-scan loops",
+  "backgroundJobId": "b929767c-25e2-4772-b867-e2189bc4c0ab",
+  "quotedGenerations": 2,
+  "usage": null,
+  "generationsChargedForCall": 2,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "b929767c-25e2-4772-b867-e2189bc4c0ab",
+    "status": "processing",
+    "quoted_generations": 2,
+    "quoted_credits_usd": 0.00864
+  },
+  "result": {
+    "id": "2ef77201-2fb1-46c1-bd1a-abf39de215cd",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN loop.deep-scan",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/9c21154c-6ae6-4490-8ae8-156c84ebaccb/beltborn-loop-deep-scan.wav",
+    "duration_ms": 3158,
+    "prompt": "a steady soft pulsing sci-fi scanner hum with faint data chirps, constant, no start or end",
+    "seconds": 3.2,
+    "created_at": "2026-11-28T16:55:17.277688+00:00"
+  },
+  "file": "1.wav"
+}

@@ -1,0 +1,35 @@
+{
+  "asset": "combat.autocannon",
+  "date": "2026-11-28T16:54:02.043649+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a single short punchy sci-fi autocannon shot, a compact mechanical bang with no echo",
+    "seconds": 1.0,
+    "name": "BELTBORN combat.autocannon"
+  },
+  "note": "retry R1: autocannon came back silent at 0.5 s (not charged); ui.back and ui.invalid first takes were sustained buzzes, not blips",
+  "backgroundJobId": "f2b727d9-27b1-4c8b-a68c-16608a6377f0",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "f2b727d9-27b1-4c8b-a68c-16608a6377f0",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.0027
+  },
+  "result": {
+    "id": "2573a441-9bcd-41ab-8e12-ccd8380bfbfe",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN combat.autocannon",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/98d8f848-958a-465f-918f-162987d99a82/beltborn-combat-autocannon.wav",
+    "duration_ms": 1022,
+    "prompt": "a single short punchy sci-fi autocannon shot, a compact mechanical bang with no echo",
+    "seconds": 1.0,
+    "created_at": "2026-11-28T16:54:02.161628+00:00"
+  },
+  "file": "3.wav"
+}

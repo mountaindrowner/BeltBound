@@ -1,0 +1,35 @@
+{
+  "asset": "mining.pickup",
+  "date": "2026-11-28T16:53:03.403374+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a small crystalline ore chunk clinking softly into a metal cargo hopper, a short pleasant pickup sound",
+    "seconds": 0.5,
+    "name": "BELTBORN mining.pickup"
+  },
+  "note": "sub-batch S1: UI and mining one-shots",
+  "backgroundJobId": "712ed217-85f3-4882-8901-4060f3cba063",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "712ed217-85f3-4882-8901-4060f3cba063",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00135
+  },
+  "result": {
+    "id": "56a03d72-b18d-4050-817d-7b8e2f554ae2",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN mining.pickup",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/432132c3-4a20-4737-a110-0234e9377ce0/beltborn-mining-pickup.wav",
+    "duration_ms": 464,
+    "prompt": "a small crystalline ore chunk clinking softly into a metal cargo hopper, a short pleasant pickup sound",
+    "seconds": 0.5,
+    "created_at": "2026-11-28T16:53:03.509899+00:00"
+  },
+  "file": "2.wav"
+}

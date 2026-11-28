@@ -1,0 +1,35 @@
+{
+  "asset": "comms.open",
+  "date": "2026-11-28T16:56:34.418885+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a radio channel opening with a brief crackle of static",
+    "seconds": 0.5,
+    "name": "BELTBORN comms.open"
+  },
+  "note": "sub-batch S5: industry, explore, comms, mission, faction and Klykk chatter",
+  "backgroundJobId": "483c58bb-9cc2-4d47-87a7-35f0060d48db",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "483c58bb-9cc2-4d47-87a7-35f0060d48db",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00135
+  },
+  "result": {
+    "id": "c9cd9bde-8b4b-4fe5-bfdb-de675f9145b5",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN comms.open",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/d368f3e2-0242-49e6-96c6-7c9f33bb53d1/beltborn-comms-open.wav",
+    "duration_ms": 464,
+    "prompt": "a radio channel opening with a brief crackle of static",
+    "seconds": 0.5,
+    "created_at": "2026-11-28T16:56:34.527433+00:00"
+  },
+  "file": "1.wav"
+}

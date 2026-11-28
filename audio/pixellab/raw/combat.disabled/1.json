@@ -1,0 +1,35 @@
+{
+  "asset": "combat.disabled",
+  "date": "2026-11-28T16:56:11.527576+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "an enemy spaceship's systems shorting out: an electric sputter and a descending power-down whine",
+    "seconds": 1.2,
+    "name": "BELTBORN combat.disabled"
+  },
+  "note": "sub-batch S4: ship, docking, jump, lane and combat events",
+  "backgroundJobId": "b3ae63ae-2a13-4434-a861-2281edc5aef8",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "b3ae63ae-2a13-4434-a861-2281edc5aef8",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00324
+  },
+  "result": {
+    "id": "1b6599d0-360e-48f7-8102-70a3af109132",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN combat.disabled",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/50903130-0b44-4e01-a8fb-3b04d3bd3f94/beltborn-combat-disabled.wav",
+    "duration_ms": 1208,
+    "prompt": "an enemy spaceship's systems shorting out: an electric sputter and a descending power-down whine",
+    "seconds": 1.2,
+    "created_at": "2026-11-28T16:56:11.659067+00:00"
+  },
+  "file": "1.wav"
+}

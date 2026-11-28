@@ -1,0 +1,35 @@
+{
+  "asset": "ui.invalid",
+  "date": "2026-11-28T16:54:34.181610+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a quick soft low two-tone error blip for a refused button press, very short, then complete silence",
+    "seconds": 0.5,
+    "name": "BELTBORN ui.invalid"
+  },
+  "note": "retry R1: autocannon came back silent at 0.5 s (not charged); ui.back and ui.invalid first takes were sustained buzzes, not blips",
+  "backgroundJobId": "6915c633-f507-4456-b3a8-40fb0a88492a",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "6915c633-f507-4456-b3a8-40fb0a88492a",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00135
+  },
+  "result": {
+    "id": "69500b4e-e5e5-47c6-8f04-992234c52269",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN ui.invalid",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/54e5565c-22d6-467c-9bc5-9811adbf3e46/beltborn-ui-invalid.wav",
+    "duration_ms": 464,
+    "prompt": "a quick soft low two-tone error blip for a refused button press, very short, then complete silence",
+    "seconds": 0.5,
+    "created_at": "2026-11-28T16:54:34.311249+00:00"
+  },
+  "file": "3.wav"
+}

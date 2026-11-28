@@ -1,0 +1,35 @@
+{
+  "asset": "ship.lane",
+  "date": "2026-11-28T16:55:52.450468+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a smooth sci-fi hyperspace lane transit: a rising engine swell, a shimmering warp tunnel whoosh and a soft arrival",
+    "seconds": 3.0,
+    "name": "BELTBORN ship.lane"
+  },
+  "note": "sub-batch S4: ship, docking, jump, lane and combat events",
+  "backgroundJobId": "08e385e3-e62c-4b42-a5d3-6ef213e0e6f1",
+  "quotedGenerations": 2,
+  "usage": null,
+  "generationsChargedForCall": 2,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "08e385e3-e62c-4b42-a5d3-6ef213e0e6f1",
+    "status": "processing",
+    "quoted_generations": 2,
+    "quoted_credits_usd": 0.0081
+  },
+  "result": {
+    "id": "774c7c3e-85a7-42ba-ba3f-ce742c695e73",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN ship.lane",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/71b08555-fa2c-4b2e-ac38-77037a85f2cc/beltborn-ship-lane.wav",
+    "duration_ms": 2972,
+    "prompt": "a smooth sci-fi hyperspace lane transit: a rising engine swell, a shimmering warp tunnel whoosh and a soft arrival",
+    "seconds": 3.0,
+    "created_at": "2026-11-28T16:55:52.589471+00:00"
+  },
+  "file": "1.wav"
+}

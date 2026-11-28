@@ -1,0 +1,35 @@
+{
+  "asset": "combat.shield-hit",
+  "date": "2026-11-28T16:52:09.010157+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "an energy shield absorbing a laser hit: a short shimmering electric fizz impact",
+    "seconds": 0.6,
+    "name": "BELTBORN combat.shield-hit"
+  },
+  "note": "sub-batch S2: weapons, hits, alarm, explosion",
+  "backgroundJobId": "4ffde236-c3e2-409c-ab91-7d1643fdab51",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "4ffde236-c3e2-409c-ab91-7d1643fdab51",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00162
+  },
+  "result": {
+    "id": "c5189aa7-c557-4f5f-a7db-7a2530c42a22",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN combat.shield-hit",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/78478b63-782d-4a4b-a50e-7eb9fba9976a/beltborn-combat-shield-hit.wav",
+    "duration_ms": 557,
+    "prompt": "an energy shield absorbing a laser hit: a short shimmering electric fizz impact",
+    "seconds": 0.6,
+    "created_at": "2026-11-28T16:52:09.132068+00:00"
+  },
+  "file": "1.wav"
+}

@@ -1,0 +1,35 @@
+{
+  "asset": "ui.back",
+  "date": "2026-11-28T16:49:46.786494+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a soft short descending two-note digital blip for cancel or back in a gentle sci-fi console interface",
+    "seconds": 0.5,
+    "name": "BELTBORN ui.back"
+  },
+  "note": "sub-batch S1: UI and mining one-shots",
+  "backgroundJobId": "dee29248-0824-412d-9b55-37fce8e41e09",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "dee29248-0824-412d-9b55-37fce8e41e09",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00135
+  },
+  "result": {
+    "id": "7e2cf6bd-16e1-4051-ba04-21e94668cf75",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN ui.back",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/008a7b75-cea9-4a21-98ad-c3bb466ebacd/beltborn-ui-back.wav",
+    "duration_ms": 464,
+    "prompt": "a soft short descending two-note digital blip for cancel or back in a gentle sci-fi console interface",
+    "seconds": 0.5,
+    "created_at": "2026-11-28T16:49:46.898961+00:00"
+  },
+  "file": "2.wav"
+}
