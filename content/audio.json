@@ -1742,6 +1742,71 @@
         "hat": "x.x.x.x.x.x.x.x."
       },
       "clicks": "xx.xx.xx.x.x.xx."
+    },
+    {
+      "id": "music.driftwood-stars",
+      "title": "Driftwood Stars",
+      "system": "system.drift",
+      "tempo": 76,
+      "root": 47,
+      "scale": [
+        0,
+        2,
+        3,
+        5,
+        7,
+        9,
+        10
+      ],
+      "progression": [
+        0,
+        6,
+        3,
+        4
+      ],
+      "pad": "square",
+      "arp": [
+        0,
+        -1,
+        4,
+        -1,
+        7,
+        -1,
+        4,
+        2,
+        -1,
+        9,
+        -1,
+        7,
+        4,
+        -1,
+        2,
+        -1
+      ],
+      "bass": [
+        0,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        4,
+        -1,
+        0,
+        -1,
+        -1,
+        -1,
+        3,
+        -1,
+        -1,
+        -1
+      ],
+      "drums": {
+        "kick": "x......x..x.....",
+        "snare": "....x.......x...",
+        "hat": "..x.x..x..x.x..x"
+      },
+      "clicks": null
     }
   ]
 }

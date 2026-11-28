@@ -25,6 +25,8 @@ export const ROCK_COLOUR: Record<string, string> = {
   'resource.copper-ore': '#C35454',
   'resource.silicate': '#A0A8B0',
   'resource.water-ice': '#6BA3B8',
+  'resource.carbon-ore': '#6C73A6',
+  'resource.quartz-crystal': '#E0CBE2',
 };
 
 export function prepare(canvas: HTMLCanvasElement): { ctx: CanvasRenderingContext2D; w: number; h: number; k: number } {

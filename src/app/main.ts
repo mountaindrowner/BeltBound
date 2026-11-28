@@ -7,6 +7,7 @@ import { translate } from '../domain/language.ts';
 import { drawSector } from '../ui/map-draw.ts';
 import { bundledContent } from '../content/bundled.ts';
 import { LINK_TICKS } from '../domain/boarding.ts';
+import { homeStation } from '../domain/combat.ts';
 import { SIM_HZ } from '../domain/clock.ts';
 import { NO_INPUT } from '../domain/flight.ts';
 import { createNewGame } from '../domain/new-game.ts';
@@ -345,8 +346,8 @@ async function boot(): Promise<void> {
       }
       if (e.type === 'Salvaged') hud.showToast(`Salvaged ${[e.credits > 0 ? `${e.credits} Cr` : '', ...Object.entries(e.cargo).map(([r, n]) => `${n} ${content.resources.get(r)!.name.toLowerCase()}`)].filter(Boolean).join(', ')}`);
       if (e.type === 'TutorialAdvanced' && e.step === content.tutorialSteps.length - 1 && !game.state.tutorial.skipped && !events.some((x) => x.type === 'MissionCompleted')) hud.showToast(withControlSide(content.tutorialSteps[e.step]!.text, mirrored));
-      if (e.type === 'EnemySpawned') hud.showToast(`${content.enemies.get(e.def)!.name} closing in! Tap ATTACK, or run for Dock Nine.`);
-      if (e.type === 'EnemyDestroyed') hud.showToast(`Pirate destroyed. Union bounty +${e.bounty} Cr`);
+      if (e.type === 'EnemySpawned') hud.showToast(`${content.enemies.get(e.def)!.name} closing in! Tap ATTACK, or run for ${homeStation(content, content.sectors.get(game.state.sectorId)!).station.name}.`);
+      if (e.type === 'EnemyDestroyed') hud.showToast(`Pirate destroyed. Bounty +${e.bounty} Cr`);
       if (e.type === 'EnemyLeft') hud.showToast(e.reason === 'fled' ? 'The pirate limped away.' : 'The pirate broke off.');
       if (e.type === 'ShipDisabled') {
         const lost = Object.entries(e.lost).map(([id, n]) => `${n} ${content.resources.get(id)!.name.toLowerCase()}`).join(', ');

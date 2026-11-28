@@ -292,6 +292,7 @@
       "rewards": [
         { "type": "credits", "amount": 2500 },
         { "type": "flag", "key": "seat.closed" },
+        { "type": "flag", "key": "unlock.drift" },
         { "type": "transmission", "dialogue": "dialogue.mara.first-shipment" }
       ],
       "rewardText": "2,500 Cr"

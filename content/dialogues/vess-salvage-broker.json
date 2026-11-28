@@ -1,0 +1,25 @@
+{
+  "id": "dialogue.vess.salvage-broker",
+  "start": "hail",
+  "repeat": "again",
+  "nodes": {
+    "hail": {
+      "speaker": "Vess Nine",
+      "text": "Vess Nine, salvage broker. Do not mind the size of the ship; mind the price on the board. I buy what the Armada gives up, by weight and by proof. Bring me what you pulled off a hull, not what you heard was on one. And if you ever find a seed capsule out there, sealed, any kind, bring it to me first.",
+      "choices": [
+        { "id": "seeds", "text": "Seed capsules?", "next": "seeds", "effects": [] },
+        { "id": "later", "text": "I'll keep it in mind.", "next": null, "effects": [] }
+      ]
+    },
+    "seeds": {
+      "speaker": "Vess Nine",
+      "text": "I keep a garden. Very small. The tallest thing in it comes up to my second knuckle, and it took eleven years. Do not tell the other brokers; they think I collect antique torpedoes.",
+      "choices": [{ "id": "bye", "text": "Your secret's safe.", "next": null, "effects": [] }]
+    },
+    "again": {
+      "speaker": "Vess Nine",
+      "text": "Back from the graveyard? Show me the proof and I will show you the price.",
+      "choices": [{ "id": "bye", "text": "Not yet.", "next": null, "effects": [] }]
+    }
+  }
+}

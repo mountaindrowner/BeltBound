@@ -20,6 +20,9 @@ import tikkEmber from '../../content/dialogues/tikk-ember-run.json' with { type:
 import doryStranded from '../../content/dialogues/dory-stranded.json' with { type: 'json' };
 import maraSeat from '../../content/dialogues/mara-second-seat.json' with { type: 'json' };
 import maraShipment from '../../content/dialogues/mara-first-shipment.json' with { type: 'json' };
+import sorrelHarbour from '../../content/dialogues/sorrel-harbourmaster.json' with { type: 'json' };
+import vessBroker from '../../content/dialogues/vess-salvage-broker.json' with { type: 'json' };
+import kadeArmada from '../../content/dialogues/kade-armada.json' with { type: 'json' };
 import missions from '../../content/missions.json' with { type: 'json' };
 import supplies from '../../content/supplies.json' with { type: 'json' };
 import hulls from '../../content/hulls.json' with { type: 'json' };
@@ -34,6 +37,6 @@ import { loadContent } from './load.ts';
 /** The content shipped inside the app bundle, validated on first use. */
 let cached: Content | null = null;
 export function bundledContent(): Content {
-  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk, pipNext, maraHail, maraJob, ivoHollow, ivoRegistered, ivoDroneBay, ivoDronesWorking, brrkEmber, tikkEmber, doryStranded, maraSeat, maraShipment], buildings, recipes, drones, enemies, contracts, factions, fleet, languages, systems, tutorial, missions, supplies, newGame });
+  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk, pipNext, maraHail, maraJob, ivoHollow, ivoRegistered, ivoDroneBay, ivoDronesWorking, brrkEmber, tikkEmber, doryStranded, maraSeat, maraShipment, sorrelHarbour, vessBroker, kadeArmada], buildings, recipes, drones, enemies, contracts, factions, fleet, languages, systems, tutorial, missions, supplies, newGame });
   return cached;
 }

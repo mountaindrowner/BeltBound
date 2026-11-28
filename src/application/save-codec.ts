@@ -307,7 +307,8 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
 /**
  * Content grows between builds without a schema change: a new station gets
  * its opening market, and goods newly listed at an existing station start at
- * their listed stock. Nothing the player owns is touched.
+ * their listed stock, and flag rewards added to missions the save already
+ * finished are set. Nothing the player owns is touched.
  */
 function withNewContent(content: Content, state: GameState): GameState {
   let markets = state.markets;
@@ -319,7 +320,14 @@ function withNewContent(content: Content, state: GameState): GameState {
       markets = { ...markets, [st.id]: { version: have?.version ?? 1, stock: { ...(have?.stock ?? {}), ...Object.fromEntries(missing.map(([id, m]) => [id, m.stock])) } } };
     }
   }
-  return markets === state.markets ? state : { ...state, markets };
+  // A flag reward added to a mission after a save finished it (2.3 now opens the Drift lane) is set on
+  // load. Flags only: they are idempotent, so nothing is paid twice; credits and goods never re-run.
+  let flags = state.flags;
+  for (const id of state.missions.completed) {
+    for (const e of content.missions.get(id)?.rewards ?? []) if (e.type === 'flag' && flags[e.key] !== true) flags = { ...flags, [e.key]: true };
+  }
+  if (markets === state.markets && flags === state.flags) return state;
+  return { ...state, markets, flags };
 }
 
 export interface DecodedSave {

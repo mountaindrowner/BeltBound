@@ -14,6 +14,12 @@ export interface AsteroidSpec {
   /** Rock body ramp and the ramp of its exposed seams. */
   readonly ramp: string;
   readonly fleckRamp: string;
+  /**
+   * Crystal prisms breaking out of the rock (quartz): the silhouette itself
+   * says "crystal", not just the colour. 0 = an ordinary rock, drawn exactly
+   * as before. With crystals the body shrinks so the prisms stay in the frame.
+   */
+  readonly crystals?: number | undefined;
 }
 
 function pointInPolygon(px: number, py: number, poly: readonly (readonly [number, number])[]): boolean {
@@ -35,7 +41,8 @@ export function generateAsteroid(spec: AsteroidSpec, palette: Palette): Raster {
   const rng = new SeededRandom(spec.seed);
   const n = spec.size;
   const c = n / 2;
-  const maxR = n / 2 - 1.5;
+  const crystals = spec.crystals ?? 0;
+  const maxR = (n / 2 - 1.5) * (crystals > 0 ? 0.76 : 1);
 
   const poly: [number, number][] = [];
   for (let i = 0; i < spec.vertices; i++) {
@@ -127,12 +134,69 @@ export function generateAsteroid(spec: AsteroidSpec, palette: Palette): Raster {
     }
   }
 
+  if (crystals > 0) drawCrystals(out, rng, spec, c, maxR, (n / 2 - 1.5), palette);
+
+  // Outline every opaque pixel's silhouette (the rock, and any crystals standing out of it).
+  const solid = (x: number, y: number): boolean => out.alpha(x, y) > 0;
   const outline = palette.colour('space-navy', 0);
+  const edge: [number, number][] = [];
   for (let y = 0; y < n; y++) {
     for (let x = 0; x < n; x++) {
-      if (inside(x, y)) continue;
-      if (inside(x - 1, y) || inside(x + 1, y) || inside(x, y - 1) || inside(x, y + 1)) out.set(x, y, outline);
+      if (solid(x, y)) continue;
+      if (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1)) edge.push([x, y]);
     }
   }
+  for (const [x, y] of edge) out.set(x, y, outline);
   return out;
+}
+
+/**
+ * Hexagonal prisms growing out of the rock: a long shaft with a pointed
+ * tip. The face toward the light (upper-left) is bright, the far face dark,
+ * a hard ridge line between them and a white glint at the tip.
+ */
+function drawCrystals(out: Raster, rng: SeededRandom, spec: AsteroidSpec, c: number, bodyR: number, frameR: number, palette: Palette): void {
+  const crystals = spec.crystals ?? 0;
+  const top = palette.rampLength(spec.fleckRamp) - 1;
+  const light = [-0.7071, -0.7071] as const;
+  // Crystals grow in a cluster from one face of the rock (a geode breaking open), fanning out a little.
+  const face = rng.nextFloat() * Math.PI * 2;
+  const spread = Math.min(2.4, 0.55 * crystals);
+  for (let i = 0; i < crystals; i++) {
+    const a = face + (crystals === 1 ? 0 : (i / (crystals - 1) - 0.5) * spread) + (rng.nextFloat() - 0.5) * 0.25;
+    const dir = a + (rng.nextFloat() - 0.5) * 0.35;
+    const ux = Math.cos(dir);
+    const uy = Math.sin(dir);
+    const px = -uy;
+    const py = ux;
+    // From inside the body out toward the frame edge.
+    const start = bodyR * (0.2 + rng.nextFloat() * 0.25);
+    // The middle of the cluster is tallest.
+    const middle = 1 - Math.abs(i / Math.max(1, crystals - 1) - 0.5);
+    const length = Math.max(4, (frameR - start) * (0.5 + 0.3 * middle + rng.nextFloat() * 0.2));
+    const halfW = Math.max(1.4, frameR * (0.11 + rng.nextFloat() * 0.06));
+    const shoulder = 0.68;
+    const bx = c + Math.cos(a) * start;
+    const by = c + Math.sin(a) * start;
+    // Which side of the ridge faces the light.
+    const litSide = px * light[0] + py * light[1] > 0 ? 1 : -1;
+    for (let y = 0; y < out.height; y++) {
+      for (let x = 0; x < out.width; x++) {
+        const dx = x + 0.5 - bx;
+        const dy = y + 0.5 - by;
+        const along = dx * ux + dy * uy;
+        const across = dx * px + dy * py;
+        if (along < 0 || along > length) continue;
+        const t = along / length;
+        const w = t <= shoulder ? halfW : halfW * (1 - (t - shoulder) / (1 - shoulder));
+        if (Math.abs(across) > w) continue;
+        const side = Math.sign(across) === litSide ? 1 : -1;
+        let tone = Math.abs(across) < 0.5 ? top - 1 : side > 0 ? top - 1 : Math.max(0, top - 3);
+        if (side > 0 && t > 0.3 && Math.abs(across) > 0.5) tone = top;
+        out.set(x, y, palette.colour(spec.fleckRamp, tone));
+      }
+    }
+    // A hard glint just short of the tip.
+    out.set(Math.floor(bx + ux * length * 0.86), Math.floor(by + uy * length * 0.86), palette.colour('meridian-pale', 4));
+  }
 }

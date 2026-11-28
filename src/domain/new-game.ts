@@ -121,12 +121,14 @@ export function generateSectorRocks(content: Content, sectorId: string): Asteroi
       const kind = ASTEROID_KINDS[rng.nextInt(ASTEROID_KINDS.length)]!;
       const margin = kind.radius + 8;
       const p = where();
-      const x = Math.round(Math.max(-sector.halfWidth + margin, Math.min(sector.halfWidth - margin, p.x)));
-      const y = Math.round(Math.max(-sector.halfHeight + margin, Math.min(sector.halfHeight - margin, p.y)));
+      // + 0 turns a rounded -0 into 0, so a rock survives a save (JSON has no -0) exactly.
+      const x = Math.round(Math.max(-sector.halfWidth + margin, Math.min(sector.halfWidth - margin, p.x))) + 0;
+      const y = Math.round(Math.max(-sector.halfHeight + margin, Math.min(sector.halfHeight - margin, p.y))) + 0;
       const resource = pick(resources);
       const units = sector.field.yieldMin + rng.nextInt(sector.field.yieldMax - sector.field.yieldMin + 1);
       if (Math.hypot(x - sector.start.x, y - sector.start.y) < sector.field.clearRadius + kind.radius) continue;
       if (obstacles.some((o) => Math.hypot(o.x - x, o.y - y) < o.r + kind.radius + 60)) continue;
+      if (sector.field.clearings.some((c) => Math.hypot(c.x - x, c.y - y) < c.radius + kind.radius)) continue;
       if (asteroids.some((a) => Math.hypot(a.x - x, a.y - y) < a.radius + kind.radius + 14)) continue;
       // Bigger rocks hold proportionally more; rich clusters more again.
       const sized = kind.kind === 'large' ? units * 1.6 : kind.kind === 'small' ? units * 0.6 : units;

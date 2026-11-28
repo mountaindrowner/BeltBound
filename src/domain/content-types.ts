@@ -283,6 +283,15 @@ export interface ClusterDef {
   readonly resources: readonly { readonly resource: string; readonly weight: number }[];
 }
 
+/** A circle of open space inside a sector's field. */
+export interface ClearingDef {
+  readonly id: string;
+  readonly name: string;
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+}
+
 export interface SystemDef {
   readonly id: string;
   readonly name: string;
@@ -328,6 +337,8 @@ export interface SectorDef {
     readonly yieldMax: number;
     readonly resources: readonly { readonly resource: string; readonly weight: number }[];
     readonly clusters: readonly ClusterDef[];
+    /** Open water no rock is placed in: room kept for an encounter (an arena) or a route. */
+    readonly clearings: readonly ClearingDef[];
   };
 }
 

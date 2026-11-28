@@ -120,6 +120,7 @@ const sectorSchema = z.strictObject({
     yieldMax: z.number().int().min(1),
     resources: weighted,
     clusters: z.array(z.strictObject({ id: id('cluster'), name: z.string().min(1), x: z.number(), y: z.number(), radius: z.number().positive(), count: quantity, yieldPercent: z.number().int().min(10).max(1000), resources: weighted })).default([]),
+    clearings: z.array(z.strictObject({ id: id('clearing'), name: z.string().min(1).max(40), x: z.number(), y: z.number(), radius: z.number().positive().max(2000) })).default([]),
   }),
 });
 const buildingSchema = z.strictObject({
@@ -429,6 +430,11 @@ export function loadContent(raw: RawContent): Content {
       if (Math.abs(l.x) > sector.halfWidth || Math.abs(l.y) > sector.halfHeight) errors.push(`${l.id}: outside the sector`);
     }
     for (const c of sector.field.clusters) for (const r of c.resources) if (!resources.has(r.resource)) errors.push(`${c.id}: unknown ${r.resource}`);
+    for (const c of sector.field.clearings) {
+      if (Math.abs(c.x) > sector.halfWidth || Math.abs(c.y) > sector.halfHeight) errors.push(`${c.id}: outside the sector`);
+      // A clearing that swallows a rich cluster would silently empty it.
+      for (const k of sector.field.clusters) if (Math.hypot(k.x - c.x, k.y - c.y) < c.radius) errors.push(`${c.id}: covers the centre of ${k.id}`);
+    }
     for (const site of sector.claimSites) for (const b of Object.keys(site.starterGrants)) if (!buildings.has(b)) errors.push(`${site.id}: starter kit lists unknown ${b}`);
     for (const c of sector.contacts) if (!dialogues.has(c.dialogue)) errors.push(`${c.id}: unknown ${c.dialogue}`);
     for (const a of sector.fixedAsteroids) if (!resources.has(a.resource)) errors.push(`${sector.id}: fixed asteroid uses unknown ${a.resource}`);

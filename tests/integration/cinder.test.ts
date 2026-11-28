@@ -29,7 +29,7 @@ function atLane(fuel: number): GameState {
 
 describe('the Cinder system', () => {
   it('is open on the Reach map with three sectors, joined to Anchor by a lane that costs fuel both ways', () => {
-    expect(selectReachMap(content, openWorld(createNewGame(content))).systems.filter((x) => x.open).map((x) => x.name)).toEqual(['Anchor', 'Cinder']);
+    expect(selectReachMap(content, openWorld(createNewGame(content))).systems.filter((x) => x.open).map((x) => x.name)).toEqual(['Anchor', 'Cinder', 'Drift']);
     expect(content.systems.get('system.cinder')!.sectors.map((x) => content.sectors.get(x.sector)!.name)).toEqual(['Foundry Exchange', 'Ember Ring', 'Slag Fields']);
     const back = content.sectors.get(FOUNDRY)!.gates.find((g) => g.id === lane.to.gate)!;
     expect([lane.fuel, back.fuel]).toEqual([1, 1]);

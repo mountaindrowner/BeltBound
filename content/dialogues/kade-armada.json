@@ -1,0 +1,25 @@
+{
+  "id": "dialogue.kade.armada",
+  "start": "hail",
+  "repeat": "again",
+  "nodes": {
+    "hail": {
+      "speaker": "Captain Kade",
+      "text": "Well. A contractor in my graveyard, with an empty hold and a salvage beam. I am Kade, of the Red Wake, and I am not going to shoot you today; I only shoot people who are worth the ammunition. Everything here belongs to the dead, and the dead owe me.",
+      "choices": [
+        { "id": "whose", "text": "Who says it's yours?", "next": "whose", "effects": [] },
+        { "id": "leave", "text": "Just passing through.", "next": null, "effects": [] }
+      ]
+    },
+    "whose": {
+      "speaker": "Captain Kade",
+      "text": "Nobody says. That is how you can tell. Fly carefully, contractor. If you find anything worth having, I will hear about it before you finish counting it.",
+      "choices": [{ "id": "bye", "text": "Then you'll hear about it.", "next": null, "effects": [] }]
+    },
+    "again": {
+      "speaker": "Captain Kade",
+      "text": "Still alive. Good. I hate to waste a contractor.",
+      "choices": [{ "id": "bye", "text": "Likewise, captain.", "next": null, "effects": [] }]
+    }
+  }
+}

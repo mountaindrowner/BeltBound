@@ -1,0 +1,12 @@
+{
+  "id": "background.drift.glass-shoal",
+  "approval": "candidate",
+  "description": "Drift system, Glass Shoal: a red static nebula in broken horizontal streaks, a cold white star low on the left that the crystals catch, dense bright near stars like glints off glass.",
+  "backdropColour": { "ramp": "space-navy", "tone": 0 },
+  "layers": [
+    { "id": "bg.shoal.stars-far", "generator": "stars", "seed": 9501, "size": 256, "count": 160, "bright": 5, "parallax": 0.03 },
+    { "id": "bg.shoal.static", "generator": "static", "seed": 9502, "size": 512, "ramp": "hazard-red", "parallax": 0.05 },
+    { "id": "bg.shoal.sun", "generator": "sun", "seed": 9503, "radius": 7, "ramp": "ice-rock", "parallax": 0.02, "screenAnchor": [0.14, 0.72] },
+    { "id": "bg.shoal.stars-near", "generator": "stars", "seed": 9504, "size": 256, "count": 44, "bright": 14, "parallax": 0.14 }
+  ]
+}

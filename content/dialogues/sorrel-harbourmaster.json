@@ -1,0 +1,25 @@
+{
+  "id": "dialogue.sorrel.harbourmaster",
+  "start": "hail",
+  "repeat": "again",
+  "nodes": {
+    "hail": {
+      "speaker": "Sorrel Vane",
+      "text": "Harbour office, Sorrel Vane. You came in on the Cinder lane, burned one cell, and tied up without scraping anybody. That puts you ahead of most of today. The Freeport has two ways in. Register with the Compact: papers, a fee, a record that says who you are. Or go the freeport way: no papers, no questions, and no one here who will vouch for you.",
+      "choices": [
+        { "id": "difference", "text": "What does registering buy me?", "next": "difference", "effects": [] },
+        { "id": "later", "text": "I'll think about it.", "next": null, "effects": [] }
+      ]
+    },
+    "difference": {
+      "speaker": "Sorrel Vane",
+      "text": "A name in my ledger. When a Union patrol asks whose ship that is, I can answer. When nobody asks, it buys you nothing at all, and I will still charge for it. The office is open until the lamps go out, and the lamps do not go out.",
+      "choices": [{ "id": "bye", "text": "Noted, harbourmaster.", "next": null, "effects": [] }]
+    },
+    "again": {
+      "speaker": "Sorrel Vane",
+      "text": "Still deciding? The ledger is patient. I am mostly patient.",
+      "choices": [{ "id": "bye", "text": "Still deciding.", "next": null, "effects": [] }]
+    }
+  }
+}

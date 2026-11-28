@@ -56,6 +56,14 @@
             "resource.fuel-cell": {
               "target": 40,
               "stock": 30
+            },
+            "resource.carbon-ore": {
+              "target": 120,
+              "stock": 10
+            },
+            "resource.quartz-crystal": {
+              "target": 80,
+              "stock": 6
             }
           },
           "moduleShop": [
@@ -679,6 +687,14 @@
             "resource.boarding-charge": {
               "target": 20,
               "stock": 14
+            },
+            "resource.carbon-ore": {
+              "target": 260,
+              "stock": 30
+            },
+            "resource.quartz-crystal": {
+              "target": 60,
+              "stock": 20
             }
           },
           "moduleShop": [
@@ -1132,6 +1148,21 @@
             "sector": "sector.cinder.foundry-exchange",
             "gate": "gate.foundry.slag"
           }
+        },
+        {
+          "id": "gate.slag.drift-lane",
+          "name": "Drift Lane",
+          "x": 2750,
+          "y": 900,
+          "fuel": 1,
+          "to": {
+            "sector": "sector.drift.freeport",
+            "gate": "gate.freeport.cinder-lane"
+          },
+          "requires": {
+            "flag": "unlock.drift",
+            "lockedText": "The Klykk lane office clears only working fleets for the Drift run. Put a second ship to work (Second Seat) to open the lane."
+          }
         }
       ],
       "landmarks": [
@@ -1167,6 +1198,636 @@
             "cargo": {
               "resource.ferrite-plates": 18
             }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sector.drift.freeport",
+      "name": "Freeport",
+      "system": "system.drift",
+      "background": "background.drift.freeport",
+      "seed": 9101,
+      "halfWidth": 2300,
+      "halfHeight": 1600,
+      "start": {
+        "x": -1960,
+        "y": 290
+      },
+      "miningRange": 70,
+      "description": "The Freeport Compact's harbour: a ring of borrowed hulls round an ore carrier that never left. Anyone may dock, nobody asks where the cargo came from, and the brokers buy what the Armada gives up.",
+      "resourcesNote": "Thin carbon and silicate. Carbon, quartz and salvage plate sell cheap here; water, coolant and copper sell dear.",
+      "threatNote": "Low. Scavenger skiffs work the edges; the Compact keeps its own harbour quiet.",
+      "stations": [
+        {
+          "id": "station.drift.freeport",
+          "name": "Freeport",
+          "x": 0,
+          "y": -40,
+          "collisionRadius": 42,
+          "sprite": "station.compact.freeport",
+          "dockRadius": 150,
+          "market": {
+            "resource.carbon-ore": {
+              "target": 200,
+              "stock": 380
+            },
+            "resource.quartz-crystal": {
+              "target": 120,
+              "stock": 220
+            },
+            "resource.ferrite-plates": {
+              "target": 160,
+              "stock": 300
+            },
+            "resource.ferrite-ore": {
+              "target": 250,
+              "stock": 120
+            },
+            "resource.silicate": {
+              "target": 150,
+              "stock": 120
+            },
+            "resource.water-ice": {
+              "target": 260,
+              "stock": 30
+            },
+            "resource.copper-ore": {
+              "target": 180,
+              "stock": 40
+            },
+            "resource.coolant": {
+              "target": 200,
+              "stock": 30
+            },
+            "resource.glass": {
+              "target": 100,
+              "stock": 60
+            },
+            "resource.fuel-cell": {
+              "target": 150,
+              "stock": 150
+            },
+            "resource.boarding-charge": {
+              "target": 30,
+              "stock": 45
+            }
+          },
+          "moduleShop": [
+            "module.mining.laser-mk2",
+            "module.utility.cargo-rack",
+            "module.utility.survey-scanner",
+            "module.utility.thruster-tune",
+            "module.weapon.autocannon-mk1",
+            "module.weapon.ion-cannon-mk1",
+            "module.utility.boarding-pod"
+          ],
+          "repairPricePerHull": 2,
+          "hangar": [
+            "hull.ragline.jackal",
+            "hull.ragline.shade",
+            "hull.ragline.sifter",
+            "hull.vela.lantern",
+            "hull.union.mule",
+            "hull.pelagi.manta",
+            "hull.glubbi.hearth",
+            "hull.ragline.chimera",
+            "hull.vela.nomad",
+            "hull.ragline.gnat",
+            "hull.union.kestrel"
+          ],
+          "brokerPercent": 35,
+          "faction": "faction.freeport-compact",
+          "contracts": {
+            "size": 4,
+            "templates": [
+              "contract.template.ore-order",
+              "contract.template.refined-order",
+              "contract.template.bounty",
+              "contract.template.survey"
+            ]
+          }
+        }
+      ],
+      "contacts": [
+        {
+          "id": "contact.sorrel-vane",
+          "name": "Sorrel Vane \u00b7 harbourmaster",
+          "sprite": "hull.nimbri.rookery",
+          "x": -170,
+          "y": 60,
+          "heading": 0.6,
+          "collisionRadius": 24,
+          "talkRadius": 100,
+          "dialogue": "dialogue.sorrel.harbourmaster",
+          "appearsWith": "freeport.harbourmaster"
+        },
+        {
+          "id": "contact.vess-nine",
+          "name": "Vess Nine \u00b7 salvage broker",
+          "sprite": "hull.varkuun.palisade",
+          "x": 180,
+          "y": 45,
+          "heading": 5.4,
+          "collisionRadius": 28,
+          "talkRadius": 110,
+          "dialogue": "dialogue.vess.salvage-broker",
+          "appearsWith": "freeport.broker"
+        }
+      ],
+      "fixedAsteroids": [],
+      "claimSites": [],
+      "threat": {
+        "enemies": [
+          "enemy.scavenger.gnat"
+        ],
+        "firstDelaySeconds": 300,
+        "intervalSeconds": 600,
+        "safeRadius": 260,
+        "spawnDistance": 300
+      },
+      "field": {
+        "count": 60,
+        "clearRadius": 300,
+        "yieldMin": 20,
+        "yieldMax": 60,
+        "resources": [
+          {
+            "resource": "resource.carbon-ore",
+            "weight": 3
+          },
+          {
+            "resource": "resource.silicate",
+            "weight": 2
+          },
+          {
+            "resource": "resource.ferrite-ore",
+            "weight": 1
+          }
+        ],
+        "clusters": []
+      },
+      "hazards": [],
+      "gates": [
+        {
+          "id": "gate.freeport.cinder-lane",
+          "name": "Cinder Lane",
+          "x": -2100,
+          "y": 300,
+          "fuel": 1,
+          "to": {
+            "sector": "sector.cinder.slag-fields",
+            "gate": "gate.slag.drift-lane"
+          }
+        },
+        {
+          "id": "gate.freeport.armada",
+          "name": "Armada Gate",
+          "x": 1550,
+          "y": -1400,
+          "to": {
+            "sector": "sector.drift.broken-armada",
+            "gate": "gate.armada.freeport"
+          }
+        },
+        {
+          "id": "gate.freeport.shoal",
+          "name": "Shoal Gate",
+          "x": 1950,
+          "y": 1200,
+          "to": {
+            "sector": "sector.drift.glass-shoal",
+            "gate": "gate.shoal.freeport"
+          }
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "landmark.impound-row",
+          "name": "Impound row",
+          "kind": "wreck",
+          "sprite": "hull.ragline.shade",
+          "rotation": 2.0,
+          "x": -950,
+          "y": -950,
+          "collisionRadius": 0,
+          "description": "Ships held for unpaid berth fees, chained nose to tail and sold for parts a bolt at a time. Compact property: the harbourmaster counts them every shift.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.antenna-field",
+          "name": "Dead antenna field",
+          "kind": "ruin",
+          "sprite": "building.union.solar-array",
+          "rotation": 5.5,
+          "x": 1250,
+          "y": 900,
+          "collisionRadius": 0,
+          "description": "A forest of dead masts from before the gates failed, still bolted to its spar. One lamp blinks. Nobody admits to changing the bulb.",
+          "salvage": {
+            "credits": 140,
+            "cargo": {
+              "resource.glass": 8
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sector.drift.broken-armada",
+      "name": "Broken Armada",
+      "system": "system.drift",
+      "background": "background.drift.broken-armada",
+      "seed": 9201,
+      "halfWidth": 3200,
+      "halfHeight": 2200,
+      "start": {
+        "x": -2870,
+        "y": 1460
+      },
+      "miningRange": 70,
+      "description": "The Meridian Combine's last convoy, dead where the gates failed it: ore arks, escorts and a dreadnought adrift in a lavender graveyard. Everything is salvage to somebody, and somebody is usually watching.",
+      "resourcesNote": "Carbon and ferrite among the hulls; the Keel Scatter is rich in carbon. The wrecks are the real haul.",
+      "threatNote": "High. Red Wake raiders hide behind the big hulls; scavengers strip whatever they leave.",
+      "stations": [],
+      "contacts": [
+        {
+          "id": "contact.captain-kade",
+          "name": "Captain Kade \u00b7 Red Wake",
+          "sprite": "hull.ragline.chimera",
+          "x": 300,
+          "y": -520,
+          "heading": 3.9,
+          "collisionRadius": 34,
+          "talkRadius": 130,
+          "dialogue": "dialogue.kade.armada",
+          "appearsWith": "armada.kade"
+        }
+      ],
+      "fixedAsteroids": [],
+      "claimSites": [],
+      "threat": {
+        "enemies": [
+          "enemy.red-wake.skirmisher",
+          "enemy.scavenger.gnat",
+          "enemy.red-wake.runner"
+        ],
+        "firstDelaySeconds": 240,
+        "intervalSeconds": 480,
+        "safeRadius": 230,
+        "spawnDistance": 300
+      },
+      "field": {
+        "count": 70,
+        "clearRadius": 260,
+        "yieldMin": 25,
+        "yieldMax": 70,
+        "resources": [
+          {
+            "resource": "resource.carbon-ore",
+            "weight": 3
+          },
+          {
+            "resource": "resource.ferrite-ore",
+            "weight": 2
+          },
+          {
+            "resource": "resource.silicate",
+            "weight": 1
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cluster.keel-scatter",
+            "name": "Keel Scatter",
+            "x": -1700,
+            "y": -300,
+            "radius": 520,
+            "count": 22,
+            "yieldPercent": 180,
+            "resources": [
+              {
+                "resource": "resource.carbon-ore",
+                "weight": 1
+              }
+            ]
+          }
+        ],
+        "clearings": [
+          {
+            "id": "clearing.graveyard-core",
+            "name": "Graveyard core",
+            "x": 700,
+            "y": -250,
+            "radius": 620
+          }
+        ]
+      },
+      "hazards": [],
+      "gates": [
+        {
+          "id": "gate.armada.freeport",
+          "name": "Freeport Gate",
+          "x": -2950,
+          "y": 1500,
+          "to": {
+            "sector": "sector.drift.freeport",
+            "gate": "gate.freeport.armada"
+          }
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "landmark.sovereign-margin",
+          "name": "Sovereign Margin",
+          "kind": "wreck",
+          "sprite": "hull.helix.dominion",
+          "rotation": 2.3,
+          "x": 1050,
+          "y": -350,
+          "collisionRadius": 70,
+          "description": "The convoy flagship, a Combine dreadnought broken in two places and still aimed at the gate it guarded. Its keel is a good place to hide and a bad place to be found.",
+          "salvage": {
+            "credits": 900,
+            "cargo": {
+              "resource.ferrite-plates": 30
+            }
+          }
+        },
+        {
+          "id": "landmark.bountiful-remainder",
+          "name": "Factory ark Bountiful Remainder",
+          "kind": "wreck",
+          "sprite": "hull.union.forge-ark",
+          "rotation": 0.7,
+          "x": -1250,
+          "y": -1100,
+          "collisionRadius": 54,
+          "description": "A Combine factory ark with a half-built hull still on its slip. Whoever ordered that hull never came to collect it; the carbon stock for its armour is still in the bins.",
+          "salvage": {
+            "credits": 500,
+            "cargo": {
+              "resource.carbon-ore": 40
+            }
+          }
+        },
+        {
+          "id": "landmark.quiet-arithmetic",
+          "name": "Carrier Quiet Arithmetic",
+          "kind": "wreck",
+          "sprite": "hull.tessel.mothership",
+          "rotation": 4.2,
+          "x": 2300,
+          "y": 1150,
+          "collisionRadius": 50,
+          "description": "A Tessel-built carrier. Its robot bays stand open and empty: the crew walked off in good order, says the log, and took their spare parts with them.",
+          "salvage": {
+            "credits": 400,
+            "cargo": {
+              "resource.fuel-cell": 4
+            }
+          }
+        },
+        {
+          "id": "landmark.long-division",
+          "name": "Picket Long Division",
+          "kind": "wreck",
+          "sprite": "hull.helix.leviathan",
+          "rotation": 5.6,
+          "x": -300,
+          "y": 1450,
+          "collisionRadius": 52,
+          "description": "A gate picket that fired every round it carried at something its log never names. The magazines are empty; the boarding lockers are not.",
+          "salvage": {
+            "credits": 600,
+            "cargo": {
+              "resource.boarding-charge": 2
+            }
+          }
+        },
+        {
+          "id": "landmark.ninth-hour",
+          "name": "Tender Ninth Hour",
+          "kind": "wreck",
+          "sprite": "hull.meridian.reliquary",
+          "rotation": 1.1,
+          "x": 2050,
+          "y": -1500,
+          "collisionRadius": 0,
+          "description": "Older than the rest of the fleet: Meridian stone-alloy, seams still faintly lit. It answers a scanner ping with a gate handshake and opens to nothing a salvage beam has.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.escort-brevity",
+          "name": "Escort Brevity",
+          "kind": "wreck",
+          "sprite": "hull.helix.specter",
+          "rotation": 0.4,
+          "x": -2250,
+          "y": -450,
+          "collisionRadius": 0,
+          "description": "A Combine escort with its sensor mast snapped off. The targeting optics were quartz; most of them are still in their frames.",
+          "salvage": {
+            "credits": 220,
+            "cargo": {
+              "resource.quartz-crystal": 6
+            }
+          }
+        },
+        {
+          "id": "landmark.odd-socks",
+          "name": "Freighter Odd Socks",
+          "kind": "wreck",
+          "sprite": "hull.union.mule",
+          "rotation": 3.3,
+          "x": -550,
+          "y": -1750,
+          "collisionRadius": 0,
+          "description": "A Union freighter whose manifest lists four hundred left boots. Somebody already took the boots. Nobody took the carbon.",
+          "salvage": {
+            "credits": 150,
+            "cargo": {
+              "resource.carbon-ore": 20
+            }
+          }
+        },
+        {
+          "id": "landmark.last-tollkeeper",
+          "name": "The Last Tollkeeper",
+          "kind": "wreck",
+          "sprite": "hull.ragline.jackal",
+          "rotation": 5.0,
+          "x": 2750,
+          "y": -250,
+          "collisionRadius": 0,
+          "description": "A Red Wake raider that tried to charge the dead fleet a toll. The dead fleet did not pay.",
+          "salvage": {
+            "credits": 380,
+            "cargo": {}
+          }
+        },
+        {
+          "id": "landmark.lamplighter",
+          "name": "Courier Lamplighter",
+          "kind": "wreck",
+          "sprite": "hull.vela.nomad",
+          "rotation": 2.6,
+          "x": -2350,
+          "y": 1850,
+          "collisionRadius": 0,
+          "description": "A Vela courier that came to map the graveyard and stayed. Its chart drive is wiped; its glass is not.",
+          "salvage": {
+            "credits": 180,
+            "cargo": {
+              "resource.glass": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sector.drift.glass-shoal",
+      "name": "Glass Shoal",
+      "system": "system.drift",
+      "background": "background.drift.glass-shoal",
+      "seed": 9301,
+      "halfWidth": 2800,
+      "halfHeight": 2000,
+      "start": {
+        "x": -2530,
+        "y": -1640
+      },
+      "miningRange": 70,
+      "description": "A shallow of crystal-bearing rock under a red static nebula. Quartz grows out of the stone in clusters that catch the cold star; carbon reefs lie black between them. Easy to get lost in the glare, and easier to hide.",
+      "resourcesNote": "Quartz crystal and carbon everywhere; the Shoal itself is rich in quartz, the Soot Reef in carbon.",
+      "threatNote": "Moderate. Red Wake runners wait in the glare for loaded haulers.",
+      "stations": [],
+      "contacts": [],
+      "fixedAsteroids": [],
+      "claimSites": [],
+      "threat": {
+        "enemies": [
+          "enemy.red-wake.runner",
+          "enemy.red-wake.skirmisher"
+        ],
+        "firstDelaySeconds": 260,
+        "intervalSeconds": 540,
+        "safeRadius": 230,
+        "spawnDistance": 300
+      },
+      "field": {
+        "count": 120,
+        "clearRadius": 240,
+        "yieldMin": 30,
+        "yieldMax": 80,
+        "resources": [
+          {
+            "resource": "resource.quartz-crystal",
+            "weight": 3
+          },
+          {
+            "resource": "resource.carbon-ore",
+            "weight": 3
+          },
+          {
+            "resource": "resource.silicate",
+            "weight": 2
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cluster.the-shoal",
+            "name": "The Shoal",
+            "x": 700,
+            "y": 300,
+            "radius": 650,
+            "count": 36,
+            "yieldPercent": 200,
+            "resources": [
+              {
+                "resource": "resource.quartz-crystal",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.soot-reef",
+            "name": "Soot Reef",
+            "x": -900,
+            "y": 1150,
+            "radius": 420,
+            "count": 22,
+            "yieldPercent": 190,
+            "resources": [
+              {
+                "resource": "resource.carbon-ore",
+                "weight": 1
+              }
+            ]
+          }
+        ]
+      },
+      "hazards": [],
+      "gates": [
+        {
+          "id": "gate.shoal.freeport",
+          "name": "Freeport Gate",
+          "x": -2600,
+          "y": -1700,
+          "to": {
+            "sector": "sector.drift.freeport",
+            "gate": "gate.freeport.shoal"
+          }
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "landmark.tuning-fork",
+          "name": "Bell-ship Tuning Fork",
+          "kind": "wreck",
+          "sprite": "hull.quor.bell",
+          "rotation": 0.9,
+          "x": 1650,
+          "y": -950,
+          "collisionRadius": 0,
+          "description": "A Quor prospector rung so long by the crystals round it that it shattered in sympathy. It still hums, a little flat.",
+          "salvage": {
+            "credits": 260,
+            "cargo": {
+              "resource.quartz-crystal": 14
+            }
+          }
+        },
+        {
+          "id": "landmark.clearwater",
+          "name": "Dredger Clearwater",
+          "kind": "wreck",
+          "sprite": "hull.union.dredger",
+          "rotation": 4.6,
+          "x": -450,
+          "y": -650,
+          "collisionRadius": 0,
+          "description": "A Union dredger that cut quartz until its own canopy frosted over with it. The crew got out; the hopper did not.",
+          "salvage": {
+            "credits": 300,
+            "cargo": {
+              "resource.quartz-crystal": 12
+            }
+          }
+        },
+        {
+          "id": "landmark.shoal-marker",
+          "name": "Old claim marker",
+          "kind": "ruin",
+          "sprite": "building.union.claim-beacon",
+          "rotation": 0.0,
+          "x": 2300,
+          "y": 1500,
+          "collisionRadius": 0,
+          "description": "Somebody claimed the Shoal once. The marker still broadcasts their name, which nobody in the Freeport recognises.",
+          "salvage": {
+            "credits": 120,
+            "cargo": {}
           }
         }
       ]

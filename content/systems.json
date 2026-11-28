@@ -75,8 +75,24 @@
         "x": 0.42,
         "y": 0.72
       },
-      "description": "Wrecks, crystals and pirates around a lavender graveyard of ships.",
-      "sectors": [],
+      "description": "Wrecks, crystals and pirates: a freeport, a lavender graveyard of ships and a shoal of glass.",
+      "sectors": [
+        {
+          "sector": "sector.drift.freeport",
+          "orbit": 0.44,
+          "angle": 0.7
+        },
+        {
+          "sector": "sector.drift.broken-armada",
+          "orbit": 0.8,
+          "angle": -0.9
+        },
+        {
+          "sector": "sector.drift.glass-shoal",
+          "orbit": 0.62,
+          "angle": 2.5
+        }
+      ],
       "zones": [
         "Freeport",
         "Broken Armada",
