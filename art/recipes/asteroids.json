@@ -20,6 +20,12 @@
     { "id": "asteroid.nickel.small", "seed": 1311, "size": 22, "vertices": 9, "facets": 7, "craters": 1, "oreFlecks": 1, "ramp": "varkuun-slate", "fleckRamp": "eidu-ribbon", "veins": 1 },
     { "id": "asteroid.nickel.medium", "seed": 2417, "size": 38, "vertices": 11, "facets": 12, "craters": 2, "oreFlecks": 2, "ramp": "varkuun-slate", "fleckRamp": "eidu-ribbon", "veins": 2 },
     { "id": "asteroid.nickel.large", "seed": 3523, "size": 62, "vertices": 13, "facets": 22, "craters": 4, "oreFlecks": 3, "ramp": "varkuun-slate", "fleckRamp": "eidu-ribbon", "veins": 4 },
+    { "id": "asteroid.volatile.small", "seed": 1351, "size": 22, "vertices": 8, "facets": 6, "craters": 0, "oreFlecks": 1, "ramp": "meridian-pale", "fleckRamp": "coolant-teal", "vents": 2 },
+    { "id": "asteroid.volatile.medium", "seed": 2457, "size": 38, "vertices": 10, "facets": 11, "craters": 1, "oreFlecks": 2, "ramp": "meridian-pale", "fleckRamp": "coolant-teal", "vents": 5 },
+    { "id": "asteroid.volatile.large", "seed": 3563, "size": 62, "vertices": 12, "facets": 20, "craters": 2, "oreFlecks": 3, "ramp": "meridian-pale", "fleckRamp": "coolant-teal", "vents": 10 },
+    { "id": "asteroid.xenon.small", "seed": 1391, "size": 22, "vertices": 9, "facets": 7, "craters": 0, "oreFlecks": 0, "ramp": "tessel-graphite", "fleckRamp": "meridian-seam", "pockets": 2 },
+    { "id": "asteroid.xenon.medium", "seed": 2497, "size": 38, "vertices": 11, "facets": 12, "craters": 1, "oreFlecks": 1, "ramp": "tessel-graphite", "fleckRamp": "meridian-seam", "pockets": 4 },
+    { "id": "asteroid.xenon.large", "seed": 3603, "size": 62, "vertices": 13, "facets": 22, "craters": 2, "oreFlecks": 2, "ramp": "tessel-graphite", "fleckRamp": "meridian-seam", "pockets": 7 },
     { "id": "asteroid.home.claim", "seed": 9001, "size": 116, "vertices": 16, "facets": 46, "craters": 12, "oreFlecks": 14, "ramp": "belt-rock", "fleckRamp": "industrial-ochre" },
     { "id": "asteroid.crown.claim", "seed": 9117, "size": 128, "vertices": 19, "facets": 56, "craters": 9, "oreFlecks": 10, "ramp": "varkuun-slate", "fleckRamp": "eidu-ribbon", "veins": 9 }
   ]

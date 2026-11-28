@@ -1,0 +1,89 @@
+{
+  "id": "background.pale.tail-field",
+  "approval": "candidate",
+  "description": "Pale system, Tail Field: inside the tail. The comet's coma glows off the left edge and its tail pours right across the whole sky, the ion tail a bright thread through the middle; under it an opalescent cloud shifts between lavender, ice blue and violet. Sparse stars, and ice fragments drifting close.",
+  "backdropColour": {
+    "ramp": "morrow-dusk",
+    "tone": 0
+  },
+  "layers": [
+    {
+      "id": "bg.tail.stars-far",
+      "generator": "stars",
+      "seed": 11501,
+      "size": 256,
+      "count": 120,
+      "bright": 5,
+      "parallax": 0.03
+    },
+    {
+      "id": "bg.tail.opal",
+      "generator": "opal",
+      "seed": 11502,
+      "size": 512,
+      "ramps": [
+        "ool-mist",
+        "ice-rock",
+        "quor-violet"
+      ],
+      "cover": 0.54,
+      "parallax": 0.06
+    },
+    {
+      "id": "bg.tail.stars-near",
+      "generator": "stars",
+      "seed": 11503,
+      "size": 256,
+      "count": 26,
+      "bright": 6,
+      "parallax": 0.14
+    },
+    {
+      "id": "bg.tail.procession",
+      "generator": "comet",
+      "seed": 11504,
+      "radius": 120,
+      "nucleus": 0.1,
+      "parallax": 0.02,
+      "screenAnchor": [
+        -0.22,
+        0.42
+      ],
+      "crop": [
+        64,
+        -158,
+        793,
+        359
+      ],
+      "ramp": "tessel-graphite",
+      "maxTone": 3,
+      "night": {
+        "ramp": "space-navy",
+        "tone": 1
+      },
+      "coma": "ice-rock",
+      "ion": "tessel-trace",
+      "angle": 3,
+      "length": 8.5,
+      "spread": 13,
+      "bend": -4,
+      "spin": 5,
+      "density": 1.5,
+      "light": {
+        "azimuth": -175,
+        "elevation": 15,
+        "sway": 5,
+        "period": 300
+      }
+    },
+    {
+      "id": "bg.tail.fragments",
+      "generator": "shards",
+      "seed": 11505,
+      "size": 256,
+      "count": 40,
+      "ramp": "ice-rock",
+      "parallax": 0.24
+    }
+  ]
+}

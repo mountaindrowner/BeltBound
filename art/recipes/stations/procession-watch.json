@@ -1,0 +1,230 @@
+{
+  "id": "station.choir.procession-watch",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "Procession Watch: the Choir of Routes' comet watch in Pale. A round alloy lantern hall with a ring of teal windows, hung from four pale buoyancy sacs on thin harness struts in the Ool way, with trailing ribbon vanes; a docking ring with three lit piers; a beacon mast to the north crowned with a fan of Nimbri feather vanes and a cyan beacon lamp; a frosted comet-watch telescope on a boom to the south-east.",
+  "forward": "north",
+  "manufacturer": "choir-of-routes",
+  "size": [
+    104,
+    104
+  ],
+  "pivot": [
+    52,
+    54
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "collisionRadius": 46,
+  "legend": {
+    "A": {
+      "ramp": "vela-alloy",
+      "tone": 2,
+      "shade": "round"
+    },
+    "C": {
+      "ramp": "coolant-teal",
+      "tone": 2,
+      "shade": "round"
+    },
+    "B": {
+      "ramp": "tessel-trace",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "W": {
+      "ramp": "tessel-trace",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "T": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "L": {
+      "ramp": "coolant-teal",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "S": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "g": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "h": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "O": {
+      "ramp": "ool-mist",
+      "tone": 2,
+      "shade": "round"
+    },
+    "o": {
+      "ramp": "ool-mist",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "r": {
+      "ramp": "ool-mist",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "M": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "auto"
+    },
+    "m": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "nimbri-plume",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "f": {
+      "ramp": "nimbri-plume",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "P": {
+      "ramp": "meridian-pale",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "p": {
+      "ramp": "space-navy",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................................................................................................",
+    "........................................................................................................",
+    "........................................................................................................",
+    "........................................................................................................",
+    "...................................................B....................................................",
+    ".................................................BBBBB..................................................",
+    ".................................................BBWWB..................................................",
+    ".................................................BBBBB..................................................",
+    ".................................................BBBBB..................................................",
+    "...................................................Bf...................................................",
+    "...................................................Mf...................................................",
+    "...................................................Mf...................................................",
+    "................................................ff.Mf.ff................................................",
+    ".................................................ffMfff.................................................",
+    ".............................................ff..ffMfff..ff.............................................",
+    "..............................................ff.ffMfff.ff..............................................",
+    "..............................................fffFFMFFFfff..............................................",
+    ".............................................ff.ffFFFFff.ff.............................................",
+    ".............................................ff.FFFFFFFF.ff.............................................",
+    "..............................................fffFFFFFFfff..............................................",
+    "................................................FFFFFFFF................................................",
+    ".......................h.........................FFFFFF..........................h......................",
+    "...................OOOOOOOO.......................FFFF.......................OOOOOOOO...................",
+    ".................OOOOOOOOOOOO......................MM......................OOOOOOOOOOOO.................",
+    "...............OOOOOOOOOOOOOOOO....................MM....................OOOOOOOOOOOOOOOO...............",
+    "..............OOOOOOOOOOOOOOOOOO...................MM...................OOOOOOOOOOOOOOOOOO..............",
+    ".............OOOOOOOOOOOOOOOOOOOO..................MM..................OOOOOOOOOOOOOOOOOOOO.............",
+    "............OOOOOOOOOOOOOOOOOOOOOO..............mmmmmmmm..............OOOOOOOOOOOOOOOOOOOOOO............",
+    "...........OOOOOOOOOOOOOOOOOOOOOOOO................MM................OOOOOOOOOOOOOOOOOOOOOOOO...........",
+    "...........OOOOOOOOOOOOOOOOOOOOOOOO................MM................OOOOOOOOOOOOOOOOOOOOOOOO...........",
+    "...........OOOOOOOOOOOOOOOOOOOOOOOO................MM................OOOOOOOOOOOOOOOOOOOOOOOO...........",
+    "..........OOOOOOOOOOOOOOOOOOOOOOOOOO.........SSSSSSMMSSSSSS.........OOOOOOOOOOOOOOOOOOOOOOOOOO..........",
+    "..........OOOOOOOOOOOOOOOOOOOOOOOOOO.......SSSSSSSSMMSSSSSSSS.......OOOOOOOOOOOOOOOOOOOOOOOOOO..........",
+    "..........OOOOOOOOOOOOOOOOOOOOOOOOOO.....SSSSSgggggMMgggggSSSSS.....OOOOOOOOOOOOOOOOOOOOOOOOOO..........",
+    "..........oooooooooooooooooooooooooo...SSSSgggSSmmmmmmmmSSgggSSSS...oooooooooooooooooooooooooo..........",
+    "..........OOOOOOOOOOOOOOOOOOOOOOOOOO..SSSggSSS.....MM.....SSSggSSS..OOOOOOOOOOOOOOOOOOOOOOOOOO..........",
+    "..........OOOOOOOOOOOOOOOOOOOOOOOOOOSSSSgSS........MM........SSgSSSSOOOOOOOOOOOOOOOOOOOOOOOOOO..........",
+    "...........OOOOOOOOOOOOOOOOOOOOOOOOSSSggSS.........MM.........SSggSSSOOOOOOOOOOOOOOOOOOOOOOOO...........",
+    "...........OOOOOOOOOOOOOOOOOOOOOOOOSSggS...........MM...........SggSSOOOOOOOOOOOOOOOOOOOOOOOO...........",
+    "...........OOOOOOOOOOOOOOOOOOOOOOOOSggS.........AAAMMAAA.........SggSOOOOOOOOOOOOOOOOOOOOOOOO...........",
+    "............OOOOOOOOOOOOOOOOOOOOOOSggS.......AAAAAAAAAAAAAA.......SggSOOOOOOOOOOOOOOOOOOOOOO............",
+    ".............OOOOOOOOOOOOOOOOOOOOSSgS.......AAAAAAAAAAAAAAAA.......SgSSOOOOOOOOOOOOOOOOOOOO.............",
+    "..............OOOOOOOOOOOOOOOOOOSSgSh.....AAAAAAATTTTTTAAAAAAA......SgSSOOOOOOOOOOOOOOOOOO..............",
+    "...............OOOOOOOOOOOOOOOOSSgSShh...AAAAATTTTTTLTTTTTAAAAA....hSSgSSOOOOOOOOOOOOOOOO...............",
+    ".................OOOOOOOOOOOO..SSgS.h.h.AAAAATLTAAAAAAAATTLAAAAA..h.hSgSS..OOOOOOOOOOOO.................",
+    "...................OOOOOOOO...SSgS....hhAAAATTAAAAAAAAAAAATTAAAA.hh...SgSS...OOOOOOOO...................",
+    "..............................SSgS.....AAAATTAAAAAAAAAAAAAATTAAAA.....SgSS..............................",
+    ".............................SSSgS....AAAATTAAAAAAAAAAAAAAAATTAAAA....SgSSS.............................",
+    ".............................SSgS.....AAATLAAAAAACCCCCCAAAAAATLAAA.....SgSS.............................",
+    ".............................SSgS.....AAATTAAAACCCCCCCCCCAAAATTAAA.....SgSS.............................",
+    ".............................SSgS....AAAATAAAAACCCCCCCCCCAAAAATAAAA....SgSS.............................",
+    ".............................SSgS....AAATTAAAACCCBBBBCCCCCAAAATTAAA....SgSS.............................",
+    "......................LSSSSSSSSgS....AAATTAAAACCCBBBBCCCCCAAAATTAAA....SgSSSSSSSSSL.....................",
+    "......................SSSSSSSSSgS....AAATTAAAACCCBBBBCCCCCAAAATTAAA....SgSSSSSSSSSS.....................",
+    "......................SSSSSSSSSgS....AAATLAAAACCCBBBBCCCCCAAAATLAAA....SgSSSSSSSSSS.....................",
+    "......................SSSSSSSSSgS....AAATTAAAACCCCCCCCCCCCAAAATTAAA....SgSSSSSSSSSS.....................",
+    "......................LSSSSSSSSgS....AAATTAAAACCCCCCCCCCCCAAAATTAAA....SgSSSSSSSSSL.....................",
+    ".............................SSgS....AAAATAAAAACCCCCCCCCCAAAAATAAAA....SgSS.............................",
+    ".............................SSgS.....AAATTAAAACCCCCCCCCCAAAATTAAA.....SgSS.............................",
+    ".............................SSgS.....AAATTAAAAAACCCCCCAAAAAATTAAA.....SgSS.............................",
+    ".............................SSSgS....AAAALTAAAAAAAAAAAAAAAATTLAAA....SgSSS.............................",
+    "..............................SSgS.....AAAATTAAAAAAAAAAAAAATTAAAA.....SgSS..............................",
+    "..............................SSgS......AAAATTAAAAAAAAAAAATTAAAAh.....SgSS..............................",
+    "...............................SSgS....hAAAAATTTAAAAAAAATTTAAAAA.h...SgSS...............................",
+    "...............................SSgSS.hh..AAAAALTTTTTTTTTTTLAAAA...hhSSgSS...............................",
+    ".....................h..........SSgSh.....AAAAAAATTTLTTAAAAAAA......SgSS...........h....................",
+    ".................OOOOOOOO.......SSSgS.......AAAAAAAAAAAAAAAA.......SgSSS.......OOOOOOOO.................",
+    "...............OOOOOOOOOOOO......SSggS.......AAAAAAAAAAAAAA.......SggSS......OOOOOOOOOOOO...............",
+    "..............OOOOOOOOOOOOOO....hhSSggS.........AAAAAAAA.........ShhSS.hh...OOOOOOOOOOOOOO..............",
+    ".............OOOOOOOOOOOOOOOO..h..SSSggS........................SghhSS...h.OOOOOOOOOOOOOOOO.............",
+    "............OOOOOOOOOOOOOOOOOOh....SSSggSS....................SSgghhh.....OOOOOOOOOOOOOOOOOO............",
+    "...........OOOOOOOOOOOOOOOOOOOO.....SSSSgSS..................SSgSSShh....OOOOOOOOOOOOOOOOOOOO...........",
+    "...........OOOOOOOOOOOOOOOOOOOO.......SSSggSSS............SSSggSSS.hh....OOOOOOOOOOOOOOOOOOOO...........",
+    "..........OOOOOOOOOOOOOOOOOOOOOO.......SSSSgggSSSSSSSSSSSSgggSSSS..hhh..OOOOOOOOOOOOOOOOOOOOOO..........",
+    "..........OOOOOOOOOOOOOOOOOOOOOO.........SSSSSggggggggggggSSSSS.....hh..OOOOOOOOOOOOOOOOOOOOOO..........",
+    "..........OOOOOOOOOOOOOOOOOOOOOO...........SSSSSSSSSSSSSSSSSS.......hh..OOOOOOOOOOOOOOOOOOOOOO..........",
+    "..........oooooooooooooooooooooo.............SSSSSSSSSSSSSS.........hhh.oooooooooooooooooooooo..........",
+    "..........OOOOOOOOOOOOOOOOOOOOOO..................SSSSS..............hh.OOOOOOOOOOOOOOOOOOOOOO..........",
+    "..........OOOOOOOOOOOOOOOOOOOOOO..................SSSSS..............hh.OOOOOOOOOOOOOOOOOOOOOO..........",
+    "...........OOOOOOOOOOOOOOOOOOOO...................SSSSS..............hhh.OOOOOOOOOOOOOOOOOOOO...........",
+    "...........OOOOOOOOOOOOOOOOOOOO...................SSSSS...............hh.OOOOOOOOOOOOOOOOOOOO...........",
+    "............OOOOOOOOOOOOOOOOOO....................SSSSS...............hh..OOOOOOOOOOOOOOOOOO............",
+    ".............OOOOOOOOOOOOOOOO.....................SSSSS............PPPhhh..OOOOOOOOOOOOOOOO.............",
+    "..............OOOOOOOOOOOOOO......................SSSSS...........PPPPPhh...OOOOOOOOOOOOOO..............",
+    "...............OOOOOOOOOOOO.......................LSSSL...........PPPPPPP....OOOOOOOOOOOO...............",
+    ".................OOOOOOOO........................................PPPPPPPmm.....OOOOOOOO.................",
+    "..............r...r.....r.......................................PPPPPPPPmmPP....r.....r...r.............",
+    "..............r...r....r.........................................PPPPPPmmPPPP....r....r...r.............",
+    "...............r..r....r...........................................PPPmmmPPPPPP..r....r..r..............",
+    "...............r..r....r............................................PPmmPPPPPPPP.r....r..r..............",
+    "................r..r...r..............................................mPPPPPPPPPmm...r..r...............",
+    "................r..r...r...............................................PPPPPPPPmmPP..r..r...............",
+    "................r...r...r................................................PPPPPmmmPPPP...r...............",
+    "................r...r...r.................................................PPPPmmPPPPPP..r...............",
+    "...............r....r....r..................................................PmmPPPPPPPPP.r..............",
+    "...............r....r....r...................................................mmPPPPPPppppr..............",
+    "..............r....r.....r.....................................................PPPPPppppppr.............",
+    "..............r....r.....r.....................................................rPPPPppppppr.............",
+    "..................r.....r.......................................................r.PPpppBpp..............",
+    "..................r.....r.......................................................r..Ppppppp..............",
+    "..................r..................................................................pppp...............",
+    "..................r...................................................................r.................",
+    "...................r.................................................................r..................",
+    "...................r.................................................................r.................."
+  ],
+  "anchors": [
+    {
+      "id": "dock-light",
+      "type": "emission",
+      "x": 0,
+      "y": 30,
+      "layer": 10
+    }
+  ]
+}

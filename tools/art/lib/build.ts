@@ -6,6 +6,7 @@ import { generateAsteroid } from './asteroid.ts';
 import { packAtlas } from './atlas.ts';
 import { generateDerelicts, generateDustTile, generateSkyBody, generateStarTile, generateStaticTile } from './background.ts';
 import { generateLanesTile, generateOrbitalWorks } from './orbital-works.ts';
+import { generateOpalTile, generateShardTile } from './comet-sky.ts';
 import { skyWindow, type SkyBodySpec } from '../../../src/render/sky-body.ts';
 import { composeLoadout, loadoutFileSchema, validateLoadout, type CompiledSprite } from './composite.ts';
 import { Palette } from './palette.ts';
@@ -31,6 +32,8 @@ const asteroidFileSchema = z.strictObject({
       oreFlecks: z.number().int().min(0).max(24),
       crystals: z.number().int().min(0).max(12).optional(),
       veins: z.number().int().min(0).max(12).optional(),
+      pockets: z.number().int().min(0).max(12).optional(),
+      vents: z.number().int().min(0).max(12).optional(),
       ramp: z.string(),
       fleckRamp: z.string(),
     }),
@@ -71,8 +74,15 @@ const backgroundSchema = z.strictObject({
         molten: z.string().optional(), roll: z.number().min(-90).max(90), pitch: z.number().min(0).max(60), light: skyLight.optional(), spin: z.number().min(0).max(8),
       }),
       z.strictObject({ ...skyCommon, generator: z.literal('sun'), ramp: z.string(), corona: z.number().min(1.2).max(4), spikes: z.number().min(0).max(5), spin: z.number().min(0).max(8) }),
+      z.strictObject({
+        ...skyCommon, generator: z.literal('comet'), nucleus: z.number().min(0.05).max(0.9), ramp: z.string(), maxTone: z.number().int().min(1).max(5), night: tone,
+        coma: z.string(), ion: z.string(), angle: z.number().min(-360).max(360), length: z.number().min(1).max(12), spread: z.number().min(0).max(40), bend: z.number().min(-30).max(30),
+        light: skyLight.optional(), spin: z.number().min(0).max(20), density: z.number().min(0.5).max(3).default(1),
+      }),
       z.strictObject({ ...layerBase, generator: z.literal('static'), size: z.number().int().min(64).max(1024), ramp: z.string() }),
       z.strictObject({ ...layerBase, generator: z.literal('derelicts'), kind: z.enum(['arches', 'antennae', 'skyline', 'arrays']), width: z.number().int().min(32).max(512), height: z.number().int().min(16).max(256), ramp: z.string(), screenAnchor }),
+      z.strictObject({ ...layerBase, generator: z.literal('shards'), size: z.number().int().min(64).max(1024), count: z.number().int().min(1).max(400), ramp: z.string() }),
+      z.strictObject({ ...layerBase, generator: z.literal('opal'), size: z.number().int().min(64).max(1024), ramps: z.array(z.string()).min(2).max(4), cover: z.number().min(0.3).max(0.8).default(0.5) }),
       z.strictObject({ ...layerBase, generator: z.literal('lanes'), size: z.number().int().min(64).max(1024), ramp: z.string(), accent: z.string(), cover: z.number().min(0.3).max(0.8).default(0.47), wakeTone: z.number().int().min(0).max(3).default(0) }),
     ]),
   ),
@@ -98,6 +108,14 @@ function skySpec(layer: BackgroundLayer, palette: Palette): SkyBodySpec | null {
     return {
       kind: 'moon', seed: layer.seed, radius: layer.radius, ramp: ramp(layer.ramp), maxTone: layer.maxTone, night: hex(layer.night), craters: layer.craters,
       molten: layer.molten ? ramp(layer.molten) : null, roll: layer.roll, pitch: layer.pitch, light: layer.light ?? DEFAULT_LIGHT, spin: layer.spin, crop,
+    };
+  }
+  if (layer.generator === 'comet') {
+    return {
+      kind: 'comet', seed: layer.seed, radius: layer.radius, nucleus: layer.nucleus, ramp: ramp(layer.ramp), maxTone: layer.maxTone, night: hex(layer.night),
+      coma: ramp(layer.coma), ion: ramp(layer.ion), angle: layer.angle, length: layer.length, spread: layer.spread, bend: layer.bend,
+      // The tail streams away from the light, so by default the light comes from straight up the tail.
+      light: layer.light ?? { azimuth: layer.angle + 180, elevation: 15, sway: 5, period: 300 }, spin: layer.spin, density: layer.density, crop,
     };
   }
   if (layer.generator === 'sun') return { kind: 'sun', seed: layer.seed, radius: layer.radius, ramp: ramp(layer.ramp), corona: layer.corona, spikes: layer.spikes, spin: layer.spin, crop };
@@ -226,6 +244,8 @@ export function buildArt(): ArtBuild {
           layer.generator === 'stars' ? generateStarTile(layer.seed, layer.size, layer.count, layer.bright, palette)
           : layer.generator === 'dust' ? generateDustTile(layer.seed, layer.size, palette, layer.accent, layer.base)
           : layer.generator === 'static' ? generateStaticTile(layer.seed, layer.size, palette, layer.ramp)
+          : layer.generator === 'shards' ? generateShardTile(layer.seed, layer.size, layer.count, palette, layer.ramp)
+          : layer.generator === 'opal' ? generateOpalTile(layer.seed, layer.size, palette, layer.ramps, layer.cover)
           : layer.generator === 'lanes' ? generateLanesTile(layer.seed, layer.size, palette, layer.ramp, layer.accent, layer.cover, layer.wakeTone)
           : layer.generator === 'derelicts' ? (layer.kind === 'skyline' || layer.kind === 'arrays' ? generateOrbitalWorks(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.kind) : generateDerelicts(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.kind))
           : generateSkyBody(sky!);

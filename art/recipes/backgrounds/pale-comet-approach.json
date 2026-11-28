@@ -1,0 +1,100 @@
+{
+  "id": "background.pale.comet-approach",
+  "approval": "candidate",
+  "description": "Pale system, Comet Approach: the Procession seen whole. A dense cold star cluster in blue-white, a small hard blue sun on the far left, and the comet's head high on the left with its pale blue tail streaming right across the sky: a broad curved dust tail with striae and a thin straight ion tail. Cold blue dust and a near layer of drifting ice fragments.",
+  "backdropColour": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "layers": [
+    {
+      "id": "bg.approach.stars-far",
+      "generator": "stars",
+      "seed": 11401,
+      "size": 256,
+      "count": 240,
+      "bright": 12,
+      "parallax": 0.03
+    },
+    {
+      "id": "bg.approach.dust",
+      "generator": "dust",
+      "seed": 11402,
+      "size": 512,
+      "accent": "ice-rock",
+      "base": "space-navy",
+      "parallax": 0.06
+    },
+    {
+      "id": "bg.approach.stars-near",
+      "generator": "stars",
+      "seed": 11403,
+      "size": 256,
+      "count": 44,
+      "bright": 10,
+      "parallax": 0.14
+    },
+    {
+      "id": "bg.approach.sun",
+      "generator": "sun",
+      "seed": 11404,
+      "radius": 5,
+      "parallax": 0.015,
+      "screenAnchor": [
+        0.05,
+        0.13
+      ],
+      "ramp": "tessel-trace",
+      "corona": 3.2,
+      "spikes": 3.6,
+      "spin": 0.4
+    },
+    {
+      "id": "bg.approach.procession",
+      "generator": "comet",
+      "seed": 11405,
+      "radius": 84,
+      "nucleus": 0.13,
+      "parallax": 0.02,
+      "screenAnchor": [
+        0.28,
+        0.3
+      ],
+      "crop": [
+        -240,
+        -121,
+        704,
+        350
+      ],
+      "ramp": "tessel-graphite",
+      "maxTone": 3,
+      "night": {
+        "ramp": "space-navy",
+        "tone": 1
+      },
+      "coma": "ice-rock",
+      "ion": "tessel-trace",
+      "angle": 14,
+      "length": 5.5,
+      "spread": 9,
+      "bend": 6,
+      "spin": 3.5,
+      "density": 1,
+      "light": {
+        "azimuth": -170,
+        "elevation": 20,
+        "sway": 5,
+        "period": 300
+      }
+    },
+    {
+      "id": "bg.approach.fragments",
+      "generator": "shards",
+      "seed": 11406,
+      "size": 256,
+      "count": 26,
+      "ramp": "ice-rock",
+      "parallax": 0.22
+    }
+  ]
+}

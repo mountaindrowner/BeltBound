@@ -246,19 +246,21 @@ describe('Kepler markets (corporate markets, alloy metals)', () => {
   it('content refuses a restricted list naming something the station does not sell, or fuel', () => {
     const raw = rawContent() as unknown as { sectors: { sectors: { id: string; stations: { id: string; restricted?: Record<string, unknown> }[] }[] } };
     const gate = raw.sectors.sectors.find((s) => s.id === GATE)!.stations[0]!;
-    gate.restricted = { goods: ['resource.water-ice', 'resource.volatile-ice', 'resource.fuel-cell'], modules: ['module.utility.boarding-pod'], hulls: ['hull.union.titan'], permit: 'helix.permit', minStanding: 25, lockedText: 'No.' };
-    expect(() => loadContent(raw as unknown as RawContent)).toThrow(/restricts resource\.volatile-ice[\s\S]*restricts module\.utility\.boarding-pod[\s\S]*restricts hull\.union\.titan[\s\S]*fuel cells cannot be restricted/);
+    gate.restricted = { goods: ['resource.water-ice', 'resource.boarding-charge', 'resource.fuel-cell'], modules: ['module.utility.boarding-pod'], hulls: ['hull.union.titan'], permit: 'helix.permit', minStanding: 25, lockedText: 'No.' };
+    expect(() => loadContent(raw as unknown as RawContent)).toThrow(/restricts resource\.boarding-charge[\s\S]*restricts module\.utility\.boarding-pod[\s\S]*restricts hull\.union\.titan[\s\S]*fuel cells cannot be restricted/);
   });
 });
 
 describe('nickel and alloy (masterplan: nickel 32 Cr, Kepler+, alloys)', () => {
-  it('nickel is the masterplan ore, rich around Ore Crown, absent outside Kepler fields', () => {
+  it('nickel is the masterplan ore (Kepler+), rich around Ore Crown, absent from every system before Kepler', () => {
     expect(content.resources.get(NICKEL)).toMatchObject({ referencePrice: 32, hardnessPermille: 800, kind: 'raw', asteroidSprite: 'asteroid.nickel' });
     const nickelRocks = (id: string) => generateSectorRocks(content, id).filter((a) => a.resource === NICKEL).length;
     for (const id of SECTORS) expect(nickelRocks(id)).toBeGreaterThan(0);
     expect(nickelRocks(CROWN)).toBeGreaterThan(nickelRocks(CROSSING));
     expect(nickelRocks(CROWN)).toBeGreaterThan(70);
-    for (const s of content.sectors.values()) if (s.system !== KEPLER) expect(nickelRocks(s.id), s.id).toBe(0);
+    for (const s of content.sectors.values()) if (content.systems.get(s.system)!.chapter < content.systems.get(KEPLER)!.chapter) expect(nickelRocks(s.id), s.id).toBe(0);
+    // Nowhere is richer in it than Ore Crown.
+    for (const s of content.sectors.values()) if (s.id !== CROWN) expect(nickelRocks(s.id), s.id).toBeLessThan(nickelRocks(CROWN));
     const shoulder = content.sectors.get(CROWN)!.field.clusters.find((c) => c.id === 'cluster.crown-shoulder')!;
     const rich = generateSectorRocks(content, CROWN).filter((a) => Math.hypot(a.x - shoulder.x, a.y - shoulder.y) <= shoulder.radius && a.resource === NICKEL);
     expect(rich.length).toBeGreaterThan(shoulder.count * 0.8);

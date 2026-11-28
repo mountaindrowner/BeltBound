@@ -141,8 +141,24 @@
         "x": 0.66,
         "y": 0.62
       },
-      "description": "A comet's long tail of volatile ice and rare ore.",
-      "sectors": [],
+      "description": "The Procession: a comet older than the gates, its tail of volatile ice and xenon streaming past a Choir of Routes watch.",
+      "sectors": [
+        {
+          "sector": "sector.pale.comet-approach",
+          "orbit": 0.42,
+          "angle": 2.6
+        },
+        {
+          "sector": "sector.pale.tail-field",
+          "orbit": 0.66,
+          "angle": -0.35
+        },
+        {
+          "sector": "sector.pale.deep-core",
+          "orbit": 0.86,
+          "angle": 0.75
+        }
+      ],
       "zones": [
         "Comet Approach",
         "Tail Field",
