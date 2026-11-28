@@ -1,0 +1,98 @@
+{
+  "asset": "portrait.ship-ai.pip.alarmed",
+  "date": "2026-11-28T08:43:29.057964+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/edit-images-v2",
+  "request": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-a5d2cd95796b0ea9e/art/pixellab/clean/portrait.ship-ai.pip.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-a5d2cd95796b0ea9e/art/pixellab/clean/portrait.ship-ai.pip.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-a5d2cd95796b0ea9e/art/pixellab/clean/portrait.ship-ai.pip.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-a5d2cd95796b0ea9e/art/pixellab/clean/portrait.ship-ai.pip.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      }
+    ],
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "description": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to alarmed: the lens eye wide open with a small pupil, the lens and screen glow turned warning amber-red, two small red warning lights on the face plate. Keep every other pixel the same.",
+    "no_background": true
+  },
+  "note": "expression edit of art/pixellab/clean/portrait.ship-ai.pip.neutral.png (4 copies of the same base for candidate variety)",
+  "candidateIndex": 1,
+  "candidatesInCall": 4,
+  "backgroundJobId": "a3c66878-c41d-4d3e-8d9e-b8f43cdf92ae",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "responseMeta": {
+    "seed": 638959984,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "7bde2734-94e7-4eec-aea4-9790c686ca09",
+    "usage_cost_usd": 0.08125430109765795,
+    "billing_charged": true,
+    "generation_mode": "edit_images",
+    "quantized_images": [
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<base64 omitted>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<base64 omitted>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<base64 omitted>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<base64 omitted>",
+        "height": 112
+      }
+    ],
+    "generation_started_at": "2026-11-28T08:43:35.623502+00:00",
+    "original_image_n_colors": 9937,
+    "quantized_image_n_colors": 83
+  },
+  "approval": "candidate"
+}

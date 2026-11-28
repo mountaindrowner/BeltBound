@@ -1,0 +1,98 @@
+{
+  "asset": "portrait.klykk.brrk.alarmed",
+  "date": "2026-11-28T08:29:02.548841+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/edit-images-v2",
+  "request": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-a5d2cd95796b0ea9e/art/pixellab/clean/portrait.klykk.brrk.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-a5d2cd95796b0ea9e/art/pixellab/clean/portrait.klykk.brrk.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-a5d2cd95796b0ea9e/art/pixellab/clean/portrait.klykk.brrk.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-a5d2cd95796b0ea9e/art/pixellab/clean/portrait.klykk.brrk.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      }
+    ],
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "description": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to alarmed and shocked: both amber eyes wide open, mandibles flared wide apart, antennae shot straight up. Keep every other pixel the same.",
+    "no_background": true
+  },
+  "note": "expression edit of art/pixellab/clean/portrait.klykk.brrk.neutral.png (4 copies of the same base for candidate variety)",
+  "candidateIndex": 2,
+  "candidatesInCall": 4,
+  "backgroundJobId": "532c143d-6916-4943-848a-370a5af47a38",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "responseMeta": {
+    "seed": 1800649689,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "0d9eb1c2-8748-4c9e-b0d5-eca556ae7311",
+    "usage_cost_usd": 0.08180045869615343,
+    "billing_charged": true,
+    "generation_mode": "edit_images",
+    "quantized_images": [
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<base64 omitted>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<base64 omitted>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<base64 omitted>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<base64 omitted>",
+        "height": 112
+      }
+    ],
+    "generation_started_at": "2026-11-28T08:29:08.901829+00:00",
+    "original_image_n_colors": 8251,
+    "quantized_image_n_colors": 93
+  },
+  "approval": "candidate"
+}

@@ -1,0 +1,46 @@
+{
+  "asset": "portrait.human.kade.neutral",
+  "date": "2026-11-28T08:17:05.062288+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. A human man in his fifties, lean face, close-cropped iron-grey hair and a neat short grey beard, pale calm eyes, a small notch scar on one cheekbone. A pirate raider captain in a high-collared dark charcoal long coat with a deep red lining and three small red chevron marks on the shoulder, a plain steel collar ring of a pressure suit beneath. Calm, economical, patient expression, composed and quietly confident, polite menace. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.",
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "no_background": true,
+    "target_palette": {
+      "max_colors": 32
+    }
+  },
+  "note": "pilot sub-batch 1",
+  "candidateIndex": 0,
+  "candidatesInCall": 4,
+  "backgroundJobId": "b6965779-a7e2-4c7f-b102-ff43536d72dd",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "responseMeta": {
+    "seed": 225360661,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "6dee3f1b-acb1-4e3e-b529-b012277b4f03",
+    "usage_cost_usd": 0.08054069397184584,
+    "billing_charged": true,
+    "style_reference": "general_no_background_96x96.png",
+    "style_selection": null,
+    "style_reference_path": "general_images/general_no_background_96x96.png",
+    "generation_started_at": "2026-11-28T08:17:11.383405+00:00",
+    "original_image_n_colors": 9091,
+    "quantized_image_n_colors": 121
+  },
+  "approval": "candidate"
+}

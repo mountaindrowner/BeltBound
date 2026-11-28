@@ -1,0 +1,58 @@
+{
+  "asset": "scene.intro.04-transit",
+  "date": "2026-11-28T08:59:39.702227+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original 16-bit sci-fi space adventure pixel art cinematic scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, deep navy space with industrial ochre, steel grey and coolant teal accents, strong readable silhouettes. A small battered survey mining ship seen from above and slightly behind, orange and steel hull with a square core and twin forward mining booms, flying fast along a shipping lane, long streaks of stretched starlight rushing past, a bright teal lane beacon ahead, motion and speed, the ship small in the lower middle. Wide cinematic composition. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame.",
+    "image_size": {
+      "width": 480,
+      "height": 270
+    },
+    "no_background": false,
+    "target_palette": {
+      "max_colors": 64
+    },
+    "reference_images": [
+      {
+        "image": {
+          "file": "/tmp/claude-0/-home-user-BeltBound/0c1efa1a-9595-5dc0-aa9e-9c1755a5316c/scratchpad/ref/kestrel-4x.png"
+        },
+        "size": {
+          "width": 160,
+          "height": 192
+        },
+        "usage_description": "the ship's design only (the game sprite ship.kestrel.base, top-down, nose up, nearest-neighbour 4x): square steel core with a teal cockpit dome, ochre side pods with hazard marks, twin forward mining booms; draw this same ship small in the scene"
+      }
+    ]
+  },
+  "note": "scene sub-batch (pro)",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "6a904fd2-ae18-4e0b-8fcd-4df5f48c2a4d",
+  "usage": {
+    "type": "generations",
+    "generations": 25.0
+  },
+  "responseMeta": {
+    "seed": 1658396941,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 25
+    },
+    "generation_id": "44f89b43-2e91-4fbb-bbb3-4328aafa2c3d",
+    "usage_cost_usd": 0.15,
+    "billing_charged": true,
+    "style_reference": "general_no_background_341x341_5.png",
+    "style_selection": null,
+    "style_reference_path": "general_images/general_no_background_341x341_5.png",
+    "generation_started_at": "2026-11-28T08:59:46.084309+00:00",
+    "original_image_n_colors": 30,
+    "quantized_image_n_colors": 30
+  },
+  "approval": "candidate"
+}

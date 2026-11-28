@@ -1,14 +1,14 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { z } from 'zod';
-import type { AssetRegistry, RegistryBackgroundLayer, RegistrySprite } from '../../../src/render/asset-registry.ts';
+import type { AssetRegistry, RegistryBackgroundLayer, RegistryImage, RegistrySprite } from '../../../src/render/asset-registry.ts';
 import { generateAsteroid } from './asteroid.ts';
 import { packAtlas } from './atlas.ts';
 import { generateDerelicts, generateDustTile, generateSkyBody, generateStarTile, generateStaticTile } from './background.ts';
 import { skyWindow, type SkyBodySpec } from '../../../src/render/sky-body.ts';
 import { composeLoadout, loadoutFileSchema, validateLoadout, type CompiledSprite } from './composite.ts';
 import { Palette } from './palette.ts';
-import type { Raster } from './raster.ts';
+import { Raster } from './raster.ts';
 import { rasterizeRecipe, spriteRecipeSchema, validateRecipe, type SpriteRecipe } from './sprite-recipe.ts';
 
 export const REPO_ROOT = resolve(import.meta.dirname, '../../..');
@@ -249,16 +249,85 @@ export function buildArt(): ArtBuild {
     }),
   );
 
+  const bespoke = compileBespoke(errors, images, hashes);
+
   const registry: AssetRegistry = {
     registryVersion: 1,
     palette: `${palette.data.id}@${palette.data.version}`,
     atlas: { image: 'sprites.png', data: 'sprites.json', size: [atlas.raster.width, atlas.raster.height], hash: hashes['atlas.sprites'] },
     sprites: registrySprites,
     backgrounds: registryBackgrounds,
+    portraits: bespoke.portraits,
+    scenes: bespoke.scenes,
   };
   json.set('registry.json', registry);
 
   return { palette, recipes, sprites, loadoutIds: loadouts.map((l) => l.id), images, json, hashes, errors };
+}
+
+/** Cleaned PixelLab candidates (owner-approved batches only; never generated here). Raw results stay in art/pixellab/raw. */
+export const PIXELLAB_CLEAN = join(ART_ROOT, 'pixellab/clean');
+
+/** What each kind of bespoke image must be: size, alpha rule, colour budget and where it is served from. */
+const BESPOKE_KINDS = {
+  portrait: { pattern: /^portrait\.[a-z0-9-]+\.[a-z0-9-]+\.[a-z]+$/, width: 96, height: 112, opaque: false, maxColours: 32, dir: 'portraits' },
+  scene: { pattern: /^scene\.[a-z0-9-]+\.[a-z0-9-]+(\.fg)?$/, width: 480, height: 270, opaque: true, maxColours: 64, dir: 'scenes' },
+} as const;
+
+/** The approval line of a bespoke asset's provenance record (art/provenance/<id>.md), or null when there is none. */
+export function bespokeProvenance(id: string): { approval: 'candidate' | 'approved'; tool: string } | null {
+  let text: string;
+  try {
+    text = readFileSync(join(ART_ROOT, 'provenance', `${id}.md`), 'utf8');
+  } catch {
+    return null;
+  }
+  const approval = /^- Approval: (candidate|approved)\b/m.exec(text)?.[1] as 'candidate' | 'approved' | undefined;
+  const tool = /^- Tool: (.+)$/m.exec(text)?.[1];
+  return approval && tool ? { approval, tool } : null;
+}
+
+/**
+ * Copy cleaned bespoke images into the build after the style gates: exact size, hard alpha (portraits keep
+ * a transparent background, scenes are fully opaque), a colour budget, and a provenance record per asset.
+ * Pixels are copied as they are: no resampling, no colour conversion.
+ */
+function compileBespoke(errors: string[], images: Map<string, Raster>, hashes: Record<string, string>): Pick<AssetRegistry, 'portraits' | 'scenes'> {
+  const portraits: Record<string, RegistryImage> = {};
+  const scenes: Record<string, RegistryImage> = {};
+  let files: string[];
+  try {
+    files = readdirSync(PIXELLAB_CLEAN).filter((f) => f.endsWith('.png')).sort();
+  } catch {
+    return { portraits, scenes };
+  }
+  for (const f of files) {
+    const id = f.slice(0, -'.png'.length);
+    const kind = id.startsWith('portrait.') ? BESPOKE_KINDS.portrait : id.startsWith('scene.') ? BESPOKE_KINDS.scene : null;
+    if (!kind || !kind.pattern.test(id)) {
+      errors.push(`art/pixellab/clean/${f}: not a portrait.<species>.<name>.<expression> or scene.<group>.<name> id`);
+      continue;
+    }
+    const raster = Raster.fromPng(readFileSync(join(PIXELLAB_CLEAN, f)));
+    const where = `art/pixellab/clean/${f}`;
+    if (raster.width !== kind.width || raster.height !== kind.height) errors.push(`${where}: ${raster.width}x${raster.height}, expected ${kind.width}x${kind.height}`);
+    if (raster.hasPartialAlpha()) errors.push(`${where}: partial alpha is not allowed`);
+    let clear = 0;
+    for (let i = 3; i < raster.data.length; i += 4) if (raster.data[i] === 0) clear++;
+    if (kind.opaque && clear > 0) errors.push(`${where}: ${clear} transparent pixels; a scene must be opaque`);
+    if (!kind.opaque && clear === 0) errors.push(`${where}: no transparent background`);
+    const colours = raster.colours().size;
+    if (colours > kind.maxColours) errors.push(`${where}: ${colours} colours (at most ${kind.maxColours})`);
+    const provenance = bespokeProvenance(id);
+    if (!provenance) errors.push(`${id}: no provenance record art/provenance/${id}.md with "- Tool:" and "- Approval:" lines`);
+    else if (!/pixellab/i.test(provenance.tool)) errors.push(`${id}: art/pixellab/clean holds PixelLab output only (provenance says ${provenance.tool})`);
+    const file = `${kind.dir}/${id}.png`;
+    images.set(file, raster);
+    hashes[id] = raster.hash();
+    const entry: RegistryImage = { file, width: raster.width, height: raster.height, source: 'pixellab', approval: provenance?.approval ?? 'candidate', hash: hashes[id]! };
+    (kind === BESPOKE_KINDS.portrait ? portraits : scenes)[id] = entry;
+  }
+  return { portraits, scenes };
 }
 
 export const EXPECTED_HASHES_PATH = join(ART_ROOT, 'recipes/expected-hashes.json');

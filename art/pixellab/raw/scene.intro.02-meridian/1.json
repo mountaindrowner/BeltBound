@@ -1,0 +1,46 @@
+{
+  "asset": "scene.intro.02-meridian",
+  "date": "2026-11-28T08:53:43.806793+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original 16-bit sci-fi space adventure pixel art cinematic scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, deep navy space with industrial ochre, steel grey and coolant teal accents, strong readable silhouettes. The Meridian Combine at its height: colossal industrial mining platforms and shipyard scaffolds clamped onto asteroids, rows of warm amber work lights, cargo haulers in long lines, and in the centre background a huge glowing teal ring gate, alive and bright, linking the yards to the stars; prosperous, busy, monumental. Wide cinematic composition. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame.",
+    "image_size": {
+      "width": 480,
+      "height": 270
+    },
+    "no_background": false,
+    "target_palette": {
+      "max_colors": 64
+    }
+  },
+  "note": "scene sub-batch (pro)",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "b220cd8a-381c-4af6-8438-ec1514412c37",
+  "usage": {
+    "type": "generations",
+    "generations": 25.0
+  },
+  "responseMeta": {
+    "seed": 2061214154,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 25
+    },
+    "generation_id": "f88a920e-5f9a-480e-ab24-2c4b78c83017",
+    "usage_cost_usd": 0.15,
+    "billing_charged": true,
+    "style_reference": "general_no_background_341x341_3.png",
+    "style_selection": null,
+    "style_reference_path": "general_images/general_no_background_341x341_3.png",
+    "generation_started_at": "2026-11-28T08:53:50.850967+00:00",
+    "original_image_n_colors": 42,
+    "quantized_image_n_colors": 42
+  },
+  "approval": "candidate"
+}

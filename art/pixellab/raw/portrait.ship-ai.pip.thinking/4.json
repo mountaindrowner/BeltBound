@@ -1,0 +1,98 @@
+{
+  "asset": "portrait.ship-ai.pip.thinking",
+  "date": "2026-11-28T08:44:31.253295+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/edit-images-v2",
+  "request": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-a5d2cd95796b0ea9e/art/pixellab/clean/portrait.ship-ai.pip.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-a5d2cd95796b0ea9e/art/pixellab/clean/portrait.ship-ai.pip.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-a5d2cd95796b0ea9e/art/pixellab/clean/portrait.ship-ai.pip.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-a5d2cd95796b0ea9e/art/pixellab/clean/portrait.ship-ai.pip.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      }
+    ],
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "description": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to thinking and calculating: the eyelid lowered halfway and the lens pupil looking up and to the side, three small teal dots in a row on the screen below the lens. Keep every other pixel the same.",
+    "no_background": true
+  },
+  "note": "expression edit of art/pixellab/clean/portrait.ship-ai.pip.neutral.png (4 copies of the same base for candidate variety)",
+  "candidateIndex": 3,
+  "candidatesInCall": 4,
+  "backgroundJobId": "520a6853-ced3-4753-b444-f41c6d743f26",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "responseMeta": {
+    "seed": 1251962650,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "6b97f0df-ebb6-4879-95da-a202b78ecd26",
+    "usage_cost_usd": 0.080759110238817,
+    "billing_charged": true,
+    "generation_mode": "edit_images",
+    "quantized_images": [
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<base64 omitted>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<base64 omitted>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<base64 omitted>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<base64 omitted>",
+        "height": 112
+      }
+    ],
+    "generation_started_at": "2026-11-28T08:44:37.578968+00:00",
+    "original_image_n_colors": 7498,
+    "quantized_image_n_colors": 48
+  },
+  "approval": "candidate"
+}

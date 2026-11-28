@@ -148,6 +148,31 @@ for (const p of pieces) {
 }
 writeFileSync(join(REPO_ROOT, 'art/review/ship-catalogue.png'), catSheet.toPng());
 
+// PixelLab-assisted portraits (M5-ART-01): one row per character, each expression at 1x and 2x on a panel.
+const portraitIds = [...build.images.keys()].filter((f) => f.startsWith('portraits/')).map((f) => f.slice('portraits/'.length, -'.png'.length)).sort();
+if (portraitIds.length > 0) {
+  const people = [...new Set(portraitIds.map((id) => id.split('.').slice(0, 3).join('.')))];
+  const PW = 96;
+  const PH = 112;
+  const cellW = PW * 3 + GAP * 2;
+  const perRow = Math.max(...people.map((who) => portraitIds.filter((id) => id.startsWith(`${who}.`)).length));
+  const rowH = PH * 2 + 12 + GAP;
+  const portraitSheet = new Raster(GAP + perRow * (cellW + GAP), GAP + people.length * rowH);
+  portraitSheet.fill(backdrop);
+  people.forEach((who, r) => {
+    portraitIds.filter((id) => id.startsWith(`${who}.`)).forEach((id, c) => {
+      const raster = build.images.get(`portraits/${id}.png`)!;
+      const x = GAP + c * (cellW + GAP);
+      const y = GAP + r * rowH;
+      for (let py = 0; py < PH * 2; py++) for (let px = 0; px < cellW; px++) portraitSheet.set(x + px, y + py, panel);
+      portraitSheet.blit(raster, x + GAP / 2, y + PH);
+      portraitSheet.blit(raster.scaled(2), x + PW + GAP, y);
+      drawText(portraitSheet, id.replace(/^portrait\./, ''), x, y + PH * 2 + 3, label);
+    });
+  });
+  writeFileSync(join(REPO_ROOT, 'art/review/portrait-candidates.png'), portraitSheet.toPng());
+}
+
 const outDir = join(REPO_ROOT, 'artifacts/art-review');
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'm0-candidates@3x.png'), sheet.scaled(3).toPng());

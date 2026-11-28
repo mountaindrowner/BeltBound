@@ -53,10 +53,29 @@ export interface RegistryBackground {
   readonly layers: readonly RegistryBackgroundLayer[];
 }
 
+/**
+ * A bespoke image compiled from a cleaned candidate (art/pixellab/clean) rather than a recipe:
+ * dialogue portraits (96x112, hard alpha) and story scenes (480x270, opaque). `file` is relative
+ * to the runtime asset directory.
+ */
+export interface RegistryImage {
+  readonly file: string;
+  readonly width: number;
+  readonly height: number;
+  /** Where the pixels came from, for the credits: "pixellab" is PixelLab-assisted (see art/provenance/<id>.md). */
+  readonly source: 'pixellab';
+  readonly approval: 'candidate' | 'approved';
+  readonly hash: string;
+}
+
 export interface AssetRegistry {
   readonly registryVersion: 1;
   readonly palette: string;
   readonly atlas: { readonly image: string; readonly data: string; readonly size: readonly [number, number]; readonly hash: string };
   readonly sprites: Readonly<Record<string, RegistrySprite>>;
   readonly backgrounds: Readonly<Record<string, RegistryBackground>>;
+  /** Dialogue portraits by id: `portrait.<species>.<name>.<expression>`. */
+  readonly portraits: Readonly<Record<string, RegistryImage>>;
+  /** Story and title scene images by id (e.g. `scene.intro.01-reach`; `<id>.fg` is a foreground layer). */
+  readonly scenes: Readonly<Record<string, RegistryImage>>;
 }

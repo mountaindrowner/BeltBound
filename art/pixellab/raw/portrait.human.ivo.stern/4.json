@@ -1,0 +1,98 @@
+{
+  "asset": "portrait.human.ivo.stern",
+  "date": "2026-11-28T08:41:37.173671+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/edit-images-v2",
+  "request": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-a5d2cd95796b0ea9e/art/pixellab/clean/portrait.human.ivo.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-a5d2cd95796b0ea9e/art/pixellab/clean/portrait.human.ivo.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-a5d2cd95796b0ea9e/art/pixellab/clean/portrait.human.ivo.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-a5d2cd95796b0ea9e/art/pixellab/clean/portrait.human.ivo.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      }
+    ],
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "description": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to stern and impatient: brows drawn down, mouth firm, unamused stare. Keep every other pixel the same.",
+    "no_background": true
+  },
+  "note": "expression edit of art/pixellab/clean/portrait.human.ivo.neutral.png (4 copies of the same base for candidate variety)",
+  "candidateIndex": 3,
+  "candidatesInCall": 4,
+  "backgroundJobId": "41840141-62a3-4370-9fcf-985080039ddb",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "responseMeta": {
+    "seed": 1513571183,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "d4d0e480-a28f-4f22-a3b7-df2a9a6ac7b6",
+    "usage_cost_usd": 0.08053923551241557,
+    "billing_charged": true,
+    "generation_mode": "edit_images",
+    "quantized_images": [
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<base64 omitted>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<base64 omitted>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<base64 omitted>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<base64 omitted>",
+        "height": 112
+      }
+    ],
+    "generation_started_at": "2026-11-28T08:41:43.538957+00:00",
+    "original_image_n_colors": 9215,
+    "quantized_image_n_colors": 89
+  },
+  "approval": "candidate"
+}

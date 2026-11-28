@@ -1,0 +1,30 @@
+{
+  "batch": "M5-ART-01",
+  "note": "PixelLab batch manifest (masterplan §09.1), written before generation. Owner approved this batch on 2026-11-28 (portraits and intro scenes, 'large budget'); hard cap 400 generation calls, checked against /v2/balance before and after each sub-batch. Generation runs only from throwaway scratch scripts, never from repo scripts or CI. Raw results are kept unmodified in art/pixellab/raw/<asset-id>/, cleaned picks in art/pixellab/clean/<asset-id>.png, one provenance record per asset in art/provenance/<asset-id>.md. Everything is candidate until the owner approves it in docs/production/ART_REVIEW.md.",
+  "approval": "candidate",
+  "callCap": 400,
+  "pilot": ["portrait.klykk.brrk.neutral", "portrait.human.mara.neutral", "portrait.human.kade.neutral", "portrait.ship-ai.pip.neutral"],
+  "endpoints": {
+    "portraitBase": "POST /v2/generate-image-v2 (Pro): 96x112, transparent, a set of candidates per call; 10 generations per call by the published ladder (the receipt is authoritative)",
+    "portraitExpression": "POST /v2/edit-images-v2 (Pro, edit_with_text) on the cleaned neutral portrait, so identity, outfit and palette carry over; 10 generations per call",
+    "scene": "POST /v2/generate-image-v2 (Pro): 480x270 opaque (no_background false), one candidate per call; 25 generations per call at this size by the published ladder",
+    "sceneVariant": "POST /v2/edit-images-v2 (Pro) on the chosen scene, same composition"
+  },
+  "assets": [
+    { "assetId": "portrait.ship-ai.pip", "category": "npc-portrait", "width": 96, "height": 112, "expressions": ["neutral", "pleased", "alarmed", "thinking"], "references": [], "notes": "ship navigation assistant: an original holographic console avatar, not a human face" },
+    { "assetId": "portrait.human.mara", "category": "npc-portrait", "width": 96, "height": 112, "expressions": ["neutral", "pleased", "wary", "stern"], "references": [], "notes": "Mara Venn, independent salvage captain (human)" },
+    { "assetId": "portrait.human.ivo", "category": "npc-portrait", "width": 96, "height": 112, "expressions": ["neutral", "pleased", "wary", "stern"], "references": [], "notes": "Ivo Serrat, Belt Union claims engineer (human)" },
+    { "assetId": "portrait.human.kade", "category": "npc-portrait", "width": 96, "height": 112, "expressions": ["neutral", "pleased", "stern", "rueful"], "references": [], "notes": "Captain Kade, Red Wake raider (human): calm, economical, keeps his word" },
+    { "assetId": "portrait.klykk.brrk", "category": "npc-portrait", "width": 96, "height": 112, "expressions": ["neutral", "pleased", "suspicious", "alarmed"], "references": [], "notes": "Brrk-of-Seven, Klykk logistics merchant (masterplan §09.2 example prompt)" },
+    { "assetId": "portrait.klykk.tikk", "category": "npc-portrait", "width": 96, "height": 112, "expressions": ["neutral", "pleased"], "references": ["portrait.klykk.brrk.neutral (species consistency)"], "notes": "Tikk-of-Two, Brrk's uncle, older Klykk crucible keeper" },
+    { "assetId": "portrait.human.dory", "category": "npc-portrait", "width": 96, "height": 112, "expressions": ["neutral", "relieved"], "references": [], "notes": "Dory Kask, stranded independent miner (human)" },
+    { "assetId": "portrait.nimbri.sorrel", "category": "npc-portrait", "width": 96, "height": 112, "expressions": ["neutral", "excited"], "references": [], "notes": "Sorrel Vane, Nimbri registrar of the Freeport Compact; the fan crest rises when stirred" },
+    { "assetId": "portrait.varkuun.vess", "category": "npc-portrait", "width": 96, "height": 112, "expressions": ["neutral", "pleased"], "references": [], "notes": "Vess Nine, Varkuun salvage broker who keeps miniature seed gardens" },
+    { "assetId": "scene.intro.01-reach", "category": "intro-scene", "width": 480, "height": 270, "references": [], "notes": "the Vesper Reach: belt and Meridian gate wreckage under a ringed giant" },
+    { "assetId": "scene.intro.02-meridian", "category": "intro-scene", "width": 480, "height": 270, "references": [], "notes": "the Meridian Combine's mines and shipyards at their height; variant scene.intro.02-meridian.fail: same composition, the ring gate dark" },
+    { "assetId": "scene.intro.03-rim", "category": "intro-scene", "width": 480, "height": 270, "references": [], "notes": "the rim open again: a busy frontier dock, small ships, haulers" },
+    { "assetId": "scene.intro.04-transit", "category": "intro-scene", "width": 480, "height": 270, "references": ["public/assets/sprites.png frame ship.kestrel.base (project art, candidate)"], "notes": "the Kestrel in lane transit" },
+    { "assetId": "scene.intro.05-void", "category": "intro-scene", "width": 480, "height": 270, "references": [], "notes": "the Kestrel cockpit at night, a red contract-void alert as shapes, emergency light" },
+    { "assetId": "scene.title.keyart", "category": "title-keyart", "width": 480, "height": 270, "references": ["public/assets/sprites.png frame ship.kestrel.base (project art, candidate)"], "notes": "the Kestrel small against the ringed giant and belt; left third clear for the menu; no text" }
+  ]
+}

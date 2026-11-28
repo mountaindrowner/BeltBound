@@ -1,0 +1,46 @@
+# scene.intro.05-void
+
+Provenance record for a PixelLab-assisted candidate (masterplan §09.1). Generated from the request sidecars in `art/pixellab/raw/scene.intro.05-void/`; nothing here is invented beyond what the sidecars and the batch manifest say, and anything not recorded is marked so.
+
+- Asset: `scene.intro.05-void` (intro-scene, 480×270, opaque)
+- Approval: candidate
+- Tool: PixelLab (PixelLab REST API, `POST https://api.pixellab.ai/v2/generate-image-v2`)
+- Batch: M5-ART-01, manifest `art/pixellab/manifest.json` (written before generation; it records the owner's approval of this batch on 2026-11-28 and a cap of 400 generation calls)
+- Manifest note: the Kestrel cockpit at night, a red contract-void alert as shapes, emergency light
+- Generated: 2026-11-28T09:01:50.462841+00:00 (sidecar `date`); PixelLab reports generation started 2026-11-28T09:01:57.006114+00:00
+- Raw results (unmodified): `art/pixellab/raw/scene.intro.05-void/1.png`, each with its request sidecar `<n>.json`
+- Chosen: `art/pixellab/raw/scene.intro.05-void/1.png` (candidate 1 of 1 in its call)
+- Cleaned: `art/pixellab/clean/scene.intro.05-void.png` → served as `public/assets/scenes/scene.intro.05-void.png` by `npm run art:compile` (generated output, not committed)
+- Recorded by: M5-ART-01 integration session, 2026-11-28
+
+## Request (from the sidecar)
+
+Call (1.png): `POST https://api.pixellab.ai/v2/generate-image-v2`, background job `af100e99-3c29-4aab-a5d1-0d7b22966644`; sidecar note: “scene sub-batch (pro)”.
+
+- `image_size`: 480×270
+- `no_background`: false
+- `target_palette`: `{"max_colors":64}`
+- `description` (the prompt):
+
+  > Original 16-bit sci-fi space adventure pixel art cinematic scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, deep navy space with industrial ochre, steel grey and coolant teal accents, strong readable silhouettes. Inside the cramped cockpit of a small mining ship at night, seen from behind the empty pilot seat, worn steel consoles and switches, a central console screen glowing red with a large blocky warning panel of plain rectangles and a crossed-out box shape, red emergency lights washing the cabin, dark stars through the canopy glass beyond; tense, lonely. Wide cinematic composition. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame.
+
+- Response: usage 25 generations for the call; seed 1305950153; generation id `9d56adff-186b-4c16-bdd5-fda5e76458ca`; billing_usage `{"usd":0,"type":"generations","generations":25}`; usage_cost_usd 0.1500 (as reported; billed in subscription generations); PixelLab style reference `general_images/general_no_background_341x341_1.png`; colours 41508 → 64 after PixelLab's quantization.
+
+Generations used for this asset: 25 (one figure per call, from the sidecar `usage`).
+
+## Selection
+
+Only one candidate was generated (`1.png`); it is used.
+
+## Cleaning
+
+- Size: 480×270 as generated; no crop, pad or resampling.
+- Alpha: already fully opaque; no change.
+- Colours: 64, unchanged; no semi-transparent pixels. The cleaned file is pixel-identical to the raw (checked).
+- Script: a throwaway local script (repeat-edge-row fill, then assert 480×270 and all alpha 255); no generator was called.
+
+## Review
+
+- Looked at 1× and 4× (and in the running game) by the integration session: reads as intended; no text, logo or recognizable franchise character noticed. Not a substitute for the owner's review.
+- Owner decision: pending in `docs/production/ART_REVIEW.md`. Candidate until then.
+- Terms: the sidecars and manifest record no PixelLab terms snapshot or licence; that record is still owed (masterplan §09.1: "terms snapshot or link"). Do not assume exclusive rights.

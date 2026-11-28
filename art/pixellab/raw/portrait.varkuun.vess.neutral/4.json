@@ -1,0 +1,62 @@
+{
+  "asset": "portrait.varkuun.vess.neutral",
+  "date": "2026-11-28T08:25:05.640637+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. A Varkuun: an original huge reptilian alien woman with a broad heavy head covered in overlapping slate-grey mineral plates like rock armour, six small amber eyes in two rows of three, a blunt strong jaw, thick neck, heavy clawed hand. A salvage broker in a heavy rust-brown work apron with tool loops over a slate plated body, a tiny green seedling sprouting from a small pot clipped to her shoulder plate. Neutral, deadpan, imposing but not hostile expression. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.",
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "no_background": true,
+    "target_palette": {
+      "max_colors": 32
+    },
+    "style_image": {
+      "image": {
+        "file": "/home/user/BeltBound/.claude/worktrees/agent-a5d2cd95796b0ea9e/art/pixellab/clean/portrait.human.mara.neutral.png"
+      },
+      "size": {
+        "width": 96,
+        "height": 112
+      },
+      "usage_description": "art style only: pixel density, outline, shading and detail level of this portrait series"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    }
+  },
+  "note": "sub-batch 2: remaining base portraits, Mara's cleaned neutral as style image",
+  "candidateIndex": 3,
+  "candidatesInCall": 4,
+  "backgroundJobId": "ebddc401-b90e-4ba5-8aa4-7b452e1b624f",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "responseMeta": {
+    "seed": 1585631433,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "d8856caa-c7fd-42c2-be96-8877053b7677",
+    "usage_cost_usd": 0.08049971474541558,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-11-28T08:25:11.95284+00:00",
+    "original_image_n_colors": 13293,
+    "quantized_image_n_colors": 120
+  },
+  "approval": "candidate"
+}
