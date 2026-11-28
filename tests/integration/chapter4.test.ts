@@ -718,6 +718,23 @@ describe('chapter 4.3, Crownbreaker', () => {
     authorize(s, 'ceasefire');
   });
 
+  it('the run is a pacifist route: the starter Kestrel flying the corridor line straight gets through (the lock climbs, it does not fill)', () => {
+    const def = content.scenarios.runs.get(RUN)!;
+    let s = calm(enterSector(content, chapterThreeDone(), CROSSING, def.start.x - 300, def.start.y, 0, []));
+    expect(s.hullId).toBe('hull.union.kestrel');
+    s = { ...s, flags: { ...s.flags, 'carry.manifests': true }, scenarios: { ...s.scenarios, runs: [{ id: RUN, status: 'armed', waypoint: 0, lock: 0, startedTick: 0, launched: 0 }] } };
+    let peak = 0;
+    const run = fly(s, 90 * SECOND, (x) => {
+      const r = x.scenarios.runs[0];
+      peak = Math.max(peak, r?.lock ?? 0);
+      if (!r) return HOLD;
+      const wp = r.status === 'armed' ? def.start : def.waypoints[r.waypoint]!;
+      return toward(x, wp.x, wp.y, 1);
+    }, (_x, events) => events.some((e) => e.type === 'ScenarioEnded'));
+    expect(run.events).toContainEqual({ type: 'ScenarioEnded', kind: 'run', id: RUN, outcome: 'escaped', survivors: 0 });
+    expect(peak).toBeGreaterThan(300);
+  });
+
   it('hostile with Helix: Varga will not take evidence and says who will; Zekk-of-Nine witnesses the manifests and the run is armed', () => {
     let s = crownbreakerStarted();
     s = calm(go({ ...s, reputation: { ...s.reputation, [HELIX]: -75 } }, CROSSING));

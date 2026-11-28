@@ -61,13 +61,13 @@
       ],
       "requires": { "flag": "carry.manifests", "label": "manifests entered as evidence", "lockedText": "The manifests must be entered as evidence first: Inspector Varga at Crossing Customs, or Zekk-of-Nine at Ore Crown" },
       "interceptors": [
-        { "enemy": "enemy.red-wake.runner", "delaySeconds": 3, "from": { "x": 1900, "y": 1050 } },
-        { "enemy": "enemy.scavenger.gnat", "delaySeconds": 5, "from": { "x": 1000, "y": -1250 } },
-        { "enemy": "enemy.red-wake.runner", "delaySeconds": 9, "from": { "x": 3200, "y": 350 } },
-        { "enemy": "enemy.scavenger.gnat", "delaySeconds": 13, "from": { "x": 1700, "y": -1350 } },
-        { "enemy": "enemy.red-wake.runner", "delaySeconds": 17, "from": { "x": 3300, "y": -1150 } }
+        { "enemy": "enemy.red-wake.runner", "delaySeconds": 6, "from": { "x": 1900, "y": 1050 } },
+        { "enemy": "enemy.scavenger.gnat", "delaySeconds": 10, "from": { "x": 1000, "y": -1250 } },
+        { "enemy": "enemy.red-wake.runner", "delaySeconds": 15, "from": { "x": 3200, "y": 350 } },
+        { "enemy": "enemy.scavenger.gnat", "delaySeconds": 20, "from": { "x": 1700, "y": -1350 } },
+        { "enemy": "enemy.red-wake.runner", "delaySeconds": 26, "from": { "x": 3300, "y": -1150 } }
       ],
-      "lock": { "range": 170, "perSecond": 140, "decayPerSecond": 60 },
+      "lock": { "range": 170, "perSecond": 70, "decayPerSecond": 110 },
       "description": "The ceasefire route past the Crownbreaker (masterplan 4.3): carry the sealed convoy manifests up the Crown corridor to the Ore Crown Gate while Kade's pickets try to lock you down. A full lock turns you back to try again."
     }
   ]
