@@ -47,6 +47,13 @@ Rendered offline in Chromium through the game's own mix chain (group level, mast
 | `mission.complete` | 1.10 | -11.1 | -22.0 |
 | `combat.telegraph` | 0.68 | -12.5 | -22.9 |
 | `combat.boss-phase` | 1.42 | -8.1 | -19.0 |
+| `title.sting` | 1.82 | -8.3 | -23.1 |
+| `title.start` | 0.43 | -17.0 | -27.0 |
+| `intro.whoosh` | 1.80 | -13.6 | -23.7 |
+| `intro.fail` | 1.82 | -11.1 | -26.8 |
+| `intro.signal` | 1.19 | -14.8 | -29.2 |
+| `intro.stamp` | 0.50 | -10.4 | -23.3 |
+| `intro.power` | 1.80 | -14.4 | -25.5 |
 | `loop.engine` | 2.00 | -15.7 | -26.2 |
 | `loop.mining.ferrite` | 2.00 | -17.9 | -31.0 |
 | `loop.mining.silicate` | 2.00 | -13.9 | -23.3 |
@@ -63,3 +70,9 @@ Rendered offline in Chromium through the game's own mix chain (group level, mast
 | `music.driftwood-stars.explore` | 13.63 | -8.8 | -22.4 |
 | `music.driftwood-stars.tension` | 13.63 | -10.0 | -23.6 |
 | `music.driftwood-stars.combat` | 13.63 | -6.4 | -23.3 |
+| `music.beltborn-title.explore` | 14.33 | -10.8 | -25.7 |
+| `music.beltborn-title.tension` | 14.33 | -11.7 | -26.6 |
+| `music.beltborn-title.combat` | 14.33 | -6.2 | -25.5 |
+| `music.small-kindnesses.explore` | 17.00 | -10.5 | -24.7 |
+| `music.small-kindnesses.tension` | 17.00 | -12.0 | -25.9 |
+| `music.small-kindnesses.combat` | 17.00 | -6.3 | -26.2 |

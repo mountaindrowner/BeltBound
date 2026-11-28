@@ -28,6 +28,8 @@ const theme = z.strictObject({
   id: z.string().regex(/^music\.[a-z-]+$/),
   title: z.string().min(1),
   system: z.string().regex(/^system\.[a-z-]+$/),
+  /** What plays it: a system's exploration theme (the default), the title screen, or the story intro. */
+  use: z.enum(['region', 'title', 'story']).default('region'),
   tempo: z.number().int().min(50).max(180),
   root: z.number().int().min(28).max(72),
   scale: z.array(z.number().int().min(0).max(11)).min(5).max(7),

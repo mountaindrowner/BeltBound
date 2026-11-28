@@ -46,6 +46,18 @@ export class AudioDirector {
     }
   }
 
+  /**
+   * Title screen and story intro (no game running): engine and work loops silent, the front-end
+   * theme for `use`, and the layers for `mood`. The game's own theme takes over again in onFrame.
+   */
+  frontEnd(use: 'title' | 'story', mood: Mood): void {
+    this.engine.setLoops({ engine: 0, enginePitch: 1, mining: null, vent: false, deepScan: false });
+    const theme = audioManifest().music.find((m) => m.use === use);
+    if (theme) this.engine.setTheme(theme.id);
+    this.mood = { mood, pending: null, since: this.now() };
+    this.engine.setMood(mood);
+  }
+
   onRejected(): void {
     this.cue('ui.invalid');
   }
@@ -63,7 +75,7 @@ export class AudioDirector {
       this.nextShotAt = t + 1000 / fire.perSecond;
     }
     const system = this.content.sectors.get(state.sectorId)!.system;
-    const theme = audioManifest().music.find((m) => m.system === system) ?? audioManifest().music[0]!;
+    const theme = audioManifest().music.find((m) => m.use === 'region' && m.system === system) ?? audioManifest().music[0]!;
     this.engine.setTheme(theme.id);
     this.mood = nextMood(this.mood, wantedMood(this.content, state, state.tick - this.lastHitTick), t);
     this.engine.setMood(this.mood.mood);
