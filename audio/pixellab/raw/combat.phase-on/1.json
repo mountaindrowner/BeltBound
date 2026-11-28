@@ -1,0 +1,35 @@
+{
+  "asset": "combat.phase-on",
+  "date": "2026-11-28T17:19:57.537448+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a phase cloaking screen engaging: a shimmering warping whoosh that fades into a faint hum",
+    "seconds": 1.0,
+    "name": "BELTBORN combat.phase-on"
+  },
+  "note": "sub-batch S6 (addendum): M4-13 combat-depth events",
+  "backgroundJobId": "010e48cc-7d99-456d-86f1-e965b099bee5",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "010e48cc-7d99-456d-86f1-e965b099bee5",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.0027
+  },
+  "result": {
+    "id": "78ce3117-661b-4f23-aa4b-4f47b62425a9",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN combat.phase-on",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/a5bdd563-ff73-4a63-bb95-eb5b34695f8d/beltborn-combat-phase-on.wav",
+    "duration_ms": 1022,
+    "prompt": "a phase cloaking screen engaging: a shimmering warping whoosh that fades into a faint hum",
+    "seconds": 1.0,
+    "created_at": "2026-11-28T17:19:57.694013+00:00"
+  },
+  "file": "1.wav"
+}

@@ -1,0 +1,35 @@
+{
+  "asset": "combat.deflect",
+  "date": "2026-11-28T17:19:10.907978+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a shot glancing off thick armour plating: a short bright metallic ricochet ping",
+    "seconds": 0.8,
+    "name": "BELTBORN combat.deflect"
+  },
+  "note": "sub-batch S6 (addendum): M4-13 combat-depth events",
+  "backgroundJobId": "6e66a933-b46e-40c8-b497-e1861a692a3d",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "6e66a933-b46e-40c8-b497-e1861a692a3d",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00216
+  },
+  "result": {
+    "id": "d9dcca15-0cbb-4490-930b-21b0b3a214af",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN combat.deflect",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/39ead68b-ee48-4c5e-a5de-9f672dc00ffb/beltborn-combat-deflect.wav",
+    "duration_ms": 836,
+    "prompt": "a shot glancing off thick armour plating: a short bright metallic ricochet ping",
+    "seconds": 0.8,
+    "created_at": "2026-11-28T17:19:11.093910+00:00"
+  },
+  "file": "1.wav"
+}

@@ -1,0 +1,35 @@
+{
+  "asset": "combat.shield-resist",
+  "date": "2026-11-28T17:19:01.479051+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "an energy shield shrugging off a hit: a soft glassy resonant shimmer",
+    "seconds": 0.8,
+    "name": "BELTBORN combat.shield-resist"
+  },
+  "note": "sub-batch S6 (addendum): M4-13 combat-depth events",
+  "backgroundJobId": "98893be6-4b41-499d-ba8d-c115dba35861",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "98893be6-4b41-499d-ba8d-c115dba35861",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00216
+  },
+  "result": {
+    "id": "39765a64-09a7-4ce7-b59a-de0c14d55be1",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN combat.shield-resist",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/2a97c04b-1042-4d80-9082-98f495858eef/beltborn-combat-shield-resist.wav",
+    "duration_ms": 836,
+    "prompt": "an energy shield shrugging off a hit: a soft glassy resonant shimmer",
+    "seconds": 0.8,
+    "created_at": "2026-11-28T17:19:01.691569+00:00"
+  },
+  "file": "1.wav"
+}

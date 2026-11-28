@@ -1,0 +1,35 @@
+{
+  "asset": "explore.heat",
+  "date": "2026-11-28T16:56:15.816530+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "flying into an intense heat field: a sizzling vent hiss and a low warning hum",
+    "seconds": 1.0,
+    "name": "BELTBORN explore.heat"
+  },
+  "note": "sub-batch S5: industry, explore, comms, mission, faction and Klykk chatter",
+  "backgroundJobId": "b9654221-1d34-4797-bff4-143dc8a36631",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "b9654221-1d34-4797-bff4-143dc8a36631",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.0027
+  },
+  "result": {
+    "id": "ee99ac13-90e3-401d-a2c3-9ab9afc23d6c",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN explore.heat",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/69e5bcec-d921-4a1b-990a-fa196bdb0d00/beltborn-explore-heat.wav",
+    "duration_ms": 1022,
+    "prompt": "flying into an intense heat field: a sizzling vent hiss and a low warning hum",
+    "seconds": 1.0,
+    "created_at": "2026-11-28T16:56:15.930418+00:00"
+  },
+  "file": "1.wav"
+}

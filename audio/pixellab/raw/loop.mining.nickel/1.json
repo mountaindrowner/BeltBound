@@ -1,0 +1,35 @@
+{
+  "asset": "loop.mining.nickel",
+  "date": "2026-11-28T16:54:39.709318+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a continuous sci-fi mining laser beam grinding dense nickel ore: a deep grinding metallic hum, constant, no start or end",
+    "seconds": 3.2,
+    "name": "BELTBORN loop.mining.nickel"
+  },
+  "note": "sub-batch S3: mining beam, engine, vent and deep-scan loops",
+  "backgroundJobId": "60844eae-217e-47ee-968b-edba016e6750",
+  "quotedGenerations": 2,
+  "usage": null,
+  "generationsChargedForCall": 2,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "60844eae-217e-47ee-968b-edba016e6750",
+    "status": "processing",
+    "quoted_generations": 2,
+    "quoted_credits_usd": 0.00864
+  },
+  "result": {
+    "id": "0399167f-55ea-4309-93a1-79bca460f7ae",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN loop.mining.nickel",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/a065a76c-b380-4eab-b4d8-9cea5d9379ef/beltborn-loop-mining-nickel.wav",
+    "duration_ms": 3158,
+    "prompt": "a continuous sci-fi mining laser beam grinding dense nickel ore: a deep grinding metallic hum, constant, no start or end",
+    "seconds": 3.2,
+    "created_at": "2026-11-28T16:54:39.834673+00:00"
+  },
+  "file": "1.wav"
+}

@@ -1,0 +1,35 @@
+{
+  "asset": "mining.full",
+  "date": "2026-11-28T16:53:16.772288+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a cargo hold full: two short muted alert beeps and a heavy metal hatch thunk",
+    "seconds": 1.0,
+    "name": "BELTBORN mining.full"
+  },
+  "note": "sub-batch S1: UI and mining one-shots",
+  "backgroundJobId": "1dde60ab-901c-4b0f-a46f-707923c0a548",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "1dde60ab-901c-4b0f-a46f-707923c0a548",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.0027
+  },
+  "result": {
+    "id": "6c790ba6-e701-49c7-8556-6327cc237867",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN mining.full",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/f920b9f3-312b-4424-9935-19bec93a5995/beltborn-mining-full.wav",
+    "duration_ms": 1022,
+    "prompt": "a cargo hold full: two short muted alert beeps and a heavy metal hatch thunk",
+    "seconds": 1.0,
+    "created_at": "2026-11-28T16:53:16.893624+00:00"
+  },
+  "file": "1.wav"
+}

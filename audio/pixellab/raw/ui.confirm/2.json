@@ -1,0 +1,35 @@
+{
+  "asset": "ui.confirm",
+  "date": "2026-11-28T16:50:09.673467+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a short pleasant rising two-note digital chime confirming a purchase in a clean sci-fi console interface",
+    "seconds": 0.5,
+    "name": "BELTBORN ui.confirm"
+  },
+  "note": "sub-batch S1: UI and mining one-shots",
+  "backgroundJobId": "abc81a2c-8f25-4af4-adc5-50b1982dbd6f",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "abc81a2c-8f25-4af4-adc5-50b1982dbd6f",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00135
+  },
+  "result": {
+    "id": "1b094a7f-516b-46ab-b3f1-2d2e3f0686ff",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN ui.confirm",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/bd11b17f-6a5c-4ce0-a52a-a9bfdf9b0370/beltborn-ui-confirm.wav",
+    "duration_ms": 464,
+    "prompt": "a short pleasant rising two-note digital chime confirming a purchase in a clean sci-fi console interface",
+    "seconds": 0.5,
+    "created_at": "2026-11-28T16:50:09.785653+00:00"
+  },
+  "file": "2.wav"
+}

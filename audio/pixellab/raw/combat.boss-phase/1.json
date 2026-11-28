@@ -1,0 +1,35 @@
+{
+  "asset": "combat.boss-phase",
+  "date": "2026-11-28T16:56:49.391942+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a huge alien warship changing battle phase: a deep metallic groan and a pulse of energy",
+    "seconds": 1.5,
+    "name": "BELTBORN combat.boss-phase"
+  },
+  "note": "sub-batch S4: ship, docking, jump, lane and combat events",
+  "backgroundJobId": "defcc243-a053-4ee8-aac3-be343af07fad",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "defcc243-a053-4ee8-aac3-be343af07fad",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00405
+  },
+  "result": {
+    "id": "74c5b1a2-0ed3-4674-95ba-b642c5203429",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN combat.boss-phase",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/ee2ed905-65dd-4f93-a262-fb7c493b1e1c/beltborn-combat-boss-phase.wav",
+    "duration_ms": 1486,
+    "prompt": "a huge alien warship changing battle phase: a deep metallic groan and a pulse of energy",
+    "seconds": 1.5,
+    "created_at": "2026-11-28T16:56:49.490491+00:00"
+  },
+  "file": "1.wav"
+}

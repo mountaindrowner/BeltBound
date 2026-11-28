@@ -1,0 +1,35 @@
+{
+  "asset": "combat.enemy-fire",
+  "date": "2026-11-28T16:50:47.616395+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a distant pirate ship blaster shot, a short muffled laser pew",
+    "seconds": 0.5,
+    "name": "BELTBORN combat.enemy-fire"
+  },
+  "note": "sub-batch S2: weapons, hits, alarm, explosion",
+  "backgroundJobId": "03a46edc-167f-496e-a62c-dd908851c06e",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "03a46edc-167f-496e-a62c-dd908851c06e",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00135
+  },
+  "result": {
+    "id": "6f742801-8e40-424c-bbc5-95706ad45c4b",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN combat.enemy-fire",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/76daec7a-ce9a-4470-bbdb-ccec62e325f1/beltborn-combat-enemy-fire.wav",
+    "duration_ms": 464,
+    "prompt": "a distant pirate ship blaster shot, a short muffled laser pew",
+    "seconds": 0.5,
+    "created_at": "2026-11-28T16:50:47.731550+00:00"
+  },
+  "file": "1.wav"
+}

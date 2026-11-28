@@ -1,0 +1,35 @@
+{
+  "asset": "ship.undock",
+  "date": "2026-11-28T16:55:28.826653+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "spaceship docking clamps releasing with a pneumatic hiss and a soft thruster push away",
+    "seconds": 1.5,
+    "name": "BELTBORN ship.undock"
+  },
+  "note": "sub-batch S4: ship, docking, jump, lane and combat events",
+  "backgroundJobId": "b899f1eb-250c-4474-a971-5b1fe0a37249",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "b899f1eb-250c-4474-a971-5b1fe0a37249",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00405
+  },
+  "result": {
+    "id": "d683292d-5f09-499c-9612-ec11b57ab1df",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN ship.undock",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/1e125a15-323a-406b-a91e-c706861ae275/beltborn-ship-undock.wav",
+    "duration_ms": 1486,
+    "prompt": "spaceship docking clamps releasing with a pneumatic hiss and a soft thruster push away",
+    "seconds": 1.5,
+    "created_at": "2026-11-28T16:55:28.975653+00:00"
+  },
+  "file": "1.wav"
+}

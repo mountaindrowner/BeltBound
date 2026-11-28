@@ -134,14 +134,16 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'StructureHit': return null; // the integrity bar and the zone ring show it
     case 'RunWaypoint': return 'ui.confirm';
     // M4-13: heat, subsystems, missiles, the phase screen. Hits keep the hit sounds; the HUD carries the rest.
-    case 'Overheated': return 'combat.alarm';
-    case 'HeatRecovered': return null;
-    case 'SubsystemDown': return 'combat.disabled';
-    case 'MissileLaunched': return null; // the rack's own cadence cue
-    case 'MissileIntercepted': return 'combat.shield-hit';
-    case 'MissileHit': return null; // a hit on you is a ShipHit; on them, the explosion art
-    case 'HostileHit': return null;
-    case 'PhaseActivated': return 'combat.telegraph';
+    // M5-AUDIO-01 gave these their own sounds (restored subsystems and the phase screen dropping are state edges: see systemCues).
+    case 'Overheated': return 'combat.overheat';
+    case 'HeatRecovered': return 'combat.cooldown';
+    case 'SubsystemDown': return 'combat.subsystem-down';
+    case 'MissileLaunched': return e.from === 'player' ? null : 'combat.missile-launch'; // the player's rack has its cadence cue
+    case 'MissileIntercepted': return 'combat.point-defence';
+    case 'MissileHit': return e.target === 'player' ? null : 'combat.missile-hit'; // a hit on you is a ShipHit
+    // Hits on a hostile: its shield shimmering (it resists) or armour turning the shot; a clean hull hit stays drawn, not heard.
+    case 'HostileHit': return e.shield > 0 ? 'combat.shield-resist' : e.deflected > 0 ? 'combat.deflect' : null;
+    case 'PhaseActivated': return 'combat.phase-on';
     case 'PhaseEvaded': return null;
     default: {
       const unhandled: never = e;
@@ -169,7 +171,25 @@ export const MIN_GAP_MS: Readonly<Record<string, number>> = {
   'combat.enemy-fire': 140,
   'industry.drone': 400,
   'ui.select': 60,
+  // Hostile hits arrive every tick a gun connects: an occasional shimmer or ricochet, not a buzz.
+  'combat.shield-resist': 650,
+  'combat.deflect': 450,
+  'combat.point-defence': 200,
+  'combat.missile-hit': 150,
+  'combat.subsystem-down': 400,
 };
+
+/**
+ * Sounds for state edges that have no event of their own (M4-13): a knocked-out subsystem of yours coming
+ * back, and your phase screen dropping. Pure: the caller keeps the previous frame's flags.
+ */
+export function systemCues(before: { readonly down: number; readonly phase: boolean } | null, now: { readonly down: number; readonly phase: boolean }): readonly string[] {
+  if (!before) return [];
+  const out: string[] = [];
+  if (now.down < before.down) out.push('combat.subsystem-up');
+  if (before.phase && !now.phase) out.push('combat.phase-off');
+  return out;
+}
 
 export interface LoopLevels {
   /** 0..1 engine level and a pitch multiplier from thrust. */
@@ -215,9 +235,9 @@ const WEAPON_CUE: Readonly<Record<string, WeaponFire>> = {
   'module.weapon.autocannon-mk1': { cue: 'combat.autocannon', perSecond: 8 },
   'module.weapon.pulse-laser-mk1': { cue: 'combat.pulse-laser', perSecond: 4 },
   'module.weapon.ion-cannon-mk1': { cue: 'combat.ion', perSecond: 3 },
-  'module.weapon.railgun-mk1': { cue: 'combat.ion', perSecond: 0.5 },
-  'module.weapon.missile-rack-mk1': { cue: 'combat.enemy-fire', perSecond: 0.67 },
-  'module.weapon.plasma-lance-mk1': { cue: 'combat.pulse-laser', perSecond: 6 },
+  'module.weapon.railgun-mk1': { cue: 'combat.railgun', perSecond: 0.5 },
+  'module.weapon.missile-rack-mk1': { cue: 'combat.missile-launch', perSecond: 0.67 },
+  'module.weapon.plasma-lance-mk1': { cue: 'combat.plasma', perSecond: 6 },
 };
 
 /** Each gun's audible cadence: its module's own, or a default for a gun without one. */

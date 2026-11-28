@@ -1,0 +1,35 @@
+{
+  "asset": "comms.pip",
+  "date": "2026-11-28T16:56:43.536645+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a friendly tiny robot assistant chirp of two cute electronic notes",
+    "seconds": 0.5,
+    "name": "BELTBORN comms.pip"
+  },
+  "note": "sub-batch S5: industry, explore, comms, mission, faction and Klykk chatter",
+  "backgroundJobId": "8d74a816-bb28-43d3-8801-e016eaf42ef5",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "8d74a816-bb28-43d3-8801-e016eaf42ef5",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00135
+  },
+  "result": {
+    "id": "31468733-bd13-46ed-89fe-88f98270c9d6",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN comms.pip",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/c4e4e535-4971-453d-9b62-1fa24a55cb5b/beltborn-comms-pip.wav",
+    "duration_ms": 464,
+    "prompt": "a friendly tiny robot assistant chirp of two cute electronic notes",
+    "seconds": 0.5,
+    "created_at": "2026-11-28T16:56:43.647731+00:00"
+  },
+  "file": "1.wav"
+}

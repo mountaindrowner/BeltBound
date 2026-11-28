@@ -1,0 +1,1767 @@
+{
+  "batch": "M5-AUDIO-01",
+  "note": "PixelLab music and sound-effect batch manifest (masterplan §09.1 and §11), written before any generation. The owner approved this batch on 2026-11-28 ('use PixelLab's music and sound-effect tools as soon as possible'): hard cap 800 subscription generations (the subscription.generations unit of GET /v2/balance). Another agent's portrait batch (its own cap 400) runs at the same time, so this batch counts its own spend from each response's quoted_generations/usage, and checks the balance before every sub-batch. Generation runs only from throwaway scratch scripts, in small reviewed sub-batches, never from repo scripts or CI. Raw results are kept unmodified in audio/pixellab/raw/<asset-id>/<n>.(mp3|wav) with JSON sidecars; cleaned picks in audio/pixellab/clean/; one provenance record per asset in audio/provenance/<asset-id>.md. Everything is candidate until the owner approves it in docs/production/ART_REVIEW.md. No vocals, no speech, no artist names.",
+  "approval": "candidate",
+  "generationCap": 800,
+  "expectedGenerations": {
+    "music": 224,
+    "soundEffects": 79,
+    "total": 303,
+    "contingency": "re-takes only where a take is unusable; stop well below the cap"
+  },
+  "pilot": [
+    "music.anchor-of-home.calm",
+    "music.anchor-of-home.tension"
+  ],
+  "pilotPlan": "Anchor calm base song (2 takes) -> pick -> loop it (2 takes) and restyle it as tension (2 takes) -> loop -> measure duration, loudness, seam continuity and spectrograms before generating the rest.",
+  "endpoints": {
+    "music": "POST /v2/music: style text, instrumental true, bpm, length_s (base only), exclude, style_weight, name, restyle_song_id (same melody, new style). Two takes per request, 10 generations (OpenAPI description). Poll GET /v2/music/{id}; completed take has audio_url (MP3) and duration_ms.",
+    "loop": "POST /v2/music/{song_id}/loop (no body): two loop takes with loop_start_s/loop_end_s, 4 generations; completed instrumental songs only.",
+    "soundEffect": "POST /v2/sound-effects: prompt, seconds 0.5-30, name; one clip, ceil(0.614 x seconds) generations (quoted_generations in the response). Poll GET /v2/sound-effects/{id}; audio_url (WAV)."
+  },
+  "cleaningTargets": {
+    "music": "loop body cut at the returned loop points (snapped to the best nearby match), a short periodic pre-roll and post-roll so a decoder offset cannot click, 30 Hz high-pass, -16 LUFS integrated, true peak <= -1.5 dBTP, stereo MP3 112 kbps 44.1 kHz",
+    "soundEffects": "trim leading/trailing silence, 2-10 ms fade-in, short fade-out, peak-normalise to -1 dBFS, mono MP3 96 kbps 44.1 kHz (loops crossfade-looped with periodic padding); the in-game level is set by each cue's sample gain"
+  },
+  "music": [
+    {
+      "assetId": "music.anchor-of-home.calm",
+      "category": "music-loop",
+      "theme": "music.anchor-of-home",
+      "themeTitle": "Anchor of Home",
+      "system": "system.anchor",
+      "mood": "calm",
+      "key": "D major pentatonic",
+      "bpm": 84,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "Warm, hopeful frontier exploration theme for a working space dock at the edge of an asteroid belt, in D major pentatonic. A mellow fingerpicked acoustic guitar carries the main melody, a soft warm analog synth pad holds amber chords underneath, a round electric bass walks gently in the mid register, and brushed drums with a light shaker keep an unhurried pulse; faint metallic chimes like distant cranes. Calm, homely and wide; it keeps flowing steadily with no big ending.",
+            "instrumental": true,
+            "bpm": 84,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Anchor of Home (calm)",
+            "length_s": 100
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.anchor-of-home.calm.mp3 (stereo MP3 ~112 kbps, loop body 60-120 s, -16 LUFS integrated)"
+    },
+    {
+      "assetId": "music.anchor-of-home.tension",
+      "category": "music-loop",
+      "theme": "music.anchor-of-home",
+      "themeTitle": "Anchor of Home",
+      "system": "system.anchor",
+      "mood": "tension",
+      "key": "D major pentatonic",
+      "bpm": 84,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "The same melody, uneasy: a muted palm-picked guitar ostinato carries the melody, a low pulsing analog synth throbs underneath, ticking hi-hats and a taut floor tom pattern build quiet suspense, thin metallic scrapes in the distance. Wary and restrained, steady tempo, no big drum fills, keeps flowing with no ending.",
+            "instrumental": true,
+            "bpm": 84,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Anchor of Home (tension)",
+            "restyle_song_id": "<chosen take of music.anchor-of-home.calm>"
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.anchor-of-home.tension.mp3 (stereo MP3 ~112 kbps, loop body 60-120 s, -16 LUFS integrated)"
+    },
+    {
+      "assetId": "music.anchor-of-home.combat",
+      "category": "music-loop",
+      "theme": "music.anchor-of-home",
+      "themeTitle": "Anchor of Home",
+      "system": "system.anchor",
+      "mood": "combat",
+      "key": "D major pentatonic",
+      "bpm": 84,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "The same melody as frontier action: tight punchy drums with a driving backbeat, a fast arpeggiated analog synth, the melody on a bright overdriven lead guitar, a pumping mid-register bass and stabbing brass-like synth chords. Urgent and heroic, steady tempo, keeps driving with no ending.",
+            "instrumental": true,
+            "bpm": 84,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Anchor of Home (combat)",
+            "restyle_song_id": "<chosen take of music.anchor-of-home.calm>"
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.anchor-of-home.combat.mp3 (stereo MP3 ~112 kbps, loop body 60-120 s, -16 LUFS integrated)"
+    },
+    {
+      "assetId": "music.cinderlight.calm",
+      "category": "music-loop",
+      "theme": "music.cinderlight",
+      "themeTitle": "Cinderlight",
+      "system": "system.cinder",
+      "mood": "calm",
+      "key": "A phrygian",
+      "bpm": 96,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "Smouldering foundry-world exploration theme in A phrygian, red heat and furnace glow. An invented insect-like alien percussion ensemble of dry wooden clicks and clacking shakers plays steady counting rhythms, a plucked metallic kalimba carries the melody, a low bowed drone synth hums like a furnace, and a warm hazy tape-saturated pad shimmers like heat haze. Curious, hot and steady; keeps flowing with no big ending.",
+            "instrumental": true,
+            "bpm": 96,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Cinderlight (calm)",
+            "length_s": 100
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.cinderlight.calm.mp3 (stereo MP3 ~112 kbps, loop body 60-120 s, -16 LUFS integrated)"
+    },
+    {
+      "assetId": "music.cinderlight.tension",
+      "category": "music-loop",
+      "theme": "music.cinderlight",
+      "themeTitle": "Cinderlight",
+      "system": "system.cinder",
+      "mood": "tension",
+      "key": "A phrygian",
+      "bpm": 96,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "The same melody, simmering danger: the clicking alien percussion tightens into rapid counting patterns, a growling low synth drone pulses, the kalimba melody is played on a tense detuned metallic pluck, hissing steam textures in the background. Wary and hot, steady tempo, keeps flowing with no ending.",
+            "instrumental": true,
+            "bpm": 96,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Cinderlight (tension)",
+            "restyle_song_id": "<chosen take of music.cinderlight.calm>"
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.cinderlight.tension.mp3 (stereo MP3 ~112 kbps, loop body 60-120 s, -16 LUFS integrated)"
+    },
+    {
+      "assetId": "music.cinderlight.combat",
+      "category": "music-loop",
+      "theme": "music.cinderlight",
+      "themeTitle": "Cinderlight",
+      "system": "system.cinder",
+      "mood": "combat",
+      "key": "A phrygian",
+      "bpm": 96,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "The same melody as furnace battle: pounding metallic industrial drums and fast clattering click percussion, a gritty distorted synth bass riff in the mid register, the melody on a searing lead synth, hammering anvil hits on the off-beats. Fierce and relentless, steady tempo, keeps driving with no ending.",
+            "instrumental": true,
+            "bpm": 96,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Cinderlight (combat)",
+            "restyle_song_id": "<chosen take of music.cinderlight.calm>"
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.cinderlight.combat.mp3 (stereo MP3 ~112 kbps, loop body 60-120 s, -16 LUFS integrated)"
+    },
+    {
+      "assetId": "music.driftwood-stars.calm",
+      "category": "music-loop",
+      "theme": "music.driftwood-stars",
+      "themeTitle": "Driftwood Stars",
+      "system": "system.drift",
+      "mood": "calm",
+      "key": "B dorian",
+      "bpm": 76,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "Moody midnight theme for a lavender-lit graveyard of drifting starships, in B dorian, smugglers at midnight. A soft jazzy electric piano plays the melody, an upright bass walks slowly, brushed snare and a soft ride cymbal swing gently, a hazy reverb synth pad glows underneath, faint creaking hull metal far away. Mysterious, smoky and quiet; keeps flowing with no big ending.",
+            "instrumental": true,
+            "bpm": 76,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Driftwood Stars (calm)",
+            "length_s": 100
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.driftwood-stars.calm.mp3 (stereo MP3 ~112 kbps, loop body 60-120 s, -16 LUFS integrated)"
+    },
+    {
+      "assetId": "music.driftwood-stars.tension",
+      "category": "music-loop",
+      "theme": "music.driftwood-stars",
+      "themeTitle": "Driftwood Stars",
+      "system": "system.drift",
+      "mood": "tension",
+      "key": "B dorian",
+      "bpm": 76,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "The same melody, sneaking: a muted trumpet-like synth plays the melody, the upright bass plucks a tense repeating figure, rim clicks and a hushed shaker tick, dissonant electric piano chords and creaking metal in the dark. Suspicious and quiet, steady tempo, keeps flowing with no ending.",
+            "instrumental": true,
+            "bpm": 76,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Driftwood Stars (tension)",
+            "restyle_song_id": "<chosen take of music.driftwood-stars.calm>"
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.driftwood-stars.tension.mp3 (stereo MP3 ~112 kbps, loop body 60-120 s, -16 LUFS integrated)"
+    },
+    {
+      "assetId": "music.driftwood-stars.combat",
+      "category": "music-loop",
+      "theme": "music.driftwood-stars",
+      "themeTitle": "Driftwood Stars",
+      "system": "system.drift",
+      "mood": "combat",
+      "key": "B dorian",
+      "bpm": 76,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "The same melody as a smugglers' chase: fast swinging jazz-funk drums, a driving walking bass in the mid register, stabbing electric piano chords, the melody on a bold saxophone-like synth lead and bright brass hits. Tense and daring, steady tempo, keeps driving with no ending.",
+            "instrumental": true,
+            "bpm": 76,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Driftwood Stars (combat)",
+            "restyle_song_id": "<chosen take of music.driftwood-stars.calm>"
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.driftwood-stars.combat.mp3 (stereo MP3 ~112 kbps, loop body 60-120 s, -16 LUFS integrated)"
+    },
+    {
+      "assetId": "music.keplers-ledger.calm",
+      "category": "music-loop",
+      "theme": "music.keplers-ledger",
+      "themeTitle": "Kepler's Ledger",
+      "system": "system.kepler",
+      "mood": "calm",
+      "key": "C lydian",
+      "bpm": 104,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "Polished, precise corporate space-station theme in C lydian. A crisp sequenced synth arpeggio ticks in exact sixteenth notes, a clean marimba plays a counter-melody, a glassy bell synth carries the main melody, tight minimal electronic percussion keeps perfect time, and a cool airy pad sits underneath. Bright, orderly and confident, like a perfectly balanced ledger; keeps flowing with no big ending.",
+            "instrumental": true,
+            "bpm": 104,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Kepler's Ledger (calm)",
+            "length_s": 100
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.keplers-ledger.calm.mp3 (stereo MP3 ~112 kbps, loop body 60-120 s, -16 LUFS integrated)"
+    },
+    {
+      "assetId": "music.keplers-ledger.tension",
+      "category": "music-loop",
+      "theme": "music.keplers-ledger",
+      "themeTitle": "Kepler's Ledger",
+      "system": "system.kepler",
+      "mood": "tension",
+      "key": "C lydian",
+      "bpm": 104,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "The same melody, audited: the sequenced arpeggio turns cold and clipped, a ticking clock-like percussion pattern, a low pulsing synth in the mid register, the bell melody played on a thin cold synth with uneasy suspended chords. Clinical suspense, steady tempo, keeps flowing with no ending.",
+            "instrumental": true,
+            "bpm": 104,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Kepler's Ledger (tension)",
+            "restyle_song_id": "<chosen take of music.keplers-ledger.calm>"
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.keplers-ledger.tension.mp3 (stereo MP3 ~112 kbps, loop body 60-120 s, -16 LUFS integrated)"
+    },
+    {
+      "assetId": "music.keplers-ledger.combat",
+      "category": "music-loop",
+      "theme": "music.keplers-ledger",
+      "themeTitle": "Kepler's Ledger",
+      "system": "system.kepler",
+      "mood": "combat",
+      "key": "C lydian",
+      "bpm": 104,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "The same melody as corporate security response: hard precise electronic drums, a fast gated synth arpeggio, a punchy mid-register synth bass ostinato, the melody on a sharp bright lead synth with stabbing orchestral hits. Cold, efficient and urgent, steady tempo, keeps driving with no ending.",
+            "instrumental": true,
+            "bpm": 104,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Kepler's Ledger (combat)",
+            "restyle_song_id": "<chosen take of music.keplers-ledger.calm>"
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.keplers-ledger.combat.mp3 (stereo MP3 ~112 kbps, loop body 60-120 s, -16 LUFS integrated)"
+    },
+    {
+      "assetId": "music.beltborn-title.calm",
+      "category": "music-loop",
+      "theme": "music.beltborn-title",
+      "themeTitle": "Beltborn Title",
+      "system": "system.anchor",
+      "mood": "calm",
+      "key": "D major pentatonic",
+      "bpm": 72,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "Wide, hopeful space-adventure title theme in D major pentatonic. A soaring warm analog synth lead carries a simple heroic melody, broad lush string-like synth pads swell underneath, a gentle arpeggiated synth harp sparkles, a soft acoustic guitar strums, and soft timpani swells mark the phrases. Open and hopeful like a sunrise over an asteroid belt; keeps flowing with no big ending.",
+            "instrumental": true,
+            "bpm": 72,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Beltborn Title (calm)",
+            "length_s": 100
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.beltborn-title.calm.mp3 (stereo MP3 ~112 kbps, loop body 60-120 s, -16 LUFS integrated)"
+    },
+    {
+      "assetId": "music.beltborn-title.tension",
+      "category": "music-loop",
+      "theme": "music.beltborn-title",
+      "themeTitle": "Beltborn Title",
+      "system": "system.anchor",
+      "mood": "tension",
+      "key": "D major pentatonic",
+      "bpm": 72,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "The same melody, expectant: the lead is played softly on a distant synth horn, a pulsing low string ostinato builds anticipation, ticking arpeggios and soft rolling toms, held suspended chords. Adventurous and expectant, steady tempo, keeps flowing with no ending.",
+            "instrumental": true,
+            "bpm": 72,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Beltborn Title (tension)",
+            "restyle_song_id": "<chosen take of music.beltborn-title.calm>"
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.beltborn-title.tension.mp3 (stereo MP3 ~112 kbps, loop body 60-120 s, -16 LUFS integrated)"
+    },
+    {
+      "assetId": "music.small-kindnesses.calm",
+      "category": "music-loop",
+      "theme": "music.small-kindnesses",
+      "themeTitle": "Small Kindnesses",
+      "system": "system.anchor",
+      "mood": "calm",
+      "key": "A minor",
+      "bpm": 60,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "Intimate, tender story theme in A minor. A solo felt piano plays a gentle, simple melody, a soft cello-like synth answers it, and a quiet warm pad breathes underneath; no drums. Small, kind, a little sad and hopeful; keeps flowing softly with no big ending.",
+            "instrumental": true,
+            "bpm": 60,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Small Kindnesses (calm)",
+            "length_s": 100
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.small-kindnesses.calm.mp3 (stereo MP3 ~112 kbps, loop body 60-120 s, -16 LUFS integrated)"
+    },
+    {
+      "assetId": "music.small-kindnesses.tension",
+      "category": "music-loop",
+      "theme": "music.small-kindnesses",
+      "themeTitle": "Small Kindnesses",
+      "system": "system.anchor",
+      "mood": "tension",
+      "key": "A minor",
+      "bpm": 60,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "The same melody, uncertain: the felt piano plays it sparser over a low sustained string drone, soft pulsing heartbeat-like low drum, a thin high synth tone wavers above. Quiet unease, steady tempo, keeps flowing with no ending.",
+            "instrumental": true,
+            "bpm": 60,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Small Kindnesses (tension)",
+            "restyle_song_id": "<chosen take of music.small-kindnesses.calm>"
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.small-kindnesses.tension.mp3 (stereo MP3 ~112 kbps, loop body 60-120 s, -16 LUFS integrated)"
+    }
+  ],
+  "soundEffects": [
+    {
+      "assetId": "ui.select",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a single soft short clean digital user-interface tick for selecting a menu item, gentle sci-fi console click",
+            "seconds": 0.5,
+            "name": "BELTBORN ui.select"
+          },
+          "takes": 2,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/ui.select.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "ui.back",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a soft short descending two-note digital blip for cancel or back in a gentle sci-fi console interface",
+            "seconds": 0.5,
+            "name": "BELTBORN ui.back"
+          },
+          "takes": 2,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/ui.back.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "ui.confirm",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a short pleasant rising two-note digital chime confirming a purchase in a clean sci-fi console interface",
+            "seconds": 0.5,
+            "name": "BELTBORN ui.confirm"
+          },
+          "takes": 2,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/ui.confirm.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "ui.invalid",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a short soft low buzzy double bloop for a refused action in a sci-fi console interface, not harsh",
+            "seconds": 0.5,
+            "name": "BELTBORN ui.invalid"
+          },
+          "takes": 2,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/ui.invalid.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "ui.reward",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a short bright sparkly reward chime of three quick rising notes in a sci-fi console interface",
+            "seconds": 0.6,
+            "name": "BELTBORN ui.reward"
+          },
+          "takes": 2,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/ui.reward.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "ui.snap",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a chunky satisfying mechanical snap of a metal ship module locking into its mount, short and clean",
+            "seconds": 0.5,
+            "name": "BELTBORN ui.snap"
+          },
+          "takes": 2,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/ui.snap.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "ship.dock",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a heavy chunky spaceship docking clamp clunk followed by a short hiss of air pressure equalising",
+            "seconds": 1.5,
+            "name": "BELTBORN ship.dock"
+          },
+          "takes": 2,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/ship.dock.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "ship.undock",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "spaceship docking clamps releasing with a pneumatic hiss and a soft thruster push away",
+            "seconds": 1.5,
+            "name": "BELTBORN ship.undock"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/ship.undock.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "ship.jump",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a sci-fi jump gate: a short energy charge rising into a bright warp whoosh release",
+            "seconds": 1.6,
+            "name": "BELTBORN ship.jump"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/ship.jump.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "ship.lane",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a smooth sci-fi hyperspace lane transit: a rising engine swell, a shimmering warp tunnel whoosh and a soft arrival",
+            "seconds": 3.0,
+            "name": "BELTBORN ship.lane"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 2
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/ship.lane.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "ship.towed",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a disabled spaceship powering down with a descending electric whine and a tow cable clanking taut",
+            "seconds": 1.6,
+            "name": "BELTBORN ship.towed"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/ship.towed.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "mining.pickup",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a small crystalline ore chunk clinking softly into a metal cargo hopper, a short pleasant pickup sound",
+            "seconds": 0.5,
+            "name": "BELTBORN mining.pickup"
+          },
+          "takes": 2,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/mining.pickup.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "mining.full",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a cargo hold full: two short muted alert beeps and a heavy metal hatch thunk",
+            "seconds": 1.0,
+            "name": "BELTBORN mining.full"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/mining.full.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "loop.mining.ferrite",
+      "category": "sound-loop",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a continuous sci-fi mining laser beam cutting into iron-rich rock: a steady buzzing hum with gritty sparking crackle, constant, no start or end",
+            "seconds": 3.2,
+            "name": "BELTBORN loop.mining.ferrite"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 2
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/loop.mining.ferrite.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono ; crossfade-looped"
+    },
+    {
+      "assetId": "loop.mining.silicate",
+      "category": "sound-loop",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a continuous sci-fi mining laser beam cutting into sandy silicate rock: a steady soft hum with crisp sandy crackling, constant, no start or end",
+            "seconds": 3.2,
+            "name": "BELTBORN loop.mining.silicate"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 2
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/loop.mining.silicate.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono ; crossfade-looped"
+    },
+    {
+      "assetId": "loop.mining.ice",
+      "category": "sound-loop",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a continuous sci-fi mining laser beam melting water ice: a steady hum with hissing steam and crackling ice, constant, no start or end",
+            "seconds": 3.2,
+            "name": "BELTBORN loop.mining.ice"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 2
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/loop.mining.ice.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono ; crossfade-looped"
+    },
+    {
+      "assetId": "loop.mining.copper",
+      "category": "sound-loop",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a continuous sci-fi mining laser beam cutting copper ore: a bright ringing electric buzz with sparkles, constant, no start or end",
+            "seconds": 3.2,
+            "name": "BELTBORN loop.mining.copper"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 2
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/loop.mining.copper.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono ; crossfade-looped"
+    },
+    {
+      "assetId": "loop.mining.nickel",
+      "category": "sound-loop",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a continuous sci-fi mining laser beam grinding dense nickel ore: a deep grinding metallic hum, constant, no start or end",
+            "seconds": 3.2,
+            "name": "BELTBORN loop.mining.nickel"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 2
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/loop.mining.nickel.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono ; crossfade-looped"
+    },
+    {
+      "assetId": "loop.engine",
+      "category": "sound-loop",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a small spaceship engine idling in space: a steady warm thruster rumble with a soft turbine hum, constant, no start or end",
+            "seconds": 4.0,
+            "name": "BELTBORN loop.engine"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 3
+        }
+      ],
+      "expectedGenerations": 3,
+      "output": "audio/pixellab/clean/loop.engine.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono ; crossfade-looped"
+    },
+    {
+      "assetId": "loop.vent",
+      "category": "sound-loop",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a steady hissing volcanic steam vent with low bubbling roar, constant ambience, no start or end",
+            "seconds": 4.0,
+            "name": "BELTBORN loop.vent"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 3
+        }
+      ],
+      "expectedGenerations": 3,
+      "output": "audio/pixellab/clean/loop.vent.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono ; crossfade-looped"
+    },
+    {
+      "assetId": "loop.deep-scan",
+      "category": "sound-loop",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a steady soft pulsing sci-fi scanner hum with faint data chirps, constant, no start or end",
+            "seconds": 3.2,
+            "name": "BELTBORN loop.deep-scan"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 2
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/loop.deep-scan.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono ; crossfade-looped"
+    },
+    {
+      "assetId": "combat.autocannon",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a single short punchy sci-fi autocannon shot, a compact mechanical bang with no echo",
+            "seconds": 0.5,
+            "name": "BELTBORN combat.autocannon"
+          },
+          "takes": 2,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/combat.autocannon.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "combat.pulse-laser",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a single short sci-fi pulse laser shot, a bright clean zap with no echo",
+            "seconds": 0.5,
+            "name": "BELTBORN combat.pulse-laser"
+          },
+          "takes": 2,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/combat.pulse-laser.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "combat.ion",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a single sci-fi ion cannon shot: a crackling blue electric discharge with a deep wobble",
+            "seconds": 0.8,
+            "name": "BELTBORN combat.ion"
+          },
+          "takes": 2,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/combat.ion.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "combat.enemy-fire",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a distant pirate ship blaster shot, a short muffled laser pew",
+            "seconds": 0.5,
+            "name": "BELTBORN combat.enemy-fire"
+          },
+          "takes": 2,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/combat.enemy-fire.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "combat.shield-hit",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "an energy shield absorbing a laser hit: a short shimmering electric fizz impact",
+            "seconds": 0.6,
+            "name": "BELTBORN combat.shield-hit"
+          },
+          "takes": 2,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/combat.shield-hit.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "combat.hull-hit",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a laser shot hitting spaceship hull plating: a short heavy metallic impact clang with sparks",
+            "seconds": 0.6,
+            "name": "BELTBORN combat.hull-hit"
+          },
+          "takes": 2,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/combat.hull-hit.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "combat.alarm",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a short spaceship cockpit hostile-contact alert: two urgent rising warning tones",
+            "seconds": 1.0,
+            "name": "BELTBORN combat.alarm"
+          },
+          "takes": 2,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 2,
+      "output": "audio/pixellab/clean/combat.alarm.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "combat.disabled",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "an enemy spaceship's systems shorting out: an electric sputter and a descending power-down whine",
+            "seconds": 1.2,
+            "name": "BELTBORN combat.disabled"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/combat.disabled.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "combat.explosion",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a small spaceship exploding in space: a punchy blast with crackling metal debris, short tail, no long rumble",
+            "seconds": 2.0,
+            "name": "BELTBORN combat.explosion"
+          },
+          "takes": 2,
+          "expectedGenerationsPerTake": 2
+        }
+      ],
+      "expectedGenerations": 4,
+      "output": "audio/pixellab/clean/combat.explosion.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "combat.boarding",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "boarding a spaceship: a heavy magnetic grapple clamp latching onto a hull and an airlock starting to cycle",
+            "seconds": 1.2,
+            "name": "BELTBORN combat.boarding"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/combat.boarding.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "combat.captured",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a captured ship's controls unlocking: a short triumphant electronic confirmation and clamps releasing",
+            "seconds": 1.2,
+            "name": "BELTBORN combat.captured"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/combat.captured.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "combat.telegraph",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a huge enemy weapon charging up: an ominous rising energy whine, a clear warning",
+            "seconds": 1.0,
+            "name": "BELTBORN combat.telegraph"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/combat.telegraph.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "combat.boss-phase",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a huge alien warship changing battle phase: a deep metallic groan and a pulse of energy",
+            "seconds": 1.5,
+            "name": "BELTBORN combat.boss-phase"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/combat.boss-phase.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "industry.claim",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "planting a mining claim beacon on an asteroid: a heavy metal stake thunk and a rising radio beacon ping",
+            "seconds": 1.5,
+            "name": "BELTBORN industry.claim"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/industry.claim.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "industry.built",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "construction complete at a space colony: a power tool finishing, a clamp locking and a satisfying power-up hum",
+            "seconds": 1.0,
+            "name": "BELTBORN industry.built"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/industry.built.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "industry.batch",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a distant refinery finishing a batch: a soft pneumatic release and a small industrial chime",
+            "seconds": 0.8,
+            "name": "BELTBORN industry.batch"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/industry.batch.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "industry.drone",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a small mining drone chirping and whirring past",
+            "seconds": 0.5,
+            "name": "BELTBORN industry.drone"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/industry.drone.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "explore.scan",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a sci-fi radar scanner pulse: a sweeping sonar ping rippling outward",
+            "seconds": 1.2,
+            "name": "BELTBORN explore.scan"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/explore.scan.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "explore.discovery",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "discovering something rare in deep space: a mysterious shimmering bell chime rising",
+            "seconds": 1.2,
+            "name": "BELTBORN explore.discovery"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/explore.discovery.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "explore.salvage",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "salvaging scrap from a wreck: a magnetic grab and metal scraps clattering into a hold",
+            "seconds": 0.8,
+            "name": "BELTBORN explore.salvage"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/explore.salvage.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "explore.heat",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "flying into an intense heat field: a sizzling vent hiss and a low warning hum",
+            "seconds": 1.0,
+            "name": "BELTBORN explore.heat"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/explore.heat.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "comms.incoming",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a short incoming radio transmission chirp of two soft notes",
+            "seconds": 0.5,
+            "name": "BELTBORN comms.incoming"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/comms.incoming.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "comms.open",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a radio channel opening with a brief crackle of static",
+            "seconds": 0.5,
+            "name": "BELTBORN comms.open"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/comms.open.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "comms.pip",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a friendly tiny robot assistant chirp of two cute electronic notes",
+            "seconds": 0.5,
+            "name": "BELTBORN comms.pip"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/comms.pip.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "mission.objective",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a short clean objective-complete chime of two bright notes",
+            "seconds": 0.5,
+            "name": "BELTBORN mission.objective"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/mission.objective.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "mission.complete",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a short mission-complete fanfare sting: a warm uplifting synth chord flourish",
+            "seconds": 1.2,
+            "name": "BELTBORN mission.complete"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/mission.complete.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "faction.better",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a short positive reputation chime, warm and rising",
+            "seconds": 0.8,
+            "name": "BELTBORN faction.better"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/faction.better.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "faction.worse",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "a short negative reputation tone, two low falling notes",
+            "seconds": 0.8,
+            "name": "BELTBORN faction.worse"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/faction.worse.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    },
+    {
+      "assetId": "alien.klykk",
+      "category": "sound-effect",
+      "calls": [
+        {
+          "endpoint": "POST /v2/sound-effects",
+          "request": {
+            "prompt": "an invented insect-like alien speaking in rhythmic clicking mandible chatter, dry wooden clicks, no human voice",
+            "seconds": 0.8,
+            "name": "BELTBORN alien.klykk"
+          },
+          "takes": 1,
+          "expectedGenerationsPerTake": 1
+        }
+      ],
+      "expectedGenerations": 1,
+      "output": "audio/pixellab/clean/alien.klykk.mp3",
+      "cleaning": "trim silence, short fades, peak-normalise, mono"
+    }
+  ],
+  "keptSynthesised": {
+    "cues": [
+      "title.sting",
+      "title.start",
+      "intro.whoosh",
+      "intro.fail",
+      "intro.signal",
+      "intro.stamp",
+      "intro.power",
+      "alien.phrase"
+    ],
+    "loops": [],
+    "reason": "title and intro cues are timed to the authored intro beats and play once per session; alien.phrase is a learning sting tied to the synthesised language prototype. They stay prototype synthesis in this batch."
+  },
+  "terms": "The OpenAPI document (GET /v2/openapi.json, read 2026-11-28) has no termsOfService or licence field and its audio endpoint descriptions mention no licence; whatever the responses return is recorded verbatim in the sidecars.",
+  "addendum": {
+    "written": "2026-11-28, before the sub-batch below, after main merged M4-13 combat depth (new events: missiles, point defence, railgun, plasma lance, shield resistance, armour deflection, overheat and cool-down, subsystems down and restored, phase screen on and off)",
+    "spentBefore": 305,
+    "expectedGenerations": 13,
+    "soundEffects": [
+      {
+        "assetId": "combat.missile-launch",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a small missile launching from a spaceship rack: a sharp ignition pop and a short rocket hiss",
+              "seconds": 1.0,
+              "name": "BELTBORN combat.missile-launch"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.missile-hit",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a small missile warhead striking a ship: a tight punchy explosion with a metallic crack and a short tail",
+              "seconds": 1.0,
+              "name": "BELTBORN combat.missile-hit"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.point-defence",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a point-defence turret shooting down an incoming missile: a rapid burst of tiny flak shots and a small pop",
+              "seconds": 0.8,
+              "name": "BELTBORN combat.point-defence"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.railgun",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a single sci-fi railgun shot: a sharp electromagnetic crack and the high whip of a metal slug",
+              "seconds": 1.0,
+              "name": "BELTBORN combat.railgun"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.plasma",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a single short searing sci-fi plasma lance burst, a hot buzzing sizzle",
+              "seconds": 0.8,
+              "name": "BELTBORN combat.plasma"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.shield-resist",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "an energy shield shrugging off a hit: a soft glassy resonant shimmer",
+              "seconds": 0.8,
+              "name": "BELTBORN combat.shield-resist"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.deflect",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a shot glancing off thick armour plating: a short bright metallic ricochet ping",
+              "seconds": 0.8,
+              "name": "BELTBORN combat.deflect"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.overheat",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a spaceship weapons overheat warning: a harsh two-tone buzzer and a burst of venting steam as the systems lock out",
+              "seconds": 1.2,
+              "name": "BELTBORN combat.overheat"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.cooldown",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "ship systems cooling down and coming back online: a soft hiss easing off and a gentle power-up chirp",
+              "seconds": 1.0,
+              "name": "BELTBORN combat.cooldown"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.subsystem-down",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a ship subsystem knocked out: an electrical short with sparks and a heavy breaker clunk",
+              "seconds": 1.0,
+              "name": "BELTBORN combat.subsystem-down"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.subsystem-up",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a ship subsystem restored: a breaker resetting with a clean rising power hum",
+              "seconds": 0.8,
+              "name": "BELTBORN combat.subsystem-up"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.phase-on",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a phase cloaking screen engaging: a shimmering warping whoosh that fades into a faint hum",
+              "seconds": 1.0,
+              "name": "BELTBORN combat.phase-on"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.phase-off",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a phase cloaking screen dropping: a reverse warping shimmer ending in a soft pop",
+              "seconds": 0.8,
+              "name": "BELTBORN combat.phase-off"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      }
+    ]
+  }
+}

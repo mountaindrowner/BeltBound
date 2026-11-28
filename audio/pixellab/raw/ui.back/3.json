@@ -1,0 +1,35 @@
+{
+  "asset": "ui.back",
+  "date": "2026-11-28T16:54:24.727785+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "one tiny soft muted digital blip falling in pitch, for closing a menu, extremely short, then complete silence",
+    "seconds": 0.5,
+    "name": "BELTBORN ui.back"
+  },
+  "note": "retry R1: autocannon came back silent at 0.5 s (not charged); ui.back and ui.invalid first takes were sustained buzzes, not blips",
+  "backgroundJobId": "480591d1-a638-41b0-8a8f-85460dd8fc82",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "480591d1-a638-41b0-8a8f-85460dd8fc82",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00135
+  },
+  "result": {
+    "id": "305f4722-1525-4513-be2c-7c7494ac85c9",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN ui.back",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/3ecfe96a-c44e-4ed6-858b-ec36d0da1b87/beltborn-ui-back.wav",
+    "duration_ms": 464,
+    "prompt": "one tiny soft muted digital blip falling in pitch, for closing a menu, extremely short, then complete silence",
+    "seconds": 0.5,
+    "created_at": "2026-11-28T16:54:25.170308+00:00"
+  },
+  "file": "3.wav"
+}

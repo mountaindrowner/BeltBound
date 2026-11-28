@@ -1,0 +1,35 @@
+{
+  "asset": "ui.select",
+  "date": "2026-11-28T16:49:10.913282+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a single soft short clean digital user-interface tick for selecting a menu item, gentle sci-fi console click",
+    "seconds": 0.5,
+    "name": "BELTBORN ui.select"
+  },
+  "note": "sub-batch S1: UI and mining one-shots",
+  "backgroundJobId": "9e0640f3-3c63-4705-9f32-e607e5fb6dcf",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "9e0640f3-3c63-4705-9f32-e607e5fb6dcf",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00135
+  },
+  "result": {
+    "id": "46f47670-0808-4c2b-acc7-5a162ec5824a",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN ui.select",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/c4749bef-4b45-4ed3-b5fc-16e656d67d85/beltborn-ui-select.wav",
+    "duration_ms": 464,
+    "prompt": "a single soft short clean digital user-interface tick for selecting a menu item, gentle sci-fi console click",
+    "seconds": 0.5,
+    "created_at": "2026-11-28T16:49:11.053767+00:00"
+  },
+  "file": "1.wav"
+}

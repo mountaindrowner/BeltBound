@@ -1,0 +1,35 @@
+{
+  "asset": "combat.explosion",
+  "date": "2026-11-28T16:53:50.936765+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a small spaceship exploding in space: a punchy blast with crackling metal debris, short tail, no long rumble",
+    "seconds": 2.0,
+    "name": "BELTBORN combat.explosion"
+  },
+  "note": "sub-batch S2: weapons, hits, alarm, explosion",
+  "backgroundJobId": "9311fc5b-f5b1-4431-a4b1-b2bde05db26a",
+  "quotedGenerations": 2,
+  "usage": null,
+  "generationsChargedForCall": 2,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "9311fc5b-f5b1-4431-a4b1-b2bde05db26a",
+    "status": "processing",
+    "quoted_generations": 2,
+    "quoted_credits_usd": 0.0054
+  },
+  "result": {
+    "id": "d9a9f414-de71-4e47-8823-a9bf39bf8c3f",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN combat.explosion",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/6c491b1b-4d60-44db-adb1-982972e68fad/beltborn-combat-explosion.wav",
+    "duration_ms": 2044,
+    "prompt": "a small spaceship exploding in space: a punchy blast with crackling metal debris, short tail, no long rumble",
+    "seconds": 2.0,
+    "created_at": "2026-11-28T16:53:51.039497+00:00"
+  },
+  "file": "1.wav"
+}

@@ -1,0 +1,35 @@
+{
+  "asset": "combat.boarding",
+  "date": "2026-11-28T16:56:20.818219+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "boarding a spaceship: a heavy magnetic grapple clamp latching onto a hull and an airlock starting to cycle",
+    "seconds": 1.2,
+    "name": "BELTBORN combat.boarding"
+  },
+  "note": "sub-batch S4: ship, docking, jump, lane and combat events",
+  "backgroundJobId": "7535f579-a561-42fc-a040-bacc552b522b",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "7535f579-a561-42fc-a040-bacc552b522b",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00324
+  },
+  "result": {
+    "id": "c2008840-191f-493f-ad32-8ceecce11e1c",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN combat.boarding",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/699f231a-0e66-43d4-baeb-cd0fd1e8c5d3/beltborn-combat-boarding.wav",
+    "duration_ms": 1208,
+    "prompt": "boarding a spaceship: a heavy magnetic grapple clamp latching onto a hull and an airlock starting to cycle",
+    "seconds": 1.2,
+    "created_at": "2026-11-28T16:56:20.923175+00:00"
+  },
+  "file": "1.wav"
+}

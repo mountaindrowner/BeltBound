@@ -1,0 +1,35 @@
+{
+  "asset": "ui.reward",
+  "date": "2026-11-28T16:50:37.265225+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a short bright sparkly reward chime of three quick rising notes in a sci-fi console interface",
+    "seconds": 0.6,
+    "name": "BELTBORN ui.reward"
+  },
+  "note": "sub-batch S1: UI and mining one-shots",
+  "backgroundJobId": "7d73a546-8246-4820-9fad-ace50fe980a2",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "7d73a546-8246-4820-9fad-ace50fe980a2",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00162
+  },
+  "result": {
+    "id": "1ec16aac-da38-4cef-8da4-7b8e7c5667d3",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN ui.reward",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/27c5637d-a4cb-4c75-b65f-547fd9af5e38/beltborn-ui-reward.wav",
+    "duration_ms": 557,
+    "prompt": "a short bright sparkly reward chime of three quick rising notes in a sci-fi console interface",
+    "seconds": 0.6,
+    "created_at": "2026-11-28T16:50:37.384504+00:00"
+  },
+  "file": "1.wav"
+}

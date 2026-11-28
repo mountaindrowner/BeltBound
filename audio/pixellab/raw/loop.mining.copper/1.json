@@ -1,0 +1,35 @@
+{
+  "asset": "loop.mining.copper",
+  "date": "2026-11-28T16:54:30.251804+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a continuous sci-fi mining laser beam cutting copper ore: a bright ringing electric buzz with sparkles, constant, no start or end",
+    "seconds": 3.2,
+    "name": "BELTBORN loop.mining.copper"
+  },
+  "note": "sub-batch S3: mining beam, engine, vent and deep-scan loops",
+  "backgroundJobId": "0abf28d1-f4fc-4e0f-8ce5-1b681e7753e2",
+  "quotedGenerations": 2,
+  "usage": null,
+  "generationsChargedForCall": 2,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "0abf28d1-f4fc-4e0f-8ce5-1b681e7753e2",
+    "status": "processing",
+    "quoted_generations": 2,
+    "quoted_credits_usd": 0.00864
+  },
+  "result": {
+    "id": "b85ef6a2-2fef-4b72-98e8-67b004d76042",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN loop.mining.copper",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/a029a76b-ea60-424e-a9a0-69f446ccad3e/beltborn-loop-mining-copper.wav",
+    "duration_ms": 3158,
+    "prompt": "a continuous sci-fi mining laser beam cutting copper ore: a bright ringing electric buzz with sparkles, constant, no start or end",
+    "seconds": 3.2,
+    "created_at": "2026-11-28T16:54:30.402925+00:00"
+  },
+  "file": "1.wav"
+}

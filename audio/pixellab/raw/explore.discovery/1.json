@@ -1,0 +1,35 @@
+{
+  "asset": "explore.discovery",
+  "date": "2026-11-28T16:55:57.095275+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "discovering something rare in deep space: a mysterious shimmering bell chime rising",
+    "seconds": 1.2,
+    "name": "BELTBORN explore.discovery"
+  },
+  "note": "sub-batch S5: industry, explore, comms, mission, faction and Klykk chatter",
+  "backgroundJobId": "a3bcdd64-92ae-4083-9ba9-9e5765422525",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "a3bcdd64-92ae-4083-9ba9-9e5765422525",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00324
+  },
+  "result": {
+    "id": "7ccaba3a-c1fa-4a0c-b10c-b31c79135a55",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN explore.discovery",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/70c9abc9-8027-451b-a1e6-5b4e1455ba89/beltborn-explore-discovery.wav",
+    "duration_ms": 1208,
+    "prompt": "discovering something rare in deep space: a mysterious shimmering bell chime rising",
+    "seconds": 1.2,
+    "created_at": "2026-11-28T16:55:57.258105+00:00"
+  },
+  "file": "1.wav"
+}

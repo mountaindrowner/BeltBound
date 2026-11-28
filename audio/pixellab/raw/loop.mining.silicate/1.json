@@ -1,0 +1,35 @@
+{
+  "asset": "loop.mining.silicate",
+  "date": "2026-11-28T16:54:11.341350+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a continuous sci-fi mining laser beam cutting into sandy silicate rock: a steady soft hum with crisp sandy crackling, constant, no start or end",
+    "seconds": 3.2,
+    "name": "BELTBORN loop.mining.silicate"
+  },
+  "note": "sub-batch S3: mining beam, engine, vent and deep-scan loops",
+  "backgroundJobId": "8143f3fb-2888-445a-9588-15d5189160c7",
+  "quotedGenerations": 2,
+  "usage": null,
+  "generationsChargedForCall": 2,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "8143f3fb-2888-445a-9588-15d5189160c7",
+    "status": "processing",
+    "quoted_generations": 2,
+    "quoted_credits_usd": 0.00864
+  },
+  "result": {
+    "id": "44e632bd-13d4-416b-b9c2-f4fa9dd97a31",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN loop.mining.silicate",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/00d924ed-a98c-44fa-9ac9-13fd7bf12346/beltborn-loop-mining-silicate.wav",
+    "duration_ms": 3158,
+    "prompt": "a continuous sci-fi mining laser beam cutting into sandy silicate rock: a steady soft hum with crisp sandy crackling, constant, no start or end",
+    "seconds": 3.2,
+    "created_at": "2026-11-28T16:54:11.453584+00:00"
+  },
+  "file": "1.wav"
+}

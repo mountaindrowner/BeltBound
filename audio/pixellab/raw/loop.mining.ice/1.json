@@ -1,0 +1,35 @@
+{
+  "asset": "loop.mining.ice",
+  "date": "2026-11-28T16:54:20.792433+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a continuous sci-fi mining laser beam melting water ice: a steady hum with hissing steam and crackling ice, constant, no start or end",
+    "seconds": 3.2,
+    "name": "BELTBORN loop.mining.ice"
+  },
+  "note": "sub-batch S3: mining beam, engine, vent and deep-scan loops",
+  "backgroundJobId": "fbe5a48f-a5bb-45ac-ad70-85c47b8a8874",
+  "quotedGenerations": 2,
+  "usage": null,
+  "generationsChargedForCall": 2,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "fbe5a48f-a5bb-45ac-ad70-85c47b8a8874",
+    "status": "processing",
+    "quoted_generations": 2,
+    "quoted_credits_usd": 0.00864
+  },
+  "result": {
+    "id": "30c34935-3b19-4884-ae5e-fa7018561b98",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN loop.mining.ice",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/7668c72d-d288-467d-a547-afd186e137c6/beltborn-loop-mining-ice.wav",
+    "duration_ms": 3158,
+    "prompt": "a continuous sci-fi mining laser beam melting water ice: a steady hum with hissing steam and crackling ice, constant, no start or end",
+    "seconds": 3.2,
+    "created_at": "2026-11-28T16:54:20.897054+00:00"
+  },
+  "file": "1.wav"
+}

@@ -1,0 +1,35 @@
+{
+  "asset": "ship.dock",
+  "date": "2026-11-28T16:55:09.810912+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a heavy chunky spaceship docking clamp clunk followed by a short hiss of air pressure equalising",
+    "seconds": 1.5,
+    "name": "BELTBORN ship.dock"
+  },
+  "note": "sub-batch S4: ship, docking, jump, lane and combat events",
+  "backgroundJobId": "65889e0b-2c71-4599-92f4-5512328a873e",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "65889e0b-2c71-4599-92f4-5512328a873e",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00405
+  },
+  "result": {
+    "id": "bb23fc3b-b8eb-4a92-a453-b0b73a99cf26",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN ship.dock",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/d0949c36-fc9f-4911-accb-457834fcd895/beltborn-ship-dock.wav",
+    "duration_ms": 1486,
+    "prompt": "a heavy chunky spaceship docking clamp clunk followed by a short hiss of air pressure equalising",
+    "seconds": 1.5,
+    "created_at": "2026-11-28T16:55:09.974867+00:00"
+  },
+  "file": "1.wav"
+}

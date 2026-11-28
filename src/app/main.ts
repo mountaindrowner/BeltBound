@@ -556,6 +556,7 @@ async function boot(): Promise<void> {
       const k = c.width / phaser.canvas.width;
       return { marks: scene.edgeMarks.map((m) => ({ x: c.left + m.x * k, y: c.top + m.y * k })), half: 7 * k, boxes: hud.boxes(), card: el('target-card').dataset['place'] ?? '0' };
     };
+    (window as unknown as { beltbornAudioMusic: () => string | null }).beltbornAudioMusic = () => audioEngine.musicSource;
     // QA: frame timing ring (simulation, scene update, draw submission, frame interval in ms), oldest first; `since` is a frame count from an earlier read.
     (window as unknown as { beltbornTiming: (since?: number) => unknown }).beltbornTiming = (since = 0) => {
       const t = scene.timing;

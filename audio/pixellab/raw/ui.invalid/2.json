@@ -1,0 +1,35 @@
+{
+  "asset": "ui.invalid",
+  "date": "2026-11-28T16:50:28.112013+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a short soft low buzzy double bloop for a refused action in a sci-fi console interface, not harsh",
+    "seconds": 0.5,
+    "name": "BELTBORN ui.invalid"
+  },
+  "note": "sub-batch S1: UI and mining one-shots",
+  "backgroundJobId": "e1983674-2095-40a8-9c9b-538425a7b9c3",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "e1983674-2095-40a8-9c9b-538425a7b9c3",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00135
+  },
+  "result": {
+    "id": "13fbf3cd-49cb-48d7-bba7-c558b4e21c16",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN ui.invalid",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/8abd07f6-de4c-49ba-a124-4bfa1f496a90/beltborn-ui-invalid.wav",
+    "duration_ms": 464,
+    "prompt": "a short soft low buzzy double bloop for a refused action in a sci-fi console interface, not harsh",
+    "seconds": 0.5,
+    "created_at": "2026-11-28T16:50:28.224670+00:00"
+  },
+  "file": "2.wav"
+}

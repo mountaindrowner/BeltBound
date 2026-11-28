@@ -1,0 +1,35 @@
+{
+  "asset": "ship.jump",
+  "date": "2026-11-28T16:55:38.257286+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a sci-fi jump gate: a short energy charge rising into a bright warp whoosh release",
+    "seconds": 1.6,
+    "name": "BELTBORN ship.jump"
+  },
+  "note": "sub-batch S4: ship, docking, jump, lane and combat events",
+  "backgroundJobId": "019d9b48-5df1-4be0-a0a0-4a81a413046c",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "019d9b48-5df1-4be0-a0a0-4a81a413046c",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00432
+  },
+  "result": {
+    "id": "2ae94f24-cb5d-42fe-915c-c2a17dc7e6b9",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN ship.jump",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/9f747089-00a8-4bfc-9ebf-e886c190edbf/beltborn-ship-jump.wav",
+    "duration_ms": 1579,
+    "prompt": "a sci-fi jump gate: a short energy charge rising into a bright warp whoosh release",
+    "seconds": 1.6,
+    "created_at": "2026-11-28T16:55:38.469118+00:00"
+  },
+  "file": "1.wav"
+}

@@ -1,0 +1,35 @@
+{
+  "asset": "loop.mining.ferrite",
+  "date": "2026-11-28T16:54:01.949587+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a continuous sci-fi mining laser beam cutting into iron-rich rock: a steady buzzing hum with gritty sparking crackle, constant, no start or end",
+    "seconds": 3.2,
+    "name": "BELTBORN loop.mining.ferrite"
+  },
+  "note": "sub-batch S3: mining beam, engine, vent and deep-scan loops",
+  "backgroundJobId": "8fa756db-33e5-4971-be45-6d883c1deb35",
+  "quotedGenerations": 2,
+  "usage": null,
+  "generationsChargedForCall": 2,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "8fa756db-33e5-4971-be45-6d883c1deb35",
+    "status": "processing",
+    "quoted_generations": 2,
+    "quoted_credits_usd": 0.00864
+  },
+  "result": {
+    "id": "f8101245-2229-4237-aa7f-9f310d3be93d",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN loop.mining.ferrite",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/337f92d9-4739-4552-96ad-39a1012bc78f/beltborn-loop-mining-ferrite.wav",
+    "duration_ms": 3158,
+    "prompt": "a continuous sci-fi mining laser beam cutting into iron-rich rock: a steady buzzing hum with gritty sparking crackle, constant, no start or end",
+    "seconds": 3.2,
+    "created_at": "2026-11-28T16:54:02.076441+00:00"
+  },
+  "file": "1.wav"
+}

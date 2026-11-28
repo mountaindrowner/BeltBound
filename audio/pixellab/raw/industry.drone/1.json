@@ -1,0 +1,35 @@
+{
+  "asset": "industry.drone",
+  "date": "2026-11-28T16:55:38.337113+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a small mining drone chirping and whirring past",
+    "seconds": 0.5,
+    "name": "BELTBORN industry.drone"
+  },
+  "note": "sub-batch S5: industry, explore, comms, mission, faction and Klykk chatter",
+  "backgroundJobId": "5781562d-7dad-4975-9a0c-7012c9312818",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "5781562d-7dad-4975-9a0c-7012c9312818",
+    "status": "processing",
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00135
+  },
+  "result": {
+    "id": "19cf014f-fd14-47bb-b7e1-0dfd65edea13",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN industry.drone",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/cd73b134-a99e-4d88-94ea-14eb8ebf56cb/beltborn-industry-drone.wav",
+    "duration_ms": 464,
+    "prompt": "a small mining drone chirping and whirring past",
+    "seconds": 0.5,
+    "created_at": "2026-11-28T16:55:38.641232+00:00"
+  },
+  "file": "1.wav"
+}
