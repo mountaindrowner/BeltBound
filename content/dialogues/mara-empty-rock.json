@@ -4,6 +4,18 @@
   "repeat": "check",
   "entries": [
     {
+      "flag": "seat.closed",
+      "node": "after"
+    },
+    {
+      "flag": "seat.leased",
+      "node": "after"
+    },
+    {
+      "flag": "seat.offered",
+      "node": "seat"
+    },
+    {
       "flag": "mara.delivered",
       "node": "after"
     }
@@ -206,6 +218,83 @@
           "text": "It's fine. Fly safe, Mara.",
           "next": null,
           "effects": []
+        }
+      ]
+    },
+    "seat": {
+      "speaker": "Mara Venn",
+      "text": "The Burro lease. The Union fronts the hull, you put fifteen hundred down, and I sign as guarantor, which means if you skip, I come and find you. The Burro's slow, ugly, and holds more than anything your size. She'd be parked at Dock Nine.",
+      "choices": [
+        {
+          "id": "lease",
+          "text": "Take the lease: 1,500 Cr.",
+          "next": "lease",
+          "effects": [],
+          "requires": [
+            {
+              "type": "credits",
+              "amount": 1500
+            },
+            {
+              "type": "berth"
+            }
+          ]
+        },
+        {
+          "id": "catch",
+          "text": "What's the catch?",
+          "next": "seat-catch",
+          "effects": []
+        },
+        {
+          "id": "own",
+          "text": "I'll find my own hull.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "seat-catch": {
+      "speaker": "Mara Venn",
+      "text": "She comes bare, like everything the Union leases: bolt a laser on before you send her mining. And she'll want a captain. The Dock Nine hangar keeps a list of people who'd rather fly than drink. Some of them.",
+      "choices": [
+        {
+          "id": "ok",
+          "text": "Understood.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "lease": {
+      "speaker": "Mara Venn",
+      "text": "Signed. She's in the Dock Nine hangar under your name. Fit her, crew her, put her to work. And Kestrel: the hangar crews do repairs too. Use them before your hull looks like my nose.",
+      "choices": [
+        {
+          "id": "thanks",
+          "text": "Thanks, Mara.",
+          "next": null,
+          "effects": [
+            {
+              "type": "giveHull",
+              "hull": "hull.union.burro",
+              "station": "station.anchor.dock-nine",
+              "price": 1500
+            },
+            {
+              "type": "flag",
+              "key": "seat.leased"
+            }
+          ],
+          "requires": [
+            {
+              "type": "credits",
+              "amount": 1500
+            },
+            {
+              "type": "berth"
+            }
+          ]
         }
       ]
     }

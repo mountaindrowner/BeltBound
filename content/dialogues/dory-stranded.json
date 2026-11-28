@@ -1,0 +1,58 @@
+{
+  "id": "dialogue.dory.stranded",
+  "start": "plea",
+  "repeat": "plea",
+  "nodes": {
+    "plea": {
+      "speaker": "Dory Kask",
+      "text": "Dory Kask, on the Good Enough, which right now isn't. My coolant loop cooked through on the vent rim. I can limp out cold, but only if I dump the ore pod, and that's thirty copper and a week of my life. Ten units of coolant and I keep both.",
+      "choices": [
+        { "id": "rescue", "text": "I've got coolant. Hold still.", "next": "rescue", "effects": [], "requires": [{ "type": "cargo", "resource": "resource.coolant", "units": 10 }] },
+        { "id": "claim", "text": "Dump the pod. I'll take the ore.", "next": "claim", "effects": [], "requires": [{ "type": "space", "units": 30 }] },
+        { "id": "later", "text": "I'll come back with coolant.", "next": "later", "effects": [] }
+      ]
+    },
+    "later": {
+      "speaker": "Dory Kask",
+      "text": "I'll be here. Not going anywhere, literally. The Foundry Exchange sells coolant, and any refinery makes it out of ice.",
+      "choices": [{ "id": "ok", "text": "Hang on.", "next": null, "effects": [] }]
+    },
+    "rescue": {
+      "speaker": "Dory Kask",
+      "text": "Ten units, straight into the loop, and she's breathing. You didn't have to. Most pilots out here would have taken the pod and been right to, by salvage law. I'll tell the Union office a contractor stopped for me. They keep a list of those too.",
+      "choices": [
+        {
+          "id": "bye",
+          "text": "Fly safe, Dory.",
+          "next": null,
+          "effects": [
+            { "type": "takeCargo", "resource": "resource.coolant", "units": 10 },
+            { "type": "reputation", "faction": "faction.belt-union", "amount": 10 },
+            { "type": "flag", "key": "dory.rescued" },
+            { "type": "flag", "key": "dory.resolved" },
+            { "type": "flag", "key": "dory.gone" }
+          ],
+          "requires": [{ "type": "cargo", "resource": "resource.coolant", "units": 10 }]
+        }
+      ]
+    },
+    "claim": {
+      "speaker": "Dory Kask",
+      "text": "Fair. Salvage law's salvage law, and I'd rather it went to a working hold than to the vent. Pod's away. Thirty copper, lightly toasted. If anyone asks, I was never this cold.",
+      "choices": [
+        {
+          "id": "bye",
+          "text": "Get home cold, Dory.",
+          "next": null,
+          "effects": [
+            { "type": "giveCargo", "resource": "resource.copper-ore", "units": 30 },
+            { "type": "flag", "key": "dory.claimed" },
+            { "type": "flag", "key": "dory.resolved" },
+            { "type": "flag", "key": "dory.gone" }
+          ],
+          "requires": [{ "type": "space", "units": 30 }]
+        }
+      ]
+    }
+  }
+}

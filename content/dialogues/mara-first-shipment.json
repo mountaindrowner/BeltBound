@@ -1,0 +1,24 @@
+{
+  "id": "dialogue.mara.first-shipment",
+  "start": "report",
+  "nodes": {
+    "report": {
+      "speaker": "Mara Venn",
+      "text": "Saw your second ship's first load sell, and you weren't aboard. A working rock, drones that don't need you, a captain who does, and the Klykk writing your name in a column. Not bad for a cancelled contract. Ivo says the operator fund owes you twenty-five hundred. He asked me to tell you; he thinks I'm warmer than he is.",
+      "choices": [
+        { "id": "warm", "text": "Are you?", "next": "warm", "effects": [] },
+        { "id": "now", "text": "What now?", "next": "now", "effects": [] }
+      ]
+    },
+    "warm": {
+      "speaker": "Mara Venn",
+      "text": "No.",
+      "choices": [{ "id": "now", "text": "Fair. What now?", "next": "now", "effects": [] }]
+    },
+    "now": {
+      "speaker": "Mara Venn",
+      "text": "Now the Reach notices you. Out past the Cinder rim there's a freeport called the Drift, and nobody's opened a lane to it in years. When someone does, I'd like it to be us. Keep your hangar crewed.",
+      "choices": [{ "id": "ready", "text": "I'll be ready.", "next": null, "effects": [] }]
+    }
+  }
+}

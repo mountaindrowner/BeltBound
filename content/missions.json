@@ -143,6 +143,158 @@
         { "type": "flag", "key": "unlock.cinder" }
       ],
       "rewardText": "900 Cr, 20 ferrite plates, and the Cinder lane opens"
+    },
+    {
+      "id": "mission.ch2.more-hands",
+      "chapter": 2,
+      "code": "2.1",
+      "title": "More Than One Pair of Hands",
+      "giver": "Ivo Serrat",
+      "summary": "Hollow-17 is registered and producing, and you are still flying every load yourself. The Belt Union is sending drone bay parts and two basic drones: put them to work and watch the rock earn without you.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch1.hollow-17"], "flags": [] },
+      "minutes": [10, 20],
+      "startEffects": [
+        { "type": "grantBuilding", "building": "building.industry.drone-bay" },
+        { "type": "transmission", "dialogue": "dialogue.ivo.drone-bay" }
+      ],
+      "stages": [
+        {
+          "id": "bay",
+          "text": "Put up a drone bay",
+          "objectives": [{ "id": "build-bay", "kind": "build", "building": "building.industry.drone-bay", "count": 1, "text": "Build the drone bay at your rock: the Union sent the parts" }],
+          "effects": [
+            { "type": "giveDrone", "drone": "drone.mining.mk1" },
+            { "type": "giveDrone", "drone": "drone.cargo.mk1" }
+          ]
+        },
+        {
+          "id": "deploy",
+          "text": "Put the drones to work",
+          "objectives": [
+            { "id": "deploy-miner", "kind": "drones", "role": "miner", "count": 1, "text": "Send a mining drone to cut ore (MANAGE at your rock)" },
+            { "id": "deploy-hauler", "kind": "drones", "role": "hauler", "count": 1, "text": "Give a cargo drone a delivery run to Dock Nine" }
+          ],
+          "effects": []
+        },
+        {
+          "id": "cycle",
+          "text": "Watch one cycle",
+          "objectives": [{ "id": "first-load", "kind": "delivery", "by": "drone", "count": 1, "text": "Wait for a cargo drone to sell its first load" }],
+          "effects": []
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 1200 },
+        { "type": "transmission", "dialogue": "dialogue.ivo.drones-working" }
+      ],
+      "rewardText": "Two basic drones from the Union, then 1,200 Cr"
+    },
+    {
+      "id": "mission.ch2.ember-run",
+      "chapter": 2,
+      "code": "2.2",
+      "title": "The Ember Run",
+      "giver": "Tikk-of-Two",
+      "summary": "Brrk-of-Seven's uncle keeps the great crucible at the Foundry Exchange in Cinder. The Ember Run cannot pour: the copper shipment cooked on a heat vent. Bring eighty copper, or chart the vents so it never happens again.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch2.more-hands"], "flags": ["unlock.cinder"] },
+      "minutes": [20, 35],
+      "startEffects": [
+        { "type": "flag", "key": "ember.offered" },
+        { "type": "transmission", "dialogue": "dialogue.brrk.ember-run" }
+      ],
+      "stages": [
+        {
+          "id": "meet",
+          "text": "Meet Tikk-of-Two in Cinder",
+          "objectives": [{ "id": "meet-tikk", "kind": "flag", "key": "tikk.met", "text": "Find Tikk-of-Two by the Foundry Exchange, in Cinder" }],
+          "effects": [{ "type": "flag", "key": "ember.distress" }]
+        },
+        {
+          "id": "distress",
+          "text": "Answer the distress tick",
+          "objectives": [
+            { "id": "find-miner", "kind": "reach", "sector": "sector.cinder.ember-ring", "x": -1050, "y": -720, "radius": 160, "text": "Find the stranded miner by the west vent in the Ember Ring" },
+            { "id": "settle-miner", "kind": "flag", "key": "dory.resolved", "text": "Talk to Dory Kask: rescue her, or claim her ore" }
+          ],
+          "effects": []
+        },
+        {
+          "id": "run",
+          "text": "Fill the crucible",
+          "routes": [
+            { "id": "copper", "text": "Deliver 80 copper ore", "effects": [] },
+            { "id": "recon", "text": "Recon the vents instead", "effects": [{ "type": "flag", "key": "ember.recon-in" }] }
+          ],
+          "objectives": [
+            { "id": "copper-1", "kind": "flag", "key": "ember.copper-1", "route": "copper", "text": "Hand Tikk-of-Two 40 copper ore (the hopper takes 40)" },
+            { "id": "copper-2", "kind": "flag", "key": "ember.copper-2", "route": "copper", "text": "Hand over 40 more copper ore" },
+            { "id": "beacon", "kind": "salvage", "landmark": "landmark.scorched-hauler", "route": "recon", "text": "Salvage the scorched hauler's beacon in the Ember Ring" },
+            { "id": "north-rim", "kind": "reach", "sector": "sector.cinder.ember-ring", "x": 650, "y": -870, "radius": 40, "route": "recon", "text": "Chart the north vent's rim (it burns: in and out)" },
+            { "id": "great-rim", "kind": "reach", "sector": "sector.cinder.ember-ring", "x": 1800, "y": 610, "radius": 40, "route": "recon", "text": "Chart the great vent's rim (hotter still)" }
+          ],
+          "effects": []
+        },
+        {
+          "id": "fee",
+          "text": "Collect the fee",
+          "objectives": [{ "id": "collect", "kind": "flag", "key": "ember.paid", "text": "Collect your fee from Tikk-of-Two and choose a tool" }],
+          "effects": []
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 2000 },
+        { "type": "reputation", "faction": "faction.klykk-mutual", "amount": 5 }
+      ],
+      "rewardText": "2,000 Cr and a survey scanner or a Mk II laser"
+    },
+    {
+      "id": "mission.ch2.second-seat",
+      "chapter": 2,
+      "code": "2.3",
+      "title": "Second Seat",
+      "giver": "Mara Venn",
+      "summary": "Mara thinks one ship is one target. Get a second hull from the broker, a captured raider or the Union's Burro lease, crew it, and send it out on a mining job of its own.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch2.ember-run"], "flags": [] },
+      "minutes": [15, 30],
+      "startEffects": [
+        { "type": "flag", "key": "seat.offered" },
+        { "type": "transmission", "dialogue": "dialogue.mara.second-seat" }
+      ],
+      "stages": [
+        {
+          "id": "hull",
+          "text": "Get a second hull",
+          "objectives": [{ "id": "second-hull", "kind": "ships", "count": 2, "text": "Own a second ship: hangar broker, a captured raider, or Mara's lease" }],
+          "effects": []
+        },
+        {
+          "id": "crew",
+          "text": "Crew it and give it work",
+          "objectives": [
+            { "id": "hire", "kind": "captains", "count": 1, "text": "Hire a captain for your parked ship (Hangar)" },
+            { "id": "assign", "kind": "fleetJob", "order": "mine", "count": 1, "text": "Send it on a mining job (fit it with a laser first)" }
+          ],
+          "effects": []
+        },
+        {
+          "id": "shipment",
+          "text": "The first automated shipment",
+          "objectives": [{ "id": "first-shipment", "kind": "delivery", "by": "fleet", "count": 1, "text": "Wait for its first load to sell" }],
+          "effects": []
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 2500 },
+        { "type": "flag", "key": "seat.closed" },
+        { "type": "transmission", "dialogue": "dialogue.mara.first-shipment" }
+      ],
+      "rewardText": "2,500 Cr"
     }
   ]
 }

@@ -1,0 +1,52 @@
+{
+  "id": "dialogue.brrk.ember-run",
+  "start": "hello",
+  "entries": [
+    { "flag": "brrk.helped-free", "node": "favour" },
+    { "flag": "brrk.helped-paid", "node": "balanced" },
+    { "flag": "brrk.shared-sandwich", "node": "sandwich" }
+  ],
+  "nodes": {
+    "hello": {
+      "speaker": "Brrk-of-Seven",
+      "text": "Klik! Contractor! Brrk-of-Seven, of the sandwich press. You will remember me; everyone does, eventually. I have a family matter and you have a ship. These two facts want to meet.",
+      "choices": [{ "id": "go-on", "text": "Go on.", "next": "job", "effects": [] }]
+    },
+    "favour": {
+      "speaker": "Brrk-of-Seven",
+      "text": "Klik! Contractor! The favour I owe you is still ENORMOUS, and it has been gathering interest, which is unbearable. I have found a way to pay some of it. I am giving you to my uncle.",
+      "choices": [
+        { "id": "uncle", "text": "You're giving me to your uncle?", "next": "job", "effects": [] },
+        { "id": "interest", "text": "Favours gather interest?", "next": "interest", "effects": [] }
+      ]
+    },
+    "interest": {
+      "speaker": "Brrk-of-Seven",
+      "text": "Everything gathers interest! That is why Klykk pay quickly and worry slowly. So: my uncle.",
+      "choices": [{ "id": "uncle", "text": "Your uncle.", "next": "job", "effects": [] }]
+    },
+    "balanced": {
+      "speaker": "Brrk-of-Seven",
+      "text": "Klik! Contractor! Our ledger is balanced, which is restful, and also very boring. I have a new transaction. My uncle needs a pilot. I told him you charge fairly. He found this suspicious.",
+      "choices": [{ "id": "uncle", "text": "Suspicious how?", "next": "job", "effects": [] }]
+    },
+    "sandwich": {
+      "speaker": "Brrk-of-Seven",
+      "text": "Klik! My half-sandwich partner! I told my uncle about our split, and now he wishes to meet the pilot who bargains in lunch. This is the highest compliment in my family. The second highest is a contract.",
+      "choices": [{ "id": "uncle", "text": "And he has a contract.", "next": "job", "effects": [] }]
+    },
+    "job": {
+      "speaker": "Brrk-of-Seven",
+      "text": "Tikk-of-Two keeps the great crucible at the Foundry Exchange, in Cinder. Once a cycle it pours, and the Mutual calls the pour the Ember Run. This cycle's copper parked itself on a heat vent and became soup. He needs eighty copper, or someone brave enough to chart the vents so it never happens again.",
+      "choices": [
+        { "id": "go", "text": "I'll go and see him.", "next": null, "effects": [] },
+        { "id": "brave", "text": "Brave enough?", "next": "brave", "effects": [] }
+      ]
+    },
+    "brave": {
+      "speaker": "Brrk-of-Seven",
+      "text": "Hot rock. Cooking hulls. You have a ship and no sense of self-preservation that I have observed. It is a compliment. Mostly. Bring coolant, Contractor; it is cheaper than courage.",
+      "choices": [{ "id": "go", "text": "Noted. I'll see your uncle.", "next": null, "effects": [] }]
+    }
+  }
+}

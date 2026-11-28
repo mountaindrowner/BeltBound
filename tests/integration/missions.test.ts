@@ -11,7 +11,7 @@ import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
 import { visibleContacts } from '../../src/domain/world.ts';
-import { assertInvariants, cmd, flyTo, must, steps } from './helpers.ts';
+import { assertInvariants, cmd, flyTo, must, rawContent, steps } from './helpers.ts';
 
 const content = bundledContent();
 const sector = content.sectors.get('sector.anchor.dock-nine')!;
@@ -284,7 +284,8 @@ describe('chapter 1, end to end through commands and ticks', () => {
     expect(s.credits).toBe(beforeIvo + 900);
     expect((s.colony!.storage[PLATES] ?? 0) + (s.cargo[PLATES] ?? 0)).toBeGreaterThan(plates);
     expect(s.flags['unlock.cinder']).toBe(true);
-    expect(s.missions.pinned).toBeNull();
+    // Chapter 2 begins at once (M4-02): More Than One Pair of Hands takes the free pin.
+    expect(s.missions.pinned).toBe('mission.ch2.more-hands');
     assertInvariants(content, s);
   });
 });
@@ -382,16 +383,12 @@ describe('mission rules', () => {
 });
 
 describe('mission content validation (masterplan §12.1)', () => {
-  const raw = (): RawContent => {
-    const read = (f: string): unknown => JSON.parse(readFileSync(`content/${f}`, 'utf8'));
-    const dialogues = ['brrk-first-contact', 'pip-next-steps', 'mara-hail', 'mara-empty-rock', 'ivo-hollow-17', 'ivo-registered'].map((d) => read(`dialogues/${d}.json`));
-    return { resources: read('resources.json'), modules: read('modules.json'), hulls: read('hulls.json'), sectors: read('sectors.json'), dialogues, buildings: read('buildings.json'), recipes: read('recipes.json'), drones: read('drones.json'), enemies: read('enemies.json'), contracts: read('contracts.json'), factions: read('factions.json'), fleet: read('fleet.json'), languages: read('languages.json'), systems: read('systems.json'), tutorial: read('tutorial.json'), missions: read('missions.json'), supplies: read('supplies.json'), newGame: read('new-game.json') };
-  };
+  const raw = (): RawContent => rawContent();
   type M = { id: string; start: string; requires: { missions: string[] }; stages: { objectives: { kind: string; landmark?: string }[] }[]; rewards: unknown[] };
 
   it('the shipped campaign loads', () => {
     expect(() => loadContent(raw())).not.toThrow();
-    expect([...content.missions.keys()]).toEqual([OPENING, MARA, HOLLOW]);
+    expect([...content.missions.keys()].slice(0, 3)).toEqual([OPENING, MARA, HOLLOW]);
   });
 
   it('refuses prerequisite cycles, unknown references, unstartable missions and deliveries that do not check the goods', () => {
