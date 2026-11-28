@@ -10,7 +10,7 @@ import { completionBlocker, dockedBoardStation, MAX_ACCEPTED } from '../domain/c
 import { BAND_NAMES, bandOf, contractRefusal, priceAt, priceChangePercent, restitutionCost, type Band } from '../domain/reputation.ts';
 import { SIM_HZ } from '../domain/clock.ts';
 import { brokerOffer, checkFit, colonyInReach, FUEL_CELL, repairPrice, distanceToAsteroidSurface, JUMP_RANGE, miningBlocker, miningBlockerText, SALVAGE_RANGE, sectorOf } from '../domain/commands.ts';
-import type { Content, HullRole, ModuleDef, ObjectiveDef, StationDef } from '../domain/content-types.ts';
+import type { Content, DialogueDef, Effect, HullRole, ModuleDef, ObjectiveDef, StationDef } from '../domain/content-types.ts';
 import { choiceBlocker, nextObjective, objectiveStatus } from '../domain/missions.ts';
 import { visibleContacts } from '../domain/world.ts';
 import { quoteBuy, quoteSell } from '../domain/market.ts';
@@ -997,6 +997,78 @@ export function selectComms(content: Content, state: GameState): { readonly coun
   if (id === undefined) return null;
   const d = content.dialogues.get(id)!;
   return { count: state.comms.length, from: d.nodes[d.start]!.speaker };
+}
+
+/** Every conversation that can arrive over comms, in campaign order (mission start, stages, rewards, then dialogue choices). */
+function transmissionIds(content: Content): string[] {
+  const ids: string[] = [];
+  const collect = (effects: readonly Effect[]): void => {
+    for (const e of effects) if (e.type === 'transmission' && !ids.includes(e.dialogue)) ids.push(e.dialogue);
+  };
+  for (const m of content.missions.values()) {
+    collect(m.startEffects);
+    for (const s of m.stages) collect(s.effects);
+    collect(m.rewards);
+  }
+  for (const d of content.dialogues.values()) for (const n of Object.values(d.nodes)) for (const c of n.choices) collect(c.effects);
+  return ids;
+}
+
+function firstLine(text: string, max = 90): string {
+  const sentence = text.split(/(?<=[.!?])\s/)[0] ?? text;
+  return sentence.length <= max ? sentence : `${sentence.slice(0, max - 1).trimEnd()}…`;
+}
+
+export interface TransmissionLogEntry {
+  readonly id: string;
+  readonly speaker: string;
+  readonly firstLine: string;
+}
+
+/**
+ * Transmissions already heard, for the journal (masterplan §06.1 Dialogue: history, replay). Derived from
+ * the `dialogue.done.<id>` flag set when a conversation ends, so it needs no state of its own.
+ */
+export function selectTransmissionLog(content: Content, state: GameState): TransmissionLogEntry[] {
+  return transmissionIds(content)
+    .filter((id) => state.flags[`dialogue.done.${id}`] === true && content.dialogues.has(id))
+    .map((id) => {
+      const d = content.dialogues.get(id)!;
+      const start = d.nodes[d.start]!;
+      return { id, speaker: start.speaker, firstLine: firstLine(start.text) };
+    });
+}
+
+type DialogueNode = DialogueDef['nodes'][string];
+
+export interface TransmissionReplayLine {
+  readonly speaker: string;
+  readonly text: string;
+  /** What the player answered at this point, or null where the record ends. */
+  readonly reply: string | null;
+}
+
+/**
+ * A heard transmission as the player went through it: each line and the answer given, following
+ * `resolvedChoices` from the node comms opens at. Read-only: a replay is text, never a conversation,
+ * so nothing is paid or changed. Null for a transmission not heard yet.
+ */
+export function selectTransmissionReplay(content: Content, state: GameState, id: string): { readonly id: string; readonly speaker: string; readonly lines: readonly TransmissionReplayLine[] } | null {
+  if (!selectTransmissionLog(content, state).some((t) => t.id === id)) return null;
+  const d = content.dialogues.get(id)!;
+  const lines: TransmissionReplayLine[] = [];
+  const seen = new Set<string>();
+  let nodeId: string | null = d.start;
+  while (nodeId !== null && !seen.has(nodeId)) {
+    seen.add(nodeId);
+    const node: DialogueNode | undefined = d.nodes[nodeId];
+    if (!node) break;
+    const answered: string | undefined = state.resolvedChoices[`${id}/${nodeId}`];
+    const choice: DialogueNode['choices'][number] | undefined = node.choices.find((c) => c.id === answered);
+    lines.push({ speaker: node.speaker, text: node.text, reply: choice?.text ?? null });
+    nodeId = choice?.next ?? null;
+  }
+  return { id, speaker: d.nodes[d.start]!.speaker, lines };
 }
 
 

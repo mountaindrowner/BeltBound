@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
 import { missionMarkers, selectSectorMap } from '../../src/application/navigation.ts';
-import { selectDialogue, selectHud, selectJournal, withControlSide } from '../../src/application/selectors.ts';
+import { selectDialogue, selectHud, selectJournal, selectTransmissionLog, selectTransmissionReplay, withControlSide } from '../../src/application/selectors.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent, type RawContent } from '../../src/content/load.ts';
 import { applyCommand } from '../../src/domain/commands.ts';
@@ -430,3 +430,56 @@ describe('mission content validation (masterplan §12.1)', () => {
   });
 });
 
+
+describe('missions: transmission history (masterplan §06.1 Dialogue: history, replay)', () => {
+  const PIP = 'dialogue.pip.next-steps';
+  const HAIL = 'dialogue.mara.hail';
+
+  function deepFreeze<T>(value: T): T {
+    if (value !== null && typeof value === 'object' && !Object.isFrozen(value)) {
+      Object.freeze(value);
+      for (const v of Object.values(value)) deepFreeze(v);
+    }
+    return value;
+  }
+
+  it('lists only transmissions heard to the end, in campaign order, with speaker and first line', () => {
+    let s = afterOpening();
+    expect(s.comms).toEqual([PIP, HAIL]);
+    expect(selectTransmissionLog(content, s)).toEqual([]); // waiting is not heard
+    s = must(content, s, { type: 'OpenComms' });
+    expect(selectTransmissionLog(content, s)).toEqual([]); // open but not finished
+    s = say(s, 'mara');
+    expect(selectTransmissionLog(content, s)).toEqual([{ id: PIP, speaker: 'PIP', firstLine: 'Contract status: void, technically, since there is no company left to hold it.' }]);
+    s = readComms(s, { [HAIL]: ['who', 'coming'] });
+    const log = selectTransmissionLog(content, s);
+    expect(log.map((t) => t.id)).toEqual([PIP, HAIL]);
+    expect(log[1]).toMatchObject({ speaker: 'Mara Venn' });
+    for (const t of log) expect(t.firstLine.length).toBeLessThanOrEqual(90);
+    // Face-to-face conversations (Brrk) are not transmissions.
+    expect(s.flags['dialogue.done.dialogue.brrk.first-contact']).toBe(true);
+    expect(log.some((t) => t.id === 'dialogue.brrk.first-contact')).toBe(false);
+  });
+
+  it('replays the path the player took, read-only, and nothing in the state changes', () => {
+    let s = readComms(afterOpening(), { [PIP]: ['mara'], [HAIL]: ['who', 'coming'] });
+    const before = structuredClone(s);
+    deepFreeze(s);
+    const replay = selectTransmissionReplay(content, s, HAIL)!;
+    expect(replay.speaker).toBe('Mara Venn');
+    expect(replay.lines.map((l) => l.reply)).toEqual(['Who gave you this frequency?', "I'll come over."]);
+    expect(replay.lines[1]!.text).toMatch(/^Dock Nine's traffic board/);
+    expect(selectTransmissionReplay(content, s, PIP)!.lines).toEqual([{ speaker: 'PIP', text: content.dialogues.get(PIP)!.nodes['report']!.text, reply: 'Patch me through to Mara.' }]);
+    selectJournal(content, s);
+    selectTransmissionLog(content, s);
+    expect(s).toEqual(before);
+    // Not heard yet, unknown, or not a transmission at all: nothing to replay.
+    expect(selectTransmissionReplay(content, s, 'dialogue.ivo.hollow-17')).toBeNull();
+    expect(selectTransmissionReplay(content, s, 'dialogue.nope')).toBeNull();
+    expect(selectTransmissionReplay(content, s, 'dialogue.brrk.first-contact')).toBeNull();
+    // The game goes on exactly as if the replay never happened: comms stay empty, progress is unchanged.
+    expect(s.comms).toEqual([]);
+    s = steps(content, s, HOLD, 5);
+    expect(s.missions).toEqual(before.missions);
+  });
+});

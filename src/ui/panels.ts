@@ -1,5 +1,5 @@
 import type { Game } from '../application/game.ts';
-import { selectCodex, selectColony, selectContracts, selectDialogue, selectHangar, selectJournal, selectStandings, selectSupplies, selectTrade, selectWorkshop, type ContractView, type FleetShipView } from '../application/selectors.ts';
+import { selectCodex, selectColony, selectContracts, selectDialogue, selectHangar, selectJournal, selectStandings, selectTransmissionLog, selectTransmissionReplay, selectSupplies, selectTrade, selectWorkshop, type ContractView, type FleetShipView } from '../application/selectors.ts';
 import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
 import { courseWaypoint, selectReachMap, selectSectorMap, selectSystemMap, type Course } from '../application/navigation.ts';
 import { el, h } from './dom.ts';
@@ -37,7 +37,7 @@ const maker = (id: string): string => id.split('-').map((w) => w.charAt(0).toUpp
 
 type MapTab = 'sector' | 'system' | 'reach';
 type StationTab = 'trade' | 'workshop' | 'hangar' | 'contracts';
-type Open = { kind: 'map'; tab: MapTab; sector: string; selected: string | null } | { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: StationTab } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean; standing?: boolean; codex?: boolean; sound?: boolean; journal?: boolean };
+type Open = { kind: 'map'; tab: MapTab; sector: string; selected: string | null } | { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: StationTab } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean; standing?: boolean; codex?: boolean; sound?: boolean; journal?: boolean; transmission?: string };
 
 /**
  * Modal DOM panels. Every button dispatches a real command through the Game
@@ -56,6 +56,8 @@ export class Panels {
   private hangarFilter: HullRole | 'all' = 'all';
   /** Drawing that needs the panel laid out (map canvases); runs right after the panel is attached. */
   private afterRender: (() => void) | null = null;
+  /** Where the journal was scrolled when a transmission was opened from it, to return there. */
+  private journalScroll = 0;
 
   private readonly nav: NavActions;
 
@@ -127,6 +129,11 @@ export class Panels {
       this.sync();
       return true;
     }
+    if (this.open.kind === 'menu' && this.open.journal && this.open.transmission !== undefined) {
+      // A replayed transmission is a page of the journal: back returns to the journal.
+      this.showTransmission(null);
+      return true;
+    }
     if (this.open.kind === 'menu') {
       this.open = { kind: 'none' };
       this.menu.onClose();
@@ -149,7 +156,7 @@ export class Panels {
     document.body.dataset['panel'] = this.open.kind;
     if (this.open.kind === 'station') this.root.append(this.station(this.open.tab));
     else if (this.open.kind === 'dialogue') this.root.append(this.dialogue());
-    else if (this.open.kind === 'menu') this.root.append(this.open.journal ? this.journalSheet() : this.open.standing ? this.standingSheet() : this.open.codex ? this.codexSheet() : this.open.sound ? this.soundSheet() : this.menuSheet(this.open.confirmNew));
+    else if (this.open.kind === 'menu') this.root.append(this.open.journal ? (this.open.transmission !== undefined ? this.transmissionSheet(this.open.transmission) : this.journalSheet()) : this.open.standing ? this.standingSheet() : this.open.codex ? this.codexSheet() : this.open.sound ? this.soundSheet() : this.menuSheet(this.open.confirmNew));
     else if (this.open.kind === 'colony') this.root.append(this.colony());
     else if (this.open.kind === 'map') this.root.append(this.map(this.open));
     const body = this.root.querySelector('.body');
@@ -768,7 +775,46 @@ export class Panels {
       for (const c of view.completed) done.append(h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', { class: 'good' }, `${c.code} ${c.title} · done`), h('div', { class: 'sub' }, c.reward))));
       body.append(h('div', { class: 'role-head' }, 'COMPLETED'), done);
     }
+    const heard = selectTransmissionLog(game.content, game.state);
+    if (heard.length > 0) {
+      const log = h('div', { class: 'offers' });
+      for (const t of heard) {
+        log.append(
+          h(
+            'div',
+            { class: 'row', 'data-transmission-log': t.id },
+            h('div', { class: 'grow' }, h('div', {}, t.speaker), h('div', { class: 'sub' }, t.firstLine)),
+            h('button', { type: 'button', 'data-replay': t.id, 'aria-label': `Read the transmission from ${t.speaker} again`, click: () => this.showTransmission(t.id) }, 'Read'),
+          ),
+        );
+      }
+      body.append(h('div', { class: 'role-head' }, 'TRANSMISSIONS'), log);
+    }
     return h('section', { class: 'sheet', 'aria-label': 'Journal' }, h('header', {}, h('h2', {}, 'Journal'), h('button', { type: 'button', id: 'btn-journal-back', click: () => this.openMenu() }, 'Back')), body);
+  }
+
+  /** Open a heard transmission from the journal at its first line, or (null) return to the journal where it was left. */
+  private showTransmission(id: string | null): void {
+    const body = this.root.querySelector('.body');
+    if (id !== null && body) this.journalScroll = body.scrollTop;
+    this.open = id === null ? { kind: 'menu', confirmNew: false, journal: true } : { kind: 'menu', confirmNew: false, journal: true, transmission: id };
+    this.render();
+    const next = this.root.querySelector('.body');
+    if (next) next.scrollTop = id === null ? this.journalScroll : 0;
+  }
+
+  /** A heard transmission, read again (masterplan §06.1 Dialogue: replay). Text only: no choices, so nothing is paid or changed. */
+  private transmissionSheet(id: string): HTMLElement {
+    const { game } = this;
+    const view = selectTransmissionReplay(game.content, game.state, id);
+    const backButton = h('button', { type: 'button', id: 'btn-transmission-back', click: () => this.showTransmission(null) }, 'Back');
+    if (view === null) return h('section', { class: 'sheet', 'aria-label': 'Transmission' }, h('header', {}, h('h2', {}, 'Transmission'), backButton), h('div', { class: 'body' }, h('p', { class: 'note' }, 'Not heard yet.')));
+    const body = h('div', { class: 'body' }, h('p', { class: 'note' }, 'Recorded transmission. Reading it again changes nothing.'));
+    for (const line of view.lines) {
+      body.append(h('div', { class: 'speaker replay-line' }, h('p', { class: 'speech' }, h('span', { class: 'sub' }, `${line.speaker}: `), line.text)));
+      if (line.reply !== null) body.append(h('p', { class: 'sub replay-reply' }, `You: ${line.reply}`));
+    }
+    return h('section', { class: 'sheet', 'aria-label': `Transmission from ${view.speaker}` }, h('header', {}, h('h2', {}, `Transmission: ${view.speaker}`), backButton), body);
   }
 
   /** Separate sliders for music, effects, ambience and dialogue chirps, and mute (masterplan §11). */
