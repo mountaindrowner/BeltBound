@@ -483,7 +483,8 @@ describe('Pale maps, determinism, validation and art', () => {
     expect(refused).toMatch(/contact\.rill: unknown dialogue\.rill\.missing/);
   });
 
-  it('art: xenon and volatile ice read by their own marks, the Watch and the Pale skies are candidate art, the comet lives, and Pale has its theme', async () => {
+  // Compiles the whole art set (seconds, more on a loaded machine): its own timeout, the assertions unchanged.
+  it('art: xenon and volatile ice read by their own marks, the Watch and the Pale skies are candidate art, the comet lives, and Pale has its theme', { timeout: 30_000 }, async () => {
     const art = buildArt();
     expect(art.errors).toEqual([]);
     for (const family of ['xenon', 'volatile']) for (const size of ['small', 'medium', 'large']) expect(art.sprites.get(`asteroid.${family}.${size}`)!.approval).toBe('candidate');

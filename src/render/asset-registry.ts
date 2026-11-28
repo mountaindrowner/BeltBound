@@ -25,6 +25,8 @@ export interface RegistrySprite {
   readonly manufacturer?: string;
   readonly species?: string;
   readonly description?: string;
+  /** Set when the pixels are a cleaned PixelLab candidate (bespoke creatures; see art/provenance/<id>.md) rather than a recipe. */
+  readonly source?: 'pixellab';
   readonly approval: 'candidate' | 'approved';
   readonly hash: string;
 }

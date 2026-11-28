@@ -1,0 +1,52 @@
+{
+  "asset": "hazard.band-warning",
+  "date": "2026-11-28T18:59:36.265650+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a warning that a wall of fast comet ice is coming: a rising crackling hiss of ice crystals with two short cold sci-fi warning tones",
+    "seconds": 1.4,
+    "name": "BELTBORN hazard.band-warning"
+  },
+  "note": "M5-ART-03 sub-batch S1: comet hazards and xenon",
+  "takeIndex": 1,
+  "takesInCall": 1,
+  "backgroundJobId": "84b3debc-a1b0-4908-a485-4583500b2936",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1.0,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "84b3debc-a1b0-4908-a485-4583500b2936",
+    "status": "processing",
+    "sound_effect": {
+      "id": "d1bc3082-b142-4cee-ac06-5c56d7191969",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN hazard.band-warning",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "a warning that a wall of fast comet ice is coming: a rising crackling hiss of ice crystals with two short cold sci-fi warning tones",
+      "seconds": 1.4,
+      "created_at": "2026-11-28T18:59:26.806107+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00378
+  },
+  "result": {
+    "id": "d1bc3082-b142-4cee-ac06-5c56d7191969",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN hazard.band-warning",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/a7b603a5-86a5-4266-975a-8969963d24d7/beltborn-hazard-band-warning.wav",
+    "duration_ms": 1393,
+    "prompt": "a warning that a wall of fast comet ice is coming: a rising crackling hiss of ice crystals with two short cold sci-fi warning tones",
+    "seconds": 1.4,
+    "created_at": "2026-11-28T18:59:26.806107+00:00"
+  },
+  "file": "1.wav",
+  "balanceBefore": 6891.70000000001,
+  "balanceAfter": 6890.70000000001,
+  "batch": "M5-ART-03",
+  "approval": "candidate"
+}

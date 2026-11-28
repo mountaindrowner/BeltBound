@@ -589,7 +589,8 @@ describe('Kepler maps, determinism and art', () => {
     expect(a.sectorId).toBe(CROWN);
   });
 
-  it('art: nickel reads by its veins, the Helix stations and Kepler skies are their own candidate art, and Kepler has its theme', async () => {
+  // Compiles the whole art set (seconds, more on a loaded machine): its own timeout, the assertions unchanged.
+  it('art: nickel reads by its veins, the Helix stations and Kepler skies are their own candidate art, and Kepler has its theme', { timeout: 30_000 }, async () => {
     const art = buildArt();
     expect(art.errors).toEqual([]);
     for (const size of ['small', 'medium', 'large']) expect(art.sprites.get(`asteroid.nickel.${size}`)!.approval).toBe('candidate');

@@ -200,6 +200,7 @@ export function buildArt(): ArtBuild {
   for (const spec of asteroidFile.asteroids) {
     add({ id: spec.id, raster: generateAsteroid(spec, palette), pivot: [spec.size / 2, spec.size / 2], anchors: [] }, asteroidFile.approval);
   }
+  const pixellabSprites = addBespokeCreatures(errors, sprites);
 
   // Style gates that apply to every atlas sprite.
   const allowed = palette.allColours();
@@ -230,6 +231,7 @@ export function buildArt(): ArtBuild {
       anchors: s.anchors,
       ...(s.collisionRadius !== undefined ? { collisionRadius: s.collisionRadius } : {}),
       ...(hullMeta ? { hull: hullMeta.id, exhaustFx: hullMeta.exhaustFx ?? 'fx.exhaust.small', ...(hullMeta.manufacturer ? { manufacturer: hullMeta.manufacturer } : {}), ...(hullMeta.species ? { species: hullMeta.species } : {}), description: hullMeta.description } : {}),
+      ...(pixellabSprites.has(id) ? { source: 'pixellab' as const } : {}),
       approval: s.approval,
       hash: hashes[id],
     };
@@ -327,6 +329,8 @@ function compileBespoke(errors: string[], images: Map<string, Raster>, hashes: R
   }
   for (const f of files) {
     const id = f.slice(0, -'.png'.length);
+    // Creatures are atlas sprites (addBespokeCreatures), not standalone images.
+    if (id.startsWith('creature.')) continue;
     const kind = id.startsWith('portrait.') ? BESPOKE_KINDS.portrait : id.startsWith('scene.') ? BESPOKE_KINDS.scene : null;
     if (!kind || !kind.pattern.test(id)) {
       errors.push(`art/pixellab/clean/${f}: not a portrait.<species>.<name>.<expression> or scene.<group>.<name> id`);
@@ -352,6 +356,58 @@ function compileBespoke(errors: string[], images: Map<string, Raster>, hashes: R
     (kind === BESPOKE_KINDS.portrait ? portraits : scenes)[id] = entry;
   }
   return { portraits, scenes };
+}
+
+/** Bespoke creature sprites (M5-ART-03): `creature.<name>` or `creature.<name>.<state>`, 32-192 px (masterplan §07.2), at most 32 colours. */
+const CREATURE = { pattern: /^creature\.[a-z0-9-]+(\.[a-z0-9-]+)?$/, min: 32, max: 192, maxColours: 32 } as const;
+
+/**
+ * Add cleaned PixelLab creature sprites (art/pixellab/clean/creature.*.png) to the atlas, after the same
+ * gates as other bespoke images (hard alpha, a transparent background, a colour budget, a PixelLab
+ * provenance record); the atlas gate then checks every colour against the palette. The pivot is the
+ * image centre (pixel edge). A sprite already built from a recipe or generator under the same id (a
+ * procedural placeholder) is replaced: its anchors and collision radius are kept, its pixels and size
+ * become the bespoke image's. Pixels are copied as they are. Without creature files nothing changes.
+ * Returns the ids that came from PixelLab.
+ */
+function addBespokeCreatures(errors: string[], sprites: Map<string, CompiledSprite & { approval: 'candidate' | 'approved' }>): Set<string> {
+  const ids = new Set<string>();
+  let files: string[];
+  try {
+    files = readdirSync(PIXELLAB_CLEAN).filter((f) => f.startsWith('creature.') && f.endsWith('.png')).sort();
+  } catch {
+    return ids;
+  }
+  for (const f of files) {
+    const id = f.slice(0, -'.png'.length);
+    const where = `art/pixellab/clean/${f}`;
+    if (!CREATURE.pattern.test(id)) {
+      errors.push(`${where}: not a creature.<name> or creature.<name>.<state> id`);
+      continue;
+    }
+    const raster = Raster.fromPng(readFileSync(join(PIXELLAB_CLEAN, f)));
+    if ([raster.width, raster.height].some((d) => d < CREATURE.min || d > CREATURE.max)) errors.push(`${where}: ${raster.width}x${raster.height}, creatures are ${CREATURE.min}-${CREATURE.max} px`);
+    if (raster.hasPartialAlpha()) errors.push(`${where}: partial alpha is not allowed`);
+    let clear = 0;
+    for (let i = 3; i < raster.data.length; i += 4) if (raster.data[i] === 0) clear++;
+    if (clear === 0) errors.push(`${where}: no transparent background`);
+    const colours = raster.colours().size;
+    if (colours > CREATURE.maxColours) errors.push(`${where}: ${colours} colours (at most ${CREATURE.maxColours})`);
+    const provenance = bespokeProvenance(id);
+    if (!provenance) errors.push(`${id}: no provenance record art/provenance/${id}.md with "- Tool:" and "- Approval:" lines`);
+    else if (!/pixellab/i.test(provenance.tool)) errors.push(`${id}: art/pixellab/clean holds PixelLab output only (provenance says ${provenance.tool})`);
+    const placeholder = sprites.get(id);
+    sprites.set(id, {
+      id,
+      raster,
+      pivot: [raster.width / 2, raster.height / 2],
+      anchors: placeholder?.anchors ?? [],
+      ...(placeholder?.collisionRadius !== undefined ? { collisionRadius: placeholder.collisionRadius } : {}),
+      approval: provenance?.approval ?? 'candidate',
+    });
+    ids.add(id);
+  }
+  return ids;
 }
 
 export const EXPECTED_HASHES_PATH = join(ART_ROOT, 'recipes/expected-hashes.json');

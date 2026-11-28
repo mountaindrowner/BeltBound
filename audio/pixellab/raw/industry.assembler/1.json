@@ -1,0 +1,52 @@
+{
+  "asset": "industry.assembler",
+  "date": "2026-11-28T19:01:38.913751+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a factory assembler machine in a space station: robotic arms whirring, a quick rivet gun burst and a clamp locking",
+    "seconds": 1.4,
+    "name": "BELTBORN industry.assembler"
+  },
+  "note": "M5-ART-03 sub-batch S2: assembler, shipyard and expedition",
+  "takeIndex": 1,
+  "takesInCall": 1,
+  "backgroundJobId": "917e592d-abb2-4429-8017-cbf1d24a4491",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1.0,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "917e592d-abb2-4429-8017-cbf1d24a4491",
+    "status": "processing",
+    "sound_effect": {
+      "id": "edcb6b5e-6f24-4444-983e-ddaf77c4ce87",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN industry.assembler",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "a factory assembler machine in a space station: robotic arms whirring, a quick rivet gun burst and a clamp locking",
+      "seconds": 1.4,
+      "created_at": "2026-11-28T19:01:29.390898+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00378
+  },
+  "result": {
+    "id": "edcb6b5e-6f24-4444-983e-ddaf77c4ce87",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN industry.assembler",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/656f1960-cc0a-443e-aef8-8149df9abbb8/beltborn-industry-assembler.wav",
+    "duration_ms": 1393,
+    "prompt": "a factory assembler machine in a space station: robotic arms whirring, a quick rivet gun burst and a clamp locking",
+    "seconds": 1.4,
+    "created_at": "2026-11-28T19:01:29.390898+00:00"
+  },
+  "file": "1.wav",
+  "balanceBefore": 6883.70000000001,
+  "balanceAfter": 6882.70000000001,
+  "batch": "M5-ART-03",
+  "approval": "candidate"
+}

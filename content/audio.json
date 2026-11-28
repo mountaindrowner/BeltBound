@@ -2549,6 +2549,554 @@
           "gain": 0.4
         }
       ]
+    },
+    {
+      "id": "hazard.band-warning",
+      "group": "effects",
+      "gain": 0.4,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0,
+          "attack": 0.3,
+          "hold": 0.5,
+          "release": 0.15,
+          "gain": 0.45,
+          "filter": {
+            "type": "bandpass",
+            "from": 2000,
+            "to": 6000,
+            "q": 3
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 660,
+          "to": 660,
+          "start": 0,
+          "attack": 0.005,
+          "hold": 0.1,
+          "release": 0.04,
+          "gain": 0.35,
+          "filter": {
+            "type": "lowpass",
+            "from": 2400,
+            "to": 2400,
+            "q": 1
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 660,
+          "to": 660,
+          "start": 0.3,
+          "attack": 0.005,
+          "hold": 0.1,
+          "release": 0.04,
+          "gain": 0.35,
+          "filter": {
+            "type": "lowpass",
+            "from": 2400,
+            "to": 2400,
+            "q": 1
+          }
+        }
+      ],
+      "sample": {
+        "file": "hazard.band-warning.mp3",
+        "gain": 0.551
+      }
+    },
+    {
+      "id": "hazard.band-hit",
+      "group": "effects",
+      "gain": 0.4,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0,
+          "attack": 0.001,
+          "hold": 0.02,
+          "release": 0.15,
+          "gain": 0.6,
+          "filter": {
+            "type": "highpass",
+            "from": 4000,
+            "to": 2500,
+            "q": 1
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "brown",
+          "start": 0,
+          "attack": 0.001,
+          "hold": 0.02,
+          "release": 0.12,
+          "gain": 0.7,
+          "filter": {
+            "type": "lowpass",
+            "from": 600,
+            "to": 200,
+            "q": 1
+          }
+        },
+        {
+          "kind": "clicks",
+          "count": 5,
+          "interval": 0.03,
+          "freq": 5000,
+          "start": 0,
+          "gain": 0.4
+        }
+      ],
+      "sample": {
+        "file": "hazard.band-hit.mp3",
+        "gain": 0.487
+      }
+    },
+    {
+      "id": "mining.xenon",
+      "group": "effects",
+      "gain": 0.3,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0,
+          "attack": 0.005,
+          "hold": 0.1,
+          "release": 0.2,
+          "gain": 0.5,
+          "filter": {
+            "type": "bandpass",
+            "from": 3000,
+            "to": 1200,
+            "q": 2
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "from": 1568,
+          "to": 2093,
+          "start": 0.18,
+          "attack": 0.005,
+          "hold": 0.05,
+          "release": 0.3,
+          "gain": 0.4
+        }
+      ],
+      "sample": {
+        "file": "mining.xenon.mp3",
+        "gain": 0.177
+      }
+    },
+    {
+      "id": "industry.assembler",
+      "group": "effects",
+      "gain": 0.35,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 220,
+          "to": 180,
+          "start": 0,
+          "attack": 0.01,
+          "hold": 0.2,
+          "release": 0.05,
+          "gain": 0.3,
+          "filter": {
+            "type": "lowpass",
+            "from": 900,
+            "to": 600,
+            "q": 1
+          }
+        },
+        {
+          "kind": "clicks",
+          "count": 6,
+          "interval": 0.04,
+          "freq": 2500,
+          "start": 0.25,
+          "gain": 0.5
+        },
+        {
+          "kind": "noise",
+          "color": "brown",
+          "start": 0.55,
+          "attack": 0.002,
+          "hold": 0.03,
+          "release": 0.1,
+          "gain": 0.7,
+          "filter": {
+            "type": "lowpass",
+            "from": 1200,
+            "to": 300,
+            "q": 1
+          }
+        }
+      ],
+      "sample": {
+        "file": "industry.assembler.mp3",
+        "gain": 0.299
+      }
+    },
+    {
+      "id": "industry.shipyard",
+      "group": "effects",
+      "gain": 0.45,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "from": 70,
+          "to": 55,
+          "start": 0,
+          "attack": 0.05,
+          "hold": 0.45,
+          "release": 0.1,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "from": 400,
+            "to": 300,
+            "q": 1
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "brown",
+          "start": 0.6,
+          "attack": 0.002,
+          "hold": 0.05,
+          "release": 0.4,
+          "gain": 0.9,
+          "filter": {
+            "type": "lowpass",
+            "from": 1500,
+            "to": 250,
+            "q": 1
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 300,
+          "to": 280,
+          "start": 0.6,
+          "attack": 0.002,
+          "hold": 0.05,
+          "release": 0.5,
+          "gain": 0.35
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0.75,
+          "attack": 0.05,
+          "hold": 0.2,
+          "release": 0.2,
+          "gain": 0.25,
+          "filter": {
+            "type": "highpass",
+            "from": 3000,
+            "to": 2000,
+            "q": 1
+          }
+        }
+      ],
+      "sample": {
+        "file": "industry.shipyard.mp3",
+        "gain": 0.308
+      }
+    },
+    {
+      "id": "industry.hull-complete",
+      "group": "effects",
+      "gain": 0.45,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0,
+          "attack": 0.01,
+          "hold": 0.15,
+          "release": 0.2,
+          "gain": 0.35,
+          "filter": {
+            "type": "highpass",
+            "from": 2500,
+            "to": 1500,
+            "q": 1
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 262,
+          "to": 523,
+          "start": 0.2,
+          "attack": 0.05,
+          "hold": 0.4,
+          "release": 0.4,
+          "gain": 0.45
+        },
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "from": 392,
+          "to": 784,
+          "start": 0.3,
+          "attack": 0.05,
+          "hold": 0.4,
+          "release": 0.5,
+          "gain": 0.35
+        }
+      ],
+      "sample": {
+        "file": "industry.hull-complete.mp3",
+        "gain": 0.518
+      }
+    },
+    {
+      "id": "creature.maw-roar",
+      "group": "effects",
+      "gain": 0.5,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "from": 90,
+          "to": 60,
+          "start": 0,
+          "attack": 0.1,
+          "hold": 0.8,
+          "release": 0.5,
+          "gain": 0.6,
+          "filter": {
+            "type": "lowpass",
+            "from": 500,
+            "to": 300,
+            "q": 2
+          },
+          "vibrato": {
+            "rate": 6,
+            "depth": 0.05
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "brown",
+          "start": 0,
+          "attack": 0.2,
+          "hold": 0.6,
+          "release": 0.4,
+          "gain": 0.6,
+          "filter": {
+            "type": "lowpass",
+            "from": 800,
+            "to": 300,
+            "q": 1
+          }
+        },
+        {
+          "kind": "clicks",
+          "count": 8,
+          "interval": 0.08,
+          "freq": 3000,
+          "start": 0.2,
+          "gain": 0.3
+        }
+      ],
+      "sample": {
+        "file": "creature.maw-roar.mp3",
+        "gain": 0.359
+      }
+    },
+    {
+      "id": "creature.maw-swallow",
+      "group": "effects",
+      "gain": 0.5,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "brown",
+          "start": 0,
+          "attack": 0.1,
+          "hold": 0.5,
+          "release": 0.3,
+          "gain": 0.8,
+          "filter": {
+            "type": "lowpass",
+            "from": 1500,
+            "to": 200,
+            "q": 1
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "from": 120,
+          "to": 50,
+          "start": 0.7,
+          "attack": 0.005,
+          "hold": 0.05,
+          "release": 0.3,
+          "gain": 0.7
+        }
+      ],
+      "sample": {
+        "file": "creature.maw-swallow.mp3",
+        "gain": 0.369
+      }
+    },
+    {
+      "id": "creature.maw-hit",
+      "group": "effects",
+      "gain": 0.4,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0,
+          "attack": 0.001,
+          "hold": 0.02,
+          "release": 0.1,
+          "gain": 0.5,
+          "filter": {
+            "type": "highpass",
+            "from": 3000,
+            "to": 2000,
+            "q": 1
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 110,
+          "to": 70,
+          "start": 0,
+          "attack": 0.002,
+          "hold": 0.05,
+          "release": 0.25,
+          "gain": 0.6
+        }
+      ],
+      "sample": {
+        "file": "creature.maw-hit.mp3",
+        "gain": 0.183
+      }
+    },
+    {
+      "id": "creature.maw-crack",
+      "group": "effects",
+      "gain": 0.5,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0,
+          "attack": 0.001,
+          "hold": 0.05,
+          "release": 0.4,
+          "gain": 0.6,
+          "filter": {
+            "type": "bandpass",
+            "from": 4000,
+            "to": 1500,
+            "q": 2
+          }
+        },
+        {
+          "kind": "clicks",
+          "count": 10,
+          "interval": 0.04,
+          "freq": 4000,
+          "start": 0.1,
+          "gain": 0.4
+        },
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "from": 80,
+          "to": 55,
+          "start": 0.1,
+          "attack": 0.02,
+          "hold": 0.4,
+          "release": 0.5,
+          "gain": 0.45,
+          "filter": {
+            "type": "lowpass",
+            "from": 400,
+            "to": 300,
+            "q": 1
+          }
+        }
+      ],
+      "sample": {
+        "file": "creature.maw-crack.mp3",
+        "gain": 0.612
+      }
+    },
+    {
+      "id": "expedition.launch",
+      "group": "effects",
+      "gain": 0.45,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 1320,
+          "to": 1320,
+          "start": 0,
+          "attack": 0.002,
+          "hold": 0.06,
+          "release": 0.02,
+          "gain": 0.25
+        },
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "from": 80,
+          "to": 220,
+          "start": 0.1,
+          "attack": 0.3,
+          "hold": 0.5,
+          "release": 0.4,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "from": 300,
+            "to": 1500,
+            "q": 1
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "brown",
+          "start": 0.2,
+          "attack": 0.4,
+          "hold": 0.4,
+          "release": 0.5,
+          "gain": 0.6,
+          "filter": {
+            "type": "lowpass",
+            "from": 900,
+            "to": 400,
+            "q": 1
+          }
+        }
+      ],
+      "sample": {
+        "file": "expedition.launch.mp3",
+        "gain": 0.401
+      }
     }
   ],
   "loops": [
@@ -2817,7 +3365,13 @@
             "q": 2
           }
         }
-      ]
+      ],
+      "sample": {
+        "file": "loop.mining.xenon.mp3",
+        "gain": 0.159,
+        "loopStart": 0.25,
+        "loopEnd": 2.45
+      }
     },
     {
       "id": "loop.vent",
@@ -3287,7 +3841,27 @@
         "snare": "................",
         "hat": "....x.......x..x"
       },
-      "clicks": null
+      "clicks": null,
+      "samples": {
+        "calm": {
+          "file": "music.pale-procession.calm.mp3",
+          "gain": 1.184,
+          "loopStart": 0.5,
+          "loopEnd": 82.1071
+        },
+        "tension": {
+          "file": "music.pale-procession.tension.mp3",
+          "gain": 1.168,
+          "loopStart": 0.5,
+          "loopEnd": 71.5327
+        },
+        "combat": {
+          "file": "music.pale-procession.combat.mp3",
+          "gain": 1.303,
+          "loopStart": 0.5,
+          "loopEnd": 97.1746
+        }
+      }
     },
     {
       "id": "music.beltborn-title",

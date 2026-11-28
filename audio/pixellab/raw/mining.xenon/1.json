@@ -1,0 +1,52 @@
+{
+  "asset": "mining.xenon",
+  "date": "2026-11-28T19:00:15.117584+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a pocket of pressurised noble gas captured into a canister: a short bright hiss sucked into a valve and a soft glassy chime",
+    "seconds": 0.8,
+    "name": "BELTBORN mining.xenon"
+  },
+  "note": "M5-ART-03 sub-batch S1: comet hazards and xenon",
+  "takeIndex": 1,
+  "takesInCall": 1,
+  "backgroundJobId": "eb0a3700-c997-4e7e-be1b-66b6f86475ba",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1.0,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "eb0a3700-c997-4e7e-be1b-66b6f86475ba",
+    "status": "processing",
+    "sound_effect": {
+      "id": "ef6e4e3e-84d9-4bfb-85b7-1e5745c0571a",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN mining.xenon",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "a pocket of pressurised noble gas captured into a canister: a short bright hiss sucked into a valve and a soft glassy chime",
+      "seconds": 0.8,
+      "created_at": "2026-11-28T19:00:05.801523+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00216
+  },
+  "result": {
+    "id": "ef6e4e3e-84d9-4bfb-85b7-1e5745c0571a",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN mining.xenon",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/aedd9e8a-4f06-4c53-9fb6-73922b9188e4/beltborn-mining-xenon.wav",
+    "duration_ms": 836,
+    "prompt": "a pocket of pressurised noble gas captured into a canister: a short bright hiss sucked into a valve and a soft glassy chime",
+    "seconds": 0.8,
+    "created_at": "2026-11-28T19:00:05.801523+00:00"
+  },
+  "file": "1.wav",
+  "balanceBefore": 6887.70000000001,
+  "balanceAfter": 6886.70000000001,
+  "batch": "M5-ART-03",
+  "approval": "candidate"
+}

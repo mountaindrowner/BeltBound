@@ -1,0 +1,104 @@
+{
+  "asset": "creature.comet-maw",
+  "date": "2026-11-28T18:47:57.202049+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original top-down deep-space creature sprite, facing north, ...<743 chars>",
+    "image_size": {
+      "width": 160,
+      "height": 160
+    },
+    "no_background": true,
+    "target_palette": {
+      "colors": [
+        "#080D19",
+        "#152137",
+        "#253651",
+        "#435A73",
+        "#1E3A4C",
+        "#3A6A82",
+        "#6BA3B8",
+        "#A9D6E0",
+        "#E6F8FA",
+        "#12383E",
+        "#235F67",
+        "#398B89",
+        "#74C5B3",
+        "#C2F1DA",
+        "#1E5A7A",
+        "#3FA3C9",
+        "#9EE6F5",
+        "#F2FFFF",
+        "#352B54",
+        "#59458A",
+        "#8770C1",
+        "#BBA5E5",
+        "#F1D9FF",
+        "#4A3F66",
+        "#7C6B98",
+        "#B29CC4",
+        "#E0CBE2",
+        "#FFF1F4",
+        "#26313E",
+        "#47596B",
+        "#70889A",
+        "#A7BBC4",
+        "#D7E0DE"
+      ],
+      "name": "BELTBORN Pale comet (game palette ramps)",
+      "max_colors": 24
+    },
+    "style_image": {
+      "image": {
+        "file": "/tmp/claude-0/-home-user-BeltBound/0c1efa1a-9595-5dc0-aa9e-9c1755a5316c/scratchpad/m5art03/ref/hull.helix.leviathan.png"
+      },
+      "size": {
+        "width": 96,
+        "height": 150
+      },
+      "usage_description": "art style only: pixel density, dark outline, flat shading and detail level of this game's sprites; not the subject"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    }
+  },
+  "note": "M5-ART-03 pilot: Comet Maw base, generate-image-v2 160x160, game palette colours (33) max 24, style image hull.helix.leviathan (compiled candidate sprite)",
+  "candidateIndex": 1,
+  "candidatesInCall": 4,
+  "responseField": "images",
+  "backgroundJobId": "1afb210c-f27b-47a4-8474-7598ef32b10f",
+  "usage": {
+    "type": "generations",
+    "generations": 15.0
+  },
+  "generationsChargedForCall": 15.0,
+  "responseMeta": {
+    "seed": 406544595,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 15
+    },
+    "generation_id": "7d77a148-780c-485c-8b2d-920e976a3934",
+    "usage_cost_usd": 0.11593970274925232,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-11-28T18:46:16.45007+00:00",
+    "original_image_n_colors": 19710,
+    "quantized_image_n_colors": 16
+  },
+  "balanceBefore": 6948.70000000001,
+  "balanceAfter": 6923.70000000001,
+  "batch": "M5-ART-03",
+  "approval": "candidate",
+  "file": "2.png"
+}

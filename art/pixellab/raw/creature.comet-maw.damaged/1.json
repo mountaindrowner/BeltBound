@@ -1,0 +1,58 @@
+{
+  "asset": "creature.comet-maw.damaged",
+  "date": "2026-11-28T19:06:16.583875+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/edit-images-v2",
+  "request": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-ab6ce3e8601b963be/art/pixellab/clean/creature.comet-maw.png"
+        },
+        "width": 160,
+        "height": 160
+      }
+    ],
+    "image_size": {
+      "width": 160,
+      "height": 160
+    },
+    "description": "Break several of the creature's ice armour plates: jagged cracks, missing plates exposing a darker violet inner body with glowing cyan seams; keep the silhouette, pose, colours, outline, size and position the same.",
+    "no_background": true
+  },
+  "note": "M5-ART-03 sub-batch C2: Comet Maw state, edit_with_text on the cleaned base (art/pixellab/clean/creature.comet-maw.png = raw creature.comet-maw/4.png)",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "responseField": "images",
+  "duplicateOf": "quantized_images was byte-identical to images; stored once",
+  "backgroundJobId": "e4bcc712-daca-4c0c-82cd-bf71528f0ab9",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "generationsChargedForCall": 10.0,
+  "responseMeta": {
+    "seed": 493100132,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "0c2e1568-1baf-438e-8d2e-17296702aa11",
+    "usage_cost_usd": 0.08037007837825351,
+    "billing_charged": true,
+    "generation_mode": "edit_images",
+    "generation_started_at": "2026-11-28T19:05:24.847636+00:00",
+    "original_image_n_colors": 3949,
+    "quantized_image_n_colors": 72
+  },
+  "balanceBefore": 6857.70000000001,
+  "balanceAfter": 6847.70000000001,
+  "batch": "M5-ART-03",
+  "approval": "candidate",
+  "file": "1.png"
+}
