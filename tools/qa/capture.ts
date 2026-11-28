@@ -118,7 +118,8 @@ class Player {
   async flyTo(wx: number, wy: number, distance: number, retries = 2): Promise<void> {
     // Already there: touching the stick for an instant would read as a tap on empty space and clear the target.
     const at = await this.state();
-    if (Math.hypot(wx - at.ship.x, wy - at.ship.y) <= distance && Math.hypot(at.ship.vx, at.ship.vy) === 0) return;
+    const atSpeed = Math.hypot(at.ship.vx, at.ship.vy);
+    if (Math.hypot(wx - at.ship.x, wy - at.ship.y) - distance < (atSpeed * atSpeed) / (2 * 200) + 12) return;
     const id = this.nextId++;
     await this.touch('touchStart', [{ ...STICK, id }]);
     let arrived = false;
