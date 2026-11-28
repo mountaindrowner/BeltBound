@@ -248,6 +248,9 @@ export type GameEvent =
   | { readonly type: 'ContractDeclined'; readonly contract: string }
   | { readonly type: 'ContractCompleted'; readonly contract: string; readonly credits: number; readonly faction: string; readonly reputation: number }
   | { readonly type: 'ContractAbandoned'; readonly contract: string; readonly faction: string; readonly reputation: number }
+  | { readonly type: 'ReputationChanged'; readonly faction: string; readonly delta: number; readonly standing: number }
+  | { readonly type: 'ReputationBandChanged'; readonly faction: string; readonly from: 'hostile' | 'restricted' | 'neutral' | 'trusted' | 'allied'; readonly to: 'hostile' | 'restricted' | 'neutral' | 'trusted' | 'allied' }
+  | { readonly type: 'AmendsMade'; readonly faction: string; readonly credits: number }
   | { readonly type: 'ShipSold'; readonly ship: string; readonly hull: string; readonly credits: number; readonly modulesReturned: number }
   | { readonly type: 'HullBought'; readonly ship: string; readonly hull: string; readonly credits: number }
   | { readonly type: 'ShipSwitched'; readonly from: string; readonly to: string; readonly hull: string }

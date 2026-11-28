@@ -1,6 +1,7 @@
 import { SIM_HZ } from './clock.ts';
 import type { Content, ContractTemplateDef, Range, StationDef } from './content-types.ts';
 import { SeededRandom } from './random.ts';
+import { boardBonus } from './reputation.ts';
 import type { ContractBoardState, ContractState, ContractTerms, GameEvent, GameState } from './state.ts';
 
 /**
@@ -79,10 +80,11 @@ function makeTerms(content: Content, state: GameState, station: StationDef, temp
 /** Fill a board up to its size with fresh offers, drawing serials in order. */
 function fill(content: Content, state: GameState, station: StationDef, offers: readonly ContractState[], serial: number): { offers: ContractState[]; serial: number } {
   const board = station.contracts!;
+  const size = board.size + boardBonus(state, station);
   const out = [...offers];
   let next = serial;
   // A bounded number of draws, so a board with nothing to offer cannot loop.
-  for (let tries = 0; out.length < board.size && tries < board.size * 6; tries++) {
+  for (let tries = 0; out.length < size && tries < size * 6; tries++) {
     const n = next++;
     const rng = new SeededRandom(hash(`${station.id}#${n}`));
     const template = content.contractTemplates.get(board.templates[rng.nextInt(board.templates.length)]!)!;

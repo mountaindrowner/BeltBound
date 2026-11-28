@@ -647,6 +647,38 @@ try {
     await fresh.close();
   }
 
+  // ---------- Standing: a hostile Union, restitution, the standing sheet ----------
+  {
+    const hostile = { ...preparedDockedSave(4000), reputation: { 'faction.belt-union': -70, 'faction.red-wake': -40, 'faction.klykk-mutual': 5 } };
+    const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+    const first = await open(fresh, '?e2e=1');
+    await injectSave(first.page, encodeSave(hostile, 1000, Date.now()));
+    await first.page.close();
+    const { page, player, errors } = await open(fresh, '?e2e=1');
+    await page.waitForSelector('#tab-contracts');
+    await page.locator('#tab-workshop').tap();
+    check(((await page.locator('#price-note').textContent()) ?? '') === 'Belt Union: Hostile · prices +25%', 'the Workshop should say why prices are up');
+    await page.locator('#tab-contracts').tap();
+    check(await page.locator('button[data-accept]').first().isDisabled(), 'a hostile Union should refuse work');
+    await player.shot('37-hostile-union.png');
+    await page.locator('#btn-amends').tap();
+    await page.waitForFunction(() => (window as unknown as { beltbornState: () => { reputation: Record<string, number> } }).beltbornState().reputation['faction.belt-union'] === -24, undefined, { timeout: 3000 });
+    const paid = await player.state();
+    check(paid.credits === 4000 - 46 * 40, `restitution should cost exactly 1,840 Cr (credits ${paid.credits})`);
+    check(!(await page.locator('button[data-accept]').first().isDisabled()), 'work should be offered again after amends');
+    await page.locator('#btn-undock').tap();
+    await page.waitForSelector('#panel', { state: 'hidden' });
+    await page.locator('#btn-pause').tap();
+    await page.locator('#btn-standing').tap();
+    await page.waitForSelector('[data-faction="faction.red-wake"]');
+    await player.shot('38-standing.png');
+    const names = await page.locator('[data-faction]').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-faction')));
+    check(names.join(',') === 'faction.belt-union,faction.klykk-mutual,faction.red-wake,faction.scavengers', `standing sheet rows: ${names.join(',')}`);
+    log.push('standing: a hostile Union charged +25% and refused work; Make amends cost exactly 1,840 Cr and brought it back to neutral; the standing sheet lists the Union, Klykk Mutual, Red Wake and the scavengers');
+    check(errors.length === 0, `standing console errors: ${errors.join(' | ')}`);
+    await fresh.close();
+  }
+
   // ---------- A second ship: buy, fit and fly the Needle, then reload ----------
   {
     const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });

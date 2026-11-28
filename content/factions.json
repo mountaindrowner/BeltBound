@@ -1,0 +1,15 @@
+{
+  "factions": [
+    { "id": "faction.belt-union", "name": "Belt Union", "agenda": "Protect independent claims and the people who work them.", "benefit": "Inexpensive industrial hulls and safe work.", "conflict": "Helix patents.", "minor": false },
+    { "id": "faction.helix-consortium", "name": "Helix Consortium", "agenda": "Control manufacturing and set the standards.", "benefit": "High-power advanced components.", "conflict": "Union autonomy and Tessel rights.", "minor": false },
+    { "id": "faction.freeport-compact", "name": "Freeport Compact", "agenda": "Keep trade neutral and open.", "benefit": "Auctions and salvage brokers.", "conflict": "Pirate demands and embargoes.", "minor": false },
+    { "id": "faction.red-wake", "name": "Red Wake", "agenda": "Independence through raiding.", "benefit": "Boarding gear, captured hulls and secret routes.", "conflict": "Union escorts and Helix fleets.", "minor": false },
+    { "id": "faction.farwatch", "name": "Farwatch", "agenda": "Protect and study strange life.", "benefit": "Research scanners and bio gear.", "conflict": "Habitat exploitation.", "minor": false },
+    { "id": "faction.choir-of-routes", "name": "Choir of Routes", "agenda": "Keep the navigational archives and the beacon songs.", "benefit": "Jump charts and courier hulls.", "conflict": "Censorship and route tolls.", "minor": false },
+    { "id": "faction.tessel-assembly", "name": "Tessel Assembly", "agenda": "Self-governing synthetic labour.", "benefit": "Automation and efficient reactors.", "conflict": "Corporate ownership claims.", "minor": false },
+    { "id": "faction.verdant-accord", "name": "Verdant Accord", "agenda": "Negotiate the use of living resources.", "benefit": "Regenerative modules and peaceful harvests.", "conflict": "Industrial expansion.", "minor": false },
+    { "id": "faction.klykk-mutual", "name": "Klykk Mutual", "agenda": "Commerce built on enforceable reciprocal contracts.", "benefit": "Bulk trade, fabrication and contract variants.", "conflict": "Freeport's flexible rules.", "minor": false },
+    { "id": "faction.quiet-registry", "name": "Quiet Registry", "agenda": "Privacy, identity and independent information.", "benefit": "Stealth fits and anonymous brokerage.", "conflict": "Surveillance and bounty enforcement.", "minor": false },
+    { "id": "faction.scavengers", "name": "Scavenger crews", "agenda": "Strip whatever drifts, and whatever does not.", "benefit": "None worth having.", "conflict": "Everyone with a cargo hold.", "minor": true }
+  ]
+}

@@ -94,6 +94,16 @@ export interface StationDef {
 
 export type Range = readonly [number, number];
 
+/** A political or economic affiliation (masterplan Part II §5). Minor ones are local crews, not one of the ten. */
+export interface FactionDef {
+  readonly id: string;
+  readonly name: string;
+  readonly agenda: string;
+  readonly benefit: string;
+  readonly conflict: string;
+  readonly minor: boolean;
+}
+
 /** A repeatable contract pattern (masterplan v1.0 "Repeatable contract system"). Briefs use {resource} {units} {station} {sector} {landmark} {count}. */
 export type ContractTemplateDef =
   | { readonly id: string; readonly kind: 'deliver'; readonly name: string; readonly brief: string; readonly resources: readonly string[]; readonly units: Range; readonly payPermille: Range; readonly reputation: number }
@@ -316,6 +326,7 @@ export interface Content {
   readonly drones: ReadonlyMap<string, DroneDef>;
   readonly enemies: ReadonlyMap<string, EnemyDef>;
   readonly contractTemplates: ReadonlyMap<string, ContractTemplateDef>;
+  readonly factions: ReadonlyMap<string, FactionDef>;
   readonly systems: ReadonlyMap<string, SystemDef>;
   readonly systemLinks: readonly (readonly [string, string])[];
   readonly tutorialSteps: readonly { readonly id: string; readonly text: string }[];

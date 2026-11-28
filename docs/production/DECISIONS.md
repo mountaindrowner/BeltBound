@@ -178,3 +178,15 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Abandon | Allowed anywhere; costs 2 standing with the issuer, no money | — |
 | Standing | Dock Nine is a Belt Union station; jobs give +3 to +5. Shown on the board; no effects yet | M3-06 |
 | Tab label | "Jobs": five tabs plus Undock must fit a phone header | — |
+
+## 2026-11-28 — M3-06: faction reputation
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Factions | All ten from Part II §5 exist as content; only the Belt Union (Dock Nine), Red Wake and Klykk Mutual are met in Anchor. Scavenger crews are a minor local faction, listed after the ten | more systems |
+| Bands | Masterplan thresholds exactly | — |
+| Consequences | Prices at the owner's stations (allied −10%, trusted −5%, restricted +10%, hostile +25%) on modules, hulls and repairs, not commodities (those have their own market); one extra job when trusted or allied; no work when hostile; raids 25% sooner when hostile with a raiding faction. No stat bonuses (masterplan) | balance pass |
+| Never locked out | Docking, commodity trade and repairs stay available at any standing; a station's owner always accepts restitution (40 Cr per point back to −24). The masterplan's Freeport route with three jobs comes with Freeport | Freeport |
+| Pirate standing | −2 per kill, −10 per capture; no way to raise it yet | Red Wake content |
+| Warnings | A toast on every band change, saying what changes; the Standing sheet shows the next threshold | — |
+| Saves | No schema change; unknown faction ids are refused on load | — |

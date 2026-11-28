@@ -1,7 +1,8 @@
 import { boardingBlocker, boardingBlockerText, contest, MAX_SHIPS } from './boarding.ts';
 import { ABANDON_REPUTATION, completionBlocker, dockedBoardStation, markBoardLeft, MAX_ACCEPTED, refreshBoardOnDock, turnOver } from './contracts.ts';
+import { changeReputation, contractRefusal, priceAt, restitutionCost } from './reputation.ts';
 import { addUnits, buildingCost, hasUnits, storageCapacity, storageUsed } from './colony.ts';
-import type { ClaimSiteDef, Content, SectorDef } from './content-types.ts';
+import type { ClaimSiteDef, Content, SectorDef, StationDef } from './content-types.ts';
 import { droneCapacity } from './drones.ts';
 import { arrivalAt, enterSector } from './world.ts';
 import { quoteBuy, quoteSell } from './market.ts';
@@ -39,6 +40,7 @@ export type Command =
   | { readonly id: string; readonly type: 'DeclineContract'; readonly contract: string }
   | { readonly id: string; readonly type: 'CompleteContract'; readonly contract: string }
   | { readonly id: string; readonly type: 'AbandonContract'; readonly contract: string }
+  | { readonly id: string; readonly type: 'MakeAmends' }
   | { readonly id: string; readonly type: 'CancelBoarding' }
   | { readonly id: string; readonly type: 'BuyDrone'; readonly def: string }
   | { readonly id: string; readonly type: 'AssignDrone'; readonly drone: string; readonly task: DroneTask | null }
@@ -238,10 +240,11 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (!station) return fail('not-docked', 'dock to use the workshop');
       const def = content.modules.get(command.module);
       if (!def || !station.moduleShop.includes(command.module)) return fail('not-sold-here', 'this workshop does not sell that module');
-      if (def.price > state.credits) return fail('insufficient-credits', `needs ${def.price} Cr`);
+      const price = priceAt(state, station, def.price);
+      if (price > state.credits) return fail('insufficient-credits', `needs ${price} Cr`);
       const instance = `module-instance.${state.nextInstance}`;
-      const next: GameState = { ...state, credits: state.credits - def.price, modules: { ...state.modules, [instance]: def.id }, nextInstance: state.nextInstance + 1 };
-      return done(next, { type: 'ModuleBought', module: def.id, instance, credits: def.price });
+      const next: GameState = { ...state, credits: state.credits - price, modules: { ...state.modules, [instance]: def.id }, nextInstance: state.nextInstance + 1 };
+      return done(next, { type: 'ModuleBought', module: def.id, instance, credits: price });
     }
 
     case 'Install': {
@@ -304,16 +307,15 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (state.resolvedChoices[key] === undefined) {
         let credits = state.credits;
         const flags: Record<string, true> = { ...state.flags };
-        const reputation = { ...state.reputation };
         for (const effect of choice.effects) {
           if (effect.type === 'credits') credits += effect.amount;
           else if (effect.type === 'flag') flags[effect.key] = true;
-          else reputation[effect.faction] = Math.max(-100, Math.min(100, (reputation[effect.faction] ?? 0) + effect.amount));
         }
         if (credits < 0 || credits > MAX_CREDITS) return fail('credit-range', 'that would leave an invalid balance');
-        next = { ...state, credits, flags, reputation, resolvedChoices: { ...state.resolvedChoices, [key]: choice.id } };
+        next = { ...state, credits, flags, resolvedChoices: { ...state.resolvedChoices, [key]: choice.id } };
       }
       const events: GameEvent[] = [{ type: 'ChoiceResolved', dialogue: dialogue.id, node: command.node, choice: choice.id }];
+      if (state.resolvedChoices[key] === undefined) for (const effect of choice.effects) if (effect.type === 'reputation') next = changeReputation(next, effect.faction, effect.amount, events);
       if (choice.next === null) {
         events.push({ type: 'DialogueClosed', dialogue: dialogue.id });
         next = setFlag(setFlag({ ...next, dialogue: null }, `dialogue.done.${dialogue.id}`), 'did.talk');
@@ -404,9 +406,10 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const stats = shipStats(content, state);
       const missing = Math.ceil((stats.hullMax * 1000 - state.combat.hull) / 1000);
       if (missing <= 0) return fail('no-damage', 'the hull is already sound');
-      const affordable = station.repairPricePerHull === 0 ? missing : Math.min(missing, Math.floor(state.credits / station.repairPricePerHull));
-      if (affordable <= 0) return fail('insufficient-credits', `needs ${station.repairPricePerHull} Cr per hull point`);
-      const cost = affordable * station.repairPricePerHull;
+      const perHull = repairPrice(state, station);
+      const affordable = perHull === 0 ? missing : Math.min(missing, Math.floor(state.credits / perHull));
+      if (affordable <= 0) return fail('insufficient-credits', `needs ${perHull} Cr per hull point`);
+      const cost = affordable * perHull;
       const hull = Math.min(stats.hullMax * 1000, state.combat.hull + affordable * 1000);
       return done({ ...state, credits: state.credits - cost, combat: { ...state.combat, hull } }, { type: 'Repaired', hull: affordable, credits: cost });
     }
@@ -449,11 +452,12 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (!hull || !station.hangar.includes(hull.id)) return fail('not-sold-here', 'this hangar does not sell that hull');
       if (hull.acquisition.kind !== 'shop') return fail('not-for-sale', hull.acquisition.how);
       if (state.hangar.length + 1 >= MAX_SHIPS) return fail('hangar-full', `you can own up to ${MAX_SHIPS} ships`);
-      if (hull.price > state.credits) return fail('insufficient-credits', `needs ${hull.price} Cr`);
+      const price = priceAt(state, station, hull.price);
+      if (price > state.credits) return fail('insufficient-credits', `needs ${price} Cr`);
       const id = `ship.instance.${state.nextShip}`;
       const sameKind = 1 + state.hangar.filter((sh) => sh.hullId === hull.id).length + (state.hullId === hull.id ? 1 : 0);
       const stored = { id, hullId: hull.id, name: sameKind > 1 ? `${hull.name} ${sameKind}` : hull.name, fit: {}, fitVersion: 1, hull: hull.base.hull * 1000, station: station.id };
-      return done({ ...state, credits: state.credits - hull.price, hangar: [...state.hangar, stored], nextShip: state.nextShip + 1 }, { type: 'HullBought', ship: id, hull: hull.id, credits: hull.price });
+      return done({ ...state, credits: state.credits - price, hangar: [...state.hangar, stored], nextShip: state.nextShip + 1 }, { type: 'HullBought', ship: id, hull: hull.id, credits: price });
     }
 
     case 'SwitchShip': {
@@ -509,6 +513,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const board = state.contracts.boards[station.id];
       const offer = board?.offers.find((c) => c.id === command.contract);
       if (!board || !offer) return fail('unknown-contract', 'that contract is no longer on the board');
+      const refusal = command.type === 'AcceptContract' ? contractRefusal(content, state, station) : null;
+      if (refusal !== null) return fail('refused', refusal);
       if (command.type === 'AcceptContract' && state.contracts.accepted.length >= MAX_ACCEPTED) return fail('too-many-contracts', `you can hold ${MAX_ACCEPTED} contracts at once`);
       const offers = board.offers.filter((c) => c.id !== offer.id);
       const accepted = command.type === 'AcceptContract' ? [...state.contracts.accepted, offer] : state.contracts.accepted;
@@ -524,18 +530,30 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const station = dockedBoardStation(content, state)!;
       if (state.credits + contract.reward > MAX_CREDITS) return fail('credit-cap', 'credit balance limit reached');
       const cargo = contract.terms.kind === 'deliver' ? addUnits(state.cargo, { [contract.terms.resource]: contract.terms.units }, -1) : state.cargo;
-      const reputation = { ...state.reputation, [station.faction]: Math.max(-100, Math.min(100, (state.reputation[station.faction] ?? 0) + contract.reputation)) };
       const accepted = state.contracts.accepted.filter((c) => c.id !== contract.id);
-      const paid: GameState = { ...state, credits: state.credits + contract.reward, cargo, reputation, contracts: { ...state.contracts, accepted } };
-      return done(setFlag(turnOver(content, paid, station), 'did.first-contract'), { type: 'ContractCompleted', contract: contract.id, credits: contract.reward, faction: station.faction, reputation: contract.reputation });
+      const events: GameEvent[] = [{ type: 'ContractCompleted', contract: contract.id, credits: contract.reward, faction: station.faction, reputation: contract.reputation }];
+      const paid = changeReputation({ ...state, credits: state.credits + contract.reward, cargo, contracts: { ...state.contracts, accepted } }, station.faction, contract.reputation, events);
+      return done(setFlag(turnOver(content, paid, station), 'did.first-contract'), ...events);
     }
 
     case 'AbandonContract': {
       const contract = state.contracts.accepted.find((c) => c.id === command.contract);
       if (!contract) return fail('unknown-contract', 'you have not accepted that contract');
       const issuer = [...content.sectors.values()].flatMap((x) => x.stations).find((x) => x.id === contract.station)!;
-      const reputation = { ...state.reputation, [issuer.faction]: Math.max(-100, (state.reputation[issuer.faction] ?? 0) + ABANDON_REPUTATION) };
-      return done({ ...state, reputation, contracts: { ...state.contracts, accepted: state.contracts.accepted.filter((c) => c.id !== contract.id) } }, { type: 'ContractAbandoned', contract: contract.id, faction: issuer.faction, reputation: ABANDON_REPUTATION });
+      const events: GameEvent[] = [{ type: 'ContractAbandoned', contract: contract.id, faction: issuer.faction, reputation: ABANDON_REPUTATION }];
+      const next = changeReputation({ ...state, contracts: { ...state.contracts, accepted: state.contracts.accepted.filter((c) => c.id !== contract.id) } }, issuer.faction, ABANDON_REPUTATION, events);
+      return done(next, ...events);
+    }
+
+    case 'MakeAmends': {
+      const station = sector.stations.find((s) => s.id === state.dockedAt);
+      if (!station) return fail('not-docked', 'dock to make amends');
+      const cost = restitutionCost(state, station);
+      if (cost === null) return fail('no-grievance', 'your standing here does not need mending');
+      if (cost > state.credits) return fail('insufficient-credits', `restitution is ${cost} Cr`);
+      const events: GameEvent[] = [{ type: 'AmendsMade', faction: station.faction, credits: cost }];
+      const next = changeReputation({ ...state, credits: state.credits - cost }, station.faction, -24 - (state.reputation[station.faction] ?? 0), events);
+      return done(next, ...events);
     }
 
     case 'CancelBoarding': {
@@ -609,6 +627,11 @@ function execute(content: Content, state: GameState, command: Command): Exec {
 }
 
 /** Shared by Install/Uninstall and by UI dry runs. */
+/** Credits per hull point repaired here today. */
+export function repairPrice(state: GameState, station: StationDef): number {
+  return station.repairPricePerHull === 0 ? 0 : priceAt(state, station, station.repairPricePerHull);
+}
+
 /** What the broker pays for a parked hull: its share of the price, scaled by condition (never below half). */
 export function brokerOffer(content: Content, brokerPercent: number, hullId: string, hullMilli: number): number {
   const hull = content.hulls.get(hullId)!;

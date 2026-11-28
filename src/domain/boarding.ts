@@ -4,6 +4,7 @@ import { homeStation, isDisabled } from './combat.ts';
 import type { Content, EnemyDef, HullClass } from './content-types.ts';
 import type { EnemyState, GameEvent, GameState } from './state.ts';
 import { shipStats } from './stats.ts';
+import { changeReputation, raidIntervalTicks } from './reputation.ts';
 
 /**
  * Boarding and capture (masterplan Part IV §9.4). Deterministic, with no dice:
@@ -125,20 +126,20 @@ function capture(content: Content, state: GameState, enemy: EnemyState, def: Ene
   const id = `ship.instance.${state.nextShip}`;
   const sameKind = 1 + state.hangar.filter((sh) => sh.hullId === prize.id).length + (state.hullId === prize.id ? 1 : 0);
   const stored = { id, hullId: prize.id, name: sameKind > 1 ? `${prize.name} ${sameKind}` : prize.name, fit: {}, fitVersion: 1, hull, station: station.id };
-  const reputation = { ...state.reputation, [def.faction]: Math.max(-100, Math.min(100, (state.reputation[def.faction] ?? 0) + CAPTURE_REPUTATION)) };
   const cargo = useCharge ? addUnits(state.cargo, { [CHARGE_RESOURCE]: 1 }, -1) : state.cargo;
   const threat = sector.threat;
   events.push({ type: 'ShipCaptured', enemy: enemy.id, ship: id, hull: prize.id, station: station.id, chargeUsed: useCharge });
+  // Standing changes first, so a capture that makes a faction hostile already brings its raiders sooner.
+  const after = changeReputation(state, def.faction, CAPTURE_REPUTATION, events);
   let next: GameState = {
-    ...state,
+    ...after,
     cargo,
-    reputation,
     hangar: [...state.hangar, stored],
     nextShip: state.nextShip + 1,
     boarding: null,
     combat: { ...state.combat, firing: false },
     flags: { ...state.flags, 'did.first-capture': true },
-    encounter: { ...state.encounter, enemy: null, defeated: state.encounter.defeated + 1, nextSpawnTick: threat ? state.tick + threat.intervalSeconds * SIM_HZ : null },
+    encounter: { ...state.encounter, enemy: null, defeated: state.encounter.defeated + 1, nextSpawnTick: threat ? state.tick + raidIntervalTicks(content, after, sector, threat.intervalSeconds * SIM_HZ) : null },
   };
   if (next.target === enemy.id) {
     next = { ...next, target: null };

@@ -2,6 +2,14 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.12.0 — Standing (unreleased)
+
+- Factions remember you. Jobs for the Belt Union raise your standing; destroying or taking pirate ships lowers it with their owners.
+- Standing changes prices at a faction's stations (up to 10% off when allied, up to 25% more when hostile), adds a job to their board when they trust you, and a hostile station offers no work.
+- Anger Red Wake enough and their raiders come looking for you sooner.
+- Pay restitution at a station to make amends. Docking, trade and repairs are never refused.
+- A Standing page in the menu shows who you have dealt with, where you stand and what it means; a warning appears whenever a standing changes band.
+
 ## 0.11.0 — Contracts (unreleased)
 
 - Dock Nine has a Jobs board: ore orders, refined-goods deliveries, raider bounties and survey charting, paid well above market value.

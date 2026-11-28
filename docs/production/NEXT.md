@@ -12,13 +12,12 @@ Bounded tasks in priority order.
 
 ## M3 — core sandbox systems (started)
 
-Done: Anchor as a three-sector system with gates, persistence, discovery, salvage, minimap and full map with courses; M3-03 boarding and capture with a ship broker; M3-04 contracts at Dock Nine (delivery, bounty, survey).
+Done: Anchor as a three-sector system with gates, persistence, discovery, salvage, minimap and full map with courses; M3-03 boarding and capture with a ship broker; M3-04 contracts at Dock Nine (delivery, bounty, survey); M3-06 faction standing with price, work and raid consequences.
 
 | ID | Task | Acceptance |
 |---|---|---|
 | M3-02 | Active scanner pulse and deep scan | reveals signal classes at 1,500 units, 8 s cooldown; deep scan shows yields and wreck contents |
 | M3-05 | Fleet orders | send owned ships on mining or hauling jobs (three-tap flow) |
-| M3-06 | Faction reputation | Union / Red Wake / Klykk Mutual standing with visible consequences |
 | M3-07 | Second system | Cinder: three sectors, lane from Anchor, fuel cells |
 
 ## M2 — first home vertical slice (engineering done)
@@ -37,6 +36,7 @@ Done: M2-01 claim and sockets, M2-02 power and construction, M2-03 refinery and 
 - Boarding: Red Wake response to captures (bounty hunters, closed docks) belongs to M3-06; capture tutorial mission 3.2 with the campaign; the masterplan capture loop's scan step (M3-02) and a surrender choice for badly damaged crews; towing the prize home instead of an instant transfer.
 - Contracts: the other four masterplan templates (convoy escort, trade arbitrage shipment, creature research, colony emergency supply) need escorts, a second market and creatures; delivering from colony storage; a journal list in the menu.
 - Left-handed layout: tutorial step 1 still says "left side of the screen".
+- Factions: witnesses and sector jurisdiction; Freeport reconciliation (restitution plus three jobs) once Freeport exists; pinning three factions; faction episodes; ways to raise Red Wake standing (their own jobs and routes).
 - Station stock drifting back toward target over active time; selling modules back.
 - Mining depth from the masterplan: heat, weak-point bonus, overflow bundles.
 - Tap-to-move / one-thumb mode, pinch zoom, text-size setting, hints toggle.

@@ -5,6 +5,7 @@ import { enterSector } from './world.ts';
 import type { CombatState, EnemyState, GameEvent, GameState } from './state.ts';
 import { shipStats } from './stats.ts';
 import { refreshBoardOnDock } from './contracts.ts';
+import { changeReputation, KILL_REPUTATION, raidIntervalTicks } from './reputation.ts';
 
 /**
  * Real-time combat, deliberately small (masterplan Part IV §9): auto-aimed
@@ -195,7 +196,8 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
     if (enemy.hull <= 0) {
       s = { ...s, credits: s.credits + def.bounty, flags: { ...s.flags, 'did.first-pirate': true } };
       events.push({ type: 'EnemyDestroyed', enemy: enemy.id, bounty: def.bounty });
-      encounter = { ...encounter, enemy: null, defeated: encounter.defeated + 1, nextSpawnTick: s.tick + threat!.intervalSeconds * SIM_HZ };
+      s = changeReputation(s, def.faction, KILL_REPUTATION, events);
+      encounter = { ...encounter, enemy: null, defeated: encounter.defeated + 1, nextSpawnTick: s.tick + raidIntervalTicks(content, s, sector, threat!.intervalSeconds * SIM_HZ) };
       combat = { ...combat, firing: false };
       if (s.target === enemy.id) {
         s = { ...s, target: null };
@@ -203,7 +205,7 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
       }
     } else if (!disabled && mode === 'flee' && range > LEAVE_DISTANCE) {
       events.push({ type: 'EnemyLeft', enemy: enemy.id, reason: def.fleeBelowPercent > 0 && enemy.hull * 100 < def.hull * 1000 * def.fleeBelowPercent ? 'fled' : 'broke-off' });
-      encounter = { ...encounter, enemy: null, nextSpawnTick: s.tick + threat!.intervalSeconds * SIM_HZ };
+      encounter = { ...encounter, enemy: null, nextSpawnTick: s.tick + raidIntervalTicks(content, s, sector, threat!.intervalSeconds * SIM_HZ) };
       combat = { ...combat, firing: false };
       if (s.target === enemy.id) {
         s = { ...s, target: null };
@@ -250,7 +252,7 @@ function disableShip(content: Content, sector: SectorDef, state: GameState, even
     mining: { active: false, accumulator: 0 },
     ship: { ...state.ship, x: station.x, y: station.y + station.dockRadius * 0.6, vx: 0, vy: 0, throttle: 0 },
     combat: { hull: Math.floor(stats.hullMax * 1000 * 0.3), shield: stats.shieldMax * 1000, lastHitTick: state.tick, firing: false },
-    encounter: { ...state.encounter, enemy: null, nextSpawnTick: threat ? state.tick + threat.intervalSeconds * SIM_HZ : null },
+    encounter: { ...state.encounter, enemy: null, nextSpawnTick: threat ? state.tick + raidIntervalTicks(content, state, sector, threat.intervalSeconds * SIM_HZ) : null },
     boarding: null,
   }, station);
 }

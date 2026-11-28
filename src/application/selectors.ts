@@ -4,9 +4,10 @@ import { isVisited } from './navigation.ts';
 import { boardingBlocker, boardingBlockerText, contest, LINK_TICKS } from '../domain/boarding.ts';
 import { enemyIntent, isDisabled } from '../domain/combat.ts';
 import { completionBlocker, dockedBoardStation, MAX_ACCEPTED } from '../domain/contracts.ts';
+import { BAND_NAMES, bandOf, contractRefusal, priceAt, priceChangePercent, restitutionCost, type Band } from '../domain/reputation.ts';
 import { SIM_HZ } from '../domain/clock.ts';
-import { brokerOffer, checkFit, colonyInReach, distanceToAsteroidSurface, JUMP_RANGE, miningBlocker, miningBlockerText, SALVAGE_RANGE, sectorOf } from '../domain/commands.ts';
-import type { Content, HullRole, ModuleDef } from '../domain/content-types.ts';
+import { brokerOffer, checkFit, colonyInReach, repairPrice, distanceToAsteroidSurface, JUMP_RANGE, miningBlocker, miningBlockerText, SALVAGE_RANGE, sectorOf } from '../domain/commands.ts';
+import type { Content, HullRole, ModuleDef, StationDef } from '../domain/content-types.ts';
 import { quoteBuy, quoteSell } from '../domain/market.ts';
 import { cargoUsed, type ContractState, type DroneTask, type GameState } from '../domain/state.ts';
 import { evaluateFit, shipStats, type ShipStats } from '../domain/stats.ts';
@@ -234,6 +235,8 @@ export interface ModuleOffer {
   readonly effects: string;
   /** Stat changes versus the current fit, as signed text (never colour alone). */
   readonly delta: string;
+  /** What it costs here today (after the owner's standing), for modules still to buy. */
+  readonly price: number;
   readonly blocked: string | null;
 }
 
@@ -251,6 +254,8 @@ export interface WorkshopView {
   readonly stats: ShipStats;
   readonly credits: number;
   readonly slots: readonly SlotView[];
+  /** e.g. "Belt Union: Trusted · prices -5%"; null at neutral. */
+  readonly priceNote: string | null;
 }
 
 function describeEffects(m: ModuleDef): string {
@@ -300,17 +305,18 @@ export function selectWorkshop(content: Content, state: GameState): WorkshopView
       let blocked: string | null = null;
       if (after.powerUsed > after.powerBudget) blocked = `Power deficit: needs ${after.powerUsed}/${after.powerBudget}`;
       else if (cargoUsed(state.cargo) > after.cargoCapacity) blocked = 'Hold would overflow';
-      else if (instance === null && module.price > state.credits) blocked = `Needs ${module.price} Cr`;
-      offers.push({ module, instance, effects: describeEffects(module), delta: describeDelta(stats, after), blocked });
+      const price = priceAt(state, station, module.price);
+      if (blocked === null && instance === null && price > state.credits) blocked = `Needs ${price} Cr`;
+      offers.push({ module, instance, effects: describeEffects(module), delta: describeDelta(stats, after), price, blocked });
     };
     for (const [instance, defId] of spare) consider(content.modules.get(defId)!, instance);
     for (const id of station.moduleShop) consider(content.modules.get(id)!, null);
     return { slot: slot.id, type: slot.type, fitted, removeBlocked: removeCheck && !removeCheck.ok ? removeCheck.detail : null, offers };
   });
   const missing = Math.ceil((stats.hullMax * 1000 - state.combat.hull) / 1000);
-  const price = station.repairPricePerHull;
+  const price = repairPrice(state, station);
   const repair = missing > 0 ? { hull: Math.ceil(state.combat.hull / 1000), hullMax: stats.hullMax, cost: missing * price, affordableHull: price === 0 ? missing : Math.min(missing, Math.floor(state.credits / price)) } : null;
-  return { fitVersion: state.fitVersion, repair, stats, credits: state.credits, slots };
+  return { fitVersion: state.fitVersion, repair, stats, credits: state.credits, slots, priceNote: priceNote(content, state, station) };
 }
 
 export interface DialogueView {
@@ -567,6 +573,7 @@ export interface HullOffer {
 export interface HangarView {
   readonly owned: readonly OwnedShipView[];
   readonly forSale: readonly HullOffer[];
+  readonly priceNote: string | null;
 }
 
 const CLASS_NAMES = { S: 'Small', M: 'Medium', H: 'Heavy', C: 'Capital' } as const;
@@ -600,15 +607,22 @@ export function selectHangar(content: Content, state: GameState): HangarView | n
   const locked = (id: string): number => (content.hulls.get(id)!.acquisition.kind === 'shop' ? 0 : 1);
   const forSale = [...station.hangar].sort((a, b) => order[content.hulls.get(a)!.role] - order[content.hulls.get(b)!.role] || locked(a) - locked(b) || content.hulls.get(a)!.price - content.hulls.get(b)!.price).map((id): HullOffer => {
     const h = content.hulls.get(id)!;
-    const blocked = h.acquisition.kind === 'capture' ? `Capture only: ${h.acquisition.how}` : h.acquisition.kind !== 'shop' ? `Not for sale: ${h.acquisition.how}` : state.hangar.length + 1 >= 6 ? 'Your hangar is full' : h.price > state.credits ? `Needs ${h.price.toLocaleString('en-US')} Cr` : null;
-    return { hull: id, role: h.role, className: CLASS_NAMES[h.class], name: h.name, manufacturer: h.manufacturer, description: h.description, summary: hullSummary(content, id), price: h.price, blocked };
+    const price = priceAt(state, station, h.price);
+    const blocked = h.acquisition.kind === 'capture' ? `Capture only: ${h.acquisition.how}` : h.acquisition.kind !== 'shop' ? `Not for sale: ${h.acquisition.how}` : state.hangar.length + 1 >= 6 ? 'Your hangar is full' : price > state.credits ? `Needs ${price.toLocaleString('en-US')} Cr` : null;
+    return { hull: id, role: h.role, className: CLASS_NAMES[h.class], name: h.name, manufacturer: h.manufacturer, description: h.description, summary: hullSummary(content, id), price, blocked };
   });
-  return { owned, forSale };
+  return { owned, forSale, priceNote: priceNote(content, state, station) };
 }
 
-/** "faction.belt-union" -> "Belt Union", until factions have their own content (M3-06). */
-export function factionName(id: string): string {
-  return id.replace(/^faction\./, '').split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+export function factionName(content: Content, id: string): string {
+  return content.factions.get(id)?.name ?? id;
+}
+
+/** The price line shown in station tabs when standing moves prices; null at neutral. */
+function priceNote(content: Content, state: GameState, station: StationDef): string | null {
+  const change = priceChangePercent(state, station);
+  if (change === 0) return null;
+  return `${factionName(content, station.faction)}: ${BAND_NAMES[bandOf(state.reputation[station.faction] ?? 0)]} · prices ${change > 0 ? '+' : ''}${change}%`;
 }
 
 function stationName(content: Content, id: string): string {
@@ -631,6 +645,11 @@ export interface ContractsView {
   readonly station: string;
   readonly faction: string;
   readonly standing: number;
+  readonly band: string;
+  /** Why the owners will not hire you, or null. */
+  readonly refusal: string | null;
+  /** Restitution to bring standing back to neutral, when it is restricted or hostile. */
+  readonly amends: number | null;
   readonly offers: readonly ContractView[];
   readonly accepted: readonly ContractView[];
 }
@@ -652,8 +671,9 @@ function contractView(content: Content, state: GameState, c: ContractState, offe
     t.kind === 'deliver' ? `${Math.min(t.units, state.cargo[t.resource] ?? 0)}/${t.units} ${resource} in the hold`
     : t.kind === 'bounty' ? `${c.progress}/${t.count} raiders in ${sector}`
     : state.flags[`seen.${t.landmark}`] ? `${landmark} charted` : `${landmark} not charted yet`;
-  const blocked = offer ? (state.contracts.accepted.length >= MAX_ACCEPTED ? `You hold ${MAX_ACCEPTED} contracts already` : null) : completionBlocker(content, state, c);
-  return { id: c.id, title: template.name, brief, reward: c.reward, rewardText: `${c.reward.toLocaleString('en-US')} Cr · +${c.reputation} ${factionName(stationFaction(content, c.station))}`, progress, blocked };
+  const station = [...content.sectors.values()].flatMap((x) => x.stations).find((x) => x.id === c.station)!;
+  const blocked = offer ? (contractRefusal(content, state, station) ?? (state.contracts.accepted.length >= MAX_ACCEPTED ? `You hold ${MAX_ACCEPTED} contracts already` : null)) : completionBlocker(content, state, c);
+  return { id: c.id, title: template.name, brief, reward: c.reward, rewardText: `${c.reward.toLocaleString('en-US')} Cr · +${c.reputation} ${factionName(content, stationFaction(content, c.station))}`, progress, blocked };
 }
 
 function stationFaction(content: Content, id: string): string {
@@ -666,8 +686,11 @@ export function selectContracts(content: Content, state: GameState): ContractsVi
   const board = state.contracts.boards[station.id];
   return {
     station: station.name,
-    faction: factionName(station.faction),
+    faction: factionName(content, station.faction),
     standing: state.reputation[station.faction] ?? 0,
+    band: BAND_NAMES[bandOf(state.reputation[station.faction] ?? 0)],
+    refusal: contractRefusal(content, state, station),
+    amends: restitutionCost(state, station),
     offers: (board?.offers ?? []).map((c) => contractView(content, state, c, true)),
     accepted: state.contracts.accepted.map((c) => contractView(content, state, c, false)),
   };
@@ -679,4 +702,53 @@ export function contractObjective(content: Content, state: GameState): string {
   if (!c) return '';
   const v = contractView(content, state, c, false);
   return v.blocked === null || v.blocked === 'Hand in at the station that issued it' ? `${v.title}: done · hand in at ${stationName(content, c.station)}` : `${v.title}: ${v.progress}`;
+}
+
+export interface StandingView {
+  readonly faction: string;
+  readonly name: string;
+  readonly standing: number;
+  readonly band: Band;
+  readonly bandName: string;
+  readonly agenda: string;
+  /** What this standing does right now, in plain words. */
+  readonly effects: readonly string[];
+  /** The next threshold and what happens there, e.g. "At +25: Trusted, prices -5%". */
+  readonly next: string | null;
+}
+
+const STATION_EFFECTS: Readonly<Record<Band, string>> = {
+  hostile: 'Prices +25% at their stations; they offer you no work',
+  restricted: 'Prices +10% at their stations',
+  neutral: 'Standard prices at their stations',
+  trusted: 'Prices -5% at their stations; one more job on their boards',
+  allied: 'Prices -10% at their stations; one more job on their boards',
+};
+
+/**
+ * Factions the player has dealt with, or that run stations or raid in the
+ * current system: their standing, band and what it does. Minor crews are
+ * listed after the ten.
+ */
+export function selectStandings(content: Content, state: GameState): StandingView[] {
+  const system = sectorOf(content, state).system;
+  const local = content.systems.get(system)?.sectors.map((x) => content.sectors.get(x.sector)!) ?? [sectorOf(content, state)];
+  const owners = new Set([...content.sectors.values()].flatMap((s) => s.stations.map((st) => st.faction)));
+  const raiders = new Set([...content.sectors.values()].flatMap((s) => (s.threat?.enemies ?? []).map((e) => content.enemies.get(e)!.faction)));
+  const present = new Set([...local.flatMap((s) => s.stations.map((st) => st.faction)), ...local.flatMap((s) => (s.threat?.enemies ?? []).map((e) => content.enemies.get(e)!.faction))]);
+  const known = [...content.factions.values()].filter((f) => present.has(f.id) || (state.reputation[f.id] ?? 0) !== 0);
+  known.sort((a, b) => Number(a.minor) - Number(b.minor) || a.name.localeCompare(b.name));
+  return known.map((f) => {
+    const standing = state.reputation[f.id] ?? 0;
+    const band = bandOf(standing);
+    const effects: string[] = [];
+    if (owners.has(f.id)) effects.push(STATION_EFFECTS[band]);
+    if (raiders.has(f.id)) effects.push(band === 'hostile' ? 'Their raiders hunt you: raids come a quarter sooner' : 'Raids at the usual rate');
+    if (effects.length === 0) effects.push('No dealings in reach yet');
+    let next: string | null = null;
+    if (owners.has(f.id) && band === 'neutral') next = 'At +25: Trusted, prices -5%. At -25: Restricted, prices +10%';
+    else if (raiders.has(f.id) && (band === 'neutral' || band === 'restricted')) next = 'At -60: Hostile, their raiders hunt you';
+    else if (owners.has(f.id) && band === 'restricted') next = 'At -60: Hostile, no work offered. Make amends at their station';
+    return { faction: f.id, name: f.name, standing, band, bandName: BAND_NAMES[band], agenda: f.agenda, effects, next };
+  });
 }

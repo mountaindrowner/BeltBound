@@ -345,6 +345,7 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     if (enemy.disable > def.hull * 1000 || enemy.disabledUntilTick > state.tick + 60 * SIM_HZ) return fail('invalid', 'enemy disable state is inconsistent');
   }
   if (state.boarding !== null && (enemy === null || state.boarding.enemy !== enemy.id || state.dockedAt !== null)) return fail('invalid', 'boarding a ship that is not there');
+  for (const f of Object.keys(state.reputation)) if (!content.factions.has(f)) return fail('unknown-content', `save references unknown faction ${f}`);
   const allStations = [...content.sectors.values()].flatMap((x) => x.stations);
   const contractProblem = (c: GameState['contracts']['accepted'][number]): string | null => {
     if (!content.contractTemplates.has(c.template)) return `unknown contract template ${c.template}`;

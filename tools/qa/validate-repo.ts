@@ -27,6 +27,7 @@ const REQUIRED_M0 = [
   'content/systems.json', 'src/domain/world.ts', 'src/application/navigation.ts', 'src/ui/map-draw.ts', 'tests/integration/world.test.ts', 'tests/fixtures/save-v5-fleet-in-flight.json',
   'tests/integration/hangar.test.ts', 'tests/fixtures/save-v4-docked-damaged.json',
   'src/domain/boarding.ts', 'tests/integration/boarding.test.ts', 'tests/fixtures/save-v6-shale-with-pirate.json',
+  'content/factions.json', 'src/domain/reputation.ts', 'tests/integration/reputation.test.ts',
   'content/contracts.json', 'src/domain/contracts.ts', 'tests/integration/contracts.test.ts', 'tests/fixtures/save-v7-mid-boarding.json',
   'content/enemies.json', 'src/domain/combat.ts', 'tests/integration/combat.test.ts', 'tests/fixtures/save-v3-drones-out.json',
   'content/drones.json', 'src/domain/drones.ts', 'src/domain/offline.ts', 'tests/integration/drones.test.ts', 'tests/integration/migrations.test.ts', 'tests/fixtures/save-v2-colony-mid-batch.json',

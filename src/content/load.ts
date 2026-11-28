@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { BuildingDef, Content, ContractTemplateDef, DroneDef, EnemyDef, SystemDef, DialogueDef, HullDef, ModuleDef, RecipeDef, ResourceDef, SectorDef } from '../domain/content-types.ts';
+import type { BuildingDef, Content, ContractTemplateDef, FactionDef, DroneDef, EnemyDef, SystemDef, DialogueDef, HullDef, ModuleDef, RecipeDef, ResourceDef, SectorDef } from '../domain/content-types.ts';
 
 /**
  * Parse and cross-check raw content JSON. Used at boot, by tests and by
@@ -190,6 +190,7 @@ export interface RawContent {
   readonly drones: unknown;
   readonly enemies: unknown;
   readonly contracts: unknown;
+  readonly factions: unknown;
   readonly systems: unknown;
   readonly tutorial: unknown;
   readonly newGame: unknown;
@@ -224,6 +225,11 @@ export function loadContent(raw: RawContent): Content {
   const recipes = index<RecipeDef>('recipe', z.strictObject({ recipes: z.array(recipeSchema) }).parse(raw.recipes).recipes, errors);
   const drones = index<DroneDef>('drone', z.strictObject({ drones: z.array(droneSchema) }).parse(raw.drones).drones, errors);
   const enemies = index<EnemyDef>('enemy', z.strictObject({ enemies: z.array(enemySchema) }).parse(raw.enemies).enemies, errors);
+  const factions = index<FactionDef>(
+    'faction',
+    z.strictObject({ factions: z.array(z.strictObject({ id: id('faction'), name: z.string().min(1).max(40), agenda: z.string().min(1).max(160), benefit: z.string().min(1).max(160), conflict: z.string().min(1).max(160), minor: z.boolean() })) }).parse(raw.factions).factions,
+    errors,
+  );
   const contractTemplates = index<ContractTemplateDef>('contract', z.strictObject({ templates: z.array(contractSchema) }).parse(raw.contracts).templates, errors);
   const systemsRaw = z
     .strictObject({
@@ -248,6 +254,7 @@ export function loadContent(raw: RawContent): Content {
     if (t.kind === 'deliver') for (const r of t.resources) if (!resources.has(r)) errors.push(`${t.id}: unknown ${r}`);
     if (t.kind === 'deliver' && t.units[1] > 200) errors.push(`${t.id}: more units than any hold carries`);
   }
+  for (const e of enemies.values()) if (!factions.has(e.faction)) errors.push(`${e.id}: unknown ${e.faction}`);
   for (const e of enemies.values()) if (!hulls.has(e.captureHull)) errors.push(`${e.id}: capture gives unknown ${e.captureHull}`);
   for (const d of drones.values()) if (d.role === 'miner' && d.miningRateMilli === 0) errors.push(`${d.id}: a mining drone needs a mining rate`);
   const tutorialSteps = tutorialSchema.parse(raw.tutorial).steps;
@@ -264,6 +271,7 @@ export function loadContent(raw: RawContent): Content {
       for (const h of station.hangar) if (!hulls.has(h)) errors.push(`${station.id}: hangar lists unknown ${h}`);
     }
     for (const e of sector.threat?.enemies ?? []) if (!enemies.has(e)) errors.push(`${sector.id}: threat uses unknown ${e}`);
+    for (const st of sector.stations) if (!factions.has(st.faction)) errors.push(`${st.id}: unknown ${st.faction}`);
     for (const st of sector.stations) for (const t of st.contracts?.templates ?? []) if (!contractTemplates.has(t)) errors.push(`${st.id}: board uses unknown ${t}`);
     if (!systems.has(sector.system)) errors.push(`${sector.id}: unknown system ${sector.system}`);
     else if (!systems.get(sector.system)!.sectors.some((x) => x.sector === sector.id)) errors.push(`${sector.id}: not placed on the ${sector.system} map`);
@@ -292,6 +300,7 @@ export function loadContent(raw: RawContent): Content {
     for (const x of [...Object.keys(r.inputs), ...Object.keys(r.outputs)]) if (!resources.has(x)) errors.push(`${r.id}: unknown ${x}`);
   }
   for (const d of dialogues.values()) {
+    for (const node of Object.values(d.nodes)) for (const c of node.choices) for (const e of c.effects) if (e.type === 'reputation' && !factions.has(e.faction)) errors.push(`${d.id}: choice "${c.id}" changes unknown ${e.faction}`);
     if (!d.nodes[d.start]) errors.push(`${d.id}: start node "${d.start}" missing`);
     if (d.repeat !== null && !d.nodes[d.repeat]) errors.push(`${d.id}: repeat node "${d.repeat}" missing`);
     const reachable = new Set<string>([d.start, ...(d.repeat ? [d.repeat] : [])]);
@@ -332,5 +341,5 @@ export function loadContent(raw: RawContent): Content {
   if (tutorialSteps.at(-1)?.id !== 'free') errors.push('tutorial: last step must be "free"');
 
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, systems, systemLinks: systemsRaw.links, tutorialSteps, newGame };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, systems, systemLinks: systemsRaw.links, tutorialSteps, newGame };
 }

@@ -1,6 +1,18 @@
 # Status
 
-**Phase:** M3 — core sandbox systems, started (exploration of the Anchor system; boarding and capture; contracts). **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+**Phase:** M3 — core sandbox systems, started (exploration of the Anchor system; boarding and capture; contracts; faction standing). **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+
+## 2026-11-28 — ticket M3-06: faction reputation with consequences
+
+Goal (masterplan v1.0 "Factions and consequences", Part II §5): standing that changes what the world does, with warnings and a way back.
+
+Changes: `content/factions.json` (the ten masterplan factions plus the scavenger crews), validated wherever content names a faction; `src/domain/reputation.ts`: the masterplan bands (hostile ≤ −60, restricted to −25, neutral, trusted from +25, allied from +60); every standing change goes through one function that emits `ReputationChanged` and, on crossing a band, `ReputationBandChanged`; a station's owner sets prices for modules, hulls and repairs (allied −10%, trusted −5%, restricted +10%, hostile +25%); trusted and allied pilots get an extra job on the board; a hostile owner offers no work; `MakeAmends` at the station pays 40 Cr per point to bring a restricted or hostile standing back to −24; destroying a pirate costs 2 standing with its faction (captures 10); hostile with a raiding faction brings its raids a quarter sooner. Docking, the commodity market and repairs are always available. UI: price note in Workshop and Hangar, band and Make amends on the Jobs board, a Standing sheet in the menu (local powers and anyone you have standing with, what the band does, the next threshold), and a warning toast whenever a band changes. No save-schema change: standing was already saved; saves naming unknown factions are now refused.
+
+Verified: `npm run check` (game data adds 11 factions; **184/184 tests pass**), `npm run build`; e2e in the commit. New tests: band thresholds and clamping; events only on real changes; module, hull and repair prices at five standings, identical between Workshop/Hangar and the charge; a hostile Union refuses work but still lets you decline; restitution price, result and refusal when not needed or unaffordable; five jobs when trusted; jobs, kills, captures and dialogue choices all change standing through the same events; hostile Red Wake shortens the raid timer by exactly a quarter, with the band warning; the standing sheet's rows and effect lines; unknown factions in a save are refused.
+
+Not verified: human play, devices, CI; whether −2 per kill makes Red Wake hostile too fast or too slow over a campaign (about 30 kills); the masterplan's witnesses and jurisdiction, Freeport reconciliation (three jobs), pinning three factions and faction quests are not built.
+
+---
 
 ## 2026-11-27 — ticket M3-04: contracts at Dock Nine
 

@@ -1,5 +1,5 @@
 import type { Game } from '../application/game.ts';
-import { selectColony, selectContracts, selectDialogue, selectHangar, selectTrade, selectWorkshop, type ContractView } from '../application/selectors.ts';
+import { selectColony, selectContracts, selectDialogue, selectHangar, selectStandings, selectTrade, selectWorkshop, type ContractView } from '../application/selectors.ts';
 import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
 import { courseWaypoint, selectReachMap, selectSectorMap, selectSystemMap, type Course } from '../application/navigation.ts';
 import { el, h } from './dom.ts';
@@ -23,7 +23,7 @@ const maker = (id: string): string => id.split('-').map((w) => w.charAt(0).toUpp
 
 type MapTab = 'sector' | 'system' | 'reach';
 type StationTab = 'trade' | 'workshop' | 'hangar' | 'contracts';
-type Open = { kind: 'map'; tab: MapTab; sector: string; selected: string | null } | { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: StationTab } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean };
+type Open = { kind: 'map'; tab: MapTab; sector: string; selected: string | null } | { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: StationTab } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean; standing?: boolean };
 
 /**
  * Modal DOM panels. Every button dispatches a real command through the Game
@@ -133,7 +133,7 @@ export class Panels {
     document.body.dataset['panel'] = this.open.kind;
     if (this.open.kind === 'station') this.root.append(this.station(this.open.tab));
     else if (this.open.kind === 'dialogue') this.root.append(this.dialogue());
-    else if (this.open.kind === 'menu') this.root.append(this.menuSheet(this.open.confirmNew));
+    else if (this.open.kind === 'menu') this.root.append(this.open.standing ? this.standingSheet() : this.menuSheet(this.open.confirmNew));
     else if (this.open.kind === 'colony') this.root.append(this.colony());
     else if (this.open.kind === 'map') this.root.append(this.map(this.open));
     const body = this.root.querySelector('.body');
@@ -201,6 +201,7 @@ export class Panels {
     const { game } = this;
     const view = selectWorkshop(game.content, game.state)!;
     const body = h('div', { class: 'body' });
+    if (view.priceNote) body.append(h('p', { class: 'note warn', id: 'price-note' }, view.priceNote));
     const s = view.stats;
     body.append(
       h(
@@ -251,7 +252,7 @@ export class Panels {
             'div',
             { class: 'row' },
             h('div', { class: 'grow' }, h('div', {}, offer.module.name), h('div', { class: 'sub' }, offer.effects), h('div', { class: offer.blocked ? 'sub warn' : 'sub good' }, offer.blocked ?? `After fitting: ${offer.delta}`)),
-            h('button', { type: 'button', class: 'primary', disabled: offer.blocked !== null, 'data-module': offer.module.id, 'data-slot': slot.slot, click: act }, owned ? 'Fit (owned)' : `Buy & fit · −${offer.module.price}`),
+            h('button', { type: 'button', class: 'primary', disabled: offer.blocked !== null, 'data-module': offer.module.id, 'data-slot': slot.slot, click: act }, owned ? 'Fit (owned)' : `Buy & fit · −${offer.price}`),
           ),
         );
       }
@@ -288,7 +289,22 @@ export class Panels {
       );
     }
     yours.append(yourRows);
-    const board = h('div', { class: 'slot' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, `${view.station.toUpperCase()} BOARD`), h('div', { class: 'sub' }, `${view.faction} standing ${view.standing > 0 ? '+' : ''}${view.standing}. New jobs come in as you take or decline them, and when you come back after a while.`))));
+    const board = h(
+      'div',
+      { class: 'slot' },
+      h(
+        'div',
+        { class: 'row' },
+        h(
+          'div',
+          { class: 'grow' },
+          h('div', {}, `${view.station.toUpperCase()} BOARD`),
+          h('div', { class: 'sub' }, `${view.faction}: ${view.band} (${view.standing > 0 ? '+' : ''}${view.standing}). New jobs come in as you take or decline them, and when you come back after a while.`),
+          view.refusal ? h('div', { class: 'sub warn' }, view.refusal) : null,
+        ),
+        view.amends === null ? null : h('button', { type: 'button', id: 'btn-amends', disabled: view.amends > game.state.credits, click: () => this.run(game.dispatch({ type: 'MakeAmends' })) }, `Make amends · −${view.amends.toLocaleString('en-US')}`),
+      ),
+    );
     const offers = h('div', { class: 'offers' });
     if (view.offers.length === 0) offers.append(h('div', { class: 'row' }, h('div', { class: 'grow sub' }, 'The board is empty for now. Come back later.')));
     for (const c of view.offers) {
@@ -329,6 +345,7 @@ export class Panels {
     const { game } = this;
     const view = selectHangar(game.content, game.state)!;
     const body = h('div', { class: 'body' });
+    if (view.priceNote) body.append(h('p', { class: 'note warn', id: 'price-note' }, view.priceNote));
     const yours = h('div', { class: 'slot' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, 'YOUR SHIPS'), h('div', { class: 'sub' }, 'Switch ships here. Each keeps its own fit and damage; modules come from one shared locker. The broker buys parked ships; their modules stay in your locker.'))));
     const yourRows = h('div', { class: 'offers' });
     for (const o of view.owned) {
@@ -618,7 +635,31 @@ export class Panels {
     } else {
       body.append(h('button', { type: 'button', id: 'btn-new-game', click: () => { this.open = { kind: 'menu', confirmNew: true }; this.render(); } }, 'New game…'));
     }
+    body.append(h('button', { type: 'button', id: 'btn-standing', click: () => { this.open = { kind: 'menu', confirmNew: false, standing: true }; this.render(); } }, 'Standing with factions'));
     body.append(h('p', { class: 'note', id: 'save-status' }, menu.saveStatus()));
     return h('section', { class: 'sheet', 'aria-label': 'Menu' }, h('header', {}, h('h2', {}, 'Paused')), body);
+  }
+
+  private standingSheet(): HTMLElement {
+    const { game } = this;
+    const rows = h('div', { class: 'offers' });
+    for (const f of selectStandings(game.content, game.state)) {
+      rows.append(
+        h(
+          'div',
+          { class: 'row', 'data-faction': f.faction },
+          h(
+            'div',
+            { class: 'grow' },
+            h('div', {}, `${f.name} · ${f.bandName} (${f.standing > 0 ? '+' : ''}${f.standing})`),
+            h('div', { class: 'sub' }, f.agenda),
+            ...f.effects.map((e) => h('div', { class: f.band === 'hostile' || f.band === 'restricted' ? 'sub warn' : f.band === 'neutral' ? 'sub' : 'sub good' }, e)),
+            f.next ? h('div', { class: 'sub' }, f.next) : null,
+          ),
+        ),
+      );
+    }
+    const body = h('div', { class: 'body' }, h('p', { class: 'note' }, 'Standing runs from -100 to +100. Jobs raise it; raiding and taking ships lower it with their owners. A station always accepts restitution.'), h('div', { class: 'slot' }, rows));
+    return h('section', { class: 'sheet', 'aria-label': 'Standing' }, h('header', {}, h('h2', {}, 'Standing'), h('button', { type: 'button', id: 'btn-standing-back', click: () => this.openMenu() }, 'Back')), body);
   }
 }

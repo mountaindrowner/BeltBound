@@ -1,5 +1,6 @@
 import buildings from '../../content/buildings.json' with { type: 'json' };
 import contracts from '../../content/contracts.json' with { type: 'json' };
+import factions from '../../content/factions.json' with { type: 'json' };
 import enemies from '../../content/enemies.json' with { type: 'json' };
 import systems from '../../content/systems.json' with { type: 'json' };
 import drones from '../../content/drones.json' with { type: 'json' };
@@ -17,6 +18,6 @@ import { loadContent } from './load.ts';
 /** The content shipped inside the app bundle, validated on first use. */
 let cached: Content | null = null;
 export function bundledContent(): Content {
-  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk], buildings, recipes, drones, enemies, contracts, systems, tutorial, newGame });
+  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk], buildings, recipes, drones, enemies, contracts, factions, systems, tutorial, newGame });
   return cached;
 }
