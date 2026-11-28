@@ -391,3 +391,9 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Target card | Tries its home beside the actions, the other side, then high on either side; moves when its target's screen circle (plus 10 px) is under it, holds its place while clear, and shrinks to name and telegraph when every place is covered | phone screenshots |
 | Fleet events and touch | Only docking, undocking and conversations drop the held touch; a fleet ship's trip only refreshes the Hangar | — |
 
+
+## 2026-11-28 — PixelLab batch 3 (chapter 5)
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| PixelLab approval | Owner approved batch M5-ART-03 for chapter 5 (Pale, The Great Haul): portraits for chapter 5's new speakers (2–4 expressions each), the Pale Procession theme (calm, tension and combat loops), the Comet Maw creature art, and comet, xenon and shipyard sound effects; hard cap **600 subscription generations** (balance 6,948.7 before the batch). Same discipline as batches 1–2 and the audio batch: manifest first, raw results unmodified with sidecars, per-asset provenance, all candidate, never in scripts or CI | after review |
