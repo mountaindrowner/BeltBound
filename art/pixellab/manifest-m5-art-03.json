@@ -1,6 +1,6 @@
 {
   "batch": "M5-ART-03",
-  "part": "1 of 2: the Pale Procession theme (calm, tension and combat loops), chapter 5 sound effects, the Comet Maw creature art. Part 2 (portraits for chapter 5's new speakers) is written into this manifest or its own before its calls, by the session that runs it.",
+  "part": "1 of 2: the Pale Procession theme (calm, tension and combat loops), chapter 5 sound effects, the Comet Maw creature art. Part 2 (portraits for chapter 5's new speakers) is the part2 section at the end, written and committed before its calls.",
   "note": "PixelLab batch manifest (masterplan §09.1, §09.2 creature template, §11), written and committed before any call of this batch. Owner approval 2026-11-28 (docs/production/DECISIONS.md, 'PixelLab batch 3 (chapter 5)'): portraits for chapter 5's new speakers (2-4 expressions each), the Pale Procession theme (calm, tension and combat loops), the Comet Maw creature art, and comet, xenon and shipyard sound effects; hard cap 600 subscription generations (the subscription.generations unit of GET /v2/balance; 6948.7 before the batch). Part 1 may use at most 300 of them, leaving at least 300 for the portraits. Each call's charge is counted from its response (quoted_generations / usage / billing_usage) and the balance is read before each sub-batch. Generation runs only from throwaway scratch scripts in the session's scratchpad, in small reviewed sub-batches, never from repo scripts or CI. Auth is injected by the environment's proxy; no key is sent, printed or stored. Raw results are kept unmodified with JSON request sidecars (images: art/pixellab/raw/<asset-id>/<n>.png; audio: audio/pixellab/raw/<asset-id>/<n>.(mp3|wav)); cleaned picks in art/pixellab/clean/ and audio/pixellab/clean/; one provenance record per asset (art/provenance/<id>.md for images, audio/provenance/<id>.md for audio); everything candidate until the owner decides in docs/production/ART_REVIEW.md. No vocals, no speech, no artist names, no franchise lookalikes.",
   "approval": "candidate",
   "generationCap": 600,
@@ -163,5 +163,119 @@
     }
   ],
   "keptSynthesised": "Nothing new: every new cue also has a synthesised recipe in content/audio.json, so it plays when its sample is missing or fails to decode.",
-  "terms": "The OpenAPI document (GET /v2/openapi.json, read 2026-11-28 by this session) has no termsOfService or licence field; whatever the responses return is recorded verbatim in the sidecars. The terms snapshot or link that masterplan §09.1 asks for is still owed."
+  "terms": "The OpenAPI document (GET /v2/openapi.json, read 2026-11-28 by this session) has no termsOfService or licence field; whatever the responses return is recorded verbatim in the sidecars. The terms snapshot or link that masterplan §09.1 asks for is still owed.",
+  "part2": {
+    "part": "2 of 2: dialogue portraits for chapter 5's new speakers (the Pale cast: Auntie Ool, Rill, Nim and Tave)",
+    "note": "Written and committed before any call of part 2. Same approval, cap and discipline as part 1. Part 1 used 101 of the 600, so 499 remain; part 2 may use at most 300 of them (stop before the balance would go below 6547.7), keeping at least 199 for speakers the chapter 5 missions work adds later. Method as M5-ART-02: each base from POST /v2/generate-image-v2 (96x112, transparent, 32-colour cap, 4 candidates) with an existing cleaned portrait as the style image; each expression from POST /v2/edit-images-v2 (edit_with_text on 4 copies of the cleaned neutral), remapped per colour onto the neutral's palette so identity holds. Pilot: one base (Nim, the new species), looked at 1x and 4x before the rest, then sub-batches of 2-4 calls with the balance read before each.",
+    "partCap": 300,
+    "balanceBefore": 6847.7,
+    "stopBelow": 6547.7,
+    "expectedGenerations": {
+      "bases": 40,
+      "expressions": 60,
+      "total": 100,
+      "contingency": "rerolls only where no candidate holds the species or the identity (as Zekk's second call in M5-ART-02); stop at 300 for this part whatever happens"
+    },
+    "styleReferences": [
+      "art/pixellab/clean/portrait.human.mara.neutral.png (M5-ART-01 candidate, project art): style image (pixel density, outline, shading, detail) for Auntie Ool and the Eidu, as for the M5-ART-02 humans",
+      "art/pixellab/clean/portrait.nimbri.sorrel.neutral.png (M5-ART-01 candidate, project art): style image and species reference for Rill, so the Nimbri stay consistent",
+      "art/pixellab/clean/portrait.eidu.nim.neutral.png (this part's cleaned pilot pick, project art): species reference for Tave, so the pair reads as one species"
+    ],
+    "palettes": "art/style/palette.json ramps quoted in the prompts as colour direction only (ool-mist lilac for Ool, eidu-ribbon teal to mint for Eidu); the edit endpoint takes no palette, the base requests set max_colors 32 and no fixed colours",
+    "assets": [
+      {
+        "assetId": "portrait.eidu.nim",
+        "category": "npc-portrait",
+        "width": 96,
+        "height": 112,
+        "speaker": "Nim",
+        "expressions": [
+          "neutral",
+          "eager"
+        ],
+        "pilot": true,
+        "notes": "the explorer of the Eidu pair Nim and Tave (Tail Field, dialogue.nim-tave.tail-field); masterplan: Eidu are ribbon-bodied symbiotic beings around small hosts; Prismcant colour and shape tags",
+        "styleImage": "portrait.human.mara.neutral",
+        "references": [],
+        "prompt": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. An original Eidu alien, a species unlike any human or animal: a ribbon-bodied symbiotic being whose whole body is one long, flat, glossy ribbon, deep teal shading to bright sea-green with pale mint edges, with a row of small glowing colour-tag spots along it. The ribbon rises into a narrow smooth tapered head with two large round shining eyes with dark pupils, no nose, a small mouth, and two short ribbon fins sweeping back from the head. Below the head the ribbon winds in loose flat coils around its small host: a little round soft-furred creature with two tiny bright black eyes, nestled in the coils at chest height. Not a snake, not a worm, not a dragon. The explorer of an Eidu pair: brass explorer goggles pushed up on the head, a worn canvas survey satchel strap across the coils, the curled tip of the ribbon holding a rolled star map. Bright, curious, open expression, eyes wide, a small smile. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.",
+        "edits": {
+          "eager": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to eager and excited: eyes very wide and sparkling, a big open delighted smile, the head fins raised high. Keep every other pixel the same."
+        },
+        "expectedGenerations": 20
+      },
+      {
+        "assetId": "portrait.eidu.tave",
+        "category": "npc-portrait",
+        "width": 96,
+        "height": 112,
+        "speaker": "Tave",
+        "expressions": [
+          "neutral",
+          "sceptical"
+        ],
+        "notes": "the insurer of the Eidu pair (travel cover and expedition escrow); same species as Nim, a clearly different person",
+        "styleImage": "portrait.human.mara.neutral",
+        "references": [
+          "portrait.eidu.nim.neutral (species anatomy only)"
+        ],
+        "prompt": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. An original Eidu alien of the same species as the reference portrait: a ribbon-bodied symbiotic being whose whole body is one long, flat, glossy ribbon rising into a narrow smooth tapered head with two large eyes, no nose, a small mouth and two short ribbon fins, the ribbon winding in flat coils around a small round host creature with tiny eyes nestled at chest height. Not a snake, not a worm, not a dragon. A different individual, older and more composed: a deep indigo-blue ribbon with dark teal edges and a neat pattern of small square gold colour tags, narrow heavy-lidded pale gold eyes, and a host with a smooth sand-coloured coat. The insurer of an Eidu pair: a stiff dark slate collar band with a brass clasp around the neck of the ribbon, small square brass-rimmed reading lenses, the curled tip of the ribbon holding a slim slate policy tablet. Calm, measured, dry businesslike expression. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.",
+        "edits": {
+          "sceptical": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to sceptical and unconvinced: one eye narrowed, the gaze over the top of the reading lenses at the viewer, a flat doubtful mouth pulled to one side. Keep every other pixel the same."
+        },
+        "expectedGenerations": 20
+      },
+      {
+        "assetId": "portrait.ool.auntie",
+        "category": "npc-portrait",
+        "width": 96,
+        "height": 112,
+        "speaker": "Auntie Ool",
+        "expressions": [
+          "neutral",
+          "pleased",
+          "concerned"
+        ],
+        "notes": "Ool navigator to the Choir of Routes at Procession Watch; has adopted four hundred and eleven captains; long pauses are respect; advice half wrong, routes all true. Masterplan: floating gas-sac beings with ribbons and breathing harnesses",
+        "styleImage": "portrait.human.mara.neutral",
+        "references": [],
+        "prompt": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. An original Ool alien: a floating gas-sac being with no legs, its body and head one large soft rounded gas sac of pale lilac and mauve with faint darker veins and a pearly highlight at the upper left, a gentle wide face low on the sac with small kind dark eyes under heavy drooping lids and a small soft mouth, fine trailing ribbon tendrils of lavender and cream hanging below, and a fitted brass and leather breathing harness strapped around the sac with a small brass breathing valve and a short curled breathing tube. An elderly, grandmotherly navigator of a choir of star-route singers: a long knitted shawl of dusty rose and plum draped over the harness straps, small round brass-rimmed spectacles, a string of small brass route beads hanging from the harness. Warm, patient, slow and kindly expression. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.",
+        "edits": {
+          "pleased": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to fondly pleased: eyes crinkled into happy curved slits behind the spectacles, a warm wide closed-mouth smile. Keep every other pixel the same.",
+          "concerned": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to gently concerned and motherly: brows drawn together and up, eyes looking straight at the viewer, a small worried frown. Keep every other pixel the same."
+        },
+        "expectedGenerations": 30
+      },
+      {
+        "assetId": "portrait.nimbri.rill",
+        "category": "npc-portrait",
+        "width": 96,
+        "height": 112,
+        "speaker": "Rill",
+        "expressions": [
+          "neutral",
+          "singing",
+          "unimpressed"
+        ],
+        "notes": "Nimbri beacon keeper of the Choir of Routes and the only professional singer in Pale; writes jingles for money; unimpressed by the player's fame. Species as Sorrel Vane, a distinct individual",
+        "styleImage": "portrait.nimbri.sorrel.neutral",
+        "references": [
+          "portrait.nimbri.sorrel.neutral (species anatomy only)"
+        ],
+        "prompt": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. An original Nimbri alien of the same species as the reference portrait: a small avian alien glider with a short slender beak-like snout, large dark intelligent eyes, a tall fan crest of long feathers lying back along the head, a four-fingered feathered hand. A different individual, younger, with warm russet-red and coral plumage, a cream face and throat, amber-tipped crest feathers and bright amber eyes. A beacon keeper and professional singer of a choir of star-route singers: a short deep indigo singer's mantle with an open high collar and a row of tiny brass bells along its edge, one hand holding a small brass tuning fork. Composed, cool, self-assured expression, beak closed. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.",
+        "edits": {
+          "singing": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to singing joyfully: eyes closed in pleasure, beak open wide in song, head tilted slightly up, the fan crest feathers raised upright and spread wide. Keep every other pixel the same.",
+          "unimpressed": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to deadpan and unimpressed: eyes half-lidded and flat, looking sideways at the viewer, beak firmly closed, the crest lowered flat. Keep every other pixel the same."
+        },
+        "expectedGenerations": 30
+      }
+    ],
+    "plan": {
+      "pilot": "portrait.eidu.nim base (1 generate-image-v2 call, 4 candidates, about 10 generations); look at 1x and 4x; reroll with a revised prompt only if no candidate reads as a ribbon being around a host",
+      "subBatch1": "bases for Tave (Nim's cleaned neutral as species reference), Auntie Ool and Rill (Sorrel as style and species reference): 3 calls, about 30",
+      "subBatch2": "expressions: Nim eager, Tave sceptical, Ool pleased and concerned, Rill singing and unimpressed: 6 edit calls, about 60, in two groups of 3",
+      "estimate": "about 100 generations; hard stop at 300 for this part"
+    },
+    "cleaningTargets": "as M5-ART-02: 96x112, hard alpha (0 or 255), at most 32 colours, transparent background; neutral picks used as generated where they already meet the gates; expressions remapped per colour (nearest in CIELAB) onto their neutral's colours, alpha mask unchanged, no pixel moved, no resampling; served by npm run art:compile with the provenance gate; face centres recorded in content/portraits.json for the 48 px crops",
+    "approval": "candidate"
+  }
 }
