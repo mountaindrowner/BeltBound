@@ -12,6 +12,20 @@ When you talk to alien captains, traders and other species, what you hear and re
 - §12.2 languages and v1.1 §4: a "basic translator" already exists in the design ("Something about ore and a debt" at low fluency; fuller meaning at conversational and specialist ranks; glyph tokens always shown with an accessible text equivalent; "optional translator or friendly NPC always solves required story communication"; "no mandatory timed vocabulary test").
 - What exists in the build: Clicktrade with fluency ranks and per-rank translations (`src/domain/language.ts`, `translate`), glyph tokens in dialogue and radio chatter, an "Alien chatter" volume slider, and the synthesised Klykk click cues (`content/audio.json`, `src/audio/synth.ts`). Humans (Mara, Ivo, Kade, Dory) speak Trade Basic and need no translator.
 
+## Owner direction (2026-11-28, follow-up)
+
+"We are able to get away with AI-sounding voices because they're supposed to be synthetic and odd sounding." So the translator may **speak the translated line aloud** in a deliberately synthetic voice (text-to-speech is acceptable here precisely because it is the ship's machine talking), layered over the species' own synthesised babble and the translator's distortion. Nobody pretends to be the alien, so this stays clear of the masterplan's "no voice acting" scope (no human actors, no performance), but it is still a scope addition the owner has now asked for.
+
+Technical routes (choose before building):
+
+| Route | Offline | Cost | Can we add the fuzz? | Notes |
+|---|---|---|---|---|
+| Browser speech (Web Speech API `speechSynthesis`) | usually, voices vary by device | free | **no**: its audio cannot be routed through Web Audio | quick prototype only; inconsistent across phones and native WebViews |
+| **Pre-rendered TTS clips** (each authored line spoken once by a TTS service at authoring time, stored as small compressed files) | yes | per-character cost from the provider | **yes**: the game runs the clip through the translator chain live | recommended; needs an owner-approved provider, a licence check for commercial use and voice-cloning terms, a budget and a provenance record per clip (like the PixelLab batch); no provider is connected in this environment |
+| Bundled offline TTS engine (e.g. eSpeak-style WASM) | yes | free | yes | robotic in a way that may suit the translator; licences (often GPL) need checking before bundling; adds bundle size |
+
+Recommended plan: prototype the *feel* with the species babble and distortion chain (no TTS) plus the browser voice as a stand-in; then, with an approved provider, pre-render translator voices per language (one voice per translator tier rather than per character keeps it machine-like and cheaper), store them under `art/`-style tracked sources with provenance, and play them through the same chain. Subtitles stay primary; voice is optional with its own volume slider and off by a setting.
+
 ## Design sketch
 
 1. **Species voices (synthesised).** A small formant-style voice per species in the existing Web Audio synth: Klykk clicks and mandible rasps, Nimbri chirped whistles, Varkuun low rumbles, others to match the species notes. A line is "spoken" as a short babble whose rhythm follows the text (syllable count from the line length, pauses at punctuation), with each character's pitch and tempo from a voice card. Short bursts only (the masterplan's 2–6 line dialogue), skippable, on the dialogue volume group. PIP gets a clean synthetic chirp voice; humans get none or a short radio squelch.
