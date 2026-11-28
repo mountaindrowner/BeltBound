@@ -5,6 +5,7 @@
   "nodes": {
     "hail": {
       "speaker": "Brrk-of-Seven",
+      "expression": "alarmed",
       "text": "Klik! Contractor! You have arrived at the precise moment of my embarrassment. My sandwich press has welded itself to the favour ledger, and the ledger is bolted to the engine. I cannot move, and worse, I cannot eat.",
       "choices": [
         {
@@ -81,6 +82,7 @@
     },
     "freed-gift": {
       "speaker": "Brrk-of-Seven",
+      "expression": "pleased",
       "text": "No charge?! Then I am in your debt, and a Klykk in debt is a dangerous friend. Take one hundred and fifty credits \u2014 this is not payment, it is a deposit against the favour, which remains outstanding and ENORMOUS. I have written it down. Three times, one per arm. Klik-klik! That means hello, and that my ledger is open to you.",
       "choices": [
         {
@@ -105,6 +107,7 @@
     },
     "freed-sandwich": {
       "speaker": "Brrk-of-Seven",
+      "expression": "pleased",
       "text": "Half?! You drive a devastating bargain. It is fermented belt-lichen on rye. Here is your half, and a hundred credits because I cannot have the ledger say I paid a contractor in lunch. Klik-klik! Hello, and the ledger is open.",
       "choices": [
         {

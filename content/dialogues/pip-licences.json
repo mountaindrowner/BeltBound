@@ -12,6 +12,7 @@
     },
     "proud": {
       "speaker": "PIP",
+      "expression": "pleased",
       "text": "I have logged a measurable rise in your net worth and no hull breaches this hour. If that is what pride is, then yes.",
       "choices": [{ "id": "ok", "text": "I'll take it.", "next": null, "effects": [] }]
     }

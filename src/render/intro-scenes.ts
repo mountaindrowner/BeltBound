@@ -131,36 +131,100 @@ function rockField(p: Painter, seed: number, count: number, camX: number, parall
   }
 }
 
-/** Bespoke art when the pipeline has it: the image centred, the starfield around it, dithered edges, an optional parallax foreground. */
-function bespoke(p: Painter, id: string, set: string, c: SceneClock): boolean {
+/** Where a bespoke scene image sits on screen this frame (logical pixels). */
+interface Placed {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
+/**
+ * Per-scene framing for the bespoke images (M5-ART-01). `dy` moves the image up or down from centre (the
+ * transit Kestrel is lifted clear of the text plate); `backdrop: 'dark'` frames an interior with plain dark
+ * instead of the starfield. Images taller than the view drift through their overflow over the beat.
+ */
+const FRAMING: Readonly<Record<string, { readonly dy?: number; readonly backdrop?: 'space' | 'dark' }>> = {
+  'scene.intro.04-transit': { dy: -36 },
+  'scene.intro.05-void': { backdrop: 'dark' },
+};
+
+/** Bespoke art when the pipeline has it: the image framed by the starfield (or dark), dithered edges, an optional parallax foreground. */
+function bespoke(p: Painter, id: string, set: string, c: SceneClock): Placed | null {
   const img = p.assets.scenes.get(id);
-  if (!img) return false;
-  space(p, set, c.progress * 20, 0, c.t, c.reduced);
-  p.scene(id);
+  if (!img) return null;
+  const framing = FRAMING[id] ?? {};
+  if (framing.backdrop === 'dark') p.fill(NAVY0);
+  else space(p, set, c.progress * 20, 0, c.t, c.reduced);
+  // A slow vertical drift through whatever the view cannot show (none on screens taller than the art).
+  const overflow = Math.max(0, img.height - p.h);
+  const pan = Math.round(lerp(overflow / 2, -overflow / 2, c.reduced ? 0.5 : c.progress));
+  const dy = (framing.dy ?? 0) + pan;
+  p.scene(id, 0, dy);
   const x0 = Math.round((p.w - img.width) / 2);
-  const y0 = Math.round((p.h - img.height) / 2);
-  // Blend the image's edge into the surrounding field in four dither steps.
+  const y0 = Math.round((p.h - img.height) / 2 + dy);
+  // Blend every image edge that falls inside the view into the surrounding field, in four dither steps.
   for (let k = 0; k < 4; k++) {
     const a = 0.75 - k * 0.2;
-    if (x0 > 0) {
-      p.dither(a, NAVY0, x0 + k * 2, y0, 2, img.height);
-      p.dither(a, NAVY0, x0 + img.width - (k + 1) * 2, y0, 2, img.height);
-    }
-    if (y0 > 0) {
-      p.dither(a, NAVY0, x0, y0 + k * 2, img.width, 2);
-      p.dither(a, NAVY0, x0, y0 + img.height - (k + 1) * 2, img.width, 2);
-    }
+    if (x0 > 0) p.dither(a, NAVY0, x0 + k * 2, y0, 2, img.height);
+    if (x0 + img.width < p.w) p.dither(a, NAVY0, x0 + img.width - (k + 1) * 2, y0, 2, img.height);
+    if (y0 > 0) p.dither(a, NAVY0, x0, y0 + k * 2, img.width, 2);
+    if (y0 + img.height < p.h) p.dither(a, NAVY0, x0, y0 + img.height - (k + 1) * 2, img.width, 2);
   }
   const fg = p.assets.scenes.get(`${id}.fg`);
-  if (fg) p.ctx.drawImage(fg, Math.round((p.w - fg.width) / 2 + lerp(8, -8, c.progress)), Math.round((p.h - fg.height) / 2));
-  return true;
+  if (fg) p.ctx.drawImage(fg, Math.round((p.w - fg.width) / 2 + lerp(8, -8, c.progress)), Math.round((p.h - fg.height) / 2 + dy));
+  return { x: x0, y: y0, w: img.width, h: img.height };
+}
+
+/** The bespoke Meridian yard as the gates fail: the lights stutter, then the gate and the yard go dark in dither steps. */
+function gateFailsOver(p: Painter, at: Placed, c: SceneClock): void {
+  const since = c.t - GATE_FAILS_MS / 1000;
+  if (since < 0) return;
+  const flicker = !c.reduced && since < 0.9 && hash(Math.floor(c.t * 16)) > 0.45;
+  if (flicker) return;
+  const fade = c.reduced ? 1 : clamp01(since / 1.2);
+  // The gate ring sits at about (288, 104) in the image, radius 68: it goes darker than the yard around it.
+  const R = 70;
+  const level = Math.round(fade * 10);
+  if (level > 0) p.blit(p.cached(`gate-out-${level}`, R * 2 + 1, R * 2 + 1, (g) => g.ditherDisc(R, R, R, level / 16, NAVY0)), at.x + 288 - R, at.y + 104 - R);
+  p.dither(fade * 0.4, NAVY0, at.x, at.y, at.w, at.h);
+}
+
+/** The bespoke transit image's Kestrel (image pixels): its hull, the claim transponder on the core, PIP's dome. */
+const TRANSIT_ART = { hull: [190, 126, 126, 104], transponder: [262, 186], dome: [238, 164] } as const;
+
+/** The transit call-outs pinned to the Kestrel in the bespoke image, one at a time, as on the procedural scene. */
+function transitCallouts(p: Painter, at: Placed, c: SceneClock): Callout[] {
+  const out: Callout[] = [];
+  const ms = c.t * 1000;
+  const [hx, hy, hw, hh] = TRANSIT_ART.hull;
+  if (ms >= CALLOUT_MS[0]!) {
+    brackets(p, at.x + hx, at.y + hy, hw, hh, OCHRE3);
+    out.push({ id: 'kestrel', x: at.x + hx, y: at.y + hy - 2, text: 'Kestrel survey-miner · worn', side: 'above' });
+  }
+  if (ms >= CALLOUT_MS[1]!) {
+    const on = c.reduced || Math.floor(c.t * 2.5) % 2 === 0;
+    const tx = at.x + TRANSIT_ART.transponder[0];
+    const ty = at.y + TRANSIT_ART.transponder[1];
+    p.rect(tx - 1, ty - 1, 3, 3, on ? OCHRE4 : '#81502E');
+    p.dotted(tx, ty, at.x + 150, at.y + 150, OCHRE3, 2);
+    out.push({ id: 'transponder', x: at.x + 40, y: at.y + 150, text: 'Claim transponder · dormant', side: 'above' });
+  }
+  if (ms >= CALLOUT_MS[2]!) {
+    const px = at.x + TRANSIT_ART.dome[0];
+    const py = at.y + TRANSIT_ART.dome[1];
+    p.rect(px - 1, py - 1, 3, 3, Math.floor(c.t * 4) % 2 === 0 || c.reduced ? TEAL4 : TEAL3);
+    p.dotted(px, py, at.x + 330, at.y + 150, TEAL3, 2);
+    out.push({ id: 'pip', x: at.x + 332, y: at.y + 150, text: 'PIP · navigation assistant', side: 'right' });
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------- title
 
 /** The title's living background: the amber belt, the ringed giant, Dock Nine, and a Kestrel passing now and then. */
 export function drawTitle(p: Painter, c: SceneClock): void {
-  if (bespoke(p, 'scene.title.keyart', 'anchor', { ...c, progress: c.reduced ? 0.5 : (c.t / 120) % 1 })) {
+  if (bespoke(p, 'scene.title.keyart', 'anchor', { ...c, progress: c.reduced ? 0.5 : (c.t / 120) % 1 }) !== null) {
     leftShade(p);
     return;
   }
@@ -198,7 +262,12 @@ function leftShade(p: Painter): void {
 
 export function drawBeat(p: Painter, id: string, c: SceneClock, chart: ReachChart): Callout[] {
   const set = { 'scene.intro.01-reach': 'hollow', 'scene.intro.02-meridian': 'armada', 'scene.intro.03-rim': 'shale', 'scene.intro.04-transit': 'anchor', 'scene.intro.05-void': 'anchor' }[id] ?? 'anchor';
-  if (id !== 'scene.intro.06-pip' && bespoke(p, id, set, c)) return id === 'scene.intro.05-void' ? voidStamp(c) : [];
+  const placed = id === 'scene.intro.06-pip' ? null : bespoke(p, id, set, c);
+  if (placed) {
+    if (id === 'scene.intro.02-meridian') gateFailsOver(p, placed, c);
+    if (id === 'scene.intro.04-transit') return transitCallouts(p, placed, c);
+    return id === 'scene.intro.05-void' ? voidStamp(c) : [];
+  }
   switch (id) {
     case 'scene.intro.01-reach':
       return reach(p, c, chart);

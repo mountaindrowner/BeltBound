@@ -466,7 +466,7 @@ describe('missions: transmission history (masterplan §06.1 Dialogue: history, r
     expect(replay.speaker).toBe('Mara Venn');
     expect(replay.lines.map((l) => l.reply)).toEqual(['Who gave you this frequency?', "I'll come over."]);
     expect(replay.lines[1]!.text).toMatch(/^Dock Nine's traffic board/);
-    expect(selectTransmissionReplay(content, s, PIP)!.lines).toEqual([{ speaker: 'PIP', text: content.dialogues.get(PIP)!.nodes['report']!.text, reply: 'Patch me through to Mara.' }]);
+    expect(selectTransmissionReplay(content, s, PIP)!.lines).toEqual([{ speaker: 'PIP', expression: null, text: content.dialogues.get(PIP)!.nodes['report']!.text, reply: 'Patch me through to Mara.' }]);
     selectJournal(content, s);
     selectTransmissionLog(content, s);
     expect(s).toEqual(before);

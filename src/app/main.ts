@@ -20,7 +20,8 @@ import { FlightScene } from '../render/flight-scene.ts';
 import { fitView } from '../render/pixel-math.ts';
 import { el } from '../ui/dom.ts';
 import { Hud } from '../ui/hud.ts';
-import { Coach, pipPortrait } from '../ui/coach.ts';
+import { Coach, coachPortrait } from '../ui/coach.ts';
+import { PortraitBook } from '../ui/portraits.ts';
 import { selectCoach, type CoachCard } from '../application/coach.ts';
 import { Panels, type SoundSettings } from '../ui/panels.ts';
 import type { TitleSettings } from '../ui/title.ts';
@@ -168,6 +169,7 @@ async function boot(): Promise<void> {
   const registry = (await response.json()) as AssetRegistry;
   if (registry.registryVersion !== 1) throw new Error('unsupported asset registry version');
   const hulls = reviewHulls(registry);
+  const portraits = new PortraitBook(content.portraits, registry.portraits);
 
   const saves = new SaveService(new IndexedDbSaveStore(), content, () => Date.now());
   let loadProblems: readonly string[] = [];
@@ -347,6 +349,7 @@ async function boot(): Promise<void> {
         course = c;
       },
     },
+    portraits,
   );
   const minimap = el<HTMLCanvasElement>('minimap');
   minimap.addEventListener('click', () => {
@@ -591,7 +594,7 @@ async function boot(): Promise<void> {
   });
 
   const coach = new Coach(el('stage'), el('rotate-hint'), {
-    portrait: pipPortrait(registry),
+    portrait: coachPortrait(portraits),
     worldToScreen: (x, y) => scene.worldToScreen(x, y),
     stickActive: () => input.stick.active,
     onDismiss: (lesson) => {

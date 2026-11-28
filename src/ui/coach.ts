@@ -1,6 +1,7 @@
-import type { CoachCard, CoachPoint } from '../application/coach.ts';
+import { COACH_SPEAKER, type CoachCard, type CoachPoint } from '../application/coach.ts';
 import type { GameEvent } from '../domain/state.ts';
 import { h } from './dom.ts';
+import { portraitSmall, type PortraitBook } from './portraits.ts';
 import './coach.css';
 
 /**
@@ -11,8 +12,8 @@ import './coach.css';
  */
 
 export interface CoachDeps {
-  /** PIP's portrait from the asset registry when one exists; null shows a placeholder glyph. */
-  readonly portrait: string | null;
+  /** PIP's face (a crop of the dialogue portrait) when the art exists; null shows a placeholder glyph. */
+  readonly portrait: HTMLElement | null;
   readonly worldToScreen: (x: number, y: number) => { x: number; y: number; scale: number };
   readonly stickActive: () => boolean;
   readonly onDismiss: (lesson: string) => void;
@@ -29,14 +30,12 @@ const rectOf = (node: Element | null): Rect | null => {
   return r.width > 0 && r.height > 0 ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null;
 };
 
-/** Find a registry portrait for PIP without depending on its shape (the art pipeline owns it). */
-export function pipPortrait(registry: unknown): string | null {
-  const portraits = (registry as { portraits?: Record<string, unknown> } | null)?.portraits;
-  if (!portraits || typeof portraits !== 'object') return null;
-  const entry = portraits['portrait.pip.neutral'] ?? portraits['portrait.pip'] ?? Object.entries(portraits).find(([id]) => id.startsWith('portrait.pip'))?.[1];
-  const file = typeof entry === 'string' ? entry : entry && typeof entry === 'object' ? ['file', 'image', 'url', 'src', 'path'].map((k) => (entry as Record<string, unknown>)[k]).find((v) => typeof v === 'string') : undefined;
-  if (typeof file !== 'string' || file.length === 0 || /^[a-z]+:/i.test(file) || file.includes('..')) return null;
-  return file.startsWith('assets/') ? file : `assets/${file}`;
+/** The coach's face: the coach speaker's portrait through the same speaker → portrait mapping as dialogue, or null. */
+export function coachPortrait(book: PortraitBook): HTMLElement | null {
+  if (!book.art(COACH_SPEAKER)) return null;
+  const face = portraitSmall(book, COACH_SPEAKER, null, '');
+  face.classList.add('coach-avatar');
+  return face;
 }
 
 export class Coach {
@@ -68,9 +67,7 @@ export class Coach {
 
   constructor(parent: HTMLElement, before: Element | null, deps: CoachDeps) {
     this.deps = deps;
-    const avatar = deps.portrait
-      ? h('img', { class: 'coach-avatar', src: deps.portrait, alt: '', width: '40', height: '40' })
-      : h('div', { class: 'coach-avatar glyph', 'aria-hidden': 'true' }, h('span', { class: 'lens' }));
+    const avatar = deps.portrait ?? h('div', { class: 'coach-avatar glyph', 'aria-hidden': 'true' }, h('span', { class: 'lens' }));
     const check = h('div', { class: 'coach-check', 'aria-hidden': 'true' }, '✓');
     this.card.append(h('div', { class: 'coach-face' }, avatar, check), h('div', { class: 'coach-main' }, h('div', { class: 'coach-head' }, this.speaker, h('span', { class: 'coach-actions' }, this.why, this.ok, this.end)), this.line, this.detail));
     this.layer.append(this.lit, this.spot, this.bracket, this.edge, this.stick, this.card);

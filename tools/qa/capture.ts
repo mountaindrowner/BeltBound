@@ -545,6 +545,25 @@ async function answerComms(page: Page, choices: readonly string[], shot?: string
   await page.waitForSelector('#panel', { state: 'hidden' });
 }
 
+/** The portrait in `scope` is `id` and its image has loaded at its full art size (M5-ART-01). */
+async function portraitShown(page: Page, scope: string, id: string, width: number): Promise<void> {
+  const got = await page
+    .waitForFunction(
+      ([sc, i, w]) => {
+        const frame = document.querySelector(`${sc} [data-portrait]`);
+        const img = frame?.querySelector('img');
+        return frame?.getAttribute('data-portrait') === i && img !== null && img !== undefined && img.complete && img.naturalWidth === w;
+      },
+      [scope, id, width] as const,
+      { timeout: 4000 },
+    )
+    .then(
+      () => '',
+      async () => page.evaluate((sc) => document.querySelector(`${sc} [data-portrait]`)?.getAttribute('data-portrait') ?? 'none', scope),
+    );
+  check(got === '', `${scope}: portrait ${id} should be shown (got ${got})`);
+}
+
 /** Tap through a conversation that is already open. */
 async function answer(page: Page, choices: readonly string[]): Promise<void> {
   for (const choice of choices) {
@@ -722,9 +741,13 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   await player.act(dory.id, dory.x, dory.y, 'TALK', [dory.x, dory.y, dory.talkRadius - 35]);
   await page.waitForSelector('button[data-choice="rescue"]');
   check(!(await page.locator('button[data-choice="rescue"]').isDisabled()) && !(await page.locator('button[data-choice="claim"]').isDisabled()), 'with 10 coolant and room in the hold, both Dory choices should be open');
+  await portraitShown(page, '#panel .speaker', 'portrait.human.dory.neutral', 96);
   await player.shot('57-dory-stranded.png');
   const beforeDory = await state();
-  await answer(page, ['rescue', 'bye']);
+  await page.locator('button[data-choice="rescue"]').tap();
+  // Her line after the rescue is tagged relieved: the portrait changes expression with the line.
+  await portraitShown(page, '#panel .speaker', 'portrait.human.dory.relieved', 96);
+  await answer(page, ['bye']);
   s = await state();
   check(s.flags['dory.rescued'] === true && (s.cargo['resource.coolant'] ?? 0) === 0, 'the rescue should take exactly the 10 coolant');
   check((s.reputation['faction.belt-union'] ?? 0) === (beforeDory.reputation['faction.belt-union'] ?? 0) + 10, 'rescuing Dory should earn exactly +10 Union standing');
@@ -1010,6 +1033,7 @@ try {
     check(s.credits === 900 && (await tutorial()) === 'move', 'new game should start at 900 Cr on the "move" step');
     // The onboarding is PIP's coaching: one line, a drag hint where the stick goes, the plain strip hidden behind it.
     await coachOn(page, 'move', 'stick:left');
+    await portraitShown(page, '#coach', 'portrait.ship-ai.pip.neutral', 96);
     check(((await page.locator('#coach .coach-line').textContent()) ?? '') === 'Drag on the left side of the screen to fly.', 'PIP should say which side to drag on');
     check(await page.locator('#objective').isHidden(), 'while PIP coaches, the plain objective strip stays out of the way');
     await page.locator('#coach-why').tap();

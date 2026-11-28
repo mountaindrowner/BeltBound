@@ -246,7 +246,7 @@ export class FrontEnd {
       sheet === 'settings'
         ? settingsSheet(host.settings, () => this.startIntro('replay'), rerender, close)
         : sheet === 'credits'
-          ? creditsSheet({ version: host.version, scenes: scenes.length, pixellabScenes: scenes.filter((s) => /pixellab/i.test(s.source ?? '')).length, portraits: this.assets?.portraitCount ?? 0 }, close)
+          ? creditsSheet({ version: host.version, scenes: scenes.length, pixellabScenes: scenes.filter((s) => /pixellab/i.test(s.source ?? '')).length, portraits: this.assets?.portraitCount ?? 0, portraitCharacters: this.assets?.portraitCharacters ?? 0, pixellabPortraits: this.assets?.pixellabPortraits ?? 0 }, close)
           : summary
             ? confirmSheet(summary, () => this.startIntro('new'), close)
             : h('div', {}),

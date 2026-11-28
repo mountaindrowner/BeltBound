@@ -6,6 +6,7 @@ import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
 import { courseWaypoint, selectReachMap, selectSectorMap, selectSystemMap, type Course } from '../application/navigation.ts';
 import { el, h } from './dom.ts';
 import { drawReach, drawSector, drawSystem, ROCK_COLOUR } from './map-draw.ts';
+import { portraitFull, portraitSmall, type PortraitBook } from './portraits.ts';
 
 export interface NavActions {
   readonly course: () => Course | null;
@@ -74,9 +75,11 @@ export class Panels {
   private journalScroll = 0;
 
   private readonly nav: NavActions;
+  private readonly portraits: PortraitBook;
 
-  constructor(game: Game, menu: MenuActions, notify: (text: string) => void, nav: NavActions) {
+  constructor(game: Game, menu: MenuActions, notify: (text: string) => void, nav: NavActions, portraits: PortraitBook) {
     this.nav = nav;
+    this.portraits = portraits;
     this.game = game;
     this.menu = menu;
     this.notify = notify;
@@ -815,7 +818,7 @@ export class Panels {
       'section',
       { class: 'sheet', 'aria-label': `Conversation with ${view.speaker}` },
       h('header', {}, h('h2', {}, view.speaker)),
-      h('div', { class: 'body' }, h('div', { class: 'speaker' }, h('div', { class: 'portrait-placeholder', 'aria-hidden': 'true' }, 'portrait pending art approval'), h('p', { class: 'speech' }, view.text)), choices),
+      h('div', { class: 'body' }, h('div', { class: 'speaker' }, portraitFull(this.portraits, view.speaker, view.expression), h('div', { class: 'lines' }, h('p', { class: 'speech' }, view.text), choices))),
     );
   }
 
@@ -940,6 +943,7 @@ export class Panels {
           h(
             'div',
             { class: 'row', 'data-transmission-log': t.id },
+            portraitSmall(this.portraits, t.speaker, null, ''),
             h('div', { class: 'grow' }, h('div', {}, t.speaker), h('div', { class: 'sub' }, t.firstLine)),
             h('button', { type: 'button', 'data-replay': t.id, 'aria-label': `Read the transmission from ${t.speaker} again`, click: () => this.showTransmission(t.id) }, 'Read'),
           ),
@@ -970,7 +974,7 @@ export class Panels {
     if (view === null) return h('section', { class: 'sheet', 'aria-label': 'Transmission' }, h('header', {}, h('h2', {}, 'Transmission'), backButton), h('div', { class: 'body' }, h('p', { class: 'note' }, 'Not heard yet.')));
     const body = h('div', { class: 'body' }, h('p', { class: 'note' }, 'Recorded transmission. Reading it again changes nothing.'));
     for (const line of view.lines) {
-      body.append(h('div', { class: 'speaker replay-line' }, h('p', { class: 'speech' }, h('span', { class: 'sub' }, `${line.speaker}: `), line.text)));
+      body.append(h('div', { class: 'speaker replay-line' }, portraitSmall(this.portraits, line.speaker, line.expression, ''), h('p', { class: 'speech' }, h('span', { class: 'sub' }, `${line.speaker}: `), line.text)));
       if (line.reply !== null) body.append(h('p', { class: 'sub replay-reply' }, `You: ${line.reply}`));
     }
     return h('section', { class: 'sheet', 'aria-label': `Transmission from ${view.speaker}` }, h('header', {}, h('h2', {}, `Transmission: ${view.speaker}`), backButton), body);

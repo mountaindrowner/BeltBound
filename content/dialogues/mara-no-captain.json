@@ -19,6 +19,7 @@
     },
     "kade": {
       "speaker": "Mara Venn",
+      "expression": "wary",
       "text": "Captain Kade runs the Red Wake in the Drift. He sits in the middle of the Armada and charges the dead for parking. He's polite, he's patient, and he has never once lost money. I'd rather owe him nothing. We'll see how that goes.",
       "choices": [{ "id": "ways", "text": "And the Jackal?", "next": "ways", "effects": [] }]
     },

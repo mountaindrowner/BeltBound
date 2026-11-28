@@ -29,6 +29,9 @@ try {
   for (const b of content.buildings.values()) need(b.sprite, b.id);
   for (const d of content.drones.values()) need(d.sprite, d.id);
   need('building.union.claim-beacon', 'colony');
+  // Every face content/portraits.json promises exists in the compiled art (portraits come from art/pixellab/clean).
+  const compiled = (art.json.get('registry.json') as { portraits?: Record<string, unknown> } | undefined)?.portraits ?? {};
+  for (const p of content.portraits.values()) for (const e of p.expressions) if (p.portrait !== null && !compiled[`${p.portrait}.${e}`]) errors.push(`portraits: ${p.speaker} → ${p.portrait}.${e} is not produced by the art compiler`);
   const state = createNewGame(content);
   const sector = content.sectors.get(state.sectorId)!;
   if (state.asteroids.length < sector.fixedAsteroids.length + sector.field.count) errors.push(`${sector.id}: only ${state.asteroids.length} asteroids could be placed`);
@@ -41,7 +44,7 @@ try {
       if (m.power > hull.base.power) errors.push(`${id}: can never be powered by ${hull.id}`);
     }
   }
-  summary = `${content.resources.size} resources, ${content.modules.size} modules, ${content.hulls.size} hulls, ${content.sectors.size} sectors in ${content.systems.size} systems, ${content.dialogues.size} dialogues, ${content.buildings.size} buildings, ${content.recipes.size} recipes, ${content.drones.size} drones, ${content.contractTemplates.size} contract templates, ${content.factions.size} factions, ${content.tutorialSteps.length} tutorial steps, ${content.lessons.length} lessons`;
+  summary = `${content.resources.size} resources, ${content.modules.size} modules, ${content.hulls.size} hulls, ${content.sectors.size} sectors in ${content.systems.size} systems, ${content.dialogues.size} dialogues, ${content.buildings.size} buildings, ${content.recipes.size} recipes, ${content.drones.size} drones, ${content.contractTemplates.size} contract templates, ${content.factions.size} factions, ${content.tutorialSteps.length} tutorial steps, ${content.lessons.length} lessons, ${content.portraits.size} portrait speakers`;
 } catch (error) {
   errors.push(error instanceof Error ? error.message : String(error));
 }

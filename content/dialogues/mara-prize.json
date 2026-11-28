@@ -24,6 +24,7 @@
     },
     "report-towed": {
       "speaker": "Mara Venn",
+      "expression": "pleased",
       "text": "Saw the Compact tug bring the Dazzle in. Nobody shot, nobody boarded, a Jackal in your hangar for the price of a tow. That's the cleverest thing anyone's done in the Drift this month, and I was here for all of it. The prize court pays three thousand for a Wake hull brought in whole. I put your name down.",
       "choices": [
         { "id": "cannon", "text": "I never fired your ion cannon.", "next": "cannon", "effects": [] },
