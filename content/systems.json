@@ -146,17 +146,17 @@
         {
           "sector": "sector.pale.comet-approach",
           "orbit": 0.42,
-          "angle": 2.6
+          "angle": 2.5
         },
         {
           "sector": "sector.pale.tail-field",
           "orbit": 0.66,
-          "angle": -0.35
+          "angle": -2.45
         },
         {
           "sector": "sector.pale.deep-core",
           "orbit": 0.86,
-          "angle": 0.75
+          "angle": -1.2
         }
       ],
       "zones": [
