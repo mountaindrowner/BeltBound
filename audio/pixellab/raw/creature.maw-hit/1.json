@@ -1,0 +1,52 @@
+{
+  "asset": "creature.maw-hit",
+  "date": "2026-11-28T19:03:40.000061+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a weapon shot striking thick armour plates of ice on a huge creature: a sharp ice crack and a short low rumble",
+    "seconds": 0.8,
+    "name": "BELTBORN creature.maw-hit"
+  },
+  "note": "M5-ART-03 sub-batch S3: Comet Maw",
+  "takeIndex": 1,
+  "takesInCall": 1,
+  "backgroundJobId": "622d49d9-5a95-4380-bd22-0aedae3a1749",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1.0,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "622d49d9-5a95-4380-bd22-0aedae3a1749",
+    "status": "processing",
+    "sound_effect": {
+      "id": "4e2afb98-d13d-427e-8a0f-f9f34b214cb3",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN creature.maw-hit",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "a weapon shot striking thick armour plates of ice on a huge creature: a sharp ice crack and a short low rumble",
+      "seconds": 0.8,
+      "created_at": "2026-11-28T19:03:30.575186+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00216
+  },
+  "result": {
+    "id": "4e2afb98-d13d-427e-8a0f-f9f34b214cb3",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN creature.maw-hit",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/cd45f464-2c95-430b-80ca-2fe82bb7240a/beltborn-creature-maw-hit.wav",
+    "duration_ms": 836,
+    "prompt": "a weapon shot striking thick armour plates of ice on a huge creature: a sharp ice crack and a short low rumble",
+    "seconds": 0.8,
+    "created_at": "2026-11-28T19:03:30.575186+00:00"
+  },
+  "file": "1.wav",
+  "balanceBefore": 6871.70000000001,
+  "balanceAfter": 6870.70000000001,
+  "batch": "M5-ART-03",
+  "approval": "candidate"
+}
