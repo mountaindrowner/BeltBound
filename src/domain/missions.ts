@@ -8,7 +8,7 @@ import { changeReputation, standingWith } from './reputation.ts';
 import { cargoUsed, MAX_CREDITS, type ColonyState, type GameEvent, type GameState, type MissionProgress } from './state.ts';
 import { shipStats } from './stats.ts';
 import { SIM_HZ } from './clock.ts';
-import { armDefence, armRun, scenarioFlag, startConvoy, stopConvoy, stopDefence, stopRun } from './scenarios.ts';
+import { armDefence, armRun, reformConvoy, scenarioFlag, startConvoy, stopConvoy, stopDefence, stopRun } from './scenarios.ts';
 
 /**
  * Missions (masterplan §12.4): a mission is a sequence of stages, each a set
@@ -93,7 +93,9 @@ export function applyEffects(content: Content, state: GameState, effects: readon
         break;
       }
       case 'grantBuilding': {
-        const colony = effectColony(s, effect.site);
+        // At the named claim; if that rock was never staked, at the first claim instead, so a reward is never lost
+        // (masterplan 4.1: owning the second base is optional, and 4.2's trade dock kit still arrives).
+        const colony = effectColony(s, effect.site) ?? firstColony(s);
         if (colony !== null) {
           s = withColony(s, { ...colony, grants: addUnits(colony.grants, { [effect.building]: 1 }, 1) });
           events.push({ type: 'BuildingGranted', site: colony.site, building: effect.building });
@@ -330,7 +332,7 @@ export function objectiveStatus(content: Content, state: GameState, progress: Mi
 function countOf(content: Content, objective: ObjectiveDef, event: GameEvent): number {
   switch (objective.kind) {
     case 'sell':
-      if ((objective.resource !== null && 'resource' in event && event.resource !== objective.resource) || (objective.station !== null && 'station' in event && event.station !== objective.station)) return 0;
+      if ((objective.resource !== null && 'resource' in event && event.resource !== objective.resource && !objective.substitutes.includes(event.resource)) || (objective.station !== null && 'station' in event && event.station !== objective.station)) return 0;
       if (event.type === 'Sold' && (objective.via === 'hold' || objective.via === 'any')) return event.units;
       if (event.type === 'DockTraded' && event.kind === 'sell' && (objective.via === 'dock' || objective.via === 'any')) return event.units;
       if (event.type === 'FleetSold' && (objective.via === 'fleet' || objective.via === 'any')) return event.units;
@@ -467,6 +469,13 @@ function advanceMission(content: Content, state: GameState, id: string, events: 
   let progress = state.missions.active[id]!;
   const stage = def.stages[progress.stage]!;
   let s = state;
+  // A convoy this stage still needs that was lost, or arrived short of the freighters it asks for, forms again.
+  for (const o of stage.objectives) {
+    if (o.kind !== 'convoy' || o.outcome !== 'arrived' || progress.done.includes(o.id) || s.scenarios.convoys.some((c) => c.id === o.convoy)) continue;
+    const arrived = s.flags[scenarioFlag('arrived', o.convoy)] === true;
+    if (arrived && (s.scenarios.arrivals[o.convoy] ?? 0) >= o.minSurvivors) continue;
+    if (arrived || s.flags[scenarioFlag('lost', o.convoy)] === true) s = reformConvoy(content, s, o.convoy, events);
+  }
   // Latch objectives that are met now (carry stays live, so it is never latched).
   const newlyDone: string[] = [];
   for (const o of stage.objectives) {

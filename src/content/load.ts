@@ -315,7 +315,7 @@ const objectiveBase = { id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().m
 const fewCount = z.number().int().min(1).max(24);
 const objectiveSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...objectiveBase, kind: z.literal('flag'), key: flagKey, at: id('contact').nullable().default(null) }),
-  z.strictObject({ ...objectiveBase, kind: z.literal('sell'), resource: id('resource').nullable(), units, station: id('station').nullable().default(null), via: z.enum(['hold', 'dock', 'fleet', 'any']).default('hold') }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('sell'), resource: id('resource').nullable(), substitutes: z.array(id('resource')).max(4).default([]), units, station: id('station').nullable().default(null), via: z.enum(['hold', 'dock', 'fleet', 'any']).default('hold') }),
   z.strictObject({ ...objectiveBase, kind: z.literal('buy'), resource: id('resource').nullable(), units, station: id('station').nullable().default(null) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('trade'), resource: id('resource').nullable(), from: id('station').nullable().default(null), to: id('station').nullable().default(null), profit: z.number().int().min(1).max(1_000_000) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('dock'), station: id('station') }),
@@ -893,6 +893,14 @@ export function loadContent(raw: RawContent): Content {
         ids.add(o.id);
         if (o.route !== null && !routeIds.has(o.route)) errors.push(`${m.id}/${o.id}: unknown route ${o.route}`);
         if ((o.kind === 'sell' || o.kind === 'mine') && o.resource !== null && !resources.has(o.resource)) errors.push(`${m.id}/${o.id}: unknown ${o.resource}`);
+        if (o.kind === 'sell' && o.substitutes.length > 0) {
+          if (o.resource === null) errors.push(`${m.id}/${o.id}: substitutes stand in for a named resource`);
+          for (const r of o.substitutes) {
+            if (!resources.has(r)) errors.push(`${m.id}/${o.id}: unknown substitute ${r}`);
+            else if (r === o.resource || o.substitutes.indexOf(r) !== o.substitutes.lastIndexOf(r)) errors.push(`${m.id}/${o.id}: ${r} is listed twice`);
+            else if (o.station !== null && !allStationDefs.find((x) => x.id === o.station)?.market[r]) errors.push(`${m.id}/${o.id}: ${o.station} does not trade ${r}`);
+          }
+        }
         if ((o.kind === 'carry' || o.kind === 'produce') && !resources.has(o.resource)) errors.push(`${m.id}/${o.id}: unknown ${o.resource}`);
         if (o.kind === 'build' && !buildings.has(o.building)) errors.push(`${m.id}/${o.id}: unknown ${o.building}`);
         if ((o.kind === 'claim' || o.kind === 'build' || o.kind === 'produce' || o.kind === 'drones' || o.kind === 'delivery') && o.site !== null && !siteIds.has(o.site)) errors.push(`${m.id}/${o.id}: unknown claim site ${o.site}`);

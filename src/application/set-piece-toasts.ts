@@ -53,7 +53,7 @@ export function setPieceToast(content: Content, state: GameState, e: GameEvent):
         const def = sc.convoys.get(e.id)!;
         return e.outcome === 'arrived'
           ? { text: `${def.name} arrived: ${e.survivors} of ${def.ships.length} freighter${def.ships.length === 1 ? '' : 's'} made it.`, ms: 5000 }
-          : { text: `${def.name} lost: every freighter is gone. It can be sent again.`, ms: 5000 };
+          : { text: `${def.name} lost: every freighter is gone. ${state.scenarios.convoys.some((c) => c.id === e.id) ? 'Another is forming up at the start of its run.' : 'It can be sent again.'}`, ms: 5000 };
       }
       if (e.kind === 'defence') {
         const def = sc.defences.get(e.id)!;

@@ -342,3 +342,10 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Topic | Decision | Revisit when |
 |---|---|---|
 | PixelLab approval | Owner approved batch M5-ART-02: portraits for the chapter 4 cast (Director Sable Rook, Inspector Ilse Varga, Oriel Banda, Pell Achterberg, Zekk-of-Nine) plus the title key art (`scene.title.keyart`); hard cap 400 subscription generations (balance 7,447.7 before the batch). Same rules as batch 1: manifest first, raw results unmodified with sidecars, per-asset provenance, all candidate | next batch |
+
+## 2026-11-28 — PixelLab audio batch
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| PixelLab audio approval | Owner: use PixelLab's music and sound tools "as soon as possible". Batch M5-AUDIO-01: region themes (Anchor, Cinder, Drift, Kepler) plus title and story, each calm with tension/combat restyles of the same melody made into seamless loops, and generated replacements for the most-heard sound effects; hard cap 800 subscription generations. Same discipline as the art batches (manifest first, raw unmodified with sidecars, provenance, all candidate, never in scripts or CI); offline playback with lazy per-region loading and the synthesised audio as fallback. Documented costs: music 10 generations per two takes, loop 4, sound effects ~0.614 per second | after listening |
+| Audio licence | PixelLab's terms for commercial use of generated music and sound must be recorded with the batch (as for the images) | before any release |

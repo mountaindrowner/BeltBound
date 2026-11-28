@@ -1,5 +1,5 @@
 import type { Content, LessonCondition, LessonDef } from './content-types.ts';
-import { firstColony } from './colony.ts';
+import { colonyAt, firstColony } from './colony.ts';
 import { isDisabled } from './combat.ts';
 import { isBeaten } from './encounters.ts';
 import { deepScanBlocker } from './scanner.ts';
@@ -210,6 +210,17 @@ export function lessonCondition(content: Content, state: GameState, condition: L
       return anyFlag(state, 'captain.') || happened((e) => e.type === 'ShipSwitched' || e.type === 'CaptainHired');
     case 'markets-known':
       return state.dockedAt !== null && Object.keys(state.marketMemory).length >= 2;
+    // Chapter 4: a second rock, automated trade and fusion power (any claim, not only the first).
+    case 'second-claim-ready':
+      return colony !== null && state.colonies.length < state.claimSlots && flying && sector.claimSites.some((site) => colonyAt(state, site.id) === null && (site.requires === null || state.flags[site.requires.flag] === true));
+    case 'has-second-colony':
+      return state.colonies.length >= 2;
+    case 'has-trade-dock':
+      return state.colonies.some((c) => c.buildings.some((b) => content.buildings.get(b.def)!.trade !== null));
+    case 'route-set':
+      return state.colonies.some((c) => c.buildings.some((b) => b.route !== null)) || happened((e) => e.type === 'RouteSet' && e.order !== null);
+    case 'has-fusion':
+      return state.colonies.some((c) => c.buildings.some((b) => content.buildings.get(b.def)!.fuel !== null));
   }
 }
 

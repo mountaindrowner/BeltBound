@@ -603,7 +603,8 @@ export type Effect =
   | { readonly type: 'raid'; readonly delaySeconds: number }
   /**
    * One free building owed to a claim (a starter parts grant): the next one built there costs nothing. At the
-   * claim on `site`, else at the first claim (the oldest colony); no such claim, no grant.
+   * claim on `site` (or, when that rock is not staked, at the first claim), else at the first claim (the oldest
+   * colony); no claim at all, no grant.
    */
   | { readonly type: 'grantBuilding'; readonly building: string; readonly site: string | null }
   /** A drone into a free cradle at `site`'s colony (null: the first colony with a free cradle); with no free cradle, its price in credits instead. */
@@ -665,9 +666,11 @@ export type ObjectiveKind =
   /**
    * Units sold since the stage began, anywhere or at one station: from the hold (`hold`, the default), by
    * a colony trade dock's route (`dock`), by a fleet ship's job (`fleet`: a trade route's far end, or its
-   * home station for mining and hauling), or any of them (`any`).
+   * home station for mining and hauling), or any of them (`any`). `substitutes` are other goods that count
+   * as the named one (masterplan 4.2 "deliver 100 alloy/plates mix (substitutes allowed)"); they need a named
+   * `resource`.
    */
-  | { readonly kind: 'sell'; readonly resource: string | null; readonly units: number; readonly station: string | null; readonly via: 'hold' | 'dock' | 'fleet' | 'any' }
+  | { readonly kind: 'sell'; readonly resource: string | null; readonly substitutes: readonly string[]; readonly units: number; readonly station: string | null; readonly via: 'hold' | 'dock' | 'fleet' | 'any' }
   /** Units bought since the stage began, anywhere or at one station. */
   | { readonly kind: 'buy'; readonly resource: string | null; readonly units: number; readonly station: string | null }
   /**
@@ -854,6 +857,7 @@ export const LESSON_CONDITIONS = [
   'hostile-near', 'fired', 'boss-engaged', 'enemy-beaten', 'took-ship', 'wreck-towable', 'towed',
   'uncharted-here', 'scanned', 'deep-scan-ready', 'deep-scanned', 'wider-reach', 'gate-targeted', 'jumped', 'lane-targeted', 'lane-jumped',
   'two-jobs', 'comms-waiting', 'comms-opened', 'board-here', 'contract-taken', 'standing-changed', 'second-ship', 'ship-crewed', 'markets-known',
+  'second-claim-ready', 'has-second-colony', 'has-trade-dock', 'route-set', 'has-fusion',
 ] as const;
 export type LessonCondition = (typeof LESSON_CONDITIONS)[number];
 

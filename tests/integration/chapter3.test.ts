@@ -566,7 +566,8 @@ function chapterExit(s: GameState, credits: number, events: readonly GameEvent[]
   const after = steps(content, s, HOLD, 5 * SECOND);
   expect(after.missions.completed.filter((m) => m === ARMADA)).toHaveLength(1);
   expect(after.credits).toBe(s.credits);
-  expect(Object.keys(after.missions.active)).toEqual([]);
+  // Chapter 4 begins at once (masterplan: Kepler unlocked); chapter4.test.ts plays it.
+  expect(Object.keys(after.missions.active)).toEqual(['mission.ch4.ore-crown-dispute']);
   assertInvariants(content, after);
 }
 
@@ -713,7 +714,7 @@ describe('chapter 3 content', () => {
   const ids = ['dialogue.mara.drift-lane', 'dialogue.sorrel.harbourmaster', 'dialogue.vess.salvage-broker', 'dialogue.sorrel.books', 'dialogue.mara.drift-hail', 'dialogue.mara.no-captain', 'dialogue.mara.prize', 'dialogue.kade.first-call', 'dialogue.sorrel.credentials', 'dialogue.kade.share-call', 'dialogue.kade.armada', 'dialogue.kade.after-breaker', 'dialogue.kade.bypassed', 'dialogue.pip.handshake', 'dialogue.sorrel.handshake', 'dialogue.pip.licences'];
 
   it('loads: three primary missions in order, each started by the one before, at the masterplan reward values', () => {
-    expect([...content.missions.keys()].slice(6)).toEqual([PASSAGE, CAPTAIN, ARMADA]);
+    expect([...content.missions.keys()].slice(6, 9)).toEqual([PASSAGE, CAPTAIN, ARMADA]);
     expect(content.missions.get(PASSAGE)!.requires.missions).toEqual(['mission.ch2.second-seat']);
     expect(content.missions.get(CAPTAIN)!.requires.missions).toEqual([PASSAGE]);
     expect(content.missions.get(ARMADA)!.requires.missions).toEqual([CAPTAIN]);
