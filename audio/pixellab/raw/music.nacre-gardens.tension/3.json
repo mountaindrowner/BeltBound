@@ -101,5 +101,7 @@
   "balanceBefore": 6674.70000000001,
   "balanceAfter": 6664.70000000001,
   "batch": "M5-ART-04",
-  "approval": "candidate"
+  "approval": "candidate",
+  "fileTracked": false,
+  "fileNote": "Not a source of any cleaned file: the audio is kept unmodified outside git (artifacts/pixellab-audio-raw-unpicked/ in the batch worktree) to keep the repository small; it stays in the PixelLab library under result.id and can be fetched again from result.audio_url."
 }
