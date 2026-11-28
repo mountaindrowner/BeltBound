@@ -454,8 +454,9 @@ try {
 
     // ---------- First home: mine a load, claim the rock, build, refine ----------
     await player.flyTo(60, 110, 30);
-    await player.tapWorld(rock.x, rock.y);
+    // Close in first, then select: from (60, 110) the rock's centre sits at the top edge of the screen.
     await player.flyTo(rock.x, rock.y, rock.radius + 45);
+    await player.tapWorld(rock.x, rock.y);
     await page.locator('#btn-action').tap();
     await page.waitForFunction(() => Number(document.body.dataset['cargo']) >= 16, undefined, { timeout: 20_000 });
     await page.locator('#btn-action').tap(); // STOP
