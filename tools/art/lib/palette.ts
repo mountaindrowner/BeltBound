@@ -31,12 +31,19 @@ export class Palette {
     return r.length;
   }
 
-  /** Colour at a ramp tone, clamped to the ramp's range. */
+  /** Colour at a ramp tone, clamped to the ramp's range. Memoised (generators ask per pixel); Rgba is read-only. */
   colour(ramp: string, tone: number): Rgba {
+    const key = `${ramp}:${tone}`;
+    const hit = this.colours.get(key);
+    if (hit) return hit;
     const r = this.data.ramps[ramp];
     if (!r) throw new Error(`unknown palette ramp "${ramp}"`);
-    return hexToRgba(r[Math.max(0, Math.min(r.length - 1, tone))]!);
+    const c = hexToRgba(r[Math.max(0, Math.min(r.length - 1, tone))]!);
+    this.colours.set(key, c);
+    return c;
   }
+
+  private readonly colours = new Map<string, Rgba>();
 
   allColours(): Set<string> {
     return new Set(Object.values(this.data.ramps).flat());

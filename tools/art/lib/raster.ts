@@ -95,11 +95,16 @@ export class Raster {
 
   /** Distinct opaque colours as #rrggbb. */
   colours(): Set<string> {
-    const set = new Set<string>();
-    for (let i = 0; i < this.data.length; i += 4) {
-      if (this.data[i + 3] === 0) continue;
-      set.add('#' + [this.data[i]!, this.data[i + 1]!, this.data[i + 2]!].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase());
+    // Distinct RGB values first (as integers, in order of first appearance), then one string each: the art build
+    // asks this of every image, and building a string per pixel was most of its time.
+    const seen = new Set<number>();
+    const d = this.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] === 0) continue;
+      seen.add((d[i]! << 16) | (d[i + 1]! << 8) | d[i + 2]!);
     }
+    const set = new Set<string>();
+    for (const v of seen) set.add('#' + v.toString(16).padStart(6, '0').toUpperCase());
     return set;
   }
 
