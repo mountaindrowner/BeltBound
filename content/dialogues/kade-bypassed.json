@@ -1,0 +1,33 @@
+{
+  "id": "dialogue.kade.bypassed",
+  "start": "call",
+  "entries": [{ "flag": "kade.fight", "node": "call-warm" }],
+  "nodes": {
+    "call": {
+      "speaker": "Captain Kade",
+      "text": "Contractor. I just watched the Ninth Hour light up from the other side of my own graveyard, and I did not see you do it. Through the dark, on a scanner and nerve. I said I would call it fair, so I do. It was fair. It was also expensive, for me, and I will remember it.",
+      "choices": [
+        { "id": "fair", "text": "You told me where to look.", "next": "fair", "effects": [] },
+        { "id": "next", "text": "Next time, then.", "next": "next", "effects": [] }
+      ]
+    },
+    "call-warm": {
+      "speaker": "Captain Kade",
+      "text": "Contractor. I sat in the core with the Breaker's guns warm, waiting for you to come and take the road. Instead the Ninth Hour lit up from the dark side of my own graveyard. You went round me. I am standing my crew down; there is nothing left here to guard. It was fair. It was also expensive, for me.",
+      "choices": [
+        { "id": "fair", "text": "You told me where to look.", "next": "fair", "effects": [] },
+        { "id": "next", "text": "Next time, then.", "next": "next", "effects": [] }
+      ]
+    },
+    "fair": {
+      "speaker": "Captain Kade",
+      "text": "I told you where nobody could see. That is different from telling you that nobody could fly it. Lesson learned. Next time I will be watching the dark.",
+      "choices": [{ "id": "ok", "text": "Then I'll find somewhere darker.", "next": null, "effects": [] }]
+    },
+    "next": {
+      "speaker": "Captain Kade",
+      "text": "There is always a next time in the Drift. That is the only thing I like about it.",
+      "choices": [{ "id": "ok", "text": "Fly safe, Kade.", "next": null, "effects": [] }]
+    }
+  }
+}

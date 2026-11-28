@@ -1,0 +1,19 @@
+{
+  "id": "dialogue.pip.licences",
+  "start": "note",
+  "nodes": {
+    "note": {
+      "speaker": "PIP",
+      "text": "Compact credentials job: closed. New in your registry: a smelter licence and a chemical licence. Both buildings can now go up at your rock. Their inputs, nickel ore and volatile ice, are not found in the Drift. The Kepler lane is on the Compact's paper; its gate has not yet woken. I will tell you when it does.",
+      "choices": [
+        { "id": "ok", "text": "Thanks, PIP.", "next": null, "effects": [] },
+        { "id": "proud", "text": "Are you proud of me, PIP?", "next": "proud", "effects": [] }
+      ]
+    },
+    "proud": {
+      "speaker": "PIP",
+      "text": "I have logged a measurable rise in your net worth and no hull breaches this hour. If that is what pride is, then yes.",
+      "choices": [{ "id": "ok", "text": "I'll take it.", "next": null, "effects": [] }]
+    }
+  }
+}

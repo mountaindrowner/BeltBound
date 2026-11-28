@@ -504,8 +504,9 @@ describe('chapter 2.3, Second Seat', () => {
     s = crewAndShip(s, burro.id);
     s = readComms(s, { 'dialogue.mara.first-shipment': ['warm', 'now', 'ready'] });
     expect(s.missions.completed.slice(-3)).toEqual([HANDS, EMBER, SEAT]);
-    // Chapter 2 is complete; nothing auto-starts after it yet (Drift is not built).
-    expect(Object.keys(s.missions.active)).toEqual([]);
+    // Chapter 2 is complete, the Drift lane is open, and chapter 3 begins (chapter3.test.ts plays it).
+    expect(s.flags['unlock.drift']).toBe(true);
+    expect(Object.keys(s.missions.active)).toEqual(['mission.ch3.freeport-passage']);
     assertInvariants(content, s);
   });
 
@@ -692,7 +693,7 @@ describe('chapter 2 content validation', () => {
 
   it('the shipped chapter 2 loads', () => {
     expect(failure(() => {})).toBe('');
-    expect([...content.missions.keys()].slice(3)).toEqual([HANDS, EMBER, SEAT]);
+    expect([...content.missions.keys()].slice(3, 6)).toEqual([HANDS, EMBER, SEAT]);
   });
 
   it('refuses goods or hulls handed over without the check the player sees, or outside dialogue, and unknown grants', () => {

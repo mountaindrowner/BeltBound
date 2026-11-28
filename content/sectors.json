@@ -145,7 +145,8 @@
           "collisionRadius": 26,
           "talkRadius": 100,
           "dialogue": "dialogue.mara.empty-rock",
-          "appearsWith": "mara.arrived"
+          "appearsWith": "mara.arrived",
+          "leavesWith": "mara.drift"
         }
       ],
       "fixedAsteroids": [
@@ -1298,6 +1299,12 @@
           ],
           "brokerPercent": 35,
           "faction": "faction.freeport-compact",
+          "brokerage": {
+            "permille": 60,
+            "reductions": [
+              { "flag": "freeport.registered", "permille": 20, "label": "Registered with the Compact" }
+            ]
+          },
           "contracts": {
             "size": 4,
             "templates": [
@@ -1333,6 +1340,18 @@
           "talkRadius": 110,
           "dialogue": "dialogue.vess.salvage-broker",
           "appearsWith": "freeport.broker"
+        },
+        {
+          "id": "contact.mara-drift",
+          "name": "Mara Venn \u00b7 Second Opinion",
+          "sprite": "hull.ragline.sifter",
+          "x": -320,
+          "y": -190,
+          "heading": 1.2,
+          "collisionRadius": 26,
+          "talkRadius": 100,
+          "dialogue": "dialogue.mara.no-captain",
+          "appearsWith": "mara.drift"
         }
       ],
       "fixedAsteroids": [],
@@ -1455,13 +1474,14 @@
           "id": "contact.captain-kade",
           "name": "Captain Kade \u00b7 Red Wake",
           "sprite": "hull.ragline.chimera",
-          "x": 300,
-          "y": -520,
-          "heading": 3.9,
+          "x": 560,
+          "y": -300,
+          "heading": 4.3,
           "collisionRadius": 34,
           "talkRadius": 130,
           "dialogue": "dialogue.kade.armada",
-          "appearsWith": "armada.kade"
+          "appearsWith": "armada.kade",
+          "leavesWith": "kade.fight"
         }
       ],
       "fixedAsteroids": [],
@@ -1829,6 +1849,19 @@
             "credits": 120,
             "cargo": {}
           }
+        },
+        {
+          "id": "landmark.dazzle",
+          "name": "Jackal Dazzle",
+          "kind": "wreck",
+          "sprite": "hull.ragline.jackal",
+          "rotation": 2.2,
+          "x": 2050,
+          "y": -650,
+          "collisionRadius": 0,
+          "description": "A Red Wake Jackal that flew into the glare and never flew out. Its crew took the lifeboat when the sensors whited out. Scavengers took the guns; the hull is whole and worth a tow.",
+          "salvage": null,
+          "recover": { "hull": "hull.ragline.jackal", "conditionPermille": 400, "station": "station.drift.freeport", "credits": 250 }
         }
       ]
     }

@@ -2,24 +2,316 @@
   "id": "dialogue.vess.salvage-broker",
   "start": "hail",
   "repeat": "again",
+  "entries": [
+    {
+      "flag": "vess.deal",
+      "node": "dealt"
+    },
+    {
+      "flag": "freeport.registered",
+      "node": "papered"
+    },
+    {
+      "flag": "vess.met",
+      "node": "again"
+    }
+  ],
   "nodes": {
     "hail": {
       "speaker": "Vess Nine",
-      "text": "Vess Nine, salvage broker. Do not mind the size of the ship; mind the price on the board. I buy what the Armada gives up, by weight and by proof. Bring me what you pulled off a hull, not what you heard was on one. And if you ever find a seed capsule out there, sealed, any kind, bring it to me first.",
+      "text": "Vess Nine, salvage broker. Do not mind the size of the ship; mind the price on the board. I buy what the Armada gives up, by weight and by proof. Bring me what you pulled off a hull, not what you heard was on one.",
       "choices": [
-        { "id": "seeds", "text": "Seed capsules?", "next": "seeds", "effects": [] },
-        { "id": "later", "text": "I'll keep it in mind.", "next": null, "effects": [] }
+        {
+          "id": "offer",
+          "text": "Sorrel says you deal with the unpapered.",
+          "next": "offer",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "vess.met"
+            }
+          ]
+        },
+        {
+          "id": "garden",
+          "text": "Is that soil on your hull?",
+          "next": "garden",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "vess.met"
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "text": "Just looking.",
+          "next": null,
+          "effects": [
+            {
+              "type": "flag",
+              "key": "vess.met"
+            }
+          ]
+        }
       ]
     },
-    "seeds": {
+    "garden": {
       "speaker": "Vess Nine",
-      "text": "I keep a garden. Very small. The tallest thing in it comes up to my second knuckle, and it took eleven years. Do not tell the other brokers; they think I collect antique torpedoes.",
-      "choices": [{ "id": "bye", "text": "Your secret's safe.", "next": null, "effects": [] }]
+      "text": "Seed trays. Eleven of them, bolted where the gun used to be. The tallest thing in them comes up to my second knuckle, and it took eleven years. Do not tell the other brokers; they think I collect antique torpedoes. If you ever find a seed capsule out there, sealed, any kind, bring it to me first.",
+      "choices": [
+        {
+          "id": "offer",
+          "text": "About the unpapered...",
+          "next": "offer",
+          "effects": []
+        },
+        {
+          "id": "bye",
+          "text": "Your secret's safe.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "offer": {
+      "speaker": "Vess Nine",
+      "text": "No papers, no ledger, no Compact stamp: then you are nobody's, and nobody's is my favourite kind of customer. My offer: my Armada manifest, every hull out there worth the fuel, charted for you. Two boarding charges from my own lockers, because a pilot with no ledger needs friends with tools. In return you stay off Sorrel's books and bring your salvage to my board first.",
+      "choices": [
+        {
+          "id": "deal",
+          "text": "Deal. No papers.",
+          "next": "shake",
+          "effects": [],
+          "requires": [
+            {
+              "type": "space",
+              "units": 2
+            }
+          ]
+        },
+        {
+          "id": "cut",
+          "text": "And the brokers' cut?",
+          "next": "cut",
+          "effects": []
+        },
+        {
+          "id": "later",
+          "text": "I'll think about it.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "cut": {
+      "speaker": "Vess Nine",
+      "text": "Six in the hundred, the same as anyone off the ledger. I cannot change what the Compact's brokers charge. I can change what you know, and knowing where the plate is costs less than four in the hundred on a hold of carbon. Ask anyone I have outbid.",
+      "choices": [
+        {
+          "id": "deal",
+          "text": "Then it's a deal. No papers.",
+          "next": "shake",
+          "effects": [],
+          "requires": [
+            {
+              "type": "space",
+              "units": 2
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "text": "Let me think.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "dealt-now": {
+      "speaker": "Vess Nine",
+      "text": "Done. The manifest is in your charts, and the charges are in your hold; do not sell them, they are a gift and I will know. One more thing, nobody's captain. Kade of the Red Wake sits in the middle of the Armada like a tax. Pilots with no papers find him easier to talk to. Pilots with papers find him harder to forget.",
+      "choices": [
+        {
+          "id": "bye",
+          "text": "Noted. Thanks, Vess.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "dealt": {
+      "speaker": "Vess Nine",
+      "text": "Nobody's captain. Bring me salvage, or bring me a seed capsule. I pay well for one and very well for the other.",
+      "choices": [
+        {
+          "id": "kade",
+          "text": "Tell me about Kade.",
+          "next": "kade",
+          "effects": []
+        },
+        {
+          "id": "bye",
+          "text": "I'll keep looking.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "papered": {
+      "speaker": "Vess Nine",
+      "text": "Vess Nine, salvage broker. You are Sorrel's newest registered captain; the whole harbour heard the stamp. My terms are for pilots who are on nobody's list, so all I can sell you is the board, and the board is the same for everyone. Mind the price, not the size of the ship.",
+      "choices": [
+        {
+          "id": "kade",
+          "text": "What do you know about Kade?",
+          "next": "kade",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "vess.met"
+            }
+          ]
+        },
+        {
+          "id": "garden",
+          "text": "Is that soil on your hull?",
+          "next": "garden-papered",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "vess.met"
+            }
+          ]
+        },
+        {
+          "id": "bye",
+          "text": "Fair enough.",
+          "next": null,
+          "effects": [
+            {
+              "type": "flag",
+              "key": "vess.met"
+            }
+          ]
+        }
+      ]
+    },
+    "garden-papered": {
+      "speaker": "Vess Nine",
+      "text": "Seed trays, where the gun used to be. The tallest thing in them took eleven years to reach my second knuckle. Papers or no papers, if you find a sealed seed capsule out there, bring it to me first.",
+      "choices": [
+        {
+          "id": "bye",
+          "text": "I will.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "kade": {
+      "speaker": "Vess Nine",
+      "text": "Kade sells the Armada back to anyone who wants a piece of it, and he has never once been robbed, because he does the robbing first, very politely. He keeps his word. He also keeps count. I would rather have Kade owe me than the other way round, and nobody has ever managed either.",
+      "choices": [
+        {
+          "id": "bye",
+          "text": "Good to know.",
+          "next": null,
+          "effects": []
+        }
+      ]
     },
     "again": {
       "speaker": "Vess Nine",
-      "text": "Back from the graveyard? Show me the proof and I will show you the price.",
-      "choices": [{ "id": "bye", "text": "Not yet.", "next": null, "effects": [] }]
+      "text": "Back from the graveyard? Show me the proof and I will show you the price. Or are you here about my offer?",
+      "choices": [
+        {
+          "id": "offer",
+          "text": "Your offer, again?",
+          "next": "offer",
+          "effects": []
+        },
+        {
+          "id": "kade",
+          "text": "Tell me about Kade.",
+          "next": "kade",
+          "effects": []
+        },
+        {
+          "id": "bye",
+          "text": "Not yet.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "shake": {
+      "speaker": "Vess Nine",
+      "text": "Then we shake on it. Mind the claws; they are only for show. Mostly.",
+      "choices": [
+        {
+          "id": "shake",
+          "text": "Shake on it.",
+          "next": "dealt-now",
+          "effects": [
+            {
+              "type": "giveCargo",
+              "resource": "resource.boarding-charge",
+              "units": 2
+            },
+            {
+              "type": "flag",
+              "key": "vess.deal"
+            },
+            {
+              "type": "flag",
+              "key": "freeport.unpapered"
+            },
+            {
+              "type": "flag",
+              "key": "seen.landmark.sovereign-margin"
+            },
+            {
+              "type": "flag",
+              "key": "seen.landmark.bountiful-remainder"
+            },
+            {
+              "type": "flag",
+              "key": "seen.landmark.quiet-arithmetic"
+            },
+            {
+              "type": "flag",
+              "key": "seen.landmark.long-division"
+            },
+            {
+              "type": "flag",
+              "key": "seen.landmark.ninth-hour"
+            },
+            {
+              "type": "flag",
+              "key": "seen.landmark.escort-brevity"
+            },
+            {
+              "type": "flag",
+              "key": "seen.landmark.odd-socks"
+            },
+            {
+              "type": "flag",
+              "key": "seen.landmark.last-tollkeeper"
+            },
+            {
+              "type": "flag",
+              "key": "seen.landmark.lamplighter"
+            }
+          ],
+          "requires": [
+            {
+              "type": "space",
+              "units": 2
+            }
+          ]
+        }
+      ]
     }
   }
 }

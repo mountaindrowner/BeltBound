@@ -1,0 +1,19 @@
+{
+  "id": "dialogue.kade.share-call",
+  "start": "call",
+  "nodes": {
+    "call": {
+      "speaker": "Captain Kade",
+      "text": "Contractor. Three officers' seals in one hold: I counted them out of my wrecks as you went. Come and see me in the graveyard core, by the flagship. We should talk about my share before you go knocking on the Ninth Hour.",
+      "choices": [
+        { "id": "ok", "text": "I'll come and talk.", "next": null, "effects": [] },
+        { "id": "no", "text": "Your share of what?", "next": "what", "effects": [] }
+      ]
+    },
+    "what": {
+      "speaker": "Captain Kade",
+      "text": "Of the only key to Kepler. Come and see me. I'm not going anywhere. I never am.",
+      "choices": [{ "id": "ok", "text": "We'll see.", "next": null, "effects": [] }]
+    }
+  }
+}

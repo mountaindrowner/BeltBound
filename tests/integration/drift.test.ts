@@ -284,10 +284,13 @@ describe('people the Drift is waiting for', () => {
       const called = { ...near, flags: { ...near.flags, [p.flag]: true as const } };
       expect(selectSectorMap(content, called).places.find((x) => x.id === c.id)).toMatchObject({ kind: 'contact' });
       let talk = must(content, called, { type: 'Talk', contact: c.id });
-      // Each placeholder conversation ends cleanly from its first node.
+      // Each conversation ends cleanly, answering with a closing choice where there is one, else the first.
       const d = content.dialogues.get(c.dialogue)!;
-      const end = d.nodes[d.start]!.choices.find((x) => x.next === null)!;
-      talk = must(content, talk, { type: 'ResolveChoice', dialogue: d.id, node: d.start, choice: end.id });
+      for (let guard = 0; guard < 12 && talk.dialogue !== null; guard++) {
+        const node = d.nodes[talk.dialogue.node]!;
+        const pick = node.choices.find((x) => x.next === null && x.requires.length === 0) ?? node.choices.find((x) => x.requires.length === 0)!;
+        talk = must(content, talk, { type: 'ResolveChoice', dialogue: d.id, node: talk.dialogue.node, choice: pick.id });
+      }
       expect(talk.dialogue).toBeNull();
       assertInvariants(content, talk);
     }

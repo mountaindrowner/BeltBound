@@ -1,0 +1,52 @@
+{
+  "id": "dialogue.kade.first-call",
+  "start": "call",
+  "entries": [
+    { "flag": "jackal.towed", "node": "call-towed" },
+    { "flag": "jackal.terms", "node": "call-terms" }
+  ],
+  "nodes": {
+    "call": {
+      "speaker": "Captain Kade",
+      "text": "Contractor. Kade, of the Red Wake, calling from the Armada. You boarded one of my Jackals. My crew are walking home, and they are telling everyone how polite your boarding team was, which I find irritating. I am not angry. Anger is a cost, and I keep my costs low. I only want you to know that I know.",
+      "choices": [
+        { "id": "back", "text": "Come and take it back.", "next": "back", "effects": [] },
+        { "id": "honest", "text": "It was a fair prize.", "next": "honest", "effects": [] },
+        { "id": "who", "text": "Who is this, again?", "next": "who", "effects": [] }
+      ]
+    },
+    "call-terms": {
+      "speaker": "Captain Kade",
+      "text": "Contractor. Kade, of the Red Wake, calling from the Armada. My Jackal's crew sold you their ship for fifteen hundred credits and a lift home. They are delighted. I paid that crew more than that to keep it. I am not angry. Anger is a cost, and I keep my costs low. I only want you to know that I know.",
+      "choices": [
+        { "id": "back", "text": "Come and take it back.", "next": "back", "effects": [] },
+        { "id": "honest", "text": "It was a fair price.", "next": "honest", "effects": [] },
+        { "id": "who", "text": "Who is this, again?", "next": "who", "effects": [] }
+      ]
+    },
+    "call-towed": {
+      "speaker": "Captain Kade",
+      "text": "Contractor. Kade, of the Red Wake, calling from the Armada. You towed the Dazzle home. I wrote that ship off a week ago, so technically you robbed a ghost. I am not angry. Anger is a cost, and I keep my costs low. But I have started a page with your name on it.",
+      "choices": [
+        { "id": "back", "text": "Come and take it back.", "next": "back", "effects": [] },
+        { "id": "honest", "text": "It was salvage. Nobody was aboard.", "next": "honest", "effects": [] },
+        { "id": "who", "text": "Who is this, again?", "next": "who", "effects": [] }
+      ]
+    },
+    "back": {
+      "speaker": "Captain Kade",
+      "text": "Ships are cheap. Pilots who can take ships are not. Keep it. Come out to the Armada when you have a reason; everyone does, sooner or later, and I am always there.",
+      "choices": [{ "id": "ok", "text": "Maybe I will.", "next": null, "effects": [] }]
+    },
+    "honest": {
+      "speaker": "Captain Kade",
+      "text": "There is no such thing, and the Compact's prize court pays very well for it anyway. We will talk properly one day. Bring something worth talking about.",
+      "choices": [{ "id": "ok", "text": "We'll see.", "next": null, "effects": [] }]
+    },
+    "who": {
+      "speaker": "Captain Kade",
+      "text": "Somebody who counts. You will meet me. Everybody does, eventually: every road in the Drift that is worth taking runs through my graveyard.",
+      "choices": [{ "id": "ok", "text": "Then I'll see you there.", "next": null, "effects": [] }]
+    }
+  }
+}
