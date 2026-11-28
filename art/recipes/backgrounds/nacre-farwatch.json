@@ -1,0 +1,19 @@
+{
+  "id": "background.nacre.farwatch",
+  "approval": "candidate",
+  "description": "Nacre system, Farwatch Lab: quiet water under the nacreous gas shell. The pearly shell fills the upper right, its bands turning slowly, a green living aurora breathing over its night side; a soft bioluminescent ribbon winds across the sky; a few luminous emerald spores drift close by.",
+  "backdropColour": { "ramp": "space-navy", "tone": 0 },
+  "layers": [
+    { "id": "bg.farwatch.stars-far", "generator": "stars", "seed": 12111, "size": 256, "count": 140, "bright": 6, "parallax": 0.03 },
+    { "id": "bg.farwatch.dust", "generator": "dust", "seed": 12112, "size": 512, "accent": "eidu-ribbon", "base": "space-navy", "parallax": 0.06 },
+    {
+      "id": "bg.farwatch.shell", "generator": "giant", "seed": 12113, "radius": 150, "parallax": 0.02, "screenAnchor": [0.97, 0.06], "crop": [-200, -60, 260, 240],
+      "ramp": "ool-mist", "maxTone": 2, "night": { "ramp": "morrow-dusk", "tone": 1 }, "storms": "meridian-pale", "aurora": "eidu-ribbon",
+      "atmosphere": { "ramp": "ool-mist", "halo": 1, "limb": 3 },
+      "roll": 18, "pitch": 24, "spin": 1.6, "light": { "azimuth": 150, "elevation": 12, "sway": 6, "period": 340 }
+    },
+    { "id": "bg.farwatch.ribbon", "generator": "ribbon", "seed": 12114, "size": 512, "ramp": "eidu-ribbon", "accent": "tessel-trace", "width": 14, "parallax": 0.05 },
+    { "id": "bg.farwatch.stars-near", "generator": "stars", "seed": 12115, "size": 256, "count": 24, "bright": 6, "parallax": 0.14 },
+    { "id": "bg.farwatch.spores", "generator": "spores", "seed": 12116, "size": 512, "count": 110, "ramp": "eidu-ribbon", "parallax": 0.3 }
+  ]
+}

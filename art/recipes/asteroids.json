@@ -26,6 +26,15 @@
     { "id": "asteroid.xenon.small", "seed": 1391, "size": 22, "vertices": 9, "facets": 7, "craters": 0, "oreFlecks": 0, "ramp": "tessel-graphite", "fleckRamp": "meridian-seam", "pockets": 2 },
     { "id": "asteroid.xenon.medium", "seed": 2497, "size": 38, "vertices": 11, "facets": 12, "craters": 1, "oreFlecks": 1, "ramp": "tessel-graphite", "fleckRamp": "meridian-seam", "pockets": 4 },
     { "id": "asteroid.xenon.large", "seed": 3603, "size": 62, "vertices": 13, "facets": 22, "craters": 2, "oreFlecks": 2, "ramp": "tessel-graphite", "fleckRamp": "meridian-seam", "pockets": 7 },
+    { "id": "asteroid.reef.small", "seed": 1431, "size": 22, "vertices": 10, "facets": 6, "craters": 0, "oreFlecks": 0, "ramp": "quor-violet", "fleckRamp": "pelagi-coral", "fronds": 2 },
+    { "id": "asteroid.reef.medium", "seed": 2537, "size": 38, "vertices": 12, "facets": 10, "craters": 0, "oreFlecks": 0, "ramp": "quor-violet", "fleckRamp": "pelagi-coral", "fronds": 4 },
+    { "id": "asteroid.reef.large", "seed": 3643, "size": 62, "vertices": 14, "facets": 18, "craters": 1, "oreFlecks": 0, "ramp": "quor-violet", "fleckRamp": "pelagi-coral", "fronds": 6 },
+    { "id": "asteroid.husk.small", "seed": 1471, "size": 22, "vertices": 9, "facets": 5, "craters": 0, "oreFlecks": 0, "ramp": "klykk-brass", "fleckRamp": "nimbri-plume", "segments": 4 },
+    { "id": "asteroid.husk.medium", "seed": 2577, "size": 38, "vertices": 11, "facets": 9, "craters": 0, "oreFlecks": 0, "ramp": "klykk-brass", "fleckRamp": "nimbri-plume", "segments": 6 },
+    { "id": "asteroid.husk.large", "seed": 3683, "size": 62, "vertices": 13, "facets": 16, "craters": 0, "oreFlecks": 0, "ramp": "klykk-brass", "fleckRamp": "nimbri-plume", "segments": 8 },
+    { "id": "asteroid.relic.small", "seed": 1511, "size": 22, "vertices": 8, "facets": 7, "craters": 1, "oreFlecks": 0, "ramp": "helix-gunmetal", "fleckRamp": "thrum-glow", "inlays": 2 },
+    { "id": "asteroid.relic.medium", "seed": 2617, "size": 38, "vertices": 10, "facets": 12, "craters": 2, "oreFlecks": 0, "ramp": "helix-gunmetal", "fleckRamp": "thrum-glow", "inlays": 4 },
+    { "id": "asteroid.relic.large", "seed": 3723, "size": 62, "vertices": 12, "facets": 22, "craters": 3, "oreFlecks": 0, "ramp": "helix-gunmetal", "fleckRamp": "thrum-glow", "inlays": 7 },
     { "id": "asteroid.home.claim", "seed": 9001, "size": 116, "vertices": 16, "facets": 46, "craters": 12, "oreFlecks": 14, "ramp": "belt-rock", "fleckRamp": "industrial-ochre" },
     { "id": "asteroid.crown.claim", "seed": 9117, "size": 128, "vertices": 19, "facets": 56, "craters": 9, "oreFlecks": 10, "ramp": "varkuun-slate", "fleckRamp": "eidu-ribbon", "veins": 9 }
   ]

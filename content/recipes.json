@@ -71,6 +71,23 @@
       }
     },
     {
+      "id": "recipe.bio-gel",
+      "name": "Bio-gel",
+      "machine": "chemical",
+      "seconds": 25,
+      "inputs": {
+        "resource.biomass": 3,
+        "resource.coolant": 1
+      },
+      "outputs": {
+        "resource.bio-gel": 2
+      },
+      "requires": {
+        "flag": "blueprint.plan.recipe.bio-gel",
+        "lockedText": "Needs the bio-gel plan (the Choir's reward for chapter 5.1)"
+      }
+    },
+    {
       "id": "recipe.copper-wire",
       "name": "Copper wire",
       "machine": "refinery",

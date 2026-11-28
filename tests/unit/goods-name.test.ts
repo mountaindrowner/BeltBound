@@ -15,5 +15,8 @@ describe('goods names in player text', () => {
     expect(goodsName(content, 'resource.xenon-gas')).toBe('xenon gas');
     expect(goodsName(content, 'resource.optical-lattice')).toBe('optical lattice');
     expect(goodsName(content, 'resource.ferrite-plates')).toBe('ferrite plates');
+    // Nacre (M4-17a): relic fragments are counted; biomass, chitin and bio-gel are bulk.
+    expect(goodsName(content, 'resource.relic-fragment')).toBe('relic fragments');
+    for (const r of ['biomass', 'chitin', 'bio-gel']) expect(goodsName(content, `resource.${r}`)).toBe(r);
   });
 });

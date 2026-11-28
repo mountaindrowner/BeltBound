@@ -4,7 +4,7 @@
   "nodes": {
     "note": {
       "speaker": "PIP",
-      "text": "From Rock to Ship: logged. 12,000 Cr. New in your registry: a shipyard licence (light hull plans), heavy hull plans (the Hammerhead first, on its voucher), and a drone fabricator plan. No drone fabricator exists in the Reach yet; the plan is filed. The Choir has also sung you a lane to Nacre. Its beacons are dark: nobody has charted that lane yet.",
+      "text": "From Rock to Ship: logged. 12,000 Cr. New in your registry: a shipyard licence (light hull plans), heavy hull plans (the Hammerhead first, on its voucher), and a drone fabricator plan. No drone fabricator exists in the Reach yet; the plan is filed. The Choir has also sung you a lane to Nacre, and its beacons have woken: the Nacre lane leaves Comet Approach from the Procession roadstead, a cell each way. Farwatch Lab is on the other side, and it sells biomass, so your bio-gel plan can run.",
       "choices": [
         {"id": "ok", "text": "Thanks, PIP.", "next": null, "effects": []},
         {"id": "good", "text": "Was that a good chapter, PIP?", "next": "good", "effects": []}

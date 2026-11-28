@@ -1,0 +1,91 @@
+{
+  "id": "station.farwatch.buoy",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "Farwatch observation buoy: a white spar mast through a round float, four green hydrophone vanes with tip lamps for listening to the gas shell, and a glowing lamp at the masthead.",
+  "forward": "north",
+  "size": [
+    24,
+    40
+  ],
+  "pivot": [
+    12,
+    20
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "M": {
+      "ramp": "vela-alloy",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "B": {
+      "ramp": "vela-alloy",
+      "tone": 2,
+      "shade": "round"
+    },
+    "b": {
+      "ramp": "organic-green",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "v": {
+      "ramp": "eidu-ribbon",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "L": {
+      "ramp": "eidu-ribbon",
+      "tone": 4,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................",
+    "...........LL...........",
+    "..........LLLL..........",
+    "..........LLLL..........",
+    "..........LLLL..........",
+    "...........LL...........",
+    "...........MM...........",
+    "...........MM...........",
+    "...........MM...........",
+    "...........MM...........",
+    "...........MM...........",
+    "..L........MM........vL.",
+    "...vv......MM......vv...",
+    "....vv.....MM.....vv....",
+    ".....vv....MM....vv.....",
+    "......vv.BBBBBB.vv......",
+    ".......vBBbbbbBBv.......",
+    ".......BBbBBBBbBB.......",
+    ".......BbBBBBBBbB.......",
+    ".......BbBBBBBBbB.......",
+    ".......BbBBBBBBbB.......",
+    ".......BbBBBBBBbB.......",
+    ".......BBbBBBBbBB.......",
+    "........BBbbbbBB........",
+    ".......vvBBBBBBvv.......",
+    "......vv...MM...vv......",
+    ".....vv....MM....vv.....",
+    "....vv.....MM.....vv....",
+    "...vv......MM......vv...",
+    "...v.......MM.......v...",
+    "..v........MM........v..",
+    "..L........MM.........L.",
+    "...........MM...........",
+    "...........MM...........",
+    "...........MM...........",
+    "..........MMMM..........",
+    "..........MMMM..........",
+    "..........MMMM..........",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

@@ -7,6 +7,7 @@ import { packAtlas } from './atlas.ts';
 import { generateDerelicts, generateDustTile, generateSkyBody, generateStarTile, generateStaticTile } from './background.ts';
 import { generateLanesTile, generateOrbitalWorks } from './orbital-works.ts';
 import { generateOpalTile, generateShardTile } from './comet-sky.ts';
+import { generateMonolithHorizon, generateReefHorizon, generateRibbonTile, generateSporeTile } from './nacre-sky.ts';
 import { skyWindow, type SkyBodySpec } from '../../../src/render/sky-body.ts';
 import { composeLoadout, loadoutFileSchema, validateLoadout, type CompiledSprite } from './composite.ts';
 import { Palette } from './palette.ts';
@@ -34,6 +35,9 @@ const asteroidFileSchema = z.strictObject({
       veins: z.number().int().min(0).max(12).optional(),
       pockets: z.number().int().min(0).max(12).optional(),
       vents: z.number().int().min(0).max(12).optional(),
+      fronds: z.number().int().min(0).max(8).optional(),
+      segments: z.number().int().min(0).max(12).optional(),
+      inlays: z.number().int().min(0).max(12).optional(),
       ramp: z.string(),
       fleckRamp: z.string(),
     }),
@@ -79,7 +83,15 @@ const backgroundSchema = z.strictObject({
         coma: z.string(), ion: z.string(), angle: z.number().min(-360).max(360), length: z.number().min(1).max(12), spread: z.number().min(0).max(40), bend: z.number().min(-30).max(30),
         light: skyLight.optional(), spin: z.number().min(0).max(20), density: z.number().min(0.5).max(3).default(1),
       }),
+      z.strictObject({
+        ...skyCommon, generator: z.literal('leviathan'), ramp: z.string(), maxTone: z.number().int().min(1).max(4), night: tone, lights: z.string(),
+        heading: z.number().min(-360).max(360), swim: z.number().min(0).max(0.15), light: skyLight.optional(), spin: z.number().min(0).max(40),
+      }),
       z.strictObject({ ...layerBase, generator: z.literal('static'), size: z.number().int().min(64).max(1024), ramp: z.string() }),
+      z.strictObject({ ...layerBase, generator: z.literal('spores'), size: z.number().int().min(64).max(1024), count: z.number().int().min(1).max(600), ramp: z.string() }),
+      z.strictObject({ ...layerBase, generator: z.literal('ribbon'), size: z.number().int().min(64).max(1024), ramp: z.string(), accent: z.string(), width: z.number().min(2).max(64) }),
+      z.strictObject({ ...layerBase, generator: z.literal('monoliths'), width: z.number().int().min(32).max(640), height: z.number().int().min(16).max(256), ramp: z.string(), accent: z.string(), screenAnchor }),
+      z.strictObject({ ...layerBase, generator: z.literal('reef'), width: z.number().int().min(32).max(640), height: z.number().int().min(16).max(256), ramp: z.string(), accent: z.string(), screenAnchor }),
       z.strictObject({ ...layerBase, generator: z.literal('derelicts'), kind: z.enum(['arches', 'antennae', 'skyline', 'arrays']), width: z.number().int().min(32).max(512), height: z.number().int().min(16).max(256), ramp: z.string(), screenAnchor }),
       z.strictObject({ ...layerBase, generator: z.literal('shards'), size: z.number().int().min(64).max(1024), count: z.number().int().min(1).max(400), ramp: z.string() }),
       z.strictObject({ ...layerBase, generator: z.literal('opal'), size: z.number().int().min(64).max(1024), ramps: z.array(z.string()).min(2).max(4), cover: z.number().min(0.3).max(0.8).default(0.5) }),
@@ -116,6 +128,12 @@ function skySpec(layer: BackgroundLayer, palette: Palette): SkyBodySpec | null {
       coma: ramp(layer.coma), ion: ramp(layer.ion), angle: layer.angle, length: layer.length, spread: layer.spread, bend: layer.bend,
       // The tail streams away from the light, so by default the light comes from straight up the tail.
       light: layer.light ?? { azimuth: layer.angle + 180, elevation: 15, sway: 5, period: 300 }, spin: layer.spin, density: layer.density, crop,
+    };
+  }
+  if (layer.generator === 'leviathan') {
+    return {
+      kind: 'leviathan', seed: layer.seed, radius: layer.radius, ramp: ramp(layer.ramp), maxTone: layer.maxTone, night: hex(layer.night), lights: ramp(layer.lights),
+      heading: layer.heading, swim: layer.swim, light: layer.light ?? DEFAULT_LIGHT, spin: layer.spin, crop,
     };
   }
   if (layer.generator === 'sun') return { kind: 'sun', seed: layer.seed, radius: layer.radius, ramp: ramp(layer.ramp), corona: layer.corona, spikes: layer.spikes, spin: layer.spin, crop };
@@ -248,10 +266,14 @@ export function buildArt(): ArtBuild {
           : layer.generator === 'static' ? generateStaticTile(layer.seed, layer.size, palette, layer.ramp)
           : layer.generator === 'shards' ? generateShardTile(layer.seed, layer.size, layer.count, palette, layer.ramp)
           : layer.generator === 'opal' ? generateOpalTile(layer.seed, layer.size, palette, layer.ramps, layer.cover)
+          : layer.generator === 'spores' ? generateSporeTile(layer.seed, layer.size, layer.count, palette, layer.ramp)
+          : layer.generator === 'ribbon' ? generateRibbonTile(layer.seed, layer.size, palette, layer.ramp, layer.accent, layer.width)
+          : layer.generator === 'reef' ? generateReefHorizon(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.accent)
+          : layer.generator === 'monoliths' ? generateMonolithHorizon(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.accent)
           : layer.generator === 'lanes' ? generateLanesTile(layer.seed, layer.size, palette, layer.ramp, layer.accent, layer.cover, layer.wakeTone)
           : layer.generator === 'derelicts' ? (layer.kind === 'skyline' || layer.kind === 'arrays' ? generateOrbitalWorks(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.kind) : generateDerelicts(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.kind))
           : generateSkyBody(sky!);
-        const landmark = sky !== null || layer.generator === 'derelicts';
+        const landmark = sky !== null || layer.generator === 'derelicts' || layer.generator === 'reef' || layer.generator === 'monoliths';
         const file = `bg/${layer.id.replace(/^bg\./, '').replaceAll('.', '-')}.png`;
         images.set(file, raster);
         hashes[layer.id] = raster.hash();

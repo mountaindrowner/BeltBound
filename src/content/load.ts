@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { expandEditions } from './editions.ts';
-import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type BandDef, type ExpeditionDef, type HullBillDef, type HullClass, type HullPlanDef, type ShipyardDef, type CombatRulesDef, type TypeTable, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type TutorialStepDef } from '../domain/content-types.ts';
+import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type BandDef, type ExpeditionDef, type HullBillDef, type HullClass, type HullPlanDef, type ShipyardDef, type CombatRulesDef, type TypeTable, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type SpeciesDef, type TutorialStepDef } from '../domain/content-types.ts';
 
 /**
  * Parse and cross-check raw content JSON. Used at boot, by tests and by
@@ -12,7 +12,7 @@ const flagKey = z.string().regex(/^[a-z0-9.-]+$/);
 /** A content lock: a flag that opens something, and the sentence the player sees until then. */
 const lock = z.strictObject({ flag: flagKey, lockedText: z.string().min(1).max(160) }).nullable().default(null);
 
-const resourceSchema = z.strictObject({ id: id('resource'), name: z.string().min(1), referencePrice: z.number().int().min(1), hardnessPermille: z.number().int().min(100).max(2000), protected: z.boolean(), kind: z.enum(['raw', 'processed']), asteroidSprite: z.string().regex(/^asteroid\.[a-z-]+$/) });
+const resourceSchema = z.strictObject({ id: id('resource'), name: z.string().min(1), referencePrice: z.number().int().min(1), hardnessPermille: z.number().int().min(100).max(2000), protected: z.boolean(), kind: z.enum(['raw', 'processed']), asteroidSprite: z.string().regex(/^asteroid\.[a-z-]+$/), organism: id('species').nullable().default(null) });
 const slotType = z.enum(['mining', 'weapon', 'utility']);
 const damageType = z.enum(['kinetic', 'energy', 'ion', 'explosive']);
 const permille = z.number().int().min(0).max(1000);
@@ -178,7 +178,7 @@ const sectorSchema = z.strictObject({
     }),
   ).default([]),
   threat: z.strictObject({ enemies: z.array(id('enemy')).min(1), firstDelaySeconds: z.number().int().min(0), intervalSeconds: z.number().int().min(30), safeRadius: z.number().positive(), spawnDistance: z.number().positive() }).nullable().default(null),
-  contacts: z.array(z.strictObject({ id: id('contact'), name: z.string().min(1), sprite: z.string().min(1), x: z.number(), y: z.number(), heading: z.number(), collisionRadius: z.number().positive(), talkRadius: z.number().positive(), dialogue: id('dialogue'), appearsWith: flagKey.nullable().default(null), leavesWith: flagKey.nullable().default(null) })),
+  contacts: z.array(z.strictObject({ id: id('contact'), name: z.string().min(1), sprite: z.string().min(1), x: z.number(), y: z.number(), heading: z.number(), collisionRadius: z.number().positive(), talkRadius: z.number().positive(), dialogue: id('dialogue'), appearsWith: flagKey.nullable().default(null), leavesWith: flagKey.nullable().default(null), species: z.array(id('species')).min(1).max(4) })),
   fixedAsteroids: z.array(z.strictObject({ kind: z.enum(['small', 'medium', 'large']), x: z.number(), y: z.number(), resource: id('resource'), yield: z.number().int().min(1) })),
   field: z.strictObject({
     count: quantity,
@@ -229,6 +229,7 @@ const enemySchema = z.strictObject({
     .default({ armourPermille: 0, shieldResist: { kinetic: 0, energy: 0, ion: 0, explosive: 0 }, hullResist: { kinetic: 0, energy: 0, ion: 0, explosive: 0 }, pointDefence: null }),
   kits: z.array(z.strictObject({ anchor: z.string().regex(/^[a-z0-9-]+$/), kit: z.string().regex(/^kit\.[a-z0-9.-]+$/) })).max(12).default([]),
   creature: z.boolean().default(false),
+  species: id('species').nullable().default(null),
   lure: z.strictObject({ resource: id('resource'), units: z.number().int().min(1).max(500), range: z.number().int().min(60).max(1500), text: z.string().min(1).max(120) }).nullable().default(null),
   patrol: z
     .strictObject({ engagesAtOrBelow: z.number().int().min(-100).max(100), warnsAtOrBelow: z.number().int().min(-100).max(100), hail: z.string().min(1).max(160), warning: z.string().min(1).max(160), provokedReputation: z.number().int().min(-25).max(0) })
@@ -498,7 +499,15 @@ export interface RawContent {
   readonly expeditions?: unknown;
   /** content/shipyard.json: hull build plans and restoration (absent = no shipyard work). */
   readonly shipyard?: unknown;
+  /** content/species.json: people, creatures and living growths (absent = none recorded). */
+  readonly species?: unknown;
 }
+
+/** People, creatures and growths (masterplan v1.1 §3 and §10): `sentient` is the flag; `form` must agree with it. */
+const speciesSchema = z.strictObject({
+  note: z.string().optional(),
+  species: z.array(z.strictObject({ id: id('species'), name: z.string().min(1).max(40), sentient: z.boolean(), form: z.enum(['people', 'animal', 'growth']), description: z.string().min(1).max(200), scan: z.string().min(1).max(200) })),
+});
 
 const range = z.tuple([z.number().int().min(1), z.number().int().min(1)]).refine(([a, b]) => a <= b, 'range must be [min, max]');
 const contractBase = { id: id('contract'), name: z.string().min(1).max(40), brief: z.string().min(1).max(240), reputation: z.number().int().min(0).max(25) };
@@ -531,6 +540,7 @@ export function loadContent(raw: RawContent): Content {
   const buildings = index<BuildingDef>('building', z.strictObject({ buildings: z.array(buildingSchema) }).parse(raw.buildings).buildings, errors);
   const recipes = index<RecipeDef>('recipe', z.strictObject({ recipes: z.array(recipeSchema) }).parse(raw.recipes).recipes, errors);
   const drones = index<DroneDef>('drone', z.strictObject({ drones: z.array(droneSchema) }).parse(raw.drones).drones, errors);
+  const species = index<SpeciesDef>('species', raw.species === undefined ? [] : speciesSchema.parse(raw.species).species, errors);
   const enemies = index<EnemyDef>('enemy', z.strictObject({ enemies: z.array(enemySchema) }).parse(raw.enemies).enemies, errors);
   const factions = index<FactionDef>(
     'faction',
@@ -612,6 +622,22 @@ export function loadContent(raw: RawContent): Content {
     if (t.kind === 'bounty') for (const f of t.targets) if (!factions.has(f)) errors.push(`${t.id}: targets unknown ${f}`);
   }
   for (const e of enemies.values()) if (!factions.has(e.faction)) errors.push(`${e.id}: unknown ${e.faction}`);
+  // Sentient species vs creatures (masterplan v1.1 §10): `form` agrees with the flag; a creature is never a person
+  // and always says what it is; a crewed ship's people are people; nothing sentient is ever cut for cargo.
+  for (const sp of species.values()) if (sp.sentient !== (sp.form === 'people')) errors.push(`${sp.id}: sentient ${String(sp.sentient)} with form ${sp.form} (people, and only people, are sentient)`);
+  for (const e of enemies.values()) {
+    const sp = e.species === null ? null : species.get(e.species);
+    if (e.species !== null && !sp) errors.push(`${e.id}: unknown ${e.species}`);
+    if (e.creature && e.species === null) errors.push(`${e.id}: a creature names its species (content/species.json)`);
+    if (e.creature && sp?.sentient) errors.push(`${e.id}: ${sp.id} is sentient; a person is never a creature to fight`);
+    if (!e.creature && sp && !sp.sentient) errors.push(`${e.id}: a crewed ship's crew are people, not ${sp.id}`);
+  }
+  for (const r of resources.values()) {
+    if (r.organism === null) continue;
+    const sp = species.get(r.organism);
+    if (!sp) errors.push(`${r.id}: cut from unknown ${r.organism}`);
+    else if (sp.sentient) errors.push(`${r.id}: cut from ${sp.id}, who are people; nothing sentient is ever a mining target`);
+  }
   for (const e of enemies.values()) if (e.captureHull === null ? !e.creature : !hulls.has(e.captureHull)) errors.push(`${e.id}: capture gives unknown ${e.captureHull ?? "nothing (only a creature has no hull to take)"}`);
   for (const e of enemies.values()) {
     if (e.boss === null) continue;
@@ -768,6 +794,12 @@ export function loadContent(raw: RawContent): Content {
     // Several claims may share a sector, but never their reach: the colony in reach must be one rock, never two.
     for (const [i, a] of sector.claimSites.entries()) for (const b of sector.claimSites.slice(i + 1)) if (Math.hypot(a.x - b.x, a.y - b.y) < a.manageRadius + b.manageRadius) errors.push(`${a.id} and ${b.id}: their manage radii overlap`);
     for (const c of sector.contacts) if (!dialogues.has(c.dialogue)) errors.push(`${c.id}: unknown ${c.dialogue}`);
+    // Masterplan v1.1 §10: a contact is someone you talk to, so everyone aboard is a person.
+    for (const c of sector.contacts) for (const sp of c.species) {
+      const def = species.get(sp);
+      if (!def) errors.push(`${c.id}: unknown ${sp}`);
+      else if (!def.sentient) errors.push(`${c.id}: ${sp} is not a person; a contact is someone you talk to`);
+    }
     for (const a of sector.fixedAsteroids) if (!resources.has(a.resource)) errors.push(`${sector.id}: fixed asteroid uses unknown ${a.resource}`);
     for (const r of sector.field.resources) if (!resources.has(r.resource)) errors.push(`${sector.id}: field uses unknown ${r.resource}`);
     if (sector.field.yieldMax < sector.field.yieldMin) errors.push(`${sector.id}: yieldMax < yieldMin`);
@@ -1056,7 +1088,7 @@ export function loadContent(raw: RawContent): Content {
   }
 
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, shipyard };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, shipyard, species };
 }
 
 const shipyardSchema = z.strictObject({

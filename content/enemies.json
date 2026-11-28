@@ -576,6 +576,7 @@
       "security": 0,
       "surrender": null,
       "creature": true,
+      "species": "species.comet-maw",
       "lure": {
         "resource": "resource.volatile-ice",
         "units": 30,

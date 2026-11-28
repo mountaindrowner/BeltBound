@@ -848,7 +848,7 @@
         { "type": "transmission", "dialogue": "dialogue.ivo.first-hull" },
         { "type": "transmission", "dialogue": "dialogue.pip.chapter-five" }
       ],
-      "rewardText": "12,000 Cr, the shipyard licence, heavy hull plans, a drone fabricator plan (no fabricator exists yet) and a lane to Nacre (not yet charted)"
+      "rewardText": "12,000 Cr, the shipyard licence, heavy hull plans, a drone fabricator plan (no fabricator exists yet) and the lane to Nacre (out of Comet Approach)"
     }
   ]
 }

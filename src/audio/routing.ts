@@ -260,6 +260,10 @@ const MINING_LOOP: Readonly<Record<string, string>> = {
   // Volatile ice cuts like ice; xenon hisses out of its pockets with a glassy ring.
   'resource.volatile-ice': 'loop.mining.ice',
   'resource.xenon-gas': 'loop.mining.xenon',
+  // Nacre (M4-17a): reef growth cuts wet and soft; a shed chitin shell cracks like nickel; relic stone rings.
+  'resource.biomass': 'loop.mining.biomass',
+  'resource.chitin': 'loop.mining.nickel',
+  'resource.relic-fragment': 'loop.mining.relic',
 };
 
 /** Continuous sounds for this frame. Paused or docked ships are quiet. */

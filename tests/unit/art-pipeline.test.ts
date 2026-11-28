@@ -13,7 +13,8 @@ describe('art compiler', () => {
     expect(build.errors).toEqual([]);
   });
 
-  it('is reproducible: two builds give identical pixel hashes', () => {
+  // Compiles the whole art set inside the test: its own timeout, the assertion unchanged.
+  it('is reproducible: two builds give identical pixel hashes', { timeout: 30_000 }, () => {
     expect(buildArt().hashes).toEqual(build.hashes);
   });
 

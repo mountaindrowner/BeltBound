@@ -1,0 +1,33 @@
+{
+  "id": "dialogue.prism-under-rain.vault",
+  "start": "meet",
+  "repeat": "again",
+  "entries": [
+    { "flag": "prism.met", "node": "again" }
+  ],
+  "nodes": {
+    "meet": {
+      "speaker": "Prism-Under-Rain",
+      "text": "Ah. A ship, ringing at a low and anxious pitch. I am Prism-Under-Rain. I mine the rubble here for relic stone, which reads like old poetry with the vowels taken out. The vault itself says nothing at all. That is the loudest thing I have ever heard.",
+      "choices": [
+        { "id": "vault", "text": "What do you know about the vault?", "next": "vault", "effects": [{ "type": "flag", "key": "prism.met" }] },
+        { "id": "bye", "text": "Good digging, Prism.", "next": null, "effects": [{ "type": "flag", "key": "prism.met" }] }
+      ]
+    },
+    "vault": {
+      "speaker": "Prism-Under-Rain",
+      "text": "Nine pylons, three doors, one heart, and a sequence carved on the fallen stone at the causeway. Three words, repeated. I can hear that they rhyme. I cannot hear with what.",
+      "choices": [
+        { "id": "bye", "text": "If you work it out, tell me.", "next": null, "effects": [] }
+      ]
+    },
+    "again": {
+      "speaker": "Prism-Under-Rain",
+      "text": "Your ship rings a little steadier now. The vault is still silent. The rubble is still poetry.",
+      "choices": [
+        { "id": "vault", "text": "Tell me about the vault again.", "next": "vault", "effects": [] },
+        { "id": "bye", "text": "Just listening.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

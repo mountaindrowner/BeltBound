@@ -88,6 +88,11 @@ import newGame from '../../content/new-game.json' with { type: 'json' };
 import portraits from '../../content/portraits.json' with { type: 'json' };
 import expeditions from '../../content/expeditions.json' with { type: 'json' };
 import shipyard from '../../content/shipyard.json' with { type: 'json' };
+import species from '../../content/species.json' with { type: 'json' };
+import quillLab from '../../content/dialogues/quill-farwatch-lab.json' with { type: 'json' };
+import tuesdayGarden from '../../content/dialogues/tuesday-garden.json' with { type: 'json' };
+import inkNursery from '../../content/dialogues/ink-in-a-cup-nursery.json' with { type: 'json' };
+import prismVault from '../../content/dialogues/prism-under-rain-vault.json' with { type: 'json' };
 import scenarios from '../../content/scenarios.json' with { type: 'json' };
 import resources from '../../content/resources.json' with { type: 'json' };
 import sectors from '../../content/sectors.json' with { type: 'json' };
@@ -98,6 +103,6 @@ import { loadContent } from './load.ts';
 /** The content shipped inside the app bundle, validated on first use. */
 let cached: Content | null = null;
 export function bundledContent(): Content {
-  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk, pipNext, maraHail, maraJob, ivoHollow, ivoRegistered, ivoDroneBay, ivoDronesWorking, brrkEmber, tikkEmber, doryStranded, maraSeat, maraShipment, sorrelHarbour, vessBroker, kadeArmada, maraDriftLane, sorrelBooks, maraDriftHail, maraNoCaptain, maraPrize, kadeFirstCall, sorrelCredentials, kadeShareCall, kadeAfterBreaker, kadeBypassed, pipHandshake, sorrelHandshake, pipLicences, rookHelixGate, vargaCheckpoint, bandaCrownWatch, ivoOreCrown, achterbergSurvey, zekkArbiter, ivoKeplerCall, rookCall, bandaBought, pipSecondClaim, ivoSupplyCall, bandaSupplied, kadeCrownCall, kadeCrownbreaker, kadeAfterCrownbreaker, kadeClaimHeld, kadeHearing, maraCrownbreaker, rookPermit, pipChapterFour, auntieOolWatch, rillBeacon, nimTaveTail, rillCometNews, ivoPaleCall, nimTaveCoreTagged, auntieOolRouteCall, pipComet, zekkCometClaims, nimTaveMawSighting, kadeTailCall, maraRivalHauler, maraTimeCall, maraHaulDone, rookCometPatent, brrkHaulLedger, zekkShares, pipThousandTons, ivoYardCall, pipFirstHull, ivoFirstHull, pipChapterFive, rillHaulSong], buildings, recipes, drones, enemies, contracts, factions, fleet, languages, systems, tutorial, missions, supplies, newGame, portraits, scenarios, combat, expeditions, shipyard });
+  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk, pipNext, maraHail, maraJob, ivoHollow, ivoRegistered, ivoDroneBay, ivoDronesWorking, brrkEmber, tikkEmber, doryStranded, maraSeat, maraShipment, sorrelHarbour, vessBroker, kadeArmada, maraDriftLane, sorrelBooks, maraDriftHail, maraNoCaptain, maraPrize, kadeFirstCall, sorrelCredentials, kadeShareCall, kadeAfterBreaker, kadeBypassed, pipHandshake, sorrelHandshake, pipLicences, rookHelixGate, vargaCheckpoint, bandaCrownWatch, ivoOreCrown, achterbergSurvey, zekkArbiter, ivoKeplerCall, rookCall, bandaBought, pipSecondClaim, ivoSupplyCall, bandaSupplied, kadeCrownCall, kadeCrownbreaker, kadeAfterCrownbreaker, kadeClaimHeld, kadeHearing, maraCrownbreaker, rookPermit, pipChapterFour, auntieOolWatch, rillBeacon, nimTaveTail, rillCometNews, ivoPaleCall, nimTaveCoreTagged, auntieOolRouteCall, pipComet, zekkCometClaims, nimTaveMawSighting, kadeTailCall, maraRivalHauler, maraTimeCall, maraHaulDone, rookCometPatent, brrkHaulLedger, zekkShares, pipThousandTons, ivoYardCall, pipFirstHull, ivoFirstHull, pipChapterFive, rillHaulSong, quillLab, tuesdayGarden, inkNursery, prismVault], buildings, recipes, drones, enemies, contracts, factions, fleet, languages, systems, tutorial, missions, supplies, newGame, portraits, scenarios, combat, expeditions, shipyard, species });
   return cached;
 }

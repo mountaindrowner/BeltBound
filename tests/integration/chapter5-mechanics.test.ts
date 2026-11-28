@@ -193,10 +193,10 @@ describe('moving hazard bands', () => {
     const crosswind = shipped.bands.get('band.pale.tail-ice-west')!;
     expect(inLane(crosswind, 0, -100)).toBe(true);
     expect(inLane(crosswind, 0, 400)).toBe(false);
-    // Nacre has no sectors yet: a band there is dormant, but still checked.
-    const dormant = variant((raw) => raw.expeditions.bands.push({ ...structuredClone(testBand), id: 'band.test.nacre', system: 'system.nacre', sector: 'sector.nacre.nowhere' }));
-    expect(dormant.bands.has('band.test.nacre')).toBe(false);
-    expect(() => variant((raw) => raw.expeditions.bands.push({ ...structuredClone(testBand), id: 'band.test.nacre', system: 'system.nacre', sector: 'sector.nacre.nowhere', lanes: [{ at: 0, width: 90 }] }))).toThrow(/too narrow/);
+    // Red Meridian has no sectors yet (Nacre was built in M4-17a): a band there is dormant, but still checked.
+    const dormant = variant((raw) => raw.expeditions.bands.push({ ...structuredClone(testBand), id: 'band.test.meridian', system: 'system.red-meridian', sector: 'sector.red-meridian.nowhere' }));
+    expect(dormant.bands.has('band.test.meridian')).toBe(false);
+    expect(() => variant((raw) => raw.expeditions.bands.push({ ...structuredClone(testBand), id: 'band.test.meridian', system: 'system.red-meridian', sector: 'sector.red-meridian.nowhere', lanes: [{ at: 0, width: 90 }] }))).toThrow(/too narrow/);
   });
 });
 

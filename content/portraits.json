@@ -18,6 +18,10 @@
     { "speaker": "Auntie Ool", "portrait": "portrait.ool.auntie", "expressions": ["neutral", "pleased", "concerned"], "face": [50, 42] },
     { "speaker": "Rill", "portrait": "portrait.nimbri.rill", "expressions": ["neutral", "singing", "unimpressed"], "face": [58, 40] },
     { "speaker": "Nim", "portrait": "portrait.eidu.nim", "expressions": ["neutral", "eager"], "face": [58, 30] },
-    { "speaker": "Tave", "portrait": "portrait.eidu.tave", "expressions": ["neutral", "sceptical"], "face": [60, 30] }
+    { "speaker": "Tave", "portrait": "portrait.eidu.tave", "expressions": ["neutral", "sceptical"], "face": [60, 30] },
+    { "speaker": "Dr. Lian Quill", "portrait": null, "reason": "Nacre cast (M4-17a): human Farwatch researcher at Farwatch Lab; awaits PixelLab batch M5-ART-04" },
+    { "speaker": "Tuesday", "portrait": null, "reason": "Nacre cast (M4-17a): the Thrum Called Tuesday, a Thrum colony (cook and detective) in the Nursery; awaits PixelLab batch M5-ART-04" },
+    { "speaker": "Ink-in-a-Cup", "portrait": null, "reason": "Nacre cast (M4-17a): Pelagi diplomat of the Verdant Accord in the Nursery; awaits PixelLab batch M5-ART-04" },
+    { "speaker": "Prism-Under-Rain", "portrait": null, "reason": "Nacre cast (M4-17a): Quor resonance miner at the Silent Vault; awaits PixelLab batch M5-ART-04" }
   ]
 }

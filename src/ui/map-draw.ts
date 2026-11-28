@@ -31,6 +31,10 @@ export const ROCK_COLOUR: Record<string, string> = {
   'resource.nickel-ore': '#3DB89B',
   'resource.volatile-ice': '#74C5B3',
   'resource.xenon-gas': '#7FB4FF',
+  // Nacre: reef growth green, shed chitin salmon, relic stone gold.
+  'resource.biomass': '#A8C56A',
+  'resource.chitin': '#EE8E94',
+  'resource.relic-fragment': '#FFE66B',
 };
 
 export function prepare(canvas: HTMLCanvasElement): { ctx: CanvasRenderingContext2D; w: number; h: number; k: number } {
@@ -295,6 +299,10 @@ const SECTOR_BODY: Record<string, BodyGlyph> = {
   'sector.pale.comet-approach': { lit: '#A9D6E0', shade: '#3A6A82' },
   'sector.pale.tail-field': { lit: '#E0CBE2', shade: '#7C6B98', ring: '#A9D6E0' },
   'sector.pale.deep-core': { lit: '#737C89', shade: '#1B1E24', ring: '#BFC5CC' },
+  // Nacre: the pearly gas shell over Farwatch, the violet reef of the Nursery, the black Meridian vault.
+  'sector.nacre.farwatch': { lit: '#E0CBE2', shade: '#7C6B98', ring: '#96E6A8' },
+  'sector.nacre.nursery': { lit: '#BBA5E5', shade: '#59458A', ring: '#A8C56A' },
+  'sector.nacre.silent-vault': { lit: '#4A515D', shade: '#1B1E24', ring: '#7FB4FF' },
 };
 
 const SUN_RAYS: readonly (readonly [number, number])[] = [[0, -7], [0, -6], [0, 6], [0, 7], [-7, 0], [-6, 0], [6, 0], [7, 0]];

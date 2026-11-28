@@ -39,8 +39,8 @@ describe('content', () => {
     expect(s.combat).toEqual({ hull: 130_000, shield: 60_000, lastHitTick: 0, firing: false });
     // Base 9, chapter 3 licences add nickel, volatile ice and alloy plates; the Drift adds carbon and quartz; Pale adds xenon;
     // chapter 5's mechanics (M4-15b) add comet specimens and the seven intermediates of the ship-building chain (wire, composite,
-    // lattice, circuits, cores, chassis, coils).
-    expect(content.resources.size).toBe(23);
+    // lattice, circuits, cores, chassis, coils); Nacre (M4-17a) adds biomass, chitin, relic fragments and bio-gel.
+    expect(content.resources.size).toBe(27);
     // M4-13: 18 standard modules, and three editions each of the six guns, the shield booster and the armour tile.
     expect(content.modules.size).toBe(18 + 8 * 3);
     expect(s.asteroids.length).toBe(sector.fixedAsteroids.length + sector.field.count + sector.field.clusters.reduce((n, c) => n + c.count, 0));

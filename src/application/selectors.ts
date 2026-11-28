@@ -19,7 +19,8 @@ import { completionBlocker, dockedBoardStation, MAX_ACCEPTED } from '../domain/c
 import { BAND_NAMES, bandOf, contractRefusal, priceAt, priceChangePercent, restitutionCost, type Band } from '../domain/reputation.ts';
 import { SIM_HZ } from '../domain/clock.ts';
 import { brokerOffer, checkFit, colonyInReach, FUEL_CELL, licenceBlocker, recoverBlocker, repairPrice, distanceToAsteroidSurface, JUMP_RANGE, miningBlocker, miningBlockerText, SALVAGE_RANGE, sectorOf } from '../domain/commands.ts';
-import type { Content, ConvoyDef, DialogueDef, Effect, HullRole, ModuleDef, ObjectiveDef, StationDef, TutorialStepDef } from '../domain/content-types.ts';
+import { contactReadings, enemyReading, organismReading, type SpeciesReading } from '../domain/species.ts';
+import type { ContactDef, Content, ConvoyDef, DialogueDef, Effect, HullRole, ModuleDef, ObjectiveDef, StationDef, TutorialStepDef } from '../domain/content-types.ts';
 import { choiceBlocker, nextObjective, objectiveStatus } from '../domain/missions.ts';
 import { gateRoute, presentLandmarks, rocksIn, sectorOfSite, visibleContacts } from '../domain/world.ts';
 import { cargoUsed, type BuildingState, type ColonyState, type ContractState, type DroneTask, type FleetOrder, type GameState, type StoredShip, type TradeOrder } from '../domain/state.ts';
@@ -170,6 +171,11 @@ export interface TargetView {
   readonly boss?: { readonly title: string; readonly phase: number; readonly phases: number; readonly phaseName: string; readonly warning: string | null; readonly note: string | null };
   /** A hostile's shields, armour and point defence at a glance (e.g. "Shields resist NRG 40% · Armour 12% · Point defence"). */
   readonly defence?: string;
+  /**
+   * What a scanner says it is (masterplan v1.1 §10, sentient species vs creatures; content/species.json): a contact's
+   * people, a creature's species, or the living growth a rock is cut from. Absent for plain rock and crewed ships.
+   */
+  readonly reading?: SpeciesReading;
 }
 
 /** The DEEP SCAN button for a landmark or rock, or SCANNING with progress while one runs. */
@@ -180,6 +186,19 @@ function deepScanAction(content: Content, state: GameState, known: boolean): { s
   const blocker = deepScanBlocker(content, state, state.target);
   if (blocker === 'nothing-to-learn' || blocker === 'docked' || blocker === 'no-target') return {};
   return { secondary: { kind: 'deep-scan', label: 'DEEP SCAN', enabled: blocker === null, reason: blocker === null ? '2 s · reveals contents or yield' : 'Get within 1,500 to deep scan' } };
+}
+
+/** A contact's card line: "Person · Klykk · signalling", or "Persons · Eidu · ..." for a pair or crew. */
+function contactDetail(content: Content, state: GameState, contact: ContactDef): string {
+  const people = contactReadings(content, contact);
+  const names = [...new Set(people.map((r) => r.name))].join(' and ');
+  const talked = state.flags[`dialogue.done.${contact.dialogue}`] === true;
+  return `${people.length > 1 ? 'Persons' : 'Person'} · ${names} · ${talked ? 'spoken to' : 'signalling'}`;
+}
+
+function contactReading(content: Content, contact: ContactDef): { reading?: SpeciesReading } {
+  const first = contactReadings(content, contact)[0];
+  return first ? { reading: first } : {};
 }
 
 export function selectTarget(content: Content, state: GameState): TargetView | null {
@@ -194,14 +213,17 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const distance = Math.max(0, Math.round(surface));
     // Yield is readable up close, or from afar with a survey scanner.
     const known = surface <= sector.miningRange || surface <= stats.scanRange || state.scanner.knownRocks.includes(asteroid.id);
-    const detail = known ? `${resource.name} · ${asteroid.remaining} left` : `${resource.name} · yield unknown`;
+    // Cut from a living thing (reef growth, a shed shell): the card says what, so a pilot knows it is not a person.
+    const organism = organismReading(content, resource);
+    const what = organism ? `${resource.name} (${organism.name.toLowerCase()})` : resource.name;
+    const detail = known ? `${what} · ${asteroid.remaining} left` : `${what} · yield unknown`;
     let action: ContextAction;
     if (state.mining.active) action = { kind: 'stop', label: 'STOP', enabled: true, reason: 'Mining' };
     else {
       const blocker = miningBlocker(content, state);
       action = { kind: 'mine', label: 'MINE', enabled: blocker === null, reason: blocker === null ? 'In range' : miningBlockerText(blocker) };
     }
-    return { id: asteroid.id, name: 'Asteroid', detail, distance, x: asteroid.x, y: asteroid.y, radius: asteroid.radius, action, ...deepScanAction(content, state, known) };
+    return { id: asteroid.id, name: organism?.label === 'Living growth' ? 'Living reef' : 'Asteroid', detail, distance, x: asteroid.x, y: asteroid.y, radius: asteroid.radius, action, ...deepScanAction(content, state, known), ...(organism ? { reading: organism } : {}) };
   }
 
   const station = sector.stations.find((s) => s.id === state.target);
@@ -242,7 +264,9 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const outage = SUBSYSTEMS.filter((x) => subsystemDown(enemy.subsystems, x, state.tick)).map((x) => ` · ${SUBSYSTEM_WORDS[x]} ${Math.ceil((enemy.subsystems[x] - state.tick) / SIM_HZ)}s`).join('');
     // A wing ship says what it is after: you, a freighter, a structure, or its flagship's flank.
     const role = !wing ? '' : enemy.group!.startsWith('escort:') ? 'Escort · ' : enemy.aim?.startsWith('ally.') ? 'Raiding the convoy · ' : enemy.aim?.startsWith('structure.') ? 'Attacking the zone · ' : enemy.group!.startsWith('run:') ? 'Interceptor · ' : '';
-    const detail = `${role}${boss ? `${boss.phaseName} (${boss.phase}/${boss.phases}) · ` : ''}Hull ${Math.ceil(enemy.hull / 1000)}/${def.hull} · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}${meter}${outage} · ${intent}`;
+    // A creature says so first (masterplan v1.1 §10): an animal, not a person, whatever it looks like.
+    const reading = def.creature ? enemyReading(content, def) : null;
+    const detail = `${reading ? `${reading.label} · ` : ''}${role}${boss ? `${boss.phaseName} (${boss.phase}/${boss.phases}) · ` : ''}Hull ${Math.ceil(enemy.hull / 1000)}/${def.hull} · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}${meter}${outage} · ${intent}`;
     // Every fitted gun fires on its own range: say how many reach it.
     const reaching = weaponsInRange(stats, d).length;
     const inRange = reaching > 0;
@@ -285,7 +309,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     // Without a pod, the terms sit beside ATTACK; with one, they come third.
     const second = state.boarding === null ? (secondary ?? terms) : undefined;
     const third = state.boarding === null && secondary !== undefined ? terms : undefined;
-    return { id: enemy.id, name: def.name, detail, distance: Math.max(0, Math.round(d - stats.weaponRange)), x: enemy.x, y: enemy.y, radius: def.collisionRadius, action: shown, ...(second ? { secondary: second } : {}), ...(third ? { tertiary: third } : {}), hostile: !patrolling, ...(boss ? { boss } : {}), defence: defenceLine(content, def) };
+    return { id: enemy.id, name: def.name, detail, distance: Math.max(0, Math.round(d - stats.weaponRange)), x: enemy.x, y: enemy.y, radius: def.collisionRadius, action: shown, ...(second ? { secondary: second } : {}), ...(third ? { tertiary: third } : {}), hostile: !patrolling, ...(boss ? { boss } : {}), defence: defenceLine(content, def), ...(reading ? { reading } : {}) };
   }
 
   const ally = convoyOfAlly(state, state.target);
@@ -375,7 +399,8 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const d = Math.hypot(state.ship.x - contact.x, state.ship.y - contact.y);
     const inRange = d <= contact.talkRadius;
     return {
-      id: contact.id, name: contact.name, detail: state.flags[`dialogue.done.${contact.dialogue}`] ? 'Klykk escort · eating' : 'Klykk escort · signalling', distance: Math.max(0, Math.round(d - contact.talkRadius)), x: contact.x, y: contact.y, radius: contact.collisionRadius,
+      // Who is aboard, from content/species.json: always people (a contact is someone you talk to).
+      id: contact.id, name: contact.name, detail: contactDetail(content, state, contact), ...contactReading(content, contact), distance: Math.max(0, Math.round(d - contact.talkRadius)), x: contact.x, y: contact.y, radius: contact.collisionRadius,
       action: { kind: 'talk', label: 'TALK', enabled: inRange, reason: inRange ? 'In range' : 'Fly closer' },
     };
   }

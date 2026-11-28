@@ -14,6 +14,30 @@ export interface ResourceDef {
   readonly kind: 'raw' | 'processed';
   /** Sprite family for rocks bearing this resource: `<family>.<small|medium|large>`. */
   readonly asteroidSprite: string;
+  /**
+   * The living thing this is cut from, if any (biomass from reef growths, chitin from shed husks): a species in
+   * content/species.json that is never sentient (masterplan v1.1 §10: Nacre's sentient species vs creatures;
+   * nothing sentient is ever a mining target). Null = rock, ice, gas or a made good.
+   */
+  readonly organism: string | null;
+}
+
+/**
+ * Who or what lives in the Reach (masterplan v1.1 §3 "twelve intelligent species" and §10 "Nacre introduces
+ * sentient species vs non-sentient creatures distinction"). A scanner reading of a contact, a creature or a
+ * living growth names one of these and says plainly whether it is a person.
+ */
+export interface SpeciesDef {
+  readonly id: string;
+  readonly name: string;
+  /** A person: someone you talk to, never a target to hunt or harvest. */
+  readonly sentient: boolean;
+  /** people (sentient), an animal (a creature), or a growth (a living reef, a colony with no mind). */
+  readonly form: 'people' | 'animal' | 'growth';
+  /** One line on what they are. */
+  readonly description: string;
+  /** What a scanner says about one (the reading's second line). */
+  readonly scan: string;
 }
 
 export type SlotType = 'mining' | 'weapon' | 'utility';
@@ -232,6 +256,8 @@ export interface ContactDef {
   readonly appearsWith: string | null;
   /** Gone from the world once this flag is set (a character who moves on); null = stays. */
   readonly leavesWith: string | null;
+  /** Who is aboard (content/species.json): always people, never a creature. */
+  readonly species: readonly string[];
 }
 
 export interface BuildingDef {
@@ -355,6 +381,11 @@ export interface EnemyDef {
    * `captureHull` is unused.
    */
   readonly creature: boolean;
+  /**
+   * What it is (content/species.json): a creature names its non-sentient species, a crewed ship may name its
+   * crew's people; null = not recorded (a crewed ship).
+   */
+  readonly species: string | null;
   /**
    * A lure that turns it away without a fight (masterplan 5.2 "Comet Maw optional fight or decoy"): release
    * `units` of `resource` from the hold within `range` of it (engaged) or of its post (armed) and it follows the
@@ -1197,4 +1228,6 @@ export interface Content {
   readonly expeditions: ReadonlyMap<string, ExpeditionDef>;
   /** Hull build plans and restoration (content/shipyard.json). */
   readonly shipyard: ShipyardDef;
+  /** People, creatures and living growths (content/species.json): the sentient/non-sentient distinction. */
+  readonly species: ReadonlyMap<string, SpeciesDef>;
 }

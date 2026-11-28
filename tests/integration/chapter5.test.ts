@@ -716,10 +716,12 @@ function chapterExit(s: GameState, how: 'keep' | 'sell', events: readonly GameEv
   for (const f of ['licence.shipyard', 'blueprint.plan.building.drone-fabricator', 'unlock.heavy-hulls', 'unlock.nacre']) expect(s.flags[f], f).toBe(true);
   expect(s.comms).toEqual(expect.arrayContaining(['dialogue.ivo.first-hull', 'dialogue.pip.chapter-five']));
   expect(openingNode(content.dialogues.get('dialogue.ivo.first-hull')!, s)).toBe(how === 'keep' ? 'kept' : 'sold');
-  // PIP says plainly what has no system yet: no drone fabricator, and the Nacre lane is dark.
+  // PIP says plainly what has no system yet (no drone fabricator) and what does now (M4-17a): the Nacre lane, open out of
+  // Comet Approach, and Farwatch Lab's biomass for the bio-gel plan.
   const pip = content.dialogues.get('dialogue.pip.chapter-five')!.nodes['note']!.text;
   expect(pip).toMatch(/No drone fabricator exists in the Reach yet/);
-  expect(pip).toMatch(/lane to Nacre\. Its beacons are dark/);
+  expect(pip).toMatch(/lane to Nacre, and its beacons have woken: the Nacre lane leaves Comet Approach/);
+  expect(pip).toMatch(/Farwatch Lab .* sells biomass/);
   const after = steps(content, calm(s), HOLD, 5 * SECOND);
   expect(after.missions.completed.filter((m) => m === ROCK)).toHaveLength(1);
   expect(Object.keys(after.missions.active)).toEqual([]);

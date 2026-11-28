@@ -1,0 +1,33 @@
+{
+  "id": "dialogue.tuesday.garden",
+  "start": "meet",
+  "repeat": "again",
+  "entries": [
+    { "flag": "tuesday.met", "node": "again" }
+  ],
+  "nodes": {
+    "meet": {
+      "speaker": "Tuesday",
+      "text": "Hello, ship. We are the Thrum called Tuesday. Most of us are glad you scanned first; one of us wanted to see if you would. We are a garden, and a colony, and a person, depending on who is asking. Please do not cut the garden.",
+      "choices": [
+        { "id": "who", "text": "A person depending on who's asking?", "next": "who", "effects": [{ "type": "flag", "key": "tuesday.met" }] },
+        { "id": "bye", "text": "I won't touch the garden. Hello, Tuesday.", "next": null, "effects": [{ "type": "flag", "key": "tuesday.met" }] }
+      ]
+    },
+    "who": {
+      "speaker": "Tuesday",
+      "text": "Farwatch's scanners say person. A poacher's cutter says biomass. We prefer the scanners. Part of us is learning to cook; part of us is learning to detect. Both parts would like you to visit again.",
+      "choices": [
+        { "id": "bye", "text": "I'll visit.", "next": null, "effects": [] }
+      ]
+    },
+    "again": {
+      "speaker": "Tuesday",
+      "text": "Ship again. The cook part of us has made something. The detective part of us advises against eating it.",
+      "choices": [
+        { "id": "who", "text": "Tell me about yourselves again.", "next": "who", "effects": [] },
+        { "id": "bye", "text": "I'll take the detective's advice.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

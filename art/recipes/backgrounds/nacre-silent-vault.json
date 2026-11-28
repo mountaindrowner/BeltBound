@@ -1,0 +1,24 @@
+{
+  "id": "background.nacre.silent-vault",
+  "approval": "candidate",
+  "description": "Nacre system, the Silent Vault: under the dark side of the gas shell. The shell is a vast crescent on the left, its night side lit only by a faint green aurora; a distant leviathan crosses the dark high on the right; one dim violet ribbon of light; along the bottom, the broken black monoliths of the vault's fallen outer works.",
+  "backdropColour": { "ramp": "space-navy", "tone": 0 },
+  "layers": [
+    { "id": "bg.vault.stars-far", "generator": "stars", "seed": 12311, "size": 256, "count": 70, "bright": 3, "parallax": 0.03 },
+    {
+      "id": "bg.vault.shell", "generator": "giant", "seed": 12312, "radius": 260, "parallax": 0.015, "screenAnchor": [-0.08, 0.42], "crop": [110, -200, 160, 400],
+      "ramp": "ool-mist", "maxTone": 2, "night": { "ramp": "space-navy", "tone": 0 }, "aurora": "eidu-ribbon",
+      "atmosphere": { "ramp": "quor-violet", "halo": 0, "limb": 2 },
+      "roll": -14, "pitch": 16, "spin": 3, "light": { "azimuth": 5, "elevation": -58, "sway": 5, "period": 360 }
+    },
+    { "id": "bg.vault.ribbon", "generator": "ribbon", "seed": 12313, "size": 512, "ramp": "quor-violet", "accent": "meridian-seam", "width": 5, "parallax": 0.045 },
+    {
+      "id": "bg.vault.leviathan", "generator": "leviathan", "seed": 12314, "radius": 84, "parallax": 0.02, "screenAnchor": [0.74, 0.2], "crop": [-88, -60, 176, 120],
+      "ramp": "space-navy", "maxTone": 1, "night": { "ramp": "space-navy", "tone": 0 }, "lights": "eidu-ribbon",
+      "heading": 172, "swim": 0.05, "spin": 10, "light": { "azimuth": -160, "elevation": -10, "sway": 4, "period": 300 },
+      "drift": { "amplitude": [50, 6], "period": 300 }
+    },
+    { "id": "bg.vault.stars-near", "generator": "stars", "seed": 12315, "size": 256, "count": 14, "bright": 3, "parallax": 0.14 },
+    { "id": "bg.vault.outer-works", "generator": "monoliths", "seed": 12316, "width": 300, "height": 60, "ramp": "space-navy", "accent": "meridian-seam", "parallax": 0.05, "screenAnchor": [0.62, 0.88] }
+  ]
+}

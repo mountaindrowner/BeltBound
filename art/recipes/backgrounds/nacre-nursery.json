@@ -1,0 +1,25 @@
+{
+  "id": "background.nacre.nursery",
+  "approval": "candidate",
+  "description": "Nacre system, the Nursery: a violet living reef along the bottom, its fronds tipped with emerald polyp lights; above it a dark leviathan swims slowly through the haze, photophores pulsing down its flanks; the gas shell's pale limb low in the far upper left; dense luminous emerald spores drifting in the foreground.",
+  "backdropColour": { "ramp": "space-navy", "tone": 0 },
+  "layers": [
+    { "id": "bg.nursery.stars-far", "generator": "stars", "seed": 12211, "size": 256, "count": 100, "bright": 4, "parallax": 0.03 },
+    { "id": "bg.nursery.dust", "generator": "dust", "seed": 12212, "size": 512, "accent": "quor-violet", "base": "space-navy", "parallax": 0.06 },
+    {
+      "id": "bg.nursery.shell", "generator": "giant", "seed": 12213, "radius": 96, "parallax": 0.015, "screenAnchor": [0.04, 0.02], "crop": [-20, -20, 120, 120],
+      "ramp": "ool-mist", "maxTone": 2, "night": { "ramp": "morrow-dusk", "tone": 1 }, "aurora": "eidu-ribbon",
+      "atmosphere": { "ramp": "ool-mist", "halo": 1, "limb": 3 },
+      "roll": 10, "pitch": 18, "spin": 1.2, "light": { "azimuth": 60, "elevation": 15, "sway": 5, "period": 320 }
+    },
+    {
+      "id": "bg.nursery.leviathan", "generator": "leviathan", "seed": 12214, "radius": 160, "parallax": 0.025, "screenAnchor": [0.56, 0.34], "crop": [-166, -130, 332, 260],
+      "ramp": "morrow-dusk", "maxTone": 2, "night": { "ramp": "space-navy", "tone": 0 }, "lights": "eidu-ribbon",
+      "heading": -12, "swim": 0.06, "spin": 16, "light": { "azimuth": -120, "elevation": 20, "sway": 6, "period": 300 },
+      "drift": { "amplitude": [70, 8], "period": 260 }
+    },
+    { "id": "bg.nursery.reef-far", "generator": "reef", "seed": 12215, "width": 320, "height": 70, "ramp": "morrow-dusk", "accent": "pelagi-coral", "parallax": 0.035, "screenAnchor": [0.84, 0.9] },
+    { "id": "bg.nursery.reef", "generator": "reef", "seed": 12216, "width": 460, "height": 112, "ramp": "quor-violet", "accent": "eidu-ribbon", "parallax": 0.05, "screenAnchor": [0.3, 0.92] },
+    { "id": "bg.nursery.spores", "generator": "spores", "seed": 12217, "size": 512, "count": 380, "ramp": "eidu-ribbon", "parallax": 0.32 }
+  ]
+}

@@ -37,6 +37,23 @@ export interface AsteroidSpec {
    * fleck ramp and a rime sparkle beside some of them. 0 = none.
    */
   readonly vents?: number | undefined;
+  /**
+   * Living reef growing over the rock (Nacre biomass, M4-17a): branching fronds that break the silhouette, each
+   * forking once or twice, with an emerald polyp light at every tip, and polyp rings on the body in the fleck
+   * ramp. The body shrinks so the fronds stay in the frame. 0 = none.
+   */
+  readonly fronds?: number | undefined;
+  /**
+   * A shed chitin shell (Nacre chitin): the body is carapace in overlapping segments, each a band with a lit
+   * ridge on its leading edge and a dark seam behind it, split open along the back where the creature left it.
+   * The value is the number of segments; 0 = none.
+   */
+  readonly segments?: number | undefined;
+  /**
+   * Relic-bearing rock (Nacre's Silent Vault): fragments of Meridian works set into the stone, drawn as straight
+   * inlay lines with right-angle turns and square terminal nodes in the fleck ramp. 0 = none.
+   */
+  readonly inlays?: number | undefined;
 }
 
 function pointInPolygon(px: number, py: number, poly: readonly (readonly [number, number])[]): boolean {
@@ -59,7 +76,8 @@ export function generateAsteroid(spec: AsteroidSpec, palette: Palette): Raster {
   const n = spec.size;
   const c = n / 2;
   const crystals = spec.crystals ?? 0;
-  const maxR = (n / 2 - 1.5) * (crystals > 0 ? 0.76 : 1);
+  const fronds = spec.fronds ?? 0;
+  const maxR = (n / 2 - 1.5) * (crystals > 0 ? 0.76 : fronds > 0 ? 0.72 : 1);
 
   const poly: [number, number][] = [];
   for (let i = 0; i < spec.vertices; i++) {
@@ -130,7 +148,8 @@ export function generateAsteroid(spec: AsteroidSpec, palette: Palette): Raster {
       // Consistent lit rim on the light side, shaded rim on the far side.
       if (!inside(x - 1, y) || !inside(x, y - 1)) t = Math.min(4, t + 1);
       else if (!inside(x + 1, y) || !inside(x, y + 1)) t = Math.max(0, t - 1);
-      out.set(x, y, palette.colour(spec.ramp, t));
+      // Living reef is soft growth, never a polished face: it stops a tone short of the brightest.
+      out.set(x, y, palette.colour(spec.ramp, fronds > 0 ? Math.min(3, t) : t));
     }
   }
 
@@ -154,7 +173,10 @@ export function generateAsteroid(spec: AsteroidSpec, palette: Palette): Raster {
   if ((spec.veins ?? 0) > 0) drawVeins(out, rng, spec, c, maxR, inside, palette);
   if ((spec.pockets ?? 0) > 0) drawPockets(out, rng, spec, c, maxR, inside, palette);
   if ((spec.vents ?? 0) > 0) drawVents(out, rng, spec, c, maxR, inside, palette);
+  if ((spec.segments ?? 0) > 0) drawSegments(out, rng, spec, c, maxR, inside, palette);
+  if ((spec.inlays ?? 0) > 0) drawInlays(out, rng, spec, c, maxR, inside, palette);
   if (crystals > 0) drawCrystals(out, rng, spec, c, maxR, (n / 2 - 1.5), palette);
+  if (fronds > 0) drawFronds(out, rng, spec, c, maxR, n / 2 - 1.5, inside, palette);
 
   // Outline every opaque pixel's silhouette (the rock, and any crystals standing out of it).
   const solid = (x: number, y: number): boolean => out.alpha(x, y) > 0;
@@ -339,5 +361,138 @@ function drawVents(out: Raster, rng: SeededRandom, spec: AsteroidSpec, c: number
         for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) if (interior(sx + ox, sy + oy)) out.set(sx + ox, sy + oy, palette.colour(spec.fleckRamp, Math.max(0, top - 2)));
       }
     }
+  }
+}
+
+/**
+ * Reef fronds: branching stalks from the body out toward the frame, each forking, two pixels thick near the
+ * root and one at the tips, lit on the side toward the light; every tip carries an emerald polyp light. Polyp
+ * rings (a dark pit in a fleck-ramp ring) dot the body so the rock reads as grown over, not mineral.
+ */
+function drawFronds(out: Raster, rng: SeededRandom, spec: AsteroidSpec, c: number, bodyR: number, frameR: number, inside: (x: number, y: number) => boolean, palette: Palette): void {
+  const top = palette.rampLength(spec.fleckRamp) - 1;
+  const interior = (x: number, y: number): boolean => inside(x, y) && inside(x - 1, y) && inside(x + 1, y) && inside(x, y - 1) && inside(x, y + 1);
+  // Polyp rings on the body first, so fronds grow over them.
+  const polyps = Math.max(1, Math.round(bodyR / 5));
+  for (let i = 0; i < polyps; i++) {
+    const a = rng.nextFloat() * Math.PI * 2;
+    const d = Math.sqrt(rng.nextFloat()) * bodyR * 0.62;
+    const x = Math.round(c + Math.cos(a) * d);
+    const y = Math.round(c + Math.sin(a) * d);
+    if (!interior(x, y) || !interior(x + 1, y + 1) || !interior(x - 1, y - 1)) continue;
+    for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) out.set(x + ox, y + oy, palette.colour(spec.fleckRamp, ox + oy < 0 ? Math.max(0, top - 1) : Math.max(0, top - 2)));
+    out.set(x, y, palette.colour(spec.ramp, 0));
+  }
+  const count = spec.fronds ?? 0;
+  const face = rng.nextFloat() * Math.PI * 2;
+  const tips: [number, number][] = [];
+  const stalk = (x0: number, y0: number, angle: number, length: number, thick: number, depth: number): void => {
+    let x = x0;
+    let y = y0;
+    let a = angle;
+    for (let k = 0; k < length; k++) {
+      const px = Math.floor(x);
+      const py = Math.floor(y);
+      out.set(px, py, palette.colour(spec.fleckRamp, Math.max(0, top - (k > length * 0.6 ? 1 : 2))));
+      if (thick > 1 && k < length * 0.55) {
+        // The second pixel of a thick stalk sits on its shaded (lower-right) side.
+        const side = Math.cos(a + Math.PI / 2) + Math.sin(a + Math.PI / 2) > 0 ? 1 : -1;
+        out.set(Math.floor(x + Math.cos(a + Math.PI / 2) * side), Math.floor(y + Math.sin(a + Math.PI / 2) * side), palette.colour(spec.fleckRamp, Math.max(0, top - 3)));
+      }
+      a += (rng.nextFloat() - 0.5) * 0.35;
+      x += Math.cos(a);
+      y += Math.sin(a);
+      if (Math.hypot(x - c, y - c) > frameR - 1) break;
+      if (depth > 0 && k === Math.floor(length * 0.45)) {
+        stalk(x, y, a + 0.6 + rng.nextFloat() * 0.3, Math.floor(length * 0.55), 1, depth - 1);
+        a -= 0.35;
+      }
+    }
+    tips.push([Math.floor(x - Math.cos(a)), Math.floor(y - Math.sin(a))]);
+  };
+  for (let i = 0; i < count; i++) {
+    const a = face + (count === 1 ? 0 : (i / (count - 1) - 0.5) * Math.min(3.2, 0.8 * count)) + (rng.nextFloat() - 0.5) * 0.3;
+    const x0 = c + Math.cos(a) * bodyR * 0.55;
+    const y0 = c + Math.sin(a) * bodyR * 0.55;
+    const length = Math.max(4, Math.floor((frameR - bodyR * 0.55) * (0.8 + rng.nextFloat() * 0.3)));
+    stalk(x0, y0, a + (rng.nextFloat() - 0.5) * 0.4, length, frameR > 14 ? 2 : 1, frameR > 20 ? 2 : 1);
+  }
+  // Emerald polyp lights at the tips (the reef's own glow).
+  for (const [x, y] of tips) {
+    out.set(x, y, palette.colour('eidu-ribbon', 4));
+    if (frameR > 20) for (const [ox, oy] of [[-1, 0], [0, -1]] as const) if (out.alpha(x + ox, y + oy) > 0) out.set(x + ox, y + oy, palette.colour('eidu-ribbon', 3));
+  }
+}
+
+/**
+ * Chitin segments: the carapace in overlapping bands across a seeded axis. Each band is lit along its leading
+ * ridge (fleck ramp), shaded toward its trailing seam (body tone 0), and a dark split runs along the back where
+ * the creature pulled free. Only inside the silhouette, so the outline stays the shell's.
+ */
+function drawSegments(out: Raster, rng: SeededRandom, spec: AsteroidSpec, c: number, maxR: number, inside: (x: number, y: number) => boolean, palette: Palette): void {
+  const top = palette.rampLength(spec.fleckRamp) - 1;
+  const segments = spec.segments ?? 0;
+  const axis = rng.nextFloat() * Math.PI;
+  const ux = Math.cos(axis);
+  const uy = Math.sin(axis);
+  const band = (2 * maxR) / segments;
+  const split = (rng.nextFloat() - 0.5) * maxR * 0.3;
+  const interior = (x: number, y: number): boolean => inside(x, y) && inside(x - 1, y) && inside(x + 1, y) && inside(x, y - 1) && inside(x, y + 1);
+  for (let y = 0; y < out.height; y++) {
+    for (let x = 0; x < out.width; x++) {
+      if (!interior(x, y)) continue;
+      const dx = x + 0.5 - c;
+      const dy = y + 0.5 - c;
+      const along = dx * ux + dy * uy;
+      const across = -dx * uy + dy * ux;
+      // Bands curve like a carapace: the segment line bows toward the head.
+      const sv = (along + maxR + (across * across) / (maxR * 1.6)) / band;
+      const f = sv - Math.floor(sv);
+      if (f < 0.14) out.set(x, y, palette.colour(spec.fleckRamp, across < 0 ? Math.max(0, top - 1) : Math.max(0, top - 2)));
+      else if (f > 0.86) out.set(x, y, palette.colour(spec.ramp, 0));
+      // The moult split along the back.
+      if (Math.abs(across - split - Math.sin(along / 3) * 0.8) < 0.7 && Math.abs(along) < maxR * 0.7) out.set(x, y, palette.colour('space-navy', 0));
+    }
+  }
+}
+
+/**
+ * Relic inlays: Meridian works set into the stone. Each inlay runs straight along x or y, turns at a right
+ * angle and ends in a square node; the run is the fleck ramp's middle tone, the nodes its brightest, a shadow
+ * pixel below and right of each node on bigger rocks. Interior only.
+ */
+function drawInlays(out: Raster, rng: SeededRandom, spec: AsteroidSpec, c: number, maxR: number, inside: (x: number, y: number) => boolean, palette: Palette): void {
+  const top = palette.rampLength(spec.fleckRamp) - 1;
+  const interior = (x: number, y: number): boolean => inside(x, y) && inside(x - 1, y) && inside(x + 1, y) && inside(x, y - 1) && inside(x, y + 1);
+  const count = spec.inlays ?? 0;
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+  for (let i = 0; i < count; i++) {
+    const a = rng.nextFloat() * Math.PI * 2;
+    const d = Math.sqrt(rng.nextFloat()) * maxR * 0.55;
+    let x = Math.round(c + Math.cos(a) * d);
+    let y = Math.round(c + Math.sin(a) * d);
+    if (!interior(x, y)) continue;
+    let [dx, dy] = dirs[rng.nextInt(4)]!;
+    const legs = [2 + rng.nextInt(Math.max(2, Math.floor(maxR / 3))), 2 + rng.nextInt(Math.max(2, Math.floor(maxR / 4)))];
+    const node = (nx: number, ny: number): void => {
+      if (!interior(nx, ny) || !interior(nx + 1, ny + 1)) return;
+      out.set(nx, ny, palette.colour(spec.fleckRamp, top));
+      if (maxR > 14) {
+        out.set(nx + 1, ny, palette.colour(spec.fleckRamp, Math.max(0, top - 1)));
+        out.set(nx, ny + 1, palette.colour(spec.fleckRamp, Math.max(0, top - 1)));
+        out.set(nx + 1, ny + 1, palette.colour(spec.ramp, 0));
+      }
+    };
+    node(x, y);
+    for (const len of legs) {
+      for (let k = 0; k < len; k++) {
+        x += dx;
+        y += dy;
+        if (!interior(x, y)) break;
+        out.set(x, y, palette.colour(spec.fleckRamp, Math.max(0, top - 2)));
+      }
+      [dx, dy] = dy === 0 ? [0, rng.nextInt(2) === 0 ? 1 : -1] : [rng.nextInt(2) === 0 ? 1 : -1, 0];
+    }
+    node(x, y);
   }
 }

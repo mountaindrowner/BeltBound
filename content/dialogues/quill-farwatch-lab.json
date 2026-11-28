@@ -1,0 +1,33 @@
+{
+  "id": "dialogue.quill.farwatch-lab",
+  "start": "meet",
+  "repeat": "again",
+  "entries": [
+    { "flag": "quill.met", "node": "again" }
+  ],
+  "nodes": {
+    "meet": {
+      "speaker": "Dr. Lian Quill",
+      "text": "You came through the Pale lane? Then you are the first ship in a year that did not come to buy something. Lian Quill, Farwatch. I study what lives out here, and lately what lives out here has been studying us.",
+      "choices": [
+        { "id": "lab", "text": "What does Farwatch do here?", "next": "lab", "effects": [{ "type": "flag", "key": "quill.met" }] },
+        { "id": "bye", "text": "Good to meet you, doctor.", "next": null, "effects": [{ "type": "flag", "key": "quill.met" }] }
+      ]
+    },
+    "lab": {
+      "speaker": "Dr. Lian Quill",
+      "text": "Watch, count, tag, and keep the miners off the Nursery. Nacre has creatures and it has people, and from a cockpit they can look alike. Scan before you cut. If the reading says person, you say hello.",
+      "choices": [
+        { "id": "bye", "text": "Scan before I cut. Understood.", "next": null, "effects": [] }
+      ]
+    },
+    "again": {
+      "speaker": "Dr. Lian Quill",
+      "text": "Still in one piece. Good. The buoys have been loud this week; I will tell you when I know why.",
+      "choices": [
+        { "id": "lab", "text": "Remind me what Farwatch asks of pilots.", "next": "lab", "effects": [] },
+        { "id": "bye", "text": "I'll check back.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

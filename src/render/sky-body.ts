@@ -1,7 +1,7 @@
 import { SeededRandom } from '../domain/random.ts';
 
 /**
- * Living sky bodies: the distant giants, moons, suns and comets behind a sector
+ * Living sky bodies: the distant giants, moons, suns, comets and leviathans behind a sector
  * (masterplan §10.1 "planet disks with terminator shading, rings, moons ...
  * subtle animated aurora"). One pure, deterministic model serves both sides:
  * `npm run art:compile` renders frame t = 0 into the tracked, hashed PNG, and
@@ -136,7 +136,36 @@ export interface SkyCometSpec {
   readonly crop: SkyCrop | null;
 }
 
-export type SkyBodySpec = SkyGiantSpec | SkyMoonSpec | SkySunSpec | SkyCometSpec;
+/**
+ * A leviathan (masterplan §10.1 Nacre: "dark leviathan silhouette"): a vast creature swimming in the gas shell,
+ * seen from below as a dark shape against the sky. A long tapering body, swept pectoral fins and a tail fluke;
+ * it swims in place: a wave runs down the body from head to tail, the tail swinging most, the fins beat slowly,
+ * and two rows of photophores along its flanks pulse in a wave toward the tail, with one pale eye. Lit faintly
+ * along the edge toward the light. `radius` is half its length; the box is square so any heading fits.
+ */
+export interface SkyLeviathanSpec {
+  readonly kind: 'leviathan';
+  readonly seed: number;
+  /** Half the body length, pixels. */
+  readonly radius: number;
+  /** Body colours dark to light, and the brightest index the body uses (keep it low: a silhouette). */
+  readonly ramp: readonly string[];
+  readonly maxTone: number;
+  /** The shadowed underside. */
+  readonly night: string;
+  /** Photophore and eye colours, dark to light. */
+  readonly lights: readonly string[];
+  /** Screen direction the head points, degrees (y down, 0 = right). */
+  readonly heading: number;
+  /** Body wave amplitude as a share of the half length (0.02–0.12 reads as swimming, not wriggling). */
+  readonly swim: number;
+  readonly light: SkyLight;
+  /** Speed of the wave travelling down the body, pixels per second. */
+  readonly spin: number;
+  readonly crop: SkyCrop | null;
+}
+
+export type SkyBodySpec = SkyGiantSpec | SkyMoonSpec | SkySunSpec | SkyCometSpec | SkyLeviathanSpec;
 
 /** Axis roll and pitch in degrees (suns and comets have none). */
 function rollPitch(spec: SkyBodySpec): readonly [number, number] {
@@ -169,6 +198,7 @@ export function packColour(hex: string): number {
 export function skyColours(spec: SkyBodySpec): string[] {
   if (spec.kind === 'sun') return [...spec.ramp];
   if (spec.kind === 'comet') return [...spec.ramp, spec.night, ...spec.coma, ...spec.ion];
+  if (spec.kind === 'leviathan') return [...spec.ramp, spec.night, ...spec.lights];
   if (spec.kind === 'moon') return [...spec.ramp, spec.night, ...(spec.molten ?? [])];
   return [...spec.ramp, spec.night, ...(spec.storms ?? []), ...(spec.aurora ?? []), ...spec.atmosphere, ...(spec.ring?.ramp ?? [])];
 }
@@ -304,6 +334,8 @@ const F_DISC = 1;
 const F_HALO = 2;
 const F_RING = 4;
 const F_RING_FRONT = 8;
+/** Samples along a leviathan's spine. */
+const LEV_BINS = 512;
 
 /**
  * One body, rendered incrementally: `work(t, budget)` renders up to `budget`
@@ -373,6 +405,16 @@ export class SkyBody {
   private readonly jetA: Float32Array;
   private readonly code: Uint8Array;
   private readonly cometTables: { readonly edge: Float32Array; readonly dust: (u: number, v: number) => number; readonly knots: (u: number, v: number) => number; readonly seed: number } | null;
+
+  // Leviathans: each pixel's place along the body (0 tail .. 1 head, outside [0, 1] beyond it) and across it
+  // (pixels, + to the right of the heading), fixed; the swimming wave is worked out per frame.
+  private readonly levU: Float32Array;
+  private readonly levC: Float32Array;
+  private readonly levPhase: number;
+  private readonly levSpine = new Float32Array(LEV_BINS);
+  /** The body's half-width and the dark saddles on its back, by place along it (fixed: worked out once). */
+  private levHw: Float32Array | null = null;
+  private levSaddle: Uint8Array | null = null;
 
   // Per-frame constants.
   private L: readonly [number, number, number] = [0, 0, 1];
@@ -444,7 +486,11 @@ export class SkyBody {
     this.jetA = new Float32Array(m);
     this.code = new Uint8Array(m);
     this.cometTables = comet ? this.cometSetup(rng) : null;
-    if (spec.kind === 'comet') {
+    const lev = spec.kind === 'leviathan';
+    this.levU = new Float32Array(lev ? n : 0);
+    this.levC = new Float32Array(lev ? n : 0);
+    this.levPhase = lev ? rng.nextFloat() * TAU : 0;
+    if (spec.kind === 'comet' || spec.kind === 'leviathan') {
       this.cell = () => 0;
     } else if (spec.kind === 'giant') {
       this.cell = this.giantSurface(spec, rng);
@@ -608,6 +654,18 @@ export class SkyBody {
       this.cometBuildRow(spec, y);
       return;
     }
+    if (spec.kind === 'leviathan') {
+      const ca = Math.cos(spec.heading * DEG);
+      const sa = Math.sin(spec.heading * DEG);
+      for (let x = 0; x < width; x++) {
+        const i = y * width + x;
+        const dx = x + this.ox + 0.5 - cx;
+        const dy = y + this.oy + 0.5 - cy;
+        this.levU[i] = ((dx * ca + dy * sa) / R + 1) / 2;
+        this.levC[i] = -dx * sa + dy * ca;
+      }
+      return;
+    }
     const [ax, ay, az] = this.axis;
     // Equator basis: e1 across the screen, e2 toward the viewer at longitude 0.
     const roll = rollPitch(spec)[0] * DEG;
@@ -712,6 +770,7 @@ export class SkyBody {
       if (this.spec.kind === 'giant') this.giantRow(this.spec, y);
       else if (this.spec.kind === 'moon') this.moonRow(this.spec, y);
       else if (this.spec.kind === 'comet') this.cometRow(this.spec, y);
+      else if (this.spec.kind === 'leviathan') this.leviathanRow(this.spec, y);
       else this.sunRow(this.spec, y);
       spent += this.width + (this.cellsComputed - cellsBefore) * CELL_COST;
       this.frameRow++;
@@ -896,6 +955,105 @@ export class SkyBody {
     }
   }
   private cometColours: { coma: Uint32Array; ion: Uint32Array } | null = null;
+
+  /** The body's spine offset along its length at the frame's time: a wave from head to tail, growing toward the tail. */
+  private leviathanSpine(spec: SkyLeviathanSpec): void {
+    const phase = (this.frameT * spec.spin) / (2 * this.R) * TAU + this.levPhase;
+    for (let k = 0; k < LEV_BINS; k++) {
+      const u = k / (LEV_BINS - 1);
+      const tail = Math.pow(1 - u, 1.5);
+      this.levSpine[k] = spec.swim * this.R * tail * Math.sin((1 - u) * Math.PI * 1.6 - phase);
+    }
+  }
+
+  private leviathanRow(spec: SkyLeviathanSpec, y: number): void {
+    const { width, pixels, lut, R } = this;
+    if (y === 0) this.leviathanSpine(spec);
+    const lights = this.levLights ??= Uint32Array.from(spec.lights.map(packColour));
+    const lightTop = lights.length - 1;
+    const t = this.frameT;
+    const H = R * 0.27;
+    if (this.levHw === null) {
+      this.levHw = new Float32Array(LEV_BINS);
+      this.levSaddle = new Uint8Array(LEV_BINS);
+      for (let k = 0; k < LEV_BINS; k++) {
+        const uc = k / (LEV_BINS - 1);
+        // A rounded head, widest a third of the way back, then a long taper to a narrow tail stock.
+        const head = uc > 0.8 ? Math.sqrt(Math.max(0, 1 - ((uc - 0.8) / 0.2) ** 2)) : 1;
+        this.levHw[k] = uc >= 1 ? 0 : H * (uc < 0.62 ? Math.pow(Math.sin(((uc / 0.62) * Math.PI) / 2), 1.3) : 1) * head;
+        // Mottling: faint dark saddles across the back, so the hide is not one flat tone.
+        this.levSaddle[k] = Math.sin(uc * 40 + Math.sin(uc * 9) * 2) > 0.7 ? 1 : 0;
+      }
+    }
+    const hwTable = this.levHw;
+    const saddles = this.levSaddle!;
+    // Nothing reaches further from the spine than a fin tip or a fluke lobe (plus the wave): skip those pixels at once.
+    const farthest = Math.max(H * 1.5, H + R * 0.3) + spec.swim * R + 2;
+    // Fins beat slowly (their reach breathes), out of step with the body wave.
+    const beat = Math.sin(t * 0.55 + this.levPhase);
+    const reach = H + R * (0.26 + 0.04 * beat);
+    const top = Math.min(spec.maxTone, lut.ramp.length - 1);
+    // Light across the body: the screen direction toward the light, measured against the body's right-hand side.
+    const [lx, ly] = this.L;
+    const ca = Math.cos(spec.heading * DEG);
+    const sa = Math.sin(spec.heading * DEG);
+    const side = -lx * sa + ly * ca;
+    // Photophore spacing along the body, in pixels; each spot is a round dot, a little jittered off its row.
+    const spacing = Math.max(5, R * 0.075);
+    const dot = R > 100 ? 1.25 : 0.8;
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      const u = this.levU[i]!;
+      let colour = 0;
+      if (u > -0.02 && u < 1.02 && Math.abs(this.levC[i]!) <= farthest) {
+        const uc = Math.max(0, Math.min(1, u));
+        const bin = Math.round(uc * (LEV_BINS - 1));
+        const c = this.levC[i]! - this.levSpine[bin]!;
+        const a = Math.abs(c);
+        const hw = hwTable[bin]!;
+        // Tail fluke: two crescent lobes swept back from the tail stock.
+        let fluke = false;
+        if (uc < 0.13) {
+          const f = uc / 0.13;
+          const span = H * 1.5 * (1 - f * 0.85);
+          fluke = a <= span && a >= span * 0.25 * (1 - f) && uc >= 0.13 * (a / (H * 1.5)) ** 1.6 * 0.9;
+        }
+        // Pectoral fins: broad paddles behind the head, rounded at the tip, swept a little back.
+        let fin = false;
+        if (a > hw - 1 && a < reach) {
+          const f = (a - hw) / Math.max(1, reach - hw);
+          const mid = 0.62 - 0.07 * f;
+          const half = 0.075 * Math.sqrt(Math.max(0, 1 - f * f));
+          fin = Math.abs(uc - mid) <= half;
+        }
+        const b = bayer(x + this.ox, y + this.oy);
+        if (a <= hw || fluke || fin) {
+          const n = a <= hw && hw > 0 ? c / hw : c > 0 ? 0.75 : -0.75;
+          const saddle = saddles[bin] === 1 ? 0.25 : 0;
+          const lit = n * side + (b - 0.5) * 0.5 - saddle;
+          const edge = a <= hw ? a > hw - 1.3 : false;
+          let tone = lit > 0.5 ? top : lit > -0.15 ? Math.max(0, top - 1) : 0;
+          if (edge && lit > 0.3) tone = Math.min(lut.ramp.length - 1, top + 1);
+          colour = lit < -0.6 ? lut.night : lut.ramp[tone]!;
+          if (a <= hw && uc > 0.12 && uc < 0.84) {
+            // Photophores: two rows along the flanks that narrow toward the tail, pulsing in a wave toward it.
+            const al = uc * 2 * R;
+            const k = Math.round(al / spacing);
+            const jitter = Math.sin(k * 12.9898) * 0.08;
+            const rowC = hw * (0.52 + jitter) * Math.sign(c || 1);
+            if (Math.hypot(al - k * spacing, c - rowC) <= dot && k % 3 !== 2) {
+              const pulse = 0.5 + 0.5 * Math.sin(t * 1.7 - uc * 11 + this.levPhase);
+              colour = lights[Math.min(lightTop, pulse > 0.75 ? 3 : pulse > 0.4 ? 2 : 1)]!;
+            }
+          }
+          // One pale eye on each side of the head, small and dim.
+          if (a <= hw && Math.hypot(uc * 2 * R - 0.885 * 2 * R, a - hw * 0.62) <= dot) colour = lights[Math.min(lightTop, 2)]!;
+        }
+      }
+      pixels[i] = colour;
+    }
+  }
+  private levLights: Uint32Array | null = null;
 
   private giantRow(spec: SkyGiantSpec, y: number): void {
     const { width, pixels, flags, lut } = this;

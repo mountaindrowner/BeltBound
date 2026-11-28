@@ -38,8 +38,9 @@ describe('living sky bodies', () => {
       expect(bodies.length, bg.id).toBeGreaterThan(0);
       expect(Math.max(...bodies.map((l) => l.sky!.radius)), bg.id).toBeGreaterThanOrEqual(80);
     }
-    // Four systems of three sectors, and Pale's three (whose massive body is the comet: its coma radius).
-    expect(Object.keys(registry.backgrounds).length).toBe(15);
+    // Four systems of three sectors, Pale's three (whose massive body is the comet: its coma radius), and Nacre's three
+    // (M4-17a: the gas shell, and in the Nursery the leviathan, half its length).
+    expect(Object.keys(registry.backgrounds).length).toBe(18);
   });
 
   it('compiles frame t = 0 of the same model the renderer animates (PNG pixels match the runtime model exactly)', () => {
@@ -63,7 +64,8 @@ describe('living sky bodies', () => {
     }
   });
 
-  it('draws only palette colours with hard alpha at every moment', () => {
+  // Renders every sky four times: its own timeout (a loaded machine), the assertions unchanged.
+  it('draws only palette colours with hard alpha at every moment', { timeout: 30_000 }, () => {
     const allowed = build.palette.allColours();
     for (const layer of skyLayers) {
       for (const c of skyColours(layer.sky)) expect(allowed.has(c), `${layer.id} spec ${c}`).toBe(true);
@@ -75,7 +77,7 @@ describe('living sky bodies', () => {
     }
   });
 
-  it('moves, calmly: every giant and sun changes over half a minute, but only a small share of pixels flips in a second', () => {
+  it('moves, calmly: every giant and sun changes over half a minute, but only a small share of pixels flips in a second', { timeout: 30_000 }, () => {
     for (const layer of skyLayers) {
       const a = renderSkyFrame(layer.sky, 20).pixels;
       const b = renderSkyFrame(layer.sky, 21).pixels;

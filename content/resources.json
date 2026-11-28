@@ -22,6 +22,10 @@
     {"id": "resource.circuit", "name": "Circuit", "referencePrice": 47, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.silicate", "kind": "processed"},
     {"id": "resource.power-core", "name": "Power core", "referencePrice": 290, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ferrite", "kind": "processed"},
     {"id": "resource.drone-chassis", "name": "Drone chassis", "referencePrice": 220, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ferrite", "kind": "processed"},
-    {"id": "resource.shield-coil", "name": "Shield coil", "referencePrice": 260, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ice", "kind": "processed"}
+    {"id": "resource.shield-coil", "name": "Shield coil", "referencePrice": 260, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ice", "kind": "processed"},
+    {"id": "resource.biomass", "name": "Biomass", "referencePrice": 45, "hardnessPermille": 700, "protected": false, "kind": "raw", "asteroidSprite": "asteroid.reef", "organism": "species.nacre-reef"},
+    {"id": "resource.chitin", "name": "Chitin", "referencePrice": 80, "hardnessPermille": 550, "protected": false, "kind": "raw", "asteroidSprite": "asteroid.husk", "organism": "species.armored-crawler"},
+    {"id": "resource.relic-fragment", "name": "Relic fragment", "referencePrice": 110, "hardnessPermille": 400, "protected": false, "kind": "raw", "asteroidSprite": "asteroid.relic"},
+    {"id": "resource.bio-gel", "name": "Bio-gel", "referencePrice": 85, "hardnessPermille": 1000, "protected": false, "kind": "processed", "asteroidSprite": "asteroid.reef"}
   ]
 }

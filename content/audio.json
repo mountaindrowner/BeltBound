@@ -3374,6 +3374,99 @@
       }
     },
     {
+      "id": "loop.mining.biomass",
+      "group": "effects",
+      "gain": 0.2,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "brown",
+          "gain": 0.55,
+          "filter": {
+            "type": "lowpass",
+            "freq": 900,
+            "q": 1.2
+          },
+          "lfo": {
+            "rate": 2.2,
+            "depth": 0.6
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "gain": 0.18,
+          "filter": {
+            "type": "bandpass",
+            "freq": 2400,
+            "q": 4
+          },
+          "lfo": {
+            "rate": 5.5,
+            "depth": 0.7
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "freq": 196,
+          "gain": 0.12,
+          "lfo": {
+            "rate": 0.6,
+            "depth": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "loop.mining.relic",
+      "group": "effects",
+      "gain": 0.2,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "freq": 659,
+          "gain": 0.2,
+          "lfo": {
+            "rate": 0.5,
+            "depth": 0.3
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "freq": 663,
+          "gain": 0.2
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "gain": 0.25,
+          "filter": {
+            "type": "highpass",
+            "freq": 3200,
+            "q": 1
+          },
+          "lfo": {
+            "rate": 4,
+            "depth": 0.5
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "freq": 330,
+          "gain": 0.08,
+          "filter": {
+            "type": "lowpass",
+            "freq": 900,
+            "q": 2
+          }
+        }
+      ]
+    },
+    {
       "id": "loop.vent",
       "group": "ambience",
       "gain": 0.35,
@@ -3862,6 +3955,72 @@
           "loopEnd": 97.1746
         }
       }
+    },
+    {
+      "id": "music.nacre-gardens",
+      "title": "Nacre Gardens",
+      "system": "system.nacre",
+      "use": "region",
+      "tempo": 66,
+      "root": 52,
+      "scale": [
+        0,
+        2,
+        4,
+        6,
+        7,
+        9,
+        11
+      ],
+      "progression": [
+        0,
+        3,
+        5,
+        1
+      ],
+      "pad": "triangle",
+      "arp": [
+        0,
+        -1,
+        -1,
+        4,
+        -1,
+        7,
+        -1,
+        -1,
+        11,
+        -1,
+        9,
+        -1,
+        -1,
+        7,
+        -1,
+        3
+      ],
+      "bass": [
+        0,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        4,
+        -1,
+        -1,
+        -1
+      ],
+      "drums": {
+        "kick": "x...............",
+        "snare": "................",
+        "hat": "......x.......x."
+      },
+      "clicks": null
     },
     {
       "id": "music.beltborn-title",

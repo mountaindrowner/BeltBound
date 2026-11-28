@@ -143,7 +143,8 @@
           "heading": 0.9,
           "collisionRadius": 20,
           "talkRadius": 90,
-          "dialogue": "dialogue.brrk.first-contact"
+          "dialogue": "dialogue.brrk.first-contact",
+          "species": ["species.klykk"]
         },
         {
           "id": "contact.mara-venn",
@@ -155,6 +156,7 @@
           "collisionRadius": 26,
           "talkRadius": 100,
           "dialogue": "dialogue.mara.empty-rock",
+          "species": ["species.human"],
           "appearsWith": "mara.arrived",
           "leavesWith": "mara.drift"
         }
@@ -792,6 +794,7 @@
           "collisionRadius": 20,
           "talkRadius": 90,
           "dialogue": "dialogue.tikk.ember-run",
+          "species": ["species.klykk"],
           "appearsWith": "ember.offered"
         }
       ],
@@ -931,6 +934,7 @@
           "collisionRadius": 24,
           "talkRadius": 100,
           "dialogue": "dialogue.dory.stranded",
+          "species": ["species.human"],
           "appearsWith": "ember.distress",
           "leavesWith": "dory.gone"
         }
@@ -1323,6 +1327,10 @@
             "resource.boarding-charge": {
               "target": 30,
               "stock": 45
+            },
+            "resource.relic-fragment": {
+              "target": 80,
+              "stock": 3
             }
           },
           "moduleShop": [
@@ -1392,6 +1400,7 @@
           "collisionRadius": 24,
           "talkRadius": 100,
           "dialogue": "dialogue.sorrel.harbourmaster",
+          "species": ["species.nimbri"],
           "appearsWith": "freeport.harbourmaster"
         },
         {
@@ -1404,6 +1413,7 @@
           "collisionRadius": 28,
           "talkRadius": 110,
           "dialogue": "dialogue.vess.salvage-broker",
+          "species": ["species.varkuun"],
           "appearsWith": "freeport.broker"
         },
         {
@@ -1416,6 +1426,7 @@
           "collisionRadius": 26,
           "talkRadius": 100,
           "dialogue": "dialogue.mara.no-captain",
+          "species": ["species.human"],
           "appearsWith": "mara.drift"
         }
       ],
@@ -1575,6 +1586,7 @@
           "collisionRadius": 34,
           "talkRadius": 130,
           "dialogue": "dialogue.kade.armada",
+          "species": ["species.human"],
           "appearsWith": "armada.kade",
           "leavesWith": "kade.fight"
         }
@@ -2038,6 +2050,7 @@
           "collisionRadius": 18,
           "talkRadius": 100,
           "dialogue": "dialogue.varga.checkpoint",
+          "species": ["species.human"],
           "appearsWith": "kepler.inspector"
         }
       ],
@@ -2375,6 +2388,18 @@
             "resource.volatile-ice": {
               "target": 500,
               "stock": 60
+            },
+            "resource.chitin": {
+              "target": 150,
+              "stock": 6
+            },
+            "resource.relic-fragment": {
+              "target": 60,
+              "stock": 3
+            },
+            "resource.bio-gel": {
+              "target": 100,
+              "stock": 4
             }
           },
           "moduleShop": [
@@ -2463,6 +2488,7 @@
           "collisionRadius": 24,
           "talkRadius": 110,
           "dialogue": "dialogue.rook.helix-gate",
+          "species": ["species.human"],
           "appearsWith": "kepler.rook"
         }
       ],
@@ -2700,6 +2726,7 @@
           "collisionRadius": 16,
           "talkRadius": 100,
           "dialogue": "dialogue.banda.crown-watch",
+          "species": ["species.human"],
           "appearsWith": "kepler.claims-officer"
         },
         {
@@ -2712,6 +2739,7 @@
           "collisionRadius": 22,
           "talkRadius": 100,
           "dialogue": "dialogue.ivo.ore-crown",
+          "species": ["species.human"],
           "appearsWith": "kepler.ivo"
         },
         {
@@ -2724,6 +2752,7 @@
           "collisionRadius": 20,
           "talkRadius": 100,
           "dialogue": "dialogue.achterberg.survey",
+          "species": ["species.human"],
           "appearsWith": "kepler.surveyor"
         },
         {
@@ -2736,6 +2765,7 @@
           "collisionRadius": 22,
           "talkRadius": 110,
           "dialogue": "dialogue.zekk.arbiter",
+          "species": ["species.klykk"],
           "appearsWith": "kepler.arbiter"
         },
         {
@@ -2748,6 +2778,7 @@
           "collisionRadius": 50,
           "talkRadius": 190,
           "dialogue": "dialogue.kade.crownbreaker",
+          "species": ["species.human"],
           "appearsWith": "kepler.kade",
           "leavesWith": "kade.crown-gone"
         }
@@ -3088,6 +3119,7 @@
           "collisionRadius": 30,
           "talkRadius": 120,
           "dialogue": "dialogue.auntie-ool.procession-watch",
+          "species": ["species.ool"],
           "appearsWith": "pale.auntie-ool"
         },
         {
@@ -3100,6 +3132,7 @@
           "collisionRadius": 26,
           "talkRadius": 110,
           "dialogue": "dialogue.rill.lane-beacon",
+          "species": ["species.nimbri"],
           "appearsWith": "pale.rill"
         }
       ],
@@ -3250,6 +3283,21 @@
             "sector": "sector.pale.tail-field",
             "gate": "gate.tail.approach"
           }
+        },
+        {
+          "id": "gate.approach.nacre-lane",
+          "name": "Nacre Lane",
+          "x": 1900,
+          "y": -180,
+          "fuel": 1,
+          "to": {
+            "sector": "sector.nacre.farwatch",
+            "gate": "gate.farwatch.pale-lane"
+          },
+          "requires": {
+            "flag": "unlock.nacre",
+            "lockedText": "The Nacre lane's beacons are dark. The Choir sings it open once your first hull is made (chapter 5)."
+          }
         }
       ],
       "landmarks": [
@@ -3329,6 +3377,7 @@
           "collisionRadius": 28,
           "talkRadius": 120,
           "dialogue": "dialogue.nim-tave.tail-field",
+          "species": ["species.eidu", "species.eidu"],
           "appearsWith": "pale.nim-tave"
         }
       ],
@@ -3832,6 +3881,981 @@
             "credits": 0,
             "cargo": {
               "resource.comet-specimen": 20
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sector.nacre.farwatch",
+      "name": "Farwatch Lab",
+      "system": "system.nacre",
+      "background": "background.nacre.farwatch",
+      "seed": 12101,
+      "halfWidth": 2800,
+      "halfHeight": 1800,
+      "start": {
+        "x": -2350,
+        "y": 250
+      },
+      "miningRange": 70,
+      "description": "Quiet water at the edge of Nacre's gas shell, lit by a soft ribbon of living light. Farwatch keeps its research station here, among observation buoys, and the fauna that drift through are the docile kind. Mostly.",
+      "resourcesNote": "Ice, silicate and carbon; a fringe of living reef (biomass) and a bank of shed shells (chitin). The Lab buys specimens, biomass and chitin and sells bio-gel.",
+      "threatNote": "Low: poachers in scavenger skiffs, after the reef and anything small enough to take.",
+      "stations": [
+        {
+          "id": "station.nacre.farwatch-lab",
+          "name": "Farwatch Lab",
+          "x": -250,
+          "y": -100,
+          "collisionRadius": 56,
+          "sprite": "station.farwatch.lab",
+          "dockRadius": 140,
+          "market": {
+            "resource.biomass": {
+              "target": 300,
+              "stock": 150
+            },
+            "resource.chitin": {
+              "target": 200,
+              "stock": 60
+            },
+            "resource.relic-fragment": {
+              "target": 120,
+              "stock": 20
+            },
+            "resource.comet-specimen": {
+              "target": 80,
+              "stock": 5
+            },
+            "resource.bio-gel": {
+              "target": 120,
+              "stock": 220
+            },
+            "resource.coolant": {
+              "target": 200,
+              "stock": 50
+            },
+            "resource.glass": {
+              "target": 150,
+              "stock": 20
+            },
+            "resource.optical-lattice": {
+              "target": 80,
+              "stock": 8
+            },
+            "resource.circuit": {
+              "target": 80,
+              "stock": 8
+            },
+            "resource.fuel-cell": {
+              "target": 200,
+              "stock": 100
+            },
+            "resource.water-ice": {
+              "target": 200,
+              "stock": 300
+            },
+            "resource.silicate": {
+              "target": 120,
+              "stock": 100
+            },
+            "resource.carbon-ore": {
+              "target": 120,
+              "stock": 80
+            },
+            "resource.ferrite-plates": {
+              "target": 200,
+              "stock": 30
+            },
+            "resource.alloy-plates": {
+              "target": 120,
+              "stock": 10
+            }
+          },
+          "moduleShop": [
+            "module.utility.survey-scanner",
+            "module.mining.laser-mk2",
+            "module.utility.cargo-rack",
+            "module.utility.thruster-tune",
+            "module.weapon.ion-cannon-mk1",
+            "module.weapon.ion-cannon-mk1.efficient",
+            "module.defence.adaptive-plating",
+            "module.defence.thermal-sink",
+            "module.defence.shield-booster",
+            "module.defence.shield-booster.efficient",
+            "module.defence.point-defence"
+          ],
+          "repairPricePerHull": 3,
+          "hangar": [
+            "hull.vela.pipit",
+            "hull.vela.lantern",
+            "hull.vela.nomad"
+          ],
+          "brokerPercent": 30,
+          "faction": "faction.farwatch",
+          "contracts": {
+            "size": 3,
+            "templates": [
+              "contract.template.farwatch-specimens",
+              "contract.template.farwatch-buoy",
+              "contract.template.farwatch-poachers"
+            ]
+          }
+        }
+      ],
+      "contacts": [
+        {
+          "id": "contact.lian-quill",
+          "name": "Dr. Lian Quill · Farwatch",
+          "sprite": "hull.vela.lantern",
+          "x": -560,
+          "y": 180,
+          "heading": 0.5,
+          "collisionRadius": 26,
+          "talkRadius": 120,
+          "dialogue": "dialogue.quill.farwatch-lab",
+          "appearsWith": "nacre.quill",
+          "species": [
+            "species.human"
+          ]
+        }
+      ],
+      "fixedAsteroids": [],
+      "claimSites": [],
+      "threat": {
+        "enemies": [
+          "enemy.scavenger.gnat",
+          "enemy.scavenger.gnat",
+          "enemy.red-wake.runner"
+        ],
+        "firstDelaySeconds": 420,
+        "intervalSeconds": 720,
+        "safeRadius": 320,
+        "spawnDistance": 300
+      },
+      "field": {
+        "count": 124,
+        "clearRadius": 260,
+        "yieldMin": 26,
+        "yieldMax": 66,
+        "resources": [
+          {
+            "resource": "resource.water-ice",
+            "weight": 4
+          },
+          {
+            "resource": "resource.silicate",
+            "weight": 3
+          },
+          {
+            "resource": "resource.carbon-ore",
+            "weight": 2
+          },
+          {
+            "resource": "resource.biomass",
+            "weight": 1
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cluster.reef-fringe",
+            "name": "Reef Fringe",
+            "x": 1200,
+            "y": 1000,
+            "radius": 500,
+            "count": 22,
+            "yieldPercent": 120,
+            "resources": [
+              {
+                "resource": "resource.biomass",
+                "weight": 3
+              },
+              {
+                "resource": "resource.silicate",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.moult-bank",
+            "name": "Moult Bank",
+            "x": -1300,
+            "y": -1150,
+            "radius": 380,
+            "count": 12,
+            "yieldPercent": 110,
+            "resources": [
+              {
+                "resource": "resource.chitin",
+                "weight": 1
+              },
+              {
+                "resource": "resource.water-ice",
+                "weight": 2
+              }
+            ]
+          }
+        ],
+        "clearings": [
+          {
+            "id": "clearing.lab-waters",
+            "name": "Lab waters",
+            "x": -250,
+            "y": -100,
+            "radius": 560
+          },
+          {
+            "id": "clearing.pale-road",
+            "name": "Pale road",
+            "x": -1500,
+            "y": 150,
+            "radius": 420
+          },
+          {
+            "id": "clearing.farwatch-shallows",
+            "name": "The Shallows",
+            "x": 900,
+            "y": -900,
+            "radius": 520
+          },
+          {
+            "id": "clearing.nursery-road",
+            "name": "Nursery road",
+            "x": 1850,
+            "y": 420,
+            "radius": 420
+          }
+        ]
+      },
+      "hazards": [],
+      "gates": [
+        {
+          "id": "gate.farwatch.pale-lane",
+          "name": "Pale Lane",
+          "x": -2600,
+          "y": 250,
+          "fuel": 1,
+          "to": {
+            "sector": "sector.pale.comet-approach",
+            "gate": "gate.approach.nacre-lane"
+          },
+          "requires": null
+        },
+        {
+          "id": "gate.farwatch.nursery",
+          "name": "Nursery Gate",
+          "x": 2600,
+          "y": 500,
+          "to": {
+            "sector": "sector.nacre.nursery",
+            "gate": "gate.nursery.farwatch"
+          }
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "landmark.buoy-north-three",
+          "name": "Observation buoy North-3",
+          "kind": "ruin",
+          "sprite": "station.farwatch.buoy",
+          "rotation": 0,
+          "x": -200,
+          "y": -1350,
+          "collisionRadius": 0,
+          "description": "A Farwatch listening buoy: hydrophone vanes for a sea with no water, tuned to the long calls of things that live in the gas shell. It logs every passing ship as 'probably not food'.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.buoy-shallows",
+          "name": "Observation buoy Shallows-1",
+          "kind": "ruin",
+          "sprite": "station.farwatch.buoy",
+          "rotation": 0.3,
+          "x": 1450,
+          "y": -1300,
+          "collisionRadius": 0,
+          "description": "The buoy that watches the Shallows, where docile grazers come to drift. Its log is mostly one word, repeated: grazing.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.buoy-east-two",
+          "name": "Observation buoy East-2",
+          "kind": "ruin",
+          "sprite": "station.farwatch.buoy",
+          "rotation": 5.9,
+          "x": 2150,
+          "y": -250,
+          "collisionRadius": 0,
+          "description": "The last buoy before the Nursery gate. It counts what goes in and what comes out, and the numbers have never matched.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.shed-shell",
+          "name": "Shed shell",
+          "kind": "ruin",
+          "sprite": "asteroid.husk.large",
+          "rotation": 1.9,
+          "x": -1650,
+          "y": -700,
+          "collisionRadius": 0,
+          "description": "An armored crawler's moult, left whole where it split. Farwatch lets pilots cut the old shells: the crawler that wore it has a new one, and no further use for this.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.chitin": 12
+            }
+          }
+        },
+        {
+          "id": "landmark.sample-sled",
+          "name": "Lost sample sled",
+          "kind": "wreck",
+          "sprite": "hull.vela.pipit",
+          "rotation": 4.1,
+          "x": 500,
+          "y": 1450,
+          "collisionRadius": 0,
+          "description": "A Farwatch courier sled that lost its pilot's nerve and its tow line in the same afternoon. The cold boxes still hold reef cuttings, labelled in three hands.",
+          "salvage": {
+            "credits": 140,
+            "cargo": {
+              "resource.biomass": 16
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sector.nacre.nursery",
+      "name": "Nursery",
+      "system": "system.nacre",
+      "background": "background.nacre.nursery",
+      "seed": 12201,
+      "halfWidth": 3400,
+      "halfHeight": 2200,
+      "start": {
+        "x": -2950,
+        "y": 300
+      },
+      "miningRange": 70,
+      "description": "Where Nacre's creatures are born: a violet living reef, meadows of glowing emerald spores, and at the heart of it the Cradle, a clearing nothing grows in, kept open by something very large. A Thrum colony has its garden at the reef's edge.",
+      "resourcesNote": "The richest reef in the Reach (biomass), shed shells in the Moulting Grounds (chitin), carbon and ice. Tuesday's garden is people, not reef.",
+      "threatNote": "Moderate: poachers working the reef. The creatures here keep their own counsel; Farwatch asks you to keep yours.",
+      "stations": [],
+      "contacts": [
+        {
+          "id": "contact.tuesday",
+          "name": "The Thrum Called Tuesday",
+          "sprite": "hull.verdant.sporelight",
+          "x": -1500,
+          "y": -1400,
+          "heading": 1.2,
+          "collisionRadius": 34,
+          "talkRadius": 130,
+          "dialogue": "dialogue.tuesday.garden",
+          "appearsWith": "nacre.tuesday",
+          "species": [
+            "species.thrum"
+          ]
+        },
+        {
+          "id": "contact.ink-in-a-cup",
+          "name": "Ink-in-a-Cup · Verdant Accord",
+          "sprite": "hull.pelagi.cuttle",
+          "x": -2150,
+          "y": -800,
+          "heading": 0.9,
+          "collisionRadius": 28,
+          "talkRadius": 120,
+          "dialogue": "dialogue.ink-in-a-cup.nursery",
+          "appearsWith": "nacre.ink-in-a-cup",
+          "species": [
+            "species.pelagi"
+          ]
+        }
+      ],
+      "fixedAsteroids": [],
+      "claimSites": [],
+      "threat": {
+        "enemies": [
+          "enemy.scavenger.gnat",
+          "enemy.red-wake.runner",
+          "enemy.scavenger.gnat",
+          "enemy.red-wake.skirmisher"
+        ],
+        "firstDelaySeconds": 300,
+        "intervalSeconds": 600,
+        "safeRadius": 260,
+        "spawnDistance": 300
+      },
+      "field": {
+        "count": 120,
+        "clearRadius": 260,
+        "yieldMin": 30,
+        "yieldMax": 74,
+        "resources": [
+          {
+            "resource": "resource.biomass",
+            "weight": 3
+          },
+          {
+            "resource": "resource.water-ice",
+            "weight": 2
+          },
+          {
+            "resource": "resource.carbon-ore",
+            "weight": 2
+          },
+          {
+            "resource": "resource.silicate",
+            "weight": 1
+          },
+          {
+            "resource": "resource.chitin",
+            "weight": 1
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cluster.reef-wall",
+            "name": "The Reef Wall",
+            "x": -400,
+            "y": 1400,
+            "radius": 600,
+            "count": 34,
+            "yieldPercent": 150,
+            "resources": [
+              {
+                "resource": "resource.biomass",
+                "weight": 4
+              },
+              {
+                "resource": "resource.carbon-ore",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.spore-meadow",
+            "name": "Spore Meadow",
+            "x": -900,
+            "y": -300,
+            "radius": 520,
+            "count": 24,
+            "yieldPercent": 130,
+            "resources": [
+              {
+                "resource": "resource.biomass",
+                "weight": 3
+              },
+              {
+                "resource": "resource.silicate",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.moulting-grounds",
+            "name": "Moulting Grounds",
+            "x": 2300,
+            "y": 1300,
+            "radius": 480,
+            "count": 20,
+            "yieldPercent": 120,
+            "resources": [
+              {
+                "resource": "resource.chitin",
+                "weight": 2
+              },
+              {
+                "resource": "resource.biomass",
+                "weight": 1
+              }
+            ]
+          }
+        ],
+        "clearings": [
+          {
+            "id": "clearing.nursery-mouth",
+            "name": "Nursery mouth",
+            "x": -2200,
+            "y": 250,
+            "radius": 420
+          },
+          {
+            "id": "clearing.nursery-cradle",
+            "name": "The Cradle",
+            "x": 1000,
+            "y": 200,
+            "radius": 800
+          },
+          {
+            "id": "clearing.thrum-garden",
+            "name": "Tuesday's garden",
+            "x": -1500,
+            "y": -1400,
+            "radius": 380
+          },
+          {
+            "id": "clearing.accord-buffer",
+            "name": "Accord buffer",
+            "x": -2150,
+            "y": -800,
+            "radius": 300
+          },
+          {
+            "id": "clearing.vault-road",
+            "name": "Vault road",
+            "x": 2550,
+            "y": -900,
+            "radius": 420
+          }
+        ]
+      },
+      "hazards": [],
+      "gates": [
+        {
+          "id": "gate.nursery.farwatch",
+          "name": "Farwatch Gate",
+          "x": -3200,
+          "y": 300,
+          "to": {
+            "sector": "sector.nacre.farwatch",
+            "gate": "gate.farwatch.nursery"
+          }
+        },
+        {
+          "id": "gate.nursery.vault",
+          "name": "Silent Vault Gate",
+          "x": 3200,
+          "y": -900,
+          "to": {
+            "sector": "sector.nacre.silent-vault",
+            "gate": "gate.vault.nursery"
+          }
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "landmark.boundary-buoy",
+          "name": "Nursery boundary buoy",
+          "kind": "ruin",
+          "sprite": "station.farwatch.buoy",
+          "rotation": 0.2,
+          "x": -1900,
+          "y": 900,
+          "collisionRadius": 0,
+          "description": "Farwatch's line in the dark: past this buoy, no cutting near anything that moves. It plays the rule on a loop in eleven languages and one smell.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.glass-moult",
+          "name": "Glass moult",
+          "kind": "ruin",
+          "sprite": "asteroid.quartz.large",
+          "rotation": 2.6,
+          "x": 1950,
+          "y": 250,
+          "collisionRadius": 0,
+          "description": "A limb-casing of clear glass longer than a freighter, shed at the edge of the Cradle. Something wore it. Something has outgrown it.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.sticky-fingers",
+          "name": "Sticky Fingers",
+          "kind": "wreck",
+          "sprite": "hull.ragline.gnat",
+          "rotation": 3.7,
+          "x": 300,
+          "y": -1550,
+          "collisionRadius": 0,
+          "description": "A poacher's skiff, holed from the inside out. The hold is full of reef cuttings and shell; the pilot's log ends at 'it was only small'.",
+          "salvage": {
+            "credits": 90,
+            "cargo": {
+              "resource.biomass": 18,
+              "resource.chitin": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sector.nacre.silent-vault",
+      "name": "Silent Vault",
+      "system": "system.nacre",
+      "background": "background.nacre.silent-vault",
+      "seed": 12301,
+      "halfWidth": 3000,
+      "halfHeight": 2200,
+      "start": {
+        "x": -2550,
+        "y": 700
+      },
+      "miningRange": 70,
+      "description": "Under the dark side of the gas shell, an ancient Meridian structure older than the gates: a ring of black pylons round an empty nave, a sealed heart, and no sound on any band. Relic-bearing rock lies scattered where its outer works fell.",
+      "resourcesNote": "Relic-bearing rock (relic fragments, slow to cut) in the Rubble and under the Fallen Spire; silicate, carbon and crystal. No station: sell at Farwatch Lab.",
+      "threatNote": "High: relic hunters who shoot first. What guards the vault itself is not on any chart.",
+      "stations": [],
+      "contacts": [
+        {
+          "id": "contact.prism-under-rain",
+          "name": "Prism-Under-Rain · Quor miner",
+          "sprite": "hull.quor.bell",
+          "x": -1350,
+          "y": 1150,
+          "heading": 5.6,
+          "collisionRadius": 22,
+          "talkRadius": 120,
+          "dialogue": "dialogue.prism-under-rain.vault",
+          "appearsWith": "nacre.prism",
+          "species": [
+            "species.quor"
+          ]
+        }
+      ],
+      "fixedAsteroids": [],
+      "claimSites": [],
+      "threat": {
+        "enemies": [
+          "enemy.red-wake.skirmisher",
+          "enemy.red-wake.missile-raider",
+          "enemy.scavenger.gnat",
+          "enemy.red-wake.runner"
+        ],
+        "firstDelaySeconds": 240,
+        "intervalSeconds": 480,
+        "safeRadius": 230,
+        "spawnDistance": 300
+      },
+      "field": {
+        "count": 100,
+        "clearRadius": 260,
+        "yieldMin": 28,
+        "yieldMax": 70,
+        "resources": [
+          {
+            "resource": "resource.silicate",
+            "weight": 3
+          },
+          {
+            "resource": "resource.carbon-ore",
+            "weight": 2
+          },
+          {
+            "resource": "resource.quartz-crystal",
+            "weight": 1
+          },
+          {
+            "resource": "resource.relic-fragment",
+            "weight": 1
+          },
+          {
+            "resource": "resource.water-ice",
+            "weight": 1
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cluster.vault-rubble",
+            "name": "The Rubble",
+            "x": -200,
+            "y": 1350,
+            "radius": 520,
+            "count": 26,
+            "yieldPercent": 140,
+            "resources": [
+              {
+                "resource": "resource.relic-fragment",
+                "weight": 3
+              },
+              {
+                "resource": "resource.silicate",
+                "weight": 1
+              },
+              {
+                "resource": "resource.carbon-ore",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.fallen-spire",
+            "name": "Fallen Spire",
+            "x": 2300,
+            "y": -1450,
+            "radius": 450,
+            "count": 20,
+            "yieldPercent": 160,
+            "resources": [
+              {
+                "resource": "resource.relic-fragment",
+                "weight": 2
+              },
+              {
+                "resource": "resource.quartz-crystal",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.outer-shelf",
+            "name": "Outer shelf",
+            "x": 2400,
+            "y": 1350,
+            "radius": 450,
+            "count": 18,
+            "yieldPercent": 120,
+            "resources": [
+              {
+                "resource": "resource.relic-fragment",
+                "weight": 1
+              },
+              {
+                "resource": "resource.carbon-ore",
+                "weight": 2
+              },
+              {
+                "resource": "resource.biomass",
+                "weight": 1
+              }
+            ]
+          }
+        ],
+        "clearings": [
+          {
+            "id": "clearing.vault-nave",
+            "name": "The Nave",
+            "x": 900,
+            "y": -100,
+            "radius": 720
+          },
+          {
+            "id": "clearing.vault-console-a",
+            "name": "Console alcove (north)",
+            "x": 900,
+            "y": -560,
+            "radius": 160
+          },
+          {
+            "id": "clearing.vault-console-b",
+            "name": "Console alcove (south-east)",
+            "x": 1298,
+            "y": 130,
+            "radius": 160
+          },
+          {
+            "id": "clearing.vault-console-c",
+            "name": "Console alcove (south-west)",
+            "x": 502,
+            "y": 130,
+            "radius": 160
+          },
+          {
+            "id": "clearing.vault-threshold",
+            "name": "The Threshold",
+            "x": 150,
+            "y": -50,
+            "radius": 380
+          },
+          {
+            "id": "clearing.vault-causeway",
+            "name": "The Causeway",
+            "x": -500,
+            "y": 150,
+            "radius": 420
+          },
+          {
+            "id": "clearing.vault-causeway-mid",
+            "name": "The Causeway",
+            "x": -1150,
+            "y": 400,
+            "radius": 420
+          },
+          {
+            "id": "clearing.vault-approach",
+            "name": "Vault approach",
+            "x": -1800,
+            "y": 600,
+            "radius": 420
+          },
+          {
+            "id": "clearing.vault-door-north-east",
+            "name": "North-east door",
+            "x": 1310,
+            "y": -810,
+            "radius": 260
+          },
+          {
+            "id": "clearing.vault-door-south-east",
+            "name": "South-east door",
+            "x": 1310,
+            "y": 610,
+            "radius": 260
+          }
+        ]
+      },
+      "hazards": [],
+      "gates": [
+        {
+          "id": "gate.vault.nursery",
+          "name": "Nursery Gate",
+          "x": -2800,
+          "y": 700,
+          "to": {
+            "sector": "sector.nacre.nursery",
+            "gate": "gate.nursery.vault"
+          }
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "landmark.vault-heart",
+          "name": "The sealed Heart",
+          "kind": "ruin",
+          "sprite": "station.meridian.vault-heart",
+          "rotation": 0,
+          "x": 900,
+          "y": -100,
+          "collisionRadius": 46,
+          "description": "The centre of the Silent Vault: a Meridian reliquary-core sealed behind nine faces of black glass. It is warm. Nothing on any band says why.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.vault-pylon-1",
+          "name": "Vault pylon I",
+          "kind": "ruin",
+          "sprite": "station.meridian.vault-pylon",
+          "rotation": 4.71,
+          "x": 1720,
+          "y": -100,
+          "collisionRadius": 38,
+          "description": "One of the nine black pylons that ring the Nave. Meridian seams run up its faces and go nowhere. Scanners read it as solid; your hull agrees.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.vault-pylon-2",
+          "name": "Vault pylon II",
+          "kind": "ruin",
+          "sprite": "station.meridian.vault-pylon",
+          "rotation": 5.24,
+          "x": 1610,
+          "y": 310,
+          "collisionRadius": 38,
+          "description": "A black Meridian pylon of the Nave ring, seamed with dead light.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.vault-pylon-3",
+          "name": "Vault pylon III",
+          "kind": "ruin",
+          "sprite": "station.meridian.vault-pylon",
+          "rotation": 0,
+          "x": 900,
+          "y": 720,
+          "collisionRadius": 38,
+          "description": "A black Meridian pylon of the Nave ring, seamed with dead light.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.vault-pylon-4",
+          "name": "Vault pylon IV",
+          "kind": "ruin",
+          "sprite": "station.meridian.vault-pylon",
+          "rotation": 0.52,
+          "x": 490,
+          "y": 610,
+          "collisionRadius": 38,
+          "description": "A black Meridian pylon of the Nave ring, seamed with dead light.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.vault-pylon-5",
+          "name": "Vault pylon V",
+          "kind": "ruin",
+          "sprite": "station.meridian.vault-pylon",
+          "rotation": 1.05,
+          "x": 190,
+          "y": 310,
+          "collisionRadius": 38,
+          "description": "A black Meridian pylon of the Nave ring, seamed with dead light.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.vault-pylon-6",
+          "name": "Vault pylon VI",
+          "kind": "ruin",
+          "sprite": "station.meridian.vault-pylon",
+          "rotation": 2.09,
+          "x": 190,
+          "y": -510,
+          "collisionRadius": 38,
+          "description": "A black Meridian pylon of the Nave ring, seamed with dead light.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.vault-pylon-7",
+          "name": "Vault pylon VII",
+          "kind": "ruin",
+          "sprite": "station.meridian.vault-pylon",
+          "rotation": 2.62,
+          "x": 490,
+          "y": -810,
+          "collisionRadius": 38,
+          "description": "A black Meridian pylon of the Nave ring, seamed with dead light.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.vault-pylon-8",
+          "name": "Vault pylon VIII",
+          "kind": "ruin",
+          "sprite": "station.meridian.vault-pylon",
+          "rotation": 3.14,
+          "x": 900,
+          "y": -920,
+          "collisionRadius": 38,
+          "description": "A black Meridian pylon of the Nave ring, seamed with dead light.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.vault-pylon-9",
+          "name": "Vault pylon IX",
+          "kind": "ruin",
+          "sprite": "station.meridian.vault-pylon",
+          "rotation": 4.19,
+          "x": 1610,
+          "y": -510,
+          "collisionRadius": 38,
+          "description": "A black Meridian pylon of the Nave ring, seamed with dead light.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.vault-reliquary",
+          "name": "Half-buried Reliquary",
+          "kind": "wreck",
+          "sprite": "hull.meridian.reliquary",
+          "rotation": 0.7,
+          "x": 2250,
+          "y": 520,
+          "collisionRadius": 0,
+          "description": "A Meridian Reliquary science ship, its rings fused into the vault's fallen outer wall. Nobody has a claim on it. Yet.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.vault-sigil",
+          "name": "Door sigil",
+          "kind": "ruin",
+          "sprite": "station.meridian.vault-pylon",
+          "rotation": 1.57,
+          "x": -1500,
+          "y": 150,
+          "collisionRadius": 0,
+          "description": "A fallen pylon across the causeway, carved with the only Meridian words anyone has read here: a sequence of three, repeated.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.relic-fragment": 6
             }
           }
         }

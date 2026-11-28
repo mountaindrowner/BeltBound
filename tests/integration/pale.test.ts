@@ -126,7 +126,8 @@ describe('the Pale system', () => {
       const s = raw.sectors.sectors.find((x) => x.id === sector)!;
       s.gates = s.gates.filter((g) => g.id !== gate);
     }
-    for (const s of raw.sectors.sectors.filter((x) => x.id === 'sector.pale.comet-approach')) s.gates = s.gates.filter((g) => !g.id.endsWith('-lane'));
+    // Only the two lanes this test is about (the Nacre lane, M4-17a, has its own test in nacre.test.ts).
+    for (const s of raw.sectors.sectors.filter((x) => x.id === 'sector.pale.comet-approach')) s.gates = s.gates.filter((g) => g.id !== 'gate.approach.drift-lane' && g.id !== 'gate.approach.kepler-lane');
     const without = loadContent(raw as unknown as RawContent);
     for (const sector of [FREEPORT, HELIX]) expect(generateSectorRocks(content, sector)).toEqual(generateSectorRocks(without, sector));
   });
