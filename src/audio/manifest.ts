@@ -16,13 +16,23 @@ const layer = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('noise'), color: z.enum(['white', 'brown']), ...envelope, filter: filter.optional() }),
   z.strictObject({ kind: z.literal('clicks'), count: z.number().int().min(1).max(12), interval: z.number().min(0.01).max(0.5), freq: z.number().min(200).max(10000), start: z.number().min(0).max(4).default(0), gain: z.number().min(0).max(1) }),
 ]);
-const cue = z.strictObject({ id: z.string().regex(/^[a-z]+\.[a-z-]+$/), group: z.enum(['effects', 'ambience', 'dialogue']), ui: z.boolean().default(false), gain: z.number().min(0).max(1), layers: z.array(layer).min(1).max(6) });
+/**
+ * A recorded source (M5-AUDIO-01): a file under public/assets/audio/, written by `npm run art:compile`
+ * from audio/pixellab/clean/. The synthesised recipe stays as the fallback when the file is missing or
+ * fails to decode. `gain` sets the sample's level in its group; it may exceed 1 because clean files are
+ * normalised to a fixed target, not to the mix.
+ */
+const sampleFile = z.string().regex(/^[a-z0-9.-]+\.(mp3|wav)$/);
+const sample = z.strictObject({ file: sampleFile, gain: z.number().min(0).max(2) });
+/** A looping sample: play to `loopEnd`, jump back to `loopStart` (seconds in the file). */
+const loopSample = z.strictObject({ file: sampleFile, gain: z.number().min(0).max(2), loopStart: z.number().min(0), loopEnd: z.number().positive() }).refine((s) => s.loopEnd - s.loopStart >= 0.5, 'a loop body must be at least 0.5 s');
+const cue = z.strictObject({ id: z.string().regex(/^[a-z]+\.[a-z-]+$/), group: z.enum(['effects', 'ambience', 'dialogue']), ui: z.boolean().default(false), gain: z.number().min(0).max(1), layers: z.array(layer).min(1).max(6), sample: sample.optional() });
 const loopFilter = z.strictObject({ type: z.enum(['lowpass', 'highpass', 'bandpass']), freq: z.number().positive(), q: z.number().positive() });
 const loopLayer = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('tone'), wave: z.enum(['sine', 'square', 'sawtooth', 'triangle']), freq: z.number().min(20).max(12000), gain: z.number().min(0).max(1), filter: loopFilter.optional(), lfo: z.strictObject({ rate: z.number().positive().max(40), depth: z.number().min(0).max(1) }).optional() }),
   z.strictObject({ kind: z.literal('noise'), color: z.enum(['white', 'brown']), gain: z.number().min(0).max(1), filter: loopFilter.optional(), lfo: z.strictObject({ rate: z.number().positive().max(40), depth: z.number().min(0).max(1) }).optional() }),
 ]);
-const loop = z.strictObject({ id: z.string().regex(/^loop\.[a-z.-]+$/), group: z.enum(['effects', 'ambience']), gain: z.number().min(0).max(1), layers: z.array(loopLayer).min(1).max(4) });
+const loop = z.strictObject({ id: z.string().regex(/^loop\.[a-z.-]+$/), group: z.enum(['effects', 'ambience']), gain: z.number().min(0).max(1), layers: z.array(loopLayer).min(1).max(4), sample: loopSample.optional() });
 const pattern = z.string().regex(/^[x.]{16}$/);
 const theme = z.strictObject({
   id: z.string().regex(/^music\.[a-z-]+$/),
@@ -39,6 +49,12 @@ const theme = z.strictObject({
   bass: z.array(z.number().int().min(-1).max(6)).length(16),
   drums: z.strictObject({ kick: pattern, snare: pattern, hat: pattern }),
   clicks: pattern.nullable(),
+  /**
+   * Recorded takes of the theme, one seamless loop per mood (calm also plays for explore). Tension and
+   * combat are the same melody restyled, so a mood change crossfades between takes. Without a take the
+   * mood falls back to the nearest calmer one; without samples (or before they load) the sequencer plays.
+   */
+  samples: z.strictObject({ calm: loopSample, tension: loopSample.optional(), combat: loopSample.optional() }).optional(),
 });
 const manifestSchema = z.strictObject({
   note: z.string(),
@@ -54,6 +70,8 @@ export type CueLayer = z.infer<typeof layer>;
 export type LoopDef = z.infer<typeof loop>;
 export type LoopLayer = z.infer<typeof loopLayer>;
 export type ThemeDef = z.infer<typeof theme>;
+export type SampleDef = z.infer<typeof sample>;
+export type LoopSampleDef = z.infer<typeof loopSample>;
 export type AudioManifest = z.infer<typeof manifestSchema>;
 
 export function parseManifest(data: unknown): AudioManifest {

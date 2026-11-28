@@ -1009,22 +1009,39 @@ try {
   {
     const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
     const { page, player, errors } = await open(fresh, '?e2e=1');
-    type Stat = { id: string; seconds: number; peakDb: number; rmsDb: number };
+    type Stat = { id: string; group: string; source: 'synth' | 'sample'; seconds: number; peakDb: number; rmsDb: number; seam?: { correlation: number; jumpRatio: number } };
     const result = (await page.evaluate(() => (window as unknown as { beltbornAudioCheck: (w: boolean) => Promise<unknown> }).beltbornAudioCheck(true))) as { stats: Stat[]; wav: Record<string, string> };
     const reviewDir = join(ROOT, 'artifacts/audio-review');
     mkdirSync(reviewDir, { recursive: true });
     for (const [id, b64] of Object.entries(result.wav)) writeFileSync(join(reviewDir, `${id}.wav`), Buffer.from(b64, 'base64'));
-    const rows = result.stats.map((s) => `| \`${s.id}\` | ${s.seconds.toFixed(2)} | ${s.peakDb.toFixed(1)} | ${s.rmsDb.toFixed(1)} |`);
-    writeFileSync(join(ROOT, 'docs/testing/evidence/audio-levels.md'), `# Audio levels (prototype synthesis)\n\nRendered offline in Chromium through the game's own mix chain (group level, master, limiter) by \`npm run qa:capture\`. Masterplan §11 reference: peaks below -1 dBFS; nothing silent. WAV files for a listening review are written to \`artifacts/audio-review/\` (not tracked).\n\n| Cue | Seconds | Peak dBFS | RMS dBFS |\n|---|---|---|---|\n${rows.join('\n')}\n`);
+    const row = (s: Stat): string => `| \`${s.id}\` | ${s.seconds.toFixed(2)} | ${s.peakDb.toFixed(1)} | ${s.rmsDb.toFixed(1)} |${s.source === 'sample' ? ` ${s.seam ? `${s.seam.correlation.toFixed(3)} / ${s.seam.jumpRatio.toFixed(1)}×` : '—'} |` : ''}`;
+    const synthRows = result.stats.filter((s) => s.source === 'synth').map(row);
+    const samples = result.stats.filter((s) => s.source === 'sample');
+    // Loudness per group for the samples: the mean RMS of what plays in that group (music: whole loop bodies).
+    const groups = [...new Set(samples.map((s) => s.group))].map((g) => {
+      const of = samples.filter((s) => s.group === g);
+      return `| ${g} | ${of.length} | ${(10 * Math.log10(of.reduce((a, s) => a + 10 ** (s.rmsDb / 10), 0) / of.length)).toFixed(1)} | ${Math.max(...of.map((s) => s.peakDb)).toFixed(1)} |`;
+    });
+    writeFileSync(join(ROOT, 'docs/testing/evidence/audio-levels.md'), `# Audio levels (prototype synthesis and recorded samples)\n\nRendered offline in Chromium through the game's own mix chain (group level, master, limiter) by \`npm run qa:capture\`. Masterplan §11 reference: peaks below -1 dBFS; nothing silent. WAV files of the synthesised sounds for a listening review are written to \`artifacts/audio-review/\` (not tracked); the recorded samples' own files are in \`audio/pixellab/clean/\`, their spectrograms in \`audio/review/\`.\n\n## Recorded samples (PixelLab batch M5-AUDIO-01, candidate)\n\nDecoded by the browser the way the game decodes them; effects at their cue's sample gain, loops and music takes over their whole loop body. Seam: correlation of the 50 ms before the loop end with the 50 ms before the loop start (1 = identical), and the jump at the seam against a typical sample step.\n\n| Group | Samples | Mean RMS dBFS | Loudest peak dBFS |\n|---|---|---|---|\n${groups.join('\n')}\n\n| Sample | Seconds | Peak dBFS | RMS dBFS | Seam |\n|---|---|---|---|---|\n${samples.map(row).join('\n')}\n\n## Prototype synthesis (the fallback for every cue, loop and theme)\n\n| Cue | Seconds | Peak dBFS | RMS dBFS |\n|---|---|---|---|\n${synthRows.join('\n')}\n`);
     const loud = result.stats.filter((s) => s.peakDb > -1);
     const silent = result.stats.filter((s) => s.rmsDb < -60);
+    const seams = samples.filter((s) => s.seam && (s.seam.correlation < 0.8 || s.seam.jumpRatio >= 8));
     check(loud.length === 0, `cues peaking above -1 dBFS: ${loud.map((s) => `${s.id} ${s.peakDb.toFixed(1)}`).join(', ')}`);
     check(silent.length === 0, `silent cues: ${silent.map((s) => s.id).join(', ')}`);
+    check(samples.length > 30, `only ${samples.length} recorded samples were rendered`);
+    check(seams.length === 0, `loop seams that may click after decoding: ${seams.map((s) => `${s.id} r=${s.seam!.correlation.toFixed(3)} jump ${s.seam!.jumpRatio.toFixed(1)}`).join(', ')}`);
     check(!(await page.evaluate(() => (window as unknown as { beltbornAudioRunning: () => boolean }).beltbornAudioRunning())), 'audio must not start before a gesture');
     await player.tapWorld(-40, 120);
     await page.waitForTimeout(300);
     const running = await page.evaluate(() => (window as unknown as { beltbornAudioRunning: () => boolean }).beltbornAudioRunning());
     check(running, 'audio should start on the first touch');
+    // The region's recorded theme loads after the touch and takes over from silence (or from the sequencer, if slow).
+    let music: string | null = null;
+    for (let i = 0; i < 40 && !(music ?? '').startsWith('sample:'); i++) {
+      await page.waitForTimeout(250);
+      music = await page.evaluate(() => (window as unknown as { beltbornAudioMusic: () => string | null }).beltbornAudioMusic());
+    }
+    check((music ?? '').startsWith('sample:music.anchor-of-home:'), `the Anchor's recorded theme should be playing after the first touch (got ${music})`);
     await page.locator('#btn-pause').tap();
     await page.locator('#btn-sound').tap();
     await page.waitForSelector('#vol-music');
@@ -1037,7 +1054,7 @@ try {
     const reduced = await page.evaluate(() => document.body.classList.contains('reduce-motion') && localStorage.getItem('beltborn.settings.reduce-motion') === '1');
     check(reduced, 'Reduce motion should apply at once and be remembered');
     const worst = Math.max(...result.stats.map((s) => s.peakDb));
-    log.push(`audio: ${result.stats.length} cues, loops and music layers rendered; loudest peak ${worst.toFixed(1)} dBFS, none silent; audio stayed off until the first touch, then started`);
+    log.push(`audio: ${result.stats.length} cues, loops, music layers and recorded samples rendered (${samples.length} samples, every loop seam continuous); loudest peak ${worst.toFixed(1)} dBFS, none silent; audio stayed off until the first touch, then started; music after the touch: ${music}`);
     check(errors.length === 0, `audio console errors: ${errors.join(' | ')}`);
     await fresh.close();
   }

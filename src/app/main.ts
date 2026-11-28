@@ -547,6 +547,7 @@ async function boot(): Promise<void> {
     // QA: render every cue and music layer offline and report peaks (no sound is played).
     (window as unknown as { beltbornAudioCheck: (wav: boolean) => Promise<unknown> }).beltbornAudioCheck = (wav) => renderAll(audioManifest(), wav);
     (window as unknown as { beltbornAudioRunning: () => boolean }).beltbornAudioRunning = () => audioEngine.running;
+    (window as unknown as { beltbornAudioMusic: () => string | null }).beltbornAudioMusic = () => audioEngine.musicSource;
     // QA: frame timing ring (simulation, scene update, draw submission, frame interval in ms), oldest first; `since` is a frame count from an earlier read.
     (window as unknown as { beltbornTiming: (since?: number) => unknown }).beltbornTiming = (since = 0) => {
       const t = scene.timing;

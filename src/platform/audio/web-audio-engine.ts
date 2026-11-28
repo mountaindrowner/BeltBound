@@ -1,9 +1,12 @@
-import type { AudioManifest, CueDef, ThemeDef, VolumeGroup } from '../../audio/manifest.ts';
+import type { AudioManifest, CueDef, LoopDef, LoopSampleDef, ThemeDef, VolumeGroup } from '../../audio/manifest.ts';
 import { cueDuration } from '../../audio/manifest.ts';
 import { barEvents, barSeconds, stepSeconds, type Layer } from '../../audio/music.ts';
 import type { LoopLevels, Mood } from '../../audio/routing.ts';
 import { FADE_SECONDS, layerGains } from '../../audio/routing.ts';
+import { effectFiles, loopPosition, mapPosition, takeFor, takeLevel, themeTakes, wantedTake, type Take } from '../../audio/samples.ts';
+import { loopSource, playSample, seamCheck, startSampleLoop } from '../../audio/sample-voice.ts';
 import { playCue, playVoice, startLoop, type LoopHandle } from '../../audio/synth.ts';
+import { SampleBank } from './sample-bank.ts';
 
 /**
  * The audio adapter (masterplan §03 stack: Web Audio plus a thin manager and
@@ -13,6 +16,13 @@ import { playCue, playVoice, startLoop, type LoopHandle } from '../../audio/synt
  * groups (music, effects, ambience, dialogue chirps) and mute feed a master
  * limiter so nothing clips. Music layers keep running and only their gains
  * move, so a pirate alert never restarts the track.
+ *
+ * Recorded samples (M5-AUDIO-01) go through the same groups and limiter.
+ * Effects and loops are decoded once after the first touch; a region's music
+ * takes are decoded when the region's theme is asked for (arrival, title,
+ * story) and released when another region's theme has taken over, so boot
+ * never waits for audio. Until a sample is ready, or if it is missing or
+ * fails to decode, the synthesised recipe plays instead.
  */
 
 export interface AudioSettings {
@@ -26,6 +36,8 @@ export interface AudioSettings {
 const LOOKAHEAD_S = 0.3;
 const TICK_MS = 60;
 const VARIATION = [1, 1.03, 0.97, 1.015, 0.985];
+/** How long a region's recorded theme may take to load before the sequencer covers for it. */
+const SAMPLE_WAIT_S = 2.5;
 
 interface ThemePlayer {
   readonly theme: ThemeDef;
@@ -33,6 +45,24 @@ interface ThemePlayer {
   readonly layers: Record<Layer, GainNode>;
   bar: number;
   nextBarAt: number;
+}
+
+interface TakeVoice {
+  readonly take: Take;
+  readonly def: LoopSampleDef;
+  readonly source: AudioBufferSourceNode;
+  readonly gain: GainNode;
+  readonly startedAt: number;
+  readonly offset: number;
+}
+
+/** A theme played from its recorded takes: one take audible at a time, crossfading on mood changes. */
+interface SamplePlayer {
+  readonly theme: ThemeDef;
+  readonly out: GainNode;
+  voice: TakeVoice | null;
+  level: number;
+  fadedAt: number | null;
 }
 
 export class WebAudioEngine {
@@ -43,10 +73,14 @@ export class WebAudioEngine {
   private loopTargets = new Map<string, number>();
   private player: ThemePlayer | null = null;
   private fading: ThemePlayer[] = [];
+  private sampled: SamplePlayer | null = null;
+  private fadingSampled: SamplePlayer[] = [];
   private timer: number | null = null;
   private mood: Mood = 'explore';
   private wantedTheme: string | null = null;
+  private wantedSince = 0;
   private variation = 0;
+  private readonly bank = new SampleBank();
   private readonly cues: Map<string, CueDef>;
   private readonly manifest: AudioManifest;
   private settings: AudioSettings;
@@ -63,12 +97,22 @@ export class WebAudioEngine {
     this.timer = null;
     for (const l of this.loops.values()) l.stop();
     this.loops.clear();
+    for (const p of [this.sampled, ...this.fadingSampled]) if (p?.voice) p.voice.source.stop();
+    this.sampled = null;
+    this.fadingSampled = [];
     void this.ctx?.close();
     this.ctx = null;
   }
 
   get running(): boolean {
     return this.ctx !== null && this.ctx.state === 'running';
+  }
+
+  /** What the music is playing, for QA: `sample:<theme>:<take>`, `synth:<theme>`, or null. */
+  get musicSource(): string | null {
+    if (this.sampled?.voice) return `sample:${this.sampled.theme.id}:${this.sampled.voice.take}`;
+    if (this.player) return `synth:${this.player.theme.id}`;
+    return null;
   }
 
   /** Call from a user gesture. Safe to call repeatedly. */
@@ -100,7 +144,15 @@ export class WebAudioEngine {
     this.applySettings();
     for (const loop of this.manifest.loops) this.loops.set(loop.id, startLoop(ctx, this.groups[loop.group], loop));
     this.timer = window.setInterval(() => this.schedule(), TICK_MS);
-    if (this.wantedTheme) this.setTheme(this.wantedTheme);
+    if (this.wantedTheme) {
+      const wanted = this.wantedTheme;
+      this.wantedTheme = null;
+      this.setTheme(wanted);
+    }
+    // Effects and loops are small: decode them all in the background, then swap the loops over.
+    void this.bank.loadAll(ctx, effectFiles(this.manifest)).then(() => {
+      for (const loop of this.manifest.loops) this.swapLoopToSample(loop);
+    });
   }
 
   suspend(): void {
@@ -128,7 +180,25 @@ export class WebAudioEngine {
     const cue = this.cues.get(cueId);
     if (!cue || !this.ctx || !this.groups || this.ctx.state !== 'running') return;
     const pitch = VARIATION[this.variation++ % VARIATION.length]!;
-    playCue(this.ctx, this.groups[cue.group], cue, this.ctx.currentTime + 0.005, cue.ui ? 1 : pitch);
+    const buffer = cue.sample ? this.bank.get(cue.sample.file) : null;
+    if (cue.sample && buffer) playSample(this.ctx, this.groups[cue.group], buffer, cue.sample.gain, this.ctx.currentTime + 0.005, cue.ui ? 1 : pitch);
+    else playCue(this.ctx, this.groups[cue.group], cue, this.ctx.currentTime + 0.005, cue.ui ? 1 : pitch);
+  }
+
+  /** Replace a synthesised loop with its decoded sample, at the level the loop has now. */
+  private swapLoopToSample(loop: LoopDef): void {
+    if (!this.ctx || !this.groups || !loop.sample) return;
+    const buffer = this.bank.get(loop.sample.file);
+    if (!buffer) return;
+    const now = this.ctx.currentTime;
+    const old = this.loops.get(loop.id);
+    const handle = startSampleLoop(this.ctx, this.groups[loop.group], buffer, loop.sample);
+    handle.setLevel(Math.max(0, this.loopTargets.get(loop.id) ?? 0), now, 0.15);
+    this.loops.set(loop.id, handle);
+    if (old) {
+      old.setLevel(0, now, 0.15);
+      window.setTimeout(() => old.stop(), 600);
+    }
   }
 
   /** Continuous sounds for this frame; only changes are sent to the audio thread. */
@@ -146,18 +216,63 @@ export class WebAudioEngine {
     this.loops.get('loop.engine')?.setPitch(levels.enginePitch, now);
   }
 
-  /** The regional theme (crossfades over two seconds when the system changes). */
+  /**
+   * The regional theme (crossfades over two seconds when the system changes). A theme with recorded
+   * takes starts loading them now; it plays once the calm take is decoded, or the sequencer covers for
+   * it if that takes longer than SAMPLE_WAIT_S or fails.
+   */
   setTheme(themeId: string): void {
+    if (this.wantedTheme === themeId) return;
     this.wantedTheme = themeId;
-    if (!this.ctx || !this.groups || this.player?.theme.id === themeId) return;
+    if (!this.ctx || !this.groups) return;
     const theme = this.manifest.music.find((t) => t.id === themeId);
     if (!theme) return;
-    const ctx = this.ctx;
-    const now = ctx.currentTime;
-    if (this.player) {
+    this.wantedSince = this.ctx.currentTime;
+    const takes = themeTakes(theme);
+    if (takes.length === 0) {
+      this.startSynth(theme);
+      return;
+    }
+    // Only the calm take on arrival (a decoded stereo take is ~30 MB); tension and combat load when the mood first asks for them.
+    void this.bank.load(this.ctx, takes[0]![1].file);
+    this.reconcileMusic();
+  }
+
+  setMood(mood: Mood): void {
+    if (mood === this.mood) return;
+    this.mood = mood;
+    this.applyMood(FADE_SECONDS[mood]);
+    this.reconcileMusic();
+  }
+
+  private applyMood(seconds: number): void {
+    if (!this.ctx || !this.player) return;
+    const gains = layerGains(this.mood);
+    const now = this.ctx.currentTime;
+    for (const l of ['base', 'tension', 'combat'] as const) this.player.layers[l].gain.setTargetAtTime(gains[l], now, seconds / 3);
+  }
+
+  /** Fade out whatever theme is playing (synth or sampled) except the one given. */
+  private fadeOthers(keep: ThemePlayer | SamplePlayer | null): void {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    if (this.player && this.player !== keep) {
       this.player.out.gain.setTargetAtTime(0, now, 0.6);
       this.fading.push(this.player);
+      this.player = null;
     }
+    if (this.sampled && this.sampled !== keep) {
+      this.sampled.out.gain.setTargetAtTime(0, now, 0.6);
+      this.sampled.fadedAt = now;
+      this.fadingSampled.push(this.sampled);
+      this.sampled = null;
+    }
+  }
+
+  private startSynth(theme: ThemeDef): void {
+    if (!this.ctx || !this.groups || this.player?.theme.id === theme.id) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
     const out = ctx.createGain();
     out.gain.value = 0;
     out.gain.setTargetAtTime(1, now, 0.6);
@@ -168,21 +283,65 @@ export class WebAudioEngine {
       g.connect(out);
       return g;
     };
-    this.player = { theme, out, layers: { base: layer(), tension: layer(), combat: layer() }, bar: 0, nextBarAt: now + 0.1 };
+    const player: ThemePlayer = { theme, out, layers: { base: layer(), tension: layer(), combat: layer() }, bar: 0, nextBarAt: now + 0.1 };
+    this.fadeOthers(this.sampled?.theme.id === theme.id ? this.sampled : null);
+    this.player = player;
     this.applyMood(0.5);
   }
 
-  setMood(mood: Mood): void {
-    if (mood === this.mood) return;
-    this.mood = mood;
-    this.applyMood(FADE_SECONDS[mood]);
+  private startSampled(theme: ThemeDef): void {
+    if (!this.ctx || !this.groups) return;
+    const out = this.ctx.createGain();
+    out.gain.value = 0;
+    out.gain.setTargetAtTime(1, this.ctx.currentTime, 0.6);
+    out.connect(this.groups.music);
+    const player: SamplePlayer = { theme, out, voice: null, level: -1, fadedAt: null };
+    this.fadeOthers(player);
+    this.sampled = player;
   }
 
-  private applyMood(seconds: number): void {
-    if (!this.ctx || !this.player) return;
-    const gains = layerGains(this.mood);
-    const now = this.ctx.currentTime;
-    for (const l of ['base', 'tension', 'combat'] as const) this.player.layers[l].gain.setTargetAtTime(gains[l], now, seconds / 3);
+  /** Bring the music in line with the wanted theme, the mood and what has loaded. Called every tick and on changes. */
+  private reconcileMusic(): void {
+    if (!this.ctx || !this.wantedTheme) return;
+    const theme = this.manifest.music.find((t) => t.id === this.wantedTheme);
+    if (!theme?.samples) return;
+    if (this.sampled?.theme.id !== theme.id) {
+      const calm = this.bank.state(theme.samples.calm.file);
+      if (calm === 'ready') this.startSampled(theme);
+      else if ((calm === 'failed' || this.ctx.currentTime - this.wantedSince > SAMPLE_WAIT_S) && this.player?.theme.id !== theme.id) this.startSynth(theme);
+      if (this.sampled?.theme.id !== theme.id) return;
+    }
+    const player = this.sampled;
+    const samples = theme.samples;
+    // Danger: fetch the tension and combat takes (both, as combat usually follows); until they decode, a calmer take keeps playing.
+    if (wantedTake(this.mood) !== 'calm') for (const t of ['tension', 'combat'] as const) if (samples[t] && this.bank.state(samples[t].file) === null) void this.bank.load(this.ctx, samples[t].file);
+    const take = takeFor(this.mood, (t) => samples[t] !== undefined && this.bank.get(samples[t].file) !== null);
+    if (!take) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const level = takeLevel(this.mood);
+    const fade = FADE_SECONDS[this.mood];
+    if (player.voice?.take === take) {
+      if (Math.abs(player.level - level) > 0.01) player.voice.gain.gain.setTargetAtTime(level * player.voice.def.gain, now, fade / 3);
+      player.level = level;
+      return;
+    }
+    const def = samples[take]!;
+    const buffer = this.bank.get(def.file)!;
+    const old = player.voice;
+    const offset = old ? mapPosition(old.def, loopPosition(old.def, old.offset, now - old.startedAt), def) : def.loopStart;
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    gain.gain.setTargetAtTime(level * def.gain, now, old ? fade / 3 : 0.3);
+    gain.connect(player.out);
+    const source = loopSource(ctx, buffer, def, offset);
+    source.connect(gain);
+    player.voice = { take, def, source, gain, startedAt: now, offset };
+    player.level = level;
+    if (old) {
+      old.gain.gain.setTargetAtTime(0, now, fade / 3);
+      old.source.stop(now + fade * 2);
+    }
   }
 
   /** Lookahead scheduler: queue whole bars a little before they are due. */
@@ -204,20 +363,34 @@ export class WebAudioEngine {
       p.out.disconnect();
       return false;
     });
+    this.fadingSampled = this.fadingSampled.filter((p) => {
+      if (p.out.gain.value > 0.001 && now - (p.fadedAt ?? now) < 8) return true;
+      p.voice?.source.stop();
+      p.out.disconnect();
+      // Free the decoded takes of a theme nobody is playing any more.
+      if (this.sampled?.theme.id !== p.theme.id && this.wantedTheme !== p.theme.id) for (const [, s] of themeTakes(p.theme)) this.bank.release(s.file);
+      return false;
+    });
+    this.reconcileMusic();
   }
 }
 
 /** Peak and loudness of a rendered buffer, for the mastering check. */
 export interface RenderStats {
   readonly id: string;
+  readonly group: VolumeGroup;
+  /** Where the sound came from: prototype synthesis or a recorded sample file. */
+  readonly source: 'synth' | 'sample';
   readonly seconds: number;
   readonly peakDb: number;
   readonly rmsDb: number;
+  /** Looping samples: how well the audio before the loop end matches the audio before the loop start (1 = identical), and the jump at the seam against a typical step. */
+  readonly seam?: { readonly correlation: number; readonly jumpRatio: number };
 }
 
 const db = (v: number): number => (v <= 0 ? -120 : 20 * Math.log10(v));
 
-function stats(id: string, buf: AudioBuffer): RenderStats {
+function stats(id: string, group: VolumeGroup, source: 'synth' | 'sample', buf: AudioBuffer): RenderStats {
   let peak = 0;
   let sum = 0;
   let n = 0;
@@ -230,7 +403,7 @@ function stats(id: string, buf: AudioBuffer): RenderStats {
       n++;
     }
   }
-  return { id, seconds: buf.duration, peakDb: db(peak), rmsDb: db(Math.sqrt(sum / Math.max(1, n))) };
+  return { id, group, source, seconds: buf.duration, peakDb: db(peak), rmsDb: db(Math.sqrt(sum / Math.max(1, n))) };
 }
 
 /** 16-bit PCM WAV of a buffer, for the listening review. */
@@ -264,7 +437,11 @@ export function toWav(buf: AudioBuffer): Uint8Array {
 /**
  * Render every cue and every theme's layers offline through the same mix
  * chain as the game (group level, master, limiter) and report peaks and
- * loudness. Used by the browser QA run; nothing here plays out loud.
+ * loudness; then every recorded sample the same way (effects at their cue
+ * gain, loops and music takes over their whole loop body, in stereo where
+ * the file is stereo) with a seam check of each loop. Used by the browser QA
+ * run; nothing here plays out loud. WAVs are written for the synthesised
+ * sounds only: the sample files themselves are the listening copies.
  */
 export async function renderAll(manifest: AudioManifest, wantWav: boolean): Promise<{ stats: RenderStats[]; wav: Record<string, string> }> {
   const rate = 44100;
@@ -284,8 +461,8 @@ export async function renderAll(manifest: AudioManifest, wantWav: boolean): Prom
     g.connect(master).connect(limiter).connect(ctx.destination);
     return g;
   };
-  const keep = (id: string, buf: AudioBuffer): void => {
-    out.push(stats(id, buf));
+  const keep = (id: string, group: VolumeGroup, buf: AudioBuffer): void => {
+    out.push(stats(id, group, 'synth', buf));
     if (wantWav) {
       let s = '';
       const b = toWav(buf);
@@ -296,13 +473,13 @@ export async function renderAll(manifest: AudioManifest, wantWav: boolean): Prom
   for (const cue of manifest.cues) {
     const ctx = new OfflineAudioContext(1, Math.ceil((cueDuration(cue) + 0.1) * rate), rate);
     playCue(ctx, chain(ctx, cue.group), cue, 0.01, 1);
-    keep(cue.id, await ctx.startRendering());
+    keep(cue.id, cue.group, await ctx.startRendering());
   }
   for (const loop of manifest.loops) {
     const ctx = new OfflineAudioContext(1, rate * 2, rate);
     const h = startLoop(ctx, chain(ctx, loop.group), loop);
     h.setLevel(1, 0, 0.01);
-    keep(loop.id, await ctx.startRendering());
+    keep(loop.id, loop.group, await ctx.startRendering());
   }
   for (const theme of manifest.music) {
     for (const mood of ['explore', 'tension', 'combat'] as const) {
@@ -317,8 +494,40 @@ export async function renderAll(manifest: AudioManifest, wantWav: boolean): Prom
       }
       const step = stepSeconds(theme);
       for (let bar = 0; bar < bars; bar++) for (const n of barEvents(theme, bar)) playVoice(ctx, layers[n.layer], n.voice, n.freq, 0.05 + bar * barSeconds(theme) + n.step * step, n.steps * step, n.velocity, theme.pad);
-      keep(`${theme.id}.${mood}`, await ctx.startRendering());
+      keep(`${theme.id}.${mood}`, 'music', await ctx.startRendering());
     }
   }
+  // Recorded samples, decoded the way the game decodes them.
+  const bank = new SampleBank();
+  const decoder = new OfflineAudioContext(2, 1, rate);
+  const decoded = async (file: string): Promise<AudioBuffer> => {
+    const b = await bank.load(decoder, file);
+    if (!b) throw new Error(`audio sample ${file} is missing or does not decode`);
+    return b;
+  };
+  for (const cue of manifest.cues) {
+    if (!cue.sample) continue;
+    const buffer = await decoded(cue.sample.file);
+    const ctx = new OfflineAudioContext(buffer.numberOfChannels, Math.ceil((buffer.duration + 0.05) * rate), rate);
+    playSample(ctx, chain(ctx, cue.group), buffer, cue.sample.gain, 0.01);
+    out.push(stats(`${cue.id}.sample`, cue.group, 'sample', await ctx.startRendering()));
+    bank.release(cue.sample.file);
+  }
+  const renderLoop = async (id: string, group: VolumeGroup, def: LoopSampleDef, level: number): Promise<void> => {
+    const buffer = await decoded(def.file);
+    const body = def.loopEnd - def.loopStart;
+    const ctx = new OfflineAudioContext(buffer.numberOfChannels, Math.ceil(body * rate), rate);
+    const g = ctx.createGain();
+    g.gain.value = def.gain * level;
+    g.connect(chain(ctx, group));
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(g);
+    src.start(0, def.loopStart, body);
+    out.push({ ...stats(id, group, 'sample', await ctx.startRendering()), seam: seamCheck(buffer, def) });
+    bank.release(def.file);
+  };
+  for (const loop of manifest.loops) if (loop.sample) await renderLoop(`${loop.id}.sample`, loop.group, loop.sample, 1);
+  for (const theme of manifest.music) for (const [take, def] of themeTakes(theme)) await renderLoop(`${theme.id}.${take}.sample`, 'music', def, 1);
   return { stats: out, wav };
 }

@@ -29,3 +29,4 @@ Licences were read from each installed package's `package.json`. Transitive deve
 
 - All current art is original, generated locally from tracked recipes; see `art/provenance/`. No third-party art, fonts or audio are included.
 - The HUD uses the device's system monospace font; no font files are bundled.
+- Audio: prototype synthesis (original, built at runtime) plus music and sound effects generated with PixelLab's music and sound-effect API (batch M5-AUDIO-01, candidate, owner-approved batch); one record per file in `audio/provenance/`. The API returned no licence or terms text; that record is still owed before release (masterplan §09.1).
