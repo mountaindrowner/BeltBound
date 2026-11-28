@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { BuildingDef, Content, ContractTemplateDef, FactionDef, FleetDef, DroneDef, EnemyDef, SystemDef, DialogueDef, HullDef, ModuleDef, RecipeDef, ResourceDef, SectorDef } from '../domain/content-types.ts';
+import type { BuildingDef, Content, ContractTemplateDef, FactionDef, FleetDef, FluencyRank, LanguageDef, UtteranceDef, DroneDef, EnemyDef, SystemDef, DialogueDef, HullDef, ModuleDef, RecipeDef, ResourceDef, SectorDef } from '../domain/content-types.ts';
 
 /**
  * Parse and cross-check raw content JSON. Used at boot, by tests and by
@@ -45,6 +45,7 @@ const sectorSchema = z.strictObject({
   resourcesNote: z.string().min(1).max(160),
   threatNote: z.string().min(1).max(160),
   gates: z.array(z.strictObject({ id: id('gate'), name: z.string().min(1), x: z.number(), y: z.number(), fuel: z.number().int().min(0).max(10).default(0), to: z.strictObject({ sector: id('sector'), gate: id('gate') }) })).default([]),
+  chatter: z.strictObject({ utterance: id('utterance'), teaches: z.strictObject({ language: id('language'), phrase: z.string() }) }).nullable().default(null),
   hazards: z.array(z.strictObject({ id: id('hazard'), name: z.string().min(1).max(40), kind: z.literal('heat'), x: z.number(), y: z.number(), radius: z.number().positive().max(2000), damagePerSecond: z.number().int().min(1).max(200) })).default([]),
   landmarks: z
     .array(
@@ -59,6 +60,7 @@ const sectorSchema = z.strictObject({
         collisionRadius: z.number().min(0).default(0),
         description: z.string().min(1).max(200),
         salvage: z.strictObject({ credits: z.number().int().min(0).max(100_000), cargo: z.record(id('resource'), z.number().int().min(1).max(500)) }).nullable().default(null),
+        teaches: z.strictObject({ language: id('language'), phrase: z.string() }).nullable().default(null),
       }),
     )
     .default([]),
@@ -83,6 +85,10 @@ const sectorSchema = z.strictObject({
       brokerPercent: z.number().int().min(0).max(100).default(40),
       faction: id('faction').default('faction.belt-union'),
       contracts: z.strictObject({ size: z.number().int().min(1).max(6), templates: z.array(id('contract')).min(1) }).nullable().default(null),
+      language: id('language').nullable().default(null),
+      hail: id('utterance').nullable().default(null),
+      phrasebook: z.strictObject({ name: z.string().min(1).max(40), language: id('language'), phrases: z.array(z.string()).min(1).max(12), price: z.number().int().min(1).max(100_000) }).nullable().default(null),
+      contractLessons: z.array(z.strictObject({ language: id('language'), phrase: z.string(), after: z.number().int().min(1).max(100) })).default([]),
     }),
   ),
   claimSites: z.array(
@@ -163,6 +169,7 @@ const effectSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('flag'), key: z.string().regex(/^[a-z0-9.-]+$/) }),
   z.strictObject({ type: z.literal('credits'), amount: z.number().int().min(0).max(100_000) }),
   z.strictObject({ type: z.literal('reputation'), faction: id('faction'), amount: z.number().int().min(-100).max(100) }),
+  z.strictObject({ type: z.literal('learn'), language: id('language'), phrase: z.string().regex(/^[a-z0-9-]+$/) }),
 ]);
 const dialogueSchema = z.strictObject({
   id: id('dialogue'),
@@ -193,6 +200,7 @@ export interface RawContent {
   readonly contracts: unknown;
   readonly factions: unknown;
   readonly fleet: unknown;
+  readonly languages: unknown;
   readonly systems: unknown;
   readonly tutorial: unknown;
   readonly newGame: unknown;
@@ -244,6 +252,43 @@ export function loadContent(raw: RawContent): Content {
       returnBelowPermille: z.number().int().min(0).max(1000),
     })
     .parse(raw.fleet);
+  const langRaw = z
+    .strictObject({
+      ranks: z.array(z.strictObject({ id: z.enum(['unfamiliar', 'conversational', 'fluent', 'specialist']), name: z.string().min(1), phrases: z.number().int().min(0).max(100) })).length(4),
+      languages: z.array(
+        z.strictObject({
+          id: id('language'),
+          name: z.string().min(1).max(30),
+          speakers: z.string().min(1).max(80),
+          style: z.string().min(1).max(200),
+          known: z.boolean(),
+          phrases: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), category: z.string().min(1).max(30), glyphs: z.string().min(1).max(30), meaning: z.string().min(1).max(160), hint: z.string().min(1).max(120) })).max(12),
+        }),
+      ),
+      utterances: z.array(
+        z.strictObject({
+          id: id('utterance'),
+          language: id('language'),
+          tokens: z.array(z.string().min(1)).min(1).max(8),
+          text: z.strictObject({ unfamiliar: z.string().min(1), conversational: z.string().min(1), fluent: z.string().min(1), specialist: z.string().min(1) }),
+        }),
+      ),
+    })
+    .parse(raw.languages);
+  const languages = index<LanguageDef>('language', langRaw.languages, errors);
+  const utterances = index<UtteranceDef>('utterance', langRaw.utterances, errors);
+  const fluency = langRaw.ranks as { id: FluencyRank; name: string; phrases: number }[];
+  if (fluency.map((r) => r.id).join() !== 'unfamiliar,conversational,fluent,specialist' || fluency.some((r, i) => i > 0 && r.phrases <= fluency[i - 1]!.phrases)) errors.push('fluency ranks must ascend: unfamiliar, conversational, fluent, specialist');
+  const phraseKnown = (l: { language: string; phrase: string }): boolean => languages.get(l.language)?.phrases.some((p) => p.id === l.phrase) ?? false;
+  for (const lang of languages.values()) {
+    if (new Set(lang.phrases.map((p) => p.id)).size !== lang.phrases.length) errors.push(`${lang.id}: duplicate phrase ids`);
+    if (!lang.known && lang.phrases.length !== 12) errors.push(`${lang.id}: a learnable language has 12 phrase groups (has ${lang.phrases.length})`);
+  }
+  for (const u of utterances.values()) {
+    const lang = languages.get(u.language);
+    if (!lang) errors.push(`${u.id}: unknown ${u.language}`);
+    else for (const t of u.tokens) if (!lang.phrases.some((p) => p.glyphs === t)) errors.push(`${u.id}: token "${t}" is not a ${lang.name} phrase`);
+  }
   const contractTemplates = index<ContractTemplateDef>('contract', z.strictObject({ templates: z.array(contractSchema) }).parse(raw.contracts).templates, errors);
   const systemsRaw = z
     .strictObject({
@@ -286,6 +331,14 @@ export function loadContent(raw: RawContent): Content {
     }
     for (const e of sector.threat?.enemies ?? []) if (!enemies.has(e)) errors.push(`${sector.id}: threat uses unknown ${e}`);
     for (const st of sector.stations) if (!factions.has(st.faction)) errors.push(`${st.id}: unknown ${st.faction}`);
+    for (const st of sector.stations) {
+      if (st.language !== null && !languages.has(st.language)) errors.push(`${st.id}: unknown ${st.language}`);
+      if (st.hail !== null && !utterances.has(st.hail)) errors.push(`${st.id}: unknown ${st.hail}`);
+      if (st.phrasebook) for (const ph of st.phrasebook.phrases) if (!phraseKnown({ language: st.phrasebook.language, phrase: ph })) errors.push(`${st.id}: phrasebook teaches unknown ${ph}`);
+      for (const l of st.contractLessons) if (!phraseKnown(l)) errors.push(`${st.id}: contract lesson teaches unknown ${l.phrase}`);
+    }
+    if (sector.chatter && (!utterances.has(sector.chatter.utterance) || !phraseKnown(sector.chatter.teaches))) errors.push(`${sector.id}: chatter is inconsistent`);
+    for (const l of sector.landmarks) if (l.teaches && !phraseKnown(l.teaches)) errors.push(`${l.id}: teaches unknown ${l.teaches.phrase}`);
     for (const st of sector.stations) for (const t of st.contracts?.templates ?? []) if (!contractTemplates.has(t)) errors.push(`${st.id}: board uses unknown ${t}`);
     if (!systems.has(sector.system)) errors.push(`${sector.id}: unknown system ${sector.system}`);
     else if (!systems.get(sector.system)!.sectors.some((x) => x.sector === sector.id)) errors.push(`${sector.id}: not placed on the ${sector.system} map`);
@@ -324,6 +377,7 @@ export function loadContent(raw: RawContent): Content {
   }
   for (const d of dialogues.values()) {
     for (const node of Object.values(d.nodes)) for (const c of node.choices) for (const e of c.effects) if (e.type === 'reputation' && !factions.has(e.faction)) errors.push(`${d.id}: choice "${c.id}" changes unknown ${e.faction}`);
+    for (const node of Object.values(d.nodes)) for (const c of node.choices) for (const e of c.effects) if (e.type === 'learn' && !phraseKnown(e)) errors.push(`${d.id}: choice "${c.id}" teaches unknown ${e.phrase}`);
     if (!d.nodes[d.start]) errors.push(`${d.id}: start node "${d.start}" missing`);
     if (d.repeat !== null && !d.nodes[d.repeat]) errors.push(`${d.id}: repeat node "${d.repeat}" missing`);
     const reachable = new Set<string>([d.start, ...(d.repeat ? [d.repeat] : [])]);
@@ -364,5 +418,5 @@ export function loadContent(raw: RawContent): Content {
   if (tutorialSteps.at(-1)?.id !== 'free') errors.push('tutorial: last step must be "free"');
 
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, systems, systemLinks: systemsRaw.links, tutorialSteps, newGame };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, newGame };
 }

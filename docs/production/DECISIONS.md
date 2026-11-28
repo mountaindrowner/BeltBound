@@ -225,3 +225,13 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Station art | A new candidate sprite in the Klykk three-fold language, authored as a recipe (script output kept as rows) | owner art review |
 | Vents | Content hazards; heat burns shield then hull at a per-vent rate with no recharge inside; drawn procedurally; never near stations, gates or starts | heat as a stat |
 | Old saves | New stations and newly listed goods get content defaults on load; no schema change | — |
+
+## 2026-11-28 — M3: language prototype
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Which language | Clicktrade (Klykk), because Brrk, the Foundry Exchange and Klykk jobs already exist | more species |
+| Sources | Twelve phrases, twelve distinct sources in content: friendly exchange, lessons, a primer, radio chatter, two logs, two job milestones. Each source teaches once; no NPC can be farmed | more content |
+| Utility | Favour clauses on the owners' jobs: +5% conversational, +10% fluent, +15% specialist; translations say more at each rank. Nothing required is gated | balance pass |
+| Presentation | Glyph tokens always shown with the translation for your rank at once; known tokens lit | owner art review of the glyph look |
+| Saves | Schema 11 adds `lexicon` and jobs completed per station; a migrated save that met Brrk gets the greeting that exchange now teaches | — |

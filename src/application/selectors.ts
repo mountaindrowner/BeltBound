@@ -4,6 +4,7 @@ import { isVisited } from './navigation.ts';
 import { boardingBlocker, boardingBlockerText, contest, LINK_TICKS } from '../domain/boarding.ts';
 import { enemyIntent, isDisabled } from '../domain/combat.ts';
 import { DEEP_SCAN_TICKS, deepScanBlocker, pulseReadyIn } from '../domain/scanner.ts';
+import { clauseBonusPermille, fluencyName, fluencyOf, knownPhrases, translate, type Translation } from '../domain/language.ts';
 import { assignBlocker, captainFee, commandCost, commandPoints, commandUsed, hasCaptain, mineableIn, planJob } from '../domain/fleet.ts';
 import { completionBlocker, dockedBoardStation, MAX_ACCEPTED } from '../domain/contracts.ts';
 import { BAND_NAMES, bandOf, contractRefusal, priceAt, priceChangePercent, restitutionCost, type Band } from '../domain/reputation.ts';
@@ -692,12 +693,25 @@ export interface ContractsView {
   readonly faction: string;
   readonly standing: number;
   readonly band: string;
+  /** The owners hail you in their language: tokens, and the translation your fluency allows. */
+  readonly hail: Translation | null;
+  /** Favour clauses on these jobs: what they add at your fluency, in words. */
+  readonly clause: string | null;
+  /** A phrasebook for sale here. */
+  readonly phrasebook: { readonly name: string; readonly price: number; readonly teaches: string; readonly blocked: string | null } | null;
   /** Why the owners will not hire you, or null. */
   readonly refusal: string | null;
   /** Restitution to bring standing back to neutral, when it is restricted or hostile. */
   readonly amends: number | null;
   readonly offers: readonly ContractView[];
   readonly accepted: readonly ContractView[];
+}
+
+function clauseNote(content: Content, state: GameState, station: StationDef): string | null {
+  if (station.language === null) return null;
+  const lang = content.languages.get(station.language)!;
+  const bonus = clauseBonusPermille(content, state, station);
+  return bonus > 0 ? `Favour clause in ${lang.name}: +${bonus / 10}% on every job here (${fluencyName(content, fluencyOf(content, state, station.language))})` : `These jobs carry a favour clause in ${lang.name} you cannot read yet: learn ${content.fluency[1]!.phrases} phrases`;
 }
 
 function contractView(content: Content, state: GameState, c: ContractState, offer: boolean): ContractView {
@@ -719,7 +733,9 @@ function contractView(content: Content, state: GameState, c: ContractState, offe
     : state.flags[`seen.${t.landmark}`] ? `${landmark} charted` : `${landmark} not charted yet`;
   const station = [...content.sectors.values()].flatMap((x) => x.stations).find((x) => x.id === c.station)!;
   const blocked = offer ? (contractRefusal(content, state, station) ?? (state.contracts.accepted.length >= MAX_ACCEPTED ? `You hold ${MAX_ACCEPTED} contracts already` : null)) : completionBlocker(content, state, c);
-  return { id: c.id, title: template.name, brief, reward: c.reward, rewardText: `${c.reward.toLocaleString('en-US')} Cr · +${c.reputation} ${factionName(content, stationFaction(content, c.station))}`, progress, blocked };
+  const bonus = Math.floor((c.reward * clauseBonusPermille(content, state, station)) / 1000);
+  const pay = bonus > 0 ? `${(c.reward + bonus).toLocaleString('en-US')} Cr (incl. +${bonus} clause)` : `${c.reward.toLocaleString('en-US')} Cr`;
+  return { id: c.id, title: template.name, brief, reward: c.reward + bonus, rewardText: `${pay} · +${c.reputation} ${factionName(content, stationFaction(content, c.station))}`, progress, blocked };
 }
 
 function stationFaction(content: Content, id: string): string {
@@ -735,6 +751,18 @@ export function selectContracts(content: Content, state: GameState): ContractsVi
     faction: factionName(content, station.faction),
     standing: state.reputation[station.faction] ?? 0,
     band: BAND_NAMES[bandOf(state.reputation[station.faction] ?? 0)],
+    hail: station.hail ? translate(content, state, station.hail) : null,
+    clause: clauseNote(content, state, station),
+    phrasebook: station.phrasebook
+      ? (() => {
+          const book = station.phrasebook;
+          const lang = content.languages.get(book.language)!;
+          const known = knownPhrases(state, book.language);
+          const fresh = book.phrases.filter((p) => !known.includes(p));
+          const teaches = `${lang.name}: ${book.phrases.map((p) => lang.phrases.find((x) => x.id === p)!.category).join(', ')}`;
+          return { name: book.name, price: book.price, teaches, blocked: fresh.length === 0 ? 'You know all of it' : book.price > state.credits ? `Needs ${book.price} Cr` : null };
+        })()
+      : null,
     refusal: contractRefusal(content, state, station),
     amends: restitutionCost(state, station),
     offers: (board?.offers ?? []).map((c) => contractView(content, state, c, true)),
@@ -838,4 +866,41 @@ function fleetView(content: Content, state: GameState, ship: StoredShip): FleetS
     options.sort((a, b) => Number(a.blocked !== null) - Number(b.blocked !== null) || b.creditsPerMinute - a.creditsPerMinute);
   }
   return { captain, captainFee: captainFee(content, ship.hullId), commandCost: commandCost(content, ship.hullId), status, recalled: ship.job?.recalled ?? false, options };
+}
+
+export interface CodexLanguage {
+  readonly id: string;
+  readonly name: string;
+  readonly speakers: string;
+  readonly style: string;
+  readonly known: boolean;
+  readonly rank: string;
+  readonly learned: number;
+  readonly total: number;
+  /** "4 more phrases to Fluent", or null at the top. */
+  readonly next: string | null;
+  readonly phrases: readonly { readonly id: string; readonly category: string; readonly glyphs: string | null; readonly meaning: string | null; readonly hint: string | null }[];
+}
+
+/** The codex (masterplan: phrase history and where to look next), learnable languages first. */
+export function selectCodex(content: Content, state: GameState): CodexLanguage[] {
+  return [...content.languages.values()]
+    .sort((a, b) => Number(a.known) - Number(b.known))
+    .map((lang) => {
+      const known = knownPhrases(state, lang.id);
+      const rank = fluencyOf(content, state, lang.id);
+      const nextRank = content.fluency.find((r) => r.phrases > known.length);
+      return {
+        id: lang.id,
+        name: lang.name,
+        speakers: lang.speakers,
+        style: lang.style,
+        known: lang.known,
+        rank: lang.known ? 'Native' : fluencyName(content, rank),
+        learned: known.length,
+        total: lang.phrases.length,
+        next: lang.known || !nextRank ? null : `${nextRank.phrases - known.length} more phrase${nextRank.phrases - known.length === 1 ? '' : 's'} to ${nextRank.name}`,
+        phrases: lang.phrases.map((p) => (known.includes(p.id) ? { id: p.id, category: p.category, glyphs: p.glyphs, meaning: p.meaning, hint: null } : { id: p.id, category: p.category, glyphs: null, meaning: null, hint: p.hint })),
+      };
+    });
 }

@@ -632,7 +632,7 @@ try {
     const dock = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
     const probe = applyCommand(content, preparedDockedSave(1000), { type: 'Undock', id: 'prep.c0' } as Command);
     if (!probe.ok) throw new Error(probe.detail);
-    const redock = applyCommand(content, { ...probe.value.state, contracts: { boards: {}, accepted: [], nextSerial: 1 } }, { type: 'Dock', station: dock.id, id: 'prep.c1' } as Command);
+    const redock = applyCommand(content, { ...probe.value.state, contracts: { boards: {}, accepted: [], nextSerial: 1, completed: {} } }, { type: 'Dock', station: dock.id, id: 'prep.c1' } as Command);
     if (!redock.ok) throw new Error(redock.detail);
     const offer = redock.value.state.contracts.boards[dock.id]!.offers.find((c) => c.terms.kind === 'deliver');
     check(offer !== undefined && offer.terms.kind === 'deliver', 'a fresh Dock Nine board should offer a delivery');
@@ -790,7 +790,7 @@ try {
     const there = await player.state();
     check((there.cargo['resource.fuel-cell'] ?? 0) === 1, 'the lane should burn exactly one fuel cell');
     const station = content.sectors.get('sector.cinder.foundry-exchange')!.stations[0]!;
-    await player.flyTo(station.x, station.y + 140, 30);
+    await player.flyTo(station.x, station.y + 95, 20);
     await player.shot('45-foundry-exchange.png');
     await page.locator('#btn-map').tap();
     await page.waitForSelector('#map-canvas');
@@ -817,6 +817,40 @@ try {
     log.push(`cinder: flying into an Ember Ring heat vent burned the shield from ${Math.ceil(before.combat.shield / 1000)} to ${Math.ceil(burned.combat.shield / 1000)}`);
     check(b.errors.length === 0, `vent console errors: ${b.errors.join(' | ')}`);
     await ctx2.close();
+  }
+
+  // ---------- Language: the Klykk hail, a primer, the codex ----------
+  {
+    const content = bundledContent();
+    const decoded = decodeSave(readFileSync(join(ROOT, 'tests/fixtures/save-v10-docked-in-cinder.json'), 'utf8').trim(), content);
+    if (!decoded.ok) throw new Error(decoded.detail);
+    const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+    const first = await open(fresh, '?e2e=1');
+    await injectSave(first.page, encodeSave({ ...decoded.value.state, credits: 3000 }, 1000, Date.now()));
+    await first.page.close();
+    const { page, player, errors } = await open(fresh, '?e2e=1');
+    await page.waitForSelector('#tab-contracts');
+    await page.locator('#tab-contracts').tap();
+    await page.waitForSelector('#hail');
+    const before = (await page.locator('#hail').textContent()) ?? '';
+    check(before.includes('[klik-klik]') && before.includes('Clicks in pairs. A greeting, probably.'), `an unfamiliar pilot should see the glyphs and a rough guess, got "${before}"`);
+    await page.locator('#btn-phrasebook').tap();
+    await page.waitForFunction(() => ((window as unknown as { beltbornState: () => { lexicon: Record<string, string[]> } }).beltbornState().lexicon['language.clicktrade'] ?? []).length === 4, undefined, { timeout: 3000 });
+    const after = (await page.locator('#hail').textContent()) ?? '';
+    check(after.includes('Hello. This is the exchange. We have offers.'), `a conversational pilot should read the hail, got "${after}"`);
+    await page.waitForTimeout(300);
+    await player.shot('48-klykk-hail.png');
+    await page.locator('#btn-undock').tap();
+    await page.waitForSelector('#panel', { state: 'hidden' });
+    await page.locator('#btn-pause').tap();
+    await page.locator('#btn-codex').tap();
+    await page.waitForSelector('[data-language="language.clicktrade"]');
+    await player.shot('49-codex.png');
+    const learned = await page.locator('[data-phrase^="language.clicktrade/"] .good').count();
+    check(learned === 4, `the codex should show four learned meanings, got ${learned}`);
+    log.push('language: the Foundry Exchange hailed in Clicktrade ("Clicks in pairs. A greeting, probably."); a 400 Cr primer took the pilot to conversational and the hail now reads "Hello. This is the exchange. We have offers."; the codex lists four phrases with hints for the rest');
+    check(errors.length === 0, `language console errors: ${errors.join(' | ')}`);
+    await fresh.close();
   }
 
   // ---------- A second ship: buy, fit and fly the Needle, then reload ----------

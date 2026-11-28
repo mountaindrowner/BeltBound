@@ -7,33 +7,198 @@
       "speaker": "Brrk-of-Seven",
       "text": "Klik! Contractor! You have arrived at the precise moment of my embarrassment. My sandwich press has welded itself to the favour ledger, and the ledger is bolted to the engine. I cannot move, and worse, I cannot eat.",
       "choices": [
-        { "id": "help-free", "text": "Hold still. I'll cut it loose — no charge.", "next": "freed-gift", "effects": [{ "type": "flag", "key": "brrk.helped-free" }, { "type": "reputation", "faction": "faction.klykk-mutual", "amount": 5 }, { "type": "credits", "amount": 150 }] },
-        { "id": "help-paid", "text": "Cutting lasers cost money. 250 credits.", "next": "freed-paid", "effects": [{ "type": "flag", "key": "brrk.helped-paid" }, { "type": "credits", "amount": 250 }] },
-        { "id": "help-sandwich", "text": "I'll do it for half of that sandwich.", "next": "freed-sandwich", "effects": [{ "type": "flag", "key": "brrk.shared-sandwich" }, { "type": "reputation", "faction": "faction.klykk-mutual", "amount": 3 }, { "type": "credits", "amount": 100 }] }
+        {
+          "id": "help-free",
+          "text": "Hold still. I'll cut it loose \u2014 no charge.",
+          "next": "freed-gift",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "brrk.helped-free"
+            },
+            {
+              "type": "reputation",
+              "faction": "faction.klykk-mutual",
+              "amount": 5
+            },
+            {
+              "type": "credits",
+              "amount": 150
+            },
+            {
+              "type": "learn",
+              "language": "language.clicktrade",
+              "phrase": "greeting"
+            }
+          ]
+        },
+        {
+          "id": "help-paid",
+          "text": "Cutting lasers cost money. 250 credits.",
+          "next": "freed-paid",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "brrk.helped-paid"
+            },
+            {
+              "type": "credits",
+              "amount": 250
+            },
+            {
+              "type": "learn",
+              "language": "language.clicktrade",
+              "phrase": "greeting"
+            }
+          ]
+        },
+        {
+          "id": "help-sandwich",
+          "text": "I'll do it for half of that sandwich.",
+          "next": "freed-sandwich",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "brrk.shared-sandwich"
+            },
+            {
+              "type": "reputation",
+              "faction": "faction.klykk-mutual",
+              "amount": 3
+            },
+            {
+              "type": "credits",
+              "amount": 100
+            },
+            {
+              "type": "learn",
+              "language": "language.clicktrade",
+              "phrase": "greeting"
+            }
+          ]
+        }
       ]
     },
     "freed-gift": {
       "speaker": "Brrk-of-Seven",
-      "text": "No charge?! Then I am in your debt, and a Klykk in debt is a dangerous friend. Take one hundred and fifty credits — this is not payment, it is a deposit against the favour, which remains outstanding and ENORMOUS. I have written it down. Three times, one per arm.",
-      "choices": [{ "id": "next", "text": "What should I do out here?", "next": "leads", "effects": [] }]
+      "text": "No charge?! Then I am in your debt, and a Klykk in debt is a dangerous friend. Take one hundred and fifty credits \u2014 this is not payment, it is a deposit against the favour, which remains outstanding and ENORMOUS. I have written it down. Three times, one per arm. Klik-klik! That means hello, and that my ledger is open to you.",
+      "choices": [
+        {
+          "id": "next",
+          "text": "What should I do out here?",
+          "next": "leads",
+          "effects": []
+        }
+      ]
     },
     "freed-paid": {
       "speaker": "Brrk-of-Seven",
-      "text": "A clean transaction! Two hundred and fifty credits, ledger balanced, nobody owes anybody. How restful. How slightly disappointing.",
-      "choices": [{ "id": "next", "text": "What should I do out here?", "next": "leads", "effects": [] }]
+      "text": "A clean transaction! Two hundred and fifty credits, ledger balanced, nobody owes anybody. How restful. How slightly disappointing. Klik-klik, as we say: hello, ledger open.",
+      "choices": [
+        {
+          "id": "next",
+          "text": "What should I do out here?",
+          "next": "leads",
+          "effects": []
+        }
+      ]
     },
     "freed-sandwich": {
       "speaker": "Brrk-of-Seven",
-      "text": "Half?! You drive a devastating bargain. It is fermented belt-lichen on rye. Here is your half, and a hundred credits because I cannot have the ledger say I paid a contractor in lunch.",
-      "choices": [{ "id": "next", "text": "What should I do out here?", "next": "leads", "effects": [] }]
+      "text": "Half?! You drive a devastating bargain. It is fermented belt-lichen on rye. Here is your half, and a hundred credits because I cannot have the ledger say I paid a contractor in lunch. Klik-klik! Hello, and the ledger is open.",
+      "choices": [
+        {
+          "id": "next",
+          "text": "What should I do out here?",
+          "next": "leads",
+          "effects": []
+        }
+      ]
     },
     "leads": {
       "speaker": "Brrk-of-Seven",
       "text": "Three things pay in the Reach. Rock: Dock Nine is short of ferrite, so prices are good until you fill them up. Trade: buy where a thing is common, sell where it is not. Tools: a rack or a hotter laser pays for itself in a few runs. Pick one. And that transponder blinking on your dash? It is a claim key. The big rock north-east of the Dock is nobody's. I shall be here, eating.",
       "choices": [
-        { "id": "lead-mining", "text": "I'll keep mining.", "next": null, "effects": [{ "type": "flag", "key": "lead.mining" }] },
-        { "id": "lead-upgrades", "text": "I'll save for better tools.", "next": null, "effects": [{ "type": "flag", "key": "lead.upgrades" }] },
-        { "id": "lead-explore", "text": "I want to see what else is out here.", "next": null, "effects": [{ "type": "flag", "key": "lead.explore" }] }
+        {
+          "id": "lead-mining",
+          "text": "I'll keep mining.",
+          "next": null,
+          "effects": [
+            {
+              "type": "flag",
+              "key": "lead.mining"
+            }
+          ]
+        },
+        {
+          "id": "lead-upgrades",
+          "text": "I'll save for better tools.",
+          "next": null,
+          "effects": [
+            {
+              "type": "flag",
+              "key": "lead.upgrades"
+            }
+          ]
+        },
+        {
+          "id": "lead-explore",
+          "text": "I want to see what else is out here.",
+          "next": null,
+          "effects": [
+            {
+              "type": "flag",
+              "key": "lead.explore"
+            }
+          ]
+        },
+        {
+          "id": "ask-clicktrade",
+          "text": "Teach me some Clicktrade.",
+          "next": "lesson",
+          "effects": []
+        }
+      ]
+    },
+    "lesson": {
+      "speaker": "Brrk-of-Seven",
+      "text": "A student! Two phrases, then; more would be a loan. Vek-tak: I propose, and an offer follows, always. Tsk-ri: I owe you a small one. Use it when you bump into somebody's ship.",
+      "choices": [
+        {
+          "id": "learned",
+          "text": "Vek-tak. Tsk-ri. Got it.",
+          "next": "lesson-2",
+          "effects": [
+            {
+              "type": "learn",
+              "language": "language.clicktrade",
+              "phrase": "intent"
+            },
+            {
+              "type": "learn",
+              "language": "language.clicktrade",
+              "phrase": "apology"
+            }
+          ]
+        }
+      ]
+    },
+    "lesson-2": {
+      "speaker": "Brrk-of-Seven",
+      "text": "And one for free, because you asked so politely. Tak-tak-sandvik: half a sandwich. It means a split nobody can complain about. The rest you must earn: primers at the Foundry Exchange in Cinder, the chatter on their radios, and paying your debts.",
+      "choices": [
+        {
+          "id": "thanks",
+          "text": "Tak-tak-sandvik.",
+          "next": null,
+          "effects": [
+            {
+              "type": "learn",
+              "language": "language.clicktrade",
+              "phrase": "idiom"
+            }
+          ]
+        }
       ]
     }
   }

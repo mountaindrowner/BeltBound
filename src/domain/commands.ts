@@ -1,6 +1,7 @@
 import { boardingBlocker, boardingBlockerText, contest, MAX_SHIPS } from './boarding.ts';
 import { ABANDON_REPUTATION, completionBlocker, dockedBoardStation, markBoardLeft, MAX_ACCEPTED, refreshBoardOnDock, turnOver } from './contracts.ts';
 import { assignBlocker, captainFee, hasCaptain } from './fleet.ts';
+import { clauseBonusPermille, knownPhrases, learnPhrase } from './language.ts';
 import { deepScanBlocker, PULSE_COOLDOWN_TICKS, pulseReadyIn, pulseSignals } from './scanner.ts';
 import { changeReputation, contractRefusal, priceAt, restitutionCost } from './reputation.ts';
 import { addUnits, buildingCost, hasUnits, storageCapacity, storageUsed } from './colony.ts';
@@ -48,6 +49,7 @@ export type Command =
   | { readonly id: string; readonly type: 'HireCaptain'; readonly ship: string }
   | { readonly id: string; readonly type: 'AssignJob'; readonly ship: string; readonly order: FleetOrder }
   | { readonly id: string; readonly type: 'RecallShip'; readonly ship: string }
+  | { readonly id: string; readonly type: 'BuyPhrasebook' }
   | { readonly id: string; readonly type: 'CancelBoarding' }
   | { readonly id: string; readonly type: 'BuyDrone'; readonly def: string }
   | { readonly id: string; readonly type: 'AssignDrone'; readonly drone: string; readonly task: DroneTask | null }
@@ -327,7 +329,12 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         next = { ...state, credits, flags, resolvedChoices: { ...state.resolvedChoices, [key]: choice.id } };
       }
       const events: GameEvent[] = [{ type: 'ChoiceResolved', dialogue: dialogue.id, node: command.node, choice: choice.id }];
-      if (state.resolvedChoices[key] === undefined) for (const effect of choice.effects) if (effect.type === 'reputation') next = changeReputation(next, effect.faction, effect.amount, events);
+      if (state.resolvedChoices[key] === undefined) {
+        for (const effect of choice.effects) {
+          if (effect.type === 'reputation') next = changeReputation(next, effect.faction, effect.amount, events);
+          if (effect.type === 'learn') next = learnPhrase(content, next, effect, 'dialogue', events);
+        }
+      }
       if (choice.next === null) {
         events.push({ type: 'DialogueClosed', dialogue: dialogue.id });
         next = setFlag(setFlag({ ...next, dialogue: null }, `dialogue.done.${dialogue.id}`), 'did.talk');
@@ -458,7 +465,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         cargo: addUnits(state.cargo, landmark.salvage.cargo, 1),
         flags: { ...state.flags, [`salvaged.${landmark.id}`]: true, [`seen.${landmark.id}`]: true },
       };
-      return done(next, { type: 'Salvaged', landmark: landmark.id, credits: landmark.salvage.credits, cargo: landmark.salvage.cargo });
+      const events: GameEvent[] = [{ type: 'Salvaged', landmark: landmark.id, credits: landmark.salvage.credits, cargo: landmark.salvage.cargo }];
+      return done(landmark.teaches ? learnPhrase(content, next, landmark.teaches, 'salvage', events) : next, ...events);
     }
 
     case 'BuyHull': {
@@ -549,8 +557,13 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (state.credits + contract.reward > MAX_CREDITS) return fail('credit-cap', 'credit balance limit reached');
       const cargo = contract.terms.kind === 'deliver' ? addUnits(state.cargo, { [contract.terms.resource]: contract.terms.units }, -1) : state.cargo;
       const accepted = state.contracts.accepted.filter((c) => c.id !== contract.id);
-      const events: GameEvent[] = [{ type: 'ContractCompleted', contract: contract.id, credits: contract.reward, faction: station.faction, reputation: contract.reputation }];
-      const paid = changeReputation({ ...state, credits: state.credits + contract.reward, cargo, contracts: { ...state.contracts, accepted } }, station.faction, contract.reputation, events);
+      // A favour clause pays extra to those who can read it in the owners' language.
+      const credits = contract.reward + Math.floor((contract.reward * clauseBonusPermille(content, state, station)) / 1000);
+      if (state.credits + credits > MAX_CREDITS) return fail('credit-cap', 'credit balance limit reached');
+      const count = (state.contracts.completed[station.id] ?? 0) + 1;
+      const events: GameEvent[] = [{ type: 'ContractCompleted', contract: contract.id, credits, faction: station.faction, reputation: contract.reputation }];
+      let paid = changeReputation({ ...state, credits: state.credits + credits, cargo, contracts: { ...state.contracts, accepted, completed: { ...state.contracts.completed, [station.id]: count } } }, station.faction, contract.reputation, events);
+      for (const lesson of station.contractLessons) if (lesson.after === count) paid = learnPhrase(content, paid, lesson, 'contract', events);
       return done(setFlag(turnOver(content, paid, station), 'did.first-contract'), ...events);
     }
 
@@ -570,7 +583,14 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const signals = pulseSignals(content, state);
       const fresh = signals.filter((sig) => (sig.kind === 'wreck' || sig.kind === 'ruin') && !sig.charted && !state.flags[`signal.${sig.id}`]).map((sig) => sig.id);
       const flags = fresh.length === 0 ? state.flags : { ...state.flags, ...Object.fromEntries(fresh.map((id) => [`signal.${id}`, true as const])) };
-      return done(setFlag({ ...state, flags, scanner: { ...state.scanner, readyTick: state.tick + PULSE_COOLDOWN_TICKS } }, 'did.scan'), { type: 'ScanPulsed', signals: signals.length, newSignals: fresh });
+      const events: GameEvent[] = [{ type: 'ScanPulsed', signals: signals.length, newSignals: fresh }];
+      let next = setFlag({ ...state, flags, scanner: { ...state.scanner, readyTick: state.tick + PULSE_COOLDOWN_TICKS } }, 'did.scan');
+      // Radio chatter (masterplan: phrases from radio scans): heard once per sector.
+      if (sector.chatter && !next.flags[`chatter.${sector.id}`]) {
+        events.push({ type: 'ChatterHeard', utterance: sector.chatter.utterance });
+        next = learnPhrase(content, setFlag(next, `chatter.${sector.id}`), sector.chatter.teaches, 'chatter', events);
+      }
+      return done(next, ...events);
     }
 
     case 'StartDeepScan': {
@@ -607,6 +627,20 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       // Ships still on the way out turn round at once; others finish the trip and sell what they carry.
       const job = ship.job.phase === 'outbound' ? { ...ship.job, recalled: true, phase: 'returning' as const } : { ...ship.job, recalled: true };
       return done({ ...state, hangar: state.hangar.map((sh) => (sh.id === ship.id ? { ...sh, job } : sh)) }, { type: 'JobRecalled', ship: ship.id });
+    }
+
+    case 'BuyPhrasebook': {
+      const station = sector.stations.find((s) => s.id === state.dockedAt);
+      if (!station) return fail('not-docked', 'dock to buy a phrasebook');
+      const book = station.phrasebook;
+      if (!book) return fail('not-sold-here', 'no phrasebook for sale here');
+      const known = knownPhrases(state, book.language);
+      if (book.phrases.every((p) => known.includes(p))) return fail('nothing-new', 'you already know everything in it');
+      if (book.price > state.credits) return fail('insufficient-credits', `needs ${book.price} Cr`);
+      const events: GameEvent[] = [{ type: 'PhrasebookBought', language: book.language, credits: book.price }];
+      let next: GameState = { ...state, credits: state.credits - book.price };
+      for (const phrase of book.phrases) next = learnPhrase(content, next, { language: book.language, phrase }, 'phrasebook', events);
+      return done(next, ...events);
     }
 
     case 'MakeAmends': {

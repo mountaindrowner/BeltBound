@@ -205,7 +205,7 @@ describe('contract saves', () => {
     if (!decoded.ok) throw new Error(`${decoded.code}: ${decoded.detail}`);
     const s = decoded.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(s.contracts).toEqual({ boards: {}, accepted: [], nextSerial: 1 });
+    expect(s.contracts).toEqual({ boards: {}, accepted: [], nextSerial: 1, completed: {} });
     expect(s.boarding).toEqual({ enemy: 'enemy.instance.1', ticks: 60 });
     const events: GameEvent[] = [];
     let t = s;

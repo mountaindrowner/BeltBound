@@ -1,6 +1,7 @@
 import { SIM_HZ } from './clock.ts';
 import type { Content } from './content-types.ts';
 import type { GameEvent, GameState } from './state.ts';
+import { learnPhrase } from './language.ts';
 
 /**
  * Active scanning (masterplan v1.0 §3 "Scanning and exploration"). The
@@ -88,7 +89,10 @@ export function stepScanner(content: Content, state: GameState, events: GameEven
   const sector = content.sectors.get(state.sectorId)!;
   if (sector.landmarks.some((l) => l.id === deep.target)) {
     if (!state.flags[`seen.${deep.target}`]) events.push({ type: 'Discovered', landmark: deep.target });
-    return { ...state, scanner: { ...state.scanner, deep: null }, flags: { ...state.flags, [`seen.${deep.target}`]: true, [`scanned.${deep.target}`]: true } };
+    const scanned: GameState = { ...state, scanner: { ...state.scanner, deep: null }, flags: { ...state.flags, [`seen.${deep.target}`]: true, [`scanned.${deep.target}`]: true } };
+    // A log or beacon aboard can be read from afar (masterplan: phrases from lost recordings).
+    const teaches = sector.landmarks.find((l) => l.id === deep.target)!.teaches;
+    return teaches ? learnPhrase(content, scanned, teaches, 'deep-scan', events) : scanned;
   }
   return { ...state, scanner: { ...state.scanner, deep: null, knownRocks: [...state.scanner.knownRocks, deep.target] } };
 }

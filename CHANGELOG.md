@@ -2,6 +2,13 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.16.0 — Clicktrade (unreleased)
+
+- Learn the Klykk language, Clicktrade, one phrase at a time: from Brrk, a primer at the Foundry Exchange, radio chatter, old logs and finished jobs.
+- Klykk speech is shown in its own glyphs with a translation that improves as you learn: "Something about ore, a number and a debt" becomes "The three-load ore debt is being transferred to a rival hauler. This is not a purchase."
+- Read the favour clauses on Klykk jobs and they pay more.
+- A Codex in the menu lists every phrase you know and where to look for the rest.
+
 ## 0.15.0 — Cinder (unreleased)
 
 - A second system opens: Cinder, a red star with three sectors. Take the Cinder Lane from Shale Belt.

@@ -675,7 +675,31 @@
               "contract.template.bounty",
               "contract.template.survey"
             ]
-          }
+          },
+          "language": "language.clicktrade",
+          "hail": "utterance.klykk.exchange-hail",
+          "phrasebook": {
+            "name": "Clicktrade primer",
+            "language": "language.clicktrade",
+            "phrases": [
+              "number",
+              "resource",
+              "bargain"
+            ],
+            "price": 400
+          },
+          "contractLessons": [
+            {
+              "language": "language.clicktrade",
+              "phrase": "honorific",
+              "after": 1
+            },
+            {
+              "language": "language.clicktrade",
+              "phrase": "formal-pact",
+              "after": 3
+            }
+          ]
         }
       ],
       "contacts": [],
@@ -751,15 +775,26 @@
           "x": -900,
           "y": 1050,
           "collisionRadius": 0,
-          "description": "A smelting crucible cut loose when the exchange was rebuilt. The Klykk counted it as paid for and left it.",
+          "description": "A smelting crucible cut loose when the exchange was rebuilt. The Klykk counted it as paid for and left it. A maintenance log in clicks is still taped to the lid.",
           "salvage": {
             "credits": 180,
             "cargo": {
               "resource.ferrite-plates": 10
             }
+          },
+          "teaches": {
+            "language": "language.clicktrade",
+            "phrase": "technical"
           }
         }
-      ]
+      ],
+      "chatter": {
+        "utterance": "utterance.klykk.radio-chatter",
+        "teaches": {
+          "language": "language.clicktrade",
+          "phrase": "location"
+        }
+      }
     },
     {
       "id": "sector.cinder.ember-ring",
@@ -903,12 +938,16 @@
           "x": 1350,
           "y": -250,
           "collisionRadius": 0,
-          "description": "A freighter that parked too close to a vent. Its hold is still full of copper.",
+          "description": "A freighter that parked too close to a vent. Its hold is still full of copper. A Klykk warning beacon on its hull is still clicking.",
           "salvage": {
             "credits": 120,
             "cargo": {
               "resource.copper-ore": 24
             }
+          },
+          "teaches": {
+            "language": "language.clicktrade",
+            "phrase": "warning"
           }
         },
         {

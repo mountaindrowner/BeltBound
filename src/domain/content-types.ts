@@ -90,6 +90,13 @@ export interface StationDef {
   readonly faction: string;
   /** The station's contract board, if it has one. */
   readonly contracts: { readonly size: number; readonly templates: readonly string[] } | null;
+  /** The owners' own language: fluency unlocks favour clauses on their jobs, and they hail you in it. */
+  readonly language: string | null;
+  readonly hail: string | null;
+  /** A phrasebook sold here (masterplan: trade manuals). */
+  readonly phrasebook: { readonly name: string; readonly language: string; readonly phrases: readonly string[]; readonly price: number } | null;
+  /** Phrases taught after the 1st, 2nd, ... completed job here. */
+  readonly contractLessons: readonly (Lesson & { readonly after: number })[];
 }
 
 export type Range = readonly [number, number];
@@ -252,6 +259,8 @@ export interface LandmarkDef {
   readonly description: string;
   /** One-time salvage, taken with SALVAGE when close. */
   readonly salvage: { readonly credits: number; readonly cargo: Readonly<Record<string, number>> } | null;
+  /** A recording or log aboard that teaches a phrase when salvaged or deep scanned. */
+  readonly teaches: Lesson | null;
 }
 
 export interface ClusterDef {
@@ -289,6 +298,8 @@ export interface SectorDef {
   readonly description: string;
   readonly resourcesNote: string;
   readonly threatNote: string;
+  /** Radio chatter an active pulse picks up here, and the phrase it teaches. */
+  readonly chatter: { readonly utterance: string; readonly teaches: Lesson } | null;
   readonly hazards: readonly HazardDef[];
   readonly gates: readonly GateDef[];
   readonly landmarks: readonly LandmarkDef[];
@@ -315,7 +326,44 @@ export interface SectorDef {
 export type DialogueEffect =
   | { readonly type: 'flag'; readonly key: string }
   | { readonly type: 'credits'; readonly amount: number }
-  | { readonly type: 'reputation'; readonly faction: string; readonly amount: number };
+  | { readonly type: 'reputation'; readonly faction: string; readonly amount: number }
+  | { readonly type: 'learn'; readonly language: string; readonly phrase: string };
+
+/** A phrase group (masterplan: 12 categories per language). */
+export interface PhraseDef {
+  readonly id: string;
+  readonly category: string;
+  readonly glyphs: string;
+  readonly meaning: string;
+  /** Where to look for it, shown in the codex while it is unknown. */
+  readonly hint: string;
+}
+
+export interface LanguageDef {
+  readonly id: string;
+  readonly name: string;
+  readonly speakers: string;
+  readonly style: string;
+  /** Known from the start (Trade Basic). */
+  readonly known: boolean;
+  readonly phrases: readonly PhraseDef[];
+}
+
+export type FluencyRank = 'unfamiliar' | 'conversational' | 'fluent' | 'specialist';
+
+/** A line in a learnable language, with a separately authored translation for each fluency rank. */
+export interface UtteranceDef {
+  readonly id: string;
+  readonly language: string;
+  readonly tokens: readonly string[];
+  readonly text: Readonly<Record<FluencyRank, string>>;
+}
+
+/** A source of phrases: which language and phrase it teaches. */
+export interface Lesson {
+  readonly language: string;
+  readonly phrase: string;
+}
 
 export interface DialogueDef {
   readonly id: string;
@@ -355,6 +403,10 @@ export interface Content {
   readonly contractTemplates: ReadonlyMap<string, ContractTemplateDef>;
   readonly factions: ReadonlyMap<string, FactionDef>;
   readonly fleet: FleetDef;
+  readonly languages: ReadonlyMap<string, LanguageDef>;
+  readonly utterances: ReadonlyMap<string, UtteranceDef>;
+  /** Phrases needed for each fluency rank, ascending. */
+  readonly fluency: readonly { readonly id: FluencyRank; readonly name: string; readonly phrases: number }[];
   readonly systems: ReadonlyMap<string, SystemDef>;
   readonly systemLinks: readonly (readonly [string, string])[];
   readonly tutorialSteps: readonly { readonly id: string; readonly text: string }[];

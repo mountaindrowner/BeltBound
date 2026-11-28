@@ -287,6 +287,16 @@ button:focus-visible {
   right: calc(var(--pad-r) + 96px);
 }
 
+/* Glyph tokens of learnable languages: known phrases glow, unknown ones stay dim. */
+.glyphs {
+  color: var(--steel-3);
+  letter-spacing: 0.04em;
+}
+
+.glyphs.known {
+  color: var(--ochre-4);
+}
+
 /* ---- Modal panels (station, dialogue, menu) ---- */
 .panel {
   position: absolute;

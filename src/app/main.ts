@@ -3,6 +3,7 @@ import { Game } from '../application/game.ts';
 import { SaveService } from '../application/save-service.ts';
 import { courseWaypoint, selectSectorMap, type Course } from '../application/navigation.ts';
 import { factionName, pickEntity, selectHud, selectTarget } from '../application/selectors.ts';
+import { translate } from '../domain/language.ts';
 import { drawSector } from '../ui/map-draw.ts';
 import { bundledContent } from '../content/bundled.ts';
 import { LINK_TICKS } from '../domain/boarding.ts';
@@ -22,7 +23,7 @@ import { Panels } from '../ui/panels.ts';
 const MIRROR_KEY = 'beltborn.settings.mirror-controls';
 const AUTOSAVE_TICKS = 30 * 30;
 /** Transactions that must be durable before anything else happens (masterplan §05.4). */
-const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'LaneJumped', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'ShipCaptured', 'ShipSold', 'ContractAccepted', 'ContractDeclined', 'ContractCompleted', 'ContractAbandoned', 'AmendsMade', 'ScanPulsed', 'DeepScanned', 'CaptainHired', 'JobAssigned', 'JobRecalled', 'FleetJobEnded', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed']);
+const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'LaneJumped', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'ShipCaptured', 'ShipSold', 'ContractAccepted', 'ContractDeclined', 'ContractCompleted', 'ContractAbandoned', 'AmendsMade', 'ScanPulsed', 'DeepScanned', 'CaptainHired', 'JobAssigned', 'PhraseLearned', 'PhrasebookBought', 'JobRecalled', 'FleetJobEnded', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed']);
 
 function loadMirrorSetting(): boolean {
   try {
@@ -269,6 +270,19 @@ async function boot(): Promise<void> {
       if (e.type === 'FleetJobEnded') {
         const ship = game.state.hangar.find((x) => x.id === e.ship);
         hud.showToast(e.reason === 'damaged' ? `${ship?.name ?? 'Your ship'} came home damaged: fly it and repair it before its next job.` : `${ship?.name ?? 'Your ship'} is back and standing by.`, 4000);
+      }
+      if (e.type === 'PhraseLearned') {
+        const lang = content.languages.get(e.language)!;
+        const p = lang.phrases.find((x) => x.id === e.phrase)!;
+        hud.showToast(`${lang.name} phrase learned: [${p.glyphs}] “${p.meaning}” (${e.known}/${lang.phrases.length})`, 4500);
+      }
+      if (e.type === 'FluencyReached') {
+        const lang = content.languages.get(e.language)!;
+        window.setTimeout(() => hud.showToast(`${lang.name}: you are now ${content.fluency.find((r) => r.id === e.rank)!.name}. Klykk favour clauses pay more; translations say more.`, 5000), 4600);
+      }
+      if (e.type === 'ChatterHeard') {
+        const t = translate(content, game.state, e.utterance);
+        window.setTimeout(() => hud.showToast(`Radio (${t.language.name}): ${t.tokens.map((x) => `[${x.glyphs}]`).join(' ')} “${t.text}”`, 5000), 2300);
       }
       if (e.type === 'HullBought') hud.showToast(`${content.hulls.get(e.hull)!.name} bought. It waits in the Hangar.`);
       if (e.type === 'ShipSwitched') hud.showToast(`Now flying your ${game.state.shipName}.`);

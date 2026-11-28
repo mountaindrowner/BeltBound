@@ -11,10 +11,10 @@ import { MAX_ACCEPTED } from '../domain/contracts.ts';
  * 4 = adds `combat` and `encounter` (pirates). 5 = adds owned ships in hangars.
  * 6 = adds `sectorRocks` (several sectors per system). 7 = adds the disable meter on pirates and `boarding`.
  * 8 = adds `contracts` (station boards and accepted contracts). 9 = adds the active `scanner`.
- * 10 = adds remote `job`s on parked ships.
+ * 10 = adds remote `job`s on parked ships. 11 = adds the `lexicon` and jobs completed per station.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 10;
+export const SAVE_SCHEMA_VERSION = 11;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -158,10 +158,17 @@ const stateV9Shape = {
 const stateV9Schema = z.strictObject(stateV9Shape);
 const fleetOrder = z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('mine'), sector: z.string(), resource: z.string() }), z.strictObject({ kind: z.literal('haul'), resource: z.string() })]);
 const fleetJob = z.strictObject({ order: fleetOrder, phase: z.enum(['outbound', 'working', 'returning', 'unloading']), ticks: q, cargo: bag, recalled: z.boolean() });
-const stateSchema = z.strictObject({
+const stateV10Shape = {
   ...stateV9Shape,
   schemaVersion: z.literal(10),
   hangar: z.array(z.strictObject({ ...storedShipSchema.shape, job: fleetJob.nullable() })).max(16),
+};
+const stateV10Schema = z.strictObject(stateV10Shape);
+const stateSchema = z.strictObject({
+  ...stateV10Shape,
+  schemaVersion: z.literal(11),
+  contracts: z.strictObject({ ...stateV8Shape.contracts.shape, completed: z.record(z.string(), q) }),
+  lexicon: z.record(z.string(), z.array(z.string()).max(12)),
 });
 
 /**
@@ -236,12 +243,18 @@ function migrateV8toV9(v8: z.infer<typeof stateV8Schema>): z.infer<typeof stateV
   return { ...v8, schemaVersion: 9, scanner: { readyTick: 0, deep: null, knownRocks: [] } };
 }
 
-function migrateV9toV10(v9: z.infer<typeof stateV9Schema>): z.infer<typeof stateSchema> {
+function migrateV9toV10(v9: z.infer<typeof stateV9Schema>): z.infer<typeof stateV10Schema> {
   // v10 adds fleet jobs: every parked ship starts idle, with no captain.
   return { ...v9, schemaVersion: 10, hangar: v9.hangar.map((sh) => ({ ...sh, job: null })) };
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateSchema } as const;
+function migrateV10toV11(v10: z.infer<typeof stateV10Schema>): z.infer<typeof stateSchema> {
+  // v11 adds languages. A save that already met Brrk keeps the greeting that exchange now teaches.
+  const lexicon = v10.resolvedChoices['dialogue.brrk.first-contact/hail'] ? { 'language.clicktrade': ['greeting'] } : {};
+  return { ...v10, schemaVersion: 11, contracts: { ...v10.contracts, completed: {} }, lexicon };
+}
+
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -255,6 +268,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 7: return migrateV7toV8(s as z.infer<typeof stateV7Schema>);
     case 8: return migrateV8toV9(s as z.infer<typeof stateV8Schema>);
     case 9: return migrateV9toV10(s as z.infer<typeof stateV9Schema>);
+    case 10: return migrateV10toV11(s as z.infer<typeof stateV10Schema>);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -400,8 +414,14 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
   if (state.scanner.readyTick > state.tick + 8 * SIM_HZ) return fail('invalid', 'scanner cooldown is inconsistent');
   if (state.scanner.deep !== null && (state.scanner.deep.target !== state.target || state.dockedAt !== null)) return fail('invalid', 'a deep scan without its target');
   for (const id of state.scanner.knownRocks) if (!state.asteroids.some((a) => a.id === id)) return fail('invalid', 'a scanned rock that is not here');
+  for (const [lang, phrases] of Object.entries(state.lexicon)) {
+    const def = content.languages.get(lang);
+    if (!def) return fail('unknown-content', `save references unknown language ${lang}`);
+    if (new Set(phrases).size !== phrases.length || phrases.some((p) => !def.phrases.some((x) => x.id === p))) return fail('invalid', `${def.name} knowledge is inconsistent`);
+  }
   for (const f of Object.keys(state.reputation)) if (!content.factions.has(f)) return fail('unknown-content', `save references unknown faction ${f}`);
   const allStations = [...content.sectors.values()].flatMap((x) => x.stations);
+  for (const id of Object.keys(state.contracts.completed)) if (!allStations.some((st) => st.id === id)) return fail('unknown-content', `save references unknown station ${id}`);
   const contractProblem = (c: GameState['contracts']['accepted'][number]): string | null => {
     if (!content.contractTemplates.has(c.template)) return `unknown contract template ${c.template}`;
     if (!allStations.some((st) => st.id === c.station && st.contracts)) return `a contract from unknown station ${c.station}`;

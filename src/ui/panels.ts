@@ -1,5 +1,5 @@
 import type { Game } from '../application/game.ts';
-import { selectColony, selectContracts, selectDialogue, selectHangar, selectStandings, selectTrade, selectWorkshop, type ContractView, type FleetShipView } from '../application/selectors.ts';
+import { selectCodex, selectColony, selectContracts, selectDialogue, selectHangar, selectStandings, selectTrade, selectWorkshop, type ContractView, type FleetShipView } from '../application/selectors.ts';
 import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
 import { courseWaypoint, selectReachMap, selectSectorMap, selectSystemMap, type Course } from '../application/navigation.ts';
 import { el, h } from './dom.ts';
@@ -23,7 +23,7 @@ const maker = (id: string): string => id.split('-').map((w) => w.charAt(0).toUpp
 
 type MapTab = 'sector' | 'system' | 'reach';
 type StationTab = 'trade' | 'workshop' | 'hangar' | 'contracts';
-type Open = { kind: 'map'; tab: MapTab; sector: string; selected: string | null } | { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: StationTab } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean; standing?: boolean };
+type Open = { kind: 'map'; tab: MapTab; sector: string; selected: string | null } | { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: StationTab } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean; standing?: boolean; codex?: boolean };
 
 /**
  * Modal DOM panels. Every button dispatches a real command through the Game
@@ -135,7 +135,7 @@ export class Panels {
     document.body.dataset['panel'] = this.open.kind;
     if (this.open.kind === 'station') this.root.append(this.station(this.open.tab));
     else if (this.open.kind === 'dialogue') this.root.append(this.dialogue());
-    else if (this.open.kind === 'menu') this.root.append(this.open.standing ? this.standingSheet() : this.menuSheet(this.open.confirmNew));
+    else if (this.open.kind === 'menu') this.root.append(this.open.standing ? this.standingSheet() : this.open.codex ? this.codexSheet() : this.menuSheet(this.open.confirmNew));
     else if (this.open.kind === 'colony') this.root.append(this.colony());
     else if (this.open.kind === 'map') this.root.append(this.map(this.open));
     const body = this.root.querySelector('.body');
@@ -303,6 +303,7 @@ export class Panels {
           h('div', {}, `${view.station.toUpperCase()} BOARD`),
           h('div', { class: 'sub' }, `${view.faction}: ${view.band} (${view.standing > 0 ? '+' : ''}${view.standing}). New jobs come in as you take or decline them, and when you come back after a while.`),
           view.refusal ? h('div', { class: 'sub warn' }, view.refusal) : null,
+          view.clause ? h('div', { class: view.clause.startsWith('Favour clause') ? 'sub good' : 'sub' }, view.clause) : null,
         ),
         view.amends === null ? null : h('button', { type: 'button', id: 'btn-amends', disabled: view.amends > game.state.credits, click: () => this.run(game.dispatch({ type: 'MakeAmends' })) }, `Make amends · −${view.amends.toLocaleString('en-US')}`),
       ),
@@ -318,7 +319,32 @@ export class Panels {
       );
     }
     board.append(offers);
-    body.append(yours, board);
+    const top: HTMLElement[] = [];
+    if (view.hail) {
+      const t = view.hail;
+      top.push(
+        h(
+          'div',
+          { class: 'slot', id: 'hail' },
+          h(
+            'div',
+            { class: 'row' },
+            h(
+              'div',
+              { class: 'grow' },
+              h('div', {}, ...t.tokens.map((tok) => h('span', { class: tok.known ? 'glyphs known' : 'glyphs', title: tok.meaning ?? 'unknown phrase' }, `[${tok.glyphs}] `))),
+              h('div', { class: 'sub' }, `“${t.text}”`),
+              h('div', { class: 'sub' }, `${t.language.name} · translated at your level: ${t.rank}`),
+            ),
+          ),
+        ),
+      );
+    }
+    if (view.phrasebook) {
+      const b = view.phrasebook;
+      top.push(h('div', { class: 'slot' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, b.name), h('div', { class: 'sub' }, `Teaches ${b.teaches}`), b.blocked ? h('div', { class: 'sub warn' }, b.blocked) : null), h('button', { type: 'button', id: 'btn-phrasebook', disabled: b.blocked !== null, click: () => this.run(game.dispatch({ type: 'BuyPhrasebook' })) }, `Buy · −${b.price.toLocaleString('en-US')}`))));
+    }
+    body.append(...top, yours, board);
     return body;
   }
 
@@ -671,9 +697,38 @@ export class Panels {
     } else {
       body.append(h('button', { type: 'button', id: 'btn-new-game', click: () => { this.open = { kind: 'menu', confirmNew: true }; this.render(); } }, 'New game…'));
     }
+    body.append(h('button', { type: 'button', id: 'btn-codex', click: () => { this.open = { kind: 'menu', confirmNew: false, codex: true }; this.render(); } }, 'Codex: languages'));
     body.append(h('button', { type: 'button', id: 'btn-standing', click: () => { this.open = { kind: 'menu', confirmNew: false, standing: true }; this.render(); } }, 'Standing with factions'));
     body.append(h('p', { class: 'note', id: 'save-status' }, menu.saveStatus()));
     return h('section', { class: 'sheet', 'aria-label': 'Menu' }, h('header', {}, h('h2', {}, 'Paused')), body);
+  }
+
+  private codexSheet(): HTMLElement {
+    const { game } = this;
+    const body = h('div', { class: 'body' }, h('p', { class: 'note' }, 'Phrases come from friendly speakers, primers, radio chatter, logs and recordings, and the jobs you finish. Each phrase is learned once; fluency adds meaning and favours, and nothing you need is ever locked behind a language.'));
+    for (const lang of selectCodex(game.content, game.state)) {
+      const rows = h('div', { class: 'offers' });
+      if (!lang.known) {
+        for (const p of lang.phrases) {
+          rows.append(
+            h(
+              'div',
+              { class: 'row', 'data-phrase': `${lang.id}/${p.id}` },
+              h('div', { class: 'grow' }, p.glyphs ? h('div', {}, h('span', { class: 'glyphs' }, `[${p.glyphs}]`), ` · ${p.category}`) : h('div', { class: 'sub' }, `[ ? ] · ${p.category}`), p.meaning ? h('div', { class: 'sub good' }, p.meaning) : h('div', { class: 'sub' }, `Where to look: ${p.hint}`)),
+            ),
+          );
+        }
+      }
+      body.append(
+        h(
+          'div',
+          { class: 'slot', 'data-language': lang.id },
+          h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, `${lang.name} · ${lang.rank}${lang.known ? '' : ` (${lang.learned}/${lang.total})`}`), h('div', { class: 'sub' }, `${lang.speakers}. ${lang.style}`), lang.next ? h('div', { class: 'sub' }, lang.next) : null)),
+          lang.known ? null : rows,
+        ),
+      );
+    }
+    return h('section', { class: 'sheet', 'aria-label': 'Codex' }, h('header', {}, h('h2', {}, 'Codex'), h('button', { type: 'button', id: 'btn-codex-back', click: () => this.openMenu() }, 'Back')), body);
   }
 
   private standingSheet(): HTMLElement {

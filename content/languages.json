@@ -1,0 +1,74 @@
+{
+  "ranks": [
+    { "id": "unfamiliar", "name": "Unfamiliar", "phrases": 0 },
+    { "id": "conversational", "name": "Conversational", "phrases": 3 },
+    { "id": "fluent", "name": "Fluent", "phrases": 7 },
+    { "id": "specialist", "name": "Specialist", "phrases": 12 }
+  ],
+  "languages": [
+    {
+      "id": "language.trade-basic",
+      "name": "Trade Basic",
+      "speakers": "Humans, Tessel and most of the frontier",
+      "style": "The frontier's working language.",
+      "known": true,
+      "phrases": []
+    },
+    {
+      "id": "language.clicktrade",
+      "name": "Clicktrade",
+      "speakers": "Klykk",
+      "style": "Paired rhythmic consonants, clicked with the mandibles. Everything is counted in threes and everything is a debt.",
+      "known": false,
+      "phrases": [
+        { "id": "greeting", "category": "greeting", "glyphs": "klik-klik", "meaning": "Hello; my ledger is open to you.", "hint": "A friendly exchange with a Klykk." },
+        { "id": "intent", "category": "intent", "glyphs": "vek-tak", "meaning": "I propose (an offer follows).", "hint": "Ask a Klykk you have helped to teach you." },
+        { "id": "number", "category": "number", "glyphs": "tik-tik-tak", "meaning": "Three, the counting unit; larger numbers are threes of threes.", "hint": "A Clicktrade primer sold at a Klykk exchange." },
+        { "id": "resource", "category": "resource", "glyphs": "drok-krr", "meaning": "Ore: rock worth weighing.", "hint": "A Clicktrade primer sold at a Klykk exchange." },
+        { "id": "warning", "category": "warning", "glyphs": "krak-krak", "meaning": "Danger: a debt called in early.", "hint": "A Klykk warning beacon, somewhere hot." },
+        { "id": "location", "category": "location", "glyphs": "zek-tal", "meaning": "The place where accounts are settled: an exchange.", "hint": "Radio chatter: pulse your scanner near a Klykk exchange." },
+        { "id": "bargain", "category": "bargain", "glyphs": "klik-vek", "meaning": "A favour owed; a debt that can be moved.", "hint": "A Clicktrade primer sold at a Klykk exchange." },
+        { "id": "apology", "category": "apology", "glyphs": "tsk-ri", "meaning": "I owe you a small one.", "hint": "Ask a Klykk you have helped to teach you." },
+        { "id": "technical", "category": "technical terms", "glyphs": "kret-kret-vo", "meaning": "The joint has seized: unbolt it and repay the part.", "hint": "A Klykk maintenance log on abandoned equipment." },
+        { "id": "idiom", "category": "idiom", "glyphs": "tak-tak-sandvik", "meaning": "Half a sandwich: a split nobody can complain about.", "hint": "Ask a Klykk you have helped to teach you, a second time." },
+        { "id": "honorific", "category": "honorific", "glyphs": "vek-of-three", "meaning": "Honoured counterparty (one who has paid in full).", "hint": "Complete a job for a Klykk exchange." },
+        { "id": "formal-pact", "category": "formal pact", "glyphs": "klik-vek-klik", "meaning": "A binding pact sworn on all three arms.", "hint": "Complete three jobs for a Klykk exchange." }
+      ]
+    }
+  ],
+  "utterances": [
+    {
+      "id": "utterance.klykk.exchange-hail",
+      "language": "language.clicktrade",
+      "tokens": ["klik-klik", "zek-tal", "vek-tak"],
+      "text": {
+        "unfamiliar": "Clicks in pairs. A greeting, probably.",
+        "conversational": "Hello. This is the exchange. We have offers.",
+        "fluent": "Our ledger is open to you. Accounts settle here, and we propose business.",
+        "specialist": "Ledger open, counterparty. Accounts settle here; every offer on this board carries a clause, and we expect you to read it."
+      }
+    },
+    {
+      "id": "utterance.klykk.radio-chatter",
+      "language": "language.clicktrade",
+      "tokens": ["drok-krr", "tik-tik-tak", "klik-vek"],
+      "text": {
+        "unfamiliar": "Something about ore, a number and a debt.",
+        "conversational": "They offer ore if someone settles a favour.",
+        "fluent": "A hauler owes three loads of ore, and the debt is due at the exchange.",
+        "specialist": "The three-load ore debt is being transferred to a rival hauler. This is not a purchase."
+      }
+    },
+    {
+      "id": "utterance.klykk.contract-clause",
+      "language": "language.clicktrade",
+      "tokens": ["vek-tak", "klik-vek", "vek-of-three"],
+      "text": {
+        "unfamiliar": "A line of small print in clicks. You sign it anyway.",
+        "conversational": "A clause: finish the job and the exchange owes you a little extra.",
+        "fluent": "A favour clause: the exchange adds to your pay when you deliver, and it is binding.",
+        "specialist": "A favour clause sworn to an honoured counterparty: the bonus is owed on delivery and can be claimed against any Klykk ledger."
+      }
+    }
+  ]
+}

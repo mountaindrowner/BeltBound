@@ -12,7 +12,7 @@ Bounded tasks in priority order.
 
 ## M3 — core sandbox systems (started)
 
-Done: Anchor as a three-sector system with gates, persistence, discovery, salvage, minimap and full map with courses; M3-03 boarding and capture with a ship broker; M3-04 contracts at Dock Nine (delivery, bounty, survey); M3-06 faction standing with price, work and raid consequences; M3-02 active scanner pulse and deep scan; M3-05 fleet orders (captains, remote mining and hauling); M3-07 Cinder, the second system (lane, fuel cells, Foundry Exchange, heat vents).
+Done: Anchor as a three-sector system with gates, persistence, discovery, salvage, minimap and full map with courses; M3-03 boarding and capture with a ship broker; M3-04 contracts at Dock Nine (delivery, bounty, survey); M3-06 faction standing with price, work and raid consequences; M3-02 active scanner pulse and deep scan; M3-05 fleet orders (captains, remote mining and hauling); M3-07 Cinder, the second system (lane, fuel cells, Foundry Exchange, heat vents); the language prototype (Clicktrade, codex, favour clauses).
 
 | ID | Task | Acceptance |
 |---|---|---|
@@ -36,7 +36,8 @@ Done: M2-01 claim and sockets, M2-02 power and construction, M2-03 refinery and 
 - Factions: witnesses and sector jurisdiction; Freeport reconciliation (restitution plus three jobs) once Freeport exists; pinning three factions; faction episodes; ways to raise Red Wake standing (their own jobs and routes).
 - Scanning: the discovery log (first sightings, best finds, coordinates); advanced scanners exposing concealed deposits; hazards for deep scan to reveal.
 - Fleet: wingmen and combat orders (follow, protect, engage, retreat); salvage and trade-route jobs; specialists; insurance; repairing parked ships; recall from anywhere (a fleet page outside the Hangar); chapters raising command points.
-- Cinder: its own weak raiders and story missions; heat as a ship stat (heat sinks, vents that cool); a language prototype (M3 list).
+- Cinder: its own weak raiders and story missions; heat as a ship stat (heat sinks, vents that cool).
+- Languages: the other eight learnable languages; clarification requests in dialogue; an auto-translate toggle; Meridian codes as a research track.
 - Station stock drifting back toward target over active time; selling modules back.
 - Mining depth from the masterplan: heat, weak-point bonus, overflow bundles.
 - Tap-to-move / one-thumb mode, pinch zoom, text-size setting, hints toggle.

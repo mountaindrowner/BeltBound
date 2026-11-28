@@ -1,6 +1,18 @@
 # Status
 
-**Phase:** M3 — core sandbox systems: every M3 engineering ticket is built (two systems, boarding and capture, contracts, faction standing, active scanning, fleet orders). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+**Phase:** M3 — core sandbox systems: every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+
+## 2026-11-28 — M3 language prototype: Clicktrade
+
+Goal (masterplan v1.1 §4 and §12.2): translation as an exploration mechanic: twelve phrase groups, four fluency ranks, varied sources that cannot be farmed, glyph tokens with an immediate translation, a codex, and fluency that adds favours without ever gating what you need.
+
+Changes: `content/languages.json` (Trade Basic, known; Clicktrade, the Klykk language, with twelve phrase groups, one per masterplan category, each with glyphs, meaning and a hint; three utterances with a translation authored for every rank); `src/domain/language.ts` (knowledge as a set of phrase ids per language, idempotent learning, ranks at 3/7/12, `translate`, favour-clause bonus); sources for all twelve: Brrk's friendly exchange (greeting) and two lesson nodes (intent, apology, idiom), the Clicktrade primer at the Foundry Exchange (number, resource, bargain; 400 Cr), radio chatter picked up by a pulse near the exchange (location), a maintenance log on the cold crucible (technical, on salvage or deep scan), a warning beacon on the scorched hauler (warning), and the first and third Foundry jobs (honorific, formal pact); favour clauses on Klykk jobs pay +5/+10/+15% at conversational/fluent/specialist; save schema 11 with v10→v11 migration (fixture `save-v10-docked-in-cinder.json`; a save that already met Brrk keeps the greeting). UI: the exchange hails you on its Jobs board in glyphs, known ones lit, with the translation your rank allows; the clause line says what it pays or that you cannot read it yet; a Codex in the menu with every phrase learned and a hint for each one still missing; toasts for new phrases, new ranks and radio chatter.
+
+Verified: `npm run check` (**215/215 tests pass**), `npm run build`; e2e in the commit. New tests: every one of the twelve phrases has a source in content; learning is idempotent and ranks change at 3, 7 and 12 with events; each rank shows its own authored translation; Brrk teaches four phrases, once ever; the primer teaches three once and is refused after; chatter is heard once; the crucible log teaches on salvage; jobs teach on the first and third completion; clause pay is exactly the shown bonus; the codex shows hints; knowledge round-trips, bad knowledge is refused, and v10 migrates.
+
+Not verified: human play, devices, CI. Not built: the other eight learnable languages; Ancient Meridian codes (a separate research track); clarification requests in dialogue; an auto-translate toggle.
+
+---
 
 ## 2026-11-28 — ticket M3-07: the second system, Cinder
 
