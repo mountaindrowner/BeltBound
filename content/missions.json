@@ -651,6 +651,204 @@
         { "type": "transmission", "dialogue": "dialogue.pip.chapter-four" }
       ],
       "rewardText": "10,000 Cr, a shipyard project authorization, a Helix permit for the larger hulls, and Pale's survey codes"
+    },
+    {
+      "id": "mission.ch5.tail-of-the-giant",
+      "chapter": 5,
+      "code": "5.1",
+      "title": "Tail of the Giant",
+      "giver": "Auntie Ool",
+      "summary": "The Procession, a comet older than the gates, has come close enough to touch, and every channel in the Reach is singing about it. Procession Watch keeps the expedition's manifest. Prepare it, launch when ready (no clock runs before), fly the tail's moving ice, cut volatile ice and xenon, and tag the deep core.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch4.crownbreaker"], "flags": ["unlock.pale"] },
+      "minutes": [30, 50],
+      "startEffects": [
+        { "type": "flag", "key": "pale.auntie-ool" },
+        { "type": "flag", "key": "pale.rill" },
+        { "type": "flag", "key": "pale.nim-tave" },
+        { "type": "flag", "key": "licence.assembler" },
+        { "type": "transmission", "dialogue": "dialogue.rill.comet-news" },
+        { "type": "transmission", "dialogue": "dialogue.ivo.pale-call" }
+      ],
+      "stages": [
+        {
+          "id": "news",
+          "text": "Answer the Procession news",
+          "objectives": [
+            { "id": "meet-ool", "kind": "flag", "key": "comet.briefed", "at": "contact.auntie-ool", "text": "Hear Auntie Ool at Procession Watch (Comet Approach, Pale): she keeps the manifest" }
+          ],
+          "effects": []
+        },
+        {
+          "id": "launch",
+          "text": "Prepare the expedition and launch",
+          "objectives": [
+            { "id": "launch", "kind": "expedition", "expedition": "expedition.great-haul", "status": "launched", "text": "Fill the manifest and launch the Great Haul at Procession Watch (Expedition tab)" },
+            { "id": "coolant", "kind": "carry", "resource": "resource.coolant", "units": 10, "optional": true, "text": "Advised: 10 coolant aboard at launch (each unit vents an overheat)" },
+            { "id": "escort", "kind": "escort", "expedition": "expedition.great-haul", "outcome": "hired", "optional": true, "text": "Advised: an escort under contract (escrow, paid on arrival)" },
+            { "id": "meet-rill", "kind": "flag", "key": "rill.met", "at": "contact.rill", "optional": true, "text": "Optional: hear the news, and the bands, from Rill at the lane beacon by the Watch" }
+          ],
+          "effects": []
+        },
+        {
+          "id": "tail",
+          "text": "Pilot the tail: cut volatile ice and xenon",
+          "objectives": [
+            { "id": "volatile", "kind": "mine", "resource": "resource.volatile-ice", "units": 30, "text": "Cut 30 volatile ice (the Plume, south of the Sweep, is richest)" },
+            { "id": "xenon", "kind": "mine", "resource": "resource.xenon-gas", "units": 20, "text": "Cut 20 xenon (the Xenon Drifts, north-east in the Tail Field)" },
+            { "id": "cross", "kind": "reach", "sector": "sector.pale.tail-field", "x": 3250, "y": -650, "radius": 260, "text": "Cross the Tail Field to the Deep Core gate: fly the ice bands' lanes" }
+          ],
+          "effects": []
+        },
+        {
+          "id": "core",
+          "text": "Tag the deep core",
+          "objectives": [
+            { "id": "read-marker", "kind": "flag", "key": "scanned.landmark.core-marker", "text": "Deep scan the old core marker at the Hollow's edge (Deep Core)" },
+            { "id": "plant-tag", "kind": "reach", "sector": "sector.pale.deep-core", "x": 250, "y": 450, "radius": 90, "text": "Plant your tag beside the old core marker" },
+            { "id": "cache", "kind": "salvage", "landmark": "landmark.first-haul", "optional": true, "text": "Optional: the First Haul's bins, the first Great Haul's cache (Deep Core, west)" }
+          ],
+          "effects": [
+            { "type": "flag", "key": "core.tagged" },
+            { "type": "transmission", "dialogue": "dialogue.nim-tave.core-tagged" }
+          ]
+        },
+        {
+          "id": "report",
+          "text": "Report to Auntie Ool",
+          "objectives": [{ "id": "report", "kind": "flag", "key": "comet.reported", "at": "contact.auntie-ool", "text": "Report the tag to Auntie Ool at Procession Watch" }],
+          "effects": []
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 10000 },
+        { "type": "blueprint", "plan": "plan.recipe.bio-gel" },
+        { "type": "transmission", "dialogue": "dialogue.pip.comet" }
+      ],
+      "rewardText": "10,000 Cr and the chemical plant's bio-gel plan (it waits on biomass, not yet sold in the Reach); the First Haul's cache if you took it"
+    },
+    {
+      "id": "mission.ch5.thousand-tons",
+      "chapter": 5,
+      "code": "5.2",
+      "title": "A Thousand Tons",
+      "giver": "Zekk-of-Nine",
+      "summary": "Everyone wants a piece of the comet: the Union its ice, Helix its specimens, the Mutual its escort fees, the Choir only that all come home. Pick your terms, then haul 800 units of the Procession to market, or 36,000 Cr of it in rarer goods: by escort, fleet, specimen or trip by trip. Something lives in the Hollow.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch5.tail-of-the-giant"], "flags": [] },
+      "minutes": [60, 110],
+      "startEffects": [
+        { "type": "encounter", "id": "encounter.comet-maw", "enemy": "enemy.creature.comet-maw", "sector": "sector.pale.deep-core", "x": 900, "y": -150, "radius": 620, "hullPermille": 1000 },
+        { "type": "transmission", "dialogue": "dialogue.zekk.comet-claims" },
+        { "type": "transmission", "dialogue": "dialogue.nim-tave.maw-sighting" }
+      ],
+      "stages": [
+        {
+          "id": "terms",
+          "text": "Choose your terms for the comet",
+          "routes": [
+            { "id": "compact", "text": "Sign the Procession compact", "effects": [{ "type": "reputation", "faction": "faction.choir-of-routes", "amount": 5 }] },
+            { "id": "solo", "text": "Haul for yourself alone", "effects": [] }
+          ],
+          "objectives": [
+            { "id": "compact", "kind": "flag", "key": "haul.compact", "at": "contact.auntie-ool", "route": "compact", "text": "Sign the compact: on Zekk's call, or with Auntie Ool at the Watch" },
+            { "id": "solo", "kind": "flag", "key": "haul.solo", "at": "contact.auntie-ool", "route": "solo", "text": "Or sign nothing and haul alone: on Zekk's call, or with Auntie Ool" }
+          ],
+          "effects": []
+        },
+        {
+          "id": "haul",
+          "text": "Haul 800 units of the comet, or 36,000 Cr of it in rarer goods",
+          "routes": [
+            { "id": "escort", "text": "Haul under contract escort", "effects": [{ "type": "flag", "key": "haul.by-escort" }] },
+            { "id": "fleet", "text": "Split the haul with your fleet", "effects": [{ "type": "flag", "key": "haul.by-fleet" }] },
+            { "id": "specimens", "text": "Go for the rare specimens", "effects": [{ "type": "flag", "key": "haul.by-specimens" }] },
+            { "id": "trips", "text": "Haul it yourself, trip by trip", "effects": [{ "type": "flag", "key": "haul.by-trips" }] }
+          ],
+          "objectives": [
+            { "id": "haul", "kind": "haul", "expedition": "expedition.great-haul", "units": 800, "value": 36000, "text": "Deliver 800 units of comet goods, or 36,000 Cr of reference value, anywhere" },
+            { "id": "escort-hired", "kind": "escort", "expedition": "expedition.great-haul", "outcome": "hired", "route": "escort", "text": "Hire a contract escort at Procession Watch (Expedition tab: escrow)" },
+            { "id": "escort-paid", "kind": "escort", "expedition": "expedition.great-haul", "outcome": "settled", "route": "escort", "text": "Bring a load in with your escort flying: the escrow pays out" },
+            { "id": "fleet-job", "kind": "fleetJob", "order": "mine", "count": 1, "route": "fleet", "text": "Send a captained ship to mine the comet from Procession Watch (Hangar)" },
+            { "id": "fleet-haul", "kind": "sell", "resource": "resource.volatile-ice", "substitutes": ["resource.xenon-gas", "resource.water-ice", "resource.comet-specimen"], "units": 150, "via": "fleet", "route": "fleet", "text": "Your fleet delivers 150 units of comet goods" },
+            { "id": "specimens", "kind": "sell", "resource": "resource.comet-specimen", "units": 60, "via": "any", "route": "specimens", "text": "Sell 60 comet specimens (the Hollow's shed plates; Helix Gate buys them)" },
+            { "id": "trips", "kind": "sell", "resource": "resource.volatile-ice", "substitutes": ["resource.xenon-gas", "resource.water-ice", "resource.comet-specimen"], "units": 600, "via": "hold", "route": "trips", "text": "Haul 600 units of comet goods from your own hold, trip by trip" },
+            { "id": "maw", "kind": "encounter", "encounter": "encounter.comet-maw", "outcome": "ended", "optional": true, "text": "Optional: the Comet Maw in the Hollow: fight it, or lure it off with ice" }
+          ],
+          "effects": []
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 18000 },
+        { "type": "voucher", "id": "voucher.ch5.hammerhead", "hull": "hull.union.hammerhead", "partsPermille": 300, "assemblyPermille": 0, "text": "Hammerhead fabrication voucher: 30% of the base parts" },
+        { "type": "grantBuilding", "building": "building.industry.shipyard", "site": null },
+        { "type": "flag", "key": "haul.done" },
+        { "type": "transmission", "dialogue": "dialogue.zekk.shares" },
+        { "type": "transmission", "dialogue": "dialogue.mara.haul-done" },
+        { "type": "transmission", "dialogue": "dialogue.pip.thousand-tons" }
+      ],
+      "rewardText": "18,000 Cr, a Hammerhead fabrication voucher (30% of the base parts) and a shipyard parts kit (your next shipyard is free)"
+    },
+    {
+      "id": "mission.ch5.rock-to-ship",
+      "chapter": 5,
+      "code": "5.3",
+      "title": "From Rock to Ship",
+      "giver": "Ivo Serrat",
+      "summary": "The comet paid for the tools; now make one. Build a shipyard on your claim (the haul's parts kit covers it) or take your parts to the Mutual's berth at Dock Nine, and manufacture or restore a hull from components. Then decide: sell the first ship you ever made, or keep it.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch5.thousand-tons"], "flags": [] },
+      "minutes": [40, 80],
+      "startEffects": [
+        { "type": "flag", "key": "yard.offered" },
+        { "type": "transmission", "dialogue": "dialogue.ivo.yard-call" }
+      ],
+      "stages": [
+        {
+          "id": "hull",
+          "text": "Make a hull from components",
+          "routes": [
+            { "id": "build", "text": "Build a hull in your own shipyard", "effects": [{ "type": "flag", "key": "yard.by-build" }] },
+            { "id": "restore", "text": "Restore a damaged ship in your own yard", "effects": [{ "type": "flag", "key": "yard.by-restore" }] },
+            { "id": "contract", "text": "Contract the Mutual's assembly berth", "effects": [{ "type": "flag", "key": "yard.by-contract" }] }
+          ],
+          "objectives": [
+            { "id": "build-yard", "kind": "build", "building": "building.industry.shipyard", "count": 1, "route": "build", "text": "Build a shipyard on a claim of yours (the haul's parts kit pays for one)" },
+            { "id": "build-hull", "kind": "manufacture", "via": "build", "count": 1, "route": "build", "text": "Queue a hull plan at the yard and let it work (two active minutes, medium)" },
+            { "id": "restore-yard", "kind": "build", "building": "building.industry.shipyard", "count": 1, "route": "restore", "text": "Build a shipyard on a claim of yours (the haul's parts kit pays for one)" },
+            { "id": "restore-hull", "kind": "manufacture", "via": "restore", "count": 1, "route": "restore", "text": "Restore a ship under 60% hull, parked at the yard's station" },
+            { "id": "contract-terms", "kind": "flag", "key": "yard.contract-agreed", "at": "contact.brrk-of-seven", "route": "contract", "text": "Open an account at the Mutual's assembly berth: Brrk-of-Seven, Dock Nine" },
+            { "id": "contract-hull", "kind": "manufacture", "via": "contract", "count": 1, "route": "contract", "text": "Bring a plan's parts in your hold: Brrk's berth assembles the hull" }
+          ],
+          "effects": [{ "type": "transmission", "dialogue": "dialogue.pip.first-hull" }]
+        },
+        {
+          "id": "fate",
+          "text": "Sell your first hull, or keep it",
+          "routes": [
+            { "id": "keep", "text": "Keep it", "effects": [{ "type": "flag", "key": "yard.first-kept" }] },
+            { "id": "sell", "text": "Sell it", "effects": [{ "type": "flag", "key": "yard.first-sold" }] }
+          ],
+          "objectives": [
+            { "id": "keep", "kind": "flag", "key": "did.fly-made", "route": "keep", "text": "Keep it: take it out of the hangar and fly it (Hangar tab: Fly)" },
+            { "id": "sell", "kind": "flag", "key": "did.sell-made", "route": "sell", "text": "Or sell it to a ship broker (any station's Hangar tab)" }
+          ],
+          "effects": []
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 12000 },
+        { "type": "flag", "key": "licence.shipyard" },
+        { "type": "blueprint", "plan": "plan.building.drone-fabricator" },
+        { "type": "flag", "key": "unlock.heavy-hulls" },
+        { "type": "flag", "key": "unlock.nacre" },
+        { "type": "transmission", "dialogue": "dialogue.ivo.first-hull" },
+        { "type": "transmission", "dialogue": "dialogue.pip.chapter-five" }
+      ],
+      "rewardText": "12,000 Cr, the shipyard licence, heavy hull plans, a drone fabricator plan (no fabricator exists yet) and a lane to Nacre (not yet charted)"
     }
   ]
 }

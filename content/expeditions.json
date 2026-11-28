@@ -1,5 +1,5 @@
 {
-  "note": "Chapter 5 mechanics (M4-15b): moving hazard bands and the Great Haul expedition (masterplan 5.1-5.2). Each entry names its system; while that system has no sectors it is dormant (checked, not loaded), so this file could describe Pale before Pale's sectors existed (they do now: M4-15a). In the Tail Field the crosswind band's lane is the Sweep (clearing.tail-sweep-1..7); the Comet Maw's place is the Deep Core's Hollow (clearing.core-hollow) for the missions to arm. Bands are sector-relative (heading, width, lanes measured from the sector centre) so they fit whatever size the Pale sectors are; once Pale is built the loader checks that each sweep fits its period and each lane lies inside its sector. Headings: 0 = north, clockwise, radians. The expedition launches from any station and takes delivery at any station that buys the goods, until the chapter 5 missions narrow it; its timed events and checkpoint effects are left for the missions to fill. Escort numbers: escrow about 2.7-3.2k against the masterplan's 18,000 Cr chapter payout.",
+  "note": "Chapter 5 mechanics (M4-15b): moving hazard bands and the Great Haul expedition (masterplan 5.1-5.2). Each entry names its system; while that system has no sectors it is dormant (checked, not loaded), so this file could describe Pale before Pale's sectors existed (they do now: M4-15a). In the Tail Field the crosswind band's lane is the Sweep (clearing.tail-sweep-1..7); the Comet Maw's place is the Deep Core's Hollow (clearing.core-hollow) for the missions to arm. Bands are sector-relative (heading, width, lanes measured from the sector centre) so they fit whatever size the Pale sectors are; once Pale is built the loader checks that each sweep fits its period and each lane lies inside its sector. Headings: 0 = north, clockwise, radians. The expedition launches from any station and takes delivery at any station that buys the goods, until the chapter 5 missions narrow it; chapter 5 (M4-15c) launches it from Procession Watch only (the Choir logs departures; escorts are hired there) and fills its timed events (Auntie Ool's route, Kade's call by how 4.3 ended, the skimmers, Rill's broadcast, Mara's wager clock at 45 minutes) and its checkpoint calls (Mara, Rook, Brrk). Escort numbers: escrow about 2.7-3.2k against the masterplan's 18,000 Cr chapter payout.",
   "bands": [
     {
       "id": "band.pale.approach-debris",
@@ -76,7 +76,7 @@
       "name": "The Great Haul",
       "system": "system.pale",
       "sectors": ["sector.pale.comet-approach", "sector.pale.tail-field", "sector.pale.deep-core"],
-      "launchFrom": [],
+      "launchFrom": ["station.pale.procession-watch"],
       "manifest": [
         { "id": "fuel", "kind": "cargo", "resource": "resource.fuel-cell", "units": 2, "required": true, "text": "Fuel cells for the lane out and back" },
         { "id": "hold", "kind": "space", "units": 40, "required": true, "text": "Free hold space for the first load" },
@@ -86,16 +86,22 @@
         { "id": "haulers", "kind": "fleet", "count": 1, "required": false, "text": "Allies: a fleet ship hauling on a job" }
       ],
       "coolant": { "resource": "resource.coolant", "units": 1 },
-      "events": [],
+      "events": [
+        { "atSeconds": 60, "text": "Auntie Ool is on the Choir channel with your route", "effects": [{ "type": "transmission", "dialogue": "dialogue.auntie-ool.route-call" }] },
+        { "atSeconds": 420, "text": "A Red Wake channel opens: Captain Kade", "effects": [{ "type": "transmission", "dialogue": "dialogue.kade.tail-call" }] },
+        { "atSeconds": 900, "text": "Skimmers are working the tail behind you", "effects": [{ "type": "raid", "delaySeconds": 20 }] },
+        { "atSeconds": 1500, "text": "Rill sings the haul on every Choir beacon", "effects": [{ "type": "transmission", "dialogue": "dialogue.rill.haul-song" }] },
+        { "atSeconds": 2700, "text": "Forty-five minutes on the expedition clock: Mara Venn calls in", "effects": [{ "type": "flag", "key": "mara.clock-out" }, { "type": "transmission", "dialogue": "dialogue.mara.time-call" }] }
+      ],
       "haul": {
         "goods": ["resource.volatile-ice", "resource.xenon-gas", "resource.water-ice", "resource.comet-specimen"],
         "to": [],
         "units": 800,
         "value": 36000,
         "checkpoints": [
-          { "units": 200, "text": "A quarter of the haul is in: the first phase is banked" },
-          { "units": 400, "text": "Half the haul is in: the second phase is banked" },
-          { "units": 600, "text": "Three quarters of the haul is in: the third phase is banked" }
+          { "units": 200, "text": "A quarter of the haul is in: the first phase is banked", "effects": [{ "type": "transmission", "dialogue": "dialogue.mara.rival-hauler" }] },
+          { "units": 400, "text": "Half the haul is in: the second phase is banked", "effects": [{ "type": "transmission", "dialogue": "dialogue.rook.comet-patent" }] },
+          { "units": 600, "text": "Three quarters of the haul is in: the third phase is banked", "effects": [{ "type": "transmission", "dialogue": "dialogue.brrk.haul-ledger" }] }
         ]
       },
       "escorts": [

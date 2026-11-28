@@ -249,6 +249,38 @@
       "target": "manage",
       "text": "Fusion burns one fuel cell from storage every ten minutes, and only while the rock needs power.",
       "detail": "Keep fuel cells in the rock's storage. Closed-game time neither burns nor powers it; solar arrays still work then."
+    },
+    {
+      "id": "lesson.expedition",
+      "trigger": "expedition-offered",
+      "done": "expedition-launched",
+      "target": "expedition",
+      "text": "The Expedition tab is the trip's manifest, line by line. No clock runs until you press Launch.",
+      "detail": "Required lines must read READY. Advised ones are your call: coolant vents an overheat, an escort takes fire for you. The clock only counts time you spend out in the expedition's sectors."
+    },
+    {
+      "id": "lesson.escrow",
+      "trigger": "escort-offered",
+      "done": "escort-hired",
+      "target": "escrow",
+      "text": "Escorts are paid into escrow: the credits leave now and reach them only when you deliver a load.",
+      "detail": "A lost escort's share comes straight back, and all of it does if you dismiss them while docked, are towed, or recall the trip. Escrow is never lost unfairly."
+    },
+    {
+      "id": "lesson.bands",
+      "trigger": "band-incoming",
+      "done": null,
+      "target": "band",
+      "text": "Ice bands sweep this sector on a timetable. The warning line says where from, and how soon.",
+      "detail": "Inside a band you burn and slow. Its lanes are open corridors on your chart: sit in one and it passes either side, or wait out the sweep."
+    },
+    {
+      "id": "lesson.shipyard",
+      "trigger": "has-shipyard",
+      "done": "hull-queued",
+      "target": "yard",
+      "text": "Your shipyard builds hulls from this rock's storage. Show the plans: each bill says what is short.",
+      "detail": "The job holds its materials and fee, so a cancel returns all of it. A medium hull takes two active minutes, then waits in the hangar at this rock's station."
     }
   ]
 }

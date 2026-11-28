@@ -1,0 +1,31 @@
+{
+  "id": "dialogue.nim-tave.maw-sighting",
+  "start": "sighting",
+  "nodes": {
+    "sighting": {
+      "speaker": "Nim",
+      "expression": "eager",
+      "text": "Captain! It's awake! The thing in the Hollow: it's huge, it's armoured in ice plates, and it swallowed a whole wall of tail ice in one go! The Choir is calling it the Comet Maw. It's beautiful!",
+      "choices": [
+        {"id": "danger", "text": "Is it dangerous?", "next": "tave", "effects": []}
+      ]
+    },
+    "tave": {
+      "speaker": "Tave",
+      "expression": "sceptical",
+      "text": "It is the size of a station and it goes for warm engines, Nim. Captain: it wants the volatile ice in your hold, not you. Release thirty units near it and it follows the scent and leaves. Or you fight it. Or you leave the Hollow alone. I insure the third option.",
+      "choices": [
+        {"id": "plates", "text": "And the specimen plates?", "next": "plates", "effects": []},
+        {"id": "ok", "text": "Understood.", "next": null, "effects": []}
+      ]
+    },
+    "plates": {
+      "speaker": "Nim",
+      "expression": "eager",
+      "text": "All over the Hollow's floor, right under it! Five big plates, maybe a hundred specimens. You could haul half the comet's value in a few trips. If it lets you.",
+      "choices": [
+        {"id": "ok", "text": "If.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

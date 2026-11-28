@@ -2,7 +2,7 @@ import { MAX_SHIPS } from './boarding.ts';
 import { addUnits, colonyAt, firstColony, siteOf, storageCapacity, storageUsed, withColony } from './colony.ts';
 import type { ChoiceRequirement, Content, DialogueDef, Effect, MissionDef, MissionStageDef, ObjectiveDef } from './content-types.ts';
 import { droneCapacity } from './drones.ts';
-import { armEncounter, outcomeFlag, ownsHull, parkHull, standDown } from './encounters.ts';
+import { armEncounter, encounterResolved, outcomeFlag, ownsHull, parkHull, standDown } from './encounters.ts';
 import { learnPhrase } from './language.ts';
 import { changeReputation, standingWith } from './reputation.ts';
 import { cargoUsed, MAX_CREDITS, type ColonyState, type GameEvent, type GameState, type MissionProgress } from './state.ts';
@@ -10,7 +10,7 @@ import { shipStats } from './stats.ts';
 import { SIM_HZ } from './clock.ts';
 import { armDefence, armRun, reformConvoy, scenarioFlag, startConvoy, stopConvoy, stopDefence, stopRun } from './scenarios.ts';
 import { completeExpedition, expeditionOf, offerExpedition, stopExpedition } from './expeditions.ts';
-import { grantVoucher } from './shipyard.ts';
+import { contractHull, contractQuote, grantVoucher } from './shipyard.ts';
 
 /**
  * Missions (masterplan §12.4): a mission is a sequence of stages, each a set
@@ -189,6 +189,9 @@ export function applyEffects(content: Content, state: GameState, effects: readon
       case 'voucher':
         s = grantVoucher(s, { id: effect.id, hull: effect.hull, hullClass: effect.hullClass, partsPermille: effect.partsPermille, assemblyPermille: effect.assemblyPermille, text: effect.text }, events);
         break;
+      case 'contractHull':
+        s = contractHull(content, s, effect.plan, effect.station, effect.feePermille, events);
+        break;
       case 'blueprint':
         if (!s.flags[`blueprint.${effect.plan}`]) {
           s = { ...s, flags: { ...s.flags, [`blueprint.${effect.plan}`]: true } };
@@ -217,6 +220,11 @@ export function choiceBlocker(content: Content, state: GameState, requires: read
     }
     if (r.type === 'berth' && state.hangar.length + 1 >= MAX_SHIPS) return `Your hangar is full: you can own up to ${MAX_SHIPS} ships`;
     if (r.type === 'standing' && standingWith(state, r.faction) < r.min) return r.text;
+    if (r.type === 'contract') {
+      const quote = contractQuote(content, state, r.plan, r.feePermille);
+      if (quote === null) return 'No such build plan';
+      if (quote.blocker !== null) return quote.blocker;
+    }
   }
   return null;
 }
@@ -286,7 +294,7 @@ function liveStatus(content: Content, state: GameState, objective: ObjectiveDef,
     case 'acquire':
       return tally(counted, objective.count);
     case 'encounter':
-      return { done: state.flags[outcomeFlag(objective.outcome, objective.encounter)] === true, have: null, need: null };
+      return { done: objective.outcome === 'ended' ? encounterResolved(state, objective.encounter) : state.flags[outcomeFlag(objective.outcome, objective.encounter)] === true, have: null, need: null };
     case 'destroy':
       return { done: counted >= objective.count, have: Math.min(counted, objective.count), need: objective.count };
     case 'reach':
@@ -385,9 +393,12 @@ function countOf(content: Content, objective: ObjectiveDef, event: GameEvent): n
       return event.type === 'BatchFinished' && atSite(objective.site, event.site) ? (content.recipes.get(event.recipe)?.outputs[objective.resource] ?? 0) : 0;
     case 'destroy':
       return event.type === 'EnemyDestroyed' || event.type === 'ShipCaptured' || event.type === 'EnemySurrendered' ? 1 : 0;
-    case 'manufacture':
-      if (event.type !== 'HullManufactured' || (objective.via !== null && event.kind !== objective.via) || (objective.hull !== null && event.hull !== objective.hull)) return 0;
+    case 'manufacture': {
+      if (event.type !== 'HullManufactured' && event.type !== 'HullContracted') return 0;
+      const via = event.type === 'HullContracted' ? 'contract' : event.kind;
+      if ((objective.via !== null && via !== objective.via) || (objective.hull !== null && event.hull !== objective.hull)) return 0;
       return objective.hullClass === null || content.hulls.get(event.hull)?.class === objective.hullClass ? 1 : 0;
+    }
     case 'delivery':
       if (objective.by === 'drone' && event.type === 'DroneSold') return atSite(objective.site, event.site) ? 1 : 0;
       if (objective.by === 'fleet' && event.type === 'FleetSold') return objective.site === null || event.site === objective.site ? 1 : 0;

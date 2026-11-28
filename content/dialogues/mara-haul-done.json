@@ -1,0 +1,44 @@
+{
+  "id": "dialogue.mara.haul-done",
+  "start": "done",
+  "entries": [
+    {"flag": "mara.settled", "node": "sore-winner"},
+    {"flag": "mara.wager", "node": "lost-bet"},
+    {"flag": "haul.compact", "node": "committee-done"}
+  ],
+  "nodes": {
+    "done": {
+      "speaker": "Mara Venn",
+      "expression": "pleased",
+      "text": "Venn. Eight hundred, or the money's worth of it. I hauled three hundred and ten and broke a pump. Well hauled, Contractor.",
+      "choices": [
+        {"id": "ok", "text": "Well hauled, Mara.", "next": null, "effects": []}
+      ]
+    },
+    "committee-done": {
+      "speaker": "Mara Venn",
+      "expression": "wary",
+      "text": "Venn. You did it the Union's way and it worked. I did it mine and broke a pump. Don't tell Brrk.",
+      "choices": [
+        {"id": "ok", "text": "I'm telling Brrk.", "next": null, "effects": []}
+      ]
+    },
+    "lost-bet": {
+      "speaker": "Mara Venn",
+      "expression": "stern",
+      "text": "Venn. Eight hundred inside the clock. I've counted it twice. Four thousand credits, as agreed, and I'd like it noted that the comet ate one of my tanks.",
+      "choices": [
+        {"id": "take", "text": "Noted. Thank you, Mara.", "next": null, "effects": [{"type": "credits", "amount": 4000}, {"type": "flag", "key": "mara.settled"}]},
+        {"id": "keep", "text": "Keep it. Buy a tank.", "next": null, "effects": [{"type": "flag", "key": "mara.settled"}, {"type": "flag", "key": "mara.forgiven"}]}
+      ]
+    },
+    "sore-winner": {
+      "speaker": "Mara Venn",
+      "expression": "pleased",
+      "text": "Venn. You finished. I'd already won, but you finished. That's the bit I'll remember.",
+      "choices": [
+        {"id": "ok", "text": "Me too.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

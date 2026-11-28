@@ -1,0 +1,22 @@
+{
+  "id": "dialogue.pip.chapter-five",
+  "start": "note",
+  "nodes": {
+    "note": {
+      "speaker": "PIP",
+      "text": "From Rock to Ship: logged. 12,000 Cr. New in your registry: a shipyard licence (light hull plans), heavy hull plans (the Hammerhead first, on its voucher), and a drone fabricator plan. No drone fabricator exists in the Reach yet; the plan is filed. The Choir has also sung you a lane to Nacre. Its beacons are dark: nobody has charted that lane yet.",
+      "choices": [
+        {"id": "ok", "text": "Thanks, PIP.", "next": null, "effects": []},
+        {"id": "good", "text": "Was that a good chapter, PIP?", "next": "good", "effects": []}
+      ]
+    },
+    "good": {
+      "speaker": "PIP",
+      "expression": "pleased",
+      "text": "You hauled a comet and made a ship out of it. I do not keep chapters. If I did, I would keep this one.",
+      "choices": [
+        {"id": "ok", "text": "Keep it.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

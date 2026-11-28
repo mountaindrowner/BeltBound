@@ -1,0 +1,32 @@
+{
+  "id": "dialogue.zekk.shares",
+  "start": "closed",
+  "entries": [
+    {"flag": "haul.compact", "node": "shares"},
+    {"flag": "haul.solo", "node": "alone"}
+  ],
+  "nodes": {
+    "shares": {
+      "speaker": "Zekk-of-Nine",
+      "expression": "pleased",
+      "text": "Zekk-of-Nine, closing the Procession compact. The Union has its ice, Helix its specimens, the Mutual its fees, and the Choir everyone home: four debts, paid to each other through you. The Union, the Choir and the Mutual enter you on their books. Helix enters you on a spreadsheet, which for Helix is affection.",
+      "choices": [
+        {"id": "ok", "text": "It was a beautiful dispute.", "next": null, "effects": [{"type": "reputation", "faction": "faction.belt-union", "amount": 10}, {"type": "reputation", "faction": "faction.choir-of-routes", "amount": 10}, {"type": "reputation", "faction": "faction.klykk-mutual", "amount": 5}, {"type": "reputation", "faction": "faction.helix-consortium", "amount": 3}, {"type": "flag", "key": "compact.closed"}]}
+      ]
+    },
+    "alone": {
+      "speaker": "Zekk-of-Nine",
+      "text": "Zekk-of-Nine, closing the claims to the Procession. One hauler signed nothing and hauled anyway. The Union notes it, unfavourably. The Choir sang your lanes regardless. The Mutual is a little in awe. You kept every credit. Beautiful, in a lonely way.",
+      "choices": [
+        {"id": "ok", "text": "Lonely pays.", "next": null, "effects": [{"type": "reputation", "faction": "faction.belt-union", "amount": -5}, {"type": "reputation", "faction": "faction.klykk-mutual", "amount": 3}, {"type": "flag", "key": "solo.closed"}]}
+      ]
+    },
+    "closed": {
+      "speaker": "Zekk-of-Nine",
+      "text": "Zekk-of-Nine. The haul is done and the claims are closed. Nothing is owed. This is very rare.",
+      "choices": [
+        {"id": "ok", "text": "Goodbye, Zekk.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

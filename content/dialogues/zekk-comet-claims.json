@@ -1,0 +1,75 @@
+{
+  "id": "dialogue.zekk.comet-claims",
+  "start": "open",
+  "nodes": {
+    "open": {
+      "speaker": "Zekk-of-Nine",
+      "expression": "pleased",
+      "text": "Zekk-of-Nine, arbiter of the Mutual, on the open channel to Procession Watch, Crown Watch and Helix Gate. I have convened the claimants to the Procession. It is moving at forty thousand kilometres an hour. It is the most beautiful dispute I have ever been sent. Claimants: state your debts.",
+      "choices": [
+        {"id": "listen", "text": "(Listen.)", "next": "banda", "effects": []}
+      ]
+    },
+    "banda": {
+      "speaker": "Oriel Banda",
+      "text": "Oriel Banda, Union claims. Crown Watch needs volatile ice for fuel cells, and the Union has pickets to fly. Our claim: we help everyone haul, and everyone sells us a little ice. That isn't a claim, Zekk. It's a supply contract.",
+      "choices": [
+        {"id": "listen", "text": "(Listen.)", "next": "rook", "effects": []}
+      ]
+    },
+    "rook": {
+      "speaker": "Director Sable Rook",
+      "expression": "wry",
+      "text": "Director Rook. The Consortium claims nothing so crude as a comet. We have filed a patent on its chemistry, which is a different thing, and pending. Helix Gate buys xenon and specimens at the posted price. I mention the patent only so that nobody is surprised later.",
+      "choices": [
+        {"id": "listen", "text": "(Listen.)", "next": "brrk", "effects": []}
+      ]
+    },
+    "brrk": {
+      "speaker": "Brrk-of-Seven",
+      "expression": "pleased",
+      "text": "Brrk-of-Seven, Mutual escorts! Every ton hauled under a Klykk escort is a favour, and every favour is a ton! Also we have sandwiches. The sandwiches are not part of the claim. The sandwiches are a separate favour.",
+      "choices": [
+        {"id": "listen", "text": "(Listen.)", "next": "ool", "effects": []}
+      ]
+    },
+    "ool": {
+      "speaker": "Auntie Ool",
+      "text": "...Auntie Ool, for the Choir. ...The comet belongs to its road. You may take what it drops. ...The Choir claims only that everyone comes home.",
+      "choices": [
+        {"id": "listen", "text": "(Listen.)", "next": "ruling", "effects": []}
+      ]
+    },
+    "ruling": {
+      "speaker": "Zekk-of-Nine",
+      "text": "Then the ruling, short form. Four claims, one comet, and it is leaving. The Choir proposes a compact: shared lanes, shared escorts, standing with all four. Or a hauler may sign nothing and keep every credit, and every risk. Contractor, you are the one with the hold. Choose.",
+      "choices": [
+        {"id": "sign", "text": "I'll sign the compact.", "next": "sign", "effects": []},
+        {"id": "alone", "text": "I'll haul alone.", "next": "alone", "effects": []},
+        {"id": "later", "text": "I'll give Auntie Ool my answer at the Watch.", "next": "later", "effects": []}
+      ]
+    },
+    "sign": {
+      "speaker": "Zekk-of-Nine",
+      "expression": "pleased",
+      "text": "[klik-vek]. Signed. Four debts now pay each other, and you sit in the middle, which is where the favours collect. The Union, the Mutual and the Choir will enter you on their books when the haul is done. Haul.",
+      "choices": [
+        {"id": "ok", "text": "Hauling.", "next": null, "effects": [{"type": "flag", "key": "haul.compact"}]}
+      ]
+    },
+    "alone": {
+      "speaker": "Zekk-of-Nine",
+      "text": "A debt to nobody. Rare. Expensive. Klykk find it frightening and a little romantic. The Union will note it, Helix will not care, and the Choir will sing your lanes regardless. Haul.",
+      "choices": [
+        {"id": "ok", "text": "Hauling.", "next": null, "effects": [{"type": "flag", "key": "haul.solo"}]}
+      ]
+    },
+    "later": {
+      "speaker": "Zekk-of-Nine",
+      "text": "Undecided. Also a position. Auntie Ool will take your answer at the Watch when you have one; she is more patient than I am, and I am a rock with arms.",
+      "choices": [
+        {"id": "ok", "text": "Thanks, Zekk.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

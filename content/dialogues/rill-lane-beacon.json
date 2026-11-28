@@ -3,42 +3,81 @@
   "start": "meet",
   "repeat": "again",
   "entries": [
-    { "flag": "rill.met", "node": "again" }
+    {"flag": "rill.jingle-bought", "node": "again-paid"},
+    {"flag": "rill.met", "node": "again"}
   ],
   "nodes": {
     "meet": {
       "speaker": "Rill",
-      "text": "Oh. You're the survey codes. Rill, Choir of Routes, beacon keeper and the only professional singer in Pale. Your codes woke Beacon Seventeen and Beacon Nine, and they woke up flat, so I spent a week teaching them the tune. You're welcome. No, I haven't heard of you.",
+      "text": "Oh. You're the survey codes. Rill, Choir of Routes, beacon keeper and the only professional singer in Pale. Your codes woke Beacon Seventeen, and it woke up flat, so I spent a week teaching it the tune again. You're welcome. And no, I haven't heard of you.",
       "choices": [
-        { "id": "beacons", "text": "The beacons sing?", "next": "beacons", "effects": [{ "type": "flag", "key": "rill.met" }] },
-        { "id": "jingle", "text": "I hear you write jingles.", "next": "jingle", "effects": [{ "type": "flag", "key": "rill.met" }] },
-        { "id": "bye", "text": "Thanks for the tune.", "next": null, "effects": [{ "type": "flag", "key": "rill.met" }] }
+        {"id": "beacons", "text": "The beacons sing?", "next": "beacons", "effects": [{"type": "flag", "key": "rill.met"}]},
+        {"id": "bands", "text": "How do I fly the ice bands?", "next": "bands", "effects": [{"type": "flag", "key": "rill.met"}]},
+        {"id": "jingle", "text": "I hear you write jingles.", "next": "jingle", "effects": [{"type": "flag", "key": "rill.met"}]},
+        {"id": "bye", "text": "Thanks for the tune.", "next": null, "effects": [{"type": "flag", "key": "rill.met"}]}
       ]
     },
     "beacons": {
       "speaker": "Rill",
       "expression": "singing",
-      "text": "Every lane beacon in the Reach sings its heading, every forty seconds, in Harmonic. Seventeen sings the Kepler lane, north of the Watch. Nine sings the Drift lane, west. Out in the tail the buoys sing where the ice was an hour ago, which is the Choir's idea of a joke.",
+      "text": "Every lane beacon in the Reach sings its heading every forty seconds, in Harmonic. Seventeen sings the Kepler lane, north of the Watch. Out in the tail the Choir's buoys sing where the ice was an hour ago, which is accurate, useless and the Choir's idea of a joke.",
       "choices": [
-        { "id": "jingle", "text": "And the jingles?", "next": "jingle", "effects": [] },
-        { "id": "bye", "text": "A slow joke.", "next": null, "effects": [] }
+        {"id": "bands", "text": "And the bands?", "next": "bands", "effects": []},
+        {"id": "bye", "text": "A slow joke.", "next": null, "effects": []}
+      ]
+    },
+    "bands": {
+      "speaker": "Rill",
+      "text": "The tail's weather is ice on a timetable. Every band sings before it comes: the warning is on your strip, the lanes are on your chart. Sweeping at you? Get into a lane or out of its way. In a lane? Sit still and let it pass either side. It's music. Rests count.",
+      "choices": [
+        {"id": "jingle", "text": "And the jingles?", "next": "jingle", "effects": []},
+        {"id": "bye", "text": "Rests count.", "next": null, "effects": []}
       ]
     },
     "jingle": {
       "speaker": "Rill",
       "expression": "unimpressed",
-      "text": "For money, yes. Corporations, haulers, a funeral once, which was a misunderstanding. Get famous and I'll write you one. Four notes. You'll hate it and it won't leave your head. Fame first, though. I'm unimpressed so far.",
+      "text": "For money, yes. Corporations, haulers, a funeral once, which was a misunderstanding. Normally I'd say get famous first. For two hundred and fifty credits I'll make an exception: four notes, your name in them, on the beacons when you've earned it. You'll hate it.",
       "choices": [
-        { "id": "bye", "text": "I'll work on the fame.", "next": null, "effects": [] }
+        {"id": "buy", "text": "Write me one. (250 Cr)", "next": "commission", "effects": [], "requires": [{"type": "credits", "amount": 250}]},
+        {"id": "bye", "text": "Not today.", "next": null, "effects": []}
+      ]
+    },
+    "commission": {
+      "speaker": "Rill",
+      "expression": "singing",
+      "text": "(Sung.) Who hauls the tail when the tail hauls back? You do, Captain, and you're never coming back... Done. Paid is paid. It goes on the beacons when you've done something worth singing about.",
+      "choices": [
+        {"id": "love", "text": "That's terrible. I love it.", "next": null, "effects": [{"type": "pay", "amount": 250}, {"type": "flag", "key": "rill.jingle-bought"}], "requires": [{"type": "credits", "amount": 250}]},
+        {"id": "fix", "text": "Does it have to say 'never coming back'?", "next": "fix", "effects": [{"type": "pay", "amount": 250}, {"type": "flag", "key": "rill.jingle-bought"}], "requires": [{"type": "credits", "amount": 250}]}
+      ]
+    },
+    "fix": {
+      "speaker": "Rill",
+      "expression": "unimpressed",
+      "text": "Yes. That's the hook. Nobody remembers a jingle about coming home safely. Everybody remembers one about not.",
+      "choices": [
+        {"id": "bye", "text": "Fair.", "next": null, "effects": []}
       ]
     },
     "again": {
       "speaker": "Rill",
       "expression": "unimpressed",
-      "text": "Still not famous. Seventeen is holding the tune, if you were wondering. Nobody ever wonders.",
+      "text": "Back again. Still not famous. The beacons are in tune, the bands are on time, and the comet is still a comet. What do you want?",
       "choices": [
-        { "id": "beacons", "text": "How do the beacons work again?", "next": "beacons", "effects": [] },
-        { "id": "bye", "text": "I was wondering.", "next": null, "effects": [] }
+        {"id": "beacons", "text": "Tell me about the beacons.", "next": "beacons", "effects": []},
+        {"id": "bands", "text": "The bands again?", "next": "bands", "effects": []},
+        {"id": "jingle", "text": "About that jingle.", "next": "jingle", "effects": []},
+        {"id": "bye", "text": "Nothing. Hello.", "next": null, "effects": []}
+      ]
+    },
+    "again-paid": {
+      "speaker": "Rill",
+      "text": "Your jingle's in the beacons. It plays when you've done something worth playing it for. Don't ask me when; you'll hear it.",
+      "choices": [
+        {"id": "beacons", "text": "Tell me about the beacons.", "next": "beacons", "effects": []},
+        {"id": "bands", "text": "The bands again?", "next": "bands", "effects": []},
+        {"id": "bye", "text": "I'll listen.", "next": null, "effects": []}
       ]
     }
   }

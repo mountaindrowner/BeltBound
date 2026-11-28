@@ -1,0 +1,37 @@
+{
+  "id": "dialogue.auntie-ool.route-call",
+  "start": "call",
+  "nodes": {
+    "call": {
+      "speaker": "Auntie Ool",
+      "text": "...Four hundred and twelve. ...You launched. I felt the Watch's books open, like a window. ...Here is your route, dear. It is true.",
+      "choices": [
+        {"id": "go", "text": "Go on, Auntie.", "next": "route", "effects": []}
+      ]
+    },
+    "route": {
+      "speaker": "Auntie Ool",
+      "text": "...The Tail Field: its ice falls from the north in walls, with two columns of clear water, one a little east of the middle and one seven hundred west of it. The crosswind blows along the Sweep, the open water across the tail, and passes it by. In the Deep Core the shards come up from the south-west; one channel runs through the heart. ...Wear a scarf. Comets can smell fear.",
+      "choices": [
+        {"id": "advice", "text": "And the advice?", "next": "advice", "effects": []},
+        {"id": "ok", "text": "Thank you, Auntie.", "next": null, "effects": []}
+      ]
+    },
+    "advice": {
+      "speaker": "Auntie Ool",
+      "expression": "pleased",
+      "text": "...Never haul hungry. Never trust a comet that is quiet. Never sell ice to an Ool; we only want to look at it. ...One of those is wrong. Possibly two.",
+      "choices": [
+        {"id": "which", "text": "Which ones?", "next": "which", "effects": []},
+        {"id": "ok", "text": "I'll remember.", "next": null, "effects": []}
+      ]
+    },
+    "which": {
+      "speaker": "Auntie Ool",
+      "text": "...The ones you will remember, dear.",
+      "choices": [
+        {"id": "ok", "text": "Of course, Auntie.", "next": null, "effects": []}
+      ]
+    }
+  }
+}

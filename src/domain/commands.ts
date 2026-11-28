@@ -657,7 +657,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         combat: { hull: target.hull, shield: targetStats.shieldMax * 1000, lastHitTick: state.tick, firing: false },
         mining: { active: false, accumulator: 0 },
       };
-      return done(next, { type: 'ShipSwitched', from: state.activeShipId, to: target.id, hull: target.hullId });
+      // Taking a ship out of your own yard (or an allied yard's contract) sets `did.fly-made` (5.3: keep the first hull).
+      return done(state.flags[`made.${target.id}`] === true ? setFlag(next, 'did.fly-made') : next, { type: 'ShipSwitched', from: state.activeShipId, to: target.id, hull: target.hullId });
     }
 
     case 'SellShip': {
@@ -671,8 +672,10 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const credits = brokerOffer(content, station.brokerPercent, ship.hullId, ship.hull);
       if (state.credits + credits > MAX_CREDITS) return fail('credit-cap', 'credit balance limit reached');
       // Its modules come off first and go to your locker; the broker buys the bare hull.
+      // A ship out of your own yard (or an allied yard's contract) sets `did.sell-made` (5.3: sell the first hull or keep it).
+      const sold: GameState = { ...state, credits: state.credits + credits, hangar: state.hangar.filter((sh) => sh.id !== ship.id) };
       return done(
-        { ...state, credits: state.credits + credits, hangar: state.hangar.filter((sh) => sh.id !== ship.id) },
+        state.flags[`made.${ship.id}`] === true ? setFlag(sold, 'did.sell-made') : sold,
         { type: 'ShipSold', ship: ship.id, hull: ship.hullId, credits, modulesReturned: Object.keys(ship.fit).length },
       );
     }

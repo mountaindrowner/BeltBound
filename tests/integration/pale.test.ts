@@ -386,10 +386,11 @@ describe('people Pale is waiting for (chapter 5 casts them)', () => {
           talk = must(content, talk, { type: 'ResolveChoice', dialogue: d.id, node: talk.dialogue.node, choice: pick.id });
         }
         expect(talk.dialogue).toBeNull();
-        // Placeholder conversations change nothing but a "met" flag: chapter 5 writes what they offer.
+        // Chapter 5 wrote their real conversations (tested in chapter5.test.ts). A walk of free choices never costs
+        // credits or goods (whatever is priced asks first); standing can only rise (Auntie Ool likes a patient pilot).
         expect(talk.credits).toBe(called.credits);
         expect(talk.cargo).toEqual(called.cargo);
-        expect(talk.reputation).toEqual(called.reputation);
+        for (const [f, v] of Object.entries(talk.reputation)) expect(v, f).toBeGreaterThanOrEqual(called.reputation[f] ?? 0);
         assertInvariants(content, talk);
       }
       for (const n of Object.values(d.nodes)) for (const ch of n.choices) if (ch.next !== null) expect(d.nodes[ch.next], `${d.id} ${ch.id}`).toBeDefined();

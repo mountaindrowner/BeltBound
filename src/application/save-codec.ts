@@ -3,7 +3,7 @@ import { MAX_CLAIM_SLOTS, type Content } from '../domain/content-types.ts';
 import { burnTicks, storageCapacity, storageUsed } from '../domain/colony.ts';
 import { routeBlocker } from '../domain/trade-dock.ts';
 import { SIM_HZ } from '../domain/clock.ts';
-import { cargoUsed, fail, ok, type GameState, type Result } from '../domain/state.ts';
+import { cargoUsed, fail, NO_INDUSTRY, ok, type GameState, type Result } from '../domain/state.ts';
 import { evaluateFit } from '../domain/stats.ts';
 import { MAX_ACCEPTED } from '../domain/contracts.ts';
 import { lessonsAlreadyLearned } from '../domain/tutorial.ts';
@@ -449,7 +449,8 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   const tutorial = { ...v13.tutorial, lessons: [], replay: null };
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 18, colonies, tutorial });
+  // (The chapter 5 lessons read expeditions and the industry state, which v13 saves never had.)
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 18, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 

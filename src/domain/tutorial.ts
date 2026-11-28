@@ -5,6 +5,8 @@ import { isBeaten } from './encounters.ts';
 import { deepScanBlocker } from './scanner.ts';
 import { cargoUsed, type GameEvent, type GameState, type TutorialState } from './state.ts';
 import { presentLandmarks } from './world.ts';
+import { bandsIn, bandStatus } from './bands.ts';
+import { launchesFrom } from './expeditions.ts';
 
 /**
  * Onboarding and lessons (masterplan §06.3). The five-minute onboarding is a step pointer moved only
@@ -221,6 +223,21 @@ export function lessonCondition(content: Content, state: GameState, condition: L
       return state.colonies.some((c) => c.buildings.some((b) => b.route !== null)) || happened((e) => e.type === 'RouteSet' && e.order !== null);
     case 'has-fusion':
       return state.colonies.some((c) => c.buildings.some((b) => content.buildings.get(b.def)!.fuel !== null));
+    // Chapter 5: the expedition manifest, moving hazard bands, escrowed escorts and the shipyard.
+    case 'expedition-offered':
+      return state.expeditions.some((e) => e.status === 'offered' && launchesFrom(content.expeditions.get(e.id)!, state.dockedAt));
+    case 'expedition-launched':
+      return state.expeditions.some((e) => e.launchedTick !== null) || happened((e) => e.type === 'ExpeditionLaunched');
+    case 'band-incoming':
+      return flying && bandsIn(content, state.sectorId).some((b) => bandStatus(b, sector, state.tick).phase !== 'idle');
+    case 'escort-offered':
+      return state.expeditions.some((e) => e.status !== 'complete' && e.escort === null && content.expeditions.get(e.id)!.escorts.length > 0 && launchesFrom(content.expeditions.get(e.id)!, state.dockedAt));
+    case 'escort-hired':
+      return anyFlag(state, 'escort.hired.') || happened((e) => e.type === 'EscortHired');
+    case 'has-shipyard':
+      return state.colonies.some((c) => c.buildings.some((b) => content.buildings.get(b.def)!.shipyard !== null));
+    case 'hull-queued':
+      return state.industry.built + state.industry.restored > 0 || state.colonies.some((c) => c.buildings.some((b) => (b.yard?.jobs.length ?? 0) > 0)) || happened((e) => e.type === 'YardQueued');
   }
 }
 

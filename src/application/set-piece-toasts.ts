@@ -121,6 +121,11 @@ export function setPieceToast(content: Content, state: GameState, e: GameEvent):
       const hull = content.hulls.get(e.hull)?.name ?? 'A hull';
       return { text: e.kind === 'build' ? `${hull} finished: it waits in the hangar at your station.` : `${hull} restored: whole again in the hangar.`, ms: 5000 };
     }
+    case 'HullContracted': {
+      const hull = content.hulls.get(e.hull)?.name ?? 'A hull';
+      const station = [...content.sectors.values()].flatMap((x) => x.stations).find((x) => x.id === e.station)?.name ?? 'the station';
+      return { text: `${hull} built under contract: it waits in the hangar at ${station}.`, ms: 5000 };
+    }
     case 'FleetBought': {
       const ship = state.hangar.find((sh) => sh.id === e.ship);
       return { text: `${ship?.name ?? 'Your ship'} bought ${e.units} ${goodsName(content, e.resource)} for ${e.credits.toLocaleString('en-US')} Cr`, ms: 3000 };

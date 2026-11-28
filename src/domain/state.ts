@@ -744,6 +744,8 @@ export type GameEvent =
   | { readonly type: 'YardCancelled'; readonly site: string; readonly building: string; readonly job: string }
   /** A shipyard finished a hull and parked it (`ship`) at `station`. */
   | { readonly type: 'HullManufactured'; readonly site: string; readonly job: string; readonly kind: 'build' | 'restore'; readonly hull: string; readonly ship: string; readonly station: string }
+  /** A hull built under contract at an allied yard (the `contractHull` effect): parked at `station`, the fee paid, any voucher spent. */
+  | { readonly type: 'HullContracted'; readonly plan: string; readonly hull: string; readonly ship: string; readonly station: string; readonly credits: number; readonly voucher: string | null }
   | { readonly type: 'VoucherGranted'; readonly voucher: string }
   | { readonly type: 'BlueprintLearned'; readonly plan: string };
 
