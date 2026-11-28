@@ -13,5 +13,5 @@ Masterplan budgets at 60 fps: simulation ≤ 4 ms, rendering ≤ 9 ms, other/UI 
 
 | Scene | Frames | Frame interval ms p50 / p95 / p99 / max | Simulation ms p95 / p99 / max | Scene update ms p95 / p99 / max | Draw ms p95 / p99 / max | JS heap | Cold load |
 |---|---|---|---|---|---|---|---|
-| Shale Belt, centre of The Shale (40 rocks in 700 units, the densest field) | 502 | 16.7 / 16.7 / 16.7 / 16.7 | 0.2 / 0.3 / 0.8 | 1.1 / 1.5 / 2.0 | 0.4 / 0.4 / 0.7 | 26 MB | 0.6 s |
-| Ember Ring, the Ember Seam between two heat vents | 502 | 16.7 / 16.7 / 16.7 / 16.7 | 0.2 / 0.4 / 3.0 | 1.3 / 1.8 / 3.2 | 0.6 / 0.9 / 1.0 | 30 MB | 0.7 s |
+| Shale Belt, centre of The Shale (40 rocks in 700 units, the densest field) | 503 | 16.7 / 16.7 / 16.7 / 16.7 | 0.2 / 0.2 / 0.4 | 1.2 / 1.7 / 3.0 | 0.4 / 0.8 / 1.1 | 28 MB | 0.7 s |
+| Ember Ring, the Ember Seam between two heat vents | 498 | 16.7 / 18.3 / 18.3 / 20.0 | 0.2 / 0.3 / 2.9 | 1.6 / 2.7 / 4.0 | 0.5 / 0.8 / 1.6 | 32 MB | 0.8 s |
