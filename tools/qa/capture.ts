@@ -102,7 +102,11 @@ class Player {
   /** A quick still touch on the play surface, as a finger tap. */
   async tapWorld(wx: number, wy: number): Promise<void> {
     const p = await this.screenOf(wx, wy);
-    check(p.x > 0 && p.y > 30 && p.x < VIEW.width && p.y < VIEW.height, `tap target off screen at ${Math.round(p.x)},${Math.round(p.y)}`);
+    if (!(p.x > 0 && p.y > 30 && p.x < VIEW.width && p.y < VIEW.height)) {
+      const s = await this.state();
+      const caller = (new Error().stack ?? '').split('\n')[2]?.trim() ?? '';
+      check(false, `tap target ${wx},${wy} off screen at ${Math.round(p.x)},${Math.round(p.y)} (ship at ${Math.round(s.ship.x)},${Math.round(s.ship.y)}; ${caller})`);
+    }
     const id = this.nextId++;
     await this.touch('touchStart', [{ ...p, id }]);
     await this.page.waitForTimeout(60);
