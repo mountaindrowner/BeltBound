@@ -13,7 +13,7 @@ import { arrivalAt, enterSector, presentLandmarks, visibleContacts } from './wor
 import { applyEffects, choiceBlocker, openingNode, stepMissions } from './missions.ts';
 import { cargoUsed, fail, isQuantity, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result } from './state.ts';
 import { evaluateFit, shipStats } from './stats.ts';
-import { advanceTutorial, lastTutorialStep } from './tutorial.ts';
+import { advanceTutorial, firstReplayStep, isLearned, lastTutorialStep, replayBlocker } from './tutorial.ts';
 
 export type Command =
   | { readonly id: string; readonly type: 'SelectTarget'; readonly target: string | null }
@@ -30,6 +30,11 @@ export type Command =
   | { readonly id: string; readonly type: 'Talk'; readonly contact: string }
   | { readonly id: string; readonly type: 'ResolveChoice'; readonly dialogue: string; readonly node: string; readonly choice: string }
   | { readonly id: string; readonly type: 'SkipTutorial' }
+  /** Put a just-in-time lesson away ("Got it", or the player did what it pointed at): never offered again. Idempotent. */
+  | { readonly id: string; readonly type: 'DismissLesson'; readonly lesson: string }
+  /** Coach the onboarding's actions again. Coaching only: nothing is granted, reset or repeated. */
+  | { readonly id: string; readonly type: 'ReplayTutorial' }
+  | { readonly id: string; readonly type: 'EndTutorialReplay' }
   | { readonly id: string; readonly type: 'Claim'; readonly site: string }
   | { readonly id: string; readonly type: 'Build'; readonly def: string; readonly socket: number }
   | { readonly id: string; readonly type: 'SetRecipe'; readonly building: string; readonly recipe: string | null }
@@ -789,7 +794,25 @@ function execute(content: Content, state: GameState, command: Command): Exec {
     case 'SkipTutorial': {
       const last = lastTutorialStep(content);
       if (state.tutorial.step >= last) return done(state);
-      return done({ ...state, tutorial: { step: last, skipped: true } }, { type: 'TutorialAdvanced', step: last });
+      return done({ ...state, tutorial: { ...state.tutorial, step: last, skipped: true } }, { type: 'TutorialAdvanced', step: last });
+    }
+
+    case 'DismissLesson': {
+      if (typeof command.lesson !== 'string' || !content.lessons.some((l) => l.id === command.lesson)) return fail('unknown-lesson', `no lesson ${String(command.lesson)}`);
+      if (isLearned(state, command.lesson)) return done(state);
+      return done({ ...state, tutorial: { ...state.tutorial, lessons: [...state.tutorial.lessons, command.lesson] } }, { type: 'LessonLearned', lesson: command.lesson, dismissed: true });
+    }
+
+    case 'ReplayTutorial': {
+      const blocker = replayBlocker(content, state);
+      if (blocker !== null) return fail('cannot-replay', blocker);
+      const step = firstReplayStep(content)!;
+      return done({ ...state, tutorial: { ...state.tutorial, replay: step } }, { type: 'TutorialReplayed', step, finished: false });
+    }
+
+    case 'EndTutorialReplay': {
+      if (state.tutorial.replay === null) return done(state);
+      return done({ ...state, tutorial: { ...state.tutorial, replay: null } }, { type: 'TutorialReplayed', step: null, finished: false });
     }
   }
 }

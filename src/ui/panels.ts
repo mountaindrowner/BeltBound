@@ -1,4 +1,6 @@
 import type { Game } from '../application/game.ts';
+import { selectLessonLog, type CoachContext } from '../application/coach.ts';
+import { replayBlocker } from '../domain/tutorial.ts';
 import { selectCodex, selectColony, selectContracts, selectDialogue, selectHangar, selectJournal, selectStandings, selectSupplies, selectTrade, selectTransmissionLog, selectTransmissionReplay, selectWorkshop, type AdviceTarget, type ColonyFlowView, type ContractView, type FleetShipView } from '../application/selectors.ts';
 import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
 import { courseWaypoint, selectReachMap, selectSectorMap, selectSystemMap, type Course } from '../application/navigation.ts';
@@ -27,6 +29,9 @@ export interface MenuActions {
   readonly toggleReducedMotion: () => void;
   readonly isMirrored: () => boolean;
   readonly toggleMirror: () => void;
+  /** Hints (a device setting): PIP's coaching and lessons; off keeps the plain objective strip. */
+  readonly hints: () => boolean;
+  readonly toggleHints: () => void;
   readonly newGame: () => void;
   /** Back to the title screen (saves first); null where there is no title (automated runs). */
   readonly toTitle: (() => void) | null;
@@ -42,7 +47,7 @@ const maker = (id: string): string => id.split('-').map((w) => w.charAt(0).toUpp
 
 type MapTab = 'sector' | 'system' | 'reach';
 type StationTab = 'trade' | 'workshop' | 'hangar' | 'contracts';
-type Open = { kind: 'map'; tab: MapTab; sector: string; selected: string | null } | { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: StationTab } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean; standing?: boolean; codex?: boolean; sound?: boolean; journal?: boolean; transmission?: string };
+type Open = { kind: 'map'; tab: MapTab; sector: string; selected: string | null } | { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: StationTab } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean; standing?: boolean; codex?: boolean; sound?: boolean; journal?: boolean; transmission?: string; lessons?: boolean };
 
 /**
  * Modal DOM panels. Every button dispatches a real command through the Game
@@ -93,6 +98,14 @@ export class Panels {
     return this.open.kind;
   }
 
+  /** What is on screen, for PIP's coaching: which panel, which station tab, which menu page. */
+  get coachContext(): Pick<CoachContext, 'panel' | 'stationTab' | 'menuPage'> {
+    const o = this.open;
+    if (o.kind === 'station') return { panel: 'station', stationTab: o.tab, menuPage: null };
+    if (o.kind === 'menu') return { panel: 'menu', stationTab: null, menuPage: o.journal && !o.lessons && o.transmission === undefined ? 'journal' : o.standing ? 'standing' : o.journal || o.codex || o.sound || o.lessons || o.confirmNew ? 'other' : 'main' };
+    return { panel: o.kind, stationTab: null, menuPage: null };
+  }
+
   /** Make the visible panel match game state (docked -> station, talking -> dialogue). */
   sync(): void {
     const state = this.game.state;
@@ -139,6 +152,11 @@ export class Panels {
       this.sync();
       return true;
     }
+    if (this.open.kind === 'menu' && this.open.journal && this.open.lessons) {
+      this.open = { kind: 'menu', confirmNew: false, journal: true };
+      this.render();
+      return true;
+    }
     if (this.open.kind === 'menu' && this.open.journal && this.open.transmission !== undefined) {
       // A replayed transmission is a page of the journal: back returns to the journal.
       this.showTransmission(null);
@@ -167,7 +185,7 @@ export class Panels {
     document.body.dataset['panel'] = this.open.kind;
     if (this.open.kind === 'station') this.root.append(this.station(this.open.tab));
     else if (this.open.kind === 'dialogue') this.root.append(this.dialogue());
-    else if (this.open.kind === 'menu') this.root.append(this.open.journal ? (this.open.transmission !== undefined ? this.transmissionSheet(this.open.transmission) : this.journalSheet()) : this.open.standing ? this.standingSheet() : this.open.codex ? this.codexSheet() : this.open.sound ? this.soundSheet() : this.menuSheet(this.open.confirmNew));
+    else if (this.open.kind === 'menu') this.root.append(this.open.journal ? (this.open.lessons ? this.lessonsSheet() : this.open.transmission !== undefined ? this.transmissionSheet(this.open.transmission) : this.journalSheet()) : this.open.standing ? this.standingSheet() : this.open.codex ? this.codexSheet() : this.open.sound ? this.soundSheet() : this.menuSheet(this.open.confirmNew));
     else if (this.open.kind === 'colony') this.root.append(this.colony());
     else if (this.open.kind === 'map') this.root.append(this.map(this.open));
     const body = this.root.querySelector('.body');
@@ -809,7 +827,8 @@ export class Panels {
       h('button', { type: 'button', id: 'btn-resume', class: 'primary', click: () => this.back() }, 'Resume'),
       h('button', { type: 'button', id: 'btn-journal', click: () => { this.open = { kind: 'menu', confirmNew: false, journal: true }; this.render(); } }, `Journal${Object.keys(game.state.missions.active).length > 0 ? ` (${Object.keys(game.state.missions.active).length})` : ''}`),
       h('button', { type: 'button', 'aria-pressed': String(menu.isMirrored()), click: () => { menu.toggleMirror(); this.render(); } }, `Controls: stick on the ${menu.isMirrored() ? 'right' : 'left'}`),
-      h('button', { type: 'button', id: 'btn-skip-tutorial', disabled: tutorialDone, click: () => { this.run(game.dispatch({ type: 'SkipTutorial' })); this.openMenu(); } }, tutorialDone ? 'Tutorial finished' : 'Skip tutorial'),
+      tutorialDone ? this.replayButton() : h('button', { type: 'button', id: 'btn-skip-tutorial', click: () => { this.run(game.dispatch({ type: 'SkipTutorial' })); this.openMenu(); } }, 'Skip tutorial'),
+      h('button', { type: 'button', id: 'btn-hints', 'aria-pressed': String(menu.hints()), click: () => { menu.toggleHints(); this.render(); } }, menu.hints() ? 'Hints: on (PIP points the way)' : 'Hints: off'),
     );
     if (confirmNew) {
       body.append(h('p', { class: 'note warn' }, 'Start over? Your current save will be replaced.'), h('button', { type: 'button', id: 'btn-new-game-confirm', click: () => { menu.newGame(); this.open = { kind: 'none' }; this.menu.onClose(); this.sync(); } }, 'Yes, start a new game'), h('button', { type: 'button', click: () => this.openMenu() }, 'Keep playing'));
@@ -827,6 +846,53 @@ export class Panels {
     if (menu.toTitle) body.append(h('button', { type: 'button', id: 'btn-title', click: () => { this.open = { kind: 'none' }; this.menu.onClose(); this.sync(); menu.toTitle?.(); } }, 'Title screen'));
     body.append(h('p', { class: 'note', id: 'save-status' }, menu.saveStatus()));
     return h('section', { class: 'sheet', 'aria-label': 'Menu' }, h('header', {}, h('h2', {}, 'Paused')), body);
+  }
+
+  /** Replay the onboarding's coaching (nothing is reset or granted), or end a replay in progress. */
+  private replayButton(): HTMLElement {
+    const { game } = this;
+    if (game.state.tutorial.replay !== null) {
+      return h('button', { type: 'button', id: 'btn-replay-tutorial', click: () => { this.run(game.dispatch({ type: 'EndTutorialReplay' })); this.render(); } }, 'End tutorial replay');
+    }
+    const blocker = replayBlocker(game.content, game.state);
+    return h(
+      'button',
+      { type: 'button', id: 'btn-replay-tutorial', disabled: blocker !== null, title: blocker ?? '', click: () => {
+        const r = game.dispatch({ type: 'ReplayTutorial' });
+        if (!r.ok) {
+          this.run(r);
+          return;
+        }
+        // The replay happens in flight: close the menu.
+        this.open = { kind: 'none' };
+        this.menu.onClose();
+        this.sync();
+      } },
+      blocker === null ? 'Replay tutorial (progress kept)' : `Replay tutorial · ${blocker}`,
+    );
+  }
+
+  /** Every lesson learned so far, to read again, and the onboarding's basics (masterplan §06.1 Journal: hints). */
+  private lessonsSheet(): HTMLElement {
+    const { game, menu } = this;
+    const view = selectLessonLog(game.content, game.state, menu.isMirrored());
+    const item = (id: string, text: string, detail: string | null): HTMLElement =>
+      detail === null
+        ? h('div', { class: 'row lesson', 'data-lesson': id }, h('div', { class: 'grow' }, text))
+        : h('details', { class: 'lesson', 'data-lesson': id }, h('summary', {}, text), h('p', { class: 'note' }, detail));
+    const body = h('div', { class: 'body' });
+    body.append(h('div', { class: 'role-head' }, 'THE BASICS'));
+    const basics = h('div', { class: 'offers' });
+    for (const b of view.basics) basics.append(item(`basics.${b.id}`, b.text, b.detail));
+    body.append(basics);
+    if (view.onboardingDone) body.append(h('div', { class: 'row' }, h('div', { class: 'grow sub' }, view.replaying ? 'A replay is running: PIP is coaching the basics again.' : 'PIP can coach the basics again; nothing you have is reset.'), this.replayButton()));
+    body.append(h('div', { class: 'role-head' }, `LEARNED (${view.learned.length})`));
+    const learned = h('div', { class: 'offers' });
+    if (view.learned.length === 0) learned.append(h('p', { class: 'note' }, 'Nothing yet. PIP explains one new thing at a time, the first time it matters.'));
+    for (const l of view.learned) learned.append(item(l.id, l.text, l.detail));
+    body.append(learned);
+    if (view.ahead > 0) body.append(h('p', { class: 'note' }, `${view.ahead} more come up as you play${menu.hints() ? '' : ' (hints are off: turn them on in the menu)'}.`));
+    return h('section', { class: 'sheet', 'aria-label': 'Lessons' }, h('header', {}, h('h2', {}, 'Lessons'), h('button', { type: 'button', id: 'btn-lessons-back', click: () => this.back() }, 'Back')), body);
   }
 
   /** The journal (masterplan §06.1): pin the next objective; what each job pays; what is done. */
@@ -881,6 +947,8 @@ export class Panels {
       }
       body.append(h('div', { class: 'role-head' }, 'TRANSMISSIONS'), log);
     }
+    const learnedCount = game.state.tutorial.lessons.length;
+    body.append(h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, 'LESSONS'), h('div', { class: 'sub' }, `PIP's tips, to read again${learnedCount > 0 ? ` (${learnedCount} learned)` : ''}.`)), h('button', { type: 'button', id: 'btn-lessons', click: () => { this.open = { kind: 'menu', confirmNew: false, journal: true, lessons: true }; this.render(); } }, 'Lessons…')));
     return h('section', { class: 'sheet', 'aria-label': 'Journal' }, h('header', {}, h('h2', {}, 'Journal'), h('button', { type: 'button', id: 'btn-journal-back', click: () => this.openMenu() }, 'Back')), body);
   }
 

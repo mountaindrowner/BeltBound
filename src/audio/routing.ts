@@ -31,7 +31,10 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'DialogueOpened': return e.dialogue.startsWith('dialogue.brrk.') ? 'alien.klykk' : e.dialogue.startsWith('dialogue.pip.') ? 'comms.pip' : 'comms.open';
     case 'ChoiceResolved': return 'ui.select';
     case 'DialogueClosed': return null;
-    case 'TutorialAdvanced': return 'ui.select';
+    // PIP chirps when a coached step is done; a lesson put away by hand is silent (the button already clicked).
+    case 'TutorialAdvanced': return 'comms.pip';
+    case 'LessonLearned': return e.dismissed ? null : 'comms.pip';
+    case 'TutorialReplayed': return e.step === null && !e.finished ? null : 'comms.pip';
     case 'TargetChanged': return e.target === null ? null : 'ui.select';
     case 'Claimed': return 'industry.claim';
     case 'Built': return 'industry.built';

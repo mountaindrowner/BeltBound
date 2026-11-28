@@ -5,6 +5,7 @@ import { SIM_HZ } from '../domain/clock.ts';
 import { cargoUsed, fail, ok, type GameState, type Result } from '../domain/state.ts';
 import { evaluateFit } from '../domain/stats.ts';
 import { MAX_ACCEPTED } from '../domain/contracts.ts';
+import { lessonsAlreadyLearned } from '../domain/tutorial.ts';
 
 /**
  * 1 = M1 first loop. 2 = adds `colony`. 3 = adds drones and `wallClockMs` (offline production).
@@ -14,9 +15,10 @@ import { MAX_ACCEPTED } from '../domain/contracts.ts';
  * 10 = adds remote `job`s on parked ships. 11 = adds the `lexicon` and jobs completed per station.
  * 12 = adds `missions`, `comms` (waiting transmissions) and `supplies` (the ship's locker).
  * 13 = adds `marketMemory` (prices last seen per station), scripted encounters, and boss phases on enemies.
+ * 14 = adds the lessons learned (`tutorial.lessons`) and the coaching replay (`tutorial.replay`).
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 13;
+export const SAVE_SCHEMA_VERSION = 14;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -184,11 +186,17 @@ const stateV12Shape = {
 const stateV12Schema = z.strictObject(stateV12Shape);
 const enemyV13Schema = z.strictObject({ ...enemyV7Schema.shape, phase: z.number().int().min(0).max(8), regroupUntilTick: q, encounter: z.string().nullable() });
 const scriptedSchema = z.strictObject({ id: z.string(), enemy: z.string(), sector: z.string(), x: finite, y: finite, radius: z.number().int().min(1).max(5000), hullPermille: z.number().int().min(1).max(1000), phase: z.number().int().min(0).max(8) });
-const stateSchema = z.strictObject({
+const stateV13Shape = {
   ...stateV12Shape,
   schemaVersion: z.literal(13),
   encounter: z.strictObject({ enemy: enemyV13Schema.nullable(), nextSpawnTick: q.nullable(), defeated: q, nextEnemy: q, scripted: z.array(scriptedSchema).max(16) }),
   marketMemory: z.record(z.string(), z.strictObject({ tick: q, stock: z.record(z.string(), q) })),
+};
+const stateV13Schema = z.strictObject(stateV13Shape);
+const stateSchema = z.strictObject({
+  ...stateV13Shape,
+  schemaVersion: z.literal(14),
+  tutorial: z.strictObject({ step: q, skipped: z.boolean(), lessons: z.array(z.string()).max(64), replay: q.nullable() }),
 });
 
 /**
@@ -294,7 +302,7 @@ function migrateV11toV12(v11: z.infer<typeof stateV11Schema>): z.infer<typeof st
   };
 }
 
-function migrateV12toV13(v12: z.infer<typeof stateV12Schema>): z.infer<typeof stateSchema> {
+function migrateV12toV13(v12: z.infer<typeof stateV12Schema>): z.infer<typeof stateV13Schema> {
   // v13 adds market memory, scripted encounters and boss phases. Nothing has been remembered yet: a save
   // made while docked remembers that station now (it is on screen); everything else from the next dock.
   // A raider in the middle of a fight stays exactly where it was, as an ordinary raid at phase 0.
@@ -304,7 +312,16 @@ function migrateV12toV13(v12: z.infer<typeof stateV12Schema>): z.infer<typeof st
   return { ...v12, schemaVersion: 13, encounter: { ...v12.encounter, enemy, scripted: [] }, marketMemory };
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateSchema } as const;
+function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content): z.infer<typeof stateSchema> {
+  // v14 adds lessons. A lesson whose concept the save has clearly used already is learned (a colony
+  // means the claim, a fight means the raider lesson, a call answered means COMMS), so an old pilot is
+  // not taught what they know; the rest come up when they first matter. No replay is running.
+  const tutorial = { ...v13.tutorial, lessons: [], replay: null };
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 14, tutorial });
+  return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
+}
+
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -321,6 +338,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 10: return migrateV10toV11(s as z.infer<typeof stateV10Schema>);
     case 11: return migrateV11toV12(s as z.infer<typeof stateV11Schema>);
     case 12: return migrateV12toV13(s as z.infer<typeof stateV12Schema>);
+    case 13: return migrateV13toV14(s as z.infer<typeof stateV13Schema>, content);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -351,8 +369,11 @@ function withNewContent(content: Content, state: GameState): GameState {
   for (const id of state.missions.completed) {
     for (const e of content.missions.get(id)?.rewards ?? []) if (e.type === 'flag' && flags[e.key] !== true) flags = { ...flags, [e.key]: true };
   }
-  if (markets === state.markets && flags === state.flags && memory === state.marketMemory) return state;
-  return { ...state, markets, flags, marketMemory: memory };
+  // A lesson this build no longer has is forgotten (it could only ever stop a hint from repeating).
+  const known = state.tutorial.lessons.filter((l) => content.lessons.some((x) => x.id === l));
+  const tutorial = known.length === state.tutorial.lessons.length ? state.tutorial : { ...state.tutorial, lessons: known };
+  if (markets === state.markets && flags === state.flags && memory === state.marketMemory && tutorial === state.tutorial) return state;
+  return { ...state, markets, flags, marketMemory: memory, tutorial };
 }
 
 export interface DecodedSave {
@@ -524,6 +545,10 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
   const contractIds = [...state.contracts.accepted, ...Object.values(state.contracts.boards).flatMap((b) => b.offers)].map((c) => c.id);
   if (new Set(contractIds).size !== contractIds.length) return fail('invalid', 'duplicate contract ids');
   if (state.tutorial.step >= content.tutorialSteps.length) return fail('invalid', 'tutorial step out of range');
+  if (new Set(state.tutorial.lessons).size !== state.tutorial.lessons.length) return fail('invalid', 'a lesson is learned twice');
+  // Lessons removed from a later build are dropped rather than refusing the save (they only stop a hint repeating).
+  const replay = state.tutorial.replay;
+  if (replay !== null && (replay >= content.tutorialSteps.length || state.tutorial.step < content.tutorialSteps.length - 1)) return fail('invalid', 'tutorial replay is inconsistent');
   for (const [id, progress] of Object.entries(state.missions.active)) {
     const def = content.missions.get(id);
     if (!def) return fail('unknown-content', `save references unknown mission ${id}`);

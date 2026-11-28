@@ -20,6 +20,8 @@ import { FlightScene } from '../render/flight-scene.ts';
 import { fitView } from '../render/pixel-math.ts';
 import { el } from '../ui/dom.ts';
 import { Hud } from '../ui/hud.ts';
+import { Coach, pipPortrait } from '../ui/coach.ts';
+import { selectCoach, type CoachCard } from '../application/coach.ts';
 import { Panels, type SoundSettings } from '../ui/panels.ts';
 import type { TitleSettings } from '../ui/title.ts';
 import { AudioDirector } from './audio-director.ts';
@@ -33,6 +35,7 @@ const MIRROR_KEY = 'beltborn.settings.mirror-controls';
 const SOUND_KEY = 'beltborn.settings.sound';
 const MOTION_KEY = 'beltborn.settings.reduce-motion';
 const TEXT_KEY = 'beltborn.settings.text-size';
+const HINTS_KEY = 'beltborn.settings.hints';
 const TEXT_SIZES = [
   { id: 'normal', label: 'Normal', scale: 1 },
   { id: 'large', label: 'Large', scale: 1.15 },
@@ -116,6 +119,14 @@ async function boot(): Promise<void> {
   let sound = loadSoundSettings();
   let reducedMotion = loadReducedMotion();
   let textSize = loadTextSize();
+  // Hints are on unless the player turned them off on this device.
+  let hints = ((): boolean => {
+    try {
+      return localStorage.getItem(HINTS_KEY) !== '0';
+    } catch {
+      return true;
+    }
+  })();
   const applyTextSize = (): void => document.documentElement.style.setProperty('--text-scale', String(TEXT_SIZES[textSize]!.scale));
   applyTextSize();
   document.body.classList.toggle('reduce-motion', reducedMotion);
@@ -306,6 +317,15 @@ async function boot(): Promise<void> {
     game,
     {
       ...panelsSettings,
+      hints: () => hints,
+      toggleHints: () => {
+        hints = !hints;
+        try {
+          localStorage.setItem(HINTS_KEY, hints ? '1' : '0');
+        } catch {
+          // session only
+        }
+      },
       newGame: () => startNewGame(),
       toTitle: front
         ? () => {
@@ -342,6 +362,10 @@ async function boot(): Promise<void> {
 
   const reasons: Record<string, string> = { 'cargo-full': 'Cargo full: sell at a station', 'out-of-range': 'Out of range — mining stopped', depleted: 'Rock mined out', 'no-tool': 'No mining tool fitted' };
   game.subscribe((events, state) => audio.onEvents(events, state));
+  game.subscribe((events) => {
+    coach.onEvents(events, performance.now());
+    for (const e of events) if (e.type === 'TutorialReplayed' && e.finished) hud.showToast('That is the basics again. Lessons in the journal have the rest.', 3500);
+  });
   game.onRejected(() => audio.onRejected());
   game.subscribe((events) => {
     let panelChange = false;
@@ -541,6 +565,12 @@ async function boot(): Promise<void> {
       document.body.dataset['sector'] = game.state.sectorId;
       if (liveCounter % 6 === 0 && !panels.isOpen) drawSector(minimap, selectSectorMap(content, game.state), { compact: true, waypoint: wp, selected: game.state.target });
       hud.update(selectHud(content, game.state), selectTarget(content, game.state), input.stick, input.braking);
+      // PIP's coaching: which cards could show is re-read a few times a second; the highlight follows every frame.
+      if (liveCounter % 3 === 0 || coachRevision !== game.state.revision) {
+        coachRevision = game.state.revision;
+        coachCards = selectCoach(content, game.state, { ...panels.coachContext, mirrored, hints });
+      }
+      coach.update(coachCards, panels.isOpen, performance.now());
       document.body.dataset['tutorial'] = content.tutorialSteps[game.state.tutorial.step]!.id;
       if (!saving && game.state.tick - lastSavedTick >= AUTOSAVE_TICKS) save();
     },
@@ -559,6 +589,20 @@ async function boot(): Promise<void> {
       document.body.dataset['ready'] = 'true';
     },
   });
+
+  const coach = new Coach(el('stage'), el('rotate-hint'), {
+    portrait: pipPortrait(registry),
+    worldToScreen: (x, y) => scene.worldToScreen(x, y),
+    stickActive: () => input.stick.active,
+    onDismiss: (lesson) => {
+      game.dispatch({ type: 'DismissLesson', lesson });
+    },
+    onEndReplay: () => {
+      game.dispatch({ type: 'EndTutorialReplay' });
+    },
+  });
+  let coachCards: readonly CoachCard[] = [];
+  let coachRevision = -1;
 
   const phaser = new Phaser.Game({
     type: Phaser.WEBGL,

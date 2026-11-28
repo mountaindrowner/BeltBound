@@ -617,6 +617,43 @@ export interface DialogueDef {
   >;
 }
 
+/**
+ * What a coaching card points at (masterplan §06.3 onboarding). The application resolves each
+ * name against the state and the open screen into a concrete highlight: a world object, a HUD
+ * or panel element, or the thumbstick zone.
+ */
+export const COACH_TARGETS = ['none', 'stick', 'asteroid', 'mine', 'dock', 'sell', 'fit', 'talk', 'claim', 'manage', 'build', 'recipe', 'unload', 'advice', 'drones', 'attack', 'scan', 'deep-scan', 'map', 'jump', 'journal', 'comms', 'contracts', 'standing', 'hangar', 'best-run', 'terms', 'tow', 'boss'] as const;
+export type CoachTarget = (typeof COACH_TARGETS)[number];
+
+/** Named state tests a lesson is triggered or completed by (implemented in tutorial.ts; content may only name these). */
+export const LESSON_CONDITIONS = [
+  'claim-ready', 'has-colony', 'built-any', 'has-power', 'has-machine', 'recipe-set', 'carrying-input', 'unloaded', 'has-drone-bay', 'drone-working',
+  'hostile-near', 'fired', 'boss-engaged', 'enemy-beaten', 'took-ship', 'wreck-towable', 'towed',
+  'uncharted-here', 'scanned', 'deep-scan-ready', 'deep-scanned', 'wider-reach', 'gate-targeted', 'jumped', 'lane-targeted', 'lane-jumped',
+  'two-jobs', 'comms-waiting', 'comms-opened', 'board-here', 'contract-taken', 'standing-changed', 'second-ship', 'ship-crewed', 'markets-known',
+] as const;
+export type LessonCondition = (typeof LESSON_CONDITIONS)[number];
+
+export interface TutorialStepDef {
+  readonly id: string;
+  /** One short PIP line; `{stick}` names the thumbstick's side. */
+  readonly text: string;
+  readonly target: CoachTarget;
+  /** The optional "why", collapsed until asked for. */
+  readonly detail: string | null;
+}
+
+export interface LessonDef {
+  readonly id: string;
+  /** Relevant now: the lesson is offered while this holds (and it is not learned yet). */
+  readonly trigger: LessonCondition;
+  /** Learned by doing: once this holds the lesson is recorded as done. null = learned only by acknowledging it. */
+  readonly done: LessonCondition | null;
+  readonly target: CoachTarget;
+  readonly text: string;
+  readonly detail: string | null;
+}
+
 export interface NewGameDef {
   readonly contentVersion: string;
   readonly credits: number;
@@ -644,7 +681,9 @@ export interface Content {
   readonly fluency: readonly { readonly id: FluencyRank; readonly name: string; readonly phrases: number }[];
   readonly systems: ReadonlyMap<string, SystemDef>;
   readonly systemLinks: readonly (readonly [string, string])[];
-  readonly tutorialSteps: readonly { readonly id: string; readonly text: string }[];
+  readonly tutorialSteps: readonly TutorialStepDef[];
+  /** Just-in-time lessons after the onboarding (masterplan §06.3: one new concept at a time), in priority order. */
+  readonly lessons: readonly LessonDef[];
   readonly missions: ReadonlyMap<string, MissionDef>;
   readonly supplies: ReadonlyMap<string, SupplyDef>;
   readonly newGame: NewGameDef;

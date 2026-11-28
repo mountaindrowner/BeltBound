@@ -229,8 +229,20 @@ export interface MissionsState {
   readonly pinned: string | null;
 }
 
+/**
+ * The five-minute onboarding (a step pointer driven by real state), the just-in-time lessons the
+ * player has learned (done or dismissed; never offered again), and a coaching-only replay of the
+ * onboarding (`replay` is its step, or null): the replay grants nothing and changes nothing else.
+ */
+export interface TutorialState {
+  readonly step: number;
+  readonly skipped: boolean;
+  readonly lessons: readonly string[];
+  readonly replay: number | null;
+}
+
 export interface GameState {
-  readonly schemaVersion: 13;
+  readonly schemaVersion: 14;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -281,7 +293,7 @@ export interface GameState {
   readonly dialogue: { readonly id: string; readonly node: string } | null;
   /** "<dialogue>/<node>" -> chosen choice id. A node's effects apply at most once, ever. */
   readonly resolvedChoices: Readonly<Record<string, string>>;
-  readonly tutorial: { readonly step: number; readonly skipped: boolean };
+  readonly tutorial: TutorialState;
   readonly missions: MissionsState;
   /** Transmissions waiting to be read, oldest first (dialogue ids). */
   readonly comms: readonly string[];
@@ -309,6 +321,10 @@ export type GameEvent =
   | { readonly type: 'ChoiceResolved'; readonly dialogue: string; readonly node: string; readonly choice: string }
   | { readonly type: 'DialogueClosed'; readonly dialogue: string }
   | { readonly type: 'TutorialAdvanced'; readonly step: number }
+  /** A lesson is learned: by doing it, or dismissed by the player. Either way it is never offered again. */
+  | { readonly type: 'LessonLearned'; readonly lesson: string; readonly dismissed: boolean }
+  /** The coaching replay moved on (`step` null: it ended, `finished` says whether every step was done). */
+  | { readonly type: 'TutorialReplayed'; readonly step: number | null; readonly finished: boolean }
   | { readonly type: 'TargetChanged'; readonly target: string | null }
   | { readonly type: 'Claimed'; readonly site: string }
   | { readonly type: 'Built'; readonly building: string; readonly def: string; readonly socket: number }

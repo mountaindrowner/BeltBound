@@ -343,7 +343,7 @@ describe('five-minute loop end to end', () => {
 
   it('skipping the tutorial keeps every tool available', () => {
     let s = must(content, createNewGame(content), { type: 'SkipTutorial' });
-    expect(s.tutorial).toEqual({ step: content.tutorialSteps.length - 1, skipped: true });
+    expect(s.tutorial).toEqual({ step: content.tutorialSteps.length - 1, skipped: true, lessons: [], replay: null });
     s = must(content, s, { type: 'SelectTarget', target: s.asteroids[0]!.id });
     expect(s.target).toBe(s.asteroids[0]!.id);
   });

@@ -567,6 +567,50 @@ async function jumpGate(page: Page, player: Player, gateId: string, label: strin
 const objectiveOf = async (page: Page): Promise<string> => (await page.locator('#objective').textContent()) ?? '';
 
 /**
+ * PIP's coaching: the card showing is `id`, its highlight is on `target` ("element:<selector>", "world:<id>",
+ * "stick:<side>"), the frame really sits on that element, and the card covers neither the highlight, the
+ * stick hint nor the action buttons (in a panel: nor the sheet).
+ */
+async function coachOn(page: Page, id: string, target: string, timeout = 4000): Promise<void> {
+  const ok = await page.waitForFunction(([i, t]) => document.body.dataset['coach'] === i && document.body.dataset['coachTarget'] === t, [id, target] as const, { timeout }).then(() => true, () => false);
+  if (!ok) {
+    const got = await page.evaluate(() => `"${document.body.dataset['coach']}" on ${document.body.dataset['coachTarget']}`);
+    check(false, `PIP should coach "${id}" on ${target}, got ${got}`);
+    return;
+  }
+  const g = await page.evaluate((t) => {
+    type R = { l: number; t: number; r: number; b: number };
+    const rect = (n: Element | null): R | null => {
+      if (!n || n.closest('[hidden]')) return null;
+      const b = n.getBoundingClientRect();
+      return b.width > 0 ? { l: b.left, t: b.top, r: b.right, b: b.bottom } : null;
+    };
+    const sel = t.startsWith('element:') ? t.slice('element:'.length) : null;
+    return {
+      card: rect(document.getElementById('coach')),
+      frame: rect(document.getElementById(sel ? 'coach-spot' : t.startsWith('world:') ? (document.getElementById('coach-bracket')?.hidden ? 'coach-edge' : 'coach-bracket') : 'coach-stick')),
+      el: sel ? rect(document.querySelector(sel)) : null,
+      clip: sel ? rect(document.querySelector(sel)?.closest('.body') ?? null) : null,
+      actions: document.body.dataset['panel'] === 'none' ? rect(document.getElementById('action-cluster')) : null,
+      sheet: rect(document.querySelector('#panel .sheet')),
+      side: window.innerWidth / 2,
+    };
+  }, target);
+  const hit = (a: { l: number; t: number; r: number; b: number } | null, b: { l: number; t: number; r: number; b: number } | null): boolean => a !== null && b !== null && a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+  check(g.card !== null && g.frame !== null, `coach "${id}": the card and its highlight should both be on screen`);
+  if (g.el && g.frame) {
+    // The frame hugs the element (clipped to its panel's scroll area, if any).
+    const want = g.clip ? { l: Math.max(g.el.l, g.clip.l), t: Math.max(g.el.t, g.clip.t), r: Math.min(g.el.r, g.clip.r), b: Math.min(g.el.b, g.clip.b) } : g.el;
+    const off = Math.max(Math.abs(g.frame.l - want.l), Math.abs(g.frame.t - want.t), Math.abs(g.frame.r - want.r), Math.abs(g.frame.b - want.b));
+    check(off <= 6, `coach "${id}": the highlight should frame ${target} (off by ${Math.round(off)} px)`);
+  }
+  if (target.startsWith('stick:') && g.frame) check(target === 'stick:right' ? g.frame.l > g.side : g.frame.r < g.side, `coach "${id}": the drag hint should be on the ${target.slice(6)} half`);
+  check(!hit(g.card, g.frame), `coach "${id}": the card covers what it points at`);
+  check(!hit(g.card, g.actions), `coach "${id}": the card covers the action buttons`);
+  check(!hit(g.card, g.sheet), `coach "${id}": the card covers the open panel`);
+}
+
+/**
  * Chapter 2, "Let the Machines Work", played by touch on from the end of chapter 1 (same page, same save):
  * 2.1 drones, 2.2 the Ember Run (Dory rescued; the recon route), 2.3 Second Seat (Mara's Burro lease).
  * The other outcomes are covered by tests/integration/chapter2.test.ts.
@@ -964,6 +1008,13 @@ try {
 
     let s = await player.state();
     check(s.credits === 900 && (await tutorial()) === 'move', 'new game should start at 900 Cr on the "move" step');
+    // The onboarding is PIP's coaching: one line, a drag hint where the stick goes, the plain strip hidden behind it.
+    await coachOn(page, 'move', 'stick:left');
+    check(((await page.locator('#coach .coach-line').textContent()) ?? '') === 'Drag on the left side of the screen to fly.', 'PIP should say which side to drag on');
+    check(await page.locator('#objective').isHidden(), 'while PIP coaches, the plain objective strip stays out of the way');
+    await page.locator('#coach-why').tap();
+    check(((await page.locator('#coach .coach-detail').textContent()) ?? '').includes('BRAKE'), '"Why?" should open the detail');
+    await page.locator('#coach-why').tap();
     await player.shot('01-start.png');
 
     const rock = s.asteroids[0]!;
@@ -975,7 +1026,9 @@ try {
 
     await player.flyTo(rock.x, rock.y, rock.radius + 45);
     check((await tutorial()) === 'mine', `expected tutorial "mine", got ${await tutorial()}`);
+    await coachOn(page, 'mine', 'element:#btn-action');
     await page.locator('#btn-action').tap();
+    await coachOn(page, 'mine', 'element:#cargo');
     await page.waitForFunction(() => Number(document.body.dataset['cargo']) >= 6, undefined, { timeout: 10_000 });
     await player.shot('03-mining.png');
     await page.waitForFunction(() => Number(document.body.dataset['cargo']) >= 14, undefined, { timeout: 15_000 });
@@ -985,12 +1038,16 @@ try {
     check((await tutorial()) === 'dock', `expected tutorial "dock", got ${await tutorial()}`);
 
     // Dock Nine: tap it, fly in, DOCK.
+    await coachOn(page, 'dock', 'world:station.anchor.dock-nine');
     await player.tapWorld(0, -40);
     s = await player.state();
     check(s.target === 'station.anchor.dock-nine', 'tapping Dock Nine did not select it');
     await player.flyTo(0, -40, 100);
+    await coachOn(page, 'dock', 'element:#btn-action');
     await page.locator('#btn-action').tap();
     await page.waitForSelector('#btn-sell-all');
+    // Inside the station the card moves to a column beside the sheet and frames Sell all.
+    await coachOn(page, 'sell', 'element:#btn-sell-all');
     s = await player.state();
     const held = Object.values(s.cargo).reduce((a, b) => a + b, 0);
     log.push(`mined and hauled ${held} units`);
@@ -1004,7 +1061,10 @@ try {
     check(await page.locator('#btn-sell-all').isDisabled(), 'sell-all should be disabled with an empty hold');
     log.push(`sold for ${quoted} Cr (quote shown on the button matched the ledger)`);
 
+    await coachOn(page, 'fit', 'element:#tab-workshop');
     await page.locator('#tab-workshop').tap();
+    await coachOn(page, 'fit', 'element:button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]:not([disabled])');
+    check(await page.locator('#coach-lit').isVisible(), 'the free slot the rack snaps onto should be lit');
     await player.shot('05-workshop.png');
     await page.locator('button[data-module="module.utility.cargo-rack"][data-slot="utility-1"]').tap();
     await page.waitForFunction(() => document.body.dataset['tutorial'] === 'talk');
@@ -1014,6 +1074,7 @@ try {
     check(((await page.locator('#ship-stats').textContent()) ?? '').includes('Cargo 70'), 'workshop should show cargo 70 after fitting the rack');
     await player.shot('06-rack-fitted.png');
 
+    await coachOn(page, 'talk', 'element:#btn-undock');
     await page.locator('#btn-undock').tap();
     await page.waitForSelector('#panel', { state: 'hidden' });
     await page.waitForTimeout(300);
@@ -1021,13 +1082,16 @@ try {
     await player.shot('07-undocked-with-rack.png');
 
     // Brrk: tap, fly, TALK, answer.
+    await coachOn(page, 'talk', 'world:contact.brrk-of-seven');
     await player.flyTo(-120, 110, 30);
     await player.tapWorld(-230, 150);
     s = await player.state();
     check(s.target === 'contact.brrk-of-seven', 'tapping Brrk did not select the contact');
     await player.flyTo(-230, 150, 70);
+    await coachOn(page, 'talk', 'element:#btn-action');
     await page.locator('#btn-action').tap();
     await page.waitForSelector('button[data-choice="help-free"]');
+    check(await page.locator('#coach').isHidden(), 'PIP stays quiet during a conversation');
     await player.shot('08-first-contact.png');
     const tickBefore = (await player.state()).tick;
     await page.waitForTimeout(400);
@@ -1040,6 +1104,9 @@ try {
     check(s.credits === 900 + quoted - 450 + 150 + 300, `Brrk (150 Cr) and Broken Contract (300 Cr) should each pay exactly once (credits ${s.credits})`);
     check((await tutorial()) === 'free', `onboarding should be over after Brrk, got ${await tutorial()}`);
     check(await page.locator('#btn-comms').isVisible(), 'COMMS should light up: PIP and Mara are calling');
+    // Onboarding over: the first just-in-time lesson is the call waiting, and the HUD strip follows the job again.
+    await coachOn(page, 'lesson.comms', 'element:#btn-comms');
+    check(await page.locator('#coach-ok').isVisible() && (await page.locator('#objective').isVisible()), 'a lesson can be put away, and the objective strip is back');
     await player.shot('09-after-contact.png');
     log.push(`first loop finished in ${Math.round(s.tick / 30)} s of game time (scripted pilot, not a human); Broken Contract paid 300 Cr and a repair kit once`);
 
@@ -1149,12 +1216,18 @@ try {
     s = await player.state();
     check(s.target === 'site.anchor.first-claim', 'tapping the big rock did not select the claim site');
     await player.flyTo(330, -250, 105);
+    // The first claim is a just-in-time lesson: CLAIM framed, then MANAGE once the rock is yours.
+    await coachOn(page, 'lesson.claim', 'element:#btn-action');
     await player.shot('10-unclaimed-rock.png');
     check(((await page.locator('#btn-action').textContent()) ?? '') === 'CLAIM', 'context action should be CLAIM');
     await page.locator('#btn-action').tap();
     await page.waitForFunction(() => (document.getElementById('btn-action')?.textContent ?? '') === 'MANAGE');
+    await coachOn(page, 'lesson.manage', 'element:#btn-action');
     await page.locator('#btn-action').tap();
     await page.waitForSelector('#colony-bottleneck');
+    await coachOn(page, 'lesson.build', 'element:button[data-build="building.power.solar-array"]:not([disabled])');
+    const learned = ((await player.state()) as unknown as { tutorial: { lessons: string[] } }).tutorial.lessons;
+    check(learned.includes('lesson.claim') && learned.includes('lesson.manage'), `claiming and pressing MANAGE should be learned (${learned.join(', ')})`);
     check(((await page.locator('#colony-bottleneck').textContent()) ?? '').includes('starter kit'), 'colony should point at the starter kit first');
     const creditsBeforeBuild = (await player.state()).credits;
     await page.locator('button[data-build="building.industry.refinery"]').tap();
@@ -1242,6 +1315,57 @@ try {
   const scenarios = (async (): Promise<void> => {
     // Their log lines follow the campaign's rather than interleaving with it.
     const log = scenarioLog;
+    // ---------- PIP's coaching: mirrored controls, the Hints setting, a replay, the Lessons page ----------
+    {
+      const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+      await fresh.addInitScript(() => localStorage.setItem('beltborn.settings.mirror-controls', '1'));
+      const { page, player, errors } = await open(fresh, '?e2e=1');
+      type Coached = Probe & { tutorial: { step: number; skipped: boolean; lessons: string[]; replay: number | null } };
+      const coached = (): Promise<Coached> => player.state() as Promise<Coached>;
+      await coachOn(page, 'move', 'stick:right');
+      check(((await page.locator('#coach .coach-line').textContent()) ?? '') === 'Drag on the right side of the screen to fly.', 'mirrored: PIP should name the right side');
+      await player.shot('70-coach-mirrored.png');
+      // Hints off: no card, no highlight; the plain objective strip says the step.
+      await page.locator('#btn-pause').tap();
+      await page.locator('#btn-hints').tap();
+      check((await page.evaluate(() => localStorage.getItem('beltborn.settings.hints'))) === '0', 'Hints off should be remembered on the device');
+      await page.locator('#btn-resume').tap();
+      await page.waitForFunction(() => document.body.dataset['coach'] === '', undefined, { timeout: 3000 }).catch(() => undefined);
+      check((await page.locator('#coach').isHidden()) && (await page.locator('#coach-stick').isHidden()), 'hints off should hide the coach card and its highlight');
+      check((await page.locator('#objective').isVisible()) && (await objectiveOf(page)) === 'Drag on the right side of the screen to fly.', `hints off should keep the objective strip (got "${await objectiveOf(page)}")`);
+      // Back on, skip, then replay: coaching only, progress untouched.
+      await page.locator('#btn-pause').tap();
+      await page.locator('#btn-hints').tap();
+      await page.locator('#btn-skip-tutorial').tap();
+      const skippedAt = await coached();
+      check(skippedAt.tutorial.skipped && skippedAt.credits === 900, 'skipping should keep the starting credits');
+      await page.locator('#btn-replay-tutorial').tap();
+      await page.waitForSelector('#panel', { state: 'hidden' });
+      await coachOn(page, 'replay.move', 'stick:right');
+      const replaying = await coached();
+      check(replaying.tutorial.replay === 0 && replaying.tutorial.step === skippedAt.tutorial.step && replaying.credits === 900, 'a replay should only coach: the onboarding stays finished');
+      check(((await page.locator('#coach .coach-speaker').textContent()) ?? '').includes('REPLAY'), 'the replay card should say it is a replay');
+      await page.locator('#coach-end').tap();
+      await page.waitForFunction(() => !(document.body.dataset['coach'] ?? '').startsWith('replay.'), undefined, { timeout: 3000 }).catch(() => undefined);
+      check((await coached()).tutorial.replay === null, 'End should stop the replay');
+      // After the onboarding (skipped or not) lessons come up: the uncharted wrecks here make SCAN the first.
+      await coachOn(page, 'lesson.scan', 'element:#btn-scan');
+      await page.locator('#coach-ok').tap();
+      await page.waitForFunction(() => document.body.dataset['coach'] !== 'lesson.scan', undefined, { timeout: 3000 }).catch(() => undefined);
+      check((await coached()).tutorial.lessons.includes('lesson.scan'), '"Got it" should put the lesson away for good');
+      // The journal's Lessons page: the basics, and what has been learned, to read again.
+      await page.locator('#btn-pause').tap();
+      await page.locator('#btn-journal').tap();
+      await page.locator('#btn-lessons').tap();
+      await page.locator('[data-lesson="basics.move"] summary').tap();
+      check(((await page.locator('[data-lesson="basics.move"]').textContent()) ?? '').includes('BRAKE'), 'a lesson should open to its "why"');
+      check(await page.locator('[data-lesson="lesson.scan"]').isVisible(), 'a lesson put away should be listed to read again');
+      await player.shot('71-lessons-page.png');
+      check(errors.length === 0, `coaching console errors: ${errors.join(' | ')}`);
+      log.push('coaching: mirrored drag hint on the right; Hints off hides the card and keeps the strip; a replay after skipping coaches without changing progress and can be ended; "Got it" puts a lesson away; the journal lists lessons to read again');
+      await fresh.close();
+    }
+
     // ---------- Colony automation and offline credit, from a prepared save ----------
     {
       const prepared = preparedColonySave();

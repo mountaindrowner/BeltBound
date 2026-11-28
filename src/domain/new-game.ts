@@ -34,7 +34,7 @@ export function createNewGame(content: Content): GameState {
   const active = Object.fromEntries(opening.map((m) => [m.id, { stage: 0, counts: {}, done: [], missed: [], startedTick: 0 }]));
 
   return {
-    schemaVersion: 13,
+    schemaVersion: 14,
     contentVersion: def.contentVersion,
     revision: 0,
     tick: 0,
@@ -71,7 +71,7 @@ export function createNewGame(content: Content): GameState {
     reputation: {},
     dialogue: null,
     resolvedChoices: {},
-    tutorial: { step: 0, skipped: false },
+    tutorial: { step: 0, skipped: false, lessons: [], replay: null },
     missions: { active, completed: [], pinned: opening.find((m) => m.primary)?.id ?? null },
     comms: [],
     supplies: {},

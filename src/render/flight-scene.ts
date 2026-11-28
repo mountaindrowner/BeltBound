@@ -496,6 +496,14 @@ export class FlightScene extends Phaser.Scene {
     return { x: cam.scrollX + ((clientX - rect.left) / rect.width) * cam.width, y: cam.scrollY + ((clientY - rect.top) / rect.height) * cam.height };
   }
 
+  /** Where a world point is on screen, in CSS pixels, and how many CSS pixels one world unit takes (for coaching highlights). */
+  worldToScreen(x: number, y: number): { x: number; y: number; scale: number } {
+    const rect = this.game.canvas.getBoundingClientRect();
+    const cam = this.cameras.main;
+    const scale = rect.width / cam.width;
+    return { x: rect.left + (x - cam.scrollX) * scale, y: rect.top + (y - cam.scrollY) * scale, scale };
+  }
+
   override update(_time: number, delta: number): void {
     const { game } = this.deps;
     const t0 = performance.now();
