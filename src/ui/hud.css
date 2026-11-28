@@ -496,6 +496,45 @@ button:focus-visible {
   padding: 0 8px;
 }
 
+/* Colony bottleneck: one line with its fix, and a button that scrolls to the row that applies it. */
+.row.advice {
+  padding: 2px 0 6px;
+}
+
+.row.advice .note {
+  margin: 0;
+}
+
+.row.advice button {
+  flex: none;
+  max-width: 40%;
+  white-space: normal;
+  line-height: 1.2;
+}
+
+/* The row the advice pointed at: outlined, not colour-only (a marker precedes it). */
+.row.focus,
+.slot.focus {
+  outline: 2px solid var(--ochre-4);
+  outline-offset: -2px;
+}
+
+.row.focus {
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.row.focus::before,
+.slot.focus > .row:first-child::before {
+  content: '▶';
+  color: var(--ochre-4);
+  flex: none;
+}
+
+.slot.flow .offers .row {
+  padding: 4px 0;
+}
+
 .map-sheet {
   width: min(100%, 980px);
   height: 100%;

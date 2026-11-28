@@ -1,5 +1,5 @@
 import type { Game } from '../application/game.ts';
-import { selectCodex, selectColony, selectContracts, selectDialogue, selectHangar, selectJournal, selectStandings, selectTransmissionLog, selectTransmissionReplay, selectSupplies, selectTrade, selectWorkshop, type ContractView, type FleetShipView } from '../application/selectors.ts';
+import { selectCodex, selectColony, selectContracts, selectDialogue, selectHangar, selectJournal, selectStandings, selectSupplies, selectTrade, selectTransmissionLog, selectTransmissionReplay, selectWorkshop, type AdviceTarget, type ColonyFlowView, type ContractView, type FleetShipView } from '../application/selectors.ts';
 import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
 import { courseWaypoint, selectReachMap, selectSectorMap, selectSystemMap, type Course } from '../application/navigation.ts';
 import { el, h } from './dom.ts';
@@ -32,6 +32,9 @@ export interface MenuActions {
   readonly onClose: () => void;
 }
 
+/** One key per colony row the bottleneck advice can point at. */
+const focusKey = (t: AdviceTarget): string => `${t.kind}:${t.kind === 'build' || t.kind === 'drone-offer' ? t.def : t.kind === 'storage' ? t.resource : t.id}`;
+
 /** 'union-works' -> 'Union Works' */
 const maker = (id: string): string => id.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
@@ -47,6 +50,10 @@ type Open = { kind: 'map'; tab: MapTab; sector: string; selected: string | null 
 export class Panels {
   /** The parked ship whose job list is open in the Hangar. */
   private jobsFor: string | null = null;
+  /** The colony row the bottleneck's "Show" button pointed at; highlighted until the next command. */
+  private colonyFocus: string | null = null;
+  /** The colony Flow detail is collapsed unless the player opens it. */
+  private flowOpen = false;
   private readonly root = el('panel');
   private readonly game: Game;
   private readonly menu: MenuActions;
@@ -105,6 +112,7 @@ export class Panels {
 
   openColony(): void {
     this.open = { kind: 'colony' };
+    this.colonyFocus = null;
     this.render();
   }
 
@@ -145,6 +153,7 @@ export class Panels {
 
   private run(result: { ok: boolean; detail?: string }): void {
     if (!result.ok && result.detail) this.notify(result.detail);
+    this.colonyFocus = null;
     this.sync();
   }
 
@@ -602,12 +611,29 @@ export class Panels {
         h('span', {}, 'Sockets ', h('b', {}, `${view.buildings.length}/${view.buildings.length + view.freeSockets.length}`)),
         h('span', {}, 'Credits ', h('b', {}, `${game.state.credits.toLocaleString('en-US')} Cr`)),
       ),
-      h('p', { class: view.bottleneck ? 'note warn' : 'note good', id: 'colony-bottleneck' }, view.bottleneck ? `Next: ${view.bottleneck}` : 'Everything is running.'),
     );
+    // The real bottleneck and its fix in one line. "Show" only scrolls to the row that fixes it;
+    // nothing is bought or changed until the player presses that row's own button.
+    const advice = view.advice;
+    const target = advice?.target ?? null;
+    body.append(
+      h(
+        'div',
+        { class: 'row advice' },
+        h('p', { class: advice ? 'note warn grow' : 'note good grow', id: 'colony-bottleneck' }, advice ? `Next: ${advice.text}` : 'Everything is running.'),
+        target === null ? null : h('button', { type: 'button', id: 'btn-colony-advice', 'data-advice': focusKey(target), click: () => {
+          this.colonyFocus = focusKey(target);
+          this.afterRender = () => this.root.querySelector('.focus')?.scrollIntoView({ block: 'center' });
+          this.render();
+        } }, advice!.targetLabel ?? 'Show'),
+      ),
+    );
+    body.append(this.colonyFlow(view.flow));
+    const focus = (key: string): string => (this.colonyFocus === key ? ' focus' : '');
 
     for (const b of view.buildings) {
       const head = h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, b.name), h('div', { class: b.working ? 'sub good' : 'sub warn', 'data-status': b.id }, b.status)));
-      const box = h('div', { class: 'slot' }, head);
+      const box = h('div', { class: `slot${focus(`building:${b.id}`)}` }, head);
       if (b.isMachine) {
         const offers = h('div', { class: 'offers' });
         for (const r of b.recipes) {
@@ -633,7 +659,7 @@ export class Panels {
       options.append(
         h(
           'div',
-          { class: 'row' },
+          { class: `row${focus(`build:${o.def}`)}` },
           h('div', { class: 'grow' }, h('div', {}, o.name), h('div', { class: 'sub' }, o.description), h('div', { class: o.blocked ? 'sub warn' : 'sub good' }, o.blocked ?? o.costText)),
           h('button', { type: 'button', class: 'primary', disabled: o.blocked !== null || next === undefined, 'data-build': o.def, click: () => this.run(game.dispatch({ type: 'Build', def: o.def, socket: next ?? 0 })) }, o.costText.startsWith('Free') ? 'Place' : 'Build'),
         ),
@@ -649,13 +675,13 @@ export class Panels {
       for (const job of d.jobs) {
         jobs.append(h('button', { type: 'button', 'aria-pressed': String(job.active), 'data-drone': d.id, 'data-job': job.task === null ? 'none' : `${job.task.kind}:${job.task.resource}`, disabled: job.active, click: () => this.run(game.dispatch({ type: 'AssignDrone', drone: d.id, task: job.task })) }, job.label));
       }
-      fleetRows.append(h('div', { class: 'row wrap' }, h('div', { class: 'grow' }, h('div', {}, d.name), h('div', { class: d.working ? 'sub good' : 'sub warn', 'data-drone-status': d.id }, d.status), h('div', { class: 'sub' }, `Carrying: ${d.carrying}`)), jobs));
+      fleetRows.append(h('div', { class: `row wrap${focus(`drone:${d.id}`)}` }, h('div', { class: 'grow' }, h('div', {}, d.name), h('div', { class: d.working ? 'sub good' : 'sub warn', 'data-drone-status': d.id }, d.status), h('div', { class: 'sub' }, `Carrying: ${d.carrying}`)), jobs));
     }
     for (const o of view.droneOffers) {
       fleetRows.append(
         h(
           'div',
-          { class: 'row' },
+          { class: `row${focus(`drone-offer:${o.def}`)}` },
           h('div', { class: 'grow' }, h('div', {}, o.name), h('div', { class: 'sub' }, o.description), h('div', { class: o.blocked ? 'sub warn' : 'sub good' }, o.blocked ?? `${o.price.toLocaleString('en-US')} Cr`)),
           h('button', { type: 'button', class: 'primary', disabled: o.blocked !== null, 'data-buy-drone': o.def, click: () => this.run(game.dispatch({ type: 'BuyDrone', def: o.def })) }, `Buy · −${o.price.toLocaleString('en-US')}`),
         ),
@@ -679,7 +705,7 @@ export class Panels {
       rows.append(
         h(
           'div',
-          { class: 'row' },
+          { class: `row${focus(`storage:${row.resource}`)}` },
           h('div', { class: 'grow' }, h('div', {}, row.name), h('div', { class: 'sub' }, `Colony ${row.inColony} · ship ${row.onShip}`)),
           h('button', { type: 'button', disabled: row.canUnload === 0, 'data-unload': row.resource, click: () => this.run(game.dispatch({ type: 'Transfer', resource: row.resource, units: row.canUnload, direction: 'to-colony' })) }, row.canUnload === 0 ? 'Unload' : `Unload ${row.canUnload}`),
           h('button', { type: 'button', disabled: row.canLoad === 0, 'data-load': row.resource, click: () => this.run(game.dispatch({ type: 'Transfer', resource: row.resource, units: row.canLoad, direction: 'to-ship' })) }, row.canLoad === 0 ? 'Load' : `Load ${row.canLoad}`),
@@ -690,6 +716,32 @@ export class Panels {
     body.append(store);
 
     return h('section', { class: 'sheet', 'aria-label': 'Colony' }, h('header', {}, h('h2', {}, view.name), h('button', { type: 'button', id: 'btn-colony-close', class: 'primary', click: () => this.back() }, 'Leave')), body);
+  }
+
+  /** Optional detail, collapsed by default: per-resource in/out per minute, storage and power, in words and signs. */
+  private colonyFlow(flow: ColonyFlowView): HTMLElement {
+    const box = h('div', { class: 'slot flow', id: 'colony-flow' });
+    const toggle = h('button', { type: 'button', id: 'btn-colony-flow', 'aria-expanded': String(this.flowOpen), click: () => {
+      this.flowOpen = !this.flowOpen;
+      this.render();
+    } }, this.flowOpen ? 'Hide flow' : 'Flow…');
+    box.append(h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, 'FLOW PER MINUTE'), h('div', { class: 'sub' }, flow.storage)), toggle));
+    if (!this.flowOpen) return box;
+    const rows = h('div', { class: 'offers' });
+    rows.append(h('div', { class: 'row' }, h('div', { class: 'grow sub' }, flow.power)));
+    if (flow.rows.length === 0) rows.append(h('p', { class: 'note' }, 'Nothing moves yet.'));
+    for (const r of flow.rows) {
+      rows.append(
+        h(
+          'div',
+          { class: 'row', 'data-flow': r.resource },
+          h('div', { class: 'grow' }, h('div', {}, `${r.name} · ${r.stored} stored`), h('div', { class: 'sub' }, r.text), r.note ? h('div', { class: 'sub warn' }, r.note) : null),
+        ),
+      );
+    }
+    rows.append(h('p', { class: 'note' }, 'Forecast for the next minute from what is running now; drone trips assume the nearest rock.'));
+    box.append(rows);
+    return box;
   }
 
   private dialogue(): HTMLElement {

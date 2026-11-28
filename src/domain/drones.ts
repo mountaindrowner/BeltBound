@@ -1,6 +1,6 @@
 import { SIM_HZ } from './clock.ts';
 import { addUnits, siteOf, storageCapacity, storageUsed, sumUnits } from './colony.ts';
-import type { Content, DroneDef } from './content-types.ts';
+import type { Content, DroneDef, StationDef } from './content-types.ts';
 import { quoteSell } from './market.ts';
 import { rocksIn, sectorOfSite, withRocks } from './world.ts';
 import { MAX_CREDITS, type AsteroidState, type DroneState, type GameEvent, type GameState } from './state.ts';
@@ -54,6 +54,53 @@ function standOff(rock: AsteroidState, homeX: number, homeY: number): { x: numbe
   return { x: rock.x + (dx / d) * (rock.radius + 6), y: rock.y + (dy / d) * (rock.radius + 6) };
 }
 
+/** Where a cargo drone stops to sell at a station. */
+function salePoint(station: StationDef): { x: number; y: number } {
+  return { x: station.x, y: station.y + station.dockRadius * 0.5 };
+}
+
+/** The smallest load a cargo drone will fly with. */
+export function minimumLoad(def: DroneDef): number {
+  return Math.ceil(def.cargo / MIN_LOAD_DIVISOR);
+}
+
+export type DroneBuyBlocker = 'no-bay' | 'insufficient-credits';
+
+/** Why a drone of `def` cannot be bought now (presence aside), or null. Shared by BuyDrone and every preview. */
+export function droneBuyBlocker(content: Content, state: GameState, def: DroneDef): DroneBuyBlocker | null {
+  if (state.colony === null || state.colony.drones.length >= droneCapacity(content, state)) return 'no-bay';
+  if (def.price > state.credits) return 'insufficient-credits';
+  return null;
+}
+
+/*
+ * Trip timing, derived from the state machine in stepDrones so a forecast
+ * matches what the ticks do. A flight of distance d takes max(1, ceil(d/step))
+ * ticks (moveToward arrives on the tick the rest fits in one step). A miner's
+ * round trip is: one home tick (unload, pick a rock, leave), the flight out,
+ * the ticks to cut a full hold (the accumulator starts at zero on arrival),
+ * the flight back. A cargo drone's is: one home tick (load), out (selling on
+ * the arrival tick), back.
+ */
+function flightTicks(def: DroneDef, distance: number): number {
+  return Math.max(1, Math.ceil(distance / (def.speed / SIM_HZ) - 1e-9));
+}
+
+/** Ticks of one miner round trip from the colony to `rock` and back with a full hold, or null if it cannot cut this rock. */
+export function minerCycleTicks(content: Content, def: DroneDef, home: { readonly x: number; readonly y: number }, rock: AsteroidState): number | null {
+  const perTick = Math.floor((def.miningRateMilli * content.resources.get(rock.resource)!.hardnessPermille) / 1000);
+  if (perTick <= 0 || def.cargo <= 0) return null;
+  const goal = standOff(rock, home.x, home.y);
+  const flight = flightTicks(def, Math.hypot(goal.x - home.x, goal.y - home.y));
+  return 1 + 2 * flight + Math.ceil((def.cargo * UNIT_THRESHOLD) / perTick);
+}
+
+/** Ticks of one cargo-drone round trip from the colony to `station` and back. */
+export function haulerCycleTicks(def: DroneDef, home: { readonly x: number; readonly y: number }, station: StationDef): number {
+  const p = salePoint(station);
+  return 1 + 2 * flightTicks(def, Math.hypot(p.x - home.x, p.y - home.y));
+}
+
 export function stepDrones(content: Content, state: GameState, events: GameEvent[]): GameState {
   const colony = state.colony;
   if (colony === null || colony.drones.length === 0) return state;
@@ -104,7 +151,7 @@ export function stepDrones(content: Content, state: GameState, events: GameEvent
         const c = s.colony!;
         const available = c.storage[task.resource] ?? 0;
         const load = Math.min(def.cargo, available);
-        if (load < Math.ceil(def.cargo / MIN_LOAD_DIVISOR)) {
+        if (load < minimumLoad(def)) {
           d = { ...d, status: 'waiting-goods' };
           break;
         }
@@ -135,7 +182,8 @@ export function stepDrones(content: Content, state: GameState, events: GameEvent
           d = { ...d, phase: 'inbound', status: 'returning' };
           break;
         }
-        const m = moveToward(d, def, station.x, station.y + station.dockRadius * 0.5);
+        const sale = salePoint(station);
+        const m = moveToward(d, def, sale.x, sale.y);
         d = m.drone;
         if (!m.arrived) break;
         // Sell everything aboard at the live price; the market moves exactly as for the player.
