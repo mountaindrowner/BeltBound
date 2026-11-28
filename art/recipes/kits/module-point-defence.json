@@ -1,0 +1,43 @@
+{
+  "id": "kit.module.point-defence",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Point defence: a small quick turret, a single barrel on a round mount.",
+  "forward": "north",
+  "size": [
+    7,
+    7
+  ],
+  "pivot": [
+    3,
+    4
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "O": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    ".......",
+    "...S...",
+    "...S...",
+    "..SSS..",
+    ".SSOSS.",
+    "..SSS..",
+    "......."
+  ],
+  "anchors": []
+}

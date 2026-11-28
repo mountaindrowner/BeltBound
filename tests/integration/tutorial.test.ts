@@ -443,7 +443,7 @@ describe('saves (schema 14)', () => {
     const d = decodeSave(fixture('save-v13-chapter1-done-at-the-rock.json'), content);
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
-    expect(s.schemaVersion).toBe(16);
+    expect(s.schemaVersion).toBe(17);
     expect(s.tutorial).toMatchObject({ step: content.tutorialSteps.length - 1, skipped: false, replay: null });
     // A colony with a solar array and a refinery at work, a raider fought, calls answered, a jump not yet made.
     expect(s.tutorial.lessons).toEqual(expect.arrayContaining(['lesson.claim', 'lesson.manage', 'lesson.build', 'lesson.recipe', 'lesson.unload', 'lesson.raider', 'lesson.comms']));

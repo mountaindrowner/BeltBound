@@ -18,6 +18,7 @@
           <div id="credits" aria-label="Credits">0 Cr</div>
           <div id="cargo" aria-label="Cargo">Cargo 0/0</div>
           <div id="hullbar" aria-label="Hull and shield">Hull 0 · Shield 0</div>
+          <div id="heatbar" aria-label="Heat"><span id="heat-meter" aria-hidden="true"><span id="heat-fill"></span></span><span id="heat-label">Heat 0</span><span id="ship-alert"></span></div>
         </div>
         <div id="objective" aria-live="polite"></div>
         <canvas id="minimap" aria-label="Minimap: tap to open the map"></canvas>
@@ -26,6 +27,7 @@
         <div id="top-buttons">
           <button id="btn-hull" type="button" hidden>Next hull</button>
           <button id="btn-comms" type="button" hidden>Comms</button>
+          <button id="btn-phase" type="button" hidden>Phase</button>
           <button id="btn-scan" type="button">Scan</button>
           <button id="btn-map" type="button">Map</button>
           <button id="btn-pause" type="button">Menu</button>
@@ -33,6 +35,7 @@
         <div id="target-card" hidden>
           <div id="target-name"></div>
           <div id="target-detail"></div>
+          <div id="target-defence"></div>
           <div id="target-warning" hidden></div>
           <div id="target-range"></div>
         </div>

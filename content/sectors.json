@@ -82,7 +82,9 @@
             "module.weapon.autocannon-mk1",
             "module.weapon.pulse-laser-mk1",
             "module.weapon.ion-cannon-mk1",
-            "module.utility.boarding-pod"
+            "module.utility.boarding-pod",
+            "module.defence.shield-booster",
+            "module.defence.armour-tile"
           ],
           "repairPricePerHull": 2,
           "hangar": [
@@ -720,7 +722,17 @@
             "module.utility.thruster-tune",
             "module.utility.survey-scanner",
             "module.weapon.autocannon-mk1",
-            "module.weapon.pulse-laser-mk1"
+            "module.weapon.pulse-laser-mk1",
+            "module.defence.thermal-sink",
+            "module.defence.shield-booster",
+            "module.defence.armour-tile",
+            "module.defence.point-defence",
+            "module.weapon.missile-rack-mk1",
+            "module.weapon.autocannon-mk1.efficient",
+            "module.weapon.pulse-laser-mk1.efficient",
+            "module.weapon.ion-cannon-mk1.efficient",
+            "module.defence.shield-booster.efficient",
+            "module.defence.armour-tile.efficient"
           ],
           "repairPricePerHull": 3,
           "hangar": [
@@ -1312,7 +1324,21 @@
             "module.utility.thruster-tune",
             "module.weapon.autocannon-mk1",
             "module.weapon.ion-cannon-mk1",
-            "module.utility.boarding-pod"
+            "module.utility.boarding-pod",
+            "module.weapon.railgun-mk1",
+            "module.weapon.missile-rack-mk1",
+            "module.weapon.pulse-laser-mk1",
+            "module.defence.adaptive-plating",
+            "module.defence.point-defence",
+            "module.defence.thermal-sink",
+            "module.defence.shield-booster",
+            "module.defence.armour-tile",
+            "module.weapon.autocannon-mk1.heavy",
+            "module.weapon.ion-cannon-mk1.heavy",
+            "module.weapon.missile-rack-mk1.efficient",
+            "module.weapon.railgun-mk1.efficient",
+            "module.defence.shield-booster.heavy",
+            "module.defence.armour-tile.heavy"
           ],
           "repairPricePerHull": 2,
           "hangar": [
@@ -1999,7 +2025,8 @@
           "enemy.helix.patrol-corvette",
           "enemy.red-wake.runner",
           "enemy.helix.shield-frigate",
-          "enemy.red-wake.skirmisher"
+          "enemy.red-wake.skirmisher",
+          "enemy.red-wake.missile-raider"
         ],
         "firstDelaySeconds": 220,
         "intervalSeconds": 420,
@@ -2322,7 +2349,21 @@
             "module.weapon.autocannon-mk1",
             "module.utility.thruster-tune",
             "module.utility.survey-scanner",
-            "module.utility.cargo-rack"
+            "module.utility.cargo-rack",
+            "module.weapon.railgun-mk1",
+            "module.weapon.plasma-lance-mk1",
+            "module.defence.phase-screen",
+            "module.defence.shield-booster",
+            "module.defence.point-defence",
+            "module.weapon.autocannon-mk1.precision",
+            "module.weapon.pulse-laser-mk1.precision",
+            "module.weapon.ion-cannon-mk1.precision",
+            "module.weapon.railgun-mk1.precision",
+            "module.weapon.missile-rack-mk1.precision",
+            "module.weapon.plasma-lance-mk1.precision",
+            "module.weapon.plasma-lance-mk1.efficient",
+            "module.defence.shield-booster.precision",
+            "module.defence.armour-tile.precision"
           ],
           "repairPricePerHull": 3,
           "hangar": [
@@ -2360,7 +2401,10 @@
               "resource.alloy-plates"
             ],
             "modules": [
-              "module.weapon.ion-cannon-mk1"
+              "module.weapon.ion-cannon-mk1",
+              "module.weapon.plasma-lance-mk1",
+              "module.weapon.plasma-lance-mk1.precision",
+              "module.defence.phase-screen"
             ],
             "hulls": [
               "hull.helix.specter",
@@ -2564,7 +2608,16 @@
             "module.utility.cargo-rack",
             "module.utility.survey-scanner",
             "module.utility.thruster-tune",
-            "module.weapon.autocannon-mk1"
+            "module.weapon.autocannon-mk1",
+            "module.defence.armour-tile",
+            "module.defence.thermal-sink",
+            "module.defence.point-defence",
+            "module.weapon.pulse-laser-mk1.heavy",
+            "module.weapon.railgun-mk1.heavy",
+            "module.weapon.missile-rack-mk1.heavy",
+            "module.weapon.plasma-lance-mk1.heavy",
+            "module.defence.armour-tile.heavy",
+            "module.defence.shield-booster.heavy"
           ],
           "repairPricePerHull": 2,
           "hangar": [
@@ -2694,7 +2747,8 @@
           "enemy.red-wake.runner",
           "enemy.helix.patrol-corvette",
           "enemy.scavenger.gnat",
-          "enemy.red-wake.skirmisher"
+          "enemy.red-wake.skirmisher",
+          "enemy.red-wake.missile-raider"
         ],
         "firstDelaySeconds": 240,
         "intervalSeconds": 480,

@@ -1,0 +1,222 @@
+import { applyCommand, type Command } from '../../src/domain/commands.ts';
+import { bundledContent } from '../../src/content/bundled.ts';
+import { enemyIntent } from '../../src/domain/combat.ts';
+import type { Content } from '../../src/domain/content-types.ts';
+import { enemyWeapon, LEASH_MARGIN } from '../../src/domain/encounters.ts';
+import type { FlightInput } from '../../src/domain/flight.ts';
+import { freshEnemy } from '../../src/domain/hostiles.ts';
+import { applyEffects } from '../../src/domain/missions.ts';
+import { createNewGame } from '../../src/domain/new-game.ts';
+import type { GameEvent, GameState } from '../../src/domain/state.ts';
+import { shipStats } from '../../src/domain/stats.ts';
+import { enterSector } from '../../src/domain/world.ts';
+import { stepWorld } from '../../src/domain/world-step.ts';
+
+/**
+ * Time-to-kill harness (M4-13): each chapter's standard loadouts against every enemy, in the real simulation.
+ * An ordinary fight is a duel in open Shale space: the hostile spawns 260 units away and closes; the pilot
+ * selects it, opens fire and holds just inside its own shortest gun range. Bosses are fought by a pilot that
+ * reads telegraphs (breaks away from heavy charges, sidesteps rams, clears escorts first) and retreats to
+ * repair below 30% hull, as the integration tests do. Game time only; it proves nothing about fun.
+ *
+ * Usage: node tools/balance/ttk.ts [--markdown]
+ */
+
+type Body = Command extends infer C ? (C extends { id: string } ? Omit<C, 'id'> : never) : never;
+let serial = 0;
+function must(content: Content, state: GameState, body: Body): GameState {
+  const r = applyCommand(content, state, { ...body, id: `ttk.${serial++}` } as Command);
+  if (!r.ok) throw new Error(`${body.type}: ${r.detail}`);
+  return r.value.state;
+}
+
+const SHALE = 'sector.anchor.shale-belt';
+const HOLD: FlightInput = { thrust: { x: 0, y: 0 }, brake: true };
+
+export interface Loadout {
+  readonly id: string;
+  readonly chapter: number;
+  readonly hull: string;
+  /** slot id -> module id */
+  readonly fit: Readonly<Record<string, string>>;
+}
+
+export const LOADOUTS: readonly Loadout[] = [
+  { id: 'ch1 Kestrel AC', chapter: 1, hull: 'hull.union.kestrel', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'mining-1': 'module.mining.laser-mk1' } },
+  { id: 'ch2 Kestrel PL', chapter: 2, hull: 'hull.union.kestrel', fit: { 'weapon-1': 'module.weapon.pulse-laser-mk1', 'mining-1': 'module.mining.laser-mk2' } },
+  { id: 'ch2 Needle AC+PL', chapter: 2, hull: 'hull.vela.needle', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.pulse-laser-mk1' } },
+  { id: 'ch3 Jackal AC', chapter: 3, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1' } },
+  { id: 'ch3 Jackal AC+ION', chapter: 3, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.ion-cannon-mk1' } },
+  { id: 'ch3 Jackal AC+PL+PL', chapter: 3, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.pulse-laser-mk1', 'weapon-3': 'module.weapon.pulse-laser-mk1' } },
+  { id: 'ch4 Jackal AC+PL+ION', chapter: 4, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.pulse-laser-mk1', 'weapon-3': 'module.weapon.ion-cannon-mk1' } },
+];
+
+/** Loadouts that only exist with the M4-13 catalogue (skipped when a module is missing). */
+export const NEW_LOADOUTS: readonly Loadout[] = [
+  { id: 'ch2 Kestrel AC+shield', chapter: 2, hull: 'hull.union.kestrel', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'mining-1': 'module.mining.laser-mk2', 'utility-1': 'module.defence.shield-booster', 'utility-2': 'module.defence.thermal-sink' } },
+  { id: 'ch3 Jackal AC+PL+PL sink+shield', chapter: 3, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.pulse-laser-mk1', 'weapon-3': 'module.weapon.pulse-laser-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster' } },
+  { id: 'ch4 Jackal AC+PL+ION sink+shield+armour', chapter: 4, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.pulse-laser-mk1', 'weapon-3': 'module.weapon.ion-cannon-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' } },
+  { id: 'ch3 Jackal AC+ION sink+shield', chapter: 3, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.ion-cannon-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster' } },
+  { id: 'ch4 Jackal RAIL+PL+MSL sink+PD+armour', chapter: 4, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.railgun-mk1', 'weapon-2': 'module.weapon.pulse-laser-mk1', 'weapon-3': 'module.weapon.missile-rack-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.point-defence', 'utility-3': 'module.defence.armour-tile' } },
+];
+
+export const ORDINARY = ['enemy.scavenger.gnat', 'enemy.red-wake.skirmisher', 'enemy.red-wake.runner', 'enemy.red-wake.missile-raider', 'enemy.helix.patrol-corvette', 'enemy.helix.shield-frigate'] as const;
+
+/** A pilot past onboarding in open Shale space flying `l` at full hull and shield. Null if this build lacks a module. */
+export function pilot(content: Content, l: Loadout): GameState | null {
+  if (Object.values(l.fit).some((m) => !content.modules.has(m)) || !content.hulls.has(l.hull)) return null;
+  let s = must(content, { ...createNewGame(content), flags: { ...createNewGame(content).flags, 'deed.first-claim': true, 'unlock.cinder': true } }, { type: 'SkipTutorial' });
+  s = enterSector(content, s, SHALE, -2300, 300, Math.PI / 2, []);
+  const modules: Record<string, string> = {};
+  const fit: Record<string, string> = {};
+  Object.entries(l.fit).forEach(([slot, m], i) => {
+    modules[`module-instance.${300 + i}`] = m;
+    fit[slot] = `module-instance.${300 + i}`;
+  });
+  s = { ...s, hullId: l.hull, modules, fit, fitVersion: s.fitVersion + 1, asteroids: [], sectorRocks: {}, encounter: { ...s.encounter, nextSpawnTick: null }, reputation: { ...s.reputation, 'faction.helix-consortium': -100 } };
+  const stats = shipStats(content, s);
+  if (stats.powerUsed > stats.powerBudget) return null;
+  return { ...s, combat: { ...s.combat, hull: stats.hullMax * 1000, shield: stats.shieldMax * 1000, lastHitTick: 0, firing: false } };
+}
+
+export interface Duel {
+  readonly seconds: number | null;
+  readonly outcome: 'killed' | 'fled' | 'lost' | 'timeout';
+  /** Share of the player's hull + shield lost, percent. */
+  readonly damagePercent: number;
+  readonly overheats: number;
+}
+
+export function duel(content: Content, start: GameState, enemyId: string, maxSeconds = 120): Duel {
+  const def = content.enemies.get(enemyId);
+  if (!def) return { seconds: null, outcome: 'timeout', damagePercent: 0, overheats: 0 };
+  const enemy = { ...freshEnemy(def, 'enemy.instance.900', start.ship.x + 260, start.ship.y, -Math.PI / 2, null, null, null), mode: 'approach' as const };
+  let s: GameState = { ...start, encounter: { ...start.encounter, enemy, nextEnemy: 901 } };
+  s = must(content, s, { type: 'SelectTarget', target: enemy.id });
+  s = must(content, s, { type: 'SetFiring', firing: true });
+  const stats = shipStats(content, s);
+  const full = stats.hullMax * 1000 + stats.shieldMax * 1000;
+  let overheats = 0;
+  for (let t = 0; t < maxSeconds * 30; t++) {
+    const e = s.encounter.enemy;
+    let input = HOLD;
+    if (e !== null) {
+      if (!s.combat.firing) s = must(content, s, { type: 'SetFiring', firing: true });
+      const dx = e.x - s.ship.x;
+      const dy = e.y - s.ship.y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (d > shipStats(content, s).weaponMinRange - 15) input = { thrust: { x: dx / d, y: dy / d }, brake: false };
+    }
+    const out = stepWorld(content, s, input);
+    s = out.state;
+    overheats += out.events.filter((x) => (x.type as string) === 'Overheated').length;
+    const lost = out.events.find((x) => x.type === 'ShipDisabled');
+    if (lost) return { seconds: (t + 1) / 30, outcome: 'lost', damagePercent: 100, overheats };
+    const dead = out.events.find((x) => x.type === 'EnemyDestroyed');
+    const left = out.events.find((x) => x.type === 'EnemyLeft');
+    const dmg = Math.round(((full - s.combat.hull - s.combat.shield) * 100) / full);
+    if (dead) return { seconds: (t + 1) / 30, outcome: 'killed', damagePercent: dmg, overheats };
+    if (left) return { seconds: (t + 1) / 30, outcome: 'fled', damagePercent: dmg, overheats };
+  }
+  return { seconds: null, outcome: 'timeout', damagePercent: Math.round(((full - s.combat.hull - s.combat.shield) * 100) / full), overheats };
+}
+
+/** A boss fight from its post: telegraph-reading pilot with retreats (see the file comment). */
+export function bossFight(content: Content, start: GameState, enemyId: string, maxMinutes = 14, retreatBelow = 0.3, log: (t: number, s: GameState, events: readonly GameEvent[]) => void = () => {}): { minutes: number | null; retreats: number; phases: number; overheats: number } {
+  const post = { id: 'encounter.ttk-boss', enemy: enemyId, sector: SHALE, x: -1200, y: 300, radius: 600, hullPermille: 1000 };
+  let s = applyEffects(content, start, [{ type: 'encounter', ...post }], []);
+  let retreats = 0;
+  let retreating = false;
+  let overheats = 0;
+  let phases = 0;
+  const events: GameEvent[] = [];
+  for (let t = 0; t < maxMinutes * 1800; t++) {
+    const boss = s.encounter.enemy;
+    const stats = shipStats(content, s);
+    let input: FlightInput = HOLD;
+    if (retreating) {
+      const dx = s.ship.x - post.x;
+      const dy = s.ship.y - post.y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (boss === null && d > post.radius + LEASH_MARGIN + 50) {
+        s = { ...s, combat: { ...s.combat, hull: stats.hullMax * 1000, shield: stats.shieldMax * 1000 } };
+        retreating = false;
+      } else input = { thrust: { x: dx / d, y: dy / d }, brake: false };
+    } else if (boss !== null) {
+      if (s.combat.hull < stats.hullMax * 1000 * retreatBelow) {
+        retreating = true;
+        retreats++;
+        continue;
+      }
+      const def = content.enemies.get(boss.def)!;
+      const escorts = s.encounter.wing.filter((e) => e.group === `escort:${boss.id}` && e.mode !== 'flee');
+      const nearest = [...escorts].sort((a, b) => Math.hypot(a.x - s.ship.x, a.y - s.ship.y) - Math.hypot(b.x - s.ship.x, b.y - s.ship.y))[0];
+      const target = nearest ?? boss;
+      if (s.target !== target.id) s = must(content, s, { type: 'SelectTarget', target: target.id });
+      if (!s.combat.firing) s = must(content, s, { type: 'SetFiring', firing: true });
+      const bx = boss.x - s.ship.x;
+      const by = boss.y - s.ship.y;
+      const bd = Math.hypot(bx, by) || 1;
+      const tx = target.x - s.ship.x;
+      const ty = target.y - s.ship.y;
+      const td = Math.hypot(tx, ty) || 1;
+      const intent = enemyIntent(boss, def, s.tick);
+      const phase = def.boss?.phases[boss.phase];
+      const gun = enemyWeapon(def, boss);
+      if (phase?.ram && (intent === 'charging' || intent === 'firing') && bd < gun.range + 120) {
+        input = { thrust: { x: Math.cos(boss.heading) * 0.9 - (bx / bd) * 0.3, y: Math.sin(boss.heading) * 0.9 - (by / bd) * 0.3 }, brake: false };
+      } else if (gun.dps >= 20 && !phase?.ram && (intent === 'charging' || intent === 'firing') && bd < gun.range + 25) {
+        input = { thrust: { x: -bx / bd, y: -by / bd }, brake: false };
+      } else if (td > stats.weaponMinRange - 12) input = { thrust: { x: tx / td, y: ty / td }, brake: false };
+    } else if (s.dockedAt === null && s.encounter.scripted.length > 0) {
+      const dx = post.x - s.ship.x;
+      const dy = post.y - s.ship.y;
+      const d = Math.hypot(dx, dy) || 1;
+      input = { thrust: { x: dx / d, y: dy / d }, brake: false };
+    } else break;
+    const out = stepWorld(content, s, input);
+    s = out.state;
+    events.push(...out.events);
+    log(t, s, out.events);
+    overheats += out.events.filter((x) => (x.type as string) === 'Overheated').length;
+    phases += out.events.filter((x) => x.type === 'BossPhaseChanged').length;
+    if (out.events.some((e) => e.type === 'EncounterResolved')) return { minutes: (t + 1) / 1800, retreats, phases, overheats };
+    if (out.events.some((e) => e.type === 'ShipDisabled')) return { minutes: null, retreats, phases, overheats };
+  }
+  return { minutes: null, retreats, phases, overheats };
+}
+
+const isMain = process.argv[1] !== undefined && import.meta.url.endsWith(process.argv[1].split('/').pop()!);
+if (isMain) {
+  const content = bundledContent();
+  const all = [...LOADOUTS, ...NEW_LOADOUTS];
+  const fmt = (d: Duel): string => (d.outcome === 'killed' ? `${d.seconds!.toFixed(1)}s` : d.outcome === 'fled' ? `fled ${d.seconds!.toFixed(0)}s` : d.outcome === 'lost' ? `LOST ${d.seconds!.toFixed(0)}s` : 'timeout') + ` (-${d.damagePercent}%${d.overheats > 0 ? `, ${d.overheats} OH` : ''})`;
+  const enemies = ORDINARY.filter((e) => content.enemies.has(e));
+  console.log(`| Loadout | ${enemies.map((e) => e.replace('enemy.', '')).join(' | ')} |`);
+  console.log(`|---|${enemies.map(() => '---').join('|')}|`);
+  for (const l of all) {
+    const p = pilot(content, l);
+    if (p === null) continue;
+    console.log(`| ${l.id} | ${enemies.map((e) => fmt(duel(content, p, e))).join(' | ')} |`);
+  }
+  console.log('');
+  console.log('| Boss | Loadout | Minutes | Retreats | Phase changes | Overheats |');
+  console.log('|---|---|---|---|---|---|');
+  const bosses: [string, string][] = [
+    ['enemy.red-wake.breaker', 'ch3 Jackal AC'],
+    ['enemy.red-wake.breaker', 'ch3 Jackal AC+ION'],
+    ['enemy.red-wake.breaker', 'ch3 Jackal AC+ION sink+shield'],
+    ['enemy.red-wake.breaker', 'ch3 Jackal AC+PL+PL'],
+    ['enemy.red-wake.breaker', 'ch3 Jackal AC+PL+PL sink+shield'],
+    ['enemy.red-wake.crownbreaker', 'ch4 Jackal AC+PL+ION'],
+    ['enemy.red-wake.crownbreaker', 'ch4 Jackal AC+PL+ION sink+shield+armour'],
+    ['enemy.red-wake.crownbreaker', 'ch4 Jackal RAIL+PL+MSL sink+PD+armour'],
+  ];
+  for (const [boss, lid] of bosses) {
+    const l = all.find((x) => x.id === lid)!;
+    const p = pilot(content, l);
+    if (p === null) continue;
+    const r = bossFight(content, p, boss);
+    console.log(`| ${boss.replace('enemy.', '')} | ${lid} | ${r.minutes === null ? 'not beaten' : r.minutes.toFixed(1)} | ${r.retreats} | ${r.phases} | ${r.overheats} |`);
+  }
+}

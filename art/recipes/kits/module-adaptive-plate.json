@@ -1,0 +1,43 @@
+{
+  "id": "kit.module.adaptive-plate",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Adaptive plating: living membrane cells in a green shell that harden where they are struck.",
+  "forward": "north",
+  "size": [
+    10,
+    7
+  ],
+  "pivot": [
+    5,
+    3
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "G": {
+      "ramp": "organic-green",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "c": {
+      "ramp": "organic-green",
+      "tone": 4,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "..........",
+    "..GGGGGG..",
+    ".GcGcGcGG.",
+    ".GGGGGGGG.",
+    ".GcGcGcGG.",
+    "..GGGGGG..",
+    ".........."
+  ],
+  "anchors": []
+}

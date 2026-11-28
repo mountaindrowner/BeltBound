@@ -1,0 +1,50 @@
+{
+  "id": "kit.module.phase-emitter",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Phase screen: a violet ring emitter round a pale lens.",
+  "forward": "north",
+  "size": [
+    9,
+    9
+  ],
+  "pivot": [
+    4,
+    4
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "V": {
+      "ramp": "quor-violet",
+      "tone": 3,
+      "shade": "auto"
+    },
+    "W": {
+      "ramp": "quor-violet",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "L": {
+      "ramp": "meridian-seam",
+      "tone": 2,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    ".........",
+    "...VVV...",
+    "..V...V..",
+    ".V.WWW.V.",
+    ".V.WLW.V.",
+    ".V.WWW.V.",
+    "..V...V..",
+    "...VVV...",
+    "........."
+  ],
+  "anchors": []
+}

@@ -7,12 +7,14 @@ import { FixedStepAccumulator } from '../domain/clock.ts';
 import { machineStatus, powerReport, wantsPower } from '../domain/colony.ts';
 import { shieldCover, turretShots } from '../domain/defence.ts';
 import { LINK_TICKS } from '../domain/boarding.ts';
-import { enemyIntent, isDisabled, wallUp } from '../domain/combat.ts';
+import { enemyIntent, gunsLive, isDisabled, wallUp } from '../domain/combat.ts';
+import { firesOn } from '../domain/damage.ts';
+import { isOverheated, phaseActive } from '../domain/systems.ts';
 import { bossPhase, enemyRhythm, enemyWeapon } from '../domain/encounters.ts';
 import { hostileById, hostiles } from '../domain/hostiles.ts';
 import { aimPoint, defenceCentre, RUN_LOCK_FULL } from '../domain/scenarios.ts';
 import type { EnemyState } from '../domain/state.ts';
-import { tracerStyle, weaponMounts } from './weapon-mounts.ts';
+import { kitPlacements, tracerStyle, weaponMounts } from './weapon-mounts.ts';
 import { sectorOf } from '../domain/commands.ts';
 import { pulseSignals } from '../domain/scanner.ts';
 import type { FlightInput } from '../domain/flight.ts';
@@ -96,6 +98,13 @@ export class FlightScene extends Phaser.Scene {
   private shipMeta!: RegistrySprite;
   private exhausts: { sprite: Phaser.GameObjects.Image; ax: number; ay: number }[] = [];
   private exhaustFrames: readonly string[] = [];
+  /** Snap-on module kits on the player's hull (M4-13), rebuilt when the fit changes. */
+  private kits: { sprite: Phaser.GameObjects.Image; ax: number; ay: number }[] = [];
+  private kitKey = '';
+  /** Hostiles that just took shield, hull or deflected damage (frame count), for shimmer and sparks. */
+  private readonly shieldShimmer = new Map<string, number>();
+  /** Point defence kills and missile hits: a small pop where it happened. Render-only. */
+  private pops: { x: number; y: number; age: number; colour: number; from: { x: number; y: number } | null }[] = [];
   private readonly rocks = new Map<string, Phaser.GameObjects.Image>();
   private readonly contactSprites = new Map<string, Phaser.GameObjects.Image>();
   private overlay!: Phaser.GameObjects.Graphics;
@@ -106,7 +115,7 @@ export class FlightScene extends Phaser.Scene {
   private colonyKey = '';
   private readonly droneSprites = new Map<string, Phaser.GameObjects.Image>();
   /** Every hostile ship (the lead slot and the wing), by enemy id: its sprite, hit flash and last hull seen. */
-  private readonly hostileSprites = new Map<string, { sprite: Phaser.GameObjects.Image; flash: number; lastHull: number }>();
+  private readonly hostileSprites = new Map<string, { sprite: Phaser.GameObjects.Image; flash: number; lastHull: number; kits: { sprite: Phaser.GameObjects.Image; ax: number; ay: number }[] }>();
   /** Allied freighters by id, and when each last took fire (frame count) for its shield ring. */
   private readonly allySprites = new Map<string, Phaser.GameObjects.Image>();
   private readonly allyHitFrame = new Map<string, number>();
@@ -174,6 +183,10 @@ export class FlightScene extends Phaser.Scene {
     this.fragments = [];
     this.pendingFragments = [];
     this.exhausts = [];
+    this.kits = [];
+    this.kitKey = '';
+    this.shieldShimmer.clear();
+    this.pops = [];
     this.shipSpriteId = '';
     this.landmarkSprites.clear();
   }
@@ -353,11 +366,25 @@ export class FlightScene extends Phaser.Scene {
         const def = game.content.enemies.get(enemy.def)!;
         const meta = this.deps.registry.sprites[def.sprite]!;
         const sprite = this.add.image(0, 0, 'sprites', def.sprite).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]);
-        entry = { sprite, flash: 0, lastHull: enemy.hull };
+        // Its shield emitters, plates and pods on its own anchors (content `kits`; presentation only).
+        const kits = def.kits.flatMap((k) => {
+          const a = meta.anchors.find((x) => x.id === k.anchor);
+          const km = this.deps.registry.sprites[k.kit];
+          if (!a || !km) return [];
+          return [{ sprite: this.add.image(0, 0, 'sprites', k.kit).setOrigin(km.pivot[0] / km.size[0], km.pivot[1] / km.size[1]), ax: a.x, ay: a.y }];
+        });
+        entry = { sprite, flash: 0, lastHull: enemy.hull, kits };
         this.hostileSprites.set(enemy.id, entry);
         this.children.bringToTop(this.overlay);
       }
-      entry.sprite.setPosition(Math.round(enemy.x), Math.round(enemy.y)).setRotation(quantizeHeading(enemy.heading));
+      const eh = quantizeHeading(enemy.heading);
+      entry.sprite.setPosition(Math.round(enemy.x), Math.round(enemy.y)).setRotation(eh);
+      for (const k of entry.kits) {
+        const off = rotateAnchor(k.ax, k.ay, eh);
+        k.sprite.setPosition(Math.round(enemy.x + off.x), Math.round(enemy.y + off.y)).setRotation(eh);
+        if (isDisabled(enemy, game.state.tick)) k.sprite.setTint(0x6c7a93);
+        else k.sprite.clearTint();
+      }
       // A hull hit flashes it briefly; engines and guns down turn it dark (flat palette shades).
       if (enemy.hull < entry.lastHull && entry.flash <= 0) entry.flash = 60;
       entry.lastHull = enemy.hull;
@@ -369,6 +396,7 @@ export class FlightScene extends Phaser.Scene {
     for (const [id, entry] of this.hostileSprites) {
       if (alive.has(id)) continue;
       entry.sprite.destroy();
+      for (const k of entry.kits) k.sprite.destroy();
       this.hostileSprites.delete(id);
     }
   }
@@ -445,6 +473,26 @@ export class FlightScene extends Phaser.Scene {
     }
   }
 
+  /** The fitted modules' snap-on kits at their slots' anchors (src/render/weapon-mounts.ts `kitPlacements`). */
+  private syncKits(): void {
+    const { game, registry } = this.deps;
+    const hull = game.content.hulls.get(game.state.hullId)!;
+    const fitted = Object.entries(game.state.fit).map(([slot, instance]) => {
+      const def = game.content.modules.get(game.state.modules[instance]!)!;
+      return { slot, kit: def.kit, composite: hull.spriteByModule[def.id] !== undefined };
+    });
+    const key = `${this.shipSpriteId}|${JSON.stringify(fitted)}`;
+    if (key === this.kitKey) return;
+    this.kitKey = key;
+    for (const k of this.kits) k.sprite.destroy();
+    this.kits = kitPlacements(this.shipMeta, fitted).flatMap((p) => {
+      const km = registry.sprites[p.kit];
+      if (!km) return [];
+      return [{ sprite: this.add.image(0, 0, 'sprites', p.kit).setOrigin(km.pivot[0] / km.size[0], km.pivot[1] / km.size[1]), ax: p.x, ay: p.y }];
+    });
+    this.children.bringToTop(this.overlay);
+  }
+
   /** Pick the composite that matches what is actually fitted. */
   private syncShipSprite(): void {
     const { game, registry } = this.deps;
@@ -510,6 +558,19 @@ export class FlightScene extends Phaser.Scene {
       }
       if (e.type === 'ScanPulsed') this.pulseAge = 0;
       if (e.type === 'ShipHit' && e.shield > 0) this.lastShieldHit = this.deps.game.state.tick;
+      if (e.type === 'HostileHit' && (e.shield > 0 || e.deflected > 0)) {
+        if (e.shield > 0) this.shieldShimmer.set(e.enemy, this.frameCount);
+        // Armour turning a hit aside: a few sparks off the plate, on the side facing you (fixed fan, no randomness).
+        const target = hostileById(this.deps.game.state, e.enemy);
+        if (target && e.deflected > 0 && this.frameCount % 3 === 0) this.sparks(target, e.damageType === 'kinetic' ? 0xffe1a0 : 0xd7e0de);
+      }
+      if (e.type === 'MissileIntercepted') {
+        const st = this.deps.game.state;
+        const by = e.by === 'player' ? st.ship : hostileById(st, e.by);
+        this.pops.push({ x: e.x, y: e.y, age: 0, colour: 0xffe1a0, from: by ? { x: by.x, y: by.y } : null });
+      }
+      if (e.type === 'MissileHit') this.pops.push({ x: e.x, y: e.y, age: 0, colour: 0xef8269, from: null });
+      if (e.type === 'Overheated' || e.type === 'SubsystemDown') this.shake(1, 140);
       if (e.type === 'OreExtracted') {
         rocksChanged = true;
         const rock = this.deps.game.state.asteroids.find((a) => a.id === e.asteroid);
@@ -627,6 +688,16 @@ export class FlightScene extends Phaser.Scene {
         if (this.frameCount % 6 < 3) g.fillStyle(0xbba5e5, 1).fillRect(Math.round(ex + Math.cos(this.frameCount) * r) - 1, Math.round(ey + Math.sin(this.frameCount) * r) - 1, 2, 2);
       }
     }
+    // A shield taking hits: segmented teal arcs round the hull that rotate and fade (palette, hard pixels, no blur).
+    const shimmer = this.shieldShimmer.get(enemy.id);
+    if (shimmer !== undefined && this.frameCount - shimmer < 12 && enemy.shield > 0) {
+      const size = this.deps.registry.sprites[def.sprite]?.size ?? [0, 0];
+      const r = Math.max(def.collisionRadius + 4, Math.ceil(Math.max(size[0], size[1]) / 2) + 2);
+      const resisted = def.defence.shieldResist.energy > 0 || def.defence.shieldResist.kinetic > 0;
+      this.dashedRing(g, ex, ey, r, resisted ? 0xbba5e5 : 0x74c5b3, 0.85 - (this.frameCount - shimmer) * 0.06, this.deps.reducedMotion() ? 0 : (this.frameCount % 60) / 60);
+    }
+    // A knocked-out subsystem: a slow red blink on its hull edge so the target card's warning has a place in space.
+    if (Object.values(enemy.subsystems).some((until) => state.tick < until) && this.frameCount % 30 < 15) g.fillStyle(0xef8269, 1).fillRect(ex - 1, ey - def.collisionRadius - 4, 3, 2);
     // Regrouping: shields coming back up, a slow teal shimmer.
     if (intent === 'regrouping' && this.frameCount % 20 < 12) g.lineStyle(1, 0x74c5b3, 0.8).strokeCircle(ex, ey, def.collisionRadius + 6);
     // Its fire: at you, or at the freighter or structure it is after.
@@ -634,7 +705,7 @@ export class FlightScene extends Phaser.Scene {
     const ax = point?.x ?? sx;
     const ay = point?.y ?? sy;
     const da = Math.hypot(ax - ex, ay - ey) || 1;
-    if (intent === 'firing' && !phase?.ram && da <= gun.range + (point?.radius ?? 0) && state.dockedAt === null && state.tick % 4 < 2) {
+    if (intent === 'firing' && !phase?.ram && gun.missile === null && da <= gun.range + (point?.radius ?? 0) && state.dockedAt === null && state.tick % 4 < 2) {
       const k = 6 + ((state.tick * 7) % 10);
       g.lineStyle(1, 0xef8269, 1).lineBetween(ex + ((ax - ex) / da) * k, ey + ((ay - ey) / da) * k, ex + ((ax - ex) / da) * (k + 9), ey + ((ay - ey) / da) * (k + 9));
       g.lineBetween(ex + ((ax - ex) / da) * (da * 0.5), ey + ((ay - ey) / da) * (da * 0.5), ex + ((ax - ex) / da) * (da * 0.5 + 8), ey + ((ay - ey) / da) * (da * 0.5 + 8));
@@ -708,6 +779,20 @@ export class FlightScene extends Phaser.Scene {
   }
 
   /** A pirate breaks up: a flash, a ring, hull plates flying apart, embers and smoke. */
+  /** Armour sparks: a short fan of hot pixels off the hull on the side facing the player. */
+  private sparks(enemy: EnemyState, colour: number): void {
+    const state = this.deps.game.state;
+    const def = this.deps.game.content.enemies.get(enemy.def)!;
+    const toward = Math.atan2(state.ship.y - enemy.y, state.ship.x - enemy.x);
+    const x = enemy.x + Math.cos(toward) * def.collisionRadius * 0.8;
+    const y = enemy.y + Math.sin(toward) * def.collisionRadius * 0.8;
+    for (let i = 0; i < 4; i++) {
+      const a = toward + ((i - 1.5) * 0.45);
+      const speed = 50 + ((this.frameCount * 7 + i * 31) % 40);
+      this.debris.push({ x, y, age: 0, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life: 0.25 + i * 0.04, size: 1, colour: i % 2 ? colour : 0xffffff });
+    }
+  }
+
   private explode(x: number, y: number): void {
     this.bursts.push({ x, y, age: 0 });
     this.fireballs.push({ x, y, age: 0 });
@@ -771,6 +856,7 @@ export class FlightScene extends Phaser.Scene {
     const t1 = performance.now();
     this.frameCount++;
     this.syncShipSprite();
+    this.syncKits();
 
     const prev = game.previous;
     const state = game.state;
@@ -783,6 +869,13 @@ export class FlightScene extends Phaser.Scene {
     const sx = Math.round(x);
     const sy = Math.round(y);
     this.ship.setPosition(sx, sy).setRotation(heading).setVisible(state.dockedAt === null);
+    // Phased: the hull goes half out of the world (a flat alpha step, never a blur; it flickers unless Reduce motion).
+    const phased = phaseActive(state);
+    this.ship.setAlpha(phased ? (this.deps.reducedMotion() || this.frameCount % 8 < 5 ? 0.45 : 0.7) : 1);
+    for (const k of this.kits) {
+      const off = rotateAnchor(k.ax, k.ay, heading);
+      k.sprite.setPosition(sx + Math.round(off.x), sy + Math.round(off.y)).setRotation(heading).setVisible(state.dockedAt === null).setAlpha(phased ? 0.45 : 1);
+    }
 
     const frameIndex = ship.throttle <= 0.02 || state.dockedAt !== null ? -1 : Math.min(2, Math.floor(ship.throttle * 2.2 + (state.tick % 4 < 2 ? 0.45 : 0)));
     for (const e of this.exhausts) {
@@ -947,7 +1040,7 @@ export class FlightScene extends Phaser.Scene {
     // Combat: tracers both ways, a shield ring when the shield takes a hit, red edge marker. Every hostile, lead and wing.
     for (const enemy of all) this.drawHostile(g, enemy, sx, sy);
     // The player's guns: every fitted weapon in range fires from its own mount, in its own style and cadence.
-    const aimed = state.combat.firing && state.dockedAt === null ? hostileById(state, state.target) : null;
+    const aimed = state.combat.firing && state.dockedAt === null && gunsLive(state) ? hostileById(state, state.target) : null;
     if (aimed) {
       const tx = Math.round(aimed.x);
       const ty = Math.round(aimed.y);
@@ -965,6 +1058,23 @@ export class FlightScene extends Phaser.Scene {
         const uy = (ty - my) / d;
         // Each gun on its own beat, offset by its index so a battery ripples instead of firing as one.
         const beat = (state.tick + i * 2) % style.every;
+        if (style.kind === 'missile') return; // its missiles are drawn in flight
+        if (style.kind === 'rail') {
+          // The slug lands on the gun's own cadence (the combat rule): a full-length streak that fades over four ticks.
+          const since = [0, 1, 2, 3].find((k) => firesOn(w.def, state.tick - k, i * 7));
+          if (since === undefined) return;
+          g.lineStyle(since === 0 ? 3 : 2, style.colour, 1 - since * 0.22).lineBetween(mx, my, tx, ty);
+          g.lineStyle(1, style.core, 1 - since * 0.25).lineBetween(mx, my, tx, ty);
+          if (since === 0) g.fillStyle(style.core, 1).fillRect(mx - 2, my - 2, 4, 4);
+          return;
+        }
+        if (style.kind === 'lance') {
+          const flicker = this.deps.reducedMotion() ? 0 : this.frameCount % 4 < 2 ? 1 : 0;
+          g.lineStyle(4 + flicker, 0xb5532e, 0.8).lineBetween(mx, my, tx, ty);
+          g.lineStyle(2, style.colour, 1).lineBetween(mx, my, tx, ty);
+          g.lineStyle(1, style.core, 1).lineBetween(mx, my, tx, ty);
+          return;
+        }
         if (style.beam) {
           if (beat < 2) {
             g.lineStyle(style.width + 1, style.colour, 0.75).lineBetween(mx, my, tx, ty);
@@ -985,7 +1095,36 @@ export class FlightScene extends Phaser.Scene {
         if (beat === 1) g.fillStyle(0xffffff, 1).fillRect(tx - 1 + ((state.tick * 3 + i * 5) % 5) - 2, ty - 1 + ((state.tick * 7 + i * 3) % 5) - 2, 2, 2);
       });
     }
-    if (state.tick - this.lastShieldHit < 6) g.lineStyle(1, 0x74c5b3, 0.9).strokeCircle(sx, sy, 22);
+    if (state.tick - this.lastShieldHit < 6) this.dashedRing(g, sx, sy, 22, 0x74c5b3, 0.9, this.deps.reducedMotion() ? 0 : (this.frameCount % 40) / 40);
+    // Missiles in flight: a hot head and a stepped trail behind it along its heading (both sides' missiles).
+    for (const m of state.systems.missiles) {
+      const mx = Math.round(m.x);
+      const my = Math.round(m.y);
+      const hx = Math.sin(m.heading);
+      const hy = -Math.cos(m.heading);
+      const trail = this.deps.reducedMotion() ? 2 : 5;
+      for (let k = trail; k >= 1; k--) g.fillStyle(k % 2 ? 0xf08a3c : 0xffd27a, 1 - k / (trail + 1)).fillRect(Math.round(mx - hx * k * 3), Math.round(my - hy * k * 3), 2, 2);
+      g.fillStyle(m.from === 'player' ? 0xffffff : 0xef8269, 1).fillRect(mx - 1, my - 1, 3, 3);
+    }
+    // Point defence kills and missile hits: a tracer from the gun and a small ring that grows and fades.
+    this.pops = this.pops.filter((p) => {
+      p.age += delta / 350;
+      if (p.age >= 1) return false;
+      if (p.from && p.age < 0.3) g.lineStyle(1, 0xffe1a0, 1).lineBetween(Math.round(p.from.x), Math.round(p.from.y), Math.round(p.x), Math.round(p.y));
+      g.lineStyle(1, p.colour, 1 - p.age).strokeCircle(Math.round(p.x), Math.round(p.y), Math.round(2 + p.age * 8));
+      return true;
+    });
+    // Overheated: vents puff from both flanks (stepped grey pixels; still with Reduce motion), and a phased hull wears a violet ring.
+    if (state.dockedAt === null && isOverheated(state)) {
+      for (const side of [-1, 1]) {
+        const off = rotateAnchor(side * Math.max(6, this.shipMeta.pivot[0] - 4), 4, heading);
+        for (let k = 0; k < 3; k++) {
+          const rise = this.deps.reducedMotion() ? k * 2 : ((this.frameCount + k * 7) % 20) / 2;
+          g.fillStyle(k === 0 ? 0xd7e0de : 0xa7bbc4, 0.9 - k * 0.25).fillRect(sx + Math.round(off.x + side * rise), sy + Math.round(off.y - rise * 0.4), 2, 2);
+        }
+      }
+    }
+    if (state.dockedAt === null && phaseActive(state)) this.dashedRing(g, sx, sy, Math.max(16, Math.ceil(Math.max(this.shipMeta.size[0], this.shipMeta.size[1]) / 2) + 3), 0xbba5e5, 0.8, this.deps.reducedMotion() ? 0 : (this.frameCount % 90) / 90);
     // Explosion debris and smoke: integer positions, palette colours, gone in under a second and a half.
     this.debris = this.debris.filter((d) => {
       d.age += delta / 1000;

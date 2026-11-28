@@ -62,6 +62,8 @@ export class Panels {
   private colonyFocus: string | null = null;
   /** The colony Flow detail is collapsed unless the player opens it. */
   private flowOpen = false;
+  /** The Workshop's advanced view stays open across refits once opened. */
+  private advancedOpen = false;
   private readonly root = el('panel');
   private readonly game: Game;
   private readonly menu: MenuActions;
@@ -289,18 +291,11 @@ export class Panels {
     const view = selectWorkshop(game.content, game.state)!;
     const body = h('div', { class: 'body' });
     if (view.priceNote) body.append(h('p', { class: 'note warn', id: 'price-note' }, view.priceNote));
-    const s = view.stats;
+    // Six large stats (masterplan §06.2 basic view), then the advanced view folded away, all from the fit's own stats.
     body.append(
-      h(
-        'div',
-        { class: 'summary', id: 'ship-stats' },
-        h('span', {}, 'Credits ', h('b', {}, `${view.credits.toLocaleString('en-US')} Cr`)),
-        h('span', {}, 'Cargo ', h('b', {}, String(s.cargoCapacity))),
-        h('span', {}, 'Mining ', h('b', {}, `${(s.miningRateMilli / 1000).toFixed(1)}/s`)),
-        h('span', {}, 'Speed ', h('b', {}, `${s.speedPercent}%`)),
-        h('span', {}, 'Power ', h('b', {}, `${s.powerUsed}/${s.powerBudget}`)),
-        h('span', {}, 'Hull ', h('b', {}, `${view.repair ? view.repair.hull : s.hullMax}/${s.hullMax}`)),
-      ),
+      h('p', { class: 'note' }, 'Credits ', h('b', {}, `${view.credits.toLocaleString('en-US')} Cr`)),
+      h('div', { class: 'summary stats6', id: 'ship-stats' }, ...view.basic.map((c) => h('span', {}, `${c.label} `, h('b', {}, c.value)))),
+      h('details', { class: 'advanced', id: 'ship-advanced', open: this.advancedOpen, toggle: (e?: Event) => { this.advancedOpen = (e?.currentTarget as HTMLDetailsElement | undefined)?.open ?? !this.advancedOpen; } }, h('summary', {}, 'Advanced: heat, range, tracking, shields, armour'), h('dl', {}, ...view.advanced.flatMap((r) => [h('dt', {}, r.label), h('dd', {}, r.value)]))),
     );
     if (view.repair) {
       const r = view.repair;
@@ -338,7 +333,7 @@ export class Panels {
           h(
             'div',
             { class: 'row' },
-            h('div', { class: 'grow' }, h('div', {}, offer.module.name), h('div', { class: 'sub' }, offer.effects), h('div', { class: offer.blocked ? 'sub warn' : 'sub good' }, offer.blocked ?? `After fitting: ${offer.delta}`)),
+            h('div', { class: 'grow' }, h('div', {}, offer.module.name), h('div', { class: 'sub' }, offer.line), h('div', { class: 'sub' }, offer.effects), h('div', { class: offer.blocked ? 'sub warn' : 'sub good' }, offer.blocked ?? `After fitting: ${offer.delta}`)),
             h('button', { type: 'button', class: 'primary', disabled: offer.blocked !== null, 'data-module': offer.module.id, 'data-slot': slot.slot, click: act }, owned ? 'Fit (owned)' : `Buy & fit · −${offer.price}`),
           ),
         );

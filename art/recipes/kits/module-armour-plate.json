@@ -1,0 +1,49 @@
+{
+  "id": "kit.module.armour-plate",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Armour tile: a bolted slab of plate with corner rivets and a chamfered top edge.",
+  "forward": "north",
+  "size": [
+    11,
+    8
+  ],
+  "pivot": [
+    5,
+    4
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "H": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "P": {
+      "ramp": "helix-gunmetal",
+      "tone": 3,
+      "shade": "auto"
+    },
+    "r": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "...........",
+    "..HHHHHHH..",
+    ".HPPPPPPPH.",
+    ".HrPPPPPrH.",
+    ".HPPPPPPPH.",
+    ".HrPPPPPrH.",
+    "..HHHHHHH..",
+    "..........."
+  ],
+  "anchors": []
+}

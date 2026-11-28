@@ -1,0 +1,59 @@
+{
+  "id": "kit.module.shield-emitter",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Shield booster: a teal emitter dome on a steel collar, the glow core facing out.",
+  "forward": "north",
+  "size": [
+    9,
+    8
+  ],
+  "pivot": [
+    4,
+    4
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "T": {
+      "ramp": "coolant-teal",
+      "tone": 3,
+      "shade": "round"
+    },
+    "t": {
+      "ramp": "coolant-teal",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "coolant-teal",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 0,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    ".........",
+    "...SSS...",
+    "..STTTS..",
+    ".STtCtTS.",
+    ".STTCTTS.",
+    "..STTTS..",
+    "...SDS...",
+    "........."
+  ],
+  "anchors": []
+}

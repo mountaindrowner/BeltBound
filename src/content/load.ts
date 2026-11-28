@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type TutorialStepDef } from '../domain/content-types.ts';
+import { expandEditions } from './editions.ts';
+import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type CombatRulesDef, type TypeTable, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type TutorialStepDef } from '../domain/content-types.ts';
 
 /**
  * Parse and cross-check raw content JSON. Used at boot, by tests and by
@@ -13,15 +14,73 @@ const lock = z.strictObject({ flag: flagKey, lockedText: z.string().min(1).max(1
 
 const resourceSchema = z.strictObject({ id: id('resource'), name: z.string().min(1), referencePrice: z.number().int().min(1), hardnessPermille: z.number().int().min(100).max(2000), protected: z.boolean(), kind: z.enum(['raw', 'processed']), asteroidSprite: z.string().regex(/^asteroid\.[a-z-]+$/) });
 const slotType = z.enum(['mining', 'weapon', 'utility']);
-const weaponSchema = z.strictObject({ dps: z.number().int().min(1).max(500), range: z.number().int().min(20).max(2000), hullPermille: z.number().int().min(100).max(3000), shieldPermille: z.number().int().min(100).max(3000), disablePermille: z.number().int().min(0).max(5000) });
+const damageType = z.enum(['kinetic', 'energy', 'ion', 'explosive']);
+const permille = z.number().int().min(0).max(1000);
+/** Resistance by damage type in permille; types left out resist nothing. */
+const typeTable = z.strictObject({ kinetic: permille.default(0), energy: permille.default(0), ion: permille.default(0), explosive: permille.default(0) }).default({ kinetic: 0, energy: 0, ion: 0, explosive: 0 });
+/**
+ * A gun. The M4-13 fields default to the M4-09c behaviour (kinetic, no heat, always on target, continuous fire),
+ * so enemy weapons and turrets written before damage types keep their numbers.
+ */
+const weaponSchema = z.strictObject({
+  dps: z.number().int().min(1).max(500),
+  range: z.number().int().min(20).max(2000),
+  hullPermille: z.number().int().min(100).max(3000),
+  shieldPermille: z.number().int().min(100).max(3000),
+  disablePermille: z.number().int().min(0).max(5000),
+  type: damageType.default('kinetic'),
+  heatPerSecond: z.number().int().min(0).max(60).default(0),
+  trackingPermille: z.number().int().min(100).max(1000).default(1000),
+  cadenceTicks: z.number().int().min(1).max(300).default(1),
+  missile: z.strictObject({ speed: z.number().int().min(60).max(800), lifeSeconds: z.number().int().min(1).max(10) }).nullable().default(null),
+});
+const editionId = z.enum(['efficient', 'heavy', 'precision']);
 const moduleSchema = z.strictObject({
   id: id('module'),
   name: z.string().min(1),
   slotType,
   power: quantity,
   price: quantity,
-  effects: z.strictObject({ miningRateMilli: quantity.optional(), cargo: z.number().int().optional(), speedPercent: z.number().int().min(-60).max(100).optional(), scanRange: quantity.optional(), weapon: weaponSchema.optional(), boarding: quantity.optional() }),
+  size: z.enum(['S', 'M', 'L']).default('S'),
+  unique: z.boolean().default(false),
+  kit: z.string().regex(/^kit\.[a-z0-9.-]+$/).nullable().default(null),
+  editions: z.array(editionId).max(3).default([]),
+  effects: z.strictObject({
+    miningRateMilli: quantity.optional(),
+    cargo: z.number().int().optional(),
+    speedPercent: z.number().int().min(-60).max(100).optional(),
+    scanRange: quantity.optional(),
+    weapon: weaponSchema.optional(),
+    boarding: quantity.optional(),
+    heatPerSecond: z.number().int().min(0).max(60).optional(),
+    shield: z.strictObject({ capacity: z.number().int().min(1).max(2000), rechargeBonusPermille: z.number().int().min(0).max(1000).default(0), delayCutPermille: z.number().int().min(0).max(800).default(0) }).optional(),
+    armour: z.strictObject({ hull: z.number().int().min(0).max(2000), armourPermille: permille, resist: typeTable }).optional(),
+    adaptive: z.strictObject({ maxPermille: permille, perSecondPermille: z.number().int().min(1).max(1000) }).optional(),
+    pointDefence: z.strictObject({ range: z.number().int().min(20).max(400), everyTicks: z.number().int().min(3).max(120) }).optional(),
+    cooling: z.number().int().min(1).max(60).optional(),
+    phase: z.strictObject({ seconds: z.number().int().min(1).max(10), cooldownSeconds: z.number().int().min(5).max(120), heat: z.number().int().min(0).max(60) }).optional(),
+  }),
   description: z.string().min(1),
+});
+const coolingSchema = z.strictObject({ active: z.number().int().min(0).max(100), idle: z.number().int().min(0).max(100) });
+const editionRuleSchema = z.strictObject({ name: z.string().min(1).max(20), line: z.string().min(1).max(100), primaryPermille: z.number().int().min(500).max(1500), powerPermille: z.number().int().min(500).max(1500), heatPermille: z.number().int().min(500).max(1500), massPermille: z.number().int().min(500).max(1500), precisionPermille: z.number().int().min(500).max(1500), pricePermille: z.number().int().min(500).max(2000) });
+const combatSchema = z.strictObject({
+  note: z.string().optional(),
+  damageTypes: z.array(z.strictObject({ id: damageType, name: z.string().min(1).max(20), short: z.string().min(2).max(4), summary: z.string().min(1).max(120) })).length(4),
+  caps: z.strictObject({ typeResistPermille: permille, armourPermille: permille, mitigationPermille: permille }),
+  shields: z.strictObject({ rechargePermillePerSecond: z.number().int().min(1).max(500), delaySeconds: z.number().int().min(0).max(30) }),
+  heat: z.strictObject({
+    max: z.literal(100),
+    softAt: z.number().int().min(1).max(99),
+    softOutputPermille: permille,
+    lockSeconds: z.number().int().min(0).max(20),
+    resumeBelow: z.number().int().min(0).max(99),
+    cooling: z.strictObject({ S: coolingSchema, M: coolingSchema, H: coolingSchema, C: coolingSchema }),
+  }),
+  subsystems: z.strictObject({ everyHullPermille: z.number().int().min(50).max(1000), playerSeconds: z.number().int().min(1).max(30), enemySeconds: z.number().int().min(1).max(30), order: z.array(z.enum(['engines', 'weapons', 'shields'])).min(1).max(3), enginesSpeedPermille: permille, enginesThrustPermille: permille }),
+  tracking: z.strictObject({ smallRadius: z.number().int().min(1).max(100), largeRadius: z.number().int().min(2).max(400) }),
+  sizes: z.strictObject({ S: z.array(z.enum(['S', 'M', 'L'])).min(1), M: z.array(z.enum(['S', 'M', 'L'])).min(1), H: z.array(z.enum(['S', 'M', 'L'])).min(1), C: z.array(z.enum(['S', 'M', 'L'])).min(1) }),
+  editions: z.strictObject({ efficient: editionRuleSchema, heavy: editionRuleSchema, precision: editionRuleSchema }),
 });
 const hullSchema = z.strictObject({
   id: id('hull'),
@@ -164,6 +223,10 @@ const enemySchema = z.strictObject({
   fleeSpeedPercent: z.number().int().min(10).max(200),
   description: z.string().min(1),
   surrender: z.strictObject({ credits: z.number().int().min(1).max(1_000_000) }).nullable().default(null),
+  defence: z
+    .strictObject({ armourPermille: permille.default(0), shieldResist: typeTable, hullResist: typeTable, pointDefence: z.strictObject({ range: z.number().int().min(20).max(400), everyTicks: z.number().int().min(3).max(120) }).nullable().default(null) })
+    .default({ armourPermille: 0, shieldResist: { kinetic: 0, energy: 0, ion: 0, explosive: 0 }, hullResist: { kinetic: 0, energy: 0, ion: 0, explosive: 0 }, pointDefence: null }),
+  kits: z.array(z.strictObject({ anchor: z.string().regex(/^[a-z0-9-]+$/), kit: z.string().regex(/^kit\.[a-z0-9.-]+$/) })).max(12).default([]),
   patrol: z
     .strictObject({ engagesAtOrBelow: z.number().int().min(-100).max(100), warnsAtOrBelow: z.number().int().min(-100).max(100), hail: z.string().min(1).max(160), warning: z.string().min(1).max(160), provokedReputation: z.number().int().min(-25).max(0) })
     .nullable()
@@ -406,6 +469,8 @@ export interface RawContent {
   readonly portraits: unknown;
   /** content/scenarios.json: convoys, defended zones and evasion runs (absent = none). */
   readonly scenarios?: unknown;
+  /** content/combat.json: damage types, resistances, shields, heat, subsystems, sizes and editions. */
+  readonly combat: unknown;
 }
 
 const range = z.tuple([z.number().int().min(1), z.number().int().min(1)]).refine(([a, b]) => a <= b, 'range must be [min, max]');
@@ -429,7 +494,10 @@ function index<T extends { id: string }>(kind: string, items: readonly T[], erro
 export function loadContent(raw: RawContent): Content {
   const errors: string[] = [];
   const resources = index<ResourceDef>('resource', z.strictObject({ resources: z.array(resourceSchema) }).parse(raw.resources).resources, errors);
-  const modules = index<ModuleDef>('module', z.strictObject({ modules: z.array(moduleSchema) }).parse(raw.modules).modules, errors);
+  const combat = combatSchema.parse(raw.combat) as unknown as CombatRulesDef;
+  const authored = z.strictObject({ note: z.string().optional(), modules: z.array(moduleSchema) }).parse(raw.modules).modules.map((m) => ({ ...m, edition: 'standard' as const, family: m.id }));
+  const modules = index<ModuleDef>('module', expandEditions(authored as Parameters<typeof expandEditions>[0], combat), errors);
+  errors.push(...checkCombatContent(combat, authored as unknown as (ModuleDef & { editions: readonly string[] })[]));
   const hulls = index<HullDef>('hull', z.strictObject({ hulls: z.array(hullSchema) }).parse(raw.hulls).hulls, errors);
   const sectors = index<SectorDef>('sector', z.strictObject({ sectors: z.array(sectorSchema) }).parse(raw.sectors).sectors, errors);
   const dialogues = index<DialogueDef>('dialogue', raw.dialogues.map((d) => dialogueSchema.parse(d)), errors);
@@ -571,6 +639,16 @@ export function loadContent(raw: RawContent): Content {
   }
 
   for (const m of modules.values()) if ((m.slotType === 'weapon') !== (m.effects.weapon !== undefined)) errors.push(`${m.id}: weapon modules, and only they, need weapon stats`);
+  for (const m of modules.values()) if (m.slotType !== 'utility' && (m.effects.shield || m.effects.armour || m.effects.adaptive || m.effects.pointDefence || m.effects.cooling || m.effects.phase)) errors.push(`${m.id}: shields, armour, point defence, sinks and screens go in utility slots`);
+  for (const m of modules.values()) if (m.effects.adaptive && !m.effects.armour) errors.push(`${m.id}: adaptive plating is armour (needs armour stats)`);
+  for (const m of modules.values()) if (!Object.values(combat.sizes).some((sizes) => sizes.includes(m.size))) errors.push(`${m.id}: size ${m.size} fits no hull class`);
+  // Resistances and plating within the masterplan caps (stacking is clamped again in play).
+  const overCap = (where: string, armour: number, ...tables: TypeTable[]): void => {
+    if (armour > combat.caps.armourPermille) errors.push(`${where}: armour ${armour} is over the ${combat.caps.armourPermille} cap`);
+    for (const tbl of tables) for (const [k, v] of Object.entries(tbl)) if (v > combat.caps.typeResistPermille) errors.push(`${where}: ${k} resistance ${v} is over the ${combat.caps.typeResistPermille} cap`);
+  };
+  for (const m of modules.values()) if (m.effects.armour) overCap(m.id, m.effects.armour.armourPermille, m.effects.armour.resist);
+  for (const e of enemies.values()) overCap(e.id, e.defence.armourPermille, e.defence.shieldResist, e.defence.hullResist);
   for (const hull of hulls.values()) {
     if (new Set(hull.slots.map((s) => s.id)).size !== hull.slots.length) errors.push(`${hull.id}: duplicate slot ids`);
   }
@@ -883,7 +961,24 @@ export function loadContent(raw: RawContent): Content {
   for (const m of missions.values()) if (m.start === 'effect' && !startedBy.has(m.id)) errors.push(`${m.id}: nothing ever starts it`);
 
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat };
+}
+
+/** The combat tables hold together, and only weapons, shields and armour have editions. */
+function checkCombatContent(combat: CombatRulesDef, authored: readonly (ModuleDef & { readonly editions: readonly string[] })[]): string[] {
+  const errors: string[] = [];
+  const types = combat.damageTypes.map((d) => d.id);
+  if (new Set(types).size !== types.length) errors.push('combat: each damage type once');
+  if (combat.heat.resumeBelow >= combat.heat.max) errors.push('combat: heat must resume below its maximum');
+  if (combat.tracking.smallRadius >= combat.tracking.largeRadius) errors.push('combat: tracking small radius must be below the large radius');
+  if (!combat.sizes.S.includes('S')) errors.push('combat: small hulls must take S modules');
+  for (const m of authored) {
+    if (m.editions.length > 0 && !(m.effects.weapon || m.effects.shield || m.effects.armour)) errors.push(`${m.id}: editions are for weapons, shields and armour`);
+    if (new Set(m.editions).size !== m.editions.length) errors.push(`${m.id}: an edition listed twice`);
+    const w = m.effects.weapon;
+    if (w?.missile && w.cadenceTicks < 10) errors.push(`${m.id}: missiles fire in salvos (cadence at least 10 ticks)`);
+  }
+  return errors;
 }
 
 /**
