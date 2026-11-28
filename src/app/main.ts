@@ -21,7 +21,11 @@ import { fitView } from '../render/pixel-math.ts';
 import { el } from '../ui/dom.ts';
 import { Hud } from '../ui/hud.ts';
 import { Panels, type SoundSettings } from '../ui/panels.ts';
+import type { TitleSettings } from '../ui/title.ts';
 import { AudioDirector } from './audio-director.ts';
+import { FrontEnd } from './front-end.ts';
+import { selectSaveSummary } from '../application/save-summary.ts';
+import pkg from '../../package.json' with { type: 'json' };
 import { audioManifest } from '../audio/manifest.ts';
 import { renderAll, WebAudioEngine } from '../platform/audio/web-audio-engine.ts';
 
@@ -126,6 +130,10 @@ async function boot(): Promise<void> {
     el('fatal').hidden = false;
     return;
   }
+  // Boot beat, title and story intro (M5-INTRO-01). Automated runs (?e2e=1) go straight to the game unless they ask for it (&intro=1).
+  const query = new URLSearchParams(location.search);
+  const front = !reviewMode && (query.get('e2e') !== '1' || query.get('intro') === '1') ? new FrontEnd(el('stage')) : null;
+  front?.showBoot();
 
   const content = bundledContent();
   // Audio: created on the first touch (browsers require a gesture), suspended in the background.
@@ -162,6 +170,9 @@ async function boot(): Promise<void> {
   }
   const game = new Game(content, loaded?.state, `s${Date.now().toString(36)}`);
   if (loaded) saveNote = 'Continued from your last save.';
+  /** The title offers Continue once there is a game on this device (a save loaded, or one started since). */
+  let hasGame = loaded !== null;
+  let savedAtUtcMs: number | null = loaded?.savedAtUtcMs ?? null;
   let offlineNote: string | null = null;
   const creditAway = (): void => {
     const before = game.state.colony?.storage ?? {};
@@ -188,6 +199,7 @@ async function boot(): Promise<void> {
     void saves.save(game.state).then((okay) => {
       saving = false;
       saveNote = okay ? `Saved at ${new Date().toLocaleTimeString()}.` : 'Could not save: storage is unavailable or full. Progress is kept while the game stays open.';
+      if (okay) savedAtUtcMs = Date.now();
       document.body.dataset['saved'] = okay ? String(game.state.revision) : 'failed';
       if (!okay) hud.showToast('Could not save');
     });
@@ -254,48 +266,55 @@ async function boot(): Promise<void> {
   );
   hud.setMirrored(mirrored);
 
+  // Settings shared by the pause menu and the title screen.
+  const panelsSettings: TitleSettings = {
+    sound: () => sound,
+    setSound: (s) => {
+      sound = s;
+      audioEngine.setSettings(s);
+      saveSoundSettings(s);
+    },
+    textSize: () => TEXT_SIZES[textSize]!.label,
+    nextTextSize: () => {
+      textSize = (textSize + 1) % TEXT_SIZES.length;
+      applyTextSize();
+      try {
+        localStorage.setItem(TEXT_KEY, TEXT_SIZES[textSize]!.id);
+      } catch {
+        // session only
+      }
+    },
+    reducedMotion: () => reducedMotion,
+    toggleReducedMotion: () => {
+      reducedMotion = !reducedMotion;
+      document.body.classList.toggle('reduce-motion', reducedMotion);
+      try {
+        localStorage.setItem(MOTION_KEY, reducedMotion ? '1' : '0');
+      } catch {
+        // session only
+      }
+    },
+    isMirrored: () => mirrored,
+    toggleMirror: () => {
+      mirrored = !mirrored;
+      input.setMirrored(mirrored);
+      hud.setMirrored(mirrored);
+      saveMirrorSetting(mirrored);
+    },
+  };
   const panels = new Panels(
     game,
     {
-      sound: () => sound,
-      setSound: (s) => {
-        sound = s;
-        audioEngine.setSettings(s);
-        saveSoundSettings(s);
-      },
-      textSize: () => TEXT_SIZES[textSize]!.label,
-      nextTextSize: () => {
-        textSize = (textSize + 1) % TEXT_SIZES.length;
-        applyTextSize();
-        try {
-          localStorage.setItem(TEXT_KEY, TEXT_SIZES[textSize]!.id);
-        } catch {
-          // session only
-        }
-      },
-      reducedMotion: () => reducedMotion,
-      toggleReducedMotion: () => {
-        reducedMotion = !reducedMotion;
-        document.body.classList.toggle('reduce-motion', reducedMotion);
-        try {
-          localStorage.setItem(MOTION_KEY, reducedMotion ? '1' : '0');
-        } catch {
-          // session only
-        }
-      },
-      isMirrored: () => mirrored,
-      toggleMirror: () => {
-        mirrored = !mirrored;
-        input.setMirrored(mirrored);
-        hud.setMirrored(mirrored);
-        saveMirrorSetting(mirrored);
-      },
-      newGame: () => {
-        game.reset(createNewGame(content));
-        game.recordWallClock(Date.now());
-        scene.resync();
-        save();
-      },
+      ...panelsSettings,
+      newGame: () => startNewGame(),
+      toTitle: front
+        ? () => {
+            save();
+            input.cancelAll();
+            phaser.loop.sleep();
+            front.showTitle();
+          }
+        : null,
       saveStatus: () => (reviewMode ? 'Art review mode: saving is off.' : saveNote),
       onClose: () => {
         menuPaused = false;
@@ -468,8 +487,20 @@ async function boot(): Promise<void> {
     };
   }
 
+  const startNewGame = (): void => {
+    game.reset(createNewGame(content));
+    game.recordWallClock(Date.now());
+    scene.resync();
+    // Rebuild the world for the new game's sector (the old game may have been somewhere else).
+    if (scene.sys.isActive()) scene.scene.restart();
+    hasGame = true;
+    save();
+  };
+
   const view = fitView(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
-  const isPaused = (): boolean => menuPaused || document.hidden;
+  const isPaused = (): boolean => menuPaused || document.hidden || (front?.blocking ?? false);
+  // Things to say when the game first appears (a skipped save, colony output while away): after the title, if there is one.
+  let greeting: (() => void) | null = null;
   const waypoint = (): { x: number; y: number; label: string; distance: number; viaGate: boolean } | null => (course ? courseWaypoint(content, game.state, course) : null);
   const scene = new FlightScene({
     game,
@@ -480,7 +511,7 @@ async function boot(): Promise<void> {
     waypoint: () => waypoint(),
     reducedMotion: () => reducedMotion,
     onFrame: () => {
-      audio.onFrame(game.state, isPaused() || panels.kind === 'map');
+      if (!front?.blocking) audio.onFrame(game.state, isPaused() || panels.kind === 'map');
       if (!panels.isOpen) {
         for (const tap of input.takeTaps()) {
           const world = scene.screenToWorld(tap.x, tap.y);
@@ -515,8 +546,16 @@ async function boot(): Promise<void> {
     },
     onReady: () => {
       panels.sync();
-      if (loadProblems.length > 0) hud.showToast(loaded ? 'A damaged save was skipped; older save loaded' : 'Saved game could not be read; starting fresh');
-      else if (offlineNote) hud.showToast(offlineNote);
+      greeting = () => {
+        if (loadProblems.length > 0) hud.showToast(loaded ? 'A damaged save was skipped; older save loaded' : 'Saved game could not be read; starting fresh');
+        else if (offlineNote) hud.showToast(offlineNote);
+      };
+      // Under the title the world sleeps: no simulation, no frames, until the player continues or starts.
+      if (front?.blocking) phaser.loop.sleep();
+      else {
+        greeting();
+        greeting = null;
+      }
       document.body.dataset['ready'] = 'true';
     },
   });
@@ -546,8 +585,37 @@ async function boot(): Promise<void> {
   applyFit();
   window.addEventListener('resize', applyFit);
 
+  if (front) {
+    void front.ready({
+      content,
+      registry,
+      audio,
+      audioRunning: () => audioEngine.running,
+      settings: panelsSettings,
+      summary: () => (hasGame ? selectSaveSummary(content, game.state, savedAtUtcMs, Date.now()) : null),
+      notice: () => (loadProblems.length === 0 ? null : loaded ? 'A damaged save slot was skipped; your older save is loaded.' : 'The saved game could not be read, so a new one starts.'),
+      version: pkg.version,
+      newGame: () => startNewGame(),
+      enterGame: () => {
+        menuPaused = false;
+        hasGame = true;
+        input.cancelAll();
+        phaser.loop.wake();
+        panels.sync();
+        greeting?.();
+        greeting = null;
+      },
+    });
+  }
+
   // Backgrounding saves and pauses; the player resumes from the menu deliberately.
   document.addEventListener('visibilitychange', () => {
+    // On the title or in the intro there is no game running to save or pause: only the sound follows the app.
+    if (front?.blocking) {
+      if (document.hidden) audioEngine.suspend();
+      else audioEngine.resume();
+      return;
+    }
     if (!document.hidden) {
       // Back from the background: the colony gets credit for the time away, once.
       if (hiddenAt > 0 && Date.now() - hiddenAt > 2000 && !reviewMode) {
@@ -571,6 +639,7 @@ async function boot(): Promise<void> {
   });
   window.addEventListener('keydown', (e) => {
     if (e.code !== 'Escape') return;
+    if (front?.back()) return;
     if (panels.back()) return;
     if (!panels.isOpen) {
       menuPaused = true;

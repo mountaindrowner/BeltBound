@@ -21,8 +21,8 @@ describe('audio manifest', () => {
   });
 
   it('every cue the code asks for exists, and every cue in the manifest is used', () => {
-    const sources = ['src/audio/routing.ts', 'src/app/audio-director.ts', 'src/app/main.ts', 'src/platform/audio/web-audio-engine.ts'].map((f) => readFileSync(f, 'utf8')).join('\n');
-    const asked = new Set([...sources.matchAll(/'((?:ui|ship|mining|combat|industry|explore|alien|faction|comms|mission)\.[a-z-]+)'/g)].map((m) => m[1]!));
+    const sources = ['src/audio/routing.ts', 'src/app/audio-director.ts', 'src/app/main.ts', 'src/platform/audio/web-audio-engine.ts', 'src/app/front-end.ts', 'src/render/intro-script.ts'].map((f) => readFileSync(f, 'utf8')).join('\n');
+    const asked = new Set([...sources.matchAll(/'((?:ui|ship|mining|combat|industry|explore|alien|faction|comms|mission|title|intro)\.[a-z-]+)'/g)].map((m) => m[1]!));
     for (const id of asked) expect(cueIds.has(id), `${id} is asked for but not in content/audio.json`).toBe(true);
     for (const id of cueIds) expect(asked.has(id), `${id} is never played`).toBe(true);
     for (const id of Object.keys(MIN_GAP_MS)) expect(cueIds.has(id)).toBe(true);
@@ -44,7 +44,14 @@ describe('audio manifest', () => {
 describe('music', () => {
   it('every open system has a theme; themes name real systems', () => {
     for (const t of manifest.music) expect(content.systems.has(t.system)).toBe(true);
-    for (const s of content.systems.values()) if (s.sectors.length > 0) expect(manifest.music.some((t) => t.system === s.id), s.id).toBe(true);
+    for (const s of content.systems.values()) if (s.sectors.length > 0) expect(manifest.music.some((t) => t.use === 'region' && t.system === s.id), s.id).toBe(true);
+  });
+
+  it('the title screen and the story intro have their own themes, and only region themes follow a system', () => {
+    expect(manifest.music.filter((t) => t.use === 'title').map((t) => t.title)).toEqual(['Beltborn Title']);
+    expect(manifest.music.filter((t) => t.use === 'story').map((t) => t.title)).toEqual(['Small Kindnesses']);
+    const regional = manifest.music.filter((t) => t.use === 'region');
+    expect(new Set(regional.map((t) => t.system)).size).toBe(regional.length);
   });
 
   it('bars are deterministic, stay inside the bar, and melodic notes stay in key', () => {

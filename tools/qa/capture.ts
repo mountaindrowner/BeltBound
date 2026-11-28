@@ -316,6 +316,9 @@ async function open(context: BrowserContext, query: string): Promise<{ page: Pag
   });
   await page.goto(BASE + query);
   await page.waitForSelector('body[data-ready="true"]', { timeout: 20_000 });
+  // Automated runs skip the boot beat, title and story intro unless they ask for them (&intro=1).
+  const front = await page.evaluate(() => document.body.dataset['front']);
+  if (new URLSearchParams(query).get('intro') !== '1') check(front === undefined, `?e2e=1 should go straight to the game (front end: ${front})`);
   return { page, player: new Player(page, await context.newCDPSession(page)), errors };
 }
 
@@ -810,6 +813,105 @@ try {
   await waitForServer();
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+
+  // ---------- Title, menu and story intro (?e2e=1&intro=1): first launch → New game → the whole story → PIP's hand-off;
+  // a save → Continue → back to the title → New game over it → Skip ----------
+  {
+    const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+    const content = bundledContent();
+    const sectionStart = Date.now();
+    const { page, player, errors } = await open(fresh, '?e2e=1&intro=1');
+    const front = (p: Page): Promise<string | undefined> => p.evaluate(() => document.body.dataset['front']);
+    const frontIs = (p: Page, mode: string, timeout = 10_000): Promise<unknown> => p.waitForFunction((m) => document.body.dataset['front'] === m, mode, { timeout });
+    const audioOn = (p: Page): Promise<boolean> => p.evaluate(() => (window as unknown as { beltbornAudioRunning: () => boolean }).beltbornAudioRunning());
+    const tapScreen = (p: Page): Promise<void> => p.locator('#front').tap({ position: { x: VIEW.width * 0.7, y: VIEW.height * 0.45 } });
+    await frontIs(page, 'press');
+    check(!(await audioOn(page)), 'title: audio must stay off until the first tap');
+    const onTitle = (await player.state()).tick;
+    await page.waitForTimeout(1000);
+    check((await player.state()).tick === onTitle, 'title: the game must not run under the title screen');
+    await page.screenshot({ path: join(OUT, '80-title.png') });
+    await tapScreen(page);
+    await frontIs(page, 'menu');
+    check(await audioOn(page), 'title: the first tap should start the audio (title music and menu sounds)');
+    check((await page.locator('#title-continue').count()) === 0 && (await page.locator('#title-new').isVisible()), 'title: a first launch offers New game and no Continue');
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: join(OUT, '81-title-menu.png') });
+    await page.locator('#title-settings').tap();
+    await page.waitForSelector('#title-text-size');
+    await page.screenshot({ path: join(OUT, '82-title-settings.png') });
+    await page.locator('#title-settings-back').tap();
+    await page.locator('#title-credits').tap();
+    const credits = (await page.locator('#front-sheet').textContent()) ?? '';
+    check(/candidate/i.test(credits) && /synthesis/i.test(credits) && /(PixelLab|composed live)/.test(credits), 'title: credits should mark candidate art, synthesised sound and how the story scenes were made');
+    await page.locator('#title-credits-back').tap();
+
+    // New game, then the story untouched from the first beat to PIP's hand-off.
+    await page.locator('#title-new').tap();
+    await frontIs(page, 'intro');
+    const watchStart = Date.now();
+    const seen: string[] = [];
+    while (Date.now() - watchStart < 120_000 && (await front(page)) === 'intro') {
+      const beat = await page.evaluate(() => document.body.dataset['introBeat']);
+      if (beat !== undefined && !seen.includes(beat)) {
+        seen.push(beat);
+        if ((await player.state()).tick !== onTitle) check(false, `intro: the game ran during beat ${beat}`);
+        await page.waitForTimeout(3200);
+        await page.screenshot({ path: join(OUT, `83-intro-beat-${Number(beat) + 1}.png`) });
+      }
+      await page.waitForTimeout(200);
+    }
+    const watched = Math.round((Date.now() - watchStart) / 1000);
+    check(seen.join() === '0,1,2,3,4,5', `intro: expected six beats in order, saw ${seen.join() || 'none'}`);
+    const plate = (await page.locator('#intro-plate').textContent()) ?? '';
+    check((await front(page)) === 'handoff' && plate.includes('I am PIP'), `intro: the story should hand over to the game with PIP's line on screen (front end: ${await front(page)}, plate: ${plate})`);
+    await page.screenshot({ path: join(OUT, '89-intro-handoff.png') });
+    await frontIs(page, 'off');
+    let s = await player.state();
+    check(s.credits === 900 && (await page.evaluate(() => document.body.dataset['tutorial'])) === 'move', 'intro: the new game should start at 900 Cr on the "move" step, as before the intro');
+    await page.waitForTimeout(600);
+    check((await player.state()).tick > s.tick, 'intro: the game should be running after the hand-off');
+    check(errors.length === 0, `title/intro console errors: ${errors.join(' | ')}`);
+
+    // A save on the device: Continue shows it; back to the title from the pause menu; New game over it, skipped.
+    await injectSave(page, encodeSave({ ...createNewGame(content), credits: 4321, tick: 30 * 60 * 12 }, 50, Date.now() - 5 * 60_000));
+    await page.close();
+    const second = await open(fresh, '?e2e=1&intro=1');
+    await frontIs(second.page, 'press');
+    await tapScreen(second.page);
+    await frontIs(second.page, 'menu');
+    const summary = (await second.page.locator('#title-continue').textContent()) ?? '';
+    check(summary.includes('Kestrel') && summary.includes('4,321 Cr') && summary.includes('12 min') && summary.includes('Dock Nine'), `title: Continue should summarise the save (got "${summary}")`);
+    await second.page.waitForTimeout(500);
+    await second.page.screenshot({ path: join(OUT, '90-title-continue.png') });
+    await second.page.locator('#title-continue').tap();
+    await frontIs(second.page, 'off');
+    check((await second.player.state()).credits === 4321, 'title: Continue should resume the saved game');
+    await second.page.locator('#btn-pause').tap();
+    await second.page.locator('#btn-title').tap();
+    await frontIs(second.page, 'menu');
+    const parked = (await second.player.state()).tick;
+    await second.page.locator('#title-new').tap();
+    await second.page.waitForSelector('#title-new-confirm');
+    await second.page.screenshot({ path: join(OUT, '91-title-confirm-new.png') });
+    await second.page.locator('#title-new-confirm').tap();
+    await frontIs(second.page, 'intro');
+    await second.page.waitForTimeout(1500);
+    await tapScreen(second.page); // finish the line
+    await tapScreen(second.page); // next beat
+    await second.page.waitForFunction(() => document.body.dataset['introBeat'] === '1', undefined, { timeout: 5000 });
+    s = await second.player.state();
+    check(s.credits === 4321 && s.tick === parked, 'intro: the old game must stay untouched (and asleep) until the new one begins');
+    await second.page.locator('#intro-skip').tap();
+    await frontIs(second.page, 'handoff', 3000);
+    check(((await second.page.locator('#intro-plate').textContent()) ?? '').includes('I am PIP'), 'intro: Skip should still hand over with PIP\'s line on screen');
+    s = await second.player.state();
+    check(s.credits === 900 && s.tick < 90, `intro: New game over a save should start a fresh game at the hand-off (credits ${s.credits}, tick ${s.tick})`);
+    await frontIs(second.page, 'off');
+    check(second.errors.length === 0, `title/intro console errors: ${second.errors.join(' | ')}`);
+    log.push(`title and intro: boot → title (audio off, game asleep) → first tap (audio on) → menu, settings, credits → New game → all six beats watched untouched in ${watched} s → PIP's hand-off → 900 Cr on "move"; a save → Continue (summary checked) → pause → Title screen → New game over it → tap, tap, Skip → fresh game (${Math.round((Date.now() - sectionStart) / 1000)} s)`);
+    await fresh.close();
+  }
 
   // ---------- Audio: mastering check of every cue and music layer, and unlock on first touch ----------
   {

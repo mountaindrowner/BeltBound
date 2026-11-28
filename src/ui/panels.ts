@@ -28,6 +28,8 @@ export interface MenuActions {
   readonly isMirrored: () => boolean;
   readonly toggleMirror: () => void;
   readonly newGame: () => void;
+  /** Back to the title screen (saves first); null where there is no title (automated runs). */
+  readonly toTitle: (() => void) | null;
   readonly saveStatus: () => string;
   readonly onClose: () => void;
 }
@@ -822,6 +824,7 @@ export class Panels {
     body.append(h('button', { type: 'button', id: 'btn-sound', click: () => { this.open = { kind: 'menu', confirmNew: false, sound: true }; this.render(); } }, menu.sound().muted ? 'Sound: muted' : 'Sound'));
     body.append(h('button', { type: 'button', id: 'btn-codex', click: () => { this.open = { kind: 'menu', confirmNew: false, codex: true }; this.render(); } }, 'Codex: languages'));
     body.append(h('button', { type: 'button', id: 'btn-standing', click: () => { this.open = { kind: 'menu', confirmNew: false, standing: true }; this.render(); } }, 'Standing with factions'));
+    if (menu.toTitle) body.append(h('button', { type: 'button', id: 'btn-title', click: () => { this.open = { kind: 'none' }; this.menu.onClose(); this.sync(); menu.toTitle?.(); } }, 'Title screen'));
     body.append(h('p', { class: 'note', id: 'save-status' }, menu.saveStatus()));
     return h('section', { class: 'sheet', 'aria-label': 'Menu' }, h('header', {}, h('h2', {}, 'Paused')), body);
   }
