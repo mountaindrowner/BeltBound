@@ -459,6 +459,16 @@ describe('the Comet Maw', () => {
     expect(broke.state.encounter.enemy!.generatorDownUntilTick).toBeGreaterThan(broke.state.tick);
   });
 
+  it('survives a save mid-fight with its plates half cracked, and in its last phase with them shattered', () => {
+    const cracked = engaged(shipped, { generator: 140_000 });
+    expect(roundTrip(shipped, cracked)).toEqual(cracked);
+    const late = engaged(shipped, { phase: 2, hull: 3_000_000, generatorDownUntilTick: 200 });
+    expect(roundTrip(shipped, { ...late, tick: 100, encounter: { ...late.encounter, scripted: late.encounter.scripted.map((e) => ({ ...e, phase: 2 })) } }).encounter.enemy!.phase).toBe(2);
+    // A meter past the plates' strength is refused.
+    const bad = engaged(shipped, { generator: maw.boss!.phases[0]!.plates!.strength * 1000 });
+    expect(decodeSave(encodeSave(bad, 2, 1), shipped)).toMatchObject({ ok: false, detail: 'a shield generator meter past its strength' });
+  });
+
   it('regrows its plates when a hazard band washes over it (the environmental mechanic)', () => {
     const at = 6 * SECOND + Math.round(((2750 - 1200 + 1000) / 200) * SECOND);
     const s = { ...engaged(content, { generator: 120_000, generatorDownUntilTick: 0 }), tick: 0 };

@@ -453,7 +453,7 @@ export class FlightScene extends Phaser.Scene {
       if (band.phase === 'idle') continue;
       const ice = band.kind === 'ice';
       const edge = ice ? 0xa9d6e0 : 0x927862;
-      const fill = ice ? 0x3a6a82 : 0x463b44;
+      const fill = ice ? 0x6ba3b8 : 0x6a5650;
       // Lanes: dotted corridors (shape, not colour: a lane is two parallel dotted lines).
       for (const lane of band.lanes) {
         for (const side of [lane.a, lane.b]) this.dottedLine(g, side[0].x, side[0].y, side[1].x, side[1].y, 0x74c5b3, 0.7, 14);
@@ -480,7 +480,13 @@ export class FlightScene extends Phaser.Scene {
         continue;
       }
       for (const p of band.pieces) {
-        g.fillStyle(fill, 0.32).fillPoints(p.map((q) => new Phaser.Geom.Point(q.x, q.y)), true);
+        g.fillStyle(fill, 0.45).fillPoints(p.map((q) => new Phaser.Geom.Point(q.x, q.y)), true);
+        // Hatching along its length: a texture, so the strip reads on any sky (shape, not colour alone).
+        const depth = Math.hypot(p[1]!.x - p[0]!.x, p[1]!.y - p[0]!.y);
+        for (let d = 10; d < depth; d += 18) {
+          const k = d / depth;
+          g.lineStyle(1, edge, 0.35).lineBetween(p[0]!.x + (p[1]!.x - p[0]!.x) * k, p[0]!.y + (p[1]!.y - p[0]!.y) * k, p[3]!.x + (p[2]!.x - p[3]!.x) * k, p[3]!.y + (p[2]!.y - p[3]!.y) * k);
+        }
         // The leading edge, hard and bright; the trailing edge dim.
         g.lineStyle(2, edge, 0.9).lineBetween(p[1]!.x, p[1]!.y, p[2]!.x, p[2]!.y);
         g.lineStyle(1, edge, 0.4).lineBetween(p[0]!.x, p[0]!.y, p[3]!.x, p[3]!.y);

@@ -853,8 +853,10 @@ function checkHostilesAndScenarios(content: Content, state: GameState): string |
     const def = content.enemies.get(e.def);
     if (!def) return `unknown enemy ${e.def} in the save`;
     const phase = def.boss?.phases[e.phase] ?? null;
-    if (e.generator > 0 && phase?.shieldWall == null) return 'a shield generator meter on a ship without a shield wall';
-    if (phase?.shieldWall != null && e.generator >= phase.shieldWall.strength * 1000) return 'a shield generator meter past its strength';
+    // The meter is a shield wall's generator or (M4-15b) a creature's ice plates: the same fields.
+    const meter = phase?.shieldWall ?? phase?.plates ?? null;
+    if (e.generator > 0 && meter === null) return 'a shield generator meter on a ship without a shield wall';
+    if (meter !== null && e.generator >= meter.strength * 1000) return 'a shield generator meter past its strength';
     if (e.generatorDownUntilTick > state.tick + 60 * SIM_HZ || e.rammedTick > state.tick || e.provokedTick > state.tick) return 'enemy timers are inconsistent';
     if (Object.values(e.subsystems).some((until) => until > state.tick + 60 * SIM_HZ) || e.hullLoss > def.hull * 1000) return 'enemy subsystem damage is inconsistent';
   }

@@ -207,8 +207,8 @@ export function dismissEscort(state: GameState, id: string, events: GameEvent[])
 export function formationSlot(state: Pick<GameState, 'ship'>, i: number, n: number): { x: number; y: number; heading: number } {
   const side = n === 1 ? 0 : i % 2 === 0 ? -1 : 1;
   const rank = Math.floor(i / 2) + 1;
-  const back = 60 + rank * 34;
-  const across = side * (46 + rank * 18);
+  const back = 34 + rank * 20;
+  const across = side * (26 + rank * 12);
   const h = state.ship.heading;
   // Behind (opposite the heading) and to either side.
   const x = state.ship.x - Math.sin(h) * back + Math.cos(h) * across;

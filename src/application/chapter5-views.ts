@@ -30,21 +30,24 @@ export function bandAlert(content: Content, state: GameState): string | null {
   const sector = content.sectors.get(state.sectorId);
   if (!sector) return null;
   const inside = bandAt(content, state.sectorId, state.tick, state.ship.x, state.ship.y);
-  if (inside !== null) return `IN THE ${inside.name.toUpperCase()}: steer into a marked lane or out of its path`;
+  if (inside !== null) return `IN THE ${inside.name.toUpperCase()}: get to a lane`;
   let best: { text: string; seconds: number } | null = null;
   for (const band of bandsIn(content, state.sectorId)) {
     const st = bandStatus(band, sector, state.tick);
     if (st.phase === 'incoming') {
-      const text = `${band.name.toUpperCase()} FROM ${st.from.toUpperCase()} IN ${Math.ceil(st.seconds)}s: safe lanes marked`;
+      const text = `${band.name.toUpperCase()} FROM ${st.from.replace('the ', '').toUpperCase()} ${Math.ceil(st.seconds)}s · lanes marked`;
       if (best === null || st.seconds < best.seconds) best = { text, seconds: st.seconds };
     } else if (st.phase === 'sweeping') {
       // Sweeping toward you: how soon its leading edge reaches the ship (along its travel).
       const a = bandAxes(band.heading);
       const u = state.ship.x * a.dx + state.ship.y * a.dy;
       const gap = u - (st.position + band.width / 2);
-      if (gap > 0) {
+      // Over you, but you are in one of its lanes: say so (it passes either side).
+      if (Math.abs(u - st.position) <= band.width / 2) {
+        if (best === null || best.seconds > 0) best = { text: `SAFE LANE: the ${band.name.toLowerCase()} passes either side`, seconds: 0 };
+      } else if (gap > 0) {
         const seconds = gap / band.speed;
-        if (seconds <= 15 && (best === null || seconds < best.seconds)) best = { text: `${band.name.toUpperCase()} SWEEPING IN ${Math.ceil(seconds)}s: find a lane`, seconds };
+        if (seconds <= 15 && (best === null || seconds < best.seconds)) best = { text: `${band.name.toUpperCase()} HITS IN ${Math.ceil(seconds)}s · find a lane`, seconds };
       }
     }
   }
