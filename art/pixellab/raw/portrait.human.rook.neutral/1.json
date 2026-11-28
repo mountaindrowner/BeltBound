@@ -1,0 +1,64 @@
+{
+  "asset": "portrait.human.rook.neutral",
+  "date": "2026-11-28T15:38:10+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. A human woman in her early fifties, deep brown skin, high sharp cheekbones, short sleek silver-white hair swept back from the forehead, thin arched eyebrows, calm appraising dark eyes, small gold stud earrings. A corporate Director of Acquisitions in a tailored black high-collared coat with angular gold-trimmed wedge lapels and a segmented black armoured ridge running up the back of the collar like a spine, a small geometric gold hexagon pin on the lapel. Composed, poised, quietly calculating expression, the faintest hint of a businesslike smile. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.",
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "no_background": true,
+    "target_palette": {
+      "max_colors": 32
+    },
+    "style_image": {
+      "image": {
+        "file": "/home/user/BeltBound/.claude/worktrees/agent-af6e64d4ebe54d739/art/pixellab/clean/portrait.human.mara.neutral.png"
+      },
+      "size": {
+        "width": 96,
+        "height": 112
+      },
+      "usage_description": "art style only: pixel density, outline, shading and detail level of this portrait series"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    }
+  },
+  "note": "M5-ART-02 sub-batch 1: portrait base, Mara's cleaned neutral (M5-ART-01) as style image",
+  "candidateIndex": 0,
+  "candidatesInCall": 4,
+  "backgroundJobId": "a0c90b44-6d0c-4a89-94d9-26432ba3ffb5",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "responseMeta": {
+    "seed": 1990706121,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "2df76e41-2b5f-4b23-9a87-7b2c152b45ed",
+    "usage_cost_usd": 0.08056536229451497,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-11-28T15:38:10.966162+00:00",
+    "original_image_n_colors": 9594,
+    "quantized_image_n_colors": 115
+  },
+  "balanceBefore": 7447.70000000001,
+  "balanceAfter": 7437.70000000001,
+  "approval": "candidate"
+}
