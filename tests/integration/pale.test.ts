@@ -396,11 +396,15 @@ describe('people Pale is waiting for (chapter 5 casts them)', () => {
     }
   });
 
-  it('their portraits are recorded as owed to the chapter 5 PixelLab batch', () => {
+  it('they wear their M5-ART-03 portraits, every listed expression compiled as candidate art', { timeout: 30_000 }, () => {
+    const portraits = (buildArt().json.get('registry.json') as { portraits: Record<string, { approval: string }> }).portraits;
+    const expected: Record<string, string> = { 'Auntie Ool': 'portrait.ool.auntie', Rill: 'portrait.nimbri.rill', Nim: 'portrait.eidu.nim', Tave: 'portrait.eidu.tave' };
     for (const speaker of people.flatMap((p) => p.speakers)) {
       const entry = content.portraits.get(speaker)!;
-      expect(entry.portrait, speaker).toBeNull();
-      expect(entry.reason, speaker).toMatch(/M5-ART-03/);
+      expect(entry.portrait, speaker).toBe(expected[speaker]);
+      expect(entry.expressions[0], speaker).toBe('neutral');
+      expect(entry.expressions.length, speaker).toBeGreaterThanOrEqual(2);
+      for (const e of entry.expressions) expect(portraits[`${entry.portrait}.${e}`], `${speaker} ${e}`).toMatchObject({ approval: 'candidate' });
     }
   });
 });

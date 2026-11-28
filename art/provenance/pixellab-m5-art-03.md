@@ -1,6 +1,6 @@
-# PixelLab batch M5-ART-03, part 1 (Pale Procession theme, chapter 5 effects, the Comet Maw)
+# PixelLab batch M5-ART-03 (part 1: Pale Procession theme, chapter 5 effects, the Comet Maw; part 2: the Pale cast portraits)
 
-Batch-level record for part 1. Each cleaned asset has its own record: images in `art/provenance/<id>.md` (read by the art compiler), audio in `audio/provenance/<id>.md` (read by the audio step of `npm run art:compile`). Part 2 (portraits for chapter 5's new speakers) is recorded separately by the session that runs it.
+Batch-level record for part 1. Each cleaned asset has its own record: images in `art/provenance/<id>.md` (read by the art compiler), audio in `audio/provenance/<id>.md` (read by the audio step of `npm run art:compile`). Part 2 (portraits for chapter 5's new speakers) is recorded in its own section at the end of this page.
 
 ## Approval, cap and spend
 
@@ -37,3 +37,39 @@ Batch-level record for part 1. Each cleaned asset has its own record: images in 
 ## Approval
 
 - Everything is **candidate** until the owner decides in `docs/production/ART_REVIEW.md`. Nobody has listened to any of the audio.
+
+## Part 2: the Pale cast portraits
+
+### Cap and spend
+
+- Limit for this part: at most 300 of the 499 subscription generations part 1 left; stop line 6547.7. Manifest: the `part2` section of `art/pixellab/manifest-m5-art-03.json`, committed before the first call (expected about 100). Two reroll prompts were added to it and committed before their calls (`reroll` on Auntie Ool, `editReroll` on Rill).
+- **Used by part 2: 120 subscription generations in 12 calls**, all charged at 10: 5 `POST /v2/generate-image-v2` (96×112, transparent, 32-colour cap, 4 candidates each: Nim, Tave, Auntie Ool twice, Rill) and 7 `POST /v2/edit-images-v2` (`edit_with_text` on 4 copies of the cleaned neutral: Nim eager, Tave sceptical, Ool pleased and concerned, Rill singing, and Rill unimpressed twice). Counted from each response (`usage` and `responseMeta.billing_usage`, 10 each; `usage_cost_usd` about 0.080 reported with `billing_usage.usd` 0: billed in subscription generations).
+- Balance: **6847.7 before the first call and 6727.7 after the last: the same 120.** Read before and after every call (in each raw sidecar); every call ran alone and every reading moved by exactly 10.
+- **Batch total: 221 of the 600 cap (part 1: 101, part 2: 120); 379 remain.** Part 2 stayed 180 under its 300 limit.
+- Calls ran one at a time from throwaway scratch scripts in the session's scratchpad (a pilot base for Nim, looked at 1× and 4×, then sub-batches of three calls with a look between them), never from repo scripts or CI. Auth was injected by the environment's proxy; no key was sent, printed or stored.
+- Paid for but not used: the first Auntie Ool call (4 candidates with a human grandmother's face on the gas sac) and the first Rill unimpressed call (all 4 shrank and raised the figure, leaving the bottom 20 rows empty), plus the unpicked candidates of every call. All stay in raw/ unmodified.
+
+### What was made (all candidate)
+
+- `portrait.ool.auntie` (neutral, pleased, concerned): an Ool, a translucent lilac gas sac like a jellyfish bell with trailing ribbon tendrils, a brass and leather breathing harness with a valve and curled tube, round spectacles, a dusty-rose knitted shawl and brass route beads.
+- `portrait.nimbri.rill` (neutral, singing, unimpressed): a Nimbri built from Sorrel Vane as style image and species reference (beak, fan crest, large eyes, high collar), a different person in russet-red and coral plumage with amber crest tips, an indigo singer's mantle edged with small brass bells, a brass tuning fork.
+- `portrait.eidu.nim` (neutral, eager) and `portrait.eidu.tave` (neutral, sceptical): the first Eidu portraits. From the masterplan's "ribbon-bodied symbiotic beings around small hosts": one long flat glossy ribbon rising into a smooth tapered head with large eyes and two swept-back fins, wound in coils around a small round host creature nestled at chest height. Nim is teal to mint with glowing tag spots, goggles, a satchel and a map; Tave (made with Nim's cleaned neutral as species reference) is deep indigo with teal edges and gold square tags, heavy-lidded gold eyes, a slate collar band with a brass clasp, square reading lenses and a policy tablet.
+- Art choices the content does not state: that each Eidu is a ribbon being with its own small host (the host is drawn as a companion in the coils, not as a speaker), the Eidu colours (from the palette's `eidu-ribbon` ramp for Nim; indigo for Tave to tell them apart), Rill's warm plumage (Sorrel is slate-blue), Auntie Ool's spectacles and shawl. Candidate looks for the owner to confirm.
+
+### Method
+
+- Bases as M5-ART-02: Mara Venn's cleaned neutral as the style image for Ool and the Eidu, Sorrel's for Rill; every picked base already met the gates (96×112, hard alpha, 32 colours) and is used as generated. Expressions: per-colour remap of the chosen raw onto its neutral's colours (nearest in CIELAB; alpha mask identical, no pixel moved), checked against the raw at 3×.
+- Face centres for the 48 px crops chosen by looking at the crops at 4×: Ool [50, 42], Rill [58, 40], Nim [58, 30], Tave [60, 30].
+- `npm run art:compile -- --update-hashes` added the 10 new portrait hashes and nothing else; the portrait review sheet `art/review/portrait-candidates.png` was regenerated with `npm run art:review`.
+
+### Evidence
+
+- `docs/testing/evidence/m5-art-03/portraits/`: contact sheets at 1× and 3× (the new cast's every expression above Sorrel, Mara, Zekk, Vess and PIP), and one dialogue screenshot per new speaker and expression from the built game at 844×390 @2× (the conversation reached by real `Talk` and `ResolveChoice` commands, saved and loaded into the preview build). Nim's neutral appears in no line (both of Nim's lines are tagged eager), so it is shown only on the contact sheets and as the fallback.
+
+### Terms
+
+- Not found. `GET /v2/openapi.json` (read again 2026-11-28) has no `termsOfService` or `license` field and no response carried licence text; the environment's proxy refused www.pixellab.ai, so the terms page was not read. The terms snapshot or link that masterplan §09.1 asks for is still owed. Do not assume exclusive rights or that every result is safe to commercialise.
+
+### Approval
+
+- Everything is **candidate** until the owner decides in `docs/production/ART_REVIEW.md`.

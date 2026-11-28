@@ -1,0 +1,69 @@
+{
+  "asset": "portrait.ool.auntie.neutral",
+  "date": "2026-11-28T19:39:41.268636+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. An original Ool alien, clearly not human: a floating gas-sac being with no legs, no neck, no nose, no ears and no hair. Its body and head are one large soft rounded translucent gas sac of pale lilac and mauve like a balloon or a jellyfish bell, with faint darker veins and a pearly highlight at the upper left. A simple gentle face low on the front of the sac: two small round kind dark eyes under heavy drooping lids and a small soft mouth line, nothing else. Many fine trailing ribbon tendrils of lavender and cream hang from under the sac and are clearly visible in the lower part of the frame. A fitted brass and leather breathing harness of thin straps across the sac with a small brass breathing valve and a short curled breathing tube. An elderly, grandmotherly navigator of a choir of star-route singers: small round brass-rimmed spectacles perched on the sac, a knitted shawl of dusty rose draped over the harness straps, a string of small brass route beads hanging from the harness. Warm, patient, slow and kindly expression. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.",
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "no_background": true,
+    "target_palette": {
+      "max_colors": 32
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/portrait.human.mara.neutral.png"
+      },
+      "size": {
+        "width": 96,
+        "height": 112
+      },
+      "usage_description": "art style only: pixel density, outline, shading and detail level of this portrait series"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    }
+  },
+  "note": "M5-ART-03 part 2: portrait base reroll (manifest part2 reroll prompt), portrait.human.mara.neutral as style image",
+  "candidateIndex": 1,
+  "candidatesInCall": 4,
+  "backgroundJobId": "d9cf862e-7a03-4c45-a17f-017d540ab24f",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "postResponse": {
+    "usage": null,
+    "background_job_id": "d9cf862e-7a03-4c45-a17f-017d540ab24f",
+    "status": "processing"
+  },
+  "responseMeta": {
+    "seed": 218568895,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "0932d5b6-edbe-4f06-8dac-350e9808515e",
+    "usage_cost_usd": 0.08043808335728116,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-11-28T19:39:47.562452+00:00",
+    "original_image_n_colors": 16950,
+    "quantized_image_n_colors": 128
+  },
+  "balanceBefore": 6807.70000000001,
+  "balanceAfter": 6797.70000000001,
+  "approval": "candidate"
+}

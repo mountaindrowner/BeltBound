@@ -1,0 +1,69 @@
+{
+  "asset": "portrait.ool.auntie.neutral",
+  "date": "2026-11-28T19:36:04.584456+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. An original Ool alien: a floating gas-sac being with no legs, its body and head one large soft rounded gas sac of pale lilac and mauve with faint darker veins and a pearly highlight at the upper left, a gentle wide face low on the sac with small kind dark eyes under heavy drooping lids and a small soft mouth, fine trailing ribbon tendrils of lavender and cream hanging below, and a fitted brass and leather breathing harness strapped around the sac with a small brass breathing valve and a short curled breathing tube. An elderly, grandmotherly navigator of a choir of star-route singers: a long knitted shawl of dusty rose and plum draped over the harness straps, small round brass-rimmed spectacles, a string of small brass route beads hanging from the harness. Warm, patient, slow and kindly expression. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.",
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "no_background": true,
+    "target_palette": {
+      "max_colors": 32
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/portrait.human.mara.neutral.png"
+      },
+      "size": {
+        "width": 96,
+        "height": 112
+      },
+      "usage_description": "art style only: pixel density, outline, shading and detail level of this portrait series"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    }
+  },
+  "note": "M5-ART-03 part 2: portrait base, portrait.human.mara.neutral as style image",
+  "candidateIndex": 1,
+  "candidatesInCall": 4,
+  "backgroundJobId": "3e3faacd-74f8-40d2-8ff2-b863d146e6a9",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "postResponse": {
+    "usage": null,
+    "background_job_id": "3e3faacd-74f8-40d2-8ff2-b863d146e6a9",
+    "status": "processing"
+  },
+  "responseMeta": {
+    "seed": 190967670,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "c5391441-e0e0-4402-b5fb-fad229706e17",
+    "usage_cost_usd": 0.08040615208943686,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-11-28T19:36:10.873212+00:00",
+    "original_image_n_colors": 19179,
+    "quantized_image_n_colors": 127
+  },
+  "balanceBefore": 6827.70000000001,
+  "balanceAfter": 6817.70000000001,
+  "approval": "candidate"
+}

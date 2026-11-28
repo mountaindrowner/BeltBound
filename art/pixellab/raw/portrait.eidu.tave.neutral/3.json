@@ -1,0 +1,81 @@
+{
+  "asset": "portrait.eidu.tave.neutral",
+  "date": "2026-11-28T19:34:58.009637+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. An original Eidu alien of the same species as the reference portrait: a ribbon-bodied symbiotic being whose whole body is one long, flat, glossy ribbon rising into a narrow smooth tapered head with two large eyes, no nose, a small mouth and two short ribbon fins, the ribbon winding in flat coils around a small round host creature with tiny eyes nestled at chest height. Not a snake, not a worm, not a dragon. A different individual, older and more composed: a deep indigo-blue ribbon with dark teal edges and a neat pattern of small square gold colour tags, narrow heavy-lidded pale gold eyes, and a host with a smooth sand-coloured coat. The insurer of an Eidu pair: a stiff dark slate collar band with a brass clasp around the neck of the ribbon, small square brass-rimmed reading lenses, the curled tip of the ribbon holding a slim slate policy tablet. Calm, measured, dry businesslike expression. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.",
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "no_background": true,
+    "target_palette": {
+      "max_colors": 32
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/portrait.human.mara.neutral.png"
+      },
+      "size": {
+        "width": 96,
+        "height": 112
+      },
+      "usage_description": "art style only: pixel density, outline, shading and detail level of this portrait series"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    },
+    "reference_images": [
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.eidu.nim.neutral.png"
+        },
+        "size": {
+          "width": 96,
+          "height": 112
+        },
+        "usage_description": "species anatomy only: head, eyes, body plan and how the species is built; not this individual's colours, markings or clothing"
+      }
+    ]
+  },
+  "note": "M5-ART-03 part 2: portrait base, portrait.human.mara.neutral as style image, portrait.eidu.nim.neutral as species reference",
+  "candidateIndex": 2,
+  "candidatesInCall": 4,
+  "backgroundJobId": "f156de37-be56-4473-a1f4-88f1cb7e42c3",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "postResponse": {
+    "usage": null,
+    "background_job_id": "f156de37-be56-4473-a1f4-88f1cb7e42c3",
+    "status": "processing"
+  },
+  "responseMeta": {
+    "seed": 1347819997,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "4d66732f-f033-474c-80c9-430e7f2ab002",
+    "usage_cost_usd": 0.0804496910572052,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-11-28T19:35:04.37631+00:00",
+    "original_image_n_colors": 13345,
+    "quantized_image_n_colors": 122
+  },
+  "balanceBefore": 6837.70000000001,
+  "balanceAfter": 6827.70000000001,
+  "approval": "candidate"
+}

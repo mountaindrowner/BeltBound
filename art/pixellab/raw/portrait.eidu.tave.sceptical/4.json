@@ -1,0 +1,86 @@
+{
+  "asset": "portrait.eidu.tave.sceptical",
+  "date": "2026-11-28T19:42:34.460163+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/edit-images-v2",
+  "request": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.eidu.tave.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.eidu.tave.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.eidu.tave.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.eidu.tave.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      }
+    ],
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "description": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to sceptical and unconvinced: one eye narrowed, the gaze over the top of the reading lenses at the viewer, a flat doubtful mouth pulled to one side. Keep every other pixel the same.",
+    "no_background": true
+  },
+  "note": "M5-ART-03 part 2: expression edit of art/pixellab/clean/portrait.eidu.tave.neutral.png (4 copies of the same base for candidate variety)",
+  "candidateIndex": 3,
+  "candidatesInCall": 4,
+  "backgroundJobId": "09977932-dc49-4408-ae84-e28a7a5e2ab5",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "postResponse": {
+    "usage": null,
+    "background_job_id": "09977932-dc49-4408-ae84-e28a7a5e2ab5",
+    "status": "processing"
+  },
+  "responseMeta": {
+    "seed": 2035154124,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "dbf1b195-1d89-4ff2-9898-d5735ade1213",
+    "usage_cost_usd": 0.08074235857857598,
+    "billing_charged": true,
+    "generation_mode": "edit_images",
+    "quantized_images": [
+      "<image>",
+      "<image>",
+      "<image>",
+      "<image>"
+    ],
+    "generation_started_at": "2026-11-28T19:42:40.830411+00:00",
+    "original_image_n_colors": 10637,
+    "quantized_image_n_colors": 76
+  },
+  "balanceBefore": 6787.70000000001,
+  "balanceAfter": 6777.70000000001,
+  "approval": "candidate",
+  "responseNote": "last_response carried the results twice (images and quantized_images, byte-identical); stored once"
+}
