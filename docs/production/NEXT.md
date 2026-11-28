@@ -6,6 +6,12 @@ Bounded tasks in priority order.
 
 Done: sound (synthesised prototype cues, music layers, mixer, measured levels); game feel (shake, flashes, explosions, HUD pulses, Reduce motion). Done: balance harness and findings (`docs/balance/FINDINGS.md`); accessibility (text size, ore legend) and a frame-time baseline in the busiest scenes (`docs/testing/evidence/performance.md`). Next once the owner decides the retune: apply it and rerun `npm run balance`; then device performance runs (needs phones).
 
+## Owner ideas recorded for later (not scheduled)
+
+- **Specialty mini-games** (owner, 2026-11-28): optional, module-gated mini-games with four tiers each (precision extraction around explosive pockets and brittle crystal, derelict intrusion/hacking, salvage cutting, linguistics, gas skimming, biological sampling, boarding breach, signature scrambling). Design notes, masterplan guardrails (optional, never required, fair fallbacks) and a suggested first prototype: `docs/design/future-specialty-minigames-and-cargo.md`.
+- **Visual cargo hold** (owner, 2026-11-28): the hold as containers by cargo class (bulk, tanks, padded racks, pallets, crates, berths for passengers/refugees), sized by hull and modules. Same document; suggested first step is a visual-only view of today's hold.
+- **Planet interactions** (owner, 2026-11-28): concept paper `docs/design/planet-interactions.md` (being written in the M5 batch).
+
 ## Owner input that unblocks gates (none of this stops engineering)
 
 0. **Decide the balance retune.** `docs/balance/FINDINGS.md`: progression is about ten times faster than the masterplan's pacing for an attentive pilot; the proposed fixes change numbers the masterplan states (Kestrel mining rate, hull and drone prices, market recovery, combat rewards).
