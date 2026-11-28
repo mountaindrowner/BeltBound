@@ -44,6 +44,8 @@ if (!existsSync(provenancePath)) {
         if (!bespokeProvenance(id)) errors.push(`no provenance record art/provenance/${id}.md`);
         continue;
       }
+      // Bespoke creature sprites (PixelLab, M5-ART-03) also carry one record each; a recipe-made creature falls through to the records below.
+      if (id.startsWith('creature.') && bespokeProvenance(id)) continue;
       if (!parsed.data.records.some((r) => id.startsWith(r.match))) errors.push(`no provenance record covers ${id}`);
     }
   }

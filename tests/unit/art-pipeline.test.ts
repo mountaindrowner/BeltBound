@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { packAtlas } from '../../tools/art/lib/atlas.ts';
 import { buildArt, hashDrift } from '../../tools/art/lib/build.ts';
@@ -18,6 +19,21 @@ describe('art compiler', () => {
 
   it('matches the tracked expected hashes (no unreviewed art drift)', () => {
     expect(hashDrift(build.hashes)).toEqual([]);
+  });
+
+  it('compiles the PixelLab Comet Maw (M5-ART-03) into the atlas: the cleaned pixels exactly, centred pivot, provenance, candidate', () => {
+    const registry = build.json.get('registry.json') as { sprites: Record<string, { size: number[]; pivot: number[]; source?: string; approval: string }> };
+    for (const id of ['creature.comet-maw', 'creature.comet-maw.telegraph', 'creature.comet-maw.damaged']) {
+      const s = build.sprites.get(id);
+      expect(s, id).toBeDefined();
+      const clean = Raster.fromPng(readFileSync(`art/pixellab/clean/${id}.png`));
+      expect(s!.raster.hash(), id).toBe(clean.hash());
+      expect(registry.sprites[id], id).toMatchObject({ size: [160, 160], pivot: [80, 80], source: 'pixellab', approval: 'candidate' });
+      expect(s!.raster.colours().size, id).toBeLessThanOrEqual(32);
+      expect(existsSync(`art/provenance/${id}.md`), id).toBe(true);
+    }
+    // Recipe-made sprites carry no source field.
+    expect(registry.sprites['hull.union.kestrel']?.source).toBeUndefined();
   });
 
   it('uses only palette colours and hard alpha', () => {

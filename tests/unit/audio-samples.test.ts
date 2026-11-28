@@ -133,7 +133,7 @@ describe('sample files', () => {
 
   it('music takes: one seamless loop of 60-120 s per mood, levelled to -16 LUFS with headroom', () => {
     const regions = manifest.music.filter((t) => t.use === 'region' && t.samples);
-    expect(regions.map((t) => t.system).sort()).toEqual(['system.anchor', 'system.cinder', 'system.drift', 'system.kepler']);
+    expect(regions.map((t) => t.system).sort()).toEqual(['system.anchor', 'system.cinder', 'system.drift', 'system.kepler', 'system.pale']);
     for (const t of regions) expect(themeTakes(t).map(([take]) => take), t.id).toEqual(['calm', 'tension', 'combat']);
     // The title has calm and tension; the story intro has its calm take only (its tension loop came back 151 s long, too big to keep decoded for one beat), so its tension beat falls back to calm.
     expect(themeTakes(manifest.music.find((t) => t.use === 'title')!).map(([take]) => take)).toEqual(['calm', 'tension']);
