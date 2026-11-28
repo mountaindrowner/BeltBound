@@ -30,15 +30,15 @@ docs/
   testing/evidence/performance.md [R] frame-time baseline from `npm run qa:capture` (headless, not a device)
   testing/evidence/audio-levels.md [R] offline-rendered peak levels per cue
 content/
-  resources.json, modules.json, hulls.json, sectors.json, buildings.json, recipes.json, drones.json, enemies.json, contracts.json, factions.json, fleet.json, languages.json, audio.json, systems.json, new-game.json, tutorial.json, missions.json, supplies.json   [T] game data (missions.json: the campaign, chapter 1 so far)
+  resources.json, modules.json, hulls.json, sectors.json, buildings.json, recipes.json, drones.json, enemies.json, contracts.json, factions.json, fleet.json, languages.json, audio.json, systems.json, new-game.json, tutorial.json, missions.json, supplies.json, portraits.json, scenarios.json, combat.json   [T] game data (missions.json: the campaign, chapters 1–4; scenarios.json: convoys, defended zones, evasion runs; combat.json: damage types, resistance caps, heat, subsystems, shields)
   dialogues/                      [T] authored conversation graphs
 src/
   app/main.ts                     [T] bootstrap, autosave policy, lifecycle pause
-  ../tools/balance/               [T] seeded agents, sweep runner, chart (npm run balance)
+  ../tools/balance/               [T] seeded agents, sweep runner, chart (npm run balance), ttk.ts (time-to-kill duels and boss fights: node tools/balance/ttk.ts)
   audio/                          [T] manifest validation, routing (events and state to sound, pure), music sequencer, synthesiser
-  domain/                         [T] commands, world-step, world, combat, boarding, contracts, reputation, scanner, fleet, hazards, language, colony, drones, offline, market, stats, tutorial, new-game, state, flight, sector, clock, random (pure)
+  domain/                         [T] commands, world-step, world, combat, damage (types, resistances), systems (heat, subsystems, missiles, point defence, phase screen), defence (turrets, shield arrays), hostiles, patrols, encounters, scenarios, trade, trade-dock, missions, boarding, contracts, reputation, scanner, fleet, hazards, language, colony, colony-flow, drones, offline, market, stats, tutorial, new-game, state, flight, sector, clock, random (pure)
   application/                    [T] game (controller), selectors (UI views), navigation (maps, courses), save-codec, save-service
-  content/                        [T] load (schemas + cross-validation), bundled (JSON imports)
+  content/                        [T] load (schemas + cross-validation), bundled (JSON imports), editions (Efficient / Heavy-Duty / Precision module editions generated at load)
   platform/input/                 [T] touch-controls (pure router), dom-input (DOM binding)
   platform/save/                  [T] save-store (port + memory store), indexeddb-store
   platform/audio/                 [T] web-audio-engine (context, unlock, lifecycle, mixer, limiter, music scheduler, offline render check)
@@ -87,4 +87,12 @@ node_modules/                     [G,L]
 - `docs/design/` [T] design notes for owner decisions (planet interactions; future mini-games and cargo hold)
 - `docs/adr/0002-living-sky-bodies.md` [T]
 - `docs/testing/evidence/m5-art/` [R] screenshots of portraits, coach card, replay and intro beats
+
+## Added in agent batch 4 (Kepler, chapter 4, combat depth)
+- `content/scenarios.json`, `content/combat.json` [T]; `src/domain/{damage,systems,defence,hostiles,patrols,scenarios,trade-dock,colony-flow}.ts`, `src/content/editions.ts` [T]
+- `art/recipes/kits/module-*.json` [T] nine module kits; `art/recipes/buildings/{fusion-reactor,trade-dock,turret,shield-array}.json`, `art/recipes/stations/{helix-gate,helix-checkpoint}.json` [T]
+- `art/pixellab/` batch M5-ART-02 and `art/provenance/pixellab-m5-art-02.md` [T]
+- `tools/balance/ttk.ts` [T]
+- `tests/integration/{kepler,colonies,chapter4-mechanics,chapter4,combat-depth}.test.ts`; fixtures `save-v14-*`, `save-v15-*`, `save-v16-jackal-three-guns-crownbreaker-escorts.json` [T]
+- `docs/testing/evidence/{m4-kepler,m4-09c,m4-09d,m4-13,m5-art-02}/` [R]
 

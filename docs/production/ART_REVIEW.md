@@ -136,3 +136,21 @@ All **candidate**, made with the deterministic local generators and recipes; no 
 | `scene.intro.01-reach` … `scene.intro.05-void` | 480×270 | candidate (PixelLab-assisted) | in-game: `docs/testing/evidence/m5-art/intro-*`; the transit ship is Kestrel-like, not the exact sprite |
 | Title wordmark (procedural) | runtime | candidate | palette ramps, hard alpha; "A BELTBORN PROJECT" boot text |
 | Living sky: all 9 sector backgrounds rebuilt (giants r88–300, moons, suns with coronas) | tiles + runtime frames | candidate | check rocks over rings (Dock Nine), vents over the corona (Ember Ring), static over the ring (Glass Shoal) |
+
+## Kepler, chapter 4 and combat depth (2026-11-28)
+
+All **candidate**. Local deterministic generators and recipes unless marked PixelLab-assisted (owner-approved batch M5-ART-02). Notes are the authors', not approval.
+
+| Asset | Size | State | Author's notes (not approval) |
+|---|---|---|---|
+| `station.helix.gate`, `station.helix.checkpoint` | station sizes | candidate | Helix gunmetal wedges; check the checkpoint reads as a customs post, not a gate |
+| `background.kepler.*` (Ledger the ring giant, corporate skyline, mirror arrays, green shipping nebula) | tiles + living-sky frames | candidate | evidence `docs/testing/evidence/m4-kepler/` |
+| `asteroid.nickel.small/medium/large` | 22/38/62 | candidate | green garnierite veins |
+| `building.union.{fusion-reactor,trade-dock,turret,shield-array}` | building size | candidate | turret bursts brightened once; shield array field is procedural |
+| The Crownbreaker (boss) and Kade's contact on the commons | reuse `hull.helix.leviathan` | candidate | shield wall hex, ram telegraph and escorts procedural; a bespoke rebuilt-Leviathan variant would read better |
+| `portrait.human.rook.{neutral,pleased,cold,wry}`, `portrait.human.varga.{neutral,stern}`, `portrait.human.banda.{neutral,worried}`, `portrait.human.achterberg.{neutral,eager}`, `portrait.klykk.zekk.{neutral,pleased}` | 96×112 | candidate (PixelLab-assisted) | contact sheets `docs/testing/evidence/m5-art-02/`; expressions edited from the cleaned neutral and remapped to its palette |
+| `scene.title.keyart` | 480×270 | candidate (PixelLab-assisted) | the Kestrel, the ringed giant and the belt over Dock Nine; dark sky remapped to space-navy so it meets the title without a frame |
+| `kit.module.{shield-emitter,armour-plate,adaptive-plate,missile-pod,railgun,plasma-lance,point-defence,radiator,phase-emitter}` | kit sizes | candidate | snap onto the slot's anchor or the next free utility anchor; on the Jackal only two show. Unconfirmed whether they read at phone size |
+| Combat effects (shield shimmer, armour sparks, missile trails, point-defence tracers, rail streak, lance beam, overheat vents, phased hull) | procedural | candidate | missiles are a few pixels at phone size (enlarged once); Reduce motion stops flicker and puff movement |
+| Missile raider (`enemy.red-wake.missile-raider`) | reuses `hull.ragline.sifter` with two `kit.module.missile-pod` kits | candidate | — |
+

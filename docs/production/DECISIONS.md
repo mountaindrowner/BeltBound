@@ -95,7 +95,7 @@ Owner instruction: "Keep building the whole game." Taken as approval to proceed 
 |---|---|---|
 | World scale for weapons | Masterplan ranges scaled to this world (autocannon 330 → 160, pulse laser 400 → 190); DPS and damage multipliers as in the masterplan table | world-scale pass |
 | Aiming | Weapons auto-aim at the selected hostile in range, from any heading (masterplan "configurable auto-aim"); no cone yet | manual aim option, M7 tuning |
-| Heat | Not implemented yet (masterplan heat/lockout) | M3 combat depth |
+| Heat | Superseded by M4-13 (2026-11-28, combat depth below) | — |
 | Starter weapon | New Kestrels carry the autocannon (masterplan: Kestrel has one weapon). v3 saves receive one in migration | — |
 | First pirate | Red Wake skirmisher (salvaged Ragline hull): 140 hull, 40 shield, 9 dps, 85 speed, 350 Cr bounty; first 4 min after claiming, then every 8 min; flees below 15% hull at 60% speed | balance pass; the first scripted fight ended with the Kestrel barely scratched |
 | Safe zone | 230 units around Dock Nine: pirates never spawn there and break off when you enter | — |
@@ -349,3 +349,33 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 |---|---|---|
 | PixelLab audio approval | Owner: use PixelLab's music and sound tools "as soon as possible". Batch M5-AUDIO-01: region themes (Anchor, Cinder, Drift, Kepler) plus title and story, each calm with tension/combat restyles of the same melody made into seamless loops, and generated replacements for the most-heard sound effects; hard cap 800 subscription generations. Same discipline as the art batches (manifest first, raw unmodified with sidecars, provenance, all candidate, never in scripts or CI); offline playback with lazy per-region loading and the synthesised audio as fallback. Documented costs: music 10 generations per two takes, loop 4, sound effects ~0.614 per second | after listening |
 | Audio licence | PixelLab's terms for commercial use of generated music and sound must be recorded with the batch (as for the images) | before any release |
+
+## 2026-11-28 — Kepler and chapter 4 (M4-09)
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Several claims | Colonies are a list under a claim licence (`claimSlots`); every colony steps, offline too; owning a second base is never required by chapter 4 outside the trade-dock route | Pale |
+| Helix restricted list | Alloy, the ion cannon and the heavy Helix hulls need a Helix trade permit or Trusted standing; the permit stands in for the masterplan's "larger ship plans" (no other hull-size gate exists) | shipyard |
+| Patrols | Helix patrols hail and move on unless your standing is hostile; firing on a passing patrol costs standing once and it fights back | — |
+| Rewards without a system yet | `shipyard.authorization` and `unlock.pale` are flags only (no shipyard exists; Pale's lane beacons are dark); the trade dock starter kit goes to the home claim if Ore Crown was never staked | shipyard, Pale |
+| `sell` substitutes | A sell objective may list substitutes; 4.2's "100 alloy/plates mix" counts alloy plus ferrite plates, nothing else | — |
+| Convoys | A lost convoy, or one that arrives short, re-forms while a mission still needs it; retries never fail the campaign | — |
+| "Fight with escorts" | Read as the flagship's own escort screen; the game has no allied warships and freighters do not fight | allied wings |
+| Manifest run | Moved into Narrow Crossing (Customs → Ore Crown Gate), named the Crown corridor, slowed (lock build 70/s, decay 110/s; interceptors at 6–26 s) so a starter Kestrel with a cargo rack can fly it; a Burro flying straight is caught | evasion pass |
+| Crown Watch demand | Alloy and plate demand raised (target 150/200 → 400) because station stock never recovers and a fleet route stalled at 94 | M4-11 stock recovery |
+| Balance notes for the owner | 4.3 fight also pays the 6,000 Cr Red Wake bounty (16k total); the fleet route costs ~12k against 8k (you keep the ship); the buy route nets +1.5k and a permit | balance pass |
+
+## 2026-11-28 — combat depth (M4-13)
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Damage model | Four types (kinetic, energy, ion, explosive). Shields take the shield resistance for the type; hull takes 1 − (1 − armour)(1 − type resistance). Caps per masterplan: type 50%, armour 60%, total 75%; every hit does at least one point. With no resistances the result is exactly the old formula (tested). Each gun keeps its masterplan hull/shield multipliers | — |
+| Heat | 0–100 shared by guns and mining tools; 80% output from 80, locked at 100 for 3 s, resume below 70 (masterplan marks). **Cooling by hull class instead of the masterplan's flat 4/s firing, 12/s idle**: small 9/14, medium 18/24, heavy 26/34, capital 38/50 per second, because every fitted gun fires at once since M4-09c (a 3-gun Jackal would fire ~35% of the time at the flat rate). Stock mining lasers cannot overheat alone; docking cools at once | heat feel on devices |
+| Subsystems | Every 30% of max hull lost knocks out the next subsystem (engines → weapons → shield generator), one at a time, 6 s for the player and 5 s for enemies; docking repairs; a boss's phase change restores; never permanent | — |
+| Slot sizes | By hull class (masterplan): small S; medium S/M; heavy and capital S/M/L. One adaptive plating and one phase screen per ship | reactors |
+| Editions | Generated at load: Efficient (−15% power, −8% effect, ×1.05 price), Heavy-Duty (+15% effect, +20% power, heat and mass, ×1.15), Precision (+15% range, tracking or recharge, −8% effect, ×1.10). Masterplan prices where given, the rest reasoned in the content note; tested that no edition is a pure upgrade | balance pass |
+| Weapon reconciliations | Plasma lance range 150 (owner brief "short"; masterplan 460 scales to ~220); the railgun's poor tracking is a damage multiplier by target size, not a hit chance (no randomness); missiles have no ammunition yet; enemies have no heat (their fire rhythm limits them); enemy missiles at convoys or structures hit at once | ammunition |
+| Reactors | Deferred: hulls have no reactor slot (adding one changes every hull's slot list) | power pass |
+| Boss retune | Breaker hull 900 → 3,600, shield 220, 15% armour, energy resistances, softer guns, thresholds 1000/720/200: 7.4 min with the starter autocannon (one retreat), 6.1 min with 3.2's ion cannon, 2.6 min with two lasers (an energy counter-fit). Crownbreaker hull 4,800 → 4,000, 15% armour, point defence, thresholds 850/550/180, a missile salvo last broadside: 4.9–5.9 min with the chapter 4 Jackal, 2.7 min with a railgun/missile fit. The Crownbreaker sits near a cliff (at 4,300 hull the plain chapter 4 Jackal loses) | balance pass |
+| Retuned saves | A save made mid-fight before a retune has hostile hull and shield capped to the current maximum on load | — |
+
