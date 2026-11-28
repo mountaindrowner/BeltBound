@@ -1535,5 +1535,233 @@
     "loops": [],
     "reason": "title and intro cues are timed to the authored intro beats and play once per session; alien.phrase is a learning sting tied to the synthesised language prototype. They stay prototype synthesis in this batch."
   },
-  "terms": "The OpenAPI document (GET /v2/openapi.json, read 2026-11-28) has no termsOfService or licence field and its audio endpoint descriptions mention no licence; whatever the responses return is recorded verbatim in the sidecars."
+  "terms": "The OpenAPI document (GET /v2/openapi.json, read 2026-11-28) has no termsOfService or licence field and its audio endpoint descriptions mention no licence; whatever the responses return is recorded verbatim in the sidecars.",
+  "addendum": {
+    "written": "2026-11-28, before the sub-batch below, after main merged M4-13 combat depth (new events: missiles, point defence, railgun, plasma lance, shield resistance, armour deflection, overheat and cool-down, subsystems down and restored, phase screen on and off)",
+    "spentBefore": 305,
+    "expectedGenerations": 13,
+    "soundEffects": [
+      {
+        "assetId": "combat.missile-launch",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a small missile launching from a spaceship rack: a sharp ignition pop and a short rocket hiss",
+              "seconds": 1.0,
+              "name": "BELTBORN combat.missile-launch"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.missile-hit",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a small missile warhead striking a ship: a tight punchy explosion with a metallic crack and a short tail",
+              "seconds": 1.0,
+              "name": "BELTBORN combat.missile-hit"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.point-defence",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a point-defence turret shooting down an incoming missile: a rapid burst of tiny flak shots and a small pop",
+              "seconds": 0.8,
+              "name": "BELTBORN combat.point-defence"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.railgun",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a single sci-fi railgun shot: a sharp electromagnetic crack and the high whip of a metal slug",
+              "seconds": 1.0,
+              "name": "BELTBORN combat.railgun"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.plasma",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a single short searing sci-fi plasma lance burst, a hot buzzing sizzle",
+              "seconds": 0.8,
+              "name": "BELTBORN combat.plasma"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.shield-resist",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "an energy shield shrugging off a hit: a soft glassy resonant shimmer",
+              "seconds": 0.8,
+              "name": "BELTBORN combat.shield-resist"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.deflect",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a shot glancing off thick armour plating: a short bright metallic ricochet ping",
+              "seconds": 0.8,
+              "name": "BELTBORN combat.deflect"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.overheat",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a spaceship weapons overheat warning: a harsh two-tone buzzer and a burst of venting steam as the systems lock out",
+              "seconds": 1.2,
+              "name": "BELTBORN combat.overheat"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.cooldown",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "ship systems cooling down and coming back online: a soft hiss easing off and a gentle power-up chirp",
+              "seconds": 1.0,
+              "name": "BELTBORN combat.cooldown"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.subsystem-down",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a ship subsystem knocked out: an electrical short with sparks and a heavy breaker clunk",
+              "seconds": 1.0,
+              "name": "BELTBORN combat.subsystem-down"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.subsystem-up",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a ship subsystem restored: a breaker resetting with a clean rising power hum",
+              "seconds": 0.8,
+              "name": "BELTBORN combat.subsystem-up"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.phase-on",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a phase cloaking screen engaging: a shimmering warping whoosh that fades into a faint hum",
+              "seconds": 1.0,
+              "name": "BELTBORN combat.phase-on"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      },
+      {
+        "assetId": "combat.phase-off",
+        "category": "sound-effect",
+        "calls": [
+          {
+            "endpoint": "POST /v2/sound-effects",
+            "request": {
+              "prompt": "a phase cloaking screen dropping: a reverse warping shimmer ending in a soft pop",
+              "seconds": 0.8,
+              "name": "BELTBORN combat.phase-off"
+            },
+            "takes": 1,
+            "expectedGenerationsPerTake": 1
+          }
+        ],
+        "expectedGenerations": 1
+      }
+    ]
+  }
 }
