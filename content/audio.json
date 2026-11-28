@@ -2549,6 +2549,401 @@
           "gain": 0.4
         }
       ]
+    },
+    {
+      "id": "hazard.band-warning",
+      "group": "effects",
+      "gain": 0.34,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "from": 126,
+          "to": 504,
+          "attack": 0.05,
+          "hold": 0.45,
+          "release": 0.08,
+          "gain": 0.45,
+          "filter": {
+            "type": "lowpass",
+            "from": 900,
+            "to": 2600,
+            "q": 4
+          },
+          "vibrato": {
+            "rate": 14,
+            "depth": 0.04
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "attack": 0.2,
+          "hold": 0.25,
+          "release": 0.05,
+          "gain": 0.25,
+          "filter": {
+            "type": "bandpass",
+            "from": 600,
+            "to": 2400,
+            "q": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "hazard.band-hit",
+      "group": "effects",
+      "gain": 0.34,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "from": 1560,
+          "to": 780,
+          "attack": 0.002,
+          "hold": 0.03,
+          "release": 0.15,
+          "gain": 0.6,
+          "vibrato": {
+            "rate": 22,
+            "depth": 0.05
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "attack": 0.001,
+          "hold": 0.02,
+          "release": 0.1,
+          "gain": 0.3,
+          "filter": {
+            "type": "bandpass",
+            "from": 4000,
+            "to": 2500,
+            "q": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "mining.xenon",
+      "group": "effects",
+      "gain": 0.26,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 1750,
+          "to": 2250,
+          "attack": 0.002,
+          "hold": 0.015,
+          "release": 0.04,
+          "gain": 1
+        }
+      ]
+    },
+    {
+      "id": "industry.assembler",
+      "group": "ambience",
+      "gain": 0.3,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "attack": 0.05,
+          "hold": 0.1,
+          "release": 0.3,
+          "gain": 0.5,
+          "filter": {
+            "type": "bandpass",
+            "from": 800,
+            "to": 300,
+            "q": 2
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 588,
+          "to": 588,
+          "start": 0.15,
+          "attack": 0.01,
+          "hold": 0.05,
+          "release": 0.2,
+          "gain": 0.4
+        }
+      ]
+    },
+    {
+      "id": "industry.shipyard",
+      "group": "effects",
+      "gain": 0.4,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "brown",
+          "attack": 0.002,
+          "hold": 0.03,
+          "release": 0.12,
+          "gain": 0.8,
+          "filter": {
+            "type": "lowpass",
+            "from": 1200,
+            "to": 300,
+            "q": 1
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "brown",
+          "start": 0.14,
+          "attack": 0.002,
+          "hold": 0.03,
+          "release": 0.12,
+          "gain": 0.8,
+          "filter": {
+            "type": "lowpass",
+            "from": 1200,
+            "to": 300,
+            "q": 1
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 418,
+          "to": 627,
+          "start": 0.3,
+          "attack": 0.01,
+          "hold": 0.08,
+          "release": 0.2,
+          "gain": 0.5
+        }
+      ]
+    },
+    {
+      "id": "industry.hull-complete",
+      "group": "effects",
+      "ui": true,
+      "gain": 0.3,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 706,
+          "to": 706,
+          "attack": 0.003,
+          "hold": 0.05,
+          "release": 0.1,
+          "gain": 0.6
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 889,
+          "to": 889,
+          "start": 0.06,
+          "attack": 0.003,
+          "hold": 0.05,
+          "release": 0.12,
+          "gain": 0.6
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 1058,
+          "to": 1058,
+          "start": 0.12,
+          "attack": 0.003,
+          "hold": 0.06,
+          "release": 0.2,
+          "gain": 0.7
+        }
+      ]
+    },
+    {
+      "id": "creature.maw-roar",
+      "group": "effects",
+      "gain": 0.34,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "from": 81,
+          "to": 324,
+          "attack": 0.05,
+          "hold": 0.45,
+          "release": 0.08,
+          "gain": 0.45,
+          "filter": {
+            "type": "lowpass",
+            "from": 900,
+            "to": 2600,
+            "q": 4
+          },
+          "vibrato": {
+            "rate": 14,
+            "depth": 0.04
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "attack": 0.2,
+          "hold": 0.25,
+          "release": 0.05,
+          "gain": 0.25,
+          "filter": {
+            "type": "bandpass",
+            "from": 600,
+            "to": 2400,
+            "q": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "creature.maw-swallow",
+      "group": "effects",
+      "gain": 0.4,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "from": 720,
+          "to": 48,
+          "attack": 0.005,
+          "hold": 0.3,
+          "release": 0.4,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "from": 4000,
+            "to": 300,
+            "q": 5
+          },
+          "vibrato": {
+            "rate": 30,
+            "depth": 0.08
+          }
+        }
+      ]
+    },
+    {
+      "id": "creature.maw-hit",
+      "group": "effects",
+      "gain": 0.45,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "brown",
+          "attack": 0.001,
+          "hold": 0.03,
+          "release": 0.18,
+          "gain": 1,
+          "filter": {
+            "type": "lowpass",
+            "from": 1200,
+            "to": 250,
+            "q": 1.5
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 63,
+          "to": 35,
+          "attack": 0.001,
+          "hold": 0.03,
+          "release": 0.15,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "from": 500,
+            "to": 200,
+            "q": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "creature.maw-crack",
+      "group": "effects",
+      "gain": 0.7,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "brown",
+          "attack": 0.003,
+          "hold": 0.12,
+          "release": 0.9,
+          "gain": 1,
+          "filter": {
+            "type": "lowpass",
+            "from": 2400,
+            "to": 120,
+            "q": 0.9
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "from": 126,
+          "to": 42,
+          "attack": 0.003,
+          "hold": 0.1,
+          "release": 0.6,
+          "gain": 0.8
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0.05,
+          "attack": 0.002,
+          "hold": 0.04,
+          "release": 0.3,
+          "gain": 0.35,
+          "filter": {
+            "type": "highpass",
+            "from": 3000,
+            "to": 1500,
+            "q": 0.7
+          }
+        }
+      ]
+    },
+    {
+      "id": "expedition.launch",
+      "group": "dialogue",
+      "gain": 0.24,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "attack": 0.005,
+          "hold": 0.05,
+          "release": 0.08,
+          "gain": 0.35,
+          "filter": {
+            "type": "bandpass",
+            "from": 2600,
+            "to": 2200,
+            "q": 1.2
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 445,
+          "to": 666,
+          "start": 0.05,
+          "attack": 0.004,
+          "hold": 0.04,
+          "release": 0.1,
+          "gain": 0.5
+        }
+      ]
     }
   ],
   "loops": [
@@ -2840,6 +3235,33 @@
         "loopStart": 0.25,
         "loopEnd": 1.85
       }
+    },
+    {
+      "id": "loop.mining.xenon",
+      "group": "effects",
+      "gain": 0.2,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "gain": 0.5,
+          "filter": {
+            "type": "bandpass",
+            "freq": 5200,
+            "q": 6
+          },
+          "lfo": {
+            "rate": 6,
+            "depth": 0.6
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "freq": 1408,
+          "gain": 0.2
+        }
+      ]
     }
   ],
   "music": [

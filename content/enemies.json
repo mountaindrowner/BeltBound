@@ -556,12 +556,12 @@
       "name": "Comet Maw",
       "faction": "faction.farwatch",
       "sprite": "creature.comet-maw",
-      "hull": 5200,
+      "hull": 11000,
       "shield": 0,
       "speed": 64,
       "collisionRadius": 60,
       "weapon": {
-        "dps": 7,
+        "dps": 3,
         "range": 240,
         "hullPermille": 1000,
         "shieldPermille": 1000,
@@ -590,7 +590,7 @@
             "name": "Ice plates",
             "belowPermille": 1000,
             "weapon": {
-              "dps": 7,
+              "dps": 3,
               "range": 240,
               "hullPermille": 1000,
               "shieldPermille": 1000,
@@ -608,11 +608,11 @@
             "plates": {
               "strength": 300,
               "downSeconds": 14,
-              "passPermille": 150,
+              "passPermille": 250,
               "typePermille": {
-                "kinetic": 1300,
-                "explosive": 1500,
-                "energy": 600,
+                "kinetic": 1200,
+                "explosive": 1300,
+                "energy": 700,
                 "ion": 200
               },
               "shed": {
@@ -625,9 +625,9 @@
           {
             "id": "gulp",
             "name": "Gulp",
-            "belowPermille": 650,
+            "belowPermille": 800,
             "weapon": {
-              "dps": 8,
+              "dps": 5,
               "range": 220,
               "hullPermille": 1000,
               "shieldPermille": 1000,
@@ -644,15 +644,15 @@
             "regroupSeconds": 4,
             "ram": {
               "speedPercent": 330,
-              "damage": 55
+              "damage": 40
             }
           },
           {
             "id": "inhale",
             "name": "Inhale",
-            "belowPermille": 250,
+            "belowPermille": 350,
             "weapon": {
-              "dps": 26,
+              "dps": 24,
               "range": 170,
               "hullPermille": 1100,
               "shieldPermille": 900,

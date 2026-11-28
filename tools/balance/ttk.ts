@@ -58,6 +58,10 @@ export const NEW_LOADOUTS: readonly Loadout[] = [
   { id: 'ch4 Jackal AC+PL+ION sink+shield+armour', chapter: 4, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.pulse-laser-mk1', 'weapon-3': 'module.weapon.ion-cannon-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' } },
   { id: 'ch3 Jackal AC+ION sink+shield', chapter: 3, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.ion-cannon-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster' } },
   { id: 'ch4 Jackal RAIL+PL+MSL sink+PD+armour', chapter: 4, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.railgun-mk1', 'weapon-2': 'module.weapon.pulse-laser-mk1', 'weapon-3': 'module.weapon.missile-rack-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.point-defence', 'utility-3': 'module.defence.armour-tile' } },
+  // Chapter 5 (M4-15b): kinetic fits for the comet (the Maw's ice plates crack best under kinetic and explosive fire), and the energy fit it punishes.
+  { id: 'ch5 Jackal AC+RAIL+ION sink+shield+armour', chapter: 5, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.railgun-mk1', 'weapon-3': 'module.weapon.ion-cannon-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' } },
+  { id: 'ch5 Jackal AC+AC+MSL sink+shield+armour', chapter: 5, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.autocannon-mk1', 'weapon-3': 'module.weapon.missile-rack-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' } },
+  { id: 'ch5 Jackal PL+PL+PL sink+shield+armour', chapter: 5, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.pulse-laser-mk1', 'weapon-2': 'module.weapon.pulse-laser-mk1', 'weapon-3': 'module.weapon.pulse-laser-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' } },
 ];
 
 export const ORDINARY = ['enemy.scavenger.gnat', 'enemy.red-wake.skirmisher', 'enemy.red-wake.runner', 'enemy.red-wake.missile-raider', 'enemy.helix.patrol-corvette', 'enemy.helix.shield-frigate'] as const;
@@ -211,6 +215,13 @@ if (isMain) {
     ['enemy.red-wake.crownbreaker', 'ch4 Jackal AC+PL+ION'],
     ['enemy.red-wake.crownbreaker', 'ch4 Jackal AC+PL+ION sink+shield+armour'],
     ['enemy.red-wake.crownbreaker', 'ch4 Jackal RAIL+PL+MSL sink+PD+armour'],
+    // The Comet Maw (chapter 5, optional): the fight fits a chapter 4-5 kinetic ship; a pure energy fit takes far longer.
+    ['enemy.creature.comet-maw', 'ch4 Jackal AC+PL+ION'],
+    ['enemy.creature.comet-maw', 'ch4 Jackal AC+PL+ION sink+shield+armour'],
+    ['enemy.creature.comet-maw', 'ch4 Jackal RAIL+PL+MSL sink+PD+armour'],
+    ['enemy.creature.comet-maw', 'ch5 Jackal AC+RAIL+ION sink+shield+armour'],
+    ['enemy.creature.comet-maw', 'ch5 Jackal AC+AC+MSL sink+shield+armour'],
+    ['enemy.creature.comet-maw', 'ch5 Jackal PL+PL+PL sink+shield+armour'],
   ];
   for (const [boss, lid] of bosses) {
     const l = all.find((x) => x.id === lid)!;

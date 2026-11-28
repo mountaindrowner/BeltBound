@@ -2293,6 +2293,10 @@
           "sprite": "station.helix.gate",
           "dockRadius": 140,
           "market": {
+            "resource.comet-specimen": {
+              "target": 60,
+              "stock": 4
+            },
             "resource.nickel-ore": {
               "target": 1200,
               "stock": 1700
