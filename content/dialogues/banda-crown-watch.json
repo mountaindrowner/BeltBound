@@ -1,0 +1,57 @@
+{
+  "id": "dialogue.banda.crown-watch",
+  "start": "meet",
+  "repeat": "again",
+  "entries": [
+    { "flag": "banda.met", "node": "again" }
+  ],
+  "nodes": {
+    "meet": {
+      "speaker": "Oriel Banda",
+      "text": "Crown Watch, Union claims office, Oriel Banda speaking, and before you ask: yes, I have been sitting on the same filing for eleven years. Union filing K-114, Ore Crown, entire. Eleven years, two months and a day. The day matters. Helix filed one day before us, and has spent eleven years telling me so.",
+      "choices": [
+        { "id": "dispute", "text": "Whose claim is it, really?", "next": "dispute", "effects": [{ "type": "flag", "key": "banda.met" }] },
+        { "id": "watch", "text": "What does Crown Watch do?", "next": "watch", "effects": [{ "type": "flag", "key": "banda.met" }] },
+        { "id": "bye", "text": "Eleven years. I'll let you get back to it.", "next": "bye", "effects": [{ "type": "flag", "key": "banda.met" }] }
+      ]
+    },
+    "dispute": {
+      "speaker": "Oriel Banda",
+      "text": "Under Union charter, a claim belongs to whoever works it. Under Helix charter, to whoever filed first and can afford the lawyers. Nobody has worked it, so the charters cancel out and the rock sits there being rich at us. Until it is settled, nobody stakes it. Not them, not us, not you.",
+      "choices": [
+        { "id": "settle", "text": "How does a dispute like this get settled?", "next": "settle", "effects": [] },
+        { "id": "bye", "text": "Nobody stakes it. Understood.", "next": null, "effects": [] }
+      ]
+    },
+    "settle": {
+      "speaker": "Oriel Banda",
+      "text": "Three ways I know. Someone pays the other off. Someone works the rock so well the other side looks foolish in front of the arbiters. Or a neutral party walks the claim and rules, and both sides swear to the ruling. The Klykk do that, for a fee. Everything is for a fee. I am beginning to understand Helix.",
+      "choices": [
+        { "id": "bye", "text": "Don't understand them too well.", "next": null, "effects": [] }
+      ]
+    },
+    "watch": {
+      "speaker": "Oriel Banda",
+      "text": "We watch. We buy nickel off independent miners at a fair price, fairer than the Gate, and we sell them plate and fuel so they do not have to fly into Helix space for every bolt. And we keep the filing beacon lit. If it goes dark for a full day, Helix files a lapse. They have the form ready. I have seen it.",
+      "choices": [
+        { "id": "bye", "text": "Keep the beacon lit.", "next": null, "effects": [] }
+      ]
+    },
+    "bye": {
+      "speaker": "Oriel Banda",
+      "text": "Back to it, then. It is a very exciting filing. Some days it gets a new staple.",
+      "choices": [
+        { "id": "bye", "text": "Enjoy the staple.", "next": null, "effects": [] }
+      ]
+    },
+    "again": {
+      "speaker": "Oriel Banda",
+      "text": "Crown Watch. The filing is still pending, the beacon is still lit and Helix is still a day ahead. Selling nickel, or asking about the rock?",
+      "choices": [
+        { "id": "dispute", "text": "Tell me about the dispute.", "next": "dispute", "effects": [] },
+        { "id": "watch", "text": "What do you buy here?", "next": "watch", "effects": [] },
+        { "id": "bye", "text": "Just selling.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

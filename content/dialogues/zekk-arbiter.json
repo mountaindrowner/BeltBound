@@ -1,0 +1,50 @@
+{
+  "id": "dialogue.zekk.arbiter",
+  "start": "meet",
+  "repeat": "again",
+  "entries": [
+    { "flag": "zekk.met", "node": "again" }
+  ],
+  "nodes": {
+    "meet": {
+      "speaker": "Zekk-of-Nine",
+      "text": "Zekk-of-Nine, arbiter of the Mutual, third chair, ninth ledger. I am retained by nobody, which is to say by both. The Union owes the rock its work. Helix owes the rock its first day. The rock owes everyone nickel. Three debts, no payment. This is the most beautiful dispute I have ever been sent.",
+      "choices": [
+        { "id": "how", "text": "How does a Mutual arbitration work?", "next": "how", "effects": [{ "type": "flag", "key": "zekk.met" }] },
+        { "id": "fee", "text": "Who pays your fee?", "next": "fee", "effects": [{ "type": "flag", "key": "zekk.met" }] },
+        { "id": "bye", "text": "Enjoy the dispute.", "next": null, "effects": [{ "type": "flag", "key": "zekk.met" }] }
+      ]
+    },
+    "how": {
+      "speaker": "Zekk-of-Nine",
+      "text": "First, the claim is walked: every stake, every survey, every hour of work, counted where it lies, not where it is written. Second, both parties swear on all three arms to the count. Third, I rule. Nobody likes the third part. Everybody signs the second part first, which is the trick of it.",
+      "choices": [
+        { "id": "walk", "text": "Who walks the claim?", "next": "walk", "effects": [] },
+        { "id": "bye", "text": "Clever trick.", "next": null, "effects": [] }
+      ]
+    },
+    "walk": {
+      "speaker": "Zekk-of-Nine",
+      "text": "Someone with a ship, a scanner and no flag on this rock. I have one of those three. The other two must be borrowed, and a borrowed thing is a debt, and a debt is a contract. You see why I like my work.",
+      "choices": [
+        { "id": "bye", "text": "I see.", "next": null, "effects": [] }
+      ]
+    },
+    "fee": {
+      "speaker": "Zekk-of-Nine",
+      "text": "Both parties, in equal thirds. Yes, equal thirds of two parties. The third third is owed by whoever wins, and is collected later, with interest, as gratitude. Klykk arithmetic. It always balances eventually.",
+      "choices": [
+        { "id": "how", "text": "And the arbitration itself?", "next": "how", "effects": [] },
+        { "id": "bye", "text": "It always balances.", "next": null, "effects": [] }
+      ]
+    },
+    "again": {
+      "speaker": "Zekk-of-Nine",
+      "text": "[klik-vek]. Still owed, still unpaid, still beautiful. You have come back to the dispute; the dispute notices.",
+      "choices": [
+        { "id": "how", "text": "Explain the arbitration again.", "next": "how", "effects": [] },
+        { "id": "bye", "text": "Just passing by.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

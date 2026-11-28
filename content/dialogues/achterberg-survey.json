@@ -1,0 +1,42 @@
+{
+  "id": "dialogue.achterberg.survey",
+  "start": "meet",
+  "repeat": "again",
+  "entries": [
+    { "flag": "achterberg.met", "node": "again" }
+  ],
+  "nodes": {
+    "meet": {
+      "speaker": "Pell Achterberg",
+      "text": "Oh! Hello. Pell Achterberg, Helix survey, second grade. Sorry, I was reading the Crown's north face. Do you know it rings? Ping it with a scanner and the nickel seams answer at three different pitches. Eleven years of dispute and nobody has published that. I am going to publish that.",
+      "choices": [
+        { "id": "rock", "text": "What does your survey say about the Crown?", "next": "rock", "effects": [{ "type": "flag", "key": "achterberg.met" }] },
+        { "id": "job", "text": "You work for Rook?", "next": "job", "effects": [{ "type": "flag", "key": "achterberg.met" }] },
+        { "id": "bye", "text": "Good luck with the paper.", "next": null, "effects": [{ "type": "flag", "key": "achterberg.met" }] }
+      ]
+    },
+    "rock": {
+      "speaker": "Pell Achterberg",
+      "text": "That it is the best nickel body in the Reach, by a lot. The Union's survey says the same thing with worse instruments. The Shoulder, east of the Crown, runs twice the yield of anything at Gate. I am not supposed to tell people that. It is also printed on the Union's beacon, so I feel all right about it.",
+      "choices": [
+        { "id": "job", "text": "Does Rook know you talk like this?", "next": "job", "effects": [] },
+        { "id": "bye", "text": "Thanks for the tip.", "next": null, "effects": [] }
+      ]
+    },
+    "job": {
+      "speaker": "Pell Achterberg",
+      "text": "Everyone works for Director Rook, eventually. I measure rocks; she measures people. My numbers go up to her office, and what she does with them is above my grade. I just want whoever digs here to dig it properly. Rocks like this only happen once.",
+      "choices": [
+        { "id": "bye", "text": "Properly. Agreed.", "next": null, "effects": [] }
+      ]
+    },
+    "again": {
+      "speaker": "Pell Achterberg",
+      "text": "Back again? I measured the Crown's spin this morning. It is very slightly slower than last year. That is not a metaphor. Probably.",
+      "choices": [
+        { "id": "rock", "text": "Tell me about the nickel again.", "next": "rock", "effects": [] },
+        { "id": "bye", "text": "Keep measuring.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

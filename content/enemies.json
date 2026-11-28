@@ -163,6 +163,66 @@
           }
         ]
       }
+    },
+    {
+      "id": "enemy.helix.patrol-corvette",
+      "name": "Helix patrol corvette",
+      "faction": "faction.helix-consortium",
+      "sprite": "hull.helix.tern",
+      "hull": 260,
+      "shield": 160,
+      "speed": 105,
+      "collisionRadius": 20,
+      "weapon": {
+        "dps": 12,
+        "range": 190,
+        "hullPermille": 1000,
+        "shieldPermille": 1100,
+        "disablePermille": 0
+      },
+      "bounty": 0,
+      "fleeBelowPercent": 20,
+      "fleeSpeedPercent": 80,
+      "description": "Helix Security's corridor corvette: a Tern escort in black and amber, transponder reader in the nose and guns behind it. It checks papers first. It is very good at the second thing.",
+      "captureHull": "hull.helix.tern",
+      "security": 150,
+      "patrol": {
+        "engagesAtOrBelow": -60,
+        "warnsAtOrBelow": -25,
+        "hail": "Helix Security, Kepler corridor patrol. Transponder read and logged. Keep to the marked lanes, captain, and enjoy Consortium space.",
+        "warning": "Helix Security. Your account with the Consortium is flagged. Conduct your business, keep moving, and do not give this patrol a reason.",
+        "provokedReputation": -6
+      }
+    },
+    {
+      "id": "enemy.helix.shield-frigate",
+      "name": "Helix shield frigate",
+      "faction": "faction.helix-consortium",
+      "sprite": "hull.helix.bastion",
+      "hull": 520,
+      "shield": 360,
+      "speed": 70,
+      "collisionRadius": 32,
+      "weapon": {
+        "dps": 10,
+        "range": 210,
+        "hullPermille": 900,
+        "shieldPermille": 1300,
+        "disablePermille": 0
+      },
+      "bounty": 0,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "description": "A Bastion on picket duty: a slow wall of shield projectors with five gun batteries. Built to hold a corridor, not to chase anything out of it. It does not run, and it does not take terms.",
+      "captureHull": "hull.helix.bastion",
+      "security": 300,
+      "patrol": {
+        "engagesAtOrBelow": -60,
+        "warnsAtOrBelow": -25,
+        "hail": "Helix Security picket. This corridor is monitored for your safety and ours. Thank you for flying to Consortium standard.",
+        "warning": "Helix Security picket. You are on the watch list, captain. Further marks and this frigate is instructed to detain your ship.",
+        "provokedReputation": -8
+      }
     }
   ]
 }

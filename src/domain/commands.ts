@@ -1,6 +1,6 @@
 import { acceptSurrender, boardingBlocker, boardingBlockerText, contest, MAX_SHIPS, surrenderBlocker, surrenderBlockerText } from './boarding.ts';
 import { parkHull } from './encounters.ts';
-import { notePrices, tradeBuyQuote, tradeSellQuote } from './trade.ts';
+import { notePrices, restrictedBlocker, tradeBuyQuote, tradeSellQuote } from './trade.ts';
 import { ABANDON_REPUTATION, completionBlocker, dockedBoardStation, markBoardLeft, MAX_ACCEPTED, refreshBoardOnDock, turnOver } from './contracts.ts';
 import { assignBlocker, captainFee, hasCaptain } from './fleet.ts';
 import { clauseBonusPermille, knownPhrases, learnPhrase } from './language.ts';
@@ -249,6 +249,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (command.quoteVersion !== market.version) return fail('stale-quote', 'prices changed; review the new quote');
       if (!isQuantity(command.units) || command.units === 0) return fail('bad-quantity', 'choose a whole number of units');
       if (!content.resources.has(command.resource) || !station.market[command.resource]) return fail('not-traded', `${command.resource} is not traded here`);
+      const restricted = restrictedBlocker(content, state, station, command.resource);
+      if (restricted !== null) return fail('restricted', restricted);
       const quote = tradeBuyQuote(content, state, station, command.resource, command.units);
       if (quote.units < command.units) return fail('insufficient-stock', 'the station does not have that many units');
       if (quote.total > state.credits) return fail('insufficient-credits', 'not enough credits');
@@ -267,6 +269,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (!station) return fail('not-docked', 'dock to use the workshop');
       const def = content.modules.get(command.module);
       if (!def || !station.moduleShop.includes(command.module)) return fail('not-sold-here', 'this workshop does not sell that module');
+      const restrictedModule = restrictedBlocker(content, state, station, def.id);
+      if (restrictedModule !== null) return fail('restricted', restrictedModule);
       const price = priceAt(state, station, def.price);
       if (price > state.credits) return fail('insufficient-credits', `needs ${price} Cr`);
       const instance = `module-instance.${state.nextInstance}`;
@@ -486,6 +490,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const hull = content.hulls.get(command.hull);
       if (!hull || !station.hangar.includes(hull.id)) return fail('not-sold-here', 'this hangar does not sell that hull');
       if (hull.acquisition.kind !== 'shop') return fail('not-for-sale', hull.acquisition.how);
+      const restrictedHull = restrictedBlocker(content, state, station, hull.id);
+      if (restrictedHull !== null) return fail('restricted', restrictedHull);
       if (state.hangar.length + 1 >= MAX_SHIPS) return fail('hangar-full', `you can own up to ${MAX_SHIPS} ships`);
       const price = priceAt(state, station, hull.price);
       if (price > state.credits) return fail('insufficient-credits', `needs ${price} Cr`);

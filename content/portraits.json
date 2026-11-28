@@ -9,6 +9,11 @@
     { "speaker": "Tikk-of-Two", "portrait": "portrait.klykk.tikk", "expressions": ["neutral", "pleased"], "face": [44, 40] },
     { "speaker": "Dory Kask", "portrait": "portrait.human.dory", "expressions": ["neutral", "relieved"], "face": [46, 38] },
     { "speaker": "Sorrel Vane", "portrait": "portrait.nimbri.sorrel", "expressions": ["neutral", "excited"], "face": [58, 38] },
-    { "speaker": "Vess Nine", "portrait": "portrait.varkuun.vess", "expressions": ["neutral", "pleased"], "face": [46, 40] }
+    { "speaker": "Vess Nine", "portrait": "portrait.varkuun.vess", "expressions": ["neutral", "pleased"], "face": [46, 40] },
+    { "speaker": "Director Sable Rook", "portrait": null, "reason": "Kepler cast (M4-09a): no portrait until an owner-approved PixelLab batch; the dialogue shows the framed name" },
+    { "speaker": "Inspector Ilse Varga", "portrait": null, "reason": "Kepler cast (M4-09a): no portrait until an owner-approved PixelLab batch; the dialogue shows the framed name" },
+    { "speaker": "Oriel Banda", "portrait": null, "reason": "Kepler cast (M4-09a): no portrait until an owner-approved PixelLab batch; the dialogue shows the framed name" },
+    { "speaker": "Pell Achterberg", "portrait": null, "reason": "Kepler cast (M4-09a): no portrait until an owner-approved PixelLab batch; the dialogue shows the framed name" },
+    { "speaker": "Zekk-of-Nine", "portrait": null, "reason": "Kepler cast (M4-09a): no portrait until an owner-approved PixelLab batch; the dialogue shows the framed name" }
   ]
 }

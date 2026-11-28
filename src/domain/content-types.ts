@@ -99,6 +99,22 @@ export interface StationDef {
   readonly contractLessons: readonly (Lesson & { readonly after: number })[];
   /** A fee on every market trade here (masterplan: Freeport "brokerage fees"); see src/domain/trade.ts. */
   readonly brokerage: BrokerageDef;
+  /** Goods, modules and hulls this station sells only to permit holders or trusted customers (masterplan: "restricted corporate markets"); null = no list. */
+  readonly restricted: RestrictedListDef | null;
+}
+
+/**
+ * A station's restricted list (src/domain/trade.ts `restrictedBlocker`): buying a listed item needs the
+ * permit flag or standing with the owners of at least `minStanding`, and is closed to anyone the owners
+ * hold restricted or hostile. Selling to the station is never restricted.
+ */
+export interface RestrictedListDef {
+  readonly goods: readonly string[];
+  readonly modules: readonly string[];
+  readonly hulls: readonly string[];
+  readonly permit: string;
+  readonly minStanding: number;
+  readonly lockedText: string;
 }
 
 /**
@@ -140,7 +156,8 @@ export interface FactionDef {
 /** A repeatable contract pattern (masterplan v1.0 "Repeatable contract system"). Briefs use {resource} {units} {station} {sector} {landmark} {count}. */
 export type ContractTemplateDef =
   | { readonly id: string; readonly kind: 'deliver'; readonly name: string; readonly brief: string; readonly resources: readonly string[]; readonly units: Range; readonly payPermille: Range; readonly reputation: number }
-  | { readonly id: string; readonly kind: 'bounty'; readonly name: string; readonly brief: string; readonly count: Range; readonly payPerTarget: Range; readonly reputation: number }
+  /** `targets`: the factions whose ships count (none listed: any ship not the issuer's own). */
+  | { readonly id: string; readonly kind: 'bounty'; readonly name: string; readonly brief: string; readonly count: Range; readonly payPerTarget: Range; readonly reputation: number; readonly targets: readonly string[] }
   | { readonly id: string; readonly kind: 'survey'; readonly name: string; readonly brief: string; readonly pay: Range; readonly reputation: number };
 
 export interface ContactDef {
@@ -245,6 +262,23 @@ export interface EnemyDef {
   readonly surrender: { readonly credits: number } | null;
   /** A named boss with telegraphed phases (masterplan §9 boss roster); null = an ordinary raider. */
   readonly boss: BossDef | null;
+  /** A security patrol that checks papers before it shoots (masterplan §9 "Helix security"; v1.0 "checkpoints"); null = it attacks on sight. */
+  readonly patrol: PatrolDef | null;
+}
+
+/**
+ * How a patrol treats you, by your standing with its faction: at or below
+ * `engagesAtOrBelow` it attacks on sight like any raider; otherwise it closes,
+ * hails (with a warning at or below `warnsAtOrBelow`) and moves on. Fire on a
+ * patrol that was not engaging and it fights, and its faction marks you down
+ * by `provokedReputation` (once per ship).
+ */
+export interface PatrolDef {
+  readonly engagesAtOrBelow: number;
+  readonly warnsAtOrBelow: number;
+  readonly hail: string;
+  readonly warning: string;
+  readonly provokedReputation: number;
 }
 
 /**

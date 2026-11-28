@@ -36,6 +36,12 @@
       "brief": "The Union chart office has a gap: {landmark} in {sector}. Fly within scanner range to chart it, then report back.",
       "pay": [260, 420],
       "reputation": 3
-    }
+    },
+    {"id": "contract.template.helix-volume", "kind": "deliver", "name": "Volume order", "brief": "Helix procurement, purchase order {units} {resource}, delivered to {station}. Quantity is final; quality is audited.", "resources": ["resource.nickel-ore", "resource.ferrite-plates", "resource.copper-ore", "resource.carbon-ore", "resource.glass"], "units": [60, 150], "payPermille": [1250, 1450], "reputation": 4},
+    {"id": "contract.template.helix-alloy", "kind": "deliver", "name": "Alloy order", "brief": "Helix Forge line seven is short of alloy plate. Supply {units} {resource} to {station} at contract rate.", "resources": ["resource.alloy-plates"], "units": [12, 36], "payPermille": [1450, 1700], "reputation": 5},
+    {"id": "contract.template.helix-security", "kind": "bounty", "name": "Security tender", "brief": "Helix Security subcontracts corridor enforcement: stop {count} Red Wake or scavenger ships in {sector}. Helix ships do not count.", "count": [1, 3], "payPerTarget": [380, 520], "reputation": 4, "targets": ["faction.red-wake", "faction.scavengers"]},
+    {"id": "contract.template.helix-survey", "kind": "survey", "name": "Asset audit", "brief": "The Consortium's asset register has a gap: {landmark} in {sector}. Chart it within scanner range and file the reading at {station}.", "pay": [300, 460], "reputation": 3},
+    {"id": "contract.template.union-claim-supply", "kind": "deliver", "name": "Claim supply", "brief": "Crown Watch is building against Helix's filing and needs {units} {resource}. Bring it to {station}; the Union pays what it can.", "resources": ["resource.nickel-ore", "resource.alloy-plates", "resource.ferrite-plates", "resource.water-ice"], "units": [16, 50], "payPermille": [1350, 1600], "reputation": 4},
+    {"id": "contract.template.union-escort-bounty", "kind": "bounty", "name": "Claim defence", "brief": "Raiders are working the claims in {sector}. Take {count} of them off the board for the Union; Helix patrols are not raiders, whatever you think of them.", "count": [1, 2], "payPerTarget": [340, 480], "reputation": 5, "targets": ["faction.red-wake", "faction.scavengers"]}
   ]
 }

@@ -100,9 +100,11 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
 
   // Heat before combat, so a hull burned out in a vent is towed by the same recovery path.
   next = stepHazards(content, state, next, events);
+  // The one enemy in the sector before combat is the one any kill or capture this tick happened to.
+  const engaged = next.encounter.enemy;
   next = stepCombat(content, next, events);
   next = stepBoarding(content, next, events);
-  next = stepContracts(next, events);
+  next = stepContracts(content, next, events, engaged === null ? null : (content.enemies.get(engaged.def)?.faction ?? null));
   next = stepScanner(content, next, events);
   next = stepFleet(content, next, events);
 

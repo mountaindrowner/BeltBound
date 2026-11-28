@@ -8,6 +8,7 @@ import { shipStats } from './stats.ts';
 import { refreshBoardOnDock } from './contracts.ts';
 import { changeReputation, KILL_REPUTATION, nextRaidTick } from './reputation.ts';
 import { notePrices } from './trade.ts';
+import { engages, hailOf, provoked } from './patrols.ts';
 
 /**
  * Real-time combat, deliberately small (masterplan Part IV §9): auto-aimed
@@ -142,7 +143,8 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
     const enemy = spawnEnemy(sector, s, def);
     encounter = { ...encounter, enemy, nextEnemy: encounter.nextEnemy + 1, nextSpawnTick: null };
     events.push({ type: 'EnemySpawned', enemy: enemy.id, def: def.id });
-    s = takeSelection(s, enemy, events);
+    // A patrol that only means to check your papers is not put under your guns.
+    if (engages(def, enemy, s)) s = takeSelection(s, enemy, events);
   }
 
   let enemy = encounter.enemy;
@@ -162,10 +164,19 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
     // A scripted enemy will not be dragged across the sector: past its leash it returns to its post.
     const leashed = post !== null && Math.hypot(s.ship.x - post.x, s.ship.y - post.y) > post.radius + LEASH_MARGIN;
     let mode = enemy.mode;
+    const low = def.fleeBelowPercent > 0 && enemy.hull * 100 < def.hull * 1000 * def.fleeBelowPercent;
+    const fights = engages(def, enemy, s);
     if (disabled) {
       // Engines and guns dark: it drifts in place and cannot fire, recharge or run.
     } else if (mode !== 'flee' && (s.dockedAt !== null || safe || leashed)) mode = 'flee';
-    else if (mode !== 'flee' && def.fleeBelowPercent > 0 && enemy.hull * 100 < def.hull * 1000 * def.fleeBelowPercent) mode = 'flee';
+    else if (mode !== 'flee' && low) mode = 'flee';
+    else if (mode === 'flee' && def.patrol !== null && fights && provoked(enemy) && !low && s.dockedAt === null && !safe && !leashed) mode = 'approach';
+    // A patrol that is not after you closes to hailing range, says its piece and moves on (masterplan: checkpoints).
+    if (!disabled && !fights && mode === 'attack') mode = 'flee';
+    if (!disabled && !fights && mode === 'approach' && dist <= weaponNow.range * 0.85) {
+      mode = 'flee';
+      events.push({ type: 'PatrolHailed', enemy: enemy.id, def: def.id, warning: hailOf(def, s)?.warning === true });
+    }
     if (!disabled && mode === 'approach' && dist <= weaponNow.range * 0.85) mode = 'attack';
     if (!disabled && mode === 'attack' && dist > weaponNow.range * 1.4) mode = 'approach';
 
@@ -205,6 +216,11 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
 
     // Player fire: auto-aimed at the selected hostile while in range.
     if (combat.firing && s.target === enemy.id && stats.weapon !== null && range <= stats.weapon.range && s.dockedAt === null) {
+      // The first shot at a patrol that was not engaging is an attack on its faction.
+      if (def.patrol !== null && !fights) {
+        events.push({ type: 'PatrolProvoked', enemy: enemy.id, faction: def.faction });
+        s = changeReputation(s, def.faction, def.patrol.provokedReputation, events);
+      }
       const hit = applyHit(stats.weapon, enemy);
       enemy = { ...enemy, shield: hit.shield, hull: hit.hull, lastHitTick: s.tick };
       // Once the shield is down, every hit also works on its engines and guns.

@@ -4,7 +4,8 @@ import { droneBuyBlocker, droneCapacity, minimumLoad, nearestRock } from '../dom
 import { isVisited } from './navigation.ts';
 import { boardingBlocker, boardingBlockerText, contest, LINK_TICKS, surrenderBlocker, surrenderBlockerText, surrenderTerms } from '../domain/boarding.ts';
 import { bossPhase, isBeaten } from '../domain/encounters.ts';
-import { bestHoldRun, brokerage, knownPrices, tradeBuyQuote, tradeSellQuote } from '../domain/trade.ts';
+import { bestHoldRun, brokerage, knownPrices, restrictedBlocker, tradeBuyQuote, tradeSellQuote } from '../domain/trade.ts';
+import { hailOf, passing } from '../domain/patrols.ts';
 import { enemyIntent, homeStation, isDisabled } from '../domain/combat.ts';
 import { DEEP_SCAN_TICKS, deepScanBlocker, pulseReadyIn } from '../domain/scanner.ts';
 import { clauseBonusPermille, fluencyName, fluencyOf, knownPhrases, translate, type Translation } from '../domain/language.ts';
@@ -143,13 +144,17 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const disabled = isDisabled(enemy, state.tick);
     const now = enemyIntent(enemy, def, state.tick);
     const phase = bossPhase(def, enemy);
+    // A patrol that is not after you is not a hostile contact (masterplan §9: Helix security checks papers first).
+    const patrolling = passing(def, enemy, state);
     const intent = disabled
       ? `ENGINES DOWN ${Math.ceil((enemy.disabledUntilTick - state.tick) / SIM_HZ)}s`
       : now === 'regrouping'
         ? `Regrouping ${Math.ceil((enemy.regroupUntilTick - state.tick) / SIM_HZ)}s`
         : now === 'charging' && phase !== null
           ? 'CHARGING'
-          : { closing: 'Closing in', charging: 'Charging guns', firing: 'Shooting at you', repositioning: 'Repositioning', fleeing: enemy.encounter !== null ? 'Returning to its post' : 'Fleeing', regrouping: 'Regrouping' }[now];
+          : patrolling
+            ? now === 'fleeing' ? 'Patrol: moving on' : hailOf(def, state)?.warning === true ? 'Patrol: closing to warn you' : 'Patrol: closing to check your transponder'
+            : { closing: 'Closing in', charging: 'Charging guns', firing: 'Shooting at you', repositioning: 'Repositioning', fleeing: enemy.encounter !== null ? 'Returning to its post' : 'Fleeing', regrouping: 'Regrouping' }[now];
     const boss = def.boss === null || phase === null ? undefined : { title: def.boss.title, phase: enemy.phase + 1, phases: def.boss.phases.length, phaseName: phase.name, warning: !disabled && now === 'charging' ? phase.telegraph : null };
     const meter = !disabled && enemy.disable > 0 ? ` · Disable ${Math.floor((enemy.disable * 100) / (def.hull * 1000))}%` : '';
     const detail = `${boss ? `${boss.phaseName} (${boss.phase}/${boss.phases}) · ` : ''}Hull ${Math.ceil(enemy.hull / 1000)}/${def.hull} · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}${meter} · ${intent}`;
@@ -158,7 +163,9 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
       ? { kind: 'attack', label: 'ATTACK', enabled: false, reason: 'No weapon fitted' }
       : state.combat.firing
         ? { kind: 'cease', label: 'CEASE FIRE', enabled: true, reason: inRange ? 'Your guns are firing' : 'Out of range: close in' }
-        : { kind: 'attack', label: 'ATTACK', enabled: true, reason: inRange ? 'In range' : 'Auto-fires once in range' };
+        : patrolling
+          ? { kind: 'attack', label: 'ATTACK', enabled: true, reason: `Not hostile: firing on it costs ${-(def.patrol?.provokedReputation ?? 0)} ${factionName(content, def.faction)} standing` }
+          : { kind: 'attack', label: 'ATTACK', enabled: true, reason: inRange ? 'In range' : 'Auto-fires once in range' };
     let secondary: ContextAction | undefined;
     if (state.boarding !== null) {
       secondary = { kind: 'abort-board', label: 'ABORT', enabled: true, reason: `Boarding team aboard · ${Math.floor((state.boarding.ticks * 100) / LINK_TICKS)}%` };
@@ -183,7 +190,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     // Without a pod, the terms sit beside ATTACK; with one, they come third.
     const second = state.boarding === null ? (secondary ?? terms) : undefined;
     const third = state.boarding === null && secondary !== undefined ? terms : undefined;
-    return { id: enemy.id, name: def.name, detail, distance: Math.max(0, Math.round(d - (weapon?.range ?? 0))), x: enemy.x, y: enemy.y, radius: def.collisionRadius, action: shown, ...(second ? { secondary: second } : {}), ...(third ? { tertiary: third } : {}), hostile: true, ...(boss ? { boss } : {}) };
+    return { id: enemy.id, name: def.name, detail, distance: Math.max(0, Math.round(d - (weapon?.range ?? 0))), x: enemy.x, y: enemy.y, radius: def.collisionRadius, action: shown, ...(second ? { secondary: second } : {}), ...(third ? { tertiary: third } : {}), hostile: !patrolling, ...(boss ? { boss } : {}) };
   }
 
   const gate = sector.gates.find((g) => g.id === state.target);
@@ -355,7 +362,7 @@ export function selectTrade(content: Content, state: GameState): TradeView | nul
       allTotal += sellAll;
     }
     const buy = tradeBuyQuote(content, state, station, id, BUY_BATCH);
-    const buyBlocked = buy.units < BUY_BATCH ? 'Out of stock' : buy.total > state.credits ? 'Not enough credits' : space < BUY_BATCH ? 'No cargo space' : null;
+    const buyBlocked = restrictedBlocker(content, state, station, id) ?? (buy.units < BUY_BATCH ? 'Out of stock' : buy.total > state.credits ? 'Not enough credits' : space < BUY_BATCH ? 'No cargo space' : null);
     const fill = fillQuote(content, state, station, id, space);
     const elsewhere = knownPrices(content, state, id, station.id)[0];
     const known = elsewhere === undefined ? null : { station: elsewhere.station.name, unitSell: elsewhere.unitSell, unitBuy: elsewhere.unitBuy, seen: seenAgo(elsewhere.ageTicks), lanes: lanesBetween(content, state.sectorId, elsewhere.sector) };
@@ -459,6 +466,7 @@ export function selectWorkshop(content: Content, state: GameState): WorkshopView
       if (after.powerUsed > after.powerBudget) blocked = `Power deficit: needs ${after.powerUsed}/${after.powerBudget}`;
       else if (cargoUsed(state.cargo) > after.cargoCapacity) blocked = 'Hold would overflow';
       const price = priceAt(state, station, module.price);
+      if (blocked === null && instance === null) blocked = restrictedBlocker(content, state, station, module.id);
       if (blocked === null && instance === null && price > state.credits) blocked = `Needs ${price} Cr`;
       offers.push({ module, instance, effects: describeEffects(module), delta: describeDelta(stats, after), price, blocked });
     };
@@ -1049,7 +1057,7 @@ export function selectHangar(content: Content, state: GameState): HangarView | n
   const forSale = [...station.hangar].sort((a, b) => order[content.hulls.get(a)!.role] - order[content.hulls.get(b)!.role] || locked(a) - locked(b) || content.hulls.get(a)!.price - content.hulls.get(b)!.price).map((id): HullOffer => {
     const h = content.hulls.get(id)!;
     const price = priceAt(state, station, h.price);
-    const blocked = h.acquisition.kind === 'capture' ? `Capture only: ${h.acquisition.how}` : h.acquisition.kind !== 'shop' ? `Not for sale: ${h.acquisition.how}` : state.hangar.length + 1 >= 6 ? 'Your hangar is full' : price > state.credits ? `Needs ${price.toLocaleString('en-US')} Cr` : null;
+    const blocked = h.acquisition.kind === 'capture' ? `Capture only: ${h.acquisition.how}` : h.acquisition.kind !== 'shop' ? `Not for sale: ${h.acquisition.how}` : restrictedBlocker(content, state, station, id) ?? (state.hangar.length + 1 >= 6 ? 'Your hangar is full' : price > state.credits ? `Needs ${price.toLocaleString('en-US')} Cr` : null);
     return { hull: id, role: h.role, className: CLASS_NAMES[h.class], name: h.name, manufacturer: h.manufacturer, description: h.description, summary: hullSummary(content, id), price, blocked };
   });
   return { owned, forSale, priceNote: priceNote(content, state, station), commandPoints: { used: commandUsed(content, state), total: commandPoints(content, state) } };

@@ -417,7 +417,7 @@
     },
     "kepler-close": {
       "speaker": "Sorrel Vane",
-      "text": "Filed. The gate will take time to wake; gates are like registrars before lunch. When it does, Kepler is Helix space, and Helix loves a form. You will do well there. You already know how to fill one in.",
+      "text": "Filed. The Kepler lane has your name on it now: it leaves from the north edge of my harbour, a cell each way. Kepler is Helix space, and Helix loves a form. You will do well there. You already know how to fill one in.",
       "choices": [
         {
           "id": "bye",
@@ -429,11 +429,11 @@
     },
     "kepler-after": {
       "speaker": "Sorrel Vane",
-      "text": "The Helix Gate is still asleep, but it is ours now, on paper, which is where everything important starts.",
+      "text": "The Kepler lane is awake, north of the harbour, and it is ours, on paper, which is where everything important starts. Beyond it Helix Security reads every transponder before it says hello. Be polite. They are paid by the hour.",
       "choices": [
         {
           "id": "bye",
-          "text": "Sleep well, gate.",
+          "text": "Polite. Understood.",
           "next": null,
           "effects": []
         }

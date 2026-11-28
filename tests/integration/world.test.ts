@@ -256,6 +256,6 @@ describe('navigation', () => {
     expect(system.sectors.map((x) => [x.name, x.here, x.visited])).toEqual([['Dock Nine', true, true], ['Shale Belt', false, false], ['Hollow-17', false, false]]);
     expect(system.lanes.length).toBe(2);
     const reach = selectReachMap(content, s);
-    expect(reach.systems.filter((x) => x.open).map((x) => x.name)).toEqual(['Anchor', 'Cinder', 'Drift']);
+    expect(reach.systems.filter((x) => x.open).map((x) => x.name)).toEqual(['Anchor', 'Cinder', 'Drift', 'Kepler']);
   });
 });

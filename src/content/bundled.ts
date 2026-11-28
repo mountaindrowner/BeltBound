@@ -36,6 +36,12 @@ import kadeBypassed from '../../content/dialogues/kade-bypassed.json' with { typ
 import pipHandshake from '../../content/dialogues/pip-handshake.json' with { type: 'json' };
 import sorrelHandshake from '../../content/dialogues/sorrel-handshake.json' with { type: 'json' };
 import pipLicences from '../../content/dialogues/pip-licences.json' with { type: 'json' };
+import rookHelixGate from '../../content/dialogues/rook-helix-gate.json' with { type: 'json' };
+import vargaCheckpoint from '../../content/dialogues/varga-checkpoint.json' with { type: 'json' };
+import bandaCrownWatch from '../../content/dialogues/banda-crown-watch.json' with { type: 'json' };
+import ivoOreCrown from '../../content/dialogues/ivo-ore-crown.json' with { type: 'json' };
+import achterbergSurvey from '../../content/dialogues/achterberg-survey.json' with { type: 'json' };
+import zekkArbiter from '../../content/dialogues/zekk-arbiter.json' with { type: 'json' };
 import missions from '../../content/missions.json' with { type: 'json' };
 import supplies from '../../content/supplies.json' with { type: 'json' };
 import hulls from '../../content/hulls.json' with { type: 'json' };
@@ -51,6 +57,6 @@ import { loadContent } from './load.ts';
 /** The content shipped inside the app bundle, validated on first use. */
 let cached: Content | null = null;
 export function bundledContent(): Content {
-  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk, pipNext, maraHail, maraJob, ivoHollow, ivoRegistered, ivoDroneBay, ivoDronesWorking, brrkEmber, tikkEmber, doryStranded, maraSeat, maraShipment, sorrelHarbour, vessBroker, kadeArmada, maraDriftLane, sorrelBooks, maraDriftHail, maraNoCaptain, maraPrize, kadeFirstCall, sorrelCredentials, kadeShareCall, kadeAfterBreaker, kadeBypassed, pipHandshake, sorrelHandshake, pipLicences], buildings, recipes, drones, enemies, contracts, factions, fleet, languages, systems, tutorial, missions, supplies, newGame, portraits });
+  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk, pipNext, maraHail, maraJob, ivoHollow, ivoRegistered, ivoDroneBay, ivoDronesWorking, brrkEmber, tikkEmber, doryStranded, maraSeat, maraShipment, sorrelHarbour, vessBroker, kadeArmada, maraDriftLane, sorrelBooks, maraDriftHail, maraNoCaptain, maraPrize, kadeFirstCall, sorrelCredentials, kadeShareCall, kadeAfterBreaker, kadeBypassed, pipHandshake, sorrelHandshake, pipLicences, rookHelixGate, vargaCheckpoint, bandaCrownWatch, ivoOreCrown, achterbergSurvey, zekkArbiter], buildings, recipes, drones, enemies, contracts, factions, fleet, languages, systems, tutorial, missions, supplies, newGame, portraits });
   return cached;
 }

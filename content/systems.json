@@ -108,8 +108,24 @@
         "x": 0.55,
         "y": 0.3
       },
-      "description": "Corporate space: Helix markets, blockades and claim disputes.",
-      "sectors": [],
+      "description": "Corporate space: the Helix Consortium's exchange, a patrolled corridor and a nickel rock two flags claim.",
+      "sectors": [
+        {
+          "sector": "sector.kepler.helix-gate",
+          "orbit": 0.4,
+          "angle": 0.35
+        },
+        {
+          "sector": "sector.kepler.narrow-crossing",
+          "orbit": 0.72,
+          "angle": 2.75
+        },
+        {
+          "sector": "sector.kepler.ore-crown",
+          "orbit": 0.84,
+          "angle": -1.05
+        }
+      ],
       "zones": [
         "Helix Gate",
         "Narrow Crossing",

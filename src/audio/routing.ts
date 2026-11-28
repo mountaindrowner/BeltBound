@@ -48,6 +48,9 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'EnemySpawned': return 'combat.alarm';
     case 'EnemyDestroyed': return 'combat.explosion';
     case 'EnemyLeft': return null;
+    // A patrol's hail comes in over the radio; firing on one sounds the alarm a raider would.
+    case 'PatrolHailed': return 'comms.open';
+    case 'PatrolProvoked': return 'combat.alarm';
     case 'EnemyDisabled': return 'combat.disabled';
     case 'ShipHit': return e.hull > 0 ? 'combat.hull-hit' : 'combat.shield-hit';
     case 'ShipDisabled': return 'ship.towed';
@@ -149,6 +152,7 @@ const MINING_LOOP: Readonly<Record<string, string>> = {
   'resource.silicate': 'loop.mining.silicate',
   'resource.water-ice': 'loop.mining.ice',
   'resource.copper-ore': 'loop.mining.copper',
+  'resource.nickel-ore': 'loop.mining.nickel',
 };
 
 /** Continuous sounds for this frame. Paused or docked ships are quiet. */

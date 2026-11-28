@@ -337,6 +337,10 @@ export type GameEvent =
   | { readonly type: 'EnemySpawned'; readonly enemy: string; readonly def: string }
   | { readonly type: 'EnemyDestroyed'; readonly enemy: string; readonly bounty: number }
   | { readonly type: 'EnemyLeft'; readonly enemy: string; readonly reason: 'fled' | 'broke-off' }
+  /** A patrol checked your transponder and moved on; `warning` when your standing with its faction is low. */
+  | { readonly type: 'PatrolHailed'; readonly enemy: string; readonly def: string; readonly warning: boolean }
+  /** You fired on a patrol that was not engaging: it fights now, and its faction marks you down. */
+  | { readonly type: 'PatrolProvoked'; readonly enemy: string; readonly faction: string }
   | { readonly type: 'ShipHit'; readonly shield: number; readonly hull: number }
   | { readonly type: 'ShipDisabled'; readonly station: string; readonly fee: number; readonly lost: Readonly<Record<string, number>> }
   | { readonly type: 'FiringChanged'; readonly firing: boolean }

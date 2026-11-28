@@ -8,6 +8,7 @@ import { drawSector } from '../ui/map-draw.ts';
 import { bundledContent } from '../content/bundled.ts';
 import { LINK_TICKS } from '../domain/boarding.ts';
 import { homeStation } from '../domain/combat.ts';
+import { hailOf, passing } from '../domain/patrols.ts';
 import { SIM_HZ } from '../domain/clock.ts';
 import { NO_INPUT } from '../domain/flight.ts';
 import { createNewGame } from '../domain/new-game.ts';
@@ -370,6 +371,8 @@ async function boot(): Promise<void> {
     for (const e of events) if (e.type === 'TutorialReplayed' && e.finished) hud.showToast('That is the basics again. Lessons in the journal have the rest.', 3500);
   });
   game.onRejected(() => audio.onRejected());
+  // Patrols that hailed and moved on, so their leaving is not called a pirate breaking off (presentation only).
+  const hailedPatrols = new Set<string>();
   game.subscribe((events) => {
     let panelChange = false;
     let mustSave = false;
@@ -398,10 +401,18 @@ async function boot(): Promise<void> {
       if (e.type === 'EnemySpawned') {
         const def = content.enemies.get(e.def)!;
         const refuge = homeStation(content, content.sectors.get(game.state.sectorId)!).station.name;
-        hud.showToast(def.boss ? `${def.name}, ${def.boss.title}, comes about. Read its telegraphs; break off past its post to retreat.` : `${def.name} closing in! Tap ATTACK, or run for ${refuge}.`, def.boss ? 5000 : 2200);
+        const enemy = game.state.encounter.enemy;
+        const checking = enemy !== null && enemy.id === e.enemy && passing(def, enemy, game.state);
+        hud.showToast(def.boss ? `${def.name}, ${def.boss.title}, comes about. Read its telegraphs; break off past its post to retreat.` : checking ? `${def.name} on scope: it is coming to check your transponder. Hold your fire.` : `${def.name} closing in! Tap ATTACK, or run for ${refuge}.`, def.boss ? 5000 : checking ? 3200 : 2200);
       }
-      if (e.type === 'EnemyDestroyed') hud.showToast(`Pirate destroyed. Bounty +${e.bounty.toLocaleString('en-US')} Cr`);
-      if (e.type === 'EnemyLeft') hud.showToast(e.reason === 'fled' ? 'The pirate limped away.' : 'The pirate broke off.');
+      if (e.type === 'PatrolHailed') {
+        hailedPatrols.add(e.enemy);
+        const def = content.enemies.get(e.def)!;
+        hud.showToast(`${def.name}: “${hailOf(def, game.state)?.text ?? ''}”`, e.warning ? 6000 : 4500);
+      }
+      if (e.type === 'PatrolProvoked') hud.showToast(`You fired on ${factionName(content, e.faction)} security. They will remember this, and they are shooting back.`, 4500);
+      if (e.type === 'EnemyDestroyed') hud.showToast(e.bounty > 0 ? `Pirate destroyed. Bounty +${e.bounty.toLocaleString('en-US')} Cr` : 'Ship destroyed. Nobody pays a bounty on this one.');
+      if (e.type === 'EnemyLeft') hud.showToast(hailedPatrols.has(e.enemy) ? 'The patrol moved on.' : e.reason === 'fled' ? 'The pirate limped away.' : 'The pirate broke off.');
       if (e.type === 'ShipDisabled') {
         const lost = Object.entries(e.lost).map(([id, n]) => `${n} ${content.resources.get(id)!.name.toLowerCase()}`).join(', ');
         hud.showToast(`${game.state.shipName} disabled and towed to ${stationName(e.station)}. Tow fee ${e.fee} Cr${lost ? `, lost ${lost}` : ''}. Repair in the Workshop.`, 6000);

@@ -1,0 +1,72 @@
+{
+  "id": "dialogue.rook.helix-gate",
+  "start": "meet",
+  "repeat": "again",
+  "entries": [
+    { "flag": "rook.met", "node": "again" }
+  ],
+  "nodes": {
+    "meet": {
+      "speaker": "Director Sable Rook",
+      "text": "Captain. Sable Rook, Director of Acquisitions for the Consortium in Kepler. I have read your file; it is short, which I like, and profitable, which I like more. You opened a lane we had budgeted forty years to open. Helix does not hold grudges. Helix holds invoices, and yours is paid.",
+      "choices": [
+        { "id": "want", "text": "What do you want from me, Director?", "next": "want", "effects": [{ "type": "flag", "key": "rook.met" }] },
+        { "id": "helix", "text": "What does the Consortium actually do here?", "next": "helix", "effects": [{ "type": "flag", "key": "rook.met" }] },
+        { "id": "later", "text": "Just passing through.", "next": "passing", "effects": [{ "type": "flag", "key": "rook.met" }] }
+      ]
+    },
+    "want": {
+      "speaker": "Director Sable Rook",
+      "text": "Today, nothing. I am building a relationship, which in my line of work is a schedule of future transactions. You will hear about Ore Crown from the Union first, because the Union talks first. When you have heard their version, come and hear the costed one.",
+      "choices": [
+        { "id": "crown", "text": "Ore Crown?", "next": "crown", "effects": [] },
+        { "id": "bye", "text": "I'll keep it in mind.", "next": null, "effects": [] }
+      ]
+    },
+    "helix": {
+      "speaker": "Director Sable Rook",
+      "text": "Standards. Every alloy plate from this station is the same plate, to the micron, which is why a Helix hull does not come apart when someone shoots at it. The Union thinks a standard is a fence. It is a promise with a part number. Our restricted list is short: permit holders and trusted customers. Be either.",
+      "choices": [
+        { "id": "permit", "text": "How does a captain get a permit?", "next": "permit", "effects": [] },
+        { "id": "bye", "text": "A promise with a part number. Noted.", "next": null, "effects": [] }
+      ]
+    },
+    "permit": {
+      "speaker": "Director Sable Rook",
+      "text": "By being useful long enough that the paperwork becomes a formality. Take our tenders off the board at the Gate and Crossing Customs. Deliver what the order says, when it says. Your standing with us is a ledger, captain, and I read it every morning.",
+      "choices": [
+        { "id": "bye", "text": "I'll give you something to read.", "next": null, "effects": [] }
+      ]
+    },
+    "crown": {
+      "speaker": "Director Sable Rook",
+      "text": "The richest nickel in the Reach, filed on by two parties a day apart and dug by neither for eleven years. An asset that produces nothing is not a dispute; it is a waste. I intend to end the waste. How it ends is still open to offers.",
+      "choices": [
+        { "id": "bye", "text": "I'll hear the Union out.", "next": null, "effects": [] }
+      ]
+    },
+    "passing": {
+      "speaker": "Director Sable Rook",
+      "text": "Everyone is, until they find something worth stopping for. The Gate's market buys what Cinder and the Drift produce, at prices the Freeport will not like. Do enjoy it.",
+      "choices": [
+        { "id": "bye", "text": "Thanks, Director.", "next": null, "effects": [] }
+      ]
+    },
+    "again": {
+      "speaker": "Director Sable Rook",
+      "text": "Captain. My calendar has a gap exactly the length of a short conversation. Business, or the view?",
+      "choices": [
+        { "id": "crown", "text": "Tell me about Ore Crown again.", "next": "crown", "effects": [] },
+        { "id": "permit", "text": "About that permit.", "next": "permit", "effects": [] },
+        { "id": "view", "text": "The view.", "next": "view", "effects": [] }
+      ]
+    },
+    "view": {
+      "speaker": "Director Sable Rook",
+      "text": "The ring giant is called Ledger. The founders named it, and then they named everything after it, which is why our accountants are insufferable. It is beige. I have tried to find it beautiful for nine years. Some days I manage.",
+      "choices": [
+        { "id": "bye", "text": "It's growing on me.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

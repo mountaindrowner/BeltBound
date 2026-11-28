@@ -1,0 +1,20 @@
+{
+  "id": "background.kepler.narrow-crossing",
+  "approval": "candidate",
+  "description": "Kepler system, Narrow Crossing: the patrol corridor. Ledger on the right edge, partly off screen, its ring seen almost edge on as a long hard line across the sky; reflective manufacturing arrays turning high on the left, a smaller one low in the middle distance, mirror panels catching the light; a faint green trace of the shipping nebula and dense stars from the traffic.",
+  "backdropColour": { "ramp": "space-navy", "tone": 0 },
+  "layers": [
+    { "id": "bg.crossing.stars-far", "generator": "stars", "seed": 10501, "size": 256, "count": 180, "bright": 6, "parallax": 0.03 },
+    { "id": "bg.crossing.lanes", "generator": "lanes", "seed": 10502, "size": 512, "ramp": "space-navy", "accent": "eidu-ribbon", "parallax": 0.05 },
+    { "id": "bg.crossing.stars-near", "generator": "stars", "seed": 10503, "size": 256, "count": 40, "bright": 9, "parallax": 0.14 },
+    {
+      "id": "bg.crossing.ledger", "generator": "giant", "seed": 10504, "radius": 84, "parallax": 0.02, "screenAnchor": [0.9, 0.36], "crop": [-232, -92, 344, 184],
+      "ramp": "varkuun-slate", "maxTone": 3, "night": { "ramp": "space-navy", "tone": 1 }, "storms": "klykk-brass",
+      "atmosphere": { "ramp": "varkuun-slate", "halo": 0, "limb": 4 },
+      "ring": { "inner": 1.3, "outer": 2.7, "ramp": "varkuun-slate", "gaps": 4 },
+      "roll": 11, "pitch": 3, "spin": 1.0, "light": { "azimuth": -120, "elevation": 15, "sway": 5, "period": 340 }
+    },
+    { "id": "bg.crossing.arrays", "generator": "derelicts", "seed": 10505, "kind": "arrays", "width": 196, "height": 58, "ramp": "helix-gunmetal", "parallax": 0.045, "screenAnchor": [0.22, 0.18] },
+    { "id": "bg.crossing.far-array", "generator": "derelicts", "seed": 10506, "kind": "arrays", "width": 92, "height": 30, "ramp": "helix-gunmetal", "parallax": 0.03, "screenAnchor": [0.5, 0.9] }
+  ]
+}

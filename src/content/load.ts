@@ -96,6 +96,10 @@ const sectorSchema = z.strictObject({
       brokerage: z
         .strictObject({ permille: z.number().int().min(0).max(300), reductions: z.array(z.strictObject({ flag: flagKey, permille: z.number().int().min(0).max(300), label: z.string().min(1).max(60) })).max(4).default([]) })
         .default({ permille: 0, reductions: [] }),
+      restricted: z
+        .strictObject({ goods: z.array(id('resource')).default([]), modules: z.array(id('module')).default([]), hulls: z.array(id('hull')).default([]), permit: flagKey, minStanding: z.number().int().min(-100).max(100), lockedText: z.string().min(1).max(160) })
+        .nullable()
+        .default(null),
     }),
   ),
   claimSites: z.array(
@@ -156,6 +160,10 @@ const enemySchema = z.strictObject({
   fleeSpeedPercent: z.number().int().min(10).max(200),
   description: z.string().min(1),
   surrender: z.strictObject({ credits: z.number().int().min(1).max(1_000_000) }).nullable().default(null),
+  patrol: z
+    .strictObject({ engagesAtOrBelow: z.number().int().min(-100).max(100), warnsAtOrBelow: z.number().int().min(-100).max(100), hail: z.string().min(1).max(160), warning: z.string().min(1).max(160), provokedReputation: z.number().int().min(-25).max(0) })
+    .nullable()
+    .default(null),
   boss: z
     .strictObject({
       title: z.string().min(1).max(40),
@@ -331,7 +339,7 @@ const range = z.tuple([z.number().int().min(1), z.number().int().min(1)]).refine
 const contractBase = { id: id('contract'), name: z.string().min(1).max(40), brief: z.string().min(1).max(240), reputation: z.number().int().min(0).max(25) };
 const contractSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...contractBase, kind: z.literal('deliver'), resources: z.array(id('resource')).min(1), units: range, payPermille: range }),
-  z.strictObject({ ...contractBase, kind: z.literal('bounty'), count: range, payPerTarget: range }),
+  z.strictObject({ ...contractBase, kind: z.literal('bounty'), count: range, payPerTarget: range, targets: z.array(id('faction')).max(6).default([]) }),
   z.strictObject({ ...contractBase, kind: z.literal('survey'), pay: range }),
 ]);
 
@@ -433,6 +441,7 @@ export function loadContent(raw: RawContent): Content {
   for (const t of contractTemplates.values()) {
     if (t.kind === 'deliver') for (const r of t.resources) if (!resources.has(r)) errors.push(`${t.id}: unknown ${r}`);
     if (t.kind === 'deliver' && t.units[1] > 200) errors.push(`${t.id}: more units than any hold carries`);
+    if (t.kind === 'bounty') for (const f of t.targets) if (!factions.has(f)) errors.push(`${t.id}: targets unknown ${f}`);
   }
   for (const e of enemies.values()) if (!factions.has(e.faction)) errors.push(`${e.id}: unknown ${e.faction}`);
   for (const e of enemies.values()) if (!hulls.has(e.captureHull)) errors.push(`${e.id}: capture gives unknown ${e.captureHull}`);
@@ -444,6 +453,12 @@ export function loadContent(raw: RawContent): Content {
     if (new Set(ph.map((p) => p.id)).size !== ph.length) errors.push(`${e.id}: duplicate boss phase ids`);
     if (e.fleeBelowPercent !== 0) errors.push(`${e.id}: a boss does not flee on low hull`);
     if (JSON.stringify(ph[0]!.weapon) !== JSON.stringify(e.weapon)) errors.push(`${e.id}: its weapon must be its first phase's weapon`);
+  }
+  for (const e of enemies.values()) {
+    if (e.patrol === null) continue;
+    // A patrol warns before it fights, and never patrols as a boss.
+    if (e.patrol.warnsAtOrBelow <= e.patrol.engagesAtOrBelow) errors.push(`${e.id}: a patrol must warn (warnsAtOrBelow) above the standing it engages at`);
+    if (e.boss !== null) errors.push(`${e.id}: a boss cannot be a patrol`);
   }
   for (const d of drones.values()) if (d.role === 'miner' && d.miningRateMilli === 0) errors.push(`${d.id}: a mining drone needs a mining rate`);
   const tutorialRaw = tutorialSchema.parse(raw.tutorial);
@@ -480,6 +495,14 @@ export function loadContent(raw: RawContent): Content {
       for (const r of Object.keys(station.market)) if (!resources.has(r)) errors.push(`${station.id}: market lists unknown ${r}`);
       for (const m of station.moduleShop) if (!modules.has(m)) errors.push(`${station.id}: shop lists unknown ${m}`);
       for (const h of station.hangar) if (!hulls.has(h)) errors.push(`${station.id}: hangar lists unknown ${h}`);
+      // A restricted list names only what the station actually sells.
+      const r = station.restricted;
+      if (r) {
+        for (const g of r.goods) if (!station.market[g]) errors.push(`${station.id}: restricts ${g}, which its market does not list`);
+        for (const m of r.modules) if (!station.moduleShop.includes(m)) errors.push(`${station.id}: restricts ${m}, which its workshop does not sell`);
+        for (const h of r.hulls) if (!station.hangar.includes(h)) errors.push(`${station.id}: restricts ${h}, which its hangar does not sell`);
+        if (r.goods.includes('resource.fuel-cell')) errors.push(`${station.id}: fuel cells cannot be restricted (a pilot must always be able to fly home)`);
+      }
     }
     for (const e of sector.threat?.enemies ?? []) if (!enemies.has(e)) errors.push(`${sector.id}: threat uses unknown ${e}`);
     for (const st of sector.stations) if (!factions.has(st.faction)) errors.push(`${st.id}: unknown ${st.faction}`);

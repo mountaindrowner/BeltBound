@@ -1,0 +1,147 @@
+{
+  "id": "station.helix.checkpoint",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "Crossing Customs: a Helix checkpoint. A scanning arch of two prongs facing north with white scanner slits along the channel between them, red beacons at the tips, a stepped customs block behind it with a dock slot, amber status strips and short sensor fins. Helix Forge language, symmetric.",
+  "forward": "north",
+  "manufacturer": "helix-forge",
+  "size": [
+    64,
+    64
+  ],
+  "pivot": [
+    32,
+    32
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "collisionRadius": 30,
+  "legend": {
+    "G": {
+      "ramp": "helix-gunmetal",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "g": {
+      "ramp": "helix-gunmetal",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "helix-gunmetal",
+      "tone": 3,
+      "shade": "auto"
+    },
+    "T": {
+      "ramp": "helix-gunmetal",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "space-navy",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "A": {
+      "ramp": "klykk-brass",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "W": {
+      "ramp": "vela-alloy",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "M": {
+      "ramp": "vela-alloy",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "m": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "S": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "R": {
+      "ramp": "hazard-red",
+      "tone": 3,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................................................................",
+    "................................................................",
+    "................................................................",
+    "..............R..................................R..............",
+    "................GGGGGG....................GGGGGG................",
+    "...............GGGGGGGG..................GGGGGGGG...............",
+    "..............GGGGGGHHHH................HHHHGGGGGG..............",
+    "..............GGGGGGHHHH................HHHHGGGGGG..............",
+    "..............GGGGGGHHHHW..............WHHHHGGGGGG..............",
+    "..............GGGGGGHHHH................HHHHGGGGGG..............",
+    "..............GGAGGGHHHH................HHHHGGGAGG..............",
+    "..............GGGGGGHHHHW..............WHHHHGGGGGG..............",
+    "..............GGGGGGHHHH................HHHHGGGGGG..............",
+    "..............GGGGGGHHHH................HHHHGGGGGG..............",
+    "..............GGAGGGHHHHW..............WHHHHGGGAGG..............",
+    "..............GGGGGGHHHH................HHHHGGGGGG..............",
+    "..............GGGGGGHHHH................HHHHGGGGGG..............",
+    "..............GGGGGGHHHHW..............WHHHHGGGGGG..............",
+    "..............GGAGGGHHHH................HHHHGGGAGG..............",
+    "..............GGGGGGHHHH................HHHHGGGGGG..............",
+    "..............GGGGGGHHHHW..............WHHHHGGGGGG..............",
+    "..............GGGGGGHHHH................HHHHGGGGGG..............",
+    "..............GGAGGGHHHH................HHHHGGGAGG..............",
+    "..............GGGGGGHHHHW..............WHHHHGGGGGG..............",
+    "..............GGGGGGHHHH................HHHHGGGGGG..............",
+    "..............GGGGGGHHHH................HHHHGGGGGG..............",
+    "..............GGAGGGHHHHW..............WHHHHGGGAGG..............",
+    "..............GGGGGGHHHH................HHHHGGGGGG..............",
+    "..............GGGGGGHHHH................HHHHGGGGGG..............",
+    "..............GGGGGGHHHHW..............WHHHHGGGGGG..............",
+    "..............GGAGGGHHHH................HHHHGGGAGG..............",
+    "..............GGGGGGHHHH................HHHHGGGGGG..............",
+    "..............GGGGGGHHHHW..............WHHHHGGGGGG..............",
+    "..............GGGGGGHHHH................HHHHGGGGGG..............",
+    "..............GGAGGGHHHH................HHHHGGGAGG..............",
+    "..............GGGGGGHHHHW..............WHHHHGGGGGG..............",
+    "..............GGGGggggggggggggggggggggggggggggGGGG..............",
+    "..............GGGggggggggggggggggggggggggggggggGGG..............",
+    "..............GGggggggGGGGGGGGGGGGGGGGGGGGggggggGG..............",
+    "...............ggggggGGGGGGGGGGGGGGGGGGGGGGgggggg...............",
+    "..............ggggggGGGGGGGGGGGGGGGGGGGGGGGGgggggg..............",
+    "..............gggggGGGGGGHHHHHHHHHHHHHHGGGGGGggggg..............",
+    "..............ggggGGGGGGHHHHHHHHHHHHHHHHGGGGGGgggg..............",
+    "..............ggggGGGGGHHHHHTTTTTTTTHHHHHGGGGGgggg..............",
+    ".....WSSSSSSSSggggGGGGHHHHHHTTTTTTTTHHHHHHGGGGggggSSSSSSSSW.....",
+    "......SSSSSSSSggggGGGGHHHHHHTTTTTTTTHHHHHHGGGGggggSSSSSSSS......",
+    "..............ggggGGGGGHHHHHTTTTTTTTHHHHHGGGGGgggg..............",
+    "..............gggggGGGGGHHHHHHHHHHHHHHHHGGGGGggggg..............",
+    "..............ggggggGGGGGHHHHHHHHHHHHHHGGGGGgggggg..............",
+    "...............ggggggGGGGGGGGGGGGGGGGGGGGGGgggggg...............",
+    "................ggggggGGGGGGGGGGGGGGGGGGGGgggggg................",
+    ".................gAggAggAggAggggggggAggAggAggAg.................",
+    "..................gggggggggggggggggggggggggggg..................",
+    "........................GGGGGGGGGGGGGGGG........................",
+    "........................GGGDDDDDDDDDDGGG........................",
+    "........................GGGDDDDDDDDDDGGG........................",
+    "........................GGGDDDDDDDDDDGGG........................",
+    "........................GGGDDDDDDDDDDGGG........................",
+    "........................GGGGGGGGGGGGGGGG........................",
+    "................................................................",
+    "................................................................",
+    "................................................................",
+    "................................................................",
+    "................................................................"
+  ],
+  "anchors": []
+}

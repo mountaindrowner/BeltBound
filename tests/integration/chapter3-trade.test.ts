@@ -233,7 +233,7 @@ describe('trade objectives', () => {
   it('content refuses trades without two stations, unknown stations and stations that do not trade the goods', () => {
     expect(() => tradeMissionContent([{ id: 'p', kind: 'trade', resource: PLATES, from: DOCK, to: DOCK, profit: 5, text: 'x' }])).toThrow(/needs two stations/);
     expect(() => tradeMissionContent([{ id: 'p', kind: 'sell', resource: PLATES, units: 5, station: 'station.nowhere', text: 'x' }])).toThrow(/unknown station.nowhere/);
-    expect(() => tradeMissionContent([{ id: 'p', kind: 'buy', resource: 'resource.nickel-ore', units: 5, station: DOCK, text: 'x' }])).toThrow(/does not trade resource.nickel-ore/);
+    expect(() => tradeMissionContent([{ id: 'p', kind: 'buy', resource: 'resource.volatile-ice', units: 5, station: DOCK, text: 'x' }])).toThrow(/does not trade resource.volatile-ice/);
     expect(() => tradeMissionContent([{ id: 'p', kind: 'dock', station: 'station.nowhere', text: 'x' }])).toThrow(/unknown station.nowhere/);
   });
 });
