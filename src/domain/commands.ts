@@ -1,5 +1,6 @@
 import { boardingBlocker, boardingBlockerText, contest, MAX_SHIPS } from './boarding.ts';
 import { ABANDON_REPUTATION, completionBlocker, dockedBoardStation, markBoardLeft, MAX_ACCEPTED, refreshBoardOnDock, turnOver } from './contracts.ts';
+import { assignBlocker, captainFee, hasCaptain } from './fleet.ts';
 import { deepScanBlocker, PULSE_COOLDOWN_TICKS, pulseReadyIn, pulseSignals } from './scanner.ts';
 import { changeReputation, contractRefusal, priceAt, restitutionCost } from './reputation.ts';
 import { addUnits, buildingCost, hasUnits, storageCapacity, storageUsed } from './colony.ts';
@@ -7,7 +8,7 @@ import type { ClaimSiteDef, Content, SectorDef, StationDef } from './content-typ
 import { droneCapacity } from './drones.ts';
 import { arrivalAt, enterSector } from './world.ts';
 import { quoteBuy, quoteSell } from './market.ts';
-import { cargoUsed, fail, isQuantity, type DroneTask, MAX_CREDITS, ok, type GameEvent, type GameState, type Result } from './state.ts';
+import { cargoUsed, fail, isQuantity, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result } from './state.ts';
 import { evaluateFit, shipStats } from './stats.ts';
 import { advanceTutorial, lastTutorialStep } from './tutorial.ts';
 
@@ -44,6 +45,9 @@ export type Command =
   | { readonly id: string; readonly type: 'MakeAmends' }
   | { readonly id: string; readonly type: 'ScanPulse' }
   | { readonly id: string; readonly type: 'StartDeepScan' }
+  | { readonly id: string; readonly type: 'HireCaptain'; readonly ship: string }
+  | { readonly id: string; readonly type: 'AssignJob'; readonly ship: string; readonly order: FleetOrder }
+  | { readonly id: string; readonly type: 'RecallShip'; readonly ship: string }
   | { readonly id: string; readonly type: 'CancelBoarding' }
   | { readonly id: string; readonly type: 'BuyDrone'; readonly def: string }
   | { readonly id: string; readonly type: 'AssignDrone'; readonly drone: string; readonly task: DroneTask | null }
@@ -462,7 +466,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (price > state.credits) return fail('insufficient-credits', `needs ${price} Cr`);
       const id = `ship.instance.${state.nextShip}`;
       const sameKind = 1 + state.hangar.filter((sh) => sh.hullId === hull.id).length + (state.hullId === hull.id ? 1 : 0);
-      const stored = { id, hullId: hull.id, name: sameKind > 1 ? `${hull.name} ${sameKind}` : hull.name, fit: {}, fitVersion: 1, hull: hull.base.hull * 1000, station: station.id };
+      const stored = { id, hullId: hull.id, name: sameKind > 1 ? `${hull.name} ${sameKind}` : hull.name, fit: {}, fitVersion: 1, hull: hull.base.hull * 1000, station: station.id, job: null };
       return done({ ...state, credits: state.credits - price, hangar: [...state.hangar, stored], nextShip: state.nextShip + 1 }, { type: 'HullBought', ship: id, hull: hull.id, credits: price });
     }
 
@@ -472,9 +476,10 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const target = state.hangar.find((sh) => sh.id === command.ship);
       if (!target) return fail('unknown-ship', 'you do not have that ship here');
       if (target.station !== station.id) return fail('elsewhere', 'that ship is parked at another station');
+      if (target.job !== null) return fail('on-a-job', `the ${target.name} is out on a job: recall it first`);
       const targetStats = evaluateFit(content, target.hullId, Object.values(target.fit).map((i) => state.modules[i]!));
       if (cargoUsed(state.cargo) > targetStats.cargoCapacity) return fail('cargo-over-capacity', `sell cargo first: the ${target.name} holds ${targetStats.cargoCapacity}`);
-      const parked = { id: state.activeShipId, hullId: state.hullId, name: state.shipName, fit: state.fit, fitVersion: state.fitVersion, hull: state.combat.hull, station: station.id };
+      const parked = { id: state.activeShipId, hullId: state.hullId, name: state.shipName, fit: state.fit, fitVersion: state.fitVersion, hull: state.combat.hull, station: station.id, job: null };
       const next: GameState = {
         ...state,
         activeShipId: target.id,
@@ -495,6 +500,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const ship = state.hangar.find((sh) => sh.id === command.ship);
       if (!ship) return fail('unknown-ship', 'you can only sell a ship parked in a hangar');
       if (ship.station !== station.id) return fail('elsewhere', 'that ship is parked at another station');
+      if (ship.job !== null) return fail('on-a-job', `the ${ship.name} is out on a job: recall it first`);
       const credits = brokerOffer(content, station.brokerPercent, ship.hullId, ship.hull);
       if (state.credits + credits > MAX_CREDITS) return fail('credit-cap', 'credit balance limit reached');
       // Its modules come off first and go to your locker; the broker buys the bare hull.
@@ -565,6 +571,36 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const blocker = deepScanBlocker(content, state, state.target);
       if (blocker !== null) return fail(blocker, { docked: 'undock to scan', 'no-target': 'select a wreck, ruin or rock to scan', 'nothing-to-learn': 'already scanned', 'out-of-range': 'too far: get within 1,500' }[blocker]);
       return done({ ...state, scanner: { ...state.scanner, deep: { target: state.target!, ticks: 0 } } }, { type: 'DeepScanStarted', target: state.target! });
+    }
+
+    case 'HireCaptain': {
+      const ship = state.hangar.find((sh) => sh.id === command.ship);
+      if (!ship) return fail('unknown-ship', 'only parked ships take a captain');
+      if (state.dockedAt !== ship.station) return fail('not-docked', 'dock where the ship is parked');
+      if (hasCaptain(state, ship.id)) return fail('has-captain', 'it already has a captain');
+      const fee = captainFee(content, ship.hullId);
+      if (fee > state.credits) return fail('insufficient-credits', `a captain costs ${fee} Cr`);
+      return done({ ...state, credits: state.credits - fee, flags: { ...state.flags, [`captain.${ship.id}`]: true } }, { type: 'CaptainHired', ship: ship.id, credits: fee });
+    }
+
+    case 'AssignJob': {
+      const ship = state.hangar.find((sh) => sh.id === command.ship);
+      if (!ship) return fail('unknown-ship', 'only parked ships take jobs');
+      const order = command.order;
+      if (!order || (order.kind !== 'mine' && order.kind !== 'haul') || typeof order.resource !== 'string' || (order.kind === 'mine' && typeof order.sector !== 'string')) return fail('bad-order', 'that is not a job');
+      const blocker = assignBlocker(content, state, ship, order);
+      if (blocker !== null) return fail('cannot-assign', blocker);
+      const job = { order, phase: 'outbound' as const, ticks: 0, cargo: {}, recalled: false };
+      return done({ ...state, hangar: state.hangar.map((sh) => (sh.id === ship.id ? { ...sh, job } : sh)) }, { type: 'JobAssigned', ship: ship.id, order });
+    }
+
+    case 'RecallShip': {
+      const ship = state.hangar.find((sh) => sh.id === command.ship);
+      if (!ship || ship.job === null) return fail('not-on-a-job', 'that ship is not out on a job');
+      if (ship.job.recalled) return done(state);
+      // Ships still on the way out turn round at once; others finish the trip and sell what they carry.
+      const job = ship.job.phase === 'outbound' ? { ...ship.job, recalled: true, phase: 'returning' as const } : { ...ship.job, recalled: true };
+      return done({ ...state, hangar: state.hangar.map((sh) => (sh.id === ship.id ? { ...sh, job } : sh)) }, { type: 'JobRecalled', ship: ship.id });
     }
 
     case 'MakeAmends': {

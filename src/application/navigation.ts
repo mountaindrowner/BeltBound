@@ -1,6 +1,8 @@
 import type { Content, SectorDef } from '../domain/content-types.ts';
 import type { GameState } from '../domain/state.ts';
-import { rocksIn, sectorOfSite } from '../domain/world.ts';
+import { gateRoute, rocksIn, sectorOfSite } from '../domain/world.ts';
+
+export { gateRoute };
 
 /** The starting sector counts as visited from the first moment; others once the ship has been there. */
 export function isVisited(content: Content, state: GameState, sectorId: string): boolean {
@@ -20,33 +22,6 @@ export interface Course {
 }
 
 /** Shortest gate route between two sectors (breadth-first over gates). Returns the gate ids to take, in order. */
-export function gateRoute(content: Content, from: string, to: string): string[] | null {
-  if (from === to) return [];
-  const prev = new Map<string, { sector: string; gate: string }>();
-  const queue = [from];
-  const seen = new Set([from]);
-  while (queue.length > 0) {
-    const here = queue.shift()!;
-    for (const g of content.sectors.get(here)!.gates) {
-      if (seen.has(g.to.sector)) continue;
-      seen.add(g.to.sector);
-      prev.set(g.to.sector, { sector: here, gate: g.id });
-      if (g.to.sector === to) {
-        const route: string[] = [];
-        let at = to;
-        while (at !== from) {
-          const p = prev.get(at)!;
-          route.unshift(p.gate);
-          at = p.sector;
-        }
-        return route;
-      }
-      queue.push(g.to.sector);
-    }
-  }
-  return null;
-}
-
 /** Where to fly right now to follow a course: the target itself, or the next gate on the route. */
 export function courseWaypoint(content: Content, state: GameState, course: Course): { x: number; y: number; label: string; distance: number; viaGate: boolean } | null {
   const here = content.sectors.get(state.sectorId)!;

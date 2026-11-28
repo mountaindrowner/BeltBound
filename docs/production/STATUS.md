@@ -1,6 +1,18 @@
 # Status
 
-**Phase:** M3 — core sandbox systems, started (exploration of the Anchor system; boarding and capture; contracts; faction standing; active scanning). **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+**Phase:** M3 — core sandbox systems, started (exploration of the Anchor system; boarding and capture; contracts; faction standing; active scanning; fleet orders). **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+
+## 2026-11-28 — ticket M3-05: fleet orders
+
+Goal (masterplan v1.0 §7 "Fleet automation"): send owned ships on remote jobs with rate, risk, cargo and expected outcome shown before you commit, persisting without repeated input.
+
+Changes: `content/fleet.json` (command points by chapter, command cost and captain fee by hull class, trip timings, raid wear); `src/domain/fleet.ts`: command points (1 in chapter one: one light hull at a time), captains (500 Cr light … 5,000 capital), `planJob` shared by the command and the Hangar, remote mining of a sector's regional pool at the ship's laser rate, hauling colony goods to the home station, trips of out → work → back → unload with sales that move the station market like the player's, 2% hull wear per trip where raiders operate and an automatic return below 30%; commands `HireCaptain`, `AssignJob`, `RecallShip` (outbound ships turn round, others finish the trip); ships on a job cannot be flown or sold; nothing runs offline (masterplan: no remote trade while closed); `gateRoute` moved into the domain; save schema 10 with v9→v10 migration (fixture `save-v9-fleet-and-colony.json`). UI: command points and, under each parked ship in the Hangar, Hire captain → Jobs… → Assign (three taps), each job with units per trip, trip time, expected credits per trip and per minute, and its risk; status and Recall while working; toasts for sales and returns.
+
+Verified: `npm run check` (**199/199 tests pass**), `npm run build`; e2e in the commit. New tests: one chapter-one command point, so a medium hull cannot be assigned; captain fee, once only, refused when broke or away from the ship; a haul's exact trip timings, every unit accounted for between colony, hold and market, wear applied, next trip started; a parked Kestrel mines at its laser rate; a hauler cannot mine; recall turns an outbound ship round with nothing sold; a worn ship comes home and is refused until repaired; no progress offline; the Hangar shows command points, fee, job details, risk and status from the same functions; a job round-trips through a save; a job without a captain is refused; the v9 fixture migrates.
+
+Not verified: human play, devices, CI; whether remote income competes with flying yourself (a hauler earns about 720 Cr per 52-second trip from 30 plates, limited by what the colony makes). Not built: wingmen and combat orders (follow, protect, engage), salvage and trade-route jobs, crew specialists, insurance, repairs for parked ships, chapters (command points stay at one).
+
+---
 
 ## 2026-11-28 — ticket M3-02: active scanner pulse and deep scan
 

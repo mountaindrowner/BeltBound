@@ -201,3 +201,15 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Wreck contents | Hidden until deep scanned or seen from salvage range (previously always shown) | — |
 | Selecting far signals | A Target button on the sector map, because signals are usually off screen | tap-the-edge-ping, if players expect it |
 | Saves | Schema 9 adds `scanner` (cooldown, scan in progress, rocks known this visit); signals and scans are flags | — |
+
+## 2026-11-28 — M3-05: fleet orders
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Command points | Masterplan table; the game has no chapters yet, so it is chapter one: 1 point, one light hull working at a time. Medium hulls (2) wait for chapter two | campaign chapters |
+| Captains | One-time hire per hull at masterplan prices, stored as a `captain.<ship>` flag so it survives switching ships | crew specialists |
+| Jobs | Mine a sector's regional pool (not visible rocks, which the player and drones work) at the ship's laser rate; haul colony goods to the home station. Trip = out + work + back + unload; 20 s inside a sector, 40 s per gate | trade routes, salvage |
+| Risk | 2% hull wear per trip where raiders operate; the captain comes home below 30%; no losses or combat yet | wingmen and escorts |
+| Offline | No remote jobs while the game is closed (masterplan) | — |
+| Parked repairs | Not possible: fly the ship to repair it | yard work orders |
+| Where | Assign and recall in the Hangar where the ship is parked | a fleet page |

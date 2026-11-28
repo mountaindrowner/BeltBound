@@ -161,10 +161,24 @@ export interface StoredShip {
   /** Hull in milli-points; shields are always full after a stay in the hangar. */
   readonly hull: number;
   readonly station: string;
+  /** A remote job in progress (a hired captain is a `captain.<ship id>` flag). */
+  readonly job: FleetJob | null;
+}
+
+/** What a parked ship has been told to do (masterplan fleet orders): mine a sector, or haul colony goods to its station. */
+export type FleetOrder = { readonly kind: 'mine'; readonly sector: string; readonly resource: string } | { readonly kind: 'haul'; readonly resource: string };
+
+export interface FleetJob {
+  readonly order: FleetOrder;
+  readonly phase: 'outbound' | 'working' | 'returning' | 'unloading';
+  readonly ticks: number;
+  readonly cargo: Readonly<Record<string, number>>;
+  /** Finish this trip, then stand down. */
+  readonly recalled: boolean;
 }
 
 export interface GameState {
-  readonly schemaVersion: 9;
+  readonly schemaVersion: 10;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -263,6 +277,11 @@ export type GameEvent =
   | { readonly type: 'DeepScanStarted'; readonly target: string }
   | { readonly type: 'DeepScanned'; readonly target: string }
   | { readonly type: 'DeepScanBroken'; readonly target: string; readonly reason: 'range' | 'target' | 'docked' }
+  | { readonly type: 'CaptainHired'; readonly ship: string; readonly credits: number }
+  | { readonly type: 'JobAssigned'; readonly ship: string; readonly order: FleetOrder }
+  | { readonly type: 'JobRecalled'; readonly ship: string }
+  | { readonly type: 'FleetSold'; readonly ship: string; readonly resource: string; readonly units: number; readonly credits: number }
+  | { readonly type: 'FleetJobEnded'; readonly ship: string; readonly reason: 'recalled' | 'damaged' }
   | { readonly type: 'ShipSold'; readonly ship: string; readonly hull: string; readonly credits: number; readonly modulesReturned: number }
   | { readonly type: 'HullBought'; readonly ship: string; readonly hull: string; readonly credits: number }
   | { readonly type: 'ShipSwitched'; readonly from: string; readonly to: string; readonly hull: string }

@@ -55,6 +55,7 @@ describe('content', () => {
       enemies: { enemies: [] },
       contracts: { templates: [] },
       factions: { factions: [] },
+      fleet: {commandPointsByChapter: [1, 3, 5, 8, 12, 16, 22, 28], 'commandCost': {'S': 1, 'M': 2, 'H': 4, 'C': 6}, 'captainFee': {'S': 500, 'M': 1500, 'H': 3000, 'C': 5000}, 'travelSeconds': {'sameSector': 20, 'perGate': 40}, 'unloadSeconds': 6, 'raidWearPermille': 20, 'returnBelowPermille': 300},
       systems: { systems: [], links: [] },
       recipes: { recipes: [{ id: 'recipe.r', name: 'R', machine: 'smelter', seconds: 5, inputs: { 'resource.a': 1 }, outputs: { 'resource.zzz': 1 } }] },
       tutorial: { steps: [{ id: 'move', text: 'm' }] },

@@ -11,9 +11,10 @@ import { MAX_ACCEPTED } from '../domain/contracts.ts';
  * 4 = adds `combat` and `encounter` (pirates). 5 = adds owned ships in hangars.
  * 6 = adds `sectorRocks` (several sectors per system). 7 = adds the disable meter on pirates and `boarding`.
  * 8 = adds `contracts` (station boards and accepted contracts). 9 = adds the active `scanner`.
+ * 10 = adds remote `job`s on parked ships.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 9;
+export const SAVE_SCHEMA_VERSION = 10;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -149,10 +150,18 @@ const stateV8Shape = {
   }),
 };
 const stateV8Schema = z.strictObject(stateV8Shape);
-const stateSchema = z.strictObject({
+const stateV9Shape = {
   ...stateV8Shape,
   schemaVersion: z.literal(9),
   scanner: z.strictObject({ readyTick: q, deep: z.strictObject({ target: z.string(), ticks: q }).nullable(), knownRocks: z.array(z.string()).max(2000) }),
+};
+const stateV9Schema = z.strictObject(stateV9Shape);
+const fleetOrder = z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('mine'), sector: z.string(), resource: z.string() }), z.strictObject({ kind: z.literal('haul'), resource: z.string() })]);
+const fleetJob = z.strictObject({ order: fleetOrder, phase: z.enum(['outbound', 'working', 'returning', 'unloading']), ticks: q, cargo: bag, recalled: z.boolean() });
+const stateSchema = z.strictObject({
+  ...stateV9Shape,
+  schemaVersion: z.literal(10),
+  hangar: z.array(z.strictObject({ ...storedShipSchema.shape, job: fleetJob.nullable() })).max(16),
 });
 
 /**
@@ -222,12 +231,17 @@ function migrateV7toV8(v7: z.infer<typeof stateV7Schema>): z.infer<typeof stateV
   return { ...v7, schemaVersion: 8, contracts: { boards: {}, accepted: [], nextSerial: 1 } };
 }
 
-function migrateV8toV9(v8: z.infer<typeof stateV8Schema>): z.infer<typeof stateSchema> {
+function migrateV8toV9(v8: z.infer<typeof stateV8Schema>): z.infer<typeof stateV9Schema> {
   // v9 adds the active scanner: ready now, nothing being scanned, no rocks scanned yet.
   return { ...v8, schemaVersion: 9, scanner: { readyTick: 0, deep: null, knownRocks: [] } };
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateSchema } as const;
+function migrateV9toV10(v9: z.infer<typeof stateV9Schema>): z.infer<typeof stateSchema> {
+  // v10 adds fleet jobs: every parked ship starts idle, with no captain.
+  return { ...v9, schemaVersion: 10, hangar: v9.hangar.map((sh) => ({ ...sh, job: null })) };
+}
+
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -240,6 +254,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 6: return migrateV6toV7(s as z.infer<typeof stateV6Schema>);
     case 7: return migrateV7toV8(s as z.infer<typeof stateV7Schema>);
     case 8: return migrateV8toV9(s as z.infer<typeof stateV8Schema>);
+    case 9: return migrateV9toV10(s as z.infer<typeof stateV9Schema>);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -308,6 +323,13 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     const st = evaluateFit(content, sh.hullId, Object.values(sh.fit).map((i) => state.modules[i]!));
     if (st.powerUsed > st.powerBudget) return fail('invalid', `the fit of your ${sh.name} exceeds its reactor`);
     if (sh.hull === 0 || sh.hull > st.hullMax * 1000) return fail('invalid', `the hull of your ${sh.name} is out of range`);
+    if (sh.job !== null) {
+      const j = sh.job;
+      if (!state.flags[`captain.${sh.id}`]) return fail('invalid', `your ${sh.name} is on a job without a captain`);
+      if (!content.resources.has(j.order.resource) || (j.order.kind === 'mine' && !content.sectors.has(j.order.sector))) return fail('unknown-content', `the job of your ${sh.name} names unknown content`);
+      for (const r of Object.keys(j.cargo)) if (!content.resources.has(r)) return fail('unknown-content', `save references unknown resource ${r}`);
+      if (Object.values(j.cargo).reduce((a, b) => a + b, 0) > st.cargoCapacity) return fail('invalid', `your ${sh.name} carries more than it can`);
+    }
   }
   for (const [slot, instance] of fitted) {
     const s = hull.slots.find((x) => x.id === slot);

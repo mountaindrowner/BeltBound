@@ -94,6 +94,19 @@ export interface StationDef {
 
 export type Range = readonly [number, number];
 
+/** Fleet automation tuning (masterplan v1.0 §7). */
+export interface FleetDef {
+  readonly commandPointsByChapter: readonly number[];
+  readonly commandCost: Readonly<Record<HullClass, number>>;
+  readonly captainFee: Readonly<Record<HullClass, number>>;
+  readonly travelSeconds: { readonly sameSector: number; readonly perGate: number };
+  readonly unloadSeconds: number;
+  /** Hull wear per trip where raiders operate, permille of max hull. */
+  readonly raidWearPermille: number;
+  /** A captain brings the ship home below this share of max hull, permille. */
+  readonly returnBelowPermille: number;
+}
+
 /** A political or economic affiliation (masterplan Part II §5). Minor ones are local crews, not one of the ten. */
 export interface FactionDef {
   readonly id: string;
@@ -327,6 +340,7 @@ export interface Content {
   readonly enemies: ReadonlyMap<string, EnemyDef>;
   readonly contractTemplates: ReadonlyMap<string, ContractTemplateDef>;
   readonly factions: ReadonlyMap<string, FactionDef>;
+  readonly fleet: FleetDef;
   readonly systems: ReadonlyMap<string, SystemDef>;
   readonly systemLinks: readonly (readonly [string, string])[];
   readonly tutorialSteps: readonly { readonly id: string; readonly text: string }[];

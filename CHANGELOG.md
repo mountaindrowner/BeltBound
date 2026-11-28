@@ -2,6 +2,13 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.14.0 — Fleet orders (unreleased)
+
+- Parked ships can work for you. Hire a captain in the Hangar, open Jobs and assign one: mine a sector, or haul your colony's goods to Dock Nine.
+- Every job shows what it carries, how long a trip takes, what it should earn and how risky it is before you commit.
+- Ships keep working until you recall them, wear a little in raider space and come home on their own when damaged.
+- One command point for now: a single light ship can work at a time.
+
 ## 0.13.0 — Scanning (unreleased)
 
 - A Scan button sends out a pulse every eight seconds: wrecks, ruins, rich fields and hostiles within 1,500 light up with direction markers.

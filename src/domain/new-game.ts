@@ -30,7 +30,7 @@ export function createNewGame(content: Content): GameState {
   }
 
   return {
-    schemaVersion: 9,
+    schemaVersion: 10,
     contentVersion: def.contentVersion,
     revision: 0,
     tick: 0,

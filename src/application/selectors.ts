@@ -4,13 +4,14 @@ import { isVisited } from './navigation.ts';
 import { boardingBlocker, boardingBlockerText, contest, LINK_TICKS } from '../domain/boarding.ts';
 import { enemyIntent, isDisabled } from '../domain/combat.ts';
 import { DEEP_SCAN_TICKS, deepScanBlocker, pulseReadyIn } from '../domain/scanner.ts';
+import { assignBlocker, captainFee, commandCost, commandPoints, commandUsed, hasCaptain, mineableIn, planJob } from '../domain/fleet.ts';
 import { completionBlocker, dockedBoardStation, MAX_ACCEPTED } from '../domain/contracts.ts';
 import { BAND_NAMES, bandOf, contractRefusal, priceAt, priceChangePercent, restitutionCost, type Band } from '../domain/reputation.ts';
 import { SIM_HZ } from '../domain/clock.ts';
 import { brokerOffer, checkFit, colonyInReach, repairPrice, distanceToAsteroidSurface, JUMP_RANGE, miningBlocker, miningBlockerText, SALVAGE_RANGE, sectorOf } from '../domain/commands.ts';
 import type { Content, HullRole, ModuleDef, StationDef } from '../domain/content-types.ts';
 import { quoteBuy, quoteSell } from '../domain/market.ts';
-import { cargoUsed, type ContractState, type DroneTask, type GameState } from '../domain/state.ts';
+import { cargoUsed, type ContractState, type DroneTask, type FleetOrder, type GameState, type StoredShip } from '../domain/state.ts';
 import { evaluateFit, shipStats, type ShipStats } from '../domain/stats.ts';
 
 /** Read-only views for the UI. The UI never recomputes game rules itself. */
@@ -573,6 +574,28 @@ export interface OwnedShipView {
   readonly blocked: string | null;
   /** What the station's broker pays for it, or null if it cannot be sold here. */
   readonly brokerOffer: number | null;
+  /** Fleet: null for the ship you fly. */
+  readonly fleet: FleetShipView | null;
+}
+
+export interface JobOption {
+  readonly order: FleetOrder;
+  readonly title: string;
+  /** Rate, trip time and expected take. */
+  readonly details: string;
+  readonly risk: string;
+  readonly creditsPerMinute: number;
+  readonly blocked: string | null;
+}
+
+export interface FleetShipView {
+  readonly captain: boolean;
+  readonly captainFee: number;
+  readonly commandCost: number;
+  /** "Mining ferrite ore in Shale Belt · returning 40%", or null when idle. */
+  readonly status: string | null;
+  readonly recalled: boolean;
+  readonly options: readonly JobOption[];
 }
 
 export interface HullOffer {
@@ -591,6 +614,7 @@ export interface HangarView {
   readonly owned: readonly OwnedShipView[];
   readonly forSale: readonly HullOffer[];
   readonly priceNote: string | null;
+  readonly commandPoints: { readonly used: number; readonly total: number };
 }
 
 const CLASS_NAMES = { S: 'Small', M: 'Medium', H: 'Heavy', C: 'Capital' } as const;
@@ -609,14 +633,14 @@ export function selectHangar(content: Content, state: GameState): HangarView | n
   const owned: OwnedShipView[] = [
     {
       id: state.activeShipId, name: state.shipName, hull: state.hullId, hullName: content.hulls.get(state.hullId)!.name, manufacturer: content.hulls.get(state.hullId)!.manufacturer, active: true,
-      summary: hullSummary(content, state.hullId), condition: `Hull ${Math.ceil(state.combat.hull / 1000)}/${activeStats.hullMax}`, blocked: null, brokerOffer: null,
+      summary: hullSummary(content, state.hullId), condition: `Hull ${Math.ceil(state.combat.hull / 1000)}/${activeStats.hullMax}`, blocked: null, brokerOffer: null, fleet: null,
     },
     ...state.hangar.map((sh): OwnedShipView => {
       const st = evaluateFit(content, sh.hullId, Object.values(sh.fit).map((i) => state.modules[i]!));
       const h = content.hulls.get(sh.hullId)!;
-      const blocked = sh.station !== station.id ? 'Parked at another station' : used > st.cargoCapacity ? `Hold too small for your cargo (${st.cargoCapacity})` : null;
+      const blocked = sh.station !== station.id ? 'Parked at another station' : sh.job !== null ? 'Out on a job: recall it to fly it' : used > st.cargoCapacity ? `Hold too small for your cargo (${st.cargoCapacity})` : null;
       const fitted = Object.values(sh.fit).map((i) => content.modules.get(state.modules[i]!)!.name);
-      return { id: sh.id, name: sh.name, hull: sh.hullId, hullName: h.name, manufacturer: h.manufacturer, active: false, summary: hullSummary(content, sh.hullId), condition: `Hull ${Math.ceil(sh.hull / 1000)}/${st.hullMax} · ${fitted.length ? fitted.join(', ') : 'nothing fitted'}`, blocked, brokerOffer: sh.station === station.id ? brokerOffer(content, station.brokerPercent, sh.hullId, sh.hull) : null };
+      return { id: sh.id, name: sh.name, hull: sh.hullId, hullName: h.name, manufacturer: h.manufacturer, active: false, summary: hullSummary(content, sh.hullId), condition: `Hull ${Math.ceil(sh.hull / 1000)}/${st.hullMax} · ${fitted.length ? fitted.join(', ') : 'nothing fitted'}`, blocked, brokerOffer: sh.station === station.id && sh.job === null ? brokerOffer(content, station.brokerPercent, sh.hullId, sh.hull) : null, fleet: fleetView(content, state, sh) };
     }),
   ];
   const order = { common: 0, industrial: 1, raider: 2, military: 3 } as const;
@@ -628,7 +652,7 @@ export function selectHangar(content: Content, state: GameState): HangarView | n
     const blocked = h.acquisition.kind === 'capture' ? `Capture only: ${h.acquisition.how}` : h.acquisition.kind !== 'shop' ? `Not for sale: ${h.acquisition.how}` : state.hangar.length + 1 >= 6 ? 'Your hangar is full' : price > state.credits ? `Needs ${price.toLocaleString('en-US')} Cr` : null;
     return { hull: id, role: h.role, className: CLASS_NAMES[h.class], name: h.name, manufacturer: h.manufacturer, description: h.description, summary: hullSummary(content, id), price, blocked };
   });
-  return { owned, forSale, priceNote: priceNote(content, state, station) };
+  return { owned, forSale, priceNote: priceNote(content, state, station), commandPoints: { used: commandUsed(content, state), total: commandPoints(content) } };
 }
 
 export function factionName(content: Content, id: string): string {
@@ -768,4 +792,45 @@ export function selectStandings(content: Content, state: GameState): StandingVie
     else if (owners.has(f.id) && band === 'restricted') next = 'At -60: Hostile, no work offered. Make amends at their station';
     return { faction: f.id, name: f.name, standing, band, bandName: BAND_NAMES[band], agenda: f.agenda, effects, next };
   });
+}
+
+const minutes = (ticks: number): string => {
+  const sec = Math.round(ticks / SIM_HZ);
+  return sec >= 60 ? `${Math.floor(sec / 60)}m ${String(sec % 60).padStart(2, '0')}s` : `${sec}s`;
+};
+
+function orderTitle(content: Content, order: FleetOrder): string {
+  const res = content.resources.get(order.resource)!.name.toLowerCase();
+  return order.kind === 'mine' ? `Mine ${res} in ${content.sectors.get(order.sector)!.name}` : `Haul ${res} from your colony`;
+}
+
+/** Remote jobs a parked ship could take, with the same plan the command checks. */
+function fleetView(content: Content, state: GameState, ship: StoredShip): FleetShipView {
+  const captain = hasCaptain(state, ship.id);
+  let status: string | null = null;
+  if (ship.job) {
+    const plan = planJob(content, state, ship, ship.job.order);
+    const total = { outbound: plan.outTicks, working: plan.workTicks, returning: plan.backTicks, unloading: plan.unloadTicks }[ship.job.phase];
+    const pct = total > 0 ? Math.min(99, Math.floor((ship.job.ticks * 100) / total)) : 0;
+    status = `${orderTitle(content, ship.job.order)} · ${ship.job.phase} ${pct}%${ship.job.recalled ? ' · recalled: last trip' : ''}`;
+  }
+  const options: JobOption[] = [];
+  if (captain && ship.job === null) {
+    const { station, sector: home } = [...content.sectors.values()].flatMap((sector) => sector.stations.map((st) => ({ station: st, sector }))).find((x) => x.station.id === ship.station)!;
+    const system = content.systems.get(home.system)?.sectors.map((x) => content.sectors.get(x.sector)!) ?? [home];
+    const orders: FleetOrder[] = [];
+    for (const sector of system) for (const r of mineableIn(sector)) if (station.market[r]) orders.push({ kind: 'mine', sector: sector.id, resource: r });
+    if (state.colony) for (const r of Object.keys(state.colony.storage)) if (station.market[r]) orders.push({ kind: 'haul', resource: r });
+    for (const order of orders) {
+      const plan = planJob(content, state, ship, order);
+      const trip = plan.outTicks + plan.workTicks + plan.backTicks + plan.unloadTicks;
+      const perMin = trip > 0 ? Math.round((plan.creditsPerTrip * 60 * SIM_HZ) / trip) : 0;
+      const details = plan.unitsPerTrip > 0 && trip > 0 ? `${plan.unitsPerTrip} per trip · ${minutes(trip)} a trip · ~${plan.creditsPerTrip.toLocaleString('en-US')} Cr a trip (~${perMin.toLocaleString('en-US')} Cr/min)` : 'Nothing to carry';
+      const risk = plan.wearPermille > 0 ? `Raiders: ${plan.wearPermille / 10}% hull wear per trip; home below ${content.fleet.returnBelowPermille / 10}%` : 'Safe';
+      options.push({ order, title: orderTitle(content, order), details, risk, creditsPerMinute: perMin, blocked: assignBlocker(content, state, ship, order) });
+    }
+    // Workable jobs first, best paying first.
+    options.sort((a, b) => Number(a.blocked !== null) - Number(b.blocked !== null) || b.creditsPerMinute - a.creditsPerMinute);
+  }
+  return { captain, captainFee: captainFee(content, ship.hullId), commandCost: commandCost(content, ship.hullId), status, recalled: ship.job?.recalled ?? false, options };
 }

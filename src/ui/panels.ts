@@ -1,5 +1,5 @@
 import type { Game } from '../application/game.ts';
-import { selectColony, selectContracts, selectDialogue, selectHangar, selectStandings, selectTrade, selectWorkshop, type ContractView } from '../application/selectors.ts';
+import { selectColony, selectContracts, selectDialogue, selectHangar, selectStandings, selectTrade, selectWorkshop, type ContractView, type FleetShipView } from '../application/selectors.ts';
 import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
 import { courseWaypoint, selectReachMap, selectSectorMap, selectSystemMap, type Course } from '../application/navigation.ts';
 import { el, h } from './dom.ts';
@@ -31,6 +31,8 @@ type Open = { kind: 'map'; tab: MapTab; sector: string; selected: string | null 
  * copy of prices, stock or stats.
  */
 export class Panels {
+  /** The parked ship whose job list is open in the Hangar. */
+  private jobsFor: string | null = null;
   private readonly root = el('panel');
   private readonly game: Game;
   private readonly menu: MenuActions;
@@ -320,6 +322,37 @@ export class Panels {
     return body;
   }
 
+  /** Remote jobs for a parked ship: hire a captain, pick a job (rate, risk and take shown first), or recall it. */
+  private fleetRow(ship: string, name: string, f: FleetShipView): HTMLElement {
+    const { game } = this;
+    const row = h('div', { class: 'row fleet', 'data-fleet': ship });
+    if (!f.captain) {
+      row.append(h('div', { class: 'grow sub' }, `Hire a captain to send the ${name} on remote jobs (uses ${f.commandCost} command point${f.commandCost === 1 ? '' : 's'}).`), h('button', { type: 'button', 'data-hire': ship, disabled: f.captainFee > game.state.credits, click: () => this.run(game.dispatch({ type: 'HireCaptain', ship })) }, `Hire captain · −${f.captainFee.toLocaleString('en-US')}`));
+      return row;
+    }
+    if (f.status) {
+      row.append(h('div', { class: 'grow sub good' }, f.status));
+      if (!f.recalled) row.append(h('button', { type: 'button', 'data-recall': ship, click: () => this.run(game.dispatch({ type: 'RecallShip', ship })) }, 'Recall'));
+      return row;
+    }
+    const open = this.jobsFor === ship;
+    row.append(h('div', { class: 'grow sub' }, `Captain aboard. ${f.options.filter((o) => o.blocked === null).length} job${f.options.filter((o) => o.blocked === null).length === 1 ? '' : 's'} available.`), h('button', { type: 'button', 'data-jobs': ship, 'aria-expanded': String(open), click: () => { this.jobsFor = open ? null : ship; this.render(); } }, open ? 'Hide jobs' : 'Jobs…'));
+    if (!open) return row;
+    const list = h('div', { class: 'offers jobs-list' });
+    for (const o of f.options.slice(0, 6)) {
+      list.append(
+        h(
+          'div',
+          { class: 'row' },
+          h('div', { class: 'grow' }, h('div', {}, o.title), h('div', { class: 'sub' }, o.details), h('div', { class: o.risk === 'Safe' ? 'sub good' : 'sub warn' }, o.risk), o.blocked ? h('div', { class: 'sub warn' }, o.blocked) : null),
+          h('button', { type: 'button', class: 'primary', disabled: o.blocked !== null, 'data-assign': `${ship}|${JSON.stringify(o.order)}`, click: () => { this.jobsFor = null; this.run(game.dispatch({ type: 'AssignJob', ship, order: o.order })); } }, 'Assign'),
+        ),
+      );
+    }
+    if (f.options.length > 6) list.append(h('p', { class: 'note' }, `${f.options.length - 6} more jobs pay less or are not possible yet.`));
+    return h('div', {}, row, list);
+  }
+
   /** A button that asks again before doing something that cannot be undone. */
   private confirmButton(label: string, confirm: string, attrs: Record<string, string>, act: () => void): HTMLElement {
     const button = h('button', { type: 'button', ...attrs }, label);
@@ -346,7 +379,7 @@ export class Panels {
     const view = selectHangar(game.content, game.state)!;
     const body = h('div', { class: 'body' });
     if (view.priceNote) body.append(h('p', { class: 'note warn', id: 'price-note' }, view.priceNote));
-    const yours = h('div', { class: 'slot' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, 'YOUR SHIPS'), h('div', { class: 'sub' }, 'Switch ships here. Each keeps its own fit and damage; modules come from one shared locker. The broker buys parked ships; their modules stay in your locker.'))));
+    const yours = h('div', { class: 'slot' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, 'YOUR SHIPS'), h('div', { class: 'sub' }, `Switch ships here. Each keeps its own fit and damage; modules come from one shared locker. The broker buys parked ships; their modules stay in your locker. Command points for remote jobs: ${view.commandPoints.used}/${view.commandPoints.total} in use.`))));
     const yourRows = h('div', { class: 'offers' });
     for (const o of view.owned) {
       yourRows.append(
@@ -358,6 +391,7 @@ export class Panels {
           o.brokerOffer === null ? null : this.sellButton(o.id, o.brokerOffer),
         ),
       );
+      if (o.fleet) yourRows.append(this.fleetRow(o.id, o.name, o.fleet));
     }
     yours.append(yourRows);
     const sale = h('div', { class: 'slot' }, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, 'FOR SALE'), h('div', { class: 'sub' }, 'Hulls come empty: fit them from your locker or the Workshop.'))));

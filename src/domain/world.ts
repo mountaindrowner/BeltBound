@@ -82,3 +82,31 @@ export function arrivalAt(content: Content, gateSector: string, gateId: string):
   const y = gate.y - (gate.y / d) * 90;
   return { x, y, heading: Math.atan2(-gate.x, gate.y) + 0 };
 }
+
+/** Gates to take from one sector to another (breadth-first), [] when already there, null when unreachable. */
+export function gateRoute(content: Content, from: string, to: string): string[] | null {
+  if (from === to) return [];
+  const prev = new Map<string, { sector: string; gate: string }>();
+  const queue = [from];
+  const seen = new Set([from]);
+  while (queue.length > 0) {
+    const here = queue.shift()!;
+    for (const g of content.sectors.get(here)!.gates) {
+      if (seen.has(g.to.sector)) continue;
+      seen.add(g.to.sector);
+      prev.set(g.to.sector, { sector: here, gate: g.id });
+      if (g.to.sector === to) {
+        const route: string[] = [];
+        let at = to;
+        while (at !== from) {
+          const p = prev.get(at)!;
+          route.unshift(p.gate);
+          at = p.sector;
+        }
+        return route;
+      }
+      queue.push(g.to.sector);
+    }
+  }
+  return null;
+}

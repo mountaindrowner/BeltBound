@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { BuildingDef, Content, ContractTemplateDef, FactionDef, DroneDef, EnemyDef, SystemDef, DialogueDef, HullDef, ModuleDef, RecipeDef, ResourceDef, SectorDef } from '../domain/content-types.ts';
+import type { BuildingDef, Content, ContractTemplateDef, FactionDef, FleetDef, DroneDef, EnemyDef, SystemDef, DialogueDef, HullDef, ModuleDef, RecipeDef, ResourceDef, SectorDef } from '../domain/content-types.ts';
 
 /**
  * Parse and cross-check raw content JSON. Used at boot, by tests and by
@@ -191,6 +191,7 @@ export interface RawContent {
   readonly enemies: unknown;
   readonly contracts: unknown;
   readonly factions: unknown;
+  readonly fleet: unknown;
   readonly systems: unknown;
   readonly tutorial: unknown;
   readonly newGame: unknown;
@@ -230,6 +231,18 @@ export function loadContent(raw: RawContent): Content {
     z.strictObject({ factions: z.array(z.strictObject({ id: id('faction'), name: z.string().min(1).max(40), agenda: z.string().min(1).max(160), benefit: z.string().min(1).max(160), conflict: z.string().min(1).max(160), minor: z.boolean() })) }).parse(raw.factions).factions,
     errors,
   );
+  const byClass = z.strictObject({ S: z.number().int().min(0), M: z.number().int().min(0), H: z.number().int().min(0), C: z.number().int().min(0) });
+  const fleet: FleetDef = z
+    .strictObject({
+      commandPointsByChapter: z.array(z.number().int().min(0).max(100)).length(8),
+      commandCost: byClass,
+      captainFee: byClass,
+      travelSeconds: z.strictObject({ sameSector: z.number().int().min(1).max(600), perGate: z.number().int().min(1).max(600) }),
+      unloadSeconds: z.number().int().min(1).max(120),
+      raidWearPermille: z.number().int().min(0).max(500),
+      returnBelowPermille: z.number().int().min(0).max(1000),
+    })
+    .parse(raw.fleet);
   const contractTemplates = index<ContractTemplateDef>('contract', z.strictObject({ templates: z.array(contractSchema) }).parse(raw.contracts).templates, errors);
   const systemsRaw = z
     .strictObject({
@@ -341,5 +354,5 @@ export function loadContent(raw: RawContent): Content {
   if (tutorialSteps.at(-1)?.id !== 'free') errors.push('tutorial: last step must be "free"');
 
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, systems, systemLinks: systemsRaw.links, tutorialSteps, newGame };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, systems, systemLinks: systemsRaw.links, tutorialSteps, newGame };
 }

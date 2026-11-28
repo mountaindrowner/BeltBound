@@ -13,10 +13,10 @@
  * Browser emulation is not device verification (masterplan §16.1).
  */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium, type BrowserContext, type CDPSession, type Page } from 'playwright';
-import { encodeSave } from '../../src/application/save-codec.ts';
+import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { applyCommand, type Command } from '../../src/domain/commands.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
@@ -709,6 +709,43 @@ try {
     check(((await page.locator('#target-name').textContent()) ?? '') === patience.name && detail.startsWith('Salvage: '), `a deep scan should chart the wreck and show its contents, got "${detail}"`);
     log.push(`scanning: a pulse found the Patience 1,000 units out as an unknown wreck signal; targeted from the map, a two-second deep scan charted it and showed "${detail}"`);
     check(errors.length === 0, `scanner console errors: ${errors.join(' | ')}`);
+    await fresh.close();
+  }
+
+  // ---------- Fleet: a captain, a remote haul, the first trip's sale ----------
+  {
+    // The v9 fixture (a Pipit with a cargo rack parked, 30 plates in the colony), migrated and docked.
+    const content = bundledContent();
+    const dock = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
+    const decoded = decodeSave(readFileSync(join(ROOT, 'tests/fixtures/save-v9-fleet-and-colony.json'), 'utf8').trim(), content);
+    if (!decoded.ok) throw new Error(decoded.detail);
+    const docked = applyCommand(content, { ...decoded.value.state, ship: { ...decoded.value.state.ship, x: dock.x, y: dock.y + 40, vx: 0, vy: 0 } }, { type: 'Dock', station: dock.id, id: 'prep.f0' } as Command);
+    if (!docked.ok) throw new Error(docked.detail);
+    const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+    const first = await open(fresh, '?e2e=1');
+    await injectSave(first.page, encodeSave(docked.value.state, 1000, Date.now()));
+    await first.page.close();
+    const { page, player, errors } = await open(fresh, '?e2e=1');
+    await page.waitForSelector('#tab-hangar');
+    await page.locator('#tab-hangar').tap();
+    await page.locator('button[data-hire="ship.instance.2"]').tap();
+    await page.locator('button[data-jobs="ship.instance.2"]').tap();
+    await player.shot('42-fleet-jobs.png');
+    const assign = page.locator('button[data-assign^="ship.instance.2|"]:not([disabled])').first();
+    const order = ((await assign.getAttribute('data-assign')) ?? '').split('|')[1] ?? '';
+    check(order.includes('"haul"') && order.includes('ferrite-plates'), `the best job for a hauler should be hauling the colony's plates, got ${order}`);
+    await assign.tap();
+    const credits = (await player.state()).credits;
+    check(credits === 8050 - 500, `a light-hull captain should cost exactly 500 Cr (credits ${credits})`);
+    await page.locator('[data-fleet="ship.instance.2"]').waitFor();
+    const status = (await page.locator('[data-fleet="ship.instance.2"]').textContent()) ?? '';
+    check(status.startsWith('Haul ferrite plates from your colony'), `the Hangar should show the job, got "${status}"`);
+    await player.shot('43-fleet-working.png');
+    // One trip is 52 seconds of game time.
+    await page.waitForFunction((c) => (window as unknown as { beltbornState: () => { credits: number } }).beltbornState().credits > c, credits, { timeout: 75_000 });
+    const after = await player.state();
+    log.push(`fleet: hired a captain for the Pipit (500 Cr), assigned it to haul colony plates from the Hangar's job list; its first trip sold 30 plates for +${after.credits - credits} Cr`);
+    check(errors.length === 0, `fleet console errors: ${errors.join(' | ')}`);
     await fresh.close();
   }
 

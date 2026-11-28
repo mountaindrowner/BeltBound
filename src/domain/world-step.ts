@@ -4,6 +4,7 @@ import { stepBoarding } from './boarding.ts';
 import { stepCombat } from './combat.ts';
 import { stepContracts } from './contracts.ts';
 import { stepScanner } from './scanner.ts';
+import { stepFleet } from './fleet.ts';
 import { miningBlocker, sectorOf } from './commands.ts';
 
 /** Passive scanner range in world units. */
@@ -98,6 +99,7 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
   next = stepBoarding(content, next, events);
   next = stepContracts(next, events);
   next = stepScanner(content, next, events);
+  next = stepFleet(content, next, events);
 
   // The colony works whether the ship is near, far or docked.
   if (next.colony !== null) {

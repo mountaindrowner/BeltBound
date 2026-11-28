@@ -125,7 +125,7 @@ function capture(content: Content, state: GameState, enemy: EnemyState, def: Ene
   const hull = Math.max(1000, Math.min(prize.base.hull * 1000, Math.floor((prize.base.hull * enemy.hull) / def.hull)));
   const id = `ship.instance.${state.nextShip}`;
   const sameKind = 1 + state.hangar.filter((sh) => sh.hullId === prize.id).length + (state.hullId === prize.id ? 1 : 0);
-  const stored = { id, hullId: prize.id, name: sameKind > 1 ? `${prize.name} ${sameKind}` : prize.name, fit: {}, fitVersion: 1, hull, station: station.id };
+  const stored = { id, hullId: prize.id, name: sameKind > 1 ? `${prize.name} ${sameKind}` : prize.name, fit: {}, fitVersion: 1, hull, station: station.id, job: null };
   const cargo = useCharge ? addUnits(state.cargo, { [CHARGE_RESOURCE]: 1 }, -1) : state.cargo;
   const threat = sector.threat;
   events.push({ type: 'ShipCaptured', enemy: enemy.id, ship: id, hull: prize.id, station: station.id, chargeUsed: useCharge });

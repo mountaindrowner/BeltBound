@@ -22,7 +22,7 @@ import { Panels } from '../ui/panels.ts';
 const MIRROR_KEY = 'beltborn.settings.mirror-controls';
 const AUTOSAVE_TICKS = 30 * 30;
 /** Transactions that must be durable before anything else happens (masterplan §05.4). */
-const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'ShipCaptured', 'ShipSold', 'ContractAccepted', 'ContractDeclined', 'ContractCompleted', 'ContractAbandoned', 'AmendsMade', 'ScanPulsed', 'DeepScanned', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed']);
+const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'ShipCaptured', 'ShipSold', 'ContractAccepted', 'ContractDeclined', 'ContractCompleted', 'ContractAbandoned', 'AmendsMade', 'ScanPulsed', 'DeepScanned', 'CaptainHired', 'JobAssigned', 'JobRecalled', 'FleetJobEnded', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed']);
 
 function loadMirrorSetting(): boolean {
   try {
@@ -214,6 +214,8 @@ async function boot(): Promise<void> {
     for (const e of events) {
       if (SAVE_ON.has(e.type)) mustSave = true;
       if (e.type === 'Docked' || e.type === 'Undocked' || e.type === 'DialogueOpened' || e.type === 'DialogueClosed' || e.type === 'ChoiceResolved') panelChange = true;
+      // Fleet trips change what the Hangar shows while you are docked.
+      if (e.type === 'FleetSold' || e.type === 'FleetJobEnded') panelChange = true;
       if (e.type === 'MiningStopped' && reasons[e.reason]) hud.showToast(reasons[e.reason]!);
       if (e.type === 'Sold') hud.showToast(`Sold ${e.units} for ${e.credits} Cr`);
       if (e.type === 'ModuleInstalled') hud.showToast(`${content.modules.get(e.module)!.name} fitted`);
@@ -254,6 +256,14 @@ async function boot(): Promise<void> {
         hud.showToast(view ? `Deep scan: ${view.name} · ${view.detail}` : 'Deep scan complete.', 4000);
       }
       if (e.type === 'DeepScanBroken' && e.reason === 'range') hud.showToast('Deep scan lost: out of range.');
+      if (e.type === 'FleetSold') {
+        const ship = game.state.hangar.find((x) => x.id === e.ship);
+        hud.showToast(`${ship?.name ?? 'Your ship'} sold ${e.units} ${content.resources.get(e.resource)!.name.toLowerCase()} for ${e.credits.toLocaleString('en-US')} Cr`);
+      }
+      if (e.type === 'FleetJobEnded') {
+        const ship = game.state.hangar.find((x) => x.id === e.ship);
+        hud.showToast(e.reason === 'damaged' ? `${ship?.name ?? 'Your ship'} came home damaged: fly it and repair it before its next job.` : `${ship?.name ?? 'Your ship'} is back and standing by.`, 4000);
+      }
       if (e.type === 'HullBought') hud.showToast(`${content.hulls.get(e.hull)!.name} bought. It waits in the Hangar.`);
       if (e.type === 'ShipSwitched') hud.showToast(`Now flying your ${game.state.shipName}.`);
       if (e.type === 'Repaired') hud.showToast(`Repaired ${e.hull} hull for ${e.credits} Cr`);
