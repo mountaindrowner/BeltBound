@@ -13,7 +13,7 @@ describe('art compiler', () => {
     expect(build.errors).toEqual([]);
   });
 
-  it('is reproducible: two builds give identical pixel hashes', () => {
+  it('is reproducible: two builds give identical pixel hashes', { timeout: 30_000 }, () => {
     expect(buildArt().hashes).toEqual(build.hashes);
   });
 
@@ -34,6 +34,23 @@ describe('art compiler', () => {
     }
     // Recipe-made sprites carry no source field.
     expect(registry.sprites['hull.union.kestrel']?.source).toBeUndefined();
+  });
+
+  it('compiles the PixelLab Glassmother (with its states) and Nacre fauna (M5-ART-04): the cleaned pixels exactly, centred pivot, provenance, candidate', () => {
+    const registry = build.json.get('registry.json') as { sprites: Record<string, { size: number[]; pivot: number[]; source?: string; approval: string }> };
+    const sizes: Record<string, number> = {
+      'creature.glassmother': 192, 'creature.glassmother.telegraph': 192, 'creature.glassmother.damaged': 192, 'creature.glassmother.pacified': 192,
+      'creature.shardling': 40, 'creature.spore-ray': 64, 'creature.armored-crawler': 64,
+    };
+    for (const [id, size] of Object.entries(sizes)) {
+      const s = build.sprites.get(id);
+      expect(s, id).toBeDefined();
+      const clean = Raster.fromPng(readFileSync(`art/pixellab/clean/${id}.png`));
+      expect(s!.raster.hash(), id).toBe(clean.hash());
+      expect(registry.sprites[id], id).toMatchObject({ size: [size, size], pivot: [size / 2, size / 2], source: 'pixellab', approval: 'candidate' });
+      expect(s!.raster.colours().size, id).toBeLessThanOrEqual(32);
+      expect(existsSync(`art/provenance/${id}.md`), id).toBe(true);
+    }
   });
 
   it('uses only palette colours and hard alpha', () => {

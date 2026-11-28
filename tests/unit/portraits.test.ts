@@ -85,7 +85,7 @@ describe('compiled portraits and scenes', () => {
   it('lists every cleaned portrait at 96x112 with alpha, and every scene at 480x270 opaque, as PixelLab candidates', () => {
     expect(build.errors).toEqual([]);
     const portraits = Object.entries(registry.portraits);
-    expect(portraits.length).toBe(50);
+    expect(portraits.length).toBe(54);
     for (const [id, p] of portraits) {
       expect(p, id).toMatchObject({ file: `portraits/${id}.png`, width: 96, height: 112, source: 'pixellab', approval: 'candidate' });
       const raster = build.images.get(p.file)!;

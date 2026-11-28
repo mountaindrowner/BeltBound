@@ -1,5 +1,5 @@
 {
-  "note": "Who wears which dialogue portrait (tickets M5-ART-01, M5-ART-02, M5-ART-03). `speaker` is the name exactly as dialogue nodes write it; `portrait` is the base id (the registry holds `<portrait>.<expression>` for each expression listed, neutral first). `face` is the centre of the face in portrait pixels, for the small head-and-shoulders crops in the journal and on PIP's coach card. A speaker heard without a face (a station voice, a broadcast) gets `portrait: null` with a `reason`. All portraits are candidate art until the owner approves them.",
+  "note": "Who wears which dialogue portrait (tickets M5-ART-01, M5-ART-02, M5-ART-03, M5-ART-04). `speaker` is the name exactly as dialogue nodes write it; `portrait` is the base id (the registry holds `<portrait>.<expression>` for each expression listed, neutral first). `face` is the centre of the face in portrait pixels, for the small head-and-shoulders crops in the journal and on PIP's coach card. A speaker heard without a face (a station voice, a broadcast) gets `portrait: null` with a `reason`. All portraits are candidate art until the owner approves them.",
   "speakers": [
     { "speaker": "PIP", "portrait": "portrait.ship-ai.pip", "expressions": ["neutral", "pleased", "thinking", "alarmed"], "face": [48, 34] },
     { "speaker": "Mara Venn", "portrait": "portrait.human.mara", "expressions": ["neutral", "pleased", "wary", "stern"], "face": [48, 44] },
@@ -18,6 +18,7 @@
     { "speaker": "Auntie Ool", "portrait": "portrait.ool.auntie", "expressions": ["neutral", "pleased", "concerned"], "face": [50, 42] },
     { "speaker": "Rill", "portrait": "portrait.nimbri.rill", "expressions": ["neutral", "singing", "unimpressed"], "face": [58, 40] },
     { "speaker": "Nim", "portrait": "portrait.eidu.nim", "expressions": ["neutral", "eager"], "face": [58, 30] },
-    { "speaker": "Tave", "portrait": "portrait.eidu.tave", "expressions": ["neutral", "sceptical"], "face": [60, 30] }
+    { "speaker": "Tave", "portrait": "portrait.eidu.tave", "expressions": ["neutral", "sceptical"], "face": [60, 30] },
+    { "speaker": "Dr. Lian Quill", "portrait": "portrait.human.quill", "expressions": ["neutral", "fascinated", "alarmed", "grave"], "face": [54, 44] }
   ]
 }

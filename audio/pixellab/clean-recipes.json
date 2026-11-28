@@ -18,7 +18,10 @@
     { "id": "music.small-kindnesses.calm", "raw": "music.small-kindnesses.calm/4.mp3" },
     { "id": "music.pale-procession.calm", "raw": "music.pale-procession.calm/3.mp3" },
     { "id": "music.pale-procession.tension", "raw": "music.pale-procession.tension/3.mp3" },
-    { "id": "music.pale-procession.combat", "raw": "music.pale-procession.combat/4.mp3" }
+    { "id": "music.pale-procession.combat", "raw": "music.pale-procession.combat/4.mp3" },
+    { "id": "music.nacre-gardens.calm", "raw": "music.nacre-gardens.calm/5.mp3" },
+    { "id": "music.nacre-gardens.tension", "raw": "music.nacre-gardens.tension/6.mp3" },
+    { "id": "music.nacre-gardens.combat", "raw": "music.nacre-gardens.combat/4.mp3" }
   ],
   "effects": [
     { "id": "ui.select", "raw": "ui.select/1.wav" },
@@ -86,7 +89,19 @@
     { "id": "creature.maw-roar", "raw": "creature.maw-roar/1.wav", "fadeOut": 0.3 },
     { "id": "creature.maw-swallow", "raw": "creature.maw-swallow/1.wav", "end": 1.38, "fadeOut": 0.15 },
     { "id": "creature.maw-hit", "raw": "creature.maw-hit/1.wav", "end": 0.5, "fadeOut": 0.2 },
-    { "id": "creature.maw-crack", "raw": "creature.maw-crack/2.wav", "end": 1.4, "fadeOut": 0.2 }
+    { "id": "creature.maw-crack", "raw": "creature.maw-crack/2.wav", "end": 1.4, "fadeOut": 0.2 },
+    { "id": "creature.glass-chime", "raw": "creature.glass-chime/1.wav", "fadeOut": 0.25 },
+    { "id": "creature.glass-shatter", "raw": "creature.glass-shatter/2.wav", "end": 1.4, "fadeOut": 0.2 },
+    { "id": "creature.glass-calm", "raw": "creature.glass-calm/1.wav", "fadeOut": 0.2 },
+    { "id": "fauna.shardling", "raw": "fauna.shardling/1.wav", "fadeOut": 0.1 },
+    { "id": "fauna.spore-burst", "raw": "fauna.spore-burst/1.wav", "end": 0.6, "fadeOut": 0.15 },
+    { "id": "fauna.crawler-shell", "raw": "fauna.crawler-shell/1.wav", "fadeOut": 0.15 },
+    { "id": "scan.organism", "raw": "scan.organism/1.wav", "end": 1.25, "fadeOut": 0.25 },
+    { "id": "vault.console", "raw": "vault.console/2.wav", "fadeOut": 0.3 },
+    { "id": "vault.power-route", "raw": "vault.power-route/1.wav", "fadeOut": 0.3 },
+    { "id": "vault.sentry", "raw": "vault.sentry/1.wav", "fadeOut": 0.25 },
+    { "id": "vault.open", "raw": "vault.open/1.wav", "fadeOut": 0.35 },
+    { "id": "lab.process", "raw": "lab.process/1.wav", "fadeOut": 0.3 }
   ],
   "loops": [
     { "id": "loop.mining.ferrite", "raw": "loop.mining.ferrite/1.wav", "start": 0.3, "length": 2.2, "crossfade": 0.3 },

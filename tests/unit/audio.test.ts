@@ -23,11 +23,15 @@ describe('audio manifest', () => {
 
   it('every cue the code asks for exists, and every cue in the manifest is used', () => {
     const sources = ['src/audio/routing.ts', 'src/app/audio-director.ts', 'src/app/main.ts', 'src/platform/audio/web-audio-engine.ts', 'src/app/front-end.ts', 'src/render/intro-script.ts'].map((f) => readFileSync(f, 'utf8')).join('\n');
-    const asked = new Set([...sources.matchAll(/'((?:ui|ship|mining|combat|industry|explore|alien|faction|comms|mission|title|intro|hazard|creature|expedition)\.[a-z-]+)'/g)].map((m) => m[1]!));
+    const asked = new Set([...sources.matchAll(/'((?:ui|ship|mining|combat|industry|explore|alien|faction|comms|mission|title|intro|hazard|creature|expedition|fauna|scan|vault|lab)\.[a-z-]+)'/g)].map((m) => m[1]!));
     for (const id of asked) expect(cueIds.has(id), `${id} is asked for but not in content/audio.json`).toBe(true);
-    // Chapter 5 sounds (batch M5-ART-03) ship ahead of the chapter 5 mechanics, which route them on their own
+    // Chapter 6 sounds (batch M5-ART-04) ship ahead of the chapter 6 mechanics, which route them on their own
     // branch. TEMPORARY: this list must be empty once that branch is merged; an entry that is routed fails here.
-    const awaitingRoute = new Set<string>([]);
+    const awaitingRoute = new Set<string>([
+      'creature.glass-chime', 'creature.glass-shatter', 'creature.glass-calm',
+      'fauna.shardling', 'fauna.spore-burst', 'fauna.crawler-shell',
+      'scan.organism', 'vault.console', 'vault.power-route', 'vault.sentry', 'vault.open', 'lab.process',
+    ]);
     for (const id of cueIds) expect(asked.has(id) || awaitingRoute.has(id), `${id} is never played`).toBe(true);
     for (const id of Object.keys(MIN_GAP_MS)) expect(cueIds.has(id)).toBe(true);
     const loopsAsked = new Set([...sources.matchAll(/'(loop\.[a-z.-]+)'/g)].map((m) => m[1]!));
