@@ -1,5 +1,5 @@
 {
-  "note": "Chapter 5 mechanics (M4-15b): moving hazard bands and the Great Haul expedition (masterplan 5.1-5.2). Each entry names its system; while that system has no sectors it is dormant (checked, not loaded), so this file can describe Pale before Pale's sectors exist. Bands are sector-relative (heading, width, lanes measured from the sector centre) so they fit whatever size the Pale sectors are; once Pale is built the loader checks that each sweep fits its period and each lane lies inside its sector. Headings: 0 = north, clockwise, radians. The expedition launches from any station and takes delivery at any station that buys the goods, until the chapter 5 missions narrow it; its timed events and checkpoint effects are left for the missions to fill. Escort numbers: escrow about 2.7-3.2k against the masterplan's 18,000 Cr chapter payout.",
+  "note": "Chapter 5 mechanics (M4-15b): moving hazard bands and the Great Haul expedition (masterplan 5.1-5.2). Each entry names its system; while that system has no sectors it is dormant (checked, not loaded), so this file could describe Pale before Pale's sectors existed (they do now: M4-15a). In the Tail Field the crosswind band's lane is the Sweep (clearing.tail-sweep-1..7); the Comet Maw's place is the Deep Core's Hollow (clearing.core-hollow) for the missions to arm. Bands are sector-relative (heading, width, lanes measured from the sector centre) so they fit whatever size the Pale sectors are; once Pale is built the loader checks that each sweep fits its period and each lane lies inside its sector. Headings: 0 = north, clockwise, radians. The expedition launches from any station and takes delivery at any station that buys the goods, until the chapter 5 missions narrow it; its timed events and checkpoint effects are left for the missions to fill. Escort numbers: escrow about 2.7-3.2k against the masterplan's 18,000 Cr chapter payout.",
   "bands": [
     {
       "id": "band.pale.approach-debris",
@@ -49,8 +49,8 @@
       "warnSeconds": 8,
       "damagePerSecond": 7,
       "slowPermille": 300,
-      "lanes": [{ "at": 260, "width": 240 }],
-      "description": "Ice blown west by the comet's own outgassing, half a cycle after the south band, so the two never cross the same water at once."
+      "lanes": [{ "at": 100, "width": 300 }],
+      "description": "Ice blown west along the Sweep by the comet's own outgassing, half a cycle after the south band. The Sweep's own channel (y about -100) is its safe lane."
     },
     {
       "id": "band.pale.core-shards",

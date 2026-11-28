@@ -1,0 +1,41 @@
+{
+  "id": "dialogue.nim-tave.tail-field",
+  "start": "meet",
+  "repeat": "again",
+  "entries": [
+    { "flag": "nim-tave.met", "node": "again" }
+  ],
+  "nodes": {
+    "meet": {
+      "speaker": "Nim",
+      "text": "A ship! From the Watch side! I'm Nim, this is Tave, we're Eidu, we go together, and I have been dying to know what's past the Plume and Tave won't let us go and look.",
+      "choices": [
+        { "id": "tave", "text": "Why won't Tave go?", "next": "tave", "effects": [{ "type": "flag", "key": "nim-tave.met" }] },
+        { "id": "bye", "text": "Nice to meet you both.", "next": null, "effects": [{ "type": "flag", "key": "nim-tave.met" }] }
+      ]
+    },
+    "tave": {
+      "speaker": "Tave",
+      "text": "Because nothing past the Plume is insured. Tave, Eidu pair-craft, travel cover and expedition escrow. If you are hauling out of this tail, captain, you want someone holding the money who does not want your cargo. That is us. That is mostly me.",
+      "choices": [
+        { "id": "nim", "text": "And Nim?", "next": "nim", "effects": [] },
+        { "id": "bye", "text": "I'll keep it in mind.", "next": null, "effects": [] }
+      ]
+    },
+    "nim": {
+      "speaker": "Nim",
+      "text": "I find the places worth insuring! The Deep Core, the Xenon Drifts, the bit of the tail that sparkles. Tave writes the policy, I write the map. We disagree about everything, and we're both right, which is very annoying for everyone else.",
+      "choices": [
+        { "id": "bye", "text": "Both right. Noted.", "next": null, "effects": [] }
+      ]
+    },
+    "again": {
+      "speaker": "Tave",
+      "text": "Captain. Your hull is still in one piece, which I note, professionally. Nim wants to know if you have been past the Plume yet. Do not encourage Nim.",
+      "choices": [
+        { "id": "nim", "text": "What has Nim found lately?", "next": "nim", "effects": [] },
+        { "id": "bye", "text": "I won't encourage Nim.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

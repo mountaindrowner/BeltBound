@@ -1,6 +1,6 @@
 import { SeededRandom } from '../../../src/domain/random.ts';
 import type { Palette } from './palette.ts';
-import { Raster } from './raster.ts';
+import { Raster, type Rgba } from './raster.ts';
 
 export interface AsteroidSpec {
   readonly id: string;
@@ -26,6 +26,17 @@ export interface AsteroidSpec {
    * tells the ore apart. 0 = none, the rock exactly as before.
    */
   readonly veins?: number | undefined;
+  /**
+   * Frozen gas pockets breaking the crust (xenon): round cavities lit from
+   * inside, a shadowed lip toward the light and a bright core, in the fleck
+   * ramp. 0 = none, the rock exactly as before.
+   */
+  readonly pockets?: number | undefined;
+  /**
+   * Sublimation vents (volatile ice): dark pits with a lit far rim in the
+   * fleck ramp and a rime sparkle beside some of them. 0 = none.
+   */
+  readonly vents?: number | undefined;
 }
 
 function pointInPolygon(px: number, py: number, poly: readonly (readonly [number, number])[]): boolean {
@@ -141,6 +152,8 @@ export function generateAsteroid(spec: AsteroidSpec, palette: Palette): Raster {
   }
 
   if ((spec.veins ?? 0) > 0) drawVeins(out, rng, spec, c, maxR, inside, palette);
+  if ((spec.pockets ?? 0) > 0) drawPockets(out, rng, spec, c, maxR, inside, palette);
+  if ((spec.vents ?? 0) > 0) drawVents(out, rng, spec, c, maxR, inside, palette);
   if (crystals > 0) drawCrystals(out, rng, spec, c, maxR, (n / 2 - 1.5), palette);
 
   // Outline every opaque pixel's silhouette (the rock, and any crystals standing out of it).
@@ -244,5 +257,87 @@ function drawVeins(out: Raster, rng: SeededRandom, spec: AsteroidSpec, c: number
     // Head back across the face, roughly toward the far side.
     const heading = a + Math.PI + (rng.nextFloat() - 0.5) * 0.9;
     seam(x0, y0, heading, Math.max(4, Math.floor(maxR * (0.7 + rng.nextFloat() * 0.6))), true);
+  }
+}
+
+/**
+ * Gas pockets: round cavities opened in the crust. The rim nearest the light
+ * (upper-left) is in shadow (body tone 0, the cavity's own wall), the far rim
+ * lit by the glow, the inside the fleck ramp's middle tone and, on bigger
+ * pockets, one bright core pixel. Pockets never touch the outer rim and
+ * never overlap, so each one reads as a bubble.
+ */
+function drawPockets(out: Raster, rng: SeededRandom, spec: AsteroidSpec, c: number, maxR: number, inside: (x: number, y: number) => boolean, palette: Palette): void {
+  const top = palette.rampLength(spec.fleckRamp) - 1;
+  const placed: { x: number; y: number; r: number }[] = [];
+  const count = spec.pockets ?? 0;
+  for (let i = 0, tries = 0; i < count && tries < count * 30; tries++) {
+    const a = rng.nextFloat() * Math.PI * 2;
+    const d = Math.sqrt(rng.nextFloat()) * maxR * 0.62;
+    const r = Math.max(1, Math.min(3.2, maxR * (0.1 + rng.nextFloat() * 0.1)));
+    const px = c + Math.cos(a) * d;
+    const py = c + Math.sin(a) * d;
+    if (placed.some((p) => Math.hypot(p.x - px, p.y - py) < p.r + r + 2)) continue;
+    // Whole pocket and a pixel of crust around it inside the rock.
+    let fits = true;
+    for (let k = 0; k < 8 && fits; k++) {
+      const ang = (k / 8) * Math.PI * 2;
+      if (!inside(Math.round(px + Math.cos(ang) * (r + 1.5)), Math.round(py + Math.sin(ang) * (r + 1.5)))) fits = false;
+    }
+    if (!fits) continue;
+    placed.push({ x: px, y: py, r });
+    i++;
+    for (let y = Math.floor(py - r - 1); y <= Math.ceil(py + r + 1); y++) {
+      for (let x = Math.floor(px - r - 1); x <= Math.ceil(px + r + 1); x++) {
+        const dx = x + 0.5 - px;
+        const dy = y + 0.5 - py;
+        const dist = Math.hypot(dx, dy);
+        if (dist > r + 0.35) continue;
+        // Toward the light (upper-left) the lip is the cavity wall in shadow; away from it, the glow lights the wall.
+        const facing = (dx + dy) / Math.max(0.001, dist) / Math.SQRT2;
+        let colour: Rgba;
+        if (dist > r - 0.75) colour = facing < -0.2 ? palette.colour(spec.ramp, 0) : palette.colour(spec.fleckRamp, Math.max(0, top - 2));
+        else colour = palette.colour(spec.fleckRamp, Math.max(0, top - 1));
+        out.set(x, y, colour);
+      }
+    }
+    if (r >= 1.8) out.set(Math.floor(px + 0.3), Math.floor(py + 0.3), palette.colour(spec.fleckRamp, top));
+  }
+}
+
+/**
+ * Sublimation vents: small dark pits (deep ice blue) where the ice has boiled
+ * off, the far rim (lower-right) caught by the light in the fleck ramp, and a
+ * plus-shaped rime sparkle beside every other vent.
+ */
+function drawVents(out: Raster, rng: SeededRandom, spec: AsteroidSpec, c: number, maxR: number, inside: (x: number, y: number) => boolean, palette: Palette): void {
+  const top = palette.rampLength(spec.fleckRamp) - 1;
+  const interior = (x: number, y: number): boolean => inside(x, y) && inside(x - 1, y) && inside(x + 1, y) && inside(x, y - 1) && inside(x, y + 1);
+  const count = spec.vents ?? 0;
+  const big = maxR > 14;
+  for (let i = 0; i < count; i++) {
+    const a = rng.nextFloat() * Math.PI * 2;
+    const d = Math.sqrt(rng.nextFloat()) * maxR * 0.66;
+    const x = Math.round(c + Math.cos(a) * d);
+    const y = Math.round(c + Math.sin(a) * d);
+    const pit: [number, number][] = big ? [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]] : [[x, y]];
+    if (!pit.every(([px, py]) => interior(px, py) && interior(px + 1, py + 1))) continue;
+    // The pit looks down into cold dark ice, whatever the crust's colour.
+    for (const [px, py] of pit) out.set(px, py, palette.colour('ice-rock', 0));
+    const s = big ? 2 : 1;
+    // The far rim, lit.
+    for (let k = 0; k < s; k++) {
+      out.set(x + s, y + k, palette.colour(spec.fleckRamp, Math.max(0, top - 1)));
+      out.set(x + k, y + s, palette.colour(spec.fleckRamp, Math.max(0, top - 1)));
+    }
+    out.set(x + s, y + s, palette.colour(spec.fleckRamp, Math.max(0, top - 2)));
+    if (i % 2 === 0) {
+      const sx = x - 2 - rng.nextInt(2);
+      const sy = y - 2 - rng.nextInt(2);
+      if (interior(sx, sy)) {
+        out.set(sx, sy, palette.colour(spec.fleckRamp, top));
+        for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) if (interior(sx + ox, sy + oy)) out.set(sx + ox, sy + oy, palette.colour(spec.fleckRamp, Math.max(0, top - 2)));
+      }
+    }
   }
 }

@@ -1,0 +1,52 @@
+{
+  "asset": "creature.maw-swallow",
+  "date": "2026-11-28T19:03:30.216456+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a giant creature gulping a mass of ice and debris: a deep rushing suction, crunching ice and a heavy low thud",
+    "seconds": 1.6,
+    "name": "BELTBORN creature.maw-swallow"
+  },
+  "note": "M5-ART-03 sub-batch S3: Comet Maw",
+  "takeIndex": 1,
+  "takesInCall": 1,
+  "backgroundJobId": "1411a243-c669-4465-bb5c-da06bbefd702",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1.0,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "1411a243-c669-4465-bb5c-da06bbefd702",
+    "status": "processing",
+    "sound_effect": {
+      "id": "ba14c58b-41b8-4e14-8f9f-6c7efd67ffc4",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN creature.maw-swallow",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "a giant creature gulping a mass of ice and debris: a deep rushing suction, crunching ice and a heavy low thud",
+      "seconds": 1.6,
+      "created_at": "2026-11-28T19:03:20.839418+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00432
+  },
+  "result": {
+    "id": "ba14c58b-41b8-4e14-8f9f-6c7efd67ffc4",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN creature.maw-swallow",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/83e4b3a1-3691-45b1-a091-8a172e0802ad/beltborn-creature-maw-swallow.wav",
+    "duration_ms": 1579,
+    "prompt": "a giant creature gulping a mass of ice and debris: a deep rushing suction, crunching ice and a heavy low thud",
+    "seconds": 1.6,
+    "created_at": "2026-11-28T19:03:20.839418+00:00"
+  },
+  "file": "2.wav",
+  "balanceBefore": 6872.70000000001,
+  "balanceAfter": 6871.70000000001,
+  "batch": "M5-ART-03",
+  "approval": "candidate"
+}

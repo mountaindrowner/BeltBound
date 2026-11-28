@@ -1,0 +1,58 @@
+{
+  "asset": "creature.comet-maw.telegraph",
+  "date": "2026-11-28T19:05:18.223117+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/edit-images-v2",
+  "request": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-ab6ce3e8601b963be/art/pixellab/clean/creature.comet-maw.png"
+        },
+        "width": 160,
+        "height": 160
+      }
+    ],
+    "image_size": {
+      "width": 160,
+      "height": 160
+    },
+    "description": "Open the creature's jaw very wide at the top of the sprite, showing a dark throat with a bright cyan glow deep inside; keep the body, plates, colours, outline, size and position exactly the same.",
+    "no_background": true
+  },
+  "note": "M5-ART-03 sub-batch C2: Comet Maw state, edit_with_text on the cleaned base (art/pixellab/clean/creature.comet-maw.png = raw creature.comet-maw/4.png)",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "responseField": "images",
+  "duplicateOf": "quantized_images was byte-identical to images; stored once",
+  "backgroundJobId": "071dbb49-cd1a-4d11-b14a-5badf875866a",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "generationsChargedForCall": 10.0,
+  "responseMeta": {
+    "seed": 1536467671,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "20ddb127-72e3-4982-9139-4f8af1865384",
+    "usage_cost_usd": 0.08025271344184876,
+    "billing_charged": true,
+    "generation_mode": "edit_images",
+    "generation_started_at": "2026-11-28T19:04:34.443164+00:00",
+    "original_image_n_colors": 3423,
+    "quantized_image_n_colors": 39
+  },
+  "balanceBefore": 6867.70000000001,
+  "balanceAfter": 6857.70000000001,
+  "batch": "M5-ART-03",
+  "approval": "candidate",
+  "file": "1.png"
+}

@@ -15,7 +15,10 @@
     { "id": "music.keplers-ledger.combat", "raw": "music.keplers-ledger.combat/3.mp3" },
     { "id": "music.beltborn-title.calm", "raw": "music.beltborn-title.calm/3.mp3" },
     { "id": "music.beltborn-title.tension", "raw": "music.beltborn-title.tension/4.mp3" },
-    { "id": "music.small-kindnesses.calm", "raw": "music.small-kindnesses.calm/4.mp3" }
+    { "id": "music.small-kindnesses.calm", "raw": "music.small-kindnesses.calm/4.mp3" },
+    { "id": "music.pale-procession.calm", "raw": "music.pale-procession.calm/3.mp3" },
+    { "id": "music.pale-procession.tension", "raw": "music.pale-procession.tension/3.mp3" },
+    { "id": "music.pale-procession.combat", "raw": "music.pale-procession.combat/4.mp3" }
   ],
   "effects": [
     { "id": "ui.select", "raw": "ui.select/1.wav" },
@@ -72,7 +75,18 @@
     { "id": "combat.subsystem-down", "raw": "combat.subsystem-down/1.wav", "end": 0.85, "fadeOut": 0.3, "peakDb": -2.5, "note": "peak target lowered: at -1.5 the MP3 overshot to -0.75 dBFS" },
     { "id": "combat.subsystem-up", "raw": "combat.subsystem-up/1.wav", "end": 0.6, "fadeOut": 0.2 },
     { "id": "combat.phase-on", "raw": "combat.phase-on/1.wav", "end": 0.9, "fadeOut": 0.3 },
-    { "id": "combat.phase-off", "raw": "combat.phase-off/1.wav", "end": 0.815, "fadeOut": 0.04 }
+    { "id": "combat.phase-off", "raw": "combat.phase-off/1.wav", "end": 0.815, "fadeOut": 0.04 },
+    { "id": "hazard.band-warning", "raw": "hazard.band-warning/1.wav", "end": 1.32, "fadeOut": 0.12 },
+    { "id": "hazard.band-hit", "raw": "hazard.band-hit/1.wav", "end": 0.66, "fadeOut": 0.15 },
+    { "id": "mining.xenon", "raw": "mining.xenon/1.wav", "end": 0.72, "fadeOut": 0.12 },
+    { "id": "industry.assembler", "raw": "industry.assembler/1.wav", "fadeOut": 0.25 },
+    { "id": "industry.shipyard", "raw": "industry.shipyard/1.wav", "fadeOut": 0.4 },
+    { "id": "industry.hull-complete", "raw": "industry.hull-complete/2.wav", "fadeOut": 0.45 },
+    { "id": "expedition.launch", "raw": "expedition.launch/2.wav", "fadeOut": 0.45 },
+    { "id": "creature.maw-roar", "raw": "creature.maw-roar/1.wav", "fadeOut": 0.3 },
+    { "id": "creature.maw-swallow", "raw": "creature.maw-swallow/1.wav", "end": 1.38, "fadeOut": 0.15 },
+    { "id": "creature.maw-hit", "raw": "creature.maw-hit/1.wav", "end": 0.5, "fadeOut": 0.2 },
+    { "id": "creature.maw-crack", "raw": "creature.maw-crack/2.wav", "end": 1.4, "fadeOut": 0.2 }
   ],
   "loops": [
     { "id": "loop.mining.ferrite", "raw": "loop.mining.ferrite/1.wav", "start": 0.3, "length": 2.2, "crossfade": 0.3 },
@@ -82,6 +96,7 @@
     { "id": "loop.mining.nickel", "raw": "loop.mining.nickel/1.wav", "start": 0.3, "length": 2.2, "crossfade": 0.3 },
     { "id": "loop.engine", "raw": "loop.engine/1.wav", "start": 0.4, "length": 3.0, "crossfade": 0.4 },
     { "id": "loop.vent", "raw": "loop.vent/1.wav", "start": 0.3, "length": 3.0, "crossfade": 0.5 },
-    { "id": "loop.deep-scan", "raw": "loop.deep-scan/1.wav", "start": 1.1, "length": 1.6, "crossfade": 0.3 }
+    { "id": "loop.deep-scan", "raw": "loop.deep-scan/1.wav", "start": 1.1, "length": 1.6, "crossfade": 0.3 },
+    { "id": "loop.mining.xenon", "raw": "loop.mining.xenon/1.wav", "start": 0.4, "length": 2.2, "crossfade": 0.3 }
   ]
 }

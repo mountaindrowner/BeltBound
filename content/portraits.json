@@ -14,6 +14,10 @@
     { "speaker": "Inspector Ilse Varga", "portrait": "portrait.human.varga", "expressions": ["neutral", "stern"], "face": [55, 42] },
     { "speaker": "Oriel Banda", "portrait": "portrait.human.banda", "expressions": ["neutral", "worried"], "face": [54, 42] },
     { "speaker": "Pell Achterberg", "portrait": "portrait.human.achterberg", "expressions": ["neutral", "eager"], "face": [55, 40] },
-    { "speaker": "Zekk-of-Nine", "portrait": "portrait.klykk.zekk", "expressions": ["neutral", "pleased"], "face": [46, 32] }
+    { "speaker": "Zekk-of-Nine", "portrait": "portrait.klykk.zekk", "expressions": ["neutral", "pleased"], "face": [46, 32] },
+    { "speaker": "Auntie Ool", "portrait": null, "reason": "Pale cast (M4-15a): Ool navigator of the Choir of Routes at Procession Watch; portrait awaits PixelLab batch M5-ART-03" },
+    { "speaker": "Rill", "portrait": null, "reason": "Pale cast (M4-15a): Nimbri beacon keeper and singer of the Choir of Routes; portrait awaits PixelLab batch M5-ART-03" },
+    { "speaker": "Nim", "portrait": null, "reason": "Pale cast (M4-15a): the explorer of the Eidu pair Nim and Tave; portrait awaits PixelLab batch M5-ART-03" },
+    { "speaker": "Tave", "portrait": null, "reason": "Pale cast (M4-15a): the insurer of the Eidu pair Nim and Tave; portrait awaits PixelLab batch M5-ART-03" }
   ]
 }

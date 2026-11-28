@@ -1,0 +1,52 @@
+{
+  "asset": "industry.hull-complete",
+  "date": "2026-11-28T19:02:30.402731+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a new starship finished in a shipyard: big docking clamps releasing with a hiss and a warm rising power-up hum of systems coming online",
+    "seconds": 1.6,
+    "name": "BELTBORN industry.hull-complete"
+  },
+  "note": "M5-ART-03 sub-batch S2: assembler, shipyard and expedition",
+  "takeIndex": 1,
+  "takesInCall": 1,
+  "backgroundJobId": "12956828-ec1d-43cc-9fba-c1d4b6aefdc2",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1.0,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "12956828-ec1d-43cc-9fba-c1d4b6aefdc2",
+    "status": "processing",
+    "sound_effect": {
+      "id": "482cd276-0bfc-44e0-96a4-defda750ede7",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN industry.hull-complete",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "a new starship finished in a shipyard: big docking clamps releasing with a hiss and a warm rising power-up hum of systems coming online",
+      "seconds": 1.6,
+      "created_at": "2026-11-28T19:02:20.780632+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00432
+  },
+  "result": {
+    "id": "482cd276-0bfc-44e0-96a4-defda750ede7",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN industry.hull-complete",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/202a01ce-3642-4f69-b2ef-2185f8803552/beltborn-industry-hull-complete.wav",
+    "duration_ms": 1579,
+    "prompt": "a new starship finished in a shipyard: big docking clamps releasing with a hiss and a warm rising power-up hum of systems coming online",
+    "seconds": 1.6,
+    "created_at": "2026-11-28T19:02:20.780632+00:00"
+  },
+  "file": "2.wav",
+  "balanceBefore": 6878.70000000001,
+  "balanceAfter": 6877.70000000001,
+  "batch": "M5-ART-03",
+  "approval": "candidate"
+}

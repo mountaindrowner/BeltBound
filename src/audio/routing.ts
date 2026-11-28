@@ -256,6 +256,8 @@ const MINING_LOOP: Readonly<Record<string, string>> = {
   'resource.water-ice': 'loop.mining.ice',
   'resource.copper-ore': 'loop.mining.copper',
   'resource.nickel-ore': 'loop.mining.nickel',
+  // Volatile ice cuts like ice; xenon hisses out of its pockets with a glassy ring.
+  'resource.volatile-ice': 'loop.mining.ice',
   'resource.xenon-gas': 'loop.mining.xenon',
 };
 

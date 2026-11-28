@@ -161,7 +161,8 @@ describe('standardized catalogue', () => {
     expect(avg('military', (h) => h.base.speed)).toBeGreaterThan(avg('industrial', (h) => h.base.speed));
   });
 
-  it('size class matches the sprite length (S 24–48, M 48–72, H 72–112, C 112–192)', () => {
+  // Compiles the whole art set (seconds, more on a loaded machine): its own timeout, the assertions unchanged.
+  it('size class matches the sprite length (S 24–48, M 48–72, H 72–112, C 112–192)', { timeout: 30_000 }, () => {
     const bounds = { S: [24, 48], M: [48, 72], H: [72, 112], C: [112, 192] } as const;
     const recipes = new Map(buildArt().recipes);
     for (const hull of content.hulls.values()) {

@@ -37,8 +37,9 @@ describe('content', () => {
     expect(s.credits).toBe(900);
     expect(shipStats(content, s)).toMatchObject({ cargoCapacity: 50, powerBudget: 40, powerUsed: 22, miningRateMilli: 2000, hullMax: 130, shieldMax: 60, weapon: { dps: 16 } });
     expect(s.combat).toEqual({ hull: 130_000, shield: 60_000, lastHitTick: 0, firing: false });
-    // Base 9, chapter 3 licences add nickel, volatile ice and alloy plates; the Drift adds carbon and quartz; chapter 5 (M4-15b) adds
-    // xenon, comet specimens and the seven intermediates of the ship-building chain (wire, composite, lattice, circuits, cores, chassis, coils).
+    // Base 9, chapter 3 licences add nickel, volatile ice and alloy plates; the Drift adds carbon and quartz; Pale adds xenon;
+    // chapter 5's mechanics (M4-15b) add comet specimens and the seven intermediates of the ship-building chain (wire, composite,
+    // lattice, circuits, cores, chassis, coils).
     expect(content.resources.size).toBe(23);
     // M4-13: 18 standard modules, and three editions each of the six guns, the shield booster and the armour tile.
     expect(content.modules.size).toBe(18 + 8 * 3);

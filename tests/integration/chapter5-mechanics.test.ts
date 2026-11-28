@@ -185,30 +185,20 @@ describe('moving hazard bands', () => {
     expect(bad({ lanes: [{ at: 5000, width: 240 }] })).toThrow(/lane lies outside/);
   });
 
-  it("in the bundled content are Pale's: dormant while Pale has no sectors, live and valid once stand-in Pale sectors exist", () => {
-    expect([...shipped.bands.keys()]).toEqual([]);
-    expect([...shipped.expeditions.keys()]).toEqual([]);
-    // Stand-in Pale sectors (copies of the Slag Fields renamed into Pale) make the same file go live.
-    const live = loadContent(paleStandIn(rawContent() as Raw));
-    expect([...live.bands.keys()].sort()).toEqual(['band.pale.approach-debris', 'band.pale.core-shards', 'band.pale.tail-ice-north', 'band.pale.tail-ice-west']);
-    expect(live.expeditions.get('expedition.great-haul')).toMatchObject({ haul: { units: 800, value: 36_000 } });
-    expect(bandsIn(live, 'sector.pale.tail-field')).toHaveLength(2);
+  it('in the bundled content are Pale\'s and live now Pale is built; an entry for a system with no sectors yet is dormant (checked, not loaded)', () => {
+    expect([...shipped.bands.keys()].sort()).toEqual(['band.pale.approach-debris', 'band.pale.core-shards', 'band.pale.tail-ice-north', 'band.pale.tail-ice-west']);
+    expect(shipped.expeditions.get('expedition.great-haul')).toMatchObject({ haul: { units: 800, value: 36_000 } });
+    expect(bandsIn(shipped, 'sector.pale.tail-field')).toHaveLength(2);
+    // The Tail Field's crosswind band leaves the Sweep (y about -100) open as its lane.
+    const crosswind = shipped.bands.get('band.pale.tail-ice-west')!;
+    expect(inLane(crosswind, 0, -100)).toBe(true);
+    expect(inLane(crosswind, 0, 400)).toBe(false);
+    // Nacre has no sectors yet: a band there is dormant, but still checked.
+    const dormant = variant((raw) => raw.expeditions.bands.push({ ...structuredClone(testBand), id: 'band.test.nacre', system: 'system.nacre', sector: 'sector.nacre.nowhere' }));
+    expect(dormant.bands.has('band.test.nacre')).toBe(false);
+    expect(() => variant((raw) => raw.expeditions.bands.push({ ...structuredClone(testBand), id: 'band.test.nacre', system: 'system.nacre', sector: 'sector.nacre.nowhere', lanes: [{ at: 0, width: 90 }] }))).toThrow(/too narrow/);
   });
 });
-
-/** Copies the Slag Fields into the three Pale sectors (no stations, gates or claims) and lists them in Pale. */
-function paleStandIn(raw: Raw): Raw {
-  const slag = raw.sectors.sectors.find((s) => s['id'] === 'sector.cinder.slag-fields')!;
-  for (const [i, id] of ['sector.pale.comet-approach', 'sector.pale.tail-field', 'sector.pale.deep-core'].entries()) {
-    raw.sectors.sectors.push({ ...structuredClone(slag), id, name: id, system: 'system.pale', gates: [], stations: [], contacts: [], claimSites: [], landmarks: [], threat: null, chatter: null, seed: 900 + i });
-  }
-  // A stand-in Pale station buying the comet's goods (Pale's real stations come with the Pale sectors).
-  const dock = raw.sectors.sectors.find((s) => s['id'] === DOCK)!['stations'] as Record<string, unknown>[];
-  const station = { ...structuredClone(dock[0]!), id: 'station.pale.stand-in', name: 'Stand-in', contracts: null, market: { 'resource.volatile-ice': { target: 400, stock: 100 }, 'resource.xenon-gas': { target: 300, stock: 50 } } };
-  raw.sectors.sectors.find((s) => s['id'] === 'sector.pale.tail-field')!['stations'] = [station];
-  raw.systems.systems.find((s) => s.id === 'system.pale')!.sectors = [{ sector: 'sector.pale.comet-approach', orbit: 0.3, angle: 0 }, { sector: 'sector.pale.tail-field', orbit: 0.6, angle: 1 }, { sector: 'sector.pale.deep-core', orbit: 0.9, angle: 2 }];
-  return raw;
-}
 
 describe('expeditions: the manifest and the launch', () => {
   it('show a manifest line by line in words and refuse a launch until every required line is ticked; nothing runs before launch', () => {

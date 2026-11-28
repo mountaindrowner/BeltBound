@@ -1,0 +1,51 @@
+{
+  "id": "dialogue.auntie-ool.procession-watch",
+  "start": "meet",
+  "repeat": "again",
+  "entries": [
+    { "flag": "auntie-ool.met", "node": "again" }
+  ],
+  "nodes": {
+    "meet": {
+      "speaker": "Auntie Ool",
+      "text": "...Ah. ...A new one. ...Welcome to Procession Watch, little captain. I am Auntie Ool, navigator to the Choir of Routes, and, so far, to four hundred and eleven captains. You may be four hundred and twelve. ...Do not answer quickly. Quick answers sound like leaving.",
+      "choices": [
+        { "id": "watch", "text": "(Wait.) What does the Watch watch?", "next": "watch", "effects": [{ "type": "flag", "key": "auntie-ool.met" }] },
+        { "id": "routes", "text": "(Wait.) Can you tell me the safe ways through?", "next": "routes", "effects": [{ "type": "flag", "key": "auntie-ool.met" }] },
+        { "id": "bye", "text": "Thank you, Auntie. I'll come back.", "next": null, "effects": [{ "type": "flag", "key": "auntie-ool.met" }] }
+      ]
+    },
+    "watch": {
+      "speaker": "Auntie Ool",
+      "text": "...The Procession. A comet older than the gates, coming in on its long road, shedding ice the whole way. Its tail streams out past the Watch into the Tail Field, and its heart, the Deep Core, is a hard place to be young in. ...We count it, we sing its lanes, and we tell the captains where it is about to be.",
+      "choices": [
+        { "id": "routes", "text": "Where is it about to be?", "next": "routes", "effects": [] },
+        { "id": "bye", "text": "I'll keep count with you.", "next": null, "effects": [] }
+      ]
+    },
+    "routes": {
+      "speaker": "Auntie Ool",
+      "text": "...Everywhere, slowly. The tail moves, and it carries its ice and its weather with it. I will draw you routes when you need them. Half of my advice is wrong, dear, but all of my routes are true. ...Remember which half.",
+      "choices": [
+        { "id": "which", "text": "Which half is wrong?", "next": "which", "effects": [] },
+        { "id": "bye", "text": "I'll remember.", "next": null, "effects": [] }
+      ]
+    },
+    "which": {
+      "speaker": "Auntie Ool",
+      "text": "...The half about eating properly, the captains tell me. I do not agree. ...Eat properly.",
+      "choices": [
+        { "id": "bye", "text": "Yes, Auntie.", "next": null, "effects": [] }
+      ]
+    },
+    "again": {
+      "speaker": "Auntie Ool",
+      "text": "...Captain four hundred and twelve. ...You came back. Good. The Procession is still coming, and so, it seems, are you.",
+      "choices": [
+        { "id": "watch", "text": "Tell me about the Procession again.", "next": "watch", "effects": [] },
+        { "id": "routes", "text": "Any routes for me?", "next": "routes", "effects": [] },
+        { "id": "bye", "text": "Just saying hello.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

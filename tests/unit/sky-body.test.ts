@@ -38,7 +38,8 @@ describe('living sky bodies', () => {
       expect(bodies.length, bg.id).toBeGreaterThan(0);
       expect(Math.max(...bodies.map((l) => l.sky!.radius)), bg.id).toBeGreaterThanOrEqual(80);
     }
-    expect(Object.keys(registry.backgrounds).length).toBe(12);
+    // Four systems of three sectors, and Pale's three (whose massive body is the comet: its coma radius).
+    expect(Object.keys(registry.backgrounds).length).toBe(15);
   });
 
   it('compiles frame t = 0 of the same model the renderer animates (PNG pixels match the runtime model exactly)', () => {

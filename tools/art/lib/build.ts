@@ -6,6 +6,7 @@ import { generateAsteroid } from './asteroid.ts';
 import { packAtlas } from './atlas.ts';
 import { generateDerelicts, generateDustTile, generateSkyBody, generateStarTile, generateStaticTile } from './background.ts';
 import { generateLanesTile, generateOrbitalWorks } from './orbital-works.ts';
+import { generateOpalTile, generateShardTile } from './comet-sky.ts';
 import { skyWindow, type SkyBodySpec } from '../../../src/render/sky-body.ts';
 import { composeLoadout, loadoutFileSchema, validateLoadout, type CompiledSprite } from './composite.ts';
 import { Palette } from './palette.ts';
@@ -31,6 +32,8 @@ const asteroidFileSchema = z.strictObject({
       oreFlecks: z.number().int().min(0).max(24),
       crystals: z.number().int().min(0).max(12).optional(),
       veins: z.number().int().min(0).max(12).optional(),
+      pockets: z.number().int().min(0).max(12).optional(),
+      vents: z.number().int().min(0).max(12).optional(),
       ramp: z.string(),
       fleckRamp: z.string(),
     }),
@@ -71,8 +74,15 @@ const backgroundSchema = z.strictObject({
         molten: z.string().optional(), roll: z.number().min(-90).max(90), pitch: z.number().min(0).max(60), light: skyLight.optional(), spin: z.number().min(0).max(8),
       }),
       z.strictObject({ ...skyCommon, generator: z.literal('sun'), ramp: z.string(), corona: z.number().min(1.2).max(4), spikes: z.number().min(0).max(5), spin: z.number().min(0).max(8) }),
+      z.strictObject({
+        ...skyCommon, generator: z.literal('comet'), nucleus: z.number().min(0.05).max(0.9), ramp: z.string(), maxTone: z.number().int().min(1).max(5), night: tone,
+        coma: z.string(), ion: z.string(), angle: z.number().min(-360).max(360), length: z.number().min(1).max(12), spread: z.number().min(0).max(40), bend: z.number().min(-30).max(30),
+        light: skyLight.optional(), spin: z.number().min(0).max(20), density: z.number().min(0.5).max(3).default(1),
+      }),
       z.strictObject({ ...layerBase, generator: z.literal('static'), size: z.number().int().min(64).max(1024), ramp: z.string() }),
       z.strictObject({ ...layerBase, generator: z.literal('derelicts'), kind: z.enum(['arches', 'antennae', 'skyline', 'arrays']), width: z.number().int().min(32).max(512), height: z.number().int().min(16).max(256), ramp: z.string(), screenAnchor }),
+      z.strictObject({ ...layerBase, generator: z.literal('shards'), size: z.number().int().min(64).max(1024), count: z.number().int().min(1).max(400), ramp: z.string() }),
+      z.strictObject({ ...layerBase, generator: z.literal('opal'), size: z.number().int().min(64).max(1024), ramps: z.array(z.string()).min(2).max(4), cover: z.number().min(0.3).max(0.8).default(0.5) }),
       z.strictObject({ ...layerBase, generator: z.literal('lanes'), size: z.number().int().min(64).max(1024), ramp: z.string(), accent: z.string(), cover: z.number().min(0.3).max(0.8).default(0.47), wakeTone: z.number().int().min(0).max(3).default(0) }),
     ]),
   ),
@@ -98,6 +108,14 @@ function skySpec(layer: BackgroundLayer, palette: Palette): SkyBodySpec | null {
     return {
       kind: 'moon', seed: layer.seed, radius: layer.radius, ramp: ramp(layer.ramp), maxTone: layer.maxTone, night: hex(layer.night), craters: layer.craters,
       molten: layer.molten ? ramp(layer.molten) : null, roll: layer.roll, pitch: layer.pitch, light: layer.light ?? DEFAULT_LIGHT, spin: layer.spin, crop,
+    };
+  }
+  if (layer.generator === 'comet') {
+    return {
+      kind: 'comet', seed: layer.seed, radius: layer.radius, nucleus: layer.nucleus, ramp: ramp(layer.ramp), maxTone: layer.maxTone, night: hex(layer.night),
+      coma: ramp(layer.coma), ion: ramp(layer.ion), angle: layer.angle, length: layer.length, spread: layer.spread, bend: layer.bend,
+      // The tail streams away from the light, so by default the light comes from straight up the tail.
+      light: layer.light ?? { azimuth: layer.angle + 180, elevation: 15, sway: 5, period: 300 }, spin: layer.spin, density: layer.density, crop,
     };
   }
   if (layer.generator === 'sun') return { kind: 'sun', seed: layer.seed, radius: layer.radius, ramp: ramp(layer.ramp), corona: layer.corona, spikes: layer.spikes, spin: layer.spin, crop };
@@ -182,6 +200,7 @@ export function buildArt(): ArtBuild {
   for (const spec of asteroidFile.asteroids) {
     add({ id: spec.id, raster: generateAsteroid(spec, palette), pivot: [spec.size / 2, spec.size / 2], anchors: [] }, asteroidFile.approval);
   }
+  const pixellabSprites = addBespokeCreatures(errors, sprites);
 
   // Style gates that apply to every atlas sprite.
   const allowed = palette.allColours();
@@ -212,6 +231,7 @@ export function buildArt(): ArtBuild {
       anchors: s.anchors,
       ...(s.collisionRadius !== undefined ? { collisionRadius: s.collisionRadius } : {}),
       ...(hullMeta ? { hull: hullMeta.id, exhaustFx: hullMeta.exhaustFx ?? 'fx.exhaust.small', ...(hullMeta.manufacturer ? { manufacturer: hullMeta.manufacturer } : {}), ...(hullMeta.species ? { species: hullMeta.species } : {}), description: hullMeta.description } : {}),
+      ...(pixellabSprites.has(id) ? { source: 'pixellab' as const } : {}),
       approval: s.approval,
       hash: hashes[id],
     };
@@ -226,6 +246,8 @@ export function buildArt(): ArtBuild {
           layer.generator === 'stars' ? generateStarTile(layer.seed, layer.size, layer.count, layer.bright, palette)
           : layer.generator === 'dust' ? generateDustTile(layer.seed, layer.size, palette, layer.accent, layer.base)
           : layer.generator === 'static' ? generateStaticTile(layer.seed, layer.size, palette, layer.ramp)
+          : layer.generator === 'shards' ? generateShardTile(layer.seed, layer.size, layer.count, palette, layer.ramp)
+          : layer.generator === 'opal' ? generateOpalTile(layer.seed, layer.size, palette, layer.ramps, layer.cover)
           : layer.generator === 'lanes' ? generateLanesTile(layer.seed, layer.size, palette, layer.ramp, layer.accent, layer.cover, layer.wakeTone)
           : layer.generator === 'derelicts' ? (layer.kind === 'skyline' || layer.kind === 'arrays' ? generateOrbitalWorks(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.kind) : generateDerelicts(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.kind))
           : generateSkyBody(sky!);
@@ -307,6 +329,8 @@ function compileBespoke(errors: string[], images: Map<string, Raster>, hashes: R
   }
   for (const f of files) {
     const id = f.slice(0, -'.png'.length);
+    // Creatures are atlas sprites (addBespokeCreatures), not standalone images.
+    if (id.startsWith('creature.')) continue;
     const kind = id.startsWith('portrait.') ? BESPOKE_KINDS.portrait : id.startsWith('scene.') ? BESPOKE_KINDS.scene : null;
     if (!kind || !kind.pattern.test(id)) {
       errors.push(`art/pixellab/clean/${f}: not a portrait.<species>.<name>.<expression> or scene.<group>.<name> id`);
@@ -332,6 +356,58 @@ function compileBespoke(errors: string[], images: Map<string, Raster>, hashes: R
     (kind === BESPOKE_KINDS.portrait ? portraits : scenes)[id] = entry;
   }
   return { portraits, scenes };
+}
+
+/** Bespoke creature sprites (M5-ART-03): `creature.<name>` or `creature.<name>.<state>`, 32-192 px (masterplan §07.2), at most 32 colours. */
+const CREATURE = { pattern: /^creature\.[a-z0-9-]+(\.[a-z0-9-]+)?$/, min: 32, max: 192, maxColours: 32 } as const;
+
+/**
+ * Add cleaned PixelLab creature sprites (art/pixellab/clean/creature.*.png) to the atlas, after the same
+ * gates as other bespoke images (hard alpha, a transparent background, a colour budget, a PixelLab
+ * provenance record); the atlas gate then checks every colour against the palette. The pivot is the
+ * image centre (pixel edge). A sprite already built from a recipe or generator under the same id (a
+ * procedural placeholder) is replaced: its anchors and collision radius are kept, its pixels and size
+ * become the bespoke image's. Pixels are copied as they are. Without creature files nothing changes.
+ * Returns the ids that came from PixelLab.
+ */
+function addBespokeCreatures(errors: string[], sprites: Map<string, CompiledSprite & { approval: 'candidate' | 'approved' }>): Set<string> {
+  const ids = new Set<string>();
+  let files: string[];
+  try {
+    files = readdirSync(PIXELLAB_CLEAN).filter((f) => f.startsWith('creature.') && f.endsWith('.png')).sort();
+  } catch {
+    return ids;
+  }
+  for (const f of files) {
+    const id = f.slice(0, -'.png'.length);
+    const where = `art/pixellab/clean/${f}`;
+    if (!CREATURE.pattern.test(id)) {
+      errors.push(`${where}: not a creature.<name> or creature.<name>.<state> id`);
+      continue;
+    }
+    const raster = Raster.fromPng(readFileSync(join(PIXELLAB_CLEAN, f)));
+    if ([raster.width, raster.height].some((d) => d < CREATURE.min || d > CREATURE.max)) errors.push(`${where}: ${raster.width}x${raster.height}, creatures are ${CREATURE.min}-${CREATURE.max} px`);
+    if (raster.hasPartialAlpha()) errors.push(`${where}: partial alpha is not allowed`);
+    let clear = 0;
+    for (let i = 3; i < raster.data.length; i += 4) if (raster.data[i] === 0) clear++;
+    if (clear === 0) errors.push(`${where}: no transparent background`);
+    const colours = raster.colours().size;
+    if (colours > CREATURE.maxColours) errors.push(`${where}: ${colours} colours (at most ${CREATURE.maxColours})`);
+    const provenance = bespokeProvenance(id);
+    if (!provenance) errors.push(`${id}: no provenance record art/provenance/${id}.md with "- Tool:" and "- Approval:" lines`);
+    else if (!/pixellab/i.test(provenance.tool)) errors.push(`${id}: art/pixellab/clean holds PixelLab output only (provenance says ${provenance.tool})`);
+    const placeholder = sprites.get(id);
+    sprites.set(id, {
+      id,
+      raster,
+      pivot: [raster.width / 2, raster.height / 2],
+      anchors: placeholder?.anchors ?? [],
+      ...(placeholder?.collisionRadius !== undefined ? { collisionRadius: placeholder.collisionRadius } : {}),
+      approval: provenance?.approval ?? 'candidate',
+    });
+    ids.add(id);
+  }
+  return ids;
 }
 
 export const EXPECTED_HASHES_PATH = join(ART_ROOT, 'recipes/expected-hashes.json');
