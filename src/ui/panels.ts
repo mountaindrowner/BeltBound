@@ -336,7 +336,7 @@ export class Panels {
       return row;
     }
     const open = this.jobsFor === ship;
-    row.append(h('div', { class: 'grow sub' }, `Captain aboard. ${f.options.filter((o) => o.blocked === null).length} job${f.options.filter((o) => o.blocked === null).length === 1 ? '' : 's'} available.`), h('button', { type: 'button', 'data-jobs': ship, 'aria-expanded': String(open), click: () => { this.jobsFor = open ? null : ship; this.render(); } }, open ? 'Hide jobs' : 'Jobs…'));
+    row.append(h('div', { class: 'grow sub' }, `Captain aboard. ${f.options.filter((o) => o.blocked === null).length} job${f.options.filter((o) => o.blocked === null).length === 1 ? '' : 's'} available.`), h('button', { type: 'button', 'data-jobs': ship, 'aria-expanded': String(open), click: () => { this.jobsFor = open ? null : ship; if (!open) this.afterRender = () => this.root.querySelector('.jobs-list')?.scrollIntoView({ block: 'nearest' }); this.render(); } }, open ? 'Hide jobs' : 'Jobs…'));
     if (!open) return row;
     const list = h('div', { class: 'offers jobs-list' });
     for (const o of f.options.slice(0, 6)) {
