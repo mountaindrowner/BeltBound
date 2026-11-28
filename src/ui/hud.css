@@ -418,6 +418,9 @@ button:focus-visible {
 
 .sheet header {
   display: flex;
+  /* A name too long for one row with the tabs pushes the tabs to a second row; it never breaks mid-name (M5-F1). */
+  flex-wrap: wrap;
+  row-gap: 6px;
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
@@ -425,7 +428,11 @@ button:focus-visible {
 }
 
 .sheet header h2 {
-  flex: 1;
+  flex: 1 0 auto;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   margin: 0;
   font-size: 1.1em;
   font-weight: normal;
@@ -439,6 +446,13 @@ button:focus-visible {
   overscroll-behavior: contain;
   padding: 8px 10px 12px;
   -webkit-overflow-scrolling: touch;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
 }
 
 .tabs {

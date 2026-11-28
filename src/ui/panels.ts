@@ -210,8 +210,13 @@ export class Panels {
       'header',
       {},
       h('h2', {}, trade?.station ?? 'Station'),
-      h('div', { class: 'tabs', role: 'tablist' }, h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'trade'), id: 'tab-trade', click: setTab('trade') }, 'Trade'), h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'workshop'), id: 'tab-workshop', click: setTab('workshop') }, 'Workshop'), h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'hangar'), id: 'tab-hangar', click: setTab('hangar') }, 'Hangar'), contracts ? h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'contracts'), id: 'tab-contracts', click: setTab('contracts') }, 'Jobs') : null),
-      h('button', { type: 'button', id: 'btn-undock', class: 'primary', click: () => this.run(game.dispatch({ type: 'Undock' })) }, 'Undock'),
+      // The tabs and Undock stay together: if the name leaves no room, they move under it as one row (M5-F1).
+      h(
+        'div',
+        { class: 'header-controls' },
+        h('div', { class: 'tabs', role: 'tablist' }, h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'trade'), id: 'tab-trade', click: setTab('trade') }, 'Trade'), h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'workshop'), id: 'tab-workshop', click: setTab('workshop') }, 'Workshop'), h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'hangar'), id: 'tab-hangar', click: setTab('hangar') }, 'Hangar'), contracts ? h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'contracts'), id: 'tab-contracts', click: setTab('contracts') }, 'Jobs') : null),
+        h('button', { type: 'button', id: 'btn-undock', class: 'primary', click: () => this.run(game.dispatch({ type: 'Undock' })) }, 'Undock'),
+      ),
     );
     return h('section', { class: 'sheet', 'aria-label': 'Station' }, header, tab === 'trade' ? this.tradeBody() : tab === 'workshop' ? this.workshopBody() : tab === 'contracts' ? this.contractsBody() : this.hangarBody());
   }

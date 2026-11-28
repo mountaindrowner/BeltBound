@@ -13,7 +13,7 @@ import { completionBlocker, dockedBoardStation, MAX_ACCEPTED } from '../domain/c
 import { BAND_NAMES, bandOf, contractRefusal, priceAt, priceChangePercent, restitutionCost, type Band } from '../domain/reputation.ts';
 import { SIM_HZ } from '../domain/clock.ts';
 import { brokerOffer, checkFit, colonyInReach, FUEL_CELL, licenceBlocker, recoverBlocker, repairPrice, distanceToAsteroidSurface, JUMP_RANGE, miningBlocker, miningBlockerText, SALVAGE_RANGE, sectorOf } from '../domain/commands.ts';
-import type { Content, DialogueDef, Effect, HullRole, ModuleDef, ObjectiveDef, StationDef } from '../domain/content-types.ts';
+import type { Content, DialogueDef, Effect, HullRole, ModuleDef, ObjectiveDef, StationDef, TutorialStepDef } from '../domain/content-types.ts';
 import { choiceBlocker, nextObjective, objectiveStatus } from '../domain/missions.ts';
 import { gateRoute, presentLandmarks, rocksIn, sectorOfSite, visibleContacts } from '../domain/world.ts';
 import { cargoUsed, type ContractState, type DroneTask, type FleetOrder, type GameState, type StoredShip } from '../domain/state.ts';
@@ -43,6 +43,11 @@ export interface HudView {
 /** Placeholders a tutorial line may use; the content loader refuses any other `{...}`. */
 export const CONTROL_SIDE_PLACEHOLDER = '{stick}';
 
+/** An onboarding step's line as it stands now: its docked wording while still in the station (M5-F1: "Undock." only until you have). */
+export function stepLine(step: TutorialStepDef, state: GameState): string {
+  return state.dockedAt !== null && step.dockedText !== null ? step.dockedText : step.text;
+}
+
 /** Fill in the thumbstick's side, which depends on the device's mirrored-controls setting (masterplan §06.2: mirror controls). */
 export function withControlSide(text: string, mirrored: boolean): string {
   return text.replaceAll(CONTROL_SIDE_PLACEHOLDER, mirrored ? 'right' : 'left');
@@ -62,7 +67,7 @@ export function selectHud(content: Content, state: GameState): HudView {
     cargoCapacity: stats.cargoCapacity,
     // Once onboarding is over the strip disappears; the final line is shown once as a toast instead.
     // After it, the first accepted contract's next step is the standing objective (the journal always shows the next action).
-    objective: state.tutorial.step >= last ? missionObjective(content, state) || contractObjective(content, state) : content.tutorialSteps[state.tutorial.step]!.text,
+    objective: state.tutorial.step >= last ? missionObjective(content, state) || contractObjective(content, state) : stepLine(content.tutorialSteps[state.tutorial.step]!, state),
     tutorialDone: state.tutorial.step >= last,
     docked: state.dockedAt !== null,
     inDialogue: state.dialogue !== null,

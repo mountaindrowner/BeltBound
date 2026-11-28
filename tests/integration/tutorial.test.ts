@@ -109,11 +109,16 @@ describe('onboarding coaching (the first five minutes)', () => {
     const rack = Object.keys(s.modules).find((i) => s.modules[i] === 'module.utility.cargo-rack')!;
     s = must(content, s, { type: 'Install', slot: 'utility-1', instance: rack, expectedFitVersion: s.fitVersion });
 
-    // 7. Talk: Undock first, then Brrk's ship, then TALK.
+    // 7. Talk: Undock first, then Brrk's ship, then TALK. The line says "Undock." only while still docked (M5-F1).
+    const signalling = 'Someone is signalling to the south-west — tap their ship and TALK.';
     expect(first(s, atStation('workshop'))!.id).toBe('talk');
     expect(selectorsOf(first(s, atStation('workshop')))).toEqual(['#btn-undock']);
+    expect(first(s, atStation('workshop'))!.text).toBe(`Undock. ${signalling}`);
+    expect(selectHud(content, s).objective).toBe(`Undock. ${signalling}`);
     s = must(content, s, { type: 'Undock' });
     expect(first(s)!.point).toMatchObject({ kind: 'world', id: brrk.id });
+    expect(first(s)!.text).toBe(signalling);
+    expect(selectHud(content, s).objective).toBe(signalling);
     s = must(content, flyTo(content, s, brrk.x, brrk.y, brrk.talkRadius - 15), { type: 'SelectTarget', target: brrk.id });
     expect(selectorsOf(first(s))).toEqual(['#btn-action']);
     s = must(content, s, { type: 'Talk', contact: brrk.id });
@@ -470,7 +475,7 @@ describe('saves (schema 14)', () => {
 // ---------- Content validation ----------
 
 describe('tutorial content validation', () => {
-  type Raw = { steps: { id: string; text: string; target?: string }[]; lessons: { id: string; trigger: string; done: string | null; target: string; text: string; detail?: string }[] };
+  type Raw = { steps: { id: string; text: string; dockedText?: string; target?: string }[]; lessons: { id: string; trigger: string; done: string | null; target: string; text: string; detail?: string }[] };
   const broken = (edit: (t: Raw) => void): (() => unknown) => {
     const r = rawContent();
     edit(r.tutorial as Raw);
@@ -487,5 +492,8 @@ describe('tutorial content validation', () => {
     expect(broken((t) => (t.lessons[0]!.target = 'stick'))).toThrow(/points at something the player uses/);
     expect(broken((t) => (t.lessons[0]!.detail = 'Hold the {side} button.'))).toThrow(/unknown placeholder \{side\}/);
     expect(broken((t) => (t.lessons[0]!.id = 'raider'))).toThrow();
+    // A step's docked wording (M5-F1) is a real line too: never empty, and no stray placeholders.
+    expect(broken((t) => (t.steps[0]!.dockedText = ''))).toThrow();
+    expect(broken((t) => (t.steps[0]!.dockedText = 'Undock, then drag the {side}.'))).toThrow(/unknown placeholder \{side\}/);
   });
 });

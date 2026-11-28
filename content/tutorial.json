@@ -38,7 +38,8 @@
     },
     {
       "id": "talk",
-      "text": "Undock. Someone is signalling to the south-west — tap their ship and TALK.",
+      "text": "Someone is signalling to the south-west — tap their ship and TALK.",
+      "dockedText": "Undock. Someone is signalling to the south-west — tap their ship and TALK.",
       "target": "talk",
       "detail": "Strangers out here are worth a hello. What you say can change what you are offered later."
     },
