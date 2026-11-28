@@ -2213,7 +2213,7 @@
           "x": 1320,
           "y": 1010,
           "collisionRadius": 0,
-          "description": "Second ship of the same convoy. Its hold was emptied neatly, by someone who had read the manifest. They missed a crate.",
+          "description": "Second ship of the same convoy, broken open on the Breakwater. Its hold was emptied later, neatly, by scavengers who had read the manifest. They missed a crate, and the manifest.",
           "salvage": {
             "credits": 220,
             "cargo": {
@@ -2230,7 +2230,7 @@
           "x": 640,
           "y": 1160,
           "collisionRadius": 0,
-          "description": "The convoy's escort, holed once, cleanly, through the sensor mast. Whoever did it knew exactly where an escort keeps its eyes.",
+          "description": "The convoy's escort, holed once through the sensor mast by a tumbling rock. Its log still holds the order that sent three ships round by the Breakwater.",
           "salvage": {
             "credits": 180,
             "cargo": {
@@ -2527,12 +2527,12 @@
               "stock": 150
             },
             "resource.alloy-plates": {
-              "target": 150,
+              "target": 400,
               "stock": 20
             },
             "resource.ferrite-plates": {
-              "target": 200,
-              "stock": 100
+              "target": 400,
+              "stock": 60
             },
             "resource.ferrite-ore": {
               "target": 300,
@@ -2634,6 +2634,19 @@
           "talkRadius": 110,
           "dialogue": "dialogue.zekk.arbiter",
           "appearsWith": "kepler.arbiter"
+        },
+        {
+          "id": "contact.kade-crown",
+          "name": "Captain Kade · the Crownbreaker",
+          "sprite": "hull.helix.leviathan",
+          "x": 1750,
+          "y": 700,
+          "heading": 4.0,
+          "collisionRadius": 50,
+          "talkRadius": 190,
+          "dialogue": "dialogue.kade.crownbreaker",
+          "appearsWith": "kepler.kade",
+          "leavesWith": "kade.crown-gone"
         }
       ],
       "fixedAsteroids": [],

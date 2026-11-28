@@ -3,12 +3,16 @@
   "start": "stop",
   "repeat": "again",
   "entries": [
+    { "flag": "crown.by-ceasefire", "node": "closed" },
+    { "flag": "crown.secure", "node": "quiet" },
+    { "flag": "carry.manifests", "node": "evidence" },
+    { "flag": "kepler.kade", "node": "manifests" },
     { "flag": "varga.met", "node": "again" }
   ],
   "nodes": {
     "stop": {
       "speaker": "Inspector Ilse Varga",
-      "text": "Crossing Customs, Inspector Varga. Transponder: read. Credentials: Compact-filed, Ninth Hour, valid. Cargo: declared, I assume. Everyone assumes. The corridor runs east to the Gate and north-east to Ore Crown. Keep to the open water and my corvettes will wave.",
+      "text": "Crossing Customs, Inspector Varga. Transponder: read. Credentials: Compact-filed, Ninth Hour, valid. Cargo: declared, I assume. Everyone assumes. The corridor runs east to the Helix Gate approach and north-east to Ore Crown. Keep to the open water and my corvettes will wave.",
       "choices": [
         { "id": "rules", "text": "What do your corvettes check?", "next": "rules", "effects": [{ "type": "flag", "key": "varga.met" }] },
         { "id": "convoy", "text": "What happened to the convoy out there?", "next": "convoy", "effects": [{ "type": "flag", "key": "varga.met" }] },
@@ -27,17 +31,13 @@
     "duty": {
       "speaker": "Inspector Ilse Varga",
       "text": "Eight in the hundred at this post, two with a Helix trade permit. The Gate charges less, because the Gate has a marketing department. I have a stamp and a coffee machine, and only one of them works.",
-      "choices": [
-        { "id": "bye", "text": "Good luck with the coffee.", "next": null, "effects": [] }
-      ]
+      "choices": [{ "id": "bye", "text": "Good luck with the coffee.", "next": null, "effects": [] }]
     },
     "convoy": {
       "speaker": "Inspector Ilse Varga",
       "expression": "stern",
       "text": "Three ships, three years ago, cleared at this post and never cleared at the Gate. The lead hauler's vault is under a customs seal, mine, and the file is marked pending, also mine. Pending is not the same as forgotten. It is just quieter.",
-      "choices": [
-        { "id": "bye", "text": "I'll leave the seal alone.", "next": null, "effects": [] }
-      ]
+      "choices": [{ "id": "bye", "text": "I'll leave the seal alone.", "next": null, "effects": [] }]
     },
     "again": {
       "speaker": "Inspector Ilse Varga",
@@ -47,6 +47,45 @@
         { "id": "convoy", "text": "Any news on the convoy?", "next": "convoy", "effects": [] },
         { "id": "bye", "text": "Nothing to declare.", "next": null, "effects": [] }
       ]
+    },
+    "manifests": {
+      "speaker": "Inspector Ilse Varga",
+      "text": "Transponder: read. The Crown Watch channel says the Wake blames my convoy file for its bounty. My convoy file is pending, which means I have not finished it, which means nobody has brought me what is aboard the Honest Weight and the Quiet Tally. The Fair Measure is under my seal. The other two are not. That is a hint, captain.",
+      "choices": [
+        { "id": "enter", "text": "I have both manifests. Enter them as evidence.", "next": "enter", "effects": [], "requires": [{ "type": "flag", "key": "salvaged.landmark.honest-weight", "text": "Recover the Honest Weight's manifest first (south-east, by the Breakwater)" }, { "type": "flag", "key": "salvaged.landmark.quiet-tally", "text": "Recover the Quiet Tally's manifest first (south-east, by the Breakwater)" }, { "type": "standing", "faction": "faction.helix-consortium", "min": -59, "text": "Customs takes no evidence from a pilot Helix calls hostile: ask the Mutual arbiter at Ore Crown" }] },
+        { "id": "why", "text": "Why haven't you recovered them yourself?", "next": "why", "effects": [] },
+        { "id": "bye", "text": "Understood.", "next": null, "effects": [] }
+      ]
+    },
+    "why": {
+      "speaker": "Inspector Ilse Varga",
+      "text": "Because the wrecks are in open water and my corvettes are on the corridor, and because nobody asked. Customs answers questions. It does not ask them. That is the job, and some days it is a bad job.",
+      "choices": [{ "id": "bye", "text": "Then I'm asking.", "next": null, "effects": [] }]
+    },
+    "enter": {
+      "speaker": "Inspector Ilse Varga",
+      "text": "Honest Weight, hauler: manifest intact. Quiet Tally, escort: log intact. Read together, they say the convoy took the Breakwater on a corridor directive from this post, because the corridor was closed that day for a Consortium transit. No raiders. Rock. The directive is mine; I signed it. I am entering both as evidence, under my seal, with my name on them.",
+      "choices": [{ "id": "seal", "text": "Seal them.", "next": "sealed", "effects": [{ "type": "flag", "key": "carry.manifests" }, { "type": "evasion", "run": "run.kepler.manifest-run", "action": "arm" }], "requires": [{ "type": "flag", "key": "salvaged.landmark.honest-weight", "text": "Recover the Honest Weight's manifest first (south-east, by the Breakwater)" }, { "type": "flag", "key": "salvaged.landmark.quiet-tally", "text": "Recover the Quiet Tally's manifest first (south-east, by the Breakwater)" }, { "type": "standing", "faction": "faction.helix-consortium", "min": -59, "text": "Customs takes no evidence from a pilot Helix calls hostile: ask the Mutual arbiter at Ore Crown" }] }]
+    },
+    "sealed": {
+      "speaker": "Inspector Ilse Varga",
+      "text": "Sealed. Now they have to reach Crown Watch, and the Wake's pickets sit on the Crown corridor with orders to stop anything bound for the Crown. Kade will not lift those orders on an open channel. Run the corridor from just east of this post to the Ore Crown Gate. My corvettes will look the other way. They are very good at it.",
+      "choices": [{ "id": "bye", "text": "Running it.", "next": null, "effects": [] }]
+    },
+    "evidence": {
+      "speaker": "Inspector Ilse Varga",
+      "text": "The manifests are sealed and in your hold. The corridor starts just east of this post. I am filing nothing until they reach Crown Watch, which is unusual for me. I find I do not mind.",
+      "choices": [{ "id": "bye", "text": "On my way.", "next": null, "effects": [] }]
+    },
+    "quiet": {
+      "speaker": "Inspector Ilse Varga",
+      "text": "Transponder: read. The Crownbreaker has left the commons and the corridor is quiet again, which on my forms is the best box there is. The convoy file stays pending. Pending is not the same as forgotten.",
+      "choices": [{ "id": "bye", "text": "Nothing to declare.", "next": null, "effects": [] }]
+    },
+    "closed": {
+      "speaker": "Inspector Ilse Varga",
+      "text": "Transponder: read. The convoy file is closed. Cause: rock, and a directive with my signature on it. I have amended the record and sent the Consortium a note about corridor closures. It is not a short note. Anything to declare?",
+      "choices": [{ "id": "bye", "text": "Nothing to declare.", "next": null, "effects": [] }]
     }
   }
 }

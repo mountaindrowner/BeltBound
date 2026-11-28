@@ -470,6 +470,187 @@
         { "type": "transmission", "dialogue": "dialogue.pip.licences" }
       ],
       "rewardText": "5,000 Cr, smelter and chemical licences, a Sifter salvager or two pulse lasers, and Kepler's credentials"
+    },
+    {
+      "id": "mission.ch4.ore-crown-dispute",
+      "chapter": 4,
+      "code": "4.1",
+      "title": "Ore Crown Dispute",
+      "giver": "Oriel Banda",
+      "summary": "The Belt Union and the Helix Consortium filed on Ore Crown a day apart, eleven years ago, and nobody has dug it since. Hear both claims, then win the deed your way: by working the rock, by Helix's price, by the standing you have earned, or by a Klykk arbiter's walk of the claim.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch3.broken-armada"], "flags": ["unlock.kepler"] },
+      "minutes": [30, 55],
+      "startEffects": [
+        { "type": "flag", "key": "kepler.ivo" },
+        { "type": "flag", "key": "kepler.claims-officer" },
+        { "type": "flag", "key": "kepler.rook" },
+        { "type": "flag", "key": "kepler.inspector" },
+        { "type": "flag", "key": "kepler.surveyor" },
+        { "type": "flag", "key": "kepler.arbiter" },
+        { "type": "transmission", "dialogue": "dialogue.ivo.kepler-call" }
+      ],
+      "stages": [
+        {
+          "id": "claims",
+          "text": "Hear both claims to Ore Crown",
+          "objectives": [
+            { "id": "meet-banda", "kind": "flag", "key": "crown.union-heard", "at": "contact.oriel-banda", "text": "Hear the Union's claim from Oriel Banda at Crown Watch, in Ore Crown" },
+            { "id": "meet-rook", "kind": "flag", "key": "crown.helix-heard", "at": "contact.sable-rook", "text": "Hear Director Rook's costed version at Helix Gate (or on her call)" }
+          ],
+          "effects": [{ "type": "flag", "key": "crown.routes" }]
+        },
+        {
+          "id": "deed",
+          "text": "Win the deed to Ore Crown",
+          "routes": [
+            { "id": "work", "text": "Work the rock", "effects": [{ "type": "reputation", "faction": "faction.belt-union", "amount": 10 }] },
+            { "id": "buy", "text": "Buy Helix's filing", "effects": [{ "type": "reputation", "faction": "faction.helix-consortium", "amount": 10 }, { "type": "flag", "key": "helix.permit" }, { "type": "transmission", "dialogue": "dialogue.banda.bought" }] },
+            { "id": "standing", "text": "Call in your standing", "effects": [] },
+            { "id": "arbiter", "text": "Have the Klykk arbiter walk it", "effects": [{ "type": "reputation", "faction": "faction.klykk-mutual", "amount": 5 }] }
+          ],
+          "objectives": [
+            { "id": "work-mine", "kind": "mine", "resource": "resource.nickel-ore", "units": 40, "route": "work", "text": "Mine 40 nickel ore (the Crown Shoulder, east of the rock, is richest)" },
+            { "id": "work-deliver", "kind": "flag", "key": "deed.by-work", "at": "contact.oriel-banda", "route": "work", "text": "Deliver 40 nickel to Oriel Banda: the first work logged on the Crown" },
+            { "id": "buy-filing", "kind": "flag", "key": "deed.by-purchase", "at": "contact.sable-rook", "route": "buy", "text": "Pay Director Rook 4,500 Cr for Helix's filing, at Helix Gate" },
+            { "id": "signed-over", "kind": "flag", "key": "deed.by-standing", "at": "contact.oriel-banda", "route": "standing", "text": "Trusted (25+) with the Union or Helix: ask Banda or Rook to sign over" },
+            { "id": "walk-union", "kind": "flag", "key": "scanned.landmark.union-stake", "route": "arbiter", "text": "Deep scan the Union filing beacon, north of the rock" },
+            { "id": "walk-helix", "kind": "flag", "key": "scanned.landmark.helix-stake", "route": "arbiter", "text": "Deep scan the Helix survey marker, north-east of the rock" },
+            { "id": "walk-camp", "kind": "salvage", "landmark": "landmark.surveyors-camp", "route": "arbiter", "text": "Recover the old survey camp's work log, west of the rock" },
+            { "id": "ruling", "kind": "flag", "key": "deed.by-arbitration", "at": "contact.arbiter-zekk", "route": "arbiter", "text": "Bring the count to Zekk-of-Nine and swear to the ruling" }
+          ],
+          "effects": [{ "type": "flag", "key": "crown.deed-won" }]
+        },
+        {
+          "id": "register",
+          "text": "Register the deed",
+          "objectives": [{ "id": "register", "kind": "flag", "key": "deed.registered", "at": "contact.oriel-banda", "text": "Register the deed with Oriel Banda at Crown Watch" }],
+          "effects": []
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 6000 },
+        { "type": "flag", "key": "deed.ore-crown" },
+        { "type": "claimSlots", "slots": 2 },
+        { "type": "transmission", "dialogue": "dialogue.pip.second-claim" }
+      ],
+      "rewardText": "6,000 Cr, the Ore Crown deed and a claim licence for two rocks (staking Ore Crown is up to you)"
+    },
+    {
+      "id": "mission.ch4.supply-line",
+      "chapter": 4,
+      "code": "4.2",
+      "title": "Supply Line",
+      "giver": "Ivo Serrat",
+      "summary": "Crown Watch keeps Kepler's independent miners in plate and fuel, and its shelves have been empty for three years. Take the Union's supply contract and land 100 alloy or ferrite plates there: by a trade dock route, by a fleet trade route, or by riding with the Union convoy and hauling the rest yourself.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch4.ore-crown-dispute"], "flags": [] },
+      "minutes": [30, 60],
+      "startEffects": [
+        { "type": "flag", "key": "licence.trade-dock" },
+        { "type": "flag", "key": "licence.fusion" },
+        { "type": "transmission", "dialogue": "dialogue.ivo.supply-call" }
+      ],
+      "stages": [
+        {
+          "id": "contract",
+          "text": "Take the supply contract",
+          "objectives": [{ "id": "contract", "kind": "flag", "key": "supply.contract", "at": "contact.ivo-crown", "text": "Meet Ivo Serrat at Ore Crown to take the Union supply contract" }],
+          "effects": [{ "type": "convoy", "convoy": "convoy.kepler.crown-supply", "action": "start" }]
+        },
+        {
+          "id": "supply",
+          "text": "Supply Crown Watch: 100 alloy or ferrite plates",
+          "routes": [
+            { "id": "dock", "text": "Run a trade dock route", "effects": [{ "type": "convoy", "convoy": "convoy.kepler.crown-supply", "action": "stop" }] },
+            { "id": "fleet", "text": "Run a fleet trade route", "effects": [{ "type": "convoy", "convoy": "convoy.kepler.crown-supply", "action": "stop" }] },
+            { "id": "convoy", "text": "Ride with the Union convoy", "effects": [] }
+          ],
+          "objectives": [
+            { "id": "dock-build", "kind": "build", "building": "building.logistics.trade-dock", "count": 1, "site": "site.kepler.ore-crown", "route": "dock", "text": "Build a trade dock on Ore Crown (stake the rock first)" },
+            { "id": "dock-sell", "kind": "sell", "resource": "resource.alloy-plates", "substitutes": ["resource.ferrite-plates"], "units": 100, "station": "station.kepler.crown-watch", "via": "dock", "route": "dock", "text": "Its shuttle sells 100 alloy or ferrite plates at Crown Watch" },
+            { "id": "fleet-job", "kind": "fleetJob", "order": "trade", "count": 1, "route": "fleet", "text": "Send a captained ship on a trade route from a Kepler station (Hangar)" },
+            { "id": "fleet-sell", "kind": "sell", "resource": "resource.alloy-plates", "substitutes": ["resource.ferrite-plates"], "units": 100, "station": "station.kepler.crown-watch", "via": "fleet", "route": "fleet", "text": "It sells 100 alloy or plates at Crown Watch (Helix alloy needs a permit)" },
+            { "id": "escort", "kind": "convoy", "convoy": "convoy.kepler.crown-supply", "outcome": "arrived", "minSurvivors": 2, "route": "convoy", "text": "Escort the Union convoy from Crossing Customs to the Ore Crown Gate" },
+            { "id": "haul", "kind": "sell", "resource": "resource.alloy-plates", "substitutes": ["resource.ferrite-plates"], "units": 40, "station": "station.kepler.crown-watch", "via": "hold", "route": "convoy", "text": "Sell the last 40 alloy or ferrite plates at Crown Watch yourself" }
+          ],
+          "effects": [
+            { "type": "flag", "key": "supply.delivered" },
+            { "type": "transmission", "dialogue": "dialogue.banda.supplied" }
+          ]
+        },
+        {
+          "id": "report",
+          "text": "Collect the contract fee",
+          "objectives": [{ "id": "report", "kind": "flag", "key": "supply.reported", "at": "contact.oriel-banda", "text": "Report to Oriel Banda at Crown Watch" }],
+          "effects": []
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 8000 },
+        { "type": "grantBuilding", "building": "building.logistics.trade-dock", "site": "site.kepler.ore-crown" },
+        { "type": "flag", "key": "licence.shield-array" }
+      ],
+      "rewardText": "8,000 Cr, a trade dock starter kit (your next dock is free; licence included) and the shield array plan"
+    },
+    {
+      "id": "mission.ch4.crownbreaker",
+      "chapter": 4,
+      "code": "4.3",
+      "title": "Crownbreaker",
+      "giver": "Captain Kade",
+      "summary": "Kade kept his word: you are the first to see the something bigger. The Crownbreaker, a Helix Leviathan rebuilt by the Red Wake, sits on the Crown commons and asks a toll on every ton. Fight it, hold your claim against its crews, or prove the Wake was framed for the lost convoy and talk it down.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch4.supply-line"], "flags": [] },
+      "minutes": [30, 60],
+      "startEffects": [
+        { "type": "flag", "key": "kepler.kade" },
+        { "type": "transmission", "dialogue": "dialogue.kade.crown-call" }
+      ],
+      "stages": [
+        {
+          "id": "answer",
+          "text": "Answer the Crownbreaker",
+          "routes": [
+            { "id": "fight", "text": "Fight the Crownbreaker", "effects": [{ "type": "defence", "defence": "defence.kepler.crown-claim", "action": "stop" }, { "type": "evasion", "run": "run.kepler.manifest-run", "action": "stop" }, { "type": "flag", "key": "crown.by-fight" }, { "type": "flag", "key": "kade.crown-gone" }, { "type": "transmission", "dialogue": "dialogue.kade.after-crownbreaker" }] },
+            { "id": "hold", "text": "Hold the Ore Crown claim", "effects": [{ "type": "standDown", "encounter": "encounter.crownbreaker" }, { "type": "evasion", "run": "run.kepler.manifest-run", "action": "stop" }, { "type": "flag", "key": "crown.by-hold" }, { "type": "flag", "key": "kade.crown-gone" }, { "type": "transmission", "dialogue": "dialogue.kade.claim-held" }] },
+            { "id": "ceasefire", "text": "Negotiate a ceasefire", "effects": [{ "type": "standDown", "encounter": "encounter.crownbreaker" }, { "type": "defence", "defence": "defence.kepler.crown-claim", "action": "stop" }, { "type": "flag", "key": "crown.by-ceasefire" }, { "type": "flag", "key": "kade.crown-gone" }, { "type": "transmission", "dialogue": "dialogue.kade.hearing" }] }
+          ],
+          "objectives": [
+            { "id": "refuse", "kind": "flag", "key": "kade.crown-fight", "at": "contact.kade-crown", "route": "fight", "text": "Refuse Kade's toll to his face, on the Crown commons" },
+            { "id": "crownbreaker", "kind": "encounter", "encounter": "encounter.crownbreaker", "outcome": "won", "route": "fight", "text": "Beat the Crownbreaker and its escorts on the Crown commons" },
+            { "id": "beacon", "kind": "flag", "key": "crown.beacon-lit", "at": "contact.oriel-banda", "route": "hold", "text": "Have Banda light your claim beacon (or dare Kade to send his crews)" },
+            { "id": "held", "kind": "defend", "defence": "defence.kepler.crown-claim", "outcome": "held", "route": "hold", "text": "Hold the Ore Crown claim beacon through three waves" },
+            { "id": "manifest-weight", "kind": "salvage", "landmark": "landmark.honest-weight", "route": "ceasefire", "text": "Recover the Honest Weight's manifest (Narrow Crossing, south-east)" },
+            { "id": "manifest-tally", "kind": "salvage", "landmark": "landmark.quiet-tally", "route": "ceasefire", "text": "Recover the Quiet Tally's manifest (Narrow Crossing, south-east)" },
+            { "id": "evidence", "kind": "flag", "key": "carry.manifests", "at": "contact.inspector-varga", "route": "ceasefire", "text": "Have the manifests entered as evidence: Inspector Varga (or Zekk-of-Nine)" },
+            { "id": "run", "kind": "evade", "run": "run.kepler.manifest-run", "outcome": "escaped", "route": "ceasefire", "text": "Run the manifests up the Crown corridor past Kade's pickets" }
+          ],
+          "effects": [
+            { "type": "flag", "key": "crown.secure" },
+            { "type": "transmission", "dialogue": "dialogue.mara.crownbreaker" }
+          ]
+        },
+        {
+          "id": "authorize",
+          "text": "Collect the shipyard project authorization",
+          "objectives": [{ "id": "authorize", "kind": "flag", "key": "shipyard.authorization", "at": "contact.ivo-crown", "text": "Collect the shipyard authorization from Ivo Serrat at Ore Crown" }],
+          "effects": []
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 10000 },
+        { "type": "flag", "key": "shipyard.authorization" },
+        { "type": "flag", "key": "unlock.pale" },
+        { "type": "claimSlots", "slots": 2 },
+        { "type": "flag", "key": "helix.permit" },
+        { "type": "transmission", "dialogue": "dialogue.rook.permit" },
+        { "type": "transmission", "dialogue": "dialogue.pip.chapter-four" }
+      ],
+      "rewardText": "10,000 Cr, a shipyard project authorization, a Helix permit for the larger hulls, and Pale's survey codes"
     }
   ]
 }

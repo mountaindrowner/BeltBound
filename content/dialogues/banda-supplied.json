@@ -1,0 +1,11 @@
+{
+  "id": "dialogue.banda.supplied",
+  "start": "call",
+  "nodes": {
+    "call": {
+      "speaker": "Oriel Banda",
+      "text": "Crown Watch. I have just counted a hundred units of alloy and plate onto shelves that have been empty for three years, and I counted them twice. Come in. The Union owes you a contract fee, and I owe you a face to say thank you to.",
+      "choices": [{ "id": "ok", "text": "On my way.", "next": null, "effects": [] }]
+    }
+  }
+}

@@ -193,6 +193,19 @@ export function startConvoy(content: Content, state: GameState, id: string, even
   return { ...state, scenarios: { ...state.scenarios, convoys: [...state.scenarios.convoys, formConvoy(def, state.tick)] } };
 }
 
+/**
+ * A convoy a mission still needs, sent again: after every freighter was lost, or after it arrived with fewer
+ * freighters than the objective asks for (the masterplan's "the campaign cannot fail"). Forms afresh at the start
+ * of its path; the best arrival so far is kept. Called by the mission step, never while the convoy is running.
+ */
+export function reformConvoy(content: Content, state: GameState, id: string, events: GameEvent[]): GameState {
+  if (state.scenarios.convoys.some((c) => c.id === id)) return state;
+  const { [scenarioFlag('arrived', id)]: _arrived, ...flags } = state.flags;
+  void _arrived;
+  events.push({ type: 'ScenarioStarted', kind: 'convoy', id });
+  return { ...state, flags, scenarios: { ...state.scenarios, convoys: [...state.scenarios.convoys, formConvoy(content.scenarios.convoys.get(id)!, state.tick)] } };
+}
+
 export function stopConvoy(state: GameState, id: string, events: GameEvent[]): GameState {
   if (!state.scenarios.convoys.some((c) => c.id === id)) return state;
   let s = withdrawGroup(state, groupKey('convoy', id), events);
