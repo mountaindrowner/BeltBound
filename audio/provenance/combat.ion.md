@@ -32,8 +32,8 @@ Take 1 of 2: brighter discharge (centroid 2.8 kHz against 1.8 kHz) to stay disti
 
 ## Cleaning
 
-- Trimmed to auto–0.34 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.14 s fade-out, 30 Hz high-pass, downmixed to mono, peak-normalised to −1 dBFS (-4 dB); mono MP3 96 kbps.
-- Measured (clean index): 0.341 s, 5015 bytes, peak -2.16 dBFS, RMS -13.52 dBFS, None LUFS, true peak -2.15 dBTP; sha256 `7e9f82bafdae90fe7376ecd826a0dd533c623021088da180f0b657d62616e470`.
+- Trimmed to auto–0.34 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.14 s fade-out, a 10 ms silent lead-in (keeps the onset whole in browser MP3 decoders), 30 Hz high-pass, downmixed to mono, peak-normalised to −1.5 dBFS (-4 dB); mono MP3 96 kbps.
+- Measured (clean index): 0.35 s, 5015 bytes, peak -2.13 dBFS, RMS -13.67 dBFS, None LUFS, true peak -2.13 dBTP; sha256 `4fdb9cf9ffa2dd0f94419c5639f4720af1d797dade12b362f15c971e64889746`.
 
 ## Review
 

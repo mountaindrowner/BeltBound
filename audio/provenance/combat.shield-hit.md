@@ -32,8 +32,8 @@ Take 1 of 2: decays to silence by 0.5 s; take 2 swelled in late.
 
 ## Cleaning
 
-- Trimmed to auto–0.36 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.14 s fade-out, 30 Hz high-pass, downmixed to mono, peak-normalised to −1 dBFS (-3.61 dB); mono MP3 96 kbps.
-- Measured (clean index): 0.36 s, 5015 bytes, peak -1.5 dBFS, RMS -16.18 dBFS, None LUFS, true peak -0.67 dBTP; sha256 `7f59cefea797765cd22129a9116d6cb339fd11c4f916ff4780f16696dffe5336`.
+- Trimmed to auto–0.36 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.14 s fade-out, a 10 ms silent lead-in (keeps the onset whole in browser MP3 decoders), 30 Hz high-pass, downmixed to mono, peak-normalised to −1.5 dBFS (-3.61 dB); mono MP3 96 kbps.
+- Measured (clean index): 0.37 s, 5329 bytes, peak -1.02 dBFS, RMS -16.21 dBFS, None LUFS, true peak -0.16 dBTP; sha256 `ef166cb16fe79521b4eb3fb214e242762a710b5f048e50d760190e9db87e6c2e`.
 
 ## Review
 

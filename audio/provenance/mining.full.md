@@ -27,8 +27,8 @@ The only take: two tones over a thunk, 0.1-0.8 s.
 
 ## Cleaning
 
-- Trimmed to 0.08–0.95 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.15 s fade-out, 30 Hz high-pass, downmixed to mono, peak-normalised to −1 dBFS (-1.89 dB); mono MP3 96 kbps.
-- Measured (clean index): 0.87 s, 11284 bytes, peak -1.85 dBFS, RMS -13.84 dBFS, -11.66 LUFS, true peak -1.83 dBTP; sha256 `844060770b14dee42e2a0b2c37c22d77d9de4841df97ac550189fd1250a92c86`.
+- Trimmed to 0.08–0.95 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.15 s fade-out, a 10 ms silent lead-in (keeps the onset whole in browser MP3 decoders), 30 Hz high-pass, downmixed to mono, peak-normalised to −1.5 dBFS (-1.89 dB); mono MP3 96 kbps.
+- Measured (clean index): 0.88 s, 11284 bytes, peak -1.83 dBFS, RMS -13.87 dBFS, -11.4 LUFS, true peak -1.73 dBTP; sha256 `f3df06fcc55941ea8cb8eb06c2435cc7b321d1908303825e8144535a8048157f`.
 
 ## Review
 

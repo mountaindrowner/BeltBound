@@ -37,8 +37,8 @@ Take 2: a buzz with two pulses in its first 0.25 s, cut there. Take 1 was a flat
 
 ## Cleaning
 
-- Trimmed to auto–0.26 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.08 s fade-out, 30 Hz high-pass, downmixed to mono, peak-normalised to −1 dBFS (-2.68 dB); mono MP3 96 kbps.
-- Measured (clean index): 0.26 s, 3761 bytes, peak -1.95 dBFS, RMS -11.06 dBFS, None LUFS, true peak -1.94 dBTP; sha256 `1700d5915d157585e626ea889ee2de5d39900ab513bf9eec06e3e345ae4ab18f`.
+- Trimmed to auto–0.26 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.08 s fade-out, a 10 ms silent lead-in (keeps the onset whole in browser MP3 decoders), 30 Hz high-pass, downmixed to mono, peak-normalised to −1.5 dBFS (-2.68 dB); mono MP3 96 kbps.
+- Measured (clean index): 0.27 s, 4075 bytes, peak -1.97 dBFS, RMS -11.23 dBFS, None LUFS, true peak -1.97 dBTP; sha256 `30fb8fda39f00666fe242c819cd9fb59edabe1ef3d44871db8ad35fbe41b5f3c`.
 
 ## Review
 

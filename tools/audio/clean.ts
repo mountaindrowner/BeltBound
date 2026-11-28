@@ -12,7 +12,7 @@
  * - music: the loop body at the returned loop points plus 0.5 s of the take's own (periodic) audio on
  *   either side, so a decoder that adds or trims a few milliseconds still loops cleanly; 30 Hz high-pass;
  *   one gain to -16 LUFS integrated, lowered if the true peak would pass -1.5 dBTP; stereo MP3 96 kbps.
- * - effects: trimmed, faded, 30 Hz high-pass, peak-normalised to -1.5 dBFS (MP3 encoding can overshoot by a few tenths), mono MP3 96 kbps. The in-game
+ * - effects: trimmed, faded, a 10 ms silent lead-in, 30 Hz high-pass, peak-normalised to -1.5 dBFS (MP3 encoding can overshoot by a few tenths), mono MP3 96 kbps. The in-game
  *   level is the cue's sample gain in content/audio.json, not the file.
  * - effect loops: a steady stretch made periodic with an equal-power crossfade, padded the same way.
  */
@@ -178,7 +178,11 @@ function cleanEffect(r: EffectRecipe): CleanEntry {
   fadeEnds(pcm, 0.002, r.fadeOut ?? Math.max(0.01, Math.min(0.08, seconds * 0.2)));
   const gainDb = -1.5 - dB(peak(pcm));
   scale(pcm, 10 ** (gainDb / 20));
-  encode(pcm, 1, join(CLEAN, `${r.id}.mp3`), 96);
+  // 10 ms of silence first: Chromium's MP3 decoder loses part of a transient in the file's first milliseconds
+  // (a click at the very start rendered 7.7 dB low in the browser check); the lead-in keeps the onset whole.
+  const lead = new Float32Array(Math.round(0.01 * RATE) + pcm.length);
+  lead.set(pcm, Math.round(0.01 * RATE));
+  encode(lead, 1, join(CLEAN, `${r.id}.mp3`), 96);
   return measure(r.id, 'effect', r.raw, 1, gainDb);
 }
 

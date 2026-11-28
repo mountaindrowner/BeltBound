@@ -27,7 +27,7 @@ Picked by measurement only (see the batch record for the method).
 
 ## Cleaning
 
-- Steady stretch 0.3–2.5 s of the raw take, made periodic with a 0.3 s equal-power crossfade, padded 0.25 s each side with its own loop; 30 Hz high-pass; peak-normalised to −1 dBFS (-0.11 dB); mono MP3 96 kbps.
+- Steady stretch 0.3–2.5 s of the raw take, made periodic with a 0.3 s equal-power crossfade, padded 0.25 s each side with its own loop; 30 Hz high-pass; peak-normalised to −1.5 dBFS (-0.11 dB); mono MP3 96 kbps.
 - Measured (clean index): 2.7 s, 33227 bytes, peak -2.41 dBFS, RMS -18.02 dBFS, -15.68 LUFS, true peak -2.07 dBTP, loop 0.25–2.45 s, seam correlation 0.9504, jump 0.02× a typical step; sha256 `b6535b86277980ade87016e7f38a1e2e97d20c994269ccb1c6bc796d95102498`.
 
 ## Review

@@ -27,8 +27,8 @@ Picked by measurement only (see the batch record for the method).
 
 ## Cleaning
 
-- Trimmed to auto–1.55 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.5 s fade-out, 30 Hz high-pass, downmixed to mono, peak-normalised to −1 dBFS (-3.32 dB); mono MP3 96 kbps.
-- Measured (clean index): 1.55 s, 19435 bytes, peak -1.9 dBFS, RMS -14.7 dBFS, -15.11 LUFS, true peak -1.89 dBTP; sha256 `4fb7fefa13fe2a5d32b1c548b17afa8d73275fac22b80f0210432c0e32f673a6`.
+- Trimmed to auto–1.55 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.5 s fade-out, a 10 ms silent lead-in (keeps the onset whole in browser MP3 decoders), 30 Hz high-pass, downmixed to mono, peak-normalised to −1.5 dBFS (-3.32 dB); mono MP3 96 kbps.
+- Measured (clean index): 1.56 s, 19435 bytes, peak -1.97 dBFS, RMS -14.72 dBFS, -15.08 LUFS, true peak -1.96 dBTP; sha256 `50681a103db3600ffa3559d41277709689548d4bc2311d0a4dc8bc5150406250`.
 
 ## Review
 

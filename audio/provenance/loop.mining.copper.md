@@ -27,7 +27,7 @@ The only take ramps up over its first second and fades out after 2.6 s; the loop
 
 ## Cleaning
 
-- Steady stretch 1.0–2.3 s of the raw take, made periodic with a 0.25 s equal-power crossfade, padded 0.25 s each side with its own loop; 30 Hz high-pass; peak-normalised to −1 dBFS (-4.13 dB); mono MP3 96 kbps.
+- Steady stretch 1.0–2.3 s of the raw take, made periodic with a 0.25 s equal-power crossfade, padded 0.25 s each side with its own loop; 30 Hz high-pass; peak-normalised to −1.5 dBFS (-4.13 dB); mono MP3 96 kbps.
 - Measured (clean index): 1.8 s, 22256 bytes, peak -1.53 dBFS, RMS -14 dBFS, -10.72 LUFS, true peak -1.54 dBTP, loop 0.25–1.55 s, seam correlation 0.9572, jump 2.88× a typical step; sha256 `4c9e84c87ec96eae69b559beea3ba8982bc4c794a32bbaef9cc0a4bd661ab29d`.
 
 ## Review

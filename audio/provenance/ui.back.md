@@ -37,8 +37,8 @@ Take 3 (a re-prompt): takes 1 and 2 were sustained low buzzes filling the whole 
 
 ## Cleaning
 
-- Trimmed to auto–0.3 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.1 s fade-out, 30 Hz high-pass, downmixed to mono, peak-normalised to −1 dBFS (9.03 dB); mono MP3 96 kbps.
-- Measured (clean index): 0.3 s, 4388 bytes, peak -1.95 dBFS, RMS -14.66 dBFS, None LUFS, true peak -1.95 dBTP; sha256 `45db7168b4ad1f8983d8864986211fb83b8c4a1e02b6f21f9a6f3eb22fd55689`.
+- Trimmed to auto–0.3 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.1 s fade-out, a 10 ms silent lead-in (keeps the onset whole in browser MP3 decoders), 30 Hz high-pass, downmixed to mono, peak-normalised to −1.5 dBFS (9.03 dB); mono MP3 96 kbps.
+- Measured (clean index): 0.31 s, 4388 bytes, peak -1.95 dBFS, RMS -14.8 dBFS, None LUFS, true peak -1.95 dBTP; sha256 `c13ca4392e2ec062132ab77ee3f57b7071dd51c2f72861e8f384bf25875f1bfd`.
 
 ## Review
 

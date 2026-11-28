@@ -32,8 +32,8 @@ Take 1 of 2: two tones with a short gap (0.33 s), cut before its tail; take 2 sw
 
 ## Cleaning
 
-- Trimmed to auto–0.34 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.04 s fade-out, 30 Hz high-pass, downmixed to mono, peak-normalised to −1 dBFS (-1.84 dB); mono MP3 96 kbps.
-- Measured (clean index): 0.341 s, 5015 bytes, peak -1.94 dBFS, RMS -8.37 dBFS, None LUFS, true peak -1.94 dBTP; sha256 `4033af7a9bc7f103bbd5202c841f4ba37e4ed2057d03cd10ef5a3034de025d5b`.
+- Trimmed to auto–0.34 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.04 s fade-out, a 10 ms silent lead-in (keeps the onset whole in browser MP3 decoders), 30 Hz high-pass, downmixed to mono, peak-normalised to −1.5 dBFS (-1.84 dB); mono MP3 96 kbps.
+- Measured (clean index): 0.35 s, 5015 bytes, peak -1.95 dBFS, RMS -8.48 dBFS, None LUFS, true peak -1.95 dBTP; sha256 `72c2a33a1886da9b2c31555f22a9d20ea8553095357f3c19f5046f571752efd0`.
 
 ## Review
 

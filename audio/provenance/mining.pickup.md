@@ -32,8 +32,8 @@ Take 2 of 2: separate clinks in 0.3 s; take 1 had a longer rattling tail.
 
 ## Cleaning
 
-- Trimmed to auto–0.32 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.06 s fade-out, 30 Hz high-pass, downmixed to mono, peak-normalised to −1 dBFS (1.2 dB); mono MP3 96 kbps.
-- Measured (clean index): 0.299 s, 4388 bytes, peak -2.5 dBFS, RMS -22.44 dBFS, None LUFS, true peak -1.96 dBTP; sha256 `2fb4bb3364a4b15afe3b10c01c56f1be645387c7722e4e5aab6228723eceb5d5`.
+- Trimmed to auto–0.32 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.06 s fade-out, a 10 ms silent lead-in (keeps the onset whole in browser MP3 decoders), 30 Hz high-pass, downmixed to mono, peak-normalised to −1.5 dBFS (1.2 dB); mono MP3 96 kbps.
+- Measured (clean index): 0.309 s, 4388 bytes, peak -1.99 dBFS, RMS -22.42 dBFS, None LUFS, true peak -1.69 dBTP; sha256 `f43ce7addda351e92acbdcb4a551bb218a12d1080a85f692be97488ebabf131b`.
 
 ## Review
 

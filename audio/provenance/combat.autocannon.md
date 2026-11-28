@@ -42,8 +42,8 @@ Take 4: the first two 0.5 s requests came back silent (not charged); at 1.0 s ta
 
 ## Cleaning
 
-- Trimmed to 0.02–0.18 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.08 s fade-out, 30 Hz high-pass, downmixed to mono, peak-normalised to −1 dBFS (-4.51 dB); mono MP3 96 kbps.
-- Measured (clean index): 0.16 s, 2821 bytes, peak -1.6 dBFS, RMS -13.54 dBFS, None LUFS, true peak -1.6 dBTP; sha256 `85e52aa90f2bacf5d4e55776b5f334d5dbf4073bfd4fc45aebea06e11752bc15`.
+- Trimmed to 0.02–0.18 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.08 s fade-out, a 10 ms silent lead-in (keeps the onset whole in browser MP3 decoders), 30 Hz high-pass, downmixed to mono, peak-normalised to −1.5 dBFS (-4.51 dB); mono MP3 96 kbps.
+- Measured (clean index): 0.17 s, 2821 bytes, peak -1.91 dBFS, RMS -13.79 dBFS, None LUFS, true peak -1.8 dBTP; sha256 `8ef0a7dd79d1b53eb5a710db8e71ca5dbf7bfedbf5123197c1c2a7b61dcb3141`.
 
 ## Review
 

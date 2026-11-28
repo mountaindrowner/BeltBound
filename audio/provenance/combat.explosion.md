@@ -32,8 +32,8 @@ Take 1 of 2: a sharp blast at the start then a debris tail (take 2 was flat nois
 
 ## Cleaning
 
-- Trimmed to auto–1.6 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.6 s fade-out, 30 Hz high-pass, downmixed to mono, peak-normalised to −1 dBFS (-3.95 dB); mono MP3 96 kbps.
-- Measured (clean index): 1.6 s, 20062 bytes, peak -1.99 dBFS, RMS -16.39 dBFS, -18.54 LUFS, true peak -1.94 dBTP; sha256 `a66ccf51b44d09742f4c3669fdc97a5c09b033515c68ee66828fca928b9546ff`.
+- Trimmed to auto–1.6 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.6 s fade-out, a 10 ms silent lead-in (keeps the onset whole in browser MP3 decoders), 30 Hz high-pass, downmixed to mono, peak-normalised to −1.5 dBFS (-3.95 dB); mono MP3 96 kbps.
+- Measured (clean index): 1.61 s, 20062 bytes, peak -2.05 dBFS, RMS -16.39 dBFS, -18.46 LUFS, true peak -2.02 dBTP; sha256 `28b17231792f9e1be9145afef488a5e64bbe36f7964bb66865fe9a65912a4c32`.
 
 ## Review
 

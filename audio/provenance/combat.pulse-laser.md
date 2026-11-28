@@ -32,8 +32,8 @@ Take 2 of 2: a falling zap visible in the spectrogram; take 1 was a flat buzz. C
 
 ## Cleaning
 
-- Trimmed to auto–0.24 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.1 s fade-out, 30 Hz high-pass, downmixed to mono, peak-normalised to −1 dBFS (-4.49 dB); mono MP3 96 kbps.
-- Measured (clean index): 0.24 s, 3761 bytes, peak -2.76 dBFS, RMS -14.84 dBFS, None LUFS, true peak -2.7 dBTP; sha256 `3164476ebe7624b839ecb111a9a6f1b07a873de83d8592d1ad8886f35953f1ab`.
+- Trimmed to auto–0.24 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.1 s fade-out, a 10 ms silent lead-in (keeps the onset whole in browser MP3 decoders), 30 Hz high-pass, downmixed to mono, peak-normalised to −1.5 dBFS (-4.49 dB); mono MP3 96 kbps.
+- Measured (clean index): 0.25 s, 3761 bytes, peak -1.94 dBFS, RMS -15.04 dBFS, None LUFS, true peak -1.86 dBTP; sha256 `6bdf24090d673ce11bbbd71088e89f344d47d5fe6cf69921f9275415076e452e`.
 
 ## Review
 

@@ -32,8 +32,8 @@ Take 1 of 2: a bright sparkle that decays; cut at 0.38 s to stay under the UI li
 
 ## Cleaning
 
-- Trimmed to auto–0.38 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.12 s fade-out, 30 Hz high-pass, downmixed to mono, peak-normalised to −1 dBFS (3.29 dB); mono MP3 96 kbps.
-- Measured (clean index): 0.38 s, 5329 bytes, peak -1.39 dBFS, RMS -16.74 dBFS, None LUFS, true peak -1.25 dBTP; sha256 `fd1caba05bc53a6d137677c95be97450d96ff6585f8262a2d936fcdd04cadfb7`.
+- Trimmed to auto–0.38 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.12 s fade-out, a 10 ms silent lead-in (keeps the onset whole in browser MP3 decoders), 30 Hz high-pass, downmixed to mono, peak-normalised to −1.5 dBFS (3.29 dB); mono MP3 96 kbps.
+- Measured (clean index): 0.39 s, 5329 bytes, peak -1.78 dBFS, RMS -16.88 dBFS, None LUFS, true peak -1.6 dBTP; sha256 `c6e1fa72971d09b3236f5416b3392da0ef6a854724bab45860b7dab043d729f5`.
 
 ## Review
 

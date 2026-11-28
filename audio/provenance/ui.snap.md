@@ -32,8 +32,8 @@ Take 1 of 2: two sharp transients 0.1 s apart (a snap and its catch), quiet tail
 
 ## Cleaning
 
-- Trimmed to auto–0.3 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.08 s fade-out, 30 Hz high-pass, downmixed to mono, peak-normalised to −1 dBFS (-4.45 dB); mono MP3 96 kbps.
-- Measured (clean index): 0.289 s, 4388 bytes, peak -1.5 dBFS, RMS -26.56 dBFS, None LUFS, true peak -1.44 dBTP; sha256 `624170b8d47c262b66c047d34f91db38aa1dbe6322cdf88f1f3cae6fdcd9c60c`.
+- Trimmed to auto–0.3 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.08 s fade-out, a 10 ms silent lead-in (keeps the onset whole in browser MP3 decoders), 30 Hz high-pass, downmixed to mono, peak-normalised to −1.5 dBFS (-4.45 dB); mono MP3 96 kbps.
+- Measured (clean index): 0.299 s, 4388 bytes, peak -1.13 dBFS, RMS -26.74 dBFS, None LUFS, true peak -1.08 dBTP; sha256 `499e81b7a94dde4ae0ebdb273fcea01bacb5f7c6455b865d637fd53ff38c8712`.
 
 ## Review
 

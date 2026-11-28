@@ -32,8 +32,8 @@ Take 2 of 2: the tone changes shape after 0.15 s (take 1 was one flat tone).
 
 ## Cleaning
 
-- Trimmed to 0.08–0.7 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.12 s fade-out, 30 Hz high-pass, downmixed to mono, peak-normalised to −1 dBFS (-3.19 dB); mono MP3 96 kbps.
-- Measured (clean index): 0.62 s, 8150 bytes, peak -1.82 dBFS, RMS -11.83 dBFS, -9.34 LUFS, true peak -1.81 dBTP; sha256 `e8e68b23e60f98ae0f2ecf075327870ec65e120710cacbac3a379dad0a812f78`.
+- Trimmed to 0.08–0.7 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.12 s fade-out, a 10 ms silent lead-in (keeps the onset whole in browser MP3 decoders), 30 Hz high-pass, downmixed to mono, peak-normalised to −1.5 dBFS (-3.19 dB); mono MP3 96 kbps.
+- Measured (clean index): 0.63 s, 8463 bytes, peak -1.91 dBFS, RMS -11.91 dBFS, -9.38 LUFS, true peak -1.71 dBTP; sha256 `13f37fdd744f89b9ac5616f478c58cc85a31d6b1215d73fa32bd98cb04418407`.
 
 ## Review
 

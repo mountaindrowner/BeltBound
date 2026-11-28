@@ -32,8 +32,8 @@ Take 1 of 2: a single clean transient about 0.1 s long (take 2 was thinner, 0.04
 
 ## Cleaning
 
-- Trimmed to auto–auto s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, default s fade-out, 30 Hz high-pass, downmixed to mono, peak-normalised to −1 dBFS (-2.43 dB); mono MP3 96 kbps.
-- Measured (clean index): 0.106 s, 2194 bytes, peak -1.6 dBFS, RMS -20.53 dBFS, None LUFS, true peak -1.14 dBTP; sha256 `672e0e98ee731035b3aba07abbca4bc7714f8a763fc5dc7ccecd78e302b15d2d`.
+- Trimmed to auto–auto s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, default s fade-out, a 10 ms silent lead-in (keeps the onset whole in browser MP3 decoders), 30 Hz high-pass, downmixed to mono, peak-normalised to −1.5 dBFS (-2.43 dB); mono MP3 96 kbps.
+- Measured (clean index): 0.115 s, 2194 bytes, peak -3.07 dBFS, RMS -21.04 dBFS, None LUFS, true peak -2.75 dBTP; sha256 `5b7b0875c7a780a74be6aa66867ee3f87947623731091597ec91dc36f981ad2a`.
 
 ## Review
 

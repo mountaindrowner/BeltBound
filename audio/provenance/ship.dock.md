@@ -32,8 +32,8 @@ Take 1 of 2: a clean clunk at 0.08 s after silence (take 2 had noise before the 
 
 ## Cleaning
 
-- Trimmed to 0.07–1.3 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.3 s fade-out, 30 Hz high-pass, downmixed to mono, peak-normalised to −1 dBFS (-3.26 dB); mono MP3 96 kbps.
-- Measured (clean index): 1.23 s, 15673 bytes, peak -1.86 dBFS, RMS -16.1 dBFS, -17.61 LUFS, true peak -1.8 dBTP; sha256 `e7d63e4ac3ac0c9d5345b69f360e8511c7ebc559bf642ab6f6974ec42c4f88c6`.
+- Trimmed to 0.07–1.3 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.3 s fade-out, a 10 ms silent lead-in (keeps the onset whole in browser MP3 decoders), 30 Hz high-pass, downmixed to mono, peak-normalised to −1.5 dBFS (-3.26 dB); mono MP3 96 kbps.
+- Measured (clean index): 1.24 s, 15673 bytes, peak -1.68 dBFS, RMS -16.13 dBFS, -17.48 LUFS, true peak -1.67 dBTP; sha256 `13167a17e8660cf5bd4d43dbbaf83eb60b7e90480df867cb98ffde906c8dc5ca`.
 
 ## Review
 

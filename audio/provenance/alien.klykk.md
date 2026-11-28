@@ -27,8 +27,8 @@ The only take: rhythmic clicks (alternating -10 and -35 dB in 20 ms frames), no 
 
 ## Cleaning
 
-- Trimmed to auto–0.84 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.1 s fade-out, 30 Hz high-pass, downmixed to mono, peak-normalised to −1 dBFS (-4.51 dB); mono MP3 96 kbps.
-- Measured (clean index): 0.836 s, 10658 bytes, peak -1.54 dBFS, RMS -20.34 dBFS, -17.15 LUFS, true peak -1.55 dBTP; sha256 `3fe71c2d3e138630d1813efa5de55ef1d0d7aa5017b4ea855b1a6e9a14f2948c`.
+- Trimmed to auto–0.84 s of the raw take (auto: from just before the first sample within 45 dB of the peak to the last within 50 dB), 2 ms fade-in, 0.1 s fade-out, a 10 ms silent lead-in (keeps the onset whole in browser MP3 decoders), 30 Hz high-pass, downmixed to mono, peak-normalised to −1.5 dBFS (-4.51 dB); mono MP3 96 kbps.
+- Measured (clean index): 0.846 s, 10971 bytes, peak -1.26 dBFS, RMS -20.43 dBFS, -17.12 LUFS, true peak -1.09 dBTP; sha256 `1304e6a2b7e1316c2de78c230d3a35bc3c82dfe7abc3b1aac54f5e70fc62caa5`.
 
 ## Review
 
