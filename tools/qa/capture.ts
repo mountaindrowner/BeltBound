@@ -777,11 +777,33 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
       await page.waitForSelector('#panel', { state: 'hidden' });
       log.push(`chapter 2.2: used the repair kit before ${objective} (hull ${Math.ceil(here.combat.hull / 1000)})`);
     }
-    const shield = (await state()).combat.shield;
+    // Watch the shield from the frame the ship crosses into the vent: a shield still recharging from an earlier
+    // hit (a raider on the way) climbs during the approach, so the reading before the flight is no baseline.
+    const heat = ember.hazards.find((hz) => hz.id === vent)!;
+    await page.evaluate(([vx, vy, vr]) => {
+      type S = { combat: { shield: number }; ship: { x: number; y: number } };
+      const w = { entry: -1, min: Number.POSITIVE_INFINITY, stop: false };
+      (window as unknown as { beltbornRim: typeof w }).beltbornRim = w;
+      const frame = (): void => {
+        if (w.stop) return;
+        const st = (window as unknown as { beltbornState: () => S }).beltbornState();
+        if (Math.hypot(st.ship.x - vx, st.ship.y - vy) <= vr) {
+          if (w.entry < 0) w.entry = st.combat.shield;
+          w.min = Math.min(w.min, st.combat.shield);
+        }
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }, [heat.x, heat.y, heat.radius] as const);
     await player.flyTo(x, y, 8);
     await page.waitForFunction(([m, o]) => ((window as unknown as { beltbornState: () => { missions: { active: Record<string, { done: string[]; stage: number }> } } }).beltbornState().missions.active[m as string]?.done.includes(o as string) ?? false) || ((window as unknown as { beltbornState: () => { missions: { active: Record<string, { stage: number }> } } }).beltbornState().missions.active[m as string]?.stage ?? 0) >= 3, [EMBER, objective] as const, { timeout: 4000 }).catch(() => undefined);
-    const burned = await state();
-    check(burned.combat.shield < shield, `the ${vent} rim should burn while it is charted (shield ${shield} → ${burned.combat.shield})`);
+    await page.waitForTimeout(250);
+    const rim = await page.evaluate(() => {
+      const w = (window as unknown as { beltbornRim: { entry: number; min: number; stop: boolean } }).beltbornRim;
+      w.stop = true;
+      return { entry: w.entry, min: w.min };
+    });
+    check(rim.entry >= 0 && rim.min < rim.entry, `the ${vent} rim should burn while it is charted (shield on entering the heat ${rim.entry} → lowest inside ${rim.min})`);
     await player.shot(shot);
     await player.travel([approach.at(-1)!], 30);
   }
