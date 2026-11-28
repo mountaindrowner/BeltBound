@@ -10,7 +10,7 @@
     "hail": {
       "speaker": "Captain Kade",
       "expression": "pleased",
-      "text": "Contractor. Welcome aboard the Crownbreaker, figuratively; literally would be expensive. Twenty years I flew the Breaker, and then I met you. So I bought something bigger. The toll is a tenth of every ton that leaves Ore Crown, yours included, paid to the Wake. You own something now. Owners pay.",
+      "text": "Contractor. Welcome aboard the Crownbreaker, figuratively; literally would be expensive. Twenty years the Breaker kept the Drift honest, and she never once frightened an owner. So I bought something bigger. The toll is a tenth of every ton that leaves Ore Crown, yours included, paid to the Wake. You own something now. Owners pay.",
       "choices": [
         { "id": "ship", "text": "Where does a raider get a Leviathan?", "next": "ship", "effects": [{ "type": "flag", "key": "kade.crown-met" }] },
         { "id": "toll", "text": "And if I don't pay?", "next": "toll", "effects": [{ "type": "flag", "key": "kade.crown-met" }] },

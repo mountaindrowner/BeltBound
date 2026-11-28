@@ -701,7 +701,7 @@ describe('chapter 4.3, Crownbreaker', () => {
         const back = decodeSave(encodeSave(x, 9, 1_800_000_000_000), content);
         if (!back.ok) throw new Error(back.detail);
         expect(back.value.state).toEqual(x);
-        expect(selectHud(content, x).objective).toMatch(/^RUN the manifest run: East corridor \(2\/4\) · \d+ away · LOCK \d+%$/);
+        expect(selectHud(content, x).objective).toMatch(/^RUN the Crown corridor: East corridor \(2\/4\) · \d+ away · LOCK \d+%$/);
         saved = true;
       }
       return events.some((e) => e.type === 'MissionRouteTaken');
