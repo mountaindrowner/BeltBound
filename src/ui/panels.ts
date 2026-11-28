@@ -692,6 +692,7 @@ export class Panels {
       if (b.routes.length > 0) {
         // A trade dock: its one standing order, picked from what this colony holds, makes or needs.
         const offers = h('div', { class: 'offers', 'data-routes': b.id });
+        if (b.routeNote !== null) offers.append(h('p', { class: 'note' }, b.routeNote));
         for (const r of b.routes) {
           offers.append(
             h(

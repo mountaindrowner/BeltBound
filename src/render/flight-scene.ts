@@ -629,7 +629,7 @@ export class FlightScene extends Phaser.Scene {
       const cover = shieldCover(game.content, state, state.ship.x, state.ship.y);
       if (cover !== null) g.lineStyle(1, 0x8fd3f0, 0.25 + (this.frameCount % 120 < 60 ? 0.1 : 0)).strokeCircle(Math.round(cover.x), Math.round(cover.y), Math.round(cover.radius));
     }
-    // Turret tracers: a short bright stroke toward the raider, two ticks in three (the same rule the combat step fires by).
+    // Turret tracers: the guns hit every tick (turretShots, the same rule the combat step uses); the bursts are drawn two ticks in three.
     for (const shot of turretShots(game.content, state, state.encounter.enemy)) {
       const enemy = state.encounter.enemy!;
       const d = Math.hypot(enemy.x - shot.x, enemy.y - shot.y) || 1;
@@ -639,7 +639,9 @@ export class FlightScene extends Phaser.Scene {
       if (phase === 2) continue;
       const from = 6 + phase * Math.min(40, d / 3);
       const to = Math.min(d, from + 18);
-      g.lineStyle(1, 0xffe1a0, 1).lineBetween(Math.round(shot.x + ux * from), Math.round(shot.y + uy * from), Math.round(shot.x + ux * to), Math.round(shot.y + uy * to));
+      g.lineStyle(2, 0xffe1a0, 1).lineBetween(Math.round(shot.x + ux * from), Math.round(shot.y + uy * from), Math.round(shot.x + ux * to), Math.round(shot.y + uy * to));
+      // Muzzle flash at the barrels on the first tick of each burst.
+      if (phase === 0) g.fillStyle(0xfff6d8, 1).fillRect(Math.round(shot.x + ux * 5) - 1, Math.round(shot.y + uy * 5) - 1, 3, 3);
     }
 
     const target = selectTarget(game.content, state);

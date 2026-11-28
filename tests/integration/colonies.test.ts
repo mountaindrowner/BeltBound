@@ -441,7 +441,7 @@ describe('trade dock', () => {
     expect(colony(after).storage[FUEL]).toBe(12);
     expect(after.credits).toBe(s.credits - quote.total);
     expect(events.filter((e) => e.type === 'DockTraded')).toEqual([{ type: 'DockTraded', site: HOME, building: dockId(s), kind: 'buy', station: DOCK_NINE, resource: FUEL, units: 12, credits: quote.total }]);
-    expect(selectColony(content, after)!.buildings.find((b) => b.name === 'Trade dock')!.status).toBe('Stocked: 12/12 fuel cell');
+    expect(selectColony(content, after)!.buildings.find((b) => b.name === 'Trade dock')!.status).toBe('Stocked: 12/12 fuel cells');
     // Short of credits: it buys what it can pay for and never overdraws.
     const poor = steps(content, { ...s, credits: 100 }, HOLD, trip);
     let affordable = 12;

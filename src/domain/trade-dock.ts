@@ -21,6 +21,12 @@ import { MAX_CREDITS, type BuildingState, type ColonyState, type GameEvent, type
  * offline). Goods aboard are the shuttle's, not storage's; a load that cannot be unloaded waits aboard.
  */
 
+/** Goods named as a quantity in a sentence: "ferrite plates", "fuel cells" (countable names take an s). */
+export function goodsName(content: Content, resource: string): string {
+  const name = content.resources.get(resource)!.name.toLowerCase();
+  return /(cell|charge)$/.test(name) ? `${name}s` : name;
+}
+
 /** A sell trip waits for at least this share of a full load (as cargo drones do). */
 const MIN_LOAD_DIVISOR = 3;
 
@@ -91,7 +97,7 @@ export function planTrade(content: Content, state: GameState, colony: ColonyStat
   const def = content.buildings.get(building.def)!;
   const reach = dockStations(content, colony).find((x) => x.station.id === order.station)!;
   const station = reach.station;
-  const name = content.resources.get(order.resource)!.name.toLowerCase();
+  const name = goodsName(content, order.resource);
   const have = colony.storage[order.resource] ?? 0;
   let units: number;
   let credits = 0;
@@ -205,7 +211,7 @@ export function dockStatus(content: Content, state: GameState, colony: ColonySta
   const route = building.route;
   if (route === null) return 'No route: pick what to sell or buy';
   const plan = planTrade(content, state, colony, building, route.order);
-  const name = content.resources.get(route.order.resource)!.name.toLowerCase();
+  const name = goodsName(content, route.order.resource);
   const pct = (n: number): number => (plan.legTicks > 0 ? Math.min(99, Math.floor((n * 100) / plan.legTicks)) : 0);
   if (!powerReport(content, colony).powered.has(building.id)) return 'Unpowered: the shuttle waits';
   if (route.phase === 'outbound') return route.order.kind === 'sell' ? `Flying ${sumUnits(route.cargo)} ${name} to ${plan.station.name} · ${pct(route.ticks)}%` : `Flying to ${plan.station.name} to buy ${name} · ${pct(route.ticks)}%`;

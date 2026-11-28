@@ -1,6 +1,6 @@
 import { batchTicks, buildBlocker, buildingCost, burnTicks, claimBlocker, colonyAt, firstColony, freeSockets as freeSocketsOf, machineStatus, powerReport, siteOf, storageCapacity, storageUsed, wantsPower } from '../domain/colony.ts';
 import { turretShots } from '../domain/defence.ts';
-import { dockStations, dockStatus, routeBlocker } from '../domain/trade-dock.ts';
+import { dockStations, dockStatus, goodsName, routeBlocker } from '../domain/trade-dock.ts';
 import { colonyFlow, minerRatePerMinute, type ColonyFlow } from '../domain/colony-flow.ts';
 import { droneBuyBlocker, droneCapacity, minimumLoad, nearestRock } from '../domain/drones.ts';
 import { isVisited } from './navigation.ts';
@@ -539,6 +539,8 @@ export interface ColonyBuildingView {
   /** A trade dock: the orders it can take (checked with SetRoute's own rule), and its current one in words. */
   readonly routes: readonly RouteOption[];
   readonly route: string | null;
+  /** Why the order cannot change right now (the shuttle is out), or null. */
+  readonly routeNote: string | null;
 }
 
 export interface RouteOption {
@@ -695,7 +697,7 @@ export function selectColony(content: Content, state: GameState, siteId?: string
   const buildings = colony.buildings.map((b): ColonyBuildingView => {
     const def = content.buildings.get(b.def)!;
     const recipes = [...content.recipes.values()].filter((r) => r.machine === def.machine).map((r) => ({ id: r.id, label: `${r.name}: ${bagText(content, r.inputs)} → ${bagText(content, r.outputs)} in ${r.seconds}s`, locked: licenceBlocker(state, r) }));
-    const base = { id: b.id, name: def.name, socket: b.socket, recipes, routes: [] as RouteOption[], route: null as string | null };
+    const base = { id: b.id, name: def.name, socket: b.socket, recipes, routes: [] as RouteOption[], route: null as string | null, routeNote: null as string | null };
     if (def.machine === null) {
       const powered = power.powered.has(b.id);
       const unpowered = `Unpowered: needs ${-def.power}, colony supplies ${power.supply}`;
@@ -703,6 +705,7 @@ export function selectColony(content: Content, state: GameState, siteId?: string
       let working = true;
       let routes: RouteOption[] = [];
       let route: string | null = null;
+      let routeNote: string | null = null;
       if (def.fuel !== null) {
         const fuelName = lower(content, def.fuel.resource);
         const stocked = colony.storage[def.fuel.resource] ?? 0;
@@ -724,9 +727,10 @@ export function selectColony(content: Content, state: GameState, siteId?: string
         status = dockStatus(content, state, colony, b);
         working = b.route !== null && powered;
         routes = routeOptions(content, colony, b);
+        if (b.route !== null && b.route.phase !== 'home') routeNote = 'The shuttle is out: its order can change when it is home';
         route = b.route === null ? null : routeTitle(content, b.route.order);
       } else status = def.power > 0 ? `Supplying ${def.power} power` : def.storage > 0 ? `+${def.storage} storage` : def.drones > 0 ? `${def.drones} drone cradles` : 'Standing by';
-      return { ...base, isMachine: false, recipe: null, status, working, progressPercent: 0, routes, route };
+      return { ...base, isMachine: false, recipe: null, status, working, progressPercent: 0, routes, route, routeNote };
     }
     const status = machineStatus(content, colony, b, power);
     const recipe = b.recipe === null ? null : content.recipes.get(b.recipe)!;
@@ -824,7 +828,7 @@ export function selectColony(content: Content, state: GameState, siteId?: string
 /** "Sell alloy plates at Freeport Exchange" / "Buy fuel cells at Dock Nine (keep 12)". */
 function routeTitle(content: Content, order: TradeOrder): string {
   const station = [...content.sectors.values()].flatMap((x) => x.stations).find((x) => x.id === order.station)?.name ?? 'a station';
-  const name = lower(content, order.resource);
+  const name = goodsName(content, order.resource);
   return order.kind === 'sell' ? `Sell ${name} at ${station}${order.keep > 0 ? ` (keep ${order.keep})` : ''}` : `Buy ${name} at ${station} (keep ${order.keep})`;
 }
 
@@ -836,24 +840,26 @@ function buyKeep(dockCargo: number, resource: string): number {
 /**
  * The orders a trade dock can take here, each checked with the SetRoute command's own rule: sell what
  * the colony holds or makes, at each station in the system that buys it; buy fuel for its reactors and
- * inputs for its machines where they are sold. The current order is listed first; "Stop" clears it.
+ * inputs for its machines where they are sold (goods the colony consumes are not offered for sale). The
+ * current order is listed first; "Stop" clears it. While the shuttle is out only the current order shows
+ * (the command refuses a change until it is home; the dock's row says so once).
  */
 function routeOptions(content: Content, colony: ColonyState, building: BuildingState): RouteOption[] {
   const def = content.buildings.get(building.def)!;
   const current = building.route?.order ?? null;
-  const out = (building.route !== null && building.route.phase !== 'home') ? 'The shuttle is out: change its order when it is home' : null;
+  if (building.route !== null && building.route.phase !== 'home') return [{ label: routeTitle(content, building.route.order), order: building.route.order, active: true, blocked: null }];
   const made = colony.buildings.flatMap((b) => (b.recipe === null ? [] : Object.keys(content.recipes.get(b.recipe)!.outputs)));
   const wanted = [
     ...colony.buildings.flatMap((b) => (b.recipe === null ? [] : Object.keys(content.recipes.get(b.recipe)!.inputs))),
     ...colony.buildings.flatMap((b) => { const f = content.buildings.get(b.def)!.fuel; return f === null ? [] : [f.resource]; }),
   ];
-  const sellable = [...new Set([...Object.keys(colony.storage), ...made])].sort();
+  const sellable = [...new Set([...Object.keys(colony.storage), ...made])].filter((r) => !wanted.includes(r)).sort();
   const buyable = [...new Set(wanted)].sort();
   const options: RouteOption[] = [];
   const add = (order: TradeOrder): void => {
     const active = current !== null && JSON.stringify(current) === JSON.stringify(order);
     if (options.some((o) => JSON.stringify(o.order) === JSON.stringify(order))) return;
-    const blocked = routeBlocker(content, colony, building, order) ?? (active ? null : out);
+    const blocked = routeBlocker(content, colony, building, order);
     options.push({ label: routeTitle(content, order), order, active, blocked });
   };
   if (current !== null) add(current);
@@ -861,7 +867,7 @@ function routeOptions(content: Content, colony: ColonyState, building: BuildingS
     for (const r of sellable) if (station.market[r]) add({ kind: 'sell', resource: r, station: station.id, keep: 0 });
     for (const r of buyable) if (station.market[r]) add({ kind: 'buy', resource: r, station: station.id, keep: buyKeep(def.trade!.cargo, r) });
   }
-  if (current !== null) options.push({ label: 'Stop the route', order: null, active: false, blocked: out });
+  if (current !== null) options.push({ label: 'Stop the route', order: null, active: false, blocked: null });
   return options;
 }
 
