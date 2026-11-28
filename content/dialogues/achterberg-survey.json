@@ -8,6 +8,7 @@
   "nodes": {
     "meet": {
       "speaker": "Pell Achterberg",
+      "expression": "eager",
       "text": "Oh! Hello. Pell Achterberg, Helix survey, second grade. Sorry, I was reading the Crown's north face. Do you know it rings? Ping it with a scanner and the nickel seams answer at three different pitches. Eleven years of dispute and nobody has published that. I am going to publish that.",
       "choices": [
         { "id": "rock", "text": "What does your survey say about the Crown?", "next": "rock", "effects": [{ "type": "flag", "key": "achterberg.met" }] },
