@@ -1,0 +1,5 @@
+# Dr. Lian Quill dialogue screenshots: a stand-in conversation
+
+No dialogue in this branch has Dr. Lian Quill as a speaker yet (the chapter 6 missions branch writes her lines). To see her portrait in the game's own dialogue panel, the four `dialogue-quill-*.png` screenshots come from a **scratch build** (outside the repository, 844×390 @2x, `?e2e=1`, vite preview on port 4312) in which four nodes of `dialogue.auntie-ool.procession-watch` temporarily named "Dr. Lian Quill" as their speaker, with the expressions neutral (`meet`), fascinated (`patient`), alarmed (`hurried`) and grave (`manifest`). The content file was restored from a saved copy straight after that build and was never committed; the text in the screenshots is Auntie Ool's.
+
+Each conversation was reached by real `Talk` and `ResolveChoice` commands, saved and loaded into the build; the script checked that the panel's portrait image was the expected `portrait.human.quill.<expression>` (all four matched) and that it loaded at 96 px wide. The speaker entry the screenshots use is the committed one in `content/portraits.json` (face centre [54, 44], `face-crops-4x.png`).
