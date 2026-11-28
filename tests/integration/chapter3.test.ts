@@ -16,7 +16,7 @@ import { shipStats } from '../../src/domain/stats.ts';
 import { brokerage } from '../../src/domain/trade.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
 import { visibleContacts } from '../../src/domain/world.ts';
-import { fightBoss } from './encounter-helpers.ts';
+import { fightFlagship } from './encounter-helpers.ts';
 import { assertInvariants, cmd, flyTo, must, openWorld, rawContent, steps } from './helpers.ts';
 
 /**
@@ -582,6 +582,9 @@ describe('chapter 3.3, Broken Armada', () => {
     s = must(content, s, { type: 'Repair' });
     s = must(content, s, { type: 'BuyModule', module: 'module.weapon.autocannon-mk1' });
     s = fit(s, 'weapon-1', 'module.weapon.autocannon-mk1');
+    // M4-13: the Breaker is a five-to-eight-minute boss now; the chapter's ion cannon (3.2's reward, also sold here) goes alongside.
+    if (!Object.entries(s.modules).some(([i, m]) => m === 'module.weapon.ion-cannon-mk1' && !Object.values(s.fit).includes(i) && !s.hangar.some((sh) => Object.values(sh.fit).includes(i)))) s = must(content, s, { type: 'BuyModule', module: 'module.weapon.ion-cannon-mk1' });
+    s = fit(s, 'weapon-2', 'module.weapon.ion-cannon-mk1');
     s = leave(s);
     s = through(s, 'gate.freeport.armada');
 
@@ -601,7 +604,8 @@ describe('chapter 3.3, Broken Armada', () => {
     s = back.value.state;
 
     const credits = s.credits;
-    const log = fightBoss(content, s, 30 * 600);
+    // Reading the telegraphs, and breaking off to repair below 30% hull as a player would (the boss keeps its checkpoint).
+    const log = fightFlagship(content, s, 30 * 60 * 12, 0.3);
     s = log.state;
     expect(log.events.filter((e) => e.type === 'BossPhaseChanged')).toHaveLength(2);
     expect(log.events).toContainEqual({ type: 'EncounterResolved', encounter: 'encounter.kade-breaker', outcome: 'destroyed' });

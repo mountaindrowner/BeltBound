@@ -12,14 +12,20 @@ import { must, openWorld } from './helpers.ts';
 /** The Breaker's post for these tests: open space in the Shale Belt (no station, so no safe zone). */
 export const POST = { id: 'encounter.test-breaker', enemy: 'enemy.red-wake.breaker', sector: 'sector.anchor.shale-belt', x: -1200, y: 300, radius: 600, hullPermille: 1000 } as const;
 
-/** A pilot past onboarding, in the Shale Belt west of the post, with the encounter armed. */
-export function armedPilot(content: Content, hull: 'kestrel' | 'jackal'): GameState {
+/** A pilot past onboarding, in the Shale Belt west of the post, with the encounter armed. `extraGuns` go in the Jackal's next weapon slots. */
+export function armedPilot(content: Content, hull: 'kestrel' | 'jackal', extraGuns: readonly string[] = []): GameState {
   let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
   s = { ...s, sectorId: POST.sector, asteroids: [], sectorRocks: {}, ship: { x: -2300, y: 300, vx: 0, vy: 0, heading: Math.PI / 2, throttle: 0 } };
   if (hull === 'jackal') {
-    // A mid-chapter-3 ship: the Jackal 3.2 hands over, with the starter autocannon moved across.
+    // A mid-chapter-3 ship: the Jackal 3.2 hands over, with the starter autocannon moved across (and, if asked, 3.2's ion cannon).
     const gun = Object.entries(s.modules).find(([, m]) => m === 'module.weapon.autocannon-mk1')![0];
-    s = { ...s, hullId: 'hull.ragline.jackal', shipName: 'Jackal', fit: { 'weapon-1': gun }, fitVersion: s.fitVersion + 1 };
+    const fit: Record<string, string> = { 'weapon-1': gun };
+    const modules: Record<string, string> = { ...s.modules };
+    extraGuns.forEach((m, i) => {
+      modules[`module-instance.${150 + i}`] = m;
+      fit[`weapon-${i + 2}`] = `module-instance.${150 + i}`;
+    });
+    s = { ...s, hullId: 'hull.ragline.jackal', shipName: 'Jackal', modules, fit, fitVersion: s.fitVersion + 1 };
   }
   const stats = shipStats(content, s);
   s = { ...s, combat: { hull: stats.hullMax * 1000, shield: stats.shieldMax * 1000, lastHitTick: 0, firing: false } };

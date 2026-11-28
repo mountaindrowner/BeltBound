@@ -13,7 +13,8 @@ import { droneBuyBlocker } from './drones.ts';
 import { arrivalAt, enterSector, presentLandmarks, visibleContacts } from './world.ts';
 import { applyEffects, choiceBlocker, openingNode, stepMissions } from './missions.ts';
 import { cargoUsed, fail, isQuantity, type ColonyState, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result, type TradeOrder } from './state.ts';
-import { evaluateFit, shipStats } from './stats.ts';
+import { evaluateFit, shipStats, slotBlocker } from './stats.ts';
+import { addHeat, phaseBlocker } from './systems.ts';
 import { hostileById, withdrawWing } from './hostiles.ts';
 import { convoyOfAlly } from './scenarios.ts';
 import { advanceTutorial, firstReplayStep, isLearned, lastTutorialStep, replayBlocker } from './tutorial.ts';
@@ -72,7 +73,9 @@ export type Command =
   /** Offer a beaten crew its terms (masterplan 3.2 "broker a surrender"): pay its price and the hull is yours. */
   | { readonly id: string; readonly type: 'OfferSurrender'; readonly enemy: string }
   /** Tow a vacant wreck home whole (masterplan 3.2 "recover a vacant equivalent wreck without violence"). */
-  | { readonly id: string; readonly type: 'RecoverWreck'; readonly landmark: string };
+  | { readonly id: string; readonly type: 'RecoverWreck'; readonly landmark: string }
+  /** Trigger the fitted phase screen (masterplan defence "temporary evasion"): incoming fire misses for a few seconds. */
+  | { readonly id: string; readonly type: 'ActivatePhase' };
 
 export interface Outcome {
   readonly state: GameState;
@@ -307,6 +310,9 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const elsewhere = state.hangar.find((sh) => Object.values(sh.fit).includes(command.instance));
       if (elsewhere) return fail('fitted-elsewhere', `that module is fitted to your ${elsewhere.name}; remove it there first`);
       if (def.slotType !== slot.type) return fail('wrong-slot', `${def.name} needs a ${def.slotType} slot`);
+      const others = Object.fromEntries(Object.entries(state.fit).map(([s, i]) => [s, state.modules[i]!]));
+      const blocked = slotBlocker(content, state.hullId, slot.id, def.id, others);
+      if (blocked !== null) return fail(def.unique && !blocked.startsWith('Size') ? 'unique-module' : 'wrong-size', blocked);
       const fit = { ...state.fit, [slot.id]: command.instance };
       const check = checkFit(content, state, fit);
       if (!check.ok) return check;
@@ -314,7 +320,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const previous = state.fit[slot.id];
       if (previous !== undefined) events.push({ type: 'ModuleRemoved', slot: slot.id, module: state.modules[previous]! });
       events.push({ type: 'ModuleInstalled', slot: slot.id, module: def.id });
-      return done(setFlag({ ...state, fit, fitVersion: state.fitVersion + 1 }, 'did.fit'), ...events);
+      return done(setFlag(clampToFit(content, { ...state, fit, fitVersion: state.fitVersion + 1 }), 'did.fit'), ...events);
     }
 
     case 'Uninstall': {
@@ -325,7 +331,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const fit = Object.fromEntries(Object.entries(state.fit).filter(([slot]) => slot !== command.slot));
       const check = checkFit(content, state, fit);
       if (!check.ok) return check;
-      return done({ ...state, fit, fitVersion: state.fitVersion + 1 }, { type: 'ModuleRemoved', slot: command.slot, module: state.modules[instance]! });
+      return done(clampToFit(content, { ...state, fit, fitVersion: state.fitVersion + 1 }), { type: 'ModuleRemoved', slot: command.slot, module: state.modules[instance]! });
     }
 
     case 'Talk': {
@@ -456,6 +462,16 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const route = order === null ? null : { order: { kind: order.kind, resource: order.resource, station: order.station, keep: order.keep }, phase: 'home' as const, ticks: 0, cargo: {} };
       const buildings = colony.buildings.map((b) => (b.id === building.id ? { ...b, route } : b));
       return done(withColony(state, { ...colony, buildings }), { type: 'RouteSet', site: colony.site, building: building.id, order: route?.order ?? null });
+    }
+
+    case 'ActivatePhase': {
+      const stats = shipStats(content, state);
+      const blocked = phaseBlocker(stats, state);
+      if (blocked !== null) return fail('phase-unavailable', blocked);
+      const phase = stats.phase!;
+      const untilTick = state.tick + phase.seconds * 30;
+      const systems = addHeat({ ...state.systems, phase: { untilTick, readyTick: state.tick + phase.cooldownSeconds * 30 } }, phase.heat * 1000, state.tick);
+      return done({ ...state, systems }, { type: 'PhaseActivated', untilTick });
     }
 
     case 'SetFiring': {
@@ -875,6 +891,14 @@ export function brokerOffer(content: Content, brokerPercent: number, hullId: str
   const hull = content.hulls.get(hullId)!;
   const condition = Math.max(500, Math.floor(hullMilli / hull.base.hull));
   return Math.floor((hull.price * brokerPercent * condition) / 100_000);
+}
+
+/** Hull and shield within the new fit's maximums (taking armour or a shield booster off lowers them). */
+function clampToFit(content: Content, state: GameState): GameState {
+  const stats = shipStats(content, state);
+  const hull = Math.min(state.combat.hull, stats.hullMax * 1000);
+  const shield = Math.min(state.combat.shield, stats.shieldMax * 1000);
+  return hull === state.combat.hull && shield === state.combat.shield ? state : { ...state, combat: { ...state.combat, hull, shield } };
 }
 
 export function checkFit(content: Content, state: GameState, fit: Readonly<Record<string, string>>): Result<null> {

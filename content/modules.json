@@ -1,4 +1,5 @@
 {
+  "note": "Equipment catalogue (masterplan v1.0 §8 equipment, §9 weapon table; v1.1 §6 editions). Each entry is a standard module; `editions` lists the manufacturer editions generated from it at load time (src/content/editions.ts, rules in content/combat.json): ids are `<standard id>.<edition>`. Sizes: S fits every hull, M medium and larger, L heavy and capital. Weapon ranges are the masterplan's scaled to this world (about 0.48x). Prices: about 40 Cr per point of sustained damage for guns, more for size and specials; defences priced against the guns they answer.",
   "modules": [
     {
       "id": "module.mining.laser-mk1",
@@ -6,9 +7,7 @@
       "slotType": "mining",
       "power": 12,
       "price": 400,
-      "effects": {
-        "miningRateMilli": 2000
-      },
+      "effects": { "miningRateMilli": 2000, "heatPerSecond": 5 },
       "description": "Union Works starter laser. About two units of ordinary ore a second."
     },
     {
@@ -17,9 +16,7 @@
       "slotType": "mining",
       "power": 18,
       "price": 900,
-      "effects": {
-        "miningRateMilli": 3000
-      },
+      "effects": { "miningRateMilli": 3000, "heatPerSecond": 7 },
       "description": "Hotter focus, half again the extraction rate, and a bigger bite of the reactor."
     },
     {
@@ -28,10 +25,7 @@
       "slotType": "utility",
       "power": 0,
       "price": 450,
-      "effects": {
-        "cargo": 20,
-        "speedPercent": -5
-      },
+      "effects": { "cargo": 20, "speedPercent": -5 },
       "description": "A steel cage for twenty more units. The extra mass costs a little speed."
     },
     {
@@ -40,9 +34,7 @@
       "slotType": "utility",
       "power": 10,
       "price": 700,
-      "effects": {
-        "speedPercent": 12
-      },
+      "effects": { "speedPercent": 12 },
       "description": "Re-timed injectors. Noticeably quicker, noticeably hungrier."
     },
     {
@@ -51,9 +43,7 @@
       "slotType": "utility",
       "power": 8,
       "price": 600,
-      "effects": {
-        "scanRange": 420
-      },
+      "effects": { "scanRange": 420 },
       "description": "Reads what a rock holds and how much is left before you fly to it."
     },
     {
@@ -62,14 +52,9 @@
       "slotType": "weapon",
       "power": 10,
       "price": 600,
+      "editions": ["efficient", "heavy", "precision"],
       "effects": {
-        "weapon": {
-          "dps": 16,
-          "range": 160,
-          "hullPermille": 1150,
-          "shieldPermille": 850,
-          "disablePermille": 300
-        }
+        "weapon": { "dps": 16, "range": 160, "hullPermille": 1150, "shieldPermille": 850, "disablePermille": 300, "type": "kinetic", "heatPerSecond": 8 }
       },
       "description": "Union Works chain gun. Chews through hull plating, less good against shields."
     },
@@ -79,14 +64,9 @@
       "slotType": "weapon",
       "power": 14,
       "price": 850,
+      "editions": ["efficient", "heavy", "precision"],
       "effects": {
-        "weapon": {
-          "dps": 18,
-          "range": 190,
-          "hullPermille": 900,
-          "shieldPermille": 1200,
-          "disablePermille": 300
-        }
+        "weapon": { "dps": 18, "range": 190, "hullPermille": 900, "shieldPermille": 1200, "disablePermille": 300, "type": "energy", "heatPerSecond": 10 }
       },
       "description": "Longer reach and strips shields fast. Draws more power."
     },
@@ -96,16 +76,52 @@
       "slotType": "weapon",
       "power": 16,
       "price": 1400,
+      "editions": ["efficient", "heavy", "precision"],
       "effects": {
-        "weapon": {
-          "dps": 9,
-          "range": 175,
-          "hullPermille": 400,
-          "shieldPermille": 1300,
-          "disablePermille": 2000
-        }
+        "weapon": { "dps": 9, "range": 175, "hullPermille": 400, "shieldPermille": 1300, "disablePermille": 2000, "type": "ion", "heatPerSecond": 9 }
       },
       "description": "Strips shields and knocks out engines and guns while barely scratching the hull. The tool for taking ships, not wrecking them."
+    },
+    {
+      "id": "module.weapon.railgun-mk1",
+      "name": "Railgun Mk I",
+      "slotType": "weapon",
+      "size": "M",
+      "power": 23,
+      "price": 2600,
+      "kit": "kit.module.railgun",
+      "editions": ["efficient", "heavy", "precision"],
+      "effects": {
+        "weapon": { "dps": 24, "range": 280, "hullPermille": 1300, "shieldPermille": 900, "disablePermille": 300, "type": "kinetic", "heatPerSecond": 13, "trackingPermille": 550, "cadenceTicks": 60 }
+      },
+      "description": "One heavy slug every two seconds from far out. Wrecks hulls, but slow to swing onto small, quick ships."
+    },
+    {
+      "id": "module.weapon.missile-rack-mk1",
+      "name": "Missile rack Mk I",
+      "slotType": "weapon",
+      "power": 20,
+      "price": 1900,
+      "kit": "kit.module.missile-pod",
+      "editions": ["efficient", "heavy", "precision"],
+      "effects": {
+        "weapon": { "dps": 22, "range": 290, "hullPermille": 1150, "shieldPermille": 800, "disablePermille": 300, "type": "explosive", "heatPerSecond": 8, "cadenceTicks": 45, "missile": { "speed": 240, "lifeSeconds": 3 } }
+      },
+      "description": "Homing warheads in salvos, longest reach of any gun. Point defence can shoot them down."
+    },
+    {
+      "id": "module.weapon.plasma-lance-mk1",
+      "name": "Plasma lance Mk I",
+      "slotType": "weapon",
+      "size": "L",
+      "power": 34,
+      "price": 5200,
+      "kit": "kit.module.plasma-lance",
+      "editions": ["efficient", "heavy", "precision"],
+      "effects": {
+        "weapon": { "dps": 38, "range": 150, "hullPermille": 1000, "shieldPermille": 1150, "disablePermille": 300, "type": "energy", "heatPerSecond": 18, "trackingPermille": 650 }
+      },
+      "description": "Capital-scale beam: enormous damage up close, very hot, and slow to track small ships."
     },
     {
       "id": "module.utility.boarding-pod",
@@ -113,10 +129,72 @@
       "slotType": "utility",
       "power": 4,
       "price": 1200,
-      "effects": {
-        "boarding": 30
-      },
+      "effects": { "boarding": 30 },
       "description": "A docking collar and a breaching team. Board a disabled ship within 60 units and hold the link for five seconds."
+    },
+    {
+      "id": "module.defence.shield-booster",
+      "name": "Shield booster",
+      "slotType": "utility",
+      "power": 8,
+      "price": 900,
+      "kit": "kit.module.shield-emitter",
+      "editions": ["efficient", "heavy", "precision"],
+      "effects": { "shield": { "capacity": 40 } },
+      "description": "A second shield emitter: forty more points of shield before anything reaches the hull."
+    },
+    {
+      "id": "module.defence.armour-tile",
+      "name": "Armour tile",
+      "slotType": "utility",
+      "power": 0,
+      "price": 800,
+      "kit": "kit.module.armour-plate",
+      "editions": ["efficient", "heavy", "precision"],
+      "effects": { "armour": { "hull": 30, "armourPermille": 120, "resist": { "kinetic": 150 } }, "speedPercent": -6 },
+      "description": "Bolted plate: more hull, and it turns aside part of every hull hit, kinetic most. Heavy, so a little slower."
+    },
+    {
+      "id": "module.defence.adaptive-plating",
+      "name": "Adaptive plating",
+      "slotType": "utility",
+      "power": 6,
+      "price": 2600,
+      "unique": true,
+      "kit": "kit.module.adaptive-plate",
+      "effects": { "armour": { "hull": 15, "armourPermille": 60, "resist": {} }, "adaptive": { "maxPermille": 300, "perSecondPermille": 150 }, "speedPercent": -4 },
+      "description": "Living plate that hardens against whatever is hitting it: up to 30% resistance to the damage type you take most recently."
+    },
+    {
+      "id": "module.defence.point-defence",
+      "name": "Point defence turret",
+      "slotType": "utility",
+      "power": 8,
+      "price": 1500,
+      "kit": "kit.module.point-defence",
+      "effects": { "pointDefence": { "range": 110, "everyTicks": 12 } },
+      "description": "A quick little gun that shoots down incoming missiles, one every 0.4 s within 110."
+    },
+    {
+      "id": "module.defence.thermal-sink",
+      "name": "Thermal sink",
+      "slotType": "utility",
+      "power": 0,
+      "price": 1100,
+      "kit": "kit.module.radiator",
+      "effects": { "cooling": 8 },
+      "description": "Radiator fins and a coolant loop: sheds 8 more heat a second, so guns and cutters run longer before they lock."
+    },
+    {
+      "id": "module.defence.phase-screen",
+      "name": "Phase screen",
+      "slotType": "utility",
+      "power": 12,
+      "price": 4200,
+      "unique": true,
+      "kit": "kit.module.phase-emitter",
+      "effects": { "phase": { "seconds": 3, "cooldownSeconds": 25, "heat": 15 } },
+      "description": "Tap PHASE and the ship slips half out of phase for 3 s: incoming fire and missiles pass through. 25 s to recharge."
     }
   ]
 }

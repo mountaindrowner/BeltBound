@@ -7,7 +7,7 @@ import { createNewGame } from '../../src/domain/new-game.ts';
 import { SeededRandom } from '../../src/domain/random.ts';
 import { cargoUsed, type GameEvent, type GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
-import { assertInvariants, cmd, flyTo, must, steps, totalOre } from './helpers.ts';
+import { assertInvariants, cmd, flyTo, must, rawContent, steps, totalOre } from './helpers.ts';
 
 const content = bundledContent();
 const sector = content.sectors.get('sector.anchor.dock-nine')!;
@@ -39,7 +39,8 @@ describe('content', () => {
     expect(s.combat).toEqual({ hull: 130_000, shield: 60_000, lastHitTick: 0, firing: false });
     // Base 9, chapter 3 licences add nickel, volatile ice and alloy plates; the Drift adds carbon and quartz.
     expect(content.resources.size).toBe(14);
-    expect(content.modules.size).toBe(9);
+    // M4-13: 18 standard modules, and three editions each of the six guns, the shield booster and the armour tile.
+    expect(content.modules.size).toBe(18 + 8 * 3);
     expect(s.asteroids.length).toBe(sector.fixedAsteroids.length + sector.field.count + sector.field.clusters.reduce((n, c) => n + c.count, 0));
     expect(createNewGame(content)).toEqual(s);
   });
@@ -65,6 +66,7 @@ describe('content', () => {
       supplies: { supplies: [] },
       newGame: { contentVersion: '0.0.1', credits: 1, sector: 'sector.none', hull: 'hull.x.y', fit: { 'mining-1': 'module.none' } },
       portraits: { note: '', speakers: [{ speaker: 'S', portrait: null, reason: 'a test voice' }] },
+      combat: rawContent().combat,
     };
     expect(() => loadContent(bad)).toThrow(/no building provides machine "smelter"[\s\S]*unknown resource\.zzz[\s\S]*missing node "missing"[\s\S]*unreachable[\s\S]*can never end[\s\S]*unknown sector\.none[\s\S]*unknown module\.none[\s\S]*last step/);
   });

@@ -1,0 +1,55 @@
+{
+  "id": "kit.module.railgun",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Railgun: twin long rails with violet capacitor bands and a heavy breech.",
+  "forward": "north",
+  "size": [
+    7,
+    14
+  ],
+  "pivot": [
+    3,
+    11
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "V": {
+      "ramp": "quor-violet",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 0,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    ".......",
+    "..S.S..",
+    "..S.S..",
+    "..SVS..",
+    "..S.S..",
+    "..S.S..",
+    "..SVS..",
+    "..S.S..",
+    "..S.S..",
+    ".SSSSS.",
+    ".SVVVS.",
+    ".SSSSS.",
+    "..SDS..",
+    "......."
+  ],
+  "anchors": []
+}

@@ -24,9 +24,12 @@ import { stationOf } from '../domain/fleet.ts';
  * 16 = several hostiles and set pieces: `encounter.wing` (escorts, convoy raiders, zone attackers, interceptors);
  *      enemies gain `group`, `provokedTick`, `aim`, a shield-wall `generator` and `generatorDownUntilTick`, and
  *      `rammedTick`; `scenarios` (convoys, defended zones, evasion runs, best arrivals); a fleet `trade` order.
+ * 17 = combat depth (M4-13): the ship's `systems` (heat and the overheat lockout, subsystem outages, adaptive
+ *      plating's hardening, the phase screen, missiles in flight); hostiles gain `subsystems`, `hullLoss` and
+ *      `nextSubsystem`.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 16;
+export const SAVE_SCHEMA_VERSION = 17;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -243,12 +246,49 @@ const scenariosSchema = z.strictObject({
   arrivals: z.record(z.string(), z.number().int().min(1).max(4)),
 });
 const fleetOrderV16 = z.discriminatedUnion('kind', [...fleetOrderV15.options, z.strictObject({ kind: z.literal('trade'), resource: z.string(), to: z.string() })]);
-const stateSchema = z.strictObject({
+const stateV16Shape = {
   ...stateV15Shape,
   schemaVersion: z.literal(16),
   encounter: z.strictObject({ enemy: enemyV16Schema.nullable(), wing: z.array(enemyV16Schema).max(MAX_WING), nextSpawnTick: q.nullable(), defeated: q, nextEnemy: q, scripted: z.array(scriptedSchema).max(16) }),
   scenarios: scenariosSchema,
   hangar: z.array(z.strictObject({ ...storedShipSchema.shape, job: z.strictObject({ ...fleetJob.shape, order: fleetOrderV16 }).nullable() })).max(16),
+};
+const stateV16Schema = z.strictObject(stateV16Shape);
+const subsystemsSchema = z.strictObject({ engines: q, weapons: q, shields: q });
+const enemyV17Schema = z.strictObject({ ...enemyV16Schema.shape, subsystems: subsystemsSchema, hullLoss: q, nextSubsystem: z.number().int().min(0).max(2) });
+const damageTypeSchema = z.enum(['kinetic', 'energy', 'ion', 'explosive']);
+const missileSchema = z.strictObject({
+  id: z.string().regex(/^missile\.[1-9][0-9]{0,9}$/),
+  from: z.string(),
+  target: z.string(),
+  x: finite,
+  y: finite,
+  heading: finite,
+  speed: z.number().int().min(1).max(2000),
+  damage: z.number().int().min(0).max(10_000_000),
+  type: damageTypeSchema,
+  hullPermille: z.number().int().min(0).max(5000),
+  shieldPermille: z.number().int().min(0).max(5000),
+  disablePermille: z.number().int().min(0).max(5000),
+  expiresTick: q,
+});
+const systemsSchema = z.strictObject({
+  heat: z.number().int().min(0).max(100_000),
+  overheatedTick: q.nullable(),
+  heatedTick: q,
+  subsystems: subsystemsSchema,
+  hullLoss: q,
+  nextSubsystem: z.number().int().min(0).max(2),
+  adaptive: z.strictObject({ type: damageTypeSchema.nullable(), permille: z.number().int().min(0).max(1000) }),
+  phase: z.strictObject({ untilTick: q, readyTick: q }),
+  missiles: z.array(missileSchema).max(32),
+  nextMissile: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
+});
+const stateSchema = z.strictObject({
+  ...stateV16Shape,
+  schemaVersion: z.literal(17),
+  systems: systemsSchema,
+  encounter: z.strictObject({ enemy: enemyV17Schema.nullable(), wing: z.array(enemyV17Schema).max(MAX_WING), nextSpawnTick: q.nullable(), defeated: q, nextEnemy: q, scripted: z.array(scriptedSchema).max(16) }),
 });
 
 /**
@@ -371,7 +411,7 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   const tutorial = { ...v13.tutorial, lessons: [], replay: null };
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null })) }];
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 16, colonies, tutorial });
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 17, colonies, tutorial });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -388,7 +428,7 @@ function migrateV14toV15(v14: z.infer<typeof stateV14Schema>, content: Content):
   return { ...rest, schemaVersion: 15, colonies, nextColony: colonies.length + 1, claimSlots: 1, hangar };
 }
 
-function migrateV15toV16(v15: z.infer<typeof stateV15Schema>): z.infer<typeof stateSchema> {
+function migrateV15toV16(v15: z.infer<typeof stateV15Schema>): z.infer<typeof stateV16Schema> {
   // v16 adds the wing and set pieces. An enemy in the lead slot keeps everything it had and gains the new
   // fields at rest (no group or aim, generator untouched, never rammed); nothing is in the wing; no set piece
   // has started. Fleet jobs are unchanged (a trade order is new).
@@ -396,7 +436,22 @@ function migrateV15toV16(v15: z.infer<typeof stateV15Schema>): z.infer<typeof st
   return { ...v15, schemaVersion: 16, encounter: { ...v15.encounter, enemy, wing: [] }, scenarios: { convoys: [], defences: [], runs: [], arrivals: {} } };
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateSchema } as const;
+function migrateV16toV17(v16: z.infer<typeof stateV16Schema>): z.infer<typeof stateSchema> {
+  // v17 adds combat depth. The ship starts cool, every subsystem working, adaptive plating unhardened, the phase
+  // screen ready, nothing in flight; every hostile (lead and wing) keeps everything it had with its subsystems
+  // working and no hull loss counted yet. Hull and shield are untouched (a fit could only get stronger since).
+  const rest = { subsystems: { engines: 0, weapons: 0, shields: 0 }, hullLoss: 0, nextSubsystem: 0 };
+  const enemy = v16.encounter.enemy === null ? null : { ...v16.encounter.enemy, ...rest };
+  const wing = v16.encounter.wing.map((e) => ({ ...e, ...rest }));
+  return {
+    ...v16,
+    schemaVersion: 17,
+    encounter: { ...v16.encounter, enemy, wing },
+    systems: { heat: 0, overheatedTick: null, heatedTick: 0, subsystems: { engines: 0, weapons: 0, shields: 0 }, hullLoss: 0, nextSubsystem: 0, adaptive: { type: null, permille: 0 }, phase: { untilTick: 0, readyTick: 0 }, missiles: [], nextMissile: 1 },
+  };
+}
+
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -416,6 +471,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 13: return migrateV13toV14(s as z.infer<typeof stateV13Schema>, content);
     case 14: return migrateV14toV15(s as z.infer<typeof stateV14Schema>, content);
     case 15: return migrateV15toV16(s as z.infer<typeof stateV15Schema>);
+    case 16: return migrateV16toV17(s as z.infer<typeof stateV16Schema>);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -449,8 +505,18 @@ function withNewContent(content: Content, state: GameState): GameState {
   // A lesson this build no longer has is forgotten (it could only ever stop a hint from repeating).
   const known = state.tutorial.lessons.filter((l) => content.lessons.some((x) => x.id === l));
   const tutorial = known.length === state.tutorial.lessons.length ? state.tutorial : { ...state.tutorial, lessons: known };
-  if (markets === state.markets && flags === state.flags && memory === state.marketMemory && tutorial === state.tutorial) return state;
-  return { ...state, markets, flags, marketMemory: memory, tutorial };
+  // A retune can lower a hostile's hull or shield (M4-13 rebalanced the Crownbreaker): one saved mid-fight comes
+  // back at no more than its new full strength. Nothing the player owns is touched.
+  const cap = (e: GameState['encounter']['wing'][number]): typeof e => {
+    const def = content.enemies.get(e.def);
+    if (!def || (e.hull <= def.hull * 1000 && e.shield <= def.shield * 1000)) return e;
+    return { ...e, hull: Math.min(e.hull, def.hull * 1000), shield: Math.min(e.shield, def.shield * 1000), disable: Math.min(e.disable, def.hull * 1000) };
+  };
+  const lead = state.encounter.enemy === null ? null : cap(state.encounter.enemy);
+  const wing = state.encounter.wing.map(cap);
+  const encounter = lead === state.encounter.enemy && wing.every((e, i) => e === state.encounter.wing[i]) ? state.encounter : { ...state.encounter, enemy: lead, wing };
+  if (markets === state.markets && flags === state.flags && memory === state.marketMemory && tutorial === state.tutorial && encounter === state.encounter) return state;
+  return { ...state, markets, flags, marketMemory: memory, tutorial, encounter };
 }
 
 export interface DecodedSave {
@@ -689,6 +755,21 @@ function checkHostilesAndScenarios(content: Content, state: GameState): string |
     if (e.generator > 0 && phase?.shieldWall == null) return 'a shield generator meter on a ship without a shield wall';
     if (phase?.shieldWall != null && e.generator >= phase.shieldWall.strength * 1000) return 'a shield generator meter past its strength';
     if (e.generatorDownUntilTick > state.tick + 60 * SIM_HZ || e.rammedTick > state.tick || e.provokedTick > state.tick) return 'enemy timers are inconsistent';
+    if (Object.values(e.subsystems).some((until) => until > state.tick + 60 * SIM_HZ) || e.hullLoss > def.hull * 1000) return 'enemy subsystem damage is inconsistent';
+  }
+  const sys = state.systems;
+  if (Object.values(sys.subsystems).some((until) => until > state.tick + 60 * SIM_HZ) || sys.overheatedTick !== null && sys.overheatedTick > state.tick || sys.heatedTick > state.tick) return 'ship systems are inconsistent';
+  if (sys.phase.untilTick > state.tick + 60 * SIM_HZ || sys.phase.readyTick > state.tick + 600 * SIM_HZ) return 'the phase screen is inconsistent';
+  if (state.dockedAt !== null && sys.missiles.length > 0) return 'missiles in flight while docked';
+  const hostileIds = new Set([...(lead ? [lead.id] : []), ...state.encounter.wing.map((e) => e.id)]);
+  const missileIds = new Set<string>();
+  for (const m of sys.missiles) {
+    if (missileIds.has(m.id) || Number(m.id.slice('missile.'.length)) >= sys.nextMissile) return 'missile ids are inconsistent';
+    missileIds.add(m.id);
+    const ends = [m.from, m.target];
+    if (!ends.includes('player') || ends.every((x) => x === 'player') || ends.some((x) => x !== 'player' && !hostileIds.has(x) && x !== m.from)) return 'a missile between ships that are not there';
+    if (m.target !== 'player' && !hostileIds.has(m.target)) return 'a missile chasing a ship that is not there';
+    if (m.expiresTick > state.tick + 30 * SIM_HZ) return 'a missile with too long a life';
   }
   const sc = state.scenarios;
   for (const e of state.encounter.wing) {

@@ -1,0 +1,32 @@
+{
+  "note": "Combat rule tables (src/domain/damage.ts, heat.ts, stats.ts; masterplan Part IV §9 combat rules, §13.3). Damage = base x the weapon's own hull/shield multiplier x hit rate x heat output x (1 - mitigation), at least 1 milli-point on a hit. Shields meet the shield resistance for the weapon's type; hull meets armour and the hull resistance combined multiplicatively, mitigation capped. Resistances and armour are permille.",
+  "damageTypes": [
+    { "id": "kinetic", "name": "Kinetic", "short": "KIN", "summary": "Slugs and rails: chew through hull, weaker on shields. Armour plating resists it." },
+    { "id": "energy", "name": "Energy", "short": "NRG", "summary": "Lasers and plasma: strip shields fast. Helix shields resist it." },
+    { "id": "ion", "name": "Ion", "short": "ION", "summary": "Overloads shields and knocks systems out; barely scratches hull." },
+    { "id": "explosive", "name": "Explosive", "short": "EXP", "summary": "Homing warheads: heavy on hull, and point defence can shoot them down." }
+  ],
+  "caps": { "typeResistPermille": 500, "armourPermille": 600, "mitigationPermille": 750 },
+  "shields": { "rechargePermillePerSecond": 40, "delaySeconds": 5 },
+  "heat": {
+    "max": 100,
+    "softAt": 80,
+    "softOutputPermille": 800,
+    "lockSeconds": 3,
+    "resumeBelow": 70,
+    "cooling": {
+      "S": { "active": 9, "idle": 14 },
+      "M": { "active": 18, "idle": 24 },
+      "H": { "active": 26, "idle": 34 },
+      "C": { "active": 38, "idle": 50 }
+    }
+  },
+  "subsystems": { "everyHullPermille": 300, "playerSeconds": 6, "enemySeconds": 5, "order": ["engines", "weapons", "shields"], "enginesSpeedPermille": 500, "enginesThrustPermille": 250 },
+  "tracking": { "smallRadius": 10, "largeRadius": 40 },
+  "sizes": { "S": ["S"], "M": ["S", "M"], "H": ["S", "M", "L"], "C": ["S", "M", "L"] },
+  "editions": {
+    "efficient": { "name": "Efficient", "line": "Efficient edition: draws 15% less power for 8% less effect.", "primaryPermille": 920, "powerPermille": 850, "heatPermille": 1000, "massPermille": 850, "precisionPermille": 1000, "pricePermille": 1050 },
+    "heavy": { "name": "Heavy-Duty", "line": "Heavy-Duty edition: 15% more effect, 20% more draw, heat and mass.", "primaryPermille": 1150, "powerPermille": 1200, "heatPermille": 1200, "massPermille": 1200, "precisionPermille": 1000, "pricePermille": 1150 },
+    "precision": { "name": "Precision", "line": "Precision edition: 15% better range, tracking or recharge for 8% less effect.", "primaryPermille": 920, "powerPermille": 1000, "heatPermille": 1000, "massPermille": 1000, "precisionPermille": 1150, "pricePermille": 1100 }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "kit.module.radiator",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Thermal sink: a bank of radiator fins over a coolant manifold.",
+  "forward": "north",
+  "size": [
+    11,
+    6
+  ],
+  "pivot": [
+    5,
+    3
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "F": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "S": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "M": {
+      "ramp": "coolant-teal",
+      "tone": 2,
+      "shade": "auto"
+    }
+  },
+  "rows": [
+    "...........",
+    ".F.F.F.F.F.",
+    ".F.F.F.F.F.",
+    ".FSFSFSFSF.",
+    ".MMMMMMMMM.",
+    "..........."
+  ],
+  "anchors": []
+}

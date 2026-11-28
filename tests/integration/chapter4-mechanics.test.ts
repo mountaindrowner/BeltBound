@@ -11,6 +11,7 @@ import { applyHit } from '../../src/domain/combat.ts';
 import { applyCommand } from '../../src/domain/commands.ts';
 import type { Content } from '../../src/domain/content-types.ts';
 import { tickDamage } from '../../src/domain/damage.ts';
+import { enemyDefences } from '../../src/domain/systems.ts';
 import { planJob } from '../../src/domain/fleet.ts';
 import { ENEMY_EXTRAS, MAX_WING } from '../../src/domain/hostiles.ts';
 import { applyEffects, objectiveStatus } from '../../src/domain/missions.ts';
@@ -147,16 +148,17 @@ describe('every fitted weapon fires (masterplan §8 "many weapon mounts")', () =
     expect([stats.weaponMinRange, stats.weaponRange]).toEqual([160, 190]);
     const before = s.encounter.enemy!;
     const after = stepWorld(content, s, HOLD).state.encounter.enemy!;
-    // Exactly the three hits, applied one after another (shield already down).
+    // Exactly the three hits, applied one after another (shield already down), through its armour (M4-13: Red Wake plate).
+    const plate = enemyDefences(content, content.enemies.get(SKIRMISHER)!);
     let expected = { shield: 0, hull: before.hull };
-    for (const w of stats.weapons) expected = applyHit(w.def, expected);
+    for (const w of stats.weapons) expected = applyHit(w.def, expected, 1000, plate);
     expect(after.hull).toBe(expected.hull);
     // And each gun also works the disable meter by its own rating.
     expect(after.disable).toBe(stats.weapons.reduce((n, w) => n + Math.floor((tickDamage(w.def) * w.def.disablePermille) / 1000), 0));
     // At 170 the autocannon (160) cannot reach: only the laser and the ion cannon fire.
     s = withRaider(s, SKIRMISHER, 170, { shield: 0 });
     const far = stepWorld(content, s, HOLD).state.encounter.enemy!;
-    const laserAndIon = applyHit(stats.weapons[2]!.def, applyHit(stats.weapons[1]!.def, { shield: 0, hull: before.hull }));
+    const laserAndIon = applyHit(stats.weapons[2]!.def, applyHit(stats.weapons[1]!.def, { shield: 0, hull: before.hull }, 1000, plate), 1000, plate);
     expect(far.hull).toBeLessThan(before.hull);
     expect(Math.abs(far.hull - laserAndIon.hull)).toBeLessThanOrEqual(tickDamage(stats.weapons[1]!.def)); // the raider moves a little within the tick
     // The target card says how many guns reach; the audio plays every gun that fires, each on its own cadence.
@@ -171,7 +173,7 @@ describe('every fitted weapon fires (masterplan §8 "many weapon mounts")', () =
     const out = stepWorld(content, s, HOLD);
     expect(out.events).toContainEqual({ type: 'EnemyDisabled', enemy: 'enemy.instance.50', untilTick: s.tick + 1 + 20 * SECOND });
     // The second gun held: one ion hit only, then the guns stood down so a prize is not shot to pieces.
-    expect(out.state.encounter.enemy!.hull).toBe(applyHit(shipped.modules.get(ION)!.effects.weapon!, { shield: 0, hull: 140_000 }).hull);
+    expect(out.state.encounter.enemy!.hull).toBe(applyHit(shipped.modules.get(ION)!.effects.weapon!, { shield: 0, hull: 140_000 }, 1000, enemyDefences(shipped, shipped.enemies.get(SKIRMISHER)!)).hull);
     expect(out.state.combat.firing).toBe(false);
   });
 
@@ -233,8 +235,9 @@ describe('the Crownbreaker (masterplan §9 boss roster: chapter 4 raider flagshi
     expect(def.hull).toBeGreaterThan(breaker.hull);
     expect(def.boss!.phases.map((p) => [p.id, p.belowPermille, p.escorts?.count ?? 0, p.shieldWall !== null, p.ram !== null])).toEqual([
       ['picket-screen', 1000, 2, false, false],
-      ['shield-wall', 750, 0, true, false],
-      ['ram-run', 500, 0, false, true],
+      // M4-13 retune: the picket screen is shorter (its escorts are the point) and the wall phase longer.
+      ['shield-wall', 850, 0, true, false],
+      ['ram-run', 550, 0, false, true],
       ['last-broadside', 180, 1, false, false],
     ]);
     expect(def.surrender).toBeNull();
@@ -819,7 +822,7 @@ describe('save schema 16', () => {
     const d = decodeSave(text, shipped);
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
-    expect(s.schemaVersion).toBe(16);
+    expect(s.schemaVersion).toBe(17);
     const raw = JSON.parse(JSON.parse(text).payload) as { encounter: { enemy: Record<string, unknown> } };
     expect(s.encounter.enemy).toEqual({ ...raw.encounter.enemy, ...ENEMY_EXTRAS });
     expect(s.encounter.wing).toEqual([]);

@@ -1,4 +1,4 @@
-import { enemyIntent, isDisabled } from '../domain/combat.ts';
+import { enemyIntent, gunsLive, isDisabled } from '../domain/combat.ts';
 import type { Content } from '../domain/content-types.ts';
 import { hazardAt } from '../domain/hazards.ts';
 import type { GameEvent, GameState } from '../domain/state.ts';
@@ -133,6 +133,16 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'AllyLost': return 'combat.explosion';
     case 'StructureHit': return null; // the integrity bar and the zone ring show it
     case 'RunWaypoint': return 'ui.confirm';
+    // M4-13: heat, subsystems, missiles, the phase screen. Hits keep the hit sounds; the HUD carries the rest.
+    case 'Overheated': return 'combat.alarm';
+    case 'HeatRecovered': return null;
+    case 'SubsystemDown': return 'combat.disabled';
+    case 'MissileLaunched': return null; // the rack's own cadence cue
+    case 'MissileIntercepted': return 'combat.shield-hit';
+    case 'MissileHit': return null; // a hit on you is a ShipHit; on them, the explosion art
+    case 'HostileHit': return null;
+    case 'PhaseActivated': return 'combat.telegraph';
+    case 'PhaseEvaded': return null;
     default: {
       const unhandled: never = e;
       return unhandled;
@@ -205,11 +215,15 @@ const WEAPON_CUE: Readonly<Record<string, WeaponFire>> = {
   'module.weapon.autocannon-mk1': { cue: 'combat.autocannon', perSecond: 8 },
   'module.weapon.pulse-laser-mk1': { cue: 'combat.pulse-laser', perSecond: 4 },
   'module.weapon.ion-cannon-mk1': { cue: 'combat.ion', perSecond: 3 },
+  'module.weapon.railgun-mk1': { cue: 'combat.ion', perSecond: 0.5 },
+  'module.weapon.missile-rack-mk1': { cue: 'combat.enemy-fire', perSecond: 0.67 },
+  'module.weapon.plasma-lance-mk1': { cue: 'combat.pulse-laser', perSecond: 6 },
 };
 
 /** Each gun's audible cadence: its module's own, or a default for a gun without one. */
 export function weaponCue(module: string): WeaponFire {
-  return WEAPON_CUE[module] ?? { cue: 'combat.autocannon', perSecond: 6 };
+  // An edition sounds like its standard gun.
+  return WEAPON_CUE[module] ?? WEAPON_CUE[module.replace(/\.(efficient|heavy|precision)$/, '')] ?? { cue: 'combat.autocannon', perSecond: 6 };
 }
 
 /**
@@ -218,7 +232,7 @@ export function weaponCue(module: string): WeaponFire {
  */
 export function playerFires(content: Content, state: GameState): readonly (WeaponFire & { readonly slot: string })[] {
   const enemy = hostileById(state, state.target);
-  if (!state.combat.firing || !enemy || state.dockedAt !== null) return [];
+  if (!state.combat.firing || !enemy || state.dockedAt !== null || !gunsLive(state)) return [];
   const d = Math.hypot(enemy.x - state.ship.x, enemy.y - state.ship.y);
   return shipStats(content, state).weapons.filter((w) => d <= w.def.range).map((w) => ({ ...weaponCue(w.module), slot: w.slot }));
 }

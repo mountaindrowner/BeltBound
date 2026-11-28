@@ -37,6 +37,8 @@ export interface TracerStyle {
   readonly every: number;
   /** Continuous beam (lasers) instead of travelling bolts. */
   readonly beam: boolean;
+  /** Drawn some other way: a rail's streak on each slug, missiles as their own sprites. */
+  readonly kind?: 'rail' | 'missile' | 'lance';
 }
 
 const STYLES: Readonly<Record<string, TracerStyle>> = {
@@ -46,8 +48,49 @@ const STYLES: Readonly<Record<string, TracerStyle>> = {
   'module.weapon.pulse-laser-mk1': { colour: 0x74c5b3, core: 0xc2f1da, length: 0, width: 1, every: 6, beam: true },
   // Ion cannon: slow violet bolts that crackle.
   'module.weapon.ion-cannon-mk1': { colour: 0x8770c1, core: 0xf1d9ff, length: 9, width: 2, every: 8, beam: false },
+  // Railgun: a white-violet streak the whole way on each slug, fading over a few frames.
+  'module.weapon.railgun-mk1': { colour: 0xbba5e5, core: 0xffffff, length: 0, width: 1, every: 60, beam: false, kind: 'rail' },
+  // Missile rack: the missiles are drawn as themselves (src/domain missiles in flight).
+  'module.weapon.missile-rack-mk1': { colour: 0xef8269, core: 0xffd6a8, length: 0, width: 1, every: 45, beam: false, kind: 'missile' },
+  // Plasma lance: a thick orange beam with a white-hot core that flickers.
+  'module.weapon.plasma-lance-mk1': { colour: 0xf08a3c, core: 0xfff6d8, length: 0, width: 2, every: 2, beam: true, kind: 'lance' },
 };
 
+/** A gun's look: its own, or its standard edition's (editions share the gun's art and fire). */
 export function tracerStyle(module: string): TracerStyle {
-  return STYLES[module] ?? { colour: 0xffe1a0, core: 0xffffff, length: 6, width: 1, every: 3, beam: false };
+  return STYLES[module] ?? STYLES[module.replace(/\.(efficient|heavy|precision)$/, '')] ?? { colour: 0xffe1a0, core: 0xffffff, length: 6, width: 1, every: 3, beam: false };
+}
+
+/** A snap-on kit placed on a hull: which kit, at which pixel offset from the pivot (ship facing north). */
+export interface KitPlacement {
+  readonly kit: string;
+  readonly x: number;
+  readonly y: number;
+}
+
+/**
+ * Where fitted modules' kits snap on (masterplan §08 "installed pods attach to anchor transforms"): a slot's kit
+ * goes on the art anchor named after the slot (`weapon-2`, `utility-1`); otherwise on the next free utility-type
+ * anchor whose name is not another slot's. Anchors a composite sprite already shows (the Kestrel's cargo rack)
+ * are taken first. A slot with no free anchor stays internal: it still works, it just is not drawn. Pure.
+ */
+export function kitPlacements(meta: Pick<RegistrySprite, 'anchors'>, fitted: readonly { readonly slot: string; readonly kit: string | null; readonly composite: boolean }[]): KitPlacement[] {
+  const slotIds = new Set(fitted.map((f) => f.slot));
+  const used = new Set<string>();
+  const free = (): RegistrySprite['anchors'][number] | undefined => meta.anchors.find((a) => a.type === 'utility' && !used.has(a.id) && !slotIds.has(a.id) && !/^weapon-\d+$/.test(a.id) && !/^utility-\d+$/.test(a.id));
+  // A composite already draws its module: it holds the first free utility anchor.
+  for (const f of fitted) if (f.composite) {
+    const a = meta.anchors.find((x) => x.id === f.slot) ?? free();
+    if (a) used.add(a.id);
+  }
+  const out: KitPlacement[] = [];
+  for (const f of fitted) {
+    if (f.composite || f.kit === null) continue;
+    const named = meta.anchors.find((x) => x.id === f.slot && !used.has(x.id));
+    const a = named ?? free();
+    if (!a) continue;
+    used.add(a.id);
+    out.push({ kit: f.kit, x: a.x, y: a.y });
+  }
+  return out;
 }
