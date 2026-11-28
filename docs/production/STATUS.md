@@ -24,9 +24,9 @@ Owner: "work on the next phase of our plan"; PixelLab batch 2 "and the title key
 
 Integration (coordinator): Rook's conversation conflict (chapter 4's text kept, batch 2 expressions re-tagged); the chapter 4 content test now expects the Kepler portraits and validates every chapter 4 expression tag; combat merged clean on top of chapter 4; the two QA hooks in `main.ts` (HUD boxes, music source) kept side by side; both agents stopped at a usage limit, so the coordinator finished the audio addendum and committed the e2e evidence from the agent's passing run (ok in 1,672 s on the e2e branch with chapter 4 and combat merged).
 
-Verified so far: `npm run check` (**551 tests**) and `npm run build` on the merged code; each agent looked at screenshots from the built game (`docs/testing/evidence/m4-09a`, `m4-09c`, `m4-09d`, `m4-13`, `m5-art-02`).
+Verified: `npm run check` (**575 tests**), `npm run build`, and `npm run qa:capture` ok in 1,641 s on the fully merged code (title and intro, chapters 1–3 by touch, every scenario; 78 recorded samples rendered in Chromium with continuous loop seams, loudest peak −1.7 dBFS); before that, the e2e branch passed in 1,672 s with chapter 4 and combat merged. Earlier, each agent looked at screenshots from the built game (`docs/testing/evidence/m4-09a`, `m4-09c`, `m4-09d`, `m4-13`, `m5-art-02`).
 
-Not verified: chapter 4 played by touch (the capture does not cover it yet); anyone playing it; whether missiles and kits read at phone size; balance on devices; PixelLab terms.
+Not verified: chapter 4 played by touch (the capture does not cover it yet, M4-14); anyone playing it or listening to the music and effects; whether missiles and kits read at phone size; balance on devices; PixelLab terms for images and audio.
 
 ---
 
