@@ -74,13 +74,13 @@ if (!isMainThread) {
   lines.push('');
   lines.push('Agents: **miner** (mines and sells at Dock Nine, climbs a ladder of upgrades and hulls), **contractor** (the same, taking raw-ore delivery jobs), **colonist** (claims the rock, refines, buys a mining and a cargo drone), **hunter** (stakes the claim so raiders come, then fights them). Seeds vary reaction time, favourite ore and how much hull a pilot will risk.');
   lines.push('');
-  lines.push('Values are median (10th–90th percentile) across seeds.');
+  lines.push('Values are median (10th–90th percentile) across seeds. Net worth is credits, the hold at reference price and every owned ship at the Dock Nine broker\'s price. Credits/hour is the gain in net worth over the first hour.');
   lines.push('');
   lines.push('| Agent | Credits/hour, first 60 min | Net worth at 30 / 60 min | First sale (min) | First upgrade | Second ship | Medium hull | 18k+ hull | First drone | Tows |');
   lines.push('|---|---|---|---|---|---|---|---|---|---|');
   for (const agent of agents) {
     const rs = results.filter((r) => r.agent === agent);
-    const perHour = rs.map((r) => (r.worth[12] ?? r.worth.at(-1)!) - 900);
+    const perHour = rs.map((r) => (r.worth[12] ?? r.worth.at(-1)!) - r.worth[0]!);
     const ms = (k: keyof RunResult['milestones']): number[] => rs.map((r) => r.milestones[k]).filter((v): v is number => v !== undefined);
     const reached = (k: keyof RunResult['milestones']): string => `${span(ms(k), 1)}${ms(k).length < rs.length ? ` · ${ms(k).length}/${rs.length} runs` : ''}`;
     lines.push(`| ${agent} | ${span(perHour)} | ${fmt(pct(rs.map((r) => r.worth[6] ?? NaN), 50))} / ${fmt(pct(rs.map((r) => r.worth[12] ?? NaN), 50))} | ${reached('firstSale')} | ${reached('firstUpgrade')} | ${reached('secondShip')} | ${reached('mediumHull')} | ${reached('bigHull')} | ${reached('firstDrone')} | ${span(rs.map((r) => r.losses.tows))} |`);

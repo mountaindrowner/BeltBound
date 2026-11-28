@@ -32,6 +32,7 @@ content/
   dialogues/                      [T] authored conversation graphs
 src/
   app/main.ts                     [T] bootstrap, autosave policy, lifecycle pause
+  ../tools/balance/               [T] seeded agents, sweep runner, chart (npm run balance)
   audio/                          [T] manifest validation, routing (events and state to sound, pure), music sequencer, synthesiser
   domain/                         [T] commands, world-step, world, combat, boarding, contracts, reputation, scanner, fleet, hazards, language, colony, drones, offline, market, stats, tutorial, new-game, state, flight, sector, clock, random (pure)
   application/                    [T] game (controller), selectors (UI views), navigation (maps, courses), save-codec, save-service

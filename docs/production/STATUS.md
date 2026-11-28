@@ -1,6 +1,18 @@
 # Status
 
-**Phase:** M3 complete in engineering; quality passes under way (sound and game feel done). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+**Phase:** M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+
+## 2026-11-28 — quality pass 3: balance harness and findings
+
+Goal (masterplan §13.2): measure the economy with seeded scripted agents before anyone tunes it.
+
+Changes: `tools/balance/` (agents that play the real game through commands and fixed ticks: miner, contractor, colonist, hunter; seeds vary reaction time, favourite ore and risk; a stuck-aware autopilot; a ship ladder up to the Titan), `npm run balance` (100 seeds × 4 agents × 90 minutes in about 90 s on 4 threads), `docs/balance/runs.csv` (every run, with commit and content hash), `report.md`, `net-worth.svg` (validated palette, direct labels), and `FINDINGS.md`.
+
+Findings (details and proposals in `docs/balance/FINDINGS.md`): an attentive pilot progresses about ten times faster than the masterplan's campaign pacing (second ship at 5–6 minutes against hours 4–5; 21–25k Cr/hour early against 1.5–3k); a colony with drones is the strongest path (~38k/hour); a pirate hunter earns ~2k/hour, so combat is not yet a career; 0 tows in 400 runs, so combat is not yet dangerous; contracts add about a fifth; the Dock Nine field runs out after 40–50 minutes by design. **No numbers were changed**: the fixes alter values the masterplan states and need the owner's decision.
+
+Verified: the harness runs clean on all 400 runs; the agents were debugged against traces (a ship wedged between rocks, contracts sold before hand-in, identical draws for neighbouring seeds) before the sweep was trusted. Not verified: any human pacing; the bots never leave Dock Nine, so numbers after ~50 minutes understate what is possible.
+
+---
 
 ## 2026-11-28 — quality pass 2: game feel
 

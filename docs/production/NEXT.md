@@ -4,10 +4,11 @@ Bounded tasks in priority order.
 
 ## Quality passes ("triple A standards", owner 2026-11-28)
 
-Done: sound (synthesised prototype cues, music layers, mixer, measured levels); game feel (shake, flashes, explosions, HUD pulses, Reduce motion). Next, in order: balance harness (seeded agents and an economy report, then tuning); accessibility settings and a performance budget measured in busy sectors.
+Done: sound (synthesised prototype cues, music layers, mixer, measured levels); game feel (shake, flashes, explosions, HUD pulses, Reduce motion). Done: balance harness and findings (`docs/balance/FINDINGS.md`). Next: accessibility settings and a performance budget measured in busy sectors.
 
 ## Owner input that unblocks gates (none of this stops engineering)
 
+0. **Decide the balance retune.** `docs/balance/FINDINGS.md`: progression is about ten times faster than the masterplan's pacing for an attentive pilot; the proposed fixes change numbers the masterplan states (Kestrel mining rate, hull and drone prices, market recovery, combat rewards).
 0. **Listen to it.** WAVs of every sound are written to `artifacts/audio-review/` by `npm run qa:capture`; or play with sound on. The masterplan wants a listening pass on a phone speaker and headphones.
 1. **Play it.** `npm run dev`, or the built `dist/` on a phone browser in landscape. The M1 gate needs real people: ideally five newcomers, no coaching, timing first move → first ore → first sale → first fitting → first choice (masterplan §06.3). Nobody has played this build; only a script has.
 2. **Art review:** `art/review/fleet-candidates.png`, `art/style/design-languages.md`, `docs/production/ART_REVIEW.md`.

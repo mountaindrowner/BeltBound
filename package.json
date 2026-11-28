@@ -20,7 +20,8 @@
     "art:review": "node tools/art/review.ts",
     "qa:capture": "node tools/qa/capture.ts",
     "check": "npm run validate:repo && npm run typecheck && npm run lint && npm run validate:content && npm run art:compile && npm run test",
-    "test:e2e": "node tools/qa/capture.ts"
+    "test:e2e": "node tools/qa/capture.ts",
+    "balance": "node tools/balance/run.ts 100 90 && node tools/balance/chart.ts"
   },
   "dependencies": {
     "phaser": "3.90.0"

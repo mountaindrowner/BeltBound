@@ -1,5 +1,5 @@
 import { SeededRandom } from '../../src/domain/random.ts';
-import { applyCommand, type Command } from '../../src/domain/commands.ts';
+import { applyCommand, brokerOffer, type Command } from '../../src/domain/commands.ts';
 import type { Content } from '../../src/domain/content-types.ts';
 import type { FlightInput } from '../../src/domain/flight.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
@@ -129,9 +129,13 @@ function dockStation(s: GameState, content: Content) {
   return content.sectors.get(s.sectorId)!.stations[0]!;
 }
 
+/** Credits, plus the hold at reference price, plus every owned ship at what the Dock Nine broker would pay for it. */
 function worth(content: Content, s: GameState): number {
   let w = s.credits;
   for (const [r, n] of Object.entries(s.cargo)) w += n * (content.resources.get(r)?.referencePrice ?? 0);
+  const broker = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!.brokerPercent;
+  w += brokerOffer(content, broker, s.hullId, s.combat.hull);
+  for (const sh of s.hangar) w += brokerOffer(content, broker, sh.hullId, sh.hull);
   return w;
 }
 
