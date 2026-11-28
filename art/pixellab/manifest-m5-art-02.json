@@ -1,0 +1,33 @@
+{
+  "batch": "M5-ART-02",
+  "note": "PixelLab batch manifest (masterplan §09.1), written before generation. Owner approved this batch on 2026-11-28: portraits for the Kepler / chapter 4 cast plus the title-screen key art, hard cap 400 subscription generations (the subscription.generations unit of GET /v2/balance; 7447.7 before this batch, so generation stops before the balance would go below 7047.7). Balance is checked before starting and after each sub-batch; per-call usage is recorded from each response in the raw sidecars. Generation runs only from throwaway scratch scripts, never from repo scripts or CI, in small reviewed sub-batches. Raw results are kept unmodified in art/pixellab/raw/<asset-id>/, cleaned picks in art/pixellab/clean/<asset-id>.png, one provenance record per asset in art/provenance/<asset-id>.md plus the batch summary art/provenance/pixellab-m5-art-02.md. Everything is candidate until the owner approves it in docs/production/ART_REVIEW.md.",
+  "approval": "candidate",
+  "generationCap": 400,
+  "balanceBefore": 7447.7,
+  "stopBelow": 7047.7,
+  "styleReferences": [
+    "art/pixellab/clean/portrait.human.mara.neutral.png (M5-ART-01 candidate, project art): style image for the human bases, as in M5-ART-01",
+    "art/pixellab/clean/portrait.klykk.brrk.neutral.png (M5-ART-01 candidate, project art): style and species reference for Zekk-of-Nine",
+    "public/assets/bg/anchor-ring-giant.png, public/assets/sprites.png frames ship.kestrel.base and station.union.dock-nine (project art, candidate): subject references for the key art",
+    "art/pixellab/clean/scene.intro.01-reach.png (M5-ART-01 candidate, project art): style image for the key art"
+  ],
+  "endpoints": {
+    "portraitBase": "POST /v2/generate-image-v2: 96x112, no_background true, target_palette max_colors 32, style_image a cleaned M5-ART-01 portrait; 4 candidates per call; about 10 generations per call (M5-ART-01 receipts; the response is authoritative)",
+    "portraitExpression": "POST /v2/edit-images-v2 (method edit_with_text) on the cleaned neutral of the same character (4 copies for candidate variety), so identity, outfit and palette carry over; about 10 generations per call",
+    "keyart": "POST /v2/generate-image-v2: 480x270, no_background false, target_palette max_colors 64, one candidate per call; about 25 generations per call. Optionally POST /v2/create-image-pixen 480x272 (about 1 generation; cropped to 480x270 by removing rows, never resampled)"
+  },
+  "plan": {
+    "subBatch1": "five portrait bases (generate-image-v2), about 50 generations; up to 3 rerolls",
+    "subBatch2": "seven expression edits (edit-images-v2), about 70 generations; up to 3 rerolls",
+    "subBatch3": "title key art, 2-4 generate-image-v2 calls (about 25 each) and optional pixen alternatives",
+    "estimate": "about 220-300 generations; hard stop at the 400 cap"
+  },
+  "assets": [
+    { "assetId": "portrait.human.rook", "category": "npc-portrait", "width": 96, "height": 112, "expressions": ["neutral", "pleased", "cold", "wry"], "speaker": "Director Sable Rook", "references": ["portrait.human.mara.neutral (style only)"], "notes": "Director of Acquisitions, Helix Consortium in Kepler: corporate negotiator, contracts, licence politics, industrial pressure; Helix black and gold, a wedge collar and an armoured-spine motif; recurring major character" },
+    { "assetId": "portrait.human.varga", "category": "npc-portrait", "width": 96, "height": 112, "expressions": ["neutral", "stern"], "speaker": "Inspector Ilse Varga", "references": ["portrait.human.mara.neutral (style only)"], "notes": "Helix customs inspector at Crossing Customs: dry, procedural, tired of her coffee machine; Helix black and gold uniform" },
+    { "assetId": "portrait.human.banda", "category": "npc-portrait", "width": 96, "height": 112, "expressions": ["neutral", "worried"], "speaker": "Oriel Banda", "references": ["portrait.human.mara.neutral (style only)"], "notes": "Belt Union claims officer at Crown Watch, eleven years on one filing; Union orange and grey workwear like Ivo" },
+    { "assetId": "portrait.human.achterberg", "category": "npc-portrait", "width": 96, "height": 112, "expressions": ["neutral", "eager"], "speaker": "Pell Achterberg", "references": ["portrait.human.mara.neutral (style only)"], "notes": "young Helix surveyor, second grade, enthusiastic about the ringing nickel seams; Helix black and gold field gear" },
+    { "assetId": "portrait.klykk.zekk", "category": "npc-portrait", "width": 96, "height": 112, "expressions": ["neutral", "pleased"], "speaker": "Zekk-of-Nine", "references": ["portrait.klykk.brrk.neutral (species and style consistency)"], "notes": "Klykk Mutual arbiter, third chair, ninth ledger; Klykk anatomy as Brrk and Tikk (three arms, folding mandibles, copper chitin) but a distinct individual" },
+    { "assetId": "scene.title.keyart", "category": "title-keyart", "width": 480, "height": 270, "references": ["public/assets/bg/anchor-ring-giant.png", "public/assets/sprites.png ship.kestrel.base", "public/assets/sprites.png station.union.dock-nine"], "notes": "the Kestrel small against the ringed giant and the belt over Dock Nine; the left 40% calm dark space for the wordmark and menu (the title view centres the 480-wide image in a 563-633-wide view at phone sizes, and the menu covers about 42% of the screen width); opaque; no text" }
+  ]
+}

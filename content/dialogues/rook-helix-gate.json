@@ -8,6 +8,7 @@
   "nodes": {
     "meet": {
       "speaker": "Director Sable Rook",
+      "expression": "pleased",
       "text": "Captain. Sable Rook, Director of Acquisitions for the Consortium in Kepler. I have read your file; it is short, which I like, and profitable, which I like more. You opened a lane we had budgeted forty years to open. Helix does not hold grudges. Helix holds invoices, and yours is paid.",
       "choices": [
         { "id": "want", "text": "What do you want from me, Director?", "next": "want", "effects": [{ "type": "flag", "key": "rook.met" }] },
@@ -40,6 +41,7 @@
     },
     "crown": {
       "speaker": "Director Sable Rook",
+      "expression": "cold",
       "text": "The richest nickel in the Reach, filed on by two parties a day apart and dug by neither for eleven years. An asset that produces nothing is not a dispute; it is a waste. I intend to end the waste. How it ends is still open to offers.",
       "choices": [
         { "id": "bye", "text": "I'll hear the Union out.", "next": null, "effects": [] }
@@ -47,6 +49,7 @@
     },
     "passing": {
       "speaker": "Director Sable Rook",
+      "expression": "wry",
       "text": "Everyone is, until they find something worth stopping for. The Gate's market buys what Cinder and the Drift produce, at prices the Freeport will not like. Do enjoy it.",
       "choices": [
         { "id": "bye", "text": "Thanks, Director.", "next": null, "effects": [] }
@@ -63,6 +66,7 @@
     },
     "view": {
       "speaker": "Director Sable Rook",
+      "expression": "wry",
       "text": "The ring giant is called Ledger. The founders named it, and then they named everything after it, which is why our accountants are insufferable. It is beige. I have tried to find it beautiful for nine years. Some days I manage.",
       "choices": [
         { "id": "bye", "text": "It's growing on me.", "next": null, "effects": [] }

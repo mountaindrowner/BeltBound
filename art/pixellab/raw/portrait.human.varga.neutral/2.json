@@ -1,0 +1,64 @@
+{
+  "asset": "portrait.human.varga.neutral",
+  "date": "2026-11-28T15:39:18.345950+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. A human woman in her mid forties, pale skin, ash-blonde hair pulled into a tight low bun, a few loose strands, tired grey eyes with dark shadows under them, thin straight mouth. A customs inspector in a black uniform jacket with a stiff collar, gold piping and small gold shoulder boards, a slim earpiece over one ear, a short gold service stripe on the sleeve. Flat, procedural, unimpressed expression of an official who has heard every excuse twice. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.",
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "no_background": true,
+    "target_palette": {
+      "max_colors": 32
+    },
+    "style_image": {
+      "image": {
+        "file": "/home/user/BeltBound/.claude/worktrees/agent-af6e64d4ebe54d739/art/pixellab/clean/portrait.human.mara.neutral.png"
+      },
+      "size": {
+        "width": 96,
+        "height": 112
+      },
+      "usage_description": "art style only: pixel density, outline, shading and detail level of this portrait series"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    }
+  },
+  "note": "M5-ART-02 sub-batch 1: portrait base, Mara's cleaned neutral (M5-ART-01) as style image",
+  "candidateIndex": 1,
+  "candidatesInCall": 4,
+  "backgroundJobId": "28701b2b-ae79-4d63-8c0e-3e0857f7f980",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "responseMeta": {
+    "seed": 496482412,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "a7ccade4-5f0b-477d-b4dd-56f80ab08ff7",
+    "usage_cost_usd": 0.08054210241635641,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-11-28T15:39:24.621942+00:00",
+    "original_image_n_colors": 8306,
+    "quantized_image_n_colors": 113
+  },
+  "balanceBefore": 7437.70000000001,
+  "balanceAfter": 7427.70000000001,
+  "approval": "candidate"
+}

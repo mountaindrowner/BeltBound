@@ -32,6 +32,7 @@
     },
     "watch": {
       "speaker": "Oriel Banda",
+      "expression": "worried",
       "text": "We watch. We buy nickel off independent miners at a fair price, fairer than the Gate, and we sell them plate and fuel so they do not have to fly into Helix space for every bolt. And we keep the filing beacon lit. If it goes dark for a full day, Helix files a lapse. They have the form ready. I have seen it.",
       "choices": [
         { "id": "bye", "text": "Keep the beacon lit.", "next": null, "effects": [] }

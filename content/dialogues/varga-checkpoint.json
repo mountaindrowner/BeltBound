@@ -17,6 +17,7 @@
     },
     "rules": {
       "speaker": "Inspector Ilse Varga",
+      "expression": "stern",
       "text": "Your standing with the Consortium. In good standing, they log you and leave. Flagged, they log you and warn you, which is the same thing said slower. Wanted, they stop logging. Do not shoot at a corvette that is waving. It ruins my afternoon and your account.",
       "choices": [
         { "id": "duty", "text": "And the duty on trade here?", "next": "duty", "effects": [] },
@@ -32,6 +33,7 @@
     },
     "convoy": {
       "speaker": "Inspector Ilse Varga",
+      "expression": "stern",
       "text": "Three ships, three years ago, cleared at this post and never cleared at the Gate. The lead hauler's vault is under a customs seal, mine, and the file is marked pending, also mine. Pending is not the same as forgotten. It is just quieter.",
       "choices": [
         { "id": "bye", "text": "I'll leave the seal alone.", "next": null, "effects": [] }

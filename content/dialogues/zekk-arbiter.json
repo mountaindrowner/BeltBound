@@ -8,6 +8,7 @@
   "nodes": {
     "meet": {
       "speaker": "Zekk-of-Nine",
+      "expression": "pleased",
       "text": "Zekk-of-Nine, arbiter of the Mutual, third chair, ninth ledger. I am retained by nobody, which is to say by both. The Union owes the rock its work. Helix owes the rock its first day. The rock owes everyone nickel. Three debts, no payment. This is the most beautiful dispute I have ever been sent.",
       "choices": [
         { "id": "how", "text": "How does a Mutual arbitration work?", "next": "how", "effects": [{ "type": "flag", "key": "zekk.met" }] },
@@ -40,6 +41,7 @@
     },
     "again": {
       "speaker": "Zekk-of-Nine",
+      "expression": "pleased",
       "text": "[klik-vek]. Still owed, still unpaid, still beautiful. You have come back to the dispute; the dispute notices.",
       "choices": [
         { "id": "how", "text": "Explain the arbitration again.", "next": "how", "effects": [] },

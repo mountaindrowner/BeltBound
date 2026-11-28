@@ -1,0 +1,36 @@
+{
+  "asset": "scene.title.keyart",
+  "date": "2026-11-28T15:51:07.157491+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/create-image-pixen",
+  "request": {
+    "description": "Original 16-bit sci-fi space adventure pixel art title screen key art, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, deep navy space with industrial ochre, steel grey and coolant teal accents, strong readable silhouettes. Wide cinematic composition. The left 40 percent of the frame is calm, almost empty deep navy space with only a few faint tiny stars and a very soft dark dust haze, nothing else there: no planet, no rocks, no ships, no station. In the right part of the frame: a giant ochre and tan banded gas planet with a wide tilted golden ring, upper right, large and partly cut off by the right edge; an amber asteroid belt of many small rocks sweeping across the lower right below it; far off in the lower right among the rocks, a small spoked wheel space station with an ochre and steel outer ring, thin spokes and a glowing teal hub; and small near the middle right, in front of the planet, a tiny orange and steel survey mining ship with a square core and twin forward mining booms, flying toward the planet with a short teal engine glow. A sense of immense scale, quiet and adventure. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame.",
+    "image_size": {
+      "width": 480,
+      "height": 272
+    },
+    "no_background": false,
+    "detail": "highly detailed",
+    "outline": "selective outline"
+  },
+  "note": "M5-ART-02 sub-batch 3: title key art (pixen alternative, 480x272; would be cropped to 480x270 by removing rows)",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": null,
+  "usage": {
+    "type": "generations",
+    "generations": 1.0
+  },
+  "responseMeta": {
+    "usage": {
+      "type": "generations",
+      "generations": 1.0
+    },
+    "image": "<image>",
+    "enhanced_prompt": null,
+    "enhance_usage": null
+  },
+  "balanceBefore": 7317.70000000001,
+  "balanceAfter": 7316.70000000001,
+  "approval": "candidate"
+}
