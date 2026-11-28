@@ -24,7 +24,8 @@ import { MAX_CREDITS, type BuildingState, type ColonyState, type GameEvent, type
 /** Goods named as a quantity in a sentence: "ferrite plates", "fuel cells" (countable names take an s). */
 export function goodsName(content: Content, resource: string): string {
   const name = content.resources.get(resource)!.name.toLowerCase();
-  return /(cell|charge)$/.test(name) ? `${name}s` : name;
+  // Countable goods take a plural ("4 comet specimens", "2 power cores"); bulk goods (ore, ice, glass, lattice) do not.
+  return /(cell|charge|specimen|circuit|core|coil)$/.test(name) ? `${name}s` : name;
 }
 
 /** A sell trip waits for at least this share of a full load (as cargo drones do). */
