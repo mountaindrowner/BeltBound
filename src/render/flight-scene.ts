@@ -6,6 +6,7 @@ import { machineStatus, powerReport } from '../domain/colony.ts';
 import { LINK_TICKS } from '../domain/boarding.ts';
 import { enemyIntent, isDisabled } from '../domain/combat.ts';
 import { sectorOf } from '../domain/commands.ts';
+import { pulseSignals } from '../domain/scanner.ts';
 import type { FlightInput } from '../domain/flight.ts';
 import type { GameEvent } from '../domain/state.ts';
 import { fittedModuleIds, shipStats } from '../domain/stats.ts';
@@ -65,6 +66,8 @@ export class FlightScene extends Phaser.Scene {
   private enemySprite: Phaser.GameObjects.Image | null = null;
   private enemyId = '';
   private bursts: { x: number; y: number; age: number }[] = [];
+  /** Seconds since the last active pulse, or null; pings show for four seconds. */
+  private pulseAge: number | null = null;
   private lastShieldHit = -100;
   private readonly landmarkSprites = new Map<string, Phaser.GameObjects.Image>();
   private readyFired = false;
@@ -313,6 +316,7 @@ export class FlightScene extends Phaser.Scene {
         return;
       }
       if (e.type === 'EnemyDestroyed' && this.enemySprite) this.bursts.push({ x: this.enemySprite.x, y: this.enemySprite.y, age: 0 });
+      if (e.type === 'ScanPulsed') this.pulseAge = 0;
       if (e.type === 'ShipHit' && e.shield > 0) this.lastShieldHit = this.deps.game.state.tick;
       if (e.type === 'OreExtracted') {
         rocksChanged = true;
@@ -561,6 +565,26 @@ export class FlightScene extends Phaser.Scene {
     for (const c of sector.contacts) if (c.id !== state.target && !state.flags[`dialogue.done.${c.dialogue}`]) mark(c.x, c.y, 'diamond', 0xe2ad58);
     if (state.encounter.enemy && state.encounter.enemy.id !== state.target) mark(state.encounter.enemy.x, state.encounter.enemy.y, 'triangle', 0xef8269);
     if (target) mark(target.x, target.y, 'triangle', target.hostile ? 0xef8269 : 0xc2f1da);
+    // Signals a pulse found but nobody has charted: a standing violet hint at the edge.
+    for (const l of sector.landmarks) if (l.id !== state.target && state.flags[`signal.${l.id}`] && !state.flags[`seen.${l.id}`]) mark(l.x, l.y, 'diamond', 0xb48ee0);
+    // Active pulse: a ring sweeping out from the ship, then every return pinged for four seconds.
+    if (this.pulseAge !== null) {
+      this.pulseAge += delta / 1000;
+      if (this.pulseAge >= 4) this.pulseAge = null;
+      else {
+        const sweep = Math.min(1, this.pulseAge / 0.7);
+        if (sweep < 1) g.lineStyle(1, 0xc2f1da, 1 - sweep).strokeCircle(sx, sy, Math.round(12 + sweep * cam.width * 0.6));
+        const blink = this.frameCount % 20 < 14;
+        for (const sig of pulseSignals(this.deps.game.content, state)) {
+          if (sig.id === state.target) continue;
+          const colour = sig.kind === 'hostile' ? 0xef8269 : sig.kind === 'ore' ? 0xe2ad58 : 0xb48ee0;
+          if (blink) mark(sig.x, sig.y, sig.kind === 'hostile' ? 'triangle' : sig.kind === 'ore' ? 'ring' : 'diamond', colour);
+          const lx = sig.x - cam.scrollX;
+          const ly = sig.y - cam.scrollY;
+          if (lx >= 0 && ly >= 0 && lx <= cam.width && ly <= cam.height) g.lineStyle(1, colour, blink ? 1 : 0.5).strokeCircle(Math.round(sig.x), Math.round(sig.y), 10);
+        }
+      }
+    }
 
     // Ore fragments drift from the rock into the hold.
     for (const p of this.pendingFragments.splice(0)) {

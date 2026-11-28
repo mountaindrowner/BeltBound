@@ -1,6 +1,18 @@
 # Status
 
-**Phase:** M3 — core sandbox systems, started (exploration of the Anchor system; boarding and capture; contracts; faction standing). **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+**Phase:** M3 — core sandbox systems, started (exploration of the Anchor system; boarding and capture; contracts; faction standing; active scanning). **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+
+## 2026-11-28 — ticket M3-02: active scanner pulse and deep scan
+
+Goal (masterplan v1.0 §3 "Scanning and exploration"): an active pulse that reveals signal classes at 1,500 units on an 8-second cooldown, and a 2-second deep scan of a selected signal that reveals yields or wreck contents, with directional pings rather than pixel hunting.
+
+Changes: `src/domain/scanner.ts` (pulse signals: wrecks, ruins, rich fields, hostiles; deep-scan rules shared by the command and the HUD; a per-tick deep scan that breaks on target change, range, docking or a jump); commands `ScanPulse` and `StartDeepScan`; uncharted wrecks and ruins a pulse finds become persistent `signal.<id>` places: "Unknown wreck signal" on the maps and the target card, with a violet edge marker; a deep scan charts a landmark and reveals its salvage (contents are now hidden until scanned or seen from salvage range), or reveals a rock's exact yield for the rest of the visit; save schema 9 with v8→v9 migration (fixture `save-v8-trusted-with-contracts.json`). UI: a Scan button with a recharge countdown, a sweep ring and four seconds of colour-coded pings, DEEP SCAN / SCANNING n% beside the main action, and a Target button on the sector map so off-screen signals can be selected.
+
+Verified: `npm run check` (**191/191 tests pass**), `npm run build`; e2e in the commit. New tests: a pulse finds what is within 1,500 and marks only new uncharted landmarks; signals on the map and target card stay unnamed; cooldown, countdown label and docked refusal; a deep scan completes in exactly 60 ticks, charts the wreck (with a Discovered event) and shows its contents; it breaks on target change and range, and is refused from too far or when there is nothing to learn; a scanned rock's yield stays known until a jump; a deep scan in progress round-trips; bad scanner state is refused; the v8 fixture migrates with its contracts and board intact.
+
+Not verified: human play, devices, CI; the masterplan's discovery log (first sightings, best finds, coordinates) and advanced scanners that expose concealed deposits are not built.
+
+---
 
 ## 2026-11-28 — ticket M3-06: faction reputation with consequences
 

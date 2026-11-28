@@ -22,7 +22,7 @@ import { Panels } from '../ui/panels.ts';
 const MIRROR_KEY = 'beltborn.settings.mirror-controls';
 const AUTOSAVE_TICKS = 30 * 30;
 /** Transactions that must be durable before anything else happens (masterplan §05.4). */
-const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'ShipCaptured', 'ShipSold', 'ContractAccepted', 'ContractDeclined', 'ContractCompleted', 'ContractAbandoned', 'AmendsMade', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed']);
+const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'ShipCaptured', 'ShipSold', 'ContractAccepted', 'ContractDeclined', 'ContractCompleted', 'ContractAbandoned', 'AmendsMade', 'ScanPulsed', 'DeepScanned', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed']);
 
 function loadMirrorSetting(): boolean {
   try {
@@ -135,6 +135,7 @@ async function boot(): Promise<void> {
       : action.kind === 'salvage' ? game.dispatch({ type: 'Salvage', landmark: target.id })
       : action.kind === 'board' ? game.dispatch({ type: 'StartBoarding' })
       : action.kind === 'abort-board' ? game.dispatch({ type: 'CancelBoarding' })
+      : action.kind === 'deep-scan' ? game.dispatch({ type: 'StartDeepScan' })
       : null;
     if (result === null) {
       input.cancelAll();
@@ -147,6 +148,10 @@ async function boot(): Promise<void> {
     {
       onAction: () => doAction(false),
       onSecondary: () => doAction(true),
+      onScan: () => {
+        const r = game.dispatch({ type: 'ScanPulse' });
+        if (!r.ok) hud.showToast(r.detail);
+      },
       onMenu: () => {
         menuPaused = true;
         input.cancelAll();
@@ -243,6 +248,12 @@ async function boot(): Promise<void> {
         hud.showToast(`${worse ? 'Warning: ' : ''}${name} now ${e.to}: ${what}.`, 6000);
       }
       if (e.type === 'AmendsMade') hud.showToast(`Restitution paid: ${e.credits.toLocaleString('en-US')} Cr. ${factionName(content, e.faction)} will deal with you again.`);
+      if (e.type === 'ScanPulsed') hud.showToast(e.signals === 0 ? 'Pulse: nothing within 1,500.' : `Pulse: ${e.signals} signal${e.signals === 1 ? '' : 's'} within 1,500${e.newSignals.length > 0 ? ` · ${e.newSignals.length} new` : ''}.`);
+      if (e.type === 'DeepScanned') {
+        const view = selectTarget(content, game.state);
+        hud.showToast(view ? `Deep scan: ${view.name} · ${view.detail}` : 'Deep scan complete.', 4000);
+      }
+      if (e.type === 'DeepScanBroken' && e.reason === 'range') hud.showToast('Deep scan lost: out of range.');
       if (e.type === 'HullBought') hud.showToast(`${content.hulls.get(e.hull)!.name} bought. It waits in the Hangar.`);
       if (e.type === 'ShipSwitched') hud.showToast(`Now flying your ${game.state.shipName}.`);
       if (e.type === 'Repaired') hud.showToast(`Repaired ${e.hull} hull for ${e.credits} Cr`);

@@ -10,10 +10,10 @@ import { MAX_ACCEPTED } from '../domain/contracts.ts';
  * 1 = M1 first loop. 2 = adds `colony`. 3 = adds drones and `wallClockMs` (offline production).
  * 4 = adds `combat` and `encounter` (pirates). 5 = adds owned ships in hangars.
  * 6 = adds `sectorRocks` (several sectors per system). 7 = adds the disable meter on pirates and `boarding`.
- * 8 = adds `contracts` (station boards and accepted contracts).
+ * 8 = adds `contracts` (station boards and accepted contracts). 9 = adds the active `scanner`.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 8;
+export const SAVE_SCHEMA_VERSION = 9;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -139,7 +139,7 @@ const contractTerms = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('survey'), sector: z.string(), landmark: z.string() }),
 ]);
 const contractSchema = z.strictObject({ id: z.string(), template: z.string(), station: z.string(), terms: contractTerms, reward: q, reputation: z.number().int().min(0).max(100), progress: q });
-const stateSchema = z.strictObject({
+const stateV8Shape = {
   ...stateV7Shape,
   schemaVersion: z.literal(8),
   contracts: z.strictObject({
@@ -147,6 +147,12 @@ const stateSchema = z.strictObject({
     accepted: z.array(contractSchema).max(8),
     nextSerial: q,
   }),
+};
+const stateV8Schema = z.strictObject(stateV8Shape);
+const stateSchema = z.strictObject({
+  ...stateV8Shape,
+  schemaVersion: z.literal(9),
+  scanner: z.strictObject({ readyTick: q, deep: z.strictObject({ target: z.string(), ticks: q }).nullable(), knownRocks: z.array(z.string()).max(2000) }),
 });
 
 /**
@@ -210,13 +216,18 @@ function migrateV6toV7(v6: z.infer<typeof stateV6Schema>): z.infer<typeof stateV
   return { ...v6, schemaVersion: 7, encounter: { ...v6.encounter, enemy }, boarding: null };
 }
 
-function migrateV7toV8(v7: z.infer<typeof stateV7Schema>): z.infer<typeof stateSchema> {
+function migrateV7toV8(v7: z.infer<typeof stateV7Schema>): z.infer<typeof stateV8Schema> {
   // v8 adds contract boards. Boards are made on the next dock, so a save made
   // while docked gets its board then; nothing is accepted yet.
   return { ...v7, schemaVersion: 8, contracts: { boards: {}, accepted: [], nextSerial: 1 } };
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateSchema } as const;
+function migrateV8toV9(v8: z.infer<typeof stateV8Schema>): z.infer<typeof stateSchema> {
+  // v9 adds the active scanner: ready now, nothing being scanned, no rocks scanned yet.
+  return { ...v8, schemaVersion: 9, scanner: { readyTick: 0, deep: null, knownRocks: [] } };
+}
+
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -228,6 +239,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 5: return migrateV5toV6(s as z.infer<typeof stateV5Schema>);
     case 6: return migrateV6toV7(s as z.infer<typeof stateV6Schema>);
     case 7: return migrateV7toV8(s as z.infer<typeof stateV7Schema>);
+    case 8: return migrateV8toV9(s as z.infer<typeof stateV8Schema>);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -345,6 +357,9 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     if (enemy.disable > def.hull * 1000 || enemy.disabledUntilTick > state.tick + 60 * SIM_HZ) return fail('invalid', 'enemy disable state is inconsistent');
   }
   if (state.boarding !== null && (enemy === null || state.boarding.enemy !== enemy.id || state.dockedAt !== null)) return fail('invalid', 'boarding a ship that is not there');
+  if (state.scanner.readyTick > state.tick + 8 * SIM_HZ) return fail('invalid', 'scanner cooldown is inconsistent');
+  if (state.scanner.deep !== null && (state.scanner.deep.target !== state.target || state.dockedAt !== null)) return fail('invalid', 'a deep scan without its target');
+  for (const id of state.scanner.knownRocks) if (!state.asteroids.some((a) => a.id === id)) return fail('invalid', 'a scanned rock that is not here');
   for (const f of Object.keys(state.reputation)) if (!content.factions.has(f)) return fail('unknown-content', `save references unknown faction ${f}`);
   const allStations = [...content.sectors.values()].flatMap((x) => x.stations);
   const contractProblem = (c: GameState['contracts']['accepted'][number]): string | null => {

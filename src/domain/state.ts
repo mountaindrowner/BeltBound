@@ -130,6 +130,13 @@ export interface ContractsState {
   readonly nextSerial: number;
 }
 
+/** The active scanner: pulse cooldown, a deep scan in progress, and rocks whose yield is known on this visit. */
+export interface ScannerState {
+  readonly readyTick: number;
+  readonly deep: { readonly target: string; readonly ticks: number } | null;
+  readonly knownRocks: readonly string[];
+}
+
 /** A boarding link in progress: the pod is attached and the team is working. */
 export interface BoardingState {
   readonly enemy: string;
@@ -157,7 +164,7 @@ export interface StoredShip {
 }
 
 export interface GameState {
-  readonly schemaVersion: 8;
+  readonly schemaVersion: 9;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -179,6 +186,7 @@ export interface GameState {
   readonly encounter: EncounterState;
   readonly boarding: BoardingState | null;
   readonly contracts: ContractsState;
+  readonly scanner: ScannerState;
   /** slot id -> owned module instance id */
   readonly fit: Readonly<Record<string, string>>;
   readonly fitVersion: number;
@@ -251,6 +259,10 @@ export type GameEvent =
   | { readonly type: 'ReputationChanged'; readonly faction: string; readonly delta: number; readonly standing: number }
   | { readonly type: 'ReputationBandChanged'; readonly faction: string; readonly from: 'hostile' | 'restricted' | 'neutral' | 'trusted' | 'allied'; readonly to: 'hostile' | 'restricted' | 'neutral' | 'trusted' | 'allied' }
   | { readonly type: 'AmendsMade'; readonly faction: string; readonly credits: number }
+  | { readonly type: 'ScanPulsed'; readonly signals: number; readonly newSignals: readonly string[] }
+  | { readonly type: 'DeepScanStarted'; readonly target: string }
+  | { readonly type: 'DeepScanned'; readonly target: string }
+  | { readonly type: 'DeepScanBroken'; readonly target: string; readonly reason: 'range' | 'target' | 'docked' }
   | { readonly type: 'ShipSold'; readonly ship: string; readonly hull: string; readonly credits: number; readonly modulesReturned: number }
   | { readonly type: 'HullBought'; readonly ship: string; readonly hull: string; readonly credits: number }
   | { readonly type: 'ShipSwitched'; readonly from: string; readonly to: string; readonly hull: string }

@@ -2,6 +2,12 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.13.0 — Scanning (unreleased)
+
+- A Scan button sends out a pulse every eight seconds: wrecks, ruins, rich fields and hostiles within 1,500 light up with direction markers.
+- Wrecks and ruins a pulse finds stay on your maps as unknown signals until you chart them.
+- Select one (from the map if it is off screen) and press DEEP SCAN: two seconds later you know what it is and what is aboard. Deep-scan a rock to see its exact yield from afar.
+
 ## 0.12.0 — Standing (unreleased)
 
 - Factions remember you. Jobs for the Belt Union raise your standing; destroying or taking pirate ships lowers it with their owners.

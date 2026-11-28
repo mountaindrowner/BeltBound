@@ -254,5 +254,6 @@ function disableShip(content: Content, sector: SectorDef, state: GameState, even
     combat: { hull: Math.floor(stats.hullMax * 1000 * 0.3), shield: stats.shieldMax * 1000, lastHitTick: state.tick, firing: false },
     encounter: { ...state.encounter, enemy: null, nextSpawnTick: threat ? state.tick + raidIntervalTicks(content, state, sector, threat.intervalSeconds * SIM_HZ) : null },
     boarding: null,
+    scanner: { ...state.scanner, deep: null },
   }, station);
 }

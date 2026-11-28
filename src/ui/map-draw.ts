@@ -83,6 +83,17 @@ function placeIcon(ctx: CanvasRenderingContext2D, p: Place, x: number, y: number
       ctx.lineTo(x - s, y + s);
       ctx.stroke();
       break;
+    case 'signal':
+      // An unidentified pulse return: a dashed violet ring with a dot.
+      ctx.strokeStyle = C.violet;
+      ctx.setLineDash([2, 2]);
+      ctx.beginPath();
+      ctx.arc(x, y, s + 1, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = C.violet;
+      ctx.fillRect(x - 1, y - 1, 2, 2);
+      break;
     case 'field':
       break;
   }

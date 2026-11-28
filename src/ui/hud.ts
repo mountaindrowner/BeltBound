@@ -6,6 +6,7 @@ export interface HudCallbacks {
   readonly onAction: () => void;
   readonly onSecondary: () => void;
   readonly onMenu: () => void;
+  readonly onScan: () => void;
   readonly onNextHull: () => void;
 }
 
@@ -25,6 +26,7 @@ export class Hud {
   private readonly targetRange = el('target-range');
   private readonly action = el<HTMLButtonElement>('btn-action');
   private readonly secondary = el<HTMLButtonElement>('btn-action2');
+  private readonly scan = el<HTMLButtonElement>('btn-scan');
   private readonly toast = el('toast');
   private readonly hud = el('hud');
   private toastTimer = 0;
@@ -34,6 +36,7 @@ export class Hud {
     this.action.addEventListener('click', () => callbacks.onAction());
     this.secondary.addEventListener('click', () => callbacks.onSecondary());
     el('btn-pause').addEventListener('click', () => callbacks.onMenu());
+    this.scan.addEventListener('click', () => callbacks.onScan());
     const hull = el('btn-hull');
     hull.hidden = !reviewMode;
     hull.addEventListener('click', () => callbacks.onNextHull());
@@ -67,10 +70,13 @@ export class Hud {
     this.brake.classList.toggle('active', braking);
 
     const action = target?.action;
-    const key = JSON.stringify([view.shipName, view.credits, view.hull, view.shield, view.cargoUsed, view.cargoCapacity, view.objective, target?.id, target?.detail, target?.distance, action, target?.secondary]);
+    const key = JSON.stringify([view.shipName, view.credits, view.hull, view.shield, view.cargoUsed, view.cargoCapacity, view.objective, target?.id, target?.detail, target?.distance, action, target?.secondary, view.scan]);
     if (key === this.cache) return;
     this.cache = key;
 
+    this.scan.textContent = view.scan.label;
+    this.scan.disabled = !view.scan.ready;
+    this.scan.setAttribute('aria-label', view.scan.ready ? 'Active scan pulse' : `Scanner recharging: ${view.scan.label}`);
     this.credits.textContent = `${view.credits.toLocaleString('en-US')} Cr`;
     this.cargo.textContent = `Cargo ${view.cargoUsed}/${view.cargoCapacity}${view.cargoUsed >= view.cargoCapacity ? ' FULL' : ''}`;
     this.cargo.classList.toggle('full', view.cargoUsed >= view.cargoCapacity);

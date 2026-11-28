@@ -679,6 +679,38 @@ try {
     await fresh.close();
   }
 
+  // ---------- Scanning: pulse, a signal on the map, deep scan ----------
+  {
+    const patience = bundledContent().sectors.get('sector.anchor.dock-nine')!.landmarks.find((l) => l.id === 'landmark.patience')!;
+    const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+    const first = await open(fresh, '?e2e=1');
+    await injectSave(first.page, encodeSave(preparedOpenSpaceSave(patience.x + 1000, patience.y), 1000, Date.now()));
+    await first.page.close();
+    const { page, player, errors } = await open(fresh, '?e2e=1');
+    await page.waitForTimeout(400);
+    await page.locator('#btn-scan').tap();
+    await page.waitForFunction(() => (window as unknown as { beltbornState: () => { flags: Record<string, boolean> } }).beltbornState().flags['signal.landmark.patience'] === true, undefined, { timeout: 3000 });
+    await page.waitForTimeout(900);
+    await player.shot('39-pulse.png');
+    check(((await page.locator('#btn-scan').textContent()) ?? '').startsWith('Scan '), 'the Scan button should count down while recharging');
+    await page.locator('#btn-map').tap();
+    await page.waitForSelector('button[data-target="landmark.patience"]');
+    await player.shot('40-signal-on-map.png');
+    await page.locator('button[data-target="landmark.patience"]').tap();
+    await page.waitForSelector('#panel', { state: 'hidden' });
+    check(((await page.locator('#target-name').textContent()) ?? '') === 'Unknown wreck signal', 'the target card should not name an uncharted wreck');
+    check(((await page.locator('#btn-action2').textContent()) ?? '') === 'DEEP SCAN', 'an uncharted wreck should offer DEEP SCAN');
+    await page.locator('#btn-action2').tap();
+    await page.waitForFunction(() => (window as unknown as { beltbornState: () => { flags: Record<string, boolean> } }).beltbornState().flags['seen.landmark.patience'] === true, undefined, { timeout: 4000 });
+    await page.waitForTimeout(300);
+    await player.shot('41-deep-scanned.png');
+    const detail = (await page.locator('#target-detail').textContent()) ?? '';
+    check(((await page.locator('#target-name').textContent()) ?? '') === patience.name && detail.startsWith('Salvage: '), `a deep scan should chart the wreck and show its contents, got "${detail}"`);
+    log.push(`scanning: a pulse found the Patience 1,000 units out as an unknown wreck signal; targeted from the map, a two-second deep scan charted it and showed "${detail}"`);
+    check(errors.length === 0, `scanner console errors: ${errors.join(' | ')}`);
+    await fresh.close();
+  }
+
   // ---------- A second ship: buy, fit and fly the Needle, then reload ----------
   {
     const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });

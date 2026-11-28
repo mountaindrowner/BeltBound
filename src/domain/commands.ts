@@ -1,5 +1,6 @@
 import { boardingBlocker, boardingBlockerText, contest, MAX_SHIPS } from './boarding.ts';
 import { ABANDON_REPUTATION, completionBlocker, dockedBoardStation, markBoardLeft, MAX_ACCEPTED, refreshBoardOnDock, turnOver } from './contracts.ts';
+import { deepScanBlocker, PULSE_COOLDOWN_TICKS, pulseReadyIn, pulseSignals } from './scanner.ts';
 import { changeReputation, contractRefusal, priceAt, restitutionCost } from './reputation.ts';
 import { addUnits, buildingCost, hasUnits, storageCapacity, storageUsed } from './colony.ts';
 import type { ClaimSiteDef, Content, SectorDef, StationDef } from './content-types.ts';
@@ -41,6 +42,8 @@ export type Command =
   | { readonly id: string; readonly type: 'CompleteContract'; readonly contract: string }
   | { readonly id: string; readonly type: 'AbandonContract'; readonly contract: string }
   | { readonly id: string; readonly type: 'MakeAmends' }
+  | { readonly id: string; readonly type: 'ScanPulse' }
+  | { readonly id: string; readonly type: 'StartDeepScan' }
   | { readonly id: string; readonly type: 'CancelBoarding' }
   | { readonly id: string; readonly type: 'BuyDrone'; readonly def: string }
   | { readonly id: string; readonly type: 'AssignDrone'; readonly drone: string; readonly task: DroneTask | null }
@@ -134,7 +137,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'manual' });
       const combat = state.combat.firing ? { ...state.combat, firing: false } : state.combat;
       if (state.combat.firing) events.push({ type: 'FiringChanged', firing: false });
-      return done({ ...state, target: command.target, mining, combat }, ...events);
+      if (state.scanner.deep) events.push({ type: 'DeepScanBroken', target: state.scanner.deep.target, reason: 'target' });
+      return done({ ...state, target: command.target, mining, combat, scanner: { ...state.scanner, deep: null } }, ...events);
     }
 
     case 'StartMining': {
@@ -157,10 +161,12 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const events: GameEvent[] = [];
       if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'docked' });
       if (state.boarding) events.push({ type: 'BoardingBroken', enemy: state.boarding.enemy, reason: 'docked' });
+      if (state.scanner.deep) events.push({ type: 'DeepScanBroken', target: state.scanner.deep.target, reason: 'docked' });
       events.push({ type: 'Docked', station: station.id });
       const next: GameState = {
         ...state,
         boarding: null,
+        scanner: { ...state.scanner, deep: null },
         dockedAt: station.id,
         target: station.id,
         mining: { active: false, accumulator: 0 },
@@ -543,6 +549,22 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const events: GameEvent[] = [{ type: 'ContractAbandoned', contract: contract.id, faction: issuer.faction, reputation: ABANDON_REPUTATION }];
       const next = changeReputation({ ...state, contracts: { ...state.contracts, accepted: state.contracts.accepted.filter((c) => c.id !== contract.id) } }, issuer.faction, ABANDON_REPUTATION, events);
       return done(next, ...events);
+    }
+
+    case 'ScanPulse': {
+      if (state.dockedAt !== null) return fail('docked', 'undock to scan');
+      const wait = pulseReadyIn(state);
+      if (wait > 0) return fail('cooling-down', `scanner recharging: ${Math.ceil(wait / 30)} s`);
+      const signals = pulseSignals(content, state);
+      const fresh = signals.filter((sig) => (sig.kind === 'wreck' || sig.kind === 'ruin') && !sig.charted && !state.flags[`signal.${sig.id}`]).map((sig) => sig.id);
+      const flags = fresh.length === 0 ? state.flags : { ...state.flags, ...Object.fromEntries(fresh.map((id) => [`signal.${id}`, true as const])) };
+      return done(setFlag({ ...state, flags, scanner: { ...state.scanner, readyTick: state.tick + PULSE_COOLDOWN_TICKS } }, 'did.scan'), { type: 'ScanPulsed', signals: signals.length, newSignals: fresh });
+    }
+
+    case 'StartDeepScan': {
+      const blocker = deepScanBlocker(content, state, state.target);
+      if (blocker !== null) return fail(blocker, { docked: 'undock to scan', 'no-target': 'select a wreck, ruin or rock to scan', 'nothing-to-learn': 'already scanned', 'out-of-range': 'too far: get within 1,500' }[blocker]);
+      return done({ ...state, scanner: { ...state.scanner, deep: { target: state.target!, ticks: 0 } } }, { type: 'DeepScanStarted', target: state.target! });
     }
 
     case 'MakeAmends': {

@@ -447,11 +447,13 @@ export class Panels {
             'div',
             { class: pl.id === open.selected ? 'row selected' : 'row' },
             h('div', { class: 'grow', click: () => select(pl.id) }, h('div', {}, `${pl.name}`), h('div', { class: 'sub' }, `${pl.note}${dist}`)),
+            // Far signals are off screen: target them from here to deep scan them.
+            view.here && (pl.kind === 'signal' || pl.kind === 'wreck' || pl.kind === 'ruin') ? h('button', { type: 'button', 'data-target': pl.id, click: () => { this.run(game.dispatch({ type: 'SelectTarget', target: pl.id })); this.back(); } }, 'Target') : null,
             h('button', { type: 'button', 'data-course': pl.id, click: () => { this.nav.setCourse({ sector: open.sector, x: pl.x, y: pl.y, label: pl.name }); this.notify(`Course set: ${pl.name}`); this.back(); } }, 'Go'),
           ),
         );
       }
-      side.append(h('p', { class: 'note' }, view.uncharted > 0 ? `${view.uncharted} signal${view.uncharted === 1 ? '' : 's'} not yet charted here. Fly within scanner range (600) to find them.` : 'Everything here is charted.'));
+      side.append(h('p', { class: 'note' }, view.uncharted > 0 ? `${view.uncharted} signal${view.uncharted === 1 ? '' : 's'} not yet charted here. Scan to locate them within 1,500, or fly within 600.` : 'Everything here is charted.'));
     } else if (open.tab === 'system') {
       const view = selectSystemMap(game.content, state);
       title = `${view.name} system`;

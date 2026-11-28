@@ -32,7 +32,7 @@ content/
   dialogues/                      [T] authored conversation graphs
 src/
   app/main.ts                     [T] bootstrap, autosave policy, lifecycle pause
-  domain/                         [T] commands, world-step, world, combat, boarding, contracts, reputation, colony, drones, offline, market, stats, tutorial, new-game, state, flight, sector, clock, random (pure)
+  domain/                         [T] commands, world-step, world, combat, boarding, contracts, reputation, scanner, colony, drones, offline, market, stats, tutorial, new-game, state, flight, sector, clock, random (pure)
   application/                    [T] game (controller), selectors (UI views), navigation (maps, courses), save-codec, save-service
   content/                        [T] load (schemas + cross-validation), bundled (JSON imports)
   platform/input/                 [T] touch-controls (pure router), dom-input (DOM binding)

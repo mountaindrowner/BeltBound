@@ -30,7 +30,7 @@ export function createNewGame(content: Content): GameState {
   }
 
   return {
-    schemaVersion: 8,
+    schemaVersion: 9,
     contentVersion: def.contentVersion,
     revision: 0,
     tick: 0,
@@ -48,6 +48,7 @@ export function createNewGame(content: Content): GameState {
     encounter: { enemy: null, nextSpawnTick: null, defeated: 0, nextEnemy: 1 },
     boarding: null,
     contracts: { boards: {}, accepted: [], nextSerial: 1 },
+    scanner: { readyTick: 0, deep: null, knownRocks: [] },
     fit,
     fitVersion: 1,
     modules,

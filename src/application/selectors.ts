@@ -3,6 +3,7 @@ import { droneCapacity } from '../domain/drones.ts';
 import { isVisited } from './navigation.ts';
 import { boardingBlocker, boardingBlockerText, contest, LINK_TICKS } from '../domain/boarding.ts';
 import { enemyIntent, isDisabled } from '../domain/combat.ts';
+import { DEEP_SCAN_TICKS, deepScanBlocker, pulseReadyIn } from '../domain/scanner.ts';
 import { completionBlocker, dockedBoardStation, MAX_ACCEPTED } from '../domain/contracts.ts';
 import { BAND_NAMES, bandOf, contractRefusal, priceAt, priceChangePercent, restitutionCost, type Band } from '../domain/reputation.ts';
 import { SIM_HZ } from '../domain/clock.ts';
@@ -27,6 +28,8 @@ export interface HudView {
   readonly tutorialDone: boolean;
   readonly docked: boolean;
   readonly inDialogue: boolean;
+  /** The active scanner button: label shows the recharge countdown. */
+  readonly scan: { readonly ready: boolean; readonly label: string };
 }
 
 export function selectHud(content: Content, state: GameState): HudView {
@@ -47,12 +50,13 @@ export function selectHud(content: Content, state: GameState): HudView {
     tutorialDone: state.tutorial.step >= last,
     docked: state.dockedAt !== null,
     inDialogue: state.dialogue !== null,
+    scan: pulseReadyIn(state) === 0 ? { ready: true, label: 'Scan' } : { ready: false, label: `Scan ${Math.ceil(pulseReadyIn(state) / SIM_HZ)}s` },
   };
 }
 
 export type ContextAction =
   | { readonly kind: 'none' }
-  | { readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage' | 'attack' | 'cease' | 'jump' | 'salvage' | 'board' | 'abort-board'; readonly label: string; readonly enabled: boolean; readonly reason: string };
+  | { readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage' | 'attack' | 'cease' | 'jump' | 'salvage' | 'board' | 'abort-board' | 'deep-scan'; readonly label: string; readonly enabled: boolean; readonly reason: string };
 
 export interface TargetView {
   readonly id: string;
@@ -68,6 +72,16 @@ export interface TargetView {
   readonly hostile?: boolean;
 }
 
+/** The DEEP SCAN button for a landmark or rock, or SCANNING with progress while one runs. */
+function deepScanAction(content: Content, state: GameState, known: boolean): { secondary?: ContextAction } {
+  const deep = state.scanner.deep;
+  if (deep !== null && deep.target === state.target) return { secondary: { kind: 'deep-scan', label: `SCANNING ${Math.floor((deep.ticks * 100) / DEEP_SCAN_TICKS)}%`, enabled: false, reason: 'Hold steady: deep scan in progress' } };
+  if (known) return {};
+  const blocker = deepScanBlocker(content, state, state.target);
+  if (blocker === 'nothing-to-learn' || blocker === 'docked' || blocker === 'no-target') return {};
+  return { secondary: { kind: 'deep-scan', label: 'DEEP SCAN', enabled: blocker === null, reason: blocker === null ? '2 s · reveals contents or yield' : 'Get within 1,500 to deep scan' } };
+}
+
 export function selectTarget(content: Content, state: GameState): TargetView | null {
   if (state.target === null || state.dockedAt !== null) return null;
   const sector = sectorOf(content, state);
@@ -79,7 +93,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const surface = distanceToAsteroidSurface(state, asteroid.id)!;
     const distance = Math.max(0, Math.round(surface));
     // Yield is readable up close, or from afar with a survey scanner.
-    const known = surface <= sector.miningRange || surface <= stats.scanRange;
+    const known = surface <= sector.miningRange || surface <= stats.scanRange || state.scanner.knownRocks.includes(asteroid.id);
     const detail = known ? `${resource.name} · ${asteroid.remaining} left` : `${resource.name} · yield unknown`;
     let action: ContextAction;
     if (state.mining.active) action = { kind: 'stop', label: 'STOP', enabled: true, reason: 'Mining' };
@@ -87,7 +101,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
       const blocker = miningBlocker(content, state);
       action = { kind: 'mine', label: 'MINE', enabled: blocker === null, reason: blocker === null ? 'In range' : miningBlockerText(blocker) };
     }
-    return { id: asteroid.id, name: 'Asteroid', detail, distance, x: asteroid.x, y: asteroid.y, radius: asteroid.radius, action };
+    return { id: asteroid.id, name: 'Asteroid', detail, distance, x: asteroid.x, y: asteroid.y, radius: asteroid.radius, action, ...deepScanAction(content, state, known) };
   }
 
   const station = sector.stations.find((s) => s.id === state.target);
@@ -151,9 +165,12 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const stripped = state.flags[`salvaged.${landmark.id}`] === true;
     const loot = landmark.salvage;
     const what = loot ? [loot.credits > 0 ? `${loot.credits} Cr` : '', ...Object.entries(loot.cargo).map(([r, n]) => `${n} ${content.resources.get(r)!.name.toLowerCase()}`)].filter(Boolean).join(', ') : '';
-    const detail = stripped ? 'Already stripped' : loot ? `Salvage: ${what}` : landmark.description;
+    // Contents are known from a deep scan, or by looking in from salvage range.
+    const scanned = state.flags[`scanned.${landmark.id}`] === true || d <= reach;
+    const detail = stripped ? 'Already stripped' : loot ? (scanned ? `Salvage: ${what}` : 'Salvage aboard: deep scan to see what') : landmark.description;
     const action: ContextAction = !loot || stripped ? { kind: 'none' } : { kind: 'salvage', label: 'SALVAGE', enabled: d <= reach, reason: d <= reach ? 'In range' : 'Fly closer' };
-    return { id: landmark.id, name: landmark.name, detail, distance: Math.max(0, Math.round(d - reach)), x: landmark.x, y: landmark.y, radius: Math.max(14, landmark.collisionRadius), action };
+    const charted = state.flags[`seen.${landmark.id}`] === true;
+    return { id: landmark.id, name: charted ? landmark.name : `Unknown ${landmark.kind} signal`, detail, distance: Math.max(0, Math.round(d - reach)), x: landmark.x, y: landmark.y, radius: Math.max(14, landmark.collisionRadius), action, ...deepScanAction(content, state, scanned && charted) };
   }
 
   const site = sector.claimSites.find((s) => s.id === state.target);

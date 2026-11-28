@@ -190,3 +190,14 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Pirate standing | −2 per kill, −10 per capture; no way to raise it yet | Red Wake content |
 | Warnings | A toast on every band change, saying what changes; the Standing sheet shows the next threshold | — |
 | Saves | No schema change; unknown faction ids are refused on load | — |
+
+## 2026-11-28 — M3-02: active scanner
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Who has it | Every ship has the active pulse (masterplan treats it as baseline); the survey scanner module still extends the passive range for rock yields | advanced scanners |
+| Signal classes | Wreck, ruin, rich field, hostile. Uncharted wrecks and ruins stay on the maps as unnamed signals; fields and hostiles are pinged only (fields are already charted in a visited sector) | new signal kinds (creatures, caches) |
+| Deep scan | 2 s with the target selected and within 1,500; any target change, docking, a jump or drifting out of range breaks it. Charts a landmark and reveals contents; reveals a rock's yield for the rest of the visit | hazards |
+| Wreck contents | Hidden until deep scanned or seen from salvage range (previously always shown) | — |
+| Selecting far signals | A Target button on the sector map, because signals are usually off screen | tap-the-edge-ping, if players expect it |
+| Saves | Schema 9 adds `scanner` (cooldown, scan in progress, rocks known this visit); signals and scans are flags | — |

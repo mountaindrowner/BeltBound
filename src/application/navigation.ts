@@ -66,7 +66,7 @@ export function courseWaypoint(content: Content, state: GameState, course: Cours
   return { x, y, label, distance: Math.round(Math.hypot(state.ship.x - x, state.ship.y - y)), viaGate };
 }
 
-export type PlaceKind = 'station' | 'colony' | 'claim' | 'gate' | 'wreck' | 'ruin' | 'contact' | 'field';
+export type PlaceKind = 'station' | 'colony' | 'claim' | 'gate' | 'wreck' | 'ruin' | 'contact' | 'field' | 'signal';
 
 export interface Place {
   readonly id: string;
@@ -112,6 +112,8 @@ export function selectSectorMap(content: Content, state: GameState, sectorId = s
   for (const l of sector.landmarks) {
     if (!state.flags[`seen.${l.id}`]) {
       uncharted++;
+      // A pulse found it: its place is known, not what it is.
+      if (state.flags[`signal.${l.id}`]) places.push({ id: l.id, kind: 'signal', name: `Unknown ${l.kind} signal`, note: 'Fly within 600 or deep scan it to chart it', x: l.x, y: l.y, radius: 14 });
       continue;
     }
     const stripped = state.flags[`salvaged.${l.id}`] === true;
