@@ -796,7 +796,9 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   await answerComms(page, ['now', 'ready'], '67-mara-first-shipment.png');
   s = await state();
   check(['mission.ch2.more-hands', EMBER, SEAT].every((m) => s.missions.completed.filter((x) => x === m).length === 1), `chapter 2 missions should each be complete once: ${s.missions.completed.join(', ')}`);
-  check(Object.keys(s.missions.active).length === 0 && s.comms.length === 0 && (await page.locator('#btn-comms').isHidden()), 'after chapter 2 no job should be open and no call waiting');
+  // Chapter 3 begins at once: Freeport Passage is pinned, the Drift lane is open, and Mara calls about it.
+  check(JSON.stringify(Object.keys(s.missions.active)) === JSON.stringify(['mission.ch3.freeport-passage']) && s.missions.pinned === 'mission.ch3.freeport-passage', `after chapter 2 only Freeport Passage should be open and pinned (active: ${Object.keys(s.missions.active).join(', ')})`);
+  check(s.flags['unlock.drift'] === true && s.comms.includes('dialogue.mara.drift-lane') && (await page.locator('#btn-comms').isVisible()), 'after chapter 2 the Drift lane should be open with Mara calling about it');
   const finalJournal = await journalShot(page, player, '68-chapter-two-journal.png', '2.3 Second Seat · done');
   check(finalJournal.includes('2.3 Second Seat · done'), 'the journal should list Second Seat as done');
   log.push(`chapter 2.3: Mara's call; the lane home (one more fuel cell); leased a Burro from Mara for exactly 1,500 Cr; flew it, fitted Mara's spare Mk II laser, back into the Kestrel; hired a captain (${fee} Cr); sent it mining; its first load sold for ${seatSale} Cr and the mission paid exactly 2,500 Cr on top; Mara's report answered`);
