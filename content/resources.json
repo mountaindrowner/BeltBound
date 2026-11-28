@@ -10,6 +10,9 @@
     {"id": "resource.glass", "name": "Glass", "referencePrice": 25, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.silicate", "kind": "processed"},
     {"id": "resource.coolant", "name": "Coolant", "referencePrice": 16, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ice", "kind": "processed"},
     {"id": "resource.boarding-charge", "name": "Boarding charge", "referencePrice": 110, "hardnessPermille": 1000, "protected": true, "kind": "processed", "asteroidSprite": "asteroid.ferrite"},
-    {"id": "resource.fuel-cell", "name": "Fuel cell", "referencePrice": 45, "hardnessPermille": 1000, "protected": true, "kind": "processed", "asteroidSprite": "asteroid.ferrite"}
+    {"id": "resource.fuel-cell", "name": "Fuel cell", "referencePrice": 45, "hardnessPermille": 1000, "protected": true, "kind": "processed", "asteroidSprite": "asteroid.ferrite"},
+    {"id": "resource.nickel-ore", "name": "Nickel ore", "referencePrice": 32, "hardnessPermille": 800, "protected": false, "kind": "raw", "asteroidSprite": "asteroid.ferrite"},
+    {"id": "resource.volatile-ice", "name": "Volatile ice", "referencePrice": 38, "hardnessPermille": 1000, "protected": false, "kind": "raw", "asteroidSprite": "asteroid.ice"},
+    {"id": "resource.alloy-plates", "name": "Alloy plates", "referencePrice": 55, "hardnessPermille": 1000, "protected": false, "kind": "processed", "asteroidSprite": "asteroid.ferrite"}
   ]
 }

@@ -8,6 +8,7 @@
   --ochre-3: #e2ad58;
   --ochre-4: #ffe1a0;
   --teal-3: #74c5b3;
+  --teal-4: #c2f1da;
   --red-3: #ef8269;
   --text-scale: 1;
   font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -226,6 +227,22 @@ button:focus-visible {
   background: var(--navy-1);
 }
 
+/* The third choice (terms for a beaten crew, a tow home): the same size as the second, teal for a peaceful way out. */
+#btn-action3 {
+  min-width: 88px;
+  min-height: 56px;
+  border-color: var(--teal-3);
+  color: var(--teal-4);
+  background: var(--navy-1);
+}
+
+#btn-action2[data-kind='surrender'],
+#btn-action2[data-kind='recover'] {
+  border-color: var(--teal-3);
+  color: var(--teal-4);
+}
+
+#btn-action3:disabled,
 #btn-action2:disabled {
   border-style: dashed;
   border-color: var(--navy-3);
@@ -268,11 +285,33 @@ button:focus-visible {
   color: var(--teal-3);
 }
 
+/* A boss telegraph: what it is about to do and what to do about it. Text plus a blink, never colour alone. */
+#target-warning {
+  color: var(--red-3);
+  font-weight: bold;
+  letter-spacing: 0.04em;
+}
+
+#target-warning.blink {
+  animation: warning-blink 0.5s steps(2, jump-none) infinite;
+}
+
+@keyframes warning-blink {
+  50% {
+    color: var(--ochre-4);
+  }
+}
+
+.reduce-motion #target-warning.blink {
+  animation: none;
+}
+
 #toast {
   position: absolute;
   /* Centred in the space between the thumbstick side and the action buttons, never over them. */
   left: calc(var(--pad-l) + 96px);
-  right: calc(var(--pad-r) + 312px);
+  /* --actions-w is the action cluster's live width (set by the HUD), so a third button never sits under a toast. */
+  right: calc(var(--pad-r) + var(--actions-w, 312px));
   bottom: calc(var(--pad-b) + 16px);
   width: fit-content;
   margin: 0 auto;
@@ -284,7 +323,7 @@ button:focus-visible {
 }
 
 .mirrored #toast {
-  left: calc(var(--pad-l) + 312px);
+  left: calc(var(--pad-l) + var(--actions-w, 312px));
   right: calc(var(--pad-r) + 96px);
 }
 
@@ -440,6 +479,15 @@ button:focus-visible {
   color: var(--teal-3);
 }
 
+/* A row's sub-line keeps its warning or good colour (the plain .row .sub grey would otherwise win). */
+.row .sub.warn {
+  color: var(--red-3);
+}
+
+.row .sub.good {
+  color: var(--teal-3);
+}
+
 .summary {
   display: flex;
   flex-wrap: wrap;
@@ -471,6 +519,21 @@ button:focus-visible {
 /* Drone rows: the description takes the full width, job buttons wrap underneath. */
 .row.wrap > .grow {
   flex-basis: 100%;
+}
+
+/* Trade rows: what you know about a good, then its buttons underneath (one layout at every width). */
+.trade-row {
+  flex-wrap: wrap;
+}
+
+.trade-row > .grow {
+  flex-basis: 100%;
+}
+
+.trade-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .jobs {

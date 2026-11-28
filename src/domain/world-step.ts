@@ -18,7 +18,7 @@ import { cargoUsed, type GameEvent, type GameState } from './state.ts';
 import { flightProfile, shipStats } from './stats.ts';
 import { advanceTutorial } from './tutorial.ts';
 import { stepMissions } from './missions.ts';
-import { visibleContacts } from './world.ts';
+import { presentLandmarks, visibleContacts } from './world.ts';
 
 /** One unit of ore is extracted each time the accumulator reaches this. */
 const UNIT_THRESHOLD = 1000 * SIM_HZ;
@@ -44,7 +44,7 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
       ...sector.stations.map((s) => ({ x: s.x, y: s.y, radius: s.collisionRadius })),
       ...visibleContacts(sector, next).map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
       ...sector.claimSites.map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
-      ...sector.landmarks.filter((l) => l.collisionRadius > 0).map((l) => ({ x: l.x, y: l.y, radius: l.collisionRadius })),
+      ...presentLandmarks(sector, next).filter((l) => l.collisionRadius > 0).map((l) => ({ x: l.x, y: l.y, radius: l.collisionRadius })),
     ];
     next = { ...next, ship: resolveCollisions(moved, hull.collisionRadius, { halfWidth: sector.halfWidth, halfHeight: sector.halfHeight, asteroids: obstacles }) };
 
@@ -89,7 +89,7 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
 
   // Passive scanner (masterplan: 600 units): landmarks are charted the first time they come in range.
   if (next.dockedAt === null) {
-    for (const l of sectorOf(content, next).landmarks) {
+    for (const l of presentLandmarks(sectorOf(content, next), next)) {
       if (next.flags[`seen.${l.id}`]) continue;
       if (Math.hypot(next.ship.x - l.x, next.ship.y - l.y) <= SCANNER_RANGE) {
         next = { ...next, flags: { ...next.flags, [`seen.${l.id}`]: true } };

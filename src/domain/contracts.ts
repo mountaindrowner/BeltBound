@@ -143,7 +143,7 @@ export function completionBlocker(content: Content, state: GameState, contract: 
 
 /** Per tick: raiders destroyed or taken count toward bounties in that sector. */
 export function stepContracts(state: GameState, events: readonly GameEvent[]): GameState {
-  const kills = events.filter((e) => e.type === 'EnemyDestroyed' || e.type === 'ShipCaptured').length;
+  const kills = events.filter((e) => e.type === 'EnemyDestroyed' || e.type === 'ShipCaptured' || e.type === 'EnemySurrendered').length;
   if (kills === 0 || state.contracts.accepted.length === 0) return state;
   let changed = false;
   const accepted = state.contracts.accepted.map((c) => {

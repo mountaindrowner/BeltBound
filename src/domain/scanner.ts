@@ -2,6 +2,7 @@ import { SIM_HZ } from './clock.ts';
 import type { Content } from './content-types.ts';
 import type { GameEvent, GameState } from './state.ts';
 import { learnPhrase } from './language.ts';
+import { presentLandmarks } from './world.ts';
 
 /**
  * Active scanning (masterplan v1.0 §3 "Scanning and exploration"). The
@@ -38,7 +39,7 @@ export function pulseSignals(content: Content, state: GameState): Signal[] {
     const distance = Math.hypot(sx - x, sy - y);
     if (distance - reach <= PULSE_RANGE) out.push({ id, kind, x: sx, y: sy, distance: Math.round(distance), charted });
   };
-  for (const l of sector.landmarks) add(l.id, l.kind, l.x, l.y, 0, state.flags[`seen.${l.id}`] === true);
+  for (const l of presentLandmarks(sector, state)) add(l.id, l.kind, l.x, l.y, 0, state.flags[`seen.${l.id}`] === true);
   for (const f of sector.field.clusters) add(f.id, 'ore', f.x, f.y, f.radius, true);
   for (const h of sector.hazards) add(h.id, 'hazard', h.x, h.y, h.radius, true);
   const enemy = state.encounter.enemy;
@@ -63,7 +64,7 @@ export function deepScanBlocker(content: Content, state: GameState, target: stri
 
 function deepScanPoint(content: Content, state: GameState, target: string): { x: number; y: number; known: boolean } | null {
   const sector = content.sectors.get(state.sectorId)!;
-  const l = sector.landmarks.find((x) => x.id === target);
+  const l = presentLandmarks(sector, state).find((x) => x.id === target);
   if (l) return { x: l.x, y: l.y, known: state.flags[`scanned.${l.id}`] === true || state.flags[`salvaged.${l.id}`] === true };
   const a = state.asteroids.find((x) => x.id === target);
   if (a) return { x: a.x, y: a.y, known: state.scanner.knownRocks.includes(a.id) || a.remaining <= 0 };

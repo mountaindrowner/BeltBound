@@ -34,7 +34,7 @@ export function createNewGame(content: Content): GameState {
   const active = Object.fromEntries(opening.map((m) => [m.id, { stage: 0, counts: {}, done: [], missed: [], startedTick: 0 }]));
 
   return {
-    schemaVersion: 12,
+    schemaVersion: 13,
     contentVersion: def.contentVersion,
     revision: 0,
     tick: 0,
@@ -49,7 +49,7 @@ export function createNewGame(content: Content): GameState {
     nextShip: 2,
     ship: { x: sector.start.x, y: sector.start.y, vx: 0, vy: 0, heading: 0, throttle: 0 },
     combat: { hull: hullDef.base.hull * 1000, shield: hullDef.base.shield * 1000, lastHitTick: 0, firing: false },
-    encounter: { enemy: null, nextSpawnTick: null, defeated: 0, nextEnemy: 1 },
+    encounter: { enemy: null, nextSpawnTick: null, defeated: 0, nextEnemy: 1, scripted: [] },
     boarding: null,
     contracts: { boards: {}, accepted: [], nextSerial: 1, completed: {} },
     lexicon: {},
@@ -62,6 +62,7 @@ export function createNewGame(content: Content): GameState {
     asteroids,
     sectorRocks: {},
     markets,
+    marketMemory: {},
     colony: null,
     dockedAt: null,
     target: null,

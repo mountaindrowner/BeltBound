@@ -1,15 +1,16 @@
-import { boardingBlocker, boardingBlockerText, contest, MAX_SHIPS } from './boarding.ts';
+import { acceptSurrender, boardingBlocker, boardingBlockerText, contest, MAX_SHIPS, surrenderBlocker, surrenderBlockerText } from './boarding.ts';
+import { parkHull } from './encounters.ts';
+import { notePrices, tradeBuyQuote, tradeSellQuote } from './trade.ts';
 import { ABANDON_REPUTATION, completionBlocker, dockedBoardStation, markBoardLeft, MAX_ACCEPTED, refreshBoardOnDock, turnOver } from './contracts.ts';
 import { assignBlocker, captainFee, hasCaptain } from './fleet.ts';
 import { clauseBonusPermille, knownPhrases, learnPhrase } from './language.ts';
 import { deepScanBlocker, PULSE_COOLDOWN_TICKS, pulseReadyIn, pulseSignals } from './scanner.ts';
 import { changeReputation, contractRefusal, priceAt, restitutionCost } from './reputation.ts';
 import { addUnits, buildBlocker, buildingCost, storageCapacity, storageUsed } from './colony.ts';
-import type { ClaimSiteDef, Content, SectorDef, StationDef } from './content-types.ts';
+import type { ClaimSiteDef, Content, LandmarkDef, SectorDef, StationDef } from './content-types.ts';
 import { droneBuyBlocker } from './drones.ts';
-import { arrivalAt, enterSector, visibleContacts } from './world.ts';
+import { arrivalAt, enterSector, presentLandmarks, visibleContacts } from './world.ts';
 import { applyEffects, choiceBlocker, openingNode, stepMissions } from './missions.ts';
-import { quoteBuy, quoteSell } from './market.ts';
 import { cargoUsed, fail, isQuantity, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result } from './state.ts';
 import { evaluateFit, shipStats } from './stats.ts';
 import { advanceTutorial, lastTutorialStep } from './tutorial.ts';
@@ -57,7 +58,11 @@ export type Command =
   | { readonly id: string; readonly type: 'Transfer'; readonly resource: string; readonly units: number; readonly direction: 'to-colony' | 'to-ship' }
   | { readonly id: string; readonly type: 'OpenComms' }
   | { readonly id: string; readonly type: 'PinMission'; readonly mission: string | null }
-  | { readonly id: string; readonly type: 'UseSupply'; readonly supply: string };
+  | { readonly id: string; readonly type: 'UseSupply'; readonly supply: string }
+  /** Offer a beaten crew its terms (masterplan 3.2 "broker a surrender"): pay its price and the hull is yours. */
+  | { readonly id: string; readonly type: 'OfferSurrender'; readonly enemy: string }
+  /** Tow a vacant wreck home whole (masterplan 3.2 "recover a vacant equivalent wreck without violence"). */
+  | { readonly id: string; readonly type: 'RecoverWreck'; readonly landmark: string };
 
 export interface Outcome {
   readonly state: GameState;
@@ -141,7 +146,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
   switch (command.type) {
     case 'SelectTarget': {
       if (command.target !== null) {
-        const exists = state.asteroids.some((a) => a.id === command.target && a.remaining > 0) || sector.stations.some((s) => s.id === command.target) || visibleContacts(sector, state).some((c) => c.id === command.target) || sector.claimSites.some((c) => c.id === command.target) || state.encounter.enemy?.id === command.target || sector.gates.some((g) => g.id === command.target) || sector.landmarks.some((l) => l.id === command.target);
+        const exists = state.asteroids.some((a) => a.id === command.target && a.remaining > 0) || sector.stations.some((s) => s.id === command.target) || visibleContacts(sector, state).some((c) => c.id === command.target) || sector.claimSites.some((c) => c.id === command.target) || state.encounter.enemy?.id === command.target || sector.gates.some((g) => g.id === command.target) || presentLandmarks(sector, state).some((l) => l.id === command.target);
         if (!exists) return fail('unknown-target', `nothing to select: ${String(command.target)}`);
       }
       if (command.target === state.target) return done(state);
@@ -186,12 +191,14 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         combat: { ...state.combat, firing: false },
         ship: { ...state.ship, vx: 0, vy: 0, throttle: 0 },
       };
-      return done(setFlag(refreshBoardOnDock(content, next, station), 'did.dock'), ...events);
+      // Docking shows the board and the market: both are remembered (masterplan 3.1: learn spreads).
+      return done(notePrices(setFlag(refreshBoardOnDock(content, next, station), 'did.dock'), station.id), ...events);
     }
 
     case 'Undock': {
       if (state.dockedAt === null) return fail('not-docked', 'not docked');
-      return done(markBoardLeft({ ...state, dockedAt: null }, state.dockedAt), { type: 'Undocked', station: state.dockedAt });
+      // The prices you leave with (after your own trades) are the ones you remember.
+      return done(notePrices(markBoardLeft({ ...state, dockedAt: null }, state.dockedAt), state.dockedAt), { type: 'Undocked', station: state.dockedAt });
     }
 
     case 'Sell':
@@ -217,14 +224,12 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       let credits = state.credits;
       const events: GameEvent[] = [];
       for (const line of lines) {
-        const def = content.resources.get(line.resource);
-        const entry = station.market[line.resource];
-        if (!def || !entry) return fail('not-traded', `${line.resource} is not traded here`);
-        const quote = quoteSell(def, { target: entry.target, stock: stock[line.resource] ?? 0 }, line.units);
+        if (!content.resources.has(line.resource) || !station.market[line.resource]) return fail('not-traded', `${line.resource} is not traded here`);
+        const quote = tradeSellQuote(content, state, station, line.resource, line.units, stock[line.resource] ?? 0);
         credits += quote.total;
         stock[line.resource] = quote.stockAfter;
         cargo[line.resource] = (cargo[line.resource] ?? 0) - line.units;
-        events.push({ type: 'Sold', resource: line.resource, units: line.units, credits: quote.total });
+        events.push({ type: 'Sold', station: station.id, resource: line.resource, units: line.units, credits: quote.total, fee: quote.fee });
       }
       if (credits > MAX_CREDITS) return fail('credit-cap', 'credit balance limit reached');
       const held = Object.fromEntries(Object.entries(cargo).filter(([, units]) => units > 0));
@@ -238,10 +243,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const market = state.markets[station.id]!;
       if (command.quoteVersion !== market.version) return fail('stale-quote', 'prices changed; review the new quote');
       if (!isQuantity(command.units) || command.units === 0) return fail('bad-quantity', 'choose a whole number of units');
-      const def = content.resources.get(command.resource);
-      const entry = station.market[command.resource];
-      if (!def || !entry) return fail('not-traded', `${command.resource} is not traded here`);
-      const quote = quoteBuy(def, { target: entry.target, stock: market.stock[command.resource] ?? 0 }, command.units);
+      if (!content.resources.has(command.resource) || !station.market[command.resource]) return fail('not-traded', `${command.resource} is not traded here`);
+      const quote = tradeBuyQuote(content, state, station, command.resource, command.units);
       if (quote.units < command.units) return fail('insufficient-stock', 'the station does not have that many units');
       if (quote.total > state.credits) return fail('insufficient-credits', 'not enough credits');
       if (cargoUsed(state.cargo) + command.units > shipStats(content, state).cargoCapacity) return fail('cargo-full', 'not enough cargo space');
@@ -251,7 +254,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         cargo: { ...state.cargo, [command.resource]: (state.cargo[command.resource] ?? 0) + command.units },
         markets: { ...state.markets, [station.id]: { version: market.version + 1, stock: { ...market.stock, [command.resource]: quote.stockAfter } } },
       };
-      return done(next, { type: 'Bought', resource: command.resource, units: command.units, credits: quote.total });
+      return done(next, { type: 'Bought', station: station.id, resource: command.resource, units: command.units, credits: quote.total, fee: quote.fee });
     }
 
     case 'BuyModule': {
@@ -327,7 +330,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const events: GameEvent[] = [{ type: 'ChoiceResolved', dialogue: dialogue.id, node: command.node, choice: choice.id }];
       // A node pays out once, ever: replays and repeat visits change nothing.
       if (state.resolvedChoices[key] === undefined) {
-        const credits = choice.effects.reduce((sum, e) => sum + (e.type === 'credits' ? e.amount : 0), state.credits);
+        const credits = choice.effects.reduce((sum, e) => sum + (e.type === 'credits' ? e.amount : e.type === 'pay' ? -e.amount : 0), state.credits);
         if (credits < 0 || credits > MAX_CREDITS) return fail('credit-range', 'that would leave an invalid balance');
         next = applyEffects(content, { ...state, resolvedChoices: { ...state.resolvedChoices, [key]: choice.id } }, choice.effects, events);
       }
@@ -364,6 +367,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (!site) return fail('out-of-range', 'fly to your rock to build');
       const def = content.buildings.get(command.def);
       if (!def) return fail('unknown-building', `no building ${command.def}`);
+      const licence = licenceBlocker(state, def);
+      if (licence !== null) return fail('licence-locked', licence);
       const cost = buildingCost(def, colony);
       const blocker = buildBlocker(site, colony, state.credits, def, command.socket);
       if (blocker === 'bad-socket') return fail(blocker, 'no such socket');
@@ -397,6 +402,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (command.recipe !== null) {
         const recipe = content.recipes.get(command.recipe);
         if (!recipe || recipe.machine !== machine) return fail('wrong-recipe', 'that machine cannot run this recipe');
+        const licence = licenceBlocker(state, recipe);
+        if (licence !== null) return fail('licence-locked', licence);
       }
       if (command.recipe === building.recipe) return done(state);
       // Changing or clearing the order cancels the batch in progress and returns its reserved inputs.
@@ -449,7 +456,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
 
     case 'Salvage': {
       if (state.dockedAt !== null) return fail('docked', 'undock first');
-      const landmark = sector.landmarks.find((l) => l.id === command.landmark);
+      const landmark = presentLandmarks(sector, state).find((l) => l.id === command.landmark);
       if (!landmark) return fail('unknown-landmark', `nothing called ${command.landmark} here`);
       if (!landmark.salvage) return fail('nothing-to-salvage', 'there is nothing to take here');
       if (state.flags[`salvaged.${landmark.id}`]) return fail('already-salvaged', 'already stripped');
@@ -747,6 +754,38 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       return done({ ...state, supplies, combat: { ...state.combat, hull } }, { type: 'SupplyUsed', supply: def.id, hull: Math.round((hull - state.combat.hull) / 1000) });
     }
 
+    case 'OfferSurrender': {
+      const enemy = state.encounter.enemy;
+      if (enemy === null || enemy.id !== command.enemy) return fail('no-hostile', 'that ship is not here');
+      const blocker = surrenderBlocker(content, state);
+      if (blocker !== null) return fail(blocker, surrenderBlockerText(content, state, blocker));
+      const events: GameEvent[] = [];
+      return done(acceptSurrender(content, state, events), ...events);
+    }
+
+    case 'RecoverWreck': {
+      if (state.dockedAt !== null) return fail('docked', 'undock first');
+      const landmark = presentLandmarks(sector, state).find((l) => l.id === command.landmark);
+      if (!landmark) return fail('unknown-landmark', `nothing called ${command.landmark} here`);
+      const blocker = recoverBlocker(content, state, landmark);
+      if (blocker !== null) return fail('cannot-recover', blocker);
+      const tow = landmark.recover!;
+      const hull = content.hulls.get(tow.hull)!;
+      const parked = parkHull(content, { ...state, credits: state.credits - tow.credits }, hull.id, hull.base.hull * tow.conditionPermille, tow.station);
+      let next: GameState = { ...parked.state, flags: { ...parked.state.flags, [`recovered.${landmark.id}`]: true, [`seen.${landmark.id}`]: true, 'did.first-recovery': true } };
+      const events: GameEvent[] = [{ type: 'WreckRecovered', landmark: landmark.id, ship: parked.ship, hull: hull.id, station: tow.station, credits: tow.credits }];
+      // The wreck has gone: anything aimed at it lets go.
+      if (next.scanner.deep?.target === landmark.id) {
+        events.push({ type: 'DeepScanBroken', target: landmark.id, reason: 'target' });
+        next = { ...next, scanner: { ...next.scanner, deep: null } };
+      }
+      if (next.target === landmark.id) {
+        events.push({ type: 'TargetChanged', target: null });
+        next = { ...next, target: null };
+      }
+      return done(next, ...events);
+    }
+
     case 'SkipTutorial': {
       const last = lastTutorialStep(content);
       if (state.tutorial.step >= last) return done(state);
@@ -784,4 +823,23 @@ export function miningBlockerText(blocker: NonNullable<ReturnType<typeof miningB
     case 'out-of-range': return 'Fly closer';
     case 'cargo-full': return 'Cargo full — sell at Dock Nine';
   }
+}
+
+/** The licence sentence for a building or recipe the player may not use yet, or null. Build, SetRecipe and the colony sheet share it. */
+export function licenceBlocker(state: GameState, def: { readonly requires: { readonly flag: string; readonly lockedText: string } | null }): string | null {
+  return def.requires !== null && state.flags[def.requires.flag] !== true ? def.requires.lockedText : null;
+}
+
+/** Why this wreck cannot be towed home now, or null. The RecoverWreck command and the target card share it. */
+export function recoverBlocker(content: Content, state: GameState, landmark: LandmarkDef): string | null {
+  const tow = landmark.recover;
+  if (tow === null) return 'Nothing here can be towed whole';
+  if (state.flags[`recovered.${landmark.id}`]) return 'Already towed home';
+  if (state.flags[`salvaged.${landmark.id}`]) return 'Stripped for parts: nothing left to tow';
+  if (state.dockedAt !== null) return 'Undock first';
+  if (Math.hypot(state.ship.x - landmark.x, state.ship.y - landmark.y) > SALVAGE_RANGE + landmark.collisionRadius) return 'Fly closer to attach the tow';
+  if (state.hangar.length + 1 >= MAX_SHIPS) return 'Your hangars are full: sell a ship';
+  if (state.credits < tow.credits) return `The tow costs ${tow.credits.toLocaleString('en-US')} Cr (you have ${state.credits.toLocaleString('en-US')})`;
+  void content;
+  return null;
 }

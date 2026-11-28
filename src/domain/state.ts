@@ -96,6 +96,34 @@ export interface EnemyState {
   readonly disable: number;
   /** Engines and guns are down until this tick (0 = never disabled). */
   readonly disabledUntilTick: number;
+  /** Boss phase index (0 for ordinary raiders). */
+  readonly phase: number;
+  /** A boss regroups at the start of a phase until this tick: no fire, shields back up (0 = not regrouping). */
+  readonly regroupUntilTick: number;
+  /** The scripted encounter this ship belongs to, or null for an ordinary raid. */
+  readonly encounter: string | null;
+}
+
+/**
+ * A scripted encounter waiting in a sector (a boss challenge, a marked ship): armed by a mission
+ * effect, engaged when the player comes within `radius` of its place. `phase` is the checkpoint a
+ * retreat returns to.
+ */
+export interface ScriptedEncounter {
+  readonly id: string;
+  readonly enemy: string;
+  readonly sector: string;
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  readonly hullPermille: number;
+  readonly phase: number;
+}
+
+/** Prices last seen at a station: its stock when you were there (prices follow from stock), and when. */
+export interface MarketMemory {
+  readonly tick: number;
+  readonly stock: Readonly<Record<string, number>>;
 }
 
 export type ContractTerms =
@@ -151,6 +179,8 @@ export interface EncounterState {
   readonly nextSpawnTick: number | null;
   readonly defeated: number;
   readonly nextEnemy: number;
+  /** Scripted encounters armed and not yet resolved, in the order they were armed. */
+  readonly scripted: readonly ScriptedEncounter[];
 }
 
 /** A ship the player owns but is not flying, parked in a station hangar with its own fit and damage. */
@@ -200,7 +230,7 @@ export interface MissionsState {
 }
 
 export interface GameState {
-  readonly schemaVersion: 12;
+  readonly schemaVersion: 13;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -238,6 +268,8 @@ export interface GameState {
   /** Rocks of other visited sectors, and when the player last left them. */
   readonly sectorRocks: Readonly<Record<string, { readonly asteroids: readonly AsteroidState[]; readonly leftTick: number }>>;
   readonly markets: Readonly<Record<string, MarketState>>;
+  /** What the player last saw at each station they have docked at (masterplan 3.1: learn spreads). */
+  readonly marketMemory: Readonly<Record<string, MarketMemory>>;
   readonly colony: ColonyState | null;
 
   readonly dockedAt: string | null;
@@ -266,8 +298,10 @@ export type GameEvent =
   | { readonly type: 'MiningStopped'; readonly reason: 'manual' | 'cargo-full' | 'out-of-range' | 'depleted' | 'docked' | 'no-tool' }
   | { readonly type: 'Docked'; readonly station: string }
   | { readonly type: 'Undocked'; readonly station: string }
-  | { readonly type: 'Sold'; readonly resource: string; readonly units: number; readonly credits: number }
-  | { readonly type: 'Bought'; readonly resource: string; readonly units: number; readonly credits: number }
+  /** `credits` is what reached you after the station's brokerage `fee`. */
+  | { readonly type: 'Sold'; readonly station: string; readonly resource: string; readonly units: number; readonly credits: number; readonly fee: number }
+  /** `credits` is what you paid, the station's brokerage `fee` included. */
+  | { readonly type: 'Bought'; readonly station: string; readonly resource: string; readonly units: number; readonly credits: number; readonly fee: number }
   | { readonly type: 'ModuleBought'; readonly module: string; readonly instance: string; readonly credits: number }
   | { readonly type: 'ModuleInstalled'; readonly slot: string; readonly module: string }
   | { readonly type: 'ModuleRemoved'; readonly slot: string; readonly module: string }
@@ -340,7 +374,22 @@ export type GameEvent =
   | { readonly type: 'BuildingGranted'; readonly building: string }
   /** `drone` is null when every cradle was full and its price was paid instead. */
   | { readonly type: 'DroneGiven'; readonly def: string; readonly drone: string | null; readonly credits: number }
-  | { readonly type: 'HullGiven'; readonly ship: string; readonly hull: string; readonly station: string; readonly credits: number };
+  | { readonly type: 'HullGiven'; readonly ship: string; readonly hull: string; readonly station: string; readonly credits: number }
+  /** A reward hull: `ship` is null when one was already owned or no berth was free, and its price came as `credits` instead. */
+  | { readonly type: 'HullGranted'; readonly hull: string; readonly ship: string | null; readonly station: string; readonly credits: number }
+  | { readonly type: 'CreditsPaid'; readonly credits: number }
+  /** A beaten crew took your terms and abandoned ship: the hull is yours, parked at `station`. */
+  | { readonly type: 'EnemySurrendered'; readonly enemy: string; readonly ship: string; readonly hull: string; readonly station: string; readonly credits: number }
+  /** A vacant wreck towed home whole. */
+  | { readonly type: 'WreckRecovered'; readonly landmark: string; readonly ship: string; readonly hull: string; readonly station: string; readonly credits: number }
+  | { readonly type: 'EncounterArmed'; readonly encounter: string; readonly sector: string }
+  /** A scripted enemy engaged; `phase` is the checkpoint it starts from. */
+  | { readonly type: 'EncounterEngaged'; readonly encounter: string; readonly enemy: string; readonly phase: number }
+  /** It broke off (you retreated, docked or were towed); it waits again from `phase`. */
+  | { readonly type: 'EncounterWithdrew'; readonly encounter: string; readonly phase: number }
+  | { readonly type: 'EncounterResolved'; readonly encounter: string; readonly outcome: 'destroyed' | 'captured' | 'surrendered' | 'stood-down' }
+  /** A boss entered a new phase (masterplan: telegraphed phases). */
+  | { readonly type: 'BossPhaseChanged'; readonly enemy: string; readonly def: string; readonly phase: number };
 
 export function cargoUsed(cargo: Readonly<Record<string, number>>): number {
   let total = 0;

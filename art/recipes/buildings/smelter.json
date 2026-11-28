@@ -1,0 +1,43 @@
+{
+  "id": "building.union.smelter",
+  "assetVersion": 1,
+  "kind": "building",
+  "approval": "candidate",
+  "description": "Union Works smelter: a steel stack, an ochre crucible with a molten mouth, and a casting bed of fresh ingots.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "species": "human",
+  "size": [18, 12],
+  "pivot": [9, 6],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
+    "s": { "ramp": "steel", "tone": 1, "shade": "flat" },
+    "D": { "ramp": "steel", "tone": 0, "shade": "flat" },
+    "O": { "ramp": "industrial-ochre", "tone": 2, "shade": "auto" },
+    "o": { "ramp": "industrial-ochre", "tone": 1, "shade": "flat" },
+    "Y": { "ramp": "industrial-ochre", "tone": 4, "shade": "flat" },
+    "I": { "ramp": "industrial-ochre", "tone": 3, "shade": "flat" },
+    "R": { "ramp": "hazard-red", "tone": 3, "shade": "flat" },
+    "r": { "ramp": "hazard-red", "tone": 2, "shade": "flat" }
+  },
+  "rows": [
+    "..................",
+    "..SS..............",
+    "..SS...OOOOOO.....",
+    "..SS..ORYYYYRO....",
+    ".SSSS.OrRRRRrO....",
+    ".SDDS.OOooooOOY...",
+    ".SDDS.SOOOOOOS.R..",
+    ".SDDSSSSSSSSSSIRI.",
+    ".SSSSSSSSSSSSSSSS.",
+    ".SsssssssssssssDS.",
+    ".DD....DD......DD.",
+    ".................."
+  ],
+  "anchors": []
+}

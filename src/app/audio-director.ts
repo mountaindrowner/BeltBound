@@ -1,5 +1,5 @@
 import { audioManifest } from '../audio/manifest.ts';
-import { cueForEvent, jumpCue, loopLevels, MIN_GAP_MS, nextMood, playerFire, wantedMood, type Mood } from '../audio/routing.ts';
+import { bossCharging, cueForEvent, jumpCue, loopLevels, MIN_GAP_MS, nextMood, playerFire, TELEGRAPH_CUE, wantedMood, type Mood } from '../audio/routing.ts';
 import type { Content } from '../domain/content-types.ts';
 import type { GameEvent, GameState } from '../domain/state.ts';
 import type { WebAudioEngine } from '../platform/audio/web-audio-engine.ts';
@@ -14,6 +14,7 @@ export class AudioDirector {
   private mood: { mood: Mood; pending: Mood | null; since: number } = { mood: 'explore', pending: null, since: 0 };
   private lastHitTick = -1_000_000;
   private nextShotAt = 0;
+  private wasCharging = false;
   private readonly content: Content;
   private readonly engine: WebAudioEngine;
   private readonly now: () => number;
@@ -52,6 +53,10 @@ export class AudioDirector {
   onFrame(state: GameState, paused: boolean): void {
     this.engine.setLoops(loopLevels(this.content, state, 0, paused));
     const t = this.now();
+    // A boss's charge is a telegraph: the warning plays as each charge starts.
+    const charging = !paused && bossCharging(this.content, state);
+    if (charging && !this.wasCharging) this.cue(TELEGRAPH_CUE);
+    this.wasCharging = charging;
     const fire = paused ? null : playerFire(this.content, state);
     if (fire && t >= this.nextShotAt) {
       this.engine.play(fire.cue);

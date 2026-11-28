@@ -35,6 +35,40 @@
       "outputs": {
         "resource.coolant": 3
       }
+    },
+    {
+      "id": "recipe.alloy-plates",
+      "name": "Alloy plates",
+      "machine": "smelter",
+      "seconds": 25,
+      "inputs": {
+        "resource.nickel-ore": 3,
+        "resource.ferrite-plates": 2
+      },
+      "outputs": {
+        "resource.alloy-plates": 3
+      },
+      "requires": {
+        "flag": "licence.smelter",
+        "lockedText": "Needs a smelter licence"
+      }
+    },
+    {
+      "id": "recipe.fuel-cells",
+      "name": "Fuel cells",
+      "machine": "chemical",
+      "seconds": 18,
+      "inputs": {
+        "resource.coolant": 2,
+        "resource.volatile-ice": 2
+      },
+      "outputs": {
+        "resource.fuel-cell": 4
+      },
+      "requires": {
+        "flag": "licence.chemical",
+        "lockedText": "Needs a chemical licence"
+      }
     }
   ]
 }

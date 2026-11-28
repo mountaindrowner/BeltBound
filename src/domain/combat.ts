@@ -1,35 +1,41 @@
 import { SIM_HZ } from './clock.ts';
 import type { Content, EnemyDef, SectorDef, StationDef, WeaponDef } from './content-types.ts';
+import { advancePhase, enemyRhythm, enemySpeed, enemyWeapon, encounterHere, isRegrouping, LEASH_MARGIN, nextPhaseDue, resolveEncounter, scriptedEnemy, scriptedSafe, withdrawn } from './encounters.ts';
 import { resolveCollisions } from './sector.ts';
-import { enterSector, visibleContacts } from './world.ts';
+import { enterSector, presentLandmarks, visibleContacts } from './world.ts';
 import type { CombatState, EnemyState, GameEvent, GameState } from './state.ts';
 import { shipStats } from './stats.ts';
 import { refreshBoardOnDock } from './contracts.ts';
 import { changeReputation, KILL_REPUTATION, nextRaidTick } from './reputation.ts';
+import { notePrices } from './trade.ts';
 
 /**
  * Real-time combat, deliberately small (masterplan Part IV §9): auto-aimed
  * weapons within range, shields that absorb first and recharge 4%/s after 5 s
  * without a hit, a pirate with a readable rhythm (charge, fire, reposition),
  * retreat at low hull, a safe zone around stations, and recovery instead of
- * game over. Hull and shield are integer milli-points.
+ * game over. Hull and shield are integer milli-points. Bosses fight in phases
+ * with their own weapon and rhythm (src/domain/encounters.ts).
  */
 
 const RECHARGE_DELAY_TICKS = 5 * SIM_HZ;
-/** Charge 0.7 s (telegraph), fire 2.5 s, reposition 0.8 s. */
+/** An ordinary raider's rhythm: charge 0.7 s (telegraph), fire 2.5 s, reposition 0.8 s. */
 export const CYCLE = { charge: 21, fire: 75, total: 120 } as const;
 const LEAVE_DISTANCE = 460;
 /** How long engines and guns stay down once the disable meter fills. */
 export const DISABLE_TICKS = 20 * SIM_HZ;
 const TOW_FEE_CAP = 300;
 
-export type Intent = 'closing' | 'charging' | 'firing' | 'repositioning' | 'fleeing';
+export type Intent = 'closing' | 'charging' | 'firing' | 'repositioning' | 'fleeing' | 'regrouping';
 
-export function enemyIntent(enemy: EnemyState): Intent {
+/** What it is doing now. Pass its definition for a boss's own rhythm, and the tick to see a regroup. */
+export function enemyIntent(enemy: EnemyState, def?: EnemyDef, tick?: number): Intent {
   if (enemy.mode === 'flee') return 'fleeing';
+  if (tick !== undefined && isRegrouping(enemy, tick)) return 'regrouping';
   if (enemy.mode === 'approach') return 'closing';
-  if (enemy.cycle < CYCLE.charge) return 'charging';
-  if (enemy.cycle < CYCLE.charge + CYCLE.fire) return 'firing';
+  const rhythm = enemyRhythm(def, enemy);
+  if (enemy.cycle < rhythm.charge) return 'charging';
+  if (enemy.cycle < rhythm.charge + rhythm.fire) return 'firing';
   return 'repositioning';
 }
 
@@ -72,11 +78,11 @@ function obstacles(sector: SectorDef, state: GameState): { x: number; y: number;
     ...sector.stations.map((s) => ({ x: s.x, y: s.y, radius: s.collisionRadius })),
     ...visibleContacts(sector, state).map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
     ...sector.claimSites.map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
-    ...sector.landmarks.filter((l) => l.collisionRadius > 0).map((l) => ({ x: l.x, y: l.y, radius: l.collisionRadius })),
+    ...presentLandmarks(sector, state).filter((l) => l.collisionRadius > 0).map((l) => ({ x: l.x, y: l.y, radius: l.collisionRadius })),
   ];
 }
 
-function spawnEnemy(content: Content, sector: SectorDef, state: GameState, def: EnemyDef): EnemyState {
+function spawnEnemy(sector: SectorDef, state: GameState, def: EnemyDef): EnemyState {
   const threat = sector.threat!;
   // Come in from the side away from the station (or the gate home), so the way out is behind the player.
   const station = sector.stations[0] ?? sector.gates[0] ?? { x: 0, y: 0 };
@@ -92,14 +98,20 @@ function spawnEnemy(content: Content, sector: SectorDef, state: GameState, def: 
     def.collisionRadius,
     { halfWidth: sector.halfWidth, halfHeight: sector.halfHeight, asteroids: obstacles(sector, state) },
   );
-  void content;
-  return { id: `enemy.instance.${state.encounter.nextEnemy}`, def: def.id, x: placed.x, y: placed.y, heading: Math.atan2(-dx, dy) + 0, hull: def.hull * 1000, shield: def.shield * 1000, lastHitTick: 0, mode: 'approach', cycle: 0, disable: 0, disabledUntilTick: 0 };
+  return { id: `enemy.instance.${state.encounter.nextEnemy}`, def: def.id, x: placed.x, y: placed.y, heading: Math.atan2(-dx, dy) + 0, hull: def.hull * 1000, shield: def.shield * 1000, lastHitTick: 0, mode: 'approach', cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null };
 }
 
 function moveEnemy(sector: SectorDef, state: GameState, def: EnemyDef, e: EnemyState, vx: number, vy: number): EnemyState {
   const moved = resolveCollisions({ x: e.x + vx / SIM_HZ, y: e.y + vy / SIM_HZ, vx, vy, heading: e.heading, throttle: 0 }, def.collisionRadius, { halfWidth: sector.halfWidth, halfHeight: sector.halfHeight, asteroids: obstacles(sector, state) });
   const heading = Math.hypot(vx, vy) > 1 ? Math.atan2(vx, -vy) + 0 : e.heading;
   return { ...e, x: moved.x, y: moved.y, heading };
+}
+
+/** Selecting the newcomer makes ATTACK one tap away, unless that would cut off mining or a deep scan. */
+function takeSelection(state: GameState, enemy: EnemyState, events: GameEvent[]): GameState {
+  if (state.target !== null && (state.mining.active || state.scanner.deep !== null)) return state;
+  events.push({ type: 'TargetChanged', target: enemy.id });
+  return { ...state, target: enemy.id };
 }
 
 /**
@@ -116,35 +128,46 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
 
   // Spawning: only once onboarding is over, out in open space, away from the station's guns.
   const tutorialDone = s.tutorial.step >= content.tutorialSteps.length - 1;
-  if (threat && encounter.enemy === null && encounter.nextSpawnTick !== null && s.tick >= encounter.nextSpawnTick && s.dockedAt === null && tutorialDone && !inSafeZone(sector, s.ship.x, s.ship.y)) {
+  const canEngage = encounter.enemy === null && s.dockedAt === null && tutorialDone;
+  // A scripted encounter takes a free slot first; inside its radius ordinary raids hold off.
+  const armed = canEngage ? encounterHere(s) : null;
+  if (armed !== null && !scriptedSafe(sector, s.ship.x, s.ship.y)) {
+    const enemy = scriptedEnemy(content, s, armed);
+    encounter = { ...encounter, enemy, nextEnemy: encounter.nextEnemy + 1 };
+    events.push({ type: 'EnemySpawned', enemy: enemy.id, def: enemy.def }, { type: 'EncounterEngaged', encounter: armed.id, enemy: enemy.id, phase: enemy.phase });
+    s = takeSelection(s, enemy, events);
+  } else if (armed === null && canEngage && threat && encounter.nextSpawnTick !== null && s.tick >= encounter.nextSpawnTick && !inSafeZone(sector, s.ship.x, s.ship.y)) {
     // Pirate types take turns, so the first is always the gentlest of the list.
     const def = content.enemies.get(threat.enemies[(encounter.nextEnemy - 1) % threat.enemies.length]!)!;
-    const enemy = spawnEnemy(content, sector, s, def);
+    const enemy = spawnEnemy(sector, s, def);
     encounter = { ...encounter, enemy, nextEnemy: encounter.nextEnemy + 1, nextSpawnTick: null };
     events.push({ type: 'EnemySpawned', enemy: enemy.id, def: def.id });
-    // The raider takes the selection so ATTACK is one tap away, unless that would cut off mining or a deep scan.
-    if (s.target === null || (!s.mining.active && s.scanner.deep === null)) {
-      s = { ...s, target: enemy.id };
-      events.push({ type: 'TargetChanged', target: enemy.id });
-    }
+    s = takeSelection(s, enemy, events);
   }
 
   let enemy = encounter.enemy;
   if (enemy !== null) {
     const def = content.enemies.get(enemy.def)!;
+    const post = enemy.encounter === null ? null : (encounter.scripted.find((e) => e.id === enemy!.encounter) ?? null);
     const dx = s.ship.x - enemy.x;
     const dy = s.ship.y - enemy.y;
     const dist = Math.hypot(dx, dy) || 1;
     const ux = dx / dist;
     const uy = dy / dist;
     const disabled = isDisabled(enemy, s.tick);
+    const weaponNow = enemyWeapon(def, enemy);
+    const speedNow = enemySpeed(def, enemy);
+    const rhythm = enemyRhythm(def, enemy);
+    const safe = post !== null ? scriptedSafe(sector, s.ship.x, s.ship.y) : inSafeZone(sector, s.ship.x, s.ship.y);
+    // A scripted enemy will not be dragged across the sector: past its leash it returns to its post.
+    const leashed = post !== null && Math.hypot(s.ship.x - post.x, s.ship.y - post.y) > post.radius + LEASH_MARGIN;
     let mode = enemy.mode;
     if (disabled) {
       // Engines and guns dark: it drifts in place and cannot fire, recharge or run.
-    } else if (mode !== 'flee' && (s.dockedAt !== null || inSafeZone(sector, s.ship.x, s.ship.y))) mode = 'flee';
+    } else if (mode !== 'flee' && (s.dockedAt !== null || safe || leashed)) mode = 'flee';
     else if (mode !== 'flee' && def.fleeBelowPercent > 0 && enemy.hull * 100 < def.hull * 1000 * def.fleeBelowPercent) mode = 'flee';
-    if (!disabled && mode === 'approach' && dist <= def.weapon.range * 0.85) mode = 'attack';
-    if (!disabled && mode === 'attack' && dist > def.weapon.range * 1.4) mode = 'approach';
+    if (!disabled && mode === 'approach' && dist <= weaponNow.range * 0.85) mode = 'attack';
+    if (!disabled && mode === 'attack' && dist > weaponNow.range * 1.4) mode = 'approach';
 
     let vx: number;
     let vy: number;
@@ -153,18 +176,19 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
       vx = 0;
       vy = 0;
     } else if (mode === 'approach') {
-      vx = ux * def.speed;
-      vy = uy * def.speed;
+      vx = ux * speedNow;
+      vy = uy * speedNow;
       cycle = 0;
     } else if (mode === 'attack') {
       // Circle at about 70% of weapon range: tangent plus a correction toward that ring.
-      const ideal = def.weapon.range * 0.7;
+      const ideal = weaponNow.range * 0.7;
       const radial = Math.max(-1, Math.min(1, (dist - ideal) / 40));
-      vx = (-uy * 0.8 + ux * radial) * def.speed;
-      vy = (ux * 0.8 + uy * radial) * def.speed;
-      cycle = (cycle + 1) % CYCLE.total;
+      vx = (-uy * 0.8 + ux * radial) * speedNow;
+      vy = (ux * 0.8 + uy * radial) * speedNow;
+      // A regrouping boss keeps station but holds its rhythm at the start.
+      cycle = isRegrouping(enemy, s.tick) ? 0 : (cycle + 1) % rhythm.total;
     } else {
-      const speed = (def.speed * def.fleeSpeedPercent) / 100;
+      const speed = (speedNow * def.fleeSpeedPercent) / 100;
       vx = -ux * speed;
       vy = -uy * speed;
     }
@@ -173,8 +197,8 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
 
     // Enemy fire: only in the firing part of its rhythm, in range, and never at a docked ship.
     const range = Math.hypot(s.ship.x - enemy.x, s.ship.y - enemy.y);
-    if (!disabled && mode === 'attack' && enemyIntent(enemy) === 'firing' && range <= def.weapon.range && s.dockedAt === null && s.dialogue === null) {
-      const hit = applyHit(def.weapon, combat);
+    if (!disabled && mode === 'attack' && enemyIntent(enemy, def, s.tick) === 'firing' && range <= weaponNow.range && s.dockedAt === null && s.dialogue === null) {
+      const hit = applyHit(weaponNow, combat);
       combat = { ...combat, shield: hit.shield, hull: hit.hull, lastHitTick: s.tick };
       events.push({ type: 'ShipHit', shield: hit.toShield, hull: hit.toHull });
     }
@@ -192,26 +216,39 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
           events.push({ type: 'EnemyDisabled', enemy: enemy.id, untilTick: enemy.disabledUntilTick });
         } else enemy = { ...enemy, disable };
       }
+      // A boss that falls to its next threshold regroups into the next phase (a checkpoint).
+      if (enemy.hull > 0 && nextPhaseDue(def, enemy)) {
+        const advanced = advancePhase({ ...s, encounter }, def, enemy, events);
+        s = advanced.state;
+        encounter = s.encounter;
+        enemy = advanced.enemy;
+      }
     }
 
+    const clearTarget = (id: string): void => {
+      if (s.target === id) {
+        s = { ...s, target: null };
+        events.push({ type: 'TargetChanged', target: null });
+      }
+    };
     if (enemy.hull <= 0) {
       s = { ...s, credits: s.credits + def.bounty, flags: { ...s.flags, 'did.first-pirate': true } };
       events.push({ type: 'EnemyDestroyed', enemy: enemy.id, bounty: def.bounty });
       s = changeReputation(s, def.faction, KILL_REPUTATION, events);
+      if (enemy.encounter !== null) {
+        s = resolveEncounter({ ...s, encounter }, enemy.encounter, 'destroyed', events);
+        encounter = s.encounter;
+      }
       encounter = { ...encounter, enemy: null, defeated: encounter.defeated + 1, nextSpawnTick: nextRaidTick(content, s, sector) };
       combat = { ...combat, firing: false };
-      if (s.target === enemy.id) {
-        s = { ...s, target: null };
-        events.push({ type: 'TargetChanged', target: null });
-      }
+      clearTarget(enemy.id);
     } else if (!disabled && mode === 'flee' && range > LEAVE_DISTANCE) {
       events.push({ type: 'EnemyLeft', enemy: enemy.id, reason: def.fleeBelowPercent > 0 && enemy.hull * 100 < def.hull * 1000 * def.fleeBelowPercent ? 'fled' : 'broke-off' });
-      encounter = { ...encounter, enemy: null, nextSpawnTick: nextRaidTick(content, s, sector) };
+      withdrawn(enemy, events);
+      // A scripted ship returns to its post; ordinary raids resume their schedule (a scripted one does not reset it).
+      encounter = { ...encounter, enemy: null, nextSpawnTick: enemy.encounter === null ? nextRaidTick(content, s, sector) : encounter.nextSpawnTick };
       combat = { ...combat, firing: false };
-      if (s.target === enemy.id) {
-        s = { ...s, target: null };
-        events.push({ type: 'TargetChanged', target: null });
-      }
+      clearTarget(enemy.id);
     } else {
       encounter = { ...encounter, enemy };
     }
@@ -225,11 +262,14 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
 /**
  * Emergency recovery (masterplan Part IV §9): never game over. Towed to the
  * station with a damaged hull, up to 10% of raw cargo lost, a capped fee.
+ * A scripted enemy withdraws to its post and can be fought again.
  */
 function disableShip(content: Content, sector: SectorDef, state: GameState, events: GameEvent[]): GameState {
   // Towed to a station in this sector, or else to the first station in the system.
   const { sector: homeSector, station } = homeStation(content, sector);
+  const enemy = state.encounter.enemy;
   if (homeSector.id !== state.sectorId) state = enterSector(content, state, homeSector.id, station.x, station.y + station.dockRadius * 0.6, 0, events);
+  else if (enemy !== null) withdrawn(enemy, events);
   const stats = shipStats(content, state);
   const lost: Record<string, number> = {};
   const cargo: Record<string, number> = {};
@@ -243,7 +283,7 @@ function disableShip(content: Content, sector: SectorDef, state: GameState, even
   events.push({ type: 'ShipDisabled', station: station.id, fee, lost });
   if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'docked' });
   events.push({ type: 'Docked', station: station.id });
-  return refreshBoardOnDock(content, {
+  const towed: GameState = {
     ...state,
     credits: state.credits - fee,
     cargo,
@@ -255,5 +295,6 @@ function disableShip(content: Content, sector: SectorDef, state: GameState, even
     encounter: { ...state.encounter, enemy: null, nextSpawnTick: nextRaidTick(content, state, sector) },
     boarding: null,
     scanner: { ...state.scanner, deep: null },
-  }, station);
+  };
+  return notePrices(refreshBoardOnDock(content, towed, station), station.id);
 }

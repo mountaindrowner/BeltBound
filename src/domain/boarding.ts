@@ -2,6 +2,7 @@ import { SIM_HZ } from './clock.ts';
 import { addUnits } from './colony.ts';
 import { homeStation, isDisabled } from './combat.ts';
 import type { Content, EnemyDef, HullClass } from './content-types.ts';
+import { isBeaten, parkHull, protectedByPhase, resolveEncounter } from './encounters.ts';
 import type { EnemyState, GameEvent, GameState } from './state.ts';
 import { shipStats } from './stats.ts';
 import { changeReputation, nextRaidTick } from './reputation.ts';
@@ -48,7 +49,7 @@ export function contest(content: Content, state: GameState, enemy: EnemyState): 
   return { attacker, defender, oddsPermille, outcome };
 }
 
-export type BoardingBlocker = 'docked' | 'no-hostile' | 'no-pod' | 'shields-up' | 'out-of-range' | 'hangar-full' | 'too-strong' | 'no-charge' | 'already-boarding';
+export type BoardingBlocker = 'docked' | 'no-hostile' | 'no-pod' | 'protected' | 'shields-up' | 'out-of-range' | 'hangar-full' | 'too-strong' | 'no-charge' | 'already-boarding';
 
 /** Why a boarding cannot start right now, or null if it can. Used by the command and the HUD. */
 export function boardingBlocker(content: Content, state: GameState): BoardingBlocker | null {
@@ -57,6 +58,7 @@ export function boardingBlocker(content: Content, state: GameState): BoardingBlo
   const enemy = state.encounter.enemy;
   if (!enemy || state.target !== enemy.id) return 'no-hostile';
   if (shipStats(content, state).boarding <= 0) return 'no-pod';
+  if (protectedByPhase(content.enemies.get(enemy.def)!, enemy)) return 'protected';
   return linkBlocker(content, state, enemy) ?? holdBlocker(content, state, enemy);
 }
 
@@ -81,6 +83,7 @@ export function boardingBlockerText(blocker: BoardingBlocker): string {
     case 'docked': return 'Undock first';
     case 'no-hostile': return 'Select a hostile ship first';
     case 'no-pod': return 'Fit a boarding pod at Dock Nine';
+    case 'protected': return 'Not while it still fights in earnest: wear it down to its last stand';
     case 'shields-up': return 'Knock its shields down first';
     case 'out-of-range': return `Close to ${BOARD_RANGE} to attach the pod`;
     case 'hangar-full': return 'Your hangars are full: sell a ship';
@@ -117,32 +120,93 @@ export function stepBoarding(content: Content, state: GameState, events: GameEve
   return capture(content, state, enemy, content.enemies.get(enemy.def)!, useCharge, events);
 }
 
-function capture(content: Content, state: GameState, enemy: EnemyState, def: EnemyDef, useCharge: boolean, events: GameEvent[]): GameState {
+/**
+ * A beaten enemy leaves the fight as your prize: parked at the system's first station, damaged and
+ * empty (its guns and gear are wrecked in the fight), with the standing cost and no bounty. Shared by
+ * a successful boarding and an accepted surrender.
+ */
+function takePrize(content: Content, state: GameState, enemy: EnemyState, def: EnemyDef, how: 'captured' | 'surrendered', reputation: number, chargeUsed: boolean, events: GameEvent[]): { state: GameState; ship: string; station: string } {
   const sector = content.sectors.get(state.sectorId)!;
   const prize = content.hulls.get(def.captureHull)!;
   const { station } = homeStation(content, sector);
-  // The prize keeps the damage it took, rescaled to its own hull; its guns and gear are wrecked in the fight.
-  const hull = Math.max(1000, Math.min(prize.base.hull * 1000, Math.floor((prize.base.hull * enemy.hull) / def.hull)));
-  const id = `ship.instance.${state.nextShip}`;
-  const sameKind = 1 + state.hangar.filter((sh) => sh.hullId === prize.id).length + (state.hullId === prize.id ? 1 : 0);
-  const stored = { id, hullId: prize.id, name: sameKind > 1 ? `${prize.name} ${sameKind}` : prize.name, fit: {}, fitVersion: 1, hull, station: station.id, job: null };
-  const cargo = useCharge ? addUnits(state.cargo, { [CHARGE_RESOURCE]: 1 }, -1) : state.cargo;
-  events.push({ type: 'ShipCaptured', enemy: enemy.id, ship: id, hull: prize.id, station: station.id, chargeUsed: useCharge });
-  // Standing changes first, so a capture that makes a faction hostile already brings its raiders sooner.
-  const after = changeReputation(state, def.faction, CAPTURE_REPUTATION, events);
-  let next: GameState = {
-    ...after,
-    cargo,
-    hangar: [...state.hangar, stored],
-    nextShip: state.nextShip + 1,
+  // The prize keeps the damage it took, rescaled to its own hull.
+  const parked = parkHull(content, state, prize.id, Math.floor((prize.base.hull * enemy.hull) / def.hull), station.id);
+  events.push(
+    how === 'captured'
+      ? { type: 'ShipCaptured', enemy: enemy.id, ship: parked.ship, hull: prize.id, station: station.id, chargeUsed }
+      : { type: 'EnemySurrendered', enemy: enemy.id, ship: parked.ship, hull: prize.id, station: station.id, credits: def.surrender?.credits ?? 0 },
+  );
+  // Standing changes first, so a prize that makes a faction hostile already brings its raiders sooner.
+  let next = changeReputation(parked.state, def.faction, reputation, events);
+  if (enemy.encounter !== null) next = resolveEncounter(next, enemy.encounter, how, events);
+  next = {
+    ...next,
     boarding: null,
-    combat: { ...state.combat, firing: false },
-    flags: { ...state.flags, 'did.first-capture': true },
-    encounter: { ...state.encounter, enemy: null, defeated: state.encounter.defeated + 1, nextSpawnTick: nextRaidTick(content, after, sector) },
+    combat: { ...next.combat, firing: false },
+    flags: { ...next.flags, [how === 'captured' ? 'did.first-capture' : 'did.first-surrender']: true },
+    encounter: { ...next.encounter, enemy: null, defeated: next.encounter.defeated + 1, nextSpawnTick: nextRaidTick(content, next, sector) },
   };
   if (next.target === enemy.id) {
     next = { ...next, target: null };
     events.push({ type: 'TargetChanged', target: null });
   }
-  return next;
+  return { state: next, ship: parked.ship, station: station.id };
+}
+
+function capture(content: Content, state: GameState, enemy: EnemyState, def: EnemyDef, useCharge: boolean, events: GameEvent[]): GameState {
+  const charged = useCharge ? { ...state, cargo: addUnits(state.cargo, { [CHARGE_RESOURCE]: 1 }, -1) } : state;
+  return takePrize(content, charged, enemy, def, 'captured', CAPTURE_REPUTATION, useCharge, events).state;
+}
+
+// ---------- Surrender (masterplan 3.2 "broker a surrender"; §9 "may surrender when approached") ----------
+
+/** Standing lost with the owners when their crew takes your terms: less than a capture, since nobody was hurt taking it. */
+export const SURRENDER_REPUTATION = -4;
+/** Hailing range for terms: close enough to be heard, further than a boarding pod reaches. */
+export const SURRENDER_RANGE = 240;
+
+export type SurrenderBlocker = 'docked' | 'no-hostile' | 'no-terms' | 'protected' | 'not-beaten' | 'boarding' | 'out-of-range' | 'hangar-full' | 'insufficient-credits';
+
+/** The credits its crew asks to abandon ship, or null when they never would. */
+export function surrenderTerms(content: Content, enemy: EnemyState): number | null {
+  return content.enemies.get(enemy.def)?.surrender?.credits ?? null;
+}
+
+/** Why terms cannot be offered right now, or null. The OfferSurrender command and the HUD's TERMS button share it. */
+export function surrenderBlocker(content: Content, state: GameState): SurrenderBlocker | null {
+  if (state.dockedAt !== null) return 'docked';
+  const enemy = state.encounter.enemy;
+  if (!enemy || state.target !== enemy.id) return 'no-hostile';
+  const def = content.enemies.get(enemy.def)!;
+  if (def.surrender === null) return 'no-terms';
+  if (protectedByPhase(def, enemy)) return 'protected';
+  if (!isBeaten(def, enemy, state.tick)) return 'not-beaten';
+  if (state.boarding !== null) return 'boarding';
+  if (Math.hypot(state.ship.x - enemy.x, state.ship.y - enemy.y) > SURRENDER_RANGE + def.collisionRadius) return 'out-of-range';
+  if (state.hangar.length + 1 >= MAX_SHIPS) return 'hangar-full';
+  if (state.credits < def.surrender.credits) return 'insufficient-credits';
+  return null;
+}
+
+export function surrenderBlockerText(content: Content, state: GameState, blocker: SurrenderBlocker): string {
+  const price = state.encounter.enemy === null ? null : surrenderTerms(content, state.encounter.enemy);
+  switch (blocker) {
+    case 'docked': return 'Undock first';
+    case 'no-hostile': return 'Select a hostile ship first';
+    case 'no-terms': return 'This crew will not take terms';
+    case 'protected': return 'Not while it still fights in earnest';
+    case 'not-beaten': return 'Not beaten yet: knock its shields down, then disable it or bring its hull under a quarter';
+    case 'boarding': return 'Your boarding team is already aboard';
+    case 'out-of-range': return `Close to ${SURRENDER_RANGE} to hail its crew`;
+    case 'hangar-full': return 'Your hangars are full: sell a ship';
+    case 'insufficient-credits': return `Their price is ${(price ?? 0).toLocaleString('en-US')} Cr (you have ${state.credits.toLocaleString('en-US')})`;
+  }
+}
+
+/** The crew takes the credits and abandons ship; the hull is yours. Validated by the command first. */
+export function acceptSurrender(content: Content, state: GameState, events: GameEvent[]): GameState {
+  const enemy = state.encounter.enemy!;
+  const def = content.enemies.get(enemy.def)!;
+  const paid = { ...state, credits: state.credits - def.surrender!.credits };
+  return takePrize(content, paid, enemy, def, 'surrendered', SURRENDER_REPUTATION, false, events).state;
 }

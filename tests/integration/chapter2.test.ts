@@ -547,7 +547,7 @@ describe('chapter 2 objective kinds', () => {
   it('a drone delivery counts only cargo-drone sales: not the player selling, not a fleet ship', () => {
     const base = onStage(moreHands(), HANDS, 2);
     const s = stepMissions(content, base, [
-      { type: 'Sold', resource: PLATES, units: 30, credits: 600 },
+      { type: 'Sold', station: 'station.anchor.dock-nine', resource: PLATES, units: 30, credits: 600, fee: 0 },
       { type: 'FleetSold', ship: 'ship.instance.2', resource: PLATES, units: 30, credits: 600 },
     ]);
     expect(s.missions.active[HANDS]!.counts).toEqual({});

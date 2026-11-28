@@ -21,7 +21,10 @@
       "fleeSpeedPercent": 60,
       "description": "A salvaged Ragline raider flying Red Wake colours. Bolder than it is well armed.",
       "captureHull": "hull.ragline.jackal",
-      "security": 60
+      "security": 60,
+      "surrender": {
+        "credits": 1500
+      }
     },
     {
       "id": "enemy.scavenger.gnat",
@@ -67,7 +70,99 @@
       "fleeSpeedPercent": 90,
       "description": "A blacked-out runner with an oversized engine. Hard to catch once it decides to leave.",
       "captureHull": "hull.ragline.shade",
-      "security": 80
+      "security": 80,
+      "surrender": {
+        "credits": 2800
+      }
+    },
+    {
+      "id": "enemy.red-wake.breaker",
+      "name": "Breaker",
+      "faction": "faction.red-wake",
+      "sprite": "hull.ragline.chimera",
+      "hull": 900,
+      "shield": 160,
+      "speed": 72,
+      "collisionRadius": 30,
+      "weapon": {
+        "dps": 9,
+        "range": 190,
+        "hullPermille": 1000,
+        "shieldPermille": 1000,
+        "disablePermille": 0
+      },
+      "bounty": 2500,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "description": "Captain Kade's flagship: a Ragline Chimera with a ram-cannon welded through its prow. It does not run, and it does not take terms.",
+      "captureHull": "hull.ragline.chimera",
+      "security": 400,
+      "surrender": null,
+      "boss": {
+        "title": "Captain Kade's flagship",
+        "phases": [
+          {
+            "id": "broadside",
+            "name": "Broadside",
+            "belowPermille": 1000,
+            "weapon": {
+              "dps": 9,
+              "range": 190,
+              "hullPermille": 1000,
+              "shieldPermille": 1000,
+              "disablePermille": 0
+            },
+            "speedPercent": 100,
+            "rhythm": {
+              "charge": 27,
+              "fire": 60,
+              "reposition": 33
+            },
+            "telegraph": "Broadside charging: it fires in a moment",
+            "regroupSeconds": 0
+          },
+          {
+            "id": "ram-cannon",
+            "name": "Ram-cannon",
+            "belowPermille": 650,
+            "weapon": {
+              "dps": 30,
+              "range": 150,
+              "hullPermille": 1200,
+              "shieldPermille": 900,
+              "disablePermille": 0
+            },
+            "speedPercent": 120,
+            "rhythm": {
+              "charge": 54,
+              "fire": 24,
+              "reposition": 42
+            },
+            "telegraph": "RAM-CANNON CHARGING: get beyond 150 now",
+            "regroupSeconds": 4
+          },
+          {
+            "id": "last-stand",
+            "name": "Last stand",
+            "belowPermille": 300,
+            "weapon": {
+              "dps": 13,
+              "range": 200,
+              "hullPermille": 1000,
+              "shieldPermille": 1000,
+              "disablePermille": 0
+            },
+            "speedPercent": 125,
+            "rhythm": {
+              "charge": 21,
+              "fire": 75,
+              "reposition": 24
+            },
+            "telegraph": "Every gun charging: break line or brace",
+            "regroupSeconds": 4
+          }
+        ]
+      }
     }
   ]
 }

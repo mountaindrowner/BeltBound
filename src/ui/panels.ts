@@ -196,36 +196,68 @@ export class Panels {
   private tradeBody(): HTMLElement {
     const { game } = this;
     const view = selectTrade(game.content, game.state)!;
-    const hud = game.state;
+    const fmt = (n: number): string => n.toLocaleString('en-US');
     const body = h('div', { class: 'body' });
     body.append(
-      h('div', { class: 'summary' }, h('span', {}, 'Credits ', h('b', {}, `${hud.credits.toLocaleString('en-US')} Cr`)), h('span', {}, 'Sellable cargo ', h('b', {}, `${view.sellEverythingUnits} units`))),
+      h(
+        'div',
+        { class: 'summary' },
+        h('span', {}, 'Credits ', h('b', {}, `${fmt(view.credits)} Cr`)),
+        h('span', {}, 'Hold ', h('b', {}, `${view.cargoFree} free of ${view.cargoCapacity}`)),
+        h('span', {}, 'Sellable cargo ', h('b', {}, `${view.sellEverythingUnits} units`)),
+        view.brokerage ? h('span', {}, 'Brokerage ', h('b', {}, view.brokerage.percent)) : null,
+      ),
+    );
+    if (view.brokerage) body.append(h('p', { class: 'note', id: 'trade-brokerage' }, view.brokerage.note));
+    // What you have learned about other markets (masterplan 3.1: learn spreads and cargo limits).
+    body.append(
+      h(
+        'p',
+        { class: view.bestRun ? 'note good' : 'note', id: 'trade-best-run' },
+        view.bestRun ? `Best run you know from here: ${view.bestRun.text}.` : view.stationsKnown === 0 ? 'Dock at other stations to learn their prices: each one you visit is remembered here.' : `No profitable run from here at the prices you remember (${view.stationsKnown} other station${view.stationsKnown === 1 ? '' : 's'} known).`,
+      ),
       h(
         'button',
         { type: 'button', id: 'btn-sell-all', class: 'primary', disabled: view.sellEverythingUnits === 0, click: () => this.run(game.dispatch({ type: 'SellAll', quoteVersion: view.quoteVersion })) },
-        view.sellEverythingUnits === 0 ? 'Nothing to sell' : `Sell all ore: ${view.sellEverythingUnits} units for ${view.sellEverythingTotal.toLocaleString('en-US')} Cr`,
+        view.sellEverythingUnits === 0 ? 'Nothing to sell' : `Sell all ore: ${view.sellEverythingUnits} units for ${fmt(view.sellEverythingTotal)} Cr`,
       ),
     );
     for (const row of view.rows) {
+      const lines: (HTMLElement | null)[] = [h('div', {}, row.name), h('div', { class: 'sub' }, `Here: pays ${row.unitSell}, asks ${row.unitBuy} · stock ${row.stock} · you hold ${row.held}`)];
+      if (row.known) {
+        const lanes = row.known.lanes > 0 ? `, ${row.known.lanes} lane${row.known.lanes === 1 ? '' : 's'} away` : '';
+        lines.push(h('div', { class: 'sub', 'data-known': row.resource }, `${row.known.station}: paid ${row.known.unitSell}, asked ${row.known.unitBuy} · seen ${row.known.seen}${lanes}`));
+      }
+      if (row.run) {
+        const r = row.run;
+        lines.push(h('div', { class: r.profit > 0 ? 'sub good' : 'sub warn', 'data-run': row.resource }, `Full hold of ${r.units}: −${fmt(r.cost)} here, +${fmt(r.sale)} at ${r.station}: ${r.profit >= 0 ? '+' : '−'}${fmt(Math.abs(r.profit))} Cr`));
+      }
       body.append(
         h(
           'div',
-          { class: 'row' },
-          h('div', { class: 'grow' }, h('div', {}, row.name), h('div', { class: 'sub' }, `You hold ${row.held} · station has ${row.stock} · pays ${row.unitSell} · asks ${row.unitBuy}`)),
-          h(
-            'button',
-            { type: 'button', disabled: row.held === 0, 'data-sell': row.resource, click: () => this.run(game.dispatch({ type: 'Sell', resource: row.resource, units: row.held, quoteVersion: view.quoteVersion })) },
-            row.held === 0 ? 'Sell' : `Sell ${row.held} · +${row.sellAllTotal}`,
-          ),
-          h(
-            'button',
-            { type: 'button', disabled: row.buyBlocked !== null, title: row.buyBlocked ?? undefined, 'data-buy': row.resource, click: () => this.run(game.dispatch({ type: 'Buy', resource: row.resource, units: row.buyUnits, quoteVersion: view.quoteVersion })) },
-            row.buyBlocked ?? `Buy ${row.buyUnits} · −${row.buyTotal}`,
+          { class: 'row trade-row' },
+          h('div', { class: 'grow' }, ...lines),
+          h('div', { class: 'trade-actions' },
+            h(
+              'button',
+              { type: 'button', disabled: row.held === 0, 'data-sell': row.resource, click: () => this.run(game.dispatch({ type: 'Sell', resource: row.resource, units: row.held, quoteVersion: view.quoteVersion })) },
+              row.held === 0 ? 'Sell' : `Sell ${row.held} · +${fmt(row.sellAllTotal)}`,
+            ),
+            h(
+              'button',
+              { type: 'button', disabled: row.buyBlocked !== null, title: row.buyBlocked ?? undefined, 'data-buy': row.resource, click: () => this.run(game.dispatch({ type: 'Buy', resource: row.resource, units: row.buyUnits, quoteVersion: view.quoteVersion })) },
+              row.buyBlocked ?? `Buy ${row.buyUnits} · −${fmt(row.buyTotal)}`,
+            ),
+            h(
+              'button',
+              { type: 'button', disabled: row.fillUnits <= row.buyUnits, 'data-fill': row.resource, title: 'Buy as many as the hold, the stock and your credits allow', click: () => this.run(game.dispatch({ type: 'Buy', resource: row.resource, units: row.fillUnits, quoteVersion: view.quoteVersion })) },
+              row.fillUnits <= row.buyUnits ? 'Fill hold' : `Fill ${row.fillUnits} · −${fmt(row.fillTotal)}`,
+            ),
           ),
         ),
       );
     }
-    body.append(h('p', { class: 'note' }, 'Prices move as the station fills up or runs short. Every button shows the exact total before you press it.'));
+    body.append(h('p', { class: 'note' }, 'Prices move as a station fills up or runs short; the prices you remember are the ones you saw, and other ships trade there too. Every button shows the exact total before you press it.'));
     return body;
   }
 
@@ -642,8 +674,8 @@ export class Panels {
             h(
               'div',
               { class: 'row' },
-              h('div', { class: 'grow sub' }, r.label),
-              h('button', { type: 'button', 'aria-pressed': String(active), 'data-recipe': r.id, click: () => this.run(game.dispatch({ type: 'SetRecipe', building: b.id, recipe: active ? null : r.id })) }, active ? 'Stop' : 'Make'),
+              h('div', { class: 'grow' }, h('div', { class: 'sub' }, r.label), r.locked !== null && !active ? h('div', { class: 'sub warn', 'data-locked': r.id }, r.locked) : null),
+              h('button', { type: 'button', 'aria-pressed': String(active), 'data-recipe': r.id, disabled: r.locked !== null && !active, click: () => this.run(game.dispatch({ type: 'SetRecipe', building: b.id, recipe: active ? null : r.id })) }, active ? 'Stop' : r.locked !== null ? 'Locked' : 'Make'),
             ),
           );
         }
@@ -661,7 +693,7 @@ export class Panels {
           'div',
           { class: `row${focus(`build:${o.def}`)}` },
           h('div', { class: 'grow' }, h('div', {}, o.name), h('div', { class: 'sub' }, o.description), h('div', { class: o.blocked ? 'sub warn' : 'sub good' }, o.blocked ?? o.costText)),
-          h('button', { type: 'button', class: 'primary', disabled: o.blocked !== null || next === undefined, 'data-build': o.def, click: () => this.run(game.dispatch({ type: 'Build', def: o.def, socket: next ?? 0 })) }, o.costText.startsWith('Free') ? 'Place' : 'Build'),
+          h('button', { type: 'button', class: 'primary', disabled: o.blocked !== null || next === undefined, 'data-build': o.def, click: () => this.run(game.dispatch({ type: 'Build', def: o.def, socket: next ?? 0 })) }, o.locked ? 'Locked' : o.costText.startsWith('Free') ? 'Place' : 'Build'),
         ),
       );
     }

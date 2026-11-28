@@ -5,6 +5,7 @@ import { el } from './dom.ts';
 export interface HudCallbacks {
   readonly onAction: () => void;
   readonly onSecondary: () => void;
+  readonly onTertiary: () => void;
   readonly onMenu: () => void;
   readonly onScan: () => void;
   readonly onComms: () => void;
@@ -27,6 +28,9 @@ export class Hud {
   private readonly targetRange = el('target-range');
   private readonly action = el<HTMLButtonElement>('btn-action');
   private readonly secondary = el<HTMLButtonElement>('btn-action2');
+  private readonly tertiary = el<HTMLButtonElement>('btn-action3');
+  private readonly cluster = el('action-cluster');
+  private readonly targetWarning = el('target-warning');
   private readonly scan = el<HTMLButtonElement>('btn-scan');
   private readonly comms = el<HTMLButtonElement>('btn-comms');
   private readonly toast = el('toast');
@@ -47,6 +51,7 @@ export class Hud {
   constructor(callbacks: HudCallbacks, reviewMode: boolean) {
     this.action.addEventListener('click', () => callbacks.onAction());
     this.secondary.addEventListener('click', () => callbacks.onSecondary());
+    this.tertiary.addEventListener('click', () => callbacks.onTertiary());
     el('btn-pause').addEventListener('click', () => callbacks.onMenu());
     this.scan.addEventListener('click', () => callbacks.onScan());
     this.comms.addEventListener('click', () => callbacks.onComms());
@@ -85,7 +90,7 @@ export class Hud {
     this.brake.classList.toggle('active', braking);
 
     const action = target?.action;
-    const key = JSON.stringify([view.shipName, view.credits, view.hull, view.shield, view.cargoUsed, view.cargoCapacity, view.objective, target?.id, target?.detail, target?.distance, action, target?.secondary, view.scan, view.comms]);
+    const key = JSON.stringify([view.shipName, view.credits, view.hull, view.shield, view.cargoUsed, view.cargoCapacity, view.objective, target?.id, target?.detail, target?.distance, action, target?.secondary, target?.tertiary, target?.boss, view.scan, view.comms]);
     if (key === this.cache) return;
     this.cache = key;
 
@@ -117,8 +122,13 @@ export class Hud {
 
     this.targetCard.hidden = target === null;
     this.targetCard.classList.toggle('hostile', target?.hostile === true);
+    // A boss's telegraph is a line of its own (text and a blink, never colour alone or sound alone).
+    const warning = target?.boss?.warning ?? null;
+    this.targetWarning.hidden = warning === null;
+    this.targetWarning.textContent = warning ?? '';
+    this.targetWarning.classList.toggle('blink', warning !== null);
     if (target) {
-      this.targetName.textContent = target.name;
+      this.targetName.textContent = target.boss ? `${target.name} · ${target.boss.title}` : target.name;
       this.targetDetail.textContent = target.detail;
       this.targetRange.textContent = action && action.kind !== 'none' ? (action.enabled ? action.reason : `${action.reason} · ${target.distance} away`) : '';
     }
@@ -142,6 +152,19 @@ export class Hud {
       // The reason line under the target shows whichever matters more: boarding once it is possible.
       if (second.enabled) this.targetRange.textContent = second.reason;
     }
+    const third = target?.tertiary;
+    this.tertiary.hidden = !third || third.kind === 'none';
+    if (third && third.kind !== 'none') {
+      this.tertiary.textContent = third.label;
+      this.tertiary.disabled = !third.enabled;
+      this.tertiary.dataset['kind'] = third.kind;
+      this.tertiary.title = third.reason;
+      this.tertiary.setAttribute('aria-label', third.enabled ? `${third.label}: ${third.reason}` : `${third.label} unavailable: ${third.reason}`);
+      // Without a usable second choice, the third one's reason is the useful line (the price, or why not yet).
+      if (!second || second.kind === 'none' || !second.enabled) this.targetRange.textContent = third.reason;
+    }
+    // Toasts keep clear of however many action buttons are showing.
+    document.documentElement.style.setProperty('--actions-w', `${this.cluster.offsetWidth + 16}px`);
   }
 
   showFatal(message: string): void {

@@ -37,7 +37,8 @@ describe('content', () => {
     expect(s.credits).toBe(900);
     expect(shipStats(content, s)).toMatchObject({ cargoCapacity: 50, powerBudget: 40, powerUsed: 22, miningRateMilli: 2000, hullMax: 130, shieldMax: 60, weapon: { dps: 16 } });
     expect(s.combat).toEqual({ hull: 130_000, shield: 60_000, lastHitTick: 0, firing: false });
-    expect(content.resources.size).toBe(11);
+    // Base 9, chapter 3 licences add nickel, volatile ice and alloy plates; the Drift adds carbon and quartz.
+    expect(content.resources.size).toBe(14);
     expect(content.modules.size).toBe(9);
     expect(s.asteroids.length).toBe(sector.fixedAsteroids.length + sector.field.count + sector.field.clusters.reduce((n, c) => n + c.count, 0));
     expect(createNewGame(content)).toEqual(s);
@@ -145,7 +146,8 @@ describe('market', () => {
   });
 
   it('always keeps a positive spread: no buy/sell cycle at one station can profit', () => {
-    for (const r of content.resources.values()) {
+    // Every good the station lists (goods it does not trade have no price here).
+    for (const r of Object.keys(dock.market).map((id) => content.resources.get(id)!)) {
       const e = dock.market[r.id]!;
       for (let stock = 0; stock <= e.target * 3; stock += 7) {
         // Buying a unit at `stock` leaves stock-1; selling it back pays the price at stock-1.
