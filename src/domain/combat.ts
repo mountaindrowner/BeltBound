@@ -122,7 +122,8 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
     const enemy = spawnEnemy(content, sector, s, def);
     encounter = { ...encounter, enemy, nextEnemy: encounter.nextEnemy + 1, nextSpawnTick: null };
     events.push({ type: 'EnemySpawned', enemy: enemy.id, def: def.id });
-    if (s.target === null) {
+    // The raider takes the selection so ATTACK is one tap away, unless that would cut off mining or a deep scan.
+    if (s.target === null || (!s.mining.active && s.scanner.deep === null)) {
       s = { ...s, target: enemy.id };
       events.push({ type: 'TargetChanged', target: enemy.id });
     }

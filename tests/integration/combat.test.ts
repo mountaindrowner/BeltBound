@@ -88,6 +88,15 @@ describe('pirate encounter', () => {
     expect(steps(content, safe, HOLD, 60).encounter.enemy).toBeNull();
   });
 
+  it('takes the selection from a station or contact, but never from a rock being mined', () => {
+    const due = pirateDue();
+    const withDock = steps(content, { ...due, target: dock.id }, HOLD, 2);
+    expect(withDock.target).toBe(withDock.encounter.enemy!.id);
+    const rock = due.asteroids.filter((a) => a.remaining > 0).sort((a, b) => Math.hypot(a.x - due.ship.x, a.y - due.ship.y) - Math.hypot(b.x - due.ship.x, b.y - due.ship.y))[0]!;
+    const mining = { ...due, ship: { ...due.ship, x: rock.x + rock.radius + 20, y: rock.y, vx: 0, vy: 0 }, target: rock.id, mining: { active: true, accumulator: 0 } };
+    expect(steps(content, mining, HOLD, 2).target).toBe(rock.id);
+  });
+
   it('arrives from away from the station, is auto-selected and shows its intent', () => {
     const s = withPirate();
     const e = s.encounter.enemy!;
