@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { audioManifest } from '../../src/audio/manifest.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
+import { cueForEvent, systemCues, weaponCue } from '../../src/audio/routing.ts';
 import { allSampleFiles, effectFiles, loopPosition, mapPosition, takeFor, takeLevel, themeTakes, wantedTake } from '../../src/audio/samples.ts';
 
 /**
@@ -74,6 +75,29 @@ describe('sample decisions', () => {
     expect(loopPosition(a, 70, 20)).toBeCloseTo(10);
     expect(mapPosition(a, 40.5, b)).toBeCloseTo(50.5);
     expect(mapPosition(a, 0.2, b)).toBeCloseTo(0.5);
+  });
+});
+
+describe('combat-depth sounds (M4-13 events)', () => {
+  it('missiles, point defence, resistance, deflection, heat, subsystems and the phase screen have their own cues', () => {
+    expect(cueForEvent({ type: 'MissileLaunched', missile: 'm', from: 'enemy.instance.1', target: 'player' })).toBe('combat.missile-launch');
+    expect(cueForEvent({ type: 'MissileLaunched', missile: 'm', from: 'player', target: 'enemy.instance.1' })).toBeNull();
+    expect(cueForEvent({ type: 'MissileIntercepted', missile: 'm', by: 'player', x: 0, y: 0 })).toBe('combat.point-defence');
+    expect(cueForEvent({ type: 'MissileHit', missile: 'm', target: 'enemy.instance.1', shield: 0, hull: 10, x: 0, y: 0 })).toBe('combat.missile-hit');
+    expect(cueForEvent({ type: 'MissileHit', missile: 'm', target: 'player', shield: 0, hull: 10, x: 0, y: 0 })).toBeNull();
+    expect(cueForEvent({ type: 'HostileHit', enemy: 'e', shield: 5, hull: 0, deflected: 0, damageType: 'energy' })).toBe('combat.shield-resist');
+    expect(cueForEvent({ type: 'HostileHit', enemy: 'e', shield: 0, hull: 3, deflected: 4, damageType: 'kinetic' })).toBe('combat.deflect');
+    expect(cueForEvent({ type: 'HostileHit', enemy: 'e', shield: 0, hull: 3, deflected: 0, damageType: 'kinetic' })).toBeNull();
+    expect(cueForEvent({ type: 'Overheated' })).toBe('combat.overheat');
+    expect(cueForEvent({ type: 'HeatRecovered' })).toBe('combat.cooldown');
+    expect(cueForEvent({ type: 'PhaseActivated', untilTick: 10 })).toBe('combat.phase-on');
+    expect(weaponCue('module.weapon.railgun-mk1').cue).toBe('combat.railgun');
+    expect(weaponCue('module.weapon.plasma-lance-mk1').cue).toBe('combat.plasma');
+    expect(weaponCue('module.weapon.missile-rack-mk1').cue).toBe('combat.missile-launch');
+    // Edges without events: a subsystem back up, the phase screen dropping; nothing on the first frame.
+    expect(systemCues(null, { down: 0, phase: false })).toEqual([]);
+    expect(systemCues({ down: 1, phase: true }, { down: 0, phase: false })).toEqual(['combat.subsystem-up', 'combat.phase-off']);
+    expect(systemCues({ down: 0, phase: false }, { down: 1, phase: true })).toEqual([]);
   });
 });
 

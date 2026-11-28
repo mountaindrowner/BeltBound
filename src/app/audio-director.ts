@@ -1,7 +1,8 @@
 import { audioManifest } from '../audio/manifest.ts';
-import { bossCharging, cueForEvent, jumpCue, loopLevels, MIN_GAP_MS, nextMood, playerFires, TELEGRAPH_CUE, wantedMood, type Mood } from '../audio/routing.ts';
+import { bossCharging, cueForEvent, jumpCue, loopLevels, MIN_GAP_MS, nextMood, playerFires, systemCues, TELEGRAPH_CUE, wantedMood, type Mood } from '../audio/routing.ts';
 import type { Content } from '../domain/content-types.ts';
 import type { GameEvent, GameState } from '../domain/state.ts';
+import { phaseActive, subsystemDown } from '../domain/systems.ts';
 import type { WebAudioEngine } from '../platform/audio/web-audio-engine.ts';
 
 /**
@@ -16,6 +17,8 @@ export class AudioDirector {
   /** Each gun's next audible shot, by slot: every fitted weapon keeps its own cadence. */
   private readonly nextShotAt = new Map<string, number>();
   private wasCharging = false;
+  /** Last frame's own-ship subsystem outages and phase screen, for the restored and dropped sounds. */
+  private systemsBefore: { down: number; phase: boolean } | null = null;
   private readonly content: Content;
   private readonly engine: WebAudioEngine;
   private readonly now: () => number;
@@ -70,6 +73,9 @@ export class AudioDirector {
     const charging = !paused && bossCharging(this.content, state);
     if (charging && !this.wasCharging) this.cue(TELEGRAPH_CUE);
     this.wasCharging = charging;
+    const systemsNow = { down: (['engines', 'weapons', 'shields'] as const).filter((w) => subsystemDown(state.systems.subsystems, w, state.tick)).length, phase: phaseActive(state) };
+    for (const id of paused ? [] : systemCues(this.systemsBefore, systemsNow)) this.cue(id);
+    this.systemsBefore = systemsNow;
     for (const fire of paused ? [] : playerFires(this.content, state)) {
       if (t < (this.nextShotAt.get(fire.slot) ?? 0)) continue;
       this.engine.play(fire.cue);

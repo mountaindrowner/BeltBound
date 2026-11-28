@@ -1695,6 +1695,501 @@
       }
     },
     {
+      "id": "combat.missile-launch",
+      "group": "effects",
+      "ui": false,
+      "gain": 0.42,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0,
+          "attack": 0.005,
+          "hold": 0.05,
+          "release": 0.3,
+          "gain": 0.8,
+          "filter": {
+            "type": "bandpass",
+            "from": 1200,
+            "to": 4000,
+            "q": 0.8
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "from": 220,
+          "to": 90,
+          "start": 0,
+          "attack": 0.003,
+          "hold": 0.02,
+          "release": 0.15,
+          "gain": 0.4,
+          "filter": {
+            "type": "lowpass",
+            "from": 1800,
+            "to": 400,
+            "q": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "combat.missile-hit",
+      "group": "effects",
+      "ui": false,
+      "gain": 0.55,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "brown",
+          "start": 0,
+          "attack": 0.002,
+          "hold": 0.04,
+          "release": 0.35,
+          "gain": 1,
+          "filter": {
+            "type": "lowpass",
+            "from": 2400,
+            "to": 300,
+            "q": 1
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 160,
+          "to": 50,
+          "start": 0,
+          "attack": 0.002,
+          "hold": 0.02,
+          "release": 0.2,
+          "gain": 0.5
+        }
+      ]
+    },
+    {
+      "id": "combat.point-defence",
+      "group": "effects",
+      "ui": false,
+      "gain": 0.3,
+      "layers": [
+        {
+          "kind": "clicks",
+          "count": 6,
+          "interval": 0.035,
+          "freq": 2600,
+          "start": 0,
+          "gain": 0.7
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0.22,
+          "attack": 0.002,
+          "hold": 0.02,
+          "release": 0.12,
+          "gain": 0.5,
+          "filter": {
+            "type": "bandpass",
+            "from": 1800,
+            "to": 900,
+            "q": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "combat.railgun",
+      "group": "effects",
+      "ui": false,
+      "gain": 0.5,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "from": 2400,
+          "to": 180,
+          "start": 0,
+          "attack": 0.001,
+          "hold": 0.01,
+          "release": 0.25,
+          "gain": 0.7,
+          "filter": {
+            "type": "lowpass",
+            "from": 6000,
+            "to": 800,
+            "q": 1
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0,
+          "attack": 0.001,
+          "hold": 0.01,
+          "release": 0.12,
+          "gain": 0.5,
+          "filter": {
+            "type": "highpass",
+            "from": 3000,
+            "to": 1500,
+            "q": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "combat.plasma",
+      "group": "effects",
+      "ui": false,
+      "gain": 0.3,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "from": 520,
+          "to": 380,
+          "start": 0,
+          "attack": 0.002,
+          "hold": 0.03,
+          "release": 0.08,
+          "gain": 0.6,
+          "filter": {
+            "type": "bandpass",
+            "from": 1600,
+            "to": 900,
+            "q": 2
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0,
+          "attack": 0.002,
+          "hold": 0.03,
+          "release": 0.06,
+          "gain": 0.3,
+          "filter": {
+            "type": "bandpass",
+            "from": 3000,
+            "to": 2000,
+            "q": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "combat.shield-resist",
+      "group": "effects",
+      "ui": false,
+      "gain": 0.22,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "from": 1320,
+          "to": 1180,
+          "start": 0,
+          "attack": 0.01,
+          "hold": 0.05,
+          "release": 0.25,
+          "gain": 0.6,
+          "vibrato": {
+            "rate": 18,
+            "depth": 0.02
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 1980,
+          "to": 1760,
+          "start": 0,
+          "attack": 0.01,
+          "hold": 0.03,
+          "release": 0.2,
+          "gain": 0.3
+        }
+      ]
+    },
+    {
+      "id": "combat.deflect",
+      "group": "effects",
+      "ui": false,
+      "gain": 0.3,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 3200,
+          "to": 2400,
+          "start": 0,
+          "attack": 0.001,
+          "hold": 0.01,
+          "release": 0.14,
+          "gain": 0.6
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0,
+          "attack": 0.001,
+          "hold": 0.005,
+          "release": 0.04,
+          "gain": 0.4,
+          "filter": {
+            "type": "highpass",
+            "from": 4000,
+            "to": 3000,
+            "q": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "combat.overheat",
+      "group": "effects",
+      "ui": false,
+      "gain": 0.4,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 520,
+          "to": 520,
+          "start": 0,
+          "attack": 0.005,
+          "hold": 0.12,
+          "release": 0.03,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "from": 2000,
+            "to": 2000,
+            "q": 1
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 390,
+          "to": 390,
+          "start": 0.17,
+          "attack": 0.005,
+          "hold": 0.12,
+          "release": 0.03,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "from": 2000,
+            "to": 2000,
+            "q": 1
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0.3,
+          "attack": 0.02,
+          "hold": 0.2,
+          "release": 0.4,
+          "gain": 0.5,
+          "filter": {
+            "type": "highpass",
+            "from": 2500,
+            "to": 4000,
+            "q": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "combat.cooldown",
+      "group": "effects",
+      "ui": false,
+      "gain": 0.3,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0,
+          "attack": 0.01,
+          "hold": 0.1,
+          "release": 0.4,
+          "gain": 0.4,
+          "filter": {
+            "type": "highpass",
+            "from": 4000,
+            "to": 1500,
+            "q": 1
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 660,
+          "to": 990,
+          "start": 0.35,
+          "attack": 0.01,
+          "hold": 0.06,
+          "release": 0.12,
+          "gain": 0.5
+        }
+      ]
+    },
+    {
+      "id": "combat.subsystem-down",
+      "group": "effects",
+      "ui": false,
+      "gain": 0.45,
+      "layers": [
+        {
+          "kind": "clicks",
+          "count": 5,
+          "interval": 0.04,
+          "freq": 3600,
+          "start": 0,
+          "gain": 0.6
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 140,
+          "to": 60,
+          "start": 0.2,
+          "attack": 0.002,
+          "hold": 0.03,
+          "release": 0.25,
+          "gain": 0.6,
+          "filter": {
+            "type": "lowpass",
+            "from": 900,
+            "to": 200,
+            "q": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "combat.subsystem-up",
+      "group": "effects",
+      "ui": false,
+      "gain": 0.3,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 90,
+          "to": 90,
+          "start": 0,
+          "attack": 0.002,
+          "hold": 0.02,
+          "release": 0.05,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "from": 600,
+            "to": 600,
+            "q": 1
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "from": 180,
+          "to": 520,
+          "start": 0.06,
+          "attack": 0.05,
+          "hold": 0.15,
+          "release": 0.2,
+          "gain": 0.4,
+          "filter": {
+            "type": "lowpass",
+            "from": 900,
+            "to": 2500,
+            "q": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "combat.phase-on",
+      "group": "effects",
+      "ui": false,
+      "gain": 0.35,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "from": 300,
+          "to": 900,
+          "start": 0,
+          "attack": 0.05,
+          "hold": 0.2,
+          "release": 0.3,
+          "gain": 0.6,
+          "vibrato": {
+            "rate": 9,
+            "depth": 0.05
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0,
+          "attack": 0.05,
+          "hold": 0.1,
+          "release": 0.3,
+          "gain": 0.3,
+          "filter": {
+            "type": "bandpass",
+            "from": 600,
+            "to": 3000,
+            "q": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "combat.phase-off",
+      "group": "effects",
+      "ui": false,
+      "gain": 0.35,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "from": 900,
+          "to": 300,
+          "start": 0,
+          "attack": 0.02,
+          "hold": 0.15,
+          "release": 0.25,
+          "gain": 0.6,
+          "vibrato": {
+            "rate": 9,
+            "depth": 0.05
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0.4,
+          "attack": 0.002,
+          "hold": 0.01,
+          "release": 0.06,
+          "gain": 0.4,
+          "filter": {
+            "type": "bandpass",
+            "from": 1500,
+            "to": 800,
+            "q": 1
+          }
+        }
+      ]
+    },
+    {
       "id": "title.sting",
       "group": "effects",
       "gain": 0.34,
