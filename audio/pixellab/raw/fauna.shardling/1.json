@@ -1,0 +1,52 @@
+{
+  "asset": "fauna.shardling",
+  "date": "2026-11-28T22:53:36.969221+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a swarm of tiny crystal creatures darting past: quick glassy clicks, skittering ticks and a thin crystalline chitter, nonverbal",
+    "seconds": 0.8,
+    "name": "BELTBORN fauna.shardling"
+  },
+  "note": "M5-ART-04 sub-batch S1: Glassmother and shardling",
+  "takeIndex": 1,
+  "takesInCall": 1,
+  "backgroundJobId": "2c0e045b-6f28-4a92-90a0-97d3c8c1a3f7",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1.0,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "2c0e045b-6f28-4a92-90a0-97d3c8c1a3f7",
+    "status": "processing",
+    "sound_effect": {
+      "id": "53a56fd1-447b-4f6b-b333-e71af3ece1ca",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN fauna.shardling",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "a swarm of tiny crystal creatures darting past: quick glassy clicks, skittering ticks and a thin crystalline chitter, nonverbal",
+      "seconds": 0.8,
+      "created_at": "2026-11-28T22:53:19.184661+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00216
+  },
+  "result": {
+    "id": "53a56fd1-447b-4f6b-b333-e71af3ece1ca",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN fauna.shardling",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/b62eff7c-a099-489c-b9a0-1d936f18a07e/beltborn-fauna-shardling.wav",
+    "duration_ms": 836,
+    "prompt": "a swarm of tiny crystal creatures darting past: quick glassy clicks, skittering ticks and a thin crystalline chitter, nonverbal",
+    "seconds": 0.8,
+    "created_at": "2026-11-28T22:53:19.184661+00:00"
+  },
+  "file": "1.wav",
+  "balanceBefore": 6654.70000000001,
+  "balanceAfter": 6653.70000000001,
+  "batch": "M5-ART-04",
+  "approval": "candidate"
+}

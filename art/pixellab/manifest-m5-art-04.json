@@ -1,0 +1,521 @@
+{
+  "batch": "M5-ART-04",
+  "part": "1 of 2: the Nacre Gardens theme (calm, tension and combat loops), chapter 6 creature, scan and Silent Vault sound effects, the Glassmother boss (base, telegraph, damaged, pacified), the Nacre fauna (shardling, spore ray, armored crawler) and the portrait of Dr. Lian Quill. Part 2 (portraits for the rest of the chapter 6 cast) is written into this manifest's part2 section before its own calls.",
+  "note": "PixelLab batch manifest (masterplan §09.1, §09.2 creature and portrait templates, §11), written and committed before any call of this batch. Owner approval 2026-11-28 (docs/production/DECISIONS.md, 'PixelLab batch 4 (chapter 6)'): portraits for the chapter 6 cast (Dr. Lian Quill and others, 2-4 expressions each), the Glassmother boss with telegraph, damaged and pacified states, Nacre fauna sprites (shardling, spore ray, armored crawler), the Nacre Gardens theme (calm, tension and combat loops), and creature and vault sound effects; hard cap 700 subscription generations (the subscription.generations unit of GET /v2/balance; 6727.7 before the batch). Part 1 may use at most 420 of them, leaving at least 280 for part 2's portraits. Each call's charge is counted from its response (quoted_generations / usage / billing_usage) and the balance is read before each sub-batch. Generation runs only from throwaway scratch scripts in the session's scratchpad, in small reviewed sub-batches, never from repo scripts or CI. Auth is injected by the environment's proxy; no key is sent, printed or stored. Raw results are kept unmodified with JSON request sidecars (images: art/pixellab/raw/<asset-id>/<n>.png; audio: audio/pixellab/raw/<asset-id>/<n>.(mp3|wav)); unpicked raw music takes are kept outside git under artifacts/; cleaned picks in art/pixellab/clean/ and audio/pixellab/clean/; one provenance record per asset (art/provenance/<id>.md for images, audio/provenance/<id>.md for audio); everything candidate until the owner decides in docs/production/ART_REVIEW.md. No vocals, no speech, no artist or real-person names, no franchise lookalikes.",
+  "approval": "candidate",
+  "generationCap": 700,
+  "partCap": 420,
+  "balanceBefore": 6727.7,
+  "stopBelowForPart1": 6307.7,
+  "expectedGenerations": {
+    "music": 42,
+    "soundEffects": 24,
+    "glassmother": 45,
+    "fauna": 45,
+    "portrait": 40,
+    "total": 196,
+    "contingency": "rerolls only where a result is unusable (a refused or silent take, a creature that does not read top-down facing north, a portrait that loses identity or crop); stop at 420 for this part whatever happens"
+  },
+  "pilot": [
+    "music.nacre-gardens.calm (one base request, 2 takes, then its loop)",
+    "creature.glassmother (one generate-image-v2 call, 4 candidates at 170x170)"
+  ],
+  "pilotPlan": "Base song -> measure duration, loudness, low-end share, spectrograms -> loop the pick -> check seam; Glassmother call -> look at 1x and 4x nearest, check palette, alpha, silhouette and facing -> then the rest in sub-batches of 2-8 requests with the balance read before each.",
+  "endpoints": {
+    "music": "POST /v2/music: style, instrumental true, bpm, length_s (base only), exclude, style_weight, name, restyle_song_id (same melody, new style). Two takes per request, 10 generations (M5-AUDIO-01, M5-ART-03 receipts). Poll GET /v2/music/{id}.",
+    "loop": "POST /v2/music/{song_id}/loop (no body): two loop takes with loop_start_s/loop_end_s, 4 generations.",
+    "soundEffect": "POST /v2/sound-effects: prompt, seconds 0.5-30, name; one clip, ceil(0.614 x seconds) generations (up to 1.6 s is 1). Poll GET /v2/sound-effects/{id}.",
+    "creatureBase": "POST /v2/generate-image-v2: no_background true, target_palette with the listed game palette ramps and a max_colors cap, style_image the cleaned Comet Maw (project art, style_options.color_palette false). Candidates per call by size (OpenAPI): 36-41 px 36, 51-64 px 16, 86-170 px 4, above 170 px 1. M5-ART-03 paid 15 for 4 candidates at 160x160; the response is authoritative.",
+    "creatureStates": "POST /v2/edit-images-v2 (edit_with_text) on the cleaned 192x192 Glassmother, image_size 192x192, no_background true; one frame per call; about 10 generations (M5-ART-03 receipts).",
+    "portrait": "base: POST /v2/generate-image-v2 (96x112, transparent, target_palette max_colors 32, style image Mara Venn's cleaned neutral, 4 candidates, about 10 generations); each expression: POST /v2/edit-images-v2 (edit_with_text on 4 copies of the cleaned neutral, about 10 generations), remapped per colour onto the neutral's colours"
+  },
+  "cleaningTargets": {
+    "music": "as M5-AUDIO-01 (node tools/audio/clean.ts): loop body at the returned loop points plus 0.5 s periodic padding, 30 Hz high-pass, one linear gain to -16 LUFS, true peak <= -1.5 dBTP, stereo MP3 96 kbps; in-game gain so the take sits where the other region takes sit (file RMS + gain + music group + 3.4 dB limiter makeup = -24.08 dBFS predicted, about -25 dBFS measured in the browser)",
+    "soundEffects": "as M5-AUDIO-01: trimmed, 2 ms fade-in, short fade-out, 10 ms silent lead-in, 30 Hz high-pass, mono, peak -1.5 dBFS, MP3 96 kbps; in-game sample gain from the per-cue in-mix RMS target listed below (the method of M5-ART-03), since the new cues have no measured synthesised level",
+    "creature": "transparent background, hard alpha only (alpha 0 or 255), every colour from art/style/palette.json (the atlas gate), at most the listed colour cap (32 at most, the compiler gate), the specified size with the body centred on the pivot, facing north, no resampling; edits (which take no palette) remapped per colour onto the base's ramps; compiled by npm run art:compile into the sprite atlas",
+    "portrait": "96x112, hard alpha, at most 32 colours, transparent background; expressions remapped per colour onto the neutral's colours (alpha unchanged); face centre chosen by looking at the 48 px crops"
+  },
+  "music": [
+    {
+      "assetId": "music.nacre-gardens.calm",
+      "category": "music-loop",
+      "theme": "music.nacre-gardens",
+      "themeTitle": "Nacre Gardens",
+      "system": "system.nacre",
+      "mood": "calm",
+      "key": "F# minor (aeolian)",
+      "bpm": 66,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "Slow, mysterious and luminous space exploration theme for a living garden of glowing emerald spores and violet coral reefs drifting in a dark nebula, in F sharp minor. A soft glassy marimba plays a gentle wandering melody, a warm breathy synth flute answers it, slow shimmering harp-like arpeggios rise like drifting glowing spores, a deep round fretless bass moves slowly underneath, an airy evolving pad holds dark emerald chords, and soft hand percussion with wooden shakers keeps a slow organic pulse. Wondrous, alive and a little uncanny, as if something huge sleeps nearby; it keeps flowing steadily with no big ending.",
+            "instrumental": true,
+            "bpm": 66,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Nacre Gardens (calm)",
+            "length_s": 100
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.nacre-gardens.calm.mp3 (stereo MP3 96 kbps, loop body 60-120 s, -16 LUFS integrated)"
+    },
+    {
+      "assetId": "music.nacre-gardens.tension",
+      "category": "music-loop",
+      "theme": "music.nacre-gardens",
+      "themeTitle": "Nacre Gardens",
+      "system": "system.nacre",
+      "mood": "tension",
+      "key": "F# minor (aeolian)",
+      "bpm": 66,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "The same melody, darker and watchful: the melody on a thin glassy bowed synth, slow pulsing low synth heartbeats in the mid register, creaking organic textures like shells and chitin, sparse ticking percussion and a soft low drum, uneasy clustered chords on a dark shimmering pad. Something moves in the dark reef; restrained suspense, steady tempo, no big drum fills, keeps flowing with no ending.",
+            "instrumental": true,
+            "bpm": 66,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Nacre Gardens (tension)",
+            "restyle_song_id": "<chosen take of music.nacre-gardens.calm>"
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.nacre-gardens.tension.mp3 (stereo MP3 96 kbps, loop body 60-120 s, -16 LUFS integrated)",
+      "reroll": {
+        "reason": "both takes of the first tension restyle (10 generations) put 45% of their energy under 60 Hz (the calm pick has 28%, every earlier recorded take 8-20%): a phone speaker loses it and the take would sit thin and quiet once levelled, and it would mask low effects. This reroll keeps the melody and mood and asks for a light low end.",
+        "expectedGenerations": 14,
+        "request": {
+          "style": "The same melody, darker and watchful, with a light low end: the melody on a thin glassy bowed synth, a soft muted mid-register synth pulse like a slow distant heartbeat, creaking organic textures like shells and chitin, sparse ticking wooden percussion, uneasy clustered chords on a dark shimmering pad, no deep bass drones. Something moves in the dark reef; restrained suspense, steady tempo, no big drum fills, keeps flowing with no ending.",
+          "instrumental": true,
+          "bpm": 66,
+          "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, deep bass drone, 808 bass, dubstep wobble, long fade out",
+          "style_weight": 0.6,
+          "name": "BELTBORN Nacre Gardens (tension)",
+          "restyle_song_id": "623780c1-6a20-43d7-8f98-465f97dfe1cb"
+        }
+      }
+    },
+    {
+      "assetId": "music.nacre-gardens.combat",
+      "category": "music-loop",
+      "theme": "music.nacre-gardens",
+      "themeTitle": "Nacre Gardens",
+      "system": "system.nacre",
+      "mood": "combat",
+      "key": "F# minor (aeolian)",
+      "bpm": 66,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "The same melody as a fight with a giant crystal creature in a glowing reef: driving deep ensemble drums and tight organic percussion in half time, a fast staccato string ostinato, a punchy mid-register synth bass, the melody on a bright resonant glass lead synth with crystalline stabs and shattering-glass cymbal swells. Urgent and huge but clear, steady tempo, keeps driving with no ending.",
+            "instrumental": true,
+            "bpm": 66,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Nacre Gardens (combat)",
+            "restyle_song_id": "<chosen take of music.nacre-gardens.calm>"
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.nacre-gardens.combat.mp3 (stereo MP3 96 kbps, loop body 60-120 s, -16 LUFS integrated)"
+    }
+  ],
+  "soundEffects": [
+    {
+      "assetId": "creature.glass-chime",
+      "category": "sound-effect",
+      "use": "the Glassmother's three-stage telegraph: its charge before a strike (paired with creature.glassmother.telegraph)",
+      "inMixTargetDb": -20,
+      "request": {
+        "prompt": "a colossal crystal creature charging an attack: a rising shimmering cluster of resonant glass chimes climbing in pitch over a low swelling hum, nonverbal, no voice",
+        "seconds": 1.6,
+        "name": "BELTBORN creature.glass-chime"
+      },
+      "takes": 2,
+      "expectedGenerations": 2
+    },
+    {
+      "assetId": "creature.glass-shatter",
+      "category": "sound-effect",
+      "use": "one of the Glassmother's armoured glass limbs breaks (hunt route; paired with creature.glassmother.damaged)",
+      "inMixTargetDb": -19,
+      "request": {
+        "prompt": "a huge armoured limb of glass breaking off a giant creature: a loud crystalline shatter, tinkling falling shards and a deep resonant groan, nonverbal, no voice",
+        "seconds": 1.6,
+        "name": "BELTBORN creature.glass-shatter"
+      },
+      "takes": 2,
+      "expectedGenerations": 2
+    },
+    {
+      "assetId": "creature.glass-calm",
+      "category": "sound-effect",
+      "use": "the Glassmother is pacified (pacify route; paired with creature.glassmother.pacified)",
+      "inMixTargetDb": -22,
+      "request": {
+        "prompt": "a giant crystal creature calming down and falling asleep: soft descending glassy chimes and a gentle low hum that settles and fades, peaceful, nonverbal, no voice",
+        "seconds": 1.6,
+        "name": "BELTBORN creature.glass-calm"
+      },
+      "takes": 2,
+      "expectedGenerations": 2
+    },
+    {
+      "assetId": "fauna.shardling",
+      "category": "sound-effect",
+      "use": "a shardling swarm attacks or darts in (small crystalline swarm creature)",
+      "inMixTargetDb": -28,
+      "request": {
+        "prompt": "a swarm of tiny crystal creatures darting past: quick glassy clicks, skittering ticks and a thin crystalline chitter, nonverbal",
+        "seconds": 0.8,
+        "name": "BELTBORN fauna.shardling"
+      },
+      "takes": 2,
+      "expectedGenerations": 2
+    },
+    {
+      "assetId": "fauna.spore-burst",
+      "category": "sound-effect",
+      "use": "a spore ray fires a burst of spores (a creature projectile)",
+      "inMixTargetDb": -26,
+      "request": {
+        "prompt": "an alien space creature firing a burst of spores: a soft wet puff followed by a fizzing hiss of spores scattering",
+        "seconds": 0.8,
+        "name": "BELTBORN fauna.spore-burst"
+      },
+      "takes": 2,
+      "expectedGenerations": 2
+    },
+    {
+      "assetId": "fauna.crawler-shell",
+      "category": "sound-effect",
+      "use": "an armored crawler's shell closes or a shot deflects off it (protective shell)",
+      "inMixTargetDb": -27,
+      "request": {
+        "prompt": "a heavily armoured alien crawler snapping its thick shell shut: a hard chitinous clack with a short scrape of plates",
+        "seconds": 0.8,
+        "name": "BELTBORN fauna.crawler-shell"
+      },
+      "takes": 2,
+      "expectedGenerations": 2
+    },
+    {
+      "assetId": "scan.organism",
+      "category": "sound-effect",
+      "use": "the scanner reads an organism (6.1: scan three organisms; Nacre creature scans)",
+      "inMixTargetDb": -27,
+      "request": {
+        "prompt": "a sci-fi biological scanner reading a living creature: a soft sweeping electronic tone with a gentle heartbeat-like pulse and a confirming blip",
+        "seconds": 1.4,
+        "name": "BELTBORN scan.organism"
+      },
+      "takes": 2,
+      "expectedGenerations": 2
+    },
+    {
+      "assetId": "vault.console",
+      "category": "sound-effect",
+      "use": "a Silent Vault console activates (6.3: three consoles)",
+      "inMixTargetDb": -26,
+      "request": {
+        "prompt": "an ancient alien console waking up: a low resonant hum, a few soft crystalline tones and a click",
+        "seconds": 1.2,
+        "name": "BELTBORN vault.console"
+      },
+      "takes": 2,
+      "expectedGenerations": 2
+    },
+    {
+      "assetId": "vault.power-route",
+      "category": "sound-effect",
+      "use": "power is routed between Silent Vault consoles (6.3)",
+      "inMixTargetDb": -24,
+      "request": {
+        "prompt": "power routed through an ancient alien structure: a deep electrical surge flowing along conduits with a rising hum and a heavy relay clunk",
+        "seconds": 1.6,
+        "name": "BELTBORN vault.power-route"
+      },
+      "takes": 2,
+      "expectedGenerations": 2
+    },
+    {
+      "assetId": "vault.sentry",
+      "category": "sound-effect",
+      "use": "a Silent Vault sentry wakes or is disabled (6.3: survive or disable sentries)",
+      "inMixTargetDb": -21,
+      "request": {
+        "prompt": "an ancient automated sentry drone activating: a sharp rising electronic whine, a mechanical lock and a short warning pulse",
+        "seconds": 1.4,
+        "name": "BELTBORN vault.sentry"
+      },
+      "takes": 2,
+      "expectedGenerations": 2
+    },
+    {
+      "assetId": "vault.open",
+      "category": "sound-effect",
+      "use": "the Silent Vault opens (6.3: the Heart coordinates are recovered)",
+      "inMixTargetDb": -19,
+      "request": {
+        "prompt": "a huge ancient vault door unsealing in space: a deep grinding rumble, a hiss of pressure release and a resonant low boom",
+        "seconds": 1.6,
+        "name": "BELTBORN vault.open"
+      },
+      "takes": 2,
+      "expectedGenerations": 2
+    },
+    {
+      "assetId": "lab.process",
+      "category": "sound-effect",
+      "use": "the Farwatch lab processes a research sample (biomass, chitin, relic cores)",
+      "inMixTargetDb": -28,
+      "request": {
+        "prompt": "a research lab machine processing a biological sample: a small centrifuge spinning up, soft bubbling and a gentle ready chime",
+        "seconds": 1.6,
+        "name": "BELTBORN lab.process"
+      },
+      "takes": 2,
+      "expectedGenerations": 2
+    }
+  ],
+  "creature": [
+    {
+      "assetId": "creature.glassmother",
+      "category": "creature-boss",
+      "width": 192,
+      "height": 192,
+      "pivot": [
+        96,
+        96
+      ],
+      "generateSize": [
+        170,
+        170
+      ],
+      "sizeNote": "generated at 170x170 (the largest size that returns 4 candidates; above 170 px one image per call), then placed unscaled in the centre of a 192x192 transparent canvas (11 px margin each side, no resampling) so the sprite is the specified about-192 px with its pivot at (96, 96) and the states have room to change",
+      "view": "top-down, facing north (head crown toward the top of the image)",
+      "palette": "art/style/palette.json ramps space-navy, quor-violet, ool-mist, eidu-ribbon, tessel-trace, organic-green (28 colours sent as target_palette; max_colors 24)",
+      "maxColors": 24,
+      "ramps": [
+        "space-navy",
+        "quor-violet",
+        "ool-mist",
+        "eidu-ribbon",
+        "tessel-trace",
+        "organic-green"
+      ],
+      "styleImage": "art/pixellab/clean/creature.comet-maw.png (M5-ART-03 candidate, project art, 160x160): pixel density, outline and shading only (style_options.color_palette false)",
+      "references": [],
+      "prompt": "Original top-down deep-space creature sprite, facing north, 170x170 pixels, viewed from directly above. A colossal crystalline nest-mother: a radiant round core of glowing emerald light at the centre, held in a cage of six long armoured limbs of faceted violet glass that curve out and forward around it like the legs of a great spider, each limb plated with sharp translucent crystal segments and tipped with a glass claw; a crown of short crystal spines at the top marks the head, and a cluster of small glass nest shards trails at the bottom. Restrained luminous accents: a soft emerald glow in the core and in the joints between the glass plates, pale pearly nacreous highlights on the facets. Clear collision-readable silhouette, dark outline, flat cel shading lit from the upper left, transparent background. Isolated full body only; no space backdrop, no stars, no shadow outside the sprite, no text, no copyrighted lookalike.",
+      "calls": [
+        {
+          "endpoint": "POST /v2/generate-image-v2",
+          "candidates": 4,
+          "expectedGenerations": 15
+        }
+      ],
+      "rerolls": "up to 2 more calls if no candidate reads top-down facing north with a visible core and limbs",
+      "output": "art/pixellab/clean/creature.glassmother.png (192x192, hard alpha, palette colours) -> atlas sprite creature.glassmother"
+    },
+    {
+      "assetId": "creature.glassmother.telegraph",
+      "category": "creature-boss-state",
+      "width": 192,
+      "height": 192,
+      "use": "the three-stage telegraph's charge: the core blazes and light runs out along the limbs",
+      "prompt": "Charge the creature for an attack: its emerald core blazes bright and swells, bright emerald light runs out along the joints of every glass limb to the claws, and the crystal spines of the crown flare; keep the body, limbs, pose, colours, outline, size and position the same.",
+      "calls": [
+        {
+          "endpoint": "POST /v2/edit-images-v2",
+          "expectedGenerations": 10
+        }
+      ],
+      "rerolls": "up to 2"
+    },
+    {
+      "assetId": "creature.glassmother.damaged",
+      "category": "creature-boss-state",
+      "width": 192,
+      "height": 192,
+      "use": "the hunt route after its limbs break: limbs broken, core exposed",
+      "prompt": "Break the creature's armour: two of its glass limbs snapped off short with jagged broken ends, cracks across the other limbs, missing glass plates, and the emerald core exposed and flickering where the glass shell around it has broken open; keep the pose, colours, outline, size and position the same.",
+      "calls": [
+        {
+          "endpoint": "POST /v2/edit-images-v2",
+          "expectedGenerations": 10
+        }
+      ],
+      "rerolls": "up to 2"
+    },
+    {
+      "assetId": "creature.glassmother.pacified",
+      "category": "creature-boss-state",
+      "width": 192,
+      "height": 192,
+      "use": "the pacify route: calm, the core dimmed to a soft glow",
+      "prompt": "Calm the creature: the glass limbs fold gently inward and rest, the emerald core dims to a soft steady glow, and the bright highlights on the glass facets fade, peaceful and asleep; keep the body, colours, outline, size and position the same.",
+      "calls": [
+        {
+          "endpoint": "POST /v2/edit-images-v2",
+          "expectedGenerations": 10
+        }
+      ],
+      "rerolls": "up to 2"
+    },
+    {
+      "assetId": "creature.shardling",
+      "category": "creature-fauna",
+      "width": 40,
+      "height": 40,
+      "pivot": [
+        20,
+        20
+      ],
+      "view": "top-down, facing north (head toward the top of the image)",
+      "palette": "art/style/palette.json ramps space-navy, quor-violet, tessel-trace, eidu-ribbon (sent as target_palette; max_colors 16)",
+      "maxColors": 16,
+      "ramps": [
+        "space-navy",
+        "quor-violet",
+        "tessel-trace",
+        "eidu-ribbon"
+      ],
+      "styleImage": "art/pixellab/clean/creature.comet-maw.png (project art): outline and shading only (style_options.color_palette false)",
+      "references": [],
+      "prompt": "Original top-down deep-space creature sprite, facing north, 40x40 pixels, viewed from directly above. A small crystalline swarm creature: a compact body of a few sharp violet glass shards clustered like a little arrowhead pointing north, four short glass legs, and one glowing emerald eye spot at the front. Restrained luminous accents: a single glowing emerald eye spot and pale glints on the shard edges. Clear collision-readable silhouette, dark outline, flat cel shading lit from the upper left, transparent background. Isolated full body only; no space backdrop, no stars, no shadow outside the sprite, no text, no copyrighted lookalike.",
+      "calls": [
+        {
+          "endpoint": "POST /v2/generate-image-v2",
+          "candidates": 36,
+          "expectedGenerations": 15
+        }
+      ],
+      "rerolls": "up to 1 more call",
+      "output": "art/pixellab/clean/creature.shardling.png (40x40, hard alpha, palette colours) -> atlas sprite creature.shardling"
+    },
+    {
+      "assetId": "creature.spore-ray",
+      "category": "creature-fauna",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        32,
+        32
+      ],
+      "view": "top-down, facing north (head toward the top of the image)",
+      "palette": "art/style/palette.json ramps space-navy, quor-violet, eidu-ribbon, organic-green, morrow-dusk (sent as target_palette; max_colors 20)",
+      "maxColors": 20,
+      "ramps": [
+        "space-navy",
+        "quor-violet",
+        "eidu-ribbon",
+        "organic-green",
+        "morrow-dusk"
+      ],
+      "styleImage": "art/pixellab/clean/creature.comet-maw.png (project art): outline and shading only (style_options.color_palette false)",
+      "references": [],
+      "prompt": "Original top-down deep-space creature sprite, facing north, 64x64 pixels, viewed from directly above. A ray that fires spores: a flat manta-like ray with broad wing-like fins spread wide to both sides, a short rounded head with two small eyes at the top, and a thin whip tail at the bottom; deep violet and dark indigo skin with soft bioluminescent ribbon markings along the fin edges, and a row of glowing emerald spore sacs along its back behind the head. Restrained luminous accents: soft emerald glow in the spore sacs and a thin bioluminescent ribbon along the fin edges. Clear collision-readable silhouette, dark outline, flat cel shading lit from the upper left, transparent background. Isolated full body only; no space backdrop, no stars, no shadow outside the sprite, no text, no copyrighted lookalike.",
+      "calls": [
+        {
+          "endpoint": "POST /v2/generate-image-v2",
+          "candidates": 16,
+          "expectedGenerations": 15
+        }
+      ],
+      "rerolls": "up to 1 more call",
+      "output": "art/pixellab/clean/creature.spore-ray.png (64x64, hard alpha, palette colours) -> atlas sprite creature.spore-ray"
+    },
+    {
+      "assetId": "creature.armored-crawler",
+      "category": "creature-fauna",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        32,
+        32
+      ],
+      "view": "top-down, facing north (head toward the top of the image)",
+      "palette": "art/style/palette.json ramps space-navy, meridian-pale, ool-mist, organic-green, steel (sent as target_palette; max_colors 20)",
+      "maxColors": 20,
+      "ramps": [
+        "space-navy",
+        "meridian-pale",
+        "ool-mist",
+        "organic-green",
+        "steel"
+      ],
+      "styleImage": "art/pixellab/clean/creature.comet-maw.png (project art): outline and shading only (style_options.color_palette false)",
+      "references": [],
+      "prompt": "Original top-down deep-space creature sprite, facing north, 64x64 pixels, viewed from directly above. A heavily armoured crawling creature: a broad oval body covered by a thick domed shell of overlapping segmented nacreous plates, pearly white and pale lilac with an iridescent sheen, many short jointed legs along both sides, and a small armoured head with two short curved mandibles at the top. Restrained luminous accents: a faint pearly iridescent sheen on the shell plates and two small green eyes. Clear collision-readable silhouette, dark outline, flat cel shading lit from the upper left, transparent background. Isolated full body only; no space backdrop, no stars, no shadow outside the sprite, no text, no copyrighted lookalike.",
+      "calls": [
+        {
+          "endpoint": "POST /v2/generate-image-v2",
+          "candidates": 16,
+          "expectedGenerations": 15
+        }
+      ],
+      "rerolls": "up to 1 more call",
+      "output": "art/pixellab/clean/creature.armored-crawler.png (64x64, hard alpha, palette colours) -> atlas sprite creature.armored-crawler"
+    }
+  ],
+  "portraits": [
+    {
+      "assetId": "portrait.human.quill",
+      "category": "npc-portrait",
+      "width": 96,
+      "height": 112,
+      "speaker": "Dr. Lian Quill",
+      "expressions": [
+        "neutral",
+        "fascinated",
+        "alarmed",
+        "grave"
+      ],
+      "notes": "Farwatch researcher (masterplan v1.0 characters: creature ecology, ancient artifacts, final mystery); a recurring major character (3-4 expressions, v1.1 recurring cast). Human (the masterplan names no other species). The masterplan gives no age, gender or look: a woman in her late forties, a field scientist, is this batch's art choice for the owner to confirm.",
+      "styleImage": "portrait.human.mara.neutral",
+      "references": [],
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. An original human woman in her late forties, a field xenobiologist and researcher at a remote deep-space research station: black hair streaked with silver, tied back loosely with a few loose strands, sharp attentive dark eyes with fine lines at the corners, a slim face with high cheekbones, a pair of brass-rimmed magnifying field loupes pushed up on her forehead, a weathered deep teal research coat over a pale grey high-collared pressure suit liner, a small glowing green specimen vial clipped to the coat collar, a stylus tucked behind one ear. Calm, curious, intelligent and composed expression. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.",
+      "edits": {
+        "fascinated": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to fascinated and full of wonder: eyes wide and bright, eyebrows raised, a small delighted open-mouthed smile. Keep every other pixel the same.",
+        "alarmed": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to alarmed and startled: eyes wide open, eyebrows raised and drawn together, mouth open in a sharp breath. Keep every other pixel the same.",
+        "grave": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to grave and serious: brows lowered and drawn together, eyes steady and heavy, mouth a firm flat line. Keep every other pixel the same."
+      },
+      "expectedGenerations": 40,
+      "rerolls": "up to 1 base reroll and 1 reroll per expression if identity or crop drifts"
+    }
+  ],
+  "keptSynthesised": "Nothing new: every new cue also has a synthesised recipe in content/audio.json, so it plays when its sample is missing or fails to decode; the Nacre Gardens theme keeps its synthesised recipe beside the samples.",
+  "terms": "The OpenAPI document (GET /v2/openapi.json, read 2026-11-28 by this session; info has title, description and version \"dev\" only) has no termsOfService or licence field; whatever the responses return is recorded verbatim in the sidecars. The terms snapshot or link that masterplan §09.1 asks for is still owed."
+}

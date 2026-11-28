@@ -1,0 +1,58 @@
+{
+  "asset": "creature.glassmother.damaged",
+  "date": "2026-11-28T23:06:09.018178+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/edit-images-v2",
+  "request": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-aa51c4739a69bbae0/art/pixellab/clean/creature.glassmother.png"
+        },
+        "width": 192,
+        "height": 192
+      }
+    ],
+    "image_size": {
+      "width": 192,
+      "height": 192
+    },
+    "description": "Break the creature's armour: two of its glass limbs snapped off short with jagged broken ends, cracks across the other limbs, missing glass plates, and the emerald core exposed and flickering where the glass shell around it has broken open; keep the pose, colours, outline, size and position the same.",
+    "no_background": true
+  },
+  "note": "M5-ART-04 sub-batch I1: Glassmother damaged state, edit of the cleaned 192x192 base",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "responseField": "images",
+  "duplicateOf": "quantized_images was byte-identical to images; stored once",
+  "backgroundJobId": "98cab4b5-cf06-40b0-b02b-2f5d5e627085",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "generationsChargedForCall": 10.0,
+  "responseMeta": {
+    "seed": 164368393,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "4937357f-dd30-4db1-85d3-82495732c1a0",
+    "usage_cost_usd": 0.08053012479676142,
+    "billing_charged": true,
+    "generation_mode": "edit_images",
+    "generation_started_at": "2026-11-28T23:05:09.131651+00:00",
+    "original_image_n_colors": 6100,
+    "quantized_image_n_colors": 98
+  },
+  "balanceBefore": 6626.70000000001,
+  "balanceAfter": 6616.70000000001,
+  "batch": "M5-ART-04",
+  "approval": "candidate",
+  "file": "1.png"
+}

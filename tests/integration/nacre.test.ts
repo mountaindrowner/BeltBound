@@ -522,11 +522,18 @@ describe('people Nacre is waiting for (chapter 6 casts them)', () => {
     }
   });
 
-  it('their portraits are owed to batch M5-ART-04', () => {
+  it('Quill wears her M5-ART-04 portrait; the others are still owed to that batch', () => {
+    // Batch M5-ART-04 part 1 made Quill's face; part 2 makes the rest.
+    const faces: Record<string, string> = { 'Dr. Lian Quill': 'portrait.human.quill' };
     for (const speaker of people.flatMap((p) => p.speakers)) {
       const entry = content.portraits.get(speaker)!;
-      expect(entry.portrait, speaker).toBeNull();
-      expect(entry.reason, speaker).toMatch(/awaits PixelLab batch M5-ART-04/);
+      if (faces[speaker] !== undefined) {
+        expect(entry.portrait, speaker).toBe(faces[speaker]);
+        expect(entry.expressions, speaker).toContain('neutral');
+      } else {
+        expect(entry.portrait, speaker).toBeNull();
+        expect(entry.reason, speaker).toMatch(/awaits PixelLab batch M5-ART-04/);
+      }
     }
   });
 });

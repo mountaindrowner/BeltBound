@@ -1,0 +1,99 @@
+{
+  "asset": "creature.glassmother",
+  "date": "2026-11-28T21:38:26.272870+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original top-down deep-space creature sprite, facing north, ...<933 chars>",
+    "image_size": {
+      "width": 170,
+      "height": 170
+    },
+    "no_background": true,
+    "target_palette": {
+      "colors": [
+        "#080D19",
+        "#152137",
+        "#253651",
+        "#435A73",
+        "#352B54",
+        "#59458A",
+        "#8770C1",
+        "#BBA5E5",
+        "#F1D9FF",
+        "#4A3F66",
+        "#7C6B98",
+        "#B29CC4",
+        "#E0CBE2",
+        "#FFF1F4",
+        "#16434F",
+        "#1F7A7A",
+        "#3DB89B",
+        "#96E6A8",
+        "#EEFFC8",
+        "#1E5A7A",
+        "#3FA3C9",
+        "#9EE6F5",
+        "#F2FFFF",
+        "#253C35",
+        "#41634A",
+        "#6D9257",
+        "#A8C56A",
+        "#E2E7A0"
+      ],
+      "name": "BELTBORN Nacre (game palette ramps)",
+      "max_colors": 24
+    },
+    "style_image": {
+      "image": {
+        "file": "/home/user/BeltBound/.claude/worktrees/agent-aa51c4739a69bbae0/art/pixellab/clean/creature.comet-maw.png"
+      },
+      "size": {
+        "width": 160,
+        "height": 160
+      },
+      "usage_description": "art style only: outline, flat cel shading and detail level of this game's creature sprites; not the subject, not its colours"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    }
+  },
+  "note": "M5-ART-04 pilot: Glassmother base, 4 candidates at 170x170",
+  "candidateIndex": 3,
+  "candidatesInCall": 4,
+  "responseField": "images",
+  "backgroundJobId": "dad29e80-3159-4171-a2fb-21fa8a947923",
+  "usage": {
+    "type": "generations",
+    "generations": 15.0
+  },
+  "generationsChargedForCall": 15.0,
+  "responseMeta": {
+    "seed": 1431442161,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 15
+    },
+    "generation_id": "a10dbc5a-fece-48c9-b2e7-ad45868e922c",
+    "usage_cost_usd": 0.11671994535128276,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-11-28T21:37:01.436994+00:00",
+    "original_image_n_colors": 30457,
+    "quantized_image_n_colors": 21
+  },
+  "balanceBefore": 6717.70000000001,
+  "balanceAfter": 6702.70000000001,
+  "batch": "M5-ART-04",
+  "approval": "candidate",
+  "file": "4.png"
+}

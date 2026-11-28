@@ -1,0 +1,89 @@
+{
+  "asset": "creature.shardling",
+  "date": "2026-11-28T23:10:54.372184+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original top-down deep-space creature sprite, facing north, ...<642 chars>",
+    "image_size": {
+      "width": 40,
+      "height": 40
+    },
+    "no_background": true,
+    "target_palette": {
+      "colors": [
+        "#080D19",
+        "#152137",
+        "#253651",
+        "#435A73",
+        "#352B54",
+        "#59458A",
+        "#8770C1",
+        "#BBA5E5",
+        "#F1D9FF",
+        "#1E5A7A",
+        "#3FA3C9",
+        "#9EE6F5",
+        "#F2FFFF",
+        "#16434F",
+        "#1F7A7A",
+        "#3DB89B",
+        "#96E6A8",
+        "#EEFFC8"
+      ],
+      "name": "BELTBORN Nacre (game palette ramps)",
+      "max_colors": 16
+    },
+    "style_image": {
+      "image": {
+        "file": "/home/user/BeltBound/.claude/worktrees/agent-aa51c4739a69bbae0/art/pixellab/clean/creature.comet-maw.png"
+      },
+      "size": {
+        "width": 160,
+        "height": 160
+      },
+      "usage_description": "art style only: outline, flat cel shading and detail level of this game's creature sprites; not the subject, not its colours"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    }
+  },
+  "note": "M5-ART-04 sub-batch I2: shardling, 40x40",
+  "candidateIndex": 31,
+  "candidatesInCall": 36,
+  "responseField": "images",
+  "backgroundJobId": "af8d092a-e929-4570-ac3a-03fbd56620ad",
+  "usage": {
+    "type": "generations",
+    "generations": 15.0
+  },
+  "generationsChargedForCall": 15.0,
+  "responseMeta": {
+    "seed": 2050128808,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 15
+    },
+    "generation_id": "766d27c9-d616-4a59-bce4-055b27ca5269",
+    "usage_cost_usd": 0.11760971792538961,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-11-28T23:08:57.167528+00:00",
+    "original_image_n_colors": 11381,
+    "quantized_image_n_colors": 18
+  },
+  "balanceBefore": 6606.70000000001,
+  "balanceAfter": 6591.70000000001,
+  "batch": "M5-ART-04",
+  "approval": "candidate",
+  "file": "32.png"
+}

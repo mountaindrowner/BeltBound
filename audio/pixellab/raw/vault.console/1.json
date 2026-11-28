@@ -1,0 +1,52 @@
+{
+  "asset": "vault.console",
+  "date": "2026-11-28T22:56:32.041995+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "an ancient alien console waking up: a low resonant hum, a few soft crystalline tones and a click",
+    "seconds": 1.2,
+    "name": "BELTBORN vault.console"
+  },
+  "note": "M5-ART-04 sub-batch S2: fauna, scanning, vault console",
+  "takeIndex": 1,
+  "takesInCall": 1,
+  "backgroundJobId": "e9f1a0bc-c59a-489d-8f2d-5859b94b1431",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1.0,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "e9f1a0bc-c59a-489d-8f2d-5859b94b1431",
+    "status": "processing",
+    "sound_effect": {
+      "id": "d25a0f2e-0165-47ca-8563-12fbb48d137c",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN vault.console",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "an ancient alien console waking up: a low resonant hum, a few soft crystalline tones and a click",
+      "seconds": 1.2,
+      "created_at": "2026-11-28T22:56:14.223399+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00324
+  },
+  "result": {
+    "id": "d25a0f2e-0165-47ca-8563-12fbb48d137c",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN vault.console",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/c98de818-dc30-49af-9e6b-592c906f98d8/beltborn-vault-console.wav",
+    "duration_ms": 1208,
+    "prompt": "an ancient alien console waking up: a low resonant hum, a few soft crystalline tones and a click",
+    "seconds": 1.2,
+    "created_at": "2026-11-28T22:56:14.223399+00:00"
+  },
+  "file": "1.wav",
+  "balanceBefore": 6646.70000000001,
+  "balanceAfter": 6645.70000000001,
+  "batch": "M5-ART-04",
+  "approval": "candidate"
+}

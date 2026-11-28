@@ -1,0 +1,52 @@
+{
+  "asset": "vault.power-route",
+  "date": "2026-11-28T22:57:13.197532+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "power routed through an ancient alien structure: a deep electrical surge flowing along conduits with a rising hum and a heavy relay clunk",
+    "seconds": 1.6,
+    "name": "BELTBORN vault.power-route"
+  },
+  "note": "M5-ART-04 sub-batch S3: Silent Vault and Farwatch lab",
+  "takeIndex": 1,
+  "takesInCall": 1,
+  "backgroundJobId": "ac2105a1-2fe6-4ff9-8af3-e06b58fcb863",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1.0,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "ac2105a1-2fe6-4ff9-8af3-e06b58fcb863",
+    "status": "processing",
+    "sound_effect": {
+      "id": "afd83091-d6fc-4d07-9c59-9653529b26b7",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN vault.power-route",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "power routed through an ancient alien structure: a deep electrical surge flowing along conduits with a rising hum and a heavy relay clunk",
+      "seconds": 1.6,
+      "created_at": "2026-11-28T22:56:47.288496+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00432
+  },
+  "result": {
+    "id": "afd83091-d6fc-4d07-9c59-9653529b26b7",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN vault.power-route",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/20ff1823-9797-4935-a7c0-c9ff35c57c24/beltborn-vault-power-route.wav",
+    "duration_ms": 1579,
+    "prompt": "power routed through an ancient alien structure: a deep electrical surge flowing along conduits with a rising hum and a heavy relay clunk",
+    "seconds": 1.6,
+    "created_at": "2026-11-28T22:56:47.288496+00:00"
+  },
+  "file": "1.wav",
+  "balanceBefore": 6644.70000000001,
+  "balanceAfter": 6643.70000000001,
+  "batch": "M5-ART-04",
+  "approval": "candidate"
+}
