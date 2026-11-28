@@ -75,7 +75,7 @@ function saveSoundSettings(s: SoundSettings): void {
 }
 const AUTOSAVE_TICKS = 30 * 30;
 /** Transactions that must be durable before anything else happens (masterplan §05.4). */
-const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'LaneJumped', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'ShipCaptured', 'ShipSold', 'ContractAccepted', 'ContractDeclined', 'ContractCompleted', 'ContractAbandoned', 'AmendsMade', 'ScanPulsed', 'DeepScanned', 'CaptainHired', 'JobAssigned', 'PhraseLearned', 'PhrasebookBought', 'JobRecalled', 'FleetJobEnded', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed', 'MissionCompleted', 'MissionStageCompleted', 'MissionPinned', 'SupplyUsed']);
+const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'LaneJumped', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'ShipCaptured', 'ShipSold', 'ContractAccepted', 'ContractDeclined', 'ContractCompleted', 'ContractAbandoned', 'AmendsMade', 'ScanPulsed', 'DeepScanned', 'CaptainHired', 'JobAssigned', 'PhraseLearned', 'PhrasebookBought', 'JobRecalled', 'FleetJobEnded', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed', 'MissionCompleted', 'MissionStageCompleted', 'MissionPinned', 'SupplyUsed', 'HullGiven', 'DroneGiven']);
 
 function loadMirrorSetting(): boolean {
   try {
@@ -401,6 +401,13 @@ async function boot(): Promise<void> {
       if (e.type === 'DroneSold') hud.showToast(`Cargo drone sold ${e.units} ${content.resources.get(e.resource)!.name.toLowerCase()} for ${e.credits} Cr`);
       if (e.type === 'SupplyUsed') hud.showToast(`${content.supplies.get(e.supply)!.name} used: +${e.hull} hull`);
       if (e.type === 'ModuleGiven') hud.showToast(`${content.modules.get(e.module)!.name} added to your spare modules: fit it at a workshop.`, 4000);
+      if (e.type === 'BuildingGranted') hud.showToast(`Parts for a ${content.buildings.get(e.building)!.name.toLowerCase()} are waiting at your rock: the next one you build is free.`, 4000);
+      if (e.type === 'DroneGiven') {
+        const name = content.drones.get(e.def)!.name;
+        hud.showToast(e.drone !== null ? `${name} delivered to your drone bay: give it a job (MANAGE at your rock).` : `Every cradle is full, so the ${name.toLowerCase()} came as ${e.credits} Cr instead.`, 4000);
+      }
+      if (e.type === 'HullGiven') hud.showToast(`${content.hulls.get(e.hull)!.name} parked in your hangar${e.credits > 0 ? ` for ${e.credits.toLocaleString('en-US')} Cr` : ''}.`, 4000);
+      if (e.type === 'GoodsGiven' && e.toStorage === 0 && e.toHold > 0) hud.showToast(`+${e.toHold} ${content.resources.get(e.resource)!.name.toLowerCase()} in the hold`);
     }
     // Mission news last, one message per batch, most important first: a completion, then a call, then an objective.
     const missionDone = events.find((e) => e.type === 'MissionCompleted');

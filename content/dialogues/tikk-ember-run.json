@@ -1,0 +1,98 @@
+{
+  "id": "dialogue.tikk.ember-run",
+  "start": "meet",
+  "repeat": "check",
+  "entries": [
+    { "flag": "ember.paid", "node": "after" },
+    { "flag": "ember.recon-in", "node": "recon-pay" },
+    { "flag": "ember.copper-1", "node": "check-2" }
+  ],
+  "nodes": {
+    "meet": {
+      "speaker": "Tikk-of-Two",
+      "text": "Tikk-of-Two, crucible office. You are my nephew's contractor. He says you are reliable. He also says this of sandwiches. The Ember Run pours when the crucible is full, and it is not full: eighty copper short, because the hauler carrying it parked on a vent.",
+      "choices": [
+        { "id": "options", "text": "What can I do about it?", "next": "options", "effects": [{ "type": "flag", "key": "tikk.met" }] },
+        { "id": "nephew", "text": "Brrk talks about you a lot.", "next": "nephew", "effects": [{ "type": "flag", "key": "tikk.met" }] }
+      ]
+    },
+    "nephew": {
+      "speaker": "Tikk-of-Two",
+      "text": "He talks about everything a lot. I count. Between us we are one efficient Klykk.",
+      "choices": [{ "id": "options", "text": "So, the copper.", "next": "options", "effects": [] }]
+    },
+    "options": {
+      "speaker": "Tikk-of-Two",
+      "text": "Two contracts, one fee; choose either. One: eighty copper ore into my hopper, which takes forty at a time. Two: salvage the scorched hauler's beacon in the Ember Ring and chart the rims of the north vent and the great vent, so the next hauler parks somewhere cooler. Also: a distress tick from the Ember Ring. A miner. Our tow is busy.",
+      "choices": [
+        { "id": "miner", "text": "I'll check on the miner on the way.", "next": null, "effects": [] },
+        { "id": "beacon", "text": "Why does the beacon matter?", "next": "beacon", "effects": [] },
+        { "id": "heat", "text": "How hot are these vents?", "next": "heat", "effects": [] }
+      ]
+    },
+    "beacon": {
+      "speaker": "Tikk-of-Two",
+      "text": "It counts the vents' moods. Klykk instruments count everything. Without it the next hauler is guessing, and a guess is a contract with nobody.",
+      "choices": [{ "id": "ok", "text": "Understood.", "next": null, "effects": [] }]
+    },
+    "heat": {
+      "speaker": "Tikk-of-Two",
+      "text": "Hot enough to strip your shields, then your hull. Fly in, count to five, fly out. If you count slower than that, the Mutual's tow will find you, and the Mutual's tow sends an invoice.",
+      "choices": [{ "id": "ok", "text": "In, five, out.", "next": null, "effects": [] }]
+    },
+    "check": {
+      "speaker": "Tikk-of-Two",
+      "text": "The crucible is still eighty copper short. Copper, or vent charts?",
+      "choices": [
+        { "id": "forty", "text": "Forty copper for the hopper.", "next": "charge-1", "effects": [], "requires": [{ "type": "cargo", "resource": "resource.copper-ore", "units": 40 }] },
+        { "id": "again", "text": "Tell me the two contracts again.", "next": "options", "effects": [] },
+        { "id": "later", "text": "Still working on it.", "next": null, "effects": [] }
+      ]
+    },
+    "charge-1": {
+      "speaker": "Tikk-of-Two",
+      "text": "Forty. The hopper is half full, which my nephew would call half empty and then ask for lunch. Forty more.",
+      "choices": [
+        { "id": "unload", "text": "Unload it. Back with the rest.", "next": null, "effects": [{ "type": "takeCargo", "resource": "resource.copper-ore", "units": 40 }, { "type": "flag", "key": "ember.copper-1" }], "requires": [{ "type": "cargo", "resource": "resource.copper-ore", "units": 40 }] }
+      ]
+    },
+    "check-2": {
+      "speaker": "Tikk-of-Two",
+      "text": "Half a charge in the hopper. Forty more copper closes the contract.",
+      "choices": [
+        { "id": "forty", "text": "Here's the other forty.", "next": "charge-2", "effects": [], "requires": [{ "type": "cargo", "resource": "resource.copper-ore", "units": 40 }] },
+        { "id": "later", "text": "Still mining.", "next": null, "effects": [] }
+      ]
+    },
+    "charge-2": {
+      "speaker": "Tikk-of-Two",
+      "text": "Eighty. I counted twice; my nephew would have counted three times and lost his place. The crucible thanks you, in its way, which is by getting hotter.",
+      "choices": [
+        { "id": "unload", "text": "Unload it.", "next": "tools", "effects": [{ "type": "takeCargo", "resource": "resource.copper-ore", "units": 40 }, { "type": "flag", "key": "ember.copper-2" }], "requires": [{ "type": "cargo", "resource": "resource.copper-ore", "units": 40 }] }
+      ]
+    },
+    "recon-pay": {
+      "speaker": "Tikk-of-Two",
+      "text": "The beacon is talking to me again, and your charts say exactly where the vents breathe. The haulers will keep to the cold lanes; the copper comes through next shift, and so does every shift after. That is worth the same fee.",
+      "choices": [{ "id": "fee", "text": "Glad the beacon's talking.", "next": "tools", "effects": [] }]
+    },
+    "tools": {
+      "speaker": "Tikk-of-Two",
+      "text": "Your fee is two thousand credits, and a tool from the Mutual's stores. A survey scanner, to see the vents before they see you. Or a Mk II cutting laser, hotter than it needs to be. Choose. Choosing slowly costs nothing, but I am counting.",
+      "choices": [
+        { "id": "scanner", "text": "The survey scanner.", "next": "bye", "effects": [{ "type": "giveModule", "module": "module.utility.survey-scanner" }, { "type": "flag", "key": "ember.paid" }] },
+        { "id": "laser", "text": "The Mk II laser.", "next": "bye", "effects": [{ "type": "giveModule", "module": "module.mining.laser-mk2" }, { "type": "flag", "key": "ember.paid" }] }
+      ]
+    },
+    "bye": {
+      "speaker": "Tikk-of-Two",
+      "text": "Contract closed. I have written your name in the good column. It is a short column. My nephew is not in it.",
+      "choices": [{ "id": "klik", "text": "Klik-klik.", "next": null, "effects": [] }]
+    },
+    "after": {
+      "speaker": "Tikk-of-Two",
+      "text": "The crucible poured. You may have seen the glow from the lane. If you are ever short of work, I am never short of contracts.",
+      "choices": [{ "id": "bye", "text": "Fly cold, Tikk.", "next": null, "effects": [] }]
+    }
+  }
+}

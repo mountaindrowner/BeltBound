@@ -1,0 +1,25 @@
+{
+  "id": "dialogue.ivo.drone-bay",
+  "start": "call",
+  "nodes": {
+    "call": {
+      "speaker": "Ivo Serrat",
+      "text": "Ivo Serrat. Your rock is registered and producing, and you are still flying every load yourself. That's a hobby, not a claim. The Union has sent drone bay parts out on the freight sled: put the bay on a free socket and I'll have two basic drones in the cradles the day it's up.",
+      "choices": [
+        { "id": "drones", "text": "What do the drones actually do?", "next": "drones", "effects": [] },
+        { "id": "free", "text": "Free parts? What's the catch?", "next": "free", "effects": [] },
+        { "id": "on-it", "text": "Bay first. On it.", "next": null, "effects": [] }
+      ]
+    },
+    "drones": {
+      "speaker": "Ivo Serrat",
+      "text": "A mining drone cuts the ore you name and brings it home. A cargo drone takes what's in storage to Dock Nine and sells it at the going price. One of each and the rock earns while you're somewhere else. Watch the first load sell. Then I'll believe it, and so will you.",
+      "choices": [{ "id": "ok", "text": "One miner, one hauler.", "next": null, "effects": [] }]
+    },
+    "free": {
+      "speaker": "Ivo Serrat",
+      "text": "No catch. The operator fund pays for it, and the operator fund is paid for by operators whose claims produce. You see how this works.",
+      "choices": [{ "id": "ok", "text": "I see how this works.", "next": null, "effects": [] }]
+    }
+  }
+}

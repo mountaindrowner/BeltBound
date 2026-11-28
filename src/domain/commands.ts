@@ -8,7 +8,7 @@ import { addUnits, buildBlocker, buildingCost, storageCapacity, storageUsed } fr
 import type { ClaimSiteDef, Content, SectorDef, StationDef } from './content-types.ts';
 import { droneBuyBlocker } from './drones.ts';
 import { arrivalAt, enterSector, visibleContacts } from './world.ts';
-import { applyEffects, choiceBlocker, stepMissions } from './missions.ts';
+import { applyEffects, choiceBlocker, openingNode, stepMissions } from './missions.ts';
 import { quoteBuy, quoteSell } from './market.ts';
 import { cargoUsed, fail, isQuantity, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result } from './state.ts';
 import { evaluateFit, shipStats } from './stats.ts';
@@ -307,7 +307,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (Math.hypot(state.ship.x - contact.x, state.ship.y - contact.y) > contact.talkRadius) return fail('out-of-range', 'fly closer to talk');
       const dialogue = content.dialogues.get(contact.dialogue);
       if (!dialogue) return fail('unknown-dialogue', `missing dialogue ${contact.dialogue}`);
-      const node = dialogue.entries.find((e) => state.flags[e.flag])?.node ?? (state.flags[`dialogue.done.${dialogue.id}`] && dialogue.repeat !== null ? dialogue.repeat : dialogue.start);
+      const node = openingNode(dialogue, state);
       const events: GameEvent[] = [];
       if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'manual' });
       events.push({ type: 'DialogueOpened', dialogue: dialogue.id });
@@ -724,7 +724,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const events: GameEvent[] = [];
       if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'manual' });
       events.push({ type: 'DialogueOpened', dialogue: id });
-      return done({ ...state, comms: state.comms.slice(1), dialogue: { id, node: dialogue.start }, mining: { active: false, accumulator: 0 } }, ...events);
+      // A transmission opens like a face-to-face talk: a flag-chosen entry (it can remember what you did) or its start.
+      return done({ ...state, comms: state.comms.slice(1), dialogue: { id, node: openingNode(dialogue, state) }, mining: { active: false, accumulator: 0 } }, ...events);
     }
 
     case 'PinMission': {

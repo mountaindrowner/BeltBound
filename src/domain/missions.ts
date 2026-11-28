@@ -1,5 +1,7 @@
-import { addUnits, storageCapacity, storageUsed } from './colony.ts';
-import type { ChoiceRequirement, Content, Effect, MissionDef, ObjectiveDef } from './content-types.ts';
+import { MAX_SHIPS } from './boarding.ts';
+import { addUnits, siteOf, storageCapacity, storageUsed } from './colony.ts';
+import type { ChoiceRequirement, Content, DialogueDef, Effect, MissionDef, MissionStageDef, ObjectiveDef } from './content-types.ts';
+import { droneCapacity } from './drones.ts';
 import { learnPhrase } from './language.ts';
 import { changeReputation } from './reputation.ts';
 import { cargoUsed, MAX_CREDITS, type GameEvent, type GameState, type MissionProgress } from './state.ts';
@@ -84,9 +86,54 @@ export function applyEffects(content: Content, state: GameState, effects: readon
         if (s.encounter.enemy === null && (s.encounter.nextSpawnTick === null || s.encounter.nextSpawnTick > at)) s = { ...s, encounter: { ...s.encounter, nextSpawnTick: at } };
         break;
       }
+      case 'grantBuilding':
+        if (s.colony !== null) {
+          s = { ...s, colony: { ...s.colony, grants: addUnits(s.colony.grants, { [effect.building]: 1 }, 1) } };
+          events.push({ type: 'BuildingGranted', building: effect.building });
+        }
+        break;
+      case 'giveDrone': {
+        const def = content.drones.get(effect.drone)!;
+        const colony = s.colony;
+        if (colony !== null && colony.drones.length < droneCapacity(content, s)) {
+          const site = siteOf(content, colony);
+          const id = `drone.instance.${colony.nextDrone}`;
+          const drone = { id, def: def.id, task: null, phase: 'home' as const, status: 'idle' as const, rock: null, x: site.x, y: site.y, heading: 0, cargo: {}, accumulator: 0 };
+          s = { ...s, colony: { ...colony, drones: [...colony.drones, drone], nextDrone: colony.nextDrone + 1 } };
+          events.push({ type: 'DroneGiven', def: def.id, drone: id, credits: 0 });
+        } else {
+          // Every cradle is full (or there is no colony): the drone's worth instead, so the grant is never lost.
+          const credits = Math.min(def.price, MAX_CREDITS - s.credits);
+          s = { ...s, credits: s.credits + credits };
+          events.push({ type: 'DroneGiven', def: def.id, drone: null, credits });
+        }
+        break;
+      }
+      case 'giveCargo': {
+        const toHold = Math.max(0, Math.min(effect.units, shipStats(content, s).cargoCapacity - cargoUsed(s.cargo)));
+        if (toHold > 0) s = { ...s, cargo: addUnits(s.cargo, { [effect.resource]: toHold }, 1) };
+        events.push({ type: 'GoodsGiven', resource: effect.resource, toStorage: 0, toHold });
+        break;
+      }
+      case 'giveHull': {
+        // The choice requires the credits and a berth; this re-checks so the effect can never overdraw or overfill.
+        if (s.hangar.length + 1 >= MAX_SHIPS || s.credits < effect.price) break;
+        const hull = content.hulls.get(effect.hull)!;
+        const id = `ship.instance.${s.nextShip}`;
+        const sameKind = 1 + s.hangar.filter((sh) => sh.hullId === hull.id).length + (s.hullId === hull.id ? 1 : 0);
+        const stored = { id, hullId: hull.id, name: sameKind > 1 ? `${hull.name} ${sameKind}` : hull.name, fit: {}, fitVersion: 1, hull: hull.base.hull * 1000, station: effect.station, job: null };
+        s = { ...s, credits: s.credits - effect.price, hangar: [...s.hangar, stored], nextShip: s.nextShip + 1 };
+        events.push({ type: 'HullGiven', ship: id, hull: hull.id, station: effect.station, credits: effect.price });
+        break;
+      }
     }
   }
   return s;
+}
+
+/** Where a conversation opens: the first entry whose flag is set, else the repeat node once it has been completed, else its start. Talk and comms share it. */
+export function openingNode(dialogue: DialogueDef, state: GameState): string {
+  return dialogue.entries.find((e) => state.flags[e.flag])?.node ?? (state.flags[`dialogue.done.${dialogue.id}`] && dialogue.repeat !== null ? dialogue.repeat : dialogue.start);
 }
 
 /** Why a dialogue choice cannot be picked yet, or null. Shared by the command and the dialogue panel. */
@@ -94,8 +141,26 @@ export function choiceBlocker(content: Content, state: GameState, requires: read
   for (const r of requires) {
     if (r.type === 'cargo' && (state.cargo[r.resource] ?? 0) < r.units) return `Needs ${r.units} ${content.resources.get(r.resource)?.name.toLowerCase() ?? r.resource} in the hold (${state.cargo[r.resource] ?? 0}/${r.units})`;
     if (r.type === 'flag' && !state.flags[r.key]) return r.text;
+    if (r.type === 'credits' && state.credits < r.amount) return `Needs ${r.amount.toLocaleString('en-US')} Cr`;
+    if (r.type === 'space') {
+      const free = Math.max(0, shipStats(content, state).cargoCapacity - cargoUsed(state.cargo));
+      if (free < r.units) return `Needs ${r.units} free cargo space (${free} free)`;
+    }
+    if (r.type === 'berth' && state.hangar.length + 1 >= MAX_SHIPS) return `Your hangar is full: you can own up to ${MAX_SHIPS} ships`;
   }
   return null;
+}
+
+// ---------- Campaign chapter ----------
+
+/** The chapter the campaign has reached: the latest chapter of any primary mission started or finished (1 before any). */
+export function campaignChapter(content: Content, state: GameState): number {
+  let chapter = 1;
+  for (const id of [...state.missions.completed, ...Object.keys(state.missions.active)]) {
+    const def = content.missions.get(id);
+    if (def?.primary && def.chapter > chapter) chapter = def.chapter;
+  }
+  return chapter;
 }
 
 // ---------- Mission lifecycle ----------
@@ -159,9 +224,23 @@ function liveStatus(content: Content, state: GameState, objective: ObjectiveDef,
     }
     case 'salvage':
       return { done: state.flags[`salvaged.${objective.landmark}`] === true, have: null, need: null };
+    case 'drones': {
+      const have = (state.colony?.drones ?? []).filter((d) => d.task !== null && (objective.role === null || content.drones.get(d.def)?.role === objective.role)).length;
+      return tally(have, objective.count);
+    }
+    case 'ships':
+      return tally(1 + state.hangar.length, objective.count);
+    case 'captains':
+      // A hired captain is the fleet's `captain.<ship id>` flag (fleet.ts hasCaptain).
+      return tally(state.hangar.filter((sh) => state.flags[`captain.${sh.id}`] === true).length, objective.count);
+    case 'fleetJob':
+      return tally(state.hangar.filter((sh) => sh.job !== null && (objective.order === null || sh.job.order.kind === objective.order)).length, objective.count);
+    case 'delivery':
+      return tally(counted, objective.count);
   }
-  void content;
 }
+
+const tally = (have: number, need: number): ObjectiveStatus => ({ done: have >= need, have: Math.min(have, need), need });
 
 /** Status of one objective of the current stage, with latching applied (carry stays live). */
 export function objectiveStatus(content: Content, state: GameState, progress: MissionProgress, objective: ObjectiveDef): ObjectiveStatus {
@@ -181,19 +260,41 @@ function countOf(content: Content, objective: ObjectiveDef, event: GameEvent): n
       return event.type === 'BatchFinished' ? (content.recipes.get(event.recipe)?.outputs[objective.resource] ?? 0) : 0;
     case 'destroy':
       return event.type === 'EnemyDestroyed' || event.type === 'ShipCaptured' ? 1 : 0;
+    case 'delivery':
+      return (objective.by === 'drone' && event.type === 'DroneSold') || (objective.by === 'fleet' && event.type === 'FleetSold') ? 1 : 0;
     default:
       return 0;
   }
 }
 
-/** The first unfinished required objective of the current stage (what the HUD shows), or null. */
+/**
+ * The route a stage is furthest along: the first whose required objectives are all done, else the one with
+ * the most of them done (ties to the first listed). Null for a stage without routes.
+ */
+export function leadingRoute(content: Content, state: GameState, progress: MissionProgress, stage: MissionStageDef): { readonly id: string; readonly complete: boolean } | null {
+  let best: { id: string; done: number } | null = null;
+  for (const route of stage.routes) {
+    const required = stage.objectives.filter((o) => o.route === route.id && !o.optional);
+    const done = required.filter((o) => objectiveStatus(content, state, progress, o).done).length;
+    if (done === required.length) return { id: route.id, complete: true };
+    if (best === null || done > best.done) best = { id: route.id, done };
+  }
+  return best === null ? null : { id: best.id, complete: false };
+}
+
+/** The first unfinished required objective of the current stage (what the HUD shows), or null. Shared objectives come first, then the leading route's. */
 export function nextObjective(content: Content, state: GameState, id: string): ObjectiveDef | null {
   const def = content.missions.get(id);
   const progress = state.missions.active[id];
   if (!def || !progress) return null;
   const stage = def.stages[progress.stage];
   if (!stage) return null;
-  return stage.objectives.find((o) => !o.optional && !objectiveStatus(content, state, progress, o).done) ?? stage.objectives.find((o) => !objectiveStatus(content, state, progress, o).done) ?? null;
+  const open = (o: ObjectiveDef): boolean => !objectiveStatus(content, state, progress, o).done;
+  const shared = stage.objectives.find((o) => o.route === null && !o.optional && open(o));
+  if (shared) return shared;
+  const lead = leadingRoute(content, state, progress, stage);
+  const routed = lead === null ? undefined : stage.objectives.find((o) => o.route === lead.id && !o.optional && open(o));
+  return routed ?? stage.objectives.find((o) => (o.route === null || o.route === lead?.id) && open(o)) ?? null;
 }
 
 // ---------- The step ----------
@@ -252,12 +353,21 @@ function advanceMission(content: Content, state: GameState, id: string, events: 
     s = withProgress(s, id, progress);
     for (const o of newlyDone) events.push({ type: 'ObjectiveCompleted', mission: id, objective: o });
   }
-  const required = stage.objectives.filter((o) => !o.optional);
-  if (!required.every((o) => objectiveStatus(content, s, progress, o).done)) return s;
+  // Shared objectives must all be done and, when the stage has routes, every required objective of one of them.
+  const shared = stage.objectives.filter((o) => o.route === null && !o.optional);
+  if (!shared.every((o) => objectiveStatus(content, s, progress, o).done)) return s;
+  const lead = leadingRoute(content, s, progress, stage);
+  if (lead !== null && !lead.complete) return s;
+  const taken = lead?.id ?? null;
+  const inPlay = (o: ObjectiveDef): boolean => o.route === null || o.route === taken;
 
-  // Stage complete: carried goods count as done at this moment; optional leftovers are missed.
-  for (const o of required) if (o.kind === 'carry') events.push({ type: 'ObjectiveCompleted', mission: id, objective: o.id });
-  const missed = stage.objectives.filter((o) => o.optional && !objectiveStatus(content, s, progress, o).done).map((o) => o.id);
+  // Stage complete: carried goods count as done at this moment; optional leftovers are missed (routes not taken are simply dropped).
+  for (const o of stage.objectives) if (inPlay(o) && !o.optional && o.kind === 'carry') events.push({ type: 'ObjectiveCompleted', mission: id, objective: o.id });
+  const missed = stage.objectives.filter((o) => inPlay(o) && o.optional && !objectiveStatus(content, s, progress, o).done).map((o) => o.id);
+  if (taken !== null) {
+    events.push({ type: 'MissionRouteTaken', mission: id, stage: stage.id, route: taken });
+    s = applyEffects(content, s, stage.routes.find((r) => r.id === taken)!.effects, events);
+  }
   events.push({ type: 'MissionStageCompleted', mission: id, stage: stage.id });
   s = applyEffects(content, s, stage.effects, events);
   const nextStage = progress.stage + 1;

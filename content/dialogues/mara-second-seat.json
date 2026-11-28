@@ -1,0 +1,27 @@
+{
+  "id": "dialogue.mara.second-seat",
+  "start": "hail",
+  "nodes": {
+    "hail": {
+      "speaker": "Mara Venn",
+      "text": "Kestrel, Mara. Word is your rock runs itself now and the Klykk have written you down. Both of those make you a target, so you'd better be two targets. Get a second hull. Put a captain in it and let it work while you don't.",
+      "choices": [
+        { "id": "where", "text": "Where do I get one?", "next": "where", "effects": [] },
+        { "id": "why", "text": "Why not fly one ship well?", "next": "why", "effects": [] }
+      ]
+    },
+    "why": {
+      "speaker": "Mara Venn",
+      "text": "Because a parked ship is money asleep. And because one day you'll get towed, and I'd like someone still working your contracts while you sulk about it.",
+      "choices": [
+        { "id": "where", "text": "Fair. Where do I get one?", "next": "where", "effects": [] },
+        { "id": "fine", "text": "Fine. I'll find one.", "next": null, "effects": [] }
+      ]
+    },
+    "where": {
+      "speaker": "Mara Venn",
+      "text": "Three ways. The hangar broker at Dock Nine, prices on the board. Or wait for the Wake: disable a raider, board it, and the hull's yours by law if not by manners. Or come and see me at the Second Opinion. The Union leases Burros to operators, and I can stand guarantor. Whichever you pick, the hangar crews do repairs too.",
+      "choices": [{ "id": "ok", "text": "I'll weigh it up.", "next": null, "effects": [] }]
+    }
+  }
+}

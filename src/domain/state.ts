@@ -335,7 +335,12 @@ export type GameEvent =
   | { readonly type: 'SupplyUsed'; readonly supply: string; readonly hull: number }
   | { readonly type: 'ModuleGiven'; readonly module: string; readonly instance: string }
   | { readonly type: 'GoodsGiven'; readonly resource: string; readonly toStorage: number; readonly toHold: number }
-  | { readonly type: 'CargoHandedOver'; readonly resource: string; readonly units: number };
+  | { readonly type: 'CargoHandedOver'; readonly resource: string; readonly units: number }
+  | { readonly type: 'MissionRouteTaken'; readonly mission: string; readonly stage: string; readonly route: string }
+  | { readonly type: 'BuildingGranted'; readonly building: string }
+  /** `drone` is null when every cradle was full and its price was paid instead. */
+  | { readonly type: 'DroneGiven'; readonly def: string; readonly drone: string | null; readonly credits: number }
+  | { readonly type: 'HullGiven'; readonly ship: string; readonly hull: string; readonly station: string; readonly credits: number };
 
 export function cargoUsed(cargo: Readonly<Record<string, number>>): number {
   let total = 0;

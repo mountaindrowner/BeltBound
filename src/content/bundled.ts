@@ -13,6 +13,13 @@ import ivoRegistered from '../../content/dialogues/ivo-registered.json' with { t
 import maraHail from '../../content/dialogues/mara-hail.json' with { type: 'json' };
 import maraJob from '../../content/dialogues/mara-empty-rock.json' with { type: 'json' };
 import pipNext from '../../content/dialogues/pip-next-steps.json' with { type: 'json' };
+import ivoDroneBay from '../../content/dialogues/ivo-drone-bay.json' with { type: 'json' };
+import ivoDronesWorking from '../../content/dialogues/ivo-drones-working.json' with { type: 'json' };
+import brrkEmber from '../../content/dialogues/brrk-ember-run.json' with { type: 'json' };
+import tikkEmber from '../../content/dialogues/tikk-ember-run.json' with { type: 'json' };
+import doryStranded from '../../content/dialogues/dory-stranded.json' with { type: 'json' };
+import maraSeat from '../../content/dialogues/mara-second-seat.json' with { type: 'json' };
+import maraShipment from '../../content/dialogues/mara-first-shipment.json' with { type: 'json' };
 import missions from '../../content/missions.json' with { type: 'json' };
 import supplies from '../../content/supplies.json' with { type: 'json' };
 import hulls from '../../content/hulls.json' with { type: 'json' };
@@ -27,6 +34,6 @@ import { loadContent } from './load.ts';
 /** The content shipped inside the app bundle, validated on first use. */
 let cached: Content | null = null;
 export function bundledContent(): Content {
-  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk, pipNext, maraHail, maraJob, ivoHollow, ivoRegistered], buildings, recipes, drones, enemies, contracts, factions, fleet, languages, systems, tutorial, missions, supplies, newGame });
+  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk, pipNext, maraHail, maraJob, ivoHollow, ivoRegistered, ivoDroneBay, ivoDronesWorking, brrkEmber, tikkEmber, doryStranded, maraSeat, maraShipment], buildings, recipes, drones, enemies, contracts, factions, fleet, languages, systems, tutorial, missions, supplies, newGame });
   return cached;
 }

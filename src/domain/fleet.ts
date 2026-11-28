@@ -2,6 +2,7 @@ import { SIM_HZ } from './clock.ts';
 import { addUnits } from './colony.ts';
 import type { Content, SectorDef, StationDef } from './content-types.ts';
 import { quoteSell } from './market.ts';
+import { campaignChapter } from './missions.ts';
 import { MAX_CREDITS, type FleetOrder, type GameEvent, type GameState, type StoredShip } from './state.ts';
 import { evaluateFit, type ShipStats } from './stats.ts';
 import { gateRoute } from './world.ts';
@@ -19,11 +20,10 @@ import { gateRoute } from './world.ts';
  * offline).
  */
 
-/** The campaign has not started chapters yet: everything is chapter one. */
-export const CURRENT_CHAPTER = 1;
-
-export function commandPoints(content: Content): number {
-  return content.fleet.commandPointsByChapter[CURRENT_CHAPTER - 1]!;
+/** Command points grow with the campaign chapter (masterplan: 1 in chapter one, 3 in chapter two, ...). */
+export function commandPoints(content: Content, state: GameState): number {
+  const table = content.fleet.commandPointsByChapter;
+  return table[Math.min(campaignChapter(content, state), table.length) - 1]!;
 }
 
 export function commandCost(content: Content, hullId: string): number {
@@ -116,7 +116,7 @@ export function assignBlocker(content: Content, state: GameState, ship: StoredSh
   if (ship.job !== null) return 'Already on a job';
   const hullMax = content.hulls.get(ship.hullId)!.base.hull;
   if (ship.hull * 1000 < hullMax * 1000 * content.fleet.returnBelowPermille) return 'Too damaged: fly it and repair it first';
-  const free = commandPoints(content) - commandUsed(content, state);
+  const free = commandPoints(content, state) - commandUsed(content, state);
   if (commandCost(content, ship.hullId) > free) return `Needs ${commandCost(content, ship.hullId)} command point${commandCost(content, ship.hullId) === 1 ? '' : 's'}; ${free} free`;
   return planJob(content, state, ship, order).blocked;
 }

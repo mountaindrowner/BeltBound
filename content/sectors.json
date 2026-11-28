@@ -736,7 +736,20 @@
           ]
         }
       ],
-      "contacts": [],
+      "contacts": [
+        {
+          "id": "contact.tikk-of-two",
+          "name": "Tikk-of-Two \u00b7 crucible office",
+          "sprite": "hull.klykk.vow",
+          "x": 190,
+          "y": 110,
+          "heading": 3.8,
+          "collisionRadius": 20,
+          "talkRadius": 90,
+          "dialogue": "dialogue.tikk.ember-run",
+          "appearsWith": "ember.offered"
+        }
+      ],
       "fixedAsteroids": [],
       "claimSites": [],
       "threat": {
@@ -847,7 +860,21 @@
       "resourcesNote": "Rich copper in the Ember Seam, rich ferrite in the Iron Bloom; heat vents beside both.",
       "threatNote": "Moderate. Skirmishers and skiffs hunt miners who linger by the vents.",
       "stations": [],
-      "contacts": [],
+      "contacts": [
+        {
+          "id": "contact.dory-kask",
+          "name": "Dory Kask \u00b7 Good Enough",
+          "sprite": "hull.union.burro",
+          "x": -1050,
+          "y": -720,
+          "heading": 4.4,
+          "collisionRadius": 24,
+          "talkRadius": 100,
+          "dialogue": "dialogue.dory.stranded",
+          "appearsWith": "ember.distress",
+          "leavesWith": "dory.gone"
+        }
+      ],
       "fixedAsteroids": [],
       "claimSites": [],
       "threat": {

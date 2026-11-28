@@ -933,7 +933,7 @@ export function selectHangar(content: Content, state: GameState): HangarView | n
     const blocked = h.acquisition.kind === 'capture' ? `Capture only: ${h.acquisition.how}` : h.acquisition.kind !== 'shop' ? `Not for sale: ${h.acquisition.how}` : state.hangar.length + 1 >= 6 ? 'Your hangar is full' : price > state.credits ? `Needs ${price.toLocaleString('en-US')} Cr` : null;
     return { hull: id, role: h.role, className: CLASS_NAMES[h.class], name: h.name, manufacturer: h.manufacturer, description: h.description, summary: hullSummary(content, id), price, blocked };
   });
-  return { owned, forSale, priceNote: priceNote(content, state, station), commandPoints: { used: commandUsed(content, state), total: commandPoints(content) } };
+  return { owned, forSale, priceNote: priceNote(content, state, station), commandPoints: { used: commandUsed(content, state), total: commandPoints(content, state) } };
 }
 
 export function factionName(content: Content, id: string): string {
@@ -1192,7 +1192,15 @@ export function missionObjective(content: Content, state: GameState): string {
   const id = state.missions.pinned;
   if (id === null || !state.missions.active[id]) return '';
   const o = nextObjective(content, state, id);
-  return o ? `${content.missions.get(id)!.title}: ${objectiveLine(content, state, id, o)}` : '';
+  if (!o) return '';
+  const def = content.missions.get(id)!;
+  const progress = state.missions.active[id]!;
+  const stage = def.stages[progress.stage]!;
+  // Alternative routes, none of them started: name them all rather than nudging toward the first.
+  if (o.route !== null && !stage.objectives.some((x) => x.route !== null && objectiveStatus(content, state, progress, x).done)) {
+    return `${def.title}: ${stage.routes.map((r, i) => (i === 0 ? r.text : r.text.charAt(0).toLowerCase() + r.text.slice(1))).join(', or ')}`;
+  }
+  return `${def.title}: ${objectiveLine(content, state, id, o)}`;
 }
 
 export interface JournalObjectiveView {
@@ -1200,6 +1208,8 @@ export interface JournalObjectiveView {
   readonly text: string;
   readonly done: boolean;
   readonly optional: boolean;
+  /** The alternative route this objective belongs to ("Route: deliver copper"), or null when every route needs it. */
+  readonly route: string | null;
 }
 
 export interface JournalMissionView {
@@ -1240,7 +1250,10 @@ export function selectJournal(content: Content, state: GameState): JournalView {
         summary: def.summary,
         stage: stage.text,
         part: `Part ${progress.stage + 1} of ${def.stages.length}`,
-        objectives: stage.objectives.map((o) => ({ id: o.id, text: objectiveLine(content, state, id, o), done: objectiveStatus(content, state, progress, o).done, optional: o.optional })),
+        // Shared objectives first, then each route's, in the order the routes are listed.
+        objectives: [...stage.objectives]
+          .sort((a, b) => routeOrder(stage.routes, a.route) - routeOrder(stage.routes, b.route))
+          .map((o) => ({ id: o.id, text: objectiveLine(content, state, id, o), done: objectiveStatus(content, state, progress, o).done, optional: o.optional, route: o.route === null ? null : stage.routes.find((r) => r.id === o.route)!.text })),
         reward: def.rewardText,
         minutes: `${def.minutes[0]}–${def.minutes[1]} min`,
         pinned: state.missions.pinned === id,
@@ -1249,6 +1262,8 @@ export function selectJournal(content: Content, state: GameState): JournalView {
   const completed = state.missions.completed.map((id) => content.missions.get(id)!).map((d) => ({ code: d.code, title: d.title, reward: d.rewardText }));
   return { active, completed, comms: state.comms.length };
 }
+
+const routeOrder = (routes: readonly { readonly id: string }[], route: string | null): number => (route === null ? -1 : routes.findIndex((r) => r.id === route));
 
 /** The comms button: how many transmissions wait, and who is calling first. */
 export function selectComms(content: Content, state: GameState): { readonly count: number; readonly from: string } | null {
