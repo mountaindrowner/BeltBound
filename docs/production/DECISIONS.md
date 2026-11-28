@@ -279,3 +279,11 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Raids before a claim | Raids still only recur once there is a claim; a mission can call one raid earlier (1.2's warning) | — |
 | HUD strip | After onboarding it shows the pinned mission's next objective; with nothing pinned it shows the first accepted contract | — |
 | System tests and bots | Tests of other systems and the balance bots start past the story gates (deed, lane), stated in their helpers; the campaign has its own tests | — |
+
+## 2026-11-28 — touches on the stick side
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Stick-side taps | A quick touch that starts in the stick zone never clears the selection; it still selects an object it lands on. Rejected: ignoring stick-side taps entirely (the camera centres the ship, so nothing left of it could be tapped), and shrinking the stick zone (a larger UX change) | real-device touch test |
+| Mirrored hint | Tutorial text names the stick's side with a `{stick}` placeholder filled from the mirrored setting; other placeholders are refused by validation | — |
+| Transmission replay | Read-only, derived from existing state (finished transmissions), shows the answers given; no command, no state, effects never re-run | — |

@@ -48,8 +48,6 @@ Done: M2-01 claim and sockets, M2-02 power and construction, M2-03 refinery and 
 
 - Boarding: Red Wake response to captures (bounty hunters, closed docks) belongs to M3-06; capture tutorial mission 3.2 with the campaign; the masterplan capture loop's scan step (M3-02) and a surrender choice for badly damaged crews; towing the prize home instead of an instant transfer.
 - Contracts: the other four masterplan templates (convoy escort, trade arbitrage shipment, creature research, colony emergency supply) need escorts, a second market and creatures; delivering from colony storage; a journal list in the menu.
-- Left-handed layout: tutorial step 1 still says "left side of the screen".
-- Touch: a brief touch on the stick half counts as a tap on empty space and clears the selection (found by the e2e autopilot). A player brushing the stick loses their target; consider ignoring taps that start in the stick zone. Needs a device check.
 - Factions: witnesses and sector jurisdiction; Freeport reconciliation (restitution plus three jobs) once Freeport exists; pinning three factions; faction episodes; ways to raise Red Wake standing (their own jobs and routes).
 - Scanning: the discovery log (first sightings, best finds, coordinates); advanced scanners exposing concealed deposits; hazards for deep scan to reveal.
 - Fleet: wingmen and combat orders (follow, protect, engage, retreat); salvage and trade-route jobs; specialists; insurance; repairing parked ships; recall from anywhere (a fleet page outside the Hangar); chapters raising command points.
