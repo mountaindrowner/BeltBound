@@ -14,6 +14,8 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 
 ## Owner input that unblocks gates (none of this stops engineering)
 
+0. **Review the PixelLab art and record the terms.** 28 portraits (`art/review/portrait-candidates.png`) and 5 intro scenes (`docs/testing/evidence/m5-art/`) are candidates; approve or reject per asset in ART_REVIEW. Record PixelLab's current terms of use (commercial use) for this batch (masterplan §09.1). Optional: a title key-art image (not generated).
+0. **Planet interactions**: three decisions in `docs/design/planet-interactions.md` (a new early gas resource; inhabited bodies as named customers; no second claim tier).
 0. **Decide the balance retune.** `docs/balance/FINDINGS.md`: progression is about ten times faster than the masterplan's pacing for an attentive pilot; the proposed fixes change numbers the masterplan states (Kestrel mining rate, hull and drone prices, market recovery, combat rewards).
 0. **Listen to it.** WAVs of every sound are written to `artifacts/audio-review/` by `npm run qa:capture`; or play with sound on. The masterplan wants a listening pass on a phone speaker and headphones.
 1. **Play it.** `npm run dev`, or the built `dist/` on a phone browser in landscape. The M1 gate needs real people: ideally five newcomers, no coaching, timing first move → first ore → first sale → first fitting → first choice (masterplan §06.3). Nobody has played this build; only a script has.
@@ -33,6 +35,8 @@ Done: M4-06 the Drift; M4-07 chapter 3 mechanics (trade memory and brokerage, su
 | M4-10 | E2E: chapter 3 by touch (one route each), and a mid-chapter save/reload by touch | capture passes through Broken Armada |
 | M4-11 | Economy follow-ups from chapter 3: station stock drifting back toward target over active time; fire every fitted weapon (boss length); nickel and volatile-ice sources come with Kepler and Pale | owner balance decision first |
 | M4-12 | HUD: edge markers can sit under the minimap; the large target card covers a boss during its fight | phone screenshots |
+| M5-F1 | Tutorial follow-ups: the talk step still says "Undock." after undocking; the narrowed sheet beside the coach card wraps station names; judge lesson pacing with people | novice test |
+| M5-F2 | E2E: identify the earlier hit before the Ember vent rim (suspected raider timing) | capture log |
 | M4-04 | Drift (third system) and chapter 3 | Freeport Compact, trade spreads, the capture tutorial 3.2 |
 
 ## M3 — core sandbox systems (done in engineering)

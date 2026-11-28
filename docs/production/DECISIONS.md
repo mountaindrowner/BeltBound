@@ -318,3 +318,15 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Chapter 3 mappings | "Trade rules": a flag and an authored rules card; "salvager or weapon upgrade plan": a Sifter hull or two pulse lasers (no blueprints exist; values differ: owner decision); "recovered hull or credit equivalent": the hull taken is the reward; Meridian fragments: three salvaged seals; Kepler: a flag only; nothing gates medium hulls | blueprints, Kepler |
 | Dialogue payouts | A node pays out once, ever; a choice that pays or charges sits in a single-choice confirmation node | — |
 | Characters | Sorrel Vane (Nimbri registrar), Vess Nine (Varkuun broker), Captain Kade (Red Wake; keeps his word, prices everything) | owner story review |
+
+## 2026-11-28 — presentation batch (M5)
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| PixelLab approval | Owner approved PixelLab for portraits and intro scenes ("we have a large budget"); batch M5-ART-01 capped at 400 calls; used 34 calls = 406 subscription generations. Raw results unmodified with request sidecars; per-asset provenance; all candidate; never in scripts or CI | next art batch (needs its own approval and cap) |
+| Portrait palettes | Portraits keep their own ≤32-colour palettes instead of the sprite palette (a full repaint otherwise); compile gates enforce size, hard alpha, colour budget and provenance | owner art review |
+| Portrait mapping | Speaker → portrait in `content/portraits.json`; an optional `expression` per dialogue node; validated against content and the compiled registry | — |
+| Scenes | Bespoke scenes framed at integer scale with dithered edges, never resampled; the procedural scene remains the fallback; the title stays procedural (no key art generated) | key art |
+| Front end | Title and intro on their own Canvas 2D with the game loop asleep, so nothing simulates behind them; New game over a save replaces it only at the hand-off; `?e2e=1` skips the front end unless `&intro=1`; audio themes carry `use: region/title/story`; boot text "A BELTBORN PROJECT" (no studio name chosen) | owner naming |
+| Tutorial | Onboarding unchanged in order and rules, presented as PIP's coaching; lessons learned by doing or dismissing, never repeated; Hints is a device setting (off keeps the objective strip); replay is coaching only (a saved pointer; skips Brrk; starts in flight); in panels the card sits beside the sheet | novice test |
+| Living sky | ADR 0002: one deterministic model, frame 0 compiled and hashed, later frames within a pixel budget; Reduce motion stops sky time; planets stay background (interaction needs world-space stand-ins, see the concept paper) | phone timing |

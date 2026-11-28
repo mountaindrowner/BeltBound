@@ -79,3 +79,12 @@ node_modules/                     [G,L]
 | `art/sources/` | [A] | first non-recipe art (e.g. approved PixelLab portraits) |
 | `capacitor.config.ts`, `ios/`, `android/` | [T,P:M0-08] | native spike, after owner approves app ID |
 | `docs/release/`, `audio-src/` | [T]/[A] | release and audio phases |
+
+## Added in the M5 presentation batch
+- `art/pixellab/` [T] PixelLab batch: `manifest.json`, `raw/<asset>/<n>.png|json` (unmodified results and request sidecars), `clean/<asset>.png` (compiled into `public/assets/portraits|scenes`); `art/provenance/<asset>.md` per asset
+- `content/portraits.json` [T] speaker → portrait and expressions
+- `src/app/front-end.ts`, `src/render/{cinematic,intro-scenes,intro-script,wordmark,cover-fit,sky-body}.ts`, `src/ui/{title,coach,portraits}.ts`, `src/ui/{front-end,coach}.css`, `src/application/{coach,save-summary}.ts` [T]
+- `docs/design/` [T] design notes for owner decisions (planet interactions; future mini-games and cargo hold)
+- `docs/adr/0002-living-sky-bodies.md` [T]
+- `docs/testing/evidence/m5-art/` [R] screenshots of portraits, coach card, replay and intro beats
+

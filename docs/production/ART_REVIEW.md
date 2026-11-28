@@ -131,3 +131,8 @@ All **candidate**, made with the deterministic local generators and recipes; no 
 | `building.union.smelter`, `building.union.chemical-plant` | building size | candidate | — |
 | Contacts Sorrel Vane, Vess Nine, Captain Kade; Mara's Freeport tug; the Dazzle wreck | reuse `hull.nimbri.rookery`, `hull.varkuun.palisade`, `hull.ragline.chimera`, `hull.ragline.sifter`, `hull.ragline.jackal` | candidate | Kade may deserve his own flagship sprite; portraits remain placeholders |
 | The Breaker (boss) | reuses `hull.ragline.chimera` | candidate | telegraph ring and regroup shimmer are procedural |
+| `portrait.human.{mara,ivo,kade}.*` (4 each), `portrait.human.dory.{neutral,relieved}` | 96×112 | candidate (PixelLab-assisted) | sheet `art/review/portrait-candidates.png`; identity holds across expressions |
+| `portrait.klykk.brrk.*` (4), `portrait.klykk.tikk.*` (2), `portrait.nimbri.sorrel.*` (2), `portrait.varkuun.vess.*` (2), `portrait.ship-ai.pip.*` (4) | 96×112 | candidate (PixelLab-assisted) | PIP pleased and thinking are close at 1x |
+| `scene.intro.01-reach` … `scene.intro.05-void` | 480×270 | candidate (PixelLab-assisted) | in-game: `docs/testing/evidence/m5-art/intro-*`; the transit ship is Kestrel-like, not the exact sprite |
+| Title wordmark (procedural) | runtime | candidate | palette ramps, hard alpha; "A BELTBORN PROJECT" boot text |
+| Living sky: all 9 sector backgrounds rebuilt (giants r88–300, moons, suns with coronas) | tiles + runtime frames | candidate | check rocks over rings (Dock Nine), vents over the corona (Ember Ring), static over the ring (Glass Shoal) |

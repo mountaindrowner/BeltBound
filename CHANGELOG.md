@@ -2,6 +2,15 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.23.0 — Title, story intro, portraits, PIP's tutorial and living planets (unreleased)
+
+- A title screen and start menu: a pixel wordmark over a living Dock Nine scene, Continue (with ship, credits, mission, place and play time), New game, Settings, Story and Credits; its own title theme.
+- A story intro on New game (skippable, replayable from the title): the Vesper Reach, the fall of the Meridian Combine, the rim reopening, the Calloway contract and its collapse, then PIP wakes you at Dock Nine. Five illustrated scenes (candidate art, made with PixelLab assistance) and a story theme.
+- Portraits for every speaking character (Mara, Ivo, Kade, Brrk, Tikk, Dory, Sorrel, Vess and PIP), with expressions that follow the conversation (candidate art, PixelLab-assisted).
+- PIP coaches the first five minutes with a highlight on exactly what to touch, then teaches one new thing at a time the first time it matters (22 lessons: claims, building, drones, raiders, scanning, gates, lanes, jobs, trade, TERMS/BOARD/TOW and more). Hints can be turned off; the tutorial can be replayed; every lesson can be reread in the journal.
+- Much larger planets, moons and suns in every sector, alive: drifting bands, turning storms, ring shimmer, aurora, corona flicker and a slowly moving day line (frozen under Reduce motion). Planet glyphs on the system chart.
+- Saves move to schema 14 (lessons learned and the tutorial replay); older saves migrate.
+
 ## 0.22.0 — Chapter 3: Beyond the Rim, and the Drift (unreleased)
 
 - **The Drift**, a third system past Cinder: the Freeport (a Compact station welded from other people's ships), the Broken Armada (a graveyard of derelicts) and the Glass Shoal (quartz and carbon). New rocks, skies, a station and the "Driftwood Stars" theme.
