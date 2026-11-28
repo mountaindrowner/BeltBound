@@ -27,11 +27,13 @@
     },
     "balanced": {
       "speaker": "Brrk-of-Seven",
+      "expression": "suspicious",
       "text": "Klik! Contractor! Our ledger is balanced, which is restful, and also very boring. I have a new transaction. My uncle needs a pilot. I told him you charge fairly. He found this suspicious.",
       "choices": [{ "id": "uncle", "text": "Suspicious how?", "next": "job", "effects": [] }]
     },
     "sandwich": {
       "speaker": "Brrk-of-Seven",
+      "expression": "pleased",
       "text": "Klik! My half-sandwich partner! I told my uncle about our split, and now he wishes to meet the pilot who bargains in lunch. This is the highest compliment in my family. The second highest is a contract.",
       "choices": [{ "id": "uncle", "text": "And he has a contract.", "next": "job", "effects": [] }]
     },

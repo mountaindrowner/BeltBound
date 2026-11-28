@@ -1,0 +1,43 @@
+# portrait.human.mara.neutral
+
+Provenance record for a PixelLab-assisted candidate (masterplan §09.1). Generated from the request sidecars in `art/pixellab/raw/portrait.human.mara.neutral/`; nothing here is invented beyond what the sidecars and the batch manifest say, and anything not recorded is marked so.
+
+- Asset: `portrait.human.mara.neutral` (npc-portrait, 96×112, transparent background)
+- Approval: candidate
+- Tool: PixelLab (PixelLab REST API, `POST https://api.pixellab.ai/v2/generate-image-v2`)
+- Batch: M5-ART-01, manifest `art/pixellab/manifest.json` (written before generation; it records the owner's approval of this batch on 2026-11-28 and a cap of 400 generation calls)
+- Manifest note: Mara Venn, independent salvage captain (human)
+- Generated: 2026-11-28T08:16:02.187337+00:00 (sidecar `date`); PixelLab reports generation started 2026-11-28T08:16:09.146287+00:00
+- Raw results (unmodified): `art/pixellab/raw/portrait.human.mara.neutral/1.png`, `art/pixellab/raw/portrait.human.mara.neutral/2.png`, `art/pixellab/raw/portrait.human.mara.neutral/3.png`, `art/pixellab/raw/portrait.human.mara.neutral/4.png`, each with its request sidecar `<n>.json`
+- Chosen: `art/pixellab/raw/portrait.human.mara.neutral/4.png` (candidate 4 of 4 in its call)
+- Cleaned: `art/pixellab/clean/portrait.human.mara.neutral.png` → served as `public/assets/portraits/portrait.human.mara.neutral.png` by `npm run art:compile` (generated output, not committed)
+- Recorded by: M5-ART-01 integration session, 2026-11-28
+
+## Request (from the sidecar)
+
+Call (1.png, 2.png, 3.png, 4.png): `POST https://api.pixellab.ai/v2/generate-image-v2`, background job `422123c0-cd69-4c2d-8996-0e4f9631c12b`; sidecar note: “pilot sub-batch 1”.
+
+- `image_size`: 96×112
+- `no_background`: true
+- `target_palette`: `{"max_colors":32}`
+- `description` (the prompt):
+
+  > Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. A human woman in her forties, weathered tanned skin, short practical dark brown hair with a streak of grey, a thin old scar across one eyebrow, steady grey eyes. An independent salvage tug captain in a worn ochre-orange pressure suit collar with a patched steel shoulder plate and a small headset microphone. Neutral, dry, measuring expression with a hint of a wry half smile. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.
+
+- Response: usage 10 generations for the call; seed 1090603448; generation id `c49e5ee3-145d-4c7f-a468-03934fb6e860`; billing_usage `{"usd":0,"type":"generations","generations":10}`; usage_cost_usd 0.0806 (as reported; billed in subscription generations); PixelLab style reference `general_images/general_no_background_96x96.png`; colours 16427 → 123 after PixelLab's quantization.
+
+Generations used for this asset: 10 (one figure per call, from the sidecar `usage`).
+
+## Selection
+
+The cleaned file shows exactly the pixels of `4.png` (checked over every visible pixel). The previous art session made the pick and did not record its reasons. It is the base every expression of this character was edited from, so identity, outfit and palette carry over.
+
+## Cleaning
+
+- None needed: already 96×112, hard alpha (0 or 255 only), 32 colours (the request asked PixelLab for at most 32), transparent background. Every visible pixel is used as generated; only the invisible colour values under 3965 fully transparent pixels differ from the raw (they are 0,0,0,0 in the cleaned file).
+
+## Review
+
+- Looked at 1× and 4× (and in the running game) by the integration session: reads as intended; no text, logo or recognizable franchise character noticed. Not a substitute for the owner's review.
+- Owner decision: pending in `docs/production/ART_REVIEW.md`. Candidate until then.
+- Terms: the sidecars and manifest record no PixelLab terms snapshot or licence; that record is still owed (masterplan §09.1: "terms snapshot or link"). Do not assume exclusive rights.

@@ -9,7 +9,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { ART_ROOT, buildArt, hashDrift } from './lib/build.ts';
+import { ART_ROOT, bespokeProvenance, buildArt, hashDrift } from './lib/build.ts';
 
 const provenanceSchema = z.strictObject({
   note: z.string(),
@@ -39,6 +39,11 @@ if (!existsSync(provenancePath)) {
   else {
     for (const id of Object.keys(build.hashes)) {
       if (id.startsWith('atlas.')) continue;
+      // Bespoke images (portraits, scenes) carry one record each: art/provenance/<id>.md.
+      if (id.startsWith('portrait.') || id.startsWith('scene.')) {
+        if (!bespokeProvenance(id)) errors.push(`no provenance record art/provenance/${id}.md`);
+        continue;
+      }
       if (!parsed.data.records.some((r) => id.startsWith(r.match))) errors.push(`no provenance record covers ${id}`);
     }
   }

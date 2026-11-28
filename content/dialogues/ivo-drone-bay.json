@@ -4,6 +4,7 @@
   "nodes": {
     "call": {
       "speaker": "Ivo Serrat",
+      "expression": "stern",
       "text": "Ivo Serrat. Your rock is registered and producing, and you are still flying every load yourself. That's a hobby, not a claim. The Union has sent drone bay parts out on the freight sled: put the bay on a free socket and I'll have two basic drones in the cradles the day it's up.",
       "choices": [
         { "id": "drones", "text": "What do the drones actually do?", "next": "drones", "effects": [] },

@@ -682,17 +682,83 @@ button:focus-visible {
   align-items: flex-start;
 }
 
-.portrait-placeholder {
+/* Dialogue portraits (M5-ART-01): whole CSS pixels per art pixel, never smoothed. 96x112 at 1x; 2x on large screens. */
+.portrait-frame {
   flex: none;
-  width: 72px;
-  height: 84px;
+  position: relative;
+  display: block;
+  width: 96px;
+  height: 112px;
+  overflow: hidden;
+  border: 1px solid var(--navy-3);
+  background: var(--navy-1);
+}
+
+.portrait-img,
+.portrait-crop {
+  display: block;
+  image-rendering: pixelated;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.portrait-img {
+  width: 96px;
+  height: 112px;
+}
+
+/* Lists and the coach card: a 48x48 crop around the face at one CSS pixel per art pixel (no downscale). */
+.portrait-frame.small {
+  width: 48px;
+  height: 48px;
+}
+
+.portrait-crop {
+  width: 48px;
+  height: 48px;
+  object-fit: none;
+}
+
+.portrait-frame.missing {
   display: grid;
   place-items: center;
-  text-align: center;
-  font-size: 0.75em;
-  line-height: 1.2;
+  border-style: dashed;
+  background: var(--navy-0);
+}
+
+.portrait-initials {
+  font-size: 1.5em;
+  letter-spacing: 0.08em;
   color: var(--navy-3);
-  border: 1px dashed var(--navy-3);
+}
+
+.portrait-frame.small .portrait-initials {
+  font-size: 1em;
+}
+
+@media (min-width: 960px) and (min-height: 640px) {
+  .dialogue .portrait-frame:not(.small),
+  .dialogue .portrait-img {
+    width: 192px;
+    height: 224px;
+  }
+}
+
+.speaker .lines {
+  flex: 1;
+  min-width: 0;
+}
+
+.replay-line {
+  margin-top: 8px;
+}
+
+.replay-line .speech {
+  margin-top: 2px;
+}
+
+.replay-reply {
+  margin: 0 0 4px 60px;
 }
 
 .speech {

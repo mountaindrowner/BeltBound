@@ -1,0 +1,46 @@
+{
+  "asset": "scene.intro.03-rim",
+  "date": "2026-11-28T08:56:08.813060+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original 16-bit sci-fi space adventure pixel art cinematic scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, deep navy space with industrial ochre, steel grey and coolant teal accents, strong readable silhouettes. A busy frontier space dock on the rim of an asteroid belt: a worn wheel-shaped station with docking arms and cargo cranes, many lit windows, small mining ships, tugs and boxy cargo haulers coming and going with tiny engine glows, beacon lights, a hazard-striped landing ring, the belt and a ringed planet beyond; lively, scrappy, hopeful. Wide cinematic composition. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame.",
+    "image_size": {
+      "width": 480,
+      "height": 270
+    },
+    "no_background": false,
+    "target_palette": {
+      "max_colors": 64
+    }
+  },
+  "note": "scene sub-batch (pro)",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "a8a94fd7-8d28-4bb0-a2ac-708c3908cd81",
+  "usage": {
+    "type": "generations",
+    "generations": 25.0
+  },
+  "responseMeta": {
+    "seed": 1007783062,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 25
+    },
+    "generation_id": "6bc5b349-f26d-4a3c-9c5d-1ccbf6717605",
+    "usage_cost_usd": 0.15,
+    "billing_charged": true,
+    "style_reference": "general_no_background_341x341_2.png",
+    "style_selection": null,
+    "style_reference_path": "general_images/general_no_background_341x341_2.png",
+    "generation_started_at": "2026-11-28T08:56:15.216172+00:00",
+    "original_image_n_colors": 58,
+    "quantized_image_n_colors": 58
+  },
+  "approval": "candidate"
+}

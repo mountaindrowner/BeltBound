@@ -610,11 +610,30 @@ export interface DialogueDef {
       string,
       {
         readonly speaker: string;
+        /** The speaker's portrait expression for this line (one of their `PortraitDef.expressions`); null is neutral. Presentation only. */
+        readonly expression: string | null;
         readonly text: string;
         readonly choices: readonly { readonly id: string; readonly text: string; readonly next: string | null; readonly effects: readonly DialogueEffect[]; readonly requires: readonly ChoiceRequirement[] }[];
       }
     >
   >;
+}
+
+/**
+ * Who wears which dialogue portrait (content/portraits.json). Presentation data: the simulation never reads it.
+ * The art registry holds `<portrait>.<expression>` for each expression.
+ */
+export interface PortraitDef {
+  /** The name exactly as dialogue nodes write it. */
+  readonly speaker: string;
+  /** Base portrait id (`portrait.<species>.<name>`), or null for a voice with no face. */
+  readonly portrait: string | null;
+  /** Expressions the art has for this speaker, neutral first (empty when there is no portrait). */
+  readonly expressions: readonly string[];
+  /** Centre of the face in portrait pixels, for small crops; null when there is no portrait. */
+  readonly face: readonly [number, number] | null;
+  /** Why a speaker has no portrait (null when they have one). */
+  readonly reason: string | null;
 }
 
 /**
@@ -687,4 +706,6 @@ export interface Content {
   readonly missions: ReadonlyMap<string, MissionDef>;
   readonly supplies: ReadonlyMap<string, SupplyDef>;
   readonly newGame: NewGameDef;
+  /** Dialogue portraits by speaker name (presentation only). */
+  readonly portraits: ReadonlyMap<string, PortraitDef>;
 }

@@ -4,6 +4,7 @@
   "nodes": {
     "report": {
       "speaker": "Ivo Serrat",
+      "expression": "pleased",
       "text": "First drone load sold at Dock Nine. I watched it come up on the market board: fair price, and nobody had to fly it. That is the whole Union in one sale. Twelve hundred credits from the operator fund. Keep an eye on what runs short; a drone only moves what's there.",
       "choices": [
         { "id": "thanks", "text": "Thanks, Ivo.", "next": null, "effects": [] },

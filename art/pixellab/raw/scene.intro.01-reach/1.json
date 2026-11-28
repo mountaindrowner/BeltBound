@@ -1,0 +1,26 @@
+{
+  "asset": "scene.intro.01-reach",
+  "date": "2026-11-28T08:50:53.039518+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/create-image-pixen",
+  "request": {
+    "description": "Original 16-bit sci-fi space adventure pixel art cinematic scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, deep navy space with industrial ochre, steel grey and coolant teal accents, strong readable silhouettes. The Vesper Reach: a vast asteroid belt sweeping across the frame from lower left to the right, thousands of rocks from huge foreground boulders to tiny distant specks, drifting among them the broken arcs and girders of enormous ancient ring-gate wreckage, under a giant ochre-banded gas planet with a thin tilted ring in the upper right, a sense of immense scale and quiet, sparse cold stars. Wide cinematic composition. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame.",
+    "image_size": {
+      "width": 480,
+      "height": 272
+    },
+    "no_background": false,
+    "detail": "highly detailed",
+    "outline": "selective outline"
+  },
+  "note": "scene sub-batch (pixen)",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": null,
+  "usage": {
+    "type": "generations",
+    "generations": 1.0
+  },
+  "responseMeta": null,
+  "approval": "candidate"
+}

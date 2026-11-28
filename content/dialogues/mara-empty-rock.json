@@ -62,6 +62,7 @@
     },
     "catch": {
       "speaker": "Mara Venn",
+      "expression": "wary",
       "text": "Red Wake scouts have been sniffing round that drift. Your autocannon will handle a scout if you keep moving, and nobody is paying you to be brave: if it goes wrong, run for the station's guns. Silicate's the pale rock. Plenty of it on the way.",
       "choices": [
         {
@@ -122,6 +123,7 @@
     },
     "handover": {
       "speaker": "Mara Venn",
+      "expression": "pleased",
       "text": "Good silicate, too. And the transponder... That's a claim filing in the Hollow-17 survey crew's name, and that crew isn't coming back for it. Under Union rules a recovered filing goes to whoever recovers it. Congratulations: you own a rock.",
       "choices": [
         {

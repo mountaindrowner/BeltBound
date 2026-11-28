@@ -1,0 +1,46 @@
+# scene.intro.03-rim
+
+Provenance record for a PixelLab-assisted candidate (masterplan §09.1). Generated from the request sidecars in `art/pixellab/raw/scene.intro.03-rim/`; nothing here is invented beyond what the sidecars and the batch manifest say, and anything not recorded is marked so.
+
+- Asset: `scene.intro.03-rim` (intro-scene, 480×270, opaque)
+- Approval: candidate
+- Tool: PixelLab (PixelLab REST API, `POST https://api.pixellab.ai/v2/generate-image-v2`)
+- Batch: M5-ART-01, manifest `art/pixellab/manifest.json` (written before generation; it records the owner's approval of this batch on 2026-11-28 and a cap of 400 generation calls)
+- Manifest note: the rim open again: a busy frontier dock, small ships, haulers
+- Generated: 2026-11-28T08:56:08.813060+00:00 (sidecar `date`); PixelLab reports generation started 2026-11-28T08:56:15.216172+00:00
+- Raw results (unmodified): `art/pixellab/raw/scene.intro.03-rim/1.png`, each with its request sidecar `<n>.json`
+- Chosen: `art/pixellab/raw/scene.intro.03-rim/1.png` (candidate 1 of 1 in its call)
+- Cleaned: `art/pixellab/clean/scene.intro.03-rim.png` → served as `public/assets/scenes/scene.intro.03-rim.png` by `npm run art:compile` (generated output, not committed)
+- Recorded by: M5-ART-01 integration session, 2026-11-28
+
+## Request (from the sidecar)
+
+Call (1.png): `POST https://api.pixellab.ai/v2/generate-image-v2`, background job `a8a94fd7-8d28-4bb0-a2ac-708c3908cd81`; sidecar note: “scene sub-batch (pro)”.
+
+- `image_size`: 480×270
+- `no_background`: false
+- `target_palette`: `{"max_colors":64}`
+- `description` (the prompt):
+
+  > Original 16-bit sci-fi space adventure pixel art cinematic scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, deep navy space with industrial ochre, steel grey and coolant teal accents, strong readable silhouettes. A busy frontier space dock on the rim of an asteroid belt: a worn wheel-shaped station with docking arms and cargo cranes, many lit windows, small mining ships, tugs and boxy cargo haulers coming and going with tiny engine glows, beacon lights, a hazard-striped landing ring, the belt and a ringed planet beyond; lively, scrappy, hopeful. Wide cinematic composition. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame.
+
+- Response: usage 25 generations for the call; seed 1007783062; generation id `6bc5b349-f26d-4a3c-9c5d-1ccbf6717605`; billing_usage `{"usd":0,"type":"generations","generations":25}`; usage_cost_usd 0.1500 (as reported; billed in subscription generations); PixelLab style reference `general_images/general_no_background_341x341_2.png`; colours 58 → 58 after PixelLab's quantization.
+
+Generations used for this asset: 25 (one figure per call, from the sidecar `usage`).
+
+## Selection
+
+Only one candidate was generated (`1.png`); it is used.
+
+## Cleaning
+
+- Size: 480×270 as generated; no crop, pad or resampling.
+- Alpha: rows 0 and 269 came back fully transparent (a 2-row border; every other pixel opaque). Each was filled by repeating its neighbouring row (row 0 ← row 1, row 269 ← row 268), so the scene is fully opaque.
+- Colours: 58, unchanged; no semi-transparent pixels. No other pixel was touched (checked: the cleaned file differs from the raw only in the rows listed).
+- Script: a throwaway local script (repeat-edge-row fill, then assert 480×270 and all alpha 255); no generator was called.
+
+## Review
+
+- Looked at 1× and 4× (and in the running game) by the integration session: reads as intended; no text, logo or recognizable franchise character noticed. Not a substitute for the owner's review.
+- Owner decision: pending in `docs/production/ART_REVIEW.md`. Candidate until then.
+- Terms: the sidecars and manifest record no PixelLab terms snapshot or licence; that record is still owed (masterplan §09.1: "terms snapshot or link"). Do not assume exclusive rights.

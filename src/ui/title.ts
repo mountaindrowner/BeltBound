@@ -33,6 +33,9 @@ export interface CreditsInfo {
   readonly scenes: number;
   readonly pixellabScenes: number;
   readonly portraits: number;
+  readonly portraitCharacters: number;
+  /** Portraits made with PixelLab assistance (marked in art/provenance). */
+  readonly pixellabPortraits: number;
 }
 
 export type TitleSheet = 'none' | 'settings' | 'credits' | 'confirm';
@@ -118,9 +121,9 @@ export function creditsSheet(info: CreditsInfo, close: () => void): HTMLElement 
       'div',
       { class: 'slot' },
       line('Design, code and writing', 'The BELTBORN project, built with Claude Code (AI-assisted development) under the owner’s direction.'),
-      line('Pixel art', 'Candidate art authored as tracked recipes in the project’s own pipeline. Nothing here is final until the owner approves it.'),
+      line('Pixel art', info.portraits + info.pixellabScenes > 0 ? 'Ships, stations, rocks and skies: candidate art authored as tracked recipes in the project’s own pipeline. Portraits and story scenes: PixelLab-assisted candidates, cleaned and recorded one by one. Nothing here is final until the owner approves it.' : 'Candidate art authored as tracked recipes in the project’s own pipeline. Nothing here is final until the owner approves it.'),
       line('Story scenes', scenes),
-      line('Portraits', info.portraits === 0 ? 'Placeholders until the portrait set is approved.' : `${info.portraits} candidate portraits (PixelLab-assisted, marked in the art provenance records).`),
+      line('Portraits', info.portraits === 0 ? 'Placeholders until the portrait set is approved.' : `${info.portraits} candidate portrait image${info.portraits === 1 ? '' : 's'} of ${info.portraitCharacters} character${info.portraitCharacters === 1 ? '' : 's'}, expressions included${info.pixellabPortraits > 0 ? `, ${info.pixellabPortraits === info.portraits ? 'all' : info.pixellabPortraits} made with PixelLab assistance and marked as such in the art provenance records` : ''}; not yet approved.`),
       line('Music and sound', 'Prototype synthesis played live by the game: Beltborn Title, Small Kindnesses and the regional themes. The final score comes from an owner-approved source.'),
       line('Engine', 'Phaser 3.90 (MIT licence), TypeScript, Vite. Text in the system monospace font.'),
     ),

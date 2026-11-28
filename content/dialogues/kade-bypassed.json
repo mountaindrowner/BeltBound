@@ -5,6 +5,7 @@
   "nodes": {
     "call": {
       "speaker": "Captain Kade",
+      "expression": "rueful",
       "text": "Contractor. I just watched the Ninth Hour light up from the other side of my own graveyard, and I did not see you do it. Through the dark, on a scanner and nerve. I said I would call it fair, so I do. It was fair. It was also expensive, for me, and I will remember it.",
       "choices": [
         { "id": "fair", "text": "You told me where to look.", "next": "fair", "effects": [] },
@@ -13,6 +14,7 @@
     },
     "call-warm": {
       "speaker": "Captain Kade",
+      "expression": "rueful",
       "text": "Contractor. I sat in the core with the Breaker's guns warm, waiting for you to come and take the road. Instead the Ninth Hour lit up from the dark side of my own graveyard. You went round me. I am standing my crew down; there is nothing left here to guard. It was fair. It was also expensive, for me.",
       "choices": [
         { "id": "fair", "text": "You told me where to look.", "next": "fair", "effects": [] },

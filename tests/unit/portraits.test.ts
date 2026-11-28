@@ -1,0 +1,137 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { bundledContent } from '../../src/content/bundled.ts';
+import { loadContent } from '../../src/content/load.ts';
+import type { PortraitDef } from '../../src/domain/content-types.ts';
+import type { RegistryImage } from '../../src/render/asset-registry.ts';
+import { faceCrop, PortraitBook, SMALL_PORTRAIT } from '../../src/ui/portraits.ts';
+import { bespokeProvenance, buildArt } from '../../tools/art/lib/build.ts';
+import { rawContent } from '../integration/helpers.ts';
+
+type RawNode = { speaker: string; expression?: string };
+type RawDialogue = { id: string; nodes: Record<string, RawNode> };
+type RawPortraits = { speakers: ({ speaker: string; portrait: string; expressions: string[]; face: [number, number] } | { speaker: string; portrait: null; reason: string })[] };
+
+const dialogueFiles = readdirSync('content/dialogues').filter((f) => f.endsWith('.json')).sort();
+const dialogues = dialogueFiles.map((f) => JSON.parse(readFileSync(`content/dialogues/${f}`, 'utf8')) as RawDialogue);
+const mapping = JSON.parse(readFileSync('content/portraits.json', 'utf8')) as RawPortraits;
+const CLEAN = 'art/pixellab/clean';
+
+describe('speaker → portrait mapping (content/portraits.json)', () => {
+  it('gives every speaker in every dialogue a portrait, or an intentional "no portrait" with a reason', () => {
+    const bySpeaker = new Map(mapping.speakers.map((s) => [s.speaker, s]));
+    const missing: string[] = [];
+    for (const [i, d] of dialogues.entries()) {
+      for (const [node, n] of Object.entries(d.nodes)) {
+        const entry = bySpeaker.get(n.speaker);
+        if (!entry) missing.push(`${dialogueFiles[i]}/${node}: ${n.speaker}`);
+        else if (entry.portrait === null) expect(entry.reason.length, n.speaker).toBeGreaterThan(0);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it('points only at portraits that exist in art/pixellab/clean, each with a provenance record', () => {
+    for (const s of mapping.speakers) {
+      if (s.portrait === null) continue;
+      expect(s.expressions[0], s.speaker).toBe('neutral');
+      for (const e of s.expressions) {
+        const id = `${s.portrait}.${e}`;
+        expect(existsSync(`${CLEAN}/${id}.png`), `${s.speaker}: ${id}.png`).toBe(true);
+        expect(bespokeProvenance(id)?.approval, `${id} provenance`).toBe('candidate');
+      }
+    }
+  });
+
+  it('uses every cleaned portrait (no orphan faces)', () => {
+    const mapped = new Set(mapping.speakers.flatMap((s) => (s.portrait === null ? [] : s.expressions.map((e) => `${s.portrait}.${e}`))));
+    const clean = readdirSync(CLEAN).filter((f) => f.startsWith('portrait.')).map((f) => f.replace(/\.png$/, ''));
+    expect(clean.filter((id) => !mapped.has(id))).toEqual([]);
+  });
+
+  it('tags expressions only from the speaker\'s own set, and tags some in every story chapter cast', () => {
+    const content = bundledContent();
+    let tagged = 0;
+    for (const d of content.dialogues.values())
+      for (const n of Object.values(d.nodes)) {
+        if (n.expression === null) continue;
+        tagged++;
+        expect(content.portraits.get(n.speaker)!.expressions, `${d.id} ${n.speaker}`).toContain(n.expression);
+      }
+    expect(tagged).toBeGreaterThan(10);
+  });
+
+  it('rejects a speaker with no entry, an unknown expression, a duplicate and a bad portrait id', () => {
+    const raw = rawContent() as ReturnType<typeof rawContent> & { portraits: RawPortraits };
+    const ds = raw.dialogues as RawDialogue[];
+    ds[0]!.nodes[Object.keys(ds[0]!.nodes)[0]!]!.speaker = 'Nobody Known';
+    const pip = ds.find((d) => d.id === 'dialogue.pip.next-steps')!;
+    pip.nodes['report']!.expression = 'furious';
+    raw.portraits.speakers.push({ speaker: 'PIP', portrait: null, reason: 'twice' });
+    expect(() => loadContent(raw)).toThrow(/PIP is listed twice[\s\S]*speaker "Nobody Known" has no entry[\s\S]*PIP has no "furious" portrait/);
+    const bad = rawContent() as ReturnType<typeof rawContent> & { portraits: RawPortraits };
+    (bad.portraits.speakers[0] as { portrait: string }).portrait = 'pip';
+    expect(() => loadContent(bad)).toThrow();
+    const noNeutral = rawContent() as ReturnType<typeof rawContent> & { portraits: RawPortraits };
+    (noNeutral.portraits.speakers[0] as { expressions: string[] }).expressions = ['pleased', 'neutral'];
+    expect(() => loadContent(noNeutral)).toThrow(/must list "neutral" first/);
+  });
+});
+
+describe('compiled portraits and scenes', () => {
+  const build = buildArt();
+  const registry = build.json.get('registry.json') as { portraits: Record<string, RegistryImage>; scenes: Record<string, RegistryImage> };
+
+  it('lists every cleaned portrait at 96x112 with alpha, and every scene at 480x270 opaque, as PixelLab candidates', () => {
+    expect(build.errors).toEqual([]);
+    const portraits = Object.entries(registry.portraits);
+    expect(portraits.length).toBe(28);
+    for (const [id, p] of portraits) {
+      expect(p, id).toMatchObject({ file: `portraits/${id}.png`, width: 96, height: 112, source: 'pixellab', approval: 'candidate' });
+      const raster = build.images.get(p.file)!;
+      expect(raster.hasPartialAlpha(), id).toBe(false);
+    }
+    expect(Object.keys(registry.scenes).sort()).toEqual(['scene.intro.01-reach', 'scene.intro.02-meridian', 'scene.intro.03-rim', 'scene.intro.04-transit', 'scene.intro.05-void']);
+    for (const [id, s] of Object.entries(registry.scenes)) {
+      expect(s, id).toMatchObject({ file: `scenes/${id}.png`, width: 480, height: 270, source: 'pixellab', approval: 'candidate' });
+      const raster = build.images.get(s.file)!;
+      for (let i = 3; i < raster.data.length; i += 4) if (raster.data[i] !== 255) throw new Error(`${id}: pixel ${(i - 3) / 4} is not opaque`);
+    }
+  });
+
+  it('copies pixels exactly (the compiled image hashes like the cleaned file)', () => {
+    for (const id of ['portrait.ship-ai.pip.neutral', 'scene.intro.03-rim']) expect(build.hashes[id]).toBe(registry[id.startsWith('scene.') ? 'scenes' : 'portraits'][id]!.hash);
+  });
+});
+
+describe('PortraitBook', () => {
+  const defs = new Map<string, PortraitDef>([
+    ['PIP', { speaker: 'PIP', portrait: 'portrait.ship-ai.pip', expressions: ['neutral', 'pleased', 'alarmed'], face: [48, 34], reason: null }],
+    ['Station', { speaker: 'Station', portrait: null, expressions: [], face: null, reason: 'a dock voice' }],
+  ]);
+  const img = (file: string): RegistryImage => ({ file, width: 96, height: 112, source: 'pixellab', approval: 'candidate', hash: 'x' });
+  const book = new PortraitBook(defs, { 'portrait.ship-ai.pip.neutral': img('portraits/portrait.ship-ai.pip.neutral.png'), 'portrait.ship-ai.pip.pleased': img('portraits/portrait.ship-ai.pip.pleased.png'), 'portrait.ship-ai.pip.alarmed': img('https://example.invalid/x.png') });
+
+  it('shows the asked-for expression and falls back to neutral', () => {
+    expect(book.art('PIP', 'pleased')).toMatchObject({ id: 'portrait.ship-ai.pip.pleased', src: 'assets/portraits/portrait.ship-ai.pip.pleased.png', expression: 'pleased' });
+    expect(book.art('PIP')?.id).toBe('portrait.ship-ai.pip.neutral');
+    expect(book.art('PIP', 'thinking')?.id).toBe('portrait.ship-ai.pip.neutral');
+    // A registry path that leaves the asset directory is never loaded.
+    expect(book.art('PIP', 'alarmed')?.id).toBe('portrait.ship-ai.pip.neutral');
+  });
+
+  it('has no face for unmapped speakers or "no portrait" voices, and says why', () => {
+    expect(book.art('Somebody')).toBeNull();
+    expect(book.art('Station')).toBeNull();
+    expect(book.reason('Station')).toBe('a dock voice');
+    expect(new PortraitBook(defs, undefined).art('PIP')).toBeNull();
+  });
+
+  it('crops a whole-pixel square around the face, kept inside the image', () => {
+    expect(faceCrop({ width: 96, height: 112, face: [48, 34] })).toEqual({ x: 24, y: 10 });
+    expect(faceCrop({ width: 96, height: 112, face: [2, 2] })).toEqual({ x: 0, y: 0 });
+    expect(faceCrop({ width: 96, height: 112, face: [95, 111] })).toEqual({ x: 96 - SMALL_PORTRAIT, y: 112 - SMALL_PORTRAIT });
+    // The mapped faces give crops that show a face, not a collar: inside the top two thirds.
+    for (const p of bundledContent().portraits.values()) if (p.face) expect(faceCrop({ width: 96, height: 112, face: p.face }).y, p.speaker).toBeLessThan(40);
+  });
+});

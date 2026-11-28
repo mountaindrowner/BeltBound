@@ -62,6 +62,14 @@ export class Raster {
     }
   }
 
+  /** Decode a PNG into an exact RGBA raster (no colour conversion, no resampling). */
+  static fromPng(buffer: Buffer): Raster {
+    const png = PNG.sync.read(buffer);
+    const out = new Raster(png.width, png.height);
+    out.data.set(png.data);
+    return out;
+  }
+
   /** Integer nearest-neighbour upscale. */
   scaled(factor: number): Raster {
     const out = new Raster(this.width * factor, this.height * factor);

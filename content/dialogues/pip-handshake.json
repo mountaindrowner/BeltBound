@@ -12,6 +12,7 @@
     },
     "why": {
       "speaker": "PIP",
+      "expression": "thinking",
       "text": "Meridian systems answer questions with questions. A deep scan is a very long question. The seals provide the answer. I am told this is how most of their architecture worked.",
       "choices": [{ "id": "ok", "text": "Fair enough.", "next": null, "effects": [] }]
     }

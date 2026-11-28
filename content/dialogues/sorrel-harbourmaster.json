@@ -39,6 +39,7 @@
   "nodes": {
     "hail": {
       "speaker": "Sorrel Vane",
+      "expression": "excited",
       "text": "Harbour office. Sorrel Vane, registrar for the Freeport Compact. You came in on the Cinder lane, burned one cell and tied up without scraping anybody, which puts you ahead of most of today. Forgive the crest. It stands up when someone new arrives. It is not a greeting; it is a filing reflex.",
       "choices": [
         {

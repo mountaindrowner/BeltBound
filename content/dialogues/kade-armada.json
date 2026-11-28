@@ -110,6 +110,7 @@
     },
     "demand": {
       "speaker": "Captain Kade",
+      "expression": "stern",
       "text": "Three seals. Now my share. The Helix Gate is worth more than this whole graveyard, and I have kept it safe for nobody for twenty years. So: pay me my share, or try to take the road from me. Or be clever. I like clever, up to a point.",
       "choices": [
         {
@@ -226,6 +227,7 @@
     },
     "paid-now": {
       "speaker": "Captain Kade",
+      "expression": "pleased",
       "text": "Pleasure. You see? Nobody is hurt, the books balance, and the road to the Ninth Hour is yours. Go and wake your gate. Tell Sorrel her stamp is crooked; it annoys her, and I like to stay in touch.",
       "choices": [
         {
@@ -250,6 +252,7 @@
     },
     "fight-warn": {
       "speaker": "Captain Kade",
+      "expression": "stern",
       "text": "You want the Breaker. Fine. Understand one thing: once her guns are warm, we do not talk again today. Win, and the road is yours. Lose, and come back when you are mended; she will be waiting where you left her. Watch her prow. That is all the advice you get from me.",
       "choices": [
         {

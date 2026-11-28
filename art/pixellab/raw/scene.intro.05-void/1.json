@@ -1,0 +1,46 @@
+{
+  "asset": "scene.intro.05-void",
+  "date": "2026-11-28T09:01:50.462841+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original 16-bit sci-fi space adventure pixel art cinematic scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, deep navy space with industrial ochre, steel grey and coolant teal accents, strong readable silhouettes. Inside the cramped cockpit of a small mining ship at night, seen from behind the empty pilot seat, worn steel consoles and switches, a central console screen glowing red with a large blocky warning panel of plain rectangles and a crossed-out box shape, red emergency lights washing the cabin, dark stars through the canopy glass beyond; tense, lonely. Wide cinematic composition. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame.",
+    "image_size": {
+      "width": 480,
+      "height": 270
+    },
+    "no_background": false,
+    "target_palette": {
+      "max_colors": 64
+    }
+  },
+  "note": "scene sub-batch (pro)",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "af100e99-3c29-4aab-a5d1-0d7b22966644",
+  "usage": {
+    "type": "generations",
+    "generations": 25.0
+  },
+  "responseMeta": {
+    "seed": 1305950153,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 25
+    },
+    "generation_id": "9d56adff-186b-4c16-bdd5-fda5e76458ca",
+    "usage_cost_usd": 0.15,
+    "billing_charged": true,
+    "style_reference": "general_no_background_341x341_1.png",
+    "style_selection": null,
+    "style_reference_path": "general_images/general_no_background_341x341_1.png",
+    "generation_started_at": "2026-11-28T09:01:57.006114+00:00",
+    "original_image_n_colors": 41508,
+    "quantized_image_n_colors": 64
+  },
+  "approval": "candidate"
+}

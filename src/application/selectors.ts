@@ -476,6 +476,8 @@ export interface DialogueView {
   readonly dialogue: string;
   readonly node: string;
   readonly speaker: string;
+  /** Portrait expression for this line (null: neutral). */
+  readonly expression: string | null;
   readonly text: string;
   /** `locked` is why a choice cannot be picked yet (shown on the disabled button), or null. */
   readonly choices: readonly { readonly id: string; readonly text: string; readonly locked: string | null }[];
@@ -484,7 +486,7 @@ export interface DialogueView {
 export function selectDialogue(content: Content, state: GameState): DialogueView | null {
   if (state.dialogue === null) return null;
   const node = content.dialogues.get(state.dialogue.id)!.nodes[state.dialogue.node]!;
-  return { dialogue: state.dialogue.id, node: state.dialogue.node, speaker: node.speaker, text: node.text, choices: node.choices.map((c) => ({ id: c.id, text: c.text, locked: choiceBlocker(content, state, c.requires) })) };
+  return { dialogue: state.dialogue.id, node: state.dialogue.node, speaker: node.speaker, expression: node.expression, text: node.text, choices: node.choices.map((c) => ({ id: c.id, text: c.text, locked: choiceBlocker(content, state, c.requires) })) };
 }
 
 /** Entity under a world-space tap, preferring the closest. */
@@ -1449,6 +1451,8 @@ type DialogueNode = DialogueDef['nodes'][string];
 
 export interface TransmissionReplayLine {
   readonly speaker: string;
+  /** Portrait expression for the line (null: neutral). */
+  readonly expression: string | null;
   readonly text: string;
   /** What the player answered at this point, or null where the record ends. */
   readonly reply: string | null;
@@ -1471,7 +1475,7 @@ export function selectTransmissionReplay(content: Content, state: GameState, id:
     if (!node) break;
     const answered: string | undefined = state.resolvedChoices[`${id}/${nodeId}`];
     const choice: DialogueNode['choices'][number] | undefined = node.choices.find((c) => c.id === answered);
-    lines.push({ speaker: node.speaker, text: node.text, reply: choice?.text ?? null });
+    lines.push({ speaker: node.speaker, expression: node.expression, text: node.text, reply: choice?.text ?? null });
     nodeId = choice?.next ?? null;
   }
   return { id, speaker: lines[0]?.speaker ?? d.nodes[d.start]!.speaker, lines };

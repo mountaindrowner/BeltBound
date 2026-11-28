@@ -1,0 +1,98 @@
+{
+  "asset": "portrait.human.mara.pleased",
+  "date": "2026-11-28T08:32:32.606256+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/edit-images-v2",
+  "request": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-a5d2cd95796b0ea9e/art/pixellab/clean/portrait.human.mara.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-a5d2cd95796b0ea9e/art/pixellab/clean/portrait.human.mara.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-a5d2cd95796b0ea9e/art/pixellab/clean/portrait.human.mara.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-a5d2cd95796b0ea9e/art/pixellab/clean/portrait.human.mara.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      }
+    ],
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "description": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to a genuine pleased warm smile, eyes slightly crinkled, still dry and understated. Keep every other pixel the same.",
+    "no_background": true
+  },
+  "note": "expression edit of art/pixellab/clean/portrait.human.mara.neutral.png (4 copies of the same base for candidate variety)",
+  "candidateIndex": 3,
+  "candidatesInCall": 4,
+  "backgroundJobId": "d487b3e7-98a7-41b4-bcd9-6d80fb3b37db",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "responseMeta": {
+    "seed": 1660713305,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "d288e31a-9a41-4217-b597-a0d327463414",
+    "usage_cost_usd": 0.08094498981369866,
+    "billing_charged": true,
+    "generation_mode": "edit_images",
+    "quantized_images": [
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<base64 omitted>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<base64 omitted>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<base64 omitted>",
+        "height": 112
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<base64 omitted>",
+        "height": 112
+      }
+    ],
+    "generation_started_at": "2026-11-28T08:32:38.967652+00:00",
+    "original_image_n_colors": 11134,
+    "quantized_image_n_colors": 92
+  },
+  "approval": "candidate"
+}

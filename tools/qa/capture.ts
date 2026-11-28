@@ -545,6 +545,25 @@ async function answerComms(page: Page, choices: readonly string[], shot?: string
   await page.waitForSelector('#panel', { state: 'hidden' });
 }
 
+/** The portrait in `scope` is `id` and its image has loaded at its full art size (M5-ART-01). */
+async function portraitShown(page: Page, scope: string, id: string, width: number): Promise<void> {
+  const got = await page
+    .waitForFunction(
+      ([sc, i, w]) => {
+        const frame = document.querySelector(`${sc} [data-portrait]`);
+        const img = frame?.querySelector('img');
+        return frame?.getAttribute('data-portrait') === i && img !== null && img !== undefined && img.complete && img.naturalWidth === w;
+      },
+      [scope, id, width] as const,
+      { timeout: 4000 },
+    )
+    .then(
+      () => '',
+      async () => page.evaluate((sc) => document.querySelector(`${sc} [data-portrait]`)?.getAttribute('data-portrait') ?? 'none', scope),
+    );
+  check(got === '', `${scope}: portrait ${id} should be shown (got ${got})`);
+}
+
 /** Tap through a conversation that is already open. */
 async function answer(page: Page, choices: readonly string[]): Promise<void> {
   for (const choice of choices) {
@@ -722,9 +741,13 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   await player.act(dory.id, dory.x, dory.y, 'TALK', [dory.x, dory.y, dory.talkRadius - 35]);
   await page.waitForSelector('button[data-choice="rescue"]');
   check(!(await page.locator('button[data-choice="rescue"]').isDisabled()) && !(await page.locator('button[data-choice="claim"]').isDisabled()), 'with 10 coolant and room in the hold, both Dory choices should be open');
+  await portraitShown(page, '#panel .speaker', 'portrait.human.dory.neutral', 96);
   await player.shot('57-dory-stranded.png');
   const beforeDory = await state();
-  await answer(page, ['rescue', 'bye']);
+  await page.locator('button[data-choice="rescue"]').tap();
+  // Her line after the rescue is tagged relieved: the portrait changes expression with the line.
+  await portraitShown(page, '#panel .speaker', 'portrait.human.dory.relieved', 96);
+  await answer(page, ['bye']);
   s = await state();
   check(s.flags['dory.rescued'] === true && (s.cargo['resource.coolant'] ?? 0) === 0, 'the rescue should take exactly the 10 coolant');
   check((s.reputation['faction.belt-union'] ?? 0) === (beforeDory.reputation['faction.belt-union'] ?? 0) + 10, 'rescuing Dory should earn exactly +10 Union standing');
@@ -754,11 +777,33 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
       await page.waitForSelector('#panel', { state: 'hidden' });
       log.push(`chapter 2.2: used the repair kit before ${objective} (hull ${Math.ceil(here.combat.hull / 1000)})`);
     }
-    const shield = (await state()).combat.shield;
+    // Watch the shield from the frame the ship crosses into the vent: a shield still recharging from an earlier
+    // hit (a raider on the way) climbs during the approach, so the reading before the flight is no baseline.
+    const heat = ember.hazards.find((hz) => hz.id === vent)!;
+    await page.evaluate(([vx, vy, vr]) => {
+      type S = { combat: { shield: number }; ship: { x: number; y: number } };
+      const w = { entry: -1, min: Number.POSITIVE_INFINITY, stop: false };
+      (window as unknown as { beltbornRim: typeof w }).beltbornRim = w;
+      const frame = (): void => {
+        if (w.stop) return;
+        const st = (window as unknown as { beltbornState: () => S }).beltbornState();
+        if (Math.hypot(st.ship.x - vx, st.ship.y - vy) <= vr) {
+          if (w.entry < 0) w.entry = st.combat.shield;
+          w.min = Math.min(w.min, st.combat.shield);
+        }
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }, [heat.x, heat.y, heat.radius] as const);
     await player.flyTo(x, y, 8);
     await page.waitForFunction(([m, o]) => ((window as unknown as { beltbornState: () => { missions: { active: Record<string, { done: string[]; stage: number }> } } }).beltbornState().missions.active[m as string]?.done.includes(o as string) ?? false) || ((window as unknown as { beltbornState: () => { missions: { active: Record<string, { stage: number }> } } }).beltbornState().missions.active[m as string]?.stage ?? 0) >= 3, [EMBER, objective] as const, { timeout: 4000 }).catch(() => undefined);
-    const burned = await state();
-    check(burned.combat.shield < shield, `the ${vent} rim should burn while it is charted (shield ${shield} → ${burned.combat.shield})`);
+    await page.waitForTimeout(250);
+    const rim = await page.evaluate(() => {
+      const w = (window as unknown as { beltbornRim: { entry: number; min: number; stop: boolean } }).beltbornRim;
+      w.stop = true;
+      return { entry: w.entry, min: w.min };
+    });
+    check(rim.entry >= 0 && rim.min < rim.entry, `the ${vent} rim should burn while it is charted (shield on entering the heat ${rim.entry} → lowest inside ${rim.min})`);
     await player.shot(shot);
     await player.travel([approach.at(-1)!], 30);
   }
@@ -1010,6 +1055,7 @@ try {
     check(s.credits === 900 && (await tutorial()) === 'move', 'new game should start at 900 Cr on the "move" step');
     // The onboarding is PIP's coaching: one line, a drag hint where the stick goes, the plain strip hidden behind it.
     await coachOn(page, 'move', 'stick:left');
+    await portraitShown(page, '#coach', 'portrait.ship-ai.pip.neutral', 96);
     check(((await page.locator('#coach .coach-line').textContent()) ?? '') === 'Drag on the left side of the screen to fly.', 'PIP should say which side to drag on');
     check(await page.locator('#objective').isHidden(), 'while PIP coaches, the plain objective strip stays out of the way');
     await page.locator('#coach-why').tap();

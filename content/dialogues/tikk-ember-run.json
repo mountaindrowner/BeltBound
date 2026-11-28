@@ -66,6 +66,7 @@
     },
     "charge-2": {
       "speaker": "Tikk-of-Two",
+      "expression": "pleased",
       "text": "Eighty. I counted twice; my nephew would have counted three times and lost his place. The crucible thanks you, in its way, which is by getting hotter.",
       "choices": [
         { "id": "unload", "text": "Unload it.", "next": "tools", "effects": [{ "type": "takeCargo", "resource": "resource.copper-ore", "units": 40 }, { "type": "flag", "key": "ember.copper-2" }], "requires": [{ "type": "cargo", "resource": "resource.copper-ore", "units": 40 }] }
@@ -86,6 +87,7 @@
     },
     "bye": {
       "speaker": "Tikk-of-Two",
+      "expression": "pleased",
       "text": "Contract closed. I have written your name in the good column. It is a short column. My nephew is not in it.",
       "choices": [{ "id": "klik", "text": "Klik-klik.", "next": null, "effects": [] }]
     },

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { COACH_TARGETS, LESSON_CONDITIONS, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type TutorialStepDef } from '../domain/content-types.ts';
+import { COACH_TARGETS, LESSON_CONDITIONS, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type TutorialStepDef } from '../domain/content-types.ts';
 
 /**
  * Parse and cross-check raw content JSON. Used at boot, by tests and by
@@ -280,6 +280,7 @@ const dialogueSchema = z.strictObject({
     z.string().regex(/^[a-z0-9-]+$/),
     z.strictObject({
       speaker: z.string().min(1),
+      expression: z.string().regex(/^[a-z]+$/).nullable().default(null),
       text: z.string().min(1).max(600),
       choices: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(120), next: z.string().nullable(), effects: z.array(effectSchema), requires: z.array(requirementSchema).max(4).default([]) })).min(1).max(4),
     }),
@@ -289,6 +290,18 @@ const coachTarget = z.enum(COACH_TARGETS);
 const tutorialSchema = z.strictObject({
   steps: z.array(z.strictObject({ id: z.enum(['move', 'select', 'mine', 'dock', 'sell', 'fit', 'talk', 'claim', 'build', 'refine', 'free']), text: z.string().min(1).max(140), target: coachTarget.default('none'), detail: z.string().min(1).max(280).nullable().default(null) })).min(1),
   lessons: z.array(z.strictObject({ id: id('lesson'), trigger: z.enum(LESSON_CONDITIONS), done: z.enum(LESSON_CONDITIONS).nullable(), target: coachTarget, text: z.string().min(1).max(140), detail: z.string().min(1).max(280).nullable().default(null) })).max(64).default([]),
+});
+const portraitFace = z.tuple([z.number().int().min(0).max(95), z.number().int().min(0).max(111)]);
+const portraitsSchema = z.strictObject({
+  note: z.string(),
+  speakers: z
+    .array(
+      z.union([
+        z.strictObject({ speaker: z.string().min(1).max(40), portrait: z.string().regex(/^portrait\.[a-z0-9-]+\.[a-z0-9-]+$/), expressions: z.array(z.string().regex(/^[a-z]+$/)).min(1).max(8), face: portraitFace }),
+        z.strictObject({ speaker: z.string().min(1).max(40), portrait: z.null(), reason: z.string().min(1).max(160) }),
+      ]),
+    )
+    .min(1),
 });
 const newGameSchema = z.strictObject({ contentVersion: z.string().regex(/^\d+\.\d+\.\d+$/), credits: quantity, sector: id('sector'), hull: id('hull'), fit: z.record(z.string(), id('module')) });
 
@@ -311,6 +324,7 @@ export interface RawContent {
   readonly missions: unknown;
   readonly supplies: unknown;
   readonly newGame: unknown;
+  readonly portraits: unknown;
 }
 
 const range = z.tuple([z.number().int().min(1), z.number().int().min(1)]).refine(([a, b]) => a <= b, 'range must be [min, max]');
@@ -438,6 +452,23 @@ export function loadContent(raw: RawContent): Content {
   const missions = index<MissionDef>('mission', z.strictObject({ missions: z.array(missionSchema) }).parse(raw.missions).missions, errors);
   const supplies = index<SupplyDef>('supply', z.strictObject({ supplies: z.array(supplySchema) }).parse(raw.supplies).supplies, errors);
   const newGame = newGameSchema.parse(raw.newGame);
+  const portraits = new Map<string, PortraitDef>();
+  for (const p of portraitsSchema.parse(raw.portraits).speakers) {
+    if (portraits.has(p.speaker)) errors.push(`portraits: ${p.speaker} is listed twice`);
+    if (p.portrait !== null) {
+      if (p.expressions[0] !== 'neutral') errors.push(`portraits: ${p.speaker} must list "neutral" first`);
+      if (new Set(p.expressions).size !== p.expressions.length) errors.push(`portraits: ${p.speaker} lists an expression twice`);
+    }
+    portraits.set(p.speaker, p.portrait === null ? { speaker: p.speaker, portrait: null, expressions: [], face: null, reason: p.reason } : { speaker: p.speaker, portrait: p.portrait, expressions: p.expressions, face: p.face, reason: null });
+  }
+  // Every voice in every conversation has a portrait entry (or an explicit "no portrait"), and an expression tag names one it has.
+  for (const d of dialogues.values()) {
+    for (const [nodeId, node] of Object.entries(d.nodes)) {
+      const who = portraits.get(node.speaker);
+      if (!who) errors.push(`${d.id}/${nodeId}: speaker "${node.speaker}" has no entry in content/portraits.json`);
+      else if (node.expression !== null && !who.expressions.includes(node.expression)) errors.push(`${d.id}/${nodeId}: ${node.speaker} has no "${node.expression}" portrait (${who.expressions.join(', ') || 'no portrait'})`);
+    }
+  }
 
   for (const m of modules.values()) if ((m.slotType === 'weapon') !== (m.effects.weapon !== undefined)) errors.push(`${m.id}: weapon modules, and only they, need weapon stats`);
   for (const hull of hulls.values()) {
@@ -710,5 +741,5 @@ export function loadContent(raw: RawContent): Content {
   for (const m of missions.values()) if (m.start === 'effect' && !startedBy.has(m.id)) errors.push(`${m.id}: nothing ever starts it`);
 
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits };
 }

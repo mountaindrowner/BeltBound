@@ -1,4 +1,4 @@
-import type { AssetRegistry } from './asset-registry.ts';
+import type { AssetRegistry, RegistryImage } from './asset-registry.ts';
 import { coverFit, type CoverFit } from './cover-fit.ts';
 
 /**
@@ -17,17 +17,8 @@ export interface AtlasFrame {
   readonly h: number;
 }
 
-/** Bespoke scene art listed in the registry under `scenes` (optional until the art pipeline adds it). */
-export interface RegistrySceneArt {
-  readonly file: string;
-  readonly width: number;
-  readonly height: number;
-  /** Provenance note for the credits, when the compiler records one (e.g. "pixellab"). */
-  readonly source?: string;
-  readonly approval?: string;
-}
-
-type RegistryWithScenes = AssetRegistry & { readonly scenes?: Readonly<Record<string, RegistrySceneArt>>; readonly portraits?: Readonly<Record<string, unknown>> };
+/** Bespoke scene art listed in the registry under `scenes` (compiled from art/pixellab/clean by the art pipeline). */
+export type RegistrySceneArt = Pick<RegistryImage, 'file' | 'width' | 'height'> & Partial<Pick<RegistryImage, 'source' | 'approval'>>;
 
 export interface CinematicAssets {
   readonly atlas: HTMLImageElement | null;
@@ -41,6 +32,10 @@ export interface CinematicAssets {
   /** Scene ids from the registry, with their provenance, for the credits. */
   readonly sceneInfo: ReadonlyMap<string, RegistrySceneArt>;
   readonly portraitCount: number;
+  /** Characters those portraits belong to (each has one or more expressions). */
+  readonly portraitCharacters: number;
+  /** Portraits the registry marks as PixelLab-assisted, for the credits. */
+  readonly pixellabPortraits: number;
 }
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
@@ -55,7 +50,8 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
 
 /** Load what the front end draws. Missing files are skipped: every scene has a procedural fallback. */
 export async function loadCinematicAssets(registry: AssetRegistry, base = 'assets/'): Promise<CinematicAssets> {
-  const reg = registry as RegistryWithScenes;
+  // Older registries (before the art pipeline compiled bespoke images) have no scenes or portraits.
+  const reg = registry as Partial<Pick<AssetRegistry, 'scenes' | 'portraits'>>;
   const frames = new Map<string, AtlasFrame>();
   const atlasJob = (async () => {
     try {
@@ -84,7 +80,9 @@ export async function loadCinematicAssets(registry: AssetRegistry, base = 'asset
     if (img) scenes.set(id, img);
   });
   const [atlas] = await Promise.all([atlasJob, ...layerJobs, ...sceneJobs]);
-  return { atlas: atlas ?? null, frames, registry, layers, scenes, sceneInfo, portraitCount: Object.keys(reg.portraits ?? {}).length };
+  const portraits = Object.values(reg.portraits ?? {});
+  const characters = new Set(Object.keys(reg.portraits ?? {}).map((id) => id.split('.').slice(0, 3).join('.'))).size;
+  return { atlas: atlas ?? null, frames, registry, layers, scenes, sceneInfo, portraitCount: portraits.length, portraitCharacters: characters, pixellabPortraits: portraits.filter((p) => p.source === 'pixellab').length };
 }
 
 /** 4x4 ordered (Bayer) dither thresholds: pixel-friendly fades without blending. */

@@ -47,18 +47,26 @@ body.coach-side #panel {
 .coach-face {
   position: relative;
   flex: none;
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
 }
 
 .coach-avatar {
   display: block;
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   image-rendering: pixelated;
   border: 1px solid var(--navy-3);
   background: var(--navy-1);
   box-sizing: border-box;
+}
+
+/* PIP's portrait crop: the 48x48 image sits inside the frame's border, so the frame grows by it. */
+.coach-avatar.portrait-frame {
+  box-sizing: content-box;
+  width: 48px;
+  height: 48px;
+  margin: -1px;
 }
 
 /* Placeholder until PIP's portrait is approved: a ship-AI lens, flat pixel shapes only. */
