@@ -43,6 +43,7 @@ const REQUIRED_M0 = [
   'content/buildings.json', 'content/recipes.json', 'src/domain/colony.ts', 'tests/integration/colony.test.ts', 'tests/fixtures/save-v1-after-first-loop.json',
   'content/resources.json', 'content/modules.json', 'content/sectors.json', 'content/new-game.json',
   'tests/unit/simulation.test.ts', 'tests/integration/first-loop.test.ts', 'tests/integration/saves.test.ts',
+  'content/tutorial.json', 'src/domain/tutorial.ts', 'src/application/coach.ts', 'src/ui/coach.ts', 'src/ui/coach.css', 'tests/integration/tutorial.test.ts', 'tests/fixtures/save-v13-chapter1-done-at-the-rock.json', 'tests/fixtures/save-v13-onboarding-docked-before-selling.json',
 ];
 
 const REQUIRED_SCRIPTS = ['dev', 'build', 'preview', 'typecheck', 'lint', 'test', 'validate:repo', 'validate:content', 'art:compile', 'art:review', 'test:e2e', 'check'];

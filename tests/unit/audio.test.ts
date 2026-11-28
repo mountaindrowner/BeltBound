@@ -93,7 +93,7 @@ describe('music', () => {
 });
 
 describe('routing', () => {
-  const base = (): GameState => ({ ...createNewGame(content), tutorial: { step: content.tutorialSteps.length - 1, skipped: true } });
+  const base = (): GameState => ({ ...createNewGame(content), tutorial: { step: content.tutorialSteps.length - 1, skipped: true, lessons: [], replay: null } });
 
   it('events map to cues; gate jumps sound, lane jumps use their own cue', () => {
     expect(cueForEvent({ type: 'ShipHit', shield: 300, hull: 0 })).toBe('combat.shield-hit');

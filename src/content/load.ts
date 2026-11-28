@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { BuildingDef, Content, Effect, MissionDef, SupplyDef, ContractTemplateDef, FactionDef, FleetDef, FluencyRank, LanguageDef, UtteranceDef, DroneDef, EnemyDef, SystemDef, DialogueDef, HullDef, ModuleDef, RecipeDef, ResourceDef, SectorDef } from '../domain/content-types.ts';
+import { COACH_TARGETS, LESSON_CONDITIONS, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type TutorialStepDef } from '../domain/content-types.ts';
 
 /**
  * Parse and cross-check raw content JSON. Used at boot, by tests and by
@@ -285,7 +285,11 @@ const dialogueSchema = z.strictObject({
     }),
   ),
 });
-const tutorialSchema = z.strictObject({ steps: z.array(z.strictObject({ id: z.enum(['move', 'select', 'mine', 'dock', 'sell', 'fit', 'talk', 'claim', 'build', 'refine', 'free']), text: z.string().min(1).max(140) })).min(1) });
+const coachTarget = z.enum(COACH_TARGETS);
+const tutorialSchema = z.strictObject({
+  steps: z.array(z.strictObject({ id: z.enum(['move', 'select', 'mine', 'dock', 'sell', 'fit', 'talk', 'claim', 'build', 'refine', 'free']), text: z.string().min(1).max(140), target: coachTarget.default('none'), detail: z.string().min(1).max(280).nullable().default(null) })).min(1),
+  lessons: z.array(z.strictObject({ id: id('lesson'), trigger: z.enum(LESSON_CONDITIONS), done: z.enum(LESSON_CONDITIONS).nullable(), target: coachTarget, text: z.string().min(1).max(140), detail: z.string().min(1).max(280).nullable().default(null) })).max(64).default([]),
+});
 const newGameSchema = z.strictObject({ contentVersion: z.string().regex(/^\d+\.\d+\.\d+$/), credits: quantity, sector: id('sector'), hull: id('hull'), fit: z.record(z.string(), id('module')) });
 
 export interface RawContent {
@@ -428,7 +432,9 @@ export function loadContent(raw: RawContent): Content {
     if (JSON.stringify(ph[0]!.weapon) !== JSON.stringify(e.weapon)) errors.push(`${e.id}: its weapon must be its first phase's weapon`);
   }
   for (const d of drones.values()) if (d.role === 'miner' && d.miningRateMilli === 0) errors.push(`${d.id}: a mining drone needs a mining rate`);
-  const tutorialSteps = tutorialSchema.parse(raw.tutorial).steps;
+  const tutorialRaw = tutorialSchema.parse(raw.tutorial);
+  const tutorialSteps: TutorialStepDef[] = tutorialRaw.steps;
+  const lessons: LessonDef[] = tutorialRaw.lessons;
   const missions = index<MissionDef>('mission', z.strictObject({ missions: z.array(missionSchema) }).parse(raw.missions).missions, errors);
   const supplies = index<SupplyDef>('supply', z.strictObject({ supplies: z.array(supplySchema) }).parse(raw.supplies).supplies, errors);
   const newGame = newGameSchema.parse(raw.newGame);
@@ -546,7 +552,11 @@ export function loadContent(raw: RawContent): Content {
   }
   if (tutorialSteps.at(-1)?.id !== 'free') errors.push('tutorial: last step must be "free"');
   // The HUD fills in only `{stick}` (the thumbstick's side, which mirrors); anything else would show raw.
-  for (const step of tutorialSteps) for (const p of step.text.match(/\{[^}]*\}/g) ?? []) if (p !== '{stick}') errors.push(`tutorial ${step.id}: unknown placeholder ${p}`);
+  for (const step of [...tutorialSteps, ...lessons]) for (const p of `${step.text} ${step.detail ?? ''}`.match(/\{[^}]*\}/g) ?? []) if (p !== '{stick}') errors.push(`tutorial ${step.id}: unknown placeholder ${p}`);
+  if (new Set(lessons.map((l) => l.id)).size !== lessons.length) errors.push('tutorial: duplicate lesson ids');
+  // A lesson whose trigger is its own completion could never be seen.
+  for (const l of lessons) if (l.done === l.trigger) errors.push(`${l.id}: its trigger and its completion are the same test`);
+  for (const l of lessons) if (l.target === 'none' || l.target === 'stick') errors.push(`${l.id}: a lesson points at something the player uses`);
 
   // Effects anywhere (dialogue choices, mission stages and rewards) must point at real things.
   const landmarks = new Set([...sectors.values()].flatMap((x) => x.landmarks.map((l) => l.id)));
@@ -700,5 +710,5 @@ export function loadContent(raw: RawContent): Content {
   for (const m of missions.values()) if (m.start === 'effect' && !startedBy.has(m.id)) errors.push(`${m.id}: nothing ever starts it`);
 
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, missions, supplies, newGame };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame };
 }
