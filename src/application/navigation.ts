@@ -1,4 +1,5 @@
 import type { Content, ObjectiveDef, SectorDef } from '../domain/content-types.ts';
+import { bandShapes, type BandShape } from './chapter5-views.ts';
 import { claimBlocker, colonyAt } from '../domain/colony.ts';
 import type { GameState } from '../domain/state.ts';
 import { gateRoute, presentLandmarks, rocksIn, sectorOfSite, visibleContacts } from '../domain/world.ts';
@@ -67,6 +68,8 @@ export interface SectorMapView {
   readonly places: readonly Place[];
   readonly uncharted: number;
   readonly enemy: { readonly x: number; readonly y: number } | null;
+  /** Moving hazard bands where they are now, with their safe lanes (M4-15b), once the sector has been visited. */
+  readonly bands: readonly BandShape[];
 }
 
 /** Everything known about a sector, for the minimap and the full map. */
@@ -108,7 +111,8 @@ export function selectSectorMap(content: Content, state: GameState, sectorId = s
   const rocks = visited ? rocksIn(content, state, sectorId).map((a) => ({ x: a.x, y: a.y, r: a.radius, resource: a.resource, empty: a.remaining <= 0 })) : [];
   const here = sectorId === state.sectorId;
   const enemy = here && state.encounter.enemy ? { x: state.encounter.enemy.x, y: state.encounter.enemy.y } : null;
-  return { id: sectorId, name: sector.name, halfWidth: sector.halfWidth, halfHeight: sector.halfHeight, here, ship: here ? { x: state.ship.x, y: state.ship.y, heading: state.ship.heading } : null, rocks, places, uncharted, enemy };
+  const bands = visited ? bandShapes(content, state, sectorId) : [];
+  return { id: sectorId, name: sector.name, halfWidth: sector.halfWidth, halfHeight: sector.halfHeight, here, ship: here ? { x: state.ship.x, y: state.ship.y, heading: state.ship.heading } : null, rocks, places, uncharted, enemy, bands };
 }
 
 export interface SystemMapView {

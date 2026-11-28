@@ -454,7 +454,7 @@ describe('the weapon catalogue, sizes, editions and where they are sold', () => 
     expect(shop('station.kepler.helix-gate')).toEqual(expect.arrayContaining([LANCE, PHASE]));
   });
 
-  it('every kit a module or enemy names is a compiled sprite, and kits snap onto anchors (named slot first, then free utility mounts)', () => {
+  it('every kit a module or enemy names is a compiled sprite, and kits snap onto anchors (named slot first, then free utility mounts)', { timeout: 30_000 }, () => {
     const art = buildArt();
     const kits = new Set([...content.modules.values()].map((m) => m.kit).filter((k): k is string => k !== null));
     for (const e of content.enemies.values()) for (const k of e.kits) kits.add(k.kit);

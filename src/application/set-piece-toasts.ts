@@ -90,6 +90,37 @@ export function setPieceToast(content: Content, state: GameState, e: GameEvent):
       return { text: 'Its shield wall is back up: hits feed the generator again.', ms: 3000 };
     case 'RamHit':
       return { text: 'Rammed! Watch the charge line and get off it.', ms: 3000 };
+    // Chapter 5 (M4-15b): band telegraphs, the Maw, the expedition, escorts and escrow, the shipyard.
+    case 'BandWarning': {
+      const band = content.bands.get(e.band);
+      return { text: `${band?.name ?? 'A hazard band'} sweeps in from ${e.from} in ${e.seconds} s. The safe lanes are marked: dotted corridors.`, ms: 4000 };
+    }
+    case 'BandEntered':
+      return { text: 'In the band: it burns shields and drags at thrust. Steer for a lane or out of its path.', ms: 3000 };
+    case 'PlatesBroken':
+      return { text: `Ice plates shattered: its hull is open for ${Math.max(1, Math.round((e.untilTick - state.tick) / 30))} s!${e.units > 0 && e.shed ? ` You scoop ${e.units} ${goodsName(content, e.shed)}.` : ''}`, ms: 3500 };
+    case 'PlatesRegrown':
+      return e.band === '' ? { text: 'Its plates have frozen back over: crack them again (kinetic and explosive fire work best).', ms: 3000 } : { text: 'It feeds in the band: its plates grow back whole. Fight it between bands.', ms: 3500 };
+    case 'LureReleased':
+      return { text: `${e.units} ${goodsName(content, e.resource)} released: it turns after the scent and leaves you be.`, ms: 4000 };
+    case 'ExpeditionLaunched':
+      return { text: `${content.expeditions.get(e.expedition)?.name ?? 'The expedition'} is under way: its clock runs while you are out in its sectors.`, ms: 4000 };
+    case 'ExpeditionEvent':
+      return { text: e.text, ms: 4000 };
+    case 'HaulCheckpoint':
+      return { text: `Checkpoint ${e.checkpoint}: ${e.text}.`, ms: 4000 };
+    case 'ExpeditionCompleted':
+      return { text: `${content.expeditions.get(e.expedition)?.name ?? 'The expedition'}: the haul is complete.`, ms: 5000 };
+    case 'CoolantVented':
+      return { text: 'Coolant vented: the overheat is gone.', ms: 2500 };
+    case 'EscortLost':
+      return { text: `An escort ship is down. Its share of the escrow, ${e.refund.toLocaleString('en-US')} Cr, comes back to you.`, ms: 4000 };
+    case 'EscrowSettled':
+      return e.reason === 'delivered' ? { text: `Delivered: ${e.paid.toLocaleString('en-US')} Cr of escrow paid to your escort.`, ms: 4000 } : e.reason === 'wiped-out' ? { text: 'Your escort is lost. Every share of the escrow came back to you.', ms: 4000 } : { text: `Escort released: ${e.refunded.toLocaleString('en-US')} Cr of escrow refunded.`, ms: 3500 };
+    case 'HullManufactured': {
+      const hull = content.hulls.get(e.hull)?.name ?? 'A hull';
+      return { text: e.kind === 'build' ? `${hull} finished: it waits in the hangar at your station.` : `${hull} restored: whole again in the hangar.`, ms: 5000 };
+    }
     case 'FleetBought': {
       const ship = state.hangar.find((sh) => sh.id === e.ship);
       return { text: `${ship?.name ?? 'Your ship'} bought ${e.units} ${goodsName(content, e.resource)} for ${e.credits.toLocaleString('en-US')} Cr`, ms: 3000 };

@@ -22,7 +22,7 @@ export type CoachPoint =
 /** What is open on screen, which the state alone does not say (a panel's tab, a menu page). */
 export interface CoachContext {
   readonly panel: 'none' | 'station' | 'colony' | 'menu' | 'map' | 'dialogue';
-  readonly stationTab: 'trade' | 'workshop' | 'hangar' | 'contracts' | null;
+  readonly stationTab: 'trade' | 'workshop' | 'hangar' | 'contracts' | 'expedition' | null;
   readonly menuPage: 'main' | 'journal' | 'standing' | 'other' | null;
   readonly mirrored: boolean;
   /** The player's Hints setting: off hides the onboarding coaching and every lesson (a replay asked for still shows). */

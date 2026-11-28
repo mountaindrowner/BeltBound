@@ -17,6 +17,7 @@ const C = {
   mint: '#C2F1DA',
   red: '#EF8269',
   violet: '#BBA5E5',
+  ice: '#6BA3B8',
 } as const;
 
 /** Rock colours on the charts; the map panel prints a legend so ore is never told by colour alone. */
@@ -159,6 +160,36 @@ export function drawSector(canvas: HTMLCanvasElement, view: SectorMapView, opts:
     ctx.beginPath();
     ctx.arc(tx(p.x), ty(p.y), Math.max(4, p.radius * scale), 0, Math.PI * 2);
     ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // Moving hazard bands (M4-15b): the strip where it is now, its safe lanes as dotted corridors (shape, not colour alone).
+  for (const band of view.bands) {
+    if (band.phase === 'idle') continue;
+    ctx.strokeStyle = C.teal;
+    ctx.setLineDash([2, 3]);
+    for (const lane of band.lanes) {
+      for (const side of [lane.a, lane.b]) {
+        ctx.beginPath();
+        ctx.moveTo(tx(side[0].x), ty(side[0].y));
+        ctx.lineTo(tx(side[1].x), ty(side[1].y));
+        ctx.stroke();
+      }
+    }
+    ctx.setLineDash(band.phase === 'incoming' ? [3, 2] : []);
+    for (const p of band.pieces) {
+      ctx.beginPath();
+      ctx.moveTo(tx(p[0]!.x), ty(p[0]!.y));
+      for (const q of p.slice(1)) ctx.lineTo(tx(q.x), ty(q.y));
+      ctx.closePath();
+      if (band.phase === 'sweeping') {
+        ctx.fillStyle = band.kind === 'ice' ? C.ice : C.dim;
+        ctx.globalAlpha = 0.45;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      ctx.strokeStyle = band.phase === 'incoming' ? C.red : (band.kind === 'ice' ? C.ice : C.dim);
+      ctx.stroke();
+    }
     ctx.setLineDash([]);
   }
   for (const r of view.rocks) {

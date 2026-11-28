@@ -1934,6 +1934,11 @@ function bossNote(state: GameState, def: EnemyDefLike, enemy: EnemyStateLike): s
     if (wallUp(def, enemy, state.tick)) return `SHIELD WALL: hits feed its generator (ion best) · ${Math.floor((enemy.generator * 100) / (phase.shieldWall.strength * 1000))}%`;
     return `GENERATOR DOWN ${Math.ceil((enemy.generatorDownUntilTick - state.tick) / SIM_HZ)}s: its hull is open`;
   }
+  if (phase.plates !== null) {
+    // Ice plates (the Comet Maw): kinetic and explosive fire cracks them; a sweeping band regrows them.
+    if (state.tick >= enemy.generatorDownUntilTick) return `ICE PLATES: kinetic and explosive fire cracks them (bands regrow them) · ${Math.floor((enemy.generator * 100) / (phase.plates.strength * 1000))}%`;
+    return `PLATES SHATTERED ${Math.ceil((enemy.generatorDownUntilTick - state.tick) / SIM_HZ)}s: its hull is open`;
+  }
   const escorts = state.encounter.wing.filter((e) => e.group === `escort:${enemy.id}`).length;
   if (escorts > 0) return `${escorts} escort${escorts === 1 ? '' : 's'} out: they fly at you, it keeps its distance`;
   if (phase.ram !== null) return 'Rams between broadsides: watch the charge line and sidestep it';
