@@ -154,3 +154,19 @@ All **candidate**. Local deterministic generators and recipes unless marked Pixe
 | Combat effects (shield shimmer, armour sparks, missile trails, point-defence tracers, rail streak, lance beam, overheat vents, phased hull) | procedural | candidate | missiles are a few pixels at phone size (enlarged once); Reduce motion stops flicker and puff movement |
 | Missile raider (`enemy.red-wake.missile-raider`) | reuses `hull.ragline.sifter` with two `kit.module.missile-pod` kits | candidate | — |
 
+## Audio, PixelLab batch M5-AUDIO-01 (2026-11-28)
+
+All **candidate** (PixelLab-assisted; one provenance record per file in `audio/provenance/`, batch record `audio/provenance/pixellab-m5-audio-01.md`). **Nobody has listened to any of it**; picks were made by measurement (loudness, low-frequency share, envelopes, seam correlation, spectrograms in `audio/review/`).
+
+| Asset | Files | State | Author's notes (not approval) |
+|---|---|---|---|
+| `music.anchor-of-home.{calm,tension,combat}` | 3 loops | candidate | warm amber frontier; tension and combat are restyles of the calm song |
+| `music.cinderlight.{calm,tension,combat}` | 3 loops | candidate | red heat, invented click percussion |
+| `music.driftwood-stars.{calm,tension,combat}` | 3 loops | candidate | lavender graveyard, midnight smugglers |
+| `music.keplers-ledger.{calm,tension,combat}` | 3 loops | candidate | corporate and precise |
+| `music.beltborn-title.{calm,tension}`, `music.small-kindnesses.calm` | 3 loops | candidate | title and story intro; the story's tension take was paid for but not used |
+| Effects: `ui.*`, `ship.*`, `mining.*`, `combat.*` (16), `comms.*`, `explore.*`, `industry.*`, `mission.*`, `faction.*`, `alien.klykk` | 42 one-shots | candidate | gains set to sit at the synthesised mix; three UI cues 2–4 dB lower |
+| Combat-depth effects: `combat.{missile-launch,missile-hit,point-defence,railgun,plasma,shield-resist,deflect,overheat,cooldown,subsystem-down,subsystem-up,phase-on,phase-off}` | 13 one-shots | candidate | one take each; `phase-off` is a rising swell that ends hard (a falling sound may suit better); `overheat`, `cooldown` and `subsystem-up` had no decay of their own and are faded |
+| Loops: `loop.mining.{ferrite,silicate,ice,copper,nickel}`, `loop.engine`, `loop.vent`, `loop.deep-scan` | 8 loops | candidate | seams measured, not heard |
+| Kept synthesised | `title.sting`, `title.start`, `intro.*`, `alien.phrase` | candidate | timed to authored beats or the language prototype |
+

@@ -379,3 +379,15 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Boss retune | Breaker hull 900 → 3,600, shield 220, 15% armour, energy resistances, softer guns, thresholds 1000/720/200: 7.4 min with the starter autocannon (one retreat), 6.1 min with 3.2's ion cannon, 2.6 min with two lasers (an energy counter-fit). Crownbreaker hull 4,800 → 4,000, 15% armour, point defence, thresholds 850/550/180, a missile salvo last broadside: 4.9–5.9 min with the chapter 4 Jackal, 2.7 min with a railgun/missile fit. The Crownbreaker sits near a cliff (at 4,300 hull the plain chapter 4 Jackal loses) | balance pass |
 | Retuned saves | A save made mid-fight before a retune has hostile hull and shield capped to the current maximum on load | — |
 
+## 2026-11-28 — recorded audio (M5-AUDIO-01) and the HUD (M4-12)
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Recorded audio | PixelLab music and effects play through the same groups and limiter as the synthesis; the synthesised recipe stays as the fallback for every cue (missing, slow or undecodable file). Effects load after the first touch; a region's calm take on arrival, tension and combat when danger first asks; moods crossfade between restyles of one song at the same loop point | listening review |
+| Audio storage | Cleaned files in `audio/pixellab/clean/` (copied to `public/assets/audio/` by `art:compile`, which never calls PixelLab and needs no ffmpeg); raw takes the cleaned files come from, every effect take and every sidecar in git (about 100 MB); unpicked music takes (181.5 MB) out of git, each still in the PixelLab library by id | repository size |
+| Audio levels | Music one linear gain to −16 LUFS (true peak ≤ −1.5 dBTP; no dynamics, which would break the loop); effects peak-normalised to −1.5 dBFS (a recipe may lower it when MP3 encoding overshoots the −0.9 ceiling) and levelled in the mix by each cue's sample gain, allowing for the limiter's +3.4 dB makeup gain; combat-depth cues targeted per cue (frequent hit sounds −29 to −31 dBFS in the mix, warnings −22 to −23) because their synthesised versions were never measured | listening review |
+| Audio spend | Batch total 318 subscription generations in 116 calls of the 800 cap (main batch 305; combat-depth addendum 13, written into the manifest before its calls) | — |
+| HUD edge markers | A marker that would clamp under any measured HUD box (status, objective, buttons, minimap, course, target card, actions, sector name, coach card) slides along the edge band to the nearest clear place; boxes re-measured every ten frames and on mirror, text size or window change | phone screenshots |
+| Target card | Tries its home beside the actions, the other side, then high on either side; moves when its target's screen circle (plus 10 px) is under it, holds its place while clear, and shrinks to name and telegraph when every place is covered | phone screenshots |
+| Fleet events and touch | Only docking, undocking and conversations drop the held touch; a fleet ship's trip only refreshes the Hangar | — |
+

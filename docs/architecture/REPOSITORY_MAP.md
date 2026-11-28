@@ -75,7 +75,6 @@ node_modules/                     [G,L]
 | `.github/CODEOWNERS` | [T] | owner confirms real accounts |
 | `.env.example` | [T] | first environment variable (none exist) |
 | `.claude/settings.json`, `.claude/skills/`, `.claude/agents/` | [T] | owner review of shared Claude configuration |
-| `src/audio/`, `audio-src/` | [T,P:M7] | audio |
 | `art/sources/` | [A] | first non-recipe art (e.g. approved PixelLab portraits) |
 | `capacitor.config.ts`, `ios/`, `android/` | [T,P:M0-08] | native spike, after owner approves app ID |
 | `docs/release/`, `audio-src/` | [T]/[A] | release and audio phases |
@@ -95,4 +94,9 @@ node_modules/                     [G,L]
 - `tools/balance/ttk.ts` [T]
 - `tests/integration/{kepler,colonies,chapter4-mechanics,chapter4,combat-depth}.test.ts`; fixtures `save-v14-*`, `save-v15-*`, `save-v16-jackal-three-guns-crownbreaker-escorts.json` [T]
 - `docs/testing/evidence/{m4-kepler,m4-09c,m4-09d,m4-13,m5-art-02}/` [R]
+- `audio/pixellab/` [T] PixelLab audio batch M5-AUDIO-01: `manifest-m5-audio-01.json`, `clean-recipes.json`, `raw/<asset>/<n>.(mp3|wav|json)` (unmodified takes and request sidecars), `clean/<asset>.mp3` and `clean/index.json` (measurements and hashes); `audio/provenance/<asset>.md` per file; `audio/review/*.png` [R] spectrograms and seam images
+- `tools/audio/clean.ts` (offline cleaning with ffmpeg; never calls PixelLab), `tools/audio/build.ts` (checked copy into `public/assets/audio/` during `art:compile`) [T]
+- `src/audio/{samples,sample-voice}.ts`, `src/platform/audio/sample-bank.ts` [T] sample selection (pure) and decoding/loading
+- `src/ui/hud-layout.ts`, `src/render/edge-markers.ts`, `src/application/panel-events.ts` [T] HUD placement, edge markers, what a batch of events means for panels and touch
+- `public/assets/audio/` [G] compiled samples
 

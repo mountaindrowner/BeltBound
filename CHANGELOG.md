@@ -2,6 +2,18 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.24.0 — Kepler, chapter 4: The Price of Ownership, combat depth and recorded music (unreleased)
+
+- **Kepler**, a fourth system past Cinder and the Drift: Helix Gate (the Consortium's hub, a premium workshop and a restricted list), Narrow Crossing (the patrol corridor and Crossing Customs) and Ore Crown (the disputed rock and the Reach's richest nickel). Helix patrols that hail and move on, unless you have made them your enemy.
+- **Chapter 4**: **Ore Crown Dispute** (Oriel Banda and Director Sable Rook both claim the Crown: work for the deed, buy it, earn it with standing, or let Zekk-of-Nine arbitrate), **Supply Line** (land a hundred plates at Crown Watch by trade dock, fleet trade route or escorting a convoy), **Crownbreaker** (Kade's rebuilt Helix Leviathan: fight it, hold your claim against three waves, or seal the evidence and run the Crown corridor to a hearing that finds out what really happened to the lost convoy).
+- Several claims: stake a second rock; fusion reactors, trade docks, turrets and shield arrays.
+- **Combat depth**: kinetic, energy, ion and explosive damage against shields, armour and resistances; heat that throttles and locks out guns and mining tools; subsystems knocked out as hull falls; homing missiles and point defence; the phase screen (PHASE). Nine new modules (railgun, missile rack, plasma lance, shield booster, armour tile, adaptive plating, point defence, thermal sink, phase screen) and Efficient, Heavy-Duty and Precision editions of the guns, the shield booster and the armour tile, sold chapter by chapter; module kits you can see on the hull. The Workshop shows six headline stats with a folding advanced view; the HUD has a heat bar and alerts; the target card names a target's defences. A missile raider. The Breaker and the Crownbreaker are now proper boss fights.
+- **Recorded music and sound** (candidate, made with PixelLab assistance): themes for Anchor, Cinder, the Drift, Kepler, the title and the story, each region with calm, tension and combat versions of one melody that crossfade as danger rises; recorded effects for weapons, hits, mining, docking, comms, industry and the new combat systems. Music for a region loads when you arrive; the synthesised sounds still play if a file is missing.
+- Portraits for the Kepler cast (Rook, Varga, Banda, Achterberg, Zekk) and title key art (candidate, PixelLab-assisted).
+- HUD: edge markers never sit under a HUD box; the target card moves off its target and never covers a boss.
+- Fixed: a fleet ship selling a load anywhere let go of your thumbstick mid-flight. PIP's talk line no longer says "Undock." after you have undocked.
+- Saves move to schema 17 (several claims, the encounter wing and scenarios, fleet trade orders, ship systems); older saves migrate.
+
 ## 0.23.0 — Title, story intro, portraits, PIP's tutorial and living planets (unreleased)
 
 - A title screen and start menu: a pixel wordmark over a living Dock Nine scene, Continue (with ship, credits, mission, place and play time), New game, Settings, Story and Credits; its own title theme.

@@ -15,30 +15,30 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 
 ## Owner input that unblocks gates (none of this stops engineering)
 
-0. **Review the PixelLab art and record the terms.** 28 portraits (`art/review/portrait-candidates.png`) and 5 intro scenes (`docs/testing/evidence/m5-art/`) are candidates; approve or reject per asset in ART_REVIEW. Record PixelLab's current terms of use (commercial use) for this batch (masterplan §09.1). Optional: a title key-art image (not generated).
+0. **Listen to the PixelLab audio** (batch M5-AUDIO-01, 318 generations): four regional themes with calm, tension and combat takes, the title and story themes, 55 effects and 8 loops. Play with sound on, or open `audio/pixellab/clean/` and the spectrograms in `audio/review/`. Nobody has listened; approve or reject per file in ART_REVIEW. `combat.phase-off` in particular is a rising swell where a falling sound may suit better.
+0. **Review the Kepler portraits and the title key art** (batch M5-ART-02): `docs/testing/evidence/m5-art-02/`.
+0. **Combat and chapter 4 balance**: the Breaker now runs 5–8 min with the chapter 3 fit (2.6 min with two lasers); the Crownbreaker 3–6 min and sits near a cliff; 4.3's fight route also pays the 6,000 Cr bounty; the 4.2 fleet route costs more than it pays. Details in DECISIONS (Kepler and chapter 4; combat depth).
+0. **Review the PixelLab art and record the terms.** 28 portraits (`art/review/portrait-candidates.png`) and 5 intro scenes (`docs/testing/evidence/m5-art/`) are candidates; approve or reject per asset in ART_REVIEW. Record PixelLab's current terms of use (commercial use) for this batch (masterplan §09.1). The title key art now exists (batch 2). Terms are still owed for the images and the audio.
 0. **Planet interactions**: three decisions in `docs/design/planet-interactions.md` (a new early gas resource; inhabited bodies as named customers; no second claim tier).
 0. **Decide the balance retune.** `docs/balance/FINDINGS.md`: progression is about ten times faster than the masterplan's pacing for an attentive pilot; the proposed fixes change numbers the masterplan states (Kestrel mining rate, hull and drone prices, market recovery, combat rewards).
 0. **Listen to it.** WAVs of every sound are written to `artifacts/audio-review/` by `npm run qa:capture`; or play with sound on. The masterplan wants a listening pass on a phone speaker and headphones.
 1. **Play it.** `npm run dev`, or the built `dist/` on a phone browser in landscape. The M1 gate needs real people: ideally five newcomers, no coaching, timing first move → first ore → first sale → first fitting → first choice (masterplan §06.3). Nobody has played this build; only a script has.
 2. **Art review:** `art/review/fleet-candidates.png`, `art/style/design-languages.md`, `docs/production/ART_REVIEW.md`.
-3. **Portraits:** approve or decline a small PixelLab pilot (proposed: Brrk neutral 96×112 plus up to 3 variants). The dialogue shows a marked placeholder frame until then.
 4. **Native spike (M0-08):** app identifier, device floor, macOS/Xcode host, Android tooling.
 5. **Repository governance:** licence, CODEOWNERS, branch protection, and whether to open a pull request so CI runs (it has never run).
 
-## M4 — chapters 1–4 (started)
+## M4 — chapters 1–8 (chapters 1–4 built)
 
-Done: M4-06 the Drift; M4-07 chapter 3 mechanics (trade memory and brokerage, surrender, wreck recovery, scripted bosses, licences); M4-08 chapter 3; M4-05 chapter 2 by touch in the e2e. Before that: M4-01 the mission engine and chapter 1 (Broken Contract, The Empty Rock, Hollow-17), journal, comms, waypoints; M4-02 chapter 2 (More Than One Pair of Hands, The Ember Run, Second Seat) with stage routes and automation objectives.
+Done: M4-09 Kepler and chapter 4 (several claims, fusion, trade docks, defences, convoys, defended zones, evasion runs, fleet trade, the Crownbreaker; Ore Crown Dispute, Supply Line, Crownbreaker); M4-13 combat depth (damage types, shields, armour, heat, subsystems, missiles, point defence, the phase screen, a 42-module catalogue with editions); M4-10 chapter 3 by touch in the e2e; M4-12 edge markers and the target card kept clear of the HUD; M5-F2 the Ember hit identified (an ordinary raider). Done: M4-06 the Drift; M4-07 chapter 3 mechanics (trade memory and brokerage, surrender, wreck recovery, scripted bosses, licences); M4-08 chapter 3; M4-05 chapter 2 by touch in the e2e. Before that: M4-01 the mission engine and chapter 1 (Broken Contract, The Empty Rock, Hollow-17), journal, comms, waypoints; M4-02 chapter 2 (More Than One Pair of Hands, The Ember Run, Second Seat) with stage routes and automation objectives.
 
 | ID | Task | Acceptance |
 |---|---|---|
+| M4-14 | E2E: chapter 4 by touch (one route each: 4.1 by work, 4.2 by convoy, 4.3 by ceasefire run), the Crownbreaker telegraph and a mid-chapter reload | capture passes through Crownbreaker |
+| M4-15 | Pale (fifth system) and chapter 5, The Great Haul (Tail of the Giant, A Thousand Tons, From Rock to Ship): the comet, volatile ice and xenon, an expedition with escrowed escorts, the shipyard (gives `shipyard.authorization` a use) | masterplan §10 chapter 5; unlock Nacre and heavy hulls |
+| M4-16 | Combat depth follow-ups: reactors and a reactor slot, missile ammunition, enemy heat, allied wings; whether missiles and module kits read at phone size | phone screenshots, owner balance decision |
 | M4-03 | Deferred campaign rewards: starter docking pad (colony docking), first three mastery nodes (mastery system), circuit recipe and assembler blueprint (assembler), storage reserves, captain voucher (vouchers), an advanced scanner and upgraded beam (new modules, owner art/approval) | masterplan rewards complete |
-| M4-09 | Kepler (fourth system) and chapter 4 (Ore Crown Dispute, Supply Line, Crownbreaker) | Union and Helix, a second claim, trade routes, the Crownbreaker boss |
-| M4-10 | E2E: chapter 3 by touch (one route each), and a mid-chapter save/reload by touch | capture passes through Broken Armada |
-| M4-11 | Economy follow-ups from chapter 3: station stock drifting back toward target over active time; fire every fitted weapon (boss length); nickel and volatile-ice sources come with Kepler and Pale | owner balance decision first |
-| M4-12 | HUD: edge markers can sit under the minimap; the large target card covers a boss during its fight | phone screenshots |
-| M5-F1 | Tutorial follow-ups: the talk step still says "Undock." after undocking; the narrowed sheet beside the coach card wraps station names; judge lesson pacing with people | novice test |
-| M5-F2 | E2E: identify the earlier hit before the Ember vent rim (suspected raider timing) | capture log |
-| M4-04 | Drift (third system) and chapter 3 | Freeport Compact, trade spreads, the capture tutorial 3.2 |
+| M4-11 | Economy follow-ups: station stock drifting back toward target over active time (Crown Watch's demand was raised to work round it); volatile-ice and xenon sources come with Pale and chapter 5 | owner balance decision first |
+| M5-F1 | Tutorial follow-up: judge lesson pacing with people (the "Undock." line and the station-name wrap are fixed) | novice test |
 
 ## M3 — core sandbox systems (done in engineering)
 
