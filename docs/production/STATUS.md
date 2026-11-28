@@ -14,7 +14,7 @@ Owner: "deploy agents to keep going". Three agents worked in separate worktrees;
 
 Integration: one import conflict; one cross-branch bug found and fixed by the coordinator: the replay started at a dialogue's default opening, but chapter 2's transmissions open at flag-chosen nodes, so Brrk's Ember Run call replayed a line the player never heard (fixed: replay from the opening actually answered; tested). Agent worktrees are ignored by ESLint (they live under `.claude/worktrees/`).
 
-Verified: `npm run check` (**286 tests**), `npm run build`. `npm run qa:capture`: pending, recorded in the next commit. Agents looked at the bottleneck panel, Flow view, mirrored hint and transmission replay in screenshots.
+Verified: `npm run check` (**286 tests**), `npm run build`. `npm run qa:capture` (ok in 378 s on the merged build: chapter 1 by touch, the colony steps with the new bottleneck panel, and every earlier scenario). Agents looked at the bottleneck panel, Flow view, mirrored hint and transmission replay in screenshots.
 
 Not verified: chapter 2 in a browser by touch (the e2e stops in chapter 1.3), anyone playing either chapter, balance of the two Ember Run routes, real-device touch.
 
