@@ -330,3 +330,9 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Front end | Title and intro on their own Canvas 2D with the game loop asleep, so nothing simulates behind them; New game over a save replaces it only at the hand-off; `?e2e=1` skips the front end unless `&intro=1`; audio themes carry `use: region/title/story`; boot text "A BELTBORN PROJECT" (no studio name chosen) | owner naming |
 | Tutorial | Onboarding unchanged in order and rules, presented as PIP's coaching; lessons learned by doing or dismissing, never repeated; Hints is a device setting (off keeps the objective strip); replay is coaching only (a saved pointer; skips Brrk; starts in flight); in panels the card sits beside the sheet | novice test |
 | Living sky | ADR 0002: one deterministic model, frame 0 compiled and hashed, later frames within a pixel budget; Reduce motion stops sky time; planets stay background (interaction needs world-space stand-ins, see the concept paper) | phone timing |
+
+## 2026-11-28 — translator voices (future)
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Translator voices | Owner: the translator may speak in a deliberately synthetic voice; the route is **pre-rendered TTS clips** run through a live distortion chain (browser speech cannot be distorted). Deferred: needs an owner-approved TTS provider, a commercial-licence check, a budget and per-clip provenance | when the owner picks a provider |

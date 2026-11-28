@@ -24,6 +24,8 @@ Technical routes (choose before building):
 | **Pre-rendered TTS clips** (each authored line spoken once by a TTS service at authoring time, stored as small compressed files) | yes | per-character cost from the provider | **yes**: the game runs the clip through the translator chain live | recommended; needs an owner-approved provider, a licence check for commercial use and voice-cloning terms, a budget and a provenance record per clip (like the PixelLab batch); no provider is connected in this environment |
 | Bundled offline TTS engine (e.g. eSpeak-style WASM) | yes | free | yes | robotic in a way that may suit the translator; licences (often GPL) need checking before bundling; adds bundle size |
 
+**Owner decision (2026-11-28): pre-rendered clips, later.** The route is chosen; the work is deferred until a TTS provider is approved (licence, budget).
+
 Recommended plan: prototype the *feel* with the species babble and distortion chain (no TTS) plus the browser voice as a stand-in; then, with an approved provider, pre-render translator voices per language (one voice per translator tier rather than per character keeps it machine-like and cheaper), store them under `art/`-style tracked sources with provenance, and play them through the same chain. Subtitles stay primary; voice is optional with its own volume slider and off by a setting.
 
 ## Design sketch
