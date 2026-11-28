@@ -1,0 +1,52 @@
+{
+  "asset": "creature.glass-chime",
+  "date": "2026-11-28T22:51:55.952063+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a colossal crystal creature charging an attack: a rising shimmering cluster of resonant glass chimes climbing in pitch over a low swelling hum, nonverbal, no voice",
+    "seconds": 1.6,
+    "name": "BELTBORN creature.glass-chime"
+  },
+  "note": "M5-ART-04 sub-batch S1: Glassmother and shardling",
+  "takeIndex": 1,
+  "takesInCall": 1,
+  "backgroundJobId": "f87e266d-e558-4c26-b6cf-7db56fede726",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1.0,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "f87e266d-e558-4c26-b6cf-7db56fede726",
+    "status": "processing",
+    "sound_effect": {
+      "id": "159960a7-f699-41ff-b7f7-ef087b4b236d",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN creature.glass-chime",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "a colossal crystal creature charging an attack: a rising shimmering cluster of resonant glass chimes climbing in pitch over a low swelling hum, nonverbal, no voice",
+      "seconds": 1.6,
+      "created_at": "2026-11-28T22:51:38.188793+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00432
+  },
+  "result": {
+    "id": "159960a7-f699-41ff-b7f7-ef087b4b236d",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN creature.glass-chime",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/583b0d6a-d07c-438c-ac20-64bd9d589214/beltborn-creature-glass-chime.wav",
+    "duration_ms": 1579,
+    "prompt": "a colossal crystal creature charging an attack: a rising shimmering cluster of resonant glass chimes climbing in pitch over a low swelling hum, nonverbal, no voice",
+    "seconds": 1.6,
+    "created_at": "2026-11-28T22:51:38.188793+00:00"
+  },
+  "file": "1.wav",
+  "balanceBefore": 6660.70000000001,
+  "balanceAfter": 6659.70000000001,
+  "batch": "M5-ART-04",
+  "approval": "candidate"
+}

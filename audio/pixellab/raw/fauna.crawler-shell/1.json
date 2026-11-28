@@ -1,0 +1,52 @@
+{
+  "asset": "fauna.crawler-shell",
+  "date": "2026-11-28T22:55:10.789557+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a heavily armoured alien crawler snapping its thick shell shut: a hard chitinous clack with a short scrape of plates",
+    "seconds": 0.8,
+    "name": "BELTBORN fauna.crawler-shell"
+  },
+  "note": "M5-ART-04 sub-batch S2: fauna, scanning, vault console",
+  "takeIndex": 1,
+  "takesInCall": 1,
+  "backgroundJobId": "9d25b115-6d53-484f-99d9-ca6e2f0f4004",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1.0,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "9d25b115-6d53-484f-99d9-ca6e2f0f4004",
+    "status": "processing",
+    "sound_effect": {
+      "id": "ec5ba430-e3b2-489c-9d5f-7897a1b79e01",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN fauna.crawler-shell",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "a heavily armoured alien crawler snapping its thick shell shut: a hard chitinous clack with a short scrape of plates",
+      "seconds": 0.8,
+      "created_at": "2026-11-28T22:54:36.623972+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00216
+  },
+  "result": {
+    "id": "ec5ba430-e3b2-489c-9d5f-7897a1b79e01",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN fauna.crawler-shell",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/09b97f86-a17d-4764-95e1-65298deb398e/beltborn-fauna-crawler-shell.wav",
+    "duration_ms": 836,
+    "prompt": "a heavily armoured alien crawler snapping its thick shell shut: a hard chitinous clack with a short scrape of plates",
+    "seconds": 0.8,
+    "created_at": "2026-11-28T22:54:36.623972+00:00"
+  },
+  "file": "1.wav",
+  "balanceBefore": 6650.70000000001,
+  "balanceAfter": 6649.70000000001,
+  "batch": "M5-ART-04",
+  "approval": "candidate"
+}

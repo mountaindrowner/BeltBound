@@ -1,0 +1,52 @@
+{
+  "asset": "vault.sentry",
+  "date": "2026-11-28T22:59:09.598844+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "an ancient automated sentry drone activating: a sharp rising electronic whine, a mechanical lock and a short warning pulse",
+    "seconds": 1.4,
+    "name": "BELTBORN vault.sentry"
+  },
+  "note": "M5-ART-04 sub-batch S3: Silent Vault and Farwatch lab",
+  "takeIndex": 1,
+  "takesInCall": 1,
+  "backgroundJobId": "afbb57b5-430a-4985-a18d-f8d28ae49f80",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1.0,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "afbb57b5-430a-4985-a18d-f8d28ae49f80",
+    "status": "processing",
+    "sound_effect": {
+      "id": "7fd35a80-af44-4a2e-9207-deddfb740375",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN vault.sentry",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "an ancient automated sentry drone activating: a sharp rising electronic whine, a mechanical lock and a short warning pulse",
+      "seconds": 1.4,
+      "created_at": "2026-11-28T22:58:35.317876+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00378
+  },
+  "result": {
+    "id": "7fd35a80-af44-4a2e-9207-deddfb740375",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN vault.sentry",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/90f232fb-a3e8-4ef2-9c14-67b03238190c/beltborn-vault-sentry.wav",
+    "duration_ms": 1393,
+    "prompt": "an ancient automated sentry drone activating: a sharp rising electronic whine, a mechanical lock and a short warning pulse",
+    "seconds": 1.4,
+    "created_at": "2026-11-28T22:58:35.317876+00:00"
+  },
+  "file": "2.wav",
+  "balanceBefore": 6641.70000000001,
+  "balanceAfter": 6640.70000000001,
+  "batch": "M5-ART-04",
+  "approval": "candidate"
+}

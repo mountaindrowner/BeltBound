@@ -1,0 +1,52 @@
+{
+  "asset": "lab.process",
+  "date": "2026-11-28T23:00:15.140686+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a research lab machine processing a biological sample: a small centrifuge spinning up, soft bubbling and a gentle ready chime",
+    "seconds": 1.6,
+    "name": "BELTBORN lab.process"
+  },
+  "note": "M5-ART-04 sub-batch S3: Silent Vault and Farwatch lab",
+  "takeIndex": 1,
+  "takesInCall": 1,
+  "backgroundJobId": "e804f73b-8f0b-43b5-80c9-336d5007c714",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1.0,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "e804f73b-8f0b-43b5-80c9-336d5007c714",
+    "status": "processing",
+    "sound_effect": {
+      "id": "85a24eae-35df-471d-a94a-a2975adb232b",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN lab.process",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "a research lab machine processing a biological sample: a small centrifuge spinning up, soft bubbling and a gentle ready chime",
+      "seconds": 1.6,
+      "created_at": "2026-11-28T22:59:48.976164+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00432
+  },
+  "result": {
+    "id": "85a24eae-35df-471d-a94a-a2975adb232b",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN lab.process",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/5e52431b-b216-4b5c-b8e8-8b8a6a14bd6c/beltborn-lab-process.wav",
+    "duration_ms": 1579,
+    "prompt": "a research lab machine processing a biological sample: a small centrifuge spinning up, soft bubbling and a gentle ready chime",
+    "seconds": 1.6,
+    "created_at": "2026-11-28T22:59:48.976164+00:00"
+  },
+  "file": "2.wav",
+  "balanceBefore": 6637.70000000001,
+  "balanceAfter": 6636.70000000001,
+  "batch": "M5-ART-04",
+  "approval": "candidate"
+}
