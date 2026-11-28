@@ -1,0 +1,46 @@
+{
+  "id": "building.union.shipyard",
+  "assetVersion": 1,
+  "kind": "building",
+  "approval": "candidate",
+  "description": "Union Works shipyard: a long slipway under an ochre frame crane, a half-plated hull frame in the cradle and a hazard-striped launch rail.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "species": "human",
+  "size": [22, 16],
+  "pivot": [11, 8],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
+    "s": { "ramp": "steel", "tone": 1, "shade": "flat" },
+    "D": { "ramp": "steel", "tone": 0, "shade": "flat" },
+    "W": { "ramp": "steel", "tone": 3, "shade": "flat" },
+    "O": { "ramp": "industrial-ochre", "tone": 2, "shade": "auto" },
+    "Y": { "ramp": "industrial-ochre", "tone": 3, "shade": "flat" },
+    "R": { "ramp": "hazard-red", "tone": 2, "shade": "flat" },
+    "T": { "ramp": "coolant-teal", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    "......................",
+    ".OOOOOOOOOOOOOOOOOOOO.",
+    ".O..Y.............O.O.",
+    ".O..D.............O.O.",
+    ".O.......SS.......O.O.",
+    ".O......SWWS......O.O.",
+    ".O.....SsDDsS.....O.O.",
+    ".O.....S.DD.S.....O.O.",
+    ".O.....SsTTsS.....O.O.",
+    ".O.....S.DD.S.....O.O.",
+    ".O......SDDS......O.O.",
+    ".SSSSSSSSSSSSSSSSSSSS.",
+    ".SRYRYRYRYRYRYRYRYRYS.",
+    ".SssssssssssssssssssS.",
+    ".DD................DD.",
+    "......................"
+  ],
+  "anchors": []
+}

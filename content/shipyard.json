@@ -1,0 +1,32 @@
+{
+  "note": "Hull manufacture (masterplan v1.0 §8 'Manufacturing and acquisitions'). Class bills are the masterplan's: light 30 plates, 12 glass, 8 wire, 6 circuits, 2 cores + 700 Cr; medium 45 alloy, 20 composite, 12 circuits, 4 cores, 3 coils + 3,500; heavy 90 alloy, 30 composite, 24 circuits, 8 cores, 8 coils, 12 armour tiles + 10,000, with the 12 armour tiles read as 24 more alloy until tungsten and armour tiles exist (chapter 7; recorded in DECISIONS). 1/2/4 active minutes. Capital bills come with capital plans (chapter 7). Plans: every light and medium hull the campaign has unlocked by chapter 5, plus the Hammerhead (heavy, behind chapter 5's heavy-hull unlock). Light plans need the chapter 5 shipyard licence ('starter light hull recipe is only available after Ch5 shipyard'); Helix plans need the Helix permit, like Helix hulls at the broker. Extras are each model's unique requirement (0-20% of the class bill by reference value; checked at load). Restoration: masterplan §5 'common hulls require ~40% of normal parts value, rare hulls ~60%' for ships under 60% hull, in half the build time.",
+  "classes": {
+    "S": { "materials": { "resource.ferrite-plates": 30, "resource.glass": 12, "resource.copper-wire": 8, "resource.circuit": 6, "resource.power-core": 2 }, "credits": 700, "seconds": 60 },
+    "M": { "materials": { "resource.alloy-plates": 45, "resource.carbon-composite": 20, "resource.circuit": 12, "resource.power-core": 4, "resource.shield-coil": 3 }, "credits": 3500, "seconds": 120 },
+    "H": { "materials": { "resource.alloy-plates": 114, "resource.carbon-composite": 30, "resource.circuit": 24, "resource.power-core": 8, "resource.shield-coil": 8 }, "credits": 10000, "seconds": 240 }
+  },
+  "plans": [
+    { "id": "plan.hull.union.kestrel", "hull": "hull.union.kestrel", "requires": { "flag": "licence.shipyard", "lockedText": "Light hull plans need the shipyard licence" } },
+    { "id": "plan.hull.union.burro", "hull": "hull.union.burro", "extra": { "resource.ferrite-plates": 6 }, "requires": { "flag": "licence.shipyard", "lockedText": "Light hull plans need the shipyard licence" } },
+    { "id": "plan.hull.vela.pipit", "hull": "hull.vela.pipit", "extra": { "resource.glass": 4 }, "requires": { "flag": "licence.shipyard", "lockedText": "Light hull plans need the shipyard licence" } },
+    { "id": "plan.hull.vela.needle", "hull": "hull.vela.needle", "extra": { "resource.circuit": 2 }, "requires": { "flag": "licence.shipyard", "lockedText": "Light hull plans need the shipyard licence" } },
+    { "id": "plan.hull.ragline.gnat", "hull": "hull.ragline.gnat", "requires": { "flag": "licence.shipyard", "lockedText": "Light hull plans need the shipyard licence" } },
+    { "id": "plan.hull.union.mole", "hull": "hull.union.mole", "extra": { "resource.carbon-composite": 4 } },
+    { "id": "plan.hull.union.mule", "hull": "hull.union.mule", "extra": { "resource.carbon-composite": 6, "resource.alloy-plates": 4 } },
+    { "id": "plan.hull.ragline.sifter", "hull": "hull.ragline.sifter", "extra": { "resource.carbon-composite": 2, "resource.circuit": 2 } },
+    { "id": "plan.hull.ragline.jackal", "hull": "hull.ragline.jackal", "extra": { "resource.circuit": 4 } },
+    { "id": "plan.hull.ragline.shade", "hull": "hull.ragline.shade", "extra": { "resource.circuit": 4, "resource.optical-lattice": 2 } },
+    { "id": "plan.hull.vela.lantern", "hull": "hull.vela.lantern", "extra": { "resource.optical-lattice": 4 } },
+    { "id": "plan.hull.tessel.osprey", "hull": "hull.tessel.osprey", "extra": { "resource.optical-lattice": 4, "resource.circuit": 2 } },
+    { "id": "plan.hull.helix.wasp", "hull": "hull.helix.wasp", "extra": { "resource.shield-coil": 1, "resource.circuit": 2 }, "requires": { "flag": "helix.permit", "lockedText": "Helix plans need a Helix trade permit" } },
+    { "id": "plan.hull.helix.tern", "hull": "hull.helix.tern", "extra": { "resource.shield-coil": 2, "resource.circuit": 2 }, "requires": { "flag": "helix.permit", "lockedText": "Helix plans need a Helix trade permit" } },
+    { "id": "plan.hull.union.hammerhead", "hull": "hull.union.hammerhead", "extra": { "resource.carbon-composite": 8 }, "requires": { "flag": "unlock.heavy-hulls", "lockedText": "Heavy hull plans open at the end of chapter 5" } }
+  ],
+  "restoration": {
+    "belowPermille": 600,
+    "commonPermille": 400,
+    "rarePermille": 600,
+    "secondsPermille": 500,
+    "rare": ["hull.ragline.jackal", "hull.ragline.shade", "hull.helix.wasp", "hull.helix.tern", "hull.tessel.osprey", "hull.ragline.chimera", "hull.helix.leviathan", "hull.helix.specter"]
+  }
+}

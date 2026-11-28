@@ -11,6 +11,7 @@ import { allyDef, convoyOfAlly, defenceCentre, formConvoy, RUN_LOCK_FULL, runSta
 import { bestHoldRun, brokerage, knownPrices, restrictedBlocker, tradeBuyQuote, tradeSellQuote } from '../domain/trade.ts';
 import { hailOf, passing } from '../domain/patrols.ts';
 import { enemyIntent, homeStation, isDisabled, wallUp, weaponsInRange } from '../domain/combat.ts';
+import { bandAlert, expeditionLine, lureAction, yardView, type YardView } from './chapter5-views.ts';
 import { DEEP_SCAN_TICKS, deepScanBlocker, pulseReadyIn } from '../domain/scanner.ts';
 import { clauseBonusPermille, fluencyName, fluencyOf, knownPhrases, translate, type Translation } from '../domain/language.ts';
 import { assignBlocker, captainFee, commandCost, commandPoints, commandUsed, hasCaptain, laneFreeRoute, mineableIn, planJob, stationOf } from '../domain/fleet.ts';
@@ -51,6 +52,8 @@ export interface HudView {
   readonly alert: string | null;
   /** The phase screen button, when one is fitted. */
   readonly phase: { readonly label: string; readonly enabled: boolean; readonly reason: string } | null;
+  /** A launched expedition's haul, clock and escort in one line (M4-15b), or null. */
+  readonly expedition: string | null;
 }
 
 const SUBSYSTEM_WORDS: Readonly<Record<string, string>> = { engines: 'ENGINES HIT', weapons: 'GUNS OFFLINE', shields: 'SHIELD GENERATOR DOWN' };
@@ -64,9 +67,11 @@ export function heatView(content: Content, state: GameState): HudView['heat'] {
   return { percent, level: soft ? 'hot' : percent >= 50 ? 'warm' : 'cool', label: soft ? `Heat ${percent} · guns ${Math.round(rules.heat.softOutputPermille / 10)}%` : `Heat ${percent}` };
 }
 
-/** Your knocked-out subsystem with its countdown, and incoming missiles. */
-function alertLine(state: GameState): string | null {
+/** A moving hazard band's telegraph (or you being inside one), your knocked-out subsystem with its countdown, and incoming missiles. */
+function alertLine(content: Content, state: GameState): string | null {
   const parts: string[] = [];
+  const band = bandAlert(content, state);
+  if (band !== null) parts.push(band);
   for (const s of SUBSYSTEMS) if (subsystemDown(state.systems.subsystems, s, state.tick)) parts.push(`${SUBSYSTEM_WORDS[s]} ${Math.ceil((state.systems.subsystems[s] - state.tick) / SIM_HZ)}s`);
   const incoming = state.systems.missiles.filter((m) => m.target === 'player').length;
   if (incoming > 0) parts.push(`${incoming} MISSILE${incoming === 1 ? '' : 'S'} INBOUND`);
@@ -86,6 +91,8 @@ export function stepLine(step: TutorialStepDef, state: GameState): string {
 export function withControlSide(text: string, mirrored: boolean): string {
   return text.replaceAll(CONTROL_SIDE_PLACEHOLDER, mirrored ? 'right' : 'left');
 }
+
+export { bandAlert, bandShapes, creatureFrame, escortsHere, expeditionLine, lureAction, selectExpeditions, yardView, type BandShape, type ExpeditionView, type YardView } from './chapter5-views.ts';
 
 export function selectHud(content: Content, state: GameState): HudView {
   const stats = shipStats(content, state);
@@ -108,7 +115,8 @@ export function selectHud(content: Content, state: GameState): HudView {
     scan: pulseReadyIn(state) === 0 ? { ready: true, label: 'Scan' } : { ready: false, label: `Scan ${Math.ceil(pulseReadyIn(state) / SIM_HZ)}s` },
     comms: selectComms(content, state),
     heat: heatView(content, state),
-    alert: alertLine(state),
+    alert: alertLine(content, state),
+    expedition: expeditionLine(content, state),
     phase: stats.phase === null ? null : phaseButton(stats, state),
   };
 }
@@ -137,7 +145,7 @@ export function defenceLine(content: Content, def: EnemyDef): string {
 
 export type ContextAction =
   | { readonly kind: 'none' }
-  | { readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage' | 'attack' | 'cease' | 'jump' | 'salvage' | 'board' | 'abort-board' | 'deep-scan' | 'surrender' | 'recover'; readonly label: string; readonly enabled: boolean; readonly reason: string };
+  | { readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage' | 'attack' | 'cease' | 'jump' | 'salvage' | 'board' | 'abort-board' | 'deep-scan' | 'surrender' | 'recover' | 'lure'; readonly label: string; readonly enabled: boolean; readonly reason: string };
 
 export interface TargetView {
   readonly id: string;
@@ -248,8 +256,12 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
           ? { kind: 'attack', label: 'ATTACK', enabled: true, reason: `Not hostile: firing on it costs ${-(def.patrol?.provokedReputation ?? 0)} ${factionName(content, def.faction)} standing` }
           : { kind: 'attack', label: 'ATTACK', enabled: true, reason: inRange ? (reach ?? 'In range') : 'Auto-fires once in range' };
     let secondary: ContextAction | undefined;
+    const lure = def.creature ? lureAction(content, state) : null;
     if (wing) {
       // Wing ships are fought, never boarded or bought off.
+    } else if (lure !== null) {
+      // A creature is not boarded; a lure turns it away instead (masterplan 5.2 "optional fight or decoy").
+      secondary = { kind: 'lure', label: 'LURE', enabled: lure.enabled, reason: lure.reason };
     } else if (state.boarding !== null) {
       secondary = { kind: 'abort-board', label: 'ABORT', enabled: true, reason: `Boarding team aboard · ${Math.floor((state.boarding.ticks * 100) / LINK_TICKS)}%` };
     } else if (stats.boarding > 0) {
@@ -731,6 +743,8 @@ export interface ColonyBuildingView {
   readonly route: string | null;
   /** Why the order cannot change right now (the shuttle is out), or null. */
   readonly routeNote: string | null;
+  /** A shipyard: its queue, its plans with their exact bills, and the ships it could restore (M4-15b); null otherwise. */
+  readonly yard: YardView | null;
 }
 
 export interface RouteOption {
@@ -887,7 +901,7 @@ export function selectColony(content: Content, state: GameState, siteId?: string
   const buildings = colony.buildings.map((b): ColonyBuildingView => {
     const def = content.buildings.get(b.def)!;
     const recipes = [...content.recipes.values()].filter((r) => r.machine === def.machine).map((r) => ({ id: r.id, label: `${r.name}: ${bagText(content, r.inputs)} → ${bagText(content, r.outputs)} in ${r.seconds}s`, locked: licenceBlocker(state, r) }));
-    const base = { id: b.id, name: def.name, socket: b.socket, recipes, routes: [] as RouteOption[], route: null as string | null, routeNote: null as string | null };
+    const base = { id: b.id, name: def.name, socket: b.socket, recipes, routes: [] as RouteOption[], route: null as string | null, routeNote: null as string | null, yard: def.shipyard !== null ? yardView(content, state, colony, b) : null };
     if (def.machine === null) {
       const powered = power.powered.has(b.id);
       const unpowered = `Unpowered: needs ${-def.power} (colony: ${power.demand} asked, ${power.supply} supplied)`;
@@ -919,6 +933,11 @@ export function selectColony(content: Content, state: GameState, siteId?: string
         routes = routeOptions(content, colony, b);
         if (b.route !== null && b.route.phase !== 'home') routeNote = 'The shuttle is out: its order can change when it is home';
         route = b.route === null ? null : routeTitle(content, b.route.order);
+      } else if (def.shipyard !== null) {
+        const jobs = b.yard?.jobs ?? [];
+        const yard = base.yard!;
+        working = jobs.length === 0 || powered || yard.jobs[0]!.percent >= 100;
+        status = jobs.length === 0 ? `Idle: queue a hull (${def.shipyard.queue} jobs at most) · delivers to ${yard.station}` : `${yard.jobs[0]!.label} · ${yard.jobs[0]!.status}${jobs.length > 1 ? ` · ${jobs.length - 1} queued` : ''}`;
       } else status = def.power > 0 ? `Supplying ${def.power} power` : def.storage > 0 ? `+${def.storage} storage` : def.drones > 0 ? `${def.drones} drone cradles` : 'Standing by';
       return { ...base, isMachine: false, recipe: null, status, working, progressPercent: 0, routes, route, routeNote };
     }
@@ -1273,7 +1292,7 @@ function colonyAdvice(content: Content, state: GameState, colony: ColonyState, f
     if (def.machine !== null) continue;
     const target: AdviceTarget = { kind: 'building', id: b.id };
     const label = `Show ${def.name.toLowerCase()}`;
-    if (wantsPower(def, b) && !power.powered.has(b.id)) return powerAdvice(target, label);
+    if (wantsPower(def, b, content) && !power.powered.has(b.id)) return powerAdvice(target, label);
   }
   for (const b of colony.buildings) {
     const def = content.buildings.get(b.def)!;
@@ -1914,6 +1933,11 @@ function bossNote(state: GameState, def: EnemyDefLike, enemy: EnemyStateLike): s
   if (phase.shieldWall !== null) {
     if (wallUp(def, enemy, state.tick)) return `SHIELD WALL: hits feed its generator (ion best) · ${Math.floor((enemy.generator * 100) / (phase.shieldWall.strength * 1000))}%`;
     return `GENERATOR DOWN ${Math.ceil((enemy.generatorDownUntilTick - state.tick) / SIM_HZ)}s: its hull is open`;
+  }
+  if (phase.plates !== null) {
+    // Ice plates (the Comet Maw): kinetic and explosive fire cracks them; a sweeping band regrows them.
+    if (state.tick >= enemy.generatorDownUntilTick) return `ICE PLATES: kinetic and explosive fire cracks them (bands regrow them) · ${Math.floor((enemy.generator * 100) / (phase.plates.strength * 1000))}%`;
+    return `PLATES SHATTERED ${Math.ceil((enemy.generatorDownUntilTick - state.tick) / SIM_HZ)}s: its hull is open`;
   }
   const escorts = state.encounter.wing.filter((e) => e.group === `escort:${enemy.id}`).length;
   if (escorts > 0) return `${escorts} escort${escorts === 1 ? '' : 's'} out: they fly at you, it keeps its distance`;

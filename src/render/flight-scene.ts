@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { Game as GameController } from '../application/game.ts';
-import { alliesHere, scenarioMarkers, selectTarget } from '../application/selectors.ts';
+import { alliesHere, bandShapes, creatureFrame, escortsHere, scenarioMarkers, selectTarget } from '../application/selectors.ts';
 import { missionMarkers } from '../application/navigation.ts';
 import { visibleContacts } from '../domain/world.ts';
 import { FixedStepAccumulator } from '../domain/clock.ts';
@@ -121,6 +121,8 @@ export class FlightScene extends Phaser.Scene {
   private readonly hostileSprites = new Map<string, { sprite: Phaser.GameObjects.Image; flash: number; lastHull: number; kits: { sprite: Phaser.GameObjects.Image; ax: number; ay: number }[] }>();
   /** Allied freighters by id, and when each last took fire (frame count) for its shield ring. */
   private readonly allySprites = new Map<string, Phaser.GameObjects.Image>();
+  /** Hired escort ships (M4-15b), drawn where the expedition's formation puts them. */
+  private readonly escortSprites = new Map<string, Phaser.GameObjects.Image>();
   private readonly allyHitFrame = new Map<string, number>();
   private structureHitFrame = -100;
   private structureSprites = new Map<string, Phaser.GameObjects.Image>();
@@ -178,6 +180,7 @@ export class FlightScene extends Phaser.Scene {
     this.droneSprites.clear();
     this.hostileSprites.clear();
     this.allySprites.clear();
+    this.escortSprites.clear();
     this.allyHitFrame.clear();
     this.structureSprites.clear();
     this.bursts = [];
@@ -384,6 +387,13 @@ export class FlightScene extends Phaser.Scene {
       }
       const eh = quantizeHeading(enemy.heading);
       entry.sprite.setPosition(Math.round(enemy.x), Math.round(enemy.y)).setRotation(eh);
+      // A creature shows its telegraph (jaw open) or its damage (plates cracked) when that art exists, else its base sprite.
+      const def = game.content.enemies.get(enemy.def)!;
+      if (def.creature) {
+        const state = creatureFrame(game.content, game.state, enemy);
+        const frame = state === 'base' || !this.deps.registry.sprites[`${def.sprite}.${state}`] ? def.sprite : `${def.sprite}.${state}`;
+        if (entry.sprite.frame.name !== frame) entry.sprite.setFrame(frame);
+      }
       for (const k of entry.kits) {
         const off = rotateAnchor(k.ax, k.ay, eh);
         k.sprite.setPosition(Math.round(enemy.x + off.x), Math.round(enemy.y + off.y)).setRotation(eh);
@@ -403,6 +413,107 @@ export class FlightScene extends Phaser.Scene {
       entry.sprite.destroy();
       for (const k of entry.kits) k.sprite.destroy();
       this.hostileSprites.delete(id);
+    }
+  }
+
+  /** Hired escort ships in formation. Never tinted; hurt ones are marked in the overlay. */
+  private syncEscorts(): void {
+    const { game } = this.deps;
+    const alive = new Set<string>();
+    for (const e of escortsHere(game.content, game.state)) {
+      alive.add(e.id);
+      let sprite = this.escortSprites.get(e.id);
+      if (!sprite) {
+        const meta = this.deps.registry.sprites[e.sprite];
+        if (!meta) continue;
+        sprite = this.add.image(0, 0, 'sprites', e.sprite).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]);
+        this.escortSprites.set(e.id, sprite);
+        this.children.bringToTop(this.ship);
+        this.children.bringToTop(this.overlay);
+      }
+      sprite.setPosition(Math.round(e.x), Math.round(e.y)).setRotation(quantizeHeading(e.heading));
+    }
+    for (const [id, sprite] of this.escortSprites) {
+      if (alive.has(id)) continue;
+      sprite.destroy();
+      this.escortSprites.delete(id);
+    }
+  }
+
+  /**
+   * Moving hazard bands (M4-15b): while incoming, a dashed entry line with chevrons pointing the way it will sweep;
+   * while sweeping, the strip itself (palette ice or debris, a flecked fill and a hard leading edge) in pieces with
+   * the safe lanes left open; the lanes' edges are dotted while a band is incoming or sweeping. Reduce motion keeps
+   * the flecks and chevrons still (the band still moves: that is the game).
+   */
+  private drawBands(g: Phaser.GameObjects.Graphics): void {
+    const { game } = this.deps;
+    const still = this.deps.reducedMotion();
+    for (const band of bandShapes(game.content, game.state)) {
+      if (band.phase === 'idle') continue;
+      const ice = band.kind === 'ice';
+      const edge = ice ? 0xa9d6e0 : 0x927862;
+      const fill = ice ? 0x6ba3b8 : 0x6a5650;
+      // Lanes: dotted corridors (shape, not colour: a lane is two parallel dotted lines).
+      for (const lane of band.lanes) {
+        for (const side of [lane.a, lane.b]) this.dottedLine(g, side[0].x, side[0].y, side[1].x, side[1].y, 0x74c5b3, 0.7, 14);
+      }
+      if (band.phase === 'incoming') {
+        const blink = still || this.frameCount % 30 < 18;
+        for (const p of band.pieces) {
+          if (blink) this.dottedLine(g, p[0]!.x, p[0]!.y, p[3]!.x, p[3]!.y, 0xef8269, 0.9, 8);
+          // Chevrons along the entry line, pointing along the sweep.
+          const len = Math.hypot(p[3]!.x - p[0]!.x, p[3]!.y - p[0]!.y);
+          const steps = Math.floor(len / 120);
+          const shift = still ? 0 : ((this.frameCount % 40) / 40) * 30;
+          for (let i = 1; i < steps; i++) {
+            const t = i / steps;
+            const cx = p[0]!.x + (p[3]!.x - p[0]!.x) * t + band.dx * (20 + shift);
+            const cy = p[0]!.y + (p[3]!.y - p[0]!.y) * t + band.dy * (20 + shift);
+            const nx = -band.dy;
+            const ny = band.dx;
+            g.lineStyle(2, 0xef8269, 0.8);
+            g.lineBetween(cx - nx * 10 - band.dx * 8, cy - ny * 10 - band.dy * 8, cx, cy);
+            g.lineBetween(cx + nx * 10 - band.dx * 8, cy + ny * 10 - band.dy * 8, cx, cy);
+          }
+        }
+        continue;
+      }
+      for (const p of band.pieces) {
+        g.fillStyle(fill, 0.45).fillPoints(p.map((q) => new Phaser.Geom.Point(q.x, q.y)), true);
+        // Hatching along its length: a texture, so the strip reads on any sky (shape, not colour alone).
+        const depth = Math.hypot(p[1]!.x - p[0]!.x, p[1]!.y - p[0]!.y);
+        for (let d = 10; d < depth; d += 18) {
+          const k = d / depth;
+          g.lineStyle(1, edge, 0.35).lineBetween(p[0]!.x + (p[1]!.x - p[0]!.x) * k, p[0]!.y + (p[1]!.y - p[0]!.y) * k, p[3]!.x + (p[2]!.x - p[3]!.x) * k, p[3]!.y + (p[2]!.y - p[3]!.y) * k);
+        }
+        // The leading edge, hard and bright; the trailing edge dim.
+        g.lineStyle(2, edge, 0.9).lineBetween(p[1]!.x, p[1]!.y, p[2]!.x, p[2]!.y);
+        g.lineStyle(1, edge, 0.4).lineBetween(p[0]!.x, p[0]!.y, p[3]!.x, p[3]!.y);
+        // Flecks of ice or grit inside the strip (a fixed pattern that drifts unless Reduce motion is on).
+        const across = Math.hypot(p[3]!.x - p[0]!.x, p[3]!.y - p[0]!.y);
+        const deep = Math.hypot(p[1]!.x - p[0]!.x, p[1]!.y - p[0]!.y);
+        const n = Math.min(120, Math.floor((across * deep) / 2400));
+        for (let i = 0; i < n; i++) {
+          const a = ((i * 0.618034) % 1 + (still ? 0 : (this.frameCount * 0.002 * ((i % 3) + 1)) % 1)) % 1;
+          const b = (i * 0.414214) % 1;
+          const x = p[0]!.x + (p[3]!.x - p[0]!.x) * a + (p[1]!.x - p[0]!.x) * b;
+          const y = p[0]!.y + (p[3]!.y - p[0]!.y) * a + (p[1]!.y - p[0]!.y) * b;
+          g.fillStyle(i % 5 === 0 ? 0xe6f8fa : edge, 0.9).fillRect(Math.round(x), Math.round(y), i % 7 === 0 ? 2 : 1, i % 7 === 0 ? 2 : 1);
+        }
+      }
+    }
+  }
+
+  private dottedLine(g: Phaser.GameObjects.Graphics, x0: number, y0: number, x1: number, y1: number, colour: number, alpha: number, gap: number): void {
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    const view = this.cameras.main;
+    g.fillStyle(colour, alpha);
+    for (let d = 0; d < len; d += gap) {
+      const x = x0 + ((x1 - x0) * d) / len;
+      const y = y0 + ((y1 - y0) * d) / len;
+      if (x < view.scrollX - 10 || x > view.scrollX + view.width + 10 || y < view.scrollY - 10 || y > view.scrollY + view.height + 10) continue;
+      g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 2, 2);
     }
   }
 
@@ -923,6 +1034,7 @@ export class FlightScene extends Phaser.Scene {
     this.syncDrones();
     this.syncHostiles();
     this.syncAllies();
+    this.syncEscorts();
     this.drawOverlay(sx, sy, heading, delta);
     this.deps.onFrame();
     const i = this.timing.n++ % 900;
@@ -963,7 +1075,7 @@ export class FlightScene extends Phaser.Scene {
           const status = machineStatus(game.content, colony, b, power);
           lamp = status === 'running' ? 'ok' : status === 'no-recipe' ? 'none' : 'stuck';
         } else if (def.fuel !== null) lamp = power.lit.has(b.id) ? 'ok' : power.demand > 0 ? 'stuck' : 'none';
-        else if (def.turret !== null || def.shield !== null || def.trade !== null) lamp = !wantsPower(def, b) ? 'none' : power.powered.has(b.id) ? 'ok' : 'stuck';
+        else if (def.turret !== null || def.shield !== null || def.trade !== null || def.shipyard !== null) lamp = !wantsPower(def, b, game.content) ? 'none' : power.powered.has(b.id) ? 'ok' : 'stuck';
         if (lamp === 'ok') g.fillStyle(0x74c5b3, 1).fillRect(lx, ly, 2, 2);
         else if (lamp === 'stuck' && this.frameCount % 60 < 30) g.fillStyle(0xef8269, 1).fillRect(lx, ly, 2, 2);
       }
@@ -1023,6 +1135,8 @@ export class FlightScene extends Phaser.Scene {
         if ((this.frameCount + i * 7) % 12 < 8) g.fillStyle(i % 2 ? 0xffd6a8 : 0xef8269, 1).fillRect(Math.round(hx + Math.cos(a) * hz.radius * r), Math.round(hy + Math.sin(a) * hz.radius * r), 1, 1);
       }
     }
+
+    this.drawBands(g);
 
     // Armed encounters waiting here: a slow dashed ring marks the post (entering it starts the fight; leaving it ends a retreat).
     if (state.encounter.enemy?.encounter == null) {

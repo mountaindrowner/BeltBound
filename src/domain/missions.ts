@@ -9,6 +9,8 @@ import { cargoUsed, MAX_CREDITS, type ColonyState, type GameEvent, type GameStat
 import { shipStats } from './stats.ts';
 import { SIM_HZ } from './clock.ts';
 import { armDefence, armRun, reformConvoy, scenarioFlag, startConvoy, stopConvoy, stopDefence, stopRun } from './scenarios.ts';
+import { completeExpedition, expeditionOf, offerExpedition, stopExpedition } from './expeditions.ts';
+import { grantVoucher } from './shipyard.ts';
 
 /**
  * Missions (masterplan §12.4): a mission is a sequence of stages, each a set
@@ -181,6 +183,18 @@ export function applyEffects(content: Content, state: GameState, effects: readon
       case 'evasion':
         s = effect.action === 'arm' ? armRun(s, effect.run, events) : stopRun(s, effect.run, events);
         break;
+      case 'expedition':
+        s = effect.action === 'offer' ? offerExpedition(content, s, effect.expedition, events) : effect.action === 'complete' ? completeExpedition(s, effect.expedition, events) : stopExpedition(s, effect.expedition, events);
+        break;
+      case 'voucher':
+        s = grantVoucher(s, { id: effect.id, hull: effect.hull, hullClass: effect.hullClass, partsPermille: effect.partsPermille, assemblyPermille: effect.assemblyPermille, text: effect.text }, events);
+        break;
+      case 'blueprint':
+        if (!s.flags[`blueprint.${effect.plan}`]) {
+          s = { ...s, flags: { ...s.flags, [`blueprint.${effect.plan}`]: true } };
+          events.push({ type: 'BlueprintLearned', plan: effect.plan });
+        }
+        break;
     }
   }
   return s;
@@ -309,6 +323,27 @@ function liveStatus(content: Content, state: GameState, objective: ObjectiveDef,
       return { done: state.flags[scenarioFlag(objective.outcome, objective.defence)] === true, have: null, need: null };
     case 'evade':
       return { done: state.flags[scenarioFlag(objective.outcome, objective.run)] === true, have: null, need: null };
+    case 'expedition': {
+      const e = expeditionOf(state, objective.expedition);
+      return { done: objective.status === 'complete' ? e?.status === 'complete' : e !== null && e.launchedTick !== null, have: null, need: null };
+    }
+    case 'haul': {
+      // Read live from the expedition's books, never from the stage: deliveries made before this stage still count.
+      const e = expeditionOf(state, objective.expedition);
+      const haul = e?.haul ?? { units: 0, value: 0, checkpoint: 0 };
+      if (objective.checkpoint !== null) return tally(haul.checkpoint, objective.checkpoint);
+      const byUnits = objective.units !== null && haul.units >= objective.units;
+      const byValue = objective.value !== null && haul.value >= objective.value;
+      // Progress shows the measure that is further along (units when only units count).
+      const unitShare = objective.units === null ? -1 : haul.units / objective.units;
+      const valueShare = objective.value === null ? -1 : haul.value / objective.value;
+      const shown = unitShare >= valueShare ? { have: haul.units, need: objective.units! } : { have: haul.value, need: objective.value! };
+      return { done: byUnits || byValue, have: Math.min(shown.have, shown.need), need: shown.need };
+    }
+    case 'escort':
+      return { done: state.flags[`escort.${objective.outcome}.${objective.expedition}`] === true, have: null, need: null };
+    case 'manufacture':
+      return tally(counted, objective.count);
   }
 }
 
@@ -350,6 +385,9 @@ function countOf(content: Content, objective: ObjectiveDef, event: GameEvent): n
       return event.type === 'BatchFinished' && atSite(objective.site, event.site) ? (content.recipes.get(event.recipe)?.outputs[objective.resource] ?? 0) : 0;
     case 'destroy':
       return event.type === 'EnemyDestroyed' || event.type === 'ShipCaptured' || event.type === 'EnemySurrendered' ? 1 : 0;
+    case 'manufacture':
+      if (event.type !== 'HullManufactured' || (objective.via !== null && event.kind !== objective.via) || (objective.hull !== null && event.hull !== objective.hull)) return 0;
+      return objective.hullClass === null || content.hulls.get(event.hull)?.class === objective.hullClass ? 1 : 0;
     case 'delivery':
       if (objective.by === 'drone' && event.type === 'DroneSold') return atSite(objective.site, event.site) ? 1 : 0;
       if (objective.by === 'fleet' && event.type === 'FleetSold') return objective.site === null || event.site === objective.site ? 1 : 0;

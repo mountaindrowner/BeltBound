@@ -154,7 +154,7 @@ export function buildArt(): ArtBuild {
   const palette = Palette.load(join(ART_ROOT, 'style/palette.json'));
 
   const recipes = new Map<string, SpriteRecipe>();
-  for (const dir of ['hulls', 'kits', 'fx', 'stations', 'buildings', 'drones']) {
+  for (const dir of ['hulls', 'kits', 'fx', 'stations', 'buildings', 'drones', 'creatures']) {
     for (const file of listJson(join(ART_ROOT, 'recipes', dir))) {
       const parsed = spriteRecipeSchema.safeParse(readJson(file));
       if (!parsed.success) {
@@ -163,7 +163,7 @@ export function buildArt(): ArtBuild {
       }
       const recipe = parsed.data;
       if (recipes.has(recipe.id)) errors.push(`duplicate recipe id ${recipe.id}`);
-      const expectedKind = dir === 'hulls' ? 'hull' : dir === 'kits' ? 'kit' : dir === 'stations' ? 'station' : dir === 'buildings' ? 'building' : dir === 'drones' ? 'drone' : 'fx';
+      const expectedKind = dir === 'hulls' ? 'hull' : dir === 'kits' ? 'kit' : dir === 'stations' ? 'station' : dir === 'buildings' ? 'building' : dir === 'drones' ? 'drone' : dir === 'creatures' ? 'creature' : 'fx';
       if (recipe.kind !== expectedKind) errors.push(`${recipe.id}: kind ${recipe.kind} does not belong in recipes/${dir}`);
       errors.push(...validateRecipe(recipe, palette));
       recipes.set(recipe.id, recipe);

@@ -185,7 +185,7 @@ export class Hud {
     this.brake.classList.toggle('active', braking);
 
     const action = target?.action;
-    const key = JSON.stringify([view.shipName, view.credits, view.hull, view.shield, view.cargoUsed, view.cargoCapacity, view.objective, target?.id, target?.detail, target?.defence, target?.distance, action, target?.secondary, target?.tertiary, target?.boss, view.scan, view.comms, view.heat, view.alert, view.phase]);
+    const key = JSON.stringify([view.shipName, view.credits, view.hull, view.shield, view.cargoUsed, view.cargoCapacity, view.objective, target?.id, target?.detail, target?.defence, target?.distance, action, target?.secondary, target?.tertiary, target?.boss, view.scan, view.comms, view.heat, view.alert, view.phase, view.expedition]);
     if (key === this.cache) {
       this.placeCard(targetOnScreen);
       return;
@@ -229,7 +229,14 @@ export class Hud {
     this.hullbar.textContent = `${view.shipName}: hull ${view.hull}/${view.hullMax}${low ? ' LOW' : ''} · shield ${view.shield}/${view.shieldMax}`;
     this.hullbar.classList.toggle('low', low);
     document.body.dataset['hull'] = String(view.hull);
-    this.objective.textContent = withControlSide(view.objective, this.mirrored);
+    // A launched expedition's books ride under the objective as their own line (M4-15b).
+    if (view.expedition === null) this.objective.textContent = withControlSide(view.objective, this.mirrored);
+    else {
+      const line = document.createElement('span');
+      line.className = 'expedition-line';
+      line.textContent = view.expedition;
+      this.objective.replaceChildren(...(view.objective ? [document.createTextNode(withControlSide(view.objective, this.mirrored)), document.createElement('br')] : []), line);
+    }
     document.body.dataset['cargo'] = String(view.cargoUsed);
     document.body.dataset['credits'] = String(view.credits);
 

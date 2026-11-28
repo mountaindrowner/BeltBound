@@ -1,5 +1,5 @@
 import { audioManifest } from '../audio/manifest.ts';
-import { bossCharging, cueForEvent, jumpCue, loopLevels, MIN_GAP_MS, nextMood, playerFires, systemCues, TELEGRAPH_CUE, wantedMood, type Mood } from '../audio/routing.ts';
+import { bossCharging, cueForEventIn, jumpCue, loopLevels, MIN_GAP_MS, nextMood, playerFires, systemCues, telegraphCue, wantedMood, type Mood } from '../audio/routing.ts';
 import type { Content } from '../domain/content-types.ts';
 import type { GameEvent, GameState } from '../domain/state.ts';
 import { phaseActive, subsystemDown } from '../domain/systems.ts';
@@ -45,7 +45,7 @@ export class AudioDirector {
         this.lastHitTick = state.tick;
         this.cue('combat.enemy-fire');
       }
-      const id = cueForEvent(e);
+      const id = cueForEventIn(this.content, state, e);
       if (id) this.cue(id);
     }
   }
@@ -71,7 +71,7 @@ export class AudioDirector {
     const t = this.now();
     // A boss's charge is a telegraph: the warning plays as each charge starts.
     const charging = !paused && bossCharging(this.content, state);
-    if (charging && !this.wasCharging) this.cue(TELEGRAPH_CUE);
+    if (charging && !this.wasCharging) this.cue(telegraphCue(this.content, state));
     this.wasCharging = charging;
     const systemsNow = { down: (['engines', 'weapons', 'shields'] as const).filter((w) => subsystemDown(state.systems.subsystems, w, state.tick)).length, phase: phaseActive(state) };
     for (const id of paused ? [] : systemCues(this.systemsBefore, systemsNow)) this.cue(id);

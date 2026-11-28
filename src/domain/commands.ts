@@ -1,5 +1,5 @@
 import { acceptSurrender, boardingBlocker, boardingBlockerText, contest, MAX_SHIPS, surrenderBlocker, surrenderBlockerText } from './boarding.ts';
-import { parkHull } from './encounters.ts';
+import { parkHull, standDown } from './encounters.ts';
 import { notePrices, restrictedBlocker, tradeBuyQuote, tradeSellQuote } from './trade.ts';
 import { ABANDON_REPUTATION, completionBlocker, dockedBoardStation, markBoardLeft, MAX_ACCEPTED, refreshBoardOnDock, turnOver } from './contracts.ts';
 import { assignBlocker, captainFee, hasCaptain } from './fleet.ts';
@@ -18,6 +18,9 @@ import { addHeat, phaseBlocker } from './systems.ts';
 import { hostileById, withdrawWing } from './hostiles.ts';
 import { convoyOfAlly } from './scenarios.ts';
 import { advanceTutorial, firstReplayStep, isLearned, lastTutorialStep, replayBlocker } from './tutorial.ts';
+import { dismissBlocker, dismissEscort, hireBlocker, hireEscort, launchBlocker, launchExpedition, noteExpeditionEvents } from './expeditions.ts';
+import { buildQuote, cancelJob, inYard, queueJob, restoreQuote } from './shipyard.ts';
+import { lureBlocker, lureOf } from './lure.ts';
 
 export type Command =
   | { readonly id: string; readonly type: 'SelectTarget'; readonly target: string | null }
@@ -75,7 +78,21 @@ export type Command =
   /** Tow a vacant wreck home whole (masterplan 3.2 "recover a vacant equivalent wreck without violence"). */
   | { readonly id: string; readonly type: 'RecoverWreck'; readonly landmark: string }
   /** Trigger the fitted phase screen (masterplan defence "temporary evasion"): incoming fire misses for a few seconds. */
-  | { readonly id: string; readonly type: 'ActivatePhase' };
+  | { readonly id: string; readonly type: 'ActivatePhase' }
+  /** Start an offered expedition's clock (docked where it launches, every required manifest line ticked). */
+  | { readonly id: string; readonly type: 'LaunchExpedition'; readonly expedition: string }
+  /** Hire an expedition's escort wing: its escrow leaves your credits now and is paid out on arrival. */
+  | { readonly id: string; readonly type: 'HireEscort'; readonly expedition: string; readonly offer: string }
+  /** Release the escort while docked: every credit still in escrow comes back. */
+  | { readonly id: string; readonly type: 'DismissEscort'; readonly expedition: string }
+  /** Release a lure (cargo the creature wants) near a scripted creature: it follows the scent off (masterplan 5.2 decoy). */
+  | { readonly id: string; readonly type: 'ReleaseLure'; readonly encounter: string }
+  /** Queue a hull build from a plan at a shipyard of the colony in reach. */
+  | { readonly id: string; readonly type: 'QueueHull'; readonly building: string; readonly plan: string }
+  /** Queue the restoration of a damaged parked ship at a shipyard of the colony in reach. */
+  | { readonly id: string; readonly type: 'QueueRestore'; readonly building: string; readonly ship: string }
+  /** Cancel a shipyard job: its materials, fee and voucher come back. */
+  | { readonly id: string; readonly type: 'CancelYardJob'; readonly building: string; readonly job: string };
 
 export interface Outcome {
   readonly state: GameState;
@@ -150,7 +167,8 @@ export function applyCommand(content: Content, state: GameState, command: Comman
     revision: state.revision + 1,
     processedCommands: [...state.processedCommands, command.id].slice(-PROCESSED_LIMIT),
   };
-  const withMissions = stepMissions(content, committed, events);
+  const withExpeditions = noteExpeditionEvents(content, committed, events);
+  const withMissions = stepMissions(content, withExpeditions, events);
   const withTutorial = advanceTutorial(content, withMissions, events);
   return ok({ state: withTutorial, events, duplicate: false });
 }
@@ -415,7 +433,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         ...colony,
         grants,
         storage: addUnits(colony.storage, cost.materials, -1),
-        buildings: [...colony.buildings, { id, def: def.id, socket: command.socket, recipe: null, reserved: null, progress: 0, route: null }],
+        buildings: [...colony.buildings, { id, def: def.id, socket: command.socket, recipe: null, reserved: null, progress: 0, route: null, yard: def.shipyard === null ? null : { jobs: [] } }],
         nextBuilding: colony.nextBuilding + 1,
       });
       return done(next, { type: 'Built', site: colony.site, building: id, def: def.id, socket: command.socket });
@@ -462,6 +480,70 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const route = order === null ? null : { order: { kind: order.kind, resource: order.resource, station: order.station, keep: order.keep }, phase: 'home' as const, ticks: 0, cargo: {} };
       const buildings = colony.buildings.map((b) => (b.id === building.id ? { ...b, route } : b));
       return done(withColony(state, { ...colony, buildings }), { type: 'RouteSet', site: colony.site, building: building.id, order: route?.order ?? null });
+    }
+
+    case 'LaunchExpedition': {
+      if (typeof command.expedition !== 'string') return fail('bad-command', 'which expedition?');
+      const blocked = launchBlocker(content, state, command.expedition);
+      if (blocked !== null) return fail('cannot-launch', blocked);
+      const events: GameEvent[] = [];
+      return done(launchExpedition(state, command.expedition, events), ...events);
+    }
+
+    case 'HireEscort': {
+      if (typeof command.expedition !== 'string' || typeof command.offer !== 'string') return fail('bad-command', 'which escort?');
+      const blocked = hireBlocker(content, state, command.expedition, command.offer);
+      if (blocked !== null) return fail('cannot-hire', blocked);
+      const events: GameEvent[] = [];
+      return done(hireEscort(content, state, command.expedition, command.offer, events), ...events);
+    }
+
+    case 'DismissEscort': {
+      if (typeof command.expedition !== 'string') return fail('bad-command', 'which escort?');
+      const blocked = dismissBlocker(state, command.expedition);
+      if (blocked !== null) return fail('cannot-dismiss', blocked);
+      const events: GameEvent[] = [];
+      return done(dismissEscort(state, command.expedition, events), ...events);
+    }
+
+    case 'ReleaseLure': {
+      if (typeof command.encounter !== 'string') return fail('bad-command', 'which creature?');
+      const blocked = lureBlocker(content, state, command.encounter);
+      if (blocked !== null) return fail('cannot-lure', blocked.text);
+      const lure = lureOf(content, state, command.encounter)!;
+      const events: GameEvent[] = [{ type: 'LureReleased', encounter: command.encounter, resource: lure.resource, units: lure.units }];
+      const fed = { ...state, cargo: addUnits(state.cargo, { [lure.resource]: lure.units }, -1) };
+      return done(standDown(fed, command.encounter, events, 'decoyed'), ...events);
+    }
+
+    case 'QueueHull':
+    case 'QueueRestore': {
+      if (state.colonies.length === 0) return fail('no-colony', 'claim a rock first');
+      const reach = colonyInReach(content, state);
+      if (!reach) return fail('out-of-range', 'fly to your rock to give the yard orders');
+      if (typeof command.building !== 'string') return fail('bad-command', 'which yard?');
+      const colony = reach.colony;
+      const isBuild = command.type === 'QueueHull';
+      if (isBuild ? typeof command.plan !== 'string' : typeof command.ship !== 'string') return fail('bad-command', 'what should the yard work on?');
+      const quote = isBuild ? buildQuote(content, state, colony, command.building, command.plan) : restoreQuote(content, state, colony, command.building, command.ship);
+      if (quote === null) return fail(isBuild ? 'unknown-plan' : 'unknown-ship', isBuild ? 'no such build plan' : 'no such parked ship');
+      if (quote.blocker !== null) return fail('yard-blocked', quote.blocker);
+      const reserved = Object.fromEntries(quote.lines.map((l) => [l.resource, l.need]));
+      const hull = isBuild ? content.shipyard.plans.get(command.plan)!.hull : state.hangar.find((sh) => sh.id === command.ship)!.hullId;
+      const events: GameEvent[] = [];
+      const next = queueJob(content, state, colony, command.building, { kind: isBuild ? 'build' : 'restore', plan: isBuild ? command.plan : null, hull, ship: isBuild ? null : command.ship, reserved, credits: quote.credits, voucher: quote.voucher }, events);
+      return done(next, ...events);
+    }
+
+    case 'CancelYardJob': {
+      if (state.colonies.length === 0) return fail('no-colony', 'claim a rock first');
+      const reach = colonyInReach(content, state);
+      if (!reach) return fail('out-of-range', 'fly to your rock to give the yard orders');
+      const building = reach.colony.buildings.find((b) => b.id === command.building);
+      const job = building?.yard?.jobs.find((j) => j.id === command.job);
+      if (!building || !job) return fail('unknown-job', 'no such shipyard job');
+      const events: GameEvent[] = [];
+      return done(cancelJob(state, reach.colony, building, job, events), ...events);
     }
 
     case 'ActivatePhase': {
@@ -560,6 +642,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (!target) return fail('unknown-ship', 'you do not have that ship here');
       if (target.station !== station.id) return fail('elsewhere', 'that ship is parked at another station');
       if (target.job !== null) return fail('on-a-job', `the ${target.name} is out on a job: recall it first`);
+      if (inYard(state, target.id)) return fail('in-yard', `the ${target.name} is in the shipyard`);
       const targetStats = evaluateFit(content, target.hullId, Object.values(target.fit).map((i) => state.modules[i]!));
       if (cargoUsed(state.cargo) > targetStats.cargoCapacity) return fail('cargo-over-capacity', `sell cargo first: the ${target.name} holds ${targetStats.cargoCapacity}`);
       const parked = { id: state.activeShipId, hullId: state.hullId, name: state.shipName, fit: state.fit, fitVersion: state.fitVersion, hull: state.combat.hull, station: station.id, job: null };
@@ -584,6 +667,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (!ship) return fail('unknown-ship', 'you can only sell a ship parked in a hangar');
       if (ship.station !== station.id) return fail('elsewhere', 'that ship is parked at another station');
       if (ship.job !== null) return fail('on-a-job', `the ${ship.name} is out on a job: recall it first`);
+      if (inYard(state, ship.id)) return fail('in-yard', `the ${ship.name} is in the shipyard: cancel the job first`);
       const credits = brokerOffer(content, station.brokerPercent, ship.hullId, ship.hull);
       if (state.credits + credits > MAX_CREDITS) return fail('credit-cap', 'credit balance limit reached');
       // Its modules come off first and go to your locker; the broker buys the bare hull.
@@ -681,6 +765,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
     case 'AssignJob': {
       const ship = state.hangar.find((sh) => sh.id === command.ship);
       if (!ship) return fail('unknown-ship', 'only parked ships take jobs');
+      if (inYard(state, ship.id)) return fail('in-yard', `the ${ship.name} is in the shipyard`);
       const order = command.order;
       if (!order || (order.kind !== 'mine' && order.kind !== 'haul' && order.kind !== 'trade') || typeof order.resource !== 'string' || (order.kind === 'mine' && typeof order.sector !== 'string') || (order.kind === 'haul' && typeof order.site !== 'string') || (order.kind === 'trade' && typeof order.to !== 'string')) return fail('bad-order', 'that is not a job');
       const blocker = assignBlocker(content, state, ship, order);

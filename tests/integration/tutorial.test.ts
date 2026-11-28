@@ -356,13 +356,13 @@ describe('just-in-time lessons', () => {
     expect(learnedBy(second.events)).toContain('lesson.second-claim');
     // A trade dock (granted here, as 4.2's kit is) is offered until it has a route.
     const colony = s.colonies[0]!;
-    const withDock = { ...s, colonies: [{ ...colony, buildings: [{ id: 'building.instance.9', def: 'building.logistics.trade-dock', socket: 3, recipe: null, reserved: null, progress: 0, route: null }] }] };
+    const withDock = { ...s, colonies: [{ ...colony, buildings: [{ id: 'building.instance.9', def: 'building.logistics.trade-dock', socket: 3, recipe: null, reserved: null, progress: 0, route: null, yard: null }] }] };
     expect(due(withDock)).toContain('lesson.trade-dock');
     const routed = { ...withDock, colonies: [{ ...withDock.colonies[0]!, buildings: [{ ...withDock.colonies[0]!.buildings[0]!, route: { order: { kind: 'sell' as const, resource: 'resource.ferrite-plates', station: dock.id, keep: 0 }, phase: 'home' as const, ticks: 0, cargo: {} } }] }] };
     expect(lessonCondition(content, routed, 'route-set')).toBe(true);
     expect(due(routed)).not.toContain('lesson.trade-dock');
     // A fusion reactor: learned by acknowledging (fuel is a fact to know, not an action).
-    const fusion = { ...s, colonies: [{ ...colony, buildings: [{ id: 'building.instance.9', def: 'building.power.fusion-reactor', socket: 3, recipe: null, reserved: null, progress: 0, route: null }] }] };
+    const fusion = { ...s, colonies: [{ ...colony, buildings: [{ id: 'building.instance.9', def: 'building.power.fusion-reactor', socket: 3, recipe: null, reserved: null, progress: 0, route: null, yard: null }] }] };
     expect(due(fusion)).toContain('lesson.fusion');
     expect(due(must(content, fusion, { type: 'DismissLesson', lesson: 'lesson.fusion' }))).not.toContain('lesson.fusion');
   });
@@ -474,7 +474,7 @@ describe('saves (schema 14)', () => {
     const d = decodeSave(fixture('save-v13-chapter1-done-at-the-rock.json'), content);
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
-    expect(s.schemaVersion).toBe(17);
+    expect(s.schemaVersion).toBe(18);
     expect(s.tutorial).toMatchObject({ step: content.tutorialSteps.length - 1, skipped: false, replay: null });
     // A colony with a solar array and a refinery at work, a raider fought, calls answered, a jump not yet made.
     expect(s.tutorial.lessons).toEqual(expect.arrayContaining(['lesson.claim', 'lesson.manage', 'lesson.build', 'lesson.recipe', 'lesson.unload', 'lesson.raider', 'lesson.comms']));

@@ -14,6 +14,14 @@
     {"id": "resource.nickel-ore", "name": "Nickel ore", "referencePrice": 32, "hardnessPermille": 800, "protected": false, "kind": "raw", "asteroidSprite": "asteroid.nickel"},
     {"id": "resource.volatile-ice", "name": "Volatile ice", "referencePrice": 38, "hardnessPermille": 1000, "protected": false, "kind": "raw", "asteroidSprite": "asteroid.volatile"},
     {"id": "resource.xenon-gas", "name": "Xenon gas", "referencePrice": 55, "hardnessPermille": 700, "protected": false, "kind": "raw", "asteroidSprite": "asteroid.xenon"},
-    {"id": "resource.alloy-plates", "name": "Alloy plates", "referencePrice": 55, "hardnessPermille": 1000, "protected": false, "kind": "processed", "asteroidSprite": "asteroid.ferrite"}
+    {"id": "resource.alloy-plates", "name": "Alloy plates", "referencePrice": 55, "hardnessPermille": 1000, "protected": false, "kind": "processed", "asteroidSprite": "asteroid.ferrite"},
+    {"id": "resource.comet-specimen", "name": "Comet specimen", "referencePrice": 220, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ice", "kind": "raw"},
+    {"id": "resource.copper-wire", "name": "Copper wire", "referencePrice": 23, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ferrite", "kind": "processed"},
+    {"id": "resource.carbon-composite", "name": "Carbon composite", "referencePrice": 58, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.carbon", "kind": "processed"},
+    {"id": "resource.optical-lattice", "name": "Optical lattice", "referencePrice": 65, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.quartz", "kind": "processed"},
+    {"id": "resource.circuit", "name": "Circuit", "referencePrice": 47, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.silicate", "kind": "processed"},
+    {"id": "resource.power-core", "name": "Power core", "referencePrice": 290, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ferrite", "kind": "processed"},
+    {"id": "resource.drone-chassis", "name": "Drone chassis", "referencePrice": 220, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ferrite", "kind": "processed"},
+    {"id": "resource.shield-coil", "name": "Shield coil", "referencePrice": 260, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ice", "kind": "processed"}
   ]
 }

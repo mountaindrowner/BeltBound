@@ -99,7 +99,7 @@ describe('bottleneck advice', () => {
     expect(applyCommand(content, poor, cmd({ type: 'Build', def: SOLAR, socket: 1 }))).toMatchObject({ ok: false, code: 'insufficient-credits' });
 
     // Every socket taken: no socket to offer.
-    const others = site.sockets.slice(1).map((_, i) => ({ id: `building.instance.x${i}`, def: DEPOT, socket: i + 1, recipe: null, reserved: null, progress: 0, route: null }));
+    const others = site.sockets.slice(1).map((_, i) => ({ id: `building.instance.x${i}`, def: DEPOT, socket: i + 1, recipe: null, reserved: null, progress: 0, route: null, yard: null }));
     const packed: GameState = { ...s, colonies: [{ ...s.colonies[0]!, buildings: [...s.colonies[0]!.buildings, ...others] }] };
     const kv = view(packed);
     expect(kv.advice!.code).toBe('power-deficit');

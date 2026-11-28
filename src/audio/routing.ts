@@ -18,7 +18,8 @@ import { hostileById, hostiles } from '../domain/hostiles.ts';
  */
 export function cueForEvent(e: GameEvent): string | null {
   switch (e.type) {
-    case 'OreExtracted': return 'mining.pickup';
+    // A xenon pocket captured has its own sound (M5-ART-03 batch); every other ore the pickup.
+    case 'OreExtracted': return e.resource === 'resource.xenon-gas' ? 'mining.xenon' : 'mining.pickup';
     case 'MiningStarted': return null; // the mining loop starts instead
     case 'MiningStopped': return e.reason === 'cargo-full' ? 'mining.full' : null;
     case 'Docked': return 'ship.dock';
@@ -41,7 +42,8 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'Built': return 'industry.built';
     case 'RecipeSet': return 'ui.select';
     case 'Transferred': return 'ui.confirm';
-    case 'BatchFinished': return 'industry.batch';
+    // An assembler step (circuits, lattice, cores, chassis, coils) sounds like the assembler; other machines the batch.
+    case 'BatchFinished': return ASSEMBLER_RECIPES.has(e.recipe) ? 'industry.assembler' : 'industry.batch';
     case 'DroneBought': return 'ui.confirm';
     case 'DroneAssigned': return 'ui.select';
     case 'DroneMined': return null; // drones work far away; the colony is not a soundtrack
@@ -145,6 +147,32 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'HostileHit': return e.shield > 0 ? 'combat.shield-resist' : e.deflected > 0 ? 'combat.deflect' : null;
     case 'PhaseActivated': return 'combat.phase-on';
     case 'PhaseEvaded': return null;
+    // M4-15b chapter 5 mechanics, with the M5-ART-03 batch's cues: a band's telegraph and its ice hitting you; the Maw
+    // cracking (plates breaking), swallowing a lure; the expedition departing; the shipyard's stages.
+    case 'BandWarning': return 'hazard.band-warning';
+    case 'BandEntered': return 'hazard.band-hit';
+    case 'BandCleared': return null; // the HUD line clears
+    case 'PlatesBroken': return 'creature.maw-crack';
+    case 'PlatesRegrown': return 'combat.telegraph';
+    case 'LureReleased': return 'creature.maw-swallow';
+    case 'ExpeditionOffered': return null; // arrives with its transmission
+    case 'ExpeditionLaunched': return 'expedition.launch';
+    case 'ExpeditionEvent': return 'comms.open';
+    case 'ExpeditionCompleted': return 'mission.objective';
+    case 'ExpeditionRecalled': return 'ui.back';
+    case 'HaulDelivered': return null; // the sale's own cue plays
+    case 'HaulCheckpoint': return 'mission.objective';
+    case 'CoolantVented': return 'combat.cooldown';
+    case 'EscortHired': return 'ui.confirm';
+    case 'EscortLost': return 'combat.explosion';
+    case 'EscortHit': return null; // drawn, not heard
+    case 'EscortCovered': return null;
+    case 'EscrowSettled': return e.reason === 'delivered' ? 'ui.reward' : e.reason === 'wiped-out' ? 'faction.worse' : 'ui.confirm';
+    case 'YardQueued': return 'industry.shipyard';
+    case 'YardCancelled': return 'ui.back';
+    case 'HullManufactured': return 'industry.hull-complete';
+    case 'VoucherGranted': return null; // arrives with the mission reward's cue
+    case 'BlueprintLearned': return null;
     default: {
       const unhandled: never = e;
       return unhandled;
@@ -155,6 +183,23 @@ export function cueForEvent(e: GameEvent): string | null {
 const rank = (band: 'hostile' | 'restricted' | 'neutral' | 'trusted' | 'allied'): number => ['hostile', 'restricted', 'neutral', 'trusted', 'allied'].indexOf(band);
 
 /** A Gate jump plays its cue; a lane jump has its own (LaneJumped), so it is skipped here. */
+/** Assembler recipes (content/recipes.json, machine "assembler"): their batches have the assembler's own sound. */
+const ASSEMBLER_RECIPES: ReadonlySet<string> = new Set(['recipe.optical-lattice', 'recipe.circuits', 'recipe.power-core', 'recipe.drone-chassis', 'recipe.shield-coil']);
+
+/**
+ * Cues that depend on what an event is about, not only its kind (M4-15b): a creature boss's phase change cracks
+ * rather than sounding the raider's phase cue, and hits on a creature have its own hit sound (rate-limited by
+ * MIN_GAP_MS). Everything else is `cueForEvent`. The director calls this one.
+ */
+export function cueForEventIn(content: Content, state: GameState, e: GameEvent): string | null {
+  if (e.type === 'BossPhaseChanged' && content.enemies.get(e.def)?.creature) return 'creature.maw-crack';
+  if (e.type === 'HostileHit') {
+    const enemy = hostileById(state, e.enemy);
+    if (enemy !== null && content.enemies.get(enemy.def)?.creature) return 'creature.maw-hit';
+  }
+  return cueForEvent(e);
+}
+
 export function jumpCue(events: readonly GameEvent[]): string | null {
   if (!events.some((e) => e.type === 'SectorChanged')) return null;
   return events.some((e) => e.type === 'LaneJumped') ? null : 'ship.jump';
@@ -177,6 +222,10 @@ export const MIN_GAP_MS: Readonly<Record<string, number>> = {
   'combat.point-defence': 200,
   'combat.missile-hit': 150,
   'combat.subsystem-down': 400,
+  // Chapter 5: a creature under fire is hit every tick a gun connects; band ice while you sit in it.
+  'creature.maw-hit': 350,
+  'hazard.band-hit': 900,
+  'industry.assembler': 400,
 };
 
 /**
@@ -278,6 +327,12 @@ export function bossCharging(content: Content, state: GameState): boolean {
 }
 
 export const TELEGRAPH_CUE = 'combat.telegraph';
+
+/** The telegraph cue for the boss charging now: a creature roars before it lunges or inhales; a ship's guns charge. */
+export function telegraphCue(content: Content, state: GameState): string {
+  const enemy = state.encounter.enemy;
+  return enemy !== null && content.enemies.get(enemy.def)?.creature ? 'creature.maw-roar' : TELEGRAPH_CUE;
+}
 
 export type Mood = 'calm' | 'explore' | 'tension' | 'combat';
 

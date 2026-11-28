@@ -1,6 +1,7 @@
 import { SIM_HZ } from './clock.ts';
 import type { BuildingDef, ClaimSiteDef, Content } from './content-types.ts';
 import type { BuildingState, ColonyState, GameEvent, GameState } from './state.ts';
+import { workYard, yardWorking } from './shipyard.ts';
 
 /** Colony rules: power, fuel, storage and repeating recipe jobs. Pure and integer-only. */
 
@@ -72,9 +73,14 @@ export function storageCapacity(content: Content, colony: ColonyState): number {
   return siteOf(content, colony).baseStorage + colony.buildings.reduce((sum, b) => sum + content.buildings.get(b.def)!.storage, 0);
 }
 
-/** Units in storage plus units held by buildings (reserved inputs and loaded fuel count against capacity so a cancel can always return them). */
+/** Units held by a shipyard's queued jobs (taken from storage when queued; a cancel returns them). */
+export function yardHeld(building: BuildingState): number {
+  return building.yard === null ? 0 : building.yard.jobs.reduce((n, j) => n + sumUnits(j.reserved), 0);
+}
+
+/** Units in storage plus units held by buildings (reserved inputs, loaded fuel and shipyard jobs count against capacity so a cancel can always return them). */
 export function storageUsed(colony: ColonyState): number {
-  return sumUnits(colony.storage) + colony.buildings.reduce((sum, b) => sum + (b.reserved ? sumUnits(b.reserved) : 0), 0);
+  return sumUnits(colony.storage) + colony.buildings.reduce((sum, b) => sum + (b.reserved ? sumUnits(b.reserved) : 0) + yardHeld(b), 0);
 }
 
 // ---------- Power and fuel ----------
@@ -94,12 +100,13 @@ export interface PowerReport {
 }
 
 /**
- * Whether a building asks for power: a machine with a recipe set, a trade dock with a route, and every
- * other consumer (guns, shield projectors) always. Suppliers and free buildings ask for nothing.
+ * Whether a building asks for power: a machine with a recipe set, a trade dock with a route, a shipyard with
+ * work in hand, and every other consumer (guns, shield projectors) always. Suppliers and free buildings ask for nothing.
  */
-export function wantsPower(def: BuildingDef, building: BuildingState): boolean {
+export function wantsPower(def: BuildingDef, building: BuildingState, content: Content): boolean {
   if (def.power >= 0) return false;
   if (def.machine !== null) return building.recipe !== null;
+  if (def.shipyard !== null) return yardWorking(content, building);
   if (def.trade !== null) return building.route !== null;
   return true;
 }
@@ -113,7 +120,7 @@ export function powerReport(content: Content, colony: ColonyState, mode: ColonyM
   let demand = 0;
   for (const b of colony.buildings) {
     const def = content.buildings.get(b.def)!;
-    if (wantsPower(def, b)) demand += -def.power;
+    if (wantsPower(def, b, content)) demand += -def.power;
   }
   const lit = new Set<string>();
   const onHand: Record<string, number> = {};
@@ -144,7 +151,7 @@ export function powerReport(content: Content, colony: ColonyState, mode: ColonyM
       powered.add(b.id);
       continue;
     }
-    if (!wantsPower(def, b)) continue;
+    if (!wantsPower(def, b, content)) continue;
     if (draw <= left) {
       left -= draw;
       powered.add(b.id);
@@ -178,7 +185,7 @@ export function machineStatus(content: Content, colony: ColonyState, building: B
  * waits, holding its work, until there is. `mode` 'offline' is closed-game time (src/domain/offline.ts).
  */
 export function stepColony(content: Content, colony: ColonyState, events: GameEvent[], mode: ColonyMode = 'active'): ColonyState {
-  if (!colony.buildings.some((b) => b.recipe !== null || content.buildings.get(b.def)!.fuel !== null)) return colony;
+  if (!colony.buildings.some((b) => b.recipe !== null || content.buildings.get(b.def)!.fuel !== null || (b.yard?.jobs.length ?? 0) > 0)) return colony;
   const power = powerReport(content, colony, mode);
   const capacity = storageCapacity(content, colony);
   let storage = colony.storage;
@@ -246,6 +253,13 @@ export function stepColony(content: Content, colony: ColonyState, events: GameEv
       }
     }
     return next;
+  });
+
+  // 3. Shipyards: the first job of a powered yard does one tick of work (src/domain/shipyard.ts).
+  buildings = buildings.map((b): BuildingState => {
+    if (b.yard === null || !power.powered.has(b.id) || !yardWorking(content, b)) return b;
+    changed = true;
+    return workYard(content, b);
   });
   return changed ? { ...colony, buildings, storage } : colony;
 }

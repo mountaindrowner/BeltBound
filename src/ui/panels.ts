@@ -1,6 +1,7 @@
 import type { Game } from '../application/game.ts';
 import { selectLessonLog, type CoachContext } from '../application/coach.ts';
 import { replayBlocker } from '../domain/tutorial.ts';
+import { selectExpeditions, type YardView } from '../application/selectors.ts';
 import { selectCodex, selectColonies, selectColony, selectContracts, selectDialogue, selectHangar, selectJournal, selectStandings, selectSupplies, selectTrade, selectTransmissionLog, selectTransmissionReplay, selectWorkshop, type AdviceTarget, type ColonyFlowView, type ContractView, type FleetShipView } from '../application/selectors.ts';
 import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
 import { courseWaypoint, selectReachMap, selectSectorMap, selectSystemMap, type Course } from '../application/navigation.ts';
@@ -47,7 +48,7 @@ const focusKey = (t: AdviceTarget): string => `${t.kind}:${t.kind === 'build' ||
 const maker = (id: string): string => id.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
 type MapTab = 'sector' | 'system' | 'reach';
-type StationTab = 'trade' | 'workshop' | 'hangar' | 'contracts';
+type StationTab = 'trade' | 'workshop' | 'hangar' | 'contracts' | 'expedition';
 type Open = { kind: 'map'; tab: MapTab; sector: string; selected: string | null } | { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: StationTab } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean; standing?: boolean; codex?: boolean; sound?: boolean; journal?: boolean; transmission?: string; lessons?: boolean };
 
 /**
@@ -62,6 +63,8 @@ export class Panels {
   private colonyFocus: string | null = null;
   /** The colony Flow detail is collapsed unless the player opens it. */
   private flowOpen = false;
+  /** A shipyard's plan list is folded unless the player opens it. */
+  private plansOpen = false;
   /** The Workshop's advanced view stays open across refits once opened. */
   private advancedOpen = false;
   private readonly root = el('panel');
@@ -204,6 +207,7 @@ export class Panels {
     const { game } = this;
     const trade = selectTrade(game.content, game.state);
     const contracts = selectContracts(game.content, game.state) !== null;
+    const expeditions = selectExpeditions(game.content, game.state).length > 0;
     const setTab = (t: StationTab) => (): void => {
       this.open = { kind: 'station', tab: t };
       this.render();
@@ -216,11 +220,69 @@ export class Panels {
       h(
         'div',
         { class: 'header-controls' },
-        h('div', { class: 'tabs', role: 'tablist' }, h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'trade'), id: 'tab-trade', click: setTab('trade') }, 'Trade'), h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'workshop'), id: 'tab-workshop', click: setTab('workshop') }, 'Workshop'), h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'hangar'), id: 'tab-hangar', click: setTab('hangar') }, 'Hangar'), contracts ? h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'contracts'), id: 'tab-contracts', click: setTab('contracts') }, 'Jobs') : null),
+        h('div', { class: 'tabs', role: 'tablist' }, h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'trade'), id: 'tab-trade', click: setTab('trade') }, 'Trade'), h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'workshop'), id: 'tab-workshop', click: setTab('workshop') }, 'Workshop'), h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'hangar'), id: 'tab-hangar', click: setTab('hangar') }, 'Hangar'), contracts ? h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'contracts'), id: 'tab-contracts', click: setTab('contracts') }, 'Jobs') : null, expeditions ? h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'expedition'), id: 'tab-expedition', click: setTab('expedition') }, 'Expedition') : null),
         h('button', { type: 'button', id: 'btn-undock', class: 'primary', click: () => this.run(game.dispatch({ type: 'Undock' })) }, 'Undock'),
       ),
     );
-    return h('section', { class: 'sheet', 'aria-label': 'Station' }, header, tab === 'trade' ? this.tradeBody() : tab === 'workshop' ? this.workshopBody() : tab === 'contracts' ? this.contractsBody() : this.hangarBody());
+    return h('section', { class: 'sheet', 'aria-label': 'Station' }, header, tab === 'trade' ? this.tradeBody() : tab === 'workshop' ? this.workshopBody() : tab === 'contracts' ? this.contractsBody() : tab === 'expedition' && expeditions ? this.expeditionBody() : this.hangarBody());
+  }
+
+  /**
+   * The Expedition tab (M4-15b; masterplan 5.1 "prepare by inspecting manifest: fuel, cooling, cargo or allies";
+   * 5.2 escorts with escrow): the manifest line by line in words, LAUNCH (refused with the command's own reason),
+   * the haul's books and checkpoints, and the escort contracts with their escrow.
+   */
+  private expeditionBody(): HTMLElement {
+    const { game } = this;
+    const body = h('div', { class: 'body', id: 'expedition-body' });
+    for (const x of selectExpeditions(game.content, game.state)) {
+      const head = h(
+        'div',
+        { class: 'row' },
+        h('div', { class: 'grow' }, h('div', {}, x.name.toUpperCase()), h('div', { class: 'sub' }, x.description), h('div', { class: x.status === 'launched' ? 'sub good' : 'sub', 'data-expedition-status': x.id }, x.statusText)),
+        x.status === 'offered' ? h('button', { type: 'button', class: 'primary', id: 'btn-launch', disabled: !x.canLaunch, title: x.launchBlocked ?? 'Start the clock', click: () => this.run(game.dispatch({ type: 'LaunchExpedition', expedition: x.id })) }, 'Launch') : null,
+      );
+      const card = h('div', { class: 'slot', 'data-expedition': x.id }, head);
+      if (x.launchBlocked !== null && x.status === 'offered') card.append(h('p', { class: 'note warn', id: 'launch-blocked' }, x.launchBlocked));
+      // The manifest: a tick or a cross in words, required lines marked.
+      const manifest = h('div', { class: 'offers manifest', 'aria-label': 'Manifest' });
+      for (const l of x.manifest) {
+        manifest.append(h('div', { class: 'row', 'data-manifest': l.id }, h('div', { class: 'grow' }, h('div', {}, `${l.ok ? 'READY' : l.required ? 'MISSING' : 'ADVISED'} · ${l.text}${l.required ? ' (required)' : ''}`), h('div', { class: l.ok ? 'sub good' : l.required ? 'sub warn' : 'sub' }, l.detail))));
+      }
+      card.append(h('div', { class: 'sub section' }, 'MANIFEST'), manifest);
+      // The haul's books: units or value, and its checkpoints (progress is never lost).
+      const hl = x.haul;
+      const books = h('div', { class: 'offers', 'aria-label': 'Haul' });
+      books.append(h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', { id: 'haul-progress' }, `Delivered ${hl.units}/${hl.unitsTarget} units · reference value ${hl.value.toLocaleString('en-US')}/${hl.valueTarget.toLocaleString('en-US')} Cr (either completes it)`), h('div', { class: 'sub' }, `Goods: ${hl.goods}. Sold at ${hl.to}, from your hold, a trade dock or a fleet ship. Units bought back at those stations do not count.`))));
+      for (const cp of hl.checkpoints) books.append(h('div', { class: 'row' }, h('div', { class: cp.reached ? 'grow sub good' : 'grow sub' }, `${cp.reached ? 'BANKED' : 'AHEAD'} · ${cp.units} units: ${cp.text}`)));
+      card.append(h('div', { class: 'sub section' }, 'THE HAUL'), books);
+      // Escorts: escrow paid in now, paid out on arrival, refunded if they are lost or you dismiss them.
+      const escorts = h('div', { class: 'offers', 'aria-label': 'Escorts', id: 'escrow' });
+      if (x.escort !== null) {
+        escorts.append(
+          h(
+            'div',
+            { class: 'row', 'data-escort': 'hired' },
+            h('div', { class: 'grow' }, h('div', {}, `${x.escort.name} · under contract`), h('div', { class: 'sub good' }, x.escort.line)),
+            h('button', { type: 'button', id: 'btn-dismiss-escort', disabled: x.escort.dismissBlocked !== null, title: x.escort.dismissBlocked ?? 'Every credit still in escrow comes back', click: () => this.run(game.dispatch({ type: 'DismissEscort', expedition: x.id })) }, 'Dismiss · refund'),
+          ),
+        );
+      }
+      for (const o of x.offers) {
+        escorts.append(
+          h(
+            'div',
+            { class: 'row', 'data-escort-offer': o.id },
+            h('div', { class: 'grow' }, h('div', {}, `${o.name} · ${o.ships} ships · ${o.faction}`), h('div', { class: 'sub' }, o.description), h('div', { class: o.blocked ? 'sub warn' : 'sub good' }, o.blocked ?? `Escrow ${o.escrow.toLocaleString('en-US')} Cr (${o.perShip.toLocaleString('en-US')} a ship): paid on arrival, a lost ship's share refunded at once`)),
+            h('button', { type: 'button', class: 'primary', disabled: o.blocked !== null, 'data-hire': o.id, click: () => this.run(game.dispatch({ type: 'HireEscort', expedition: x.id, offer: o.id })) }, `Hire · escrow ${o.escrow.toLocaleString('en-US')}`),
+          ),
+        );
+      }
+      if (x.escort === null && x.offers.length === 0) escorts.append(h('p', { class: 'note' }, 'No escorts for hire.'));
+      card.append(h('div', { class: 'sub section' }, 'ESCORTS AND ESCROW'), escorts);
+      body.append(card);
+    }
+    return body;
   }
 
   private tradeBody(): HTMLElement {
@@ -705,6 +767,7 @@ export class Panels {
         }
         box.append(offers);
       }
+      if (b.yard !== null) box.append(this.yardRows(b.id, b.yard));
       if (b.isMachine) {
         const offers = h('div', { class: 'offers' });
         for (const r of b.recipes) {
@@ -787,6 +850,49 @@ export class Panels {
     body.append(store);
 
     return h('section', { class: 'sheet', 'aria-label': 'Colony' }, h('header', {}, h('div', { class: 'grow' }, h('h2', {}, view.name), h('div', { class: 'sub', id: 'colony-which' }, `${view.sectorName} · ${view.claims}`)), h('button', { type: 'button', id: 'btn-colony-close', class: 'primary', click: () => this.back() }, 'Leave')), body);
+  }
+
+  /**
+   * A shipyard's rows (M4-15b; masterplan §8 "shipyard displays exact list"): the queue with each job's state,
+   * every build plan with its exact bill and what storage is short of, the damaged ships it could restore, and any
+   * vouchers held. Buttons dispatch the commands; disabled ones say why (the command's own rule).
+   */
+  private yardRows(building: string, yard: YardView): HTMLElement {
+    const { game } = this;
+    const wrap = h('div', { class: 'offers yard', 'data-yard': building });
+    for (const j of yard.jobs) {
+      wrap.append(h('div', { class: 'row', 'data-yard-job': j.id }, h('div', { class: 'grow' }, h('div', {}, `${j.label} · ${j.percent}%`), h('div', { class: 'sub' }, j.status)), h('button', { type: 'button', 'data-cancel-job': j.id, click: () => this.run(game.dispatch({ type: 'CancelYardJob', building, job: j.id })) }, 'Cancel · refund')));
+    }
+    if (yard.vouchers.length > 0) wrap.append(h('p', { class: 'note good' }, `Vouchers held: ${yard.vouchers.join('; ')}. A matching build spends one by itself.`));
+    const bill = (p: YardView['plans'][number]): string => `${p.lines.map((l) => `${l.need} ${l.name.toLowerCase()}${l.missing > 0 ? ` (short ${l.missing})` : ''}`).join(', ')} + ${p.credits.toLocaleString('en-US')} Cr · ${p.minutes} active min`;
+    // The plan list folds away (the sheet redraws live, so the fold is the panel's own state, not a <details>).
+    const ready = yard.plans.filter((p) => p.blocked === null).length;
+    const details = h('div', { class: 'plans' }, h('div', { class: 'row' }, h('div', { class: 'grow sub' }, `Build plans: ${ready} ready of ${yard.plans.length} · delivers to ${yard.station}`), h('button', { type: 'button', id: 'btn-yard-plans', 'aria-expanded': String(this.plansOpen), click: () => {
+      this.plansOpen = !this.plansOpen;
+      this.render();
+    } }, this.plansOpen ? 'Hide plans' : 'Show plans')));
+    for (const p of this.plansOpen ? yard.plans : []) {
+      details.append(
+        h(
+          'div',
+          { class: 'row', 'data-plan': p.plan },
+          h('div', { class: 'grow' }, h('div', {}, `${p.name} (${p.hullClass === 'S' ? 'light' : p.hullClass === 'M' ? 'medium' : p.hullClass === 'H' ? 'heavy' : 'capital'})`), h('div', { class: 'sub' }, bill(p)), p.voucher ? h('div', { class: 'sub good' }, `Voucher: ${p.voucher}`) : null, p.blocked ? h('div', { class: 'sub warn' }, p.blocked) : null),
+          h('button', { type: 'button', class: 'primary', disabled: p.blocked !== null, 'data-queue-plan': p.plan, click: () => this.run(game.dispatch({ type: 'QueueHull', building, plan: p.plan })) }, 'Queue'),
+        ),
+      );
+    }
+    wrap.append(details);
+    for (const r of yard.restores) {
+      wrap.append(
+        h(
+          'div',
+          { class: 'row', 'data-restore': r.ship },
+          h('div', { class: 'grow' }, h('div', {}, `Restore ${r.name}`), h('div', { class: 'sub' }, bill(r)), r.blocked ? h('div', { class: 'sub warn' }, r.blocked) : null),
+          h('button', { type: 'button', disabled: r.blocked !== null, 'data-queue-restore': r.ship, click: () => this.run(game.dispatch({ type: 'QueueRestore', building, ship: r.ship })) }, 'Restore'),
+        ),
+      );
+    }
+    return wrap;
   }
 
   /** Optional detail, collapsed by default: per-resource in/out per minute, storage and power, in words and signs. */
