@@ -336,8 +336,34 @@ describe('just-in-time lessons', () => {
     expect(selectorsOf(selectCoach(content, remembered, atStation('trade')).find((c) => c.id === 'lesson.trade-memory'))).toEqual(['#trade-best-run']);
   });
 
+  it('chapter 4: a second rock once the licence covers it, a trade dock until it has a route, fusion fuel', () => {
+    // At home with the first claim and a two-rock licence: the Ore Crown deed opens the second lesson in its sector.
+    let s = must(content, flyTo(content, skipped(), site.x, site.y, site.manageRadius - 25), { type: 'Claim', site: site.id });
+    s = { ...s, claimSlots: 2 };
+    expect(due(s)).not.toContain('lesson.second-claim');
+    const crown = content.sectors.get('sector.kepler.ore-crown')!;
+    const crownSite = crown.claimSites[0]!;
+    const there = { ...s, sectorId: crown.id, asteroids: [], ship: { ...s.ship, x: crownSite.x, y: crownSite.y + 140, vx: 0, vy: 0 } };
+    expect(due(there)).not.toContain('lesson.second-claim');
+    const deeded = { ...there, flags: { ...there.flags, 'deed.ore-crown': true as const } };
+    expect(due(deeded)).toContain('lesson.second-claim');
+    const second = act(deeded, { type: 'Claim', site: crownSite.id });
+    expect(learnedBy(second.events)).toContain('lesson.second-claim');
+    // A trade dock (granted here, as 4.2's kit is) is offered until it has a route.
+    const colony = s.colonies[0]!;
+    const withDock = { ...s, colonies: [{ ...colony, buildings: [{ id: 'building.instance.9', def: 'building.logistics.trade-dock', socket: 3, recipe: null, reserved: null, progress: 0, route: null }] }] };
+    expect(due(withDock)).toContain('lesson.trade-dock');
+    const routed = { ...withDock, colonies: [{ ...withDock.colonies[0]!, buildings: [{ ...withDock.colonies[0]!.buildings[0]!, route: { order: { kind: 'sell' as const, resource: 'resource.ferrite-plates', station: dock.id, keep: 0 }, phase: 'home' as const, ticks: 0, cargo: {} } }] }] };
+    expect(lessonCondition(content, routed, 'route-set')).toBe(true);
+    expect(due(routed)).not.toContain('lesson.trade-dock');
+    // A fusion reactor: learned by acknowledging (fuel is a fact to know, not an action).
+    const fusion = { ...s, colonies: [{ ...colony, buildings: [{ id: 'building.instance.9', def: 'building.power.fusion-reactor', socket: 3, recipe: null, reserved: null, progress: 0, route: null }] }] };
+    expect(due(fusion)).toContain('lesson.fusion');
+    expect(due(must(content, fusion, { type: 'DismissLesson', lesson: 'lesson.fusion' }))).not.toContain('lesson.fusion');
+  });
+
   it('every lesson in the content has a test above (a new lesson needs one)', () => {
-    const covered = ['lesson.raider', 'lesson.boss', 'lesson.beaten', 'lesson.tow', 'lesson.comms', 'lesson.claim', 'lesson.manage', 'lesson.build', 'lesson.recipe', 'lesson.unload', 'lesson.advice', 'lesson.drones', 'lesson.scan', 'lesson.deep-scan', 'lesson.map', 'lesson.gate', 'lesson.lane', 'lesson.journal', 'lesson.contracts', 'lesson.standing', 'lesson.hangar', 'lesson.trade-memory'];
+    const covered = ['lesson.raider', 'lesson.boss', 'lesson.beaten', 'lesson.tow', 'lesson.comms', 'lesson.claim', 'lesson.manage', 'lesson.build', 'lesson.recipe', 'lesson.unload', 'lesson.advice', 'lesson.drones', 'lesson.scan', 'lesson.deep-scan', 'lesson.map', 'lesson.gate', 'lesson.lane', 'lesson.journal', 'lesson.contracts', 'lesson.standing', 'lesson.hangar', 'lesson.trade-memory', 'lesson.second-claim', 'lesson.trade-dock', 'lesson.fusion'];
     expect(content.lessons.map((l) => l.id).sort()).toEqual([...covered].sort());
   });
 

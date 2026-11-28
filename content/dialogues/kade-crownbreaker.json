@@ -1,0 +1,95 @@
+{
+  "id": "dialogue.kade.crownbreaker",
+  "start": "hail",
+  "repeat": "again",
+  "entries": [
+    { "flag": "kade.crown-siege", "node": "siege-on" },
+    { "flag": "kade.crown-met", "node": "again" }
+  ],
+  "nodes": {
+    "hail": {
+      "speaker": "Captain Kade",
+      "expression": "pleased",
+      "text": "Contractor. Welcome aboard the Crownbreaker, figuratively; literally would be expensive. Twenty years the Breaker kept the Drift honest, and she never once frightened an owner. So I bought something bigger. The toll is a tenth of every ton that leaves Ore Crown, yours included, paid to the Wake. You own something now. Owners pay.",
+      "choices": [
+        { "id": "ship", "text": "Where does a raider get a Leviathan?", "next": "ship", "effects": [{ "type": "flag", "key": "kade.crown-met" }] },
+        { "id": "toll", "text": "And if I don't pay?", "next": "toll", "effects": [{ "type": "flag", "key": "kade.crown-met" }] },
+        { "id": "terms", "text": "What would make you leave?", "next": "terms", "effects": [{ "type": "flag", "key": "kade.crown-met" }] },
+        { "id": "bye", "text": "I'll think about it.", "next": null, "effects": [{ "type": "flag", "key": "kade.crown-met" }] }
+      ]
+    },
+    "ship": {
+      "speaker": "Captain Kade",
+      "expression": "pleased",
+      "text": "Helix sold her for scrap, at auction, to a buyer with excellent papers. I wrote the papers. They spelled my name wrong, which is how you know they were good. A Leviathan, a ram on the front and a crew who missed the Breaker. I said you would be the first to see her. I keep my word. I always do.",
+      "choices": [
+        { "id": "toll", "text": "And the toll?", "next": "toll", "effects": [] },
+        { "id": "terms", "text": "What would make you leave?", "next": "terms", "effects": [] }
+      ]
+    },
+    "toll": {
+      "speaker": "Captain Kade",
+      "expression": "stern",
+      "text": "Then it is simple. I come for what you own. The commons is where I sit, your claim beacon is where my crews go, and the corridor is where my pickets wait. Fight me here, hold your rock against my crews, or bring me a reason to stop. Three doors. I painted them myself.",
+      "choices": [
+        { "id": "fight", "text": "I'll fight you here.", "next": "fight-warn", "effects": [] },
+        { "id": "hold", "text": "Send your crews at my beacon.", "next": "siege-warn", "effects": [] },
+        { "id": "terms", "text": "What reason would stop you?", "next": "terms", "effects": [] },
+        { "id": "bye", "text": "I'll think about it.", "next": null, "effects": [] }
+      ]
+    },
+    "terms": {
+      "speaker": "Captain Kade",
+      "text": "Three years ago a Union convoy died in the Crossing, and Kepler billed it to the Wake. Helix Customs has paid a bounty on my crews ever since. We did not do it. I would remember; I remember everything I take. Bring me proof, on an open channel where Helix has to listen, and I will trade my toll for their bounty. The wrecks are still out there, south-east of Customs.",
+      "choices": [
+        { "id": "toll", "text": "And if I can't?", "next": "toll", "effects": [] },
+        { "id": "bye", "text": "I'll find your proof.", "next": null, "effects": [] }
+      ]
+    },
+    "fight-warn": {
+      "speaker": "Captain Kade",
+      "expression": "stern",
+      "text": "Good. Understand: once her guns are warm, we do not talk until it is done. She screens with two pickets, hides behind a shield wall when she is hurt, and the ram is not decorative. Retreat if you must; she will wait where you left her. I would.",
+      "choices": [
+        { "id": "go", "text": "Warm them up.", "next": "guns-warm", "effects": [] },
+        { "id": "back", "text": "On second thought...", "next": "toll", "effects": [] }
+      ]
+    },
+    "guns-warm": {
+      "speaker": "Captain Kade",
+      "expression": "stern",
+      "text": "Then come and break her. The Breaker could not stop you. The Crownbreaker has heard about that.",
+      "choices": [{ "id": "go", "text": "Here I come.", "next": null, "effects": [{ "type": "flag", "key": "kade.crown-fight" }, { "type": "flag", "key": "kade.crown-gone" }, { "type": "encounter", "id": "encounter.crownbreaker", "enemy": "enemy.red-wake.crownbreaker", "sector": "sector.kepler.ore-crown", "x": 1750, "y": 700, "radius": 480, "hullPermille": 1000 }] }]
+    },
+    "siege-warn": {
+      "speaker": "Captain Kade",
+      "text": "Bold. My crews will come at your claim beacon in three waves; they will not bother with you unless you bother them. Your turrets will annoy them. Hold, and I will call it a claim worth leaving alone. Lose, and they come again until you stop losing.",
+      "choices": [
+        { "id": "go", "text": "Send them.", "next": "siege", "effects": [] },
+        { "id": "back", "text": "On second thought...", "next": "toll", "effects": [] }
+      ]
+    },
+    "siege": {
+      "speaker": "Captain Kade",
+      "text": "Sent. Fly to your claim; they will meet you there. I will be watching from here. I brought lunch.",
+      "choices": [{ "id": "go", "text": "I'll be waiting.", "next": null, "effects": [{ "type": "flag", "key": "kade.crown-siege" }, { "type": "flag", "key": "crown.beacon-lit" }, { "type": "defence", "defence": "defence.kepler.crown-claim", "action": "arm" }] }]
+    },
+    "again": {
+      "speaker": "Captain Kade",
+      "text": "Contractor. Still owning things? Fight, hold or prove. I am in no hurry.",
+      "choices": [
+        { "id": "toll", "text": "Tell me the three doors again.", "next": "toll", "effects": [] },
+        { "id": "terms", "text": "About your proof.", "next": "terms", "effects": [] },
+        { "id": "bye", "text": "Later.", "next": null, "effects": [] }
+      ]
+    },
+    "siege-on": {
+      "speaker": "Captain Kade",
+      "text": "My crews are waiting for you at your beacon. I am watching from here, with lunch. You are not at your beacon.",
+      "choices": [
+        { "id": "toll", "text": "Tell me the three doors again.", "next": "toll", "effects": [] },
+        { "id": "bye", "text": "On my way.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

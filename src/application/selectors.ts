@@ -7,7 +7,7 @@ import { isVisited } from './navigation.ts';
 import { boardingBlocker, boardingBlockerText, contest, LINK_TICKS, surrenderBlocker, surrenderBlockerText, surrenderTerms } from '../domain/boarding.ts';
 import { bossPhase, isBeaten } from '../domain/encounters.ts';
 import { hostileById, hostiles } from '../domain/hostiles.ts';
-import { allyDef, convoyOfAlly, defenceCentre, RUN_LOCK_FULL, runStartBlocker, scenarioFlag } from '../domain/scenarios.ts';
+import { allyDef, convoyOfAlly, defenceCentre, formConvoy, RUN_LOCK_FULL, runStartBlocker, scenarioFlag } from '../domain/scenarios.ts';
 import { bestHoldRun, brokerage, knownPrices, restrictedBlocker, tradeBuyQuote, tradeSellQuote } from '../domain/trade.ts';
 import { hailOf, passing } from '../domain/patrols.ts';
 import { enemyIntent, homeStation, isDisabled, wallUp, weaponsInRange } from '../domain/combat.ts';
@@ -18,7 +18,7 @@ import { completionBlocker, dockedBoardStation, MAX_ACCEPTED } from '../domain/c
 import { BAND_NAMES, bandOf, contractRefusal, priceAt, priceChangePercent, restitutionCost, type Band } from '../domain/reputation.ts';
 import { SIM_HZ } from '../domain/clock.ts';
 import { brokerOffer, checkFit, colonyInReach, FUEL_CELL, licenceBlocker, recoverBlocker, repairPrice, distanceToAsteroidSurface, JUMP_RANGE, miningBlocker, miningBlockerText, SALVAGE_RANGE, sectorOf } from '../domain/commands.ts';
-import type { Content, DialogueDef, Effect, HullRole, ModuleDef, ObjectiveDef, StationDef } from '../domain/content-types.ts';
+import type { Content, ConvoyDef, DialogueDef, Effect, HullRole, ModuleDef, ObjectiveDef, StationDef } from '../domain/content-types.ts';
 import { choiceBlocker, nextObjective, objectiveStatus } from '../domain/missions.ts';
 import { gateRoute, presentLandmarks, rocksIn, sectorOfSite, visibleContacts } from '../domain/world.ts';
 import { cargoUsed, type BuildingState, type ColonyState, type ContractState, type DroneTask, type FleetOrder, type GameState, type StoredShip, type TradeOrder } from '../domain/state.ts';
@@ -1795,6 +1795,16 @@ export function convoyHolding(content: Content, state: GameState, convoy: GameSt
   return lead === undefined || Math.hypot(state.ship.x - lead.x, state.ship.y - lead.y) > def.escortRadius;
 }
 
+/** A convoy that has left its start: a freighter moved off its formation point, or an ambush has been sprung. */
+export function convoyUnderway(def: ConvoyDef, convoy: GameState['scenarios']['convoys'][number]): boolean {
+  if (convoy.ambush > 0 || convoy.wave !== null || convoy.lost > 0) return true;
+  const formed = formConvoy(def, convoy.startedTick).ships;
+  return convoy.ships.some((x) => {
+    const f = formed.find((y) => y.id === x.id);
+    return f === undefined || x.leg !== f.leg || x.x !== f.x || x.y !== f.y;
+  });
+}
+
 const pct = (have: number, max: number): number => (max <= 0 ? 0 : Math.ceil((have * 100) / max));
 
 /**
@@ -1820,7 +1830,12 @@ export function scenarioLine(content: Content, state: GameState): string | null 
   for (const c of state.scenarios.convoys) {
     const def = content.scenarios.convoys.get(c.id)!;
     const afloat = `${c.ships.length}/${def.ships.length} freighters`;
-    if (def.sector !== state.sectorId) return `ESCORT ${def.name}: holding in ${content.sectors.get(def.sector)!.name} until you join it · ${afloat}`;
+    if (def.sector !== state.sectorId) {
+      // From another sector, only a convoy you have already set moving takes the strip; one still waiting at its
+      // start is an offer (4.2 lets you supply Crown Watch another way), and the pinned objective says so.
+      if (!convoyUnderway(def, c)) continue;
+      return `ESCORT ${def.name}: holding in ${content.sectors.get(def.sector)!.name} until you join it · ${afloat}`;
+    }
     const hull = c.ships.reduce((n, x) => n + x.hull, 0);
     // Of the whole convoy as it set out: a lost freighter counts as nothing left.
     const hullMax = def.ships.reduce((n, x) => n + x.hull * 1000, 0);

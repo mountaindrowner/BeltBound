@@ -510,11 +510,22 @@ describe('people Kepler is waiting for (chapter 4 casts them)', () => {
     }
   });
 
-  it('the new faces are listed for portraits as "no portrait yet" (no PixelLab calls in this ticket); Ivo keeps his', () => {
+  it('the new faces wear their M5-ART-02 portraits, every listed expression compiled as candidate art; Ivo keeps his', () => {
+    const portraits = (buildArt().json.get('registry.json') as { portraits: Record<string, { approval: string }> }).portraits;
+    const expected: Record<string, string> = {
+      'Director Sable Rook': 'portrait.human.rook',
+      'Inspector Ilse Varga': 'portrait.human.varga',
+      'Oriel Banda': 'portrait.human.banda',
+      'Ivo Serrat': 'portrait.human.ivo',
+      'Pell Achterberg': 'portrait.human.achterberg',
+      'Zekk-of-Nine': 'portrait.klykk.zekk',
+    };
     for (const p of people) {
       const entry = content.portraits.get(p.speaker)!;
-      if (p.speaker === 'Ivo Serrat') expect(entry.portrait).toBe('portrait.human.ivo');
-      else expect(entry).toMatchObject({ portrait: null, reason: expect.stringMatching(/PixelLab/) });
+      expect(entry.portrait, p.speaker).toBe(expected[p.speaker]);
+      expect(entry.expressions[0], p.speaker).toBe('neutral');
+      expect(entry.expressions.length, p.speaker).toBeGreaterThanOrEqual(2);
+      for (const e of entry.expressions) expect(portraits[`${entry.portrait}.${e}`], `${p.speaker} ${e}`).toMatchObject({ approval: 'candidate' });
     }
   });
 });
