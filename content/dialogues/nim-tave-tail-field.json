@@ -8,6 +8,7 @@
   "nodes": {
     "meet": {
       "speaker": "Nim",
+      "expression": "eager",
       "text": "A ship! From the Watch side! I'm Nim, this is Tave, we're Eidu, we go together, and I have been dying to know what's past the Plume and Tave won't let us go and look.",
       "choices": [
         { "id": "tave", "text": "Why won't Tave go?", "next": "tave", "effects": [{ "type": "flag", "key": "nim-tave.met" }] },
@@ -24,6 +25,7 @@
     },
     "nim": {
       "speaker": "Nim",
+      "expression": "eager",
       "text": "I find the places worth insuring! The Deep Core, the Xenon Drifts, the bit of the tail that sparkles. Tave writes the policy, I write the map. We disagree about everything, and we're both right, which is very annoying for everyone else.",
       "choices": [
         { "id": "bye", "text": "Both right. Noted.", "next": null, "effects": [] }
@@ -31,6 +33,7 @@
     },
     "again": {
       "speaker": "Tave",
+      "expression": "sceptical",
       "text": "Captain. Your hull is still in one piece, which I note, professionally. Nim wants to know if you have been past the Plume yet. Do not encourage Nim.",
       "choices": [
         { "id": "nim", "text": "What has Nim found lately?", "next": "nim", "effects": [] },

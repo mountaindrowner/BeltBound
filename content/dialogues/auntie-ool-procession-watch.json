@@ -33,6 +33,7 @@
     },
     "which": {
       "speaker": "Auntie Ool",
+      "expression": "concerned",
       "text": "...The half about eating properly, the captains tell me. I do not agree. ...Eat properly.",
       "choices": [
         { "id": "bye", "text": "Yes, Auntie.", "next": null, "effects": [] }
@@ -40,6 +41,7 @@
     },
     "again": {
       "speaker": "Auntie Ool",
+      "expression": "pleased",
       "text": "...Captain four hundred and twelve. ...You came back. Good. The Procession is still coming, and so, it seems, are you.",
       "choices": [
         { "id": "watch", "text": "Tell me about the Procession again.", "next": "watch", "effects": [] },

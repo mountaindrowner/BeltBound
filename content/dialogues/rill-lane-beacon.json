@@ -17,6 +17,7 @@
     },
     "beacons": {
       "speaker": "Rill",
+      "expression": "singing",
       "text": "Every lane beacon in the Reach sings its heading, every forty seconds, in Harmonic. Seventeen sings the Kepler lane, north of the Watch. Nine sings the Drift lane, west. Out in the tail the buoys sing where the ice was an hour ago, which is the Choir's idea of a joke.",
       "choices": [
         { "id": "jingle", "text": "And the jingles?", "next": "jingle", "effects": [] },
@@ -25,6 +26,7 @@
     },
     "jingle": {
       "speaker": "Rill",
+      "expression": "unimpressed",
       "text": "For money, yes. Corporations, haulers, a funeral once, which was a misunderstanding. Get famous and I'll write you one. Four notes. You'll hate it and it won't leave your head. Fame first, though. I'm unimpressed so far.",
       "choices": [
         { "id": "bye", "text": "I'll work on the fame.", "next": null, "effects": [] }
@@ -32,6 +34,7 @@
     },
     "again": {
       "speaker": "Rill",
+      "expression": "unimpressed",
       "text": "Still not famous. Seventeen is holding the tune, if you were wondering. Nobody ever wonders.",
       "choices": [
         { "id": "beacons", "text": "How do the beacons work again?", "next": "beacons", "effects": [] },
