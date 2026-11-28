@@ -294,7 +294,7 @@ function preparedDockedSave(credits: number): GameState {
   return s;
 }
 
-/** Put a save into the game's IndexedDB slots, as if the game had written it. */
+/** Put a save into both of the game's IndexedDB slots, as if the game had written it (robust against a racing autosave). */
 async function injectSave(page: Page, text: string): Promise<void> {
   await page.evaluate(
     (value) =>
@@ -303,8 +303,9 @@ async function injectSave(page: Page, text: string): Promise<void> {
         req.onupgradeneeded = () => req.result.createObjectStore('saves');
         req.onsuccess = () => {
           const tx = req.result.transaction('saves', 'readwrite');
+          // Both slots: if the throwaway page autosaves while closing (slot A, sequence 1), slot B still wins on load.
           tx.objectStore('saves').put(value, 'save.slot-a');
-          tx.objectStore('saves').delete('save.slot-b');
+          tx.objectStore('saves').put(value, 'save.slot-b');
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         };
