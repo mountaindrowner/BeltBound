@@ -146,6 +146,8 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
   }
 
   const enemy = hostileById(state, state.target);
+  // What a hostile's guns are on: you, or (a wing raider) a freighter or the zone it was sent at.
+  const victim = (aim: string | null): string => (aim === null ? 'you' : aim.startsWith('ally.') ? 'a freighter' : 'the zone');
   if (enemy) {
     const def = content.enemies.get(enemy.def)!;
     const d = Math.hypot(state.ship.x - enemy.x, state.ship.y - enemy.y);
@@ -164,7 +166,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
           ? 'CHARGING'
           : patrolling
             ? now === 'fleeing' ? 'Patrol: moving on' : hailOf(def, state)?.warning === true ? 'Patrol: closing to warn you' : 'Patrol: closing to check your transponder'
-            : { closing: 'Closing in', charging: 'Charging guns', firing: 'Shooting at you', repositioning: 'Repositioning', fleeing: enemy.encounter !== null ? 'Returning to its post' : 'Fleeing', regrouping: 'Regrouping' }[now];
+            : { closing: 'Closing in', charging: 'Charging guns', firing: `Shooting at ${victim(enemy.aim)}`, repositioning: 'Repositioning', fleeing: enemy.encounter !== null ? 'Returning to its post' : 'Fleeing', regrouping: 'Regrouping' }[now];
     const boss = def.boss === null || phase === null ? undefined : { title: def.boss.title, phase: enemy.phase + 1, phases: def.boss.phases.length, phaseName: phase.name, warning: !disabled && now === 'charging' ? phase.telegraph : null, note: bossNote(state, def, enemy) };
     const meter = !disabled && enemy.disable > 0 ? ` · Disable ${Math.floor((enemy.disable * 100) / (def.hull * 1000))}%` : '';
     // A wing ship says what it is after: you, a freighter, a structure, or its flagship's flank.

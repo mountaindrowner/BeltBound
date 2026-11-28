@@ -606,7 +606,9 @@ export class FlightScene extends Phaser.Scene {
     }
     // A shield wall: a slow teal hex shimmer while the generator holds; sparks and a broken ring once it is down.
     if (phase?.shieldWall) {
-      const r = def.collisionRadius + 10;
+      // Round the whole hull: half the sprite's long side, never inside its collision ring.
+      const size = this.deps.registry.sprites[def.sprite]?.size ?? [0, 0];
+      const r = Math.max(def.collisionRadius + 10, Math.ceil(Math.max(size[0], size[1]) / 2) + 4);
       if (wallUp(def, enemy, state.tick)) {
         const turn = (this.frameCount % 240) / 240;
         g.lineStyle(1, 0x74c5b3, 0.55 + (this.frameCount % 40 < 20 ? 0.2 : 0));

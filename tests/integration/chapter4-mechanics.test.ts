@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
 import { scenarioLine, selectHangar, selectHud, selectTarget, selectWorkshop } from '../../src/application/selectors.ts';
 import { setPieceToast } from '../../src/application/set-piece-toasts.ts';
+import { missionMarkers } from '../../src/application/navigation.ts';
 import { cueForEvent, playerFire, playerFires } from '../../src/audio/routing.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent, type RawContent } from '../../src/content/load.ts';
@@ -424,6 +425,19 @@ describe('allied convoys (masterplan v1.0 4.3 "an allied convoy"; §9 raiders pr
     expect(objectiveStatus(content, done.state, progress, objective).done).toBe(true);
     expect(objectiveStatus(content, { ...done.state, scenarios: { ...done.state.scenarios, arrivals: { [CONVOY]: 1 } } }, progress, objective).done).toBe(false);
     expect(setPieceToast(content, done.state, { type: 'ScenarioEnded', kind: 'convoy', id: CONVOY, outcome: 'arrived', survivors: 2 })!.text).toBe('Test convoy arrived: 2 of 2 freighters made it.');
+  });
+
+  it('the pinned mission marks the lead freighter, the zone and the run point the objectives are about', () => {
+    let s = pilot(content, [AC]);
+    // The flag starts the test mission on the next step; its start effects launch all three set pieces.
+    s = stepWorld(content, { ...s, flags: { ...s.flags, 'test.set-pieces': true } }, HOLD).state;
+    s = must(content, s, { type: 'PinMission', mission: 'mission.test.set-pieces' });
+    const here = missionMarkers(content, s);
+    const lead = s.scenarios.convoys[0]!.ships[0]!;
+    expect(here).toContainEqual({ x: lead.x, y: lead.y, label: 'Both freighters arrive', kind: 'site' });
+    expect(here).toContainEqual({ x: -2000, y: -1000, label: 'Escape', kind: 'waypoint' });
+    const home = content.sectors.get('sector.anchor.dock-nine')!.claimSites[0]!;
+    expect(missionMarkers(content, s, 'sector.anchor.dock-nine')).toContainEqual({ x: home.x, y: home.y, label: 'Hold the claim', kind: 'site' });
   });
 
   it('docking or leaving pauses it: raiders out break off, that ambush is set again, and the convoy holds; a save mid-run round-trips', () => {
