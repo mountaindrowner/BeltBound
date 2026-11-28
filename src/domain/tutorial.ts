@@ -1,4 +1,5 @@
 import type { Content, LessonCondition, LessonDef } from './content-types.ts';
+import { firstColony } from './colony.ts';
 import { isDisabled } from './combat.ts';
 import { isBeaten } from './encounters.ts';
 import { deepScanBlocker } from './scanner.ts';
@@ -40,10 +41,11 @@ function stepSatisfied(content: Content, state: GameState, id: string): boolean 
     case 'talk':
       return state.flags['did.talk'] === true;
     case 'claim':
-      return state.colony !== null;
+      return state.colonies.length > 0;
     case 'build': {
-      if (state.colony === null) return false;
-      const defs = state.colony.buildings.map((b) => content.buildings.get(b.def)!);
+      const home = firstColony(state);
+      if (home === null) return false;
+      const defs = home.buildings.map((b) => content.buildings.get(b.def)!);
       return defs.some((d) => d.machine !== null) && defs.some((d) => d.power > 0);
     }
     case 'refine':
@@ -121,7 +123,8 @@ const anyFlag = (state: GameState, prefix: string): boolean => Object.keys(state
  */
 export function lessonCondition(content: Content, state: GameState, condition: LessonCondition, events: readonly GameEvent[] = []): boolean {
   const sector = content.sectors.get(state.sectorId)!;
-  const colony = state.colony;
+  // Lessons teach the first claim (the home rock); later claims need no second lesson.
+  const colony = firstColony(state);
   const defs = colony === null ? [] : colony.buildings.map((b) => content.buildings.get(b.def)!);
   const happened = (test: (e: GameEvent) => boolean): boolean => events.some(test);
   const enemy = state.encounter.enemy;

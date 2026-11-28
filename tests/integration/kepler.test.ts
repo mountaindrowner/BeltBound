@@ -284,15 +284,15 @@ describe('nickel and alloy (masterplan: nickel 32 Cr, Kepler+, alloys)', () => {
     const site = content.sectors.get('sector.anchor.dock-nine')!.claimSites[0]!;
     s = { ...s, ship: { ...s.ship, x: site.x, y: site.y + 30 } };
     s = must(content, s, { type: 'Claim', site: site.id });
-    s = { ...s, colony: { ...s.colony!, storage: { [PLATES]: 40, 'resource.glass': 12 } } };
-    for (let i = 0; i < 2; i++) s = must(content, s, { type: 'Build', def: 'building.power.solar-array', socket: s.colony!.buildings.length });
-    s = must(content, s, { type: 'Build', def: 'building.industry.smelter', socket: s.colony!.buildings.length });
-    const smelter = s.colony!.buildings.at(-1)!;
+    s = { ...s, colonies: [{ ...s.colonies[0]!, storage: { [PLATES]: 40, 'resource.glass': 12 } }] };
+    for (let i = 0; i < 2; i++) s = must(content, s, { type: 'Build', def: 'building.power.solar-array', socket: s.colonies[0]!.buildings.length });
+    s = must(content, s, { type: 'Build', def: 'building.industry.smelter', socket: s.colonies[0]!.buildings.length });
+    const smelter = s.colonies[0]!.buildings.at(-1)!;
     s = must(content, s, { type: 'Transfer', resource: NICKEL, units: 32, direction: 'to-colony' });
     s = must(content, s, { type: 'SetRecipe', building: smelter.id, recipe: 'recipe.alloy-plates' });
     s = steps(content, s, HOLD, 25 * 30 * 2 + 4);
-    expect(s.colony!.storage[ALLOY]).toBe(6);
-    expect(s.colony!.storage[NICKEL]).toBeLessThanOrEqual(32 - 6);
+    expect(s.colonies[0]!.storage[ALLOY]).toBe(6);
+    expect(s.colonies[0]!.storage[NICKEL]).toBeLessThanOrEqual(32 - 6);
     // And the alloy sells at home, where the Union pays for it.
     s = must(content, s, { type: 'Transfer', resource: ALLOY, units: 6, direction: 'to-ship' });
     s = dockAt(s, 'sector.anchor.dock-nine');
@@ -441,14 +441,14 @@ describe('Ore Crown, the disputed rock', () => {
     expect(site.collisionRadius).toBeGreaterThan(content.sectors.get('sector.anchor.dock-nine')!.claimSites[0]!.collisionRadius);
     // A pilot with no claim yet (the colonies ticket owns several claims), next to the rock.
     let s = travel(pilot(3), CROWN);
-    s = { ...s, colony: null, ship: { ...s.ship, x: site.x, y: site.y + site.collisionRadius + 30 } };
+    s = { ...s, colonies: [], ship: { ...s.ship, x: site.x, y: site.y + site.collisionRadius + 30 } };
     expect(applyCommand(content, s, cmd({ type: 'Claim', site: site.id }))).toMatchObject({ ok: false, code: 'claim-locked', detail: site.requires!.lockedText });
     s = must(content, s, { type: 'SelectTarget', target: site.id });
     expect(selectTarget(content, s)!.action).toMatchObject({ enabled: false, reason: site.requires!.lockedText });
     expect(selectSectorMap(content, s).places.find((p) => p.id === site.id)).toMatchObject({ kind: 'claim' });
     // With the deed, it can be staked.
     const deeded = { ...s, flags: { ...s.flags, 'deed.ore-crown': true as const } };
-    expect(must(content, deeded, { type: 'Claim', site: site.id }).colony!.site).toBe(site.id);
+    expect(must(content, deeded, { type: 'Claim', site: site.id }).colonies[0]!.site).toBe(site.id);
   });
 
   it('keeps open water for chapter 4 and the rock is surrounded by its rich nickel, not buried in it', () => {

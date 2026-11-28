@@ -101,6 +101,108 @@
         "flag": "licence.chemical",
         "lockedText": "Needs a chemical licence: reactive work in the Reach is licensed"
       }
+    },
+    {
+      "id": "building.defence.turret",
+      "name": "Defence turret",
+      "sprite": "building.union.turret",
+      "cost": {
+        "credits": 950,
+        "materials": {
+          "resource.alloy-plates": 8,
+          "resource.glass": 3
+        }
+      },
+      "power": -10,
+      "storage": 0,
+      "machine": null,
+      "drones": 0,
+      "description": "An autocannon on a slewing ring. While powered it fires on any raider within 240 of it, so a fight near home has a second gun.",
+      "turret": {
+        "dps": 12,
+        "range": 240,
+        "hullPermille": 1000,
+        "shieldPermille": 1000
+      }
+    },
+    {
+      "id": "building.defence.shield-array",
+      "name": "Shield array",
+      "sprite": "building.union.shield-array",
+      "cost": {
+        "credits": 2800,
+        "materials": {
+          "resource.alloy-plates": 12,
+          "resource.glass": 4
+        }
+      },
+      "power": -20,
+      "storage": 0,
+      "machine": null,
+      "drones": 0,
+      "description": "Three projector vanes throw a field over the rock. While powered, ships inside it take 40% less damage from raiders.",
+      "shield": {
+        "radius": 260,
+        "reductionPermille": 400
+      },
+      "requires": {
+        "flag": "licence.shield-array",
+        "lockedText": "Needs a shield array plan: projector fields are licensed work"
+      }
+    },
+    {
+      "id": "building.logistics.trade-dock",
+      "name": "Trade dock",
+      "sprite": "building.union.trade-dock",
+      "cost": {
+        "credits": 3200,
+        "materials": {
+          "resource.alloy-plates": 20,
+          "resource.glass": 8
+        }
+      },
+      "power": -15,
+      "storage": 0,
+      "machine": null,
+      "drones": 0,
+      "description": "A berth and its own shuttle. Give it one standing order: sell a good at a station in this system, or buy one and bring it home.",
+      "trade": {
+        "cargo": 40,
+        "loadSeconds": 6,
+        "sameSector": 20,
+        "perGate": 40
+      },
+      "requires": {
+        "flag": "licence.trade-dock",
+        "lockedText": "Needs a trade dock licence: automated trade in the Reach is licensed"
+      }
+    },
+    {
+      "id": "building.power.fusion-reactor",
+      "name": "Fusion reactor",
+      "sprite": "building.union.fusion-reactor",
+      "cost": {
+        "credits": 4500,
+        "materials": {
+          "resource.alloy-plates": 20,
+          "resource.coolant": 6
+        }
+      },
+      "power": 60,
+      "storage": 0,
+      "machine": null,
+      "drones": 0,
+      "description": "Sixty units of power, three solar arrays' worth, for one fuel cell every ten minutes of work. It burns only while something asks for power, and goes dark when the cells run out.",
+      "fuel": {
+        "resource": "resource.fuel-cell",
+        "units": 1,
+        "seconds": 600,
+        "offline": false
+      },
+      "requires": {
+        "flag": "licence.fusion",
+        "lockedText": "Needs a fusion licence: reactors in the Reach are licensed"
+      }
     }
   ]
 }

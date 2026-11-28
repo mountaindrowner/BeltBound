@@ -190,6 +190,22 @@ export interface BuildingDef {
   readonly description: string;
   /** A licence the building needs (a flag), and the sentence the player sees until it is held; null = anyone may build it. */
   readonly requires: Lock | null;
+  /**
+   * A fuel burner (fusion reactor): its power comes only while fuel from colony storage burns, `units` at a
+   * time, each load lasting `seconds` of active time; it burns only while something at the colony asks for
+   * power. Closed-game time (offline credit) neither burns nor powers it unless `offline` is true.
+   */
+  readonly fuel: { readonly resource: string; readonly units: number; readonly seconds: number; readonly offline: boolean } | null;
+  /** A colony gun: while powered it fires at a hostile within `range` of its socket (never one disabled or being boarded). */
+  readonly turret: { readonly dps: number; readonly range: number; readonly hullPermille: number; readonly shieldPermille: number } | null;
+  /** A shield projector: while powered, ships within `radius` of its socket take `reductionPermille` less damage from raiders. */
+  readonly shield: { readonly radius: number; readonly reductionPermille: number } | null;
+  /**
+   * A trade dock: its own shuttle runs one standing order (sell or buy one good at a station in the colony's
+   * system) while powered: `cargo` units a trip, `loadSeconds` at home, then the flight each way
+   * (`sameSector` seconds inside the colony's sector, `perGate` seconds per gate crossed).
+   */
+  readonly trade: { readonly cargo: number; readonly loadSeconds: number; readonly sameSector: number; readonly perGate: number } | null;
 }
 
 /** A content lock: a flag that opens something, and what to say until it is set. */
@@ -452,17 +468,22 @@ export type Effect =
   /** Hand goods over from the hold (a delivery). The choice must also require them. */
   | { readonly type: 'takeCargo'; readonly resource: string; readonly units: number }
   /** Goods into colony storage, as far as it has room; the rest goes to the hold, as far as it has room. */
-  | { readonly type: 'giveStorage'; readonly resource: string; readonly units: number }
+  | { readonly type: 'giveStorage'; readonly resource: string; readonly units: number; readonly site: string | null }
   /** A module into the ship's spare storage, unfitted. */
   | { readonly type: 'giveModule'; readonly module: string }
   /** Consumables kept in the ship's locker, outside the cargo hold. */
   | { readonly type: 'giveSupply'; readonly supply: string; readonly units: number }
   /** The sector's raiders come this many seconds from now (once onboarding is over and away from station guns). */
   | { readonly type: 'raid'; readonly delaySeconds: number }
-  /** One free building owed to the claim (a starter parts grant): the next one built costs nothing. No claim, no grant. */
-  | { readonly type: 'grantBuilding'; readonly building: string }
-  /** A drone into a free cradle at the colony; with every cradle full, its price in credits instead. */
-  | { readonly type: 'giveDrone'; readonly drone: string }
+  /**
+   * One free building owed to a claim (a starter parts grant): the next one built there costs nothing. At the
+   * claim on `site`, else at the first claim (the oldest colony); no such claim, no grant.
+   */
+  | { readonly type: 'grantBuilding'; readonly building: string; readonly site: string | null }
+  /** A drone into a free cradle at `site`'s colony (null: the first colony with a free cradle); with no free cradle, its price in credits instead. */
+  | { readonly type: 'giveDrone'; readonly drone: string; readonly site: string | null }
+  /** The claim licence covers at least `slots` rocks from now on (never lowers it; masterplan: two in chapter 4, three in chapter 7). */
+  | { readonly type: 'claimSlots'; readonly slots: number }
   /** Goods into the hold, as far as it has room. Dialogue only: the choice must require the space. */
   | { readonly type: 'giveCargo'; readonly resource: string; readonly units: number }
   /** A bare hull parked at a station's hangar, for this price (0 = a gift). Dialogue only: the choice must require the credits and a free berth. */
@@ -509,8 +530,11 @@ export type EncounterOutcome = 'destroyed' | 'captured' | 'surrendered' | 'stood
 export type ObjectiveKind =
   /** A story flag; `at` names the contact who sets it (a conversation), so the HUD can point at them. */
   | { readonly kind: 'flag'; readonly key: string; readonly at: string | null }
-  /** Units sold since the stage began, anywhere or at one station. */
-  | { readonly kind: 'sell'; readonly resource: string | null; readonly units: number; readonly station: string | null }
+  /**
+   * Units sold since the stage began, anywhere or at one station: from the hold (`hold`, the default), by
+   * a colony trade dock's route (`dock`), or either (`any`).
+   */
+  | { readonly kind: 'sell'; readonly resource: string | null; readonly units: number; readonly station: string | null; readonly via: 'hold' | 'dock' | 'any' }
   /** Units bought since the stage began, anywhere or at one station. */
   | { readonly kind: 'buy'; readonly resource: string | null; readonly units: number; readonly station: string | null }
   /**
@@ -529,21 +553,25 @@ export type ObjectiveKind =
   | { readonly kind: 'reach'; readonly sector: string; readonly x: number; readonly y: number; readonly radius: number }
   /** Live, not latched: the goods must be in the hold when the stage completes. */
   | { readonly kind: 'carry'; readonly resource: string; readonly units: number }
-  | { readonly kind: 'claim' }
-  | { readonly kind: 'build'; readonly building: string; readonly count: number }
-  | { readonly kind: 'produce'; readonly resource: string; readonly units: number }
+  /** Colony objectives name a claim `site`, or null for any colony (build and drones then count across every colony). */
+  | { readonly kind: 'claim'; readonly site: string | null }
+  | { readonly kind: 'build'; readonly building: string; readonly count: number; readonly site: string | null }
+  | { readonly kind: 'produce'; readonly resource: string; readonly units: number; readonly site: string | null }
   | { readonly kind: 'salvage'; readonly landmark: string }
   | { readonly kind: 'destroy'; readonly count: number }
   /** Colony drones of a role (null = any) that have a task: drones at work, however they were acquired. */
-  | { readonly kind: 'drones'; readonly role: 'miner' | 'hauler' | null; readonly count: number }
+  | { readonly kind: 'drones'; readonly role: 'miner' | 'hauler' | null; readonly count: number; readonly site: string | null }
   /** Ships owned: the one flown plus those parked in hangars. */
   | { readonly kind: 'ships'; readonly count: number }
   /** Parked ships with a hired captain. */
   | { readonly kind: 'captains'; readonly count: number }
   /** Parked ships out on a remote job of this kind (null = any). */
   | { readonly kind: 'fleetJob'; readonly order: 'mine' | 'haul' | null; readonly count: number }
-  /** Loads sold by automation since the stage began: cargo drones (DroneSold) or fleet jobs (FleetSold). */
-  | { readonly kind: 'delivery'; readonly by: 'drone' | 'fleet'; readonly count: number };
+  /**
+   * Loads sold by automation since the stage began: cargo drones (DroneSold), fleet jobs (FleetSold) or a
+   * trade dock's route (DockTraded sales). `site` limits it to one colony's drones, dock or hauled goods.
+   */
+  | { readonly kind: 'delivery'; readonly by: 'drone' | 'fleet' | 'dock'; readonly count: number; readonly site: string | null };
 
 export type ObjectiveDef = ObjectiveKind & {
   readonly id: string;
@@ -679,6 +707,9 @@ export const COACH_TARGETS = ['none', 'stick', 'asteroid', 'mine', 'dock', 'sell
 export type CoachTarget = (typeof COACH_TARGETS)[number];
 
 /** Named state tests a lesson is triggered or completed by (implemented in tutorial.ts; content may only name these). */
+/** The most rocks a claim licence can cover (masterplan v1.0 §7: "up to three simultaneously"). */
+export const MAX_CLAIM_SLOTS = 3;
+
 export const LESSON_CONDITIONS = [
   'claim-ready', 'has-colony', 'built-any', 'has-power', 'has-machine', 'recipe-set', 'carrying-input', 'unloaded', 'has-drone-bay', 'drone-working',
   'hostile-near', 'fired', 'boss-engaged', 'enemy-beaten', 'took-ship', 'wreck-towable', 'towed',

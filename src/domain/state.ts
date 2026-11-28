@@ -33,8 +33,29 @@ export interface BuildingState {
   readonly recipe: string | null;
   /** Inputs taken out of storage for the batch in progress; returned on cancel. */
   readonly reserved: Readonly<Record<string, number>> | null;
-  /** Ticks of powered work done on the current batch. */
+  /** Ticks of powered work done on the current batch (a fuel burner: ticks the loaded fuel has burned). */
   readonly progress: number;
+  /** A trade dock's standing order and its shuttle's trip; null for every other building, or a dock with no route. */
+  readonly route: TradeRouteState | null;
+}
+
+/**
+ * A trade dock's standing order (masterplan v1.0 §6 "automated route"): sell a colony good at a station in
+ * the colony's system, keeping `keep` units back, or buy one there until storage holds `keep`.
+ */
+export interface TradeOrder {
+  readonly kind: 'sell' | 'buy';
+  readonly resource: string;
+  readonly station: string;
+  readonly keep: number;
+}
+
+/** The dock's shuttle: at home (loading or waiting), flying out, or flying back with what it carries. */
+export interface TradeRouteState {
+  readonly order: TradeOrder;
+  readonly phase: 'home' | 'outbound' | 'returning';
+  readonly ticks: number;
+  readonly cargo: Readonly<Record<string, number>>;
 }
 
 export type DroneTask = { readonly kind: 'mine'; readonly resource: string } | { readonly kind: 'sell'; readonly resource: string; readonly station: string };
@@ -58,6 +79,8 @@ export interface DroneState {
 }
 
 export interface ColonyState {
+  /** `colony.<n>` in claim order: the first claim is `colony.1`. Colonies are kept and stepped in this order. */
+  readonly id: string;
   readonly site: string;
   readonly buildings: readonly BuildingState[];
   readonly storage: Readonly<Record<string, number>>;
@@ -198,7 +221,7 @@ export interface StoredShip {
 }
 
 /** What a parked ship has been told to do (masterplan fleet orders): mine a sector, or haul colony goods to its station. */
-export type FleetOrder = { readonly kind: 'mine'; readonly sector: string; readonly resource: string } | { readonly kind: 'haul'; readonly resource: string };
+export type FleetOrder = { readonly kind: 'mine'; readonly sector: string; readonly resource: string } | { readonly kind: 'haul'; readonly resource: string; readonly site: string };
 
 export interface FleetJob {
   readonly order: FleetOrder;
@@ -242,7 +265,7 @@ export interface TutorialState {
 }
 
 export interface GameState {
-  readonly schemaVersion: 14;
+  readonly schemaVersion: 15;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -282,7 +305,11 @@ export interface GameState {
   readonly markets: Readonly<Record<string, MarketState>>;
   /** What the player last saw at each station they have docked at (masterplan 3.1: learn spreads). */
   readonly marketMemory: Readonly<Record<string, MarketMemory>>;
-  readonly colony: ColonyState | null;
+  /** Every claimed rock, in claim order (by id). At most `claimSlots`, one per claim site. */
+  readonly colonies: readonly ColonyState[];
+  readonly nextColony: number;
+  /** How many claims the player's licence covers (masterplan v1.0 §7: one in chapter 1, two in chapter 4, three in chapter 7). */
+  readonly claimSlots: number;
 
   readonly dockedAt: string | null;
   readonly target: string | null;
@@ -326,14 +353,23 @@ export type GameEvent =
   /** The coaching replay moved on (`step` null: it ended, `finished` says whether every step was done). */
   | { readonly type: 'TutorialReplayed'; readonly step: number | null; readonly finished: boolean }
   | { readonly type: 'TargetChanged'; readonly target: string | null }
-  | { readonly type: 'Claimed'; readonly site: string }
-  | { readonly type: 'Built'; readonly building: string; readonly def: string; readonly socket: number }
-  | { readonly type: 'RecipeSet'; readonly building: string; readonly recipe: string | null }
-  | { readonly type: 'Transferred'; readonly resource: string; readonly units: number; readonly direction: 'to-colony' | 'to-ship' }
-  | { readonly type: 'BatchFinished'; readonly building: string; readonly recipe: string }
-  | { readonly type: 'DroneBought'; readonly drone: string; readonly def: string; readonly credits: number }
-  | { readonly type: 'DroneAssigned'; readonly drone: string; readonly task: DroneTask | null }
-  | { readonly type: 'DroneMined'; readonly drone: string; readonly asteroid: string; readonly resource: string; readonly units: number }
+  | { readonly type: 'Claimed'; readonly site: string; readonly colony: string }
+  /** The claim licence now covers this many rocks. */
+  | { readonly type: 'ClaimSlotsRaised'; readonly slots: number }
+  | { readonly type: 'Built'; readonly site: string; readonly building: string; readonly def: string; readonly socket: number }
+  | { readonly type: 'RecipeSet'; readonly site: string; readonly building: string; readonly recipe: string | null }
+  | { readonly type: 'Transferred'; readonly site: string; readonly resource: string; readonly units: number; readonly direction: 'to-colony' | 'to-ship' }
+  | { readonly type: 'BatchFinished'; readonly site: string; readonly building: string; readonly recipe: string }
+  /** A fuel burner (fusion reactor) took fuel from colony storage and lit. */
+  | { readonly type: 'FuelLoaded'; readonly site: string; readonly building: string; readonly resource: string; readonly units: number }
+  /** Its fuel burned out and storage had none to load: it is dark until fuel arrives. */
+  | { readonly type: 'FuelRanOut'; readonly site: string; readonly building: string }
+  | { readonly type: 'RouteSet'; readonly site: string; readonly building: string; readonly order: TradeOrder | null }
+  /** A trade dock's shuttle sold or bought a load at a station. `credits` is what was received or paid, brokerage included. */
+  | { readonly type: 'DockTraded'; readonly site: string; readonly building: string; readonly kind: 'sell' | 'buy'; readonly station: string; readonly resource: string; readonly units: number; readonly credits: number }
+  | { readonly type: 'DroneBought'; readonly site: string; readonly drone: string; readonly def: string; readonly credits: number }
+  | { readonly type: 'DroneAssigned'; readonly site: string; readonly drone: string; readonly task: DroneTask | null }
+  | { readonly type: 'DroneMined'; readonly site: string; readonly drone: string; readonly asteroid: string; readonly resource: string; readonly units: number }
   | { readonly type: 'EnemySpawned'; readonly enemy: string; readonly def: string }
   | { readonly type: 'EnemyDestroyed'; readonly enemy: string; readonly bounty: number }
   | { readonly type: 'EnemyLeft'; readonly enemy: string; readonly reason: 'fled' | 'broke-off' }
@@ -363,7 +399,7 @@ export type GameEvent =
   | { readonly type: 'CaptainHired'; readonly ship: string; readonly credits: number }
   | { readonly type: 'JobAssigned'; readonly ship: string; readonly order: FleetOrder }
   | { readonly type: 'JobRecalled'; readonly ship: string }
-  | { readonly type: 'FleetSold'; readonly ship: string; readonly resource: string; readonly units: number; readonly credits: number }
+  | { readonly type: 'FleetSold'; readonly ship: string; readonly site: string | null; readonly resource: string; readonly units: number; readonly credits: number }
   | { readonly type: 'FleetJobEnded'; readonly ship: string; readonly reason: 'recalled' | 'damaged' }
   | { readonly type: 'LaneJumped'; readonly gate: string; readonly fuel: number; readonly system: string }
   | { readonly type: 'HazardEntered'; readonly hazard: string }
@@ -378,7 +414,7 @@ export type GameEvent =
   | { readonly type: 'SectorChanged'; readonly from: string; readonly to: string }
   | { readonly type: 'Discovered'; readonly landmark: string }
   | { readonly type: 'Salvaged'; readonly landmark: string; readonly credits: number; readonly cargo: Readonly<Record<string, number>> }
-  | { readonly type: 'DroneSold'; readonly drone: string; readonly resource: string; readonly units: number; readonly credits: number }
+  | { readonly type: 'DroneSold'; readonly site: string; readonly drone: string; readonly resource: string; readonly units: number; readonly credits: number }
   | { readonly type: 'MissionStarted'; readonly mission: string }
   | { readonly type: 'ObjectiveCompleted'; readonly mission: string; readonly objective: string }
   | { readonly type: 'MissionStageCompleted'; readonly mission: string; readonly stage: string }
@@ -391,9 +427,9 @@ export type GameEvent =
   | { readonly type: 'GoodsGiven'; readonly resource: string; readonly toStorage: number; readonly toHold: number }
   | { readonly type: 'CargoHandedOver'; readonly resource: string; readonly units: number }
   | { readonly type: 'MissionRouteTaken'; readonly mission: string; readonly stage: string; readonly route: string }
-  | { readonly type: 'BuildingGranted'; readonly building: string }
+  | { readonly type: 'BuildingGranted'; readonly site: string; readonly building: string }
   /** `drone` is null when every cradle was full and its price was paid instead. */
-  | { readonly type: 'DroneGiven'; readonly def: string; readonly drone: string | null; readonly credits: number }
+  | { readonly type: 'DroneGiven'; readonly def: string; readonly site: string | null; readonly drone: string | null; readonly credits: number }
   | { readonly type: 'HullGiven'; readonly ship: string; readonly hull: string; readonly station: string; readonly credits: number }
   /** A reward hull: `ship` is null when one was already owned or no berth was free, and its price came as `credits` instead. */
   | { readonly type: 'HullGranted'; readonly hull: string; readonly ship: string | null; readonly station: string; readonly credits: number }

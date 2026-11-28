@@ -4,7 +4,8 @@ import { selectTarget } from '../application/selectors.ts';
 import { missionMarkers } from '../application/navigation.ts';
 import { visibleContacts } from '../domain/world.ts';
 import { FixedStepAccumulator } from '../domain/clock.ts';
-import { machineStatus, powerReport } from '../domain/colony.ts';
+import { machineStatus, powerReport, wantsPower } from '../domain/colony.ts';
+import { shieldCover, turretShots } from '../domain/defence.ts';
 import { LINK_TICKS } from '../domain/boarding.ts';
 import { enemyIntent, isDisabled } from '../domain/combat.ts';
 import { enemyWeapon } from '../domain/encounters.ts';
@@ -309,22 +310,23 @@ export class FlightScene extends Phaser.Scene {
     }
   }
 
-  /** Buildings on the home rock, placed on their sockets. The first home visibly grows. */
+  /** Buildings on the player's rocks in this sector, placed on their sockets. Every claim visibly grows. */
   private syncColony(): void {
     const { game } = this.deps;
-    const colony = game.state.colony;
-    const key = colony === null ? '' : `${colony.site}|${colony.buildings.map((b) => `${b.def}@${b.socket}`).join(',')}`;
+    const sector = sectorOf(game.content, game.state);
+    const here = game.state.colonies.filter((c) => sector.claimSites.some((s) => s.id === c.site));
+    const key = here.map((c) => `${c.site}|${c.buildings.map((b) => `${b.def}@${b.socket}`).join(',')}`).join(';');
     if (key === this.colonyKey) return;
     this.colonyKey = key;
     for (const s of this.colonySprites) s.destroy();
     this.colonySprites = [];
-    if (colony === null) return;
-    const site = sectorOf(game.content, game.state).claimSites.find((s) => s.id === colony.site);
-    if (!site) return; // the colony is in another sector
-    this.colonySprites.push(this.add.image(site.x, site.y, 'sprites', 'building.union.claim-beacon'));
-    for (const b of colony.buildings) {
-      const socket = site.sockets[b.socket]!;
-      this.colonySprites.push(this.add.image(site.x + socket.x, site.y + socket.y, 'sprites', game.content.buildings.get(b.def)!.sprite));
+    for (const colony of here) {
+      const site = sector.claimSites.find((s) => s.id === colony.site)!;
+      this.colonySprites.push(this.add.image(site.x, site.y, 'sprites', 'building.union.claim-beacon'));
+      for (const b of colony.buildings) {
+        const socket = site.sockets[b.socket]!;
+        this.colonySprites.push(this.add.image(site.x + socket.x, site.y + socket.y, 'sprites', game.content.buildings.get(b.def)!.sprite));
+      }
     }
     this.children.bringToTop(this.ship);
     for (const e of this.exhausts) this.children.bringToTop(e.sprite);
@@ -361,22 +363,27 @@ export class FlightScene extends Phaser.Scene {
   /** Drones are drawn where the simulation says they are, nose toward travel. */
   private syncDrones(): void {
     const { game } = this.deps;
-    const colonyHere = game.state.colony !== null && sectorOf(game.content, game.state).claimSites.some((c) => c.id === game.state.colony!.site);
-    const drones = colonyHere ? game.state.colony!.drones : [];
+    // Drones of every colony in this sector; keys carry the colony id, since drone ids repeat between colonies.
+    const sector = sectorOf(game.content, game.state);
     const alive = new Set<string>();
-    for (const d of drones) {
-      alive.add(d.id);
-      let sprite = this.droneSprites.get(d.id);
-      if (!sprite) {
-        sprite = this.add.image(0, 0, 'sprites', game.content.drones.get(d.def)!.sprite);
-        this.droneSprites.set(d.id, sprite);
-        this.children.bringToTop(this.ship);
-        this.children.bringToTop(this.overlay);
+    for (const colony of game.state.colonies) {
+      if (!sector.claimSites.some((c) => c.id === colony.site)) continue;
+      const drones = colony.drones;
+      for (const d of drones) {
+        const key = `${colony.id}/${d.id}`;
+        alive.add(key);
+        let sprite = this.droneSprites.get(key);
+        if (!sprite) {
+          sprite = this.add.image(0, 0, 'sprites', game.content.drones.get(d.def)!.sprite);
+          this.droneSprites.set(key, sprite);
+          this.children.bringToTop(this.ship);
+          this.children.bringToTop(this.overlay);
+        }
+        // Parked drones sit on their bay instead of all stacking on the rock's centre.
+        const parked = d.phase === 'home';
+        const index = drones.indexOf(d);
+        sprite.setPosition(Math.round(d.x + (parked ? -10 + index * 8 : 0)), Math.round(d.y + (parked ? 46 : 0))).setRotation(parked ? 0 : quantizeHeading(d.heading));
       }
-      // Parked drones sit on their bay instead of all stacking on the rock's centre.
-      const parked = d.phase === 'home';
-      const index = drones.indexOf(d);
-      sprite.setPosition(Math.round(d.x + (parked ? -10 + index * 8 : 0)), Math.round(d.y + (parked ? 46 : 0))).setRotation(parked ? 0 : quantizeHeading(d.heading));
     }
     for (const [id, sprite] of this.droneSprites) {
       if (alive.has(id)) continue;
@@ -596,20 +603,45 @@ export class FlightScene extends Phaser.Scene {
       g.strokeCircle(c.x, c.y, Math.round(c.collisionRadius + 6 + phase * 22));
     }
 
-    // Colony lamps: steady teal when a machine works, slow red blink when it is stuck.
-    if (state.colony !== null) {
-      const colony = state.colony;
+    // Colony lamps: steady teal when a machine works (or a reactor burns, a gun or field has power), slow red blink when it is stuck.
+    for (const colony of state.colonies) {
       const site = sector.claimSites.find((s) => s.id === colony.site);
+      if (!site) continue;
       const power = powerReport(game.content, colony);
-      for (const b of site ? colony.buildings : []) {
-        if (game.content.buildings.get(b.def)!.machine === null) continue;
-        const status = machineStatus(game.content, colony, b, power);
-        const socket = site!.sockets[b.socket]!;
-        const lx = site!.x + socket.x + 6;
-        const ly = site!.y + socket.y - 8;
-        if (status === 'running') g.fillStyle(0x74c5b3, 1).fillRect(lx, ly, 2, 2);
-        else if (status !== 'no-recipe' && this.frameCount % 60 < 30) g.fillStyle(0xef8269, 1).fillRect(lx, ly, 2, 2);
+      for (const b of colony.buildings) {
+        const def = game.content.buildings.get(b.def)!;
+        const socket = site.sockets[b.socket]!;
+        const lx = site.x + socket.x + 6;
+        const ly = site.y + socket.y - 8;
+        let lamp: 'ok' | 'stuck' | 'none' = 'none';
+        if (def.machine !== null) {
+          const status = machineStatus(game.content, colony, b, power);
+          lamp = status === 'running' ? 'ok' : status === 'no-recipe' ? 'none' : 'stuck';
+        } else if (def.fuel !== null) lamp = power.lit.has(b.id) ? 'ok' : power.demand > 0 ? 'stuck' : 'none';
+        else if (def.turret !== null || def.shield !== null || def.trade !== null) lamp = !wantsPower(def, b) ? 'none' : power.powered.has(b.id) ? 'ok' : 'stuck';
+        if (lamp === 'ok') g.fillStyle(0x74c5b3, 1).fillRect(lx, ly, 2, 2);
+        else if (lamp === 'stuck' && this.frameCount % 60 < 30) g.fillStyle(0xef8269, 1).fillRect(lx, ly, 2, 2);
       }
+    }
+
+    // A powered shield field over the ship while a raider is about: a faint ring, brighter as it takes fire.
+    if (state.encounter.enemy !== null && state.dockedAt === null) {
+      const cover = shieldCover(game.content, state, state.ship.x, state.ship.y);
+      if (cover !== null) g.lineStyle(1, 0x8fd3f0, 0.25 + (this.frameCount % 120 < 60 ? 0.1 : 0)).strokeCircle(Math.round(cover.x), Math.round(cover.y), Math.round(cover.radius));
+    }
+    // Turret tracers: the guns hit every tick (turretShots, the same rule the combat step uses); the bursts are drawn two ticks in three.
+    for (const shot of turretShots(game.content, state, state.encounter.enemy)) {
+      const enemy = state.encounter.enemy!;
+      const d = Math.hypot(enemy.x - shot.x, enemy.y - shot.y) || 1;
+      const ux = (enemy.x - shot.x) / d;
+      const uy = (enemy.y - shot.y) / d;
+      const phase = state.tick % 3;
+      if (phase === 2) continue;
+      const from = 6 + phase * Math.min(40, d / 3);
+      const to = Math.min(d, from + 18);
+      g.lineStyle(2, 0xffe1a0, 1).lineBetween(Math.round(shot.x + ux * from), Math.round(shot.y + uy * from), Math.round(shot.x + ux * to), Math.round(shot.y + uy * to));
+      // Muzzle flash at the barrels on the first tick of each burst.
+      if (phase === 0) g.fillStyle(0xfff6d8, 1).fillRect(Math.round(shot.x + ux * 5) - 1, Math.round(shot.y + uy * 5) - 1, 3, 3);
     }
 
     const target = selectTarget(game.content, state);
@@ -763,7 +795,7 @@ export class FlightScene extends Phaser.Scene {
     });
 
     // Drone cutting beams: short and thin, from the drone's prong to the rock.
-    for (const d of this.droneSprites.size > 0 ? (state.colony?.drones ?? []) : []) {
+    for (const d of this.droneSprites.size > 0 ? state.colonies.filter((c) => sector.claimSites.some((s) => s.id === c.site)).flatMap((c) => c.drones) : []) {
       if (d.phase !== 'working') continue;
       const rock = state.asteroids.find((a) => a.id === d.rock);
       if (!rock) continue;

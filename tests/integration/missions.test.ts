@@ -269,7 +269,7 @@ describe('chapter 1, end to end through commands and ticks', () => {
     s = must(content, s, { type: 'Build', def: 'building.power.solar-array', socket: 1 });
     s = must(content, s, { type: 'Build', def: 'building.storage.depot', socket: 2 });
     expect(nextObjective(content, s, HOLLOW)!.id).toBe('refine-plates');
-    s = must(content, s, { type: 'SetRecipe', building: s.colony!.buildings[0]!.id, recipe: 'recipe.ferrite-plates' });
+    s = must(content, s, { type: 'SetRecipe', building: s.colonies[0]!.buildings[0]!.id, recipe: 'recipe.ferrite-plates' });
     s = mineUntil(s, FERRITE, 16);
     s = flyTo(content, s, site.x, site.y, site.manageRadius - 25);
     s = must(content, s, { type: 'Transfer', resource: FERRITE, units: s.cargo[FERRITE]!, direction: 'to-colony' });
@@ -277,12 +277,12 @@ describe('chapter 1, end to end through commands and ticks', () => {
     // Twelve plates finish the stage; Ivo calls.
     expect(nextObjective(content, s, HOLLOW)!.id).toBe('answer-ivo');
     expect(s.comms).toEqual(['dialogue.ivo.registered']);
-    const plates = s.colony!.storage[PLATES] ?? 0;
+    const plates = s.colonies[0]!.storage[PLATES] ?? 0;
     const beforeIvo = s.credits;
     s = readComms(s, { 'dialogue.ivo.registered': ['cinder', 'ok'] });
     expect(s.missions.completed).toEqual([OPENING, MARA, HOLLOW]);
     expect(s.credits).toBe(beforeIvo + 900);
-    expect((s.colony!.storage[PLATES] ?? 0) + (s.cargo[PLATES] ?? 0)).toBeGreaterThan(plates);
+    expect((s.colonies[0]!.storage[PLATES] ?? 0) + (s.cargo[PLATES] ?? 0)).toBeGreaterThan(plates);
     expect(s.flags['unlock.cinder']).toBe(true);
     // Chapter 2 begins at once (M4-02): More Than One Pair of Hands takes the free pin.
     expect(s.missions.pinned).toBe('mission.ch2.more-hands');
@@ -368,7 +368,7 @@ describe('mission rules', () => {
     const v12 = d.value.state;
     expect(v12.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
     expect(content.tutorialSteps[v12.tutorial.step]!.id).toBe('free');
-    expect(v12.colony!.buildings).toHaveLength(2);
+    expect(v12.colonies[0]!.buildings).toHaveLength(2);
     expect(v12.flags['deed.first-claim'] && v12.flags['unlock.cinder']).toBe(true);
     const events: GameEvent[] = [];
     let s = steps(content, v12, HOLD, 1, events);

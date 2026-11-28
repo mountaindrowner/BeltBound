@@ -246,8 +246,8 @@ describe('licences (masterplan 3.3: smelter and chemical licences)', () => {
     let s = pilot();
     s = { ...s, ship: { ...s.ship, x: SITE.x, y: SITE.y + 30 } };
     s = must(content, s, { type: 'Claim', site: SITE.id });
-    for (const def of ['building.power.solar-array', 'building.power.solar-array']) s = must(content, s, { type: 'Build', def, socket: s.colony!.buildings.length });
-    return { ...s, colony: { ...s.colony!, storage: { [PLATES]: 40, 'resource.glass': 12, 'resource.nickel-ore': 6, 'resource.coolant': 4, 'resource.volatile-ice': 4 } } };
+    for (const def of ['building.power.solar-array', 'building.power.solar-array']) s = must(content, s, { type: 'Build', def, socket: s.colonies[0]!.buildings.length });
+    return { ...s, colonies: [{ ...s.colonies[0]!, storage: { [PLATES]: 40, 'resource.glass': 12, 'resource.nickel-ore': 6, 'resource.coolant': 4, 'resource.volatile-ice': 4 } }] };
   }
 
   it('Build refuses a licensed building with the sentence the player sees, and the colony sheet shows why', () => {
@@ -267,13 +267,13 @@ describe('licences (masterplan 3.3: smelter and chemical licences)', () => {
     s = must(content, s, { type: 'Build', def: SMELTER, socket: 2 });
     s = must(content, s, { type: 'Build', def: CHEM, socket: 3 });
     expect(s.credits).toBe(50_000 - 600 - 1600 - 1500);
-    expect(s.colony!.storage).toMatchObject({ [PLATES]: 40 - 16 - 12, 'resource.glass': 2 });
-    const [smelter, plant] = s.colony!.buildings.slice(2);
+    expect(s.colonies[0]!.storage).toMatchObject({ [PLATES]: 40 - 16 - 12, 'resource.glass': 2 });
+    const [smelter, plant] = s.colonies[0]!.buildings.slice(2);
     s = must(content, s, { type: 'SetRecipe', building: smelter!.id, recipe: 'recipe.alloy-plates' });
     s = must(content, s, { type: 'SetRecipe', building: plant!.id, recipe: 'recipe.fuel-cells' });
     s = steps(content, s, IDLE, 25 * 30 + 2);
-    expect(s.colony!.storage['resource.alloy-plates']).toBe(3);
-    expect(s.colony!.storage['resource.fuel-cell']).toBe(4);
+    expect(s.colonies[0]!.storage['resource.alloy-plates']).toBe(3);
+    expect(s.colonies[0]!.storage['resource.fuel-cell']).toBe(4);
     assertInvariants(content, s);
     // A recipe whose licence is not held is listed, locked, with its reason, and SetRecipe refuses it.
     const unlicensed = { ...s, flags: Object.fromEntries(Object.entries(s.flags).filter(([k]) => k !== 'licence.smelter')) as GameState['flags'] };

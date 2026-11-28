@@ -1,7 +1,7 @@
 import type { Game } from '../application/game.ts';
 import { selectLessonLog, type CoachContext } from '../application/coach.ts';
 import { replayBlocker } from '../domain/tutorial.ts';
-import { selectCodex, selectColony, selectContracts, selectDialogue, selectHangar, selectJournal, selectStandings, selectSupplies, selectTrade, selectTransmissionLog, selectTransmissionReplay, selectWorkshop, type AdviceTarget, type ColonyFlowView, type ContractView, type FleetShipView } from '../application/selectors.ts';
+import { selectCodex, selectColonies, selectColony, selectContracts, selectDialogue, selectHangar, selectJournal, selectStandings, selectSupplies, selectTrade, selectTransmissionLog, selectTransmissionReplay, selectWorkshop, type AdviceTarget, type ColonyFlowView, type ContractView, type FleetShipView } from '../application/selectors.ts';
 import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
 import { courseWaypoint, selectReachMap, selectSectorMap, selectSystemMap, type Course } from '../application/navigation.ts';
 import { el, h } from './dom.ts';
@@ -689,6 +689,22 @@ export class Panels {
     for (const b of view.buildings) {
       const head = h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, b.name), h('div', { class: b.working ? 'sub good' : 'sub warn', 'data-status': b.id }, b.status)));
       const box = h('div', { class: `slot${focus(`building:${b.id}`)}` }, head);
+      if (b.routes.length > 0) {
+        // A trade dock: its one standing order, picked from what this colony holds, makes or needs.
+        const offers = h('div', { class: 'offers', 'data-routes': b.id });
+        if (b.routeNote !== null) offers.append(h('p', { class: 'note' }, b.routeNote));
+        for (const r of b.routes) {
+          offers.append(
+            h(
+              'div',
+              { class: 'row' },
+              h('div', { class: 'grow' }, h('div', { class: 'sub' }, r.label), r.blocked !== null && !r.active ? h('div', { class: 'sub warn' }, r.blocked) : null),
+              h('button', { type: 'button', 'aria-pressed': String(r.active), 'data-route': r.order === null ? 'none' : `${r.order.kind}:${r.order.resource}:${r.order.station}`, disabled: r.active || r.blocked !== null, click: () => this.run(game.dispatch({ type: 'SetRoute', building: b.id, order: r.order })) }, r.active ? 'Running' : r.order === null ? 'Stop' : r.order.kind === 'sell' ? 'Sell' : 'Buy'),
+            ),
+          );
+        }
+        box.append(offers);
+      }
       if (b.isMachine) {
         const offers = h('div', { class: 'offers' });
         for (const r of b.recipes) {
@@ -770,7 +786,7 @@ export class Panels {
     store.append(rows);
     body.append(store);
 
-    return h('section', { class: 'sheet', 'aria-label': 'Colony' }, h('header', {}, h('h2', {}, view.name), h('button', { type: 'button', id: 'btn-colony-close', class: 'primary', click: () => this.back() }, 'Leave')), body);
+    return h('section', { class: 'sheet', 'aria-label': 'Colony' }, h('header', {}, h('div', { class: 'grow' }, h('h2', {}, view.name), h('div', { class: 'sub', id: 'colony-which' }, `${view.sectorName} · ${view.claims}`)), h('button', { type: 'button', id: 'btn-colony-close', class: 'primary', click: () => this.back() }, 'Leave')), body);
   }
 
   /** Optional detail, collapsed by default: per-resource in/out per minute, storage and power, in words and signs. */
@@ -898,6 +914,26 @@ export class Panels {
     return h('section', { class: 'sheet', 'aria-label': 'Lessons' }, h('header', {}, h('h2', {}, 'Lessons'), h('button', { type: 'button', id: 'btn-lessons-back', click: () => this.back() }, 'Back')), body);
   }
 
+  /** Every claim with its state and bottleneck (read-only; orders are given at the rock), and the licence count. */
+  private coloniesList(): HTMLElement {
+    const { game } = this;
+    const view = selectColonies(game.content, game.state);
+    const box = h('div', { id: 'journal-colonies' }, h('div', { class: 'role-head' }, `COLONIES · ${view.claims}`));
+    if (view.colonies.length === 0) box.append(h('p', { class: 'note' }, 'No claim yet. A claim site on the map can be claimed with a deed.'));
+    for (const c of view.colonies) {
+      box.append(
+        h(
+          'div',
+          { class: 'row', 'data-colony': c.site },
+          h('div', { class: 'grow' }, h('div', {}, `${c.name} · ${c.sectorName}${c.inReach ? ' · in reach' : c.here ? ' · this sector' : ''}`), h('div', { class: 'sub' }, c.status), h('div', { class: c.ok ? 'sub good' : 'sub warn' }, c.advice)),
+          h('button', { type: 'button', 'data-colony-map': c.site, click: () => { this.open = { kind: 'map', tab: 'sector', sector: c.sector, selected: c.site }; this.render(); } }, 'Map'),
+        ),
+      );
+    }
+    if (view.note !== null) box.append(h('p', { class: 'note' }, view.note));
+    return box;
+  }
+
   /** The journal (masterplan §06.1): pin the next objective; what each job pays; what is done. */
   private journalSheet(): HTMLElement {
     const { game } = this;
@@ -951,6 +987,7 @@ export class Panels {
       }
       body.append(h('div', { class: 'role-head' }, 'TRANSMISSIONS'), log);
     }
+    body.append(this.coloniesList());
     const learnedCount = game.state.tutorial.lessons.length;
     body.append(h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', {}, 'LESSONS'), h('div', { class: 'sub' }, `PIP's tips, to read again${learnedCount > 0 ? ` (${learnedCount} learned)` : ''}.`)), h('button', { type: 'button', id: 'btn-lessons', click: () => { this.open = { kind: 'menu', confirmNew: false, journal: true, lessons: true }; this.render(); } }, 'Lessons…')));
     return h('section', { class: 'sheet', 'aria-label': 'Journal' }, h('header', {}, h('h2', {}, 'Journal'), h('button', { type: 'button', id: 'btn-journal-back', click: () => this.openMenu() }, 'Back')), body);

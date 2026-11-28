@@ -1,5 +1,5 @@
 import { SIM_HZ } from './clock.ts';
-import { addUnits } from './colony.ts';
+import { addUnits, colonyAt, withColony } from './colony.ts';
 import type { Content, SectorDef, StationDef } from './content-types.ts';
 import { quoteSell } from './market.ts';
 import { campaignChapter } from './missions.ts';
@@ -75,7 +75,8 @@ export function planJob(content: Content, state: GameState, ship: StoredShip, or
   const f = content.fleet;
   const { station, sector: home } = stationById(content, ship.station);
   const stats = shipStatsOf(content, state, ship);
-  const where = order.kind === 'mine' ? content.sectors.get(order.sector) : content.sectors.get(state.colony ? siteSector(content, state.colony.site) : home.id);
+  const colony = order.kind === 'haul' ? colonyAt(state, order.site) : null;
+  const where = order.kind === 'mine' ? content.sectors.get(order.sector) : content.sectors.get(siteSector(content, order.site));
   const route = where ? gateRoute(content, home.id, where.id) : null;
   const travel = route === null ? 0 : (route.length === 0 ? f.travelSeconds.sameSector : f.travelSeconds.perGate * route.length) * SIM_HZ;
   const resource = content.resources.get(order.resource);
@@ -93,11 +94,11 @@ export function planJob(content: Content, state: GameState, ship: StoredShip, or
     else if (stats.miningRateMilli <= 0) blocked = 'Fit a mining laser first';
     else workTicks = Math.ceil((units * 1000 * SIM_HZ) / stats.miningRateMilli);
   } else {
-    if (state.colony === null) blocked = 'You have no colony';
+    if (colony === null) blocked = 'You have no colony there';
     else {
-      units = Math.min(units, state.colony.storage[order.resource] ?? 0);
+      units = Math.min(units, colony.storage[order.resource] ?? 0);
       workTicks = f.unloadSeconds * SIM_HZ;
-      if ((state.colony.storage[order.resource] ?? 0) === 0) blocked = `No ${resource.name.toLowerCase()} in colony storage`;
+      if ((colony.storage[order.resource] ?? 0) === 0) blocked = `No ${resource.name.toLowerCase()} in colony storage`;
     }
   }
   const credits = resource && entry && units > 0 ? quoteSell(resource, { target: entry.target, stock: state.markets[station.id]?.stock[order.resource] ?? entry.stock }, units).total : 0;
@@ -139,11 +140,12 @@ export function stepFleet(content: Content, state: GameState, events: GameEvent[
         ship = { ...ship, job: { ...job, phase: 'returning', ticks: 0, cargo: { [job.order.resource]: plan.unitsPerTrip } } };
       } else {
         // Hauling: load what the colony has, up to the hold; wait if there is nothing yet.
-        const have = s.colony?.storage[job.order.resource] ?? 0;
+        const from = colonyAt(s, job.order.site);
+        const have = from?.storage[job.order.resource] ?? 0;
         const units = Math.min(have, plan.unitsPerTrip);
         if (units <= 0) ship = { ...ship, job: { ...job, ticks: plan.workTicks } };
         else {
-          s = { ...s, colony: { ...s.colony!, storage: addUnits(s.colony!.storage, { [job.order.resource]: units }, -1) } };
+          s = withColony(s, { ...from!, storage: addUnits(from!.storage, { [job.order.resource]: units }, -1) });
           ship = { ...ship, job: { ...job, phase: 'returning', ticks: 0, cargo: { [job.order.resource]: units } } };
         }
       }
@@ -164,7 +166,7 @@ export function stepFleet(content: Content, state: GameState, events: GameEvent[
         if (credits + quote.total > MAX_CREDITS) continue;
         credits += quote.total;
         stock[id] = quote.stockAfter;
-        events.push({ type: 'FleetSold', ship: ship.id, resource: id, units, credits: quote.total });
+        events.push({ type: 'FleetSold', ship: ship.id, site: job.order.kind === 'haul' ? job.order.site : null, resource: id, units, credits: quote.total });
       }
       s = { ...s, credits, markets: { ...s.markets, [station.id]: { version: market.version + 1, stock } } };
       const hullMax = content.hulls.get(ship.hullId)!.base.hull * 1000;

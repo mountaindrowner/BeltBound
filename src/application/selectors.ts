@@ -1,4 +1,6 @@
-import { batchTicks, buildBlocker, buildingCost, freeSockets as freeSocketsOf, machineStatus, powerReport, siteOf, storageCapacity, storageUsed } from '../domain/colony.ts';
+import { batchTicks, buildBlocker, buildingCost, burnTicks, claimBlocker, colonyAt, firstColony, freeSockets as freeSocketsOf, machineStatus, powerReport, siteOf, storageCapacity, storageUsed, wantsPower } from '../domain/colony.ts';
+import { turretShots } from '../domain/defence.ts';
+import { dockStations, dockStatus, goodsName, routeBlocker } from '../domain/trade-dock.ts';
 import { colonyFlow, minerRatePerMinute, type ColonyFlow } from '../domain/colony-flow.ts';
 import { droneBuyBlocker, droneCapacity, minimumLoad, nearestRock } from '../domain/drones.ts';
 import { isVisited } from './navigation.ts';
@@ -17,7 +19,7 @@ import { brokerOffer, checkFit, colonyInReach, FUEL_CELL, licenceBlocker, recove
 import type { Content, DialogueDef, Effect, HullRole, ModuleDef, ObjectiveDef, StationDef } from '../domain/content-types.ts';
 import { choiceBlocker, nextObjective, objectiveStatus } from '../domain/missions.ts';
 import { gateRoute, presentLandmarks, rocksIn, sectorOfSite, visibleContacts } from '../domain/world.ts';
-import { cargoUsed, type ContractState, type DroneTask, type FleetOrder, type GameState, type StoredShip } from '../domain/state.ts';
+import { cargoUsed, type BuildingState, type ColonyState, type ContractState, type DroneTask, type FleetOrder, type GameState, type StoredShip, type TradeOrder } from '../domain/state.ts';
 import { evaluateFit, shipStats, type ShipStats } from '../domain/stats.ts';
 
 /** Read-only views for the UI. The UI never recomputes game rules itself. */
@@ -244,13 +246,22 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
   if (site) {
     const d = Math.hypot(state.ship.x - site.x, state.ship.y - site.y);
     const inRange = d <= site.manageRadius;
-    const mine = state.colony?.site === site.id;
-    const locked = !mine && site.requires !== null && !state.flags[site.requires.flag];
-    const reason = locked ? site.requires!.lockedText : inRange ? 'In range' : 'Fly closer';
+    const colony = colonyAt(state, site.id);
+    const claims = `Claims ${state.colonies.length}/${state.claimSlots}`;
+    if (colony !== null) {
+      const index = state.colonies.indexOf(colony) + 1;
+      return {
+        id: site.id, name: site.claimedName, detail: `Your claim${state.colonies.length > 1 ? ` ${index} of ${state.colonies.length}` : ''} · ${colony.buildings.length}/${site.sockets.length} sockets built`,
+        distance: Math.max(0, Math.round(d - site.manageRadius)), x: site.x, y: site.y, radius: site.collisionRadius,
+        action: { kind: 'manage', label: 'MANAGE', enabled: inRange, reason: inRange ? 'In range' : 'Fly closer' },
+      };
+    }
+    // The Claim command's own rule: the deed for this rock first, then the licence count ("Claims 1/1").
+    const blocked = claimBlocker(state, site);
     return {
-      id: site.id, name: mine ? site.claimedName : site.name, detail: mine ? `Your claim · ${state.colony!.buildings.length}/${site.sockets.length} sockets built` : state.colony ? 'Your transponder is bound elsewhere' : `Unclaimed · ${site.sockets.length} building sockets`,
+      id: site.id, name: site.name, detail: `Unclaimed · ${site.sockets.length} building sockets · ${claims}`,
       distance: Math.max(0, Math.round(d - site.manageRadius)), x: site.x, y: site.y, radius: site.collisionRadius,
-      action: mine ? { kind: 'manage', label: 'MANAGE', enabled: inRange, reason } : state.colony ? { kind: 'none' } : { kind: 'claim', label: 'CLAIM', enabled: inRange && !locked, reason },
+      action: { kind: 'claim', label: 'CLAIM', enabled: inRange && blocked === null, reason: blocked?.text ?? (inRange ? 'In range' : 'Fly closer') },
     };
   }
 
@@ -533,6 +544,19 @@ export interface ColonyBuildingView {
   readonly progressPercent: number;
   /** Recipes this machine knows; `locked` is the licence sentence for one it may not run yet (shown, never hidden). */
   readonly recipes: readonly { readonly id: string; readonly label: string; readonly locked: string | null }[];
+  /** A trade dock: the orders it can take (checked with SetRoute's own rule), and its current one in words. */
+  readonly routes: readonly RouteOption[];
+  readonly route: string | null;
+  /** Why the order cannot change right now (the shuttle is out), or null. */
+  readonly routeNote: string | null;
+}
+
+export interface RouteOption {
+  readonly label: string;
+  /** null: stop the route. */
+  readonly order: TradeOrder | null;
+  readonly active: boolean;
+  readonly blocked: string | null;
 }
 
 export interface BuildOption {
@@ -576,6 +600,11 @@ export interface DroneOffer {
 }
 
 export interface ColonyView {
+  readonly site: string;
+  readonly colonyId: string;
+  readonly sectorName: string;
+  /** "Claim 2 of 2 · licence 2/2". */
+  readonly claims: string;
   readonly name: string;
   readonly powerSupply: number;
   readonly powerDemand: number;
@@ -606,7 +635,7 @@ export type AdviceTarget =
   | { readonly kind: 'drone'; readonly id: string }
   | { readonly kind: 'drone-offer'; readonly def: string };
 
-export type AdviceCode = 'starter-kit' | 'nothing-built' | 'no-recipe' | 'power-deficit' | 'missing-input' | 'short-input' | 'storage-full' | 'drone-no-rock' | 'drone-no-job';
+export type AdviceCode = 'starter-kit' | 'nothing-built' | 'no-recipe' | 'power-deficit' | 'out-of-fuel' | 'low-fuel' | 'no-route' | 'missing-input' | 'short-input' | 'storage-full' | 'drone-no-rock' | 'drone-no-job';
 
 export interface BuildRecommendation {
   readonly def: string;
@@ -658,20 +687,58 @@ function bagText(content: Content, bag: Readonly<Record<string, number>>): strin
   return Object.entries(bag).map(([id, n]) => `${n} ${content.resources.get(id)!.name.toLowerCase()}`).join(' + ');
 }
 
-export function selectColony(content: Content, state: GameState): ColonyView | null {
-  const colony = state.colony;
+/**
+ * The colony sheet. For the colony on `site` if named; otherwise the colony in reach, else the first claim.
+ * `inReach` says whether this colony is the one the ship can give orders to now.
+ */
+export function selectColony(content: Content, state: GameState, siteId?: string): ColonyView | null {
+  const reach = colonyInReach(content, state);
+  const colony = siteId !== undefined ? colonyAt(state, siteId) : (reach?.colony ?? firstColony(state));
   if (colony === null) return null;
   const site = siteOf(content, colony);
   const power = powerReport(content, colony);
   const capacity = storageCapacity(content, colony);
   const used = storageUsed(colony);
+  const enemy = state.encounter.enemy;
+  const firing = new Set(turretShots(content, state, enemy).map((s) => s.building));
 
   const buildings = colony.buildings.map((b): ColonyBuildingView => {
     const def = content.buildings.get(b.def)!;
     const recipes = [...content.recipes.values()].filter((r) => r.machine === def.machine).map((r) => ({ id: r.id, label: `${r.name}: ${bagText(content, r.inputs)} → ${bagText(content, r.outputs)} in ${r.seconds}s`, locked: licenceBlocker(state, r) }));
+    const base = { id: b.id, name: def.name, socket: b.socket, recipes, routes: [] as RouteOption[], route: null as string | null, routeNote: null as string | null };
     if (def.machine === null) {
-      const status = def.power > 0 ? `Supplying ${def.power} power` : def.storage > 0 ? `+${def.storage} storage` : 'Standing by';
-      return { id: b.id, name: def.name, socket: b.socket, isMachine: false, recipe: null, status, working: true, progressPercent: 0, recipes };
+      const powered = power.powered.has(b.id);
+      const unpowered = `Unpowered: needs ${-def.power} (colony: ${power.demand} asked, ${power.supply} supplied)`;
+      let status: string;
+      let working = true;
+      let routes: RouteOption[] = [];
+      let route: string | null = null;
+      let routeNote: string | null = null;
+      if (def.fuel !== null) {
+        const fuelName = lower(content, def.fuel.resource);
+        const stocked = colony.storage[def.fuel.resource] ?? 0;
+        if (power.lit.has(b.id)) {
+          const left = b.reserved === null ? burnTicks(def) : burnTicks(def) - b.progress;
+          status = `Burning ${fuelName}s · +${def.power} power · this load ${Math.max(1, Math.ceil(left / (60 * SIM_HZ)))} min · ${stocked} in storage`;
+        } else if (power.demand === 0) status = `Idle: nothing needs power (${stocked} ${fuelName}s ready)`;
+        else {
+          status = `Dark: no ${fuelName}s in storage (${def.fuel.units} per ${Math.round(def.fuel.seconds / 60)} min)`;
+          working = false;
+        }
+      } else if (def.turret !== null) {
+        working = powered;
+        status = !powered ? unpowered : firing.has(b.id) ? `Firing on a raider · ${def.turret.dps} dps` : `On guard · ${def.turret.dps} dps within ${def.turret.range}`;
+      } else if (def.shield !== null) {
+        working = powered;
+        status = powered ? `Field up · raiders do ${def.shield.reductionPermille / 10}% less damage within ${def.shield.radius}` : unpowered;
+      } else if (def.trade !== null) {
+        status = dockStatus(content, state, colony, b);
+        working = b.route !== null && powered;
+        routes = routeOptions(content, colony, b);
+        if (b.route !== null && b.route.phase !== 'home') routeNote = 'The shuttle is out: its order can change when it is home';
+        route = b.route === null ? null : routeTitle(content, b.route.order);
+      } else status = def.power > 0 ? `Supplying ${def.power} power` : def.storage > 0 ? `+${def.storage} storage` : def.drones > 0 ? `${def.drones} drone cradles` : 'Standing by';
+      return { ...base, isMachine: false, recipe: null, status, working, progressPercent: 0, routes, route, routeNote };
     }
     const status = machineStatus(content, colony, b, power);
     const recipe = b.recipe === null ? null : content.recipes.get(b.recipe)!;
@@ -682,7 +749,7 @@ export function selectColony(content: Content, state: GameState): ColonyView | n
         text = 'Idle: no recipe set';
         break;
       case 'unpowered':
-        text = `Unpowered: needs ${-def.power}, colony supplies ${power.supply}`;
+        text = `Unpowered: needs ${-def.power} (colony: ${power.demand} asked, ${power.supply} supplied)`;
         break;
       case 'waiting-inputs':
         text = `Waiting for ${bagText(content, recipe!.inputs)}`;
@@ -696,12 +763,12 @@ export function selectColony(content: Content, state: GameState): ColonyView | n
         text = `Making ${recipe!.name.toLowerCase()} · ${percent}%`;
         break;
     }
-    return { id: b.id, name: def.name, socket: b.socket, isMachine: true, recipe: b.recipe, status: text, working: status === 'running', progressPercent: percent, recipes };
+    return { ...base, isMachine: true, recipe: b.recipe, status: text, working: status === 'running', progressPercent: percent };
   });
 
   const freeSockets = freeSocketsOf(site, colony);
   const buildOptions = [...content.buildings.values()].map((def): BuildOption => {
-    const preview = previewBuild(content, state, def.id);
+    const preview = previewBuild(content, state, colony, def.id);
     return { def: def.id, name: def.name, description: def.description, costText: preview.costText, blocked: preview.blocked, locked: licenceBlocker(state, def) !== null };
   });
 
@@ -720,22 +787,24 @@ export function selectColony(content: Content, state: GameState): ColonyView | n
     return { resource: id, name: content.resources.get(id)!.name, inColony, onShip, canUnload: Math.max(0, Math.min(onShip, room)), canLoad: Math.max(0, Math.min(inColony, shipSpace)) };
   });
 
-  const sector = sectorOf(content, state);
-  const station = sector.stations[0]!;
-  const minable = [...new Set(state.asteroids.map((a) => a.resource))].sort();
-  const capacityDrones = droneCapacity(content, state);
+  // Drones work their own colony's sector: its rocks and its station.
+  const sector = content.sectors.get(sectorOfSite(content, colony.site))!;
+  const station = sector.stations[0];
+  const minable = [...new Set(rocksIn(content, state, sector.id).filter((a) => a.remaining > 0).map((a) => a.resource))].sort();
+  const capacityDrones = droneCapacity(content, colony);
   const drones = colony.drones.map((d): DroneView => {
     const def = content.drones.get(d.def)!;
     const name = (id: string): string => content.resources.get(id)!.name.toLowerCase();
     const task = d.task;
-    const what = task === null ? '' : task.kind === 'mine' ? name(task.resource) : name(task.resource);
+    const what = task === null ? '' : name(task.resource);
+    const stationName = station?.name ?? 'the station';
     let status: string;
     switch (d.status) {
       case 'idle': status = task === null ? 'Idle: give it a job' : 'Getting ready'; break;
-      case 'outbound': status = task?.kind === 'sell' ? `Flying ${what} to ${station.name}` : `Flying to a ${what} rock`; break;
+      case 'outbound': status = task?.kind === 'sell' ? `Flying ${what} to ${stationName}` : `Flying to a ${what} rock`; break;
       case 'mining': status = `Mining ${what}`; break;
       case 'returning': status = 'Returning home'; break;
-      case 'selling': status = `Selling at ${station.name}`; break;
+      case 'selling': status = `Selling at ${stationName}`; break;
       case 'waiting-storage': status = 'Waiting: colony storage is full'; break;
       case 'waiting-goods': status = `Waiting for ${minimumLoad(def)}+ ${what} in storage`; break;
       case 'no-rock': status = `Stopped: no ${what} rock left in the sector`; break;
@@ -744,18 +813,108 @@ export function selectColony(content: Content, state: GameState): ColonyView | n
     const jobs: DroneView['jobs'] =
       def.role === 'miner'
         ? minable.map((r) => ({ label: `Mine ${name(r)}`, task: { kind: 'mine' as const, resource: r }, active: task?.kind === 'mine' && task.resource === r }))
-        : Object.keys(station.market).filter((r) => (colony.storage[r] ?? 0) > 0 || (task?.kind === 'sell' && task.resource === r) || content.resources.get(r)!.referencePrice >= 16).map((r) => ({ label: `Sell ${name(r)}`, task: { kind: 'sell' as const, resource: r, station: station.id }, active: task?.kind === 'sell' && task.resource === r }));
+        : station === undefined
+          ? []
+          : Object.keys(station.market).filter((r) => (colony.storage[r] ?? 0) > 0 || (task?.kind === 'sell' && task.resource === r) || content.resources.get(r)!.referencePrice >= 16).map((r) => ({ label: `Sell ${name(r)}`, task: { kind: 'sell' as const, resource: r, station: station.id }, active: task?.kind === 'sell' && task.resource === r }));
     const working = d.status === 'mining' || d.status === 'outbound' || d.status === 'returning' || d.status === 'selling';
     return { id: d.id, name: droneName(content, d.id, d.def), role: def.role, status, working, carrying: carried.length === 0 ? 'Empty' : carried.map(([r, n]) => `${n} ${name(r)}`).join(', '), jobs: [...jobs, { label: 'Stand down', task: null, active: task === null }] };
   });
   const droneOffers = [...content.drones.values()].map((def): DroneOffer => ({
     def: def.id, name: def.name, description: def.description, price: def.price,
-    blocked: droneOfferBlocked(content, state, def.id),
+    blocked: droneOfferBlocked(content, state, colony, def.id),
   }));
 
-  const flow = colonyFlow(content, state);
-  const advice = colonyAdvice(content, state, flow, storage);
-  return { drones, droneCapacity: capacityDrones, droneOffers, name: site.claimedName, powerSupply: power.supply, powerDemand: power.demand, storageUsed: used, storageCapacity: capacity, buildings, freeSockets, buildOptions, storage, unloadAllUnits: unloadAll, bottleneck: advice?.text ?? null, advice, flow: flowView(content, state, flow), inReach: colonyInReach(content, state) !== null };
+  const flow = colonyFlow(content, state, colony);
+  const advice = colonyAdvice(content, state, colony, flow, storage);
+  const index = state.colonies.findIndex((c) => c.id === colony.id);
+  return {
+    site: colony.site, colonyId: colony.id, sectorName: sector.name, claims: `Claim ${index + 1} of ${state.colonies.length} · licence ${state.colonies.length}/${state.claimSlots}`,
+    drones, droneCapacity: capacityDrones, droneOffers, name: site.claimedName, powerSupply: power.supply, powerDemand: power.demand, storageUsed: used, storageCapacity: capacity, buildings, freeSockets, buildOptions, storage, unloadAllUnits: unloadAll, bottleneck: advice?.text ?? null, advice, flow: flowView(content, colony, flow), inReach: reach?.colony.id === colony.id,
+  };
+}
+
+/** "Sell alloy plates at Freeport Exchange" / "Buy fuel cells at Dock Nine (keep 12)". */
+function routeTitle(content: Content, order: TradeOrder): string {
+  const station = [...content.sectors.values()].flatMap((x) => x.stations).find((x) => x.id === order.station)?.name ?? 'a station';
+  const name = goodsName(content, order.resource);
+  return order.kind === 'sell' ? `Sell ${name} at ${station}${order.keep > 0 ? ` (keep ${order.keep})` : ''}` : `Buy ${name} at ${station} (keep ${order.keep})`;
+}
+
+/** How many of a good a buy route keeps in storage: a dozen fuel cells (two hours of fusion), otherwise one shuttle load. */
+function buyKeep(dockCargo: number, resource: string): number {
+  return resource === FUEL_CELL ? 12 : dockCargo;
+}
+
+/**
+ * The orders a trade dock can take here, each checked with the SetRoute command's own rule: sell what
+ * the colony holds or makes, at each station in the system that buys it; buy fuel for its reactors and
+ * inputs for its machines where they are sold (goods the colony consumes are not offered for sale). The
+ * current order is listed first; "Stop" clears it. While the shuttle is out only the current order shows
+ * (the command refuses a change until it is home; the dock's row says so once).
+ */
+function routeOptions(content: Content, colony: ColonyState, building: BuildingState): RouteOption[] {
+  const def = content.buildings.get(building.def)!;
+  const current = building.route?.order ?? null;
+  if (building.route !== null && building.route.phase !== 'home') return [{ label: routeTitle(content, building.route.order), order: building.route.order, active: true, blocked: null }];
+  const made = colony.buildings.flatMap((b) => (b.recipe === null ? [] : Object.keys(content.recipes.get(b.recipe)!.outputs)));
+  const wanted = [
+    ...colony.buildings.flatMap((b) => (b.recipe === null ? [] : Object.keys(content.recipes.get(b.recipe)!.inputs))),
+    ...colony.buildings.flatMap((b) => { const f = content.buildings.get(b.def)!.fuel; return f === null ? [] : [f.resource]; }),
+  ];
+  const sellable = [...new Set([...Object.keys(colony.storage), ...made])].filter((r) => !wanted.includes(r)).sort();
+  const buyable = [...new Set(wanted)].sort();
+  const options: RouteOption[] = [];
+  const add = (order: TradeOrder): void => {
+    const active = current !== null && JSON.stringify(current) === JSON.stringify(order);
+    if (options.some((o) => JSON.stringify(o.order) === JSON.stringify(order))) return;
+    const blocked = routeBlocker(content, colony, building, order);
+    options.push({ label: routeTitle(content, order), order, active, blocked });
+  };
+  if (current !== null) add(current);
+  for (const { station } of dockStations(content, colony)) {
+    for (const r of sellable) if (station.market[r]) add({ kind: 'sell', resource: r, station: station.id, keep: 0 });
+    for (const r of buyable) if (station.market[r]) add({ kind: 'buy', resource: r, station: station.id, keep: buyKeep(def.trade!.cargo, r) });
+  }
+  if (current !== null) options.push({ label: 'Stop the route', order: null, active: false, blocked: null });
+  return options;
+}
+
+/** Every claim, for the journal's Colonies page and the maps: where it is and how it is doing, in claim order. */
+export interface ColonySummary {
+  readonly site: string;
+  readonly name: string;
+  readonly sector: string;
+  readonly sectorName: string;
+  readonly here: boolean;
+  readonly inReach: boolean;
+  /** "Power 30/80 · storage 120/300 · 6 buildings · 2 drones". */
+  readonly status: string;
+  /** The colony's bottleneck line, or "Everything is running". */
+  readonly advice: string;
+  readonly ok: boolean;
+}
+
+export interface ColoniesView {
+  /** "Claims 1/2": colonies held of the licence. */
+  readonly claims: string;
+  readonly colonies: readonly ColonySummary[];
+  /** What raises the licence, when nothing is free. */
+  readonly note: string | null;
+}
+
+export function selectColonies(content: Content, state: GameState): ColoniesView {
+  const reach = colonyInReach(content, state);
+  const colonies = state.colonies.map((c): ColonySummary => {
+    const view = selectColony(content, state, c.site)!;
+    const sector = sectorOfSite(content, c.site);
+    return {
+      site: c.site, name: view.name, sector, sectorName: content.sectors.get(sector)!.name, here: sector === state.sectorId, inReach: reach?.colony.id === c.id,
+      status: `Power ${view.powerDemand}/${view.powerSupply} · storage ${view.storageUsed}/${view.storageCapacity} · ${view.buildings.length} building${view.buildings.length === 1 ? '' : 's'} · ${c.drones.length} drone${c.drones.length === 1 ? '' : 's'}`,
+      advice: view.advice?.text ?? 'Everything is running.', ok: view.advice === null,
+    };
+  });
+  const full = state.colonies.length >= state.claimSlots;
+  return { claims: `Claims ${state.colonies.length}/${state.claimSlots}`, colonies, note: full ? (state.claimSlots === 1 ? 'Your claim licence covers one rock; a wider licence comes later in the campaign.' : `Your claim licence covers ${state.claimSlots} rocks.`) : null };
 }
 
 function droneName(content: Content, id: string, def: string): string {
@@ -763,8 +922,7 @@ function droneName(content: Content, id: string, def: string): string {
 }
 
 /** The Build row's cost line and blocker for `defId`, from the Build command's own rule (buildBlocker) on the socket it would use. */
-function previewBuild(content: Content, state: GameState, defId: string): BuildRecommendation {
-  const colony = state.colony!;
+function previewBuild(content: Content, state: GameState, colony: ColonyState, defId: string): BuildRecommendation {
   const def = content.buildings.get(defId)!;
   const site = siteOf(content, colony);
   const socket = freeSocketsOf(site, colony)[0] ?? null;
@@ -776,10 +934,10 @@ function previewBuild(content: Content, state: GameState, defId: string): BuildR
   return { def: def.id, name: def.name, socket, costText, blocked };
 }
 
-function droneOfferBlocked(content: Content, state: GameState, defId: string): string | null {
+function droneOfferBlocked(content: Content, state: GameState, colony: ColonyState, defId: string): string | null {
   const def = content.drones.get(defId)!;
-  const blocker = droneBuyBlocker(content, state, def);
-  if (blocker === 'no-bay') return droneCapacity(content, state) === 0 ? 'Build a drone bay first' : 'Every cradle is full: build another bay';
+  const blocker = droneBuyBlocker(content, state, colony, def);
+  if (blocker === 'no-bay') return droneCapacity(content, colony) === 0 ? 'Build a drone bay first' : 'Every cradle is full: build another bay';
   if (blocker === 'insufficient-credits') return `Needs ${def.price} Cr`;
   return null;
 }
@@ -799,8 +957,7 @@ const article = (word: string): string => (/^[aeiou]/i.test(word) ? `an ${word}`
  * recipe, power, inputs), then drones. A recommended building is previewed with the Build command's rules
  * and is never bought here: the player confirms on its Build row.
  */
-function colonyAdvice(content: Content, state: GameState, flow: ColonyFlow, storageRows: readonly ColonyStorageRow[]): ColonyAdvice | null {
-  const colony = state.colony!;
+function colonyAdvice(content: Content, state: GameState, colony: ColonyState, flow: ColonyFlow, storageRows: readonly ColonyStorageRow[]): ColonyAdvice | null {
   const power = powerReport(content, colony);
   const capacity = storageCapacity(content, colony);
   const used = storageUsed(colony);
@@ -810,7 +967,7 @@ function colonyAdvice(content: Content, state: GameState, flow: ColonyFlow, stor
   const defs = [...content.buildings.values()];
 
   const recommend = (defId: string, why: string): { suffix: string; build: BuildRecommendation } => {
-    const build = previewBuild(content, state, defId);
+    const build = previewBuild(content, state, colony, defId);
     return { build, suffix: `${why}${build.blocked === null ? '' : ` — ${build.blocked.charAt(0).toLowerCase()}${build.blocked.slice(1)}`}` };
   };
   const buildAdvice = (code: AdviceCode, problem: string, defId: string, why: string, tail = ''): ColonyAdvice => {
@@ -822,7 +979,7 @@ function colonyAdvice(content: Content, state: GameState, flow: ColonyFlow, stor
     const depot = defs.filter((d) => d.storage > 0).sort((a, b) => a.cost.credits - b.cost.credits || a.id.localeCompare(b.id))[0];
     const problem = `Storage is full (${used}/${capacity})`;
     if (!depot) return { code: 'storage-full', text: `${problem}: haul goods out or load them onto your ship.`, target: null, targetLabel: null, build: null };
-    const cost = previewBuild(content, state, depot.id).costText;
+    const cost = previewBuild(content, state, colony, depot.id).costText;
     return buildAdvice('storage-full', problem, depot.id, `build ${article(depot.name.toLowerCase())} (+${depot.storage} storage, ${cost})`, ' or haul goods out');
   };
 
@@ -837,30 +994,59 @@ function colonyAdvice(content: Content, state: GameState, flow: ColonyFlow, stor
     const minable = content.resources.get(resource)!.kind === 'raw' && nearestRock({ asteroids: rocks }, resource, site.x, site.y) !== null;
     if (!minable) return { code, text: `${problem}: bring ${name} here and unload it.`, target: null, targetLabel: null, build: null };
     // A miner on no job first, then one mining something else (AssignDrone needs the ore in the current sector).
-    const spareMiners = colony.drones.filter((d) => content.drones.get(d.def)!.role === 'miner' && !(d.task?.kind === 'mine' && d.task.resource === resource) && state.asteroids.some((a) => a.resource === resource));
+    const spareMiners = colony.drones.filter((d) => content.drones.get(d.def)!.role === 'miner' && !(d.task?.kind === 'mine' && d.task.resource === resource) && rocks.some((a) => a.resource === resource && a.remaining > 0));
     const idleMiner = spareMiners.find((d) => d.task === null) ?? spareMiners[0];
     if (idleMiner) return { code, text: `${problem}: set ${droneName(content, idleMiner.id, idleMiner.def)} to mine ${name}.`, target: { kind: 'drone', id: idleMiner.id }, targetLabel: `Show ${droneName(content, idleMiner.id, idleMiner.def).toLowerCase()}`, build: null };
     const miner = [...content.drones.values()].find((d) => d.role === 'miner');
-    if (miner && droneBuyBlocker(content, state, miner) !== 'no-bay') {
-      const blocked = droneOfferBlocked(content, state, miner.id);
-      const each = rate(minerRatePerMinute(content, state, miner.id, resource));
+    if (miner && droneBuyBlocker(content, state, colony, miner) !== 'no-bay') {
+      const blocked = droneOfferBlocked(content, state, colony, miner.id);
+      const each = rate(minerRatePerMinute(content, state, miner.id, resource, null, colony));
       return { code, text: `${problem}: buy ${article(miner.name.toLowerCase())} (${miner.price.toLocaleString('en-US')} Cr, about ${each} ${name}/min)${blocked ? ` — ${blocked.charAt(0).toLowerCase()}${blocked.slice(1)},` : ''} or mine ${name} yourself and unload it.`, target: { kind: 'drone-offer', def: miner.id }, targetLabel: `Show ${miner.name.toLowerCase()}`, build: null };
     }
     const bay = defs.filter((d) => d.drones > 0).sort((a, b) => a.cost.credits - b.cost.credits || a.id.localeCompare(b.id))[0];
-    if (miner && bay) return buildAdvice(code, problem, bay.id, `build ${article(bay.name.toLowerCase())} (${previewBuild(content, state, bay.id).costText}) for ${article(miner.name.toLowerCase())}`, `, or mine ${name} yourself and unload it`);
+    if (miner && bay) return buildAdvice(code, problem, bay.id, `build ${article(bay.name.toLowerCase())} (${previewBuild(content, state, colony, bay.id).costText}) for ${article(miner.name.toLowerCase())}`, `, or mine ${name} yourself and unload it`);
     return { code, text: `${problem}: mine ${name} yourself and unload it here.`, target: null, targetLabel: null, build: null };
+  };
+
+  /** How to get fuel into storage for a reactor: unload it, let a buy route bring it, set a dock to buy it, or bring it. */
+  const fuelAdvice = (code: AdviceCode, problem: string, fuel: string, fallback: AdviceTarget, fallbackLabel: string): ColonyAdvice => {
+    const name = lower(content, fuel);
+    const row = storageRows.find((r) => r.resource === fuel);
+    if (row && row.canUnload > 0) return { code, text: `${problem}: unload ${row.canUnload} ${name}s from your ship.`, target: { kind: 'storage', resource: fuel }, targetLabel: `Show ${name}s`, build: null };
+    const docks = colony.buildings.filter((b) => content.buildings.get(b.def)!.trade !== null);
+    const buying = docks.find((b) => b.route?.order.kind === 'buy' && b.route.order.resource === fuel);
+    if (buying) return { code, text: `${problem}: your trade dock is bringing ${name}s (${dockStatus(content, state, colony, buying).toLowerCase()}).`, target: { kind: 'building', id: buying.id }, targetLabel: 'Show trade dock', build: null };
+    const idle = docks.find((b) => b.route === null || b.route.phase === 'home');
+    if (idle) return { code, text: `${problem}: set the trade dock to buy ${name}s, or bring some and unload them.`, target: { kind: 'building', id: idle.id }, targetLabel: 'Show trade dock', build: null };
+    const seller = dockStations(content, colony).find((x) => x.station.market[fuel])?.station ?? [...content.sectors.values()].flatMap((x) => x.stations).find((st) => st.market[fuel]);
+    return { code, text: `${problem}: bring ${name}s here and unload them${seller ? ` (${seller.name} sells them)` : ''}.`, target: fallback, targetLabel: fallbackLabel, build: null };
+  };
+
+  /** A power deficit: a dark reactor is named first (its fuel is the fix), else the cheapest source that covers it. */
+  const powerAdvice = (target: AdviceTarget, label: string): ColonyAdvice => {
+    const problem = `Power deficit: ${power.demand} needed, ${power.supply} supplied`;
+    const dark = colony.buildings.find((b) => content.buildings.get(b.def)!.fuel !== null && !power.lit.has(b.id));
+    if (dark) {
+      const def = content.buildings.get(dark.def)!;
+      return fuelAdvice('out-of-fuel', `${problem}: the ${def.name.toLowerCase()} is dark, out of ${lower(content, def.fuel!.resource)}s`, def.fuel!.resource, { kind: 'building', id: dark.id }, `Show ${def.name.toLowerCase()}`);
+    }
+    const deficit = power.demand - power.supply;
+    const sources = defs.filter((d) => d.power > 0 && licenceBlocker(state, d) === null);
+    const source = sources.filter((d) => d.power >= deficit).sort((a, z) => a.cost.credits - z.cost.credits || a.id.localeCompare(z.id))[0] ?? sources.sort((a, z) => z.power - a.power)[0];
+    if (!source) return { code: 'power-deficit', text: `${problem}: stop a machine's recipe to free power.`, target, targetLabel: label, build: null };
+    return buildAdvice('power-deficit', problem, source.id, `build ${article(source.name.toLowerCase())} (+${source.power} power, ${previewBuild(content, state, colony, source.id).costText})`);
   };
 
   // 1. Unplaced starter kit, or nothing at all.
   const granted = Object.keys(colony.grants)[0];
   if (granted !== undefined) {
-    const build = previewBuild(content, state, granted);
+    const build = previewBuild(content, state, colony, granted);
     return { code: 'starter-kit', text: `Your starter kit still holds ${article(build.name.toLowerCase())}: place it on a free socket.`, target: { kind: 'build', def: granted }, targetLabel: `Show ${build.name.toLowerCase()}`, build };
   }
   if (colony.buildings.length === 0) {
     const machine = defs.filter((d) => d.machine !== null).sort((a, b) => a.cost.credits - b.cost.credits || a.id.localeCompare(b.id))[0];
     if (!machine) return { code: 'nothing-built', text: 'Nothing is built yet: place a building on a free socket.', target: null, targetLabel: null, build: null };
-    return buildAdvice('nothing-built', 'Nothing is built yet', machine.id, `build ${article(machine.name.toLowerCase())} (${previewBuild(content, state, machine.id).costText}) to make something`);
+    return buildAdvice('nothing-built', 'Nothing is built yet', machine.id, `build ${article(machine.name.toLowerCase())} (${previewBuild(content, state, colony, machine.id).costText}) to make something`);
   }
 
   // 2. Full storage stops everything that puts goods into it, so it comes before any one machine.
@@ -881,14 +1067,8 @@ function colonyAdvice(content: Content, state: GameState, flow: ColonyFlow, stor
         const best = options.map((r) => ({ r, cover: Math.min(...Object.entries(r.inputs).map(([id, n]) => have(id) / n)) })).sort((a, z) => z.cover - a.cover)[0];
         return { code: 'no-recipe', text: `${def.name} has no recipe: ${best ? `set it to make ${best.r.name.toLowerCase()}` : 'pick what it should make'}.`, target, targetLabel: label, build: null };
       }
-      case 'unpowered': {
-        const problem = `Power deficit: ${power.demand} needed, ${power.supply} supplied`;
-        const deficit = power.demand - power.supply;
-        const sources = defs.filter((d) => d.power > 0);
-        const source = sources.filter((d) => d.power >= deficit).sort((a, z) => a.cost.credits - z.cost.credits || a.id.localeCompare(z.id))[0] ?? sources.sort((a, z) => z.power - a.power)[0];
-        if (!source) return { code: 'power-deficit', text: `${problem}: stop a machine's recipe to free power.`, target, targetLabel: label, build: null };
-        return buildAdvice('power-deficit', problem, source.id, `build ${article(source.name.toLowerCase())} (+${source.power} power, ${previewBuild(content, state, source.id).costText})`);
-      }
+      case 'unpowered':
+        return powerAdvice(target, label);
       case 'waiting-inputs': {
         const recipe = content.recipes.get(b.recipe!)!;
         const resource = m.limitedBy;
@@ -905,6 +1085,21 @@ function colonyAdvice(content: Content, state: GameState, flow: ColonyFlow, stor
     }
   }
 
+  // 3b. Guns, shield projectors and docks that ask for power and get none; docks with no order.
+  for (const b of colony.buildings) {
+    const def = content.buildings.get(b.def)!;
+    if (def.machine !== null) continue;
+    const target: AdviceTarget = { kind: 'building', id: b.id };
+    const label = `Show ${def.name.toLowerCase()}`;
+    if (wantsPower(def, b) && !power.powered.has(b.id)) return powerAdvice(target, label);
+  }
+  for (const b of colony.buildings) {
+    const def = content.buildings.get(b.def)!;
+    const target: AdviceTarget = { kind: 'building', id: b.id };
+    const label = `Show ${def.name.toLowerCase()}`;
+    if (def.trade !== null && b.route === null) return { code: 'no-route', text: `${def.name} has no route: give it something to sell or buy.`, target, targetLabel: label, build: null };
+  }
+
   // 4. Drones that cannot work.
   for (const d of colony.drones) {
     const def = content.drones.get(d.def)!;
@@ -912,7 +1107,7 @@ function colonyAdvice(content: Content, state: GameState, flow: ColonyFlow, stor
     const target: AdviceTarget = { kind: 'drone', id: d.id };
     const label = `Show ${name.toLowerCase()}`;
     if (d.task !== null && d.status === 'waiting-storage') return storageFull();
-    const minable = [...new Set(state.asteroids.map((a) => a.resource))].sort().filter((r) => nearestRock({ asteroids: rocks }, r, site.x, site.y) !== null);
+    const minable = [...new Set(rocks.map((a) => a.resource))].sort().filter((r) => nearestRock({ asteroids: rocks }, r, site.x, site.y) !== null);
     const wanted = colony.buildings.flatMap((b) => (b.recipe === null ? [] : Object.keys(content.recipes.get(b.recipe)!.inputs)));
     const pickOre = (exclude: string | null): string | undefined => minable.filter((r) => r !== exclude).sort((a, z) => Number(wanted.includes(z)) - Number(wanted.includes(a)))[0];
     if (d.task?.kind === 'mine' && d.status === 'no-rock') {
@@ -929,11 +1124,18 @@ function colonyAdvice(content: Content, state: GameState, flow: ColonyFlow, stor
       return { code: 'drone-no-job', text: `${name} has no job: ${goods ? `set it to sell ${lower(content, goods)}` : 'give it goods to sell'}.`, target, targetLabel: label, build: null };
     }
   }
+
+  // 5. A reactor on its last load with none in storage: warn before it goes dark.
+  for (const b of colony.buildings) {
+    const def = content.buildings.get(b.def)!;
+    if (def.fuel === null || !power.lit.has(b.id) || b.reserved === null || (colony.storage[def.fuel.resource] ?? 0) >= def.fuel.units) continue;
+    const minutes = Math.max(1, Math.ceil((burnTicks(def) - b.progress) / (60 * SIM_HZ)));
+    return fuelAdvice('low-fuel', `${def.name}: its last ${lower(content, def.fuel.resource)} burns out in about ${minutes} min and storage has none`, def.fuel.resource, { kind: 'building', id: b.id }, `Show ${def.name.toLowerCase()}`);
+  }
   return null;
 }
 
-function flowView(content: Content, state: GameState, flow: ColonyFlow): ColonyFlowView {
-  const colony = state.colony!;
+function flowView(content: Content, colony: ColonyState, flow: ColonyFlow): ColonyFlowView {
   const power = powerReport(content, colony);
   const capacity = storageCapacity(content, colony);
   const used = storageUsed(colony);
@@ -1239,9 +1441,12 @@ const minutes = (ticks: number): string => {
   return sec >= 60 ? `${Math.floor(sec / 60)}m ${String(sec % 60).padStart(2, '0')}s` : `${sec}s`;
 };
 
-function orderTitle(content: Content, order: FleetOrder): string {
+function orderTitle(content: Content, state: GameState, order: FleetOrder): string {
   const res = content.resources.get(order.resource)!.name.toLowerCase();
-  return order.kind === 'mine' ? `Mine ${res} in ${content.sectors.get(order.sector)!.name}` : `Haul ${res} from your colony`;
+  if (order.kind === 'mine') return `Mine ${res} in ${content.sectors.get(order.sector)!.name}`;
+  const site = [...content.sectors.values()].flatMap((x) => x.claimSites).find((c) => c.id === order.site);
+  // With one claim it is simply "your colony"; with several, the rock is named.
+  return `Haul ${res} from ${state.colonies.length > 1 && site ? site.claimedName : 'your colony'}`;
 }
 
 /** Remote jobs a parked ship could take, with the same plan the command checks. */
@@ -1252,7 +1457,7 @@ function fleetView(content: Content, state: GameState, ship: StoredShip): FleetS
     const plan = planJob(content, state, ship, ship.job.order);
     const total = { outbound: plan.outTicks, working: plan.workTicks, returning: plan.backTicks, unloading: plan.unloadTicks }[ship.job.phase];
     const pct = total > 0 ? Math.min(99, Math.floor((ship.job.ticks * 100) / total)) : 0;
-    status = `${orderTitle(content, ship.job.order)} · ${ship.job.phase} ${pct}%${ship.job.recalled ? ' · recalled: last trip' : ''}`;
+    status = `${orderTitle(content, state, ship.job.order)} · ${ship.job.phase} ${pct}%${ship.job.recalled ? ' · recalled: last trip' : ''}`;
   }
   const options: JobOption[] = [];
   if (captain && ship.job === null) {
@@ -1260,14 +1465,15 @@ function fleetView(content: Content, state: GameState, ship: StoredShip): FleetS
     const system = content.systems.get(home.system)?.sectors.map((x) => content.sectors.get(x.sector)!) ?? [home];
     const orders: FleetOrder[] = [];
     for (const sector of system) for (const r of mineableIn(sector)) if (station.market[r]) orders.push({ kind: 'mine', sector: sector.id, resource: r });
-    if (state.colony) for (const r of Object.keys(state.colony.storage)) if (station.market[r]) orders.push({ kind: 'haul', resource: r });
+    // Haul from any colony in this ship's system, in claim order.
+    for (const c of state.colonies) if (content.sectors.get(sectorOfSite(content, c.site))!.system === home.system) for (const r of Object.keys(c.storage)) if (station.market[r]) orders.push({ kind: 'haul', resource: r, site: c.site });
     for (const order of orders) {
       const plan = planJob(content, state, ship, order);
       const trip = plan.outTicks + plan.workTicks + plan.backTicks + plan.unloadTicks;
       const perMin = trip > 0 ? Math.round((plan.creditsPerTrip * 60 * SIM_HZ) / trip) : 0;
       const details = plan.unitsPerTrip > 0 && trip > 0 ? `${plan.unitsPerTrip} per trip · ${minutes(trip)} a trip · ~${plan.creditsPerTrip.toLocaleString('en-US')} Cr a trip (~${perMin.toLocaleString('en-US')} Cr/min)` : 'Nothing to carry';
       const risk = plan.wearPermille > 0 ? `Raiders: ${plan.wearPermille / 10}% hull wear per trip; home below ${content.fleet.returnBelowPermille / 10}%` : 'Safe';
-      options.push({ order, title: orderTitle(content, order), details, risk, creditsPerMinute: perMin, blocked: assignBlocker(content, state, ship, order) });
+      options.push({ order, title: orderTitle(content, state, order), details, risk, creditsPerMinute: perMin, blocked: assignBlocker(content, state, ship, order) });
     }
     // Workable jobs first, best paying first.
     options.sort((a, b) => Number(a.blocked !== null) - Number(b.blocked !== null) || b.creditsPerMinute - a.creditsPerMinute);

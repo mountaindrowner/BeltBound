@@ -34,7 +34,7 @@ export function createNewGame(content: Content): GameState {
   const active = Object.fromEntries(opening.map((m) => [m.id, { stage: 0, counts: {}, done: [], missed: [], startedTick: 0 }]));
 
   return {
-    schemaVersion: 14,
+    schemaVersion: 15,
     contentVersion: def.contentVersion,
     revision: 0,
     tick: 0,
@@ -63,7 +63,9 @@ export function createNewGame(content: Content): GameState {
     sectorRocks: {},
     markets,
     marketMemory: {},
-    colony: null,
+    colonies: [],
+    nextColony: 1,
+    claimSlots: 1,
     dockedAt: null,
     target: null,
     mining: { active: false, accumulator: 0 },

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { COACH_TARGETS, LESSON_CONDITIONS, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type TutorialStepDef } from '../domain/content-types.ts';
+import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type TutorialStepDef } from '../domain/content-types.ts';
 
 /**
  * Parse and cross-check raw content JSON. Used at boot, by tests and by
@@ -142,6 +142,10 @@ const buildingSchema = z.strictObject({
   drones: z.number().int().min(0).max(8).default(0),
   description: z.string().min(1),
   requires: lock,
+  fuel: z.strictObject({ resource: id('resource'), units: z.number().int().min(1).max(20), seconds: z.number().int().min(30).max(3600), offline: z.boolean().default(false) }).nullable().default(null),
+  turret: z.strictObject({ dps: z.number().positive().max(200), range: z.number().positive().max(800), hullPermille: z.number().int().min(0).max(3000), shieldPermille: z.number().int().min(0).max(3000) }).nullable().default(null),
+  shield: z.strictObject({ radius: z.number().positive().max(800), reductionPermille: z.number().int().min(1).max(750) }).nullable().default(null),
+  trade: z.strictObject({ cargo: z.number().int().min(1).max(500), loadSeconds: z.number().int().min(0).max(120), sameSector: z.number().int().min(1).max(600), perGate: z.number().int().min(1).max(600) }).nullable().default(null),
 });
 const enemySchema = z.strictObject({
   id: id('enemy'),
@@ -212,7 +216,7 @@ const effectSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('pin'), mission: id('mission').nullable() }),
   z.strictObject({ type: z.literal('transmission'), dialogue: id('dialogue') }),
   z.strictObject({ type: z.literal('takeCargo'), resource: id('resource'), units }),
-  z.strictObject({ type: z.literal('giveStorage'), resource: id('resource'), units }),
+  z.strictObject({ type: z.literal('giveStorage'), resource: id('resource'), units, site: id('site').nullable().default(null) }),
   z.strictObject({ type: z.literal('giveModule'), module: id('module') }),
   z.strictObject({ type: z.literal('giveSupply'), supply: id('supply'), units: z.number().int().min(1).max(20) }),
   z.strictObject({ type: z.literal('raid'), delaySeconds: z.number().int().min(0).max(600) }),
@@ -220,8 +224,9 @@ const effectSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('credits'), amount: z.number().int().min(0).max(100_000) }),
   z.strictObject({ type: z.literal('reputation'), faction: id('faction'), amount: z.number().int().min(-100).max(100) }),
   z.strictObject({ type: z.literal('learn'), language: id('language'), phrase: z.string().regex(/^[a-z0-9-]+$/) }),
-  z.strictObject({ type: z.literal('grantBuilding'), building: id('building') }),
-  z.strictObject({ type: z.literal('giveDrone'), drone: id('drone') }),
+  z.strictObject({ type: z.literal('grantBuilding'), building: id('building'), site: id('site').nullable().default(null) }),
+  z.strictObject({ type: z.literal('giveDrone'), drone: id('drone'), site: id('site').nullable().default(null) }),
+  z.strictObject({ type: z.literal('claimSlots'), slots: z.number().int().min(1).max(MAX_CLAIM_SLOTS) }),
   z.strictObject({ type: z.literal('giveCargo'), resource: id('resource'), units }),
   z.strictObject({ type: z.literal('giveHull'), hull: id('hull'), station: id('station'), price: z.number().int().min(0).max(1_000_000) }),
   z.strictObject({ type: z.literal('grantHull'), hull: id('hull'), station: id('station') }),
@@ -241,7 +246,7 @@ const objectiveBase = { id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().m
 const fewCount = z.number().int().min(1).max(24);
 const objectiveSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...objectiveBase, kind: z.literal('flag'), key: flagKey, at: id('contact').nullable().default(null) }),
-  z.strictObject({ ...objectiveBase, kind: z.literal('sell'), resource: id('resource').nullable(), units, station: id('station').nullable().default(null) }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('sell'), resource: id('resource').nullable(), units, station: id('station').nullable().default(null), via: z.enum(['hold', 'dock', 'any']).default('hold') }),
   z.strictObject({ ...objectiveBase, kind: z.literal('buy'), resource: id('resource').nullable(), units, station: id('station').nullable().default(null) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('trade'), resource: id('resource').nullable(), from: id('station').nullable().default(null), to: id('station').nullable().default(null), profit: z.number().int().min(1).max(1_000_000) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('dock'), station: id('station') }),
@@ -250,16 +255,16 @@ const objectiveSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...objectiveBase, kind: z.literal('mine'), resource: id('resource').nullable(), units }),
   z.strictObject({ ...objectiveBase, kind: z.literal('reach'), sector: id('sector'), x: z.number(), y: z.number(), radius: z.number().positive().max(2000) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('carry'), resource: id('resource'), units }),
-  z.strictObject({ ...objectiveBase, kind: z.literal('claim') }),
-  z.strictObject({ ...objectiveBase, kind: z.literal('build'), building: id('building'), count: z.number().int().min(1).max(24) }),
-  z.strictObject({ ...objectiveBase, kind: z.literal('produce'), resource: id('resource'), units }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('claim'), site: id('site').nullable().default(null) }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('build'), building: id('building'), count: z.number().int().min(1).max(24), site: id('site').nullable().default(null) }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('produce'), resource: id('resource'), units, site: id('site').nullable().default(null) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('salvage'), landmark: id('landmark') }),
   z.strictObject({ ...objectiveBase, kind: z.literal('destroy'), count: z.number().int().min(1).max(50) }),
-  z.strictObject({ ...objectiveBase, kind: z.literal('drones'), role: z.enum(['miner', 'hauler']).nullable(), count: fewCount }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('drones'), role: z.enum(['miner', 'hauler']).nullable(), count: fewCount, site: id('site').nullable().default(null) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('ships'), count: z.number().int().min(2).max(6) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('captains'), count: z.number().int().min(1).max(5) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('fleetJob'), order: z.enum(['mine', 'haul']).nullable(), count: z.number().int().min(1).max(5) }),
-  z.strictObject({ ...objectiveBase, kind: z.literal('delivery'), by: z.enum(['drone', 'fleet']), count: fewCount }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('delivery'), by: z.enum(['drone', 'fleet', 'dock']), count: fewCount, site: id('site').nullable().default(null) }),
 ]);
 const routeSchema = z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(90), effects: z.array(effectSchema).default([]) });
 const missionSchema = z.strictObject({
@@ -490,6 +495,9 @@ export function loadContent(raw: RawContent): Content {
     if (new Set(hull.slots.map((s) => s.id)).size !== hull.slots.length) errors.push(`${hull.id}: duplicate slot ids`);
   }
   const allStationDefs = [...sectors.values()].flatMap((x) => x.stations);
+  const allSites = [...sectors.values()].flatMap((x) => x.claimSites);
+  const siteIds = new Set(allSites.map((x) => x.id));
+  if (siteIds.size !== allSites.length) errors.push('claim site ids must be unique across sectors');
   for (const sector of sectors.values()) {
     for (const station of sector.stations) {
       for (const r of Object.keys(station.market)) if (!resources.has(r)) errors.push(`${station.id}: market lists unknown ${r}`);
@@ -552,6 +560,8 @@ export function loadContent(raw: RawContent): Content {
       for (const k of sector.field.clusters) if (Math.hypot(k.x - c.x, k.y - c.y) < c.radius) errors.push(`${c.id}: covers the centre of ${k.id}`);
     }
     for (const site of sector.claimSites) for (const b of Object.keys(site.starterGrants)) if (!buildings.has(b)) errors.push(`${site.id}: starter kit lists unknown ${b}`);
+    // Several claims may share a sector, but never their reach: the colony in reach must be one rock, never two.
+    for (const [i, a] of sector.claimSites.entries()) for (const b of sector.claimSites.slice(i + 1)) if (Math.hypot(a.x - b.x, a.y - b.y) < a.manageRadius + b.manageRadius) errors.push(`${a.id} and ${b.id}: their manage radii overlap`);
     for (const c of sector.contacts) if (!dialogues.has(c.dialogue)) errors.push(`${c.id}: unknown ${c.dialogue}`);
     for (const a of sector.fixedAsteroids) if (!resources.has(a.resource)) errors.push(`${sector.id}: fixed asteroid uses unknown ${a.resource}`);
     for (const r of sector.field.resources) if (!resources.has(r.resource)) errors.push(`${sector.id}: field uses unknown ${r.resource}`);
@@ -559,6 +569,14 @@ export function loadContent(raw: RawContent): Content {
   }
   const machines = new Set([...buildings.values()].map((b) => b.machine).filter((m) => m !== null));
   for (const b of buildings.values()) for (const r of Object.keys(b.cost.materials)) if (!resources.has(r)) errors.push(`${b.id}: cost uses unknown ${r}`);
+  for (const b of buildings.values()) {
+    // One job per building: a machine, a fuel burner, a gun, a shield projector or a trade dock (or none of them).
+    const roles = [b.machine !== null, b.fuel !== null, b.turret !== null, b.shield !== null, b.trade !== null].filter(Boolean).length;
+    if (roles > 1) errors.push(`${b.id}: a building does one job (machine, fuel, turret, shield or trade)`);
+    if (b.fuel !== null && !resources.has(b.fuel.resource)) errors.push(`${b.id}: burns unknown ${b.fuel.resource}`);
+    if (b.fuel !== null && b.power <= 0) errors.push(`${b.id}: a fuel burner must supply power`);
+    if ((b.turret !== null || b.shield !== null || b.trade !== null) && b.power > 0) errors.push(`${b.id}: a gun, shield or dock draws power, it cannot supply it`);
+  }
   for (const r of recipes.values()) {
     if (!machines.has(r.machine)) errors.push(`${r.id}: no building provides machine "${r.machine}"`);
     for (const x of [...Object.keys(r.inputs), ...Object.keys(r.outputs)]) if (!resources.has(x)) errors.push(`${r.id}: unknown ${x}`);
@@ -631,6 +649,7 @@ export function loadContent(raw: RawContent): Content {
       if (e.type === 'learn' && !phraseKnown(e)) errors.push(`${where}: teaches unknown ${e.phrase}`);
       if (e.type === 'grantBuilding' && !buildings.has(e.building)) errors.push(`${where}: grants unknown ${e.building}`);
       if (e.type === 'giveDrone' && !drones.has(e.drone)) errors.push(`${where}: gives unknown ${e.drone}`);
+      if ((e.type === 'grantBuilding' || e.type === 'giveDrone' || e.type === 'giveStorage') && e.site !== null && !siteIds.has(e.site)) errors.push(`${where}: names unknown claim site ${e.site}`);
       if (e.type === 'giveCargo' && !resources.has(e.resource)) errors.push(`${where}: unknown ${e.resource}`);
       if (e.type === 'standDown') stoodDown.push({ where, id: e.encounter });
       if (e.type === 'giveHull' || e.type === 'grantHull') {
@@ -711,6 +730,8 @@ export function loadContent(raw: RawContent): Content {
         if ((o.kind === 'sell' || o.kind === 'mine') && o.resource !== null && !resources.has(o.resource)) errors.push(`${m.id}/${o.id}: unknown ${o.resource}`);
         if ((o.kind === 'carry' || o.kind === 'produce') && !resources.has(o.resource)) errors.push(`${m.id}/${o.id}: unknown ${o.resource}`);
         if (o.kind === 'build' && !buildings.has(o.building)) errors.push(`${m.id}/${o.id}: unknown ${o.building}`);
+        if ((o.kind === 'claim' || o.kind === 'build' || o.kind === 'produce' || o.kind === 'drones' || o.kind === 'delivery') && o.site !== null && !siteIds.has(o.site)) errors.push(`${m.id}/${o.id}: unknown claim site ${o.site}`);
+        if (((o.kind === 'delivery' && o.by === 'dock') || (o.kind === 'sell' && o.via === 'dock')) && ![...buildings.values()].some((b) => b.trade !== null)) errors.push(`${m.id}/${o.id}: no building runs a trade route`);
         // Automation objectives must be reachable with the content that exists.
         if (o.kind === 'drones' && o.role !== null && ![...drones.values()].some((d) => d.role === o.role)) errors.push(`${m.id}/${o.id}: no drone has the role ${o.role}`);
         if ((o.kind === 'drones' || (o.kind === 'delivery' && o.by === 'drone')) && ![...buildings.values()].some((b) => b.drones > 0)) errors.push(`${m.id}/${o.id}: no building houses drones`);

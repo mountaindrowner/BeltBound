@@ -1,8 +1,8 @@
 import { SIM_HZ } from './clock.ts';
 import type { BuildingDef, ClaimSiteDef, Content } from './content-types.ts';
-import type { BuildingState, ColonyState, GameEvent } from './state.ts';
+import type { BuildingState, ColonyState, GameEvent, GameState } from './state.ts';
 
-/** Colony rules: power, storage and repeating recipe jobs. Pure and integer-only. */
+/** Colony rules: power, fuel, storage and repeating recipe jobs. Pure and integer-only. */
 
 export function sumUnits(bag: Readonly<Record<string, number>>): number {
   let n = 0;
@@ -20,56 +20,142 @@ export function hasUnits(bag: Readonly<Record<string, number>>, need: Readonly<R
   return Object.entries(need).every(([id, units]) => (bag[id] ?? 0) >= units);
 }
 
-export function siteOf(content: Content, colony: ColonyState): ClaimSiteDef {
+// ---------- Several claims ----------
+
+/** The colony on a claim site, if the player holds it. */
+export function colonyAt(state: GameState, site: string): ColonyState | null {
+  return state.colonies.find((c) => c.site === site) ?? null;
+}
+
+/** The first claim (the oldest colony): the home rock the opening teaches, raids and lessons follow. */
+export function firstColony(state: GameState): ColonyState | null {
+  return state.colonies[0] ?? null;
+}
+
+/** The state with one colony replaced (matched by id). */
+export function withColony(state: GameState, colony: ColonyState): GameState {
+  return { ...state, colonies: state.colonies.map((c) => (c.id === colony.id ? colony : c)) };
+}
+
+export function siteDef(content: Content, siteId: string): ClaimSiteDef {
   for (const sector of content.sectors.values()) {
-    const site = sector.claimSites.find((s) => s.id === colony.site);
+    const site = sector.claimSites.find((s) => s.id === siteId);
     if (site) return site;
   }
-  throw new Error(`colony references unknown site ${colony.site}`);
+  throw new Error(`unknown claim site ${siteId}`);
 }
+
+export function siteOf(content: Content, colony: ColonyState): ClaimSiteDef {
+  return siteDef(content, colony.site);
+}
+
+export type ClaimBlocker = 'already-yours' | 'claim-locked' | 'no-claim-slot';
+
+/**
+ * Why this site cannot be claimed now (range and docking aside), or null. The Claim command and the claim
+ * card share it. The site's own lock (a deed) is reported before the licence count, because it is about
+ * this rock; the count ("Claims 1/1") is about every rock.
+ */
+export function claimBlocker(state: GameState, site: ClaimSiteDef): { readonly code: ClaimBlocker; readonly text: string } | null {
+  if (colonyAt(state, site.id) !== null) return { code: 'already-yours', text: 'This rock is already yours' };
+  if (site.requires && !state.flags[site.requires.flag]) return { code: 'claim-locked', text: site.requires.lockedText };
+  if (state.colonies.length >= state.claimSlots) {
+    const covers = state.claimSlots === 1 ? 'one rock' : `${state.claimSlots} rocks`;
+    return { code: 'no-claim-slot', text: `Claims ${state.colonies.length}/${state.claimSlots}: your claim licence covers ${covers}. Another needs a wider licence` };
+  }
+  return null;
+}
+
+// ---------- Storage ----------
 
 export function storageCapacity(content: Content, colony: ColonyState): number {
   return siteOf(content, colony).baseStorage + colony.buildings.reduce((sum, b) => sum + content.buildings.get(b.def)!.storage, 0);
 }
 
-/** Units in storage plus units held by machines (reserved inputs count against capacity so cancel can always return them). */
+/** Units in storage plus units held by buildings (reserved inputs and loaded fuel count against capacity so a cancel can always return them). */
 export function storageUsed(colony: ColonyState): number {
   return sumUnits(colony.storage) + colony.buildings.reduce((sum, b) => sum + (b.reserved ? sumUnits(b.reserved) : 0), 0);
 }
 
+// ---------- Power and fuel ----------
+
 export type MachineStatus = 'no-recipe' | 'unpowered' | 'waiting-inputs' | 'running' | 'output-blocked';
+
+/** Active play, or closed-game time credited on return (where fuel burners stay dark unless their content allows it). */
+export type ColonyMode = 'active' | 'offline';
 
 export interface PowerReport {
   readonly supply: number;
   readonly demand: number;
   /** Building ids that have power this tick, in build order until supply runs out. */
   readonly powered: ReadonlySet<string>;
+  /** Fuel burners that burn (and supply power) this tick. */
+  readonly lit: ReadonlySet<string>;
 }
 
 /**
- * Power is allocated in build order. A machine that has a recipe set asks for
- * power; machines beyond the supply are unpowered and do no work.
+ * Whether a building asks for power: a machine with a recipe set, a trade dock with a route, and every
+ * other consumer (guns, shield projectors) always. Suppliers and free buildings ask for nothing.
  */
-export function powerReport(content: Content, colony: ColonyState): PowerReport {
-  let supply = 0;
-  for (const b of colony.buildings) supply += Math.max(0, content.buildings.get(b.def)!.power);
+export function wantsPower(def: BuildingDef, building: BuildingState): boolean {
+  if (def.power >= 0) return false;
+  if (def.machine !== null) return building.recipe !== null;
+  if (def.trade !== null) return building.route !== null;
+  return true;
+}
+
+/**
+ * Power is allocated in build order to the buildings that ask for it. Fuel burners supply power only while
+ * they burn: they light when something asks for power and fuel is loaded or on hand in storage (shared
+ * out in build order), and in closed-game time only if their content allows it.
+ */
+export function powerReport(content: Content, colony: ColonyState, mode: ColonyMode = 'active'): PowerReport {
   let demand = 0;
+  for (const b of colony.buildings) {
+    const def = content.buildings.get(b.def)!;
+    if (wantsPower(def, b)) demand += -def.power;
+  }
+  const lit = new Set<string>();
+  const onHand: Record<string, number> = {};
+  let supply = 0;
+  for (const b of colony.buildings) {
+    const def = content.buildings.get(b.def)!;
+    if (def.power <= 0) continue;
+    if (def.fuel === null) {
+      supply += def.power;
+      continue;
+    }
+    if (demand === 0 || (mode === 'offline' && !def.fuel.offline)) continue;
+    const fuel = def.fuel;
+    if (b.reserved === null) {
+      const left = onHand[fuel.resource] ?? colony.storage[fuel.resource] ?? 0;
+      if (left < fuel.units) continue;
+      onHand[fuel.resource] = left - fuel.units;
+    }
+    lit.add(b.id);
+    supply += def.power;
+  }
   let left = supply;
   const powered = new Set<string>();
   for (const b of colony.buildings) {
-    const draw = -Math.min(0, content.buildings.get(b.def)!.power);
+    const def = content.buildings.get(b.def)!;
+    const draw = -Math.min(0, def.power);
     if (draw === 0) {
       powered.add(b.id);
       continue;
     }
-    if (b.recipe === null) continue;
-    demand += draw;
+    if (!wantsPower(def, b)) continue;
     if (draw <= left) {
       left -= draw;
       powered.add(b.id);
     }
   }
-  return { supply, demand, powered };
+  return { supply, demand, powered, lit };
+}
+
+/** Ticks one load of fuel lasts in a fuel burner. */
+export function burnTicks(def: BuildingDef): number {
+  return def.fuel === null ? 0 : def.fuel.seconds * SIM_HZ;
 }
 
 export function batchTicks(content: Content, recipeId: string): number {
@@ -86,19 +172,54 @@ export function machineStatus(content: Content, colony: ColonyState, building: B
 }
 
 /**
- * Advance every machine one tick. Inputs leave storage only when a batch
- * starts (reservation); outputs enter storage only when there is room; a
- * finished batch waits, holding its work, until there is.
+ * Advance one colony's buildings one tick. Fuel burners burn first (a load leaves storage when it is
+ * loaded; when it burns out the next loads at once, or the burner goes dark). Machine inputs leave storage
+ * only when a batch starts (reservation); outputs enter storage only when there is room; a finished batch
+ * waits, holding its work, until there is. `mode` 'offline' is closed-game time (src/domain/offline.ts).
  */
-export function stepColony(content: Content, colony: ColonyState, events: GameEvent[]): ColonyState {
-  if (!colony.buildings.some((b) => b.recipe !== null)) return colony;
-  const power = powerReport(content, colony);
+export function stepColony(content: Content, colony: ColonyState, events: GameEvent[], mode: ColonyMode = 'active'): ColonyState {
+  if (!colony.buildings.some((b) => b.recipe !== null || content.buildings.get(b.def)!.fuel !== null)) return colony;
+  const power = powerReport(content, colony, mode);
   const capacity = storageCapacity(content, colony);
   let storage = colony.storage;
   let changed = false;
   let used = storageUsed(colony);
 
-  const buildings = colony.buildings.map((b): BuildingState => {
+  // 1. Fuel: every lit burner without a load takes one (powerReport counted exactly these against storage),
+  // then every lit burner burns one tick of its load.
+  let buildings = colony.buildings.map((b): BuildingState => {
+    const def = content.buildings.get(b.def)!;
+    if (def.fuel === null || !power.lit.has(b.id) || b.reserved !== null) return b;
+    const load = { [def.fuel.resource]: def.fuel.units };
+    storage = addUnits(storage, load, -1);
+    events.push({ type: 'FuelLoaded', site: colony.site, building: b.id, resource: def.fuel.resource, units: def.fuel.units });
+    return { ...b, reserved: load, progress: 0 };
+  });
+  buildings = buildings.map((b): BuildingState => {
+    const def = content.buildings.get(b.def)!;
+    if (def.fuel === null || !power.lit.has(b.id)) return b;
+    const fuel = def.fuel;
+    const load = { [fuel.resource]: fuel.units };
+    let next: BuildingState = { ...b, progress: b.progress + 1 };
+    if (next.progress >= burnTicks(def)) {
+      // Burned out: gone from the colony. The next load goes in at once, so the power never flickers.
+      used -= fuel.units;
+      if ((storage[fuel.resource] ?? 0) >= fuel.units) {
+        storage = addUnits(storage, load, -1);
+        next = { ...next, reserved: load, progress: 0 };
+        events.push({ type: 'FuelLoaded', site: colony.site, building: b.id, resource: fuel.resource, units: fuel.units });
+      } else {
+        next = { ...next, reserved: null, progress: 0 };
+        events.push({ type: 'FuelRanOut', site: colony.site, building: b.id });
+      }
+    }
+    changed = true;
+    return next;
+  });
+
+  // 2. Machines.
+  buildings = buildings.map((b): BuildingState => {
+    if (content.buildings.get(b.def)!.fuel !== null) return b;
     if (b.recipe === null || !power.powered.has(b.id)) return b;
     const recipe = content.recipes.get(b.recipe)!;
     let next = b;
@@ -120,7 +241,7 @@ export function stepColony(content: Content, colony: ColonyState, events: GameEv
         storage = addUnits(storage, recipe.outputs, 1);
         used += outputUnits - inputUnits;
         next = { ...next, reserved: null, progress: 0 };
-        events.push({ type: 'BatchFinished', building: b.id, recipe: recipe.id });
+        events.push({ type: 'BatchFinished', site: colony.site, building: b.id, recipe: recipe.id });
         changed = true;
       }
     }
@@ -128,6 +249,8 @@ export function stepColony(content: Content, colony: ColonyState, events: GameEv
   });
   return changed ? { ...colony, buildings, storage } : colony;
 }
+
+// ---------- Building ----------
 
 export function buildingCost(def: BuildingDef, colony: ColonyState): { credits: number; materials: Readonly<Record<string, number>>; free: boolean } {
   if ((colony.grants[def.id] ?? 0) > 0) return { credits: 0, materials: {}, free: true };
@@ -154,4 +277,11 @@ export function buildBlocker(site: ClaimSiteDef, colony: ColonyState, credits: n
   if (cost.credits > credits) return 'insufficient-credits';
   if (!hasUnits(colony.storage, cost.materials)) return 'insufficient-materials';
   return null;
+}
+
+/** Where a building stands in the world: its site plus its socket offset. */
+export function buildingPosition(content: Content, colony: ColonyState, building: BuildingState): { readonly x: number; readonly y: number } {
+  const site = siteOf(content, colony);
+  const socket = site.sockets[building.socket]!;
+  return { x: site.x + socket.x, y: site.y + socket.y };
 }

@@ -433,6 +433,17 @@ button:focus-visible {
   color: var(--ochre-4);
 }
 
+/* A sheet title with a line under it (the colony sheet names its rock, sector and claim count). */
+.sheet header > .grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.sheet header > .grow .sub {
+  color: var(--steel-3);
+  font-size: 0.85em;
+}
+
 .sheet .body {
   min-height: 0;
   overflow-y: auto;

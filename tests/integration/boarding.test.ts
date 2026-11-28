@@ -303,7 +303,7 @@ describe('v6 save migration', () => {
     expect(s.boarding).toBeNull();
     expect(s.encounter.enemy).toMatchObject({ def: 'enemy.scavenger.gnat', disable: 0, disabledUntilTick: 0, hull: 45_000 });
     expect(s.hangar.map((h) => [h.name, h.station])).toEqual([['Pipit', 'station.anchor.dock-nine']]);
-    expect(s.colony?.site).toBe('site.anchor.first-claim');
+    expect(s.colonies[0]?.site).toBe('site.anchor.first-claim');
     const after = steps(content, s, HOLD, 60);
     assertInvariants(content, after);
     const again = decodeSave(encodeSave(after, 9, 0), content);

@@ -1,0 +1,71 @@
+{
+  "id": "building.union.fusion-reactor",
+  "assetVersion": 1,
+  "kind": "building",
+  "approval": "candidate",
+  "description": "Union Works fusion reactor: a steel torus round a white-hot core, ochre coolant headers on a heavy plinth.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "species": "human",
+  "size": [
+    18,
+    13
+  ],
+  "pivot": [
+    9,
+    6
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "s": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "O": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "E": {
+      "ramp": "exhaust",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "W": {
+      "ramp": "exhaust",
+      "tone": 3,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "..................",
+    "......SSSSSS......",
+    "....SSssssssSS....",
+    "...SsDDDDDDDDsS...",
+    "..SsDDEEEEEEDDsS..",
+    "..SsDEEWWWWEEDsS..",
+    "..SsDDEEEEEEDDsS..",
+    "...SsDDDDDDDDsS...",
+    ".OOSSssssssssSSOO.",
+    ".SSSSSSSSSSSSSSSS.",
+    ".SOOSSSSSSSSSSOOS.",
+    ".DD............DD.",
+    ".................."
+  ],
+  "anchors": []
+}
