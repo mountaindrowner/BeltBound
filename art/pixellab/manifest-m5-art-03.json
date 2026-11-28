@@ -248,6 +248,7 @@
       },
       {
         "assetId": "portrait.nimbri.rill",
+      "editReroll": {"reason": "the first unimpressed edit (10 generations) shrank and raised the whole figure in all four candidates, leaving the bottom 20 rows empty; this reroll drops the lowered crest and asks to keep the figure in place", "expression": "unimpressed", "expectedGenerations": 10, "prompt": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to deadpan and unimpressed: eyes half-lidded and flat, looking sideways at the viewer, beak firmly closed. Keep the crest feathers, head, body, collar, hand and tuning fork exactly where they are, the same size, filling the frame down to the bottom edge as in the original. Keep every other pixel the same."},
         "category": "npc-portrait",
         "width": 96,
         "height": 112,
