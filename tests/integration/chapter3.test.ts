@@ -188,7 +188,7 @@ function passageRegistered(): GameState {
   expect(commandPoints(content, s)).toBe(5);
   expect(s.comms).toEqual(['dialogue.mara.drift-lane']);
   s = readComms(s, { 'dialogue.mara.drift-lane': ['bring', 'papers', 'which', 'ok'] });
-  expect(selectHud(content, s).objective).toBe('Freeport Passage: Jump the Drift lane (Slag Fields, 1 fuel cell) and dock at the Freeport');
+  expect(selectHud(content, s).objective).toBe('Freeport Passage: Dock at the Freeport, one lane jump past the Slag Fields (1 fuel cell)');
 
   s = toFreeport(s);
   // The harbourmaster and the broker are waiting; Mara is still at Dock Nine.
@@ -210,7 +210,7 @@ function passageRegistered(): GameState {
   expect(s.reputation[COMPACT]).toBe(5);
   expect(brokerage(s, freeport)).toEqual({ permille: 20, reduction: 'Registered with the Compact' });
   // The route is chosen; the trade is what is left, counted in Cr.
-  expect(selectHud(content, s).objective).toBe('Freeport Passage: Sell goods bought at the Freeport for 600 Cr profit in another hub (0/600 Cr)');
+  expect(selectHud(content, s).objective).toBe('Freeport Passage: Sell Freeport goods in another hub for 600 Cr profit (0/600 Cr)');
   const journal = selectJournal(content, s).active.find((m) => m.id === PASSAGE)!;
   expect(journal.objectives.map((o) => [o.id, o.done, o.route])).toEqual([
     ['dock-freeport', true, null],
@@ -219,8 +219,10 @@ function passageRegistered(): GameState {
     ['papers', true, 'Register with the Compact'],
     ['unpapered', false, 'Go the freeport way'],
   ]);
+  // The route is chosen, so the other one (Vess) is no longer marked.
+  expect(missionMarkers(content, s).some((m) => m.x === vess.x && m.y === vess.y)).toBe(false);
   // With the hold empty, the marker is the Freeport, where the goods are bought.
-  expect(missionMarkers(content, s)).toContainEqual({ x: freeport.x, y: freeport.y, label: 'Sell goods bought at the Freeport for 600 Cr profit in another hub', kind: 'site' });
+  expect(missionMarkers(content, s)).toContainEqual({ x: freeport.x, y: freeport.y, label: 'Sell Freeport goods in another hub for 600 Cr profit', kind: 'site' });
 
   const trade = tradeUntilProven(s);
   s = trade.s;
@@ -312,6 +314,22 @@ describe('chapter 3.1, Freeport Passage', () => {
     s = must(content, { ...s, credits: 20_000 }, { type: 'MakeAmends' });
     expect(brokerage(s, freeport).permille).toBe(60);
     assertInvariants(content, s);
+  });
+});
+
+describe('chapter 3.1 saves', () => {
+  it('a save made with Freeport goods in the hold keeps the trade books and loads (they are not unknown objectives)', () => {
+    let s = dock(toFreeport(readComms(chapterTwoDone())));
+    s = buy(s, CARBON, 40);
+    const counts = s.missions.active[PASSAGE]!.counts;
+    expect(counts['trade-run.units.resource.carbon-ore']).toBe(40);
+    expect(counts['trade-run.cost.resource.carbon-ore']).toBeGreaterThan(0);
+    const back = decodeSave(encodeSave(s, 21, 1_800_000_000_000), content);
+    if (!back.ok) throw new Error(back.detail);
+    expect(back.value.state).toEqual(s);
+    // A count that names nothing in the stage is still refused.
+    const bad = { ...s, missions: { ...s.missions, active: { ...s.missions.active, [PASSAGE]: { ...s.missions.active[PASSAGE]!, counts: { ...counts, 'trade-run.units.resource.nothing': 3 } } } } };
+    expect(decodeSave(encodeSave(bad, 22, 1_800_000_000_000), content)).toMatchObject({ ok: false, code: 'invalid' });
   });
 });
 
@@ -572,7 +590,9 @@ describe('chapter 3.3, Broken Armada', () => {
     expect(s.encounter.scripted.map((e) => e.id)).toEqual(['encounter.kade-breaker']);
     // Kade's ship is now the Breaker: his contact has gone, and the post is on the chart.
     expect(visibleContacts(content.sectors.get(BROKEN)!, s).map((c) => c.id)).toEqual([]);
-    expect(missionMarkers(content, s)).toContainEqual({ x: 560, y: -300, label: "Beat Kade's Breaker in the graveyard core (tell Kade first)", kind: 'site' });
+    expect(missionMarkers(content, s)).toContainEqual({ x: 560, y: -300, label: "Beat Kade's Breaker in the graveyard core", kind: 'site' });
+    // The fight is chosen: the HUD names it alone now.
+    expect(selectHud(content, s).objective).toBe("Broken Armada: Beat Kade's Breaker in the graveyard core");
     // A save with the fight armed round-trips exactly, and plays on the same.
     const back = decodeSave(encodeSave(s, 11, 1_800_000_000_000), content);
     if (!back.ok) throw new Error(back.detail);

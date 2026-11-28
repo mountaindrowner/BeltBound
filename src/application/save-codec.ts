@@ -530,7 +530,9 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     const stage = def.stages[progress.stage];
     if (!stage) return fail('invalid', `${def.title}: stage out of range`);
     const objectives = new Set(def.stages.flatMap((x) => x.objectives.map((o) => o.id)));
-    if (progress.done.some((o) => !stage.objectives.some((x) => x.id === o)) || progress.missed.some((o) => !objectives.has(o)) || Object.keys(progress.counts).some((o) => !stage.objectives.some((x) => x.id === o))) return fail('invalid', `${def.title}: progress names unknown objectives`);
+    // A count names an objective of the stage, or one of a trade objective's books: `<id>.units.<resource>`, `<id>.cost.<resource>`.
+    const countKey = (k: string): boolean => stage.objectives.some((x) => x.id === k || (x.kind === 'trade' && (k.startsWith(`${x.id}.units.`) || k.startsWith(`${x.id}.cost.`)) && content.resources.has(k.slice(k.indexOf('.', x.id.length + 1) + 1))));
+    if (progress.done.some((o) => !stage.objectives.some((x) => x.id === o)) || progress.missed.some((o) => !objectives.has(o)) || Object.keys(progress.counts).some((o) => !countKey(o))) return fail('invalid', `${def.title}: progress names unknown objectives`);
     if (progress.startedTick > state.tick) return fail('invalid', `${def.title}: started in the future`);
   }
   if (new Set(state.missions.completed).size !== state.missions.completed.length) return fail('invalid', 'a mission completed twice');

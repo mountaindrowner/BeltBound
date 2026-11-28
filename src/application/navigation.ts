@@ -1,7 +1,7 @@
 import type { Content, SectorDef } from '../domain/content-types.ts';
 import type { GameState } from '../domain/state.ts';
 import { gateRoute, presentLandmarks, rocksIn, sectorOfSite, visibleContacts } from '../domain/world.ts';
-import { objectiveStatus } from '../domain/missions.ts';
+import { leadingRoute, objectiveStatus } from '../domain/missions.ts';
 
 export { gateRoute };
 
@@ -177,8 +177,13 @@ export function missionMarkers(content: Content, state: GameState, sectorId = st
   // The player's own rock when it is in this sector, else the sector's first claim site (for claiming one).
   const site = (state.colony !== null ? sector.claimSites.find((c) => c.id === state.colony!.site) : undefined) ?? (state.colony === null ? sector.claimSites[0] : undefined);
   const stationsHere = (ids: readonly string[]) => sector.stations.filter((st) => ids.includes(st.id));
-  for (const o of def.stages[progress.stage]!.objectives) {
+  const stage = def.stages[progress.stage]!;
+  // Once a route is under way, only its objectives (and the shared ones) are marked; before that, every route's are.
+  const started = stage.objectives.some((o) => o.route !== null && objectiveStatus(content, state, progress, o).done);
+  const lead = started ? leadingRoute(content, state, progress, stage) : null;
+  for (const o of stage.objectives) {
     if (objectiveStatus(content, state, progress, o).done) continue;
+    if (lead !== null && o.route !== null && o.route !== lead.id) continue;
     if (o.kind === 'reach' && o.sector === sectorId) out.push({ x: o.x, y: o.y, label: o.text, kind: 'waypoint' });
     if (o.kind === 'salvage') {
       const l = sector.landmarks.find((x) => x.id === o.landmark);

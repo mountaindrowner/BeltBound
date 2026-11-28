@@ -78,7 +78,7 @@
     },
     "rules": {
       "speaker": "Sorrel Vane",
-      "text": "Anyone may dock. Anyone may trade. The brokers take six in the hundred on every trade, in or out, and the board shows it before you sign. Prices move with what a market holds: buy a hold of carbon and each unit costs a little more than the last; sell a hold of it and each fetches a little less. Carry what the next station lacks and you are a trader. Carry what it has and you are a delivery service.",
+      "text": "Anyone may dock. Anyone may trade. The brokers take six in the hundred on every trade, and the board shows it before you sign. Prices move with what a market holds: buy a hold and each unit costs a little more than the last. Carry what the next station lacks and you are a trader. Carry what it has and you are a delivery service.",
       "choices": [
         {
           "id": "trade",
@@ -96,7 +96,7 @@
     },
     "trade": {
       "speaker": "Sorrel Vane",
-      "text": "Carbon, quartz and salvage plate are cheap here, because the Armada keeps giving them up. Cinder and Dock Nine pay well for all three. Open the Trade tab when you dock: it remembers what you saw at every station and works out a hold's run for you. The Compact pays a passage bounty to captains who open a lane and prove it pays. Turn six hundred credits of profit on Freeport goods and I will record that it does.",
+      "text": "Carbon, quartz and salvage plate are cheap here; the Armada keeps giving them up. Cinder and Dock Nine pay well for all three. The Trade tab remembers every station you have seen and works out a hold's run. The Compact pays a bounty to captains who prove a lane pays: turn six hundred credits on Freeport goods and I will record it.",
       "choices": [
         {
           "id": "ways",
@@ -114,7 +114,7 @@
     },
     "ways": {
       "speaker": "Sorrel Vane",
-      "text": "Two ways into the Freeport. Register with the Compact: three hundred credits, your name in my ledger, and the brokers' cut falls from six in the hundred to two. Or go the freeport way: no papers, no fee, full brokerage, and nobody here to vouch for you. Vess Nine deals with the unpapered. She is the large one by the scrap barge, and she is gentler than she looks, which is not difficult.",
+      "text": "Two ways in. Register with the Compact: three hundred credits, your name in my ledger, and the brokers' cut falls from six in the hundred to two. Or the freeport way: no papers, no fee, full brokerage, and nobody to vouch for you. Vess Nine deals with the unpapered: the large one by the scrap barge, gentler than she looks.",
       "choices": [
         {
           "id": "register",

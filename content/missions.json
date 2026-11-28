@@ -322,9 +322,9 @@
             { "id": "freeport", "text": "Go the freeport way", "effects": [] }
           ],
           "objectives": [
-            { "id": "dock-freeport", "kind": "dock", "station": "station.drift.freeport", "text": "Jump the Drift lane (Slag Fields, 1 fuel cell) and dock at the Freeport" },
+            { "id": "dock-freeport", "kind": "dock", "station": "station.drift.freeport", "text": "Dock at the Freeport, one lane jump past the Slag Fields (1 fuel cell)" },
             { "id": "meet-sorrel", "kind": "flag", "key": "sorrel.met", "at": "contact.sorrel-vane", "text": "Talk to Sorrel Vane, the harbourmaster, outside the dock" },
-            { "id": "trade-run", "kind": "trade", "resource": null, "from": "station.drift.freeport", "to": null, "profit": 600, "text": "Sell goods bought at the Freeport for 600 Cr profit in another hub" },
+            { "id": "trade-run", "kind": "trade", "resource": null, "from": "station.drift.freeport", "to": null, "profit": 600, "text": "Sell Freeport goods in another hub for 600 Cr profit" },
             { "id": "papers", "kind": "flag", "key": "freeport.registered", "at": "contact.sorrel-vane", "route": "papers", "text": "Register with Sorrel Vane (300 Cr): brokerage falls from 6% to 2%" },
             { "id": "unpapered", "kind": "flag", "key": "vess.deal", "at": "contact.vess-nine", "route": "freeport", "text": "Take Vess Nine's terms: her Armada charts and two boarding charges" }
           ],
@@ -436,7 +436,8 @@
             { "id": "bypass", "text": "Slip past on the scan route", "effects": [{ "type": "standDown", "encounter": "encounter.kade-breaker" }, { "type": "flag", "key": "kade.bypassed" }, { "type": "transmission", "dialogue": "dialogue.kade.bypassed" }] }
           ],
           "objectives": [
-            { "id": "breaker", "kind": "encounter", "encounter": "encounter.kade-breaker", "outcome": "won", "route": "fight", "text": "Beat Kade's Breaker in the graveyard core (tell Kade first)" },
+            { "id": "refuse", "kind": "flag", "key": "kade.fight", "at": "contact.captain-kade", "route": "fight", "text": "Refuse Kade his share, to his face, in the graveyard core" },
+            { "id": "breaker", "kind": "encounter", "encounter": "encounter.kade-breaker", "outcome": "won", "route": "fight", "text": "Beat Kade's Breaker in the graveyard core" },
             { "id": "share", "kind": "flag", "key": "kade.paid", "at": "contact.captain-kade", "route": "negotiate", "text": "Pay Kade his share: 40 carbon or credits (talk to him in the core)" },
             { "id": "shadow-carrier", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 2500, "y": 1000, "radius": 140, "route": "bypass", "text": "Dark lane: the shadow of the carrier Quiet Arithmetic" },
             { "id": "shadow-tollkeeper", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 2850, "y": -300, "radius": 140, "route": "bypass", "text": "Dark lane: past the Last Tollkeeper, along the east edge" },
