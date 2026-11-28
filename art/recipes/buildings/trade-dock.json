@@ -1,0 +1,70 @@
+{
+  "id": "building.union.trade-dock",
+  "assetVersion": 1,
+  "kind": "building",
+  "approval": "candidate",
+  "description": "Union Works trade dock: a striped landing pad with its shuttle berthed (teal canopy) under a steel cargo crane.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "species": "human",
+  "size": [
+    18,
+    12
+  ],
+  "pivot": [
+    9,
+    6
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "O": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "Y": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "T": {
+      "ramp": "coolant-teal",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "coolant-teal",
+      "tone": 4,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "..................",
+    ".SSSSSSSSSSSSSY...",
+    ".S...........S....",
+    ".S...........D....",
+    ".S...OOOOO...D....",
+    ".S..OTTCTTO..D....",
+    ".S..OOOOOOO.DDD...",
+    ".SSSSSSSSSSSSSSSS.",
+    ".SYDYDYDYDYDYDYDS.",
+    ".SSSSSSSSSSSSSSSS.",
+    ".DD............DD.",
+    ".................."
+  ],
+  "anchors": []
+}

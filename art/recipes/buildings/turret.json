@@ -1,0 +1,77 @@
+{
+  "id": "building.union.turret",
+  "assetVersion": 1,
+  "kind": "building",
+  "approval": "candidate",
+  "description": "Union Works defence turret: twin autocannon barrels on an ochre slewing ring over a steel pad, a red ready-lamp.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "species": "human",
+  "size": [
+    16,
+    14
+  ],
+  "pivot": [
+    8,
+    7
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "s": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "L": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "O": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "R": {
+      "ramp": "hazard-red",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "r": {
+      "ramp": "hazard-red",
+      "tone": 2,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    "......L..L......",
+    "......S..S......",
+    "......S..S......",
+    "......SssS......",
+    ".....OSSSSO.....",
+    "....OSSRRSSO....",
+    "....OSRrrRSO....",
+    "....OSSSSSSO....",
+    ".....OOOOOO.....",
+    "..SSSSSSSSSSSS..",
+    "..SssssssssssS..",
+    "..DD........DD..",
+    "................"
+  ],
+  "anchors": []
+}

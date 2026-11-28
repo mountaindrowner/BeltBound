@@ -1,0 +1,80 @@
+{
+  "id": "building.union.shield-array",
+  "assetVersion": 1,
+  "kind": "building",
+  "approval": "candidate",
+  "description": "Union Works shield array: three violet projector vanes over a steel manifold, a teal field emitter in the middle.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "species": "human",
+  "size": [
+    18,
+    12
+  ],
+  "pivot": [
+    9,
+    6
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "s": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "V": {
+      "ramp": "quor-violet",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "v": {
+      "ramp": "quor-violet",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "W": {
+      "ramp": "quor-violet",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "T": {
+      "ramp": "coolant-teal",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "coolant-teal",
+      "tone": 4,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "..................",
+    "..WV....WV....WV..",
+    "..VV....VV....VV..",
+    "..VV....VV....VV..",
+    "..vV....vV....vV..",
+    "..SS....SS....SS..",
+    "..SS..TTTTTT..SS..",
+    ".SSSSSTCCCCTSSSSS.",
+    ".SsssssTTTTsssssS.",
+    ".SSSSSSSSSSSSSSSS.",
+    ".DD............DD.",
+    ".................."
+  ],
+  "anchors": []
+}
