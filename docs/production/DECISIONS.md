@@ -336,3 +336,9 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Topic | Decision | Revisit when |
 |---|---|---|
 | Translator voices | Owner: the translator may speak in a deliberately synthetic voice; the route is **pre-rendered TTS clips** run through a live distortion chain (browser speech cannot be distorted). Deferred: needs an owner-approved TTS provider, a commercial-licence check, a budget and per-clip provenance | when the owner picks a provider |
+
+## 2026-11-28 — PixelLab batch 2
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| PixelLab approval | Owner approved batch M5-ART-02: portraits for the chapter 4 cast (Director Sable Rook, Inspector Ilse Varga, Oriel Banda, Pell Achterberg, Zekk-of-Nine) plus the title key art (`scene.title.keyart`); hard cap 400 subscription generations (balance 7,447.7 before the batch). Same rules as batch 1: manifest first, raw results unmodified with sidecars, per-asset provenance, all candidate | next batch |
