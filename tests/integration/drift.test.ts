@@ -189,6 +189,19 @@ describe('the Drift sectors', () => {
     expect(generateSectorRocks(content, SHOAL).filter((a) => Math.hypot(a.x - cluster.x, a.y - cluster.y) <= cluster.radius && a.resource === QUARTZ).length).toBeGreaterThan(cluster.count * 0.8);
   });
 
+  it('quartz mines at its hardness (0.55 of ordinary ore) into the hold', () => {
+    let s = through(inFreeport(), 'gate.freeport.shoal');
+    const rock = s.asteroids.find((a) => a.resource === QUARTZ && a.kind === 'large')!;
+    s = { ...s, cargo: {}, ship: { ...s.ship, x: rock.x + rock.radius + 30, y: rock.y, vx: 0, vy: 0 } };
+    s = must(content, s, { type: 'SelectTarget', target: rock.id });
+    s = must(content, s, { type: 'StartMining' });
+    s = steps(content, s, HOLD, 30 * 10);
+    // A Mk I laser cuts 2 units a second of ordinary ore: 11 quartz in ten seconds.
+    expect(s.cargo[QUARTZ]).toBe(11);
+    expect(s.asteroids.find((a) => a.id === rock.id)!.remaining).toBe(rock.remaining - 11);
+    assertInvariants(content, s);
+  });
+
   it('the Broken Armada keeps its graveyard core open (room for an encounter) and its big derelicts are solid', () => {
     const armada = content.sectors.get(ARMADA)!;
     const core = armada.field.clearings.find((c) => c.id === 'clearing.graveyard-core')!;
