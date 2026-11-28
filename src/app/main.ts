@@ -251,6 +251,7 @@ async function boot(): Promise<void> {
       : action.kind === 'deep-scan' ? game.dispatch({ type: 'StartDeepScan' })
       : action.kind === 'surrender' ? game.dispatch({ type: 'OfferSurrender', enemy: target.id })
       : action.kind === 'recover' ? game.dispatch({ type: 'RecoverWreck', landmark: target.id })
+      : action.kind === 'lure' ? game.dispatch({ type: 'ReleaseLure', encounter: game.state.encounter.enemy?.encounter ?? '' })
       : null;
     if (result === null) {
       input.cancelAll();
