@@ -310,7 +310,8 @@ button:focus-visible {
   position: absolute;
   /* Centred in the space between the thumbstick side and the action buttons, never over them. */
   left: calc(var(--pad-l) + 96px);
-  right: calc(var(--pad-r) + 312px);
+  /* --actions-w is the action cluster's live width (set by the HUD), so a third button never sits under a toast. */
+  right: calc(var(--pad-r) + var(--actions-w, 312px));
   bottom: calc(var(--pad-b) + 16px);
   width: fit-content;
   margin: 0 auto;
@@ -322,7 +323,7 @@ button:focus-visible {
 }
 
 .mirrored #toast {
-  left: calc(var(--pad-l) + 312px);
+  left: calc(var(--pad-l) + var(--actions-w, 312px));
   right: calc(var(--pad-r) + 96px);
 }
 
@@ -478,6 +479,15 @@ button:focus-visible {
   color: var(--teal-3);
 }
 
+/* A row's sub-line keeps its warning or good colour (the plain .row .sub grey would otherwise win). */
+.row .sub.warn {
+  color: var(--red-3);
+}
+
+.row .sub.good {
+  color: var(--teal-3);
+}
+
 .summary {
   display: flex;
   flex-wrap: wrap;
@@ -511,19 +521,18 @@ button:focus-visible {
   flex-basis: 100%;
 }
 
-/* Trade rows: what you know about a good on the left, its buttons on the right (under it when narrow). */
+/* Trade rows: what you know about a good, then its buttons underneath (one layout at every width). */
 .trade-row {
   flex-wrap: wrap;
 }
 
 .trade-row > .grow {
-  flex: 1 1 300px;
+  flex-basis: 100%;
 }
 
 .trade-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
   gap: 6px;
 }
 

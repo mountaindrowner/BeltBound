@@ -223,15 +223,14 @@ export class Panels {
       ),
     );
     for (const row of view.rows) {
-      const lines: (HTMLElement | null)[] = [h('div', {}, row.name), h('div', { class: 'sub' }, `You hold ${row.held} · stock ${row.stock} · pays ${row.unitSell} · asks ${row.unitBuy}`)];
+      const lines: (HTMLElement | null)[] = [h('div', {}, row.name), h('div', { class: 'sub' }, `Here: pays ${row.unitSell}, asks ${row.unitBuy} · stock ${row.stock} · you hold ${row.held}`)];
       if (row.known) {
-        const spread = row.known.unitSell - row.unitBuy;
-        const lanes = row.known.lanes > 0 ? ` · ${row.known.lanes} lane${row.known.lanes === 1 ? '' : 's'}` : '';
-        lines.push(h('div', { class: 'sub', 'data-known': row.resource }, `${row.known.station} paid ${row.known.unitSell}, asked ${row.known.unitBuy} (seen ${row.known.seen}${lanes}) · ${spread > 0 ? `+${spread}` : spread} a unit over buying here`));
+        const lanes = row.known.lanes > 0 ? `, ${row.known.lanes} lane${row.known.lanes === 1 ? '' : 's'} away` : '';
+        lines.push(h('div', { class: 'sub', 'data-known': row.resource }, `${row.known.station}: paid ${row.known.unitSell}, asked ${row.known.unitBuy} · seen ${row.known.seen}${lanes}`));
       }
       if (row.run) {
         const r = row.run;
-        lines.push(h('div', { class: r.profit > 0 ? 'sub good' : 'sub warn', 'data-run': row.resource }, `A full hold (${r.units}): −${fmt(r.cost)} here, +${fmt(r.sale)} at ${r.station} = ${r.profit >= 0 ? '+' : '−'}${fmt(Math.abs(r.profit))} Cr`));
+        lines.push(h('div', { class: r.profit > 0 ? 'sub good' : 'sub warn', 'data-run': row.resource }, `Full hold of ${r.units}: −${fmt(r.cost)} here, +${fmt(r.sale)} at ${r.station}: ${r.profit >= 0 ? '+' : '−'}${fmt(Math.abs(r.profit))} Cr`));
       }
       body.append(
         h(

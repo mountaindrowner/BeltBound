@@ -29,6 +29,7 @@ export class Hud {
   private readonly action = el<HTMLButtonElement>('btn-action');
   private readonly secondary = el<HTMLButtonElement>('btn-action2');
   private readonly tertiary = el<HTMLButtonElement>('btn-action3');
+  private readonly cluster = el('action-cluster');
   private readonly targetWarning = el('target-warning');
   private readonly scan = el<HTMLButtonElement>('btn-scan');
   private readonly comms = el<HTMLButtonElement>('btn-comms');
@@ -162,6 +163,8 @@ export class Hud {
       // Without a usable second choice, the third one's reason is the useful line (the price, or why not yet).
       if (!second || second.kind === 'none' || !second.enabled) this.targetRange.textContent = third.reason;
     }
+    // Toasts keep clear of however many action buttons are showing.
+    document.documentElement.style.setProperty('--actions-w', `${this.cluster.offsetWidth + 16}px`);
   }
 
   showFatal(message: string): void {
