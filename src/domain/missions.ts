@@ -1,13 +1,14 @@
 import { MAX_SHIPS } from './boarding.ts';
-import { addUnits, siteOf, storageCapacity, storageUsed } from './colony.ts';
+import { addUnits, colonyAt, firstColony, siteOf, storageCapacity, storageUsed, withColony } from './colony.ts';
 import type { ChoiceRequirement, Content, DialogueDef, Effect, MissionDef, MissionStageDef, ObjectiveDef } from './content-types.ts';
 import { droneCapacity } from './drones.ts';
 import { armEncounter, outcomeFlag, ownsHull, parkHull, standDown } from './encounters.ts';
 import { learnPhrase } from './language.ts';
 import { changeReputation, standingWith } from './reputation.ts';
-import { cargoUsed, MAX_CREDITS, type GameEvent, type GameState, type MissionProgress } from './state.ts';
+import { cargoUsed, MAX_CREDITS, type ColonyState, type GameEvent, type GameState, type MissionProgress } from './state.ts';
 import { shipStats } from './stats.ts';
 import { SIM_HZ } from './clock.ts';
+import { armDefence, armRun, reformConvoy, scenarioFlag, startConvoy, stopConvoy, stopDefence, stopRun } from './scenarios.ts';
 
 /**
  * Missions (masterplan §12.4): a mission is a sequence of stages, each a set
@@ -15,6 +16,9 @@ import { SIM_HZ } from './clock.ts';
  * every tick from the state and the events of that step. Rewards apply once,
  * by mission id. Content can only act through the effect whitelist below.
  */
+
+/** The colony an effect acts on: the one on `site`, or else the first claim. */
+const effectColony = (state: GameState, site: string | null): ColonyState | null => (site === null ? firstColony(state) : colonyAt(state, site));
 
 /** Safety bound on stage completions cascading within one step. */
 const MAX_CASCADE = 16;
@@ -63,9 +67,10 @@ export function applyEffects(content: Content, state: GameState, effects: readon
       }
       case 'giveStorage': {
         let toStorage = 0;
-        if (s.colony !== null) {
-          toStorage = Math.max(0, Math.min(effect.units, storageCapacity(content, s.colony) - storageUsed(s.colony)));
-          if (toStorage > 0) s = { ...s, colony: { ...s.colony, storage: addUnits(s.colony.storage, { [effect.resource]: toStorage }, 1) } };
+        const colony = effectColony(s, effect.site);
+        if (colony !== null) {
+          toStorage = Math.max(0, Math.min(effect.units, storageCapacity(content, colony) - storageUsed(colony)));
+          if (toStorage > 0) s = withColony(s, { ...colony, storage: addUnits(colony.storage, { [effect.resource]: toStorage }, 1) });
         }
         const toHold = Math.max(0, Math.min(effect.units - toStorage, shipStats(content, s).cargoCapacity - cargoUsed(s.cargo)));
         if (toHold > 0) s = { ...s, cargo: addUnits(s.cargo, { [effect.resource]: toHold }, 1) };
@@ -87,26 +92,39 @@ export function applyEffects(content: Content, state: GameState, effects: readon
         if (s.encounter.enemy === null && (s.encounter.nextSpawnTick === null || s.encounter.nextSpawnTick > at)) s = { ...s, encounter: { ...s.encounter, nextSpawnTick: at } };
         break;
       }
-      case 'grantBuilding':
-        if (s.colony !== null) {
-          s = { ...s, colony: { ...s.colony, grants: addUnits(s.colony.grants, { [effect.building]: 1 }, 1) } };
-          events.push({ type: 'BuildingGranted', building: effect.building });
+      case 'grantBuilding': {
+        // At the named claim; if that rock was never staked, at the first claim instead, so a reward is never lost
+        // (masterplan 4.1: owning the second base is optional, and 4.2's trade dock kit still arrives).
+        const colony = effectColony(s, effect.site) ?? firstColony(s);
+        if (colony !== null) {
+          s = withColony(s, { ...colony, grants: addUnits(colony.grants, { [effect.building]: 1 }, 1) });
+          events.push({ type: 'BuildingGranted', site: colony.site, building: effect.building });
+        }
+        break;
+      }
+      case 'claimSlots':
+        // Raise to at least this many; never lower. Two effects asking for two give two (4.1 and the chapter 4 exit).
+        if (effect.slots > s.claimSlots) {
+          s = { ...s, claimSlots: effect.slots };
+          events.push({ type: 'ClaimSlotsRaised', slots: effect.slots });
         }
         break;
       case 'giveDrone': {
         const def = content.drones.get(effect.drone)!;
-        const colony = s.colony;
-        if (colony !== null && colony.drones.length < droneCapacity(content, s)) {
+        // The named colony if it has a free cradle; with no site, the first colony (in claim order) that has one.
+        const free = (c: ColonyState | null): boolean => c !== null && c.drones.length < droneCapacity(content, c);
+        const colony = effect.site !== null ? (free(colonyAt(s, effect.site)) ? colonyAt(s, effect.site) : null) : (s.colonies.find(free) ?? null);
+        if (colony !== null) {
           const site = siteOf(content, colony);
           const id = `drone.instance.${colony.nextDrone}`;
           const drone = { id, def: def.id, task: null, phase: 'home' as const, status: 'idle' as const, rock: null, x: site.x, y: site.y, heading: 0, cargo: {}, accumulator: 0 };
-          s = { ...s, colony: { ...colony, drones: [...colony.drones, drone], nextDrone: colony.nextDrone + 1 } };
-          events.push({ type: 'DroneGiven', def: def.id, drone: id, credits: 0 });
+          s = withColony(s, { ...colony, drones: [...colony.drones, drone], nextDrone: colony.nextDrone + 1 });
+          events.push({ type: 'DroneGiven', def: def.id, site: colony.site, drone: id, credits: 0 });
         } else {
           // Every cradle is full (or there is no colony): the drone's worth instead, so the grant is never lost.
           const credits = Math.min(def.price, MAX_CREDITS - s.credits);
           s = { ...s, credits: s.credits + credits };
-          events.push({ type: 'DroneGiven', def: def.id, drone: null, credits });
+          events.push({ type: 'DroneGiven', def: def.id, site: null, drone: null, credits });
         }
         break;
       }
@@ -153,6 +171,15 @@ export function applyEffects(content: Content, state: GameState, effects: readon
         break;
       case 'standDown':
         s = standDown(s, effect.encounter, events);
+        break;
+      case 'convoy':
+        s = effect.action === 'start' ? startConvoy(content, s, effect.convoy, events) : stopConvoy(s, effect.convoy, events);
+        break;
+      case 'defence':
+        s = effect.action === 'arm' ? armDefence(content, s, effect.defence, events) : stopDefence(s, effect.defence, events);
+        break;
+      case 'evasion':
+        s = effect.action === 'arm' ? armRun(s, effect.run, events) : stopRun(s, effect.run, events);
         break;
     }
   }
@@ -255,15 +282,15 @@ function liveStatus(content: Content, state: GameState, objective: ObjectiveDef,
       return { done: have >= objective.units, have: Math.min(have, objective.units), need: objective.units };
     }
     case 'claim':
-      return { done: state.colony !== null, have: null, need: null };
+      return { done: objective.site === null ? state.colonies.length > 0 : colonyAt(state, objective.site) !== null, have: null, need: null };
     case 'build': {
-      const have = state.colony?.buildings.filter((b) => b.def === objective.building).length ?? 0;
+      const have = colonies(state, objective.site).reduce((n, c) => n + c.buildings.filter((b) => b.def === objective.building).length, 0);
       return { done: have >= objective.count, have: Math.min(have, objective.count), need: objective.count };
     }
     case 'salvage':
       return { done: state.flags[`salvaged.${objective.landmark}`] === true, have: null, need: null };
     case 'drones': {
-      const have = (state.colony?.drones ?? []).filter((d) => d.task !== null && (objective.role === null || content.drones.get(d.def)?.role === objective.role)).length;
+      const have = colonies(state, objective.site).reduce((n, c) => n + c.drones.filter((d) => d.task !== null && (objective.role === null || content.drones.get(d.def)?.role === objective.role)).length, 0);
       return tally(have, objective.count);
     }
     case 'ships':
@@ -275,10 +302,24 @@ function liveStatus(content: Content, state: GameState, objective: ObjectiveDef,
       return tally(state.hangar.filter((sh) => sh.job !== null && (objective.order === null || sh.job.order.kind === objective.order)).length, objective.count);
     case 'delivery':
       return tally(counted, objective.count);
+    case 'convoy':
+      // Arrived with enough freighters (the best arrival counts), or lost (any run of it was).
+      return { done: objective.outcome === 'lost' ? state.flags[scenarioFlag('lost', objective.convoy)] === true : state.flags[scenarioFlag('arrived', objective.convoy)] === true && (state.scenarios.arrivals[objective.convoy] ?? 0) >= objective.minSurvivors, have: null, need: null };
+    case 'defend':
+      return { done: state.flags[scenarioFlag(objective.outcome, objective.defence)] === true, have: null, need: null };
+    case 'evade':
+      return { done: state.flags[scenarioFlag(objective.outcome, objective.run)] === true, have: null, need: null };
   }
 }
 
 const tally = (have: number, need: number): ObjectiveStatus => ({ done: have >= need, have: Math.min(have, need), need });
+
+/** The colonies a colony objective looks at: the one on `site`, or every colony. */
+function colonies(state: GameState, site: string | null): readonly ColonyState[] {
+  return site === null ? state.colonies : state.colonies.filter((c) => c.site === site);
+}
+
+const atSite = (site: string | null, eventSite: string | null): boolean => site === null || site === eventSite;
 
 /** Status of one objective of the current stage, with latching applied (carry stays live). */
 export function objectiveStatus(content: Content, state: GameState, progress: MissionProgress, objective: ObjectiveDef): ObjectiveStatus {
@@ -291,7 +332,11 @@ export function objectiveStatus(content: Content, state: GameState, progress: Mi
 function countOf(content: Content, objective: ObjectiveDef, event: GameEvent): number {
   switch (objective.kind) {
     case 'sell':
-      return event.type === 'Sold' && (objective.resource === null || event.resource === objective.resource) && (objective.station === null || event.station === objective.station) ? event.units : 0;
+      if ((objective.resource !== null && 'resource' in event && event.resource !== objective.resource && !objective.substitutes.includes(event.resource)) || (objective.station !== null && 'station' in event && event.station !== objective.station)) return 0;
+      if (event.type === 'Sold' && (objective.via === 'hold' || objective.via === 'any')) return event.units;
+      if (event.type === 'DockTraded' && event.kind === 'sell' && (objective.via === 'dock' || objective.via === 'any')) return event.units;
+      if (event.type === 'FleetSold' && (objective.via === 'fleet' || objective.via === 'any')) return event.units;
+      return 0;
     case 'buy':
       return event.type === 'Bought' && (objective.resource === null || event.resource === objective.resource) && (objective.station === null || event.station === objective.station) ? event.units : 0;
     case 'acquire': {
@@ -302,11 +347,14 @@ function countOf(content: Content, objective: ObjectiveDef, event: GameEvent): n
     case 'mine':
       return event.type === 'OreExtracted' && (objective.resource === null || event.resource === objective.resource) ? event.units : 0;
     case 'produce':
-      return event.type === 'BatchFinished' ? (content.recipes.get(event.recipe)?.outputs[objective.resource] ?? 0) : 0;
+      return event.type === 'BatchFinished' && atSite(objective.site, event.site) ? (content.recipes.get(event.recipe)?.outputs[objective.resource] ?? 0) : 0;
     case 'destroy':
       return event.type === 'EnemyDestroyed' || event.type === 'ShipCaptured' || event.type === 'EnemySurrendered' ? 1 : 0;
     case 'delivery':
-      return (objective.by === 'drone' && event.type === 'DroneSold') || (objective.by === 'fleet' && event.type === 'FleetSold') ? 1 : 0;
+      if (objective.by === 'drone' && event.type === 'DroneSold') return atSite(objective.site, event.site) ? 1 : 0;
+      if (objective.by === 'fleet' && event.type === 'FleetSold') return objective.site === null || event.site === objective.site ? 1 : 0;
+      if (objective.by === 'dock' && event.type === 'DockTraded' && event.kind === 'sell') return atSite(objective.site, event.site) ? 1 : 0;
+      return 0;
     default:
       return 0;
   }
@@ -421,6 +469,13 @@ function advanceMission(content: Content, state: GameState, id: string, events: 
   let progress = state.missions.active[id]!;
   const stage = def.stages[progress.stage]!;
   let s = state;
+  // A convoy this stage still needs that was lost, or arrived short of the freighters it asks for, forms again.
+  for (const o of stage.objectives) {
+    if (o.kind !== 'convoy' || o.outcome !== 'arrived' || progress.done.includes(o.id) || s.scenarios.convoys.some((c) => c.id === o.convoy)) continue;
+    const arrived = s.flags[scenarioFlag('arrived', o.convoy)] === true;
+    if (arrived && (s.scenarios.arrivals[o.convoy] ?? 0) >= o.minSurvivors) continue;
+    if (arrived || s.flags[scenarioFlag('lost', o.convoy)] === true) s = reformConvoy(content, s, o.convoy, events);
+  }
   // Latch objectives that are met now (carry stays live, so it is never latched).
   const newlyDone: string[] = [];
   for (const o of stage.objectives) {

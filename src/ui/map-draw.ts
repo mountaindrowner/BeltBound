@@ -27,6 +27,7 @@ export const ROCK_COLOUR: Record<string, string> = {
   'resource.water-ice': '#6BA3B8',
   'resource.carbon-ore': '#6C73A6',
   'resource.quartz-crystal': '#E0CBE2',
+  'resource.nickel-ore': '#3DB89B',
 };
 
 export function prepare(canvas: HTMLCanvasElement): { ctx: CanvasRenderingContext2D; w: number; h: number; k: number } {
@@ -253,6 +254,10 @@ const SECTOR_BODY: Record<string, BodyGlyph> = {
   'sector.drift.freeport': { lit: '#BBA5E5', shade: '#352B54' },
   'sector.drift.broken-armada': { lit: '#B29CC4', shade: '#4A3F66', ring: '#454A75' },
   'sector.drift.glass-shoal': { lit: '#A9D6E0', shade: '#3A6A82', ring: '#6BA3B8' },
+  // Kepler: Ledger, the beige ring giant, near and far; Ore Crown's green moon under the shipping nebula.
+  'sector.kepler.helix-gate': { lit: '#C7B99C', shade: '#6F6355', ring: '#998A74' },
+  'sector.kepler.narrow-crossing': { lit: '#998A74', shade: '#4A413A', ring: '#C7B99C' },
+  'sector.kepler.ore-crown': { lit: '#96E6A8', shade: '#1F7A7A' },
 };
 
 const SUN_RAYS: readonly (readonly [number, number])[] = [[0, -7], [0, -6], [0, 6], [0, 7], [-7, 0], [-6, 0], [6, 0], [7, 0]];

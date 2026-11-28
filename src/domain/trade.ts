@@ -1,6 +1,6 @@
 import type { Content, StationDef } from './content-types.ts';
 import { quoteBuy, quoteSell } from './market.ts';
-import { stationBand } from './reputation.ts';
+import { stationBand, standingWith } from './reputation.ts';
 import type { GameState, MarketMemory } from './state.ts';
 
 /**
@@ -66,6 +66,21 @@ export function tradeBuyQuote(content: Content, state: GameState, station: Stati
   const q = quoteBuy(def, { target: entry.target, stock }, units);
   const fee = feeOn(q.total, brokerage(state, station).permille);
   return { units: q.units, gross: q.total, fee, total: q.total + fee, stockAfter: q.stockAfter };
+}
+
+/**
+ * Why this station will not sell you `item` (a resource, module or hull id) from its restricted list,
+ * or null (masterplan v1.0 Helix "cost of opposition: restricted corporate markets"). A permit flag or
+ * standing with the owners of at least the list's minimum opens it; restricted or hostile standing
+ * closes it whatever papers you hold. Shared by Buy, BuyModule, BuyHull and the docked views.
+ */
+export function restrictedBlocker(content: Content, state: GameState, station: StationDef, item: string): string | null {
+  const list = station.restricted;
+  if (list === null || !(list.goods.includes(item) || list.modules.includes(item) || list.hulls.includes(item))) return null;
+  const band = stationBand(state, station);
+  if (band === 'hostile' || band === 'restricted') return `Restricted list closed to you: make amends with the ${content.factions.get(station.faction)?.name ?? 'owners'} first`;
+  if (state.flags[list.permit] === true || standingWith(state, station.faction) >= list.minStanding) return null;
+  return list.lockedText;
 }
 
 /** Remember what this station's market looks like now. */

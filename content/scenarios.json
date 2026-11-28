@@ -1,0 +1,74 @@
+{
+  "note": "Scripted set pieces (src/domain/scenarios.ts): convoys, defended zones and evasion runs. Missions and dialogues start them with the effects { type: convoy, convoy, action: start|stop }, { type: defence, defence, action: arm|stop } and { type: evasion, run, action: arm|stop }; objectives read their outcomes ({ kind: convoy, convoy, outcome: arrived|lost, minSurvivors }, { kind: defend, defence, outcome: held|fell }, { kind: evade, run, outcome: escaped|caught }). Coordinates are sector world units. The three below are chapter 4's: the 4.2 supply convoy (the route with allied transport), the 4.3 defence of the Ore Crown claim and the 4.3 manifest run (the ceasefire route).",
+  "convoys": [
+    {
+      "id": "convoy.kepler.crown-supply",
+      "name": "Crown supply convoy",
+      "sector": "sector.kepler.narrow-crossing",
+      "faction": "faction.belt-union",
+      "ships": [
+        { "name": "Tallyman", "sprite": "hull.union.mule", "hull": 320, "shield": 100, "collisionRadius": 26 },
+        { "name": "Long Count", "sprite": "hull.union.mule", "hull": 320, "shield": 100, "collisionRadius": 26 },
+        { "name": "Cradle", "sprite": "hull.union.burro", "hull": 170, "shield": 50, "collisionRadius": 17 }
+      ],
+      "path": [
+        { "x": 260, "y": 80 },
+        { "x": 1450, "y": -40 },
+        { "x": 2300, "y": -220 },
+        { "x": 2260, "y": -880 },
+        { "x": 2430, "y": -1280 }
+      ],
+      "speed": 38,
+      "spacing": 62,
+      "escortRadius": 520,
+      "arriveRadius": 70,
+      "aggroSeconds": 6,
+      "ambushes": [
+        { "enemies": ["enemy.red-wake.skirmisher", "enemy.red-wake.skirmisher"], "atWaypoint": 1, "distance": 380 },
+        { "enemies": ["enemy.red-wake.runner", "enemy.red-wake.skirmisher"], "atWaypoint": 3, "distance": 340 }
+      ],
+      "description": "Three Union freighters carrying alloy and plates from the Crossing to the Ore Crown claim. They keep moving while their escort stays close; Red Wake raiders wait along the corridor and go for the cargo first."
+    }
+  ],
+  "defences": [
+    {
+      "id": "defence.kepler.crown-claim",
+      "name": "the Ore Crown claim",
+      "sector": "sector.kepler.ore-crown",
+      "site": "site.kepler.ore-crown",
+      "radius": 620,
+      "structure": { "name": "Claim beacon", "integrity": 1200, "collisionRadius": 40, "sprite": null },
+      "aggroSeconds": 6,
+      "waves": [
+        { "enemies": ["enemy.red-wake.skirmisher", "enemy.red-wake.skirmisher"], "delaySeconds": 15, "from": [{ "x": 1500, "y": -700 }, { "x": 1450, "y": 150 }] },
+        { "enemies": ["enemy.red-wake.runner", "enemy.scavenger.gnat", "enemy.scavenger.gnat"], "delaySeconds": 20, "from": [{ "x": 1550, "y": -300 }, { "x": 900, "y": -1250 }] },
+        { "enemies": ["enemy.red-wake.skirmisher", "enemy.red-wake.runner", "enemy.red-wake.skirmisher"], "delaySeconds": 25, "from": [{ "x": 1500, "y": -700 }, { "x": 1450, "y": 150 }, { "x": 900, "y": -1250 }] }
+      ],
+      "description": "The Crownbreaker's raiders come for the claim in three waves. Turrets and a shield array at the claim fight with you; the beacon has to stand."
+    }
+  ],
+  "runs": [
+    {
+      "id": "run.kepler.manifest-run",
+      "name": "the Crown corridor",
+      "sector": "sector.kepler.narrow-crossing",
+      "start": { "x": 430, "y": 40, "radius": 170 },
+      "waypoints": [
+        { "x": 1450, "y": -40, "radius": 200, "name": "Mid corridor" },
+        { "x": 2350, "y": -260, "radius": 200, "name": "East corridor" },
+        { "x": 2250, "y": -880, "radius": 200, "name": "Crown approach" },
+        { "x": 2450, "y": -1290, "radius": 170, "name": "Ore Crown Gate" }
+      ],
+      "requires": { "flag": "carry.manifests", "label": "manifests entered as evidence", "lockedText": "The manifests must be entered as evidence first: Inspector Varga at Crossing Customs, or Zekk-of-Nine at Ore Crown" },
+      "interceptors": [
+        { "enemy": "enemy.red-wake.runner", "delaySeconds": 6, "from": { "x": 1900, "y": 1050 } },
+        { "enemy": "enemy.scavenger.gnat", "delaySeconds": 10, "from": { "x": 1000, "y": -1250 } },
+        { "enemy": "enemy.red-wake.runner", "delaySeconds": 15, "from": { "x": 3200, "y": 350 } },
+        { "enemy": "enemy.scavenger.gnat", "delaySeconds": 20, "from": { "x": 1700, "y": -1350 } },
+        { "enemy": "enemy.red-wake.runner", "delaySeconds": 26, "from": { "x": 3300, "y": -1150 } }
+      ],
+      "lock": { "range": 170, "perSecond": 70, "decayPerSecond": 110 },
+      "description": "The ceasefire route past the Crownbreaker (masterplan 4.3): carry the sealed convoy manifests up the Crown corridor to the Ore Crown Gate while Kade's pickets try to lock you down. A full lock turns you back to try again."
+    }
+  ]
+}

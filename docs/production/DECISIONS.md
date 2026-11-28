@@ -330,3 +330,22 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Front end | Title and intro on their own Canvas 2D with the game loop asleep, so nothing simulates behind them; New game over a save replaces it only at the hand-off; `?e2e=1` skips the front end unless `&intro=1`; audio themes carry `use: region/title/story`; boot text "A BELTBORN PROJECT" (no studio name chosen) | owner naming |
 | Tutorial | Onboarding unchanged in order and rules, presented as PIP's coaching; lessons learned by doing or dismissing, never repeated; Hints is a device setting (off keeps the objective strip); replay is coaching only (a saved pointer; skips Brrk; starts in flight); in panels the card sits beside the sheet | novice test |
 | Living sky | ADR 0002: one deterministic model, frame 0 compiled and hashed, later frames within a pixel budget; Reduce motion stops sky time; planets stay background (interaction needs world-space stand-ins, see the concept paper) | phone timing |
+
+## 2026-11-28 — translator voices (future)
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Translator voices | Owner: the translator may speak in a deliberately synthetic voice; the route is **pre-rendered TTS clips** run through a live distortion chain (browser speech cannot be distorted). Deferred: needs an owner-approved TTS provider, a commercial-licence check, a budget and per-clip provenance | when the owner picks a provider |
+
+## 2026-11-28 — PixelLab batch 2
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| PixelLab approval | Owner approved batch M5-ART-02: portraits for the chapter 4 cast (Director Sable Rook, Inspector Ilse Varga, Oriel Banda, Pell Achterberg, Zekk-of-Nine) plus the title key art (`scene.title.keyart`); hard cap 400 subscription generations (balance 7,447.7 before the batch). Same rules as batch 1: manifest first, raw results unmodified with sidecars, per-asset provenance, all candidate | next batch |
+
+## 2026-11-28 — PixelLab audio batch
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| PixelLab audio approval | Owner: use PixelLab's music and sound tools "as soon as possible". Batch M5-AUDIO-01: region themes (Anchor, Cinder, Drift, Kepler) plus title and story, each calm with tension/combat restyles of the same melody made into seamless loops, and generated replacements for the most-heard sound effects; hard cap 800 subscription generations. Same discipline as the art batches (manifest first, raw unmodified with sidecars, provenance, all candidate, never in scripts or CI); offline playback with lazy per-region loading and the synthesised audio as fallback. Documented costs: music 10 generations per two takes, loop 4, sound effects ~0.614 per second | after listening |
+| Audio licence | PixelLab's terms for commercial use of generated music and sound must be recorded with the batch (as for the images) | before any release |

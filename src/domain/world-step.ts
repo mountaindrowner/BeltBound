@@ -11,6 +11,8 @@ import { miningBlocker, sectorOf } from './commands.ts';
 /** Passive scanner range in world units. */
 export const SCANNER_RANGE = 600;
 import { stepDrones } from './drones.ts';
+import { stepTradeDocks } from './trade-dock.ts';
+import { stepScenarios } from './scenarios.ts';
 import type { Content } from './content-types.ts';
 import { stepShip, type FlightInput } from './flight.ts';
 import { resolveCollisions } from './sector.ts';
@@ -100,19 +102,24 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
 
   // Heat before combat, so a hull burned out in a vent is towed by the same recovery path.
   next = stepHazards(content, state, next, events);
+  // The one enemy in the sector before combat is the one any kill or capture this tick happened to.
+  const engaged = next.encounter.enemy;
   next = stepCombat(content, next, events);
   next = stepBoarding(content, next, events);
-  next = stepContracts(next, events);
+  // Set pieces after combat (this tick's hits and kills are in) and before missions (an outcome counts at once).
+  next = stepScenarios(content, next, events);
+  next = stepContracts(content, next, events, engaged === null ? null : (content.enemies.get(engaged.def)?.faction ?? null));
   next = stepScanner(content, next, events);
   next = stepFleet(content, next, events);
 
-  // The colony works whether the ship is near, far or docked.
-  if (next.colony !== null) {
-    const colony = stepColony(content, next.colony, events);
-    if (colony !== next.colony) {
-      next = { ...next, colony };
+  // Every colony works whether the ship is near, far or docked, in claim order.
+  if (next.colonies.length > 0) {
+    const colonies = next.colonies.map((c) => stepColony(content, c, events));
+    if (colonies.some((c, i) => c !== next.colonies[i])) {
+      next = { ...next, colonies };
       if (events.some((e) => e.type === 'BatchFinished') && !next.flags['did.refine']) next = { ...next, flags: { ...next.flags, 'did.refine': true } };
     }
+    next = stepTradeDocks(content, next, events);
     next = stepDrones(content, next, events);
   }
 

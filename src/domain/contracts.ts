@@ -62,7 +62,8 @@ function makeTerms(content: Content, state: GameState, station: StationDef, temp
     return { terms: { kind: 'deliver', resource, units }, reward: roundTo((value * pick(rng, template.payPermille)) / 1000, 10) };
   }
   if (template.kind === 'bounty') {
-    const options = systemSectors.filter((s) => s.threat !== null && !taken.some((t) => t.kind === 'bounty' && t.sector === s.id));
+    // A station posts bounties only on raiders that are not its own owners' ships (Helix does not pay for Helix patrols).
+    const options = systemSectors.filter((s) => s.threat !== null && s.threat.enemies.some((e) => bountyCounts(template, station.faction, content.enemies.get(e)?.faction ?? null)) && !taken.some((t) => t.kind === 'bounty' && t.sector === s.id));
     if (options.length === 0) return null;
     const sector = options[rng.nextInt(options.length)]!;
     const count = pick(rng, template.count);
@@ -75,6 +76,12 @@ function makeTerms(content: Content, state: GameState, station: StationDef, temp
   // Further sectors pay more.
   const away = o.sector === home.id ? 0 : 120;
   return { terms: { kind: 'survey', sector: o.sector, landmark: o.landmark }, reward: roundTo(pick(rng, template.pay) + away, 10) };
+}
+
+/** Whether a ship of `faction` counts toward this bounty: one of its listed targets, or (none listed) anyone but the issuer's own. */
+export function bountyCounts(template: ContractTemplateDef & { kind: 'bounty' }, issuer: string | null, faction: string | null): boolean {
+  if (faction === null) return true;
+  return template.targets.length > 0 ? template.targets.includes(faction) : faction !== issuer;
 }
 
 /** Fill a board up to its size with fresh offers, drawing serials in order. */
@@ -142,12 +149,22 @@ export function completionBlocker(content: Content, state: GameState, contract: 
 }
 
 /** Per tick: raiders destroyed or taken count toward bounties in that sector. */
-export function stepContracts(state: GameState, events: readonly GameEvent[]): GameState {
+/**
+ * Count this tick's kills and captures toward accepted bounties in this sector. `faction` is the faction
+ * of the ship they happened to (there is one enemy slot); a bounty never counts its own issuer's ships.
+ */
+export function stepContracts(content: Content, state: GameState, events: readonly GameEvent[], faction: string | null = null): GameState {
   const kills = events.filter((e) => e.type === 'EnemyDestroyed' || e.type === 'ShipCaptured' || e.type === 'EnemySurrendered').length;
   if (kills === 0 || state.contracts.accepted.length === 0) return state;
   let changed = false;
+  const issuer = (station: string): string | null => {
+    for (const s of content.sectors.values()) for (const st of s.stations) if (st.id === station) return st.faction;
+    return null;
+  };
   const accepted = state.contracts.accepted.map((c) => {
     if (c.terms.kind !== 'bounty' || c.terms.sector !== state.sectorId || c.progress >= c.terms.count) return c;
+    const template = content.contractTemplates.get(c.template);
+    if (faction !== null && template?.kind === 'bounty' && !bountyCounts(template, issuer(c.station), faction)) return c;
     changed = true;
     return { ...c, progress: Math.min(c.terms.count, c.progress + kills) };
   });

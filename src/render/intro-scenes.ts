@@ -224,7 +224,7 @@ function transitCallouts(p: Painter, at: Placed, c: SceneClock): Callout[] {
 
 /** The title's living background: the amber belt, the ringed giant, Dock Nine, and a Kestrel passing now and then. */
 export function drawTitle(p: Painter, c: SceneClock): void {
-  if (bespoke(p, 'scene.title.keyart', 'anchor', { ...c, progress: c.reduced ? 0.5 : (c.t / 120) % 1 }) !== null) {
+  if (titleKeyart(p, c)) {
     leftShade(p);
     return;
   }
@@ -249,6 +249,30 @@ export function drawTitle(p: Painter, c: SceneClock): void {
   }
   rockField(p, 113, 3, cam, 1.1, p.h * 0.92, p.h * 1.08, 0.55, ['asteroid.ferrite.large', 'asteroid.silicate.medium'], p.w * 0.45);
   leftShade(p);
+}
+
+/**
+ * The bespoke title key art (M5-ART-02), when the pipeline has it. Pinned to the view's top-right corner so the
+ * giant and its ring run off the screen edges instead of ending at a picture frame, on the plain navy its sky was
+ * cleaned to (no starfield tiles, which would show the image's edges), with a few twinkles where the view is
+ * wider or taller than the art. Short screens crop the bottom rows. The empty left side of the art lies under
+ * the menu. Presentation only.
+ */
+function titleKeyart(p: Painter, c: SceneClock): boolean {
+  const id = 'scene.title.keyart';
+  const img = p.assets.scenes.get(id);
+  if (!img) return false;
+  p.fill(NAVY0);
+  twinkles(p, 977, 22, c.t, 0, c.reduced);
+  const x0 = p.w - img.width;
+  p.ctx.drawImage(img, x0, 0);
+  for (let k = 0; k < 4; k++) if (x0 > 0) p.dither(0.75 - k * 0.2, NAVY0, x0 + k * 2, 0, 2, img.height);
+  // The belt fades into the dark along the lowest visible rows, so it never ends on a cut edge and the version
+  // line in the bottom-right corner sits on calm space whatever the screen height.
+  const bottom = Math.min(img.height, p.h);
+  const fade = [1, 1, 1, 1, 1, 1, 1, 0.92, 0.86, 0.78, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1];
+  fade.forEach((a, k) => p.dither(a, NAVY0, x0, bottom - (k + 1) * 2, img.width, 2));
+  return true;
 }
 
 /** The menu side of the title: a dithered shade over the left third so text sits on calm dark space. */

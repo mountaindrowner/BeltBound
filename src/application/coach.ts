@@ -1,5 +1,6 @@
 import type { CoachTarget, Content } from '../domain/content-types.ts';
 import type { GameState } from '../domain/state.ts';
+import { colonyAt, firstColony } from '../domain/colony.ts';
 import { lessonsDue, onboardingActive } from '../domain/tutorial.ts';
 import { visibleContacts } from '../domain/world.ts';
 import { selectColony, selectTarget, selectWorkshop, stepLine, withControlSide, type ContextAction, type TargetView } from './selectors.ts';
@@ -76,7 +77,8 @@ export function coachPoint(content: Content, state: GameState, ctx: CoachContext
   const station = ctx.panel === 'station' && docked;
   const view = flight ? selectTarget(content, state) : null;
   const tab = (want: NonNullable<CoachContext['stationTab']>, then: CoachPoint): CoachPoint | null => (!station ? null : ctx.stationTab === want ? then : el(`#tab-${want}`));
-  const home = state.colony === null ? undefined : sector.claimSites.find((s) => s.id === state.colony!.site);
+  // The first claim (the one the lessons teach) when it is in this sector, else any of the player's rocks here.
+  const home = sector.claimSites.find((s) => s.id === firstColony(state)?.site) ?? sector.claimSites.find((s) => colonyAt(state, s.id) !== null);
   /** Colony targets live in the colony sheet; in flight the way there is MANAGE at the rock. */
   const viaManage = (inside: CoachPoint | null): CoachPoint | null => {
     if (ctx.panel === 'colony') return inside;

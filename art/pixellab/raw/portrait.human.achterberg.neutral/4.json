@@ -1,0 +1,64 @@
+{
+  "asset": "portrait.human.achterberg.neutral",
+  "date": "2026-11-28T15:40:53.502983+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. A young human man in his mid twenties, light skin, rosy cheeks, untidy sandy-blond hair sticking up, wide bright pale blue eyes, a thin eager face, a compact survey scanner visor pushed up on his forehead. A junior corporate surveyor in a black field jacket with gold piping and a gold reflective stripe across the chest, a coiled scanner cable over one shoulder. Open, curious, slightly startled expression, as if interrupted mid-thought. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.",
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "no_background": true,
+    "target_palette": {
+      "max_colors": 32
+    },
+    "style_image": {
+      "image": {
+        "file": "/home/user/BeltBound/.claude/worktrees/agent-af6e64d4ebe54d739/art/pixellab/clean/portrait.human.mara.neutral.png"
+      },
+      "size": {
+        "width": 96,
+        "height": 112
+      },
+      "usage_description": "art style only: pixel density, outline, shading and detail level of this portrait series"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    }
+  },
+  "note": "M5-ART-02 sub-batch 1: portrait base, Mara's cleaned neutral (M5-ART-01) as style image",
+  "candidateIndex": 3,
+  "candidatesInCall": 4,
+  "backgroundJobId": "1fa2d8c1-28e0-4503-a953-077c53636604",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "responseMeta": {
+    "seed": 51741714,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "4343f80b-b752-4bbd-b419-c7f39a911342",
+    "usage_cost_usd": 0.08093318491511875,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-11-28T15:40:59.887232+00:00",
+    "original_image_n_colors": 14270,
+    "quantized_image_n_colors": 120
+  },
+  "balanceBefore": 7417.70000000001,
+  "balanceAfter": 7407.70000000001,
+  "approval": "candidate"
+}

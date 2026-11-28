@@ -1,0 +1,25 @@
+{
+  "id": "dialogue.rook.call",
+  "start": "call",
+  "entries": [{ "flag": "crown.helix-heard", "node": "known" }],
+  "nodes": {
+    "call": {
+      "speaker": "Director Sable Rook",
+      "text": "Captain, Sable Rook. I gather Oriel Banda has given you the Union's version of Ore Crown; she gives it beautifully. Come to Helix Gate for the costed one. Or, if your schedule is as tight as mine, I can give you the abridged version now.",
+      "choices": [
+        { "id": "come", "text": "I'll come to the Gate.", "next": null, "effects": [] },
+        { "id": "abridged", "text": "The abridged version, please.", "next": "abridged", "effects": [] }
+      ]
+    },
+    "abridged": {
+      "speaker": "Director Sable Rook",
+      "text": "Helix filed first. Eleven years of lawyers has cost more than a decade of nickel. I will sell our filing to you for four thousand five hundred credits, trade permit included, or assign it free to a customer the Consortium trusts. Either way, come to the Gate to sign. I sign in person.",
+      "choices": [{ "id": "ok", "text": "Understood.", "next": null, "effects": [{ "type": "flag", "key": "crown.helix-heard" }] }]
+    },
+    "known": {
+      "speaker": "Director Sable Rook",
+      "text": "Captain, Sable Rook. You have heard both versions now, which makes you the best-informed person in Kepler. My offer stands at the Gate. I sign in person.",
+      "choices": [{ "id": "ok", "text": "Understood.", "next": null, "effects": [] }]
+    }
+  }
+}

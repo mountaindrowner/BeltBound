@@ -35,15 +35,15 @@ function refineryBase(credits = 10_000, storage: Record<string, number> = {}): G
   let s = claimed(0, credits);
   s = must(content, s, { type: 'Build', def: REFINERY, socket: 0 });
   s = must(content, s, { type: 'Build', def: SOLAR, socket: 1 });
-  s = must(content, s, { type: 'SetRecipe', building: s.colony!.buildings[0]!.id, recipe: 'recipe.ferrite-plates' });
-  return { ...s, colony: { ...s.colony!, storage } };
+  s = must(content, s, { type: 'SetRecipe', building: s.colonies[0]!.buildings[0]!.id, recipe: 'recipe.ferrite-plates' });
+  return { ...s, colonies: [{ ...s.colonies[0]!, storage }] };
 }
 
 /** refineryBase plus a drone bay on socket 2. */
 function bayBase(credits = 10_000, storage: Record<string, number> = {}): GameState {
   let s = refineryBase(credits, { [PLATES]: 6 });
   s = must(content, s, { type: 'Build', def: BAY, socket: 2 });
-  return { ...s, colony: { ...s.colony!, storage } };
+  return { ...s, colonies: [{ ...s.colonies[0]!, storage }] };
 }
 
 /** The view, checking along the way that asking for it changes nothing (and cannot: the state is frozen). */
@@ -74,13 +74,13 @@ describe('bottleneck advice', () => {
   it('no recipe: suggests the recipe whose inputs are on hand', () => {
     const s = must(content, claimed(40), { type: 'Build', def: REFINERY, socket: 0 });
     const a = view(s).advice!;
-    expect(a).toMatchObject({ code: 'no-recipe', target: { kind: 'building', id: s.colony!.buildings[0]!.id }, build: null });
+    expect(a).toMatchObject({ code: 'no-recipe', target: { kind: 'building', id: s.colonies[0]!.buildings[0]!.id }, build: null });
     expect(a.text).toBe('Refinery has no recipe: set it to make ferrite plates.');
   });
 
   it('power deficit: recommends a solar array with its cost and socket, and the Build command agrees', () => {
     let s = must(content, claimed(40), { type: 'Build', def: REFINERY, socket: 0 });
-    s = must(content, s, { type: 'SetRecipe', building: s.colony!.buildings[0]!.id, recipe: 'recipe.ferrite-plates' });
+    s = must(content, s, { type: 'SetRecipe', building: s.colonies[0]!.buildings[0]!.id, recipe: 'recipe.ferrite-plates' });
     const v = view(s);
     expect(v.advice!.code).toBe('power-deficit');
     expect(v.advice!.text).toBe('Power deficit: 15 needed, 0 supplied: build a solar array (+20 power, 300 Cr).');
@@ -99,8 +99,8 @@ describe('bottleneck advice', () => {
     expect(applyCommand(content, poor, cmd({ type: 'Build', def: SOLAR, socket: 1 }))).toMatchObject({ ok: false, code: 'insufficient-credits' });
 
     // Every socket taken: no socket to offer.
-    const others = site.sockets.slice(1).map((_, i) => ({ id: `building.instance.x${i}`, def: DEPOT, socket: i + 1, recipe: null, reserved: null, progress: 0 }));
-    const packed: GameState = { ...s, colony: { ...s.colony!, buildings: [...s.colony!.buildings, ...others] } };
+    const others = site.sockets.slice(1).map((_, i) => ({ id: `building.instance.x${i}`, def: DEPOT, socket: i + 1, recipe: null, reserved: null, progress: 0, route: null }));
+    const packed: GameState = { ...s, colonies: [{ ...s.colonies[0]!, buildings: [...s.colonies[0]!.buildings, ...others] }] };
     const kv = view(packed);
     expect(kv.advice!.code).toBe('power-deficit');
     expect(kv.advice!.build).toMatchObject({ def: SOLAR, socket: null, blocked: 'No free socket' });
@@ -132,7 +132,7 @@ describe('bottleneck advice', () => {
     a = view(s).advice!;
     expect(a).toMatchObject({ code: 'missing-input', target: { kind: 'drone', id: 'drone.instance.1' } });
     expect(a.text).toBe('Refinery is out of ferrite ore: set Mining drone 1 to mine ferrite ore.');
-    expect(s.colony!.drones[0]!.task).toBeNull();
+    expect(s.colonies[0]!.drones[0]!.task).toBeNull();
   });
 
   it('a refinery fed by a fast enough miner is not a bottleneck between deliveries', () => {
@@ -149,9 +149,9 @@ describe('bottleneck advice', () => {
     let s = must(content, bayBase(), { type: 'BuyDrone', def: MINER });
     s = must(content, s, { type: 'AssignDrone', drone: 'drone.instance.1', task: { kind: 'mine', resource: FERRITE } });
     // Fill storage to the brim with plates: the refinery waits for ore, the miner comes home to no room.
-    s = { ...s, colony: { ...s.colony!, storage: { [PLATES]: 100 } } };
-    for (let i = 0; i < 120 * SECOND && s.colony!.drones[0]!.status !== 'waiting-storage'; i++) s = stepWorld(content, s, HOLD).state;
-    expect(s.colony!.drones[0]!.status).toBe('waiting-storage');
+    s = { ...s, colonies: [{ ...s.colonies[0]!, storage: { [PLATES]: 100 } }] };
+    for (let i = 0; i < 120 * SECOND && s.colonies[0]!.drones[0]!.status !== 'waiting-storage'; i++) s = stepWorld(content, s, HOLD).state;
+    expect(s.colonies[0]!.drones[0]!.status).toBe('waiting-storage');
     const v = view(s);
     expect(v.advice).toMatchObject({ code: 'storage-full', target: { kind: 'build', def: DEPOT } });
     expect(v.advice!.build).toEqual({ def: DEPOT, name: 'Storage depot', socket: 3, costText: '250 Cr', blocked: null });
@@ -169,7 +169,7 @@ describe('bottleneck advice', () => {
     s = { ...s, asteroids: s.asteroids.map((a) => (a.resource === FERRITE ? { ...a, remaining: 0 } : a)) };
     s = must(content, s, { type: 'AssignDrone', drone: 'drone.instance.1', task: { kind: 'mine', resource: FERRITE } });
     s = steps(content, s, HOLD, 2);
-    expect(s.colony!.drones[0]!.status).toBe('no-rock');
+    expect(s.colonies[0]!.drones[0]!.status).toBe('no-rock');
     const a = view(s).advice!;
     expect(a).toMatchObject({ code: 'drone-no-rock', target: { kind: 'drone', id: 'drone.instance.1' }, build: null });
     expect(a.text).toMatch(/^Mining drone 1 has no ferrite ore rock left in the sector: set it to mine \w/);
@@ -178,7 +178,7 @@ describe('bottleneck advice', () => {
 
   it('an idle cargo drone: suggests selling what is stocked', () => {
     let s = must(content, bayBase(10_000, { [FERRITE]: 60, [PLATES]: 20 }), { type: 'BuyDrone', def: HAULER });
-    s = must(content, s, { type: 'SetRecipe', building: s.colony!.buildings[0]!.id, recipe: 'recipe.ferrite-plates' });
+    s = must(content, s, { type: 'SetRecipe', building: s.colonies[0]!.buildings[0]!.id, recipe: 'recipe.ferrite-plates' });
     const a = view(s).advice!;
     expect(a).toMatchObject({ code: 'drone-no-job', target: { kind: 'drone', id: 'drone.instance.1' } });
     expect(a.text).toBe('Cargo drone 1 has no job: set it to sell ferrite ore.');
@@ -202,15 +202,15 @@ describe('flow forecast matches the ticks', () => {
     expect(v.flow.rows.find((r) => r.resource === FERRITE)!.text).toBe('Out −20/min to Refinery · net −20/min');
     expect(v.flow.power).toBe('Power: 15 in use of 20 (5 spare)');
     const after = steps(content, s, HOLD, TICKS_PER_MINUTE);
-    expect(40 - (after.colony!.storage[FERRITE] ?? 0)).toBe(20);
-    expect(after.colony!.storage[PLATES]).toBe(15);
+    expect(40 - (after.colonies[0]!.storage[FERRITE] ?? 0)).toBe(20);
+    expect(after.colonies[0]!.storage[PLATES]).toBe(15);
     // Net storage change: 5 batches turn 4 units into 3.
     expect(colonyFlow(content, s).storageNetPerMinute).toBeCloseTo(-5, 9);
   });
 
   it('a mining drone: deliveries come exactly one forecast round trip apart, and a minute brings the forecast within one load', () => {
     let s = must(content, bayBase(), { type: 'BuyDrone', def: MINER });
-    s = must(content, s, { type: 'SetRecipe', building: s.colony!.buildings[0]!.id, recipe: null });
+    s = must(content, s, { type: 'SetRecipe', building: s.colonies[0]!.buildings[0]!.id, recipe: null });
     s = { ...s, credits: 10_000 };
     s = must(content, s, { type: 'Build', def: DEPOT, socket: 3 });
     s = must(content, s, { type: 'AssignDrone', drone: 'drone.instance.1', task: { kind: 'mine', resource: FERRITE } });
@@ -219,7 +219,7 @@ describe('flow forecast matches the ticks', () => {
     s = { ...s, asteroids: s.asteroids.map((a) => (a.id === near.id ? { ...a, remaining: 500, initialYield: 500 } : a)) };
     const def = content.drones.get(MINER)!;
     const rock = nearestRock(s, FERRITE, site.x, site.y)!;
-    const cycle = minerCycleTicks(content, def, siteOf(content, s.colony!), rock)!;
+    const cycle = minerCycleTicks(content, def, siteOf(content, s.colonies[0]!), rock)!;
     const forecast = colonyFlow(content, s).drones[0]!.perMinute;
     expect(forecast).toBeCloseTo((def.cargo * TICKS_PER_MINUTE) / cycle, 9);
     expect(view(s).flow.rows.find((r) => r.resource === FERRITE)!.text).toMatch(/^In \+[\d.]+\/min from mining drone · net \+/);
@@ -228,7 +228,7 @@ describe('flow forecast matches the ticks', () => {
     let prev = 0;
     for (let t = 1; t <= 3 * TICKS_PER_MINUTE; t++) {
       s = stepWorld(content, s, HOLD).state;
-      const now = s.colony!.storage[FERRITE] ?? 0;
+      const now = s.colonies[0]!.storage[FERRITE] ?? 0;
       if (now > prev) deliveries.push(t);
       prev = now;
     }
@@ -240,10 +240,10 @@ describe('flow forecast matches the ticks', () => {
 
   it('a cargo drone: sales come exactly one forecast round trip apart, and a minute sells the forecast within one load', () => {
     let s = must(content, bayBase(10_000, { [PLATES]: 90 }), { type: 'BuyDrone', def: HAULER });
-    s = must(content, s, { type: 'SetRecipe', building: s.colony!.buildings[0]!.id, recipe: null });
+    s = must(content, s, { type: 'SetRecipe', building: s.colonies[0]!.buildings[0]!.id, recipe: null });
     s = must(content, s, { type: 'AssignDrone', drone: 'drone.instance.1', task: { kind: 'sell', resource: PLATES, station: dock.id } });
     const def = content.drones.get(HAULER)!;
-    const cycle = haulerCycleTicks(def, siteOf(content, s.colony!), dock);
+    const cycle = haulerCycleTicks(def, siteOf(content, s.colonies[0]!), dock);
     const forecast = colonyFlow(content, s).drones[0]!.perMinute;
     expect(forecast).toBeCloseTo(Math.min(90, (def.cargo * TICKS_PER_MINUTE) / cycle), 9);
     const sales: number[] = [];
@@ -267,9 +267,9 @@ describe('flow forecast matches the ticks', () => {
     s = steps(content, s, HOLD, TICKS_PER_MINUTE); // warm up: first loads in
     const forecast = colonyFlow(content, s).entries.filter((e) => e.resource === PLATES).reduce((n, e) => n + e.perMinute, 0);
     expect(forecast).toBeCloseTo(15, 9);
-    const before = s.colony!.storage[PLATES] ?? 0;
+    const before = s.colonies[0]!.storage[PLATES] ?? 0;
     s = steps(content, s, HOLD, 3 * TICKS_PER_MINUTE);
-    expect(Math.abs((s.colony!.storage[PLATES] ?? 0) - before - 3 * forecast)).toBeLessThanOrEqual(3);
+    expect(Math.abs((s.colonies[0]!.storage[PLATES] ?? 0) - before - 3 * forecast)).toBeLessThanOrEqual(3);
     assertInvariants(content, s);
   });
 });
@@ -277,7 +277,7 @@ describe('flow forecast matches the ticks', () => {
 describe('build blocker shared by the command and the previews', () => {
   it('rejects bad sockets, occupied sockets, then money, then materials', () => {
     const s = must(content, claimed(), { type: 'Build', def: REFINERY, socket: 0 });
-    const colony = s.colony!;
+    const colony = s.colonies[0]!;
     const refinery = content.buildings.get(REFINERY)!;
     const solar = content.buildings.get(SOLAR)!;
     for (const bad of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, site.sockets.length]) expect(buildBlocker(site, colony, 10_000, solar, bad)).toBe('bad-socket');

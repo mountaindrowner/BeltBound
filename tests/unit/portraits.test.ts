@@ -85,13 +85,13 @@ describe('compiled portraits and scenes', () => {
   it('lists every cleaned portrait at 96x112 with alpha, and every scene at 480x270 opaque, as PixelLab candidates', () => {
     expect(build.errors).toEqual([]);
     const portraits = Object.entries(registry.portraits);
-    expect(portraits.length).toBe(28);
+    expect(portraits.length).toBe(40);
     for (const [id, p] of portraits) {
       expect(p, id).toMatchObject({ file: `portraits/${id}.png`, width: 96, height: 112, source: 'pixellab', approval: 'candidate' });
       const raster = build.images.get(p.file)!;
       expect(raster.hasPartialAlpha(), id).toBe(false);
     }
-    expect(Object.keys(registry.scenes).sort()).toEqual(['scene.intro.01-reach', 'scene.intro.02-meridian', 'scene.intro.03-rim', 'scene.intro.04-transit', 'scene.intro.05-void']);
+    expect(Object.keys(registry.scenes).sort()).toEqual(['scene.intro.01-reach', 'scene.intro.02-meridian', 'scene.intro.03-rim', 'scene.intro.04-transit', 'scene.intro.05-void', 'scene.title.keyart']);
     for (const [id, s] of Object.entries(registry.scenes)) {
       expect(s, id).toMatchObject({ file: `scenes/${id}.png`, width: 480, height: 270, source: 'pixellab', approval: 'candidate' });
       const raster = build.images.get(s.file)!;

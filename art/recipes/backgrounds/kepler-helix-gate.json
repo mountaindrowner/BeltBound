@@ -1,0 +1,20 @@
+{
+  "id": "background.kepler.helix-gate",
+  "approval": "candidate",
+  "description": "Kepler system, Helix Gate: the corporate orbital skyline. Ledger, the beige ring giant, rises off the left edge, its ring a long shallow ellipse with many fine divisions; a small hard white sun high on the right; a long orbital spar of stepped black towers with amber window slits low on the right. Beige dust, ordinary stars. Bands kept to mid tones so ships read over them.",
+  "backdropColour": { "ramp": "space-navy", "tone": 0 },
+  "layers": [
+    { "id": "bg.helix.stars-far", "generator": "stars", "seed": 10401, "size": 256, "count": 150, "bright": 5, "parallax": 0.03 },
+    { "id": "bg.helix.dust", "generator": "dust", "seed": 10402, "size": 512, "accent": "varkuun-slate", "base": "space-navy", "parallax": 0.06 },
+    { "id": "bg.helix.stars-near", "generator": "stars", "seed": 10403, "size": 256, "count": 34, "bright": 8, "parallax": 0.14 },
+    { "id": "bg.helix.sun", "generator": "sun", "seed": 10404, "radius": 7, "parallax": 0.015, "screenAnchor": [0.9, 0.13], "ramp": "vela-alloy", "corona": 3, "spikes": 3.4, "spin": 0.6 },
+    {
+      "id": "bg.helix.ledger", "generator": "giant", "seed": 10405, "radius": 130, "parallax": 0.022, "screenAnchor": [0.06, 0.5], "crop": [-110, -165, 400, 320],
+      "ramp": "varkuun-slate", "maxTone": 3, "night": { "ramp": "space-navy", "tone": 1 }, "storms": "klykk-brass",
+      "atmosphere": { "ramp": "varkuun-slate", "halo": 1, "limb": 4 },
+      "ring": { "inner": 1.25, "outer": 2.05, "ramp": "varkuun-slate", "gaps": 6 },
+      "roll": -16, "pitch": 9, "spin": 1.2, "light": { "azimuth": -40, "elevation": 20, "sway": 6, "period": 320 }
+    },
+    { "id": "bg.helix.skyline", "generator": "derelicts", "seed": 10406, "kind": "skyline", "width": 260, "height": 72, "ramp": "helix-gunmetal", "parallax": 0.05, "screenAnchor": [0.74, 0.86] }
+  ]
+}

@@ -196,7 +196,7 @@ describe('just-in-time lessons', () => {
     out = act(s, { type: 'Build', def: 'building.industry.refinery', socket: 0 });
     s = out.state;
     expect(due(s)).toContain('lesson.recipe');
-    out = act(s, { type: 'SetRecipe', building: s.colony!.buildings.find((b) => b.def === 'building.industry.refinery')!.id, recipe: 'recipe.ferrite-plates' });
+    out = act(s, { type: 'SetRecipe', building: s.colonies[0]!.buildings.find((b) => b.def === 'building.industry.refinery')!.id, recipe: 'recipe.ferrite-plates' });
     expect(learnedBy(out.events)).toEqual(['lesson.recipe']);
     s = out.state;
     // The advice line has no completion of its own: it is put away, by tapping Show or "Got it".
@@ -220,12 +220,12 @@ describe('just-in-time lessons', () => {
 
   it('drone bay and drones: learned when a drone has a job', () => {
     let s = claimed();
-    s = applyEffects(content, s, [{ type: 'grantBuilding', building: 'building.industry.drone-bay' }], []);
+    s = applyEffects(content, s, [{ type: 'grantBuilding', building: 'building.industry.drone-bay', site: null }], []);
     s = must(content, s, { type: 'Build', def: 'building.industry.drone-bay', socket: 3 });
     expect(due(s)).toContain('lesson.drones');
     expect(selectorsOf(selectCoach(content, s, ctx({ panel: 'colony' })).find((c) => c.id === 'lesson.drones'))).toEqual(['#colony-drones button[data-job]:not([disabled])']);
-    s = applyEffects(content, s, [{ type: 'giveDrone', drone: 'drone.mining.mk1' }], []);
-    const out = act(s, { type: 'AssignDrone', drone: s.colony!.drones[0]!.id, task: { kind: 'mine', resource: FERRITE } });
+    s = applyEffects(content, s, [{ type: 'giveDrone', drone: 'drone.mining.mk1', site: null }], []);
+    const out = act(s, { type: 'AssignDrone', drone: s.colonies[0]!.drones[0]!.id, task: { kind: 'mine', resource: FERRITE } });
     expect(learnedBy(out.events)).toEqual(['lesson.drones']);
   });
 
@@ -341,8 +341,34 @@ describe('just-in-time lessons', () => {
     expect(selectorsOf(selectCoach(content, remembered, atStation('trade')).find((c) => c.id === 'lesson.trade-memory'))).toEqual(['#trade-best-run']);
   });
 
+  it('chapter 4: a second rock once the licence covers it, a trade dock until it has a route, fusion fuel', () => {
+    // At home with the first claim and a two-rock licence: the Ore Crown deed opens the second lesson in its sector.
+    let s = must(content, flyTo(content, skipped(), site.x, site.y, site.manageRadius - 25), { type: 'Claim', site: site.id });
+    s = { ...s, claimSlots: 2 };
+    expect(due(s)).not.toContain('lesson.second-claim');
+    const crown = content.sectors.get('sector.kepler.ore-crown')!;
+    const crownSite = crown.claimSites[0]!;
+    const there = { ...s, sectorId: crown.id, asteroids: [], ship: { ...s.ship, x: crownSite.x, y: crownSite.y + 140, vx: 0, vy: 0 } };
+    expect(due(there)).not.toContain('lesson.second-claim');
+    const deeded = { ...there, flags: { ...there.flags, 'deed.ore-crown': true as const } };
+    expect(due(deeded)).toContain('lesson.second-claim');
+    const second = act(deeded, { type: 'Claim', site: crownSite.id });
+    expect(learnedBy(second.events)).toContain('lesson.second-claim');
+    // A trade dock (granted here, as 4.2's kit is) is offered until it has a route.
+    const colony = s.colonies[0]!;
+    const withDock = { ...s, colonies: [{ ...colony, buildings: [{ id: 'building.instance.9', def: 'building.logistics.trade-dock', socket: 3, recipe: null, reserved: null, progress: 0, route: null }] }] };
+    expect(due(withDock)).toContain('lesson.trade-dock');
+    const routed = { ...withDock, colonies: [{ ...withDock.colonies[0]!, buildings: [{ ...withDock.colonies[0]!.buildings[0]!, route: { order: { kind: 'sell' as const, resource: 'resource.ferrite-plates', station: dock.id, keep: 0 }, phase: 'home' as const, ticks: 0, cargo: {} } }] }] };
+    expect(lessonCondition(content, routed, 'route-set')).toBe(true);
+    expect(due(routed)).not.toContain('lesson.trade-dock');
+    // A fusion reactor: learned by acknowledging (fuel is a fact to know, not an action).
+    const fusion = { ...s, colonies: [{ ...colony, buildings: [{ id: 'building.instance.9', def: 'building.power.fusion-reactor', socket: 3, recipe: null, reserved: null, progress: 0, route: null }] }] };
+    expect(due(fusion)).toContain('lesson.fusion');
+    expect(due(must(content, fusion, { type: 'DismissLesson', lesson: 'lesson.fusion' }))).not.toContain('lesson.fusion');
+  });
+
   it('every lesson in the content has a test above (a new lesson needs one)', () => {
-    const covered = ['lesson.raider', 'lesson.boss', 'lesson.beaten', 'lesson.tow', 'lesson.comms', 'lesson.claim', 'lesson.manage', 'lesson.build', 'lesson.recipe', 'lesson.unload', 'lesson.advice', 'lesson.drones', 'lesson.scan', 'lesson.deep-scan', 'lesson.map', 'lesson.gate', 'lesson.lane', 'lesson.journal', 'lesson.contracts', 'lesson.standing', 'lesson.hangar', 'lesson.trade-memory'];
+    const covered = ['lesson.raider', 'lesson.boss', 'lesson.beaten', 'lesson.tow', 'lesson.comms', 'lesson.claim', 'lesson.manage', 'lesson.build', 'lesson.recipe', 'lesson.unload', 'lesson.advice', 'lesson.drones', 'lesson.scan', 'lesson.deep-scan', 'lesson.map', 'lesson.gate', 'lesson.lane', 'lesson.journal', 'lesson.contracts', 'lesson.standing', 'lesson.hangar', 'lesson.trade-memory', 'lesson.second-claim', 'lesson.trade-dock', 'lesson.fusion'];
     expect(content.lessons.map((l) => l.id).sort()).toEqual([...covered].sort());
   });
 
@@ -448,7 +474,7 @@ describe('saves (schema 14)', () => {
     const d = decodeSave(fixture('save-v13-chapter1-done-at-the-rock.json'), content);
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
-    expect(s.schemaVersion).toBe(14);
+    expect(s.schemaVersion).toBe(16);
     expect(s.tutorial).toMatchObject({ step: content.tutorialSteps.length - 1, skipped: false, replay: null });
     // A colony with a solar array and a refinery at work, a raider fought, calls answered, a jump not yet made.
     expect(s.tutorial.lessons).toEqual(expect.arrayContaining(['lesson.claim', 'lesson.manage', 'lesson.build', 'lesson.recipe', 'lesson.unload', 'lesson.raider', 'lesson.comms']));

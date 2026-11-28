@@ -1,0 +1,81 @@
+{
+  "asset": "portrait.human.rook.cold",
+  "date": "2026-11-28T15:45:37.408020+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/edit-images-v2",
+  "request": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-af6e64d4ebe54d739/art/pixellab/clean/portrait.human.rook.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-af6e64d4ebe54d739/art/pixellab/clean/portrait.human.rook.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-af6e64d4ebe54d739/art/pixellab/clean/portrait.human.rook.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-af6e64d4ebe54d739/art/pixellab/clean/portrait.human.rook.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      }
+    ],
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "description": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to cold and hard, a negotiator who has stopped being friendly: no smile, lips pressed thin, eyes level and narrowed, eyebrows lowered and straight, a chilly stare. Keep every other pixel the same.",
+    "no_background": true
+  },
+  "note": "M5-ART-02 sub-batch 2: expression edit of art/pixellab/clean/portrait.human.rook.neutral.png (4 copies of the same base for candidate variety)",
+  "candidateIndex": 1,
+  "candidatesInCall": 4,
+  "backgroundJobId": "a8d06c00-ef17-438b-9074-b8ed9efea869",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "responseMeta": {
+    "seed": 1881769431,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "3478a9b1-83c9-4c18-ab97-222cb957a902",
+    "usage_cost_usd": 0.08043567882643805,
+    "billing_charged": true,
+    "generation_mode": "edit_images",
+    "quantized_images": [
+      "<image>",
+      "<image>",
+      "<image>",
+      "<image>"
+    ],
+    "generation_started_at": "2026-11-28T15:45:43.873403+00:00",
+    "original_image_n_colors": 7459,
+    "quantized_image_n_colors": 94
+  },
+  "balanceBefore": 7377.70000000001,
+  "balanceAfter": 7367.70000000001,
+  "approval": "candidate",
+  "responseNote": "last_response carried the 4 results twice (images and quantized_images, byte-identical); stored once"
+}

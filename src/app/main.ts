@@ -3,14 +3,17 @@ import { Game } from '../application/game.ts';
 import { SaveService } from '../application/save-service.ts';
 import { courseWaypoint, selectSectorMap, type Course } from '../application/navigation.ts';
 import { factionName, pickEntity, selectHud, selectTarget, withControlSide } from '../application/selectors.ts';
+import { setPieceToast } from '../application/set-piece-toasts.ts';
 import { translate } from '../domain/language.ts';
 import { drawSector } from '../ui/map-draw.ts';
 import { bundledContent } from '../content/bundled.ts';
 import { LINK_TICKS } from '../domain/boarding.ts';
 import { homeStation } from '../domain/combat.ts';
+import { hailOf, passing } from '../domain/patrols.ts';
 import { SIM_HZ } from '../domain/clock.ts';
 import { NO_INPUT } from '../domain/flight.ts';
 import { createNewGame } from '../domain/new-game.ts';
+import { sectorOfSite } from '../domain/world.ts';
 import type { GameEvent } from '../domain/state.ts';
 import { DomInput } from '../platform/input/dom-input.ts';
 import { resolveTap } from '../platform/input/touch-controls.ts';
@@ -86,7 +89,7 @@ function saveSoundSettings(s: SoundSettings): void {
 }
 const AUTOSAVE_TICKS = 30 * 30;
 /** Transactions that must be durable before anything else happens (masterplan §05.4). */
-const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'LaneJumped', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'ShipCaptured', 'ShipSold', 'ContractAccepted', 'ContractDeclined', 'ContractCompleted', 'ContractAbandoned', 'AmendsMade', 'ScanPulsed', 'DeepScanned', 'CaptainHired', 'JobAssigned', 'PhraseLearned', 'PhrasebookBought', 'JobRecalled', 'FleetJobEnded', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed', 'MissionCompleted', 'MissionStageCompleted', 'MissionPinned', 'SupplyUsed', 'HullGiven', 'DroneGiven', 'HullGranted', 'CreditsPaid', 'EnemySurrendered', 'WreckRecovered', 'EncounterArmed', 'EncounterResolved', 'EncounterWithdrew', 'BossPhaseChanged']);
+const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'LaneJumped', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'ShipCaptured', 'ShipSold', 'ContractAccepted', 'ContractDeclined', 'ContractCompleted', 'ContractAbandoned', 'AmendsMade', 'ScanPulsed', 'DeepScanned', 'CaptainHired', 'JobAssigned', 'PhraseLearned', 'PhrasebookBought', 'JobRecalled', 'FleetJobEnded', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed', 'MissionCompleted', 'MissionStageCompleted', 'MissionPinned', 'SupplyUsed', 'HullGiven', 'DroneGiven', 'HullGranted', 'CreditsPaid', 'EnemySurrendered', 'WreckRecovered', 'EncounterArmed', 'EncounterResolved', 'EncounterWithdrew', 'BossPhaseChanged', 'RouteSet', 'DockTraded', 'ClaimSlotsRaised', 'ScenarioArmed', 'ScenarioStarted', 'ScenarioPaused', 'ScenarioEnded', 'AllyLost', 'RunWaypoint', 'FleetBought']);
 
 function loadMirrorSetting(): boolean {
   try {
@@ -190,15 +193,22 @@ async function boot(): Promise<void> {
   let savedAtUtcMs: number | null = loaded?.savedAtUtcMs ?? null;
   let offlineNote: string | null = null;
   const creditAway = (): void => {
-    const before = game.state.colony?.storage ?? {};
+    const before = new Map(game.state.colonies.map((c) => [c.id, c.storage] as const));
     const result = game.creditOffline(Date.now());
     if (result.batches === 0) return;
-    const after = game.state.colony?.storage ?? {};
-    const gained = Object.entries(after)
-      .map(([id, n]) => [id, n - (before[id] ?? 0)] as const)
-      .filter(([, n]) => n > 0)
-      .map(([id, n]) => `${n} ${content.resources.get(id)!.name.toLowerCase()}`);
-    offlineNote = `While you were away (${Math.max(1, Math.round(result.appliedMs / 60000))} min): ${gained.join(', ') || `${result.batches} batches`}`;
+    // One line per colony that made something; the rock is named when there are several.
+    const several = game.state.colonies.length > 1;
+    const lines = game.state.colonies.flatMap((c) => {
+      const was = before.get(c.id) ?? {};
+      const gained = Object.entries(c.storage)
+        .map(([id, n]) => [id, n - (was[id] ?? 0)] as const)
+        .filter(([, n]) => n > 0)
+        .map(([id, n]) => `${n} ${content.resources.get(id)!.name.toLowerCase()}`);
+      if (gained.length === 0) return [];
+      const name = content.sectors.get(sectorOfSite(content, c.site))!.claimSites.find((s) => s.id === c.site)!.claimedName;
+      return [several ? `${name}: ${gained.join(', ')}` : gained.join(', ')];
+    });
+    offlineNote = `While you were away (${Math.max(1, Math.round(result.appliedMs / 60000))} min): ${lines.join('; ') || `${result.batches} batches`}`;
   };
   if (loaded) creditAway();
   else game.recordWallClock(Date.now());
@@ -373,6 +383,10 @@ async function boot(): Promise<void> {
     for (const e of events) if (e.type === 'TutorialReplayed' && e.finished) hud.showToast('That is the basics again. Lessons in the journal have the rest.', 3500);
   });
   game.onRejected(() => audio.onRejected());
+  // Patrols that hailed and moved on, so their leaving is not called a pirate breaking off (presentation only).
+  const hailedPatrols = new Set<string>();
+  // Wing ships (escorts, set-piece raiders, interceptors): their own coming and going is told by the set piece's toasts.
+  const wingShips = new Set<string>();
   game.subscribe((events) => {
     // A panel opening or closing drops the touch in progress; a fleet trip only refreshes what the Hangar shows.
     const panelChange = panelEffect(events);
@@ -382,7 +396,7 @@ async function boot(): Promise<void> {
       if (e.type === 'MiningStopped' && reasons[e.reason]) hud.showToast(reasons[e.reason]!);
       if (e.type === 'Sold') hud.showToast(`Sold ${e.units} for ${e.credits.toLocaleString('en-US')} Cr${e.fee > 0 ? ` (brokerage ${e.fee.toLocaleString('en-US')})` : ''}`);
       if (e.type === 'ModuleInstalled') hud.showToast(`${content.modules.get(e.module)!.name} fitted`);
-      if (e.type === 'Claimed') hud.showToast('Claim registered. This rock is yours.');
+      if (e.type === 'Claimed') hud.showToast(game.state.colonies.length > 1 ? `Claim registered: claim ${game.state.colonies.length} of ${game.state.claimSlots}. This rock is yours too.` : 'Claim registered. This rock is yours.');
       if (e.type === 'LaneJumped') hud.showToast(`Lane transit to ${content.systems.get(e.system)!.name}… (${e.fuel} fuel cell burned)`, 2600);
       if (e.type === 'SectorChanged' && !events.some((x) => x.type === 'LaneJumped')) hud.showToast(`Entered ${content.sectors.get(e.to)!.name}`);
       if (e.type === 'SectorChanged' && events.some((x) => x.type === 'LaneJumped')) window.setTimeout(() => hud.showToast(`Entered ${content.systems.get(content.sectors.get(e.to)!.system)!.name}: ${content.sectors.get(e.to)!.name}`, 3000), 2600);
@@ -396,13 +410,29 @@ async function boot(): Promise<void> {
       }
       if (e.type === 'Salvaged') hud.showToast(`Salvaged ${[e.credits > 0 ? `${e.credits} Cr` : '', ...Object.entries(e.cargo).map(([r, n]) => `${n} ${content.resources.get(r)!.name.toLowerCase()}`)].filter(Boolean).join(', ')}`);
       if (e.type === 'TutorialAdvanced' && e.step === content.tutorialSteps.length - 1 && !game.state.tutorial.skipped && !events.some((x) => x.type === 'MissionCompleted')) hud.showToast(withControlSide(content.tutorialSteps[e.step]!.text, mirrored));
+      const piece = setPieceToast(content, game.state, e);
+      if (piece) hud.showToast(piece.text, piece.ms);
+      if (e.type === 'EnemySpawned' && game.state.encounter.wing.some((w) => w.id === e.enemy)) wingShips.add(e.enemy);
+      if ((e.type === 'EnemySpawned' || e.type === 'EnemyDestroyed' || e.type === 'EnemyLeft') && wingShips.has(e.enemy)) {
+        if (e.type !== 'EnemySpawned') wingShips.delete(e.enemy);
+        if (e.type === 'EnemyDestroyed') hud.showToast('Raider down.', 1600);
+        continue;
+      }
       if (e.type === 'EnemySpawned') {
         const def = content.enemies.get(e.def)!;
         const refuge = homeStation(content, content.sectors.get(game.state.sectorId)!).station.name;
-        hud.showToast(def.boss ? `${def.name}, ${def.boss.title}, comes about. Read its telegraphs; break off past its post to retreat.` : `${def.name} closing in! Tap ATTACK, or run for ${refuge}.`, def.boss ? 5000 : 2200);
+        const enemy = game.state.encounter.enemy;
+        const checking = enemy !== null && enemy.id === e.enemy && passing(def, enemy, game.state);
+        hud.showToast(def.boss ? `${def.name}, ${def.boss.title}, comes about. Read its telegraphs; break off past its post to retreat.` : checking ? `${def.name} on scope: it is coming to check your transponder. Hold your fire.` : `${def.name} closing in! Tap ATTACK, or run for ${refuge}.`, def.boss ? 5000 : checking ? 3200 : 2200);
       }
-      if (e.type === 'EnemyDestroyed') hud.showToast(`Pirate destroyed. Bounty +${e.bounty.toLocaleString('en-US')} Cr`);
-      if (e.type === 'EnemyLeft') hud.showToast(e.reason === 'fled' ? 'The pirate limped away.' : 'The pirate broke off.');
+      if (e.type === 'PatrolHailed') {
+        hailedPatrols.add(e.enemy);
+        const def = content.enemies.get(e.def)!;
+        hud.showToast(`${def.name}: “${hailOf(def, game.state)?.text ?? ''}”`, e.warning ? 6000 : 4500);
+      }
+      if (e.type === 'PatrolProvoked') hud.showToast(`You fired on ${factionName(content, e.faction)} security. They will remember this, and they are shooting back.`, 4500);
+      if (e.type === 'EnemyDestroyed') hud.showToast(e.bounty > 0 ? `Pirate destroyed. Bounty +${e.bounty.toLocaleString('en-US')} Cr` : 'Ship destroyed. Nobody pays a bounty on this one.');
+      if (e.type === 'EnemyLeft') hud.showToast(hailedPatrols.has(e.enemy) ? 'The patrol moved on.' : e.reason === 'fled' ? 'The pirate limped away.' : 'The pirate broke off.');
       if (e.type === 'ShipDisabled') {
         const lost = Object.entries(e.lost).map(([id, n]) => `${n} ${content.resources.get(id)!.name.toLowerCase()}`).join(', ');
         hud.showToast(`${game.state.shipName} disabled and towed to ${stationName(e.station)}. Tow fee ${e.fee} Cr${lost ? `, lost ${lost}` : ''}. Repair in the Workshop.`, 6000);
@@ -460,6 +490,18 @@ async function boot(): Promise<void> {
       if (e.type === 'ShipSwitched') hud.showToast(`Now flying your ${game.state.shipName}.`);
       if (e.type === 'Repaired') hud.showToast(`Repaired ${e.hull} hull for ${e.credits} Cr`);
       if (e.type === 'DroneSold') hud.showToast(`Cargo drone sold ${e.units} ${content.resources.get(e.resource)!.name.toLowerCase()} for ${e.credits} Cr`);
+      if (e.type === 'DockTraded') {
+        const name = content.resources.get(e.resource)!.name.toLowerCase();
+        hud.showToast(e.kind === 'sell' ? `Trade dock sold ${e.units} ${name} for ${e.credits.toLocaleString('en-US')} Cr` : `Trade dock bought ${e.units} ${name} for ${e.credits.toLocaleString('en-US')} Cr`);
+      }
+      if (e.type === 'FuelRanOut') {
+        const rock = content.sectors.get(sectorOfSite(content, e.site))!.claimSites.find((s) => s.id === e.site)!.claimedName;
+        const def = game.state.colonies.find((c) => c.site === e.site)?.buildings.find((b) => b.id === e.building)?.def;
+        const building = def === undefined ? undefined : content.buildings.get(def);
+        const fuel = building?.fuel ? content.resources.get(building.fuel.resource)!.name.toLowerCase() : 'fuel';
+        hud.showToast(`${rock}: the ${building?.name.toLowerCase() ?? 'reactor'} is out of ${fuel}s and has gone dark.`, 4500);
+      }
+      if (e.type === 'ClaimSlotsRaised') hud.showToast(`Claim licence widened: you may hold ${e.slots} claims.`, 4500);
       if (e.type === 'SupplyUsed') hud.showToast(`${content.supplies.get(e.supply)!.name} used: +${e.hull} hull`);
       if (e.type === 'ModuleGiven') hud.showToast(`${content.modules.get(e.module)!.name} added to your spare modules: fit it at a workshop.`, 4000);
       if (e.type === 'BuildingGranted') hud.showToast(`Parts for a ${content.buildings.get(e.building)!.name.toLowerCase()} are waiting at your rock: the next one you build is free.`, 4000);

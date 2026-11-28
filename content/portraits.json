@@ -1,5 +1,5 @@
 {
-  "note": "Who wears which dialogue portrait (ticket M5-ART-01). `speaker` is the name exactly as dialogue nodes write it; `portrait` is the base id (the registry holds `<portrait>.<expression>` for each expression listed, neutral first). `face` is the centre of the face in portrait pixels, for the small head-and-shoulders crops in the journal and on PIP's coach card. A speaker heard without a face (a station voice, a broadcast) gets `portrait: null` with a `reason`. All portraits are candidate art until the owner approves them.",
+  "note": "Who wears which dialogue portrait (tickets M5-ART-01, M5-ART-02). `speaker` is the name exactly as dialogue nodes write it; `portrait` is the base id (the registry holds `<portrait>.<expression>` for each expression listed, neutral first). `face` is the centre of the face in portrait pixels, for the small head-and-shoulders crops in the journal and on PIP's coach card. A speaker heard without a face (a station voice, a broadcast) gets `portrait: null` with a `reason`. All portraits are candidate art until the owner approves them.",
   "speakers": [
     { "speaker": "PIP", "portrait": "portrait.ship-ai.pip", "expressions": ["neutral", "pleased", "thinking", "alarmed"], "face": [48, 34] },
     { "speaker": "Mara Venn", "portrait": "portrait.human.mara", "expressions": ["neutral", "pleased", "wary", "stern"], "face": [48, 44] },
@@ -9,6 +9,11 @@
     { "speaker": "Tikk-of-Two", "portrait": "portrait.klykk.tikk", "expressions": ["neutral", "pleased"], "face": [44, 40] },
     { "speaker": "Dory Kask", "portrait": "portrait.human.dory", "expressions": ["neutral", "relieved"], "face": [46, 38] },
     { "speaker": "Sorrel Vane", "portrait": "portrait.nimbri.sorrel", "expressions": ["neutral", "excited"], "face": [58, 38] },
-    { "speaker": "Vess Nine", "portrait": "portrait.varkuun.vess", "expressions": ["neutral", "pleased"], "face": [46, 40] }
+    { "speaker": "Vess Nine", "portrait": "portrait.varkuun.vess", "expressions": ["neutral", "pleased"], "face": [46, 40] },
+    { "speaker": "Director Sable Rook", "portrait": "portrait.human.rook", "expressions": ["neutral", "pleased", "cold", "wry"], "face": [58, 42] },
+    { "speaker": "Inspector Ilse Varga", "portrait": "portrait.human.varga", "expressions": ["neutral", "stern"], "face": [55, 42] },
+    { "speaker": "Oriel Banda", "portrait": "portrait.human.banda", "expressions": ["neutral", "worried"], "face": [54, 42] },
+    { "speaker": "Pell Achterberg", "portrait": "portrait.human.achterberg", "expressions": ["neutral", "eager"], "face": [55, 40] },
+    { "speaker": "Zekk-of-Nine", "portrait": "portrait.klykk.zekk", "expressions": ["neutral", "pleased"], "face": [46, 32] }
   ]
 }

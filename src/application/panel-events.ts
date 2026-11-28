@@ -13,7 +13,7 @@ import type { GameEvent } from '../domain/state.ts';
 export type PanelEffect = 'none' | 'refresh' | 'reopen';
 
 const REOPEN: ReadonlySet<GameEvent['type']> = new Set(['Docked', 'Undocked', 'DialogueOpened', 'DialogueClosed', 'ChoiceResolved']);
-const REFRESH: ReadonlySet<GameEvent['type']> = new Set(['FleetSold', 'FleetJobEnded']);
+const REFRESH: ReadonlySet<GameEvent['type']> = new Set(['FleetSold', 'FleetJobEnded', 'FleetBought']);
 
 export function panelEffect(events: readonly GameEvent[]): PanelEffect {
   let effect: PanelEffect = 'none';

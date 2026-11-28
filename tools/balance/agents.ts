@@ -1,4 +1,5 @@
 import { SeededRandom } from '../../src/domain/random.ts';
+import { colonyAt } from '../../src/domain/colony.ts';
 import { applyCommand, brokerOffer, type Command } from '../../src/domain/commands.ts';
 import type { Content } from '../../src/domain/content-types.ts';
 import type { FlightInput } from '../../src/domain/flight.ts';
@@ -466,19 +467,20 @@ function planHuntOnly(sim: Sim): boolean {
 function colonyWork(sim: Sim, content: Content, stage: number, stamp: (k: keyof Milestones) => void): number {
   const site = content.sectors.get('sector.anchor.dock-nine')!.claimSites[0]!;
   const near = sim.s.dockedAt === null && Math.hypot(sim.s.ship.x - site.x, sim.s.ship.y - site.y) <= site.manageRadius;
-  const colony = sim.s.colony;
+  // The colonist works one rock: the home claim (several claims are a chapter 4 matter).
+  const colony = colonyAt(sim.s, site.id);
   const plates = (): number => colony?.storage['resource.ferrite-plates'] ?? 0;
   if (stage === 0) return sim.s.credits >= 400 ? 1 : 0;
   if (!near) return stage;
   if (stage === 1 && sim.cmd({ type: 'Claim', site: site.id })) return 2;
   if (stage === 2 && planHuntOnly(sim)) return 2;
   if (stage === 2) {
-    const b = sim.s.colony!.buildings;
+    const b = colonyAt(sim.s, site.id)!.buildings;
     if (!b.some((x) => x.def === 'building.industry.refinery')) sim.cmd({ type: 'Build', def: 'building.industry.refinery', socket: 0 });
-    if (!sim.s.colony!.buildings.some((x) => x.def === 'building.power.solar-array')) sim.cmd({ type: 'Build', def: 'building.power.solar-array', socket: 1 });
-    const ref = sim.s.colony!.buildings.find((x) => x.def === 'building.industry.refinery');
+    if (!colonyAt(sim.s, site.id)!.buildings.some((x) => x.def === 'building.power.solar-array')) sim.cmd({ type: 'Build', def: 'building.power.solar-array', socket: 1 });
+    const ref = colonyAt(sim.s, site.id)!.buildings.find((x) => x.def === 'building.industry.refinery');
     if (ref && ref.recipe === null) sim.cmd({ type: 'SetRecipe', building: ref.id, recipe: 'recipe.ferrite-plates' });
-    return sim.s.colony!.buildings.length >= 2 ? 3 : 2;
+    return colonyAt(sim.s, site.id)!.buildings.length >= 2 ? 3 : 2;
   }
   // Feed the refinery with what the hold carries.
   const ore = sim.s.cargo['resource.ferrite-ore'] ?? 0;
@@ -486,12 +488,12 @@ function colonyWork(sim: Sim, content: Content, stage: number, stamp: (k: keyof 
   if (stage === 3 && plates() >= 6 && sim.s.credits >= 500 && sim.cmd({ type: 'Build', def: 'building.industry.drone-bay', socket: 2 })) return 4;
   if (stage === 4 && sim.s.credits >= 1250 && sim.cmd({ type: 'BuyDrone', def: 'drone.mining.mk1' })) {
     stamp('firstDrone');
-    const d = sim.s.colony!.drones.at(-1)!;
+    const d = colonyAt(sim.s, site.id)!.drones.at(-1)!;
     sim.cmd({ type: 'AssignDrone', drone: d.id, task: { kind: 'mine', resource: 'resource.ferrite-ore' } });
     return 5;
   }
   if (stage === 5 && sim.s.credits >= 900 && sim.cmd({ type: 'BuyDrone', def: 'drone.cargo.mk1' })) {
-    const d = sim.s.colony!.drones.at(-1)!;
+    const d = colonyAt(sim.s, site.id)!.drones.at(-1)!;
     sim.cmd({ type: 'AssignDrone', drone: d.id, task: { kind: 'sell', resource: 'resource.ferrite-plates', station: 'station.anchor.dock-nine' } });
     return 9;
   }

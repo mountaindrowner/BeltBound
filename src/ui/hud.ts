@@ -215,10 +215,12 @@ export class Hud {
     this.targetCard.hidden = target === null;
     this.targetCard.classList.toggle('hostile', target?.hostile === true);
     // A boss's telegraph is a line of its own (text and a blink, never colour alone or sound alone).
-    const warning = target?.boss?.warning ?? null;
+    // Between telegraphs the same line keeps the phase mechanic in view (a shield wall's generator, escorts out), without the blink.
+    const telegraph = target?.boss?.warning ?? null;
+    const warning = telegraph ?? target?.boss?.note ?? null;
     this.targetWarning.hidden = warning === null;
     this.targetWarning.textContent = warning ?? '';
-    this.targetWarning.classList.toggle('blink', warning !== null);
+    this.targetWarning.classList.toggle('blink', telegraph !== null);
     if (target) {
       this.targetName.textContent = target.boss ? `${target.name} · ${target.boss.title}` : target.name;
       this.targetDetail.textContent = target.detail;

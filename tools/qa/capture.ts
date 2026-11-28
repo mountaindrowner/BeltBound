@@ -375,8 +375,8 @@ function preparedColonySave(): GameState {
   run({ type: 'Claim', site: site.id });
   run({ type: 'Build', def: 'building.industry.refinery', socket: 0 });
   run({ type: 'Build', def: 'building.power.solar-array', socket: 1 });
-  s = { ...s, colony: { ...s.colony!, storage: { 'resource.ferrite-ore': 60, 'resource.ferrite-plates': 12 } } };
-  run({ type: 'SetRecipe', building: s.colony!.buildings[0]!.id, recipe: 'recipe.ferrite-plates' });
+  s = { ...s, colonies: [{ ...s.colonies[0]!, storage: { 'resource.ferrite-ore': 60, 'resource.ferrite-plates': 12 } }] };
+  run({ type: 'SetRecipe', building: s.colonies[0]!.buildings[0]!.id, recipe: 'recipe.ferrite-plates' });
   return { ...s, wallClockMs: Date.now() - 10 * 60 * 1000 };
 }
 
@@ -498,7 +498,7 @@ async function injectSave(page: Page, text: string): Promise<void> {
 type Campaign = Probe & {
   missions: { completed: string[]; active: Record<string, { stage: number; done: string[] }>; pinned: string | null };
   comms: string[];
-  colony: { storage: Record<string, number>; grants: Record<string, number>; buildings: { def: string }[]; drones: { id: string; def: string; task: unknown }[] } | null;
+  colonies: { storage: Record<string, number>; grants: Record<string, number>; buildings: { def: string }[]; drones: { id: string; def: string; task: unknown }[] }[];
   markets: Record<string, { stock: Record<string, number> }>;
   reputation: Record<string, number>;
   resolvedChoices: Record<string, string>;
@@ -882,16 +882,16 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   check(((await bay.textContent()) ?? '') === 'Place', `the granted bay should be placed free, the button says "${await bay.textContent()}"`);
   const beforeBay = await state();
   await bay.tap();
-  await page.waitForFunction(() => ((window as unknown as { beltbornState: () => { colony: { drones: unknown[] } } }).beltbornState().colony.drones.length === 2), undefined, { timeout: 3000 });
+  await page.waitForFunction(() => ((window as unknown as { beltbornState: () => { colonies: { drones: unknown[] }[] } }).beltbornState().colonies[0]!.drones.length === 2), undefined, { timeout: 3000 });
   const withBay = await state();
-  check(withBay.credits === beforeBay.credits && (withBay.colony!.storage[PLATES] ?? 0) >= (beforeBay.colony!.storage[PLATES] ?? 0), `the granted bay should cost nothing (credits ${beforeBay.credits} → ${withBay.credits})`);
-  check(JSON.stringify(withBay.colony!.drones.map((d) => d.def)) === JSON.stringify(['drone.mining.mk1', 'drone.cargo.mk1']), `the Union should deliver a mining and a cargo drone, got ${withBay.colony!.drones.map((d) => d.def).join(', ')}`);
-  check((withBay.colony!.grants['building.industry.drone-bay'] ?? 0) === 0, 'the bay grant should be used up');
+  check(withBay.credits === beforeBay.credits && (withBay.colonies[0]!.storage[PLATES] ?? 0) >= (beforeBay.colonies[0]!.storage[PLATES] ?? 0), `the granted bay should cost nothing (credits ${beforeBay.credits} → ${withBay.credits})`);
+  check(JSON.stringify(withBay.colonies[0]!.drones.map((d) => d.def)) === JSON.stringify(['drone.mining.mk1', 'drone.cargo.mk1']), `the Union should deliver a mining and a cargo drone, got ${withBay.colonies[0]!.drones.map((d) => d.def).join(', ')}`);
+  check((withBay.colonies[0]!.grants['building.industry.drone-bay'] ?? 0) === 0, 'the bay grant should be used up');
   await page.evaluate(() => document.getElementById('colony-drones')?.scrollIntoView());
   await page.waitForTimeout(300);
   await player.shot('52-union-drones.png');
-  const miner = withBay.colony!.drones.find((d) => d.def === 'drone.mining.mk1')!.id;
-  const cargoDrone = withBay.colony!.drones.find((d) => d.def === 'drone.cargo.mk1')!.id;
+  const miner = withBay.colonies[0]!.drones.find((d) => d.def === 'drone.mining.mk1')!.id;
+  const cargoDrone = withBay.colonies[0]!.drones.find((d) => d.def === 'drone.cargo.mk1')!.id;
   await page.locator(`button[data-drone="${miner}"][data-job="mine:resource.ferrite-ore"]`).tap();
   await page.locator(`button[data-drone="${cargoDrone}"][data-job="sell:${PLATES}"]`).tap();
   const assigned = await state();
@@ -1584,7 +1584,8 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
   s = await state();
   check(Object.values(s.modules).filter((m) => m === 'module.weapon.pulse-laser-mk1').length === lasers + 2, "Vess's yard should give exactly two pulse lasers");
   check(['licence.smelter', 'licence.chemical', 'unlock.kepler', 'kepler.filed'].every((f) => s.flags[f] === true), 'filing should grant both licences and Kepler');
-  check(s.missions.completed.filter((m) => m === ARMADA).length === 1 && Object.keys(s.missions.active).length === 0, `chapter 3 should be complete once with nothing left open (active: ${Object.keys(s.missions.active).join(', ')})`);
+  // Chapter 4 begins at once: Ore Crown Dispute is the only mission open.
+  check(s.missions.completed.filter((m) => m === ARMADA).length === 1 && JSON.stringify(Object.keys(s.missions.active)) === JSON.stringify(['mission.ch4.ore-crown-dispute']), `chapter 3 should be complete once with only chapter 4.1 open (active: ${Object.keys(s.missions.active).join(', ')})`);
   await answerCall(page, player, 'dialogue.pip.licences', ['ok'], 'portrait.ship-ai.pip.neutral');
   const j33 = await journalShot(page, player, '107-chapter-three-journal.png', '3.3 Broken Armada · done');
   check(j33.includes('3.3 Broken Armada · done') && j33.includes('3.2 A Ship Without a Captain · done'), 'the journal should list chapter 3 as done');
@@ -2083,16 +2084,16 @@ try {
     await page.locator('button[data-build="building.industry.refinery"]').tap();
     await page.locator('button[data-build="building.power.solar-array"]').tap();
     await page.locator('button[data-build="building.storage.depot"]').tap();
-    await page.waitForFunction(() => (window as unknown as { beltbornState: () => { colony: { buildings: unknown[] } } }).beltbornState().colony.buildings.length === 3);
+    await page.waitForFunction(() => (window as unknown as { beltbornState: () => { colonies: { buildings: unknown[] }[] } }).beltbornState().colonies[0]!.buildings.length === 3);
     check((await player.state()).credits === creditsBeforeBuild - 300 - 250, 'starter refinery should be free, the solar array exactly 300 Cr and the depot 250 Cr');
     await page.locator('#btn-unload-all').tap();
     await page.waitForFunction(() => Number(document.body.dataset['cargo']) === 0);
     await page.locator('button[data-recipe="recipe.ferrite-plates"]').tap();
     await page.waitForTimeout(1500);
     await player.shot('11-colony-working.png');
-    await page.waitForFunction(() => ((window as unknown as { beltbornState: () => { colony: { storage: Record<string, number> } } }).beltbornState().colony.storage['resource.ferrite-plates'] ?? 0) >= 3, undefined, { timeout: 25_000 });
-    const withPlates = (await player.state()) as Probe & { colony: { storage: Record<string, number>; buildings: unknown[] } };
-    check((withPlates.colony.storage['resource.ferrite-plates'] ?? 0) >= 3, 'the first batch should have produced 3 plates');
+    await page.waitForFunction(() => ((window as unknown as { beltbornState: () => { colonies: { storage: Record<string, number> }[] } }).beltbornState().colonies[0]!.storage['resource.ferrite-plates'] ?? 0) >= 3, undefined, { timeout: 25_000 });
+    const withPlates = (await player.state()) as Probe & { colonies: { storage: Record<string, number>; buildings: unknown[] }[] };
+    check((withPlates.colonies[0]!.storage['resource.ferrite-plates'] ?? 0) >= 3, 'the first batch should have produced 3 plates');
     await page.locator('button[data-load="resource.ferrite-plates"]').tap();
     await page.waitForFunction(() => Number(document.body.dataset['cargo']) >= 3);
     await page.locator('#btn-colony-close').tap();
@@ -2115,7 +2116,7 @@ try {
     check(JSON.stringify(after.fit) === JSON.stringify(before.fit) && JSON.stringify(after.modules) === JSON.stringify(before.modules), 'fit or owned modules changed across reload');
     check(after.tutorial.step === before.tutorial.step && after.flags['brrk.helped-free'] === true, 'story progress lost across reload');
     check(after.asteroids[0]!.remaining === before.asteroids[0]!.remaining, 'asteroid yield changed across reload');
-    check(JSON.stringify((after as unknown as { colony: { buildings: { def: string }[] } }).colony.buildings.map((b) => b.def)) === JSON.stringify(['building.industry.refinery', 'building.power.solar-array', 'building.storage.depot']), 'colony buildings lost across reload');
+    check(JSON.stringify((after as unknown as { colonies: { buildings: { def: string }[] }[] }).colonies[0]!.buildings.map((b) => b.def)) === JSON.stringify(['building.industry.refinery', 'building.power.solar-array', 'building.storage.depot']), 'colony buildings lost across reload');
     check(JSON.stringify((after as unknown as { missions: unknown }).missions) === JSON.stringify((before as unknown as { missions: unknown }).missions), 'mission progress changed across reload');
     check(((await again.page.locator('#cargo').textContent()) ?? '').includes('/70'), 'reloaded HUD should still show a 70-unit hold');
     await again.player.shot('14-after-reload.png');
@@ -2138,14 +2139,14 @@ try {
         await pg.waitForFunction(() => (window as unknown as { beltbornState: () => { comms: string[] } }).beltbornState().comms.includes('dialogue.ivo.registered'), undefined, { timeout: 90_000 });
       } catch (error) {
         // Say why: what the colony holds and does, and how far game time got.
-        const c = (await pl.state()) as unknown as { tick: number; colony: { storage: Record<string, number>; buildings: { def: string; recipe: string | null; progress: number }[] } | null; missions: { active: Record<string, { stage: number; counts: Record<string, number> }> } };
-        throw new Error(`Ivo's call never came: tick ${c.tick}, storage ${JSON.stringify(c.colony?.storage)}, buildings ${JSON.stringify(c.colony?.buildings)}, missions ${JSON.stringify(c.missions.active)}`, { cause: error });
+        const c = (await pl.state()) as unknown as { tick: number; colonies: { storage: Record<string, number>; buildings: { def: string; recipe: string | null; progress: number }[] }[]; missions: { active: Record<string, { stage: number; counts: Record<string, number> }> } };
+        throw new Error(`Ivo's call never came: tick ${c.tick}, storage ${JSON.stringify(c.colonies[0]?.storage)}, buildings ${JSON.stringify(c.colonies[0]?.buildings)}, missions ${JSON.stringify(c.missions.active)}`, { cause: error });
       }
       check((await objectiveOf(pg)) === "Hollow-17: Answer Ivo's call (COMMS)", `twelve plates should leave Ivo's call, got "${await objectiveOf(pg)}"`);
       const hollowDone = await watchMission(pg, 'mission.ch1.hollow-17');
       await answerComms(pg, ['thanks'], '51-ivo-registered.png');
       const hollow = await hollowDone(5000);
-      const plates = (c: Campaign): number => c.colony!.storage['resource.ferrite-plates'] ?? 0;
+      const plates = (c: Campaign): number => c.colonies[0]!.storage['resource.ferrite-plates'] ?? 0;
       check(hollow.after.credits === hollow.before.credits + 900, `Hollow-17 should pay exactly 900 Cr (credits ${hollow.before.credits} → ${hollow.after.credits})`);
       check(plates(hollow.after) === plates(hollow.before) + 20, `Hollow-17 should deliver exactly 20 plates to storage (${plates(hollow.before)} → ${plates(hollow.after)})`);
       const reg = (await pl.state()) as Campaign;
@@ -2153,7 +2154,7 @@ try {
       check(reg.missions.completed.filter((m) => m === 'mission.ch1.hollow-17').length === 1 && reg.credits === hollow.after.credits, 'Hollow-17 should complete and pay once');
       check(reg.missions.pinned === 'mission.ch2.more-hands' && reg.missions.active['mission.ch2.more-hands'] !== undefined, `2.1 should start and be pinned, got ${reg.missions.pinned}`);
       check(JSON.stringify(reg.comms) === JSON.stringify(['dialogue.ivo.drone-bay']) && (await pg.locator('#btn-comms').isVisible()), `Ivo's drone-bay call should be waiting, got ${reg.comms.join(', ')}`);
-      check((reg.colony!.grants['building.industry.drone-bay'] ?? 0) === 1, 'the Union should grant one drone bay');
+      check((reg.colonies[0]!.grants['building.industry.drone-bay'] ?? 0) === 1, 'the Union should grant one drone bay');
       log.push(`chapter 1.3 finished: the refinery made twelve plates, Ivo's registration call answered over COMMS; exactly 900 Cr and 20 plates once, the Cinder lane open, 2.1 pinned with Ivo's drone-bay call waiting`);
       await chapterTwo(pg, pl);
       check([...errors, ...again.errors].length === 0, `console errors in chapters 1–2: ${[...errors, ...again.errors].join(' | ')}`);
@@ -2252,9 +2253,9 @@ try {
       const { page, player, errors } = await open(fresh, '?e2e=1');
       const toast = (await page.locator('#toast').textContent()) ?? '';
       check(toast.includes('While you were away (10 min)'), `expected an offline production toast, got "${toast}"`);
-      let s = (await player.state()) as Probe & { colony: { storage: Record<string, number>; drones: { id: string; status: string; phase: string }[] } };
+      let s = (await player.state()) as Probe & { colonies: { storage: Record<string, number>; drones: { id: string; status: string; phase: string }[] }[] };
       // 10 minutes = 50 batches of 12 s, but 60 ore only feeds 15 batches: exactly 45 plates, then the refinery waits.
-      check((s.colony.storage['resource.ferrite-plates'] ?? 0) === 12 + 45 && (s.colony.storage['resource.ferrite-ore'] ?? 0) === 0, `offline credit should turn all 60 ore into 45 plates (got ${JSON.stringify(s.colony.storage)})`);
+      check((s.colonies[0]!.storage['resource.ferrite-plates'] ?? 0) === 12 + 45 && (s.colonies[0]!.storage['resource.ferrite-ore'] ?? 0) === 0, `offline credit should turn all 60 ore into 45 plates (got ${JSON.stringify(s.colonies[0]!.storage)})`);
       await player.shot('15-back-after-ten-minutes.png');
       log.push('loaded a save written 10 minutes earlier: the refinery was credited its 15 possible batches, no more');
 
@@ -2267,7 +2268,7 @@ try {
       await page.locator('button[data-buy-drone="drone.cargo.mk1"]').tap();
       await page.locator('button[data-drone="drone.instance.2"][data-job="sell:resource.ferrite-plates"]').tap();
       s = (await player.state()) as typeof s;
-      check(s.colony.drones.length === 2, 'two drones should be owned');
+      check(s.colonies[0]!.drones.length === 2, 'two drones should be owned');
       check(s.credits === 4000 - 300 - 500 - 1250 - 900, `bay and drones should cost exactly 2,650 Cr (credits ${s.credits})`);
       await page.evaluate(() => document.getElementById('colony-drones')?.scrollIntoView());
       await page.waitForTimeout(800);
@@ -2279,8 +2280,8 @@ try {
       const credits0 = s.credits;
       await page.waitForFunction(
         () => {
-          const st = (window as unknown as { beltbornState: () => { colony: { drones: { status: string }[] } } }).beltbornState();
-          return st.colony.drones[0]!.status === 'mining';
+          const st = (window as unknown as { beltbornState: () => { colonies: { drones: { status: string }[] }[] } }).beltbornState();
+          return st.colonies[0]!.drones[0]!.status === 'mining';
         },
         undefined,
         { timeout: 20_000 },

@@ -1,6 +1,6 @@
 import { applyEffects } from '../../src/domain/missions.ts';
 import { enemyIntent } from '../../src/domain/combat.ts';
-import { enemyWeapon } from '../../src/domain/encounters.ts';
+import { enemyWeapon, LEASH_MARGIN } from '../../src/domain/encounters.ts';
 import type { Content } from '../../src/domain/content-types.ts';
 import type { FlightInput } from '../../src/domain/flight.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
@@ -72,4 +72,73 @@ export function fightBoss(content: Content, start: GameState, maxTicks: number, 
     if (events.some((e) => e.type === 'EncounterResolved' || e.type === 'ShipDisabled')) break;
   }
   return { state: s, events, ticks: t };
+}
+
+/**
+ * A pilot for an escorted flagship (the Crownbreaker): clears escorts first (nearest first), then works the
+ * flagship from inside its own shortest gun range; breaks away from heavy charges, and sidesteps a ram by
+ * flying across the line the flagship lines up on. Below `retreatBelow` of its hull it breaks off past the
+ * leash (a retreat: the boss keeps its checkpoint), is repaired in full as a dock would, and comes back.
+ * Fires throughout. Returns the log and how many retreats it took.
+ */
+export function fightFlagship(content: Content, start: GameState, maxTicks: number, retreatBelow = 0.3): FightLog & { readonly retreats: number } {
+  let s = start;
+  const events: GameEvent[] = [];
+  let retreats = 0;
+  let retreating = false;
+  let t = 0;
+  const post = start.encounter.scripted[0]!;
+  for (; t < maxTicks; t++) {
+    const boss = s.encounter.enemy;
+    const stats = shipStats(content, s);
+    let input: FlightInput = { thrust: { x: 0, y: 0 }, brake: true };
+    if (retreating) {
+      // Out past the leash, then a full repair (what docking and the Workshop would do), then back in.
+      const dx = s.ship.x - post.x;
+      const dy = s.ship.y - post.y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (boss === null && d > post.radius + LEASH_MARGIN + 50) {
+        s = { ...s, combat: { ...s.combat, hull: stats.hullMax * 1000, shield: stats.shieldMax * 1000 } };
+        retreating = false;
+      } else input = { thrust: { x: dx / d, y: dy / d }, brake: false };
+    } else if (boss !== null) {
+      if (s.combat.hull < stats.hullMax * 1000 * retreatBelow) {
+        retreating = true;
+        retreats++;
+        continue;
+      }
+      const def = content.enemies.get(boss.def)!;
+      // Escorts that are running are let go: chasing them past the leash would end the fight.
+      const escorts = s.encounter.wing.filter((e) => e.group === `escort:${boss.id}` && e.mode !== 'flee');
+      const nearest = [...escorts].sort((a, b) => Math.hypot(a.x - s.ship.x, a.y - s.ship.y) - Math.hypot(b.x - s.ship.x, b.y - s.ship.y))[0];
+      const target = nearest ?? boss;
+      if (s.target !== target.id) s = must(content, s, { type: 'SelectTarget', target: target.id });
+      if (!s.combat.firing) s = must(content, s, { type: 'SetFiring', firing: true });
+      const bx = boss.x - s.ship.x;
+      const by = boss.y - s.ship.y;
+      const bd = Math.hypot(bx, by) || 1;
+      const tx = target.x - s.ship.x;
+      const ty = target.y - s.ship.y;
+      const td = Math.hypot(tx, ty) || 1;
+      const intent = enemyIntent(boss, def, s.tick);
+      const phase = def.boss?.phases[boss.phase];
+      const gun = enemyWeapon(def, boss);
+      if (phase?.ram && (intent === 'charging' || intent === 'firing') && bd < gun.range + 120) {
+        // Across its line (its heading is the line it will drive down), and a little away from it.
+        input = { thrust: { x: Math.cos(boss.heading) * 0.9 - (bx / bd) * 0.3, y: Math.sin(boss.heading) * 0.9 - (by / bd) * 0.3 }, brake: false };
+      } else if (gun.dps >= 20 && !phase?.ram && (intent === 'charging' || intent === 'firing') && bd < gun.range + 25) {
+        input = { thrust: { x: -bx / bd, y: -by / bd }, brake: false };
+      } else if (td > stats.weaponMinRange - 12) input = { thrust: { x: tx / td, y: ty / td }, brake: false };
+    } else if (s.dockedAt === null && s.encounter.scripted.length > 0) {
+      const dx = post.x - s.ship.x;
+      const dy = post.y - s.ship.y;
+      const d = Math.hypot(dx, dy) || 1;
+      input = { thrust: { x: dx / d, y: dy / d }, brake: false };
+    } else break;
+    const out = stepWorld(content, s, input);
+    s = out.state;
+    events.push(...out.events);
+    if (events.some((e) => e.type === 'EncounterResolved' || e.type === 'ShipDisabled')) break;
+  }
+  return { state: s, events, ticks: t, retreats };
 }

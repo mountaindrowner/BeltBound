@@ -163,6 +163,192 @@
           }
         ]
       }
+    },
+    {
+      "id": "enemy.red-wake.crownbreaker",
+      "name": "Crownbreaker",
+      "faction": "faction.red-wake",
+      "sprite": "hull.helix.leviathan",
+      "hull": 4800,
+      "shield": 300,
+      "speed": 58,
+      "collisionRadius": 50,
+      "weapon": {
+        "dps": 7,
+        "range": 230,
+        "hullPermille": 1000,
+        "shieldPermille": 1000,
+        "disablePermille": 0
+      },
+      "bounty": 6000,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "description": "The Red Wake's raider flagship: a Helix Leviathan taken off the Crown corridor, its eight turrets kept and its colours burned off. It screens with pickets, hides behind a shield wall and rams what will not move.",
+      "captureHull": "hull.helix.leviathan",
+      "security": 500,
+      "surrender": null,
+      "boss": {
+        "title": "Red Wake raider flagship",
+        "phases": [
+          {
+            "id": "picket-screen",
+            "name": "Picket screen",
+            "belowPermille": 1000,
+            "weapon": {
+              "dps": 7,
+              "range": 230,
+              "hullPermille": 1000,
+              "shieldPermille": 1000,
+              "disablePermille": 0
+            },
+            "speedPercent": 100,
+            "rhythm": {
+              "charge": 24,
+              "fire": 66,
+              "reposition": 30
+            },
+            "telegraph": "Broadside charging: open the range or brace",
+            "regroupSeconds": 0,
+            "escorts": {
+              "enemy": "enemy.red-wake.skirmisher",
+              "count": 2
+            }
+          },
+          {
+            "id": "shield-wall",
+            "name": "Shield wall",
+            "belowPermille": 750,
+            "weapon": {
+              "dps": 8,
+              "range": 240,
+              "hullPermille": 1000,
+              "shieldPermille": 1000,
+              "disablePermille": 0
+            },
+            "speedPercent": 80,
+            "rhythm": {
+              "charge": 30,
+              "fire": 60,
+              "reposition": 30
+            },
+            "telegraph": "Broadside charging behind the wall: brace",
+            "regroupSeconds": 4,
+            "shieldWall": {
+              "strength": 240,
+              "downSeconds": 15,
+              "passPermille": 250
+            }
+          },
+          {
+            "id": "ram-run",
+            "name": "Ram run",
+            "belowPermille": 500,
+            "weapon": {
+              "dps": 20,
+              "range": 260,
+              "hullPermille": 1200,
+              "shieldPermille": 900,
+              "disablePermille": 0
+            },
+            "speedPercent": 110,
+            "rhythm": {
+              "charge": 60,
+              "fire": 30,
+              "reposition": 45
+            },
+            "telegraph": "RAM RUN: get off its line now",
+            "regroupSeconds": 4,
+            "ram": {
+              "speedPercent": 360,
+              "damage": 60
+            }
+          },
+          {
+            "id": "last-broadside",
+            "name": "Last broadside",
+            "belowPermille": 180,
+            "weapon": {
+              "dps": 10,
+              "range": 220,
+              "hullPermille": 1000,
+              "shieldPermille": 1000,
+              "disablePermille": 0
+            },
+            "speedPercent": 115,
+            "rhythm": {
+              "charge": 21,
+              "fire": 75,
+              "reposition": 24
+            },
+            "telegraph": "Every gun charging: break line or brace",
+            "regroupSeconds": 5,
+            "escorts": {
+              "enemy": "enemy.red-wake.runner",
+              "count": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy.helix.patrol-corvette",
+      "name": "Helix patrol corvette",
+      "faction": "faction.helix-consortium",
+      "sprite": "hull.helix.tern",
+      "hull": 260,
+      "shield": 160,
+      "speed": 105,
+      "collisionRadius": 20,
+      "weapon": {
+        "dps": 12,
+        "range": 190,
+        "hullPermille": 1000,
+        "shieldPermille": 1100,
+        "disablePermille": 0
+      },
+      "bounty": 0,
+      "fleeBelowPercent": 20,
+      "fleeSpeedPercent": 80,
+      "description": "Helix Security's corridor corvette: a Tern escort in black and amber, transponder reader in the nose and guns behind it. It checks papers first. It is very good at the second thing.",
+      "captureHull": "hull.helix.tern",
+      "security": 150,
+      "patrol": {
+        "engagesAtOrBelow": -60,
+        "warnsAtOrBelow": -25,
+        "hail": "Helix Security, Kepler corridor patrol. Transponder read and logged. Keep to the marked lanes, captain, and enjoy Consortium space.",
+        "warning": "Helix Security. Your account with the Consortium is flagged. Conduct your business, keep moving, and do not give this patrol a reason.",
+        "provokedReputation": -6
+      }
+    },
+    {
+      "id": "enemy.helix.shield-frigate",
+      "name": "Helix shield frigate",
+      "faction": "faction.helix-consortium",
+      "sprite": "hull.helix.bastion",
+      "hull": 520,
+      "shield": 360,
+      "speed": 70,
+      "collisionRadius": 32,
+      "weapon": {
+        "dps": 10,
+        "range": 210,
+        "hullPermille": 900,
+        "shieldPermille": 1300,
+        "disablePermille": 0
+      },
+      "bounty": 0,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "description": "A Bastion on picket duty: a slow wall of shield projectors with five gun batteries. Built to hold a corridor, not to chase anything out of it. It does not run, and it does not take terms.",
+      "captureHull": "hull.helix.bastion",
+      "security": 300,
+      "patrol": {
+        "engagesAtOrBelow": -60,
+        "warnsAtOrBelow": -25,
+        "hail": "Helix Security picket. This corridor is monitored for your safety and ours. Thank you for flying to Consortium standard.",
+        "warning": "Helix Security picket. You are on the watch list, captain. Further marks and this frigate is instructed to detain your ship.",
+        "provokedReputation": -8
+      }
     }
   ]
 }

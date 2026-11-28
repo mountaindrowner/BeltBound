@@ -69,12 +69,13 @@ export function assertInvariants(content: Content, state: GameState): void {
   for (const m of Object.values(state.markets)) for (const [r, n] of Object.entries(m.stock)) if (!Number.isSafeInteger(n) || n < 0) problems.push(`stock ${r}=${n}`);
   for (const v of Object.values(state.ship)) if (!Number.isFinite(v)) problems.push('ship not finite');
   if (state.mining.active && state.dockedAt !== null) problems.push('mining while docked');
-  if (state.colony !== null) {
-    const c = state.colony;
+  if (new Set(state.colonies.map((c) => c.site)).size !== state.colonies.length) problems.push('a rock claimed twice');
+  if (state.colonies.length > state.claimSlots) problems.push('more claims than the licence');
+  for (const c of state.colonies) {
     for (const [r, n] of Object.entries(c.storage)) if (!Number.isSafeInteger(n) || n <= 0) problems.push(`colony ${r}=${n}`);
     if (storageUsed(c) > storageCapacity(content, c)) problems.push('colony storage over capacity');
     if (new Set(c.buildings.map((b) => b.socket)).size !== c.buildings.length) problems.push('two buildings on one socket');
-    for (const b of c.buildings) if (b.reserved !== null && b.recipe === null) problems.push('reserved inputs without a recipe');
+    for (const b of c.buildings) if (b.reserved !== null && b.recipe === null && content.buildings.get(b.def)!.fuel === null) problems.push('reserved inputs without a recipe');
   }
   if (problems.length > 0) throw new Error(`invariant broken: ${problems.join('; ')}`);
 }
@@ -91,7 +92,7 @@ export function totalOre(content: Content, state: GameState, initial: GameState)
 export function rawContent(): RawContent {
   const read = (f: string): unknown => JSON.parse(readFileSync(`content/${f}`, 'utf8'));
   const dialogues = readdirSync('content/dialogues').filter((f) => f.endsWith('.json')).sort().map((f) => read(`dialogues/${f}`));
-  return { resources: read('resources.json'), modules: read('modules.json'), hulls: read('hulls.json'), sectors: read('sectors.json'), dialogues, buildings: read('buildings.json'), recipes: read('recipes.json'), drones: read('drones.json'), enemies: read('enemies.json'), contracts: read('contracts.json'), factions: read('factions.json'), fleet: read('fleet.json'), languages: read('languages.json'), systems: read('systems.json'), tutorial: read('tutorial.json'), missions: read('missions.json'), supplies: read('supplies.json'), newGame: read('new-game.json'), portraits: read('portraits.json') };
+  return { resources: read('resources.json'), modules: read('modules.json'), hulls: read('hulls.json'), sectors: read('sectors.json'), dialogues, buildings: read('buildings.json'), recipes: read('recipes.json'), drones: read('drones.json'), enemies: read('enemies.json'), contracts: read('contracts.json'), factions: read('factions.json'), fleet: read('fleet.json'), languages: read('languages.json'), systems: read('systems.json'), tutorial: read('tutorial.json'), missions: read('missions.json'), supplies: read('supplies.json'), newGame: read('new-game.json'), portraits: read('portraits.json'), scenarios: read('scenarios.json') };
 }
 
 /**

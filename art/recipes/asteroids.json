@@ -17,6 +17,10 @@
     { "id": "asteroid.quartz.small", "seed": 1271, "size": 22, "vertices": 7, "facets": 5, "craters": 0, "oreFlecks": 1, "ramp": "morrow-dusk", "fleckRamp": "quor-violet", "crystals": 2 },
     { "id": "asteroid.quartz.medium", "seed": 2377, "size": 38, "vertices": 9, "facets": 9, "craters": 1, "oreFlecks": 2, "ramp": "morrow-dusk", "fleckRamp": "quor-violet", "crystals": 3 },
     { "id": "asteroid.quartz.large", "seed": 3483, "size": 62, "vertices": 11, "facets": 16, "craters": 2, "oreFlecks": 4, "ramp": "morrow-dusk", "fleckRamp": "quor-violet", "crystals": 4 },
-    { "id": "asteroid.home.claim", "seed": 9001, "size": 116, "vertices": 16, "facets": 46, "craters": 12, "oreFlecks": 14, "ramp": "belt-rock", "fleckRamp": "industrial-ochre" }
+    { "id": "asteroid.nickel.small", "seed": 1311, "size": 22, "vertices": 9, "facets": 7, "craters": 1, "oreFlecks": 1, "ramp": "varkuun-slate", "fleckRamp": "eidu-ribbon", "veins": 1 },
+    { "id": "asteroid.nickel.medium", "seed": 2417, "size": 38, "vertices": 11, "facets": 12, "craters": 2, "oreFlecks": 2, "ramp": "varkuun-slate", "fleckRamp": "eidu-ribbon", "veins": 2 },
+    { "id": "asteroid.nickel.large", "seed": 3523, "size": 62, "vertices": 13, "facets": 22, "craters": 4, "oreFlecks": 3, "ramp": "varkuun-slate", "fleckRamp": "eidu-ribbon", "veins": 4 },
+    { "id": "asteroid.home.claim", "seed": 9001, "size": 116, "vertices": 16, "facets": 46, "craters": 12, "oreFlecks": 14, "ramp": "belt-rock", "fleckRamp": "industrial-ochre" },
+    { "id": "asteroid.crown.claim", "seed": 9117, "size": 128, "vertices": 19, "facets": 56, "craters": 9, "oreFlecks": 10, "ramp": "varkuun-slate", "fleckRamp": "eidu-ribbon", "veins": 9 }
   ]
 }

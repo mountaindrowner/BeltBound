@@ -1,18 +1,21 @@
 import { acceptSurrender, boardingBlocker, boardingBlockerText, contest, MAX_SHIPS, surrenderBlocker, surrenderBlockerText } from './boarding.ts';
 import { parkHull } from './encounters.ts';
-import { notePrices, tradeBuyQuote, tradeSellQuote } from './trade.ts';
+import { notePrices, restrictedBlocker, tradeBuyQuote, tradeSellQuote } from './trade.ts';
 import { ABANDON_REPUTATION, completionBlocker, dockedBoardStation, markBoardLeft, MAX_ACCEPTED, refreshBoardOnDock, turnOver } from './contracts.ts';
 import { assignBlocker, captainFee, hasCaptain } from './fleet.ts';
 import { clauseBonusPermille, knownPhrases, learnPhrase } from './language.ts';
 import { deepScanBlocker, PULSE_COOLDOWN_TICKS, pulseReadyIn, pulseSignals } from './scanner.ts';
 import { changeReputation, contractRefusal, priceAt, restitutionCost } from './reputation.ts';
-import { addUnits, buildBlocker, buildingCost, storageCapacity, storageUsed } from './colony.ts';
+import { addUnits, buildBlocker, buildingCost, claimBlocker, colonyAt, storageCapacity, storageUsed, withColony } from './colony.ts';
+import { routeBlocker } from './trade-dock.ts';
 import type { ClaimSiteDef, Content, LandmarkDef, SectorDef, StationDef } from './content-types.ts';
 import { droneBuyBlocker } from './drones.ts';
 import { arrivalAt, enterSector, presentLandmarks, visibleContacts } from './world.ts';
 import { applyEffects, choiceBlocker, openingNode, stepMissions } from './missions.ts';
-import { cargoUsed, fail, isQuantity, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result } from './state.ts';
+import { cargoUsed, fail, isQuantity, type ColonyState, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result, type TradeOrder } from './state.ts';
 import { evaluateFit, shipStats } from './stats.ts';
+import { hostileById, withdrawWing } from './hostiles.ts';
+import { convoyOfAlly } from './scenarios.ts';
 import { advanceTutorial, firstReplayStep, isLearned, lastTutorialStep, replayBlocker } from './tutorial.ts';
 
 export type Command =
@@ -61,6 +64,8 @@ export type Command =
   | { readonly id: string; readonly type: 'BuyDrone'; readonly def: string }
   | { readonly id: string; readonly type: 'AssignDrone'; readonly drone: string; readonly task: DroneTask | null }
   | { readonly id: string; readonly type: 'Transfer'; readonly resource: string; readonly units: number; readonly direction: 'to-colony' | 'to-ship' }
+  /** Give a trade dock at the colony in reach its standing order, or clear it (null). Only while its shuttle is home. */
+  | { readonly id: string; readonly type: 'SetRoute'; readonly building: string; readonly order: TradeOrder | null }
   | { readonly id: string; readonly type: 'OpenComms' }
   | { readonly id: string; readonly type: 'PinMission'; readonly mission: string | null }
   | { readonly id: string; readonly type: 'UseSupply'; readonly supply: string }
@@ -95,12 +100,21 @@ export function distanceToAsteroidSurface(state: GameState, asteroidId: string):
   return Math.hypot(state.ship.x - a.x, state.ship.y - a.y) - a.radius;
 }
 
-/** The claim site the ship is close enough to manage, if it is the player's colony. */
-export function colonyInReach(content: Content, state: GameState): ClaimSiteDef | null {
-  if (state.colony === null || state.dockedAt !== null) return null;
-  const site = sectorOf(content, state).claimSites.find((s) => s.id === state.colony!.site);
-  if (!site) return null;
-  return Math.hypot(state.ship.x - site.x, state.ship.y - site.y) <= site.manageRadius ? site : null;
+/**
+ * The player's colony the ship is close enough to manage, with its site, or null. Orders (build, recipes,
+ * drones, transfers, routes) go to this colony. Content keeps claim sites' manage radii apart, so at most
+ * one is ever in reach; the nearest wins regardless.
+ */
+export function colonyInReach(content: Content, state: GameState): { readonly site: ClaimSiteDef; readonly colony: ColonyState } | null {
+  if (state.colonies.length === 0 || state.dockedAt !== null) return null;
+  let best: { site: ClaimSiteDef; colony: ColonyState; d: number } | null = null;
+  for (const site of sectorOf(content, state).claimSites) {
+    const colony = colonyAt(state, site.id);
+    if (colony === null) continue;
+    const d = Math.hypot(state.ship.x - site.x, state.ship.y - site.y);
+    if (d <= site.manageRadius && (best === null || d < best.d)) best = { site, colony, d };
+  }
+  return best === null ? null : { site: best.site, colony: best.colony };
 }
 
 /** Why mining cannot start/continue right now, or null if it can. */
@@ -151,7 +165,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
   switch (command.type) {
     case 'SelectTarget': {
       if (command.target !== null) {
-        const exists = state.asteroids.some((a) => a.id === command.target && a.remaining > 0) || sector.stations.some((s) => s.id === command.target) || visibleContacts(sector, state).some((c) => c.id === command.target) || sector.claimSites.some((c) => c.id === command.target) || state.encounter.enemy?.id === command.target || sector.gates.some((g) => g.id === command.target) || presentLandmarks(sector, state).some((l) => l.id === command.target);
+        const exists = state.asteroids.some((a) => a.id === command.target && a.remaining > 0) || sector.stations.some((s) => s.id === command.target) || visibleContacts(sector, state).some((c) => c.id === command.target) || sector.claimSites.some((c) => c.id === command.target) || hostileById(state, command.target) !== null || (convoyOfAlly(state, command.target) !== null && content.scenarios.convoys.get(convoyOfAlly(state, command.target)!.convoy.id)!.sector === state.sectorId) || sector.gates.some((g) => g.id === command.target) || presentLandmarks(sector, state).some((l) => l.id === command.target);
         if (!exists) return fail('unknown-target', `nothing to select: ${String(command.target)}`);
       }
       if (command.target === state.target) return done(state);
@@ -185,9 +199,11 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'docked' });
       if (state.boarding) events.push({ type: 'BoardingBroken', enemy: state.boarding.enemy, reason: 'docked' });
       if (state.scanner.deep) events.push({ type: 'DeepScanBroken', target: state.scanner.deep.target, reason: 'docked' });
+      // The wing breaks off as you dock (set pieces pause; src/domain/scenarios.ts).
+      const clear = withdrawWing(state, events);
       events.push({ type: 'Docked', station: station.id });
       const next: GameState = {
-        ...state,
+        ...clear,
         boarding: null,
         scanner: { ...state.scanner, deep: null },
         dockedAt: station.id,
@@ -249,6 +265,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (command.quoteVersion !== market.version) return fail('stale-quote', 'prices changed; review the new quote');
       if (!isQuantity(command.units) || command.units === 0) return fail('bad-quantity', 'choose a whole number of units');
       if (!content.resources.has(command.resource) || !station.market[command.resource]) return fail('not-traded', `${command.resource} is not traded here`);
+      const restricted = restrictedBlocker(content, state, station, command.resource);
+      if (restricted !== null) return fail('restricted', restricted);
       const quote = tradeBuyQuote(content, state, station, command.resource, command.units);
       if (quote.units < command.units) return fail('insufficient-stock', 'the station does not have that many units');
       if (quote.total > state.credits) return fail('insufficient-credits', 'not enough credits');
@@ -267,6 +285,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (!station) return fail('not-docked', 'dock to use the workshop');
       const def = content.modules.get(command.module);
       if (!def || !station.moduleShop.includes(command.module)) return fail('not-sold-here', 'this workshop does not sell that module');
+      const restrictedModule = restrictedBlocker(content, state, station, def.id);
+      if (restrictedModule !== null) return fail('restricted', restrictedModule);
       const price = priceAt(state, station, def.price);
       if (price > state.credits) return fail('insufficient-credits', `needs ${price} Cr`);
       const instance = `module-instance.${state.nextInstance}`;
@@ -353,23 +373,26 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (state.dockedAt !== null) return fail('docked', 'undock first');
       const site = sector.claimSites.find((s) => s.id === command.site);
       if (!site) return fail('unknown-site', `no claim site ${command.site}`);
-      if (state.colony !== null) return fail('already-claimed', state.colony.site === site.id ? 'this rock is already yours' : 'your transponder is already bound to another claim');
-      if (site.requires && !state.flags[site.requires.flag]) return fail('claim-locked', site.requires.lockedText);
+      const blocked = claimBlocker(state, site);
+      if (blocked !== null) return fail(blocked.code === 'already-yours' ? 'already-claimed' : blocked.code, blocked.text);
       if (Math.hypot(state.ship.x - site.x, state.ship.y - site.y) > site.manageRadius) return fail('out-of-range', 'fly closer to claim');
+      // Raids begin with the first claim (a sector's first raid after its delay); later claims leave the schedule as it is.
       const firstPirate = sector.threat ? state.tick + sector.threat.firstDelaySeconds * 30 : null;
+      const id = `colony.${state.nextColony}`;
       const next: GameState = {
         ...state,
-        colony: { site: site.id, buildings: [], storage: {}, grants: { ...site.starterGrants }, nextBuilding: 1, drones: [], nextDrone: 1 },
+        colonies: [...state.colonies, { id, site: site.id, buildings: [], storage: {}, grants: { ...site.starterGrants }, nextBuilding: 1, drones: [], nextDrone: 1 }],
+        nextColony: state.nextColony + 1,
         encounter: { ...state.encounter, nextSpawnTick: state.encounter.nextSpawnTick ?? firstPirate },
       };
-      return done(setFlag(next, 'did.claim'), { type: 'Claimed', site: site.id });
+      return done(setFlag(next, 'did.claim'), { type: 'Claimed', site: site.id, colony: id });
     }
 
     case 'Build': {
-      const site = colonyInReach(content, state);
-      const colony = state.colony;
-      if (!colony) return fail('no-colony', 'claim a rock first');
-      if (!site) return fail('out-of-range', 'fly to your rock to build');
+      if (state.colonies.length === 0) return fail('no-colony', 'claim a rock first');
+      const reach = colonyInReach(content, state);
+      if (!reach) return fail('out-of-range', 'fly to your rock to build');
+      const { site, colony } = reach;
       const def = content.buildings.get(command.def);
       if (!def) return fail('unknown-building', `no building ${command.def}`);
       const licence = licenceBlocker(state, def);
@@ -382,24 +405,21 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (blocker === 'insufficient-materials') return fail(blocker, 'the colony storage lacks the materials');
       const id = `building.instance.${colony.nextBuilding}`;
       const grants = cost.free ? addUnits(colony.grants, { [def.id]: 1 }, -1) : colony.grants;
-      const next: GameState = {
-        ...state,
-        credits: state.credits - cost.credits,
-        colony: {
-          ...colony,
-          grants,
-          storage: addUnits(colony.storage, cost.materials, -1),
-          buildings: [...colony.buildings, { id, def: def.id, socket: command.socket, recipe: null, reserved: null, progress: 0 }],
-          nextBuilding: colony.nextBuilding + 1,
-        },
-      };
-      return done(next, { type: 'Built', building: id, def: def.id, socket: command.socket });
+      const next = withColony({ ...state, credits: state.credits - cost.credits }, {
+        ...colony,
+        grants,
+        storage: addUnits(colony.storage, cost.materials, -1),
+        buildings: [...colony.buildings, { id, def: def.id, socket: command.socket, recipe: null, reserved: null, progress: 0, route: null }],
+        nextBuilding: colony.nextBuilding + 1,
+      });
+      return done(next, { type: 'Built', site: colony.site, building: id, def: def.id, socket: command.socket });
     }
 
     case 'SetRecipe': {
-      const colony = state.colony;
-      if (!colony) return fail('no-colony', 'claim a rock first');
-      if (!colonyInReach(content, state)) return fail('out-of-range', 'fly to your rock to give orders');
+      if (state.colonies.length === 0) return fail('no-colony', 'claim a rock first');
+      const reach = colonyInReach(content, state);
+      if (!reach) return fail('out-of-range', 'fly to your rock to give orders');
+      const colony = reach.colony;
       const building = colony.buildings.find((b) => b.id === command.building);
       if (!building) return fail('unknown-building', 'no such building');
       const machine = content.buildings.get(building.def)!.machine;
@@ -415,16 +435,36 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       // Reserved inputs already count against capacity, so there is always room to put them back.
       const storage = building.reserved ? addUnits(colony.storage, building.reserved, 1) : colony.storage;
       const buildings = colony.buildings.map((b) => (b.id === building.id ? { ...b, recipe: command.recipe, reserved: null, progress: 0 } : b));
-      return done({ ...state, colony: { ...colony, storage, buildings } }, { type: 'RecipeSet', building: building.id, recipe: command.recipe });
+      return done(withColony(state, { ...colony, storage, buildings }), { type: 'RecipeSet', site: colony.site, building: building.id, recipe: command.recipe });
+    }
+
+    case 'SetRoute': {
+      if (state.colonies.length === 0) return fail('no-colony', 'claim a rock first');
+      const reach = colonyInReach(content, state);
+      if (!reach) return fail('out-of-range', 'fly to your rock to give orders');
+      const colony = reach.colony;
+      const building = colony.buildings.find((b) => b.id === command.building);
+      if (!building) return fail('unknown-building', 'no such building');
+      if (content.buildings.get(building.def)!.trade === null) return fail('not-a-dock', 'only a trade dock runs routes');
+      const order = command.order;
+      if (order !== null) {
+        const blocked = routeBlocker(content, colony, building, order);
+        if (blocked !== null) return fail('bad-route', blocked);
+      }
+      if (JSON.stringify(order) === JSON.stringify(building.route?.order ?? null)) return done(state);
+      if (building.route !== null && building.route.phase !== 'home') return fail('shuttle-out', 'the shuttle is out on a trip: change its order when it is home');
+      const route = order === null ? null : { order: { kind: order.kind, resource: order.resource, station: order.station, keep: order.keep }, phase: 'home' as const, ticks: 0, cargo: {} };
+      const buildings = colony.buildings.map((b) => (b.id === building.id ? { ...b, route } : b));
+      return done(withColony(state, { ...colony, buildings }), { type: 'RouteSet', site: colony.site, building: building.id, order: route?.order ?? null });
     }
 
     case 'SetFiring': {
       if (command.firing === state.combat.firing) return done(state);
       if (command.firing) {
-        const enemy = state.encounter.enemy;
-        if (!enemy || state.target !== enemy.id) return fail('no-hostile', 'select a hostile ship first');
+        // Any hostile: the lead slot or a wing ship. Every fitted gun then fires at it while in its own range.
+        if (hostileById(state, state.target) === null) return fail('no-hostile', 'select a hostile ship first');
         if (state.dockedAt !== null) return fail('docked', 'undock first');
-        if (shipStats(content, state).weapon === null) return fail('no-weapon', 'fit a weapon at a station workshop first');
+        if (shipStats(content, state).weapons.length === 0) return fail('no-weapon', 'fit a weapon at a station workshop first');
       }
       return done({ ...state, combat: { ...state.combat, firing: command.firing } }, { type: 'FiringChanged', firing: command.firing });
     }
@@ -486,6 +526,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const hull = content.hulls.get(command.hull);
       if (!hull || !station.hangar.includes(hull.id)) return fail('not-sold-here', 'this hangar does not sell that hull');
       if (hull.acquisition.kind !== 'shop') return fail('not-for-sale', hull.acquisition.how);
+      const restrictedHull = restrictedBlocker(content, state, station, hull.id);
+      if (restrictedHull !== null) return fail('restricted', restrictedHull);
       if (state.hangar.length + 1 >= MAX_SHIPS) return fail('hangar-full', `you can own up to ${MAX_SHIPS} ships`);
       const price = priceAt(state, station, hull.price);
       if (price > state.credits) return fail('insufficient-credits', `needs ${price} Cr`);
@@ -624,10 +666,11 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const ship = state.hangar.find((sh) => sh.id === command.ship);
       if (!ship) return fail('unknown-ship', 'only parked ships take jobs');
       const order = command.order;
-      if (!order || (order.kind !== 'mine' && order.kind !== 'haul') || typeof order.resource !== 'string' || (order.kind === 'mine' && typeof order.sector !== 'string')) return fail('bad-order', 'that is not a job');
+      if (!order || (order.kind !== 'mine' && order.kind !== 'haul' && order.kind !== 'trade') || typeof order.resource !== 'string' || (order.kind === 'mine' && typeof order.sector !== 'string') || (order.kind === 'haul' && typeof order.site !== 'string') || (order.kind === 'trade' && typeof order.to !== 'string')) return fail('bad-order', 'that is not a job');
       const blocker = assignBlocker(content, state, ship, order);
       if (blocker !== null) return fail('cannot-assign', blocker);
-      const job = { order, phase: 'outbound' as const, ticks: 0, cargo: {}, recalled: false };
+      // A trade route starts by loading at home; other jobs start by flying out.
+      const job = { order, phase: order.kind === 'trade' ? ('working' as const) : ('outbound' as const), ticks: 0, cargo: {}, recalled: false };
       return done({ ...state, hangar: state.hangar.map((sh) => (sh.id === ship.id ? { ...sh, job } : sh)) }, { type: 'JobAssigned', ship: ship.id, order });
     }
 
@@ -635,8 +678,10 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const ship = state.hangar.find((sh) => sh.id === command.ship);
       if (!ship || ship.job === null) return fail('not-on-a-job', 'that ship is not out on a job');
       if (ship.job.recalled) return done(state);
+      // A trade ship still loading at home stands down at once; one under way sells its load and comes home.
+      if (ship.job.order.kind === 'trade' && ship.job.phase === 'working') return done({ ...state, hangar: state.hangar.map((sh) => (sh.id === ship.id ? { ...sh, job: null } : sh)) }, { type: 'JobRecalled', ship: ship.id }, { type: 'FleetJobEnded', ship: ship.id, reason: 'recalled' });
       // Ships still on the way out turn round at once; others finish the trip and sell what they carry.
-      const job = ship.job.phase === 'outbound' ? { ...ship.job, recalled: true, phase: 'returning' as const } : { ...ship.job, recalled: true };
+      const job = ship.job.phase === 'outbound' && ship.job.order.kind !== 'trade' ? { ...ship.job, recalled: true, phase: 'returning' as const } : { ...ship.job, recalled: true };
       return done({ ...state, hangar: state.hangar.map((sh) => (sh.id === ship.id ? { ...sh, job } : sh)) }, { type: 'JobRecalled', ship: ship.id });
     }
 
@@ -671,24 +716,25 @@ function execute(content: Content, state: GameState, command: Command): Exec {
     }
 
     case 'BuyDrone': {
-      const colony = state.colony;
-      if (!colony) return fail('no-colony', 'claim a rock first');
-      const site = colonyInReach(content, state);
-      if (!site) return fail('out-of-range', 'fly to your rock to buy drones');
+      if (state.colonies.length === 0) return fail('no-colony', 'claim a rock first');
+      const reach = colonyInReach(content, state);
+      if (!reach) return fail('out-of-range', 'fly to your rock to buy drones');
+      const { site, colony } = reach;
       const def = content.drones.get(command.def);
       if (!def) return fail('unknown-drone', `no drone ${command.def}`);
-      const blocker = droneBuyBlocker(content, state, def);
+      const blocker = droneBuyBlocker(content, state, colony, def);
       if (blocker === 'no-bay') return fail(blocker, 'build a drone bay first: every cradle is full');
       if (blocker === 'insufficient-credits') return fail(blocker, `needs ${def.price} Cr`);
       const id = `drone.instance.${colony.nextDrone}`;
       const drone = { id, def: def.id, task: null, phase: 'home' as const, status: 'idle' as const, rock: null, x: site.x, y: site.y, heading: 0, cargo: {}, accumulator: 0 };
-      return done({ ...state, credits: state.credits - def.price, colony: { ...colony, drones: [...colony.drones, drone], nextDrone: colony.nextDrone + 1 } }, { type: 'DroneBought', drone: id, def: def.id, credits: def.price });
+      return done(withColony({ ...state, credits: state.credits - def.price }, { ...colony, drones: [...colony.drones, drone], nextDrone: colony.nextDrone + 1 }), { type: 'DroneBought', site: colony.site, drone: id, def: def.id, credits: def.price });
     }
 
     case 'AssignDrone': {
-      const colony = state.colony;
-      if (!colony) return fail('no-colony', 'claim a rock first');
-      if (!colonyInReach(content, state)) return fail('out-of-range', 'fly to your rock to give orders');
+      if (state.colonies.length === 0) return fail('no-colony', 'claim a rock first');
+      const reach = colonyInReach(content, state);
+      if (!reach) return fail('out-of-range', 'fly to your rock to give orders');
+      const colony = reach.colony;
       const drone = colony.drones.find((d) => d.id === command.drone);
       if (!drone) return fail('unknown-drone', 'no such drone');
       const def = content.drones.get(drone.def)!;
@@ -707,25 +753,26 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       // A drone with cargo aboard brings it home before starting the new job.
       const phase: 'home' | 'inbound' = drone.phase === 'home' ? 'home' : 'inbound';
       const updated = { ...drone, task, phase, status: phase === 'home' ? ('idle' as const) : ('returning' as const), rock: null, accumulator: 0 };
-      return done({ ...state, colony: { ...colony, drones: colony.drones.map((d) => (d.id === drone.id ? updated : d)) } }, { type: 'DroneAssigned', drone: drone.id, task });
+      return done(withColony(state, { ...colony, drones: colony.drones.map((d) => (d.id === drone.id ? updated : d)) }), { type: 'DroneAssigned', site: colony.site, drone: drone.id, task });
     }
 
     case 'Transfer': {
-      const colony = state.colony;
-      if (!colony) return fail('no-colony', 'claim a rock first');
-      if (!colonyInReach(content, state)) return fail('out-of-range', 'fly to your rock to move cargo');
+      if (state.colonies.length === 0) return fail('no-colony', 'claim a rock first');
+      const reach = colonyInReach(content, state);
+      if (!reach) return fail('out-of-range', 'fly to your rock to move cargo');
+      const colony = reach.colony;
       if (!isQuantity(command.units) || command.units === 0) return fail('bad-quantity', 'choose a whole number of units');
       if (!content.resources.has(command.resource)) return fail('unknown-resource', `no resource ${command.resource}`);
       if (command.direction === 'to-colony') {
         if ((state.cargo[command.resource] ?? 0) < command.units) return fail('insufficient-cargo', 'you do not hold that many units');
         if (storageUsed(colony) + command.units > storageCapacity(content, colony)) return fail('storage-full', 'colony storage is full');
-        const next: GameState = { ...state, cargo: addUnits(state.cargo, { [command.resource]: command.units }, -1), colony: { ...colony, storage: addUnits(colony.storage, { [command.resource]: command.units }, 1) } };
-        return done(next, { type: 'Transferred', resource: command.resource, units: command.units, direction: 'to-colony' });
+        const next = withColony({ ...state, cargo: addUnits(state.cargo, { [command.resource]: command.units }, -1) }, { ...colony, storage: addUnits(colony.storage, { [command.resource]: command.units }, 1) });
+        return done(next, { type: 'Transferred', site: colony.site, resource: command.resource, units: command.units, direction: 'to-colony' });
       }
       if ((colony.storage[command.resource] ?? 0) < command.units) return fail('insufficient-storage', 'the colony does not hold that many units');
       if (cargoUsed(state.cargo) + command.units > shipStats(content, state).cargoCapacity) return fail('cargo-full', 'not enough cargo space');
-      const next: GameState = { ...state, cargo: addUnits(state.cargo, { [command.resource]: command.units }, 1), colony: { ...colony, storage: addUnits(colony.storage, { [command.resource]: command.units }, -1) } };
-      return done(next, { type: 'Transferred', resource: command.resource, units: command.units, direction: 'to-ship' });
+      const next = withColony({ ...state, cargo: addUnits(state.cargo, { [command.resource]: command.units }, 1) }, { ...colony, storage: addUnits(colony.storage, { [command.resource]: command.units }, -1) });
+      return done(next, { type: 'Transferred', site: colony.site, resource: command.resource, units: command.units, direction: 'to-ship' });
     }
 
     case 'OpenComms': {

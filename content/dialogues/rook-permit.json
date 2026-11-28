@@ -1,0 +1,19 @@
+{
+  "id": "dialogue.rook.permit",
+  "start": "note",
+  "nodes": {
+    "note": {
+      "speaker": "Director Sable Rook",
+      "text": "Captain, Sable Rook. The Consortium has placed its trade permit on your transponder without expiry, for the captain who made Ore Crown boring, which is the highest compliment in my vocabulary. It opens our restricted list: alloy, the ion cannon, and the Specter, Bastion and Leviathan at the Gate's broker. Larger ships, captain. You will need them. The Reach does not get smaller from here.",
+      "choices": [
+        { "id": "ok", "text": "Thank you, Director.", "next": null, "effects": [] },
+        { "id": "leviathan", "text": "A Leviathan? After all this?", "next": "leviathan", "effects": [] }
+      ]
+    },
+    "leviathan": {
+      "speaker": "Director Sable Rook",
+      "text": "Ours come without rams, and with the buyer's name spelled correctly. Do pay cash.",
+      "choices": [{ "id": "ok", "text": "Noted.", "next": null, "effects": [] }]
+    }
+  }
+}

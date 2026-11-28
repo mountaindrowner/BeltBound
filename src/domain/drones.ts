@@ -1,9 +1,9 @@
 import { SIM_HZ } from './clock.ts';
-import { addUnits, siteOf, storageCapacity, storageUsed, sumUnits } from './colony.ts';
+import { addUnits, siteOf, storageCapacity, storageUsed, sumUnits, withColony } from './colony.ts';
 import type { Content, DroneDef, StationDef } from './content-types.ts';
 import { quoteSell } from './market.ts';
 import { rocksIn, sectorOfSite, withRocks } from './world.ts';
-import { MAX_CREDITS, type AsteroidState, type DroneState, type GameEvent, type GameState } from './state.ts';
+import { MAX_CREDITS, type AsteroidState, type ColonyState, type DroneState, type GameEvent, type GameState } from './state.ts';
 
 /**
  * Drone behaviour: a small state machine per drone (home -> outbound ->
@@ -16,9 +16,10 @@ const UNIT_THRESHOLD = 1000 * SIM_HZ;
 /** A cargo drone waits for at least this share of a full load before flying. */
 const MIN_LOAD_DIVISOR = 3;
 
-export function droneCapacity(content: Content, state: GameState): number {
-  if (state.colony === null) return 0;
-  return state.colony.buildings.reduce((n, b) => n + content.buildings.get(b.def)!.drones, 0);
+/** Cradles at one colony: drones belong to the colony whose bays house them. */
+export function droneCapacity(content: Content, colony: ColonyState | null): number {
+  if (colony === null) return 0;
+  return colony.buildings.reduce((n, b) => n + content.buildings.get(b.def)!.drones, 0);
 }
 
 /** Nearest live rock of a resource to the colony; ties broken by id so the choice is stable. */
@@ -67,8 +68,8 @@ export function minimumLoad(def: DroneDef): number {
 export type DroneBuyBlocker = 'no-bay' | 'insufficient-credits';
 
 /** Why a drone of `def` cannot be bought now (presence aside), or null. Shared by BuyDrone and every preview. */
-export function droneBuyBlocker(content: Content, state: GameState, def: DroneDef): DroneBuyBlocker | null {
-  if (state.colony === null || state.colony.drones.length >= droneCapacity(content, state)) return 'no-bay';
+export function droneBuyBlocker(content: Content, state: GameState, colony: ColonyState | null, def: DroneDef): DroneBuyBlocker | null {
+  if (colony === null || colony.drones.length >= droneCapacity(content, colony)) return 'no-bay';
   if (def.price > state.credits) return 'insufficient-credits';
   return null;
 }
@@ -101,18 +102,28 @@ export function haulerCycleTicks(def: DroneDef, home: { readonly x: number; read
   return 1 + 2 * flightTicks(def, Math.hypot(p.x - home.x, p.y - home.y));
 }
 
+/** Every colony's drones, colony by colony in claim order; each works its own colony's sector. */
 export function stepDrones(content: Content, state: GameState, events: GameEvent[]): GameState {
-  const colony = state.colony;
-  if (colony === null || colony.drones.length === 0) return state;
+  let s = state;
+  for (const colony of state.colonies) if (colony.drones.length > 0) s = stepColonyDrones(content, s, colony.id, events);
+  return s;
+}
+
+function stepColonyDrones(content: Content, state: GameState, colonyId: string, events: GameEvent[]): GameState {
+  const colony = state.colonies.find((c) => c.id === colonyId)!;
   const site = siteOf(content, colony);
   const home = { x: site.x, y: site.y };
   // Drones work in their colony's sector, wherever the player is.
   const where = sectorOfSite(content, colony.site);
   let s = state;
   const rocks = (): readonly AsteroidState[] => rocksIn(content, s, where);
+  const own = (): ColonyState => s.colonies.find((c) => c.id === colonyId)!;
+  const put = (c: ColonyState): void => {
+    s = withColony(s, c);
+  };
 
   for (let i = 0; i < colony.drones.length; i++) {
-    let d = s.colony!.drones[i]!;
+    let d = own().drones[i]!;
     const def = content.drones.get(d.def)!;
     const task = d.task;
 
@@ -120,7 +131,7 @@ export function stepDrones(content: Content, state: GameState, events: GameEvent
       case 'home': {
         // Anything aboard goes into storage first, whatever the task.
         if (sumUnits(d.cargo) > 0) {
-          const c = s.colony!;
+          const c = own();
           const room = storageCapacity(content, c) - storageUsed(c);
           const moved: Record<string, number> = {};
           let left = room;
@@ -130,7 +141,7 @@ export function stepDrones(content: Content, state: GameState, events: GameEvent
             left -= n;
           }
           if (sumUnits(moved) > 0) {
-            s = { ...s, colony: { ...c, storage: addUnits(c.storage, moved, 1) } };
+            put({ ...c, storage: addUnits(c.storage, moved, 1) });
             d = { ...d, cargo: addUnits(d.cargo, moved, -1) };
           }
           if (sumUnits(d.cargo) > 0) {
@@ -148,14 +159,14 @@ export function stepDrones(content: Content, state: GameState, events: GameEvent
           break;
         }
         // Cargo drone: load a worthwhile batch of the chosen goods.
-        const c = s.colony!;
+        const c = own();
         const available = c.storage[task.resource] ?? 0;
         const load = Math.min(def.cargo, available);
         if (load < minimumLoad(def)) {
           d = { ...d, status: 'waiting-goods' };
           break;
         }
-        s = { ...s, colony: { ...c, storage: addUnits(c.storage, { [task.resource]: load }, -1) } };
+        put({ ...c, storage: addUnits(c.storage, { [task.resource]: load }, -1) });
         d = { ...d, cargo: { [task.resource]: load }, phase: 'outbound', status: 'outbound' };
         break;
       }
@@ -199,7 +210,7 @@ export function stepDrones(content: Content, state: GameState, events: GameEvent
           credits += quote.total;
           stock[id] = quote.stockAfter;
           d = { ...d, cargo: addUnits(d.cargo, { [id]: units }, -1) };
-          events.push({ type: 'DroneSold', drone: d.id, resource: id, units, credits: quote.total });
+          events.push({ type: 'DroneSold', site: colony.site, drone: d.id, resource: id, units, credits: quote.total });
         }
         s = { ...s, credits, markets: { ...s.markets, [station.id]: { version: market.version + 1, stock } } };
         d = { ...d, phase: 'inbound', status: 'returning' };
@@ -228,7 +239,7 @@ export function stepDrones(content: Content, state: GameState, events: GameEvent
           const remaining = rock.remaining - units;
           s = withRocks(s, where, rocks().map((a) => (a.id === rock.id ? { ...a, remaining } : a)));
           d = { ...d, cargo: addUnits(d.cargo, { [rock.resource]: units }, 1) };
-          events.push({ type: 'DroneMined', drone: d.id, asteroid: rock.id, resource: rock.resource, units });
+          events.push({ type: 'DroneMined', site: colony.site, drone: d.id, asteroid: rock.id, resource: rock.resource, units });
         }
         d = { ...d, accumulator: acc };
         if (sumUnits(d.cargo) >= def.cargo) d = { ...d, phase: 'inbound', status: 'returning', accumulator: 0 };
@@ -242,8 +253,8 @@ export function stepDrones(content: Content, state: GameState, events: GameEvent
       }
     }
 
-    const c = s.colony!;
-    s = { ...s, colony: { ...c, drones: c.drones.map((x, j) => (j === i ? d : x)) } };
+    const c = own();
+    put({ ...c, drones: c.drones.map((x, j) => (j === i ? d : x)) });
   }
   return s;
 }

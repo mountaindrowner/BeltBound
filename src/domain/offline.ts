@@ -27,17 +27,20 @@ export function applyOffline(content: Content, state: GameState, nowMs: number):
   const appliedMs = Math.max(0, Math.min(OFFLINE_CAP_MS, Number.isFinite(elapsed) ? elapsed : 0));
   // Integer arithmetic: 2 minutes is exactly 3600 ticks, not 3599.99.
   const ticks = Math.floor((appliedMs * SIM_HZ) / 1000);
-  let colony = state.colony;
   let batches = 0;
-  if (colony !== null && ticks > 0) {
+  // Every colony independently, in claim order, in closed-game mode: fuel burners stay dark unless their content allows otherwise.
+  const colonies = state.colonies.map((start) => {
+    let colony = start;
+    if (ticks <= 0) return colony;
     const events: GameEvent[] = [];
     for (let i = 0; i < ticks; i++) {
-      const next = stepColony(content, colony, events);
+      const next = stepColony(content, colony, events, 'offline');
       // A tick that changes nothing is a fixed point: every later tick would be identical.
       if (next === colony) break;
       colony = next;
     }
-    batches = events.filter((e) => e.type === 'BatchFinished').length;
-  }
-  return { state: { ...state, colony, wallClockMs: nowMs }, appliedMs, batches };
+    batches += events.filter((e) => e.type === 'BatchFinished').length;
+    return colony;
+  });
+  return { state: { ...state, colonies, wallClockMs: nowMs }, appliedMs, batches };
 }

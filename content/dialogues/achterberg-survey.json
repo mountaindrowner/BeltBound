@@ -1,0 +1,73 @@
+{
+  "id": "dialogue.achterberg.survey",
+  "start": "meet",
+  "repeat": "again",
+  "entries": [
+    { "flag": "crown.secure", "node": "after" },
+    { "flag": "kepler.kade", "node": "crownbreaker" },
+    { "flag": "crown.deed-won", "node": "deed" },
+    { "flag": "crown.routes", "node": "dispute" },
+    { "flag": "achterberg.met", "node": "again" }
+  ],
+  "nodes": {
+    "meet": {
+      "speaker": "Pell Achterberg",
+      "expression": "eager",
+      "text": "Oh! Hello. Pell Achterberg, Helix survey, second grade. Sorry, I was reading the Crown's north face. Do you know it rings? Ping it with a scanner and the nickel seams answer at three different pitches. Eleven years of dispute and nobody has published that. I am going to publish that.",
+      "choices": [
+        { "id": "rock", "text": "What does your survey say about the Crown?", "next": "rock", "effects": [{ "type": "flag", "key": "achterberg.met" }] },
+        { "id": "job", "text": "You work for Rook?", "next": "job", "effects": [{ "type": "flag", "key": "achterberg.met" }] },
+        { "id": "bye", "text": "Good luck with the paper.", "next": null, "effects": [{ "type": "flag", "key": "achterberg.met" }] }
+      ]
+    },
+    "rock": {
+      "speaker": "Pell Achterberg",
+      "text": "That it is the best nickel body in the Reach, by a lot. The Union's survey says the same thing with worse instruments. The Shoulder, east of the Crown, runs twice the yield of anything at the Gate. I am not supposed to tell people that. It is also printed on the Union's beacon, so I feel all right about it.",
+      "choices": [
+        { "id": "job", "text": "Does Rook know you talk like this?", "next": "job", "effects": [] },
+        { "id": "bye", "text": "Thanks for the tip.", "next": null, "effects": [] }
+      ]
+    },
+    "job": {
+      "speaker": "Pell Achterberg",
+      "text": "Everyone works for Director Rook, eventually. I measure rocks; she measures people. My numbers go up to her office, and what she does with them is above my grade. I just want whoever digs here to dig it properly. Rocks like this only happen once.",
+      "choices": [{ "id": "bye", "text": "Properly. Agreed.", "next": null, "effects": [] }]
+    },
+    "again": {
+      "speaker": "Pell Achterberg",
+      "text": "Back again? I measured the Crown's spin this morning. It is very slightly slower than last year. That is not a metaphor. Probably.",
+      "choices": [
+        { "id": "rock", "text": "Tell me about the nickel again.", "next": "rock", "effects": [] },
+        { "id": "bye", "text": "Keep measuring.", "next": null, "effects": [] }
+      ]
+    },
+    "dispute": {
+      "speaker": "Pell Achterberg",
+      "text": "Are you settling the dispute? Oh, good. If the arbiter has you walking the claim, the stakes answer a deep scan best from close in: the Union beacon is north of the rock, ours is north-east. And the old survey camp to the west has the only real work log anyone ever made here. I've read it. It's beautiful. It's mostly about the ringing.",
+      "choices": [
+        { "id": "nickel", "text": "And if I'm mining it instead?", "next": "nickel", "effects": [] },
+        { "id": "bye", "text": "Thanks, Pell.", "next": null, "effects": [] }
+      ]
+    },
+    "nickel": {
+      "speaker": "Pell Achterberg",
+      "text": "Then the Shoulder, east of the Crown: twice the yield of anything at the Gate. Forty units is a morning's work there. I'm not supposed to tell you that either. It is still printed on the Union's beacon.",
+      "choices": [{ "id": "bye", "text": "A morning's work it is.", "next": null, "effects": [] }]
+    },
+    "deed": {
+      "speaker": "Pell Achterberg",
+      "text": "You have the deed? Then you'll be the one digging. Please start on the north face; the seams there ring at the lowest pitch, which means the richest ore. And please let me keep measuring. I'll stay out of your drones' way. Mostly.",
+      "choices": [{ "id": "bye", "text": "Measure all you like.", "next": null, "effects": [] }]
+    },
+    "crownbreaker": {
+      "speaker": "Pell Achterberg",
+      "text": "That's a Leviathan. HX-L series; I can tell from the drive, because the third harmonic is flat. Somebody rebuilt the reactor without a Helix tuning kit. It's terrible engineering and it is going to keep working, which is the worst kind. Please don't let it ram the Crown. I've only just finished measuring it.",
+      "choices": [{ "id": "bye", "text": "I'll keep it off the Crown.", "next": null, "effects": [] }]
+    },
+    "after": {
+      "speaker": "Pell Achterberg",
+      "text": "It's quiet enough to hear the rock again. Ping it. Go on. Three pitches. I'm calling the paper 'The Crown Rings', and you're in the acknowledgements.",
+      "choices": [{ "id": "bye", "text": "I'm honoured.", "next": null, "effects": [] }]
+    }
+  }
+}

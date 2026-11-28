@@ -20,6 +20,12 @@ export interface AsteroidSpec {
    * as before. With crystals the body shrinks so the prisms stay in the frame.
    */
   readonly crystals?: number | undefined;
+  /**
+   * Long branching ore veins across the rock face (nickel: green garnierite
+   * seams), drawn after the flecks so the texture, not only the colour,
+   * tells the ore apart. 0 = none, the rock exactly as before.
+   */
+  readonly veins?: number | undefined;
 }
 
 function pointInPolygon(px: number, py: number, poly: readonly (readonly [number, number])[]): boolean {
@@ -134,6 +140,7 @@ export function generateAsteroid(spec: AsteroidSpec, palette: Palette): Raster {
     }
   }
 
+  if ((spec.veins ?? 0) > 0) drawVeins(out, rng, spec, c, maxR, inside, palette);
   if (crystals > 0) drawCrystals(out, rng, spec, c, maxR, (n / 2 - 1.5), palette);
 
   // Outline every opaque pixel's silhouette (the rock, and any crystals standing out of it).
@@ -198,5 +205,44 @@ function drawCrystals(out: Raster, rng: SeededRandom, spec: AsteroidSpec, c: num
     }
     // A hard glint just short of the tip.
     out.set(Math.floor(bx + ux * length * 0.86), Math.floor(by + uy * length * 0.86), palette.colour('meridian-pale', 4));
+  }
+}
+
+/**
+ * Ore veins: each a meandering two-tone seam from one side of the face toward
+ * the other, with a short branch. A bright pixel where the seam catches the
+ * light (upper-left of its run), the darker tone elsewhere; never on the
+ * outer rim, so the silhouette stays the rock's.
+ */
+function drawVeins(out: Raster, rng: SeededRandom, spec: AsteroidSpec, c: number, maxR: number, inside: (x: number, y: number) => boolean, palette: Palette): void {
+  const top = palette.rampLength(spec.fleckRamp) - 1;
+  const interior = (x: number, y: number): boolean => inside(x, y) && inside(x - 1, y) && inside(x + 1, y) && inside(x, y - 1) && inside(x, y + 1);
+  const seam = (x0: number, y0: number, angle: number, length: number, branch: boolean): void => {
+    let x = x0;
+    let y = y0;
+    let a = angle;
+    for (let k = 0; k < length; k++) {
+      const px = Math.round(x);
+      const py = Math.round(y);
+      if (interior(px, py)) {
+        // Lit where the seam faces the upper-left light, shaded beyond the centre.
+        const lit = px - c + (py - c) < 0;
+        out.set(px, py, palette.colour(spec.fleckRamp, lit ? Math.max(0, top - 2) : Math.max(0, top - 3)));
+        if (k % 6 === 3 && lit) out.set(px, py, palette.colour(spec.fleckRamp, Math.max(0, top - 1)));
+      }
+      a += (rng.nextFloat() - 0.5) * 0.7;
+      x += Math.cos(a);
+      y += Math.sin(a);
+      if (branch && k === Math.floor(length / 2)) seam(x, y, a + (rng.nextInt(2) === 0 ? 0.9 : -0.9), Math.floor(length / 3), false);
+    }
+  };
+  for (let i = 0; i < (spec.veins ?? 0); i++) {
+    const a = rng.nextFloat() * Math.PI * 2;
+    const r = maxR * (0.35 + rng.nextFloat() * 0.3);
+    const x0 = c + Math.cos(a) * r;
+    const y0 = c + Math.sin(a) * r;
+    // Head back across the face, roughly toward the far side.
+    const heading = a + Math.PI + (rng.nextFloat() - 0.5) * 0.9;
+    seam(x0, y0, heading, Math.max(4, Math.floor(maxR * (0.7 + rng.nextFloat() * 0.6))), true);
   }
 }

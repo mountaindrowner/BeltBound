@@ -5,6 +5,7 @@ import type { AssetRegistry, RegistryBackgroundLayer, RegistryImage, RegistrySpr
 import { generateAsteroid } from './asteroid.ts';
 import { packAtlas } from './atlas.ts';
 import { generateDerelicts, generateDustTile, generateSkyBody, generateStarTile, generateStaticTile } from './background.ts';
+import { generateLanesTile, generateOrbitalWorks } from './orbital-works.ts';
 import { skyWindow, type SkyBodySpec } from '../../../src/render/sky-body.ts';
 import { composeLoadout, loadoutFileSchema, validateLoadout, type CompiledSprite } from './composite.ts';
 import { Palette } from './palette.ts';
@@ -29,6 +30,7 @@ const asteroidFileSchema = z.strictObject({
       craters: z.number().int().min(0).max(24),
       oreFlecks: z.number().int().min(0).max(24),
       crystals: z.number().int().min(0).max(12).optional(),
+      veins: z.number().int().min(0).max(12).optional(),
       ramp: z.string(),
       fleckRamp: z.string(),
     }),
@@ -70,7 +72,8 @@ const backgroundSchema = z.strictObject({
       }),
       z.strictObject({ ...skyCommon, generator: z.literal('sun'), ramp: z.string(), corona: z.number().min(1.2).max(4), spikes: z.number().min(0).max(5), spin: z.number().min(0).max(8) }),
       z.strictObject({ ...layerBase, generator: z.literal('static'), size: z.number().int().min(64).max(1024), ramp: z.string() }),
-      z.strictObject({ ...layerBase, generator: z.literal('derelicts'), kind: z.enum(['arches', 'antennae']), width: z.number().int().min(32).max(512), height: z.number().int().min(16).max(256), ramp: z.string(), screenAnchor }),
+      z.strictObject({ ...layerBase, generator: z.literal('derelicts'), kind: z.enum(['arches', 'antennae', 'skyline', 'arrays']), width: z.number().int().min(32).max(512), height: z.number().int().min(16).max(256), ramp: z.string(), screenAnchor }),
+      z.strictObject({ ...layerBase, generator: z.literal('lanes'), size: z.number().int().min(64).max(1024), ramp: z.string(), accent: z.string(), cover: z.number().min(0.3).max(0.8).default(0.47), wakeTone: z.number().int().min(0).max(3).default(0) }),
     ]),
   ),
 });
@@ -223,7 +226,8 @@ export function buildArt(): ArtBuild {
           layer.generator === 'stars' ? generateStarTile(layer.seed, layer.size, layer.count, layer.bright, palette)
           : layer.generator === 'dust' ? generateDustTile(layer.seed, layer.size, palette, layer.accent, layer.base)
           : layer.generator === 'static' ? generateStaticTile(layer.seed, layer.size, palette, layer.ramp)
-          : layer.generator === 'derelicts' ? generateDerelicts(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.kind)
+          : layer.generator === 'lanes' ? generateLanesTile(layer.seed, layer.size, palette, layer.ramp, layer.accent, layer.cover, layer.wakeTone)
+          : layer.generator === 'derelicts' ? (layer.kind === 'skyline' || layer.kind === 'arrays' ? generateOrbitalWorks(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.kind) : generateDerelicts(layer.seed, layer.width, layer.height, palette, layer.ramp, layer.kind))
           : generateSkyBody(sky!);
         const landmark = sky !== null || layer.generator === 'derelicts';
         const file = `bg/${layer.id.replace(/^bg\./, '').replaceAll('.', '-')}.png`;

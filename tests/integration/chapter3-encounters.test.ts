@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ENEMY_EXTRAS } from '../../src/domain/hostiles.ts';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
 import { selectHangar, selectTarget } from '../../src/application/selectors.ts';
 import { cueForEvent } from '../../src/audio/routing.ts';
@@ -29,7 +30,7 @@ function pilot(c: Content = content): GameState {
 function beaten(def: string, opts: { hullPermille?: number; disabled?: boolean } = {}, base: GameState = pilot()): GameState {
   const d = content.enemies.get(def)!;
   const s = { ...base, ship: { ...base.ship, x: 900, y: 600, vx: 0, vy: 0 } };
-  const enemy: EnemyState = { id: 'enemy.instance.5', def, x: 980, y: 600, heading: 0, hull: Math.floor((d.hull * 1000 * (opts.hullPermille ?? 200)) / 1000), shield: 0, lastHitTick: s.tick, mode: 'attack', cycle: 100, disable: 0, disabledUntilTick: opts.disabled ? s.tick + 600 : 0, phase: 0, regroupUntilTick: 0, encounter: null };
+  const enemy: EnemyState = { id: 'enemy.instance.5', def, x: 980, y: 600, heading: 0, hull: Math.floor((d.hull * 1000 * (opts.hullPermille ?? 200)) / 1000), shield: 0, lastHitTick: s.tick, mode: 'attack', cycle: 100, disable: 0, disabledUntilTick: opts.disabled ? s.tick + 600 : 0, phase: 0, regroupUntilTick: 0, encounter: null, ...ENEMY_EXTRAS };
   return { ...s, target: enemy.id, encounter: { ...s.encounter, enemy, nextEnemy: 6 } };
 }
 
@@ -217,7 +218,7 @@ describe('scripted encounters and the Breaker (masterplan §9 boss roster; 3.3 "
     // Charging: the card names the phase and says what to do.
     const charging = { ...s, encounter: { ...s.encounter, enemy: { ...boss, mode: 'attack' as const, cycle: 0 } } };
     const view = selectTarget(content, charging)!;
-    expect(view.boss).toEqual({ title: "Captain Kade's flagship", phase: 1, phases: 3, phaseName: 'Broadside', warning: 'Broadside charging: it fires in a moment' });
+    expect(view.boss).toEqual({ title: "Captain Kade's flagship", phase: 1, phases: 3, phaseName: 'Broadside', warning: 'Broadside charging: it fires in a moment', note: null });
     expect(view.detail).toMatch(/^Broadside \(1\/3\) · Hull 900\/900 · Shield 160\/160 · CHARGING$/);
     // Fall through the 65% threshold: phase two regroups (no fire, shields full) and is a checkpoint.
     const hurt = { ...s, combat: { ...s.combat, firing: true }, encounter: { ...s.encounter, enemy: { ...boss, mode: 'attack' as const, x: s.ship.x + 100, y: s.ship.y, hull: 585_100, shield: 0 } } };
@@ -284,7 +285,7 @@ describe('scripted encounters and the Breaker (masterplan §9 boss roster; 3.3 "
   it('the boss waits for a raider already in the slot, and ordinary raids hold off inside its radius', () => {
     let s = armedPilot(content, 'jackal');
     s = { ...s, ship: { ...s.ship, x: POST.x - 300 } };
-    const raider: EnemyState = { id: 'enemy.instance.40', def: 'enemy.scavenger.gnat', x: POST.x - 200, y: POST.y + 200, heading: 0, hull: 45_000, shield: 0, lastHitTick: 0, mode: 'attack', cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null };
+    const raider: EnemyState = { id: 'enemy.instance.40', def: 'enemy.scavenger.gnat', x: POST.x - 200, y: POST.y + 200, heading: 0, hull: 45_000, shield: 0, lastHitTick: 0, mode: 'attack', cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null, ...ENEMY_EXTRAS };
     const busy = steps(content, { ...s, encounter: { ...s.encounter, enemy: raider } }, IDLE, 5);
     expect(busy.encounter.enemy?.id).toBe('enemy.instance.40');
     expect(encounterHere(busy)?.id).toBe(POST.id);

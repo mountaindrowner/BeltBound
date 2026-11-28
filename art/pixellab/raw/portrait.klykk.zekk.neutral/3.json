@@ -1,0 +1,64 @@
+{
+  "asset": "portrait.klykk.zekk.neutral",
+  "date": "2026-11-28T15:41:55.913679+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. An original Klykk alien: an insectoid with a smooth rounded head carapace, large faceted compound eyes, short folding mandibles, two long thin antennae, three articulated arms (one may be out of crop). An older, dignified arbiter: pale ash-grey and slate-blue chitin with a faint silver sheen, cool pale violet eyes, three thin gold bands around the base of one antenna. A long formal dark plum robe with a high stiff collar and three rows of small brass counting beads across the chest, one hand holding a slim brass ledger stylus. Calm, solemn, quietly delighted expression of a judge who loves a difficult case. Not an actual insect photograph, not a generic monster. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.",
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "no_background": true,
+    "target_palette": {
+      "max_colors": 32
+    },
+    "style_image": {
+      "image": {
+        "file": "/home/user/BeltBound/.claude/worktrees/agent-af6e64d4ebe54d739/art/pixellab/clean/portrait.klykk.brrk.neutral.png"
+      },
+      "size": {
+        "width": 96,
+        "height": 112
+      },
+      "usage_description": "art style and Klykk species design language only (head shape, mandibles, chitin rendering, pixel density, outline, shading); a different individual with different colours and clothing"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    }
+  },
+  "note": "M5-ART-02 sub-batch 1: portrait base, Brrk's cleaned neutral (M5-ART-01) as style image for Klykk consistency",
+  "candidateIndex": 2,
+  "candidatesInCall": 4,
+  "backgroundJobId": "4f53033c-3a8e-439f-b6f6-818305513ba9",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "responseMeta": {
+    "seed": 2032676878,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "68cc3d32-6c59-48d0-9799-93217b12e12c",
+    "usage_cost_usd": 0.0804803139368693,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-11-28T15:42:02.212755+00:00",
+    "original_image_n_colors": 9687,
+    "quantized_image_n_colors": 122
+  },
+  "balanceBefore": 7407.70000000001,
+  "balanceAfter": 7397.70000000001,
+  "approval": "candidate"
+}

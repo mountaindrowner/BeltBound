@@ -1,0 +1,165 @@
+{
+  "id": "dialogue.banda.crown-watch",
+  "start": "meet",
+  "repeat": "meet-again",
+  "entries": [
+    { "flag": "crown.secure", "node": "after" },
+    { "flag": "crown.beacon-lit", "node": "beacon-on" },
+    { "flag": "kepler.kade", "node": "siege" },
+    { "flag": "supply.delivered", "node": "supplied" },
+    { "flag": "deed.registered", "node": "again" },
+    { "flag": "crown.deed-won", "node": "register" },
+    { "flag": "crown.union-heard", "node": "routes" }
+  ],
+  "nodes": {
+    "meet": {
+      "speaker": "Oriel Banda",
+      "text": "Crown Watch, Union claims office, Oriel Banda speaking, and before you ask: yes, I have been sitting on the same filing for eleven years. Union filing K-114, Ore Crown, entire. Eleven years, two months and a day. The day matters. Helix filed one day before us, and has spent eleven years telling me so.",
+      "choices": [
+        { "id": "claim", "text": "Tell me the Union's claim.", "next": "claim", "effects": [{ "type": "flag", "key": "banda.met" }] },
+        { "id": "watch", "text": "What does Crown Watch do?", "next": "watch", "effects": [{ "type": "flag", "key": "banda.met" }] },
+        { "id": "bye", "text": "Eleven years. I'll let you get back to it.", "next": "bye", "effects": [{ "type": "flag", "key": "banda.met" }] }
+      ]
+    },
+    "meet-again": {
+      "speaker": "Oriel Banda",
+      "text": "Crown Watch again. You still have not heard the Union's claim, which is a pity, because I tell it well. I have had practice.",
+      "choices": [
+        { "id": "claim", "text": "Tell me the Union's claim.", "next": "claim", "effects": [] },
+        { "id": "watch", "text": "What do you buy here?", "next": "watch", "effects": [] },
+        { "id": "bye", "text": "Another time.", "next": null, "effects": [] }
+      ]
+    },
+    "claim": {
+      "speaker": "Oriel Banda",
+      "text": "Under Union charter, a claim belongs to whoever works it. Under Helix charter, to whoever filed first and can afford the lawyers. Nobody has worked it, so the charters cancel out and the rock sits there being rich at us. The Union's position is that the Crown should go to someone who will dig it. Ideally us. Practically, someone flying under our charter.",
+      "choices": [
+        { "id": "settle", "text": "How does a dispute like this end?", "next": "settle", "effects": [{ "type": "flag", "key": "crown.union-heard" }, { "type": "transmission", "dialogue": "dialogue.rook.call" }] },
+        { "id": "me", "text": "Someone like me?", "next": "me", "effects": [{ "type": "flag", "key": "crown.union-heard" }, { "type": "transmission", "dialogue": "dialogue.rook.call" }] }
+      ]
+    },
+    "me": {
+      "speaker": "Oriel Banda",
+      "text": "Someone like you. You opened the lane, you fly a hold the Union would recognise, and you are not Helix. That is three points in your favour and none against, which in this office counts as a landslide.",
+      "choices": [{ "id": "settle", "text": "So how does it end?", "next": "settle", "effects": [] }]
+    },
+    "settle": {
+      "speaker": "Oriel Banda",
+      "text": "Four ways I know. Work it: bring me the first real load off the rock, forty nickel, and the charter logs the work as yours. Pay Helix off: Rook will name a price. Be trusted enough that one side simply signs over. Or let a neutral party walk the claim and rule; the Klykk sent Zekk-of-Nine for exactly that. Every one of them ends in this office, with a stamp. I have had the stamp ready for eleven years.",
+      "choices": [
+        { "id": "bye", "text": "I'll be back with a deed.", "next": null, "effects": [] },
+        { "id": "watch", "text": "What does Crown Watch do meanwhile?", "next": "watch", "effects": [] }
+      ]
+    },
+    "watch": {
+      "speaker": "Oriel Banda",
+      "expression": "worried",
+      "text": "We watch. We buy nickel off independent miners at a fair price, fairer than the Gate, and we sell them plate and fuel so they do not have to fly into Helix space for every bolt. And we keep the filing beacon lit. If it goes dark for a full day, Helix files a lapse. They have the form ready. I have seen it.",
+      "choices": [{ "id": "bye", "text": "Keep the beacon lit.", "next": null, "effects": [] }]
+    },
+    "bye": {
+      "speaker": "Oriel Banda",
+      "text": "Back to it, then. It is a very exciting filing. Some days it gets a new staple.",
+      "choices": [{ "id": "bye", "text": "Enjoy the staple.", "next": null, "effects": [] }]
+    },
+    "routes": {
+      "speaker": "Oriel Banda",
+      "text": "Claims office. Have you come to work, to tell me you have paid Helix, or to be trusted? I accept all three, in triplicate.",
+      "choices": [
+        { "id": "work", "text": "I've brought the first load: 40 nickel.", "next": "work", "effects": [], "requires": [{ "type": "cargo", "resource": "resource.nickel-ore", "units": 40 }, { "type": "standing", "faction": "faction.belt-union", "min": -59, "text": "The Union logs no work from a pilot it has declared hostile" }] },
+        { "id": "trust", "text": "The Union trusts me. Sign the filing over.", "next": "trust", "effects": [], "requires": [{ "type": "standing", "faction": "faction.belt-union", "min": 25, "text": "Needs Trusted standing (25+) with the Belt Union" }] },
+        { "id": "ways", "text": "Remind me of the four ways.", "next": "settle", "effects": [] },
+        { "id": "bye", "text": "Not yet.", "next": null, "effects": [] }
+      ]
+    },
+    "work": {
+      "speaker": "Oriel Banda",
+      "text": "Forty units, weighed, Crown nickel by the colour of it. I am writing the words 'first work, Ore Crown' on a Union form for the first time in eleven years, and my hand is shaking slightly. Sign here, and here, and the work is logged in your name under charter.",
+      "choices": [{ "id": "log", "text": "Log it. (hand over 40 nickel)", "next": "worked", "effects": [{ "type": "takeCargo", "resource": "resource.nickel-ore", "units": 40 }, { "type": "flag", "key": "deed.by-work" }], "requires": [{ "type": "cargo", "resource": "resource.nickel-ore", "units": 40 }, { "type": "standing", "faction": "faction.belt-union", "min": -59, "text": "The Union logs no work from a pilot it has declared hostile" }] }]
+    },
+    "worked": {
+      "speaker": "Oriel Banda",
+      "text": "Logged. Helix's day is older than the Union's, but work is older than both. If the work is all done, the deed is yours to register, and I can do that now.",
+      "choices": [{ "id": "bye", "text": "Let's register it.", "next": null, "effects": [] }]
+    },
+    "trust": {
+      "speaker": "Oriel Banda",
+      "text": "You are trusted here; I have the standing ledger open, and it is not a short entry. By charter, section nine, the Union may sign its filing over to a member in good standing. Nobody has used section nine since it was written. Sign, and Helix's day is the only thing left between you and the deed. Under section nine, a day does not count.",
+      "choices": [{ "id": "sign", "text": "Sign it.", "next": null, "effects": [{ "type": "flag", "key": "deed.by-standing" }], "requires": [{ "type": "standing", "faction": "faction.belt-union", "min": 25, "text": "Needs Trusted standing (25+) with the Belt Union" }] }]
+    },
+    "register": {
+      "speaker": "Oriel Banda",
+      "text": "A settled deed for Ore Crown. I am going to register it, and then I am going to sit very still for a moment. Whoever it came from, this office registers a valid deed. Charter, section one: the oldest rule we have.",
+      "choices": [{ "id": "register", "text": "Register it.", "next": "registered", "effects": [{ "type": "flag", "key": "deed.registered" }] }]
+    },
+    "registered": {
+      "speaker": "Oriel Banda",
+      "text": "Registered. Ore Crown, K-114, holder: you. My staple is retired. The Union pays a settlement fee to whoever ends a dispute, out of eleven years of filing fees from both sides; you will see it in your account. Stake the rock when you are ready. Nobody can stop you now except your licence.",
+      "choices": [{ "id": "bye", "text": "Thank you, Oriel.", "next": null, "effects": [] }]
+    },
+    "again": {
+      "speaker": "Oriel Banda",
+      "text": "Crown Watch. Your deed is on my wall, where I can see it. Selling, buying, or asking about the rock?",
+      "choices": [
+        { "id": "watch", "text": "What do you buy here?", "next": "watch", "effects": [] },
+        { "id": "bye", "text": "Just trading.", "next": null, "effects": [] }
+      ]
+    },
+    "supplied": {
+      "speaker": "Oriel Banda",
+      "text": "A hundred units of alloy and plate on my shelves, counted twice. The miners came in this morning and bought plate without asking me how long the wait was. I had forgotten what that sounds like. Here is the contract fee. And something else.",
+      "choices": [{ "id": "else", "text": "Something else?", "next": "plan", "effects": [{ "type": "flag", "key": "supply.reported" }] }]
+    },
+    "plan": {
+      "speaker": "Oriel Banda",
+      "text": "A shield array plan, from the Union's works, licensed to you: a projector over a claim that takes part of every hit meant for what is under it. You will want it. The Wake has noticed the line. Three of their pickets have sat at the edge of the commons all week, counting what goes past. Turrets too, if you have the alloy. I do not like counting raiders. I prefer staples.",
+      "choices": [{ "id": "bye", "text": "I'll build them.", "next": null, "effects": [] }]
+    },
+    "siege": {
+      "speaker": "Oriel Banda",
+      "text": "That ship on the commons wants a tenth of every ton that leaves the Crown, yours included. The Union has no warships. What we have is the claim beacon on your rock, and every miner in Kepler who will turn out to see whether it holds. If you mean to hold the claim, I will light the beacon and call them in. Kade's crews will come for it.",
+      "choices": [
+        { "id": "hold", "text": "Light the beacon. I'll hold the claim.", "next": "hold-warn", "effects": [] },
+        { "id": "other", "text": "Is there another way?", "next": "other", "effects": [] },
+        { "id": "bye", "text": "Not yet.", "next": null, "effects": [] }
+      ]
+    },
+    "hold-warn": {
+      "speaker": "Oriel Banda",
+      "text": "Then understand what that means. Three waves, coming for the beacon, not for you, unless you give them a reason. Turrets and a shield array on the rock fight with you. If the beacon falls they regroup and come again; you can leave, mend and come back, and they will wait.",
+      "choices": [
+        { "id": "light", "text": "Light it.", "next": "lit", "effects": [] },
+        { "id": "back", "text": "On second thought...", "next": "siege", "effects": [] }
+      ]
+    },
+    "lit": {
+      "speaker": "Oriel Banda",
+      "text": "Beacon lit. The miners' channel just went very quiet, which means everyone is listening. Fly to your claim when you are ready; the raiders come when you get there.",
+      "choices": [{ "id": "go", "text": "Good luck to us both.", "next": null, "effects": [{ "type": "flag", "key": "crown.beacon-lit" }, { "type": "defence", "defence": "defence.kepler.crown-claim", "action": "arm" }] }]
+    },
+    "beacon-on": {
+      "speaker": "Oriel Banda",
+      "text": "The beacon is lit and the miners are listening. Your claim is north-east of here, at the heart of the field. The raiders come when you get there.",
+      "choices": [
+        { "id": "other", "text": "Is there another way?", "next": "other", "effects": [] },
+        { "id": "bye", "text": "On my way.", "next": null, "effects": [] }
+      ]
+    },
+    "other": {
+      "speaker": "Oriel Banda",
+      "text": "Kade says Kepler blamed the Wake for the convoy lost in the Crossing three years ago, and Helix Customs has had a bounty on his crews ever since. If the manifests in those wrecks say otherwise, he will want them read where Helix has to listen. Inspector Varga at Customs can enter them as evidence. She will want to: it is her pending file.",
+      "choices": [
+        { "id": "bye", "text": "I'll find the manifests.", "next": null, "effects": [] },
+        { "id": "hold", "text": "I'd rather hold the claim.", "next": "hold-warn", "effects": [] }
+      ]
+    },
+    "after": {
+      "speaker": "Oriel Banda",
+      "text": "Crown Watch. The commons is empty, the shelves are full and my beacon is just a beacon again. Eleven years I waited for this rock to be boring. It is wonderful.",
+      "choices": [
+        { "id": "watch", "text": "What do you buy here?", "next": "watch", "effects": [] },
+        { "id": "bye", "text": "Enjoy the boredom.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

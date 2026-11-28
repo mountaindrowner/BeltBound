@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { ENEMY_EXTRAS } from '../../src/domain/hostiles.ts';
 import { decodeSave, encodeSave, SAVE_SCHEMA_VERSION } from '../../src/application/save-codec.ts';
 import { seenAgo, selectColony, selectJournal, selectTrade } from '../../src/application/selectors.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
@@ -106,7 +107,7 @@ describe('market memory (masterplan 3.1: learn spreads and cargo limits)', () =>
   it('being towed in counts as a visit, and memory round-trips through a save', () => {
     let s = pilot();
     s = { ...s, sectorId: 'sector.anchor.shale-belt', asteroids: [], ship: { ...s.ship, x: 0, y: 0 }, combat: { ...s.combat, hull: 1, shield: 0 } };
-    s = { ...s, encounter: { ...s.encounter, enemy: { id: 'enemy.instance.9', def: 'enemy.red-wake.skirmisher', x: 60, y: 0, heading: 0, hull: 140_000, shield: 40_000, lastHitTick: 0, mode: 'attack', cycle: 21, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null } } };
+    s = { ...s, encounter: { ...s.encounter, enemy: { id: 'enemy.instance.9', def: 'enemy.red-wake.skirmisher', x: 60, y: 0, heading: 0, hull: 140_000, shield: 40_000, lastHitTick: 0, mode: 'attack', cycle: 21, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null, ...ENEMY_EXTRAS } } };
     for (let i = 0; i < 10 && s.dockedAt === null; i++) s = steps(content, s, IDLE, 1);
     expect(s.dockedAt).toBe(DOCK);
     expect(s.marketMemory[DOCK]).toEqual({ tick: s.tick, stock: s.markets[DOCK]!.stock });
@@ -233,7 +234,7 @@ describe('trade objectives', () => {
   it('content refuses trades without two stations, unknown stations and stations that do not trade the goods', () => {
     expect(() => tradeMissionContent([{ id: 'p', kind: 'trade', resource: PLATES, from: DOCK, to: DOCK, profit: 5, text: 'x' }])).toThrow(/needs two stations/);
     expect(() => tradeMissionContent([{ id: 'p', kind: 'sell', resource: PLATES, units: 5, station: 'station.nowhere', text: 'x' }])).toThrow(/unknown station.nowhere/);
-    expect(() => tradeMissionContent([{ id: 'p', kind: 'buy', resource: 'resource.nickel-ore', units: 5, station: DOCK, text: 'x' }])).toThrow(/does not trade resource.nickel-ore/);
+    expect(() => tradeMissionContent([{ id: 'p', kind: 'buy', resource: 'resource.volatile-ice', units: 5, station: DOCK, text: 'x' }])).toThrow(/does not trade resource.volatile-ice/);
     expect(() => tradeMissionContent([{ id: 'p', kind: 'dock', station: 'station.nowhere', text: 'x' }])).toThrow(/unknown station.nowhere/);
   });
 });
@@ -246,8 +247,8 @@ describe('licences (masterplan 3.3: smelter and chemical licences)', () => {
     let s = pilot();
     s = { ...s, ship: { ...s.ship, x: SITE.x, y: SITE.y + 30 } };
     s = must(content, s, { type: 'Claim', site: SITE.id });
-    for (const def of ['building.power.solar-array', 'building.power.solar-array']) s = must(content, s, { type: 'Build', def, socket: s.colony!.buildings.length });
-    return { ...s, colony: { ...s.colony!, storage: { [PLATES]: 40, 'resource.glass': 12, 'resource.nickel-ore': 6, 'resource.coolant': 4, 'resource.volatile-ice': 4 } } };
+    for (const def of ['building.power.solar-array', 'building.power.solar-array']) s = must(content, s, { type: 'Build', def, socket: s.colonies[0]!.buildings.length });
+    return { ...s, colonies: [{ ...s.colonies[0]!, storage: { [PLATES]: 40, 'resource.glass': 12, 'resource.nickel-ore': 6, 'resource.coolant': 4, 'resource.volatile-ice': 4 } }] };
   }
 
   it('Build refuses a licensed building with the sentence the player sees, and the colony sheet shows why', () => {
@@ -267,13 +268,13 @@ describe('licences (masterplan 3.3: smelter and chemical licences)', () => {
     s = must(content, s, { type: 'Build', def: SMELTER, socket: 2 });
     s = must(content, s, { type: 'Build', def: CHEM, socket: 3 });
     expect(s.credits).toBe(50_000 - 600 - 1600 - 1500);
-    expect(s.colony!.storage).toMatchObject({ [PLATES]: 40 - 16 - 12, 'resource.glass': 2 });
-    const [smelter, plant] = s.colony!.buildings.slice(2);
+    expect(s.colonies[0]!.storage).toMatchObject({ [PLATES]: 40 - 16 - 12, 'resource.glass': 2 });
+    const [smelter, plant] = s.colonies[0]!.buildings.slice(2);
     s = must(content, s, { type: 'SetRecipe', building: smelter!.id, recipe: 'recipe.alloy-plates' });
     s = must(content, s, { type: 'SetRecipe', building: plant!.id, recipe: 'recipe.fuel-cells' });
     s = steps(content, s, IDLE, 25 * 30 + 2);
-    expect(s.colony!.storage['resource.alloy-plates']).toBe(3);
-    expect(s.colony!.storage['resource.fuel-cell']).toBe(4);
+    expect(s.colonies[0]!.storage['resource.alloy-plates']).toBe(3);
+    expect(s.colonies[0]!.storage['resource.fuel-cell']).toBe(4);
     assertInvariants(content, s);
     // A recipe whose licence is not held is listed, locked, with its reason, and SetRecipe refuses it.
     const unlicensed = { ...s, flags: Object.fromEntries(Object.entries(s.flags).filter(([k]) => k !== 'licence.smelter')) as GameState['flags'] };

@@ -1,0 +1,81 @@
+{
+  "asset": "portrait.human.banda.worried",
+  "date": "2026-11-28T15:48:00.897627+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/edit-images-v2",
+  "request": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-af6e64d4ebe54d739/art/pixellab/clean/portrait.human.banda.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-af6e64d4ebe54d739/art/pixellab/clean/portrait.human.banda.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-af6e64d4ebe54d739/art/pixellab/clean/portrait.human.banda.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-af6e64d4ebe54d739/art/pixellab/clean/portrait.human.banda.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      }
+    ],
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "description": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the facial expression to worried and anxious: brows raised and pinched together in the middle, eyes wide with concern above the glasses, mouth slightly open and turned down, no smile. Keep every other pixel the same.",
+    "no_background": true
+  },
+  "note": "M5-ART-02 sub-batch 2: expression edit of art/pixellab/clean/portrait.human.banda.neutral.png (4 copies of the same base for candidate variety)",
+  "candidateIndex": 2,
+  "candidatesInCall": 4,
+  "backgroundJobId": "ab6a822d-8167-4f6a-8d28-0e477ad93754",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "responseMeta": {
+    "seed": 282618330,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "61cde8d5-55ba-4b0a-975b-df52a0017cf8",
+    "usage_cost_usd": 0.08051027234395346,
+    "billing_charged": true,
+    "generation_mode": "edit_images",
+    "quantized_images": [
+      "<image>",
+      "<image>",
+      "<image>",
+      "<image>"
+    ],
+    "generation_started_at": "2026-11-28T15:48:07.373483+00:00",
+    "original_image_n_colors": 10113,
+    "quantized_image_n_colors": 86
+  },
+  "responseNote": "last_response carried the results twice (images and quantized_images); stored from images",
+  "balanceBefore": 7347.70000000001,
+  "balanceAfter": 7337.70000000001,
+  "approval": "candidate"
+}
