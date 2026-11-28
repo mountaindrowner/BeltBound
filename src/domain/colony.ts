@@ -133,3 +133,25 @@ export function buildingCost(def: BuildingDef, colony: ColonyState): { credits: 
   if ((colony.grants[def.id] ?? 0) > 0) return { credits: 0, materials: {}, free: true };
   return { credits: def.cost.credits, materials: def.cost.materials, free: false };
 }
+
+/** Socket indices with nothing built on them, in order. */
+export function freeSockets(site: ClaimSiteDef, colony: ColonyState): number[] {
+  const occupied = new Set(colony.buildings.map((b) => b.socket));
+  return site.sockets.map((_, i) => i).filter((i) => !occupied.has(i));
+}
+
+export type BuildBlocker = 'bad-socket' | 'socket-occupied' | 'insufficient-credits' | 'insufficient-materials';
+
+/**
+ * Why `def` cannot be built on `socket` right now, or null if it can. The
+ * Build command and every build preview (the option list, bottleneck advice)
+ * use this one rule; reach is checked separately by the command.
+ */
+export function buildBlocker(site: ClaimSiteDef, colony: ColonyState, credits: number, def: BuildingDef, socket: number): BuildBlocker | null {
+  if (!Number.isInteger(socket) || socket < 0 || socket >= site.sockets.length) return 'bad-socket';
+  if (colony.buildings.some((b) => b.socket === socket)) return 'socket-occupied';
+  const cost = buildingCost(def, colony);
+  if (cost.credits > credits) return 'insufficient-credits';
+  if (!hasUnits(colony.storage, cost.materials)) return 'insufficient-materials';
+  return null;
+}
