@@ -27,7 +27,7 @@
       ],
       "sample": {
         "file": "ui.select.mp3",
-        "gain": 0.334
+        "gain": 0.226
       }
     },
     {
@@ -49,7 +49,7 @@
       ],
       "sample": {
         "file": "ui.back.mp3",
-        "gain": 0.153
+        "gain": 0.104
       }
     },
     {
@@ -94,7 +94,7 @@
       ],
       "sample": {
         "file": "ui.confirm.mp3",
-        "gain": 0.143
+        "gain": 0.097
       }
     },
     {
@@ -139,7 +139,7 @@
       ],
       "sample": {
         "file": "ui.invalid.mp3",
-        "gain": 0.243
+        "gain": 0.164
       }
     },
     {
@@ -183,7 +183,7 @@
       ],
       "sample": {
         "file": "ui.reward.mp3",
-        "gain": 0.452
+        "gain": 0.305
       }
     },
     {
@@ -226,7 +226,7 @@
       ],
       "sample": {
         "file": "ui.snap.mp3",
-        "gain": 0.968
+        "gain": 0.654
       }
     },
     {
@@ -276,7 +276,7 @@
       ],
       "sample": {
         "file": "ship.dock.mp3",
-        "gain": 0.939
+        "gain": 0.635
       }
     },
     {
@@ -311,7 +311,7 @@
       ],
       "sample": {
         "file": "ship.undock.mp3",
-        "gain": 1.023
+        "gain": 0.691
       }
     },
     {
@@ -353,7 +353,7 @@
       ],
       "sample": {
         "file": "ship.jump.mp3",
-        "gain": 0.978
+        "gain": 0.661
       }
     },
     {
@@ -398,7 +398,7 @@
       ],
       "sample": {
         "file": "ship.lane.mp3",
-        "gain": 0.94
+        "gain": 0.636
       }
     },
     {
@@ -425,7 +425,7 @@
       ],
       "sample": {
         "file": "ship.towed.mp3",
-        "gain": 0.613
+        "gain": 0.415
       }
     },
     {
@@ -446,7 +446,7 @@
       ],
       "sample": {
         "file": "mining.pickup.mp3",
-        "gain": 0.398
+        "gain": 0.269
       }
     },
     {
@@ -490,7 +490,7 @@
       ],
       "sample": {
         "file": "mining.full.mp3",
-        "gain": 0.683
+        "gain": 0.462
       }
     },
     {
@@ -531,7 +531,7 @@
       ],
       "sample": {
         "file": "combat.autocannon.mp3",
-        "gain": 0.242
+        "gain": 0.164
       }
     },
     {
@@ -558,7 +558,7 @@
       ],
       "sample": {
         "file": "combat.pulse-laser.mp3",
-        "gain": 0.331
+        "gain": 0.224
       }
     },
     {
@@ -597,7 +597,7 @@
       ],
       "sample": {
         "file": "combat.ion.mp3",
-        "gain": 0.535
+        "gain": 0.362
       }
     },
     {
@@ -624,7 +624,7 @@
       ],
       "sample": {
         "file": "combat.enemy-fire.mp3",
-        "gain": 0.137
+        "gain": 0.092
       }
     },
     {
@@ -663,7 +663,7 @@
       ],
       "sample": {
         "file": "combat.shield-hit.mp3",
-        "gain": 0.283
+        "gain": 0.191
       }
     },
     {
@@ -704,7 +704,7 @@
       ],
       "sample": {
         "file": "combat.hull-hit.mp3",
-        "gain": 0.346
+        "gain": 0.234
       }
     },
     {
@@ -748,7 +748,7 @@
       ],
       "sample": {
         "file": "combat.alarm.mp3",
-        "gain": 0.623
+        "gain": 0.421
       }
     },
     {
@@ -779,7 +779,7 @@
       ],
       "sample": {
         "file": "combat.disabled.mp3",
-        "gain": 0.446
+        "gain": 0.301
       }
     },
     {
@@ -829,7 +829,7 @@
       ],
       "sample": {
         "file": "combat.explosion.mp3",
-        "gain": 1.052
+        "gain": 0.711
       }
     },
     {
@@ -862,7 +862,7 @@
       ],
       "sample": {
         "file": "combat.boarding.mp3",
-        "gain": 0.26
+        "gain": 0.175
       }
     },
     {
@@ -923,7 +923,7 @@
       ],
       "sample": {
         "file": "combat.captured.mp3",
-        "gain": 1.178
+        "gain": 0.796
       }
     },
     {
@@ -974,7 +974,7 @@
       ],
       "sample": {
         "file": "industry.built.mp3",
-        "gain": 0.686
+        "gain": 0.464
       }
     },
     {
@@ -1010,7 +1010,7 @@
       ],
       "sample": {
         "file": "industry.batch.mp3",
-        "gain": 0.221
+        "gain": 0.149
       }
     },
     {
@@ -1054,7 +1054,7 @@
       ],
       "sample": {
         "file": "industry.drone.mp3",
-        "gain": 0.187
+        "gain": 0.127
       }
     },
     {
@@ -1097,7 +1097,7 @@
       ],
       "sample": {
         "file": "industry.claim.mp3",
-        "gain": 1.727
+        "gain": 1.167
       }
     },
     {
@@ -1129,7 +1129,7 @@
       ],
       "sample": {
         "file": "explore.scan.mp3",
-        "gain": 0.307
+        "gain": 0.208
       }
     },
     {
@@ -1161,7 +1161,7 @@
       ],
       "sample": {
         "file": "explore.discovery.mp3",
-        "gain": 0.311
+        "gain": 0.21
       }
     },
     {
@@ -1194,7 +1194,7 @@
       ],
       "sample": {
         "file": "explore.salvage.mp3",
-        "gain": 0.216
+        "gain": 0.146
       }
     },
     {
@@ -1236,7 +1236,7 @@
       ],
       "sample": {
         "file": "explore.heat.mp3",
-        "gain": 0.348
+        "gain": 0.235
       }
     },
     {
@@ -1270,7 +1270,7 @@
       ],
       "sample": {
         "file": "alien.klykk.mp3",
-        "gain": 0.263
+        "gain": 0.178
       }
     },
     {
@@ -1327,7 +1327,7 @@
       ],
       "sample": {
         "file": "faction.better.mp3",
-        "gain": 0.315
+        "gain": 0.213
       }
     },
     {
@@ -1371,7 +1371,7 @@
       ],
       "sample": {
         "file": "faction.worse.mp3",
-        "gain": 0.226
+        "gain": 0.153
       }
     },
     {
@@ -1415,7 +1415,7 @@
       ],
       "sample": {
         "file": "comms.incoming.mp3",
-        "gain": 0.192
+        "gain": 0.13
       }
     },
     {
@@ -1451,7 +1451,7 @@
       ],
       "sample": {
         "file": "comms.open.mp3",
-        "gain": 0.165
+        "gain": 0.111
       }
     },
     {
@@ -1483,7 +1483,7 @@
       ],
       "sample": {
         "file": "comms.pip.mp3",
-        "gain": 0.148
+        "gain": 0.1
       }
     },
     {
@@ -1516,7 +1516,7 @@
       ],
       "sample": {
         "file": "mission.objective.mp3",
-        "gain": 0.197
+        "gain": 0.133
       }
     },
     {
@@ -1570,7 +1570,7 @@
       ],
       "sample": {
         "file": "mission.complete.mp3",
-        "gain": 0.506
+        "gain": 0.342
       }
     },
     {
@@ -1615,7 +1615,7 @@
       ],
       "sample": {
         "file": "combat.telegraph.mp3",
-        "gain": 0.446
+        "gain": 0.301
       }
     },
     {
@@ -1691,7 +1691,7 @@
       ],
       "sample": {
         "file": "combat.boss-phase.mp3",
-        "gain": 0.641
+        "gain": 0.433
       }
     },
     {
@@ -2034,7 +2034,7 @@
       ],
       "sample": {
         "file": "loop.engine.mp3",
-        "gain": 0.291,
+        "gain": 0.197,
         "loopStart": 0.25,
         "loopEnd": 3.25
       }
@@ -2072,7 +2072,7 @@
       ],
       "sample": {
         "file": "loop.mining.ferrite.mp3",
-        "gain": 0.312,
+        "gain": 0.211,
         "loopStart": 0.25,
         "loopEnd": 2.45
       }
@@ -2105,7 +2105,7 @@
       ],
       "sample": {
         "file": "loop.mining.silicate.mp3",
-        "gain": 0.726,
+        "gain": 0.491,
         "loopStart": 0.25,
         "loopEnd": 2.45
       }
@@ -2138,7 +2138,7 @@
       ],
       "sample": {
         "file": "loop.mining.ice.mp3",
-        "gain": 0.334,
+        "gain": 0.226,
         "loopStart": 0.25,
         "loopEnd": 2.45
       }
@@ -2176,7 +2176,7 @@
       ],
       "sample": {
         "file": "loop.mining.copper.mp3",
-        "gain": 0.613,
+        "gain": 0.415,
         "loopStart": 0.25,
         "loopEnd": 1.55
       }
@@ -2225,7 +2225,7 @@
       ],
       "sample": {
         "file": "loop.mining.nickel.mp3",
-        "gain": 0.296,
+        "gain": 0.095,
         "loopStart": 0.25,
         "loopEnd": 2.45
       }
@@ -2266,7 +2266,7 @@
       ],
       "sample": {
         "file": "loop.vent.mp3",
-        "gain": 0.436,
+        "gain": 0.295,
         "loopStart": 0.25,
         "loopEnd": 3.25
       }
@@ -2289,7 +2289,7 @@
       ],
       "sample": {
         "file": "loop.deep-scan.mp3",
-        "gain": 0.575,
+        "gain": 0.389,
         "loopStart": 0.25,
         "loopEnd": 1.85
       }
@@ -2361,19 +2361,19 @@
       "samples": {
         "calm": {
           "file": "music.anchor-of-home.calm.mp3",
-          "gain": 1.664,
+          "gain": 1.125,
           "loopStart": 0.5,
           "loopEnd": 86.4918
         },
         "tension": {
           "file": "music.anchor-of-home.tension.mp3",
-          "gain": 1.63,
+          "gain": 1.102,
           "loopStart": 0.5,
           "loopEnd": 80.3907
         },
         "combat": {
           "file": "music.anchor-of-home.combat.mp3",
-          "gain": 1.939,
+          "gain": 1.311,
           "loopStart": 0.5,
           "loopEnd": 99.7247
         }
@@ -2446,19 +2446,19 @@
       "samples": {
         "calm": {
           "file": "music.cinderlight.calm.mp3",
-          "gain": 1.578,
+          "gain": 1.067,
           "loopStart": 0.5,
           "loopEnd": 85.5362
         },
         "tension": {
           "file": "music.cinderlight.tension.mp3",
-          "gain": 1.551,
+          "gain": 1.049,
           "loopStart": 0.5,
           "loopEnd": 81.7597
         },
         "combat": {
           "file": "music.cinderlight.combat.mp3",
-          "gain": 1.726,
+          "gain": 1.167,
           "loopStart": 0.5,
           "loopEnd": 75.0064
         }
@@ -2531,19 +2531,19 @@
       "samples": {
         "calm": {
           "file": "music.driftwood-stars.calm.mp3",
-          "gain": 1.639,
+          "gain": 1.108,
           "loopStart": 0.5,
           "loopEnd": 85.5685
         },
         "tension": {
           "file": "music.driftwood-stars.tension.mp3",
-          "gain": 1.62,
+          "gain": 1.096,
           "loopStart": 0.5,
           "loopEnd": 84.0519
         },
         "combat": {
           "file": "music.driftwood-stars.combat.mp3",
-          "gain": 1.904,
+          "gain": 1.287,
           "loopStart": 0.5,
           "loopEnd": 89.323
         }
@@ -2616,19 +2616,19 @@
       "samples": {
         "calm": {
           "file": "music.keplers-ledger.calm.mp3",
-          "gain": 1.585,
+          "gain": 1.072,
           "loopStart": 0.5,
           "loopEnd": 91.957
         },
         "tension": {
           "file": "music.keplers-ledger.tension.mp3",
-          "gain": 1.62,
+          "gain": 1.096,
           "loopStart": 0.5,
           "loopEnd": 73.6466
         },
         "combat": {
           "file": "music.keplers-ledger.combat.mp3",
-          "gain": 1.754,
+          "gain": 1.186,
           "loopStart": 0.5,
           "loopEnd": 68.1666
         }
@@ -2700,13 +2700,13 @@
       "samples": {
         "calm": {
           "file": "music.beltborn-title.calm.mp3",
-          "gain": 1.873,
+          "gain": 1.267,
           "loopStart": 0.5,
           "loopEnd": 83.9104
         },
         "tension": {
           "file": "music.beltborn-title.tension.mp3",
-          "gain": 1.824,
+          "gain": 1.233,
           "loopStart": 0.5,
           "loopEnd": 87.1794
         }
@@ -2780,7 +2780,7 @@
       "samples": {
         "calm": {
           "file": "music.small-kindnesses.calm.mp3",
-          "gain": 1.781,
+          "gain": 1.204,
           "loopStart": 0.5,
           "loopEnd": 110.5063
         }
