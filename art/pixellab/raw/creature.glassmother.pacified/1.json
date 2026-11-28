@@ -1,0 +1,58 @@
+{
+  "asset": "creature.glassmother.pacified",
+  "date": "2026-11-28T23:07:23.933609+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/edit-images-v2",
+  "request": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-aa51c4739a69bbae0/art/pixellab/clean/creature.glassmother.png"
+        },
+        "width": 192,
+        "height": 192
+      }
+    ],
+    "image_size": {
+      "width": 192,
+      "height": 192
+    },
+    "description": "Calm the creature: the glass limbs fold gently inward and rest, the emerald core dims to a soft steady glow, and the bright highlights on the glass facets fade, peaceful and asleep; keep the body, colours, outline, size and position the same.",
+    "no_background": true
+  },
+  "note": "M5-ART-04 sub-batch I1: Glassmother pacified state, edit of the cleaned 192x192 base",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "responseField": "images",
+  "duplicateOf": "quantized_images was byte-identical to images; stored once",
+  "backgroundJobId": "4d80f68c-59a7-4c27-b4cf-04fb202c2337",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "generationsChargedForCall": 10.0,
+  "responseMeta": {
+    "seed": 612417484,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "ad79b9d3-4bde-4aa6-9509-feef8f1dc4f6",
+    "usage_cost_usd": 0.0809285339779324,
+    "billing_charged": true,
+    "generation_mode": "edit_images",
+    "generation_started_at": "2026-11-28T23:06:15.732071+00:00",
+    "original_image_n_colors": 5512,
+    "quantized_image_n_colors": 72
+  },
+  "balanceBefore": 6616.70000000001,
+  "balanceAfter": 6606.70000000001,
+  "batch": "M5-ART-04",
+  "approval": "candidate",
+  "file": "1.png"
+}

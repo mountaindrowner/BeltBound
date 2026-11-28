@@ -1,0 +1,58 @@
+{
+  "asset": "creature.glassmother.telegraph",
+  "date": "2026-11-28T23:05:02.349022+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/edit-images-v2",
+  "request": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-aa51c4739a69bbae0/art/pixellab/clean/creature.glassmother.png"
+        },
+        "width": 192,
+        "height": 192
+      }
+    ],
+    "image_size": {
+      "width": 192,
+      "height": 192
+    },
+    "description": "Charge the creature for an attack: its emerald core blazes bright and swells, bright emerald light runs out along the joints of every glass limb to the claws, and the crystal spines of the crown flare; keep the body, limbs, pose, colours, outline, size and position the same.",
+    "no_background": true
+  },
+  "note": "M5-ART-04 sub-batch I1: Glassmother telegraph state, edit of the cleaned 192x192 base",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "responseField": "images",
+  "duplicateOf": "quantized_images was byte-identical to images; stored once",
+  "backgroundJobId": "5d1ea462-3886-4248-be0f-f5dc53836ee4",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "generationsChargedForCall": 10.0,
+  "responseMeta": {
+    "seed": 1085110559,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "9e4d5925-4807-4fd7-992e-b7bec1090e8e",
+    "usage_cost_usd": 0.08048842141363356,
+    "billing_charged": true,
+    "generation_mode": "edit_images",
+    "generation_started_at": "2026-11-28T23:04:02.139906+00:00",
+    "original_image_n_colors": 7959,
+    "quantized_image_n_colors": 107
+  },
+  "balanceBefore": 6636.70000000001,
+  "balanceAfter": 6626.70000000001,
+  "batch": "M5-ART-04",
+  "approval": "candidate",
+  "file": "1.png"
+}
