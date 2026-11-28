@@ -295,7 +295,7 @@
         { "type": "flag", "key": "unlock.drift" },
         { "type": "transmission", "dialogue": "dialogue.mara.first-shipment" }
       ],
-      "rewardText": "2,500 Cr"
+      "rewardText": "2,500 Cr, and the Drift lane opens"
     }
   ]
 }
