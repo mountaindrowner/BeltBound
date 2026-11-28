@@ -1020,8 +1020,25 @@ try {
     await player.flyTo(rock.x, rock.y, rock.radius + 45);
     await player.tapWorld(rock.x, rock.y);
     await page.locator('#btn-action').tap();
-    await page.waitForFunction(() => Number(document.body.dataset['cargo']) >= 16, undefined, { timeout: 20_000 });
-    await page.locator('#btn-action').tap(); // STOP
+    // The refinery needs sixteen ferrite ore for its twelve plates; leftover silicate in the hold does not count.
+    const ferriteIn = (): Promise<number> => player.state().then((x) => x.cargo['resource.ferrite-ore'] ?? 0);
+    const enoughOrStopped = (): Promise<unknown> =>
+      page.waitForFunction(() => {
+        const st = (window as unknown as { beltbornState: () => { cargo: Record<string, number>; mining: { active: boolean } } }).beltbornState();
+        return (st.cargo['resource.ferrite-ore'] ?? 0) >= 16 || !st.mining.active;
+      }, undefined, { timeout: 40_000 });
+    await enoughOrStopped();
+    if (((await player.state()) as unknown as { mining: { active: boolean } }).mining.active) await page.locator('#btn-action').tap(); // STOP
+    for (let tries = 0; tries < 4 && (await ferriteIn()) < 16; tries++) {
+      const here = await player.state();
+      const next = here.asteroids.filter((a) => a.remaining > 0 && (a as unknown as { resource: string }).resource === 'resource.ferrite-ore').sort((a, b) => Math.hypot(a.x - here.ship.x, a.y - here.ship.y) - Math.hypot(b.x - here.ship.x, b.y - here.ship.y))[0]!;
+      await player.flyTo(next.x, next.y, next.radius + 45);
+      await player.tapWorld(next.x, next.y);
+      await page.locator('#btn-action').tap();
+      await enoughOrStopped();
+      if (((await player.state()) as unknown as { mining: { active: boolean } }).mining.active) await page.locator('#btn-action').tap(); // STOP
+    }
+    check((await ferriteIn()) >= 16, `the hold should carry 16 ferrite ore for the refinery (has ${await ferriteIn()})`);
     await player.flyTo(250, -120, 30);
     await player.tapWorld(330, -215); // the visible lower part of the big rock
     s = await player.state();
@@ -1089,7 +1106,13 @@ try {
       await pg.locator('#btn-resume').tap();
       await pg.waitForSelector('#panel', { state: 'hidden' });
       // The refinery works through the unloaded ore on its own; the job asks for twelve plates made.
-      await pg.waitForFunction(() => (window as unknown as { beltbornState: () => { comms: string[] } }).beltbornState().comms.includes('dialogue.ivo.registered'), undefined, { timeout: 90_000 });
+      try {
+        await pg.waitForFunction(() => (window as unknown as { beltbornState: () => { comms: string[] } }).beltbornState().comms.includes('dialogue.ivo.registered'), undefined, { timeout: 90_000 });
+      } catch (error) {
+        // Say why: what the colony holds and does, and how far game time got.
+        const c = (await pl.state()) as unknown as { tick: number; colony: { storage: Record<string, number>; buildings: { def: string; recipe: string | null; progress: number }[] } | null; missions: { active: Record<string, { stage: number; counts: Record<string, number> }> } };
+        throw new Error(`Ivo's call never came: tick ${c.tick}, storage ${JSON.stringify(c.colony?.storage)}, buildings ${JSON.stringify(c.colony?.buildings)}, missions ${JSON.stringify(c.missions.active)}`, { cause: error });
+      }
       check((await objectiveOf(pg)) === "Hollow-17: Answer Ivo's call (COMMS)", `twelve plates should leave Ivo's call, got "${await objectiveOf(pg)}"`);
       const hollowDone = await watchMission(pg, 'mission.ch1.hollow-17');
       await answerComms(pg, ['thanks'], '51-ivo-registered.png');
