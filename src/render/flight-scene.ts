@@ -21,6 +21,7 @@ import type { FlightInput } from '../domain/flight.ts';
 import type { GameEvent } from '../domain/state.ts';
 import { fittedModuleIds, shipStats } from '../domain/stats.ts';
 import type { AssetRegistry, RegistryBackground, RegistrySprite } from './asset-registry.ts';
+import { edgeMarkerPoint, type Rect } from './edge-markers.ts';
 import { lerp, lerpAngle, quantizeHeading, rotateAnchor } from './pixel-math.ts';
 import { advanceSkyClock, driftOffset, SkyBody, SkyScheduler, type SkyClock, type SkyDrift } from './sky-body.ts';
 
@@ -41,6 +42,8 @@ export interface FlightSceneDeps {
   readonly waypoint: () => { x: number; y: number } | null;
   /** Accessibility: no camera shake or flashes. */
   readonly reducedMotion: () => boolean;
+  /** The HUD's boxes in view pixels, which edge markers keep out from under (M4-12). */
+  readonly hudBoxes: () => readonly Rect[];
 }
 
 /** One piece of an explosion: drifts, spins and fades. Render-only. */
@@ -134,6 +137,8 @@ export class FlightScene extends Phaser.Scene {
   private laneTransit = false;
   /** Frame timing for the performance check (masterplan §14.1): ms per frame for simulation, scene update, Phaser's draw submission and the whole frame interval. Ring of the last 900 frames. */
   readonly timing = { sim: new Float32Array(900), update: new Float32Array(900), render: new Float32Array(900), interval: new Float32Array(900), n: 0 };
+  /** The edge markers drawn on the last frame, in view pixels (read by the QA probe; render-only). */
+  edgeMarks: { x: number; y: number }[] = [];
   private renderStart = 0;
   private lastShieldHit = -100;
   private readonly landmarkSprites = new Map<string, Phaser.GameObjects.Image>();
@@ -1207,12 +1212,17 @@ export class FlightScene extends Phaser.Scene {
     // Edge markers for off-screen places: square = station, diamond = contact, triangle = current target.
     const cam = this.cameras.main;
     const margin = 7;
+    const avoid = this.deps.hudBoxes();
+    this.edgeMarks = [];
     const mark = (wx: number, wy: number, shape: 'square' | 'diamond' | 'triangle' | 'ring' | 'chevron', colour: number): void => {
       const lx = wx - cam.scrollX;
       const ly = wy - cam.scrollY;
-      if (lx >= 0 && ly >= 0 && lx <= cam.width && ly <= cam.height) return;
-      const mx = Math.round(cam.scrollX + Math.max(margin, Math.min(cam.width - margin, lx)));
-      const my = Math.round(cam.scrollY + Math.max(margin + 34, Math.min(cam.height - margin, ly)));
+      // On the edge band, slid out from under the minimap, the buttons and the status boxes.
+      const at = edgeMarkerPoint(lx, ly, cam.width, cam.height, margin, avoid);
+      if (at === null) return;
+      this.edgeMarks.push(at);
+      const mx = Math.round(cam.scrollX + at.x);
+      const my = Math.round(cam.scrollY + at.y);
       g.lineStyle(1, colour, 1).fillStyle(colour, 1);
       if (shape === 'square') g.strokeRect(mx - 3, my - 3, 6, 6);
       else if (shape === 'ring') g.strokeCircle(mx, my, 4);

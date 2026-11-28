@@ -865,6 +865,8 @@ export interface TutorialStepDef {
   readonly id: string;
   /** One short PIP line; `{stick}` names the thumbstick's side. */
   readonly text: string;
+  /** The line while still docked, when the step starts with leaving the station (M5-F1); null: `text` throughout. */
+  readonly dockedText: string | null;
   readonly target: CoachTarget;
   /** The optional "why", collapsed until asked for. */
   readonly detail: string | null;

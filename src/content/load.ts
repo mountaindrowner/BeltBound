@@ -373,7 +373,7 @@ const dialogueSchema = z.strictObject({
 });
 const coachTarget = z.enum(COACH_TARGETS);
 const tutorialSchema = z.strictObject({
-  steps: z.array(z.strictObject({ id: z.enum(['move', 'select', 'mine', 'dock', 'sell', 'fit', 'talk', 'claim', 'build', 'refine', 'free']), text: z.string().min(1).max(140), target: coachTarget.default('none'), detail: z.string().min(1).max(280).nullable().default(null) })).min(1),
+  steps: z.array(z.strictObject({ id: z.enum(['move', 'select', 'mine', 'dock', 'sell', 'fit', 'talk', 'claim', 'build', 'refine', 'free']), text: z.string().min(1).max(140), dockedText: z.string().min(1).max(140).nullable().default(null), target: coachTarget.default('none'), detail: z.string().min(1).max(280).nullable().default(null) })).min(1),
   lessons: z.array(z.strictObject({ id: id('lesson'), trigger: z.enum(LESSON_CONDITIONS), done: z.enum(LESSON_CONDITIONS).nullable(), target: coachTarget, text: z.string().min(1).max(140), detail: z.string().min(1).max(280).nullable().default(null) })).max(64).default([]),
 });
 const portraitFace = z.tuple([z.number().int().min(0).max(95), z.number().int().min(0).max(111)]);
@@ -782,7 +782,7 @@ export function loadContent(raw: RawContent): Content {
   }
   if (tutorialSteps.at(-1)?.id !== 'free') errors.push('tutorial: last step must be "free"');
   // The HUD fills in only `{stick}` (the thumbstick's side, which mirrors); anything else would show raw.
-  for (const step of [...tutorialSteps, ...lessons]) for (const p of `${step.text} ${step.detail ?? ''}`.match(/\{[^}]*\}/g) ?? []) if (p !== '{stick}') errors.push(`tutorial ${step.id}: unknown placeholder ${p}`);
+  for (const step of [...tutorialSteps, ...lessons]) for (const p of `${step.text} ${'dockedText' in step ? (step.dockedText ?? '') : ''} ${step.detail ?? ''}`.match(/\{[^}]*\}/g) ?? []) if (p !== '{stick}') errors.push(`tutorial ${step.id}: unknown placeholder ${p}`);
   if (new Set(lessons.map((l) => l.id)).size !== lessons.length) errors.push('tutorial: duplicate lesson ids');
   // A lesson whose trigger is its own completion could never be seen.
   for (const l of lessons) if (l.done === l.trigger) errors.push(`${l.id}: its trigger and its completion are the same test`);

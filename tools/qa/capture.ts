@@ -19,12 +19,13 @@
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { chromium, type BrowserContext, type CDPSession, type Page } from 'playwright';
+import { chromium, type Browser, type BrowserContext, type CDPSession, type Page } from 'playwright';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { applyCommand, FUEL_CELL, type Command } from '../../src/domain/commands.ts';
 import { quoteSell } from '../../src/domain/market.ts';
 import { gateRoute } from '../../src/domain/world.ts';
+import { stepWorld } from '../../src/domain/world-step.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameState } from '../../src/domain/state.ts';
 
@@ -150,10 +151,17 @@ class Player {
     const id = this.nextId++;
     await this.touch('touchStart', [{ ...STICK, id }]);
     let arrived = false;
-    // Long legs between gates take a while: 20 s plus about three times the straight flight of a Kestrel (110 units/s).
-    const until = Date.now() + 20_000 + Math.hypot(wx - at.ship.x, wy - at.ship.y) * 25;
-    while (Date.now() < until) {
+    // Long legs between gates take a while: 20 s plus about three times the straight flight of a Kestrel (110 units/s),
+    // in game time, so a machine busy with other work (the game running slower than real time) is no failure;
+    // four times that in real time at most.
+    const budget = 20 + Math.hypot(wx - at.ship.x, wy - at.ship.y) * 0.025;
+    const untilTick = at.tick + Math.ceil(budget * 30);
+    const startedAt = Date.now();
+    const until = startedAt + budget * 4000;
+    let last = at;
+    while (Date.now() < until && last.tick < untilTick) {
       const s = (await this.state()) as Probe & { encounter: { enemy: unknown } };
+      last = s;
       if (yieldToEnemy && s.encounter.enemy !== null) {
         await this.touch('touchEnd', []);
         return 'enemy';
@@ -172,7 +180,12 @@ class Player {
     await this.touch('touchEnd', []);
     const caller = arrived ? '' : ((new Error().stack ?? '').split('\n')[2]?.trim() ?? '');
     const stuck = arrived ? null : await this.state();
-    check(arrived, `never arrived near ${wx},${wy}${stuck ? ` (ship at ${Math.round(stuck.ship.x)},${Math.round(stuck.ship.y)}; ${caller})` : ''}`);
+    if (stuck) {
+      // Say how it went: game time against real time, speed, and a picture (artifacts/, not evidence).
+      const shot = join(ROOT, 'artifacts/qa', `stuck-${Date.now()}.png`);
+      await this.page.screenshot({ path: shot }).catch(() => undefined);
+      check(false, `never arrived near ${Math.round(wx)},${Math.round(wy)} (ship at ${Math.round(stuck.ship.x)},${Math.round(stuck.ship.y)}, speed ${Math.round(Math.hypot(stuck.ship.vx, stuck.ship.vy))}, ${stuck.tick - at.tick} ticks in ${Math.round((Date.now() - startedAt) / 1000)} s, panel ${await this.page.evaluate(() => document.body.dataset['panel'])}; ${caller}; ${shot})`);
+    }
     await this.brakeToStop();
     // Fast hulls brake harder than the stopping estimate assumes and can stop short; close the gap from rest.
     const end = await this.state();
@@ -188,27 +201,37 @@ class Player {
     await this.page.waitForFunction(() => {
       const s = (window as unknown as { beltbornState: () => { ship: { vx: number; vy: number } } }).beltbornState();
       return Math.hypot(s.ship.vx, s.ship.vy) === 0;
-    }, undefined, { timeout: 8000 });
+    }, undefined, { timeout: 30_000 });
     await this.touch('touchEnd', []);
   }
 
-  /** Fly a list of waypoints (chosen to keep clear of vents and dense fields), fighting off any raider that turns up on the way. */
-  async travel(points: readonly (readonly [number, number])[], distance = 30): Promise<void> {
+  /**
+   * Fly a list of waypoints (chosen to keep clear of vents and dense fields), fighting off any raider that turns up on the way.
+   * A scripted enemy (a story encounter) is the caller's business: the flight stops and says so.
+   */
+  async travel(points: readonly (readonly [number, number])[], distance = 30): Promise<'arrived' | 'scripted'> {
     for (const [x, y] of points) {
       for (let attempt = 0; attempt < 5; attempt++) {
+        if (await this.scriptedHere()) return 'scripted';
         await this.repel();
         if ((await this.flyTo(x, y, distance, 2, true)) === 'arrived') break;
       }
     }
     await this.repel();
+    return (await this.scriptedHere()) ? 'scripted' : 'arrived';
   }
 
-  /** If a raider is here: make sure it is selected, tap ATTACK, and chase it until it is destroyed or gone. */
+  private async scriptedHere(): Promise<boolean> {
+    const s = (await this.state()) as Probe & { encounter: { enemy: { encounter: string | null } | null } };
+    return s.encounter.enemy !== null && s.encounter.enemy.encounter !== null;
+  }
+
+  /** If a raider is here: make sure it is selected, tap ATTACK, and chase it until it is destroyed or gone. Story encounters are left alone. */
   async repel(): Promise<void> {
     for (let round = 0; round < 4; round++) {
-      const s = (await this.state()) as Probe & { encounter: { enemy: { id: string; x: number; y: number } | null }; combat: { firing: boolean } };
+      const s = (await this.state()) as Probe & { encounter: { enemy: { id: string; x: number; y: number; encounter: string | null } | null }; combat: { firing: boolean } };
       const e = s.encounter.enemy;
-      if (e === null || s.dockedAt !== null) return;
+      if (e === null || s.dockedAt !== null || e.encounter !== null) return;
       if (s.target !== e.id) {
         // It spawns out of sight; close in until it is on screen, then tap it.
         const sid = this.nextId++;
@@ -254,8 +277,10 @@ class Player {
       const s = (await this.state()) as Probe & { encounter: { enemy: unknown } };
       const text = await this.actionText();
       const disabled = await this.page.locator('#btn-action').isDisabled();
-      seen = `target ${s.target}, action "${text}"${disabled ? ' (disabled)' : ''}`;
-      if (s.encounter.enemy === null && s.target === target && text === label) {
+      // A hidden button keeps its last label: only a showing one counts.
+      const shown = await this.page.locator('#btn-action').isVisible();
+      seen = `target ${s.target}, action "${text}"${disabled ? ' (disabled)' : ''}${shown ? '' : ' (hidden)'}`;
+      if (s.encounter.enemy === null && s.target === target && text === label && shown) {
         if (!disabled) {
           await this.page.locator('#btn-action').tap();
           return;
@@ -410,6 +435,20 @@ function preparedInSector(sector: string, x: number, y: number, fuel: number): G
   return { ...s, cargo: fuel > 0 ? { [FUEL_CELL]: fuel } : {}, ship: { ...s.ship, x, y, vx: 0, vy: 0 } };
 }
 
+/** QA_FROM=chapter3 only: chapters 1–2 marked done (flags and missions set, as the chapter 3 tests do), a rack, three fuel cells. */
+function devChapterTwoDone(): GameState {
+  const content = bundledContent();
+  const dock = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
+  let s: GameState = pastChapterOneGates(createNewGame(content));
+  const r = applyCommand(content, s, { type: 'SkipTutorial', id: 'prep.dev0' } as Command);
+  if (!r.ok) throw new Error(r.detail);
+  s = r.value.state;
+  const done = ['mission.ch1.broken-contract', 'mission.ch1.empty-rock', 'mission.ch1.hollow-17', 'mission.ch2.more-hands', 'mission.ch2.ember-run', 'mission.ch2.second-seat'];
+  s = { ...s, credits: 6000, cargo: { [FUEL_CELL]: 3 }, ship: { ...s.ship, x: dock.x, y: dock.y + 95 }, modules: { ...s.modules, 'module-instance.80': 'module.utility.cargo-rack' }, fit: { ...s.fit, 'utility-1': 'module-instance.80' }, fitVersion: s.fitVersion + 1 };
+  s = { ...s, flags: { ...s.flags, 'unlock.drift': true, 'seat.closed': true, 'mara.arrived': true, 'ember.paid': true }, missions: { active: {}, completed: done, pinned: null } };
+  return stepWorld(content, s, { thrust: { x: 0, y: 0 }, brake: true }).state;
+}
+
 /** Free flight at a point in Dock Nine, onboarding done. */
 function preparedOpenSpaceSave(x: number, y: number): GameState {
   const content = bundledContent();
@@ -465,7 +504,7 @@ type Campaign = Probe & {
   resolvedChoices: Record<string, string>;
   sectorId: string;
   combat: { hull: number; shield: number; firing: boolean };
-  encounter: { enemy: { id: string; x: number; y: number } | null; defeated: number };
+  encounter: { enemy: { id: string; x: number; y: number; encounter: string | null } | null; defeated: number; scripted: { id: string; sector: string; x: number; y: number; radius: number }[] };
   hangar: { id: string; hullId: string; station: string; fit: Record<string, string>; job: unknown }[];
   activeShipId: string;
   hullId: string;
@@ -500,11 +539,190 @@ async function watchMission(page: Page, mission: string): Promise<(timeout: numb
   };
 }
 
+/**
+ * Waypoints from the ship to a point in its sector that keep clear of rocks, stations, contacts, solid wrecks and
+ * heat vents, as a pilot reading the screen would: A* over a 40-unit grid, then straightened wherever a line is clear.
+ * Chapter 3's sectors are dense; hand-picked legs there scraped rocks. The last point is the goal itself.
+ */
+function planRoute(state: Campaign, gx: number, gy: number): [number, number][] {
+  const content = bundledContent();
+  const sector = content.sectors.get(state.sectorId)!;
+  const solid = [
+    ...state.asteroids.filter((a) => a.remaining > 0).map((a) => ({ x: a.x, y: a.y, r: a.radius + 26 })),
+    ...sector.stations.map((s) => ({ x: s.x, y: s.y, r: s.collisionRadius + 30 })),
+    ...sector.contacts.map((c) => ({ x: c.x, y: c.y, r: c.collisionRadius + 26 })),
+    ...sector.claimSites.map((c) => ({ x: c.x, y: c.y, r: c.collisionRadius + 30 })),
+    ...sector.landmarks.filter((l) => l.collisionRadius > 0).map((l) => ({ x: l.x, y: l.y, r: l.collisionRadius + 30 })),
+    ...sector.hazards.map((h) => ({ x: h.x, y: h.y, r: h.radius + 90 })),
+  ];
+  const sx = state.ship.x;
+  const sy = state.ship.y;
+  // The start and the goal may sit inside a margin (beside a station, a contact): those obstacles do not count there.
+  const ends = solid.filter((o) => Math.hypot(o.x - sx, o.y - sy) > o.r && Math.hypot(o.x - gx, o.y - gy) > o.r);
+  const lineClear = (ax: number, ay: number, bx: number, by: number): boolean => {
+    const dx = bx - ax;
+    const dy = by - ay;
+    const l2 = dx * dx + dy * dy || 1;
+    return ends.every((o) => {
+      const t = Math.max(0, Math.min(1, ((o.x - ax) * dx + (o.y - ay) * dy) / l2));
+      return Math.hypot(ax + t * dx - o.x, ay + t * dy - o.y) > o.r;
+    });
+  };
+  if (lineClear(sx, sy, gx, gy)) return [[gx, gy]];
+  const step = 40;
+  const w = Math.floor((sector.halfWidth * 2) / step) + 1;
+  const hgt = Math.floor((sector.halfHeight * 2) / step) + 1;
+  const cell = (x: number, y: number): number => Math.round((y + sector.halfHeight) / step) * w + Math.round((x + sector.halfWidth) / step);
+  const at = (c: number): [number, number] => [(c % w) * step - sector.halfWidth, Math.floor(c / w) * step - sector.halfHeight];
+  const blocked = new Uint8Array(w * hgt);
+  for (let c = 0; c < w * hgt; c++) {
+    const [x, y] = at(c);
+    if (Math.abs(x) > sector.halfWidth - 60 || Math.abs(y) > sector.halfHeight - 60 || ends.some((o) => Math.hypot(o.x - x, o.y - y) <= o.r)) blocked[c] = 1;
+  }
+  const start = cell(sx, sy);
+  const goal = cell(gx, gy);
+  blocked[start] = 0;
+  blocked[goal] = 0;
+  const cost = new Float64Array(w * hgt).fill(Infinity);
+  const from = new Int32Array(w * hgt).fill(-1);
+  // A binary heap of [f, cell].
+  const heap: [number, number][] = [];
+  const push = (f: number, c: number): void => {
+    heap.push([f, c]);
+    for (let k = heap.length - 1; k > 0; ) {
+      const p = (k - 1) >> 1;
+      if (heap[p]![0] <= heap[k]![0]) break;
+      [heap[p], heap[k]] = [heap[k]!, heap[p]!];
+      k = p;
+    }
+  };
+  const pop = (): [number, number] => {
+    const top = heap[0]!;
+    const last = heap.pop()!;
+    if (heap.length > 0) {
+      heap[0] = last;
+      for (let k = 0; ; ) {
+        const l = 2 * k + 1;
+        const r = l + 1;
+        let m = k;
+        if (l < heap.length && heap[l]![0] < heap[m]![0]) m = l;
+        if (r < heap.length && heap[r]![0] < heap[m]![0]) m = r;
+        if (m === k) break;
+        [heap[m], heap[k]] = [heap[k]!, heap[m]!];
+        k = m;
+      }
+    }
+    return top;
+  };
+  cost[start] = 0;
+  const [tx, ty] = at(goal);
+  push(0, start);
+  while (heap.length > 0) {
+    const [f, best] = pop();
+    const [ox, oy] = at(best);
+    if (f > cost[best]! + Math.hypot(tx - ox, ty - oy) + 1e-6) continue;
+    if (best === goal) break;
+    const bx = best % w;
+    const by = Math.floor(best / w);
+    for (let ddy = -1; ddy <= 1; ddy++)
+      for (let ddx = -1; ddx <= 1; ddx++) {
+        const nx = bx + ddx;
+        const ny = by + ddy;
+        if ((ddx === 0 && ddy === 0) || nx < 0 || ny < 0 || nx >= w || ny >= hgt) continue;
+        const n = ny * w + nx;
+        if (blocked[n]) continue;
+        const g = cost[best]! + Math.hypot(ddx, ddy) * step;
+        if (g < cost[n]!) {
+          cost[n] = g;
+          from[n] = best;
+          const [qx, qy] = at(n);
+          push(g + Math.hypot(tx - qx, ty - qy), n);
+        }
+      }
+  }
+  if (from[goal] === -1) return [[gx, gy]];
+  const cells: [number, number][] = [];
+  for (let c = goal; c !== start && c !== -1; c = from[c]!) cells.unshift(at(c));
+  cells[cells.length - 1] = [gx, gy];
+  // Straighten: from each point, go to the furthest later point in a clear line.
+  const out: [number, number][] = [];
+  let px = sx;
+  let py = sy;
+  let i = 0;
+  while (i < cells.length) {
+    let j = cells.length - 1;
+    while (j > i && !lineClear(px, py, cells[j]![0], cells[j]![1])) j--;
+    out.push(cells[j]!);
+    [px, py] = cells[j]!;
+    i = j + 1;
+  }
+  return out;
+}
+
+/** One run of damage to the flown ship: what was near when the shield or hull went down (M5-F2). */
+interface Hit {
+  tick: number;
+  until: number;
+  sector: string;
+  x: number;
+  y: number;
+  shield: number;
+  hull: number;
+  enemy: { id: string; def: string; x: number; y: number; encounter: string | null } | null;
+}
+
+/**
+ * Record every drop in the flown ship's shield or hull, frame by frame, in the page (render only reads the probe).
+ * Consecutive frames of one cause merge into one hit; `readHits` says what each was.
+ */
+async function startHitLog(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    type S = { tick: number; sectorId: string; activeShipId: string; dockedAt: string | null; ship: { x: number; y: number }; combat: { shield: number; hull: number }; encounter: { enemy: { id: string; def: string; x: number; y: number; encounter: string | null } | null } };
+    type H = { tick: number; until: number; sector: string; x: number; y: number; shield: number; hull: number; enemy: S['encounter']['enemy'] };
+    const w = { hits: [] as H[] };
+    (window as unknown as { beltbornHits: typeof w }).beltbornHits = w;
+    let last: S | null = null;
+    const frame = (): void => {
+      const s = (window as unknown as { beltbornState: () => S }).beltbornState();
+      if (last !== null && last.sectorId === s.sectorId && last.activeShipId === s.activeShipId && s.tick > last.tick && (s.combat.shield < last.combat.shield || s.combat.hull < last.combat.hull)) {
+        const e = s.encounter.enemy;
+        const enemy = e === null ? null : { id: e.id, def: e.def, x: Math.round(e.x), y: Math.round(e.y), encounter: e.encounter };
+        const prev = w.hits.at(-1);
+        const loss = { shield: Math.max(0, last.combat.shield - s.combat.shield), hull: Math.max(0, last.combat.hull - s.combat.hull) };
+        if (prev && prev.sector === s.sectorId && s.tick - prev.until <= 45 && (prev.enemy?.id ?? null) === (enemy?.id ?? null)) {
+          prev.until = s.tick;
+          prev.shield += loss.shield;
+          prev.hull += loss.hull;
+        } else w.hits.push({ tick: s.tick, until: s.tick, sector: s.sectorId, x: Math.round(s.ship.x), y: Math.round(s.ship.y), ...loss, enemy });
+      }
+      last = s;
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  });
+}
+
+/** The hits recorded since tick `since`, each named by its cause: a heat vent it started in, a hostile ship, or unknown. */
+async function readHits(page: Page, since = 0): Promise<{ hit: Hit; cause: string }[]> {
+  const content = bundledContent();
+  const hits = ((await page.evaluate(() => (window as unknown as { beltbornHits?: { hits: unknown[] } }).beltbornHits?.hits ?? [])) as Hit[]).filter((h) => h.until >= since);
+  return hits.map((hit) => {
+    // The position is the first frame of the run of damage, a step or two past the edge of the heat.
+    const vent = content.sectors.get(hit.sector)!.hazards.find((hz) => Math.hypot(hz.x - hit.x, hz.y - hit.y) <= hz.radius + 12);
+    const cause = vent ? `heat ${vent.id}` : hit.enemy ? `${hit.enemy.def}${hit.enemy.encounter ? ` (${hit.enemy.encounter})` : ''} at ${Math.round(Math.hypot(hit.enemy.x - hit.x, hit.enemy.y - hit.y))} units` : 'unknown';
+    return { hit, cause };
+  });
+}
+
+const hitText = (hits: readonly { hit: Hit; cause: string }[]): string =>
+  hits.length === 0 ? 'none' : hits.map(({ hit, cause }) => `tick ${hit.tick}–${hit.until} at ${hit.x},${hit.y}: −${Math.ceil(hit.shield / 1000)} shield, −${Math.ceil(hit.hull / 1000)} hull (${cause})`).join('; ');
+
 /** Credits paid by station markets between two states: each sale priced exactly as the game quotes it, from the stock it met. */
-function salesBetween(before: Campaign, after: Campaign): number {
+function salesBetween(before: Campaign, after: Campaign, except: string | null = null): number {
   const content = bundledContent();
   let total = 0;
   for (const [station, market] of Object.entries(after.markets)) {
+    if (station === except) continue;
     const def = [...content.sectors.values()].flatMap((s) => s.stations).find((st) => st.id === station)!;
     for (const [resource, stock] of Object.entries(market.stock)) {
       const was = before.markets[station]?.stock[resource] ?? stock;
@@ -651,6 +869,7 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   const PLATES = 'resource.ferrite-plates';
   const state = async (): Promise<Campaign> => (await player.state()) as Campaign;
   const started2 = Date.now();
+  await startHitLog(page);
 
   // ---------- 2.1 More Than One Pair of Hands: the granted bay, two Union drones, one delivery ----------
   await answerComms(page, ['drones', 'ok']);
@@ -735,6 +954,7 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   check(s.flags['tikk.met'] === true && s.flags['ember.distress'] === true, 'meeting Tikk should send the distress tick');
   check((await objectiveOf(page)) === 'The Ember Run: Find the stranded miner by the west vent in the Ember Ring', `HUD: ${await objectiveOf(page)}`);
   await jumpGate(page, player, 'gate.foundry.ember', 'JUMP');
+  const inEmber = (await state()).tick;
   // Keep clear of the west vent: come at Dory from the south-west.
   await player.travel([[-1700, -150], [dory.x - 40, dory.y + 60]], 15);
   check((await objectiveOf(page)) === 'The Ember Run: Talk to Dory Kask: rescue her, or claim her ore', `reaching Dory should leave the talk, HUD: ${await objectiveOf(page)}`);
@@ -777,20 +997,32 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
       await page.waitForSelector('#panel', { state: 'hidden' });
       log.push(`chapter 2.2: used the repair kit before ${objective} (hull ${Math.ceil(here.combat.hull / 1000)})`);
     }
-    // Watch the shield from the frame the ship crosses into the vent: a shield still recharging from an earlier
-    // hit (a raider on the way) climbs during the approach, so the reading before the flight is no baseline.
+    const earlier = await readHits(page, inEmber);
+    if (earlier.length > 0) log.push(`chapter 2.2: damage taken in the Ember Ring before the ${objective}: ${hitText(earlier)}`);
+    // M5-F2: the earlier hit is an ordinary Ember Ring raider met on the way (the sector's raid schedule, not the route).
+    // That is the game working; so every rim starts from the same place, wait at rest until the shield is full again.
+    const shieldWait = Date.now();
+    // The HUD names the shield's capacity; the probe's shield counts thousandths of a point.
+    const shieldMax = Number(/shield \d+\/(\d+)/.exec((await page.locator('#hullbar').textContent()) ?? '')?.[1] ?? NaN) * 1000;
+    const full = await page
+      .waitForFunction((max) => (window as unknown as { beltbornState: () => { combat: { shield: number } } }).beltbornState().combat.shield >= max, shieldMax, { timeout: 30_000 })
+      .then(() => true, () => false);
+    check(full, `the shield should recharge to full (${shieldMax}) before the ${objective}`);
+    if (Date.now() - shieldWait > 500) log.push(`chapter 2.2: waited ${Math.round((Date.now() - shieldWait) / 1000)} s at rest for a full shield before the ${objective}`);
+    // Watch the shield from the frame the ship crosses into the vent (the approach itself is clear of heat).
     const heat = ember.hazards.find((hz) => hz.id === vent)!;
     await page.evaluate(([vx, vy, vr]) => {
       type S = { combat: { shield: number }; ship: { x: number; y: number } };
-      const w = { entry: -1, min: Number.POSITIVE_INFINITY, stop: false };
+      // `entry` is the shield on the last frame outside the heat (the first frame inside has already burned).
+      const w = { entry: -1, outside: -1, min: Number.POSITIVE_INFINITY, stop: false };
       (window as unknown as { beltbornRim: typeof w }).beltbornRim = w;
       const frame = (): void => {
         if (w.stop) return;
         const st = (window as unknown as { beltbornState: () => S }).beltbornState();
         if (Math.hypot(st.ship.x - vx, st.ship.y - vy) <= vr) {
-          if (w.entry < 0) w.entry = st.combat.shield;
+          if (w.entry < 0) w.entry = w.outside >= 0 ? w.outside : st.combat.shield;
           w.min = Math.min(w.min, st.combat.shield);
-        }
+        } else if (w.entry < 0) w.outside = st.combat.shield;
         requestAnimationFrame(frame);
       };
       requestAnimationFrame(frame);
@@ -804,6 +1036,7 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
       return { entry: w.entry, min: w.min };
     });
     check(rim.entry >= 0 && rim.min < rim.entry, `the ${vent} rim should burn while it is charted (shield on entering the heat ${rim.entry} → lowest inside ${rim.min})`);
+    check(rim.entry === shieldMax || !full, `the ship should enter the ${vent} heat on a full shield (${rim.entry} of ${shieldMax}): something hit it on the approach (${hitText(await readHits(page, (await state()).tick - 30 * 30))})`);
     await player.shot(shot);
     await player.travel([approach.at(-1)!], 30);
   }
@@ -897,7 +1130,558 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   const finalJournal = await journalShot(page, player, '68-chapter-two-journal.png', '2.3 Second Seat · done');
   check(finalJournal.includes('2.3 Second Seat · done'), 'the journal should list Second Seat as done');
   log.push(`chapter 2.3: Mara's call; the lane home (one more fuel cell); leased a Burro from Mara for exactly 1,500 Cr; flew it, fitted Mara's spare Mk II laser, back into the Kestrel; hired a captain (${fee} Cr); sent it mining; its first load sold for ${seatSale} Cr and the mission paid exactly 2,500 Cr on top; Mara's report answered`);
+  log.push(`chapter 2 damage log: ${hitText(await readHits(page))}`);
   log.push(`chapter 2 by touch took ${Math.round((Date.now() - started2) / 1000)} s; ${player.raiders} raider(s) driven off on the way`);
+}
+
+// ---------- Chapter 3 helpers: planned flights, docking, talking, the gate route ----------
+
+/** Tap through choices in a conversation that stays open afterwards. */
+async function say(page: Page, choices: readonly string[]): Promise<void> {
+  for (const choice of choices) {
+    await page.waitForSelector(`button[data-choice="${choice}"]`);
+    await page.locator(`button[data-choice="${choice}"]`).tap();
+  }
+}
+
+/** Fly to a point in this sector along a planned route (see planRoute); 'scripted' when a story enemy turns up on the way. */
+async function travelTo(player: Player, x: number, y: number, distance = 30): Promise<'arrived' | 'scripted'> {
+  const route = planRoute((await player.state()) as Campaign, x, y);
+  if (route.length > 1 && (await player.travel(route.slice(0, -1), 45)) === 'scripted') return 'scripted';
+  return player.travel([[x, y]], distance);
+}
+
+/** Jump the named gate of this sector (a planned flight into its ring first) and wait for the next sector. */
+async function jumpVia(page: Page, player: Player, gateId: string): Promise<void> {
+  const from = (await player.state()) as Campaign;
+  const gate = bundledContent().sectors.get(from.sectorId)!.gates.find((g) => g.id === gateId)!;
+  await travelTo(player, gate.x, gate.y, 20);
+  await player.act(gateId, gate.x, gate.y, gate.fuel > 0 ? `JUMP · ${gate.fuel} FUEL` : 'JUMP', [gate.x, gate.y, 15]);
+  await page.waitForFunction((to) => document.body.dataset['sector'] === to, gate.to.sector, { timeout: 8000 });
+}
+
+/** Gate by gate to another sector, by the route the game's own map plans. */
+async function flyToSector(page: Page, player: Player, sector: string): Promise<void> {
+  const content = bundledContent();
+  const from = ((await player.state()) as Campaign).sectorId;
+  for (const gateId of gateRoute(content, from, sector) ?? []) await jumpVia(page, player, gateId);
+  check(((await player.state()) as Campaign).sectorId === sector, `should have reached ${sector}`);
+}
+
+/** Dock at this sector's station by touch and wait for its sheet. */
+async function dockHere(page: Page, player: Player): Promise<void> {
+  const st = bundledContent().sectors.get(((await player.state()) as Campaign).sectorId)!.stations[0]!;
+  await travelTo(player, st.x, st.y + st.collisionRadius + 60, 20);
+  await player.act(st.id, st.x, st.y, 'DOCK', [st.x, st.y, st.dockRadius - 40]);
+  await page.waitForSelector('#tab-trade');
+}
+
+async function undock(page: Page): Promise<void> {
+  await page.locator('#btn-undock').tap();
+  await page.waitForSelector('#panel', { state: 'hidden' });
+}
+
+/** Fly up to a contact in this sector, select it and press TALK; the conversation is left open. */
+async function talkTo(page: Page, player: Player, contactId: string): Promise<void> {
+  const s = (await player.state()) as Campaign;
+  const c = bundledContent().sectors.get(s.sectorId)!.contacts.find((x) => x.id === contactId)!;
+  // Come in from the side the ship is on, inside talking range.
+  const d = Math.hypot(s.ship.x - c.x, s.ship.y - c.y) || 1;
+  const reach = c.talkRadius - 45;
+  await travelTo(player, c.x + ((s.ship.x - c.x) / d) * reach, c.y + ((s.ship.y - c.y) / d) * reach, 12);
+  await player.act(c.id, c.x, c.y, 'TALK', [c.x, c.y, c.talkRadius - 35]);
+  await page.waitForSelector('#panel .speaker');
+}
+
+/** The comms queue's first call is `id`: answer it choice by choice (checking the caller's portrait, if given). */
+async function answerCall(page: Page, player: Player, id: string, choices: readonly string[], portrait?: string, shot?: string): Promise<void> {
+  const s = (await player.state()) as Campaign;
+  check(s.comms[0] === id, `the next call should be ${id}, comms: ${s.comms.join(', ')}`);
+  const lit = await page.locator('#btn-comms').waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false);
+  check(lit, `COMMS should be lit for ${id}`);
+  await page.locator('#btn-comms').tap();
+  await page.waitForSelector(`button[data-choice="${choices[0]}"]`);
+  if (portrait) await portraitShown(page, '#panel .speaker', portrait, 96);
+  if (shot) await player.shot(shot);
+  await answer(page, choices);
+}
+
+/** The button among the three action buttons whose label starts with `label`, if one is showing. */
+async function actionButton(page: Page, label: string): Promise<string | null> {
+  for (const id of ['#btn-action', '#btn-action2', '#btn-action3']) {
+    const b = page.locator(id);
+    if ((await b.isVisible()) && ((await b.textContent()) ?? '').startsWith(label)) return id;
+  }
+  return null;
+}
+
+/** M4-12: no edge marker drawn on the last frames sits under a HUD box. Returns how many markers were checked. */
+async function hudClear(page: Page, label: string): Promise<number> {
+  type R = { left: number; top: number; right: number; bottom: number };
+  // The HUD re-measures its boxes every few frames: give it a moment after anything moved.
+  await page.waitForTimeout(400);
+  const hud = (await page.evaluate(() => (window as unknown as { beltbornHud: () => unknown }).beltbornHud())) as { marks: { x: number; y: number }[]; half: number; boxes: R[] };
+  const under = hud.marks.filter((m) => hud.boxes.some((b) => m.x + hud.half > b.left && m.x - hud.half < b.right && m.y + hud.half > b.top && m.y - hud.half < b.bottom));
+  check(under.length === 0, `${label}: ${under.length} of ${hud.marks.length} edge markers sit under the HUD (${under.map((m) => `${Math.round(m.x)},${Math.round(m.y)}`).join('; ')})`);
+  return hud.marks.length;
+}
+
+/** Pause (the menu saves), wait for that save, and read the newer of the game's two save slots. */
+async function savedText(page: Page, player: Player): Promise<string> {
+  await page.locator('#btn-pause').tap();
+  await page.waitForSelector('#btn-resume');
+  const revision = ((await player.state()) as unknown as { revision: number }).revision;
+  await page.waitForFunction((r) => document.body.dataset['saved'] === String(r), revision, { timeout: 5000 });
+  const slots = (await page.evaluate(
+    () =>
+      new Promise<string[]>((resolve, reject) => {
+        const req = indexedDB.open('beltborn', 1);
+        req.onsuccess = () => {
+          const store = req.result.transaction('saves', 'readonly').objectStore('saves');
+          const a = store.get('save.slot-a');
+          const b = store.get('save.slot-b');
+          b.onsuccess = () => resolve([a.result as string, b.result as string].filter((x) => typeof x === 'string'));
+          b.onerror = () => reject(b.error);
+        };
+        req.onerror = () => reject(req.error);
+      }),
+  )) as string[];
+  const content = bundledContent();
+  const decoded = slots.map((text) => ({ text, r: decodeSave(text, content) })).filter((x) => x.r.ok);
+  decoded.sort((x, y) => (y.r.ok && x.r.ok ? y.r.value.state.revision - x.r.value.state.revision : 0));
+  check(decoded.length > 0, 'the game should have a readable save');
+  return decoded[0]!.text;
+}
+
+/**
+ * Chapter 3, "Beyond the Rim", played by touch on from the end of chapter 2 (same save): 3.1 by the registration
+ * route (a real cross-hub trade read off the Trade tab's remembered prices), 3.2 by the surrender route (TERMS on the
+ * damaged Jackal), 3.3 by the negotiate route (Kade's forty carbon), with a save and reload by touch in the middle.
+ * The other routes are covered by tests/integration/chapter3*.test.ts; the Breaker is engaged and retreated from in
+ * `breakerRetreat`, from the save made here, alongside. Returns the page the campaign ended on.
+ */
+async function chapterThree(context: BrowserContext, page0: Page, player0: Player, browser: Browser): Promise<{ page: Page; errors: string[] }> {
+  const content = bundledContent();
+  const PASSAGE = 'mission.ch3.freeport-passage';
+  const CAPTAIN = 'mission.ch3.no-captain';
+  const ARMADA = 'mission.ch3.broken-armada';
+  const FUEL = 'resource.fuel-cell';
+  const CARBON = 'resource.carbon-ore';
+  const FREEPORT = 'sector.drift.freeport';
+  const freeport = content.sectors.get(FREEPORT)!.stations[0]!;
+  const armada = content.sectors.get('sector.drift.broken-armada')!;
+  const started3 = Date.now();
+  let page = page0;
+  let player = player0;
+  const state = async (): Promise<Campaign> => (await player.state()) as Campaign;
+  const credits = (s: Campaign): string => s.credits.toLocaleString('en-US');
+  const errors: string[] = [];
+
+  // ---------- 3.1 Freeport Passage: Mara's call, the lane to the Drift, Sorrel, papers, a cross-hub trade, the bounty ----------
+  await answerCall(page, player, 'dialogue.mara.drift-lane', ['bring', 'papers', 'which', 'ok'], 'portrait.human.mara.neutral', '92-mara-drift-lane.png');
+  check((await objectiveOf(page)) === 'Freeport Passage: Dock at the Freeport, one lane jump past the Slag Fields (1 fuel cell)', `3.1 HUD: ${await objectiveOf(page)}`);
+  let s = await state();
+  const fuelAtStart = s.cargo[FUEL] ?? 0;
+  check(fuelAtStart >= 2, `chapter 2 should leave fuel for the Drift (has ${fuelAtStart})`);
+  // The way out runs past the Foundry Exchange: docking there puts its prices in the Trade tab's memory.
+  await flyToSector(page, player, 'sector.cinder.foundry-exchange');
+  await dockHere(page, player);
+  check(((await page.locator('#trade-best-run').textContent()) ?? '').length > 0, 'the Trade tab should say what it remembers');
+  await undock(page);
+  await flyToSector(page, player, FREEPORT);
+  s = await state();
+  check((s.cargo[FUEL] ?? 0) === fuelAtStart - 2, `the Cinder lane and the Drift lane should burn exactly two fuel cells (${fuelAtStart} → ${s.cargo[FUEL] ?? 0})`);
+  await player.shot('93-freeport-arrival.png');
+  await hudClear(page, 'arriving in the Freeport');
+  await dockHere(page, player);
+  check((await state()).missions.active[PASSAGE]?.done.includes('dock-freeport') === true, 'docking at the Freeport should tick its objective');
+  check(((await page.locator('#trade-brokerage').textContent()) ?? '') === 'Brokerage 6% on every trade here · Registered with the Compact: 2%', `the Trade tab should name the registration: "${await page.locator('#trade-brokerage').textContent()}"`);
+  await undock(page);
+  check((await objectiveOf(page)) === 'Freeport Passage: Talk to Sorrel Vane, the harbourmaster, outside the dock', `HUD after docking: ${await objectiveOf(page)}`);
+
+  // Sorrel: the rules, the trade, the two ways in; register for 300 Cr.
+  await talkTo(page, player, 'contact.sorrel-vane');
+  await portraitShown(page, '#panel .speaker', 'portrait.nimbri.sorrel.excited', 96);
+  await player.shot('94-sorrel-harbourmaster.png');
+  await say(page, ['rules', 'trade', 'ways', 'register']);
+  await page.waitForSelector('button[data-choice="sign"]');
+  const beforeSign = await state();
+  await answer(page, ['sign', 'bye']);
+  s = await state();
+  check(s.credits - salesBetween(beforeSign, s) === beforeSign.credits - 300 && s.flags['freeport.registered'] === true, `registering should cost exactly 300 Cr (credits ${credits(beforeSign)} → ${credits(s)})`);
+  check((s.reputation['faction.freeport-compact'] ?? 0) === (beforeSign.reputation['faction.freeport-compact'] ?? 0) + 5, 'registering should earn exactly +5 Compact standing');
+  check((await objectiveOf(page)) === 'Freeport Passage: Sell Freeport goods in another hub for 600 Cr profit (0/600 Cr)', `HUD after registering: ${await objectiveOf(page)}`);
+  // Vess Nine has nothing for a registered captain, but she says so herself.
+  await talkTo(page, player, 'contact.vess-nine');
+  await portraitShown(page, '#panel .speaker', 'portrait.varkuun.vess.neutral', 96);
+  check(await page.locator('button[data-choice="kade"]').isVisible(), 'Vess should greet a registered captain (her "papered" line)');
+  await player.shot('95-vess-nine.png');
+  await answer(page, ['bye']);
+
+  // The trade: whatever the Trade tab says is the best run from here, bought by touch and sold by touch where it says.
+  let runs = 0;
+  let firstRun = '';
+  while ((await state()).missions.active[PASSAGE]?.stage === 0 && runs < 3) {
+    runs++;
+    await dockHere(page, player);
+    if (runs === 1) {
+      const sellAll = page.locator('#btn-sell-all');
+      if (!(await sellAll.isDisabled())) {
+        // Leftovers from chapter 2 (plates loaded at the rock) make room for a full hold.
+        await sellAll.tap();
+        await page.waitForFunction(() => (document.getElementById('btn-sell-all') as HTMLButtonElement | null)?.disabled === true, undefined, { timeout: 3000 });
+      }
+    }
+    const best = ((await page.locator('#trade-best-run').textContent()) ?? '').match(/^Best run you know from here: (\d+) (.+?) to (.+?): \+([\d,]+) Cr a hold(?:, plus (\d+) fuel cells?)? \(prices seen (.+)\)\.$/);
+    check(best !== null, `the Trade tab should name a profitable run (got "${await page.locator('#trade-best-run').textContent()}")`);
+    if (best === null) break;
+    const resource = [...content.resources.values()].find((r) => r.name.toLowerCase() === best[2])!.id;
+    const to = [...content.sectors.values()].flatMap((sec) => sec.stations.map((st) => ({ sector: sec.id, st }))).find((x) => x.st.name === best[3])!;
+    const lanes = Number(best[5] ?? 0);
+    const remembered = ((await page.locator(`[data-known="${resource}"]`).textContent()) ?? '').trim();
+    if (runs === 1) {
+      firstRun = best[0]!;
+      await player.shot('96-freeport-trade-tab.png');
+    }
+    // Fuel for the lanes there (bought in fives), then fill the hold.
+    for (let i = 0; i < 2 && ((await state()).cargo[FUEL] ?? 0) < lanes; i++) {
+      const was = await state();
+      const label = (await page.locator(`button[data-buy="${FUEL}"]`).textContent()) ?? '';
+      await page.locator(`button[data-buy="${FUEL}"]`).tap();
+      await page.waitForFunction(([r, n]) => ((window as unknown as { beltbornState: () => { cargo: Record<string, number> } }).beltbornState().cargo[r as string] ?? 0) === n, [FUEL, (was.cargo[FUEL] ?? 0) + 5] as const, { timeout: 3000 });
+      const now = await state();
+      check(now.credits - salesBetween(was, now) === was.credits - Number(label.match(/−([\d,]+)/)?.[1]?.replace(/,/g, '')), `${label} should cost exactly what it says`);
+    }
+    const fill = page.locator(`button[data-fill="${resource}"]`);
+    const fillLabel = (await fill.textContent()) ?? '';
+    const [, units, cost] = fillLabel.match(/^Fill (\d+) · −([\d,]+)$/) ?? [];
+    const beforeBuy = await state();
+    await fill.tap();
+    await page.waitForFunction(([r, n]) => ((window as unknown as { beltbornState: () => { cargo: Record<string, number> } }).beltbornState().cargo[r as string] ?? 0) === n, [resource, (beforeBuy.cargo[resource] ?? 0) + Number(units)] as const, { timeout: 3000 });
+    const bought = await state();
+    const paid = Number((cost ?? '').replace(/,/g, ''));
+    check(paid > 0 && bought.credits - salesBetween(beforeBuy, bought) === beforeBuy.credits - paid, `"${fillLabel}" should cost exactly ${paid} Cr, brokerage included (credits ${credits(beforeBuy)} → ${credits(bought)})`);
+    await undock(page);
+    await flyToSector(page, player, to.sector);
+    await dockHere(page, player);
+    const sell = page.locator(`button[data-sell="${resource}"]`);
+    const sellLabel = (await sell.textContent()) ?? '';
+    const sale = Number(sellLabel.match(/\+([\d,]+)$/)?.[1]?.replace(/,/g, ''));
+    const beforeSale = await state();
+    await sell.tap();
+    await page.waitForFunction((r) => ((window as unknown as { beltbornState: () => { cargo: Record<string, number> } }).beltbornState().cargo[r] ?? 0) === 0, resource, { timeout: 3000 });
+    const sold = await state();
+    check(sold.credits - beforeSale.credits - salesBetween(beforeSale, sold, to.st.id) === sale, `"${sellLabel}" should pay exactly ${sale} Cr (credits ${credits(beforeSale)} → ${credits(sold)})`);
+    log.push(`chapter 3.1: trade run ${runs}: the Freeport's Trade tab said "${best[0]}" (remembered: ${remembered}); filled ${units} for exactly ${paid} Cr at 2% brokerage, sold them at ${to.st.name} for exactly ${sale} Cr (${sale - paid >= 0 ? '+' : ''}${sale - paid} Cr on the hold)`);
+    if (runs === 1) await player.shot('97-trade-sold.png');
+    // Fuel home: buy here if the hold is short of the lanes back.
+    for (let i = 0; i < 2 && ((await state()).cargo[FUEL] ?? 0) < lanes; i++) {
+      const was = await state();
+      const label = (await page.locator(`button[data-buy="${FUEL}"]`).textContent()) ?? '';
+      await page.locator(`button[data-buy="${FUEL}"]`).tap();
+      await page.waitForFunction(([r, n]) => ((window as unknown as { beltbornState: () => { cargo: Record<string, number> } }).beltbornState().cargo[r as string] ?? 0) === n, [FUEL, (was.cargo[FUEL] ?? 0) + 5] as const, { timeout: 3000 });
+      const now = await state();
+      check(now.credits - salesBetween(was, now) === was.credits - Number(label.match(/−([\d,]+)/)?.[1]?.replace(/,/g, '')), `${label} should cost exactly what it says`);
+    }
+    await undock(page);
+    await flyToSector(page, player, FREEPORT);
+  }
+  s = await state();
+  check(s.missions.active[PASSAGE]?.stage === 1 && s.flags['passage.debrief'] === true, `the trade should prove the lane (stage ${s.missions.active[PASSAGE]?.stage}, ${runs} run(s); HUD "${await objectiveOf(page)}")`);
+  await answerCall(page, player, 'dialogue.sorrel.books', ['ok'], 'portrait.nimbri.sorrel.neutral');
+  check((await objectiveOf(page)) === 'Freeport Passage: Collect the passage bounty from Sorrel Vane at the Freeport', `HUD before the bounty: ${await objectiveOf(page)}`);
+  await talkTo(page, player, 'contact.sorrel-vane');
+  await page.waitForSelector('button[data-choice="hold"]');
+  const passageDone = await watchMission(page, PASSAGE);
+  const fuelBefore = (await state()).cargo[FUEL] ?? 0;
+  await answer(page, ['hold', 'four', 'bye']);
+  const passage = await passageDone(5000);
+  check(passage.after.credits === passage.before.credits + 4000 + salesBetween(passage.before, passage.after), `Freeport Passage should pay exactly 4,000 Cr (credits ${credits(passage.before)} → ${credits(passage.after)})`);
+  s = await state();
+  check((s.cargo[FUEL] ?? 0) === fuelBefore + 4 && s.flags['rules.freeport-trade'] === true, `the bounty should put exactly four fuel cells in the hold (${fuelBefore} → ${s.cargo[FUEL] ?? 0}) with the trade rules`);
+  check(s.missions.completed.filter((m) => m === PASSAGE).length === 1 && s.missions.active[CAPTAIN] !== undefined, '3.1 should be done once and 3.2 open');
+  const j31 = await journalShot(page, player, '98-journal-passage-done.png', '3.1 Freeport Passage · done');
+  check(j31.includes('3.1 Freeport Passage · done'), 'the journal should list Freeport Passage as done');
+  log.push(`chapter 3.1: Mara's call; Dock Nine → Shale → Cinder lane → docked at the Foundry Exchange (its prices remembered) → Slag Fields → Drift lane (two fuel cells); docked at the Freeport (6% brokerage, registration named); Sorrel registered us for exactly 300 Cr (+5 Compact, brokerage 2%); Vess greeted a registered captain; ${runs} trade run(s) ("${firstRun}"); Sorrel's books call; the bounty paid exactly 4,000 Cr and four fuel cells, once`);
+
+  // ---------- 3.2 A Ship Without a Captain: Mara's ion cannon, the damaged Jackal, TERMS · 1,500 Cr ----------
+  await answerCall(page, player, 'dialogue.mara.drift-hail', ['ok'], 'portrait.human.mara.neutral');
+  check((await objectiveOf(page)) === 'A Ship Without a Captain: Find Mara Venn at the Freeport, west of the dock', `3.2 HUD: ${await objectiveOf(page)}`);
+  const cannons = Object.values((await state()).modules).filter((m) => m === 'module.weapon.ion-cannon-mk1').length;
+  await talkTo(page, player, 'contact.mara-drift');
+  await portraitShown(page, '#panel .speaker', 'portrait.human.mara.neutral', 96);
+  await player.shot('99-mara-freeport.png');
+  await answer(page, ['ways', 'which', 'terms', 'go', 'bye']);
+  s = await state();
+  check(Object.values(s.modules).filter((m) => m === 'module.weapon.ion-cannon-mk1').length === cannons + 1, "Mara's ion cannon should be in spare storage");
+  check(s.encounter.scripted.some((e) => e.id === 'encounter.marked-jackal'), 'the marked Jackal should be waiting in the Shoal');
+  check((await objectiveOf(page)) === 'A Ship Without a Captain: Board the Jackal, or take its surrender, or tow the Dazzle instead', `HUD after Mara: ${await objectiveOf(page)}`);
+  await dockHere(page, player);
+  await page.locator('#tab-workshop').tap();
+  const ion = page.locator('button[data-module="module.weapon.ion-cannon-mk1"][data-slot="weapon-1"]');
+  check(((await ion.textContent()) ?? '') === 'Fit (owned)', `the loaned ion cannon should be offered as owned, got "${await ion.textContent()}"`);
+  const beforeIon = await state();
+  await ion.tap();
+  await page.waitForFunction(() => {
+    const st = (window as unknown as { beltbornState: () => { fit: Record<string, string>; modules: Record<string, string> } }).beltbornState();
+    return st.modules[st.fit['weapon-1'] ?? ''] === 'module.weapon.ion-cannon-mk1';
+  }, undefined, { timeout: 3000 });
+  check((await state()).credits - salesBetween(beforeIon, await state()) === beforeIon.credits, 'fitting the loaned cannon should cost nothing');
+  await undock(page);
+  await flyToSector(page, player, 'sector.drift.glass-shoal');
+  const post = (await state()).encounter.scripted.find((e) => e.id === 'encounter.marked-jackal')!;
+  check(post !== undefined && post.sector === 'sector.drift.glass-shoal', 'the Jackal waits in the Shoal');
+  const arrived = await travelTo(player, post.x, post.y, 40);
+  check(arrived === 'scripted', 'flying into its patch should bring the marked Jackal out');
+  // Close in until it is on screen, tap it, ATTACK, then hold it at ion range until shields are down and its engines dark.
+  type Jackal = Campaign & { encounter: { enemy: { id: string; x: number; y: number; shield: number; hull: number; disabledUntilTick: number; encounter: string | null } | null } };
+  let beaten: Jackal | null = null;
+  const sid = 870;
+  for (let round = 0; round < 3 && beaten === null; round++) {
+    const until = Date.now() + 20_000;
+    for (;;) {
+      const t = (await player.state()) as Jackal;
+      const e = t.encounter.enemy;
+      if (e === null || Date.now() > until) break;
+      const d = Math.hypot(e.x - t.ship.x, e.y - t.ship.y) || 1;
+      if (d < 140) break;
+      await player.touchStick((e.x - t.ship.x) / d, (e.y - t.ship.y) / d, 42, sid);
+      await page.waitForTimeout(60);
+    }
+    await player.releaseStick();
+    const t = (await player.state()) as Jackal;
+    if (t.encounter.enemy === null) break;
+    if (t.target !== t.encounter.enemy.id) await player.tapWorld(t.encounter.enemy.x, t.encounter.enemy.y);
+    if ((await player.actionText()) === 'ATTACK') await page.locator('#btn-action').tap();
+    const until2 = Date.now() + 60_000;
+    while (Date.now() < until2) {
+      const u = (await player.state()) as Jackal;
+      const e = u.encounter.enemy;
+      if (e === null) break;
+      if (e.shield === 0 && e.disabledUntilTick > u.tick) {
+        beaten = u;
+        break;
+      }
+      const dx = e.x - u.ship.x;
+      const dy = e.y - u.ship.y;
+      const d = Math.hypot(dx, dy) || 1;
+      await player.touchStick(dx / d, dy / d, d > 120 ? 42 : 0, sid);
+      await page.waitForTimeout(60);
+    }
+    await player.releaseStick();
+  }
+  check(beaten !== null, 'the ion cannon should beat the marked Jackal (shields down, engines out)');
+  // Hold fire now: the crew is offered terms, not a funeral.
+  if ((await player.actionText()) === 'CEASE FIRE') await page.locator('#btn-action').tap();
+  const termsId = await actionButton(page, 'TERMS');
+  check(termsId !== null && ((await page.locator(termsId).textContent()) ?? '') === 'TERMS · 1,500 Cr' && !(await page.locator(termsId).isDisabled()), `a beaten Jackal should offer TERMS · 1,500 Cr (got ${termsId ? await page.locator(termsId).textContent() : 'none'})`);
+  await page.waitForTimeout(250);
+  await player.shot('100-jackal-terms.png');
+  const captainDone = await watchMission(page, CAPTAIN);
+  const beforeTerms = await state();
+  if (termsId) await page.locator(termsId).tap();
+  const captain = await captainDone(5000).catch(() => null);
+  check(captain !== null, '3.2 should complete on the surrender');
+  if (captain) check(captain.after.credits === captain.before.credits - 1500 + 3000 + salesBetween(captain.before, captain.after), `TERMS should cost exactly 1,500 Cr and the mission pay exactly 3,000 Cr (credits ${credits(captain.before)} → ${credits(captain.after)})`);
+  s = await state();
+  check(s.hangar.filter((h) => h.hullId === 'hull.ragline.jackal' && h.station === freeport.id).length === 1, 'the surrendered Jackal should be parked at the Freeport');
+  check(s.flags['jackal.terms'] === true && s.flags['did.first-surrender'] === true && s.encounter.scripted.length === 0, 'the surrender route should be recorded and the Jackal gone from the Shoal');
+  check((s.reputation['faction.red-wake'] ?? 0) === (beforeTerms.reputation['faction.red-wake'] ?? 0) - 4, `terms should cost exactly 4 Red Wake standing (${beforeTerms.reputation['faction.red-wake'] ?? 0} → ${s.reputation['faction.red-wake'] ?? 0})`);
+  check(Object.values(s.modules).filter((m) => m === 'module.utility.boarding-pod').length === Object.values(beforeTerms.modules).filter((m) => m === 'module.utility.boarding-pod').length + 1, "Mara's boarding pod should be in the locker");
+  check(s.missions.completed.filter((m) => m === CAPTAIN).length === 1 && s.missions.active[ARMADA] !== undefined, '3.2 should be done once and 3.3 open');
+  await page.waitForTimeout(400);
+  await player.shot('101-jackal-surrendered.png');
+  await answerCall(page, player, 'dialogue.mara.prize', ['cannon', 'next', 'ok'], 'portrait.human.mara.neutral');
+  await answerCall(page, player, 'dialogue.kade.first-call', ['back', 'ok'], 'portrait.human.kade.neutral', '102-kade-first-call.png');
+  s = await state();
+  check(s.resolvedChoices['dialogue.kade.first-call/call-terms'] === 'back', `Kade's first call should know the crew took terms (${JSON.stringify(s.resolvedChoices['dialogue.kade.first-call/call-terms'])})`);
+  log.push(`chapter 3.2: Mara's hail; met her west of the Freeport dock for her ion cannon (fitted, owned, free); into the Glass Shoal, the marked Jackal came out; the ion cannon stripped its shields and put its engines out; TERMS · 1,500 Cr: the crew walked, the Jackal parked at the Freeport, the mission paid exactly 3,000 Cr and a boarding pod; −4 Red Wake; Mara's report and Kade's first call (he knew about the terms)`);
+
+  // ---------- 3.3 Broken Armada: three seals, a save and reload, Kade's share in carbon, the handshake, filing ----------
+  await answerCall(page, player, 'dialogue.sorrel.credentials', ['how', 'ok'], 'portrait.nimbri.sorrel.neutral');
+  await flyToSector(page, player, armada.id);
+  for (const id of ['landmark.long-division', 'landmark.quiet-arithmetic', 'landmark.bountiful-remainder']) {
+    const l = armada.landmarks.find((x) => x.id === id)!;
+    const here = await state();
+    const d = Math.hypot(here.ship.x - l.x, here.ship.y - l.y) || 1;
+    const reach = l.collisionRadius + 45;
+    await travelTo(player, l.x + ((here.ship.x - l.x) / d) * reach, l.y + ((here.ship.y - l.y) / d) * reach, 12);
+    await player.act(l.id, l.x, l.y, 'SALVAGE', [l.x, l.y, l.collisionRadius + 40]);
+    const got = await page.waitForFunction((x) => (window as unknown as { beltbornState: () => { flags: Record<string, true> } }).beltbornState().flags[`salvaged.${x}`] === true, l.id, { timeout: 5000 }).then(() => true, () => false);
+    check(got, `${l.name} should be salvaged for its seal`);
+  }
+  s = await state();
+  check(s.missions.active[ARMADA]?.stage === 1 && (s.cargo[CARBON] ?? 0) === 40, `three seals should leave Kade's share, with 40 carbon from the ark (stage ${s.missions.active[ARMADA]?.stage}, carbon ${s.cargo[CARBON] ?? 0})`);
+  await answerCall(page, player, 'dialogue.kade.share-call', ['ok'], 'portrait.human.kade.neutral');
+  check((await objectiveOf(page)) === "Broken Armada: Fight Kade's Breaker, or pay Kade's share, or slip past on the scan route", `HUD with the seals: ${await objectiveOf(page)}`);
+  await player.shot('103-seals-aboard.png');
+
+  // Save and reload by touch in the middle of the chapter: the menu saves, the page goes, the game comes back the same.
+  const seals = await savedText(page, player);
+  // The Breaker is engaged and retreated from on its own page, from this save, while the negotiation goes on here.
+  const breaker = breakerRetreat(browser, seals).catch((error: unknown) => {
+    failures.push(`Breaker: ${String(error)}`);
+  });
+  const before = await state();
+  await page.close();
+  const again = await open(context, '?e2e=1');
+  page = again.page;
+  player = again.player;
+  const after = await state();
+  // The Burro's mining job and the colony's drones run on while the page is gone (offline credit): their sales are allowed for.
+  check(after.credits - salesBetween(before, after) === before.credits, `mid-chapter reload changed credits (${credits(before)} → ${credits(after)})`);
+  for (const key of ['cargo', 'missions', 'comms', 'flags', 'fit', 'modules', 'sectorId', 'resolvedChoices', 'reputation'] as const) check(JSON.stringify(after[key]) === JSON.stringify(before[key]), `mid-chapter reload changed ${key}`);
+  check(JSON.stringify(after.hangar.map((h) => [h.id, h.hullId])) === JSON.stringify(before.hangar.map((h) => [h.id, h.hullId])), 'mid-chapter reload changed the hangar');
+  check((await objectiveOf(page)) === "Broken Armada: Fight Kade's Breaker, or pay Kade's share, or slip past on the scan route", `HUD after the reload: ${await objectiveOf(page)}`);
+  await startHitLog(page);
+
+  await talkTo(page, player, 'contact.captain-kade');
+  await portraitShown(page, '#panel .speaker', 'portrait.human.kade.stern', 96);
+  await say(page, ['terms']);
+  await page.waitForSelector('button[data-choice="carbon"]');
+  check(await page.locator('button[data-choice="nopapers"]').isDisabled(), 'a registered pilot should get no quiet price from Kade');
+  await player.shot('104-kade-terms.png');
+  const beforeShare = await state();
+  await say(page, ['carbon', 'hand']);
+  await portraitShown(page, '#panel .speaker', 'portrait.human.kade.pleased', 96);
+  await answer(page, ['bye']);
+  s = await state();
+  check((s.cargo[CARBON] ?? 0) === 0 && s.flags['kade.paid'] === true && s.missions.active[ARMADA]?.stage === 2, `Kade's share should take exactly the 40 carbon (carbon ${s.cargo[CARBON] ?? 0}, stage ${s.missions.active[ARMADA]?.stage})`);
+  check(s.credits - salesBetween(beforeShare, s) === beforeShare.credits, 'paying in carbon should cost no credits');
+  check(s.encounter.scripted.length === 0, 'the Breaker should never be armed on the negotiate route');
+  await answerCall(page, player, 'dialogue.pip.handshake', ['ok'], 'portrait.ship-ai.pip.neutral');
+  check((await objectiveOf(page)) === 'Broken Armada: Deep scan the Ninth Hour with the seals aboard (within 1,500)', `HUD before the handshake: ${await objectiveOf(page)}`);
+  // The handshake: within a pulse's reach of the Ninth Hour, target it off the sector chart and deep scan it.
+  const ninth = armada.landmarks.find((l) => l.id === 'landmark.ninth-hour')!;
+  await travelTo(player, ninth.x - 750, ninth.y + 500, 30);
+  if (!(await page.locator('#btn-scan').isDisabled())) await page.locator('#btn-scan').tap();
+  await page.waitForTimeout(400);
+  await page.locator('#minimap').tap();
+  const listed = await page.locator('button[data-target="landmark.ninth-hour"]').waitFor({ timeout: 3000 }).then(() => true, () => false);
+  check(listed, 'the Ninth Hour should be on the sector chart to target');
+  if (listed) await page.locator('button[data-target="landmark.ninth-hour"]').tap();
+  await page.waitForSelector('#panel', { state: 'hidden' });
+  const deep = await actionButton(page, 'DEEP SCAN');
+  check(deep !== null && !(await page.locator(deep).isDisabled()), 'the Ninth Hour should offer DEEP SCAN within 1,500');
+  if (deep) await page.locator(deep).tap();
+  const woke = await page.waitForFunction(() => (window as unknown as { beltbornState: () => { flags: Record<string, true> } }).beltbornState().flags['scanned.landmark.ninth-hour'] === true, undefined, { timeout: 5000 }).then(() => true, () => false);
+  check(woke && (await state()).missions.active[ARMADA]?.stage === 3, 'the deep scan should wake the Ninth Hour');
+  await page.waitForTimeout(300);
+  await player.shot('105-ninth-hour-handshake.png');
+  await answerCall(page, player, 'dialogue.sorrel.handshake', ['ok'], 'portrait.nimbri.sorrel.excited');
+  check((await objectiveOf(page)) === "Broken Armada: File the credentials with Sorrel Vane and choose from Vess's yard", `HUD before filing: ${await objectiveOf(page)}`);
+  await flyToSector(page, player, FREEPORT);
+  await talkTo(page, player, 'contact.sorrel-vane');
+  await page.waitForSelector('button[data-choice="choose"]');
+  await page.locator('button[data-choice="choose"]').tap();
+  await page.waitForSelector('button[data-choice="guns"]');
+  await player.shot('106-sorrel-yard.png');
+  const lasers = Object.values((await state()).modules).filter((m) => m === 'module.weapon.pulse-laser-mk1').length;
+  const armadaDone = await watchMission(page, ARMADA);
+  await answer(page, ['guns', 'bye']);
+  const filed = await armadaDone(5000);
+  check(filed.after.credits === filed.before.credits + 5000 + salesBetween(filed.before, filed.after), `Broken Armada should pay exactly 5,000 Cr (credits ${credits(filed.before)} → ${credits(filed.after)})`);
+  s = await state();
+  check(Object.values(s.modules).filter((m) => m === 'module.weapon.pulse-laser-mk1').length === lasers + 2, "Vess's yard should give exactly two pulse lasers");
+  check(['licence.smelter', 'licence.chemical', 'unlock.kepler', 'kepler.filed'].every((f) => s.flags[f] === true), 'filing should grant both licences and Kepler');
+  // Chapter 4 begins at once: Ore Crown Dispute is the only mission open.
+  check(s.missions.completed.filter((m) => m === ARMADA).length === 1 && JSON.stringify(Object.keys(s.missions.active)) === JSON.stringify(['mission.ch4.ore-crown-dispute']), `chapter 3 should be complete once with only chapter 4.1 open (active: ${Object.keys(s.missions.active).join(', ')})`);
+  await answerCall(page, player, 'dialogue.pip.licences', ['ok'], 'portrait.ship-ai.pip.neutral');
+  const j33 = await journalShot(page, player, '107-chapter-three-journal.png', '3.3 Broken Armada · done');
+  check(j33.includes('3.3 Broken Armada · done') && j33.includes('3.2 A Ship Without a Captain · done'), 'the journal should list chapter 3 as done');
+  log.push(`chapter 3.3: Sorrel's credentials call; the Broken Armada: salvaged the Long Division, the Quiet Arithmetic and the Bountiful Remainder (three seals, 40 carbon); Kade's share call; saved from the menu, the page closed and reopened: credits, hold, missions, comms, flags, fit, hangar and standing came back the same; Kade's terms: forty carbon handed over (no credits, no Breaker); PIP's note; a pulse, the Ninth Hour targeted off the chart, a deep scan woke it; Sorrel's call; filed with Sorrel: exactly 5,000 Cr, two pulse lasers, smelter and chemical licences, Kepler's credentials`);
+  log.push(`chapter 3 damage after the reload: ${hitText(await readHits(page))}`);
+  log.push(`chapter 3 by touch took ${Math.round((Date.now() - started3) / 1000)} s; ${player0.raiders + player.raiders} raider(s) driven off in chapters 2–3`);
+  errors.push(...again.errors);
+  await breaker;
+  return { page, errors };
+}
+
+/**
+ * The Breaker, from the save made with the three seals aboard: refuse Kade to his face, take a short engagement by
+ * touch (its telegraph on the card, the card clear of the boss), then run past the leash. It goes back to its post
+ * and waits: no tow, no defeat, the fight still to be had (masterplan §12.4 fail/recovery).
+ */
+async function breakerRetreat(browser: Browser, seals: string): Promise<void> {
+  const content = bundledContent();
+  const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+  const first = await open(fresh, '?e2e=1');
+  await injectSave(first.page, seals);
+  await first.page.close();
+  const { page, player, errors } = await open(fresh, '?e2e=1');
+  type Boss = Campaign & { encounter: { enemy: { id: string; def: string; x: number; y: number; encounter: string | null } | null; scripted: { id: string; x: number; y: number; radius: number }[] } };
+  const state = async (): Promise<Boss> => (await player.state()) as Boss;
+  await talkTo(page, player, 'contact.captain-kade');
+  await answer(page, ['fight', 'fight', 'go']);
+  let s = await state();
+  const post = s.encounter.scripted.find((e) => e.id === 'encounter.kade-breaker');
+  check(post !== undefined, 'refusing Kade should arm the Breaker');
+  const engaged = await page.waitForFunction(() => (window as unknown as { beltbornState: () => { encounter: { enemy: { def: string } | null } } }).beltbornState().encounter.enemy?.def === 'enemy.red-wake.breaker', undefined, { timeout: 8000 }).then(() => true, () => false);
+  check(engaged, 'the Breaker should come about at once');
+  s = await state();
+  if (s.encounter.enemy && s.target !== s.encounter.enemy.id) await player.tapWorld(s.encounter.enemy.x, s.encounter.enemy.y);
+  if ((await player.actionText()) === 'ATTACK') await page.locator('#btn-action').tap();
+  // Hold off at range until its first telegraph shows on the card; meanwhile the card must never sit on the boss.
+  const sid = 880;
+  let warned = false;
+  let warning = '';
+  let covered = 0;
+  let frames = 0;
+  const engagedAt = Date.now();
+  const until = engagedAt + 40_000;
+  // At least eight seconds of fighting (the card is checked all along), and until the first telegraph.
+  while (Date.now() < until && (!warned || Date.now() - engagedAt < 8000)) {
+    const t = await state();
+    const e = t.encounter.enemy;
+    if (e === null) break;
+    const dx = e.x - t.ship.x;
+    const dy = e.y - t.ship.y;
+    const d = Math.hypot(dx, dy) || 1;
+    await player.touchStick(dx / d, dy / d, d > 170 ? 30 : d < 120 ? -30 : 0, sid);
+    const p = await player.screenOf(e.x, e.y);
+    const card = await page.locator('#target-card').boundingBox();
+    const r = content.enemies.get('enemy.red-wake.breaker')!.collisionRadius * (VIEW.height / 270);
+    frames++;
+    if (card && p.x + r > card.x && p.x - r < card.x + card.width && p.y + r > card.y && p.y - r < card.y + card.height) covered++;
+    if (!warned && (await page.locator('#target-warning').isVisible())) {
+      warned = true;
+      warning = (await page.locator('#target-warning').textContent()) ?? '';
+      await player.shot('108-breaker-telegraph.png');
+      await hudClear(page, 'the Breaker fight');
+    }
+    await page.waitForTimeout(80);
+  }
+  await player.releaseStick();
+  check(warned && warning.length > 0, `the Breaker should telegraph on its card during the engagement ("${warning}")`);
+  check(covered === 0, `the target card should never cover the boss (covered in ${covered} of ${frames} samples)`);
+  // Break off: run west past the leash; it pulls back to its post.
+  if ((await player.actionText()) === 'CEASE FIRE') await page.locator('#btn-action').tap();
+  // Steered along a planned line out of the core, so the run is not spent scraping rocks.
+  const route = planRoute(await state(), -900, 300);
+  const run = Date.now() + 60_000;
+  while (Date.now() < run && (await state()).encounter.enemy !== null && route.length > 0) {
+    const t = await state();
+    const [wx, wy] = route[0]!;
+    const d = Math.hypot(wx - t.ship.x, wy - t.ship.y) || 1;
+    if (d < 60) {
+      route.shift();
+      continue;
+    }
+    await player.touchStick((wx - t.ship.x) / d, (wy - t.ship.y) / d, 42, sid);
+    await page.waitForTimeout(80);
+  }
+  await player.releaseStick();
+  await player.brakeToStop();
+  s = await state();
+  const where = Math.round(Math.hypot(s.ship.x - (post?.x ?? 0), s.ship.y - (post?.y ?? 0)));
+  check(s.encounter.enemy === null && s.encounter.scripted.some((e) => e.id === 'encounter.kade-breaker'), `retreating past the leash should send the Breaker back to its post, still waiting (${where} from its post)`);
+  check(s.sectorId === 'sector.drift.broken-armada' && s.dockedAt === null && s.combat.hull > 0, 'a retreat is not a tow: still in the Armada, flying');
+  check((await objectiveOf(page)) === "Broken Armada: Beat Kade's Breaker in the graveyard core", `the fight should still be the job: ${await objectiveOf(page)}`);
+  await page.waitForTimeout(300);
+  await player.shot('109-breaker-withdrew.png');
+  check(errors.length === 0, `Breaker console errors: ${errors.join(' | ')}`);
+  log.push(`chapter 3.3 Breaker (from the seals save): refused Kade to his face; the Breaker came about; ATTACK; its telegraph read "${warning}" on the card; the card never covered it (${frames} samples); ran west past the leash ${where} from its post: it pulled back and waits, no tow, hull ${Math.ceil(s.combat.hull / 1000)}`);
+  await fresh.close();
 }
 
 const started = Date.now();
@@ -905,6 +1689,20 @@ try {
   await waitForServer();
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+  run: {
+  // Development shortcut (QA_FROM=chapter3): chapter 3 alone, from a pilot built through commands with chapters 1–2
+  // marked done (as tests/integration/chapter3.test.ts does). Never evidence: the real run plays it on from chapter 2.
+  if (process.env['QA_FROM'] === 'chapter3') {
+    const first = await open(context, '?e2e=1');
+    await injectSave(first.page, encodeSave(devChapterTwoDone(), 1000, Date.now()));
+    await first.page.close();
+    const { page, player, errors } = await open(context, '?e2e=1');
+    await startHitLog(page);
+    const three = await chapterThree(context, page, player, browser);
+    check([...errors, ...three.errors].length === 0, `console errors in chapter 3: ${[...errors, ...three.errors].join(' | ')}`);
+    await three.page.close();
+    break run;
+  }
 
   // ---------- Title, menu and story intro (?e2e=1&intro=1): first launch → New game → the whole story → PIP's hand-off;
   // a save → Continue → back to the title → New game over it → Skip ----------
@@ -1121,6 +1919,12 @@ try {
     await player.shot('06-rack-fitted.png');
 
     await coachOn(page, 'talk', 'element:#btn-undock');
+    // M5-F1: "Undock." while docked, and only then.
+    const signalling = 'Someone is signalling to the south-west — tap their ship and TALK.';
+    check(((await page.locator('#coach .coach-line').textContent()) ?? '') === `Undock. ${signalling}`, `docked, PIP should say to undock first (got "${await page.locator('#coach .coach-line').textContent()}")`);
+    // M5-F1: the sheet beside the coach card keeps the station's name on one line.
+    const title = await page.locator('#panel .sheet header h2').evaluate((h) => ({ height: h.getBoundingClientRect().height, font: parseFloat(getComputedStyle(h).fontSize) }));
+    check(title.height < title.font * 2, `the narrowed sheet should not wrap the station name (title ${Math.round(title.height)} px tall at ${title.font} px)`);
     await page.locator('#btn-undock').tap();
     await page.waitForSelector('#panel', { state: 'hidden' });
     await page.waitForTimeout(300);
@@ -1129,6 +1933,7 @@ try {
 
     // Brrk: tap, fly, TALK, answer.
     await coachOn(page, 'talk', 'world:contact.brrk-of-seven');
+    check(((await page.locator('#coach .coach-line').textContent()) ?? '') === signalling, `undocked, PIP should drop "Undock." (got "${await page.locator('#coach .coach-line').textContent()}")`);
     await player.flyTo(-120, 110, 30);
     await player.tapWorld(-230, 150);
     s = await player.state();
@@ -1191,9 +1996,9 @@ try {
     const drove = await player.chaseEnemy(70_000);
     check(drove && (await story()).encounter.defeated === 1, 'the raider at the Tallow should have been destroyed');
     await player.flyTo(-760, 720, 55);
-    await player.tapWorld(-760, 720);
-    check(((await page.locator('#btn-action').textContent()) ?? '') === 'SALVAGE', 'the Tallow should offer SALVAGE');
-    await page.locator('#btn-action').tap();
+    // Select and press as a player would, again if the selection was lost in between (a second-run flake: the
+    // button went from SALVAGE to hidden between the look and the tap).
+    await player.act('landmark.tallow', -760, 720, 'SALVAGE', [-760, 720, 50]);
     await page.waitForFunction(() => (window as unknown as { beltbornState: () => { flags: Record<string, true> } }).beltbornState().flags['salvaged.landmark.tallow'] === true);
     // Fifteen silicate: the pale rocks, nearest first.
     for (let tries = 0; tries < 6 && ((await player.state()).cargo['resource.silicate'] ?? 0) < 15; tries++) {
@@ -1352,9 +2157,12 @@ try {
       check((reg.colonies[0]!.grants['building.industry.drone-bay'] ?? 0) === 1, 'the Union should grant one drone bay');
       log.push(`chapter 1.3 finished: the refinery made twelve plates, Ivo's registration call answered over COMMS; exactly 900 Cr and 20 plates once, the Cinder lane open, 2.1 pinned with Ivo's drone-bay call waiting`);
       await chapterTwo(pg, pl);
+      check([...errors, ...again.errors].length === 0, `console errors in chapters 1–2: ${[...errors, ...again.errors].join(' | ')}`);
+      // Chapter 3 goes on from here, same save; it reloads the page in the middle and ends on the new one.
+      const three = await chapterThree(context, pg, pl, browser);
+      check(three.errors.length === 0, `console errors in chapter 3: ${three.errors.join(' | ')}`);
+      await three.page.close();
     }
-    check([...errors, ...again.errors].length === 0, `console errors: ${[...errors, ...again.errors].join(' | ')}`);
-    await again.page.close();
   })();
 
   const scenarioLog: string[] = [];
@@ -1410,6 +2218,29 @@ try {
       check(errors.length === 0, `coaching console errors: ${errors.join(' | ')}`);
       log.push('coaching: mirrored drag hint on the right; Hints off hides the card and keeps the strip; a replay after skipping coaches without changing progress and can be ended; "Got it" puts a lesson away; the journal lists lessons to read again');
       await fresh.close();
+    }
+
+    // ---------- M4-12: edge markers clear of the HUD (minimap, top buttons, status), also mirrored at the Largest text ----------
+    {
+      // West of Dock Nine: the station, the claim, Brrk and Shale Gate all lie off the top-right corner or under the minimap's edge.
+      for (const [name, mirror, size] of [['110-hud-markers.png', '0', 'normal'], ['111-hud-markers-mirrored-largest.png', '1', 'largest']] as const) {
+        const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+        await fresh.addInitScript(([m, t]) => {
+          localStorage.setItem('beltborn.settings.mirror-controls', m!);
+          localStorage.setItem('beltborn.settings.text-size', t!);
+        }, [mirror, size] as const);
+        const first = await open(fresh, '?e2e=1');
+        await injectSave(first.page, encodeSave(preparedOpenSpaceSave(-650, 345), 1000, Date.now()));
+        await first.page.close();
+        const { page, player, errors } = await open(fresh, '?e2e=1');
+        await page.waitForTimeout(800);
+        const n = await hudClear(page, `HUD markers (${size}${mirror === '1' ? ', mirrored' : ''})`);
+        check(n >= 3, `HUD markers (${size}): expected several edge markers to check, got ${n}`);
+        await player.shot(name);
+        check(errors.length === 0, `HUD marker console errors: ${errors.join(' | ')}`);
+        log.push(`HUD (${size}${mirror === '1' ? ', mirrored' : ''}): ${n} edge markers drawn, none under the minimap, buttons or status boxes`);
+        await fresh.close();
+      }
     }
 
     // ---------- Colony automation and offline credit, from a prepared save ----------
@@ -1965,6 +2796,7 @@ try {
     await fresh.close();
   }
 
+  }
   await context.close();
   await browser.close();
 } catch (error) {

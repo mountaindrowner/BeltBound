@@ -3,7 +3,7 @@ import type { GameState } from '../domain/state.ts';
 import { colonyAt, firstColony } from '../domain/colony.ts';
 import { lessonsDue, onboardingActive } from '../domain/tutorial.ts';
 import { visibleContacts } from '../domain/world.ts';
-import { selectColony, selectTarget, selectWorkshop, withControlSide, type ContextAction, type TargetView } from './selectors.ts';
+import { selectColony, selectTarget, selectWorkshop, stepLine, withControlSide, type ContextAction, type TargetView } from './selectors.ts';
 
 /**
  * PIP's coaching (masterplan §06.3): what the coach card says and exactly what it points at, given the
@@ -213,13 +213,13 @@ export function selectCoach(content: Content, state: GameState, ctx: CoachContex
   if (state.tutorial.replay !== null) {
     const step = content.tutorialSteps[state.tutorial.replay]!;
     const point = coachPoint(content, state, ctx, step.target);
-    return point ? [{ id: `replay.${step.id}`, kind: 'replay', speaker: COACH_SPEAKER, text: line(step.text), detail: step.detail === null ? null : line(step.detail), point, dismissable: false, progress: null }] : [];
+    return point ? [{ id: `replay.${step.id}`, kind: 'replay', speaker: COACH_SPEAKER, text: line(stepLine(step, state)), detail: step.detail === null ? null : line(step.detail), point, dismissable: false, progress: null }] : [];
   }
   if (!ctx.hints) return [];
   if (onboardingActive(content, state)) {
     const step = content.tutorialSteps[state.tutorial.step]!;
     const point = coachPoint(content, state, ctx, step.target);
-    return point ? [{ id: step.id, kind: 'step', speaker: COACH_SPEAKER, text: line(step.text), detail: step.detail === null ? null : line(step.detail), point, dismissable: false, progress: { step: state.tutorial.step + 1, of: last } }] : [];
+    return point ? [{ id: step.id, kind: 'step', speaker: COACH_SPEAKER, text: line(stepLine(step, state)), detail: step.detail === null ? null : line(step.detail), point, dismissable: false, progress: { step: state.tutorial.step + 1, of: last } }] : [];
   }
   const cards: CoachCard[] = [];
   for (const lesson of lessonsDue(content, state)) {

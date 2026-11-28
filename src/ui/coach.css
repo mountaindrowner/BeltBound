@@ -21,6 +21,23 @@ body.coach-side #panel {
   padding-right: calc(var(--coach-side-w) + max(14px, env(safe-area-inset-right)) + 10px);
 }
 
+/* The narrowed sheet's header tightens so the station name, the tabs and Undock still share one row (M5-F1). */
+body.coach-side .sheet header,
+body.coach-side .sheet .header-controls {
+  gap: 6px;
+}
+
+body.coach-side .sheet header h2 {
+  font-size: 1em;
+  letter-spacing: 0.04em;
+}
+
+body.coach-side .sheet header button {
+  min-width: 0;
+  padding: 0 8px;
+  letter-spacing: 0.02em;
+}
+
 .coach-card {
   position: absolute;
   box-sizing: border-box;

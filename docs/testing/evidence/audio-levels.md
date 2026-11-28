@@ -59,6 +59,7 @@ Rendered offline in Chromium through the game's own mix chain (group level, mast
 | `loop.mining.silicate` | 2.00 | -13.9 | -23.3 |
 | `loop.mining.ice` | 2.00 | -19.8 | -29.6 |
 | `loop.mining.copper` | 2.00 | -14.2 | -21.1 |
+| `loop.mining.nickel` | 2.00 | -26.5 | -32.5 |
 | `loop.vent` | 2.00 | -12.5 | -26.8 |
 | `loop.deep-scan` | 2.00 | -16.9 | -22.6 |
 | `music.anchor-of-home.explore` | 12.43 | -10.0 | -23.3 |
@@ -70,6 +71,9 @@ Rendered offline in Chromium through the game's own mix chain (group level, mast
 | `music.driftwood-stars.explore` | 13.63 | -8.8 | -22.4 |
 | `music.driftwood-stars.tension` | 13.63 | -10.0 | -23.6 |
 | `music.driftwood-stars.combat` | 13.63 | -6.4 | -23.3 |
+| `music.keplers-ledger.explore` | 10.23 | -9.2 | -22.2 |
+| `music.keplers-ledger.tension` | 10.23 | -10.2 | -23.4 |
+| `music.keplers-ledger.combat` | 10.23 | -5.0 | -22.5 |
 | `music.beltborn-title.explore` | 14.33 | -10.8 | -25.7 |
 | `music.beltborn-title.tension` | 14.33 | -11.7 | -26.6 |
 | `music.beltborn-title.combat` | 14.33 | -6.2 | -25.5 |
