@@ -63,7 +63,7 @@ export class Coach {
   private detailOpen = false;
   /** A step or lesson just done: its card stays a moment with a check (the success beat). */
   private success: { card: CoachCard; until: number } | null = null;
-  /** After a lesson is put away, the next one waits a little (PIP is not constant commentary). */
+  /** After a lesson is put away with "Got it", the next one waits a little. */
   private quietUntil = 0;
 
   constructor(parent: HTMLElement, before: Element | null, deps: CoachDeps) {
@@ -80,7 +80,10 @@ export class Coach {
       this.renderDetail();
     });
     this.ok.addEventListener('click', () => {
-      if (this.shown?.kind === 'lesson') deps.onDismiss(this.shown.id);
+      if (this.shown?.kind !== 'lesson') return;
+      // Put away by hand: the next lesson waits a little (PIP is not constant commentary).
+      this.quietUntil = performance.now() + 5000;
+      deps.onDismiss(this.shown.id);
     });
     this.end.addEventListener('click', () => deps.onEndReplay());
     // Tapping the very thing a lesson points at counts as having seen it (only where nothing else would say so).
@@ -104,7 +107,6 @@ export class Coach {
       const doneReplay = e.type === 'TutorialReplayed' && card.kind === 'replay' && (e.step !== null || e.finished);
       const doneLesson = e.type === 'LessonLearned' && card.kind === 'lesson' && e.lesson === card.id;
       if (doneStep || doneReplay || (doneLesson && !e.dismissed)) this.success = { card, until: now + SUCCESS_MS };
-      if (doneLesson) this.quietUntil = now + (e.dismissed ? 4000 : 6000);
     }
   }
 

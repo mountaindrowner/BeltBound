@@ -2,7 +2,7 @@
 
 :root {
   --coach-w: min(372px, 46vw);
-  --coach-side-w: 236px;
+  --coach-side-w: 260px;
 }
 
 #coach-layer {
@@ -170,7 +170,7 @@ body.coach-side #panel {
   position: absolute;
   box-sizing: border-box;
   border: 2px solid var(--ochre-4);
-  box-shadow: 0 0 0 2px rgb(8 13 25 / 80%), inset 0 0 0 1px rgb(8 13 25 / 60%);
+  box-shadow: 0 0 0 1px rgb(8 13 25 / 80%);
 }
 
 #coach-spot::after {
