@@ -505,8 +505,18 @@ function withNewContent(content: Content, state: GameState): GameState {
   // A lesson this build no longer has is forgotten (it could only ever stop a hint from repeating).
   const known = state.tutorial.lessons.filter((l) => content.lessons.some((x) => x.id === l));
   const tutorial = known.length === state.tutorial.lessons.length ? state.tutorial : { ...state.tutorial, lessons: known };
-  if (markets === state.markets && flags === state.flags && memory === state.marketMemory && tutorial === state.tutorial) return state;
-  return { ...state, markets, flags, marketMemory: memory, tutorial };
+  // A retune can lower a hostile's hull or shield (M4-13 rebalanced the Crownbreaker): one saved mid-fight comes
+  // back at no more than its new full strength. Nothing the player owns is touched.
+  const cap = (e: GameState['encounter']['wing'][number]): typeof e => {
+    const def = content.enemies.get(e.def);
+    if (!def || (e.hull <= def.hull * 1000 && e.shield <= def.shield * 1000)) return e;
+    return { ...e, hull: Math.min(e.hull, def.hull * 1000), shield: Math.min(e.shield, def.shield * 1000), disable: Math.min(e.disable, def.hull * 1000) };
+  };
+  const lead = state.encounter.enemy === null ? null : cap(state.encounter.enemy);
+  const wing = state.encounter.wing.map(cap);
+  const encounter = lead === state.encounter.enemy && wing.every((e, i) => e === state.encounter.wing[i]) ? state.encounter : { ...state.encounter, enemy: lead, wing };
+  if (markets === state.markets && flags === state.flags && memory === state.marketMemory && tutorial === state.tutorial && encounter === state.encounter) return state;
+  return { ...state, markets, flags, marketMemory: memory, tutorial, encounter };
 }
 
 export interface DecodedSave {

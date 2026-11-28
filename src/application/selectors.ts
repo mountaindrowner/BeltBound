@@ -238,7 +238,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const action: ContextAction = weapon === null
       ? { kind: 'attack', label: 'ATTACK', enabled: false, reason: 'No weapon fitted' }
       : state.combat.firing
-        ? { kind: 'cease', label: 'CEASE FIRE', enabled: true, reason: inRange ? (reach ?? (guns > 1 ? `All ${guns} guns firing` : 'Your guns are firing')) : 'Out of range: close in' }
+        ? { kind: 'cease', label: 'CEASE FIRE', enabled: true, reason: state.systems.overheatedTick !== null ? 'Guns locked: overheated, cooling down' : subsystemDown(state.systems.subsystems, 'weapons', state.tick) ? 'Guns offline: weapons subsystem hit' : inRange ? (reach ?? (guns > 1 ? `All ${guns} guns firing` : 'Your guns are firing')) : 'Out of range: close in' }
         : patrolling
           ? { kind: 'attack', label: 'ATTACK', enabled: true, reason: `Not hostile: firing on it costs ${-(def.patrol?.provokedReputation ?? 0)} ${factionName(content, def.faction)} standing` }
           : { kind: 'attack', label: 'ATTACK', enabled: true, reason: inRange ? (reach ?? 'In range') : 'Auto-fires once in range' };
@@ -513,6 +513,8 @@ export interface SlotView {
 export interface StatCell {
   readonly label: string;
   readonly value: string;
+  /** A short second line (what heat lets the guns keep up). */
+  readonly note?: string;
 }
 
 /** A row of the advanced view (heat, power, range, tracking, shield recovery, resistances, sustained output). */
@@ -588,7 +590,7 @@ export function basicStats(stats: ShipStats, hull: number): StatCell[] {
   return [
     { label: 'Hull', value: `${hull}/${stats.hullMax}` },
     { label: 'Shield', value: String(stats.shieldMax) },
-    { label: 'Damage', value: stats.weaponDps === stats.sustainedDps ? `${stats.weaponDps}/s` : `${stats.weaponDps}/s (${stats.sustainedDps} held)` },
+    { label: 'Damage', value: `${stats.weaponDps}/s`, ...(stats.weaponDps === stats.sustainedDps ? {} : { note: `${Math.round(stats.sustainedDps)}/s held` }) },
     { label: 'Speed', value: `${stats.speedPercent}%` },
     { label: 'Cargo', value: String(stats.cargoCapacity) },
     { label: 'Power', value: `${stats.powerUsed}/${stats.powerBudget}` },

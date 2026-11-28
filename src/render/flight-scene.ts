@@ -1102,8 +1102,10 @@ export class FlightScene extends Phaser.Scene {
       const my = Math.round(m.y);
       const hx = Math.sin(m.heading);
       const hy = -Math.cos(m.heading);
-      const trail = this.deps.reducedMotion() ? 2 : 5;
-      for (let k = trail; k >= 1; k--) g.fillStyle(k % 2 ? 0xf08a3c : 0xffd27a, 1 - k / (trail + 1)).fillRect(Math.round(mx - hx * k * 3), Math.round(my - hy * k * 3), 2, 2);
+      const trail = this.deps.reducedMotion() ? 3 : 7;
+      for (let k = trail; k >= 1; k--) g.fillStyle(k % 2 ? 0xf08a3c : 0xffd27a, 1 - k / (trail + 2)).fillRect(Math.round(mx - hx * k * 2.5) - 1, Math.round(my - hy * k * 2.5) - 1, 2, 2);
+      // A dark rim so the head reads against bright skies; white for yours, red for theirs.
+      g.fillStyle(0x080d19, 1).fillRect(mx - 2, my - 2, 5, 5);
       g.fillStyle(m.from === 'player' ? 0xffffff : 0xef8269, 1).fillRect(mx - 1, my - 1, 3, 3);
     }
     // Point defence kills and missile hits: a tracer from the gun and a small ring that grows and fades.
@@ -1111,7 +1113,8 @@ export class FlightScene extends Phaser.Scene {
       p.age += delta / 350;
       if (p.age >= 1) return false;
       if (p.from && p.age < 0.3) g.lineStyle(1, 0xffe1a0, 1).lineBetween(Math.round(p.from.x), Math.round(p.from.y), Math.round(p.x), Math.round(p.y));
-      g.lineStyle(1, p.colour, 1 - p.age).strokeCircle(Math.round(p.x), Math.round(p.y), Math.round(2 + p.age * 8));
+      g.lineStyle(2, p.colour, 1 - p.age).strokeCircle(Math.round(p.x), Math.round(p.y), Math.round(3 + p.age * 9));
+      if (p.age < 0.25) g.fillStyle(0xffffff, 1).fillRect(Math.round(p.x) - 1, Math.round(p.y) - 1, 3, 3);
       return true;
     });
     // Overheated: vents puff from both flanks (stepped grey pixels; still with Reduce motion), and a phased hull wears a violet ring.

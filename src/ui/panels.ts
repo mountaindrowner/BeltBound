@@ -294,7 +294,7 @@ export class Panels {
     // Six large stats (masterplan §06.2 basic view), then the advanced view folded away, all from the fit's own stats.
     body.append(
       h('p', { class: 'note' }, 'Credits ', h('b', {}, `${view.credits.toLocaleString('en-US')} Cr`)),
-      h('div', { class: 'summary stats6', id: 'ship-stats' }, ...view.basic.map((c) => h('span', {}, `${c.label} `, h('b', {}, c.value)))),
+      h('div', { class: 'summary stats6', id: 'ship-stats' }, ...view.basic.map((c) => h('span', {}, `${c.label} `, h('b', {}, c.value), c.note ? h('small', { class: 'sub' }, c.note) : null))),
       h('details', { class: 'advanced', id: 'ship-advanced', open: this.advancedOpen, toggle: (e?: Event) => { this.advancedOpen = (e?.currentTarget as HTMLDetailsElement | undefined)?.open ?? !this.advancedOpen; } }, h('summary', {}, 'Advanced: heat, range, tracking, shields, armour'), h('dl', {}, ...view.advanced.flatMap((r) => [h('dt', {}, r.label), h('dd', {}, r.value)]))),
     );
     if (view.repair) {

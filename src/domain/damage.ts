@@ -80,7 +80,7 @@ export interface HitResult {
 export function applyDamage(base: number, weapon: Pick<WeaponDef, 'type' | 'hullPermille' | 'shieldPermille'>, target: { shield: number; hull: number }, defences: Defences = NO_DEFENCES): HitResult {
   const pass = passThrough(defences, weapon.type);
   const vsShield = Math.floor((Math.floor((base * weapon.shieldPermille) / 1000) * pass.shield) / 1000);
-  if (target.shield >= vsShield) return { shield: target.shield - vsShield, hull: target.hull, toShield: vsShield, toHull: 0, deflected: 0 };
+  if (target.shield > 0 && target.shield >= vsShield) return { shield: target.shield - vsShield, hull: target.hull, toShield: vsShield, toHull: 0, deflected: 0 };
   const leftover = vsShield === 0 ? base : Math.floor(((vsShield - target.shield) * base) / vsShield);
   const raw = Math.floor((leftover * weapon.hullPermille) / 1000);
   const vsHull = Math.max(1, Math.floor((raw * pass.hull) / 1000));

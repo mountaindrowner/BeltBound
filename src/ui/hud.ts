@@ -113,7 +113,7 @@ export class Hud {
     this.heatbar.dataset['level'] = view.heat.level;
     this.heatFill.style.width = `${view.heat.percent}%`;
     this.heatLabel.textContent = view.heat.label;
-    this.shipAlert.textContent = view.alert ?? '';
+    this.shipAlert.textContent = view.alert ? `· ${view.alert}` : '';
     this.heatbar.setAttribute('aria-label', view.alert ? `${view.heat.label}. ${view.alert}` : view.heat.label);
     this.phase.hidden = view.phase === null;
     if (view.phase) {
