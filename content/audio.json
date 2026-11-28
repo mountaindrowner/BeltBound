@@ -2176,9 +2176,9 @@
       ],
       "sample": {
         "file": "loop.mining.copper.mp3",
-        "gain": 0.725,
+        "gain": 0.613,
         "loopStart": 0.25,
-        "loopEnd": 1.45
+        "loopEnd": 1.55
       }
     },
     {
@@ -2289,9 +2289,9 @@
       ],
       "sample": {
         "file": "loop.deep-scan.mp3",
-        "gain": 0.634,
+        "gain": 0.575,
         "loopStart": 0.25,
-        "loopEnd": 2.65
+        "loopEnd": 1.85
       }
     }
   ],

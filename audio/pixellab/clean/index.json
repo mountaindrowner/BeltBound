@@ -438,20 +438,20 @@
       "kind": "loop",
       "file": "loop.deep-scan.mp3",
       "raw": "loop.deep-scan/1.wav",
-      "bytes": 35735,
-      "sha256": "bac513e80ad467c9d7657f02c5ee04911e88b5b1d9f09a3885cdd2063f28b8cd",
+      "bytes": 26018,
+      "sha256": "b6eae83f8582f005b95807ce192a2a05c2e6e5b2a9fe27f2850799aef34bf8d8",
       "channels": 1,
       "sampleRate": 44100,
-      "seconds": 2.901,
+      "seconds": 2.1,
       "peakDb": -1.94,
-      "rmsDb": -15.79,
-      "lufs": -18.71,
+      "rmsDb": -14.94,
+      "lufs": -17.45,
       "truePeakDb": -1.94,
       "loopStart": 0.25,
-      "loopEnd": 2.65,
+      "loopEnd": 1.85,
       "seam": {
         "correlation": 0.9999,
-        "jumpRatio": 0.5
+        "jumpRatio": 0.36
       },
       "gainDb": -0.86
     },
@@ -482,22 +482,22 @@
       "kind": "loop",
       "file": "loop.mining.copper.mp3",
       "raw": "loop.mining.copper/1.wav",
-      "bytes": 21315,
-      "sha256": "058364e5825909638ef060956b8b9596361d8b05bd1b0fecb7afe5e24b9eda17",
+      "bytes": 22256,
+      "sha256": "4c9e84c87ec96eae69b559beea3ba8982bc4c794a32bbaef9cc0a4bd661ab29d",
       "channels": 1,
       "sampleRate": 44100,
-      "seconds": 1.7,
-      "peakDb": -1.75,
-      "rmsDb": -15.45,
-      "lufs": -11.98,
-      "truePeakDb": -1.75,
+      "seconds": 1.8,
+      "peakDb": -1.53,
+      "rmsDb": -14,
+      "lufs": -10.72,
+      "truePeakDb": -1.54,
       "loopStart": 0.25,
-      "loopEnd": 1.45,
+      "loopEnd": 1.55,
       "seam": {
-        "correlation": 0.9525,
-        "jumpRatio": 0.14
+        "correlation": 0.9572,
+        "jumpRatio": 2.88
       },
-      "gainDb": -4.18
+      "gainDb": -4.13
     },
     {
       "id": "loop.mining.ferrite",

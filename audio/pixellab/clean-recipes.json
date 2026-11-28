@@ -65,10 +65,10 @@
     { "id": "loop.mining.ferrite", "raw": "loop.mining.ferrite/1.wav", "start": 0.3, "length": 2.2, "crossfade": 0.3 },
     { "id": "loop.mining.silicate", "raw": "loop.mining.silicate/1.wav", "start": 0.3, "length": 2.2, "crossfade": 0.3 },
     { "id": "loop.mining.ice", "raw": "loop.mining.ice/1.wav", "start": 0.3, "length": 2.2, "crossfade": 0.3 },
-    { "id": "loop.mining.copper", "raw": "loop.mining.copper/1.wav", "start": 1.6, "length": 1.2, "crossfade": 0.25 },
+    { "id": "loop.mining.copper", "raw": "loop.mining.copper/1.wav", "start": 1.0, "length": 1.3, "crossfade": 0.25 },
     { "id": "loop.mining.nickel", "raw": "loop.mining.nickel/1.wav", "start": 0.3, "length": 2.2, "crossfade": 0.3 },
     { "id": "loop.engine", "raw": "loop.engine/1.wav", "start": 0.4, "length": 3.0, "crossfade": 0.4 },
     { "id": "loop.vent", "raw": "loop.vent/1.wav", "start": 0.3, "length": 3.0, "crossfade": 0.5 },
-    { "id": "loop.deep-scan", "raw": "loop.deep-scan/1.wav", "start": 0.3, "length": 2.4, "crossfade": 0.3 }
+    { "id": "loop.deep-scan", "raw": "loop.deep-scan/1.wav", "start": 1.1, "length": 1.6, "crossfade": 0.3 }
   ]
 }

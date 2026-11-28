@@ -23,12 +23,12 @@ Generations used for this asset: 2 (sum of the per-call charges in the sidecars;
 
 ## Selection
 
-The only take ramps up over its first 1.5 s; the loop is made from the steady part after it.
+The only take ramps up over its first second and fades out after 2.6 s; the loop is made from the steady stretch 1.0-2.55 s (level within 1 dB across the seam). A first cut from 1.6 s reached into the fade and dipped 6 dB at the seam; it was redone.
 
 ## Cleaning
 
-- Steady stretch 1.6–2.8 s of the raw take, made periodic with a 0.25 s equal-power crossfade, padded 0.25 s each side with its own loop; 30 Hz high-pass; peak-normalised to −1 dBFS (-4.18 dB); mono MP3 96 kbps.
-- Measured (clean index): 1.7 s, 21315 bytes, peak -1.75 dBFS, RMS -15.45 dBFS, -11.98 LUFS, true peak -1.75 dBTP, loop 0.25–1.45 s, seam correlation 0.9525, jump 0.14× a typical step; sha256 `058364e5825909638ef060956b8b9596361d8b05bd1b0fecb7afe5e24b9eda17`.
+- Steady stretch 1.0–2.3 s of the raw take, made periodic with a 0.25 s equal-power crossfade, padded 0.25 s each side with its own loop; 30 Hz high-pass; peak-normalised to −1 dBFS (-4.13 dB); mono MP3 96 kbps.
+- Measured (clean index): 1.8 s, 22256 bytes, peak -1.53 dBFS, RMS -14 dBFS, -10.72 LUFS, true peak -1.54 dBTP, loop 0.25–1.55 s, seam correlation 0.9572, jump 2.88× a typical step; sha256 `4c9e84c87ec96eae69b559beea3ba8982bc4c794a32bbaef9cc0a4bd661ab29d`.
 
 ## Review
 
