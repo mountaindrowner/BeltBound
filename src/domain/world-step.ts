@@ -11,6 +11,7 @@ import { miningBlocker, sectorOf } from './commands.ts';
 /** Passive scanner range in world units. */
 export const SCANNER_RANGE = 600;
 import { stepDrones } from './drones.ts';
+import { stepTradeDocks } from './trade-dock.ts';
 import type { Content } from './content-types.ts';
 import { stepShip, type FlightInput } from './flight.ts';
 import { resolveCollisions } from './sector.ts';
@@ -106,13 +107,14 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
   next = stepScanner(content, next, events);
   next = stepFleet(content, next, events);
 
-  // The colony works whether the ship is near, far or docked.
-  if (next.colony !== null) {
-    const colony = stepColony(content, next.colony, events);
-    if (colony !== next.colony) {
-      next = { ...next, colony };
+  // Every colony works whether the ship is near, far or docked, in claim order.
+  if (next.colonies.length > 0) {
+    const colonies = next.colonies.map((c) => stepColony(content, c, events));
+    if (colonies.some((c, i) => c !== next.colonies[i])) {
+      next = { ...next, colonies };
       if (events.some((e) => e.type === 'BatchFinished') && !next.flags['did.refine']) next = { ...next, flags: { ...next.flags, 'did.refine': true } };
     }
+    next = stepTradeDocks(content, next, events);
     next = stepDrones(content, next, events);
   }
 

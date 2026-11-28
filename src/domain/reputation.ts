@@ -74,7 +74,7 @@ export function boardBonus(state: GameState, station: StationDef): number {
  */
 /** When the next raid comes after one ends: raiders keep coming only once there is a claim to raid (a mission can call a single one earlier). */
 export function nextRaidTick(content: Content, state: GameState, sector: SectorDef): number | null {
-  if (!sector.threat || state.colony === null) return null;
+  if (!sector.threat || state.colonies.length === 0) return null;
   return state.tick + raidIntervalTicks(content, state, sector, sector.threat.intervalSeconds * SIM_HZ);
 }
 

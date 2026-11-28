@@ -1,4 +1,5 @@
-import type { Content, SectorDef } from '../domain/content-types.ts';
+import type { Content, ObjectiveDef, SectorDef } from '../domain/content-types.ts';
+import { claimBlocker, colonyAt } from '../domain/colony.ts';
 import type { GameState } from '../domain/state.ts';
 import { gateRoute, presentLandmarks, rocksIn, sectorOfSite, visibleContacts } from '../domain/world.ts';
 import { leadingRoute, objectiveStatus } from '../domain/missions.ts';
@@ -71,12 +72,16 @@ export interface SectorMapView {
 export function selectSectorMap(content: Content, state: GameState, sectorId = state.sectorId): SectorMapView {
   const sector: SectorDef = content.sectors.get(sectorId)!;
   const visited = isVisited(content, state, sectorId);
-  const colonyHere = state.colony !== null && sectorOfSite(content, state.colony.site) === sectorId;
   const places: Place[] = [];
+  const claims = `Claims ${state.colonies.length}/${state.claimSlots}`;
   for (const s of sector.stations) places.push({ id: s.id, kind: 'station', name: s.name, note: 'Trade, workshop, hangar, repairs', x: s.x, y: s.y, radius: s.collisionRadius });
   for (const c of sector.claimSites) {
-    const mine = colonyHere && state.colony!.site === c.id;
-    places.push({ id: c.id, kind: mine ? 'colony' : 'claim', name: mine ? c.claimedName : c.name, note: mine ? `Your colony · ${state.colony!.buildings.length} buildings, ${state.colony!.drones.length} drones` : state.colony ? 'Claimed by nobody' : c.requires && !state.flags[c.requires.flag] ? 'Unclaimed: needs a claim deed' : 'Unclaimed: your deed can claim it', x: c.x, y: c.y, radius: c.collisionRadius });
+    const mine = colonyAt(state, c.id);
+    const blocked = mine === null ? claimBlocker(state, c) : null;
+    const note = mine !== null
+      ? `Your colony${state.colonies.length > 1 ? ` (claim ${state.colonies.indexOf(mine) + 1} of ${state.colonies.length})` : ''} · ${mine.buildings.length} buildings, ${mine.drones.length} drones`
+      : blocked?.code === 'claim-locked' ? 'Unclaimed: needs a claim deed' : blocked?.code === 'no-claim-slot' ? `Unclaimed · ${claims}: your licence is full` : `Unclaimed: you can claim it · ${claims}`;
+    places.push({ id: c.id, kind: mine ? 'colony' : 'claim', name: mine ? c.claimedName : c.name, note, x: c.x, y: c.y, radius: c.collisionRadius });
   }
   for (const g of sector.gates) {
     const dest = content.sectors.get(g.to.sector)!;
@@ -130,11 +135,11 @@ export interface SystemMapView {
 export function selectSystemMap(content: Content, state: GameState): SystemMapView {
   const here = content.sectors.get(state.sectorId)!;
   const system = content.systems.get(here.system)!;
-  const colonySector = state.colony ? sectorOfSite(content, state.colony.site) : null;
+  const colonySectors = new Set(state.colonies.map((c) => sectorOfSite(content, c.site)));
   const sectors = system.sectors.map((p) => {
     const s = content.sectors.get(p.sector)!;
     return {
-      id: s.id, name: s.name, orbit: p.orbit, angle: p.angle, here: s.id === state.sectorId, visited: isVisited(content, state, s.id), colony: colonySector === s.id,
+      id: s.id, name: s.name, orbit: p.orbit, angle: p.angle, here: s.id === state.sectorId, visited: isVisited(content, state, s.id), colony: colonySectors.has(s.id),
       description: s.description, resourcesNote: s.resourcesNote, threatNote: s.threatNote,
       charted: s.landmarks.filter((l) => state.flags[`seen.${l.id}`]).length, landmarks: s.landmarks.length,
     };
@@ -174,8 +179,16 @@ export function missionMarkers(content: Content, state: GameState, sectorId = st
   const progress = state.missions.active[id]!;
   const sector = content.sectors.get(sectorId)!;
   const out: MissionMarker[] = [];
-  // The player's own rock when it is in this sector, else the sector's first claim site (for claiming one).
-  const site = (state.colony !== null ? sector.claimSites.find((c) => c.id === state.colony!.site) : undefined) ?? (state.colony === null ? sector.claimSites[0] : undefined);
+  // Colony work happens at a rock: the one an objective names (if in this sector); else the player's own rocks here,
+  // or, for a claim, the claimable rocks here (the first one while nothing is claimed yet).
+  const sitesFor = (o: ObjectiveDef): readonly { x: number; y: number }[] => {
+    const named = 'site' in o ? o.site : null;
+    if (named !== null && named !== undefined) return sector.claimSites.filter((c) => c.id === named);
+    const mine = sector.claimSites.filter((c) => colonyAt(state, c.id) !== null);
+    if (o.kind !== 'claim') return mine;
+    if (state.colonies.length === 0) return sector.claimSites.slice(0, 1);
+    return [];
+  };
   const stationsHere = (ids: readonly string[]) => sector.stations.filter((st) => ids.includes(st.id));
   const stage = def.stages[progress.stage]!;
   // Once a route is under way, only its objectives (and the shared ones) are marked; before that, every route's are.
@@ -190,7 +203,7 @@ export function missionMarkers(content: Content, state: GameState, sectorId = st
       if (l) out.push({ x: l.x, y: l.y, label: o.text, kind: 'site' });
     }
     // Colony work (claim, build, produce, drones and their deliveries) happens at the rock.
-    if ((o.kind === 'claim' || o.kind === 'build' || o.kind === 'produce' || o.kind === 'drones' || (o.kind === 'delivery' && o.by === 'drone')) && site) out.push({ x: site.x, y: site.y, label: o.text, kind: 'site' });
+    if (o.kind === 'claim' || o.kind === 'build' || o.kind === 'produce' || o.kind === 'drones' || (o.kind === 'delivery' && (o.by === 'drone' || o.by === 'dock'))) for (const site of sitesFor(o)) out.push({ x: site.x, y: site.y, label: o.text, kind: 'site' });
     // A second ship comes from a hangar: mark the stations here that have one.
     if (o.kind === 'ships') for (const st of sector.stations.filter((x) => x.hangar.length > 0)) out.push({ x: st.x, y: st.y, label: o.text, kind: 'site' });
     // Captains and jobs are given where the parked ships are.

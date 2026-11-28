@@ -15,7 +15,7 @@ const dock = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
 const HOLD: FlightInput = { thrust: { x: 0, y: 0 }, brake: true };
 const PLATES = 'resource.ferrite-plates';
 const FERRITE = 'resource.ferrite-ore';
-const HAUL: FleetOrder = { kind: 'haul', resource: PLATES };
+const HAUL: FleetOrder = { kind: 'haul', resource: PLATES, site: 'site.anchor.first-claim' };
 const MINE: FleetOrder = { kind: 'mine', sector: 'sector.anchor.dock-nine', resource: FERRITE };
 
 /** The v9 fixture: Kestrel flying, a Pipit with a cargo rack parked at Dock Nine, a colony with 30 plates. Docked, with credits. */
@@ -63,7 +63,7 @@ describe('remote jobs', () => {
     const stock = s.markets[dock.id]!.stock[PLATES] ?? 0;
     const events: GameEvent[] = [];
     s = steps(content, s, HOLD, plan.outTicks + plan.workTicks, events);
-    expect(s.colony!.storage[PLATES] ?? 0).toBe(0);
+    expect(s.colonies[0]!.storage[PLATES] ?? 0).toBe(0);
     expect(pipitOf(s).job).toMatchObject({ phase: 'returning', cargo: { [PLATES]: 30 } });
     s = steps(content, s, HOLD, plan.backTicks + plan.unloadTicks, events);
     const sold = events.find((e) => e.type === 'FleetSold');
@@ -103,7 +103,7 @@ describe('remote jobs', () => {
     expect(events).toContainEqual({ type: 'FleetJobEnded', ship: PIPIT, reason: 'recalled' });
     expect(events.some((e) => e.type === 'FleetSold')).toBe(false);
     expect(pipitOf(s).job).toBeNull();
-    expect(s.colony!.storage[PLATES]).toBe(30);
+    expect(s.colonies[0]!.storage[PLATES]).toBe(30);
     expect(applyCommand(content, s, cmd({ type: 'RecallShip', ship: PIPIT }))).toMatchObject({ ok: false, code: 'not-on-a-job' });
 
     let w = must(content, fleetSave(), { type: 'HireCaptain', ship: PIPIT });

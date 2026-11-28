@@ -109,6 +109,11 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'EncounterWithdrew': return 'ui.back';
     case 'EncounterResolved': return e.outcome === 'stood-down' ? null : 'mission.objective';
     case 'BossPhaseChanged': return 'combat.boss-phase';
+    case 'ClaimSlotsRaised': return null; // arrives with the mission reward's cue
+    case 'FuelLoaded': return null; // a reactor taking its next cell is routine
+    case 'FuelRanOut': return 'ui.invalid';
+    case 'RouteSet': return 'ui.select';
+    case 'DockTraded': return 'industry.drone';
     default: {
       const unhandled: never = e;
       return unhandled;

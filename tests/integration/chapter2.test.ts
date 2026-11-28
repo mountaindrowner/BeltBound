@@ -166,7 +166,7 @@ function chapterOne(): GameState {
   s = must(content, s, { type: 'Build', def: 'building.industry.refinery', socket: 0 });
   s = must(content, s, { type: 'Build', def: 'building.power.solar-array', socket: 1 });
   s = must(content, s, { type: 'Build', def: 'building.storage.depot', socket: 2 });
-  s = must(content, s, { type: 'SetRecipe', building: s.colony!.buildings[0]!.id, recipe: 'recipe.ferrite-plates' });
+  s = must(content, s, { type: 'SetRecipe', building: s.colonies[0]!.buildings[0]!.id, recipe: 'recipe.ferrite-plates' });
   s = mineUntil(s, FERRITE, 16);
   s = flyTo(content, s, site.x, site.y, site.manageRadius - 25);
   s = must(content, s, { type: 'Transfer', resource: FERRITE, units: s.cargo[FERRITE]!, direction: 'to-colony' });
@@ -189,25 +189,25 @@ function moreHands(): GameState {
   let s = chapterOne();
   expect(s.missions.active[HANDS]).toBeDefined();
   expect(s.missions.pinned).toBe(HANDS);
-  expect(s.colony!.grants['building.industry.drone-bay']).toBe(1);
+  expect(s.colonies[0]!.grants['building.industry.drone-bay']).toBe(1);
   expect(s.comms).toEqual(['dialogue.ivo.drone-bay']);
   s = readComms(s, { 'dialogue.ivo.drone-bay': ['drones', 'ok'] });
 
   // The starter parts grant: the bay is free.
   s = flyTo(content, s, site.x, site.y, site.manageRadius - 25);
   const credits = s.credits;
-  const plates = s.colony!.storage[PLATES] ?? 0;
+  const plates = s.colonies[0]!.storage[PLATES] ?? 0;
   const events: GameEvent[] = [];
   const built = applyCommand(content, s, cmd({ type: 'Build', def: 'building.industry.drone-bay', socket: 3 }));
   if (!built.ok) throw new Error(built.detail);
   s = built.value.state;
   events.push(...built.value.events);
   expect(s.credits).toBe(credits);
-  expect(s.colony!.storage[PLATES] ?? 0).toBe(plates);
+  expect(s.colonies[0]!.storage[PLATES] ?? 0).toBe(plates);
   // The Union's two basic drones are in the cradles.
   expect(events.filter((e) => e.type === 'DroneGiven')).toEqual([
-    { type: 'DroneGiven', def: 'drone.mining.mk1', drone: 'drone.instance.1', credits: 0 },
-    { type: 'DroneGiven', def: 'drone.cargo.mk1', drone: 'drone.instance.2', credits: 0 },
+    { type: 'DroneGiven', def: 'drone.mining.mk1', site: site.id, drone: 'drone.instance.1', credits: 0 },
+    { type: 'DroneGiven', def: 'drone.cargo.mk1', site: site.id, drone: 'drone.instance.2', credits: 0 },
   ]);
   expect(nextObjective(content, s, HANDS)!.id).toBe('deploy-miner');
   expect(selectHud(content, s).objective).toBe('More Than One Pair of Hands: Send a mining drone to cut ore (MANAGE at your rock)');
@@ -239,8 +239,8 @@ describe('chapter 2.1, More Than One Pair of Hands', () => {
   it('starts when Hollow-17 completes, grants the bay, supplies two drones, and pays 1,200 Cr once after one delivery', () => {
     const s = moreHands();
     expect(s.missions.completed.slice(-2)).toEqual([HOLLOW, HANDS]);
-    expect(s.colony!.drones.map((d) => d.def)).toEqual(['drone.mining.mk1', 'drone.cargo.mk1']);
-    expect(s.colony!.grants['building.industry.drone-bay'] ?? 0).toBe(0);
+    expect(s.colonies[0]!.drones.map((d) => d.def)).toEqual(['drone.mining.mk1', 'drone.cargo.mk1']);
+    expect(s.colonies[0]!.grants['building.industry.drone-bay'] ?? 0).toBe(0);
   });
 
   it('a player who already filled the cradles reassigns their own drones and is paid the two drones in credits', () => {
@@ -248,20 +248,20 @@ describe('chapter 2.1, More Than One Pair of Hands', () => {
     s = readComms(s);
     s = flyTo(content, s, site.x, site.y, site.manageRadius - 25);
     // An earlier bay, full of bought drones, before the Union's parts arrive.
-    const colony = s.colony!;
+    const colony = s.colonies[0]!;
     const own = [0, 1].map((i) => ({ id: `drone.instance.${colony.nextDrone + i}`, def: i === 0 ? 'drone.mining.mk1' : 'drone.cargo.mk1', task: null, phase: 'home' as const, status: 'idle' as const, rock: null, x: site.x, y: site.y, heading: 0, cargo: {}, accumulator: 0 }));
-    s = { ...s, colony: { ...colony, drones: own, nextDrone: colony.nextDrone + 2, buildings: [...colony.buildings, { id: `building.instance.${colony.nextBuilding}`, def: 'building.industry.drone-bay', socket: 4, recipe: null, reserved: null, progress: 0 }], nextBuilding: colony.nextBuilding + 1 } };
+    s = { ...s, colonies: [{ ...colony, drones: own, nextDrone: colony.nextDrone + 2, buildings: [...colony.buildings, { id: `building.instance.${colony.nextBuilding}`, def: 'building.industry.drone-bay', socket: 4, recipe: null, reserved: null, progress: 0, route: null }], nextBuilding: colony.nextBuilding + 1 }] };
     const credits = s.credits;
     const events: GameEvent[] = [];
     s = steps(content, s, HOLD, 1, events);
     // The bay objective is met by the bay already standing; the cradles are full, so each drone comes as its price.
     expect(events.filter((e) => e.type === 'DroneGiven')).toEqual([
-      { type: 'DroneGiven', def: 'drone.mining.mk1', drone: null, credits: 1250 },
-      { type: 'DroneGiven', def: 'drone.cargo.mk1', drone: null, credits: 900 },
+      { type: 'DroneGiven', def: 'drone.mining.mk1', site: null, drone: null, credits: 1250 },
+      { type: 'DroneGiven', def: 'drone.cargo.mk1', site: null, drone: null, credits: 900 },
     ]);
     expect(s.credits).toBe(credits + 2150);
     // The grant is still owed: the next bay is free.
-    expect(s.colony!.grants['building.industry.drone-bay']).toBe(1);
+    expect(s.colonies[0]!.grants['building.industry.drone-bay']).toBe(1);
     s = must(content, s, { type: 'AssignDrone', drone: own[0]!.id, task: { kind: 'mine', resource: FERRITE } });
     s = must(content, s, { type: 'AssignDrone', drone: own[1]!.id, task: { kind: 'sell', resource: PLATES, station: dock.id } });
     expect(nextObjective(content, s, HANDS)!.id).toBe('first-load');
@@ -537,9 +537,9 @@ const parkedPipit = (i: number) => ({ id: `ship.instance.${20 + i}`, hullId: 'hu
 describe('chapter 2 objective kinds', () => {
   it('drones count only drones of the role that have a task', () => {
     const base = onStage(moreHands(), HANDS, 1);
-    const idle = { ...base, colony: { ...base.colony!, drones: base.colony!.drones.map((d) => ({ ...d, task: null })) } };
+    const idle = { ...base, colonies: [{ ...base.colonies[0]!, drones: base.colonies[0]!.drones.map((d) => ({ ...d, task: null })) }] };
     expect(nextObjective(content, stepMissions(content, idle, []), HANDS)!.id).toBe('deploy-miner');
-    const minerOnly = { ...idle, colony: { ...idle.colony!, drones: idle.colony!.drones.map((d) => (d.def === 'drone.mining.mk1' ? { ...d, task: { kind: 'mine' as const, resource: FERRITE } } : d)) } };
+    const minerOnly = { ...idle, colonies: [{ ...idle.colonies[0]!, drones: idle.colonies[0]!.drones.map((d) => (d.def === 'drone.mining.mk1' ? { ...d, task: { kind: 'mine' as const, resource: FERRITE } } : d)) }] };
     const s = stepMissions(content, minerOnly, []);
     expect(s.missions.active[HANDS]!.done).toEqual(['deploy-miner']);
     expect(nextObjective(content, s, HANDS)!.id).toBe('deploy-hauler');
@@ -549,10 +549,10 @@ describe('chapter 2 objective kinds', () => {
     const base = onStage(moreHands(), HANDS, 2);
     const s = stepMissions(content, base, [
       { type: 'Sold', station: 'station.anchor.dock-nine', resource: PLATES, units: 30, credits: 600, fee: 0 },
-      { type: 'FleetSold', ship: 'ship.instance.2', resource: PLATES, units: 30, credits: 600 },
+      { type: 'FleetSold', ship: 'ship.instance.2', site: site.id, resource: PLATES, units: 30, credits: 600 },
     ]);
     expect(s.missions.active[HANDS]!.counts).toEqual({});
-    const done = stepMissions(content, s, [{ type: 'DroneSold', drone: 'drone.instance.2', resource: PLATES, units: 30, credits: 600 }]);
+    const done = stepMissions(content, s, [{ type: 'DroneSold', site: site.id, drone: 'drone.instance.2', resource: PLATES, units: 30, credits: 600 }]);
     expect(done.missions.completed).toContain(HANDS);
   });
 
@@ -566,7 +566,7 @@ describe('chapter 2 objective kinds', () => {
     expect(s.missions.active[SEAT]!.done).toEqual([]);
     s = stepMissions(content, { ...s, flags: { ...s.flags, 'captain.ship.instance.9': true } }, []);
     expect(s.missions.active[SEAT]!.done).toEqual(['hire']);
-    const hauling = { ...parked, job: { order: { kind: 'haul' as const, resource: PLATES }, phase: 'outbound' as const, ticks: 0, cargo: {}, recalled: false } };
+    const hauling = { ...parked, job: { order: { kind: 'haul' as const, resource: PLATES, site: site.id }, phase: 'outbound' as const, ticks: 0, cargo: {}, recalled: false } };
     s = stepMissions(content, { ...s, hangar: [hauling] }, []);
     expect(s.missions.active[SEAT]!.stage).toBe(1);
     const mining = { ...parked, job: { order: { kind: 'mine' as const, sector: dockNine.id, resource: FERRITE }, phase: 'outbound' as const, ticks: 0, cargo: {}, recalled: false } };
@@ -637,11 +637,11 @@ describe('chapter 2 effects and choice requirements', () => {
 
   it('a building grant needs a claim; a drone with no free cradle comes as its price', () => {
     const fresh = createNewGame(content);
-    expect(applyEffects(content, fresh, [{ type: 'grantBuilding', building: 'building.industry.drone-bay' }], [])).toBe(fresh);
+    expect(applyEffects(content, fresh, [{ type: 'grantBuilding', building: 'building.industry.drone-bay', site: null }], [])).toBe(fresh);
     const events: GameEvent[] = [];
-    const paid = applyEffects(content, fresh, [{ type: 'giveDrone', drone: 'drone.cargo.mk1' }], events);
+    const paid = applyEffects(content, fresh, [{ type: 'giveDrone', drone: 'drone.cargo.mk1', site: null }], events);
     expect(paid.credits).toBe(fresh.credits + 900);
-    expect(events).toEqual([{ type: 'DroneGiven', def: 'drone.cargo.mk1', drone: null, credits: 900 }]);
+    expect(events).toEqual([{ type: 'DroneGiven', def: 'drone.cargo.mk1', site: null, drone: null, credits: 900 }]);
   });
 
   it('a contact can leave with a flag, and a transmission opens at a flag-chosen entry', () => {

@@ -2,6 +2,7 @@ import { SIM_HZ } from './clock.ts';
 import type { Content, EnemyDef, SectorDef, StationDef, WeaponDef } from './content-types.ts';
 import { advancePhase, enemyRhythm, enemySpeed, enemyWeapon, encounterHere, isRegrouping, LEASH_MARGIN, nextPhaseDue, resolveEncounter, scriptedEnemy, scriptedSafe, withdrawn } from './encounters.ts';
 import { resolveCollisions } from './sector.ts';
+import { shieldCover, turretShots } from './defence.ts';
 import { enterSector, presentLandmarks, visibleContacts } from './world.ts';
 import type { CombatState, EnemyState, GameEvent, GameState } from './state.ts';
 import { shipStats } from './stats.ts';
@@ -39,9 +40,12 @@ export function enemyIntent(enemy: EnemyState, def?: EnemyDef, tick?: number): I
   return 'repositioning';
 }
 
-/** Damage one tick of a weapon does, split across shield then hull. Pure integer maths. */
-export function applyHit(weapon: WeaponDef, target: { shield: number; hull: number }): { shield: number; hull: number; toShield: number; toHull: number } {
-  const base = Math.floor((weapon.dps * 1000) / SIM_HZ);
+/**
+ * Damage one tick of a weapon does, split across shield then hull. Pure integer maths. `scalePermille`
+ * scales the tick's damage first (a colony shield field over the target passes 600 of every 1000).
+ */
+export function applyHit(weapon: WeaponDef, target: { shield: number; hull: number }, scalePermille = 1000): { shield: number; hull: number; toShield: number; toHull: number } {
+  const base = Math.floor((Math.floor((weapon.dps * 1000) / SIM_HZ) * scalePermille) / 1000);
   const vsShield = Math.floor((base * weapon.shieldPermille) / 1000);
   if (target.shield >= vsShield) return { shield: target.shield - vsShield, hull: target.hull, toShield: vsShield, toHull: 0 };
   // Whatever the shield could not stop reaches the hull at the hull multiplier.
@@ -198,14 +202,18 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
     // Enemy fire: only in the firing part of its rhythm, in range, and never at a docked ship.
     const range = Math.hypot(s.ship.x - enemy.x, s.ship.y - enemy.y);
     if (!disabled && mode === 'attack' && enemyIntent(enemy, def, s.tick) === 'firing' && range <= weaponNow.range && s.dockedAt === null && s.dialogue === null) {
-      const hit = applyHit(weaponNow, combat);
+      // A colony shield field over the ship takes its share of every hit.
+      const cover = shieldCover(content, s, s.ship.x, s.ship.y);
+      const hit = applyHit(weaponNow, combat, 1000 - (cover?.reductionPermille ?? 0));
       combat = { ...combat, shield: hit.shield, hull: hit.hull, lastHitTick: s.tick };
       events.push({ type: 'ShipHit', shield: hit.toShield, hull: hit.toHull });
     }
 
     // Player fire: auto-aimed at the selected hostile while in range.
+    let struck = false;
     if (combat.firing && s.target === enemy.id && stats.weapon !== null && range <= stats.weapon.range && s.dockedAt === null) {
       const hit = applyHit(stats.weapon, enemy);
+      struck = true;
       enemy = { ...enemy, shield: hit.shield, hull: hit.hull, lastHitTick: s.tick };
       // Once the shield is down, every hit also works on its engines and guns.
       if (!disabled && hit.shield === 0 && hit.hull > 0) {
@@ -216,13 +224,21 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
           events.push({ type: 'EnemyDisabled', enemy: enemy.id, untilTick: enemy.disabledUntilTick });
         } else enemy = { ...enemy, disable };
       }
-      // A boss that falls to its next threshold regroups into the next phase (a checkpoint).
-      if (enemy.hull > 0 && nextPhaseDue(def, enemy)) {
-        const advanced = advancePhase({ ...s, encounter }, def, enemy, events);
-        s = advanced.state;
-        encounter = s.encounter;
-        enemy = advanced.enemy;
-      }
+    }
+
+    // Colony turrets in range fire too (src/domain/defence.ts), whether or not the player is.
+    for (const shot of turretShots(content, s, enemy)) {
+      if (enemy.hull <= 0) break;
+      const hit = applyHit(shot.weapon, enemy);
+      struck = true;
+      enemy = { ...enemy, shield: hit.shield, hull: hit.hull, lastHitTick: s.tick };
+    }
+    // A boss that falls to its next threshold regroups into the next phase (a checkpoint).
+    if (struck && enemy.hull > 0 && nextPhaseDue(def, enemy)) {
+      const advanced = advancePhase({ ...s, encounter }, def, enemy, events);
+      s = advanced.state;
+      encounter = s.encounter;
+      enemy = advanced.enemy;
     }
 
     const clearTarget = (id: string): void => {

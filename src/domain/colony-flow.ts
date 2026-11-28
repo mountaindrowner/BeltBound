@@ -1,8 +1,9 @@
 import { SIM_HZ } from './clock.ts';
-import { machineStatus, powerReport, siteOf, storageCapacity, storageUsed, type MachineStatus } from './colony.ts';
+import { burnTicks, firstColony, machineStatus, powerReport, siteOf, storageCapacity, storageUsed, type MachineStatus } from './colony.ts';
 import type { Content } from './content-types.ts';
 import { haulerCycleTicks, minerCycleTicks, minimumLoad, nearestRock } from './drones.ts';
-import type { GameState } from './state.ts';
+import type { ColonyState, GameState } from './state.ts';
+import { planTrade } from './trade-dock.ts';
 import { rocksIn, sectorOfSite } from './world.ts';
 
 /**
@@ -51,8 +52,7 @@ export interface ColonyFlow {
 }
 
 /** Units per minute a mining drone of `defId` would bring home from the nearest rock of `resource`, or 0 if there is none. */
-export function minerRatePerMinute(content: Content, state: GameState, defId: string, resource: string, rockId: string | null = null): number {
-  const colony = state.colony;
+export function minerRatePerMinute(content: Content, state: GameState, defId: string, resource: string, rockId: string | null = null, colony: ColonyState | null = firstColony(state)): number {
   if (colony === null) return 0;
   const def = content.drones.get(defId)!;
   const site = siteOf(content, colony);
@@ -65,8 +65,8 @@ export function minerRatePerMinute(content: Content, state: GameState, defId: st
   return cycle === null ? 0 : (def.cargo * TICKS_PER_MINUTE) / cycle;
 }
 
-export function colonyFlow(content: Content, state: GameState): ColonyFlow {
-  const colony = state.colony;
+/** The forecast for one colony (the first claim unless another is named). */
+export function colonyFlow(content: Content, state: GameState, colony: ColonyState | null = firstColony(state)): ColonyFlow {
   if (colony === null) return { entries: [], machines: [], drones: [], storageNetPerMinute: 0 };
   const site = siteOf(content, colony);
   const sector = content.sectors.get(sectorOfSite(content, colony.site))!;
@@ -85,7 +85,7 @@ export function colonyFlow(content: Content, state: GameState): ColonyFlow {
   for (const d of colony.drones) {
     const def = content.drones.get(d.def)!;
     if (def.role !== 'miner') continue;
-    const capacity = d.task?.kind === 'mine' ? minerRatePerMinute(content, state, d.def, d.task.resource, d.rock) : 0;
+    const capacity = d.task?.kind === 'mine' ? minerRatePerMinute(content, state, d.def, d.task.resource, d.rock, colony) : 0;
     const rate = full ? 0 : capacity;
     if (d.task?.kind === 'mine') add({ kind: 'drone', id: d.id }, d.task.resource, rate);
     droneFlows.set(d.id, { drone: d.id, perMinute: rate, capacityPerMinute: capacity });
@@ -152,6 +152,22 @@ export function colonyFlow(content: Content, state: GameState): ColonyFlow {
     const rate = Math.max(0, Math.min(capacity, onHand + produced - consumed - taken));
     add({ kind: 'drone', id: d.id }, task.resource, -rate);
     droneFlows.set(d.id, { drone: d.id, perMinute: rate, capacityPerMinute: capacity });
+  }
+
+  // 4. Fuel burners: a lit one burns its load over its burn time.
+  for (const b of colony.buildings) {
+    const def = content.buildings.get(b.def)!;
+    if (def.fuel === null || !power.lit.has(b.id)) continue;
+    add({ kind: 'building', id: b.id }, def.fuel.resource, -(def.fuel.units * TICKS_PER_MINUTE) / burnTicks(def));
+  }
+
+  // 5. Trade docks: a powered dock with a route moves one load per round trip (a forecast from today's stock).
+  for (const b of colony.buildings) {
+    if (b.route === null || !power.powered.has(b.id)) continue;
+    const plan = planTrade(content, state, colony, b, b.route.order);
+    const trip = plan.loadTicks + 2 * plan.legTicks;
+    const load = Math.min(content.buildings.get(b.def)!.trade!.cargo, plan.units);
+    if (trip > 0 && load > 0) add({ kind: 'building', id: b.id }, b.route.order.resource, ((b.route.order.kind === 'sell' ? -1 : 1) * load * TICKS_PER_MINUTE) / trip);
   }
 
   const storageNetPerMinute = entries.reduce((n, e) => n + e.perMinute, 0);

@@ -11,6 +11,7 @@ import { homeStation } from '../domain/combat.ts';
 import { SIM_HZ } from '../domain/clock.ts';
 import { NO_INPUT } from '../domain/flight.ts';
 import { createNewGame } from '../domain/new-game.ts';
+import { sectorOfSite } from '../domain/world.ts';
 import type { GameEvent } from '../domain/state.ts';
 import { DomInput } from '../platform/input/dom-input.ts';
 import { resolveTap } from '../platform/input/touch-controls.ts';
@@ -84,7 +85,7 @@ function saveSoundSettings(s: SoundSettings): void {
 }
 const AUTOSAVE_TICKS = 30 * 30;
 /** Transactions that must be durable before anything else happens (masterplan §05.4). */
-const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'LaneJumped', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'ShipCaptured', 'ShipSold', 'ContractAccepted', 'ContractDeclined', 'ContractCompleted', 'ContractAbandoned', 'AmendsMade', 'ScanPulsed', 'DeepScanned', 'CaptainHired', 'JobAssigned', 'PhraseLearned', 'PhrasebookBought', 'JobRecalled', 'FleetJobEnded', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed', 'MissionCompleted', 'MissionStageCompleted', 'MissionPinned', 'SupplyUsed', 'HullGiven', 'DroneGiven', 'HullGranted', 'CreditsPaid', 'EnemySurrendered', 'WreckRecovered', 'EncounterArmed', 'EncounterResolved', 'EncounterWithdrew', 'BossPhaseChanged']);
+const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'LaneJumped', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'ShipCaptured', 'ShipSold', 'ContractAccepted', 'ContractDeclined', 'ContractCompleted', 'ContractAbandoned', 'AmendsMade', 'ScanPulsed', 'DeepScanned', 'CaptainHired', 'JobAssigned', 'PhraseLearned', 'PhrasebookBought', 'JobRecalled', 'FleetJobEnded', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed', 'MissionCompleted', 'MissionStageCompleted', 'MissionPinned', 'SupplyUsed', 'HullGiven', 'DroneGiven', 'HullGranted', 'CreditsPaid', 'EnemySurrendered', 'WreckRecovered', 'EncounterArmed', 'EncounterResolved', 'EncounterWithdrew', 'BossPhaseChanged', 'RouteSet', 'DockTraded', 'ClaimSlotsRaised']);
 
 function loadMirrorSetting(): boolean {
   try {
@@ -188,15 +189,22 @@ async function boot(): Promise<void> {
   let savedAtUtcMs: number | null = loaded?.savedAtUtcMs ?? null;
   let offlineNote: string | null = null;
   const creditAway = (): void => {
-    const before = game.state.colony?.storage ?? {};
+    const before = new Map(game.state.colonies.map((c) => [c.id, c.storage] as const));
     const result = game.creditOffline(Date.now());
     if (result.batches === 0) return;
-    const after = game.state.colony?.storage ?? {};
-    const gained = Object.entries(after)
-      .map(([id, n]) => [id, n - (before[id] ?? 0)] as const)
-      .filter(([, n]) => n > 0)
-      .map(([id, n]) => `${n} ${content.resources.get(id)!.name.toLowerCase()}`);
-    offlineNote = `While you were away (${Math.max(1, Math.round(result.appliedMs / 60000))} min): ${gained.join(', ') || `${result.batches} batches`}`;
+    // One line per colony that made something; the rock is named when there are several.
+    const several = game.state.colonies.length > 1;
+    const lines = game.state.colonies.flatMap((c) => {
+      const was = before.get(c.id) ?? {};
+      const gained = Object.entries(c.storage)
+        .map(([id, n]) => [id, n - (was[id] ?? 0)] as const)
+        .filter(([, n]) => n > 0)
+        .map(([id, n]) => `${n} ${content.resources.get(id)!.name.toLowerCase()}`);
+      if (gained.length === 0) return [];
+      const name = content.sectors.get(sectorOfSite(content, c.site))!.claimSites.find((s) => s.id === c.site)!.claimedName;
+      return [several ? `${name}: ${gained.join(', ')}` : gained.join(', ')];
+    });
+    offlineNote = `While you were away (${Math.max(1, Math.round(result.appliedMs / 60000))} min): ${lines.join('; ') || `${result.batches} batches`}`;
   };
   if (loaded) creditAway();
   else game.recordWallClock(Date.now());
@@ -381,7 +389,7 @@ async function boot(): Promise<void> {
       if (e.type === 'MiningStopped' && reasons[e.reason]) hud.showToast(reasons[e.reason]!);
       if (e.type === 'Sold') hud.showToast(`Sold ${e.units} for ${e.credits.toLocaleString('en-US')} Cr${e.fee > 0 ? ` (brokerage ${e.fee.toLocaleString('en-US')})` : ''}`);
       if (e.type === 'ModuleInstalled') hud.showToast(`${content.modules.get(e.module)!.name} fitted`);
-      if (e.type === 'Claimed') hud.showToast('Claim registered. This rock is yours.');
+      if (e.type === 'Claimed') hud.showToast(game.state.colonies.length > 1 ? `Claim registered: claim ${game.state.colonies.length} of ${game.state.claimSlots}. This rock is yours too.` : 'Claim registered. This rock is yours.');
       if (e.type === 'LaneJumped') hud.showToast(`Lane transit to ${content.systems.get(e.system)!.name}… (${e.fuel} fuel cell burned)`, 2600);
       if (e.type === 'SectorChanged' && !events.some((x) => x.type === 'LaneJumped')) hud.showToast(`Entered ${content.sectors.get(e.to)!.name}`);
       if (e.type === 'SectorChanged' && events.some((x) => x.type === 'LaneJumped')) window.setTimeout(() => hud.showToast(`Entered ${content.systems.get(content.sectors.get(e.to)!.system)!.name}: ${content.sectors.get(e.to)!.name}`, 3000), 2600);
@@ -459,6 +467,18 @@ async function boot(): Promise<void> {
       if (e.type === 'ShipSwitched') hud.showToast(`Now flying your ${game.state.shipName}.`);
       if (e.type === 'Repaired') hud.showToast(`Repaired ${e.hull} hull for ${e.credits} Cr`);
       if (e.type === 'DroneSold') hud.showToast(`Cargo drone sold ${e.units} ${content.resources.get(e.resource)!.name.toLowerCase()} for ${e.credits} Cr`);
+      if (e.type === 'DockTraded') {
+        const name = content.resources.get(e.resource)!.name.toLowerCase();
+        hud.showToast(e.kind === 'sell' ? `Trade dock sold ${e.units} ${name} for ${e.credits.toLocaleString('en-US')} Cr` : `Trade dock bought ${e.units} ${name} for ${e.credits.toLocaleString('en-US')} Cr`);
+      }
+      if (e.type === 'FuelRanOut') {
+        const rock = content.sectors.get(sectorOfSite(content, e.site))!.claimSites.find((s) => s.id === e.site)!.claimedName;
+        const def = game.state.colonies.find((c) => c.site === e.site)?.buildings.find((b) => b.id === e.building)?.def;
+        const building = def === undefined ? undefined : content.buildings.get(def);
+        const fuel = building?.fuel ? content.resources.get(building.fuel.resource)!.name.toLowerCase() : 'fuel';
+        hud.showToast(`${rock}: the ${building?.name.toLowerCase() ?? 'reactor'} is out of ${fuel}s and has gone dark.`, 4500);
+      }
+      if (e.type === 'ClaimSlotsRaised') hud.showToast(`Claim licence widened: you may hold ${e.slots} claims.`, 4500);
       if (e.type === 'SupplyUsed') hud.showToast(`${content.supplies.get(e.supply)!.name} used: +${e.hull} hull`);
       if (e.type === 'ModuleGiven') hud.showToast(`${content.modules.get(e.module)!.name} added to your spare modules: fit it at a workshop.`, 4000);
       if (e.type === 'BuildingGranted') hud.showToast(`Parts for a ${content.buildings.get(e.building)!.name.toLowerCase()} are waiting at your rock: the next one you build is free.`, 4000);

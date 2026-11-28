@@ -191,7 +191,7 @@ describe('just-in-time lessons', () => {
     out = act(s, { type: 'Build', def: 'building.industry.refinery', socket: 0 });
     s = out.state;
     expect(due(s)).toContain('lesson.recipe');
-    out = act(s, { type: 'SetRecipe', building: s.colony!.buildings.find((b) => b.def === 'building.industry.refinery')!.id, recipe: 'recipe.ferrite-plates' });
+    out = act(s, { type: 'SetRecipe', building: s.colonies[0]!.buildings.find((b) => b.def === 'building.industry.refinery')!.id, recipe: 'recipe.ferrite-plates' });
     expect(learnedBy(out.events)).toEqual(['lesson.recipe']);
     s = out.state;
     // The advice line has no completion of its own: it is put away, by tapping Show or "Got it".
@@ -215,12 +215,12 @@ describe('just-in-time lessons', () => {
 
   it('drone bay and drones: learned when a drone has a job', () => {
     let s = claimed();
-    s = applyEffects(content, s, [{ type: 'grantBuilding', building: 'building.industry.drone-bay' }], []);
+    s = applyEffects(content, s, [{ type: 'grantBuilding', building: 'building.industry.drone-bay', site: null }], []);
     s = must(content, s, { type: 'Build', def: 'building.industry.drone-bay', socket: 3 });
     expect(due(s)).toContain('lesson.drones');
     expect(selectorsOf(selectCoach(content, s, ctx({ panel: 'colony' })).find((c) => c.id === 'lesson.drones'))).toEqual(['#colony-drones button[data-job]:not([disabled])']);
-    s = applyEffects(content, s, [{ type: 'giveDrone', drone: 'drone.mining.mk1' }], []);
-    const out = act(s, { type: 'AssignDrone', drone: s.colony!.drones[0]!.id, task: { kind: 'mine', resource: FERRITE } });
+    s = applyEffects(content, s, [{ type: 'giveDrone', drone: 'drone.mining.mk1', site: null }], []);
+    const out = act(s, { type: 'AssignDrone', drone: s.colonies[0]!.drones[0]!.id, task: { kind: 'mine', resource: FERRITE } });
     expect(learnedBy(out.events)).toEqual(['lesson.drones']);
   });
 
@@ -443,7 +443,7 @@ describe('saves (schema 14)', () => {
     const d = decodeSave(fixture('save-v13-chapter1-done-at-the-rock.json'), content);
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
-    expect(s.schemaVersion).toBe(14);
+    expect(s.schemaVersion).toBe(15);
     expect(s.tutorial).toMatchObject({ step: content.tutorialSteps.length - 1, skipped: false, replay: null });
     // A colony with a solar array and a refinery at work, a raider fought, calls answered, a jump not yet made.
     expect(s.tutorial.lessons).toEqual(expect.arrayContaining(['lesson.claim', 'lesson.manage', 'lesson.build', 'lesson.recipe', 'lesson.unload', 'lesson.raider', 'lesson.comms']));

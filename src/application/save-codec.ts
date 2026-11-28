@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import type { Content } from '../domain/content-types.ts';
-import { storageCapacity, storageUsed } from '../domain/colony.ts';
+import { MAX_CLAIM_SLOTS, type Content } from '../domain/content-types.ts';
+import { burnTicks, storageCapacity, storageUsed } from '../domain/colony.ts';
+import { routeBlocker } from '../domain/trade-dock.ts';
 import { SIM_HZ } from '../domain/clock.ts';
 import { cargoUsed, fail, ok, type GameState, type Result } from '../domain/state.ts';
 import { evaluateFit } from '../domain/stats.ts';
@@ -16,9 +17,11 @@ import { lessonsAlreadyLearned } from '../domain/tutorial.ts';
  * 12 = adds `missions`, `comms` (waiting transmissions) and `supplies` (the ship's locker).
  * 13 = adds `marketMemory` (prices last seen per station), scripted encounters, and boss phases on enemies.
  * 14 = adds the lessons learned (`tutorial.lessons`) and the coaching replay (`tutorial.replay`).
+ * 15 = several claims: `colony` becomes `colonies` (each with an `id`), with `nextColony` and the claim licence
+ *      `claimSlots`; buildings gain a trade dock `route`; a fleet haul order names the colony `site` it hauls from.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 14;
+export const SAVE_SCHEMA_VERSION = 15;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -193,10 +196,29 @@ const stateV13Shape = {
   marketMemory: z.record(z.string(), z.strictObject({ tick: q, stock: z.record(z.string(), q) })),
 };
 const stateV13Schema = z.strictObject(stateV13Shape);
-const stateSchema = z.strictObject({
+const stateV14Shape = {
   ...stateV13Shape,
   schemaVersion: z.literal(14),
   tutorial: z.strictObject({ step: q, skipped: z.boolean(), lessons: z.array(z.string()).max(64), replay: q.nullable() }),
+};
+const stateV14Schema = z.strictObject(stateV14Shape);
+const tradeOrderSchema = z.strictObject({ kind: z.enum(['sell', 'buy']), resource: z.string(), station: z.string(), keep: z.number().int().min(0).max(10_000) });
+const buildingV15Schema = z.strictObject({
+  ...colonyV2Shape.buildings.element.shape,
+  route: z.strictObject({ order: tradeOrderSchema, phase: z.enum(['home', 'outbound', 'returning']), ticks: q, cargo: bag }).nullable(),
+});
+const colonyV15Schema = z.strictObject({ ...colonySchema.shape, id: z.string().regex(/^colony\.[1-9][0-9]{0,5}$/), buildings: z.array(buildingV15Schema).max(64) });
+const fleetOrderV15 = z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('mine'), sector: z.string(), resource: z.string() }), z.strictObject({ kind: z.literal('haul'), resource: z.string(), site: z.string() })]);
+const fleetJobV15 = z.strictObject({ ...fleetJob.shape, order: fleetOrderV15 });
+const { colony: _singleColony, ...stateV14WithoutColony } = stateV14Shape;
+void _singleColony;
+const stateSchema = z.strictObject({
+  ...stateV14WithoutColony,
+  schemaVersion: z.literal(15),
+  colonies: z.array(colonyV15Schema).max(MAX_CLAIM_SLOTS),
+  nextColony: z.number().int().min(1).max(1_000_000),
+  claimSlots: z.number().int().min(1).max(MAX_CLAIM_SLOTS),
+  hangar: z.array(z.strictObject({ ...storedShipSchema.shape, job: fleetJobV15.nullable() })).max(16),
 });
 
 /**
@@ -312,16 +334,31 @@ function migrateV12toV13(v12: z.infer<typeof stateV12Schema>): z.infer<typeof st
   return { ...v12, schemaVersion: 13, encounter: { ...v12.encounter, enemy, scripted: [] }, marketMemory };
 }
 
-function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content): z.infer<typeof stateSchema> {
+function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content): z.infer<typeof stateV14Schema> {
   // v14 adds lessons. A lesson whose concept the save has clearly used already is learned (a colony
   // means the claim, a fight means the raider lesson, a call answered means COMMS), so an old pilot is
   // not taught what they know; the rest come up when they first matter. No replay is running.
   const tutorial = { ...v13.tutorial, lessons: [], replay: null };
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 14, tutorial });
+  // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
+  const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null })) }];
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 15, colonies, tutorial });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateSchema } as const;
+function migrateV14toV15(v14: z.infer<typeof stateV14Schema>, content: Content): z.infer<typeof stateSchema> {
+  // v15 holds several claims. The one colony becomes the first of a list (`colony.1`, its buildings and
+  // drones untouched; no building has a trade route yet), and the claim licence covers one rock, as it
+  // did. A ship hauling colony goods names the colony it hauls from: the one there was (a haul job could
+  // not be given without one; if a save somehow has none, the first claim site keeps the job readable,
+  // and the job then reports that there is no colony there).
+  const { colony, ...rest } = v14;
+  const colonies = colony === null ? [] : [{ ...colony, id: 'colony.1', buildings: colony.buildings.map((b) => ({ ...b, route: null })) }];
+  const haulSite = colony?.site ?? [...content.sectors.values()].flatMap((x) => x.claimSites)[0]?.id ?? '';
+  const hangar = v14.hangar.map((sh) => (sh.job === null ? { ...sh, job: null } : { ...sh, job: { ...sh.job, order: sh.job.order.kind === 'haul' ? { kind: 'haul' as const, resource: sh.job.order.resource, site: haulSite } : sh.job.order } }));
+  return { ...rest, schemaVersion: 15, colonies, nextColony: colonies.length + 1, claimSlots: 1, hangar };
+}
+
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -339,6 +376,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 11: return migrateV11toV12(s as z.infer<typeof stateV11Schema>);
     case 12: return migrateV12toV13(s as z.infer<typeof stateV12Schema>);
     case 13: return migrateV13toV14(s as z.infer<typeof stateV13Schema>, content);
+    case 14: return migrateV14toV15(s as z.infer<typeof stateV14Schema>, content);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -443,7 +481,8 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     if (sh.job !== null) {
       const j = sh.job;
       if (!state.flags[`captain.${sh.id}`]) return fail('invalid', `your ${sh.name} is on a job without a captain`);
-      if (!content.resources.has(j.order.resource) || (j.order.kind === 'mine' && !content.sectors.has(j.order.sector))) return fail('unknown-content', `the job of your ${sh.name} names unknown content`);
+      const haulsFrom = j.order.kind === 'haul' ? j.order.site : null;
+      if (!content.resources.has(j.order.resource) || (j.order.kind === 'mine' && !content.sectors.has(j.order.sector)) || (haulsFrom !== null && ![...content.sectors.values()].some((x) => x.claimSites.some((c) => c.id === haulsFrom)))) return fail('unknown-content', `the job of your ${sh.name} names unknown content`);
       for (const r of Object.keys(j.cargo)) if (!content.resources.has(r)) return fail('unknown-content', `save references unknown resource ${r}`);
       if (Object.values(j.cargo).reduce((a, b) => a + b, 0) > st.cargoCapacity) return fail('invalid', `your ${sh.name} carries more than it can`);
     }
@@ -458,19 +497,36 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
   if (state.dockedAt !== null && !sector.stations.some((s) => s.id === state.dockedAt)) return fail('invalid', 'docked at an unknown station');
   for (const s of [...content.sectors.values()].flatMap((x) => x.stations)) if (!state.markets[s.id]) return fail('invalid', 'market data is missing');
   if (state.dialogue !== null && !content.dialogues.get(state.dialogue.id)?.nodes[state.dialogue.node]) return fail('invalid', 'conversation state is inconsistent');
-  if (state.colony !== null) {
-    const colony = state.colony;
+  // Several claims: within the licence, one colony per site, ids in claim order below the next serial.
+  if (state.colonies.length > state.claimSlots) return fail('invalid', 'more claims than the claim licence covers');
+  if (new Set(state.colonies.map((c) => c.site)).size !== state.colonies.length) return fail('invalid', 'a rock is claimed twice');
+  const serials = state.colonies.map((c) => Number(c.id.slice('colony.'.length)));
+  if (serials.some((n, i) => n >= state.nextColony || (i > 0 && n <= serials[i - 1]!))) return fail('invalid', 'colony ids are out of order');
+  for (const colony of state.colonies) {
     const site = [...content.sectors.values()].flatMap((x) => x.claimSites).find((s) => s.id === colony.site);
     if (!site) return fail('unknown-content', 'save references an unknown claim site');
     const sockets = new Set<number>();
+    if (new Set(colony.buildings.map((b) => b.id)).size !== colony.buildings.length) return fail('invalid', 'duplicate building ids');
     for (const b of colony.buildings) {
       const def = content.buildings.get(b.def);
       if (!def) return fail('unknown-content', `save references unknown building ${b.def}`);
       if (b.socket >= site.sockets.length || sockets.has(b.socket)) return fail('invalid', 'colony sockets are inconsistent');
       sockets.add(b.socket);
       if (b.recipe !== null && content.recipes.get(b.recipe)?.machine !== def.machine) return fail('invalid', 'a building runs a recipe it cannot run');
-      if (b.reserved !== null && b.recipe === null) return fail('invalid', 'a building holds inputs without a recipe');
       for (const r of Object.keys(b.reserved ?? {})) if (!content.resources.has(r)) return fail('unknown-content', `save references unknown resource ${r}`);
+      if (def.fuel !== null) {
+        // A fuel burner holds exactly one load while lit, burned for less than its burn time.
+        const fuel = def.fuel;
+        if (b.reserved !== null && (Object.keys(b.reserved).length !== 1 || b.reserved[fuel.resource] !== fuel.units)) return fail('invalid', 'a reactor holds the wrong fuel');
+        if (b.progress >= burnTicks(def) || (b.reserved === null && b.progress !== 0)) return fail('invalid', 'a reactor burn is inconsistent');
+      } else if (b.reserved !== null && b.recipe === null) return fail('invalid', 'a building holds inputs without a recipe');
+      if (b.route !== null) {
+        const problem = def.trade === null ? 'a route on a building that is not a trade dock' : routeBlocker(content, colony, b, b.route.order);
+        if (problem !== null) return fail('invalid', `a trade route is inconsistent: ${problem}`);
+        for (const r of Object.keys(b.route.cargo)) if (r !== b.route.order.resource) return fail('invalid', 'a shuttle carries goods its route does not trade');
+        if (Object.values(b.route.cargo).reduce((x, y) => x + y, 0) > def.trade!.cargo) return fail('invalid', 'a shuttle carries more than it can');
+        if (b.route.phase === 'home' && Object.keys(b.route.cargo).length > 0) return fail('invalid', 'a shuttle at home with goods aboard');
+      }
     }
     for (const r of Object.keys(colony.storage)) if (!content.resources.has(r)) return fail('unknown-content', `save references unknown resource ${r}`);
     if (storageUsed(colony) > storageCapacity(content, colony)) return fail('invalid', 'colony storage exceeds capacity');
