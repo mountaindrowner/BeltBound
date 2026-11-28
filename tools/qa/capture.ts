@@ -693,7 +693,8 @@ try {
     await page.waitForTimeout(900);
     await player.shot('39-pulse.png');
     check(((await page.locator('#btn-scan').textContent()) ?? '').startsWith('Scan '), 'the Scan button should count down while recharging');
-    await page.locator('#btn-map').tap();
+    // The minimap opens this sector's chart (the Map button opens the system view).
+    await page.locator('#minimap').tap();
     await page.waitForSelector('button[data-target="landmark.patience"]');
     await player.shot('40-signal-on-map.png');
     await page.locator('button[data-target="landmark.patience"]').tap();
