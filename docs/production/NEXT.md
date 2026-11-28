@@ -4,7 +4,7 @@ Bounded tasks in priority order.
 
 ## Quality passes ("triple A standards", owner 2026-11-28)
 
-Done: sound (synthesised prototype cues, music layers, mixer, measured levels); game feel (shake, flashes, explosions, HUD pulses, Reduce motion). Done: balance harness and findings (`docs/balance/FINDINGS.md`). Next: accessibility settings and a performance budget measured in busy sectors.
+Done: sound (synthesised prototype cues, music layers, mixer, measured levels); game feel (shake, flashes, explosions, HUD pulses, Reduce motion). Done: balance harness and findings (`docs/balance/FINDINGS.md`); accessibility (text size, ore legend) and a frame-time baseline in the busiest scenes (`docs/testing/evidence/performance.md`). Next once the owner decides the retune: apply it and rerun `npm run balance`; then device performance runs (needs phones).
 
 ## Owner input that unblocks gates (none of this stops engineering)
 

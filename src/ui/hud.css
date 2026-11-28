@@ -122,7 +122,8 @@ body {
 #objective {
   position: absolute;
   left: var(--pad-l);
-  top: calc(var(--pad-t) + 90px);
+  /* Just under the status box, whose height follows the text size. */
+  top: calc(var(--pad-t) + 6.4em);
   max-width: min(46vw, 400px);
   padding: 6px 12px;
   text-align: left;
@@ -285,6 +286,15 @@ button:focus-visible {
 .mirrored #toast {
   left: calc(var(--pad-l) + 312px);
   right: calc(var(--pad-r) + 96px);
+}
+
+/* Map legend swatches beside ore names. */
+.legend .swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 0 4px 0 2px;
+  vertical-align: middle;
 }
 
 /* HUD pulses when money or cargo change. */

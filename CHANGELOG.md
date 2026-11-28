@@ -2,6 +2,11 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.19.0 — Accessibility and performance (unreleased)
+
+- A Text size setting in the menu (Normal, Large, Largest) scales the HUD, panels and dialogue; the objective line moves down with the larger status plate.
+- The sector chart has an ore legend, so rock colours are explained in words, not by colour alone.
+
 ## 0.18.0 — Game feel (unreleased)
 
 - Hits shake the view a little; pirates flash when your shots land and break apart in fire, flying plates and smoke when destroyed.

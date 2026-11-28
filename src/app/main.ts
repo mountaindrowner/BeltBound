@@ -26,6 +26,21 @@ import { renderAll, WebAudioEngine } from '../platform/audio/web-audio-engine.ts
 const MIRROR_KEY = 'beltborn.settings.mirror-controls';
 const SOUND_KEY = 'beltborn.settings.sound';
 const MOTION_KEY = 'beltborn.settings.reduce-motion';
+const TEXT_KEY = 'beltborn.settings.text-size';
+const TEXT_SIZES = [
+  { id: 'normal', label: 'Normal', scale: 1 },
+  { id: 'large', label: 'Large', scale: 1.15 },
+  { id: 'largest', label: 'Largest', scale: 1.3 },
+] as const;
+
+function loadTextSize(): number {
+  try {
+    const i = TEXT_SIZES.findIndex((t) => t.id === localStorage.getItem(TEXT_KEY));
+    return i < 0 ? 0 : i;
+  } catch {
+    return 0;
+  }
+}
 
 /** Reduced motion: the stored choice, or else the device setting. */
 function loadReducedMotion(): boolean {
@@ -94,6 +109,9 @@ async function boot(): Promise<void> {
   let mirrored = loadMirrorSetting();
   let sound = loadSoundSettings();
   let reducedMotion = loadReducedMotion();
+  let textSize = loadTextSize();
+  const applyTextSize = (): void => document.documentElement.style.setProperty('--text-scale', String(TEXT_SIZES[textSize]!.scale));
+  applyTextSize();
   document.body.classList.toggle('reduce-motion', reducedMotion);
   let menuPaused = false;
   let saveNote = 'Not saved yet.';
@@ -230,6 +248,16 @@ async function boot(): Promise<void> {
         sound = s;
         audioEngine.setSettings(s);
         saveSoundSettings(s);
+      },
+      textSize: () => TEXT_SIZES[textSize]!.label,
+      nextTextSize: () => {
+        textSize = (textSize + 1) % TEXT_SIZES.length;
+        applyTextSize();
+        try {
+          localStorage.setItem(TEXT_KEY, TEXT_SIZES[textSize]!.id);
+        } catch {
+          // session only
+        }
       },
       reducedMotion: () => reducedMotion,
       toggleReducedMotion: () => {
@@ -375,6 +403,12 @@ async function boot(): Promise<void> {
     // QA: render every cue and music layer offline and report peaks (no sound is played).
     (window as unknown as { beltbornAudioCheck: (wav: boolean) => Promise<unknown> }).beltbornAudioCheck = (wav) => renderAll(audioManifest(), wav);
     (window as unknown as { beltbornAudioRunning: () => boolean }).beltbornAudioRunning = () => audioEngine.running;
+    // QA: frame timing ring (simulation, scene update, frame interval in ms).
+    (window as unknown as { beltbornTiming: () => unknown }).beltbornTiming = () => {
+      const t = scene.timing;
+      const n = Math.min(t.n, 900);
+      return { n, sim: Array.from(t.sim.slice(0, n)), update: Array.from(t.update.slice(0, n)), interval: Array.from(t.interval.slice(0, n)), heap: (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? null };
+    };
   }
 
   const view = fitView(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);

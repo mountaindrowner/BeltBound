@@ -19,7 +19,8 @@ const C = {
   violet: '#BBA5E5',
 } as const;
 
-const ROCK_COLOUR: Record<string, string> = {
+/** Rock colours on the charts; the map panel prints a legend so ore is never told by colour alone. */
+export const ROCK_COLOUR: Record<string, string> = {
   'resource.ferrite-ore': '#BA7B38',
   'resource.copper-ore': '#C35454',
   'resource.silicate': '#A0A8B0',

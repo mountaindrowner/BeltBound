@@ -255,3 +255,12 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Shake | Whole-pixel offsets from a fixed six-step pattern, decaying; amplitudes 1–4 px by event | phone feel test |
 | Flashes | Palette tints for under 100 ms; no full-screen flashes anywhere | photosensitivity review |
 | Reduce motion | A menu setting, defaulting to `prefers-reduced-motion`; removes shake and flashes, keeps colour feedback | — |
+
+## 2026-11-28 — accessibility and performance
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Text size | Three steps (1, 1.15, 1.3) on one root variable; layout offsets in em so plates move with the text; stored on the device, not in the save | native OS font scaling |
+| Colour alone | Ore colours on the chart carry a named legend; hostility already has a red border plus words on the target card | owner colour-vision review |
+| Frame timing | Measured in the flight scene with `performance.now()` around the fixed steps and our scene update; frame interval between updates; a 900-frame ring buffer read only by the e2e probe, no cost when nobody reads it | — |
+| Budget evidence | Headless runs are a regression baseline only; §14.1 pass/fail needs real devices | devices available |

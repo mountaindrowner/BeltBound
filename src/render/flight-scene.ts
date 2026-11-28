@@ -92,6 +92,8 @@ export class FlightScene extends Phaser.Scene {
   /** Seconds since the last active pulse, or null; pings show for four seconds. */
   private pulseAge: number | null = null;
   private laneTransit = false;
+  /** Frame timing for the performance check (masterplan §14.1): ms per frame for simulation, scene update and the whole frame interval. Ring of the last 900 frames. */
+  readonly timing = { sim: new Float32Array(900), update: new Float32Array(900), interval: new Float32Array(900), n: 0 };
   private lastShieldHit = -100;
   private readonly landmarkSprites = new Map<string, Phaser.GameObjects.Image>();
   private readyFired = false;
@@ -425,6 +427,7 @@ export class FlightScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     const { game } = this.deps;
+    const t0 = performance.now();
     let alpha = 1;
     if (this.deps.isPaused()) {
       this.accumulator.reset();
@@ -433,6 +436,7 @@ export class FlightScene extends Phaser.Scene {
       for (let i = 0; i < frame.steps; i++) game.step(this.deps.readInput());
       alpha = frame.alpha;
     }
+    const t1 = performance.now();
     this.frameCount++;
     this.syncShipSprite();
 
@@ -488,6 +492,10 @@ export class FlightScene extends Phaser.Scene {
     this.syncEnemy();
     this.drawOverlay(sx, sy, heading, delta);
     this.deps.onFrame();
+    const i = this.timing.n++ % 900;
+    this.timing.sim[i] = t1 - t0;
+    this.timing.update[i] = performance.now() - t1;
+    this.timing.interval[i] = delta;
   }
 
   private drawOverlay(sx: number, sy: number, heading: number, delta: number): void {

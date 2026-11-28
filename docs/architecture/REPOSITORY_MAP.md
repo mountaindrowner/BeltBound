@@ -27,6 +27,7 @@ docs/
   architecture/REPOSITORY_MAP.md, SYSTEM_MAP.md   [T]
   production/STATUS.md, NEXT.md, DECISIONS.md, ART_REVIEW.md   [T]
   testing/evidence/m1/*.png       [R] screenshots from the touch play-through (`npm run test:e2e`)
+  testing/evidence/audio-levels.md [R] offline-rendered peak levels per cue
 content/
   resources.json, modules.json, hulls.json, sectors.json, buildings.json, recipes.json, drones.json, enemies.json, contracts.json, factions.json, fleet.json, languages.json, audio.json, systems.json, new-game.json, tutorial.json   [T] game data
   dialogues/                      [T] authored conversation graphs

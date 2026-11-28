@@ -3,7 +3,7 @@ import { selectCodex, selectColony, selectContracts, selectDialogue, selectHanga
 import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
 import { courseWaypoint, selectReachMap, selectSectorMap, selectSystemMap, type Course } from '../application/navigation.ts';
 import { el, h } from './dom.ts';
-import { drawReach, drawSector, drawSystem } from './map-draw.ts';
+import { drawReach, drawSector, drawSystem, ROCK_COLOUR } from './map-draw.ts';
 
 export interface NavActions {
   readonly course: () => Course | null;
@@ -21,6 +21,8 @@ export interface SoundSettings {
 export interface MenuActions {
   readonly sound: () => SoundSettings;
   readonly setSound: (s: SoundSettings) => void;
+  readonly textSize: () => string;
+  readonly nextTextSize: () => void;
   readonly reducedMotion: () => boolean;
   readonly toggleReducedMotion: () => void;
   readonly isMirrored: () => boolean;
@@ -525,6 +527,9 @@ export class Panels {
           ),
         );
       }
+      // Legend: which colour is which ore, in words (never colour alone).
+      const ores = [...new Set(view.rocks.map((r) => r.resource))].filter((r) => ROCK_COLOUR[r]);
+      if (ores.length > 0) side.append(h('p', { class: 'note legend' }, ...ores.flatMap((r) => [h('span', { class: 'swatch', style: `background:${ROCK_COLOUR[r]}` }), `${game.content.resources.get(r)!.name}  `])));
       side.append(h('p', { class: 'note' }, view.uncharted > 0 ? `${view.uncharted} signal${view.uncharted === 1 ? '' : 's'} not yet charted here. Scan to locate them within 1,500, or fly within 600.` : 'Everything here is charted.'));
     } else if (open.tab === 'system') {
       const view = selectSystemMap(game.content, state);
@@ -709,6 +714,7 @@ export class Panels {
     } else {
       body.append(h('button', { type: 'button', id: 'btn-new-game', click: () => { this.open = { kind: 'menu', confirmNew: true }; this.render(); } }, 'New game…'));
     }
+    body.append(h('button', { type: 'button', id: 'btn-text-size', click: () => { menu.nextTextSize(); this.render(); } }, `Text size: ${menu.textSize()}`));
     body.append(h('button', { type: 'button', id: 'btn-motion', 'aria-pressed': String(menu.reducedMotion()), click: () => { menu.toggleReducedMotion(); this.render(); } }, menu.reducedMotion() ? 'Reduce motion: on (no shake or flashes)' : 'Reduce motion: off'));
     body.append(h('button', { type: 'button', id: 'btn-sound', click: () => { this.open = { kind: 'menu', confirmNew: false, sound: true }; this.render(); } }, menu.sound().muted ? 'Sound: muted' : 'Sound'));
     body.append(h('button', { type: 'button', id: 'btn-codex', click: () => { this.open = { kind: 'menu', confirmNew: false, codex: true }; this.render(); } }, 'Codex: languages'));

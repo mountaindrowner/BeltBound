@@ -2,6 +2,18 @@
 
 **Phase:** M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-11-28 — quality pass 4: accessibility and performance
+
+Goal (masterplan §12 accessibility, §14.1 performance budgets): readable text for more players, information that never depends on colour alone, and a measured frame-time baseline in the busiest scenes.
+
+Changes: a **Text size** setting (Normal, Large ×1.15, Largest ×1.3) that scales the HUD, panels and dialogue through one CSS variable, stored on the device; the objective line is positioned in text units so it follows the status plate; an **ore legend** on the sector chart (colour swatch plus name); light per-frame instrumentation in the flight scene (simulation steps, scene update, frame interval, ring buffer of 900 frames, read only by the e2e probe `beltbornTiming`); a performance scenario in `npm run qa:capture` that flies through The Shale (the densest field) and the Ember Ring vents and writes `docs/testing/evidence/performance.md`.
+
+Results: pending — the performance scenario is running; figures land in `docs/testing/evidence/performance.md` with the next commit.
+
+Not verified: any real phone or tablet (the budgets in §14.1 are device budgets; headless software WebGL on a shared container is only a regression baseline), screen readers, Dynamic Type or OS font scaling in a native wrapper, colour-vision review of the in-flight rock colours by a person.
+
+---
+
 ## 2026-11-28 — quality pass 3: balance harness and findings
 
 Goal (masterplan §13.2): measure the economy with seeded scripted agents before anyone tunes it.
