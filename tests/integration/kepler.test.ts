@@ -318,7 +318,7 @@ describe('Helix security (masterplan §9: patrol corvette, shield frigate)', () 
     const frigate = content.enemies.get('enemy.helix.shield-frigate')!;
     for (const e of [corvette, frigate]) {
       expect(e.faction).toBe(HELIX);
-      expect(content.hulls.get(e.captureHull)!.manufacturer).toBe('helix-forge');
+      expect(content.hulls.get(e.captureHull!)!.manufacturer).toBe('helix-forge');
       expect(e.bounty).toBe(0);
       expect(e.patrol).toMatchObject({ engagesAtOrBelow: -60, warnsAtOrBelow: -25 });
     }

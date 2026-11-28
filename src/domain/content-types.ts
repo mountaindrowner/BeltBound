@@ -264,6 +264,13 @@ export interface BuildingDef {
    * (`sameSector` seconds inside the colony's sector, `perGate` seconds per gate crossed).
    */
   readonly trade: { readonly cargo: number; readonly loadSeconds: number; readonly sameSector: number; readonly perGate: number } | null;
+  /**
+   * A shipyard (masterplan v1.0 §7 "hull manufacture and restoration"; §8 manufacturing): one assembly line that
+   * works its queue in order (at most `queue` jobs, the first in progress) while powered, like any machine. Build
+   * plans and restoration rules are in content/shipyard.json; a finished hull is parked in the hangar of the
+   * station that serves the colony (src/domain/shipyard.ts).
+   */
+  readonly shipyard: { readonly queue: number } | null;
 }
 
 /** A content lock: a flag that opens something, and what to say until it is set. */
@@ -326,7 +333,7 @@ export interface EnemyDef {
   readonly weapon: WeaponDef;
   readonly bounty: number;
   /** The hull a successful boarding adds to your hangar. */
-  readonly captureHull: string;
+  readonly captureHull: string | null;
   /** Crew security rating used in the boarding contest. */
   readonly security: number;
   readonly fleeBelowPercent: number;
@@ -342,6 +349,18 @@ export interface EnemyDef {
   readonly defence: EnemyDefenceDef;
   /** Snap-on kits drawn on its hull art (shield emitters, armour plates, missile pods): presentation only. */
   readonly kits: readonly { readonly anchor: string; readonly kit: string }[];
+  /**
+   * A creature, not a crewed ship (masterplan §9 "creatures respond to emissions"; the Comet Maw): it cannot be
+   * boarded, takes no terms, carries no faction standing (killing one changes nobody's opinion of you) and
+   * `captureHull` is unused.
+   */
+  readonly creature: boolean;
+  /**
+   * A lure that turns it away without a fight (masterplan 5.2 "Comet Maw optional fight or decoy"): release
+   * `units` of `resource` from the hold within `range` of it (engaged) or of its post (armed) and it follows the
+   * scent off and the encounter ends `decoyed`. Null = it cannot be decoyed.
+   */
+  readonly lure: { readonly resource: string; readonly units: number; readonly range: number; readonly text: string } | null;
 }
 
 export interface EnemyDefenceDef {
@@ -448,6 +467,22 @@ export interface BossPhaseDef {
    * its fire window at `speedPercent` of its speed; contact deals `damage` points once per run (shields first).
    */
   readonly ram: { readonly speedPercent: number; readonly damage: number } | null;
+  /**
+   * Ice plates (an environmental and subsystem mechanic, the Comet Maw): while the plates hold, hits do not lower
+   * its shield and only `passPermille` of their hull damage gets through; the rest cracks the plates, by each
+   * weapon's hull rating scaled by `typePermille` for its damage type (kinetic and explosive fire breaks ice best).
+   * At `strength` points the plates shatter for `downSeconds` (hull open, no shield recharge) and `shed` units of a
+   * resource are scooped into your hold as far as it has room (rare specimens). Inside a sweeping hazard band
+   * (src/domain/bands.ts) a feeding creature regrows its plates at once. Shares the shield-wall meter fields.
+   */
+  readonly plates: {
+    readonly strength: number;
+    readonly downSeconds: number;
+    readonly passPermille: number;
+    readonly typePermille: TypeTable;
+    readonly shed: { readonly resource: string; readonly units: number } | null;
+    readonly feedsOnBands: boolean;
+  } | null;
 }
 
 /** Roaming pirates in a sector: who, how soon after a claim, how often, and where it is safe. */
@@ -632,7 +667,21 @@ export type Effect =
   /** Arm a defended zone (it starts when you enter it), or stand it down. */
   | { readonly type: 'defence'; readonly defence: string; readonly action: 'arm' | 'stop' }
   /** Arm an evasion run (it starts when you enter its start ring), or stand it down. */
-  | { readonly type: 'evasion'; readonly run: string; readonly action: 'arm' | 'stop' };
+  | { readonly type: 'evasion'; readonly run: string; readonly action: 'arm' | 'stop' }
+  /**
+   * Offer an expedition (its manifest can be inspected and it can be launched from then on; no clock runs until
+   * the player launches), mark one complete, or stand it down (an offered expedition goes away; a launched one is
+   * recalled: its clock stops, its haul progress is kept and any escort escrow is refunded).
+   */
+  | { readonly type: 'expedition'; readonly expedition: string; readonly action: 'offer' | 'complete' | 'stop' }
+  /**
+   * A build voucher (masterplan 5.2 "Hammerhead fabrication voucher covering 30% base parts", 5.3 "starter medium
+   * build support grant"): the next shipyard build of `hull` (or of any hull of `hullClass`) has `partsPermille` of
+   * every material and `assemblyPermille` of the assembly fee paid. Used once; granting the same id twice changes nothing.
+   */
+  | { readonly type: 'voucher'; readonly id: string; readonly hull: string | null; readonly hullClass: HullClass | null; readonly partsPermille: number; readonly assemblyPermille: number; readonly text: string }
+  /** A blueprint learned (sets `blueprint.<plan>`, which build plans and recipes can require). */
+  | { readonly type: 'blueprint'; readonly plan: string };
 export type DialogueEffect = Effect;
 
 /** What a dialogue choice needs before it can be picked; the UI shows the reason instead of hiding the choice. */
@@ -657,7 +706,7 @@ export interface SupplyDef {
 }
 
 /** How a scripted encounter ended. Each sets the flag `<outcome>.<encounter id>` (and `won.<id>` for the first three). */
-export type EncounterOutcome = 'destroyed' | 'captured' | 'surrendered' | 'stood-down';
+export type EncounterOutcome = 'destroyed' | 'captured' | 'surrendered' | 'stood-down' | 'decoyed';
 
 /** Reusable objective nodes (masterplan §12.4). Counted objectives count from the moment their stage begins. */
 export type ObjectiveKind =
@@ -713,7 +762,19 @@ export type ObjectiveKind =
   /** A defended zone: `held` (every wave beaten with the structure standing) or `fell` (its integrity gone). */
   | { readonly kind: 'defend'; readonly defence: string; readonly outcome: 'held' | 'fell' }
   /** An evasion run: `escaped` (every waypoint reached) or `caught` (the interceptors' lock filled, or you were disabled). */
-  | { readonly kind: 'evade'; readonly run: string; readonly outcome: 'escaped' | 'caught' };
+  | { readonly kind: 'evade'; readonly run: string; readonly outcome: 'escaped' | 'caught' }
+  /** An expedition launched (its clock started) or complete (its haul target met, or completed by an effect). Live, from expedition state. */
+  | { readonly kind: 'expedition'; readonly expedition: string; readonly status: 'launched' | 'complete' }
+  /**
+   * An expedition's haul (live from its books, never reset by a stage, so progress is never lost): delivered units
+   * at least `units`, or delivered reference value at least `value`, whichever is given (both: either one), or a
+   * checkpoint reached (1-based).
+   */
+  | { readonly kind: 'haul'; readonly expedition: string; readonly units: number | null; readonly value: number | null; readonly checkpoint: number | null }
+  /** An escort contract on an expedition: `hired` (escrow paid in) or `settled` (paid out on arrival after a delivery). Latched flags. */
+  | { readonly kind: 'escort'; readonly expedition: string; readonly outcome: 'hired' | 'settled' }
+  /** Hulls finished by your shipyard since the stage began: built from a plan or restored, of a hull or class (null = any). */
+  | { readonly kind: 'manufacture'; readonly hull: string | null; readonly hullClass: HullClass | null; readonly via: 'build' | 'restore' | null; readonly count: number };
 
 export type ObjectiveDef = ObjectiveKind & {
   readonly id: string;
@@ -970,6 +1031,113 @@ export interface RunDef {
   readonly description: string;
 }
 
+/**
+ * A moving hazard band (masterplan 5.1 "pilot through moving hazard bands"): a strip of comet ice or debris
+ * `width` thick that sweeps right across its sector along `heading` (radians, 0 = north, clockwise) at `speed`,
+ * once every `periodSeconds` of active time, `offsetSeconds` into its cycle at tick 0. It is telegraphed
+ * `warnSeconds` before it enters. Inside it ships burn (shields, then hull) and are slowed; its `lanes` are safe
+ * openings along its length (corridors parallel to its travel, `at` world units from the sector centre across
+ * the band), so a way through always exists. Pure geometry of the tick: src/domain/bands.ts.
+ */
+export interface BandDef {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: 'ice' | 'debris';
+  /** The system it belongs to: while that system has no sectors yet the band is dormant (see content/expeditions.json). */
+  readonly system: string;
+  readonly sector: string;
+  readonly heading: number;
+  readonly width: number;
+  readonly speed: number;
+  readonly periodSeconds: number;
+  readonly offsetSeconds: number;
+  readonly warnSeconds: number;
+  readonly damagePerSecond: number;
+  /** Speed and thrust lost inside it, permille. */
+  readonly slowPermille: number;
+  readonly lanes: readonly { readonly at: number; readonly width: number }[];
+  readonly description: string;
+}
+
+/** One line of an expedition's pre-launch manifest (masterplan 5.1 "fuel, cooling, cargo or allies"). */
+export type ManifestItemDef = { readonly id: string; readonly text: string; readonly required: boolean } & (
+  | { readonly kind: 'cargo'; readonly resource: string; readonly units: number }
+  | { readonly kind: 'space'; readonly units: number }
+  | { readonly kind: 'hull'; readonly permille: number }
+  | { readonly kind: 'escort' }
+  | { readonly kind: 'fleet'; readonly count: number }
+);
+
+/** A contract escort wing for hire, paid into escrow (masterplan 5.2 "contract cargo escorts with escrow"). */
+export interface EscortOfferDef {
+  readonly id: string;
+  readonly name: string;
+  readonly faction: string;
+  readonly sprite: string;
+  readonly ships: number;
+  readonly escrowPerShip: number;
+  readonly hull: number;
+  readonly shield: number;
+  readonly dps: number;
+  readonly range: number;
+  readonly damageType: DamageType;
+  /** Share of hostile fire at you each escort ship within `range` of you takes instead, permille (capped at 600 for the wing). */
+  readonly coverPermille: number;
+  readonly collisionRadius: number;
+  readonly description: string;
+}
+
+/**
+ * An expedition (masterplan 5.1–5.2): offered by an effect, inspected and launched from a station, then its clock
+ * runs only in its sectors while undocked. Timed `events` fire their effects once each at that much expedition
+ * time. Its `haul` counts goods delivered after launch (sold at its stations, by hold, trade dock or fleet job),
+ * by units and by reference value, with checkpoints; units bought at those stations after launch are netted off.
+ */
+export interface ExpeditionDef {
+  readonly id: string;
+  readonly name: string;
+  readonly system: string;
+  readonly sectors: readonly string[];
+  /** Stations it is launched from and escorts are hired at (empty = any station). */
+  readonly launchFrom: readonly string[];
+  readonly manifest: readonly ManifestItemDef[];
+  /** Coolant aboard vents an overheat at once inside its sectors (masterplan "cooling"); null = no venting. */
+  readonly coolant: { readonly resource: string; readonly units: number } | null;
+  readonly events: readonly { readonly atSeconds: number; readonly text: string; readonly effects: readonly Effect[] }[];
+  readonly haul: {
+    readonly goods: readonly string[];
+    /** Stations that take delivery (empty = any station). */
+    readonly to: readonly string[];
+    readonly units: number;
+    readonly value: number;
+    readonly checkpoints: readonly { readonly units: number; readonly text: string; readonly effects: readonly Effect[] }[];
+  };
+  readonly escorts: readonly EscortOfferDef[];
+  readonly description: string;
+}
+
+/** A size-scaled hull bill (masterplan §8 manufacturing): materials, assembly fee and active seconds. */
+export interface HullBillDef {
+  readonly materials: Readonly<Record<string, number>>;
+  readonly credits: number;
+  readonly seconds: number;
+}
+
+/** A hull's build plan: its class bill plus its own extra materials (0–20% of the bill), behind a lock. */
+export interface HullPlanDef {
+  readonly id: string;
+  readonly hull: string;
+  readonly extra: Readonly<Record<string, number>>;
+  readonly requires: Lock | null;
+}
+
+export interface ShipyardDef {
+  readonly classes: Readonly<Partial<Record<HullClass, HullBillDef>>>;
+  readonly plans: ReadonlyMap<string, HullPlanDef>;
+  /** Masterplan §5 salvage: "common hulls require ~40% of normal parts value, rare hulls ~60%". */
+  readonly restoration: { readonly belowPermille: number; readonly commonPermille: number; readonly rarePermille: number; readonly secondsPermille: number; readonly rare: readonly string[] };
+}
+
 export interface ScenariosDef {
   readonly convoys: ReadonlyMap<string, ConvoyDef>;
   readonly defences: ReadonlyMap<string, DefenceDef>;
@@ -1015,4 +1183,9 @@ export interface Content {
   readonly scenarios: ScenariosDef;
   /** Damage types, resistances, shields, heat, subsystems, sizes and editions (content/combat.json). */
   readonly combat: CombatRulesDef;
+  /** Moving hazard bands and expeditions (content/expeditions.json). Dormant entries (a system not built yet) are left out. */
+  readonly bands: ReadonlyMap<string, BandDef>;
+  readonly expeditions: ReadonlyMap<string, ExpeditionDef>;
+  /** Hull build plans and restoration (content/shipyard.json). */
+  readonly shipyard: ShipyardDef;
 }

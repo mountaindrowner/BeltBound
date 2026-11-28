@@ -9,6 +9,7 @@ import { MAX_ACCEPTED } from '../domain/contracts.ts';
 import { lessonsAlreadyLearned } from '../domain/tutorial.ts';
 import { MAX_WING } from '../domain/hostiles.ts';
 import { stationOf } from '../domain/fleet.ts';
+import { jobTicks } from '../domain/shipyard.ts';
 
 /**
  * 1 = M1 first loop. 2 = adds `colony`. 3 = adds drones and `wallClockMs` (offline production).
@@ -27,9 +28,12 @@ import { stationOf } from '../domain/fleet.ts';
  * 17 = combat depth (M4-13): the ship's `systems` (heat and the overheat lockout, subsystem outages, adaptive
  *      plating's hardening, the phase screen, missiles in flight); hostiles gain `subsystems`, `hullLoss` and
  *      `nextSubsystem`.
+ * 18 = chapter 5 mechanics (M4-15b): `expeditions` (offered, launched or complete, each with its clock, its haul
+ *      books and any escort contract in escrow), `industry` (shipyard job serials, build vouchers, hulls built and
+ *      restored), and every building gains a shipyard `yard` (its queue; null for every other building).
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 17;
+export const SAVE_SCHEMA_VERSION = 18;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -284,11 +288,45 @@ const systemsSchema = z.strictObject({
   missiles: z.array(missileSchema).max(32),
   nextMissile: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
 });
-const stateSchema = z.strictObject({
+const stateV17Shape = {
   ...stateV16Shape,
   schemaVersion: z.literal(17),
   systems: systemsSchema,
   encounter: z.strictObject({ enemy: enemyV17Schema.nullable(), wing: z.array(enemyV17Schema).max(MAX_WING), nextSpawnTick: q.nullable(), defeated: q, nextEnemy: q, scripted: z.array(scriptedSchema).max(16) }),
+};
+const stateV17Schema = z.strictObject(stateV17Shape);
+const voucherSchema = z.strictObject({ id: z.string(), hull: z.string().nullable(), hullClass: z.enum(['S', 'M', 'H', 'C']).nullable(), partsPermille: z.number().int().min(0).max(1000), assemblyPermille: z.number().int().min(0).max(1000), text: z.string().max(200) });
+const yardJobSchema = z.strictObject({
+  id: z.string().regex(/^yard-job\.[1-9][0-9]{0,9}$/),
+  kind: z.enum(['build', 'restore']),
+  plan: z.string().nullable(),
+  hull: z.string(),
+  ship: z.string().nullable(),
+  reserved: bag,
+  credits: q,
+  voucher: voucherSchema.nullable(),
+  progress: q,
+  station: z.string(),
+});
+const buildingV18Schema = z.strictObject({ ...buildingV15Schema.shape, yard: z.strictObject({ jobs: z.array(yardJobSchema).max(6) }).nullable() });
+const colonyV18Schema = z.strictObject({ ...colonyV15Schema.shape, buildings: z.array(buildingV18Schema).max(64) });
+const escortShipSchema = z.strictObject({ id: z.string(), x: finite, y: finite, heading: finite, hull: q, shield: q, lastHitTick: q });
+const expeditionSchema = z.strictObject({
+  id: z.string(),
+  status: z.enum(['offered', 'launched', 'complete']),
+  launchedTick: q.nullable(),
+  elapsed: q,
+  fired: z.number().int().min(0).max(12),
+  haul: z.strictObject({ units: q, value: q, bought: bag, checkpoint: z.number().int().min(0).max(8) }),
+  escort: z.strictObject({ offer: z.string(), ships: z.array(escortShipSchema).max(4), escrow: q, hired: z.number().int().min(1).max(4), lost: z.number().int().min(0).max(4), hiredTick: q }).nullable(),
+});
+const industrySchema = z.strictObject({ nextJob: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER), vouchers: z.array(voucherSchema).max(16), vouchersSeen: z.array(z.string()).max(64), built: q, restored: q });
+const stateSchema = z.strictObject({
+  ...stateV17Shape,
+  schemaVersion: z.literal(18),
+  colonies: z.array(colonyV18Schema).max(MAX_CLAIM_SLOTS),
+  expeditions: z.array(expeditionSchema).max(8),
+  industry: industrySchema,
 });
 
 /**
@@ -410,8 +448,8 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   // not taught what they know; the rest come up when they first matter. No replay is running.
   const tutorial = { ...v13.tutorial, lessons: [], replay: null };
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
-  const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null })) }];
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 17, colonies, tutorial });
+  const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 18, colonies, tutorial });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -436,7 +474,7 @@ function migrateV15toV16(v15: z.infer<typeof stateV15Schema>): z.infer<typeof st
   return { ...v15, schemaVersion: 16, encounter: { ...v15.encounter, enemy, wing: [] }, scenarios: { convoys: [], defences: [], runs: [], arrivals: {} } };
 }
 
-function migrateV16toV17(v16: z.infer<typeof stateV16Schema>): z.infer<typeof stateSchema> {
+function migrateV16toV17(v16: z.infer<typeof stateV16Schema>): z.infer<typeof stateV17Schema> {
   // v17 adds combat depth. The ship starts cool, every subsystem working, adaptive plating unhardened, the phase
   // screen ready, nothing in flight; every hostile (lead and wing) keeps everything it had with its subsystems
   // working and no hull loss counted yet. Hull and shield are untouched (a fit could only get stronger since).
@@ -451,7 +489,19 @@ function migrateV16toV17(v16: z.infer<typeof stateV16Schema>): z.infer<typeof st
   };
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateSchema } as const;
+function migrateV17toV18(v17: z.infer<typeof stateV17Schema>): z.infer<typeof stateSchema> {
+  // v18 adds chapter 5's mechanics. No expedition has been offered and no shipyard work done; every building
+  // keeps everything it had and has no yard queue (no shipyard existed before this version).
+  return {
+    ...v17,
+    schemaVersion: 18,
+    colonies: v17.colonies.map((c) => ({ ...c, buildings: c.buildings.map((b) => ({ ...b, yard: null })) })),
+    expeditions: [],
+    industry: { nextJob: 1, vouchers: [], vouchersSeen: [], built: 0, restored: 0 },
+  };
+}
+
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -472,6 +522,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 14: return migrateV14toV15(s as z.infer<typeof stateV14Schema>, content);
     case 15: return migrateV15toV16(s as z.infer<typeof stateV15Schema>);
     case 16: return migrateV16toV17(s as z.infer<typeof stateV16Schema>);
+    case 17: return migrateV17toV18(s as z.infer<typeof stateV17Schema>);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -660,6 +711,8 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     if (enemy.encounter !== null && !state.encounter.scripted.some((e) => e.id === enemy.encounter && e.enemy === enemy.def)) return fail('invalid', 'a scripted enemy without its encounter');
   }
   if (state.boarding !== null && (enemy === null || state.boarding.enemy !== enemy.id || state.dockedAt !== null)) return fail('invalid', 'boarding a ship that is not there');
+  const chapterFive = checkExpeditionsAndYards(content, state);
+  if (chapterFive !== null) return fail(chapterFive.startsWith('unknown') ? 'unknown-content' : 'invalid', chapterFive);
   const scenarioProblem = checkHostilesAndScenarios(content, state);
   if (scenarioProblem !== null) return fail(scenarioProblem.startsWith('unknown') ? 'unknown-content' : 'invalid', scenarioProblem);
   if (new Set(state.encounter.scripted.map((e) => e.id)).size !== state.encounter.scripted.length) return fail('invalid', 'an encounter is armed twice');
@@ -742,6 +795,54 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
  * exists (its flagship in the lead slot, or a set piece under way in this sector), aims at nothing that is not
  * there, and has sane damage; each convoy, zone and run names content, appears once and is in range.
  */
+/** Expeditions (their books and escort escrow) and shipyard queues are consistent with content and with each other. */
+function checkExpeditionsAndYards(content: Content, state: GameState): string | null {
+  if (new Set(state.expeditions.map((e) => e.id)).size !== state.expeditions.length) return 'an expedition is listed twice';
+  for (const e of state.expeditions) {
+    const def = content.expeditions.get(e.id);
+    if (!def) return `unknown expedition ${e.id}`;
+    if (e.status === 'launched' && e.launchedTick === null) return `expedition ${e.id} is under way without a launch`;
+    if ((e.launchedTick ?? 0) > state.tick || e.elapsed > state.tick) return `expedition ${e.id} has a clock from the future`;
+    if (e.fired > def.events.length || e.haul.checkpoint > def.haul.checkpoints.length) return `expedition ${e.id} is past its own events`;
+    for (const r of Object.keys(e.haul.bought)) if (!content.resources.has(r)) return `unknown resource ${r}`;
+    if (e.escort !== null) {
+      const offer = def.escorts.find((o) => o.id === e.escort!.offer);
+      if (!offer) return `unknown escort ${e.escort.offer}`;
+      if (e.status === 'complete') return `a completed expedition still has an escort`;
+      if (e.escort.ships.length + e.escort.lost !== e.escort.hired || e.escort.hired !== offer.ships || e.escort.ships.length === 0) return 'an escort contract counts its ships wrong';
+      if (e.escort.escrow > e.escort.ships.length * offer.escrowPerShip) return 'an escort holds more escrow than its ships are owed';
+      for (const sh of e.escort.ships) if (sh.hull === 0 || sh.hull > offer.hull * 1000 || sh.shield > offer.shield * 1000) return 'an escort ship is out of range';
+      if (e.escort.hiredTick > state.tick) return 'an escort hired in the future';
+    }
+  }
+  if (state.expeditions.filter((e) => e.escort !== null).length > 1) return 'two escorts fly at once';
+  const jobIds = new Set<string>();
+  for (const colony of state.colonies) {
+    for (const b of colony.buildings) {
+      const def = content.buildings.get(b.def)!;
+      if (b.yard === null) {
+        if (def.shipyard !== null) return 'a shipyard without its queue';
+        continue;
+      }
+      if (def.shipyard === null) return 'a yard queue on a building that is not a shipyard';
+      if (b.yard.jobs.length > def.shipyard.queue) return 'a shipyard queue is over its length';
+      for (const j of b.yard.jobs) {
+        if (jobIds.has(j.id) || Number(j.id.slice('yard-job.'.length)) >= state.industry.nextJob) return 'shipyard job ids are inconsistent';
+        jobIds.add(j.id);
+        const hull = content.hulls.get(j.hull);
+        if (!hull || content.shipyard.classes[hull.class] === undefined) return `unknown hull ${j.hull} in a shipyard`;
+        if (j.kind === 'build' && (j.plan === null || content.shipyard.plans.get(j.plan)?.hull !== j.hull || j.ship !== null)) return 'a build job names the wrong plan';
+        if (j.kind === 'restore' && (j.plan !== null || !state.hangar.some((sh) => sh.id === j.ship && sh.hullId === j.hull))) return 'a restoration of a ship you do not have';
+        if (![...content.sectors.values()].some((x) => x.stations.some((st) => st.id === j.station))) return 'unknown station for a shipyard delivery';
+        for (const r of Object.keys(j.reserved)) if (!content.resources.has(r)) return `unknown resource ${r}`;
+        if (j.progress > jobTicks(content, j)) return 'a shipyard job is past done';
+      }
+    }
+  }
+  for (const v of state.industry.vouchers) if (!state.industry.vouchersSeen.includes(v.id)) return 'a voucher that was never granted';
+  return null;
+}
+
 function checkHostilesAndScenarios(content: Content, state: GameState): string | null {
   const ids = new Set<string>();
   const lead = state.encounter.enemy;

@@ -69,6 +69,99 @@
         "flag": "licence.chemical",
         "lockedText": "Needs a chemical licence"
       }
+    },
+    {
+      "id": "recipe.copper-wire",
+      "name": "Copper wire",
+      "machine": "refinery",
+      "seconds": 15,
+      "inputs": {
+        "resource.copper-ore": 3
+      },
+      "outputs": {
+        "resource.copper-wire": 3
+      }
+    },
+    {
+      "id": "recipe.carbon-composite",
+      "name": "Carbon composite",
+      "machine": "refinery",
+      "seconds": 20,
+      "inputs": {
+        "resource.carbon-ore": 3,
+        "resource.ferrite-plates": 1
+      },
+      "outputs": {
+        "resource.carbon-composite": 2
+      }
+    },
+    {
+      "id": "recipe.optical-lattice",
+      "name": "Optical lattice",
+      "machine": "assembler",
+      "seconds": 20,
+      "inputs": {
+        "resource.quartz-crystal": 2,
+        "resource.glass": 1
+      },
+      "outputs": {
+        "resource.optical-lattice": 2
+      }
+    },
+    {
+      "id": "recipe.circuits",
+      "name": "Circuits",
+      "machine": "assembler",
+      "seconds": 20,
+      "inputs": {
+        "resource.copper-wire": 2,
+        "resource.glass": 1
+      },
+      "outputs": {
+        "resource.circuit": 2
+      }
+    },
+    {
+      "id": "recipe.power-core",
+      "name": "Power core",
+      "machine": "assembler",
+      "seconds": 40,
+      "inputs": {
+        "resource.circuit": 2,
+        "resource.alloy-plates": 2,
+        "resource.xenon-gas": 1
+      },
+      "outputs": {
+        "resource.power-core": 1
+      }
+    },
+    {
+      "id": "recipe.drone-chassis",
+      "name": "Drone chassis",
+      "machine": "assembler",
+      "seconds": 30,
+      "inputs": {
+        "resource.ferrite-plates": 4,
+        "resource.copper-wire": 2,
+        "resource.circuit": 1
+      },
+      "outputs": {
+        "resource.drone-chassis": 1
+      }
+    },
+    {
+      "id": "recipe.shield-coil",
+      "name": "Shield coil",
+      "machine": "assembler",
+      "seconds": 30,
+      "inputs": {
+        "resource.xenon-gas": 2,
+        "resource.optical-lattice": 1,
+        "resource.copper-wire": 2
+      },
+      "outputs": {
+        "resource.shield-coil": 1
+      }
     }
   ]
 }

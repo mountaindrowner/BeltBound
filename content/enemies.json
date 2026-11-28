@@ -550,6 +550,135 @@
           "kit": "kit.module.point-defence"
         }
       ]
+    },
+    {
+      "id": "enemy.creature.comet-maw",
+      "name": "Comet Maw",
+      "faction": "faction.farwatch",
+      "sprite": "creature.comet-maw",
+      "hull": 5200,
+      "shield": 0,
+      "speed": 64,
+      "collisionRadius": 60,
+      "weapon": {
+        "dps": 7,
+        "range": 240,
+        "hullPermille": 1000,
+        "shieldPermille": 1000,
+        "disablePermille": 0,
+        "type": "kinetic"
+      },
+      "bounty": 0,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "description": "A filter-feeder the size of a station that swims the comet's tail, armoured in plates of its own ice. It goes for warm engines. It does not want you: it wants the volatile ice in your hold.",
+      "captureHull": null,
+      "security": 0,
+      "surrender": null,
+      "creature": true,
+      "lure": {
+        "resource": "resource.volatile-ice",
+        "units": 30,
+        "range": 420,
+        "text": "Release 30 volatile ice: it follows the scent and leaves you be"
+      },
+      "boss": {
+        "title": "Creature of the tail",
+        "phases": [
+          {
+            "id": "ice-plates",
+            "name": "Ice plates",
+            "belowPermille": 1000,
+            "weapon": {
+              "dps": 7,
+              "range": 240,
+              "hullPermille": 1000,
+              "shieldPermille": 1000,
+              "disablePermille": 0,
+              "type": "kinetic"
+            },
+            "speedPercent": 100,
+            "rhythm": {
+              "charge": 30,
+              "fire": 60,
+              "reposition": 30
+            },
+            "telegraph": "Spitting ice: open the range or brace",
+            "regroupSeconds": 0,
+            "plates": {
+              "strength": 300,
+              "downSeconds": 14,
+              "passPermille": 150,
+              "typePermille": {
+                "kinetic": 1300,
+                "explosive": 1500,
+                "energy": 600,
+                "ion": 200
+              },
+              "shed": {
+                "resource": "resource.comet-specimen",
+                "units": 4
+              },
+              "feedsOnBands": true
+            }
+          },
+          {
+            "id": "gulp",
+            "name": "Gulp",
+            "belowPermille": 650,
+            "weapon": {
+              "dps": 8,
+              "range": 220,
+              "hullPermille": 1000,
+              "shieldPermille": 1000,
+              "disablePermille": 0,
+              "type": "kinetic"
+            },
+            "speedPercent": 105,
+            "rhythm": {
+              "charge": 66,
+              "fire": 30,
+              "reposition": 45
+            },
+            "telegraph": "MAW GAPING: get off its line now",
+            "regroupSeconds": 4,
+            "ram": {
+              "speedPercent": 330,
+              "damage": 55
+            }
+          },
+          {
+            "id": "inhale",
+            "name": "Inhale",
+            "belowPermille": 250,
+            "weapon": {
+              "dps": 26,
+              "range": 170,
+              "hullPermille": 1100,
+              "shieldPermille": 900,
+              "disablePermille": 0,
+              "type": "explosive"
+            },
+            "speedPercent": 110,
+            "rhythm": {
+              "charge": 60,
+              "fire": 24,
+              "reposition": 40
+            },
+            "telegraph": "INHALING: get beyond 170 now",
+            "regroupSeconds": 4
+          }
+        ]
+      },
+      "defence": {
+        "armourPermille": 150,
+        "shieldResist": {},
+        "hullResist": {
+          "energy": 200,
+          "ion": 350
+        }
+      },
+      "kits": []
     }
   ]
 }

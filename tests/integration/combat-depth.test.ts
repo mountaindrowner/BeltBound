@@ -500,7 +500,7 @@ describe('save schema 17', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
-    expect(s.schemaVersion).toBe(17);
+    expect(s.schemaVersion).toBe(18);
     const raw = JSON.parse(JSON.parse(text).payload) as { encounter: { enemy: Record<string, unknown>; wing: Record<string, unknown>[] } };
     // The flagship was saved at the old 4,800 hull; the retune's lower maximum caps it (everything else kept).
     const flagship = content.enemies.get('enemy.red-wake.crownbreaker')!;

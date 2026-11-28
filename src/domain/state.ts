@@ -38,6 +38,89 @@ export interface BuildingState {
   readonly progress: number;
   /** A trade dock's standing order and its shuttle's trip; null for every other building, or a dock with no route. */
   readonly route: TradeRouteState | null;
+  /** A shipyard's queue (schema 18); null for every other building. */
+  readonly yard: YardState | null;
+}
+
+/**
+ * One shipyard job (src/domain/shipyard.ts): build a hull from a plan, or restore a parked ship. Materials and the
+ * assembly fee are taken when it is queued (held in `reserved`, so a cancel returns them); it works in active time
+ * while the yard has power, and the finished hull is parked at `station`.
+ */
+export interface YardJob {
+  readonly id: string;
+  readonly kind: 'build' | 'restore';
+  /** The plan built (build) or null (restore). */
+  readonly plan: string | null;
+  readonly hull: string;
+  /** The parked ship being restored (restore) or null. */
+  readonly ship: string | null;
+  readonly reserved: Readonly<Record<string, number>>;
+  readonly credits: number;
+  /** The voucher spent on it (given back with a cancel), or null. */
+  readonly voucher: VoucherState | null;
+  readonly progress: number;
+  readonly station: string;
+}
+
+export interface YardState {
+  readonly jobs: readonly YardJob[];
+}
+
+/** A build voucher held (masterplan 5.2–5.3; content effect `voucher`). */
+export interface VoucherState {
+  readonly id: string;
+  readonly hull: string | null;
+  readonly hullClass: 'S' | 'M' | 'H' | 'C' | null;
+  readonly partsPermille: number;
+  readonly assemblyPermille: number;
+  readonly text: string;
+}
+
+/** Shipyard bookkeeping (schema 18): job serials, vouchers held and spent, and hulls finished. */
+export interface IndustryState {
+  readonly nextJob: number;
+  readonly vouchers: readonly VoucherState[];
+  /** Voucher ids ever granted, so a repeated grant changes nothing. */
+  readonly vouchersSeen: readonly string[];
+  readonly built: number;
+  readonly restored: number;
+}
+
+/** One hired escort ship flying with you (milli-points), placed in formation each tick. */
+export interface EscortShipState {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly heading: number;
+  readonly hull: number;
+  readonly shield: number;
+  readonly lastHitTick: number;
+}
+
+/** An escort contract (masterplan 5.2): credits in escrow, paid out on arrival after a delivery; a lost ship's share is refunded. */
+export interface EscortState {
+  readonly offer: string;
+  readonly ships: readonly EscortShipState[];
+  /** Escrow still held for the ships afloat. */
+  readonly escrow: number;
+  readonly hired: number;
+  readonly lost: number;
+  readonly hiredTick: number;
+}
+
+/** An expedition offered, under way or complete (src/domain/expeditions.ts). */
+export interface ExpeditionState {
+  readonly id: string;
+  readonly status: 'offered' | 'launched' | 'complete';
+  readonly launchedTick: number | null;
+  /** Active ticks counted while launched, in its sectors and undocked: the expedition clock. */
+  readonly elapsed: number;
+  /** Timed events already fired, in order. */
+  readonly fired: number;
+  /** Goods delivered (units and reference value), units bought back at haul stations not yet netted, checkpoints reached. */
+  readonly haul: { readonly units: number; readonly value: number; readonly bought: Readonly<Record<string, number>>; readonly checkpoint: number };
+  readonly escort: EscortState | null;
 }
 
 /**
@@ -405,7 +488,7 @@ export interface TutorialState {
 }
 
 export interface GameState {
-  readonly schemaVersion: 17;
+  readonly schemaVersion: 18;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -469,6 +552,11 @@ export interface GameState {
   readonly comms: readonly string[];
   /** Ship-locker consumables by supply id (outside the cargo hold). */
   readonly supplies: Readonly<Record<string, number>>;
+
+  /** Expeditions offered or under way, in the order offered (schema 18). */
+  readonly expeditions: readonly ExpeditionState[];
+  /** Shipyard bookkeeping: job serials, vouchers, hulls built and restored (schema 18). */
+  readonly industry: IndustryState;
 
   /** Recently applied command ids, for idempotent replays. */
   readonly processedCommands: readonly string[];
@@ -589,7 +677,7 @@ export type GameEvent =
   | { readonly type: 'EncounterEngaged'; readonly encounter: string; readonly enemy: string; readonly phase: number }
   /** It broke off (you retreated, docked or were towed); it waits again from `phase`. */
   | { readonly type: 'EncounterWithdrew'; readonly encounter: string; readonly phase: number }
-  | { readonly type: 'EncounterResolved'; readonly encounter: string; readonly outcome: 'destroyed' | 'captured' | 'surrendered' | 'stood-down' }
+  | { readonly type: 'EncounterResolved'; readonly encounter: string; readonly outcome: 'destroyed' | 'captured' | 'surrendered' | 'stood-down' | 'decoyed' }
   /** A boss entered a new phase (masterplan: telegraphed phases). */
   | { readonly type: 'BossPhaseChanged'; readonly enemy: string; readonly def: string; readonly phase: number }
   /** A boss put escorts into the fight (a phase's `escorts`): `count` wing ships launched. */
@@ -625,7 +713,39 @@ export type GameEvent =
   | { readonly type: 'AllyHit'; readonly convoy: string; readonly ship: string; readonly shield: number; readonly hull: number }
   | { readonly type: 'AllyLost'; readonly convoy: string; readonly ship: string }
   | { readonly type: 'StructureHit'; readonly defence: string; readonly hull: number }
-  | { readonly type: 'RunWaypoint'; readonly run: string; readonly waypoint: number; readonly of: number };
+  | { readonly type: 'RunWaypoint'; readonly run: string; readonly waypoint: number; readonly of: number }
+  /** A moving hazard band will sweep this sector in `seconds` (the telegraph), from `from` (a compass word). */
+  | { readonly type: 'BandWarning'; readonly band: string; readonly seconds: number; readonly from: string }
+  | { readonly type: 'BandEntered'; readonly band: string }
+  | { readonly type: 'BandCleared'; readonly band: string }
+  /** A creature with ice plates fed in a band: its plates are whole again. */
+  | { readonly type: 'PlatesRegrown'; readonly enemy: string; readonly band: string }
+  | { readonly type: 'PlatesBroken'; readonly enemy: string; readonly untilTick: number; readonly shed: string | null; readonly units: number }
+  /** A lure released: the creature follows it off (the encounter ends `decoyed`). */
+  | { readonly type: 'LureReleased'; readonly encounter: string; readonly resource: string; readonly units: number }
+  | { readonly type: 'ExpeditionOffered'; readonly expedition: string }
+  | { readonly type: 'ExpeditionLaunched'; readonly expedition: string }
+  /** A timed expedition event fired (its effects applied). */
+  | { readonly type: 'ExpeditionEvent'; readonly expedition: string; readonly index: number; readonly text: string }
+  | { readonly type: 'ExpeditionCompleted'; readonly expedition: string }
+  | { readonly type: 'ExpeditionRecalled'; readonly expedition: string }
+  | { readonly type: 'HaulDelivered'; readonly expedition: string; readonly resource: string; readonly units: number; readonly value: number }
+  | { readonly type: 'HaulCheckpoint'; readonly expedition: string; readonly checkpoint: number; readonly text: string }
+  | { readonly type: 'CoolantVented'; readonly expedition: string; readonly units: number }
+  | { readonly type: 'EscortHired'; readonly expedition: string; readonly offer: string; readonly ships: number; readonly escrow: number }
+  /** An escort ship went down: its share of the escrow comes back to you at once. */
+  | { readonly type: 'EscortLost'; readonly expedition: string; readonly ship: string; readonly refund: number }
+  | { readonly type: 'EscortHit'; readonly ship: string; readonly shield: number; readonly hull: number }
+  /** Hostile fire an escort ship took instead of you (milli-points before its own shields). */
+  | { readonly type: 'EscortCovered'; readonly ship: string; readonly damage: number }
+  /** Escrow paid to the escorts on arrival (`paid`), and any returned to you (`refunded`). */
+  | { readonly type: 'EscrowSettled'; readonly expedition: string; readonly paid: number; readonly refunded: number; readonly reason: 'delivered' | 'dismissed' | 'towed' | 'recalled' | 'wiped-out' }
+  | { readonly type: 'YardQueued'; readonly site: string; readonly building: string; readonly job: string; readonly kind: 'build' | 'restore'; readonly hull: string; readonly credits: number; readonly voucher: string | null }
+  | { readonly type: 'YardCancelled'; readonly site: string; readonly building: string; readonly job: string }
+  /** A shipyard finished a hull and parked it (`ship`) at `station`. */
+  | { readonly type: 'HullManufactured'; readonly site: string; readonly job: string; readonly kind: 'build' | 'restore'; readonly hull: string; readonly ship: string; readonly station: string }
+  | { readonly type: 'VoucherGranted'; readonly voucher: string }
+  | { readonly type: 'BlueprintLearned'; readonly plan: string };
 
 export type ScenarioKind = 'convoy' | 'defence' | 'run';
 
@@ -645,3 +765,6 @@ export function isQuantity(n: unknown): n is number {
 
 /** The subsystem fields every fresh hostile starts with: all working, no hull lost yet. */
 export const ENEMY_SYSTEMS = Object.freeze({ subsystems: Object.freeze({ engines: 0, weapons: 0, shields: 0 }), hullLoss: 0, nextSubsystem: 0 });
+
+/** No shipyard work yet: no jobs, no vouchers, nothing built. */
+export const NO_INDUSTRY: IndustryState = Object.freeze({ nextJob: 1, vouchers: Object.freeze([]) as readonly VoucherState[], vouchersSeen: Object.freeze([]) as readonly string[], built: 0, restored: 0 });

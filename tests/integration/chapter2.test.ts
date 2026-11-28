@@ -250,7 +250,7 @@ describe('chapter 2.1, More Than One Pair of Hands', () => {
     // An earlier bay, full of bought drones, before the Union's parts arrive.
     const colony = s.colonies[0]!;
     const own = [0, 1].map((i) => ({ id: `drone.instance.${colony.nextDrone + i}`, def: i === 0 ? 'drone.mining.mk1' : 'drone.cargo.mk1', task: null, phase: 'home' as const, status: 'idle' as const, rock: null, x: site.x, y: site.y, heading: 0, cargo: {}, accumulator: 0 }));
-    s = { ...s, colonies: [{ ...colony, drones: own, nextDrone: colony.nextDrone + 2, buildings: [...colony.buildings, { id: `building.instance.${colony.nextBuilding}`, def: 'building.industry.drone-bay', socket: 4, recipe: null, reserved: null, progress: 0, route: null }], nextBuilding: colony.nextBuilding + 1 }] };
+    s = { ...s, colonies: [{ ...colony, drones: own, nextDrone: colony.nextDrone + 2, buildings: [...colony.buildings, { id: `building.instance.${colony.nextBuilding}`, def: 'building.industry.drone-bay', socket: 4, recipe: null, reserved: null, progress: 0, route: null, yard: null }], nextBuilding: colony.nextBuilding + 1 }] };
     const credits = s.credits;
     const events: GameEvent[] = [];
     s = steps(content, s, HOLD, 1, events);

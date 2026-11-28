@@ -14,6 +14,8 @@ import { refreshBoardOnDock } from './contracts.ts';
 import { changeReputation, KILL_REPUTATION, nextRaidTick } from './reputation.ts';
 import { notePrices } from './trade.ts';
 import { engages, hailOf, provoked } from './patrols.ts';
+import { activeEscort, coveringShip, escortCoverPermille } from './expeditions.ts';
+import { addUnits } from './colony.ts';
 
 export { applyHit } from './damage.ts';
 
@@ -71,6 +73,14 @@ export function isDisabled(enemy: EnemyState, tick: number): boolean {
 export function wallUp(def: EnemyDef, enemy: EnemyState, tick: number): boolean {
   return bossPhase(def, enemy)?.shieldWall != null && tick >= enemy.generatorDownUntilTick;
 }
+
+/** An ice-plate phase with its plates whole: hits crack the plates (the same meter as a shield wall) and little reaches the hull. */
+export function platesUp(def: EnemyDef, enemy: EnemyState, tick: number): boolean {
+  return bossPhase(def, enemy)?.plates != null && tick >= enemy.generatorDownUntilTick;
+}
+
+/** Standing changes for a kill: none for a creature (nobody's ship, nobody's crew). */
+const killReputation = (def: EnemyDef): number => (def.creature ? 0 : KILL_REPUTATION);
 
 /** Where towed and captured ships end up: a station in this sector, or else the first station in the system. */
 export function homeStation(content: Content, sector: SectorDef): { sector: SectorDef; station: StationDef } {
@@ -179,6 +189,7 @@ function strikeHostile(content: Content, def: EnemyDef, enemy: EnemyState, base:
     } else e = { ...e, generator };
     return { enemy: e, ceaseFire: false };
   }
+  if (platesUp(def, e, tick)) return { enemy: crackPlates(def, e, base, weapon, tick, tally, events), ceaseFire: false };
   const hit = applyDamage(base, weapon, e, enemyDefences(content, def));
   e = { ...e, shield: hit.shield, hull: hit.hull };
   tally.shield += hit.toShield;
@@ -200,6 +211,68 @@ function strikeHostile(content: Content, def: EnemyDef, enemy: EnemyState, base:
     e = { ...e, disable };
   }
   return { enemy: e, ceaseFire: false };
+}
+
+/**
+ * One hit on whole ice plates (the Comet Maw): a little gets through to the hull; the rest cracks the plates by the
+ * weapon's hull rating and the plates' liking for its damage type (kinetic and explosive best, ion barely). At the
+ * plates' strength they shatter: hull open, no shield, for their down time; stepCombat scoops up the shed.
+ */
+function crackPlates(def: EnemyDef, enemy: EnemyState, base: number, weapon: Pick<WeaponDef, 'type' | 'hullPermille'>, tick: number, tally: Tally, events: GameEvent[]): EnemyState {
+  const plates = bossPhase(def, enemy)!.plates!;
+  const hullShare = Math.floor((base * weapon.hullPermille) / 1000);
+  const through = Math.floor((hullShare * plates.passPermille) / 1000);
+  const crack = Math.floor((hullShare * plates.typePermille[weapon.type]) / 1000);
+  let e: EnemyState = { ...enemy, hull: Math.max(0, enemy.hull - through) };
+  tally.hull += through;
+  tally.deflected += hullShare - through;
+  tally.type = weapon.type;
+  const meter = e.generator + crack;
+  if (meter >= plates.strength * 1000) {
+    e = { ...e, generator: 0, generatorDownUntilTick: tick + plates.downSeconds * SIM_HZ, shield: 0 };
+    events.push({ type: 'PlatesBroken', enemy: e.id, untilTick: e.generatorDownUntilTick, shed: plates.shed?.resource ?? null, units: plates.shed?.units ?? 0 });
+  } else e = { ...e, generator: meter };
+  return e;
+}
+
+/** Shattered plates scattered specimens: scoop what the hold has room for (the event is rewritten to say what reached you). */
+function scoopShed(content: Content, state: GameState, events: GameEvent[], from: number): GameState {
+  let s = state;
+  for (let i = from; i < events.length; i++) {
+    const e = events[i]!;
+    if (e.type !== 'PlatesBroken' || e.shed === null || e.units === 0) continue;
+    const room = Math.max(0, shipStats(content, s).cargoCapacity - Object.values(s.cargo).reduce((a, b) => a + b, 0));
+    const units = s.dockedAt === null ? Math.min(room, e.units) : 0;
+    events[i] = { ...e, units };
+    if (units > 0) s = { ...s, cargo: addUnits(s.cargo, { [e.shed]: units }, 1) };
+  }
+  return s;
+}
+
+/**
+ * The escort wing's guns (src/domain/expeditions.ts) on one hostile this tick: every escort ship within its range
+ * fires continuously at the offer's damage type, through the same shields, walls, plates and armour as your guns.
+ * They engage what you have selected, and the lead hostile while it is attacking; never a patrol that is not.
+ */
+function escortVolley(content: Content, state: GameState, def: EnemyDef, enemy: EnemyState, events: GameEvent[]): { enemy: EnemyState; struck: boolean } {
+  const active = state.dockedAt === null ? activeEscort(content, state) : null;
+  if (active === null || enemy.hull <= 0 || (def.patrol !== null && !engages(def, enemy, state))) return { enemy, struck: false };
+  if (state.target !== enemy.id && enemy.mode !== 'attack') return { enemy, struck: false };
+  const { offer, escort } = active;
+  const weapon = { type: offer.damageType, hullPermille: 1000, shieldPermille: 1000, disablePermille: 0 } as const;
+  const tally: Tally = { shield: 0, hull: 0, deflected: 0, type: offer.damageType };
+  let e = enemy;
+  let struck = false;
+  const disabledAtStart = isDisabled(enemy, state.tick);
+  const base = Math.max(1, Math.floor((offer.dps * 1000) / SIM_HZ));
+  for (const ship of escort.ships) {
+    if (e.hull <= 0) break;
+    if (Math.hypot(ship.x - e.x, ship.y - e.y) > offer.range + def.collisionRadius) continue;
+    e = strikeHostile(content, def, e, base, weapon, state.tick, disabledAtStart, tally, events).enemy;
+    struck = true;
+  }
+  if (struck) e = { ...e, lastHitTick: state.tick };
+  return { enemy: e, struck };
 }
 
 /** A missile a gun is putting into the air this tick. */
@@ -271,6 +344,12 @@ function turretVolley(content: Content, state: GameState, def: EnemyDef, enemy: 
   if (wallUp(def, e, state.tick)) return { enemy: e, struck };
   for (const shot of turretShots(content, state, e, others)) {
     if (e.hull <= 0) break;
+    if (platesUp(def, e, state.tick)) {
+      // Ice plates take a turret's hits like any gun's (they crack; little reaches the hull).
+      e = crackPlates(def, e, tickDamage(shot.weapon), shot.weapon, state.tick, { shield: 0, hull: 0, deflected: 0, type: shot.weapon.type }, []);
+      struck = true;
+      continue;
+    }
     const hit = applyHit(shot.weapon, e, 1000, enemyDefences(content, def));
     struck = true;
     e = { ...e, shield: hit.shield, hull: hit.hull, lastHitTick: state.tick };
@@ -296,7 +375,17 @@ function hitPlayer(content: Content, state: GameState, side: PlayerSide, weapon:
   }
   const rules = content.combat;
   const cover = shieldCover(content, state, state.ship.x, state.ship.y);
-  const scaled = Math.floor((base * (1000 - (cover?.reductionPermille ?? 0))) / 1000);
+  let scaled = Math.floor((base * (1000 - (cover?.reductionPermille ?? 0))) / 1000);
+  // Hired escorts put themselves in the way of a share of it (src/domain/expeditions.ts applies it to them).
+  const escort = escortCoverPermille(content, state);
+  if (escort > 0) {
+    const taken = Math.floor((scaled * escort) / 1000);
+    const ship = coveringShip(content, state);
+    if (taken > 0 && ship !== null) {
+      events.push({ type: 'EscortCovered', ship, damage: taken });
+      scaled -= taken;
+    }
+  }
   const hit = applyDamage(scaled, weapon, side.combat, playerDefences(content, stats, side.systems));
   events.push({ type: 'ShipHit', shield: hit.toShield, hull: hit.toHull });
   const knocked = takeHullLoss(rules, adapt(stats, side.systems, weapon.type), hit.toHull, stats.hullMax, state.tick, rules.subsystems.playerSeconds);
@@ -404,9 +493,9 @@ function stepMissiles(content: Content, state: GameState, stats: ShipStats, even
  * The shield-wall generator comes back on line when its time is up: the wall stands again (hits feed the meter),
  * but the shield itself starts from where it is and recharges as usual. No recharge while the generator is down.
  */
-function generatorTick(enemy: EnemyState, tick: number, events: GameEvent[]): EnemyState {
+function generatorTick(def: EnemyDef, enemy: EnemyState, tick: number, events: GameEvent[]): EnemyState {
   if (enemy.generatorDownUntilTick > 0 && tick >= enemy.generatorDownUntilTick) {
-    events.push({ type: 'GeneratorRestored', enemy: enemy.id });
+    events.push(bossPhase(def, enemy)?.plates != null ? { type: 'PlatesRegrown', enemy: enemy.id, band: '' } : { type: 'GeneratorRestored', enemy: enemy.id });
     return { ...enemy, generatorDownUntilTick: 0, generator: 0 };
   }
   return enemy;
@@ -418,6 +507,7 @@ function generatorTick(enemy: EnemyState, tick: number, events: GameEvent[]): En
  */
 export function stepCombat(content: Content, state: GameState, events: GameEvent[]): GameState {
   const sector = content.sectors.get(state.sectorId)!;
+  const eventsFrom = events.length;
   const stats = shipStats(content, state);
   // Missiles first: this tick's hits are in before guns, kills and phase changes are judged.
   const flown = stepMissiles(content, state, stats, events);
@@ -533,7 +623,7 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
     }
     if (isRegrouping(enemy, s.tick) && ram !== null) cycle = 0;
     enemy = moveEnemy(sector, s, def, { ...enemy, mode, cycle }, vx, vy, lockHeading);
-    enemy = generatorTick(enemy, s.tick, events);
+    enemy = generatorTick(def, enemy, s.tick, events);
     // No recharge while disabled, while a knocked-out generator is down, or while its shield subsystem is out.
     if (!disabled && enemy.generatorDownUntilTick === 0) enemy = hostileRecharge(content, def, enemy, s.tick);
 
@@ -577,6 +667,10 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
     const turrets = turretVolley(content, { ...s, encounter: { ...encounter, enemy } }, def, enemy);
     enemy = turrets.enemy;
     struck ||= turrets.struck;
+    // Hired escorts fire too (they fly with you, so they are where you are).
+    const escorts = escortVolley(content, s, def, enemy, events);
+    enemy = escorts.enemy;
+    struck ||= escorts.struck;
     // A boss that falls to its next threshold regroups into the next phase (a checkpoint), escorts and all.
     if (struck && enemy.hull > 0 && nextPhaseDue(def, enemy)) {
       const advanced = advancePhase({ ...s, encounter }, def, enemy, events);
@@ -597,7 +691,7 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
     if (enemy.hull <= 0) {
       s = { ...s, credits: s.credits + def.bounty, flags: { ...s.flags, 'did.first-pirate': true } };
       events.push({ type: 'EnemyDestroyed', enemy: enemy.id, bounty: def.bounty });
-      s = changeReputation(s, def.faction, KILL_REPUTATION, events);
+      s = changeReputation(s, def.faction, killReputation(def), events);
       if (enemy.encounter !== null) {
         s = resolveEncounter({ ...s, encounter }, enemy.encounter, 'destroyed', events);
         encounter = s.encounter;
@@ -619,6 +713,7 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
 
   s = { ...s, combat, systems, encounter };
   if (s.encounter.wing.length > 0) s = stepWing(content, sector, stats, s, events);
+  s = scoopShed(content, s, events, eventsFrom);
   if (s.combat.hull <= 0) s = disableShip(content, sector, s, events);
   return stepHeat(content, s, stats, events);
 }
@@ -704,13 +799,14 @@ function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: 
       if (volley.ceaseFire) s = { ...s, combat: { ...s.combat, firing: false } };
     }
     enemy = turretVolley(content, s, def, enemy).enemy;
+    if (s.target === enemy.id) enemy = escortVolley(content, s, def, enemy, events).enemy;
 
     const id = enemy.id;
     if (enemy.hull <= 0) {
       // No bounty on wing ships: escorts come back with their flagship and set-piece raiders with a retried
       // wave, so paying for them could be farmed (masterplan §9: "enemy kills ... do not duplicate when retrying").
       events.push({ type: 'EnemyDestroyed', enemy: id, bounty: 0 });
-      s = changeReputation(s, def.faction, KILL_REPUTATION, events);
+      s = changeReputation(s, def.faction, killReputation(def), events);
       s = { ...s, encounter: { ...s.encounter, wing: s.encounter.wing.filter((e) => e.id !== id), defeated: s.encounter.defeated + 1 } };
       if (s.target === id) {
         s = { ...s, target: null, combat: { ...s.combat, firing: false } };

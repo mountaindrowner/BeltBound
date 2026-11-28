@@ -1273,7 +1273,7 @@ function colonyAdvice(content: Content, state: GameState, colony: ColonyState, f
     if (def.machine !== null) continue;
     const target: AdviceTarget = { kind: 'building', id: b.id };
     const label = `Show ${def.name.toLowerCase()}`;
-    if (wantsPower(def, b) && !power.powered.has(b.id)) return powerAdvice(target, label);
+    if (wantsPower(def, b, content) && !power.powered.has(b.id)) return powerAdvice(target, label);
   }
   for (const b of colony.buildings) {
     const def = content.buildings.get(b.def)!;

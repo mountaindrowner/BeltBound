@@ -1,7 +1,7 @@
 import type { Content } from './content-types.ts';
 import { SeededRandom } from './random.ts';
 import { ASTEROID_KINDS } from './sector.ts';
-import { QUIET_SYSTEMS, type AsteroidState, type GameState, type MarketState } from './state.ts';
+import { NO_INDUSTRY, QUIET_SYSTEMS, type AsteroidState, type GameState, type MarketState } from './state.ts';
 
 /** Build the initial state from content. Deterministic for a given content set. */
 export function createNewGame(content: Content): GameState {
@@ -34,7 +34,7 @@ export function createNewGame(content: Content): GameState {
   const active = Object.fromEntries(opening.map((m) => [m.id, { stage: 0, counts: {}, done: [], missed: [], startedTick: 0 }]));
 
   return {
-    schemaVersion: 17,
+    schemaVersion: 18,
     contentVersion: def.contentVersion,
     revision: 0,
     tick: 0,
@@ -79,6 +79,8 @@ export function createNewGame(content: Content): GameState {
     missions: { active, completed: [], pinned: opening.find((m) => m.primary)?.id ?? null },
     comms: [],
     supplies: {},
+    expeditions: [],
+    industry: NO_INDUSTRY,
     processedCommands: [],
   };
 }

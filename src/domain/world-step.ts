@@ -21,6 +21,9 @@ import { flightProfile, shipStats } from './stats.ts';
 import { advanceTutorial } from './tutorial.ts';
 import { heatOutputPermille, isOverheated, subsystemDown } from './systems.ts';
 import { stepMissions } from './missions.ts';
+import { bandSlowPermille, stepBands } from './bands.ts';
+import { noteExpeditionEvents, stepExpeditions } from './expeditions.ts';
+import { stepYards } from './shipyard.ts';
 import { presentLandmarks, visibleContacts } from './world.ts';
 
 /** One unit of ore is extracted each time the accumulator reaches this. */
@@ -43,7 +46,10 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
     const hull = content.hulls.get(next.hullId)!;
     // A knocked-out engine subsystem (masterplan: thrust -75%) slows the ship until it comes back.
     const rules = content.combat.subsystems;
-    const engines = subsystemDown(next.systems.subsystems, 'engines', next.tick) ? { speedPermille: rules.enginesSpeedPermille, thrustPermille: rules.enginesThrustPermille } : null;
+    const down = subsystemDown(next.systems.subsystems, 'engines', next.tick);
+    // Inside a moving hazard band (src/domain/bands.ts) the ship is slowed too; the two multiply.
+    const slow = bandSlowPermille(content, state, state.ship.x, state.ship.y);
+    const engines = down || slow < 1000 ? { speedPermille: Math.floor(((down ? rules.enginesSpeedPermille : 1000) * slow) / 1000), thrustPermille: Math.floor(((down ? rules.enginesThrustPermille : 1000) * slow) / 1000) } : null;
     const moved = stepShip(next.ship, input, flightProfile(stats, engines));
     const obstacles = [
       ...next.asteroids.filter((a) => a.remaining > 0),
@@ -110,10 +116,13 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
 
   // Heat before combat, so a hull burned out in a vent is towed by the same recovery path.
   next = stepHazards(content, state, next, events);
+  next = stepBands(content, state, next, events);
   // The one enemy in the sector before combat is the one any kill or capture this tick happened to.
   const engaged = next.encounter.enemy;
   next = stepCombat(content, next, events);
   next = stepBoarding(content, next, events);
+  // Expeditions after combat: this tick's covered fire, overheat and losses are in (src/domain/expeditions.ts).
+  next = stepExpeditions(content, next, events);
   // Set pieces after combat (this tick's hits and kills are in) and before missions (an outcome counts at once).
   next = stepScenarios(content, next, events);
   next = stepContracts(content, next, events, engaged === null ? null : (content.enemies.get(engaged.def)?.faction ?? null));
@@ -129,6 +138,7 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
     }
     next = stepTradeDocks(content, next, events);
     next = stepDrones(content, next, events);
+    next = stepYards(content, next, events);
   }
 
   // A rock emptied by a drone stops being a target for the player too.
@@ -141,6 +151,7 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
     events.push({ type: 'TargetChanged', target: null });
   }
 
+  next = noteExpeditionEvents(content, next, events);
   next = stepMissions(content, next, events);
   next = advanceTutorial(content, next, events);
   return { state: next, events };

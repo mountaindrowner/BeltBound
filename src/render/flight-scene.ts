@@ -963,7 +963,7 @@ export class FlightScene extends Phaser.Scene {
           const status = machineStatus(game.content, colony, b, power);
           lamp = status === 'running' ? 'ok' : status === 'no-recipe' ? 'none' : 'stuck';
         } else if (def.fuel !== null) lamp = power.lit.has(b.id) ? 'ok' : power.demand > 0 ? 'stuck' : 'none';
-        else if (def.turret !== null || def.shield !== null || def.trade !== null) lamp = !wantsPower(def, b) ? 'none' : power.powered.has(b.id) ? 'ok' : 'stuck';
+        else if (def.turret !== null || def.shield !== null || def.trade !== null || def.shipyard !== null) lamp = !wantsPower(def, b, game.content) ? 'none' : power.powered.has(b.id) ? 'ok' : 'stuck';
         if (lamp === 'ok') g.fillStyle(0x74c5b3, 1).fillRect(lx, ly, 2, 2);
         else if (lamp === 'stuck' && this.frameCount % 60 < 30) g.fillStyle(0xef8269, 1).fillRect(lx, ly, 2, 2);
       }

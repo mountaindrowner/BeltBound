@@ -145,6 +145,31 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'HostileHit': return e.shield > 0 ? 'combat.shield-resist' : e.deflected > 0 ? 'combat.deflect' : null;
     case 'PhaseActivated': return 'combat.phase-on';
     case 'PhaseEvaded': return null;
+    // M4-15b chapter 5 mechanics: a band's telegraph is the warning beat; plates breaking is the boss's subsystem beat.
+    case 'BandWarning': return 'combat.telegraph';
+    case 'BandEntered': return 'combat.subsystem-down';
+    case 'BandCleared': return null; // the HUD line clears
+    case 'PlatesBroken': return 'combat.disabled';
+    case 'PlatesRegrown': return 'combat.telegraph';
+    case 'LureReleased': return 'ui.confirm';
+    case 'ExpeditionOffered': return null; // arrives with its transmission
+    case 'ExpeditionLaunched': return 'comms.open';
+    case 'ExpeditionEvent': return 'comms.open';
+    case 'ExpeditionCompleted': return 'mission.objective';
+    case 'ExpeditionRecalled': return 'ui.back';
+    case 'HaulDelivered': return null; // the sale's own cue plays
+    case 'HaulCheckpoint': return 'mission.objective';
+    case 'CoolantVented': return 'combat.cooldown';
+    case 'EscortHired': return 'ui.confirm';
+    case 'EscortLost': return 'combat.explosion';
+    case 'EscortHit': return null; // drawn, not heard
+    case 'EscortCovered': return null;
+    case 'EscrowSettled': return e.reason === 'delivered' ? 'ui.reward' : e.reason === 'wiped-out' ? 'faction.worse' : 'ui.confirm';
+    case 'YardQueued': return 'industry.built';
+    case 'YardCancelled': return 'ui.back';
+    case 'HullManufactured': return 'ui.reward';
+    case 'VoucherGranted': return null; // arrives with the mission reward's cue
+    case 'BlueprintLearned': return null;
     default: {
       const unhandled: never = e;
       return unhandled;

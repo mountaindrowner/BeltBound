@@ -39,7 +39,7 @@ export interface Contest {
 
 export function contest(content: Content, state: GameState, enemy: EnemyState): Contest {
   const def = content.enemies.get(enemy.def)!;
-  const prize = content.hulls.get(def.captureHull)!;
+  const prize = content.hulls.get(def.captureHull!)!;
   const attacker = shipStats(content, state).boarding * 1000;
   const weaponsOnline = isDisabled(enemy, state.tick) ? 500 : 1000;
   const scaled = Math.floor((def.security * enemy.hull * weaponsOnline) / (def.hull * 1000));
@@ -49,7 +49,7 @@ export function contest(content: Content, state: GameState, enemy: EnemyState): 
   return { attacker, defender, oddsPermille, outcome };
 }
 
-export type BoardingBlocker = 'docked' | 'no-hostile' | 'no-pod' | 'protected' | 'shields-up' | 'out-of-range' | 'hangar-full' | 'too-strong' | 'no-charge' | 'already-boarding';
+export type BoardingBlocker = 'docked' | 'no-hostile' | 'creature' | 'no-pod' | 'protected' | 'shields-up' | 'out-of-range' | 'hangar-full' | 'too-strong' | 'no-charge' | 'already-boarding';
 
 /** Why a boarding cannot start right now, or null if it can. Used by the command and the HUD. */
 export function boardingBlocker(content: Content, state: GameState): BoardingBlocker | null {
@@ -57,6 +57,8 @@ export function boardingBlocker(content: Content, state: GameState): BoardingBlo
   if (state.dockedAt !== null) return 'docked';
   const enemy = state.encounter.enemy;
   if (!enemy || state.target !== enemy.id) return 'no-hostile';
+  // A creature has no deck to board and no crew to take terms.
+  if (content.enemies.get(enemy.def)!.creature) return 'creature';
   if (shipStats(content, state).boarding <= 0) return 'no-pod';
   if (protectedByPhase(content.enemies.get(enemy.def)!, enemy)) return 'protected';
   return linkBlocker(content, state, enemy) ?? holdBlocker(content, state, enemy);
@@ -82,6 +84,7 @@ export function boardingBlockerText(blocker: BoardingBlocker): string {
     case 'already-boarding': return 'Boarding team already aboard';
     case 'docked': return 'Undock first';
     case 'no-hostile': return 'Select a hostile ship first';
+    case 'creature': return 'A creature cannot be boarded';
     case 'no-pod': return 'Fit a boarding pod (Dock Nine and the Freeport sell them)';
     case 'protected': return 'Not while it still fights in earnest: wear it down to its last stand';
     case 'shields-up': return 'Knock its shields down first';
@@ -127,7 +130,7 @@ export function stepBoarding(content: Content, state: GameState, events: GameEve
  */
 function takePrize(content: Content, state: GameState, enemy: EnemyState, def: EnemyDef, how: 'captured' | 'surrendered', reputation: number, chargeUsed: boolean, events: GameEvent[]): { state: GameState; ship: string; station: string } {
   const sector = content.sectors.get(state.sectorId)!;
-  const prize = content.hulls.get(def.captureHull)!;
+  const prize = content.hulls.get(def.captureHull!)!;
   const { station } = homeStation(content, sector);
   // The prize keeps the damage it took, rescaled to its own hull.
   const parked = parkHull(content, state, prize.id, Math.floor((prize.base.hull * enemy.hull) / def.hull), station.id);
