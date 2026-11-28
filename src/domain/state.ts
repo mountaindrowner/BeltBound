@@ -125,6 +125,20 @@ export interface EnemyState {
   readonly regroupUntilTick: number;
   /** The scripted encounter this ship belongs to, or null for an ordinary raid. */
   readonly encounter: string | null;
+  /**
+   * Wing ships only (`encounter.wing`): what launched it, as `<kind>:<id>`: `escort:<boss instance id>`,
+   * `convoy:<convoy id>`, `defence:<defence id>` or `run:<run id>`. Null for the lead slot.
+   */
+  readonly group: string | null;
+  /** Tick the player's guns last hit it (0 = never): a wing raider turns on you for a while after (content `aggroSeconds`). */
+  readonly provokedTick: number;
+  /** What it is attacking: null = the player's ship; otherwise an allied freighter or a defended structure id (src/domain/scenarios.ts). */
+  readonly aim: string | null;
+  /** A boss's shield generator meter in milli-points (a shield-wall phase), and when the knocked-out generator comes back (0 = never down). */
+  readonly generator: number;
+  readonly generatorDownUntilTick: number;
+  /** Tick its ram last connected (a ram phase hits at most once per run; 0 = never). */
+  readonly rammedTick: number;
 }
 
 /**
@@ -141,6 +155,68 @@ export interface ScriptedEncounter {
   readonly radius: number;
   readonly hullPermille: number;
   readonly phase: number;
+}
+
+/** An allied freighter in a convoy (masterplan §9 "pirate AI prioritizes vulnerable cargo ships"). Hull and shield in milli-points. */
+export interface AllyState {
+  /** `ally.<convoy id>.<n>`, n from 1 in column order. */
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly heading: number;
+  readonly hull: number;
+  readonly shield: number;
+  readonly lastHitTick: number;
+  /** The index of the path waypoint it is steering for; past the last one it has arrived. */
+  readonly leg: number;
+  readonly arrived: boolean;
+}
+
+/** A convoy under way (content `convoys`): its freighters still afloat, the ambushes sprung and the one being fought. */
+export interface ConvoyState {
+  readonly id: string;
+  readonly ships: readonly AllyState[];
+  /** Freighters lost so far on this run. */
+  readonly lost: number;
+  /** Next ambush to spring, and the ambush whose raiders are out now (null when none is). */
+  readonly ambush: number;
+  readonly wave: number | null;
+  readonly startedTick: number;
+}
+
+/** A fortified zone to hold (content `defences`): armed and waiting for the player, or holding against its waves. */
+export interface DefenceState {
+  readonly id: string;
+  readonly status: 'armed' | 'active';
+  /** The next wave to launch (a checkpoint: waves already beaten stay beaten after a retreat). */
+  readonly wave: number;
+  /** Tick the next wave launches while active; null while a wave is being fought. */
+  readonly nextWaveTick: number | null;
+  /** The structure's integrity in milli-points and when it was last hit. */
+  readonly integrity: number;
+  readonly lastHitTick: number;
+}
+
+/** An interception evasion run (content `runs`): armed at its start, or running with the waypoints passed and the lock building. */
+export interface RunState {
+  readonly id: string;
+  readonly status: 'armed' | 'running';
+  /** Waypoints passed. */
+  readonly waypoint: number;
+  /** Interceptor lock on the ship, 0..1000 permille; at 1000 you are caught. */
+  readonly lock: number;
+  readonly startedTick: number;
+  /** Interceptors launched so far on this run. */
+  readonly launched: number;
+}
+
+/** Scripted set pieces in progress (src/domain/scenarios.ts). Outcomes are flags: `arrived.<id>`, `lost.<id>`, `held.<id>`, `fell.<id>`, `escaped.<id>`, `caught.<id>`. */
+export interface ScenariosState {
+  readonly convoys: readonly ConvoyState[];
+  readonly defences: readonly DefenceState[];
+  readonly runs: readonly RunState[];
+  /** Most freighters that ever arrived, by convoy id. */
+  readonly arrivals: Readonly<Record<string, number>>;
 }
 
 /** Prices last seen at a station: its stock when you were there (prices follow from stock), and when. */
@@ -197,7 +273,14 @@ export interface BoardingState {
 }
 
 export interface EncounterState {
+  /** The lead hostile slot: an ordinary raid, a patrol or a scripted encounter (a boss). */
   readonly enemy: EnemyState | null;
+  /**
+   * Further hostiles fighting alongside (masterplan §9 escorts, formations; v1.0 4.3): a boss's escorts,
+   * raiders sent at a convoy or a defended zone, interceptors on an evasion run. Each is an ordinary enemy
+   * the player can select and fight; none is ever boarded. Ids share `nextEnemy` with the lead.
+   */
+  readonly wing: readonly EnemyState[];
   /** Earliest tick for the next pirate; null until there is something worth raiding. */
   readonly nextSpawnTick: number | null;
   readonly defeated: number;
@@ -221,7 +304,11 @@ export interface StoredShip {
 }
 
 /** What a parked ship has been told to do (masterplan fleet orders): mine a sector, or haul colony goods to its station. */
-export type FleetOrder = { readonly kind: 'mine'; readonly sector: string; readonly resource: string } | { readonly kind: 'haul'; readonly resource: string; readonly site: string };
+export type FleetOrder =
+  | { readonly kind: 'mine'; readonly sector: string; readonly resource: string }
+  | { readonly kind: 'haul'; readonly resource: string; readonly site: string }
+  /** A trade route (masterplan v1.0 §7 fleet orders): buy `resource` at the ship's home station, sell it at `to` (same system), and back. */
+  | { readonly kind: 'trade'; readonly resource: string; readonly to: string };
 
 export interface FleetJob {
   readonly order: FleetOrder;
@@ -265,7 +352,7 @@ export interface TutorialState {
 }
 
 export interface GameState {
-  readonly schemaVersion: 15;
+  readonly schemaVersion: 16;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -285,6 +372,7 @@ export interface GameState {
   readonly ship: ShipState;
   readonly combat: CombatState;
   readonly encounter: EncounterState;
+  readonly scenarios: ScenariosState;
   readonly boarding: BoardingState | null;
   readonly contracts: ContractsState;
   readonly scanner: ScannerState;
@@ -399,7 +487,10 @@ export type GameEvent =
   | { readonly type: 'CaptainHired'; readonly ship: string; readonly credits: number }
   | { readonly type: 'JobAssigned'; readonly ship: string; readonly order: FleetOrder }
   | { readonly type: 'JobRecalled'; readonly ship: string }
-  | { readonly type: 'FleetSold'; readonly ship: string; readonly site: string | null; readonly resource: string; readonly units: number; readonly credits: number }
+  /** A fleet ship sold a load at `station` (its home, or a trade route's far end). `credits` is what reached you, brokerage taken. */
+  | { readonly type: 'FleetSold'; readonly ship: string; readonly station: string; readonly site: string | null; readonly resource: string; readonly units: number; readonly credits: number }
+  /** A trade-route ship bought its load at its home station; `credits` is what it paid, brokerage included. */
+  | { readonly type: 'FleetBought'; readonly ship: string; readonly station: string; readonly resource: string; readonly units: number; readonly credits: number }
   | { readonly type: 'FleetJobEnded'; readonly ship: string; readonly reason: 'recalled' | 'damaged' }
   | { readonly type: 'LaneJumped'; readonly gate: string; readonly fuel: number; readonly system: string }
   | { readonly type: 'HazardEntered'; readonly hazard: string }
@@ -445,7 +536,30 @@ export type GameEvent =
   | { readonly type: 'EncounterWithdrew'; readonly encounter: string; readonly phase: number }
   | { readonly type: 'EncounterResolved'; readonly encounter: string; readonly outcome: 'destroyed' | 'captured' | 'surrendered' | 'stood-down' }
   /** A boss entered a new phase (masterplan: telegraphed phases). */
-  | { readonly type: 'BossPhaseChanged'; readonly enemy: string; readonly def: string; readonly phase: number };
+  | { readonly type: 'BossPhaseChanged'; readonly enemy: string; readonly def: string; readonly phase: number }
+  /** A boss put escorts into the fight (a phase's `escorts`): `count` wing ships launched. */
+  | { readonly type: 'EscortsLaunched'; readonly enemy: string; readonly def: string; readonly count: number }
+  /** A shield-wall boss's generator was knocked out: shields down and hull open until `untilTick`. */
+  | { readonly type: 'GeneratorDown'; readonly enemy: string; readonly untilTick: number }
+  | { readonly type: 'GeneratorRestored'; readonly enemy: string }
+  /** A ramming boss connected (the damage itself is a ShipHit). */
+  | { readonly type: 'RamHit'; readonly enemy: string }
+  /** A set piece is armed (waiting for the player) or under way: a convoy, a defended zone, an evasion run. */
+  | { readonly type: 'ScenarioArmed'; readonly kind: ScenarioKind; readonly id: string }
+  | { readonly type: 'ScenarioStarted'; readonly kind: ScenarioKind; readonly id: string }
+  /** It stopped for now because you left (docked, jumped, towed): a convoy holds, a defence and a run wait at their checkpoint. */
+  | { readonly type: 'ScenarioPaused'; readonly kind: ScenarioKind; readonly id: string; readonly reason: 'docked' | 'left' | 'towed' }
+  /** It ended: `survivors` counts a convoy's freighters that arrived (0 otherwise). `stopped` = called off by content. */
+  | { readonly type: 'ScenarioEnded'; readonly kind: ScenarioKind; readonly id: string; readonly outcome: ScenarioOutcome | 'stopped'; readonly survivors: number }
+  /** Raiders sent at a convoy (an ambush) or a zone (a wave), or interceptors launched on a run. `wave` counts from 0. */
+  | { readonly type: 'WaveLaunched'; readonly kind: ScenarioKind; readonly id: string; readonly wave: number; readonly raiders: number }
+  | { readonly type: 'AllyHit'; readonly convoy: string; readonly ship: string; readonly shield: number; readonly hull: number }
+  | { readonly type: 'AllyLost'; readonly convoy: string; readonly ship: string }
+  | { readonly type: 'StructureHit'; readonly defence: string; readonly hull: number }
+  | { readonly type: 'RunWaypoint'; readonly run: string; readonly waypoint: number; readonly of: number };
+
+export type ScenarioKind = 'convoy' | 'defence' | 'run';
+export type ScenarioOutcome = 'arrived' | 'lost' | 'held' | 'fell' | 'escaped' | 'caught';
 
 export function cargoUsed(cargo: Readonly<Record<string, number>>): number {
   let total = 0;

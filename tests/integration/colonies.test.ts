@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ENEMY_EXTRAS } from '../../src/domain/hostiles.ts';
 import { readFileSync } from 'node:fs';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
 import { selectColonies, selectColony, selectTarget } from '../../src/application/selectors.ts';
@@ -497,7 +498,7 @@ function defended(building: string): GameState {
 
 function raider(s: GameState, x: number, y: number, patch: Partial<EnemyState> = {}): GameState {
   const def = shipped.enemies.get('enemy.red-wake.skirmisher')!;
-  const enemy: EnemyState = { id: 'enemy.instance.9', def: def.id, x, y, heading: 0, hull: def.hull * 1000, shield: def.shield * 1000, lastHitTick: 0, mode: 'attack', cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null, ...patch };
+  const enemy: EnemyState = { id: 'enemy.instance.9', def: def.id, x, y, heading: 0, hull: def.hull * 1000, shield: def.shield * 1000, lastHitTick: 0, mode: 'attack', cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null, ...ENEMY_EXTRAS, ...patch };
   return { ...s, encounter: { ...s.encounter, enemy, nextSpawnTick: null, nextEnemy: 10 } };
 }
 
@@ -577,7 +578,7 @@ describe('schema 15 migration', () => {
     const d = decodeSave(readFileSync('tests/fixtures/save-v14-colony-drones-and-hauler.json', 'utf8').trim(), shipped);
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
-    expect(s.schemaVersion).toBe(15);
+    expect(s.schemaVersion).toBe(16);
     expect(s.claimSlots).toBe(1);
     expect(s.nextColony).toBe(2);
     expect(s.colonies).toHaveLength(1);

@@ -3,6 +3,7 @@ import { claimBlocker, colonyAt } from '../domain/colony.ts';
 import type { GameState } from '../domain/state.ts';
 import { gateRoute, presentLandmarks, rocksIn, sectorOfSite, visibleContacts } from '../domain/world.ts';
 import { leadingRoute, objectiveStatus } from '../domain/missions.ts';
+import { defenceCentre } from '../domain/scenarios.ts';
 
 export { gateRoute };
 
@@ -225,6 +226,24 @@ export function missionMarkers(content: Content, state: GameState, sectorId = st
     }
     // A scripted fight: its post. A hull to take: the posts of armed ships that would yield it, and wrecks that can be towed whole.
     if (o.kind === 'encounter') for (const post of state.encounter.scripted.filter((e) => e.id === o.encounter && e.sector === sectorId)) out.push({ x: post.x, y: post.y, label: o.text, kind: 'site' });
+    // Set pieces: the convoy's lead freighter, the zone to hold, the run's start ring and then its next waypoint.
+    if (o.kind === 'convoy') {
+      const c = state.scenarios.convoys.find((x) => x.id === o.convoy);
+      const ship = c?.ships.find((x) => !x.arrived) ?? c?.ships[0];
+      if (ship && content.scenarios.convoys.get(o.convoy)!.sector === sectorId) out.push({ x: ship.x, y: ship.y, label: o.text, kind: 'site' });
+    }
+    if (o.kind === 'defend' && state.scenarios.defences.some((x) => x.id === o.defence)) {
+      const def = content.scenarios.defences.get(o.defence)!;
+      if (def.sector === sectorId) out.push({ ...defenceCentre(content, def), label: o.text, kind: 'site' });
+    }
+    if (o.kind === 'evade') {
+      const r = state.scenarios.runs.find((x) => x.id === o.run);
+      const def = content.scenarios.runs.get(o.run)!;
+      if (r && def.sector === sectorId) {
+        const at = r.status === 'armed' ? def.start : def.waypoints[r.waypoint]!;
+        out.push({ x: at.x, y: at.y, label: o.text, kind: 'waypoint' });
+      }
+    }
     if (o.kind === 'acquire') {
       if (o.via !== 'recover') for (const post of state.encounter.scripted.filter((e) => e.sector === sectorId && (o.hull === null || content.enemies.get(e.enemy)?.captureHull === o.hull))) out.push({ x: post.x, y: post.y, label: o.text, kind: 'site' });
       if (o.via === null || o.via === 'recover') for (const l of presentLandmarks(sector, state).filter((x) => x.recover !== null && (o.hull === null || x.recover.hull === o.hull) && !state.flags[`salvaged.${x.id}`])) out.push({ x: l.x, y: l.y, label: o.text, kind: 'site' });

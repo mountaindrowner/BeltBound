@@ -322,6 +322,20 @@ export interface BossPhaseDef {
   readonly telegraph: string;
   /** The breather at the start of the phase: no fire, shields back up. */
   readonly regroupSeconds: number;
+  /** Ships it launches as the phase opens (and again when a fight resumes in this phase): wing escorts, topped up to `count`. */
+  readonly escorts: { readonly enemy: string; readonly count: number } | null;
+  /**
+   * A shield wall (a subsystem to break, masterplan §9): while its generator runs, hits do not lower its shield and
+   * only `passPermille` of their hull damage gets through; they fill the generator meter by each weapon's disable
+   * rating instead (ion cannons best). At `strength` points the generator is knocked out for `downSeconds`:
+   * shield gone, hull open, no recharge.
+   */
+  readonly shieldWall: { readonly strength: number; readonly downSeconds: number; readonly passPermille: number } | null;
+  /**
+   * A ram (a telegraphed charge): it turns to face you while it charges, then drives straight along that line for
+   * its fire window at `speedPercent` of its speed; contact deals `damage` points once per run (shields first).
+   */
+  readonly ram: { readonly speedPercent: number; readonly damage: number } | null;
 }
 
 /** Roaming pirates in a sector: who, how soon after a claim, how often, and where it is safe. */
@@ -499,7 +513,13 @@ export type Effect =
    */
   | { readonly type: 'encounter'; readonly id: string; readonly enemy: string; readonly sector: string; readonly x: number; readonly y: number; readonly radius: number; readonly hullPermille: number }
   /** Call off an armed encounter (a negotiated passage): it leaves without a fight, and its `stood-down` outcome is set. */
-  | { readonly type: 'standDown'; readonly encounter: string };
+  | { readonly type: 'standDown'; readonly encounter: string }
+  /** Start a convoy at the first point of its path (a fresh run, also after a loss), or call one off. */
+  | { readonly type: 'convoy'; readonly convoy: string; readonly action: 'start' | 'stop' }
+  /** Arm a defended zone (it starts when you enter it), or stand it down. */
+  | { readonly type: 'defence'; readonly defence: string; readonly action: 'arm' | 'stop' }
+  /** Arm an evasion run (it starts when you enter its start ring), or stand it down. */
+  | { readonly type: 'evasion'; readonly run: string; readonly action: 'arm' | 'stop' };
 export type DialogueEffect = Effect;
 
 /** What a dialogue choice needs before it can be picked; the UI shows the reason instead of hiding the choice. */
@@ -532,9 +552,10 @@ export type ObjectiveKind =
   | { readonly kind: 'flag'; readonly key: string; readonly at: string | null }
   /**
    * Units sold since the stage began, anywhere or at one station: from the hold (`hold`, the default), by
-   * a colony trade dock's route (`dock`), or either (`any`).
+   * a colony trade dock's route (`dock`), by a fleet ship's job (`fleet`: a trade route's far end, or its
+   * home station for mining and hauling), or any of them (`any`).
    */
-  | { readonly kind: 'sell'; readonly resource: string | null; readonly units: number; readonly station: string | null; readonly via: 'hold' | 'dock' | 'any' }
+  | { readonly kind: 'sell'; readonly resource: string | null; readonly units: number; readonly station: string | null; readonly via: 'hold' | 'dock' | 'fleet' | 'any' }
   /** Units bought since the stage began, anywhere or at one station. */
   | { readonly kind: 'buy'; readonly resource: string | null; readonly units: number; readonly station: string | null }
   /**
@@ -566,12 +587,18 @@ export type ObjectiveKind =
   /** Parked ships with a hired captain. */
   | { readonly kind: 'captains'; readonly count: number }
   /** Parked ships out on a remote job of this kind (null = any). */
-  | { readonly kind: 'fleetJob'; readonly order: 'mine' | 'haul' | null; readonly count: number }
+  | { readonly kind: 'fleetJob'; readonly order: 'mine' | 'haul' | 'trade' | null; readonly count: number }
   /**
    * Loads sold by automation since the stage began: cargo drones (DroneSold), fleet jobs (FleetSold) or a
    * trade dock's route (DockTraded sales). `site` limits it to one colony's drones, dock or hauled goods.
    */
-  | { readonly kind: 'delivery'; readonly by: 'drone' | 'fleet' | 'dock'; readonly count: number; readonly site: string | null };
+  | { readonly kind: 'delivery'; readonly by: 'drone' | 'fleet' | 'dock'; readonly count: number; readonly site: string | null }
+  /** A convoy's ending (src/domain/scenarios.ts): `arrived` with at least `minSurvivors` freighters (default 1), or `lost`. */
+  | { readonly kind: 'convoy'; readonly convoy: string; readonly outcome: 'arrived' | 'lost'; readonly minSurvivors: number }
+  /** A defended zone: `held` (every wave beaten with the structure standing) or `fell` (its integrity gone). */
+  | { readonly kind: 'defend'; readonly defence: string; readonly outcome: 'held' | 'fell' }
+  /** An evasion run: `escaped` (every waypoint reached) or `caught` (the interceptors' lock filled, or you were disabled). */
+  | { readonly kind: 'evade'; readonly run: string; readonly outcome: 'escaped' | 'caught' };
 
 export type ObjectiveDef = ObjectiveKind & {
   readonly id: string;
@@ -738,6 +765,99 @@ export interface LessonDef {
   readonly detail: string | null;
 }
 
+// ---------- Scripted set pieces (content/scenarios.json; src/domain/scenarios.ts) ----------
+
+export interface PointDef {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** A point with an arrival radius. */
+export interface RingDef extends PointDef {
+  readonly radius: number;
+}
+
+/** A raider group: enemies by definition id, placed `distance` from what they are sent at (an ambush) or at `from`. */
+export interface RaiderGroupDef {
+  readonly enemies: readonly string[];
+  /** For a convoy ambush: the path waypoint whose passing (by the lead freighter) springs it. */
+  readonly atWaypoint: number;
+  readonly distance: number;
+}
+
+/**
+ * An allied convoy (masterplan v1.0 4.3 "an allied convoy"; §9 escorts): freighters in column that follow a
+ * path in one sector at `speed`, holding while their escort (you) is farther than `escortRadius` from the lead
+ * ship; raiders in `ambushes` are sprung as the lead passes waypoints. Raiders go for the nearest freighter
+ * unless you have hit them in the last `aggroSeconds` (then they turn on you). Arrives when every freighter
+ * still afloat reaches the last point; lost when none is left.
+ */
+export interface ConvoyDef {
+  readonly id: string;
+  readonly name: string;
+  readonly sector: string;
+  readonly faction: string;
+  readonly ships: readonly { readonly name: string; readonly sprite: string; readonly hull: number; readonly shield: number; readonly collisionRadius: number }[];
+  readonly path: readonly PointDef[];
+  readonly speed: number;
+  readonly spacing: number;
+  readonly escortRadius: number;
+  readonly arriveRadius: number;
+  readonly aggroSeconds: number;
+  readonly ambushes: readonly RaiderGroupDef[];
+  readonly description: string;
+}
+
+/**
+ * A fortified zone to hold (masterplan v1.0 4.3 "defend a fortified zone"; §9 raids): a structure with
+ * `integrity` at the zone's centre (a claim site or a point). Entering `radius` starts it; waves of raiders
+ * come `delaySeconds` after the previous wave is beaten (the first after the zone starts), from `from` points.
+ * Raiders go for the structure unless you hit them in the last `aggroSeconds`. A powered colony shield array
+ * over the structure takes its share of each hit and colony turrets fire on raiders in range. Held when the
+ * last wave is beaten; fell when integrity reaches zero (it re-arms at full integrity, from the wave reached).
+ */
+export interface DefenceDef {
+  readonly id: string;
+  readonly name: string;
+  readonly sector: string;
+  /** The claim site whose colony is defended, or null for a point (`x`, `y`). */
+  readonly site: string | null;
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  readonly structure: { readonly name: string; readonly integrity: number; readonly collisionRadius: number; readonly sprite: string | null };
+  readonly aggroSeconds: number;
+  readonly waves: readonly { readonly enemies: readonly string[]; readonly delaySeconds: number; readonly from: readonly PointDef[] }[];
+  readonly description: string;
+}
+
+/**
+ * An interception evasion run (masterplan v1.0 4.3 "noncombat route has an interception evasion sequence
+ * rather than forced boss kill"): enter `start` to begin (carrying what `requires` names), then reach each
+ * waypoint in order. Interceptors launch from their `from` points `delaySeconds` after the start and chase you;
+ * while any is within `lock.range` the lock builds by `lock.perSecond` permille a second for each of them, and
+ * bleeds off at `lock.decayPerSecond` when none is. A full lock, or being disabled, is caught: the run re-arms
+ * at its start (retry; nothing is taken). Docking or leaving the sector mid-run abandons it (also re-armed).
+ */
+export interface RunDef {
+  readonly id: string;
+  readonly name: string;
+  readonly sector: string;
+  readonly start: RingDef;
+  readonly waypoints: readonly (RingDef & { readonly name: string })[];
+  /** What you carry, and the flag that says you do (null = nothing); the run will not start without it. */
+  readonly requires: { readonly flag: string; readonly label: string; readonly lockedText: string } | null;
+  readonly interceptors: readonly { readonly enemy: string; readonly delaySeconds: number; readonly from: PointDef }[];
+  readonly lock: { readonly range: number; readonly perSecond: number; readonly decayPerSecond: number };
+  readonly description: string;
+}
+
+export interface ScenariosDef {
+  readonly convoys: ReadonlyMap<string, ConvoyDef>;
+  readonly defences: ReadonlyMap<string, DefenceDef>;
+  readonly runs: ReadonlyMap<string, RunDef>;
+}
+
 export interface NewGameDef {
   readonly contentVersion: string;
   readonly credits: number;
@@ -773,4 +893,6 @@ export interface Content {
   readonly newGame: NewGameDef;
   /** Dialogue portraits by speaker name (presentation only). */
   readonly portraits: ReadonlyMap<string, PortraitDef>;
+  /** Convoys, defended zones and evasion runs that missions can start (content/scenarios.json). */
+  readonly scenarios: ScenariosDef;
 }

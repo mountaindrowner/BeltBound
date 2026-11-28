@@ -5,15 +5,16 @@ import type { EnemyState, GameState } from './state.ts';
 
 /**
  * Colony defences (masterplan v1.0 §7 buildings: turret "automated local defense", shield array "raid
- * damage protection"; §9 "defensive strength from turrets, shields, ..."). Raiders in this game hunt the
- * player's ship, not the colony (colonies take no raid damage yet), so the honest minimum is:
+ * damage protection"; §9 "defensive strength from turrets, shields, ..."). Ordinary raiders hunt the
+ * player's ship, not the colony (colonies take no raid damage); a scripted defence (src/domain/scenarios.ts)
+ * sends raiders at a structure, and the same two buildings help there:
  *
- * - a powered turret fires at the hostile in the player's sector when it is within the turret's range of
- *   its socket: the same integer damage as any weapon (shields first), every tick, whether or not the
+ * - a powered turret fires at the nearest hostile in the player's sector within the turret's range of
+ *   its socket (the lead slot or a wing ship): the same integer damage as any weapon (shields first), every tick, whether or not the
  *   player is firing. It holds fire on a ship that is disabled or has a boarding pod attached, so a prize
  *   is never shot to pieces (the player's guns behave the same way);
- * - a powered shield array projects a field around its socket: raider fire at a ship inside it is reduced
- *   by `reductionPermille` (several arrays do not stack; the strongest applies).
+ * - a powered shield array projects a field around its socket: raider fire at a ship, an allied freighter or a defended structure inside it
+ *   is reduced by `reductionPermille` (several arrays do not stack; the strongest applies).
  *
  * Both read the colony's power exactly as the machines do, so a power deficit silences them.
  */
@@ -26,10 +27,16 @@ export interface TurretShot {
   readonly weapon: WeaponDef;
 }
 
-/** Turrets that fire at `enemy` this tick. Shared by the combat step and the renderer (tracers). */
-export function turretShots(content: Content, state: GameState, enemy: EnemyState | null): TurretShot[] {
+/** A turret holds fire on a ship that is disabled or has a boarding pod attached. */
+const fairGame = (state: GameState, enemy: EnemyState): boolean => state.tick >= enemy.disabledUntilTick && !(state.boarding !== null && state.boarding.enemy === enemy.id);
+
+/**
+ * Turrets that fire at `enemy` this tick. Shared by the combat step and the renderer (tracers). With several
+ * hostiles about (`others`), each turret fires at the nearest one it may shoot, so a gun is never split.
+ */
+export function turretShots(content: Content, state: GameState, enemy: EnemyState | null, others: readonly EnemyState[] = []): TurretShot[] {
   if (enemy === null || state.dialogue !== null) return [];
-  if (state.tick < enemy.disabledUntilTick || (state.boarding !== null && state.boarding.enemy === enemy.id)) return [];
+  if (!fairGame(state, enemy)) return [];
   const shots: TurretShot[] = [];
   for (const colony of state.colonies) {
     if (sectorOfSite(content, colony.site) !== state.sectorId) continue;
@@ -40,7 +47,10 @@ export function turretShots(content: Content, state: GameState, enemy: EnemyStat
       power ??= powerReport(content, colony);
       if (!power.powered.has(b.id)) continue;
       const at = buildingPosition(content, colony, b);
-      if (Math.hypot(enemy.x - at.x, enemy.y - at.y) > def.turret.range) continue;
+      const d = Math.hypot(enemy.x - at.x, enemy.y - at.y);
+      if (d > def.turret.range) continue;
+      // Another hostile strictly nearer this turret (and in its reach) takes its fire instead.
+      if (others.some((o) => o.id !== enemy.id && fairGame(state, o) && Math.hypot(o.x - at.x, o.y - at.y) < d)) continue;
       shots.push({ site: colony.site, building: b.id, x: at.x, y: at.y, weapon: { dps: def.turret.dps, range: def.turret.range, hullPermille: def.turret.hullPermille, shieldPermille: def.turret.shieldPermille, disablePermille: 0 } });
     }
   }

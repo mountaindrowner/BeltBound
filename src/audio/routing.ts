@@ -3,6 +3,7 @@ import type { Content } from '../domain/content-types.ts';
 import { hazardAt } from '../domain/hazards.ts';
 import type { GameEvent, GameState } from '../domain/state.ts';
 import { shipStats } from '../domain/stats.ts';
+import { hostileById, hostiles } from '../domain/hostiles.ts';
 
 /**
  * What the game should sound like, decided from events and state only. Pure:
@@ -117,6 +118,21 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'FuelRanOut': return 'ui.invalid';
     case 'RouteSet': return 'ui.select';
     case 'DockTraded': return 'industry.drone';
+    case 'FleetBought': return 'industry.drone';
+    // A boss's escorts come out with an alarm; its shield wall failing and coming back are the subsystem's two beats.
+    case 'EscortsLaunched': return 'combat.alarm';
+    case 'GeneratorDown': return 'combat.disabled';
+    case 'GeneratorRestored': return 'combat.telegraph';
+    case 'RamHit': return 'combat.explosion';
+    case 'ScenarioArmed': return null; // the transmission that arms it has the cue
+    case 'ScenarioStarted': return e.kind === 'convoy' ? 'comms.open' : 'combat.alarm';
+    case 'ScenarioPaused': return 'ui.back';
+    case 'ScenarioEnded': return e.outcome === 'stopped' ? null : e.outcome === 'arrived' || e.outcome === 'held' || e.outcome === 'escaped' ? 'mission.objective' : 'faction.worse';
+    case 'WaveLaunched': return null; // each raider's EnemySpawned sounds the alarm
+    case 'AllyHit': return null; // drawn, not heard: your own hits keep the hit sounds
+    case 'AllyLost': return 'combat.explosion';
+    case 'StructureHit': return null; // the integrity bar and the zone ring show it
+    case 'RunWaypoint': return 'ui.confirm';
     default: {
       const unhandled: never = e;
       return unhandled;
@@ -135,6 +151,9 @@ export function jumpCue(events: readonly GameEvent[]): string | null {
 /** Shortest gap between two plays of the same cue, so per-tick events cannot machine-gun. */
 export const MIN_GAP_MS: Readonly<Record<string, number>> = {
   'mining.pickup': 110,
+  // A wave launches several raiders in one tick: one alarm.
+  'combat.alarm': 400,
+  'combat.explosion': 120,
   'combat.shield-hit': 170,
   'combat.hull-hit': 170,
   'combat.enemy-fire': 140,
@@ -188,14 +207,26 @@ const WEAPON_CUE: Readonly<Record<string, WeaponFire>> = {
   'module.weapon.ion-cannon-mk1': { cue: 'combat.ion', perSecond: 3 },
 };
 
-/** The player's guns, when they are actually firing at something in range. */
+/** Each gun's audible cadence: its module's own, or a default for a gun without one. */
+export function weaponCue(module: string): WeaponFire {
+  return WEAPON_CUE[module] ?? { cue: 'combat.autocannon', perSecond: 6 };
+}
+
+/**
+ * Every gun actually firing at the selected hostile this frame (each fitted weapon whose own range reaches it),
+ * by slot, with its cue and cadence. The director keeps one cadence clock per slot.
+ */
+export function playerFires(content: Content, state: GameState): readonly (WeaponFire & { readonly slot: string })[] {
+  const enemy = hostileById(state, state.target);
+  if (!state.combat.firing || !enemy || state.dockedAt !== null) return [];
+  const d = Math.hypot(enemy.x - state.ship.x, enemy.y - state.ship.y);
+  return shipStats(content, state).weapons.filter((w) => d <= w.def.range).map((w) => ({ ...weaponCue(w.module), slot: w.slot }));
+}
+
+/** The player's first gun firing (the one cue tests and simple callers need), or null. */
 export function playerFire(content: Content, state: GameState): WeaponFire | null {
-  const enemy = state.encounter.enemy;
-  if (!state.combat.firing || !enemy || state.target !== enemy.id || state.dockedAt !== null) return null;
-  const weaponModule = Object.values(state.fit).map((i) => state.modules[i]!).find((m) => content.modules.get(m)?.effects.weapon);
-  const weapon = shipStats(content, state).weapon;
-  if (!weapon || !weaponModule || Math.hypot(enemy.x - state.ship.x, enemy.y - state.ship.y) > weapon.range) return null;
-  return WEAPON_CUE[weaponModule] ?? { cue: 'combat.autocannon', perSecond: 6 };
+  const first = playerFires(content, state)[0];
+  return first ? { cue: first.cue, perSecond: first.perSecond } : null;
 }
 
 /**
@@ -216,10 +247,10 @@ export type Mood = 'calm' | 'explore' | 'tension' | 'combat';
 /** What the music should be doing, before debouncing. */
 export function wantedMood(content: Content, state: GameState, ticksSinceHit: number): Mood {
   if (state.dockedAt !== null || state.dialogue !== null) return 'calm';
-  const enemy = state.encounter.enemy;
-  if (enemy) {
-    const close = Math.hypot(enemy.x - state.ship.x, enemy.y - state.ship.y) < 420;
-    if ((enemy.mode === 'attack' && close) || state.combat.firing || ticksSinceHit < 5 * 30) return 'combat';
+  const all = hostiles(state);
+  if (all.length > 0) {
+    const close = all.some((enemy) => enemy.mode === 'attack' && Math.hypot(enemy.x - state.ship.x, enemy.y - state.ship.y) < 420);
+    if (close || state.combat.firing || ticksSinceHit < 5 * 30) return 'combat';
     return 'tension';
   }
   const hullLow = state.combat.hull * 100 < shipStats(content, state).hullMax * 1000 * 35;

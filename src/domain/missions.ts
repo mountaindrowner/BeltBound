@@ -8,6 +8,7 @@ import { changeReputation, standingWith } from './reputation.ts';
 import { cargoUsed, MAX_CREDITS, type ColonyState, type GameEvent, type GameState, type MissionProgress } from './state.ts';
 import { shipStats } from './stats.ts';
 import { SIM_HZ } from './clock.ts';
+import { armDefence, armRun, scenarioFlag, startConvoy, stopConvoy, stopDefence, stopRun } from './scenarios.ts';
 
 /**
  * Missions (masterplan §12.4): a mission is a sequence of stages, each a set
@@ -169,6 +170,15 @@ export function applyEffects(content: Content, state: GameState, effects: readon
       case 'standDown':
         s = standDown(s, effect.encounter, events);
         break;
+      case 'convoy':
+        s = effect.action === 'start' ? startConvoy(content, s, effect.convoy, events) : stopConvoy(s, effect.convoy, events);
+        break;
+      case 'defence':
+        s = effect.action === 'arm' ? armDefence(content, s, effect.defence, events) : stopDefence(s, effect.defence, events);
+        break;
+      case 'evasion':
+        s = effect.action === 'arm' ? armRun(s, effect.run, events) : stopRun(s, effect.run, events);
+        break;
     }
   }
   return s;
@@ -290,6 +300,13 @@ function liveStatus(content: Content, state: GameState, objective: ObjectiveDef,
       return tally(state.hangar.filter((sh) => sh.job !== null && (objective.order === null || sh.job.order.kind === objective.order)).length, objective.count);
     case 'delivery':
       return tally(counted, objective.count);
+    case 'convoy':
+      // Arrived with enough freighters (the best arrival counts), or lost (any run of it was).
+      return { done: objective.outcome === 'lost' ? state.flags[scenarioFlag('lost', objective.convoy)] === true : state.flags[scenarioFlag('arrived', objective.convoy)] === true && (state.scenarios.arrivals[objective.convoy] ?? 0) >= objective.minSurvivors, have: null, need: null };
+    case 'defend':
+      return { done: state.flags[scenarioFlag(objective.outcome, objective.defence)] === true, have: null, need: null };
+    case 'evade':
+      return { done: state.flags[scenarioFlag(objective.outcome, objective.run)] === true, have: null, need: null };
   }
 }
 
@@ -314,8 +331,9 @@ function countOf(content: Content, objective: ObjectiveDef, event: GameEvent): n
   switch (objective.kind) {
     case 'sell':
       if ((objective.resource !== null && 'resource' in event && event.resource !== objective.resource) || (objective.station !== null && 'station' in event && event.station !== objective.station)) return 0;
-      if (event.type === 'Sold' && objective.via !== 'dock') return event.units;
-      if (event.type === 'DockTraded' && event.kind === 'sell' && objective.via !== 'hold') return event.units;
+      if (event.type === 'Sold' && (objective.via === 'hold' || objective.via === 'any')) return event.units;
+      if (event.type === 'DockTraded' && event.kind === 'sell' && (objective.via === 'dock' || objective.via === 'any')) return event.units;
+      if (event.type === 'FleetSold' && (objective.via === 'fleet' || objective.via === 'any')) return event.units;
       return 0;
     case 'buy':
       return event.type === 'Bought' && (objective.resource === null || event.resource === objective.resource) && (objective.station === null || event.station === objective.station) ? event.units : 0;

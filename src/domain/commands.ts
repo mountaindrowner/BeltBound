@@ -14,6 +14,8 @@ import { arrivalAt, enterSector, presentLandmarks, visibleContacts } from './wor
 import { applyEffects, choiceBlocker, openingNode, stepMissions } from './missions.ts';
 import { cargoUsed, fail, isQuantity, type ColonyState, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result, type TradeOrder } from './state.ts';
 import { evaluateFit, shipStats } from './stats.ts';
+import { hostileById, withdrawWing } from './hostiles.ts';
+import { convoyOfAlly } from './scenarios.ts';
 import { advanceTutorial, firstReplayStep, isLearned, lastTutorialStep, replayBlocker } from './tutorial.ts';
 
 export type Command =
@@ -163,7 +165,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
   switch (command.type) {
     case 'SelectTarget': {
       if (command.target !== null) {
-        const exists = state.asteroids.some((a) => a.id === command.target && a.remaining > 0) || sector.stations.some((s) => s.id === command.target) || visibleContacts(sector, state).some((c) => c.id === command.target) || sector.claimSites.some((c) => c.id === command.target) || state.encounter.enemy?.id === command.target || sector.gates.some((g) => g.id === command.target) || presentLandmarks(sector, state).some((l) => l.id === command.target);
+        const exists = state.asteroids.some((a) => a.id === command.target && a.remaining > 0) || sector.stations.some((s) => s.id === command.target) || visibleContacts(sector, state).some((c) => c.id === command.target) || sector.claimSites.some((c) => c.id === command.target) || hostileById(state, command.target) !== null || (convoyOfAlly(state, command.target) !== null && content.scenarios.convoys.get(convoyOfAlly(state, command.target)!.convoy.id)!.sector === state.sectorId) || sector.gates.some((g) => g.id === command.target) || presentLandmarks(sector, state).some((l) => l.id === command.target);
         if (!exists) return fail('unknown-target', `nothing to select: ${String(command.target)}`);
       }
       if (command.target === state.target) return done(state);
@@ -197,9 +199,11 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'docked' });
       if (state.boarding) events.push({ type: 'BoardingBroken', enemy: state.boarding.enemy, reason: 'docked' });
       if (state.scanner.deep) events.push({ type: 'DeepScanBroken', target: state.scanner.deep.target, reason: 'docked' });
+      // The wing breaks off as you dock (set pieces pause; src/domain/scenarios.ts).
+      const clear = withdrawWing(state, events);
       events.push({ type: 'Docked', station: station.id });
       const next: GameState = {
-        ...state,
+        ...clear,
         boarding: null,
         scanner: { ...state.scanner, deep: null },
         dockedAt: station.id,
@@ -457,10 +461,10 @@ function execute(content: Content, state: GameState, command: Command): Exec {
     case 'SetFiring': {
       if (command.firing === state.combat.firing) return done(state);
       if (command.firing) {
-        const enemy = state.encounter.enemy;
-        if (!enemy || state.target !== enemy.id) return fail('no-hostile', 'select a hostile ship first');
+        // Any hostile: the lead slot or a wing ship. Every fitted gun then fires at it while in its own range.
+        if (hostileById(state, state.target) === null) return fail('no-hostile', 'select a hostile ship first');
         if (state.dockedAt !== null) return fail('docked', 'undock first');
-        if (shipStats(content, state).weapon === null) return fail('no-weapon', 'fit a weapon at a station workshop first');
+        if (shipStats(content, state).weapons.length === 0) return fail('no-weapon', 'fit a weapon at a station workshop first');
       }
       return done({ ...state, combat: { ...state.combat, firing: command.firing } }, { type: 'FiringChanged', firing: command.firing });
     }
@@ -662,10 +666,11 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const ship = state.hangar.find((sh) => sh.id === command.ship);
       if (!ship) return fail('unknown-ship', 'only parked ships take jobs');
       const order = command.order;
-      if (!order || (order.kind !== 'mine' && order.kind !== 'haul') || typeof order.resource !== 'string' || (order.kind === 'mine' && typeof order.sector !== 'string')) return fail('bad-order', 'that is not a job');
+      if (!order || (order.kind !== 'mine' && order.kind !== 'haul' && order.kind !== 'trade') || typeof order.resource !== 'string' || (order.kind === 'mine' && typeof order.sector !== 'string') || (order.kind === 'haul' && typeof order.site !== 'string') || (order.kind === 'trade' && typeof order.to !== 'string')) return fail('bad-order', 'that is not a job');
       const blocker = assignBlocker(content, state, ship, order);
       if (blocker !== null) return fail('cannot-assign', blocker);
-      const job = { order, phase: 'outbound' as const, ticks: 0, cargo: {}, recalled: false };
+      // A trade route starts by loading at home; other jobs start by flying out.
+      const job = { order, phase: order.kind === 'trade' ? ('working' as const) : ('outbound' as const), ticks: 0, cargo: {}, recalled: false };
       return done({ ...state, hangar: state.hangar.map((sh) => (sh.id === ship.id ? { ...sh, job } : sh)) }, { type: 'JobAssigned', ship: ship.id, order });
     }
 
@@ -673,8 +678,10 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const ship = state.hangar.find((sh) => sh.id === command.ship);
       if (!ship || ship.job === null) return fail('not-on-a-job', 'that ship is not out on a job');
       if (ship.job.recalled) return done(state);
+      // A trade ship still loading at home stands down at once; one under way sells its load and comes home.
+      if (ship.job.order.kind === 'trade' && ship.job.phase === 'working') return done({ ...state, hangar: state.hangar.map((sh) => (sh.id === ship.id ? { ...sh, job: null } : sh)) }, { type: 'JobRecalled', ship: ship.id }, { type: 'FleetJobEnded', ship: ship.id, reason: 'recalled' });
       // Ships still on the way out turn round at once; others finish the trip and sell what they carry.
-      const job = ship.job.phase === 'outbound' ? { ...ship.job, recalled: true, phase: 'returning' as const } : { ...ship.job, recalled: true };
+      const job = ship.job.phase === 'outbound' && ship.job.order.kind !== 'trade' ? { ...ship.job, recalled: true, phase: 'returning' as const } : { ...ship.job, recalled: true };
       return done({ ...state, hangar: state.hangar.map((sh) => (sh.id === ship.id ? { ...sh, job } : sh)) }, { type: 'JobRecalled', ship: ship.id });
     }
 

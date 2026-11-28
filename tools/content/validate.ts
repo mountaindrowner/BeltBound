@@ -28,6 +28,10 @@ try {
   }
   for (const b of content.buildings.values()) need(b.sprite, b.id);
   for (const d of content.drones.values()) need(d.sprite, d.id);
+  for (const e of content.enemies.values()) need(e.sprite, e.id);
+  // Set pieces: convoy freighters and any structure sprite are compiled art too.
+  for (const c of content.scenarios.convoys.values()) for (const sh of c.ships) need(sh.sprite, `${c.id}/${sh.name}`);
+  for (const d of content.scenarios.defences.values()) if (d.structure.sprite !== null) need(d.structure.sprite, d.id);
   need('building.union.claim-beacon', 'colony');
   // Every face content/portraits.json promises exists in the compiled art (portraits come from art/pixellab/clean).
   const compiled = (art.json.get('registry.json') as { portraits?: Record<string, unknown> } | undefined)?.portraits ?? {};

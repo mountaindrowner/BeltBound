@@ -1,14 +1,18 @@
 import Phaser from 'phaser';
 import type { Game as GameController } from '../application/game.ts';
-import { selectTarget } from '../application/selectors.ts';
+import { alliesHere, scenarioMarkers, selectTarget } from '../application/selectors.ts';
 import { missionMarkers } from '../application/navigation.ts';
 import { visibleContacts } from '../domain/world.ts';
 import { FixedStepAccumulator } from '../domain/clock.ts';
 import { machineStatus, powerReport, wantsPower } from '../domain/colony.ts';
 import { shieldCover, turretShots } from '../domain/defence.ts';
 import { LINK_TICKS } from '../domain/boarding.ts';
-import { enemyIntent, isDisabled } from '../domain/combat.ts';
-import { enemyWeapon } from '../domain/encounters.ts';
+import { enemyIntent, isDisabled, wallUp } from '../domain/combat.ts';
+import { bossPhase, enemyRhythm, enemyWeapon } from '../domain/encounters.ts';
+import { hostileById, hostiles } from '../domain/hostiles.ts';
+import { aimPoint, defenceCentre, RUN_LOCK_FULL } from '../domain/scenarios.ts';
+import type { EnemyState } from '../domain/state.ts';
+import { tracerStyle, weaponMounts } from './weapon-mounts.ts';
 import { sectorOf } from '../domain/commands.ts';
 import { pulseSignals } from '../domain/scanner.ts';
 import type { FlightInput } from '../domain/flight.ts';
@@ -101,8 +105,13 @@ export class FlightScene extends Phaser.Scene {
   private colonySprites: Phaser.GameObjects.Image[] = [];
   private colonyKey = '';
   private readonly droneSprites = new Map<string, Phaser.GameObjects.Image>();
-  private enemySprite: Phaser.GameObjects.Image | null = null;
-  private enemyId = '';
+  /** Every hostile ship (the lead slot and the wing), by enemy id: its sprite, hit flash and last hull seen. */
+  private readonly hostileSprites = new Map<string, { sprite: Phaser.GameObjects.Image; flash: number; lastHull: number }>();
+  /** Allied freighters by id, and when each last took fire (frame count) for its shield ring. */
+  private readonly allySprites = new Map<string, Phaser.GameObjects.Image>();
+  private readonly allyHitFrame = new Map<string, number>();
+  private structureHitFrame = -100;
+  private structureSprites = new Map<string, Phaser.GameObjects.Image>();
   private bursts: { x: number; y: number; age: number }[] = [];
   private debris: Debris[] = [];
   private fireballs: { x: number; y: number; age: number }[] = [];
@@ -110,8 +119,6 @@ export class FlightScene extends Phaser.Scene {
   private shakeAmp = 0;
   private shakeLeft = 0;
   private shipFlashLeft = 0;
-  private enemyFlashLeft = 0;
-  private lastEnemyHull = -1;
   private dockRing: { x: number; y: number; age: number } | null = null;
   /** Seconds since the last active pulse, or null; pings show for four seconds. */
   private pulseAge: number | null = null;
@@ -155,8 +162,10 @@ export class FlightScene extends Phaser.Scene {
     this.colonySprites = [];
     this.colonyKey = '';
     this.droneSprites.clear();
-    this.enemySprite = null;
-    this.enemyId = '';
+    this.hostileSprites.clear();
+    this.allySprites.clear();
+    this.allyHitFrame.clear();
+    this.structureSprites.clear();
     this.bursts = [];
     this.debris = [];
     this.fireballs = [];
@@ -333,31 +342,75 @@ export class FlightScene extends Phaser.Scene {
     this.children.bringToTop(this.overlay);
   }
 
-  private syncEnemy(): void {
+  /** Hostile ships, lead and wing: drawn where the simulation says, flashing on a hull hit, dark while disabled. */
+  private syncHostiles(): void {
     const { game } = this.deps;
-    const enemy = game.state.encounter.enemy;
-    if (enemy === null) {
-      this.enemySprite?.destroy();
-      this.enemySprite = null;
-      this.enemyId = '';
-      return;
+    const alive = new Set<string>();
+    for (const enemy of hostiles(game.state)) {
+      alive.add(enemy.id);
+      let entry = this.hostileSprites.get(enemy.id);
+      if (!entry) {
+        const def = game.content.enemies.get(enemy.def)!;
+        const meta = this.deps.registry.sprites[def.sprite]!;
+        const sprite = this.add.image(0, 0, 'sprites', def.sprite).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]);
+        entry = { sprite, flash: 0, lastHull: enemy.hull };
+        this.hostileSprites.set(enemy.id, entry);
+        this.children.bringToTop(this.overlay);
+      }
+      entry.sprite.setPosition(Math.round(enemy.x), Math.round(enemy.y)).setRotation(quantizeHeading(enemy.heading));
+      // A hull hit flashes it briefly; engines and guns down turn it dark (flat palette shades).
+      if (enemy.hull < entry.lastHull && entry.flash <= 0) entry.flash = 60;
+      entry.lastHull = enemy.hull;
+      entry.flash = Math.max(0, entry.flash - this.game.loop.delta);
+      if (isDisabled(enemy, game.state.tick)) entry.sprite.setTint(0x6c7a93);
+      else if (entry.flash > 30 && !this.deps.reducedMotion()) entry.sprite.setTintFill(0xffe1a0);
+      else entry.sprite.clearTint();
     }
-    if (enemy.id !== this.enemyId || this.enemySprite === null) {
-      this.enemySprite?.destroy();
-      const def = game.content.enemies.get(enemy.def)!;
-      const meta = this.deps.registry.sprites[def.sprite]!;
-      this.enemySprite = this.add.image(0, 0, 'sprites', def.sprite).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]);
-      this.enemyId = enemy.id;
-      this.children.bringToTop(this.overlay);
+    for (const [id, entry] of this.hostileSprites) {
+      if (alive.has(id)) continue;
+      entry.sprite.destroy();
+      this.hostileSprites.delete(id);
     }
-    this.enemySprite.setPosition(Math.round(enemy.x), Math.round(enemy.y)).setRotation(quantizeHeading(enemy.heading));
-    // A hull hit flashes the pirate briefly; engines and guns down turn it dark (flat palette shades).
-    if (this.lastEnemyHull >= 0 && enemy.hull < this.lastEnemyHull && this.enemyFlashLeft <= 0) this.enemyFlashLeft = 60;
-    this.lastEnemyHull = enemy.hull;
-    this.enemyFlashLeft = Math.max(0, this.enemyFlashLeft - this.game.loop.delta);
-    if (isDisabled(enemy, game.state.tick)) this.enemySprite.setTint(0x6c7a93);
-    else if (this.enemyFlashLeft > 30 && !this.deps.reducedMotion()) this.enemySprite.setTintFill(0xffe1a0);
-    else this.enemySprite.clearTint();
+  }
+
+  /** Allied freighters (a convoy) and any defended structure with its own sprite. Never tinted: the ally colour is in the markers. */
+  private syncAllies(): void {
+    const { game } = this.deps;
+    const alive = new Set<string>();
+    for (const a of alliesHere(game.content, game.state)) {
+      alive.add(a.ship.id);
+      let sprite = this.allySprites.get(a.ship.id);
+      if (!sprite) {
+        const meta = this.deps.registry.sprites[a.sprite]!;
+        sprite = this.add.image(0, 0, 'sprites', a.sprite).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]);
+        this.allySprites.set(a.ship.id, sprite);
+        this.children.bringToTop(this.ship);
+        this.children.bringToTop(this.overlay);
+      }
+      sprite.setPosition(Math.round(a.ship.x), Math.round(a.ship.y)).setRotation(quantizeHeading(a.ship.heading));
+    }
+    for (const [id, sprite] of this.allySprites) {
+      if (alive.has(id)) continue;
+      sprite.destroy();
+      this.allySprites.delete(id);
+    }
+    const zones = new Set<string>();
+    for (const d of game.state.scenarios.defences) {
+      const def = game.content.scenarios.defences.get(d.id)!;
+      if (def.sector !== game.state.sectorId || def.structure.sprite === null) continue;
+      zones.add(d.id);
+      if (!this.structureSprites.has(d.id)) {
+        const c = defenceCentre(game.content, def);
+        const meta = this.deps.registry.sprites[def.structure.sprite]!;
+        this.structureSprites.set(d.id, this.add.image(Math.round(c.x), Math.round(c.y), 'sprites', def.structure.sprite).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]));
+        this.children.bringToTop(this.overlay);
+      }
+    }
+    for (const [id, sprite] of this.structureSprites) {
+      if (zones.has(id)) continue;
+      sprite.destroy();
+      this.structureSprites.delete(id);
+    }
   }
 
   /** Drones are drawn where the simulation says they are, nose toward travel. */
@@ -430,8 +483,20 @@ export class FlightScene extends Phaser.Scene {
         this.scene.restart();
         return;
       }
-      if (e.type === 'EnemyDestroyed' && this.enemySprite) this.explode(this.enemySprite.x, this.enemySprite.y);
-      if (e.type === 'EnemyDestroyed') this.shake(2.5, 280);
+      if (e.type === 'EnemyDestroyed') {
+        const dead = this.hostileSprites.get(e.enemy);
+        if (dead) this.explode(dead.sprite.x, dead.sprite.y);
+        this.shake(2.5, 280);
+      }
+      if (e.type === 'AllyLost') {
+        const lost = this.allySprites.get(e.ship);
+        if (lost) this.explode(lost.x, lost.y);
+        this.shake(2, 240);
+      }
+      if (e.type === 'AllyHit') this.allyHitFrame.set(e.ship, this.frameCount);
+      if (e.type === 'StructureHit') this.structureHitFrame = this.frameCount;
+      if (e.type === 'RamHit') this.shake(4, 420);
+      if (e.type === 'GeneratorDown' || e.type === 'EscortsLaunched') this.shake(1.5, 200);
       if (e.type === 'ShipHit' && e.hull > 0) {
         this.shake(1.5, 120);
         this.shipFlashLeft = 90;
@@ -459,6 +524,187 @@ export class FlightScene extends Phaser.Scene {
   private shake(amp: number, ms: number): void {
     if (amp >= this.shakeAmp || this.shakeLeft <= 0) this.shakeAmp = amp;
     this.shakeLeft = Math.max(this.shakeLeft, ms);
+  }
+
+  /** A dashed circle (dash count from the radius), rotating by `turn` (0..1). */
+  private dashedRing(g: Phaser.GameObjects.Graphics, x: number, y: number, r: number, colour: number, alpha: number, turn = 0): void {
+    const dashes = Math.max(16, Math.floor(r / 6));
+    g.lineStyle(1, colour, alpha);
+    for (let i = 0; i < dashes; i += 2) {
+      const a0 = (i / dashes + turn) * Math.PI * 2;
+      const a1 = ((i + 1) / dashes + turn) * Math.PI * 2;
+      g.lineBetween(Math.round(x + Math.cos(a0) * r), Math.round(y + Math.sin(a0) * r), Math.round(x + Math.cos(a1) * r), Math.round(y + Math.sin(a1) * r));
+    }
+  }
+
+  /** A small two-pixel health bar: hull in its colour over a dark back, shield as a teal line above it. */
+  private bar(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, hull: number, shield: number | null, colour: number): void {
+    g.fillStyle(0x080d19, 0.85).fillRect(x - 1, y - 1, w + 2, shield === null ? 4 : 6);
+    g.fillStyle(colour, 1).fillRect(x, y + (shield === null ? 0 : 2), Math.max(0, Math.round(w * hull)), 2);
+    if (shield !== null) g.fillStyle(0x74c5b3, 1).fillRect(x, y, Math.max(0, Math.round(w * shield)), 1);
+  }
+
+  /** One hostile's telegraphs, fire and phase mechanics (lead or wing). */
+  private drawHostile(g: Phaser.GameObjects.Graphics, enemy: EnemyState, sx: number, sy: number): void {
+    const { game } = this.deps;
+    const state = game.state;
+    const def = game.content.enemies.get(enemy.def)!;
+    const ex = Math.round(enemy.x);
+    const ey = Math.round(enemy.y);
+    const disabled = isDisabled(enemy, state.tick);
+    const intent = disabled ? 'repositioning' : enemyIntent(enemy, def, state.tick);
+    const gun = enemyWeapon(def, enemy);
+    const phase = bossPhase(def, enemy);
+    if (disabled) {
+      // Ion arcs crawling over a dead hull: two flickering pixel sparks on the collision ring.
+      for (const k of [0, 1]) {
+        const a = ((state.tick * (5 + k * 3) + k * 97) % 360) * (Math.PI / 180);
+        if ((state.tick + k * 2) % 5 < 3) g.fillStyle(k === 0 ? 0xc2f1da : 0x74c5b3, 1).fillRect(Math.round(ex + Math.cos(a) * def.collisionRadius * 0.7), Math.round(ey + Math.sin(a) * def.collisionRadius * 0.7), 2, 2);
+      }
+    }
+    const d = Math.hypot(ex - sx, ey - sy) || 1;
+    if (state.boarding !== null && state.boarding.enemy === enemy.id) {
+      // The pod's tether, and the team's progress as a closing ring.
+      g.lineStyle(1, 0xe2ad58, 1);
+      const steps = Math.max(2, Math.floor(d / 6));
+      for (let i = 0; i < steps; i += 2) g.lineBetween(sx + ((ex - sx) * i) / steps, sy + ((ey - sy) * i) / steps, sx + ((ex - sx) * (i + 1)) / steps, sy + ((ey - sy) * (i + 1)) / steps);
+      const p = state.boarding.ticks / LINK_TICKS;
+      g.beginPath();
+      g.arc(ex, ey, def.collisionRadius + 6, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2);
+      g.strokePath();
+    }
+    if (intent === 'charging' && this.frameCount % 8 < 4) g.lineStyle(1, 0xef8269, 1).strokeCircle(ex, ey, def.collisionRadius + 4);
+    if (intent === 'charging' && def.boss !== null) {
+      if (phase?.ram) {
+        // A ram's telegraph is its line: a dashed lane down its heading, as long as the run will go.
+        const rhythm = enemyRhythm(def, enemy);
+        const length = ((def.speed * (phase.speedPercent / 100) * phase.ram.speedPercent) / 100) * (rhythm.fire / 30);
+        const hx = Math.sin(enemy.heading);
+        const hy = -Math.cos(enemy.heading);
+        const px = -hy;
+        const py = hx;
+        const colour = this.frameCount % 16 < 10 ? 0xef8269 : 0xffd6a8;
+        for (const side of [-1, 1]) {
+          const ox = px * side * (def.collisionRadius * 0.7);
+          const oy = py * side * (def.collisionRadius * 0.7);
+          for (let k = 0; k < length; k += 12) g.lineStyle(1, colour, 0.9).lineBetween(Math.round(ex + ox + hx * k), Math.round(ey + oy + hy * k), Math.round(ex + ox + hx * (k + 6)), Math.round(ey + oy + hy * (k + 6)));
+        }
+        // The arrowhead at the end of the run.
+        const tipX = ex + hx * length;
+        const tipY = ey + hy * length;
+        g.fillStyle(colour, 0.9).fillTriangle(Math.round(tipX + hx * 6), Math.round(tipY + hy * 6), Math.round(tipX + px * 5), Math.round(tipY + py * 5), Math.round(tipX - px * 5), Math.round(tipY - py * 5));
+      } else {
+        // A boss telegraph shows its reach: a dashed danger ring at the charged weapon's range, so "get beyond it" is something you can see.
+        this.dashedRing(g, ex, ey, gun.range, this.frameCount % 16 < 10 ? 0xef8269 : 0xffd6a8, 0.9);
+      }
+    }
+    // A ram under way: a short wake behind it.
+    if (phase?.ram && intent === 'firing') {
+      const hx = Math.sin(enemy.heading);
+      const hy = -Math.cos(enemy.heading);
+      for (let k = 1; k <= 4; k++) g.fillStyle(k % 2 ? 0xffd6a8 : 0xef8269, 1 - k * 0.2).fillRect(Math.round(ex - hx * (def.collisionRadius + k * 8)) - 1, Math.round(ey - hy * (def.collisionRadius + k * 8)) - 1, 3, 3);
+    }
+    // A shield wall: a slow teal hex shimmer while the generator holds; sparks and a broken ring once it is down.
+    if (phase?.shieldWall) {
+      // Round the whole hull: half the sprite's long side, never inside its collision ring.
+      const size = this.deps.registry.sprites[def.sprite]?.size ?? [0, 0];
+      const r = Math.max(def.collisionRadius + 10, Math.ceil(Math.max(size[0], size[1]) / 2) + 4);
+      if (wallUp(def, enemy, state.tick)) {
+        const turn = (this.frameCount % 240) / 240;
+        g.lineStyle(1, 0x74c5b3, 0.55 + (this.frameCount % 40 < 20 ? 0.2 : 0));
+        const pts = Array.from({ length: 6 }, (_, k) => ({ x: Math.round(ex + Math.cos(turn * Math.PI * 2 + (k * Math.PI) / 3) * r), y: Math.round(ey + Math.sin(turn * Math.PI * 2 + (k * Math.PI) / 3) * r) }));
+        g.strokePoints(pts, true);
+        // The generator meter as a filling arc.
+        const meter = enemy.generator / (phase.shieldWall.strength * 1000);
+        if (meter > 0) {
+          g.lineStyle(2, 0xbba5e5, 0.9);
+          g.beginPath();
+          g.arc(ex, ey, r + 4, -Math.PI / 2, -Math.PI / 2 + meter * Math.PI * 2);
+          g.strokePath();
+        }
+      } else {
+        this.dashedRing(g, ex, ey, r, 0x435a73, 0.6, (this.frameCount % 90) / 90);
+        if (this.frameCount % 6 < 3) g.fillStyle(0xbba5e5, 1).fillRect(Math.round(ex + Math.cos(this.frameCount) * r) - 1, Math.round(ey + Math.sin(this.frameCount) * r) - 1, 2, 2);
+      }
+    }
+    // Regrouping: shields coming back up, a slow teal shimmer.
+    if (intent === 'regrouping' && this.frameCount % 20 < 12) g.lineStyle(1, 0x74c5b3, 0.8).strokeCircle(ex, ey, def.collisionRadius + 6);
+    // Its fire: at you, or at the freighter or structure it is after.
+    const point = enemy.aim === null ? null : aimPoint(game.content, state, enemy.aim);
+    const ax = point?.x ?? sx;
+    const ay = point?.y ?? sy;
+    const da = Math.hypot(ax - ex, ay - ey) || 1;
+    if (intent === 'firing' && !phase?.ram && da <= gun.range + (point?.radius ?? 0) && state.dockedAt === null && state.tick % 4 < 2) {
+      const k = 6 + ((state.tick * 7) % 10);
+      g.lineStyle(1, 0xef8269, 1).lineBetween(ex + ((ax - ex) / da) * k, ey + ((ay - ey) / da) * k, ex + ((ax - ex) / da) * (k + 9), ey + ((ay - ey) / da) * (k + 9));
+      g.lineBetween(ex + ((ax - ex) / da) * (da * 0.5), ey + ((ay - ey) / da) * (da * 0.5), ex + ((ax - ex) / da) * (da * 0.5 + 8), ey + ((ay - ey) / da) * (da * 0.5 + 8));
+    }
+    // Wing ships wear a small hull bar so a wave can be read at a glance.
+    if (enemy.group !== null) this.bar(g, ex - 8, ey - def.collisionRadius - 8, 16, enemy.hull / (def.hull * 1000), def.shield > 0 ? enemy.shield / (def.shield * 1000) : null, 0xef8269);
+  }
+
+  /** Convoys, defended zones and evasion runs in this sector (read-only from state and content). */
+  private drawSetPieces(g: Phaser.GameObjects.Graphics, sx: number, sy: number): void {
+    const { game } = this.deps;
+    const state = game.state;
+    const turn = (this.frameCount % 480) / 480;
+    const markers = scenarioMarkers(game.content, state);
+    // The convoy's road ahead: a dotted teal line through the points still to come, the last one a ring.
+    const road = markers.filter((m) => m.kind === 'convoy-path');
+    for (const c of state.scenarios.convoys) {
+      const lead = c.ships.find((x) => !x.arrived) ?? c.ships[0];
+      if (!lead || road.length === 0) continue;
+      let px = lead.x;
+      let py = lead.y;
+      for (const m of road) {
+        const d = Math.hypot(m.x - px, m.y - py);
+        for (let k = 0; k < d; k += 18) g.fillStyle(0x398b89, 0.8).fillRect(Math.round(px + ((m.x - px) * k) / d), Math.round(py + ((m.y - py) * k) / d), 2, 2);
+        px = m.x;
+        py = m.y;
+      }
+      const end = road.at(-1)!;
+      this.dashedRing(g, end.x, end.y, end.radius, 0x74c5b3, 0.7, turn);
+    }
+    for (const m of markers) {
+      if (m.kind === 'zone-armed') this.dashedRing(g, m.x, m.y, m.radius, 0xe2ad58, 0.5, turn);
+      else if (m.kind === 'zone') {
+        const hit = this.frameCount - this.structureHitFrame < 8;
+        this.dashedRing(g, m.x, m.y, m.radius, 0xef8269, 0.55, -turn);
+        if (hit) g.lineStyle(2, 0xef8269, 0.9).strokeCircle(Math.round(m.x), Math.round(m.y), 46);
+      } else if (m.kind === 'run-start') {
+        this.dashedRing(g, m.x, m.y, m.radius, 0xc2f1da, 0.7, turn);
+        g.lineStyle(1, 0xc2f1da, 0.4 + 0.4 * ((this.frameCount % 60) / 60)).strokeCircle(Math.round(m.x), Math.round(m.y), Math.round(m.radius * 0.5));
+      } else if (m.kind === 'run-next') {
+        const pulse = (this.frameCount % 50) / 50;
+        g.lineStyle(2, 0xc2f1da, 0.9).strokeCircle(Math.round(m.x), Math.round(m.y), Math.round(m.radius));
+        g.lineStyle(1, 0xc2f1da, 1 - pulse).strokeCircle(Math.round(m.x), Math.round(m.y), Math.round(m.radius * (0.4 + 0.6 * pulse)));
+      } else if (m.kind === 'run-waypoint') this.dashedRing(g, m.x, m.y, m.radius, 0x398b89, 0.6, turn);
+    }
+    // A live zone's structure: its integrity as a bar over the centre.
+    for (const d of state.scenarios.defences) {
+      const def = game.content.scenarios.defences.get(d.id)!;
+      if (def.sector !== state.sectorId || d.status !== 'active') continue;
+      const c = defenceCentre(game.content, def);
+      this.bar(g, Math.round(c.x) - 20, Math.round(c.y) - def.structure.collisionRadius - 14, 40, d.integrity / (def.structure.integrity * 1000), null, 0xe2ad58);
+    }
+    // Allies: a teal chevron over each, its hull and shield bar, and a shield ring as it takes fire.
+    for (const a of alliesHere(game.content, state)) {
+      const ax = Math.round(a.ship.x);
+      const ay = Math.round(a.ship.y);
+      const top = ay - a.radius - 9;
+      g.fillStyle(0x74c5b3, 1).fillTriangle(ax - 3, top - 4, ax + 3, top - 4, ax, top - 1);
+      this.bar(g, ax - 10, top + 1, 20, a.ship.hull / (a.hullMax * 1000), a.shieldMax > 0 ? a.ship.shield / (a.shieldMax * 1000) : null, 0x74c5b3);
+      if (this.frameCount - (this.allyHitFrame.get(a.ship.id) ?? -100) < 6) g.lineStyle(1, 0x74c5b3, 0.9).strokeCircle(ax, ay, a.radius + 4);
+    }
+    // The interceptors' lock on you: a red arc round the ship that fills as it builds.
+    for (const r of state.scenarios.runs) {
+      if (r.status !== 'running' || r.lock <= 0) continue;
+      const p = r.lock / RUN_LOCK_FULL;
+      g.lineStyle(2, p > 0.66 && this.frameCount % 10 < 5 ? 0xffd6a8 : 0xef8269, 0.95);
+      g.beginPath();
+      g.arc(sx, sy, 26, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2);
+      g.strokePath();
+    }
   }
 
   /** A pirate breaks up: a flash, a ring, hull plates flying apart, embers and smoke. */
@@ -577,7 +823,8 @@ export class FlightScene extends Phaser.Scene {
     }
 
     this.syncDrones();
-    this.syncEnemy();
+    this.syncHostiles();
+    this.syncAllies();
     this.drawOverlay(sx, sy, heading, delta);
     this.deps.onFrame();
     const i = this.timing.n++ % 900;
@@ -625,13 +872,13 @@ export class FlightScene extends Phaser.Scene {
     }
 
     // A powered shield field over the ship while a raider is about: a faint ring, brighter as it takes fire.
-    if (state.encounter.enemy !== null && state.dockedAt === null) {
+    const all = hostiles(state);
+    if (all.length > 0 && state.dockedAt === null) {
       const cover = shieldCover(game.content, state, state.ship.x, state.ship.y);
       if (cover !== null) g.lineStyle(1, 0x8fd3f0, 0.25 + (this.frameCount % 120 < 60 ? 0.1 : 0)).strokeCircle(Math.round(cover.x), Math.round(cover.y), Math.round(cover.radius));
     }
     // Turret tracers: the guns hit every tick (turretShots, the same rule the combat step uses); the bursts are drawn two ticks in three.
-    for (const shot of turretShots(game.content, state, state.encounter.enemy)) {
-      const enemy = state.encounter.enemy!;
+    for (const enemy of all) for (const shot of turretShots(game.content, state, enemy, all)) {
       const d = Math.hypot(enemy.x - shot.x, enemy.y - shot.y) || 1;
       const ux = (enemy.x - shot.x) / d;
       const uy = (enemy.y - shot.y) / d;
@@ -652,7 +899,7 @@ export class FlightScene extends Phaser.Scene {
       const tx = Math.round(target.x);
       const ty = Math.round(target.y);
       const inRange = target.action.kind !== 'none' && target.action.enabled;
-      g.lineStyle(1, target.hostile ? 0xef8269 : inRange ? 0xc2f1da : 0xa7bbc4, 1);
+      g.lineStyle(1, target.hostile ? 0xef8269 : target.ally ? 0x74c5b3 : inRange ? 0xc2f1da : 0xa7bbc4, 1);
       for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
         g.lineBetween(tx + dx * r, ty + dy * r, tx + dx * (r - arm), ty + dy * r);
         g.lineBetween(tx + dx * r, ty + dy * r, tx + dx * r, ty + dy * (r - arm));
@@ -694,63 +941,51 @@ export class FlightScene extends Phaser.Scene {
       }
     }
 
-    // Combat: tracers both ways, a shield ring when the shield takes a hit, red edge marker.
-    const enemy = state.encounter.enemy;
-    if (enemy) {
-      const def = game.content.enemies.get(enemy.def)!;
-      const ex = Math.round(enemy.x);
-      const ey = Math.round(enemy.y);
-      const d = Math.hypot(ex - sx, ey - sy) || 1;
-      const disabled = isDisabled(enemy, state.tick);
-      const intent = disabled ? 'repositioning' : enemyIntent(enemy, def, state.tick);
-      const enemyGun = enemyWeapon(def, enemy);
-      if (disabled) {
-        // Ion arcs crawling over a dead hull: two flickering pixel sparks on the collision ring.
-        for (const k of [0, 1]) {
-          const a = ((state.tick * (5 + k * 3) + k * 97) % 360) * (Math.PI / 180);
-          if ((state.tick + k * 2) % 5 < 3) g.fillStyle(k === 0 ? 0xc2f1da : 0x74c5b3, 1).fillRect(Math.round(ex + Math.cos(a) * def.collisionRadius * 0.7), Math.round(ey + Math.sin(a) * def.collisionRadius * 0.7), 2, 2);
+    // Set pieces: zones, run rings, the convoy's road ahead; allies with their markers and the lock on you.
+    this.drawSetPieces(g, sx, sy);
+
+    // Combat: tracers both ways, a shield ring when the shield takes a hit, red edge marker. Every hostile, lead and wing.
+    for (const enemy of all) this.drawHostile(g, enemy, sx, sy);
+    // The player's guns: every fitted weapon in range fires from its own mount, in its own style and cadence.
+    const aimed = state.combat.firing && state.dockedAt === null ? hostileById(state, state.target) : null;
+    if (aimed) {
+      const tx = Math.round(aimed.x);
+      const ty = Math.round(aimed.y);
+      const stats = shipStats(game.content, state);
+      const mounts = weaponMounts(this.shipMeta, stats.weapons.map((w) => w.slot));
+      stats.weapons.forEach((w, i) => {
+        if (Math.hypot(aimed.x - state.ship.x, aimed.y - state.ship.y) > w.def.range) return;
+        const style = tracerStyle(w.module);
+        const m = mounts[i]!;
+        const off = rotateAnchor(m.x, m.y, heading);
+        const mx = sx + Math.round(off.x);
+        const my = sy + Math.round(off.y);
+        const d = Math.hypot(tx - mx, ty - my) || 1;
+        const ux = (tx - mx) / d;
+        const uy = (ty - my) / d;
+        // Each gun on its own beat, offset by its index so a battery ripples instead of firing as one.
+        const beat = (state.tick + i * 2) % style.every;
+        if (style.beam) {
+          if (beat < 2) {
+            g.lineStyle(style.width + 1, style.colour, 0.75).lineBetween(mx, my, tx, ty);
+            g.lineStyle(1, style.core, 1).lineBetween(mx, my, tx, ty);
+          }
+        } else {
+          // Bolts in flight along the line; the travelled share follows the beat.
+          for (const f of [beat / style.every, (beat / style.every + 0.5) % 1]) {
+            const px = mx + ux * d * f;
+            const py = my + uy * d * f;
+            g.lineStyle(style.width, style.colour, 1).lineBetween(Math.round(px), Math.round(py), Math.round(px + ux * style.length), Math.round(py + uy * style.length));
+            g.fillStyle(style.core, 1).fillRect(Math.round(px + ux * style.length) - 0, Math.round(py + uy * style.length) - 0, 1, 1);
+          }
         }
-      }
-      if (state.boarding !== null && state.boarding.enemy === enemy.id) {
-        // The pod's tether, and the team's progress as a closing ring.
-        g.lineStyle(1, 0xe2ad58, 1);
-        const steps = Math.max(2, Math.floor(d / 6));
-        for (let i = 0; i < steps; i += 2) g.lineBetween(sx + ((ex - sx) * i) / steps, sy + ((ey - sy) * i) / steps, sx + ((ex - sx) * (i + 1)) / steps, sy + ((ey - sy) * (i + 1)) / steps);
-        const p = state.boarding.ticks / LINK_TICKS;
-        g.beginPath();
-        g.arc(ex, ey, def.collisionRadius + 6, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2);
-        g.strokePath();
-      }
-      if (intent === 'charging' && this.frameCount % 8 < 4) g.lineStyle(1, 0xef8269, 1).strokeCircle(ex, ey, def.collisionRadius + 4);
-      // A boss telegraph shows its reach: a dashed danger ring at the charged weapon's range, so "get beyond it" is something you can see.
-      if (intent === 'charging' && def.boss !== null) {
-        const r = enemyGun.range;
-        const dashes = Math.max(24, Math.floor(r / 6));
-        g.lineStyle(1, this.frameCount % 16 < 10 ? 0xef8269 : 0xffd6a8, 0.9);
-        for (let i = 0; i < dashes; i += 2) {
-          const a0 = (i / dashes) * Math.PI * 2;
-          const a1 = ((i + 1) / dashes) * Math.PI * 2;
-          g.lineBetween(Math.round(ex + Math.cos(a0) * r), Math.round(ey + Math.sin(a0) * r), Math.round(ex + Math.cos(a1) * r), Math.round(ey + Math.sin(a1) * r));
-        }
-      }
-      // Regrouping: shields coming back up, a slow teal shimmer.
-      if (intent === 'regrouping' && this.frameCount % 20 < 12) g.lineStyle(1, 0x74c5b3, 0.8).strokeCircle(ex, ey, def.collisionRadius + 6);
-      if (intent === 'firing' && d <= enemyGun.range && state.dockedAt === null && state.tick % 4 < 2) {
-        const k = 6 + ((state.tick * 7) % 10);
-        g.lineStyle(1, 0xef8269, 1).lineBetween(ex + ((sx - ex) / d) * k, ey + ((sy - ey) / d) * k, ex + ((sx - ex) / d) * (k + 9), ey + ((sy - ey) / d) * (k + 9));
-        g.lineBetween(ex + ((sx - ex) / d) * (d * 0.5), ey + ((sy - ey) / d) * (d * 0.5), ex + ((sx - ex) / d) * (d * 0.5 + 8), ey + ((sy - ey) / d) * (d * 0.5 + 8));
-      }
-      const weapon = state.combat.firing && state.target === enemy.id ? shipStats(game.content, state).weapon : null;
-      if (weapon && d <= weapon.range && state.tick % 3 === 0) {
-        for (const f of [0.25, 0.6]) {
-          const px = sx + ((ex - sx) / d) * d * f;
-          const py = sy + ((ey - sy) / d) * d * f;
-          g.lineStyle(1, 0xffe1a0, 1).lineBetween(px, py, px + ((ex - sx) / d) * 6, py + ((ey - sy) / d) * 6);
-        }
-        g.fillStyle(0xffffff, 1).fillRect(ex - 1 + ((state.tick * 3) % 5) - 2, ey - 1 + ((state.tick * 7) % 5) - 2, 2, 2);
-      }
-      if (state.tick - this.lastShieldHit < 6) g.lineStyle(1, 0x74c5b3, 0.9).strokeCircle(sx, sy, 22);
+        // Muzzle flash at the mount on the bolt's first tick.
+        if (beat === 0) g.fillStyle(style.core, 1).fillRect(mx - 1, my - 1, 2, 2);
+        // Impact sparks on the target.
+        if (beat === 1) g.fillStyle(0xffffff, 1).fillRect(tx - 1 + ((state.tick * 3 + i * 5) % 5) - 2, ty - 1 + ((state.tick * 7 + i * 3) % 5) - 2, 2, 2);
+      });
     }
+    if (state.tick - this.lastShieldHit < 6) g.lineStyle(1, 0x74c5b3, 0.9).strokeCircle(sx, sy, 22);
     // Explosion debris and smoke: integer positions, palette colours, gone in under a second and a half.
     this.debris = this.debris.filter((d) => {
       d.age += delta / 1000;
@@ -873,7 +1108,10 @@ export class FlightScene extends Phaser.Scene {
     }
     // A waiting challenge is always findable: a dim red chevron toward its post.
     if (state.encounter.enemy?.encounter == null) for (const post of state.encounter.scripted) if (post.sector === state.sectorId) mark(post.x, post.y, 'chevron', 0xc35454);
-    if (state.encounter.enemy && state.encounter.enemy.id !== state.target) mark(state.encounter.enemy.x, state.encounter.enemy.y, 'triangle', 0xef8269);
+    for (const h of all) if (h.id !== state.target) mark(h.x, h.y, 'triangle', 0xef8269);
+    // Allies off screen: a teal diamond each; the next run waypoint and a live zone get a chevron.
+    for (const a of alliesHere(game.content, state)) if (a.ship.id !== state.target) mark(a.ship.x, a.ship.y, 'diamond', 0x74c5b3);
+    for (const sm of scenarioMarkers(game.content, state)) if (sm.kind === 'run-next' || sm.kind === 'run-start' || sm.kind === 'zone' || sm.kind === 'zone-armed') mark(sm.x, sm.y, 'chevron', sm.kind === 'zone' ? 0xef8269 : 0xc2f1da);
     if (target) mark(target.x, target.y, 'triangle', target.hostile ? 0xef8269 : 0xc2f1da);
     // Signals a pulse found but nobody has charted: a standing violet hint at the edge.
     for (const l of sector.landmarks) if (l.id !== state.target && state.flags[`signal.${l.id}`] && !state.flags[`seen.${l.id}`]) mark(l.x, l.y, 'diamond', 0xb48ee0);
