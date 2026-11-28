@@ -7,7 +7,8 @@ import { changeReputation, contractRefusal, priceAt, restitutionCost } from './r
 import { addUnits, buildingCost, hasUnits, storageCapacity, storageUsed } from './colony.ts';
 import type { ClaimSiteDef, Content, SectorDef, StationDef } from './content-types.ts';
 import { droneCapacity } from './drones.ts';
-import { arrivalAt, enterSector } from './world.ts';
+import { arrivalAt, enterSector, visibleContacts } from './world.ts';
+import { applyEffects, choiceBlocker, stepMissions } from './missions.ts';
 import { quoteBuy, quoteSell } from './market.ts';
 import { cargoUsed, fail, isQuantity, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result } from './state.ts';
 import { evaluateFit, shipStats } from './stats.ts';
@@ -53,7 +54,10 @@ export type Command =
   | { readonly id: string; readonly type: 'CancelBoarding' }
   | { readonly id: string; readonly type: 'BuyDrone'; readonly def: string }
   | { readonly id: string; readonly type: 'AssignDrone'; readonly drone: string; readonly task: DroneTask | null }
-  | { readonly id: string; readonly type: 'Transfer'; readonly resource: string; readonly units: number; readonly direction: 'to-colony' | 'to-ship' };
+  | { readonly id: string; readonly type: 'Transfer'; readonly resource: string; readonly units: number; readonly direction: 'to-colony' | 'to-ship' }
+  | { readonly id: string; readonly type: 'OpenComms' }
+  | { readonly id: string; readonly type: 'PinMission'; readonly mission: string | null }
+  | { readonly id: string; readonly type: 'UseSupply'; readonly supply: string };
 
 export interface Outcome {
   readonly state: GameState;
@@ -119,7 +123,8 @@ export function applyCommand(content: Content, state: GameState, command: Comman
     revision: state.revision + 1,
     processedCommands: [...state.processedCommands, command.id].slice(-PROCESSED_LIMIT),
   };
-  const withTutorial = advanceTutorial(content, committed, events);
+  const withMissions = stepMissions(content, committed, events);
+  const withTutorial = advanceTutorial(content, withMissions, events);
   return ok({ state: withTutorial, events, duplicate: false });
 }
 
@@ -136,7 +141,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
   switch (command.type) {
     case 'SelectTarget': {
       if (command.target !== null) {
-        const exists = state.asteroids.some((a) => a.id === command.target && a.remaining > 0) || sector.stations.some((s) => s.id === command.target) || sector.contacts.some((c) => c.id === command.target) || sector.claimSites.some((c) => c.id === command.target) || state.encounter.enemy?.id === command.target || sector.gates.some((g) => g.id === command.target) || sector.landmarks.some((l) => l.id === command.target);
+        const exists = state.asteroids.some((a) => a.id === command.target && a.remaining > 0) || sector.stations.some((s) => s.id === command.target) || visibleContacts(sector, state).some((c) => c.id === command.target) || sector.claimSites.some((c) => c.id === command.target) || state.encounter.enemy?.id === command.target || sector.gates.some((g) => g.id === command.target) || sector.landmarks.some((l) => l.id === command.target);
         if (!exists) return fail('unknown-target', `nothing to select: ${String(command.target)}`);
       }
       if (command.target === state.target) return done(state);
@@ -297,12 +302,12 @@ function execute(content: Content, state: GameState, command: Command): Exec {
 
     case 'Talk': {
       if (state.dockedAt !== null) return fail('docked', 'undock first');
-      const contact = sector.contacts.find((c) => c.id === command.contact);
+      const contact = visibleContacts(sector, state).find((c) => c.id === command.contact);
       if (!contact) return fail('unknown-contact', `no contact ${command.contact}`);
       if (Math.hypot(state.ship.x - contact.x, state.ship.y - contact.y) > contact.talkRadius) return fail('out-of-range', 'fly closer to talk');
       const dialogue = content.dialogues.get(contact.dialogue);
       if (!dialogue) return fail('unknown-dialogue', `missing dialogue ${contact.dialogue}`);
-      const node = state.flags[`dialogue.done.${dialogue.id}`] && dialogue.repeat !== null ? dialogue.repeat : dialogue.start;
+      const node = dialogue.entries.find((e) => state.flags[e.flag])?.node ?? (state.flags[`dialogue.done.${dialogue.id}`] && dialogue.repeat !== null ? dialogue.repeat : dialogue.start);
       const events: GameEvent[] = [];
       if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'manual' });
       events.push({ type: 'DialogueOpened', dialogue: dialogue.id });
@@ -315,25 +320,16 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const node = dialogue.nodes[command.node]!;
       const choice = node.choices.find((c) => c.id === command.choice);
       if (!choice) return fail('unknown-choice', `no choice ${command.choice}`);
+      const blocker = choiceBlocker(content, state, choice.requires);
+      if (blocker !== null) return fail('choice-locked', blocker);
       const key = `${dialogue.id}/${command.node}`;
       let next: GameState = state;
+      const events: GameEvent[] = [{ type: 'ChoiceResolved', dialogue: dialogue.id, node: command.node, choice: choice.id }];
       // A node pays out once, ever: replays and repeat visits change nothing.
       if (state.resolvedChoices[key] === undefined) {
-        let credits = state.credits;
-        const flags: Record<string, true> = { ...state.flags };
-        for (const effect of choice.effects) {
-          if (effect.type === 'credits') credits += effect.amount;
-          else if (effect.type === 'flag') flags[effect.key] = true;
-        }
+        const credits = choice.effects.reduce((sum, e) => sum + (e.type === 'credits' ? e.amount : 0), state.credits);
         if (credits < 0 || credits > MAX_CREDITS) return fail('credit-range', 'that would leave an invalid balance');
-        next = { ...state, credits, flags, resolvedChoices: { ...state.resolvedChoices, [key]: choice.id } };
-      }
-      const events: GameEvent[] = [{ type: 'ChoiceResolved', dialogue: dialogue.id, node: command.node, choice: choice.id }];
-      if (state.resolvedChoices[key] === undefined) {
-        for (const effect of choice.effects) {
-          if (effect.type === 'reputation') next = changeReputation(next, effect.faction, effect.amount, events);
-          if (effect.type === 'learn') next = learnPhrase(content, next, effect, 'dialogue', events);
-        }
+        next = applyEffects(content, { ...state, resolvedChoices: { ...state.resolvedChoices, [key]: choice.id } }, choice.effects, events);
       }
       if (choice.next === null) {
         events.push({ type: 'DialogueClosed', dialogue: dialogue.id });
@@ -350,6 +346,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const site = sector.claimSites.find((s) => s.id === command.site);
       if (!site) return fail('unknown-site', `no claim site ${command.site}`);
       if (state.colony !== null) return fail('already-claimed', state.colony.site === site.id ? 'this rock is already yours' : 'your transponder is already bound to another claim');
+      if (site.requires && !state.flags[site.requires.flag]) return fail('claim-locked', site.requires.lockedText);
       if (Math.hypot(state.ship.x - site.x, state.ship.y - site.y) > site.manageRadius) return fail('out-of-range', 'fly closer to claim');
       const firstPirate = sector.threat ? state.tick + sector.threat.firstDelaySeconds * 30 : null;
       const next: GameState = {
@@ -438,6 +435,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const gate = sector.gates.find((g) => g.id === command.gate);
       if (!gate) return fail('unknown-gate', `no gate ${command.gate} here`);
       if (Math.hypot(state.ship.x - gate.x, state.ship.y - gate.y) > JUMP_RANGE) return fail('out-of-range', 'fly into the gate ring');
+      if (gate.requires && !state.flags[gate.requires.flag]) return fail('gate-locked', gate.requires.lockedText);
       const fuel = state.cargo[FUEL_CELL] ?? 0;
       if (gate.fuel > fuel) return fail('no-fuel', `the lane needs ${gate.fuel} fuel cell${gate.fuel === 1 ? '' : 's'}: buy them at a station`);
       const at = arrivalAt(content, gate.to.sector, gate.to.gate);
@@ -714,6 +712,36 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (cargoUsed(state.cargo) + command.units > shipStats(content, state).cargoCapacity) return fail('cargo-full', 'not enough cargo space');
       const next: GameState = { ...state, cargo: addUnits(state.cargo, { [command.resource]: command.units }, 1), colony: { ...colony, storage: addUnits(colony.storage, { [command.resource]: command.units }, -1) } };
       return done(next, { type: 'Transferred', resource: command.resource, units: command.units, direction: 'to-ship' });
+    }
+
+    case 'OpenComms': {
+      const id = state.comms[0];
+      if (id === undefined) return fail('no-comms', 'no transmissions waiting');
+      const dialogue = content.dialogues.get(id);
+      if (!dialogue) return fail('unknown-dialogue', `missing dialogue ${id}`);
+      const events: GameEvent[] = [];
+      if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'manual' });
+      events.push({ type: 'DialogueOpened', dialogue: id });
+      return done({ ...state, comms: state.comms.slice(1), dialogue: { id, node: dialogue.start }, mining: { active: false, accumulator: 0 } }, ...events);
+    }
+
+    case 'PinMission': {
+      if (command.mission !== null && !state.missions.active[command.mission]) return fail('unknown-mission', 'that job is not in your journal');
+      if (state.missions.pinned === command.mission) return done(state);
+      return done({ ...state, missions: { ...state.missions, pinned: command.mission } }, { type: 'MissionPinned', mission: command.mission });
+    }
+
+    case 'UseSupply': {
+      const def = content.supplies.get(command.supply);
+      if (!def) return fail('unknown-supply', `no supply ${command.supply}`);
+      if ((state.supplies[def.id] ?? 0) < 1) return fail('none-left', `no ${def.name.toLowerCase()} left`);
+      if (state.dockedAt !== null) return fail('docked', 'the dock repairs for you: open Repair');
+      const max = shipStats(content, state).hullMax * 1000;
+      if (state.combat.hull >= max) return fail('no-damage', 'the hull is already sound');
+      const hull = Math.min(max, state.combat.hull + def.repairHull * 1000);
+      const left = (state.supplies[def.id] ?? 0) - 1;
+      const supplies = Object.fromEntries(Object.entries({ ...state.supplies, [def.id]: left }).filter(([, n]) => n > 0));
+      return done({ ...state, supplies, combat: { ...state.combat, hull } }, { type: 'SupplyUsed', supply: def.id, hull: Math.round((hull - state.combat.hull) / 1000) });
     }
 
     case 'SkipTutorial': {

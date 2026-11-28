@@ -116,6 +116,9 @@ class Player {
 
   /** Steer with the thumbstick until within `distance` of a world point, then hold BRAKE to a stop. */
   async flyTo(wx: number, wy: number, distance: number, retries = 2): Promise<void> {
+    // Already there: touching the stick for an instant would read as a tap on empty space and clear the target.
+    const at = await this.state();
+    if (Math.hypot(wx - at.ship.x, wy - at.ship.y) <= distance && Math.hypot(at.ship.vx, at.ship.vy) === 0) return;
     const id = this.nextId++;
     await this.touch('touchStart', [{ ...STICK, id }]);
     let arrived = false;
@@ -201,11 +204,20 @@ async function open(context: BrowserContext, query: string): Promise<{ page: Pag
   return { page, player: new Player(page, await context.newCDPSession(page)), errors };
 }
 
+/**
+ * Prepared saves test systems, not the story: their pilot holds the chapter 1 claim deed and may use the
+ * Cinder lane (the campaign itself is played by touch in the first section and tested in missions.test.ts).
+ */
+function pastChapterOneGates(state: GameState): GameState {
+  // Unpinned too, so the HUD strip follows accepted contracts as it did before the campaign.
+  return { ...state, flags: { ...state.flags, 'deed.first-claim': true, 'unlock.cinder': true }, missions: { ...state.missions, pinned: null } };
+}
+
 /** A mid-game colony built through real commands: refinery, power, ore in storage, money to spend. */
 function preparedColonySave(): GameState {
   const content = bundledContent();
   const site = content.sectors.get('sector.anchor.dock-nine')!.claimSites[0]!;
-  let s: GameState = createNewGame(content);
+  let s: GameState = pastChapterOneGates(createNewGame(content));
   s = { ...s, credits: 4000, ship: { ...s.ship, x: site.x - 20, y: site.y + site.manageRadius - 30 } };
   let n = 0;
   const run = (body: Record<string, unknown>): void => {
@@ -225,7 +237,7 @@ function preparedColonySave(): GameState {
 /** Open space east of Dock Nine, onboarding done, a claimed rock, and a pirate due in a second. */
 function preparedPirateSave(): GameState {
   const content = bundledContent();
-  let s: GameState = createNewGame(content);
+  let s: GameState = pastChapterOneGates(createNewGame(content));
   const r = applyCommand(content, s, { type: 'SkipTutorial', id: 'prep.p0' } as Command);
   if (!r.ok) throw new Error(r.detail);
   s = r.value.state;
@@ -237,7 +249,7 @@ function preparedPirateSave(): GameState {
 function preparedRaiderSave(): GameState {
   const content = bundledContent();
   const dock = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
-  let s: GameState = createNewGame(content);
+  let s: GameState = pastChapterOneGates(createNewGame(content));
   s = { ...s, credits: 4000, ship: { ...s.ship, x: dock.x, y: dock.y + 90 } };
   let n = 0;
   const run = (body: Record<string, unknown>): void => {
@@ -260,7 +272,7 @@ function preparedRaiderSave(): GameState {
 /** Onboarding done, carried through the gates (by prepared jumps) into another sector, then placed at a point. */
 function preparedInSector(sector: string, x: number, y: number, fuel: number): GameState {
   const content = bundledContent();
-  let s: GameState = createNewGame(content);
+  let s: GameState = pastChapterOneGates(createNewGame(content));
   let n = 0;
   const run = (body: Record<string, unknown>): void => {
     const r = applyCommand(content, s, { ...body, id: `prep.t${n++}` } as Command);
@@ -280,7 +292,7 @@ function preparedInSector(sector: string, x: number, y: number, fuel: number): G
 /** Free flight at a point in Dock Nine, onboarding done. */
 function preparedOpenSpaceSave(x: number, y: number): GameState {
   const content = bundledContent();
-  let s: GameState = createNewGame(content);
+  let s: GameState = pastChapterOneGates(createNewGame(content));
   const r = applyCommand(content, s, { type: 'SkipTutorial', id: 'prep.o0' } as Command);
   if (!r.ok) throw new Error(r.detail);
   s = r.value.state;
@@ -291,7 +303,7 @@ function preparedOpenSpaceSave(x: number, y: number): GameState {
 function preparedDockedSave(credits: number): GameState {
   const content = bundledContent();
   const dock = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
-  let s: GameState = createNewGame(content);
+  let s: GameState = pastChapterOneGates(createNewGame(content));
   s = { ...s, credits, ship: { ...s.ship, x: dock.x, y: dock.y + 90 } };
   for (const [i, body] of [{ type: 'SkipTutorial' }, { type: 'Dock', station: dock.id }].entries()) {
     const r = applyCommand(content, s, { ...body, id: `prep.d${i}` } as Command);
@@ -447,12 +459,89 @@ try {
     await page.locator('button[data-choice="lead-mining"]').tap();
     await page.waitForSelector('#panel', { state: 'hidden' });
     s = await player.state();
-    check(s.credits === 900 + quoted - 450 + 150, 'Brrk deposit should add exactly 150 Cr');
-    check((await tutorial()) === 'claim', `tutorial should move on to the claim, got ${await tutorial()}`);
+    check(s.credits === 900 + quoted - 450 + 150 + 300, `Brrk (150 Cr) and Broken Contract (300 Cr) should each pay exactly once (credits ${s.credits})`);
+    check((await tutorial()) === 'free', `onboarding should be over after Brrk, got ${await tutorial()}`);
+    check(await page.locator('#btn-comms').isVisible(), 'COMMS should light up: PIP and Mara are calling');
     await player.shot('09-after-contact.png');
-    log.push(`first loop finished in ${Math.round(s.tick / 30)} s of game time (scripted pilot, not a human)`);
+    log.push(`first loop finished in ${Math.round(s.tick / 30)} s of game time (scripted pilot, not a human); Broken Contract paid 300 Cr and a repair kit once`);
 
-    // ---------- First home: mine a load, claim the rock, build, refine ----------
+    // ---------- Chapter 1.2, The Empty Rock: comms, Mara, the Tallow, a raider, silicate, the deed ----------
+    type Story = Probe & { missions: { completed: string[]; active: Record<string, unknown> }; encounter: { enemy: { id: string; x: number; y: number } | null; defeated: number } };
+    const story = async (): Promise<Story> => (await player.state()) as Story;
+    const objectiveText = async (): Promise<string> => (await page.locator('#objective').textContent()) ?? '';
+    await page.locator('#btn-comms').tap();
+    await page.waitForSelector('button[data-choice="mara"]');
+    await player.shot('21-pip-next-steps.png');
+    await page.locator('button[data-choice="mara"]').tap();
+    await page.waitForSelector('#panel', { state: 'hidden' });
+    await page.locator('#btn-comms').tap();
+    await page.locator('button[data-choice="coming"]').tap();
+    await page.waitForSelector('#panel', { state: 'hidden' });
+    check((await objectiveText()).startsWith('The Empty Rock: Talk to Mara Venn'), `HUD should follow the pinned job, got "${await objectiveText()}"`);
+    check(await page.locator('#btn-comms').isHidden(), 'COMMS should go dark once every call is answered');
+    await player.flyTo(170, 170, 30);
+    await player.tapWorld(170, 250);
+    check((await player.state()).target === 'contact.mara-venn', "tapping Mara's tug did not select her");
+    await player.flyTo(170, 250, 80);
+    await page.locator('#btn-action').tap();
+    await page.waitForSelector('button[data-choice="deal"]');
+    await player.shot('22-mara.png');
+    await page.locator('button[data-choice="deal"]').tap();
+    await page.waitForSelector('#panel', { state: 'hidden' });
+    check((await objectiveText()).includes("Tallow's last position"), `the next objective should be the Tallow, got "${await objectiveText()}"`);
+    await player.shot('23-tallow-marker.png');
+    await player.flyTo(-760, 720, 110);
+    // A raider answers the call (masterplan 1.2: an optional warning; flee or fight). Fight it with the starter autocannon.
+    await page.waitForFunction(() => (window as unknown as { beltbornState: () => { encounter: { enemy: unknown } } }).beltbornState().encounter.enemy !== null, undefined, { timeout: 15_000 });
+    const raider = (await story()).encounter.enemy!;
+    if ((await player.state()).target !== raider.id) await player.tapWorld(raider.x, raider.y);
+    check(((await page.locator('#btn-action').textContent()) ?? '') === 'ATTACK', 'the raider should be selectable with ATTACK');
+    await page.locator('#btn-action').tap();
+    const drove = await player.chaseEnemy(70_000);
+    check(drove && (await story()).encounter.defeated === 1, 'the raider at the Tallow should have been destroyed');
+    await player.flyTo(-760, 720, 55);
+    await player.tapWorld(-760, 720);
+    check(((await page.locator('#btn-action').textContent()) ?? '') === 'SALVAGE', 'the Tallow should offer SALVAGE');
+    await page.locator('#btn-action').tap();
+    await page.waitForFunction(() => (window as unknown as { beltbornState: () => { flags: Record<string, true> } }).beltbornState().flags['salvaged.landmark.tallow'] === true);
+    // Fifteen silicate: the pale rocks, nearest first.
+    for (let tries = 0; tries < 6 && ((await player.state()).cargo['resource.silicate'] ?? 0) < 15; tries++) {
+      const here = await player.state();
+      const rock = here.asteroids.filter((a) => a.remaining > 0 && (a as unknown as { resource: string }).resource === 'resource.silicate').sort((a, b) => Math.hypot(a.x - here.ship.x, a.y - here.ship.y) - Math.hypot(b.x - here.ship.x, b.y - here.ship.y))[0]!;
+      await player.flyTo(rock.x, rock.y, rock.radius + 45);
+      await player.tapWorld(rock.x, rock.y);
+      await page.locator('#btn-action').tap();
+      await page.waitForFunction((r) => {
+        const st = (window as unknown as { beltbornState: () => { cargo: Record<string, number>; mining: { active: boolean }; asteroids: { id: string; remaining: number }[] } }).beltbornState();
+        return (st.cargo['resource.silicate'] ?? 0) >= 15 || !st.mining.active || (st.asteroids.find((a) => a.id === r)?.remaining ?? 0) === 0;
+      }, rock.id, { timeout: 40_000 });
+      if ((await player.state()).target === rock.id && ((await page.locator('#btn-action').textContent()) ?? '') === 'STOP') await page.locator('#btn-action').tap();
+    }
+    check(((await player.state()).cargo['resource.silicate'] ?? 0) >= 15, 'should be carrying 15 silicate');
+    check((await objectiveText()).includes('Bring the silicate'), `the last step should be the hand-over, got "${await objectiveText()}"`);
+    await player.flyTo(170, 170, 30);
+    await player.tapWorld(170, 250);
+    await player.flyTo(170, 250, 80);
+    await page.locator('#btn-action').tap();
+    await page.locator('button[data-choice="here"]').tap();
+    await page.locator('button[data-choice="take"]').tap();
+    await player.shot('24-mara-lasers.png');
+    const beforeDeed = await story();
+    await page.locator('button[data-choice="mining"]').tap();
+    await page.locator('button[data-choice="noted"]').tap();
+    await page.waitForSelector('#panel', { state: 'hidden' });
+    const deeded = await story();
+    check(deeded.missions.completed.includes('mission.ch1.empty-rock') && deeded.flags['deed.first-claim'] === true, 'The Empty Rock should be complete with the deed');
+    check(deeded.credits === beforeDeed.credits + 450, `The Empty Rock should pay exactly 450 Cr (got ${deeded.credits - beforeDeed.credits})`);
+    check(Object.values(deeded.modules).includes('module.mining.laser-mk2'), "Mara's mining laser should be in spare storage");
+    log.push('chapter 1.2: COMMS from PIP and Mara, met Mara at her tug, fought the raider at the Tallow, salvaged the transponder, mined 15 silicate, handed it over (+450 Cr, a claim deed, a Mk II mining laser)');
+
+    // ---------- Chapter 1.3, Hollow-17: Ivo's call, the survey, then the first home ----------
+    await page.locator('#btn-comms').tap();
+    await page.locator('button[data-choice="on-it"]').tap();
+    await page.waitForSelector('#panel', { state: 'hidden' });
+    for (const [x, y] of [[225, -250], [330, -145], [435, -250]] as const) await player.flyTo(x, y, 22);
+    check((await objectiveText()).startsWith('Hollow-17: Select the rock and CLAIM'), `after the survey the job should say claim, got "${await objectiveText()}"`);
     await player.flyTo(60, 110, 30);
     // Close in first, then select: from (60, 110) the rock's centre sits at the top edge of the screen.
     await player.flyTo(rock.x, rock.y, rock.radius + 45);
@@ -468,22 +557,22 @@ try {
     await player.shot('10-unclaimed-rock.png');
     check(((await page.locator('#btn-action').textContent()) ?? '') === 'CLAIM', 'context action should be CLAIM');
     await page.locator('#btn-action').tap();
-    await page.waitForFunction(() => document.body.dataset['tutorial'] === 'build');
-    check(((await page.locator('#btn-action').textContent()) ?? '') === 'MANAGE', 'context action should become MANAGE');
+    await page.waitForFunction(() => (document.getElementById('btn-action')?.textContent ?? '') === 'MANAGE');
     await page.locator('#btn-action').tap();
     await page.waitForSelector('#colony-bottleneck');
     check(((await page.locator('#colony-bottleneck').textContent()) ?? '').includes('starter kit'), 'colony should point at the starter kit first');
     const creditsBeforeBuild = (await player.state()).credits;
     await page.locator('button[data-build="building.industry.refinery"]').tap();
     await page.locator('button[data-build="building.power.solar-array"]').tap();
-    await page.waitForFunction(() => document.body.dataset['tutorial'] === 'refine');
-    check((await player.state()).credits === creditsBeforeBuild - 300, 'starter refinery should be free and the solar array exactly 300 Cr');
+    await page.locator('button[data-build="building.storage.depot"]').tap();
+    await page.waitForFunction(() => (window as unknown as { beltbornState: () => { colony: { buildings: unknown[] } } }).beltbornState().colony.buildings.length === 3);
+    check((await player.state()).credits === creditsBeforeBuild - 300 - 250, 'starter refinery should be free, the solar array exactly 300 Cr and the depot 250 Cr');
     await page.locator('#btn-unload-all').tap();
     await page.waitForFunction(() => Number(document.body.dataset['cargo']) === 0);
     await page.locator('button[data-recipe="recipe.ferrite-plates"]').tap();
     await page.waitForTimeout(1500);
     await player.shot('11-colony-working.png');
-    await page.waitForFunction(() => document.body.dataset['tutorial'] === 'free', undefined, { timeout: 25_000 });
+    await page.waitForFunction(() => ((window as unknown as { beltbornState: () => { colony: { storage: Record<string, number> } } }).beltbornState().colony.storage['resource.ferrite-plates'] ?? 0) >= 3, undefined, { timeout: 25_000 });
     const withPlates = (await player.state()) as Probe & { colony: { storage: Record<string, number>; buildings: unknown[] } };
     check((withPlates.colony.storage['resource.ferrite-plates'] ?? 0) >= 3, 'the first batch should have produced 3 plates');
     await page.locator('button[data-load="resource.ferrite-plates"]').tap();
@@ -492,7 +581,8 @@ try {
     await page.waitForSelector('#panel', { state: 'hidden' });
     await page.waitForTimeout(300);
     await player.shot('12-home-rock.png');
-    log.push('claimed the rock, placed the free refinery, built a solar array, refined ore into plates and loaded them');
+    check((await objectiveText()).startsWith('Hollow-17: Unload ferrite ore and refine 12 ferrite plates ('), `the job should count plates, got "${await objectiveText()}"`);
+    log.push('chapter 1.3: answered Ivo, surveyed three socket sites, claimed the rock with the deed, placed the free refinery, built a solar array and a depot, refined ore into plates (the job counts them) and loaded some');
 
     // Save, kill the page, reopen: everything must come back exactly once.
     await page.locator('#btn-pause').tap();
@@ -507,7 +597,8 @@ try {
     check(JSON.stringify(after.fit) === JSON.stringify(before.fit) && JSON.stringify(after.modules) === JSON.stringify(before.modules), 'fit or owned modules changed across reload');
     check(after.tutorial.step === before.tutorial.step && after.flags['brrk.helped-free'] === true, 'story progress lost across reload');
     check(after.asteroids[0]!.remaining === before.asteroids[0]!.remaining, 'asteroid yield changed across reload');
-    check(JSON.stringify((after as unknown as { colony: { buildings: { def: string }[] } }).colony.buildings.map((b) => b.def)) === JSON.stringify(['building.industry.refinery', 'building.power.solar-array']), 'colony buildings lost across reload');
+    check(JSON.stringify((after as unknown as { colony: { buildings: { def: string }[] } }).colony.buildings.map((b) => b.def)) === JSON.stringify(['building.industry.refinery', 'building.power.solar-array', 'building.storage.depot']), 'colony buildings lost across reload');
+    check(JSON.stringify((after as unknown as { missions: unknown }).missions) === JSON.stringify((before as unknown as { missions: unknown }).missions), 'mission progress changed across reload');
     check(((await again.page.locator('#cargo').textContent()) ?? '').includes('/70'), 'reloaded HUD should still show a 70-unit hold');
     await again.player.shot('14-after-reload.png');
     log.push('reload restored credits, fit, story flags, asteroid yields and the colony');

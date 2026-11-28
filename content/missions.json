@@ -1,0 +1,148 @@
+{
+  "missions": [
+    {
+      "id": "mission.ch1.broken-contract",
+      "chapter": 1,
+      "code": "1.1",
+      "title": "Broken Contract",
+      "giver": "PIP",
+      "summary": "Your employer folded somewhere between the inner systems and the Reach. The contract is void, the Kestrel is yours, and PIP has just woken up on emergency power. Earn your first credits at Dock Nine.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": [], "flags": [] },
+      "minutes": [5, 10],
+      "startEffects": [],
+      "stages": [
+        {
+          "id": "first-credits",
+          "text": "Earn your keep at Dock Nine",
+          "objectives": [
+            { "id": "sell-ore", "kind": "sell", "resource": null, "units": 10, "text": "Mine ore and sell 10 units at Dock Nine" },
+            { "id": "fit-module", "kind": "flag", "key": "did.fit", "text": "Fit a module in the workshop" },
+            { "id": "answer-signal", "kind": "flag", "key": "dialogue.done.dialogue.brrk.first-contact", "text": "Answer the signal south-west of the station" },
+            { "id": "buoy-1", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 210, "y": 190, "radius": 45, "text": "Calibration: fly through buoy 1", "optional": true },
+            { "id": "buoy-2", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -30, "y": 340, "radius": 45, "text": "Calibration: fly through buoy 2", "optional": true },
+            { "id": "buoy-3", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -330, "y": 300, "radius": 45, "text": "Calibration: fly through buoy 3", "optional": true }
+          ],
+          "effects": []
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 300 },
+        { "type": "giveSupply", "supply": "supply.repair-kit", "units": 1 },
+        { "type": "transmission", "dialogue": "dialogue.pip.next-steps" }
+      ],
+      "rewardText": "300 Cr and a repair kit"
+    },
+    {
+      "id": "mission.ch1.empty-rock",
+      "chapter": 1,
+      "code": "1.2",
+      "title": "The Empty Rock",
+      "giver": "Mara Venn",
+      "summary": "Mara Venn, an independent salvage captain, wants a pilot who can mine and keep their nerve: 15 silicate for her hull patches, and the transponder from a survey skiff that went quiet out past the south-west drift.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch1.broken-contract"], "flags": [] },
+      "minutes": [10, 20],
+      "startEffects": [
+        { "type": "flag", "key": "mara.arrived" },
+        { "type": "transmission", "dialogue": "dialogue.mara.hail" }
+      ],
+      "stages": [
+        {
+          "id": "meet",
+          "text": "Meet Mara Venn at her tug",
+          "objectives": [{ "id": "meet-mara", "kind": "flag", "key": "mara.met", "text": "Talk to Mara Venn at the Second Opinion, south of the station" }],
+          "effects": []
+        },
+        {
+          "id": "find",
+          "text": "Find the survey skiff Tallow",
+          "objectives": [{ "id": "find-tallow", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -760, "y": 720, "radius": 380, "text": "Fly out to the Tallow's last position, south-west" }],
+          "effects": [{ "type": "raid", "delaySeconds": 5 }]
+        },
+        {
+          "id": "recover",
+          "text": "Recover the transponder and the silicate",
+          "objectives": [
+            { "id": "salvage-tallow", "kind": "salvage", "landmark": "landmark.tallow", "text": "Salvage the Tallow's transponder" },
+            { "id": "carry-silicate", "kind": "carry", "resource": "resource.silicate", "units": 15, "text": "Carry 15 silicate" },
+            { "id": "drive-off", "kind": "destroy", "count": 1, "text": "Deal with the raider, or outrun it", "optional": true }
+          ],
+          "effects": []
+        },
+        {
+          "id": "deliver",
+          "text": "Bring them to Mara",
+          "objectives": [{ "id": "hand-over", "kind": "flag", "key": "mara.delivered", "text": "Bring the silicate and the transponder to Mara" }],
+          "effects": []
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 450 },
+        { "type": "flag", "key": "deed.first-claim" }
+      ],
+      "rewardText": "450 Cr, a claim deed and a laser of your choice"
+    },
+    {
+      "id": "mission.ch1.hollow-17",
+      "chapter": 1,
+      "code": "1.3",
+      "title": "Hollow-17",
+      "giver": "Ivo Serrat",
+      "summary": "The deed was filed by the Hollow-17 survey crew on the rock north-east of Dock Nine, the claim they meant to work before they fled into the deep belt. Ivo Serrat of the Belt Union will register it to you once it produces.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch1.empty-rock"], "flags": [] },
+      "minutes": [15, 30],
+      "startEffects": [{ "type": "transmission", "dialogue": "dialogue.ivo.hollow-17" }],
+      "stages": [
+        {
+          "id": "survey",
+          "text": "Survey the three socket sites the crew marked",
+          "objectives": [
+            { "id": "site-west", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 225, "y": -250, "radius": 40, "text": "Survey the west face of the rock" },
+            { "id": "site-east", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 435, "y": -250, "radius": 40, "text": "Survey the east face" },
+            { "id": "site-south", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 330, "y": -145, "radius": 40, "text": "Survey the south face" }
+          ],
+          "effects": []
+        },
+        {
+          "id": "claim",
+          "text": "Claim the rock",
+          "objectives": [{ "id": "claim-rock", "kind": "claim", "text": "Select the rock and CLAIM it with your deed" }],
+          "effects": []
+        },
+        {
+          "id": "light",
+          "text": "Light it up",
+          "objectives": [
+            { "id": "build-solar", "kind": "build", "building": "building.power.solar-array", "count": 1, "text": "Build a solar array (MANAGE at your rock)" },
+            { "id": "build-refinery", "kind": "build", "building": "building.industry.refinery", "count": 1, "text": "Place the refinery from your claim kit" },
+            { "id": "build-depot", "kind": "build", "building": "building.storage.depot", "count": 1, "text": "Build a storage depot" }
+          ],
+          "effects": []
+        },
+        {
+          "id": "produce",
+          "text": "Make the rock produce",
+          "objectives": [{ "id": "refine-plates", "kind": "produce", "resource": "resource.ferrite-plates", "units": 12, "text": "Unload ferrite ore and refine 12 ferrite plates" }],
+          "effects": [{ "type": "transmission", "dialogue": "dialogue.ivo.registered" }]
+        },
+        {
+          "id": "report",
+          "text": "Report to Ivo",
+          "objectives": [{ "id": "answer-ivo", "kind": "flag", "key": "ivo.reported", "text": "Answer Ivo's call (COMMS)" }],
+          "effects": []
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 900 },
+        { "type": "giveStorage", "resource": "resource.ferrite-plates", "units": 20 },
+        { "type": "flag", "key": "unlock.cinder" }
+      ],
+      "rewardText": "900 Cr, 20 ferrite plates, and the Cinder lane opens"
+    }
+  ]
+}

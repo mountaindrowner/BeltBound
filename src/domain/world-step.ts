@@ -17,6 +17,8 @@ import { resolveCollisions } from './sector.ts';
 import { cargoUsed, type GameEvent, type GameState } from './state.ts';
 import { flightProfile, shipStats } from './stats.ts';
 import { advanceTutorial } from './tutorial.ts';
+import { stepMissions } from './missions.ts';
+import { visibleContacts } from './world.ts';
 
 /** One unit of ore is extracted each time the accumulator reaches this. */
 const UNIT_THRESHOLD = 1000 * SIM_HZ;
@@ -40,7 +42,7 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
     const obstacles = [
       ...next.asteroids.filter((a) => a.remaining > 0),
       ...sector.stations.map((s) => ({ x: s.x, y: s.y, radius: s.collisionRadius })),
-      ...sector.contacts.map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
+      ...visibleContacts(sector, next).map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
       ...sector.claimSites.map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
       ...sector.landmarks.filter((l) => l.collisionRadius > 0).map((l) => ({ x: l.x, y: l.y, radius: l.collisionRadius })),
     ];
@@ -124,6 +126,7 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
     events.push({ type: 'TargetChanged', target: null });
   }
 
+  next = stepMissions(content, next, events);
   next = advanceTutorial(content, next, events);
   return { state: next, events };
 }

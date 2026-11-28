@@ -7,7 +7,7 @@ import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameState } from '../../src/domain/state.ts';
 import { flightProfile, shipStats } from '../../src/domain/stats.ts';
 import { buildArt } from '../../tools/art/lib/build.ts';
-import { assertInvariants, cmd, flyTo, must, steps } from './helpers.ts';
+import { assertInvariants, cmd, flyTo, must, steps, openWorld } from './helpers.ts';
 
 const content = bundledContent();
 const dock = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
@@ -16,7 +16,7 @@ const JACKAL = 'hull.ragline.jackal';
 const HOLD = { thrust: { x: 0, y: 0 }, brake: true } as const;
 
 function docked(credits = 30_000): GameState {
-  const s = flyTo(content, createNewGame(content), dock.x, dock.y, dock.dockRadius - 20);
+  const s = flyTo(content, openWorld(createNewGame(content)), dock.x, dock.y, dock.dockRadius - 20);
   return must(content, { ...s, credits }, { type: 'Dock', station: dock.id });
 }
 
@@ -211,7 +211,7 @@ describe('standardized catalogue', () => {
 
 describe('pirate rotation', () => {
   it('pirate types take turns: skirmisher, scavenger skiff, blockade runner', () => {
-    let s = must(content, createNewGame(content), { type: 'SkipTutorial' });
+    let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
     s = flyTo(content, s, 520, 260, 20);
     const seen: string[] = [];
     for (let i = 0; i < 4; i++) {
@@ -223,7 +223,7 @@ describe('pirate rotation', () => {
   });
 
   it('a scavenger skiff never flees and dies to the starter autocannon', () => {
-    let s = must(content, createNewGame(content), { type: 'SkipTutorial' });
+    let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
     s = flyTo(content, s, 520, 260, 20);
     s = { ...s, encounter: { ...s.encounter, nextEnemy: 2, nextSpawnTick: s.tick + 1 } };
     s = steps(content, s, HOLD, 2);

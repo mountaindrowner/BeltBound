@@ -30,7 +30,7 @@ docs/
   testing/evidence/performance.md [R] frame-time baseline from `npm run qa:capture` (headless, not a device)
   testing/evidence/audio-levels.md [R] offline-rendered peak levels per cue
 content/
-  resources.json, modules.json, hulls.json, sectors.json, buildings.json, recipes.json, drones.json, enemies.json, contracts.json, factions.json, fleet.json, languages.json, audio.json, systems.json, new-game.json, tutorial.json   [T] game data
+  resources.json, modules.json, hulls.json, sectors.json, buildings.json, recipes.json, drones.json, enemies.json, contracts.json, factions.json, fleet.json, languages.json, audio.json, systems.json, new-game.json, tutorial.json, missions.json, supplies.json   [T] game data (missions.json: the campaign, chapter 1 so far)
   dialogues/                      [T] authored conversation graphs
 src/
   app/main.ts                     [T] bootstrap, autosave policy, lifecycle pause

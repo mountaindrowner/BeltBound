@@ -2,6 +2,16 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.20.0 — Chapter 1: A Ship and a Claim (unreleased)
+
+- The campaign begins. Three missions: **Broken Contract** (your first credits, with PIP), **The Empty Rock** (Mara Venn's salvage job, a raider, a claim deed and a laser of your choice) and **Hollow-17** (survey, claim and light up your rock for Ivo Serrat of the Belt Union).
+- A journal in the menu: the pinned job, its objectives with progress, what it pays and what you have finished. The HUD line follows the pinned job; pin or unpin from the journal.
+- Transmissions: characters call over comms. A lit COMMS button shows who is waiting.
+- Dialogue choices that need something first stay visible, with the reason.
+- Mission waypoints blink in space with an arrow at the screen edge, and carry a flag on the sector chart.
+- A repair kit in the ship's locker (menu): 60 hull in the field.
+- Claiming the first rock now needs the deed from The Empty Rock, and the Cinder lane opens when Hollow-17 is registered. Saves from earlier builds keep both open.
+
 ## 0.19.0 — Accessibility and performance (unreleased)
 
 - A Text size setting in the menu (Normal, Large, Largest) scales the HUD, panels and dialogue; the objective line moves down with the larger status plate.

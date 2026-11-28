@@ -11,7 +11,7 @@ import type { FlightInput } from '../../src/domain/flight.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import type { ContractState, GameEvent, GameState } from '../../src/domain/state.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { assertInvariants, cmd, flyTo, must, steps } from './helpers.ts';
+import { assertInvariants, cmd, flyTo, must, steps, openWorld } from './helpers.ts';
 
 const content = bundledContent();
 const dock = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
@@ -19,7 +19,8 @@ const HOLD: FlightInput = { thrust: { x: 0, y: 0 }, brake: true };
 const UNION = 'faction.belt-union';
 
 function docked(): GameState {
-  const s = must(content, createNewGame(content), { type: 'SkipTutorial' });
+  // Unpinned: with no pinned mission the HUD strip follows the first accepted contract.
+  const s = must(content, must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' }), { type: 'PinMission', mission: null });
   return must(content, flyTo(content, s, dock.x, dock.y, dock.dockRadius - 20), { type: 'Dock', station: dock.id });
 }
 const board = (s: GameState): readonly ContractState[] => s.contracts.boards[dock.id]!.offers;

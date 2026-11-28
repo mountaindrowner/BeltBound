@@ -9,7 +9,7 @@ import type { FlightInput } from '../../src/domain/flight.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import { pulseSignals } from '../../src/domain/scanner.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
-import { assertInvariants, cmd, must, steps } from './helpers.ts';
+import { assertInvariants, cmd, must, steps, openWorld } from './helpers.ts';
 
 const content = bundledContent();
 const HOLD: FlightInput = { thrust: { x: 0, y: 0 }, brake: true };
@@ -20,7 +20,7 @@ const lane = content.sectors.get(SHALE)!.gates.find((g) => g.id === 'gate.shale.
 
 /** Parked in the Cinder Lane's ring in Shale Belt, onboarding done, with fuel cells. */
 function atLane(fuel: number): GameState {
-  let s = must(content, createNewGame(content), { type: 'SkipTutorial' });
+  let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
   const home = content.sectors.get(s.sectorId)!.gates.find((g) => g.to.sector === SHALE)!;
   s = { ...s, ship: { ...s.ship, x: home.x, y: home.y, vx: 0, vy: 0 } };
   s = must(content, s, { type: 'Jump', gate: home.id });
@@ -29,7 +29,7 @@ function atLane(fuel: number): GameState {
 
 describe('the Cinder system', () => {
   it('is open on the Reach map with three sectors, joined to Anchor by a lane that costs fuel both ways', () => {
-    expect(selectReachMap(content, createNewGame(content)).systems.filter((x) => x.open).map((x) => x.name)).toEqual(['Anchor', 'Cinder']);
+    expect(selectReachMap(content, openWorld(createNewGame(content))).systems.filter((x) => x.open).map((x) => x.name)).toEqual(['Anchor', 'Cinder']);
     expect(content.systems.get('system.cinder')!.sectors.map((x) => content.sectors.get(x.sector)!.name)).toEqual(['Foundry Exchange', 'Ember Ring', 'Slag Fields']);
     const back = content.sectors.get(FOUNDRY)!.gates.find((g) => g.id === lane.to.gate)!;
     expect([lane.fuel, back.fuel]).toEqual([1, 1]);

@@ -8,7 +8,7 @@ import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { rocksIn, SECTOR_REFRESH_TICKS } from '../../src/domain/world.ts';
 import { SCANNER_RANGE } from '../../src/domain/world-step.ts';
 import { courseWaypoint, gateRoute, isVisited, selectReachMap, selectSectorMap, selectSystemMap } from '../../src/application/navigation.ts';
-import { assertInvariants, cmd, flyTo, must, steps } from './helpers.ts';
+import { assertInvariants, cmd, flyTo, must, steps, openWorld } from './helpers.ts';
 
 const content = bundledContent();
 const DOCK = 'sector.anchor.dock-nine';
@@ -24,7 +24,7 @@ function atGate(s: GameState, gateId: string): GameState {
 }
 
 function inShale(): GameState {
-  let s = must(content, createNewGame(content), { type: 'SkipTutorial' });
+  let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
   s = atGate(s, 'gate.dock-nine.shale');
   return must(content, s, { type: 'Jump', gate: 'gate.dock-nine.shale' });
 }
@@ -60,13 +60,13 @@ describe('the Anchor system', () => {
 
 describe('jumping between sectors', () => {
   it('needs the ship inside the gate ring, undocked', () => {
-    const s = must(content, createNewGame(content), { type: 'SkipTutorial' });
+    const s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
     expect(applyCommand(content, s, cmd({ type: 'Jump', gate: 'gate.dock-nine.shale' }))).toMatchObject({ ok: false, code: 'out-of-range' });
     expect(applyCommand(content, s, cmd({ type: 'Jump', gate: 'gate.shale.anchor' }))).toMatchObject({ ok: false, code: 'unknown-gate' });
   });
 
   it('arrives just inside the far gate, keeps cargo, credits and fit, and parks the old sector', () => {
-    let s = must(content, createNewGame(content), { type: 'SkipTutorial' });
+    let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
     s = { ...s, cargo: { 'resource.ferrite-ore': 12 }, asteroids: s.asteroids.map((a, i) => (i === 0 ? { ...a, remaining: 5 } : a)) };
     s = atGate(s, 'gate.dock-nine.shale');
     const events: GameEvent[] = [];
@@ -106,7 +106,7 @@ describe('jumping between sectors', () => {
   });
 
   it('a pirate does not follow through a gate; mining, firing and targets stop', () => {
-    let s = must(content, createNewGame(content), { type: 'SkipTutorial' });
+    let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
     s = atGate(s, 'gate.dock-nine.shale');
     s = { ...s, encounter: { ...s.encounter, nextSpawnTick: s.tick + 1 } };
     s = steps(content, s, HOLD, 2);
@@ -154,7 +154,7 @@ describe('exploration', () => {
   });
 
   it('Hollow-17 itself is solid', () => {
-    let s = must(content, createNewGame(content), { type: 'SkipTutorial' });
+    let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
     s = atGate(s, 'gate.dock-nine.hollow');
     s = must(content, s, { type: 'Jump', gate: 'gate.dock-nine.hollow' });
     const hab = content.sectors.get(HOLLOW)!.landmarks.find((l) => l.id === 'landmark.hollow-17')!;
@@ -166,7 +166,7 @@ describe('exploration', () => {
 describe('the colony keeps working while you are away', () => {
   it("drones mine the home sector's rocks while the player is in another sector", () => {
     const site = content.sectors.get(DOCK)!.claimSites[0]!;
-    let s = flyTo(content, must(content, createNewGame(content), { type: 'SkipTutorial' }), site.x, site.y, site.manageRadius - 25);
+    let s = flyTo(content, must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' }), site.x, site.y, site.manageRadius - 25);
     s = { ...s, credits: 10_000 };
     s = must(content, s, { type: 'Claim', site: site.id });
     s = { ...s, colony: { ...s.colony!, storage: { 'resource.ferrite-plates': 6 } } };
@@ -234,7 +234,7 @@ describe('navigation', () => {
   it('routes through gates, and a course points at the next gate until the target sector', () => {
     expect(gateRoute(content, SHALE, HOLLOW)).toEqual(['gate.shale.anchor', 'gate.dock-nine.hollow']);
     expect(gateRoute(content, DOCK, DOCK)).toEqual([]);
-    const s = must(content, createNewGame(content), { type: 'SkipTutorial' });
+    const s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
     const hollowStart = content.sectors.get(HOLLOW)!.start;
     const wp = courseWaypoint(content, s, { sector: HOLLOW, x: hollowStart.x, y: hollowStart.y, label: 'Hollow-17' })!;
     const g = gate(DOCK, 'gate.dock-nine.hollow');
@@ -244,7 +244,7 @@ describe('navigation', () => {
   });
 
   it('maps show only what has been charted', () => {
-    const s = must(content, createNewGame(content), { type: 'SkipTutorial' });
+    const s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
     expect(isVisited(content, s, DOCK)).toBe(true);
     expect(isVisited(content, s, SHALE)).toBe(false);
     const shale = selectSectorMap(content, s, SHALE);

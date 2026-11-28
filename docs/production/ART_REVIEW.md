@@ -119,3 +119,6 @@ All **candidate**, made with the deterministic local generators and recipes; no 
 | `background.cinder.slag-fields` (rust giant, ochre dust) | tiles 256–512 | candidate | — |
 | `background.cinder.foundry` (small red sun, brass ringed giant) | tiles 256–512 | candidate | — |
 | Heat vents | procedural (palette colours, no sprite) | candidate | rim, pulsing ring, hot core and embers drawn each frame |
+| Mara Venn's tug (contact) | reuses `hull.ragline.sifter` | candidate | an independent salvager flying a scavenger-tradition hull; owner may want a bespoke tug later |
+| Survey skiff Tallow (wreck) | reuses `hull.vela.pipit` | candidate | — |
+| Mission waypoints | procedural (palette colours, no sprite) | candidate | a 3×7 beacon with a blinking lamp and a ring; chevron at the screen edge; a flag glyph on the chart |

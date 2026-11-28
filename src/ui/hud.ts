@@ -7,6 +7,7 @@ export interface HudCallbacks {
   readonly onSecondary: () => void;
   readonly onMenu: () => void;
   readonly onScan: () => void;
+  readonly onComms: () => void;
   readonly onNextHull: () => void;
 }
 
@@ -27,6 +28,7 @@ export class Hud {
   private readonly action = el<HTMLButtonElement>('btn-action');
   private readonly secondary = el<HTMLButtonElement>('btn-action2');
   private readonly scan = el<HTMLButtonElement>('btn-scan');
+  private readonly comms = el<HTMLButtonElement>('btn-comms');
   private readonly toast = el('toast');
   private readonly hud = el('hud');
   private toastTimer = 0;
@@ -46,6 +48,7 @@ export class Hud {
     this.secondary.addEventListener('click', () => callbacks.onSecondary());
     el('btn-pause').addEventListener('click', () => callbacks.onMenu());
     this.scan.addEventListener('click', () => callbacks.onScan());
+    this.comms.addEventListener('click', () => callbacks.onComms());
     const hull = el('btn-hull');
     hull.hidden = !reviewMode;
     hull.addEventListener('click', () => callbacks.onNextHull());
@@ -79,10 +82,17 @@ export class Hud {
     this.brake.classList.toggle('active', braking);
 
     const action = target?.action;
-    const key = JSON.stringify([view.shipName, view.credits, view.hull, view.shield, view.cargoUsed, view.cargoCapacity, view.objective, target?.id, target?.detail, target?.distance, action, target?.secondary, view.scan]);
+    const key = JSON.stringify([view.shipName, view.credits, view.hull, view.shield, view.cargoUsed, view.cargoCapacity, view.objective, target?.id, target?.detail, target?.distance, action, target?.secondary, view.scan, view.comms]);
     if (key === this.cache) return;
     this.cache = key;
 
+    // Comms: a lit button while transmissions wait (the incoming chirp is the sound; the button is the visible cue).
+    this.comms.hidden = view.comms === null;
+    if (view.comms) {
+      this.comms.textContent = view.comms.count > 1 ? `Comms ${view.comms.count}` : 'Comms';
+      this.comms.setAttribute('aria-label', `Incoming transmission from ${view.comms.from}${view.comms.count > 1 ? `, ${view.comms.count} waiting` : ''}`);
+      this.comms.title = view.comms.from;
+    }
     this.scan.textContent = view.scan.label;
     this.scan.disabled = !view.scan.ready;
     this.scan.setAttribute('aria-label', view.scan.ready ? 'Active scan pulse' : `Scanner recharging: ${view.scan.label}`);

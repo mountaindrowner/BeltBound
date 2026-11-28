@@ -1,6 +1,7 @@
 import type { Content, SectorDef } from '../domain/content-types.ts';
 import type { GameState } from '../domain/state.ts';
-import { gateRoute, rocksIn, sectorOfSite } from '../domain/world.ts';
+import { gateRoute, rocksIn, sectorOfSite, visibleContacts } from '../domain/world.ts';
+import { objectiveStatus } from '../domain/missions.ts';
 
 export { gateRoute };
 
@@ -41,7 +42,7 @@ export function courseWaypoint(content: Content, state: GameState, course: Cours
   return { x, y, label, distance: Math.round(Math.hypot(state.ship.x - x, state.ship.y - y)), viaGate };
 }
 
-export type PlaceKind = 'station' | 'colony' | 'claim' | 'gate' | 'wreck' | 'ruin' | 'contact' | 'field' | 'signal' | 'hazard';
+export type PlaceKind = 'station' | 'colony' | 'claim' | 'gate' | 'wreck' | 'ruin' | 'contact' | 'field' | 'signal' | 'hazard' | 'mission';
 
 export interface Place {
   readonly id: string;
@@ -75,14 +76,14 @@ export function selectSectorMap(content: Content, state: GameState, sectorId = s
   for (const s of sector.stations) places.push({ id: s.id, kind: 'station', name: s.name, note: 'Trade, workshop, hangar, repairs', x: s.x, y: s.y, radius: s.collisionRadius });
   for (const c of sector.claimSites) {
     const mine = colonyHere && state.colony!.site === c.id;
-    places.push({ id: c.id, kind: mine ? 'colony' : 'claim', name: mine ? c.claimedName : c.name, note: mine ? `Your colony · ${state.colony!.buildings.length} buildings, ${state.colony!.drones.length} drones` : state.colony ? 'Claimed by nobody' : 'Unclaimed: your transponder can claim it', x: c.x, y: c.y, radius: c.collisionRadius });
+    places.push({ id: c.id, kind: mine ? 'colony' : 'claim', name: mine ? c.claimedName : c.name, note: mine ? `Your colony · ${state.colony!.buildings.length} buildings, ${state.colony!.drones.length} drones` : state.colony ? 'Claimed by nobody' : c.requires && !state.flags[c.requires.flag] ? 'Unclaimed: needs a claim deed' : 'Unclaimed: your deed can claim it', x: c.x, y: c.y, radius: c.collisionRadius });
   }
   for (const g of sector.gates) {
     const dest = content.sectors.get(g.to.sector)!;
     const lane = g.fuel > 0 ? ` in ${content.systems.get(dest.system)!.name} · ${g.fuel} fuel cell` : '';
     places.push({ id: g.id, kind: 'gate', name: g.name, note: `To ${dest.name}${lane}${isVisited(content, state, dest.id) ? '' : ' (uncharted)'}`, x: g.x, y: g.y, radius: 24 });
   }
-  for (const c of sector.contacts) places.push({ id: c.id, kind: 'contact', name: c.name, note: state.flags[`dialogue.done.${c.dialogue}`] ? 'Met' : 'Signalling', x: c.x, y: c.y, radius: c.collisionRadius });
+  for (const c of visibleContacts(sector, state)) places.push({ id: c.id, kind: 'contact', name: c.name, note: state.flags[`dialogue.done.${c.dialogue}`] ? 'Met' : 'Signalling', x: c.x, y: c.y, radius: c.collisionRadius });
   if (visited) for (const f of sector.field.clusters) places.push({ id: f.id, kind: 'field', name: f.name, note: `Rich field: ${[...new Set(f.resources.map((r) => content.resources.get(r.resource)!.name.toLowerCase()))].join(', ')}`, x: f.x, y: f.y, radius: f.radius });
   if (visited) for (const hz of sector.hazards) places.push({ id: hz.id, kind: 'hazard', name: hz.name, note: `Burns ${hz.damagePerSecond} shield or hull a second inside`, x: hz.x, y: hz.y, radius: hz.radius });
   let uncharted = 0;
@@ -96,6 +97,8 @@ export function selectSectorMap(content: Content, state: GameState, sectorId = s
     const stripped = state.flags[`salvaged.${l.id}`] === true;
     places.push({ id: l.id, kind: l.kind, name: l.name, note: stripped ? 'Stripped' : l.salvage ? 'Salvage aboard' : l.description, x: l.x, y: l.y, radius: Math.max(14, l.collisionRadius) });
   }
+  // The pinned job's places (waypoints, the wreck to salvage, the rock to work), listed first so they are easy to find.
+  missionMarkers(content, state, sectorId).forEach((m, i) => places.unshift({ id: `mission-marker.${i}`, kind: 'mission', name: m.label, note: `${content.missions.get(state.missions.pinned!)!.title} (pinned job)`, x: m.x, y: m.y, radius: 10 }));
   const rocks = visited ? rocksIn(content, state, sectorId).map((a) => ({ x: a.x, y: a.y, r: a.radius, resource: a.resource, empty: a.remaining <= 0 })) : [];
   const here = sectorId === state.sectorId;
   const enemy = here && state.encounter.enemy ? { x: state.encounter.enemy.x, y: state.encounter.enemy.y } : null;
@@ -153,4 +156,32 @@ export function selectReachMap(content: Content, state: GameState): ReachMapView
     systems: [...content.systems.values()].map((s) => ({ id: s.id, name: s.name, star: s.star, x: s.map.x, y: s.map.y, chapter: s.chapter, here: s.id === current, open: s.sectors.length > 0, zones: s.zones, description: s.description })),
     links: content.systemLinks,
   };
+}
+
+export interface MissionMarker {
+  readonly x: number;
+  readonly y: number;
+  readonly label: string;
+  /** Waypoints are flown through; a site is a thing to act on. */
+  readonly kind: 'waypoint' | 'site';
+}
+
+/** Where the pinned mission wants the ship in this sector: unfinished waypoints, the landmark to salvage, the rock to work. */
+export function missionMarkers(content: Content, state: GameState, sectorId = state.sectorId): MissionMarker[] {
+  const id = state.missions.pinned;
+  if (id === null || !state.missions.active[id]) return [];
+  const def = content.missions.get(id)!;
+  const progress = state.missions.active[id]!;
+  const sector = content.sectors.get(sectorId)!;
+  const out: MissionMarker[] = [];
+  for (const o of def.stages[progress.stage]!.objectives) {
+    if (objectiveStatus(content, state, progress, o).done) continue;
+    if (o.kind === 'reach' && o.sector === sectorId) out.push({ x: o.x, y: o.y, label: o.text, kind: 'waypoint' });
+    if (o.kind === 'salvage') {
+      const l = sector.landmarks.find((x) => x.id === o.landmark);
+      if (l) out.push({ x: l.x, y: l.y, label: o.text, kind: 'site' });
+    }
+    if ((o.kind === 'claim' || o.kind === 'build' || o.kind === 'produce') && sector.claimSites[0]) out.push({ x: sector.claimSites[0].x, y: sector.claimSites[0].y, label: o.text, kind: 'site' });
+  }
+  return out;
 }

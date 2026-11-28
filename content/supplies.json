@@ -1,0 +1,10 @@
+{
+  "supplies": [
+    {
+      "id": "supply.repair-kit",
+      "name": "Repair kit",
+      "description": "Patch plates and sealant for the field. Restores 60 hull points; use it from the menu while flying.",
+      "repairHull": 60
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import type { Game } from '../application/game.ts';
-import { selectCodex, selectColony, selectContracts, selectDialogue, selectHangar, selectStandings, selectTrade, selectWorkshop, type ContractView, type FleetShipView } from '../application/selectors.ts';
+import { selectCodex, selectColony, selectContracts, selectDialogue, selectHangar, selectJournal, selectStandings, selectSupplies, selectTrade, selectWorkshop, type ContractView, type FleetShipView } from '../application/selectors.ts';
 import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
 import { courseWaypoint, selectReachMap, selectSectorMap, selectSystemMap, type Course } from '../application/navigation.ts';
 import { el, h } from './dom.ts';
@@ -37,7 +37,7 @@ const maker = (id: string): string => id.split('-').map((w) => w.charAt(0).toUpp
 
 type MapTab = 'sector' | 'system' | 'reach';
 type StationTab = 'trade' | 'workshop' | 'hangar' | 'contracts';
-type Open = { kind: 'map'; tab: MapTab; sector: string; selected: string | null } | { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: StationTab } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean; standing?: boolean; codex?: boolean; sound?: boolean };
+type Open = { kind: 'map'; tab: MapTab; sector: string; selected: string | null } | { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: StationTab } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean; standing?: boolean; codex?: boolean; sound?: boolean; journal?: boolean };
 
 /**
  * Modal DOM panels. Every button dispatches a real command through the Game
@@ -149,7 +149,7 @@ export class Panels {
     document.body.dataset['panel'] = this.open.kind;
     if (this.open.kind === 'station') this.root.append(this.station(this.open.tab));
     else if (this.open.kind === 'dialogue') this.root.append(this.dialogue());
-    else if (this.open.kind === 'menu') this.root.append(this.open.standing ? this.standingSheet() : this.open.codex ? this.codexSheet() : this.open.sound ? this.soundSheet() : this.menuSheet(this.open.confirmNew));
+    else if (this.open.kind === 'menu') this.root.append(this.open.journal ? this.journalSheet() : this.open.standing ? this.standingSheet() : this.open.codex ? this.codexSheet() : this.open.sound ? this.soundSheet() : this.menuSheet(this.open.confirmNew));
     else if (this.open.kind === 'colony') this.root.append(this.colony());
     else if (this.open.kind === 'map') this.root.append(this.map(this.open));
     const body = this.root.querySelector('.body');
@@ -690,7 +690,15 @@ export class Panels {
     const view = selectDialogue(game.content, game.state)!;
     const choices = h('div', { class: 'choices' });
     for (const choice of view.choices) {
-      choices.append(h('button', { type: 'button', 'data-choice': choice.id, click: () => this.run(game.dispatch({ type: 'ResolveChoice', dialogue: view.dialogue, node: view.node, choice: choice.id })) }, choice.text));
+      // A choice that needs something first stays visible, disabled, with the reason under it (masterplan §06.2: no silent rejection).
+      choices.append(
+        h(
+          'button',
+          { type: 'button', 'data-choice': choice.id, disabled: choice.locked !== null, click: () => this.run(game.dispatch({ type: 'ResolveChoice', dialogue: view.dialogue, node: view.node, choice: choice.id })) },
+          choice.text,
+          choice.locked ? h('span', { class: 'sub warn locked-reason' }, choice.locked) : null,
+        ),
+      );
     }
     return h(
       'section',
@@ -706,6 +714,7 @@ export class Panels {
     const body = h('div', { class: 'body' });
     body.append(
       h('button', { type: 'button', id: 'btn-resume', class: 'primary', click: () => this.back() }, 'Resume'),
+      h('button', { type: 'button', id: 'btn-journal', click: () => { this.open = { kind: 'menu', confirmNew: false, journal: true }; this.render(); } }, `Journal${Object.keys(game.state.missions.active).length > 0 ? ` (${Object.keys(game.state.missions.active).length})` : ''}`),
       h('button', { type: 'button', 'aria-pressed': String(menu.isMirrored()), click: () => { menu.toggleMirror(); this.render(); } }, `Controls: stick on the ${menu.isMirrored() ? 'right' : 'left'}`),
       h('button', { type: 'button', id: 'btn-skip-tutorial', disabled: tutorialDone, click: () => { this.run(game.dispatch({ type: 'SkipTutorial' })); this.openMenu(); } }, tutorialDone ? 'Tutorial finished' : 'Skip tutorial'),
     );
@@ -714,6 +723,9 @@ export class Panels {
     } else {
       body.append(h('button', { type: 'button', id: 'btn-new-game', click: () => { this.open = { kind: 'menu', confirmNew: true }; this.render(); } }, 'New game…'));
     }
+    for (const supply of selectSupplies(game.content, game.state)) {
+      body.append(h('button', { type: 'button', id: `btn-use-${supply.id.split('.').pop()}`, disabled: supply.reason !== null, title: supply.reason ?? '', click: () => { this.run(game.dispatch({ type: 'UseSupply', supply: supply.id })); this.render(); } }, `Use ${supply.name.toLowerCase()} (${supply.count} left)${supply.reason ? ` · ${supply.reason}` : ` · +${supply.repair} hull`}`));
+    }
     body.append(h('button', { type: 'button', id: 'btn-text-size', click: () => { menu.nextTextSize(); this.render(); } }, `Text size: ${menu.textSize()}`));
     body.append(h('button', { type: 'button', id: 'btn-motion', 'aria-pressed': String(menu.reducedMotion()), click: () => { menu.toggleReducedMotion(); this.render(); } }, menu.reducedMotion() ? 'Reduce motion: on (no shake or flashes)' : 'Reduce motion: off'));
     body.append(h('button', { type: 'button', id: 'btn-sound', click: () => { this.open = { kind: 'menu', confirmNew: false, sound: true }; this.render(); } }, menu.sound().muted ? 'Sound: muted' : 'Sound'));
@@ -721,6 +733,42 @@ export class Panels {
     body.append(h('button', { type: 'button', id: 'btn-standing', click: () => { this.open = { kind: 'menu', confirmNew: false, standing: true }; this.render(); } }, 'Standing with factions'));
     body.append(h('p', { class: 'note', id: 'save-status' }, menu.saveStatus()));
     return h('section', { class: 'sheet', 'aria-label': 'Menu' }, h('header', {}, h('h2', {}, 'Paused')), body);
+  }
+
+  /** The journal (masterplan §06.1): pin the next objective; what each job pays; what is done. */
+  private journalSheet(): HTMLElement {
+    const { game } = this;
+    const view = selectJournal(game.content, game.state);
+    const body = h('div', { class: 'body' });
+    if (view.comms > 0) body.append(h('p', { class: 'note good' }, `${view.comms} transmission${view.comms === 1 ? '' : 's'} waiting: tap COMMS on the flight screen.`));
+    if (view.active.length === 0) body.append(h('p', { class: 'note' }, 'No jobs in the journal. Station boards always have work.'));
+    for (const m of view.active) {
+      const objectives = h('div', { class: 'offers' });
+      for (const o of m.objectives) {
+        objectives.append(h('div', { class: `row objective${o.done ? ' done' : ''}`, 'data-objective': o.id }, h('span', { class: o.done ? 'good' : 'sub', 'aria-hidden': 'true' }, o.done ? '✓' : o.optional ? '○' : '•'), h('div', { class: 'grow' }, h('div', { class: o.done ? 'sub good' : '' }, o.text, o.done ? h('span', { class: 'sr-only' }, ' (done)') : null), o.optional ? h('div', { class: 'sub' }, 'Optional') : null)));
+      }
+      body.append(
+        h(
+          'div',
+          { class: 'slot', 'data-mission': m.id },
+          h(
+            'div',
+            { class: 'row' },
+            h('div', { class: 'grow' }, h('div', {}, `${m.code} ${m.title}${m.pinned ? ' · pinned' : ''}`), h('div', { class: 'sub' }, `From ${m.giver} · ${m.part}: ${m.stage}`)),
+            h('button', { type: 'button', 'data-pin': m.id, 'aria-pressed': String(m.pinned), click: () => { this.run(game.dispatch({ type: 'PinMission', mission: m.pinned ? null : m.id })); this.render(); } }, m.pinned ? 'Unpin' : 'Pin'),
+          ),
+          h('div', { class: 'row wrap' }, h('div', { class: 'grow sub' }, m.summary)),
+          objectives,
+          h('div', { class: 'row' }, h('div', { class: 'grow sub' }, `Reward: ${m.reward} · about ${m.minutes}`)),
+        ),
+      );
+    }
+    if (view.completed.length > 0) {
+      const done = h('div', { class: 'offers' });
+      for (const c of view.completed) done.append(h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', { class: 'good' }, `${c.code} ${c.title} · done`), h('div', { class: 'sub' }, c.reward))));
+      body.append(h('div', { class: 'role-head' }, 'COMPLETED'), done);
+    }
+    return h('section', { class: 'sheet', 'aria-label': 'Journal' }, h('header', {}, h('h2', {}, 'Journal'), h('button', { type: 'button', id: 'btn-journal-back', click: () => this.openMenu() }, 'Back')), body);
   }
 
   /** Separate sliders for music, effects, ambience and dialogue chirps, and mute (masterplan §11). */

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { BuildingDef, Content, ContractTemplateDef, FactionDef, FleetDef, FluencyRank, LanguageDef, UtteranceDef, DroneDef, EnemyDef, SystemDef, DialogueDef, HullDef, ModuleDef, RecipeDef, ResourceDef, SectorDef } from '../domain/content-types.ts';
+import type { BuildingDef, Content, Effect, MissionDef, SupplyDef, ContractTemplateDef, FactionDef, FleetDef, FluencyRank, LanguageDef, UtteranceDef, DroneDef, EnemyDef, SystemDef, DialogueDef, HullDef, ModuleDef, RecipeDef, ResourceDef, SectorDef } from '../domain/content-types.ts';
 
 /**
  * Parse and cross-check raw content JSON. Used at boot, by tests and by
@@ -7,6 +7,9 @@ import type { BuildingDef, Content, ContractTemplateDef, FactionDef, FleetDef, F
  */
 const id = (prefix: string) => z.string().regex(new RegExp(`^${prefix}\\.[a-z0-9]+([.-][a-z0-9]+)*$`));
 const quantity = z.number().int().min(0).max(1_000_000);
+const flagKey = z.string().regex(/^[a-z0-9.-]+$/);
+/** A content lock: a flag that opens something, and the sentence the player sees until then. */
+const lock = z.strictObject({ flag: flagKey, lockedText: z.string().min(1).max(160) }).nullable().default(null);
 
 const resourceSchema = z.strictObject({ id: id('resource'), name: z.string().min(1), referencePrice: z.number().int().min(1), hardnessPermille: z.number().int().min(100).max(2000), protected: z.boolean(), kind: z.enum(['raw', 'processed']), asteroidSprite: z.string().regex(/^asteroid\.[a-z-]+$/) });
 const slotType = z.enum(['mining', 'weapon', 'utility']);
@@ -44,7 +47,7 @@ const sectorSchema = z.strictObject({
   description: z.string().min(1).max(300),
   resourcesNote: z.string().min(1).max(160),
   threatNote: z.string().min(1).max(160),
-  gates: z.array(z.strictObject({ id: id('gate'), name: z.string().min(1), x: z.number(), y: z.number(), fuel: z.number().int().min(0).max(10).default(0), to: z.strictObject({ sector: id('sector'), gate: id('gate') }) })).default([]),
+  gates: z.array(z.strictObject({ id: id('gate'), name: z.string().min(1), x: z.number(), y: z.number(), fuel: z.number().int().min(0).max(10).default(0), to: z.strictObject({ sector: id('sector'), gate: id('gate') }), requires: lock })).default([]),
   chatter: z.strictObject({ utterance: id('utterance'), teaches: z.strictObject({ language: id('language'), phrase: z.string() }) }).nullable().default(null),
   hazards: z.array(z.strictObject({ id: id('hazard'), name: z.string().min(1).max(40), kind: z.literal('heat'), x: z.number(), y: z.number(), radius: z.number().positive().max(2000), damagePerSecond: z.number().int().min(1).max(200) })).default([]),
   landmarks: z
@@ -104,10 +107,11 @@ const sectorSchema = z.strictObject({
       baseStorage: quantity,
       starterGrants: z.record(id('building'), z.number().int().min(1).max(9)),
       sockets: z.array(z.strictObject({ x: z.number().int(), y: z.number().int() })).min(1).max(24),
+      requires: lock,
     }),
   ).default([]),
   threat: z.strictObject({ enemies: z.array(id('enemy')).min(1), firstDelaySeconds: z.number().int().min(0), intervalSeconds: z.number().int().min(30), safeRadius: z.number().positive(), spawnDistance: z.number().positive() }).nullable().default(null),
-  contacts: z.array(z.strictObject({ id: id('contact'), name: z.string().min(1), sprite: z.string().min(1), x: z.number(), y: z.number(), heading: z.number(), collisionRadius: z.number().positive(), talkRadius: z.number().positive(), dialogue: id('dialogue') })),
+  contacts: z.array(z.strictObject({ id: id('contact'), name: z.string().min(1), sprite: z.string().min(1), x: z.number(), y: z.number(), heading: z.number(), collisionRadius: z.number().positive(), talkRadius: z.number().positive(), dialogue: id('dialogue'), appearsWith: flagKey.nullable().default(null) })),
   fixedAsteroids: z.array(z.strictObject({ kind: z.enum(['small', 'medium', 'large']), x: z.number(), y: z.number(), resource: id('resource'), yield: z.number().int().min(1) })),
   field: z.strictObject({
     count: quantity,
@@ -165,22 +169,63 @@ const recipeSchema = z.strictObject({
   inputs: z.record(id('resource'), z.number().int().min(1)),
   outputs: z.record(id('resource'), z.number().int().min(1)),
 });
+const units = z.number().int().min(1).max(10_000);
 const effectSchema = z.discriminatedUnion('type', [
-  z.strictObject({ type: z.literal('flag'), key: z.string().regex(/^[a-z0-9.-]+$/) }),
+  z.strictObject({ type: z.literal('startMission'), mission: id('mission') }),
+  z.strictObject({ type: z.literal('pin'), mission: id('mission').nullable() }),
+  z.strictObject({ type: z.literal('transmission'), dialogue: id('dialogue') }),
+  z.strictObject({ type: z.literal('takeCargo'), resource: id('resource'), units }),
+  z.strictObject({ type: z.literal('giveStorage'), resource: id('resource'), units }),
+  z.strictObject({ type: z.literal('giveModule'), module: id('module') }),
+  z.strictObject({ type: z.literal('giveSupply'), supply: id('supply'), units: z.number().int().min(1).max(20) }),
+  z.strictObject({ type: z.literal('raid'), delaySeconds: z.number().int().min(0).max(600) }),
+  z.strictObject({ type: z.literal('flag'), key: flagKey }),
   z.strictObject({ type: z.literal('credits'), amount: z.number().int().min(0).max(100_000) }),
   z.strictObject({ type: z.literal('reputation'), faction: id('faction'), amount: z.number().int().min(-100).max(100) }),
   z.strictObject({ type: z.literal('learn'), language: id('language'), phrase: z.string().regex(/^[a-z0-9-]+$/) }),
 ]);
+const requirementSchema = z.discriminatedUnion('type', [z.strictObject({ type: z.literal('cargo'), resource: id('resource'), units }), z.strictObject({ type: z.literal('flag'), key: flagKey, text: z.string().min(1).max(120) })]);
+const objectiveBase = { id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(90), optional: z.boolean().default(false) };
+const objectiveSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ ...objectiveBase, kind: z.literal('flag'), key: flagKey }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('sell'), resource: id('resource').nullable(), units }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('mine'), resource: id('resource').nullable(), units }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('reach'), sector: id('sector'), x: z.number(), y: z.number(), radius: z.number().positive().max(2000) }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('carry'), resource: id('resource'), units }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('claim') }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('build'), building: id('building'), count: z.number().int().min(1).max(24) }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('produce'), resource: id('resource'), units }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('salvage'), landmark: id('landmark') }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('destroy'), count: z.number().int().min(1).max(50) }),
+]);
+const missionSchema = z.strictObject({
+  id: id('mission'),
+  chapter: z.number().int().min(1).max(8),
+  code: z.string().regex(/^\d\.\d$/),
+  title: z.string().min(1).max(40),
+  giver: z.string().min(1).max(40),
+  summary: z.string().min(1).max(320),
+  primary: z.boolean(),
+  start: z.enum(['auto', 'effect']),
+  requires: z.strictObject({ missions: z.array(id('mission')).default([]), flags: z.array(flagKey).default([]) }),
+  minutes: z.tuple([z.number().int().min(1), z.number().int().min(1)]).refine(([a, b]) => a <= b, 'minutes must be [min, max]'),
+  startEffects: z.array(effectSchema).default([]),
+  stages: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(120), objectives: z.array(objectiveSchema).min(1).max(8), effects: z.array(effectSchema).default([]) })).min(1).max(12),
+  rewards: z.array(effectSchema),
+  rewardText: z.string().min(1).max(160),
+});
+const supplySchema = z.strictObject({ id: id('supply'), name: z.string().min(1).max(40), description: z.string().min(1).max(160), repairHull: z.number().int().min(1).max(10_000) });
 const dialogueSchema = z.strictObject({
   id: id('dialogue'),
   start: z.string(),
   repeat: z.string().nullable().default(null),
+  entries: z.array(z.strictObject({ flag: flagKey, node: z.string() })).max(8).default([]),
   nodes: z.record(
     z.string().regex(/^[a-z0-9-]+$/),
     z.strictObject({
       speaker: z.string().min(1),
       text: z.string().min(1).max(600),
-      choices: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(120), next: z.string().nullable(), effects: z.array(effectSchema) })).min(1).max(4),
+      choices: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(120), next: z.string().nullable(), effects: z.array(effectSchema), requires: z.array(requirementSchema).max(4).default([]) })).min(1).max(4),
     }),
   ),
 });
@@ -203,6 +248,8 @@ export interface RawContent {
   readonly languages: unknown;
   readonly systems: unknown;
   readonly tutorial: unknown;
+  readonly missions: unknown;
+  readonly supplies: unknown;
   readonly newGame: unknown;
 }
 
@@ -317,6 +364,8 @@ export function loadContent(raw: RawContent): Content {
   for (const e of enemies.values()) if (!hulls.has(e.captureHull)) errors.push(`${e.id}: capture gives unknown ${e.captureHull}`);
   for (const d of drones.values()) if (d.role === 'miner' && d.miningRateMilli === 0) errors.push(`${d.id}: a mining drone needs a mining rate`);
   const tutorialSteps = tutorialSchema.parse(raw.tutorial).steps;
+  const missions = index<MissionDef>('mission', z.strictObject({ missions: z.array(missionSchema) }).parse(raw.missions).missions, errors);
+  const supplies = index<SupplyDef>('supply', z.strictObject({ supplies: z.array(supplySchema) }).parse(raw.supplies).supplies, errors);
   const newGame = newGameSchema.parse(raw.newGame);
 
   for (const m of modules.values()) if ((m.slotType === 'weapon') !== (m.effects.weapon !== undefined)) errors.push(`${m.id}: weapon modules, and only they, need weapon stats`);
@@ -380,7 +429,8 @@ export function loadContent(raw: RawContent): Content {
     for (const node of Object.values(d.nodes)) for (const c of node.choices) for (const e of c.effects) if (e.type === 'learn' && !phraseKnown(e)) errors.push(`${d.id}: choice "${c.id}" teaches unknown ${e.phrase}`);
     if (!d.nodes[d.start]) errors.push(`${d.id}: start node "${d.start}" missing`);
     if (d.repeat !== null && !d.nodes[d.repeat]) errors.push(`${d.id}: repeat node "${d.repeat}" missing`);
-    const reachable = new Set<string>([d.start, ...(d.repeat ? [d.repeat] : [])]);
+    for (const e of d.entries) if (!d.nodes[e.node]) errors.push(`${d.id}: entry node "${e.node}" missing`);
+    const reachable = new Set<string>([d.start, ...(d.repeat ? [d.repeat] : []), ...d.entries.map((e) => e.node)]);
     const queue = [...reachable];
     let canEnd = false;
     while (queue.length > 0) {
@@ -417,6 +467,72 @@ export function loadContent(raw: RawContent): Content {
   }
   if (tutorialSteps.at(-1)?.id !== 'free') errors.push('tutorial: last step must be "free"');
 
+  // Effects anywhere (dialogue choices, mission stages and rewards) must point at real things.
+  const landmarks = new Set([...sectors.values()].flatMap((x) => x.landmarks.map((l) => l.id)));
+  const checkEffects = (where: string, effects: readonly Effect[]): void => {
+    for (const e of effects) {
+      if (e.type === 'startMission' && !missions.has(e.mission)) errors.push(`${where}: starts unknown ${e.mission}`);
+      if (e.type === 'pin' && e.mission !== null && !missions.has(e.mission)) errors.push(`${where}: pins unknown ${e.mission}`);
+      if (e.type === 'transmission' && !dialogues.has(e.dialogue)) errors.push(`${where}: transmits unknown ${e.dialogue}`);
+      if ((e.type === 'takeCargo' || e.type === 'giveStorage') && !resources.has(e.resource)) errors.push(`${where}: unknown ${e.resource}`);
+      if (e.type === 'giveModule' && !modules.has(e.module)) errors.push(`${where}: gives unknown ${e.module}`);
+      if (e.type === 'giveSupply' && !supplies.has(e.supply)) errors.push(`${where}: gives unknown ${e.supply}`);
+      if (e.type === 'reputation' && !factions.has(e.faction)) errors.push(`${where}: changes unknown ${e.faction}`);
+      if (e.type === 'learn' && !phraseKnown(e)) errors.push(`${where}: teaches unknown ${e.phrase}`);
+    }
+  };
+  for (const d of dialogues.values()) {
+    for (const [nodeId, node] of Object.entries(d.nodes)) {
+      for (const c of node.choices) {
+        checkEffects(`${d.id}/${nodeId}/${c.id}`, c.effects);
+        for (const r of c.requires) if (r.type === 'cargo' && !resources.has(r.resource)) errors.push(`${d.id}/${nodeId}/${c.id}: requires unknown ${r.resource}`);
+        // A delivery must check the goods before taking them.
+        for (const e of c.effects) if (e.type === 'takeCargo' && !c.requires.some((r) => r.type === 'cargo' && r.resource === e.resource && r.units >= e.units)) errors.push(`${d.id}/${nodeId}/${c.id}: takes ${e.resource} without requiring it`);
+      }
+    }
+  }
+  for (const m of missions.values()) {
+    checkEffects(`${m.id} start`, m.startEffects);
+    checkEffects(`${m.id} rewards`, m.rewards);
+    for (const r of m.requires.missions) if (!missions.has(r)) errors.push(`${m.id}: requires unknown ${r}`);
+    const ids = new Set<string>();
+    for (const stage of m.stages) {
+      checkEffects(`${m.id}/${stage.id}`, stage.effects);
+      if (stage.objectives.every((o) => o.optional)) errors.push(`${m.id}/${stage.id}: every objective is optional`);
+      for (const o of stage.objectives) {
+        if (ids.has(o.id)) errors.push(`${m.id}: duplicate objective id ${o.id}`);
+        ids.add(o.id);
+        if ((o.kind === 'sell' || o.kind === 'mine') && o.resource !== null && !resources.has(o.resource)) errors.push(`${m.id}/${o.id}: unknown ${o.resource}`);
+        if ((o.kind === 'carry' || o.kind === 'produce') && !resources.has(o.resource)) errors.push(`${m.id}/${o.id}: unknown ${o.resource}`);
+        if (o.kind === 'build' && !buildings.has(o.building)) errors.push(`${m.id}/${o.id}: unknown ${o.building}`);
+        if (o.kind === 'salvage' && !landmarks.has(o.landmark)) errors.push(`${m.id}/${o.id}: unknown ${o.landmark}`);
+        if (o.kind === 'reach') {
+          const sec = sectors.get(o.sector);
+          if (!sec) errors.push(`${m.id}/${o.id}: unknown ${o.sector}`);
+          else if (Math.abs(o.x) > sec.halfWidth || Math.abs(o.y) > sec.halfHeight) errors.push(`${m.id}/${o.id}: waypoint outside ${o.sector}`);
+        }
+        if (o.kind === 'produce' && ![...recipes.values()].some((r) => (r.outputs[o.resource] ?? 0) > 0)) errors.push(`${m.id}/${o.id}: no recipe makes ${o.resource}`);
+      }
+    }
+  }
+  // Mandatory prerequisites must not loop (masterplan §12.1), and every mission must be startable.
+  const visiting = new Set<string>();
+  const settled = new Set<string>();
+  const cycle = (m: string): boolean => {
+    if (settled.has(m)) return false;
+    if (visiting.has(m)) return true;
+    visiting.add(m);
+    const found = (missions.get(m)?.requires.missions ?? []).some(cycle);
+    visiting.delete(m);
+    settled.add(m);
+    return found;
+  };
+  for (const m of missions.keys()) if (cycle(m)) errors.push(`${m}: mission prerequisites form a cycle`);
+  const startedBy = new Set<string>();
+  for (const d of dialogues.values()) for (const n of Object.values(d.nodes)) for (const c of n.choices) for (const e of c.effects) if (e.type === 'startMission') startedBy.add(e.mission);
+  for (const m of missions.values()) for (const e of [...m.startEffects, ...m.rewards, ...m.stages.flatMap((x) => x.effects)]) if (e.type === 'startMission') startedBy.add(e.mission);
+  for (const m of missions.values()) if (m.start === 'effect' && !startedBy.has(m.id)) errors.push(`${m.id}: nothing ever starts it`);
+
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, newGame };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, missions, supplies, newGame };
 }

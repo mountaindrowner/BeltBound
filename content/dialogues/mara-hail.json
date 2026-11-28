@@ -1,0 +1,36 @@
+{
+  "id": "dialogue.mara.hail",
+  "start": "hail",
+  "nodes": {
+    "hail": {
+      "speaker": "Mara Venn",
+      "text": "Kestrel, this is Mara Venn on the Second Opinion. I'm the tug sitting off the station's south side with the dented nose. Come and see me. I'd rather not talk money on an open channel.",
+      "choices": [
+        {
+          "id": "coming",
+          "text": "On my way.",
+          "next": null,
+          "effects": []
+        },
+        {
+          "id": "who",
+          "text": "Who gave you this frequency?",
+          "next": "who",
+          "effects": []
+        }
+      ]
+    },
+    "who": {
+      "speaker": "Mara Venn",
+      "text": "Dock Nine's traffic board, same as everyone. You're the only new hull in the registry this week. That makes you either lucky or cheap, and I can use either.",
+      "choices": [
+        {
+          "id": "coming",
+          "text": "I'll come over.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    }
+  }
+}

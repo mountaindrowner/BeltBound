@@ -649,3 +649,45 @@ button:focus-visible {
 [hidden] {
   display: none !important;
 }
+
+/* Missions: journal checklist, locked dialogue choices, comms button. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.row.objective {
+  padding: 4px 0;
+  align-items: flex-start;
+}
+.row.objective > span:first-child {
+  width: 1.2em;
+  text-align: center;
+}
+.choices button:disabled {
+  border-style: dashed;
+}
+.locked-reason {
+  display: block;
+  margin-top: 2px;
+}
+#btn-comms {
+  border-color: var(--teal-3);
+  color: var(--teal-3);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion) #btn-comms {
+    animation: comms-blink 1.6s steps(2, jump-none) infinite;
+  }
+}
+@keyframes comms-blink {
+  from {
+    background: var(--navy-1);
+  }
+  to {
+    background: var(--navy-2);
+  }
+}

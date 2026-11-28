@@ -11,7 +11,7 @@ import { nearestRock } from '../../src/domain/drones.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import { applyOffline, OFFLINE_CAP_MS } from '../../src/domain/offline.ts';
 import { cargoUsed, type GameEvent, type GameState } from '../../src/domain/state.ts';
-import { assertInvariants, cmd, flyTo, must, steps } from './helpers.ts';
+import { assertInvariants, cmd, flyTo, must, steps, openWorld } from './helpers.ts';
 
 const content = bundledContent();
 const sector = content.sectors.get('sector.anchor.dock-nine')!;
@@ -27,7 +27,7 @@ const SECOND = 30;
 
 /** A claimed rock with a refinery, power and a drone bay, parked in reach, with money to spend. */
 function base(credits = 10_000): GameState {
-  let s = flyTo(content, createNewGame(content), site.x, site.y, site.manageRadius - 25);
+  let s = flyTo(content, openWorld(createNewGame(content)), site.x, site.y, site.manageRadius - 25);
   s = { ...s, credits };
   s = must(content, s, { type: 'Claim', site: site.id });
   s = must(content, s, { type: 'Build', def: 'building.industry.refinery', socket: 0 });
@@ -46,7 +46,7 @@ function totals(start: GameState, s: GameState): { rocks: number; held: number }
 
 describe('buying drones', () => {
   it('needs a bay with a free cradle, credits and presence', () => {
-    let s = flyTo(content, createNewGame(content), site.x, site.y, site.manageRadius - 25);
+    let s = flyTo(content, openWorld(createNewGame(content)), site.x, site.y, site.manageRadius - 25);
     s = must(content, { ...s, credits: 5000 }, { type: 'Claim', site: site.id });
     expect(applyCommand(content, s, cmd({ type: 'BuyDrone', def: MINER }))).toMatchObject({ ok: false, code: 'no-bay' });
     s = base();

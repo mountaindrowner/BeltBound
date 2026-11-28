@@ -8,7 +8,7 @@ import type { FlightInput } from '../../src/domain/flight.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { assertInvariants, cmd, flyTo, must, steps } from './helpers.ts';
+import { assertInvariants, cmd, flyTo, must, steps, openWorld } from './helpers.ts';
 
 const content = bundledContent();
 const sector = content.sectors.get('sector.anchor.dock-nine')!;
@@ -20,7 +20,10 @@ const SECOND = 30;
 
 /** Out in open space east of the dock, onboarding done, a pirate due next tick. */
 function pirateDue(): GameState {
-  let s = must(content, createNewGame(content), { type: 'SkipTutorial' });
+  let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
+  // Raids keep coming only once there is a claim to raid, so the pilot claims the rock first.
+  const home = content.sectors.get(s.sectorId)!.claimSites[0]!;
+  s = must(content, flyTo(content, s, home.x, home.y, home.manageRadius - 25), { type: 'Claim', site: home.id });
   s = flyTo(content, s, 520, 260, 20);
   return { ...s, encounter: { ...s.encounter, nextSpawnTick: s.tick + 1 } };
 }
@@ -71,7 +74,7 @@ describe('damage model', () => {
 
 describe('pirate encounter', () => {
   it('is scheduled by claiming a rock, and never appears during onboarding or near the dock', () => {
-    let s = flyTo(content, createNewGame(content), site.x, site.y, site.manageRadius - 25);
+    let s = flyTo(content, openWorld(createNewGame(content)), site.x, site.y, site.manageRadius - 25);
     expect(s.encounter.nextSpawnTick).toBeNull();
     s = must(content, s, { type: 'Claim', site: site.id });
     expect(s.encounter.nextSpawnTick).toBe(s.tick + 240 * SECOND);
@@ -195,7 +198,7 @@ describe('defeat and recovery', () => {
   });
 
   it('HUD shows hull and shield in whole points', () => {
-    const hud = selectHud(content, { ...createNewGame(content), combat: { hull: 39_500, shield: 0, lastHitTick: 0, firing: false } });
+    const hud = selectHud(content, { ...openWorld(createNewGame(content)), combat: { hull: 39_500, shield: 0, lastHitTick: 0, firing: false } });
     expect(hud).toMatchObject({ hull: 40, hullMax: 130, shield: 0, shieldMax: 60 });
   });
 });

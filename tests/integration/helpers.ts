@@ -84,3 +84,12 @@ export function totalOre(content: Content, state: GameState, initial: GameState)
   void content;
   return inRocks + cargoUsed(state.cargo) + stockGain;
 }
+
+/**
+ * A pilot past chapter 1's story gates: holds the claim deed and may use the Cinder lane.
+ * System tests use it so they exercise claims and lanes without replaying the campaign;
+ * the campaign itself is tested in missions.test.ts.
+ */
+export function openWorld(state: GameState): GameState {
+  return { ...state, flags: { ...state.flags, 'deed.first-claim': true, 'unlock.cinder': true } };
+}

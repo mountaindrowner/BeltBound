@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import type { Game as GameController } from '../application/game.ts';
 import { selectTarget } from '../application/selectors.ts';
+import { missionMarkers } from '../application/navigation.ts';
+import { visibleContacts } from '../domain/world.ts';
 import { FixedStepAccumulator } from '../domain/clock.ts';
 import { machineStatus, powerReport } from '../domain/colony.ts';
 import { LINK_TICKS } from '../domain/boarding.ts';
@@ -70,6 +72,7 @@ export class FlightScene extends Phaser.Scene {
   private exhausts: { sprite: Phaser.GameObjects.Image; ax: number; ay: number }[] = [];
   private exhaustFrames: readonly string[] = [];
   private readonly rocks = new Map<string, Phaser.GameObjects.Image>();
+  private readonly contactSprites = new Map<string, Phaser.GameObjects.Image>();
   private overlay!: Phaser.GameObjects.Graphics;
   private fragments: Fragment[] = [];
   private pendingFragments: { x: number; y: number }[] = [];
@@ -122,6 +125,7 @@ export class FlightScene extends Phaser.Scene {
 
   /** The scene is rebuilt on every jump; drop references to the old sector's objects. */
   private resetSectorObjects(): void {
+    this.contactSprites.clear();
     this.layers = [];
     this.rocks.clear();
     this.colonySprites = [];
@@ -172,7 +176,8 @@ export class FlightScene extends Phaser.Scene {
     border.strokeRect(-sector.halfWidth, -sector.halfHeight, sector.halfWidth * 2, sector.halfHeight * 2);
 
     for (const s of sector.stations) this.placeSprite(s.sprite, s.x, s.y, 0);
-    for (const c of sector.contacts) this.placeSprite(c.sprite, c.x, c.y, c.heading);
+    // Every contact gets a sprite; ones who arrive with a mission stay hidden until they do.
+    for (const c of sector.contacts) this.contactSprites.set(c.id, this.placeSprite(c.sprite, c.x, c.y, c.heading).setVisible(false));
     for (const site of sector.claimSites) this.add.image(site.x, site.y, 'sprites', site.sprite);
     for (const g of sector.gates) this.placeSprite('station.union.jump-gate', g.x, g.y, 0);
     for (const l of sector.landmarks) {
@@ -205,10 +210,10 @@ export class FlightScene extends Phaser.Scene {
     }
   }
 
-  private placeSprite(id: string, x: number, y: number, heading: number): void {
+  private placeSprite(id: string, x: number, y: number, heading: number): Phaser.GameObjects.Image {
     const meta = this.deps.registry.sprites[id];
     if (!meta) throw new Error(`asset registry has no ${id}`);
-    this.add.image(x, y, 'sprites', id).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]).setRotation(quantizeHeading(heading));
+    return this.add.image(x, y, 'sprites', id).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]).setRotation(quantizeHeading(heading));
   }
 
   /** Create/remove rock sprites to match the domain; mined-out rocks disappear. */
@@ -515,7 +520,9 @@ export class FlightScene extends Phaser.Scene {
 
     // Signal ring on contacts the player has not finished talking to.
     const sector = sectorOf(game.content, state);
-    for (const c of sector.contacts) {
+    const present = visibleContacts(sector, state);
+    for (const [id, img] of this.contactSprites) img.setVisible(present.some((c) => c.id === id));
+    for (const c of present) {
       if (state.flags[`dialogue.done.${c.dialogue}`]) continue;
       const phase = (this.frameCount % 90) / 90;
       g.lineStyle(1, 0xe2ad58, 1 - phase);
@@ -720,7 +727,22 @@ export class FlightScene extends Phaser.Scene {
       g.lineStyle(1, 0xc2f1da, 0.9).strokeCircle(Math.round(wp.x), Math.round(wp.y), Math.round(pulse));
       mark(wp.x, wp.y, 'chevron', 0xc2f1da);
     }
-    for (const c of sector.contacts) if (c.id !== state.target && !state.flags[`dialogue.done.${c.dialogue}`]) mark(c.x, c.y, 'diamond', 0xe2ad58);
+    for (const c of present) if (c.id !== state.target && !state.flags[`dialogue.done.${c.dialogue}`]) mark(c.x, c.y, 'diamond', 0xe2ad58);
+    // The pinned mission: calibration buoys and survey points as small blinking beacons, sites as a slow ring; chevrons at the edge.
+    for (const m of missionMarkers(game.content, state)) {
+      const mx = Math.round(m.x);
+      const my = Math.round(m.y);
+      if (m.kind === 'waypoint') {
+        const lit = this.frameCount % 60 < 40;
+        g.fillStyle(0x253651, 1).fillRect(mx - 1, my - 1, 3, 7);
+        g.fillStyle(lit ? 0xffe1a0 : 0xe2ad58, 1).fillRect(mx - 1, my - 4, 3, 3);
+        g.lineStyle(1, 0xe2ad58, lit ? 0.9 : 0.5).strokeCircle(mx, my, 12);
+      } else {
+        const phase = (this.frameCount % 120) / 120;
+        g.lineStyle(1, 0xffe1a0, 0.8 - phase * 0.6).strokeCircle(mx, my, Math.round(34 + phase * 16));
+      }
+      mark(m.x, m.y, 'chevron', 0xffe1a0);
+    }
     if (state.encounter.enemy && state.encounter.enemy.id !== state.target) mark(state.encounter.enemy.x, state.encounter.enemy.y, 'triangle', 0xef8269);
     if (target) mark(target.x, target.y, 'triangle', target.hostile ? 0xef8269 : 0xc2f1da);
     // Signals a pulse found but nobody has charted: a standing violet hint at the edge.

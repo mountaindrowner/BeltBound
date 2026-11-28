@@ -74,7 +74,7 @@ function saveSoundSettings(s: SoundSettings): void {
 }
 const AUTOSAVE_TICKS = 30 * 30;
 /** Transactions that must be durable before anything else happens (masterplan §05.4). */
-const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'LaneJumped', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'ShipCaptured', 'ShipSold', 'ContractAccepted', 'ContractDeclined', 'ContractCompleted', 'ContractAbandoned', 'AmendsMade', 'ScanPulsed', 'DeepScanned', 'CaptainHired', 'JobAssigned', 'PhraseLearned', 'PhrasebookBought', 'JobRecalled', 'FleetJobEnded', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed']);
+const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'LaneJumped', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'ShipCaptured', 'ShipSold', 'ContractAccepted', 'ContractDeclined', 'ContractCompleted', 'ContractAbandoned', 'AmendsMade', 'ScanPulsed', 'DeepScanned', 'CaptainHired', 'JobAssigned', 'PhraseLearned', 'PhrasebookBought', 'JobRecalled', 'FleetJobEnded', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed', 'MissionCompleted', 'MissionStageCompleted', 'MissionPinned', 'SupplyUsed']);
 
 function loadMirrorSetting(): boolean {
   try {
@@ -218,8 +218,17 @@ async function boot(): Promise<void> {
     }
     if (!result.ok) hud.showToast(result.detail);
   };
+  const speakerOf = (dialogue: string): string => {
+    const d = content.dialogues.get(dialogue)!;
+    return d.nodes[d.start]!.speaker;
+  };
   const hud = new Hud(
     {
+      onComms: () => {
+        input.cancelAll();
+        const r = game.dispatch({ type: 'OpenComms' });
+        if (!r.ok) hud.showToast(r.detail);
+      },
       onAction: () => doAction(false),
       onSecondary: () => doAction(true),
       onScan: () => {
@@ -334,7 +343,7 @@ async function boot(): Promise<void> {
         if (l) hud.showToast(`Scanner: ${l.name} charted`);
       }
       if (e.type === 'Salvaged') hud.showToast(`Salvaged ${[e.credits > 0 ? `${e.credits} Cr` : '', ...Object.entries(e.cargo).map(([r, n]) => `${n} ${content.resources.get(r)!.name.toLowerCase()}`)].filter(Boolean).join(', ')}`);
-      if (e.type === 'TutorialAdvanced' && e.step === content.tutorialSteps.length - 1 && !game.state.tutorial.skipped) hud.showToast(content.tutorialSteps[e.step]!.text);
+      if (e.type === 'TutorialAdvanced' && e.step === content.tutorialSteps.length - 1 && !game.state.tutorial.skipped && !events.some((x) => x.type === 'MissionCompleted')) hud.showToast(content.tutorialSteps[e.step]!.text);
       if (e.type === 'EnemySpawned') hud.showToast(`${content.enemies.get(e.def)!.name} closing in! Tap ATTACK, or run for Dock Nine.`);
       if (e.type === 'EnemyDestroyed') hud.showToast(`Pirate destroyed. Union bounty +${e.bounty} Cr`);
       if (e.type === 'EnemyLeft') hud.showToast(e.reason === 'fled' ? 'The pirate limped away.' : 'The pirate broke off.');
@@ -389,6 +398,22 @@ async function boot(): Promise<void> {
       if (e.type === 'ShipSwitched') hud.showToast(`Now flying your ${game.state.shipName}.`);
       if (e.type === 'Repaired') hud.showToast(`Repaired ${e.hull} hull for ${e.credits} Cr`);
       if (e.type === 'DroneSold') hud.showToast(`Cargo drone sold ${e.units} ${content.resources.get(e.resource)!.name.toLowerCase()} for ${e.credits} Cr`);
+      if (e.type === 'SupplyUsed') hud.showToast(`${content.supplies.get(e.supply)!.name} used: +${e.hull} hull`);
+      if (e.type === 'ModuleGiven') hud.showToast(`${content.modules.get(e.module)!.name} added to your spare modules: fit it at a workshop.`, 4000);
+    }
+    // Mission news last, one message per batch, most important first: a completion, then a call, then an objective.
+    const missionDone = events.find((e) => e.type === 'MissionCompleted');
+    const call = events.find((e) => e.type === 'TransmissionQueued');
+    const objective = [...events].reverse().find((e) => e.type === 'ObjectiveCompleted');
+    if (missionDone && missionDone.type === 'MissionCompleted') {
+      const def = content.missions.get(missionDone.mission)!;
+      hud.showToast(`Mission complete: ${def.title}. ${def.rewardText}.`, 4500);
+      if (call && call.type === 'TransmissionQueued') window.setTimeout(() => hud.showToast(`Incoming transmission: ${speakerOf(call.dialogue)}. Tap COMMS.`, 3500), 4600);
+    } else if (call && call.type === 'TransmissionQueued') {
+      hud.showToast(`Incoming transmission: ${speakerOf(call.dialogue)}. Tap COMMS.`, 3500);
+    } else if (objective && objective.type === 'ObjectiveCompleted') {
+      const o = content.missions.get(objective.mission)!.stages.flatMap((x) => x.objectives).find((x) => x.id === objective.objective);
+      if (o) hud.showToast(`Done: ${o.text}`);
     }
     if (panelChange) {
       input.cancelAll();

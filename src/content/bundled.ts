@@ -8,6 +8,13 @@ import systems from '../../content/systems.json' with { type: 'json' };
 import drones from '../../content/drones.json' with { type: 'json' };
 import recipes from '../../content/recipes.json' with { type: 'json' };
 import brrk from '../../content/dialogues/brrk-first-contact.json' with { type: 'json' };
+import ivoHollow from '../../content/dialogues/ivo-hollow-17.json' with { type: 'json' };
+import ivoRegistered from '../../content/dialogues/ivo-registered.json' with { type: 'json' };
+import maraHail from '../../content/dialogues/mara-hail.json' with { type: 'json' };
+import maraJob from '../../content/dialogues/mara-empty-rock.json' with { type: 'json' };
+import pipNext from '../../content/dialogues/pip-next-steps.json' with { type: 'json' };
+import missions from '../../content/missions.json' with { type: 'json' };
+import supplies from '../../content/supplies.json' with { type: 'json' };
 import hulls from '../../content/hulls.json' with { type: 'json' };
 import modules from '../../content/modules.json' with { type: 'json' };
 import newGame from '../../content/new-game.json' with { type: 'json' };
@@ -20,6 +27,6 @@ import { loadContent } from './load.ts';
 /** The content shipped inside the app bundle, validated on first use. */
 let cached: Content | null = null;
 export function bundledContent(): Content {
-  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk], buildings, recipes, drones, enemies, contracts, factions, fleet, languages, systems, tutorial, newGame });
+  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk, pipNext, maraHail, maraJob, ivoHollow, ivoRegistered], buildings, recipes, drones, enemies, contracts, factions, fleet, languages, systems, tutorial, missions, supplies, newGame });
   return cached;
 }

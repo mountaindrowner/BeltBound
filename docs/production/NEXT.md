@@ -16,7 +16,17 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 4. **Native spike (M0-08):** app identifier, device floor, macOS/Xcode host, Android tooling.
 5. **Repository governance:** licence, CODEOWNERS, branch protection, and whether to open a pull request so CI runs (it has never run).
 
-## M3 — core sandbox systems (started)
+## M4 — chapters 1–4 (started)
+
+Done: M4-01 the mission engine and chapter 1 (Broken Contract, The Empty Rock, Hollow-17), journal, comms, waypoints.
+
+| ID | Task | Acceptance |
+|---|---|---|
+| M4-02 | Chapter 2, Let the Machines Work (2.1 drones, 2.2 The Ember Run in Cinder with the stranded-miner choice, 2.3 Second Seat) | three missions in data, every route completable, tests through commands |
+| M4-03 | Chapter 1 follow-ups: starter docking pad (needs docking at a colony), the first three mastery nodes (needs a mastery system), a skip/replay for story transmissions | masterplan rewards complete |
+| M4-04 | Drift (third system) and chapter 3 | Freeport Compact, trade spreads, the capture tutorial 3.2 |
+
+## M3 — core sandbox systems (done in engineering)
 
 Done: Anchor as a three-sector system with gates, persistence, discovery, salvage, minimap and full map with courses; M3-03 boarding and capture with a ship broker; M3-04 contracts at Dock Nine (delivery, bounty, survey); M3-06 faction standing with price, work and raid consequences; M3-02 active scanner pulse and deep scan; M3-05 fleet orders (captains, remote mining and hauling); M3-07 Cinder, the second system (lane, fuel cells, Foundry Exchange, heat vents); the language prototype (Clicktrade, codex, favour clauses).
 

@@ -26,7 +26,11 @@ describe('save migrations', () => {
     expect(s.combat).toEqual({ hull: 130_000, shield: 60_000, lastHitTick: 0, firing: false });
     expect(s.encounter).toEqual({ enemy: null, nextSpawnTick: null, defeated: 0, nextEnemy: 1 });
     expect(s.flags['brrk.helped-paid']).toBe(true);
-    expect(content.tutorialSteps[s.tutorial.step]!.id).toBe('claim');
+    // The old tutorial's claim step is now chapter 1's job: onboarding is over, the opening mission is in the journal,
+    // and the claim and the Cinder lane stay open as they were before the campaign.
+    expect(content.tutorialSteps[s.tutorial.step]!.id).toBe('free');
+    expect(Object.keys(s.missions.active)).toEqual(['mission.ch1.broken-contract']);
+    expect(s.flags['deed.first-claim'] && s.flags['unlock.cinder']).toBe(true);
     // Offline production is anchored to when the old save was written.
     expect(s.wallClockMs).toBe(1795000000000);
     const played = steps(content, must(content, s, { type: 'SelectTarget', target: site.id }), { thrust: { x: 0, y: 0 }, brake: true }, 30);

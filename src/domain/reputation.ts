@@ -1,3 +1,4 @@
+import { SIM_HZ } from './clock.ts';
 import type { Content, SectorDef, StationDef } from './content-types.ts';
 import type { GameEvent, GameState } from './state.ts';
 
@@ -71,6 +72,12 @@ export function boardBonus(state: GameState, station: StationDef): number {
  * Patrol pressure ("ambushes"): raiders come a quarter sooner when the player
  * is hostile with any faction that raids this sector.
  */
+/** When the next raid comes after one ends: raiders keep coming only once there is a claim to raid (a mission can call a single one earlier). */
+export function nextRaidTick(content: Content, state: GameState, sector: SectorDef): number | null {
+  if (!sector.threat || state.colony === null) return null;
+  return state.tick + raidIntervalTicks(content, state, sector, sector.threat.intervalSeconds * SIM_HZ);
+}
+
 export function raidIntervalTicks(content: Content, state: GameState, sector: SectorDef, baseTicks: number): number {
   const threat = sector.threat;
   if (!threat) return baseTicks;

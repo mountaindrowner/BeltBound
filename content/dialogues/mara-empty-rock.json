@@ -1,0 +1,213 @@
+{
+  "id": "dialogue.mara.empty-rock",
+  "start": "brief",
+  "repeat": "check",
+  "entries": [
+    {
+      "flag": "mara.delivered",
+      "node": "after"
+    }
+  ],
+  "nodes": {
+    "brief": {
+      "speaker": "Mara Venn",
+      "text": "So you're what's left of the Calloway contract. Don't take it hard; half the Reach is somebody's cancelled plan. Here's the job. The survey skiff Tallow went quiet three days ago out past the south-west drift. Her transponder holds a claim filing nobody has collected. Bring me that, and 15 silicate for my hull patches, and you'll be paid better than credits.",
+      "choices": [
+        {
+          "id": "catch",
+          "text": "What's the catch?",
+          "next": "catch",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "mara.met"
+            }
+          ]
+        },
+        {
+          "id": "better",
+          "text": "Better than credits?",
+          "next": "better",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "mara.met"
+            }
+          ]
+        },
+        {
+          "id": "deal",
+          "text": "Deal.",
+          "next": null,
+          "effects": [
+            {
+              "type": "flag",
+              "key": "mara.met"
+            }
+          ]
+        }
+      ]
+    },
+    "catch": {
+      "speaker": "Mara Venn",
+      "text": "Red Wake scouts have been sniffing round that drift. Your autocannon will handle a scout if you keep moving, and nobody is paying you to be brave: if it goes wrong, run for the station's guns. Silicate's the pale rock. Plenty of it on the way.",
+      "choices": [
+        {
+          "id": "ok",
+          "text": "Understood.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "better": {
+      "speaker": "Mara Venn",
+      "text": "Credits, and something you can stand on. Bring me the transponder and you'll see. I don't do speeches, Kestrel; I do salvage.",
+      "choices": [
+        {
+          "id": "ok",
+          "text": "Fine. Silicate and a transponder.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "check": {
+      "speaker": "Mara Venn",
+      "text": "The Tallow's transponder and 15 silicate. Have you got them?",
+      "choices": [
+        {
+          "id": "here",
+          "text": "Here: the transponder and your silicate.",
+          "next": "handover",
+          "effects": [],
+          "requires": [
+            {
+              "type": "flag",
+              "key": "salvaged.landmark.tallow",
+              "text": "Salvage the Tallow's transponder first"
+            },
+            {
+              "type": "cargo",
+              "resource": "resource.silicate",
+              "units": 15
+            }
+          ]
+        },
+        {
+          "id": "where",
+          "text": "Where was the Tallow again?",
+          "next": "where",
+          "effects": []
+        },
+        {
+          "id": "later",
+          "text": "Still working on it.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "handover": {
+      "speaker": "Mara Venn",
+      "text": "Good silicate, too. And the transponder... That's a claim filing in the Hollow-17 survey crew's name, and that crew isn't coming back for it. Under Union rules a recovered filing goes to whoever recovers it. Congratulations: you own a rock.",
+      "choices": [
+        {
+          "id": "take",
+          "text": "Hand them over.",
+          "next": "lasers",
+          "effects": [
+            {
+              "type": "takeCargo",
+              "resource": "resource.silicate",
+              "units": 15
+            },
+            {
+              "type": "flag",
+              "key": "mara.handed-over"
+            }
+          ],
+          "requires": [
+            {
+              "type": "cargo",
+              "resource": "resource.silicate",
+              "units": 15
+            }
+          ]
+        }
+      ]
+    },
+    "lasers": {
+      "speaker": "Mara Venn",
+      "text": "One more thing. I have two lasers I'm not using and a hold I'd like back. Pick one.",
+      "choices": [
+        {
+          "id": "mining",
+          "text": "The mining laser.",
+          "next": "bye",
+          "effects": [
+            {
+              "type": "giveModule",
+              "module": "module.mining.laser-mk2"
+            },
+            {
+              "type": "flag",
+              "key": "mara.delivered"
+            }
+          ]
+        },
+        {
+          "id": "pulse",
+          "text": "The pulse laser.",
+          "next": "bye",
+          "effects": [
+            {
+              "type": "giveModule",
+              "module": "module.weapon.pulse-laser-mk1"
+            },
+            {
+              "type": "flag",
+              "key": "mara.delivered"
+            }
+          ]
+        }
+      ]
+    },
+    "bye": {
+      "speaker": "Mara Venn",
+      "text": "It's in your spare storage; fit it at the workshop. Ivo Serrat at the Union office registers claims; he'll call you. And Kestrel: don't let the rock make you sentimental. Rocks don't love you back.",
+      "choices": [
+        {
+          "id": "noted",
+          "text": "Noted.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "where": {
+      "speaker": "Mara Venn",
+      "text": "South-west, past the drift, about a thousand out from the station. It's marked on your map; PIP put a pin in it.",
+      "choices": [
+        {
+          "id": "thanks",
+          "text": "Thanks.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "after": {
+      "speaker": "Mara Venn",
+      "text": "Rock treating you well? Ivo's the one to talk to about it now. Me, I'm watching the Wake's traffic. Something's got them excited.",
+      "choices": [
+        {
+          "id": "fine",
+          "text": "It's fine. Fly safe, Mara.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    }
+  }
+}

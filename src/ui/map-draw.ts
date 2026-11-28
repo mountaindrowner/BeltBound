@@ -99,6 +99,12 @@ function placeIcon(ctx: CanvasRenderingContext2D, p: Place, x: number, y: number
       break;
     case 'field':
       break;
+    case 'mission':
+      // The pinned job: a small gold flag on a pole.
+      ctx.fillStyle = C.ochre;
+      ctx.fillRect(x, y - s - 1, 1, s * 2 + 1);
+      ctx.fillRect(x + 1, y - s - 1, s + 1, Math.max(2, s));
+      break;
   }
 }
 
@@ -168,7 +174,7 @@ export function drawSector(canvas: HTMLCanvasElement, view: SectorMapView, opts:
     ctx.font = '10px ui-monospace, Menlo, Consolas, monospace';
     ctx.textBaseline = 'middle';
     for (const p of view.places) {
-      if (p.kind === 'field' || p.kind === 'gate' || p.kind === 'station' || p.kind === 'colony' || p.kind === 'claim' || p.id === opts.selected) {
+      if (p.kind === 'field' || p.kind === 'gate' || p.kind === 'station' || p.kind === 'colony' || p.kind === 'claim' || p.kind === 'mission' || p.id === opts.selected) {
         ctx.fillStyle = p.kind === 'field' ? C.dim : C.text;
         const label = p.name;
         const lx = Math.min(w - ctx.measureText(label).width - 2, Math.max(2, tx(p.x) + 8));

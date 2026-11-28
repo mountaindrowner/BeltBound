@@ -1,59 +1,1618 @@
 {
-  "note": "Prototype synthesis by the build (masterplan §11: Claude implements cues and deterministic synth prototyping). Original, no samples. Candidate until a listening review; the final score comes from an owner-approved source.",
+  "note": "Prototype synthesis by the build (masterplan \u00a711: Claude implements cues and deterministic synth prototyping). Original, no samples. Candidate until a listening review; the final score comes from an owner-approved source.",
   "license": "original prototype synthesis, BELTBORN project",
-  "groups": { "music": 0.3, "effects": 0.8, "ambience": 0.6, "dialogue": 0.8 },
+  "groups": {
+    "music": 0.3,
+    "effects": 0.8,
+    "ambience": 0.6,
+    "dialogue": 0.8
+  },
   "cues": [
-    { "id": "ui.select", "group": "effects", "ui": true, "gain": 0.22, "layers": [{ "kind": "tone", "wave": "triangle", "from": 880, "to": 990, "attack": 0.003, "hold": 0.02, "release": 0.05, "gain": 1 }] },
-    { "id": "ui.back", "group": "effects", "ui": true, "gain": 0.2, "layers": [{ "kind": "tone", "wave": "triangle", "from": 700, "to": 520, "attack": 0.003, "hold": 0.02, "release": 0.06, "gain": 1 }] },
-    { "id": "ui.confirm", "group": "effects", "ui": true, "gain": 0.26, "layers": [{ "kind": "tone", "wave": "square", "from": 660, "to": 660, "attack": 0.002, "hold": 0.03, "release": 0.04, "gain": 0.5, "filter": { "type": "lowpass", "from": 2400, "to": 2400, "q": 0.7 } }, { "kind": "tone", "wave": "square", "from": 990, "to": 990, "start": 0.05, "attack": 0.002, "hold": 0.04, "release": 0.08, "gain": 0.5, "filter": { "type": "lowpass", "from": 2400, "to": 2400, "q": 0.7 } }] },
-    { "id": "ui.invalid", "group": "effects", "ui": true, "gain": 0.24, "layers": [{ "kind": "tone", "wave": "square", "from": 220, "to": 180, "attack": 0.002, "hold": 0.07, "release": 0.05, "gain": 0.6, "filter": { "type": "lowpass", "from": 900, "to": 600, "q": 1 } }, { "kind": "tone", "wave": "square", "from": 196, "to": 160, "start": 0.09, "attack": 0.002, "hold": 0.07, "release": 0.06, "gain": 0.6, "filter": { "type": "lowpass", "from": 900, "to": 600, "q": 1 } }] },
-    { "id": "ui.reward", "group": "effects", "ui": true, "gain": 0.3, "layers": [{ "kind": "tone", "wave": "triangle", "from": 784, "to": 784, "attack": 0.003, "hold": 0.05, "release": 0.1, "gain": 0.6 }, { "kind": "tone", "wave": "triangle", "from": 988, "to": 988, "start": 0.06, "attack": 0.003, "hold": 0.05, "release": 0.12, "gain": 0.6 }, { "kind": "tone", "wave": "triangle", "from": 1175, "to": 1175, "start": 0.12, "attack": 0.003, "hold": 0.06, "release": 0.2, "gain": 0.7 }] },
-    { "id": "ui.snap", "group": "effects", "ui": true, "gain": 0.34, "layers": [{ "kind": "noise", "color": "white", "attack": 0.001, "hold": 0.008, "release": 0.03, "gain": 0.8, "filter": { "type": "bandpass", "from": 3200, "to": 2600, "q": 3 } }, { "kind": "tone", "wave": "square", "from": 180, "to": 120, "start": 0.012, "attack": 0.002, "hold": 0.02, "release": 0.06, "gain": 0.5, "filter": { "type": "lowpass", "from": 1200, "to": 500, "q": 1 } }] },
-
-    { "id": "ship.dock", "group": "effects", "gain": 0.6, "layers": [{ "kind": "noise", "color": "brown", "attack": 0.002, "hold": 0.05, "release": 0.25, "gain": 0.9, "filter": { "type": "lowpass", "from": 900, "to": 200, "q": 1.2 } }, { "kind": "tone", "wave": "sine", "from": 110, "to": 55, "attack": 0.002, "hold": 0.06, "release": 0.3, "gain": 0.8 }, { "kind": "noise", "color": "white", "start": 0.18, "attack": 0.001, "hold": 0.01, "release": 0.06, "gain": 0.4, "filter": { "type": "bandpass", "from": 2500, "to": 2000, "q": 4 } }] },
-    { "id": "ship.undock", "group": "effects", "gain": 0.5, "layers": [{ "kind": "noise", "color": "white", "attack": 0.02, "hold": 0.15, "release": 0.4, "gain": 0.7, "filter": { "type": "bandpass", "from": 600, "to": 2400, "q": 1 } }, { "kind": "tone", "wave": "sine", "from": 70, "to": 110, "attack": 0.02, "hold": 0.15, "release": 0.3, "gain": 0.6 }] },
-    { "id": "ship.jump", "group": "effects", "gain": 0.6, "layers": [{ "kind": "tone", "wave": "sawtooth", "from": 80, "to": 640, "attack": 0.05, "hold": 0.35, "release": 0.3, "gain": 0.5, "filter": { "type": "lowpass", "from": 400, "to": 4000, "q": 4 } }, { "kind": "noise", "color": "white", "start": 0.35, "attack": 0.01, "hold": 0.1, "release": 0.6, "gain": 0.6, "filter": { "type": "highpass", "from": 3000, "to": 400, "q": 0.8 } }] },
-    { "id": "ship.lane", "group": "effects", "gain": 0.6, "layers": [{ "kind": "tone", "wave": "sawtooth", "from": 55, "to": 440, "attack": 0.3, "hold": 1.4, "release": 0.8, "gain": 0.45, "filter": { "type": "lowpass", "from": 300, "to": 2600, "q": 6 }, "vibrato": { "rate": 5, "depth": 0.02 } }, { "kind": "noise", "color": "brown", "attack": 0.4, "hold": 1.2, "release": 0.9, "gain": 0.5, "filter": { "type": "bandpass", "from": 200, "to": 1600, "q": 2 } }] },
-    { "id": "ship.towed", "group": "effects", "gain": 0.5, "layers": [{ "kind": "tone", "wave": "sawtooth", "from": 300, "to": 60, "attack": 0.01, "hold": 0.4, "release": 0.6, "gain": 0.5, "filter": { "type": "lowpass", "from": 2000, "to": 200, "q": 2 } }] },
-
-    { "id": "mining.pickup", "group": "effects", "gain": 0.26, "layers": [{ "kind": "tone", "wave": "triangle", "from": 1400, "to": 1800, "attack": 0.002, "hold": 0.015, "release": 0.04, "gain": 1 }] },
-    { "id": "mining.full", "group": "effects", "gain": 0.4, "layers": [{ "kind": "tone", "wave": "square", "from": 330, "to": 330, "attack": 0.002, "hold": 0.08, "release": 0.05, "gain": 0.5, "filter": { "type": "lowpass", "from": 1500, "to": 1500, "q": 1 } }, { "kind": "tone", "wave": "square", "from": 330, "to": 330, "start": 0.16, "attack": 0.002, "hold": 0.08, "release": 0.1, "gain": 0.5, "filter": { "type": "lowpass", "from": 1500, "to": 1500, "q": 1 } }] },
-
-    { "id": "combat.autocannon", "group": "effects", "gain": 0.62, "layers": [{ "kind": "noise", "color": "white", "attack": 0.001, "hold": 0.01, "release": 0.05, "gain": 0.9, "filter": { "type": "bandpass", "from": 1800, "to": 700, "q": 1.5 } }, { "kind": "tone", "wave": "square", "from": 150, "to": 60, "attack": 0.001, "hold": 0.01, "release": 0.05, "gain": 0.6, "filter": { "type": "lowpass", "from": 800, "to": 300, "q": 1 } }] },
-    { "id": "combat.pulse-laser", "group": "effects", "gain": 0.36, "layers": [{ "kind": "tone", "wave": "square", "from": 1800, "to": 300, "attack": 0.002, "hold": 0.03, "release": 0.08, "gain": 0.6, "filter": { "type": "lowpass", "from": 5000, "to": 1200, "q": 2 } }] },
-    { "id": "combat.ion", "group": "effects", "gain": 0.36, "layers": [{ "kind": "tone", "wave": "sine", "from": 520, "to": 900, "attack": 0.005, "hold": 0.08, "release": 0.1, "gain": 0.7, "vibrato": { "rate": 38, "depth": 0.12 } }, { "kind": "noise", "color": "white", "attack": 0.002, "hold": 0.05, "release": 0.06, "gain": 0.25, "filter": { "type": "highpass", "from": 5000, "to": 5000, "q": 0.7 } }] },
-    { "id": "combat.enemy-fire", "group": "effects", "gain": 0.42, "layers": [{ "kind": "tone", "wave": "sawtooth", "from": 900, "to": 220, "attack": 0.002, "hold": 0.02, "release": 0.07, "gain": 0.6, "filter": { "type": "lowpass", "from": 3000, "to": 800, "q": 2 } }] },
-    { "id": "combat.shield-hit", "group": "effects", "gain": 0.34, "layers": [{ "kind": "tone", "wave": "sine", "from": 1200, "to": 600, "attack": 0.002, "hold": 0.03, "release": 0.15, "gain": 0.6, "vibrato": { "rate": 22, "depth": 0.05 } }, { "kind": "noise", "color": "white", "attack": 0.001, "hold": 0.02, "release": 0.1, "gain": 0.3, "filter": { "type": "bandpass", "from": 4000, "to": 2500, "q": 3 } }] },
-    { "id": "combat.hull-hit", "group": "effects", "gain": 0.45, "layers": [{ "kind": "noise", "color": "brown", "attack": 0.001, "hold": 0.03, "release": 0.18, "gain": 1, "filter": { "type": "lowpass", "from": 1200, "to": 250, "q": 1.5 } }, { "kind": "tone", "wave": "square", "from": 90, "to": 50, "attack": 0.001, "hold": 0.03, "release": 0.15, "gain": 0.5, "filter": { "type": "lowpass", "from": 500, "to": 200, "q": 1 } }] },
-    { "id": "combat.alarm", "group": "effects", "gain": 0.38, "layers": [{ "kind": "tone", "wave": "square", "from": 660, "to": 880, "attack": 0.005, "hold": 0.12, "release": 0.03, "gain": 0.5, "filter": { "type": "lowpass", "from": 2500, "to": 2500, "q": 1 } }, { "kind": "tone", "wave": "square", "from": 660, "to": 880, "start": 0.22, "attack": 0.005, "hold": 0.12, "release": 0.05, "gain": 0.5, "filter": { "type": "lowpass", "from": 2500, "to": 2500, "q": 1 } }] },
-    { "id": "combat.disabled", "group": "effects", "gain": 0.4, "layers": [{ "kind": "tone", "wave": "sawtooth", "from": 1200, "to": 80, "attack": 0.005, "hold": 0.3, "release": 0.4, "gain": 0.5, "filter": { "type": "lowpass", "from": 4000, "to": 300, "q": 5 }, "vibrato": { "rate": 30, "depth": 0.08 } }] },
-    { "id": "combat.explosion", "group": "effects", "gain": 0.7, "layers": [{ "kind": "noise", "color": "brown", "attack": 0.003, "hold": 0.12, "release": 0.9, "gain": 1, "filter": { "type": "lowpass", "from": 2400, "to": 120, "q": 0.9 } }, { "kind": "tone", "wave": "sine", "from": 90, "to": 30, "attack": 0.003, "hold": 0.1, "release": 0.6, "gain": 0.8 }, { "kind": "noise", "color": "white", "start": 0.05, "attack": 0.002, "hold": 0.04, "release": 0.3, "gain": 0.35, "filter": { "type": "highpass", "from": 3000, "to": 1500, "q": 0.7 } }] },
-    { "id": "combat.boarding", "group": "effects", "gain": 0.5, "layers": [{ "kind": "noise", "color": "brown", "attack": 0.002, "hold": 0.04, "release": 0.15, "gain": 0.9, "filter": { "type": "lowpass", "from": 1500, "to": 300, "q": 2 } }, { "kind": "clicks", "count": 3, "interval": 0.09, "freq": 2600, "start": 0.12, "gain": 0.6 }] },
-    { "id": "combat.captured", "group": "effects", "gain": 0.4, "layers": [{ "kind": "tone", "wave": "square", "from": 523, "to": 523, "attack": 0.003, "hold": 0.08, "release": 0.05, "gain": 0.4, "filter": { "type": "lowpass", "from": 3000, "to": 3000, "q": 0.7 } }, { "kind": "tone", "wave": "square", "from": 659, "to": 659, "start": 0.1, "attack": 0.003, "hold": 0.08, "release": 0.05, "gain": 0.4, "filter": { "type": "lowpass", "from": 3000, "to": 3000, "q": 0.7 } }, { "kind": "tone", "wave": "square", "from": 784, "to": 784, "start": 0.2, "attack": 0.003, "hold": 0.25, "release": 0.4, "gain": 0.45, "filter": { "type": "lowpass", "from": 3000, "to": 3000, "q": 0.7 } }] },
-
-    { "id": "industry.built", "group": "effects", "gain": 0.4, "layers": [{ "kind": "noise", "color": "brown", "attack": 0.002, "hold": 0.03, "release": 0.12, "gain": 0.8, "filter": { "type": "lowpass", "from": 1200, "to": 300, "q": 1 } }, { "kind": "noise", "color": "brown", "start": 0.14, "attack": 0.002, "hold": 0.03, "release": 0.12, "gain": 0.8, "filter": { "type": "lowpass", "from": 1200, "to": 300, "q": 1 } }, { "kind": "tone", "wave": "triangle", "from": 523, "to": 784, "start": 0.3, "attack": 0.01, "hold": 0.08, "release": 0.2, "gain": 0.5 }] },
-    { "id": "industry.batch", "group": "ambience", "gain": 0.3, "layers": [{ "kind": "noise", "color": "white", "attack": 0.05, "hold": 0.1, "release": 0.3, "gain": 0.5, "filter": { "type": "bandpass", "from": 800, "to": 300, "q": 2 } }, { "kind": "tone", "wave": "triangle", "from": 392, "to": 392, "start": 0.15, "attack": 0.01, "hold": 0.05, "release": 0.2, "gain": 0.4 }] },
-    { "id": "industry.drone", "group": "ambience", "gain": 0.22, "layers": [{ "kind": "tone", "wave": "square", "from": 1600, "to": 2400, "attack": 0.002, "hold": 0.02, "release": 0.03, "gain": 0.4, "filter": { "type": "lowpass", "from": 4000, "to": 4000, "q": 0.7 } }, { "kind": "tone", "wave": "square", "from": 2000, "to": 1500, "start": 0.06, "attack": 0.002, "hold": 0.02, "release": 0.04, "gain": 0.4, "filter": { "type": "lowpass", "from": 4000, "to": 4000, "q": 0.7 } }] },
-    { "id": "industry.claim", "group": "effects", "gain": 0.45, "layers": [{ "kind": "tone", "wave": "sine", "from": 220, "to": 220, "attack": 0.05, "hold": 0.4, "release": 0.6, "gain": 0.5 }, { "kind": "tone", "wave": "triangle", "from": 330, "to": 330, "start": 0.15, "attack": 0.05, "hold": 0.35, "release": 0.6, "gain": 0.4 }, { "kind": "tone", "wave": "triangle", "from": 440, "to": 440, "start": 0.3, "attack": 0.05, "hold": 0.3, "release": 0.7, "gain": 0.35 }] },
-
-    { "id": "explore.scan", "group": "effects", "gain": 0.4, "layers": [{ "kind": "tone", "wave": "sine", "from": 1500, "to": 300, "attack": 0.005, "hold": 0.1, "release": 0.9, "gain": 0.6 }, { "kind": "tone", "wave": "sine", "from": 1500, "to": 300, "start": 0.25, "attack": 0.005, "hold": 0.05, "release": 0.6, "gain": 0.25 }] },
-    { "id": "explore.discovery", "group": "effects", "gain": 0.36, "layers": [{ "kind": "tone", "wave": "triangle", "from": 659, "to": 659, "attack": 0.01, "hold": 0.1, "release": 0.3, "gain": 0.5 }, { "kind": "tone", "wave": "triangle", "from": 988, "to": 988, "start": 0.12, "attack": 0.01, "hold": 0.15, "release": 0.6, "gain": 0.5 }] },
-    { "id": "explore.salvage", "group": "effects", "gain": 0.75, "layers": [{ "kind": "noise", "color": "white", "attack": 0.005, "hold": 0.08, "release": 0.2, "gain": 0.5, "filter": { "type": "bandpass", "from": 1200, "to": 3000, "q": 2 } }, { "kind": "clicks", "count": 4, "interval": 0.06, "freq": 1800, "start": 0.1, "gain": 0.5 }] },
-    { "id": "explore.heat", "group": "effects", "gain": 0.4, "layers": [{ "kind": "noise", "color": "brown", "attack": 0.05, "hold": 0.3, "release": 0.5, "gain": 0.8, "filter": { "type": "bandpass", "from": 300, "to": 900, "q": 1.5 } }, { "kind": "tone", "wave": "square", "from": 440, "to": 415, "start": 0.05, "attack": 0.005, "hold": 0.1, "release": 0.05, "gain": 0.3, "filter": { "type": "lowpass", "from": 2000, "to": 2000, "q": 1 } }] },
-
-    { "id": "alien.klykk", "group": "dialogue", "gain": 0.8, "layers": [{ "kind": "clicks", "count": 2, "interval": 0.07, "freq": 3200, "gain": 0.7 }, { "kind": "clicks", "count": 2, "interval": 0.07, "freq": 2400, "start": 0.22, "gain": 0.7 }, { "kind": "clicks", "count": 3, "interval": 0.05, "freq": 2800, "start": 0.44, "gain": 0.6 }] },
-    { "id": "alien.phrase", "group": "dialogue", "gain": 0.34, "layers": [{ "kind": "clicks", "count": 2, "interval": 0.06, "freq": 3000, "gain": 0.6 }, { "kind": "tone", "wave": "triangle", "from": 880, "to": 1320, "start": 0.15, "attack": 0.01, "hold": 0.1, "release": 0.3, "gain": 0.5 }] },
-    { "id": "faction.better", "group": "effects", "gain": 0.32, "layers": [{ "kind": "tone", "wave": "triangle", "from": 523, "to": 523, "attack": 0.01, "hold": 0.1, "release": 0.15, "gain": 0.5 }, { "kind": "tone", "wave": "triangle", "from": 784, "to": 784, "start": 0.12, "attack": 0.01, "hold": 0.15, "release": 0.3, "gain": 0.5 }] },
-    { "id": "faction.worse", "group": "effects", "gain": 0.34, "layers": [{ "kind": "tone", "wave": "sawtooth", "from": 330, "to": 330, "attack": 0.01, "hold": 0.12, "release": 0.1, "gain": 0.4, "filter": { "type": "lowpass", "from": 1500, "to": 1500, "q": 1 } }, { "kind": "tone", "wave": "sawtooth", "from": 247, "to": 233, "start": 0.15, "attack": 0.01, "hold": 0.2, "release": 0.3, "gain": 0.4, "filter": { "type": "lowpass", "from": 1500, "to": 900, "q": 1 } }] }
+    {
+      "id": "ui.select",
+      "group": "effects",
+      "ui": true,
+      "gain": 0.22,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 880,
+          "to": 990,
+          "attack": 0.003,
+          "hold": 0.02,
+          "release": 0.05,
+          "gain": 1
+        }
+      ]
+    },
+    {
+      "id": "ui.back",
+      "group": "effects",
+      "ui": true,
+      "gain": 0.2,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 700,
+          "to": 520,
+          "attack": 0.003,
+          "hold": 0.02,
+          "release": 0.06,
+          "gain": 1
+        }
+      ]
+    },
+    {
+      "id": "ui.confirm",
+      "group": "effects",
+      "ui": true,
+      "gain": 0.26,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 660,
+          "to": 660,
+          "attack": 0.002,
+          "hold": 0.03,
+          "release": 0.04,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "from": 2400,
+            "to": 2400,
+            "q": 0.7
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 990,
+          "to": 990,
+          "start": 0.05,
+          "attack": 0.002,
+          "hold": 0.04,
+          "release": 0.08,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "from": 2400,
+            "to": 2400,
+            "q": 0.7
+          }
+        }
+      ]
+    },
+    {
+      "id": "ui.invalid",
+      "group": "effects",
+      "ui": true,
+      "gain": 0.24,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 220,
+          "to": 180,
+          "attack": 0.002,
+          "hold": 0.07,
+          "release": 0.05,
+          "gain": 0.6,
+          "filter": {
+            "type": "lowpass",
+            "from": 900,
+            "to": 600,
+            "q": 1
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 196,
+          "to": 160,
+          "start": 0.09,
+          "attack": 0.002,
+          "hold": 0.07,
+          "release": 0.06,
+          "gain": 0.6,
+          "filter": {
+            "type": "lowpass",
+            "from": 900,
+            "to": 600,
+            "q": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ui.reward",
+      "group": "effects",
+      "ui": true,
+      "gain": 0.3,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 784,
+          "to": 784,
+          "attack": 0.003,
+          "hold": 0.05,
+          "release": 0.1,
+          "gain": 0.6
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 988,
+          "to": 988,
+          "start": 0.06,
+          "attack": 0.003,
+          "hold": 0.05,
+          "release": 0.12,
+          "gain": 0.6
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 1175,
+          "to": 1175,
+          "start": 0.12,
+          "attack": 0.003,
+          "hold": 0.06,
+          "release": 0.2,
+          "gain": 0.7
+        }
+      ]
+    },
+    {
+      "id": "ui.snap",
+      "group": "effects",
+      "ui": true,
+      "gain": 0.34,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "attack": 0.001,
+          "hold": 0.008,
+          "release": 0.03,
+          "gain": 0.8,
+          "filter": {
+            "type": "bandpass",
+            "from": 3200,
+            "to": 2600,
+            "q": 3
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 180,
+          "to": 120,
+          "start": 0.012,
+          "attack": 0.002,
+          "hold": 0.02,
+          "release": 0.06,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "from": 1200,
+            "to": 500,
+            "q": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ship.dock",
+      "group": "effects",
+      "gain": 0.6,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "brown",
+          "attack": 0.002,
+          "hold": 0.05,
+          "release": 0.25,
+          "gain": 0.9,
+          "filter": {
+            "type": "lowpass",
+            "from": 900,
+            "to": 200,
+            "q": 1.2
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "from": 110,
+          "to": 55,
+          "attack": 0.002,
+          "hold": 0.06,
+          "release": 0.3,
+          "gain": 0.8
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0.18,
+          "attack": 0.001,
+          "hold": 0.01,
+          "release": 0.06,
+          "gain": 0.4,
+          "filter": {
+            "type": "bandpass",
+            "from": 2500,
+            "to": 2000,
+            "q": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "ship.undock",
+      "group": "effects",
+      "gain": 0.5,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "attack": 0.02,
+          "hold": 0.15,
+          "release": 0.4,
+          "gain": 0.7,
+          "filter": {
+            "type": "bandpass",
+            "from": 600,
+            "to": 2400,
+            "q": 1
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "from": 70,
+          "to": 110,
+          "attack": 0.02,
+          "hold": 0.15,
+          "release": 0.3,
+          "gain": 0.6
+        }
+      ]
+    },
+    {
+      "id": "ship.jump",
+      "group": "effects",
+      "gain": 0.6,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "from": 80,
+          "to": 640,
+          "attack": 0.05,
+          "hold": 0.35,
+          "release": 0.3,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "from": 400,
+            "to": 4000,
+            "q": 4
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0.35,
+          "attack": 0.01,
+          "hold": 0.1,
+          "release": 0.6,
+          "gain": 0.6,
+          "filter": {
+            "type": "highpass",
+            "from": 3000,
+            "to": 400,
+            "q": 0.8
+          }
+        }
+      ]
+    },
+    {
+      "id": "ship.lane",
+      "group": "effects",
+      "gain": 0.6,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "from": 55,
+          "to": 440,
+          "attack": 0.3,
+          "hold": 1.4,
+          "release": 0.8,
+          "gain": 0.45,
+          "filter": {
+            "type": "lowpass",
+            "from": 300,
+            "to": 2600,
+            "q": 6
+          },
+          "vibrato": {
+            "rate": 5,
+            "depth": 0.02
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "brown",
+          "attack": 0.4,
+          "hold": 1.2,
+          "release": 0.9,
+          "gain": 0.5,
+          "filter": {
+            "type": "bandpass",
+            "from": 200,
+            "to": 1600,
+            "q": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ship.towed",
+      "group": "effects",
+      "gain": 0.5,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "from": 300,
+          "to": 60,
+          "attack": 0.01,
+          "hold": 0.4,
+          "release": 0.6,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "from": 2000,
+            "to": 200,
+            "q": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "mining.pickup",
+      "group": "effects",
+      "gain": 0.26,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 1400,
+          "to": 1800,
+          "attack": 0.002,
+          "hold": 0.015,
+          "release": 0.04,
+          "gain": 1
+        }
+      ]
+    },
+    {
+      "id": "mining.full",
+      "group": "effects",
+      "gain": 0.4,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 330,
+          "to": 330,
+          "attack": 0.002,
+          "hold": 0.08,
+          "release": 0.05,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "from": 1500,
+            "to": 1500,
+            "q": 1
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 330,
+          "to": 330,
+          "start": 0.16,
+          "attack": 0.002,
+          "hold": 0.08,
+          "release": 0.1,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "from": 1500,
+            "to": 1500,
+            "q": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "combat.autocannon",
+      "group": "effects",
+      "gain": 0.62,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "attack": 0.001,
+          "hold": 0.01,
+          "release": 0.05,
+          "gain": 0.9,
+          "filter": {
+            "type": "bandpass",
+            "from": 1800,
+            "to": 700,
+            "q": 1.5
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 150,
+          "to": 60,
+          "attack": 0.001,
+          "hold": 0.01,
+          "release": 0.05,
+          "gain": 0.6,
+          "filter": {
+            "type": "lowpass",
+            "from": 800,
+            "to": 300,
+            "q": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "combat.pulse-laser",
+      "group": "effects",
+      "gain": 0.36,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 1800,
+          "to": 300,
+          "attack": 0.002,
+          "hold": 0.03,
+          "release": 0.08,
+          "gain": 0.6,
+          "filter": {
+            "type": "lowpass",
+            "from": 5000,
+            "to": 1200,
+            "q": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "combat.ion",
+      "group": "effects",
+      "gain": 0.36,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "from": 520,
+          "to": 900,
+          "attack": 0.005,
+          "hold": 0.08,
+          "release": 0.1,
+          "gain": 0.7,
+          "vibrato": {
+            "rate": 38,
+            "depth": 0.12
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "attack": 0.002,
+          "hold": 0.05,
+          "release": 0.06,
+          "gain": 0.25,
+          "filter": {
+            "type": "highpass",
+            "from": 5000,
+            "to": 5000,
+            "q": 0.7
+          }
+        }
+      ]
+    },
+    {
+      "id": "combat.enemy-fire",
+      "group": "effects",
+      "gain": 0.42,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "from": 900,
+          "to": 220,
+          "attack": 0.002,
+          "hold": 0.02,
+          "release": 0.07,
+          "gain": 0.6,
+          "filter": {
+            "type": "lowpass",
+            "from": 3000,
+            "to": 800,
+            "q": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "combat.shield-hit",
+      "group": "effects",
+      "gain": 0.34,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "from": 1200,
+          "to": 600,
+          "attack": 0.002,
+          "hold": 0.03,
+          "release": 0.15,
+          "gain": 0.6,
+          "vibrato": {
+            "rate": 22,
+            "depth": 0.05
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "attack": 0.001,
+          "hold": 0.02,
+          "release": 0.1,
+          "gain": 0.3,
+          "filter": {
+            "type": "bandpass",
+            "from": 4000,
+            "to": 2500,
+            "q": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "combat.hull-hit",
+      "group": "effects",
+      "gain": 0.45,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "brown",
+          "attack": 0.001,
+          "hold": 0.03,
+          "release": 0.18,
+          "gain": 1,
+          "filter": {
+            "type": "lowpass",
+            "from": 1200,
+            "to": 250,
+            "q": 1.5
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 90,
+          "to": 50,
+          "attack": 0.001,
+          "hold": 0.03,
+          "release": 0.15,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "from": 500,
+            "to": 200,
+            "q": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "combat.alarm",
+      "group": "effects",
+      "gain": 0.38,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 660,
+          "to": 880,
+          "attack": 0.005,
+          "hold": 0.12,
+          "release": 0.03,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "from": 2500,
+            "to": 2500,
+            "q": 1
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 660,
+          "to": 880,
+          "start": 0.22,
+          "attack": 0.005,
+          "hold": 0.12,
+          "release": 0.05,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "from": 2500,
+            "to": 2500,
+            "q": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "combat.disabled",
+      "group": "effects",
+      "gain": 0.4,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "from": 1200,
+          "to": 80,
+          "attack": 0.005,
+          "hold": 0.3,
+          "release": 0.4,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "from": 4000,
+            "to": 300,
+            "q": 5
+          },
+          "vibrato": {
+            "rate": 30,
+            "depth": 0.08
+          }
+        }
+      ]
+    },
+    {
+      "id": "combat.explosion",
+      "group": "effects",
+      "gain": 0.7,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "brown",
+          "attack": 0.003,
+          "hold": 0.12,
+          "release": 0.9,
+          "gain": 1,
+          "filter": {
+            "type": "lowpass",
+            "from": 2400,
+            "to": 120,
+            "q": 0.9
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "from": 90,
+          "to": 30,
+          "attack": 0.003,
+          "hold": 0.1,
+          "release": 0.6,
+          "gain": 0.8
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0.05,
+          "attack": 0.002,
+          "hold": 0.04,
+          "release": 0.3,
+          "gain": 0.35,
+          "filter": {
+            "type": "highpass",
+            "from": 3000,
+            "to": 1500,
+            "q": 0.7
+          }
+        }
+      ]
+    },
+    {
+      "id": "combat.boarding",
+      "group": "effects",
+      "gain": 0.5,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "brown",
+          "attack": 0.002,
+          "hold": 0.04,
+          "release": 0.15,
+          "gain": 0.9,
+          "filter": {
+            "type": "lowpass",
+            "from": 1500,
+            "to": 300,
+            "q": 2
+          }
+        },
+        {
+          "kind": "clicks",
+          "count": 3,
+          "interval": 0.09,
+          "freq": 2600,
+          "start": 0.12,
+          "gain": 0.6
+        }
+      ]
+    },
+    {
+      "id": "combat.captured",
+      "group": "effects",
+      "gain": 0.4,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 523,
+          "to": 523,
+          "attack": 0.003,
+          "hold": 0.08,
+          "release": 0.05,
+          "gain": 0.4,
+          "filter": {
+            "type": "lowpass",
+            "from": 3000,
+            "to": 3000,
+            "q": 0.7
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 659,
+          "to": 659,
+          "start": 0.1,
+          "attack": 0.003,
+          "hold": 0.08,
+          "release": 0.05,
+          "gain": 0.4,
+          "filter": {
+            "type": "lowpass",
+            "from": 3000,
+            "to": 3000,
+            "q": 0.7
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 784,
+          "to": 784,
+          "start": 0.2,
+          "attack": 0.003,
+          "hold": 0.25,
+          "release": 0.4,
+          "gain": 0.45,
+          "filter": {
+            "type": "lowpass",
+            "from": 3000,
+            "to": 3000,
+            "q": 0.7
+          }
+        }
+      ]
+    },
+    {
+      "id": "industry.built",
+      "group": "effects",
+      "gain": 0.4,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "brown",
+          "attack": 0.002,
+          "hold": 0.03,
+          "release": 0.12,
+          "gain": 0.8,
+          "filter": {
+            "type": "lowpass",
+            "from": 1200,
+            "to": 300,
+            "q": 1
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "brown",
+          "start": 0.14,
+          "attack": 0.002,
+          "hold": 0.03,
+          "release": 0.12,
+          "gain": 0.8,
+          "filter": {
+            "type": "lowpass",
+            "from": 1200,
+            "to": 300,
+            "q": 1
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 523,
+          "to": 784,
+          "start": 0.3,
+          "attack": 0.01,
+          "hold": 0.08,
+          "release": 0.2,
+          "gain": 0.5
+        }
+      ]
+    },
+    {
+      "id": "industry.batch",
+      "group": "ambience",
+      "gain": 0.3,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "attack": 0.05,
+          "hold": 0.1,
+          "release": 0.3,
+          "gain": 0.5,
+          "filter": {
+            "type": "bandpass",
+            "from": 800,
+            "to": 300,
+            "q": 2
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 392,
+          "to": 392,
+          "start": 0.15,
+          "attack": 0.01,
+          "hold": 0.05,
+          "release": 0.2,
+          "gain": 0.4
+        }
+      ]
+    },
+    {
+      "id": "industry.drone",
+      "group": "ambience",
+      "gain": 0.22,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 1600,
+          "to": 2400,
+          "attack": 0.002,
+          "hold": 0.02,
+          "release": 0.03,
+          "gain": 0.4,
+          "filter": {
+            "type": "lowpass",
+            "from": 4000,
+            "to": 4000,
+            "q": 0.7
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 2000,
+          "to": 1500,
+          "start": 0.06,
+          "attack": 0.002,
+          "hold": 0.02,
+          "release": 0.04,
+          "gain": 0.4,
+          "filter": {
+            "type": "lowpass",
+            "from": 4000,
+            "to": 4000,
+            "q": 0.7
+          }
+        }
+      ]
+    },
+    {
+      "id": "industry.claim",
+      "group": "effects",
+      "gain": 0.45,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "from": 220,
+          "to": 220,
+          "attack": 0.05,
+          "hold": 0.4,
+          "release": 0.6,
+          "gain": 0.5
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 330,
+          "to": 330,
+          "start": 0.15,
+          "attack": 0.05,
+          "hold": 0.35,
+          "release": 0.6,
+          "gain": 0.4
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 440,
+          "to": 440,
+          "start": 0.3,
+          "attack": 0.05,
+          "hold": 0.3,
+          "release": 0.7,
+          "gain": 0.35
+        }
+      ]
+    },
+    {
+      "id": "explore.scan",
+      "group": "effects",
+      "gain": 0.4,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "from": 1500,
+          "to": 300,
+          "attack": 0.005,
+          "hold": 0.1,
+          "release": 0.9,
+          "gain": 0.6
+        },
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "from": 1500,
+          "to": 300,
+          "start": 0.25,
+          "attack": 0.005,
+          "hold": 0.05,
+          "release": 0.6,
+          "gain": 0.25
+        }
+      ]
+    },
+    {
+      "id": "explore.discovery",
+      "group": "effects",
+      "gain": 0.36,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 659,
+          "to": 659,
+          "attack": 0.01,
+          "hold": 0.1,
+          "release": 0.3,
+          "gain": 0.5
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 988,
+          "to": 988,
+          "start": 0.12,
+          "attack": 0.01,
+          "hold": 0.15,
+          "release": 0.6,
+          "gain": 0.5
+        }
+      ]
+    },
+    {
+      "id": "explore.salvage",
+      "group": "effects",
+      "gain": 0.75,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "attack": 0.005,
+          "hold": 0.08,
+          "release": 0.2,
+          "gain": 0.5,
+          "filter": {
+            "type": "bandpass",
+            "from": 1200,
+            "to": 3000,
+            "q": 2
+          }
+        },
+        {
+          "kind": "clicks",
+          "count": 4,
+          "interval": 0.06,
+          "freq": 1800,
+          "start": 0.1,
+          "gain": 0.5
+        }
+      ]
+    },
+    {
+      "id": "explore.heat",
+      "group": "effects",
+      "gain": 0.4,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "brown",
+          "attack": 0.05,
+          "hold": 0.3,
+          "release": 0.5,
+          "gain": 0.8,
+          "filter": {
+            "type": "bandpass",
+            "from": 300,
+            "to": 900,
+            "q": 1.5
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 440,
+          "to": 415,
+          "start": 0.05,
+          "attack": 0.005,
+          "hold": 0.1,
+          "release": 0.05,
+          "gain": 0.3,
+          "filter": {
+            "type": "lowpass",
+            "from": 2000,
+            "to": 2000,
+            "q": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "alien.klykk",
+      "group": "dialogue",
+      "gain": 0.8,
+      "layers": [
+        {
+          "kind": "clicks",
+          "count": 2,
+          "interval": 0.07,
+          "freq": 3200,
+          "gain": 0.7
+        },
+        {
+          "kind": "clicks",
+          "count": 2,
+          "interval": 0.07,
+          "freq": 2400,
+          "start": 0.22,
+          "gain": 0.7
+        },
+        {
+          "kind": "clicks",
+          "count": 3,
+          "interval": 0.05,
+          "freq": 2800,
+          "start": 0.44,
+          "gain": 0.6
+        }
+      ]
+    },
+    {
+      "id": "alien.phrase",
+      "group": "dialogue",
+      "gain": 0.34,
+      "layers": [
+        {
+          "kind": "clicks",
+          "count": 2,
+          "interval": 0.06,
+          "freq": 3000,
+          "gain": 0.6
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 880,
+          "to": 1320,
+          "start": 0.15,
+          "attack": 0.01,
+          "hold": 0.1,
+          "release": 0.3,
+          "gain": 0.5
+        }
+      ]
+    },
+    {
+      "id": "faction.better",
+      "group": "effects",
+      "gain": 0.32,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 523,
+          "to": 523,
+          "attack": 0.01,
+          "hold": 0.1,
+          "release": 0.15,
+          "gain": 0.5
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 784,
+          "to": 784,
+          "start": 0.12,
+          "attack": 0.01,
+          "hold": 0.15,
+          "release": 0.3,
+          "gain": 0.5
+        }
+      ]
+    },
+    {
+      "id": "faction.worse",
+      "group": "effects",
+      "gain": 0.34,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "from": 330,
+          "to": 330,
+          "attack": 0.01,
+          "hold": 0.12,
+          "release": 0.1,
+          "gain": 0.4,
+          "filter": {
+            "type": "lowpass",
+            "from": 1500,
+            "to": 1500,
+            "q": 1
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "from": 247,
+          "to": 233,
+          "start": 0.15,
+          "attack": 0.01,
+          "hold": 0.2,
+          "release": 0.3,
+          "gain": 0.4,
+          "filter": {
+            "type": "lowpass",
+            "from": 1500,
+            "to": 900,
+            "q": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "comms.incoming",
+      "group": "effects",
+      "ui": true,
+      "gain": 0.26,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 1320,
+          "to": 1320,
+          "attack": 0.002,
+          "hold": 0.03,
+          "release": 0.03,
+          "gain": 0.45
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 1320,
+          "to": 1320,
+          "start": 0.11,
+          "attack": 0.002,
+          "hold": 0.03,
+          "release": 0.03,
+          "gain": 0.45
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 660,
+          "to": 660,
+          "start": 0.22,
+          "attack": 0.004,
+          "hold": 0.06,
+          "release": 0.1,
+          "gain": 0.5
+        }
+      ]
+    },
+    {
+      "id": "comms.open",
+      "group": "dialogue",
+      "gain": 0.24,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "attack": 0.005,
+          "hold": 0.05,
+          "release": 0.08,
+          "gain": 0.35,
+          "filter": {
+            "type": "bandpass",
+            "from": 2600,
+            "to": 2200,
+            "q": 1.2
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 523,
+          "to": 784,
+          "start": 0.05,
+          "attack": 0.004,
+          "hold": 0.04,
+          "release": 0.1,
+          "gain": 0.5
+        }
+      ]
+    },
+    {
+      "id": "comms.pip",
+      "group": "dialogue",
+      "gain": 0.22,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 1568,
+          "to": 1568,
+          "attack": 0.002,
+          "hold": 0.025,
+          "release": 0.02,
+          "gain": 0.4
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 2093,
+          "to": 2093,
+          "start": 0.06,
+          "attack": 0.002,
+          "hold": 0.025,
+          "release": 0.04,
+          "gain": 0.4
+        }
+      ]
+    },
+    {
+      "id": "mission.objective",
+      "group": "effects",
+      "ui": true,
+      "gain": 0.26,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 659,
+          "to": 659,
+          "attack": 0.003,
+          "hold": 0.04,
+          "release": 0.08,
+          "gain": 0.55
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 880,
+          "to": 880,
+          "start": 0.07,
+          "attack": 0.003,
+          "hold": 0.06,
+          "release": 0.16,
+          "gain": 0.6
+        }
+      ]
+    },
+    {
+      "id": "mission.complete",
+      "group": "effects",
+      "gain": 0.34,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 523,
+          "to": 523,
+          "attack": 0.004,
+          "hold": 0.08,
+          "release": 0.12,
+          "gain": 0.5
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 659,
+          "to": 659,
+          "start": 0.1,
+          "attack": 0.004,
+          "hold": 0.08,
+          "release": 0.12,
+          "gain": 0.5
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 784,
+          "to": 784,
+          "start": 0.2,
+          "attack": 0.004,
+          "hold": 0.08,
+          "release": 0.14,
+          "gain": 0.55
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 1047,
+          "to": 1047,
+          "start": 0.3,
+          "attack": 0.004,
+          "hold": 0.2,
+          "release": 0.5,
+          "gain": 0.65
+        }
+      ]
+    }
   ],
   "loops": [
-    { "id": "loop.engine", "group": "ambience", "gain": 0.22, "layers": [{ "kind": "tone", "wave": "sawtooth", "freq": 55, "gain": 0.5, "filter": { "type": "lowpass", "freq": 260, "q": 1.5 } }, { "kind": "noise", "color": "brown", "gain": 0.6, "filter": { "type": "lowpass", "freq": 400, "q": 0.8 } }] },
-    { "id": "loop.mining.ferrite", "group": "effects", "gain": 0.42, "layers": [{ "kind": "tone", "wave": "sawtooth", "freq": 330, "gain": 0.4, "filter": { "type": "bandpass", "freq": 1100, "q": 4 }, "lfo": { "rate": 14, "depth": 0.5 } }, { "kind": "noise", "color": "white", "gain": 0.3, "filter": { "type": "bandpass", "freq": 2200, "q": 3 } }] },
-    { "id": "loop.mining.silicate", "group": "effects", "gain": 0.2, "layers": [{ "kind": "tone", "wave": "triangle", "freq": 990, "gain": 0.5, "lfo": { "rate": 9, "depth": 0.4 } }, { "kind": "noise", "color": "white", "gain": 0.25, "filter": { "type": "highpass", "freq": 4000, "q": 0.7 } }] },
-    { "id": "loop.mining.ice", "group": "effects", "gain": 0.2, "layers": [{ "kind": "noise", "color": "white", "gain": 0.5, "filter": { "type": "bandpass", "freq": 5200, "q": 6 }, "lfo": { "rate": 6, "depth": 0.6 } }, { "kind": "tone", "wave": "sine", "freq": 1760, "gain": 0.2 }] },
-    { "id": "loop.mining.copper", "group": "effects", "gain": 0.22, "layers": [{ "kind": "tone", "wave": "square", "freq": 220, "gain": 0.4, "filter": { "type": "lowpass", "freq": 900, "q": 6 }, "lfo": { "rate": 18, "depth": 0.5 } }, { "kind": "noise", "color": "brown", "gain": 0.3, "filter": { "type": "bandpass", "freq": 700, "q": 2 } }] },
-    { "id": "loop.vent", "group": "ambience", "gain": 0.35, "layers": [{ "kind": "noise", "color": "brown", "gain": 0.8, "filter": { "type": "lowpass", "freq": 600, "q": 1 }, "lfo": { "rate": 3, "depth": 0.5 } }, { "kind": "noise", "color": "white", "gain": 0.2, "filter": { "type": "bandpass", "freq": 3000, "q": 8 }, "lfo": { "rate": 11, "depth": 0.9 } }] },
-    { "id": "loop.deep-scan", "group": "effects", "gain": 0.16, "layers": [{ "kind": "tone", "wave": "sine", "freq": 1320, "gain": 0.6, "lfo": { "rate": 4, "depth": 0.8 } }] }
+    {
+      "id": "loop.engine",
+      "group": "ambience",
+      "gain": 0.22,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "freq": 55,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "freq": 260,
+            "q": 1.5
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "brown",
+          "gain": 0.6,
+          "filter": {
+            "type": "lowpass",
+            "freq": 400,
+            "q": 0.8
+          }
+        }
+      ]
+    },
+    {
+      "id": "loop.mining.ferrite",
+      "group": "effects",
+      "gain": 0.42,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "freq": 330,
+          "gain": 0.4,
+          "filter": {
+            "type": "bandpass",
+            "freq": 1100,
+            "q": 4
+          },
+          "lfo": {
+            "rate": 14,
+            "depth": 0.5
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "gain": 0.3,
+          "filter": {
+            "type": "bandpass",
+            "freq": 2200,
+            "q": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "loop.mining.silicate",
+      "group": "effects",
+      "gain": 0.2,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "freq": 990,
+          "gain": 0.5,
+          "lfo": {
+            "rate": 9,
+            "depth": 0.4
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "gain": 0.25,
+          "filter": {
+            "type": "highpass",
+            "freq": 4000,
+            "q": 0.7
+          }
+        }
+      ]
+    },
+    {
+      "id": "loop.mining.ice",
+      "group": "effects",
+      "gain": 0.2,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "gain": 0.5,
+          "filter": {
+            "type": "bandpass",
+            "freq": 5200,
+            "q": 6
+          },
+          "lfo": {
+            "rate": 6,
+            "depth": 0.6
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "freq": 1760,
+          "gain": 0.2
+        }
+      ]
+    },
+    {
+      "id": "loop.mining.copper",
+      "group": "effects",
+      "gain": 0.22,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "square",
+          "freq": 220,
+          "gain": 0.4,
+          "filter": {
+            "type": "lowpass",
+            "freq": 900,
+            "q": 6
+          },
+          "lfo": {
+            "rate": 18,
+            "depth": 0.5
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "brown",
+          "gain": 0.3,
+          "filter": {
+            "type": "bandpass",
+            "freq": 700,
+            "q": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "loop.vent",
+      "group": "ambience",
+      "gain": 0.35,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "brown",
+          "gain": 0.8,
+          "filter": {
+            "type": "lowpass",
+            "freq": 600,
+            "q": 1
+          },
+          "lfo": {
+            "rate": 3,
+            "depth": 0.5
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "white",
+          "gain": 0.2,
+          "filter": {
+            "type": "bandpass",
+            "freq": 3000,
+            "q": 8
+          },
+          "lfo": {
+            "rate": 11,
+            "depth": 0.9
+          }
+        }
+      ]
+    },
+    {
+      "id": "loop.deep-scan",
+      "group": "effects",
+      "gain": 0.16,
+      "layers": [
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "freq": 1320,
+          "gain": 0.6,
+          "lfo": {
+            "rate": 4,
+            "depth": 0.8
+          }
+        }
+      ]
+    }
   ],
   "music": [
     {
@@ -62,12 +1621,61 @@
       "system": "system.anchor",
       "tempo": 84,
       "root": 50,
-      "scale": [0, 2, 4, 7, 9],
-      "progression": [0, 3, 4, 2],
+      "scale": [
+        0,
+        2,
+        4,
+        7,
+        9
+      ],
+      "progression": [
+        0,
+        3,
+        4,
+        2
+      ],
       "pad": "triangle",
-      "arp": [0, 2, 4, 2, 1, 3, 4, 3, 0, 2, 4, 5, 4, 2, 1, 2],
-      "bass": [0, -1, -1, -1, 0, -1, -1, -1, 2, -1, -1, -1, 0, -1, 4, -1],
-      "drums": { "kick": "x.......x.....x.", "snare": "....x.......x...", "hat": "..x...x...x...xx" },
+      "arp": [
+        0,
+        2,
+        4,
+        2,
+        1,
+        3,
+        4,
+        3,
+        0,
+        2,
+        4,
+        5,
+        4,
+        2,
+        1,
+        2
+      ],
+      "bass": [
+        0,
+        -1,
+        -1,
+        -1,
+        0,
+        -1,
+        -1,
+        -1,
+        2,
+        -1,
+        -1,
+        -1,
+        0,
+        -1,
+        4,
+        -1
+      ],
+      "drums": {
+        "kick": "x.......x.....x.",
+        "snare": "....x.......x...",
+        "hat": "..x...x...x...xx"
+      },
       "clicks": null
     },
     {
@@ -76,12 +1684,63 @@
       "system": "system.cinder",
       "tempo": 96,
       "root": 45,
-      "scale": [0, 1, 3, 5, 7, 8, 10],
-      "progression": [0, 5, 3, 4],
+      "scale": [
+        0,
+        1,
+        3,
+        5,
+        7,
+        8,
+        10
+      ],
+      "progression": [
+        0,
+        5,
+        3,
+        4
+      ],
       "pad": "sawtooth",
-      "arp": [0, 2, 4, 7, 4, 2, 0, 2, 5, 4, 2, 0, 1, 2, 4, 2],
-      "bass": [0, -1, 0, -1, -1, 0, -1, -1, 3, -1, 3, -1, -1, 4, -1, -1],
-      "drums": { "kick": "x..x....x..x....", "snare": "....x.......x..x", "hat": "x.x.x.x.x.x.x.x." },
+      "arp": [
+        0,
+        2,
+        4,
+        7,
+        4,
+        2,
+        0,
+        2,
+        5,
+        4,
+        2,
+        0,
+        1,
+        2,
+        4,
+        2
+      ],
+      "bass": [
+        0,
+        -1,
+        0,
+        -1,
+        -1,
+        0,
+        -1,
+        -1,
+        3,
+        -1,
+        3,
+        -1,
+        -1,
+        4,
+        -1,
+        -1
+      ],
+      "drums": {
+        "kick": "x..x....x..x....",
+        "snare": "....x.......x..x",
+        "hat": "x.x.x.x.x.x.x.x."
+      },
       "clicks": "xx.xx.xx.x.x.xx."
     }
   ]

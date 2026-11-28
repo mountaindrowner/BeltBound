@@ -29,20 +29,8 @@
       "text": "Undock. Someone is signalling to the south-west \u2014 tap their ship and TALK."
     },
     {
-      "id": "claim",
-      "text": "Your employer left you a claim transponder. Find the big rock to the north-east, select it and CLAIM it."
-    },
-    {
-      "id": "build",
-      "text": "Open MANAGE at your rock. Place the refinery from your starter kit and a solar array to power it."
-    },
-    {
-      "id": "refine",
-      "text": "Unload ferrite ore into colony storage and set the refinery to make plates."
-    },
-    {
       "id": "free",
-      "text": "You have a home. Mine, refine, trade and grow it."
+      "text": "Free flight: mine, trade and take jobs. Your journal is in the menu."
     }
   ]
 }

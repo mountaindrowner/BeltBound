@@ -26,7 +26,8 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'ModuleBought': return 'ui.confirm';
     case 'ModuleInstalled': return 'ui.snap';
     case 'ModuleRemoved': return 'ui.snap';
-    case 'DialogueOpened': return 'alien.klykk';
+    // Dialogue ids are namespaced by speaker: Klykk click, PIP chirps, people come in over a radio hiss.
+    case 'DialogueOpened': return e.dialogue.startsWith('dialogue.brrk.') ? 'alien.klykk' : e.dialogue.startsWith('dialogue.pip.') ? 'comms.pip' : 'comms.open';
     case 'ChoiceResolved': return 'ui.select';
     case 'DialogueClosed': return null;
     case 'TutorialAdvanced': return 'ui.select';
@@ -80,6 +81,17 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'FluencyReached': return 'ui.reward';
     case 'ChatterHeard': return 'alien.klykk';
     case 'PhrasebookBought': return 'ui.confirm';
+    case 'MissionStarted': return null; // the transmission that comes with it has the cue
+    case 'ObjectiveCompleted': return 'mission.objective';
+    case 'MissionStageCompleted': return null;
+    case 'MissionCompleted': return 'mission.complete';
+    case 'MissionPinned': return null;
+    case 'TransmissionQueued': return 'comms.incoming';
+    case 'SupplyGiven': return null;
+    case 'SupplyUsed': return 'ui.confirm';
+    case 'ModuleGiven': return null;
+    case 'GoodsGiven': return null;
+    case 'CargoHandedOver': return 'ui.confirm';
     default: {
       const unhandled: never = e;
       return unhandled;

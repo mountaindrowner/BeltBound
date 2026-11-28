@@ -12,9 +12,10 @@ import { MAX_ACCEPTED } from '../domain/contracts.ts';
  * 6 = adds `sectorRocks` (several sectors per system). 7 = adds the disable meter on pirates and `boarding`.
  * 8 = adds `contracts` (station boards and accepted contracts). 9 = adds the active `scanner`.
  * 10 = adds remote `job`s on parked ships. 11 = adds the `lexicon` and jobs completed per station.
+ * 12 = adds `missions`, `comms` (waiting transmissions) and `supplies` (the ship's locker).
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 11;
+export const SAVE_SCHEMA_VERSION = 12;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -164,11 +165,20 @@ const stateV10Shape = {
   hangar: z.array(z.strictObject({ ...storedShipSchema.shape, job: fleetJob.nullable() })).max(16),
 };
 const stateV10Schema = z.strictObject(stateV10Shape);
-const stateSchema = z.strictObject({
+const stateV11Shape = {
   ...stateV10Shape,
   schemaVersion: z.literal(11),
   contracts: z.strictObject({ ...stateV8Shape.contracts.shape, completed: z.record(z.string(), q) }),
   lexicon: z.record(z.string(), z.array(z.string()).max(12)),
+};
+const stateV11Schema = z.strictObject(stateV11Shape);
+const missionProgress = z.strictObject({ stage: q, counts: z.record(z.string(), q), done: z.array(z.string()).max(16), missed: z.array(z.string()).max(64), startedTick: q });
+const stateSchema = z.strictObject({
+  ...stateV11Shape,
+  schemaVersion: z.literal(12),
+  missions: z.strictObject({ active: z.record(z.string(), missionProgress), completed: z.array(z.string()).max(256), pinned: z.string().nullable() }),
+  comms: z.array(z.string()).max(32),
+  supplies: z.record(z.string(), q),
 });
 
 /**
@@ -248,13 +258,33 @@ function migrateV9toV10(v9: z.infer<typeof stateV9Schema>): z.infer<typeof state
   return { ...v9, schemaVersion: 10, hangar: v9.hangar.map((sh) => ({ ...sh, job: null })) };
 }
 
-function migrateV10toV11(v10: z.infer<typeof stateV10Schema>): z.infer<typeof stateSchema> {
+function migrateV10toV11(v10: z.infer<typeof stateV10Schema>): z.infer<typeof stateV11Schema> {
   // v11 adds languages. A save that already met Brrk keeps the greeting that exchange now teaches.
   const lexicon = v10.resolvedChoices['dialogue.brrk.first-contact/hail'] ? { 'language.clicktrade': ['greeting'] } : {};
   return { ...v10, schemaVersion: 11, contracts: { ...v10.contracts, completed: {} }, lexicon };
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateSchema } as const;
+/** The old tutorial taught claim, build and refine (steps 7-9) before "free" (10); chapter 1 missions teach those now. */
+const OLD_TUTORIAL_FREE = 7;
+
+function migrateV11toV12(v11: z.infer<typeof stateV11Schema>): z.infer<typeof stateSchema> {
+  // v12 adds missions. Saves from before the campaign keep everything they had: the claim deed and the
+  // Cinder lane were open to everyone then, so both stay open. Chapter 1 starts at its first mission; a
+  // save that already sold ore has that objective counted, and the rest are read from the state, so a
+  // finished opening completes (and pays) on the first tick, once.
+  const sold = v11.flags['did.sell'] === true;
+  return {
+    ...v11,
+    schemaVersion: 12,
+    tutorial: { ...v11.tutorial, step: Math.min(v11.tutorial.step, OLD_TUTORIAL_FREE) },
+    flags: { ...v11.flags, 'deed.first-claim': true, 'unlock.cinder': true },
+    missions: { active: { 'mission.ch1.broken-contract': { stage: 0, counts: sold ? { 'sell-ore': 10 } : {}, done: [], missed: [], startedTick: v11.tick } }, completed: [], pinned: 'mission.ch1.broken-contract' },
+    comms: [],
+    supplies: {},
+  };
+}
+
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -269,6 +299,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 8: return migrateV8toV9(s as z.infer<typeof stateV8Schema>);
     case 9: return migrateV9toV10(s as z.infer<typeof stateV9Schema>);
     case 10: return migrateV10toV11(s as z.infer<typeof stateV10Schema>);
+    case 11: return migrateV11toV12(s as z.infer<typeof stateV11Schema>);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -447,6 +478,24 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
   const contractIds = [...state.contracts.accepted, ...Object.values(state.contracts.boards).flatMap((b) => b.offers)].map((c) => c.id);
   if (new Set(contractIds).size !== contractIds.length) return fail('invalid', 'duplicate contract ids');
   if (state.tutorial.step >= content.tutorialSteps.length) return fail('invalid', 'tutorial step out of range');
+  for (const [id, progress] of Object.entries(state.missions.active)) {
+    const def = content.missions.get(id);
+    if (!def) return fail('unknown-content', `save references unknown mission ${id}`);
+    const stage = def.stages[progress.stage];
+    if (!stage) return fail('invalid', `${def.title}: stage out of range`);
+    const objectives = new Set(def.stages.flatMap((x) => x.objectives.map((o) => o.id)));
+    if (progress.done.some((o) => !stage.objectives.some((x) => x.id === o)) || progress.missed.some((o) => !objectives.has(o)) || Object.keys(progress.counts).some((o) => !stage.objectives.some((x) => x.id === o))) return fail('invalid', `${def.title}: progress names unknown objectives`);
+    if (progress.startedTick > state.tick) return fail('invalid', `${def.title}: started in the future`);
+  }
+  if (new Set(state.missions.completed).size !== state.missions.completed.length) return fail('invalid', 'a mission completed twice');
+  for (const id of state.missions.completed) {
+    if (!content.missions.has(id)) return fail('unknown-content', `save references unknown mission ${id}`);
+    if (state.missions.active[id]) return fail('invalid', 'a mission both active and completed');
+  }
+  if (state.missions.pinned !== null && !state.missions.active[state.missions.pinned]) return fail('invalid', 'the pinned mission is not active');
+  for (const d of state.comms) if (!content.dialogues.has(d)) return fail('unknown-content', `save references unknown transmission ${d}`);
+  if (new Set(state.comms).size !== state.comms.length) return fail('invalid', 'a transmission is queued twice');
+  for (const id of Object.keys(state.supplies)) if (!content.supplies.has(id)) return fail('unknown-content', `save references unknown supply ${id}`);
 
   return ok({ state, sequence: envelope.data.revision, savedAtUtcMs: envelope.data.savedAtUtcMs });
 }

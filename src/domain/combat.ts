@@ -1,11 +1,11 @@
 import { SIM_HZ } from './clock.ts';
 import type { Content, EnemyDef, SectorDef, StationDef, WeaponDef } from './content-types.ts';
 import { resolveCollisions } from './sector.ts';
-import { enterSector } from './world.ts';
+import { enterSector, visibleContacts } from './world.ts';
 import type { CombatState, EnemyState, GameEvent, GameState } from './state.ts';
 import { shipStats } from './stats.ts';
 import { refreshBoardOnDock } from './contracts.ts';
-import { changeReputation, KILL_REPUTATION, raidIntervalTicks } from './reputation.ts';
+import { changeReputation, KILL_REPUTATION, nextRaidTick } from './reputation.ts';
 
 /**
  * Real-time combat, deliberately small (masterplan Part IV §9): auto-aimed
@@ -70,7 +70,7 @@ function obstacles(sector: SectorDef, state: GameState): { x: number; y: number;
   return [
     ...state.asteroids.filter((a) => a.remaining > 0),
     ...sector.stations.map((s) => ({ x: s.x, y: s.y, radius: s.collisionRadius })),
-    ...sector.contacts.map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
+    ...visibleContacts(sector, state).map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
     ...sector.claimSites.map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
     ...sector.landmarks.filter((l) => l.collisionRadius > 0).map((l) => ({ x: l.x, y: l.y, radius: l.collisionRadius })),
   ];
@@ -197,7 +197,7 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
       s = { ...s, credits: s.credits + def.bounty, flags: { ...s.flags, 'did.first-pirate': true } };
       events.push({ type: 'EnemyDestroyed', enemy: enemy.id, bounty: def.bounty });
       s = changeReputation(s, def.faction, KILL_REPUTATION, events);
-      encounter = { ...encounter, enemy: null, defeated: encounter.defeated + 1, nextSpawnTick: s.tick + raidIntervalTicks(content, s, sector, threat!.intervalSeconds * SIM_HZ) };
+      encounter = { ...encounter, enemy: null, defeated: encounter.defeated + 1, nextSpawnTick: nextRaidTick(content, s, sector) };
       combat = { ...combat, firing: false };
       if (s.target === enemy.id) {
         s = { ...s, target: null };
@@ -205,7 +205,7 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
       }
     } else if (!disabled && mode === 'flee' && range > LEAVE_DISTANCE) {
       events.push({ type: 'EnemyLeft', enemy: enemy.id, reason: def.fleeBelowPercent > 0 && enemy.hull * 100 < def.hull * 1000 * def.fleeBelowPercent ? 'fled' : 'broke-off' });
-      encounter = { ...encounter, enemy: null, nextSpawnTick: s.tick + raidIntervalTicks(content, s, sector, threat!.intervalSeconds * SIM_HZ) };
+      encounter = { ...encounter, enemy: null, nextSpawnTick: nextRaidTick(content, s, sector) };
       combat = { ...combat, firing: false };
       if (s.target === enemy.id) {
         s = { ...s, target: null };
@@ -239,7 +239,6 @@ function disableShip(content: Content, sector: SectorDef, state: GameState, even
     if (units - loss > 0) cargo[id] = units - loss;
   }
   const fee = Math.min(TOW_FEE_CAP, Math.floor(state.credits / 10));
-  const threat = sector.threat;
   events.push({ type: 'ShipDisabled', station: station.id, fee, lost });
   if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'docked' });
   events.push({ type: 'Docked', station: station.id });
@@ -252,7 +251,7 @@ function disableShip(content: Content, sector: SectorDef, state: GameState, even
     mining: { active: false, accumulator: 0 },
     ship: { ...state.ship, x: station.x, y: station.y + station.dockRadius * 0.6, vx: 0, vy: 0, throttle: 0 },
     combat: { hull: Math.floor(stats.hullMax * 1000 * 0.3), shield: stats.shieldMax * 1000, lastHitTick: state.tick, firing: false },
-    encounter: { ...state.encounter, enemy: null, nextSpawnTick: threat ? state.tick + raidIntervalTicks(content, state, sector, threat.intervalSeconds * SIM_HZ) : null },
+    encounter: { ...state.encounter, enemy: null, nextSpawnTick: nextRaidTick(content, state, sector) },
     boarding: null,
     scanner: { ...state.scanner, deep: null },
   }, station);

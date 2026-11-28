@@ -62,7 +62,10 @@ export class Sim {
     this.content = content;
     // Hash the seed: neighbouring small seeds must not share their first draws.
     this.rng = new SeededRandom(Math.imul(seed ^ 0x9e3779b9, 0x85ebca6b) >>> 0);
-    this.s = createNewGame(content);
+    // Bots skip the story: they hold the chapter 1 claim deed from the start, as before the campaign existed,
+    // so the economy numbers stay comparable. Story pacing is not what this harness measures.
+    const fresh = createNewGame(content);
+    this.s = { ...fresh, flags: { ...fresh.flags, 'deed.first-claim': true } };
     this.cmd({ type: 'SkipTutorial' });
   }
   cmd(body: Body): boolean {

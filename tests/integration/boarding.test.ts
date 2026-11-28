@@ -10,7 +10,7 @@ import type { FlightInput } from '../../src/domain/flight.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import type { EnemyState, GameEvent, GameState } from '../../src/domain/state.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { assertInvariants, cmd, flyTo, must, steps } from './helpers.ts';
+import { assertInvariants, cmd, flyTo, must, steps, openWorld } from './helpers.ts';
 
 const content = bundledContent();
 const DOCK_SECTOR = content.sectors.get('sector.anchor.dock-nine')!;
@@ -21,7 +21,7 @@ const HOLD: FlightInput = { thrust: { x: 0, y: 0 }, brake: true };
 
 /** A Kestrel refitted at Dock Nine with an ion cannon and a boarding pod, out east with a skirmisher arriving. */
 function raiderReady(opts: { pod?: boolean; charges?: number } = {}): GameState {
-  let s = must(content, createNewGame(content), { type: 'SkipTutorial' });
+  let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
   s = { ...flyTo(content, s, dock.x, dock.y, dock.dockRadius - 20), credits: 20_000 };
   s = must(content, s, { type: 'Dock', station: dock.id });
   s = must(content, s, { type: 'Uninstall', slot: 'weapon-1', expectedFitVersion: s.fitVersion });
@@ -98,7 +98,7 @@ describe('disable meter', () => {
   });
 
   it('an autocannon wrecks the hull long before it disables anything', () => {
-    let s = must(content, createNewGame(content), { type: 'SkipTutorial' });
+    let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
     s = flyTo(content, s, 520, 260, 20);
     s = { ...s, encounter: { ...s.encounter, nextSpawnTick: s.tick + 1 } };
     s = steps(content, s, HOLD, 2);
@@ -240,7 +240,7 @@ describe('boarding in the HUD', () => {
   it('no pod: no BOARD button at all; capture-only hulls are listed as locked in the hangar', () => {
     const s = raiderReady({ pod: false });
     expect(selectTarget(content, must(content, s, { type: 'SelectTarget', target: enemyOf(s).id }))!.secondary).toBeUndefined();
-    let d = must(content, createNewGame(content), { type: 'SkipTutorial' });
+    let d = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
     d = must(content, flyTo(content, d, dock.x, dock.y, dock.dockRadius - 20), { type: 'Dock', station: dock.id });
     const gnat = selectHangar(content, d)!.forSale.find((f) => f.hull === 'hull.ragline.gnat')!;
     expect(gnat.blocked).toBe('Capture only: board a disabled scavenger swarm skiff');
@@ -250,7 +250,7 @@ describe('boarding in the HUD', () => {
 
 describe('ship broker', () => {
   it('buys a parked ship for a share of its price scaled by condition; its modules go to the locker', () => {
-    let s = must(content, createNewGame(content), { type: 'SkipTutorial' });
+    let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
     s = { ...flyTo(content, s, dock.x, dock.y, dock.dockRadius - 20), credits: 20_000 };
     s = must(content, s, { type: 'Dock', station: dock.id });
     s = must(content, s, { type: 'BuyHull', hull: 'hull.vela.pipit' });
@@ -272,7 +272,7 @@ describe('ship broker', () => {
   });
 
   it('a fitted ship sold keeps its modules in the locker', () => {
-    let s = must(content, createNewGame(content), { type: 'SkipTutorial' });
+    let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
     s = { ...flyTo(content, s, dock.x, dock.y, dock.dockRadius - 20), credits: 20_000 };
     s = must(content, s, { type: 'Dock', station: dock.id });
     s = must(content, s, { type: 'BuyHull', hull: 'hull.vela.pipit' });

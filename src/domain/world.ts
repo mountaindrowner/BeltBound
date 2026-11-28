@@ -1,5 +1,5 @@
 import { SIM_HZ } from './clock.ts';
-import type { Content, SectorDef } from './content-types.ts';
+import type { ContactDef, Content, SectorDef } from './content-types.ts';
 import { generateSectorRocks } from './new-game.ts';
 import type { AsteroidState, GameEvent, GameState } from './state.ts';
 
@@ -109,4 +109,9 @@ export function gateRoute(content: Content, from: string, to: string): string[] 
     }
   }
   return null;
+}
+
+/** Contacts present in the world now: some characters only arrive with their mission. */
+export function visibleContacts(sector: SectorDef, state: GameState): readonly ContactDef[] {
+  return sector.contacts.filter((c) => c.appearsWith === null || state.flags[c.appearsWith] === true);
 }

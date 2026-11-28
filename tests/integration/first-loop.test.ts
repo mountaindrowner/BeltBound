@@ -60,6 +60,8 @@ describe('content', () => {
       systems: { systems: [], links: [] },
       recipes: { recipes: [{ id: 'recipe.r', name: 'R', machine: 'smelter', seconds: 5, inputs: { 'resource.a': 1 }, outputs: { 'resource.zzz': 1 } }] },
       tutorial: { steps: [{ id: 'move', text: 'm' }] },
+      missions: { missions: [] },
+      supplies: { supplies: [] },
       newGame: { contentVersion: '0.0.1', credits: 1, sector: 'sector.none', hull: 'hull.x.y', fit: { 'mining-1': 'module.none' } },
     };
     expect(() => loadContent(bad)).toThrow(/no building provides machine "smelter"[\s\S]*unknown resource\.zzz[\s\S]*missing node "missing"[\s\S]*unreachable[\s\S]*can never end[\s\S]*unknown sector\.none[\s\S]*unknown module\.none[\s\S]*last step/);
@@ -323,7 +325,13 @@ describe('five-minute loop end to end', () => {
     s = must(content, s, { type: 'ResolveChoice', dialogue: brrk.dialogue, node: 'freed-sandwich', choice: 'next' });
     s = must(content, s, { type: 'ResolveChoice', dialogue: brrk.dialogue, node: 'leads', choice: 'lead-upgrades' });
     track();
-    expect(content.tutorialSteps[s.tutorial.step]!.id).toBe('claim');
+    // The five-minute onboarding ends here (masterplan §06.3); the claim is taught by chapter 1 missions.
+    expect(content.tutorialSteps[s.tutorial.step]!.id).toBe('free');
+    // Broken Contract is done and paid once; PIP offers the next activity and Mara's job is in the journal.
+    expect(s.missions.completed).toEqual(['mission.ch1.broken-contract']);
+    expect(s.supplies['supply.repair-kit']).toBe(1);
+    expect(s.missions.pinned).toBe('mission.ch1.empty-rock');
+    expect(s.comms).toEqual(['dialogue.pip.next-steps', 'dialogue.mara.hail']);
     expect(seen).toEqual([...seen].sort((a, b) => a - b));
     expect(totalOre(content, s, start)).toBe(totalOre(content, start, start));
     // Under five minutes of simulated time even with a slow autopilot.

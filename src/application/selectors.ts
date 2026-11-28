@@ -10,7 +10,9 @@ import { completionBlocker, dockedBoardStation, MAX_ACCEPTED } from '../domain/c
 import { BAND_NAMES, bandOf, contractRefusal, priceAt, priceChangePercent, restitutionCost, type Band } from '../domain/reputation.ts';
 import { SIM_HZ } from '../domain/clock.ts';
 import { brokerOffer, checkFit, colonyInReach, FUEL_CELL, repairPrice, distanceToAsteroidSurface, JUMP_RANGE, miningBlocker, miningBlockerText, SALVAGE_RANGE, sectorOf } from '../domain/commands.ts';
-import type { Content, HullRole, ModuleDef, StationDef } from '../domain/content-types.ts';
+import type { Content, HullRole, ModuleDef, ObjectiveDef, StationDef } from '../domain/content-types.ts';
+import { choiceBlocker, nextObjective, objectiveStatus } from '../domain/missions.ts';
+import { visibleContacts } from '../domain/world.ts';
 import { quoteBuy, quoteSell } from '../domain/market.ts';
 import { cargoUsed, type ContractState, type DroneTask, type FleetOrder, type GameState, type StoredShip } from '../domain/state.ts';
 import { evaluateFit, shipStats, type ShipStats } from '../domain/stats.ts';
@@ -32,6 +34,8 @@ export interface HudView {
   readonly inDialogue: boolean;
   /** The active scanner button: label shows the recharge countdown. */
   readonly scan: { readonly ready: boolean; readonly label: string };
+  /** Waiting transmissions: how many, and who is calling first. */
+  readonly comms: { readonly count: number; readonly from: string } | null;
 }
 
 export function selectHud(content: Content, state: GameState): HudView {
@@ -48,11 +52,12 @@ export function selectHud(content: Content, state: GameState): HudView {
     cargoCapacity: stats.cargoCapacity,
     // Once onboarding is over the strip disappears; the final line is shown once as a toast instead.
     // After it, the first accepted contract's next step is the standing objective (the journal always shows the next action).
-    objective: state.tutorial.step >= last ? contractObjective(content, state) : content.tutorialSteps[state.tutorial.step]!.text,
+    objective: state.tutorial.step >= last ? missionObjective(content, state) || contractObjective(content, state) : content.tutorialSteps[state.tutorial.step]!.text,
     tutorialDone: state.tutorial.step >= last,
     docked: state.dockedAt !== null,
     inDialogue: state.dialogue !== null,
     scan: pulseReadyIn(state) === 0 ? { ready: true, label: 'Scan' } : { ready: false, label: `Scan ${Math.ceil(pulseReadyIn(state) / SIM_HZ)}s` },
+    comms: selectComms(content, state),
   };
 }
 
@@ -158,10 +163,11 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const lane = gate.fuel > 0;
     const system = content.systems.get(dest.system)!.name;
     const detail = lane ? `Lane to ${system}: ${dest.name}${isVisited(content, state, dest.id) ? '' : ' · uncharted'} · ${gate.fuel} fuel cell (you carry ${fuel})` : `Jump gate to ${dest.name}${isVisited(content, state, dest.id) ? '' : ' · uncharted'}`;
-    const reason = lane && fuel < gate.fuel ? `Needs ${gate.fuel} fuel cell: buy at a station` : inRange ? 'In the ring' : 'Fly into the ring';
+    const locked = gate.requires !== null && !state.flags[gate.requires.flag];
+    const reason = locked ? gate.requires!.lockedText : lane && fuel < gate.fuel ? `Needs ${gate.fuel} fuel cell: buy at a station` : inRange ? 'In the ring' : 'Fly into the ring';
     return {
-      id: gate.id, name: gate.name, detail, distance: Math.max(0, Math.round(d - JUMP_RANGE)), x: gate.x, y: gate.y, radius: 24,
-      action: { kind: 'jump', label: lane ? `JUMP · ${gate.fuel} FUEL` : 'JUMP', enabled: inRange && fuel >= gate.fuel, reason },
+      id: gate.id, name: gate.name, detail: locked ? `${detail} · closed` : detail, distance: Math.max(0, Math.round(d - JUMP_RANGE)), x: gate.x, y: gate.y, radius: 24,
+      action: { kind: 'jump', label: lane ? `JUMP · ${gate.fuel} FUEL` : 'JUMP', enabled: !locked && inRange && fuel >= gate.fuel, reason },
     };
   }
 
@@ -185,15 +191,16 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const d = Math.hypot(state.ship.x - site.x, state.ship.y - site.y);
     const inRange = d <= site.manageRadius;
     const mine = state.colony?.site === site.id;
-    const reason = inRange ? 'In range' : 'Fly closer';
+    const locked = !mine && site.requires !== null && !state.flags[site.requires.flag];
+    const reason = locked ? site.requires!.lockedText : inRange ? 'In range' : 'Fly closer';
     return {
       id: site.id, name: mine ? site.claimedName : site.name, detail: mine ? `Your claim · ${state.colony!.buildings.length}/${site.sockets.length} sockets built` : state.colony ? 'Your transponder is bound elsewhere' : `Unclaimed · ${site.sockets.length} building sockets`,
       distance: Math.max(0, Math.round(d - site.manageRadius)), x: site.x, y: site.y, radius: site.collisionRadius,
-      action: mine ? { kind: 'manage', label: 'MANAGE', enabled: inRange, reason } : state.colony ? { kind: 'none' } : { kind: 'claim', label: 'CLAIM', enabled: inRange, reason },
+      action: mine ? { kind: 'manage', label: 'MANAGE', enabled: inRange, reason } : state.colony ? { kind: 'none' } : { kind: 'claim', label: 'CLAIM', enabled: inRange && !locked, reason },
     };
   }
 
-  const contact = sector.contacts.find((c) => c.id === state.target);
+  const contact = visibleContacts(sector, state).find((c) => c.id === state.target);
   if (contact) {
     const d = Math.hypot(state.ship.x - contact.x, state.ship.y - contact.y);
     const inRange = d <= contact.talkRadius;
@@ -348,13 +355,14 @@ export interface DialogueView {
   readonly node: string;
   readonly speaker: string;
   readonly text: string;
-  readonly choices: readonly { readonly id: string; readonly text: string }[];
+  /** `locked` is why a choice cannot be picked yet (shown on the disabled button), or null. */
+  readonly choices: readonly { readonly id: string; readonly text: string; readonly locked: string | null }[];
 }
 
 export function selectDialogue(content: Content, state: GameState): DialogueView | null {
   if (state.dialogue === null) return null;
   const node = content.dialogues.get(state.dialogue.id)!.nodes[state.dialogue.node]!;
-  return { dialogue: state.dialogue.id, node: state.dialogue.node, speaker: node.speaker, text: node.text, choices: node.choices.map((c) => ({ id: c.id, text: c.text })) };
+  return { dialogue: state.dialogue.id, node: state.dialogue.node, speaker: node.speaker, text: node.text, choices: node.choices.map((c) => ({ id: c.id, text: c.text, locked: choiceBlocker(content, state, c.requires) })) };
 }
 
 /** Entity under a world-space tap, preferring the closest. */
@@ -363,7 +371,7 @@ export function pickEntity(content: Content, state: GameState, x: number, y: num
   const candidates = [
     ...state.asteroids.filter((a) => a.remaining > 0).map((a) => ({ id: a.id, x: a.x, y: a.y, r: a.radius })),
     ...sector.stations.map((s) => ({ id: s.id, x: s.x, y: s.y, r: s.collisionRadius })),
-    ...sector.contacts.map((c) => ({ id: c.id, x: c.x, y: c.y, r: c.collisionRadius })),
+    ...visibleContacts(sector, state).map((c) => ({ id: c.id, x: c.x, y: c.y, r: c.collisionRadius })),
     ...sector.claimSites.map((c) => ({ id: c.id, x: c.x, y: c.y, r: c.collisionRadius })),
     ...sector.gates.map((g) => ({ id: g.id, x: g.x, y: g.y, r: 24 })),
     ...sector.landmarks.map((l) => ({ id: l.id, x: l.x, y: l.y, r: Math.max(14, l.collisionRadius) })),
@@ -903,4 +911,93 @@ export function selectCodex(content: Content, state: GameState): CodexLanguage[]
         phrases: lang.phrases.map((p) => (known.includes(p.id) ? { id: p.id, category: p.category, glyphs: p.glyphs, meaning: p.meaning, hint: null } : { id: p.id, category: p.category, glyphs: null, meaning: null, hint: p.hint })),
       };
     });
+}
+
+// ---------- Missions: HUD line, journal, comms and markers ----------
+
+function objectiveLine(content: Content, state: GameState, mission: string, o: ObjectiveDef): string {
+  const st = objectiveStatus(content, state, state.missions.active[mission]!, o);
+  return st.need !== null && st.need > 1 ? `${o.text} (${st.have}/${st.need})` : o.text;
+}
+
+/** The pinned mission's next action, for the HUD strip. Empty when nothing is pinned. */
+export function missionObjective(content: Content, state: GameState): string {
+  const id = state.missions.pinned;
+  if (id === null || !state.missions.active[id]) return '';
+  const o = nextObjective(content, state, id);
+  return o ? `${content.missions.get(id)!.title}: ${objectiveLine(content, state, id, o)}` : '';
+}
+
+export interface JournalObjectiveView {
+  readonly id: string;
+  readonly text: string;
+  readonly done: boolean;
+  readonly optional: boolean;
+}
+
+export interface JournalMissionView {
+  readonly id: string;
+  readonly code: string;
+  readonly title: string;
+  readonly giver: string;
+  readonly summary: string;
+  readonly stage: string;
+  /** "Part 2 of 4". */
+  readonly part: string;
+  readonly objectives: readonly JournalObjectiveView[];
+  readonly reward: string;
+  readonly minutes: string;
+  readonly pinned: boolean;
+}
+
+export interface JournalView {
+  readonly active: readonly JournalMissionView[];
+  readonly completed: readonly { readonly code: string; readonly title: string; readonly reward: string }[];
+  readonly comms: number;
+}
+
+/** The journal (masterplan §06.1: pin the next objective; past decisions; hints). Pinned first, then campaign order. */
+export function selectJournal(content: Content, state: GameState): JournalView {
+  const order = [...content.missions.keys()];
+  const active = Object.keys(state.missions.active)
+    .sort((a, b) => Number(b === state.missions.pinned) - Number(a === state.missions.pinned) || order.indexOf(a) - order.indexOf(b))
+    .map((id) => {
+      const def = content.missions.get(id)!;
+      const progress = state.missions.active[id]!;
+      const stage = def.stages[progress.stage]!;
+      return {
+        id,
+        code: def.code,
+        title: def.title,
+        giver: def.giver,
+        summary: def.summary,
+        stage: stage.text,
+        part: `Part ${progress.stage + 1} of ${def.stages.length}`,
+        objectives: stage.objectives.map((o) => ({ id: o.id, text: objectiveLine(content, state, id, o), done: objectiveStatus(content, state, progress, o).done, optional: o.optional })),
+        reward: def.rewardText,
+        minutes: `${def.minutes[0]}–${def.minutes[1]} min`,
+        pinned: state.missions.pinned === id,
+      };
+    });
+  const completed = state.missions.completed.map((id) => content.missions.get(id)!).map((d) => ({ code: d.code, title: d.title, reward: d.rewardText }));
+  return { active, completed, comms: state.comms.length };
+}
+
+/** The comms button: how many transmissions wait, and who is calling first. */
+export function selectComms(content: Content, state: GameState): { readonly count: number; readonly from: string } | null {
+  const id = state.comms[0];
+  if (id === undefined) return null;
+  const d = content.dialogues.get(id)!;
+  return { count: state.comms.length, from: d.nodes[d.start]!.speaker };
+}
+
+
+/** Ship-locker consumables for the menu: how many, what they do, and why one cannot be used right now. */
+export function selectSupplies(content: Content, state: GameState): { readonly id: string; readonly name: string; readonly count: number; readonly repair: number; readonly reason: string | null }[] {
+  const max = shipStats(content, state).hullMax * 1000;
+  return Object.entries(state.supplies).map(([id, count]) => {
+    const def = content.supplies.get(id)!;
+    const reason = state.dockedAt !== null ? 'docked: the workshop repairs' : state.combat.hull >= max ? 'hull is sound' : null;
+    return { id, name: def.name, count, repair: def.repairHull, reason };
+  });
 }

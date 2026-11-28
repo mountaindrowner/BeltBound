@@ -8,7 +8,7 @@ import { clauseBonusPermille, fluencyOf, learnPhrase, translate } from '../../sr
 import type { FlightInput } from '../../src/domain/flight.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
-import { assertInvariants, cmd, must, steps } from './helpers.ts';
+import { assertInvariants, cmd, must, steps, openWorld } from './helpers.ts';
 
 const content = bundledContent();
 const CT = 'language.clicktrade';
@@ -44,7 +44,7 @@ describe('Clicktrade content', () => {
 
 describe('learning', () => {
   it('is idempotent and ranks follow the masterplan: 3 conversational, 7 fluent, 12 specialist', () => {
-    let s = createNewGame(content);
+    let s = openWorld(createNewGame(content));
     expect(fluencyOf(content, s, CT)).toBe('unfamiliar');
     expect(fluencyOf(content, s, 'language.trade-basic')).toBe('specialist');
     const events: GameEvent[] = [];
@@ -59,7 +59,7 @@ describe('learning', () => {
   });
 
   it('translations are authored per rank, and known tokens are marked', () => {
-    let s = createNewGame(content);
+    let s = openWorld(createNewGame(content));
     expect(translate(content, s, 'utterance.klykk.radio-chatter').text).toBe('Something about ore, a number and a debt.');
     for (const p of ['resource', 'number', 'bargain']) s = learnPhrase(content, s, { language: CT, phrase: p }, 'phrasebook', []);
     const t = translate(content, s, 'utterance.klykk.radio-chatter');
@@ -72,7 +72,7 @@ describe('learning', () => {
 
 describe('where phrases come from', () => {
   it('Brrk teaches the greeting by helping, then three more on request, and never again', () => {
-    let s = must(content, createNewGame(content), { type: 'SkipTutorial' });
+    let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
     const brrk = content.sectors.get('sector.anchor.dock-nine')!.contacts[0]!;
     s = { ...s, ship: { ...s.ship, x: brrk.x, y: brrk.y + brrk.talkRadius - 10 } };
     const say = (choice: string): void => {
@@ -159,7 +159,7 @@ describe('where phrases come from', () => {
 
 describe('codex and saves', () => {
   it('the codex lists Clicktrade first with hints for what is still unknown', () => {
-    const s = learnPhrase(content, createNewGame(content), { language: CT, phrase: 'greeting' }, 'dialogue', []);
+    const s = learnPhrase(content, openWorld(createNewGame(content)), { language: CT, phrase: 'greeting' }, 'dialogue', []);
     const codex = selectCodex(content, s);
     expect(codex.map((l) => l.name)).toEqual(['Clicktrade', 'Trade Basic']);
     expect(codex[0]).toMatchObject({ rank: 'Unfamiliar', learned: 1, total: 12, next: '2 more phrases to Conversational' });

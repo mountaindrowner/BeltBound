@@ -140,6 +140,8 @@ export interface ContactDef {
   readonly collisionRadius: number;
   readonly talkRadius: number;
   readonly dialogue: string;
+  /** Only present in the world once this flag is set (a character who arrives with a mission); null = always there. */
+  readonly appearsWith: string | null;
 }
 
 export interface BuildingDef {
@@ -192,6 +194,8 @@ export interface ClaimSiteDef {
   readonly starterGrants: Readonly<Record<string, number>>;
   /** Socket positions relative to the site centre. */
   readonly sockets: readonly { readonly x: number; readonly y: number }[];
+  /** A flag the claim needs (a deed), and what to say until it is set; null = anyone may claim. */
+  readonly requires: { readonly flag: string; readonly lockedText: string } | null;
 }
 
 export interface EnemyDef {
@@ -233,6 +237,8 @@ export interface GateDef {
   readonly to: { readonly sector: string; readonly gate: string };
   /** Fuel cells a jump costs: 0 inside a system, 1 on a lane between systems (masterplan §3). */
   readonly fuel: number;
+  /** A flag the jump needs (a chapter unlock), and what to say until it is set; null = always open. */
+  readonly requires: { readonly flag: string; readonly lockedText: string } | null;
 }
 
 /** An area that damages ships inside it: heat vents burn shields, then hull. */
@@ -323,11 +329,94 @@ export interface SectorDef {
   };
 }
 
-export type DialogueEffect =
+/**
+ * The reviewed whitelist of things content may do (masterplan §12.1): dialogue
+ * choices, mission stages and mission rewards all use it. Data, never code.
+ */
+export type Effect =
   | { readonly type: 'flag'; readonly key: string }
   | { readonly type: 'credits'; readonly amount: number }
   | { readonly type: 'reputation'; readonly faction: string; readonly amount: number }
-  | { readonly type: 'learn'; readonly language: string; readonly phrase: string };
+  | { readonly type: 'learn'; readonly language: string; readonly phrase: string }
+  | { readonly type: 'startMission'; readonly mission: string }
+  | { readonly type: 'pin'; readonly mission: string | null }
+  /** Queue a transmission: a conversation that arrives over comms instead of face to face. */
+  | { readonly type: 'transmission'; readonly dialogue: string }
+  /** Hand goods over from the hold (a delivery). The choice must also require them. */
+  | { readonly type: 'takeCargo'; readonly resource: string; readonly units: number }
+  /** Goods into colony storage, as far as it has room; the rest goes to the hold, as far as it has room. */
+  | { readonly type: 'giveStorage'; readonly resource: string; readonly units: number }
+  /** A module into the ship's spare storage, unfitted. */
+  | { readonly type: 'giveModule'; readonly module: string }
+  /** Consumables kept in the ship's locker, outside the cargo hold. */
+  | { readonly type: 'giveSupply'; readonly supply: string; readonly units: number }
+  /** The sector's raiders come this many seconds from now (once onboarding is over and away from station guns). */
+  | { readonly type: 'raid'; readonly delaySeconds: number };
+export type DialogueEffect = Effect;
+
+/** What a dialogue choice needs before it can be picked; the UI shows the reason instead of hiding the choice. */
+export type ChoiceRequirement = { readonly type: 'cargo'; readonly resource: string; readonly units: number } | { readonly type: 'flag'; readonly key: string; readonly text: string };
+
+/** Ship-locker consumables (masterplan: repair kit). */
+export interface SupplyDef {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  /** Hull points restored when used in flight. */
+  readonly repairHull: number;
+}
+
+/** Reusable objective nodes (masterplan §12.4). Counted objectives count from the moment their stage begins. */
+export type ObjectiveKind =
+  | { readonly kind: 'flag'; readonly key: string }
+  | { readonly kind: 'sell'; readonly resource: string | null; readonly units: number }
+  | { readonly kind: 'mine'; readonly resource: string | null; readonly units: number }
+  | { readonly kind: 'reach'; readonly sector: string; readonly x: number; readonly y: number; readonly radius: number }
+  /** Live, not latched: the goods must be in the hold when the stage completes. */
+  | { readonly kind: 'carry'; readonly resource: string; readonly units: number }
+  | { readonly kind: 'claim' }
+  | { readonly kind: 'build'; readonly building: string; readonly count: number }
+  | { readonly kind: 'produce'; readonly resource: string; readonly units: number }
+  | { readonly kind: 'salvage'; readonly landmark: string }
+  | { readonly kind: 'destroy'; readonly count: number };
+
+export type ObjectiveDef = ObjectiveKind & {
+  readonly id: string;
+  readonly text: string;
+  /** Optional objectives never block the stage; missed ones stay visible as missed. */
+  readonly optional: boolean;
+};
+
+export interface MissionStageDef {
+  readonly id: string;
+  /** One line for the journal: what this part of the job is. */
+  readonly text: string;
+  readonly objectives: readonly ObjectiveDef[];
+  /** Applied once when the stage completes. */
+  readonly effects: readonly Effect[];
+}
+
+export interface MissionDef {
+  readonly id: string;
+  readonly chapter: number;
+  /** Campaign numbering, e.g. "1.2". */
+  readonly code: string;
+  readonly title: string;
+  readonly giver: string;
+  readonly summary: string;
+  /** Primary campaign missions take the pin by default. */
+  readonly primary: boolean;
+  /** "auto": starts by itself once its prerequisites are met; "effect": only a startMission effect starts it. */
+  readonly start: 'auto' | 'effect';
+  readonly requires: { readonly missions: readonly string[]; readonly flags: readonly string[] };
+  /** Estimated active minutes, [min, max] (masterplan mission grammar). */
+  readonly minutes: readonly [number, number];
+  readonly startEffects: readonly Effect[];
+  readonly stages: readonly MissionStageDef[];
+  /** Applied once, by mission id, on completion. */
+  readonly rewards: readonly Effect[];
+  readonly rewardText: string;
+}
 
 /** A phrase group (masterplan: 12 categories per language). */
 export interface PhraseDef {
@@ -370,13 +459,15 @@ export interface DialogueDef {
   readonly start: string;
   /** Node to open when the conversation has already been completed once. */
   readonly repeat: string | null;
+  /** Checked first, in order: open this node when its flag is set (a conversation that moves on with the story). */
+  readonly entries: readonly { readonly flag: string; readonly node: string }[];
   readonly nodes: Readonly<
     Record<
       string,
       {
         readonly speaker: string;
         readonly text: string;
-        readonly choices: readonly { readonly id: string; readonly text: string; readonly next: string | null; readonly effects: readonly DialogueEffect[] }[];
+        readonly choices: readonly { readonly id: string; readonly text: string; readonly next: string | null; readonly effects: readonly DialogueEffect[]; readonly requires: readonly ChoiceRequirement[] }[];
       }
     >
   >;
@@ -410,5 +501,7 @@ export interface Content {
   readonly systems: ReadonlyMap<string, SystemDef>;
   readonly systemLinks: readonly (readonly [string, string])[];
   readonly tutorialSteps: readonly { readonly id: string; readonly text: string }[];
+  readonly missions: ReadonlyMap<string, MissionDef>;
+  readonly supplies: ReadonlyMap<string, SupplyDef>;
   readonly newGame: NewGameDef;
 }

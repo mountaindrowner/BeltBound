@@ -4,7 +4,7 @@ import { homeStation, isDisabled } from './combat.ts';
 import type { Content, EnemyDef, HullClass } from './content-types.ts';
 import type { EnemyState, GameEvent, GameState } from './state.ts';
 import { shipStats } from './stats.ts';
-import { changeReputation, raidIntervalTicks } from './reputation.ts';
+import { changeReputation, nextRaidTick } from './reputation.ts';
 
 /**
  * Boarding and capture (masterplan Part IV §9.4). Deterministic, with no dice:
@@ -127,7 +127,6 @@ function capture(content: Content, state: GameState, enemy: EnemyState, def: Ene
   const sameKind = 1 + state.hangar.filter((sh) => sh.hullId === prize.id).length + (state.hullId === prize.id ? 1 : 0);
   const stored = { id, hullId: prize.id, name: sameKind > 1 ? `${prize.name} ${sameKind}` : prize.name, fit: {}, fitVersion: 1, hull, station: station.id, job: null };
   const cargo = useCharge ? addUnits(state.cargo, { [CHARGE_RESOURCE]: 1 }, -1) : state.cargo;
-  const threat = sector.threat;
   events.push({ type: 'ShipCaptured', enemy: enemy.id, ship: id, hull: prize.id, station: station.id, chargeUsed: useCharge });
   // Standing changes first, so a capture that makes a faction hostile already brings its raiders sooner.
   const after = changeReputation(state, def.faction, CAPTURE_REPUTATION, events);
@@ -139,7 +138,7 @@ function capture(content: Content, state: GameState, enemy: EnemyState, def: Ene
     boarding: null,
     combat: { ...state.combat, firing: false },
     flags: { ...state.flags, 'did.first-capture': true },
-    encounter: { ...state.encounter, enemy: null, defeated: state.encounter.defeated + 1, nextSpawnTick: threat ? state.tick + raidIntervalTicks(content, after, sector, threat.intervalSeconds * SIM_HZ) : null },
+    encounter: { ...state.encounter, enemy: null, defeated: state.encounter.defeated + 1, nextSpawnTick: nextRaidTick(content, after, sector) },
   };
   if (next.target === enemy.id) {
     next = { ...next, target: null };

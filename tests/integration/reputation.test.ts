@@ -7,7 +7,7 @@ import type { FlightInput } from '../../src/domain/flight.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import { bandOf, changeReputation, KILL_REPUTATION, RESTITUTION_PER_POINT } from '../../src/domain/reputation.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
-import { assertInvariants, cmd, flyTo, must, steps } from './helpers.ts';
+import { assertInvariants, cmd, flyTo, must, steps, openWorld } from './helpers.ts';
 
 const content = bundledContent();
 const sector = content.sectors.get('sector.anchor.dock-nine')!;
@@ -18,7 +18,7 @@ const RED = 'faction.red-wake';
 const POD = 'module.utility.boarding-pod';
 
 function docked(standing = 0, credits = 30_000): GameState {
-  const s = must(content, createNewGame(content), { type: 'SkipTutorial' });
+  const s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
   const at = flyTo(content, s, dock.x, dock.y, dock.dockRadius - 20);
   return must(content, { ...at, credits, reputation: standing === 0 ? {} : { [UNION]: standing } }, { type: 'Dock', station: dock.id });
 }
@@ -27,7 +27,7 @@ describe('standing bands', () => {
   it('follow the masterplan thresholds and clamp at +-100', () => {
     expect([-100, -60, -59, -25, -24, 0, 24, 25, 59, 60, 100].map(bandOf)).toEqual(['hostile', 'hostile', 'restricted', 'restricted', 'neutral', 'neutral', 'neutral', 'trusted', 'trusted', 'allied', 'allied']);
     const events: GameEvent[] = [];
-    let s = createNewGame(content);
+    let s = openWorld(createNewGame(content));
     s = changeReputation(s, UNION, 20, events);
     expect(events).toEqual([{ type: 'ReputationChanged', faction: UNION, delta: 20, standing: 20 }]);
     s = changeReputation(s, UNION, 200, events);
@@ -106,7 +106,10 @@ describe('work and amends', () => {
 
 describe('raiders remember', () => {
   function pirateDue(reputation: Record<string, number> = {}): GameState {
-    let s = must(content, createNewGame(content), { type: 'SkipTutorial' });
+    let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
+    // Raids keep coming only once there is a claim to raid, so the pilot claims the rock first.
+    const home = content.sectors.get(s.sectorId)!.claimSites[0]!;
+    s = must(content, flyTo(content, s, home.x, home.y, home.manageRadius - 25), { type: 'Claim', site: home.id });
     s = flyTo(content, s, 520, 260, 20);
     return { ...s, reputation, encounter: { ...s.encounter, nextSpawnTick: s.tick + 1 } };
   }
@@ -150,7 +153,7 @@ describe('raiders remember', () => {
 
 describe('dialogue and saves', () => {
   it('a dialogue choice changes standing through the same events, once', () => {
-    let s = must(content, createNewGame(content), { type: 'SkipTutorial' });
+    let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
     const brrk = sector.contacts[0]!;
     s = flyTo(content, s, brrk.x, brrk.y, brrk.talkRadius - 10);
     s = must(content, s, { type: 'Talk', contact: brrk.id });

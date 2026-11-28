@@ -9,7 +9,7 @@ import type { FlightInput } from '../../src/domain/flight.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import { DEEP_SCAN_TICKS, PULSE_COOLDOWN_TICKS, PULSE_RANGE, pulseSignals } from '../../src/domain/scanner.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
-import { assertInvariants, cmd, flyTo, must, steps } from './helpers.ts';
+import { assertInvariants, cmd, flyTo, must, steps, openWorld } from './helpers.ts';
 
 const content = bundledContent();
 const sector = content.sectors.get('sector.anchor.dock-nine')!;
@@ -18,7 +18,7 @@ const HOLD: FlightInput = { thrust: { x: 0, y: 0 }, brake: true };
 
 /** Open space 1,000 units from the Patience: inside pulse range, outside the 600-unit passive scanner. */
 function nearPatience(): GameState {
-  const s = must(content, createNewGame(content), { type: 'SkipTutorial' });
+  const s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
   return { ...s, ship: { ...s.ship, x: patience.x + 1000, y: patience.y, vx: 0, vy: 0 } };
 }
 
@@ -31,7 +31,10 @@ describe('active pulse', () => {
     const r = applyCommand(content, s, cmd({ type: 'ScanPulse' }));
     if (!r.ok) throw new Error(r.detail);
     const after = r.value.state;
-    expect(r.value.events).toContainEqual({ type: 'ScanPulsed', signals: found.length, newSignals: [patience.id] });
+    // Every uncharted wreck or ruin in range becomes a new signal: the Patience, and from here also the Tallow (chapter 1's survey skiff).
+    const uncharted = found.filter((x) => !x.charted).map((x) => x.id);
+    expect(uncharted).toContain(patience.id);
+    expect(r.value.events).toContainEqual({ type: 'ScanPulsed', signals: found.length, newSignals: uncharted });
     expect(after.flags[`signal.${patience.id}`]).toBe(true);
     expect(after.flags[`seen.${patience.id}`]).toBeUndefined();
     // On the map: a signal with a position, not a name.
@@ -87,7 +90,7 @@ describe('deep scan', () => {
   });
 
   it('a scanned rock shows its exact yield from afar for the rest of the visit, not after a jump', () => {
-    const base = must(content, createNewGame(content), { type: 'SkipTutorial' });
+    const base = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
     const rock = [...base.asteroids].sort((a, b) => Math.hypot(b.x - base.ship.x, b.y - base.ship.y) - Math.hypot(a.x - base.ship.x, a.y - base.ship.y)).find((a) => Math.hypot(a.x - base.ship.x, a.y - base.ship.y) < 1200)!;
     let s = must(content, base, { type: 'SelectTarget', target: rock.id });
     expect(selectTarget(content, s)!.detail).toMatch(/yield unknown$/);

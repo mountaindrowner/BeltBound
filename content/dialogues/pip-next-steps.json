@@ -1,0 +1,81 @@
+{
+  "id": "dialogue.pip.next-steps",
+  "start": "report",
+  "nodes": {
+    "report": {
+      "speaker": "PIP",
+      "text": "Contract status: void, technically, since there is no company left to hold it. Ship status: yours. You are 300 credits richer than an hour ago, and I put a repair kit in the locker; use it from the menu if the hull takes a beating. Two leads on the station board. A salvage captain, Mara Venn, is asking for a pilot. And Dock Nine's job board always has work.",
+      "choices": [
+        {
+          "id": "mara",
+          "text": "Patch me through to Mara.",
+          "next": null,
+          "effects": [
+            {
+              "type": "pin",
+              "mission": "mission.ch1.empty-rock"
+            },
+            {
+              "type": "flag",
+              "key": "chose.first.mara"
+            }
+          ]
+        },
+        {
+          "id": "jobs",
+          "text": "Show me the job board.",
+          "next": "jobs",
+          "effects": [
+            {
+              "type": "pin",
+              "mission": null
+            },
+            {
+              "type": "flag",
+              "key": "chose.first.jobs"
+            }
+          ]
+        },
+        {
+          "id": "free",
+          "text": "I'll fly free for a while.",
+          "next": "free",
+          "effects": [
+            {
+              "type": "pin",
+              "mission": null
+            },
+            {
+              "type": "flag",
+              "key": "chose.first.free"
+            }
+          ]
+        }
+      ]
+    },
+    "jobs": {
+      "speaker": "PIP",
+      "text": "Dock at Dock Nine and open Jobs. Deliveries, bounties, surveys: the pay is printed and the Union keeps its word. Mara's offer stays in your journal; pin it from the menu when you want it.",
+      "choices": [
+        {
+          "id": "ok",
+          "text": "Got it.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    },
+    "free": {
+      "speaker": "PIP",
+      "text": "Understood. I will stop talking. Mara's offer stays in your journal; pin it from the menu when you want it back on the screen.",
+      "choices": [
+        {
+          "id": "ok",
+          "text": "Thanks, PIP.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    }
+  }
+}

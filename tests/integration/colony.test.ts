@@ -4,9 +4,10 @@ import { selectColony } from '../../src/application/selectors.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { machineStatus, powerReport, storageCapacity, storageUsed } from '../../src/domain/colony.ts';
 import { applyCommand } from '../../src/domain/commands.ts';
+import { nextObjective } from '../../src/domain/missions.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
-import { assertInvariants, cmd, flyTo, must, steps } from './helpers.ts';
+import { assertInvariants, cmd, flyTo, must, steps, openWorld } from './helpers.ts';
 
 const content = bundledContent();
 const sector = content.sectors.get('sector.anchor.dock-nine')!;
@@ -21,7 +22,7 @@ const SECOND = 30;
 
 /** Parked beside the claim site with some ore aboard. */
 function atSite(ore = 40): GameState {
-  const s = flyTo(content, createNewGame(content), site.x, site.y, site.manageRadius - 25);
+  const s = flyTo(content, openWorld(createNewGame(content)), site.x, site.y, site.manageRadius - 25);
   return { ...s, cargo: { [FERRITE]: ore } };
 }
 
@@ -39,7 +40,7 @@ function working(): GameState {
 
 describe('claim', () => {
   it('needs range, binds the transponder once and hands over the starter kit', () => {
-    expect(applyCommand(content, createNewGame(content), cmd({ type: 'Claim', site: site.id }))).toMatchObject({ ok: false, code: 'out-of-range' });
+    expect(applyCommand(content, openWorld(createNewGame(content)), cmd({ type: 'Claim', site: site.id }))).toMatchObject({ ok: false, code: 'out-of-range' });
     const s = claimed();
     expect(s.colony).toMatchObject({ site: site.id, buildings: [], storage: {}, grants: { [REFINERY]: 1 }, drones: [] });
     expect(applyCommand(content, s, cmd({ type: 'Claim', site: site.id }))).toMatchObject({ ok: false, code: 'already-claimed' });
@@ -48,7 +49,7 @@ describe('claim', () => {
   });
 
   it('is solid, selectable and never overlapped by field asteroids', () => {
-    const s = createNewGame(content);
+    const s = openWorld(createNewGame(content));
     for (const a of s.asteroids) expect(Math.hypot(a.x - site.x, a.y - site.y)).toBeGreaterThan(site.collisionRadius + a.radius);
     expect(must(content, s, { type: 'SelectTarget', target: site.id }).target).toBe(site.id);
     const rammed = steps(content, flyTo(content, s, site.x, site.y, site.collisionRadius + 20), { thrust: { x: site.x - s.ship.x, y: site.y - s.ship.y }, brake: false }, 200);
@@ -229,23 +230,28 @@ describe('hauling', () => {
 });
 
 describe('tutorial and bottleneck', () => {
-  it('leads from claim to build to first refined batch, naming the real blocker at each stage', () => {
-    let s = { ...atSite(40), tutorial: { step: content.tutorialSteps.findIndex((t) => t.id === 'claim'), skipped: false } };
-    const stepId = (): string => content.tutorialSteps[s.tutorial.step]!.id;
+  it('mission 1.3 leads from claim to build to first refined batch while the colony names the real blocker', () => {
+    const HOLLOW = 'mission.ch1.hollow-17';
+    // Chapter 1 so far: the opening and Mara's job are done, and the rock has been surveyed.
+    let s: GameState = { ...atSite(40), credits: 2000, missions: { active: { [HOLLOW]: { stage: 1, counts: {}, done: [], missed: [], startedTick: 0 } }, completed: ['mission.ch1.broken-contract', 'mission.ch1.empty-rock'], pinned: HOLLOW } };
+    const next = (): string | undefined => nextObjective(content, s, HOLLOW)?.id;
+    expect(next()).toBe('claim-rock');
     s = must(content, s, { type: 'Claim', site: site.id });
-    expect(stepId()).toBe('build');
+    expect(next()).toBe('build-solar');
     expect(selectColony(content, s)!.bottleneck).toMatch(/starter kit/i);
     s = must(content, s, { type: 'Build', def: REFINERY, socket: 0 });
-    expect(stepId()).toBe('build');
     expect(selectColony(content, s)!.bottleneck).toMatch(/recipe/i);
     s = must(content, s, { type: 'SetRecipe', building: s.colony!.buildings[0]!.id, recipe: 'recipe.ferrite-plates' });
     expect(selectColony(content, s)!.bottleneck).toMatch(/power/i);
     s = must(content, s, { type: 'Build', def: SOLAR, socket: 1 });
-    expect(stepId()).toBe('refine');
+    expect(next()).toBe('build-depot');
     expect(selectColony(content, s)!.bottleneck).toMatch(/ferrite ore/i);
+    s = must(content, s, { type: 'Build', def: 'building.storage.depot', socket: 2 });
+    expect(next()).toBe('refine-plates');
     s = must(content, s, { type: 'Transfer', resource: FERRITE, units: 40, direction: 'to-colony' });
     s = steps(content, s, HOLD, 12 * SECOND + 2);
-    expect(stepId()).toBe('free');
     expect(selectColony(content, s)!.bottleneck).toBeNull();
+    // Plates made before the stage began never count; the batch just finished does.
+    expect(s.missions.active[HOLLOW]!.counts['refine-plates']).toBe(3);
   });
 });

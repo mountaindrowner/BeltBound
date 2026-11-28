@@ -179,8 +179,28 @@ export interface FleetJob {
   readonly recalled: boolean;
 }
 
+/** One mission in progress: which stage, what has been counted, which objectives are latched done. */
+export interface MissionProgress {
+  readonly stage: number;
+  /** Counted objectives (mine, sell, produce, destroy): units or kills since the stage began. */
+  readonly counts: Readonly<Record<string, number>>;
+  /** Latched objectives of the current stage. */
+  readonly done: readonly string[];
+  /** Optional objectives of earlier stages that were left undone. */
+  readonly missed: readonly string[];
+  readonly startedTick: number;
+}
+
+export interface MissionsState {
+  readonly active: Readonly<Record<string, MissionProgress>>;
+  /** Completed mission ids, in order; a mission's rewards apply once, by id. */
+  readonly completed: readonly string[];
+  /** The one pinned mission the HUD follows (masterplan: at most one pinned primary). */
+  readonly pinned: string | null;
+}
+
 export interface GameState {
-  readonly schemaVersion: 11;
+  readonly schemaVersion: 12;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -230,6 +250,11 @@ export interface GameState {
   /** "<dialogue>/<node>" -> chosen choice id. A node's effects apply at most once, ever. */
   readonly resolvedChoices: Readonly<Record<string, string>>;
   readonly tutorial: { readonly step: number; readonly skipped: boolean };
+  readonly missions: MissionsState;
+  /** Transmissions waiting to be read, oldest first (dialogue ids). */
+  readonly comms: readonly string[];
+  /** Ship-locker consumables by supply id (outside the cargo hold). */
+  readonly supplies: Readonly<Record<string, number>>;
 
   /** Recently applied command ids, for idempotent replays. */
   readonly processedCommands: readonly string[];
@@ -299,7 +324,18 @@ export type GameEvent =
   | { readonly type: 'SectorChanged'; readonly from: string; readonly to: string }
   | { readonly type: 'Discovered'; readonly landmark: string }
   | { readonly type: 'Salvaged'; readonly landmark: string; readonly credits: number; readonly cargo: Readonly<Record<string, number>> }
-  | { readonly type: 'DroneSold'; readonly drone: string; readonly resource: string; readonly units: number; readonly credits: number };
+  | { readonly type: 'DroneSold'; readonly drone: string; readonly resource: string; readonly units: number; readonly credits: number }
+  | { readonly type: 'MissionStarted'; readonly mission: string }
+  | { readonly type: 'ObjectiveCompleted'; readonly mission: string; readonly objective: string }
+  | { readonly type: 'MissionStageCompleted'; readonly mission: string; readonly stage: string }
+  | { readonly type: 'MissionCompleted'; readonly mission: string }
+  | { readonly type: 'MissionPinned'; readonly mission: string | null }
+  | { readonly type: 'TransmissionQueued'; readonly dialogue: string }
+  | { readonly type: 'SupplyGiven'; readonly supply: string; readonly units: number }
+  | { readonly type: 'SupplyUsed'; readonly supply: string; readonly hull: number }
+  | { readonly type: 'ModuleGiven'; readonly module: string; readonly instance: string }
+  | { readonly type: 'GoodsGiven'; readonly resource: string; readonly toStorage: number; readonly toHold: number }
+  | { readonly type: 'CargoHandedOver'; readonly resource: string; readonly units: number };
 
 export function cargoUsed(cargo: Readonly<Record<string, number>>): number {
   let total = 0;

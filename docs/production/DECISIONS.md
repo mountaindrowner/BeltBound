@@ -264,3 +264,18 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Colour alone | Ore colours on the chart carry a named legend; hostility already has a red border plus words on the target card | owner colour-vision review |
 | Frame timing | Measured in the flight scene with `performance.now()` around the fixed steps and our scene update; frame interval between updates; a 900-frame ring buffer read only by the e2e probe, no cost when nobody reads it | — |
 | Budget evidence | Headless runs are a regression baseline only; §14.1 pass/fail needs real devices | devices available |
+
+## 2026-11-28 — missions and chapter 1
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Opening vs 1.1 | Part I §06.3 (five-minute onboarding) overrides v1.0's 1.1 where they differ: 1.1's required objectives are the onboarding's (sell 10 ore, fit, answer Brrk) instead of "mine 25 ferrite"; v1.0's three training buoys are kept as optional calibration objectives; the onboarding ends with PIP offering the first free choice | first novice test |
+| Claim, build, refine | Taught by mission 1.3 instead of the tutorial (Part I: teach claim and production later, one concept at a time) | — |
+| Where Hollow-17 is | The masterplan's first claim is "Hollow-17"; this build's claim site (M2-01) is outside Dock Nine and Hollow-17 is already a separate sector. The deed is the Hollow-17 survey crew's filing for the Dock Nine rock (their planned depot); the sector Hollow-17 is their old operation | owner story review |
+| Deferred rewards | 1.3's starter docking pad and the first three mastery nodes need systems that do not exist (docking at a colony, mastery); recorded as M4-03, not silently dropped. "Unlock workshop" is moot: Part I puts fitting in the first five minutes | M4-03 |
+| Locks | Story gates are data (`requires` with the sentence the player sees): the first claim needs the deed, the Cinder lane needs Hollow-17. Saves from before the campaign keep both open | — |
+| Old saves | v11 → v12 starts chapter 1; objectives already met by the state complete on the first tick and pay once (a save that sold ore has that counted) | — |
+| Effects | One reviewed whitelist for dialogue choices, stage effects and rewards (masterplan §12.1); a delivery must require the goods it takes (validated) | new effect types |
+| Raids before a claim | Raids still only recur once there is a claim; a mission can call one raid earlier (1.2's warning) | — |
+| HUD strip | After onboarding it shows the pinned mission's next objective; with nothing pinned it shows the first accepted contract | — |
+| System tests and bots | Tests of other systems and the balance bots start past the story gates (deed, lane), stated in their helpers; the campaign has its own tests | — |

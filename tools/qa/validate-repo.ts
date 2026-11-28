@@ -30,6 +30,7 @@ const REQUIRED_M0 = [
   'content/factions.json', 'src/domain/reputation.ts', 'tests/integration/reputation.test.ts',
   'src/domain/scanner.ts', 'tests/integration/scanner.test.ts', 'tests/fixtures/save-v8-trusted-with-contracts.json',
   'tools/balance/agents.ts', 'tools/balance/run.ts', 'docs/balance/FINDINGS.md', 'docs/testing/evidence/performance.md',
+  'content/missions.json', 'content/supplies.json', 'src/domain/missions.ts', 'tests/integration/missions.test.ts', 'tests/fixtures/save-v11-colony-before-campaign.json',
   'content/audio.json', 'src/audio/routing.ts', 'src/platform/audio/web-audio-engine.ts', 'tests/unit/audio.test.ts',
   'content/languages.json', 'src/domain/language.ts', 'tests/integration/language.test.ts', 'tests/fixtures/save-v10-docked-in-cinder.json',
   'src/domain/hazards.ts', 'tests/integration/cinder.test.ts', 'art/recipes/stations/foundry-exchange.json', 'art/recipes/backgrounds/cinder-ember-ring.json',

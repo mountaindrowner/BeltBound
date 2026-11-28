@@ -29,8 +29,12 @@ export function createNewGame(content: Content): GameState {
     fit[slot] = instance;
   }
 
+  // Missions with no prerequisites are in the journal from the first moment (started quietly: no event at launch).
+  const opening = [...content.missions.values()].filter((m) => m.start === 'auto' && m.requires.missions.length === 0 && m.requires.flags.length === 0 && m.startEffects.length === 0);
+  const active = Object.fromEntries(opening.map((m) => [m.id, { stage: 0, counts: {}, done: [], missed: [], startedTick: 0 }]));
+
   return {
-    schemaVersion: 11,
+    schemaVersion: 12,
     contentVersion: def.contentVersion,
     revision: 0,
     tick: 0,
@@ -67,6 +71,9 @@ export function createNewGame(content: Content): GameState {
     dialogue: null,
     resolvedChoices: {},
     tutorial: { step: 0, skipped: false },
+    missions: { active, completed: [], pinned: opening.find((m) => m.primary)?.id ?? null },
+    comms: [],
+    supplies: {},
     processedCommands: [],
   };
 }

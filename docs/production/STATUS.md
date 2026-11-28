@@ -1,6 +1,25 @@
 # Status
 
-**Phase:** M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+**Phase:** M4 started: the mission engine and chapter 1 of the campaign are built (M4-01). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+
+## 2026-11-28 — ticket M4-01: missions and chapter 1 (A Ship and a Claim)
+
+Goal (masterplan §15 M4, §12.4 mission grammar, v1.0 §10 chapter 1, Part I §06.3 onboarding): the campaign starts. A data-driven mission system and the three chapter 1 missions, written in full.
+
+Changes:
+- **Engine** (`src/domain/missions.ts`): missions are stages of reusable objective nodes (flag, sell, mine, reach, carry, claim, build, produce, salvage, destroy), optional objectives, stage effects, rewards applied once by mission id, auto-start on prerequisites. One effect whitelist (`applyEffects`) now serves dialogue choices too, with new effects (start/pin mission, transmission, take cargo, give storage/module/supply, raid). Dialogue choices can require goods or a flag and say why when they cannot be picked; dialogues can open at a node chosen by flags.
+- **Content** (`content/missions.json`, five new conversations): 1.1 Broken Contract (PIP; the five-minute onboarding's actions, optional calibration buoys; 300 Cr and a repair kit; PIP then offers the first free choice), 1.2 The Empty Rock (Mara Venn arrives in her tug; the survey skiff Tallow; a raider comes; 15 silicate; the claim deed and a choice of laser; 450 Cr), 1.3 Hollow-17 (Ivo Serrat; survey three socket sites, claim, solar, refinery, depot, 12 plates; 900 Cr, 20 plates, the Cinder lane opens).
+- **Locks as data**: the first claim needs the deed; the Cinder lane needs the Hollow-17 registration; Mara appears with her job. Each lock carries the sentence the player sees.
+- **UI**: the HUD strip follows the pinned mission after onboarding (with counts); a Journal in the menu (pin/unpin, objectives, reward, what is done); a COMMS button lights up with waiting transmissions; mission waypoints blink in space with edge chevrons and a flag on the sector chart; locked dialogue choices show their reason; the repair kit is used from the menu. New cues: comms incoming, comms open, PIP chirp, objective done, mission complete.
+- **Onboarding**: the tutorial now ends after Brrk (Part I §06.3); claim, build and refine are taught by mission 1.3.
+- **Saves**: schema 12 (`missions`, `comms`, `supplies`), migration 11 → 12 with a v11 fixture written by the previous build; content validation refuses prerequisite cycles, unknown references, unstartable missions, all-optional stages and deliveries that take goods without requiring them.
+- Raids keep coming only once there is a claim (as before); a mission can call a single raid earlier.
+
+Verified: `npm run check` (**243 tests**, 18 new in `missions.test.ts`: the whole chapter through commands and ticks, rewards once, the carry rule, locks, comms, supplies, save round trip, the v11 migration paying the opening once, validation), `npm run build`; screenshots of the comms button, PIP's transmission, the journal, a waypoint chevron, a locked choice and the chart flag looked at. `npm run qa:capture`: pending, recorded in the next commit.
+
+Not verified: anyone playing the chapter, its pacing (masterplan: 0–1.5 h) or whether the jokes land; portraits (placeholder frames); the writing has had no narrative-editor pass.
+
+---
 
 ## 2026-11-28 — quality pass 4: accessibility and performance
 

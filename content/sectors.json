@@ -126,6 +126,18 @@
           "collisionRadius": 20,
           "talkRadius": 90,
           "dialogue": "dialogue.brrk.first-contact"
+        },
+        {
+          "id": "contact.mara-venn",
+          "name": "Mara Venn \u00b7 Second Opinion",
+          "sprite": "hull.ragline.sifter",
+          "x": 170,
+          "y": 250,
+          "heading": 2.6,
+          "collisionRadius": 26,
+          "talkRadius": 100,
+          "dialogue": "dialogue.mara.empty-rock",
+          "appearsWith": "mara.arrived"
         }
       ],
       "fixedAsteroids": [
@@ -240,7 +252,11 @@
               "x": -42,
               "y": -2
             }
-          ]
+          ],
+          "requires": {
+            "flag": "deed.first-claim",
+            "lockedText": "You need a claim deed for this rock. Mara Venn may know where to find one."
+          }
         }
       ],
       "threat": {
@@ -309,6 +325,20 @@
           "description": "A dead traffic relay. Its log still lists ships that never came back.",
           "salvage": {
             "credits": 220,
+            "cargo": {}
+          }
+        },
+        {
+          "id": "landmark.tallow",
+          "name": "Survey skiff Tallow",
+          "kind": "wreck",
+          "sprite": "hull.vela.pipit",
+          "rotation": 4.1,
+          "x": -760,
+          "y": 720,
+          "description": "A Hollow-17 survey skiff, powered down and drifting. Her transponder is still blinking a claim filing.",
+          "salvage": {
+            "credits": 60,
             "cargo": {}
           }
         }
@@ -421,6 +451,10 @@
           "to": {
             "sector": "sector.cinder.foundry-exchange",
             "gate": "gate.foundry.anchor-lane"
+          },
+          "requires": {
+            "flag": "unlock.cinder",
+            "lockedText": "The Union keeps the Cinder lane closed to unregistered pilots. Register a working claim (Hollow-17) to open it."
           }
         }
       ],
