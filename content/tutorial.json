@@ -224,6 +224,30 @@
       "target": "best-run",
       "text": "I keep every price you have seen. Trade shows the best run you know from here.",
       "detail": "Remembered prices are the ones you saw; other ships trade too. A full hold is how a run is sized."
+    },
+    {
+      "id": "lesson.second-claim",
+      "trigger": "second-claim-ready",
+      "done": "has-second-colony",
+      "target": "claim",
+      "text": "Your licence now covers two rocks. Tap the open one, fly close and press CLAIM.",
+      "detail": "Each rock keeps its own storage, power and drones. A trade dock reaches the stations in its own rock's system."
+    },
+    {
+      "id": "lesson.trade-dock",
+      "trigger": "has-trade-dock",
+      "done": "route-set",
+      "target": "manage",
+      "text": "Your trade dock runs one route: goods, a station in this system, and what to keep.",
+      "detail": "Set it in MANAGE, on the dock's row. The shuttle flies only while the dock has power and the game is open, and sells at the live price."
+    },
+    {
+      "id": "lesson.fusion",
+      "trigger": "has-fusion",
+      "done": null,
+      "target": "manage",
+      "text": "Fusion burns one fuel cell from storage every ten minutes, and only while the rock needs power.",
+      "detail": "Keep fuel cells in the rock's storage. Closed-game time neither burns nor powers it; solar arrays still work then."
     }
   ]
 }
