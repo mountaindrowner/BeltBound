@@ -1,5 +1,5 @@
 import { audioManifest } from '../audio/manifest.ts';
-import { bossCharging, cueForEvent, jumpCue, loopLevels, MIN_GAP_MS, nextMood, playerFire, TELEGRAPH_CUE, wantedMood, type Mood } from '../audio/routing.ts';
+import { bossCharging, cueForEvent, jumpCue, loopLevels, MIN_GAP_MS, nextMood, playerFires, TELEGRAPH_CUE, wantedMood, type Mood } from '../audio/routing.ts';
 import type { Content } from '../domain/content-types.ts';
 import type { GameEvent, GameState } from '../domain/state.ts';
 import type { WebAudioEngine } from '../platform/audio/web-audio-engine.ts';
@@ -13,7 +13,8 @@ export class AudioDirector {
   private readonly lastPlayed = new Map<string, number>();
   private mood: { mood: Mood; pending: Mood | null; since: number } = { mood: 'explore', pending: null, since: 0 };
   private lastHitTick = -1_000_000;
-  private nextShotAt = 0;
+  /** Each gun's next audible shot, by slot: every fitted weapon keeps its own cadence. */
+  private readonly nextShotAt = new Map<string, number>();
   private wasCharging = false;
   private readonly content: Content;
   private readonly engine: WebAudioEngine;
@@ -69,10 +70,10 @@ export class AudioDirector {
     const charging = !paused && bossCharging(this.content, state);
     if (charging && !this.wasCharging) this.cue(TELEGRAPH_CUE);
     this.wasCharging = charging;
-    const fire = paused ? null : playerFire(this.content, state);
-    if (fire && t >= this.nextShotAt) {
+    for (const fire of paused ? [] : playerFires(this.content, state)) {
+      if (t < (this.nextShotAt.get(fire.slot) ?? 0)) continue;
       this.engine.play(fire.cue);
-      this.nextShotAt = t + 1000 / fire.perSecond;
+      this.nextShotAt.set(fire.slot, t + 1000 / fire.perSecond);
     }
     const system = this.content.sectors.get(state.sectorId)!.system;
     const theme = audioManifest().music.find((m) => m.use === 'region' && m.system === system) ?? audioManifest().music[0]!;

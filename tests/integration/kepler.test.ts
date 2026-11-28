@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ENEMY_EXTRAS } from '../../src/domain/hostiles.ts';
 import { gateRoute, selectReachMap, selectSectorMap, selectSystemMap } from '../../src/application/navigation.ts';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
 import { selectHangar, selectTarget, selectTrade, selectWorkshop } from '../../src/application/selectors.ts';
@@ -399,7 +400,7 @@ describe('Helix security (masterplan §9: patrol corvette, shield frigate)', () 
   it('a scripted Helix blockade always fights: patrol manners are for ordinary patrols', () => {
     const s = corridor(0);
     const def = content.enemies.get(CORVETTE)!;
-    const posted: EnemyState = { id: 'enemy.instance.9', def: CORVETTE, x: 0, y: 0, heading: 0, hull: 260_000, shield: 160_000, lastHitTick: 0, mode: 'approach', cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: 'encounter.blockade' };
+    const posted: EnemyState = { id: 'enemy.instance.9', def: CORVETTE, x: 0, y: 0, heading: 0, hull: 260_000, shield: 160_000, lastHitTick: 0, mode: 'approach', cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: 'encounter.blockade', ...ENEMY_EXTRAS };
     expect(engages(def, posted, s)).toBe(true);
     expect(engages(def, { ...posted, encounter: null }, s)).toBe(false);
   });

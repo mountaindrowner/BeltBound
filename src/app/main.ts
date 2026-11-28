@@ -3,6 +3,7 @@ import { Game } from '../application/game.ts';
 import { SaveService } from '../application/save-service.ts';
 import { courseWaypoint, selectSectorMap, type Course } from '../application/navigation.ts';
 import { factionName, pickEntity, selectHud, selectTarget, withControlSide } from '../application/selectors.ts';
+import { setPieceToast } from '../application/set-piece-toasts.ts';
 import { translate } from '../domain/language.ts';
 import { drawSector } from '../ui/map-draw.ts';
 import { bundledContent } from '../content/bundled.ts';
@@ -86,7 +87,7 @@ function saveSoundSettings(s: SoundSettings): void {
 }
 const AUTOSAVE_TICKS = 30 * 30;
 /** Transactions that must be durable before anything else happens (masterplan §05.4). */
-const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'LaneJumped', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'ShipCaptured', 'ShipSold', 'ContractAccepted', 'ContractDeclined', 'ContractCompleted', 'ContractAbandoned', 'AmendsMade', 'ScanPulsed', 'DeepScanned', 'CaptainHired', 'JobAssigned', 'PhraseLearned', 'PhrasebookBought', 'JobRecalled', 'FleetJobEnded', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed', 'MissionCompleted', 'MissionStageCompleted', 'MissionPinned', 'SupplyUsed', 'HullGiven', 'DroneGiven', 'HullGranted', 'CreditsPaid', 'EnemySurrendered', 'WreckRecovered', 'EncounterArmed', 'EncounterResolved', 'EncounterWithdrew', 'BossPhaseChanged', 'RouteSet', 'DockTraded', 'ClaimSlotsRaised']);
+const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'LaneJumped', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'ShipCaptured', 'ShipSold', 'ContractAccepted', 'ContractDeclined', 'ContractCompleted', 'ContractAbandoned', 'AmendsMade', 'ScanPulsed', 'DeepScanned', 'CaptainHired', 'JobAssigned', 'PhraseLearned', 'PhrasebookBought', 'JobRecalled', 'FleetJobEnded', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed', 'MissionCompleted', 'MissionStageCompleted', 'MissionPinned', 'SupplyUsed', 'HullGiven', 'DroneGiven', 'HullGranted', 'CreditsPaid', 'EnemySurrendered', 'WreckRecovered', 'EncounterArmed', 'EncounterResolved', 'EncounterWithdrew', 'BossPhaseChanged', 'RouteSet', 'DockTraded', 'ClaimSlotsRaised', 'ScenarioArmed', 'ScenarioStarted', 'ScenarioPaused', 'ScenarioEnded', 'AllyLost', 'RunWaypoint', 'FleetBought']);
 
 function loadMirrorSetting(): boolean {
   try {
@@ -381,6 +382,8 @@ async function boot(): Promise<void> {
   game.onRejected(() => audio.onRejected());
   // Patrols that hailed and moved on, so their leaving is not called a pirate breaking off (presentation only).
   const hailedPatrols = new Set<string>();
+  // Wing ships (escorts, set-piece raiders, interceptors): their own coming and going is told by the set piece's toasts.
+  const wingShips = new Set<string>();
   game.subscribe((events) => {
     let panelChange = false;
     let mustSave = false;
@@ -388,7 +391,7 @@ async function boot(): Promise<void> {
       if (SAVE_ON.has(e.type)) mustSave = true;
       if (e.type === 'Docked' || e.type === 'Undocked' || e.type === 'DialogueOpened' || e.type === 'DialogueClosed' || e.type === 'ChoiceResolved') panelChange = true;
       // Fleet trips change what the Hangar shows while you are docked.
-      if (e.type === 'FleetSold' || e.type === 'FleetJobEnded') panelChange = true;
+      if (e.type === 'FleetSold' || e.type === 'FleetJobEnded' || e.type === 'FleetBought') panelChange = true;
       if (e.type === 'MiningStopped' && reasons[e.reason]) hud.showToast(reasons[e.reason]!);
       if (e.type === 'Sold') hud.showToast(`Sold ${e.units} for ${e.credits.toLocaleString('en-US')} Cr${e.fee > 0 ? ` (brokerage ${e.fee.toLocaleString('en-US')})` : ''}`);
       if (e.type === 'ModuleInstalled') hud.showToast(`${content.modules.get(e.module)!.name} fitted`);
@@ -406,6 +409,14 @@ async function boot(): Promise<void> {
       }
       if (e.type === 'Salvaged') hud.showToast(`Salvaged ${[e.credits > 0 ? `${e.credits} Cr` : '', ...Object.entries(e.cargo).map(([r, n]) => `${n} ${content.resources.get(r)!.name.toLowerCase()}`)].filter(Boolean).join(', ')}`);
       if (e.type === 'TutorialAdvanced' && e.step === content.tutorialSteps.length - 1 && !game.state.tutorial.skipped && !events.some((x) => x.type === 'MissionCompleted')) hud.showToast(withControlSide(content.tutorialSteps[e.step]!.text, mirrored));
+      const piece = setPieceToast(content, game.state, e);
+      if (piece) hud.showToast(piece.text, piece.ms);
+      if (e.type === 'EnemySpawned' && game.state.encounter.wing.some((w) => w.id === e.enemy)) wingShips.add(e.enemy);
+      if ((e.type === 'EnemySpawned' || e.type === 'EnemyDestroyed' || e.type === 'EnemyLeft') && wingShips.has(e.enemy)) {
+        if (e.type !== 'EnemySpawned') wingShips.delete(e.enemy);
+        if (e.type === 'EnemyDestroyed') hud.showToast('Raider down.', 1600);
+        continue;
+      }
       if (e.type === 'EnemySpawned') {
         const def = content.enemies.get(e.def)!;
         const refuge = homeStation(content, content.sectors.get(game.state.sectorId)!).station.name;

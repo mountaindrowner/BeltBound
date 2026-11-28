@@ -6,12 +6,14 @@ import { droneBuyBlocker, droneCapacity, minimumLoad, nearestRock } from '../dom
 import { isVisited } from './navigation.ts';
 import { boardingBlocker, boardingBlockerText, contest, LINK_TICKS, surrenderBlocker, surrenderBlockerText, surrenderTerms } from '../domain/boarding.ts';
 import { bossPhase, isBeaten } from '../domain/encounters.ts';
+import { hostileById, hostiles } from '../domain/hostiles.ts';
+import { allyDef, convoyOfAlly, defenceCentre, RUN_LOCK_FULL, runStartBlocker, scenarioFlag } from '../domain/scenarios.ts';
 import { bestHoldRun, brokerage, knownPrices, restrictedBlocker, tradeBuyQuote, tradeSellQuote } from '../domain/trade.ts';
 import { hailOf, passing } from '../domain/patrols.ts';
-import { enemyIntent, homeStation, isDisabled } from '../domain/combat.ts';
+import { enemyIntent, homeStation, isDisabled, wallUp, weaponsInRange } from '../domain/combat.ts';
 import { DEEP_SCAN_TICKS, deepScanBlocker, pulseReadyIn } from '../domain/scanner.ts';
 import { clauseBonusPermille, fluencyName, fluencyOf, knownPhrases, translate, type Translation } from '../domain/language.ts';
-import { assignBlocker, captainFee, commandCost, commandPoints, commandUsed, hasCaptain, mineableIn, planJob } from '../domain/fleet.ts';
+import { assignBlocker, captainFee, commandCost, commandPoints, commandUsed, hasCaptain, laneFreeRoute, mineableIn, planJob, stationOf } from '../domain/fleet.ts';
 import { completionBlocker, dockedBoardStation, MAX_ACCEPTED } from '../domain/contracts.ts';
 import { BAND_NAMES, bandOf, contractRefusal, priceAt, priceChangePercent, restitutionCost, type Band } from '../domain/reputation.ts';
 import { SIM_HZ } from '../domain/clock.ts';
@@ -65,7 +67,7 @@ export function selectHud(content: Content, state: GameState): HudView {
     cargoCapacity: stats.cargoCapacity,
     // Once onboarding is over the strip disappears; the final line is shown once as a toast instead.
     // After it, the first accepted contract's next step is the standing objective (the journal always shows the next action).
-    objective: state.tutorial.step >= last ? missionObjective(content, state) || contractObjective(content, state) : content.tutorialSteps[state.tutorial.step]!.text,
+    objective: state.tutorial.step >= last ? scenarioLine(content, state) ?? (missionObjective(content, state) || contractObjective(content, state)) : content.tutorialSteps[state.tutorial.step]!.text,
     tutorialDone: state.tutorial.step >= last,
     docked: state.dockedAt !== null,
     inDialogue: state.dialogue !== null,
@@ -92,8 +94,13 @@ export interface TargetView {
   /** A third: terms for a beaten crew (with BOARD beside it when a pod is fitted), or towing a wreck home. */
   readonly tertiary?: ContextAction;
   readonly hostile?: boolean;
-  /** A boss: its title, the phase it is in (1-based) of how many, and the telegraph while it charges. */
-  readonly boss?: { readonly title: string; readonly phase: number; readonly phases: number; readonly phaseName: string; readonly warning: string | null };
+  /** An allied ship (a convoy freighter): drawn in the ally colour, never fired on. */
+  readonly ally?: boolean;
+  /**
+   * A boss: its title, the phase it is in (1-based) of how many, the telegraph while it charges, and otherwise a
+   * standing note on its phase mechanic (a shield wall's generator, escorts out), both for the boss intent line.
+   */
+  readonly boss?: { readonly title: string; readonly phase: number; readonly phases: number; readonly phaseName: string; readonly warning: string | null; readonly note: string | null };
 }
 
 /** The DEEP SCAN button for a landmark or rock, or SCANNING with progress while one runs. */
@@ -138,11 +145,12 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     };
   }
 
-  const enemy = state.encounter.enemy;
-  if (enemy && enemy.id === state.target) {
+  const enemy = hostileById(state, state.target);
+  if (enemy) {
     const def = content.enemies.get(enemy.def)!;
     const d = Math.hypot(state.ship.x - enemy.x, state.ship.y - enemy.y);
     const weapon = stats.weapon;
+    const wing = enemy.group !== null;
     const disabled = isDisabled(enemy, state.tick);
     const now = enemyIntent(enemy, def, state.tick);
     const phase = bossPhase(def, enemy);
@@ -157,19 +165,27 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
           : patrolling
             ? now === 'fleeing' ? 'Patrol: moving on' : hailOf(def, state)?.warning === true ? 'Patrol: closing to warn you' : 'Patrol: closing to check your transponder'
             : { closing: 'Closing in', charging: 'Charging guns', firing: 'Shooting at you', repositioning: 'Repositioning', fleeing: enemy.encounter !== null ? 'Returning to its post' : 'Fleeing', regrouping: 'Regrouping' }[now];
-    const boss = def.boss === null || phase === null ? undefined : { title: def.boss.title, phase: enemy.phase + 1, phases: def.boss.phases.length, phaseName: phase.name, warning: !disabled && now === 'charging' ? phase.telegraph : null };
+    const boss = def.boss === null || phase === null ? undefined : { title: def.boss.title, phase: enemy.phase + 1, phases: def.boss.phases.length, phaseName: phase.name, warning: !disabled && now === 'charging' ? phase.telegraph : null, note: bossNote(state, def, enemy) };
     const meter = !disabled && enemy.disable > 0 ? ` · Disable ${Math.floor((enemy.disable * 100) / (def.hull * 1000))}%` : '';
-    const detail = `${boss ? `${boss.phaseName} (${boss.phase}/${boss.phases}) · ` : ''}Hull ${Math.ceil(enemy.hull / 1000)}/${def.hull} · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}${meter} · ${intent}`;
-    const inRange = weapon !== null && d <= weapon.range;
+    // A wing ship says what it is after: you, a freighter, a structure, or its flagship's flank.
+    const role = !wing ? '' : enemy.group!.startsWith('escort:') ? 'Escort · ' : enemy.aim?.startsWith('ally.') ? 'Raiding the convoy · ' : enemy.aim?.startsWith('structure.') ? 'Attacking the zone · ' : enemy.group!.startsWith('run:') ? 'Interceptor · ' : '';
+    const detail = `${role}${boss ? `${boss.phaseName} (${boss.phase}/${boss.phases}) · ` : ''}Hull ${Math.ceil(enemy.hull / 1000)}/${def.hull} · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}${meter} · ${intent}`;
+    // Every fitted gun fires on its own range: say how many reach it.
+    const reaching = weaponsInRange(stats, d).length;
+    const inRange = reaching > 0;
+    const guns = stats.weapons.length;
+    const reach = guns > 1 && reaching > 0 && reaching < guns ? `${reaching} of ${guns} guns in range` : null;
     const action: ContextAction = weapon === null
       ? { kind: 'attack', label: 'ATTACK', enabled: false, reason: 'No weapon fitted' }
       : state.combat.firing
-        ? { kind: 'cease', label: 'CEASE FIRE', enabled: true, reason: inRange ? 'Your guns are firing' : 'Out of range: close in' }
+        ? { kind: 'cease', label: 'CEASE FIRE', enabled: true, reason: inRange ? (reach ?? (guns > 1 ? `All ${guns} guns firing` : 'Your guns are firing')) : 'Out of range: close in' }
         : patrolling
           ? { kind: 'attack', label: 'ATTACK', enabled: true, reason: `Not hostile: firing on it costs ${-(def.patrol?.provokedReputation ?? 0)} ${factionName(content, def.faction)} standing` }
-          : { kind: 'attack', label: 'ATTACK', enabled: true, reason: inRange ? 'In range' : 'Auto-fires once in range' };
+          : { kind: 'attack', label: 'ATTACK', enabled: true, reason: inRange ? (reach ?? 'In range') : 'Auto-fires once in range' };
     let secondary: ContextAction | undefined;
-    if (state.boarding !== null) {
+    if (wing) {
+      // Wing ships are fought, never boarded or bought off.
+    } else if (state.boarding !== null) {
       secondary = { kind: 'abort-board', label: 'ABORT', enabled: true, reason: `Boarding team aboard · ${Math.floor((state.boarding.ticks * 100) / LINK_TICKS)}%` };
     } else if (stats.boarding > 0) {
       const c = contest(content, state, enemy);
@@ -182,7 +198,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     // Terms for a beaten crew (masterplan 3.2): offered only once it is beaten, with the price on the button.
     const price = surrenderTerms(content, enemy);
     let terms: ContextAction | undefined;
-    if (state.boarding === null && price !== null && isBeaten(def, enemy, state.tick)) {
+    if (!wing && state.boarding === null && price !== null && isBeaten(def, enemy, state.tick)) {
       const blocker = surrenderBlocker(content, state);
       const where = homeStationName(content, state);
       terms = { kind: 'surrender', label: `TERMS · ${price.toLocaleString('en-US')} Cr`, enabled: blocker === null, reason: blocker === null ? `Pay ${price.toLocaleString('en-US')} Cr: the crew abandons ship and the hull goes to ${where}` : surrenderBlockerText(content, state, blocker) };
@@ -192,7 +208,19 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     // Without a pod, the terms sit beside ATTACK; with one, they come third.
     const second = state.boarding === null ? (secondary ?? terms) : undefined;
     const third = state.boarding === null && secondary !== undefined ? terms : undefined;
-    return { id: enemy.id, name: def.name, detail, distance: Math.max(0, Math.round(d - (weapon?.range ?? 0))), x: enemy.x, y: enemy.y, radius: def.collisionRadius, action: shown, ...(second ? { secondary: second } : {}), ...(third ? { tertiary: third } : {}), hostile: !patrolling, ...(boss ? { boss } : {}) };
+    return { id: enemy.id, name: def.name, detail, distance: Math.max(0, Math.round(d - stats.weaponRange)), x: enemy.x, y: enemy.y, radius: def.collisionRadius, action: shown, ...(second ? { secondary: second } : {}), ...(third ? { tertiary: third } : {}), hostile: !patrolling, ...(boss ? { boss } : {}) };
+  }
+
+  const ally = convoyOfAlly(state, state.target);
+  if (ally) {
+    const def = content.scenarios.convoys.get(ally.convoy.id)!;
+    const ship = allyDef(def, ally.ship.id)!;
+    const d = Math.hypot(state.ship.x - ally.ship.x, state.ship.y - ally.ship.y);
+    const status = ally.ship.arrived ? 'arrived' : convoyHolding(content, state, ally.convoy) ? 'holding for its escort' : 'under way';
+    return {
+      id: ally.ship.id, name: ship.name, detail: `${def.name} · allied freighter · Hull ${Math.ceil(ally.ship.hull / 1000)}/${ship.hull} · Shield ${Math.ceil(ally.ship.shield / 1000)}/${ship.shield} · ${status}`,
+      distance: Math.max(0, Math.round(d)), x: ally.ship.x, y: ally.ship.y, radius: ship.collisionRadius, action: { kind: 'none' }, hostile: false, ally: true,
+    };
   }
 
   const gate = sector.gates.find((g) => g.id === state.target);
@@ -447,7 +475,8 @@ function describeDelta(before: ShipStats, after: ShipStats): string {
   if (after.miningRateMilli !== before.miningRateMilli) parts.push(`mining ${sign((after.miningRateMilli - before.miningRateMilli) / 1000)}/s`);
   if (after.speedPercent !== before.speedPercent) parts.push(`speed ${sign(after.speedPercent - before.speedPercent)}%`);
   if (after.scanRange !== before.scanRange) parts.push(`scan ${sign(after.scanRange - before.scanRange)}`);
-  if ((after.weapon?.dps ?? 0) !== (before.weapon?.dps ?? 0)) parts.push(`damage ${sign((after.weapon?.dps ?? 0) - (before.weapon?.dps ?? 0))} dps`);
+  // Every fitted gun fires, so the change is to the whole battery's damage.
+  if (after.weaponDps !== before.weaponDps) parts.push(`damage ${sign(after.weaponDps - before.weaponDps)} dps`);
   parts.push(`power ${after.powerUsed}/${after.powerBudget}`);
   return parts.join(' · ');
 }
@@ -518,7 +547,8 @@ export function pickEntity(content: Content, state: GameState, x: number, y: num
     ...sector.claimSites.map((c) => ({ id: c.id, x: c.x, y: c.y, r: c.collisionRadius })),
     ...sector.gates.map((g) => ({ id: g.id, x: g.x, y: g.y, r: 24 })),
     ...presentLandmarks(sector, state).map((l) => ({ id: l.id, x: l.x, y: l.y, r: Math.max(14, l.collisionRadius) })),
-    ...(state.encounter.enemy ? [{ id: state.encounter.enemy.id, x: state.encounter.enemy.x, y: state.encounter.enemy.y, r: content.enemies.get(state.encounter.enemy.def)!.collisionRadius + 6 }] : []),
+    ...hostiles(state).map((e) => ({ id: e.id, x: e.x, y: e.y, r: content.enemies.get(e.def)!.collisionRadius + 6 })),
+    ...alliesHere(content, state).map((a) => ({ id: a.ship.id, x: a.ship.x, y: a.ship.y, r: a.radius + 4 })),
   ];
   let best: string | null = null;
   let bestD = Infinity;
@@ -1444,6 +1474,7 @@ const minutes = (ticks: number): string => {
 function orderTitle(content: Content, state: GameState, order: FleetOrder): string {
   const res = content.resources.get(order.resource)!.name.toLowerCase();
   if (order.kind === 'mine') return `Mine ${res} in ${content.sectors.get(order.sector)!.name}`;
+  if (order.kind === 'trade') return `Trade ${res} to ${stationOf(content, order.to)?.station.name ?? 'another station'}`;
   const site = [...content.sectors.values()].flatMap((x) => x.claimSites).find((c) => c.id === order.site);
   // With one claim it is simply "your colony"; with several, the rock is named.
   return `Haul ${res} from ${state.colonies.length > 1 && site ? site.claimedName : 'your colony'}`;
@@ -1457,7 +1488,9 @@ function fleetView(content: Content, state: GameState, ship: StoredShip): FleetS
     const plan = planJob(content, state, ship, ship.job.order);
     const total = { outbound: plan.outTicks, working: plan.workTicks, returning: plan.backTicks, unloading: plan.unloadTicks }[ship.job.phase];
     const pct = total > 0 ? Math.min(99, Math.floor((ship.job.ticks * 100) / total)) : 0;
-    status = `${orderTitle(content, state, ship.job.order)} · ${ship.job.phase} ${pct}%${ship.job.recalled ? ' · recalled: last trip' : ''}`;
+    // A trade loop names its legs; a captain waiting at home for a margin says why.
+    const tradeLeg = ship.job.order.kind === 'trade' ? { working: plan.blocked !== null ? `waiting at home: ${plan.blocked.charAt(0).toLowerCase()}${plan.blocked.slice(1)}` : 'buying', outbound: 'hauling out', unloading: 'selling', returning: 'flying home' }[ship.job.phase] : null;
+    status = `${orderTitle(content, state, ship.job.order)} · ${tradeLeg ?? ship.job.phase}${tradeLeg !== null && ship.job.phase === 'working' && plan.blocked !== null ? '' : ` ${pct}%`}${ship.job.recalled ? ' · recalled: last trip' : ''}`;
   }
   const options: JobOption[] = [];
   if (captain && ship.job === null) {
@@ -1467,11 +1500,25 @@ function fleetView(content: Content, state: GameState, ship: StoredShip): FleetS
     for (const sector of system) for (const r of mineableIn(sector)) if (station.market[r]) orders.push({ kind: 'mine', sector: sector.id, resource: r });
     // Haul from any colony in this ship's system, in claim order.
     for (const c of state.colonies) if (content.sectors.get(sectorOfSite(content, c.site))!.system === home.system) for (const r of Object.keys(c.storage)) if (station.market[r]) orders.push({ kind: 'haul', resource: r, site: c.site });
+    // Trade routes: goods sold here to every other station in the system (no lane) that buys them, best margin shown first.
+    for (const r of Object.keys(station.market)) {
+      for (const sector of system) {
+        if (laneFreeRoute(content, home.id, sector.id) === null) continue;
+        for (const far of sector.stations) if (far.id !== station.id && far.market[r]) orders.push({ kind: 'trade', resource: r, to: far.id });
+      }
+    }
     for (const order of orders) {
       const plan = planJob(content, state, ship, order);
       const trip = plan.outTicks + plan.workTicks + plan.backTicks + plan.unloadTicks;
-      const perMin = trip > 0 ? Math.round((plan.creditsPerTrip * 60 * SIM_HZ) / trip) : 0;
-      const details = plan.unitsPerTrip > 0 && trip > 0 ? `${plan.unitsPerTrip} per trip · ${minutes(trip)} a trip · ~${plan.creditsPerTrip.toLocaleString('en-US')} Cr a trip (~${perMin.toLocaleString('en-US')} Cr/min)` : 'Nothing to carry';
+      // A trade route earns its margin, not its takings.
+      const earned = plan.creditsPerTrip - plan.costPerTrip;
+      const perMin = trip > 0 ? Math.round((earned * 60 * SIM_HZ) / trip) : 0;
+      const name = content.resources.get(order.resource)!.name.toLowerCase();
+      const details = plan.unitsPerTrip <= 0 || trip <= 0
+        ? (order.kind === 'trade' ? (plan.blocked ?? 'Nothing to buy') : 'Nothing to carry')
+        : order.kind === 'trade'
+          ? `Buy ${plan.unitsPerTrip} ${name} here for ${plan.costPerTrip.toLocaleString('en-US')} Cr · sell for ${plan.creditsPerTrip.toLocaleString('en-US')} Cr · ${earned >= 0 ? '+' : ''}${earned.toLocaleString('en-US')} Cr a trip of ${minutes(trip)} (~${perMin.toLocaleString('en-US')} Cr/min, prices move as it trades)`
+          : `${plan.unitsPerTrip} per trip · ${minutes(trip)} a trip · ~${plan.creditsPerTrip.toLocaleString('en-US')} Cr a trip (~${perMin.toLocaleString('en-US')} Cr/min)`;
       const risk = plan.wearPermille > 0 ? `Raiders: ${plan.wearPermille / 10}% hull wear per trip; home below ${content.fleet.returnBelowPermille / 10}%` : 'Safe';
       options.push({ order, title: orderTitle(content, state, order), details, risk, creditsPerMinute: perMin, blocked: assignBlocker(content, state, ship, order) });
     }
@@ -1704,4 +1751,127 @@ export function selectSupplies(content: Content, state: GameState): { readonly i
     const reason = state.dockedAt !== null ? 'docked: the workshop repairs' : state.combat.hull >= max ? 'hull is sound' : null;
     return { id, name: def.name, count, repair: def.repairHull, reason };
   });
+}
+
+// ---------- Bosses, allies and set pieces ----------
+
+/** The boss intent line between telegraphs: its phase mechanic as it stands (null when there is nothing to say). */
+function bossNote(state: GameState, def: EnemyDefLike, enemy: EnemyStateLike): string | null {
+  const phase = bossPhase(def, enemy);
+  if (phase === null) return null;
+  if (phase.shieldWall !== null) {
+    if (wallUp(def, enemy, state.tick)) return `SHIELD WALL: hits feed its generator (ion best) · ${Math.floor((enemy.generator * 100) / (phase.shieldWall.strength * 1000))}%`;
+    return `GENERATOR DOWN ${Math.ceil((enemy.generatorDownUntilTick - state.tick) / SIM_HZ)}s: its hull is open`;
+  }
+  const escorts = state.encounter.wing.filter((e) => e.group === `escort:${enemy.id}`).length;
+  if (escorts > 0) return `${escorts} escort${escorts === 1 ? '' : 's'} out: they fly at you, it keeps its distance`;
+  if (phase.ram !== null) return 'Rams between broadsides: watch the charge line and sidestep it';
+  return null;
+}
+type EnemyDefLike = Parameters<typeof bossPhase>[0];
+type EnemyStateLike = Parameters<typeof bossPhase>[1];
+
+/** Allied freighters in the player's sector, with their size. */
+export function alliesHere(content: Content, state: GameState): { readonly convoy: string; readonly ship: GameState['scenarios']['convoys'][number]['ships'][number]; readonly name: string; readonly sprite: string; readonly radius: number; readonly hullMax: number; readonly shieldMax: number }[] {
+  const out: ReturnType<typeof alliesHere>[number][] = [];
+  for (const c of state.scenarios.convoys) {
+    const def = content.scenarios.convoys.get(c.id)!;
+    if (def.sector !== state.sectorId) continue;
+    for (const ship of c.ships) {
+      const sh = allyDef(def, ship.id)!;
+      out.push({ convoy: c.id, ship, name: sh.name, sprite: sh.sprite, radius: sh.collisionRadius, hullMax: sh.hull, shieldMax: sh.shield });
+    }
+  }
+  return out;
+}
+
+/** True while a convoy waits for its escort (you are not close enough to its lead freighter, or not in its sector). */
+export function convoyHolding(content: Content, state: GameState, convoy: GameState['scenarios']['convoys'][number]): boolean {
+  const def = content.scenarios.convoys.get(convoy.id)!;
+  if (def.sector !== state.sectorId || state.dockedAt !== null) return true;
+  const lead = convoy.ships.find((x) => !x.arrived) ?? convoy.ships[0];
+  return lead === undefined || Math.hypot(state.ship.x - lead.x, state.ship.y - lead.y) > def.escortRadius;
+}
+
+const pct = (have: number, max: number): number => (max <= 0 ? 0 : Math.ceil((have * 100) / max));
+
+/**
+ * The objective strip while a set piece is under way here (it replaces the mission line until it ends): the
+ * convoy's freighters, hull and next waypoint, or why it holds; the zone's wave and integrity; the run's next
+ * waypoint, distance and lock. Null when nothing is under way.
+ */
+export function scenarioLine(content: Content, state: GameState): string | null {
+  for (const r of state.scenarios.runs) {
+    const def = content.scenarios.runs.get(r.id)!;
+    if (r.status !== 'running' || def.sector !== state.sectorId) continue;
+    const wp = def.waypoints[r.waypoint]!;
+    const d = Math.max(0, Math.round(Math.hypot(wp.x - state.ship.x, wp.y - state.ship.y) - wp.radius));
+    return `RUN ${def.name}: ${wp.name} (${r.waypoint + 1}/${def.waypoints.length}) · ${d} away · LOCK ${Math.floor((r.lock * 100) / RUN_LOCK_FULL)}%`;
+  }
+  for (const d of state.scenarios.defences) {
+    const def = content.scenarios.defences.get(d.id)!;
+    if (d.status !== 'active' || def.sector !== state.sectorId) continue;
+    const raiders = state.encounter.wing.filter((e) => e.group === `defence:${d.id}`).length;
+    const wave = d.nextWaveTick !== null ? `wave ${d.wave + 1}/${def.waves.length} in ${Math.max(0, Math.ceil((d.nextWaveTick - state.tick) / SIM_HZ))}s` : `wave ${d.wave + 1}/${def.waves.length} · ${raiders} raider${raiders === 1 ? '' : 's'}`;
+    return `HOLD ${def.name}: ${wave} · ${def.structure.name} ${pct(d.integrity, def.structure.integrity * 1000)}%`;
+  }
+  for (const c of state.scenarios.convoys) {
+    const def = content.scenarios.convoys.get(c.id)!;
+    const afloat = `${c.ships.length}/${def.ships.length} freighters`;
+    if (def.sector !== state.sectorId) return `ESCORT ${def.name}: holding in ${content.sectors.get(def.sector)!.name} until you join it · ${afloat}`;
+    const hull = c.ships.reduce((n, x) => n + x.hull, 0);
+    // Of the whole convoy as it set out: a lost freighter counts as nothing left.
+    const hullMax = def.ships.reduce((n, x) => n + x.hull * 1000, 0);
+    const lead = c.ships.find((x) => !x.arrived) ?? c.ships[0]!;
+    const leg = `waypoint ${Math.min(lead.leg, def.path.length - 1)}/${def.path.length - 1}`;
+    const raiders = state.encounter.wing.filter((e) => e.group === `convoy:${c.id}`).length;
+    const holding = convoyHolding(content, state, c) ? ` · holding: stay within ${def.escortRadius} of the lead` : '';
+    return `ESCORT ${def.name}: ${afloat} · hull ${pct(hull, hullMax)}% · ${leg}${raiders > 0 ? ` · ${raiders} raider${raiders === 1 ? '' : 's'}` : ''}${holding}`;
+  }
+  return null;
+}
+
+export interface ScenarioMarker {
+  readonly kind: 'zone' | 'zone-armed' | 'run-start' | 'run-waypoint' | 'run-next' | 'convoy-path';
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  readonly label: string;
+}
+
+/** Rings and paths the flight scene draws for set pieces in this sector (read-only, from state and content). */
+export function scenarioMarkers(content: Content, state: GameState): ScenarioMarker[] {
+  const out: ScenarioMarker[] = [];
+  for (const d of state.scenarios.defences) {
+    const def = content.scenarios.defences.get(d.id)!;
+    if (def.sector !== state.sectorId) continue;
+    const c = defenceCentre(content, def);
+    out.push({ kind: d.status === 'active' ? 'zone' : 'zone-armed', x: c.x, y: c.y, radius: def.radius, label: def.name });
+  }
+  for (const r of state.scenarios.runs) {
+    const def = content.scenarios.runs.get(r.id)!;
+    if (def.sector !== state.sectorId) continue;
+    if (r.status === 'armed') {
+      out.push({ kind: 'run-start', x: def.start.x, y: def.start.y, radius: def.start.radius, label: runStartBlocker(def, state) ?? def.name });
+      continue;
+    }
+    def.waypoints.forEach((wp, i) => {
+      if (i >= r.waypoint) out.push({ kind: i === r.waypoint ? 'run-next' : 'run-waypoint', x: wp.x, y: wp.y, radius: wp.radius, label: wp.name });
+    });
+  }
+  for (const c of state.scenarios.convoys) {
+    const def = content.scenarios.convoys.get(c.id)!;
+    if (def.sector !== state.sectorId) continue;
+    const lead = c.ships.find((x) => !x.arrived) ?? c.ships[0];
+    if (!lead) continue;
+    def.path.forEach((p, i) => {
+      if (i >= lead.leg) out.push({ kind: 'convoy-path', x: p.x, y: p.y, radius: i === def.path.length - 1 ? def.arriveRadius : 10, label: def.name });
+    });
+  }
+  return out;
+}
+
+/** Whether a set piece has ever reached this outcome (journal, tests). */
+export function scenarioOutcome(state: GameState, outcome: Parameters<typeof scenarioFlag>[0], id: string): boolean {
+  return state.flags[scenarioFlag(outcome, id)] === true;
 }

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { ENEMY_EXTRAS } from '../../src/domain/hostiles.ts';
 import { audioManifest, cueDuration, parseManifest } from '../../src/audio/manifest.ts';
 import { barEvents, pitchClasses, STEPS_PER_BAR } from '../../src/audio/music.ts';
 import { cueForEvent, jumpCue, layerGains, loopLevels, MIN_GAP_MS, MOOD_HOLD_MS, nextMood, playerFire, wantedMood } from '../../src/audio/routing.ts';
@@ -124,7 +125,7 @@ describe('routing', () => {
 
   it('the player weapon sounds only while really firing at a target in range, in its own timbre', () => {
     const s = base();
-    const enemy = { id: 'enemy.instance.1', def: 'enemy.red-wake.skirmisher', x: s.ship.x + 100, y: s.ship.y, heading: 0, hull: 140_000, shield: 0, lastHitTick: 0, mode: 'attack' as const, cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null };
+    const enemy = { id: 'enemy.instance.1', def: 'enemy.red-wake.skirmisher', x: s.ship.x + 100, y: s.ship.y, heading: 0, hull: 140_000, shield: 0, lastHitTick: 0, mode: 'attack' as const, cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null, ...ENEMY_EXTRAS };
     const firing: GameState = { ...s, encounter: { ...s.encounter, enemy }, target: enemy.id, combat: { ...s.combat, firing: true } };
     expect(playerFire(content, firing)).toEqual({ cue: 'combat.autocannon', perSecond: 8 });
     expect(playerFire(content, { ...firing, combat: { ...firing.combat, firing: false } })).toBeNull();
@@ -135,7 +136,7 @@ describe('routing', () => {
     const s = base();
     expect(wantedMood(content, { ...s, dockedAt: 'station.anchor.dock-nine' }, 9999)).toBe('calm');
     expect(wantedMood(content, s, 9999)).toBe('explore');
-    const enemy = { id: 'e', def: 'enemy.red-wake.skirmisher', x: s.ship.x + 200, y: s.ship.y, heading: 0, hull: 1000, shield: 0, lastHitTick: 0, mode: 'attack' as const, cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null };
+    const enemy = { id: 'e', def: 'enemy.red-wake.skirmisher', x: s.ship.x + 200, y: s.ship.y, heading: 0, hull: 1000, shield: 0, lastHitTick: 0, mode: 'attack' as const, cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null, ...ENEMY_EXTRAS };
     expect(wantedMood(content, { ...s, encounter: { ...s.encounter, enemy } }, 9999)).toBe('combat');
     expect(wantedMood(content, { ...s, encounter: { ...s.encounter, enemy: { ...enemy, mode: 'approach', x: s.ship.x + 900 } } }, 9999)).toBe('tension');
     expect(wantedMood(content, { ...s, combat: { ...s.combat, hull: 10_000 } }, 9999)).toBe('tension');

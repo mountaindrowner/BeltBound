@@ -549,7 +549,7 @@ describe('chapter 2 objective kinds', () => {
     const base = onStage(moreHands(), HANDS, 2);
     const s = stepMissions(content, base, [
       { type: 'Sold', station: 'station.anchor.dock-nine', resource: PLATES, units: 30, credits: 600, fee: 0 },
-      { type: 'FleetSold', ship: 'ship.instance.2', site: site.id, resource: PLATES, units: 30, credits: 600 },
+      { type: 'FleetSold', ship: 'ship.instance.2', station: 'station.anchor.dock-nine', site: site.id, resource: PLATES, units: 30, credits: 600 },
     ]);
     expect(s.missions.active[HANDS]!.counts).toEqual({});
     const done = stepMissions(content, s, [{ type: 'DroneSold', site: site.id, drone: 'drone.instance.2', resource: PLATES, units: 30, credits: 600 }]);

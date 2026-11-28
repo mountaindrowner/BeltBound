@@ -12,6 +12,7 @@ import { miningBlocker, sectorOf } from './commands.ts';
 export const SCANNER_RANGE = 600;
 import { stepDrones } from './drones.ts';
 import { stepTradeDocks } from './trade-dock.ts';
+import { stepScenarios } from './scenarios.ts';
 import type { Content } from './content-types.ts';
 import { stepShip, type FlightInput } from './flight.ts';
 import { resolveCollisions } from './sector.ts';
@@ -105,6 +106,8 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
   const engaged = next.encounter.enemy;
   next = stepCombat(content, next, events);
   next = stepBoarding(content, next, events);
+  // Set pieces after combat (this tick's hits and kills are in) and before missions (an outcome counts at once).
+  next = stepScenarios(content, next, events);
   next = stepContracts(content, next, events, engaged === null ? null : (content.enemies.get(engaged.def)?.faction ?? null));
   next = stepScanner(content, next, events);
   next = stepFleet(content, next, events);

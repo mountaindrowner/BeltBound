@@ -59,6 +59,8 @@ export function enterSector(content: Content, state: GameState, to: string, x: n
     events.push({ type: 'EnemyLeft', enemy: state.encounter.enemy.id, reason: 'broke-off' });
     withdrawn(state.encounter.enemy, events);
   }
+  // The wing breaks off too; set pieces in the old sector pause (src/domain/scenarios.ts).
+  for (const e of state.encounter.wing) events.push({ type: 'EnemyLeft', enemy: e.id, reason: 'broke-off' });
   if (state.target !== null) events.push({ type: 'TargetChanged', target: null });
   events.push({ type: 'SectorChanged', from, to });
   return {
@@ -69,7 +71,7 @@ export function enterSector(content: Content, state: GameState, to: string, x: n
     target: null,
     mining: { active: false, accumulator: 0 },
     combat: { ...state.combat, firing: false },
-    encounter: { ...state.encounter, enemy: null },
+    encounter: { ...state.encounter, enemy: null, wing: [] },
     boarding: null,
     scanner: { ...state.scanner, deep: null, knownRocks: [] },
     ship: { x, y, vx: 0, vy: 0, heading: heading + 0, throttle: 0 },

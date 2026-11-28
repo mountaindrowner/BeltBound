@@ -92,7 +92,7 @@ export function totalOre(content: Content, state: GameState, initial: GameState)
 export function rawContent(): RawContent {
   const read = (f: string): unknown => JSON.parse(readFileSync(`content/${f}`, 'utf8'));
   const dialogues = readdirSync('content/dialogues').filter((f) => f.endsWith('.json')).sort().map((f) => read(`dialogues/${f}`));
-  return { resources: read('resources.json'), modules: read('modules.json'), hulls: read('hulls.json'), sectors: read('sectors.json'), dialogues, buildings: read('buildings.json'), recipes: read('recipes.json'), drones: read('drones.json'), enemies: read('enemies.json'), contracts: read('contracts.json'), factions: read('factions.json'), fleet: read('fleet.json'), languages: read('languages.json'), systems: read('systems.json'), tutorial: read('tutorial.json'), missions: read('missions.json'), supplies: read('supplies.json'), newGame: read('new-game.json'), portraits: read('portraits.json') };
+  return { resources: read('resources.json'), modules: read('modules.json'), hulls: read('hulls.json'), sectors: read('sectors.json'), dialogues, buildings: read('buildings.json'), recipes: read('recipes.json'), drones: read('drones.json'), enemies: read('enemies.json'), contracts: read('contracts.json'), factions: read('factions.json'), fleet: read('fleet.json'), languages: read('languages.json'), systems: read('systems.json'), tutorial: read('tutorial.json'), missions: read('missions.json'), supplies: read('supplies.json'), newGame: read('new-game.json'), portraits: read('portraits.json'), scenarios: read('scenarios.json') };
 }
 
 /**

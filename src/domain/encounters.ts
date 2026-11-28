@@ -8,8 +8,9 @@ import type { EnemyState, GameEvent, GameState, ScriptedEncounter, StoredShip } 
  * Breaker). Pure helpers shared by combat, boarding, the commands, the
  * mission effects and the HUD.
  *
- * One encounter slot: the world has at most one hostile ship at a time
- * (`encounter.enemy`). A scripted encounter waits in a sector until the
+ * One lead slot: the world has at most one lead hostile at a time
+ * (`encounter.enemy`); a boss's escorts and set-piece raiders fly in the wing
+ * (`encounter.wing`, src/domain/hostiles.ts). A scripted encounter waits in a sector until the
  * player comes within its radius and the slot is free; while it waits,
  * ordinary raids hold off inside that radius, and a raider already there
  * is dealt with first (the scripted one waits for the slot, it never
@@ -109,7 +110,7 @@ export function scriptedEnemy(content: Content, state: GameState, e: ScriptedEnc
   const permille = phase > 0 ? Math.min(e.hullPermille, def.boss!.phases[phase]!.belowPermille) : e.hullPermille;
   const hull = Math.max(1000, Math.floor((def.hull * 1000 * permille) / 1000));
   const heading = Math.atan2(state.ship.x - e.x, -(state.ship.y - e.y)) + 0;
-  return { id: `enemy.instance.${state.encounter.nextEnemy}`, def: def.id, x: e.x, y: e.y, heading, hull, shield: def.shield * 1000, lastHitTick: 0, mode: 'approach', cycle: 0, disable: 0, disabledUntilTick: 0, phase, regroupUntilTick: 0, encounter: e.id };
+  return { id: `enemy.instance.${state.encounter.nextEnemy}`, def: def.id, x: e.x, y: e.y, heading, hull, shield: def.shield * 1000, lastHitTick: 0, mode: 'approach', cycle: 0, disable: 0, disabledUntilTick: 0, phase, regroupUntilTick: 0, encounter: e.id, group: null, provokedTick: 0, aim: null, generator: 0, generatorDownUntilTick: 0, rammedTick: 0 };
 }
 
 /** A scripted enemy left without being beaten: it waits again (from the phase it reached). */
