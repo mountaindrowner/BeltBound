@@ -1,6 +1,13 @@
 import { withControlSide, type HudView, type TargetView } from '../application/selectors.ts';
 import type { StickView } from '../platform/input/touch-controls.ts';
+import type { Rect } from '../render/edge-markers.ts';
 import { el } from './dom.ts';
+import { cardCandidates, placeTargetCard, type Circle } from './hud-layout.ts';
+
+/** The HUD boxes edge markers must not sit under (M4-12). */
+const BOX_IDS = ['status', 'objective', 'top-buttons', 'minimap', 'course', 'target-card', 'action-cluster', 'sector-name', 'coach'] as const;
+/** HUD geometry is re-measured this often (frames), and at once after a layout change. */
+const MEASURE_EVERY = 10;
 
 export interface HudCallbacks {
   readonly onAction: () => void;
@@ -40,6 +47,15 @@ export class Hud {
   private lastCredits: number | null = null;
   private lastCargo: number | null = null;
   private mirrored = false;
+  private frame = 0;
+  private boxCache: Rect[] = [];
+  private boxesAt = -MEASURE_EVERY;
+  /** Target card: which candidate place it is in (0 = home), whether it is shrunk, and its home geometry. */
+  private cardPlace = 0;
+  private cardCompact = false;
+  private cardHome: { bottom: number; w: number; h: number } | null = null;
+  private lastTarget: string | undefined = undefined;
+  private cardFrame: { at: number; left: number; right: number; rightTop: number; leftTop: number } | null = null;
 
   private pulse(node: HTMLElement, dir: 'up' | 'down'): void {
     node.classList.remove('pulse-up', 'pulse-down');
@@ -64,6 +80,76 @@ export class Hud {
     this.stage.classList.toggle('mirrored', mirrored);
     this.mirrored = mirrored;
     this.cache = ''; // the tutorial line names the stick's side
+    this.relayout();
+  }
+
+  /** Text size, mirroring or the window changed: measure the HUD again on the next frame. */
+  relayout(): void {
+    this.boxesAt = -MEASURE_EVERY;
+    this.cardHome = null;
+    this.cardFrame = null;
+    this.setCardPlace(0, false);
+  }
+
+  /** The visible HUD boxes in CSS pixels (cached; measured every few frames). */
+  boxes(): readonly Rect[] {
+    if (this.frame - this.boxesAt >= MEASURE_EVERY) {
+      this.boxesAt = this.frame;
+      this.boxCache = [];
+      if (!this.hud.hidden)
+        for (const id of BOX_IDS) {
+          const node = document.getElementById(id);
+          if (!node || node.hidden || node.closest('[hidden]')) continue;
+          const b = node.getBoundingClientRect();
+          if (b.width > 0 && b.height > 0) this.boxCache.push({ left: b.left, top: b.top, right: b.right, bottom: b.bottom });
+        }
+    }
+    return this.boxCache;
+  }
+
+  private setCardPlace(index: number, compact: boolean, at?: Rect): void {
+    this.cardPlace = index;
+    this.cardCompact = compact;
+    const st = this.targetCard.style;
+    if (index === 0 || !at) {
+      st.left = st.top = st.right = st.bottom = '';
+    } else {
+      st.left = `${Math.round(at.left)}px`;
+      st.top = `${Math.round(at.top)}px`;
+      st.right = 'auto';
+      st.bottom = 'auto';
+    }
+    this.targetCard.classList.toggle('compact', compact);
+    this.targetCard.dataset['place'] = compact ? 'compact' : String(index);
+    this.boxesAt = -MEASURE_EVERY;
+  }
+
+  /** Keep the target card off the thing it describes (M4-12): another place when the target is under it, else shrink. */
+  private placeCard(target: Circle | null): void {
+    if (this.targetCard.hidden || target === null) {
+      if (this.cardPlace !== 0 || this.cardCompact) this.setCardPlace(0, false);
+      return;
+    }
+    if (this.cardHome === null || (this.cardPlace === 0 && !this.cardCompact && this.frame % MEASURE_EVERY === 0)) {
+      if (this.cardPlace !== 0 || this.cardCompact) this.setCardPlace(0, false);
+      const b = this.targetCard.getBoundingClientRect();
+      this.cardHome = { bottom: b.bottom, w: b.width, h: b.height };
+    }
+    const home = this.cardHome;
+    if (this.cardFrame === null || this.frame - this.cardFrame.at >= MEASURE_EVERY) {
+      const rect = (id: string): DOMRect | null => {
+        const n = document.getElementById(id);
+        if (!n || n.hidden) return null;
+        const b = n.getBoundingClientRect();
+        return b.width > 0 && b.height > 0 ? b : null;
+      };
+      const below = (...ids: string[]): number => Math.max(0, ...ids.map((id) => rect(id)?.bottom ?? 0)) + 8;
+      this.cardFrame = { at: this.frame, left: rect('status')?.left ?? 12, right: rect('top-buttons')?.right ?? window.innerWidth - 12, rightTop: below('top-buttons', 'minimap', 'course'), leftTop: below('status', 'objective') };
+    }
+    const f = this.cardFrame;
+    const candidates = cardCandidates(home.w, home.h, { left: f.left, right: f.right }, home.bottom, this.mirrored ? { home: f.leftTop, other: f.rightTop } : { home: f.rightTop, other: f.leftTop }, this.mirrored);
+    const pick = placeTargetCard(candidates, target, this.cardCompact ? -1 : this.cardPlace);
+    if (pick.index !== this.cardPlace || pick.compact !== this.cardCompact) this.setCardPlace(pick.index, pick.compact, candidates[pick.index]);
   }
 
   setFlightVisible(visible: boolean): void {
@@ -80,7 +166,8 @@ export class Hud {
   }
 
   /** Called once per rendered frame; touches the DOM only when something changed. */
-  update(view: HudView, target: TargetView | null, stick: StickView, braking: boolean): void {
+  update(view: HudView, target: TargetView | null, stick: StickView, braking: boolean, targetOnScreen: Circle | null = null): void {
+    this.frame++;
     this.stickBase.hidden = !stick.active;
     if (stick.active) {
       this.stickBase.style.left = `${stick.originX}px`;
@@ -91,7 +178,12 @@ export class Hud {
 
     const action = target?.action;
     const key = JSON.stringify([view.shipName, view.credits, view.hull, view.shield, view.cargoUsed, view.cargoCapacity, view.objective, target?.id, target?.detail, target?.distance, action, target?.secondary, target?.tertiary, target?.boss, view.scan, view.comms]);
-    if (key === this.cache) return;
+    if (key === this.cache) {
+      this.placeCard(targetOnScreen);
+      return;
+    }
+    const newTarget = target?.id !== this.lastTarget;
+    this.lastTarget = target?.id;
     this.cache = key;
 
     // Comms: a lit button while transmissions wait (the incoming chirp is the sound; the button is the visible cue).
@@ -165,6 +257,9 @@ export class Hud {
     }
     // Toasts keep clear of however many action buttons are showing.
     document.documentElement.style.setProperty('--actions-w', `${this.cluster.offsetWidth + 16}px`);
+    // A new target (or none) re-measures the card at home: its size follows its text.
+    if (newTarget) this.cardHome = null;
+    this.placeCard(targetOnScreen);
   }
 
   showFatal(message: string): void {

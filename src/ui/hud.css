@@ -262,6 +262,8 @@ button:focus-visible {
   right: var(--pad-r);
   bottom: calc(var(--pad-b) + 84px);
   min-width: 176px;
+  /* A long reason line wraps instead of stretching the card across the screen (M4-12). */
+  max-width: min(46vw, 400px);
   padding: 6px 10px;
   line-height: 1.4;
   border: 2px solid var(--navy-2);
@@ -271,6 +273,16 @@ button:focus-visible {
 .mirrored #target-card {
   right: auto;
   left: var(--pad-l);
+}
+
+/* M4-12: when the target is under every place the card could go, it keeps only the name and the telegraph. */
+#target-card.compact {
+  min-width: 0;
+}
+
+#target-card.compact #target-detail,
+#target-card.compact #target-range {
+  display: none;
 }
 
 #target-name {

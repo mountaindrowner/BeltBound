@@ -17,6 +17,7 @@ import { resolveTap } from '../platform/input/touch-controls.ts';
 import { IndexedDbSaveStore } from '../platform/save/indexeddb-store.ts';
 import type { AssetRegistry } from '../render/asset-registry.ts';
 import { FlightScene } from '../render/flight-scene.ts';
+import { toViewRects, type Rect } from '../render/edge-markers.ts';
 import { fitView } from '../render/pixel-math.ts';
 import { el } from '../ui/dom.ts';
 import { Hud } from '../ui/hud.ts';
@@ -291,6 +292,7 @@ async function boot(): Promise<void> {
     nextTextSize: () => {
       textSize = (textSize + 1) % TEXT_SIZES.length;
       applyTextSize();
+      hud.relayout();
       try {
         localStorage.setItem(TEXT_KEY, TEXT_SIZES[textSize]!.id);
       } catch {
@@ -505,6 +507,12 @@ async function boot(): Promise<void> {
     // QA: render every cue and music layer offline and report peaks (no sound is played).
     (window as unknown as { beltbornAudioCheck: (wav: boolean) => Promise<unknown> }).beltbornAudioCheck = (wav) => renderAll(audioManifest(), wav);
     (window as unknown as { beltbornAudioRunning: () => boolean }).beltbornAudioRunning = () => audioEngine.running;
+    // QA: the edge markers drawn last frame and the HUD boxes they keep clear of, both in CSS pixels (M4-12).
+    (window as unknown as { beltbornHud: () => unknown }).beltbornHud = () => {
+      const c = phaser.canvas.getBoundingClientRect();
+      const k = c.width / phaser.canvas.width;
+      return { marks: scene.edgeMarks.map((m) => ({ x: c.left + m.x * k, y: c.top + m.y * k })), half: 7 * k, boxes: hud.boxes(), card: el('target-card').dataset['place'] ?? '0' };
+    };
     // QA: frame timing ring (simulation, scene update, draw submission, frame interval in ms), oldest first; `since` is a frame count from an earlier read.
     (window as unknown as { beltbornTiming: (since?: number) => unknown }).beltbornTiming = (since = 0) => {
       const t = scene.timing;
@@ -529,6 +537,18 @@ async function boot(): Promise<void> {
   // Things to say when the game first appears (a skipped save, colony output while away): after the title, if there is one.
   let greeting: (() => void) | null = null;
   const waypoint = (): { x: number; y: number; label: string; distance: number; viaGate: boolean } | null => (course ? courseWaypoint(content, game.state, course) : null);
+  // The HUD's boxes in view pixels, for the edge markers (re-converted whenever the HUD re-measures them).
+  let hudCss: readonly Rect[] | null = null;
+  let hudView: readonly Rect[] = [];
+  const hudBoxes = (): readonly Rect[] => {
+    const boxes = hud.boxes();
+    if (boxes !== hudCss) {
+      hudCss = boxes;
+      const c = phaser.canvas.getBoundingClientRect();
+      hudView = toViewRects(boxes, { left: c.left, top: c.top, right: c.right, bottom: c.bottom }, phaser.canvas.width);
+    }
+    return hudView;
+  };
   const scene = new FlightScene({
     game,
     registry,
@@ -537,6 +557,7 @@ async function boot(): Promise<void> {
     reviewSprite: () => (reviewIndex >= 0 ? hulls[reviewIndex]! : null),
     waypoint: () => waypoint(),
     reducedMotion: () => reducedMotion,
+    hudBoxes,
     onFrame: () => {
       if (!front?.blocking) audio.onFrame(game.state, isPaused() || panels.kind === 'map');
       if (!panels.isOpen) {
@@ -567,7 +588,10 @@ async function boot(): Promise<void> {
       if (sectorEl.textContent !== sectorName) sectorEl.textContent = sectorName;
       document.body.dataset['sector'] = game.state.sectorId;
       if (liveCounter % 6 === 0 && !panels.isOpen) drawSector(minimap, selectSectorMap(content, game.state), { compact: true, waypoint: wp, selected: game.state.target });
-      hud.update(selectHud(content, game.state), selectTarget(content, game.state), input.stick, input.braking);
+      const targetView = selectTarget(content, game.state);
+      // Where the target is on screen, so the target card never sits on it (M4-12).
+      const onScreen = targetView ? scene.worldToScreen(targetView.x, targetView.y) : null;
+      hud.update(selectHud(content, game.state), targetView, input.stick, input.braking, targetView && onScreen ? { x: onScreen.x, y: onScreen.y, r: Math.max(8, targetView.radius) * onScreen.scale } : null);
       // PIP's coaching: which cards could show is re-read a few times a second; the highlight follows every frame.
       if (liveCounter % 3 === 0 || coachRevision !== game.state.revision) {
         coachRevision = game.state.revision;
@@ -628,6 +652,7 @@ async function boot(): Promise<void> {
     phaser.scale.resize(fit.width, fit.height);
     phaser.canvas.style.width = `${fit.cssWidth}px`;
     phaser.canvas.style.height = `${fit.cssHeight}px`;
+    hud.relayout();
   };
   applyFit();
   window.addEventListener('resize', applyFit);
