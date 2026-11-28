@@ -1,0 +1,167 @@
+{
+  "batch": "M5-ART-03",
+  "part": "1 of 2: the Pale Procession theme (calm, tension and combat loops), chapter 5 sound effects, the Comet Maw creature art. Part 2 (portraits for chapter 5's new speakers) is written into this manifest or its own before its calls, by the session that runs it.",
+  "note": "PixelLab batch manifest (masterplan §09.1, §09.2 creature template, §11), written and committed before any call of this batch. Owner approval 2026-11-28 (docs/production/DECISIONS.md, 'PixelLab batch 3 (chapter 5)'): portraits for chapter 5's new speakers (2-4 expressions each), the Pale Procession theme (calm, tension and combat loops), the Comet Maw creature art, and comet, xenon and shipyard sound effects; hard cap 600 subscription generations (the subscription.generations unit of GET /v2/balance; 6948.7 before the batch). Part 1 may use at most 300 of them, leaving at least 300 for the portraits. Each call's charge is counted from its response (quoted_generations / usage / billing_usage) and the balance is read before each sub-batch. Generation runs only from throwaway scratch scripts in the session's scratchpad, in small reviewed sub-batches, never from repo scripts or CI. Auth is injected by the environment's proxy; no key is sent, printed or stored. Raw results are kept unmodified with JSON request sidecars (images: art/pixellab/raw/<asset-id>/<n>.png; audio: audio/pixellab/raw/<asset-id>/<n>.(mp3|wav)); cleaned picks in art/pixellab/clean/ and audio/pixellab/clean/; one provenance record per asset (art/provenance/<id>.md for images, audio/provenance/<id>.md for audio); everything candidate until the owner decides in docs/production/ART_REVIEW.md. No vocals, no speech, no artist names, no franchise lookalikes.",
+  "approval": "candidate",
+  "generationCap": 600,
+  "partCap": 300,
+  "balanceBefore": 6948.7,
+  "stopBelowForPart1": 6648.7,
+  "expectedGenerations": { "music": 42, "soundEffects": 28, "creature": 70, "total": 140, "contingency": "re-takes only where a take is unusable (a refused or silent result, a creature that does not read top-down); stop at 300 for this part whatever happens" },
+  "pilot": ["music.pale-procession.calm (one base request, 2 takes, then its loop)", "creature.comet-maw (one generate-image-v2 call, 4 candidates)"],
+  "pilotPlan": "Base song -> measure duration, loudness, low-end share, spectrograms -> loop the pick -> check seam; creature call -> look at 1x and 4x nearest, check palette, alpha, silhouette and facing -> then the rest in sub-batches of 3-6 requests.",
+  "endpoints": {
+    "music": "POST /v2/music: style, instrumental true, bpm, length_s (base only), exclude, style_weight, name, restyle_song_id (same melody, new style). Two takes per request, 10 generations (OpenAPI description). Poll GET /v2/music/{id}.",
+    "loop": "POST /v2/music/{song_id}/loop (no body): two loop takes with loop_start_s/loop_end_s, 4 generations (M5-AUDIO-01 receipts).",
+    "soundEffect": "POST /v2/sound-effects: prompt, seconds 0.5-30, name; one clip, ceil(0.614 x seconds) generations (OpenAPI cost table: up to 1.6 s is 1). Poll GET /v2/sound-effects/{id}.",
+    "creatureBase": "POST /v2/generate-image-v2: image_size 160x160 (86-170 px gives 4 candidates per call), no_background true, target_palette with the game palette colours below and max_colors 24, style_image the compiled candidate sprite hull.helix.leviathan (project art, pixel density/outline/shading only, style_options.color_palette false). Cost not stated in the OpenAPI document; M5-ART-02 paid 10 for 4 candidates at 96x112; the response is authoritative.",
+    "creatureStates": "POST /v2/edit-images-v2 (edit_with_text) on the cleaned base, image_size 160x160 (129-512 px: one frame per call), no_background true. Cost from the response (about 10 per call in M5-ART-02)."
+  },
+  "cleaningTargets": {
+    "music": "as M5-AUDIO-01 (node tools/audio/clean.ts): loop body at the returned loop points plus 0.5 s periodic padding, 30 Hz high-pass, one linear gain to -16 LUFS, true peak <= -1.5 dBTP, stereo MP3 96 kbps; in-game gain so the take sits where the other region takes sit (file RMS + gain + music group + 3.4 dB limiter makeup = -24.1 dBFS predicted, about -25 dBFS measured in the browser)",
+    "soundEffects": "as M5-AUDIO-01: trimmed, 2 ms fade-in, short fade-out, 10 ms silent lead-in, 30 Hz high-pass, mono, peak -1.5 dBFS, MP3 96 kbps; in-game sample gain from a per-cue in-mix RMS target (listed per cue below), the addendum's method, since the new cues have no measured synthesised level",
+    "creature": "transparent background, hard alpha only (alpha 0 or 255), every colour from art/style/palette.json (the atlas gate), at most 24 colours, exactly 160x160 with the body centred on the pivot (80, 80), facing north, no resampling; compiled by npm run art:compile into the sprite atlas as creature.comet-maw (and its states)"
+  },
+  "music": [
+    {
+      "assetId": "music.pale-procession.calm",
+      "category": "music-loop",
+      "theme": "music.pale-procession",
+      "themeTitle": "Pale Procession",
+      "system": "system.pale",
+      "mood": "calm",
+      "key": "E dorian",
+      "bpm": 72,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "Slow, stately and luminous space exploration theme for a long comet tail of ice and pale blue dust, in E dorian. A glassy bell synth carries a calm processional melody, a celesta plays slow rising arpeggios like drifting ice fragments, a soft fretless bass moves under it, an airy shimmering synth pad holds cold opalescent chords, and a low frame drum with soft mallet toms keeps a steady unhurried procession pulse. Cold, wondrous and serene; it keeps flowing steadily with no big ending.",
+            "instrumental": true,
+            "bpm": 72,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Pale Procession (calm)",
+            "length_s": 100
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        { "endpoint": "POST /v2/music/{song_id}/loop", "song": "the chosen take", "expectedGenerations": 4, "takes": 2 }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.pale-procession.calm.mp3 (stereo MP3 96 kbps, loop body 60-120 s, -16 LUFS integrated)"
+    },
+    {
+      "assetId": "music.pale-procession.tension",
+      "category": "music-loop",
+      "theme": "music.pale-procession",
+      "themeTitle": "Pale Procession",
+      "system": "system.pale",
+      "mood": "tension",
+      "key": "E dorian",
+      "bpm": 72,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "The same melody, colder and wary: thin icy tremolo strings carry the melody, a low pulsing analog synth throbs in the mid register, ticking percussion like cracking ice and a taut low tom keep the procession pulse, uneasy suspended chords on a dark glassy pad. Restrained suspense in a field of drifting ice, steady tempo, no big drum fills, keeps flowing with no ending.",
+            "instrumental": true,
+            "bpm": 72,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Pale Procession (tension)",
+            "restyle_song_id": "<chosen take of music.pale-procession.calm>"
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        { "endpoint": "POST /v2/music/{song_id}/loop", "song": "the chosen take", "expectedGenerations": 4, "takes": 2 }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.pale-procession.tension.mp3"
+    },
+    {
+      "assetId": "music.pale-procession.combat",
+      "category": "music-loop",
+      "theme": "music.pale-procession",
+      "themeTitle": "Pale Procession",
+      "system": "system.pale",
+      "mood": "combat",
+      "key": "E dorian",
+      "bpm": 72,
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "The same melody as a fight in the comet's tail: driving deep ensemble drums and tight electronic percussion in half time, a fast staccato string ostinato, a punchy mid-register synth bass, the melody on a bright cold lead synth with glassy stabs and crashing ice-like cymbals. Urgent and huge but clear, steady tempo, keeps driving with no ending.",
+            "instrumental": true,
+            "bpm": 72,
+            "exclude": "vocals, singing, choir, spoken word, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.6,
+            "name": "BELTBORN Pale Procession (combat)",
+            "restyle_song_id": "<chosen take of music.pale-procession.calm>"
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        { "endpoint": "POST /v2/music/{song_id}/loop", "song": "the chosen take", "expectedGenerations": 4, "takes": 2 }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.pale-procession.combat.mp3"
+    }
+  ],
+  "soundEffects": [
+    { "assetId": "hazard.band-warning", "category": "sound-effect", "use": "a moving hazard band of comet ice is about to sweep through the player's position (telegraph)", "inMixTargetDb": -22, "request": { "prompt": "a warning that a wall of fast comet ice is coming: a rising crackling hiss of ice crystals with two short cold sci-fi warning tones", "seconds": 1.4, "name": "BELTBORN hazard.band-warning" }, "takes": 2, "expectedGenerations": 2 },
+    { "assetId": "hazard.band-hit", "category": "sound-effect", "use": "ice from a hazard band strikes the ship", "inMixTargetDb": -26, "request": { "prompt": "a spaceship hull pelted by a burst of small ice fragments: sharp glassy ticks and a short metallic thump", "seconds": 0.8, "name": "BELTBORN hazard.band-hit" }, "takes": 2, "expectedGenerations": 2 },
+    { "assetId": "mining.xenon", "category": "sound-effect", "use": "a xenon pocket is tapped and captured (pickup)", "inMixTargetDb": -30, "request": { "prompt": "a pocket of pressurised noble gas captured into a canister: a short bright hiss sucked into a valve and a soft glassy chime", "seconds": 0.8, "name": "BELTBORN mining.xenon" }, "takes": 2, "expectedGenerations": 2 },
+    { "assetId": "loop.mining.xenon", "category": "sound-loop", "use": "the mining beam on xenon-bearing comet ice (the ore-specific beam loop, like loop.mining.ice)", "inMixTargetDb": "the level of loop.mining.ice", "request": { "prompt": "a continuous sci-fi mining laser beam venting pressurised gas from comet ice: a steady hum with a thin airy hiss and faint crystalline ringing, constant, no start or end", "seconds": 3.2, "name": "BELTBORN loop.mining.xenon" }, "takes": 1, "expectedGenerations": 2 },
+    { "assetId": "industry.assembler", "category": "sound-effect", "use": "the component assembler runs one assembly step", "inMixTargetDb": -28, "request": { "prompt": "a factory assembler machine in a space station: robotic arms whirring, a quick rivet gun burst and a clamp locking", "seconds": 1.4, "name": "BELTBORN industry.assembler" }, "takes": 2, "expectedGenerations": 2 },
+    { "assetId": "industry.shipyard", "category": "sound-effect", "use": "the shipyard moves a hull section into place (a build stage advances)", "inMixTargetDb": -24, "request": { "prompt": "a huge orbital shipyard gantry crane moving a heavy hull section: deep servo motors, a heavy metal clang and hydraulic hiss", "seconds": 1.6, "name": "BELTBORN industry.shipyard" }, "takes": 2, "expectedGenerations": 2 },
+    { "assetId": "industry.hull-complete", "category": "sound-effect", "use": "a manufactured or restored hull is complete", "inMixTargetDb": -20, "request": { "prompt": "a new starship finished in a shipyard: big docking clamps releasing with a hiss and a warm rising power-up hum of systems coming online", "seconds": 1.6, "name": "BELTBORN industry.hull-complete" }, "takes": 2, "expectedGenerations": 2 },
+    { "assetId": "creature.maw-roar", "category": "sound-effect", "use": "the Comet Maw's telegraph before it lunges or swallows (paired with its mouth-open sprite)", "inMixTargetDb": -20, "request": { "prompt": "a colossal ice creature in space opening its jaws: a deep resonant rumbling groan with cracking and grinding ice, nonverbal animal sound, no voice", "seconds": 1.6, "name": "BELTBORN creature.maw-roar" }, "takes": 2, "expectedGenerations": 2 },
+    { "assetId": "creature.maw-swallow", "category": "sound-effect", "use": "the Comet Maw swallows cargo, ice or a decoy", "inMixTargetDb": -21, "request": { "prompt": "a giant creature gulping a mass of ice and debris: a deep rushing suction, crunching ice and a heavy low thud", "seconds": 1.6, "name": "BELTBORN creature.maw-swallow" }, "takes": 2, "expectedGenerations": 2 },
+    { "assetId": "creature.maw-hit", "category": "sound-effect", "use": "the player's weapons strike the Comet Maw's ice plates", "inMixTargetDb": -28, "request": { "prompt": "a weapon shot striking thick armour plates of ice on a huge creature: a sharp ice crack and a short low rumble", "seconds": 0.8, "name": "BELTBORN creature.maw-hit" }, "takes": 2, "expectedGenerations": 2 },
+    { "assetId": "creature.maw-crack", "category": "sound-effect", "use": "one of the Comet Maw's ice plates breaks (phase change, paired with its damaged sprite)", "inMixTargetDb": -19, "request": { "prompt": "a massive plate of ice shattering off a giant creature in space: a loud splitting crack, falling ice shards and a deep groan", "seconds": 1.6, "name": "BELTBORN creature.maw-crack" }, "takes": 2, "expectedGenerations": 2 },
+    { "assetId": "expedition.launch", "category": "sound-effect", "use": "the comet expedition launches (the player confirms the manifest and departs)", "inMixTargetDb": -19, "request": { "prompt": "a convoy of spaceships launching together on an expedition: engines spooling up in sequence, a short radio beep and a deep surge of thrust", "seconds": 1.6, "name": "BELTBORN expedition.launch" }, "takes": 2, "expectedGenerations": 2 }
+  ],
+  "creature": [
+    {
+      "assetId": "creature.comet-maw",
+      "category": "creature-boss",
+      "width": 160,
+      "height": 160,
+      "pivot": [80, 80],
+      "view": "top-down, facing north (head and mouth toward the top of the image)",
+      "palette": "art/style/palette.json ramps space-navy, ice-rock, coolant-teal, tessel-trace, quor-violet, ool-mist, steel (33 colours sent as target_palette; max_colors 24)",
+      "styleImage": "hull.helix.leviathan (compiled candidate sprite, 96x150, project art from art/recipes): pixel density, outline and shading only",
+      "references": [],
+      "prompt": "Original top-down deep-space creature sprite, facing north, 160x160 pixels, viewed from directly above. A huge serpent-like comet leviathan made of ice and dust: a broad blunt head at the top with a wide round jaw ringed by jagged ice teeth, a thick body armoured with overlapping cracked plates of pale blue comet ice, short fin-like ice flukes along the sides, and a tapering tail of frozen dust at the bottom. Restrained luminous accents: a faint cyan glow in the plate seams and opalescent violet sheen. Clear collision-readable silhouette, dark outline, flat cel shading lit from the upper left, transparent background. Isolated full body only; no space backdrop, no stars, no shadow outside the sprite, no text, no copyrighted lookalike.",
+      "calls": [{ "endpoint": "POST /v2/generate-image-v2", "candidates": 4, "expectedGenerations": 10 }],
+      "rerolls": "up to 3 more calls if no candidate reads as top-down facing north with a clean silhouette",
+      "output": "art/pixellab/clean/creature.comet-maw.png (160x160, hard alpha, palette colours) -> atlas sprite creature.comet-maw"
+    },
+    {
+      "assetId": "creature.comet-maw.telegraph",
+      "category": "creature-boss-state",
+      "width": 160,
+      "height": 160,
+      "use": "the telegraph before a lunge or swallow: jaw open wide, the throat glowing",
+      "prompt": "Open the creature's jaw very wide at the top of the sprite, showing a dark throat with a bright cyan glow deep inside; keep the body, plates, colours, outline, size and position exactly the same.",
+      "calls": [{ "endpoint": "POST /v2/edit-images-v2", "expectedGenerations": 10 }],
+      "rerolls": "up to 2"
+    },
+    {
+      "assetId": "creature.comet-maw.damaged",
+      "category": "creature-boss-state",
+      "width": 160,
+      "height": 160,
+      "use": "after its ice plates break (the boss's later phase): plates cracked and missing, a darker exposed core",
+      "prompt": "Break several of the creature's ice armour plates: jagged cracks, missing plates exposing a darker violet inner body with glowing cyan seams; keep the silhouette, pose, colours, outline, size and position the same.",
+      "calls": [{ "endpoint": "POST /v2/edit-images-v2", "expectedGenerations": 10 }],
+      "rerolls": "up to 2"
+    }
+  ],
+  "keptSynthesised": "Nothing new: every new cue also has a synthesised recipe in content/audio.json, so it plays when its sample is missing or fails to decode.",
+  "terms": "The OpenAPI document (GET /v2/openapi.json, read 2026-11-28 by this session) has no termsOfService or licence field; whatever the responses return is recorded verbatim in the sidecars. The terms snapshot or link that masterplan §09.1 asks for is still owed."
+}
