@@ -1,0 +1,42 @@
+{
+  "id": "dialogue.rill.lane-beacon",
+  "start": "meet",
+  "repeat": "again",
+  "entries": [
+    { "flag": "rill.met", "node": "again" }
+  ],
+  "nodes": {
+    "meet": {
+      "speaker": "Rill",
+      "text": "Oh. You're the survey codes. Rill, Choir of Routes, beacon keeper and the only professional singer in Pale. Your codes woke Beacon Seventeen and Beacon Nine, and they woke up flat, so I spent a week teaching them the tune. You're welcome. No, I haven't heard of you.",
+      "choices": [
+        { "id": "beacons", "text": "The beacons sing?", "next": "beacons", "effects": [{ "type": "flag", "key": "rill.met" }] },
+        { "id": "jingle", "text": "I hear you write jingles.", "next": "jingle", "effects": [{ "type": "flag", "key": "rill.met" }] },
+        { "id": "bye", "text": "Thanks for the tune.", "next": null, "effects": [{ "type": "flag", "key": "rill.met" }] }
+      ]
+    },
+    "beacons": {
+      "speaker": "Rill",
+      "text": "Every lane beacon in the Reach sings its heading, every forty seconds, in Harmonic. Seventeen sings the Kepler lane, north of the Watch. Nine sings the Drift lane, west. Out in the tail the buoys sing where the ice was an hour ago, which is the Choir's idea of a joke.",
+      "choices": [
+        { "id": "jingle", "text": "And the jingles?", "next": "jingle", "effects": [] },
+        { "id": "bye", "text": "A slow joke.", "next": null, "effects": [] }
+      ]
+    },
+    "jingle": {
+      "speaker": "Rill",
+      "text": "For money, yes. Corporations, haulers, a funeral once, which was a misunderstanding. Get famous and I'll write you one. Four notes. You'll hate it and it won't leave your head. Fame first, though. I'm unimpressed so far.",
+      "choices": [
+        { "id": "bye", "text": "I'll work on the fame.", "next": null, "effects": [] }
+      ]
+    },
+    "again": {
+      "speaker": "Rill",
+      "text": "Still not famous. Seventeen is holding the tune, if you were wondering. Nobody ever wonders.",
+      "choices": [
+        { "id": "beacons", "text": "How do the beacons work again?", "next": "beacons", "effects": [] },
+        { "id": "bye", "text": "I was wondering.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

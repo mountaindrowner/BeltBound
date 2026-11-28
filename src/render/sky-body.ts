@@ -1,7 +1,7 @@
 import { SeededRandom } from '../domain/random.ts';
 
 /**
- * Living sky bodies: the distant giants, moons and suns behind a sector
+ * Living sky bodies: the distant giants, moons, suns and comets behind a sector
  * (masterplan §10.1 "planet disks with terminator shading, rings, moons ...
  * subtle animated aurora"). One pure, deterministic model serves both sides:
  * `npm run art:compile` renders frame t = 0 into the tracked, hashed PNG, and
@@ -99,7 +99,49 @@ export interface SkySunSpec {
   readonly crop: SkyCrop | null;
 }
 
-export type SkyBodySpec = SkyGiantSpec | SkyMoonSpec | SkySunSpec;
+/**
+ * A comet (masterplan §10.1 Pale: "pale blue comet tail"): a lumpy nucleus lit
+ * like a moon, a coma that breathes around it, a broad curved dust tail with
+ * striae and a narrow straight ion tail, both streaming away from the light.
+ * Motion: streamers and knots travel down the tails, the coma breathes, the
+ * nucleus terminator sways. `radius` is the coma's; the box covers the tail.
+ */
+export interface SkyCometSpec {
+  readonly kind: 'comet';
+  readonly seed: number;
+  /** Coma radius in pixels. */
+  readonly radius: number;
+  /** Nucleus radius as a share of the coma radius. */
+  readonly nucleus: number;
+  /** Nucleus rock ramp, dark to light, and the brightest index it uses. */
+  readonly ramp: readonly string[];
+  readonly maxTone: number;
+  readonly night: string;
+  /** Coma and dust tail colours, dark to light (the brightest only next to the nucleus). */
+  readonly coma: readonly string[];
+  /** Ion tail colours, dark to light. */
+  readonly ion: readonly string[];
+  /** Tail direction on screen, degrees (y down, 0 = right). */
+  readonly angle: number;
+  /** Tail length as a multiple of the coma radius. */
+  readonly length: number;
+  /** Dust tail half-angle and its bend over the tail's length, degrees (positive bends clockwise). */
+  readonly spread: number;
+  readonly bend: number;
+  readonly light: SkyLight;
+  /** Speed of streamers travelling down the tail, pixels per second. */
+  readonly spin: number;
+  /** Tail brightness: 1 for a comet seen from outside, more from inside its tail (the far tail stays visible). */
+  readonly density: number;
+  readonly crop: SkyCrop | null;
+}
+
+export type SkyBodySpec = SkyGiantSpec | SkyMoonSpec | SkySunSpec | SkyCometSpec;
+
+/** Axis roll and pitch in degrees (suns and comets have none). */
+function rollPitch(spec: SkyBodySpec): readonly [number, number] {
+  return spec.kind === 'giant' || spec.kind === 'moon' ? [spec.roll, spec.pitch] : [0, 0];
+}
 
 /** Slow positional drift of a landmark layer: amplitude in pixels [x, y] and period in seconds. */
 export interface SkyDrift {
@@ -126,6 +168,7 @@ export function packColour(hex: string): number {
 /** Every colour a body can ever draw (for palette checks). */
 export function skyColours(spec: SkyBodySpec): string[] {
   if (spec.kind === 'sun') return [...spec.ramp];
+  if (spec.kind === 'comet') return [...spec.ramp, spec.night, ...spec.coma, ...spec.ion];
   if (spec.kind === 'moon') return [...spec.ramp, spec.night, ...(spec.molten ?? [])];
   return [...spec.ramp, spec.night, ...(spec.storms ?? []), ...(spec.aurora ?? []), ...spec.atmosphere, ...(spec.ring?.ramp ?? [])];
 }
@@ -175,6 +218,8 @@ export function skyBox(spec: SkyBodySpec): { readonly w: number; readonly h: num
   let hy = r + 3;
   if (spec.kind === 'sun') {
     hx = hy = Math.max(r * spec.corona, r * spec.spikes) + 2;
+  } else if (spec.kind === 'comet') {
+    hx = hy = r * Math.max(1, spec.length) + 2;
   } else if (spec.kind === 'giant' && spec.ring) {
     const a = spec.ring.outer * r;
     const b = a * Math.sin(Math.max(1, spec.pitch) * DEG);
@@ -315,6 +360,20 @@ export class SkyBody {
   private readonly streamer: Float32Array;
   private readonly streamerPhase: readonly [number, number, number];
 
+  // Comets. Everything that does not move is worked out once per pixel when its row is built, so a frame only
+  // samples the two travelling noises: tail position (0..1, or -1 outside the tail), striae and knot coordinates
+  // across each tail (-1 outside it) with their fixed amplitudes, the coma's fixed density, jets (strength, and
+  // which jet in `code`), and nucleus surface tones (`code` on the disc).
+  private readonly tailT: Float32Array;
+  private readonly dustU: Float32Array;
+  private readonly dustA: Float32Array;
+  private readonly ionU: Float32Array;
+  private readonly ionA: Float32Array;
+  private readonly comaA: Float32Array;
+  private readonly jetA: Float32Array;
+  private readonly code: Uint8Array;
+  private readonly cometTables: { readonly edge: Float32Array; readonly dust: (u: number, v: number) => number; readonly knots: (u: number, v: number) => number; readonly seed: number } | null;
+
   // Per-frame constants.
   private L: readonly [number, number, number] = [0, 0, 1];
   private rim = 0.5;
@@ -359,8 +418,8 @@ export class SkyBody {
     };
 
     // Planet axis (north pole), tilted toward the viewer by `pitch` and rolled in the screen plane.
-    const roll = (spec.kind === 'sun' ? 0 : spec.roll) * DEG;
-    const pitch = (spec.kind === 'sun' ? 0 : spec.pitch) * DEG;
+    const roll = rollPitch(spec)[0] * DEG;
+    const pitch = rollPitch(spec)[1] * DEG;
     this.axis = [Math.sin(roll) * Math.cos(pitch), -Math.cos(roll) * Math.cos(pitch), Math.sin(pitch)];
 
     this.H = 2 * this.R;
@@ -374,7 +433,20 @@ export class SkyBody {
     this.streamer = new Float32Array(256);
     this.streamerPhase = [rng.nextFloat() * TAU, rng.nextFloat() * TAU, rng.nextFloat() * TAU];
 
-    if (spec.kind === 'giant') {
+    const comet = spec.kind === 'comet';
+    const m = comet ? n : 0;
+    this.tailT = new Float32Array(m);
+    this.dustU = new Float32Array(m);
+    this.dustA = new Float32Array(m);
+    this.ionU = new Float32Array(m);
+    this.ionA = new Float32Array(m);
+    this.comaA = new Float32Array(m);
+    this.jetA = new Float32Array(m);
+    this.code = new Uint8Array(m);
+    this.cometTables = comet ? this.cometSetup(rng) : null;
+    if (spec.kind === 'comet') {
+      this.cell = () => 0;
+    } else if (spec.kind === 'giant') {
       this.cell = this.giantSurface(spec, rng);
       if (spec.ring) this.ringNoise = this.ringTables(spec.ring, rng);
     } else if (spec.kind === 'moon') {
@@ -532,10 +604,14 @@ export class SkyBody {
   private buildRow(y: number): void {
     const { width, R, cx, cy } = this;
     const spec = this.spec;
+    if (spec.kind === 'comet') {
+      this.cometBuildRow(spec, y);
+      return;
+    }
     const [ax, ay, az] = this.axis;
     // Equator basis: e1 across the screen, e2 toward the viewer at longitude 0.
-    const roll = (spec.kind === 'sun' ? 0 : spec.roll) * DEG;
-    const pitch = (spec.kind === 'sun' ? 0 : spec.pitch) * DEG;
+    const roll = rollPitch(spec)[0] * DEG;
+    const pitch = rollPitch(spec)[1] * DEG;
     const e1x = Math.cos(roll);
     const e1y = Math.sin(roll);
     const e2x = -Math.sin(roll) * Math.sin(pitch);
@@ -635,6 +711,7 @@ export class SkyBody {
       const cellsBefore = this.cellsComputed;
       if (this.spec.kind === 'giant') this.giantRow(this.spec, y);
       else if (this.spec.kind === 'moon') this.moonRow(this.spec, y);
+      else if (this.spec.kind === 'comet') this.cometRow(this.spec, y);
       else this.sunRow(this.spec, y);
       spent += this.width + (this.cellsComputed - cellsBefore) * CELL_COST;
       this.frameRow++;
@@ -651,6 +728,174 @@ export class SkyBody {
     this.work(t, Number.POSITIVE_INFINITY);
     return this.pixels;
   }
+
+  /** A lumpy, elongated nucleus outline (radius per screen angle), static surface noise, and periodic striae for the tails. */
+  private cometSetup(rng: SeededRandom): NonNullable<SkyBody['cometTables']> {
+    const lump = periodicNoise(rng, 9, 1);
+    const edge = new Float32Array(256);
+    const dust = periodicNoise(rng, 40, 6);
+    const knots = periodicNoise(rng, 10, 5);
+    const seed = rng.nextInt(1 << 30);
+    // An elongated, lumpy body (a comet nucleus is a rubble pile, never a ball), its long axis at a seeded angle.
+    const axis = rng.nextFloat() * Math.PI;
+    for (let k = 0; k < 256; k++) {
+      const a = (k / 256) * TAU - axis;
+      const ellipse = 1 / Math.sqrt(Math.cos(a) ** 2 + (Math.sin(a) / 0.74) ** 2);
+      edge[k] = ellipse * (0.72 + 0.28 * lump(k / 256, 0));
+    }
+    return { edge, dust, knots, seed };
+  }
+
+  private cometBuildRow(spec: SkyCometSpec, y: number): void {
+    const { width, R, cx, cy } = this;
+    const tables = this.cometTables!;
+    const ca = Math.cos(spec.angle * DEG);
+    const sa = Math.sin(spec.angle * DEG);
+    const rn = R * spec.nucleus;
+    const L = R * spec.length;
+    const spread = Math.tan(spec.spread * DEG);
+    const bend = Math.tan(spec.bend * DEG);
+    // Jets leave the sunlit face; they follow the light's mean direction (its slow sway is too small to matter here).
+    const [l0x, l0y] = lightAt(spec.light, 0);
+    const sunward = Math.atan2(l0y, l0x);
+    const small = rn < R * 0.3;
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      const dx = x + this.ox + 0.5 - cx;
+      const dy = y + this.oy + 0.5 - cy;
+      const d = Math.hypot(dx, dy);
+      const al = dx * ca + dy * sa;
+      const ac = -dx * sa + dy * ca;
+      const theta = Math.atan2(dy, dx);
+      const k = Math.floor(((theta / TAU + 1) % 1) * 256) & 255;
+      const re = rn * tables.edge[k]!;
+      this.tailT[i] = -1;
+      this.dustU[i] = -1;
+      this.ionU[i] = -1;
+      if (d <= re) {
+        this.flags[i] = F_DISC;
+        const nx = dx / re;
+        const ny = dy / re;
+        const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+        this.nx[i] = nx;
+        this.ny[i] = ny;
+        this.nz[i] = nz;
+        // Dark crust with brighter ice patches; fixed to the rock (the nucleus turns too slowly to see).
+        const e = noise3(tables.seed, nx * 3.1 + 7, ny * 3.1 + 3, nz * 3.1) * 0.7 + noise3(tables.seed + 1, nx * 8, ny * 8, nz * 8) * 0.3;
+        this.code[i] = e > 0.62 ? spec.maxTone : e > 0.42 ? Math.max(1, spec.maxTone - 1) : Math.max(1, spec.maxTone - 2);
+        continue;
+      }
+      this.flags[i] = F_HALO;
+      // Coma: densest at the nucleus, stretched a little down the tail, thinner on the sunward side, with hoods and
+      // shells so it is never one flat ring.
+      const stretch = al > 0 ? d / (1 + 0.6 * Math.min(1, al / (R * 2))) : d * 1.08;
+      const comaD = Math.max(0, Math.min(1, 1 - (stretch - rn) / (R - rn)));
+      const hood = tables.knots((((theta - spec.angle * DEG) / TAU) % 1 + 1) % 1, (d / (R * 2.3)) % 1);
+      this.comaA[i] = comaD * comaD * comaD * (small ? 1 + 0.35 * hood : 0.4 + 0.6 * hood);
+      // Jets: three narrow fans of gas off the sunlit face.
+      this.jetA[i] = 0;
+      this.code[i] = 0;
+      if (d < rn + R * 0.9) {
+        const rel = theta - sunward;
+        for (let j = 0; j < 3; j++) {
+          let da = rel - (j - 1) * 0.55 - 0.12;
+          da -= TAU * Math.round(da / TAU);
+          if (Math.abs(da) > 0.13) continue;
+          const jet = (1 - (d - rn) / (R * 0.9)) * (1 - Math.abs(da) / 0.13) * 1.3;
+          if (jet > this.jetA[i]!) {
+            this.jetA[i] = jet;
+            this.code[i] = j + 1;
+          }
+        }
+      }
+      if (al > 0 && al < L) {
+        const tt = al / L;
+        this.tailT[i] = tt;
+        // Dust tail: a fan that widens and bends away; it grows in out of the coma, never on a hard line.
+        const u = (ac - al * bend * tt) / (R * 0.7 + al * spread);
+        if (u > -1 && u < 1) {
+          this.dustU[i] = (u * 0.5 + 0.5) * 0.999;
+          this.dustA[i] = (1 - u * u) * Math.pow(1 - tt, 1.3) * Math.min(1, al / (R * 0.6)) * 0.95 * spec.density;
+        }
+        // Ion tail: straight and narrow, bluer.
+        const ui = (ac + R * 0.05) / (R * 0.16 + al * 0.035);
+        if (ui > -1 && ui < 1) {
+          this.ionU[i] = (ui * 0.5 + 0.5) * 0.999;
+          this.ionA[i] = (1 - Math.abs(ui)) * Math.pow(1 - tt, 0.8) * spec.density;
+        }
+      }
+    }
+  }
+
+  private cometRow(spec: SkyCometSpec, y: number): void {
+    const { width, pixels, flags, lut, R } = this;
+    const tables = this.cometTables!;
+    const t = this.frameT;
+    const [lx, ly, lz] = this.L;
+    const coma = this.cometColours ??= { coma: Uint32Array.from(spec.coma.map(packColour)), ion: Uint32Array.from(spec.ion.map(packColour)) };
+    const comaTop = coma.coma.length - 1;
+    const ionTop = coma.ion.length - 1;
+    const tailLength = spec.length;
+    // The coma breathes a little with the rim pulse; striae and knots travel down the tails; jets flicker.
+    const breath = 0.94 + 0.08 * this.rim;
+    const flow = (t * spec.spin) / (R * spec.length);
+    const flicker = [0, 0.7 + 0.3 * Math.sin(t * 0.6), 0.7 + 0.3 * Math.sin(t * 0.6 + 2.1), 0.7 + 0.3 * Math.sin(t * 0.6 + 4.2)];
+    const rampTop = Math.min(spec.maxTone, lut.ramp.length - 1);
+    // A small head glows to its brightest tone; a near, big nucleus keeps its coma a step dimmer (play reads over it).
+    const comaHigh = Math.min(comaTop, spec.nucleus < 0.3 ? 3 : 2);
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      const f = flags[i]!;
+      const b = bayer(x + this.ox, y + this.oy);
+      if ((f & F_DISC) !== 0) {
+        const lit = this.nx[i]! * lx + this.ny[i]! * ly + this.nz[i]! * lz;
+        const s = lit + (b - 0.5) * 0.34;
+        if (s < -0.1) pixels[i] = lut.night;
+        else if (s < 0.06) pixels[i] = lut.ramp[0]!;
+        else pixels[i] = lut.ramp[Math.max(0, Math.min(rampTop, this.code[i]! + (s < 0.3 ? -1 : s > 0.8 ? 1 : 0)))]!;
+        continue;
+      }
+      let dens = this.comaA[i]! * breath;
+      let ramp = coma.coma;
+      let top = comaHigh;
+      const jet = this.jetA[i]! * flicker[this.code[i]!]!;
+      if (jet > dens) {
+        dens = jet;
+        top = Math.min(comaTop, 3);
+      }
+      const tt = this.tailT[i]!;
+      if (tt >= 0) {
+        // Near the head the tails may use their mid tone; down the tail they stay dark so play reads over them.
+        const al = tt * tailLength;
+        const du = this.dustU[i]!;
+        if (du >= 0) {
+          const v = tt - flow;
+          const dust = this.dustA[i]! * (0.35 + 0.85 * tables.dust(du, v - Math.floor(v)));
+          if (dust > dens) {
+            dens = dust;
+            top = Math.min(comaTop, al < 1.1 + 0.9 * b ? 2 : 1);
+          }
+        }
+        const iu = this.ionU[i]!;
+        if (iu >= 0) {
+          const v = tt * 1.6 - flow * 2.2;
+          const ion = this.ionA[i]! * (0.45 + 0.75 * tables.knots(iu, v - Math.floor(v)));
+          if (ion > dens * 0.9) {
+            dens = ion;
+            ramp = coma.ion;
+            top = Math.min(ionTop, al < 1.4 + 1.2 * b ? 2 : 1);
+          }
+        }
+      }
+      let colour = 0;
+      if (dens > b * 0.92 + 0.05) {
+        const tone = dens > 0.85 ? top : dens > 0.55 ? Math.max(0, top - 1) : dens > 0.3 ? Math.max(0, top - 2) : 0;
+        colour = ramp[Math.min(top, tone)]!;
+      }
+      pixels[i] = colour;
+    }
+  }
+  private cometColours: { coma: Uint32Array; ion: Uint32Array } | null = null;
 
   private giantRow(spec: SkyGiantSpec, y: number): void {
     const { width, pixels, flags, lut } = this;

@@ -1,0 +1,104 @@
+{
+  "id": "background.pale.deep-core",
+  "approval": "candidate",
+  "description": "Pale system, Deep Core: under the nucleus. The comet's black, lumpy nucleus fills the upper left, lit grey on its sunward face, wrapped in its coma, its tails streaming away to the lower right. A cold star cluster behind; along the bottom, the frozen horizon of earlier expeditions' derelicts, iced pale blue.",
+  "backdropColour": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "layers": [
+    {
+      "id": "bg.core.stars-far",
+      "generator": "stars",
+      "seed": 11601,
+      "size": 256,
+      "count": 200,
+      "bright": 10,
+      "parallax": 0.03
+    },
+    {
+      "id": "bg.core.dust",
+      "generator": "dust",
+      "seed": 11602,
+      "size": 512,
+      "accent": "ice-rock",
+      "base": "space-navy",
+      "parallax": 0.06
+    },
+    {
+      "id": "bg.core.stars-near",
+      "generator": "stars",
+      "seed": 11603,
+      "size": 256,
+      "count": 30,
+      "bright": 7,
+      "parallax": 0.14
+    },
+    {
+      "id": "bg.core.nucleus",
+      "generator": "comet",
+      "seed": 11604,
+      "radius": 185,
+      "nucleus": 0.5,
+      "parallax": 0.02,
+      "screenAnchor": [
+        0.12,
+        0.18
+      ],
+      "crop": [
+        -141,
+        -97,
+        769,
+        367
+      ],
+      "ramp": "tessel-graphite",
+      "maxTone": 2,
+      "night": {
+        "ramp": "space-navy",
+        "tone": 1
+      },
+      "coma": "ice-rock",
+      "ion": "tessel-trace",
+      "angle": 32,
+      "length": 3.6,
+      "spread": 14,
+      "bend": 6,
+      "spin": 3,
+      "density": 1,
+      "light": {
+        "azimuth": -150,
+        "elevation": 25,
+        "sway": 6,
+        "period": 320
+      }
+    },
+    {
+      "id": "bg.core.far-wrecks",
+      "generator": "derelicts",
+      "seed": 11605,
+      "kind": "antennae",
+      "width": 150,
+      "height": 46,
+      "ramp": "space-navy",
+      "parallax": 0.035,
+      "screenAnchor": [
+        0.3,
+        0.9
+      ]
+    },
+    {
+      "id": "bg.core.frozen-horizon",
+      "generator": "derelicts",
+      "seed": 11606,
+      "kind": "arches",
+      "width": 240,
+      "height": 80,
+      "ramp": "space-navy",
+      "parallax": 0.05,
+      "screenAnchor": [
+        0.76,
+        0.86
+      ]
+    }
+  ]
+}

@@ -2778,6 +2778,48 @@
       }
     },
     {
+      "id": "loop.mining.xenon",
+      "group": "effects",
+      "gain": 0.2,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "gain": 0.4,
+          "filter": {
+            "type": "highpass",
+            "freq": 3800,
+            "q": 1.5
+          },
+          "lfo": {
+            "rate": 3,
+            "depth": 0.5
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "sine",
+          "freq": 1174,
+          "gain": 0.18,
+          "lfo": {
+            "rate": 0.8,
+            "depth": 0.4
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "freq": 587,
+          "gain": 0.12,
+          "filter": {
+            "type": "lowpass",
+            "freq": 1400,
+            "q": 2
+          }
+        }
+      ]
+    },
+    {
       "id": "loop.vent",
       "group": "ambience",
       "gain": 0.35,
@@ -3180,6 +3222,72 @@
           "loopEnd": 68.1666
         }
       }
+    },
+    {
+      "id": "music.pale-procession",
+      "title": "Pale Procession",
+      "system": "system.pale",
+      "use": "region",
+      "tempo": 76,
+      "root": 50,
+      "scale": [
+        0,
+        2,
+        3,
+        5,
+        7,
+        9,
+        10
+      ],
+      "progression": [
+        0,
+        5,
+        3,
+        4
+      ],
+      "pad": "sine",
+      "arp": [
+        0,
+        -1,
+        4,
+        -1,
+        7,
+        -1,
+        4,
+        9,
+        0,
+        -1,
+        4,
+        -1,
+        11,
+        -1,
+        9,
+        -1
+      ],
+      "bass": [
+        0,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        4,
+        -1,
+        -1,
+        -1,
+        3,
+        -1,
+        -1,
+        -1
+      ],
+      "drums": {
+        "kick": "x.......x.......",
+        "snare": "................",
+        "hat": "....x.......x..x"
+      },
+      "clicks": null
     },
     {
       "id": "music.beltborn-title",

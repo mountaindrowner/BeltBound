@@ -1276,6 +1276,14 @@
               "target": 200,
               "stock": 380
             },
+            "resource.volatile-ice": {
+              "target": 300,
+              "stock": 40
+            },
+            "resource.xenon-gas": {
+              "target": 200,
+              "stock": 15
+            },
             "resource.quartz-crystal": {
               "target": 120,
               "stock": 220
@@ -1489,6 +1497,21 @@
           "requires": {
             "flag": "unlock.kepler",
             "lockedText": "The Kepler lane has slept since the Combine left. Its credentials are aboard the Ninth Hour, in the Drift's Broken Armada."
+          }
+        },
+        {
+          "id": "gate.freeport.pale-lane",
+          "name": "Pale Lane",
+          "x": 2100,
+          "y": -700,
+          "fuel": 1,
+          "to": {
+            "sector": "sector.pale.comet-approach",
+            "gate": "gate.approach.drift-lane"
+          },
+          "requires": {
+            "flag": "unlock.pale",
+            "lockedText": "Pale's lane beacons have been dark since the last procession. The survey codes are at Ore Crown, with whoever settles Kepler."
           }
         }
       ],
@@ -2340,6 +2363,14 @@
             "resource.fuel-cell": {
               "target": 300,
               "stock": 400
+            },
+            "resource.xenon-gas": {
+              "target": 400,
+              "stock": 30
+            },
+            "resource.volatile-ice": {
+              "target": 500,
+              "stock": 60
             }
           },
           "moduleShop": [
@@ -2493,6 +2524,21 @@
           "to": {
             "sector": "sector.kepler.ore-crown",
             "gate": "gate.crown.helix"
+          }
+        },
+        {
+          "id": "gate.helix.pale-lane",
+          "name": "Pale Lane",
+          "x": 1800,
+          "y": 1450,
+          "fuel": 1,
+          "to": {
+            "sector": "sector.pale.comet-approach",
+            "gate": "gate.approach.kepler-lane"
+          },
+          "requires": {
+            "flag": "unlock.pale",
+            "lockedText": "Pale's lane beacons have been dark since the last procession. The survey codes are at Ore Crown, with whoever settles Kepler."
           }
         }
       ],
@@ -2918,6 +2964,787 @@
               "resource.coolant": 12
             }
           }
+        }
+      ]
+    },
+    {
+      "id": "sector.pale.comet-approach",
+      "name": "Comet Approach",
+      "system": "system.pale",
+      "background": "background.pale.comet-approach",
+      "seed": 11101,
+      "halfWidth": 2800,
+      "halfHeight": 1800,
+      "start": {
+        "x": -2350,
+        "y": 400
+      },
+      "miningRange": 70,
+      "description": "The outer edge of the coma, where the Procession's long tail streams past under a cluster of cold blue stars. Ice fragments calved off the comet drift in slow shelves. The Choir of Routes keeps its comet watch here, and sings the lanes home.",
+      "resourcesNote": "Water ice everywhere and volatile ice in the shelves; a first trace of xenon. The Watch buys plate, glass and coolant dear and sells comet goods cheap.",
+      "threatNote": "Low: scavengers and the odd Red Wake runner skimming ice off the fragments.",
+      "stations": [
+        {
+          "id": "station.pale.procession-watch",
+          "name": "Procession Watch",
+          "x": -300,
+          "y": 150,
+          "collisionRadius": 50,
+          "sprite": "station.choir.procession-watch",
+          "dockRadius": 135,
+          "market": {
+            "resource.volatile-ice": {
+              "target": 600,
+              "stock": 1000
+            },
+            "resource.xenon-gas": {
+              "target": 400,
+              "stock": 700
+            },
+            "resource.water-ice": {
+              "target": 300,
+              "stock": 600
+            },
+            "resource.fuel-cell": {
+              "target": 200,
+              "stock": 120
+            },
+            "resource.coolant": {
+              "target": 200,
+              "stock": 60
+            },
+            "resource.ferrite-plates": {
+              "target": 300,
+              "stock": 30
+            },
+            "resource.alloy-plates": {
+              "target": 200,
+              "stock": 10
+            },
+            "resource.glass": {
+              "target": 150,
+              "stock": 20
+            },
+            "resource.quartz-crystal": {
+              "target": 120,
+              "stock": 15
+            },
+            "resource.silicate": {
+              "target": 150,
+              "stock": 140
+            },
+            "resource.ferrite-ore": {
+              "target": 150,
+              "stock": 90
+            }
+          },
+          "moduleShop": [
+            "module.mining.laser-mk2",
+            "module.utility.cargo-rack",
+            "module.utility.survey-scanner",
+            "module.utility.thruster-tune",
+            "module.weapon.autocannon-mk1",
+            "module.weapon.pulse-laser-mk1",
+            "module.defence.thermal-sink",
+            "module.defence.shield-booster",
+            "module.defence.armour-tile",
+            "module.defence.point-defence",
+            "module.weapon.pulse-laser-mk1.efficient",
+            "module.defence.armour-tile.efficient",
+            "module.defence.shield-booster.efficient"
+          ],
+          "repairPricePerHull": 3,
+          "hangar": [
+            "hull.vela.pipit",
+            "hull.vela.lantern",
+            "hull.union.mule",
+            "hull.glubbi.hearth",
+            "hull.vela.nomad"
+          ],
+          "brokerPercent": 30,
+          "faction": "faction.choir-of-routes",
+          "contracts": {
+            "size": 3,
+            "templates": [
+              "contract.template.choir-supply",
+              "contract.template.choir-chart",
+              "contract.template.choir-escort-bounty"
+            ]
+          }
+        }
+      ],
+      "contacts": [
+        {
+          "id": "contact.auntie-ool",
+          "name": "Auntie Ool · Choir navigator",
+          "sprite": "hull.ool.jellyjar",
+          "x": -560,
+          "y": 360,
+          "heading": 5.9,
+          "collisionRadius": 30,
+          "talkRadius": 120,
+          "dialogue": "dialogue.auntie-ool.procession-watch",
+          "appearsWith": "pale.auntie-ool"
+        },
+        {
+          "id": "contact.rill",
+          "name": "Rill · beacon keeper",
+          "sprite": "hull.nimbri.rookery",
+          "x": -40,
+          "y": 380,
+          "heading": 0.7,
+          "collisionRadius": 26,
+          "talkRadius": 110,
+          "dialogue": "dialogue.rill.lane-beacon",
+          "appearsWith": "pale.rill"
+        }
+      ],
+      "fixedAsteroids": [],
+      "claimSites": [],
+      "threat": {
+        "enemies": [
+          "enemy.scavenger.gnat",
+          "enemy.red-wake.runner",
+          "enemy.scavenger.gnat",
+          "enemy.red-wake.skirmisher"
+        ],
+        "firstDelaySeconds": 300,
+        "intervalSeconds": 600,
+        "safeRadius": 290,
+        "spawnDistance": 300
+      },
+      "field": {
+        "count": 110,
+        "clearRadius": 260,
+        "yieldMin": 28,
+        "yieldMax": 75,
+        "resources": [
+          {
+            "resource": "resource.water-ice",
+            "weight": 4
+          },
+          {
+            "resource": "resource.volatile-ice",
+            "weight": 2
+          },
+          {
+            "resource": "resource.silicate",
+            "weight": 1
+          },
+          {
+            "resource": "resource.xenon-gas",
+            "weight": 1
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cluster.fragment-shelf",
+            "name": "Fragment Shelf",
+            "x": 1300,
+            "y": 950,
+            "radius": 520,
+            "count": 26,
+            "yieldPercent": 160,
+            "resources": [
+              {
+                "resource": "resource.water-ice",
+                "weight": 2
+              },
+              {
+                "resource": "resource.volatile-ice",
+                "weight": 2
+              }
+            ]
+          },
+          {
+            "id": "cluster.first-calving",
+            "name": "The First Calving",
+            "x": 700,
+            "y": -1150,
+            "radius": 400,
+            "count": 18,
+            "yieldPercent": 150,
+            "resources": [
+              {
+                "resource": "resource.volatile-ice",
+                "weight": 2
+              },
+              {
+                "resource": "resource.water-ice",
+                "weight": 1
+              },
+              {
+                "resource": "resource.xenon-gas",
+                "weight": 1
+              }
+            ]
+          }
+        ],
+        "clearings": [
+          {
+            "id": "clearing.watch-roads",
+            "name": "Watch roads",
+            "x": -300,
+            "y": 150,
+            "radius": 520
+          },
+          {
+            "id": "clearing.drift-road",
+            "name": "Drift road",
+            "x": -1550,
+            "y": 320,
+            "radius": 400
+          },
+          {
+            "id": "clearing.kepler-road",
+            "name": "Kepler road",
+            "x": -950,
+            "y": -900,
+            "radius": 380
+          },
+          {
+            "id": "clearing.procession-roadstead",
+            "name": "Procession roadstead",
+            "x": 1750,
+            "y": -350,
+            "radius": 480
+          }
+        ]
+      },
+      "hazards": [],
+      "gates": [
+        {
+          "id": "gate.approach.drift-lane",
+          "name": "Drift Lane",
+          "x": -2600,
+          "y": 400,
+          "fuel": 1,
+          "to": {
+            "sector": "sector.drift.freeport",
+            "gate": "gate.freeport.pale-lane"
+          },
+          "requires": null
+        },
+        {
+          "id": "gate.approach.kepler-lane",
+          "name": "Kepler Lane",
+          "x": -1300,
+          "y": -1600,
+          "fuel": 1,
+          "to": {
+            "sector": "sector.kepler.helix-gate",
+            "gate": "gate.helix.pale-lane"
+          },
+          "requires": null
+        },
+        {
+          "id": "gate.approach.tail",
+          "name": "Tail Field Gate",
+          "x": 2600,
+          "y": -450,
+          "to": {
+            "sector": "sector.pale.tail-field",
+            "gate": "gate.tail.approach"
+          }
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "landmark.beacon-seventeen",
+          "name": "Lane beacon Seventeen",
+          "kind": "ruin",
+          "sprite": "building.union.claim-beacon",
+          "rotation": 0.4,
+          "x": -1050,
+          "y": -1300,
+          "collisionRadius": 0,
+          "description": "The Choir of Routes' beacon for the Kepler lane, dark for nine years until your survey codes woke it. It sings the lane's heading every forty seconds, very nearly in tune.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.long-winter",
+          "name": "The Long Winter",
+          "kind": "wreck",
+          "sprite": "hull.union.mule",
+          "rotation": 2.3,
+          "x": 2150,
+          "y": 1350,
+          "collisionRadius": 0,
+          "description": "A Union freighter that came out for the last procession and never went home. Her tanks froze full, and the Choir has never had the heart to tow her.",
+          "salvage": {
+            "credits": 220,
+            "cargo": {
+              "resource.volatile-ice": 14
+            }
+          }
+        },
+        {
+          "id": "landmark.old-watch-array",
+          "name": "Old watch array",
+          "kind": "ruin",
+          "sprite": "building.union.solar-array",
+          "rotation": 1.1,
+          "x": 250,
+          "y": -800,
+          "collisionRadius": 0,
+          "description": "The first comet-watch telescope, a mirror the size of a dock, retired when the comet's ice frosted it blind. The glass is still good on the shaded side.",
+          "salvage": {
+            "credits": 120,
+            "cargo": {
+              "resource.glass": 8
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sector.pale.tail-field",
+      "name": "Tail Field",
+      "system": "system.pale",
+      "background": "background.pale.tail-field",
+      "seed": 11201,
+      "halfWidth": 3600,
+      "halfHeight": 2000,
+      "start": {
+        "x": -3150,
+        "y": 300
+      },
+      "miningRange": 70,
+      "description": "Inside the Procession's tail: a river of ice and frozen gas pouring away from the comet's head, under an opalescent cloud that never sits still. The richest volatile ice and xenon in the Reach, and the tail's own weather sweeping through the open water.",
+      "resourcesNote": "Volatile ice and xenon throughout; the Xenon Drifts and the Plume are rich. Water ice between. No station: haul to Procession Watch or out of Pale.",
+      "threatNote": "Moderate: Red Wake crews skim the tail for other people's ice. Keep an eye on the open water.",
+      "stations": [],
+      "contacts": [
+        {
+          "id": "contact.nim-tave",
+          "name": "Nim and Tave · Eidu pair-craft",
+          "sprite": "hull.eidu.thread",
+          "x": -2550,
+          "y": 900,
+          "heading": 5.2,
+          "collisionRadius": 28,
+          "talkRadius": 120,
+          "dialogue": "dialogue.nim-tave.tail-field",
+          "appearsWith": "pale.nim-tave"
+        }
+      ],
+      "fixedAsteroids": [],
+      "claimSites": [],
+      "threat": {
+        "enemies": [
+          "enemy.red-wake.runner",
+          "enemy.scavenger.gnat",
+          "enemy.red-wake.skirmisher",
+          "enemy.red-wake.runner"
+        ],
+        "firstDelaySeconds": 240,
+        "intervalSeconds": 480,
+        "safeRadius": 230,
+        "spawnDistance": 300
+      },
+      "field": {
+        "count": 170,
+        "clearRadius": 260,
+        "yieldMin": 32,
+        "yieldMax": 85,
+        "resources": [
+          {
+            "resource": "resource.volatile-ice",
+            "weight": 4
+          },
+          {
+            "resource": "resource.xenon-gas",
+            "weight": 3
+          },
+          {
+            "resource": "resource.water-ice",
+            "weight": 2
+          },
+          {
+            "resource": "resource.silicate",
+            "weight": 1
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cluster.xenon-drifts",
+            "name": "Xenon Drifts",
+            "x": 1500,
+            "y": -1300,
+            "radius": 520,
+            "count": 28,
+            "yieldPercent": 200,
+            "resources": [
+              {
+                "resource": "resource.xenon-gas",
+                "weight": 3
+              },
+              {
+                "resource": "resource.volatile-ice",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.the-plume",
+            "name": "The Plume",
+            "x": -900,
+            "y": 1300,
+            "radius": 560,
+            "count": 30,
+            "yieldPercent": 180,
+            "resources": [
+              {
+                "resource": "resource.volatile-ice",
+                "weight": 3
+              },
+              {
+                "resource": "resource.water-ice",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.glitter-wake",
+            "name": "Glitter Wake",
+            "x": 2400,
+            "y": 1300,
+            "radius": 400,
+            "count": 16,
+            "yieldPercent": 170,
+            "resources": [
+              {
+                "resource": "resource.xenon-gas",
+                "weight": 1
+              },
+              {
+                "resource": "resource.volatile-ice",
+                "weight": 1
+              }
+            ]
+          }
+        ],
+        "clearings": [
+          {
+            "id": "clearing.tail-sweep-1",
+            "name": "The Sweep (west)",
+            "x": -2300,
+            "y": -100,
+            "radius": 500
+          },
+          {
+            "id": "clearing.tail-sweep-2",
+            "name": "The Sweep",
+            "x": -1550,
+            "y": -160,
+            "radius": 500
+          },
+          {
+            "id": "clearing.tail-sweep-3",
+            "name": "The Sweep",
+            "x": -800,
+            "y": -120,
+            "radius": 500
+          },
+          {
+            "id": "clearing.tail-sweep-4",
+            "name": "The Sweep",
+            "x": -50,
+            "y": -40,
+            "radius": 500
+          },
+          {
+            "id": "clearing.tail-sweep-5",
+            "name": "The Sweep",
+            "x": 700,
+            "y": 40,
+            "radius": 500
+          },
+          {
+            "id": "clearing.tail-sweep-6",
+            "name": "The Sweep",
+            "x": 1450,
+            "y": -60,
+            "radius": 500
+          },
+          {
+            "id": "clearing.tail-sweep-7",
+            "name": "The Sweep (east)",
+            "x": 2200,
+            "y": -260,
+            "radius": 500
+          },
+          {
+            "id": "clearing.eidu-camp",
+            "name": "Eidu camp",
+            "x": -2550,
+            "y": 900,
+            "radius": 360
+          }
+        ]
+      },
+      "hazards": [],
+      "gates": [
+        {
+          "id": "gate.tail.approach",
+          "name": "Comet Approach Gate",
+          "x": -3400,
+          "y": 300,
+          "to": {
+            "sector": "sector.pale.comet-approach",
+            "gate": "gate.approach.tail"
+          }
+        },
+        {
+          "id": "gate.tail.core",
+          "name": "Deep Core Gate",
+          "x": 3400,
+          "y": -650,
+          "to": {
+            "sector": "sector.pale.deep-core",
+            "gate": "gate.core.tail"
+          }
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "landmark.brief-optimism",
+          "name": "Brief Optimism",
+          "kind": "wreck",
+          "sprite": "hull.union.burro",
+          "rotation": 4.1,
+          "x": -150,
+          "y": 1550,
+          "collisionRadius": 0,
+          "description": "A cargo skiff that tried to haul a thousand tons in one trip. The registry gives her name; her captain chose it the morning she left.",
+          "salvage": {
+            "credits": 160,
+            "cargo": {
+              "resource.xenon-gas": 8
+            }
+          }
+        },
+        {
+          "id": "landmark.tonnage",
+          "name": "Tonnage",
+          "kind": "wreck",
+          "sprite": "hull.union.dredger",
+          "rotation": 0.9,
+          "x": 2950,
+          "y": 1650,
+          "collisionRadius": 0,
+          "description": "A deep miner caught in the tail's weather two processions ago and carried a week downstream. Her hoppers are still full of the ice that killed her.",
+          "salvage": {
+            "credits": 240,
+            "cargo": {
+              "resource.volatile-ice": 20
+            }
+          }
+        },
+        {
+          "id": "landmark.route-buoy",
+          "name": "Choir route buoy",
+          "kind": "ruin",
+          "sprite": "building.union.claim-beacon",
+          "rotation": 2.8,
+          "x": 450,
+          "y": -1600,
+          "collisionRadius": 0,
+          "description": "A Choir buoy drifting with the tail. It sings where the ice was an hour ago, which is accurate, and useless, and very pretty.",
+          "salvage": null
+        }
+      ]
+    },
+    {
+      "id": "sector.pale.deep-core",
+      "name": "Deep Core",
+      "system": "system.pale",
+      "background": "background.pale.deep-core",
+      "seed": 11301,
+      "halfWidth": 3000,
+      "halfHeight": 2200,
+      "start": {
+        "x": -2550,
+        "y": 600
+      },
+      "miningRange": 70,
+      "description": "The Procession's heart: the black nucleus fills the sky, venting ice in slow jets, and the frozen hulls of earlier expeditions line its horizon. The richest rock in Pale and the most dangerous water in it. Something large has kept a hollow clear.",
+      "resourcesNote": "The richest xenon and volatile ice in the Reach, with comet-borne nickel: the Core Vein, the Dark Face and the Nucleus Shelf hold deep veins.",
+      "threatNote": "High: Red Wake crews with missiles work the core, and the Hollow is kept clear by something that is not a ship.",
+      "stations": [],
+      "contacts": [],
+      "fixedAsteroids": [],
+      "claimSites": [],
+      "threat": {
+        "enemies": [
+          "enemy.red-wake.skirmisher",
+          "enemy.red-wake.missile-raider",
+          "enemy.red-wake.runner",
+          "enemy.red-wake.skirmisher"
+        ],
+        "firstDelaySeconds": 200,
+        "intervalSeconds": 420,
+        "safeRadius": 230,
+        "spawnDistance": 300
+      },
+      "field": {
+        "count": 150,
+        "clearRadius": 260,
+        "yieldMin": 40,
+        "yieldMax": 100,
+        "resources": [
+          {
+            "resource": "resource.xenon-gas",
+            "weight": 3
+          },
+          {
+            "resource": "resource.volatile-ice",
+            "weight": 3
+          },
+          {
+            "resource": "resource.nickel-ore",
+            "weight": 2
+          },
+          {
+            "resource": "resource.water-ice",
+            "weight": 1
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cluster.core-vein",
+            "name": "Core Vein",
+            "x": 2000,
+            "y": 1350,
+            "radius": 520,
+            "count": 26,
+            "yieldPercent": 260,
+            "resources": [
+              {
+                "resource": "resource.xenon-gas",
+                "weight": 2
+              },
+              {
+                "resource": "resource.nickel-ore",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.nucleus-shelf",
+            "name": "Nucleus Shelf",
+            "x": -600,
+            "y": -1450,
+            "radius": 500,
+            "count": 24,
+            "yieldPercent": 240,
+            "resources": [
+              {
+                "resource": "resource.volatile-ice",
+                "weight": 2
+              },
+              {
+                "resource": "resource.nickel-ore",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "id": "cluster.dark-face",
+            "name": "The Dark Face",
+            "x": 2250,
+            "y": -1550,
+            "radius": 420,
+            "count": 18,
+            "yieldPercent": 230,
+            "resources": [
+              {
+                "resource": "resource.xenon-gas",
+                "weight": 1
+              },
+              {
+                "resource": "resource.volatile-ice",
+                "weight": 1
+              },
+              {
+                "resource": "resource.nickel-ore",
+                "weight": 1
+              }
+            ]
+          }
+        ],
+        "clearings": [
+          {
+            "id": "clearing.core-hollow",
+            "name": "The Hollow",
+            "x": 900,
+            "y": -150,
+            "radius": 700
+          },
+          {
+            "id": "clearing.core-approach",
+            "name": "Core approach",
+            "x": -1700,
+            "y": 500,
+            "radius": 420
+          }
+        ]
+      },
+      "hazards": [],
+      "gates": [
+        {
+          "id": "gate.core.tail",
+          "name": "Tail Field Gate",
+          "x": -2800,
+          "y": 600,
+          "to": {
+            "sector": "sector.pale.tail-field",
+            "gate": "gate.tail.core"
+          }
+        }
+      ],
+      "landmarks": [
+        {
+          "id": "landmark.core-marker",
+          "name": "Old core marker",
+          "kind": "ruin",
+          "sprite": "building.union.claim-beacon",
+          "rotation": 5.5,
+          "x": 250,
+          "y": 450,
+          "collisionRadius": 0,
+          "description": "The last expedition's tag on the deep core, frozen silent at the edge of the Hollow. Whoever tags the core next will have to plant a new one.",
+          "salvage": null
+        },
+        {
+          "id": "landmark.first-haul",
+          "name": "First Haul",
+          "kind": "wreck",
+          "sprite": "hull.union.titan",
+          "rotation": 1.9,
+          "x": -1250,
+          "y": -450,
+          "collisionRadius": 0,
+          "description": "A bulk excavator from the first Great Haul, frozen to the horizon with her cutter drum still in the ice. Her bins hold what she cut before the core went quiet around her.",
+          "salvage": {
+            "credits": 420,
+            "cargo": {
+              "resource.xenon-gas": 12,
+              "resource.nickel-ore": 10
+            }
+          }
+        },
+        {
+          "id": "landmark.ice-tender",
+          "name": "Meridian ice tender",
+          "kind": "ruin",
+          "sprite": "hull.meridian.reliquary",
+          "rotation": 0.3,
+          "x": 2600,
+          "y": 250,
+          "collisionRadius": 0,
+          "description": "A Combine science ship that met the Procession forty years ago and stayed. Frost has filled her rings; something inside still keeps a light on.",
+          "salvage": null
         }
       ]
     }

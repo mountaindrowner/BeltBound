@@ -4,7 +4,7 @@
   "nodes": {
     "note": {
       "speaker": "PIP",
-      "text": "Kepler: settled. New in your registry: a shipyard project authorization, a Helix permit without expiry, and survey codes for the lane to Pale. No yard in the Reach can take the authorization yet, and the Pale lane's beacons are still dark; I will tell you when either changes. Your claim licence covers two rocks.",
+      "text": "Kepler: settled. New in your registry: a shipyard project authorization, a Helix permit without expiry, and survey codes for the lane to Pale. No yard in the Reach can take the authorization yet; I will tell you when that changes. The codes have woken the Pale lane's beacons: the lanes out of the Freeport and the Helix Gate are open, a cell each. Your claim licence covers two rocks.",
       "choices": [
         { "id": "ok", "text": "Thanks, PIP.", "next": null, "effects": [] },
         { "id": "good", "text": "Was that a good week, PIP?", "next": "good", "effects": [] }

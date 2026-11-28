@@ -28,6 +28,8 @@ export const ROCK_COLOUR: Record<string, string> = {
   'resource.carbon-ore': '#6C73A6',
   'resource.quartz-crystal': '#E0CBE2',
   'resource.nickel-ore': '#3DB89B',
+  'resource.volatile-ice': '#74C5B3',
+  'resource.xenon-gas': '#7FB4FF',
 };
 
 export function prepare(canvas: HTMLCanvasElement): { ctx: CanvasRenderingContext2D; w: number; h: number; k: number } {
@@ -258,6 +260,10 @@ const SECTOR_BODY: Record<string, BodyGlyph> = {
   'sector.kepler.helix-gate': { lit: '#C7B99C', shade: '#6F6355', ring: '#998A74' },
   'sector.kepler.narrow-crossing': { lit: '#998A74', shade: '#4A413A', ring: '#C7B99C' },
   'sector.kepler.ore-crown': { lit: '#96E6A8', shade: '#1F7A7A' },
+  // Pale: the Procession's head and tail; the black nucleus with its pale coma at the Deep Core.
+  'sector.pale.comet-approach': { lit: '#A9D6E0', shade: '#3A6A82' },
+  'sector.pale.tail-field': { lit: '#E0CBE2', shade: '#7C6B98', ring: '#A9D6E0' },
+  'sector.pale.deep-core': { lit: '#737C89', shade: '#1B1E24', ring: '#BFC5CC' },
 };
 
 const SUN_RAYS: readonly (readonly [number, number])[] = [[0, -7], [0, -6], [0, 6], [0, 7], [-7, 0], [-6, 0], [6, 0], [7, 0]];
