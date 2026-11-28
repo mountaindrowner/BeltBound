@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
+import { decodeSave, encodeSave, SAVE_SCHEMA_VERSION } from '../../src/application/save-codec.ts';
 import { missionMarkers, selectSectorMap } from '../../src/application/navigation.ts';
 import { selectDialogue, selectHud, selectJournal, selectTransmissionLog, selectTransmissionReplay, withControlSide } from '../../src/application/selectors.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
@@ -306,7 +306,7 @@ describe('mission rules', () => {
 
   it('a completed mission never restarts or pays again, and unknown pins are refused', () => {
     const s = afterOpening();
-    const again = stepMissions(content, s, [{ type: 'Sold', resource: FERRITE, units: 50, credits: 1 }]);
+    const again = stepMissions(content, s, [{ type: 'Sold', station: 'station.anchor.dock-nine', resource: FERRITE, units: 50, credits: 1, fee: 0 }]);
     expect(again.missions.completed).toEqual([OPENING]);
     expect(again.credits).toBe(s.credits);
     expect(applyCommand(content, s, cmd({ type: 'PinMission', mission: OPENING }))).toMatchObject({ ok: false, code: 'unknown-mission' });
@@ -366,7 +366,7 @@ describe('mission rules', () => {
     const d = decodeSave(readFileSync('tests/fixtures/save-v11-colony-before-campaign.json', 'utf8').trim(), content);
     if (!d.ok) throw new Error(d.detail);
     const v12 = d.value.state;
-    expect(v12.schemaVersion).toBe(12);
+    expect(v12.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
     expect(content.tutorialSteps[v12.tutorial.step]!.id).toBe('free');
     expect(v12.colony!.buildings).toHaveLength(2);
     expect(v12.flags['deed.first-claim'] && v12.flags['unlock.cinder']).toBe(true);

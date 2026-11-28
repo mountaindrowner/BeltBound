@@ -13,9 +13,10 @@ import { MAX_ACCEPTED } from '../domain/contracts.ts';
  * 8 = adds `contracts` (station boards and accepted contracts). 9 = adds the active `scanner`.
  * 10 = adds remote `job`s on parked ships. 11 = adds the `lexicon` and jobs completed per station.
  * 12 = adds `missions`, `comms` (waiting transmissions) and `supplies` (the ship's locker).
+ * 13 = adds `marketMemory` (prices last seen per station), scripted encounters, and boss phases on enemies.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 12;
+export const SAVE_SCHEMA_VERSION = 13;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -173,12 +174,21 @@ const stateV11Shape = {
 };
 const stateV11Schema = z.strictObject(stateV11Shape);
 const missionProgress = z.strictObject({ stage: q, counts: z.record(z.string(), q), done: z.array(z.string()).max(16), missed: z.array(z.string()).max(64), startedTick: q });
-const stateSchema = z.strictObject({
+const stateV12Shape = {
   ...stateV11Shape,
   schemaVersion: z.literal(12),
   missions: z.strictObject({ active: z.record(z.string(), missionProgress), completed: z.array(z.string()).max(256), pinned: z.string().nullable() }),
   comms: z.array(z.string()).max(32),
   supplies: z.record(z.string(), q),
+};
+const stateV12Schema = z.strictObject(stateV12Shape);
+const enemyV13Schema = z.strictObject({ ...enemyV7Schema.shape, phase: z.number().int().min(0).max(8), regroupUntilTick: q, encounter: z.string().nullable() });
+const scriptedSchema = z.strictObject({ id: z.string(), enemy: z.string(), sector: z.string(), x: finite, y: finite, radius: z.number().int().min(1).max(5000), hullPermille: z.number().int().min(1).max(1000), phase: z.number().int().min(0).max(8) });
+const stateSchema = z.strictObject({
+  ...stateV12Shape,
+  schemaVersion: z.literal(13),
+  encounter: z.strictObject({ enemy: enemyV13Schema.nullable(), nextSpawnTick: q.nullable(), defeated: q, nextEnemy: q, scripted: z.array(scriptedSchema).max(16) }),
+  marketMemory: z.record(z.string(), z.strictObject({ tick: q, stock: z.record(z.string(), q) })),
 });
 
 /**
@@ -267,7 +277,7 @@ function migrateV10toV11(v10: z.infer<typeof stateV10Schema>): z.infer<typeof st
 /** The old tutorial taught claim, build and refine (steps 7-9) before "free" (10); chapter 1 missions teach those now. */
 const OLD_TUTORIAL_FREE = 7;
 
-function migrateV11toV12(v11: z.infer<typeof stateV11Schema>): z.infer<typeof stateSchema> {
+function migrateV11toV12(v11: z.infer<typeof stateV11Schema>): z.infer<typeof stateV12Schema> {
   // v12 adds missions. Saves from before the campaign keep everything they had: the claim deed and the
   // Cinder lane were open to everyone then, so both stay open. Chapter 1 starts at its first mission; a
   // save that already sold ore has that objective counted, and the rest are read from the state, so a
@@ -284,7 +294,17 @@ function migrateV11toV12(v11: z.infer<typeof stateV11Schema>): z.infer<typeof st
   };
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateSchema } as const;
+function migrateV12toV13(v12: z.infer<typeof stateV12Schema>): z.infer<typeof stateSchema> {
+  // v13 adds market memory, scripted encounters and boss phases. Nothing has been remembered yet: a save
+  // made while docked remembers that station now (it is on screen); everything else from the next dock.
+  // A raider in the middle of a fight stays exactly where it was, as an ordinary raid at phase 0.
+  const enemy = v12.encounter.enemy === null ? null : { ...v12.encounter.enemy, phase: 0, regroupUntilTick: 0, encounter: null };
+  const docked = v12.dockedAt === null ? undefined : v12.markets[v12.dockedAt];
+  const marketMemory = docked === undefined || v12.dockedAt === null ? {} : { [v12.dockedAt]: { tick: v12.tick, stock: docked.stock } };
+  return { ...v12, schemaVersion: 13, encounter: { ...v12.encounter, enemy, scripted: [] }, marketMemory };
+}
+
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -300,6 +320,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 9: return migrateV9toV10(s as z.infer<typeof stateV9Schema>);
     case 10: return migrateV10toV11(s as z.infer<typeof stateV10Schema>);
     case 11: return migrateV11toV12(s as z.infer<typeof stateV11Schema>);
+    case 12: return migrateV12toV13(s as z.infer<typeof stateV12Schema>);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -440,8 +461,21 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     if (!def) return fail('unknown-content', `save references unknown enemy ${enemy.def}`);
     if (enemy.hull > def.hull * 1000 || enemy.shield > def.shield * 1000 || enemy.hull === 0) return fail('invalid', 'enemy state is inconsistent');
     if (enemy.disable > def.hull * 1000 || enemy.disabledUntilTick > state.tick + 60 * SIM_HZ) return fail('invalid', 'enemy disable state is inconsistent');
+    if (enemy.phase >= Math.max(1, def.boss?.phases.length ?? 1) || enemy.regroupUntilTick > state.tick + 60 * SIM_HZ) return fail('invalid', 'enemy phase is inconsistent');
+    if (enemy.encounter !== null && !state.encounter.scripted.some((e) => e.id === enemy.encounter && e.enemy === enemy.def)) return fail('invalid', 'a scripted enemy without its encounter');
   }
   if (state.boarding !== null && (enemy === null || state.boarding.enemy !== enemy.id || state.dockedAt !== null)) return fail('invalid', 'boarding a ship that is not there');
+  if (new Set(state.encounter.scripted.map((e) => e.id)).size !== state.encounter.scripted.length) return fail('invalid', 'an encounter is armed twice');
+  for (const e of state.encounter.scripted) {
+    const def = content.enemies.get(e.enemy);
+    if (!def || !content.sectors.has(e.sector)) return fail('unknown-content', `encounter ${e.id} names unknown content`);
+    if (e.phase >= Math.max(1, def.boss?.phases.length ?? 1)) return fail('invalid', `encounter ${e.id} is past its last phase`);
+  }
+  for (const [id, memory] of Object.entries(state.marketMemory)) {
+    const st = [...content.sectors.values()].flatMap((x) => x.stations).find((x) => x.id === id);
+    if (!st) return fail('unknown-content', `save remembers unknown station ${id}`);
+    if (memory.tick > state.tick) return fail('invalid', 'a price remembered from the future');
+  }
   if (state.scanner.readyTick > state.tick + 8 * SIM_HZ) return fail('invalid', 'scanner cooldown is inconsistent');
   if (state.scanner.deep !== null && (state.scanner.deep.target !== state.target || state.dockedAt !== null)) return fail('invalid', 'a deep scan without its target');
   for (const id of state.scanner.knownRocks) if (!state.asteroids.some((a) => a.id === id)) return fail('invalid', 'a scanned rock that is not here');

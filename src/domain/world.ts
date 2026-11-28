@@ -1,5 +1,6 @@
 import { SIM_HZ } from './clock.ts';
-import type { ContactDef, Content, SectorDef } from './content-types.ts';
+import type { ContactDef, Content, LandmarkDef, SectorDef } from './content-types.ts';
+import { withdrawn } from './encounters.ts';
 import { generateSectorRocks } from './new-game.ts';
 import type { AsteroidState, GameEvent, GameState } from './state.ts';
 
@@ -54,7 +55,10 @@ export function enterSector(content: Content, state: GameState, to: string, x: n
   const sectorRocks = Object.fromEntries(Object.entries(parked).filter(([id]) => id !== to));
   if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'manual' });
   if (state.boarding) events.push({ type: 'BoardingBroken', enemy: state.boarding.enemy, reason: 'gone' });
-  if (state.encounter.enemy) events.push({ type: 'EnemyLeft', enemy: state.encounter.enemy.id, reason: 'broke-off' });
+  if (state.encounter.enemy) {
+    events.push({ type: 'EnemyLeft', enemy: state.encounter.enemy.id, reason: 'broke-off' });
+    withdrawn(state.encounter.enemy, events);
+  }
   if (state.target !== null) events.push({ type: 'TargetChanged', target: null });
   events.push({ type: 'SectorChanged', from, to });
   return {
@@ -109,6 +113,11 @@ export function gateRoute(content: Content, from: string, to: string): string[] 
     }
   }
   return null;
+}
+
+/** Landmarks still in the world: a wreck towed home whole has gone (its hull is in your hangar). */
+export function presentLandmarks(sector: SectorDef, state: GameState): readonly LandmarkDef[] {
+  return sector.landmarks.filter((l) => state.flags[`recovered.${l.id}`] !== true);
 }
 
 /** Contacts present in the world now: some characters only arrive with their mission. */

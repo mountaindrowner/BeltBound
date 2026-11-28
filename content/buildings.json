@@ -59,6 +59,48 @@
       "machine": null,
       "drones": 2,
       "description": "Launch cradle and charging rails for two drones."
+    },
+    {
+      "id": "building.industry.smelter",
+      "name": "Smelter",
+      "sprite": "building.union.smelter",
+      "cost": {
+        "credits": 1600,
+        "materials": {
+          "resource.ferrite-plates": 16,
+          "resource.glass": 6
+        }
+      },
+      "power": -20,
+      "storage": 0,
+      "machine": "smelter",
+      "drones": 0,
+      "description": "A crucible hot enough for nickel: fuses ore and plates into alloy, one pour at a time.",
+      "requires": {
+        "flag": "licence.smelter",
+        "lockedText": "Needs a smelter licence: hot work in the Reach is licensed"
+      }
+    },
+    {
+      "id": "building.industry.chemical-plant",
+      "name": "Chemical plant",
+      "sprite": "building.union.chemical-plant",
+      "cost": {
+        "credits": 1500,
+        "materials": {
+          "resource.ferrite-plates": 12,
+          "resource.glass": 4
+        }
+      },
+      "power": -15,
+      "storage": 0,
+      "machine": "chemical",
+      "drones": 0,
+      "description": "Twin reaction tanks that crack coolant and volatile ice into fuel cells.",
+      "requires": {
+        "flag": "licence.chemical",
+        "lockedText": "Needs a chemical licence: reactive work in the Reach is licensed"
+      }
     }
   ]
 }

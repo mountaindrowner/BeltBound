@@ -2,6 +2,7 @@ import { MAX_SHIPS } from './boarding.ts';
 import { addUnits, siteOf, storageCapacity, storageUsed } from './colony.ts';
 import type { ChoiceRequirement, Content, DialogueDef, Effect, MissionDef, MissionStageDef, ObjectiveDef } from './content-types.ts';
 import { droneCapacity } from './drones.ts';
+import { armEncounter, outcomeFlag, ownsHull, parkHull, standDown } from './encounters.ts';
 import { learnPhrase } from './language.ts';
 import { changeReputation } from './reputation.ts';
 import { cargoUsed, MAX_CREDITS, type GameEvent, type GameState, type MissionProgress } from './state.ts';
@@ -119,13 +120,40 @@ export function applyEffects(content: Content, state: GameState, effects: readon
         // The choice requires the credits and a berth; this re-checks so the effect can never overdraw or overfill.
         if (s.hangar.length + 1 >= MAX_SHIPS || s.credits < effect.price) break;
         const hull = content.hulls.get(effect.hull)!;
-        const id = `ship.instance.${s.nextShip}`;
-        const sameKind = 1 + s.hangar.filter((sh) => sh.hullId === hull.id).length + (s.hullId === hull.id ? 1 : 0);
-        const stored = { id, hullId: hull.id, name: sameKind > 1 ? `${hull.name} ${sameKind}` : hull.name, fit: {}, fitVersion: 1, hull: hull.base.hull * 1000, station: effect.station, job: null };
-        s = { ...s, credits: s.credits - effect.price, hangar: [...s.hangar, stored], nextShip: s.nextShip + 1 };
-        events.push({ type: 'HullGiven', ship: id, hull: hull.id, station: effect.station, credits: effect.price });
+        const parked = parkHull(content, { ...s, credits: s.credits - effect.price }, hull.id, hull.base.hull * 1000, effect.station);
+        s = parked.state;
+        events.push({ type: 'HullGiven', ship: parked.ship, hull: hull.id, station: effect.station, credits: effect.price });
         break;
       }
+      case 'grantHull': {
+        // The hull itself when there is a berth and you do not already own one; otherwise its worth, so the reward is never lost.
+        const hull = content.hulls.get(effect.hull)!;
+        if (s.hangar.length + 1 < MAX_SHIPS && !ownsHull(s, hull.id)) {
+          const parked = parkHull(content, s, hull.id, hull.base.hull * 1000, effect.station);
+          s = parked.state;
+          events.push({ type: 'HullGranted', hull: hull.id, ship: parked.ship, station: effect.station, credits: 0 });
+        } else {
+          const credits = Math.min(hull.price, MAX_CREDITS - s.credits);
+          s = { ...s, credits: s.credits + credits };
+          events.push({ type: 'HullGranted', hull: hull.id, ship: null, station: effect.station, credits });
+        }
+        break;
+      }
+      case 'pay': {
+        // The choice requires the credits; clamped so a stale path can never go below zero.
+        const credits = Math.min(effect.amount, s.credits);
+        if (credits > 0) {
+          s = { ...s, credits: s.credits - credits };
+          events.push({ type: 'CreditsPaid', credits });
+        }
+        break;
+      }
+      case 'encounter':
+        s = armEncounter(s, { id: effect.id, enemy: effect.enemy, sector: effect.sector, x: effect.x, y: effect.y, radius: effect.radius, hullPermille: effect.hullPermille }, events);
+        break;
+      case 'standDown':
+        s = standDown(s, effect.encounter, events);
+        break;
     }
   }
   return s;
@@ -205,9 +233,18 @@ function liveStatus(content: Content, state: GameState, objective: ObjectiveDef,
     case 'flag':
       return { done: state.flags[objective.key] === true, have: null, need: null };
     case 'sell':
+    case 'buy':
     case 'mine':
     case 'produce':
       return { done: counted >= objective.units, have: Math.min(counted, objective.units), need: objective.units };
+    case 'trade':
+      return tally(counted, objective.profit);
+    case 'dock':
+      return { done: state.dockedAt === objective.station, have: null, need: null };
+    case 'acquire':
+      return tally(counted, objective.count);
+    case 'encounter':
+      return { done: state.flags[outcomeFlag(objective.outcome, objective.encounter)] === true, have: null, need: null };
     case 'destroy':
       return { done: counted >= objective.count, have: Math.min(counted, objective.count), need: objective.count };
     case 'reach':
@@ -253,18 +290,55 @@ export function objectiveStatus(content: Content, state: GameState, progress: Mi
 function countOf(content: Content, objective: ObjectiveDef, event: GameEvent): number {
   switch (objective.kind) {
     case 'sell':
-      return event.type === 'Sold' && (objective.resource === null || event.resource === objective.resource) ? event.units : 0;
+      return event.type === 'Sold' && (objective.resource === null || event.resource === objective.resource) && (objective.station === null || event.station === objective.station) ? event.units : 0;
+    case 'buy':
+      return event.type === 'Bought' && (objective.resource === null || event.resource === objective.resource) && (objective.station === null || event.station === objective.station) ? event.units : 0;
+    case 'acquire': {
+      if (event.type !== 'ShipCaptured' && event.type !== 'EnemySurrendered' && event.type !== 'WreckRecovered') return 0;
+      const via = event.type === 'ShipCaptured' ? 'capture' : event.type === 'EnemySurrendered' ? 'surrender' : 'recover';
+      return (objective.via === null || objective.via === via) && (objective.hull === null || event.hull === objective.hull) ? 1 : 0;
+    }
     case 'mine':
       return event.type === 'OreExtracted' && (objective.resource === null || event.resource === objective.resource) ? event.units : 0;
     case 'produce':
       return event.type === 'BatchFinished' ? (content.recipes.get(event.recipe)?.outputs[objective.resource] ?? 0) : 0;
     case 'destroy':
-      return event.type === 'EnemyDestroyed' || event.type === 'ShipCaptured' ? 1 : 0;
+      return event.type === 'EnemyDestroyed' || event.type === 'ShipCaptured' || event.type === 'EnemySurrendered' ? 1 : 0;
     case 'delivery':
       return (objective.by === 'drone' && event.type === 'DroneSold') || (objective.by === 'fleet' && event.type === 'FleetSold') ? 1 : 0;
     default:
       return 0;
   }
+}
+
+/**
+ * A trade objective's books, kept in the stage's counts: `<id>` is the profit made so far, and per resource
+ * `<id>.units.<resource>` and `<id>.cost.<resource>` are the goods bought (where it counts) and what they
+ * cost, fees included. A sale (where it counts) takes goods from those books at their average cost and adds
+ * what it made over that cost; a loss takes profit back (never below zero). Units sold beyond the books
+ * (mined, given, bought before the stage) are ignored. Integer maths, so a replay counts the same.
+ */
+function countTrade(counts: Readonly<Record<string, number>>, id: string, objective: Extract<ObjectiveDef, { kind: 'trade' }>, events: readonly GameEvent[]): Readonly<Record<string, number>> {
+  let out = counts;
+  for (const e of events) {
+    if ((e.type !== 'Bought' && e.type !== 'Sold') || (objective.resource !== null && e.resource !== objective.resource)) continue;
+    const unitsKey = `${id}.units.${e.resource}`;
+    const costKey = `${id}.cost.${e.resource}`;
+    const held = out[unitsKey] ?? 0;
+    const cost = out[costKey] ?? 0;
+    if (e.type === 'Bought') {
+      if (objective.from !== null && e.station !== objective.from) continue;
+      out = { ...out, [unitsKey]: held + e.units, [costKey]: cost + e.credits };
+      continue;
+    }
+    if (objective.to !== null && e.station !== objective.to) continue;
+    const n = Math.min(e.units, held);
+    if (n === 0) continue;
+    const share = Math.floor((cost * n) / held);
+    const earned = Math.floor((e.credits * n) / e.units);
+    out = { ...out, [unitsKey]: held - n, [costKey]: cost - share, [id]: Math.max(0, (out[id] ?? 0) + earned - share) };
+  }
+  return out;
 }
 
 /**
@@ -317,6 +391,10 @@ export function stepMissions(content: Content, state: GameState, events: GameEve
     const stage = def.stages[progress.stage]!;
     let counts = progress.counts;
     for (const objective of stage.objectives) {
+      if (objective.kind === 'trade') {
+        counts = countTrade(counts, objective.id, objective, stepEvents);
+        continue;
+      }
       let add = 0;
       for (const e of stepEvents) add += countOf(content, objective, e);
       if (add > 0) counts = { ...counts, [objective.id]: (counts[objective.id] ?? 0) + add };

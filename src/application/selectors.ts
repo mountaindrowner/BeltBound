@@ -2,19 +2,20 @@ import { batchTicks, buildBlocker, buildingCost, freeSockets as freeSocketsOf, m
 import { colonyFlow, minerRatePerMinute, type ColonyFlow } from '../domain/colony-flow.ts';
 import { droneBuyBlocker, droneCapacity, minimumLoad, nearestRock } from '../domain/drones.ts';
 import { isVisited } from './navigation.ts';
-import { boardingBlocker, boardingBlockerText, contest, LINK_TICKS } from '../domain/boarding.ts';
-import { enemyIntent, isDisabled } from '../domain/combat.ts';
+import { boardingBlocker, boardingBlockerText, contest, LINK_TICKS, surrenderBlocker, surrenderBlockerText, surrenderTerms } from '../domain/boarding.ts';
+import { bossPhase, isBeaten } from '../domain/encounters.ts';
+import { bestHoldRun, brokerage, knownPrices, tradeBuyQuote, tradeSellQuote } from '../domain/trade.ts';
+import { enemyIntent, homeStation, isDisabled } from '../domain/combat.ts';
 import { DEEP_SCAN_TICKS, deepScanBlocker, pulseReadyIn } from '../domain/scanner.ts';
 import { clauseBonusPermille, fluencyName, fluencyOf, knownPhrases, translate, type Translation } from '../domain/language.ts';
 import { assignBlocker, captainFee, commandCost, commandPoints, commandUsed, hasCaptain, mineableIn, planJob } from '../domain/fleet.ts';
 import { completionBlocker, dockedBoardStation, MAX_ACCEPTED } from '../domain/contracts.ts';
 import { BAND_NAMES, bandOf, contractRefusal, priceAt, priceChangePercent, restitutionCost, type Band } from '../domain/reputation.ts';
 import { SIM_HZ } from '../domain/clock.ts';
-import { brokerOffer, checkFit, colonyInReach, FUEL_CELL, repairPrice, distanceToAsteroidSurface, JUMP_RANGE, miningBlocker, miningBlockerText, SALVAGE_RANGE, sectorOf } from '../domain/commands.ts';
+import { brokerOffer, checkFit, colonyInReach, FUEL_CELL, licenceBlocker, recoverBlocker, repairPrice, distanceToAsteroidSurface, JUMP_RANGE, miningBlocker, miningBlockerText, SALVAGE_RANGE, sectorOf } from '../domain/commands.ts';
 import type { Content, DialogueDef, Effect, HullRole, ModuleDef, ObjectiveDef, StationDef } from '../domain/content-types.ts';
 import { choiceBlocker, nextObjective, objectiveStatus } from '../domain/missions.ts';
-import { rocksIn, sectorOfSite, visibleContacts } from '../domain/world.ts';
-import { quoteBuy, quoteSell } from '../domain/market.ts';
+import { gateRoute, presentLandmarks, rocksIn, sectorOfSite, visibleContacts } from '../domain/world.ts';
 import { cargoUsed, type ContractState, type DroneTask, type FleetOrder, type GameState, type StoredShip } from '../domain/state.ts';
 import { evaluateFit, shipStats, type ShipStats } from '../domain/stats.ts';
 
@@ -72,7 +73,7 @@ export function selectHud(content: Content, state: GameState): HudView {
 
 export type ContextAction =
   | { readonly kind: 'none' }
-  | { readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage' | 'attack' | 'cease' | 'jump' | 'salvage' | 'board' | 'abort-board' | 'deep-scan'; readonly label: string; readonly enabled: boolean; readonly reason: string };
+  | { readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage' | 'attack' | 'cease' | 'jump' | 'salvage' | 'board' | 'abort-board' | 'deep-scan' | 'surrender' | 'recover'; readonly label: string; readonly enabled: boolean; readonly reason: string };
 
 export interface TargetView {
   readonly id: string;
@@ -85,7 +86,11 @@ export interface TargetView {
   readonly action: ContextAction;
   /** A second button beside the main one: boarding, when a boarding pod is fitted. */
   readonly secondary?: ContextAction;
+  /** A third: terms for a beaten crew (with BOARD beside it when a pod is fitted), or towing a wreck home. */
+  readonly tertiary?: ContextAction;
   readonly hostile?: boolean;
+  /** A boss: its title, the phase it is in (1-based) of how many, and the telegraph while it charges. */
+  readonly boss?: { readonly title: string; readonly phase: number; readonly phases: number; readonly phaseName: string; readonly warning: string | null };
 }
 
 /** The DEEP SCAN button for a landmark or rock, or SCANNING with progress while one runs. */
@@ -136,11 +141,18 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const d = Math.hypot(state.ship.x - enemy.x, state.ship.y - enemy.y);
     const weapon = stats.weapon;
     const disabled = isDisabled(enemy, state.tick);
+    const now = enemyIntent(enemy, def, state.tick);
+    const phase = bossPhase(def, enemy);
     const intent = disabled
       ? `ENGINES DOWN ${Math.ceil((enemy.disabledUntilTick - state.tick) / SIM_HZ)}s`
-      : { closing: 'Closing in', charging: 'Charging guns', firing: 'Shooting at you', repositioning: 'Repositioning', fleeing: 'Fleeing' }[enemyIntent(enemy)];
+      : now === 'regrouping'
+        ? `Regrouping ${Math.ceil((enemy.regroupUntilTick - state.tick) / SIM_HZ)}s`
+        : now === 'charging' && phase !== null
+          ? 'CHARGING'
+          : { closing: 'Closing in', charging: 'Charging guns', firing: 'Shooting at you', repositioning: 'Repositioning', fleeing: enemy.encounter !== null ? 'Returning to its post' : 'Fleeing', regrouping: 'Regrouping' }[now];
+    const boss = def.boss === null || phase === null ? undefined : { title: def.boss.title, phase: enemy.phase + 1, phases: def.boss.phases.length, phaseName: phase.name, warning: !disabled && now === 'charging' ? phase.telegraph : null };
     const meter = !disabled && enemy.disable > 0 ? ` · Disable ${Math.floor((enemy.disable * 100) / (def.hull * 1000))}%` : '';
-    const detail = `Hull ${Math.ceil(enemy.hull / 1000)}/${def.hull} · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}${meter} · ${intent}`;
+    const detail = `${boss ? `${boss.phaseName} (${boss.phase}/${boss.phases}) · ` : ''}Hull ${Math.ceil(enemy.hull / 1000)}/${def.hull} · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}${meter} · ${intent}`;
     const inRange = weapon !== null && d <= weapon.range;
     const action: ContextAction = weapon === null
       ? { kind: 'attack', label: 'ATTACK', enabled: false, reason: 'No weapon fitted' }
@@ -158,9 +170,20 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
       const reason = blocker !== null ? `${boardingBlockerText(blocker)} · ${odds}` : c.outcome === 'certain' ? `Board: crew outmatched (${odds})` : `Board with a charge (${odds})`;
       secondary = { kind: 'board', label, enabled: blocker === null, reason };
     }
+    // Terms for a beaten crew (masterplan 3.2): offered only once it is beaten, with the price on the button.
+    const price = surrenderTerms(content, enemy);
+    let terms: ContextAction | undefined;
+    if (state.boarding === null && price !== null && isBeaten(def, enemy, state.tick)) {
+      const blocker = surrenderBlocker(content, state);
+      const where = homeStationName(content, state);
+      terms = { kind: 'surrender', label: `TERMS · ${price.toLocaleString('en-US')} Cr`, enabled: blocker === null, reason: blocker === null ? `Pay ${price.toLocaleString('en-US')} Cr: the crew abandons ship and the hull goes to ${where}` : surrenderBlockerText(content, state, blocker) };
+    }
     // While boarding, the link is the thing to watch.
     const shown = state.boarding !== null ? secondary! : action;
-    return { id: enemy.id, name: def.name, detail, distance: Math.max(0, Math.round(d - (weapon?.range ?? 0))), x: enemy.x, y: enemy.y, radius: def.collisionRadius, action: shown, ...(state.boarding === null && secondary ? { secondary } : {}), hostile: true };
+    // Without a pod, the terms sit beside ATTACK; with one, they come third.
+    const second = state.boarding === null ? (secondary ?? terms) : undefined;
+    const third = state.boarding === null && secondary !== undefined ? terms : undefined;
+    return { id: enemy.id, name: def.name, detail, distance: Math.max(0, Math.round(d - (weapon?.range ?? 0))), x: enemy.x, y: enemy.y, radius: def.collisionRadius, action: shown, ...(second ? { secondary: second } : {}), ...(third ? { tertiary: third } : {}), hostile: true, ...(boss ? { boss } : {}) };
   }
 
   const gate = sector.gates.find((g) => g.id === state.target);
@@ -180,7 +203,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     };
   }
 
-  const landmark = sector.landmarks.find((l) => l.id === state.target);
+  const landmark = presentLandmarks(sector, state).find((l) => l.id === state.target);
   if (landmark) {
     const d = Math.hypot(state.ship.x - landmark.x, state.ship.y - landmark.y);
     const reach = SALVAGE_RANGE + landmark.collisionRadius;
@@ -189,10 +212,25 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const what = loot ? [loot.credits > 0 ? `${loot.credits} Cr` : '', ...Object.entries(loot.cargo).map(([r, n]) => `${n} ${content.resources.get(r)!.name.toLowerCase()}`)].filter(Boolean).join(', ') : '';
     // Contents are known from a deep scan, or by looking in from salvage range.
     const scanned = state.flags[`scanned.${landmark.id}`] === true || d <= reach;
-    const detail = stripped ? 'Already stripped' : loot ? (scanned ? `Salvage: ${what}` : 'Salvage aboard: deep scan to see what') : landmark.description;
-    const action: ContextAction = !loot || stripped ? { kind: 'none' } : { kind: 'salvage', label: 'SALVAGE', enabled: d <= reach, reason: d <= reach ? 'In range' : 'Fly closer' };
+    const tow = landmark.recover;
+    const towable = tow !== null && !stripped;
+    const hullName = tow === null ? '' : content.hulls.get(tow.hull)!.name;
+    // A whole hull aboard is the bigger news: say it first once you can see it.
+    const intact = towable && scanned ? `Intact ${hullName} hull, ${Math.round(tow.conditionPermille / 10)}% · ` : '';
+    const detail = stripped ? 'Already stripped' : loot ? `${intact}${scanned ? `Salvage: ${what}` : 'Salvage aboard: deep scan to see what'}` : towable ? (scanned ? `Intact ${hullName} hull, ${Math.round(tow.conditionPermille / 10)}% condition` : 'A hull signature: deep scan to see what') : landmark.description;
+    const action: ContextAction = !loot || stripped ? { kind: 'none' } : { kind: 'salvage', label: 'SALVAGE', enabled: d <= reach, reason: d <= reach ? (towable ? 'Strip it for parts, or tow it home whole: not both' : 'In range') : 'Fly closer' };
+    let towAction: ContextAction | undefined;
+    if (towable) {
+      const blocker = recoverBlocker(content, state, landmark);
+      const where = stationName(content, tow.station);
+      towAction = { kind: 'recover', label: tow.credits > 0 ? `TOW · ${tow.credits.toLocaleString('en-US')} Cr` : 'TOW HOME', enabled: blocker === null, reason: blocker ?? `Tow the ${hullName} to ${where}${tow.credits > 0 ? ` for ${tow.credits.toLocaleString('en-US')} Cr` : ''}` };
+    }
     const charted = state.flags[`seen.${landmark.id}`] === true;
-    return { id: landmark.id, name: charted ? landmark.name : `Unknown ${landmark.kind} signal`, detail, distance: Math.max(0, Math.round(d - reach)), x: landmark.x, y: landmark.y, radius: Math.max(14, landmark.collisionRadius), action, ...deepScanAction(content, state, scanned && charted) };
+    const scan = deepScanAction(content, state, scanned && charted);
+    // The tow is the main action when there is nothing to strip; otherwise it sits beside SALVAGE.
+    const main = action.kind === 'none' && towAction ? towAction : action;
+    const extra = main === towAction ? {} : towAction ? (scan.secondary ? { secondary: scan.secondary, tertiary: towAction } : { secondary: towAction }) : scan;
+    return { id: landmark.id, name: charted ? landmark.name : `Unknown ${landmark.kind} signal`, detail, distance: Math.max(0, Math.round(d - reach)), x: landmark.x, y: landmark.y, radius: Math.max(14, landmark.collisionRadius), action: main, ...(main === towAction ? scan : extra) };
   }
 
   const site = sector.claimSites.find((s) => s.id === state.target);
@@ -226,6 +264,7 @@ export interface TradeRow {
   readonly name: string;
   readonly held: number;
   readonly stock: number;
+  /** One unit here, the brokerage included. */
   readonly unitSell: number;
   readonly unitBuy: number;
   /** Exact credits for selling everything held of this resource. */
@@ -233,6 +272,13 @@ export interface TradeRow {
   readonly buyUnits: number;
   readonly buyTotal: number;
   readonly buyBlocked: string | null;
+  /** Fill the free hold (as far as stock and credits allow): units and exact total; 0 units when nothing can be bought. */
+  readonly fillUnits: number;
+  readonly fillTotal: number;
+  /** The best price you remember for it elsewhere (masterplan 3.1: learn spreads), or null when you know none. */
+  readonly known: { readonly station: string; readonly unitSell: number; readonly unitBuy: number; readonly seen: string; readonly lanes: number } | null;
+  /** One full hold of this ship bought here and sold where it pays most, at the prices you saw: what it makes. */
+  readonly run: { readonly units: number; readonly cost: number; readonly sale: number; readonly profit: number; readonly station: string; readonly seen: string; readonly lanes: number } | null;
 }
 
 export interface TradeView {
@@ -241,31 +287,97 @@ export interface TradeView {
   readonly rows: readonly TradeRow[];
   readonly sellEverythingUnits: number;
   readonly sellEverythingTotal: number;
+  /** This ship's hold and what is free in it: the "cargo limit" a run is sized by. */
+  readonly cargoCapacity: number;
+  readonly cargoFree: number;
+  /** The fee here, when there is one, and how to lower it. */
+  readonly brokerage: { readonly percent: string; readonly note: string } | null;
+  /** The most profitable full-hold run from here you know of, or null. */
+  readonly bestRun: { readonly resource: string; readonly text: string } | null;
+  /** How many other stations you remember prices from. */
+  readonly stationsKnown: number;
 }
 
 export const BUY_BATCH = 5;
+
+/** "just now", "4 min ago", "2 h ago": active play time since you saw it. */
+export function seenAgo(ticks: number): string {
+  const minutes = Math.floor(ticks / (60 * SIM_HZ));
+  if (minutes < 1) return 'just now';
+  if (minutes < 120) return `${minutes} min ago`;
+  return `${Math.floor(minutes / 60)} h ago`;
+}
+
+/** Lane jumps (fuel cells) between two sectors: the cost a run carries beyond the goods. */
+function lanesBetween(content: Content, from: string, to: string): number {
+  const route = gateRoute(content, from, to) ?? [];
+  let at = from;
+  let lanes = 0;
+  for (const g of route) {
+    const gate = content.sectors.get(at)!.gates.find((x) => x.id === g)!;
+    if (gate.fuel > 0) lanes += gate.fuel;
+    at = gate.to.sector;
+  }
+  return lanes;
+}
+
+const percentText = (permille: number): string => `${(permille / 10).toLocaleString('en-US', { maximumFractionDigits: 1 })}%`;
+
+/** The most units of `resource` you can buy here now: free hold, station stock and credits, with the exact total. */
+function fillQuote(content: Content, state: GameState, station: StationDef, resource: string, space: number): { units: number; total: number } {
+  let lo = 0;
+  let hi = Math.min(space, state.markets[station.id]?.stock[resource] ?? 0);
+  // The total only grows with units, so the most you can afford is found by halving.
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (tradeBuyQuote(content, state, station, resource, mid).total <= state.credits) lo = mid;
+    else hi = mid - 1;
+  }
+  return { units: lo, total: lo === 0 ? 0 : tradeBuyQuote(content, state, station, resource, lo).total };
+}
 
 export function selectTrade(content: Content, state: GameState): TradeView | null {
   const station = sectorOf(content, state).stations.find((s) => s.id === state.dockedAt);
   if (!station) return null;
   const market = state.markets[station.id]!;
-  const space = shipStats(content, state).cargoCapacity - cargoUsed(state.cargo);
+  const stats = shipStats(content, state);
+  const space = Math.max(0, stats.cargoCapacity - cargoUsed(state.cargo));
   let allUnits = 0;
   let allTotal = 0;
-  const rows = Object.entries(station.market).map(([id, entry]): TradeRow => {
+  let best: { resource: string; profit: number; text: string } | null = null;
+  const rows = Object.keys(station.market).map((id): TradeRow => {
     const def = content.resources.get(id)!;
-    const live = { target: entry.target, stock: market.stock[id] ?? 0 };
     const held = state.cargo[id] ?? 0;
-    const sellAll = quoteSell(def, live, held).total;
+    const sellAll = tradeSellQuote(content, state, station, id, held).total;
     if (!def.protected) {
       allUnits += held;
       allTotal += sellAll;
     }
-    const buy = quoteBuy(def, live, BUY_BATCH);
+    const buy = tradeBuyQuote(content, state, station, id, BUY_BATCH);
     const buyBlocked = buy.units < BUY_BATCH ? 'Out of stock' : buy.total > state.credits ? 'Not enough credits' : space < BUY_BATCH ? 'No cargo space' : null;
-    return { resource: id, name: def.name, held, stock: live.stock, unitSell: quoteSell(def, live, 1).total, unitBuy: quoteBuy(def, live, 1).total, sellAllTotal: sellAll, buyUnits: BUY_BATCH, buyTotal: buy.total, buyBlocked };
+    const fill = fillQuote(content, state, station, id, space);
+    const elsewhere = knownPrices(content, state, id, station.id)[0];
+    const known = elsewhere === undefined ? null : { station: elsewhere.station.name, unitSell: elsewhere.unitSell, unitBuy: elsewhere.unitBuy, seen: seenAgo(elsewhere.ageTicks), lanes: lanesBetween(content, state.sectorId, elsewhere.sector) };
+    const hold = bestHoldRun(content, state, station, id, stats.cargoCapacity);
+    const run = hold === null ? null : { units: hold.units, cost: hold.cost, sale: hold.sale, profit: hold.profit, station: hold.to.station.name, seen: seenAgo(hold.to.ageTicks), lanes: lanesBetween(content, state.sectorId, hold.to.sector) };
+    if (run !== null && run.profit > 0 && (best === null || run.profit > best.profit)) {
+      const fuel = run.lanes > 0 ? `, plus ${run.lanes} fuel cell${run.lanes === 1 ? '' : 's'}` : '';
+      best = { resource: id, profit: run.profit, text: `${run.units} ${def.name.toLowerCase()} to ${run.station}: +${run.profit.toLocaleString('en-US')} Cr a hold${fuel} (prices seen ${run.seen})` };
+    }
+    return { resource: id, name: def.name, held, stock: market.stock[id] ?? 0, unitSell: tradeSellQuote(content, state, station, id, 1).total, unitBuy: tradeBuyQuote(content, state, station, id, 1).total, sellAllTotal: sellAll, buyUnits: BUY_BATCH, buyTotal: buy.total, buyBlocked, fillUnits: fill.units, fillTotal: fill.total, known, run };
   });
-  return { station: station.name, quoteVersion: market.version, rows, sellEverythingUnits: allUnits, sellEverythingTotal: allTotal };
+  const fee = brokerage(state, station);
+  const cheaper = station.brokerage.reductions.filter((r) => r.permille < fee.permille && state.flags[r.flag] !== true);
+  const brokerageView =
+    fee.permille === 0 && station.brokerage.permille === 0
+      ? null
+      : {
+          percent: percentText(fee.permille),
+          note: fee.reduction !== null ? `${fee.reduction}: brokerage ${percentText(fee.permille)} on every trade here` : cheaper.length > 0 ? `Brokerage ${percentText(fee.permille)} on every trade here · ${cheaper.map((r) => `${r.label}: ${percentText(r.permille)}`).join(' · ')}` : `Brokerage ${percentText(fee.permille)} on every trade here`,
+        };
+  const stationsKnown = Object.keys(state.marketMemory).filter((id) => id !== station.id).length;
+  const bestRun = best as { resource: string; profit: number; text: string } | null;
+  return { station: station.name, quoteVersion: market.version, rows, sellEverythingUnits: allUnits, sellEverythingTotal: allTotal, cargoCapacity: stats.cargoCapacity, cargoFree: space, brokerage: brokerageView, bestRun: bestRun === null ? null : { resource: bestRun.resource, text: bestRun.text }, stationsKnown };
 }
 
 export interface ModuleOffer {
@@ -383,7 +495,7 @@ export function pickEntity(content: Content, state: GameState, x: number, y: num
     ...visibleContacts(sector, state).map((c) => ({ id: c.id, x: c.x, y: c.y, r: c.collisionRadius })),
     ...sector.claimSites.map((c) => ({ id: c.id, x: c.x, y: c.y, r: c.collisionRadius })),
     ...sector.gates.map((g) => ({ id: g.id, x: g.x, y: g.y, r: 24 })),
-    ...sector.landmarks.map((l) => ({ id: l.id, x: l.x, y: l.y, r: Math.max(14, l.collisionRadius) })),
+    ...presentLandmarks(sector, state).map((l) => ({ id: l.id, x: l.x, y: l.y, r: Math.max(14, l.collisionRadius) })),
     ...(state.encounter.enemy ? [{ id: state.encounter.enemy.id, x: state.encounter.enemy.x, y: state.encounter.enemy.y, r: content.enemies.get(state.encounter.enemy.def)!.collisionRadius + 6 }] : []),
   ];
   let best: string | null = null;
@@ -408,7 +520,8 @@ export interface ColonyBuildingView {
   readonly status: string;
   readonly working: boolean;
   readonly progressPercent: number;
-  readonly recipes: readonly { readonly id: string; readonly label: string }[];
+  /** Recipes this machine knows; `locked` is the licence sentence for one it may not run yet (shown, never hidden). */
+  readonly recipes: readonly { readonly id: string; readonly label: string; readonly locked: string | null }[];
 }
 
 export interface BuildOption {
@@ -542,7 +655,7 @@ export function selectColony(content: Content, state: GameState): ColonyView | n
 
   const buildings = colony.buildings.map((b): ColonyBuildingView => {
     const def = content.buildings.get(b.def)!;
-    const recipes = [...content.recipes.values()].filter((r) => r.machine === def.machine).map((r) => ({ id: r.id, label: `${r.name}: ${bagText(content, r.inputs)} → ${bagText(content, r.outputs)} in ${r.seconds}s` }));
+    const recipes = [...content.recipes.values()].filter((r) => r.machine === def.machine).map((r) => ({ id: r.id, label: `${r.name}: ${bagText(content, r.inputs)} → ${bagText(content, r.outputs)} in ${r.seconds}s`, locked: licenceBlocker(state, r) }));
     if (def.machine === null) {
       const status = def.power > 0 ? `Supplying ${def.power} power` : def.storage > 0 ? `+${def.storage} storage` : 'Standing by';
       return { id: b.id, name: def.name, socket: b.socket, isMachine: false, recipe: null, status, working: true, progressPercent: 0, recipes };
@@ -645,7 +758,8 @@ function previewBuild(content: Content, state: GameState, defId: string): BuildR
   const cost = buildingCost(def, colony);
   const costText = cost.free ? 'Free (starter kit)' : [`${cost.credits} Cr`, ...(Object.keys(cost.materials).length ? [bagText(content, cost.materials)] : [])].join(' + ');
   const blocker = socket === null ? 'socket-occupied' : buildBlocker(site, colony, state.credits, def, socket);
-  const blocked = blocker === null ? null : blocker === 'insufficient-credits' ? `Needs ${cost.credits} Cr` : blocker === 'insufficient-materials' ? `Needs ${bagText(content, cost.materials)} in storage` : 'No free socket';
+  const licence = licenceBlocker(state, def);
+  const blocked = licence !== null ? licence : blocker === null ? null : blocker === 'insufficient-credits' ? `Needs ${cost.credits} Cr` : blocker === 'insufficient-materials' ? `Needs ${bagText(content, cost.materials)} in storage` : 'No free socket';
   return { def: def.id, name: def.name, socket, costText, blocked };
 }
 
@@ -949,6 +1063,11 @@ function priceNote(content: Content, state: GameState, station: StationDef): str
 
 function stationName(content: Content, id: string): string {
   return [...content.sectors.values()].flatMap((x) => x.stations).find((x) => x.id === id)?.name ?? 'the station';
+}
+
+/** Where a prize taken here is parked (the same rule as capture and surrender). */
+function homeStationName(content: Content, state: GameState): string {
+  return homeStation(content, sectorOf(content, state)).station.name;
 }
 
 export interface ContractView {

@@ -1,3 +1,4 @@
+import { enemyIntent, isDisabled } from '../domain/combat.ts';
 import type { Content } from '../domain/content-types.ts';
 import { hazardAt } from '../domain/hazards.ts';
 import type { GameEvent, GameState } from '../domain/state.ts';
@@ -96,6 +97,15 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'BuildingGranted': return null; // arrives with the mission's transmission
     case 'DroneGiven': return 'ui.reward';
     case 'HullGiven': return 'ui.reward';
+    case 'HullGranted': return 'ui.reward';
+    case 'CreditsPaid': return 'ui.confirm';
+    case 'EnemySurrendered': return 'combat.captured';
+    case 'WreckRecovered': return 'explore.salvage';
+    case 'EncounterArmed': return null; // the transmission that arms it has the cue
+    case 'EncounterEngaged': return null; // EnemySpawned sounds the alarm
+    case 'EncounterWithdrew': return 'ui.back';
+    case 'EncounterResolved': return e.outcome === 'stood-down' ? null : 'mission.objective';
+    case 'BossPhaseChanged': return 'combat.boss-phase';
     default: {
       const unhandled: never = e;
       return unhandled;
@@ -175,6 +185,19 @@ export function playerFire(content: Content, state: GameState): WeaponFire | nul
   if (!weapon || !weaponModule || Math.hypot(enemy.x - state.ship.x, enemy.y - state.ship.y) > weapon.range) return null;
   return WEAPON_CUE[weaponModule] ?? { cue: 'combat.autocannon', perSecond: 6 };
 }
+
+/**
+ * A boss's charge is its telegraph (masterplan §9): the HUD says it and the ring flashes; this is the
+ * sound for it. True while a boss is charging its weapon; the director plays the cue as it starts.
+ */
+export function bossCharging(content: Content, state: GameState): boolean {
+  const enemy = state.encounter.enemy;
+  if (enemy === null || state.dockedAt !== null) return false;
+  const def = content.enemies.get(enemy.def);
+  return def?.boss != null && !isDisabled(enemy, state.tick) && enemyIntent(enemy, def, state.tick) === 'charging';
+}
+
+export const TELEGRAPH_CUE = 'combat.telegraph';
 
 export type Mood = 'calm' | 'explore' | 'tension' | 'combat';
 

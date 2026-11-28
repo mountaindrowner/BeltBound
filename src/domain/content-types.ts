@@ -97,6 +97,19 @@ export interface StationDef {
   readonly phrasebook: { readonly name: string; readonly language: string; readonly phrases: readonly string[]; readonly price: number } | null;
   /** Phrases taught after the 1st, 2nd, ... completed job here. */
   readonly contractLessons: readonly (Lesson & { readonly after: number })[];
+  /** A fee on every market trade here (masterplan: Freeport "brokerage fees"); see src/domain/trade.ts. */
+  readonly brokerage: BrokerageDef;
+}
+
+/**
+ * A station's trade fee, in permille of each sale's or purchase's total. A
+ * registration, permit or membership is a flag: the lowest rate whose flag is
+ * set applies. Standing with the owners scales it (masterplan: "cost of
+ * opposition: higher brokerage fees").
+ */
+export interface BrokerageDef {
+  readonly permille: number;
+  readonly reductions: readonly { readonly flag: string; readonly permille: number; readonly label: string }[];
 }
 
 export type Range = readonly [number, number];
@@ -158,6 +171,14 @@ export interface BuildingDef {
   /** How many drones this building can house. */
   readonly drones: number;
   readonly description: string;
+  /** A licence the building needs (a flag), and the sentence the player sees until it is held; null = anyone may build it. */
+  readonly requires: Lock | null;
+}
+
+/** A content lock: a flag that opens something, and what to say until it is set. */
+export interface Lock {
+  readonly flag: string;
+  readonly lockedText: string;
 }
 
 export interface DroneDef {
@@ -180,6 +201,8 @@ export interface RecipeDef {
   readonly seconds: number;
   readonly inputs: Readonly<Record<string, number>>;
   readonly outputs: Readonly<Record<string, number>>;
+  /** A licence the recipe needs (a flag); null = any machine of its kind may run it. */
+  readonly requires: Lock | null;
 }
 
 export interface ClaimSiteDef {
@@ -218,6 +241,37 @@ export interface EnemyDef {
   readonly fleeBelowPercent: number;
   readonly fleeSpeedPercent: number;
   readonly description: string;
+  /** Terms its crew accept to abandon ship once beaten (masterplan 3.2 "broker a surrender"); null = they never do. */
+  readonly surrender: { readonly credits: number } | null;
+  /** A named boss with telegraphed phases (masterplan §9 boss roster); null = an ordinary raider. */
+  readonly boss: BossDef | null;
+}
+
+/**
+ * A boss fight in phases (masterplan §9: 2–3 clear telegraphs, checkpoints between phases).
+ * Each phase begins once the hull falls to its threshold, regroups for a moment (holding fire,
+ * shields restored: the checkpoint), then fights with its own weapon, speed and rhythm.
+ */
+export interface BossDef {
+  /** Shown on the target card, e.g. "Kade's flagship". */
+  readonly title: string;
+  readonly phases: readonly BossPhaseDef[];
+}
+
+export interface BossPhaseDef {
+  readonly id: string;
+  /** Phase name on the target card, e.g. "Ram run". */
+  readonly name: string;
+  /** Starts once hull is at or below this share of the maximum, in permille (the first phase: 1000). */
+  readonly belowPermille: number;
+  readonly weapon: WeaponDef;
+  readonly speedPercent: number;
+  /** Its rhythm in ticks (30 per second): a charge (the telegraph), a burst of fire, a reposition. */
+  readonly rhythm: { readonly charge: number; readonly fire: number; readonly reposition: number };
+  /** What the target card says while it charges: the telegraph, and what to do about it. */
+  readonly telegraph: string;
+  /** The breather at the start of the phase: no fire, shields back up. */
+  readonly regroupSeconds: number;
 }
 
 /** Roaming pirates in a sector: who, how soon after a claim, how often, and where it is safe. */
@@ -267,6 +321,12 @@ export interface LandmarkDef {
   readonly description: string;
   /** One-time salvage, taken with SALVAGE when close. */
   readonly salvage: { readonly credits: number; readonly cargo: Readonly<Record<string, number>> } | null;
+  /**
+   * A vacant hull that can be towed home whole instead (masterplan 3.2 "recover a vacant wreck without
+   * violence"). Stripping it and towing it are alternatives: either one uses the wreck up.
+   * `credits` is the tow fee (0 = free); the hull arrives at `station` at `conditionPermille` of its hull.
+   */
+  readonly recover: { readonly hull: string; readonly conditionPermille: number; readonly station: string; readonly credits: number } | null;
   /** A recording or log aboard that teaches a phrase when salvaged or deep scanned. */
   readonly teaches: Lesson | null;
 }
@@ -361,7 +421,19 @@ export type Effect =
   /** Goods into the hold, as far as it has room. Dialogue only: the choice must require the space. */
   | { readonly type: 'giveCargo'; readonly resource: string; readonly units: number }
   /** A bare hull parked at a station's hangar, for this price (0 = a gift). Dialogue only: the choice must require the credits and a free berth. */
-  | { readonly type: 'giveHull'; readonly hull: string; readonly station: string; readonly price: number };
+  | { readonly type: 'giveHull'; readonly hull: string; readonly station: string; readonly price: number }
+  /** A reward hull parked at a station; if you already own one of that hull or have no free berth, its price in credits instead (masterplan 3.2). */
+  | { readonly type: 'grantHull'; readonly hull: string; readonly station: string }
+  /** Pay credits away (a bribe, a share, a fee). Dialogue only: the choice must require the credits. */
+  | { readonly type: 'pay'; readonly amount: number }
+  /**
+   * Arm a scripted encounter: this enemy waits at a place in a sector and engages when you come within
+   * `radius`, starting at `hullPermille` of its hull (a damaged ship). Retreat and it waits again from
+   * the phase it reached; it ends when beaten or stood down. Ordinary raids hold off inside its radius.
+   */
+  | { readonly type: 'encounter'; readonly id: string; readonly enemy: string; readonly sector: string; readonly x: number; readonly y: number; readonly radius: number; readonly hullPermille: number }
+  /** Call off an armed encounter (a negotiated passage): it leaves without a fight, and its `stood-down` outcome is set. */
+  | { readonly type: 'standDown'; readonly encounter: string };
 export type DialogueEffect = Effect;
 
 /** What a dialogue choice needs before it can be picked; the UI shows the reason instead of hiding the choice. */
@@ -383,10 +455,28 @@ export interface SupplyDef {
   readonly repairHull: number;
 }
 
+/** How a scripted encounter ended. Each sets the flag `<outcome>.<encounter id>` (and `won.<id>` for the first three). */
+export type EncounterOutcome = 'destroyed' | 'captured' | 'surrendered' | 'stood-down';
+
 /** Reusable objective nodes (masterplan §12.4). Counted objectives count from the moment their stage begins. */
 export type ObjectiveKind =
   | { readonly kind: 'flag'; readonly key: string }
-  | { readonly kind: 'sell'; readonly resource: string | null; readonly units: number }
+  /** Units sold since the stage began, anywhere or at one station. */
+  | { readonly kind: 'sell'; readonly resource: string | null; readonly units: number; readonly station: string | null }
+  /** Units bought since the stage began, anywhere or at one station. */
+  | { readonly kind: 'buy'; readonly resource: string | null; readonly units: number; readonly station: string | null }
+  /**
+   * Profit from trade since the stage began (masterplan 3.1 "learn spreads"): goods bought (at `from`,
+   * or anywhere) carry what they cost; each sale (at `to`, or anywhere) counts what it made over that
+   * cost, fees included. Goods mined or given carry no cost and never count.
+   */
+  | { readonly kind: 'trade'; readonly resource: string | null; readonly from: string | null; readonly to: string | null; readonly profit: number }
+  /** Docked at this station. */
+  | { readonly kind: 'dock'; readonly station: string }
+  /** Hulls taken since the stage began: by capture, by surrender or by towing a wreck home (null = any way). */
+  | { readonly kind: 'acquire'; readonly hull: string | null; readonly via: 'capture' | 'surrender' | 'recover' | null; readonly count: number }
+  /** A scripted encounter's outcome: 'won' is any of destroyed, captured or surrendered. */
+  | { readonly kind: 'encounter'; readonly encounter: string; readonly outcome: EncounterOutcome | 'won' }
   | { readonly kind: 'mine'; readonly resource: string | null; readonly units: number }
   | { readonly kind: 'reach'; readonly sector: string; readonly x: number; readonly y: number; readonly radius: number }
   /** Live, not latched: the goods must be in the hold when the stage completes. */

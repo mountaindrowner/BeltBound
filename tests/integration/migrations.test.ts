@@ -24,7 +24,7 @@ describe('save migrations', () => {
     expect(Object.values(s.modules)).toEqual(['module.mining.laser-mk1', 'module.utility.cargo-rack', 'module.weapon.autocannon-mk1']);
     expect(s.fit['weapon-1']).toBe('module-instance.3');
     expect(s.combat).toEqual({ hull: 130_000, shield: 60_000, lastHitTick: 0, firing: false });
-    expect(s.encounter).toEqual({ enemy: null, nextSpawnTick: null, defeated: 0, nextEnemy: 1 });
+    expect(s.encounter).toEqual({ enemy: null, nextSpawnTick: null, defeated: 0, nextEnemy: 1, scripted: [] });
     expect(s.flags['brrk.helped-paid']).toBe(true);
     // The old tutorial's claim step is now chapter 1's job: onboarding is over, the opening mission is in the journal,
     // and the claim and the Cinder lane stay open as they were before the campaign.
