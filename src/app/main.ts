@@ -403,11 +403,12 @@ async function boot(): Promise<void> {
     // QA: render every cue and music layer offline and report peaks (no sound is played).
     (window as unknown as { beltbornAudioCheck: (wav: boolean) => Promise<unknown> }).beltbornAudioCheck = (wav) => renderAll(audioManifest(), wav);
     (window as unknown as { beltbornAudioRunning: () => boolean }).beltbornAudioRunning = () => audioEngine.running;
-    // QA: frame timing ring (simulation, scene update, frame interval in ms).
-    (window as unknown as { beltbornTiming: () => unknown }).beltbornTiming = () => {
+    // QA: frame timing ring (simulation, scene update, draw submission, frame interval in ms), oldest first; `since` is a frame count from an earlier read.
+    (window as unknown as { beltbornTiming: (since?: number) => unknown }).beltbornTiming = (since = 0) => {
       const t = scene.timing;
-      const n = Math.min(t.n, 900);
-      return { n, sim: Array.from(t.sim.slice(0, n)), update: Array.from(t.update.slice(0, n)), interval: Array.from(t.interval.slice(0, n)), heap: (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? null };
+      const from = Math.max(since, t.n - 900);
+      const pick = (xs: Float32Array): number[] => Array.from({ length: t.n - from }, (_, k) => xs[(from + k) % 900]!);
+      return { n: t.n, sim: pick(t.sim), update: pick(t.update), render: pick(t.render), interval: pick(t.interval), heap: (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? null };
     };
   }
 

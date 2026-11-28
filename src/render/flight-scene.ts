@@ -92,8 +92,9 @@ export class FlightScene extends Phaser.Scene {
   /** Seconds since the last active pulse, or null; pings show for four seconds. */
   private pulseAge: number | null = null;
   private laneTransit = false;
-  /** Frame timing for the performance check (masterplan §14.1): ms per frame for simulation, scene update and the whole frame interval. Ring of the last 900 frames. */
-  readonly timing = { sim: new Float32Array(900), update: new Float32Array(900), interval: new Float32Array(900), n: 0 };
+  /** Frame timing for the performance check (masterplan §14.1): ms per frame for simulation, scene update, Phaser's draw submission and the whole frame interval. Ring of the last 900 frames. */
+  readonly timing = { sim: new Float32Array(900), update: new Float32Array(900), render: new Float32Array(900), interval: new Float32Array(900), n: 0 };
+  private renderStart = 0;
   private lastShieldHit = -100;
   private readonly landmarkSprites = new Map<string, Phaser.GameObjects.Image>();
   private readyFired = false;
@@ -146,6 +147,14 @@ export class FlightScene extends Phaser.Scene {
     const bg = this.background();
     this.cameras.main.setBackgroundColor(bg.backdropColour);
     this.cameras.main.setRoundPixels(true);
+    const preRender = (): void => { this.renderStart = performance.now(); };
+    const postRender = (): void => { this.timing.render[(this.timing.n + 899) % 900] = performance.now() - this.renderStart; };
+    this.game.events.on(Phaser.Core.Events.PRE_RENDER, preRender);
+    this.game.events.on(Phaser.Core.Events.POST_RENDER, postRender);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.game.events.off(Phaser.Core.Events.PRE_RENDER, preRender);
+      this.game.events.off(Phaser.Core.Events.POST_RENDER, postRender);
+    });
 
     for (const layer of bg.layers) {
       if (layer.kind === 'tile') {

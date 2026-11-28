@@ -111,7 +111,7 @@ class Player {
   }
 
   /** Steer with the thumbstick until within `distance` of a world point, then hold BRAKE to a stop. */
-  async flyTo(wx: number, wy: number, distance: number): Promise<void> {
+  async flyTo(wx: number, wy: number, distance: number, retries = 2): Promise<void> {
     const id = this.nextId++;
     await this.touch('touchStart', [{ ...STICK, id }]);
     let arrived = false;
@@ -138,6 +138,9 @@ class Player {
       return Math.hypot(s.ship.vx, s.ship.vy) === 0;
     }, undefined, { timeout: 8000 });
     await this.touch('touchEnd', []);
+    // Fast hulls brake harder than the stopping estimate assumes and can stop short; close the gap from rest.
+    const end = await this.state();
+    if (retries > 0 && Math.hypot(wx - end.ship.x, wy - end.ship.y) > distance + 20) await this.flyTo(wx, wy, distance, retries - 1);
   }
 
   /** Hold the stick toward a moving hostile until it is gone or time runs out. */
@@ -893,11 +896,12 @@ try {
 
   // ---------- Performance: frame timing in the densest field and among vents, cold load ----------
   {
-    type Timing = { n: number; sim: number[]; update: number[]; interval: number[]; heap: number | null };
+    type Timing = { n: number; sim: number[]; update: number[]; render: number[]; interval: number[]; heap: number | null };
+    const timing = async (page: Page, since = 0): Promise<Timing> => (await page.evaluate((k) => (window as unknown as { beltbornTiming: (since: number) => unknown }).beltbornTiming(k), since)) as Timing;
     const q = (xs: number[], p: number): number => [...xs].sort((a, b) => a - b)[Math.min(xs.length - 1, Math.floor(p * xs.length))] ?? NaN;
     const rows: string[] = [];
     let worstP95 = 0;
-    for (const [label, sector, x, y] of [['Shale Belt, inside The Shale (densest field)', 'sector.anchor.shale-belt', -300, 300], ['Ember Ring, the vent field', 'sector.cinder.ember-ring', 400, -700]] as const) {
+    for (const [label, sector, x, y] of [['Shale Belt, centre of The Shale (40 rocks in 700 units, the densest field)', 'sector.anchor.shale-belt', 200, 300], ['Ember Ring, the Ember Seam between two heat vents', 'sector.cinder.ember-ring', 900, -700]] as const) {
       const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
       const first = await open(fresh, '?e2e=1');
       await injectSave(first.page, encodeSave(preparedInSector(sector, x, y, 1), 1000, Date.now()));
@@ -906,23 +910,43 @@ try {
       const { page, player, errors } = await open(fresh, '?e2e=1');
       const cold = (Date.now() - coldStart) / 1000;
       await page.waitForTimeout(1500);
+      const start = (await timing(page)).n;
       // Fly a slow figure through the field for about eight seconds, the stick held at different angles.
       for (let i = 0; i < 8; i++) {
         await player.touchStick(Math.cos(i * 0.8), Math.sin(i * 0.8), 36, 990);
         await page.waitForTimeout(1000);
       }
       await player.releaseStick();
-      const t = (await page.evaluate(() => (window as unknown as { beltbornTiming: () => unknown }).beltbornTiming())) as Timing;
-      const recent = (xs: number[]): number[] => xs.slice(-480);
-      const iv = recent(t.interval);
-      const sim = recent(t.sim);
-      const up = recent(t.update);
+      const t = await timing(page, start);
+      const iv = t.interval;
+      const max = (xs: number[]): number => xs.reduce((a, b) => Math.max(a, b), 0);
+      const three = (xs: number[]): string => `${q(xs, 0.95).toFixed(1)} / ${q(xs, 0.99).toFixed(1)} / ${max(xs).toFixed(1)}`;
       worstP95 = Math.max(worstP95, q(iv, 0.95));
-      rows.push(`| ${label} | ${iv.length} | ${q(iv, 0.5).toFixed(1)} / ${q(iv, 0.95).toFixed(1)} / ${q(iv, 0.99).toFixed(1)} | ${q(sim, 0.5).toFixed(2)} / ${q(sim, 0.95).toFixed(2)} | ${q(up, 0.5).toFixed(2)} / ${q(up, 0.95).toFixed(2)} | ${t.heap ? (t.heap / 1048576).toFixed(0) : '—'} MB | ${cold.toFixed(1)} s |`);
+      check(iv.length > 300, `performance: only ${iv.length} frames recorded in ${label}`);
+      rows.push(`| ${label} | ${iv.length} | ${q(iv, 0.5).toFixed(1)} / ${three(iv)} | ${three(t.sim)} | ${three(t.update)} | ${three(t.render)} | ${t.heap ? (t.heap / 1048576).toFixed(0) : '—'} MB | ${cold.toFixed(1)} s |`);
       check(errors.length === 0, `performance console errors: ${errors.join(' | ')}`);
       await fresh.close();
     }
-    writeFileSync(join(ROOT, 'docs/testing/evidence/performance.md'), `# Frame timing (QA run)\n\nMeasured by \`npm run qa:capture\` in **headless Chromium with software WebGL on a shared cloud container**, at a 2532×1170 (3×) viewport. This is a regression baseline, not a phone measurement: masterplan §14.1 budgets need real devices (an older iPhone, a midrange Android, a small phone, a tablet).\n\nMasterplan budgets at 60 fps: simulation ≤ 4 ms, rendering ≤ 9 ms, other/UI ≤ 3 ms per frame; judge p95/p99 frame time, not averages. Here *simulation* is the fixed-step game update per frame, *scene update* is our per-frame render work before Phaser draws (sprites, overlays, effects, HUD hand-off), and the frame interval is the time between frames (it includes the GPU draw and the browser).\n\n| Scene | Frames | Frame interval ms p50 / p95 / p99 | Simulation ms p50 / p95 | Scene update ms p50 / p95 | JS heap | Cold load to playable |\n|---|---|---|---|---|---|---|\n${rows.join('\n')}\n`);
+    const doc = [
+      '# Frame timing (QA run)',
+      '',
+      'Measured by `npm run qa:capture` in **headless Chromium with software WebGL on a shared cloud container**, at an 844×390 CSS-pixel viewport at 3× (2532×1170 device pixels). This is a regression baseline, not a phone measurement: the masterplan §14.1 budgets need real devices (an older iPhone, a midrange Android, a small phone, a tablet).',
+      '',
+      'Masterplan budgets at 60 fps: simulation ≤ 4 ms, rendering ≤ 9 ms, other/UI ≤ 3 ms per frame; judge p95/p99, not averages; memory ≤ 350 MB; cold load ≤ 8 s.',
+      '',
+      '- *Simulation*: the fixed 30 Hz game steps run in that frame (about half the frames at 60 fps run none).',
+      '- *Scene update*: our per-frame render-side work before Phaser draws (sprites, overlays, effects, HUD hand-off).',
+      '- *Draw*: Phaser\'s render pass, CPU side (building and submitting the WebGL batches; the GPU work itself is not timed).',
+      '- *Frame interval*: time between frames, which includes everything; headless Chromium paces frames at 60 Hz, so it shows dropped frames, not headroom.',
+      '- The browser rounds `performance.now()` to 0.1 ms, so values of 0.0–0.1 mean "under a tenth of a millisecond".',
+      '- Each scene: a fresh page loaded from a save placed in the field, 1.5 s to settle, then about 16 s of flying a slow figure through it. Cold load is page start to the first playable frame with the save already on the device.',
+      '',
+      '| Scene | Frames | Frame interval ms p50 / p95 / p99 / max | Simulation ms p95 / p99 / max | Scene update ms p95 / p99 / max | Draw ms p95 / p99 / max | JS heap | Cold load |',
+      '|---|---|---|---|---|---|---|---|',
+      ...rows,
+      '',
+    ];
+    writeFileSync(join(ROOT, 'docs/testing/evidence/performance.md'), doc.join('\n'));
     log.push(`performance: ${rows.length} busy scenes measured in headless Chromium (software GL); worst p95 frame interval ${worstP95.toFixed(1)} ms; details in docs/testing/evidence/performance.md`);
   }
 
