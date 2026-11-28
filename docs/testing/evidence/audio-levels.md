@@ -40,6 +40,11 @@ Rendered offline in Chromium through the game's own mix chain (group level, mast
 | `alien.phrase` | 0.66 | -15.0 | -27.0 |
 | `faction.better` | 0.68 | -13.6 | -24.5 |
 | `faction.worse` | 0.76 | -15.8 | -26.6 |
+| `comms.incoming` | 0.48 | -17.3 | -27.4 |
+| `comms.open` | 0.29 | -17.7 | -31.1 |
+| `comms.pip` | 0.23 | -20.9 | -31.0 |
+| `mission.objective` | 0.39 | -15.7 | -27.2 |
+| `mission.complete` | 1.10 | -11.1 | -22.0 |
 | `loop.engine` | 2.00 | -15.7 | -26.2 |
 | `loop.mining.ferrite` | 2.00 | -17.9 | -31.0 |
 | `loop.mining.silicate` | 2.00 | -13.9 | -23.3 |
