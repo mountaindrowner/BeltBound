@@ -1,0 +1,200 @@
+import type { Content } from '../domain/content-types.ts';
+import { hazardAt } from '../domain/hazards.ts';
+import type { GameEvent, GameState } from '../domain/state.ts';
+import { shipStats } from '../domain/stats.ts';
+
+/**
+ * What the game should sound like, decided from events and state only. Pure:
+ * no audio API here, so every rule is testable. The engine (platform) plays
+ * what this module asks for.
+ */
+
+/**
+ * The cue for one game event, or null when the event is deliberately silent.
+ * The switch is exhaustive: a new event type does not compile until someone
+ * decides how it sounds.
+ */
+export function cueForEvent(e: GameEvent): string | null {
+  switch (e.type) {
+    case 'OreExtracted': return 'mining.pickup';
+    case 'MiningStarted': return null; // the mining loop starts instead
+    case 'MiningStopped': return e.reason === 'cargo-full' ? 'mining.full' : null;
+    case 'Docked': return 'ship.dock';
+    case 'Undocked': return 'ship.undock';
+    case 'Sold': return 'ui.confirm';
+    case 'Bought': return 'ui.confirm';
+    case 'ModuleBought': return 'ui.confirm';
+    case 'ModuleInstalled': return 'ui.snap';
+    case 'ModuleRemoved': return 'ui.snap';
+    case 'DialogueOpened': return 'alien.klykk';
+    case 'ChoiceResolved': return 'ui.select';
+    case 'DialogueClosed': return null;
+    case 'TutorialAdvanced': return 'ui.select';
+    case 'TargetChanged': return e.target === null ? null : 'ui.select';
+    case 'Claimed': return 'industry.claim';
+    case 'Built': return 'industry.built';
+    case 'RecipeSet': return 'ui.select';
+    case 'Transferred': return 'ui.confirm';
+    case 'BatchFinished': return 'industry.batch';
+    case 'DroneBought': return 'ui.confirm';
+    case 'DroneAssigned': return 'ui.select';
+    case 'DroneMined': return null; // drones work far away; the colony is not a soundtrack
+    case 'DroneSold': return 'industry.drone';
+    case 'EnemySpawned': return 'combat.alarm';
+    case 'EnemyDestroyed': return 'combat.explosion';
+    case 'EnemyLeft': return null;
+    case 'EnemyDisabled': return 'combat.disabled';
+    case 'ShipHit': return e.hull > 0 ? 'combat.hull-hit' : 'combat.shield-hit';
+    case 'ShipDisabled': return 'ship.towed';
+    case 'FiringChanged': return null; // the weapon cadence speaks for itself
+    case 'BoardingStarted': return 'combat.boarding';
+    case 'BoardingBroken': return e.reason === 'cancelled' ? 'ui.back' : 'ui.invalid';
+    case 'BoardingRepelled': return 'ui.invalid';
+    case 'ShipCaptured': return 'combat.captured';
+    case 'ShipSold': return 'ui.reward';
+    case 'HullBought': return 'ui.reward';
+    case 'ShipSwitched': return 'ui.snap';
+    case 'Repaired': return 'ui.confirm';
+    case 'SectorChanged': return null; // the jump or lane cue plays on the way out
+    case 'LaneJumped': return 'ship.lane';
+    case 'Discovered': return 'explore.discovery';
+    case 'Salvaged': return 'explore.salvage';
+    case 'ContractAccepted': return 'ui.confirm';
+    case 'ContractDeclined': return 'ui.back';
+    case 'ContractCompleted': return 'ui.reward';
+    case 'ContractAbandoned': return 'ui.back';
+    case 'ReputationChanged': return null; // band changes get the cue
+    case 'ReputationBandChanged': return rank(e.to) > rank(e.from) ? 'faction.better' : 'faction.worse';
+    case 'AmendsMade': return 'ui.confirm';
+    case 'ScanPulsed': return 'explore.scan';
+    case 'DeepScanStarted': return null; // the deep-scan loop runs instead
+    case 'DeepScanned': return 'explore.discovery';
+    case 'DeepScanBroken': return e.reason === 'range' ? 'ui.invalid' : null;
+    case 'CaptainHired': return 'ui.confirm';
+    case 'JobAssigned': return 'ui.confirm';
+    case 'JobRecalled': return 'ui.back';
+    case 'FleetSold': return 'industry.drone';
+    case 'FleetJobEnded': return e.reason === 'damaged' ? 'ui.invalid' : 'ui.select';
+    case 'HazardEntered': return 'explore.heat';
+    case 'PhraseLearned': return 'alien.phrase';
+    case 'FluencyReached': return 'ui.reward';
+    case 'ChatterHeard': return 'alien.klykk';
+    case 'PhrasebookBought': return 'ui.confirm';
+    default: {
+      const unhandled: never = e;
+      return unhandled;
+    }
+  }
+}
+
+const rank = (band: 'hostile' | 'restricted' | 'neutral' | 'trusted' | 'allied'): number => ['hostile', 'restricted', 'neutral', 'trusted', 'allied'].indexOf(band);
+
+/** A Gate jump plays its cue; a lane jump has its own (LaneJumped), so it is skipped here. */
+export function jumpCue(events: readonly GameEvent[]): string | null {
+  if (!events.some((e) => e.type === 'SectorChanged')) return null;
+  return events.some((e) => e.type === 'LaneJumped') ? null : 'ship.jump';
+}
+
+/** Shortest gap between two plays of the same cue, so per-tick events cannot machine-gun. */
+export const MIN_GAP_MS: Readonly<Record<string, number>> = {
+  'mining.pickup': 110,
+  'combat.shield-hit': 170,
+  'combat.hull-hit': 170,
+  'combat.enemy-fire': 140,
+  'industry.drone': 400,
+  'ui.select': 60,
+};
+
+export interface LoopLevels {
+  /** 0..1 engine level and a pitch multiplier from thrust. */
+  readonly engine: number;
+  readonly enginePitch: number;
+  /** The mining loop for the ore being worked, or null. */
+  readonly mining: string | null;
+  readonly vent: boolean;
+  readonly deepScan: boolean;
+}
+
+const MINING_LOOP: Readonly<Record<string, string>> = {
+  'resource.ferrite-ore': 'loop.mining.ferrite',
+  'resource.silicate': 'loop.mining.silicate',
+  'resource.water-ice': 'loop.mining.ice',
+  'resource.copper-ore': 'loop.mining.copper',
+};
+
+/** Continuous sounds for this frame. Paused or docked ships are quiet. */
+export function loopLevels(content: Content, state: GameState, thrust: number, paused: boolean): LoopLevels {
+  if (paused || state.dockedAt !== null) return { engine: 0, enginePitch: 1, mining: null, vent: false, deepScan: false };
+  const speed = Math.hypot(state.ship.vx, state.ship.vy);
+  const top = shipStats(content, state).maxSpeed || 1;
+  const engine = Math.min(1, 0.25 + 0.75 * Math.max(Math.min(1, thrust), speed / top));
+  const rock = state.mining.active ? state.asteroids.find((a) => a.id === state.target) : undefined;
+  return {
+    engine,
+    enginePitch: 0.85 + 0.5 * Math.min(1, speed / top),
+    mining: rock ? (MINING_LOOP[rock.resource] ?? 'loop.mining.ferrite') : null,
+    vent: hazardAt(content, state, state.ship.x, state.ship.y) !== null,
+    deepScan: state.scanner.deep !== null,
+  };
+}
+
+export interface WeaponFire {
+  readonly cue: string;
+  /** Shots per second the sound plays at (the simulation fires every tick; this is the audible cadence). */
+  readonly perSecond: number;
+}
+
+const WEAPON_CUE: Readonly<Record<string, WeaponFire>> = {
+  'module.weapon.autocannon-mk1': { cue: 'combat.autocannon', perSecond: 8 },
+  'module.weapon.pulse-laser-mk1': { cue: 'combat.pulse-laser', perSecond: 4 },
+  'module.weapon.ion-cannon-mk1': { cue: 'combat.ion', perSecond: 3 },
+};
+
+/** The player's guns, when they are actually firing at something in range. */
+export function playerFire(content: Content, state: GameState): WeaponFire | null {
+  const enemy = state.encounter.enemy;
+  if (!state.combat.firing || !enemy || state.target !== enemy.id || state.dockedAt !== null) return null;
+  const weaponModule = Object.values(state.fit).map((i) => state.modules[i]!).find((m) => content.modules.get(m)?.effects.weapon);
+  const weapon = shipStats(content, state).weapon;
+  if (!weapon || !weaponModule || Math.hypot(enemy.x - state.ship.x, enemy.y - state.ship.y) > weapon.range) return null;
+  return WEAPON_CUE[weaponModule] ?? { cue: 'combat.autocannon', perSecond: 6 };
+}
+
+export type Mood = 'calm' | 'explore' | 'tension' | 'combat';
+
+/** What the music should be doing, before debouncing. */
+export function wantedMood(content: Content, state: GameState, ticksSinceHit: number): Mood {
+  if (state.dockedAt !== null || state.dialogue !== null) return 'calm';
+  const enemy = state.encounter.enemy;
+  if (enemy) {
+    const close = Math.hypot(enemy.x - state.ship.x, enemy.y - state.ship.y) < 420;
+    if ((enemy.mode === 'attack' && close) || state.combat.firing || ticksSinceHit < 5 * 30) return 'combat';
+    return 'tension';
+  }
+  const hullLow = state.combat.hull * 100 < shipStats(content, state).hullMax * 1000 * 35;
+  if (hullLow || hazardAt(content, state, state.ship.x, state.ship.y) !== null) return 'tension';
+  return 'explore';
+}
+
+/** How long a new mood must hold before the music follows (masterplan: debounce, never restart on every alert). */
+export const MOOD_HOLD_MS: Readonly<Record<Mood, number>> = { combat: 250, tension: 1200, explore: 4000, calm: 1500 };
+
+/** Debounced mood: a tiny state machine driven by wall time. Pure, so the timing rules are testable. */
+export function nextMood(current: { mood: Mood; pending: Mood | null; since: number }, wanted: Mood, nowMs: number): { mood: Mood; pending: Mood | null; since: number } {
+  if (wanted === current.mood) return { mood: current.mood, pending: null, since: nowMs };
+  if (current.pending !== wanted) return { mood: current.mood, pending: wanted, since: nowMs };
+  return nowMs - current.since >= MOOD_HOLD_MS[wanted] ? { mood: wanted, pending: null, since: nowMs } : current;
+}
+
+/** Layer gains for a mood: the base always plays, tension and combat layer on top (masterplan §11). */
+export function layerGains(mood: Mood): { base: number; tension: number; combat: number } {
+  switch (mood) {
+    case 'calm': return { base: 0.55, tension: 0, combat: 0 };
+    case 'explore': return { base: 1, tension: 0, combat: 0 };
+    case 'tension': return { base: 0.85, tension: 1, combat: 0 };
+    case 'combat': return { base: 0.7, tension: 0.9, combat: 1 };
+  }
+}
+
+/** Seconds a crossfade into this mood takes (masterplan: 1–4 s). */
+export const FADE_SECONDS: Readonly<Record<Mood, number>> = { combat: 1, tension: 2, explore: 4, calm: 2.5 };

@@ -287,6 +287,13 @@ button:focus-visible {
   right: calc(var(--pad-r) + 96px);
 }
 
+/* Volume sliders: large touch targets, palette accent. */
+.row.volume input[type='range'] {
+  width: 42%;
+  min-height: 44px;
+  accent-color: var(--ochre-3);
+}
+
 /* Glyph tokens of learnable languages: known phrases glow, unknown ones stay dim. */
 .glyphs {
   color: var(--steel-3);

@@ -235,3 +235,14 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Utility | Favour clauses on the owners' jobs: +5% conversational, +10% fluent, +15% specialist; translations say more at each rank. Nothing required is gated | balance pass |
 | Presentation | Glyph tokens always shown with the translation for your rank at once; known tokens lit | owner art review of the glyph look |
 | Saves | Schema 11 adds `lexicon` and jobs completed per station; a migrated save that met Brrk gets the greeting that exchange now teaches | — |
+
+## 2026-11-28 — sound
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Engine | Our own thin Web Audio adapter; Phaser's audio stays disabled (`noAudio`) so there is one context, one mixer and one lifecycle | native wrapper testing |
+| Source | Prototype synthesis from a tracked manifest (masterplan §11: Claude implements cues and synth prototyping). No samples, no external generation, no runtime service | owner-approved composer or licensed score |
+| Music | Two regional themes, three layers each (base, tension, combat); only gains change, so alerts never restart a track; moods debounced (combat 0.25 s, tension 1.2 s, back to calm 4 s) | listening review |
+| Mix | Groups music 0.30, effects 0.80, ambience 0.60, dialogue 0.80 into a hard limiter; measured offline every run; peaks below -1 dBFS | phone listening |
+| Unlock and lifecycle | Context on the first touch, suspended when hidden, resumed when visible | native lifecycle adapter |
+| Settings | Music, effects, ambience and alien chatter sliders plus mute, stored on the device, not in the save | — |

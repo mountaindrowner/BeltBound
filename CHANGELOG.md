@@ -2,6 +2,13 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.17.0 — Sound (unreleased)
+
+- The game has sound: engines, mining lasers that sound different on each ore, weapons with their own voices, shields and hull hits, explosions, docking clunks, jumps and lane transits, scanner pings, heat vents, drones, Klykk clicks and quiet interface sounds.
+- Music for Anchor and Cinder that builds from calm to tension to combat and back as the situation changes.
+- A Sound page in the menu: separate music, effects, ambience and alien chatter volumes, and mute.
+- All prototype sound, synthesised in the game, until the final score is made.
+
 ## 0.16.0 — Clicktrade (unreleased)
 
 - Learn the Klykk language, Clicktrade, one phrase at a time: from Brrk, a primer at the Foundry Exchange, radio chatter, old logs and finished jobs.

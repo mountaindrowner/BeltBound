@@ -13,7 +13,7 @@
  * Browser emulation is not device verification (masterplan §16.1).
  */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium, type BrowserContext, type CDPSession, type Page } from 'playwright';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
@@ -319,6 +319,39 @@ try {
   await waitForServer();
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+
+  // ---------- Audio: mastering check of every cue and music layer, and unlock on first touch ----------
+  {
+    const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+    const { page, player, errors } = await open(fresh, '?e2e=1');
+    type Stat = { id: string; seconds: number; peakDb: number; rmsDb: number };
+    const result = (await page.evaluate(() => (window as unknown as { beltbornAudioCheck: (w: boolean) => Promise<unknown> }).beltbornAudioCheck(true))) as { stats: Stat[]; wav: Record<string, string> };
+    const reviewDir = join(ROOT, 'artifacts/audio-review');
+    mkdirSync(reviewDir, { recursive: true });
+    for (const [id, b64] of Object.entries(result.wav)) writeFileSync(join(reviewDir, `${id}.wav`), Buffer.from(b64, 'base64'));
+    const rows = result.stats.map((s) => `| \`${s.id}\` | ${s.seconds.toFixed(2)} | ${s.peakDb.toFixed(1)} | ${s.rmsDb.toFixed(1)} |`);
+    writeFileSync(join(ROOT, 'docs/testing/evidence/audio-levels.md'), `# Audio levels (prototype synthesis)\n\nRendered offline in Chromium through the game's own mix chain (group level, master, limiter) by \`npm run qa:capture\`. Masterplan §11 reference: peaks below -1 dBFS; nothing silent. WAV files for a listening review are written to \`artifacts/audio-review/\` (not tracked).\n\n| Cue | Seconds | Peak dBFS | RMS dBFS |\n|---|---|---|---|\n${rows.join('\n')}\n`);
+    const loud = result.stats.filter((s) => s.peakDb > -1);
+    const silent = result.stats.filter((s) => s.rmsDb < -60);
+    check(loud.length === 0, `cues peaking above -1 dBFS: ${loud.map((s) => `${s.id} ${s.peakDb.toFixed(1)}`).join(', ')}`);
+    check(silent.length === 0, `silent cues: ${silent.map((s) => s.id).join(', ')}`);
+    check(!(await page.evaluate(() => (window as unknown as { beltbornAudioRunning: () => boolean }).beltbornAudioRunning())), 'audio must not start before a gesture');
+    await player.tapWorld(-40, 120);
+    await page.waitForTimeout(300);
+    const running = await page.evaluate(() => (window as unknown as { beltbornAudioRunning: () => boolean }).beltbornAudioRunning());
+    check(running, 'audio should start on the first touch');
+    await page.locator('#btn-pause').tap();
+    await page.locator('#btn-sound').tap();
+    await page.waitForSelector('#vol-music');
+    await page.screenshot({ path: join(OUT, '50-sound-settings.png') });
+    await page.locator('#btn-mute').tap();
+    const stored = await page.evaluate(() => localStorage.getItem('beltborn.settings.sound'));
+    check((stored ?? '').includes('"muted":true'), 'mute should be remembered');
+    const worst = Math.max(...result.stats.map((s) => s.peakDb));
+    log.push(`audio: ${result.stats.length} cues, loops and music layers rendered; loudest peak ${worst.toFixed(1)} dBFS, none silent; audio stayed off until the first touch, then started`);
+    check(errors.length === 0, `audio console errors: ${errors.join(' | ')}`);
+    await fresh.close();
+  }
 
   // ---------- The five-minute loop, touch only ----------
   {

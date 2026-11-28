@@ -28,15 +28,17 @@ docs/
   production/STATUS.md, NEXT.md, DECISIONS.md, ART_REVIEW.md   [T]
   testing/evidence/m1/*.png       [R] screenshots from the touch play-through (`npm run test:e2e`)
 content/
-  resources.json, modules.json, hulls.json, sectors.json, buildings.json, recipes.json, drones.json, enemies.json, contracts.json, factions.json, fleet.json, languages.json, systems.json, new-game.json, tutorial.json   [T] game data
+  resources.json, modules.json, hulls.json, sectors.json, buildings.json, recipes.json, drones.json, enemies.json, contracts.json, factions.json, fleet.json, languages.json, audio.json, systems.json, new-game.json, tutorial.json   [T] game data
   dialogues/                      [T] authored conversation graphs
 src/
   app/main.ts                     [T] bootstrap, autosave policy, lifecycle pause
+  audio/                          [T] manifest validation, routing (events and state to sound, pure), music sequencer, synthesiser
   domain/                         [T] commands, world-step, world, combat, boarding, contracts, reputation, scanner, fleet, hazards, language, colony, drones, offline, market, stats, tutorial, new-game, state, flight, sector, clock, random (pure)
   application/                    [T] game (controller), selectors (UI views), navigation (maps, courses), save-codec, save-service
   content/                        [T] load (schemas + cross-validation), bundled (JSON imports)
   platform/input/                 [T] touch-controls (pure router), dom-input (DOM binding)
   platform/save/                  [T] save-store (port + memory store), indexeddb-store
+  platform/audio/                 [T] web-audio-engine (context, unlock, lifecycle, mixer, limiter, music scheduler, offline render check)
   render/                         [T] flight-scene (Phaser), pixel-math, asset-registry types
   ui/                             [T] hud, panels (station/dialogue/menu/colony/map), map-draw (charts), dom helper, hud.css
 art/

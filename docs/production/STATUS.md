@@ -1,6 +1,20 @@
 # Status
 
-**Phase:** M3 — core sandbox systems: every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+**Phase:** M3 complete in engineering; quality passes under way (sound done). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
+
+## 2026-11-28 — quality pass 1: sound (owner: "go with triple A standards")
+
+Goal (masterplan §9 and §11 for sound): the game was silent. A full audio layer with prototype synthesis, mixed and measured, following the masterplan's audio rules.
+
+Changes: `content/audio.json`, an audio manifest with 44 cues, 7 loops and 2 regional themes ("Anchor of Home", "Cinderlight" with Klykk counting clicks), each with its volume group and licence (original prototype synthesis); `src/audio/` (manifest validation; `routing.ts`, which decides from game events and state alone, with an exhaustive switch so a new event type does not compile until it has a sound decision; loops for engine, four mining textures by ore, heat vents and deep scan; weapon cadence per weapon; music mood calm/explore/tension/combat with debounce; a tracker-style sequencer); `src/platform/audio/web-audio-engine.ts` (context created on the first touch, suspended in the background, music/effects/ambience/dialogue groups plus mute into a hard limiter; music layers crossfade 1–4 s and never restart; offline renderer and WAV export for QA); a Sound page in the menu with four sliders and mute, remembered on the device; quiet navigation sounds; an "invalid" sound for refused commands.
+
+Mix: the first render had the music as loud as the explosions; music now sits about 5 dB under the loudest effects, and the quiet sounds (autocannon, ferrite mining, Klykk chatter, salvage) came up. Levels for every cue are in `docs/testing/evidence/audio-levels.md`; loudest peak about -1.7 dBFS (masterplan: below -1).
+
+Verified: `npm run check` (**225/225 tests pass**), `npm run build`; e2e in the commit. New tests: every cue the code asks for exists and every cue is used; UI cues are shorter and quieter than combat; every open system has a theme; bars are deterministic, stay inside the bar, and every melodic note is in key; the progression loops seamlessly; moods change only after holding and a flicker resets the wait; loops follow state (silent docked or paused, texture by ore, vent inside a vent); the weapon sounds only while really firing in range; the mood reads the situation.
+
+Not verified: **nobody has listened to it.** The levels are measured; whether it sounds good is a human judgement (masterplan: listening pass on phone speakers and headphones). No phone was tested either. This is prototype synthesis: the masterplan's 35-track score and final effects need an owner-approved source.
+
+---
 
 ## 2026-11-28 — M3 language prototype: Clicktrade
 

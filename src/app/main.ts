@@ -18,9 +18,33 @@ import { FlightScene } from '../render/flight-scene.ts';
 import { fitView } from '../render/pixel-math.ts';
 import { el } from '../ui/dom.ts';
 import { Hud } from '../ui/hud.ts';
-import { Panels } from '../ui/panels.ts';
+import { Panels, type SoundSettings } from '../ui/panels.ts';
+import { AudioDirector } from './audio-director.ts';
+import { audioManifest } from '../audio/manifest.ts';
+import { renderAll, WebAudioEngine } from '../platform/audio/web-audio-engine.ts';
 
 const MIRROR_KEY = 'beltborn.settings.mirror-controls';
+const SOUND_KEY = 'beltborn.settings.sound';
+const DEFAULT_SOUND: SoundSettings = { music: 0.8, effects: 0.9, ambience: 0.8, dialogue: 0.9, muted: false };
+
+function loadSoundSettings(): SoundSettings {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SOUND_KEY) ?? 'null') as Partial<SoundSettings> | null;
+    if (!raw) return DEFAULT_SOUND;
+    const clamp = (v: unknown, d: number): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : d);
+    return { music: clamp(raw.music, DEFAULT_SOUND.music), effects: clamp(raw.effects, DEFAULT_SOUND.effects), ambience: clamp(raw.ambience, DEFAULT_SOUND.ambience), dialogue: clamp(raw.dialogue, DEFAULT_SOUND.dialogue), muted: raw.muted === true };
+  } catch {
+    return DEFAULT_SOUND;
+  }
+}
+
+function saveSoundSettings(s: SoundSettings): void {
+  try {
+    localStorage.setItem(SOUND_KEY, JSON.stringify(s));
+  } catch {
+    // Private mode or storage disabled: the setting lasts for this session.
+  }
+}
 const AUTOSAVE_TICKS = 30 * 30;
 /** Transactions that must be durable before anything else happens (masterplan §05.4). */
 const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'LaneJumped', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'ShipCaptured', 'ShipSold', 'ContractAccepted', 'ContractDeclined', 'ContractCompleted', 'ContractAbandoned', 'AmendsMade', 'ScanPulsed', 'DeepScanned', 'CaptainHired', 'JobAssigned', 'PhraseLearned', 'PhrasebookBought', 'JobRecalled', 'FleetJobEnded', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed']);
@@ -56,6 +80,7 @@ function reviewHulls(registry: AssetRegistry): string[] {
 async function boot(): Promise<void> {
   const reviewMode = new URLSearchParams(location.search).get('review') === '1';
   let mirrored = loadMirrorSetting();
+  let sound = loadSoundSettings();
   let menuPaused = false;
   let saveNote = 'Not saved yet.';
   let reviewIndex = -1;
@@ -69,6 +94,22 @@ async function boot(): Promise<void> {
   }
 
   const content = bundledContent();
+  // Audio: created on the first touch (browsers require a gesture), suspended in the background.
+  const audioEngine = new WebAudioEngine(audioManifest(), sound);
+  const audio = new AudioDirector(content, audioEngine, () => performance.now());
+  const unlockAudio = (): void => audioEngine.unlock();
+  for (const type of ['pointerdown', 'touchstart', 'keydown'] as const) document.addEventListener(type, unlockAudio, { capture: true, passive: true });
+  // Quiet feedback for navigation (tabs, menus, maps); commands make their own sounds through events.
+  document.addEventListener(
+    'click',
+    (e) => {
+      const target = e.target instanceof Element ? e.target.closest('button') : null;
+      if (!target || target.disabled) return;
+      if (target.matches('[id$="-back"], #btn-resume, #btn-undock')) audio.cue('ui.back');
+      else if (target.matches('[role="tab"], #top-buttons button, #btn-standing, #btn-codex, #btn-sound, #btn-mute, [data-jobs], [data-target], [data-course], #btn-new-game')) audio.cue('ui.select');
+    },
+    { capture: true },
+  );
   const response = await fetch('assets/registry.json');
   if (!response.ok) throw new Error(`could not load asset registry (${response.status})`);
   const registry = (await response.json()) as AssetRegistry;
@@ -170,6 +211,12 @@ async function boot(): Promise<void> {
   const panels = new Panels(
     game,
     {
+      sound: () => sound,
+      setSound: (s) => {
+        sound = s;
+        audioEngine.setSettings(s);
+        saveSoundSettings(s);
+      },
       isMirrored: () => mirrored,
       toggleMirror: () => {
         mirrored = !mirrored;
@@ -209,6 +256,8 @@ async function boot(): Promise<void> {
   });
 
   const reasons: Record<string, string> = { 'cargo-full': 'Cargo full: sell at Dock Nine', 'out-of-range': 'Out of range — mining stopped', depleted: 'Rock mined out', 'no-tool': 'No mining tool fitted' };
+  game.subscribe((events, state) => audio.onEvents(events, state));
+  game.onRejected(() => audio.onRejected());
   game.subscribe((events) => {
     let panelChange = false;
     let mustSave = false;
@@ -299,6 +348,9 @@ async function boot(): Promise<void> {
   // Read-only state probe for the browser play-through script. Off unless asked for; it cannot change anything.
   if (new URLSearchParams(location.search).get('e2e') === '1') {
     (window as unknown as { beltbornState: () => unknown }).beltbornState = () => game.state;
+    // QA: render every cue and music layer offline and report peaks (no sound is played).
+    (window as unknown as { beltbornAudioCheck: (wav: boolean) => Promise<unknown> }).beltbornAudioCheck = (wav) => renderAll(audioManifest(), wav);
+    (window as unknown as { beltbornAudioRunning: () => boolean }).beltbornAudioRunning = () => audioEngine.running;
   }
 
   const view = fitView(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
@@ -312,6 +364,7 @@ async function boot(): Promise<void> {
     reviewSprite: () => (reviewIndex >= 0 ? hulls[reviewIndex]! : null),
     waypoint: () => waypoint(),
     onFrame: () => {
+      audio.onFrame(game.state, isPaused() || panels.kind === 'map');
       if (!panels.isOpen) {
         for (const tap of input.takeTaps()) {
           const world = scene.screenToWorld(tap.x, tap.y);
@@ -387,9 +440,11 @@ async function boot(): Promise<void> {
         save();
       }
       hiddenAt = 0;
+      audioEngine.resume();
       return;
     }
     hiddenAt = Date.now();
+    audioEngine.suspend();
     input.cancelAll();
     save();
     if (!panels.isOpen) {

@@ -18,6 +18,7 @@ export class Game {
   private current: GameState;
   private previousShip: ShipState;
   private readonly listeners = new Set<Listener>();
+  private readonly rejectListeners = new Set<(code: string) => void>();
   private commandCounter = 0;
   private readonly sessionId: string;
 
@@ -42,6 +43,12 @@ export class Game {
     return () => this.listeners.delete(listener);
   }
 
+  /** Hear about refused commands (for feedback such as an "invalid" sound); state never changes on a refusal. */
+  onRejected(listener: (code: string) => void): () => void {
+    this.rejectListeners.add(listener);
+    return () => this.rejectListeners.delete(listener);
+  }
+
   private emit(events: readonly GameEvent[]): void {
     if (events.length === 0) return;
     for (const l of this.listeners) l(events, this.current);
@@ -50,7 +57,10 @@ export class Game {
   dispatch(body: CommandBody): Result<readonly GameEvent[]> {
     const command = { ...body, id: `${this.sessionId}.${this.current.revision}.${this.commandCounter++}` } as Command;
     const result = applyCommand(this.content, this.current, command);
-    if (!result.ok) return fail(result.code, result.detail);
+    if (!result.ok) {
+      for (const l of this.rejectListeners) l(result.code);
+      return fail(result.code, result.detail);
+    }
     this.current = result.value.state;
     if (body.type === 'Dock' || body.type === 'Talk') this.previousShip = this.current.ship;
     this.emit(result.value.events);

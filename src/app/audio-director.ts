@@ -1,0 +1,66 @@
+import { audioManifest } from '../audio/manifest.ts';
+import { cueForEvent, jumpCue, loopLevels, MIN_GAP_MS, nextMood, playerFire, wantedMood, type Mood } from '../audio/routing.ts';
+import type { Content } from '../domain/content-types.ts';
+import type { GameEvent, GameState } from '../domain/state.ts';
+import type { WebAudioEngine } from '../platform/audio/web-audio-engine.ts';
+
+/**
+ * Connects the game to the audio engine: event cues (rate-limited), loops and
+ * weapon cadence every frame, and the debounced music mood and regional theme.
+ * All the decisions live in src/audio/routing.ts; this only applies them.
+ */
+export class AudioDirector {
+  private readonly lastPlayed = new Map<string, number>();
+  private mood: { mood: Mood; pending: Mood | null; since: number } = { mood: 'explore', pending: null, since: 0 };
+  private lastHitTick = -1_000_000;
+  private nextShotAt = 0;
+  private readonly content: Content;
+  private readonly engine: WebAudioEngine;
+  private readonly now: () => number;
+
+  constructor(content: Content, engine: WebAudioEngine, now: () => number) {
+    this.content = content;
+    this.engine = engine;
+    this.now = now;
+  }
+
+  cue(id: string): void {
+    const t = this.now();
+    const gap = MIN_GAP_MS[id] ?? 30;
+    if (t - (this.lastPlayed.get(id) ?? -Infinity) < gap) return;
+    this.lastPlayed.set(id, t);
+    this.engine.play(id);
+  }
+
+  onEvents(events: readonly GameEvent[], state: GameState): void {
+    const jump = jumpCue(events);
+    if (jump) this.cue(jump);
+    for (const e of events) {
+      if (e.type === 'ShipHit') {
+        this.lastHitTick = state.tick;
+        this.cue('combat.enemy-fire');
+      }
+      const id = cueForEvent(e);
+      if (id) this.cue(id);
+    }
+  }
+
+  onRejected(): void {
+    this.cue('ui.invalid');
+  }
+
+  onFrame(state: GameState, paused: boolean): void {
+    this.engine.setLoops(loopLevels(this.content, state, 0, paused));
+    const t = this.now();
+    const fire = paused ? null : playerFire(this.content, state);
+    if (fire && t >= this.nextShotAt) {
+      this.engine.play(fire.cue);
+      this.nextShotAt = t + 1000 / fire.perSecond;
+    }
+    const system = this.content.sectors.get(state.sectorId)!.system;
+    const theme = audioManifest().music.find((m) => m.system === system) ?? audioManifest().music[0]!;
+    this.engine.setTheme(theme.id);
+    this.mood = nextMood(this.mood, wantedMood(this.content, state, state.tick - this.lastHitTick), t);
+    this.engine.setMood(this.mood.mood);
+  }
+}

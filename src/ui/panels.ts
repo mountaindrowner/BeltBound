@@ -10,7 +10,17 @@ export interface NavActions {
   readonly setCourse: (course: Course | null) => void;
 }
 
+export interface SoundSettings {
+  readonly music: number;
+  readonly effects: number;
+  readonly ambience: number;
+  readonly dialogue: number;
+  readonly muted: boolean;
+}
+
 export interface MenuActions {
+  readonly sound: () => SoundSettings;
+  readonly setSound: (s: SoundSettings) => void;
   readonly isMirrored: () => boolean;
   readonly toggleMirror: () => void;
   readonly newGame: () => void;
@@ -23,7 +33,7 @@ const maker = (id: string): string => id.split('-').map((w) => w.charAt(0).toUpp
 
 type MapTab = 'sector' | 'system' | 'reach';
 type StationTab = 'trade' | 'workshop' | 'hangar' | 'contracts';
-type Open = { kind: 'map'; tab: MapTab; sector: string; selected: string | null } | { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: StationTab } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean; standing?: boolean; codex?: boolean };
+type Open = { kind: 'map'; tab: MapTab; sector: string; selected: string | null } | { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: StationTab } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean; standing?: boolean; codex?: boolean; sound?: boolean };
 
 /**
  * Modal DOM panels. Every button dispatches a real command through the Game
@@ -135,7 +145,7 @@ export class Panels {
     document.body.dataset['panel'] = this.open.kind;
     if (this.open.kind === 'station') this.root.append(this.station(this.open.tab));
     else if (this.open.kind === 'dialogue') this.root.append(this.dialogue());
-    else if (this.open.kind === 'menu') this.root.append(this.open.standing ? this.standingSheet() : this.open.codex ? this.codexSheet() : this.menuSheet(this.open.confirmNew));
+    else if (this.open.kind === 'menu') this.root.append(this.open.standing ? this.standingSheet() : this.open.codex ? this.codexSheet() : this.open.sound ? this.soundSheet() : this.menuSheet(this.open.confirmNew));
     else if (this.open.kind === 'colony') this.root.append(this.colony());
     else if (this.open.kind === 'map') this.root.append(this.map(this.open));
     const body = this.root.querySelector('.body');
@@ -697,10 +707,34 @@ export class Panels {
     } else {
       body.append(h('button', { type: 'button', id: 'btn-new-game', click: () => { this.open = { kind: 'menu', confirmNew: true }; this.render(); } }, 'New game…'));
     }
+    body.append(h('button', { type: 'button', id: 'btn-sound', click: () => { this.open = { kind: 'menu', confirmNew: false, sound: true }; this.render(); } }, menu.sound().muted ? 'Sound: muted' : 'Sound'));
     body.append(h('button', { type: 'button', id: 'btn-codex', click: () => { this.open = { kind: 'menu', confirmNew: false, codex: true }; this.render(); } }, 'Codex: languages'));
     body.append(h('button', { type: 'button', id: 'btn-standing', click: () => { this.open = { kind: 'menu', confirmNew: false, standing: true }; this.render(); } }, 'Standing with factions'));
     body.append(h('p', { class: 'note', id: 'save-status' }, menu.saveStatus()));
     return h('section', { class: 'sheet', 'aria-label': 'Menu' }, h('header', {}, h('h2', {}, 'Paused')), body);
+  }
+
+  /** Separate sliders for music, effects, ambience and dialogue chirps, and mute (masterplan §11). */
+  private soundSheet(): HTMLElement {
+    const { menu } = this;
+    const s = menu.sound();
+    const slider = (key: 'music' | 'effects' | 'ambience' | 'dialogue', label: string): HTMLElement => {
+      const input = h('input', { type: 'range', min: '0', max: '100', step: '5', value: String(Math.round(s[key] * 100)), id: `vol-${key}`, 'aria-label': `${label} volume` }) as HTMLInputElement;
+      const value = h('span', { class: 'sub' }, `${Math.round(s[key] * 100)}%`);
+      input.addEventListener('input', () => {
+        menu.setSound({ ...menu.sound(), [key]: Number(input.value) / 100 });
+        value.textContent = `${input.value}%`;
+      });
+      return h('div', { class: 'row volume' }, h('label', { class: 'grow', for: `vol-${key}` }, label), input, value);
+    };
+    const body = h(
+      'div',
+      { class: 'body' },
+      h('button', { type: 'button', id: 'btn-mute', 'aria-pressed': String(s.muted), click: () => { menu.setSound({ ...menu.sound(), muted: !menu.sound().muted }); this.render(); } }, s.muted ? 'Sound is off: tap to turn on' : 'Mute all sound'),
+      h('div', { class: 'slot' }, slider('music', 'Music'), slider('effects', 'Effects'), slider('ambience', 'Ambience'), slider('dialogue', 'Alien chatter')),
+      h('p', { class: 'note' }, 'Prototype sound: synthesised in the game while the final score and effects are made. Sound starts after your first tap and pauses when the app is in the background.'),
+    );
+    return h('section', { class: 'sheet', 'aria-label': 'Sound' }, h('header', {}, h('h2', {}, 'Sound'), h('button', { type: 'button', id: 'btn-sound-back', click: () => this.openMenu() }, 'Back')), body);
   }
 
   private codexSheet(): HTMLElement {
