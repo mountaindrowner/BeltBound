@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { audioManifest } from '../../src/audio/manifest.ts';
+import { bundledContent } from '../../src/content/bundled.ts';
 import { allSampleFiles, effectFiles, loopPosition, mapPosition, takeFor, takeLevel, themeTakes, wantedTake } from '../../src/audio/samples.ts';
 
 /**
@@ -122,6 +123,18 @@ describe('sample files', () => {
         expect(e.truePeakDb, `${t.id} ${take}`).toBeLessThanOrEqual(-1);
       }
     }
+  });
+
+  it('every open system (Kepler and its chapter 4 sectors included) plays a recorded theme with a combat take for its fights and its boss', () => {
+    const content = bundledContent();
+    for (const s of content.systems.values()) {
+      if (s.sectors.length === 0) continue;
+      const theme = manifest.music.find((t) => t.use === 'region' && t.system === s.id);
+      expect(theme?.samples, s.id).toBeDefined();
+      // A boss fight is the combat mood (the director has no separate boss state): it plays the combat take.
+      expect(takeFor('combat', (t) => theme!.samples![t] !== undefined), s.id).toBe('combat');
+    }
+    expect(content.enemies.get('enemy.red-wake.crownbreaker')?.boss).toBeTruthy();
   });
 
   it('effect samples are short, UI samples are short and quieter than combat, and no file clips', () => {
