@@ -16,6 +16,10 @@ import { notePrices } from './trade.ts';
 import { engages, hailOf, provoked } from './patrols.ts';
 import { activeEscort, coveringShip, escortCoverPermille } from './expeditions.ts';
 import { addUnits } from './colony.ts';
+import { facing, nestOfGroup, shellUp, sporeHit, stepSpores, takeSpoils, wildKilled, wildMove, NO_SPORES } from './fauna.ts';
+import { agitationPermille, aimedAt, coreGuarded, launchParts, partDown, partOf, partPlace } from './parts.ts';
+import { sentryDown, sentryOf } from './vaults.ts';
+import { handOverRescues } from './rescue.ts';
 
 export { applyHit } from './damage.ts';
 
@@ -79,8 +83,8 @@ export function platesUp(def: EnemyDef, enemy: EnemyState, tick: number): boolea
   return bossPhase(def, enemy)?.plates != null && tick >= enemy.generatorDownUntilTick;
 }
 
-/** Standing changes for a kill: none for a creature (nobody's ship, nobody's crew). */
-const killReputation = (def: EnemyDef): number => (def.creature ? 0 : KILL_REPUTATION);
+/** Standing changes for a kill: none for a creature or an ancient construct (nobody's ship, nobody's crew). */
+const killReputation = (def: EnemyDef): number => (def.creature || def.construct ? 0 : KILL_REPUTATION);
 
 /** Where towed and captured ships end up: a station in this sector, or else the first station in the system. */
 export function homeStation(content: Content, sector: SectorDef): { sector: SectorDef; station: StationDef } {
@@ -173,9 +177,19 @@ interface Tally {
  * shields, armour and resistances (src/domain/damage.ts); hull lost counts toward its next subsystem outage; once its
  * shield is down the hit also works the disable meter by the gun's rating. `ceaseFire` once it is disabled.
  */
-function strikeHostile(content: Content, def: EnemyDef, enemy: EnemyState, base: number, weapon: Pick<WeaponDef, 'type' | 'hullPermille' | 'shieldPermille' | 'disablePermille'>, tick: number, disabledAtStart: boolean, tally: Tally, events: GameEvent[]): { enemy: EnemyState; ceaseFire: boolean } {
+function strikeHostile(content: Content, def: EnemyDef, enemy: EnemyState, base: number, weapon: Pick<WeaponDef, 'type' | 'hullPermille' | 'shieldPermille' | 'disablePermille'>, tick: number, disabledAtStart: boolean, tally: Tally, events: GameEvent[], from: { readonly x: number; readonly y: number } | null = null, guarded = false): { enemy: EnemyState; ceaseFire: boolean } {
   const rules = content.combat;
   let e = enemy;
+  const shell = def.wildlife?.shell ?? null;
+  // A shelled creature's front arc takes the hit on its shell (cracking it); fire from its flank reaches the body.
+  if (shell !== null && shellUp(def, e, tick) && (from === null || facing(e, shell.frontDegrees, from.x, from.y))) return { enemy: crackShell(def, e, base, weapon, tick, tally, events), ceaseFire: false };
+  // Limbs still stand: most of a hit on the core glances off (src/domain/parts.ts).
+  if (guarded && def.parts !== null) {
+    const glance = Math.floor((base * def.parts.corePassPermille) / 1000);
+    tally.deflected += base - glance;
+    base = glance;
+    if (base <= 0) return { enemy: e, ceaseFire: false };
+  }
   const wall = bossPhase(def, e)?.shieldWall ?? null;
   if (wall !== null && wallUp(def, e, tick)) {
     // The generator soaks it (ion fire knocks it out fastest); a little gets through to the hull.
@@ -235,6 +249,24 @@ function crackPlates(def: EnemyDef, enemy: EnemyState, base: number, weapon: Pic
   return e;
 }
 
+/** One hit on a whole shell: a little reaches the body, the rest cracks it (kinetic and explosive best); cracked, it is open for its down time. */
+function crackShell(def: EnemyDef, enemy: EnemyState, base: number, weapon: Pick<WeaponDef, 'type' | 'hullPermille'>, tick: number, tally: Tally, events: GameEvent[]): EnemyState {
+  const shell = def.wildlife!.shell!;
+  const hullShare = Math.floor((base * weapon.hullPermille) / 1000);
+  const through = Math.floor((hullShare * shell.passPermille) / 1000);
+  const crack = Math.floor((hullShare * shell.typePermille[weapon.type]) / 1000);
+  let e: EnemyState = { ...enemy, hull: Math.max(0, enemy.hull - through) };
+  tally.hull += through;
+  tally.deflected += hullShare - through;
+  tally.type = weapon.type;
+  const meter = e.generator + crack;
+  if (meter >= shell.strength * 1000) {
+    e = { ...e, generator: 0, generatorDownUntilTick: tick + shell.downSeconds * SIM_HZ };
+    events.push({ type: 'ShellCracked', enemy: e.id, untilTick: e.generatorDownUntilTick });
+  } else e = { ...e, generator: meter };
+  return e;
+}
+
 /** Shattered plates scattered specimens: scoop what the hold has room for (the event is rewritten to say what reached you). */
 function scoopShed(content: Content, state: GameState, events: GameEvent[], from: number): GameState {
   let s = state;
@@ -268,7 +300,7 @@ function escortVolley(content: Content, state: GameState, def: EnemyDef, enemy: 
   for (const ship of escort.ships) {
     if (e.hull <= 0) break;
     if (Math.hypot(ship.x - e.x, ship.y - e.y) > offer.range + def.collisionRadius) continue;
-    e = strikeHostile(content, def, e, base, weapon, state.tick, disabledAtStart, tally, events).enemy;
+    e = strikeHostile(content, def, e, base, weapon, state.tick, disabledAtStart, tally, events, ship, false).enemy;
     struck = true;
   }
   if (struck) e = { ...e, lastHitTick: state.tick };
@@ -279,6 +311,8 @@ function escortVolley(content: Content, state: GameState, def: EnemyDef, enemy: 
 interface Launch {
   readonly weapon: WeaponDef;
   readonly base: number;
+  /** A spore burst (a spore ray's), else null. */
+  readonly spores?: { readonly dps: number; readonly seconds: number; readonly sensorSeconds: number } | null;
 }
 
 /**
@@ -295,6 +329,7 @@ function playerVolley(content: Content, def: EnemyDef, enemy: EnemyState, stats:
   const tick = state.tick;
   const rules = content.combat;
   const output = heatOutputPermille(rules, state.systems);
+  const guarded = coreGuarded(def, state, enemy);
   let e: EnemyState = { ...enemy, lastHitTick: tick, provokedTick: tick };
   const disabledAtStart = isDisabled(enemy, tick);
   const heat = guns.reduce((n, g) => n + heatPerTick(g.def.heatPerSecond), 0);
@@ -309,7 +344,7 @@ function playerVolley(content: Content, def: EnemyDef, enemy: EnemyState, stats:
       launches.push({ weapon: g.def, base });
       continue;
     }
-    const r = strikeHostile(content, def, e, base, g.def, tick, disabledAtStart, tally, events);
+    const r = strikeHostile(content, def, e, base, g.def, tick, disabledAtStart, tally, events, state.ship, guarded);
     e = r.enemy;
     if (e.hull <= 0) break;
     if (r.ceaseFire) {
@@ -329,7 +364,7 @@ function launch(state: GameState, systems: ShipSystemsState, from: string, targe
   for (const shot of shots) {
     const m = shot.weapon.missile!;
     const id = `missile.${next++}`;
-    added.push({ id, from, target, x, y, heading: Math.atan2(tx - x, -(ty - y)) + 0, speed: m.speed, damage: shot.base, type: shot.weapon.type, hullPermille: shot.weapon.hullPermille, shieldPermille: shot.weapon.shieldPermille, disablePermille: shot.weapon.disablePermille, expiresTick: state.tick + m.lifeSeconds * SIM_HZ });
+    added.push({ id, from, target, x, y, heading: Math.atan2(tx - x, -(ty - y)) + 0, speed: m.speed, damage: shot.base, type: shot.weapon.type, hullPermille: shot.weapon.hullPermille, shieldPermille: shot.weapon.shieldPermille, disablePermille: shot.weapon.disablePermille, expiresTick: state.tick + m.lifeSeconds * SIM_HZ, spores: shot.spores ?? null });
     events.push({ type: 'MissileLaunched', missile: id, from, target });
   }
   // A bounded sky: the oldest missiles give way past 32.
@@ -394,10 +429,10 @@ function hitPlayer(content: Content, state: GameState, side: PlayerSide, weapon:
 }
 
 /** A hostile's gun this tick at the player: continuous fire lands now; a missile gun launches on its cadence. */
-function enemyFireAtPlayer(content: Content, state: GameState, side: PlayerSide, enemy: EnemyState, weapon: WeaponDef, stats: ShipStats, events: GameEvent[]): PlayerSide {
+function enemyFireAtPlayer(content: Content, state: GameState, side: PlayerSide, enemy: EnemyState, weapon: WeaponDef, stats: ShipStats, events: GameEvent[], spores: Launch['spores'] = null): PlayerSide {
   if (weapon.missile !== null) {
     if (!firesOn(weapon, state.tick, Number(enemy.id.slice(enemy.id.lastIndexOf('.') + 1)) * 5)) return side;
-    return { ...side, systems: launch(state, side.systems, enemy.id, 'player', enemy.x, enemy.y, state.ship.x, state.ship.y, [{ weapon, base: shotDamage(weapon) }], events) };
+    return { ...side, systems: launch(state, side.systems, enemy.id, 'player', enemy.x, enemy.y, state.ship.x, state.ship.y, [{ weapon, base: shotDamage(weapon), spores }], events) };
   }
   if (!firesOn(weapon, state.tick)) return side;
   return hitPlayer(content, state, side, weapon, weapon.cadenceTicks > 1 ? shotDamage(weapon) : tickDamage(weapon), stats, events);
@@ -474,12 +509,14 @@ function stepMissiles(content: Content, state: GameState, stats: ShipStats, even
     if (enemy === null) {
       const before = side.combat;
       side = hitPlayer(content, s, side, m, m.damage, stats, events);
+      // A spore burst sticks: it burns on and fouls the scanner (a phase screen lets it pass through).
+      if (m.spores !== null && !phaseActive(s)) side = { ...side, systems: sporeHit(side.systems, s.tick, m.spores, events) };
       events.push({ type: 'MissileHit', missile: m.id, target: 'player', shield: before.shield - side.combat.shield, hull: before.hull - side.combat.hull, x: tx, y: ty });
       continue;
     }
     const def = content.enemies.get(enemy.def)!;
     const tally: Tally = { shield: 0, hull: 0, deflected: 0, type: m.type };
-    const r = strikeHostile(content, def, { ...enemy, lastHitTick: s.tick, provokedTick: s.tick }, m.damage, m, s.tick, isDisabled(enemy, s.tick), tally, events);
+    const r = strikeHostile(content, def, { ...enemy, lastHitTick: s.tick, provokedTick: s.tick }, m.damage, m, s.tick, isDisabled(enemy, s.tick), tally, events, { x: m.x, y: m.y }, coreGuarded(def, s, enemy));
     events.push({ type: 'MissileHit', missile: m.id, target: enemy.id, shield: tally.shield, hull: tally.hull, x: tx, y: ty });
     events.push({ type: 'HostileHit', enemy: enemy.id, shield: tally.shield, hull: tally.hull, deflected: tally.deflected, damageType: m.type });
     struck.add(enemy.id);
@@ -511,7 +548,8 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
   const stats = shipStats(content, state);
   // Missiles first: this tick's hits are in before guns, kills and phase changes are judged.
   const flown = stepMissiles(content, state, stats, events);
-  let s = flown.state;
+  // Spores burning on the hull (src/domain/fauna.ts), before shields recharge.
+  let s = stepSpores(content, flown.state, stats, events);
   const shieldsDown = subsystemDown(s.systems.subsystems, 'shields', s.tick);
   let combat: CombatState = shieldsDown ? s.combat : { ...s.combat, shield: recharge(s.combat.shield, stats.shieldMax, s.combat.lastHitTick, s.tick, stats.shieldRechargePermille, stats.shieldDelayTicks) };
   let systems = s.systems;
@@ -531,6 +569,8 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
     // A fight resumed in an escorted phase brings its escorts back out.
     const def = content.enemies.get(enemy.def)!;
     s = launchEscorts(content, s, def, enemy, bossPhase(def, enemy), events);
+    // Its standing limbs and the beacons in its arena come with it (src/domain/parts.ts).
+    s = launchParts(content, s, def, enemy, events);
     encounter = s.encounter;
   } else if (armed === null && canEngage && threat && encounter.nextSpawnTick !== null && s.tick >= encounter.nextSpawnTick && !inSafeZone(sector, s.ship.x, s.ship.y) && !scenarioActiveHere(content, s)) {
     // Pirate types take turns, so the first is always the gentlest of the list.
@@ -552,7 +592,10 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
     const ux = dx / dist;
     const uy = dy / dist;
     const disabled = isDisabled(enemy, s.tick);
-    const weaponNow = enemyWeapon(def, enemy);
+    // Beacons still standing in its arena make it more dangerous (src/domain/parts.ts).
+    const agitation = agitationPermille(content, s, def, enemy);
+    const phaseWeapon = enemyWeapon(def, enemy);
+    const weaponNow = agitation === 1000 ? phaseWeapon : { ...phaseWeapon, dps: Math.max(1, Math.round((phaseWeapon.dps * agitation) / 1000)) };
     const speedNow = hostileSpeed(content, def, enemy, s.tick);
     const rhythm = enemyRhythm(def, enemy);
     const phaseNow = bossPhase(def, enemy);
@@ -639,7 +682,7 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
         if (phaseActive(s)) events.push({ type: 'PhaseEvaded' });
         else {
           const cover = shieldCover(content, s, s.ship.x, s.ship.y);
-          const blow = applyBlow(Math.floor((ram.damage * (1000 - (cover?.reductionPermille ?? 0))) / 1000), combat, playerDefences(content, stats, systems));
+          const blow = applyBlow(Math.floor((Math.floor((ram.damage * agitation) / 1000) * (1000 - (cover?.reductionPermille ?? 0))) / 1000), combat, playerDefences(content, stats, systems));
           combat = { ...combat, shield: blow.shield, hull: blow.hull, lastHitTick: s.tick };
           events.push({ type: 'ShipHit', shield: blow.toShield, hull: blow.toHull }, { type: 'RamHit', enemy: enemy.id });
         }
@@ -650,7 +693,7 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
 
     // Player fire: every gun in range, auto-aimed at the selected hostile.
     let struck = flown.struck.has(enemy.id);
-    if (combat.firing && s.target === enemy.id && stats.weapons.length > 0 && s.dockedAt === null && weaponsInRange(stats, range).length > 0) {
+    if (combat.firing && s.target === enemy.id && stats.weapons.length > 0 && s.dockedAt === null && weaponsInRange(stats, range).length > 0 && !coreGuarded(def, { ...s, encounter }, enemy)) {
       // The first shot at a patrol that was not engaging is an attack on its faction.
       if (def.patrol !== null && !fights) {
         events.push({ type: 'PatrolProvoked', enemy: enemy.id, faction: def.faction });
@@ -696,6 +739,8 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
         s = resolveEncounter({ ...s, encounter }, enemy.encounter, 'destroyed', events);
         encounter = s.encounter;
       }
+      // What it leaves (the Glassmother's chitin): hold first, the rest at reference.
+      if (Object.keys(def.spoils).length > 0) s = takeSpoils(content, { ...s, combat, encounter }, enemy.id, def.spoils, events);
       encounter = { ...encounter, enemy: null, defeated: encounter.defeated + 1, nextSpawnTick: nextRaidTick(content, s, sector) };
       combat = { ...combat, firing: false };
       clearTarget(enemy.id);
@@ -730,13 +775,19 @@ function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: 
     let enemy = s.encounter.wing.find((e) => e.id === original.id);
     if (!enemy) continue;
     const def = content.enemies.get(enemy.def)!;
-    // Escorts serve their flagship: with it gone (beaten, taken, withdrawn), they leave.
-    if (enemy.group?.startsWith('escort:') && s.encounter.enemy?.id !== enemy.group.slice('escort:'.length)) {
-      s = withdrawGroup(s, enemy.group, events);
+    // Escorts serve their flagship, and a boss's limbs and beacons belong to it: with it gone (beaten, taken, calmed, withdrawn), they leave.
+    const part = partOf(enemy.group);
+    const flagship = enemy.group?.startsWith('escort:') ? enemy.group.slice('escort:'.length) : part?.boss ?? null;
+    if (flagship !== null && s.encounter.enemy?.id !== flagship) {
+      s = withdrawGroup(s, enemy.group!, events);
       continue;
     }
-    const aim = chooseAim(content, s, enemy);
-    const point = aimPoint(content, s, aim);
+    const nestId = nestOfGroup(enemy.group);
+    const nest = nestId === null ? undefined : content.fauna.nests.get(nestId);
+    const sentry = sentryOf(enemy.group);
+    const anchored = part !== null || sentry !== null;
+    const aim = anchored || nest ? null : chooseAim(content, s, enemy);
+    const point = aim === null ? null : aimPoint(content, s, aim);
     const tx = point?.x ?? s.ship.x;
     const ty = point?.y ?? s.ship.y;
     const dx = tx - enemy.x;
@@ -752,67 +803,107 @@ function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: 
     const safe = point === null && (s.dockedAt !== null || scriptedSafe(sector, s.ship.x, s.ship.y));
     const low = def.fleeBelowPercent > 0 && enemy.hull * 100 < def.hull * 1000 * def.fleeBelowPercent;
     let mode = enemy.mode;
-    if (!disabled) {
-      if (mode !== 'flee' && (safe || low)) mode = 'flee';
-      else if (mode === 'flee' && !safe && !low) mode = 'approach';
-      if (mode === 'approach' && dist <= weapon.range * 0.85) mode = 'attack';
-      if (mode === 'attack' && dist > weapon.range * 1.4) mode = 'approach';
-    }
     let vx = 0;
     let vy = 0;
     let cycle = enemy.cycle;
-    if (disabled) {
-      // Dark: it drifts.
-    } else if (mode === 'approach') {
-      vx = ux * speed;
-      vy = uy * speed;
-      cycle = 0;
-    } else if (mode === 'attack') {
-      const ideal = weapon.range * 0.7;
-      const radial = Math.max(-1, Math.min(1, (dist - ideal) / 40));
-      vx = (-uy * 0.8 + ux * radial) * speed;
-      vy = (ux * 0.8 + uy * radial) * speed;
-      cycle = (cycle + 1) % rhythm.total;
+    let lockHeading = false;
+    if (part !== null) {
+      // A limb rides on its body; a beacon holds its place. Neither moves nor fires on its own.
+      const at = partPlace(content, s, enemy);
+      if (at !== null) enemy = { ...enemy, x: at.x, y: at.y, heading: at.heading };
+      mode = 'idle';
+    } else if (sentry !== null) {
+      // A vault sentry holds its slot and turns its guns on a ship in range.
+      const inRange = !disabled && s.dockedAt === null && dist <= weapon.range;
+      mode = inRange ? 'attack' : 'idle';
+      cycle = inRange ? (cycle + 1) % rhythm.total : 0;
+      if (!disabled) enemy = { ...enemy, heading: Math.atan2(dx, -dy) + 0 };
+    } else if (nest) {
+      // Wildlife (src/domain/fauna.ts): roused, calming, going home or resting at its nest.
+      if (enemy.generatorDownUntilTick > 0 && s.tick >= enemy.generatorDownUntilTick) {
+        enemy = { ...enemy, generatorDownUntilTick: 0, generator: 0 };
+        events.push({ type: 'ShellClosed', enemy: enemy.id });
+      }
+      if (!disabled) {
+        const move = wildMove(s, def, enemy, nest, events);
+        mode = move.mode;
+        vx = move.vx;
+        vy = move.vy;
+        cycle = move.cycle;
+        if (move.heading !== null) {
+          enemy = { ...enemy, heading: move.heading };
+          lockHeading = true;
+        }
+      }
     } else {
-      const away = Math.hypot(s.ship.x - enemy.x, s.ship.y - enemy.y) || 1;
-      const flee = (speed * def.fleeSpeedPercent) / 100;
-      vx = (-(s.ship.x - enemy.x) / away) * flee;
-      vy = (-(s.ship.y - enemy.y) / away) * flee;
+      if (!disabled) {
+        if (mode !== 'flee' && (safe || low)) mode = 'flee';
+        else if (mode === 'flee' && !safe && !low) mode = 'approach';
+        if (mode === 'approach' && dist <= weapon.range * 0.85) mode = 'attack';
+        if (mode === 'attack' && dist > weapon.range * 1.4) mode = 'approach';
+      }
+      if (disabled) {
+        // Dark: it drifts.
+      } else if (mode === 'approach') {
+        vx = ux * speed;
+        vy = uy * speed;
+        cycle = 0;
+      } else if (mode === 'attack') {
+        const ideal = weapon.range * 0.7;
+        const radial = Math.max(-1, Math.min(1, (dist - ideal) / 40));
+        vx = (-uy * 0.8 + ux * radial) * speed;
+        vy = (ux * 0.8 + uy * radial) * speed;
+        cycle = (cycle + 1) % rhythm.total;
+      } else {
+        const away = Math.hypot(s.ship.x - enemy.x, s.ship.y - enemy.y) || 1;
+        const flee = (speed * def.fleeSpeedPercent) / 100;
+        vx = (-(s.ship.x - enemy.x) / away) * flee;
+        vy = (-(s.ship.y - enemy.y) / away) * flee;
+      }
     }
-    enemy = moveEnemy(sector, s, def, { ...enemy, mode, cycle, aim }, vx, vy);
+    enemy = anchored ? { ...enemy, mode, cycle, aim } : moveEnemy(sector, s, def, { ...enemy, mode, cycle, aim }, vx, vy, lockHeading);
     if (!disabled) enemy = hostileRecharge(content, def, enemy, s.tick);
 
     // Its fire: at the player, or at its freighter or structure (guns working, not already wrecked by a missile).
     const toAim = Math.hypot(tx - enemy.x, ty - enemy.y);
     if (!disabled && enemy.hull > 0 && !subsystemDown(enemy.subsystems, 'weapons', s.tick) && mode === 'attack' && enemyIntent(enemy, def, s.tick) === 'firing' && toAim <= weapon.range + (point?.radius ?? 0) && s.dialogue === null) {
       if (aim === null) {
-        if (s.dockedAt === null) s = { ...s, ...enemyFireAtPlayer(content, s, { combat: s.combat, systems: s.systems }, enemy, weapon, stats, events) };
+        if (s.dockedAt === null) s = { ...s, ...enemyFireAtPlayer(content, s, { combat: s.combat, systems: s.systems }, enemy, weapon, stats, events, def.wildlife?.spores ?? null) };
       } else s = hitAim(content, s, aim, weapon, events);
     }
 
-    // The player's guns, when it is the one selected.
+    // The player's guns, when it is the one selected (or the limb guarding a selected core).
     const range = Math.hypot(s.ship.x - enemy.x, s.ship.y - enemy.y);
-    if (s.combat.firing && s.target === enemy.id && stats.weapons.length > 0 && s.dockedAt === null && weaponsInRange(stats, range).length > 0) {
+    if (s.combat.firing && aimedAt(s, enemy) && stats.weapons.length > 0 && s.dockedAt === null && weaponsInRange(stats, range).length > 0) {
       const volley = playerVolley(content, def, enemy, stats, range, s, events);
       enemy = volley.enemy;
       s = { ...s, systems: launch(s, addHeat(s.systems, volley.heat, s.tick), 'player', enemy.id, s.ship.x, s.ship.y, enemy.x, enemy.y, volley.launches, events) };
-      if (volley.ceaseFire) s = { ...s, combat: { ...s.combat, firing: false } };
+      // A construct knocked dark is down for good: the guns need not stop for a prize.
+      if (volley.ceaseFire && !def.construct) s = { ...s, combat: { ...s.combat, firing: false } };
     }
     enemy = turretVolley(content, s, def, enemy).enemy;
     if (s.target === enemy.id) enemy = escortVolley(content, s, def, enemy, events).enemy;
 
     const id = enemy.id;
-    if (enemy.hull <= 0) {
+    // Meridian cores do not reboot (masterplan "EMP exposure"): a vault sentry or an arena beacon knocked dark is down for good.
+    const empd = def.construct && (sentry !== null || part !== null) && isDisabled(enemy, s.tick) && enemy.hull > 0;
+    if (enemy.hull <= 0 || empd) {
       // No bounty on wing ships: escorts come back with their flagship and set-piece raiders with a retried
       // wave, so paying for them could be farmed (masterplan §9: "enemy kills ... do not duplicate when retrying").
-      events.push({ type: 'EnemyDestroyed', enemy: id, bounty: 0 });
-      s = changeReputation(s, def.faction, killReputation(def), events);
-      s = { ...s, encounter: { ...s.encounter, wing: s.encounter.wing.filter((e) => e.id !== id), defeated: s.encounter.defeated + 1 } };
+      if (enemy.hull <= 0) {
+        events.push({ type: 'EnemyDestroyed', enemy: id, bounty: 0 });
+        s = changeReputation(s, def.faction, killReputation(def), events);
+      } else events.push({ type: 'EnemyLeft', enemy: id, reason: 'broke-off' });
+      s = { ...s, encounter: { ...s.encounter, wing: s.encounter.wing.filter((e) => e.id !== id), defeated: s.encounter.defeated + (enemy.hull <= 0 ? 1 : 0) } };
+      if (part !== null) s = partDown(content, s, enemy, events);
+      if (sentry !== null) s = sentryDown(s, enemy, enemy.hull <= 0 ? 'destroyed' : 'emp', content, events);
+      if (nest && enemy.hull <= 0) s = wildKilled(content, s, def, enemy, events);
+      if (enemy.hull <= 0 && Object.keys(def.spoils).length > 0) s = takeSpoils(content, s, id, def.spoils, events);
       if (s.target === id) {
         s = { ...s, target: null, combat: { ...s.combat, firing: false } };
         events.push({ type: 'TargetChanged', target: null });
       }
-    } else if (!disabled && mode === 'flee' && range > LEAVE_DISTANCE) {
+    } else if (!disabled && !anchored && !nest && mode === 'flee' && range > LEAVE_DISTANCE) {
       events.push({ type: 'EnemyLeft', enemy: id, reason: low ? 'fled' : 'broke-off' });
       s = { ...s, encounter: { ...s.encounter, wing: s.encounter.wing.filter((e) => e.id !== id) } };
       if (s.target === id) {
@@ -850,6 +941,7 @@ function disableShip(content: Content, sector: SectorDef, state: GameState, even
   }
   const fee = Math.min(TOW_FEE_CAP, Math.floor(state.credits / 10));
   events.push({ type: 'ShipDisabled', station: station.id, fee, lost });
+  if (state.systems.spores.untilTick > state.tick || state.systems.spores.sensorsUntilTick > state.tick) events.push({ type: 'SporesCleared', reason: 'towed' });
   if (state.mining.active) events.push({ type: 'MiningStopped', reason: 'docked' });
   events.push({ type: 'Docked', station: station.id });
   const towed: GameState = {
@@ -862,10 +954,11 @@ function disableShip(content: Content, sector: SectorDef, state: GameState, even
     ship: { ...state.ship, x: station.x, y: station.y + station.dockRadius * 0.6, vx: 0, vy: 0, throttle: 0 },
     combat: { hull: Math.floor(stats.hullMax * 1000 * 0.3), shield: stats.shieldMax * 1000, lastHitTick: state.tick, firing: false },
     // Towed home: cooled, systems repaired, nothing left in flight.
-    systems: { ...state.systems, heat: 0, overheatedTick: null, subsystems: { engines: 0, weapons: 0, shields: 0 }, hullLoss: 0, adaptive: { type: null, permille: 0 }, missiles: [] },
+    systems: { ...state.systems, heat: 0, overheatedTick: null, subsystems: { engines: 0, weapons: 0, shields: 0 }, hullLoss: 0, adaptive: { type: null, permille: 0 }, missiles: [], spores: NO_SPORES },
     encounter: { ...state.encounter, enemy: null, wing: [], nextSpawnTick: nextRaidTick(content, state, sector) },
     boarding: null,
     scanner: { ...state.scanner, deep: null },
   };
-  return notePrices(refreshBoardOnDock(content, towed, station), station.id);
+  // Quest cargo kept through the tow is handed over if this is where it was due (src/domain/rescue.ts).
+  return handOverRescues(content, notePrices(refreshBoardOnDock(content, towed, station), station.id), station.id, events);
 }

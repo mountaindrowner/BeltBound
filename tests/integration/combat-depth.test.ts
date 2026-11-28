@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
+import { decodeSave, encodeSave, SAVE_SCHEMA_VERSION } from '../../src/application/save-codec.ts';
 import { advancedStats, basicStats, heatView, selectHud, selectTarget, selectWorkshop } from '../../src/application/selectors.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { makeEdition } from '../../src/content/editions.ts';
@@ -500,7 +500,7 @@ describe('save schema 17', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
-    expect(s.schemaVersion).toBe(18);
+    expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
     const raw = JSON.parse(JSON.parse(text).payload) as { encounter: { enemy: Record<string, unknown>; wing: Record<string, unknown>[] } };
     // The flagship was saved at the old 4,800 hull; the retune's lower maximum caps it (everything else kept).
     const flagship = content.enemies.get('enemy.red-wake.crownbreaker')!;
@@ -522,7 +522,7 @@ describe('save schema 17', () => {
     const bad = (patch: Partial<GameState['systems']>): unknown => decodeSave(encodeSave({ ...s, systems: { ...s.systems, ...patch } }, 1, 0), content);
     expect(bad({ heat: 100_001 })).toMatchObject({ ok: false, code: 'corrupt' });
     expect(bad({ subsystems: { engines: s.tick + 10_000, weapons: 0, shields: 0 } })).toMatchObject({ ok: false, code: 'invalid' });
-    expect(bad({ missiles: [{ id: 'missile.1', from: 'player', target: 'enemy.instance.404', x: 0, y: 0, heading: 0, speed: 200, damage: 1000, type: 'explosive' as DamageType, hullPermille: 1000, shieldPermille: 1000, disablePermille: 0, expiresTick: s.tick + 30 }], nextMissile: 2 })).toMatchObject({ ok: false, code: 'invalid' });
+    expect(bad({ missiles: [{ id: 'missile.1', from: 'player', target: 'enemy.instance.404', x: 0, y: 0, heading: 0, speed: 200, damage: 1000, type: 'explosive' as DamageType, hullPermille: 1000, shieldPermille: 1000, disablePermille: 0, expiresTick: s.tick + 30, spores: null }], nextMissile: 2 })).toMatchObject({ ok: false, code: 'invalid' });
     expect(bad({ overheatedTick: s.tick + 5 })).toMatchObject({ ok: false, code: 'invalid' });
   });
 

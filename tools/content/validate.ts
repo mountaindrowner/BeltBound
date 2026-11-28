@@ -34,6 +34,8 @@ try {
   for (const c of content.scenarios.convoys.values()) for (const sh of c.ships) need(sh.sprite, `${c.id}/${sh.name}`);
   for (const d of content.scenarios.defences.values()) if (d.structure.sprite !== null) need(d.structure.sprite, d.id);
   need('building.union.claim-beacon', 'colony');
+  // Chapter 6 (M4-17b): vault consoles and seals are drawn by the renderer from these ids, open and shut.
+  if (JSON.parse(readFileSync('content/vaults.json', 'utf8')).vaults.length > 0) for (const id of ['station.meridian.vault-console', 'station.meridian.vault-seal', 'station.meridian.vault-seal.open']) need(id, 'vaults');
   // Escort wings fly hull sprites; dormant expeditions (a system not built yet) are checked from the file itself.
   const expeditionFile = JSON.parse(readFileSync('content/expeditions.json', 'utf8')) as { expeditions: { id: string; escorts: { id: string; sprite: string }[] }[] };
   for (const x of expeditionFile.expeditions) for (const o of x.escorts) need(o.sprite, `${x.id}/${o.id}`);

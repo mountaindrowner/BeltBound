@@ -248,6 +248,26 @@
       "shipyard": {
         "queue": 3
       }
+    },
+    {
+      "id": "building.industry.advanced-lab",
+      "name": "Advanced lab",
+      "sprite": "building.union.advanced-lab",
+      "cost": {
+        "credits": 9000,
+        "materials": {
+          "resource.alloy-plates": 20,
+          "resource.shield-coil": 4
+        }
+      },
+      "power": -30,
+      "storage": 0,
+      "machine": "lab",
+      "description": "Clean rooms, culture vats and a relic bench: adaptive plates from chitin and bio-gel, relic cores from ruin fragments. Draws 30 power.",
+      "requires": {
+        "flag": "blueprint.plan.building.advanced-lab",
+        "lockedText": "Needs the advanced lab plan (Farwatch's research clearance)"
+      }
     }
   ]
 }

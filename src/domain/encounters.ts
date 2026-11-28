@@ -83,7 +83,7 @@ export function isBeaten(def: EnemyDef, enemy: EnemyState, tick: number): boolea
 export const outcomeFlag = (outcome: EncounterOutcome | 'won', id: string): string => `${outcome}.${id}`;
 
 export function encounterResolved(state: GameState, id: string): boolean {
-  return (['destroyed', 'captured', 'surrendered', 'stood-down', 'decoyed'] as const).some((o) => state.flags[outcomeFlag(o, id)] === true);
+  return (['destroyed', 'captured', 'surrendered', 'stood-down', 'decoyed', 'pacified'] as const).some((o) => state.flags[outcomeFlag(o, id)] === true);
 }
 
 /** Arm a scripted encounter (the `encounter` effect). Re-arming one that is armed or resolved changes nothing. */
@@ -122,17 +122,18 @@ export function withdrawn(enemy: EnemyState, events: GameEvent[]): void {
 export function resolveEncounter(state: GameState, id: string, outcome: EncounterOutcome, events: GameEvent[]): GameState {
   if (encounterResolved(state, id)) return state;
   const flags: Record<string, true> = { ...state.flags, [outcomeFlag(outcome, id)]: true };
-  // Standing down and decoying are ways round a fight, not wins over it.
-  if (outcome !== 'stood-down' && outcome !== 'decoyed') flags[outcomeFlag('won', id)] = true;
+  // Standing down, decoying and calming a creature are ways round a fight, not wins over it.
+  if (outcome !== 'stood-down' && outcome !== 'decoyed' && outcome !== 'pacified') flags[outcomeFlag('won', id)] = true;
   events.push({ type: 'EncounterResolved', encounter: id, outcome });
   return { ...state, flags, encounter: { ...state.encounter, scripted: state.encounter.scripted.filter((e) => e.id !== id) } };
 }
 
 /**
  * The `standDown` effect: an armed encounter is called off; a ship already engaged leaves without a fight. A
- * released lure (the Comet Maw's decoy) ends it the same way with the outcome `decoyed`.
+ * released lure (the Comet Maw's decoy) ends it the same way with the outcome `decoyed`, and a calmed creature (the
+ * Glassmother's pacify route, src/domain/parts.ts) with `pacified`.
  */
-export function standDown(state: GameState, id: string, events: GameEvent[], outcome: 'stood-down' | 'decoyed' = 'stood-down'): GameState {
+export function standDown(state: GameState, id: string, events: GameEvent[], outcome: 'stood-down' | 'decoyed' | 'pacified' = 'stood-down'): GameState {
   if (encounterResolved(state, id)) return state;
   let s = state;
   const enemy = s.encounter.enemy;

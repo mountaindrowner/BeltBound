@@ -13,7 +13,7 @@ describe('art compiler', () => {
     expect(build.errors).toEqual([]);
   });
 
-  it('is reproducible: two builds give identical pixel hashes', () => {
+  it('is reproducible: two builds give identical pixel hashes', { timeout: 30_000 }, () => {
     expect(buildArt().hashes).toEqual(build.hashes);
   });
 

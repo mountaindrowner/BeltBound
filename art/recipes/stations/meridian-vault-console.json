@@ -1,0 +1,79 @@
+{
+  "id": "station.meridian.vault-console",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "Meridian vault console (candidate, procedural): a fractured monolith of two slabs with a seam of light between them and a glyph plate; a broken ring of seam light around it.",
+  "forward": "north",
+  "species": "meridian",
+  "size": [
+    32,
+    32
+  ],
+  "pivot": [
+    16,
+    16
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "P": {
+      "ramp": "meridian-pale",
+      "tone": 3,
+      "shade": "auto"
+    },
+    "p": {
+      "ramp": "meridian-pale",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "s": {
+      "ramp": "meridian-seam",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "L": {
+      "ramp": "meridian-seam",
+      "tone": 2,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................................",
+    "................................",
+    "..........ss..s...ss............",
+    ".........ss..........ss.........",
+    "........s...............s.......",
+    "......PPPPPPPPP..ppppppppp......",
+    "......PPPPPPPPPssppppppppps.....",
+    ".....sPPPPPPPPPssppppppppps.....",
+    "....s.PPPPPPPPPssppppppppp..s...",
+    "...s..PPPPPPPPPssppppppppp..s...",
+    "..ss..PPPPPPPPPssppppppppp......",
+    "..s...PPPPPPPPPssppppppppp...s..",
+    "......PPPLPPLPPsspLppLppLp...s..",
+    "......PPLPPLPPLssLppLppLpp......",
+    "..s...PLPPLPPLPssppLppLppp....s.",
+    ".ss...PPPLPPLPPsspLppLppLp...ss.",
+    ".s....PPLPPLPPLssLppLppLpp...s..",
+    "......PLPPLPPLPssppLppLppp......",
+    "..s...PPPLPPLPPsspLppLppLp......",
+    "..s...PPPPPPPPPssppppppppp...s..",
+    "......PPPPPPPPPssppppppppp...s..",
+    "...s..PPPPPPPPPssppppppppp..s...",
+    "...s..PPPPPPPPPssppppppppp......",
+    "......PPPPPPPPPssppppppppp......",
+    "....ssPPPPPPPPPssppppppppp......",
+    "......PPPPPPPPPssppppppppp......",
+    "......PPPPPPPPPssppppppppp......",
+    "......PPPPPPPPP..ppppppppp......",
+    "........ss...........s..........",
+    "...........ss......ss...........",
+    "..............s.................",
+    "................................"
+  ],
+  "anchors": []
+}

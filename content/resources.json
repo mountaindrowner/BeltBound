@@ -22,6 +22,14 @@
     {"id": "resource.circuit", "name": "Circuit", "referencePrice": 47, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.silicate", "kind": "processed"},
     {"id": "resource.power-core", "name": "Power core", "referencePrice": 290, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ferrite", "kind": "processed"},
     {"id": "resource.drone-chassis", "name": "Drone chassis", "referencePrice": 220, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ferrite", "kind": "processed"},
-    {"id": "resource.shield-coil", "name": "Shield coil", "referencePrice": 260, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ice", "kind": "processed"}
+    {"id": "resource.shield-coil", "name": "Shield coil", "referencePrice": 260, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.ice", "kind": "processed"},
+    {"id": "resource.biomass", "name": "Biomass", "referencePrice": 45, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.carbon", "kind": "raw"},
+    {"id": "resource.chitin", "name": "Chitin", "referencePrice": 80, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.carbon", "kind": "raw"},
+    {"id": "resource.relic-fragment", "name": "Relic fragments", "referencePrice": 110, "hardnessPermille": 400, "protected": false, "asteroidSprite": "asteroid.quartz", "kind": "raw"},
+    {"id": "resource.bio-gel", "name": "Bio-gel", "referencePrice": 85, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.carbon", "kind": "processed"},
+    {"id": "resource.adaptive-plate", "name": "Adaptive plates", "referencePrice": 215, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.carbon", "kind": "processed"},
+    {"id": "resource.relic-core", "name": "Relic core", "referencePrice": 950, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.quartz", "kind": "processed"},
+    {"id": "resource.research-sample", "name": "Research samples", "referencePrice": 160, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.carbon", "kind": "processed"},
+    {"id": "resource.farwatch-probe", "name": "Farwatch probe", "referencePrice": 1, "hardnessPermille": 1000, "protected": true, "asteroidSprite": "asteroid.ferrite", "kind": "processed"}
   ]
 }

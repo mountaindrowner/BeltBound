@@ -43,12 +43,13 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'RecipeSet': return 'ui.select';
     case 'Transferred': return 'ui.confirm';
     // An assembler step (circuits, lattice, cores, chassis, coils) sounds like the assembler; other machines the batch.
-    case 'BatchFinished': return ASSEMBLER_RECIPES.has(e.recipe) ? 'industry.assembler' : 'industry.batch';
+    case 'BatchFinished': return ASSEMBLER_RECIPES.has(e.recipe) ? 'industry.assembler' : LAB_RECIPES.has(e.recipe) ? 'lab.process' : 'industry.batch';
     case 'DroneBought': return 'ui.confirm';
     case 'DroneAssigned': return 'ui.select';
     case 'DroneMined': return null; // drones work far away; the colony is not a soundtrack
     case 'DroneSold': return 'industry.drone';
-    case 'EnemySpawned': return 'combat.alarm';
+    // Wild creatures, a boss's limbs and Meridian beacons come out quietly (they are not raiders); a vault sentry wakes with its own sound.
+    case 'EnemySpawned': return e.def.startsWith('enemy.fauna.') || e.def === 'enemy.creature.glassmother-limb' || e.def === 'enemy.meridian.beacon' ? null : e.def === 'enemy.meridian.sentry' ? 'vault.sentry' : 'combat.alarm';
     case 'EnemyDestroyed': return 'combat.explosion';
     case 'EnemyLeft': return null;
     // A patrol's hail comes in over the radio; firing on one sounds the alarm a raider would.
@@ -113,7 +114,7 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'EncounterArmed': return null; // the transmission that arms it has the cue
     case 'EncounterEngaged': return null; // EnemySpawned sounds the alarm
     case 'EncounterWithdrew': return 'ui.back';
-    case 'EncounterResolved': return e.outcome === 'stood-down' ? null : 'mission.objective';
+    case 'EncounterResolved': return e.outcome === 'stood-down' ? null : e.outcome === 'pacified' ? 'creature.glass-calm' : 'mission.objective';
     case 'BossPhaseChanged': return 'combat.boss-phase';
     case 'ClaimSlotsRaised': return null; // arrives with the mission reward's cue
     case 'FuelLoaded': return null; // a reactor taking its next cell is routine
@@ -174,6 +175,27 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'HullContracted': return 'industry.hull-complete';
     case 'VoucherGranted': return null; // arrives with the mission reward's cue
     case 'BlueprintLearned': return null;
+    // M4-17b chapter 6 mechanics, with the M5-ART-04 batch's cue ids (synthesised fallbacks in content/audio.json).
+    case 'OrganismScanned': return 'scan.organism';
+    case 'Catalogued': return null; // the scan's own cue plays
+    case 'FaunaRoused': return e.def === 'enemy.fauna.shardling' ? 'fauna.shardling' : e.def === 'enemy.fauna.armored-crawler' ? 'fauna.crawler-shell' : 'combat.telegraph';
+    case 'FaunaCalmed': return null;
+    case 'ShellCracked': return 'fauna.crawler-shell';
+    case 'ShellClosed': return null;
+    case 'SporesHit': return 'fauna.spore-burst';
+    case 'SporesCleared': return null; // the HUD line clears
+    case 'SpoilsTaken': return e.units > 0 ? 'mining.pickup' : e.credits > 0 ? 'ui.reward' : null;
+    case 'LimbBroken': return 'creature.glass-shatter';
+    case 'NoduleScanned': return 'scan.organism';
+    case 'BeaconDown': return 'combat.disabled';
+    case 'Rescued': return 'mission.objective';
+    case 'VaultArmed': return null;
+    case 'VaultConsolePowered': return 'vault.power-route';
+    case 'VaultSurge': return 'vault.sentry';
+    case 'VaultOpened': return 'vault.open';
+    case 'VaultStood': return null;
+    case 'SentryDown': return 'combat.disabled';
+    case 'GlyphRevealed': return 'vault.console';
     default: {
       const unhandled: never = e;
       return unhandled;
@@ -186,6 +208,8 @@ const rank = (band: 'hostile' | 'restricted' | 'neutral' | 'trusted' | 'allied')
 /** A Gate jump plays its cue; a lane jump has its own (LaneJumped), so it is skipped here. */
 /** Assembler recipes (content/recipes.json, machine "assembler"): their batches have the assembler's own sound. */
 const ASSEMBLER_RECIPES: ReadonlySet<string> = new Set(['recipe.optical-lattice', 'recipe.circuits', 'recipe.power-core', 'recipe.drone-chassis', 'recipe.shield-coil']);
+/** Advanced lab recipes (machine "lab", M4-17b): their batches have the lab's sound. */
+const LAB_RECIPES: ReadonlySet<string> = new Set(['recipe.adaptive-plate', 'recipe.relic-core']);
 
 /**
  * Cues that depend on what an event is about, not only its kind (M4-15b): a creature boss's phase change cracks
@@ -193,10 +217,12 @@ const ASSEMBLER_RECIPES: ReadonlySet<string> = new Set(['recipe.optical-lattice'
  * MIN_GAP_MS). Everything else is `cueForEvent`. The director calls this one.
  */
 export function cueForEventIn(content: Content, state: GameState, e: GameEvent): string | null {
-  if (e.type === 'BossPhaseChanged' && content.enemies.get(e.def)?.creature) return 'creature.maw-crack';
+  // The Glassmother chimes into each stage of its telegraph pattern; the Maw cracks.
+  if (e.type === 'BossPhaseChanged' && content.enemies.get(e.def)?.creature) return GLASS.has(e.def) ? 'creature.glass-chime' : 'creature.maw-crack';
   if (e.type === 'HostileHit') {
     const enemy = hostileById(state, e.enemy);
-    if (enemy !== null && content.enemies.get(enemy.def)?.creature) return 'creature.maw-hit';
+    // The Maw's hit sound is its own; glass and fauna use the ordinary shimmer and ricochet.
+    if (enemy !== null && enemy.def === 'enemy.creature.comet-maw') return 'creature.maw-hit';
   }
   return cueForEvent(e);
 }
@@ -227,6 +253,11 @@ export const MIN_GAP_MS: Readonly<Record<string, number>> = {
   'creature.maw-hit': 350,
   'hazard.band-hit': 900,
   'industry.assembler': 400,
+  // Chapter 6: a swarm rouses several at once; spores land every burst.
+  'fauna.shardling': 500,
+  'fauna.spore-burst': 300,
+  'fauna.crawler-shell': 300,
+  'lab.process': 400,
 };
 
 /**
@@ -332,8 +363,12 @@ export const TELEGRAPH_CUE = 'combat.telegraph';
 /** The telegraph cue for the boss charging now: a creature roars before it lunges or inhales; a ship's guns charge. */
 export function telegraphCue(content: Content, state: GameState): string {
   const enemy = state.encounter.enemy;
+  if (enemy !== null && GLASS.has(enemy.def)) return 'creature.glass-chime';
   return enemy !== null && content.enemies.get(enemy.def)?.creature ? 'creature.maw-roar' : TELEGRAPH_CUE;
 }
+
+/** Glass creatures (the Glassmother): they chime where the Maw roars. */
+const GLASS: ReadonlySet<string> = new Set(['enemy.creature.glassmother']);
 
 export type Mood = 'calm' | 'explore' | 'tension' | 'combat';
 

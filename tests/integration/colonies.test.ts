@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ENEMY_EXTRAS } from '../../src/domain/hostiles.ts';
 import { readFileSync } from 'node:fs';
-import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
+import { decodeSave, encodeSave, SAVE_SCHEMA_VERSION } from '../../src/application/save-codec.ts';
 import { selectColonies, selectColony, selectTarget } from '../../src/application/selectors.ts';
 import { selectSectorMap, selectSystemMap } from '../../src/application/navigation.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
@@ -578,7 +578,7 @@ describe('schema 15 migration', () => {
     const d = decodeSave(readFileSync('tests/fixtures/save-v14-colony-drones-and-hauler.json', 'utf8').trim(), shipped);
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
-    expect(s.schemaVersion).toBe(18);
+    expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
     expect(s.claimSlots).toBe(1);
     expect(s.nextColony).toBe(2);
     expect(s.colonies).toHaveLength(1);

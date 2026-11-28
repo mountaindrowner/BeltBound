@@ -1,0 +1,68 @@
+{
+  "note": "Chapter 6 (M4-17b): ancient vaults navigated by ship (masterplan 6.3). Dormant until Nacre's sectors exist (src/content/wilds.ts); the Silent Vault's geometry is a first layout around the sector centre and may move with the Nacre sector.",
+  "vaults": [
+    {
+      "id": "vault.nacre.silent",
+      "name": "Silent Vault",
+      "system": "system.nacre",
+      "sector": "sector.nacre.silent-vault",
+      "x": 0,
+      "y": 0,
+      "radius": 1100,
+      "door": {
+        "name": "Vault seal",
+        "x": 0,
+        "y": -700,
+        "radius": 80
+      },
+      "consoles": [
+        {
+          "id": "west",
+          "name": "West console",
+          "glyph": "Tide",
+          "x": -650,
+          "y": 150
+        },
+        {
+          "id": "east",
+          "name": "East console",
+          "glyph": "Ember",
+          "x": 650,
+          "y": 150
+        },
+        {
+          "id": "south",
+          "name": "South console",
+          "glyph": "Root",
+          "x": 0,
+          "y": 700
+        }
+      ],
+      "sequence": [
+        "east",
+        "south",
+        "west"
+      ],
+      "reach": 150,
+      "sentries": [
+        {
+          "enemy": "enemy.meridian.sentry",
+          "x": -400,
+          "y": -250
+        },
+        {
+          "enemy": "enemy.meridian.sentry",
+          "x": 400,
+          "y": -250
+        },
+        {
+          "enemy": "enemy.meridian.sentry",
+          "x": 0,
+          "y": 380
+        }
+      ],
+      "surgeDamage": 40,
+      "description": "A sealed Meridian vault: three consoles must be woken in the right order to open the seal. Each console's glyph, read by a deep scan, says where it falls."
+    }
+  ]
+}

@@ -162,6 +162,56 @@
       "outputs": {
         "resource.shield-coil": 1
       }
+    },
+    {
+      "id": "recipe.bio-gel",
+      "name": "Bio-gel",
+      "machine": "chemical",
+      "seconds": 25,
+      "inputs": {
+        "resource.biomass": 3,
+        "resource.coolant": 1
+      },
+      "outputs": {
+        "resource.bio-gel": 2
+      },
+      "requires": {
+        "flag": "blueprint.plan.recipe.bio-gel",
+        "lockedText": "Needs the bio-gel plan"
+      }
+    },
+    {
+      "id": "recipe.adaptive-plate",
+      "name": "Adaptive plates",
+      "machine": "lab",
+      "seconds": 45,
+      "inputs": {
+        "resource.chitin": 2,
+        "resource.alloy-plates": 2,
+        "resource.bio-gel": 1
+      },
+      "outputs": {
+        "resource.adaptive-plate": 2
+      },
+      "requires": null
+    },
+    {
+      "id": "recipe.relic-core",
+      "name": "Relic core",
+      "machine": "lab",
+      "seconds": 60,
+      "inputs": {
+        "resource.relic-fragment": 3,
+        "resource.optical-lattice": 2,
+        "resource.power-core": 1
+      },
+      "outputs": {
+        "resource.relic-core": 1
+      },
+      "requires": {
+        "flag": "blueprint.plan.recipe.relic-core",
+        "lockedText": "Needs the relic technology plan"
+      }
     }
   ]
 }

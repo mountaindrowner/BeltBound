@@ -185,7 +185,8 @@ export interface CombatState {
   readonly firing: boolean;
 }
 
-export type EnemyMode = 'approach' | 'attack' | 'flee';
+/** `idle`: a wild creature at rest at its nest (src/domain/fauna.ts); never used by ships. */
+export type EnemyMode = 'approach' | 'attack' | 'flee' | 'idle';
 
 export interface EnemyState {
   readonly id: string;
@@ -253,6 +254,15 @@ export interface MissileState {
   readonly shieldPermille: number;
   readonly disablePermille: number;
   readonly expiresTick: number;
+  /** A spore burst (a spore ray's, schema 19): its hit also burns `dps` for `seconds` and fouls the scanner for `sensorSeconds`; null for a missile. */
+  readonly spores: { readonly dps: number; readonly seconds: number; readonly sensorSeconds: number } | null;
+}
+
+/** Spores on the hull (schema 19): burning until `untilTick` (milli-points a tick, shields first), the scanner fouled until `sensorsUntilTick`. */
+export interface SporesState {
+  readonly untilTick: number;
+  readonly sensorsUntilTick: number;
+  readonly milliPerTick: number;
 }
 
 /**
@@ -275,6 +285,8 @@ export interface ShipSystemsState {
   readonly phase: { readonly untilTick: number; readonly readyTick: number };
   readonly missiles: readonly MissileState[];
   readonly nextMissile: number;
+  /** Spores burning on the hull and fouling the scanner (schema 19). */
+  readonly spores: SporesState;
 }
 
 /**
@@ -400,6 +412,31 @@ export interface ScannerState {
   readonly readyTick: number;
   readonly deep: { readonly target: string; readonly ticks: number } | null;
   readonly knownRocks: readonly string[];
+  /** Creatures (hostile instance ids) given a focused scan on this visit (schema 19); cleared on a jump. */
+  readonly organisms: readonly string[];
+}
+
+/** One nest's losses (schema 19): creatures killed and not yet regrown, and the tick the next one comes back. */
+export interface NestState {
+  readonly lost: number;
+  readonly regrowTick: number;
+}
+
+/** Wild creatures (src/domain/fauna.ts): nest losses by nest id. A nest with none lost has no record. */
+export interface FaunaState {
+  readonly nests: Readonly<Record<string, NestState>>;
+}
+
+/** A vault armed or opened (src/domain/vaults.ts, schema 19). */
+export interface VaultState {
+  readonly id: string;
+  readonly status: 'armed' | 'open';
+  /** Consoles powered so far, in order. */
+  readonly lit: readonly string[];
+  /** Wrong consoles chosen (each one a surge). */
+  readonly surges: number;
+  /** Sentry slots (indices into the definition) knocked out for good, until a surge reboots them. */
+  readonly down: readonly number[];
 }
 
 /** A boarding link in progress: the pod is attached and the team is working. */
@@ -488,7 +525,7 @@ export interface TutorialState {
 }
 
 export interface GameState {
-  readonly schemaVersion: 18;
+  readonly schemaVersion: 19;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -557,6 +594,10 @@ export interface GameState {
   readonly expeditions: readonly ExpeditionState[];
   /** Shipyard bookkeeping: job serials, vouchers, hulls built and restored (schema 18). */
   readonly industry: IndustryState;
+  /** Nest losses (schema 19). */
+  readonly fauna: FaunaState;
+  /** Vaults armed or opened, in the order armed (schema 19). */
+  readonly vaults: readonly VaultState[];
 
   /** Recently applied command ids, for idempotent replays. */
   readonly processedCommands: readonly string[];
@@ -626,7 +667,7 @@ export type GameEvent =
   | { readonly type: 'ScanPulsed'; readonly signals: number; readonly newSignals: readonly string[] }
   | { readonly type: 'DeepScanStarted'; readonly target: string }
   | { readonly type: 'DeepScanned'; readonly target: string }
-  | { readonly type: 'DeepScanBroken'; readonly target: string; readonly reason: 'range' | 'target' | 'docked' }
+  | { readonly type: 'DeepScanBroken'; readonly target: string; readonly reason: 'range' | 'target' | 'docked' | 'fouled' }
   | { readonly type: 'CaptainHired'; readonly ship: string; readonly credits: number }
   | { readonly type: 'JobAssigned'; readonly ship: string; readonly order: FleetOrder }
   | { readonly type: 'JobRecalled'; readonly ship: string }
@@ -677,7 +718,7 @@ export type GameEvent =
   | { readonly type: 'EncounterEngaged'; readonly encounter: string; readonly enemy: string; readonly phase: number }
   /** It broke off (you retreated, docked or were towed); it waits again from `phase`. */
   | { readonly type: 'EncounterWithdrew'; readonly encounter: string; readonly phase: number }
-  | { readonly type: 'EncounterResolved'; readonly encounter: string; readonly outcome: 'destroyed' | 'captured' | 'surrendered' | 'stood-down' | 'decoyed' }
+  | { readonly type: 'EncounterResolved'; readonly encounter: string; readonly outcome: 'destroyed' | 'captured' | 'surrendered' | 'stood-down' | 'decoyed' | 'pacified' }
   /** A boss entered a new phase (masterplan: telegraphed phases). */
   | { readonly type: 'BossPhaseChanged'; readonly enemy: string; readonly def: string; readonly phase: number }
   /** A boss put escorts into the fight (a phase's `escorts`): `count` wing ships launched. */
@@ -747,12 +788,43 @@ export type GameEvent =
   /** A hull built under contract at an allied yard (the `contractHull` effect): parked at `station`, the fee paid, any voucher spent. */
   | { readonly type: 'HullContracted'; readonly plan: string; readonly hull: string; readonly ship: string; readonly station: string; readonly credits: number; readonly voucher: string | null }
   | { readonly type: 'VoucherGranted'; readonly voucher: string }
-  | { readonly type: 'BlueprintLearned'; readonly plan: string };
+  | { readonly type: 'BlueprintLearned'; readonly plan: string }
+  /** A focused scan of a creature finished (`entry`: its catalogue entry; `first`: the first of its kind ever). */
+  | { readonly type: 'OrganismScanned'; readonly enemy: string; readonly def: string; readonly entry: string; readonly first: boolean }
+  /** A Farwatch catalogue entry recorded (by a scan or shared data). */
+  | { readonly type: 'Catalogued'; readonly entry: string; readonly count: number }
+  /** A wild creature was set off (`why`: shot, its nest approached, drawn by heat). */
+  | { readonly type: 'FaunaRoused'; readonly enemy: string; readonly def: string; readonly why: 'provoked' | 'nest' | 'heat' }
+  /** It calmed and went home. */
+  | { readonly type: 'FaunaCalmed'; readonly enemy: string; readonly def: string }
+  /** A creature's shell cracked open for a while (hits reach the body). */
+  | { readonly type: 'ShellCracked'; readonly enemy: string; readonly untilTick: number }
+  | { readonly type: 'ShellClosed'; readonly enemy: string }
+  /** A spore burst hit: burning until `untilTick`, the scanner fouled until `sensorsUntilTick`. */
+  | { readonly type: 'SporesHit'; readonly untilTick: number; readonly sensorsUntilTick: number }
+  | { readonly type: 'SporesCleared'; readonly reason: 'burned-out' | 'docked' | 'towed' }
+  /** What a kill or a pacified creature left: units scooped into the hold, the rest paid at reference (`credits`). */
+  | { readonly type: 'SpoilsTaken'; readonly enemy: string; readonly resource: string; readonly units: number; readonly credits: number }
+  | { readonly type: 'LimbBroken'; readonly encounter: string; readonly limb: string; readonly broken: number; readonly of: number }
+  | { readonly type: 'NoduleScanned'; readonly encounter: string; readonly nodule: string; readonly scanned: number; readonly of: number }
+  | { readonly type: 'BeaconDown'; readonly encounter: string; readonly beacon: string; readonly down: number; readonly of: number }
+  /** A stranded thing handed over at its station. */
+  | { readonly type: 'Rescued'; readonly landmark: string; readonly station: string; readonly item: string }
+  | { readonly type: 'VaultArmed'; readonly vault: string }
+  | { readonly type: 'VaultConsolePowered'; readonly vault: string; readonly console: string; readonly lit: number; readonly of: number }
+  /** The wrong console: every console dark, every sentry rebooted, the ship struck. Try again at once. */
+  | { readonly type: 'VaultSurge'; readonly vault: string; readonly console: string; readonly surges: number }
+  | { readonly type: 'VaultOpened'; readonly vault: string }
+  | { readonly type: 'VaultStood'; readonly vault: string }
+  /** A vault's sentry knocked out for good (EMP or destroyed). */
+  | { readonly type: 'SentryDown'; readonly vault: string; readonly slot: number; readonly down: number; readonly of: number; readonly how: 'emp' | 'destroyed' }
+  /** A console's place in the sequence read by a deep scan. */
+  | { readonly type: 'GlyphRevealed'; readonly vault: string; readonly console: string; readonly place: number };
 
 export type ScenarioKind = 'convoy' | 'defence' | 'run';
 
 /** Fresh systems: cool, every subsystem working, nothing in flight. */
-export const QUIET_SYSTEMS: ShipSystemsState = Object.freeze({ heat: 0, overheatedTick: null, heatedTick: 0, subsystems: Object.freeze({ engines: 0, weapons: 0, shields: 0 }), hullLoss: 0, nextSubsystem: 0, adaptive: Object.freeze({ type: null, permille: 0 }), phase: Object.freeze({ untilTick: 0, readyTick: 0 }), missiles: Object.freeze([]) as readonly MissileState[], nextMissile: 1 });
+export const QUIET_SYSTEMS: ShipSystemsState = Object.freeze({ heat: 0, overheatedTick: null, heatedTick: 0, subsystems: Object.freeze({ engines: 0, weapons: 0, shields: 0 }), hullLoss: 0, nextSubsystem: 0, adaptive: Object.freeze({ type: null, permille: 0 }), phase: Object.freeze({ untilTick: 0, readyTick: 0 }), missiles: Object.freeze([]) as readonly MissileState[], nextMissile: 1, spores: Object.freeze({ untilTick: 0, sensorsUntilTick: 0, milliPerTick: 0 }) });
 export type ScenarioOutcome = 'arrived' | 'lost' | 'held' | 'fell' | 'escaped' | 'caught';
 
 export function cargoUsed(cargo: Readonly<Record<string, number>>): number {
@@ -770,3 +842,6 @@ export const ENEMY_SYSTEMS = Object.freeze({ subsystems: Object.freeze({ engines
 
 /** No shipyard work yet: no jobs, no vouchers, nothing built. */
 export const NO_INDUSTRY: IndustryState = Object.freeze({ nextJob: 1, vouchers: Object.freeze([]) as readonly VoucherState[], vouchersSeen: Object.freeze([]) as readonly string[], built: 0, restored: 0 });
+
+/** No nests touched, no vaults armed. */
+export const NO_FAUNA: FaunaState = Object.freeze({ nests: Object.freeze({}) });

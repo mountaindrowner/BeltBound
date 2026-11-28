@@ -121,7 +121,7 @@ describe('scanner saves', () => {
     if (!decoded.ok) throw new Error(`${decoded.code}: ${decoded.detail}`);
     const s = decoded.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(s.scanner).toEqual({ readyTick: 0, deep: null, knownRocks: [] });
+    expect(s.scanner).toEqual({ readyTick: 0, deep: null, knownRocks: [], organisms: [] });
     expect(s.reputation).toEqual({ 'faction.belt-union': 31, 'faction.red-wake': -12 });
     expect(s.contracts.accepted.map((c) => c.terms.kind)).toEqual(['bounty', 'deliver']);
     expect(s.contracts.boards['station.anchor.dock-nine']!.offers).toHaveLength(5);

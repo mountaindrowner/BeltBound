@@ -1,0 +1,79 @@
+{
+  "id": "station.meridian.beacon",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "Meridian beacon (candidate, procedural): broken concentric rings of pale alloy around a singing seam of light.",
+  "forward": "north",
+  "species": "meridian",
+  "size": [
+    32,
+    32
+  ],
+  "pivot": [
+    16,
+    16
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "P": {
+      "ramp": "meridian-pale",
+      "tone": 3,
+      "shade": "auto"
+    },
+    "p": {
+      "ramp": "meridian-pale",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "s": {
+      "ramp": "meridian-seam",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "L": {
+      "ramp": "meridian-seam",
+      "tone": 2,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................................",
+    "................................",
+    "................................",
+    "............pppppppp............",
+    "..........pppppppppppp..........",
+    "........ppppp......ppppp........",
+    "........ppp..ssssss..ppp........",
+    "...........ss......ss...........",
+    ".....pp..ss.PPP..PPP.ss..pp.....",
+    ".....pp.ss.PPPP..PPPP.ss.pp.....",
+    "....ppp.s.PPPPP..PPPPP.s.ppp....",
+    "....pp.s.PPPP......PPPP.s.pp....",
+    "...ppp.sPPPP........PPPPs.ppp...",
+    "...pp.s.PPP..........PPP.s.pp...",
+    "...pp.s.PPP...LLLL...PPP.s.pp...",
+    "...pp.s.......LLLL.......s.pp...",
+    "...pp.s.......LLLL.......s.pp...",
+    "...pp.s.PPP...LLLL...PPP.s.pp...",
+    "...pp.s.PPP..........PPP.s.pp...",
+    "...ppp.sPPPP........PPPPs.ppp...",
+    "....pp.s.PPPP......PPPP.s.pp....",
+    "....ppp.s.PPPPP..PPPPP.s.ppp....",
+    ".....pp.ss.PPPP..PPPP.ss.pp.....",
+    ".....pp..ss.PPP..PPP.ss..pp.....",
+    "...........ss......ss...........",
+    "........ppp..ssssss..ppp........",
+    "........ppppp......ppppp........",
+    "..........pppppppppppp..........",
+    "............pppppppp............",
+    "................................",
+    "................................",
+    "................................"
+  ],
+  "anchors": []
+}

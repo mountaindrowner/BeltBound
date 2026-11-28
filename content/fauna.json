@@ -1,0 +1,116 @@
+{
+  "note": "Chapter 6 (M4-17b): the Farwatch specimen catalogue (masterplan §12 explorer goal: six creature variants; five are built, see DECISIONS) and the nests Nacre's wild creatures live at. Nests in Nacre are dormant until its sectors exist (src/content/wilds.ts); their places are first guesses for the Nacre sectors and may move with them.",
+  "catalogue": [
+    {
+      "id": "codex.shardling",
+      "enemy": "enemy.fauna.shardling",
+      "name": "Shardling",
+      "sentient": false,
+      "summary": "A schooling glass swimmer of the Nacre reefs. An animal, not a person: no language, no culture, no claim on anyone.",
+      "heat": "Blind, but feels heat: a hull running above 40 draws the school from 650 units.",
+      "defences": "None but numbers: glass bodies turn lasers, shatter under kinetic fire.",
+      "habitat": "Reef shoals, near warm vents"
+    },
+    {
+      "id": "codex.spore-ray",
+      "enemy": "enemy.fauna.spore-ray",
+      "name": "Spore ray",
+      "sentient": false,
+      "summary": "A broad glider that guards its spawning reef. Territorial, never hunting: leave its reef and it goes home.",
+      "heat": "Ignores heat; defends the reef itself within about 650 units.",
+      "defences": "Spore bursts that cling, burn for six seconds and foul a scanner. Point defence can shoot them down.",
+      "habitat": "Spawning reefs"
+    },
+    {
+      "id": "codex.armored-crawler",
+      "enemy": "enemy.fauna.armored-crawler",
+      "name": "Armoured crawler",
+      "sentient": false,
+      "summary": "A slow grazer under a domed chitin shell. Harmless unless shot; Farwatch asks pilots not to cull them for chitin.",
+      "heat": "Indifferent to heat.",
+      "defences": "Its shell faces the threat and turns lasers; kinetic fire cracks it, and it turns slowly enough to be flanked.",
+      "habitat": "Reef floors"
+    },
+    {
+      "id": "codex.glassmother",
+      "enemy": "enemy.creature.glassmother",
+      "name": "Glassmother",
+      "sentient": false,
+      "summary": "The reef's oldest creature, a living chandelier of glass limbs. Not a person, but not a monster either: something is hurting it.",
+      "heat": "Answers resonance, not heat: the Meridian beacons around its nest keep it in a frenzy.",
+      "defences": "Armoured limbs shield its core; three resonant nodules ring when read.",
+      "habitat": "The Nursery's heart"
+    },
+    {
+      "id": "codex.comet-maw",
+      "enemy": "enemy.creature.comet-maw",
+      "name": "Comet Maw",
+      "sentient": false,
+      "summary": "A filter-feeder the size of a station that swims the Pale comet's tail. An animal following food.",
+      "heat": "Goes for warm engines; wants volatile ice more than it wants you.",
+      "defences": "Ice plates that regrow in the comet's bands; cracked best by kinetic fire.",
+      "habitat": "Pale, in the comet's tail"
+    }
+  ],
+  "nests": [
+    {
+      "id": "nest.nacre.farwatch-shoal",
+      "name": "Shardling shoal",
+      "system": "system.nacre",
+      "sector": "sector.nacre.farwatch",
+      "x": 900,
+      "y": 500,
+      "radius": 220,
+      "wake": 900,
+      "creatures": [
+        {
+          "enemy": "enemy.fauna.shardling",
+          "count": 4
+        }
+      ],
+      "regrowSeconds": 90
+    },
+    {
+      "id": "nest.nacre.farwatch-reef",
+      "name": "Spawning reef",
+      "system": "system.nacre",
+      "sector": "sector.nacre.farwatch",
+      "x": -1000,
+      "y": 700,
+      "radius": 260,
+      "wake": 1000,
+      "creatures": [
+        {
+          "enemy": "enemy.fauna.spore-ray",
+          "count": 2
+        },
+        {
+          "enemy": "enemy.fauna.armored-crawler",
+          "count": 2
+        }
+      ],
+      "regrowSeconds": 150
+    },
+    {
+      "id": "nest.nacre.nursery-grazing",
+      "name": "Grazing floor",
+      "system": "system.nacre",
+      "sector": "sector.nacre.nursery",
+      "x": -1100,
+      "y": -600,
+      "radius": 280,
+      "wake": 1000,
+      "creatures": [
+        {
+          "enemy": "enemy.fauna.armored-crawler",
+          "count": 3
+        },
+        {
+          "enemy": "enemy.fauna.shardling",
+          "count": 3
+        }
+      ],
+      "regrowSeconds": 120
+    }
+  ]
+}

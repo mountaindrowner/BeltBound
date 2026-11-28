@@ -25,6 +25,9 @@ import { bandSlowPermille, stepBands } from './bands.ts';
 import { noteExpeditionEvents, stepExpeditions } from './expeditions.ts';
 import { stepYards } from './shipyard.ts';
 import { presentLandmarks, visibleContacts } from './world.ts';
+import { stepNests } from './fauna.ts';
+import { stepPacify } from './parts.ts';
+import { sealedDoors, stepVaults } from './vaults.ts';
 
 /** One unit of ore is extracted each time the accumulator reaches this. */
 const UNIT_THRESHOLD = 1000 * SIM_HZ;
@@ -57,6 +60,8 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
       ...visibleContacts(sector, next).map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
       ...sector.claimSites.map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
       ...presentLandmarks(sector, next).filter((l) => l.collisionRadius > 0).map((l) => ({ x: l.x, y: l.y, radius: l.collisionRadius })),
+      // A vault's seal is solid until it opens (src/domain/vaults.ts).
+      ...sealedDoors(content, next),
     ];
     next = { ...next, ship: resolveCollisions(moved, hull.collisionRadius, { halfWidth: sector.halfWidth, halfHeight: sector.halfHeight, asteroids: obstacles }) };
 
@@ -119,6 +124,9 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
   next = stepBands(content, state, next, events);
   // The one enemy in the sector before combat is the one any kill or capture this tick happened to.
   const engaged = next.encounter.enemy;
+  // Wild creatures come out at their nests and vault sentries at their slots before the fight is judged (M4-17b).
+  next = stepNests(content, next, events);
+  next = stepVaults(content, next, events);
   next = stepCombat(content, next, events);
   next = stepBoarding(content, next, events);
   // Expeditions after combat: this tick's covered fire, overheat and losses are in (src/domain/expeditions.ts).
@@ -127,6 +135,8 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
   next = stepScenarios(content, next, events);
   next = stepContracts(content, next, events, engaged === null ? null : (content.enemies.get(engaged.def)?.faction ?? null));
   next = stepScanner(content, next, events);
+  // A creature whose nodules are read and whose beacons are down calms (src/domain/parts.ts).
+  next = stepPacify(content, next, events);
   next = stepFleet(content, next, events);
 
   // Every colony works whether the ship is near, far or docked, in claim order.

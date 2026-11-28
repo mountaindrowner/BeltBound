@@ -1,0 +1,87 @@
+{
+  "id": "creature.shardling",
+  "assetVersion": 1,
+  "kind": "creature",
+  "approval": "candidate",
+  "description": "Shardling (candidate, procedural): a hand-sized glass dart with swept fins and a warm heat-sense pit at the nose. Stand-in until the PixelLab batch.",
+  "forward": "north",
+  "species": "creature",
+  "size": [
+    40,
+    40
+  ],
+  "pivot": [
+    20,
+    20
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "I": {
+      "ramp": "ice-rock",
+      "tone": 3,
+      "shade": "auto"
+    },
+    "i": {
+      "ramp": "ice-rock",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "f": {
+      "ramp": "coolant-teal",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "industrial-ochre",
+      "tone": 4,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "...................Ii...................",
+    "..................IIii..................",
+    ".................IIIiii.................",
+    "................IIIIiiii................",
+    "................IIIHHiii................",
+    "................IIHHHHii................",
+    "...............IIIHHHHiii...............",
+    "...............IIIIHHiiii...............",
+    "...............IIIIIiiiii...............",
+    "...............IIIIIiiiii...............",
+    "...............IIIIIiiiii...............",
+    "...............IIIIIiiiii...............",
+    "...............IIIIIiiiii...............",
+    "...............IIIIIiiiii...............",
+    ".............ffIIIIIiiiiiff.............",
+    "............fffIIIIIiiiiifff............",
+    "...........ffffIIIIIiiiiiffff...........",
+    "..........fffffIIIIIiiiiifffff..........",
+    ".........ffffffIIIIIiiiiiffffff.........",
+    "........fffffffIIIIIiiiiifffffff........",
+    ".......ffffffffIIIIIiiiiiffffffff.......",
+    "......fffffffffIIIIIiiiiifffffffff......",
+    ".....ffffffffffIIIIIiiiiiffffffffff.....",
+    ".....ffffffffffIIIIIiiiiiffffffffff.....",
+    "....ffffffffffffIIIIiiiiffffffffffff....",
+    "...fffffffffffffIIIIiiiifffffffffffff...",
+    "..ffffffffffffffIIIIiiiiffffffffffffff..",
+    ".................IIIiii.................",
+    "..................IIii..................",
+    "...................Ii...................",
+    "..................ffff..................",
+    ".................ffffff.................",
+    "................ffffffff................",
+    "........................................"
+  ],
+  "anchors": []
+}

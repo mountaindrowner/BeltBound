@@ -4,7 +4,7 @@ import { notePrices, restrictedBlocker, tradeBuyQuote, tradeSellQuote } from './
 import { ABANDON_REPUTATION, completionBlocker, dockedBoardStation, markBoardLeft, MAX_ACCEPTED, refreshBoardOnDock, turnOver } from './contracts.ts';
 import { assignBlocker, captainFee, hasCaptain } from './fleet.ts';
 import { clauseBonusPermille, knownPhrases, learnPhrase } from './language.ts';
-import { deepScanBlocker, PULSE_COOLDOWN_TICKS, pulseReadyIn, pulseSignals } from './scanner.ts';
+import { deepScanBlocker, deepScanRange, PULSE_COOLDOWN_TICKS, pulseReadyIn, pulseSignals } from './scanner.ts';
 import { changeReputation, contractRefusal, priceAt, restitutionCost } from './reputation.ts';
 import { addUnits, buildBlocker, buildingCost, claimBlocker, colonyAt, storageCapacity, storageUsed, withColony } from './colony.ts';
 import { routeBlocker } from './trade-dock.ts';
@@ -21,6 +21,10 @@ import { advanceTutorial, firstReplayStep, isLearned, lastTutorialStep, replayBl
 import { dismissBlocker, dismissEscort, hireBlocker, hireEscort, launchBlocker, launchExpedition, noteExpeditionEvents } from './expeditions.ts';
 import { buildQuote, cancelJob, inYard, queueJob, restoreQuote } from './shipyard.ts';
 import { lureBlocker, lureOf } from './lure.ts';
+import { sensorsFouled } from './fauna.ts';
+import { noduleAt } from './parts.ts';
+import { consoleAt, powerBlocker, routePower } from './vaults.ts';
+import { handOverRescues } from './rescue.ts';
 
 export type Command =
   | { readonly id: string; readonly type: 'SelectTarget'; readonly target: string | null }
@@ -92,7 +96,9 @@ export type Command =
   /** Queue the restoration of a damaged parked ship at a shipyard of the colony in reach. */
   | { readonly id: string; readonly type: 'QueueRestore'; readonly building: string; readonly ship: string }
   /** Cancel a shipyard job: its materials, fee and voucher come back. */
-  | { readonly id: string; readonly type: 'CancelYardJob'; readonly building: string; readonly job: string };
+  | { readonly id: string; readonly type: 'CancelYardJob'; readonly building: string; readonly job: string }
+  /** Route a vault's power to one of its consoles (masterplan 6.3): the next in its sequence lights; any other surges (src/domain/vaults.ts). */
+  | { readonly id: string; readonly type: 'RouteVaultPower'; readonly vault: string; readonly console: string };
 
 export interface Outcome {
   readonly state: GameState;
@@ -186,7 +192,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
   switch (command.type) {
     case 'SelectTarget': {
       if (command.target !== null) {
-        const exists = state.asteroids.some((a) => a.id === command.target && a.remaining > 0) || sector.stations.some((s) => s.id === command.target) || visibleContacts(sector, state).some((c) => c.id === command.target) || sector.claimSites.some((c) => c.id === command.target) || hostileById(state, command.target) !== null || (convoyOfAlly(state, command.target) !== null && content.scenarios.convoys.get(convoyOfAlly(state, command.target)!.convoy.id)!.sector === state.sectorId) || sector.gates.some((g) => g.id === command.target) || presentLandmarks(sector, state).some((l) => l.id === command.target);
+        const exists = state.asteroids.some((a) => a.id === command.target && a.remaining > 0) || sector.stations.some((s) => s.id === command.target) || visibleContacts(sector, state).some((c) => c.id === command.target) || sector.claimSites.some((c) => c.id === command.target) || hostileById(state, command.target) !== null || (convoyOfAlly(state, command.target) !== null && content.scenarios.convoys.get(convoyOfAlly(state, command.target)!.convoy.id)!.sector === state.sectorId) || sector.gates.some((g) => g.id === command.target) || presentLandmarks(sector, state).some((l) => l.id === command.target) || noduleAt(content, state, command.target) !== null || consoleAt(content, state, command.target) !== null;
         if (!exists) return fail('unknown-target', `nothing to select: ${String(command.target)}`);
       }
       if (command.target === state.target) return done(state);
@@ -234,7 +240,9 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         ship: { ...state.ship, vx: 0, vy: 0, throttle: 0 },
       };
       // Docking shows the board and the market: both are remembered (masterplan 3.1: learn spreads).
-      return done(notePrices(setFlag(refreshBoardOnDock(content, next, station), 'did.dock'), station.id), ...events);
+      // Quest cargo due here is handed over (src/domain/rescue.ts: a rescued probe).
+      const delivered = handOverRescues(content, next, station.id, events);
+      return done(notePrices(setFlag(refreshBoardOnDock(content, delivered, station), 'did.dock'), station.id), ...events);
     }
 
     case 'Undock': {
@@ -535,6 +543,14 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       return done(next, ...events);
     }
 
+    case 'RouteVaultPower': {
+      if (typeof command.vault !== 'string' || typeof command.console !== 'string') return fail('bad-command', 'which console?');
+      const blocked = powerBlocker(content, state, command.vault, command.console);
+      if (blocked !== null) return fail('cannot-route', blocked);
+      const events: GameEvent[] = [];
+      return done(routePower(content, state, command.vault, command.console, events), ...events);
+    }
+
     case 'CancelYardJob': {
       if (state.colonies.length === 0) return fail('no-colony', 'claim a rock first');
       const reach = colonyInReach(content, state);
@@ -734,6 +750,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
 
     case 'ScanPulse': {
       if (state.dockedAt !== null) return fail('docked', 'undock to scan');
+      if (sensorsFouled(state)) return fail('fouled', `sensors fouled by spores: ${Math.ceil((state.systems.spores.sensorsUntilTick - state.tick) / 30)} s`);
       const wait = pulseReadyIn(state);
       if (wait > 0) return fail('cooling-down', `scanner recharging: ${Math.ceil(wait / 30)} s`);
       const signals = pulseSignals(content, state);
@@ -751,7 +768,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
 
     case 'StartDeepScan': {
       const blocker = deepScanBlocker(content, state, state.target);
-      if (blocker !== null) return fail(blocker, { docked: 'undock to scan', 'no-target': 'select a wreck, ruin or rock to scan', 'nothing-to-learn': 'already scanned', 'out-of-range': 'too far: get within 1,500' }[blocker]);
+      if (blocker !== null) return fail(blocker, { docked: 'undock to scan', 'no-target': 'select a wreck, ruin, rock, creature or console to scan', 'nothing-to-learn': 'already scanned', 'out-of-range': `too far: get within ${deepScanRange(content, state, state.target ?? '').toLocaleString('en-US')}`, fouled: `sensors fouled by spores: ${Math.ceil((state.systems.spores.sensorsUntilTick - state.tick) / 30)} s` }[blocker]);
       return done({ ...state, scanner: { ...state.scanner, deep: { target: state.target!, ticks: 0 } } }, { type: 'DeepScanStarted', target: state.target! });
     }
 

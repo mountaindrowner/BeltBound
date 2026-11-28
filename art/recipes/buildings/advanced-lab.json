@@ -1,0 +1,79 @@
+{
+  "id": "building.union.advanced-lab",
+  "assetVersion": 1,
+  "kind": "building",
+  "approval": "candidate",
+  "description": "Union Works advanced lab (candidate, procedural): a glass culture dome on an ochre frame, a coolant vat and a violet bio-gel vat beside it.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "species": "human",
+  "size": [
+    22,
+    16
+  ],
+  "pivot": [
+    11,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "O": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "S": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "ice-rock",
+      "tone": 3,
+      "shade": "round"
+    },
+    "W": {
+      "ramp": "organic-green",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "T": {
+      "ramp": "coolant-teal",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "V": {
+      "ramp": "quor-violet",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "s": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "......................",
+    "......................",
+    "......................",
+    ".....GGGGGG...........",
+    "....GGGGGGGG..........",
+    "...GGGWWGGGGG..sss....",
+    "..GGGWWWWGGGGG.TTT....",
+    "..GGGWWWWGGGGG.TTTsss.",
+    "..GGGGWWGGGGGG.TTTVVV.",
+    "..GGGGGGGGGGGG.TTTVVV.",
+    "..GGGGGGGGGGGG.TTTVVV.",
+    "..GGGGGGGGGGGG.TTTVVV.",
+    ".OOOOOOOOOOOOOOOOOOOO.",
+    ".SSSSSSSSSSSSSSSSSSSS.",
+    ".SSSSSSSSSSSSSSSSSSSS.",
+    ".SSSSSSSSSSSSSSSSSSSS."
+  ],
+  "anchors": []
+}

@@ -679,6 +679,433 @@
         }
       },
       "kits": []
+    },
+    {
+      "id": "enemy.fauna.shardling",
+      "name": "Shardling",
+      "faction": "faction.farwatch",
+      "sprite": "creature.shardling",
+      "hull": 40,
+      "shield": 0,
+      "speed": 130,
+      "collisionRadius": 10,
+      "weapon": {
+        "dps": 5,
+        "range": 110,
+        "hullPermille": 1000,
+        "shieldPermille": 1000,
+        "disablePermille": 0,
+        "type": "kinetic"
+      },
+      "bounty": 0,
+      "captureHull": null,
+      "security": 0,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "description": "A hand-sized glass swimmer that schools in the reef. It cannot see; it feels heat. A hot hull draws the whole school.",
+      "creature": true,
+      "spoils": {
+        "resource.biomass": 1
+      },
+      "wildlife": {
+        "temper": "swarm",
+        "heat": {
+          "atHeat": 40,
+          "range": 650
+        },
+        "leash": 1100,
+        "calmSeconds": 6
+      },
+      "defence": {
+        "armourPermille": 0,
+        "shieldResist": {},
+        "hullResist": {
+          "energy": 300
+        }
+      }
+    },
+    {
+      "id": "enemy.fauna.spore-ray",
+      "name": "Spore ray",
+      "faction": "faction.farwatch",
+      "sprite": "creature.spore-ray",
+      "hull": 150,
+      "shield": 0,
+      "speed": 75,
+      "collisionRadius": 22,
+      "weapon": {
+        "dps": 6,
+        "range": 380,
+        "hullPermille": 1000,
+        "shieldPermille": 1000,
+        "disablePermille": 0,
+        "type": "energy",
+        "cadenceTicks": 75,
+        "missile": {
+          "speed": 170,
+          "lifeSeconds": 4
+        }
+      },
+      "bounty": 0,
+      "captureHull": null,
+      "security": 0,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "description": "A wide, slow glider that guards its spawning reef. It flings spore bursts that cling, burn and cloud a scanner.",
+      "creature": true,
+      "spoils": {
+        "resource.biomass": 3
+      },
+      "wildlife": {
+        "temper": "territorial",
+        "guard": 650,
+        "leash": 1100,
+        "calmSeconds": 8,
+        "spores": {
+          "dps": 3,
+          "seconds": 6,
+          "sensorSeconds": 8
+        }
+      },
+      "defence": {
+        "armourPermille": 0,
+        "shieldResist": {},
+        "hullResist": {}
+      }
+    },
+    {
+      "id": "enemy.fauna.armored-crawler",
+      "name": "Armoured crawler",
+      "faction": "faction.farwatch",
+      "sprite": "creature.armored-crawler",
+      "hull": 240,
+      "shield": 0,
+      "speed": 40,
+      "collisionRadius": 22,
+      "weapon": {
+        "dps": 9,
+        "range": 120,
+        "hullPermille": 1000,
+        "shieldPermille": 1000,
+        "disablePermille": 0,
+        "type": "kinetic"
+      },
+      "bounty": 0,
+      "captureHull": null,
+      "security": 0,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "description": "A slow grazer under a domed shell of chitin. Harmless unless you shoot it. Its shell turns lasers; it cannot turn quickly.",
+      "creature": true,
+      "spoils": {
+        "resource.chitin": 2
+      },
+      "wildlife": {
+        "temper": "docile",
+        "leash": 600,
+        "calmSeconds": 10,
+        "cullStanding": -1,
+        "shell": {
+          "strength": 90,
+          "downSeconds": 10,
+          "passPermille": 100,
+          "frontDegrees": 150,
+          "turnDegreesPerSecond": 50,
+          "typePermille": {
+            "kinetic": 1300,
+            "explosive": 1500,
+            "energy": 500,
+            "ion": 200
+          }
+        }
+      },
+      "defence": {
+        "armourPermille": 0,
+        "shieldResist": {},
+        "hullResist": {}
+      }
+    },
+    {
+      "id": "enemy.creature.glassmother-limb",
+      "name": "Glassmother limb",
+      "faction": "faction.farwatch",
+      "sprite": "creature.glassmother.limb",
+      "hull": 650,
+      "shield": 0,
+      "speed": 1,
+      "collisionRadius": 22,
+      "weapon": {
+        "dps": 1,
+        "range": 20,
+        "hullPermille": 1000,
+        "shieldPermille": 1000,
+        "disablePermille": 0,
+        "type": "kinetic"
+      },
+      "bounty": 0,
+      "captureHull": null,
+      "security": 0,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "description": "One of the Glassmother's armoured limbs: layered glass over living tissue. While it stands, the core is shielded.",
+      "creature": true,
+      "defence": {
+        "armourPermille": 100,
+        "shieldResist": {},
+        "hullResist": {
+          "energy": 250
+        }
+      }
+    },
+    {
+      "id": "enemy.meridian.beacon",
+      "name": "Meridian beacon",
+      "faction": "faction.meridian-legacy",
+      "sprite": "station.meridian.beacon",
+      "hull": 220,
+      "shield": 140,
+      "speed": 1,
+      "collisionRadius": 16,
+      "weapon": {
+        "dps": 1,
+        "range": 20,
+        "hullPermille": 1000,
+        "shieldPermille": 1000,
+        "disablePermille": 0,
+        "type": "kinetic"
+      },
+      "bounty": 0,
+      "captureHull": null,
+      "security": 0,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "description": "A pale ring of Meridian alloy still singing an old signal. The signal sets the reef's creatures on edge. Its core does not survive an EMP.",
+      "construct": true,
+      "defence": {
+        "armourPermille": 300,
+        "shieldResist": {
+          "energy": 300
+        },
+        "hullResist": {}
+      }
+    },
+    {
+      "id": "enemy.meridian.sentry",
+      "name": "Meridian sentry",
+      "faction": "faction.meridian-legacy",
+      "sprite": "station.meridian.sentry",
+      "hull": 260,
+      "shield": 180,
+      "speed": 1,
+      "collisionRadius": 18,
+      "weapon": {
+        "dps": 12,
+        "range": 340,
+        "hullPermille": 1000,
+        "shieldPermille": 1000,
+        "disablePermille": 0,
+        "type": "energy"
+      },
+      "bounty": 0,
+      "captureHull": null,
+      "security": 0,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "description": "Interlocked rings around a seam of light, turning to track you. It holds its post. An EMP puts its core out for good.",
+      "construct": true,
+      "defence": {
+        "armourPermille": 200,
+        "shieldResist": {
+          "energy": 300
+        },
+        "hullResist": {}
+      }
+    },
+    {
+      "id": "enemy.creature.glassmother",
+      "name": "Glassmother",
+      "faction": "faction.farwatch",
+      "sprite": "creature.glassmother",
+      "hull": 7200,
+      "shield": 0,
+      "speed": 40,
+      "collisionRadius": 76,
+      "weapon": {
+        "dps": 10,
+        "range": 300,
+        "hullPermille": 1000,
+        "shieldPermille": 1000,
+        "disablePermille": 0,
+        "type": "kinetic"
+      },
+      "bounty": 0,
+      "captureHull": null,
+      "security": 0,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "description": "The reef's oldest creature: a living chandelier of glass limbs around a soft, singing core. Something in the old Meridian beacons around its nest is driving it mad.",
+      "creature": true,
+      "spoils": {
+        "resource.chitin": 20
+      },
+      "parts": {
+        "enemy": "enemy.creature.glassmother-limb",
+        "corePassPermille": 100,
+        "limbs": [
+          {
+            "id": "fore-left",
+            "name": "Fore-left limb",
+            "x": -58,
+            "y": -40
+          },
+          {
+            "id": "fore-right",
+            "name": "Fore-right limb",
+            "x": 58,
+            "y": -40
+          },
+          {
+            "id": "aft-left",
+            "name": "Aft-left limb",
+            "x": -52,
+            "y": 46
+          },
+          {
+            "id": "aft-right",
+            "name": "Aft-right limb",
+            "x": 52,
+            "y": 46
+          }
+        ]
+      },
+      "pacify": {
+        "nodules": [
+          {
+            "id": "crown",
+            "name": "Crown nodule",
+            "x": 0,
+            "y": -62
+          },
+          {
+            "id": "heart",
+            "name": "Heart nodule",
+            "x": 0,
+            "y": 6
+          },
+          {
+            "id": "tail",
+            "name": "Tail nodule",
+            "x": 0,
+            "y": 64
+          }
+        ],
+        "beacon": "enemy.meridian.beacon",
+        "beacons": [
+          {
+            "id": "west",
+            "name": "West beacon",
+            "x": -560,
+            "y": -260
+          },
+          {
+            "id": "east",
+            "name": "East beacon",
+            "x": 560,
+            "y": -260
+          },
+          {
+            "id": "south",
+            "name": "South beacon",
+            "x": 0,
+            "y": 600
+          }
+        ],
+        "agitationPermille": 150,
+        "reward": {
+          "resource.research-sample": 10
+        },
+        "text": "Calm it: read its three resonant nodules and silence the Meridian beacons driving it"
+      },
+      "boss": {
+        "title": "Mother of the Nursery",
+        "phases": [
+          {
+            "id": "chorus",
+            "name": "Chorus",
+            "belowPermille": 1000,
+            "weapon": {
+              "dps": 10,
+              "range": 300,
+              "hullPermille": 1000,
+              "shieldPermille": 1000,
+              "disablePermille": 0,
+              "type": "kinetic"
+            },
+            "speedPercent": 100,
+            "rhythm": {
+              "charge": 45,
+              "fire": 45,
+              "reposition": 36
+            },
+            "telegraph": "CHIME RISING: glass shards next; open the range",
+            "regroupSeconds": 0
+          },
+          {
+            "id": "lunge",
+            "name": "Lunge",
+            "belowPermille": 650,
+            "weapon": {
+              "dps": 6,
+              "range": 240,
+              "hullPermille": 1000,
+              "shieldPermille": 1000,
+              "disablePermille": 0,
+              "type": "kinetic"
+            },
+            "speedPercent": 105,
+            "rhythm": {
+              "charge": 60,
+              "fire": 30,
+              "reposition": 45
+            },
+            "telegraph": "GLASS RINGING: it lunges; get off its line",
+            "regroupSeconds": 4,
+            "ram": {
+              "speedPercent": 320,
+              "damage": 45
+            }
+          },
+          {
+            "id": "shatter",
+            "name": "Shatter",
+            "belowPermille": 300,
+            "weapon": {
+              "dps": 22,
+              "range": 200,
+              "hullPermille": 1100,
+              "shieldPermille": 900,
+              "disablePermille": 0,
+              "type": "explosive"
+            },
+            "speedPercent": 110,
+            "rhythm": {
+              "charge": 60,
+              "fire": 24,
+              "reposition": 40
+            },
+            "telegraph": "RESONANCE PEAK: get beyond 200 now",
+            "regroupSeconds": 4
+          }
+        ]
+      },
+      "defence": {
+        "armourPermille": 150,
+        "shieldResist": {},
+        "hullResist": {
+          "energy": 250,
+          "ion": 300
+        }
+      }
     }
   ]
 }

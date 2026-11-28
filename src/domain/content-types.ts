@@ -361,6 +361,136 @@ export interface EnemyDef {
    * scent off and the encounter ends `decoyed`. Null = it cannot be decoyed.
    */
   readonly lure: { readonly resource: string; readonly units: number; readonly range: number; readonly text: string } | null;
+  /**
+   * An ancient machine, not a crewed ship (masterplan §9 "Rogue Meridian"; the Silent Vault's sentries, the
+   * Glassmother's beacons): no crew to board or bargain with, no standing (nobody's ship), `captureHull` unused.
+   * Meridian cores do not reboot: once its disable meter fills (ion fire, "EMP exposure") a construct in a vault
+   * or an arena is down for good.
+   */
+  readonly construct: boolean;
+  /**
+   * What it leaves on a kill (chitin, biomass: masterplan "biomass/chitin mostly salvage"): scooped into the hold as
+   * far as there is room, the rest paid at its reference price, so a full hold never loses the value. Empty = nothing.
+   */
+  readonly spoils: Readonly<Record<string, number>>;
+  /** Wild behaviour (src/domain/fauna.ts): Nacre fauna live at nests and are not raiders. Null = it fights like a ship. */
+  readonly wildlife: WildlifeDef | null;
+  /** Armoured limbs to break before its core (src/domain/parts.ts; the Glassmother). Null = one body. */
+  readonly parts: PartsDef | null;
+  /** A nonlethal way to end the fight (src/domain/parts.ts; masterplan 6.2 "scan resonant nodules and disable nearby Meridian beacons to pacify it"). */
+  readonly pacify: PacifyDef | null;
+}
+
+/**
+ * How a wild creature behaves (masterplan §9 "Nacre fauna: heat attraction, projectiles, protective shells";
+ * "creatures respond to emissions"). Every creature lives at a nest (content/fauna.json) and never pursues past its
+ * `leash` from it; it attacks only while something sets it off, and calms `calmSeconds` after the last hit:
+ * - `docile`: harmless until you shoot it;
+ * - `territorial`: defends its nest while you are within `guard` of the nest's centre;
+ * - `swarm`: drawn to a hot ship (`heat`: your heat at least `atHeat` of 100 within `range` of it).
+ */
+export interface WildlifeDef {
+  readonly temper: 'docile' | 'territorial' | 'swarm';
+  readonly heat: { readonly atHeat: number; readonly range: number } | null;
+  readonly guard: number;
+  readonly leash: number;
+  readonly calmSeconds: number;
+  /**
+   * A protective shell (the armoured crawler): hits on its front arc (`frontDegrees` wide, centred on its heading)
+   * crack the shell by each weapon's hull rating scaled by `typePermille` (kinetic and explosive crack it best) and
+   * only `passPermille` reaches the body; hits from outside the arc (you got round it: it turns only
+   * `turnDegreesPerSecond`) strike the body as usual. A cracked shell is open for `downSeconds`.
+   */
+  readonly shell: { readonly strength: number; readonly downSeconds: number; readonly passPermille: number; readonly frontDegrees: number; readonly turnDegreesPerSecond: number; readonly typePermille: TypeTable } | null;
+  /** Its missiles are spore bursts: a hit burns `dps` a second for `seconds` (shields first) and fouls the scanner for `sensorSeconds`. */
+  readonly spores: { readonly dps: number; readonly seconds: number; readonly sensorSeconds: number } | null;
+  /** Farwatch standing for killing one (0 or less: a grazer shot for its chitin; never like piracy). */
+  readonly cullStanding: number;
+}
+
+/** Armoured limbs (the Glassmother): wing parts carried at offsets from the body (facing north), each with its own hull. */
+export interface PartsDef {
+  /** The enemy definition each limb is fought as (its hull, defences, sprite). */
+  readonly enemy: string;
+  readonly limbs: readonly { readonly id: string; readonly name: string; readonly x: number; readonly y: number }[];
+  /** While any limb stands, this share of a hit on the core reaches it (the rest glances off). */
+  readonly corePassPermille: number;
+}
+
+/**
+ * The pacify route (masterplan 6.2): scan every resonant nodule on its body (deep scan, at offsets from its centre,
+ * facing north) and knock out every Meridian beacon in its arena (structures at offsets from the encounter post,
+ * fought as `beacon`). Each standing beacon makes it `agitationPermille` more dangerous (an environmental mechanic
+ * that helps the hunt too). Once all are done the encounter ends `pacified` and `reward` is recovered (hold first,
+ * the rest at reference price).
+ */
+export interface PacifyDef {
+  readonly nodules: readonly { readonly id: string; readonly name: string; readonly x: number; readonly y: number }[];
+  readonly beacon: string;
+  readonly beacons: readonly { readonly id: string; readonly name: string; readonly x: number; readonly y: number }[];
+  readonly agitationPermille: number;
+  readonly reward: Readonly<Record<string, number>>;
+  readonly text: string;
+}
+
+/** One Farwatch catalogue entry (masterplan §12 explorer goal "Farwatch specimen catalog of six creature variants"; "first scan of a new specimen unlocks its compendium entry"). */
+export interface CatalogueEntryDef {
+  readonly id: string;
+  /** The creature a focused scan catalogues. */
+  readonly enemy: string;
+  readonly name: string;
+  /** Masterplan v1.1 §10 "Nacre introduces sentient species vs non-sentient creatures distinction". */
+  readonly sentient: boolean;
+  readonly summary: string;
+  readonly heat: string;
+  readonly defences: string;
+  readonly habitat: string;
+}
+
+/** Where wild creatures live (content/fauna.json): they appear as you come within `wake` of it and regrow one at a time. */
+export interface NestDef {
+  readonly id: string;
+  readonly name: string;
+  readonly system: string;
+  readonly sector: string;
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  readonly wake: number;
+  readonly creatures: readonly { readonly enemy: string; readonly count: number }[];
+  /** Active seconds for one lost creature to come back. */
+  readonly regrowSeconds: number;
+}
+
+export interface FaunaDef {
+  readonly catalogue: ReadonlyMap<string, CatalogueEntryDef>;
+  readonly nests: ReadonlyMap<string, NestDef>;
+}
+
+/**
+ * An ancient vault navigated by ship (masterplan 6.3 "ship-based navigation (no walkable interior); route power among
+ * three consoles, use scanner to reveal sequence, survive or disable sentries"). Armed by an effect. Its consoles must
+ * be powered in `sequence` (fly within `reach` of one and route power to it); a deep scan of a console reveals its
+ * place in the sequence. The wrong console surges: every console goes dark, every sentry reboots and the ship takes
+ * `surgeDamage`; you can try again at once (never timed, never a lock). Sentries (constructs) hold their slots and fire
+ * while you are within `radius`; once knocked out they stay down until a surge. With every console lit the seal opens.
+ */
+export interface VaultDef {
+  readonly id: string;
+  readonly name: string;
+  readonly system: string;
+  readonly sector: string;
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  /** The seal: an obstacle until it opens. */
+  readonly door: { readonly name: string; readonly x: number; readonly y: number; readonly radius: number };
+  readonly consoles: readonly { readonly id: string; readonly name: string; readonly glyph: string; readonly x: number; readonly y: number }[];
+  readonly sequence: readonly string[];
+  readonly reach: number;
+  readonly sentries: readonly { readonly enemy: string; readonly x: number; readonly y: number }[];
+  readonly surgeDamage: number;
+  readonly description: string;
 }
 
 export interface EnemyDefenceDef {
@@ -538,6 +668,11 @@ export interface LandmarkDef {
    * `credits` is the tow fee (0 = free); the hull arrives at `station` at `conditionPermille` of its hull.
    */
   readonly recover: { readonly hull: string; readonly conditionPermille: number; readonly station: string; readonly credits: number } | null;
+  /**
+   * Something stranded to bring home (masterplan 6.1 "rescue stranded probe"): SALVAGE takes `item` aboard (one unit
+   * of quest cargo that no market lists, kept through a tow) and docking at `station` hands it over: `rescued.<id>`.
+   */
+  readonly rescue: { readonly item: string; readonly station: string } | null;
   /** A recording or log aboard that teaches a phrase when salvaged or deep scanned. */
   readonly teaches: Lesson | null;
 }
@@ -687,7 +822,11 @@ export type Effect =
    * matching voucher, which it spends) comes out of the hold, the yard's fee (`feePermille` of the assembly fee) out of
    * your credits, and the finished hull is parked at `station`. Dialogue only: the choice must require it (`contract`).
    */
-  | { readonly type: 'contractHull'; readonly plan: string; readonly station: string; readonly feePermille: number };
+  | { readonly type: 'contractHull'; readonly plan: string; readonly station: string; readonly feePermille: number }
+  /** Arm a vault (content/vaults.json: its consoles answer and its sentries wake), or stand it down. Opening it is the player's work. */
+  | { readonly type: 'vault'; readonly vault: string; readonly action: 'arm' | 'stop' }
+  /** A Farwatch catalogue entry recorded without a scan (shared data): sets `codex.<entry>`. */
+  | { readonly type: 'catalogue'; readonly entry: string };
 export type DialogueEffect = Effect;
 
 /** What a dialogue choice needs before it can be picked; the UI shows the reason instead of hiding the choice. */
@@ -702,7 +841,9 @@ export type ChoiceRequirement =
   /** Standing with a faction at least this high (a contact who will not deal with you while it is lower); `text` says why. */
   | { readonly type: 'standing'; readonly faction: string; readonly min: number; readonly text: string }
   /** The hold carries a plan's bill (after any matching voucher), the credits for the yard's fee, the plan's licence and a free berth (a contracted build). */
-  | { readonly type: 'contract'; readonly plan: string; readonly feePermille: number };
+  | { readonly type: 'contract'; readonly plan: string; readonly feePermille: number }
+  /** At least `count` Farwatch catalogue entries recorded (`text` says why it matters). */
+  | { readonly type: 'catalogue'; readonly count: number; readonly text: string };
 
 /** Ship-locker consumables (masterplan: repair kit). */
 export interface SupplyDef {
@@ -714,7 +855,7 @@ export interface SupplyDef {
 }
 
 /** How a scripted encounter ended. Each sets the flag `<outcome>.<encounter id>` (and `won.<id>` for the first three). */
-export type EncounterOutcome = 'destroyed' | 'captured' | 'surrendered' | 'stood-down' | 'decoyed';
+export type EncounterOutcome = 'destroyed' | 'captured' | 'surrendered' | 'stood-down' | 'decoyed' | 'pacified';
 
 /** Reusable objective nodes (masterplan §12.4). Counted objectives count from the moment their stage begins. */
 export type ObjectiveKind =
@@ -782,7 +923,26 @@ export type ObjectiveKind =
   /** An escort contract on an expedition: `hired` (escrow paid in) or `settled` (paid out on arrival after a delivery). Latched flags. */
   | { readonly kind: 'escort'; readonly expedition: string; readonly outcome: 'hired' | 'settled' }
   /** Hulls finished since the stage began: built from a plan or restored at your shipyard, or built under contract at an allied yard; of a hull or class (null = any). */
-  | { readonly kind: 'manufacture'; readonly hull: string | null; readonly hullClass: HullClass | null; readonly via: 'build' | 'restore' | 'contract' | null; readonly count: number };
+  | { readonly kind: 'manufacture'; readonly hull: string | null; readonly hullClass: HullClass | null; readonly via: 'build' | 'restore' | 'contract' | null; readonly count: number }
+  /**
+   * Organisms given a focused scan since the stage began (masterplan 6.1 "scan three organisms"): any creature, or one
+   * species (`enemy`); `distinct` counts species rather than individuals. Each creature counts once per visit.
+   */
+  | { readonly kind: 'scanOrganism'; readonly enemy: string | null; readonly count: number; readonly distinct: boolean }
+  /** Farwatch catalogue entries recorded (live, from `codex.<entry>` flags): any of them, or among `entries`. */
+  | { readonly kind: 'catalogue'; readonly count: number; readonly entries: readonly string[] }
+  /** A stranded thing salvaged and handed over at its station (`rescued.<landmark>`). */
+  | { readonly kind: 'rescue'; readonly landmark: string }
+  /** A boss's armoured limbs broken (live; broken limbs stay broken through a retreat). */
+  | { readonly kind: 'limbs'; readonly encounter: string; readonly count: number }
+  /** A boss's resonant nodules scanned (the pacify route; live). */
+  | { readonly kind: 'nodules'; readonly encounter: string; readonly count: number }
+  /** Meridian beacons in a boss's arena knocked out (the pacify route; live). */
+  | { readonly kind: 'beacons'; readonly encounter: string; readonly count: number }
+  /** A vault: `consoles` powered in sequence at once (latched), or, with `consoles` null, its seal opened. */
+  | { readonly kind: 'vault'; readonly vault: string; readonly consoles: number | null }
+  /** A vault's sentries knocked out (EMP or destroyed) at once (latched). */
+  | { readonly kind: 'sentries'; readonly vault: string; readonly count: number };
 
 export type ObjectiveDef = ObjectiveKind & {
   readonly id: string;
@@ -1197,4 +1357,8 @@ export interface Content {
   readonly expeditions: ReadonlyMap<string, ExpeditionDef>;
   /** Hull build plans and restoration (content/shipyard.json). */
   readonly shipyard: ShipyardDef;
+  /** The Farwatch catalogue and the nests wild creatures live at (content/fauna.json). Dormant nests (a system not built yet) are left out. */
+  readonly fauna: FaunaDef;
+  /** Ancient vaults navigated by ship (content/vaults.json). Dormant ones are left out. */
+  readonly vaults: ReadonlyMap<string, VaultDef>;
 }
