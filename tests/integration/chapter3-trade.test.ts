@@ -211,7 +211,7 @@ describe('trade objectives', () => {
     expect(status(s, 'profit').have).toBe(0);
     s = dockAt(c, s, FOUNDRY);
     // The journal counts profit while it runs.
-    expect(selectJournal(c, s).active.find((m) => m.id === 'mission.test.trade')!.objectives.find((o) => o.id === 'profit')!.text).toBe('Make 150 Cr on plates (0/150)');
+    expect(selectJournal(c, s).active.find((m) => m.id === 'mission.test.trade')!.objectives.find((o) => o.id === 'profit')!.text).toBe('Make 150 Cr on plates (0/150 Cr)');
     const sold = applyCommand(c, s, cmd({ type: 'Sell', resource: PLATES, units: 18, quoteVersion: s.markets[FOUNDRY]!.version }));
     if (!sold.ok) throw new Error(sold.detail);
     const credits = (sold.value.events.find((e) => e.type === 'Sold') as Extract<GameEvent, { type: 'Sold' }>).credits;

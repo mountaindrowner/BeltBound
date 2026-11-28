@@ -321,7 +321,7 @@ async function boot(): Promise<void> {
     panels.openMap('system');
   });
 
-  const reasons: Record<string, string> = { 'cargo-full': 'Cargo full: sell at Dock Nine', 'out-of-range': 'Out of range — mining stopped', depleted: 'Rock mined out', 'no-tool': 'No mining tool fitted' };
+  const reasons: Record<string, string> = { 'cargo-full': 'Cargo full: sell at a station', 'out-of-range': 'Out of range — mining stopped', depleted: 'Rock mined out', 'no-tool': 'No mining tool fitted' };
   game.subscribe((events, state) => audio.onEvents(events, state));
   game.onRejected(() => audio.onRejected());
   game.subscribe((events) => {
