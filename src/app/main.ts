@@ -75,7 +75,7 @@ function saveSoundSettings(s: SoundSettings): void {
 }
 const AUTOSAVE_TICKS = 30 * 30;
 /** Transactions that must be durable before anything else happens (masterplan §05.4). */
-const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'LaneJumped', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'ShipCaptured', 'ShipSold', 'ContractAccepted', 'ContractDeclined', 'ContractCompleted', 'ContractAbandoned', 'AmendsMade', 'ScanPulsed', 'DeepScanned', 'CaptainHired', 'JobAssigned', 'PhraseLearned', 'PhrasebookBought', 'JobRecalled', 'FleetJobEnded', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed', 'MissionCompleted', 'MissionStageCompleted', 'MissionPinned', 'SupplyUsed', 'HullGiven', 'DroneGiven']);
+const SAVE_ON: ReadonlySet<GameEvent['type']> = new Set(['SectorChanged', 'LaneJumped', 'Salvaged', 'Discovered', 'HullBought', 'ShipSwitched', 'ShipCaptured', 'ShipSold', 'ContractAccepted', 'ContractDeclined', 'ContractCompleted', 'ContractAbandoned', 'AmendsMade', 'ScanPulsed', 'DeepScanned', 'CaptainHired', 'JobAssigned', 'PhraseLearned', 'PhrasebookBought', 'JobRecalled', 'FleetJobEnded', 'EnemyDestroyed', 'ShipDisabled', 'Repaired', 'Claimed', 'Built', 'RecipeSet', 'Transferred', 'DroneBought', 'DroneAssigned', 'Docked', 'Undocked', 'Sold', 'Bought', 'ModuleBought', 'ModuleInstalled', 'ModuleRemoved', 'ChoiceResolved', 'DialogueClosed', 'MissionCompleted', 'MissionStageCompleted', 'MissionPinned', 'SupplyUsed', 'HullGiven', 'DroneGiven', 'HullGranted', 'CreditsPaid', 'EnemySurrendered', 'WreckRecovered', 'EncounterArmed', 'EncounterResolved', 'EncounterWithdrew', 'BossPhaseChanged']);
 
 function loadMirrorSetting(): boolean {
   try {
@@ -194,9 +194,9 @@ async function boot(): Promise<void> {
 
   const stationName = (id: string): string => [...content.sectors.values()].flatMap((x) => x.stations).find((x) => x.id === id)?.name ?? 'the station';
   const input = new DomInput(el('surface'), el('btn-brake'), mirrored);
-  const doAction = (secondary = false): void => {
+  const doAction = (which: 'main' | 'second' | 'third' = 'main'): void => {
     const target = selectTarget(content, game.state);
-    const action = secondary ? target?.secondary : target?.action;
+    const action = which === 'second' ? target?.secondary : which === 'third' ? target?.tertiary : target?.action;
     if (!target || !action || action.kind === 'none') return;
     const result =
       action.kind === 'mine' ? game.dispatch({ type: 'StartMining' })
@@ -211,6 +211,8 @@ async function boot(): Promise<void> {
       : action.kind === 'board' ? game.dispatch({ type: 'StartBoarding' })
       : action.kind === 'abort-board' ? game.dispatch({ type: 'CancelBoarding' })
       : action.kind === 'deep-scan' ? game.dispatch({ type: 'StartDeepScan' })
+      : action.kind === 'surrender' ? game.dispatch({ type: 'OfferSurrender', enemy: target.id })
+      : action.kind === 'recover' ? game.dispatch({ type: 'RecoverWreck', landmark: target.id })
       : null;
     if (result === null) {
       input.cancelAll();
@@ -230,8 +232,9 @@ async function boot(): Promise<void> {
         const r = game.dispatch({ type: 'OpenComms' });
         if (!r.ok) hud.showToast(r.detail);
       },
-      onAction: () => doAction(false),
-      onSecondary: () => doAction(true),
+      onAction: () => doAction('main'),
+      onSecondary: () => doAction('second'),
+      onTertiary: () => doAction('third'),
       onScan: () => {
         const r = game.dispatch({ type: 'ScanPulse' });
         if (!r.ok) hud.showToast(r.detail);
@@ -329,7 +332,7 @@ async function boot(): Promise<void> {
       // Fleet trips change what the Hangar shows while you are docked.
       if (e.type === 'FleetSold' || e.type === 'FleetJobEnded') panelChange = true;
       if (e.type === 'MiningStopped' && reasons[e.reason]) hud.showToast(reasons[e.reason]!);
-      if (e.type === 'Sold') hud.showToast(`Sold ${e.units} for ${e.credits} Cr`);
+      if (e.type === 'Sold') hud.showToast(`Sold ${e.units} for ${e.credits.toLocaleString('en-US')} Cr${e.fee > 0 ? ` (brokerage ${e.fee.toLocaleString('en-US')})` : ''}`);
       if (e.type === 'ModuleInstalled') hud.showToast(`${content.modules.get(e.module)!.name} fitted`);
       if (e.type === 'Claimed') hud.showToast('Claim registered. This rock is yours.');
       if (e.type === 'LaneJumped') hud.showToast(`Lane transit to ${content.systems.get(e.system)!.name}… (${e.fuel} fuel cell burned)`, 2600);
@@ -345,14 +348,23 @@ async function boot(): Promise<void> {
       }
       if (e.type === 'Salvaged') hud.showToast(`Salvaged ${[e.credits > 0 ? `${e.credits} Cr` : '', ...Object.entries(e.cargo).map(([r, n]) => `${n} ${content.resources.get(r)!.name.toLowerCase()}`)].filter(Boolean).join(', ')}`);
       if (e.type === 'TutorialAdvanced' && e.step === content.tutorialSteps.length - 1 && !game.state.tutorial.skipped && !events.some((x) => x.type === 'MissionCompleted')) hud.showToast(withControlSide(content.tutorialSteps[e.step]!.text, mirrored));
-      if (e.type === 'EnemySpawned') hud.showToast(`${content.enemies.get(e.def)!.name} closing in! Tap ATTACK, or run for Dock Nine.`);
-      if (e.type === 'EnemyDestroyed') hud.showToast(`Pirate destroyed. Union bounty +${e.bounty} Cr`);
+      if (e.type === 'EnemySpawned') {
+        const def = content.enemies.get(e.def)!;
+        hud.showToast(def.boss ? `${def.name}, ${def.boss.title}, comes about. Read its telegraphs; break off past its post to retreat.` : `${def.name} closing in! Tap ATTACK, or run for a station.`, def.boss ? 5000 : 2200);
+      }
+      if (e.type === 'EnemyDestroyed') hud.showToast(`Pirate destroyed. Bounty +${e.bounty.toLocaleString('en-US')} Cr`);
       if (e.type === 'EnemyLeft') hud.showToast(e.reason === 'fled' ? 'The pirate limped away.' : 'The pirate broke off.');
       if (e.type === 'ShipDisabled') {
         const lost = Object.entries(e.lost).map(([id, n]) => `${n} ${content.resources.get(id)!.name.toLowerCase()}`).join(', ');
         hud.showToast(`${game.state.shipName} disabled and towed to ${stationName(e.station)}. Tow fee ${e.fee} Cr${lost ? `, lost ${lost}` : ''}. Repair in the Workshop.`, 6000);
       }
-      if (e.type === 'EnemyDisabled') hud.showToast(selectTarget(content, game.state)?.secondary ? 'Engines and guns down! Close in and BOARD, or finish it.' : 'Engines and guns down! Fit a boarding pod to take ships like this.', 4000);
+      if (e.type === 'EnemyDisabled') {
+        const t = selectTarget(content, game.state);
+        const kinds = [t?.secondary?.kind, t?.tertiary?.kind];
+        const board = kinds.includes('board');
+        const terms = kinds.includes('surrender');
+        hud.showToast(board && terms ? 'Engines and guns down! BOARD it, offer its crew TERMS, or finish it.' : board ? 'Engines and guns down! Close in and BOARD, or finish it.' : terms ? 'Engines and guns down! Offer its crew TERMS, or finish it.' : 'Engines and guns down! Fit a boarding pod to take ships like this.', 4000);
+      }
       if (e.type === 'BoardingStarted') hud.showToast(`Pod attached. Hold position for ${LINK_TICKS / SIM_HZ} seconds.`);
       if (e.type === 'BoardingBroken' && e.reason !== 'cancelled') hud.showToast({ range: 'Boarding link broken: you drifted out of range.', shields: 'Boarding link broken: its shields came back.', docked: 'Boarding team recalled.', gone: 'Boarding team recalled.' }[e.reason]);
       if (e.type === 'BoardingRepelled') hud.showToast('Boarders repelled: its crew held the bridge.', 4000);
@@ -406,6 +418,15 @@ async function boot(): Promise<void> {
         const name = content.drones.get(e.def)!.name;
         hud.showToast(e.drone !== null ? `${name} delivered to your drone bay: give it a job (MANAGE at your rock).` : `Every cradle is full, so the ${name.toLowerCase()} came as ${e.credits} Cr instead.`, 4000);
       }
+      if (e.type === 'HullGranted') hud.showToast(e.ship !== null ? `${content.hulls.get(e.hull)!.name} parked at ${stationName(e.station)}: it is yours.` : `You already fly a ${content.hulls.get(e.hull)!.name} (or have no free berth), so it came as ${e.credits.toLocaleString('en-US')} Cr instead.`, 4500);
+      if (e.type === 'CreditsPaid') hud.showToast(`Paid ${e.credits.toLocaleString('en-US')} Cr`);
+      if (e.type === 'EnemySurrendered') hud.showToast(`Terms accepted: the crew took ${e.credits.toLocaleString('en-US')} Cr and abandoned ship. Your ${content.hulls.get(e.hull)!.name} is parked at ${stationName(e.station)}.`, 6000);
+      if (e.type === 'WreckRecovered') hud.showToast(`Tow attached. The ${content.hulls.get(e.hull)!.name} will wait in the hangar at ${stationName(e.station)}${e.credits > 0 ? ` (tow ${e.credits.toLocaleString('en-US')} Cr)` : ''}.`, 5000);
+      if (e.type === 'BossPhaseChanged') {
+        const phase = content.enemies.get(e.def)!.boss!.phases[e.phase]!;
+        hud.showToast(`${content.enemies.get(e.def)!.name} regroups: ${phase.name}. Watch for the telegraph.`, 4000);
+      }
+      if (e.type === 'EncounterWithdrew') hud.showToast('It pulls back to its post. Repair and come back when you are ready: it will be waiting.', 4500);
       if (e.type === 'HullGiven') hud.showToast(`${content.hulls.get(e.hull)!.name} parked in your hangar${e.credits > 0 ? ` for ${e.credits.toLocaleString('en-US')} Cr` : ''}.`, 4000);
       if (e.type === 'GoodsGiven' && e.toStorage === 0 && e.toHold > 0) hud.showToast(`+${e.toHold} ${content.resources.get(e.resource)!.name.toLowerCase()} in the hold`);
     }

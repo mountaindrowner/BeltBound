@@ -8,6 +8,7 @@
   --ochre-3: #e2ad58;
   --ochre-4: #ffe1a0;
   --teal-3: #74c5b3;
+  --teal-4: #c2f1da;
   --red-3: #ef8269;
   --text-scale: 1;
   font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -226,6 +227,22 @@ button:focus-visible {
   background: var(--navy-1);
 }
 
+/* The third choice (terms for a beaten crew, a tow home): the same size as the second, teal for a peaceful way out. */
+#btn-action3 {
+  min-width: 88px;
+  min-height: 56px;
+  border-color: var(--teal-3);
+  color: var(--teal-4);
+  background: var(--navy-1);
+}
+
+#btn-action2[data-kind='surrender'],
+#btn-action2[data-kind='recover'] {
+  border-color: var(--teal-3);
+  color: var(--teal-4);
+}
+
+#btn-action3:disabled,
 #btn-action2:disabled {
   border-style: dashed;
   border-color: var(--navy-3);
@@ -266,6 +283,27 @@ button:focus-visible {
 
 #target-range {
   color: var(--teal-3);
+}
+
+/* A boss telegraph: what it is about to do and what to do about it. Text plus a blink, never colour alone. */
+#target-warning {
+  color: var(--red-3);
+  font-weight: bold;
+  letter-spacing: 0.04em;
+}
+
+#target-warning.blink {
+  animation: warning-blink 0.5s steps(2, jump-none) infinite;
+}
+
+@keyframes warning-blink {
+  50% {
+    color: var(--ochre-4);
+  }
+}
+
+.reduce-motion #target-warning.blink {
+  animation: none;
 }
 
 #toast {
@@ -471,6 +509,22 @@ button:focus-visible {
 /* Drone rows: the description takes the full width, job buttons wrap underneath. */
 .row.wrap > .grow {
   flex-basis: 100%;
+}
+
+/* Trade rows: what you know about a good on the left, its buttons on the right (under it when narrow). */
+.trade-row {
+  flex-wrap: wrap;
+}
+
+.trade-row > .grow {
+  flex: 1 1 300px;
+}
+
+.trade-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
 }
 
 .jobs {

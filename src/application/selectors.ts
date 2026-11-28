@@ -287,6 +287,7 @@ export interface TradeView {
   readonly rows: readonly TradeRow[];
   readonly sellEverythingUnits: number;
   readonly sellEverythingTotal: number;
+  readonly credits: number;
   /** This ship's hold and what is free in it: the "cargo limit" a run is sized by. */
   readonly cargoCapacity: number;
   readonly cargoFree: number;
@@ -377,7 +378,7 @@ export function selectTrade(content: Content, state: GameState): TradeView | nul
         };
   const stationsKnown = Object.keys(state.marketMemory).filter((id) => id !== station.id).length;
   const bestRun = best as { resource: string; profit: number; text: string } | null;
-  return { station: station.name, quoteVersion: market.version, rows, sellEverythingUnits: allUnits, sellEverythingTotal: allTotal, cargoCapacity: stats.cargoCapacity, cargoFree: space, brokerage: brokerageView, bestRun: bestRun === null ? null : { resource: bestRun.resource, text: bestRun.text }, stationsKnown };
+  return { station: station.name, credits: state.credits, quoteVersion: market.version, rows, sellEverythingUnits: allUnits, sellEverythingTotal: allTotal, cargoCapacity: stats.cargoCapacity, cargoFree: space, brokerage: brokerageView, bestRun: bestRun === null ? null : { resource: bestRun.resource, text: bestRun.text }, stationsKnown };
 }
 
 export interface ModuleOffer {
@@ -530,6 +531,8 @@ export interface BuildOption {
   readonly description: string;
   readonly costText: string;
   readonly blocked: string | null;
+  /** Needs a licence the player does not hold (`blocked` says which). */
+  readonly locked: boolean;
 }
 
 export interface ColonyStorageRow {
@@ -689,7 +692,7 @@ export function selectColony(content: Content, state: GameState): ColonyView | n
   const freeSockets = freeSocketsOf(site, colony);
   const buildOptions = [...content.buildings.values()].map((def): BuildOption => {
     const preview = previewBuild(content, state, def.id);
-    return { def: def.id, name: def.name, description: def.description, costText: preview.costText, blocked: preview.blocked };
+    return { def: def.id, name: def.name, description: def.description, costText: preview.costText, blocked: preview.blocked, locked: licenceBlocker(state, def) !== null };
   });
 
   const shipSpace = shipStats(content, state).cargoCapacity - cargoUsed(state.cargo);

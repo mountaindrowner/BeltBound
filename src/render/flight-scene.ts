@@ -7,6 +7,7 @@ import { FixedStepAccumulator } from '../domain/clock.ts';
 import { machineStatus, powerReport } from '../domain/colony.ts';
 import { LINK_TICKS } from '../domain/boarding.ts';
 import { enemyIntent, isDisabled } from '../domain/combat.ts';
+import { enemyWeapon } from '../domain/encounters.ts';
 import { sectorOf } from '../domain/commands.ts';
 import { pulseSignals } from '../domain/scanner.ts';
 import type { FlightInput } from '../domain/flight.ts';
@@ -250,6 +251,8 @@ export class FlightScene extends Phaser.Scene {
       const img = this.landmarkSprites.get(l.id);
       if (!img) continue;
       const stripped = game.state.flags[`salvaged.${l.id}`] === true;
+      // A wreck towed home whole has left the sector.
+      img.setVisible(game.state.flags[`recovered.${l.id}`] !== true);
       img.setTint(l.kind === 'wreck' ? (stripped ? 0x4a4f5a : 0x7a808c) : stripped ? 0x6a6f7a : 0x9aa0ac);
     }
   }
@@ -358,7 +361,9 @@ export class FlightScene extends Phaser.Scene {
     let rocksChanged = false;
     for (const e of events) {
       if (e.type === 'DroneMined') rocksChanged = true;
-      if (e.type === 'Salvaged') this.syncLandmarks();
+      if (e.type === 'Salvaged' || e.type === 'WreckRecovered') this.syncLandmarks();
+      if (e.type === 'WreckRecovered') this.shake(1, 120);
+      if (e.type === 'BossPhaseChanged') this.shake(2, 260);
       if (e.type === 'LaneJumped') this.laneTransit = true;
       if (e.type === 'SectorChanged') {
         // Rebuild the world for the new sector after this frame.
@@ -580,6 +585,21 @@ export class FlightScene extends Phaser.Scene {
       }
     }
 
+    // Armed encounters waiting here: a slow dashed ring marks the post (entering it starts the fight; leaving it ends a retreat).
+    if (state.encounter.enemy?.encounter == null) {
+      for (const post of state.encounter.scripted) {
+        if (post.sector !== state.sectorId) continue;
+        const dashes = 48;
+        const turn = (this.frameCount % 480) / 480;
+        g.lineStyle(1, 0xc35454, 0.55);
+        for (let i = 0; i < dashes; i += 2) {
+          const a0 = (i / dashes + turn) * Math.PI * 2;
+          const a1 = ((i + 1) / dashes + turn) * Math.PI * 2;
+          g.lineBetween(Math.round(post.x + Math.cos(a0) * post.radius), Math.round(post.y + Math.sin(a0) * post.radius), Math.round(post.x + Math.cos(a1) * post.radius), Math.round(post.y + Math.sin(a1) * post.radius));
+        }
+      }
+    }
+
     // Combat: tracers both ways, a shield ring when the shield takes a hit, red edge marker.
     const enemy = state.encounter.enemy;
     if (enemy) {
@@ -588,7 +608,8 @@ export class FlightScene extends Phaser.Scene {
       const ey = Math.round(enemy.y);
       const d = Math.hypot(ex - sx, ey - sy) || 1;
       const disabled = isDisabled(enemy, state.tick);
-      const intent = disabled ? 'repositioning' : enemyIntent(enemy);
+      const intent = disabled ? 'repositioning' : enemyIntent(enemy, def, state.tick);
+      const enemyGun = enemyWeapon(def, enemy);
       if (disabled) {
         // Ion arcs crawling over a dead hull: two flickering pixel sparks on the collision ring.
         for (const k of [0, 1]) {
@@ -607,7 +628,20 @@ export class FlightScene extends Phaser.Scene {
         g.strokePath();
       }
       if (intent === 'charging' && this.frameCount % 8 < 4) g.lineStyle(1, 0xef8269, 1).strokeCircle(ex, ey, def.collisionRadius + 4);
-      if (intent === 'firing' && d <= def.weapon.range && state.dockedAt === null && state.tick % 4 < 2) {
+      // A boss telegraph shows its reach: a dashed danger ring at the charged weapon's range, so "get beyond it" is something you can see.
+      if (intent === 'charging' && def.boss !== null) {
+        const r = enemyGun.range;
+        const dashes = Math.max(24, Math.floor(r / 6));
+        g.lineStyle(1, this.frameCount % 16 < 10 ? 0xef8269 : 0xffd6a8, 0.9);
+        for (let i = 0; i < dashes; i += 2) {
+          const a0 = (i / dashes) * Math.PI * 2;
+          const a1 = ((i + 1) / dashes) * Math.PI * 2;
+          g.lineBetween(Math.round(ex + Math.cos(a0) * r), Math.round(ey + Math.sin(a0) * r), Math.round(ex + Math.cos(a1) * r), Math.round(ey + Math.sin(a1) * r));
+        }
+      }
+      // Regrouping: shields coming back up, a slow teal shimmer.
+      if (intent === 'regrouping' && this.frameCount % 20 < 12) g.lineStyle(1, 0x74c5b3, 0.8).strokeCircle(ex, ey, def.collisionRadius + 6);
+      if (intent === 'firing' && d <= enemyGun.range && state.dockedAt === null && state.tick % 4 < 2) {
         const k = 6 + ((state.tick * 7) % 10);
         g.lineStyle(1, 0xef8269, 1).lineBetween(ex + ((sx - ex) / d) * k, ey + ((sy - ey) / d) * k, ex + ((sx - ex) / d) * (k + 9), ey + ((sy - ey) / d) * (k + 9));
         g.lineBetween(ex + ((sx - ex) / d) * (d * 0.5), ey + ((sy - ey) / d) * (d * 0.5), ex + ((sx - ex) / d) * (d * 0.5 + 8), ey + ((sy - ey) / d) * (d * 0.5 + 8));
@@ -743,6 +777,8 @@ export class FlightScene extends Phaser.Scene {
       }
       mark(m.x, m.y, 'chevron', 0xffe1a0);
     }
+    // A waiting challenge is always findable: a dim red chevron toward its post.
+    if (state.encounter.enemy?.encounter == null) for (const post of state.encounter.scripted) if (post.sector === state.sectorId) mark(post.x, post.y, 'chevron', 0xc35454);
     if (state.encounter.enemy && state.encounter.enemy.id !== state.target) mark(state.encounter.enemy.x, state.encounter.enemy.y, 'triangle', 0xef8269);
     if (target) mark(target.x, target.y, 'triangle', target.hostile ? 0xef8269 : 0xc2f1da);
     // Signals a pulse found but nobody has charted: a standing violet hint at the edge.
