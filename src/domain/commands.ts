@@ -10,7 +10,7 @@ import { addUnits, buildBlocker, buildingCost, claimBlocker, colonyAt, storageCa
 import { routeBlocker } from './trade-dock.ts';
 import type { ClaimSiteDef, Content, LandmarkDef, SectorDef, StationDef } from './content-types.ts';
 import { droneBuyBlocker } from './drones.ts';
-import { arrivalAt, enterSector, presentLandmarks, visibleContacts } from './world.ts';
+import { arrivalAt, enterSector, gateOpen, presentLandmarks, visibleContacts } from './world.ts';
 import { applyEffects, choiceBlocker, openingNode, stepMissions } from './missions.ts';
 import { cargoUsed, fail, isQuantity, type ColonyState, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result, type TradeOrder } from './state.ts';
 import { evaluateFit, shipStats, slotBlocker } from './stats.ts';
@@ -602,7 +602,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const gate = sector.gates.find((g) => g.id === command.gate);
       if (!gate) return fail('unknown-gate', `no gate ${command.gate} here`);
       if (Math.hypot(state.ship.x - gate.x, state.ship.y - gate.y) > JUMP_RANGE) return fail('out-of-range', 'fly into the gate ring');
-      if (gate.requires && !state.flags[gate.requires.flag]) return fail('gate-locked', gate.requires.lockedText);
+      if (!gateOpen(gate, state.flags)) return fail('gate-locked', gate.requires!.lockedText);
       const fuel = state.cargo[FUEL_CELL] ?? 0;
       if (gate.fuel > fuel) return fail('no-fuel', `the lane needs ${gate.fuel} fuel cell${gate.fuel === 1 ? '' : 's'}: buy them at a station`);
       const at = arrivalAt(content, gate.to.sector, gate.to.gate);

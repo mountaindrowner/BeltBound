@@ -583,7 +583,7 @@ function preparedInSector(sector: string, x: number, y: number, fuel: number): G
   };
   run({ type: 'SkipTutorial' });
   s = { ...s, cargo: { [FUEL_CELL]: fuel + 4 } };
-  for (const gateId of gateRoute(content, s.sectorId, sector)!) {
+  for (const gateId of gateRoute(content, s.sectorId, sector, s.flags)!) {
     const gate = content.sectors.get(s.sectorId)!.gates.find((g) => g.id === gateId)!;
     s = { ...s, ship: { ...s.ship, x: gate.x, y: gate.y, vx: 0, vy: 0 } };
     run({ type: 'Jump', gate: gateId });
@@ -1329,8 +1329,8 @@ async function jumpVia(page: Page, player: Player, gateId: string): Promise<void
 /** Gate by gate to another sector, by the route the game's own map plans. */
 async function flyToSector(page: Page, player: Player, sector: string): Promise<void> {
   const content = bundledContent();
-  const from = ((await player.state()) as Campaign).sectorId;
-  for (const gateId of gateRoute(content, from, sector) ?? []) await jumpVia(page, player, gateId);
+  const from = (await player.state()) as Campaign;
+  for (const gateId of gateRoute(content, from.sectorId, sector, from.flags) ?? []) await jumpVia(page, player, gateId);
   check(((await player.state()) as Campaign).sectorId === sector, `should have reached ${sector}`);
 }
 

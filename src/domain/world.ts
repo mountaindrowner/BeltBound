@@ -1,5 +1,5 @@
 import { SIM_HZ } from './clock.ts';
-import type { ContactDef, Content, LandmarkDef, SectorDef } from './content-types.ts';
+import type { ContactDef, Content, GateDef, LandmarkDef, SectorDef } from './content-types.ts';
 import { withdrawn } from './encounters.ts';
 import { generateSectorRocks } from './new-game.ts';
 import type { AsteroidState, GameEvent, GameState } from './state.ts';
@@ -89,32 +89,97 @@ export function arrivalAt(content: Content, gateSector: string, gateId: string):
   return { x, y, heading: Math.atan2(-gate.x, gate.y) + 0 };
 }
 
-/** Gates to take from one sector to another (breadth-first), [] when already there, null when unreachable. */
-export function gateRoute(content: Content, from: string, to: string): string[] | null {
+/** The flags a gate lock checks (the player's `state.flags`). */
+export type GateFlags = Readonly<Record<string, boolean>>;
+
+/** Whether a jump through `gate` is open to a pilot holding these flags: no lock, or its flag is set (the Jump rule). */
+export function gateOpen(gate: GateDef, flags: GateFlags): boolean {
+  return gate.requires === null || flags[gate.requires.flag] === true;
+}
+
+/** What a trip costs: jumps first, then lane fuel. */
+type RouteCost = readonly [jumps: number, fuel: number];
+const cheaper = (a: RouteCost, b: RouteCost): boolean => a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
+
+/**
+ * Gates to take from one sector to another, [] when already there, null when unreachable.
+ *
+ * With the player's `flags` (M4-21), a gate whose lock is not open is never on the route: the course planner routes
+ * by the same rule the Jump command enforces. Without flags it plans over every gate, locked or not (the chart's
+ * shape, for the lane-free in-system routes of shuttles and fleet ships, and for saying which lock is in the way).
+ *
+ * The route is the same whatever order the content lists its sectors and gates in: fewest jumps, then least lane
+ * fuel, then, between routes that tie, the gate whose id sorts first at each step.
+ */
+export function gateRoute(content: Content, from: string, to: string, flags?: GateFlags): string[] | null {
+  if (!content.sectors.has(from) || !content.sectors.has(to)) return null;
   if (from === to) return [];
-  const prev = new Map<string, { sector: string; gate: string }>();
-  const queue = [from];
-  const seen = new Set([from]);
-  while (queue.length > 0) {
-    const here = queue.shift()!;
-    for (const g of content.sectors.get(here)!.gates) {
-      if (seen.has(g.to.sector)) continue;
-      seen.add(g.to.sector);
-      prev.set(g.to.sector, { sector: here, gate: g.id });
-      if (g.to.sector === to) {
-        const route: string[] = [];
-        let at = to;
-        while (at !== from) {
-          const p = prev.get(at)!;
-          route.unshift(p.gate);
-          at = p.sector;
+  const usable = (g: GateDef): boolean => flags === undefined || gateOpen(g, flags);
+  // The cheapest cost from every sector to `to` over usable gates, relaxed until stable (the Reach has a few dozen sectors).
+  const cost = new Map<string, RouteCost>([[to, [0, 0]]]);
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (const [id, sector] of content.sectors) {
+      for (const g of sector.gates) {
+        const after = cost.get(g.to.sector);
+        if (after === undefined || !usable(g)) continue;
+        const c: RouteCost = [after[0] + 1, after[1] + g.fuel];
+        const now = cost.get(id);
+        if (now === undefined || cheaper(c, now)) {
+          cost.set(id, c);
+          changed = true;
         }
-        return route;
       }
+    }
+  }
+  if (!cost.has(from)) return null;
+  // Walk from `from`, each step taking a gate that keeps to the cheapest cost (the first id among ties).
+  const route: string[] = [];
+  for (let at = from; at !== to; ) {
+    const want = cost.get(at)!;
+    let pick: GateDef | null = null;
+    for (const g of content.sectors.get(at)!.gates) {
+      const after = cost.get(g.to.sector);
+      if (after === undefined || !usable(g) || after[0] + 1 !== want[0] || after[1] + g.fuel !== want[1]) continue;
+      if (pick === null || g.id < pick.id) pick = g;
+    }
+    route.push(pick!.id);
+    at = pick!.to.sector;
+  }
+  return route;
+}
+
+/** Sectors a pilot holding these flags can reach from `from` through open gates (`from` included). */
+function openReach(content: Content, from: string, flags: GateFlags): Set<string> {
+  const seen = new Set([from]);
+  const queue = [from];
+  while (queue.length > 0) {
+    for (const g of content.sectors.get(queue.shift()!)!.gates) {
+      if (!gateOpen(g, flags) || seen.has(g.to.sector)) continue;
+      seen.add(g.to.sector);
       queue.push(g.to.sector);
     }
   }
-  return null;
+  return seen;
+}
+
+/**
+ * Why no open route leads from `from` to `to` (M4-21), or null when one does. The reason is the locked gate's own
+ * words: on the chart's route there, the first gate that leaves the space these flags can reach (it must be locked).
+ */
+export function routeLockText(content: Content, from: string, to: string, flags: GateFlags): string | null {
+  if (!content.sectors.has(from) || !content.sectors.has(to)) return 'That sector is not on the chart.';
+  if (gateRoute(content, from, to, flags) !== null) return null;
+  const chart = gateRoute(content, from, to);
+  if (chart === null) return 'No gate leads there.';
+  const reach = openReach(content, from, flags);
+  let at = from;
+  for (const id of chart) {
+    const gate = content.sectors.get(at)!.gates.find((g) => g.id === id)!;
+    if (reach.has(at) && !reach.has(gate.to.sector) && gate.requires !== null) return gate.requires.lockedText;
+    at = gate.to.sector;
+  }
+  return 'No open gate leads there.';
 }
 
 /** Landmarks still in the world: a wreck towed home whole has gone (its hull is in your hangar). */

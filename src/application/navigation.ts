@@ -6,7 +6,7 @@ import type { Content, ObjectiveDef, SectorDef } from '../domain/content-types.t
 import { bandShapes, type BandShape } from './chapter5-views.ts';
 import { claimBlocker, colonyAt } from '../domain/colony.ts';
 import type { GameState } from '../domain/state.ts';
-import { gateRoute, presentLandmarks, rocksIn, sectorOfSite, visibleContacts } from '../domain/world.ts';
+import { gateRoute, presentLandmarks, rocksIn, routeLockText, sectorOfSite, visibleContacts } from '../domain/world.ts';
 import { leadingRoute, objectiveStatus } from '../domain/missions.ts';
 import { defenceCentre } from '../domain/scenarios.ts';
 
@@ -29,8 +29,15 @@ export interface Course {
   readonly label: string;
 }
 
-/** Shortest gate route between two sectors (breadth-first over gates). Returns the gate ids to take, in order. */
-/** Where to fly right now to follow a course: the target itself, or the next gate on the route. */
+/**
+ * Why no course to `sectorId` can be flown from here (M4-21): the words of the locked gate in the way, or null when
+ * an open route exists. The map shows this instead of offering a course the planner cannot fly.
+ */
+export function courseBlocker(content: Content, state: GameState, sectorId: string): string | null {
+  return routeLockText(content, state.sectorId, sectorId, state.flags);
+}
+
+/** Where to fly right now to follow a course: the target itself, or the next gate on an open route (never a locked one). */
 export function courseWaypoint(content: Content, state: GameState, course: Course): { x: number; y: number; label: string; distance: number; viaGate: boolean } | null {
   const here = content.sectors.get(state.sectorId)!;
   let x = course.x;
@@ -38,7 +45,7 @@ export function courseWaypoint(content: Content, state: GameState, course: Cours
   let label = course.label;
   let viaGate = false;
   if (course.sector !== state.sectorId) {
-    const route = gateRoute(content, state.sectorId, course.sector);
+    const route = gateRoute(content, state.sectorId, course.sector, state.flags);
     if (!route || route.length === 0) return null;
     const gate = here.gates.find((g) => g.id === route[0])!;
     x = gate.x;

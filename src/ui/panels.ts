@@ -4,7 +4,7 @@ import { replayBlocker } from '../domain/tutorial.ts';
 import { selectExpeditions, type YardView } from '../application/selectors.ts';
 import { selectCodex, selectColonies, selectColony, selectContracts, selectDialogue, selectHangar, selectJournal, selectStandings, selectSupplies, selectTrade, selectTransmissionLog, selectTransmissionReplay, selectWorkshop, type AdviceTarget, type ColonyFlowView, type ContractView, type FleetShipView } from '../application/selectors.ts';
 import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
-import { courseWaypoint, selectReachMap, selectSectorMap, selectSystemMap, type Course } from '../application/navigation.ts';
+import { courseBlocker, courseWaypoint, selectReachMap, selectSectorMap, selectSystemMap, type Course } from '../application/navigation.ts';
 import { el, h } from './dom.ts';
 import { drawReach, drawSector, drawSystem, ROCK_COLOUR } from './map-draw.ts';
 import { portraitFull, portraitSmall, type PortraitBook } from './portraits.ts';
@@ -620,7 +620,8 @@ export class Panels {
     const side = h('div', { class: 'map-side' });
     const courseLine = course ? h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', { class: 'good' }, `Course: ${course.label}`), h('div', { class: 'sub' }, (() => {
       const wp = courseWaypoint(game.content, state, course);
-      return wp ? `${wp.distance.toLocaleString('en-US')} to ${wp.viaGate ? 'the next gate' : 'go'}` : 'No route';
+      // A course no open gate route reaches says why (M4-21): the locked gate's own words.
+      return wp ? `${wp.distance.toLocaleString('en-US')} to ${wp.viaGate ? 'the next gate' : 'go'}` : `No route: ${courseBlocker(game.content, state, course.sector) ?? 'no open gate leads there.'}`;
     })())), h('button', { type: 'button', id: 'btn-clear-course', click: () => { this.nav.setCourse(null); this.render(); } }, 'Clear')) : null;
     if (courseLine) side.append(courseLine);
 
@@ -646,6 +647,9 @@ export class Panels {
           select(bestD < 200 ? best : null);
         };
       };
+      // A chart of a sector no open gate route reaches: say why, and offer no course into it (M4-21).
+      const blocked = courseBlocker(game.content, state, open.sector);
+      if (blocked !== null) side.append(h('p', { class: 'note warn', id: 'course-blocked' }, `No route there: ${blocked}`));
       const places = [...view.places].sort((a, b) => (a.id === open.selected ? -1 : b.id === open.selected ? 1 : 0) || (view.ship ? Math.hypot(a.x - view.ship.x, a.y - view.ship.y) - Math.hypot(b.x - view.ship.x, b.y - view.ship.y) : 0));
       for (const pl of places) {
         const dist = view.ship ? ` · ${Math.round(Math.hypot(pl.x - view.ship.x, pl.y - view.ship.y)).toLocaleString('en-US')}` : '';
@@ -656,7 +660,7 @@ export class Panels {
             h('div', { class: 'grow', click: () => select(pl.id) }, h('div', {}, `${pl.name}`), h('div', { class: 'sub' }, `${pl.note}${dist}`)),
             // Far signals are off screen: target them from here to deep scan them.
             view.here && (pl.kind === 'signal' || pl.kind === 'wreck' || pl.kind === 'ruin') ? h('button', { type: 'button', 'data-target': pl.id, click: () => { this.run(game.dispatch({ type: 'SelectTarget', target: pl.id })); this.back(); } }, 'Target') : null,
-            h('button', { type: 'button', 'data-course': pl.id, click: () => { this.nav.setCourse({ sector: open.sector, x: pl.x, y: pl.y, label: pl.name }); this.notify(`Course set: ${pl.name}`); this.back(); } }, 'Go'),
+            h('button', { type: 'button', 'data-course': pl.id, disabled: blocked !== null, click: () => { this.nav.setCourse({ sector: open.sector, x: pl.x, y: pl.y, label: pl.name }); this.notify(`Course set: ${pl.name}`); this.back(); } }, 'Go'),
           ),
         );
       }
@@ -676,6 +680,7 @@ export class Panels {
         };
       };
       const chosen = view.sectors.find((s) => s.id === open.selected) ?? view.sectors.find((s) => s.here)!;
+      const blocked = chosen.here ? null : courseBlocker(game.content, state, chosen.id);
       side.append(
         h('p', { class: 'note' }, view.description),
         h('div', { class: 'row selected' }, h('div', { class: 'grow' }, h('div', {}, `${chosen.name}${chosen.here ? ' · you are here' : ''}${chosen.colony ? ' · your colony' : ''}`), h('div', { class: 'sub' }, chosen.description), h('div', { class: 'sub' }, `Resources: ${chosen.resourcesNote}`), h('div', { class: 'sub' }, `Threat: ${chosen.threatNote}`), h('div', { class: 'sub' }, `Landmarks charted: ${chosen.charted} of ${chosen.landmarks}`))),
@@ -683,9 +688,10 @@ export class Panels {
           'div',
           { class: 'jobs' },
           h('button', { type: 'button', id: 'btn-view-sector', disabled: !chosen.visited, click: setTab('sector', chosen.id) }, chosen.visited ? 'Open chart' : 'Not charted yet'),
-          chosen.here ? null : h('button', { type: 'button', class: 'primary', 'data-course-sector': chosen.id, click: () => { const s = game.content.sectors.get(chosen.id)!; this.nav.setCourse({ sector: s.id, x: s.start.x, y: s.start.y, label: s.name }); this.notify(`Course set: ${s.name}`); this.back(); } }, 'Set course'),
+          chosen.here ? null : h('button', { type: 'button', class: 'primary', 'data-course-sector': chosen.id, disabled: blocked !== null, click: () => { const s = game.content.sectors.get(chosen.id)!; this.nav.setCourse({ sector: s.id, x: s.start.x, y: s.start.y, label: s.name }); this.notify(`Course set: ${s.name}`); this.back(); } }, 'Set course'),
         ),
       );
+      if (blocked !== null) side.append(h('p', { class: 'note warn', id: 'course-blocked' }, `No route there: ${blocked}`));
       for (const s of view.sectors) {
         if (s.id === chosen.id) continue;
         side.append(h('div', { class: 'row', click: () => select(s.id) }, h('div', { class: 'grow' }, h('div', {}, `${s.name}${s.here ? ' · you are here' : ''}`), h('div', { class: 'sub' }, s.visited ? s.resourcesNote : 'Uncharted'))));
