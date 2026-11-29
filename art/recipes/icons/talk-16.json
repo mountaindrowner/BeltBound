@@ -1,0 +1,46 @@
+{
+  "id": "icon.hud.talk.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 16x16, talk: a pale speech bubble with three dots (M5-ART-05 comparison set; not wired into the game).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "3": { "ramp": "steel", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "steel", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "steel", "tone": 4, "shade": "flat" },
+    "k": { "ramp": "space-navy", "tone": 0, "shade": "flat" }
+  },
+  "rows": [
+    "................",
+    "................",
+    "...5555555544...",
+    "..554444444443..",
+    ".54444444444443.",
+    ".54444444444433.",
+    ".54kk44kk44kk33.",
+    ".54kk44kk44kk33.",
+    ".54444444444433.",
+    ".54444444444333.",
+    "..443333333333..",
+    "...4433333333...",
+    "...433..........",
+    "..43............",
+    "..3.............",
+    "................"
+  ],
+  "anchors": []
+}

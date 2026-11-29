@@ -1,0 +1,45 @@
+{
+  "id": "icon.hud.attack.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 16x16, attack: a red targeting reticle, a ring with four inward ticks (M5-ART-05 comparison set; not wired into the game).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "3": { "ramp": "hazard-red", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "hazard-red", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "hazard-red", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    "................",
+    ".......44.......",
+    "......4444......",
+    "....44.44.33....",
+    "...4...44...3...",
+    "...4........3...",
+    "..4..........3..",
+    ".4444..45..3333.",
+    ".4444..43..3333.",
+    "..3..........3..",
+    "...3........3...",
+    "...3...33...3...",
+    "....33.33.33....",
+    "......3333......",
+    ".......33.......",
+    "................"
+  ],
+  "anchors": []
+}

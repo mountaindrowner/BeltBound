@@ -1,0 +1,48 @@
+{
+  "id": "icon.hud.objective.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 16x16, objective: an ochre pennant flag on a steel pole (M5-ART-05 comparison set; not wired into the game).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "3": { "ramp": "industrial-ochre", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "industrial-ochre", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "industrial-ochre", "tone": 4, "shade": "flat" },
+    "b": { "ramp": "steel", "tone": 1, "shade": "flat" },
+    "c": { "ramp": "steel", "tone": 2, "shade": "flat" },
+    "d": { "ramp": "steel", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    "................",
+    "..cd............",
+    "..cd55555.......",
+    "..cd444445555...",
+    "..cd44444444455.",
+    "..cd4444444443..",
+    "..cd444444433...",
+    "..cd33333333....",
+    "..cd333333......",
+    "..cd3333........",
+    "..cd33..........",
+    "..cd............",
+    "..cd............",
+    "..cd............",
+    ".bccb...........",
+    "................"
+  ],
+  "anchors": []
+}

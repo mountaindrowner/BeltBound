@@ -1,0 +1,56 @@
+{
+  "id": "icon.hud.heat.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 24x24, heat: a red flame with a hot pale core (M5-ART-05 comparison set; not wired into the game).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "3": { "ramp": "hazard-red", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "hazard-red", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "hazard-red", "tone": 4, "shade": "flat" },
+    "b": { "ramp": "exhaust", "tone": 1, "shade": "flat" },
+    "c": { "ramp": "exhaust", "tone": 2, "shade": "flat" },
+    "d": { "ramp": "exhaust", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    "........................",
+    "...........3............",
+    "...........43...........",
+    "..........443...........",
+    "..........4443..........",
+    ".........44543..........",
+    ".........445543.....3...",
+    "........445b543....43...",
+    "........445bb543...43...",
+    ".......445bbb543..443...",
+    "......445bbcbb543.4443..",
+    "......445bbccbb5444543..",
+    ".....45bbcddddcbb5bb53..",
+    ".....45bbcdddddcbbbb53..",
+    "....45bbcdddddddcbbb53..",
+    "....45bbcddddddddcbb53..",
+    "....45bbcddddddddcbb53..",
+    "....35bbcccccccccbb53...",
+    ".....45bbbbbbbbbbbb53...",
+    ".....355bbbbbbbbb553....",
+    "......3355555555533.....",
+    "........333333333.......",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

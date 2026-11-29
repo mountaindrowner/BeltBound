@@ -1,0 +1,56 @@
+{
+  "id": "icon.hud.mine.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 24x24, mine: a pickaxe with a steel head and an ochre handle (M5-ART-05 comparison set; not wired into the game).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "3": { "ramp": "steel", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "steel", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "steel", "tone": 4, "shade": "flat" },
+    "c": { "ramp": "industrial-ochre", "tone": 2, "shade": "flat" },
+    "d": { "ramp": "industrial-ochre", "tone": 3, "shade": "flat" },
+    "e": { "ramp": "industrial-ochre", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    "........................",
+    "......555555555.........",
+    ".....5544444445555......",
+    "....553333333444455.....",
+    "...44.......33334455....",
+    "..33...........334455...",
+    "................334455..",
+    ".................33445..",
+    "..............edc.3345..",
+    ".............edc...3455.",
+    "............edc....3445.",
+    "...........edc.....3345.",
+    "..........edc.......345.",
+    ".........edc........345.",
+    "........edc.........345.",
+    ".......edc..........345.",
+    "......edc...........345.",
+    ".....edc............34..",
+    "....edc.............3...",
+    "...edc..................",
+    "..edc...................",
+    ".edc....................",
+    ".dc.....................",
+    "........................"
+  ],
+  "anchors": []
+}

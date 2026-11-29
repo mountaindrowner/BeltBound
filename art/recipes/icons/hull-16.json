@@ -1,0 +1,53 @@
+{
+  "id": "icon.hud.hull.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 16x16, hull integrity: a small steel ship seen from above, nose up, teal cockpit, engine glow (M5-ART-05 comparison set; not wired into the game).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "2": { "ramp": "steel", "tone": 1, "shade": "flat" },
+    "3": { "ramp": "steel", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "steel", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "steel", "tone": 4, "shade": "flat" },
+    "b": { "ramp": "coolant-teal", "tone": 1, "shade": "flat" },
+    "c": { "ramp": "coolant-teal", "tone": 2, "shade": "flat" },
+    "d": { "ramp": "coolant-teal", "tone": 3, "shade": "flat" },
+    "e": { "ramp": "coolant-teal", "tone": 4, "shade": "flat" },
+    "w": { "ramp": "exhaust", "tone": 1, "shade": "flat" },
+    "x": { "ramp": "exhaust", "tone": 2, "shade": "flat" },
+    "y": { "ramp": "exhaust", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    "................",
+    ".......54.......",
+    "......5443......",
+    "......4ec3......",
+    ".....54db32.....",
+    ".....544332.....",
+    "....54443332....",
+    "...5444433332...",
+    "..544444333332..",
+    ".54444443333332.",
+    ".5443.4433.3332.",
+    ".543..4433..332.",
+    ".53...4433...32.",
+    "......xyyx......",
+    ".......ww.......",
+    "................"
+  ],
+  "anchors": []
+}

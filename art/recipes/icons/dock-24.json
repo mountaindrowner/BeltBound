@@ -1,0 +1,57 @@
+{
+  "id": "icon.hud.dock.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 24x24, dock: a teal arrow down into a steel docking cradle (M5-ART-05 comparison set; not wired into the game).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "3": { "ramp": "coolant-teal", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "coolant-teal", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "coolant-teal", "tone": 4, "shade": "flat" },
+    "b": { "ramp": "steel", "tone": 1, "shade": "flat" },
+    "c": { "ramp": "steel", "tone": 2, "shade": "flat" },
+    "d": { "ramp": "steel", "tone": 3, "shade": "flat" },
+    "e": { "ramp": "steel", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    "........................",
+    "........................",
+    "........................",
+    "..........5554..........",
+    "..........5443..........",
+    "..........5443..........",
+    "..........5443..........",
+    "..........5443..........",
+    "......455544445554......",
+    ".......4444444443.......",
+    "..eed...44444443...eec..",
+    "..edb....444443....ecb..",
+    "..edb.....4443.....ecb..",
+    "..edb......43......ecb..",
+    "..edb..............ecb..",
+    "..edb..............ecb..",
+    "..edb..............ecb..",
+    "..eddd............eccb..",
+    "..ddddeeeeeeeeeeeecccb..",
+    "...dddddddddccccccccb...",
+    "....dbbbbbbbbbbbbbbb....",
+    "........................",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

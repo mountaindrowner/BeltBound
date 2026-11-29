@@ -1,0 +1,47 @@
+{
+  "id": "icon.hud.brake.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 16x16, brake: a red octagon with a pale bar (M5-ART-05 comparison set; not wired into the game).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "2": { "ramp": "hazard-red", "tone": 1, "shade": "flat" },
+    "3": { "ramp": "hazard-red", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "hazard-red", "tone": 3, "shade": "flat" },
+    "d": { "ramp": "steel", "tone": 3, "shade": "flat" },
+    "e": { "ramp": "steel", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    "................",
+    ".....444444.....",
+    "....44444443....",
+    "...4433333333...",
+    "..443333333332..",
+    ".44333333333322.",
+    ".43eeeeeeeeee32.",
+    ".43eeeeeeeeee32.",
+    ".43dddddddddd32.",
+    ".43333333333322.",
+    ".33333333333222.",
+    "..333333333222..",
+    "...3333332222...",
+    "....33222222....",
+    ".....222222.....",
+    "................"
+  ],
+  "anchors": []
+}

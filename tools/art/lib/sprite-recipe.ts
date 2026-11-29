@@ -18,6 +18,10 @@ import { Raster } from './raster.ts';
  * outline mode "navy" (default) draws one dark colour around the silhouette;
  * mode "ramp" (selective outline) uses tone 0 of the ramp of the pixel it
  * borders, so warm hulls get warm edges and glass gets glass-dark edges.
+ *
+ * kind "icon" (art/recipes/icons): flat HUD/UI symbols (masterplan §07.2: 16x16 or 24x24 art,
+ * independent >=44 px touch target). Same format; `forward` is "north" meaning upright, and the
+ * art keeps a 1 px transparent margin so the outline fits inside the canvas.
  */
 const idPattern = /^[a-z0-9]+(\.[a-z0-9-]+)+$/;
 
@@ -40,7 +44,7 @@ export type Anchor = z.infer<typeof anchorSchema>;
 export const spriteRecipeSchema = z.strictObject({
   id: z.string().regex(idPattern),
   assetVersion: z.number().int().positive(),
-  kind: z.enum(['hull', 'kit', 'fx', 'station', 'building', 'drone', 'creature']),
+  kind: z.enum(['hull', 'kit', 'fx', 'station', 'building', 'drone', 'creature', 'icon']),
   approval: z.enum(['candidate', 'approved']),
   description: z.string().min(1),
   forward: z.literal('north'),
