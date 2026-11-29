@@ -724,7 +724,9 @@ function chapterExit(s: GameState, how: 'keep' | 'sell', events: readonly GameEv
   expect(pip).toMatch(/Farwatch Lab .* sells biomass/);
   const after = steps(content, calm(s), HOLD, 5 * SECOND);
   expect(after.missions.completed.filter((m) => m === ROCK)).toHaveLength(1);
-  expect(Object.keys(after.missions.active)).toEqual([]);
+  // Chapter 6 picks up at once (M4-17c): Dr. Quill's distress call from Farwatch, on the lane 5.3 opened.
+  expect(Object.keys(after.missions.active)).toEqual(['mission.ch6.farwatch-distress']);
+  expect(after.comms).toContain('dialogue.quill.distress-call');
   assertInvariants(content, after);
   return readComms(after);
 }
@@ -860,7 +862,7 @@ const BERTH_NODES = ['berth', 'favour', 'account', 'berth-order', 'mole', 'mule'
 
 describe('chapter 5 content', () => {
   it('loads: three primary missions after chapter 4, each started by the one before, at the masterplan reward values', () => {
-    expect([...content.missions.keys()].slice(12)).toEqual([TAIL_GIANT, TONS, ROCK]);
+    expect([...content.missions.keys()].slice(12, 15)).toEqual([TAIL_GIANT, TONS, ROCK]);
     expect(content.missions.get(TAIL_GIANT)!.requires).toEqual({ missions: ['mission.ch4.crownbreaker'], flags: ['unlock.pale'] });
     expect(content.missions.get(TONS)!.requires.missions).toEqual([TAIL_GIANT]);
     expect(content.missions.get(ROCK)!.requires.missions).toEqual([TONS]);

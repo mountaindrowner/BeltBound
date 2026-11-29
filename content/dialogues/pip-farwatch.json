@@ -1,0 +1,22 @@
+{
+  "id": "dialogue.pip.farwatch",
+  "start": "note",
+  "nodes": {
+    "note": {
+      "speaker": "PIP",
+      "text": "Distress at Farwatch: logged. 12,000 Cr. Four adaptive plates are in your first claim's storage, and the advanced lab plan is in your registry: 9,000 Cr, 20 alloy plates and 4 shield coils, 30 power. The lab presses chitin, alloy and bio-gel into more adaptive plates. Your scans are in the Farwatch catalogue; a creature's card says what draws it.",
+      "choices": [
+        { "id": "ok", "text": "Thanks, PIP.", "next": null, "effects": [] },
+        { "id": "plates", "text": "What are adaptive plates for?", "next": "plates", "effects": [] }
+      ]
+    },
+    "plates": {
+      "speaker": "PIP",
+      "expression": "thinking",
+      "text": "Biology hulls. Pelagi shipwrights grow their hulls round them, and their plans ask for a few beyond the usual bill. If anyone ever hands you a Pelagi plan, you have the plates. I find it reassuring that some ships are partly grown. Nobody grew me. I was assembled, with care.",
+      "choices": [
+        { "id": "ok", "text": "With great care, PIP.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

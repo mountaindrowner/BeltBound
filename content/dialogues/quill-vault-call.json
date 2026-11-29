@@ -1,0 +1,23 @@
+{
+  "id": "dialogue.quill.vault-call",
+  "start": "call",
+  "nodes": {
+    "call": {
+      "speaker": "Dr. Lian Quill",
+      "expression": "fascinated",
+      "text": "Captain, I traced the beacons' carrier. It runs to the Silent Vault, through the Nursery's east gate, and the vault has started answering. Prism-Under-Rain digs at its door; she hears what I can only graph. Listen to her first, then go in. By ship: nobody walks in a Meridian vault.",
+      "choices": [
+        { "id": "ok", "text": "Going.", "next": null, "effects": [] },
+        { "id": "danger", "text": "Is it dangerous?", "next": "danger", "effects": [] }
+      ]
+    },
+    "danger": {
+      "speaker": "Dr. Lian Quill",
+      "expression": "grave",
+      "text": "It has sentries: old Meridian guns that do not like visitors. And the Red Wake's relic hunters love that rubble. But I have never heard of a vault that killed a careful pilot. Be a careful pilot.",
+      "choices": [
+        { "id": "ok", "text": "Careful it is.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

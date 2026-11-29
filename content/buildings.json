@@ -266,7 +266,7 @@
       "description": "Clean rooms, culture vats and a relic bench: adaptive plates from chitin and bio-gel, relic cores from ruin fragments. Draws 30 power.",
       "requires": {
         "flag": "blueprint.plan.building.advanced-lab",
-        "lockedText": "Needs the advanced lab plan (Farwatch's research clearance)"
+        "lockedText": "Needs the advanced lab plan (Dr. Quill's reward for chapter 6.1)"
       }
     }
   ]

@@ -145,6 +145,9 @@ describe('the Nacre system', () => {
     raw.sectors.sectors.find((s) => s.id === APPROACH)!.gates = raw.sectors.sectors.find((s) => s.id === APPROACH)!.gates.filter((g) => g.id !== lane.id);
     const sys = (raw as unknown as { systems: { systems: { id: string; sectors: unknown[] }[] } }).systems.systems.find((s) => s.id === NACRE)!;
     sys.sectors = [];
+    // Chapter 6's missions are set in Nacre (its contacts, probe, Glassmother and vault), so they go with it.
+    const missions = (raw as unknown as { missions: { missions: { chapter: number }[] } }).missions;
+    missions.missions = missions.missions.filter((m) => m.chapter !== 6);
     const without = loadContent(raw as unknown as RawContent);
     for (const id of [APPROACH, TAIL, CORE]) expect(generateSectorRocks(content, id), id).toEqual(generateSectorRocks(without, id));
     for (const id of [TAIL, CORE]) expect(sector(id).field.clearings).toEqual(without.sectors.get(id)!.field.clearings);
@@ -231,7 +234,8 @@ describe('Farwatch Lab and the markets (research goods, specimens, bio gear)', (
   });
 
   it('the Lab buys specimens, biomass and chitin and sells bio-gel; hubs pay more for Nacre goods, so a hold of them is worth the lanes', () => {
-    for (const r of [BIOMASS, CHITIN, RELIC, 'resource.comet-specimen', BIOGEL]) expect(lab.market[r], r).toBeDefined();
+    // Research samples too: the Glassmother's calm route leaves them (chapter 6.2), so they must sell somewhere.
+    for (const r of [BIOMASS, CHITIN, RELIC, 'resource.comet-specimen', BIOGEL, 'resource.research-sample']) expect(lab.market[r], r).toBeDefined();
     // Comet specimens from Pale fetch as much here as at the Helix Gate (Farwatch studies them).
     expect(sell(FARWATCH, 'resource.comet-specimen')).toBeGreaterThanOrEqual(sell(HELIX, 'resource.comet-specimen'));
     const cells = 4 * buy(FARWATCH, FUEL_CELL);
@@ -488,7 +492,7 @@ describe('people Nacre is waiting for (chapter 6 casts them)', () => {
     { sector: VAULT, contact: 'contact.prism-under-rain', flag: 'nacre.prism', speakers: ['Prism-Under-Rain'], met: 'prism.met', species: 'species.quor' },
   ];
 
-  it('stay hidden until a mission calls them, then appear on the chart and talk; their placeholder conversations only set a met flag', () => {
+  it('stay hidden until a mission calls them, then appear on the chart and talk; their conversations set story flags (the met flag first) and never pay', () => {
     for (const p of people) {
       const s = travel(inFarwatch(), p.sector);
       const sec = sector(p.sector);
@@ -503,8 +507,11 @@ describe('people Nacre is waiting for (chapter 6 casts them)', () => {
       expect(selectSectorMap(content, called).places.find((x) => x.id === c.id)).toMatchObject({ kind: 'contact' });
       const d = content.dialogues.get(c.dialogue)!;
       expect(new Set(Object.values(d.nodes).map((n) => n.speaker))).toEqual(new Set(p.speakers));
-      // Every choice's effects are at most the met flag.
-      for (const n of Object.values(d.nodes)) for (const ch of n.choices) expect(ch.effects.every((e) => e.type === 'flag' && e.key === p.met), `${d.id} ${ch.id}`).toBe(true);
+      // Chapter 6 (M4-17c) now casts them (tests/integration/chapter6.test.ts plays their scenes): a conversation only
+      // sets story flags and Farwatch catalogue entries, never credits, cargo, standing or anything else, and the
+      // first node sets the met flag whichever way it is answered.
+      for (const n of Object.values(d.nodes)) for (const ch of n.choices) expect(ch.effects.every((e) => e.type === 'flag' || e.type === 'catalogue'), `${d.id} ${ch.id}`).toBe(true);
+      for (const ch of d.nodes[d.start]!.choices) expect(ch.effects, `${d.id} ${ch.id}`).toContainEqual({ type: 'flag', key: p.met });
       for (let visit = 0; visit < 2; visit++) {
         let talk = must(content, visit === 0 ? called : { ...called, flags: { ...called.flags, [p.met]: true } }, { type: 'Talk', contact: c.id });
         for (let guard = 0; guard < 12 && talk.dialogue !== null; guard++) {

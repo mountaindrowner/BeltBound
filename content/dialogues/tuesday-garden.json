@@ -3,6 +3,8 @@
   "start": "meet",
   "repeat": "again",
   "entries": [
+    { "flag": "glass.over", "node": "after" },
+    { "flag": "glass.clue", "node": "waiting" },
     { "flag": "tuesday.met", "node": "again" }
   ],
   "nodes": {
@@ -10,15 +12,53 @@
       "speaker": "Tuesday",
       "text": "Hello, ship. We are the Thrum called Tuesday. Most of us are glad you scanned first; one of us wanted to see if you would. We are a garden, and a colony, and a person, depending on who is asking. Please do not cut the garden.",
       "choices": [
-        { "id": "who", "text": "A person depending on who's asking?", "next": "who", "effects": [{ "type": "flag", "key": "tuesday.met" }] },
-        { "id": "bye", "text": "I won't touch the garden. Hello, Tuesday.", "next": null, "effects": [{ "type": "flag", "key": "tuesday.met" }] }
+        { "id": "case", "text": "Quill says you've been detecting.", "next": "case", "effects": [{ "type": "flag", "key": "tuesday.met" }] },
+        { "id": "who", "text": "A person depending on who's asking?", "next": "who", "effects": [{ "type": "flag", "key": "tuesday.met" }] }
       ]
     },
     "who": {
       "speaker": "Tuesday",
       "text": "Farwatch's scanners say person. A poacher's cutter says biomass. We prefer the scanners. Part of us is learning to cook; part of us is learning to detect. Both parts would like you to visit again.",
       "choices": [
+        { "id": "case", "text": "Is the detecting part working on anything?", "next": "case", "effects": [] },
         { "id": "bye", "text": "I'll visit.", "next": null, "effects": [] }
+      ]
+    },
+    "case": {
+      "speaker": "Tuesday",
+      "text": "The detective part of us has a case. Exhibit one: the Glassmother rings at the pitch of the three old beacons round her nest. Exhibit two: her nodules ring only while she chimes, never between. Exhibit three: one of us licked a beacon. Conclusion: to calm her, read her while she sings. Also, beacons taste of pennies.",
+      "choices": [
+        { "id": "good", "text": "Good work, detective.", "next": "cook", "effects": [{ "type": "flag", "key": "glass.clue" }] },
+        { "id": "licked", "text": "Which one of you licked it?", "next": "licked", "effects": [{ "type": "flag", "key": "glass.clue" }] }
+      ]
+    },
+    "licked": {
+      "speaker": "Tuesday",
+      "text": "The cook. For research. The cook reports that the beacon is under-seasoned, and that it hummed back.",
+      "choices": [
+        { "id": "cook", "text": "Tell the cook thank you.", "next": "cook", "effects": [] }
+      ]
+    },
+    "cook": {
+      "speaker": "Tuesday",
+      "text": "The cook part of us has made you something for the road: reef jelly with a garnish of more reef jelly. The detective part of us has entered it into evidence. Neither part will say which of them is right.",
+      "choices": [
+        { "id": "bye", "text": "Thank you both.", "next": null, "effects": [] }
+      ]
+    },
+    "waiting": {
+      "speaker": "Tuesday",
+      "text": "The case is open, ship. She rings, the beacons ring, and we would like it to stop. The cook has been making soup to stay calm. The soup is also ringing.",
+      "choices": [
+        { "id": "case", "text": "Run the evidence by me again.", "next": "case", "effects": [] },
+        { "id": "bye", "text": "Good luck with the soup.", "next": null, "effects": [] }
+      ]
+    },
+    "after": {
+      "speaker": "Tuesday",
+      "text": "The ringing stopped. The detective part of us has closed the case and would like a hat. The cook part of us has made a celebration. Please do not eat the celebration; it is still deciding what it is.",
+      "choices": [
+        { "id": "bye", "text": "Congratulations, both of you.", "next": null, "effects": [] }
       ]
     },
     "again": {

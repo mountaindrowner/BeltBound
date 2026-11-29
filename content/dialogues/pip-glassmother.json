@@ -1,0 +1,41 @@
+{
+  "id": "dialogue.pip.glassmother",
+  "start": "note",
+  "entries": [
+    { "flag": "glass.calmed", "node": "calmed" },
+    { "flag": "glass.hunted", "node": "hunted" }
+  ],
+  "nodes": {
+    "note": {
+      "speaker": "PIP",
+      "text": "The Glassmother: logged. 15,000 Cr, and the Manta's blueprint is in your registry: a Pelagi biology scout, medium class, built at your shipyard from the medium bill plus four adaptive plates. Farwatch's four will do.",
+      "choices": [
+        { "id": "ok", "text": "Thanks, PIP.", "next": null, "effects": [] }
+      ]
+    },
+    "calmed": {
+      "speaker": "PIP",
+      "text": "The Glassmother: calmed, and logged. 15,000 Cr, and the Manta's blueprint is in your registry: a Pelagi biology scout, medium class, built at your shipyard from the medium bill plus four adaptive plates (Farwatch's four will do). Her research samples are in your hold, or paid for where the hold was full. Farwatch Lab buys them.",
+      "choices": [
+        { "id": "ok", "text": "Thanks, PIP.", "next": null, "effects": [] },
+        { "id": "feel", "text": "How do you feel about it, PIP?", "next": "feel", "effects": [] }
+      ]
+    },
+    "hunted": {
+      "speaker": "PIP",
+      "text": "The Glassmother: brought down, and logged. 15,000 Cr, and the Manta's blueprint is in your registry: a Pelagi biology scout, medium class, built at your shipyard from the medium bill plus four adaptive plates (Farwatch's four will do). Her chitin is in your hold, or paid for where the hold was full. Farwatch Lab buys it.",
+      "choices": [
+        { "id": "ok", "text": "Thanks, PIP.", "next": null, "effects": [] },
+        { "id": "feel", "text": "How do you feel about it, PIP?", "next": "feel", "effects": [] }
+      ]
+    },
+    "feel": {
+      "speaker": "PIP",
+      "expression": "thinking",
+      "text": "The shoals have stopped ringing at your hull, so: lighter. I logged her song before it ended. Dr. Quill asked for a copy. I gave her two, in case she plays the first one out.",
+      "choices": [
+        { "id": "ok", "text": "Good thinking.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

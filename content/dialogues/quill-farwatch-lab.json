@@ -3,29 +3,115 @@
   "start": "meet",
   "repeat": "again",
   "entries": [
+    { "flag": "clearance.research", "node": "after" },
+    { "flag": "heart.coordinates", "node": "clearance" },
+    { "flag": "glass.over", "node": "vault-wait" },
+    { "flag": "farwatch.reported", "node": "glass-wait" },
+    { "flag": "farwatch.surveyed", "node": "report" },
+    { "flag": "farwatch.briefed", "node": "survey-wait" },
     { "flag": "quill.met", "node": "again" }
   ],
   "nodes": {
     "meet": {
       "speaker": "Dr. Lian Quill",
-      "text": "You came through the Pale lane? Then you are the first ship in a year that did not come to buy something. Lian Quill, Farwatch. I study what lives out here, and lately what lives out here has been studying us.",
+      "text": "You came. Lian Quill, Farwatch. I study what lives out here, and lately what lives out here has been studying us. Nacre has creatures and it has people, and from a cockpit they can look alike. Scan before you cut. If the reading says person, you say hello.",
       "choices": [
-        { "id": "lab", "text": "What does Farwatch do here?", "next": "lab", "effects": [{ "type": "flag", "key": "quill.met" }] },
-        { "id": "bye", "text": "Good to meet you, doctor.", "next": null, "effects": [{ "type": "flag", "key": "quill.met" }] }
+        { "id": "probe", "text": "What happened to your probe?", "next": "job", "effects": [{ "type": "flag", "key": "quill.met" }] },
+        { "id": "creatures", "text": "Tell me about the creatures first.", "next": "creatures", "effects": [{ "type": "flag", "key": "quill.met" }] }
       ]
     },
-    "lab": {
+    "creatures": {
       "speaker": "Dr. Lian Quill",
-      "text": "Watch, count, tag, and keep the miners off the Nursery. Nacre has creatures and it has people, and from a cockpit they can look alike. Scan before you cut. If the reading says person, you say hello.",
+      "expression": "fascinated",
+      "text": "Three kinds near the Lab. Shardlings school on the shoal east of here: blind, but they feel heat, so a hot hull draws them. Spore rays guard the spawning reef to the south-east; their spores cling, burn and foul a scanner. Crawlers graze under shells that turn lasers. None of them hunts you. All of them answer what you do.",
       "choices": [
-        { "id": "bye", "text": "Scan before I cut. Understood.", "next": null, "effects": [] }
+        { "id": "probe", "text": "And the probe?", "next": "job", "effects": [] }
+      ]
+    },
+    "job": {
+      "speaker": "Dr. Lian Quill",
+      "expression": "grave",
+      "text": "FW-7 went to sample the reef and stopped talking. Its beacon says it is tumbling past the Reef Fringe, beyond the rays. Bring it home, and on the way give me three focused scans: a shardling, a ray and a crawler, from close in. They tell me what has them on edge. The probe may tell me why. Your Comet Maw readings came over from the Choir, by the way; they are in the catalogue now.",
+      "choices": [
+        { "id": "go", "text": "Three kinds scanned, and FW-7 home.", "next": null, "effects": [{ "type": "flag", "key": "farwatch.briefed" }, { "type": "catalogue", "entry": "codex.comet-maw" }] },
+        { "id": "careful", "text": "How do I scan without starting a fight?", "next": "careful", "effects": [{ "type": "flag", "key": "farwatch.briefed" }, { "type": "catalogue", "entry": "codex.comet-maw" }] }
+      ]
+    },
+    "careful": {
+      "speaker": "Dr. Lian Quill",
+      "text": "Stay cold near the shoal: no guns, no beam, and they rest. Read the rays from outside six hundred and fifty of the reef's heart and they never rise. Crawlers ignore you unless you shoot them. If you do get spored, dock: the Lab washes hulls for nothing. And fly round the reef to the probe, not through it.",
+      "choices": [
+        { "id": "ok", "text": "Cold, outside, round. Got it.", "next": null, "effects": [] }
+      ]
+    },
+    "survey-wait": {
+      "speaker": "Dr. Lian Quill",
+      "text": "Three kinds, close in, and FW-7. The catalogue fills as you go; I watch it the way other people watch weather.",
+      "choices": [
+        { "id": "careful", "text": "Remind me how to stay out of trouble.", "next": "careful", "effects": [] },
+        { "id": "bye", "text": "On it.", "next": null, "effects": [] }
+      ]
+    },
+    "report": {
+      "speaker": "Dr. Lian Quill",
+      "expression": "fascinated",
+      "text": "FW-7! Still recording, too. And your scans are clean: every creature you read is on edge at the same pitch, as if something is ringing at all of them at once. The probe heard what. Shall we listen?",
+      "choices": [
+        { "id": "play", "text": "Play it.", "next": "recording", "effects": [] }
+      ]
+    },
+    "recording": {
+      "speaker": "Dr. Lian Quill",
+      "expression": "alarmed",
+      "text": "That is the Glassmother. The reef's oldest creature, a chandelier of living glass, ringing in the Cradle like a struck bell. And there, round her nest: three Meridian beacons, old ones, and they never stop. They are hurting her. Every shoal in Nacre can hear it.",
+      "choices": [
+        { "id": "what", "text": "What do we do?", "next": "plan", "effects": [{ "type": "flag", "key": "farwatch.reported" }] }
+      ]
+    },
+    "plan": {
+      "speaker": "Dr. Lian Quill",
+      "expression": "grave",
+      "text": "Farwatch does not kill what it studies. I will not pretend she is safe, and I will not pretend she is a person. Ink-in-a-Cup of the Verdant Accord keeps the Nursery; she will meet you there. Hunt her or calm her: either way, she stops hurting. And here is what Farwatch owes you.",
+      "choices": [
+        { "id": "bye", "text": "Thank you, doctor.", "next": null, "effects": [] }
+      ]
+    },
+    "glass-wait": {
+      "speaker": "Dr. Lian Quill",
+      "expression": "grave",
+      "text": "Ink-in-a-Cup is waiting at the Accord buffer, the west side of the Nursery. The Cradle is east of her. Take an ion cannon if you mean to calm her: the beacons are Meridian, and Meridian hates ion.",
+      "choices": [
+        { "id": "bye", "text": "Hunt or calm, she stops hurting.", "next": null, "effects": [] }
+      ]
+    },
+    "vault-wait": {
+      "speaker": "Dr. Lian Quill",
+      "expression": "fascinated",
+      "text": "The beacons answered to the Silent Vault, through the Nursery's east gate. Prism-Under-Rain has been digging at its door for a year. Bring me whatever the Heart holds and I will clear you to follow it.",
+      "choices": [
+        { "id": "bye", "text": "On my way.", "next": null, "effects": [] }
+      ]
+    },
+    "clearance": {
+      "speaker": "Dr. Lian Quill",
+      "expression": "fascinated",
+      "text": "The Heart's coordinates. A real Meridian chart, pointing somewhere no Reach chart goes, and a deed to a Reliquary besides. Then, formally: Lian Quill, Farwatch, grants this pilot research clearance, wherever the Heart leads. I have wanted to say that sentence for eleven years.",
+      "choices": [
+        { "id": "accept", "text": "Clearance accepted.", "next": "after", "effects": [{ "type": "flag", "key": "clearance.research" }] }
+      ]
+    },
+    "after": {
+      "speaker": "Dr. Lian Quill",
+      "text": "Farwatch's clearance stands wherever the chart takes you. The Reliquary's claim is yours, if you can ever pull her out of that wall. Come back with stories, and scans. Mostly scans.",
+      "choices": [
+        { "id": "bye", "text": "Scans first, stories after.", "next": null, "effects": [] }
       ]
     },
     "again": {
       "speaker": "Dr. Lian Quill",
       "text": "Still in one piece. Good. The buoys have been loud this week; I will tell you when I know why.",
       "choices": [
-        { "id": "lab", "text": "Remind me what Farwatch asks of pilots.", "next": "lab", "effects": [] },
+        { "id": "probe", "text": "About your probe.", "next": "job", "effects": [] },
         { "id": "bye", "text": "I'll check back.", "next": null, "effects": [] }
       ]
     }
