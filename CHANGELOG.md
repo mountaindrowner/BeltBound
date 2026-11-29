@@ -2,6 +2,16 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.27.0 — A cleaner flight screen (unreleased)
+
+- **The flight screen, redesigned icon-first:** hull and shield as bars, heat only when it rises, the hold as a small gauge, and credits only when they change. One objective chip at the top ("Scan creatures 0/3", tap it for the journal). The minimap and one pause button replace the Scan, Map and Menu buttons.
+- **One action button** with an icon and a word (MINE, DOCK, TALK, SCAN, FIRING…), with brake and second actions as small icon buttons.
+- **Targets** get a small label beside them; its **info button** pauses the game and shows everything about the target, with a large picture.
+- **Boss fights**: a boss bar with phase diamonds and one short warning ("LUNGE · GET OFF ITS LINE") instead of a paragraph.
+- One message at a time; every message in full under **Messages** in the pause menu. The sector name shows when you arrive.
+- PIP's lesson cards are smaller and never catch taps meant for the world.
+- The course planner never routes through a locked gate and says which lock is in the way; sector map labels no longer overlap.
+
 ## 0.26.0 — Nacre and chapter 6: Things in the Dark (unreleased)
 
 - **Nacre**, a sixth system through a lane from Pale's Comet Approach: Farwatch Lab and its Shallows, the Nursery's living reef and the Glassmother's Cradle, and the Silent Vault's colonnade around a sealed Heart, under a living sky with a drifting leviathan. Biomass, chitin, relic fragments and bio-gel.
