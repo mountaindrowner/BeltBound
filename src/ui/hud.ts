@@ -435,7 +435,7 @@ export class Hud {
       this.hud.classList.remove('boss-over');
       return;
     }
-    if (this.frame - this.bossAt < 3) return;
+    if (this.frame === this.bossAt) return;
     this.bossAt = this.frame;
     const group = [rectOf(this.bossBar), rectOf(this.banners)].filter((r): r is Rect => r !== null);
     if (group.length === 0) return;

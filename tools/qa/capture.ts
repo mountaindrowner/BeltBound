@@ -395,8 +395,9 @@ class Player {
     }
   }
 
+  /** The context button's full label (M5-HUD-01: the button shows an icon and one word; data-label keeps the label). */
   actionText(): Promise<string> {
-    return this.page.locator('#btn-action').textContent().then((t) => t ?? '');
+    return this.page.locator('#btn-action').getAttribute('data-label').then((t) => t ?? '');
   }
 
   /**
@@ -959,7 +960,8 @@ async function jumpGate(page: Page, player: Player, gateId: string, label: strin
   await page.waitForFunction((to) => document.body.dataset['sector'] === to, gate.to.sector, { timeout: 8000 });
 }
 
-const objectiveOf = async (page: Page): Promise<string> => (await page.locator('#objective').textContent()) ?? '';
+/** The whole objective (M5-HUD-01: the chip shows a few words, an icon and a count; data-text keeps the line). */
+const objectiveOf = async (page: Page): Promise<string> => (await page.locator('#objective').getAttribute('data-text')) ?? '';
 
 /**
  * PIP's coaching: the card showing is `id`, its highlight is on `target` ("element:<selector>", "world:<id>",
@@ -1398,7 +1400,7 @@ async function openCall(page: Page, player: Player, id: string, first: string, p
 async function actionButton(page: Page, label: string): Promise<string | null> {
   for (const id of ['#btn-action', '#btn-action2', '#btn-action3']) {
     const b = page.locator(id);
-    if ((await b.isVisible()) && ((await b.textContent()) ?? '').startsWith(label)) return id;
+    if ((await b.isVisible()) && ((await b.getAttribute('data-label')) ?? '').startsWith(label)) return id;
   }
   return null;
 }
@@ -1662,7 +1664,7 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
   // Hold fire now: the crew is offered terms, not a funeral.
   if ((await player.actionText()) === 'CEASE FIRE') await page.locator('#btn-action').tap();
   const termsId = await actionButton(page, 'TERMS');
-  check(termsId !== null && ((await page.locator(termsId).textContent()) ?? '') === 'TERMS · 1,500 Cr' && !(await page.locator(termsId).isDisabled()), `a beaten Jackal should offer TERMS · 1,500 Cr (got ${termsId ? await page.locator(termsId).textContent() : 'none'})`);
+  check(termsId !== null && ((await page.locator(termsId).getAttribute('data-label')) ?? '') === 'TERMS · 1,500 Cr' && !(await page.locator(termsId).isDisabled()), `a beaten Jackal should offer TERMS · 1,500 Cr (got ${termsId ? await page.locator(termsId).getAttribute('data-label') : 'none'})`);
   await page.waitForTimeout(250);
   await player.shot('100-jackal-terms.png');
   const captainDone = await watchMission(page, CAPTAIN);
@@ -1742,7 +1744,8 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
   // The handshake: within a pulse's reach of the Ninth Hour, target it off the sector chart and deep scan it.
   const ninth = armada.landmarks.find((l) => l.id === 'landmark.ninth-hour')!;
   await travelTo(player, ninth.x - 750, ninth.y + 500, 30);
-  if (!(await page.locator('#btn-scan').isDisabled())) await page.locator('#btn-scan').tap();
+  // M5-HUD-01: the pulse button steps aside (hidden) while the target offers a scan of its own, like when it recharges.
+  if ((await page.locator('#btn-scan').isVisible()) && !(await page.locator('#btn-scan').isDisabled())) await page.locator('#btn-scan').tap();
   await page.waitForTimeout(400);
   await page.locator('#minimap').tap();
   const listed = await page.locator('button[data-target="landmark.ninth-hour"]').waitFor({ timeout: 3000 }).then(() => true, () => false);
@@ -1827,13 +1830,14 @@ async function breakerRetreat(browser: Browser, seals: string): Promise<void> {
     const d = Math.hypot(dx, dy) || 1;
     await player.touchStick(dx / d, dy / d, d > 170 ? 30 : d < 120 ? -30 : 0, sid);
     const p = await player.screenOf(e.x, e.y);
-    const card = await page.locator('#target-card').boundingBox();
+    // M5-HUD-01: the boss bar, its banners and the target chip (the old card's successors) never sit on the boss.
+    const cards = (await Promise.all(['#boss-bar', '#banners', '#target-card'].map(async (sel) => ((await page.locator(sel).isVisible()) ? page.locator(sel).boundingBox() : null)))).filter((b) => b !== null && b.width > 0 && b.height > 0);
     const r = content.enemies.get('enemy.red-wake.breaker')!.collisionRadius * (VIEW.height / 270);
     frames++;
-    if (card && p.x + r > card.x && p.x - r < card.x + card.width && p.y + r > card.y && p.y - r < card.y + card.height) covered++;
+    if (cards.some((card) => card !== null && p.x + r > card.x && p.x - r < card.x + card.width && p.y + r > card.y && p.y - r < card.y + card.height)) covered++;
     if (!warned && (await page.locator('#target-warning').isVisible())) {
       warned = true;
-      warning = (await page.locator('#target-warning').textContent()) ?? '';
+      warning = (await page.locator('#target-warning').getAttribute('data-full')) ?? '';
       await player.shot('108-breaker-telegraph.png');
       await hudClear(page, 'the Breaker fight');
     }
@@ -1841,7 +1845,7 @@ async function breakerRetreat(browser: Browser, seals: string): Promise<void> {
   }
   await player.releaseStick();
   check(warned && warning.length > 0, `the Breaker should telegraph on its card during the engagement ("${warning}")`);
-  check(covered === 0, `the target card should never cover the boss (covered in ${covered} of ${frames} samples)`);
+  check(covered === 0, `the boss bar, its banner and the target chip should never cover the boss (covered in ${covered} of ${frames} samples)`);
   // Break off: run west past the leash; it pulls back to its post.
   if ((await player.actionText()) === 'CEASE FIRE') await page.locator('#btn-action').tap();
   // Steered along a planned line out of the core, so the run is not spent scraping rocks.
@@ -2716,18 +2720,25 @@ async function crownbreakerFight(browser: Browser, crownSave: string): Promise<v
         type E = { id: string; x: number; y: number };
         const st = (window as unknown as { beltbornState: () => { target: string | null; ship: { x: number; y: number }; encounter: { enemy: E | null } } }).beltbornState();
         const e = st.encounter.enemy;
-        const cardEl = document.getElementById('target-card');
-        if (!e || e.id !== bossId || !cardEl || cardEl.hidden) return null;
+        // M5-HUD-01: the boss bar, its banners and the target chip (the old card's successors), whichever show.
+        const cards = ['boss-bar', 'banners', 'target-card'].map((id) => document.getElementById(id)).filter((n): n is HTMLElement => n !== null && !n.hidden && n.closest('[hidden]') === null && n.getBoundingClientRect().width > 0);
+        if (!e || e.id !== bossId || cards.length === 0) return null;
         const c = document.querySelector('#game canvas') as HTMLCanvasElement;
         const cr = c.getBoundingClientRect();
         const k = cr.width / c.width;
         const x = cr.left + cr.width / 2 + (e.x - Math.round(st.ship.x)) * k;
         const y = cr.top + cr.height / 2 + (e.y - Math.round(st.ship.y)) * k;
         const r = (radius as number) * k;
-        const b = cardEl.getBoundingClientRect();
-        const dx = Math.max(b.left - x, 0, x - b.right);
-        const dy = Math.max(b.top - y, 0, y - b.bottom);
-        return { targeted: st.target === bossId, depth: Math.round(r - Math.hypot(dx, dy)), place: cardEl.dataset['place'] ?? '0', card: `${Math.round(b.width)}x${Math.round(b.height)} at ${Math.round(b.left)},${Math.round(b.top)}`, at: `${Math.round(x)},${Math.round(y)} r ${Math.round(r)}` };
+        const deepest = cards.map((n) => {
+          const b = n.getBoundingClientRect();
+          const dx = Math.max(b.left - x, 0, x - b.right);
+          const dy = Math.max(b.top - y, 0, y - b.bottom);
+          return { id: n.id, b, depth: Math.round(r - Math.hypot(dx, dy)) };
+        }).sort((a, b) => b.depth - a.depth)[0]!;
+        const b = deepest.b;
+        // See-through over the boss (the HUD's own last resort when the boss fills both places) counts like the old compact card.
+        const place = document.getElementById('hud')?.classList.contains('boss-over') === true ? 'compact' : document.getElementById('hud')?.classList.contains('boss-low') === true ? 'low' : 'top';
+        return { targeted: st.target === bossId, depth: deepest.depth, place, card: `${deepest.id} ${Math.round(b.width)}x${Math.round(b.height)} at ${Math.round(b.left)},${Math.round(b.top)}`, at: `${Math.round(x)},${Math.round(y)} r ${Math.round(r)}` };
       }, [b.id, def.collisionRadius] as const);
       if (look && look.targeted) {
         frames++;
@@ -2739,10 +2750,11 @@ async function crownbreakerFight(browser: Browser, crownSave: string): Promise<v
       } else if (look && look.depth > 0) coveredWhileEscort++;
       if (t.target === b.id) {
         if (cardName === '') {
-          cardName = ((await page.locator('#target-name').textContent()) ?? '').trim();
+          // M5-HUD-01: a boss's chip is the boss bar; its name and title are its data-label.
+          cardName = ((await page.locator('#boss-bar').getAttribute('data-label')) ?? '').trim();
           cardDefence = ((await page.locator('#target-defence').textContent()) ?? '').trim();
         }
-        const text = ((await page.locator('#target-warning').textContent()) ?? '').trim();
+        const text = ((await page.locator('#target-warning').getAttribute('data-full')) ?? '').trim();
         if (text !== '' && !seen.has(text)) {
           seen.add(text);
           if (await page.locator('#target-warning.blink').isVisible().catch(() => false)) telegraphs.push(text);
@@ -2865,13 +2877,13 @@ async function crownbreakerFight(browser: Browser, crownSave: string): Promise<v
     s = await state();
     check(boss(s) === null && checkpoint(s)?.phase === phase + 1, `after the retreat it should wait from ${next.name} (${JSON.stringify(checkpoint(s))})`);
   }
-  check(covered === 0, `the target card should never cover the Crownbreaker while it is the target (covered in ${covered} of ${frames} samples: ${coverNotes.join('; ')})`);
+  check(covered === 0, `the boss bar, its banner and the target chip should never cover the Crownbreaker while it is the target (covered in ${covered} of ${frames} samples: ${coverNotes.join('; ')})`);
   check(frames >= 40, `the card should be checked against the boss all through the fight (${frames} samples; rounds: ${rounds.join(' | ')})`);
   allErrors.push(...errors);
   check(allErrors.length === 0, `Crownbreaker console errors: ${allErrors.join(' | ')}`);
   // The lockout comes only when all three guns stay in range together for about fifteen seconds (the autocannon's 160
   // against a boss that circles at 180 and rams): it is read off the heat bar when it happens, and its state checked.
-  log.push(`chapter 4.3 Crownbreaker: heat peaked at ${heatPeak}${overheat !== '' ? ` and locked the guns out ("${overheat}", the guns' state locked too)` : ' (no lockout this time)'}; telegraphs read off the card: ${telegraphs.map((t) => `"${t}"`).join(', ')}; the card never covered the boss while it was the target (${frames} samples over four phases; shrunk to its compact form over it ${coveredCompact} time(s), when every place was covered; over it ${coveredWhileEscort} time(s) while an escort was selected); rounds: ${rounds.join(' | ')}`);
+  log.push(`chapter 4.3 Crownbreaker: heat peaked at ${heatPeak}${overheat !== '' ? ` and locked the guns out ("${overheat}", the guns' state locked too)` : ' (no lockout this time)'}; telegraphs read off the card: ${telegraphs.map((t) => `"${t}"`).join(', ')}; the boss bar, banner and chip never covered the boss while it was the target (${frames} samples over four phases; see-through over it ${coveredCompact} time(s), when every place was covered; over it ${coveredWhileEscort} time(s) while an escort was selected); rounds: ${rounds.join(' | ')}`);
   await fresh.close();
 }
 
@@ -3235,7 +3247,7 @@ try {
     // ---------- Chapter 1.2, The Empty Rock: comms, Mara, the Tallow, a raider, silicate, the deed ----------
     type Story = Probe & { missions: { completed: string[]; active: Record<string, unknown> }; encounter: { enemy: { id: string; x: number; y: number } | null; defeated: number } };
     const story = async (): Promise<Story> => (await player.state()) as Story;
-    const objectiveText = async (): Promise<string> => (await page.locator('#objective').textContent()) ?? '';
+    const objectiveText = async (): Promise<string> => (await page.locator('#objective').getAttribute('data-text')) ?? '';
     await page.locator('#btn-comms').tap();
     await page.waitForSelector('button[data-choice="mara"]');
     await player.shot('21-pip-next-steps.png');
@@ -3262,7 +3274,7 @@ try {
     await page.waitForFunction(() => (window as unknown as { beltbornState: () => { encounter: { enemy: unknown } } }).beltbornState().encounter.enemy !== null, undefined, { timeout: 15_000 });
     const raider = (await story()).encounter.enemy!;
     if ((await player.state()).target !== raider.id) await player.tapWorld(raider.x, raider.y);
-    check(((await page.locator('#btn-action').textContent()) ?? '') === 'ATTACK', 'the raider should be selectable with ATTACK');
+    check(((await page.locator('#btn-action').getAttribute('data-label')) ?? '') === 'ATTACK', 'the raider should be selectable with ATTACK');
     await page.locator('#btn-action').tap();
     const drove = await player.chaseEnemy(70_000);
     check(drove && (await story()).encounter.defeated === 1, 'the raider at the Tallow should have been destroyed');
@@ -3282,7 +3294,7 @@ try {
         const st = (window as unknown as { beltbornState: () => { cargo: Record<string, number>; mining: { active: boolean }; asteroids: { id: string; remaining: number }[] } }).beltbornState();
         return (st.cargo['resource.silicate'] ?? 0) >= 15 || !st.mining.active || (st.asteroids.find((a) => a.id === r)?.remaining ?? 0) === 0;
       }, rock.id, { timeout: 40_000 });
-      if ((await player.state()).target === rock.id && ((await page.locator('#btn-action').textContent()) ?? '') === 'STOP') await page.locator('#btn-action').tap();
+      if ((await player.state()).target === rock.id && ((await page.locator('#btn-action').getAttribute('data-label')) ?? '') === 'STOP') await page.locator('#btn-action').tap();
     }
     check(((await player.state()).cargo['resource.silicate'] ?? 0) >= 15, 'should be carrying 15 silicate');
     check((await objectiveText()).includes('Bring the silicate'), `the last step should be the hand-over, got "${await objectiveText()}"`);
@@ -3341,9 +3353,9 @@ try {
     // The first claim is a just-in-time lesson: CLAIM framed, then MANAGE once the rock is yours.
     await coachOn(page, 'lesson.claim', 'element:#btn-action');
     await player.shot('10-unclaimed-rock.png');
-    check(((await page.locator('#btn-action').textContent()) ?? '') === 'CLAIM', 'context action should be CLAIM');
+    check(((await page.locator('#btn-action').getAttribute('data-label')) ?? '') === 'CLAIM', 'context action should be CLAIM');
     await page.locator('#btn-action').tap();
-    await page.waitForFunction(() => (document.getElementById('btn-action')?.textContent ?? '') === 'MANAGE');
+    await page.waitForFunction(() => (document.getElementById('btn-action')?.dataset['label'] ?? '') === 'MANAGE');
     await coachOn(page, 'lesson.manage', 'element:#btn-action');
     await page.locator('#btn-action').tap();
     await page.waitForSelector('#colony-bottleneck');
@@ -3525,7 +3537,7 @@ try {
       await injectSave(first.page, encodeSave(prepared, 1000, Date.now() - 10 * 60 * 1000));
       await first.page.close();
       const { page, player, errors } = await open(fresh, '?e2e=1');
-      const toast = (await page.locator('#toast').textContent()) ?? '';
+      const toast = (await page.locator('#toast').getAttribute('data-full')) ?? '';
       check(toast.includes('While you were away (10 min)'), `expected an offline production toast, got "${toast}"`);
       let s = (await player.state()) as Probe & { colonies: { storage: Record<string, number>; drones: { id: string; status: string; phase: string }[] }[] };
       // 10 minutes = 50 batches of 12 s, but 60 ore only feeds 15 batches: exactly 45 plates, then the refinery waits.
@@ -3576,7 +3588,7 @@ try {
       const { page, player, errors } = await open(fresh, '?e2e=1');
       await page.waitForFunction(() => (window as unknown as { beltbornState: () => { encounter: { enemy: unknown } } }).beltbornState().encounter.enemy !== null, undefined, { timeout: 10_000 });
       await page.waitForTimeout(400);
-      check(((await page.locator('#btn-action').textContent()) ?? '') === 'ATTACK', 'the pirate should be auto-selected with ATTACK offered');
+      check(((await page.locator('#btn-action').getAttribute('data-label')) ?? '') === 'ATTACK', 'the pirate should be auto-selected with ATTACK offered');
       await player.shot('18-pirate-inbound.png');
       const before = await player.state();
       await page.locator('#btn-action').tap();
@@ -3604,7 +3616,7 @@ try {
       const { page, player, errors } = await open(fresh, '?e2e=1');
       await page.waitForFunction(() => (window as unknown as { beltbornState: () => { encounter: { enemy: unknown } } }).beltbornState().encounter.enemy !== null, undefined, { timeout: 10_000 });
       await page.waitForTimeout(400);
-      check(((await page.locator('#btn-action2').textContent()) ?? '') === 'BOARD', 'a boarding pod should offer BOARD beside ATTACK');
+      check(((await page.locator('#btn-action2').getAttribute('data-label')) ?? '') === 'BOARD', 'a boarding pod should offer BOARD beside ATTACK');
       check(await page.locator('#btn-action2').isDisabled(), 'BOARD should be unavailable while its shields are up');
       await page.locator('#btn-action').tap();
       // Hold the pirate in the stick's sights until the ion cannon knocks its engines out.
@@ -3632,7 +3644,7 @@ try {
       await player.shot('30-ion-disabled.png');
       const e = disabledAt!.encounter.enemy!;
       await player.flyTo(e.x, e.y, 40);
-      check(((await page.locator('#btn-action2').textContent()) ?? '') === 'BOARD' && !(await page.locator('#btn-action2').isDisabled()), 'BOARD should be available alongside a disabled ship');
+      check(((await page.locator('#btn-action2').getAttribute('data-label')) ?? '') === 'BOARD' && !(await page.locator('#btn-action2').isDisabled()), 'BOARD should be available alongside a disabled ship');
       await page.locator('#btn-action2').tap();
       await page.waitForTimeout(2000);
       await player.shot('31-boarding.png');
@@ -3647,7 +3659,7 @@ try {
       const dock = bundledContent().sectors.get('sector.anchor.dock-nine')!.stations[0]!;
       await player.flyTo(dock.x, dock.y + 70, 25);
       await player.tapWorld(dock.x, dock.y);
-      check(((await page.locator('#btn-action').textContent()) ?? '') === 'DOCK', 'the station should offer DOCK');
+      check(((await page.locator('#btn-action').getAttribute('data-label')) ?? '') === 'DOCK', 'the station should offer DOCK');
       await page.locator('#btn-action').tap();
       await page.waitForSelector('#tab-hangar');
       await page.locator('#tab-hangar').tap();
@@ -3701,7 +3713,7 @@ try {
       await next.tap();
       await page.locator('#btn-undock').tap();
       await page.waitForSelector('#panel', { state: 'hidden' });
-      const objective = (await page.locator('#objective').textContent()) ?? '';
+      const objective = (await page.locator('#objective').getAttribute('data-text')) ?? '';
       check(objective.includes(':'), `the HUD should show the accepted contract, got "${objective}"`);
       await player.shot('36-contract-objective.png');
       log.push(`contracts: took a ${offer!.reward} Cr delivery of ${terms.units} ${terms.resource.replace('resource.', '')} from the Dock Nine board and handed it in (+${offer!.reputation} Union standing); a second job shows on the HUD as "${objective}"`);
@@ -3754,7 +3766,7 @@ try {
       await page.waitForFunction(() => (window as unknown as { beltbornState: () => { flags: Record<string, boolean> } }).beltbornState().flags['signal.landmark.patience'] === true, undefined, { timeout: 3000 });
       await page.waitForTimeout(900);
       await player.shot('39-pulse.png');
-      check(((await page.locator('#btn-scan').textContent()) ?? '').startsWith('Scan '), 'the Scan button should count down while recharging');
+      check(((await page.locator('#btn-scan').getAttribute('data-label')) ?? '').startsWith('Scan '), 'the Scan button should count down while recharging');
       // The minimap opens this sector's chart (the Map button opens the system view).
       await page.locator('#minimap').tap();
       await page.waitForSelector('button[data-target="landmark.patience"]');
@@ -3762,7 +3774,7 @@ try {
       await page.locator('button[data-target="landmark.patience"]').tap();
       await page.waitForSelector('#panel', { state: 'hidden' });
       check(((await page.locator('#target-name').textContent()) ?? '') === 'Unknown wreck signal', 'the target card should not name an uncharted wreck');
-      check(((await page.locator('#btn-action2').textContent()) ?? '') === 'DEEP SCAN', 'an uncharted wreck should offer DEEP SCAN');
+      check(((await page.locator('#btn-action2').getAttribute('data-label')) ?? '') === 'DEEP SCAN', 'an uncharted wreck should offer DEEP SCAN');
       await page.locator('#btn-action2').tap();
       await page.waitForFunction(() => (window as unknown as { beltbornState: () => { flags: Record<string, boolean> } }).beltbornState().flags['seen.landmark.patience'] === true, undefined, { timeout: 4000 });
       await page.waitForTimeout(300);
@@ -3823,7 +3835,7 @@ try {
       await page.waitForTimeout(400);
       await player.flyTo(lane.x - 20, lane.y, 25);
       await player.tapWorld(lane.x, lane.y);
-      check(((await page.locator('#btn-action').textContent()) ?? '') === 'JUMP · 1 FUEL', 'the lane should show its fuel cost on JUMP');
+      check(((await page.locator('#btn-action').getAttribute('data-label')) ?? '') === 'JUMP · 1 FUEL', 'the lane should show its fuel cost on JUMP');
       await player.shot('44-cinder-lane.png');
       await page.locator('#btn-action').tap();
       await page.waitForFunction(() => document.body.dataset['sector'] === 'sector.cinder.foundry-exchange', undefined, { timeout: 5000 });
@@ -3833,7 +3845,10 @@ try {
       const station = content.sectors.get('sector.cinder.foundry-exchange')!.stations[0]!;
       await player.flyTo(station.x, station.y + 95, 20);
       await player.shot('45-foundry-exchange.png');
-      await page.locator('#btn-map').tap();
+      // M5-HUD-01: no worded Map button; the minimap opens the map, and its System tab the system chart.
+      await page.locator('#minimap').tap();
+      await page.waitForSelector('#map-canvas');
+      await page.locator('#map-tab-system').tap();
       await page.waitForSelector('#map-canvas');
       await page.waitForTimeout(300);
       await player.shot('46-map-cinder.png');
@@ -3935,7 +3950,10 @@ try {
       const { page, player, errors } = await open(fresh, '?e2e=1');
       await page.waitForTimeout(400);
       await player.shot('23-minimap.png');
-      await page.locator('#btn-map').tap();
+      // M5-HUD-01: no worded Map button; the minimap opens the map, and its System tab the system chart.
+      await page.locator('#minimap').tap();
+      await page.waitForSelector('#map-canvas');
+      await page.locator('#map-tab-system').tap();
       await page.waitForSelector('#map-canvas');
       await page.waitForTimeout(300);
       await player.shot('24-map-system.png');
@@ -3955,7 +3973,7 @@ try {
       await player.shot('26-course-set.png');
       await player.flyTo(1680, 280, 30);
       await player.tapWorld(1680, 280);
-      check(((await page.locator('#btn-action').textContent()) ?? '') === 'JUMP', 'the gate should offer JUMP');
+      check(((await page.locator('#btn-action').getAttribute('data-label')) ?? '') === 'JUMP', 'the gate should offer JUMP');
       await page.locator('#btn-action').tap();
       await page.waitForFunction(() => document.body.dataset['sector'] === 'sector.anchor.shale-belt', undefined, { timeout: 5000 });
       await page.waitForTimeout(900);
@@ -3967,7 +3985,7 @@ try {
       const seen = (await player.state()) as Probe;
       check(seen.flags['seen.landmark.red-skiff'] === true, 'the passive scanner should have charted the wreck');
       await player.tapWorld(-600, -1100);
-      check(((await page.locator('#btn-action').textContent()) ?? '') === 'SALVAGE', 'the wreck should offer SALVAGE');
+      check(((await page.locator('#btn-action').getAttribute('data-label')) ?? '') === 'SALVAGE', 'the wreck should offer SALVAGE');
       await page.locator('#btn-action').tap();
       await page.waitForFunction(() => Number(document.body.dataset['cargo']) === 8, undefined, { timeout: 3000 });
       const after = await player.state();
@@ -4053,7 +4071,7 @@ try {
     const seen = new Set<string>();
     for (let i = 0; i < 40; i++) {
       await page.locator('#btn-hull').tap();
-      const name = ((await page.locator('#toast').textContent()) ?? '').trim();
+      const name = ((await page.locator('#toast').getAttribute('data-full')) ?? '').trim();
       if (seen.has(name)) break;
       seen.add(name);
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...STICK, id: 500 + i }] });

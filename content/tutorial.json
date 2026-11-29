@@ -175,8 +175,8 @@
       "trigger": "wider-reach",
       "done": null,
       "target": "map",
-      "text": "New space. Map shows this sector, the system and its gates; Go sets a waypoint.",
-      "detail": "The minimap opens the sector chart too. A course guides you through gates on the way."
+      "text": "New space. Tap the minimap for this sector, the system and its gates; Go sets a waypoint.",
+      "detail": "Map in the pause menu opens the system chart. A course guides you through gates on the way."
     },
     {
       "id": "lesson.gate",

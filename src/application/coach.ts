@@ -159,7 +159,8 @@ export function coachPoint(content: Content, state: GameState, ctx: CoachContext
     }
     case 'boss':
       if (!flight || enemy === null) return null;
-      return view?.id === enemy.id ? el(['#target-warning:not([hidden])', '#target-card']) : world(enemy.id, enemy.x, enemy.y, content.enemies.get(enemy.def)!.collisionRadius, content.enemies.get(enemy.def)!.name);
+      // M5-HUD-01: a boss's chip is the boss bar (its banner when it telegraphs).
+      return view?.id === enemy.id ? el(['#target-warning:not([hidden])', '#boss-bar', '#target-card']) : world(enemy.id, enemy.x, enemy.y, content.enemies.get(enemy.def)!.collisionRadius, content.enemies.get(enemy.def)!.name);
     case 'terms': {
       const button = flight ? actionButton(view, ['surrender', 'board']) : null;
       // Terms first when both are offered: the peaceful way out.
@@ -177,7 +178,8 @@ export function coachPoint(content: Content, state: GameState, ctx: CoachContext
       return button ? el(button) : null;
     }
     case 'map':
-      return flight ? el('#btn-map', true) : null;
+      // M5-HUD-01: no worded Map button; the minimap opens the map.
+      return flight ? el('#minimap', true) : null;
     case 'jump': {
       if (!flight) return null;
       const gate = sector.gates.find((g) => g.id === state.target);

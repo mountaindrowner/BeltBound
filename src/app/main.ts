@@ -147,6 +147,8 @@ async function boot(): Promise<void> {
   let reviewIndex = -1;
   let liveCounter = 0;
   let course: Course | null = null;
+  /** The sector whose name was last shown on arrival (M5-HUD-01). */
+  let announcedSector: string | null = null;
 
   if (!webglAvailable()) {
     el('fatal').textContent = 'BELTBORN needs WebGL, which this browser or device does not provide.';
@@ -674,11 +676,12 @@ async function boot(): Promise<void> {
       const courseEl = el('course');
       if (courseEl.textContent !== courseText) courseEl.textContent = courseText;
       // The sector's name on arrival (and when the game first shows), fading after a few seconds.
-      if (document.body.dataset['sector'] !== game.state.sectorId && !panels.isOpen && !(front?.blocking ?? false)) {
+      if (announcedSector !== game.state.sectorId && !panels.isOpen && !(front?.blocking ?? false)) {
         const here = content.sectors.get(game.state.sectorId)!;
         hud.arrive(here.name, content.systems.get(here.system)?.name ?? null);
-        document.body.dataset['sector'] = game.state.sectorId;
+        announcedSector = game.state.sectorId;
       }
+      document.body.dataset['sector'] = game.state.sectorId;
       if (liveCounter % 6 === 0 && !panels.isOpen) drawSector(minimap, selectSectorMap(content, game.state), { compact: true, waypoint: wp, selected: game.state.target });
       const targetView = selectTarget(content, game.state);
       const hudView = selectHud(content, game.state);
