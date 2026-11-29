@@ -36,20 +36,31 @@ export type IconSize = 16 | 24;
 function paint(node: HTMLElement): void {
   const name = node.dataset['icon'];
   const size = Number(node.dataset['size'] ?? 16);
-  const f = atlas && name ? atlas.frames.get(`icon.hud.${name}.${size}`) : undefined;
+  // Goods icons (`res:<resource>`, M5-UI-02) are drawn at 16 only; a 24 box shows the 16 art centred, never scaled.
+  const ids = !name ? [] : name.startsWith('res:') ? [`icon.res.${name.slice(4)}.16`] : [`icon.hud.${name}.${size}`, `icon.hud.${name}.16`];
+  let f: AtlasFrame | undefined;
+  for (const id of ids) {
+    f = atlas?.frames.get(id);
+    if (f) break;
+  }
   node.style.width = `${size}px`;
   node.style.height = `${size}px`;
   if (!atlas || !f) {
     node.style.backgroundImage = '';
     return;
   }
+  // A smaller frame keeps the box's footprint with a margin (the atlas round it must not show).
+  const inset = Math.max(0, Math.floor((size - f.w) / 2));
+  node.style.width = `${f.w}px`;
+  node.style.height = `${f.h}px`;
+  node.style.margin = inset > 0 ? `${inset}px` : '';
   node.style.backgroundImage = `url("${atlas.url}")`;
   node.style.backgroundSize = `${atlas.width}px ${atlas.height}px`;
   node.style.backgroundPosition = `-${f.x}px -${f.y}px`;
 }
 
 /** An icon element (decorative: the words or label that go with it carry the meaning). */
-export function icon(name: HudIcon, size: IconSize = 16, extra = ''): HTMLElement {
+export function icon(name: HudIcon | `res:${string}`, size: IconSize = 16, extra = ''): HTMLElement {
   const node = document.createElement('i');
   node.className = `ico${extra ? ` ${extra}` : ''}`;
   node.setAttribute('aria-hidden', 'true');
@@ -58,7 +69,7 @@ export function icon(name: HudIcon, size: IconSize = 16, extra = ''): HTMLElemen
 }
 
 /** Point an icon element at another icon (no work when it already shows it). */
-export function setIcon(node: HTMLElement, name: HudIcon, size: IconSize = 16): void {
+export function setIcon(node: HTMLElement, name: HudIcon | `res:${string}`, size: IconSize = 16): void {
   if (node.dataset['icon'] === name && node.dataset['size'] === String(size) && node.style.backgroundImage !== '') return;
   node.dataset['icon'] = name;
   node.dataset['size'] = String(size);

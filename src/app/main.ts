@@ -137,7 +137,11 @@ async function boot(): Promise<void> {
       return true;
     }
   })();
-  const applyTextSize = (): void => document.documentElement.style.setProperty('--text-scale', String(TEXT_SIZES[textSize]!.scale));
+  const applyTextSize = (): void => {
+    document.documentElement.style.setProperty('--text-scale', String(TEXT_SIZES[textSize]!.scale));
+    // The menu system's frame shows the detail instead of the list at the largest size (M5-UI-02).
+    document.documentElement.dataset['textSize'] = TEXT_SIZES[textSize]!.id;
+  };
   applyTextSize();
   document.body.classList.toggle('reduce-motion', reducedMotion);
   let menuPaused = false;
@@ -401,6 +405,7 @@ async function boot(): Promise<void> {
       },
     },
     portraits,
+    (id) => registry.sprites[id] ?? null,
   );
   const minimap = el<HTMLCanvasElement>('minimap');
   minimap.addEventListener('click', () => {
@@ -662,7 +667,8 @@ async function boot(): Promise<void> {
         input.takeTaps();
         input.takeActionRequest();
       }
-      hud.setFlightVisible(panels.kind === 'none' || panels.kind === 'menu');
+      // The menu system's sheets cover the screen (M5-UI-02): the flight HUD hides under any of them.
+      hud.setFlightVisible(panels.kind === 'none');
       // The info panel describes the target as it was when opened: a target gone (or a panel over it) closes it.
       if (info.isOpen && (panels.isOpen || game.state.target === null)) closeInfo();
       if (++liveCounter % 20 === 0) panels.refreshLive();
@@ -724,6 +730,7 @@ async function boot(): Promise<void> {
     onDismiss: (lesson) => {
       game.dispatch({ type: 'DismissLesson', lesson });
     },
+    reveal: (selector) => panels.reveal(selector),
     onEndReplay: () => {
       game.dispatch({ type: 'EndTutorialReplay' });
     },

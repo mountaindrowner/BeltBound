@@ -1,6 +1,8 @@
 import type { SaveSummary } from '../application/save-summary.ts';
 import { h } from './dom.ts';
 import type { SoundSettings } from './panels.ts';
+import { settingsBody } from './settings.ts';
+import { btn, frame, ico } from './sheet.ts';
 
 /**
  * The title screen's menu and its sheets (ticket M5-INTRO-01): Continue with
@@ -82,29 +84,16 @@ export function confirmSheet(summary: SaveSummary, onNewGame: () => void, close:
   return h('section', { class: 'sheet', 'aria-label': 'New game' }, h('header', {}, h('h2', {}, 'New game'), h('button', { type: 'button', id: 'title-new-back', click: close }, 'Back')), body);
 }
 
+/** Settings from the title screen: the ship menu's own Settings page (M5-UI-02) in the shared frame, plus the story. */
 export function settingsSheet(settings: TitleSettings, onStory: () => void, rerender: () => void, close: () => void): HTMLElement {
-  const s = settings.sound();
-  const slider = (key: 'music' | 'effects' | 'ambience' | 'dialogue', label: string): HTMLElement => {
-    const input = h('input', { type: 'range', min: '0', max: '100', step: '5', value: String(Math.round(s[key] * 100)), id: `title-vol-${key}`, 'aria-label': `${label} volume` }) as HTMLInputElement;
-    const value = h('span', { class: 'sub' }, `${Math.round(s[key] * 100)}%`);
-    input.addEventListener('input', () => {
-      settings.setSound({ ...settings.sound(), [key]: Number(input.value) / 100 });
-      value.textContent = `${input.value}%`;
-    });
-    return h('div', { class: 'row volume' }, h('label', { class: 'grow', for: `title-vol-${key}` }, label), input, value);
-  };
   const body = h(
     'div',
-    { class: 'body' },
-    h('button', { type: 'button', id: 'title-mute', 'aria-pressed': String(s.muted), click: () => { settings.setSound({ ...settings.sound(), muted: !settings.sound().muted }); rerender(); } }, s.muted ? 'Sound is off: tap to turn on' : 'Mute all sound'),
-    h('div', { class: 'slot' }, slider('music', 'Music'), slider('effects', 'Effects'), slider('ambience', 'Ambience'), slider('dialogue', 'Alien chatter')),
-    h('button', { type: 'button', id: 'title-text-size', click: () => { settings.nextTextSize(); rerender(); } }, `Text size: ${settings.textSize()}`),
-    h('button', { type: 'button', id: 'title-motion', 'aria-pressed': String(settings.reducedMotion()), click: () => { settings.toggleReducedMotion(); rerender(); } }, settings.reducedMotion() ? 'Reduce motion: on (no shake, flashes or pans)' : 'Reduce motion: off'),
-    h('button', { type: 'button', id: 'title-controls', 'aria-pressed': String(settings.isMirrored()), click: () => { settings.toggleMirror(); rerender(); } }, `Controls: stick on the ${settings.isMirrored() ? 'right' : 'left'}`),
-    h('button', { type: 'button', id: 'title-settings-story', click: onStory }, 'Watch the story intro again'),
-    h('p', { class: 'note' }, 'Settings are kept on this device. The same settings are in the pause menu during play.'),
+    { class: 'settings scroll' },
+    settingsBody(settings, 'title', rerender),
+    h('div', { class: 'set-grid' }, h('div', { class: 'set-row' }, h('span', { class: 'set-name' }, ico('journal'), 'Story'), btn('Watch again', 'journal', onStory, { id: 'title-settings-story', 'aria-label': 'Watch the story intro again' }))),
+    h('p', { class: 'note' }, 'Settings are kept on this device. The same settings are in the ship menu during play.'),
   );
-  return h('section', { class: 'sheet', 'aria-label': 'Settings' }, h('header', {}, h('h2', {}, 'Settings'), h('button', { type: 'button', id: 'title-settings-back', click: close }, 'Back')), body);
+  return frame({ label: 'Settings', lead: { id: 'title-settings-back', icon: 'back', label: 'Back', onClick: close }, title: { icon: 'settings', text: 'Settings' }, body, className: 'title-settings' });
 }
 
 export function creditsSheet(info: CreditsInfo, close: () => void): HTMLElement {

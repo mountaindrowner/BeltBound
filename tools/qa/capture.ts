@@ -893,19 +893,56 @@ function salesBetween(before: Campaign, after: Campaign, except: string | null =
   return total;
 }
 
-/** Open the pause menu's journal, take a picture, and come back to the flight screen. */
+/**
+ * Open the ship menu's journal, take a picture, and come back to the flight screen. M5-UI-02: the journal is a list
+ * and the focused mission's detail; each row carries its full line ("2.3 Second Seat · done") in data-text, so the
+ * text read here is the sheet's words plus every row's line, as the old single-column journal showed them.
+ */
 async function journalShot(page: Page, player: Player, name: string, showText?: string): Promise<string> {
   await page.locator('#btn-pause').tap();
   await page.locator('#btn-journal').tap();
-  await page.waitForSelector('[data-mission], .role-head');
-  if (showText) await page.locator('#panel .row', { hasText: showText }).first().scrollIntoViewIfNeeded();
+  await page.locator('#journal-tab-missions').tap();
+  await page.waitForSelector('[data-mission], .li-head');
+  if (showText) await page.locator(`#panel [data-text*="${showText}"]`).first().scrollIntoViewIfNeeded();
   await page.waitForTimeout(200);
   await player.shot(name);
-  const text = (await page.locator('#panel').textContent()) ?? '';
-  await page.locator('#btn-journal-back').tap();
+  const text = await page.evaluate(() => {
+    const panel = document.getElementById('panel')!;
+    return [panel.textContent ?? '', ...[...panel.querySelectorAll('[data-text]')].map((n) => n.getAttribute('data-text') ?? '')].join('\n');
+  });
   await page.locator('#btn-resume').tap();
   await page.waitForSelector('#panel', { state: 'hidden' });
   return text;
+}
+
+/** M5-UI-02: the ship menu hub, on a rail page (#btn-journal, #btn-ship, #btn-codex, #btn-settings ...). */
+async function hubPage(page: Page, rail: string): Promise<void> {
+  await page.locator('#btn-pause').tap();
+  await page.locator(rail).tap();
+}
+
+/** M5-UI-02: focus a row of the open list (its detail shows that item's buttons). */
+async function focusRow(page: Page, key: string): Promise<void> {
+  await page.locator(`#panel [data-row="${key}"]`).first().tap();
+}
+
+/**
+ * M5-UI-02: the Market shows one good's quote and one action at a time. Focus its row (your hold to sell, the
+ * station's goods to buy) and the quantity (Buy 5, Fill, or Sell all), and return that action's button: the same
+ * data-buy / data-fill / data-sell button with the same exact label as before.
+ */
+async function marketAction(page: Page, kind: 'buy' | 'fill' | 'sell', resource: string): Promise<ReturnType<Page['locator']>> {
+  await focusRow(page, `${kind === 'sell' ? 'sell' : 'buy'}:${resource}`);
+  const qty = page.locator(`#panel [data-qty="${kind === 'fill' ? 'fill' : kind === 'buy' ? 'batch' : 'all'}"]`);
+  if ((await qty.count()) > 0 && (await qty.getAttribute('aria-pressed')) !== 'true' && !(await qty.isDisabled())) await qty.tap();
+  return page.locator(`button[data-${kind}="${resource}"]`);
+}
+
+/** M5-UI-02: the Workshop: tap the socket, then the module; return its Fit button (data-module, data-slot, same label). */
+async function workshopOffer(page: Page, module: string, slot: string): Promise<ReturnType<Page['locator']>> {
+  await page.locator(`#panel [data-socket="${slot}"]`).tap();
+  await page.locator(`#panel [data-offer="${module}"][data-offer-slot="${slot}"]`).tap();
+  return page.locator(`button[data-module="${module}"][data-slot="${slot}"]`);
 }
 
 /** Answer a waiting transmission from the flight screen, choice by choice. */
@@ -987,9 +1024,9 @@ async function coachOn(page: Page, id: string, target: string, timeout = 4000): 
       card: rect(document.getElementById('coach')),
       frame: rect(document.getElementById(sel ? 'coach-spot' : t.startsWith('world:') ? (document.getElementById('coach-bracket')?.hidden ? 'coach-edge' : 'coach-bracket') : 'coach-stick')),
       el: sel ? rect(document.querySelector(sel)) : null,
-      clip: sel ? rect(document.querySelector(sel)?.closest('.body') ?? null) : null,
+      clip: sel ? rect(document.querySelector(sel)?.closest('.ld-list, .ld-detail, .scroll, .body') ?? null) : null,
       actions: document.body.dataset['panel'] === 'none' ? rect(document.getElementById('action-cluster')) : null,
-      sheet: rect(document.querySelector('#panel .sheet')),
+      sheet: rect(document.querySelector('#panel .frame')),
       side: window.innerWidth / 2,
     };
   }, target);
@@ -1037,6 +1074,8 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   check(await page.locator('#btn-comms').isHidden(), 'COMMS should go dark after Ivo explains the drones');
   await player.travel([[site.x, site.y + 95]], 20);
   await player.act(site.id, site.x, site.y + 35, 'MANAGE', [site.x, site.y, site.manageRadius - 40]);
+  await page.locator('#colony-tab-build').tap();
+  await focusRow(page, 'build:building.industry.drone-bay');
   await page.waitForSelector('button[data-build="building.industry.drone-bay"]');
   const bay = page.locator('button[data-build="building.industry.drone-bay"]');
   check(((await bay.textContent()) ?? '') === 'Place', `the granted bay should be placed free, the button says "${await bay.textContent()}"`);
@@ -1047,12 +1086,14 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   check(withBay.credits === beforeBay.credits && (withBay.colonies[0]!.storage[PLATES] ?? 0) >= (beforeBay.colonies[0]!.storage[PLATES] ?? 0), `the granted bay should cost nothing (credits ${beforeBay.credits} → ${withBay.credits})`);
   check(JSON.stringify(withBay.colonies[0]!.drones.map((d) => d.def)) === JSON.stringify(['drone.mining.mk1', 'drone.cargo.mk1']), `the Union should deliver a mining and a cargo drone, got ${withBay.colonies[0]!.drones.map((d) => d.def).join(', ')}`);
   check((withBay.colonies[0]!.grants['building.industry.drone-bay'] ?? 0) === 0, 'the bay grant should be used up');
-  await page.evaluate(() => document.getElementById('colony-drones')?.scrollIntoView());
+  await page.locator('#colony-tab-drones').tap();
   await page.waitForTimeout(300);
   await player.shot('52-union-drones.png');
   const miner = withBay.colonies[0]!.drones.find((d) => d.def === 'drone.mining.mk1')!.id;
   const cargoDrone = withBay.colonies[0]!.drones.find((d) => d.def === 'drone.cargo.mk1')!.id;
+  await focusRow(page, `d:${miner}`);
   await page.locator(`button[data-drone="${miner}"][data-job="mine:resource.ferrite-ore"]`).tap();
+  await focusRow(page, `d:${cargoDrone}`);
   await page.locator(`button[data-drone="${cargoDrone}"][data-job="sell:${PLATES}"]`).tap();
   const assigned = await state();
   check(assigned.missions.active[HANDS]?.stage === 2, `both drones at work should leave only the delivery, stage ${assigned.missions.active[HANDS]?.stage}`);
@@ -1066,10 +1107,10 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   const handsDone = await watchMission(page, HANDS);
   await player.travel([[dock.x, dock.y + 95]], 20);
   await player.act(dock.id, dock.x, dock.y, 'DOCK', [dock.x, dock.y, dock.dockRadius - 40]);
-  await page.waitForSelector('button[data-buy="resource.fuel-cell"]');
+  await page.waitForSelector('#tab-trade');
   for (const [resource, taps] of [['resource.fuel-cell', 1], ['resource.coolant', 2]] as const) {
     for (let i = 0; i < taps; i++) {
-      const button = page.locator(`button[data-buy="${resource}"]`);
+      const button = await marketAction(page, 'buy', resource);
       const label = (await button.textContent()) ?? '';
       const price = Number(label.match(/−([\d,]+)/)?.[1]?.replace(/,/g, ''));
       const was = await state();
@@ -1151,7 +1192,7 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
     const here = await state();
     const hullMax = content.hulls.get(here.hullId)!.base.hull * 1000;
     if (here.combat.hull < hullMax * 0.6 && (here.supplies['supply.repair-kit'] ?? 0) > 0) {
-      await page.locator('#btn-pause').tap();
+      await hubPage(page, '#btn-ship');
       await page.locator('#btn-use-repair-kit').tap();
       await page.locator('#btn-resume').tap();
       await page.waitForSelector('#panel', { state: 'hidden' });
@@ -1249,10 +1290,11 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   await page.waitForSelector('#tab-hangar');
   // She comes bare: fly her for a moment, bolt Mara's spare Mk II laser on, then back into the Kestrel.
   await page.locator('#tab-hangar').tap();
+  await focusRow(page, `own:${burroId}`);
   await page.locator(`button[data-fly="${burroId}"]`).tap();
   await page.waitForFunction((id) => (window as unknown as { beltbornState: () => { activeShipId: string } }).beltbornState().activeShipId === id, burroId, { timeout: 3000 });
   await page.locator('#tab-workshop').tap();
-  const laser = page.locator('button[data-module="module.mining.laser-mk2"][data-slot="mining-1"]');
+  const laser = await workshopOffer(page, 'module.mining.laser-mk2', 'mining-1');
   check(((await laser.textContent()) ?? '') === 'Fit (owned)', `Mara's spare laser should be offered as owned, got "${await laser.textContent()}"`);
   const beforeFit = await state();
   await laser.tap();
@@ -1260,14 +1302,17 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   await player.shot('65-burro-laser.png');
   check((await state()).credits === beforeFit.credits, 'fitting an owned laser should cost nothing');
   await page.locator('#tab-hangar').tap();
+  await focusRow(page, `own:${kestrelId}`);
   await page.locator(`button[data-fly="${kestrelId}"]`).tap();
   await page.waitForFunction((id) => (window as unknown as { beltbornState: () => { activeShipId: string } }).beltbornState().activeShipId === id, kestrelId, { timeout: 3000 });
   const fee = content.fleet.captainFee[content.hulls.get('hull.union.burro')!.class];
   const beforeHire = await state();
+  await focusRow(page, `own:${burroId}`);
   await page.locator(`button[data-hire="${burroId}"]`).tap();
-  await page.waitForSelector(`button[data-jobs="${burroId}"]`);
+  // M5-UI-02: the jobs show at once (ship, job, target): pick the job kind, then Assign on a target.
+  await page.waitForSelector(`button[data-assign^="${burroId}|"]`);
   check((await state()).credits === beforeHire.credits - fee, `a captain for the Burro should cost exactly ${fee} Cr`);
-  await page.locator(`button[data-jobs="${burroId}"]`).tap();
+  await page.locator('#panel [data-job-kind="mine"]').tap();
   const mine = page.locator(`button[data-assign^="${burroId}|"][data-assign*='"kind":"mine"']:not([disabled])`).first();
   await mine.waitFor();
   await player.shot('66-burro-jobs.png');
@@ -1528,6 +1573,7 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
     const resource = [...content.resources.values()].find((r) => r.name.toLowerCase() === best[2])!.id;
     const to = [...content.sectors.values()].flatMap((sec) => sec.stations.map((st) => ({ sector: sec.id, st }))).find((x) => x.st.name === best[3])!;
     const lanes = Number(best[5] ?? 0);
+    await focusRow(page, `buy:${resource}`);
     const remembered = ((await page.locator(`[data-known="${resource}"]`).textContent()) ?? '').trim();
     if (runs === 1) {
       firstRun = best[0]!;
@@ -1536,13 +1582,14 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
     // Fuel for the lanes there (bought in fives), then fill the hold.
     for (let i = 0; i < 2 && ((await state()).cargo[FUEL] ?? 0) < lanes; i++) {
       const was = await state();
-      const label = (await page.locator(`button[data-buy="${FUEL}"]`).textContent()) ?? '';
-      await page.locator(`button[data-buy="${FUEL}"]`).tap();
+      const buyFuel = await marketAction(page, 'buy', FUEL);
+      const label = (await buyFuel.textContent()) ?? '';
+      await buyFuel.tap();
       await page.waitForFunction(([r, n]) => ((window as unknown as { beltbornState: () => { cargo: Record<string, number> } }).beltbornState().cargo[r as string] ?? 0) === n, [FUEL, (was.cargo[FUEL] ?? 0) + 5] as const, { timeout: 3000 });
       const now = await state();
       check(now.credits - salesBetween(was, now) === was.credits - Number(label.match(/−([\d,]+)/)?.[1]?.replace(/,/g, '')), `${label} should cost exactly what it says`);
     }
-    const fill = page.locator(`button[data-fill="${resource}"]`);
+    const fill = await marketAction(page, 'fill', resource);
     const fillLabel = (await fill.textContent()) ?? '';
     const [, units, cost] = fillLabel.match(/^Fill (\d+) · −([\d,]+)$/) ?? [];
     const beforeBuy = await state();
@@ -1554,7 +1601,7 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
     await undock(page);
     await flyToSector(page, player, to.sector);
     await dockHere(page, player);
-    const sell = page.locator(`button[data-sell="${resource}"]`);
+    const sell = await marketAction(page, 'sell', resource);
     const sellLabel = (await sell.textContent()) ?? '';
     const sale = Number(sellLabel.match(/\+([\d,]+)$/)?.[1]?.replace(/,/g, ''));
     const beforeSale = await state();
@@ -1567,8 +1614,9 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
     // Fuel home: buy here if the hold is short of the lanes back.
     for (let i = 0; i < 2 && ((await state()).cargo[FUEL] ?? 0) < lanes; i++) {
       const was = await state();
-      const label = (await page.locator(`button[data-buy="${FUEL}"]`).textContent()) ?? '';
-      await page.locator(`button[data-buy="${FUEL}"]`).tap();
+      const buyFuel = await marketAction(page, 'buy', FUEL);
+      const label = (await buyFuel.textContent()) ?? '';
+      await buyFuel.tap();
       await page.waitForFunction(([r, n]) => ((window as unknown as { beltbornState: () => { cargo: Record<string, number> } }).beltbornState().cargo[r as string] ?? 0) === n, [FUEL, (was.cargo[FUEL] ?? 0) + 5] as const, { timeout: 3000 });
       const now = await state();
       check(now.credits - salesBetween(was, now) === was.credits - Number(label.match(/−([\d,]+)/)?.[1]?.replace(/,/g, '')), `${label} should cost exactly what it says`);
@@ -1608,7 +1656,7 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
   check((await objectiveOf(page)) === 'A Ship Without a Captain: Board the Jackal, or take its surrender, or tow the Dazzle instead', `HUD after Mara: ${await objectiveOf(page)}`);
   await dockHere(page, player);
   await page.locator('#tab-workshop').tap();
-  const ion = page.locator('button[data-module="module.weapon.ion-cannon-mk1"][data-slot="weapon-1"]');
+  const ion = await workshopOffer(page, 'module.weapon.ion-cannon-mk1', 'weapon-1');
   check(((await ion.textContent()) ?? '') === 'Fit (owned)', `the loaned ion cannon should be offered as owned, got "${await ion.textContent()}"`);
   const beforeIon = await state();
   await ion.tap();
@@ -2013,7 +2061,7 @@ async function pageFromSave(context: BrowserContext, text: string): Promise<{ pa
 /** Fit an owned module in a slot from the Workshop tab by touch (docked), checking it costs nothing. */
 async function fitOwned(page: Page, player: Player, module: string, slot: string): Promise<void> {
   await page.locator('#tab-workshop').tap();
-  const button = page.locator(`button[data-module="${module}"][data-slot="${slot}"]`);
+  const button = await workshopOffer(page, module, slot);
   const label = (await button.textContent()) ?? '';
   check(label === 'Fit (owned)', `${module} should be offered for ${slot} as owned, got "${label}"`);
   const before = (await player.state()) as Campaign;
@@ -2072,8 +2120,9 @@ async function chapterFour(context: BrowserContext, page0: Page, player0: Player
   if ((s.cargo[FUEL] ?? 0) < 1) {
     await dockHere(page, player);
     const was = await state();
-    const label = (await page.locator(`button[data-buy="${FUEL}"]`).textContent()) ?? '';
-    await page.locator(`button[data-buy="${FUEL}"]`).tap();
+    const buyFuel = await marketAction(page, 'buy', FUEL);
+    const label = (await buyFuel.textContent()) ?? '';
+    await buyFuel.tap();
     await page.waitForFunction(([r, n]) => ((window as unknown as { beltbornState: () => { cargo: Record<string, number> } }).beltbornState().cargo[r as string] ?? 0) === n, [FUEL, (was.cargo[FUEL] ?? 0) + 5] as const, { timeout: 3000 });
     const now = await state();
     check(now.credits - salesBetween(camp(was), camp(now)) === was.credits - Number(label.match(/−([\d,]+)/)?.[1]?.replace(/,/g, '')), `${label} should cost exactly what it says`);
@@ -2195,9 +2244,10 @@ async function chapterFour(context: BrowserContext, page0: Page, player0: Player
   while (((await state()).cargo[PLATES] ?? 0) < 40 && bought < 10) {
     bought++;
     const was = await state();
-    const label = (await page.locator(`button[data-buy="${PLATES}"]`).textContent()) ?? '';
+    const buyPlates = await marketAction(page, 'buy', PLATES);
+    const label = (await buyPlates.textContent()) ?? '';
     const cost = Number(label.match(/^Buy 5 · −([\d,]+)$/)?.[1]?.replace(/,/g, ''));
-    await page.locator(`button[data-buy="${PLATES}"]`).tap();
+    await buyPlates.tap();
     await page.waitForFunction(([r, n]) => ((window as unknown as { beltbornState: () => { cargo: Record<string, number> } }).beltbornState().cargo[r as string] ?? 0) === n, [PLATES, (was.cargo[PLATES] ?? 0) + 5] as const, { timeout: 3000 });
     const now = await state();
     check(cost > 0 && now.credits - salesBetween(camp(was), camp(now)) === was.credits - cost, `"${label}" should cost exactly what it says (credits ${credits(was)} → ${credits(now)})`);
@@ -2293,7 +2343,7 @@ async function chapterFour(context: BrowserContext, page0: Page, player0: Player
   // Through the Ore Crown Gate; the forty plates sold by hand at Crown Watch.
   await flyToSector(page, player, CROWN);
   await dockHere(page, player);
-  const sellPlates = page.locator(`button[data-sell="${PLATES}"]`);
+  const sellPlates = await marketAction(page, 'sell', PLATES);
   const plateLabel = (await sellPlates.textContent()) ?? '';
   const plateSale = Number(plateLabel.match(/\+([\d,]+)$/)?.[1]?.replace(/,/g, ''));
   const beforePlates = await state();
@@ -2577,6 +2627,7 @@ async function flyJackal(page: Page, player: Player, jackal: string): Promise<vo
   };
   await dockHere(page, player);
   await page.locator('#tab-hangar').tap();
+  await focusRow(page, `own:${jackal}`);
   await page.locator(`button[data-fly="${jackal}"]`).tap();
   await page.waitForFunction((id) => (window as unknown as { beltbornState: () => { activeShipId: string } }).beltbornState().activeShipId === id, jackal, { timeout: 3000 });
   const hurt = await hullOf();
@@ -3043,7 +3094,7 @@ try {
     await second.page.locator('#title-continue').tap();
     await frontIs(second.page, 'off');
     check((await second.player.state()).credits === 4321, 'title: Continue should resume the saved game');
-    await second.page.locator('#btn-pause').tap();
+    await hubPage(second.page, '#btn-settings');
     await second.page.locator('#btn-title').tap();
     await frontIs(second.page, 'menu');
     const parked = (await second.player.state()).tick;
@@ -3106,14 +3157,12 @@ try {
       music = await page.evaluate(() => (window as unknown as { beltbornAudioMusic: () => string | null }).beltbornAudioMusic());
     }
     check((music ?? '').startsWith('sample:music.anchor-of-home:'), `the Anchor's recorded theme should be playing after the first touch (got ${music})`);
-    await page.locator('#btn-pause').tap();
-    await page.locator('#btn-sound').tap();
+    await hubPage(page, '#btn-settings');
     await page.waitForSelector('#vol-music');
     await page.screenshot({ path: join(OUT, '50-sound-settings.png') });
     await page.locator('#btn-mute').tap();
     const stored = await page.evaluate(() => localStorage.getItem('beltborn.settings.sound'));
     check((stored ?? '').includes('"muted":true'), 'mute should be remembered');
-    await page.locator('#btn-sound-back').tap();
     await page.locator('#btn-motion').tap();
     const reduced = await page.evaluate(() => document.body.classList.contains('reduce-motion') && localStorage.getItem('beltborn.settings.reduce-motion') === '1');
     check(reduced, 'Reduce motion should apply at once and be remembered');
@@ -3206,7 +3255,7 @@ try {
     const signalling = 'Someone is signalling to the south-west — tap their ship and TALK.';
     check(((await page.locator('#coach .coach-line').textContent()) ?? '') === `Undock. ${signalling}`, `docked, PIP should say to undock first (got "${await page.locator('#coach .coach-line').textContent()}")`);
     // M5-F1: the sheet beside the coach card keeps the station's name on one line.
-    const title = await page.locator('#panel .sheet header h2').evaluate((h) => ({ height: h.getBoundingClientRect().height, font: parseFloat(getComputedStyle(h).fontSize) }));
+    const title = await page.locator('#panel .fr-head h2').evaluate((h) => ({ height: h.getBoundingClientRect().height, font: parseFloat(getComputedStyle(h).fontSize) }));
     check(title.height < title.font * 2, `the narrowed sheet should not wrap the station name (title ${Math.round(title.height)} px tall at ${title.font} px)`);
     await page.locator('#btn-undock').tap();
     await page.waitForSelector('#panel', { state: 'hidden' });
@@ -3359,24 +3408,35 @@ try {
     await coachOn(page, 'lesson.manage', 'element:#btn-action');
     await page.locator('#btn-action').tap();
     await page.waitForSelector('#colony-bottleneck');
+    // M5-UI-02: buildings are placed from the colony's Build tab, one focused row at a time.
+    await page.locator('#colony-tab-build').tap();
+    await focusRow(page, 'build:building.power.solar-array');
     await coachOn(page, 'lesson.build', 'element:button[data-build="building.power.solar-array"]:not([disabled])');
     const learned = ((await player.state()) as unknown as { tutorial: { lessons: string[] } }).tutorial.lessons;
     check(learned.includes('lesson.claim') && learned.includes('lesson.manage'), `claiming and pressing MANAGE should be learned (${learned.join(', ')})`);
+    await page.locator('#colony-tab-overview').tap();
     check(((await page.locator('#colony-bottleneck').textContent()) ?? '').includes('starter kit'), 'colony should point at the starter kit first');
     const creditsBeforeBuild = (await player.state()).credits;
-    await page.locator('button[data-build="building.industry.refinery"]').tap();
-    await page.locator('button[data-build="building.power.solar-array"]').tap();
-    await page.locator('button[data-build="building.storage.depot"]').tap();
+    await page.locator('#colony-tab-build').tap();
+    for (const def of ['building.industry.refinery', 'building.power.solar-array', 'building.storage.depot']) {
+      await focusRow(page, `build:${def}`);
+      await page.locator(`button[data-build="${def}"]`).tap();
+    }
     await page.waitForFunction(() => (window as unknown as { beltbornState: () => { colonies: { buildings: unknown[] }[] } }).beltbornState().colonies[0]!.buildings.length === 3);
     check((await player.state()).credits === creditsBeforeBuild - 300 - 250, 'starter refinery should be free, the solar array exactly 300 Cr and the depot 250 Cr');
+    await page.locator('#colony-tab-storage').tap();
     await page.locator('#btn-unload-all').tap();
     await page.waitForFunction(() => Number(document.body.dataset['cargo']) === 0);
+    await page.locator('#colony-tab-overview').tap();
+    await page.locator('#panel [data-row^="b:"]', { hasText: 'Refinery' }).first().tap();
     await page.locator('button[data-recipe="recipe.ferrite-plates"]').tap();
     await page.waitForTimeout(1500);
     await player.shot('11-colony-working.png');
     await page.waitForFunction(() => ((window as unknown as { beltbornState: () => { colonies: { storage: Record<string, number> }[] } }).beltbornState().colonies[0]!.storage['resource.ferrite-plates'] ?? 0) >= 3, undefined, { timeout: 25_000 });
     const withPlates = (await player.state()) as Probe & { colonies: { storage: Record<string, number>; buildings: unknown[] }[] };
     check((withPlates.colonies[0]!.storage['resource.ferrite-plates'] ?? 0) >= 3, 'the first batch should have produced 3 plates');
+    await page.locator('#colony-tab-storage').tap();
+    await focusRow(page, 's:resource.ferrite-plates');
     await page.locator('button[data-load="resource.ferrite-plates"]').tap();
     await page.waitForFunction(() => Number(document.body.dataset['cargo']) >= 3);
     await page.locator('#btn-colony-close').tap();
@@ -3466,7 +3526,7 @@ try {
       check(((await page.locator('#coach .coach-line').textContent()) ?? '') === 'Drag on the right side of the screen to fly.', 'mirrored: PIP should name the right side');
       await player.shot('70-coach-mirrored.png');
       // Hints off: no card, no highlight; the plain objective strip says the step.
-      await page.locator('#btn-pause').tap();
+      await hubPage(page, '#btn-settings');
       await page.locator('#btn-hints').tap();
       check((await page.evaluate(() => localStorage.getItem('beltborn.settings.hints'))) === '0', 'Hints off should be remembered on the device');
       await page.locator('#btn-resume').tap();
@@ -3474,7 +3534,7 @@ try {
       check((await page.locator('#coach').isHidden()) && (await page.locator('#coach-stick').isHidden()), 'hints off should hide the coach card and its highlight');
       check((await page.locator('#objective').isVisible()) && (await objectiveOf(page)) === 'Drag on the right side of the screen to fly.', `hints off should keep the objective strip (got "${await objectiveOf(page)}")`);
       // Back on, skip, then replay: coaching only, progress untouched.
-      await page.locator('#btn-pause').tap();
+      await hubPage(page, '#btn-settings');
       await page.locator('#btn-hints').tap();
       await page.locator('#btn-skip-tutorial').tap();
       const skippedAt = await coached();
@@ -3497,8 +3557,9 @@ try {
       await page.locator('#btn-pause').tap();
       await page.locator('#btn-journal').tap();
       await page.locator('#btn-lessons').tap();
-      await page.locator('[data-lesson="basics.move"] summary').tap();
-      check(((await page.locator('[data-lesson="basics.move"]').textContent()) ?? '').includes('BRAKE'), 'a lesson should open to its "why"');
+      // M5-UI-02: a lesson is a row; its "why" is the detail beside it.
+      await page.locator('[data-lesson="basics.move"]').tap();
+      check(((await page.locator('#lesson-detail').textContent()) ?? '').includes('BRAKE'), 'a lesson should open to its "why"');
       check(await page.locator('[data-lesson="lesson.scan"]').isVisible(), 'a lesson put away should be listed to read again');
       await player.shot('71-lessons-page.png');
       check(errors.length === 0, `coaching console errors: ${errors.join(' | ')}`);
@@ -3547,11 +3608,18 @@ try {
 
       await player.tapWorld(330, -200);
       await page.locator('#btn-action').tap();
-      await page.waitForSelector('#colony-drones');
+      await page.waitForSelector('#colony-tab-build');
+      await page.locator('#colony-tab-build').tap();
+      await focusRow(page, 'build:building.industry.drone-bay');
       await page.locator('button[data-build="building.industry.drone-bay"]').tap();
+      await page.locator('#colony-tab-drones').tap();
+      await focusRow(page, 'offer:drone.mining.mk1');
       await page.locator('button[data-buy-drone="drone.mining.mk1"]').tap();
+      await focusRow(page, 'd:drone.instance.1');
       await page.locator('button[data-drone="drone.instance.1"][data-job="mine:resource.ferrite-ore"]').tap();
+      await focusRow(page, 'offer:drone.cargo.mk1');
       await page.locator('button[data-buy-drone="drone.cargo.mk1"]').tap();
+      await focusRow(page, 'd:drone.instance.2');
       await page.locator('button[data-drone="drone.instance.2"][data-job="sell:resource.ferrite-plates"]').tap();
       s = (await player.state()) as typeof s;
       check(s.colonies[0]!.drones.length === 2, 'two drones should be owned');
@@ -3663,6 +3731,7 @@ try {
       await page.locator('#btn-action').tap();
       await page.waitForSelector('#tab-hangar');
       await page.locator('#tab-hangar').tap();
+      await focusRow(page, `own:${won.hangar[0]!.id}`);
       const sell = page.locator(`button[data-sell-ship="${won.hangar[0]!.id}"]`);
       const offer = Number(((await sell.textContent()) ?? '').replace(/[^0-9]/g, ''));
       await sell.tap();
@@ -3699,6 +3768,7 @@ try {
       await page.waitForSelector('#tab-contracts');
       await page.locator('#tab-contracts').tap();
       await player.shot('34-jobs-board.png');
+      await focusRow(page, `o:${offer!.id}`);
       await page.locator(`button[data-accept="${offer!.id}"]`).tap();
       const credits = (await player.state()).credits;
       await page.locator(`button[data-complete="${offer!.id}"]`).tap();
@@ -3742,7 +3812,7 @@ try {
       check(!(await page.locator('button[data-accept]').first().isDisabled()), 'work should be offered again after amends');
       await page.locator('#btn-undock').tap();
       await page.waitForSelector('#panel', { state: 'hidden' });
-      await page.locator('#btn-pause').tap();
+      await hubPage(page, '#btn-codex');
       await page.locator('#btn-standing').tap();
       await page.waitForSelector('[data-faction="faction.red-wake"]');
       await player.shot('38-standing.png');
@@ -3802,8 +3872,10 @@ try {
       const { page, player, errors } = await open(fresh, '?e2e=1');
       await page.waitForSelector('#tab-hangar');
       await page.locator('#tab-hangar').tap();
+      await focusRow(page, 'own:ship.instance.2');
       await page.locator('button[data-hire="ship.instance.2"]').tap();
-      await page.locator('button[data-jobs="ship.instance.2"]').tap();
+      // M5-UI-02: the jobs show at once, the best job's kind first.
+      await page.waitForSelector('button[data-assign^="ship.instance.2|"]');
       await player.shot('42-fleet-jobs.png');
       const assign = page.locator('button[data-assign^="ship.instance.2|"]:not([disabled])').first();
       const order = ((await assign.getAttribute('data-assign')) ?? '').split('|')[1] ?? '';
@@ -3898,9 +3970,10 @@ try {
       await player.shot('48-klykk-hail.png');
       await page.locator('#btn-undock').tap();
       await page.waitForSelector('#panel', { state: 'hidden' });
-      await page.locator('#btn-pause').tap();
-      await page.locator('#btn-codex').tap();
+      await hubPage(page, '#btn-codex');
+      await page.locator('#codex-tab-languages').tap();
       await page.waitForSelector('[data-language="language.clicktrade"]');
+      await page.locator('[data-language="language.clicktrade"]').tap();
       await player.shot('49-codex.png');
       const learned = await page.locator('[data-phrase^="language.clicktrade/"] .good').count();
       check(learned === 4, `the codex should show four learned meanings, got ${learned}`);
@@ -3919,10 +3992,12 @@ try {
       await page.waitForSelector('#tab-hangar');
       await page.locator('#tab-hangar').tap();
       await player.shot('21-hangar.png');
+      await focusRow(page, 'hull:hull.vela.needle');
       await page.locator('button[data-buy-hull="hull.vela.needle"]').tap();
+      await focusRow(page, 'own:ship.instance.2');
       await page.locator('button[data-fly="ship.instance.2"]').tap();
       await page.locator('#tab-workshop').tap();
-      await page.locator('button[data-module="module.weapon.pulse-laser-mk1"][data-slot="weapon-1"]').tap();
+      await (await workshopOffer(page, 'module.weapon.pulse-laser-mk1', 'weapon-1')).tap();
       let s = (await player.state()) as Probe & { activeShipId: string; hullId: string; hangar: { id: string; fit: Record<string, string> }[] };
       check(s.activeShipId === 'ship.instance.2' && s.hullId === 'hull.vela.needle', 'should now be flying the Needle');
       check(s.credits === 7000 - 5500 - 850, `Needle and pulse laser should cost exactly 6,350 Cr (credits ${s.credits})`);
@@ -3963,7 +4038,7 @@ try {
       await page.locator('#map-tab-system').tap();
       await page.locator('#map-canvas').waitFor();
       // Choose Shale Belt on the system chart via its list row, then set a course.
-      await page.locator('.map-side .row', { hasText: 'Shale Belt' }).first().tap();
+      await page.locator('.map-side .li', { hasText: 'Shale Belt' }).first().tap();
       await page.locator('button[data-course-sector="sector.anchor.shale-belt"]').tap();
       await page.waitForSelector('#panel', { state: 'hidden' });
       // The HUD fills the course line on its next frame.

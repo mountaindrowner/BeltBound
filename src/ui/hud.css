@@ -563,22 +563,7 @@ button:focus-visible {
   display: block;
   margin-top: 2px;
 }
-/* Workshop: six large stats, then the advanced view. */
-#ship-stats.stats6 {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 4px 10px;
-}
-
-#ship-stats.stats6 span {
-  display: flex;
-  flex-direction: column;
-}
-
-#ship-stats.stats6 b {
-  font-size: 1.25em;
-}
-
+/* Workshop: the advanced view (M5-UI-02: the six stats are laid out by src/ui/menus.css). */
 details.advanced {
   margin: 4px 0 8px;
   border: 1px solid var(--navy-2);

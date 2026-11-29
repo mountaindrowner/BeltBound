@@ -1,0 +1,410 @@
+import { resourceIcon } from '../application/menu-views.ts';
+import { selectSectorMap } from '../application/navigation.ts';
+import { selectCargo } from '../application/menu-views.ts';
+import { selectContracts, selectExpeditions, selectHangar, selectTrade, selectWorkshop, type ContractView, type ModuleOffer, type SlotView, type TradeRow } from '../application/selectors.ts';
+import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
+import { contactReadings } from '../domain/species.ts';
+import { h } from './dom.ts';
+import { fleetBlock, shipFigure, spritePicture } from './hub.ts';
+import type { PanelHost } from './panels.ts';
+import { portraitFull, portraitSmall } from './portraits.ts';
+import { btn, confirmBtn, detailPane, facts, ico, listDetail, listHead, listRow, note, segmented, type Fact, type IconName } from './sheet.ts';
+
+/**
+ * The station screens on the bottom-nav frame (M5-UI-02): Market, Workshop, Hangar, Jobs, Expedition (where
+ * offered) and People. Every number is the selectors' (the same quote and fit functions the commands use); every
+ * button dispatches a command. The ids and data attributes tools/qa/capture.ts drives are kept on the same actions.
+ */
+
+export type StationTab = 'trade' | 'workshop' | 'hangar' | 'contracts' | 'expedition' | 'people';
+
+const fmt = (n: number): string => n.toLocaleString('en-US');
+/** 'union-works' -> 'Union Works' */
+const maker = (id: string): string => id.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+
+export function stationBody(host: PanelHost, tab: StationTab): { body: HTMLElement; chips?: HTMLElement[]; sub?: string | null } {
+  switch (tab) {
+    case 'trade':
+      return marketPage(host);
+    case 'workshop':
+      return { body: workshopPage(host) };
+    case 'hangar':
+      return { body: hangarPage(host) };
+    case 'contracts':
+      return { body: jobsPage(host) };
+    case 'expedition':
+      return { body: expeditionPage(host) };
+    case 'people':
+      return { body: peoplePage(host) };
+  }
+}
+
+// ---------- Market ----------
+
+/**
+ * Your hold and the station's goods side by side; the focused good's detail has one quote and one action with a
+ * quantity (sell one or all; buy five or fill the hold), each the selector's exact total.
+ */
+function marketPage(host: PanelHost): { body: HTMLElement; chips?: HTMLElement[]; sub?: string | null } {
+  const { game } = host;
+  const view = selectTrade(game.content, game.state)!;
+  const cargo = selectCargo(game.content, game.state);
+  const rowOf = (r: string): TradeRow | undefined => view.rows.find((x) => x.resource === r);
+  const keys = [...cargo.items.map((i) => `sell:${i.resource}`), ...view.rows.map((r) => `buy:${r.resource}`)];
+  const focus = host.pick(keys);
+  const hold: HTMLElement[] = [
+    listHead(`YOUR HOLD ${cargo.used}/${cargo.capacity}`),
+    btn(view.sellEverythingUnits === 0 ? 'Nothing to sell' : `Sell all ore: ${view.sellEverythingUnits} for ${fmt(view.sellEverythingTotal)} Cr`, 'credits', () => host.run(game.dispatch({ type: 'SellAll', quoteVersion: view.quoteVersion })), { id: 'btn-sell-all', class: 'primary wide', disabled: view.sellEverythingUnits === 0 }),
+  ];
+  if (cargo.items.length === 0) hold.push(note('The hold is empty.'));
+  for (const i of cargo.items) {
+    const r = rowOf(i.resource);
+    hold.push(listRow({ key: `sell:${i.resource}`, icon: i.icon as IconName, label: i.name, badge: String(i.units), lock: i.protected, dim: r === undefined, attrs: { 'data-hold': i.resource } }, focus === `sell:${i.resource}`, (k) => host.select(k)));
+  }
+  const goods: HTMLElement[] = [listHead('FOR SALE')];
+  for (const r of view.rows) goods.push(listRow({ key: `buy:${r.resource}`, icon: resourceIcon(r.resource) as IconName, label: r.name, sub: `stock ${r.stock}`, badge: `${fmt(r.unitBuy)} Cr`, attrs: { 'data-goods': r.resource } }, focus === `buy:${r.resource}`, (k) => host.select(k)));
+  // What you have learned about other markets (masterplan 3.1: learn spreads and cargo limits), and the fee here.
+  if (view.brokerage) goods.push(note(view.brokerage.note, '', 'trade-brokerage'));
+  goods.push(h('p', { class: view.bestRun ? 'note good' : 'note', id: 'trade-best-run' }, view.bestRun ? `Best run you know from here: ${view.bestRun.text}.` : view.stationsKnown === 0 ? 'Dock at other stations to learn their prices: each one you visit is remembered here.' : `No profitable run from here at the prices you remember (${view.stationsKnown} other station${view.stationsKnown === 1 ? '' : 's'} known).`));
+
+  let detail: HTMLElement = detailPane({ icon: 'market', title: view.station, text: 'Tap a good in your hold to sell it, or one for sale to buy it.' });
+  if (focus !== null) {
+    const [side, resource] = focus.split(':') as ['sell' | 'buy', string];
+    const r = rowOf(resource);
+    const name = game.content.resources.get(resource)!.name;
+    const held = game.state.cargo[resource] ?? 0;
+    const known: Fact[] = r?.known ? [{ icon: 'station', text: `${r.known.station}: paid ${r.known.unitSell}, asked ${r.known.unitBuy} · seen ${r.known.seen}${r.known.lanes > 0 ? `, ${r.known.lanes} lane${r.known.lanes === 1 ? '' : 's'} away` : ''}`, attrs: { 'data-known': resource } }] : [];
+    const run: Fact[] = r?.run ? [{ icon: 'objective', text: `Full hold of ${r.run.units}: −${fmt(r.run.cost)} here, +${fmt(r.run.sale)} at ${r.run.station}: ${r.run.profit >= 0 ? '+' : '−'}${fmt(Math.abs(r.run.profit))} Cr`, tone: r.run.profit > 0 ? 'good' : 'warn', attrs: { 'data-run': resource } }] : [];
+    if (side === 'sell') {
+      const qty = host.mem.get('market.sell') === 'one' ? 'one' : 'all';
+      const body: HTMLElement[] = [];
+      let action: HTMLElement | null = null;
+      if (!r) body.push(note('Not bought here.', 'warn'));
+      else {
+        body.push(segmented('Quantity', [{ key: 'one', text: '1', disabled: held < 1, attrs: { 'data-qty': 'one' } }, { key: 'all', text: `All ${held}`, attrs: { 'data-qty': 'all' } }], qty, (k) => { host.mem.set('market.sell', k); host.rerender(); }));
+        action =
+          qty === 'one'
+            ? btn(`Sell 1 · +${fmt(r.unitSell)}`, 'credits', () => host.run(game.dispatch({ type: 'Sell', resource, units: 1, quoteVersion: view.quoteVersion })), { 'data-sell-one': resource, disabled: held === 0 }, true)
+            : btn(held === 0 ? 'Sell' : `Sell ${held} · +${fmt(r.sellAllTotal)}`, 'credits', () => host.run(game.dispatch({ type: 'Sell', resource, units: held, quoteVersion: view.quoteVersion })), { 'data-sell': resource, disabled: held === 0 }, true);
+      }
+      const protectedNote = game.content.resources.get(resource)!.protected ? [{ icon: 'lock' as const, text: 'Protected: Sell all never takes it' }] : [];
+      detail = detailPane({
+        icon: resourceIcon(resource) as IconName,
+        title: name,
+        kind: r ? `You have ${held} · they pay ${fmt(r.unitSell)} Cr each · stock ${r.stock}` : `You have ${held}`,
+        body: [...body, facts([...protectedNote, ...known])],
+        actions: [action],
+      });
+    } else if (r) {
+      const qty = host.mem.get('market.buy') === 'fill' ? 'fill' : 'batch';
+      const action =
+        qty === 'fill'
+          ? btn(r.fillUnits <= r.buyUnits ? 'Fill hold' : `Fill ${r.fillUnits} · −${fmt(r.fillTotal)}`, 'cargo', () => host.run(game.dispatch({ type: 'Buy', resource, units: r.fillUnits, quoteVersion: view.quoteVersion })), { 'data-fill': resource, disabled: r.fillUnits <= r.buyUnits, title: 'Buy as many as the hold, the stock and your credits allow' }, true)
+          : btn(r.buyBlocked ?? `Buy ${r.buyUnits} · −${fmt(r.buyTotal)}`, 'cargo', () => host.run(game.dispatch({ type: 'Buy', resource, units: r.buyUnits, quoteVersion: view.quoteVersion })), { 'data-buy': resource, disabled: r.buyBlocked !== null, title: r.buyBlocked ?? '' }, true);
+      detail = detailPane({
+        icon: resourceIcon(resource) as IconName,
+        title: name,
+        kind: `They ask ${fmt(r.unitBuy)} Cr each · stock ${r.stock} · you hold ${r.held}`,
+        body: [segmented('Quantity', [{ key: 'batch', text: String(r.buyUnits), attrs: { 'data-qty': 'batch' } }, { key: 'fill', text: 'Fill', disabled: r.fillUnits <= r.buyUnits, attrs: { 'data-qty': 'fill' } }], qty, (k) => { host.mem.set('market.buy', k); host.rerender(); }), facts([...known, ...run])],
+        actions: [action],
+      });
+    }
+  }
+  const body = h('div', { class: `ld market${host.showDetail ? ' show-detail' : ''}` }, h('div', { class: 'ld-list' }, ...hold), h('div', { class: 'ld-list goods' }, ...goods), h('div', { class: 'ld-detail' }, h('button', { type: 'button', class: 'ld-back', click: () => host.toList() }, ico('back'), h('span', {}, 'List')), detail));
+  return { body };
+}
+
+// ---------- Workshop ----------
+
+/** "hull +10 · speed -5% · power 12/40" as +/− lines with words (never colour alone). */
+function deltaLines(delta: string): HTMLElement {
+  return h(
+    'div',
+    { class: 'compare' },
+    ...delta.split(' · ').map((part) => {
+      const plus = /\+/.test(part);
+      const minus = /\s-\d/.test(part);
+      return h('div', { class: plus ? 'plus' : minus ? 'minus' : '' }, h('b', {}, plus ? '+' : minus ? '−' : '·'), h('span', {}, part.replace(/\s-(\d)/, ' −$1')));
+    }),
+  );
+}
+
+/**
+ * Tap a socket, then a module, see its +/− preview (the selector's dry run with evaluateFit and slotBlocker), then
+ * Fit. Undo puts the previous module back (or empties the socket) with the same Install/Uninstall commands; a module
+ * bought stays in the locker.
+ */
+function workshopPage(host: PanelHost): HTMLElement {
+  const { game } = host;
+  const view = selectWorkshop(game.content, game.state)!;
+  const hull = game.content.hulls.get(game.state.hullId)!;
+  const preferred = host.mem.get('ws.socket');
+  const firstEmpty = view.slots.find((s) => s.fitted === null && s.offers.some((o) => o.blocked === null)) ?? view.slots.find((s) => s.fitted === null) ?? view.slots[0];
+  const slot: SlotView | undefined = view.slots.find((s) => s.slot === preferred) ?? firstEmpty;
+  const setSocket = (s: string): void => {
+    host.mem.set('ws.socket', s);
+    host.setFocus(null);
+    host.rerender();
+  };
+  const fig = shipFigure(host, game.state.hullId, Object.values(game.state.fit).map((i) => game.state.modules[i]!), view.slots.map((s) => ({ slot: s.slot, type: s.type, label: s.fitted?.name ?? 'empty', selected: s.slot === slot?.slot, filled: s.fitted !== null, onClick: () => setSocket(s.slot) })), 160);
+  const left: (HTMLElement | null)[] = [];
+  if (view.priceNote) left.push(note(view.priceNote, 'warn', 'price-note'));
+  if (view.repair) {
+    const r = view.repair;
+    const label = r.affordableHull === 0 ? 'Cannot afford repairs' : r.affordableHull < r.hullMax - r.hull ? `Repair ${r.affordableHull} of ${r.hullMax - r.hull} · −${r.affordableHull * (r.cost / (r.hullMax - r.hull))}` : `Repair hull · −${r.cost}`;
+    left.push(h('div', { class: 'repair' }, h('span', { class: 'warn' }, `Hull ${r.hull}/${r.hullMax}`), btn(label, 'hull', () => host.run(game.dispatch({ type: 'Repair' })), { id: 'btn-repair', disabled: r.affordableHull === 0 }, true)));
+  }
+  left.push(fig);
+  // Six large stats (masterplan §06.2 basic view), the advanced view folded away, both from the fit's own stats.
+  left.push(h('div', { class: 'stats6', id: 'ship-stats' }, ...view.basic.map((c) => h('span', {}, h('small', {}, c.label), ' ', h('b', {}, c.value), c.note ? h('small', { class: 'sub' }, ` ${c.note}`) : null))));
+  left.push(h('details', { class: 'advanced', id: 'ship-advanced', open: host.mem.get('ws.advanced') === 'open', toggle: (e?: Event) => { host.mem.set('ws.advanced', (e?.currentTarget as HTMLDetailsElement | undefined)?.open ? 'open' : 'shut'); } }, h('summary', {}, 'Advanced'), h('dl', {}, ...view.advanced.flatMap((r) => [h('dt', {}, r.label), h('dd', {}, r.value)]))));
+
+  const list: HTMLElement[] = [];
+  let detail: HTMLElement = note('This hull has no sockets.');
+  if (slot) {
+    const keys = [...(slot.fitted ? ['fitted'] : []), ...slot.offers.map((o) => o.module.id)];
+    const unblocked = slot.offers.find((o) => o.blocked === null);
+    const focus = host.focus !== null && keys.includes(host.focus) ? host.focus : (unblocked?.module.id ?? keys[0] ?? null);
+    list.push(listHead(`${slot.slot.toUpperCase()} · ${slot.type}`));
+    if (slot.fitted) list.push(listRow({ key: 'fitted', icon: 'workshop', label: slot.fitted.name, badge: 'fitted', badgeTone: 'good' }, focus === 'fitted', (k) => host.select(k)));
+    if (slot.offers.length === 0) list.push(note('Nothing else fits this socket here.'));
+    for (const o of slot.offers) list.push(listRow({ key: o.module.id, icon: o.instance !== null ? 'cargo' : 'credits', label: o.module.name, badge: o.instance !== null ? 'owned' : fmt(o.price), badgeTone: o.blocked ? 'warn' : null, dim: o.blocked !== null, attrs: { 'data-offer': o.module.id, 'data-offer-slot': slot.slot } }, focus === o.module.id, (k) => host.select(k)));
+    const undo = host.lastFit && host.lastFit.slot === slot.slot ? undoButton(host, view.fitVersion, host.lastFit) : null;
+    const offer = slot.offers.find((o) => o.module.id === focus);
+    if (focus === 'fitted' && slot.fitted) {
+      detail = detailPane({
+        icon: 'workshop',
+        title: slot.fitted.name,
+        kind: `${slot.slot} socket · fitted`,
+        text: slot.fitted.description,
+        body: [slot.removeBlocked ? note(slot.removeBlocked, 'warn') : null],
+        actions: [btn(slot.removeBlocked ? 'Hold too full' : 'Remove', 'close', () => host.run(game.dispatch({ type: 'Uninstall', slot: slot.slot, expectedFitVersion: view.fitVersion })), { 'data-remove': slot.slot, disabled: slot.removeBlocked !== null, title: slot.removeBlocked ?? '' }), undo],
+      });
+    } else if (offer) {
+      detail = offerDetail(host, slot, offer, view.fitVersion, undo);
+    } else if (undo) detail = detailPane({ icon: 'workshop', title: 'Fitted', actions: [undo] });
+  }
+  void hull;
+  return h('div', { class: `ld workshop${host.showDetail ? ' show-detail' : ''}` }, h('div', { class: 'ld-list ws-ship' }, ...left), h('div', { class: 'ld-list' }, ...list), h('div', { class: 'ld-detail' }, h('button', { type: 'button', class: 'ld-back', click: () => host.toList() }, ico('back'), h('span', {}, 'List')), detail));
+}
+
+function offerDetail(host: PanelHost, slot: SlotView, offer: ModuleOffer, fitVersion: number, undo: HTMLElement | null): HTMLElement {
+  const { game } = host;
+  const owned = offer.instance !== null;
+  const before = slot.fitted;
+  const act = (): void => {
+    const previous = game.state.fit[slot.slot] ?? null;
+    const remember = (): void => {
+      const now = game.state.fit[slot.slot];
+      if (now !== undefined && now !== previous) host.lastFit = { slot: slot.slot, previous, fitted: now };
+    };
+    if (offer.instance !== null) {
+      host.run(game.dispatch({ type: 'Install', slot: slot.slot, instance: offer.instance, expectedFitVersion: fitVersion }));
+      remember();
+      host.rerender();
+      return;
+    }
+    // Buy, then snap straight onto the chosen socket: one decision, two real commands.
+    const bought = game.dispatch({ type: 'BuyModule', module: offer.module.id });
+    if (!bought.ok) {
+      host.run(bought);
+      return;
+    }
+    const event = bought.value.find((e) => e.type === 'ModuleBought');
+    if (event?.type === 'ModuleBought') host.run(game.dispatch({ type: 'Install', slot: slot.slot, instance: event.instance, expectedFitVersion: game.state.fitVersion }));
+    remember();
+    host.rerender();
+  };
+  return detailPane({
+    icon: 'workshop',
+    title: offer.module.name,
+    kind: `${slot.slot} socket · ${before ? `replaces the ${before.name}` : 'empty now'}${owned ? ' · in your locker' : ` · ${fmt(offer.price)} Cr`}`,
+    text: offer.line,
+    body: [deltaLines(offer.delta), h('p', { class: 'dt-text sub' }, offer.effects), offer.blocked ? note(offer.blocked, 'warn') : null],
+    actions: [btn(owned ? 'Fit (owned)' : `Buy & fit · −${offer.price}`, 'workshop', act, { 'data-module': offer.module.id, 'data-slot': slot.slot, disabled: offer.blocked !== null, title: offer.blocked ?? '' }, true), undo],
+  });
+}
+
+function undoButton(host: PanelHost, fitVersion: number, last: NonNullable<PanelHost['lastFit']>): HTMLElement {
+  const { game } = host;
+  const prevName = last.previous === null ? null : game.content.modules.get(game.state.modules[last.previous] ?? '')?.name ?? null;
+  return btn(prevName ? `Undo · back to ${prevName}` : 'Undo · empty socket', 'back', () => {
+    const r = last.previous !== null ? game.dispatch({ type: 'Install', slot: last.slot, instance: last.previous, expectedFitVersion: fitVersion }) : game.dispatch({ type: 'Uninstall', slot: last.slot, expectedFitVersion: fitVersion });
+    if (r.ok) host.lastFit = null;
+    host.run(r);
+  }, { id: 'btn-undo-fit', title: 'Puts the previous fit back; a module you bought stays in your locker' });
+}
+
+// ---------- Hangar ----------
+
+function hangarPage(host: PanelHost): HTMLElement {
+  const { game } = host;
+  const view = selectHangar(game.content, game.state)!;
+  const filter = (host.mem.get('hangar.filter') as HullRole | 'all' | undefined) ?? 'all';
+  const forSale = view.forSale.filter((f) => filter === 'all' || f.role === filter);
+  const keys = [...view.owned.map((o) => `own:${o.id}`), ...forSale.map((f) => `hull:${f.hull}`)];
+  const focus = host.pick(keys);
+  const list: HTMLElement[] = [];
+  if (view.priceNote) list.push(note(view.priceNote, 'warn', 'price-note'));
+  list.push(listHead(`YOUR SHIPS · COMMAND ${view.commandPoints.used}/${view.commandPoints.total}`));
+  for (const o of view.owned) list.push(listRow({ key: `own:${o.id}`, icon: 'ship', label: o.name, sub: o.hullName, badge: o.active ? 'flying' : o.fleet?.status ? 'working' : null, badgeTone: o.active ? 'gold' : null, attrs: { 'data-ship': o.id, ...(o.active ? { 'data-active': 'yes' } : {}) } }, focus === `own:${o.id}`, (k) => host.select(k)));
+  const ROLE_LABEL: Record<HullRole | 'all', string> = { all: 'All', common: 'Common', industrial: 'Industrial', raider: 'Raider', military: 'Military' };
+  list.push(listHead('FOR SALE'));
+  list.push(h('div', { class: 'chips', role: 'toolbar', 'aria-label': 'Filter hulls by role' }, ...(['all', ...HULL_ROLES] as const).map((r) => {
+    const n = r === 'all' ? view.forSale.length : view.forSale.filter((f) => f.role === r).length;
+    return h('button', { type: 'button', 'aria-pressed': String(filter === r), 'data-filter': r, disabled: n === 0, click: () => { host.mem.set('hangar.filter', r); host.rerender(); } }, `${ROLE_LABEL[r]} ${n}`);
+  })));
+  for (const f of forSale) list.push(listRow({ key: `hull:${f.hull}`, icon: f.blocked?.startsWith('Not for sale') || f.blocked?.startsWith('Capture only') ? 'lock' : 'credits', label: f.name, sub: `${f.className} ${f.role}`, badge: fmt(f.price), dim: f.blocked !== null }, focus === `hull:${f.hull}`, (k) => host.select(k)));
+  let detail: HTMLElement = note('No ships.');
+  const own = view.owned.find((o) => `own:${o.id}` === focus);
+  const hull = view.forSale.find((f) => `hull:${f.hull}` === focus);
+  if (own) {
+    const sale = own.brokerOffer;
+    detail = detailPane({
+      picture: spritePicture(game.content.hulls.get(own.hull)!.sprite, 96, 'ship'),
+      title: own.name === own.hullName ? own.name : `${own.name} (${own.hullName})`,
+      kind: `${maker(own.manufacturer)} · ${own.condition}`,
+      text: own.summary,
+      body: [own.blocked ? note(own.blocked, 'warn') : null, own.fleet ? fleetBlock(host, own.id, own.name, own.fleet, null) : note('Each ship keeps its own fit and damage; modules come from one shared locker.')],
+      actions: [
+        own.active ? btn('Flying', 'ship', () => undefined, { disabled: true, 'aria-pressed': 'true' }) : btn('Fly this ship', 'ship', () => host.run(game.dispatch({ type: 'SwitchShip', ship: own.id })), { 'data-fly': own.id, disabled: own.blocked !== null }, true),
+        sale === null ? null : confirmBtn(`Sell · +${fmt(sale)}`, `Confirm sale · +${fmt(sale)}`, { 'data-sell-ship': own.id }, () => host.run(game.dispatch({ type: 'SellShip', ship: own.id })), 'credits'),
+      ],
+    });
+  } else if (hull) {
+    const locked = hull.blocked?.startsWith('Not for sale') || hull.blocked?.startsWith('Capture only');
+    detail = detailPane({
+      picture: spritePicture(game.content.hulls.get(hull.hull)!.sprite, 96, 'ship'),
+      title: hull.name,
+      kind: `${maker(hull.manufacturer)} · ${hull.className} ${hull.role}`,
+      text: hull.description,
+      body: [facts([{ icon: 'hull', text: hull.summary }, { icon: 'credits', text: hull.blocked ?? `${fmt(hull.price)} Cr · comes empty: fit it from your locker or the Workshop`, tone: hull.blocked ? 'warn' : 'good' }])],
+      actions: [btn(locked ? 'Locked' : `Buy · −${fmt(hull.price)}`, 'credits', () => host.run(game.dispatch({ type: 'BuyHull', hull: hull.hull })), { 'data-buy-hull': hull.hull, disabled: hull.blocked !== null }, true)],
+    });
+  }
+  return listDetail(list, detail, host.showDetail, () => host.toList());
+}
+
+// ---------- Jobs ----------
+
+function jobsPage(host: PanelHost): HTMLElement {
+  const { game } = host;
+  const view = selectContracts(game.content, game.state)!;
+  const keys = [...view.accepted.map((c) => `c:${c.id}`), ...view.offers.map((c) => `o:${c.id}`)];
+  const focus = host.pick(keys);
+  const list: HTMLElement[] = [];
+  if (view.hail) {
+    const t = view.hail;
+    list.push(h('div', { class: 'card', id: 'hail' }, h('div', {}, ...t.tokens.map((tok) => h('span', { class: tok.known ? 'glyphs known' : 'glyphs', title: tok.meaning ?? 'unknown phrase' }, `[${tok.glyphs}] `))), h('div', { class: 'sub' }, `“${t.text}”`), h('div', { class: 'sub' }, `${t.language.name} · translated at your level: ${t.rank}`)));
+  }
+  if (view.phrasebook) {
+    const b = view.phrasebook;
+    list.push(h('div', { class: 'card' }, h('div', {}, ico('language'), ` ${b.name}`), h('div', { class: 'sub' }, `Teaches ${b.teaches}`), b.blocked ? h('div', { class: 'sub warn' }, b.blocked) : null, btn(`Buy · −${fmt(b.price)}`, 'credits', () => host.run(game.dispatch({ type: 'BuyPhrasebook' })), { id: 'btn-phrasebook', disabled: b.blocked !== null })));
+  }
+  list.push(listHead(`YOURS ${view.accepted.length}`));
+  if (view.accepted.length === 0) list.push(note('None yet. Take one from the board; they never expire.'));
+  for (const c of view.accepted) list.push(listRow({ key: `c:${c.id}`, icon: 'jobs', label: c.title, sub: c.progress, badge: c.blocked === null ? 'ready' : fmt(c.reward), badgeTone: c.blocked === null ? 'good' : null, attrs: { 'data-contract': c.id } }, focus === `c:${c.id}`, (k) => host.select(k)));
+  list.push(h('div', { class: 'li-head' }, h('span', {}, `${view.station.toUpperCase()} BOARD · ${view.band} (${view.standing > 0 ? '+' : ''}${view.standing})`), view.amends === null ? null : btn(`Make amends · −${fmt(view.amends)}`, 'faction', () => host.run(game.dispatch({ type: 'MakeAmends' })), { id: 'btn-amends', disabled: view.amends > game.state.credits })));
+  if (view.refusal) list.push(note(view.refusal, 'warn'));
+  if (view.clause) list.push(note(view.clause, view.clause.startsWith('Favour clause') ? 'good' : ''));
+  if (view.offers.length === 0) list.push(note('The board is empty for now. Come back later.'));
+  for (const c of view.offers) list.push(listRow({ key: `o:${c.id}`, icon: 'jobs', label: c.title, badge: fmt(c.reward), dim: c.blocked !== null, attrs: { 'data-offer-contract': c.id } }, focus === `o:${c.id}`, (k) => host.select(k)));
+  const yours = view.accepted.find((c) => `c:${c.id}` === focus);
+  const offer = view.offers.find((c) => `o:${c.id}` === focus);
+  const contract = (c: ContractView, progress: boolean, actions: (HTMLElement | null)[]): HTMLElement =>
+    detailPane({ icon: 'jobs', title: c.title, kind: c.rewardText, text: c.brief, body: [progress ? facts([{ icon: 'objective', text: c.blocked === null ? `${c.progress} · ready to hand in` : `${c.progress} · ${c.blocked}`, tone: c.blocked === null ? 'good' : null }]) : c.blocked ? note(c.blocked, 'warn') : null], actions });
+  let detail = detailPane({ icon: 'jobs', title: 'Jobs', text: `${view.faction}: ${view.band} (${view.standing > 0 ? '+' : ''}${view.standing}). New jobs come in as you take or decline them, and when you come back after a while. Abandoning costs 2 standing with the issuer.` });
+  if (yours) {
+    detail = contract(yours, true, [
+      btn(`Hand in · +${fmt(yours.reward)}`, 'credits', () => host.run(game.dispatch({ type: 'CompleteContract', contract: yours.id })), { 'data-complete': yours.id, disabled: yours.blocked !== null }, true),
+      confirmBtn('Abandon', 'Confirm abandon', { 'data-abandon': yours.id }, () => host.run(game.dispatch({ type: 'AbandonContract', contract: yours.id })), 'close'),
+    ]);
+  } else if (offer) {
+    detail = contract(offer, false, [
+      btn('Accept', 'objective', () => { const r = game.dispatch({ type: 'AcceptContract', contract: offer.id }); if (r.ok) host.setFocus(`c:${offer.id}`); host.run(r); }, { 'data-accept': offer.id, disabled: offer.blocked !== null }, true),
+      btn('Decline', 'close', () => host.run(game.dispatch({ type: 'DeclineContract', contract: offer.id })), { 'data-decline': offer.id }),
+    ]);
+  }
+  return listDetail(list, detail, host.showDetail, () => host.toList());
+}
+
+// ---------- Expedition ----------
+
+/**
+ * The Expedition tab (M4-15b; masterplan 5.1 "prepare by inspecting manifest"; 5.2 escorts with escrow): the manifest
+ * line by line in words, LAUNCH (refused with the command's own reason), the haul's books, and the escorts.
+ */
+function expeditionPage(host: PanelHost): HTMLElement {
+  const { game } = host;
+  const all = selectExpeditions(game.content, game.state);
+  const x = all.find((e) => e.id === host.mem.get('exp.id')) ?? all[0];
+  const body = h('div', { class: 'expedition scroll', id: 'expedition-body' });
+  if (!x) return body;
+  const sections = h('div', { class: 'exp-cols' });
+  const manifest = h('div', { class: 'exp-col', 'aria-label': 'Manifest' }, listHead('MANIFEST'));
+  for (const l of x.manifest) manifest.append(h('div', { class: `exp-line ${l.ok ? 'good' : l.required ? 'warn' : ''}`, 'data-manifest': l.id }, ico(l.ok ? 'objective' : l.required ? 'warn' : 'info'), h('span', { class: 'grow' }, h('span', { class: 'li-label' }, `${l.ok ? 'READY' : l.required ? 'MISSING' : 'ADVISED'} · ${l.text}${l.required ? ' (required)' : ''}`), h('span', { class: 'li-sub' }, l.detail))));
+  const hl = x.haul;
+  const books = h('div', { class: 'exp-col', 'aria-label': 'Haul' }, listHead('THE HAUL'), h('p', { class: 'dt-text', id: 'haul-progress' }, `Delivered ${hl.units}/${hl.unitsTarget} units · reference value ${fmt(hl.value)}/${fmt(hl.valueTarget)} Cr (either completes it)`), note(`Goods: ${hl.goods}. Sold at ${hl.to}, from your hold, a trade dock or a fleet ship. Units bought back at those stations do not count.`));
+  for (const cp of hl.checkpoints) books.append(h('div', { class: `exp-line ${cp.reached ? 'good' : ''}` }, ico(cp.reached ? 'objective' : 'lock'), h('span', { class: 'grow' }, `${cp.reached ? 'BANKED' : 'AHEAD'} · ${cp.units} units: ${cp.text}`)));
+  // Escorts: escrow paid in now, paid out on arrival, refunded if they are lost or you dismiss them.
+  const escorts = h('div', { class: 'exp-col', 'aria-label': 'Escorts', id: 'escrow' }, listHead('ESCORTS AND ESCROW'));
+  if (x.escort !== null) escorts.append(h('div', { class: 'card', 'data-escort': 'hired' }, h('div', {}, `${x.escort.name} · under contract`), h('div', { class: 'sub good' }, x.escort.line), btn('Dismiss · refund', 'back', () => host.run(game.dispatch({ type: 'DismissEscort', expedition: x.id })), { id: 'btn-dismiss-escort', disabled: x.escort.dismissBlocked !== null, title: x.escort.dismissBlocked ?? 'Every credit still in escrow comes back' })));
+  for (const o of x.offers) escorts.append(h('div', { class: 'card', 'data-escort-offer': o.id }, h('div', {}, `${o.name} · ${o.ships} ships · ${o.faction}`), h('div', { class: 'sub' }, o.description), h('div', { class: o.blocked ? 'sub warn' : 'sub good' }, o.blocked ?? `Escrow ${fmt(o.escrow)} Cr (${fmt(o.perShip)} a ship): paid on arrival, a lost ship's share refunded at once`), btn(`Hire · escrow ${fmt(o.escrow)}`, 'shield', () => host.run(game.dispatch({ type: 'HireEscort', expedition: x.id, offer: o.id })), { 'data-hire': o.id, disabled: o.blocked !== null }, true)));
+  if (x.escort === null && x.offers.length === 0) escorts.append(note('No escorts for hire.'));
+  sections.append(manifest, books, escorts);
+  body.append(
+    h('div', { class: 'exp-head', 'data-expedition': x.id }, ico('expedition', 24), h('span', { class: 'grow' }, h('b', {}, x.name), h('span', { class: 'li-sub' }, x.description), h('span', { class: x.status === 'launched' ? 'li-sub good' : 'li-sub', 'data-expedition-status': x.id }, x.statusText)), x.status === 'offered' ? btn('Launch', 'expedition', () => host.run(game.dispatch({ type: 'LaunchExpedition', expedition: x.id })), { id: 'btn-launch', disabled: !x.canLaunch, title: x.launchBlocked ?? 'Start the clock' }, true) : null),
+    ...(x.launchBlocked !== null && x.status === 'offered' ? [note(x.launchBlocked, 'warn', 'launch-blocked')] : []),
+    sections,
+  );
+  if (all.length > 1) body.prepend(segmented('Expedition', all.map((e) => ({ key: e.id, text: e.name })), x.id, (k) => { host.mem.set('exp.id', k); host.rerender(); }));
+  return body;
+}
+
+// ---------- People ----------
+
+/**
+ * The people of this sector (M5-UI-02 People tab): who they are and whether you have spoken. A conversation is
+ * started in flight with TALK (the Talk command refuses while docked); Undock & go sets the course to them.
+ */
+function peoplePage(host: PanelHost): HTMLElement {
+  const { game } = host;
+  const sector = game.content.sectors.get(game.state.sectorId)!;
+  const places = selectSectorMap(game.content, game.state).places.filter((p) => p.kind === 'contact');
+  const contacts = places.map((p) => ({ place: p, def: sector.contacts.find((c) => c.id === p.id) })).filter((c) => c.def !== undefined);
+  const focus = host.pick(contacts.map((c) => c.place.id));
+  const speaker = (dialogue: string): string => {
+    const d = game.content.dialogues.get(dialogue);
+    return d ? d.nodes[d.start]!.speaker : '';
+  };
+  const list: HTMLElement[] = [listHead('IN THIS SECTOR')];
+  if (contacts.length === 0) list.push(note('Nobody to talk to in this sector right now.'));
+  for (const c of contacts) {
+    const who = speaker(c.def!.dialogue);
+    const heard = game.state.flags[`dialogue.done.${c.def!.dialogue}`] === true;
+    list.push(listRow({ key: c.place.id, icon: portraitSmall(host.portraits, who, null, ''), label: c.place.name, sub: contactReadings(game.content, c.def!).map((r) => r.name).join(', '), badge: heard ? 'spoken' : 'new', badgeTone: heard ? null : 'gold', attrs: { 'data-person': c.place.id } }, focus === c.place.id, (k) => host.select(k)));
+  }
+  const c = contacts.find((x) => x.place.id === focus);
+  let detail = detailPane({ icon: 'people', title: 'People', text: 'Contacts in this sector. Talk to them in flight: fly close and tap TALK.' });
+  if (c) {
+    const who = speaker(c.def!.dialogue);
+    const readings = contactReadings(game.content, c.def!);
+    detail = detailPane({
+      picture: host.portraits.art(who) !== null ? portraitFull(host.portraits, who, null) : null,
+      icon: host.portraits.art(who) !== null ? null : 'person',
+      title: c.place.name,
+      kind: readings.map((r) => `${r.label} · ${r.name}`).join(' · ') || 'Contact',
+      text: c.place.note,
+      body: [facts([...readings.map((r): Fact => ({ icon: 'scan', text: r.text })), { icon: 'talk', text: 'Undock, fly close and tap TALK to speak with them.' }])],
+      actions: [btn('Undock & go', 'undock', () => {
+        const r = game.dispatch({ type: 'Undock' });
+        if (r.ok) {
+          host.nav.setCourse({ sector: game.state.sectorId, x: c.place.x, y: c.place.y, label: c.place.name });
+          host.notify(`Course set: ${c.place.name}`);
+        }
+        host.run(r);
+      }, { 'data-person-go': c.place.id }, true)],
+    });
+  }
+  return listDetail(list, detail, host.showDetail, () => host.toList());
+}

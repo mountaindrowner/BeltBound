@@ -18,6 +18,8 @@ export interface CoachDeps {
   readonly stickActive: () => boolean;
   readonly onDismiss: (lesson: string) => void;
   readonly onEndReplay: () => void;
+  /** Where an element a card points at would appear when it is not on screen (the menu system's tab or row; M5-UI-02). */
+  readonly reveal?: (selector: string) => string | null;
 }
 
 type Rect = { left: number; top: number; right: number; bottom: number };
@@ -144,9 +146,19 @@ export class Coach {
   }
 
   private find(selectors: readonly string[]): Element | null {
-    for (const s of selectors) {
+    const shown = (s: string): Element | null => {
       const node = document.querySelector(s);
-      if (node && rectOf(node) && !node.closest('[hidden]')) return node;
+      return node && rectOf(node) && !node.closest('[hidden]') ? node : null;
+    };
+    for (const s of selectors) {
+      const node = shown(s);
+      if (node) return node;
+    }
+    // Behind a tab or a row of the menu system: point at what reveals it.
+    for (const s of selectors) {
+      const way = this.deps.reveal?.(s) ?? null;
+      const node = way === null ? null : shown(way);
+      if (node) return node;
     }
     return null;
   }
@@ -219,13 +231,15 @@ export class Coach {
         element.scrollIntoView({ block: 'center', inline: 'nearest' });
       }
       // Inside a scrolling panel, the frame stops at the panel's edge like the rows do.
-      const clip = rectOf(element.closest('.body'));
+      const clip = rectOf(element.closest('.ld-list, .ld-detail, .scroll, .body'));
       const within = (x: Rect): Rect => (clip ? { left: Math.max(x.left, clip.left), top: Math.max(x.top, clip.top), right: Math.min(x.right, clip.right), bottom: Math.min(x.bottom, clip.bottom) } : x);
       const r = within(rectOf(element)!);
       this.box(this.spot, r, clip ? 2 : 4);
-      const slot = point.lit ? element.closest('.slot') : null;
+      // A lit slot: the old sheet's slot box, or (M5-UI-02) the socket on the Workshop's ship the module snaps onto.
+      const socket = element.getAttribute('data-slot');
+      const slot = point.lit ? (element.closest('.slot') ?? (socket ? document.querySelector(`[data-socket="${socket}"]`) : null)) : null;
       const sr = rectOf(slot);
-      if (sr) this.box(this.lit, within(sr), 0);
+      if (sr) this.box(this.lit, slot?.classList.contains('slot') ? within(sr) : sr, 0);
       return { left: r.left - 6, top: r.top - 6, right: r.right + 6, bottom: r.bottom + 6 };
     }
     this.elementKey = '';
