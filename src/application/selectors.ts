@@ -489,8 +489,8 @@ export function seenAgo(ticks: number): string {
 }
 
 /** Lane jumps (fuel cells) between two sectors: the cost a run carries beyond the goods. */
-function lanesBetween(content: Content, from: string, to: string): number {
-  const route = gateRoute(content, from, to) ?? [];
+function lanesBetween(content: Content, state: GameState, from: string, to: string): number {
+  const route = gateRoute(content, from, to, state.flags) ?? [];
   let at = from;
   let lanes = 0;
   for (const g of route) {
@@ -537,9 +537,9 @@ export function selectTrade(content: Content, state: GameState): TradeView | nul
     const buyBlocked = restrictedBlocker(content, state, station, id) ?? (buy.units < BUY_BATCH ? 'Out of stock' : buy.total > state.credits ? 'Not enough credits' : space < BUY_BATCH ? 'No cargo space' : null);
     const fill = fillQuote(content, state, station, id, space);
     const elsewhere = knownPrices(content, state, id, station.id)[0];
-    const known = elsewhere === undefined ? null : { station: elsewhere.station.name, unitSell: elsewhere.unitSell, unitBuy: elsewhere.unitBuy, seen: seenAgo(elsewhere.ageTicks), lanes: lanesBetween(content, state.sectorId, elsewhere.sector) };
+    const known = elsewhere === undefined ? null : { station: elsewhere.station.name, unitSell: elsewhere.unitSell, unitBuy: elsewhere.unitBuy, seen: seenAgo(elsewhere.ageTicks), lanes: lanesBetween(content, state, state.sectorId, elsewhere.sector) };
     const hold = bestHoldRun(content, state, station, id, stats.cargoCapacity);
-    const run = hold === null ? null : { units: hold.units, cost: hold.cost, sale: hold.sale, profit: hold.profit, station: hold.to.station.name, seen: seenAgo(hold.to.ageTicks), lanes: lanesBetween(content, state.sectorId, hold.to.sector) };
+    const run = hold === null ? null : { units: hold.units, cost: hold.cost, sale: hold.sale, profit: hold.profit, station: hold.to.station.name, seen: seenAgo(hold.to.ageTicks), lanes: lanesBetween(content, state, state.sectorId, hold.to.sector) };
     if (run !== null && run.profit > 0 && (best === null || run.profit > best.profit)) {
       const fuel = run.lanes > 0 ? `, plus ${run.lanes} fuel cell${run.lanes === 1 ? '' : 's'}` : '';
       best = { resource: id, profit: run.profit, text: `${run.units} ${def.name.toLowerCase()} to ${run.station}: +${run.profit.toLocaleString('en-US')} Cr a hold${fuel} (prices seen ${run.seen})` };
