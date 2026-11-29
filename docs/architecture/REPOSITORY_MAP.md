@@ -123,3 +123,4 @@ node_modules/                     [G,L]
 - `art/recipes/icons/` [T] pipeline HUD icons (recipe kind `icon`, ids `icon.hud.<name>.<16|24>`)
 - `art/pixellab/clean/icons/`, `art/pixellab/manifest-m5-art-05.json`, `art/provenance/pixellab-m5-art-05.md` [T] PixelLab icon candidates (not compiled)
 - `docs/testing/evidence/m5-art-05/` [R]
+- `docs/design/menu-system.md` [T] the menu system plan (M5-UI-02)
