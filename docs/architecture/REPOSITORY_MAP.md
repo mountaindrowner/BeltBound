@@ -119,3 +119,7 @@ node_modules/                     [G,L]
 - `art/recipes/stations/farwatch-probe.json` [T]
 - `docs/testing/evidence/{m4-nacre,m4-ch6-mechanics,m4-ch6,m5-art-04}/` [R]
 
+## Added for the HUD redesign
+- `art/recipes/icons/` [T] pipeline HUD icons (recipe kind `icon`, ids `icon.hud.<name>.<16|24>`)
+- `art/pixellab/clean/icons/`, `art/pixellab/manifest-m5-art-05.json`, `art/provenance/pixellab-m5-art-05.md` [T] PixelLab icon candidates (not compiled)
+- `docs/testing/evidence/m5-art-05/` [R]

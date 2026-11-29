@@ -478,4 +478,6 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Credits in flight | Hidden in flight; a short "+1,070 Cr" when they change; full amount at the dock and in the pause menu | — |
 | Icons | Try both: the same ~12 sample HUD icons drawn by the art pipeline (tracked recipes) and by PixelLab, compared side by side | owner comparison |
 | PixelLab icon batch | Owner approved batch **M5-ART-05** for the HUD icon comparison, hard cap **120 subscription generations**; same discipline as earlier batches (manifest before calls, raw with sidecars, provenance, candidate) | after the comparison |
+| PixelLab icon batch spend | 10 calls, **82 of 120** generations (6,441.7 → 6,359.7); grouped prompts (2–4 symbols a call); 38 remain unspent | — |
+| Icon comparison | Both sets exist (`art/recipes/icons/`, compiled as `icon.hud.<name>.<16|24>`; PixelLab picks in `art/pixellab/clean/icons/`, not compiled); evidence `docs/testing/evidence/m5-art-05/` and on the mockup page | owner pick |
 | M4-21 | Its HUD items (PIP's lesson card placement, the target card's size, the mirrored Largest-text card, the big-boss HUD) fold into the redesign; the route-lock and map-label fixes remain to do (the agent stopped before committing) | redesign |
