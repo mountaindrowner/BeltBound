@@ -2255,3 +2255,86 @@ export function scenarioMarkers(content: Content, state: GameState): ScenarioMar
 export function scenarioOutcome(state: GameState, outcome: Parameters<typeof scenarioFlag>[0], id: string): boolean {
   return state.flags[scenarioFlag(outcome, id)] === true;
 }
+
+// ---------- The ship menu (M5-UI-02): Ship and Fleet pages ----------
+
+export interface ShipSocketView {
+  readonly slot: string;
+  readonly type: string;
+  readonly module: string | null;
+  readonly moduleId: string | null;
+  readonly effects: string | null;
+}
+
+export interface ShipStatusView {
+  readonly name: string;
+  readonly hullName: string;
+  readonly hullId: string;
+  /** "Small common · Union Works". */
+  readonly kind: string;
+  readonly fitted: readonly string[];
+  readonly hull: { readonly value: number; readonly max: number };
+  readonly shield: { readonly value: number; readonly max: number };
+  readonly heat: HudView['heat'];
+  readonly cargo: { readonly used: number; readonly capacity: number };
+  readonly basic: readonly StatCell[];
+  readonly advanced: readonly AdvancedRow[];
+  readonly sockets: readonly ShipSocketView[];
+  readonly supplies: ReturnType<typeof selectSupplies>;
+}
+
+/** The Ship page (read-only in flight; fitting happens at a Workshop): status bars, the fit by socket, the six stats. */
+export function selectShipStatus(content: Content, state: GameState): ShipStatusView {
+  const stats = shipStats(content, state);
+  const h = content.hulls.get(state.hullId)!;
+  const maker = h.manufacturer.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  const hull = Math.ceil(state.combat.hull / 1000);
+  return {
+    name: state.shipName,
+    hullName: h.name,
+    hullId: h.id,
+    kind: `${CLASS_NAMES[h.class]} ${h.role} · ${maker}`,
+    fitted: Object.values(state.fit).map((i) => state.modules[i]!),
+    hull: { value: hull, max: stats.hullMax },
+    shield: { value: Math.ceil(state.combat.shield / 1000), max: stats.shieldMax },
+    heat: heatView(content, state),
+    cargo: { used: cargoUsed(state.cargo), capacity: stats.cargoCapacity },
+    basic: basicStats(stats, hull),
+    advanced: advancedStats(content, stats),
+    sockets: h.slots.map((slot) => {
+      const instance = state.fit[slot.id];
+      const def = instance === undefined ? null : content.modules.get(state.modules[instance]!)!;
+      return { slot: slot.id, type: slot.type, module: def?.name ?? null, moduleId: def?.id ?? null, effects: def ? describeEffects(content, def) : null };
+    }),
+    supplies: selectSupplies(content, state),
+  };
+}
+
+export interface FleetShipRow {
+  readonly id: string;
+  readonly name: string;
+  readonly hullName: string;
+  readonly hullId: string;
+  /** Where it is parked. */
+  readonly station: string;
+  readonly condition: string;
+  readonly fleet: FleetShipView;
+  /** Why a captain cannot be hired from here (the HireCaptain command's own rule), or null. */
+  readonly hireBlocked: string | null;
+}
+
+/**
+ * The Fleet page (masterplan §06.2 "tap a fleet ship, job, target: a three-tap workflow"): every parked ship with its
+ * captain, job and job options, from anywhere (AssignJob and RecallShip are remote orders; a captain is hired at the
+ * ship's station).
+ */
+export function selectFleetShips(content: Content, state: GameState): { readonly ships: readonly FleetShipRow[]; readonly commandPoints: { readonly used: number; readonly total: number } } {
+  const ships = state.hangar.map((sh): FleetShipRow => {
+    const h = content.hulls.get(sh.hullId)!;
+    const st = evaluateFit(content, sh.hullId, Object.values(sh.fit).map((i) => state.modules[i]!));
+    const fleet = fleetView(content, state, sh);
+    const hireBlocked = fleet.captain ? null : state.dockedAt !== sh.station ? `Dock at ${stationName(content, sh.station)} to hire a captain` : fleet.captainFee > state.credits ? `Needs ${fleet.captainFee.toLocaleString('en-US')} Cr` : null;
+    return { id: sh.id, name: sh.name, hullName: h.name, hullId: h.id, station: stationName(content, sh.station), condition: `Hull ${Math.ceil(sh.hull / 1000)}/${st.hullMax}`, fleet, hireBlocked };
+  });
+  return { ships, commandPoints: { used: commandUsed(content, state), total: commandPoints(content, state) } };
+}

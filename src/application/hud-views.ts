@@ -14,7 +14,9 @@ import type { ContextAction, HudView, TargetKind, TargetStatus, TargetView } fro
  */
 
 /** Every HUD icon (compiled atlas sprites `icon.hud.<name>.16|24`, art/recipes/icons). */
-export const HUD_ICONS = ['hull', 'shield', 'heat', 'cargo', 'credits', 'scan', 'mine', 'attack', 'dock', 'talk', 'brake', 'objective', 'pause', 'info', 'close', 'gate', 'salvage', 'board', 'lure', 'power', 'tow', 'warn', 'lock', 'rest', 'roused', 'flee', 'disabled', 'ring', 'creature'] as const;
+export const HUD_ICONS = ['hull', 'shield', 'heat', 'cargo', 'credits', 'scan', 'mine', 'attack', 'dock', 'talk', 'brake', 'objective', 'pause', 'info', 'close', 'gate', 'salvage', 'board', 'lure', 'power', 'tow', 'warn', 'lock', 'rest', 'roused', 'flee', 'disabled', 'ring', 'creature',
+  // The menu system (M5-UI-02): navigation and content icons.
+  'journal', 'map', 'ship', 'fleet', 'claims', 'codex', 'settings', 'crew', 'market', 'workshop', 'hangar', 'jobs', 'expedition', 'people', 'undock', 'back', 'lesson', 'comms', 'person', 'station', 'wreck', 'rock', 'building', 'drone', 'yard', 'storage', 'faction', 'language', 'sound', 'textsize', 'mirror', 'motion', 'save', 'protect'] as const;
 export type HudIcon = (typeof HUD_ICONS)[number];
 
 // ---------- Objective chip ----------
@@ -352,13 +354,22 @@ export interface TargetInfoView {
   readonly sprite: string | null;
   /** Everything the old target card said, as lines: what it is and is doing, its defences, the boss's telegraph, and what each action gives. */
   readonly lines: readonly InfoLine[];
+  /** The Codex entry for what it is (a creature or a people), for the panel's "Codex entry" link (M5-UI-02); null when none. */
+  readonly codex: { readonly tab: 'creatures' | 'peoples'; readonly id: string } | null;
 }
 
 /** The info panel (the owner's "more info" button): every fact the old card had, laid out, plus the scanner's reading. */
 export function targetInfo(target: TargetView): TargetInfoView {
   const lines: InfoLine[] = [];
-  lines.push({ icon: KIND_ICON[target.kind], text: target.detail });
-  for (const s of target.status) if (s !== 'patrol' || target.kind !== 'ship') lines.push({ icon: STATUS_ICON[s], text: STATUS_WORDS[s] });
+  // The kind line already says what it is ("Shardling · creature, not a person"), and a wild creature's mood is in
+  // its detail ("resting"): say each once (M5-UI-02; the coordinator saw "creature" and "resting" twice). A ship's
+  // status words stay as they were (a boss's "Charging" is its own line).
+  const reading = target.reading;
+  const prefix = reading ? `${reading.label} · ` : null;
+  const detail = prefix !== null && target.detail.startsWith(prefix) ? target.detail.slice(prefix.length) : target.detail;
+  lines.push({ icon: KIND_ICON[target.kind], text: detail });
+  const said = detail.toLowerCase();
+  for (const s of target.status) if ((s !== 'patrol' || target.kind !== 'ship') && !(target.kind === 'creature' && said.includes(STATUS_WORDS[s].toLowerCase()))) lines.push({ icon: STATUS_ICON[s], text: STATUS_WORDS[s] });
   if (target.defence) lines.push({ icon: 'shield', text: target.defence });
   if (target.boss) {
     if (target.boss.warning) lines.push({ icon: 'warn', text: target.boss.warning });
@@ -369,7 +380,8 @@ export function targetInfo(target: TargetView): TargetInfoView {
     lines.push({ icon: WORDS[a.kind].icon, text: `${a.label}: ${a.reason}` });
   }
   if (target.reading) lines.push({ icon: 'scan', text: target.reading.text });
-  return { name: target.name, title: target.boss?.title ?? null, kind: target.kind, kindIcon: KIND_ICON[target.kind], kindLabel: kindLabel(target), sprite: target.sprite, lines };
+  const codex = reading === undefined ? null : target.kind === 'creature' ? { tab: 'creatures' as const, id: reading.species } : target.kind === 'person' && reading.sentient ? { tab: 'peoples' as const, id: reading.species } : null;
+  return { name: target.name, title: target.boss?.title ?? null, kind: target.kind, kindIcon: KIND_ICON[target.kind], kindLabel: kindLabel(target), sprite: target.sprite, lines, codex };
 }
 
 /** The chip's hint line: why the main action waits (and how far), when it does. */
