@@ -545,7 +545,10 @@ async function boot(): Promise<void> {
     // Mission news last, one message per batch, most important first: a completion, then a call, then an objective.
     const missionDone = events.find((e) => e.type === 'MissionCompleted');
     const call = events.find((e) => e.type === 'TransmissionQueued');
-    const objective = [...events].reverse().find((e) => e.type === 'ObjectiveCompleted');
+    // A required objective is the news when one finishes with an optional one (the vault opening, not its sentries).
+    const objectiveDef = (e: GameEvent) => (e.type === 'ObjectiveCompleted' ? content.missions.get(e.mission)?.stages.flatMap((x) => x.objectives).find((x) => x.id === e.objective) : undefined);
+    const finished = [...events].reverse().filter((e) => e.type === 'ObjectiveCompleted');
+    const objective = finished.find((e) => objectiveDef(e)?.optional === false) ?? finished[0];
     if (missionDone && missionDone.type === 'MissionCompleted') {
       const def = content.missions.get(missionDone.mission)!;
       hud.showToast(`Mission complete: ${def.title}. ${def.rewardText}.`, 4500);

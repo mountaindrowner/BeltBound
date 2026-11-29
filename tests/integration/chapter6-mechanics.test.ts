@@ -385,7 +385,8 @@ describe('the stranded probe', () => {
     expect(applyCommand(content, full, cmd({ type: 'Salvage', landmark: PROBE }))).toMatchObject({ ok: false, code: 'cargo-full' });
     s = must(content, s, { type: 'Salvage', landmark: PROBE });
     expect(s.cargo[R('farwatch-probe')]).toBe(1);
-    expect(applyCommand(content, s, cmd({ type: 'Salvage', landmark: PROBE }))).toMatchObject({ ok: false, code: 'already-salvaged' });
+    // Aboard, the probe has left the world (M4-17c: it is the thing itself, not a wreck to strip), so a second try finds nothing.
+    expect(applyCommand(content, s, cmd({ type: 'Salvage', landmark: PROBE }))).toMatchObject({ ok: false, code: 'unknown-landmark' });
     // Towed home after a beating: the probe is protected cargo and arrives with you.
     const beaten = run(content, { ...s, combat: { ...s.combat, hull: 1, shield: 0 }, systems: { ...s.systems, spores: { untilTick: s.tick + 100, sensorsUntilTick: s.tick + 100, milliPerTick: 1000 } } }, 3);
     expect(beaten.events.some((e) => e.type === 'ShipDisabled')).toBe(true);

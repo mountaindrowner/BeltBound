@@ -38,7 +38,8 @@ export function focusScanAction(content: Content, state: GameState, target: stri
   if (blocker === 'nothing-to-learn' || blocker === 'docked' || blocker === 'no-target') return null;
   if (blocker === 'fouled') return { kind: 'deep-scan', label, enabled: false, reason: `Scanner fouled by spores: ${Math.ceil((state.systems.spores.sensorsUntilTick - state.tick) / SIM_HZ)}s` };
   if (blocker === 'out-of-range') return { kind: 'deep-scan', label, enabled: false, reason: `Get within ${deepScanRange(content, state, target)} to scan` };
-  return { kind: 'deep-scan', label, enabled: true, reason: noduleAt(content, state, target) !== null ? 'Reads only while it chimes (its telegraph)' : '2 s · read it for the Farwatch catalogue' };
+  const reason = noduleAt(content, state, target) !== null ? 'Reads only while it chimes (its telegraph)' : consoleAt(content, state, target) !== null ? '2 s · reads where its glyph falls in the sequence' : '2 s · read it for the Farwatch catalogue';
+  return { kind: 'deep-scan', label, enabled: true, reason };
 }
 
 /** A wild creature's state in words: what it is doing and why (resting, roused by heat, guarding its nest, going home). */
@@ -174,6 +175,8 @@ export interface NacreMarks {
   readonly darkBeacons: readonly { readonly x: number; readonly y: number }[];
   /** Agitation from standing beacons, permille over 1000 (0 = none), for a shimmer on the boss. */
   readonly agitation: number;
+  /** Creatures calmed for good in this sector (the pacify route), resting at their posts in their pacified art. */
+  readonly resting: readonly { readonly encounter: string; readonly x: number; readonly y: number; readonly sprite: string }[];
 }
 
 export function nacreMarks(content: Content, state: GameState): NacreMarks {
@@ -190,7 +193,11 @@ export function nacreMarks(content: Content, state: GameState): NacreMarks {
     if (post) for (const b of def.pacify.beacons) if (state.flags[`beacon.${boss.encounter}.${b.id}`]) darkBeacons.push({ x: post.x + b.x, y: post.y + b.y });
   }
   const agitation = boss === null || def === null ? 0 : agitationPermille(content, state, def, boss) - 1000;
-  return { nodules, consoles, seals, darkBeacons, agitation };
+  // A calmed creature is not an enemy any more (it leaves the state); it rests where content posted it.
+  const resting = [...content.missions.values()]
+    .flatMap((m) => [...m.startEffects, ...m.stages.flatMap((st) => [...st.effects, ...st.routes.flatMap((r) => r.effects)]), ...m.rewards])
+    .flatMap((e) => (e.type === 'encounter' && e.sector === state.sectorId && state.flags[`pacified.${e.id}`] === true && content.enemies.get(e.enemy)?.pacify ? [{ encounter: e.id, x: e.x, y: e.y, sprite: `${content.enemies.get(e.enemy)!.sprite}.pacified` }] : []));
+  return { nodules, consoles, seals, darkBeacons, agitation, resting };
 }
 
 /** A limb sprite turns outward from the body: the extra rotation for a limb (0 for anything else). */

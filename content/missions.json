@@ -870,7 +870,7 @@
           "id": "answer",
           "text": "Answer Farwatch's distress call",
           "objectives": [
-            { "id": "meet-quill", "kind": "flag", "key": "farwatch.briefed", "at": "contact.lian-quill", "text": "Hear Dr. Lian Quill at Farwatch Lab (Nacre: the lane out of Comet Approach)" }
+            { "id": "meet-quill", "kind": "flag", "key": "farwatch.briefed", "at": "contact.lian-quill", "text": "Hear Dr. Lian Quill at Farwatch Lab, in Nacre" }
           ]
         },
         {
@@ -989,7 +989,7 @@
           "id": "heart",
           "text": "Recover what the Heart holds",
           "objectives": [
-            { "id": "heart", "kind": "reach", "sector": "sector.nacre.silent-vault", "x": 900, "y": -100, "radius": 140, "text": "Fly into the open Heart: PIP copies its coordinates and a wreck claim" }
+            { "id": "heart", "kind": "reach", "sector": "sector.nacre.silent-vault", "x": 900, "y": -100, "radius": 140, "text": "Fly up to the open Heart: PIP copies its coordinates and a wreck claim" }
           ],
           "effects": [
             { "type": "flag", "key": "heart.coordinates" },

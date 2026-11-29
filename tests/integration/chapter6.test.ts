@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { missionMarkers } from '../../src/application/navigation.ts';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
-import { chapter6Toast, creatureEndToast } from '../../src/application/chapter6-views.ts';
+import { chapter6Toast, consoleTargetView, creatureEndToast, nacreMarks } from '../../src/application/chapter6-views.ts';
 import { selectHud, selectJournal, selectTransmissionLog } from '../../src/application/selectors.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { enemyIntent } from '../../src/domain/combat.ts';
@@ -18,7 +18,7 @@ import { buildQuote } from '../../src/domain/shipyard.ts';
 import type { EnemyState, GameEvent, GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
 import { consoleTarget, sealedDoors, vaultOf } from '../../src/domain/vaults.ts';
-import { enterSector, gateRoute, visibleContacts } from '../../src/domain/world.ts';
+import { enterSector, gateRoute, presentLandmarks, visibleContacts } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
 import { assertInvariants, cmd, flyTo, must, openWorld, steps } from './helpers.ts';
 
@@ -388,7 +388,7 @@ describe('chapter 6.1, Distress at Farwatch', () => {
     expect(s.flags['nacre.quill']).toBe(true);
     expect(visibleContacts(sector(FARWATCH), s).map((c) => c.id)).toEqual(['contact.lian-quill']);
     expect(visibleContacts(sector(NURSERY), s)).toEqual([]);
-    expect(selectHud(content, s).objective).toBe('Distress at Farwatch: Hear Dr. Lian Quill at Farwatch Lab (Nacre: the lane out of Comet Approach)');
+    expect(selectHud(content, s).objective).toBe('Distress at Farwatch: Hear Dr. Lian Quill at Farwatch Lab, in Nacre');
     s = readComms(s, { 'dialogue.quill.distress-call': ['why', 'go'] });
     // Out of the lane into Farwatch: nothing wild comes for a ship at the arrival or at the Lab, even running hot.
     const arrival: GameEvent[] = [];
@@ -472,6 +472,9 @@ describe('chapter 6.1, Distress at Farwatch', () => {
     s = flyTo(content, s, probe.x, probe.y, 45);
     s = must(content, s, { type: 'Salvage', landmark: PROBE });
     expect(s.cargo[R('farwatch-probe')]).toBe(1);
+    // Aboard, it is no longer out there: it leaves the world (and the chart), as a towed wreck does.
+    expect(presentLandmarks(sector(FARWATCH), s).some((l) => l.id === PROBE)).toBe(false);
+    expect(missionMarkers(content, s)).toContainEqual(expect.objectContaining({ x: lab.x, y: lab.y }));
     // The probe cannot be sold; it is handed over on docking whatever happened on the way.
     s = dock(s);
     expect(s.flags[`rescued.${PROBE}`]).toBe(true);
@@ -536,6 +539,7 @@ describe('chapter 6.2, The Glassmother', () => {
     expect(openingNode(content.dialogues.get('dialogue.quill.glass-after')!, s)).toBe('hunted');
     expect(openingNode(content.dialogues.get('dialogue.pip.glassmother')!, s)).toBe('hunted');
     expect(openingNode(content.dialogues.get('dialogue.ink-in-a-cup.nursery')!, s)).toBe('after-hunt');
+    expect(nacreMarks(content, s).resting).toEqual([]);
     const later = steps(content, calm(s), HOLD, 5 * SECOND);
     expect(later.credits).toBe(s.credits);
     expect(later.missions.completed.filter((m) => m === GLASS)).toHaveLength(1);
@@ -569,6 +573,8 @@ describe('chapter 6.2, The Glassmother', () => {
     expect(s.comms).toEqual(['dialogue.quill.glass-after', 'dialogue.pip.glassmother', 'dialogue.quill.vault-call']);
     expect(openingNode(content.dialogues.get('dialogue.quill.glass-after')!, s)).toBe('calmed');
     expect(openingNode(content.dialogues.get('dialogue.ink-in-a-cup.nursery')!, s)).toBe('after-calm');
+    // She rests in the Cradle in her calmed art, on this visit and every later one (after a reload too).
+    expect(nacreMarks(content, s).resting).toEqual([{ encounter: ENC, x: 1000, y: 200, sprite: 'creature.glassmother.pacified' }]);
     // The samples sell at Farwatch Lab.
     expect(lab.market[R('research-sample')]).toBeDefined();
     assertInvariants(content, s);
@@ -614,6 +620,9 @@ describe('chapter 6.3, Silent Vault', () => {
     // Inside the Nave the sentries stand.
     s = run(at(s, 150, -50), 2);
     expect(sentriesOut(s)).toHaveLength(3);
+    // The console card offers both: read the glyph (its place) or route power now.
+    const card = consoleTargetView(content, { ...s, ship: { ...s.ship, x: consoleAt('south-west').x, y: consoleAt('south-west').y + 60 } }, consoleTarget(SILENT, 'south-west'))!;
+    expect([card.power.label, card.power.enabled, card.scan?.label, card.scan?.reason]).toEqual(['ROUTE POWER', true, 'SCAN GLYPH', '2 s · reads where its glyph falls in the sequence']);
     // A guess: the south-west console first. It surges: all dark, a jolt, nothing locked.
     const hull = s.combat.hull + s.combat.shield;
     let r = route(s, 'south-west');
@@ -652,7 +661,7 @@ describe('chapter 6.3, Silent Vault', () => {
     expect(r.events).toContainEqual({ type: 'ObjectiveCompleted', mission: VAULT, objective: 'sentries' });
     expect(sealedDoors(content, s)).toEqual([]);
     expect(sentriesOut(s)).toEqual([]);
-    expect(selectHud(content, s).objective).toBe('Silent Vault: Fly into the open Heart: PIP copies its coordinates and a wreck claim');
+    expect(selectHud(content, s).objective).toBe('Silent Vault: Fly up to the open Heart: PIP copies its coordinates and a wreck claim');
     expect(openingNode(content.dialogues.get('dialogue.prism-under-rain.vault')!, s)).toBe('opened');
     // Into the open Heart (flown, from the last console).
     s = flyTo(content, s, 900, -100, 100);
@@ -721,6 +730,20 @@ describe('chapter 6.3, Silent Vault', () => {
 // ---------- The whole chapter: saves, determinism, content ----------
 
 describe('chapter 6 saves and determinism', () => {
+  it('a save mid-survey (one kind read: the distinct scan keeps which) loads and plays on; a made-up species in those books is refused', () => {
+    const events: GameEvent[] = [];
+    const s = scanFrom(at(briefed(), SHOAL.x - 700, SHOAL.y), SHOAL.id, SHARD, 380, events);
+    expect(s.missions.active[DISTRESS]!.counts).toEqual({ scan: 1, [`scan.${SHARD}`]: 1 });
+    const d = decodeSave(encodeSave(s, 9, 1_800_000_000_000), content);
+    if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
+    expect(d.value.state).toEqual(s);
+    // Read the same kind again after loading: still one kind.
+    const again = steps(content, calm(d.value.state), HOLD, 2);
+    expect(again.missions.active[DISTRESS]!.counts['scan']).toBe(1);
+    const forged = { ...s, missions: { ...s.missions, active: { ...s.missions.active, [DISTRESS]: { ...s.missions.active[DISTRESS]!, counts: { scan: 2, [`scan.${SHARD}`]: 1, 'scan.enemy.fauna.nope': 1 } } } } };
+    expect(decodeSave(encodeSave(forged, 9, 1_800_000_000_000), content)).toMatchObject({ ok: false, detail: 'Distress at Farwatch: progress names unknown objectives' });
+  });
+
   it('a save mid-6.1 (probe aboard) and mid-6.2 (two limbs broken, the core still guarded) round-trip exactly and play on identically', () => {
     let s = briefed();
     const probe = landmark(FARWATCH, PROBE);

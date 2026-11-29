@@ -33,7 +33,7 @@
       "expression": "grave",
       "text": "FW-7 went to sample the reef and stopped talking. Its beacon says it is tumbling past the Reef Fringe, beyond the rays. Bring it home, and on the way give me three focused scans: a shardling, a ray and a crawler, from close in. They tell me what has them on edge. The probe may tell me why. Your Comet Maw readings came over from the Choir, by the way; they are in the catalogue now.",
       "choices": [
-        { "id": "go", "text": "Three kinds scanned, and FW-7 home.", "next": null, "effects": [{ "type": "flag", "key": "farwatch.briefed" }, { "type": "catalogue", "entry": "codex.comet-maw" }] },
+        { "id": "go", "text": "I will scan three kinds and bring FW-7 home.", "next": null, "effects": [{ "type": "flag", "key": "farwatch.briefed" }, { "type": "catalogue", "entry": "codex.comet-maw" }] },
         { "id": "careful", "text": "How do I scan without starting a fight?", "next": "careful", "effects": [{ "type": "flag", "key": "farwatch.briefed" }, { "type": "catalogue", "entry": "codex.comet-maw" }] }
       ]
     },

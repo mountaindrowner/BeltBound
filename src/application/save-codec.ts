@@ -817,8 +817,15 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     const stage = def.stages[progress.stage];
     if (!stage) return fail('invalid', `${def.title}: stage out of range`);
     const objectives = new Set(def.stages.flatMap((x) => x.objectives.map((o) => o.id)));
-    // A count names an objective of the stage, or one of a trade objective's books: `<id>.units.<resource>`, `<id>.cost.<resource>`.
-    const countKey = (k: string): boolean => stage.objectives.some((x) => x.id === k || (x.kind === 'trade' && (k.startsWith(`${x.id}.units.`) || k.startsWith(`${x.id}.cost.`)) && content.resources.has(k.slice(k.indexOf('.', x.id.length + 1) + 1))));
+    // A count names an objective of the stage, or one of a trade objective's books: `<id>.units.<resource>`, `<id>.cost.<resource>`,
+    // or a species a distinct organism-scan objective has counted: `<id>.<enemy>` (src/domain/missions.ts stepMissions).
+    const countKey = (k: string): boolean =>
+      stage.objectives.some(
+        (x) =>
+          x.id === k ||
+          (x.kind === 'trade' && (k.startsWith(`${x.id}.units.`) || k.startsWith(`${x.id}.cost.`)) && content.resources.has(k.slice(k.indexOf('.', x.id.length + 1) + 1))) ||
+          (x.kind === 'scanOrganism' && x.distinct && k.startsWith(`${x.id}.`) && content.enemies.has(k.slice(x.id.length + 1)) && progress.counts[k] === 1),
+      );
     if (progress.done.some((o) => !stage.objectives.some((x) => x.id === o)) || progress.missed.some((o) => !objectives.has(o)) || Object.keys(progress.counts).some((o) => !countKey(o))) return fail('invalid', `${def.title}: progress names unknown objectives`);
     if (progress.startedTick > state.tick) return fail('invalid', `${def.title}: started in the future`);
   }

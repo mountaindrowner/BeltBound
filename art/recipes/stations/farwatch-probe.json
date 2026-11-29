@@ -3,7 +3,7 @@
   "assetVersion": 1,
   "kind": "station",
   "approval": "candidate",
-  "description": "Farwatch reef probe FW-7, stranded: a white float with its green hydrophone vanes folded flat along its sides, a sensor eye in its tail and a red distress lamp on its stub mast.",
+  "description": "Farwatch reef probe FW-7, stranded: a white float with its green hydrophone vanes folded flat along its sides, a sensor eye in its tail and a red distress lamp on its stub mast. Authored light, as landmarks draw under the ruin tint.",
   "forward": "north",
   "size": [
     20,
@@ -21,22 +21,22 @@
   "legend": {
     "M": {
       "ramp": "vela-alloy",
-      "tone": 2,
+      "tone": 3,
       "shade": "auto"
     },
     "B": {
       "ramp": "vela-alloy",
-      "tone": 2,
+      "tone": 3,
       "shade": "round"
     },
     "b": {
       "ramp": "organic-green",
-      "tone": 2,
+      "tone": 3,
       "shade": "flat"
     },
     "v": {
       "ramp": "eidu-ribbon",
-      "tone": 1,
+      "tone": 2,
       "shade": "flat"
     },
     "L": {

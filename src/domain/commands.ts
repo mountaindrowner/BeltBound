@@ -628,7 +628,8 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         ...state,
         credits: state.credits + landmark.salvage.credits,
         cargo: addUnits(state.cargo, landmark.salvage.cargo, 1),
-        flags: { ...state.flags, [`salvaged.${landmark.id}`]: true, [`seen.${landmark.id}`]: true },
+        // A rescue (the stranded probe) is the thing itself, now aboard: it leaves the world, as a towed wreck does.
+        flags: { ...state.flags, [`salvaged.${landmark.id}`]: true, [`seen.${landmark.id}`]: true, ...(landmark.rescue ? { [`recovered.${landmark.id}`]: true as const } : {}) },
       };
       const events: GameEvent[] = [{ type: 'Salvaged', landmark: landmark.id, credits: landmark.salvage.credits, cargo: landmark.salvage.cargo }];
       return done(landmark.teaches ? learnPhrase(content, next, landmark.teaches, 'salvage', events) : next, ...events);
