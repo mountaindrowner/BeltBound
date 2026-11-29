@@ -1,0 +1,137 @@
+{
+  "id": "creature.glassmother.limb",
+  "assetVersion": 1,
+  "kind": "creature",
+  "approval": "candidate",
+  "description": "Glassmother limb (candidate, procedural): one armoured glass claw, banded, its living base at the bottom. Drawn at each limb anchor, turned outward from the body.",
+  "forward": "north",
+  "species": "creature",
+  "size": [
+    32,
+    40
+  ],
+  "pivot": [
+    16,
+    20
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "I": {
+      "ramp": "ice-rock",
+      "tone": 3,
+      "shade": "auto"
+    },
+    "i": {
+      "ramp": "ice-rock",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "j": {
+      "ramp": "silicate-rock",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "e": {
+      "ramp": "ice-rock",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "S": {
+      "ramp": "quor-violet",
+      "tone": 1,
+      "shade": "round"
+    },
+    "V": {
+      "ramp": "quor-violet",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "v": {
+      "ramp": "quor-violet",
+      "tone": 2,
+      "shade": "round"
+    },
+    "W": {
+      "ramp": "meridian-seam",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "N": {
+      "ramp": "thrum-glow",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "n": {
+      "ramp": "thrum-glow",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "organic-green",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "g": {
+      "ramp": "organic-green",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "r": {
+      "ramp": "eidu-ribbon",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "K": {
+      "ramp": "space-navy",
+      "tone": 0,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................................",
+    "................................",
+    "...............Ii...............",
+    "..............IIii..............",
+    "..............IIii..............",
+    ".............IIIiii.............",
+    ".............IIIiii.............",
+    "............jjjjjjjj............",
+    "............IIIIiiii............",
+    "...........IIIIIiiiii...........",
+    "...........IIIIIiiiii...........",
+    "...........IIIIIiiiii...........",
+    "...........IIIIIiiiii...........",
+    "...........IIIIIiiiii...........",
+    "...........jjjjjjjjjj...........",
+    "...........IIIIIiiiii...........",
+    "...........IIIIIiiiii...........",
+    "..........IIIIIIiiiiii..........",
+    "..........IIIIIIiiiiii..........",
+    "..........IIIIIIiiiiii..........",
+    "..........IIIIIIiiiiii..........",
+    "..........jjjjjjjjjjjj..........",
+    "..........IIIIIIiiiiii..........",
+    "..........IIIIIIiiiiii..........",
+    ".........IIIIIIIiiiiiii.........",
+    ".........IIIIIIIiiiiiii.........",
+    ".........IIIIIIIiiiiiii.........",
+    ".........IIIIIIIiiiiiii.........",
+    ".........jjjjjjjjjjjjjj.........",
+    ".........IIIIIIIiiiiiii.........",
+    "........IIIIIIIIiiiiiiii........",
+    "........IIIIIIIIiiiiiiii........",
+    "........IIIIIIIIiiiiiiii........",
+    "........IIIIIIIIiiiiiiii........",
+    "........SSSSSSSSSSSSSSSS........",
+    "........SSSSSSSSSSSSSSSS........",
+    "........SSSSSSSSSSSSSSSS........",
+    ".......SSSSSSSSSSSSSSSSSS.......",
+    ".......SSSSSSSSSSSSSSSSSS.......",
+    ".......SSSSSSSSSSSSSSSSSS......."
+  ],
+  "anchors": []
+}

@@ -12,6 +12,8 @@ import { bestHoldRun, brokerage, knownPrices, restrictedBlocker, tradeBuyQuote, 
 import { hailOf, passing } from '../domain/patrols.ts';
 import { enemyIntent, homeStation, isDisabled, wallUp, weaponsInRange } from '../domain/combat.ts';
 import { bandAlert, expeditionLine, lureAction, yardView, type YardView } from './chapter5-views.ts';
+import { consoleTargetView, faunaLine, guardedReason, nacreMarks, noduleTargetView, organismAction, partLine, partsNote, partsTelegraph, sporesAlert, vaultLine } from './chapter6-views.ts';
+import { nodulesHere } from '../domain/parts.ts';
 import { DEEP_SCAN_TICKS, deepScanBlocker, pulseReadyIn } from '../domain/scanner.ts';
 import { clauseBonusPermille, fluencyName, fluencyOf, knownPhrases, translate, type Translation } from '../domain/language.ts';
 import { assignBlocker, captainFee, commandCost, commandPoints, commandUsed, hasCaptain, laneFreeRoute, mineableIn, planJob, stationOf } from '../domain/fleet.ts';
@@ -73,6 +75,8 @@ function alertLine(content: Content, state: GameState): string | null {
   const parts: string[] = [];
   const band = bandAlert(content, state);
   if (band !== null) parts.push(band);
+  const spores = sporesAlert(state);
+  if (spores !== null) parts.push(spores);
   for (const s of SUBSYSTEMS) if (subsystemDown(state.systems.subsystems, s, state.tick)) parts.push(`${SUBSYSTEM_WORDS[s]} ${Math.ceil((state.systems.subsystems[s] - state.tick) / SIM_HZ)}s`);
   const incoming = state.systems.missiles.filter((m) => m.target === 'player').length;
   if (incoming > 0) parts.push(`${incoming} MISSILE${incoming === 1 ? '' : 'S'} INBOUND`);
@@ -94,6 +98,7 @@ export function withControlSide(text: string, mirrored: boolean): string {
 }
 
 export { bandAlert, bandShapes, creatureFrame, escortsHere, expeditionLine, lureAction, selectExpeditions, yardView, type BandShape, type ExpeditionView, type YardView } from './chapter5-views.ts';
+export { consoleTargetView, faunaLine, limbTurn, nacreMarks, noduleTargetView, partsNote, sporesAlert, vaultLine, type NacreMarks } from './chapter6-views.ts';
 
 export function selectHud(content: Content, state: GameState): HudView {
   const stats = shipStats(content, state);
@@ -109,7 +114,7 @@ export function selectHud(content: Content, state: GameState): HudView {
     cargoCapacity: stats.cargoCapacity,
     // Once onboarding is over the strip disappears; the final line is shown once as a toast instead.
     // After it, the first accepted contract's next step is the standing objective (the journal always shows the next action).
-    objective: state.tutorial.step >= last ? scenarioLine(content, state) ?? (missionObjective(content, state) || contractObjective(content, state)) : stepLine(content.tutorialSteps[state.tutorial.step]!, state),
+    objective: state.tutorial.step >= last ? scenarioLine(content, state) ?? vaultLine(content, state) ?? (missionObjective(content, state) || contractObjective(content, state)) : stepLine(content.tutorialSteps[state.tutorial.step]!, state),
     tutorialDone: state.tutorial.step >= last,
     docked: state.dockedAt !== null,
     inDialogue: state.dialogue !== null,
@@ -146,7 +151,7 @@ export function defenceLine(content: Content, def: EnemyDef): string {
 
 export type ContextAction =
   | { readonly kind: 'none' }
-  | { readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage' | 'attack' | 'cease' | 'jump' | 'salvage' | 'board' | 'abort-board' | 'deep-scan' | 'surrender' | 'recover' | 'lure'; readonly label: string; readonly enabled: boolean; readonly reason: string };
+  | { readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage' | 'attack' | 'cease' | 'jump' | 'salvage' | 'board' | 'abort-board' | 'deep-scan' | 'surrender' | 'recover' | 'lure' | 'power'; readonly label: string; readonly enabled: boolean; readonly reason: string };
 
 export interface TargetView {
   readonly id: string;
@@ -257,8 +262,11 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
           ? 'CHARGING'
           : patrolling
             ? now === 'fleeing' ? 'Patrol: moving on' : hailOf(def, state)?.warning === true ? 'Patrol: closing to warn you' : 'Patrol: closing to check your transponder'
-            : { closing: 'Closing in', charging: 'Charging guns', firing: `Shooting at ${victim(enemy.aim)}`, repositioning: 'Repositioning', fleeing: enemy.encounter !== null ? 'Returning to its post' : 'Fleeing', regrouping: 'Regrouping' }[now];
-    const boss = def.boss === null || phase === null ? undefined : { title: def.boss.title, phase: enemy.phase + 1, phases: def.boss.phases.length, phaseName: phase.name, warning: !disabled && now === 'charging' ? phase.telegraph : null, note: bossNote(state, def, enemy) };
+            : { closing: 'Closing in', charging: 'Charging guns', firing: `Shooting at ${victim(enemy.aim)}`, repositioning: 'Repositioning', fleeing: enemy.encounter !== null ? 'Returning to its post' : def.wildlife !== null ? 'Going home' : 'Fleeing', regrouping: 'Regrouping', resting: def.wildlife !== null ? 'At rest' : 'Holding still' }[now];
+    // A boss with limbs or a calm route (the Glassmother) keeps both in view on its note line, and its chime cues the nodules.
+    const parts = wing ? null : partsNote(content, state, def, enemy);
+    const telegraph = !disabled && now === 'charging' && phase !== null ? (parts !== null ? partsTelegraph(content, state, phase.telegraph, enemy) : phase.telegraph) : null;
+    const boss = def.boss === null || phase === null ? undefined : { title: def.boss.title, phase: enemy.phase + 1, phases: def.boss.phases.length, phaseName: phase.name, warning: telegraph, note: [bossNote(state, def, enemy), parts].filter((x) => x !== null).join(' · ') || null };
     const meter = !disabled && enemy.disable > 0 ? ` · Disable ${Math.floor((enemy.disable * 100) / (def.hull * 1000))}%` : '';
     // A knocked-out subsystem is telegraphed with its countdown (masterplan "damage cues indicate subsystem consequences").
     const outage = SUBSYSTEMS.filter((x) => subsystemDown(enemy.subsystems, x, state.tick)).map((x) => ` · ${SUBSYSTEM_WORDS[x]} ${Math.ceil((enemy.subsystems[x] - state.tick) / SIM_HZ)}s`).join('');
@@ -266,7 +274,12 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const role = !wing ? '' : enemy.group!.startsWith('escort:') ? 'Escort · ' : enemy.aim?.startsWith('ally.') ? 'Raiding the convoy · ' : enemy.aim?.startsWith('structure.') ? 'Attacking the zone · ' : enemy.group!.startsWith('run:') ? 'Interceptor · ' : '';
     // A creature says so first (masterplan v1.1 §10): an animal, not a person, whatever it looks like.
     const reading = def.creature ? enemyReading(content, def) : null;
-    const detail = `${reading ? `${reading.label} · ` : ''}${role}${boss ? `${boss.phaseName} (${boss.phase}/${boss.phases}) · ` : ''}Hull ${Math.ceil(enemy.hull / 1000)}/${def.hull} · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}${meter}${outage} · ${intent}`;
+    // Chapter 6: a wild creature's mood, a limb or a beacon of a boss, a vault sentry (src/application/chapter6-views.ts).
+    const nacre = wing ? (faunaLine(content, state, enemy) ?? partLine(content, state, enemy)) : null;
+    // A creature's mood line already says what it is doing; a shieldless body does not list an empty shield.
+    const shieldText = def.shield > 0 ? ` · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}` : '';
+    const doing = nacre !== null && def.wildlife !== null && !disabled ? '' : ` · ${intent}`;
+    const detail = `${reading ? `${reading.label} · ` : ''}${role}${nacre !== null ? `${nacre} · ` : ''}${boss ? `${boss.phaseName} (${boss.phase}/${boss.phases}) · ` : ''}Hull ${Math.ceil(enemy.hull / 1000)}/${def.hull}${def.creature || def.construct ? shieldText : ` · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}`}${meter}${outage}${doing}`;
     // Every fitted gun fires on its own range: say how many reach it.
     const reaching = weaponsInRange(stats, d).length;
     const inRange = reaching > 0;
@@ -278,14 +291,19 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
         ? { kind: 'cease', label: 'CEASE FIRE', enabled: true, reason: state.systems.overheatedTick !== null ? 'Guns locked: overheated, cooling down' : subsystemDown(state.systems.subsystems, 'weapons', state.tick) ? 'Guns offline: weapons subsystem hit' : inRange ? (reach ?? (guns > 1 ? `All ${guns} guns firing` : 'Your guns are firing')) : 'Out of range: close in' }
         : patrolling
           ? { kind: 'attack', label: 'ATTACK', enabled: true, reason: `Not hostile: firing on it costs ${-(def.patrol?.provokedReputation ?? 0)} ${factionName(content, def.faction)} standing` }
-          : { kind: 'attack', label: 'ATTACK', enabled: true, reason: inRange ? (reach ?? 'In range') : 'Auto-fires once in range' };
+          : { kind: 'attack', label: 'ATTACK', enabled: true, reason: guardedReason(state, def, enemy) ?? (inRange ? (reach ?? 'In range') : 'Auto-fires once in range') };
     let secondary: ContextAction | undefined;
     const lure = def.creature ? lureAction(content, state) : null;
+    // A creature with a catalogue entry can be read by a focused scan (masterplan 6.1 "scan three organisms").
+    const organism = def.creature ? organismAction(content, state, enemy) : null;
     if (wing) {
-      // Wing ships are fought, never boarded or bought off.
+      // Wing ships are fought, never boarded or bought off; a creature among them can be scanned.
+      if (organism !== null) secondary = organism as ContextAction;
     } else if (lure !== null) {
       // A creature is not boarded; a lure turns it away instead (masterplan 5.2 "optional fight or decoy").
       secondary = { kind: 'lure', label: 'LURE', enabled: lure.enabled, reason: lure.reason };
+    } else if (organism !== null) {
+      secondary = organism as ContextAction;
     } else if (state.boarding !== null) {
       secondary = { kind: 'abort-board', label: 'ABORT', enabled: true, reason: `Boarding team aboard · ${Math.floor((state.boarding.ticks * 100) / LINK_TICKS)}%` };
     } else if (stats.boarding > 0) {
@@ -309,7 +327,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     // Without a pod, the terms sit beside ATTACK; with one, they come third.
     const second = state.boarding === null ? (secondary ?? terms) : undefined;
     const third = state.boarding === null && secondary !== undefined ? terms : undefined;
-    return { id: enemy.id, name: def.name, detail, distance: Math.max(0, Math.round(d - stats.weaponRange)), x: enemy.x, y: enemy.y, radius: def.collisionRadius, action: shown, ...(second ? { secondary: second } : {}), ...(third ? { tertiary: third } : {}), hostile: !patrolling, ...(boss ? { boss } : {}), defence: defenceLine(content, def), ...(reading ? { reading } : {}) };
+    return { id: enemy.id, name: def.name, detail, distance: Math.max(0, Math.round(d - stats.weaponRange)), x: enemy.x, y: enemy.y, radius: def.collisionRadius, action: shown, ...(second ? { secondary: second } : {}), ...(third ? { tertiary: third } : {}), hostile: !patrolling && !(def.wildlife !== null && (enemy.mode === 'idle' || enemy.mode === 'flee')), ...(boss ? { boss } : {}), defence: defenceLine(content, def), ...(reading ? { reading } : {}) };
   }
 
   const ally = convoyOfAlly(state, state.target);
@@ -392,6 +410,19 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
       distance: Math.max(0, Math.round(d - site.manageRadius)), x: site.x, y: site.y, radius: site.collisionRadius,
       action: { kind: 'claim', label: 'CLAIM', enabled: inRange && blocked === null, reason: blocked?.text ?? (inRange ? 'In range' : 'Fly closer') },
     };
+  }
+
+  // Chapter 6: a resonant nodule on a boss, a vault console (src/application/chapter6-views.ts).
+  const nodule = noduleTargetView(content, state, state.target);
+  if (nodule) {
+    const { scan, ...rest } = nodule;
+    return { ...rest, action: scan === null ? { kind: 'none' } : (scan as ContextAction) };
+  }
+  const console = consoleTargetView(content, state, state.target);
+  if (console) {
+    const { scan, power, ...rest } = console;
+    const main = power.kind === 'none' ? (scan ?? { kind: 'none' as const }) : power;
+    return { ...rest, action: main as ContextAction, ...(power.kind !== 'none' && scan !== null ? { secondary: scan as ContextAction } : {}) };
   }
 
   const contact = visibleContacts(sector, state).find((c) => c.id === state.target);
@@ -738,6 +769,9 @@ export function pickEntity(content: Content, state: GameState, x: number, y: num
     ...presentLandmarks(sector, state).map((l) => ({ id: l.id, x: l.x, y: l.y, r: Math.max(14, l.collisionRadius) })),
     ...hostiles(state).map((e) => ({ id: e.id, x: e.x, y: e.y, r: content.enemies.get(e.def)!.collisionRadius + 6 })),
     ...alliesHere(content, state).map((a) => ({ id: a.ship.id, x: a.ship.x, y: a.ship.y, r: a.radius + 4 })),
+    // Chapter 6: nodules on a boss (small, so a generous ring) and vault consoles.
+    ...nodulesHere(content, state).map((n) => ({ id: n.id, x: n.x, y: n.y, r: 10 })),
+    ...nacreMarks(content, state).consoles.map((c) => ({ id: c.id, x: c.x, y: c.y, r: 18 })),
   ];
   let best: string | null = null;
   let bestD = Infinity;

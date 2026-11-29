@@ -1,3 +1,4 @@
+import { consoleAt } from '../domain/vaults.ts';
 import Phaser from 'phaser';
 import { Game } from '../application/game.ts';
 import { SaveService } from '../application/save-service.ts';
@@ -252,6 +253,7 @@ async function boot(): Promise<void> {
       : action.kind === 'surrender' ? game.dispatch({ type: 'OfferSurrender', enemy: target.id })
       : action.kind === 'recover' ? game.dispatch({ type: 'RecoverWreck', landmark: target.id })
       : action.kind === 'lure' ? game.dispatch({ type: 'ReleaseLure', encounter: game.state.encounter.enemy?.encounter ?? '' })
+      : action.kind === 'power' ? game.dispatch({ type: 'RouteVaultPower', vault: consoleAt(content, game.state, target.id)?.def.id ?? '', console: consoleAt(content, game.state, target.id)?.console.id ?? '' })
       : null;
     if (result === null) {
       input.cancelAll();

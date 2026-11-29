@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import type { Game as GameController } from '../application/game.ts';
-import { alliesHere, bandShapes, creatureFrame, escortsHere, scenarioMarkers, selectTarget } from '../application/selectors.ts';
+import { alliesHere, bandShapes, creatureFrame, escortsHere, limbTurn, nacreMarks, scenarioMarkers, selectTarget } from '../application/selectors.ts';
+import { sporesBurning } from '../domain/fauna.ts';
+import { guardingLimb } from '../domain/parts.ts';
 import { missionMarkers } from '../application/navigation.ts';
 import { visibleContacts } from '../domain/world.ts';
 import { FixedStepAccumulator } from '../domain/clock.ts';
@@ -144,6 +146,12 @@ export class FlightScene extends Phaser.Scene {
   private renderStart = 0;
   private lastShieldHit = -100;
   private readonly landmarkSprites = new Map<string, Phaser.GameObjects.Image>();
+  /** Chapter 6 images: vault seals and consoles by id, and a calmed creature resting (`calmed`). */
+  private readonly nacreSprites = new Map<string, Phaser.GameObjects.Image>();
+  /** The Glassmother calmed on this visit: where it stopped and the art it rests in (render memory only). */
+  private calmed: { x: number; y: number; heading: number; sprite: string } | null = null;
+  /** The lead hostile as last drawn (so a creature calmed this tick can be left resting where it was). */
+  private lastLead: { x: number; y: number; heading: number; def: string } | null = null;
   private readyFired = false;
   private arrived = false;
 
@@ -197,6 +205,8 @@ export class FlightScene extends Phaser.Scene {
     this.pops = [];
     this.shipSpriteId = '';
     this.landmarkSprites.clear();
+    this.nacreSprites.clear();
+    this.calmed = null;
   }
 
   create(): void {
@@ -246,6 +256,7 @@ export class FlightScene extends Phaser.Scene {
       this.landmarkSprites.set(l.id, img);
     }
     this.syncLandmarks();
+    this.syncNacre();
 
     this.ship = this.add.image(0, 0, 'sprites', 'ship.kestrel.base');
     this.overlay = this.add.graphics();
@@ -385,7 +396,9 @@ export class FlightScene extends Phaser.Scene {
         this.hostileSprites.set(enemy.id, entry);
         this.children.bringToTop(this.overlay);
       }
-      const eh = quantizeHeading(enemy.heading);
+      if (game.state.encounter.enemy?.id === enemy.id) this.lastLead = { x: enemy.x, y: enemy.y, heading: enemy.heading, def: enemy.def };
+      // A limb turns outward from the body it rides on (chapter 6); everything else faces its heading.
+      const eh = quantizeHeading(enemy.heading + limbTurn(game.content, game.state, enemy));
       entry.sprite.setPosition(Math.round(enemy.x), Math.round(enemy.y)).setRotation(eh);
       // A creature shows its telegraph (jaw open) or its damage (plates cracked) when that art exists, else its base sprite.
       const def = game.content.enemies.get(enemy.def)!;
@@ -638,6 +651,17 @@ export class FlightScene extends Phaser.Scene {
     for (const e of events) {
       if (e.type === 'DroneMined') rocksChanged = true;
       if (e.type === 'Salvaged' || e.type === 'WreckRecovered') this.syncLandmarks();
+      // Chapter 6: a calmed creature stays where it stopped, in its pacified art, for the rest of the visit; vaults change their art.
+      if (e.type === 'EncounterResolved' && e.outcome === 'pacified') {
+        const last = this.lastLead;
+        const def = last === null ? undefined : this.deps.game.content.enemies.get(last.def);
+        if (last && def?.pacify) this.calmed = { x: last.x, y: last.y, heading: last.heading, sprite: `${def.sprite}.pacified` };
+        this.shake(1, 200);
+      }
+      if (e.type === 'VaultOpened') this.shake(3, 500);
+      if (e.type === 'VaultSurge') this.shake(2.5, 300);
+      if (e.type === 'LimbBroken') this.shake(2, 260);
+      if (e.type === 'VaultOpened' || e.type === 'VaultConsolePowered' || e.type === 'VaultSurge' || e.type === 'VaultArmed' || e.type === 'EncounterResolved') this.syncNacre();
       if (e.type === 'WreckRecovered') this.shake(1, 120);
       if (e.type === 'BossPhaseChanged') this.shake(2, 260);
       if (e.type === 'LaneJumped') this.laneTransit = true;
@@ -828,6 +852,107 @@ export class FlightScene extends Phaser.Scene {
     }
     // Wing ships wear a small hull bar so a wave can be read at a glance.
     if (enemy.group !== null) this.bar(g, ex - 8, ey - def.collisionRadius - 8, 16, enemy.hull / (def.hull * 1000), def.shield > 0 ? enemy.shield / (def.shield * 1000) : null, 0xef8269);
+  }
+
+  /**
+   * Chapter 6 in the world (M4-17b), read-only from state and content (src/application/chapter6-views.ts):
+   * - a crawler's shell as a hard arc on its front while whole (broken dashes once cracked);
+   * - the limb your guns are on when you target a guarded core: corner brackets (shape, not colour);
+   * - resonant nodules: a dashed ring, solid and pulsing while ringing (the chime), a cross once read;
+   * - vault consoles: a ring at their reach, filled pips for their place once read, a bright ring when lit;
+   * - beacons knocked out: drawn dark at their places; agitation from standing beacons: a slow shimmer on the boss;
+   * - spores on the hull: green flecks round the ship. Reduce motion keeps rings still.
+   */
+  private drawNacre(g: Phaser.GameObjects.Graphics, sx: number, sy: number): void {
+    const { game } = this.deps;
+    const state = game.state;
+    const still = this.deps.reducedMotion();
+    const turn = still ? 0 : (this.frameCount % 240) / 240;
+    const marks = nacreMarks(game.content, state);
+    for (const e of state.encounter.wing) {
+      const def = game.content.enemies.get(e.def)!;
+      const shell = def.wildlife?.shell;
+      if (!shell) continue;
+      const r = def.collisionRadius + 5;
+      const half = (shell.frontDegrees * Math.PI) / 360;
+      const whole = state.tick >= e.generatorDownUntilTick;
+      g.lineStyle(2, whole ? 0xee8e94 : 0x853268, whole ? 0.9 : 0.6);
+      const steps = 10;
+      for (let k = 0; k < steps; k++) {
+        if (!whole && k % 2 === 1) continue;
+        const a0 = e.heading - Math.PI / 2 - half + (2 * half * k) / steps;
+        const a1 = e.heading - Math.PI / 2 - half + (2 * half * (k + 1)) / steps;
+        g.lineBetween(Math.round(e.x + Math.cos(a0) * r), Math.round(e.y + Math.sin(a0) * r), Math.round(e.x + Math.cos(a1) * r), Math.round(e.y + Math.sin(a1) * r));
+      }
+    }
+    const boss = state.encounter.enemy;
+    if (boss !== null && state.target === boss.id) {
+      const limb = guardingLimb(state, boss.id);
+      if (limb) {
+        const r = game.content.enemies.get(limb.def)!.collisionRadius + 4;
+        const lx = Math.round(limb.x);
+        const ly = Math.round(limb.y);
+        g.lineStyle(1, 0xffe66b, 1);
+        for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+          g.lineBetween(lx + dx * r, ly + dy * r, lx + dx * (r - 5), ly + dy * r);
+          g.lineBetween(lx + dx * r, ly + dy * r, lx + dx * r, ly + dy * (r - 5));
+        }
+      }
+    }
+    for (const n of marks.nodules) {
+      const nx = Math.round(n.x);
+      const ny = Math.round(n.y);
+      if (n.known) {
+        g.lineStyle(1, 0xa8c56a, 1).strokeCircle(nx, ny, 6);
+        g.lineBetween(nx - 3, ny, nx + 3, ny).lineBetween(nx, ny - 3, nx, ny + 3);
+      } else if (n.ringing) {
+        const pulse = still ? 0 : (this.frameCount % 20) / 20;
+        g.lineStyle(2, 0xffe66b, 1).strokeCircle(nx, ny, 7 + Math.round(pulse * 4));
+      } else this.dashedRing(g, nx, ny, 7, 0xd9a21e, 0.8, turn);
+    }
+    for (const c of marks.consoles) {
+      const cx = Math.round(c.x);
+      const cy = Math.round(c.y);
+      if (c.lit) g.lineStyle(2, 0xd6ecff, 1).strokeCircle(cx, cy, 20);
+      this.dashedRing(g, cx, cy, c.reach, c.inReach ? 0x7fb4ff : 0x3f6fd8, c.inReach ? 0.8 : 0.4, turn);
+      // Its place in the sequence, once read: that many pips under it (a count, not a colour).
+      for (let k = 0; k < c.place; k++) g.fillStyle(0xd6ecff, 1).fillRect(cx - (c.place * 5) / 2 + k * 5, cy + 22, 3, 3);
+    }
+    for (const b of marks.darkBeacons) this.dashedRing(g, Math.round(b.x), Math.round(b.y), 14, 0x5e6470, 0.7);
+    if (boss !== null && marks.agitation > 0 && this.frameCount % 30 < 18) {
+      const r = game.content.enemies.get(boss.def)!.collisionRadius + 14;
+      this.dashedRing(g, Math.round(boss.x), Math.round(boss.y), r, 0x7fb4ff, 0.35 + marks.agitation / 2000, -turn);
+    }
+    if (sporesBurning(state) && state.dockedAt === null) {
+      for (let k = 0; k < 6; k++) {
+        const a = ((still ? k * 60 : state.tick * 4 + k * 60) % 360) * (Math.PI / 180);
+        if ((state.tick + k) % 4 < 3) g.fillStyle(k % 2 ? 0xa8c56a : 0x6d9257, 1).fillRect(Math.round(sx + Math.cos(a) * 14), Math.round(sy + Math.sin(a) * 14), 2, 2);
+      }
+    }
+  }
+
+  /** Vault seals (shut or open) and consoles as images, and a calmed Glassmother resting where it stopped. */
+  private syncNacre(): void {
+    const { game } = this.deps;
+    const marks = nacreMarks(game.content, game.state);
+    for (const s of marks.seals) {
+      const want = s.open ? 'station.meridian.vault-seal.open' : 'station.meridian.vault-seal';
+      let img = this.nacreSprites.get(s.vault);
+      if (!img && this.deps.registry.sprites[want]) {
+        img = this.add.image(Math.round(s.x), Math.round(s.y), 'sprites', want);
+        this.nacreSprites.set(s.vault, img);
+      }
+      if (img && img.frame.name !== want && this.deps.registry.sprites[want]) img.setFrame(want);
+    }
+    for (const c of marks.consoles) {
+      if (this.nacreSprites.has(c.id) || !this.deps.registry.sprites['station.meridian.vault-console']) continue;
+      this.nacreSprites.set(c.id, this.add.image(Math.round(c.x), Math.round(c.y), 'sprites', 'station.meridian.vault-console'));
+    }
+    for (const c of marks.consoles) this.nacreSprites.get(c.id)?.setTint(c.lit ? 0xffffff : 0x8d94a0);
+    if (this.calmed && !this.nacreSprites.has('calmed') && this.deps.registry.sprites[this.calmed.sprite]) {
+      this.nacreSprites.set('calmed', this.add.image(Math.round(this.calmed.x), Math.round(this.calmed.y), 'sprites', this.calmed.sprite).setRotation(quantizeHeading(this.calmed.heading)));
+    }
+    this.children.bringToTop(this.overlay);
   }
 
   /** Convoys, defended zones and evasion runs in this sector (read-only from state and content). */
@@ -1155,6 +1280,8 @@ export class FlightScene extends Phaser.Scene {
 
     // Set pieces: zones, run rings, the convoy's road ahead; allies with their markers and the lock on you.
     this.drawSetPieces(g, sx, sy);
+    // Chapter 6: shells, the guarded limb, nodules, consoles, dark beacons, agitation, spores.
+    this.drawNacre(g, sx, sy);
 
     // Combat: tracers both ways, a shield ring when the shield takes a hit, red edge marker. Every hostile, lead and wing.
     for (const enemy of all) this.drawHostile(g, enemy, sx, sy);
@@ -1222,10 +1349,11 @@ export class FlightScene extends Phaser.Scene {
       const hx = Math.sin(m.heading);
       const hy = -Math.cos(m.heading);
       const trail = this.deps.reducedMotion() ? 3 : 7;
-      for (let k = trail; k >= 1; k--) g.fillStyle(k % 2 ? 0xf08a3c : 0xffd27a, 1 - k / (trail + 2)).fillRect(Math.round(mx - hx * k * 2.5) - 1, Math.round(my - hy * k * 2.5) - 1, 2, 2);
+      for (let k = trail; k >= 1; k--) g.fillStyle(m.spores !== null ? (k % 2 ? 0x6d9257 : 0x41634a) : k % 2 ? 0xf08a3c : 0xffd27a, 1 - k / (trail + 2)).fillRect(Math.round(mx - hx * k * 2.5) - 1, Math.round(my - hy * k * 2.5) - 1, 2, 2);
       // A dark rim so the head reads against bright skies; white for yours, red for theirs.
       g.fillStyle(0x080d19, 1).fillRect(mx - 2, my - 2, 5, 5);
-      g.fillStyle(m.from === 'player' ? 0xffffff : 0xef8269, 1).fillRect(mx - 1, my - 1, 3, 3);
+      // A spore burst is a green clump, not a hot head (a shape and a hue: it has no trail-fire either).
+      g.fillStyle(m.spores !== null ? 0xa8c56a : m.from === 'player' ? 0xffffff : 0xef8269, 1).fillRect(mx - 1, my - 1, 3, 3);
     }
     // Point defence kills and missile hits: a tracer from the gun and a small ring that grows and fades.
     this.pops = this.pops.filter((p) => {

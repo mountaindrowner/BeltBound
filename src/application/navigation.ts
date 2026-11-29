@@ -1,3 +1,7 @@
+import { catalogueEntryOf, nestsIn } from '../domain/fauna.ts';
+import { hostiles } from '../domain/hostiles.ts';
+import { nodulesHere, partOf } from '../domain/parts.ts';
+import { revealedFlag, sentryOf, vaultOf } from '../domain/vaults.ts';
 import type { Content, ObjectiveDef, SectorDef } from '../domain/content-types.ts';
 import { bandShapes, type BandShape } from './chapter5-views.ts';
 import { claimBlocker, colonyAt } from '../domain/colony.ts';
@@ -246,6 +250,42 @@ export function missionMarkers(content: Content, state: GameState, sectorId = st
       if (r && def.sector === sectorId) {
         const at = r.status === 'armed' ? def.start : def.waypoints[r.waypoint]!;
         out.push({ x: at.x, y: at.y, label: o.text, kind: 'waypoint' });
+      }
+    }
+    // Chapter 6 (M4-17b): creatures to read (the nearest unread one here, else a nest), the stranded thing (and then
+    // its station), the boss for its limbs, its unread nodules or standing beacons, the vault's next console or seal.
+    if (o.kind === 'scanOrganism' || o.kind === 'catalogue') {
+      const unread = hostiles(state).filter((e) => state.scanner.organisms.includes(e.id) === false && catalogueEntryOf(content, e.def) !== null && (o.kind !== 'scanOrganism' || o.enemy === null || e.def === o.enemy) && (o.kind !== 'catalogue' || state.flags[catalogueEntryOf(content, e.def)!.id] !== true));
+      const near = unread.sort((a, b) => Math.hypot(a.x - state.ship.x, a.y - state.ship.y) - Math.hypot(b.x - state.ship.x, b.y - state.ship.y))[0];
+      if (near) out.push({ x: near.x, y: near.y, label: o.text, kind: 'site' });
+      else for (const n of nestsIn(content, sectorId)) out.push({ x: n.x, y: n.y, label: o.text, kind: 'site' });
+    }
+    if (o.kind === 'rescue') {
+      const l = presentLandmarks(sector, state).find((x) => x.id === o.landmark);
+      const carried = l?.rescue ? (state.cargo[l.rescue.item] ?? 0) > 0 : [...content.sectors.values()].some((x) => x.landmarks.some((y) => y.id === o.landmark && y.rescue !== null && (state.cargo[y.rescue.item] ?? 0) > 0));
+      const due = [...content.sectors.values()].flatMap((x) => x.landmarks).find((y) => y.id === o.landmark)?.rescue?.station;
+      if (carried && due) for (const st of stationsHere([due])) out.push({ x: st.x, y: st.y, label: o.text, kind: 'site' });
+      else if (l && !state.flags[`salvaged.${l.id}`]) out.push({ x: l.x, y: l.y, label: o.text, kind: 'site' });
+    }
+    if (o.kind === 'limbs' || o.kind === 'nodules' || o.kind === 'beacons') {
+      const boss = state.encounter.enemy?.encounter === o.encounter ? state.encounter.enemy : null;
+      if (boss === null) for (const post of state.encounter.scripted.filter((e) => e.id === o.encounter && e.sector === sectorId)) out.push({ x: post.x, y: post.y, label: o.text, kind: 'site' });
+      else if (o.kind === 'limbs') out.push({ x: boss.x, y: boss.y, label: o.text, kind: 'site' });
+      else if (o.kind === 'nodules') for (const n of nodulesHere(content, state).filter((x) => !x.known)) out.push({ x: n.x, y: n.y, label: o.text, kind: 'site' });
+      else for (const b of state.encounter.wing.filter((e) => partOf(e.group)?.kind === 'beacon' && partOf(e.group)?.boss === boss.id)) out.push({ x: b.x, y: b.y, label: o.text, kind: 'site' });
+    }
+    if (o.kind === 'vault' || o.kind === 'sentries') {
+      const v = vaultOf(state, o.vault);
+      const def = content.vaults.get(o.vault);
+      if (v !== null && def !== undefined && def.sector === sectorId) {
+        if (o.kind === 'sentries') for (const e of state.encounter.wing.filter((x) => sentryOf(x.group)?.vault === o.vault)) out.push({ x: e.x, y: e.y, label: o.text, kind: 'site' });
+        else {
+          // The next console in the sequence once its glyph is read; until then every dark console (scan them).
+          const next = def.consoles.find((c) => c.id === def.sequence[v.lit.length]);
+          const known = next !== undefined && state.flags[revealedFlag(o.vault, next.id)] === true;
+          const marks = v.status === 'open' ? [def.door] : known ? [next] : def.consoles.filter((c) => !v.lit.includes(c.id));
+          for (const m of marks) out.push({ x: m.x, y: m.y, label: o.text, kind: 'site' });
+        }
       }
     }
     if (o.kind === 'acquire') {

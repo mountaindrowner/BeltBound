@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
+import { decodeSave, encodeSave, SAVE_SCHEMA_VERSION } from '../../src/application/save-codec.ts';
 import { scenarioLine, selectHangar, selectHud, selectTarget, selectWorkshop } from '../../src/application/selectors.ts';
 import { setPieceToast } from '../../src/application/set-piece-toasts.ts';
 import { missionMarkers } from '../../src/application/navigation.ts';
@@ -822,7 +822,7 @@ describe('save schema 16', () => {
     const d = decodeSave(text, shipped);
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
-    expect(s.schemaVersion).toBe(18);
+    expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
     const raw = JSON.parse(JSON.parse(text).payload) as { encounter: { enemy: Record<string, unknown> } };
     expect(s.encounter.enemy).toEqual({ ...raw.encounter.enemy, ...ENEMY_EXTRAS });
     expect(s.encounter.wing).toEqual([]);

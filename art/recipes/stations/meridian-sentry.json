@@ -1,0 +1,91 @@
+{
+  "id": "station.meridian.sentry",
+  "assetVersion": 1,
+  "kind": "station",
+  "approval": "candidate",
+  "description": "Meridian sentry (candidate, procedural): two interlocked pale rings around a seam core with a forward emitter; the gaps between its slabs are one pixel. Faces north (its emitter).",
+  "forward": "north",
+  "species": "meridian",
+  "size": [
+    36,
+    36
+  ],
+  "pivot": [
+    18,
+    18
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "P": {
+      "ramp": "meridian-pale",
+      "tone": 3,
+      "shade": "auto"
+    },
+    "p": {
+      "ramp": "meridian-pale",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "s": {
+      "ramp": "meridian-seam",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "L": {
+      "ramp": "meridian-seam",
+      "tone": 2,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "....................................",
+    "....................................",
+    ".................LL.................",
+    "..............pppLLppp..............",
+    "...........ppppppLLpppppp...........",
+    "..........pppppppLLppppppp..........",
+    ".........pppppp..PP..pppppp.........",
+    "..........pp..sssPPsss..pp..........",
+    "............ss...PP...ss............",
+    "......p....s..PPPPPPPP..s....p......",
+    ".....ppp..s.P.PPPPPPPP.P.s..ppp.....",
+    "....pppp.s.PPP.PPPPPP.PPP.s.pppp....",
+    "....ppp.s.PPPP...PP...PPPP.s.ppp....",
+    "....ppp.s.PPP....PP....PPP.s.ppp....",
+    "...pppps.PPPP....PP....PPPP.spppp...",
+    "...ppp.s.PPP....LLLL....PPP.s.ppp...",
+    "...ppp.s.PPP...LLLLLL...PPP.s.ppp...",
+    "...ppp.s..PP...LLLLLL...PP..s.ppp...",
+    "...ppp.s..PP...LLLLLL...PP..s.ppp...",
+    "...ppp.s.PPP...LLLLLL...PPP.s.ppp...",
+    "...ppp.s.PPP....LLLL....PPP.s.ppp...",
+    "...pppps.PPPP..........PPPP.spppp...",
+    "....ppp.s.PPP..........PPP.s.ppp....",
+    "....ppp.s.PPPP........PPPP.s.ppp....",
+    "....pppp.s.PPP.PPPPPP.PPP.s.pppp....",
+    ".....ppp..s.P.PPPPPPPP.P.s..ppp.....",
+    "......p....s..PPPPPPPP..s....p......",
+    "............ss........ss............",
+    "..........pp..ssssssss..pp..........",
+    ".........pppppp......pppppp.........",
+    "..........pppppppppppppppp..........",
+    "...........pppppppppppppp...........",
+    "..............pppppppp..............",
+    "....................................",
+    "....................................",
+    "...................................."
+  ],
+  "anchors": [
+    {
+      "id": "emitter",
+      "type": "emission",
+      "x": 0,
+      "y": -15,
+      "layer": 1
+    }
+  ]
+}

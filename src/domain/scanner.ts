@@ -3,6 +3,10 @@ import type { Content } from './content-types.ts';
 import type { GameEvent, GameState } from './state.ts';
 import { learnPhrase } from './language.ts';
 import { presentLandmarks } from './world.ts';
+import { hostileById } from './hostiles.ts';
+import { catalogueEntryOf, recordCatalogue, sensorsFouled } from './fauna.ts';
+import { noduleAt, noduleResonance, scanNodule } from './parts.ts';
+import { consoleAt, revealGlyph } from './vaults.ts';
 
 /**
  * Active scanning (masterplan v1.0 §3 "Scanning and exploration"). The
@@ -12,7 +16,15 @@ import { presentLandmarks } from './world.ts';
  * are pinged with a direction. A deep scan of a selected landmark or rock
  * takes 2 seconds of holding it in range and reveals wreck contents or exact
  * yield. Pings give directions, never a pixel hunt.
+ *
+ * M4-17b (masterplan 6.1 "scan three organisms", 6.2 "scan resonant nodules", 6.3 "use scanner to reveal sequence"):
+ * the same deep scan, focused, also reads a creature (cataloguing it for Farwatch), a resonant nodule on a boss and a
+ * vault console's place in its sequence. Focused scans reach `FOCUS_RANGE`, not the pulse's. Spores foul the scanner:
+ * no pulse and no deep scan while they last.
  */
+
+/** A focused scan (creature, nodule, console) works within this range: close enough to read living tissue. */
+export const FOCUS_RANGE = 600;
 
 export const PULSE_RANGE = 1500;
 export const PULSE_COOLDOWN_TICKS = 8 * SIM_HZ;
@@ -52,22 +64,46 @@ export function pulseReadyIn(state: GameState): number {
 }
 
 /** Whether a target can be deep-scanned, and if not, why. Shared by the command and the HUD. */
-export function deepScanBlocker(content: Content, state: GameState, target: string | null): 'docked' | 'no-target' | 'nothing-to-learn' | 'out-of-range' | null {
+export function deepScanBlocker(content: Content, state: GameState, target: string | null): 'docked' | 'no-target' | 'nothing-to-learn' | 'out-of-range' | 'fouled' | null {
   if (state.dockedAt !== null) return 'docked';
   if (target === null) return 'no-target';
   const point = deepScanPoint(content, state, target);
   if (!point) return 'no-target';
   if (point.known) return 'nothing-to-learn';
-  if (Math.hypot(point.x - state.ship.x, point.y - state.ship.y) > PULSE_RANGE) return 'out-of-range';
+  if (sensorsFouled(state)) return 'fouled';
+  if (Math.hypot(point.x - state.ship.x, point.y - state.ship.y) > point.range) return 'out-of-range';
   return null;
 }
 
-function deepScanPoint(content: Content, state: GameState, target: string): { x: number; y: number; known: boolean } | null {
+/** How far a deep scan of this target reaches: the pulse's range for wrecks and rocks, the focused range for the rest. */
+export function deepScanRange(content: Content, state: GameState, target: string): number {
+  return deepScanPoint(content, state, target)?.range ?? PULSE_RANGE;
+}
+
+/** A creature in the sector a focused scan can read (it has a catalogue entry), and whether this one was read this visit. */
+export function organismAt(content: Content, state: GameState, target: string | null): { x: number; y: number; known: boolean; entry: string; def: string } | null {
+  const enemy = hostileById(state, target);
+  if (enemy === null) return null;
+  const entry = catalogueEntryOf(content, enemy.def);
+  return entry === null ? null : { x: enemy.x, y: enemy.y, known: state.scanner.organisms.includes(enemy.id), entry: entry.id, def: enemy.def };
+}
+
+function deepScanPoint(content: Content, state: GameState, target: string): { x: number; y: number; known: boolean; range: number } | null {
+  const organism = organismAt(content, state, target);
+  if (organism) return { ...organism, range: FOCUS_RANGE };
+  const nodule = noduleAt(content, state, target);
+  if (nodule) return { x: nodule.x, y: nodule.y, known: nodule.known, range: FOCUS_RANGE };
+  const console = consoleAt(content, state, target);
+  if (console) return { x: console.console.x, y: console.console.y, known: console.known, range: FOCUS_RANGE };
+  return landmarkOrRock(content, state, target);
+}
+
+function landmarkOrRock(content: Content, state: GameState, target: string): { x: number; y: number; known: boolean; range: number } | null {
   const sector = content.sectors.get(state.sectorId)!;
   const l = presentLandmarks(sector, state).find((x) => x.id === target);
-  if (l) return { x: l.x, y: l.y, known: state.flags[`scanned.${l.id}`] === true || state.flags[`salvaged.${l.id}`] === true };
+  if (l) return { x: l.x, y: l.y, known: state.flags[`scanned.${l.id}`] === true || state.flags[`salvaged.${l.id}`] === true, range: PULSE_RANGE };
   const a = state.asteroids.find((x) => x.id === target);
-  if (a) return { x: a.x, y: a.y, known: state.scanner.knownRocks.includes(a.id) || a.remaining <= 0 };
+  if (a) return { x: a.x, y: a.y, known: state.scanner.knownRocks.includes(a.id) || a.remaining <= 0, range: PULSE_RANGE };
   return null;
 }
 
@@ -75,7 +111,7 @@ function deepScanPoint(content: Content, state: GameState, target: string): { x:
 export function stepScanner(content: Content, state: GameState, events: GameEvent[]): GameState {
   const deep = state.scanner.deep;
   if (deep === null) return state;
-  const broken = (reason: 'range' | 'target' | 'docked'): GameState => {
+  const broken = (reason: 'range' | 'target' | 'docked' | 'fouled'): GameState => {
     events.push({ type: 'DeepScanBroken', target: deep.target, reason });
     return { ...state, scanner: { ...state.scanner, deep: null } };
   };
@@ -83,10 +119,27 @@ export function stepScanner(content: Content, state: GameState, events: GameEven
   if (state.target !== deep.target) return broken('target');
   const blocker = deepScanBlocker(content, state, deep.target);
   if (blocker === 'out-of-range') return broken('range');
+  if (blocker === 'fouled') return broken('fouled');
   if (blocker !== null) return { ...state, scanner: { ...state.scanner, deep: null } };
+  // A resonant nodule rings only while its creature chimes (src/domain/parts.ts): the scan holds between chimes.
+  const resonance = noduleResonance(content, state, deep.target);
+  if (resonance !== null && !resonance.ringing) return state;
   const ticks = deep.ticks + 1;
-  if (ticks < DEEP_SCAN_TICKS) return { ...state, scanner: { ...state.scanner, deep: { ...deep, ticks } } };
+  if (ticks < (resonance?.ticks ?? DEEP_SCAN_TICKS)) return { ...state, scanner: { ...state.scanner, deep: { ...deep, ticks } } };
   events.push({ type: 'DeepScanned', target: deep.target });
+  const cleared: GameState = { ...state, scanner: { ...state.scanner, deep: null } };
+  // A creature: read and catalogued (once per creature per visit; the entry once ever).
+  const organism = organismAt(content, state, deep.target);
+  if (organism) {
+    const first = state.flags[organism.entry] !== true;
+    events.push({ type: 'OrganismScanned', enemy: deep.target, def: organism.def, entry: organism.entry, first });
+    const read: GameState = { ...cleared, scanner: { ...cleared.scanner, organisms: [...cleared.scanner.organisms, deep.target] } };
+    return recordCatalogue(content, read, organism.entry, events);
+  }
+  const nodule = noduleAt(content, state, deep.target);
+  if (nodule) return scanNodule(content, cleared, nodule.encounter, nodule.nodule, events);
+  const console = consoleAt(content, state, deep.target);
+  if (console) return revealGlyph(content, cleared, console.def.id, console.console.id, events);
   const sector = content.sectors.get(state.sectorId)!;
   if (sector.landmarks.some((l) => l.id === deep.target)) {
     if (!state.flags[`seen.${deep.target}`]) events.push({ type: 'Discovered', landmark: deep.target });

@@ -11,6 +11,10 @@ import { SIM_HZ } from './clock.ts';
 import { armDefence, armRun, reformConvoy, scenarioFlag, startConvoy, stopConvoy, stopDefence, stopRun } from './scenarios.ts';
 import { completeExpedition, expeditionOf, offerExpedition, stopExpedition } from './expeditions.ts';
 import { contractHull, contractQuote, grantVoucher } from './shipyard.ts';
+import { catalogueCount, recordCatalogue } from './fauna.ts';
+import { beaconFlag, limbFlag, noduleFlag } from './parts.ts';
+import { armVault, openedFlag, stopVault, vaultOf } from './vaults.ts';
+import { rescuedFlag } from './rescue.ts';
 
 /**
  * Missions (masterplan §12.4): a mission is a sequence of stages, each a set
@@ -192,6 +196,12 @@ export function applyEffects(content: Content, state: GameState, effects: readon
       case 'contractHull':
         s = contractHull(content, s, effect.plan, effect.station, effect.feePermille, events);
         break;
+      case 'vault':
+        s = effect.action === 'arm' ? armVault(content, s, effect.vault, events) : stopVault(s, effect.vault, events);
+        break;
+      case 'catalogue':
+        s = recordCatalogue(content, s, effect.entry, events);
+        break;
       case 'blueprint':
         if (!s.flags[`blueprint.${effect.plan}`]) {
           s = { ...s, flags: { ...s.flags, [`blueprint.${effect.plan}`]: true } };
@@ -225,6 +235,7 @@ export function choiceBlocker(content: Content, state: GameState, requires: read
       if (quote === null) return 'No such build plan';
       if (quote.blocker !== null) return quote.blocker;
     }
+    if (r.type === 'catalogue' && catalogueCount(content, state) < r.count) return `${r.text} (${catalogueCount(content, state)}/${r.count} catalogued)`;
   }
   return null;
 }
@@ -352,6 +363,28 @@ function liveStatus(content: Content, state: GameState, objective: ObjectiveDef,
       return { done: state.flags[`escort.${objective.outcome}.${objective.expedition}`] === true, have: null, need: null };
     case 'manufacture':
       return tally(counted, objective.count);
+    case 'scanOrganism':
+      return tally(counted, objective.count);
+    case 'catalogue':
+      return tally(catalogueCount(content, state, objective.entries), objective.count);
+    case 'rescue':
+      return { done: state.flags[rescuedFlag(objective.landmark)] === true, have: null, need: null };
+    case 'limbs':
+    case 'nodules':
+    case 'beacons': {
+      // Live from the part flags (they persist through a retreat), never from the stage.
+      const prefix = objective.kind === 'limbs' ? limbFlag(objective.encounter, '') : objective.kind === 'nodules' ? noduleFlag(objective.encounter, '') : beaconFlag(objective.encounter, '');
+      return tally(Object.keys(state.flags).filter((f) => f.startsWith(prefix) && !f.slice(prefix.length).includes('.')).length, objective.count);
+    }
+    case 'vault': {
+      const v = vaultOf(state, objective.vault);
+      if (objective.consoles === null) return { done: state.flags[openedFlag(objective.vault)] === true, have: null, need: null };
+      return tally(v === null ? 0 : v.status === 'open' ? Math.max(v.lit.length, objective.consoles) : v.lit.length, objective.consoles);
+    }
+    case 'sentries': {
+      const v = vaultOf(state, objective.vault);
+      return tally(v === null ? 0 : v.status === 'open' ? Math.max(v.down.length, objective.count) : v.down.length, objective.count);
+    }
   }
 }
 
@@ -399,6 +432,9 @@ function countOf(content: Content, objective: ObjectiveDef, event: GameEvent): n
       if ((objective.via !== null && via !== objective.via) || (objective.hull !== null && event.hull !== objective.hull)) return 0;
       return objective.hullClass === null || content.hulls.get(event.hull)?.class === objective.hullClass ? 1 : 0;
     }
+    case 'scanOrganism':
+      // Distinct species count once each, from the first scan of the kind in this stage (the stage's counts hold which).
+      return event.type === 'OrganismScanned' && !objective.distinct && (objective.enemy === null || event.def === objective.enemy) ? 1 : 0;
     case 'delivery':
       if (objective.by === 'drone' && event.type === 'DroneSold') return atSite(objective.site, event.site) ? 1 : 0;
       if (objective.by === 'fleet' && event.type === 'FleetSold') return objective.site === null || event.site === objective.site ? 1 : 0;
@@ -491,6 +527,14 @@ export function stepMissions(content: Content, state: GameState, events: GameEve
     for (const objective of stage.objectives) {
       if (objective.kind === 'trade') {
         counts = countTrade(counts, objective.id, objective, stepEvents);
+        continue;
+      }
+      if (objective.kind === 'scanOrganism' && objective.distinct) {
+        // One count per species: `<id>.<def>` marks the species already counted in this stage.
+        for (const e of stepEvents) {
+          if (e.type !== 'OrganismScanned' || counts[`${objective.id}.${e.def}`]) continue;
+          counts = { ...counts, [`${objective.id}.${e.def}`]: 1, [objective.id]: (counts[objective.id] ?? 0) + 1 };
+        }
         continue;
       }
       let add = 0;

@@ -10,6 +10,8 @@ import { lessonsAlreadyLearned } from '../domain/tutorial.ts';
 import { MAX_WING } from '../domain/hostiles.ts';
 import { stationOf } from '../domain/fleet.ts';
 import { jobTicks } from '../domain/shipyard.ts';
+import { partOf } from '../domain/parts.ts';
+import { sentryOf } from '../domain/vaults.ts';
 
 /**
  * 1 = M1 first loop. 2 = adds `colony`. 3 = adds drones and `wallClockMs` (offline production).
@@ -31,9 +33,12 @@ import { jobTicks } from '../domain/shipyard.ts';
  * 18 = chapter 5 mechanics (M4-15b): `expeditions` (offered, launched or complete, each with its clock, its haul
  *      books and any escort contract in escrow), `industry` (shipyard job serials, build vouchers, hulls built and
  *      restored), and every building gains a shipyard `yard` (its queue; null for every other building).
+ * 19 = chapter 6 mechanics (M4-17b): `fauna` (nest losses), `vaults` (armed or opened, consoles lit, surges, sentries
+ *      down), the scanner's `organisms` (creatures read this visit), spores on the hull (`systems.spores`) and spore
+ *      bursts among missiles (`spores`); hostiles may rest (`idle`) and fly in nest, limb, beacon and vault groups.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 18;
+export const SAVE_SCHEMA_VERSION = 19;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -321,12 +326,34 @@ const expeditionSchema = z.strictObject({
   escort: z.strictObject({ offer: z.string(), ships: z.array(escortShipSchema).max(4), escrow: q, hired: z.number().int().min(1).max(4), lost: z.number().int().min(0).max(4), hiredTick: q }).nullable(),
 });
 const industrySchema = z.strictObject({ nextJob: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER), vouchers: z.array(voucherSchema).max(16), vouchersSeen: z.array(z.string()).max(64), built: q, restored: q });
-const stateSchema = z.strictObject({
+const stateV18Shape = {
   ...stateV17Shape,
   schemaVersion: z.literal(18),
   colonies: z.array(colonyV18Schema).max(MAX_CLAIM_SLOTS),
   expeditions: z.array(expeditionSchema).max(8),
   industry: industrySchema,
+};
+const stateV18Schema = z.strictObject(stateV18Shape);
+const enemyV19Schema = z.strictObject({
+  ...enemyV17Schema.shape,
+  mode: z.enum(['approach', 'attack', 'flee', 'idle']),
+  group: z.string().regex(/^(escort|convoy|defence|run|nest|limb|beacon|vault):[a-z0-9.:-]+$/).nullable(),
+});
+const sporeLoad = z.strictObject({ dps: z.number().int().min(1).max(50), seconds: z.number().int().min(1).max(30), sensorSeconds: z.number().int().min(0).max(60) });
+const systemsV19Schema = z.strictObject({
+  ...systemsSchema.shape,
+  missiles: z.array(z.strictObject({ ...missileSchema.shape, spores: sporeLoad.nullable() })).max(32),
+  spores: z.strictObject({ untilTick: q, sensorsUntilTick: q, milliPerTick: z.number().int().min(0).max(100_000) }),
+});
+const vaultSchema = z.strictObject({ id: z.string(), status: z.enum(['armed', 'open']), lit: z.array(z.string()).max(6), surges: q, down: z.array(z.number().int().min(0).max(5)).max(6) });
+const stateSchema = z.strictObject({
+  ...stateV18Shape,
+  schemaVersion: z.literal(19),
+  encounter: z.strictObject({ enemy: enemyV19Schema.nullable(), wing: z.array(enemyV19Schema).max(MAX_WING), nextSpawnTick: q.nullable(), defeated: q, nextEnemy: q, scripted: z.array(scriptedSchema).max(16) }),
+  systems: systemsV19Schema,
+  scanner: z.strictObject({ readyTick: q, deep: z.strictObject({ target: z.string(), ticks: q }).nullable(), knownRocks: z.array(z.string()).max(2000), organisms: z.array(z.string()).max(64) }),
+  fauna: z.strictObject({ nests: z.record(z.string(), z.strictObject({ lost: z.number().int().min(1).max(6), regrowTick: q })) }),
+  vaults: z.array(vaultSchema).max(8),
 });
 
 /**
@@ -450,7 +477,7 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
   // (The chapter 5 lessons read expeditions and the industry state, which v13 saves never had.)
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 18, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY });
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 19, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: { nests: {} }, vaults: [] });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -490,7 +517,7 @@ function migrateV16toV17(v16: z.infer<typeof stateV16Schema>): z.infer<typeof st
   };
 }
 
-function migrateV17toV18(v17: z.infer<typeof stateV17Schema>): z.infer<typeof stateSchema> {
+function migrateV17toV18(v17: z.infer<typeof stateV17Schema>): z.infer<typeof stateV18Schema> {
   // v18 adds chapter 5's mechanics. No expedition has been offered and no shipyard work done; every building
   // keeps everything it had and has no yard queue (no shipyard existed before this version).
   return {
@@ -502,7 +529,21 @@ function migrateV17toV18(v17: z.infer<typeof stateV17Schema>): z.infer<typeof st
   };
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateSchema } as const;
+function migrateV18toV19(v18: z.infer<typeof stateV18Schema>): z.infer<typeof stateSchema> {
+  // v19 adds chapter 6's mechanics. No nest has lost a creature and no vault is armed; no creature has been read on
+  // this visit; no spores burn; every missile in flight is a missile (not a spore burst). Hostiles keep everything
+  // they had (their modes and groups are the old ones, which v19 still allows).
+  return {
+    ...v18,
+    schemaVersion: 19,
+    systems: { ...v18.systems, missiles: v18.systems.missiles.map((m) => ({ ...m, spores: null })), spores: { untilTick: 0, sensorsUntilTick: 0, milliPerTick: 0 } },
+    scanner: { ...v18.scanner, organisms: [] },
+    fauna: { nests: {} },
+    vaults: [],
+  };
+}
+
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -524,6 +565,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 15: return migrateV15toV16(s as z.infer<typeof stateV15Schema>);
     case 16: return migrateV16toV17(s as z.infer<typeof stateV16Schema>);
     case 17: return migrateV17toV18(s as z.infer<typeof stateV17Schema>);
+    case 18: return migrateV18toV19(s as z.infer<typeof stateV18Schema>);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -714,6 +756,8 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
   if (state.boarding !== null && (enemy === null || state.boarding.enemy !== enemy.id || state.dockedAt !== null)) return fail('invalid', 'boarding a ship that is not there');
   const chapterFive = checkExpeditionsAndYards(content, state);
   if (chapterFive !== null) return fail(chapterFive.startsWith('unknown') ? 'unknown-content' : 'invalid', chapterFive);
+  const chapterSix = checkWilds(content, state);
+  if (chapterSix !== null) return fail(chapterSix.startsWith('unknown') ? 'unknown-content' : 'invalid', chapterSix);
   const scenarioProblem = checkHostilesAndScenarios(content, state);
   if (scenarioProblem !== null) return fail(scenarioProblem.startsWith('unknown') ? 'unknown-content' : 'invalid', scenarioProblem);
   if (new Set(state.encounter.scripted.map((e) => e.id)).size !== state.encounter.scripted.length) return fail('invalid', 'an encounter is armed twice');
@@ -844,6 +888,28 @@ function checkExpeditionsAndYards(content: Content, state: GameState): string | 
   return null;
 }
 
+/** Chapter 6 (M4-17b): nests, vaults, the creatures read this visit and spores are consistent with content. */
+function checkWilds(content: Content, state: GameState): string | null {
+  for (const [id, rec] of Object.entries(state.fauna.nests)) {
+    const def = content.fauna.nests.get(id);
+    if (!def) return `unknown nest ${id}`;
+    if (rec.lost > def.creatures.reduce((n, c) => n + c.count, 0) || rec.regrowTick > state.tick + def.regrowSeconds * SIM_HZ) return `nest ${id} is inconsistent`;
+  }
+  if (new Set(state.vaults.map((v) => v.id)).size !== state.vaults.length) return 'a vault is listed twice';
+  for (const v of state.vaults) {
+    const def = content.vaults.get(v.id);
+    if (!def) return `unknown vault ${v.id}`;
+    // Lit consoles are always the start of the sequence; an open vault has them all.
+    if (v.lit.some((c, i) => def.sequence[i] !== c) || (v.status === 'open') !== (v.lit.length === def.sequence.length)) return `vault ${v.id} is inconsistent`;
+    if (new Set(v.down).size !== v.down.length || v.down.some((i) => i >= def.sentries.length)) return `vault ${v.id} sentries are inconsistent`;
+  }
+  if (new Set(state.scanner.organisms).size !== state.scanner.organisms.length || state.scanner.organisms.some((id) => !/^enemy\.instance\.[1-9][0-9]*$/.test(id) || Number(id.slice('enemy.instance.'.length)) >= state.encounter.nextEnemy)) return 'scanned creatures are inconsistent';
+  const sp = state.systems.spores;
+  if (sp.untilTick > state.tick + 30 * SIM_HZ || sp.sensorsUntilTick > state.tick + 60 * SIM_HZ || (sp.untilTick > state.tick && sp.milliPerTick === 0)) return 'spores are inconsistent';
+  if (state.dockedAt !== null && (sp.untilTick > state.tick || sp.sensorsUntilTick > state.tick)) return 'spores burning while docked';
+  return null;
+}
+
 function checkHostilesAndScenarios(content: Content, state: GameState): string | null {
   const ids = new Set<string>();
   const lead = state.encounter.enemy;
@@ -856,8 +922,11 @@ function checkHostilesAndScenarios(content: Content, state: GameState): string |
     const phase = def.boss?.phases[e.phase] ?? null;
     // The meter is a shield wall's generator or (M4-15b) a creature's ice plates: the same fields.
     const meter = phase?.shieldWall ?? phase?.plates ?? null;
-    if (e.generator > 0 && meter === null) return 'a shield generator meter on a ship without a shield wall';
-    if (meter !== null && e.generator >= meter.strength * 1000) return 'a shield generator meter past its strength';
+    // A crawler's shell (M4-17b) uses the same meter.
+    const shell = meter ?? def.wildlife?.shell ?? null;
+    if (e.generator > 0 && shell === null) return 'a shield generator meter on a ship without a shield wall';
+    if (shell !== null && e.generator >= shell.strength * 1000) return 'a shield generator meter past its strength';
+    if (e.mode === 'idle' && def.wildlife === null && !def.construct && !def.creature) return 'a ship at rest that is not a creature or a construct';
     if (e.generatorDownUntilTick > state.tick + 60 * SIM_HZ || e.rammedTick > state.tick || e.provokedTick > state.tick) return 'enemy timers are inconsistent';
     if (Object.values(e.subsystems).some((until) => until > state.tick + 60 * SIM_HZ) || e.hullLoss > def.hull * 1000) return 'enemy subsystem damage is inconsistent';
   }
@@ -884,8 +953,12 @@ function checkHostilesAndScenarios(content: Content, state: GameState): string |
     if (e.hull === 0 || e.hull > def.hull * 1000 || e.shield > def.shield * 1000 || e.disable > def.hull * 1000 || e.disabledUntilTick > state.tick + 60 * SIM_HZ) return 'a wing ship is inconsistent';
     const [kind, ref] = [e.group.slice(0, e.group.indexOf(':')), e.group.slice(e.group.indexOf(':') + 1)];
     const here = (sector: string | undefined): boolean => sector === state.sectorId;
+    const part = partOf(e.group);
     const belongs =
-      kind === 'escort' ? lead?.id === ref
+      kind === 'nest' ? content.fauna.nests.get(ref)?.sector === state.sectorId && def.wildlife !== null
+      : kind === 'limb' || kind === 'beacon' ? part !== null && lead?.id === part.boss && (kind === 'limb' ? content.enemies.get(lead.def)?.parts?.limbs.some((l) => l.id === part.part) === true : content.enemies.get(lead.def)?.pacify?.beacons.some((b) => b.id === part.part) === true)
+      : kind === 'vault' ? sentryOf(e.group) !== null && state.vaults.some((v) => v.id === sentryOf(e.group)!.vault && v.status === 'armed') && here(content.vaults.get(sentryOf(e.group)!.vault)?.sector)
+      : kind === 'escort' ? lead?.id === ref
       : kind === 'convoy' ? sc.convoys.some((c) => c.id === ref) && here(content.scenarios.convoys.get(ref)?.sector)
       : kind === 'defence' ? sc.defences.some((d) => d.id === ref && d.status === 'active') && here(content.scenarios.defences.get(ref)?.sector)
       : sc.runs.some((r) => r.id === ref && r.status === 'running') && here(content.scenarios.runs.get(ref)?.sector);

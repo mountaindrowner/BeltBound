@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { expandEditions } from './editions.ts';
+import { checkWildEnemies, loadFauna, loadVaults } from './wilds.ts';
 import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type BandDef, type ExpeditionDef, type HullBillDef, type HullClass, type HullPlanDef, type ShipyardDef, type CombatRulesDef, type TypeTable, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type SpeciesDef, type TutorialStepDef } from '../domain/content-types.ts';
 
 /**
@@ -124,6 +125,7 @@ const sectorSchema = z.strictObject({
         salvage: z.strictObject({ credits: z.number().int().min(0).max(100_000), cargo: z.record(id('resource'), z.number().int().min(1).max(500)) }).nullable().default(null),
         teaches: z.strictObject({ language: id('language'), phrase: z.string() }).nullable().default(null),
         recover: z.strictObject({ hull: id('hull'), conditionPermille: z.number().int().min(100).max(1000), station: id('station'), credits: z.number().int().min(0).max(1_000_000) }).nullable().default(null),
+        rescue: z.strictObject({ item: id('resource'), station: id('station') }).nullable().default(null),
       }),
     )
     .default([]),
@@ -230,6 +232,51 @@ const enemySchema = z.strictObject({
   kits: z.array(z.strictObject({ anchor: z.string().regex(/^[a-z0-9-]+$/), kit: z.string().regex(/^kit\.[a-z0-9.-]+$/) })).max(12).default([]),
   creature: z.boolean().default(false),
   species: id('species').nullable().default(null),
+  construct: z.boolean().default(false),
+  spoils: z.record(id('resource'), z.number().int().min(1).max(200)).default({}),
+  wildlife: z
+    .strictObject({
+      temper: z.enum(['docile', 'territorial', 'swarm']),
+      heat: z.strictObject({ atHeat: z.number().int().min(1).max(100), range: z.number().int().min(50).max(2000) }).nullable().default(null),
+      guard: z.number().int().min(0).max(2000).default(0),
+      leash: z.number().int().min(100).max(3000),
+      calmSeconds: z.number().int().min(1).max(120),
+      shell: z
+        .strictObject({
+          strength: z.number().int().min(10).max(5000),
+          downSeconds: z.number().int().min(2).max(60),
+          passPermille: z.number().int().min(0).max(500),
+          frontDegrees: z.number().int().min(30).max(300),
+          turnDegreesPerSecond: z.number().int().min(5).max(360),
+          typePermille: z.strictObject({ kinetic: z.number().int().min(0).max(3000).default(1000), energy: z.number().int().min(0).max(3000).default(1000), ion: z.number().int().min(0).max(3000).default(1000), explosive: z.number().int().min(0).max(3000).default(1000) }).default({ kinetic: 1000, energy: 1000, ion: 1000, explosive: 1000 }),
+        })
+        .nullable()
+        .default(null),
+      spores: z.strictObject({ dps: z.number().int().min(1).max(50), seconds: z.number().int().min(1).max(30), sensorSeconds: z.number().int().min(0).max(60) }).nullable().default(null),
+      cullStanding: z.number().int().min(-5).max(0).default(0),
+    })
+    .nullable()
+    .default(null),
+  parts: z
+    .strictObject({
+      enemy: id('enemy'),
+      limbs: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), name: z.string().min(1).max(30), x: z.number().int().min(-200).max(200), y: z.number().int().min(-200).max(200) })).min(1).max(6),
+      corePassPermille: z.number().int().min(0).max(500),
+    })
+    .nullable()
+    .default(null),
+  pacify: z
+    .strictObject({
+      nodules: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), name: z.string().min(1).max(30), x: z.number().int().min(-200).max(200), y: z.number().int().min(-200).max(200) })).min(1).max(6),
+      beacon: id('enemy'),
+      beacons: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), name: z.string().min(1).max(30), x: z.number().int().min(-1500).max(1500), y: z.number().int().min(-1500).max(1500) })).min(1).max(4),
+      agitationPermille: z.number().int().min(0).max(1000),
+      resonanceSeconds: z.number().int().min(1).max(20),
+      reward: z.record(id('resource'), z.number().int().min(1).max(200)),
+      text: z.string().min(1).max(140),
+    })
+    .nullable()
+    .default(null),
   lure: z.strictObject({ resource: id('resource'), units: z.number().int().min(1).max(500), range: z.number().int().min(60).max(1500), text: z.string().min(1).max(120) }).nullable().default(null),
   patrol: z
     .strictObject({ engagesAtOrBelow: z.number().int().min(-100).max(100), warnsAtOrBelow: z.number().int().min(-100).max(100), hail: z.string().min(1).max(160), warning: z.string().min(1).max(160), provokedReputation: z.number().int().min(-25).max(0) })
@@ -321,6 +368,8 @@ const effectSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('voucher'), id: id('voucher'), hull: id('hull').nullable().default(null), hullClass: z.enum(['S', 'M', 'H', 'C']).nullable().default(null), partsPermille: z.number().int().min(0).max(1000), assemblyPermille: z.number().int().min(0).max(1000).default(0), text: z.string().min(1).max(120) }),
   z.strictObject({ type: z.literal('blueprint'), plan: z.string().regex(/^[a-z0-9]+([.-][a-z0-9]+)*$/) }),
   z.strictObject({ type: z.literal('contractHull'), plan: id('plan'), station: id('station'), feePermille: z.number().int().min(0).max(5000) }),
+  z.strictObject({ type: z.literal('vault'), vault: id('vault'), action: z.enum(['arm', 'stop']) }),
+  z.strictObject({ type: z.literal('catalogue'), entry: id('codex') }),
 ]);
 const requirementSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('cargo'), resource: id('resource'), units }),
@@ -330,6 +379,7 @@ const requirementSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('berth') }),
   z.strictObject({ type: z.literal('standing'), faction: id('faction'), min: z.number().int().min(-100).max(100), text: z.string().min(1).max(120) }),
   z.strictObject({ type: z.literal('contract'), plan: id('plan'), feePermille: z.number().int().min(0).max(5000) }),
+  z.strictObject({ type: z.literal('catalogue'), count: z.number().int().min(1).max(24), text: z.string().min(1).max(120) }),
 ]);
 const objectiveBase = { id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(90), optional: z.boolean().default(false), route: z.string().regex(/^[a-z0-9-]+$/).nullable().default(null) };
 const fewCount = z.number().int().min(1).max(24);
@@ -340,7 +390,7 @@ const objectiveSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...objectiveBase, kind: z.literal('trade'), resource: id('resource').nullable(), from: id('station').nullable().default(null), to: id('station').nullable().default(null), profit: z.number().int().min(1).max(1_000_000) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('dock'), station: id('station') }),
   z.strictObject({ ...objectiveBase, kind: z.literal('acquire'), hull: id('hull').nullable().default(null), via: z.enum(['capture', 'surrender', 'recover']).nullable().default(null), count: z.number().int().min(1).max(5) }),
-  z.strictObject({ ...objectiveBase, kind: z.literal('encounter'), encounter: id('encounter'), outcome: z.enum(['won', 'ended', 'destroyed', 'captured', 'surrendered', 'stood-down', 'decoyed']) }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('encounter'), encounter: id('encounter'), outcome: z.enum(['won', 'ended', 'destroyed', 'captured', 'surrendered', 'stood-down', 'decoyed', 'pacified']) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('mine'), resource: id('resource').nullable(), units }),
   z.strictObject({ ...objectiveBase, kind: z.literal('reach'), sector: id('sector'), x: z.number(), y: z.number(), radius: z.number().positive().max(2000) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('carry'), resource: id('resource'), units }),
@@ -361,6 +411,14 @@ const objectiveSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...objectiveBase, kind: z.literal('haul'), expedition: id('expedition'), units: z.number().int().min(1).max(100_000).nullable().default(null), value: z.number().int().min(1).max(10_000_000).nullable().default(null), checkpoint: z.number().int().min(1).max(8).nullable().default(null) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('escort'), expedition: id('expedition'), outcome: z.enum(['hired', 'settled']) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('manufacture'), hull: id('hull').nullable().default(null), hullClass: z.enum(['S', 'M', 'H', 'C']).nullable().default(null), via: z.enum(['build', 'restore', 'contract']).nullable().default(null), count: z.number().int().min(1).max(5) }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('scanOrganism'), enemy: id('enemy').nullable().default(null), count: z.number().int().min(1).max(12), distinct: z.boolean().default(false) }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('catalogue'), count: z.number().int().min(1).max(24), entries: z.array(id('codex')).max(24).default([]) }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('rescue'), landmark: id('landmark') }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('limbs'), encounter: id('encounter'), count: z.number().int().min(1).max(6) }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('nodules'), encounter: id('encounter'), count: z.number().int().min(1).max(6) }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('beacons'), encounter: id('encounter'), count: z.number().int().min(1).max(4) }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('vault'), vault: id('vault'), consoles: z.number().int().min(1).max(6).nullable().default(null) }),
+  z.strictObject({ ...objectiveBase, kind: z.literal('sentries'), vault: id('vault'), count: z.number().int().min(1).max(8) }),
 ]);
 const routeSchema = z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(90), effects: z.array(effectSchema).default([]) });
 const missionSchema = z.strictObject({
@@ -501,6 +559,10 @@ export interface RawContent {
   readonly shipyard?: unknown;
   /** content/species.json: people, creatures and living growths (absent = none recorded). */
   readonly species?: unknown;
+  /** content/fauna.json: the Farwatch catalogue and the nests wild creatures live at (absent = none). */
+  readonly fauna?: unknown;
+  /** content/vaults.json: ancient vaults navigated by ship (absent = none). */
+  readonly vaults?: unknown;
 }
 
 /** People, creatures and growths (masterplan v1.1 §3 and §10): `sentient` is the flag; `form` must agree with it. */
@@ -638,7 +700,7 @@ export function loadContent(raw: RawContent): Content {
     if (!sp) errors.push(`${r.id}: cut from unknown ${r.organism}`);
     else if (sp.sentient) errors.push(`${r.id}: cut from ${sp.id}, who are people; nothing sentient is ever a mining target`);
   }
-  for (const e of enemies.values()) if (e.captureHull === null ? !e.creature : !hulls.has(e.captureHull)) errors.push(`${e.id}: capture gives unknown ${e.captureHull ?? "nothing (only a creature has no hull to take)"}`);
+  for (const e of enemies.values()) if (e.captureHull === null ? !e.creature && !e.construct : !hulls.has(e.captureHull)) errors.push(`${e.id}: capture gives unknown ${e.captureHull ?? "nothing (only a creature or a construct has no hull to take)"}`);
   for (const e of enemies.values()) {
     if (e.boss === null) continue;
     // Phases open at falling hull thresholds, the first at full hull; a boss stands its ground (retreat is the player's choice).
@@ -674,12 +736,15 @@ export function loadContent(raw: RawContent): Content {
     if (e.boss !== null) errors.push(`${e.id}: a boss cannot be a patrol`);
   }
   for (const d of drones.values()) if (d.role === 'miner' && d.miningRateMilli === 0) errors.push(`${d.id}: a mining drone needs a mining rate`);
+  checkWildEnemies(enemies, resources, errors);
   const scenarios = loadScenarios(raw.scenarios, sectors, enemies, factions, errors);
   const shipyard = loadShipyard(raw.shipyard, hulls, resources, errors);
   const expeditionsRaw = loadExpeditions(raw.expeditions, sectors, systems, resources, factions, hulls, errors);
   const bands = expeditionsRaw.bands;
   const expeditions = expeditionsRaw.expeditions;
   for (const b of buildings.values()) if (b.shipyard !== null && b.power >= 0) errors.push(`${b.id}: a shipyard draws power`);
+  const fauna = loadFauna(raw.fauna, enemies, sectors, systems, errors);
+  const vaults = loadVaults(raw.vaults, enemies, sectors, systems, errors);
   const tutorialRaw = tutorialSchema.parse(raw.tutorial);
   const tutorialSteps: TutorialStepDef[] = tutorialRaw.steps;
   const lessons: LessonDef[] = tutorialRaw.lessons;
@@ -782,6 +847,17 @@ export function loadContent(raw: RawContent): Content {
         else if (towTo.hangar.length === 0) errors.push(`${l.id}: ${l.recover.station} has no hangar`);
         if (l.kind !== 'wreck') errors.push(`${l.id}: only a wreck can be towed`);
       }
+      if (l.rescue) {
+        // The thing rescued is quest cargo: it keeps through a tow and no market can buy it (no credits to farm).
+        const item = resources.get(l.rescue.item);
+        if (!item) errors.push(`${l.id}: rescues unknown ${l.rescue.item}`);
+        else if (!item.protected) errors.push(`${l.id}: ${l.rescue.item} must be protected quest cargo`);
+        if (allStationDefs.some((x) => x.market[l.rescue!.item])) errors.push(`${l.id}: a market lists ${l.rescue.item}; rescued things are not for sale`);
+        if (!allStationDefs.some((x) => x.id === l.rescue!.station)) errors.push(`${l.id}: hands over at unknown ${l.rescue.station}`);
+        if (!l.salvage) errors.push(`${l.id}: a rescue is taken aboard with SALVAGE (needs salvage)`);
+        else if (l.salvage.cargo[l.rescue.item] !== 1) errors.push(`${l.id}: its salvage carries the ${l.rescue.item} (one unit)`);
+        if (l.recover) errors.push(`${l.id}: rescued or towed, not both`);
+      }
       if (Math.abs(l.x) > sector.halfWidth || Math.abs(l.y) > sector.halfHeight) errors.push(`${l.id}: outside the sector`);
     }
     for (const c of sector.field.clusters) for (const r of c.resources) if (!resources.has(r.resource)) errors.push(`${c.id}: unknown ${r.resource}`);
@@ -869,12 +945,18 @@ export function loadContent(raw: RawContent): Content {
 
   // Effects anywhere (dialogue choices, mission stages and rewards) must point at real things.
   const landmarks = new Set([...sectors.values()].flatMap((x) => x.landmarks.map((l) => l.id)));
+  const allLandmarks = [...sectors.values()].flatMap((x) => x.landmarks);
   /** Scripted encounters by id, as armed: one definition each, so an outcome objective always means one fight. */
   const encounterDefs = new Map<string, Effect & { type: 'encounter' }>();
   const stoodDown: { where: string; id: string }[] = [];
   /** Convoys started, zones and runs armed by some effect, so an outcome objective can always come about. */
   const scenarioStarts = new Set<string>();
   const scenarioObjectives: { where: string; id: string; known: boolean }[] = [];
+  /** Vaults some effect arms, so a vault objective can always come about. */
+  const vaultArms = new Set<string>();
+  const vaultObjectives: { where: string; id: string }[] = [];
+  /** Boss-part objectives (limbs, nodules, beacons, pacified), checked once every effect is known. */
+  const partObjectives: { where: string; encounter: string; kind: 'limbs' | 'nodules' | 'beacons' | 'pacified'; count: number }[] = [];
   const stationIds = new Set(allStationDefs.map((x) => x.id));
   const contactIds = new Set([...sectors.values()].flatMap((x) => x.contacts.map((c) => c.id)));
   const checkEffects = (where: string, effects: readonly Effect[]): void => {
@@ -896,6 +978,11 @@ export function loadContent(raw: RawContent): Content {
       if (e.type === 'defence' && !scenarios.defences.has(e.defence)) errors.push(`${where}: names unknown ${e.defence}`);
       if (e.type === 'evasion' && !scenarios.runs.has(e.run)) errors.push(`${where}: names unknown ${e.run}`);
       if (e.type === 'expedition' && !expeditions.has(e.expedition)) errors.push(`${where}: names unknown ${e.expedition}`);
+      if (e.type === 'vault') {
+        if (!vaults.has(e.vault)) errors.push(`${where}: names unknown ${e.vault}`);
+        if (e.action === 'arm') vaultArms.add(e.vault);
+      }
+      if (e.type === 'catalogue' && !fauna.catalogue.has(e.entry)) errors.push(`${where}: records unknown ${e.entry}`);
       if (e.type === 'voucher') {
         if ((e.hull === null) === (e.hullClass === null)) errors.push(`${where}: a voucher names a hull or a hull class, not both or neither`);
         if (e.hull !== null && ![...shipyard.plans.values()].some((p) => p.hull === e.hull)) errors.push(`${where}: no build plan for ${e.hull}`);
@@ -956,6 +1043,7 @@ export function loadContent(raw: RawContent): Content {
         }
         if (c.effects.filter((e) => e.type === 'giveHull' || e.type === 'contractHull').length > 1) errors.push(`${d.id}/${nodeId}/${c.id}: one hull per choice`);
         for (const r of c.requires) if (r.type === 'contract' && !shipyard.plans.has(r.plan)) errors.push(`${d.id}/${nodeId}/${c.id}: requires unknown build plan ${r.plan}`);
+        for (const r of c.requires) if (r.type === 'catalogue' && r.count > fauna.catalogue.size) errors.push(`${d.id}/${nodeId}/${c.id}: asks for ${r.count} catalogue entries; there are ${fauna.catalogue.size}`);
         // A contracted build checks the hold, the fee, the licence and a berth first: the same plan at the same fee.
         for (const e of c.effects) if (e.type === 'contractHull' && !c.requires.some((r) => r.type === 'contract' && r.plan === e.plan && r.feePermille === e.feePermille)) errors.push(`${d.id}/${nodeId}/${c.id}: builds ${e.plan} without requiring the contract`);
       }
@@ -1020,6 +1108,26 @@ export function loadContent(raw: RawContent): Content {
         if (o.kind === 'trade' && o.resource !== null) for (const st of [o.from, o.to]) if (st !== null && !allStationDefs.find((x) => x.id === st)?.market[o.resource]) errors.push(`${m.id}/${o.id}: ${st} does not trade ${o.resource}`);
         if (o.kind === 'acquire' && o.hull !== null && !hulls.has(o.hull)) errors.push(`${m.id}/${o.id}: unknown ${o.hull}`);
         if (o.kind === 'encounter') encounterObjectives.push({ where: `${m.id}/${o.id}`, id: o.encounter, outcome: o.outcome });
+        if (o.kind === 'encounter' && o.outcome === 'pacified') partObjectives.push({ where: `${m.id}/${o.id}`, encounter: o.encounter, kind: 'pacified', count: 1 });
+        if (o.kind === 'limbs' || o.kind === 'nodules' || o.kind === 'beacons') partObjectives.push({ where: `${m.id}/${o.id}`, encounter: o.encounter, kind: o.kind, count: o.count });
+        if (o.kind === 'scanOrganism' && o.enemy !== null && ![...fauna.catalogue.values()].some((c) => c.enemy === o.enemy)) errors.push(`${m.id}/${o.id}: ${o.enemy} has no catalogue entry to scan for`);
+        if (o.kind === 'scanOrganism' && fauna.catalogue.size === 0) errors.push(`${m.id}/${o.id}: nothing in the catalogue to scan`);
+        if (o.kind === 'scanOrganism' && o.distinct && o.enemy !== null) errors.push(`${m.id}/${o.id}: distinct species of one species`);
+        if (o.kind === 'scanOrganism' && o.distinct && o.count > fauna.catalogue.size) errors.push(`${m.id}/${o.id}: asks for ${o.count} species; the catalogue has ${fauna.catalogue.size}`);
+        if (o.kind === 'catalogue') {
+          for (const c of o.entries) if (!fauna.catalogue.has(c)) errors.push(`${m.id}/${o.id}: unknown ${c}`);
+          if (o.count > (o.entries.length > 0 ? o.entries.length : fauna.catalogue.size)) errors.push(`${m.id}/${o.id}: asks for more entries than it can count`);
+        }
+        if (o.kind === 'rescue' && !allLandmarks.find((l) => l.id === o.landmark)?.rescue) errors.push(`${m.id}/${o.id}: ${o.landmark} has nothing to rescue`);
+        if (o.kind === 'vault' || o.kind === 'sentries') {
+          const v = vaults.get(o.vault);
+          if (!v) errors.push(`${m.id}/${o.id}: unknown ${o.vault}`);
+          else {
+            vaultObjectives.push({ where: `${m.id}/${o.id}`, id: o.vault });
+            if (o.kind === 'vault' && o.consoles !== null && o.consoles > v.consoles.length) errors.push(`${m.id}/${o.id}: ${o.vault} has ${v.consoles.length} consoles`);
+            if (o.kind === 'sentries' && o.count > v.sentries.length) errors.push(`${m.id}/${o.id}: ${o.vault} has ${v.sentries.length} sentries`);
+          }
+        }
         if (o.kind === 'convoy') {
           scenarioObjectives.push({ where: `${m.id}/${o.id}`, id: o.convoy, known: scenarios.convoys.has(o.convoy) });
           const c = scenarios.convoys.get(o.convoy);
@@ -1053,6 +1161,14 @@ export function loadContent(raw: RawContent): Content {
     }
   }
   for (const sd of stoodDown) if (!encounterDefs.has(sd.id)) errors.push(`${sd.where}: stands down unknown ${sd.id}`);
+  for (const o of vaultObjectives) if (!vaultArms.has(o.id)) errors.push(`${o.where}: no effect arms ${o.id}`);
+  for (const o of partObjectives) {
+    const enemy = enemies.get(encounterDefs.get(o.encounter)?.enemy ?? '');
+    if (!enemy) continue; // reported above as an unarmed encounter (or below for part objectives)
+    const have = o.kind === 'limbs' ? (enemy.parts?.limbs.length ?? 0) : o.kind === 'nodules' ? (enemy.pacify?.nodules.length ?? 0) : o.kind === 'beacons' ? (enemy.pacify?.beacons.length ?? 0) : enemy.pacify === null ? 0 : 1;
+    if (o.count > have) errors.push(`${o.where}: ${enemy.id} has ${have} ${o.kind === 'pacified' ? 'pacify route' : o.kind}`);
+  }
+  for (const o of partObjectives) if (!encounterDefs.has(o.encounter)) errors.push(`${o.where}: no effect arms ${o.encounter}`);
   for (const o of scenarioObjectives) {
     if (!o.known) errors.push(`${o.where}: unknown ${o.id}`);
     else if (!scenarioStarts.has(o.id)) errors.push(`${o.where}: no effect starts or arms ${o.id}`);
@@ -1088,7 +1204,7 @@ export function loadContent(raw: RawContent): Content {
   }
 
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, shipyard, species };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, shipyard, species, fauna, vaults };
 }
 
 const shipyardSchema = z.strictObject({

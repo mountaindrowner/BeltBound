@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
+import { decodeSave, encodeSave, SAVE_SCHEMA_VERSION } from '../../src/application/save-codec.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent, type RawContent } from '../../src/content/load.ts';
 import { applyCommand } from '../../src/domain/commands.ts';
@@ -321,7 +321,7 @@ describe('save schema 18', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
-    expect(s.schemaVersion).toBe(18);
+    expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
     expect(s.expeditions).toEqual([]);
     expect(s.industry).toEqual({ nextJob: 1, vouchers: [], vouchersSeen: [], built: 0, restored: 0 });
     expect(s.colonies[0]!.buildings).toEqual(raw.colonies[0]!.buildings.map((b) => ({ ...b, yard: null })));

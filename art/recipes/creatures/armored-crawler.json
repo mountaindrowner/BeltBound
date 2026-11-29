@@ -1,0 +1,126 @@
+{
+  "id": "creature.armored-crawler",
+  "assetVersion": 1,
+  "kind": "creature",
+  "approval": "candidate",
+  "description": "Armoured crawler (candidate, procedural): a domed chitin shell in plates facing north (its armoured front), six legs, forward mandibles. Stand-in until the PixelLab batch.",
+  "forward": "north",
+  "species": "creature",
+  "size": [
+    64,
+    64
+  ],
+  "pivot": [
+    32,
+    32
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "pelagi-coral",
+      "tone": 2,
+      "shade": "round"
+    },
+    "a": {
+      "ramp": "pelagi-coral",
+      "tone": 1,
+      "shade": "round"
+    },
+    "F": {
+      "ramp": "pelagi-coral",
+      "tone": 3,
+      "shade": "auto"
+    },
+    "k": {
+      "ramp": "space-navy",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "l": {
+      "ramp": "belt-rock",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "m": {
+      "ramp": "belt-rock",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "organic-green",
+      "tone": 3,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................................................................",
+    "................................................................",
+    "................................................................",
+    ".......................mm..............mm.......................",
+    ".......................mm..............mm.......................",
+    ".......................mmm............mmm.......................",
+    "........................mm....EEEE....mm........................",
+    "........................mmm..EEEEEE..mmm........................",
+    ".........................mm.EEEEEEEE.mm.........................",
+    ".........................mmmEEEEEEEEmmm.........................",
+    "..........................mmkkkkkkkkmm..........................",
+    ".........................FFFFFFFFFFFFFF.........................",
+    ".......................FFFFFFFFFFFFFFFFFF.......................",
+    "......................FFFFFFFFFFFFFFFFFFFF......................",
+    ".....................FFFFFFFFFFFFFFFFFFFFFF.....................",
+    "....................FFFFFFFFFFFFFFFFFFFFFFFF....................",
+    "...................FFFFFFFFFFFFFFFFFFFFFFFFFF...................",
+    "..................kkkkkkkkkkkkkkkkkkkkkkkkkkkk..................",
+    ".................AAAAAAAAAAAAAAAaaaaaaaaaaaaaaa.................",
+    ".................AAAAAAAAAAAAAAAaaaaaaaaaaaaaaa.................",
+    "................AAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaa................",
+    "................AAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaa................",
+    "...............AAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaa...............",
+    "..............lAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaal..............",
+    "............llkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkll............",
+    "..........llllAAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaaallll..........",
+    "........llll..AAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaaa..llll........",
+    "......llll....AAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaaa....llll......",
+    "....llll.....AAAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaaaa.....llll....",
+    "....ll.......AAAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaaaa.......ll....",
+    ".............AAAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaaaa.............",
+    ".............kkkkkkkkkkkkkkkAAAAaaaakkkkkkkkkkkkkkk.............",
+    ".............AAAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaaaa.............",
+    ".............AAAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaaaa.............",
+    "............lAAAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaaaal............",
+    "..........lllAAAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaaaalll..........",
+    "........llll.AAAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaaaa.llll........",
+    "......llll...AAAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaaaa...llll......",
+    "....llll......kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk......llll....",
+    "....ll........AAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaaa........ll....",
+    "..............AAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaaa..............",
+    "..............AAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaaa..............",
+    "...............AAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaa...............",
+    "..............lAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaal..............",
+    "............llllAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaallll............",
+    "..........llll..kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk..llll..........",
+    "........llll.....AAAAAAAAAAAAAAAaaaaaaaaaaaaaaa.....llll........",
+    "......llll.......AAAAAAAAAAAAAAAaaaaaaaaaaaaaaa.......llll......",
+    "....llll..........AAAAAAAAAAAAAAaaaaaaaaaaaaaa..........llll....",
+    "....ll.............AAAAAAAAAAAAAaaaaaaaaaaaaa.............ll....",
+    "....................AAAAAAAAAAAAaaaaaaaaaaaa....................",
+    ".....................AAAAAAAAAAAaaaaaaaaaaa.....................",
+    "......................kkkkkkkkkkkkkkkkkkkk......................",
+    ".......................AAAAAAAAAaaaaaaaaa.......................",
+    ".........................AAAAAAAaaaaaaa.........................",
+    "............................AAAAaaaa............................",
+    "................................................................",
+    "................................................................",
+    "................................................................",
+    "................................................................",
+    "................................................................",
+    "................................................................",
+    "................................................................",
+    "................................................................"
+  ],
+  "anchors": []
+}

@@ -10,6 +10,7 @@
     { "id": "faction.verdant-accord", "name": "Verdant Accord", "agenda": "Negotiate the use of living resources.", "benefit": "Regenerative modules and peaceful harvests.", "conflict": "Industrial expansion.", "minor": false },
     { "id": "faction.klykk-mutual", "name": "Klykk Mutual", "agenda": "Commerce built on enforceable reciprocal contracts.", "benefit": "Bulk trade, fabrication and contract variants.", "conflict": "Freeport's flexible rules.", "minor": false },
     { "id": "faction.quiet-registry", "name": "Quiet Registry", "agenda": "Privacy, identity and independent information.", "benefit": "Stealth fits and anonymous brokerage.", "conflict": "Surveillance and bounty enforcement.", "minor": false },
-    { "id": "faction.scavengers", "name": "Scavenger crews", "agenda": "Strip whatever drifts, and whatever does not.", "benefit": "None worth having.", "conflict": "Everyone with a cargo hold.", "minor": true }
+    { "id": "faction.scavengers", "name": "Scavenger crews", "agenda": "Strip whatever drifts, and whatever does not.", "benefit": "None worth having.", "conflict": "Everyone with a cargo hold.", "minor": true },
+    { "id": "faction.meridian-legacy", "name": "Meridian machines", "agenda": "None anyone alive can read: old sentries and beacons keeping watch for builders long gone.", "benefit": "None: they cannot be bargained with.", "conflict": "Anyone who wanders into what they guard.", "minor": true }
   ]
 }
