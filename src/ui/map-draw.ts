@@ -1,4 +1,5 @@
 import type { Place, ReachMapView, SectorMapView, SystemMapView } from '../application/navigation.ts';
+import { layoutLabels, sectorLabels } from './map-labels.ts';
 
 /**
  * Map drawing on a 2D canvas, in the game's palette, with hard pixels
@@ -213,13 +214,13 @@ export function drawSector(canvas: HTMLCanvasElement, view: SectorMapView, opts:
   if (!opts.compact) {
     ctx.font = '10px ui-monospace, Menlo, Consolas, monospace';
     ctx.textBaseline = 'middle';
-    for (const p of view.places) {
-      if (p.kind === 'field' || p.kind === 'gate' || p.kind === 'station' || p.kind === 'colony' || p.kind === 'claim' || p.kind === 'mission' || p.id === opts.selected) {
-        ctx.fillStyle = p.kind === 'field' ? C.dim : C.text;
-        const label = p.name;
-        const lx = Math.min(w - ctx.measureText(label).width - 2, Math.max(2, tx(p.x) + 8));
-        ctx.fillText(label, lx, ty(p.y) + (p.kind === 'field' ? -Math.max(6, p.radius * scale) : 0));
-      }
+    // Labels never print over each other or over a mark (M4-21): placed in priority order beside, above or below
+    // their mark, long lines shortened, and a label with no free spot left off (the list beside the chart names
+    // every place in full).
+    const { requests, marks, dim } = sectorLabels(view, { tx, ty, scale, iconSize, selected: opts.selected });
+    for (const l of layoutLabels(requests, (t) => ctx.measureText(t).width, 12, w, h, marks)) {
+      ctx.fillStyle = dim.has(l.id) ? C.dim : C.text;
+      ctx.fillText(l.text, l.x, l.y);
     }
   }
   if (view.enemy) {
