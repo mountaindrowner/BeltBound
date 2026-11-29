@@ -8,7 +8,7 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 
 ## Owner ideas recorded for later (not scheduled)
 
-- **Crew members on the ship** (owner, 2026-11-29): different crew aboard; not designed yet.
+- **Crew members** (owner, 2026-11-29; continued growth of the game): crew aboard your ships, recruitable and assignable, found all over the Reach (stations, contacts, wrecks, missions). A project of its own after the campaign chapters and the UI redesign; not designed yet.
 
 - **Specialty mini-games** (owner, 2026-11-28): optional, module-gated mini-games with four tiers each (precision extraction around explosive pockets and brittle crystal, derelict intrusion/hacking, salvage cutting, linguistics, gas skimming, biological sampling, boarding breach, signature scrambling). Design notes, masterplan guardrails (optional, never required, fair fallbacks) and a suggested first prototype: `docs/design/future-specialty-minigames-and-cargo.md`.
 - **Visual cargo hold** (owner, 2026-11-28): the hold as containers by cargo class (bulk, tanks, padded racks, pallets, crates, berths for passengers/refugees), sized by hull and modules. Same document; suggested first step is a visual-only view of today's hold.
