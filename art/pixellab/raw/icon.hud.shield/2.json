@@ -1,0 +1,42 @@
+{
+  "asset": "icon.hud.shield",
+  "date": "2026-11-29T18:18:29.333957+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/create-image-pixen",
+  "request": {
+    "description": "Original pixel art HUD icon for a sci-fi space mining game, 24x24 pixels, transparent background, one bold centred symbol filling the canvas with a one-pixel margin, flat colours with a light upper-left edge, a one-pixel very dark navy outline, readable on a dark navy screen at tiny size, no text, no letters, no numbers, no frame, no background, no drop shadow. The symbol: an energy shield: a classic pointed heater shield shape in glowing teal with a bright pale rim and a darker teal centre",
+    "image_size": {
+      "width": 24,
+      "height": 24
+    },
+    "no_background": true,
+    "outline": "single color outline",
+    "detail": "low detail"
+  },
+  "note": "M5-ART-05 pilot P0: shield 24 by pixen",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "size": [
+    24,
+    24
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 1.0
+  },
+  "generationsChargedForCall": 1.0,
+  "responseMeta": {
+    "usage": {
+      "type": "generations",
+      "generations": 1.0
+    },
+    "enhanced_prompt": null,
+    "enhance_usage": null
+  },
+  "termsOrLicenceInResponse": [],
+  "balanceBefore": 6440.70000000001,
+  "balanceAfter": 6439.70000000001,
+  "batch": "M5-ART-05",
+  "approval": "candidate",
+  "file": "2.png"
+}

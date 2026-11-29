@@ -6,7 +6,7 @@
   "generationCap": 120,
   "balanceBefore": 6441.7,
   "neverBelow": 6321.7,
-  "planStop": "stop planning new calls once 90 are spent (balance 6351.7), well before the cap; no single call starts if its expected charge would pass 6321.7",
+  "planStop": "see subBatches.plan: hard stop 100 spent (balance 6341.7), 20 under the cap; no call starts if its expected charge would pass 6321.7",
   "expectedGenerations": {
     "pilot": "2 pixen calls (shield 16 and 24, 1 each) + 1 generate-image-v2 call (shield 24x24, 64 candidates; quoted 10-15 by earlier receipts) = about 12-17",
     "main": "by the pilot: pixen for every icon and size, 2 takes each (12 x 2 x 2 = 48, minus the pilot) if pixen reads well at 16 px; generate-image-v2 (64 candidates per call at up to 32 px) only for the icons where it is clearly better, as long as the plan stays under 90",
@@ -1797,5 +1797,419 @@
       ]
     }
   ],
-  "terms": "The OpenAPI document (GET /v2/openapi.json, read 2026-11-29 by this session; info has title, description and version \"dev\" only) has no termsOfService or licence field. Every response of this batch is searched for terms or licence text and anything found is recorded verbatim in the sidecars and the batch page. The terms snapshot or link that masterplan §09.1 asks for is still owed."
+  "terms": "The OpenAPI document (GET /v2/openapi.json, read 2026-11-29 by this session; info has title, description and version \"dev\" only) has no termsOfService or licence field. Every response of this batch is searched for terms or licence text and anything found is recorded verbatim in the sidecars and the batch page. The terms snapshot or link that masterplan §09.1 asks for is still owed.",
+  "pilotResult": {
+    "spent": 12,
+    "balance": "6441.7 -> 6429.7",
+    "pixen": "icon.hud.shield 16 and 24 (raw 1.png, 2.png), 1 generation each: the 16 px take is a small off-centre gem, not a shield; the 24 px take is a noisy star-shaped badge. Not usable as a HUD icon.",
+    "generateImageV2": "icon.hud.shield 24 (raw 3.png-66.png), 64 candidates for 10 generations (usage and billing_usage): nearly every candidate is a clean, readable heater shield on the target palette, 14 colours after quantisation; the symbol fills about 13x16 of the 24 px canvas (PixelLab reports style reference general_no_background_16x16).",
+    "decision": "generate-image-v2 for both sizes. One call per icon and size would need 23 more calls (about 230 generations), so the rest is generated in grouped calls: one prompt names 2-4 clearly different symbols and asks for exactly one per image, so a 64-candidate call yields about 16-32 candidates of each. Group G24a is the pilot of this method; if it blends symbols or leaves one with fewer than 4 usable candidates, the method is dropped and the remaining budget goes to single-icon calls for the context-button and vitals icons, with pixen for the rest. Recorded and committed before the next call."
+  },
+  "subBatches": {
+    "plan": "G24a (pilot of the grouped method), then G24b-G24d, then G16a-G16c; the balance read before each call; 7 calls, about 70 generations, batch total about 82. At most one reroll call (10) where a group leaves an icon unusable. Hard stop for this batch: 100 spent (balance 6341.7), 20 under the 120 cap.",
+    "planStop": 100,
+    "groups": [
+      {
+        "id": "G24a",
+        "size": [
+          24,
+          24
+        ],
+        "icons": [
+          "icon.hud.heat",
+          "icon.hud.cargo",
+          "icon.hud.credits"
+        ],
+        "endpoint": "POST /v2/generate-image-v2",
+        "expectedGenerations": 10,
+        "candidates": 64,
+        "request": {
+          "description": "Original pixel art HUD icon for a sci-fi space mining game, 24x24 pixels, transparent background, one bold centred symbol filling the canvas with a one-pixel margin, flat colours with a light upper-left edge, a one-pixel very dark navy outline, readable on a dark navy screen at tiny size, no text, no letters, no numbers, no frame, no background, no drop shadow. Each image shows exactly ONE of the following 3 symbols on its own, never two combined, and the images should cover all 3 about equally: (A) a single bold flame: an orange-red fire flame with a pale yellow core, pointed tip at the top. (B) a cargo crate: a square ochre-orange metal shipping crate seen from the front, dark corner brackets and one dark horizontal strap. (C) credits: a short stack of three round gold coins seen at an angle, the top coin showing a plain raised rim.",
+          "image_size": {
+            "width": 24,
+            "height": 24
+          },
+          "no_background": true,
+          "target_palette": {
+            "colors": [
+              "#080D19",
+              "#152137",
+              "#253651",
+              "#435A73",
+              "#26313E",
+              "#47596B",
+              "#70889A",
+              "#A7BBC4",
+              "#D7E0DE",
+              "#483022",
+              "#81502E",
+              "#BA7B38",
+              "#E2AD58",
+              "#FFE1A0",
+              "#12383E",
+              "#235F67",
+              "#398B89",
+              "#74C5B3",
+              "#C2F1DA",
+              "#512636",
+              "#883A47",
+              "#C35454",
+              "#EF8269",
+              "#FFD6A8",
+              "#1E5A7A",
+              "#3FA3C9",
+              "#9EE6F5",
+              "#F2FFFF"
+            ],
+            "name": "BELTBORN HUD (game palette ramps)",
+            "max_colors": 8
+          }
+        }
+      },
+      {
+        "id": "G24b",
+        "size": [
+          24,
+          24
+        ],
+        "icons": [
+          "icon.hud.hull",
+          "icon.hud.scan",
+          "icon.hud.mine"
+        ],
+        "endpoint": "POST /v2/generate-image-v2",
+        "expectedGenerations": 10,
+        "candidates": 64,
+        "request": {
+          "description": "Original pixel art HUD icon for a sci-fi space mining game, 24x24 pixels, transparent background, one bold centred symbol filling the canvas with a one-pixel margin, flat colours with a light upper-left edge, a one-pixel very dark navy outline, readable on a dark navy screen at tiny size, no text, no letters, no numbers, no frame, no background, no drop shadow. Each image shows exactly ONE of the following 3 symbols on its own, never two combined, and the images should cover all 3 about equally: (A) a small chunky spaceship hull seen from directly above, nose pointing up, grey steel armour plates with a darker centre seam and two short stubby wings. (B) a scanner pulse: a small dot at the lower left with three concentric cyan signal arcs spreading toward the upper right. (C) mining: a pickaxe drawn diagonally, steel grey head at the upper right and an ochre wooden handle to the lower left.",
+          "image_size": {
+            "width": 24,
+            "height": 24
+          },
+          "no_background": true,
+          "target_palette": {
+            "colors": [
+              "#080D19",
+              "#152137",
+              "#253651",
+              "#435A73",
+              "#26313E",
+              "#47596B",
+              "#70889A",
+              "#A7BBC4",
+              "#D7E0DE",
+              "#483022",
+              "#81502E",
+              "#BA7B38",
+              "#E2AD58",
+              "#FFE1A0",
+              "#12383E",
+              "#235F67",
+              "#398B89",
+              "#74C5B3",
+              "#C2F1DA",
+              "#512636",
+              "#883A47",
+              "#C35454",
+              "#EF8269",
+              "#FFD6A8",
+              "#1E5A7A",
+              "#3FA3C9",
+              "#9EE6F5",
+              "#F2FFFF"
+            ],
+            "name": "BELTBORN HUD (game palette ramps)",
+            "max_colors": 8
+          }
+        }
+      },
+      {
+        "id": "G24c",
+        "size": [
+          24,
+          24
+        ],
+        "icons": [
+          "icon.hud.attack",
+          "icon.hud.dock",
+          "icon.hud.brake"
+        ],
+        "endpoint": "POST /v2/generate-image-v2",
+        "expectedGenerations": 10,
+        "candidates": 64,
+        "request": {
+          "description": "Original pixel art HUD icon for a sci-fi space mining game, 24x24 pixels, transparent background, one bold centred symbol filling the canvas with a one-pixel margin, flat colours with a light upper-left edge, a one-pixel very dark navy outline, readable on a dark navy screen at tiny size, no text, no letters, no numbers, no frame, no background, no drop shadow. Each image shows exactly ONE of the following 3 symbols on its own, never two combined, and the images should cover all 3 about equally: (A) attack: a red targeting crosshair reticle, a ring with four short ticks pointing inward and an empty centre. (B) docking: a thick teal arrow pointing down into a U-shaped grey steel docking bracket. (C) brake: a red octagon with a single thick pale horizontal bar across its middle.",
+          "image_size": {
+            "width": 24,
+            "height": 24
+          },
+          "no_background": true,
+          "target_palette": {
+            "colors": [
+              "#080D19",
+              "#152137",
+              "#253651",
+              "#435A73",
+              "#26313E",
+              "#47596B",
+              "#70889A",
+              "#A7BBC4",
+              "#D7E0DE",
+              "#483022",
+              "#81502E",
+              "#BA7B38",
+              "#E2AD58",
+              "#FFE1A0",
+              "#12383E",
+              "#235F67",
+              "#398B89",
+              "#74C5B3",
+              "#C2F1DA",
+              "#512636",
+              "#883A47",
+              "#C35454",
+              "#EF8269",
+              "#FFD6A8",
+              "#1E5A7A",
+              "#3FA3C9",
+              "#9EE6F5",
+              "#F2FFFF"
+            ],
+            "name": "BELTBORN HUD (game palette ramps)",
+            "max_colors": 8
+          }
+        }
+      },
+      {
+        "id": "G24d",
+        "size": [
+          24,
+          24
+        ],
+        "icons": [
+          "icon.hud.talk",
+          "icon.hud.objective"
+        ],
+        "endpoint": "POST /v2/generate-image-v2",
+        "expectedGenerations": 10,
+        "candidates": 64,
+        "request": {
+          "description": "Original pixel art HUD icon for a sci-fi space mining game, 24x24 pixels, transparent background, one bold centred symbol filling the canvas with a one-pixel margin, flat colours with a light upper-left edge, a one-pixel very dark navy outline, readable on a dark navy screen at tiny size, no text, no letters, no numbers, no frame, no background, no drop shadow. Each image shows exactly ONE of the following 2 symbols on its own, never two combined, and the images should cover all 2 about equally: (A) talk: a pale grey speech bubble with a short tail at the lower left and three dark dots inside. (B) objective: a small pennant flag on a thin dark pole, a bright yellow-ochre triangular flag pointing right.",
+          "image_size": {
+            "width": 24,
+            "height": 24
+          },
+          "no_background": true,
+          "target_palette": {
+            "colors": [
+              "#080D19",
+              "#152137",
+              "#253651",
+              "#435A73",
+              "#26313E",
+              "#47596B",
+              "#70889A",
+              "#A7BBC4",
+              "#D7E0DE",
+              "#483022",
+              "#81502E",
+              "#BA7B38",
+              "#E2AD58",
+              "#FFE1A0",
+              "#12383E",
+              "#235F67",
+              "#398B89",
+              "#74C5B3",
+              "#C2F1DA",
+              "#512636",
+              "#883A47",
+              "#C35454",
+              "#EF8269",
+              "#FFD6A8",
+              "#1E5A7A",
+              "#3FA3C9",
+              "#9EE6F5",
+              "#F2FFFF"
+            ],
+            "name": "BELTBORN HUD (game palette ramps)",
+            "max_colors": 8
+          }
+        }
+      },
+      {
+        "id": "G16a",
+        "size": [
+          16,
+          16
+        ],
+        "icons": [
+          "icon.hud.hull",
+          "icon.hud.shield",
+          "icon.hud.heat",
+          "icon.hud.cargo"
+        ],
+        "endpoint": "POST /v2/generate-image-v2",
+        "expectedGenerations": 10,
+        "candidates": 64,
+        "request": {
+          "description": "Original pixel art HUD icon for a sci-fi space mining game, 16x16 pixels, transparent background, one bold centred symbol filling the canvas with a one-pixel margin, flat colours with a light upper-left edge, a one-pixel very dark navy outline, readable on a dark navy screen at tiny size, no text, no letters, no numbers, no frame, no background, no drop shadow. Each image shows exactly ONE of the following 4 symbols on its own, never two combined, and the images should cover all 4 about equally: (A) a small chunky spaceship hull seen from directly above, nose pointing up, grey steel armour plates with a darker centre seam and two short stubby wings. (B) an energy shield: a classic pointed heater shield shape in glowing teal with a bright pale rim and a darker teal centre. (C) a single bold flame: an orange-red fire flame with a pale yellow core, pointed tip at the top. (D) a cargo crate: a square ochre-orange metal shipping crate seen from the front, dark corner brackets and one dark horizontal strap.",
+          "image_size": {
+            "width": 16,
+            "height": 16
+          },
+          "no_background": true,
+          "target_palette": {
+            "colors": [
+              "#080D19",
+              "#152137",
+              "#253651",
+              "#435A73",
+              "#26313E",
+              "#47596B",
+              "#70889A",
+              "#A7BBC4",
+              "#D7E0DE",
+              "#483022",
+              "#81502E",
+              "#BA7B38",
+              "#E2AD58",
+              "#FFE1A0",
+              "#12383E",
+              "#235F67",
+              "#398B89",
+              "#74C5B3",
+              "#C2F1DA",
+              "#512636",
+              "#883A47",
+              "#C35454",
+              "#EF8269",
+              "#FFD6A8",
+              "#1E5A7A",
+              "#3FA3C9",
+              "#9EE6F5",
+              "#F2FFFF"
+            ],
+            "name": "BELTBORN HUD (game palette ramps)",
+            "max_colors": 6
+          }
+        }
+      },
+      {
+        "id": "G16b",
+        "size": [
+          16,
+          16
+        ],
+        "icons": [
+          "icon.hud.credits",
+          "icon.hud.scan",
+          "icon.hud.mine",
+          "icon.hud.attack"
+        ],
+        "endpoint": "POST /v2/generate-image-v2",
+        "expectedGenerations": 10,
+        "candidates": 64,
+        "request": {
+          "description": "Original pixel art HUD icon for a sci-fi space mining game, 16x16 pixels, transparent background, one bold centred symbol filling the canvas with a one-pixel margin, flat colours with a light upper-left edge, a one-pixel very dark navy outline, readable on a dark navy screen at tiny size, no text, no letters, no numbers, no frame, no background, no drop shadow. Each image shows exactly ONE of the following 4 symbols on its own, never two combined, and the images should cover all 4 about equally: (A) credits: a short stack of three round gold coins seen at an angle, the top coin showing a plain raised rim. (B) a scanner pulse: a small dot at the lower left with three concentric cyan signal arcs spreading toward the upper right. (C) mining: a pickaxe drawn diagonally, steel grey head at the upper right and an ochre wooden handle to the lower left. (D) attack: a red targeting crosshair reticle, a ring with four short ticks pointing inward and an empty centre.",
+          "image_size": {
+            "width": 16,
+            "height": 16
+          },
+          "no_background": true,
+          "target_palette": {
+            "colors": [
+              "#080D19",
+              "#152137",
+              "#253651",
+              "#435A73",
+              "#26313E",
+              "#47596B",
+              "#70889A",
+              "#A7BBC4",
+              "#D7E0DE",
+              "#483022",
+              "#81502E",
+              "#BA7B38",
+              "#E2AD58",
+              "#FFE1A0",
+              "#12383E",
+              "#235F67",
+              "#398B89",
+              "#74C5B3",
+              "#C2F1DA",
+              "#512636",
+              "#883A47",
+              "#C35454",
+              "#EF8269",
+              "#FFD6A8",
+              "#1E5A7A",
+              "#3FA3C9",
+              "#9EE6F5",
+              "#F2FFFF"
+            ],
+            "name": "BELTBORN HUD (game palette ramps)",
+            "max_colors": 6
+          }
+        }
+      },
+      {
+        "id": "G16c",
+        "size": [
+          16,
+          16
+        ],
+        "icons": [
+          "icon.hud.dock",
+          "icon.hud.talk",
+          "icon.hud.brake",
+          "icon.hud.objective"
+        ],
+        "endpoint": "POST /v2/generate-image-v2",
+        "expectedGenerations": 10,
+        "candidates": 64,
+        "request": {
+          "description": "Original pixel art HUD icon for a sci-fi space mining game, 16x16 pixels, transparent background, one bold centred symbol filling the canvas with a one-pixel margin, flat colours with a light upper-left edge, a one-pixel very dark navy outline, readable on a dark navy screen at tiny size, no text, no letters, no numbers, no frame, no background, no drop shadow. Each image shows exactly ONE of the following 4 symbols on its own, never two combined, and the images should cover all 4 about equally: (A) docking: a thick teal arrow pointing down into a U-shaped grey steel docking bracket. (B) talk: a pale grey speech bubble with a short tail at the lower left and three dark dots inside. (C) brake: a red octagon with a single thick pale horizontal bar across its middle. (D) objective: a small pennant flag on a thin dark pole, a bright yellow-ochre triangular flag pointing right.",
+          "image_size": {
+            "width": 16,
+            "height": 16
+          },
+          "no_background": true,
+          "target_palette": {
+            "colors": [
+              "#080D19",
+              "#152137",
+              "#253651",
+              "#435A73",
+              "#26313E",
+              "#47596B",
+              "#70889A",
+              "#A7BBC4",
+              "#D7E0DE",
+              "#483022",
+              "#81502E",
+              "#BA7B38",
+              "#E2AD58",
+              "#FFE1A0",
+              "#12383E",
+              "#235F67",
+              "#398B89",
+              "#74C5B3",
+              "#C2F1DA",
+              "#512636",
+              "#883A47",
+              "#C35454",
+              "#EF8269",
+              "#FFD6A8",
+              "#1E5A7A",
+              "#3FA3C9",
+              "#9EE6F5",
+              "#F2FFFF"
+            ],
+            "name": "BELTBORN HUD (game palette ramps)",
+            "max_colors": 6
+          }
+        }
+      }
+    ]
+  }
 }
