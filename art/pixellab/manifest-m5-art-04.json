@@ -517,5 +517,99 @@
     }
   ],
   "keptSynthesised": "Nothing new: every new cue also has a synthesised recipe in content/audio.json, so it plays when its sample is missing or fails to decode; the Nacre Gardens theme keeps its synthesised recipe beside the samples.",
-  "terms": "The OpenAPI document (GET /v2/openapi.json, read 2026-11-28 by this session; info has title, description and version \"dev\" only) has no termsOfService or licence field; whatever the responses return is recorded verbatim in the sidecars. The terms snapshot or link that masterplan §09.1 asks for is still owed."
+  "terms": "The OpenAPI document (GET /v2/openapi.json, read 2026-11-28 by this session; info has title, description and version \"dev\" only) has no termsOfService or licence field; whatever the responses return is recorded verbatim in the sidecars. The terms snapshot or link that masterplan §09.1 asks for is still owed.",
+  "part2": {
+    "part": "2 of 2: dialogue portraits for the rest of the chapter 6 cast (Tuesday, Ink-in-a-Cup, Prism-Under-Rain)",
+    "note": "Written and committed before any call of part 2. Same approval, cap and discipline as part 1. Part 1 used 196 of the 700, so 504 remain; part 2 may use at most 280 of them by the plan (stop before the balance would go below 6251.7), and in no case more than the 504 the batch has left (never below 6027.7). Each call's charge is counted from its response (usage / billing_usage) and the balance is read before and after every call. Method as M5-ART-02, M5-ART-03 part 2 and Quill in part 1: each base from POST /v2/generate-image-v2 (96x112, transparent, 32-colour cap, 4 candidates) with Mara Venn's cleaned neutral as the style image; each expression from POST /v2/edit-images-v2 (edit_with_text on 4 copies of the cleaned neutral), remapped per colour onto the neutral's colours so identity holds. Ink-in-a-Cup's expressions change its skin colour by design (polite green; blanched when alarmed), which a remap onto the coral neutral would erase, so for Ink-in-a-Cup the remap target is the neutral's colours plus the fewest new skin tones the expression needs (at most 32 colours in all), and the record lists them. Throwaway scratch scripts in the session's scratchpad only, never repo scripts or CI; auth injected by the environment's proxy, no key sent, printed or stored. Raw results unmodified with JSON request sidecars in art/pixellab/raw/<asset-id>/<n>.png (unpicked candidates kept in git, they are small); cleaned picks in art/pixellab/clean/; one provenance record per asset in art/provenance/<id>.md; everything candidate until the owner decides in docs/production/ART_REVIEW.md.",
+    "partCap": 280,
+    "batchLeft": 504,
+    "balanceBefore": 6531.7,
+    "stopBelow": 6251.7,
+    "neverBelow": 6027.7,
+    "expectedGenerations": {
+      "bases": 30,
+      "expressions": 60,
+      "total": 90,
+      "contingency": "rerolls only where no candidate holds the species, the identity or the crop (a human face on an alien, a franchise lookalike, an edit that redraws the character); stop at 280 for this part whatever happens"
+    },
+    "styleReferences": [
+      "art/pixellab/clean/portrait.human.mara.neutral.png (M5-ART-01 candidate, project art): style image (pixel density, outline, shading, detail) for all three, as for Quill and the M5-ART-02 and M5-ART-03 portraits (style_options.color_palette false)"
+    ],
+    "palettes": "art/style/palette.json ramps quoted in the notes and prompts as colour direction only (thrum-glow gold for Tuesday's filaments, pelagi-coral for Ink-in-a-Cup's resting skin, quor-violet for Prism-Under-Rain); portraits are not held to the atlas palette (the compiler's portrait gate is size, hard alpha, a transparent background and at most 32 colours), so the base requests set max_colors 32 and no fixed colours, as every earlier portrait",
+    "plan": {
+      "pilot": "portrait.thrum.tuesday base (1 generate-image-v2 call, 4 candidates, about 10 generations): the hardest brief (two faces on one colony); look at 1x and 4x; reroll with a revised prompt only if no candidate reads as one fungal colony with two non-human faces",
+      "subBatch1": "bases for Ink-in-a-Cup and Prism-Under-Rain: 2 calls, about 20",
+      "subBatch2": "expressions: 6 edit calls, about 60, in groups of 2-3 with the balance read before each group",
+      "estimate": "about 90 generations; hard stop at 280 for this part"
+    },
+    "cleaningTargets": "96x112, hard alpha (0 or 255), at most 32 colours, transparent background; neutral picks used as generated where they meet the gates (only the invisible colour under transparent pixels set to 0); expressions remapped per colour (nearest in CIELAB) onto their neutral's colours, alpha mask unchanged, no pixel moved, no resampling (Ink-in-a-Cup: plus the listed new skin tones); face centre chosen by looking at the 48 px crops, kept in the top two thirds (tests/unit/portraits.test.ts)",
+    "wiring": "content/portraits.json: Tuesday -> portrait.thrum.tuesday (neutral, cooking, sleuthing), Ink-in-a-Cup -> portrait.pelagi.ink-in-a-cup (neutral, polite, alarmed), Prism-Under-Rain -> portrait.quor.prism-under-rain (neutral, listening, resonant); the expression names are the ones chapter 6's dialogue uses; npm run art:compile -- --update-hashes adds only the nine new portrait hashes",
+    "assets": [
+      {
+        "assetId": "portrait.thrum.tuesday",
+        "category": "npc-portrait",
+        "width": 96,
+        "height": 112,
+        "speaker": "Tuesday",
+        "expressions": [
+          "neutral",
+          "cooking",
+          "sleuthing"
+        ],
+        "pilot": true,
+        "notes": "The Thrum Called Tuesday (Nursery, dialogue.tuesday.garden; recurring alien cast: one member wants to be a chef, another a detective). Masterplan and content/species.json: Thrum are fungi-like colonial bodies with glowing filaments; identity can be collective or individual. Two 'faces' of one colony, the cook on the left and the detective on the right. Colour direction: muted mushroom mauve and cream body, thrum-glow gold filaments (#D9A21E, #FFE66B, #FFFBD0). The chef's toque and the detective's brimmed hat and lens are this batch's art choice for the owner to confirm.",
+        "styleImage": "portrait.human.mara.neutral",
+        "references": [],
+        "prompt": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. An original Thrum alien, clearly not human and not an animal: one colonial fungal being, a soft clustered mound of rounded fungal caps, spongy gills and fine mycelial threads in muted mauve, dusky violet-brown and cream, threaded all over with fine branching glowing golden filaments like veins of light. Two separate faces grow side by side out of the one colony, because it is two minds in one body: on the left a round, wide, cheerful cap-face with two small glowing gold eye-spots and a soft wide mouth, wearing a small white chef's toque, a thin tendril holding a wooden spoon; on the right a taller, narrower cap-face with two narrow glowing gold eye-spots, wearing a small dark brown brimmed detective hat, a thin tendril holding a brass magnifying lens. No nose, no ears, no hair, no limbs like a person; not a cartoon mushroom with a spotted red cap. The lower part of the colony spreads into a soft living garden of small caps and moss. Friendly, calm, curious expression on both faces. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.",
+        "edits": {
+          "cooking": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the left cook face and its spoon: the cook face beams with delight, eye-spots curved up happily and mouth open in a big pleased smile, tasting from the wooden spoon raised to its mouth with a small curl of white steam, its golden filaments glowing a little brighter; the right detective face stays as it is. Keep every other pixel the same.",
+          "sleuthing": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the right detective face and its lens: the detective face narrows its eye-spots in sharp concentration and peers through the brass magnifying lens raised in front of one eye, the brim of its hat tipped low; the left cook face glances sideways at it. Keep every other pixel the same."
+        },
+        "expectedGenerations": 30
+      },
+      {
+        "assetId": "portrait.pelagi.ink-in-a-cup",
+        "category": "npc-portrait",
+        "width": 96,
+        "height": 112,
+        "speaker": "Ink-in-a-Cup",
+        "expressions": [
+          "neutral",
+          "polite",
+          "alarmed"
+        ],
+        "notes": "Pelagi diplomat of the Verdant Accord (Nursery, dialogue.ink-in-a-cup.nursery: 'mine is going a polite green, which means welcome, and a little bit of worry'; recurring alien cast: colour changes betray discomfort; can teach the player to read colour tags). Masterplan and content/species.json: aquatic cephalopod people in powered exosuits; colour patterns carry intent. Colour direction: resting skin in the pelagi-coral ramp (#C4557F, #EE8E94, #FFD0BC), the polite expression an even soft green, the alarmed one blanched pale with dark rippling bands. The water-filled dome (the 'cup') and the Accord's leaf badge are this batch's art choice for the owner to confirm. Kept clearly an octopus-like animal in a tank on an exosuit, not a humanoid with a tentacled face.",
+        "styleImage": "portrait.human.mara.neutral",
+        "references": [],
+        "prompt": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. An original Pelagi alien, clearly not human: a small aquatic cephalopod person, an octopus-like being with a soft rounded mantle, two large expressive golden eyes with wide horizontal pupils, no nose, no ears, no hair, and a ring of short curling tentacles. The whole cephalopod floats inside a rounded clear water-filled glass dome, like a cup of water, set into the collar of a sleek powered diplomatic exosuit: broad smooth pearl-white and pale grey armoured shoulder plates with thin brass trim, small glowing aqua status lights, a dark teal sash across the chest with a small leaf-green badge. Its smooth skin is a calm warm coral rose with soft pink highlights and tiny darker colour-changing spots, clearly visible through the glass, a few small bubbles in the water. A composed, polite, attentive diplomat. Not a humanoid with a tentacled face, not a squid monster. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.",
+        "edits": {
+          "polite": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the skin colour and the face: the cephalopod's whole skin flushes an even soft polite green, a gentle sea-green with pale mint highlights instead of coral rose, its eyes soften and half close in a courteous welcome and its head dips a little in a small polite bow; keep the exosuit, the glass dome, the water and the pose the same. Keep every other pixel the same.",
+          "alarmed": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the skin colour and the face: the cephalopod's skin blanches pale ivory and flickers with dark plum rippling bands and spots, its eyes go wide with small narrowed pupils and its tentacles curl up tight, a few more bubbles in the water; keep the exosuit, the glass dome and the pose the same. Keep every other pixel the same."
+        },
+        "expectedGenerations": 30
+      },
+      {
+        "assetId": "portrait.quor.prism-under-rain",
+        "category": "npc-portrait",
+        "width": 96,
+        "height": 112,
+        "speaker": "Prism-Under-Rain",
+        "expressions": [
+          "neutral",
+          "listening",
+          "resonant"
+        ],
+        "notes": "Quor resonance miner at the Silent Vault (dialogue.prism-under-rain.vault; recurring alien cast: calls ore deposits poetry, identifies hidden resonance pockets). Masterplan and content/species.json: silicon crystalline people with shifting internal light; resonance is speech. Colour direction: the quor-violet ramp (#59458A, #8770C1, #BBA5E5, #F1D9FF) with pale cyan inner light. The falling rain-like streaks of light, the tuning fork and the mining harness are this batch's art choice for the owner to confirm.",
+        "styleImage": "portrait.human.mara.neutral",
+        "references": [],
+        "prompt": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. An original Quor alien, clearly not human: a silicon crystalline person whose head and shoulders are made of faceted translucent violet crystal, smooth angular planes and sharp clean edges, deep violet in the shadows to pale lilac on the lit facets. The head is a tall cluster of crystal prisms, with two softly glowing pale cyan eye facets and no nose, no ears, no hair and no mouth, only a thin bright seam where a mouth would be. Inside the crystal a shifting inner light glows: soft bands of pale lilac and cyan light, and thin falling streaks of light like rain running down inside the body. A resonance miner: a worn ochre leather mining harness with brass buckles over the crystal shoulders, a small brass tuning fork hooked to a strap, a few tiny crystal chips caught in the straps. Calm, attentive, gentle and thoughtful expression. Not a rock golem, not a gemstone on a human. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.",
+        "edits": {
+          "listening": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the face and the inner light: the head tilts slightly as if listening closely to a distant sound, the eye facets dim to a soft half-closed glow, and the inner light gathers into slow calm rings of pale light near the side of the head. Keep every other pixel the same.",
+          "resonant": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the face and the inner light: the inner light blazes bright and runs in vivid bands of white, lilac and cyan through every facet, the eye facets shine wide and bright, and small bright rings of resonance light ripple out from the crystal crown. Keep every other pixel the same."
+        },
+        "expectedGenerations": 30
+      }
+    ],
+    "terms": "Looked for again before the calls (GET /v2/openapi.json info and any terms or licence field in responses, and the PixelLab website's terms page if reachable); what is found is recorded in art/provenance/pixellab-m5-art-04.md part 2 and the hand-back."
+  }
 }
