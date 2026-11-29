@@ -68,6 +68,6 @@ export class TargetInfo {
     const drawn = view.sprite !== null && hasSprite(view.sprite) && drawSprite(this.canvas, view.sprite, 160);
     this.canvas.hidden = !drawn;
     this.fallback.hidden = drawn;
-    if (!drawn) setIcon(this.fallback, view.kindIcon, 24);
+    if (!drawn) setIcon(this.fallback, view.kindIcon, 16);
   }
 }

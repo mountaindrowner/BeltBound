@@ -904,8 +904,9 @@ body.info-open #coach-layer {
   background: none;
 }
 
+/* No picture of its own (a nodule): its kind's 16 px icon at 4x, whole pixels. */
 .info-fallback {
-  transform: scale(3);
+  transform: scale(4);
 }
 
 .info-facts {
