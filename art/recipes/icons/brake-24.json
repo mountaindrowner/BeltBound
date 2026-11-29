@@ -1,0 +1,58 @@
+{
+  "id": "icon.hud.brake.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 24x24, brake: a red octagon with a pale bar (M5-ART-05 comparison set; not wired into the game).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "2": { "ramp": "hazard-red", "tone": 1, "shade": "flat" },
+    "3": { "ramp": "hazard-red", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "hazard-red", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "hazard-red", "tone": 4, "shade": "flat" },
+    "b": { "ramp": "steel", "tone": 1, "shade": "flat" },
+    "c": { "ramp": "steel", "tone": 2, "shade": "flat" },
+    "d": { "ramp": "steel", "tone": 3, "shade": "flat" },
+    "e": { "ramp": "steel", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    "........................",
+    ".......5555555555.......",
+    "......522222222225......",
+    ".....52444443333325.....",
+    "....5244444433333325....",
+    "...524444444333333325...",
+    "..52444444443333333325..",
+    ".5244444444433333333325.",
+    ".5244444444433333333322.",
+    ".5244444444433333333322.",
+    ".5244eeeeeeeeeeeeed3322.",
+    ".5244eddddddddddddc3322.",
+    ".5244eddddddddddddc3322.",
+    ".5244cbbbbbbbbbbbbc3322.",
+    ".5244444444433333333322.",
+    ".5244444444433333333322.",
+    ".5244444444433333333322.",
+    "..52444444443333333322..",
+    "...524444444333333322...",
+    "....5244444433333322....",
+    ".....52444443333322.....",
+    "......522222222222......",
+    ".......5222222222.......",
+    "........................"
+  ],
+  "anchors": []
+}

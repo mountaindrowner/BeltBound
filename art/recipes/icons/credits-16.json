@@ -1,0 +1,47 @@
+{
+  "id": "icon.hud.credits.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 16x16, credits: a stack of gold coins (M5-ART-05 comparison set; not wired into the game).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "2": { "ramp": "industrial-ochre", "tone": 1, "shade": "flat" },
+    "3": { "ramp": "industrial-ochre", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "industrial-ochre", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "industrial-ochre", "tone": 4, "shade": "flat" },
+    "k": { "ramp": "space-navy", "tone": 0, "shade": "flat" }
+  },
+  "rows": [
+    "................",
+    ".........5555...",
+    "........554444..",
+    ".......54333342.",
+    ".......k4355342.",
+    "....5555kk54342.",
+    "..55444444k4342.",
+    "..54333344k332..",
+    ".5434554342k2...",
+    ".5434544342.....",
+    ".5434444342.....",
+    ".5434444342.....",
+    "..44333342......",
+    "..44444422......",
+    "....2222........",
+    "................"
+  ],
+  "anchors": []
+}

@@ -1,0 +1,57 @@
+{
+  "id": "icon.hud.cargo.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 24x24, cargo: an ochre shipping crate with steel corner brackets and a strap (M5-ART-05 comparison set; not wired into the game).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "2": { "ramp": "industrial-ochre", "tone": 1, "shade": "flat" },
+    "3": { "ramp": "industrial-ochre", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "industrial-ochre", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "industrial-ochre", "tone": 4, "shade": "flat" },
+    "b": { "ramp": "steel", "tone": 1, "shade": "flat" },
+    "c": { "ramp": "steel", "tone": 2, "shade": "flat" },
+    "d": { "ramp": "steel", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    "........................",
+    "........................",
+    ".ddd5555555555555555ccc.",
+    ".d44444444444444444444c.",
+    ".d43333333333333333543c.",
+    ".5433333333333333354432.",
+    ".5433333333333333544232.",
+    ".5422222222222225442232.",
+    ".5433333333333354423332.",
+    ".5433333333333544233332.",
+    ".5433333333335442333332.",
+    ".5433333333354423333332.",
+    ".5422222222544222222232.",
+    ".5433333335442333333332.",
+    ".5433333354423333333332.",
+    ".5433333544233333333332.",
+    ".5433335442333333333332.",
+    ".5422254422222222222232.",
+    ".5433544233333333333332.",
+    ".b43544233333333333333b.",
+    ".b33333333333333333333b.",
+    ".bbb2222222222222222bbb.",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

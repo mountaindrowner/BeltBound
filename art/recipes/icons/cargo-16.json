@@ -1,0 +1,49 @@
+{
+  "id": "icon.hud.cargo.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 16x16, cargo: an ochre shipping crate with steel corner brackets and a strap (M5-ART-05 comparison set; not wired into the game).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "2": { "ramp": "industrial-ochre", "tone": 1, "shade": "flat" },
+    "3": { "ramp": "industrial-ochre", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "industrial-ochre", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "industrial-ochre", "tone": 4, "shade": "flat" },
+    "b": { "ramp": "steel", "tone": 1, "shade": "flat" },
+    "c": { "ramp": "steel", "tone": 2, "shade": "flat" },
+    "d": { "ramp": "steel", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    "................",
+    ".dd5555555555cc.",
+    ".d444444444445c.",
+    ".54444444444532.",
+    ".54444444445342.",
+    ".54444444453442.",
+    ".54444444534442.",
+    ".54444445344442.",
+    ".54444453444442.",
+    ".54444534444442.",
+    ".54445344444442.",
+    ".54453444444442.",
+    ".54534444444442.",
+    ".c534444444444b.",
+    ".cc2222222222bb.",
+    "................"
+  ],
+  "anchors": []
+}

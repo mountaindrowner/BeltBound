@@ -1,0 +1,88 @@
+{
+  "asset": "icon.hud.group.g24c",
+  "date": "2026-11-29T18:30:18.561688+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original pixel art HUD icon for a sci-fi space mining game, 24x24 pixels, transparent background, one bold centred symbol filling the canvas with a one-pixel margin, flat colours with a light upper-left edge, a one-pixel very dark navy outline, readable on a dark navy screen at tiny size, no text, no letters, no numbers, no frame, no background, no drop shadow. Each image shows exactly ONE of the following 3 symbols on its own, never two combined, and the images should cover all 3 about equally: (A) attack: a red targeting crosshair reticle, a ring with four short ticks pointing inward and an empty centre. (B) docking: a thick teal arrow pointing down into a U-shaped grey steel docking bracket. (C) brake: a red octagon with a single thick pale horizontal bar across its middle.",
+    "image_size": {
+      "width": 24,
+      "height": 24
+    },
+    "no_background": true,
+    "target_palette": {
+      "colors": [
+        "#080D19",
+        "#152137",
+        "#253651",
+        "#435A73",
+        "#26313E",
+        "#47596B",
+        "#70889A",
+        "#A7BBC4",
+        "#D7E0DE",
+        "#483022",
+        "#81502E",
+        "#BA7B38",
+        "#E2AD58",
+        "#FFE1A0",
+        "#12383E",
+        "#235F67",
+        "#398B89",
+        "#74C5B3",
+        "#C2F1DA",
+        "#512636",
+        "#883A47",
+        "#C35454",
+        "#EF8269",
+        "#FFD6A8",
+        "#1E5A7A",
+        "#3FA3C9",
+        "#9EE6F5",
+        "#F2FFFF"
+      ],
+      "name": "BELTBORN HUD (game palette ramps)",
+      "max_colors": 8
+    }
+  },
+  "note": "M5-ART-05 sub-batch G24c (icons: icon.hud.attack, icon.hud.dock, icon.hud.brake)",
+  "candidateIndex": 5,
+  "candidatesInCall": 64,
+  "size": [
+    24,
+    24
+  ],
+  "backgroundJobId": "b5dc299a-943f-42e8-a540-795b8e27d205",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "generationsChargedForCall": 10.0,
+  "responseMeta": {
+    "seed": 416256553,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "031655a8-196f-4831-a9d0-88f6dd6b69d0",
+    "usage_cost_usd": 0.08129908805423312,
+    "billing_charged": true,
+    "style_reference": "general_no_background_16x16.png",
+    "style_selection": null,
+    "style_reference_path": "general_images/general_no_background_16x16.png",
+    "generation_started_at": "2026-11-29T18:28:51.219245+00:00",
+    "original_image_n_colors": 5691,
+    "quantized_image_n_colors": 19
+  },
+  "termsOrLicenceInResponse": [],
+  "balanceBefore": 6409.70000000001,
+  "balanceAfter": 6399.70000000001,
+  "responseField": "images",
+  "batch": "M5-ART-05",
+  "approval": "candidate",
+  "file": "6.png"
+}

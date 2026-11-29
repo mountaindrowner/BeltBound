@@ -1,0 +1,45 @@
+{
+  "id": "icon.hud.scan.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 16x16, scan: a cyan pulse dot with three signal arcs (M5-ART-05 comparison set; not wired into the game).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "2": { "ramp": "tessel-trace", "tone": 1, "shade": "flat" },
+    "3": { "ramp": "tessel-trace", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "tessel-trace", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    "................",
+    "..........33....",
+    "...........33...",
+    "........3...3...",
+    ".........3..33..",
+    "......3...3..3..",
+    "..44...3..3..3..",
+    ".4444..3..3..3..",
+    ".4444..2..2..2..",
+    "..44...2..2..2..",
+    "......2...2..2..",
+    ".........2..22..",
+    "........2...2...",
+    "...........22...",
+    "..........22....",
+    "................"
+  ],
+  "anchors": []
+}

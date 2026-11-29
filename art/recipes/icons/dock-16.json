@@ -1,0 +1,48 @@
+{
+  "id": "icon.hud.dock.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 16x16, dock: a teal arrow down into a steel docking cradle (M5-ART-05 comparison set; not wired into the game).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "3": { "ramp": "coolant-teal", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "coolant-teal", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "coolant-teal", "tone": 4, "shade": "flat" },
+    "b": { "ramp": "steel", "tone": 1, "shade": "flat" },
+    "c": { "ramp": "steel", "tone": 2, "shade": "flat" },
+    "d": { "ramp": "steel", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    "................",
+    "......5444......",
+    "......5443......",
+    "......5443......",
+    "....55544433....",
+    ".dd..554433..cc.",
+    ".dc...5433...cb.",
+    ".dc....43....cb.",
+    ".dc..........cb.",
+    ".dc..........cb.",
+    ".dcc........ccb.",
+    ".ddcccccccccccb.",
+    "..ddcccccccccb..",
+    "...bbbbbbbbbb...",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

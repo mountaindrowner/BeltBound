@@ -1,0 +1,47 @@
+{
+  "id": "icon.hud.mine.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 16x16, mine: a pickaxe with a steel head and an ochre handle (M5-ART-05 comparison set; not wired into the game).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "3": { "ramp": "steel", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "steel", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "steel", "tone": 4, "shade": "flat" },
+    "c": { "ramp": "industrial-ochre", "tone": 2, "shade": "flat" },
+    "d": { "ramp": "industrial-ochre", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    "................",
+    "....555555......",
+    "...553444555....",
+    "..33....34355...",
+    "..........3455..",
+    "..........d345..",
+    ".........dc.455.",
+    "........dc..335.",
+    ".......dc....35.",
+    "......dc.....35.",
+    ".....dc......35.",
+    "....dc.......3..",
+    "...dc...........",
+    "..dc............",
+    ".dc.............",
+    "................"
+  ],
+  "anchors": []
+}

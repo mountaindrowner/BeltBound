@@ -1,0 +1,58 @@
+{
+  "id": "icon.hud.objective.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 24x24, objective: an ochre pennant flag on a steel pole (M5-ART-05 comparison set; not wired into the game).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "2": { "ramp": "industrial-ochre", "tone": 1, "shade": "flat" },
+    "3": { "ramp": "industrial-ochre", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "industrial-ochre", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "industrial-ochre", "tone": 4, "shade": "flat" },
+    "b": { "ramp": "steel", "tone": 1, "shade": "flat" },
+    "c": { "ramp": "steel", "tone": 2, "shade": "flat" },
+    "d": { "ramp": "steel", "tone": 3, "shade": "flat" },
+    "e": { "ramp": "steel", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    "........................",
+    "..ed....................",
+    "..ed555555..............",
+    "..ed4444445555..........",
+    "..ed44444444445555......",
+    "..ed444444444444445555..",
+    "..ed4444444444444444445.",
+    "..ed444443444444444422..",
+    "..ed3333333333333322....",
+    "..ed33333333333322......",
+    "..ed333333333322........",
+    "..ed3333333322..........",
+    "..ed33333322............",
+    "..ed333323..............",
+    "..ed2222................",
+    "..ed....................",
+    "..ed....................",
+    "..ed....................",
+    "..ed....................",
+    "..ed....................",
+    "..ed....................",
+    ".ceddb..................",
+    ".bbbbb..................",
+    "........................"
+  ],
+  "anchors": []
+}

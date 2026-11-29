@@ -1,0 +1,46 @@
+{
+  "id": "icon.hud.shield.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 16x16, shield: a teal heater shield with a bright rim (M5-ART-05 comparison set; not wired into the game).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "2": { "ramp": "coolant-teal", "tone": 1, "shade": "flat" },
+    "3": { "ramp": "coolant-teal", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "coolant-teal", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "coolant-teal", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    "................",
+    ".55555555555554.",
+    ".54444444444333.",
+    ".54433333333323.",
+    ".54433333333323.",
+    ".54333333333223.",
+    ".54333333333223.",
+    ".54333333332223.",
+    "..543333332223..",
+    "..543333322223..",
+    "...5433322223...",
+    "....54322223....",
+    ".....543223.....",
+    "......5433......",
+    ".......43.......",
+    "................"
+  ],
+  "anchors": []
+}

@@ -1,0 +1,47 @@
+{
+  "id": "icon.hud.heat.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 16x16, heat: a red flame with a hot pale core (M5-ART-05 comparison set; not wired into the game).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "3": { "ramp": "hazard-red", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "hazard-red", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "hazard-red", "tone": 4, "shade": "flat" },
+    "c": { "ramp": "exhaust", "tone": 2, "shade": "flat" },
+    "d": { "ramp": "exhaust", "tone": 3, "shade": "flat" }
+  },
+  "rows": [
+    "................",
+    "........4.......",
+    ".......44.......",
+    "......454.......",
+    "......4543......",
+    ".....45543..4...",
+    "....455c543.43..",
+    "...4455cc5434...",
+    "...455ccdc5443..",
+    "..455ccddcc543..",
+    "..45ccddddc543..",
+    "..45cdddddc543..",
+    "..445cdddc5443..",
+    "...445cccc543...",
+    "....4455554.....",
+    "................"
+  ],
+  "anchors": []
+}
