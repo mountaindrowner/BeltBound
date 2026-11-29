@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { missionMarkers } from '../../src/application/navigation.ts';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
+import { chapter6Toast, creatureEndToast } from '../../src/application/chapter6-views.ts';
 import { selectHud, selectJournal, selectTransmissionLog } from '../../src/application/selectors.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { enemyIntent } from '../../src/domain/combat.ts';
@@ -822,18 +823,36 @@ describe('chapter 6 content', () => {
     }
   });
 
-  it('Quill speaks in her four expressions; the Nursery and vault cast are faceless until batch M5-ART-04 part 2 (their nodes carry no expression yet)', () => {
-    const used = new Set<string>();
+  it('every chapter 6 voice has a face (M5-ART-04, candidate art); every tag names one of its expressions, and each of the cast speaks in all of theirs', () => {
+    const used: Record<string, Set<string>> = {};
     for (const id of CH6_DIALOGUES) {
       for (const node of Object.values(content.dialogues.get(id)!.nodes)) {
-        const who = content.portraits.get(node.speaker)!;
-        expect(who, `${id}: ${node.speaker}`).toBeDefined();
-        if (node.expression !== null) expect(who.expressions, `${id}: ${node.speaker} ${node.expression}`).toContain(node.expression);
-        if (who.portrait === null) expect(node.expression, `${id}: ${node.speaker}`).toBeNull();
-        if (node.speaker === 'Dr. Lian Quill') used.add(node.expression ?? 'neutral');
+        const who = content.portraits.get(node.speaker);
+        expect(who?.portrait, `${id}: ${node.speaker}`).toBeTruthy();
+        if (node.expression !== null) expect(who!.expressions, `${id}: ${node.speaker} ${node.expression}`).toContain(node.expression);
+        (used[node.speaker] ??= new Set()).add(node.expression ?? 'neutral');
       }
     }
-    expect([...used].sort()).toEqual(['alarmed', 'fascinated', 'grave', 'neutral']);
+    for (const speaker of ['Dr. Lian Quill', 'Tuesday', 'Ink-in-a-Cup', 'Prism-Under-Rain']) expect([...used[speaker]!].sort(), speaker).toEqual([...content.portraits.get(speaker)!.expressions].sort());
+    // Ink-in-a-Cup's first line is her polite green.
+    expect(content.dialogues.get('dialogue.ink-in-a-cup.nursery')!.nodes['meet']!.expression).toBe('polite');
+  });
+});
+
+describe('chapter 6 toasts', () => {
+  it('say what a scan taught, what a surge did, and how a creature ended, never calling it a pirate', () => {
+    const s = chapterFiveDone();
+    const scanned = chapter6Toast(content, { ...s, flags: { ...s.flags, 'codex.shardling': true } }, { type: 'OrganismScanned', enemy: 'enemy.instance.9', def: SHARD, entry: 'codex.shardling', first: true })!;
+    expect(scanned.text).toBe(`Farwatch catalogue: Shardling (1/5). ${content.fauna.catalogue.get('codex.shardling')!.heat} ${content.fauna.catalogue.get('codex.shardling')!.defences}`);
+    expect(chapter6Toast(content, s, { type: 'OrganismScanned', enemy: 'enemy.instance.9', def: SHARD, entry: 'codex.shardling', first: false })!.text).toBe('Read: Shardling, already in the Farwatch catalogue.');
+    expect(chapter6Toast(content, s, { type: 'Rescued', landmark: PROBE, station: lab.id, item: R('farwatch-probe') })!.text).toBe('Stranded probe FW-7 handed over at Farwatch Lab.');
+    expect(chapter6Toast(content, s, { type: 'GlyphRevealed', vault: SILENT, console: 'south-east', place: 1 })!.text).toBe('Glyph read: Ember, the south-east console, is 1st in the sequence.');
+    expect(chapter6Toast(content, s, { type: 'VaultSurge', vault: SILENT, console: 'north', surges: 1 })!.text).toMatch(/^Wrong console: the vault surges/);
+    expect(chapter6Toast(content, s, { type: 'LimbBroken', encounter: ENC, limb: 'fore-left', broken: 4, of: 4 })!.text).toBe('All 4 limbs broken: her core is open.');
+    expect(chapter6Toast(content, s, { type: 'MissionPinned', mission: null })).toBeNull();
+    expect(creatureEndToast(content, 'enemy.creature.glassmother', 'pacified')).toBe('The Glassmother quiets, and rests.');
+    expect(creatureEndToast(content, 'enemy.creature.glassmother', 'destroyed')).toBe('The Glassmother is down.');
+    expect(creatureEndToast(content, 'enemy.red-wake.breaker', 'destroyed')).toBeNull();
   });
 });
 

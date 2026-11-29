@@ -5,6 +5,7 @@ import { SaveService } from '../application/save-service.ts';
 import { courseWaypoint, selectSectorMap, type Course } from '../application/navigation.ts';
 import { factionName, pickEntity, selectHud, selectTarget, withControlSide } from '../application/selectors.ts';
 import { setPieceToast } from '../application/set-piece-toasts.ts';
+import { chapter6Toast, creatureEndToast } from '../application/chapter6-views.ts';
 import { translate } from '../domain/language.ts';
 import { drawSector } from '../ui/map-draw.ts';
 import { bundledContent } from '../content/bundled.ts';
@@ -394,6 +395,8 @@ async function boot(): Promise<void> {
   const hailedPatrols = new Set<string>();
   // Wing ships (escorts, set-piece raiders, interceptors): their own coming and going is told by the set piece's toasts.
   const wingShips = new Set<string>();
+  // What each spawned enemy was, so a creature's or a construct's end is not told as a pirate's (presentation only).
+  const spawnedDefs = new Map<string, string>();
   game.subscribe((events) => {
     // A panel opening or closing drops the touch in progress; a fleet trip only refreshes what the Hangar shows.
     const panelChange = panelEffect(events);
@@ -419,10 +422,21 @@ async function boot(): Promise<void> {
       if (e.type === 'TutorialAdvanced' && e.step === content.tutorialSteps.length - 1 && !game.state.tutorial.skipped && !events.some((x) => x.type === 'MissionCompleted')) hud.showToast(withControlSide(content.tutorialSteps[e.step]!.text, mirrored));
       const piece = setPieceToast(content, game.state, e);
       if (piece) hud.showToast(piece.text, piece.ms);
+      const nacre = chapter6Toast(content, game.state, e);
+      if (nacre) hud.showToast(nacre.text, nacre.ms);
+      if (e.type === 'EnemySpawned') spawnedDefs.set(e.enemy, e.def);
+      const wild = e.type === 'EnemyDestroyed' || e.type === 'EnemyLeft' ? content.enemies.get(spawnedDefs.get(e.enemy) ?? '') : undefined;
       if (e.type === 'EnemySpawned' && game.state.encounter.wing.some((w) => w.id === e.enemy)) wingShips.add(e.enemy);
       if ((e.type === 'EnemySpawned' || e.type === 'EnemyDestroyed' || e.type === 'EnemyLeft') && wingShips.has(e.enemy)) {
         if (e.type !== 'EnemySpawned') wingShips.delete(e.enemy);
-        if (e.type === 'EnemyDestroyed') hud.showToast('Raider down.', 1600);
+        if (e.type === 'EnemyDestroyed') hud.showToast(wild && (wild.creature || wild.construct) ? `${wild.name} down.` : 'Raider down.', 1600);
+        continue;
+      }
+      // A scripted creature's end (the Glassmother felled or calmed, the Comet Maw lured off) in its own words.
+      if ((e.type === 'EnemyDestroyed' || e.type === 'EnemyLeft') && wild?.creature) {
+        const how = events.find((x) => x.type === 'EncounterResolved');
+        const text = creatureEndToast(content, wild.id, how?.type === 'EncounterResolved' ? how.outcome : e.type === 'EnemyDestroyed' ? 'destroyed' : 'stood-down');
+        if (text) hud.showToast(text, 4000);
         continue;
       }
       if (e.type === 'EnemySpawned') {
