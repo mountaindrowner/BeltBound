@@ -71,7 +71,7 @@ export function hasSprite(id: string): boolean {
 }
 
 /**
- * Draw a sprite from the atlas into a canvas `box` CSS pixels square, at the largest whole scale that fits (never
+ * Draw a sprite from the atlas into a canvas `box` CSS pixels square, at the largest whole scale that fits, at most 4x (never
  * smoothed; a sprite larger than the box is drawn at 1x and cropped round its middle). Returns false when there is no
  * such sprite.
  */
@@ -86,7 +86,8 @@ export function drawSprite(canvas: HTMLCanvasElement, id: string, box: number): 
   if (!ctx || !atlas || !f) return false;
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const k = Math.max(1, Math.floor((box - 16) / Math.max(f.w, f.h)));
+  // Whole pixels only, and no larger than 4x (a small beacon blown up to a dozen times its size reads as noise).
+  const k = Math.max(1, Math.min(4, Math.floor((box - 16) / Math.max(f.w, f.h))));
   const draw = (): void => {
     const w = f.w * k * dpr;
     const h = f.h * k * dpr;

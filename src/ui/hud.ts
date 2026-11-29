@@ -25,8 +25,8 @@ const CREDIT_MS = 1800;
 const ARRIVE_MS = 4000;
 /** The message log keeps this many of the latest toasts (in full) for the pause menu. */
 const LOG_SIZE = 60;
-/** Where the boss bar and its banners sit when moved down: above the action buttons (and the toast row). */
-const BOSS_LOW_GAP = 102;
+/** Where the boss bar and its banners sit when moved down: on the bottom edge, between the thumbs (flight-hud.css). */
+const BOSS_LOW_GAP = 12;
 
 export type ActionSlotId = ActionSlot['slot'];
 
@@ -472,9 +472,15 @@ export class Hud {
     }
     const pad = 8;
     const screen: Rect = { left: pad, top: pad, right: window.innerWidth - pad, bottom: window.innerHeight - pad };
-    const candidates = chipCandidates(at, this.chipSize.w, this.chipSize.h, screen);
+    // A target off the screen: the chip waits at the edge on its side (its edge marker shows the way), or, when the
+    // HUD's corner boxes fill that edge, a little way in from it towards the middle.
+    const inset = 36;
+    const off = at.x < screen.left + inset || at.x > screen.right - inset || at.y < screen.top + inset || at.y > screen.bottom - inset;
+    const edge = off ? { x: Math.max(screen.left + inset, Math.min(screen.right - inset, at.x)), y: Math.max(screen.top + inset, Math.min(screen.bottom - inset, at.y)), r: 0 } : at;
+    const inward = { x: edge.x + (window.innerWidth / 2 - edge.x) * 0.4, y: edge.y + (window.innerHeight / 2 - edge.y) * 0.4, r: 0 };
+    const candidates = [...chipCandidates(edge, this.chipSize.w, this.chipSize.h, screen), ...(off ? chipCandidates(inward, this.chipSize.w, this.chipSize.h, screen) : [])];
     // Mirrored, the action buttons are on the left: the chip prefers the left of its target, away from the thumb.
-    const order = this.mirrored ? [1, 0, 2, 3] : [0, 1, 2, 3];
+    const order = candidates.map((_, i) => (this.mirrored && i % 4 < 2 ? i ^ 1 : i));
     const ordered = order.map((i) => candidates[i]!);
     const pick = placeChip(ordered, at, this.chipAvoid.boxes, order.indexOf(this.chipPlace));
     const place = order[pick.index]!;

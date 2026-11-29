@@ -427,11 +427,27 @@
   }
 }
 
-/* A boss under the top of the screen: the boss bar and its banners move to the bottom (M5-HUD-01). */
+/* A boss under the top of the screen: the boss bar and its banners move to the bottom edge, between the thumbs and
+   below the ship (M5-HUD-01); the bar narrows to keep clear of the action buttons, and a toast takes the top instead. */
 #hud.boss-low #center-top {
   top: auto;
-  bottom: calc(var(--pad-b) + 92px);
-  flex-direction: column-reverse;
+  bottom: calc(var(--pad-b) + 2px);
+  flex-direction: column;
+}
+
+#hud.boss-low #boss-bar {
+  width: min(280px, 34vw);
+}
+
+#hud.boss-low #target-warning,
+#hud.boss-low #ship-alert {
+  max-width: min(300px, 36vw);
+  font-size: 0.9em;
+}
+
+#hud.boss-low #toast {
+  top: var(--pad-t);
+  bottom: auto;
 }
 
 /* Moved down, the arrival name would sit in the middle of the fight: it waits for the next arrival. */
@@ -441,7 +457,8 @@
 
 /* While the info panel is open (the game paused), the top centre steps back so PAUSED reads alone. */
 body.info-open #center-top,
-body.info-open #toast {
+body.info-open #toast,
+body.info-open #coach-layer {
   visibility: hidden;
 }
 
