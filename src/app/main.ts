@@ -330,7 +330,13 @@ async function boot(): Promise<void> {
     infoPaused = false;
     input.cancelAll();
   };
-  const info = new TargetInfo(portraits, () => closeInfo());
+  const info = new TargetInfo(portraits, () => closeInfo(), (tab, id) => {
+    // The info panel's "Codex entry" link (M5-UI-02): the ship menu's Codex on that entry; still paused.
+    closeInfo();
+    menuPaused = true;
+    input.cancelAll();
+    panels.openCodex(tab, id);
+  });
 
   // Settings shared by the pause menu and the title screen.
   const panelsSettings: TitleSettings = {

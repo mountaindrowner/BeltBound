@@ -18,11 +18,17 @@ export class TargetInfo {
   private readonly kind = el('info-kind');
   private readonly lines = el('info-lines');
   private readonly portraits: PortraitBook;
+  private readonly codexLink = el('btn-info-codex');
+  private codex: TargetInfoView['codex'] = null;
   private shown: string | null = null;
 
-  constructor(portraits: PortraitBook, onClose: () => void) {
+  constructor(portraits: PortraitBook, onClose: () => void, onCodex: (tab: 'creatures' | 'peoples', id: string) => void = () => undefined) {
     this.portraits = portraits;
     el('btn-info-close').addEventListener('click', () => onClose());
+    // "Codex entry" (M5-UI-02): the full record in the ship menu's Codex.
+    this.codexLink.addEventListener('click', () => {
+      if (this.codex) onCodex(this.codex.tab, this.codex.id);
+    });
     // A tap outside the sheet closes it (and resumes).
     this.root.addEventListener('click', (e) => {
       if (e.target === this.root) onClose();
@@ -52,6 +58,8 @@ export class TargetInfo {
     setIcon(this.kindIcon, view.kindIcon);
     this.kind.textContent = view.kindLabel;
     this.lines.replaceChildren(...view.lines.map((l) => h('li', {}, icon(l.icon), h('span', {}, l.text))));
+    this.codex = view.codex;
+    this.codexLink.hidden = view.codex === null;
     const picture = `${view.sprite ?? ''}|${speaker ?? ''}`;
     if (picture === this.shown) return;
     this.shown = picture;
