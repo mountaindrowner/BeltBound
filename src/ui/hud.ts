@@ -1,84 +1,150 @@
-import { withControlSide, type HudView, type TargetView } from '../application/selectors.ts';
+import { actionBar, alertIcon, chipHint, distanceText, heatIcon, KIND_ICON, STATUS_ICON, STATUS_WORDS, toastIcon, toastShort, vitalsView, withControlSide, type ActionSlot, type BossBarView, type HudIcon, type HudView, type ObjectiveChip, type TargetView } from '../application/selectors.ts';
 import type { StickView } from '../platform/input/touch-controls.ts';
 import type { Rect } from '../render/edge-markers.ts';
 import { el } from './dom.ts';
-import { cardCandidates, placeTargetCard, type Circle } from './hud-layout.ts';
+import { chipCandidates, placeChip, placeTargetCard, type Circle } from './hud-layout.ts';
+import { icon, setIcon } from './icons.ts';
+import './flight-hud.css';
+
+/**
+ * The flight HUD (M5-HUD-01, the owner's icon-first redesign): vitals as bars, one objective chip, a small minimap
+ * and one pause button, one context button with secondary icon buttons, a chip beside the selected target with an
+ * info button, a boss bar with a short warning banner, credits only when they change, one toast at a time. It shows
+ * the views it is given (src/application/hud-views.ts) and holds no game state; every button calls back into main.ts,
+ * which dispatches the command.
+ */
 
 /** The HUD boxes edge markers must not sit under (M4-12). */
-const BOX_IDS = ['status', 'objective', 'top-buttons', 'minimap', 'course', 'target-card', 'action-cluster', 'sector-name', 'coach'] as const;
+const BOX_IDS = ['status', 'objective', 'expedition', 'boss-bar', 'banners', 'top-buttons', 'minimap', 'course', 'target-card', 'action-cluster', 'sector-name', 'coach'] as const;
+/** The boxes the target chip keeps off. */
+const CHIP_AVOID = ['status', 'objective', 'expedition', 'boss-bar', 'banners', 'top-buttons', 'minimap', 'course', 'action-cluster', 'toast'] as const;
 /** HUD geometry is re-measured this often (frames), and at once after a layout change. */
 const MEASURE_EVERY = 10;
+/** How long a credits change shows ("+1,070 Cr"), and the sector name after arriving. */
+const CREDIT_MS = 1800;
+const ARRIVE_MS = 4000;
+/** The message log keeps this many of the latest toasts (in full) for the pause menu. */
+const LOG_SIZE = 60;
+/** Where the boss bar and its banners sit when moved down: on the bottom edge, between the thumbs (flight-hud.css). */
+const BOSS_LOW_GAP = 12;
+
+export type ActionSlotId = ActionSlot['slot'];
 
 export interface HudCallbacks {
-  readonly onAction: () => void;
-  readonly onSecondary: () => void;
-  readonly onTertiary: () => void;
+  readonly onAction: (slot: ActionSlotId) => void;
   readonly onMenu: () => void;
   readonly onScan: () => void;
   readonly onPhase: () => void;
   readonly onComms: () => void;
   readonly onNextHull: () => void;
+  /** The objective chip: the journal, with the whole objective. */
+  readonly onObjective: () => void;
+  /** The info button on the target chip or the boss bar. */
+  readonly onInfo: () => void;
 }
 
-/** Flight HUD. Shows views it is given; holds no game state. */
+export interface HudMessage {
+  readonly text: string;
+  /** Wall-clock milliseconds when it was shown (presentation only). */
+  readonly at: number;
+}
+
+const rectOf = (node: Element | null): Rect | null => {
+  if (!node || (node instanceof HTMLElement && node.hidden) || node.closest('[hidden]')) return null;
+  const b = node.getBoundingClientRect();
+  return b.width > 0 && b.height > 0 ? { left: b.left, top: b.top, right: b.right, bottom: b.bottom } : null;
+};
+
+const setText = (node: HTMLElement, text: string): void => {
+  if (node.textContent !== text) node.textContent = text;
+};
+
+/** Pause button, minimap and the rest: everything shown, measured and placed here. */
 export class Hud {
   private readonly stage = el('stage');
+  private readonly hud = el('hud');
   private readonly stickBase = el('stick-base');
   private readonly stickKnob = el('stick-knob');
   private readonly brake = el('btn-brake');
-  private readonly credits = el('credits');
-  private readonly cargo = el('cargo');
+  private readonly hullFill = el('hull-fill');
+  private readonly shieldFill = el('shield-fill');
+  private readonly hullText = el('hull-text');
   private readonly hullbar = el('hullbar');
   private readonly heatbar = el('heatbar');
+  private readonly heatIcon = el('heat-icon');
   private readonly heatFill = el('heat-fill');
   private readonly heatLabel = el('heat-label');
+  private readonly cargo = el('cargo');
+  private readonly holdFill = el('hold-fill');
+  private readonly holdCount = el('hold-count');
+  private readonly cargoText = el('cargo-text');
+  private readonly creditPop = el('credit-pop');
+  private readonly objective = el<HTMLButtonElement>('objective');
+  private readonly objectiveIcon = el('objective-icon');
+  private readonly objectiveText = el('objective-text');
+  private readonly objectiveCount = el('objective-count');
+  private readonly objectiveWay = el('objective-way');
+  private readonly expedition = el('expedition');
+  private readonly bossBar = el('boss-bar');
+  private readonly bossIcon = el('boss-icon');
+  private readonly bossName = el('boss-name');
+  private readonly bossRing = el('boss-ring');
+  private readonly bossPips = el('boss-pips');
+  private readonly bossFill = el('boss-fill');
+  private readonly bossInfo = el('boss-info');
+  private readonly banners = el('banners');
+  private readonly warning = el('target-warning');
+  private readonly warningText = el('warning-text');
   private readonly shipAlert = el('ship-alert');
-  private readonly phase = el<HTMLButtonElement>('btn-phase');
-  private readonly targetDefence = el('target-defence');
-  private readonly objective = el('objective');
-  private readonly targetCard = el('target-card');
-  private readonly targetName = el('target-name');
-  private readonly targetDetail = el('target-detail');
-  private readonly targetRange = el('target-range');
-  private readonly action = el<HTMLButtonElement>('btn-action');
-  private readonly secondary = el<HTMLButtonElement>('btn-action2');
-  private readonly tertiary = el<HTMLButtonElement>('btn-action3');
-  private readonly cluster = el('action-cluster');
-  private readonly targetWarning = el('target-warning');
-  private readonly scan = el<HTMLButtonElement>('btn-scan');
+  private readonly alertIconEl = el('alert-icon');
+  private readonly alertText = el('alert-text');
+  private readonly sectorName = el('sector-name');
   private readonly comms = el<HTMLButtonElement>('btn-comms');
+  private readonly commsCount = el('comms-count');
+  private readonly card = el('target-card');
+  private readonly cardIcon = el('target-icon');
+  private readonly cardName = el('target-name');
+  private readonly cardBar = el('target-bar');
+  private readonly cardFill = el('target-fill');
+  private readonly cardStatus = el('target-status');
+  private readonly cardRange = el('target-range');
+  private readonly targetDetail = el('target-detail');
+  private readonly targetDefence = el('target-defence');
+  private readonly cluster = el('action-cluster');
+  private readonly scan = el<HTMLButtonElement>('btn-scan');
+  private readonly scanWait = this.scan.querySelector<HTMLElement>('.wait')!;
+  private readonly phase = el<HTMLButtonElement>('btn-phase');
+  private readonly acts: Readonly<Record<ActionSlotId, HTMLButtonElement>> = { main: el('btn-action'), second: el('btn-action2'), third: el('btn-action3') };
   private readonly toast = el('toast');
-  private readonly hud = el('hud');
+  private readonly toastIconEl = el('toast-icon');
+  private readonly toastText = el('toast-text');
   private toastTimer = 0;
+  private creditTimer = 0;
+  private arriveTimer = 0;
+  private readonly log: HudMessage[] = [];
   private cache = '';
   private lastCredits: number | null = null;
-  private lastCargo: number | null = null;
   private mirrored = false;
   private frame = 0;
   private boxCache: Rect[] = [];
   private boxesAt = -MEASURE_EVERY;
-  /** Target card: which candidate place it is in (0 = home), whether it is shrunk, and its home geometry. */
-  private cardPlace = 0;
-  private cardCompact = false;
-  private cardHome: { bottom: number; w: number; h: number } | null = null;
-  private lastTarget: string | undefined = undefined;
-  private cardFrame: { at: number; left: number; right: number; rightTop: number; leftTop: number } | null = null;
-
-  private pulse(node: HTMLElement, dir: 'up' | 'down'): void {
-    node.classList.remove('pulse-up', 'pulse-down');
-    // Restart the animation on the next frame.
-    void node.offsetWidth;
-    node.classList.add(dir === 'up' ? 'pulse-up' : 'pulse-down');
-  }
+  /** The target chip: its place (candidate index), its size, and the HUD boxes it keeps off (re-measured every few frames). */
+  private chipPlace = 0;
+  private chipSize: { w: number; h: number } | null = null;
+  private chipAvoid: { at: number; boxes: Rect[] } | null = null;
+  /** The boss bar and its banners: at the top (home) or at the bottom when the boss is under them. */
+  private bossLow = false;
+  private bossAt = -MEASURE_EVERY;
 
   constructor(callbacks: HudCallbacks, reviewMode: boolean) {
-    this.action.addEventListener('click', () => callbacks.onAction());
-    this.secondary.addEventListener('click', () => callbacks.onSecondary());
-    this.tertiary.addEventListener('click', () => callbacks.onTertiary());
+    for (const [slot, button] of Object.entries(this.acts) as [ActionSlotId, HTMLButtonElement][]) button.addEventListener('click', () => callbacks.onAction(slot));
     el('btn-pause').addEventListener('click', () => callbacks.onMenu());
     this.scan.addEventListener('click', () => callbacks.onScan());
     this.phase.addEventListener('click', () => callbacks.onPhase());
     this.comms.addEventListener('click', () => callbacks.onComms());
+    this.objective.addEventListener('click', () => callbacks.onObjective());
+    el('btn-info').addEventListener('click', () => callbacks.onInfo());
+    el('boss-info').addEventListener('click', () => callbacks.onInfo());
     const hull = el('btn-hull');
     hull.hidden = !reviewMode;
     hull.addEventListener('click', () => callbacks.onNextHull());
@@ -94,9 +160,9 @@ export class Hud {
   /** Text size, mirroring or the window changed: measure the HUD again on the next frame. */
   relayout(): void {
     this.boxesAt = -MEASURE_EVERY;
-    this.cardHome = null;
-    this.cardFrame = null;
-    this.setCardPlace(0, false);
+    this.bossAt = -MEASURE_EVERY;
+    this.chipSize = null;
+    this.chipAvoid = null;
   }
 
   /** The visible HUD boxes in CSS pixels (cached; measured every few frames). */
@@ -106,75 +172,77 @@ export class Hud {
       this.boxCache = [];
       if (!this.hud.hidden)
         for (const id of BOX_IDS) {
-          const node = document.getElementById(id);
-          if (!node || node.hidden || node.closest('[hidden]')) continue;
-          const b = node.getBoundingClientRect();
-          if (b.width > 0 && b.height > 0) this.boxCache.push({ left: b.left, top: b.top, right: b.right, bottom: b.bottom });
+          const r = rectOf(document.getElementById(id));
+          if (r) this.boxCache.push(r);
         }
     }
     return this.boxCache;
-  }
-
-  private setCardPlace(index: number, compact: boolean, at?: Rect): void {
-    this.cardPlace = index;
-    this.cardCompact = compact;
-    const st = this.targetCard.style;
-    if (index === 0 || !at) {
-      st.left = st.top = st.right = st.bottom = '';
-    } else {
-      st.left = `${Math.round(at.left)}px`;
-      st.top = `${Math.round(at.top)}px`;
-      st.right = 'auto';
-      st.bottom = 'auto';
-    }
-    this.targetCard.classList.toggle('compact', compact);
-    this.targetCard.dataset['place'] = compact ? 'compact' : String(index);
-    this.boxesAt = -MEASURE_EVERY;
-  }
-
-  /** Keep the target card off the thing it describes (M4-12): another place when the target is under it, else shrink. */
-  private placeCard(target: Circle | null): void {
-    if (this.targetCard.hidden || target === null) {
-      if (this.cardPlace !== 0 || this.cardCompact) this.setCardPlace(0, false);
-      return;
-    }
-    if (this.cardHome === null || (this.cardPlace === 0 && !this.cardCompact && this.frame % MEASURE_EVERY === 0)) {
-      if (this.cardPlace !== 0 || this.cardCompact) this.setCardPlace(0, false);
-      const b = this.targetCard.getBoundingClientRect();
-      this.cardHome = { bottom: b.bottom, w: b.width, h: b.height };
-    }
-    const home = this.cardHome;
-    if (this.cardFrame === null || this.frame - this.cardFrame.at >= MEASURE_EVERY) {
-      const rect = (id: string): DOMRect | null => {
-        const n = document.getElementById(id);
-        if (!n || n.hidden) return null;
-        const b = n.getBoundingClientRect();
-        return b.width > 0 && b.height > 0 ? b : null;
-      };
-      const below = (...ids: string[]): number => Math.max(0, ...ids.map((id) => rect(id)?.bottom ?? 0)) + 8;
-      this.cardFrame = { at: this.frame, left: rect('status')?.left ?? 12, right: rect('top-buttons')?.right ?? window.innerWidth - 12, rightTop: below('top-buttons', 'minimap', 'course'), leftTop: below('status', 'objective') };
-    }
-    const f = this.cardFrame;
-    const candidates = cardCandidates(home.w, home.h, { left: f.left, right: f.right }, home.bottom, this.mirrored ? { home: f.leftTop, other: f.rightTop } : { home: f.rightTop, other: f.leftTop }, this.mirrored);
-    const pick = placeTargetCard(candidates, target, this.cardCompact ? -1 : this.cardPlace);
-    if (pick.index !== this.cardPlace || pick.compact !== this.cardCompact) this.setCardPlace(pick.index, pick.compact, candidates[pick.index]);
   }
 
   setFlightVisible(visible: boolean): void {
     this.hud.hidden = !visible;
   }
 
-  showToast(text: string, ms = 2200): void {
-    this.toast.textContent = text;
+  /** The latest messages, newest first, in full (the pause menu's message log). */
+  messages(): readonly HudMessage[] {
+    return [...this.log].reverse();
+  }
+
+  /** Into the message log only (news the HUD shows another way, like the sector name on arrival). */
+  note(text: string): void {
+    this.log.push({ text, at: Date.now() });
+    if (this.log.length > LOG_SIZE) this.log.shift();
+  }
+
+  /**
+   * One toast at a time, in one place: an icon and a few words; the whole message goes to the message log. `short`
+   * and `iconName` are the caller's own words and icon; without them the first clause and a matching icon are used.
+   */
+  showToast(text: string, ms = 2200, short?: string, iconName?: HudIcon): void {
+    this.note(text);
+    const words = short ?? toastShort(text);
+    setText(this.toastText, words);
+    setIcon(this.toastIconEl, iconName ?? toastIcon(text));
+    this.toast.dataset['full'] = text;
+    this.toast.setAttribute('aria-label', text);
+    this.toast.title = text;
     this.toast.hidden = false;
     window.clearTimeout(this.toastTimer);
     this.toastTimer = window.setTimeout(() => {
       this.toast.hidden = true;
-    }, ms);
+    }, Math.max(1600, Math.min(ms, 4000)));
+  }
+
+  /** The sector's name, shown on arrival and fading after a few seconds. */
+  arrive(name: string, system: string | null = null): void {
+    this.sectorName.replaceChildren(document.createTextNode(name.toUpperCase()), ...(system ? [Object.assign(document.createElement('small'), { textContent: system.toUpperCase() })] : []));
+    this.sectorName.classList.remove('fade');
+    this.sectorName.hidden = false;
+    void this.sectorName.offsetWidth;
+    this.sectorName.classList.add('fade');
+    window.clearTimeout(this.arriveTimer);
+    this.arriveTimer = window.setTimeout(() => {
+      this.sectorName.hidden = true;
+    }, ARRIVE_MS);
+    this.boxesAt = -MEASURE_EVERY;
+  }
+
+  private creditsChanged(delta: number): void {
+    const sign = delta > 0 ? '+' : '−';
+    setText(this.creditPop, `${sign}${Math.abs(delta).toLocaleString('en-US')} Cr`);
+    this.creditPop.classList.toggle('down', delta < 0);
+    this.creditPop.classList.remove('show');
+    this.creditPop.hidden = false;
+    void this.creditPop.offsetWidth;
+    this.creditPop.classList.add('show');
+    window.clearTimeout(this.creditTimer);
+    this.creditTimer = window.setTimeout(() => {
+      this.creditPop.hidden = true;
+    }, CREDIT_MS);
   }
 
   /** Called once per rendered frame; touches the DOM only when something changed. */
-  update(view: HudView, target: TargetView | null, stick: StickView, braking: boolean, targetOnScreen: Circle | null = null): void {
+  update(view: HudView, chip: ObjectiveChip | null, target: TargetView | null, boss: BossBarView | null, stick: StickView, braking: boolean, targetOnScreen: Circle | null = null, bossOnScreen: Circle | null = null): void {
     this.frame++;
     this.stickBase.hidden = !stick.active;
     if (stick.active) {
@@ -183,114 +251,244 @@ export class Hud {
       this.stickKnob.style.transform = `translate(${stick.knobX - stick.originX}px, ${stick.knobY - stick.originY}px)`;
     }
     this.brake.classList.toggle('active', braking);
-
-    const action = target?.action;
-    const key = JSON.stringify([view.shipName, view.credits, view.hull, view.shield, view.cargoUsed, view.cargoCapacity, view.objective, target?.id, target?.detail, target?.defence, target?.distance, action, target?.secondary, target?.tertiary, target?.boss, view.scan, view.comms, view.heat, view.alert, view.phase, view.expedition]);
-    if (key === this.cache) {
-      this.placeCard(targetOnScreen);
-      return;
+    const bossTargeted = boss !== null && boss.targeted;
+    const key = JSON.stringify([view, chip, target, boss, this.mirrored]);
+    if (key !== this.cache) {
+      this.cache = key;
+      this.render(view, chip, target, boss);
     }
-    const newTarget = target?.id !== this.lastTarget;
-    this.lastTarget = target?.id;
-    this.cache = key;
+    this.placeBoss(boss, bossOnScreen);
+    this.placeChip(bossTargeted ? null : target, targetOnScreen);
+  }
 
-    // Comms: a lit button while transmissions wait (the incoming chirp is the sound; the button is the visible cue).
+  private render(view: HudView, chip: ObjectiveChip | null, target: TargetView | null, boss: BossBarView | null): void {
+    // ---- Vitals: hull and shield bars, heat while there is any, the hold (its count only once it is 80% full).
+    const v = vitalsView(view);
+    this.hullFill.style.width = `${Math.round(v.hullShare * 100)}%`;
+    this.shieldFill.style.width = `${Math.round(v.shieldShare * 100)}%`;
+    this.hullbar.classList.toggle('low', v.hullLow);
+    setText(this.hullText, `${view.shipName}: hull ${view.hull}/${view.hullMax}${v.hullLow ? ' LOW' : ''} · shield ${view.shield}/${view.shieldMax}`);
+    this.heatbar.hidden = view.heat.percent <= 0 && view.heat.level === 'cool';
+    this.heatbar.dataset['level'] = view.heat.level;
+    this.heatFill.style.width = `${view.heat.percent}%`;
+    setIcon(this.heatIcon, heatIcon(view.heat.level));
+    setText(this.heatLabel, view.heat.label);
+    this.holdFill.style.width = `${Math.round(v.holdShare * 100)}%`;
+    setText(this.holdCount, v.holdCount ?? '');
+    this.cargo.classList.toggle('full', v.holdFull);
+    this.cargo.classList.toggle('nearly', v.holdCount !== null);
+    setText(this.cargoText, `Cargo ${view.cargoUsed}/${view.cargoCapacity}${v.holdFull ? ' FULL' : ''}`);
+    document.body.dataset['hull'] = String(view.hull);
+    document.body.dataset['cargo'] = String(view.cargoUsed);
+    document.body.dataset['credits'] = String(view.credits);
+    // ---- Credits: only when they change.
+    if (this.lastCredits !== null && view.credits !== this.lastCredits) this.creditsChanged(view.credits - this.lastCredits);
+    this.lastCredits = view.credits;
+
+    // ---- Objective chip (the boss bar takes its place in a boss fight).
+    const full = chip ? withControlSide(chip.full, this.mirrored) : '';
+    this.objective.hidden = chip === null || boss !== null;
+    this.objective.dataset['text'] = full;
+    if (chip) {
+      setIcon(this.objectiveIcon, chip.icon);
+      setText(this.objectiveText, chip.text);
+      setText(this.objectiveCount, chip.count ?? '');
+      setText(this.objectiveWay, chip.way ? `${chip.way.arrow} ${distanceText(chip.way.distance)}` : '');
+      this.objective.setAttribute('aria-label', `Objective: ${full}${chip.way ? `, ${chip.way.distance} away` : ''}. Opens the journal.`);
+      this.objective.title = full;
+    }
+    this.expedition.hidden = view.expedition === null || boss !== null;
+    setText(this.expedition, view.expedition ?? '');
+    this.expedition.title = view.expedition ?? '';
+
+    // ---- Comms: a lit icon while transmissions wait (the chirp is the sound; the button is the visible cue).
     this.comms.hidden = view.comms === null;
     if (view.comms) {
-      this.comms.textContent = view.comms.count > 1 ? `Comms ${view.comms.count}` : 'Comms';
+      setText(this.commsCount, view.comms.count > 1 ? String(view.comms.count) : '');
       this.comms.setAttribute('aria-label', `Incoming transmission from ${view.comms.from}${view.comms.count > 1 ? `, ${view.comms.count} waiting` : ''}`);
       this.comms.title = view.comms.from;
     }
-    // Heat: a stepped bar, its level as data for colour, and the words (never colour alone).
-    this.heatbar.dataset['level'] = view.heat.level;
-    this.heatFill.style.width = `${view.heat.percent}%`;
-    this.heatLabel.textContent = view.heat.label;
-    this.shipAlert.textContent = view.alert ? `· ${view.alert}` : '';
-    this.heatbar.setAttribute('aria-label', view.alert ? `${view.heat.label}. ${view.alert}` : view.heat.label);
+
+    // ---- Boss bar, and its banner: the telegraph's few words (flashing) or its phase mechanic (steady).
+    this.bossBar.hidden = boss === null;
+    if (boss) {
+      setIcon(this.bossIcon, 'attack');
+      setText(this.bossName, boss.name);
+      this.bossBar.dataset['label'] = `${boss.name} · ${boss.title}`;
+      this.bossBar.setAttribute('aria-label', `${boss.name}, ${boss.title}: phase ${boss.phase} of ${boss.phases}, ${boss.phaseName}; hull ${boss.hull} of ${boss.hullMax}`);
+      this.bossFill.style.width = `${Math.round((boss.hull * 100) / Math.max(1, boss.hullMax))}%`;
+      this.bossRing.hidden = !boss.ringing;
+      this.bossInfo.hidden = !boss.targeted;
+      if (this.bossPips.childElementCount !== boss.phases || this.bossPips.dataset['on'] !== String(boss.phase)) {
+        this.bossPips.replaceChildren(...Array.from({ length: boss.phases }, (_, i) => Object.assign(document.createElement('i'), { className: i < boss.phase ? 'on' : '' })));
+        this.bossPips.dataset['on'] = String(boss.phase);
+      }
+    }
+    const banner = boss?.banner ?? boss?.noteShort ?? null;
+    const bannerFull = boss?.warning ?? boss?.note ?? null;
+    this.warning.hidden = banner === null;
+    this.warning.classList.toggle('blink', boss?.banner != null);
+    this.warning.classList.toggle('note', boss?.banner == null);
+    setText(this.warningText, banner ?? '');
+    this.warning.dataset['full'] = bannerFull ?? '';
+    this.warning.setAttribute('aria-label', bannerFull ?? '');
+    // Your own ship's alerts (a subsystem down, missiles, spores, a band): the same banner place, under the boss's.
+    this.shipAlert.hidden = view.alert === null;
+    if (view.alert) {
+      setText(this.alertText, view.alert);
+      setIcon(this.alertIconEl, alertIcon(view.alert));
+      this.shipAlert.setAttribute('aria-label', view.alert);
+    }
+
+    // ---- Scan pulse, phase screen.
+    const bar = actionBar(target);
+    const targetScan = [bar.primary, ...bar.extras].some((s) => s?.action.kind === 'deep-scan');
+    this.scan.hidden = targetScan;
+    this.scan.disabled = !view.scan.ready;
+    this.scan.dataset['label'] = view.scan.label;
+    setText(this.scanWait, view.scan.ready ? '' : view.scan.label.replace(/^\D+/, '').replace(/s$/, ''));
+    this.scan.setAttribute('aria-label', view.scan.ready ? 'Active scan pulse' : `Scanner recharging: ${view.scan.label}`);
     this.phase.hidden = view.phase === null;
     if (view.phase) {
-      this.phase.textContent = view.phase.label;
+      this.phase.dataset['label'] = view.phase.label;
       this.phase.disabled = !view.phase.enabled;
       this.phase.title = view.phase.reason;
-      this.phase.setAttribute('aria-label', view.phase.enabled ? `Phase screen: ${view.phase.reason}` : `Phase screen unavailable: ${view.phase.reason}`);
+      this.phase.setAttribute('aria-label', view.phase.enabled ? `Phase screen: ${view.phase.reason}` : `${view.phase.label}: ${view.phase.reason}`);
     }
-    this.scan.textContent = view.scan.label;
-    this.scan.disabled = !view.scan.ready;
-    this.scan.setAttribute('aria-label', view.scan.ready ? 'Active scan pulse' : `Scanner recharging: ${view.scan.label}`);
-    // Feedback when money or cargo changes: a short pulse, green up, red down (colour plus motion, and the number itself).
-    if (this.lastCredits !== null && view.credits !== this.lastCredits) this.pulse(this.credits, view.credits > this.lastCredits ? 'up' : 'down');
-    if (this.lastCargo !== null && view.cargoUsed > this.lastCargo) this.pulse(this.cargo, 'up');
-    this.lastCredits = view.credits;
-    this.lastCargo = view.cargoUsed;
-    this.credits.textContent = `${view.credits.toLocaleString('en-US')} Cr`;
-    this.cargo.textContent = `Cargo ${view.cargoUsed}/${view.cargoCapacity}${view.cargoUsed >= view.cargoCapacity ? ' FULL' : ''}`;
-    this.cargo.classList.toggle('full', view.cargoUsed >= view.cargoCapacity);
-    const low = view.hull * 100 < view.hullMax * 35;
-    this.hullbar.textContent = `${view.shipName}: hull ${view.hull}/${view.hullMax}${low ? ' LOW' : ''} · shield ${view.shield}/${view.shieldMax}`;
-    this.hullbar.classList.toggle('low', low);
-    document.body.dataset['hull'] = String(view.hull);
-    // A launched expedition's books ride under the objective as their own line (M4-15b).
-    if (view.expedition === null) this.objective.textContent = withControlSide(view.objective, this.mirrored);
-    else {
-      const line = document.createElement('span');
-      line.className = 'expedition-line';
-      line.textContent = view.expedition;
-      this.objective.replaceChildren(...(view.objective ? [document.createTextNode(withControlSide(view.objective, this.mirrored)), document.createElement('br')] : []), line);
-    }
-    document.body.dataset['cargo'] = String(view.cargoUsed);
-    document.body.dataset['credits'] = String(view.credits);
 
-    this.targetCard.hidden = target === null;
-    this.targetCard.classList.toggle('hostile', target?.hostile === true);
-    // A boss's telegraph is a line of its own (text and a blink, never colour alone or sound alone).
-    // Between telegraphs the same line keeps the phase mechanic in view (a shield wall's generator, escorts out), without the blink.
-    const telegraph = target?.boss?.warning ?? null;
-    const warning = telegraph ?? target?.boss?.note ?? null;
-    this.targetWarning.hidden = warning === null;
-    this.targetWarning.textContent = warning ?? '';
-    this.targetWarning.classList.toggle('blink', telegraph !== null);
+    // ---- Context button and the icon buttons beside it.
+    const shown = new Set<ActionSlotId>();
+    if (bar.primary) {
+      this.renderAct(bar.primary, true, 10);
+      shown.add(bar.primary.slot);
+    }
+    bar.extras.forEach((s, i) => {
+      this.renderAct(s, false, 6 - i);
+      shown.add(s.slot);
+    });
+    for (const [slot, button] of Object.entries(this.acts) as [ActionSlotId, HTMLButtonElement][]) if (!shown.has(slot)) button.hidden = true;
+    this.cluster.dataset['primary'] = bar.primary?.slot ?? '';
+
+    // ---- Target chip (not for a boss: the boss bar is its chip).
+    const bossTargeted = boss !== null && boss.targeted;
+    const was = this.card.dataset['target'] ?? '';
+    this.card.hidden = target === null || bossTargeted;
+    this.card.dataset['target'] = target?.id ?? '';
+    if (was !== (target?.id ?? '')) this.chipSize = null;
     if (target) {
-      this.targetName.textContent = target.boss ? `${target.name} · ${target.boss.title}` : target.name;
-      this.targetDetail.textContent = target.detail;
-      this.targetDefence.textContent = target.defence ?? '';
-      this.targetRange.textContent = action && action.kind !== 'none' ? (action.enabled ? action.reason : `${action.reason} · ${target.distance} away`) : '';
+      setIcon(this.cardIcon, KIND_ICON[target.kind]);
+      setText(this.cardName, target.name);
+      this.card.classList.toggle('hostile', target.hostile === true);
+      this.card.classList.toggle('ally', target.ally === true);
+      this.cardBar.hidden = target.bars === undefined;
+      if (target.bars) this.cardFill.style.width = `${Math.round((target.bars.hull * 100) / Math.max(1, target.bars.hullMax))}%`;
+      const statusKey = target.status.join(',');
+      if (this.cardStatus.dataset['key'] !== statusKey) {
+        this.cardStatus.dataset['key'] = statusKey;
+        this.cardStatus.replaceChildren(...target.status.map((s) => Object.assign(icon(STATUS_ICON[s]), { title: STATUS_WORDS[s] })));
+        this.chipSize = null;
+      }
+      this.cardStatus.hidden = target.status.length === 0;
+      const hint = chipHint(target, bar.primary);
+      setText(this.cardRange, hint ?? '');
+      this.cardRange.hidden = hint === null;
+      this.card.setAttribute('aria-label', `${target.name}: ${target.detail}${target.status.length > 0 ? `. ${target.status.map((s) => STATUS_WORDS[s]).join(', ')}` : ''}`);
+      // The facts the info panel and the QA script read (kept current while the panel is closed).
+      setText(this.targetDetail, target.detail);
+      setText(this.targetDefence, target.defence ?? '');
     }
-    if (!action || action.kind === 'none') {
-      this.action.hidden = true;
-    } else {
-      this.action.hidden = false;
-      this.action.textContent = action.label;
-      this.action.disabled = !action.enabled;
-      this.action.dataset['kind'] = action.kind;
-      this.action.setAttribute('aria-label', action.enabled ? action.label : `${action.label} unavailable: ${action.reason}`);
+    this.boxesAt = Math.min(this.boxesAt, this.frame - MEASURE_EVERY + 2);
+  }
+
+  private renderAct(slot: ActionSlot, big: boolean, order: number): void {
+    const b = this.acts[slot.slot];
+    const a = slot.action;
+    b.hidden = false;
+    b.className = big ? 'act ctx' : 'act iconbtn';
+    b.style.order = String(order);
+    b.dataset['kind'] = a.kind;
+    b.dataset['label'] = a.label;
+    b.disabled = !a.enabled;
+    b.title = a.reason;
+    b.setAttribute('aria-label', a.enabled ? `${a.label}: ${a.reason}` : `${a.label} unavailable: ${a.reason}`);
+    const key = `${big}|${slot.icon}|${slot.word}|${slot.fresh}|${a.progress === undefined ? '' : Math.round(a.progress * 100)}`;
+    if (b.dataset['key'] === key) return;
+    b.dataset['key'] = key;
+    const parts: Node[] = [];
+    if (a.progress !== undefined) {
+      const ring = document.createElement('span');
+      ring.className = 'ring';
+      ring.style.setProperty('--p', String(a.progress));
+      parts.push(ring);
     }
-    const second = target?.secondary;
-    this.secondary.hidden = !second || second.kind === 'none';
-    if (second && second.kind !== 'none') {
-      this.secondary.textContent = second.label;
-      this.secondary.disabled = !second.enabled;
-      this.secondary.dataset['kind'] = second.kind;
-      this.secondary.title = second.reason;
-      this.secondary.setAttribute('aria-label', second.enabled ? `${second.label}: ${second.reason}` : `${second.label} unavailable: ${second.reason}`);
-      // The reason line under the target shows whichever matters more: boarding once it is possible.
-      if (second.enabled) this.targetRange.textContent = second.reason;
+    parts.push(icon(slot.icon, 24));
+    // The big button says its word; a small one keeps its word too unless its icon is the obvious one (attack, scan).
+    if (big || !['attack', 'cease', 'deep-scan'].includes(a.kind)) parts.push(Object.assign(document.createElement('span'), { className: big ? 'word' : 'cap', textContent: slot.word }));
+    if (slot.fresh) parts.push(Object.assign(document.createElement('span'), { className: 'dot' }));
+    b.replaceChildren(...parts);
+  }
+
+  /** The boss bar and its banners go to the bottom while the boss is under them at the top (and back). */
+  private placeBoss(boss: BossBarView | null, at: Circle | null): void {
+    if (boss === null || at === null) {
+      if (this.bossLow) this.setBossLow(false);
+      this.hud.classList.remove('boss-over');
+      return;
     }
-    const third = target?.tertiary;
-    this.tertiary.hidden = !third || third.kind === 'none';
-    if (third && third.kind !== 'none') {
-      this.tertiary.textContent = third.label;
-      this.tertiary.disabled = !third.enabled;
-      this.tertiary.dataset['kind'] = third.kind;
-      this.tertiary.title = third.reason;
-      this.tertiary.setAttribute('aria-label', third.enabled ? `${third.label}: ${third.reason}` : `${third.label} unavailable: ${third.reason}`);
-      // Without a usable second choice, the third one's reason is the useful line (the price, or why not yet).
-      if (!second || second.kind === 'none' || !second.enabled) this.targetRange.textContent = third.reason;
+    if (this.frame === this.bossAt) return;
+    this.bossAt = this.frame;
+    const group = [rectOf(this.bossBar), rectOf(this.banners)].filter((r): r is Rect => r !== null);
+    if (group.length === 0) return;
+    // The group as it stands, and the same box at the other end of the screen (the CSS puts it there).
+    const now: Rect = { left: Math.min(...group.map((r) => r.left)), top: Math.min(...group.map((r) => r.top)), right: Math.max(...group.map((r) => r.right)), bottom: Math.max(...group.map((r) => r.bottom)) };
+    const h = now.bottom - now.top;
+    const topAt = 8;
+    const lowAt = window.innerHeight - BOSS_LOW_GAP - h;
+    const top: Rect = { ...now, top: topAt, bottom: topAt + h };
+    const low: Rect = { ...now, top: lowAt, bottom: lowAt + h };
+    const pick = placeTargetCard([top, low], at, this.bossLow ? 1 : 0);
+    if ((pick.index === 1) !== this.bossLow) this.setBossLow(pick.index === 1);
+    // Over the boss wherever it goes (a boss filling the screen): see-through, never in the way of a tap.
+    this.hud.classList.toggle('boss-over', pick.compact);
+  }
+
+  private setBossLow(low: boolean): void {
+    this.bossLow = low;
+    this.hud.classList.toggle('boss-low', low);
+    this.boxesAt = -MEASURE_EVERY;
+    this.chipAvoid = null;
+  }
+
+  /** The target chip sits beside its target, clear of it and of the other HUD boxes (src/ui/hud-layout.ts). */
+  private placeChip(target: TargetView | null, at: Circle | null): void {
+    if (target === null || at === null || this.card.hidden) return;
+    if (this.chipSize === null) {
+      const b = this.card.getBoundingClientRect();
+      if (b.width <= 0) return;
+      this.chipSize = { w: Math.ceil(b.width), h: Math.ceil(b.height) };
     }
-    // Toasts keep clear of however many action buttons are showing.
-    document.documentElement.style.setProperty('--actions-w', `${this.cluster.offsetWidth + 16}px`);
-    // A new target (or none) re-measures the card at home: its size follows its text.
-    if (newTarget) this.cardHome = null;
-    this.placeCard(targetOnScreen);
+    if (this.chipAvoid === null || this.frame - this.chipAvoid.at >= MEASURE_EVERY) {
+      this.chipAvoid = { at: this.frame, boxes: CHIP_AVOID.map((id) => rectOf(document.getElementById(id))).filter((r): r is Rect => r !== null) };
+    }
+    const pad = 8;
+    const screen: Rect = { left: pad, top: pad, right: window.innerWidth - pad, bottom: window.innerHeight - pad };
+    // A target off the screen: the chip waits at the edge on its side (its edge marker shows the way), or, when the
+    // HUD's corner boxes fill that edge, a little way in from it towards the middle.
+    const inset = 36;
+    const off = at.x < screen.left + inset || at.x > screen.right - inset || at.y < screen.top + inset || at.y > screen.bottom - inset;
+    const edge = off ? { x: Math.max(screen.left + inset, Math.min(screen.right - inset, at.x)), y: Math.max(screen.top + inset, Math.min(screen.bottom - inset, at.y)), r: 0 } : at;
+    const inward = { x: edge.x + (window.innerWidth / 2 - edge.x) * 0.4, y: edge.y + (window.innerHeight / 2 - edge.y) * 0.4, r: 0 };
+    const candidates = [...chipCandidates(edge, this.chipSize.w, this.chipSize.h, screen), ...(off ? chipCandidates(inward, this.chipSize.w, this.chipSize.h, screen) : [])];
+    // Mirrored, the action buttons are on the left: the chip prefers the left of its target, away from the thumb.
+    const order = candidates.map((_, i) => (this.mirrored && i % 4 < 2 ? i ^ 1 : i));
+    const ordered = order.map((i) => candidates[i]!);
+    const pick = placeChip(ordered, at, this.chipAvoid.boxes, order.indexOf(this.chipPlace));
+    const place = order[pick.index]!;
+    const r = candidates[place]!;
+    this.chipPlace = place;
+    this.card.style.left = `${r.left}px`;
+    this.card.style.top = `${r.top}px`;
+    this.card.dataset['place'] = pick.covered ? 'covered' : String(place);
   }
 
   showFatal(message: string): void {

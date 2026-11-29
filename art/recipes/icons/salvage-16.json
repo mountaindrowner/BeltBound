@@ -1,0 +1,48 @@
+{
+  "id": "icon.hud.salvage.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 16x16, salvage: a pale wrench across an ochre crate (a wreck to salvage) (M5-HUD-01 flight HUD).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "3": { "ramp": "steel", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "steel", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "steel", "tone": 4, "shade": "flat" },
+    "c": { "ramp": "industrial-ochre", "tone": 2, "shade": "flat" },
+    "d": { "ramp": "industrial-ochre", "tone": 3, "shade": "flat" },
+    "e": { "ramp": "industrial-ochre", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    "................",
+    "..........554...",
+    ".........54.43..",
+    ".........4..43..",
+    "........543.4...",
+    ".......543......",
+    "......543.......",
+    ".eeee543eeeee...",
+    ".edd543dddddc...",
+    ".ed543ddddddc...",
+    ".e543ccccccdc...",
+    ".edddddddddc....",
+    ".edddddddddc....",
+    ".ccccccccccc....",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

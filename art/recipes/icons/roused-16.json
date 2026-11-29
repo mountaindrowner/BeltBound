@@ -1,0 +1,44 @@
+{
+  "id": "icon.hud.roused.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 16x16, roused: two red angry eyes under slanted brows (roused, angry) (M5-HUD-01 flight HUD).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "4": { "ramp": "hazard-red", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "hazard-red", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    "................",
+    "................",
+    "..44........44..",
+    "...444....444...",
+    ".....44..44.....",
+    "................",
+    "...555....555...",
+    "...555....555...",
+    "...555....555...",
+    "................",
+    "................",
+    "....55555555....",
+    "...5........5...",
+    "................",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

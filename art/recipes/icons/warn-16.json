@@ -1,0 +1,45 @@
+{
+  "id": "icon.hud.warn.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 16x16, warn: a gold warning triangle with a dark mark (telegraph, danger) (M5-HUD-01 flight HUD).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "3": { "ramp": "industrial-ochre", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "industrial-ochre", "tone": 4, "shade": "flat" },
+    "k": { "ramp": "space-navy", "tone": 0, "shade": "flat" }
+  },
+  "rows": [
+    "................",
+    ".......33.......",
+    "......3443......",
+    "......3443......",
+    ".....344443.....",
+    ".....34kk43.....",
+    "....344kk443....",
+    "....344kk443....",
+    "...3444kk4443...",
+    "...3444kk4443...",
+    "..344444444443..",
+    "..3444kk444443..",
+    ".34444kk4444443.",
+    ".33333333333333.",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

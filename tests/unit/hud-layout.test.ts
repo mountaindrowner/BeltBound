@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { edgeMarkerPoint, MARKER_HALF, toViewRects, type Rect } from '../../src/render/edge-markers.ts';
-import { cardCandidates, circleHitsRect, placeTargetCard } from '../../src/ui/hud-layout.ts';
+import { chipCandidates, circleHitsRect, placeChip, placeTargetCard } from '../../src/ui/hud-layout.ts';
 
 // A 480×270 view (the game's logical size on an 844×390 phone), markers 7 px in from the edges.
 const W = 480;
@@ -69,20 +69,14 @@ describe('edge markers (M4-12)', () => {
   });
 });
 
-describe('target card placement (M4-12)', () => {
-  const edges = { left: 12, right: 832 };
-  const candidates = cardCandidates(180, 90, edges, 296, { home: 160, other: 110 }, false);
-
-  it('offers home beside the action buttons, the other side, then high on each side', () => {
-    expect(candidates[0]).toEqual({ left: 652, top: 206, right: 832, bottom: 296 });
-    expect(candidates[1]).toEqual({ left: 12, top: 206, right: 192, bottom: 296 });
-    expect(candidates[2]).toEqual({ left: 652, top: 160, right: 832, bottom: 250 });
-    expect(candidates[3]).toEqual({ left: 12, top: 110, right: 192, bottom: 200 });
-    // Mirrored: home is on the left.
-    expect(cardCandidates(180, 90, edges, 296, { home: 110, other: 160 }, true)[0]!.left).toBe(12);
-    // A high place never drops below the home row.
-    expect(cardCandidates(180, 90, edges, 296, { home: 260, other: 260 }, false)[2]!.top).toBe(206);
-  });
+describe('placement of a floating box over the world (M4-12; the boss bar since M5-HUD-01)', () => {
+  // Home beside the action buttons, the other side, then high on each side (the old card's places; the boss bar uses top and bottom).
+  const candidates: Rect[] = [
+    { left: 652, top: 206, right: 832, bottom: 296 },
+    { left: 12, top: 206, right: 192, bottom: 296 },
+    { left: 652, top: 160, right: 832, bottom: 250 },
+    { left: 12, top: 110, right: 192, bottom: 200 },
+  ];
 
   it('stays home unless the target is under it', () => {
     expect(placeTargetCard(candidates, null, 0)).toEqual({ index: 0, compact: false });
@@ -110,5 +104,45 @@ describe('target card placement (M4-12)', () => {
     const huge = { x: 422, y: 195, r: 600 };
     expect(placeTargetCard(candidates, huge, 2)).toEqual({ index: 0, compact: true });
     expect(placeTargetCard([], huge, 0)).toEqual({ index: 0, compact: false });
+  });
+});
+
+describe('target chip placement (M5-HUD-01)', () => {
+  const screen: Rect = { left: 12, top: 8, right: 832, bottom: 380 };
+  const vitals: Rect = { left: 12, top: 8, right: 150, bottom: 80 };
+  const cluster: Rect = { left: 600, top: 290, right: 832, bottom: 380 };
+
+  it('offers right, left, below and above the target, kept on screen', () => {
+    const c = chipCandidates({ x: 400, y: 200, r: 20 }, 120, 40, screen);
+    expect(c[0]).toEqual({ left: 428, top: 180, right: 548, bottom: 220 });
+    expect(c[1]).toEqual({ left: 252, top: 180, right: 372, bottom: 220 });
+    expect(c[2]).toEqual({ left: 340, top: 228, right: 460, bottom: 268 });
+    expect(c[3]).toEqual({ left: 340, top: 132, right: 460, bottom: 172 });
+    // Near the right edge the right-hand place is pushed back over the target: the picker refuses it.
+    const edge = chipCandidates({ x: 800, y: 200, r: 20 }, 120, 40, screen);
+    expect(edge[0]!.right).toBe(832);
+    expect(placeChip(edge, { x: 800, y: 200, r: 20 }, [], 0)).toEqual({ index: 1, covered: false });
+  });
+
+  it('never sits on its target, keeps its place while clear and keeps off the HUD boxes', () => {
+    const t = { x: 400, y: 200, r: 20 };
+    const c = chipCandidates(t, 120, 40, screen);
+    for (const [i, r] of c.entries()) expect(circleHitsRect(t, r), `place ${i}`).toBe(false);
+    expect(placeChip(c, t, [vitals, cluster], 0)).toEqual({ index: 0, covered: false });
+    expect(placeChip(c, t, [vitals, cluster], 2)).toEqual({ index: 2, covered: false });
+    // The action cluster under the right-hand place: the chip goes left.
+    const low = { x: 560, y: 320, r: 16 };
+    const lc = chipCandidates(low, 120, 40, screen);
+    expect(placeChip(lc, low, [cluster], 0).index).toBe(1);
+  });
+
+  it('keeps off its target even when every place touches a HUD box, and says so when it cannot', () => {
+    const t = { x: 400, y: 200, r: 20 };
+    const c = chipCandidates(t, 120, 40, screen);
+    const everywhere: Rect = { left: 0, top: 0, right: 844, bottom: 390 };
+    expect(placeChip(c, t, [everywhere], 3)).toEqual({ index: 0, covered: false });
+    const huge = { x: 400, y: 200, r: 600 };
+    expect(placeChip(chipCandidates(huge, 120, 40, screen), huge, [], 0)).toEqual({ index: 0, covered: true });
+    expect(placeChip([], t, [], 0)).toEqual({ index: 0, covered: true });
   });
 });

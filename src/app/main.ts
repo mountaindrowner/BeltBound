@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { Game } from '../application/game.ts';
 import { SaveService } from '../application/save-service.ts';
 import { courseWaypoint, selectSectorMap, type Course } from '../application/navigation.ts';
-import { factionName, pickEntity, selectHud, selectTarget, withControlSide } from '../application/selectors.ts';
+import { factionName, objectiveChip, pickEntity, selectBossBar, selectHud, selectTarget, targetInfo, withControlSide } from '../application/selectors.ts';
 import { setPieceToast } from '../application/set-piece-toasts.ts';
 import { chapter6Toast, creatureEndToast } from '../application/chapter6-views.ts';
 import { translate } from '../domain/language.ts';
@@ -26,6 +26,8 @@ import { toViewRects, type Rect } from '../render/edge-markers.ts';
 import { fitView } from '../render/pixel-math.ts';
 import { el } from '../ui/dom.ts';
 import { Hud } from '../ui/hud.ts';
+import { setIconAtlas } from '../ui/icons.ts';
+import { TargetInfo } from '../ui/target-info.ts';
 import { Coach, coachPortrait } from '../ui/coach.ts';
 import { PortraitBook } from '../ui/portraits.ts';
 import { selectCoach, type CoachCard } from '../application/coach.ts';
@@ -139,10 +141,14 @@ async function boot(): Promise<void> {
   applyTextSize();
   document.body.classList.toggle('reduce-motion', reducedMotion);
   let menuPaused = false;
+  /** The target info panel is open: the game waits, like under the menu (M5-HUD-01). */
+  let infoPaused = false;
   let saveNote = 'Not saved yet.';
   let reviewIndex = -1;
   let liveCounter = 0;
   let course: Course | null = null;
+  /** The sector whose name was last shown on arrival (M5-HUD-01). */
+  let announcedSector: string | null = null;
 
   if (!webglAvailable()) {
     el('fatal').textContent = 'BELTBORN needs WebGL, which this browser or device does not provide.';
@@ -175,6 +181,10 @@ async function boot(): Promise<void> {
   if (!response.ok) throw new Error(`could not load asset registry (${response.status})`);
   const registry = (await response.json()) as AssetRegistry;
   if (registry.registryVersion !== 1) throw new Error('unsupported asset registry version');
+  // The HUD's icons come straight out of the sprite atlas (M5-HUD-01).
+  const atlasData = await fetch(`assets/${registry.atlas.data}`);
+  if (!atlasData.ok) throw new Error(`could not load the sprite atlas (${atlasData.status})`);
+  setIconAtlas(`assets/${registry.atlas.image}`, registry.atlas.size[0], registry.atlas.size[1], ((await atlasData.json()) as { frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }> }).frames);
   const hulls = reviewHulls(registry);
   const portraits = new PortraitBook(content.portraits, registry.portraits);
 
@@ -274,9 +284,7 @@ async function boot(): Promise<void> {
         const r = game.dispatch({ type: 'OpenComms' });
         if (!r.ok) hud.showToast(r.detail);
       },
-      onAction: () => doAction('main'),
-      onSecondary: () => doAction('second'),
-      onTertiary: () => doAction('third'),
+      onAction: (slot) => doAction(slot),
       onScan: () => {
         const r = game.dispatch({ type: 'ScanPulse' });
         if (!r.ok) hud.showToast(r.detail);
@@ -286,9 +294,23 @@ async function boot(): Promise<void> {
         if (!r.ok) hud.showToast(r.detail);
       },
       onMenu: () => {
+        closeInfo();
         menuPaused = true;
         input.cancelAll();
         panels.openMenu();
+      },
+      onObjective: () => {
+        closeInfo();
+        menuPaused = true;
+        input.cancelAll();
+        panels.openJournal();
+      },
+      onInfo: () => {
+        const t = selectTarget(content, game.state);
+        if (t === null) return;
+        infoPaused = true;
+        input.cancelAll();
+        info.open(targetInfo(t), t.speaker ?? null);
       },
       onNextHull: () => {
         reviewIndex = (reviewIndex + 1) % hulls.length;
@@ -298,6 +320,13 @@ async function boot(): Promise<void> {
     reviewMode,
   );
   hud.setMirrored(mirrored);
+  const closeInfo = (): void => {
+    if (!info.isOpen) return;
+    info.close();
+    infoPaused = false;
+    input.cancelAll();
+  };
+  const info = new TargetInfo(portraits, () => closeInfo());
 
   // Settings shared by the pause menu and the title screen.
   const panelsSettings: TitleSettings = {
@@ -359,6 +388,7 @@ async function boot(): Promise<void> {
           }
         : null,
       saveStatus: () => (reviewMode ? 'Art review mode: saving is off.' : saveNote),
+      messages: () => hud.messages(),
       onClose: () => {
         menuPaused = false;
       },
@@ -378,13 +408,9 @@ async function boot(): Promise<void> {
     input.cancelAll();
     panels.openMap('sector');
   });
-  el('btn-map').addEventListener('click', () => {
-    menuPaused = true;
-    input.cancelAll();
-    panels.openMap('system');
-  });
 
   const reasons: Record<string, string> = { 'cargo-full': 'Cargo full: sell at a station', 'out-of-range': 'Out of range — mining stopped', depleted: 'Rock mined out', 'no-tool': 'No mining tool fitted' };
+  const shortReasons: Record<string, string> = { 'cargo-full': 'Hold full', 'out-of-range': 'Out of range', depleted: 'Rock mined out', 'no-tool': 'No mining tool' };
   game.subscribe((events, state) => audio.onEvents(events, state));
   game.subscribe((events) => {
     coach.onEvents(events, performance.now());
@@ -403,13 +429,13 @@ async function boot(): Promise<void> {
     let mustSave = false;
     for (const e of events) {
       if (SAVE_ON.has(e.type)) mustSave = true;
-      if (e.type === 'MiningStopped' && reasons[e.reason]) hud.showToast(reasons[e.reason]!);
-      if (e.type === 'Sold') hud.showToast(`Sold ${e.units} for ${e.credits.toLocaleString('en-US')} Cr${e.fee > 0 ? ` (brokerage ${e.fee.toLocaleString('en-US')})` : ''}`);
+      if (e.type === 'MiningStopped' && reasons[e.reason]) hud.showToast(reasons[e.reason]!, 2200, shortReasons[e.reason], e.reason === 'cargo-full' ? 'cargo' : 'mine');
+      if (e.type === 'Sold') hud.showToast(`Sold ${e.units} for ${e.credits.toLocaleString('en-US')} Cr${e.fee > 0 ? ` (brokerage ${e.fee.toLocaleString('en-US')})` : ''}`, 2200, `Sold ${e.units}`, 'cargo');
       if (e.type === 'ModuleInstalled') hud.showToast(`${content.modules.get(e.module)!.name} fitted`);
       if (e.type === 'Claimed') hud.showToast(game.state.colonies.length > 1 ? `Claim registered: claim ${game.state.colonies.length} of ${game.state.claimSlots}. This rock is yours too.` : 'Claim registered. This rock is yours.');
-      if (e.type === 'LaneJumped') hud.showToast(`Lane transit to ${content.systems.get(e.system)!.name}… (${e.fuel} fuel cell burned)`, 2600);
-      if (e.type === 'SectorChanged' && !events.some((x) => x.type === 'LaneJumped')) hud.showToast(`Entered ${content.sectors.get(e.to)!.name}`);
-      if (e.type === 'SectorChanged' && events.some((x) => x.type === 'LaneJumped')) window.setTimeout(() => hud.showToast(`Entered ${content.systems.get(content.sectors.get(e.to)!.system)!.name}: ${content.sectors.get(e.to)!.name}`, 3000), 2600);
+      if (e.type === 'LaneJumped') hud.showToast(`Lane transit to ${content.systems.get(e.system)!.name}… (${e.fuel} fuel cell burned)`, 2600, `Lane transit · ${e.fuel} fuel`, 'gate');
+      // Arriving, the sector's name shows and fades (M5-HUD-01); the message log keeps the line.
+      if (e.type === 'SectorChanged') hud.note(events.some((x) => x.type === 'LaneJumped') ? `Entered ${content.systems.get(content.sectors.get(e.to)!.system)!.name}: ${content.sectors.get(e.to)!.name}` : `Entered ${content.sectors.get(e.to)!.name}`);
       if (e.type === 'HazardEntered') {
         const hz = [...content.sectors.values()].flatMap((x) => x.hazards).find((x) => x.id === e.hazard);
         hud.showToast(`${hz?.name ?? 'Heat vent'}: your shields are burning. Get clear.`, 3000);
@@ -421,9 +447,9 @@ async function boot(): Promise<void> {
       if (e.type === 'Salvaged') hud.showToast(`Salvaged ${[e.credits > 0 ? `${e.credits} Cr` : '', ...Object.entries(e.cargo).map(([r, n]) => `${n} ${content.resources.get(r)!.name.toLowerCase()}`)].filter(Boolean).join(', ')}`);
       if (e.type === 'TutorialAdvanced' && e.step === content.tutorialSteps.length - 1 && !game.state.tutorial.skipped && !events.some((x) => x.type === 'MissionCompleted')) hud.showToast(withControlSide(content.tutorialSteps[e.step]!.text, mirrored));
       const piece = setPieceToast(content, game.state, e);
-      if (piece) hud.showToast(piece.text, piece.ms);
+      if (piece) hud.showToast(piece.text, piece.ms, piece.short);
       const nacre = chapter6Toast(content, game.state, e);
-      if (nacre) hud.showToast(nacre.text, nacre.ms);
+      if (nacre) hud.showToast(nacre.text, nacre.ms, nacre.short);
       if (e.type === 'EnemySpawned') spawnedDefs.set(e.enemy, e.def);
       const wild = e.type === 'EnemyDestroyed' || e.type === 'EnemyLeft' ? content.enemies.get(spawnedDefs.get(e.enemy) ?? '') : undefined;
       if (e.type === 'EnemySpawned' && game.state.encounter.wing.some((w) => w.id === e.enemy)) wingShips.add(e.enemy);
@@ -444,7 +470,7 @@ async function boot(): Promise<void> {
         const refuge = homeStation(content, content.sectors.get(game.state.sectorId)!).station.name;
         const enemy = game.state.encounter.enemy;
         const checking = enemy !== null && enemy.id === e.enemy && passing(def, enemy, game.state);
-        hud.showToast(def.boss ? `${def.name}, ${def.boss.title}, comes about. Read its telegraphs; break off past its post to retreat.` : checking ? `${def.name} on scope: it is coming to check your transponder. Hold your fire.` : `${def.name} closing in! Tap ATTACK, or run for ${refuge}.`, def.boss ? 5000 : checking ? 3200 : 2200);
+        hud.showToast(def.boss ? `${def.name}, ${def.boss.title}, comes about. Read its telegraphs; break off past its post to retreat.` : checking ? `${def.name} on scope: it is coming to check your transponder. Hold your fire.` : `${def.name} closing in! Tap ATTACK, or run for ${refuge}.`, def.boss ? 5000 : checking ? 3200 : 2200, def.boss ? `${def.name} comes about` : checking ? `${def.name} · hold fire` : `${def.name} closing in`, def.boss || !checking ? 'warn' : 'shield');
       }
       if (e.type === 'PatrolHailed') {
         hailedPatrols.add(e.enemy);
@@ -452,7 +478,7 @@ async function boot(): Promise<void> {
         hud.showToast(`${def.name}: “${hailOf(def, game.state)?.text ?? ''}”`, e.warning ? 6000 : 4500);
       }
       if (e.type === 'PatrolProvoked') hud.showToast(`You fired on ${factionName(content, e.faction)} security. They will remember this, and they are shooting back.`, 4500);
-      if (e.type === 'EnemyDestroyed') hud.showToast(e.bounty > 0 ? `Pirate destroyed. Bounty +${e.bounty.toLocaleString('en-US')} Cr` : 'Ship destroyed. Nobody pays a bounty on this one.');
+      if (e.type === 'EnemyDestroyed') hud.showToast(e.bounty > 0 ? `Pirate destroyed. Bounty +${e.bounty.toLocaleString('en-US')} Cr` : 'Ship destroyed. Nobody pays a bounty on this one.', 2200, e.bounty > 0 ? 'Pirate destroyed' : 'Ship destroyed', 'attack');
       if (e.type === 'EnemyLeft') hud.showToast(hailedPatrols.has(e.enemy) ? 'The patrol moved on.' : e.reason === 'fled' ? 'The pirate limped away.' : 'The pirate broke off.');
       if (e.type === 'ShipDisabled') {
         const lost = Object.entries(e.lost).map(([id, n]) => `${n} ${content.resources.get(id)!.name.toLowerCase()}`).join(', ');
@@ -463,14 +489,14 @@ async function boot(): Promise<void> {
         const kinds = [t?.secondary?.kind, t?.tertiary?.kind];
         const board = kinds.includes('board');
         const terms = kinds.includes('surrender');
-        hud.showToast(board && terms ? 'Engines and guns down! BOARD it, offer its crew TERMS, or finish it.' : board ? 'Engines and guns down! Close in and BOARD, or finish it.' : terms ? 'Engines and guns down! Offer its crew TERMS, or finish it.' : 'Engines and guns down! Fit a boarding pod to take ships like this.', 4000);
+        hud.showToast(board && terms ? 'Engines and guns down! BOARD it, offer its crew TERMS, or finish it.' : board ? 'Engines and guns down! Close in and BOARD, or finish it.' : terms ? 'Engines and guns down! Offer its crew TERMS, or finish it.' : 'Engines and guns down! Fit a boarding pod to take ships like this.', 4000, board ? 'Disabled · BOARD it' : terms ? 'Disabled · offer TERMS' : 'Engines and guns down', 'disabled');
       }
       if (e.type === 'BoardingStarted') hud.showToast(`Pod attached. Hold position for ${LINK_TICKS / SIM_HZ} seconds.`);
       if (e.type === 'BoardingBroken' && e.reason !== 'cancelled') hud.showToast({ range: 'Boarding link broken: you drifted out of range.', shields: 'Boarding link broken: its shields came back.', docked: 'Boarding team recalled.', gone: 'Boarding team recalled.' }[e.reason]);
       if (e.type === 'BoardingRepelled') hud.showToast('Boarders repelled: its crew held the bridge.', 4000);
       if (e.type === 'ShipCaptured') hud.showToast(`Captured a ${content.hulls.get(e.hull)!.name}! It is parked at ${stationName(e.station)}.${e.chargeUsed ? ' One boarding charge used.' : ''} Its owners will remember this.`, 6000);
       if (e.type === 'ShipSold') hud.showToast(`Broker paid ${e.credits.toLocaleString('en-US')} Cr.${e.modulesReturned > 0 ? ` ${e.modulesReturned} module(s) moved to your locker.` : ''}`);
-      if (e.type === 'ContractCompleted') hud.showToast(`Contract complete: +${e.credits.toLocaleString('en-US')} Cr, +${e.reputation} ${factionName(content, e.faction)} standing.`, 4000);
+      if (e.type === 'ContractCompleted') hud.showToast(`Contract complete: +${e.credits.toLocaleString('en-US')} Cr, +${e.reputation} ${factionName(content, e.faction)} standing.`, 4000, 'Contract complete', 'objective');
       if (e.type === 'ContractAbandoned') hud.showToast(`Contract abandoned. ${factionName(content, e.faction)} standing ${e.reputation}.`);
       if (e.type === 'ReputationBandChanged') {
         const name = factionName(content, e.faction);
@@ -480,7 +506,7 @@ async function boot(): Promise<void> {
         hud.showToast(`${worse ? 'Warning: ' : ''}${name} now ${e.to}: ${what}.`, 6000);
       }
       if (e.type === 'AmendsMade') hud.showToast(`Restitution paid: ${e.credits.toLocaleString('en-US')} Cr. ${factionName(content, e.faction)} will deal with you again.`);
-      if (e.type === 'ScanPulsed') hud.showToast(e.signals === 0 ? 'Pulse: nothing within 1,500.' : `Pulse: ${e.signals} signal${e.signals === 1 ? '' : 's'} within 1,500${e.newSignals.length > 0 ? ` · ${e.newSignals.length} new` : ''}.`);
+      if (e.type === 'ScanPulsed') hud.showToast(e.signals === 0 ? 'Pulse: nothing within 1,500.' : `Pulse: ${e.signals} signal${e.signals === 1 ? '' : 's'} within 1,500${e.newSignals.length > 0 ? ` · ${e.newSignals.length} new` : ''}.`, 2200, e.signals === 0 ? 'Nothing near' : `${e.signals} signal${e.signals === 1 ? '' : 's'}${e.newSignals.length > 0 ? ` · ${e.newSignals.length} new` : ''}`, 'scan');
       if (e.type === 'DeepScanned') {
         const view = selectTarget(content, game.state);
         hud.showToast(view ? `Deep scan: ${view.name} · ${view.detail}` : 'Deep scan complete.', 4000);
@@ -497,7 +523,7 @@ async function boot(): Promise<void> {
       if (e.type === 'PhraseLearned') {
         const lang = content.languages.get(e.language)!;
         const p = lang.phrases.find((x) => x.id === e.phrase)!;
-        hud.showToast(`${lang.name} phrase learned: [${p.glyphs}] “${p.meaning}” (${e.known}/${lang.phrases.length})`, 4500);
+        hud.showToast(`${lang.name} phrase learned: [${p.glyphs}] “${p.meaning}” (${e.known}/${lang.phrases.length})`, 4500, `Phrase learned · ${e.known}/${lang.phrases.length}`, 'talk');
       }
       if (e.type === 'FluencyReached') {
         const lang = content.languages.get(e.language)!;
@@ -551,13 +577,13 @@ async function boot(): Promise<void> {
     const objective = finished.find((e) => objectiveDef(e)?.optional === false) ?? finished[0];
     if (missionDone && missionDone.type === 'MissionCompleted') {
       const def = content.missions.get(missionDone.mission)!;
-      hud.showToast(`Mission complete: ${def.title}. ${def.rewardText}.`, 4500);
-      if (call && call.type === 'TransmissionQueued') window.setTimeout(() => hud.showToast(`Incoming transmission: ${speakerOf(call.dialogue)}. Tap COMMS.`, 3500), 4600);
+      hud.showToast(`Mission complete: ${def.title}. ${def.rewardText}.`, 4500, 'Mission complete', 'objective');
+      if (call && call.type === 'TransmissionQueued') window.setTimeout(() => hud.showToast(`Incoming transmission: ${speakerOf(call.dialogue)}. Tap COMMS.`, 3500, `Call from ${speakerOf(call.dialogue)}`, 'talk'), 4600);
     } else if (call && call.type === 'TransmissionQueued') {
-      hud.showToast(`Incoming transmission: ${speakerOf(call.dialogue)}. Tap COMMS.`, 3500);
+      hud.showToast(`Incoming transmission: ${speakerOf(call.dialogue)}. Tap COMMS.`, 3500, `Call from ${speakerOf(call.dialogue)}`, 'talk');
     } else if (objective && objective.type === 'ObjectiveCompleted') {
       const o = content.missions.get(objective.mission)!.stages.flatMap((x) => x.objectives).find((x) => x.id === objective.objective);
-      if (o) hud.showToast(`Done: ${o.text}`);
+      if (o) hud.showToast(`Done: ${o.text}`, 2200, `Done · ${o.short ?? 'objective'}`, 'objective');
     }
     if (panelChange === 'reopen') input.cancelAll();
     if (panelChange !== 'none') panels.sync();
@@ -574,7 +600,7 @@ async function boot(): Promise<void> {
     (window as unknown as { beltbornHud: () => unknown }).beltbornHud = () => {
       const c = phaser.canvas.getBoundingClientRect();
       const k = c.width / phaser.canvas.width;
-      return { marks: scene.edgeMarks.map((m) => ({ x: c.left + m.x * k, y: c.top + m.y * k })), half: 7 * k, boxes: hud.boxes(), card: el('target-card').dataset['place'] ?? '0' };
+      return { marks: scene.edgeMarks.map((m) => ({ x: c.left + m.x * k, y: c.top + m.y * k })), half: 7 * k, boxes: hud.boxes(), card: el('target-card').dataset['place'] ?? '0', bossLow: el('hud').classList.contains('boss-low'), info: info.isOpen };
     };
     (window as unknown as { beltbornAudioMusic: () => string | null }).beltbornAudioMusic = () => audioEngine.musicSource;
     // QA: frame timing ring (simulation, scene update, draw submission, frame interval in ms), oldest first; `since` is a frame count from an earlier read.
@@ -597,7 +623,7 @@ async function boot(): Promise<void> {
   };
 
   const view = fitView(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
-  const isPaused = (): boolean => menuPaused || document.hidden || (front?.blocking ?? false);
+  const isPaused = (): boolean => menuPaused || infoPaused || document.hidden || (front?.blocking ?? false);
   // Things to say when the game first appears (a skipped save, colony output while away): after the title, if there is one.
   let greeting: (() => void) | null = null;
   const waypoint = (): { x: number; y: number; label: string; distance: number; viaGate: boolean } | null => (course ? courseWaypoint(content, game.state, course) : null);
@@ -637,6 +663,8 @@ async function boot(): Promise<void> {
         input.takeActionRequest();
       }
       hud.setFlightVisible(panels.kind === 'none' || panels.kind === 'menu');
+      // The info panel describes the target as it was when opened: a target gone (or a panel over it) closes it.
+      if (info.isOpen && (panels.isOpen || game.state.target === null)) closeInfo();
       if (++liveCounter % 20 === 0) panels.refreshLive();
       // Course: arrive, or show where to go next.
       const wp = waypoint();
@@ -647,15 +675,23 @@ async function boot(): Promise<void> {
       const courseText = course && wp ? `${wp.label} · ${wp.distance.toLocaleString('en-US')}` : course ? `${course.label} · no route` : '';
       const courseEl = el('course');
       if (courseEl.textContent !== courseText) courseEl.textContent = courseText;
-      const sectorName = content.sectors.get(game.state.sectorId)!.name.toUpperCase();
-      const sectorEl = el('sector-name');
-      if (sectorEl.textContent !== sectorName) sectorEl.textContent = sectorName;
+      // The sector's name on arrival (and when the game first shows), fading after a few seconds.
+      if (announcedSector !== game.state.sectorId && !panels.isOpen && !(front?.blocking ?? false)) {
+        const here = content.sectors.get(game.state.sectorId)!;
+        hud.arrive(here.name, content.systems.get(here.system)?.name ?? null);
+        announcedSector = game.state.sectorId;
+      }
       document.body.dataset['sector'] = game.state.sectorId;
       if (liveCounter % 6 === 0 && !panels.isOpen) drawSector(minimap, selectSectorMap(content, game.state), { compact: true, waypoint: wp, selected: game.state.target });
       const targetView = selectTarget(content, game.state);
-      // Where the target is on screen, so the target card never sits on it (M4-12).
+      const hudView = selectHud(content, game.state);
+      const bossView = selectBossBar(content, game.state);
+      // Where the target and a boss are on screen, so the target chip and the boss bar never sit on them (M4-12, M5-HUD-01).
       const onScreen = targetView ? scene.worldToScreen(targetView.x, targetView.y) : null;
-      hud.update(selectHud(content, game.state), targetView, input.stick, input.braking, targetView && onScreen ? { x: onScreen.x, y: onScreen.y, r: Math.max(8, targetView.radius) * onScreen.scale } : null);
+      const bossEnemy = bossView ? game.state.encounter.enemy : null;
+      const bossAt = bossEnemy ? scene.worldToScreen(bossEnemy.x, bossEnemy.y) : null;
+      const bossRadius = bossEnemy ? (content.enemies.get(bossEnemy.def)?.collisionRadius ?? 24) : 0;
+      hud.update(hudView, objectiveChip(content, game.state, hudView), targetView, bossView, input.stick, input.braking, targetView && onScreen ? { x: onScreen.x, y: onScreen.y, r: Math.max(8, targetView.radius) * onScreen.scale } : null, bossAt ? { x: bossAt.x, y: bossAt.y, r: Math.max(8, bossRadius) * bossAt.scale } : null);
       // PIP's coaching: which cards could show is re-read a few times a second; the highlight follows every frame.
       if (liveCounter % 3 === 0 || coachRevision !== game.state.revision) {
         coachRevision = game.state.revision;
@@ -766,6 +802,7 @@ async function boot(): Promise<void> {
     }
     hiddenAt = Date.now();
     audioEngine.suspend();
+    closeInfo();
     input.cancelAll();
     save();
     if (!panels.isOpen) {
@@ -776,6 +813,10 @@ async function boot(): Promise<void> {
   window.addEventListener('keydown', (e) => {
     if (e.code !== 'Escape') return;
     if (front?.back()) return;
+    if (info.isOpen) {
+      closeInfo();
+      return;
+    }
     if (panels.back()) return;
     if (!panels.isOpen) {
       menuPaused = true;

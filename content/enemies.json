@@ -197,6 +197,7 @@
               "reposition": 33
             },
             "telegraph": "Broadside charging: it fires in a moment",
+            "banner": "BROADSIDE · BRACE",
             "regroupSeconds": 0
           },
           {
@@ -218,6 +219,7 @@
               "reposition": 42
             },
             "telegraph": "RAM-CANNON CHARGING: get beyond 150 now",
+            "banner": "RAM-CANNON · GET PAST 150",
             "regroupSeconds": 4
           },
           {
@@ -239,6 +241,7 @@
               "reposition": 24
             },
             "telegraph": "Every gun charging: break line or brace",
+            "banner": "ALL GUNS · BREAK LINE",
             "regroupSeconds": 4
           }
         ]
@@ -318,6 +321,7 @@
               "reposition": 30
             },
             "telegraph": "Broadside charging: open the range or brace",
+            "banner": "BROADSIDE · OPEN RANGE",
             "regroupSeconds": 0,
             "escorts": {
               "enemy": "enemy.red-wake.skirmisher",
@@ -343,6 +347,7 @@
               "reposition": 30
             },
             "telegraph": "Broadside charging behind the wall: brace",
+            "banner": "BROADSIDE · BRACE",
             "regroupSeconds": 4,
             "shieldWall": {
               "strength": 240,
@@ -369,6 +374,7 @@
               "reposition": 45
             },
             "telegraph": "RAM RUN: get off its line now",
+            "banner": "RAM RUN · GET OFF ITS LINE",
             "regroupSeconds": 4,
             "ram": {
               "speedPercent": 360,
@@ -399,6 +405,7 @@
               "reposition": 24
             },
             "telegraph": "MISSILE SALVO: point defence, or break its line",
+            "banner": "MISSILES · BREAK ITS LINE",
             "regroupSeconds": 5,
             "escorts": {
               "enemy": "enemy.red-wake.runner",
@@ -605,6 +612,7 @@
               "reposition": 30
             },
             "telegraph": "Spitting ice: open the range or brace",
+            "banner": "ICE SPIT · OPEN RANGE",
             "regroupSeconds": 0,
             "plates": {
               "strength": 300,
@@ -642,6 +650,7 @@
               "reposition": 45
             },
             "telegraph": "MAW GAPING: get off its line now",
+            "banner": "GAPING · GET OFF ITS LINE",
             "regroupSeconds": 4,
             "ram": {
               "speedPercent": 330,
@@ -667,6 +676,7 @@
               "reposition": 40
             },
             "telegraph": "INHALING: get beyond 170 now",
+            "banner": "INHALING · GET PAST 170",
             "regroupSeconds": 4
           }
         ]
@@ -1056,6 +1066,7 @@
               "reposition": 36
             },
             "telegraph": "CHIME RISING: glass shards next; open the range",
+            "banner": "SHARDS · OPEN RANGE",
             "regroupSeconds": 0
           },
           {
@@ -1077,6 +1088,7 @@
               "reposition": 75
             },
             "telegraph": "GLASS RINGING: it lunges; get off its line",
+            "banner": "LUNGE · GET OFF ITS LINE",
             "regroupSeconds": 4,
             "ram": {
               "speedPercent": 320,
@@ -1102,6 +1114,7 @@
               "reposition": 60
             },
             "telegraph": "RESONANCE PEAK: get beyond 170 now",
+            "banner": "SHATTER · GET PAST 170",
             "regroupSeconds": 4
           }
         ]

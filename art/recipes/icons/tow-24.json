@@ -1,0 +1,56 @@
+{
+  "id": "icon.hud.tow.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 24x24, tow: a steel chain ending in an ochre tow hook (tow a wreck home) (M5-HUD-01 flight HUD).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "3": { "ramp": "steel", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "steel", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "steel", "tone": 4, "shade": "flat" },
+    "c": { "ramp": "industrial-ochre", "tone": 2, "shade": "flat" },
+    "d": { "ramp": "industrial-ochre", "tone": 3, "shade": "flat" },
+    "e": { "ramp": "industrial-ochre", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    "........................",
+    "..........5554..........",
+    ".........54..43.........",
+    ".........4....3.........",
+    ".........54..43.........",
+    "..........5443..........",
+    "..........5443..........",
+    ".........54..43.........",
+    ".........4....3.........",
+    ".........54..43.........",
+    "..........4433..........",
+    "...........ed...........",
+    "...........ed...........",
+    "...........ed...........",
+    "...........ed...........",
+    "......e....edc..........",
+    ".....ed....edc..........",
+    ".....ed....edc..........",
+    ".....edc...edc..........",
+    "......edc.edc...........",
+    ".......eddddc...........",
+    "........cccc............",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

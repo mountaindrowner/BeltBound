@@ -251,7 +251,7 @@ describe('just-in-time lessons', () => {
     expect(s.encounter.enemy?.def).toBe(POST.enemy);
     expect(due(s)).toContain('lesson.boss');
     s = must(content, s, { type: 'SelectTarget', target: s.encounter.enemy!.id });
-    expect(selectorsOf(selectCoach(content, s, ctx()).find((c) => c.id === 'lesson.boss'))).toEqual(['#target-warning:not([hidden])', '#target-card']);
+    expect(selectorsOf(selectCoach(content, s, ctx()).find((c) => c.id === 'lesson.boss'))).toEqual(['#target-warning:not([hidden])', '#boss-bar', '#target-card']);
     // Beaten: shields down and engines out.
     const e = s.encounter.enemy!;
     const beaten = { ...s, encounter: { ...s.encounter, enemy: { ...e, shield: 0, disabledUntilTick: s.tick + 60 } } };
@@ -291,7 +291,7 @@ describe('just-in-time lessons', () => {
     expect(learnedBy(out.events)).toContain('lesson.gate');
     s = out.state;
     expect(due(s)).toContain('lesson.map');
-    expect(selectCoach(content, s, ctx()).find((c) => c.id === 'lesson.map')!.point).toEqual({ kind: 'element', selectors: ['#btn-map'], lit: false, ack: true });
+    expect(selectCoach(content, s, ctx()).find((c) => c.id === 'lesson.map')!.point).toEqual({ kind: 'element', selectors: ['#minimap'], lit: false, ack: true });
     // A lane: fuel cells.
     const shale = content.sectors.get(s.sectorId)!;
     const lane = shale.gates.find((g) => g.fuel > 0);

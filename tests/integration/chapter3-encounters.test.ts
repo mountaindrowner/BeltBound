@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ENEMY_EXTRAS } from '../../src/domain/hostiles.ts';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
-import { selectHangar, selectTarget } from '../../src/application/selectors.ts';
+import { selectBossBar, selectHangar, selectTarget } from '../../src/application/selectors.ts';
 import { cueForEvent } from '../../src/audio/routing.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent, type RawContent } from '../../src/content/load.ts';
@@ -220,9 +220,15 @@ describe('scripted encounters and the Breaker (masterplan §9 boss roster; 3.3 "
     // Charging: the card names the phase and says what to do.
     const charging = { ...s, encounter: { ...s.encounter, enemy: { ...boss, mode: 'attack' as const, cycle: 0 } } };
     const view = selectTarget(content, charging)!;
-    expect(view.boss).toEqual({ title: "Captain Kade's flagship", phase: 1, phases: 3, phaseName: 'Broadside', warning: 'Broadside charging: it fires in a moment', note: null });
+    expect(view.boss).toEqual({ title: "Captain Kade's flagship", phase: 1, phases: 3, phaseName: 'Broadside', warning: 'Broadside charging: it fires in a moment', note: null, banner: 'BROADSIDE · BRACE', noteShort: null });
     const def = content.enemies.get('enemy.red-wake.breaker')!;
     expect(view.detail).toBe(`Broadside (1/3) · Hull ${def.hull}/${def.hull} · Shield ${def.shield}/${def.shield} · CHARGING`);
+    // M5-HUD-01: the boss bar says the same, targeted or not, and the chip's status icon marks the charge.
+    expect(view.kind).toBe('ship');
+    expect(view.status).toContain('charging');
+    expect(selectBossBar(content, charging)).toMatchObject({ id: boss.id, name: def.name, title: "Captain Kade's flagship", phase: 1, phases: 3, phaseName: 'Broadside', hull: def.hull, hullMax: def.hull, warning: 'Broadside charging: it fires in a moment', banner: 'BROADSIDE · BRACE', targeted: true });
+    expect(selectBossBar(content, { ...charging, target: null })).toMatchObject({ banner: 'BROADSIDE · BRACE', targeted: false });
+    expect(selectBossBar(content, { ...charging, encounter: { ...charging.encounter, enemy: null } })).toBeNull();
     // M4-13: its plating at a glance.
     expect(view.defence).toBe('Shields resist NRG 15% · Armour 15% (+NRG 10%)');
     // Fall through the second phase's threshold: phase two regroups (no fire, shields full) and is a checkpoint.

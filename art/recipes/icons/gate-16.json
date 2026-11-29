@@ -1,0 +1,48 @@
+{
+  "id": "icon.hud.gate.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 16x16, gate: a teal jump ring with a pale arrow (a jump gate) (M5-HUD-01 flight HUD).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "2": { "ramp": "coolant-teal", "tone": 1, "shade": "flat" },
+    "3": { "ramp": "coolant-teal", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "coolant-teal", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "coolant-teal", "tone": 4, "shade": "flat" },
+    "d": { "ramp": "steel", "tone": 3, "shade": "flat" },
+    "e": { "ramp": "steel", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    "................",
+    ".....554433.....",
+    "....54....33....",
+    "...54......32...",
+    "..54...e....32..",
+    "..4....ee....2..",
+    ".54.eeeede...32.",
+    ".44.eddddde..22.",
+    ".43.eeeede...22.",
+    "..3....ee....2..",
+    "..43...e....22..",
+    "...43......22...",
+    "....33....22....",
+    ".....332222.....",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

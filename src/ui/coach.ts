@@ -266,6 +266,7 @@ export class Coach {
   private place(side: boolean, target: Rect | null): void {
     const card = this.card;
     card.classList.toggle('side', side);
+    card.classList.toggle('compact', this.shown?.kind === 'lesson' && !side);
     if (side) {
       card.style.left = '';
       card.style.top = '';
@@ -293,7 +294,8 @@ export class Coach {
     const centred = Math.round((W - w) / 2);
     const bottomX = mirrored ? Math.max(centred, ...controls.map((r) => r.right + 12)) : Math.min(centred, ...controls.map((r) => r.left - 12 - w));
     const spots: Record<Placement, { x: number; y: number }> = {
-      left: { x: status?.left ?? 12, y: ((objective ?? status)?.bottom ?? 92) + 8 },
+      // Under the vitals (M5-HUD-01: the objective chip is top centre now, not under them).
+      left: { x: status?.left ?? 12, y: (status?.bottom ?? 92) + 8 },
       bottom: { x: bottomX, y: H - card.offsetHeight - 72 },
       right: { x: W - 12 - w, y: Math.max(minimap?.bottom ?? 0, course?.bottom ?? 0) + 8 },
     };
@@ -305,7 +307,10 @@ export class Coach {
       return outside + (target ? area(r, target) * 1000 : 0) + must.reduce((n, k) => n + area(r, k) * 10, 0) + soft.reduce((n, k) => n + area(r, k), 0);
     };
     // The preferred spot whenever it is clear; otherwise stay put while clear; otherwise the least bad.
-    const order: Placement[] = ['left', 'bottom', 'right'];
+    // A lesson (PIP's tip, M4-21/M5-HUD-01) stays small and out of the busy middle band, where the ship and what
+    // it is about to tap are: under the vitals or under the minimap, never low in the middle.
+    const order: Placement[] = this.shown?.kind === 'lesson' ? ['left', 'right'] : ['left', 'bottom', 'right'];
+    if (!order.includes(this.placement)) this.placement = 'left';
     if (score('left') === 0) this.placement = 'left';
     else if (score(this.placement) !== 0) this.placement = order.reduce((best, p) => (score(p) < score(best) ? p : best), order[0]!);
     const s = spots[this.placement];

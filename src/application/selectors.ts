@@ -12,7 +12,7 @@ import { bestHoldRun, brokerage, knownPrices, restrictedBlocker, tradeBuyQuote, 
 import { hailOf, passing } from '../domain/patrols.ts';
 import { enemyIntent, homeStation, isDisabled, wallUp, weaponsInRange } from '../domain/combat.ts';
 import { bandAlert, expeditionLine, lureAction, yardView, type YardView } from './chapter5-views.ts';
-import { consoleTargetView, faunaLine, guardedReason, nacreMarks, noduleTargetView, organismAction, partLine, partsNote, partsTelegraph, sporesAlert, vaultLine } from './chapter6-views.ts';
+import { consoleTargetView, faunaLine, guardedReason, nacreMarks, noduleTargetView, organismAction, partLine, partsNote, partsNoteShort, partsTelegraph, sporesAlert, vaultLine } from './chapter6-views.ts';
 import { nodulesHere } from '../domain/parts.ts';
 import { DEEP_SCAN_TICKS, deepScanBlocker, pulseReadyIn } from '../domain/scanner.ts';
 import { clauseBonusPermille, fluencyName, fluencyOf, knownPhrases, translate, type Translation } from '../domain/language.ts';
@@ -99,6 +99,7 @@ export function withControlSide(text: string, mirrored: boolean): string {
 
 export { bandAlert, bandShapes, creatureFrame, escortsHere, expeditionLine, lureAction, selectExpeditions, yardView, type BandShape, type ExpeditionView, type YardView } from './chapter5-views.ts';
 export { consoleTargetView, faunaLine, limbTurn, nacreMarks, noduleTargetView, partsNote, sporesAlert, vaultLine, type NacreMarks } from './chapter6-views.ts';
+export { actionBar, actionWord, alertIcon, chipHint, distanceText, heatIcon, holdOf, HOLD_COUNT_AT, HUD_ICONS, KIND_ICON, kindLabel, objectiveChip, objectiveIcon, STATUS_ICON, STATUS_WORDS, targetInfo, TOAST_MAX, toastIcon, toastShort, vitalsView, wayTo, type ActionBarView, type ActionSlot, type HudIcon, type InfoLine, type ObjectiveChip, type TargetInfoView, type VitalsView } from './hud-views.ts';
 
 export function selectHud(content: Content, state: GameState): HudView {
   const stats = shipStats(content, state);
@@ -151,12 +152,34 @@ export function defenceLine(content: Content, def: EnemyDef): string {
 
 export type ContextAction =
   | { readonly kind: 'none' }
-  | { readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage' | 'attack' | 'cease' | 'jump' | 'salvage' | 'board' | 'abort-board' | 'deep-scan' | 'surrender' | 'recover' | 'lure' | 'power'; readonly label: string; readonly enabled: boolean; readonly reason: string };
+  | {
+      readonly kind: 'mine' | 'stop' | 'dock' | 'talk' | 'claim' | 'manage' | 'attack' | 'cease' | 'jump' | 'salvage' | 'board' | 'abort-board' | 'deep-scan' | 'surrender' | 'recover' | 'lure' | 'power';
+      readonly label: string;
+      readonly enabled: boolean;
+      readonly reason: string;
+      /** How far an action that takes time has come (a focused scan, a boarding link), 0..1; absent otherwise (M5-HUD-01 progress ring). */
+      readonly progress?: number;
+    };
+
+/** What a target is, for the flight HUD's target chip and info panel (M5-HUD-01): a kind icon, never colour alone. */
+export type TargetKind = 'rock' | 'reef' | 'station' | 'ship' | 'creature' | 'person' | 'ally' | 'gate' | 'wreck' | 'landmark' | 'site' | 'nodule' | 'console';
+
+/** What a target is doing, as status icons on its chip (each also said in words in the info panel). */
+export type TargetStatus = 'resting' | 'roused' | 'fleeing' | 'disabled' | 'charging' | 'firing' | 'patrol' | 'ringing' | 'lit';
 
 export interface TargetView {
   readonly id: string;
+  readonly kind: TargetKind;
   readonly name: string;
   readonly detail: string;
+  /** Its picture in the sprite atlas (for the info panel), or null when it has none of its own (a nodule). */
+  readonly sprite: string | null;
+  /** Status icons for the chip, from the same state the detail line words. */
+  readonly status: readonly TargetStatus[];
+  /** Who answers a contact's call (its dialogue's first speaker), for a portrait in the info panel. */
+  readonly speaker?: string;
+  /** Hull and shields now and at most (ships, creatures, freighters), for the chip's bar. */
+  readonly bars?: { readonly hull: number; readonly hullMax: number; readonly shield: number; readonly shieldMax: number };
   readonly distance: number;
   readonly x: number;
   readonly y: number;
@@ -173,7 +196,7 @@ export interface TargetView {
    * A boss: its title, the phase it is in (1-based) of how many, the telegraph while it charges, and otherwise a
    * standing note on its phase mechanic (a shield wall's generator, escorts out), both for the boss intent line.
    */
-  readonly boss?: { readonly title: string; readonly phase: number; readonly phases: number; readonly phaseName: string; readonly warning: string | null; readonly note: string | null };
+  readonly boss?: { readonly title: string; readonly phase: number; readonly phases: number; readonly phaseName: string; readonly warning: string | null; readonly note: string | null; readonly banner: string | null; readonly noteShort: string | null };
   /** A hostile's shields, armour and point defence at a glance (e.g. "Shields resist NRG 40% · Armour 12% · Point defence"). */
   readonly defence?: string;
   /**
@@ -186,7 +209,7 @@ export interface TargetView {
 /** The DEEP SCAN button for a landmark or rock, or SCANNING with progress while one runs. */
 function deepScanAction(content: Content, state: GameState, known: boolean): { secondary?: ContextAction } {
   const deep = state.scanner.deep;
-  if (deep !== null && deep.target === state.target) return { secondary: { kind: 'deep-scan', label: `SCANNING ${Math.floor((deep.ticks * 100) / DEEP_SCAN_TICKS)}%`, enabled: false, reason: 'Hold steady: deep scan in progress' } };
+  if (deep !== null && deep.target === state.target) return { secondary: { kind: 'deep-scan', label: `SCANNING ${Math.floor((deep.ticks * 100) / DEEP_SCAN_TICKS)}%`, enabled: false, reason: 'Hold steady: deep scan in progress', progress: Math.min(1, deep.ticks / DEEP_SCAN_TICKS) } };
   if (known) return {};
   const blocker = deepScanBlocker(content, state, state.target);
   if (blocker === 'nothing-to-learn' || blocker === 'docked' || blocker === 'no-target') return {};
@@ -199,6 +222,12 @@ function contactDetail(content: Content, state: GameState, contact: ContactDef):
   const names = [...new Set(people.map((r) => r.name))].join(' and ');
   const talked = state.flags[`dialogue.done.${contact.dialogue}`] === true;
   return `${people.length > 1 ? 'Persons' : 'Person'} · ${names} · ${talked ? 'spoken to' : 'signalling'}`;
+}
+
+function speakerOf(content: Content, dialogue: string): { speaker?: string } {
+  const d = content.dialogues.get(dialogue);
+  const speaker = d?.nodes[d.start]?.speaker;
+  return speaker === undefined ? {} : { speaker };
 }
 
 function contactReading(content: Content, contact: ContactDef): { reading?: SpeciesReading } {
@@ -228,7 +257,8 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
       const blocker = miningBlocker(content, state);
       action = { kind: 'mine', label: 'MINE', enabled: blocker === null, reason: blocker === null ? 'In range' : miningBlockerText(blocker) };
     }
-    return { id: asteroid.id, name: organism?.label === 'Living growth' ? 'Living reef' : 'Asteroid', detail, distance, x: asteroid.x, y: asteroid.y, radius: asteroid.radius, action, ...deepScanAction(content, state, known), ...(organism ? { reading: organism } : {}) };
+    const reef = organism?.label === 'Living growth';
+    return { id: asteroid.id, kind: reef ? 'reef' : 'rock', name: reef ? 'Living reef' : 'Asteroid', detail, sprite: `${resource.asteroidSprite}.${asteroid.kind}`, status: [], distance, x: asteroid.x, y: asteroid.y, radius: asteroid.radius, action, ...deepScanAction(content, state, known), ...(organism ? { reading: organism } : {}) };
   }
 
   const station = sector.stations.find((s) => s.id === state.target);
@@ -236,7 +266,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const d = Math.hypot(state.ship.x - station.x, state.ship.y - station.y);
     const inRange = d <= station.dockRadius;
     return {
-      id: station.id, name: station.name, detail: 'Station · trade and workshop', distance: Math.max(0, Math.round(d - station.dockRadius)), x: station.x, y: station.y, radius: station.collisionRadius,
+      id: station.id, kind: 'station', name: station.name, detail: 'Station · trade and workshop', sprite: station.sprite, status: [], distance: Math.max(0, Math.round(d - station.dockRadius)), x: station.x, y: station.y, radius: station.collisionRadius,
       action: { kind: 'dock', label: 'DOCK', enabled: inRange, reason: inRange ? 'In range' : 'Fly closer' },
     };
   }
@@ -264,9 +294,9 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
             ? now === 'fleeing' ? 'Patrol: moving on' : hailOf(def, state)?.warning === true ? 'Patrol: closing to warn you' : 'Patrol: closing to check your transponder'
             : { closing: 'Closing in', charging: 'Charging guns', firing: `Shooting at ${victim(enemy.aim)}`, repositioning: 'Repositioning', fleeing: enemy.encounter !== null ? 'Returning to its post' : def.wildlife !== null ? 'Going home' : 'Fleeing', regrouping: 'Regrouping', resting: def.wildlife !== null ? 'At rest' : 'Holding still' }[now];
     // A boss with limbs or a calm route (the Glassmother) keeps both in view on its note line, and its chime cues the nodules.
-    const parts = wing ? null : partsNote(content, state, def, enemy);
-    const telegraph = !disabled && now === 'charging' && phase !== null ? (parts !== null ? partsTelegraph(content, state, phase.telegraph, enemy) : phase.telegraph) : null;
-    const boss = def.boss === null || phase === null ? undefined : { title: def.boss.title, phase: enemy.phase + 1, phases: def.boss.phases.length, phaseName: phase.name, warning: telegraph, note: [bossNote(state, def, enemy), parts].filter((x) => x !== null).join(' · ') || null };
+    const lines = wing ? null : bossLines(content, state, def, enemy);
+    const telegraph = lines?.warning ?? null;
+    const boss = def.boss === null || phase === null || lines === null ? undefined : { title: def.boss.title, phase: enemy.phase + 1, phases: def.boss.phases.length, phaseName: phase.name, warning: telegraph, note: lines.note, banner: lines.banner, noteShort: lines.noteShort };
     const meter = !disabled && enemy.disable > 0 ? ` · Disable ${Math.floor((enemy.disable * 100) / (def.hull * 1000))}%` : '';
     // A knocked-out subsystem is telegraphed with its countdown (masterplan "damage cues indicate subsystem consequences").
     const outage = SUBSYSTEMS.filter((x) => subsystemDown(enemy.subsystems, x, state.tick)).map((x) => ` · ${SUBSYSTEM_WORDS[x]} ${Math.ceil((enemy.subsystems[x] - state.tick) / SIM_HZ)}s`).join('');
@@ -305,7 +335,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     } else if (organism !== null) {
       secondary = organism as ContextAction;
     } else if (state.boarding !== null) {
-      secondary = { kind: 'abort-board', label: 'ABORT', enabled: true, reason: `Boarding team aboard · ${Math.floor((state.boarding.ticks * 100) / LINK_TICKS)}%` };
+      secondary = { kind: 'abort-board', label: 'ABORT', enabled: true, reason: `Boarding team aboard · ${Math.floor((state.boarding.ticks * 100) / LINK_TICKS)}%`, progress: Math.min(1, state.boarding.ticks / LINK_TICKS) };
     } else if (stats.boarding > 0) {
       const c = contest(content, state, enemy);
       const blocker = boardingBlocker(content, state);
@@ -327,7 +357,16 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     // Without a pod, the terms sit beside ATTACK; with one, they come third.
     const second = state.boarding === null ? (secondary ?? terms) : undefined;
     const third = state.boarding === null && secondary !== undefined ? terms : undefined;
-    return { id: enemy.id, name: def.name, detail, distance: Math.max(0, Math.round(d - stats.weaponRange)), x: enemy.x, y: enemy.y, radius: def.collisionRadius, action: shown, ...(second ? { secondary: second } : {}), ...(third ? { tertiary: third } : {}), hostile: !patrolling && !(def.wildlife !== null && (enemy.mode === 'idle' || enemy.mode === 'flee')), ...(boss ? { boss } : {}), defence: defenceLine(content, def), ...(reading ? { reading } : {}) };
+    const status: TargetStatus[] = disabled
+      ? ['disabled']
+      : [
+          ...(patrolling ? (['patrol'] as const) : []),
+          ...(telegraph !== null || (now === 'charging' && phase !== null) ? (['charging'] as const) : []),
+          ...(def.wildlife !== null ? ([enemy.mode === 'idle' ? 'resting' : enemy.mode === 'flee' ? 'fleeing' : 'roused'] as const) : now === 'fleeing' ? (['fleeing'] as const) : now === 'resting' ? (['resting'] as const) : []),
+          ...(now === 'firing' && enemy.aim === null && !patrolling ? (['firing'] as const) : []),
+        ];
+    const bars = { hull: Math.ceil(enemy.hull / 1000), hullMax: def.hull, shield: Math.ceil(enemy.shield / 1000), shieldMax: def.shield };
+    return { id: enemy.id, kind: def.creature ? 'creature' : 'ship', name: def.name, detail, sprite: def.sprite, status, bars, distance: Math.max(0, Math.round(d - stats.weaponRange)), x: enemy.x, y: enemy.y, radius: def.collisionRadius, action: shown, ...(second ? { secondary: second } : {}), ...(third ? { tertiary: third } : {}), hostile: !patrolling && !(def.wildlife !== null && (enemy.mode === 'idle' || enemy.mode === 'flee')), ...(boss ? { boss } : {}), defence: defenceLine(content, def), ...(reading ? { reading } : {}) };
   }
 
   const ally = convoyOfAlly(state, state.target);
@@ -337,7 +376,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const d = Math.hypot(state.ship.x - ally.ship.x, state.ship.y - ally.ship.y);
     const status = ally.ship.arrived ? 'arrived' : convoyHolding(content, state, ally.convoy) ? 'holding for its escort' : 'under way';
     return {
-      id: ally.ship.id, name: ship.name, detail: `${def.name} · allied freighter · Hull ${Math.ceil(ally.ship.hull / 1000)}/${ship.hull} · Shield ${Math.ceil(ally.ship.shield / 1000)}/${ship.shield} · ${status}`,
+      id: ally.ship.id, kind: 'ally', name: ship.name, sprite: ship.sprite, status: [], bars: { hull: Math.ceil(ally.ship.hull / 1000), hullMax: ship.hull, shield: Math.ceil(ally.ship.shield / 1000), shieldMax: ship.shield }, detail: `${def.name} · allied freighter · Hull ${Math.ceil(ally.ship.hull / 1000)}/${ship.hull} · Shield ${Math.ceil(ally.ship.shield / 1000)}/${ship.shield} · ${status}`,
       distance: Math.max(0, Math.round(d)), x: ally.ship.x, y: ally.ship.y, radius: ship.collisionRadius, action: { kind: 'none' }, hostile: false, ally: true,
     };
   }
@@ -354,7 +393,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const locked = gate.requires !== null && !state.flags[gate.requires.flag];
     const reason = locked ? gate.requires!.lockedText : lane && fuel < gate.fuel ? `Needs ${gate.fuel} fuel cell: buy at a station` : inRange ? 'In the ring' : 'Fly into the ring';
     return {
-      id: gate.id, name: gate.name, detail: locked ? `${detail} · closed` : detail, distance: Math.max(0, Math.round(d - JUMP_RANGE)), x: gate.x, y: gate.y, radius: 24,
+      id: gate.id, kind: 'gate', name: gate.name, detail: locked ? `${detail} · closed` : detail, sprite: 'station.union.jump-gate', status: [], distance: Math.max(0, Math.round(d - JUMP_RANGE)), x: gate.x, y: gate.y, radius: 24,
       action: { kind: 'jump', label: lane ? `JUMP · ${gate.fuel} FUEL` : 'JUMP', enabled: !locked && inRange && fuel >= gate.fuel, reason },
     };
   }
@@ -386,7 +425,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     // The tow is the main action when there is nothing to strip; otherwise it sits beside SALVAGE.
     const main = action.kind === 'none' && towAction ? towAction : action;
     const extra = main === towAction ? {} : towAction ? (scan.secondary ? { secondary: scan.secondary, tertiary: towAction } : { secondary: towAction }) : scan;
-    return { id: landmark.id, name: charted ? landmark.name : `Unknown ${landmark.kind} signal`, detail, distance: Math.max(0, Math.round(d - reach)), x: landmark.x, y: landmark.y, radius: Math.max(14, landmark.collisionRadius), action: main, ...(main === towAction ? scan : extra) };
+    return { id: landmark.id, kind: loot !== null || tow !== null ? 'wreck' : 'landmark', name: charted ? landmark.name : `Unknown ${landmark.kind} signal`, detail, sprite: landmark.sprite, status: [], distance: Math.max(0, Math.round(d - reach)), x: landmark.x, y: landmark.y, radius: Math.max(14, landmark.collisionRadius), action: main, ...(main === towAction ? scan : extra) };
   }
 
   const site = sector.claimSites.find((s) => s.id === state.target);
@@ -398,7 +437,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     if (colony !== null) {
       const index = state.colonies.indexOf(colony) + 1;
       return {
-        id: site.id, name: site.claimedName, detail: `Your claim${state.colonies.length > 1 ? ` ${index} of ${state.colonies.length}` : ''} · ${colony.buildings.length}/${site.sockets.length} sockets built`,
+        id: site.id, kind: 'site', name: site.claimedName, sprite: site.sprite, status: [], detail: `Your claim${state.colonies.length > 1 ? ` ${index} of ${state.colonies.length}` : ''} · ${colony.buildings.length}/${site.sockets.length} sockets built`,
         distance: Math.max(0, Math.round(d - site.manageRadius)), x: site.x, y: site.y, radius: site.collisionRadius,
         action: { kind: 'manage', label: 'MANAGE', enabled: inRange, reason: inRange ? 'In range' : 'Fly closer' },
       };
@@ -406,7 +445,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     // The Claim command's own rule: the deed for this rock first, then the licence count ("Claims 1/1").
     const blocked = claimBlocker(state, site);
     return {
-      id: site.id, name: site.name, detail: `Unclaimed · ${site.sockets.length} building sockets · ${claims}`,
+      id: site.id, kind: 'site', name: site.name, sprite: site.sprite, status: [], detail: `Unclaimed · ${site.sockets.length} building sockets · ${claims}`,
       distance: Math.max(0, Math.round(d - site.manageRadius)), x: site.x, y: site.y, radius: site.collisionRadius,
       action: { kind: 'claim', label: 'CLAIM', enabled: inRange && blocked === null, reason: blocked?.text ?? (inRange ? 'In range' : 'Fly closer') },
     };
@@ -415,14 +454,14 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
   // Chapter 6: a resonant nodule on a boss, a vault console (src/application/chapter6-views.ts).
   const nodule = noduleTargetView(content, state, state.target);
   if (nodule) {
-    const { scan, ...rest } = nodule;
-    return { ...rest, action: scan === null ? { kind: 'none' } : (scan as ContextAction) };
+    const { scan, ringing, ...rest } = nodule;
+    return { ...rest, kind: 'nodule', sprite: null, status: ringing ? ['ringing'] : [], action: scan === null ? { kind: 'none' } : (scan as ContextAction) };
   }
   const console = consoleTargetView(content, state, state.target);
   if (console) {
-    const { scan, power, ...rest } = console;
+    const { scan, power, lit, ...rest } = console;
     const main = power.kind === 'none' ? (scan ?? { kind: 'none' as const }) : power;
-    return { ...rest, action: main as ContextAction, ...(power.kind !== 'none' && scan !== null ? { secondary: scan as ContextAction } : {}) };
+    return { ...rest, kind: 'console', sprite: 'station.meridian.vault-console', status: lit ? ['lit'] : [], action: main as ContextAction, ...(power.kind !== 'none' && scan !== null ? { secondary: scan as ContextAction } : {}) };
   }
 
   const contact = visibleContacts(sector, state).find((c) => c.id === state.target);
@@ -431,7 +470,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const inRange = d <= contact.talkRadius;
     return {
       // Who is aboard, from content/species.json: always people (a contact is someone you talk to).
-      id: contact.id, name: contact.name, detail: contactDetail(content, state, contact), ...contactReading(content, contact), distance: Math.max(0, Math.round(d - contact.talkRadius)), x: contact.x, y: contact.y, radius: contact.collisionRadius,
+      id: contact.id, kind: 'person', name: contact.name, detail: contactDetail(content, state, contact), sprite: contact.sprite, status: [], ...speakerOf(content, contact.dialogue), ...contactReading(content, contact), distance: Math.max(0, Math.round(d - contact.talkRadius)), x: contact.x, y: contact.y, radius: contact.collisionRadius,
       action: { kind: 'talk', label: 'TALK', enabled: inRange, reason: inRange ? 'In range' : 'Fly closer' },
     };
   }
@@ -1985,23 +2024,114 @@ export function selectSupplies(content: Content, state: GameState): { readonly i
 
 // ---------- Bosses, allies and set pieces ----------
 
-/** The boss intent line between telegraphs: its phase mechanic as it stands (null when there is nothing to say). */
-function bossNote(state: GameState, def: EnemyDefLike, enemy: EnemyStateLike): string | null {
+/** The boss intent line between telegraphs: its phase mechanic as it stands, in full and as a few banner words (null when there is nothing to say). */
+function bossNote(state: GameState, def: EnemyDefLike, enemy: EnemyStateLike): { readonly full: string; readonly short: string } | null {
   const phase = bossPhase(def, enemy);
   if (phase === null) return null;
+  const secs = Math.ceil((enemy.generatorDownUntilTick - state.tick) / SIM_HZ);
   if (phase.shieldWall !== null) {
-    if (wallUp(def, enemy, state.tick)) return `SHIELD WALL: hits feed its generator (ion best) · ${Math.floor((enemy.generator * 100) / (phase.shieldWall.strength * 1000))}%`;
-    return `GENERATOR DOWN ${Math.ceil((enemy.generatorDownUntilTick - state.tick) / SIM_HZ)}s: its hull is open`;
+    const pct = Math.floor((enemy.generator * 100) / (phase.shieldWall.strength * 1000));
+    if (wallUp(def, enemy, state.tick)) return { full: `SHIELD WALL: hits feed its generator (ion best) · ${pct}%`, short: `SHIELD WALL ${pct}% · ION BEST` };
+    return { full: `GENERATOR DOWN ${secs}s: its hull is open`, short: `WALL DOWN ${secs}s · HULL OPEN` };
   }
   if (phase.plates !== null) {
     // Ice plates (the Comet Maw): kinetic and explosive fire cracks them; a sweeping band regrows them.
-    if (state.tick >= enemy.generatorDownUntilTick) return `ICE PLATES: kinetic and explosive fire cracks them (bands regrow them) · ${Math.floor((enemy.generator * 100) / (phase.plates.strength * 1000))}%`;
-    return `PLATES SHATTERED ${Math.ceil((enemy.generatorDownUntilTick - state.tick) / SIM_HZ)}s: its hull is open`;
+    const pct = Math.floor((enemy.generator * 100) / (phase.plates.strength * 1000));
+    if (state.tick >= enemy.generatorDownUntilTick) return { full: `ICE PLATES: kinetic and explosive fire cracks them (bands regrow them) · ${pct}%`, short: `ICE PLATES ${pct}%` };
+    return { full: `PLATES SHATTERED ${secs}s: its hull is open`, short: `PLATES DOWN ${secs}s · HULL OPEN` };
   }
   const escorts = state.encounter.wing.filter((e) => e.group === `escort:${enemy.id}`).length;
-  if (escorts > 0) return `${escorts} escort${escorts === 1 ? '' : 's'} out: they fly at you, it keeps its distance`;
-  if (phase.ram !== null) return 'Rams between broadsides: watch the charge line and sidestep it';
+  if (escorts > 0) return { full: `${escorts} escort${escorts === 1 ? '' : 's'} out: they fly at you, it keeps its distance`, short: `${escorts} ESCORT${escorts === 1 ? '' : 'S'} OUT` };
+  if (phase.ram !== null) return { full: 'Rams between broadsides: watch the charge line and sidestep it', short: 'RAMS · SIDESTEP THE LINE' };
   return null;
+}
+
+/** Banner words joined, keeping only as many parts as fit the banner (the info panel has them all). */
+function bannerJoin(parts: readonly (string | null)[]): string | null {
+  let out = '';
+  for (const p of parts) {
+    if (p === null) continue;
+    const next = out === '' ? p : `${out} · ${p}`;
+    if (out !== '' && next.length > BANNER_WORDS) break;
+    out = next;
+  }
+  return out === '' ? null : out;
+}
+
+/** The longest a boss note banner grows before parts are left to the info panel. */
+const BANNER_WORDS = 32;
+
+/** A telegraph's banner words: its own (content), or the line's opening words (content without one). */
+export function telegraphBanner(phase: { readonly telegraph: string; readonly banner: string | null }): string {
+  return phase.banner ?? (phase.telegraph.split(':')[0] ?? phase.telegraph).trim().toUpperCase();
+}
+
+/**
+ * A boss's lines for the HUD (shared by its target view and the boss bar): the telegraph while it charges (in full,
+ * and as the flashing banner's few words), and between telegraphs its phase mechanic and limbs or calm route.
+ */
+export function bossLines(content: Content, state: GameState, def: EnemyDef, enemy: EnemyStateLike & Parameters<typeof partsNote>[3]): { readonly warning: string | null; readonly banner: string | null; readonly note: string | null; readonly noteShort: string | null; readonly ringing: boolean } {
+  const phase = bossPhase(def, enemy);
+  const parts = partsNote(content, state, def, enemy);
+  const disabled = isDisabled(enemy, state.tick);
+  const now = enemyIntent(enemy, def, state.tick);
+  const charging = !disabled && now === 'charging' && phase !== null;
+  const warning = charging ? (parts !== null ? partsTelegraph(content, state, phase.telegraph, enemy) : phase.telegraph) : null;
+  const note = bossNote(state, def, enemy);
+  const partsShort = partsNoteShort(content, state, def, enemy);
+  return {
+    warning,
+    banner: charging ? telegraphBanner(phase) : null,
+    note: [note?.full ?? null, parts].filter((x) => x !== null).join(' · ') || null,
+    noteShort: bannerJoin([note?.short ?? null, partsShort]),
+    // The calm route's cue: a nodule still to read rings while it charges.
+    ringing: charging && warning !== phase.telegraph,
+  };
+}
+
+export interface BossBarView {
+  readonly id: string;
+  readonly name: string;
+  readonly title: string;
+  readonly hull: number;
+  readonly hullMax: number;
+  readonly shield: number;
+  readonly shieldMax: number;
+  /** 1-based phase, of how many, and its name. */
+  readonly phase: number;
+  readonly phases: number;
+  readonly phaseName: string;
+  readonly warning: string | null;
+  readonly banner: string | null;
+  readonly note: string | null;
+  readonly noteShort: string | null;
+  /** Its nodules ring now (the calm route's scan window). */
+  readonly ringing: boolean;
+  readonly targeted: boolean;
+}
+
+/** The boss bar (M5-HUD-01): the boss out in this fight, whether or not it is the target; null with none. */
+export function selectBossBar(content: Content, state: GameState): BossBarView | null {
+  const enemy = state.encounter.enemy;
+  if (enemy === null || state.dockedAt !== null) return null;
+  const def = content.enemies.get(enemy.def);
+  const phase = def ? bossPhase(def, enemy) : null;
+  if (!def || def.boss === null || phase === null) return null;
+  const lines = bossLines(content, state, def, enemy);
+  return {
+    id: enemy.id,
+    name: def.name,
+    title: def.boss.title,
+    hull: Math.ceil(enemy.hull / 1000),
+    hullMax: def.hull,
+    shield: Math.ceil(enemy.shield / 1000),
+    shieldMax: def.shield,
+    phase: enemy.phase + 1,
+    phases: def.boss.phases.length,
+    phaseName: phase.name,
+    ...lines,
+    targeted: state.target === enemy.id,
+  };
 }
 type EnemyDefLike = Parameters<typeof bossPhase>[0];
 type EnemyStateLike = Parameters<typeof bossPhase>[1];

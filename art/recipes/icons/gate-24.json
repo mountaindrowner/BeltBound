@@ -1,0 +1,56 @@
+{
+  "id": "icon.hud.gate.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 24x24, gate: a teal jump ring with a pale arrow through it (jump) (M5-HUD-01 flight HUD).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "2": { "ramp": "coolant-teal", "tone": 1, "shade": "flat" },
+    "3": { "ramp": "coolant-teal", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "coolant-teal", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "coolant-teal", "tone": 4, "shade": "flat" },
+    "d": { "ramp": "steel", "tone": 3, "shade": "flat" },
+    "e": { "ramp": "steel", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    "........................",
+    "........................",
+    "........55544433........",
+    "......554444444333......",
+    ".....5443......4333.....",
+    "....543..........332....",
+    "...543............332...",
+    "...54..............32...",
+    "..543.......e......332..",
+    "..54........ee......32..",
+    "..54..eeeeeeede.....32..",
+    "..54..edddddddde....32..",
+    "..44..eddddddddde...22..",
+    "..44..edddddddde....22..",
+    "..43..eeeeeeede.....22..",
+    "..43........ee......22..",
+    "..433.......e......222..",
+    "...43..............22...",
+    "...433............222...",
+    "....433..........222....",
+    ".....4333......2222.....",
+    "......333322222222......",
+    "........33222222........",
+    "........................"
+  ],
+  "anchors": []
+}

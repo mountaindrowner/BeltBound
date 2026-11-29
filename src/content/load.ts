@@ -17,6 +17,18 @@ const resourceSchema = z.strictObject({ id: id('resource'), name: z.string().min
 const slotType = z.enum(['mining', 'weapon', 'utility']);
 const damageType = z.enum(['kinetic', 'energy', 'ion', 'explosive']);
 const permille = z.number().int().min(0).max(1000);
+
+/**
+ * The flight HUD's objective chip (M5-HUD-01): a few words of its own (the chip adds the count and the way), never a
+ * cut-down sentence. Optional in the schema so new content still loads (the chip then falls back to the kind's words);
+ * tests/unit/hud-text.test.ts holds every shipped objective, route, tutorial step and boss telegraph to having one.
+ */
+export const HUD_SHORT_MAX = 24;
+/** A route's word or two for the chip ("Hunt or Calm"). */
+export const ROUTE_SHORT_MAX = 12;
+/** The flight HUD's boss warning banner (M5-HUD-01). */
+export const BANNER_MAX = 28;
+const hudShort = (max: number) => z.string().min(2).max(max).regex(/^[^{}:\n]+$/, 'a few plain words: no placeholders, colons or line breaks').nullable().default(null);
 /** Resistance by damage type in permille; types left out resist nothing. */
 const typeTable = z.strictObject({ kinetic: permille.default(0), energy: permille.default(0), ion: permille.default(0), explosive: permille.default(0) }).default({ kinetic: 0, energy: 0, ion: 0, explosive: 0 });
 /**
@@ -295,6 +307,8 @@ const enemySchema = z.strictObject({
             speedPercent: z.number().int().min(20).max(300),
             rhythm: z.strictObject({ charge: z.number().int().min(6).max(300), fire: z.number().int().min(1).max(300), reposition: z.number().int().min(0).max(300) }),
             telegraph: z.string().min(1).max(70),
+            /** The flight HUD's warning banner while it charges (M5-HUD-01): a few words, e.g. "LUNGE · GET OFF ITS LINE". */
+            banner: z.string().min(2).max(BANNER_MAX).regex(/^[^{}:\n]+$/, 'a few plain words: no placeholders, colons or line breaks').nullable().default(null),
             regroupSeconds: z.number().int().min(0).max(20),
             escorts: z.strictObject({ enemy: id('enemy'), count: z.number().int().min(1).max(4) }).nullable().default(null),
             shieldWall: z.strictObject({ strength: z.number().int().min(10).max(5000), downSeconds: z.number().int().min(3).max(60), passPermille: z.number().int().min(0).max(500).default(0) }).nullable().default(null),
@@ -381,7 +395,7 @@ const requirementSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('contract'), plan: id('plan'), feePermille: z.number().int().min(0).max(5000) }),
   z.strictObject({ type: z.literal('catalogue'), count: z.number().int().min(1).max(24), text: z.string().min(1).max(120) }),
 ]);
-const objectiveBase = { id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(90), optional: z.boolean().default(false), route: z.string().regex(/^[a-z0-9-]+$/).nullable().default(null) };
+const objectiveBase = { id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(90), short: hudShort(HUD_SHORT_MAX), optional: z.boolean().default(false), route: z.string().regex(/^[a-z0-9-]+$/).nullable().default(null) };
 const fewCount = z.number().int().min(1).max(24);
 const objectiveSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...objectiveBase, kind: z.literal('flag'), key: flagKey, at: id('contact').nullable().default(null) }),
@@ -420,7 +434,7 @@ const objectiveSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...objectiveBase, kind: z.literal('vault'), vault: id('vault'), consoles: z.number().int().min(1).max(6).nullable().default(null) }),
   z.strictObject({ ...objectiveBase, kind: z.literal('sentries'), vault: id('vault'), count: z.number().int().min(1).max(8) }),
 ]);
-const routeSchema = z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(90), effects: z.array(effectSchema).default([]) });
+const routeSchema = z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(90), short: hudShort(ROUTE_SHORT_MAX), effects: z.array(effectSchema).default([]) });
 const missionSchema = z.strictObject({
   id: id('mission'),
   chapter: z.number().int().min(1).max(8),
@@ -455,7 +469,7 @@ const dialogueSchema = z.strictObject({
 });
 const coachTarget = z.enum(COACH_TARGETS);
 const tutorialSchema = z.strictObject({
-  steps: z.array(z.strictObject({ id: z.enum(['move', 'select', 'mine', 'dock', 'sell', 'fit', 'talk', 'claim', 'build', 'refine', 'free']), text: z.string().min(1).max(140), dockedText: z.string().min(1).max(140).nullable().default(null), target: coachTarget.default('none'), detail: z.string().min(1).max(280).nullable().default(null) })).min(1),
+  steps: z.array(z.strictObject({ id: z.enum(['move', 'select', 'mine', 'dock', 'sell', 'fit', 'talk', 'claim', 'build', 'refine', 'free']), text: z.string().min(1).max(140), dockedText: z.string().min(1).max(140).nullable().default(null), short: hudShort(HUD_SHORT_MAX), target: coachTarget.default('none'), detail: z.string().min(1).max(280).nullable().default(null) })).min(1),
   lessons: z.array(z.strictObject({ id: id('lesson'), trigger: z.enum(LESSON_CONDITIONS), done: z.enum(LESSON_CONDITIONS).nullable(), target: coachTarget, text: z.string().min(1).max(140), detail: z.string().min(1).max(280).nullable().default(null) })).max(64).default([]),
 });
 const portraitFace = z.tuple([z.number().int().min(0).max(95), z.number().int().min(0).max(111)]);
