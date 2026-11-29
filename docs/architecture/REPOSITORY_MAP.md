@@ -124,3 +124,4 @@ node_modules/                     [G,L]
 - `art/pixellab/clean/icons/`, `art/pixellab/manifest-m5-art-05.json`, `art/provenance/pixellab-m5-art-05.md` [T] PixelLab icon candidates (not compiled)
 - `docs/testing/evidence/m5-art-05/` [R]
 - `docs/design/menu-system.md` [T] the menu system plan (M5-UI-02)
+- `src/ui/map-labels.ts` [T] sector chart label placement (no overlaps; pure)
