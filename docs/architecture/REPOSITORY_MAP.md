@@ -115,6 +115,7 @@ node_modules/                     [G,L]
 - `src/domain/{fauna,parts,vaults,rescue}.ts` [T] wild creatures, a boss's limbs/nodules/beacons, vault consoles and sentries, probe rescue; `src/application/chapter6-views.ts` [T] their target-card lines
 - `tools/art/nacre-structures.ts`, `tools/art/lib/nacre-sky.ts`, `tools/art/creature-nacre.ts` [T]; `art/recipes/backgrounds/nacre-*.json`, `art/recipes/stations/{farwatch-*,vault-*}.json`, `art/recipes/creatures/` [T]
 - `art/pixellab/manifest-m5-art-04.json`, raw with sidecars, clean, and `art/provenance/pixellab-m5-art-04.md` [T]
-- `tests/integration/{nacre,chapter6-mechanics}.test.ts`; fixture `save-v18-*` [T]
-- `docs/testing/evidence/{m4-nacre,m4-ch6-mechanics,m5-art-04}/` [R]
+- `tests/integration/{nacre,chapter6-mechanics,chapter6}.test.ts`; fixture `save-v18-*` [T]
+- `art/recipes/stations/farwatch-probe.json` [T]
+- `docs/testing/evidence/{m4-nacre,m4-ch6-mechanics,m4-ch6,m5-art-04}/` [R]
 

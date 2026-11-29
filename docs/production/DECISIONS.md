@@ -448,3 +448,16 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Boss length | Hunt 5.9 min with the chapter 6 baseline fit (asserted 5–8), 3.8 with a double autocannon and missiles; the calm route 3.2–4.3 min (shorter than the boss target) | owner balance |
 | Plans | "Lab plan" = `blueprint.plan.building.advanced-lab`; "relic technology plan" = `blueprint.plan.recipe.relic-core`; advanced lab power −30 on the game's scale (18 kW) | — |
 | Placement at merge | The coordinator moved the spawning reef nest to the Reef Fringe (its wake reached Farwatch Lab) and the Silent Vault onto the Nave Nacre built: consoles north, south-east and south-west in the alcoves (sequence south-east → north → south-west), the seal on the Heart | missions agent's look in the built game |
+
+## 2026-11-29 — chapter 6, Things in the Dark (M4-17c)
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| 6.1 "adaptive plating" | 4 `resource.adaptive-plate` to the first claim's storage, exactly the Manta plan's extra; the masterplan's word also matches the Adaptive plating module | owner |
+| Manta blueprint | A real shipyard plan: the medium-hull bill plus 4 adaptive plates (860 Cr, inside the 20% cap); locked until 6.2 | — |
+| Equal rewards | Both 6.2 routes pay 15,000 Cr and the Manta plan; neither changes standing | owner balance |
+| Probe | `landmark.farwatch-probe` at (1950, 1600), salvage exactly one probe, 750 from the spawning reef (its rays guard within 650); the sample sled stays an ordinary cache | — |
+| Reliquary wreck | A claim flag only; recovering a 110k heavy hull would contradict the "no heavy hull" exit | chapter 7 |
+| Chapter 7 hand-off | `unlock.red-meridian` and `unlock.capital-projects` are flags; Red Meridian is not built | M4 chapter 7 |
+| Sentries objective | Optional and done once the vault opens ("Survive … or silence"), as the mechanic counts it | — |
+| No lesson card | Heat and biological defences are taught by Quill, the target card and the catalogue toast; a lesson needs a new tutorial trigger | M4-22 |

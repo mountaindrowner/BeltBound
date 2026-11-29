@@ -2,6 +2,15 @@
 
 User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is reserved for the public release.
 
+## 0.26.0 — Nacre and chapter 6: Things in the Dark (unreleased)
+
+- **Nacre**, a sixth system through a lane from Pale's Comet Approach: Farwatch Lab and its Shallows, the Nursery's living reef and the Glassmother's Cradle, and the Silent Vault's colonnade around a sealed Heart, under a living sky with a drifting leviathan. Biomass, chitin, relic fragments and bio-gel.
+- **Chapter 6**: **Distress at Farwatch** (Dr. Lian Quill's call: scan three creatures and rescue a stranded probe), **The Glassmother** (hunt her limbs and core, or read her ringing nodules and silence the Meridian beacons to calm her; either way pays the same), **Silent Vault** (route power to three consoles in the order their glyphs give, survive or silence the sentries, and recover the Heart's coordinates and a wreck claim).
+- **Wild creatures**: shardlings drawn by engine heat, spore rays guarding their reef, armoured crawlers that turn their shells to you; kills drop biomass or chitin; a Farwatch catalogue of what you have scanned. People are never targets: the game tells a person from a creature on the target card.
+- The advanced lab (adaptive plates, relic cores) and the Manta's hull plan.
+- New faces: Dr. Lian Quill, Tuesday, Ink-in-a-Cup and Prism-Under-Rain; the Glassmother, the shardling, spore ray and crawler; the Nacre Gardens theme and new creature and vault sounds (candidate, PixelLab-assisted).
+- Saves move to schema 19 (creatures, vaults, organism scans); older saves migrate.
+
 ## 0.25.0 — Pale and chapter 5: The Great Haul (unreleased)
 
 - **Pale**, a fifth system past the Freeport and the Helix Gate: Comet Approach and Procession Watch (the Choir of Routes, who charge no tolls), the Tail Field and the Deep Core, under a living comet with a coma, jets and two tails. Xenon and volatile ice to mine; its own recorded theme, Pale Procession.
