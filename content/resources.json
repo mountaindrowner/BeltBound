@@ -30,6 +30,6 @@
     {"id": "resource.adaptive-plate", "name": "Adaptive plates", "referencePrice": 215, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.carbon", "kind": "processed"},
     {"id": "resource.relic-core", "name": "Relic core", "referencePrice": 950, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.quartz", "kind": "processed"},
     {"id": "resource.research-sample", "name": "Research samples", "referencePrice": 160, "hardnessPermille": 1000, "protected": false, "asteroidSprite": "asteroid.carbon", "kind": "processed"},
-    {"id": "resource.farwatch-probe", "name": "Farwatch probe", "referencePrice": 1, "hardnessPermille": 1000, "protected": true, "asteroidSprite": "asteroid.ferrite", "kind": "processed"}
+    {"id": "resource.farwatch-probe", "name": "Reef probe", "referencePrice": 1, "hardnessPermille": 1000, "protected": true, "asteroidSprite": "asteroid.ferrite", "kind": "processed"}
   ]
 }

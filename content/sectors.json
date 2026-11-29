@@ -3928,6 +3928,10 @@
               "target": 80,
               "stock": 5
             },
+            "resource.research-sample": {
+              "target": 60,
+              "stock": 4
+            },
             "resource.bio-gel": {
               "target": 120,
               "stock": 220
@@ -4222,6 +4226,27 @@
             "cargo": {
               "resource.biomass": 16
             }
+          }
+        },
+        {
+          "id": "landmark.farwatch-probe",
+          "name": "Stranded probe FW-7",
+          "kind": "wreck",
+          "sprite": "station.farwatch.probe",
+          "rotation": 2.4,
+          "x": 1950,
+          "y": 1600,
+          "collisionRadius": 0,
+          "description": "Farwatch's reef probe, tumbling slowly past the Reef Fringe with its vanes folded. Its recorder is still running. Its last log line reads 'big, glass, singing'.",
+          "salvage": {
+            "credits": 0,
+            "cargo": {
+              "resource.farwatch-probe": 1
+            }
+          },
+          "rescue": {
+            "item": "resource.farwatch-probe",
+            "station": "station.nacre.farwatch-lab"
           }
         }
       ]

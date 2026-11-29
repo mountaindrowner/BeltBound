@@ -849,6 +849,171 @@
         { "type": "transmission", "dialogue": "dialogue.pip.chapter-five" }
       ],
       "rewardText": "12,000 Cr, the shipyard licence, heavy hull plans, a drone fabricator plan (no fabricator exists yet) and the lane to Nacre (out of Comet Approach)"
+    },
+    {
+      "id": "mission.ch6.farwatch-distress",
+      "chapter": 6,
+      "code": "6.1",
+      "title": "Distress at Farwatch",
+      "giver": "Dr. Lian Quill",
+      "summary": "Farwatch Lab lost its reef probe, and Nacre's creatures have been restless ever since. Dr. Lian Quill wants a pilot who scans before cutting: read three kinds of creature, learn what draws them (heat) and how they defend themselves, and bring the probe home.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch5.rock-to-ship"], "flags": ["unlock.nacre"] },
+      "minutes": [25, 45],
+      "startEffects": [
+        { "type": "flag", "key": "nacre.quill" },
+        { "type": "transmission", "dialogue": "dialogue.quill.distress-call" }
+      ],
+      "stages": [
+        {
+          "id": "answer",
+          "text": "Answer Farwatch's distress call",
+          "objectives": [
+            { "id": "meet-quill", "kind": "flag", "key": "farwatch.briefed", "at": "contact.lian-quill", "text": "Hear Dr. Lian Quill at Farwatch Lab, in Nacre" }
+          ]
+        },
+        {
+          "id": "survey",
+          "text": "Read the wildlife and bring the probe home",
+          "objectives": [
+            { "id": "scan", "kind": "scanOrganism", "count": 3, "distinct": true, "text": "SCAN three kinds of creature: the shardling shoal, the reef's spore rays and crawlers" },
+            { "id": "probe", "kind": "rescue", "landmark": "landmark.farwatch-probe", "text": "Salvage probe FW-7 past the Reef Fringe and dock with it at Farwatch Lab" },
+            { "id": "sled", "kind": "salvage", "landmark": "landmark.sample-sled", "optional": true, "text": "Optional: the lost sample sled's cold boxes, south of the Lab" }
+          ],
+          "effects": [{ "type": "flag", "key": "farwatch.surveyed" }]
+        },
+        {
+          "id": "report",
+          "text": "Report to Dr. Quill",
+          "objectives": [
+            { "id": "report", "kind": "flag", "key": "farwatch.reported", "at": "contact.lian-quill", "text": "Give Dr. Quill your readings and the probe's last recording (Farwatch Lab)" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 12000 },
+        { "type": "giveStorage", "resource": "resource.adaptive-plate", "units": 4, "site": null },
+        { "type": "blueprint", "plan": "plan.building.advanced-lab" },
+        { "type": "transmission", "dialogue": "dialogue.pip.farwatch" }
+      ],
+      "rewardText": "12,000 Cr, 4 adaptive plates (to your first claim's storage) and the advanced lab plan"
+    },
+    {
+      "id": "mission.ch6.glassmother",
+      "chapter": 6,
+      "code": "6.2",
+      "title": "The Glassmother",
+      "giver": "Ink-in-a-Cup",
+      "summary": "The probe's last recording: the Glassmother, the reef's oldest creature, ringing like a struck bell in the Cradle, and three Meridian beacons round her nest that never stop. She is not a person, and she is in pain. Break her limbs and bring her down, or read her nodules and silence the beacons until she quiets.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch6.farwatch-distress"], "flags": [] },
+      "minutes": [25, 45],
+      "startEffects": [
+        { "type": "flag", "key": "nacre.ink-in-a-cup" },
+        { "type": "flag", "key": "nacre.tuesday" },
+        { "type": "encounter", "id": "encounter.glassmother", "enemy": "enemy.creature.glassmother", "sector": "sector.nacre.nursery", "x": 1000, "y": 200, "radius": 650, "hullPermille": 1000 },
+        { "type": "transmission", "dialogue": "dialogue.quill.glass-call" }
+      ],
+      "stages": [
+        {
+          "id": "accord",
+          "text": "Meet the Verdant Accord in the Nursery",
+          "objectives": [
+            { "id": "meet-ink", "kind": "flag", "key": "glass.accord", "at": "contact.ink-in-a-cup", "text": "Meet Ink-in-a-Cup of the Verdant Accord at the Accord buffer (Nursery, west)" },
+            { "id": "tuesday", "kind": "flag", "key": "glass.clue", "at": "contact.tuesday", "optional": true, "text": "Optional: Tuesday has been detecting (Tuesday's garden, Nursery north-west)" }
+          ]
+        },
+        {
+          "id": "glassmother",
+          "text": "End the Glassmother's frenzy in the Cradle",
+          "routes": [
+            { "id": "hunt", "text": "Hunt her: limbs, then the core", "effects": [{ "type": "flag", "key": "glass.hunted" }] },
+            { "id": "calm", "text": "Calm her: nodules and beacons", "effects": [{ "type": "flag", "key": "glass.calmed" }] }
+          ],
+          "objectives": [
+            { "id": "limbs", "kind": "limbs", "encounter": "encounter.glassmother", "count": 4, "route": "hunt", "text": "Break her four armoured limbs: they guard her core while one stands" },
+            { "id": "core", "kind": "encounter", "encounter": "encounter.glassmother", "outcome": "destroyed", "route": "hunt", "text": "Then bring her down through three telegraphs: chorus, lunge, shatter" },
+            { "id": "nodules", "kind": "nodules", "encounter": "encounter.glassmother", "count": 3, "route": "calm", "text": "SCAN her three resonant nodules while she chimes (they ring only then)" },
+            { "id": "beacons", "kind": "beacons", "encounter": "encounter.glassmother", "count": 3, "route": "calm", "text": "Knock out the three Meridian beacons round the Cradle (ion fire keeps them dark)" },
+            { "id": "calmed", "kind": "encounter", "encounter": "encounter.glassmother", "outcome": "pacified", "route": "calm", "text": "Let her quiet" }
+          ],
+          "effects": [
+            { "type": "flag", "key": "glass.over" },
+            { "type": "transmission", "dialogue": "dialogue.quill.glass-after" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 15000 },
+        { "type": "blueprint", "plan": "plan.hull.pelagi.manta" },
+        { "type": "transmission", "dialogue": "dialogue.pip.glassmother" }
+      ],
+      "rewardText": "15,000 Cr and the Manta's blueprint (a shipyard plan); her chitin if hunted, research samples if calmed"
+    },
+    {
+      "id": "mission.ch6.silent-vault",
+      "chapter": 6,
+      "code": "6.3",
+      "title": "Silent Vault",
+      "giver": "Prism-Under-Rain",
+      "summary": "The beacons that maddened the Glassmother answered to the Silent Vault. Fly it, there is no walking in: wake its three consoles in the order their glyphs give (your scanner reads them), outlast or silence its sentries, and recover what the Heart holds. Then Farwatch's research clearance.",
+      "primary": true,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch6.glassmother"], "flags": [] },
+      "minutes": [30, 50],
+      "startEffects": [
+        { "type": "flag", "key": "nacre.prism" },
+        { "type": "vault", "vault": "vault.nacre.silent", "action": "arm" },
+        { "type": "transmission", "dialogue": "dialogue.quill.vault-call" }
+      ],
+      "stages": [
+        {
+          "id": "listen",
+          "text": "Hear the vault's only neighbour",
+          "objectives": [
+            { "id": "meet-prism", "kind": "flag", "key": "vault.briefed", "at": "contact.prism-under-rain", "text": "Hear Prism-Under-Rain in the vault rubble (Silent Vault, south-west)" },
+            { "id": "sigil", "kind": "salvage", "landmark": "landmark.vault-sigil", "optional": true, "text": "Optional: the door sigil across the causeway (relic stone, and three words)" }
+          ]
+        },
+        {
+          "id": "consoles",
+          "text": "Wake the three consoles in their order",
+          "objectives": [
+            { "id": "open", "kind": "vault", "vault": "vault.nacre.silent", "text": "ROUTE POWER to the three consoles in their order: the Heart's seal opens" },
+            { "id": "sentries", "kind": "sentries", "vault": "vault.nacre.silent", "count": 3, "optional": true, "text": "Survive its three sentries, or silence them (an ion EMP keeps one dark till a surge)" }
+          ]
+        },
+        {
+          "id": "heart",
+          "text": "Recover what the Heart holds",
+          "objectives": [
+            { "id": "heart", "kind": "reach", "sector": "sector.nacre.silent-vault", "x": 900, "y": -100, "radius": 140, "text": "Fly up to the open Heart: PIP copies its coordinates and a wreck claim" }
+          ],
+          "effects": [
+            { "type": "flag", "key": "heart.coordinates" },
+            { "type": "flag", "key": "claim.reliquary-wreck" },
+            { "type": "transmission", "dialogue": "dialogue.pip.vault-heart" }
+          ]
+        },
+        {
+          "id": "clearance",
+          "text": "Take the Heart's coordinates to Farwatch",
+          "objectives": [
+            { "id": "clearance", "kind": "flag", "key": "clearance.research", "at": "contact.lian-quill", "text": "Bring the coordinates to Dr. Quill at Farwatch Lab for research clearance" },
+            { "id": "reliquary", "kind": "flag", "key": "scanned.landmark.vault-reliquary", "optional": true, "text": "Optional: deep scan the half-buried Reliquary your claim names (outside the vault)" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 18000 },
+        { "type": "blueprint", "plan": "plan.recipe.relic-core" },
+        { "type": "flag", "key": "unlock.red-meridian" },
+        { "type": "flag", "key": "unlock.capital-projects" },
+        { "type": "transmission", "dialogue": "dialogue.pip.chapter-six" }
+      ],
+      "rewardText": "18,000 Cr and the relic core plan (advanced lab); Red Meridian and capital projects are named in your registry for chapter 7"
     }
   ]
 }

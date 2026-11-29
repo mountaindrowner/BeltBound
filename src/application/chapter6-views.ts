@@ -1,10 +1,10 @@
 import { SIM_HZ } from '../domain/clock.ts';
 import type { Content, EnemyDef } from '../domain/content-types.ts';
-import { catalogueEntryOf, nestOfGroup, sensorsFouled, shellUp, sporesBurning, wildTrigger } from '../domain/fauna.ts';
+import { catalogueCount, catalogueEntryOf, nestOfGroup, sensorsFouled, shellUp, sporesBurning, wildTrigger } from '../domain/fauna.ts';
 import { hostileById } from '../domain/hostiles.ts';
 import { agitationPermille, coreGuarded, guardingLimb, limbsBroken, limbsOut, noduleAt, noduleResonance, nodulesHere, pacifyProgress, partOf } from '../domain/parts.ts';
 import { deepScanBlocker, deepScanRange, DEEP_SCAN_TICKS } from '../domain/scanner.ts';
-import type { EnemyState, GameState } from '../domain/state.ts';
+import type { EnemyState, GameEvent, GameState } from '../domain/state.ts';
 import { consoleAt, powerBlocker, sentryOf, vaultsIn } from '../domain/vaults.ts';
 
 /**
@@ -38,7 +38,8 @@ export function focusScanAction(content: Content, state: GameState, target: stri
   if (blocker === 'nothing-to-learn' || blocker === 'docked' || blocker === 'no-target') return null;
   if (blocker === 'fouled') return { kind: 'deep-scan', label, enabled: false, reason: `Scanner fouled by spores: ${Math.ceil((state.systems.spores.sensorsUntilTick - state.tick) / SIM_HZ)}s` };
   if (blocker === 'out-of-range') return { kind: 'deep-scan', label, enabled: false, reason: `Get within ${deepScanRange(content, state, target)} to scan` };
-  return { kind: 'deep-scan', label, enabled: true, reason: noduleAt(content, state, target) !== null ? 'Reads only while it chimes (its telegraph)' : '2 s · read it for the Farwatch catalogue' };
+  const reason = noduleAt(content, state, target) !== null ? 'Reads only while it chimes (its telegraph)' : consoleAt(content, state, target) !== null ? '2 s · reads where its glyph falls in the sequence' : '2 s · read it for the Farwatch catalogue';
+  return { kind: 'deep-scan', label, enabled: true, reason };
 }
 
 /** A wild creature's state in words: what it is doing and why (resting, roused by heat, guarding its nest, going home). */
@@ -123,12 +124,13 @@ export function consoleTargetView(content: Content, state: GameState, target: st
   return { id: target, name: c.console.name, detail: `${c.def.name} · glyph ${c.console.glyph} · ${place} · ${lit} · ${c.vault.lit.length}/${c.def.consoles.length} lit`, distance: Math.max(0, Math.round(d - c.def.reach)), x: c.console.x, y: c.console.y, radius: 16, power, scan: focusScanAction(content, state, target, 'SCAN GLYPH') };
 }
 
-/** The vault's status for the HUD objective strip while you are inside it: lit consoles and the known order, in words and marks. */
+/** The vault's status for the HUD objective strip while you are inside it and it is shut: lit consoles and the known order, in words and marks. */
 export function vaultLine(content: Content, state: GameState): string | null {
   if (state.dockedAt !== null) return null;
   for (const { def, vault } of vaultsIn(content, state)) {
     if (Math.hypot(state.ship.x - def.x, state.ship.y - def.y) > def.radius) continue;
-    if (vault.status === 'open') return `${def.name} · SEAL OPEN`;
+    // Open, the puzzle is done: the strip goes back to the mission (chapter 6.3 next sends you into the Heart).
+    if (vault.status === 'open') continue;
     const order = def.sequence.map((id, i) => {
       const known = state.flags[`revealed.${def.id}.${id}`] === true;
       const c = def.consoles.find((x) => x.id === id)!;
@@ -173,6 +175,8 @@ export interface NacreMarks {
   readonly darkBeacons: readonly { readonly x: number; readonly y: number }[];
   /** Agitation from standing beacons, permille over 1000 (0 = none), for a shimmer on the boss. */
   readonly agitation: number;
+  /** Creatures calmed for good in this sector (the pacify route), resting at their posts in their pacified art. */
+  readonly resting: readonly { readonly encounter: string; readonly x: number; readonly y: number; readonly sprite: string }[];
 }
 
 export function nacreMarks(content: Content, state: GameState): NacreMarks {
@@ -189,7 +193,11 @@ export function nacreMarks(content: Content, state: GameState): NacreMarks {
     if (post) for (const b of def.pacify.beacons) if (state.flags[`beacon.${boss.encounter}.${b.id}`]) darkBeacons.push({ x: post.x + b.x, y: post.y + b.y });
   }
   const agitation = boss === null || def === null ? 0 : agitationPermille(content, state, def, boss) - 1000;
-  return { nodules, consoles, seals, darkBeacons, agitation };
+  // A calmed creature is not an enemy any more (it leaves the state); it rests where content posted it.
+  const resting = [...content.missions.values()]
+    .flatMap((m) => [...m.startEffects, ...m.stages.flatMap((st) => [...st.effects, ...st.routes.flatMap((r) => r.effects)]), ...m.rewards])
+    .flatMap((e) => (e.type === 'encounter' && e.sector === state.sectorId && state.flags[`pacified.${e.id}`] === true && content.enemies.get(e.enemy)?.pacify ? [{ encounter: e.id, x: e.x, y: e.y, sprite: `${content.enemies.get(e.enemy)!.sprite}.pacified` }] : []));
+  return { nodules, consoles, seals, darkBeacons, agitation, resting };
 }
 
 /** A limb sprite turns outward from the body: the extra rotation for a limb (0 for anything else). */
@@ -209,5 +217,60 @@ export function glassFrame(content: Content, state: GameState, boss: EnemyState)
   if (phase && boss.mode === 'attack' && boss.cycle < phase.rhythm.charge && state.tick >= boss.regroupUntilTick) return 'telegraph';
   const { broken } = limbsBroken(content, state, boss.encounter);
   return broken >= 2 || boss.hull * 2 < def.hull * 1000 ? 'damaged' : 'base';
+}
+
+/**
+ * Toasts for chapter 6's mechanics (M4-17c): what a focused scan taught (the Farwatch catalogue's heat and defences
+ * lines), a probe handed over, a limb broken, a nodule read, a beacon dark, a console's glyph read or lit, a surge, the
+ * seal opening and a sentry down. Pure: the words from the event and the state after it; null for an event that says
+ * nothing here.
+ */
+export function chapter6Toast(content: Content, state: GameState, e: GameEvent): { readonly text: string; readonly ms: number } | null {
+  switch (e.type) {
+    case 'OrganismScanned': {
+      const entry = content.fauna.catalogue.get(e.entry);
+      if (!entry) return null;
+      if (!e.first) return { text: `Read: ${entry.name}, already in the Farwatch catalogue.`, ms: 2200 };
+      return { text: `Farwatch catalogue: ${entry.name} (${catalogueCount(content, state)}/${content.fauna.catalogue.size}). ${entry.heat} ${entry.defences}`, ms: 7000 };
+    }
+    case 'Rescued': {
+      const where = [...content.sectors.values()].flatMap((s) => s.stations).find((s) => s.id === e.station)?.name ?? 'the station';
+      const what = [...content.sectors.values()].flatMap((s) => s.landmarks).find((l) => l.id === e.landmark)?.name ?? 'The rescue';
+      return { text: `${what} handed over at ${where}.`, ms: 3500 };
+    }
+    case 'LimbBroken':
+      return { text: e.broken < e.of ? `Limb broken: ${e.broken} of ${e.of}. Her core is guarded while one stands.` : `All ${e.of} limbs broken: her core is open.`, ms: 3000 };
+    case 'NoduleScanned':
+      return { text: e.scanned < e.of ? `Nodule read: ${e.scanned} of ${e.of}. The next rings at her next chime.` : `All ${e.of} nodules read.`, ms: 3000 };
+    case 'BeaconDown':
+      return { text: `Meridian beacon dark: ${e.down} of ${e.of}.`, ms: 3000 };
+    case 'GlyphRevealed': {
+      const c = content.vaults.get(e.vault)?.consoles.find((x) => x.id === e.console);
+      return c ? { text: `Glyph read: ${c.glyph}, the ${c.name.toLowerCase()}, is ${ordinal(e.place)} in the sequence.`, ms: 3500 } : null;
+    }
+    case 'VaultConsolePowered': {
+      if (e.lit >= e.of) return null;
+      const c = content.vaults.get(e.vault)?.consoles.find((x) => x.id === e.console);
+      return { text: `${c?.name ?? 'Console'} lit: ${e.lit} of ${e.of}.`, ms: 2500 };
+    }
+    case 'VaultSurge':
+      return { text: 'Wrong console: the vault surges. Every console is dark and the sentries wake. Nothing is lost: begin again.', ms: 5000 };
+    case 'VaultOpened':
+      return { text: `The ${content.vaults.get(e.vault)?.name ?? 'vault'} opens: the seal parts and its sentries stand down.`, ms: 4500 };
+    case 'SentryDown':
+      return { text: `Sentry ${e.how === 'emp' ? 'knocked dark' : 'destroyed'}: ${e.down} of ${e.of}.`, ms: 2500 };
+    default:
+      return null;
+  }
+}
+
+/** A creature's scripted ending in words (the Glassmother, the Comet Maw), or null for anything that is not a creature. */
+export function creatureEndToast(content: Content, def: string, outcome: 'destroyed' | 'captured' | 'surrendered' | 'stood-down' | 'decoyed' | 'pacified'): string | null {
+  const d = content.enemies.get(def);
+  if (!d?.creature) return null;
+  if (outcome === 'pacified') return `The ${d.name} quiets, and rests.`;
+  if (outcome === 'decoyed') return `The ${d.name} turns for the lure and leaves you be.`;
+  if (outcome === 'destroyed') return `The ${d.name} is down.`;
+  return `The ${d.name} withdraws.`;
 }
 

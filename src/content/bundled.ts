@@ -93,6 +93,14 @@ import quillLab from '../../content/dialogues/quill-farwatch-lab.json' with { ty
 import tuesdayGarden from '../../content/dialogues/tuesday-garden.json' with { type: 'json' };
 import inkNursery from '../../content/dialogues/ink-in-a-cup-nursery.json' with { type: 'json' };
 import prismVault from '../../content/dialogues/prism-under-rain-vault.json' with { type: 'json' };
+import quillDistress from '../../content/dialogues/quill-distress-call.json' with { type: 'json' };
+import pipFarwatch from '../../content/dialogues/pip-farwatch.json' with { type: 'json' };
+import quillGlassCall from '../../content/dialogues/quill-glass-call.json' with { type: 'json' };
+import quillGlassAfter from '../../content/dialogues/quill-glass-after.json' with { type: 'json' };
+import pipGlassmother from '../../content/dialogues/pip-glassmother.json' with { type: 'json' };
+import quillVaultCall from '../../content/dialogues/quill-vault-call.json' with { type: 'json' };
+import pipVaultHeart from '../../content/dialogues/pip-vault-heart.json' with { type: 'json' };
+import pipChapterSix from '../../content/dialogues/pip-chapter-six.json' with { type: 'json' };
 import fauna from '../../content/fauna.json' with { type: 'json' };
 import vaults from '../../content/vaults.json' with { type: 'json' };
 import scenarios from '../../content/scenarios.json' with { type: 'json' };
@@ -105,6 +113,6 @@ import { loadContent } from './load.ts';
 /** The content shipped inside the app bundle, validated on first use. */
 let cached: Content | null = null;
 export function bundledContent(): Content {
-  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk, pipNext, maraHail, maraJob, ivoHollow, ivoRegistered, ivoDroneBay, ivoDronesWorking, brrkEmber, tikkEmber, doryStranded, maraSeat, maraShipment, sorrelHarbour, vessBroker, kadeArmada, maraDriftLane, sorrelBooks, maraDriftHail, maraNoCaptain, maraPrize, kadeFirstCall, sorrelCredentials, kadeShareCall, kadeAfterBreaker, kadeBypassed, pipHandshake, sorrelHandshake, pipLicences, rookHelixGate, vargaCheckpoint, bandaCrownWatch, ivoOreCrown, achterbergSurvey, zekkArbiter, ivoKeplerCall, rookCall, bandaBought, pipSecondClaim, ivoSupplyCall, bandaSupplied, kadeCrownCall, kadeCrownbreaker, kadeAfterCrownbreaker, kadeClaimHeld, kadeHearing, maraCrownbreaker, rookPermit, pipChapterFour, auntieOolWatch, rillBeacon, nimTaveTail, rillCometNews, ivoPaleCall, nimTaveCoreTagged, auntieOolRouteCall, pipComet, zekkCometClaims, nimTaveMawSighting, kadeTailCall, maraRivalHauler, maraTimeCall, maraHaulDone, rookCometPatent, brrkHaulLedger, zekkShares, pipThousandTons, ivoYardCall, pipFirstHull, ivoFirstHull, pipChapterFive, rillHaulSong, quillLab, tuesdayGarden, inkNursery, prismVault], buildings, recipes, drones, enemies, contracts, factions, fleet, languages, systems, tutorial, missions, supplies, newGame, portraits, scenarios, combat, expeditions, shipyard, species, fauna, vaults });
+  cached ??= loadContent({ resources, modules, hulls, sectors, dialogues: [brrk, pipNext, maraHail, maraJob, ivoHollow, ivoRegistered, ivoDroneBay, ivoDronesWorking, brrkEmber, tikkEmber, doryStranded, maraSeat, maraShipment, sorrelHarbour, vessBroker, kadeArmada, maraDriftLane, sorrelBooks, maraDriftHail, maraNoCaptain, maraPrize, kadeFirstCall, sorrelCredentials, kadeShareCall, kadeAfterBreaker, kadeBypassed, pipHandshake, sorrelHandshake, pipLicences, rookHelixGate, vargaCheckpoint, bandaCrownWatch, ivoOreCrown, achterbergSurvey, zekkArbiter, ivoKeplerCall, rookCall, bandaBought, pipSecondClaim, ivoSupplyCall, bandaSupplied, kadeCrownCall, kadeCrownbreaker, kadeAfterCrownbreaker, kadeClaimHeld, kadeHearing, maraCrownbreaker, rookPermit, pipChapterFour, auntieOolWatch, rillBeacon, nimTaveTail, rillCometNews, ivoPaleCall, nimTaveCoreTagged, auntieOolRouteCall, pipComet, zekkCometClaims, nimTaveMawSighting, kadeTailCall, maraRivalHauler, maraTimeCall, maraHaulDone, rookCometPatent, brrkHaulLedger, zekkShares, pipThousandTons, ivoYardCall, pipFirstHull, ivoFirstHull, pipChapterFive, rillHaulSong, quillLab, tuesdayGarden, inkNursery, prismVault, quillDistress, pipFarwatch, quillGlassCall, quillGlassAfter, pipGlassmother, quillVaultCall, pipVaultHeart, pipChapterSix], buildings, recipes, drones, enemies, contracts, factions, fleet, languages, systems, tutorial, missions, supplies, newGame, portraits, scenarios, combat, expeditions, shipyard, species, fauna, vaults });
   return cached;
 }

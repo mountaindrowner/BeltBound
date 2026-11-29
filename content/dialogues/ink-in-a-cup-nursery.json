@@ -3,26 +3,82 @@
   "start": "meet",
   "repeat": "again",
   "entries": [
+    { "flag": "glass.calmed", "node": "after-calm" },
+    { "flag": "glass.hunted", "node": "after-hunt" },
+    { "flag": "glass.accord", "node": "waiting" },
     { "flag": "ink-in-a-cup.met", "node": "again" }
   ],
   "nodes": {
     "meet": {
       "speaker": "Ink-in-a-Cup",
-      "text": "Your hull is a very loud colour, captain; mine is going a polite green, which means welcome, and a little bit of worry. Ink-in-a-Cup, of the Verdant Accord. We negotiate what may be taken from living places, and what may not.",
+      "expression": "polite",
+      "text": "Your hull is a very loud colour, captain; mine is going a polite green, which means welcome, and a little bit of worry. Ink-in-a-Cup, of the Verdant Accord. We negotiate what may be taken from living places, and what may not. Dr. Quill said you would come about the Glassmother. My colour has been worry for a week.",
       "choices": [
-        { "id": "accord", "text": "What may be taken here?", "next": "accord", "effects": [{ "type": "flag", "key": "ink-in-a-cup.met" }] },
-        { "id": "bye", "text": "I'll mind my colour.", "next": null, "effects": [{ "type": "flag", "key": "ink-in-a-cup.met" }] }
+        { "id": "mother", "text": "Tell me about her.", "next": "mother", "effects": [{ "type": "flag", "key": "ink-in-a-cup.met" }] },
+        { "id": "accord", "text": "What may be taken here?", "next": "accord", "effects": [{ "type": "flag", "key": "ink-in-a-cup.met" }] }
+      ]
+    },
+    "mother": {
+      "speaker": "Ink-in-a-Cup",
+      "expression": "neutral",
+      "text": "She is the oldest thing on the reef, and she is not a person: no language, no claim, no vote. She is also the reef's mother; half the shoals in Nacre hatched under her. Since the beacons woke she rings all day, and anything that comes into the Cradle, she breaks.",
+      "choices": [
+        { "id": "ways", "text": "Then what can I do?", "next": "ways", "effects": [] }
       ]
     },
     "accord": {
       "speaker": "Ink-in-a-Cup",
-      "text": "Reef that regrows, and shell a creature has finished with. Never the garden at the reef's edge: that is Tuesday, and Tuesday is people. The Accord asks miners to leave a buffer, and most of them do.",
+      "expression": "neutral",
+      "text": "Reef that regrows, and shell a creature has finished with. Never the garden at the reef's edge: that is Tuesday, and Tuesday is people. Never a creature for profit. A creature in pain is a different question, and the Accord has argued about it for a week.",
       "choices": [
-        { "id": "bye", "text": "A buffer. I can do that.", "next": null, "effects": [] }
+        { "id": "ways", "text": "What does the Accord say about the Glassmother?", "next": "ways", "effects": [] }
+      ]
+    },
+    "ways": {
+      "speaker": "Ink-in-a-Cup",
+      "expression": "alarmed",
+      "text": "Two ways, captain. Break her four armoured limbs, then her core, and she ends. Or read the three nodules that ring while she chimes, knock out the three beacons round her nest, and she quiets. I would like the second. I will not stop you choosing the first: she is hurting, and you are the one in the Cradle.",
+      "choices": [
+        { "id": "decide", "text": "I'll decide in the Cradle.", "next": null, "effects": [{ "type": "flag", "key": "glass.accord" }] },
+        { "id": "colours", "text": "Teach me to read your colours first.", "next": "colours", "effects": [{ "type": "flag", "key": "glass.accord" }] }
+      ]
+    },
+    "colours": {
+      "speaker": "Ink-in-a-Cup",
+      "expression": "polite",
+      "text": "Green is welcome. Green with a grey edge is welcome and worry: that is me now. Blue is a truth told carefully. If I go orange, I have said something I did not mean to. Purple is a word Trade Basic does not have. Your hull, captain, is permanently orange. We forgive it.",
+      "choices": [
+        { "id": "bye", "text": "I'll watch for purple.", "next": null, "effects": [] }
+      ]
+    },
+    "waiting": {
+      "speaker": "Ink-in-a-Cup",
+      "expression": "alarmed",
+      "text": "She is in the Cradle, east of here. If you mean to calm her, the nodules ring only while she chimes: hold close and wait for it. Tuesday says it worked that out first. Tuesday says a great many things.",
+      "choices": [
+        { "id": "ways", "text": "Tell me the two ways again.", "next": "ways", "effects": [] },
+        { "id": "bye", "text": "On my way.", "next": null, "effects": [] }
+      ]
+    },
+    "after-calm": {
+      "speaker": "Ink-in-a-Cup",
+      "expression": "polite",
+      "text": "She is sleeping. I have never seen her sleep. My colour, captain, is a green you do not have a word for. The Accord will remember who did this, and how.",
+      "choices": [
+        { "id": "bye", "text": "She earned the rest.", "next": null, "effects": [] }
+      ]
+    },
+    "after-hunt": {
+      "speaker": "Ink-in-a-Cup",
+      "expression": "neutral",
+      "text": "She is gone, and the reef is quiet. My colour is grey; it will be green again. You did not do it for her chitin, and the Accord knows the difference. The shoals will find another mother. They always have.",
+      "choices": [
+        { "id": "bye", "text": "I'm sorry it came to that.", "next": null, "effects": [] }
       ]
     },
     "again": {
       "speaker": "Ink-in-a-Cup",
+      "expression": "polite",
       "text": "Captain. A calmer colour on you today. The Accord notices these things, and so do I.",
       "choices": [
         { "id": "accord", "text": "Remind me what the Accord allows.", "next": "accord", "effects": [] },

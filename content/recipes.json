@@ -210,7 +210,7 @@
       },
       "requires": {
         "flag": "blueprint.plan.recipe.relic-core",
-        "lockedText": "Needs the relic technology plan"
+        "lockedText": "Needs the relic technology plan (the Silent Vault, chapter 6.3)"
       }
     }
   ]

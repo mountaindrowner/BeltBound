@@ -1,0 +1,36 @@
+{
+  "id": "dialogue.quill.glass-after",
+  "start": "calmed",
+  "entries": [
+    { "flag": "glass.calmed", "node": "calmed" },
+    { "flag": "glass.hunted", "node": "hunted" }
+  ],
+  "nodes": {
+    "calmed": {
+      "speaker": "Dr. Lian Quill",
+      "expression": "fascinated",
+      "text": "She is quiet. The whole Nursery is quiet: the shoals settled within the minute. She is folding her limbs like someone sitting down after a very long day. You did that with a scanner and patience. The samples she shed are worth more to Farwatch than her glass ever would have been; the Lab will buy them.",
+      "choices": [
+        { "id": "beacons", "text": "Who put those beacons there?", "next": "beacons", "effects": [] },
+        { "id": "bye", "text": "Later, doctor.", "next": null, "effects": [] }
+      ]
+    },
+    "hunted": {
+      "speaker": "Dr. Lian Quill",
+      "expression": "grave",
+      "text": "She is down. The shoals settled within the minute; it was the ringing, after all. I am not going to tell you it was wrong, captain. She was in pain and you ended it. Her chitin is good shell; the Lab will buy it, or an advanced lab will use it. Farwatch will keep her song in the archive.",
+      "choices": [
+        { "id": "beacons", "text": "She deserved better than those beacons.", "next": "beacons", "effects": [] },
+        { "id": "bye", "text": "Later, doctor.", "next": null, "effects": [] }
+      ]
+    },
+    "beacons": {
+      "speaker": "Dr. Lian Quill",
+      "expression": "alarmed",
+      "text": "Then let us find out who built them. Those beacons were not left there, captain: they were pointed. Something in the Silent Vault, past the Nursery's east gate, has been ringing at her for a very long time.",
+      "choices": [
+        { "id": "bye", "text": "I'll go and look.", "next": null, "effects": [] }
+      ]
+    }
+  }
+}

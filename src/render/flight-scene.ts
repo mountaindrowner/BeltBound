@@ -347,7 +347,8 @@ export class FlightScene extends Phaser.Scene {
       const stripped = game.state.flags[`salvaged.${l.id}`] === true;
       // A wreck towed home whole has left the sector.
       img.setVisible(game.state.flags[`recovered.${l.id}`] !== true);
-      img.setTint(l.kind === 'wreck' ? (stripped ? 0x4a4f5a : 0x7a808c) : stripped ? 0x6a6f7a : 0x9aa0ac);
+      // A rescue (the stranded probe) is live hardware with its lamp still on, not a dead hull: drawn untinted.
+      img.setTint(l.rescue !== null ? 0xffffff : l.kind === 'wreck' ? (stripped ? 0x4a4f5a : 0x7a808c) : stripped ? 0x6a6f7a : 0x9aa0ac);
     }
   }
 
@@ -949,6 +950,8 @@ export class FlightScene extends Phaser.Scene {
       this.nacreSprites.set(c.id, this.add.image(Math.round(c.x), Math.round(c.y), 'sprites', 'station.meridian.vault-console'));
     }
     for (const c of marks.consoles) this.nacreSprites.get(c.id)?.setTint(c.lit ? 0xffffff : 0x8d94a0);
+    // Calmed on an earlier visit (or before a reload): she rests at her post.
+    if (this.calmed === null && marks.resting[0]) this.calmed = { x: marks.resting[0].x, y: marks.resting[0].y, heading: 0, sprite: marks.resting[0].sprite };
     if (this.calmed && !this.nacreSprites.has('calmed') && this.deps.registry.sprites[this.calmed.sprite]) {
       this.nacreSprites.set('calmed', this.add.image(Math.round(this.calmed.x), Math.round(this.calmed.y), 'sprites', this.calmed.sprite).setRotation(quantizeHeading(this.calmed.heading)));
     }
