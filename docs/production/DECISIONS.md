@@ -467,3 +467,15 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Topic | Decision | Revisit when |
 |---|---|---|
 | `qa:capture` runs | Owner: run the play-through "way less frequently and usually after I've approved". Agents do not run `qa:capture` (full or focused `QA_FROM` runs) unless the coordinator has the owner's approval for that run; ordinary verification is `npm run check`, `npm run build` and targeted preview screenshots. Harness changes are committed marked "not verified in a play-through" until an approved run passes | owner |
+
+## 2026-11-29 — flight HUD redesign (owner)
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Direction | Owner: the gameplay screen is "way too full": too much text, data, scattering, worded buttons and boxes; icons matter more and it must be organised far better. Redesign the flight HUD icon-first: bars for vitals, one objective chip, a smaller minimap with one pause icon, one context button, target chips instead of prose cards, short boss banners, one toast at a time | mockup review |
+| Process | A clickable mockup of the new flight HUD (cruising, target selected, boss fight) beside today's screen first; no game code changes until the owner reacts to it | owner review |
+| Context button | Icon plus one word (MINE, ATTACK, DOCK…), as the masterplan requires a visible label and icon | — |
+| Credits in flight | Hidden in flight; a short "+1,070 Cr" when they change; full amount at the dock and in the pause menu | — |
+| Icons | Try both: the same ~12 sample HUD icons drawn by the art pipeline (tracked recipes) and by PixelLab, compared side by side | owner comparison |
+| PixelLab icon batch | Owner approved batch **M5-ART-05** for the HUD icon comparison, hard cap **120 subscription generations**; same discipline as earlier batches (manifest before calls, raw with sidecars, provenance, candidate) | after the comparison |
+| M4-21 | Its HUD items (PIP's lesson card placement, the target card's size, the mirrored Largest-text card, the big-boss HUD) fold into the redesign; the route-lock and map-label fixes remain to do (the agent stopped before committing) | redesign |
