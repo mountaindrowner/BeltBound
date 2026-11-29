@@ -1,0 +1,45 @@
+{
+  "id": "icon.hud.ring.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 16x16, ring: a teal dot between ringing arcs (ringing, chiming) (M5-HUD-01 flight HUD).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "3": { "ramp": "coolant-teal", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "coolant-teal", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "coolant-teal", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    "................",
+    "................",
+    "...4........4...",
+    "..4..3....3..4..",
+    ".4..3......3..4.",
+    ".4..3..55..3..4.",
+    ".4..3.5555.3..4.",
+    ".4..3.5555.3..4.",
+    ".4..3..55..3..4.",
+    ".4..3......3..4.",
+    "..4..3....3..4..",
+    "...4........4...",
+    "................",
+    "................",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

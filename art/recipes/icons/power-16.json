@@ -1,0 +1,45 @@
+{
+  "id": "icon.hud.power.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 16x16, power: an ochre lightning bolt (a powered console) (M5-HUD-01 flight HUD).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "3": { "ramp": "industrial-ochre", "tone": 2, "shade": "flat" },
+    "4": { "ramp": "industrial-ochre", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "industrial-ochre", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    "................",
+    "........55554...",
+    ".......544443...",
+    "......54444433..",
+    ".....5444443....",
+    "....544444443...",
+    "...54444444433..",
+    "...4444444443...",
+    "......444443....",
+    ".....44443......",
+    "....44443.......",
+    "....4443........",
+    "...443..........",
+    "...43...........",
+    "...3............",
+    "................"
+  ],
+  "anchors": []
+}

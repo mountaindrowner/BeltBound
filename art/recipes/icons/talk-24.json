@@ -3,7 +3,7 @@
   "assetVersion": 1,
   "kind": "icon",
   "approval": "candidate",
-  "description": "HUD icon 24x24, talk: a pale speech bubble with three dots (M5-ART-05 comparison set; not wired into the game).",
+  "description": "HUD icon 24x24, talk: a pale speech bubble with three dots (M5-ART-05 comparison set; the pipeline set the owner chose, used by the M5-HUD-01 flight HUD).",
   "forward": "north",
   "size": [
     24,

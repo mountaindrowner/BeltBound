@@ -1,0 +1,44 @@
+{
+  "id": "icon.hud.flee.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 16x16, flee: a pale double chevron (fleeing, going away) (M5-HUD-01 flight HUD).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "4": { "ramp": "steel", "tone": 3, "shade": "flat" },
+    "5": { "ramp": "steel", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    "................",
+    "................",
+    "..5.....5.......",
+    "..55....55......",
+    "...45....45.....",
+    "....45....45....",
+    ".....45....45...",
+    "......45....45..",
+    "......44....44..",
+    ".....44....44...",
+    "....44....44....",
+    "...44....44.....",
+    "..44....44......",
+    "..4.....4.......",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}
