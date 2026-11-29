@@ -481,3 +481,6 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | PixelLab icon batch spend | 10 calls, **82 of 120** generations (6,441.7 → 6,359.7); grouped prompts (2–4 symbols a call); 38 remain unspent | — |
 | Icon comparison | Both sets exist (`art/recipes/icons/`, compiled as `icon.hud.<name>.<16|24>`; PixelLab picks in `art/pixellab/clean/icons/`, not compiled); evidence `docs/testing/evidence/m5-art-05/` and on the mockup page | owner pick |
 | M4-21 | Its HUD items (PIP's lesson card placement, the target card's size, the mirrored Largest-text card, the big-boss HUD) fold into the redesign; the route-lock and map-label fixes remain to do (the agent stopped before committing) | redesign |
+| Owner review of the mockup | Owner likes the whole proposal (bars, objective chip, minimap and pause icon, one context button with icon and word, target chip, boss bar and short banner, credits only on change) | — |
+| Icon set | The **pipeline** set (our tracked recipes) goes forward; the PixelLab icon candidates stay unused | — |
+| Target details | Not a hold-to-open sheet (too much on the left): an **info button** on the target chip opens a full info panel (large picture, what it is, what it is doing, defences, what a scan gives) and **pauses the game** while open; close or tap outside resumes | — |
