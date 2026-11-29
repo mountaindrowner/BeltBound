@@ -24,9 +24,12 @@ import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { applyCommand, FUEL_CELL, type Command } from '../../src/domain/commands.ts';
 import { quoteSell } from '../../src/domain/market.ts';
+import { engages } from '../../src/domain/patrols.ts';
 import { gateRoute } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
+import { shipStats } from '../../src/domain/stats.ts';
+import { defenceLine } from '../../src/application/selectors.ts';
 import type { GameState } from '../../src/domain/state.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
@@ -54,6 +57,17 @@ const log: string[] = [];
 const check = (condition: boolean, message: string): void => {
   if (!condition) failures.push(message);
 };
+
+/**
+ * The lead-slot ship if it fights now. A Helix patrol that is only checking papers (Kepler, chapter 4) closes,
+ * hails and moves on: a pilot neither stops for it nor shoots it (firing on it costs standing and makes it fight).
+ */
+function fightingLead<E extends { def: string }>(s: { encounter: { enemy: E | null } }): E | null {
+  const e = s.encounter.enemy;
+  if (e === null) return null;
+  const def = bundledContent().enemies.get(e.def);
+  return def === undefined || engages(def, e as unknown as Parameters<typeof engages>[1], s as unknown as GameState) ? e : null;
+}
 
 interface Probe {
   ship: { x: number; y: number; vx: number; vy: number };
@@ -92,6 +106,12 @@ class Player {
   private stickDown = 0;
   /** Raiders driven off by `repel`, for the log. */
   raiders = 0;
+  /** PIP's lesson cards put away ("Got it") because one sat where a tap had to go. */
+  lessons: string[] = [];
+  /** Times a flight began docked (a tow had ended there) and the ship was patched up and undocked first. */
+  towed = 0;
+  /** World taps not made because a HUD control sat on the point (its id). */
+  blockedTaps: string[] = [];
 
   constructor(page: Page, cdp: CDPSession) {
     this.page = page;
@@ -125,6 +145,28 @@ class Player {
       const caller = (new Error().stack ?? '').split('\n')[2]?.trim() ?? '';
       check(false, `tap target ${wx},${wy} off screen at ${Math.round(p.x)},${Math.round(p.y)} (ship at ${Math.round(s.ship.x)},${Math.round(s.ship.y)}; ${caller})`);
     }
+    // A lesson card of PIP's over the very spot takes the touch: put it away first, as a player would ("Got it").
+    // One "Got it" can bring up the next lesson in the same place, so look again each time.
+    for (let i = 0; i < 4; i++) {
+      const under = await this.page.evaluate(([x, y]) => (document.elementFromPoint(x!, y!)?.closest('#coach') ? (document.body.dataset['coach'] ?? '') : null), [p.x, p.y] as const);
+      if (under === null) break;
+      // A coaching step without "Got it" (the onboarding) is not put away (the tap goes ahead as before).
+      if (!(await this.page.locator('#coach-ok').isVisible())) break;
+      this.lessons.push(under);
+      await this.page.locator('#coach-ok').tap();
+      await this.page.waitForTimeout(300);
+    }
+    // A world point under one of the HUD's controls (the minimap, the top buttons, the action buttons) would press that
+    // control instead (the minimap opens the sector chart): the tap is not made, and the caller closes in and tries again.
+    const control = await this.page.evaluate(([x, y]) => {
+      const el = document.elementFromPoint(x!, y!);
+      const hit = el?.closest('button, #minimap, #action-cluster, #top-buttons') ?? null;
+      return hit === null || el?.closest('#coach') ? null : hit.id || hit.tagName.toLowerCase();
+    }, [p.x, p.y] as const);
+    if (control !== null) {
+      this.blockedTaps.push(control);
+      return;
+    }
     const id = this.nextId++;
     await this.touch('touchStart', [{ ...p, id }]);
     await this.page.waitForTimeout(60);
@@ -133,10 +175,78 @@ class Player {
   }
 
   /**
+   * Tap a moving hostile (lead slot or wing) where it will be when the touch lands: its screen point is read in the page
+   * from two frames a few ticks apart and led by its speed, then touched at once. Tries a few times; true once selected.
+   */
+  async tapHostile(id: string, tries = 4): Promise<boolean> {
+    for (let i = 0; i < tries; i++) {
+      const p = await this.page.evaluate(async (hid) => {
+        type H = { id: string; x: number; y: number };
+        type S = { tick: number; target: string | null; ship: { x: number; y: number }; encounter: { enemy: H | null; wing: H[] } };
+        const read = (): S => (window as unknown as { beltbornState: () => S }).beltbornState();
+        const find = (s: S): H | undefined => [...(s.encounter.enemy ? [s.encounter.enemy] : []), ...s.encounter.wing].find((x) => x.id === hid);
+        const a = read();
+        if (a.target === hid) return { selected: true as const };
+        for (let f = 0; f < 4; f++) await new Promise((r) => requestAnimationFrame(r));
+        const b = read();
+        const ea = find(a);
+        const eb = find(b);
+        if (!ea || !eb) return null;
+        const dt = Math.max(1, b.tick - a.tick);
+        // About five ticks from here to the end of the touch.
+        const lead = 5 / dt;
+        const wx = eb.x + (eb.x - ea.x) * lead;
+        const wy = eb.y + (eb.y - ea.y) * lead;
+        const c = document.querySelector('#game canvas') as HTMLCanvasElement;
+        const r = c.getBoundingClientRect();
+        const k = r.width / c.width;
+        const x = r.left + r.width / 2 + (wx - Math.round(b.ship.x)) * k;
+        const y = r.top + r.height / 2 + (wy - Math.round(b.ship.y)) * k;
+        const clear = document.elementFromPoint(x, y)?.id === 'surface';
+        return { selected: false as const, x, y, clear };
+      }, id);
+      if (p === null) return false;
+      if (p.selected) return true;
+      if (!p.clear || !(p.x > 20 && p.y > 40 && p.x < VIEW.width - 20 && p.y < VIEW.height - 20)) return false;
+      const tid = this.nextId++;
+      await this.touch('touchStart', [{ x: p.x, y: p.y, id: tid }]);
+      await this.page.waitForTimeout(40);
+      await this.touch('touchEnd', []);
+      await this.page.waitForTimeout(150);
+      if ((await this.state()).target === id) return true;
+    }
+    return false;
+  }
+
+  /** A docked ship asked to fly somewhere was towed there: patch the hull at the yard (Workshop, Repair) and undock. */
+  async undockIfTowed(): Promise<boolean> {
+    if ((await this.state()).dockedAt === null) return false;
+    await this.page.locator('#tab-workshop').tap();
+    const repair = this.page.locator('#btn-repair');
+    if ((await repair.isVisible().catch(() => false)) && !(await repair.isDisabled())) await repair.tap();
+    await this.page.locator('#btn-undock').tap();
+    await this.page.waitForSelector('#panel', { state: 'hidden' });
+    this.towed++;
+    return true;
+  }
+
+  /** Whether a world point is on screen on the open play surface (not under a HUD button, the minimap or a card). */
+  async clearAt(wx: number, wy: number): Promise<boolean> {
+    const p = await this.screenOf(wx, wy);
+    if (!(p.x > 20 && p.y > 40 && p.x < VIEW.width - 20 && p.y < VIEW.height - 20)) return false;
+    // A lesson card with "Got it" counts as clear: tapWorld puts it away first.
+    return this.page.evaluate(([x, y]) => {
+      const el = document.elementFromPoint(x!, y!);
+      const ok = document.getElementById('coach-ok');
+      return el?.id === 'surface' || (el?.closest('#coach') !== null && el?.closest('#coach') !== undefined && ok !== null && !ok.hidden);
+    }, [p.x, p.y] as const);
+  }
+
+  /**
    * Steer with the thumbstick until within `distance` of a world point, then hold BRAKE to a stop.
    * With `yieldToEnemy`, a raider arriving on the way lets go of the stick and returns 'enemy' so the caller can fight first.
    */
-  async flyTo(wx: number, wy: number, distance: number, retries = 2, yieldToEnemy = false): Promise<'arrived' | 'enemy'> {
+  async flyTo(wx: number, wy: number, distance: number, retries = 2, yieldToEnemy = false, yieldToWing = false): Promise<'arrived' | 'enemy'> {
     // Already there: touching the stick for an instant would read as a tap on empty space and clear the target.
     const at = await this.state();
     const atSpeed = Math.hypot(at.ship.vx, at.ship.vy);
@@ -146,7 +256,7 @@ class Player {
       await this.brakeToStop();
       const rest = await this.state();
       if (retries <= 0 || Math.hypot(wx - rest.ship.x, wy - rest.ship.y) <= distance + 20) return 'arrived';
-      return this.flyTo(wx, wy, distance, retries - 1, yieldToEnemy);
+      return this.flyTo(wx, wy, distance, retries - 1, yieldToEnemy, yieldToWing);
     }
     const id = this.nextId++;
     await this.touch('touchStart', [{ ...STICK, id }]);
@@ -159,10 +269,18 @@ class Player {
     const startedAt = Date.now();
     const until = startedAt + budget * 4000;
     let last = at;
+    // Game time between two looks at the ship: on a busy machine the page answers slowly and the ship flies on in between.
+    let gap: number;
     while (Date.now() < until && last.tick < untilTick) {
-      const s = (await this.state()) as Probe & { encounter: { enemy: unknown } };
+      const s = (await this.state()) as Probe & { encounter: { enemy: { def: string } | null; wing: unknown[] } };
+      gap = Math.min(1, Math.max(0, (s.tick - last.tick) / 30));
       last = s;
-      if (yieldToEnemy && s.encounter.enemy !== null) {
+      // Shot down and towed in on the way: nothing left to fly here (travel sees the dock and plans again).
+      if (yieldToEnemy && (s as Probe & { dockedAt: string | null }).dockedAt !== null) {
+        await this.touch('touchEnd', []);
+        return 'enemy';
+      }
+      if (yieldToEnemy && (fightingLead(s) !== null || (yieldToWing && s.encounter.wing.length > 0))) {
         await this.touch('touchEnd', []);
         return 'enemy';
       }
@@ -170,11 +288,17 @@ class Player {
       const dy = wy - s.ship.y;
       const d = Math.hypot(dx, dy);
       const speed = Math.hypot(s.ship.vx, s.ship.vy);
-      if (d - distance < (speed * speed) / (2 * 200) + 12) {
+      // Brake in time: the stopping distance, a margin, and how far the ship goes before the next look.
+      if (d - distance < (speed * speed) / (2 * 200) + 12 + speed * gap) {
         arrived = true;
         break;
       }
-      await this.touch('touchMove', [{ x: STICK.x + (dx / d) * 42, y: STICK.y + (dy / d) * 42, id }]);
+      // Ease off near the goal: past the speed it could still stop from (with the same lead), the thumb goes back to
+      // the middle and the ship coasts; below it, full stick. The thumb stays down, so this is never a tap.
+      const room = Math.max(0, d - distance - 12 - speed * gap);
+      const ease = speed > Math.max(30, Math.sqrt(2 * 120 * room));
+      const k = ease ? 0 : 42;
+      await this.touch('touchMove', [{ x: STICK.x + (dx / d) * k, y: STICK.y + (dy / d) * k, id }]);
       await this.page.waitForTimeout(50);
     }
     await this.touch('touchEnd', []);
@@ -184,20 +308,23 @@ class Player {
       // Say how it went: game time against real time, speed, and a picture (artifacts/, not evidence).
       const shot = join(ROOT, 'artifacts/qa', `stuck-${Date.now()}.png`);
       await this.page.screenshot({ path: shot }).catch(() => undefined);
-      check(false, `never arrived near ${Math.round(wx)},${Math.round(wy)} (ship at ${Math.round(stuck.ship.x)},${Math.round(stuck.ship.y)}, speed ${Math.round(Math.hypot(stuck.ship.vx, stuck.ship.vy))}, ${stuck.tick - at.tick} ticks in ${Math.round((Date.now() - startedAt) / 1000)} s, panel ${await this.page.evaluate(() => document.body.dataset['panel'])}; ${caller}; ${shot})`);
+      const docks = await this.page.evaluate(() => JSON.stringify((window as unknown as { beltbornHits?: { docks: unknown[] } }).beltbornHits?.docks.slice(-3) ?? []));
+      check(false, `never arrived near ${Math.round(wx)},${Math.round(wy)} (last dockings ${docks}; ship at ${Math.round(stuck.ship.x)},${Math.round(stuck.ship.y)}, speed ${Math.round(Math.hypot(stuck.ship.vx, stuck.ship.vy))}, ${stuck.tick - at.tick} ticks in ${Math.round((Date.now() - startedAt) / 1000)} s, panel ${await this.page.evaluate(() => document.body.dataset['panel'])}; ${caller}; ${shot})`);
     }
     await this.brakeToStop();
     // Fast hulls brake harder than the stopping estimate assumes and can stop short; close the gap from rest.
     const end = await this.state();
-    if (retries > 0 && Math.hypot(wx - end.ship.x, wy - end.ship.y) > distance + 20) return this.flyTo(wx, wy, distance, retries - 1, yieldToEnemy);
+    if (retries > 0 && Math.hypot(wx - end.ship.x, wy - end.ship.y) > distance + 20) return this.flyTo(wx, wy, distance, retries - 1, yieldToEnemy, yieldToWing);
     return 'arrived';
   }
 
   /** Hold the BRAKE button until the ship is at rest. */
   async brakeToStop(): Promise<void> {
     const brake = await this.page.locator('#btn-brake').boundingBox();
+    // Docked (a tow ends at a station) there is no BRAKE and nothing to stop.
+    if (brake === null) return;
     const bid = this.nextId++;
-    await this.touch('touchStart', [{ x: brake!.x + brake!.width / 2, y: brake!.y + brake!.height / 2, id: bid }]);
+    await this.touch('touchStart', [{ x: brake.x + brake.width / 2, y: brake.y + brake.height / 2, id: bid }]);
     await this.page.waitForFunction(() => {
       const s = (window as unknown as { beltbornState: () => { ship: { vx: number; vy: number } } }).beltbornState();
       return Math.hypot(s.ship.vx, s.ship.vy) === 0;
@@ -209,10 +336,12 @@ class Player {
    * Fly a list of waypoints (chosen to keep clear of vents and dense fields), fighting off any raider that turns up on the way.
    * A scripted enemy (a story encounter) is the caller's business: the flight stops and says so.
    */
-  async travel(points: readonly (readonly [number, number])[], distance = 30): Promise<'arrived' | 'scripted'> {
+  async travel(points: readonly (readonly [number, number])[], distance = 30): Promise<'arrived' | 'scripted' | 'towed'> {
     for (const [x, y] of points) {
       for (let attempt = 0; attempt < 5; attempt++) {
         if (await this.scriptedHere()) return 'scripted';
+        // Shot down on the way: the tow ends docked somewhere else, and the rest of this route no longer applies.
+        if ((await this.state()).dockedAt !== null) return 'towed';
         await this.repel();
         if ((await this.flyTo(x, y, distance, 2, true)) === 'arrived') break;
       }
@@ -229,8 +358,8 @@ class Player {
   /** If a raider is here: make sure it is selected, tap ATTACK, and chase it until it is destroyed or gone. Story encounters are left alone. */
   async repel(): Promise<void> {
     for (let round = 0; round < 4; round++) {
-      const s = (await this.state()) as Probe & { encounter: { enemy: { id: string; x: number; y: number; encounter: string | null } | null }; combat: { firing: boolean } };
-      const e = s.encounter.enemy;
+      const s = (await this.state()) as Probe & { encounter: { enemy: { id: string; def: string; x: number; y: number; encounter: string | null } | null }; combat: { firing: boolean } };
+      const e = fightingLead(s);
       if (e === null || s.dockedAt !== null || e.encounter !== null) return;
       if (s.target !== e.id) {
         // It spawns out of sight; close in until it is on screen, then tap it.
@@ -255,7 +384,13 @@ class Player {
       if (!s.combat.firing && (await this.actionText()) === 'ATTACK') await this.page.locator('#btn-action').tap();
       const gone = await this.chaseEnemy(90_000);
       if (gone) this.raiders++;
-      check(gone, `a raider (${e.id}) was not driven off within 90 s`);
+      else {
+        const t = (await this.state()) as typeof s & { sectorId: string; encounter: { enemy: { def: string; hull: number; shield: number } | null } };
+        const shot = join(ROOT, 'artifacts/qa', `stuck-raider-${Date.now()}.png`);
+        await this.page.screenshot({ path: shot }).catch(() => undefined);
+        const en = t.encounter.enemy;
+        check(false, `a raider (${e.id}) was not driven off within 90 s (${en ? `${en.def} hull ${Math.ceil(en.hull / 1000)} shield ${Math.ceil(en.shield / 1000)} at ${Math.round(Math.hypot(en.x - t.ship.x, en.y - t.ship.y))}` : 'gone'}; target ${t.target}, firing ${t.combat.firing}, action "${await this.actionText()}"; ${t.sectorId}; ${shot})`);
+      }
       if (gone) return;
     }
   }
@@ -274,13 +409,13 @@ class Player {
     for (let attempt = 0; attempt < 5; attempt++) {
       await this.repel();
       if ((await this.state()).target !== target) await this.tapWorld(wx, wy);
-      const s = (await this.state()) as Probe & { encounter: { enemy: unknown } };
+      const s = (await this.state()) as Probe & { encounter: { enemy: { def: string } | null } };
       const text = await this.actionText();
       const disabled = await this.page.locator('#btn-action').isDisabled();
       // A hidden button keeps its last label: only a showing one counts.
       const shown = await this.page.locator('#btn-action').isVisible();
       seen = `target ${s.target}, action "${text}"${disabled ? ' (disabled)' : ''}${shown ? '' : ' (hidden)'}`;
-      if (s.encounter.enemy === null && s.target === target && text === label && shown) {
+      if (fightingLead(s) === null && s.target === target && text === label && shown) {
         if (!disabled) {
           await this.page.locator('#btn-action').tap();
           return;
@@ -290,7 +425,10 @@ class Player {
       }
       await this.page.waitForTimeout(200);
     }
-    check(false, `could not ${label} ${target} (${seen})`);
+    const shot = join(ROOT, 'artifacts/qa', `stuck-act-${Date.now()}.png`);
+    await this.page.screenshot({ path: shot }).catch(() => undefined);
+    const at = await this.state();
+    check(false, `could not ${label} ${target} (${seen}; ship at ${Math.round(at.ship.x)},${Math.round(at.ship.y)}; ${shot})`);
   }
 
   /** Hold the stick toward a moving hostile until it is gone or time runs out. */
@@ -300,13 +438,31 @@ class Player {
     const until = Date.now() + timeoutMs;
     let gone = false;
     while (Date.now() < until) {
-      const s = (await this.state()) as Probe & { encounter: { enemy: { x: number; y: number } | null } };
+      const s = (await this.state()) as Probe & { encounter: { enemy: { x: number; y: number; def: string; hull: number; mode: string } | null } };
       if (s.encounter.enemy === null) {
         gone = true;
         break;
       }
-      const dx = s.encounter.enemy.x - s.ship.x;
-      const dy = s.encounter.enemy.y - s.ship.y;
+      const e = s.encounter.enemy;
+      const def = bundledContent().enemies.get(e.def);
+      // A raider breaking off with its hull still sound (it turns away near a station's safe zone) is let go:
+      // chasing it only keeps it from leaving. One running on a shot-up hull is still chased down.
+      const brokeOff = e.mode === 'flee' && def !== undefined && !(e.hull * 100 < def.hull * 1000 * def.fleeBelowPercent);
+      if (brokeOff) {
+        await this.touch('touchEnd', []);
+        await this.brakeToStop();
+        gone = await this.page.waitForFunction(() => (window as unknown as { beltbornState: () => { encounter: { enemy: unknown } } }).beltbornState().encounter.enemy === null, undefined, { timeout: Math.max(1000, until - Date.now()) }).then(() => true, () => false);
+        return gone;
+      }
+      // Guns stop on their own when a hit puts its engines out (so terms or boarding can be offered): finish it.
+      // The thumb comes off the stick for the button and goes back down after (a tap's touch would end the stick's).
+      if (!(s as unknown as { combat: { firing: boolean } }).combat.firing && s.target === (e as unknown as { id: string }).id && (await this.actionText()) === 'ATTACK' && (await this.page.locator('#btn-action').isVisible())) {
+        await this.touch('touchEnd', []);
+        await this.page.locator('#btn-action').tap({ timeout: 1500 }).catch(() => undefined);
+        await this.touch('touchStart', [{ ...STICK, id }]);
+      }
+      const dx = e.x - s.ship.x;
+      const dy = e.y - s.ship.y;
       const d = Math.hypot(dx, dy) || 1;
       const k = d > 90 ? 42 : 0;
       await this.touch('touchMove', [{ x: STICK.x + (dx / d) * k, y: STICK.y + (dy / d) * k, id }]);
@@ -677,9 +833,10 @@ interface Hit {
  */
 async function startHitLog(page: Page): Promise<void> {
   await page.evaluate(() => {
-    type S = { tick: number; sectorId: string; activeShipId: string; dockedAt: string | null; ship: { x: number; y: number }; combat: { shield: number; hull: number }; encounter: { enemy: { id: string; def: string; x: number; y: number; encounter: string | null } | null } };
+    type S = { tick: number; sectorId: string; activeShipId: string; dockedAt: string | null; target: string | null; ship: { x: number; y: number }; combat: { shield: number; hull: number }; encounter: { enemy: { id: string; def: string; x: number; y: number; encounter: string | null } | null } };
     type H = { tick: number; until: number; sector: string; x: number; y: number; shield: number; hull: number; enemy: S['encounter']['enemy'] };
-    const w = { hits: [] as H[] };
+    // Dockings too (a tow ends docked), with the hull and the selection on the frame before.
+    const w = { hits: [] as H[], docks: [] as { tick: number; station: string; hullBefore: number; hullAfter: number; target: string | null }[] };
     (window as unknown as { beltbornHits: typeof w }).beltbornHits = w;
     let last: S | null = null;
     const frame = (): void => {
@@ -695,6 +852,7 @@ async function startHitLog(page: Page): Promise<void> {
           prev.hull += loss.hull;
         } else w.hits.push({ tick: s.tick, until: s.tick, sector: s.sectorId, x: Math.round(s.ship.x), y: Math.round(s.ship.y), ...loss, enemy });
       }
+      if (last !== null && last.dockedAt === null && s.dockedAt !== null) w.docks.push({ tick: s.tick, station: s.dockedAt, hullBefore: Math.ceil(last.combat.hull / 1000), hullAfter: Math.ceil(s.combat.hull / 1000), target: last.target });
       last = s;
       requestAnimationFrame(frame);
     };
@@ -1146,9 +1304,17 @@ async function say(page: Page, choices: readonly string[]): Promise<void> {
 
 /** Fly to a point in this sector along a planned route (see planRoute); 'scripted' when a story enemy turns up on the way. */
 async function travelTo(player: Player, x: number, y: number, distance = 30): Promise<'arrived' | 'scripted'> {
-  const route = planRoute((await player.state()) as Campaign, x, y);
-  if (route.length > 1 && (await player.travel(route.slice(0, -1), 45)) === 'scripted') return 'scripted';
-  return player.travel([[x, y]], distance);
+  // After a tow (here or on the way) the ship is patched up, undocked and the route planned again from where it is.
+  for (let leg = 0; leg < 3; leg++) {
+    await player.undockIfTowed();
+    const route = planRoute((await player.state()) as Campaign, x, y);
+    const via = route.length > 1 ? await player.travel(route.slice(0, -1), 45) : 'arrived';
+    if (via === 'scripted') return 'scripted';
+    if (via === 'towed') continue;
+    const end = await player.travel([[x, y]], distance);
+    if (end !== 'towed') return end;
+  }
+  return 'arrived';
 }
 
 /** Jump the named gate of this sector (a planned flight into its ring first) and wait for the next sector. */
@@ -1171,7 +1337,15 @@ async function flyToSector(page: Page, player: Player, sector: string): Promise<
 /** Dock at this sector's station by touch and wait for its sheet. */
 async function dockHere(page: Page, player: Player): Promise<void> {
   const st = bundledContent().sectors.get(((await player.state()) as Campaign).sectorId)!.stations[0]!;
-  await travelTo(player, st.x, st.y + st.collisionRadius + 60, 20);
+  // Below it, near enough that its centre is still on screen (the view is about 135 units each way up and down).
+  await travelTo(player, st.x, st.y + Math.min(st.collisionRadius + 60, 85), 20);
+  // Stopped short of that point (something in the way): close in from this side until the station is on the open screen.
+  for (let i = 0; i < 3 && !(await player.clearAt(st.x, st.y)); i++) {
+    const s = (await player.state()) as Campaign;
+    const d = Math.hypot(s.ship.x - st.x, s.ship.y - st.y) || 1;
+    const reach = Math.min(st.dockRadius - 40, 85) - i * 10;
+    await travelTo(player, st.x + ((s.ship.x - st.x) / d) * reach, st.y + ((s.ship.y - st.y) / d) * reach, 12);
+  }
   await player.act(st.id, st.x, st.y, 'DOCK', [st.x, st.y, st.dockRadius - 40]);
   await page.waitForSelector('#tab-trade');
 }
@@ -1204,6 +1378,20 @@ async function answerCall(page: Page, player: Player, id: string, choices: reado
   if (portrait) await portraitShown(page, '#panel .speaker', portrait, 96);
   if (shot) await player.shot(shot);
   await answer(page, choices);
+}
+
+/** Like answerCall, but only the first choice is tapped and the conversation is left open (for a look at the next lines). */
+async function openCall(page: Page, player: Player, id: string, first: string, portrait?: string, shot?: string, read?: () => Promise<void>): Promise<void> {
+  const s = (await player.state()) as Campaign;
+  check(s.comms[0] === id, `the next call should be ${id}, comms: ${s.comms.join(', ')}`);
+  const lit = await page.locator('#btn-comms').waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false);
+  check(lit, `COMMS should be lit for ${id}`);
+  await page.locator('#btn-comms').tap();
+  await page.waitForSelector(`button[data-choice="${first}"]`);
+  if (portrait) await portraitShown(page, '#panel .speaker', portrait, 96);
+  if (shot) await player.shot(shot);
+  if (read) await read();
+  await say(page, [first]);
 }
 
 /** The button among the three action buttons whose label starts with `label`, if one is showing. */
@@ -1260,7 +1448,7 @@ async function savedText(page: Page, player: Player): Promise<string> {
  * The other routes are covered by tests/integration/chapter3*.test.ts; the Breaker is engaged and retreated from in
  * `breakerRetreat`, from the save made here, alongside. Returns the page the campaign ended on.
  */
-async function chapterThree(context: BrowserContext, page0: Page, player0: Player, browser: Browser): Promise<{ page: Page; errors: string[] }> {
+async function chapterThree(context: BrowserContext, page0: Page, player0: Player, browser: Browser): Promise<{ page: Page; player: Player; errors: string[] }> {
   const content = bundledContent();
   const PASSAGE = 'mission.ch3.freeport-passage';
   const CAPTAIN = 'mission.ch3.no-captain';
@@ -1594,7 +1782,7 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
   log.push(`chapter 3 by touch took ${Math.round((Date.now() - started3) / 1000)} s; ${player0.raiders + player.raiders} raider(s) driven off in chapters 2–3`);
   errors.push(...again.errors);
   await breaker;
-  return { page, errors };
+  return { page, player, errors };
 }
 
 /**
@@ -1684,6 +1872,1054 @@ async function breakerRetreat(browser: Browser, seals: string): Promise<void> {
   await fresh.close();
 }
 
+// ---------- Chapter 4 helpers: wing fights, mining, the convoy, the corridor run, pages from a save ----------
+
+/** A hostile ship as the probe shows it (lead slot or wing). */
+type Hostile = { id: string; def: string; x: number; y: number; hull: number; shield: number; group: string | null; encounter: string | null; phase: number; disabledUntilTick: number; lastHitTick: number; generator: number; generatorDownUntilTick: number };
+/** What chapter 4's scenes read from the probe. */
+type Kepler = Omit<Campaign, 'encounter' | 'asteroids' | 'colonies'> & {
+  encounter: { enemy: Hostile | null; wing: Hostile[]; scripted: { id: string; enemy: string; sector: string; x: number; y: number; radius: number; hullPermille: number; phase: number }[]; defeated: number };
+  scenarios: {
+    convoys: { id: string; ships: { id: string; x: number; y: number; hull: number; shield: number; leg: number; arrived: boolean }[]; lost: number; ambush: number; wave: number | null }[];
+    defences: { id: string; status: string; wave: number; nextWaveTick: number | null; integrity: number }[];
+    runs: { id: string; status: string; waypoint: number; lock: number; launched: number }[];
+    arrivals: Record<string, number>;
+  };
+  asteroids: { id: string; x: number; y: number; radius: number; remaining: number; resource: string }[];
+  mining: { active: boolean };
+  systems: { heat: number; overheatedTick: number | null };
+  claimSlots: number;
+  colonies: (Campaign['colonies'][number] & { site: string })[];
+};
+
+/** The hostiles of a set piece's group (wing ships), plus a raider that fights from the lead slot (not a story boss). */
+function groupHostiles(s: Kepler, group: string): Hostile[] {
+  const lead = fightingLead(s);
+  return [...s.encounter.wing.filter((e) => e.group === group), ...(lead !== null && lead.encounter === null ? [lead] : [])];
+}
+
+/**
+ * Fight off a set piece's raiders by touch: the one nearest `guard` first. Close in until it is on screen, tap it,
+ * ATTACK, and hold it inside gun range until it is gone, then the next. Deadline in game time. Returns how many went.
+ */
+async function fightGroup(page: Page, player: Player, group: string, guard: (s: Kepler) => { x: number; y: number }, seconds = 150): Promise<number> {
+  const state = async (): Promise<Kepler> => (await player.state()) as unknown as Kepler;
+  const start = await state();
+  const until = start.tick + seconds * 30;
+  const wallUntil = Date.now() + seconds * 4000;
+  let gone = 0;
+  const sid = 940;
+  const trace: string[] = [];
+  for (;;) {
+    let s = await state();
+    const left = groupHostiles(s, group);
+    if (left.length === 0) {
+      if (gone === 0) log.push(`${group}: none driven off; selection trace: ${trace.join(' | ')}`);
+      break;
+    }
+    if (s.tick > until || Date.now() > wallUntil) {
+      await player.releaseStick();
+      const shot = join(ROOT, 'artifacts/qa', `stuck-fight-${Date.now()}.png`);
+      await page.screenshot({ path: shot }).catch(() => undefined);
+      check(false, `${group}: ${left.length} raider(s) still out after ${seconds} s of game time (${left.map((e) => `${e.def} hull ${Math.ceil(e.hull / 1000)} at ${Math.round(Math.hypot(e.x - s.ship.x, e.y - s.ship.y))}`).join('; ')}; ${shot})`);
+      return gone;
+    }
+    const g = guard(s);
+    const h = [...left].sort((a, b) => Math.hypot(a.x - g.x, a.y - g.y) - Math.hypot(b.x - g.x, b.y - g.y))[0]!;
+    if (s.target !== h.id) {
+      // On screen first (the view is about 290 by 135 units each way from the ship), then a tap on it.
+      for (let i = 0; i < 300; i++) {
+        s = await state();
+        const e = groupHostiles(s, group).find((x) => x.id === h.id);
+        if (!e) break;
+        const d = Math.hypot(e.x - s.ship.x, e.y - s.ship.y) || 1;
+        // On the open play surface, not under a HUD button or card (a tap there would not reach it).
+        if (Math.abs(e.x - s.ship.x) < 230 && Math.abs(e.y - s.ship.y) < 95 && (await player.clearAt(e.x, e.y))) break;
+        await player.touchStick((e.x - s.ship.x) / d, (e.y - s.ship.y) / d, d > 80 ? 42 : 20, sid);
+        await page.waitForTimeout(60);
+      }
+      await player.releaseStick();
+      // Coasting on, it would slide off screen before the tap: stop, look again, tap it where it is.
+      await player.brakeToStop();
+      s = await state();
+      const e = groupHostiles(s, group).find((x) => x.id === h.id);
+      const selected = e ? await player.tapHostile(h.id) : false;
+      if (trace.length < 12) trace.push(`${h.id} ${e ? `at ${Math.round(e.x - s.ship.x)},${Math.round(e.y - s.ship.y)}` : 'gone'} → ${selected ? 'selected' : `target ${(await state()).target}`}`);
+      continue;
+    }
+    if ((await player.actionText()) === 'ATTACK' && (await page.locator('#btn-action').isVisible())) await page.locator('#btn-action').tap({ timeout: 1500 }).catch(() => undefined);
+    // Hold it at gun range until it goes (or the selection moves on).
+    const fightUntil = s.tick + 60 * 30;
+    for (;;) {
+      const t = await state();
+      const e = groupHostiles(t, group).find((x) => x.id === h.id);
+      if (!e) {
+        gone++;
+        break;
+      }
+      if (t.target !== h.id || t.tick > fightUntil || t.tick > until) break;
+      const dx = e.x - t.ship.x;
+      const dy = e.y - t.ship.y;
+      const d = Math.hypot(dx, dy) || 1;
+      await player.touchStick(dx / d, dy / d, d > 120 ? 42 : d < 60 ? -30 : 0, sid);
+      await page.waitForTimeout(60);
+    }
+    await player.releaseStick();
+  }
+  await player.releaseStick();
+  return gone;
+}
+
+/** Mine `units` of a resource by touch from the nearest rocks of it: fly up, tap, MINE, until the hold has them. */
+async function mineOre(page: Page, player: Player, resource: string, units: number): Promise<number> {
+  const state = async (): Promise<Kepler> => (await player.state()) as unknown as Kepler;
+  let rocks = 0;
+  for (let attempt = 0; attempt < 10 && ((await state()).cargo[resource] ?? 0) < units; attempt++) {
+    const s = await state();
+    const rock = s.asteroids.filter((a) => a.resource === resource && a.remaining > 0).sort((a, b) => Math.hypot(a.x - s.ship.x, a.y - s.ship.y) - Math.hypot(b.x - s.ship.x, b.y - s.ship.y))[0];
+    check(rock !== undefined, `no ${resource} left to mine in ${s.sectorId}`);
+    if (!rock) return rocks;
+    const d = Math.hypot(s.ship.x - rock.x, s.ship.y - rock.y) || 1;
+    const reach = rock.radius + 40;
+    await travelTo(player, rock.x + ((s.ship.x - rock.x) / d) * reach, rock.y + ((s.ship.y - rock.y) / d) * reach, 10);
+    await player.act(rock.id, rock.x, rock.y, 'MINE', [rock.x, rock.y, rock.radius + 30]);
+    rocks++;
+    const until = (await state()).tick + 90 * 30;
+    for (;;) {
+      const t = await state();
+      if (!t.mining.active || t.tick > until || fightingLead(t) !== null) break;
+      if ((t.cargo[resource] ?? 0) >= units) {
+        if ((await player.actionText()) === 'STOP') await page.locator('#btn-action').tap();
+        break;
+      }
+      await page.waitForTimeout(150);
+    }
+  }
+  return rocks;
+}
+
+/** Open a fresh page in `context` playing the given save (written into both slots by a throwaway page first). */
+async function pageFromSave(context: BrowserContext, text: string): Promise<{ page: Page; player: Player; errors: string[] }> {
+  const first = await open(context, '?e2e=1');
+  await injectSave(first.page, text);
+  await first.page.close();
+  return open(context, '?e2e=1');
+}
+
+/** Fit an owned module in a slot from the Workshop tab by touch (docked), checking it costs nothing. */
+async function fitOwned(page: Page, player: Player, module: string, slot: string): Promise<void> {
+  await page.locator('#tab-workshop').tap();
+  const button = page.locator(`button[data-module="${module}"][data-slot="${slot}"]`);
+  const label = (await button.textContent()) ?? '';
+  check(label === 'Fit (owned)', `${module} should be offered for ${slot} as owned, got "${label}"`);
+  const before = (await player.state()) as Campaign;
+  await button.tap();
+  await page.waitForFunction(([m, sl]) => {
+    const st = (window as unknown as { beltbornState: () => { fit: Record<string, string>; modules: Record<string, string> } }).beltbornState();
+    return st.modules[st.fit[sl as string] ?? ''] === m;
+  }, [module, slot] as const, { timeout: 3000 });
+  const after = (await player.state()) as Campaign;
+  check(after.credits - salesBetween(before, after) === before.credits, `fitting an owned ${module} should cost nothing`);
+}
+
+
+/**
+ * Chapter 4, "The Price of Ownership", played by touch on from the end of chapter 3 (same save): 4.1 by the work
+ * route (both claims heard, Rook face to face at Helix Gate; forty nickel mined off the Crown and logged by Banda),
+ * 4.2 by the convoy route (the Union convoy escorted up the corridor from Crossing Customs, forty plates sold by hand),
+ * 4.3 by the ceasefire (two manifests recovered, sealed by Varga, run up the Crown corridor past Kade's pickets, the
+ * hearing), with a save and reload by touch at the start of 4.3. The Crownbreaker fight and a defended-zone wave run
+ * on their own pages from that save, alongside. The other routes are covered by tests/integration/chapter4.test.ts.
+ */
+async function chapterFour(context: BrowserContext, page0: Page, player0: Player, browser: Browser): Promise<{ page: Page; player: Player; errors: string[] }> {
+  const content = bundledContent();
+  const DISPUTE = 'mission.ch4.ore-crown-dispute';
+  const SUPPLY = 'mission.ch4.supply-line';
+  const CROWNBREAKER = 'mission.ch4.crownbreaker';
+  const NICKEL = 'resource.nickel-ore';
+  const PLATES = 'resource.ferrite-plates';
+  const FUEL = 'resource.fuel-cell';
+  const UNION = 'faction.belt-union';
+  const CONVOY = 'convoy.kepler.crown-supply';
+  const CROSSING = 'sector.kepler.narrow-crossing';
+  const GATE = 'sector.kepler.helix-gate';
+  const CROWN = 'sector.kepler.ore-crown';
+  const crownWatch = content.sectors.get(CROWN)!.stations[0]!;
+  const started4 = Date.now();
+  const page = page0;
+  const player = player0;
+  const state = async (): Promise<Kepler> => (await player.state()) as unknown as Kepler;
+  const camp = (x: Kepler): Campaign => x as unknown as Campaign;
+  const credits = (s: Kepler): string => s.credits.toLocaleString('en-US');
+  const errors: string[] = [];
+  const raidersBefore = player0.raiders;
+  // Where chapter 3 left off, kept for the QA_FROM=chapter4 shortcut (artifacts/, never evidence).
+  if (process.env['QA_FROM'] !== 'chapter4') {
+    writeFileSync(join(ROOT, 'artifacts/qa/chapter3-end.save'), await savedText(page, player));
+    await page.locator('#btn-resume').tap();
+    await page.waitForSelector('#panel', { state: 'hidden' });
+  }
+
+  // ---------- 4.1 Ore Crown Dispute: Ivo's call, Rook at Helix Gate, Banda at Crown Watch, forty nickel, the deed ----------
+  await answerCall(page, player, 'dialogue.ivo.kepler-call', ['flags', 'ok'], 'portrait.human.ivo.neutral', '112-ivo-kepler-call.png');
+  check((await objectiveOf(page)) === "Ore Crown Dispute: Hear the Union's claim from Oriel Banda at Crown Watch, in Ore Crown", `4.1 HUD: ${await objectiveOf(page)}`);
+  let s = await state();
+  // One fuel cell for the Kepler lane; bought at the Freeport if the hold has none.
+  if ((s.cargo[FUEL] ?? 0) < 1) {
+    await dockHere(page, player);
+    const was = await state();
+    const label = (await page.locator(`button[data-buy="${FUEL}"]`).textContent()) ?? '';
+    await page.locator(`button[data-buy="${FUEL}"]`).tap();
+    await page.waitForFunction(([r, n]) => ((window as unknown as { beltbornState: () => { cargo: Record<string, number> } }).beltbornState().cargo[r as string] ?? 0) === n, [FUEL, (was.cargo[FUEL] ?? 0) + 5] as const, { timeout: 3000 });
+    const now = await state();
+    check(now.credits - salesBetween(camp(was), camp(now)) === was.credits - Number(label.match(/−([\d,]+)/)?.[1]?.replace(/,/g, '')), `${label} should cost exactly what it says`);
+    await undock(page);
+  }
+  const fuelAtStart = (await state()).cargo[FUEL] ?? 0;
+  // The Gate first: Rook's costed version, face to face.
+  await flyToSector(page, player, GATE);
+  s = await state();
+  check((s.cargo[FUEL] ?? 0) === fuelAtStart - 1, `the Kepler lane should burn exactly one fuel cell, the Kepler gates none (${fuelAtStart} → ${s.cargo[FUEL] ?? 0})`);
+  await player.shot('113-helix-gate-arrival.png');
+  await hudClear(page, 'arriving at Helix Gate');
+  await talkTo(page, player, 'contact.sable-rook');
+  await portraitShown(page, '#panel .speaker', 'portrait.human.rook.pleased', 96);
+  await say(page, ['crown', 'union']);
+  await page.waitForSelector('button[data-choice="price"]');
+  await player.shot('114-rook-costed.png');
+  await say(page, ['price']);
+  await page.waitForSelector('button[data-choice="permit"]');
+  await portraitShown(page, '#panel .speaker', 'portrait.human.rook.cold', 96);
+  await answer(page, ['bye']);
+  s = await state();
+  check(s.flags['crown.helix-heard'] === true && s.missions.active[DISPUTE]?.stage === 0, `Rook's costed version should count as hearing Helix (stage ${s.missions.active[DISPUTE]?.stage})`);
+  check((await objectiveOf(page)) === "Ore Crown Dispute: Hear the Union's claim from Oriel Banda at Crown Watch, in Ore Crown", `HUD after Rook: ${await objectiveOf(page)}`);
+  // Through the Gate's own lane to the Crown; Banda at Crown Watch.
+  await flyToSector(page, player, CROWN);
+  await player.shot('115-ore-crown-arrival.png');
+  const site = content.sectors.get(CROWN)!.claimSites[0]!;
+  await talkTo(page, player, 'contact.oriel-banda');
+  await portraitShown(page, '#panel .speaker', 'portrait.human.banda.neutral', 96);
+  await say(page, ['claim', 'settle']);
+  await page.waitForSelector('button[data-choice="watch"]');
+  await player.shot('116-banda-four-ways.png');
+  await answer(page, ['bye']);
+  s = await state();
+  check(s.flags['crown.union-heard'] === true && s.missions.active[DISPUTE]?.stage === 1, `both claims heard should open the deed (stage ${s.missions.active[DISPUTE]?.stage})`);
+  // Rook's call arrives knowing we met her.
+  await answerCall(page, player, 'dialogue.rook.call', ['ok'], 'portrait.human.rook.neutral');
+  check((await objectiveOf(page)) === "Ore Crown Dispute: Work the rock, or buy Helix's filing, or call in your standing, or have the Klykk arbiter walk it", `HUD with the four ways: ${await objectiveOf(page)}`);
+  const j41 = await journalShot(page, player, '117-journal-four-ways.png', 'Ore Crown Dispute');
+  for (const route of ['Work the rock', "Buy Helix's filing", 'Call in your standing', 'Have the Klykk arbiter walk it']) check(j41.includes(route), `the journal should list the route "${route}"`);
+  // Banda will not log work the hold does not carry: the choice is there, locked, with the count.
+  await talkTo(page, player, 'contact.oriel-banda');
+  await page.waitForSelector('button[data-choice="work"]');
+  const workLocked = await page.locator('button[data-choice="work"]').isDisabled();
+  const workReason = ((await page.locator('#panel').textContent()) ?? '').includes('Needs 40 nickel ore in the hold');
+  check(workLocked && workReason, `Banda's "work" should be locked until the hold carries forty nickel (disabled ${workLocked}, reason shown ${workReason})`);
+  await answer(page, ['bye']);
+  // The rock's card: disputed, CLAIM locked with the reason.
+  // From below and to the left, so the rock sits in the open middle of the screen (at +190, -30 it was under the minimap,
+  // and the tap opened the sector chart instead).
+  await travelTo(player, site.x - 100, site.y + 70, 20);
+  for (let i = 0; i < 3 && !(await player.clearAt(site.x, site.y)); i++) {
+    const here = (await player.state()) as Campaign;
+    await travelTo(player, site.x + (here.ship.x - site.x) * 0.8, site.y + (here.ship.y - site.y) * 0.8, 12);
+  }
+  await player.tapWorld(site.x, site.y);
+  const claimText = await player.actionText();
+  const siteCard = (await page.locator('#target-card').textContent()) ?? '';
+  check((await state()).target === site.id && claimText === 'CLAIM' && (await page.locator('#btn-action').isDisabled()) && siteCard.includes('Disputed'), `Ore Crown's card should say it is disputed with CLAIM locked (action "${claimText}", card "${siteCard}")`);
+  s = await state();
+  const used = Object.values(s.cargo).reduce((a, b) => a + b, 0);
+  const capacity = Number(((await page.locator('#cargo').textContent()) ?? '').match(/\/(\d+)/)?.[1]);
+  // Forty nickel off the Crown (MINE by touch, rock by rock).
+  const minedFrom = await mineOre(page, player, NICKEL, 40);
+  s = await state();
+  check((s.cargo[NICKEL] ?? 0) >= 40 && s.missions.active[DISPUTE]?.done.includes('work-mine') === true, `forty nickel should be mined (hold ${s.cargo[NICKEL] ?? 0}, done ${s.missions.active[DISPUTE]?.done.join(', ')})`);
+  check((await objectiveOf(page)) === 'Ore Crown Dispute: Deliver 40 nickel to Oriel Banda: the first work logged on the Crown', `HUD with the nickel: ${await objectiveOf(page)}`);
+  await player.shot('118-crown-nickel-mined.png');
+  const union = s.reputation[UNION] ?? 0;
+  const nickel = s.cargo[NICKEL] ?? 0;
+  await talkTo(page, player, 'contact.oriel-banda');
+  await say(page, ['work', 'log']);
+  await answer(page, ['bye']);
+  s = await state();
+  check((s.cargo[NICKEL] ?? 0) === nickel - 40 && s.flags['deed.by-work'] === true && s.missions.active[DISPUTE]?.stage === 2, `Banda should log exactly forty nickel (hold ${nickel} → ${s.cargo[NICKEL] ?? 0}, stage ${s.missions.active[DISPUTE]?.stage})`);
+  check((s.reputation[UNION] ?? 0) === union + 10, `the work route should earn exactly +10 Union standing (${union} → ${s.reputation[UNION] ?? 0})`);
+  check((await objectiveOf(page)) === 'Ore Crown Dispute: Register the deed with Oriel Banda at Crown Watch', `HUD before registering: ${await objectiveOf(page)}`);
+  await talkTo(page, player, 'contact.oriel-banda');
+  await page.waitForSelector('button[data-choice="register"]');
+  const disputeDone = await watchMission(page, DISPUTE);
+  await say(page, ['register']);
+  const deed = await disputeDone(5000);
+  check(deed.after.credits === deed.before.credits + 6000 + salesBetween(deed.before, deed.after), `Ore Crown Dispute should pay exactly 6,000 Cr (credits ${deed.before.credits} → ${deed.after.credits})`);
+  await page.waitForSelector('button[data-choice="bye"]');
+  await player.shot('119-deed-registered.png');
+  await answer(page, ['bye']);
+  s = await state();
+  check(s.flags['deed.ore-crown'] === true && s.claimSlots === 2, `the deed and a claim licence for two rocks (claim slots ${s.claimSlots})`);
+  check(s.missions.completed.filter((m) => m === DISPUTE).length === 1 && s.missions.active[SUPPLY] !== undefined, '4.1 should be done once and 4.2 open');
+  check(JSON.stringify(s.comms) === JSON.stringify(['dialogue.pip.second-claim', 'dialogue.ivo.supply-call']), `PIP's plan and Ivo's call should be waiting (${s.comms.join(', ')})`);
+  await openCall(page, player, 'dialogue.pip.second-claim', 'plan', 'portrait.ship-ai.pip.neutral');
+  await page.waitForSelector('button[data-choice="ok"]');
+  await portraitShown(page, '#panel .speaker', 'portrait.ship-ai.pip.thinking', 96);
+  check(((await page.locator('#panel').textContent()) ?? '').includes('CLAIM'), "PIP's second-claim plan should say how to stake the rock");
+  await player.shot('120-pip-second-claim.png');
+  await answer(page, ['ok']);
+  await answerCall(page, player, 'dialogue.ivo.supply-call', ['licences', 'ok'], 'portrait.human.ivo.neutral');
+  s = await state();
+  check(s.flags['licence.trade-dock'] === true && s.flags['licence.fusion'] === true, 'the supply contract should come with the trade dock and fusion licences');
+  log.push(`chapter 4.1: Ivo's Kepler call; Freeport → Kepler lane (one fuel cell) → Narrow Crossing → Helix Gate; Rook face to face (her costed version and price); the Gate's lane to Ore Crown; Banda's claim and her four ways; Rook's call knew we had met; the journal listed all four routes; Banda's "work" locked at 0/40 with the reason; the rock's card: disputed, CLAIM locked; hold ${used}/${capacity}, then forty nickel mined by touch from ${minedFrom} rock(s); Banda logged exactly forty (+10 Union); registered: exactly 6,000 Cr once, the deed, claim slots 2; PIP's second-claim plan; Ivo's supply call (trade dock and fusion licences)`);
+
+  // ---------- 4.2 Supply Line: Ivo's contract, forty plates from Helix Gate, the Union convoy escorted up the corridor, the haul ----------
+  check((await objectiveOf(page)) === 'Supply Line: Meet Ivo Serrat at Ore Crown to take the Union supply contract', `4.2 HUD: ${await objectiveOf(page)}`);
+  await talkTo(page, player, 'contact.ivo-crown');
+  await portraitShown(page, '#panel .speaker', 'portrait.human.ivo.neutral', 96);
+  await say(page, ['ways', 'defence']);
+  await page.waitForSelector('button[data-choice="bye"]');
+  await portraitShown(page, '#panel .speaker', 'portrait.human.ivo.stern', 96);
+  await answer(page, ['bye']);
+  s = await state();
+  check(s.flags['supply.contract'] === true && s.missions.active[SUPPLY]?.stage === 1 && s.scenarios.convoys.some((c) => c.id === CONVOY), `the contract should start the Union convoy (stage ${s.missions.active[SUPPLY]?.stage}, convoys ${s.scenarios.convoys.map((c) => c.id).join(', ')})`);
+  check((await objectiveOf(page)) === 'Supply Line: Run a trade dock route, or run a fleet trade route, or ride with the Union convoy', `HUD with the contract: ${await objectiveOf(page)}`);
+  // Forty plates at Helix Gate (Buy 5, eight times, each at its quoted price); a pulse laser for the corridor.
+  await flyToSector(page, player, GATE);
+  await dockHere(page, player);
+  let bought = 0;
+  let paidPlates = 0;
+  while (((await state()).cargo[PLATES] ?? 0) < 40 && bought < 10) {
+    bought++;
+    const was = await state();
+    const label = (await page.locator(`button[data-buy="${PLATES}"]`).textContent()) ?? '';
+    const cost = Number(label.match(/^Buy 5 · −([\d,]+)$/)?.[1]?.replace(/,/g, ''));
+    await page.locator(`button[data-buy="${PLATES}"]`).tap();
+    await page.waitForFunction(([r, n]) => ((window as unknown as { beltbornState: () => { cargo: Record<string, number> } }).beltbornState().cargo[r as string] ?? 0) === n, [PLATES, (was.cargo[PLATES] ?? 0) + 5] as const, { timeout: 3000 });
+    const now = await state();
+    check(cost > 0 && now.credits - salesBetween(camp(was), camp(now)) === was.credits - cost, `"${label}" should cost exactly what it says (credits ${credits(was)} → ${credits(now)})`);
+    paidPlates += cost;
+  }
+  check(((await state()).cargo[PLATES] ?? 0) === 40, `forty plates should be in the hold (${(await state()).cargo[PLATES] ?? 0})`);
+  // The hull patched at the Gate's yard before the corridor (the Workshop's Repair, at its quoted price).
+  await page.locator('#tab-workshop').tap();
+  let repairNote = 'no repair needed';
+  if (await page.locator('#btn-repair').isVisible().catch(() => false)) {
+    const label = (await page.locator('#btn-repair').textContent()) ?? '';
+    const beforeRepair = await state();
+    await page.locator('#btn-repair').tap();
+    await page.waitForFunction(() => document.getElementById('btn-repair') === null, undefined, { timeout: 3000 }).catch(() => undefined);
+    const repaired = await state();
+    const quoted = Number(label.match(/−([\d,]+)/)?.[1]?.replace(/,/g, ''));
+    check(repaired.credits - salesBetween(camp(beforeRepair), camp(repaired)) === beforeRepair.credits - quoted, `"${label}" should cost exactly what it says (credits ${credits(beforeRepair)} → ${credits(repaired)})`);
+    repairNote = `"${label}"`;
+  }
+  const was = await state();
+  const gunDef = was.modules[was.fit['weapon-1'] ?? ''];
+  if (gunDef !== 'module.weapon.pulse-laser-mk1') await fitOwned(page, player, 'module.weapon.pulse-laser-mk1', 'weapon-1');
+  await page.locator('#tab-workshop').tap();
+  const statsText = ((await page.locator('#ship-stats').textContent()) ?? '').replace(/\s+/g, ' ').trim();
+  await player.shot('121-workshop-pulse-laser.png');
+  log.push(`chapter 4.2: Ivo's contract (the convoy formed at Customs); at Helix Gate bought forty ferrite plates by touch for exactly ${paidPlates} Cr; repaired (${repairNote}); fitted a spare pulse laser for the corridor (was ${gunDef ?? 'none'}; workshop: "${statsText.slice(0, 200)}")`);
+  await undock(page);
+  // To Crossing Customs, where the convoy waits for its escort.
+  await flyToSector(page, player, CROSSING);
+  const cdef = content.scenarios.convoys.get(CONVOY)!;
+  const lead0 = (await state()).scenarios.convoys.find((c) => c.id === CONVOY)?.ships[0];
+  check(lead0 !== undefined, 'the convoy should be waiting at Customs');
+  await travelTo(player, (lead0?.x ?? cdef.path[0]!.x) - 140, (lead0?.y ?? cdef.path[0]!.y) + 160, 30);
+  const escortHud = await objectiveOf(page);
+  check(/^ESCORT Crown supply convoy: 3\/3 freighters · hull 100% · waypoint [01]\/4( · holding: stay within 520 of the lead)?$/.test(escortHud), `beside the convoy the strip should name the escort: "${escortHud}"`);
+  await player.shot('122-convoy-forming.png');
+  // Escort it: keep within the escort radius of the lead, turn on each ambush as it springs.
+  const group = `convoy:${CONVOY}`;
+  const escortStart = (await state()).tick;
+  const leadOf = (x: Kepler): { x: number; y: number } => {
+    const c = x.scenarios.convoys.find((y) => y.id === CONVOY);
+    return c?.ships.find((y) => !y.arrived) ?? c?.ships[0] ?? { x: cdef.path[0]!.x, y: cdef.path[0]!.y };
+  };
+  let ambushHud = '';
+  let fought = 0;
+  let reformed = 0;
+  let lostShips = 0;
+  let lastConvoy = (await state()).scenarios.convoys.find((c) => c.id === CONVOY) ?? null;
+  for (;;) {
+    // Shot down on the way (a tow ends at Customs): patched up and back out to the convoy, which waits.
+    if (await player.undockIfTowed()) log.push(`chapter 4.2: towed off the escort: ${hitText(await readHits(page, escortStart))}`);
+    s = await state();
+    if (s.missions.active[SUPPLY]?.done.includes('escort') === true || s.missions.active[SUPPLY]?.stage !== 1) break;
+    if (s.tick - escortStart > 10 * 60 * 30) {
+      const shot = join(ROOT, 'artifacts/qa', `stuck-convoy-${Date.now()}.png`);
+      await page.screenshot({ path: shot });
+      check(false, `the convoy escort did not finish in ten minutes of game time (${JSON.stringify(s.scenarios.convoys.map((c) => ({ ships: c.ships.map((x) => [Math.round(x.x), Math.round(x.y), x.leg, x.arrived]), ambush: c.ambush, wave: c.wave })))}, ship at ${Math.round(s.ship.x)},${Math.round(s.ship.y)}; ${shot})`);
+      break;
+    }
+    const convoy = s.scenarios.convoys.find((c) => c.id === CONVOY) ?? null;
+    if (convoy && lastConvoy) {
+      if (convoy.lost > lastConvoy.lost) lostShips += convoy.lost - lastConvoy.lost;
+      // A lost convoy forms again at Customs while the mission still needs it (the campaign cannot fail).
+      if (convoy.ships.length > lastConvoy.ships.length) reformed++;
+    }
+    lastConvoy = convoy;
+    if (groupHostiles(s, group).length > 0) {
+      if (ambushHud === '') {
+        await page.waitForTimeout(300);
+        ambushHud = await objectiveOf(page);
+        await player.shot('123-convoy-ambush.png');
+        check(ambushHud.startsWith('ESCORT Crown supply convoy:'), `during an ambush the strip should still follow the convoy: "${ambushHud}"`);
+      }
+      fought += await fightGroup(page, player, group, leadOf, 150);
+      continue;
+    }
+    const lead = leadOf(s);
+    if (Math.hypot(lead.x - s.ship.x, lead.y - s.ship.y) > 260) {
+      // Close up behind the lead, on the line it came along (clear of rocks: the freighters flew it).
+      const c = convoy?.ships.find((y) => !y.arrived);
+      const goal = c ? cdef.path[Math.min(c.leg, cdef.path.length - 1)]! : lead;
+      const len = Math.hypot(goal.x - lead.x, goal.y - lead.y) || 1;
+      await player.flyTo(lead.x - ((goal.x - lead.x) / len) * 150, lead.y - ((goal.y - lead.y) / len) * 150, 60, 1, true, true);
+    } else await page.waitForTimeout(400);
+  }
+  s = await state();
+  const arrivedShips = s.scenarios.arrivals[CONVOY] ?? 0;
+  check(arrivedShips >= 2 && s.missions.active[SUPPLY]?.done.includes('escort') === true, `at least two freighters should reach the Ore Crown Gate (${arrivedShips})`);
+  const afterEscort = await objectiveOf(page);
+  check(afterEscort === 'Supply Line: Sell the last 40 alloy or ferrite plates at Crown Watch yourself (0/40)', `HUD after the escort: ${afterEscort}`);
+  await player.shot('124-convoy-arrived.png');
+  log.push(`chapter 4.2: the Union convoy escorted by touch from Crossing Customs to the Ore Crown Gate in ${Math.round((s.tick - escortStart) / 30)} s of game time: ${fought} raider(s) driven off ("${ambushHud}"), ${lostShips} freighter(s) lost, re-formed ${reformed} time(s), ${arrivedShips} of 3 arrived`);
+  // Through the Ore Crown Gate; the forty plates sold by hand at Crown Watch.
+  await flyToSector(page, player, CROWN);
+  await dockHere(page, player);
+  const sellPlates = page.locator(`button[data-sell="${PLATES}"]`);
+  const plateLabel = (await sellPlates.textContent()) ?? '';
+  const plateSale = Number(plateLabel.match(/\+([\d,]+)$/)?.[1]?.replace(/,/g, ''));
+  const beforePlates = await state();
+  await sellPlates.tap();
+  await page.waitForFunction((r) => ((window as unknown as { beltbornState: () => { cargo: Record<string, number> } }).beltbornState().cargo[r] ?? 0) === 0, PLATES, { timeout: 3000 });
+  s = await state();
+  check(plateSale > 0 && s.credits - beforePlates.credits - salesBetween(camp(beforePlates), camp(s), crownWatch.id) === plateSale, `"${plateLabel}" should pay exactly ${plateSale} Cr (credits ${credits(beforePlates)} → ${credits(s)})`);
+  check(s.flags['supply.delivered'] === true && s.missions.active[SUPPLY]?.stage === 2, `the haul should finish the supply stage (stage ${s.missions.active[SUPPLY]?.stage})`);
+  await undock(page);
+  await answerCall(page, player, 'dialogue.banda.supplied', ['ok'], 'portrait.human.banda.neutral');
+  check((await objectiveOf(page)) === 'Supply Line: Report to Oriel Banda at Crown Watch', `HUD before the report: ${await objectiveOf(page)}`);
+  const home = (await state()).colonies[0]!;
+  const docks = home.grants['building.logistics.trade-dock'] ?? 0;
+  await talkTo(page, player, 'contact.oriel-banda');
+  await page.waitForSelector('button[data-choice="else"]');
+  const supplyDone = await watchMission(page, SUPPLY);
+  await say(page, ['else']);
+  const supplied = await supplyDone(5000);
+  check(supplied.after.credits === supplied.before.credits + 8000 + salesBetween(supplied.before, supplied.after), `Supply Line should pay exactly 8,000 Cr (credits ${supplied.before.credits} → ${supplied.after.credits})`);
+  await answer(page, ['bye']);
+  s = await state();
+  check((s.colonies.find((c) => c.site === home.site)?.grants['building.logistics.trade-dock'] ?? 0) === docks + 1, 'the trade dock kit should go to the home claim (Ore Crown is not staked)');
+  check(s.flags['licence.shield-array'] === true, 'Banda should hand over the shield array plan');
+  check(s.missions.completed.filter((m) => m === SUPPLY).length === 1 && s.missions.active[CROWNBREAKER] !== undefined, '4.2 should be done once and 4.3 open');
+  check(JSON.stringify(s.comms) === JSON.stringify(['dialogue.kade.crown-call']), `Kade's call should be waiting (${s.comms.join(', ')})`);
+  log.push(`chapter 4.2: the forty plates sold by hand at Crown Watch for exactly ${plateSale} Cr; Banda's call; reported: exactly 8,000 Cr once, a free trade dock at the home claim, the shield array plan`);
+
+  // ---------- 4.3 Crownbreaker: Kade's call; a save and reload; the ceasefire: manifests, Varga's seal, the corridor run, the hearing ----------
+  await answerCall(page, player, 'dialogue.kade.crown-call', ['what', 'ok'], 'portrait.human.kade.neutral', '125-kade-crown-call.png');
+  check((await objectiveOf(page)) === 'Crownbreaker: Fight the Crownbreaker, or hold the Ore Crown claim, or negotiate a ceasefire', `4.3 HUD: ${await objectiveOf(page)}`);
+  // Save and reload by touch: the menu saves, the page goes, the game comes back the same.
+  const crownSave = await savedText(page, player);
+  writeFileSync(join(ROOT, 'artifacts/qa/chapter4-crownbreaker.save'), crownSave);
+  const end = await chapterFourCeasefire(context, page, player, browser, crownSave, started4, player.raiders - raidersBefore, player.lessons, player.towed);
+  errors.push(...end.errors);
+  return { page: end.page, player: end.player, errors };
+}
+
+/**
+ * Chapter 4.3 on from the save made after Kade's call (the main flow, or QA_FROM=chapter4.3 from that save): the
+ * Crownbreaker and the hold on their own pages, the reload compared, then the ceasefire route to the end of the chapter.
+ */
+async function chapterFourCeasefire(context: BrowserContext, page0: Page, player0: Player, browser: Browser, crownSave: string, started4: number, raidersSoFar: number, lessonsSoFar: readonly string[], towsSoFar = 0): Promise<{ page: Page; player: Player; errors: string[] }> {
+  const content = bundledContent();
+  const DISPUTE = 'mission.ch4.ore-crown-dispute';
+  const SUPPLY = 'mission.ch4.supply-line';
+  const CROWNBREAKER = 'mission.ch4.crownbreaker';
+  const RUN = 'run.kepler.manifest-run';
+  const CROSSING = 'sector.kepler.narrow-crossing';
+  const CROWN = 'sector.kepler.ore-crown';
+  let page = page0;
+  let player = player0;
+  const state = async (): Promise<Kepler> => (await player.state()) as unknown as Kepler;
+  const camp = (x: Kepler): Campaign => x as unknown as Campaign;
+  const credits = (s: Kepler): string => s.credits.toLocaleString('en-US');
+  const errors: string[] = [];
+  let s = await state();
+  // The Crownbreaker and a defended-zone wave are played on their own pages from this save while the ceasefire goes on here.
+  const sidePages = Promise.all([
+    crownbreakerFight(browser, crownSave).catch((error: unknown) => {
+      failures.push(`Crownbreaker: ${String(error)}`);
+    }),
+    crownDefence(browser, crownSave).catch((error: unknown) => {
+      failures.push(`Crown defence: ${String(error)}`);
+    }),
+  ]);
+  const before = await state();
+  await page.close();
+  const again = await open(context, '?e2e=1');
+  page = again.page;
+  player = again.player;
+  const after = await state();
+  check(after.credits - salesBetween(camp(before), camp(after)) === before.credits, `mid-chapter reload changed credits (${credits(before)} → ${credits(after)})`);
+  for (const key of ['cargo', 'missions', 'comms', 'flags', 'fit', 'modules', 'sectorId', 'resolvedChoices', 'reputation', 'claimSlots'] as const) check(JSON.stringify(after[key]) === JSON.stringify(before[key]), `mid-chapter reload changed ${key}`);
+  check(JSON.stringify(after.hangar.map((h) => [h.id, h.hullId, h.station])) === JSON.stringify(before.hangar.map((h) => [h.id, h.hullId, h.station])), 'mid-chapter reload changed the hangar');
+  // Colonies: the same claims, buildings, drones and grants (their storage runs on offline, as it should).
+  const colonyShape = (x: Kepler): string => JSON.stringify(x.colonies.map((c) => [c.site, c.buildings.map((b) => b.def), c.drones.map((d) => d.def), c.grants]));
+  check(colonyShape(after) === colonyShape(before), `mid-chapter reload changed the colonies (${colonyShape(before)} → ${colonyShape(after)})`);
+  check((await objectiveOf(page)) === 'Crownbreaker: Fight the Crownbreaker, or hold the Ore Crown claim, or negotiate a ceasefire', `HUD after the reload: ${await objectiveOf(page)}`);
+  await startHitLog(page);
+
+  // Kade on the commons: what would make him leave.
+  await talkTo(page, player, 'contact.kade-crown');
+  await portraitShown(page, '#panel .speaker', 'portrait.human.kade.pleased', 96);
+  await say(page, ['terms']);
+  await page.waitForSelector('button[data-choice="toll"]');
+  await player.shot('126-kade-terms-crown.png');
+  await answer(page, ['bye']);
+  s = await state();
+  check(s.encounter.scripted.length === 0 && s.scenarios.defences.length === 0, 'asking Kade his terms should arm neither the Crownbreaker nor the siege');
+  // The two convoy wrecks in Narrow Crossing, south-east of Customs.
+  await flyToSector(page, player, CROSSING);
+  const crossing = content.sectors.get(CROSSING)!;
+  for (const id of ['landmark.honest-weight', 'landmark.quiet-tally']) {
+    const l = crossing.landmarks.find((x) => x.id === id)!;
+    // Up to three goes: a raider arriving as SALVAGE is pressed takes the selection (and the button), as in act().
+    let got = false;
+    let note = '';
+    for (let go = 0; go < 3 && !got; go++) {
+      const here = await state();
+      const d = Math.hypot(here.ship.x - l.x, here.ship.y - l.y) || 1;
+      const reach = l.collisionRadius + 45;
+      await travelTo(player, l.x + ((here.ship.x - l.x) / d) * reach, l.y + ((here.ship.y - l.y) / d) * reach, 12);
+      await player.act(l.id, l.x, l.y, 'SALVAGE', [l.x, l.y, l.collisionRadius + 40]);
+      got = await page.waitForFunction((x) => (window as unknown as { beltbornState: () => { flags: Record<string, true> } }).beltbornState().flags[`salvaged.${x}`] === true, l.id, { timeout: 5000 }).then(() => true, () => false);
+      if (!got) {
+        const t = await state();
+        note += ` [go ${go + 1}: target ${t.target}, action "${await player.actionText()}", ${Math.round(Math.hypot(t.ship.x - l.x, t.ship.y - l.y))} away, docked ${t.dockedAt}]`;
+      }
+    }
+    check(got, `${l.name}'s manifest should be recovered${note}`);
+    if (note !== '') log.push(`chapter 4.3: ${l.name} took more than one SALVAGE:${note}`);
+  }
+  check((await objectiveOf(page)) === 'Crownbreaker: Have the manifests entered as evidence: Inspector Varga (or Zekk-of-Nine)', `HUD with the manifests: ${await objectiveOf(page)}`);
+  await player.shot('127-manifests-recovered.png');
+  await talkTo(page, player, 'contact.inspector-varga');
+  await portraitShown(page, '#panel .speaker', 'portrait.human.varga.neutral', 96);
+  await say(page, ['enter']);
+  await page.waitForSelector('button[data-choice="seal"]');
+  await player.shot('128-varga-evidence.png');
+  await answer(page, ['seal', 'bye']);
+  s = await state();
+  check(s.flags['carry.manifests'] === true && JSON.stringify(s.scenarios.runs.map((r) => [r.id, r.status])) === JSON.stringify([[RUN, 'armed']]), `sealed manifests should arm the corridor run (${JSON.stringify(s.scenarios.runs)})`);
+  check((await objectiveOf(page)) === "Crownbreaker: Run the manifests up the Crown corridor past Kade's pickets", `HUD with the sealed manifests: ${await objectiveOf(page)}`);
+  // The run: the hull patched at Customs first, into the start ring, then hard along the corridor's waypoints, the stick at the rim.
+  const rdef = content.scenarios.runs.get(RUN)!;
+  const repairHere = async (): Promise<string> => {
+    if (s.dockedAt === null) await dockHere(page, player);
+    await page.locator('#tab-workshop').tap();
+    let note = 'no repair needed';
+    if (await page.locator('#btn-repair').isVisible().catch(() => false)) {
+      note = ((await page.locator('#btn-repair').textContent()) ?? '').trim();
+      if (!(await page.locator('#btn-repair').isDisabled())) await page.locator('#btn-repair').tap();
+      await page.waitForFunction(() => document.getElementById('btn-repair') === null, undefined, { timeout: 3000 }).catch(() => undefined);
+    }
+    await undock(page);
+    return note;
+  };
+  s = await state();
+  const repairs = [await repairHere()];
+  await travelTo(player, rdef.start.x - 120, rdef.start.y, 40);
+  const runStart = (await state()).tick;
+  let peakLock = 0;
+  let caught = 0;
+  let towed = 0;
+  let runHud = '';
+  let wasRunning = false;
+  const rid = 950;
+  for (;;) {
+    s = await state();
+    const r = s.scenarios.runs.find((x) => x.id === RUN);
+    if (!r) break;
+    if (s.dockedAt !== null) {
+      // Shot down on the run: the tow brings you to Customs and the run waits at its start (the game's retry).
+      towed++;
+      await player.releaseStick();
+      log.push(`chapter 4.3: towed off the corridor run (${towed}): ${hitText(await readHits(page, runStart))}`);
+      repairs.push(await repairHere());
+      continue;
+    }
+    if (s.tick - runStart > 5 * 60 * 30) {
+      await player.releaseStick();
+      const shot = join(ROOT, 'artifacts/qa', `stuck-run-${Date.now()}.png`);
+      await page.screenshot({ path: shot });
+      check(false, `the corridor run did not finish in five minutes of game time (${JSON.stringify(r)}, ship at ${Math.round(s.ship.x)},${Math.round(s.ship.y)}; ${shot})`);
+      break;
+    }
+    // Waiting at the start (before a run, or the regroup after a catch), an ordinary raider is fought off first.
+    if (r.status === 'armed' && fightingLead(s) !== null && fightingLead(s)?.encounter === null) {
+      await player.releaseStick();
+      await player.repel();
+      continue;
+    }
+    if (wasRunning && r.status === 'armed') caught++;
+    wasRunning = r.status === 'running';
+    peakLock = Math.max(peakLock, r.lock);
+    const wp = r.status === 'armed' ? rdef.start : rdef.waypoints[r.waypoint]!;
+    const dx = wp.x - s.ship.x;
+    const dy = wp.y - s.ship.y;
+    const d = Math.hypot(dx, dy) || 1;
+    // Waiting at the start after a catch (the pickets regroup), hold still inside the ring.
+    await player.touchStick(dx / d, dy / d, r.status === 'armed' && d < 60 ? 0 : 50, rid);
+    if (r.status === 'running' && r.waypoint === 1 && runHud === '' && s.encounter.wing.some((e) => e.group === `run:${RUN}`)) {
+      runHud = await objectiveOf(page);
+      await player.shot('129-corridor-run.png');
+    }
+    await page.waitForTimeout(60);
+  }
+  await player.releaseStick();
+  await player.brakeToStop();
+  s = await state();
+  check(s.flags[`escaped.${RUN}`] === true && s.flags['crown.by-ceasefire'] === true, `the run should get the manifests through (flags: ${Object.keys(s.flags).filter((f) => f.includes('run.') || f.includes('crown.by')).join(', ')})`);
+  check(/^RUN the Crown corridor: .+ \(\d\/4\) · \d+ away · LOCK \d+%$/.test(runHud), `during the run the strip should show the waypoint, distance and lock: "${runHud}"`);
+  log.push(`chapter 4.3: the Crown corridor run by touch in ${Math.round((s.tick - runStart) / 30)} s of game time: caught ${caught} time(s), towed ${towed} time(s), peak lock ${Math.round(peakLock / 10)}% ("${runHud}"); repairs at Customs: ${repairs.join('; ')}; damage on the run: ${hitText(await readHits(page, runStart))}`);
+  // The hearing: Banda, Kade and Rook on one channel.
+  check(JSON.stringify(s.comms) === JSON.stringify(['dialogue.kade.hearing', 'dialogue.mara.crownbreaker']), `the hearing and Mara's call should be waiting (${s.comms.join(', ')})`);
+  await openCall(page, player, 'dialogue.kade.hearing', 'listen', 'portrait.human.banda.neutral', '130-hearing-banda.png');
+  await page.waitForSelector('button[data-choice="listen"]');
+  await portraitShown(page, '#panel .speaker', 'portrait.human.kade.stern', 96);
+  await say(page, ['listen']);
+  await page.waitForSelector('button[data-choice="toll"]');
+  await portraitShown(page, '#panel .speaker', 'portrait.human.rook.neutral', 96);
+  await say(page, ['toll']);
+  await page.waitForSelector('button[data-choice="ceasefire"]');
+  await portraitShown(page, '#panel .speaker', 'portrait.human.kade.pleased', 96);
+  await player.shot('131-hearing-ceasefire.png');
+  await answer(page, ['ceasefire', 'ok']);
+  s = await state();
+  check(s.flags['kade.ceasefire'] === true && s.encounter.scripted.length === 0, 'the hearing should end the toll with a ceasefire');
+  await answerCall(page, player, 'dialogue.mara.crownbreaker', ['ok', 'ok'], 'portrait.human.mara.wary');
+  check((await objectiveOf(page)) === 'Crownbreaker: Collect the shipyard authorization from Ivo Serrat at Ore Crown', `HUD before the authorization: ${await objectiveOf(page)}`);
+  await flyToSector(page, player, CROWN);
+  await talkTo(page, player, 'contact.ivo-crown');
+  await page.waitForSelector('button[data-choice="take"]');
+  await portraitShown(page, '#panel .speaker', 'portrait.human.ivo.pleased', 96);
+  const crownDone = await watchMission(page, CROWNBREAKER);
+  await answer(page, ['take']);
+  const authorized = await crownDone(5000);
+  check(authorized.after.credits === authorized.before.credits + 10_000 + salesBetween(authorized.before, authorized.after), `Crownbreaker should pay exactly 10,000 Cr (credits ${authorized.before.credits} → ${authorized.after.credits})`);
+  s = await state();
+  check(['shipyard.authorization', 'unlock.pale', 'helix.permit', 'crown.secure', 'kade.crown-gone'].every((f) => s.flags[f] === true) && s.claimSlots === 2, `the authorization, Pale's survey codes and the Helix permit (claim slots ${s.claimSlots})`);
+  check(s.missions.completed.filter((m) => m === CROWNBREAKER).length === 1 && [DISPUTE, SUPPLY, CROWNBREAKER].every((m) => s.missions.completed.includes(m)), 'chapter 4 should be complete, each mission once');
+  // Chapter 5 follows at once: Rill's comet news and Ivo's Pale call queue behind Rook's note and PIP's wrap-up.
+  check(JSON.stringify(s.comms) === JSON.stringify(['dialogue.rook.permit', 'dialogue.pip.chapter-four', 'dialogue.rill.comet-news', 'dialogue.ivo.pale-call']), `Rook's permit note, PIP's wrap-up, then chapter 5's two calls should be waiting (${s.comms.join(', ')})`);
+  await answerCall(page, player, 'dialogue.rook.permit', ['ok'], 'portrait.human.rook.neutral');
+  // Pale is built elsewhere (M5 work in parallel): only its survey codes and PIP's word for them here.
+  let pipNote = '';
+  await openCall(page, player, 'dialogue.pip.chapter-four', 'good', 'portrait.ship-ai.pip.neutral', '132-pip-chapter-four.png', async () => {
+    pipNote = ((await page.locator('#panel').textContent()) ?? '').replace(/\s+/g, ' ');
+  });
+  // His note as it was shown (read off the panel when it opened, before "Was that a good week?").
+  check(pipNote.includes('survey codes for the lane to Pale') && pipNote.includes('the lanes out of the Freeport and the Helix Gate are open'), `PIP's chapter 4 note should give Pale's survey codes and say its lanes are open ("${pipNote}")`);
+  await page.waitForSelector('button[data-choice="ok"]');
+  await answer(page, ['ok']);
+  const j4 = await journalShot(page, player, '133-chapter-four-journal.png', '4.3 Crownbreaker · done');
+  check(j4.includes('4.1 Ore Crown Dispute · done') && j4.includes('4.2 Supply Line · done') && j4.includes('4.3 Crownbreaker · done'), 'the journal should list chapter 4 as done');
+  // Chapter 5 has begun (played elsewhere): Tail of the Giant is the only mission open and pinned, its two calls waiting.
+  s = await state();
+  const FIVE = 'mission.ch5.tail-of-the-giant';
+  check(JSON.stringify(Object.keys(s.missions.active)) === JSON.stringify([FIVE]) && s.missions.pinned === FIVE, `after chapter 4 only Tail of the Giant should be open and pinned (active: ${Object.keys(s.missions.active).join(', ')}, pinned ${s.missions.pinned})`);
+  check(JSON.stringify(s.comms) === JSON.stringify(['dialogue.rill.comet-news', 'dialogue.ivo.pale-call']) && (await page.locator('#btn-comms').isVisible()), `Rill's comet news and Ivo's Pale call should be waiting with COMMS lit (${s.comms.join(', ')})`);
+  log.push(`chapter 4.3: Kade's call (he remembered being paid); saved from the menu, the page closed and reopened: credits, hold, missions, comms, flags, fit, hangar, standing, claim slots and colonies came back the same; Kade's terms on the commons; the Honest Weight's and the Quiet Tally's manifests recovered; Varga entered and sealed them; the corridor run; the hearing (Banda, Kade, Rook): a ceasefire; Mara's call; Ivo's authorization: exactly 10,000 Cr once, the shipyard authorization, unlock.pale, the Helix permit; Rook's permit note; PIP's wrap-up gives Pale's survey codes and says its lanes are open; chapter 5 begun (Tail of the Giant open and pinned, Rill's and Ivo's calls waiting)`);
+  log.push(`chapter 4 damage after the reload: ${hitText(await readHits(page))}`);
+  log.push(`chapter 4 by touch took ${Math.round((Date.now() - started4) / 1000)} s; ${raidersSoFar + player.raiders} raider(s) driven off on the way; towed ${towsSoFar + player.towed} time(s) before a flight; PIP's lesson cards put away where a tap had to go: ${[...lessonsSoFar, ...player.lessons].join(', ') || 'none'}; world taps held back because a HUD control was on the point: ${player.blockedTaps.join(', ') || 'none'}`);
+  errors.push(...again.errors);
+  await sidePages;
+  return { page, player, errors };
+}
+
+/**
+ * The prepared save for the 4.3 side pages: the campaign's own save at the start of 4.3, with the Jackal taken in 3.2
+ * parked at Crown Watch and fitted with the pilot's spare guns (owned, fitted nowhere: ion first, it breaks a shield
+ * wall, then the hardest hitters), as tests/integration/chapter4.test.ts parks it. Nothing else is changed.
+ */
+function jackalAtCrownWatch(crownSave: string): { text: string; jackal: string; guns: string[] } {
+  const content = bundledContent();
+  const crownWatch = content.sectors.get('sector.kepler.ore-crown')!.stations[0]!;
+  const decoded = decodeSave(crownSave, content);
+  if (!decoded.ok) throw new Error(`the 4.3 save does not load: ${decoded.detail}`);
+  const state = decoded.value.state;
+  const jackal = state.hangar.find((h) => h.hullId === 'hull.ragline.jackal');
+  if (!jackal) throw new Error(`no Jackal in the hangar (${state.hangar.map((h) => h.hullId).join(', ')})`);
+  const fitted = new Set([...Object.values(state.fit), ...state.hangar.flatMap((h) => Object.values(h.fit))]);
+  const spare = Object.entries(state.modules).filter(([inst, m]) => !fitted.has(inst) && content.modules.get(m)?.slotType === 'weapon');
+  const order = ['module.weapon.ion-cannon-mk1', 'module.weapon.pulse-laser-mk1', 'module.weapon.autocannon-mk1'];
+  const rank = (m: string): number => (order.includes(m) ? order.indexOf(m) : order.length);
+  spare.sort((a, b) => rank(a[1]) - rank(b[1]));
+  const guns = spare.slice(0, 3);
+  if (guns.length < 2) throw new Error(`the pilot should have spare guns for the Jackal (spare: ${spare.map((x) => x[1]).join(', ')})`);
+  const fit = Object.fromEntries(guns.map(([inst], i) => [`weapon-${i + 1}`, inst]));
+  const prepared: GameState = { ...state, hangar: state.hangar.map((h) => (h.id === jackal.id ? { ...h, station: crownWatch.id, fit, fitVersion: h.fitVersion + 1 } : h)) };
+  return { text: encodeSave(prepared, 1000, Date.now()), jackal: jackal.id, guns: guns.map((g) => g[1]) };
+}
+
+/** Dock at Crown Watch, Hangar → Fly this ship (the Jackal), the Workshop's Repair (it came out of the Shoal beaten), out. */
+async function flyJackal(page: Page, player: Player, jackal: string): Promise<void> {
+  const content = bundledContent();
+  const hullOf = async (): Promise<{ hull: number; max: number; id: string }> => {
+    const s = (await player.state()) as unknown as GameState;
+    return { hull: s.combat.hull, max: shipStats(content, s).hullMax * 1000, id: s.hullId };
+  };
+  await dockHere(page, player);
+  await page.locator('#tab-hangar').tap();
+  await page.locator(`button[data-fly="${jackal}"]`).tap();
+  await page.waitForFunction((id) => (window as unknown as { beltbornState: () => { activeShipId: string } }).beltbornState().activeShipId === id, jackal, { timeout: 3000 });
+  const hurt = await hullOf();
+  await page.locator('#tab-workshop').tap();
+  if ((await page.locator('#btn-repair').isVisible().catch(() => false)) && !(await page.locator('#btn-repair').isDisabled())) await page.locator('#btn-repair').tap();
+  await page.waitForFunction(() => document.getElementById('btn-repair') === null, undefined, { timeout: 3000 }).catch(() => undefined);
+  const fixed = await hullOf();
+  check(fixed.id === 'hull.ragline.jackal' && fixed.hull === fixed.max, `the Jackal should leave the yard repaired (hull ${Math.ceil(hurt.hull / 1000)} → ${Math.ceil(fixed.hull / 1000)} of ${fixed.max / 1000})`);
+  await undock(page);
+}
+
+/**
+ * The Crownbreaker, on its own page from the save made at the start of 4.3. Prepared: the Jackal taken in 3.2 is
+ * parked at Crown Watch with the pilot's spare guns (as tests/integration/chapter4.test.ts parks it); everything else
+ * is the campaign's own save. By touch: dock, fly the Jackal, refuse Kade to his face, ATTACK; pickets first, the heat
+ * bar to an overheat lockout, the defence line, the card never on the boss; when the hull runs low, a run past the
+ * leash (it goes back to its post and waits from the phase it reached), a repair at Crown Watch and back in, until
+ * the first phase change (the shield wall). The later phases are met from the game's own checkpoint (a boss
+ * re-engages at the threshold of the phase it reached), saved just above the next threshold: the shield wall into the
+ * ram run, then the ram run into the missile salvo of its last broadside.
+ */
+async function crownbreakerFight(browser: Browser, crownSave: string): Promise<void> {
+  const content = bundledContent();
+  const BOSS = 'enemy.red-wake.crownbreaker';
+  const ENCOUNTER = 'encounter.crownbreaker';
+  const FIGHT_HUD = 'Crownbreaker: Beat the Crownbreaker and its escorts on the Crown commons';
+  const def = content.enemies.get(BOSS)!;
+  const phases = def.boss!.phases;
+  const crown = content.sectors.get('sector.kepler.ore-crown')!;
+  const kade = crown.contacts.find((c) => c.id === 'contact.kade-crown')!;
+  const { text: preparedText, jackal, guns } = jackalAtCrownWatch(crownSave);
+  const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+  let { page, player, errors } = await pageFromSave(fresh, preparedText);
+  const allErrors: string[] = [];
+  type Boss = Kepler & { combat: { hull: number; shield: number; firing: boolean }; activeShipId: string };
+  const state = async (): Promise<Boss> => (await player.state()) as unknown as Boss;
+  const boss = (s: Boss): Hostile | null => (s.encounter.enemy?.def === BOSS ? s.encounter.enemy : null);
+  const hullMax = (s: Boss): number => shipStats(content, s as unknown as GameState).hullMax * 1000;
+  const checkpoint = (s: Boss): { phase: number; hullPermille: number } | undefined => s.encounter.scripted.find((e) => e.id === ENCOUNTER);
+
+  /** Repair at Crown Watch by touch (the Workshop's Repair), back out. */
+  const repair = async (): Promise<void> => {
+    if ((await state()).dockedAt === null) await dockHere(page, player);
+    await page.locator('#tab-workshop').tap();
+    const button = page.locator('#btn-repair');
+    if ((await button.isVisible().catch(() => false)) && !(await button.isDisabled())) {
+      await button.tap();
+      await page.waitForFunction(() => document.getElementById('btn-repair') === null, undefined, { timeout: 3000 }).catch(() => undefined);
+    }
+    await undock(page);
+  };
+  /** Break off and run west past the leash along a planned line; it goes back to its post. Returns how far out we got. */
+  const retreat = async (): Promise<number> => {
+    if ((await state()).dockedAt !== null) return -1;
+    if ((await player.actionText()) === 'CEASE FIRE' && (await page.locator('#btn-action').isVisible())) await page.locator('#btn-action').tap({ timeout: 1500 }).catch(() => undefined);
+    const route = planRoute((await state()) as unknown as Campaign, kade.x - 1500, kade.y + 200);
+    const end = (await state()).tick + 90 * 30;
+    while ((await state()).tick < end && boss(await state()) !== null && route.length > 0) {
+      const t = await state();
+      const [wx, wy] = route[0]!;
+      const d = Math.hypot(wx - t.ship.x, wy - t.ship.y) || 1;
+      if (d < 60) {
+        route.shift();
+        continue;
+      }
+      await player.touchStick((wx - t.ship.x) / d, (wy - t.ship.y) / d, 44, 961);
+      await page.waitForTimeout(80);
+    }
+    await player.releaseStick();
+    await player.brakeToStop();
+    const s = await state();
+    return Math.round(Math.hypot(s.ship.x - kade.x, s.ship.y - kade.y));
+  };
+
+  // Into the Jackal at Crown Watch (Hangar → Fly this ship), repaired, out to the commons.
+  await flyJackal(page, player, jackal);
+  check((await state()).hullId === 'hull.ragline.jackal', 'flying the Jackal');
+  await talkTo(page, player, 'contact.kade-crown');
+  await say(page, ['toll', 'fight', 'go']);
+  await page.waitForSelector('button[data-choice="go"]');
+  await portraitShown(page, '#panel .speaker', 'portrait.human.kade.stern', 96);
+  await answer(page, ['go']);
+  let s = await state();
+  check(checkpoint(s) !== undefined, 'refusing Kade to his face should arm the Crownbreaker');
+  check((await objectiveOf(page)) === FIGHT_HUD, `the fight's HUD: ${await objectiveOf(page)}`);
+
+  const seen = new Set<string>();
+  const telegraphs: string[] = [];
+  let covered = 0;
+  let coveredWhileEscort = 0;
+  const coverNotes: string[] = [];
+  let coveredCompact = 0;
+  let frames = 0;
+  const rounds: string[] = [];
+  let overheat = '';
+  let heatPeak = 0;
+  let retreats = 0;
+  let tows = 0;
+  let cardName = '';
+  let cardDefence = '';
+  /**
+   * One engagement by touch: escorts first (they fly at you), then the boss held inside gun range. Samples the card
+   * against the boss's screen circle, reads its telegraphs and notes off the card and the heat bar. Ends when `goal`
+   * holds, the hull runs below 30% (as the test pilot does), the boss leaves, or game time runs out.
+   */
+  const engage = async (label: string, goal: () => boolean, seconds: number, shotFor: (text: string) => string | null): Promise<string> => {
+    const start = await state();
+    const until = start.tick + seconds * 30;
+    const sid = 960;
+    let samples = 0;
+    let why: string;
+    for (;;) {
+      const t = await state();
+      const b = boss(t);
+      why = b === null ? 'it broke off' : t.tick > until ? 'time' : t.dockedAt !== null ? 'towed' : goal() ? 'done' : t.combat.hull < hullMax(t) * 0.3 ? `hull ${Math.ceil(t.combat.hull / 1000)}` : '';
+      if (why !== '' || b === null) break;
+      samples++;
+      const escorts = t.encounter.wing.filter((e) => e.group === `escort:${b.id}`);
+      const aim = escorts.sort((x, y) => Math.hypot(x.x - t.ship.x, x.y - t.ship.y) - Math.hypot(y.x - t.ship.x, y.y - t.ship.y))[0] ?? b;
+      if (t.target !== aim.id) {
+        if (await player.clearAt(aim.x, aim.y)) {
+          await player.releaseStick();
+          await player.tapHostile(aim.id);
+          continue;
+        }
+      } else if (!t.combat.firing && (await player.actionText()) === 'ATTACK' && (await page.locator('#btn-action').isVisible())) {
+        // Off the stick for the button (a tap's touch would end the stick's), back on it next time round.
+        await player.releaseStick();
+        await page.locator('#btn-action').tap({ timeout: 1500 }).catch(() => undefined);
+      }
+      const dx = aim.x - t.ship.x;
+      const dy = aim.y - t.ship.y;
+      const d = Math.hypot(dx, dy) || 1;
+      // Inside every gun's reach (the autocannon's 160 is the shortest; the boss would rather circle at 180).
+      const want = aim === b ? 120 : 100;
+      await player.touchStick(dx / d, dy / d, d > want + 12 ? 40 : d < want - 40 ? -30 : 0, sid);
+      // The card never sits on the boss (M4-12: it keeps off its own target). Read in the page right after a frame,
+      // so the boss's position and the card's box are the same frame's; the circle against the box as the HUD tests it.
+      const look = await page.evaluate(async ([bossId, radius]) => {
+        await new Promise((res) => requestAnimationFrame(res));
+        type E = { id: string; x: number; y: number };
+        const st = (window as unknown as { beltbornState: () => { target: string | null; ship: { x: number; y: number }; encounter: { enemy: E | null } } }).beltbornState();
+        const e = st.encounter.enemy;
+        const cardEl = document.getElementById('target-card');
+        if (!e || e.id !== bossId || !cardEl || cardEl.hidden) return null;
+        const c = document.querySelector('#game canvas') as HTMLCanvasElement;
+        const cr = c.getBoundingClientRect();
+        const k = cr.width / c.width;
+        const x = cr.left + cr.width / 2 + (e.x - Math.round(st.ship.x)) * k;
+        const y = cr.top + cr.height / 2 + (e.y - Math.round(st.ship.y)) * k;
+        const r = (radius as number) * k;
+        const b = cardEl.getBoundingClientRect();
+        const dx = Math.max(b.left - x, 0, x - b.right);
+        const dy = Math.max(b.top - y, 0, y - b.bottom);
+        return { targeted: st.target === bossId, depth: Math.round(r - Math.hypot(dx, dy)), place: cardEl.dataset['place'] ?? '0', card: `${Math.round(b.width)}x${Math.round(b.height)} at ${Math.round(b.left)},${Math.round(b.top)}`, at: `${Math.round(x)},${Math.round(y)} r ${Math.round(r)}` };
+      }, [b.id, def.collisionRadius] as const);
+      if (look && look.targeted) {
+        frames++;
+        if (look.depth > 0 && look.place === 'compact') coveredCompact++;
+        else if (look.depth > 0) {
+          covered++;
+          if (coverNotes.length < 8) coverNotes.push(`place ${look.place}, ${look.depth} px deep, card ${look.card}, boss at ${look.at}`);
+        }
+      } else if (look && look.depth > 0) coveredWhileEscort++;
+      if (t.target === b.id) {
+        if (cardName === '') {
+          cardName = ((await page.locator('#target-name').textContent()) ?? '').trim();
+          cardDefence = ((await page.locator('#target-defence').textContent()) ?? '').trim();
+        }
+        const text = ((await page.locator('#target-warning').textContent()) ?? '').trim();
+        if (text !== '' && !seen.has(text)) {
+          seen.add(text);
+          if (await page.locator('#target-warning.blink').isVisible().catch(() => false)) telegraphs.push(text);
+          const name = shotFor(text);
+          if (name) {
+            await player.shot(name);
+            await hudClear(page, `the Crownbreaker fight (${label})`);
+          }
+        }
+      }
+      const heat = ((await page.locator('#heat-label').textContent()) ?? '').trim();
+      heatPeak = Math.max(heatPeak, heat.startsWith('OVERHEATED') ? 100 : Number(heat.match(/^Heat (\d+)/)?.[1] ?? 0));
+      if (overheat === '' && heat.startsWith('OVERHEATED')) {
+        overheat = heat;
+        // Read again now (`t` is from before the heat label was read).
+        const locked = (await state()).systems.overheatedTick;
+        check(locked !== null, 'the heat bar says OVERHEATED: the guns should be locked');
+        await player.shot('135-jackal-overheated.png');
+      }
+      await page.waitForTimeout(70);
+    }
+    await player.releaseStick();
+    const end = await state();
+    const bb = boss(end);
+    return `${label}: ${samples} samples in ${Math.round((end.tick - start.tick) / 30)} s, ended (${why}), boss ${bb ? `phase ${bb.phase + 1} hull ${Math.round((bb.hull * 100) / (def.hull * 1000))}%` : 'away'}, Jackal hull ${Math.ceil(end.combat.hull / 1000)}`;
+  };
+  /** Fight (with retreats past the leash and repairs when the hull runs low) until `goal`; up to four rounds. */
+  const fightUntil = async (label: string, goal: () => boolean, shotFor: (text: string) => string | null, maxRounds = 4): Promise<void> => {
+    for (let round = 0; round < maxRounds && !goal(); round++) {
+      let t = await state();
+      if (boss(t) === null) {
+        await travelTo(player, kade.x - 330, kade.y + 60, 30);
+        await page.waitForFunction((b) => (window as unknown as { beltbornState: () => { encounter: { enemy: { def: string } | null } } }).beltbornState().encounter.enemy?.def === b, BOSS, { timeout: 15_000 }).catch(() => undefined);
+        t = await state();
+      }
+      const b = boss(t);
+      check(b !== null, `the Crownbreaker should come out (${label}, round ${round + 1})`);
+      if (b === null) return;
+      if (t.target !== b.id) await player.tapWorld(b.x, b.y);
+      rounds.push(await engage(label, goal, 150, shotFor));
+      if (goal()) return;
+      if ((await state()).dockedAt !== null) {
+        // Shot down after all: the tow ends docked at Crown Watch; the boss waits from the phase it reached.
+        tows++;
+        t = await state();
+        check(checkpoint(t) !== undefined && t.combat.hull > 0, `after a tow the Crownbreaker should still wait at its post (${JSON.stringify(checkpoint(t))})`);
+        await repair();
+        continue;
+      }
+      // Hull low: break off past the leash, repair, come back for it (the checkpoint keeps the phase).
+      // The phase it reached: its own if it is still out, else the checkpoint it already went back to (it broke off first).
+      const reachedNow = await state();
+      const reached = boss(reachedNow)?.phase ?? checkpoint(reachedNow)?.phase ?? 0;
+      const where = await retreat();
+      retreats++;
+      t = await state();
+      check(boss(t) === null && checkpoint(t)?.phase === reached && t.combat.hull > 0, `past the leash (${where} from its post) it should go back and wait from phase ${reached + 1} (${JSON.stringify(checkpoint(t))}, hull ${Math.ceil(t.combat.hull / 1000)})`);
+      await repair();
+    }
+  };
+
+  /**
+   * The game's own checkpoint, saved just above the next threshold: repaired at Crown Watch, saved from the menu, the
+   * waiting encounter's phase and hull set in that save, the page reloaded from it, and back in to the commons.
+   */
+  const fromCheckpoint = async (phase: number, hullPermille: number): Promise<void> => {
+    await repair();
+    const text = await savedText(page, player);
+    await page.locator('#btn-resume').tap();
+    const back = decodeSave(text, content);
+    if (!back.ok) throw new Error(back.detail);
+    const at: GameState = { ...back.value.state, encounter: { ...back.value.state.encounter, scripted: back.value.state.encounter.scripted.map((e) => (e.id === ENCOUNTER ? { ...e, phase, hullPermille } : e)) } };
+    allErrors.push(...errors);
+    await page.close();
+    ({ page, player, errors } = await pageFromSave(fresh, encodeSave(at, 1000, Date.now())));
+    await travelTo(player, kade.x - 330, kade.y + 60, 30);
+    await page.waitForFunction((b) => (window as unknown as { beltbornState: () => { encounter: { enemy: { def: string } | null } } }).beltbornState().encounter.enemy?.def === b, BOSS, { timeout: 15_000 }).catch(() => undefined);
+    const again = boss(await state());
+    check(again !== null && again.phase === phase && Math.abs(again.hull - Math.floor((def.hull * 1000 * hullPermille) / 1000)) <= 1000, `it should come out at its checkpoint (phase ${again?.phase} of ${phase}, hull ${again?.hull})`);
+  };
+
+  // The first engagement: the picket screen, down to the shield wall (the first phase starts again at full hull after a
+  // retreat, so after two rounds the wall is met from a checkpoint just above its threshold instead).
+  const wallUp = (): boolean => seen.has(phases[1]!.telegraph);
+  const firstShots = (text: string): string | null => (text === phases[0]!.telegraph ? '134-crownbreaker-pickets.png' : text === phases[1]!.telegraph ? '136-crownbreaker-shield-wall.png' : null);
+  await fightUntil('pickets to the shield wall', wallUp, firstShots, 2);
+  let wallBy = 'fought down by touch from full hull';
+  if (!wallUp()) {
+    if (boss(await state()) !== null) await retreat();
+    wallBy = `from a checkpoint at 87% after two rounds from full hull (${rounds.join(' | ')})`;
+    await fromCheckpoint(0, 870);
+    await fightUntil('pickets to the shield wall (checkpoint)', wallUp, firstShots);
+  }
+  s = await state();
+  check(cardDefence === defenceLine(content, def), `the card's defence line should read "${defenceLine(content, def)}" (got "${cardDefence}")`);
+  check(cardName === `Crownbreaker · ${def.boss!.title}`, `the card should name the boss and its title (got "${cardName}")`);
+  check(seen.has(phases[0]!.telegraph), `the picket screen's telegraph should show on the card ("${phases[0]!.telegraph}"; seen: ${[...seen].join(' | ')})`);
+  check(wallUp() && (boss(s)?.phase ?? checkpoint(s)?.phase ?? 0) >= 1, `the Crownbreaker should reach its shield wall and telegraph it ("${phases[1]!.telegraph}"; seen: ${[...seen].join(' | ')})`);
+  // The leash, on purpose this time: it goes back and waits from the shield wall; no tow, the fight still the job.
+  const reached = boss(await state())?.phase ?? checkpoint(await state())?.phase ?? 0;
+  const where = await retreat();
+  s = await state();
+  check(boss(s) === null && checkpoint(s)?.phase === reached, `past the leash the Crownbreaker should go back to its post and wait from phase ${reached + 1} (${where} from its post; checkpoint ${JSON.stringify(checkpoint(s))})`);
+  check(s.dockedAt === null && s.combat.hull > 0 && s.sectorId === crown.id, 'a retreat is not a tow: still on the Crown, flying');
+  check((await objectiveOf(page)) === FIGHT_HUD, `the fight should still be the job: ${await objectiveOf(page)}`);
+  await page.waitForTimeout(300);
+  await player.shot('137-crownbreaker-withdrew.png');
+  log.push(`chapter 4.3 Crownbreaker (from the 4.3 save; prepared: the Jackal parked at Crown Watch with the spare ${guns.map((g) => g.replace('module.weapon.', '')).join(', ')}): flew the Jackal out of the hangar by touch; refused Kade to his face; the card read "${cardName}" and "${cardDefence}"; ATTACK, pickets first; ${retreats} retreat(s) past the leash with a repair at Crown Watch, ${tows} tow(s); the shield wall came up (${wallBy}); ran ${where} from its post: it went back and waits from phase ${reached + 1}, no tow, hull ${Math.ceil(s.combat.hull / 1000)}`);
+
+  // The later phases from the checkpoint, saved just above the next threshold.
+  for (const [phase, hullPermille, shotName] of [[1, 560, '138-crownbreaker-ram-run.png'], [2, 190, '139-crownbreaker-missile-salvo.png']] as const) {
+    await fromCheckpoint(phase, hullPermille);
+    const next = phases[phase + 1]!;
+    const before = retreats;
+    await fightUntil(next.name, () => seen.has(next.telegraph), (t) => (t === next.telegraph ? shotName : null));
+    s = await state();
+    check(seen.has(next.telegraph) && (boss(s)?.phase ?? 0) === phase + 1, `below ${next.belowPermille / 10}% it should change to ${next.name} and telegraph "${next.telegraph}" on the card (phase ${boss(s)?.phase}; seen: ${[...seen].join(' | ')})`);
+    log.push(`chapter 4.3 Crownbreaker from its checkpoint (phase ${phase + 1} at ${hullPermille / 10}%): came out where it waited; fought by touch below ${next.belowPermille / 10}% (${retreats - before} retreat(s)): ${next.name}, "${next.telegraph}" on the card; Jackal hull ${Math.ceil(s.combat.hull / 1000)}`);
+    await retreat();
+    s = await state();
+    check(boss(s) === null && checkpoint(s)?.phase === phase + 1, `after the retreat it should wait from ${next.name} (${JSON.stringify(checkpoint(s))})`);
+  }
+  check(covered === 0, `the target card should never cover the Crownbreaker while it is the target (covered in ${covered} of ${frames} samples: ${coverNotes.join('; ')})`);
+  check(frames >= 40, `the card should be checked against the boss all through the fight (${frames} samples; rounds: ${rounds.join(' | ')})`);
+  allErrors.push(...errors);
+  check(allErrors.length === 0, `Crownbreaker console errors: ${allErrors.join(' | ')}`);
+  // The lockout comes only when all three guns stay in range together for about fifteen seconds (the autocannon's 160
+  // against a boss that circles at 180 and rams): it is read off the heat bar when it happens, and its state checked.
+  log.push(`chapter 4.3 Crownbreaker: heat peaked at ${heatPeak}${overheat !== '' ? ` and locked the guns out ("${overheat}", the guns' state locked too)` : ' (no lockout this time)'}; telegraphs read off the card: ${telegraphs.map((t) => `"${t}"`).join(', ')}; the card never covered the boss while it was the target (${frames} samples over four phases; shrunk to its compact form over it ${coveredCompact} time(s), when every place was covered; over it ${coveredWhileEscort} time(s) while an escort was selected); rounds: ${rounds.join(' | ')}`);
+  await fresh.close();
+}
+
+/**
+ * A defended-zone wave (the hold route), on its own page from the 4.3 save: Banda lights the claim beacon, the
+ * first wave comes for it, and it is held by touch; the next wave is then on its way.
+ */
+async function crownDefence(browser: Browser, crownSave: string): Promise<void> {
+  const content = bundledContent();
+  const DEFENCE = 'defence.kepler.crown-claim';
+  const ddef = content.scenarios.defences.get(DEFENCE)!;
+  const site = content.sectors.get('sector.kepler.ore-crown')!.claimSites.find((c) => c.id === ddef.site)!;
+  const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+  // The same prepared save as the Crownbreaker's: the Jackal and its three guns (the test holds it in the Jackal too).
+  const { text, jackal } = jackalAtCrownWatch(crownSave);
+  const { page, player, errors } = await pageFromSave(fresh, text);
+  const state = async (): Promise<Kepler> => (await player.state()) as unknown as Kepler;
+  await flyJackal(page, player, jackal);
+  await talkTo(page, player, 'contact.oriel-banda');
+  await say(page, ['hold']);
+  await page.waitForSelector('button[data-choice="light"]');
+  await answer(page, ['light', 'go']);
+  let s = await state();
+  check(JSON.stringify(s.scenarios.defences.map((d) => [d.id, d.status])) === JSON.stringify([[DEFENCE, 'armed']]), `Banda should light the beacon (${JSON.stringify(s.scenarios.defences)})`);
+  check((await objectiveOf(page)) === 'Crownbreaker: Hold the Ore Crown claim beacon through three waves', `the hold's HUD: ${await objectiveOf(page)}`);
+  // To the claim: inside its radius the zone goes live and the first wave is on its way.
+  await travelTo(player, site.x - 150, site.y + 150, 30);
+  const live = await page.waitForFunction((id) => (window as unknown as { beltbornState: () => { scenarios: { defences: { id: string; status: string }[] } } }).beltbornState().scenarios.defences.some((d) => d.id === id && d.status === 'active'), DEFENCE, { timeout: 5000 }).then(() => true, () => false);
+  check(live, 'at the claim the defence should go live');
+  const wave = await page.waitForFunction((g) => (window as unknown as { beltbornState: () => { encounter: { wing: { group: string | null }[] } } }).beltbornState().encounter.wing.some((e) => e.group === g), `defence:${DEFENCE}`, { timeout: (ddef.waves[0]!.delaySeconds + 15) * 1000 }).then(() => true, () => false);
+  check(wave, 'the first wave should come for the beacon');
+  await page.waitForTimeout(300);
+  const hud = await objectiveOf(page);
+  check(/^HOLD the Ore Crown claim: wave 1\/3 · \d raiders? · Claim beacon \d+%$/.test(hud), `during the wave the strip should show the wave, raiders and the beacon: "${hud}"`);
+  await player.shot('140-crown-defence-wave.png');
+  const driven = await fightGroup(page, player, `defence:${DEFENCE}`, () => ({ x: site.x, y: site.y }), 150);
+  s = await state();
+  const d = s.scenarios.defences.find((x) => x.id === DEFENCE);
+  check(d !== undefined && d.wave === 1 && d.status === 'active', `the first wave should be beaten with the zone still held (${JSON.stringify(d)})`);
+  const beacon = d ? Math.round(d.integrity / (ddef.structure.integrity * 10)) : 0;
+  await page.waitForTimeout(500);
+  const between = await objectiveOf(page);
+  await player.shot('141-crown-defence-held.png');
+  check(errors.length === 0, `Crown defence console errors: ${errors.join(' | ')}`);
+  log.push(`chapter 4.3 hold (from the 4.3 save, the same prepared Jackal, flown out of the hangar by touch): Banda lit the beacon; at the claim the zone went live; wave 1 ("${hud}") held by touch: ${driven} raider(s) driven off, beacon at ${beacon}%; then "${between}"`);
+  await fresh.close();
+}
+
 const started = Date.now();
 try {
   await waitForServer();
@@ -1692,6 +2928,24 @@ try {
   run: {
   // Development shortcut (QA_FROM=chapter3): chapter 3 alone, from a pilot built through commands with chapters 1–2
   // marked done (as tests/integration/chapter3.test.ts does). Never evidence: the real run plays it on from chapter 2.
+  // QA_FROM=chapter4: chapter 4 alone, from the save the last full run left where chapter 3 ended (artifacts/qa).
+  if (process.env['QA_FROM'] === 'chapter4') {
+    const { page, player, errors } = await pageFromSave(context, readFileSync(join(ROOT, 'artifacts/qa/chapter3-end.save'), 'utf8'));
+    await startHitLog(page);
+    const four = await chapterFour(context, page, player, browser);
+    check([...errors, ...four.errors].length === 0, `console errors in chapter 4: ${[...errors, ...four.errors].join(' | ')}`);
+    await four.page.close();
+    break run;
+  }
+  // QA_FROM=chapter4.3: from the save the last chapter 4 run made after Kade's call (artifacts/qa).
+  if (process.env['QA_FROM'] === 'chapter4.3') {
+    const text = readFileSync(join(ROOT, 'artifacts/qa/chapter4-crownbreaker.save'), 'utf8');
+    const { page, player, errors } = await pageFromSave(context, text);
+    const end = await chapterFourCeasefire(context, page, player, browser, text, Date.now(), 0, []);
+    check([...errors, ...end.errors].length === 0, `console errors in chapter 4.3: ${[...errors, ...end.errors].join(' | ')}`);
+    await end.page.close();
+    break run;
+  }
   if (process.env['QA_FROM'] === 'chapter3') {
     const first = await open(context, '?e2e=1');
     await injectSave(first.page, encodeSave(devChapterTwoDone(), 1000, Date.now()));
@@ -2178,7 +3432,10 @@ try {
       // Chapter 3 goes on from here, same save; it reloads the page in the middle and ends on the new one.
       const three = await chapterThree(context, pg, pl, browser);
       check(three.errors.length === 0, `console errors in chapter 3: ${three.errors.join(' | ')}`);
-      await three.page.close();
+      // Chapter 4 goes on from here, same save (it too reloads the page in the middle).
+      const four = await chapterFour(context, three.page, three.player, browser);
+      check(four.errors.length === 0, `console errors in chapter 4: ${four.errors.join(' | ')}`);
+      await four.page.close();
     }
   })();
 
