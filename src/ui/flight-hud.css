@@ -1,0 +1,966 @@
+/* ---------------------------------------------------------------------------------------------------------------
+ * Flight HUD (M5-HUD-01, the owner's icon-first redesign): vitals as bars top-left, one objective chip top-centre,
+ * a small minimap and one pause button top-right, one context button bottom-right, a chip beside the target, a boss
+ * bar with a short banner, one toast. Icons are atlas sprites at one CSS pixel per art pixel (src/ui/icons.ts).
+ * ------------------------------------------------------------------------------------------------------------- */
+
+#hud {
+  --hud-bg: rgb(9 15 30 / 66%);
+  --hud-line: rgb(116 197 179 / 30%);
+  --hull: var(--teal-3);
+  --shield-c: #7fb4ff;
+  --heat: var(--ochre-3);
+}
+
+.ico {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  vertical-align: middle;
+}
+
+.bar {
+  position: relative;
+  display: block;
+  height: 7px;
+  background: rgb(255 255 255 / 9%);
+  box-shadow: inset 0 0 0 1px rgb(8 13 25 / 60%);
+}
+
+.bar > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  display: block;
+  width: 0;
+}
+
+/* Five segments, so a share reads at a glance (the words are for screen readers and the info panel). */
+.bar.seg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(90deg, transparent 0 calc(20% - 2px), var(--navy-0) calc(20% - 2px) 20%);
+}
+
+/* ---- Vitals ---- */
+#status {
+  position: absolute;
+  left: var(--pad-l);
+  top: var(--pad-t);
+  display: grid;
+  gap: 5px;
+  padding: 7px 9px;
+  background: var(--hud-bg);
+  border-radius: 6px;
+}
+
+.vrow {
+  display: grid;
+  grid-template-columns: 16px 104px auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 16px;
+}
+
+#hull-fill {
+  background: var(--hull);
+}
+
+#hullbar.low #hull-fill {
+  background: var(--red-3);
+}
+
+/* Low hull: the bar turns red and its icon is boxed (shape as well as colour). */
+#hullbar.low .ico {
+  outline: 1px solid var(--red-3);
+  outline-offset: 1px;
+}
+
+#shield-fill {
+  background: var(--shield-c);
+}
+
+#heat-fill {
+  background: var(--heat);
+}
+
+#heatbar[data-level='hot'] #heat-fill,
+#heatbar[data-level='locked'] #heat-fill {
+  background: var(--red-3);
+}
+
+/* Locked out: the bar is striped (shape, not colour alone) and the lock icon blinks. */
+#heatbar[data-level='locked'] #heat-fill {
+  background-image: repeating-linear-gradient(135deg, var(--red-3) 0 4px, #883a47 4px 8px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion) #heatbar[data-level='locked'] .ico {
+    animation: heat-blink 0.8s steps(2) infinite;
+  }
+}
+
+@keyframes heat-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.vrow.hold {
+  grid-template-columns: 16px 60px auto;
+}
+
+.bar.thin {
+  height: 5px;
+}
+
+#hold-fill {
+  background: var(--steel-3);
+}
+
+#cargo.nearly #hold-fill {
+  background: var(--ochre-3);
+}
+
+#cargo.full #hold-fill {
+  background: var(--red-3);
+}
+
+#hold-count {
+  font-size: 0.78em;
+  font-weight: normal;
+  color: var(--ochre-4);
+  letter-spacing: 0.04em;
+}
+
+#hold-count:empty {
+  display: none;
+}
+
+#cargo.full #hold-count {
+  color: var(--red-3);
+}
+
+/* Credits only when they change: a short gold line under the vitals, then gone. */
+#credit-pop {
+  position: absolute;
+  left: 6px;
+  top: calc(100% + 6px);
+  font-weight: bold;
+  font-size: 0.95em;
+  color: var(--ochre-4);
+  text-shadow: 0 1px 0 var(--navy-0), 0 0 3px var(--navy-0);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#credit-pop.down {
+  color: var(--red-3);
+}
+
+#credit-pop.show {
+  animation: credit-fade 1.8s linear forwards;
+}
+
+@keyframes credit-fade {
+  0%,
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion) #credit-pop.show {
+    animation: credit-rise 1.8s ease-out forwards;
+  }
+}
+
+@keyframes credit-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  12% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* ---- Top centre: the objective chip (or the boss bar), the expedition line, banners and the sector name ---- */
+#center-top {
+  position: absolute;
+  left: 50%;
+  top: var(--pad-t);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+}
+
+#objective {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(46vw, 440px);
+  min-width: 0;
+  min-height: 36px;
+  padding: 4px 12px 4px 9px;
+  font-size: 0.93em;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--steel-4);
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-line);
+  border-radius: 18px;
+  pointer-events: auto;
+}
+
+/* The visible chip is small; its touch area reaches 44 px. */
+#objective::before {
+  content: '';
+  position: absolute;
+  inset: -4px -2px;
+}
+
+#objective-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#objective-count {
+  color: var(--teal-3);
+  font-weight: bold;
+}
+
+#objective-count:empty,
+#objective-way:empty {
+  display: none;
+}
+
+#objective-way {
+  color: var(--steel-3);
+  font-size: 0.85em;
+}
+
+#expedition {
+  max-width: min(46vw, 420px);
+  padding: 1px 8px;
+  font-size: 0.76em;
+  color: var(--ochre-4);
+  background: var(--hud-bg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#boss-bar {
+  width: min(360px, 44vw);
+  display: grid;
+  gap: 4px;
+  padding: 4px 6px 7px 10px;
+  box-sizing: border-box;
+  background: var(--hud-bg);
+  border-radius: 6px;
+  font-size: 0.86em;
+}
+
+.boss-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+}
+
+#boss-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+}
+
+#boss-pips {
+  display: flex;
+  gap: 5px;
+  margin-right: 4px;
+}
+
+/* Phase diamonds: filled for the phases it has reached. */
+#boss-pips i {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--red-3);
+  transform: rotate(45deg);
+}
+
+#boss-pips i.on {
+  background: var(--red-3);
+}
+
+.bar.boss {
+  height: 6px;
+}
+
+#boss-fill {
+  background: var(--red-3);
+}
+
+#banners {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+#target-warning,
+#ship-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(60vw, 480px);
+  padding: 5px 12px;
+  white-space: nowrap;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+}
+
+#warning-text,
+#alert-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#target-warning {
+  color: #ffd9cf;
+  background: rgb(60 14 10 / 82%);
+  border: 1px solid var(--red-3);
+}
+
+/* Between telegraphs, the boss's mechanic: the same place, steady and quieter. */
+#target-warning.note {
+  font-weight: normal;
+  font-size: 0.86em;
+  color: var(--steel-4);
+  background: var(--hud-bg);
+  border-color: var(--navy-3);
+}
+
+#target-warning.note .ico {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion) #target-warning.blink {
+    animation: warning-blink 0.55s steps(2, jump-none) infinite;
+  }
+}
+
+@keyframes warning-blink {
+  50% {
+    border-color: var(--ochre-4);
+    color: var(--ochre-4);
+    background: rgb(90 22 14 / 88%);
+  }
+}
+
+#ship-alert {
+  font-size: 0.82em;
+  color: var(--ochre-4);
+  background: rgb(8 13 25 / 82%);
+  border: 1px solid var(--ochre-3);
+}
+
+#sector-name {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin-top: 2px;
+  font-size: 0.8em;
+  letter-spacing: 0.3em;
+  color: rgb(215 224 222 / 72%);
+  white-space: nowrap;
+  text-shadow: 0 1px 0 var(--navy-0);
+}
+
+#sector-name small {
+  font-size: 0.8em;
+  letter-spacing: 0.24em;
+  color: rgb(167 187 196 / 60%);
+}
+
+#sector-name.fade {
+  animation: arrive-fade 4s linear forwards;
+}
+
+@keyframes arrive-fade {
+  0%,
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* A boss under the top of the screen: the boss bar and its banners move to the bottom (M5-HUD-01). */
+#hud.boss-low #center-top {
+  top: auto;
+  bottom: calc(var(--pad-b) + 92px);
+  flex-direction: column-reverse;
+}
+
+/* Moved down, the arrival name would sit in the middle of the fight: it waits for the next arrival. */
+#hud.boss-low #sector-name {
+  display: none;
+}
+
+/* While the info panel is open (the game paused), the top centre steps back so PAUSED reads alone. */
+body.info-open #center-top,
+body.info-open #toast {
+  visibility: hidden;
+}
+
+/* Over the boss wherever they go (a boss that fills the screen): see-through. */
+#hud.boss-over #boss-bar,
+#hud.boss-over #banners {
+  opacity: 0.45;
+}
+
+/* ---- Top right: minimap, pause (and comms while a call waits) ---- */
+#minimap {
+  position: absolute;
+  right: calc(var(--pad-r) + 52px);
+  top: var(--pad-t);
+  width: 92px;
+  height: 62px;
+  box-sizing: border-box;
+  border: 1px solid var(--navy-2);
+  border-radius: 6px;
+  background: rgb(8 13 25 / 80%);
+  pointer-events: auto;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+
+#course {
+  position: absolute;
+  right: calc(var(--pad-r) + 52px);
+  top: calc(var(--pad-t) + 66px);
+  max-width: 150px;
+  padding: 2px 6px;
+  font-size: 0.75em;
+  line-height: 1.3;
+  text-align: right;
+  color: var(--teal-3);
+  background: var(--hud-bg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#course:empty {
+  display: none;
+}
+
+#top-buttons {
+  position: absolute;
+  right: var(--pad-r);
+  top: var(--pad-t);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+#btn-pause {
+  order: -1;
+}
+
+/* Icon buttons: 44 px to hit, the icon at one CSS pixel per art pixel. */
+.iconbtn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-width: 44px;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  gap: 1px;
+  background: var(--hud-bg);
+  border: 1px solid var(--navy-3);
+  border-radius: 9px;
+}
+
+.iconbtn:disabled {
+  background: rgb(8 13 25 / 50%);
+  border-style: dashed;
+}
+
+.iconbtn:disabled .ico {
+  opacity: 0.45;
+}
+
+#btn-comms {
+  border-color: var(--teal-3);
+}
+
+#comms-count {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font-size: 0.72em;
+  color: var(--teal-4);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion) #btn-comms {
+    animation: comms-blink 1.6s steps(2, jump-none) infinite;
+  }
+}
+
+@keyframes comms-blink {
+  from {
+    background: var(--navy-1);
+  }
+
+  to {
+    background: var(--navy-2);
+  }
+}
+
+#btn-hull {
+  min-width: 0;
+  font-size: 0.8em;
+}
+
+/* ---- Bottom right: the context button and the icon buttons beside it ---- */
+#action-cluster {
+  position: absolute;
+  right: var(--pad-r);
+  bottom: var(--pad-b);
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.mirrored #action-cluster {
+  right: auto;
+  left: var(--pad-l);
+  flex-direction: row-reverse;
+}
+
+#btn-brake {
+  order: 1;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#btn-scan {
+  order: 2;
+}
+
+#btn-phase {
+  order: 3;
+}
+
+#btn-brake.active {
+  border-color: var(--ochre-3);
+  background: rgb(72 48 34 / 70%);
+}
+
+/* A small button's word under its icon (BOARD, TERMS, TOW, LURE…): attack and scan need none. */
+.iconbtn .cap {
+  font-size: 0.58em;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--steel-3);
+}
+
+.iconbtn:has(.cap) {
+  width: auto;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 2px 4px;
+}
+
+.iconbtn .dot {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ochre-4);
+  box-shadow: 0 0 0 2px var(--navy-0);
+}
+
+#btn-scan .wait {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font-size: 0.68em;
+  color: var(--steel-3);
+}
+
+/* The big button: an icon and one word. */
+.act.ctx {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 3px;
+  min-width: 104px;
+  min-height: 72px;
+  padding: 0 10px;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  color: var(--teal-3);
+  background: rgb(9 15 30 / 80%);
+  border: 2px solid var(--teal-3);
+  border-radius: 12px;
+}
+
+.act.ctx .word {
+  font-size: 0.95em;
+}
+
+.act.ctx[data-kind='attack'],
+.act.ctx[data-kind='cease'],
+.act.ctx[data-kind='abort-board'] {
+  color: var(--red-3);
+  border-color: var(--red-3);
+}
+
+/* Firing: a second ring, so it reads as on without colour. */
+.act.ctx[data-kind='cease'] {
+  box-shadow: 0 0 0 3px rgb(239 130 105 / 22%);
+  outline: 1px dashed var(--red-3);
+  outline-offset: 3px;
+}
+
+.act.ctx[data-kind='dock'],
+.act.ctx[data-kind='jump'],
+.act.ctx[data-kind='claim'],
+.act.ctx[data-kind='manage'] {
+  color: var(--ochre-4);
+  border-color: var(--ochre-3);
+}
+
+.act.ctx:disabled {
+  color: var(--steel-3);
+  border-style: dashed;
+  border-color: var(--navy-3);
+  background: rgb(8 13 25 / 70%);
+}
+
+.act.ctx:disabled .ico {
+  opacity: 0.5;
+}
+
+/* A progress ring round the button while an action that takes time runs (a scan, a boarding link). */
+.act .ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 14px;
+  padding: 3px;
+  background: conic-gradient(var(--ochre-4) calc(var(--p, 0) * 360deg), transparent 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.iconbtn .ring {
+  border-radius: 11px;
+}
+
+/* ---- The target chip, beside the selected target (placed by src/ui/hud.ts) ---- */
+#target-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 3px 8px;
+  max-width: 236px;
+  padding: 5px 5px 5px 8px;
+  background: var(--hud-bg);
+  border-left: 2px solid var(--teal-3);
+  font-size: 0.86em;
+}
+
+#target-card.hostile {
+  border-left-color: var(--red-3);
+}
+
+/* An ally: a double edge (shape as well as colour). */
+#target-card.ally {
+  border-left: 4px double var(--teal-4);
+}
+
+.chip-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  grid-column: 1;
+}
+
+#target-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--steel-4);
+}
+
+#target-bar {
+  grid-column: 1;
+  width: 84px;
+  height: 5px;
+}
+
+#target-fill {
+  background: var(--teal-3);
+}
+
+#target-card.hostile #target-fill {
+  background: var(--red-3);
+}
+
+#target-status {
+  grid-column: 1;
+  display: flex;
+  gap: 4px;
+}
+
+#target-range {
+  grid-column: 1;
+  max-width: 172px;
+  font-size: 0.82em;
+  line-height: 1.25;
+  color: var(--steel-3);
+}
+
+#btn-info {
+  grid-column: 2;
+  grid-row: 1 / span 4;
+  align-self: center;
+  border-color: var(--ochre-3);
+  pointer-events: auto;
+}
+
+#boss-info {
+  width: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  border-color: var(--ochre-3);
+  pointer-events: auto;
+}
+
+/* 32 px to look at, 44 px to hit. */
+#boss-info::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+#boss-info[hidden] {
+  display: none;
+}
+
+/* ---- Toast: one at a time, an icon and a few words, in one place ---- */
+#toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--pad-b) + 6px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(42vw, 360px);
+  padding: 6px 12px;
+  font-size: 0.9em;
+  white-space: nowrap;
+  color: var(--steel-4);
+  background: rgb(8 13 25 / 88%);
+  border: 1px solid var(--navy-3);
+  border-radius: 6px;
+}
+
+#toast-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #toast {
+    transition: opacity 120ms linear;
+  }
+}
+
+/* ---- Target info panel: the game is paused while it is open ---- */
+#target-info {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  background: rgb(4 7 14 / 66%);
+  box-sizing: border-box;
+}
+
+.info-paused {
+  position: absolute;
+  left: 50%;
+  top: max(8px, env(safe-area-inset-top));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8em;
+  letter-spacing: 0.3em;
+  color: var(--steel-3);
+  pointer-events: none;
+}
+
+.info-sheet {
+  position: relative;
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 16px;
+  width: min(620px, 100%);
+  max-height: calc(100% - 36px);
+  margin-top: 26px;
+  padding: 16px;
+  box-sizing: border-box;
+  background: rgb(12 19 36 / 97%);
+  border: 1px solid var(--navy-2);
+  border-radius: 12px;
+}
+
+.info-picture {
+  display: grid;
+  place-items: center;
+  width: 170px;
+  height: 170px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #1b2a4a, #0a1020 70%);
+  border: 1px solid var(--navy-2);
+  border-radius: 8px;
+}
+
+.info-picture canvas {
+  image-rendering: pixelated;
+}
+
+.info-picture .portrait-frame {
+  border: 0;
+  background: none;
+}
+
+.info-fallback {
+  transform: scale(3);
+}
+
+.info-facts {
+  min-width: 0;
+  overflow-y: auto;
+  padding-right: 44px;
+}
+
+.info-facts h2 {
+  margin: 0 0 4px;
+  font-size: 1.15em;
+  font-weight: bold;
+  color: var(--steel-4);
+}
+
+.info-kind {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 0.86em;
+  color: var(--steel-3);
+}
+
+#info-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  font-size: 0.86em;
+  line-height: 1.35;
+}
+
+#info-lines li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+#info-lines li .ico {
+  margin-top: 1px;
+}
+
+#btn-info-close {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+}
+
+@media (max-height: 360px) {
+  .info-sheet {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+
+  .info-picture {
+    width: 112px;
+    height: 112px;
+  }
+}
+
+/* The pause menu's credits, hold and hull (kept off the flight screen). */
+#menu-summary .credits {
+  color: var(--ochre-4);
+}
+
+.row.message {
+  align-items: flex-start;
+}
+
+.row.message > .sub {
+  flex: none;
+  min-width: 3.6em;
+}

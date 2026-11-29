@@ -1,0 +1,98 @@
+import type { HudIcon } from '../application/selectors.ts';
+
+/**
+ * HUD icons (M5-HUD-01): the pipeline icon sprites (`icon.hud.<name>.16|24`, art/recipes/icons) drawn straight out of
+ * the compiled atlas as CSS backgrounds, one CSS pixel per art pixel (crisp at any whole device-pixel ratio), plus the
+ * atlas picture of any sprite for the target info panel. Presentation only.
+ */
+
+export interface AtlasFrame {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
+interface Atlas {
+  readonly url: string;
+  readonly width: number;
+  readonly height: number;
+  readonly frames: ReadonlyMap<string, AtlasFrame>;
+  readonly image: HTMLImageElement;
+}
+
+let atlas: Atlas | null = null;
+
+/** Set once the atlas is known (main.ts, after loading the registry and its frame table). */
+export function setIconAtlas(url: string, width: number, height: number, frames: Readonly<Record<string, { readonly frame: AtlasFrame }>>): void {
+  const image = new Image();
+  image.src = url;
+  atlas = { url, width, height, frames: new Map(Object.entries(frames).map(([id, f]) => [id, f.frame])), image };
+  for (const node of document.querySelectorAll<HTMLElement>('[data-icon]')) paint(node);
+}
+
+export type IconSize = 16 | 24;
+
+function paint(node: HTMLElement): void {
+  const name = node.dataset['icon'];
+  const size = Number(node.dataset['size'] ?? 16);
+  const f = atlas && name ? atlas.frames.get(`icon.hud.${name}.${size}`) : undefined;
+  node.style.width = `${size}px`;
+  node.style.height = `${size}px`;
+  if (!atlas || !f) {
+    node.style.backgroundImage = '';
+    return;
+  }
+  node.style.backgroundImage = `url("${atlas.url}")`;
+  node.style.backgroundSize = `${atlas.width}px ${atlas.height}px`;
+  node.style.backgroundPosition = `-${f.x}px -${f.y}px`;
+}
+
+/** An icon element (decorative: the words or label that go with it carry the meaning). */
+export function icon(name: HudIcon, size: IconSize = 16, extra = ''): HTMLElement {
+  const node = document.createElement('i');
+  node.className = `ico${extra ? ` ${extra}` : ''}`;
+  node.setAttribute('aria-hidden', 'true');
+  setIcon(node, name, size);
+  return node;
+}
+
+/** Point an icon element at another icon (no work when it already shows it). */
+export function setIcon(node: HTMLElement, name: HudIcon, size: IconSize = 16): void {
+  if (node.dataset['icon'] === name && node.dataset['size'] === String(size) && node.style.backgroundImage !== '') return;
+  node.dataset['icon'] = name;
+  node.dataset['size'] = String(size);
+  paint(node);
+}
+
+/** Whether the atlas has a sprite (the info panel falls back to the kind icon). */
+export function hasSprite(id: string): boolean {
+  return atlas?.frames.has(id) === true;
+}
+
+/**
+ * Draw a sprite from the atlas into a canvas `box` CSS pixels square, at the largest whole scale that fits (never
+ * smoothed; a sprite larger than the box is drawn at 1x and cropped round its middle). Returns false when there is no
+ * such sprite.
+ */
+export function drawSprite(canvas: HTMLCanvasElement, id: string, box: number): boolean {
+  const f = atlas?.frames.get(id);
+  const dpr = Math.max(1, Math.round(window.devicePixelRatio || 1));
+  canvas.width = box * dpr;
+  canvas.height = box * dpr;
+  canvas.style.width = `${box}px`;
+  canvas.style.height = `${box}px`;
+  const ctx = canvas.getContext('2d');
+  if (!ctx || !atlas || !f) return false;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const k = Math.max(1, Math.floor((box - 16) / Math.max(f.w, f.h)));
+  const draw = (): void => {
+    const w = f.w * k * dpr;
+    const h = f.h * k * dpr;
+    ctx.drawImage(atlas!.image, f.x, f.y, f.w, f.h, Math.round((canvas.width - w) / 2), Math.round((canvas.height - h) / 2), w, h);
+  };
+  if (atlas.image.complete) draw();
+  else atlas.image.addEventListener('load', draw, { once: true });
+  return true;
+}

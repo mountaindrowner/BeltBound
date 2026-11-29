@@ -2,7 +2,7 @@ import type { Game } from '../application/game.ts';
 import { selectLessonLog, type CoachContext } from '../application/coach.ts';
 import { replayBlocker } from '../domain/tutorial.ts';
 import { selectExpeditions, type YardView } from '../application/selectors.ts';
-import { selectCodex, selectColonies, selectColony, selectContracts, selectDialogue, selectHangar, selectJournal, selectStandings, selectSupplies, selectTrade, selectTransmissionLog, selectTransmissionReplay, selectWorkshop, type AdviceTarget, type ColonyFlowView, type ContractView, type FleetShipView } from '../application/selectors.ts';
+import { selectCodex, selectColonies, selectColony, selectContracts, selectDialogue, selectHangar, selectHud, selectJournal, selectStandings, selectSupplies, selectTrade, selectTransmissionLog, selectTransmissionReplay, selectWorkshop, type AdviceTarget, type ColonyFlowView, type ContractView, type FleetShipView } from '../application/selectors.ts';
 import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
 import { courseWaypoint, selectReachMap, selectSectorMap, selectSystemMap, type Course } from '../application/navigation.ts';
 import { el, h } from './dom.ts';
@@ -38,6 +38,8 @@ export interface MenuActions {
   /** Back to the title screen (saves first); null where there is no title (automated runs). */
   readonly toTitle: (() => void) | null;
   readonly saveStatus: () => string;
+  /** The flight HUD's message log, newest first: every toast in full (M5-HUD-01). */
+  readonly messages: () => readonly { readonly text: string; readonly at: number }[];
   readonly onClose: () => void;
 }
 
@@ -49,7 +51,7 @@ const maker = (id: string): string => id.split('-').map((w) => w.charAt(0).toUpp
 
 type MapTab = 'sector' | 'system' | 'reach';
 type StationTab = 'trade' | 'workshop' | 'hangar' | 'contracts' | 'expedition';
-type Open = { kind: 'map'; tab: MapTab; sector: string; selected: string | null } | { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: StationTab } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean; standing?: boolean; codex?: boolean; sound?: boolean; journal?: boolean; transmission?: string; lessons?: boolean };
+type Open = { kind: 'map'; tab: MapTab; sector: string; selected: string | null } | { kind: 'colony' } | { kind: 'none' } | { kind: 'station'; tab: StationTab } | { kind: 'dialogue' } | { kind: 'menu'; confirmNew: boolean; standing?: boolean; codex?: boolean; sound?: boolean; journal?: boolean; transmission?: string; lessons?: boolean; messages?: boolean };
 
 /**
  * Modal DOM panels. Every button dispatches a real command through the Game
@@ -110,7 +112,7 @@ export class Panels {
   get coachContext(): Pick<CoachContext, 'panel' | 'stationTab' | 'menuPage'> {
     const o = this.open;
     if (o.kind === 'station') return { panel: 'station', stationTab: o.tab, menuPage: null };
-    if (o.kind === 'menu') return { panel: 'menu', stationTab: null, menuPage: o.journal && !o.lessons && o.transmission === undefined ? 'journal' : o.standing ? 'standing' : o.journal || o.codex || o.sound || o.lessons || o.confirmNew ? 'other' : 'main' };
+    if (o.kind === 'menu') return { panel: 'menu', stationTab: null, menuPage: o.journal && !o.lessons && o.transmission === undefined ? 'journal' : o.standing ? 'standing' : o.journal || o.codex || o.sound || o.lessons || o.messages || o.confirmNew ? 'other' : 'main' };
     return { panel: o.kind, stationTab: null, menuPage: null };
   }
 
@@ -148,6 +150,12 @@ export class Panels {
 
   openMenu(): void {
     this.open = { kind: 'menu', confirmNew: false };
+    this.render();
+  }
+
+  /** The journal straight from the flight HUD's objective chip (the whole objective, every route; M5-HUD-01). */
+  openJournal(): void {
+    this.open = { kind: 'menu', confirmNew: false, journal: true };
     this.render();
   }
 
@@ -193,7 +201,7 @@ export class Panels {
     document.body.dataset['panel'] = this.open.kind;
     if (this.open.kind === 'station') this.root.append(this.station(this.open.tab));
     else if (this.open.kind === 'dialogue') this.root.append(this.dialogue());
-    else if (this.open.kind === 'menu') this.root.append(this.open.journal ? (this.open.lessons ? this.lessonsSheet() : this.open.transmission !== undefined ? this.transmissionSheet(this.open.transmission) : this.journalSheet()) : this.open.standing ? this.standingSheet() : this.open.codex ? this.codexSheet() : this.open.sound ? this.soundSheet() : this.menuSheet(this.open.confirmNew));
+    else if (this.open.kind === 'menu') this.root.append(this.open.journal ? (this.open.lessons ? this.lessonsSheet() : this.open.transmission !== undefined ? this.transmissionSheet(this.open.transmission) : this.journalSheet()) : this.open.standing ? this.standingSheet() : this.open.codex ? this.codexSheet() : this.open.sound ? this.soundSheet() : this.open.messages ? this.messagesSheet() : this.menuSheet(this.open.confirmNew));
     else if (this.open.kind === 'colony') this.root.append(this.colony());
     else if (this.open.kind === 'map') this.root.append(this.map(this.open));
     const body = this.root.querySelector('.body');
@@ -948,9 +956,14 @@ export class Panels {
     const { game, menu } = this;
     const tutorialDone = game.state.tutorial.step >= game.content.tutorialSteps.length - 1;
     const body = h('div', { class: 'body' });
+    // What the flight HUD keeps off the screen (M5-HUD-01): the credits, the hold and the hull in full.
+    const hud = selectHud(game.content, game.state);
     body.append(
+      h('div', { class: 'summary', id: 'menu-summary' }, h('span', {}, h('b', { class: 'credits' }, `${hud.credits.toLocaleString('en-US')} Cr`)), h('span', {}, 'Cargo ', h('b', {}, `${hud.cargoUsed}/${hud.cargoCapacity}`)), h('span', {}, `${hud.shipName} hull `, h('b', {}, `${hud.hull}/${hud.hullMax}`), ' · shield ', h('b', {}, `${hud.shield}/${hud.shieldMax}`))),
       h('button', { type: 'button', id: 'btn-resume', class: 'primary', click: () => this.back() }, 'Resume'),
       h('button', { type: 'button', id: 'btn-journal', click: () => { this.open = { kind: 'menu', confirmNew: false, journal: true }; this.render(); } }, `Journal${Object.keys(game.state.missions.active).length > 0 ? ` (${Object.keys(game.state.missions.active).length})` : ''}`),
+      h('button', { type: 'button', id: 'btn-menu-map', click: () => this.openMap('system') }, 'Map'),
+      h('button', { type: 'button', id: 'btn-messages', click: () => { this.open = { kind: 'menu', confirmNew: false, messages: true }; this.render(); } }, `Messages${menu.messages().length > 0 ? ` (${menu.messages().length})` : ''}`),
       h('button', { type: 'button', 'aria-pressed': String(menu.isMirrored()), click: () => { menu.toggleMirror(); this.render(); } }, `Controls: stick on the ${menu.isMirrored() ? 'right' : 'left'}`),
       tutorialDone ? this.replayButton() : h('button', { type: 'button', id: 'btn-skip-tutorial', click: () => { this.run(game.dispatch({ type: 'SkipTutorial' })); this.openMenu(); } }, 'Skip tutorial'),
       h('button', { type: 'button', id: 'btn-hints', 'aria-pressed': String(menu.hints()), click: () => { menu.toggleHints(); this.render(); } }, menu.hints() ? 'Hints: on (PIP points the way)' : 'Hints: off'),
@@ -1144,6 +1157,14 @@ export class Panels {
       h('p', { class: 'note' }, 'Prototype sound: synthesised in the game while the final score and effects are made. Sound starts after your first tap and pauses when the app is in the background.'),
     );
     return h('section', { class: 'sheet', 'aria-label': 'Sound' }, h('header', {}, h('h2', {}, 'Sound'), h('button', { type: 'button', id: 'btn-sound-back', click: () => this.openMenu() }, 'Back')), body);
+  }
+
+  /** Every message the flight HUD showed this session, in full (its toasts show a few words; M5-HUD-01). */
+  private messagesSheet(): HTMLElement {
+    const list = this.menu.messages();
+    const body = h('div', { class: 'body' }, list.length === 0 ? h('p', { class: 'note' }, 'Nothing yet this session.') : null);
+    for (const m of list) body.append(h('div', { class: 'row message' }, h('span', { class: 'sub' }, new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })), h('div', { class: 'grow' }, m.text)));
+    return h('section', { class: 'sheet', 'aria-label': 'Messages' }, h('header', {}, h('h2', {}, 'Messages'), h('button', { type: 'button', id: 'btn-messages-back', click: () => this.openMenu() }, 'Back')), body);
   }
 
   private codexSheet(): HTMLElement {

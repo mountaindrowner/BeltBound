@@ -388,3 +388,25 @@ details.lesson .note {
 .coach-card.faded {
   opacity: 0.25;
 }
+
+/* PIP's lessons in flight (M4-21, M5-HUD-01): small, one line of tip and its buttons, out of the busy middle band.
+   Only the buttons take taps; the card itself lets touches through to the world. */
+.coach-card.compact {
+  width: min(300px, 38vw);
+  gap: 0;
+  padding: 5px 8px 6px;
+  font-size: 0.86em;
+  border-width: 1px;
+}
+
+.coach-card.compact .coach-face {
+  display: none;
+}
+
+.coach-card.compact .coach-head {
+  min-height: 20px;
+}
+
+.coach-card.compact .coach-line {
+  margin-top: 2px;
+}

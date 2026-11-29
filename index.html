@@ -14,38 +14,65 @@
       <div id="surface" aria-label="Flight area: drag on the stick side to steer, tap an object to select it"></div>
       <div id="hud">
         <div id="stick-base" hidden><div id="stick-knob"></div></div>
-        <div id="status">
-          <div id="credits" aria-label="Credits">0 Cr</div>
-          <div id="cargo" aria-label="Cargo">Cargo 0/0</div>
-          <div id="hullbar" aria-label="Hull and shield">Hull 0 · Shield 0</div>
-          <div id="heatbar" aria-label="Heat"><span id="heat-meter" aria-hidden="true"><span id="heat-fill"></span></span><span id="heat-label">Heat 0</span><span id="ship-alert"></span></div>
+        <!-- Vitals (M5-HUD-01): bars with icons; the words are for screen readers (and the QA script). -->
+        <div id="status" role="group" aria-label="Ship">
+          <div id="hullbar" class="vrow"><i class="ico" data-icon="hull" aria-hidden="true"></i><span class="bar seg" aria-hidden="true"><i id="hull-fill"></i></span><span class="sr-only" id="hull-text">Hull 0 · Shield 0</span></div>
+          <div id="shieldbar" class="vrow" aria-hidden="true"><i class="ico" data-icon="shield"></i><span class="bar seg"><i id="shield-fill"></i></span></div>
+          <div id="heatbar" class="vrow" hidden><i class="ico" id="heat-icon" data-icon="heat" aria-hidden="true"></i><span class="bar" aria-hidden="true"><i id="heat-fill"></i></span><span class="sr-only" id="heat-label">Heat 0</span></div>
+          <div id="cargo" class="vrow hold"><i class="ico" data-icon="cargo" aria-hidden="true"></i><span class="bar thin" aria-hidden="true"><i id="hold-fill"></i></span><b id="hold-count" aria-hidden="true"></b><span class="sr-only" id="cargo-text">Cargo 0/0</span></div>
+          <div id="credit-pop" aria-hidden="true" hidden></div>
         </div>
-        <div id="objective" aria-live="polite"></div>
+        <div id="center-top">
+        <button id="objective" type="button" class="chip" hidden><i class="ico" id="objective-icon" aria-hidden="true"></i><span id="objective-text"></span><b id="objective-count"></b><span id="objective-way"></span></button>
+        <div id="expedition" hidden></div>
+        <div id="boss-bar" hidden>
+          <div class="boss-top"><i class="ico" id="boss-icon" aria-hidden="true"></i><span id="boss-name"></span><i class="ico" id="boss-ring" data-icon="ring" aria-hidden="true" hidden></i><span id="boss-pips" aria-hidden="true"></span><button id="boss-info" type="button" class="iconbtn info" hidden aria-label="Boss details (pauses)"><i class="ico" data-icon="info" data-size="24"></i></button></div>
+          <span class="bar boss" aria-hidden="true"><i id="boss-fill"></i></span>
+        </div>
+        <div id="banners">
+          <div id="target-warning" role="status" hidden><i class="ico" id="warning-icon" data-icon="warn" aria-hidden="true"></i><span id="warning-text"></span></div>
+          <div id="ship-alert" role="status" hidden><i class="ico" id="alert-icon" data-icon="warn" aria-hidden="true"></i><span id="alert-text"></span></div>
+        </div>
+        <div id="sector-name" aria-live="polite" hidden></div>
+        </div>
         <canvas id="minimap" aria-label="Minimap: tap to open the map"></canvas>
         <div id="course" aria-live="polite"></div>
-        <div id="sector-name"></div>
         <div id="top-buttons">
           <button id="btn-hull" type="button" hidden>Next hull</button>
-          <button id="btn-comms" type="button" hidden>Comms</button>
-          <button id="btn-phase" type="button" hidden>Phase</button>
-          <button id="btn-scan" type="button">Scan</button>
-          <button id="btn-map" type="button">Map</button>
-          <button id="btn-pause" type="button">Menu</button>
+          <button id="btn-comms" type="button" class="iconbtn" hidden><i class="ico" data-icon="talk" data-size="24" aria-hidden="true"></i><b id="comms-count"></b></button>
+          <button id="btn-pause" type="button" class="iconbtn" aria-label="Pause: menu, map, settings"><i class="ico" data-icon="pause" data-size="24" aria-hidden="true"></i></button>
         </div>
         <div id="target-card" hidden>
-          <div id="target-name"></div>
-          <div id="target-detail"></div>
-          <div id="target-defence"></div>
-          <div id="target-warning" hidden></div>
+          <div class="chip-top"><i class="ico" id="target-icon" aria-hidden="true"></i><span id="target-name"></span></div>
+          <span class="bar" id="target-bar" aria-hidden="true"><i id="target-fill"></i></span>
+          <div id="target-status" aria-hidden="true"></div>
           <div id="target-range"></div>
+          <button id="btn-info" type="button" class="iconbtn info" aria-label="Target details (pauses)"><i class="ico" data-icon="info" data-size="24"></i></button>
         </div>
         <div id="action-cluster">
-          <button id="btn-brake" type="button" aria-label="Brake (hold)">BRAKE</button>
-          <button id="btn-action3" type="button" hidden>TERMS</button>
-          <button id="btn-action2" type="button" hidden>BOARD</button>
-          <button id="btn-action" type="button" hidden>MINE</button>
+          <button id="btn-brake" type="button" class="iconbtn" aria-label="Brake (hold)"><i class="ico" data-icon="brake" data-size="24" aria-hidden="true"></i></button>
+          <button id="btn-scan" type="button" class="iconbtn" aria-label="Active scan pulse"><i class="ico" data-icon="scan" data-size="24" aria-hidden="true"></i><span class="wait" aria-hidden="true"></span></button>
+          <button id="btn-phase" type="button" class="iconbtn" hidden><i class="ico" data-icon="shield" data-size="24" aria-hidden="true"></i><span class="cap" aria-hidden="true">PHASE</span></button>
+          <button id="btn-action3" type="button" class="act" hidden></button>
+          <button id="btn-action2" type="button" class="act" hidden></button>
+          <button id="btn-action" type="button" class="act" hidden></button>
         </div>
-        <div id="toast" role="status" aria-live="polite" hidden></div>
+        <div id="toast" role="status" aria-live="polite" hidden><i class="ico" id="toast-icon" aria-hidden="true"></i><span id="toast-text"></span></div>
+      </div>
+      <!-- Target details (M5-HUD-01): the info button opens it; the game pauses while it is open. -->
+      <div id="target-info" role="dialog" aria-modal="true" aria-labelledby="info-name" hidden>
+        <div class="info-paused" aria-hidden="true"><i class="ico" data-icon="pause" data-size="24"></i>PAUSED</div>
+        <section class="info-sheet">
+          <div class="info-picture"><canvas id="info-canvas" aria-hidden="true"></canvas><i class="ico info-fallback" id="info-fallback" aria-hidden="true" hidden></i></div>
+          <div class="info-facts">
+            <h2 id="info-name"></h2>
+            <div class="info-kind"><i class="ico" id="info-kind-icon" aria-hidden="true"></i><span id="info-kind"></span></div>
+            <ul id="info-lines"></ul>
+            <span id="target-detail" hidden></span>
+            <span id="target-defence" hidden></span>
+          </div>
+          <button id="btn-info-close" type="button" class="iconbtn" aria-label="Close and resume"><i class="ico" data-icon="close" data-size="24" aria-hidden="true"></i></button>
+        </section>
       </div>
       <div id="panel" class="panel" hidden></div>
       <div id="rotate-hint">Rotate your device to landscape</div>

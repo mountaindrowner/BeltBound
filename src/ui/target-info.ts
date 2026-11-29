@@ -1,0 +1,73 @@
+import type { TargetInfoView } from '../application/selectors.ts';
+import { el, h } from './dom.ts';
+import { drawSprite, hasSprite, icon, setIcon } from './icons.ts';
+import { portraitFull, type PortraitBook } from './portraits.ts';
+
+/**
+ * The target info panel (M5-HUD-01; the owner: "another button… more info, and it pauses the game"): a large picture
+ * of the target, what it is, what it is doing, its defences and what each action or a scan gives. Opening and
+ * closing only report to main.ts, which pauses and resumes the game the way the menu does (no simulation steps while
+ * it is open; nothing in the game state changes). Close, Back/Escape or a tap outside the sheet resumes.
+ */
+export class TargetInfo {
+  private readonly root = el('target-info');
+  private readonly canvas = el<HTMLCanvasElement>('info-canvas');
+  private readonly fallback = el('info-fallback');
+  private readonly name = el('info-name');
+  private readonly kindIcon = el('info-kind-icon');
+  private readonly kind = el('info-kind');
+  private readonly lines = el('info-lines');
+  private readonly portraits: PortraitBook;
+  private shown: string | null = null;
+
+  constructor(portraits: PortraitBook, onClose: () => void) {
+    this.portraits = portraits;
+    el('btn-info-close').addEventListener('click', () => onClose());
+    // A tap outside the sheet closes it (and resumes).
+    this.root.addEventListener('click', (e) => {
+      if (e.target === this.root) onClose();
+    });
+  }
+
+  get isOpen(): boolean {
+    return !this.root.hidden;
+  }
+
+  /** Show a target's details (the caller has paused the game). */
+  open(view: TargetInfoView, speaker: string | null): void {
+    this.render(view, speaker);
+    this.root.hidden = false;
+    document.body.classList.add('info-open');
+    el('btn-info-close').focus({ preventScroll: true });
+  }
+
+  close(): void {
+    this.root.hidden = true;
+    document.body.classList.remove('info-open');
+    this.shown = null;
+  }
+
+  private render(view: TargetInfoView, speaker: string | null): void {
+    this.name.textContent = view.title ? `${view.name} · ${view.title}` : view.name;
+    setIcon(this.kindIcon, view.kindIcon);
+    this.kind.textContent = view.kindLabel;
+    this.lines.replaceChildren(...view.lines.map((l) => h('li', {}, icon(l.icon), h('span', {}, l.text))));
+    const picture = `${view.sprite ?? ''}|${speaker ?? ''}`;
+    if (picture === this.shown) return;
+    this.shown = picture;
+    // A person's face when the art exists; else the sprite, as large as whole pixels allow; else the kind's icon.
+    const frame = this.canvas.parentElement!;
+    frame.querySelector('.portrait-frame')?.remove();
+    const face = speaker !== null && this.portraits.art(speaker) !== null ? portraitFull(this.portraits, speaker, null) : null;
+    if (face) {
+      this.canvas.hidden = true;
+      this.fallback.hidden = true;
+      frame.prepend(face);
+      return;
+    }
+    const drawn = view.sprite !== null && hasSprite(view.sprite) && drawSprite(this.canvas, view.sprite, 160);
+    this.canvas.hidden = !drawn;
+    this.fallback.hidden = drawn;
+    if (!drawn) setIcon(this.fallback, view.kindIcon, 24);
+  }
+}
