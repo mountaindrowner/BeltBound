@@ -461,3 +461,9 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Chapter 7 hand-off | `unlock.red-meridian` and `unlock.capital-projects` are flags; Red Meridian is not built | M4 chapter 7 |
 | Sentries objective | Optional and done once the vault opens ("Survive … or silence"), as the mechanic counts it | — |
 | No lesson card | Heat and biological defences are taught by Quill, the target card and the catalogue toast; a lesson needs a new tutorial trigger | M4-22 |
+
+## 2026-11-29 — play-through runs (owner)
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| `qa:capture` runs | Owner: run the play-through "way less frequently and usually after I've approved". Agents do not run `qa:capture` (full or focused `QA_FROM` runs) unless the coordinator has the owner's approval for that run; ordinary verification is `npm run check`, `npm run build` and targeted preview screenshots. Harness changes are committed marked "not verified in a play-through" until an approved run passes | owner |
