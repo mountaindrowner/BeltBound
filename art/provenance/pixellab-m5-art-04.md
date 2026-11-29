@@ -44,3 +44,37 @@ Batch-level record for part 1. Each cleaned asset has its own record: images in 
 ## Approval
 
 - Everything is **candidate** until the owner decides in `docs/production/ART_REVIEW.md`. Nobody has listened to any of the audio.
+
+## Part 2: portraits for Tuesday, Ink-in-a-Cup and Prism-Under-Rain
+
+- Manifest: the `part2` section of `art/pixellab/manifest-m5-art-04.json`, committed before the first call of this part (expected about 90 generations; at most 280 by the plan, never past the 504 the batch had left). No reroll was needed, so the manifest was not changed after that commit.
+- **Used by part 2: 90 subscription generations in 9 calls, all charged**: 3 `POST /v2/generate-image-v2` for the bases (96×112, `max_colors` 32, Mara Venn's cleaned neutral as the style image, 4 candidates each, 10 each) and 6 `POST /v2/edit-images-v2` for the expressions (edit_with_text on 4 copies of the cleaned neutral, 10 each). Counted from each response (`usage` and `billing_usage`, both 10).
+- Balance: **6531.7 before the first call of this part and 6441.7 after the last: the same 90.** Read before and after every call (in each raw sidecar); every call ran alone and every reading moved by exactly its charge. Sub-batches: a pilot (Tuesday's base, looked at 1×, 4× and 6×), then the other two bases, then two groups of three edits, with the balance read before each.
+- **Batch total: 286 of the 700 (part 1 196, part 2 90). Left of the 700: 414.**
+- Calls ran from throwaway scratch scripts in the session's scratchpad, never from repo scripts or CI. Auth was injected by the environment's proxy; no key was sent, printed or stored.
+- Paid for but not used: the three unpicked candidates of each call (27 images). All stay unmodified in `art/pixellab/raw/` with their sidecars (they are small).
+
+### What was made (all candidate)
+
+- `portrait.thrum.tuesday` (neutral, cooking, sleuthing): the Thrum Called Tuesday, one mauve fungal colony threaded with gold filaments, with two non-human faces: the cook (white toque, wooden spoon) on the left and the detective (dark brimmed hat, brass lens) on the right. Face centre [54, 54], so the 48 px crop takes in both faces' eyes.
+- `portrait.pelagi.ink-in-a-cup` (neutral, polite, alarmed): a Pelagi diplomat, an octopus-like cephalopod floating in a water-filled glass dome (the "cup") on a pearl-white diplomatic exosuit with a Verdant Accord leaf badge. Its skin is the expression: coral rose at rest (the species' `pelagi-coral` ramp direction), an even polite green, blanched ivory with dark plum bands when alarmed. Face centre [48, 44].
+- `portrait.quor.prism-under-rain` (neutral, listening, resonant): a Quor resonance miner of faceted violet crystal with a crown of prisms, falling streaks of light inside ("under rain"), glowing cyan eye facets, a worn ochre mining harness and a brass tuning fork. Listening dims the eyes and draws slow rings of light at the side of the head; resonant runs vivid cyan light through the facets and rings it around the crown. Face centre [60, 48].
+- The expression names are exactly those chapter 6's dialogue work uses; `content/portraits.json` now maps the three speakers (they were `portrait: null`, awaiting this batch).
+
+### Method
+
+- Bases as generated (only the invisible colour under transparent pixels set to 0). Tuesday's two expressions and Prism-Under-Rain's listening are per-colour remaps onto their neutral's colours (alpha unchanged), as every earlier expression.
+- Ink-in-a-Cup's polite and alarmed and Prism-Under-Rain's resonant change colour by design, and a remap onto the neutral's colours alone erased that (tried and looked at: the polite green broke into dark olive and aqua speckles, the alarmed plum bands turned rust-brown, the resonant cyan washed to pale lilac and the eyes merged into the face). For these three, raw colours within CIELAB distance 12 of a neutral colour take that colour, and the farther raw colours are grouped into the fewest new tones the 32-colour budget leaves, each one a colour PixelLab drew; each asset record lists the new tones. The manifest's part2 note set this method for Ink-in-a-Cup before the calls; Prism-Under-Rain's resonant needed the same once seen (decided after the call, recorded in its own record; for it six pairs of near-identical neutral colours were merged to make room, also listed). No pixel moved, no resampling.
+- Looked at 1× to 6× nearest-neighbour on the game's navy, as 48 px face crops, and in the built game's dialogue panel at 844×390 @2x: neutral in each speaker's own committed conversation, the other six expressions through a scratch build with temporary expression tags, never committed (`docs/testing/evidence/m5-art-04/portraits/part2-dialogue.md`).
+- `npm run art:compile -- --update-hashes` added the nine new portrait hashes and changed nothing else (the atlas hash is unchanged: portraits are not atlas sprites); the portrait review sheet `art/review/portrait-candidates.png` was regenerated with `npm run art:review`.
+
+### Points for the owner
+
+- Prism-Under-Rain's face keeps a humanoid layout (brow planes, a nose-like ridge, a mouth seam) although the prompt asked for no nose or mouth; the prism crown, crystal body and inner light carry the species. The resonant rings sit above the head and could read as a halo (candidate 3, bands without rings, is the alternative in raw/).
+- Tuesday: three of the four base candidates gave the detective a deerstalker, the stock fictional-detective hat; the pick has a plain brimmed hat instead.
+- Ink-in-a-Cup's polite eye is half closed in all four candidates, which can read a little sleepy at small size; the green carries the expression. Its first line ("mine is going a polite green") shows the coral neutral until the dialogue work tags that node `polite`.
+- Looks and props the masterplan does not state (the toque and hat, the water dome and leaf badge, the rain streaks, harness and tuning fork) are this batch's art choices for the owner to confirm.
+
+### Terms (part 2)
+
+- `GET /v2/openapi.json` read again 2026-11-29: `info` has a title, a description and a version only; no `termsOfService`, licence or commercial-use text anywhere in the document, and no response of this part carried any. The PixelLab website's terms pages could not be fetched: its host is outside this session's allowed network (the proxy refused the connection). The terms snapshot or link that masterplan §09.1 asks for is still owed; do not assume exclusive rights or that every result is safe to commercialise.

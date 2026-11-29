@@ -1,0 +1,79 @@
+{
+  "asset": "portrait.quor.prism-under-rain.listening",
+  "date": "2026-11-29T00:21:44.613827+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/edit-images-v2",
+  "request": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-af0bf9386b4b978cb/art/pixellab/clean/portrait.quor.prism-under-rain.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-af0bf9386b4b978cb/art/pixellab/clean/portrait.quor.prism-under-rain.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-af0bf9386b4b978cb/art/pixellab/clean/portrait.quor.prism-under-rain.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      },
+      {
+        "image": {
+          "file": "/home/user/BeltBound/.claude/worktrees/agent-af0bf9386b4b978cb/art/pixellab/clean/portrait.quor.prism-under-rain.neutral.png"
+        },
+        "width": 96,
+        "height": 112
+      }
+    ],
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "description": "Same character, same pose, same outfit, same colors and pixel style, same crop; change only the face and the inner light: the head tilts slightly as if listening closely to a distant sound, the eye facets dim to a soft half-closed glow, and the inner light gathers into slow calm rings of pale light near the side of the head. Keep every other pixel the same.",
+    "no_background": true
+  },
+  "note": "M5-ART-04 part 2: expression edit of art/pixellab/clean/portrait.quor.prism-under-rain.neutral.png (4 copies of the same base for candidate variety)",
+  "candidateIndex": 1,
+  "candidatesInCall": 4,
+  "responseField": "images",
+  "duplicateOf": "quantized_images was byte-identical to images; stored once",
+  "backgroundJobId": "55d0a25d-47bc-4b5d-b457-3db21d2ae011",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "generationsChargedForCall": 10.0,
+  "responseMeta": {
+    "seed": 1491493677,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "7978d714-bede-4e7b-b110-e1e140b4175d",
+    "usage_cost_usd": 0.08044235176510281,
+    "billing_charged": true,
+    "generation_mode": "edit_images",
+    "generation_started_at": "2026-11-29T00:21:01.136204+00:00",
+    "original_image_n_colors": 13967,
+    "quantized_image_n_colors": 94
+  },
+  "balanceBefore": 6461.70000000001,
+  "balanceAfter": 6451.70000000001,
+  "batch": "M5-ART-04",
+  "approval": "candidate",
+  "file": "2.png"
+}

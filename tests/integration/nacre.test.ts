@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { gateRoute, selectReachMap, selectSectorMap, selectSystemMap } from '../../src/application/navigation.ts';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
@@ -18,7 +19,7 @@ import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { visibleContacts } from '../../src/domain/world.ts';
 import { renderSkyFrame, type SkyBodySpec, type SkyGiantSpec, type SkyLeviathanSpec } from '../../src/render/sky-body.ts';
 import { ROCK_COLOUR } from '../../src/ui/map-draw.ts';
-import { buildArt } from '../../tools/art/lib/build.ts';
+import { bespokeProvenance, buildArt } from '../../tools/art/lib/build.ts';
 import { assertInvariants, cmd, must, openWorld, rawContent, steps } from './helpers.ts';
 
 /**
@@ -522,17 +523,33 @@ describe('people Nacre is waiting for (chapter 6 casts them)', () => {
     }
   });
 
-  it('Quill wears her M5-ART-04 portrait; the others are still owed to that batch', () => {
-    // Batch M5-ART-04 part 1 made Quill's face; part 2 makes the rest.
-    const faces: Record<string, string> = { 'Dr. Lian Quill': 'portrait.human.quill' };
-    for (const speaker of people.flatMap((p) => p.speakers)) {
-      const entry = content.portraits.get(speaker)!;
-      if (faces[speaker] !== undefined) {
-        expect(entry.portrait, speaker).toBe(faces[speaker]);
-        expect(entry.expressions, speaker).toContain('neutral');
-      } else {
-        expect(entry.portrait, speaker).toBeNull();
-        expect(entry.reason, speaker).toMatch(/awaits PixelLab batch M5-ART-04/);
+  it('every chapter 6 speaker wears their M5-ART-04 portrait, with the expressions chapter 6 dialogue uses', () => {
+    // Batch M5-ART-04 part 1 made Quill's face; part 2 made Tuesday's, Ink-in-a-Cup's and Prism-Under-Rain's.
+    const faces: Record<string, { portrait: string; species: string; expressions: string[] }> = {
+      'Dr. Lian Quill': { portrait: 'portrait.human.quill', species: 'species.human', expressions: ['neutral', 'fascinated', 'alarmed', 'grave'] },
+      Tuesday: { portrait: 'portrait.thrum.tuesday', species: 'species.thrum', expressions: ['neutral', 'cooking', 'sleuthing'] },
+      'Ink-in-a-Cup': { portrait: 'portrait.pelagi.ink-in-a-cup', species: 'species.pelagi', expressions: ['neutral', 'polite', 'alarmed'] },
+      'Prism-Under-Rain': { portrait: 'portrait.quor.prism-under-rain', species: 'species.quor', expressions: ['neutral', 'listening', 'resonant'] },
+    };
+    const speakers = people.flatMap((p) => p.speakers);
+    expect(new Set(speakers)).toEqual(new Set(Object.keys(faces)));
+    for (const p of people) {
+      for (const speaker of p.speakers) {
+        const want = faces[speaker]!;
+        const entry = content.portraits.get(speaker)!;
+        expect(entry.portrait, speaker).toBe(want.portrait);
+        expect(entry.reason, speaker).toBeNull();
+        expect(entry.expressions, speaker).toEqual(want.expressions);
+        expect(entry.face, speaker).not.toBeNull();
+        // The portrait id names the speaker's species, as the contact does.
+        expect(p.species, speaker).toBe(want.species);
+        expect(`species.${want.portrait.split('.')[1]}`, speaker).toBe(p.species);
+        // Each expression is a cleaned PixelLab candidate with its provenance record (the compiler serves exactly these).
+        for (const e of want.expressions) {
+          const id = `${want.portrait}.${e}`;
+          expect(existsSync(`art/pixellab/clean/${id}.png`), id).toBe(true);
+          expect(bespokeProvenance(id), id).toMatchObject({ approval: 'candidate', tool: expect.stringMatching(/PixelLab/) });
+        }
       }
     }
   });
