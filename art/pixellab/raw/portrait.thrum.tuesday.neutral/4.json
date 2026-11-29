@@ -1,0 +1,68 @@
+{
+  "asset": "portrait.thrum.tuesday.neutral",
+  "date": "2026-11-29T00:13:27.274743+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original high-end 16-bit sci-fi RPG pixel art portrait, true...<1446 chars>",
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "no_background": true,
+    "target_palette": {
+      "max_colors": 32
+    },
+    "style_image": {
+      "image": {
+        "file": "/home/user/BeltBound/.claude/worktrees/agent-af0bf9386b4b978cb/art/pixellab/clean/portrait.human.mara.neutral.png"
+      },
+      "size": {
+        "width": 96,
+        "height": 112
+      },
+      "usage_description": "art style only: pixel density, outline, shading and detail level of this portrait series"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    }
+  },
+  "note": "M5-ART-04 part 2 pilot: Tuesday portrait base, portrait.human.mara.neutral as style image",
+  "candidateIndex": 3,
+  "candidatesInCall": 4,
+  "responseField": "images",
+  "backgroundJobId": "45d37562-aa2e-4b53-99b6-e1ae3a49bb6d",
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "generationsChargedForCall": 10.0,
+  "responseMeta": {
+    "seed": 2040098514,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "0f563468-565b-481d-93b8-e20d1dd1e1ed",
+    "usage_cost_usd": 0.0808750909169515,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-11-29T00:12:43.701215+00:00",
+    "original_image_n_colors": 20315,
+    "quantized_image_n_colors": 125
+  },
+  "balanceBefore": 6531.70000000001,
+  "balanceAfter": 6521.70000000001,
+  "batch": "M5-ART-04",
+  "approval": "candidate",
+  "file": "4.png"
+}

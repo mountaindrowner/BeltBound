@@ -109,3 +109,12 @@ node_modules/                     [G,L]
 - `tests/integration/{pale,chapter5-mechanics,industry,chapter5}.test.ts`, `tests/unit/goods-name.test.ts`; fixture `save-v17-*` [T]
 - `docs/testing/evidence/{m4-pale,m4-ch5-mechanics,m4-ch5,m5-art-03}/` [R]
 
+## Added in agent batch 6 (Nacre and chapter 6)
+- `content/species.json` [T] people, creatures and living growths (the sentient flag the loader enforces); `src/domain/species.ts` [T] readings for the target card and scans
+- `content/fauna.json` (the Farwatch catalogue and nests), `content/vaults.json` (ancient vaults navigated by ship) [T]; `src/content/wilds.ts` [T] their loading and placement checks
+- `src/domain/{fauna,parts,vaults,rescue}.ts` [T] wild creatures, a boss's limbs/nodules/beacons, vault consoles and sentries, probe rescue; `src/application/chapter6-views.ts` [T] their target-card lines
+- `tools/art/nacre-structures.ts`, `tools/art/lib/nacre-sky.ts`, `tools/art/creature-nacre.ts` [T]; `art/recipes/backgrounds/nacre-*.json`, `art/recipes/stations/{farwatch-*,vault-*}.json`, `art/recipes/creatures/` [T]
+- `art/pixellab/manifest-m5-art-04.json`, raw with sidecars, clean, and `art/provenance/pixellab-m5-art-04.md` [T]
+- `tests/integration/{nacre,chapter6-mechanics}.test.ts`; fixture `save-v18-*` [T]
+- `docs/testing/evidence/{m4-nacre,m4-ch6-mechanics,m5-art-04}/` [R]
+

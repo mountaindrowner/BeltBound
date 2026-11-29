@@ -20,8 +20,8 @@
     { "speaker": "Nim", "portrait": "portrait.eidu.nim", "expressions": ["neutral", "eager"], "face": [58, 30] },
     { "speaker": "Tave", "portrait": "portrait.eidu.tave", "expressions": ["neutral", "sceptical"], "face": [60, 30] },
     { "speaker": "Dr. Lian Quill", "portrait": "portrait.human.quill", "expressions": ["neutral", "fascinated", "alarmed", "grave"], "face": [54, 44] },
-    { "speaker": "Tuesday", "portrait": null, "reason": "Nacre cast (M4-17a): the Thrum Called Tuesday, a Thrum colony (cook and detective) in the Nursery; awaits PixelLab batch M5-ART-04" },
-    { "speaker": "Ink-in-a-Cup", "portrait": null, "reason": "Nacre cast (M4-17a): Pelagi diplomat of the Verdant Accord in the Nursery; awaits PixelLab batch M5-ART-04" },
-    { "speaker": "Prism-Under-Rain", "portrait": null, "reason": "Nacre cast (M4-17a): Quor resonance miner at the Silent Vault; awaits PixelLab batch M5-ART-04" }
+    { "speaker": "Tuesday", "portrait": "portrait.thrum.tuesday", "expressions": ["neutral", "cooking", "sleuthing"], "face": [54, 54] },
+    { "speaker": "Ink-in-a-Cup", "portrait": "portrait.pelagi.ink-in-a-cup", "expressions": ["neutral", "polite", "alarmed"], "face": [48, 44] },
+    { "speaker": "Prism-Under-Rain", "portrait": "portrait.quor.prism-under-rain", "expressions": ["neutral", "listening", "resonant"], "face": [60, 48] }
   ]
 }

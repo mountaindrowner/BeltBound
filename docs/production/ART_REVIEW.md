@@ -189,3 +189,18 @@ All **candidate**. Procedural recipes unless marked PixelLab-assisted (owner-app
 | `music.pale-procession.{calm,tension,combat}` | 3 loops | candidate (PixelLab-assisted) | E dorian bells, celesta, fretless bass; the combat seam's correlation (0.83) is the lowest of the recorded music, no click visible |
 | `hazard.*`, `mining.xenon`, `loop.mining.xenon`, `industry.{assembler,shipyard,hull-complete}`, `creature.maw-*`, `expedition.launch` | 12 effects | candidate (PixelLab-assisted) | synthesised fallbacks for each; nobody has listened |
 
+## Nacre and chapter 6 (2026-11-29)
+
+All **candidate**. Procedural recipes unless marked PixelLab-assisted (owner-approved batch M5-ART-04, `art/provenance/pixellab-m5-art-04.md`). Notes are the authors', not approval.
+
+| Asset | Size | State | Author's notes (not approval) |
+|---|---|---|---|
+| `background.nacre.{farwatch,nursery,silent-vault}` with the `leviathan` living-sky body | tiles + runtime frames | candidate | evidence `docs/testing/evidence/m4-nacre/`; reef and monolith horizons carry a dark foot; the leviathan costs 40–65 ns a pixel in Node (phone cost unmeasured) |
+| `station.farwatch.{lab,buoy}`, `station.meridian.{vault-heart,vault-pylon}` | station size | candidate | the pylons and Heart lightened to read against the Vault sky |
+| `asteroid.{reef,husk,relic}.*` | 22/38/62 | candidate | living reef, shed crawler shells, relic stone |
+| `station.meridian.{beacon,sentry,vault-console,vault-seal,vault-seal.open}`, `creature.glassmother.limb`, `building.union.advanced-lab` | various | candidate (placeholder) | the mechanics agent's procedural placeholders; the seal is drawn over the Heart and may need a look |
+| `creature.glassmother`, `.telegraph`, `.damaged`, `.pacified` | 192×192 | candidate (PixelLab-assisted) | six separate limbs to suit the hunt route; telegraph and limb glow paler than drawn (no saturated emerald in the palette); the telegraph state has 25 colours (base cap 24, compiler cap 32) |
+| `creature.shardling` (40), `creature.spore-ray` (64), `creature.armored-crawler` (64) | — | candidate (PixelLab-assisted) | spore ray picked for wings that stand off the navy; the crawler's near-white shell may be too bright (§07.3) |
+| `portrait.human.quill.{neutral,fascinated,alarmed,grave}` | 96×112 | candidate (PixelLab-assisted) | late forties, silver-streaked hair, brass loupes, teal coat (the masterplan does not describe her) |
+| `music.nacre-gardens.{calm,tension,combat}` | 3 loops | candidate (PixelLab-assisted) | F# minor, 66 BPM; heavier under 60 Hz than earlier music (calm 28%, tension 36%); a tension reroll for that reason; one calm take refused by the service and unused |
+| `creature.glass-{chime,shatter,calm}`, `fauna.{shardling,spore-burst,crawler-shell}`, `scan.organism`, `vault.{console,power-route,sentry,open}`, `lab.process` | 12 effects | candidate (PixelLab-assisted) | synthesised fallbacks; scan, console and power-route sit mostly under 250 Hz; nobody has listened |

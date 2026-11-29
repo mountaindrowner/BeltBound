@@ -427,3 +427,23 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Topic | Decision | Revisit when |
 |---|---|---|
 | PixelLab approval | Owner approved batch M5-ART-04 for chapter 6 (Nacre, Things in the Dark): portraits for the chapter 6 cast (Dr. Lian Quill and others, 2–4 expressions each), the Glassmother boss with telegraph, damaged and pacified states, Nacre fauna sprites (shardling, spore ray, armored crawler), the Nacre Gardens theme (calm, tension and combat loops), and creature and vault sound effects; hard cap **700 subscription generations** (balance 6,727.7 before the batch). Batch 3's unused 379 are not carried over. Same discipline as earlier batches | after review |
+| PixelLab batch 4 part 1 spend | 43 calls, 196 generations of the 700 cap (6,727.7 → 6,531.7); 504 remain, of which part 2 (the rest of the chapter 6 cast's portraits) plans 280 | — |
+| Refused take | The music service refused to loop one calm take as matching a recording in its catalogue; that take is rejected and used nowhere | if it recurs |
+
+## 2026-11-29 — Nacre and chapter 6 mechanics (M4-17a, M4-17b)
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| People vs creatures | `content/species.json` gives every species a `sentient` flag and a form (people, animal, growth); the loader refuses a contact without a species, a creature that is a person, a crew that is not people, and cargo cut from a person. Every catalogued creature, the Glassmother included, is not sentient (masterplan v1.1 §10) | story review |
+| Nacre's entrance | A one-cell lane from Pale's Comet Approach, in the Procession roadstead; locked by `unlock.nacre` (5.3) | — |
+| Farwatch's market | Sells the ion cannon and no killing guns; buys chitin and relics slightly below the hubs | owner balance |
+| Harvesting | Biomass and chitin are cut by the mining beam at 0.7 and 0.55 of the ore rate (no scoop module exists) | gas/bio scoop module (M4-19) |
+| Nacre Shell claim | Not built | owner decision |
+| Saves | Nacre is content-only (schema 18 unchanged); the chapter 6 mechanics are schema **19** (fauna, vaults, organism scans, spores; v18 fixture) | — |
+| Chapter 6 cast | Dr. Lian Quill (human, Farwatch), Tuesday (Thrum), Ink-in-a-Cup (Pelagi, Verdant Accord), Prism-Under-Rain (Quor); chosen from the masterplan's recurring cast | story review |
+| Creature catalogue | Five of the masterplan's "six creature variants" (shardling, spore ray, armoured crawler, Glassmother, Comet Maw); the sixth needs story input | owner/story |
+| Meridian beacons | Destroyable or EMP'able constructs of a minor faction `faction.meridian-legacy` that never changes standing; shield capped at 300 so the Helix shield frigate stays the most-shielded ordinary enemy | — |
+| Glassmother rewards | Hunt: 20 chitin; calm route: 10 research samples (new, 160 Cr); 1,600 Cr each; the loader refuses a gap of more than a third | owner balance |
+| Boss length | Hunt 5.9 min with the chapter 6 baseline fit (asserted 5–8), 3.8 with a double autocannon and missiles; the calm route 3.2–4.3 min (shorter than the boss target) | owner balance |
+| Plans | "Lab plan" = `blueprint.plan.building.advanced-lab`; "relic technology plan" = `blueprint.plan.recipe.relic-core`; advanced lab power −30 on the game's scale (18 kW) | — |
+| Placement at merge | The coordinator moved the spawning reef nest to the Reef Fringe (its wake reached Farwatch Lab) and the Silent Vault onto the Nave Nacre built: consoles north, south-east and south-west in the alcoves (sequence south-east → north → south-west), the seal on the Heart | missions agent's look in the built game |
