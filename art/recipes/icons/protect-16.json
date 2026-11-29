@@ -1,0 +1,97 @@
+{
+  "id": "icon.hud.protect.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu icon 16x16, protect: a teal shield with an ochre lock (M5-UI-02 menu system; candidate, drawn as a material mask and lit upper-left by the generator).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "coolant-teal",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "coolant-teal",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "coolant-teal",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "coolant-teal",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "industrial-ochre",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "I": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "J": {
+      "ramp": "space-navy",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "K": {
+      "ramp": "industrial-ochre",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    ".AAAAAAAAAAAAAB.",
+    ".ABBBBBCCBBBBBC.",
+    ".ABBBBCDDBBBBBC.",
+    ".ABBBCDABEABBBF.",
+    ".ABBBCDBCEBBBCF.",
+    ".BBBCGGGHGHACCF.",
+    "..ABCGHIJGKCCCF.",
+    "..BBCGHIJGIIACF.",
+    "...BCHIIIKKAFF..",
+    "....BAAAAAAF....",
+    ".....BBCCCF.....",
+    "......CCCF......",
+    ".......CF.......",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

@@ -1,0 +1,107 @@
+{
+  "id": "icon.hud.expedition.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu icon 16x16, expedition: a pennant on a mast over a comet tail (a long expedition) (M5-UI-02 menu system; candidate, drawn as a material mask and lit upper-left by the generator).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "hazard-red",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "hazard-red",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "hazard-red",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "hazard-red",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "ice-rock",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "ice-rock",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "I": {
+      "ramp": "ice-rock",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "J": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "K": {
+      "ramp": "vela-alloy",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "L": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "M": {
+      "ramp": "ice-rock",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    ".....A..........",
+    ".....ABC........",
+    ".....ABCBC......",
+    ".....ABCCCDD....",
+    ".....ABCDE......",
+    ".....ACD........",
+    ".....A..........",
+    ".....A..........",
+    ".....F....GGH...",
+    ".....F..GGHIHI..",
+    "....JFF.HHIKGII.",
+    "...FLLLF.HIIMM..",
+    "................",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

@@ -1,0 +1,90 @@
+{
+  "id": "icon.hud.yard.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu icon 24x24, yard: a shipyard gantry with a hull on the slip (M5-UI-02 menu system; candidate, drawn as a material mask and lit upper-left by the generator).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "industrial-ochre",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "industrial-ochre",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................",
+    ".AAB................AAB.",
+    ".ABBAAAAAAAAAAAAAAAABBC.",
+    ".ABBCCCCCCCCCCCCCCCCBBD.",
+    ".ABC................ACD.",
+    ".ABC.......EF.......ACD.",
+    ".ABC......EFFF......ACD.",
+    ".ABC......EFFG......ACD.",
+    ".ABC.....EFFFFF.....ACD.",
+    ".ABC.....EFFFFH.....ACD.",
+    ".ABC....EFFFFGGG....ACD.",
+    ".ABC...EFGFFGGHGG...ACD.",
+    ".ABC...FG.EHHH.GH...ACD.",
+    ".ABC......G..G......ACD.",
+    ".ABC................ACD.",
+    ".ABC................ACD.",
+    ".BCC................CDD.",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

@@ -1,0 +1,85 @@
+{
+  "id": "icon.hud.jobs.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu icon 24x24, jobs: a contract board with pinned notes (M5-UI-02 menu system; candidate, drawn as a material mask and lit upper-left by the generator).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "industrial-ochre",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "industrial-ochre",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "hazard-red",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "space-navy",
+      "tone": 0,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................",
+    "........................",
+    "........................",
+    ".AAAAAAAAAAAAAAAAAAAAAB.",
+    ".ABCCCCCCCCCCCCCCCCCCBC.",
+    ".AC..................AD.",
+    ".AC.EEEEEEEEE.EEEEEE.AD.",
+    ".AC.EFGGGGGGE.EFGGGE.AD.",
+    ".AC.EEEEEEEEE.EEEEEE.AD.",
+    ".AC.EGGGGGGGE.EGGGGE.AD.",
+    ".AC.EEEEEEEEE.EEEEEE.AD.",
+    ".AC.EGGGGGEEE.EGGGEE.AD.",
+    ".AC.EEEEEEEEE.EEEEEE.AD.",
+    ".AC..................AD.",
+    ".AC.EEEEEEEEEEEEE....AD.",
+    ".AC.EFGGGGGGGGGGE....AD.",
+    ".AC.EEEEEEEEEEEEE....AD.",
+    ".AC..................AD.",
+    ".ABAAAAAAAAAAAAAAAAAACD.",
+    ".BCCCCCCDDDDDDDDDDDDDDD.",
+    "........................",
+    "........................",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

@@ -1,0 +1,67 @@
+{
+  "id": "icon.hud.rock.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu icon 16x16, rock: a belt rock (M5-UI-02 menu system; candidate, drawn as a material mask and lit upper-left by the generator).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "belt-rock",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "belt-rock",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "belt-rock",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "space-navy",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "belt-rock",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    "................",
+    "......AAAB......",
+    "....AABBBBAB....",
+    "...ABCBBBBBBB...",
+    "..ABCDABBBBBBC..",
+    "..ABBABBBBCBCE..",
+    ".ABBBBBBBCDACCC.",
+    ".ABBCCBBBBACCCE.",
+    ".BBCDDABBCCCCCE.",
+    "..ABAABBCCECCE..",
+    "..BBBBBCCEDACE..",
+    "...BCBCCCCAEE...",
+    ".....CEEEEE.....",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

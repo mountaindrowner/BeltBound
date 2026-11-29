@@ -1,0 +1,115 @@
+{
+  "id": "icon.hud.expedition.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu icon 24x24, expedition: a red pennant over a comet tail (M5-UI-02 menu system; candidate, drawn as a material mask and lit upper-left by the generator).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "hazard-red",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "hazard-red",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "hazard-red",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "hazard-red",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "ice-rock",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "ice-rock",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "I": {
+      "ramp": "ice-rock",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "J": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "K": {
+      "ramp": "vela-alloy",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "L": {
+      "ramp": "ice-rock",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "M": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................",
+    "........................",
+    ".......A................",
+    ".......ABBC.............",
+    ".......ABCCBC...........",
+    ".......ABCCCCBC.........",
+    ".......ABCCCCCDDD.......",
+    ".......ABCCCCEE.........",
+    ".......ABCCDE...........",
+    ".......ACDD.............",
+    ".......A................",
+    ".......A........FFG.....",
+    ".......H......FFGGGFI...",
+    ".......H....FFGGIIGIII..",
+    "......JHH..GGGGIKKFIIL..",
+    ".....JHHHH..GIGGFFIIL...",
+    "....HMMMMMH...GILLLL....",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

@@ -1,0 +1,75 @@
+{
+  "id": "icon.hud.fleet.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu icon 24x24, fleet: three ships in formation (M5-UI-02 menu system; candidate, drawn as a material mask and lit upper-left by the generator).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "thrum-glow",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................",
+    "...........A............",
+    "..........BAA...........",
+    "..........BAC...........",
+    ".........BAAAA..........",
+    ".........BAAAC..........",
+    "........BACACAA.........",
+    "........BC.A.AC.........",
+    "........A..D..A.........",
+    "........................",
+    "....A.............C.....",
+    "...BAA...........BCC....",
+    "...BAC...........BCE....",
+    "..BAAAA.........BCCCC...",
+    "..BAAAC.........BCCCE...",
+    ".BACACAA.......BCECECC..",
+    ".BC.A.AC.......BE.C.CE..",
+    ".A..D..A.......C..D..C..",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

@@ -1,0 +1,80 @@
+{
+  "id": "icon.hud.drone.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu icon 24x24, drone: a colony drone with two rotors (M5-UI-02 menu system; candidate, drawn as a material mask and lit upper-left by the generator).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "coolant-teal",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "space-navy",
+      "tone": 0,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................",
+    "........................",
+    "..AABAA........AABAA....",
+    "....A............A......",
+    "....A............A......",
+    "....A............A......",
+    "....AAAAA....BBAAC......",
+    "........BBBBBAC.........",
+    ".......BAAAAAAAA........",
+    "......BACCCCCCCCC.......",
+    "......BCDDDDDDDBE.......",
+    "......BCDDFFFDDBE.......",
+    "......BCDDDDDDDBE.......",
+    "......AABBBBBBBCE.......",
+    ".......BCCEEEEEE........",
+    ".......A.......C........",
+    "......AC.......CC.......",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

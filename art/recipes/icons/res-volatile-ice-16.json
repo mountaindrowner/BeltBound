@@ -1,0 +1,62 @@
+{
+  "id": "icon.res.volatile-ice.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Goods icon 16x16, volatile-ice: volatile ice, a blue-white crystal (M5-UI-02 cargo and market grids; candidate, generated from a shared shape and a palette ramp).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "meridian-seam",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "meridian-seam",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "meridian-seam",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "vela-alloy",
+      "tone": 4,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    ".......A........",
+    "......BCA.......",
+    "......ADA...A...",
+    ".....BCDBA.BCC..",
+    ".....BCDBC.ADC..",
+    "..A..BABAC.BBC..",
+    ".BCA.BAAAC.BCC..",
+    ".ADA.BAAAC.BCC..",
+    ".BBC.BAACCBCCC..",
+    ".AAABAACCCCCCC..",
+    "..AAAACCCCCCC...",
+    "...ACCCCCCCC....",
+    "................",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

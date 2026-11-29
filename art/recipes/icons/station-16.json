@@ -1,0 +1,72 @@
+{
+  "id": "icon.hud.station.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu icon 16x16, station: a teal ring station with a spoke (M5-UI-02 menu system; candidate, drawn as a material mask and lit upper-left by the generator).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "coolant-teal",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "coolant-teal",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    ".....AAAAAA.....",
+    "...AA......AA...",
+    "..A....B.....A..",
+    "..A...CBB....A..",
+    ".A...CBBBB....D.",
+    ".A..CBBBBBB...D.",
+    ".ABBBBBBBBEEEE..",
+    ".A..BBBBBEF...D.",
+    ".A...BBBEF....D.",
+    "..A...BEF....D..",
+    "..A....E.....D..",
+    "...AA......DD...",
+    ".....DDDDDD.....",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

@@ -1,0 +1,62 @@
+{
+  "id": "icon.res.copper-ore.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Goods icon 16x16, copper-ore: copper ore, an orange chunk (M5-UI-02 cargo and market grids; candidate, generated from a shared shape and a palette ramp).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "pelagi-coral",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "pelagi-coral",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "pelagi-coral",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "pelagi-coral",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    "................",
+    "......AAAB......",
+    "....AABBBBAB....",
+    "...ABCBBBBBBB...",
+    "...ACAABBBBBC...",
+    "..ACAAABBBCBCC..",
+    "..ABAABBBCAACD..",
+    "..ABBBBBCAAACD..",
+    "..BBBBBCBAACCD..",
+    "...ABBCAACCCD...",
+    "...BBBBACCCCD...",
+    "....BCCCCCDD....",
+    "......CDDD......",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

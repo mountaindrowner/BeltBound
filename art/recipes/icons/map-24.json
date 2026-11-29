@@ -1,0 +1,75 @@
+{
+  "id": "icon.hud.map.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu icon 24x24, map: a folded teal chart with a red route (M5-UI-02 menu system; candidate, drawn as a material mask and lit upper-left by the generator).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "coolant-teal",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "coolant-teal",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "coolant-teal",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "hazard-red",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "coolant-teal",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................",
+    "........................",
+    "........................",
+    "..AB.....AAAB.....AB....",
+    "..ABAAAAABBBBAAAAABBB...",
+    "..ABBCBBBBBBBBBBBCBBBAC.",
+    "..ABCDBBBBBBBBBBCDABBCE.",
+    "..ABBBDBBBBBBBBCCDABCCE.",
+    "..ABBBBDBCBBBCCDAABCCE..",
+    "..ABBBBBDDBCCDDABBCECE..",
+    "..ABBBBBABDDDAABBEEDAE..",
+    "..ABBBBBBBAAABBBEDDACE..",
+    "..ABBBBBBBBBBBBCEDACCE..",
+    "..ABBBBBBBBBBBCEDACCCE..",
+    "..ABBBBBBBBBBCEDDACCCE..",
+    "..ABBBBBBBBBCEDDACCCCE..",
+    "..ABBBBBBBBCCCAACCCCE...",
+    "..ABCCCCCBCCCEEEEECCE...",
+    "..BC.....CEEE.....CE....",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

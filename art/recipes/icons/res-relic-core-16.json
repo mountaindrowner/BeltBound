@@ -1,0 +1,87 @@
+{
+  "id": "icon.res.relic-core.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Goods icon 16x16, relic-core: a relic core, a teal orb (M5-UI-02 cargo and market grids; candidate, generated from a shared shape and a palette ramp).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "eidu-ribbon",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "eidu-ribbon",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "eidu-ribbon",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "vela-alloy",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "eidu-ribbon",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "I": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    ".....ABBBBB.....",
+    "....BC....BB....",
+    "...B..DEDE..B...",
+    "..B..DFGDEE..C..",
+    "..B.DFGDEEEF.C..",
+    "..B.DEDEEEFH.C..",
+    "..B.EEEEEFFH.C..",
+    "..B..EEEFFH..C..",
+    "...B..EHHH..C...",
+    "....BB....AC....",
+    ".....BCCCCI.....",
+    "................",
+    "................",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

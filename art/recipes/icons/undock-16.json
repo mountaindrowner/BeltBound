@@ -1,0 +1,82 @@
+{
+  "id": "icon.hud.undock.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu icon 16x16, undock: a teal arrow leaving a steel door (M5-UI-02 menu system; candidate, drawn as a material mask and lit upper-left by the generator).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "coolant-teal",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "coolant-teal",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "coolant-teal",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "coolant-teal",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    "..ABBBB.........",
+    "..B...B.........",
+    "..B...B...C.....",
+    "..B...B...DC....",
+    "..B...DDDDCCC...",
+    "..B...DCCCCCEE..",
+    "..B...CEEECEF...",
+    "..B...G...DF....",
+    "..B...G...E.....",
+    "..G...G.........",
+    "..GGGGH.........",
+    "................",
+    "................",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

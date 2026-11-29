@@ -1,0 +1,90 @@
+{
+  "id": "icon.hud.crew.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu icon 24x24, crew: two people, head and shoulders (crew comes later) (M5-UI-02 menu system; candidate, drawn as a material mask and lit upper-left by the generator).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "industrial-ochre",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "industrial-ochre",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................",
+    "......AAAB..............",
+    ".....ABBBBB.............",
+    "....ABBBBBBB...CCCD.....",
+    "....ABBBBBBE..CDDDDD....",
+    "....BBBBBBBE.CDDDDDDD...",
+    ".....BBBBBE..CDDDDDDF...",
+    "......BEEE...DDDDDDDF...",
+    "..............DDDDDF....",
+    "...............DFFF.....",
+    "...AAAAAAAAAE...........",
+    "..ABBBBBBEEEEE.CCCCCF...",
+    ".ABBBBBBEEEEEEECDDFFFCF.",
+    ".ABBBBBEEEEEEEGCDFFFFFH.",
+    ".ABBBBEEEEEEEEGCFFFFFFH.",
+    ".ABBBEEEEEEEEEGCFFFFFFH.",
+    ".BEEGGGGGGGGGGGFHHHHHHH.",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

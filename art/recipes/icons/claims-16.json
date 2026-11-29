@@ -1,0 +1,97 @@
+{
+  "id": "icon.hud.claims.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu icon 16x16, claims: a claimed rock with a little ochre flag (M5-UI-02 menu system; candidate, drawn as a material mask and lit upper-left by the generator).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "industrial-ochre",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "industrial-ochre",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "belt-rock",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "belt-rock",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "I": {
+      "ramp": "belt-rock",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "J": {
+      "ramp": "space-navy",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "K": {
+      "ramp": "belt-rock",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    "......A.........",
+    "......BBBA......",
+    "......BAACD.....",
+    "......ADC.......",
+    "......E.........",
+    "......E.........",
+    "...FFGHFFG......",
+    "..FGGGFGGGFG....",
+    ".FGGGIGGGGGII...",
+    ".FGGIJFGGGKIII..",
+    ".GGGGFGGGKJFIK..",
+    "..GGGGGGIIFIIK..",
+    "...GIIIKKKKKK...",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

@@ -1,0 +1,95 @@
+{
+  "id": "icon.hud.market.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu icon 24x24, market: an ochre coin over a teal crate (M5-UI-02 menu system; candidate, drawn as a material mask and lit upper-left by the generator).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "industrial-ochre",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "industrial-ochre",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "coolant-teal",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "coolant-teal",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "coolant-teal",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "space-navy",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "I": {
+      "ramp": "coolant-teal",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................",
+    ".............AAAAAB.....",
+    "............ABBBBBBB....",
+    "...........ABCCBBBBBC...",
+    "...........ACAAABBBCCC..",
+    "...........ACAABBBCCCD..",
+    "...........BBABBBCCCD...",
+    "............BBBBCCCD....",
+    ".............BCDDDD.....",
+    "........................",
+    "..EFFFFFFFFFFFFFFGG.....",
+    "..FHHHHHHHHHHHHHHHG.....",
+    "..EEFEEEEEEEEEEEGEI.....",
+    "..EGHEFFFFFFFFGIHEI.....",
+    "..EFFFFFFFFFFGGGGGI.....",
+    "..EGHEFFFFFFGGGIHEI.....",
+    "..EFFFFFFFFGGGGGGGI.....",
+    "..EGHEFFFFGGGGGIHEI.....",
+    "..FGFGGGGIIIIIIIGII.....",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

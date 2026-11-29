@@ -1,0 +1,80 @@
+{
+  "id": "icon.hud.hangar.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu icon 24x24, hangar: a hangar bay with its door open on a ship (M5-UI-02 menu system; candidate, drawn as a material mask and lit upper-left by the generator).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "space-navy",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "coolant-teal",
+      "tone": 4,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................",
+    "........................",
+    "...AAAAAAAAAAAAAAAAAB...",
+    "..ABBBBBBBBBBBBBBBBBBB..",
+    "..ABCCCCCCCCCCCCCCCCBC..",
+    "..ACDDDDDDDDDDDDDDDDAE..",
+    "..ACDDDDDDDDDDDDDDDDAE..",
+    "..ACDDDDDDDFFDDDDDDDAE..",
+    "..ACDDDDDDFFFFDDDDDDAE..",
+    "..ACDDDDDDFFFFDDDDDDAE..",
+    "..ACDDDDDFFFFFFDDDDDAE..",
+    "..ACDDDDFFFFFFFFDDDDAE..",
+    "..ACDDDDFFDFFDFFDDDDAE..",
+    "..ACDDDDFDDDDDDFDDDDAE..",
+    "..ACDDDDDDDDDDDDDDDDAE..",
+    "..ACDDDDDDDDDDDDDDDDAE..",
+    "..ABAAAAAAAAAAAAAAAACE..",
+    "..BCCCCCCEEEEEEEEEEEEE..",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

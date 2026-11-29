@@ -1,0 +1,82 @@
+{
+  "id": "icon.res.boarding-charge.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Goods icon 16x16, boarding-charge: a boarding charge, a red cell (M5-UI-02 cargo and market grids; candidate, generated from a shared shape and a palette ramp).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "hazard-red",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "hazard-red",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "hazard-red",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "hazard-red",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    "......AAB.......",
+    "....ABCCCBB.....",
+    "....BDEDDEB.....",
+    "....BEEDEFB.....",
+    "....BDDEEFC.....",
+    "....BDEEEGC.....",
+    "....BDEEFGC.....",
+    "....BDEFFGC.....",
+    "....BDFFFGC.....",
+    "....BFGGGGC.....",
+    "....CCCCCCH.....",
+    "................",
+    "................",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

@@ -1,0 +1,67 @@
+{
+  "id": "icon.hud.settings.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu icon 16x16, settings: a steel cog (M5-UI-02 menu system; candidate, drawn as a material mask and lit upper-left by the generator).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "space-navy",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    "......AAAB......",
+    "...B..ABBC..B...",
+    "..ABAABBBBAAC...",
+    "..BBBBBCCBBBC...",
+    "...ABBCDDBBBC...",
+    ".AABBCD..DBBBAC.",
+    ".ABBCD....DACCE.",
+    ".ABBCD....DACCE.",
+    ".BCBBBD..DACCEE.",
+    "...ABBBDAACCE...",
+    "..ABBBBACCCCE...",
+    "..BBCCBCCCEEE...",
+    "...B..ACCE..C...",
+    "......CEEE......",
+    "................"
+  ],
+  "anchors": []
+}

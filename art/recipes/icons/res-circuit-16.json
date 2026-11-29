@@ -1,0 +1,82 @@
+{
+  "id": "icon.res.circuit.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Goods icon 16x16, circuit: a circuit, a green chip (M5-UI-02 cargo and market grids; candidate, generated from a shared shape and a palette ramp).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "organic-green",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "organic-green",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "organic-green",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "organic-green",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    "................",
+    "....A.A.A.A.....",
+    "...BBBBBBBBBC...",
+    "..ABCDDDDDDCEF..",
+    "...BDGAAGGABE...",
+    "..ABDAGGGAHBEF..",
+    "...BDAGGAFHBE...",
+    "..ABDAAFHHHBEF..",
+    "...CDCCDDDDEE...",
+    "....A.F.F.F.....",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

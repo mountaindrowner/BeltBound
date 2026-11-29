@@ -1,0 +1,87 @@
+{
+  "id": "icon.res.comet-specimen.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Goods icon 16x16, comet-specimen: a comet specimen in a vial (M5-UI-02 cargo and market grids; candidate, generated from a shared shape and a palette ramp).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "ice-rock",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "ice-rock",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "ice-rock",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "vela-alloy",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "I": {
+      "ramp": "ice-rock",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    ".......AB.......",
+    "......BCDC......",
+    ".......EF.......",
+    ".......EG.......",
+    "......EFFF......",
+    ".....EGFFFF.....",
+    "....EGHEFFGG....",
+    "....FHEFFGGI....",
+    "....EEFFGGGI....",
+    "....FFFGGGGI....",
+    ".....FIIIII.....",
+    "................",
+    "................",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

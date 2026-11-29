@@ -1,0 +1,62 @@
+{
+  "id": "icon.hud.wreck.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu icon 16x16, wreck: a broken hull, two halves apart (M5-UI-02 menu system; candidate, drawn as a material mask and lit upper-left by the generator).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "ragline-rust",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "ragline-rust",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "ragline-rust",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "ragline-rust",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    "................",
+    ".......AB.......",
+    "......ABBB......",
+    ".....ABBBC......",
+    ".....ABBBC......",
+    "....ABBBCC......",
+    "...BCCCC........",
+    "................",
+    ".......BAAAC....",
+    "........BCCCAC..",
+    ".........ACCDD..",
+    ".........ACD.CC.",
+    ".........CD...C.",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

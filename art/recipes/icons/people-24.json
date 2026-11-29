@@ -1,0 +1,95 @@
+{
+  "id": "icon.hud.people.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu icon 24x24, people: a person and a Klykk side by side (M5-UI-02 menu system; candidate, drawn as a material mask and lit upper-left by the generator).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "industrial-ochre",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "klykk-brass",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "klykk-brass",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "klykk-brass",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "space-navy",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "industrial-ochre",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "I": {
+      "ramp": "klykk-brass",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................",
+    "........................",
+    "....AAAB........CD...D..",
+    "...ABBBBB......CDDCCCE..",
+    "...ABBBBF.....CDEDDEDE..",
+    "...BBBBBF.....DEGCEGCE..",
+    "....BFFF.......DCEECE...",
+    "................D..D....",
+    "................D..D....",
+    "..AAAAAAAF....CCDCCDCE..",
+    ".ABBBBBFFFF..CDDDDDEEEE.",
+    ".ABBBBFFFFH..CDDDDEEEEI.",
+    ".ABBBFFFFFH..CDDDEEEEEI.",
+    ".ABBFFFFFFH..CDDEEEEEEI.",
+    ".BFHHHHHHHH..DEIIIIIIII.",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

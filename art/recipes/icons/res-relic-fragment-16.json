@@ -1,0 +1,72 @@
+{
+  "id": "icon.res.relic-fragment.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Goods icon 16x16, relic-fragment: a relic fragment, a pale shard (M5-UI-02 cargo and market grids; candidate, generated from a shared shape and a palette ramp).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "eidu-ribbon",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "eidu-ribbon",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "eidu-ribbon",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "vela-alloy",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "space-navy",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "eidu-ribbon",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    "........A.......",
+    ".......BCA......",
+    "......BCDBA.....",
+    ".....BCDBCAA....",
+    "....BAABCEBCC...",
+    "...BAAACEBCCF...",
+    "...AAACEBCCF....",
+    "....AAABCCF.....",
+    ".....AACCF......",
+    "......CCF.......",
+    ".......C........",
+    "................",
+    "................",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

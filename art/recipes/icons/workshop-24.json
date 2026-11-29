@@ -1,0 +1,95 @@
+{
+  "id": "icon.hud.workshop.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu icon 24x24, workshop: a steel spanner over a module socket (M5-UI-02 menu system; candidate, drawn as a material mask and lit upper-left by the generator).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "steel",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "industrial-ochre",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "F": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "industrial-ochre",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "H": {
+      "ramp": "industrial-ochre",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "I": {
+      "ramp": "space-navy",
+      "tone": 0,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................",
+    "................AAA.....",
+    "...............A...A....",
+    "...............A..BC....",
+    "...............A.BCD....",
+    "..............BABC......",
+    ".............BAAC.......",
+    "............BAAC........",
+    "...........BAAC.........",
+    "..........BAAC..........",
+    ".........BAAC...........",
+    "........BAAC............",
+    ".......BAAC.............",
+    "......ACCC..............",
+    "..EEEEEEEEEF............",
+    "..EFGGGGGGFH............",
+    "..EGIIIIIIEH............",
+    "..EGIIIIIIEH............",
+    "..EGIIIIIIEH............",
+    "..EFEEEEEEGH............",
+    "..FGGGHHHHHH............",
+    "........................",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}

@@ -1,0 +1,67 @@
+{
+  "id": "icon.hud.faction.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Menu icon 16x16, faction: a violet banner with a gold star (M5-UI-02 menu system; candidate, drawn as a material mask and lit upper-left by the generator).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "quor-violet",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "quor-violet",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "quor-violet",
+      "tone": 2,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "industrial-ochre",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "quor-violet",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    "..AAAAAAAAAAAB..",
+    "..ABBBBCBBBBBC..",
+    "..ABBBCDBBBBBC..",
+    "..ABBCDDDBBBBE..",
+    "..ABCDDDDDABCE..",
+    "..ABBBDDDABCCE..",
+    "..ABBCDBDACCCE..",
+    "..ABBBABACCCCE..",
+    "..ABBBCCEECCCE..",
+    "..ABBC....CCCE..",
+    "..ABC......CCE..",
+    "..BC........CE..",
+    "................",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}

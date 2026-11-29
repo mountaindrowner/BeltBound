@@ -1,0 +1,62 @@
+{
+  "id": "icon.res.glass.16",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "Goods icon 16x16, glass: glass, pale panes (M5-UI-02 cargo and market grids; candidate, generated from a shared shape and a palette ramp).",
+  "forward": "north",
+  "size": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "ice-rock",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "ice-rock",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "ice-rock",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "ice-rock",
+      "tone": 2,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "................",
+    "................",
+    "................",
+    "....AAAAAAAAAB..",
+    "...ABBBBBBBBBC..",
+    "..ABBBBBBBBBDC..",
+    "..BDDDDDDDDCC...",
+    "................",
+    "....AAAAAAAAAD..",
+    "...ABBBBDDDDDC..",
+    "..ABBBBDDDDDDC..",
+    "..BDDDCCCCCCC...",
+    "................",
+    "................",
+    "................",
+    "................"
+  ],
+  "anchors": []
+}
