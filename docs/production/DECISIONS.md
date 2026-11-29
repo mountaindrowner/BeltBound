@@ -428,6 +428,7 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 |---|---|---|
 | PixelLab approval | Owner approved batch M5-ART-04 for chapter 6 (Nacre, Things in the Dark): portraits for the chapter 6 cast (Dr. Lian Quill and others, 2–4 expressions each), the Glassmother boss with telegraph, damaged and pacified states, Nacre fauna sprites (shardling, spore ray, armored crawler), the Nacre Gardens theme (calm, tension and combat loops), and creature and vault sound effects; hard cap **700 subscription generations** (balance 6,727.7 before the batch). Batch 3's unused 379 are not carried over. Same discipline as earlier batches | after review |
 | PixelLab batch 4 part 1 spend | 43 calls, 196 generations of the 700 cap (6,727.7 → 6,531.7); 504 remain, of which part 2 (the rest of the chapter 6 cast's portraits) plans 280 | — |
+| PixelLab batch 4 part 2 spend | 9 calls, 90 generations (6,531.7 → 6,441.7), no rerolls; the batch stands at 286 of 700, **414 remain** (not to be spent without the owner) | owner |
 | Refused take | The music service refused to loop one calm take as matching a recording in its catalogue; that take is rejected and used nowhere | if it recurs |
 
 ## 2026-11-29 — Nacre and chapter 6 mechanics (M4-17a, M4-17b)
