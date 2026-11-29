@@ -17,12 +17,12 @@
           "id": "first-credits",
           "text": "Earn your keep at Dock Nine",
           "objectives": [
-            { "id": "sell-ore", "kind": "sell", "resource": null, "units": 10, "text": "Mine ore and sell 10 units at Dock Nine" },
-            { "id": "fit-module", "kind": "flag", "key": "did.fit", "text": "Fit a module in the workshop" },
-            { "id": "answer-signal", "kind": "flag", "key": "dialogue.done.dialogue.brrk.first-contact", "text": "Answer the signal south-west of the station" },
-            { "id": "buoy-1", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 210, "y": 190, "radius": 45, "text": "Calibration: fly through buoy 1", "optional": true },
-            { "id": "buoy-2", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -30, "y": 340, "radius": 45, "text": "Calibration: fly through buoy 2", "optional": true },
-            { "id": "buoy-3", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -330, "y": 300, "radius": 45, "text": "Calibration: fly through buoy 3", "optional": true }
+            { "id": "sell-ore", "kind": "sell", "resource": null, "units": 10, "text": "Mine ore and sell 10 units at Dock Nine", "short": "Sell ore at Dock Nine" },
+            { "id": "fit-module", "kind": "flag", "key": "did.fit", "text": "Fit a module in the workshop", "short": "Fit a module" },
+            { "id": "answer-signal", "kind": "flag", "key": "dialogue.done.dialogue.brrk.first-contact", "text": "Answer the signal south-west of the station", "short": "Answer the signal" },
+            { "id": "buoy-1", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 210, "y": 190, "radius": 45, "text": "Calibration: fly through buoy 1", "short": "Fly through buoy 1", "optional": true },
+            { "id": "buoy-2", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -30, "y": 340, "radius": 45, "text": "Calibration: fly through buoy 2", "short": "Fly through buoy 2", "optional": true },
+            { "id": "buoy-3", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -330, "y": 300, "radius": 45, "text": "Calibration: fly through buoy 3", "short": "Fly through buoy 3", "optional": true }
           ],
           "effects": []
         }
@@ -53,29 +53,29 @@
         {
           "id": "meet",
           "text": "Meet Mara Venn at her tug",
-          "objectives": [{ "id": "meet-mara", "kind": "flag", "key": "mara.met", "text": "Talk to Mara Venn at the Second Opinion, south of the station" }],
+          "objectives": [{ "id": "meet-mara", "kind": "flag", "key": "mara.met", "text": "Talk to Mara Venn at the Second Opinion, south of the station", "short": "Talk to Mara Venn" }],
           "effects": []
         },
         {
           "id": "find",
           "text": "Find the survey skiff Tallow",
-          "objectives": [{ "id": "find-tallow", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -760, "y": 720, "radius": 380, "text": "Fly out to the Tallow's last position, south-west" }],
+          "objectives": [{ "id": "find-tallow", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -760, "y": 720, "radius": 380, "text": "Fly out to the Tallow's last position, south-west", "short": "Find the Tallow" }],
           "effects": [{ "type": "raid", "delaySeconds": 5 }]
         },
         {
           "id": "recover",
           "text": "Recover the transponder and the silicate",
           "objectives": [
-            { "id": "salvage-tallow", "kind": "salvage", "landmark": "landmark.tallow", "text": "Salvage the Tallow's transponder" },
-            { "id": "carry-silicate", "kind": "carry", "resource": "resource.silicate", "units": 15, "text": "Carry 15 silicate" },
-            { "id": "drive-off", "kind": "destroy", "count": 1, "text": "Deal with the raider, or outrun it", "optional": true }
+            { "id": "salvage-tallow", "kind": "salvage", "landmark": "landmark.tallow", "text": "Salvage the Tallow's transponder", "short": "Salvage the transponder" },
+            { "id": "carry-silicate", "kind": "carry", "resource": "resource.silicate", "units": 15, "text": "Carry 15 silicate", "short": "Carry silicate" },
+            { "id": "drive-off", "kind": "destroy", "count": 1, "text": "Deal with the raider, or outrun it", "short": "Deal with the raider", "optional": true }
           ],
           "effects": []
         },
         {
           "id": "deliver",
           "text": "Bring them to Mara",
-          "objectives": [{ "id": "hand-over", "kind": "flag", "key": "mara.delivered", "text": "Bring the silicate and the transponder to Mara" }],
+          "objectives": [{ "id": "hand-over", "kind": "flag", "key": "mara.delivered", "text": "Bring the silicate and the transponder to Mara", "short": "Bring it all to Mara" }],
           "effects": []
         }
       ],
@@ -102,38 +102,38 @@
           "id": "survey",
           "text": "Survey the three socket sites the crew marked",
           "objectives": [
-            { "id": "site-west", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 225, "y": -250, "radius": 40, "text": "Survey the west face of the rock" },
-            { "id": "site-east", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 435, "y": -250, "radius": 40, "text": "Survey the east face" },
-            { "id": "site-south", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 330, "y": -145, "radius": 40, "text": "Survey the south face" }
+            { "id": "site-west", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 225, "y": -250, "radius": 40, "text": "Survey the west face of the rock", "short": "Survey the west face" },
+            { "id": "site-east", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 435, "y": -250, "radius": 40, "text": "Survey the east face", "short": "Survey the east face" },
+            { "id": "site-south", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 330, "y": -145, "radius": 40, "text": "Survey the south face", "short": "Survey the south face" }
           ],
           "effects": []
         },
         {
           "id": "claim",
           "text": "Claim the rock",
-          "objectives": [{ "id": "claim-rock", "kind": "claim", "text": "Select the rock and CLAIM it with your deed" }],
+          "objectives": [{ "id": "claim-rock", "kind": "claim", "text": "Select the rock and CLAIM it with your deed", "short": "Claim the rock" }],
           "effects": []
         },
         {
           "id": "light",
           "text": "Light it up",
           "objectives": [
-            { "id": "build-solar", "kind": "build", "building": "building.power.solar-array", "count": 1, "text": "Build a solar array (MANAGE at your rock)" },
-            { "id": "build-refinery", "kind": "build", "building": "building.industry.refinery", "count": 1, "text": "Place the refinery from your claim kit" },
-            { "id": "build-depot", "kind": "build", "building": "building.storage.depot", "count": 1, "text": "Build a storage depot" }
+            { "id": "build-solar", "kind": "build", "building": "building.power.solar-array", "count": 1, "text": "Build a solar array (MANAGE at your rock)", "short": "Build a solar array" },
+            { "id": "build-refinery", "kind": "build", "building": "building.industry.refinery", "count": 1, "text": "Place the refinery from your claim kit", "short": "Place the refinery" },
+            { "id": "build-depot", "kind": "build", "building": "building.storage.depot", "count": 1, "text": "Build a storage depot", "short": "Build a storage depot" }
           ],
           "effects": []
         },
         {
           "id": "produce",
           "text": "Make the rock produce",
-          "objectives": [{ "id": "refine-plates", "kind": "produce", "resource": "resource.ferrite-plates", "units": 12, "text": "Unload ferrite ore and refine 12 ferrite plates" }],
+          "objectives": [{ "id": "refine-plates", "kind": "produce", "resource": "resource.ferrite-plates", "units": 12, "text": "Unload ferrite ore and refine 12 ferrite plates", "short": "Refine ferrite plates" }],
           "effects": [{ "type": "transmission", "dialogue": "dialogue.ivo.registered" }]
         },
         {
           "id": "report",
           "text": "Report to Ivo",
-          "objectives": [{ "id": "answer-ivo", "kind": "flag", "key": "ivo.reported", "text": "Answer Ivo's call (COMMS)" }],
+          "objectives": [{ "id": "answer-ivo", "kind": "flag", "key": "ivo.reported", "text": "Answer Ivo's call (COMMS)", "short": "Answer Ivo's call" }],
           "effects": []
         }
       ],
@@ -163,7 +163,7 @@
         {
           "id": "bay",
           "text": "Put up a drone bay",
-          "objectives": [{ "id": "build-bay", "kind": "build", "building": "building.industry.drone-bay", "count": 1, "text": "Build the drone bay at your rock: the Union sent the parts" }],
+          "objectives": [{ "id": "build-bay", "kind": "build", "building": "building.industry.drone-bay", "count": 1, "text": "Build the drone bay at your rock: the Union sent the parts", "short": "Build the drone bay" }],
           "effects": [
             { "type": "giveDrone", "drone": "drone.mining.mk1" },
             { "type": "giveDrone", "drone": "drone.cargo.mk1" }
@@ -173,15 +173,15 @@
           "id": "deploy",
           "text": "Put the drones to work",
           "objectives": [
-            { "id": "deploy-miner", "kind": "drones", "role": "miner", "count": 1, "text": "Send a mining drone to cut ore (MANAGE at your rock)" },
-            { "id": "deploy-hauler", "kind": "drones", "role": "hauler", "count": 1, "text": "Give a cargo drone a delivery run to Dock Nine" }
+            { "id": "deploy-miner", "kind": "drones", "role": "miner", "count": 1, "text": "Send a mining drone to cut ore (MANAGE at your rock)", "short": "Send a mining drone" },
+            { "id": "deploy-hauler", "kind": "drones", "role": "hauler", "count": 1, "text": "Give a cargo drone a delivery run to Dock Nine", "short": "Send a cargo drone" }
           ],
           "effects": []
         },
         {
           "id": "cycle",
           "text": "Watch one cycle",
-          "objectives": [{ "id": "first-load", "kind": "delivery", "by": "drone", "count": 1, "text": "Wait for a cargo drone to sell its first load" }],
+          "objectives": [{ "id": "first-load", "kind": "delivery", "by": "drone", "count": 1, "text": "Wait for a cargo drone to sell its first load", "short": "Wait for its first sale" }],
           "effects": []
         }
       ],
@@ -210,15 +210,15 @@
         {
           "id": "meet",
           "text": "Meet Tikk-of-Two in Cinder",
-          "objectives": [{ "id": "meet-tikk", "kind": "flag", "key": "tikk.met", "text": "Find Tikk-of-Two by the Foundry Exchange, in Cinder" }],
+          "objectives": [{ "id": "meet-tikk", "kind": "flag", "key": "tikk.met", "text": "Find Tikk-of-Two by the Foundry Exchange, in Cinder", "short": "Find Tikk-of-Two" }],
           "effects": [{ "type": "flag", "key": "ember.distress" }]
         },
         {
           "id": "distress",
           "text": "Answer the distress tick",
           "objectives": [
-            { "id": "find-miner", "kind": "reach", "sector": "sector.cinder.ember-ring", "x": -1050, "y": -720, "radius": 160, "text": "Find the stranded miner by the west vent in the Ember Ring" },
-            { "id": "settle-miner", "kind": "flag", "key": "dory.resolved", "text": "Talk to Dory Kask: rescue her, or claim her ore" }
+            { "id": "find-miner", "kind": "reach", "sector": "sector.cinder.ember-ring", "x": -1050, "y": -720, "radius": 160, "text": "Find the stranded miner by the west vent in the Ember Ring", "short": "Find the stranded miner" },
+            { "id": "settle-miner", "kind": "flag", "key": "dory.resolved", "text": "Talk to Dory Kask: rescue her, or claim her ore", "short": "Talk to Dory Kask" }
           ],
           "effects": []
         },
@@ -226,22 +226,22 @@
           "id": "run",
           "text": "Fill the crucible",
           "routes": [
-            { "id": "copper", "text": "Deliver 80 copper ore", "effects": [] },
-            { "id": "recon", "text": "Recon the vents instead", "effects": [{ "type": "flag", "key": "ember.recon-in" }] }
+            { "id": "copper", "text": "Deliver 80 copper ore", "short": "Copper", "effects": [] },
+            { "id": "recon", "text": "Recon the vents instead", "short": "Recon", "effects": [{ "type": "flag", "key": "ember.recon-in" }] }
           ],
           "objectives": [
-            { "id": "copper-1", "kind": "flag", "key": "ember.copper-1", "route": "copper", "text": "Hand Tikk-of-Two 40 copper ore (the hopper takes 40)" },
-            { "id": "copper-2", "kind": "flag", "key": "ember.copper-2", "route": "copper", "text": "Hand over 40 more copper ore" },
-            { "id": "beacon", "kind": "salvage", "landmark": "landmark.scorched-hauler", "route": "recon", "text": "Salvage the scorched hauler's beacon in the Ember Ring" },
-            { "id": "north-rim", "kind": "reach", "sector": "sector.cinder.ember-ring", "x": 650, "y": -870, "radius": 40, "route": "recon", "text": "Chart the north vent's rim (it burns: in and out)" },
-            { "id": "great-rim", "kind": "reach", "sector": "sector.cinder.ember-ring", "x": 1800, "y": 610, "radius": 40, "route": "recon", "text": "Chart the great vent's rim (hotter still)" }
+            { "id": "copper-1", "kind": "flag", "key": "ember.copper-1", "route": "copper", "text": "Hand Tikk-of-Two 40 copper ore (the hopper takes 40)", "short": "Hand Tikk 40 copper" },
+            { "id": "copper-2", "kind": "flag", "key": "ember.copper-2", "route": "copper", "text": "Hand over 40 more copper ore", "short": "Hand over 40 more copper" },
+            { "id": "beacon", "kind": "salvage", "landmark": "landmark.scorched-hauler", "route": "recon", "text": "Salvage the scorched hauler's beacon in the Ember Ring", "short": "Salvage the beacon" },
+            { "id": "north-rim", "kind": "reach", "sector": "sector.cinder.ember-ring", "x": 650, "y": -870, "radius": 40, "route": "recon", "text": "Chart the north vent's rim (it burns: in and out)", "short": "Chart the north rim" },
+            { "id": "great-rim", "kind": "reach", "sector": "sector.cinder.ember-ring", "x": 1800, "y": 610, "radius": 40, "route": "recon", "text": "Chart the great vent's rim (hotter still)", "short": "Chart the great rim" }
           ],
           "effects": []
         },
         {
           "id": "fee",
           "text": "Collect the fee",
-          "objectives": [{ "id": "collect", "kind": "flag", "key": "ember.paid", "text": "Collect your fee from Tikk-of-Two and choose a tool" }],
+          "objectives": [{ "id": "collect", "kind": "flag", "key": "ember.paid", "text": "Collect your fee from Tikk-of-Two and choose a tool", "short": "Collect your fee" }],
           "effects": []
         }
       ],
@@ -270,22 +270,22 @@
         {
           "id": "hull",
           "text": "Get a second hull",
-          "objectives": [{ "id": "second-hull", "kind": "ships", "count": 2, "text": "Own a second ship: hangar broker, a captured raider, or Mara's lease" }],
+          "objectives": [{ "id": "second-hull", "kind": "ships", "count": 2, "text": "Own a second ship: hangar broker, a captured raider, or Mara's lease", "short": "Own a second ship" }],
           "effects": []
         },
         {
           "id": "crew",
           "text": "Crew it and give it work",
           "objectives": [
-            { "id": "hire", "kind": "captains", "count": 1, "text": "Hire a captain for your parked ship (Hangar)" },
-            { "id": "assign", "kind": "fleetJob", "order": "mine", "count": 1, "text": "Send it on a mining job (fit it with a laser first)" }
+            { "id": "hire", "kind": "captains", "count": 1, "text": "Hire a captain for your parked ship (Hangar)", "short": "Hire a captain" },
+            { "id": "assign", "kind": "fleetJob", "order": "mine", "count": 1, "text": "Send it on a mining job (fit it with a laser first)", "short": "Send it mining" }
           ],
           "effects": []
         },
         {
           "id": "shipment",
           "text": "The first automated shipment",
-          "objectives": [{ "id": "first-shipment", "kind": "delivery", "by": "fleet", "count": 1, "text": "Wait for its first load to sell" }],
+          "objectives": [{ "id": "first-shipment", "kind": "delivery", "by": "fleet", "count": 1, "text": "Wait for its first load to sell", "short": "Wait for its first sale" }],
           "effects": []
         }
       ],
@@ -318,15 +318,15 @@
           "id": "passage",
           "text": "Make the Drift passage and prove that it pays",
           "routes": [
-            { "id": "papers", "text": "Register with the Compact", "effects": [] },
-            { "id": "freeport", "text": "Go the freeport way", "effects": [] }
+            { "id": "papers", "text": "Register with the Compact", "short": "Papers", "effects": [] },
+            { "id": "freeport", "text": "Go the freeport way", "short": "Freeport", "effects": [] }
           ],
           "objectives": [
-            { "id": "dock-freeport", "kind": "dock", "station": "station.drift.freeport", "text": "Dock at the Freeport, one lane jump past the Slag Fields (1 fuel cell)" },
-            { "id": "meet-sorrel", "kind": "flag", "key": "sorrel.met", "at": "contact.sorrel-vane", "text": "Talk to Sorrel Vane, the harbourmaster, outside the dock" },
-            { "id": "trade-run", "kind": "trade", "resource": null, "from": "station.drift.freeport", "to": null, "profit": 600, "text": "Sell Freeport goods in another hub for 600 Cr profit" },
-            { "id": "papers", "kind": "flag", "key": "freeport.registered", "at": "contact.sorrel-vane", "route": "papers", "text": "Register with Sorrel Vane (300 Cr): brokerage falls from 6% to 2%" },
-            { "id": "unpapered", "kind": "flag", "key": "vess.deal", "at": "contact.vess-nine", "route": "freeport", "text": "Take Vess Nine's terms: her Armada charts and two boarding charges" }
+            { "id": "dock-freeport", "kind": "dock", "station": "station.drift.freeport", "text": "Dock at the Freeport, one lane jump past the Slag Fields (1 fuel cell)", "short": "Dock at the Freeport" },
+            { "id": "meet-sorrel", "kind": "flag", "key": "sorrel.met", "at": "contact.sorrel-vane", "text": "Talk to Sorrel Vane, the harbourmaster, outside the dock", "short": "Talk to Sorrel Vane" },
+            { "id": "trade-run", "kind": "trade", "resource": null, "from": "station.drift.freeport", "to": null, "profit": 600, "text": "Sell Freeport goods in another hub for 600 Cr profit", "short": "Trade for profit" },
+            { "id": "papers", "kind": "flag", "key": "freeport.registered", "at": "contact.sorrel-vane", "route": "papers", "text": "Register with Sorrel Vane (300 Cr): brokerage falls from 6% to 2%", "short": "Register (300 Cr)" },
+            { "id": "unpapered", "kind": "flag", "key": "vess.deal", "at": "contact.vess-nine", "route": "freeport", "text": "Take Vess Nine's terms: her Armada charts and two boarding charges", "short": "Take Vess Nine's terms" }
           ],
           "effects": [
             { "type": "flag", "key": "passage.debrief" },
@@ -336,7 +336,7 @@
         {
           "id": "bounty",
           "text": "Collect the passage bounty",
-          "objectives": [{ "id": "collect", "kind": "flag", "key": "passage.paid", "at": "contact.sorrel-vane", "text": "Collect the passage bounty from Sorrel Vane at the Freeport" }],
+          "objectives": [{ "id": "collect", "kind": "flag", "key": "passage.paid", "at": "contact.sorrel-vane", "text": "Collect the passage bounty from Sorrel Vane at the Freeport", "short": "Collect the bounty" }],
           "effects": []
         }
       ],
@@ -365,7 +365,7 @@
         {
           "id": "loaner",
           "text": "Meet Mara at the Freeport",
-          "objectives": [{ "id": "meet-mara", "kind": "flag", "key": "mara.loaner", "at": "contact.mara-drift", "text": "Find Mara Venn at the Freeport, west of the dock" }],
+          "objectives": [{ "id": "meet-mara", "kind": "flag", "key": "mara.loaner", "at": "contact.mara-drift", "text": "Find Mara Venn at the Freeport, west of the dock", "short": "Find Mara Venn" }],
           "effects": [
             { "type": "giveModule", "module": "module.weapon.ion-cannon-mk1" },
             { "type": "flag", "key": "seen.landmark.dazzle" },
@@ -376,14 +376,14 @@
           "id": "jackal",
           "text": "Take the Jackal",
           "routes": [
-            { "id": "board", "text": "Board the Jackal", "effects": [{ "type": "flag", "key": "jackal.boarded" }] },
-            { "id": "terms", "text": "Take its surrender", "effects": [{ "type": "flag", "key": "jackal.terms" }] },
-            { "id": "tow", "text": "Tow the Dazzle instead", "effects": [{ "type": "flag", "key": "jackal.towed" }] }
+            { "id": "board", "text": "Board the Jackal", "short": "Board", "effects": [{ "type": "flag", "key": "jackal.boarded" }] },
+            { "id": "terms", "text": "Take its surrender", "short": "Terms", "effects": [{ "type": "flag", "key": "jackal.terms" }] },
+            { "id": "tow", "text": "Tow the Dazzle instead", "short": "Tow", "effects": [{ "type": "flag", "key": "jackal.towed" }] }
           ],
           "objectives": [
-            { "id": "board", "kind": "acquire", "hull": "hull.ragline.jackal", "via": "capture", "count": 1, "route": "board", "text": "Disable the Jackal in the Glass Shoal and board it (boarding pod)" },
-            { "id": "terms", "kind": "acquire", "hull": "hull.ragline.jackal", "via": "surrender", "count": 1, "route": "terms", "text": "Beat the Jackal and pay its crew's terms (1,500 Cr)" },
-            { "id": "tow", "kind": "flag", "key": "recovered.landmark.dazzle", "route": "tow", "text": "Tow the vacant Jackal Dazzle from the Glass Shoal (250 Cr tug)" }
+            { "id": "board", "kind": "acquire", "hull": "hull.ragline.jackal", "via": "capture", "count": 1, "route": "board", "text": "Disable the Jackal in the Glass Shoal and board it (boarding pod)", "short": "Board the Jackal" },
+            { "id": "terms", "kind": "acquire", "hull": "hull.ragline.jackal", "via": "surrender", "count": 1, "route": "terms", "text": "Beat the Jackal and pay its crew's terms (1,500 Cr)", "short": "Take its surrender" },
+            { "id": "tow", "kind": "flag", "key": "recovered.landmark.dazzle", "route": "tow", "text": "Tow the vacant Jackal Dazzle from the Glass Shoal (250 Cr tug)", "short": "Tow the Jackal Dazzle" }
           ],
           "effects": [{ "type": "standDown", "encounter": "encounter.marked-jackal" }]
         }
@@ -418,9 +418,9 @@
           "id": "seals",
           "text": "Recover the officers' seals (Meridian fragments)",
           "objectives": [
-            { "id": "seal-picket", "kind": "salvage", "landmark": "landmark.long-division", "text": "Salvage the picket Long Division for its officer's seal" },
-            { "id": "seal-carrier", "kind": "salvage", "landmark": "landmark.quiet-arithmetic", "text": "Salvage the carrier Quiet Arithmetic for its officer's seal" },
-            { "id": "seal-ark", "kind": "salvage", "landmark": "landmark.bountiful-remainder", "text": "Salvage the factory ark Bountiful Remainder (needs 40 cargo space)" }
+            { "id": "seal-picket", "kind": "salvage", "landmark": "landmark.long-division", "text": "Salvage the picket Long Division for its officer's seal", "short": "Salvage Long Division" },
+            { "id": "seal-carrier", "kind": "salvage", "landmark": "landmark.quiet-arithmetic", "text": "Salvage the carrier Quiet Arithmetic for its officer's seal", "short": "Salvage Quiet Arithmetic" },
+            { "id": "seal-ark", "kind": "salvage", "landmark": "landmark.bountiful-remainder", "text": "Salvage the factory ark Bountiful Remainder (needs 40 cargo space)", "short": "Salvage the factory ark" }
           ],
           "effects": [
             { "type": "flag", "key": "credentials.seals" },
@@ -431,25 +431,25 @@
           "id": "share",
           "text": "Settle Kade's share",
           "routes": [
-            { "id": "fight", "text": "Fight Kade's Breaker", "effects": [{ "type": "flag", "key": "kade.beaten" }, { "type": "transmission", "dialogue": "dialogue.kade.after-breaker" }, { "type": "transmission", "dialogue": "dialogue.pip.handshake" }] },
-            { "id": "negotiate", "text": "Pay Kade's share", "effects": [{ "type": "transmission", "dialogue": "dialogue.pip.handshake" }] },
-            { "id": "bypass", "text": "Slip past on the scan route", "effects": [{ "type": "standDown", "encounter": "encounter.kade-breaker" }, { "type": "flag", "key": "kade.bypassed" }, { "type": "transmission", "dialogue": "dialogue.kade.bypassed" }] }
+            { "id": "fight", "text": "Fight Kade's Breaker", "short": "Fight", "effects": [{ "type": "flag", "key": "kade.beaten" }, { "type": "transmission", "dialogue": "dialogue.kade.after-breaker" }, { "type": "transmission", "dialogue": "dialogue.pip.handshake" }] },
+            { "id": "negotiate", "text": "Pay Kade's share", "short": "Pay", "effects": [{ "type": "transmission", "dialogue": "dialogue.pip.handshake" }] },
+            { "id": "bypass", "text": "Slip past on the scan route", "short": "Slip past", "effects": [{ "type": "standDown", "encounter": "encounter.kade-breaker" }, { "type": "flag", "key": "kade.bypassed" }, { "type": "transmission", "dialogue": "dialogue.kade.bypassed" }] }
           ],
           "objectives": [
-            { "id": "refuse", "kind": "flag", "key": "kade.fight", "at": "contact.captain-kade", "route": "fight", "text": "Refuse Kade his share, to his face, in the graveyard core" },
-            { "id": "breaker", "kind": "encounter", "encounter": "encounter.kade-breaker", "outcome": "won", "route": "fight", "text": "Beat Kade's Breaker in the graveyard core" },
-            { "id": "share", "kind": "flag", "key": "kade.paid", "at": "contact.captain-kade", "route": "negotiate", "text": "Pay Kade his share: 40 carbon or credits (talk to him in the core)" },
-            { "id": "shadow-carrier", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 2500, "y": 1000, "radius": 140, "route": "bypass", "text": "Dark lane: the shadow of the carrier Quiet Arithmetic" },
-            { "id": "shadow-tollkeeper", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 2850, "y": -300, "radius": 140, "route": "bypass", "text": "Dark lane: past the Last Tollkeeper, along the east edge" },
-            { "id": "shadow-last", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 2450, "y": -1200, "radius": 140, "route": "bypass", "text": "Dark lane: the last shadow, in scanner reach of the Ninth Hour" },
-            { "id": "scan-dark", "kind": "flag", "key": "scanned.landmark.ninth-hour", "route": "bypass", "text": "Deep scan the Ninth Hour from the dark (within 1,500)" }
+            { "id": "refuse", "kind": "flag", "key": "kade.fight", "at": "contact.captain-kade", "route": "fight", "text": "Refuse Kade his share, to his face, in the graveyard core", "short": "Refuse Kade's share" },
+            { "id": "breaker", "kind": "encounter", "encounter": "encounter.kade-breaker", "outcome": "won", "route": "fight", "text": "Beat Kade's Breaker in the graveyard core", "short": "Beat Kade's Breaker" },
+            { "id": "share", "kind": "flag", "key": "kade.paid", "at": "contact.captain-kade", "route": "negotiate", "text": "Pay Kade his share: 40 carbon or credits (talk to him in the core)", "short": "Pay Kade his share" },
+            { "id": "shadow-carrier", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 2500, "y": 1000, "radius": 140, "route": "bypass", "text": "Dark lane: the shadow of the carrier Quiet Arithmetic", "short": "Shadow of the carrier" },
+            { "id": "shadow-tollkeeper", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 2850, "y": -300, "radius": 140, "route": "bypass", "text": "Dark lane: past the Last Tollkeeper, along the east edge", "short": "Past the Tollkeeper" },
+            { "id": "shadow-last", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 2450, "y": -1200, "radius": 140, "route": "bypass", "text": "Dark lane: the last shadow, in scanner reach of the Ninth Hour", "short": "The last shadow" },
+            { "id": "scan-dark", "kind": "flag", "key": "scanned.landmark.ninth-hour", "route": "bypass", "text": "Deep scan the Ninth Hour from the dark (within 1,500)", "short": "Scan the Ninth Hour" }
           ],
           "effects": []
         },
         {
           "id": "handshake",
           "text": "Wake the Ninth Hour",
-          "objectives": [{ "id": "handshake", "kind": "flag", "key": "scanned.landmark.ninth-hour", "text": "Deep scan the Ninth Hour with the seals aboard (within 1,500)" }],
+          "objectives": [{ "id": "handshake", "kind": "flag", "key": "scanned.landmark.ninth-hour", "text": "Deep scan the Ninth Hour with the seals aboard (within 1,500)", "short": "Scan the Ninth Hour" }],
           "effects": [
             { "type": "flag", "key": "credentials.debrief" },
             { "type": "transmission", "dialogue": "dialogue.sorrel.handshake" }
@@ -458,7 +458,7 @@
         {
           "id": "file",
           "text": "File the credentials",
-          "objectives": [{ "id": "file", "kind": "flag", "key": "kepler.filed", "at": "contact.sorrel-vane", "text": "File the credentials with Sorrel Vane and choose from Vess's yard" }],
+          "objectives": [{ "id": "file", "kind": "flag", "key": "kepler.filed", "at": "contact.sorrel-vane", "text": "File the credentials with Sorrel Vane and choose from Vess's yard", "short": "File the credentials" }],
           "effects": []
         }
       ],
@@ -496,8 +496,8 @@
           "id": "claims",
           "text": "Hear both claims to Ore Crown",
           "objectives": [
-            { "id": "meet-banda", "kind": "flag", "key": "crown.union-heard", "at": "contact.oriel-banda", "text": "Hear the Union's claim from Oriel Banda at Crown Watch, in Ore Crown" },
-            { "id": "meet-rook", "kind": "flag", "key": "crown.helix-heard", "at": "contact.sable-rook", "text": "Hear Director Rook's costed version at Helix Gate (or on her call)" }
+            { "id": "meet-banda", "kind": "flag", "key": "crown.union-heard", "at": "contact.oriel-banda", "text": "Hear the Union's claim from Oriel Banda at Crown Watch, in Ore Crown", "short": "Hear Oriel Banda" },
+            { "id": "meet-rook", "kind": "flag", "key": "crown.helix-heard", "at": "contact.sable-rook", "text": "Hear Director Rook's costed version at Helix Gate (or on her call)", "short": "Hear Director Rook" }
           ],
           "effects": [{ "type": "flag", "key": "crown.routes" }]
         },
@@ -505,27 +505,27 @@
           "id": "deed",
           "text": "Win the deed to Ore Crown",
           "routes": [
-            { "id": "work", "text": "Work the rock", "effects": [{ "type": "reputation", "faction": "faction.belt-union", "amount": 10 }] },
-            { "id": "buy", "text": "Buy Helix's filing", "effects": [{ "type": "reputation", "faction": "faction.helix-consortium", "amount": 10 }, { "type": "flag", "key": "helix.permit" }, { "type": "transmission", "dialogue": "dialogue.banda.bought" }] },
-            { "id": "standing", "text": "Call in your standing", "effects": [] },
-            { "id": "arbiter", "text": "Have the Klykk arbiter walk it", "effects": [{ "type": "reputation", "faction": "faction.klykk-mutual", "amount": 5 }] }
+            { "id": "work", "text": "Work the rock", "short": "Work", "effects": [{ "type": "reputation", "faction": "faction.belt-union", "amount": 10 }] },
+            { "id": "buy", "text": "Buy Helix's filing", "short": "Buy", "effects": [{ "type": "reputation", "faction": "faction.helix-consortium", "amount": 10 }, { "type": "flag", "key": "helix.permit" }, { "type": "transmission", "dialogue": "dialogue.banda.bought" }] },
+            { "id": "standing", "text": "Call in your standing", "short": "Standing", "effects": [] },
+            { "id": "arbiter", "text": "Have the Klykk arbiter walk it", "short": "Arbiter", "effects": [{ "type": "reputation", "faction": "faction.klykk-mutual", "amount": 5 }] }
           ],
           "objectives": [
-            { "id": "work-mine", "kind": "mine", "resource": "resource.nickel-ore", "units": 40, "route": "work", "text": "Mine 40 nickel ore (the Crown Shoulder, east of the rock, is richest)" },
-            { "id": "work-deliver", "kind": "flag", "key": "deed.by-work", "at": "contact.oriel-banda", "route": "work", "text": "Deliver 40 nickel to Oriel Banda: the first work logged on the Crown" },
-            { "id": "buy-filing", "kind": "flag", "key": "deed.by-purchase", "at": "contact.sable-rook", "route": "buy", "text": "Pay Director Rook 4,500 Cr for Helix's filing, at Helix Gate" },
-            { "id": "signed-over", "kind": "flag", "key": "deed.by-standing", "at": "contact.oriel-banda", "route": "standing", "text": "Trusted (25+) with the Union or Helix: ask Banda or Rook to sign over" },
-            { "id": "walk-union", "kind": "flag", "key": "scanned.landmark.union-stake", "route": "arbiter", "text": "Deep scan the Union filing beacon, north of the rock" },
-            { "id": "walk-helix", "kind": "flag", "key": "scanned.landmark.helix-stake", "route": "arbiter", "text": "Deep scan the Helix survey marker, north-east of the rock" },
-            { "id": "walk-camp", "kind": "salvage", "landmark": "landmark.surveyors-camp", "route": "arbiter", "text": "Recover the old survey camp's work log, west of the rock" },
-            { "id": "ruling", "kind": "flag", "key": "deed.by-arbitration", "at": "contact.arbiter-zekk", "route": "arbiter", "text": "Bring the count to Zekk-of-Nine and swear to the ruling" }
+            { "id": "work-mine", "kind": "mine", "resource": "resource.nickel-ore", "units": 40, "route": "work", "text": "Mine 40 nickel ore (the Crown Shoulder, east of the rock, is richest)", "short": "Mine nickel ore" },
+            { "id": "work-deliver", "kind": "flag", "key": "deed.by-work", "at": "contact.oriel-banda", "route": "work", "text": "Deliver 40 nickel to Oriel Banda: the first work logged on the Crown", "short": "Deliver nickel to Banda" },
+            { "id": "buy-filing", "kind": "flag", "key": "deed.by-purchase", "at": "contact.sable-rook", "route": "buy", "text": "Pay Director Rook 4,500 Cr for Helix's filing, at Helix Gate", "short": "Buy Helix's filing" },
+            { "id": "signed-over", "kind": "flag", "key": "deed.by-standing", "at": "contact.oriel-banda", "route": "standing", "text": "Trusted (25+) with the Union or Helix: ask Banda or Rook to sign over", "short": "Ask for a sign-over" },
+            { "id": "walk-union", "kind": "flag", "key": "scanned.landmark.union-stake", "route": "arbiter", "text": "Deep scan the Union filing beacon, north of the rock", "short": "Scan the Union beacon" },
+            { "id": "walk-helix", "kind": "flag", "key": "scanned.landmark.helix-stake", "route": "arbiter", "text": "Deep scan the Helix survey marker, north-east of the rock", "short": "Scan the Helix marker" },
+            { "id": "walk-camp", "kind": "salvage", "landmark": "landmark.surveyors-camp", "route": "arbiter", "text": "Recover the old survey camp's work log, west of the rock", "short": "Recover the work log" },
+            { "id": "ruling", "kind": "flag", "key": "deed.by-arbitration", "at": "contact.arbiter-zekk", "route": "arbiter", "text": "Bring the count to Zekk-of-Nine and swear to the ruling", "short": "Swear to the ruling" }
           ],
           "effects": [{ "type": "flag", "key": "crown.deed-won" }]
         },
         {
           "id": "register",
           "text": "Register the deed",
-          "objectives": [{ "id": "register", "kind": "flag", "key": "deed.registered", "at": "contact.oriel-banda", "text": "Register the deed with Oriel Banda at Crown Watch" }],
+          "objectives": [{ "id": "register", "kind": "flag", "key": "deed.registered", "at": "contact.oriel-banda", "text": "Register the deed with Oriel Banda at Crown Watch", "short": "Register the deed" }],
           "effects": []
         }
       ],
@@ -557,24 +557,24 @@
         {
           "id": "contract",
           "text": "Take the supply contract",
-          "objectives": [{ "id": "contract", "kind": "flag", "key": "supply.contract", "at": "contact.ivo-crown", "text": "Meet Ivo Serrat at Ore Crown to take the Union supply contract" }],
+          "objectives": [{ "id": "contract", "kind": "flag", "key": "supply.contract", "at": "contact.ivo-crown", "text": "Meet Ivo Serrat at Ore Crown to take the Union supply contract", "short": "Meet Ivo Serrat" }],
           "effects": [{ "type": "convoy", "convoy": "convoy.kepler.crown-supply", "action": "start" }]
         },
         {
           "id": "supply",
           "text": "Supply Crown Watch: 100 alloy or ferrite plates",
           "routes": [
-            { "id": "dock", "text": "Run a trade dock route", "effects": [{ "type": "convoy", "convoy": "convoy.kepler.crown-supply", "action": "stop" }] },
-            { "id": "fleet", "text": "Run a fleet trade route", "effects": [{ "type": "convoy", "convoy": "convoy.kepler.crown-supply", "action": "stop" }] },
-            { "id": "convoy", "text": "Ride with the Union convoy", "effects": [] }
+            { "id": "dock", "text": "Run a trade dock route", "short": "Trade dock", "effects": [{ "type": "convoy", "convoy": "convoy.kepler.crown-supply", "action": "stop" }] },
+            { "id": "fleet", "text": "Run a fleet trade route", "short": "Fleet", "effects": [{ "type": "convoy", "convoy": "convoy.kepler.crown-supply", "action": "stop" }] },
+            { "id": "convoy", "text": "Ride with the Union convoy", "short": "Convoy", "effects": [] }
           ],
           "objectives": [
-            { "id": "dock-build", "kind": "build", "building": "building.logistics.trade-dock", "count": 1, "site": "site.kepler.ore-crown", "route": "dock", "text": "Build a trade dock on Ore Crown (stake the rock first)" },
-            { "id": "dock-sell", "kind": "sell", "resource": "resource.alloy-plates", "substitutes": ["resource.ferrite-plates"], "units": 100, "station": "station.kepler.crown-watch", "via": "dock", "route": "dock", "text": "Its shuttle sells 100 alloy or ferrite plates at Crown Watch" },
-            { "id": "fleet-job", "kind": "fleetJob", "order": "trade", "count": 1, "route": "fleet", "text": "Send a captained ship on a trade route from a Kepler station (Hangar)" },
-            { "id": "fleet-sell", "kind": "sell", "resource": "resource.alloy-plates", "substitutes": ["resource.ferrite-plates"], "units": 100, "station": "station.kepler.crown-watch", "via": "fleet", "route": "fleet", "text": "It sells 100 alloy or plates at Crown Watch (Helix alloy needs a permit)" },
-            { "id": "escort", "kind": "convoy", "convoy": "convoy.kepler.crown-supply", "outcome": "arrived", "minSurvivors": 2, "route": "convoy", "text": "Escort the Union convoy from Crossing Customs to the Ore Crown Gate" },
-            { "id": "haul", "kind": "sell", "resource": "resource.alloy-plates", "substitutes": ["resource.ferrite-plates"], "units": 40, "station": "station.kepler.crown-watch", "via": "hold", "route": "convoy", "text": "Sell the last 40 alloy or ferrite plates at Crown Watch yourself" }
+            { "id": "dock-build", "kind": "build", "building": "building.logistics.trade-dock", "count": 1, "site": "site.kepler.ore-crown", "route": "dock", "text": "Build a trade dock on Ore Crown (stake the rock first)", "short": "Build a trade dock" },
+            { "id": "dock-sell", "kind": "sell", "resource": "resource.alloy-plates", "substitutes": ["resource.ferrite-plates"], "units": 100, "station": "station.kepler.crown-watch", "via": "dock", "route": "dock", "text": "Its shuttle sells 100 alloy or ferrite plates at Crown Watch", "short": "Dock sells plates" },
+            { "id": "fleet-job", "kind": "fleetJob", "order": "trade", "count": 1, "route": "fleet", "text": "Send a captained ship on a trade route from a Kepler station (Hangar)", "short": "Start a fleet trade run" },
+            { "id": "fleet-sell", "kind": "sell", "resource": "resource.alloy-plates", "substitutes": ["resource.ferrite-plates"], "units": 100, "station": "station.kepler.crown-watch", "via": "fleet", "route": "fleet", "text": "It sells 100 alloy or plates at Crown Watch (Helix alloy needs a permit)", "short": "Fleet sells plates" },
+            { "id": "escort", "kind": "convoy", "convoy": "convoy.kepler.crown-supply", "outcome": "arrived", "minSurvivors": 2, "route": "convoy", "text": "Escort the Union convoy from Crossing Customs to the Ore Crown Gate", "short": "Escort the convoy" },
+            { "id": "haul", "kind": "sell", "resource": "resource.alloy-plates", "substitutes": ["resource.ferrite-plates"], "units": 40, "station": "station.kepler.crown-watch", "via": "hold", "route": "convoy", "text": "Sell the last 40 alloy or ferrite plates at Crown Watch yourself", "short": "Sell the last plates" }
           ],
           "effects": [
             { "type": "flag", "key": "supply.delivered" },
@@ -584,7 +584,7 @@
         {
           "id": "report",
           "text": "Collect the contract fee",
-          "objectives": [{ "id": "report", "kind": "flag", "key": "supply.reported", "at": "contact.oriel-banda", "text": "Report to Oriel Banda at Crown Watch" }],
+          "objectives": [{ "id": "report", "kind": "flag", "key": "supply.reported", "at": "contact.oriel-banda", "text": "Report to Oriel Banda at Crown Watch", "short": "Report to Oriel Banda" }],
           "effects": []
         }
       ],
@@ -615,19 +615,19 @@
           "id": "answer",
           "text": "Answer the Crownbreaker",
           "routes": [
-            { "id": "fight", "text": "Fight the Crownbreaker", "effects": [{ "type": "defence", "defence": "defence.kepler.crown-claim", "action": "stop" }, { "type": "evasion", "run": "run.kepler.manifest-run", "action": "stop" }, { "type": "flag", "key": "crown.by-fight" }, { "type": "flag", "key": "kade.crown-gone" }, { "type": "transmission", "dialogue": "dialogue.kade.after-crownbreaker" }] },
-            { "id": "hold", "text": "Hold the Ore Crown claim", "effects": [{ "type": "standDown", "encounter": "encounter.crownbreaker" }, { "type": "evasion", "run": "run.kepler.manifest-run", "action": "stop" }, { "type": "flag", "key": "crown.by-hold" }, { "type": "flag", "key": "kade.crown-gone" }, { "type": "transmission", "dialogue": "dialogue.kade.claim-held" }] },
-            { "id": "ceasefire", "text": "Negotiate a ceasefire", "effects": [{ "type": "standDown", "encounter": "encounter.crownbreaker" }, { "type": "defence", "defence": "defence.kepler.crown-claim", "action": "stop" }, { "type": "flag", "key": "crown.by-ceasefire" }, { "type": "flag", "key": "kade.crown-gone" }, { "type": "transmission", "dialogue": "dialogue.kade.hearing" }] }
+            { "id": "fight", "text": "Fight the Crownbreaker", "short": "Fight", "effects": [{ "type": "defence", "defence": "defence.kepler.crown-claim", "action": "stop" }, { "type": "evasion", "run": "run.kepler.manifest-run", "action": "stop" }, { "type": "flag", "key": "crown.by-fight" }, { "type": "flag", "key": "kade.crown-gone" }, { "type": "transmission", "dialogue": "dialogue.kade.after-crownbreaker" }] },
+            { "id": "hold", "text": "Hold the Ore Crown claim", "short": "Hold", "effects": [{ "type": "standDown", "encounter": "encounter.crownbreaker" }, { "type": "evasion", "run": "run.kepler.manifest-run", "action": "stop" }, { "type": "flag", "key": "crown.by-hold" }, { "type": "flag", "key": "kade.crown-gone" }, { "type": "transmission", "dialogue": "dialogue.kade.claim-held" }] },
+            { "id": "ceasefire", "text": "Negotiate a ceasefire", "short": "Ceasefire", "effects": [{ "type": "standDown", "encounter": "encounter.crownbreaker" }, { "type": "defence", "defence": "defence.kepler.crown-claim", "action": "stop" }, { "type": "flag", "key": "crown.by-ceasefire" }, { "type": "flag", "key": "kade.crown-gone" }, { "type": "transmission", "dialogue": "dialogue.kade.hearing" }] }
           ],
           "objectives": [
-            { "id": "refuse", "kind": "flag", "key": "kade.crown-fight", "at": "contact.kade-crown", "route": "fight", "text": "Refuse Kade's toll to his face, on the Crown commons" },
-            { "id": "crownbreaker", "kind": "encounter", "encounter": "encounter.crownbreaker", "outcome": "won", "route": "fight", "text": "Beat the Crownbreaker and its escorts on the Crown commons" },
-            { "id": "beacon", "kind": "flag", "key": "crown.beacon-lit", "at": "contact.oriel-banda", "route": "hold", "text": "Have Banda light your claim beacon (or dare Kade to send his crews)" },
-            { "id": "held", "kind": "defend", "defence": "defence.kepler.crown-claim", "outcome": "held", "route": "hold", "text": "Hold the Ore Crown claim beacon through three waves" },
-            { "id": "manifest-weight", "kind": "salvage", "landmark": "landmark.honest-weight", "route": "ceasefire", "text": "Recover the Honest Weight's manifest (Narrow Crossing, south-east)" },
-            { "id": "manifest-tally", "kind": "salvage", "landmark": "landmark.quiet-tally", "route": "ceasefire", "text": "Recover the Quiet Tally's manifest (Narrow Crossing, south-east)" },
-            { "id": "evidence", "kind": "flag", "key": "carry.manifests", "at": "contact.inspector-varga", "route": "ceasefire", "text": "Have the manifests entered as evidence: Inspector Varga (or Zekk-of-Nine)" },
-            { "id": "run", "kind": "evade", "run": "run.kepler.manifest-run", "outcome": "escaped", "route": "ceasefire", "text": "Run the manifests up the Crown corridor past Kade's pickets" }
+            { "id": "refuse", "kind": "flag", "key": "kade.crown-fight", "at": "contact.kade-crown", "route": "fight", "text": "Refuse Kade's toll to his face, on the Crown commons", "short": "Refuse Kade's toll" },
+            { "id": "crownbreaker", "kind": "encounter", "encounter": "encounter.crownbreaker", "outcome": "won", "route": "fight", "text": "Beat the Crownbreaker and its escorts on the Crown commons", "short": "Beat the Crownbreaker" },
+            { "id": "beacon", "kind": "flag", "key": "crown.beacon-lit", "at": "contact.oriel-banda", "route": "hold", "text": "Have Banda light your claim beacon (or dare Kade to send his crews)", "short": "Light the claim beacon" },
+            { "id": "held", "kind": "defend", "defence": "defence.kepler.crown-claim", "outcome": "held", "route": "hold", "text": "Hold the Ore Crown claim beacon through three waves", "short": "Hold the claim beacon" },
+            { "id": "manifest-weight", "kind": "salvage", "landmark": "landmark.honest-weight", "route": "ceasefire", "text": "Recover the Honest Weight's manifest (Narrow Crossing, south-east)", "short": "Get the Weight manifest" },
+            { "id": "manifest-tally", "kind": "salvage", "landmark": "landmark.quiet-tally", "route": "ceasefire", "text": "Recover the Quiet Tally's manifest (Narrow Crossing, south-east)", "short": "Get the Tally manifest" },
+            { "id": "evidence", "kind": "flag", "key": "carry.manifests", "at": "contact.inspector-varga", "route": "ceasefire", "text": "Have the manifests entered as evidence: Inspector Varga (or Zekk-of-Nine)", "short": "Enter the evidence" },
+            { "id": "run", "kind": "evade", "run": "run.kepler.manifest-run", "outcome": "escaped", "route": "ceasefire", "text": "Run the manifests up the Crown corridor past Kade's pickets", "short": "Run the Crown corridor" }
           ],
           "effects": [
             { "type": "flag", "key": "crown.secure" },
@@ -637,7 +637,7 @@
         {
           "id": "authorize",
           "text": "Collect the shipyard project authorization",
-          "objectives": [{ "id": "authorize", "kind": "flag", "key": "shipyard.authorization", "at": "contact.ivo-crown", "text": "Collect the shipyard authorization from Ivo Serrat at Ore Crown" }],
+          "objectives": [{ "id": "authorize", "kind": "flag", "key": "shipyard.authorization", "at": "contact.ivo-crown", "text": "Collect the shipyard authorization from Ivo Serrat at Ore Crown", "short": "Collect authorization" }],
           "effects": []
         }
       ],
@@ -676,7 +676,7 @@
           "id": "news",
           "text": "Answer the Procession news",
           "objectives": [
-            { "id": "meet-ool", "kind": "flag", "key": "comet.briefed", "at": "contact.auntie-ool", "text": "Hear Auntie Ool at Procession Watch (Comet Approach, Pale): she keeps the manifest" }
+            { "id": "meet-ool", "kind": "flag", "key": "comet.briefed", "at": "contact.auntie-ool", "text": "Hear Auntie Ool at Procession Watch (Comet Approach, Pale): she keeps the manifest", "short": "Hear Auntie Ool" }
           ],
           "effects": []
         },
@@ -684,10 +684,10 @@
           "id": "launch",
           "text": "Prepare the expedition and launch",
           "objectives": [
-            { "id": "launch", "kind": "expedition", "expedition": "expedition.great-haul", "status": "launched", "text": "Fill the manifest and launch the Great Haul at Procession Watch (Expedition tab)" },
-            { "id": "coolant", "kind": "carry", "resource": "resource.coolant", "units": 10, "optional": true, "text": "Advised: 10 coolant aboard at launch (each unit vents an overheat)" },
-            { "id": "escort", "kind": "escort", "expedition": "expedition.great-haul", "outcome": "hired", "optional": true, "text": "Advised: an escort under contract (escrow, paid on arrival)" },
-            { "id": "meet-rill", "kind": "flag", "key": "rill.met", "at": "contact.rill", "optional": true, "text": "Optional: hear the news, and the bands, from Rill at the lane beacon by the Watch" }
+            { "id": "launch", "kind": "expedition", "expedition": "expedition.great-haul", "status": "launched", "text": "Fill the manifest and launch the Great Haul at Procession Watch (Expedition tab)", "short": "Launch the Great Haul" },
+            { "id": "coolant", "kind": "carry", "resource": "resource.coolant", "units": 10, "optional": true, "text": "Advised: 10 coolant aboard at launch (each unit vents an overheat)", "short": "Take coolant aboard" },
+            { "id": "escort", "kind": "escort", "expedition": "expedition.great-haul", "outcome": "hired", "optional": true, "text": "Advised: an escort under contract (escrow, paid on arrival)", "short": "Hire an escort" },
+            { "id": "meet-rill", "kind": "flag", "key": "rill.met", "at": "contact.rill", "optional": true, "text": "Optional: hear the news, and the bands, from Rill at the lane beacon by the Watch", "short": "Hear Rill's news" }
           ],
           "effects": []
         },
@@ -695,9 +695,9 @@
           "id": "tail",
           "text": "Pilot the tail: cut volatile ice and xenon",
           "objectives": [
-            { "id": "volatile", "kind": "mine", "resource": "resource.volatile-ice", "units": 30, "text": "Cut 30 volatile ice (the Plume, south of the Sweep, is richest)" },
-            { "id": "xenon", "kind": "mine", "resource": "resource.xenon-gas", "units": 20, "text": "Cut 20 xenon (the Xenon Drifts, north-east in the Tail Field)" },
-            { "id": "cross", "kind": "reach", "sector": "sector.pale.tail-field", "x": 3250, "y": -650, "radius": 260, "text": "Cross the Tail Field to the Deep Core gate: fly the ice bands' lanes" }
+            { "id": "volatile", "kind": "mine", "resource": "resource.volatile-ice", "units": 30, "text": "Cut 30 volatile ice (the Plume, south of the Sweep, is richest)", "short": "Cut volatile ice" },
+            { "id": "xenon", "kind": "mine", "resource": "resource.xenon-gas", "units": 20, "text": "Cut 20 xenon (the Xenon Drifts, north-east in the Tail Field)", "short": "Cut xenon" },
+            { "id": "cross", "kind": "reach", "sector": "sector.pale.tail-field", "x": 3250, "y": -650, "radius": 260, "text": "Cross the Tail Field to the Deep Core gate: fly the ice bands' lanes", "short": "Cross the Tail Field" }
           ],
           "effects": []
         },
@@ -705,9 +705,9 @@
           "id": "core",
           "text": "Tag the deep core",
           "objectives": [
-            { "id": "read-marker", "kind": "flag", "key": "scanned.landmark.core-marker", "text": "Deep scan the old core marker at the Hollow's edge (Deep Core)" },
-            { "id": "plant-tag", "kind": "reach", "sector": "sector.pale.deep-core", "x": 250, "y": 450, "radius": 90, "text": "Plant your tag beside the old core marker" },
-            { "id": "cache", "kind": "salvage", "landmark": "landmark.first-haul", "optional": true, "text": "Optional: the First Haul's bins, the first Great Haul's cache (Deep Core, west)" }
+            { "id": "read-marker", "kind": "flag", "key": "scanned.landmark.core-marker", "text": "Deep scan the old core marker at the Hollow's edge (Deep Core)", "short": "Scan the core marker" },
+            { "id": "plant-tag", "kind": "reach", "sector": "sector.pale.deep-core", "x": 250, "y": 450, "radius": 90, "text": "Plant your tag beside the old core marker", "short": "Plant your tag" },
+            { "id": "cache", "kind": "salvage", "landmark": "landmark.first-haul", "optional": true, "text": "Optional: the First Haul's bins, the first Great Haul's cache (Deep Core, west)", "short": "Find the First Haul bins" }
           ],
           "effects": [
             { "type": "flag", "key": "core.tagged" },
@@ -717,7 +717,7 @@
         {
           "id": "report",
           "text": "Report to Auntie Ool",
-          "objectives": [{ "id": "report", "kind": "flag", "key": "comet.reported", "at": "contact.auntie-ool", "text": "Report the tag to Auntie Ool at Procession Watch" }],
+          "objectives": [{ "id": "report", "kind": "flag", "key": "comet.reported", "at": "contact.auntie-ool", "text": "Report the tag to Auntie Ool at Procession Watch", "short": "Report to Auntie Ool" }],
           "effects": []
         }
       ],
@@ -749,12 +749,12 @@
           "id": "terms",
           "text": "Choose your terms for the comet",
           "routes": [
-            { "id": "compact", "text": "Sign the Procession compact", "effects": [{ "type": "reputation", "faction": "faction.choir-of-routes", "amount": 5 }] },
-            { "id": "solo", "text": "Haul for yourself alone", "effects": [] }
+            { "id": "compact", "text": "Sign the Procession compact", "short": "Compact", "effects": [{ "type": "reputation", "faction": "faction.choir-of-routes", "amount": 5 }] },
+            { "id": "solo", "text": "Haul for yourself alone", "short": "Solo", "effects": [] }
           ],
           "objectives": [
-            { "id": "compact", "kind": "flag", "key": "haul.compact", "at": "contact.auntie-ool", "route": "compact", "text": "Sign the compact: on Zekk's call, or with Auntie Ool at the Watch" },
-            { "id": "solo", "kind": "flag", "key": "haul.solo", "at": "contact.auntie-ool", "route": "solo", "text": "Or sign nothing and haul alone: on Zekk's call, or with Auntie Ool" }
+            { "id": "compact", "kind": "flag", "key": "haul.compact", "at": "contact.auntie-ool", "route": "compact", "text": "Sign the compact: on Zekk's call, or with Auntie Ool at the Watch", "short": "Sign the compact" },
+            { "id": "solo", "kind": "flag", "key": "haul.solo", "at": "contact.auntie-ool", "route": "solo", "text": "Or sign nothing and haul alone: on Zekk's call, or with Auntie Ool", "short": "Sign nothing, haul alone" }
           ],
           "effects": []
         },
@@ -762,20 +762,20 @@
           "id": "haul",
           "text": "Haul 800 units of the comet, or 36,000 Cr of it in rarer goods",
           "routes": [
-            { "id": "escort", "text": "Haul under contract escort", "effects": [{ "type": "flag", "key": "haul.by-escort" }] },
-            { "id": "fleet", "text": "Split the haul with your fleet", "effects": [{ "type": "flag", "key": "haul.by-fleet" }] },
-            { "id": "specimens", "text": "Go for the rare specimens", "effects": [{ "type": "flag", "key": "haul.by-specimens" }] },
-            { "id": "trips", "text": "Haul it yourself, trip by trip", "effects": [{ "type": "flag", "key": "haul.by-trips" }] }
+            { "id": "escort", "text": "Haul under contract escort", "short": "Escort", "effects": [{ "type": "flag", "key": "haul.by-escort" }] },
+            { "id": "fleet", "text": "Split the haul with your fleet", "short": "Fleet", "effects": [{ "type": "flag", "key": "haul.by-fleet" }] },
+            { "id": "specimens", "text": "Go for the rare specimens", "short": "Specimens", "effects": [{ "type": "flag", "key": "haul.by-specimens" }] },
+            { "id": "trips", "text": "Haul it yourself, trip by trip", "short": "Trips", "effects": [{ "type": "flag", "key": "haul.by-trips" }] }
           ],
           "objectives": [
-            { "id": "haul", "kind": "haul", "expedition": "expedition.great-haul", "units": 800, "value": 36000, "text": "Deliver 800 units of comet goods, or 36,000 Cr of reference value, anywhere" },
-            { "id": "escort-hired", "kind": "escort", "expedition": "expedition.great-haul", "outcome": "hired", "route": "escort", "text": "Hire a contract escort at Procession Watch (Expedition tab: escrow)" },
-            { "id": "escort-paid", "kind": "escort", "expedition": "expedition.great-haul", "outcome": "settled", "route": "escort", "text": "Bring a load in with your escort flying: the escrow pays out" },
-            { "id": "fleet-job", "kind": "fleetJob", "order": "mine", "count": 1, "route": "fleet", "text": "Send a captained ship to mine the comet from Procession Watch (Hangar)" },
-            { "id": "fleet-haul", "kind": "sell", "resource": "resource.volatile-ice", "substitutes": ["resource.xenon-gas", "resource.water-ice", "resource.comet-specimen"], "units": 150, "via": "fleet", "route": "fleet", "text": "Your fleet delivers 150 units of comet goods" },
-            { "id": "specimens", "kind": "sell", "resource": "resource.comet-specimen", "units": 60, "via": "any", "route": "specimens", "text": "Sell 60 comet specimens (the Hollow's shed plates; Helix Gate buys them)" },
-            { "id": "trips", "kind": "sell", "resource": "resource.volatile-ice", "substitutes": ["resource.xenon-gas", "resource.water-ice", "resource.comet-specimen"], "units": 600, "via": "hold", "route": "trips", "text": "Haul 600 units of comet goods from your own hold, trip by trip" },
-            { "id": "maw", "kind": "encounter", "encounter": "encounter.comet-maw", "outcome": "ended", "optional": true, "text": "Optional: the Comet Maw in the Hollow: fight it, or lure it off with ice" }
+            { "id": "haul", "kind": "haul", "expedition": "expedition.great-haul", "units": 800, "value": 36000, "text": "Deliver 800 units of comet goods, or 36,000 Cr of reference value, anywhere", "short": "Deliver comet goods" },
+            { "id": "escort-hired", "kind": "escort", "expedition": "expedition.great-haul", "outcome": "hired", "route": "escort", "text": "Hire a contract escort at Procession Watch (Expedition tab: escrow)", "short": "Hire a contract escort" },
+            { "id": "escort-paid", "kind": "escort", "expedition": "expedition.great-haul", "outcome": "settled", "route": "escort", "text": "Bring a load in with your escort flying: the escrow pays out", "short": "Haul in with your escort" },
+            { "id": "fleet-job", "kind": "fleetJob", "order": "mine", "count": 1, "route": "fleet", "text": "Send a captained ship to mine the comet from Procession Watch (Hangar)", "short": "Send a ship to mine" },
+            { "id": "fleet-haul", "kind": "sell", "resource": "resource.volatile-ice", "substitutes": ["resource.xenon-gas", "resource.water-ice", "resource.comet-specimen"], "units": 150, "via": "fleet", "route": "fleet", "text": "Your fleet delivers 150 units of comet goods", "short": "Fleet delivers goods" },
+            { "id": "specimens", "kind": "sell", "resource": "resource.comet-specimen", "units": 60, "via": "any", "route": "specimens", "text": "Sell 60 comet specimens (the Hollow's shed plates; Helix Gate buys them)", "short": "Sell comet specimens" },
+            { "id": "trips", "kind": "sell", "resource": "resource.volatile-ice", "substitutes": ["resource.xenon-gas", "resource.water-ice", "resource.comet-specimen"], "units": 600, "via": "hold", "route": "trips", "text": "Haul 600 units of comet goods from your own hold, trip by trip", "short": "Haul comet goods" },
+            { "id": "maw", "kind": "encounter", "encounter": "encounter.comet-maw", "outcome": "ended", "optional": true, "text": "Optional: the Comet Maw in the Hollow: fight it, or lure it off with ice", "short": "Deal with the Comet Maw" }
           ],
           "effects": []
         }
@@ -811,17 +811,17 @@
           "id": "hull",
           "text": "Make a hull from components",
           "routes": [
-            { "id": "build", "text": "Build a hull in your own shipyard", "effects": [{ "type": "flag", "key": "yard.by-build" }] },
-            { "id": "restore", "text": "Restore a damaged ship in your own yard", "effects": [{ "type": "flag", "key": "yard.by-restore" }] },
-            { "id": "contract", "text": "Contract the Mutual's assembly berth", "effects": [{ "type": "flag", "key": "yard.by-contract" }] }
+            { "id": "build", "text": "Build a hull in your own shipyard", "short": "Build", "effects": [{ "type": "flag", "key": "yard.by-build" }] },
+            { "id": "restore", "text": "Restore a damaged ship in your own yard", "short": "Restore", "effects": [{ "type": "flag", "key": "yard.by-restore" }] },
+            { "id": "contract", "text": "Contract the Mutual's assembly berth", "short": "Contract", "effects": [{ "type": "flag", "key": "yard.by-contract" }] }
           ],
           "objectives": [
-            { "id": "build-yard", "kind": "build", "building": "building.industry.shipyard", "count": 1, "route": "build", "text": "Build a shipyard on a claim of yours (the haul's parts kit pays for one)" },
-            { "id": "build-hull", "kind": "manufacture", "via": "build", "count": 1, "route": "build", "text": "Queue a hull plan at the yard and let it work (two active minutes, medium)" },
-            { "id": "restore-yard", "kind": "build", "building": "building.industry.shipyard", "count": 1, "route": "restore", "text": "Build a shipyard on a claim of yours (the haul's parts kit pays for one)" },
-            { "id": "restore-hull", "kind": "manufacture", "via": "restore", "count": 1, "route": "restore", "text": "Restore a ship under 60% hull, parked at the yard's station" },
-            { "id": "contract-terms", "kind": "flag", "key": "yard.contract-agreed", "at": "contact.brrk-of-seven", "route": "contract", "text": "Open an account at the Mutual's assembly berth: Brrk-of-Seven, Dock Nine" },
-            { "id": "contract-hull", "kind": "manufacture", "via": "contract", "count": 1, "route": "contract", "text": "Bring a plan's parts in your hold: Brrk's berth assembles the hull" }
+            { "id": "build-yard", "kind": "build", "building": "building.industry.shipyard", "count": 1, "route": "build", "text": "Build a shipyard on a claim of yours (the haul's parts kit pays for one)", "short": "Build a shipyard" },
+            { "id": "build-hull", "kind": "manufacture", "via": "build", "count": 1, "route": "build", "text": "Queue a hull plan at the yard and let it work (two active minutes, medium)", "short": "Build a hull" },
+            { "id": "restore-yard", "kind": "build", "building": "building.industry.shipyard", "count": 1, "route": "restore", "text": "Build a shipyard on a claim of yours (the haul's parts kit pays for one)", "short": "Build a shipyard" },
+            { "id": "restore-hull", "kind": "manufacture", "via": "restore", "count": 1, "route": "restore", "text": "Restore a ship under 60% hull, parked at the yard's station", "short": "Restore a ship" },
+            { "id": "contract-terms", "kind": "flag", "key": "yard.contract-agreed", "at": "contact.brrk-of-seven", "route": "contract", "text": "Open an account at the Mutual's assembly berth: Brrk-of-Seven, Dock Nine", "short": "Open a berth account" },
+            { "id": "contract-hull", "kind": "manufacture", "via": "contract", "count": 1, "route": "contract", "text": "Bring a plan's parts in your hold: Brrk's berth assembles the hull", "short": "Bring a plan's parts" }
           ],
           "effects": [{ "type": "transmission", "dialogue": "dialogue.pip.first-hull" }]
         },
@@ -829,12 +829,12 @@
           "id": "fate",
           "text": "Sell your first hull, or keep it",
           "routes": [
-            { "id": "keep", "text": "Keep it", "effects": [{ "type": "flag", "key": "yard.first-kept" }] },
-            { "id": "sell", "text": "Sell it", "effects": [{ "type": "flag", "key": "yard.first-sold" }] }
+            { "id": "keep", "text": "Keep it", "short": "Keep", "effects": [{ "type": "flag", "key": "yard.first-kept" }] },
+            { "id": "sell", "text": "Sell it", "short": "Sell", "effects": [{ "type": "flag", "key": "yard.first-sold" }] }
           ],
           "objectives": [
-            { "id": "keep", "kind": "flag", "key": "did.fly-made", "route": "keep", "text": "Keep it: take it out of the hangar and fly it (Hangar tab: Fly)" },
-            { "id": "sell", "kind": "flag", "key": "did.sell-made", "route": "sell", "text": "Or sell it to a ship broker (any station's Hangar tab)" }
+            { "id": "keep", "kind": "flag", "key": "did.fly-made", "route": "keep", "text": "Keep it: take it out of the hangar and fly it (Hangar tab: Fly)", "short": "Fly your new ship" },
+            { "id": "sell", "kind": "flag", "key": "did.sell-made", "route": "sell", "text": "Or sell it to a ship broker (any station's Hangar tab)", "short": "Sell it to a broker" }
           ],
           "effects": []
         }
@@ -870,16 +870,16 @@
           "id": "answer",
           "text": "Answer Farwatch's distress call",
           "objectives": [
-            { "id": "meet-quill", "kind": "flag", "key": "farwatch.briefed", "at": "contact.lian-quill", "text": "Hear Dr. Lian Quill at Farwatch Lab, in Nacre" }
+            { "id": "meet-quill", "kind": "flag", "key": "farwatch.briefed", "at": "contact.lian-quill", "text": "Hear Dr. Lian Quill at Farwatch Lab, in Nacre", "short": "Hear Dr. Quill" }
           ]
         },
         {
           "id": "survey",
           "text": "Read the wildlife and bring the probe home",
           "objectives": [
-            { "id": "scan", "kind": "scanOrganism", "count": 3, "distinct": true, "text": "SCAN three kinds of creature: the shardling shoal, the reef's spore rays and crawlers" },
-            { "id": "probe", "kind": "rescue", "landmark": "landmark.farwatch-probe", "text": "Salvage probe FW-7 past the Reef Fringe and dock with it at Farwatch Lab" },
-            { "id": "sled", "kind": "salvage", "landmark": "landmark.sample-sled", "optional": true, "text": "Optional: the lost sample sled's cold boxes, south of the Lab" }
+            { "id": "scan", "kind": "scanOrganism", "count": 3, "distinct": true, "text": "SCAN three kinds of creature: the shardling shoal, the reef's spore rays and crawlers", "short": "Scan creatures" },
+            { "id": "probe", "kind": "rescue", "landmark": "landmark.farwatch-probe", "text": "Salvage probe FW-7 past the Reef Fringe and dock with it at Farwatch Lab", "short": "Bring probe FW-7 home" },
+            { "id": "sled", "kind": "salvage", "landmark": "landmark.sample-sled", "optional": true, "text": "Optional: the lost sample sled's cold boxes, south of the Lab", "short": "Find the sample sled" }
           ],
           "effects": [{ "type": "flag", "key": "farwatch.surveyed" }]
         },
@@ -887,7 +887,7 @@
           "id": "report",
           "text": "Report to Dr. Quill",
           "objectives": [
-            { "id": "report", "kind": "flag", "key": "farwatch.reported", "at": "contact.lian-quill", "text": "Give Dr. Quill your readings and the probe's last recording (Farwatch Lab)" }
+            { "id": "report", "kind": "flag", "key": "farwatch.reported", "at": "contact.lian-quill", "text": "Give Dr. Quill your readings and the probe's last recording (Farwatch Lab)", "short": "Report to Dr. Quill" }
           ]
         }
       ],
@@ -921,23 +921,23 @@
           "id": "accord",
           "text": "Meet the Verdant Accord in the Nursery",
           "objectives": [
-            { "id": "meet-ink", "kind": "flag", "key": "glass.accord", "at": "contact.ink-in-a-cup", "text": "Meet Ink-in-a-Cup of the Verdant Accord at the Accord buffer (Nursery, west)" },
-            { "id": "tuesday", "kind": "flag", "key": "glass.clue", "at": "contact.tuesday", "optional": true, "text": "Optional: Tuesday has been detecting (Tuesday's garden, Nursery north-west)" }
+            { "id": "meet-ink", "kind": "flag", "key": "glass.accord", "at": "contact.ink-in-a-cup", "text": "Meet Ink-in-a-Cup of the Verdant Accord at the Accord buffer (Nursery, west)", "short": "Meet Ink-in-a-Cup" },
+            { "id": "tuesday", "kind": "flag", "key": "glass.clue", "at": "contact.tuesday", "optional": true, "text": "Optional: Tuesday has been detecting (Tuesday's garden, Nursery north-west)", "short": "Visit Tuesday" }
           ]
         },
         {
           "id": "glassmother",
           "text": "End the Glassmother's frenzy in the Cradle",
           "routes": [
-            { "id": "hunt", "text": "Hunt her: limbs, then the core", "effects": [{ "type": "flag", "key": "glass.hunted" }] },
-            { "id": "calm", "text": "Calm her: nodules and beacons", "effects": [{ "type": "flag", "key": "glass.calmed" }] }
+            { "id": "hunt", "text": "Hunt her: limbs, then the core", "short": "Hunt", "effects": [{ "type": "flag", "key": "glass.hunted" }] },
+            { "id": "calm", "text": "Calm her: nodules and beacons", "short": "Calm", "effects": [{ "type": "flag", "key": "glass.calmed" }] }
           ],
           "objectives": [
-            { "id": "limbs", "kind": "limbs", "encounter": "encounter.glassmother", "count": 4, "route": "hunt", "text": "Break her four armoured limbs: they guard her core while one stands" },
-            { "id": "core", "kind": "encounter", "encounter": "encounter.glassmother", "outcome": "destroyed", "route": "hunt", "text": "Then bring her down through three telegraphs: chorus, lunge, shatter" },
-            { "id": "nodules", "kind": "nodules", "encounter": "encounter.glassmother", "count": 3, "route": "calm", "text": "SCAN her three resonant nodules while she chimes (they ring only then)" },
-            { "id": "beacons", "kind": "beacons", "encounter": "encounter.glassmother", "count": 3, "route": "calm", "text": "Knock out the three Meridian beacons round the Cradle (ion fire keeps them dark)" },
-            { "id": "calmed", "kind": "encounter", "encounter": "encounter.glassmother", "outcome": "pacified", "route": "calm", "text": "Let her quiet" }
+            { "id": "limbs", "kind": "limbs", "encounter": "encounter.glassmother", "count": 4, "route": "hunt", "text": "Break her four armoured limbs: they guard her core while one stands", "short": "Break her limbs" },
+            { "id": "core", "kind": "encounter", "encounter": "encounter.glassmother", "outcome": "destroyed", "route": "hunt", "text": "Then bring her down through three telegraphs: chorus, lunge, shatter", "short": "Bring her down" },
+            { "id": "nodules", "kind": "nodules", "encounter": "encounter.glassmother", "count": 3, "route": "calm", "text": "SCAN her three resonant nodules while she chimes (they ring only then)", "short": "Scan her nodules" },
+            { "id": "beacons", "kind": "beacons", "encounter": "encounter.glassmother", "count": 3, "route": "calm", "text": "Knock out the three Meridian beacons round the Cradle (ion fire keeps them dark)", "short": "Knock out beacons" },
+            { "id": "calmed", "kind": "encounter", "encounter": "encounter.glassmother", "outcome": "pacified", "route": "calm", "text": "Let her quiet", "short": "Let her quiet" }
           ],
           "effects": [
             { "type": "flag", "key": "glass.over" },
@@ -973,23 +973,23 @@
           "id": "listen",
           "text": "Hear the vault's only neighbour",
           "objectives": [
-            { "id": "meet-prism", "kind": "flag", "key": "vault.briefed", "at": "contact.prism-under-rain", "text": "Hear Prism-Under-Rain in the vault rubble (Silent Vault, south-west)" },
-            { "id": "sigil", "kind": "salvage", "landmark": "landmark.vault-sigil", "optional": true, "text": "Optional: the door sigil across the causeway (relic stone, and three words)" }
+            { "id": "meet-prism", "kind": "flag", "key": "vault.briefed", "at": "contact.prism-under-rain", "text": "Hear Prism-Under-Rain in the vault rubble (Silent Vault, south-west)", "short": "Hear Prism-Under-Rain" },
+            { "id": "sigil", "kind": "salvage", "landmark": "landmark.vault-sigil", "optional": true, "text": "Optional: the door sigil across the causeway (relic stone, and three words)", "short": "Read the door sigil" }
           ]
         },
         {
           "id": "consoles",
           "text": "Wake the three consoles in their order",
           "objectives": [
-            { "id": "open", "kind": "vault", "vault": "vault.nacre.silent", "text": "ROUTE POWER to the three consoles in their order: the Heart's seal opens" },
-            { "id": "sentries", "kind": "sentries", "vault": "vault.nacre.silent", "count": 3, "optional": true, "text": "Survive its three sentries, or silence them (an ion EMP keeps one dark till a surge)" }
+            { "id": "open", "kind": "vault", "vault": "vault.nacre.silent", "text": "ROUTE POWER to the three consoles in their order: the Heart's seal opens", "short": "Power the consoles" },
+            { "id": "sentries", "kind": "sentries", "vault": "vault.nacre.silent", "count": 3, "optional": true, "text": "Survive its three sentries, or silence them (an ion EMP keeps one dark till a surge)", "short": "Silence the sentries" }
           ]
         },
         {
           "id": "heart",
           "text": "Recover what the Heart holds",
           "objectives": [
-            { "id": "heart", "kind": "reach", "sector": "sector.nacre.silent-vault", "x": 900, "y": -100, "radius": 140, "text": "Fly up to the open Heart: PIP copies its coordinates and a wreck claim" }
+            { "id": "heart", "kind": "reach", "sector": "sector.nacre.silent-vault", "x": 900, "y": -100, "radius": 140, "text": "Fly up to the open Heart: PIP copies its coordinates and a wreck claim", "short": "Fly to the Heart" }
           ],
           "effects": [
             { "type": "flag", "key": "heart.coordinates" },
@@ -1001,8 +1001,8 @@
           "id": "clearance",
           "text": "Take the Heart's coordinates to Farwatch",
           "objectives": [
-            { "id": "clearance", "kind": "flag", "key": "clearance.research", "at": "contact.lian-quill", "text": "Bring the coordinates to Dr. Quill at Farwatch Lab for research clearance" },
-            { "id": "reliquary", "kind": "flag", "key": "scanned.landmark.vault-reliquary", "optional": true, "text": "Optional: deep scan the half-buried Reliquary your claim names (outside the vault)" }
+            { "id": "clearance", "kind": "flag", "key": "clearance.research", "at": "contact.lian-quill", "text": "Bring the coordinates to Dr. Quill at Farwatch Lab for research clearance", "short": "Report to Dr. Quill" },
+            { "id": "reliquary", "kind": "flag", "key": "scanned.landmark.vault-reliquary", "optional": true, "text": "Optional: deep scan the half-buried Reliquary your claim names (outside the vault)", "short": "Scan the Reliquary" }
           ]
         }
       ],

@@ -618,6 +618,8 @@ export interface BossPhaseDef {
   readonly rhythm: { readonly charge: number; readonly fire: number; readonly reposition: number };
   /** What the target card says while it charges: the telegraph, and what to do about it. */
   readonly telegraph: string;
+  /** The flight HUD's flashing warning banner while it charges ("LUNGE · GET OFF ITS LINE"); null: the telegraph's opening words. */
+  readonly banner: string | null;
   /** The breather at the start of the phase: no fire, shields back up. */
   readonly regroupSeconds: number;
   /** Ships it launches as the phase opens (and again when a fight resumes in this phase): wing escorts, topped up to `count`. */
@@ -984,6 +986,8 @@ export type ObjectiveKind =
 export type ObjectiveDef = ObjectiveKind & {
   readonly id: string;
   readonly text: string;
+  /** A few words for the flight HUD's objective chip ("Scan creatures"); null: the chip uses the kind's words. */
+  readonly short: string | null;
   /** Optional objectives never block the stage; missed ones stay visible as missed. */
   readonly optional: boolean;
   /** Belongs to one of the stage's alternative routes; null = needed whichever route is taken. */
@@ -995,6 +999,8 @@ export interface MissionRouteDef {
   readonly id: string;
   /** Shown above the route's objectives in the journal. */
   readonly text: string;
+  /** A word or two for the objective chip while no route is started ("Hunt or Calm"); null: the chip counts the ways. */
+  readonly short: string | null;
   /** Applied once, when this route is the one that completes the stage. */
   readonly effects: readonly Effect[];
 }
@@ -1134,6 +1140,8 @@ export interface TutorialStepDef {
   readonly text: string;
   /** The line while still docked, when the step starts with leaving the station (M5-F1); null: `text` throughout. */
   readonly dockedText: string | null;
+  /** A few words for the objective chip when hints are off ("Mine 10 ore"); null: the chip shows the line. */
+  readonly short: string | null;
   readonly target: CoachTarget;
   /** The optional "why", collapsed until asked for. */
   readonly detail: string | null;

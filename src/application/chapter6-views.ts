@@ -22,6 +22,8 @@ export interface Chapter6Action {
   readonly label: string;
   readonly enabled: boolean;
   readonly reason: string;
+  /** How far a focused scan has come, 0..1 (the HUD's progress ring). */
+  readonly progress?: number;
 }
 
 /** The focused-scan button for a creature, a nodule or a console: SCAN, or SCANNING with its progress (and why it holds). */
@@ -31,8 +33,9 @@ export function focusScanAction(content: Content, state: GameState, target: stri
     const resonance = noduleResonance(content, state, target);
     const need = resonance?.ticks ?? DEEP_SCAN_TICKS;
     const pct = Math.floor((deep.ticks * 100) / need);
-    if (resonance !== null && !resonance.ringing) return { kind: 'deep-scan', label: `SCAN ${pct}% · WAIT`, enabled: false, reason: 'It rings only while it chimes: hold close, the scan resumes at the next chime' };
-    return { kind: 'deep-scan', label: `SCANNING ${pct}%`, enabled: false, reason: resonance !== null ? 'Ringing: hold steady' : 'Hold steady: focused scan in progress' };
+    const progress = Math.min(1, deep.ticks / need);
+    if (resonance !== null && !resonance.ringing) return { kind: 'deep-scan', label: `SCAN ${pct}% · WAIT`, enabled: false, reason: 'It rings only while it chimes: hold close, the scan resumes at the next chime', progress };
+    return { kind: 'deep-scan', label: `SCANNING ${pct}%`, enabled: false, reason: resonance !== null ? 'Ringing: hold steady' : 'Hold steady: focused scan in progress', progress };
   }
   const blocker = deepScanBlocker(content, state, target);
   if (blocker === 'nothing-to-learn' || blocker === 'docked' || blocker === 'no-target') return null;
@@ -76,6 +79,19 @@ export function partsNote(content: Content, state: GameState, def: EnemyDef, bos
   return parts.join(' · ');
 }
 
+/** The same standing note in banner words: "LIMBS 3/4", "CORE OPEN", "CALM 1/3 · 0/3" (nodules read, beacons dark). */
+export function partsNoteShort(content: Content, state: GameState, def: EnemyDef, boss: EnemyState): string | null {
+  if (boss.encounter === null || (def.parts === null && def.pacify === null)) return null;
+  const parts: string[] = [];
+  if (def.parts !== null) {
+    const { broken, of } = limbsBroken(content, state, boss.encounter);
+    parts.push(broken < of ? `LIMBS ${of - broken}/${of}` : 'CORE OPEN');
+  }
+  const p = pacifyProgress(content, state, boss);
+  if (p !== null) parts.push(`CALM ${p.nodules}/${p.nodulesOf} · ${p.beacons}/${p.beaconsOf}`);
+  return parts.join(' · ');
+}
+
 /** The telegraph line while it chimes, with the calm route's cue when a nodule is still unread. */
 export function partsTelegraph(content: Content, state: GameState, telegraph: string, boss: EnemyState): string {
   const p = pacifyProgress(content, state, boss);
@@ -103,17 +119,17 @@ export function partLine(content: Content, state: GameState, enemy: EnemyState):
 }
 
 /** The nodule target card. */
-export function noduleTargetView(content: Content, state: GameState, target: string): { id: string; name: string; detail: string; distance: number; x: number; y: number; radius: number; scan: Chapter6Action | null } | null {
+export function noduleTargetView(content: Content, state: GameState, target: string): { id: string; name: string; detail: string; distance: number; x: number; y: number; radius: number; ringing: boolean; scan: Chapter6Action | null } | null {
   const n = noduleAt(content, state, target);
   if (n === null) return null;
   const resonance = noduleResonance(content, state, target)!;
   const d = Math.hypot(state.ship.x - n.x, state.ship.y - n.y);
   const detail = n.known ? 'Resonant nodule · read' : `Resonant nodule · ${resonance.ringing ? 'RINGING NOW' : 'silent: it rings while the creature chimes'} · ${Math.round(resonance.ticks / SIM_HZ)} s of ringing to read`;
-  return { id: target, name: n.name, detail, distance: Math.max(0, Math.round(d - deepScanRange(content, state, target))), x: n.x, y: n.y, radius: 8, scan: focusScanAction(content, state, target, 'SCAN NODULE') };
+  return { id: target, name: n.name, detail, distance: Math.max(0, Math.round(d - deepScanRange(content, state, target))), x: n.x, y: n.y, radius: 8, ringing: !n.known && resonance.ringing, scan: focusScanAction(content, state, target, 'SCAN NODULE') };
 }
 
 /** The console target card: its glyph, its place if scanned, lit or dark, and the ROUTE POWER button (the command's rule). */
-export function consoleTargetView(content: Content, state: GameState, target: string): { id: string; name: string; detail: string; distance: number; x: number; y: number; radius: number; power: Chapter6Action; scan: Chapter6Action | null } | null {
+export function consoleTargetView(content: Content, state: GameState, target: string): { id: string; name: string; detail: string; distance: number; x: number; y: number; radius: number; lit: boolean; power: Chapter6Action; scan: Chapter6Action | null } | null {
   const c = consoleAt(content, state, target);
   if (c === null) return null;
   const d = Math.hypot(state.ship.x - c.console.x, state.ship.y - c.console.y);
@@ -121,7 +137,7 @@ export function consoleTargetView(content: Content, state: GameState, target: st
   const lit = c.vault.status === 'open' ? 'the seal is open' : c.lit ? 'LIT' : 'dark';
   const blocked = c.vault.status === 'open' || c.lit ? null : powerBlocker(content, state, c.def.id, c.console.id);
   const power: Chapter6Action = c.vault.status === 'open' || c.lit ? { kind: 'none', label: '', enabled: false, reason: '' } : { kind: 'power', label: 'ROUTE POWER', enabled: blocked === null, reason: blocked ?? (c.known ? `Power the ${ordinal(c.place)} console` : 'Unknown place: a wrong console surges and resets the others') };
-  return { id: target, name: c.console.name, detail: `${c.def.name} · glyph ${c.console.glyph} · ${place} · ${lit} · ${c.vault.lit.length}/${c.def.consoles.length} lit`, distance: Math.max(0, Math.round(d - c.def.reach)), x: c.console.x, y: c.console.y, radius: 16, power, scan: focusScanAction(content, state, target, 'SCAN GLYPH') };
+  return { id: target, name: c.console.name, lit: c.lit, detail: `${c.def.name} · glyph ${c.console.glyph} · ${place} · ${lit} · ${c.vault.lit.length}/${c.def.consoles.length} lit`, distance: Math.max(0, Math.round(d - c.def.reach)), x: c.console.x, y: c.console.y, radius: 16, power, scan: focusScanAction(content, state, target, 'SCAN GLYPH') };
 }
 
 /** The vault's status for the HUD objective strip while you are inside it and it is shut: lit consoles and the known order, in words and marks. */
@@ -225,13 +241,13 @@ export function glassFrame(content: Content, state: GameState, boss: EnemyState)
  * seal opening and a sentry down. Pure: the words from the event and the state after it; null for an event that says
  * nothing here.
  */
-export function chapter6Toast(content: Content, state: GameState, e: GameEvent): { readonly text: string; readonly ms: number } | null {
+export function chapter6Toast(content: Content, state: GameState, e: GameEvent): { readonly text: string; readonly ms: number; readonly short?: string } | null {
   switch (e.type) {
     case 'OrganismScanned': {
       const entry = content.fauna.catalogue.get(e.entry);
       if (!entry) return null;
       if (!e.first) return { text: `Read: ${entry.name}, already in the Farwatch catalogue.`, ms: 2200 };
-      return { text: `Farwatch catalogue: ${entry.name} (${catalogueCount(content, state)}/${content.fauna.catalogue.size}). ${entry.heat} ${entry.defences}`, ms: 7000 };
+      return { text: `Farwatch catalogue: ${entry.name} (${catalogueCount(content, state)}/${content.fauna.catalogue.size}). ${entry.heat} ${entry.defences}`, ms: 7000, short: `Catalogued · ${entry.name}` };
     }
     case 'Rescued': {
       const where = [...content.sectors.values()].flatMap((s) => s.stations).find((s) => s.id === e.station)?.name ?? 'the station';
@@ -239,11 +255,11 @@ export function chapter6Toast(content: Content, state: GameState, e: GameEvent):
       return { text: `${what} handed over at ${where}.`, ms: 3500 };
     }
     case 'LimbBroken':
-      return { text: e.broken < e.of ? `Limb broken: ${e.broken} of ${e.of}. Her core is guarded while one stands.` : `All ${e.of} limbs broken: her core is open.`, ms: 3000 };
+      return { text: e.broken < e.of ? `Limb broken: ${e.broken} of ${e.of}. Her core is guarded while one stands.` : `All ${e.of} limbs broken: her core is open.`, ms: 3000, short: e.broken < e.of ? `Limb broken · ${e.broken}/${e.of}` : 'Limbs broken · core open' };
     case 'NoduleScanned':
-      return { text: e.scanned < e.of ? `Nodule read: ${e.scanned} of ${e.of}. The next rings at her next chime.` : `All ${e.of} nodules read.`, ms: 3000 };
+      return { text: e.scanned < e.of ? `Nodule read: ${e.scanned} of ${e.of}. The next rings at her next chime.` : `All ${e.of} nodules read.`, ms: 3000, short: `Nodule read · ${e.scanned}/${e.of}` };
     case 'BeaconDown':
-      return { text: `Meridian beacon dark: ${e.down} of ${e.of}.`, ms: 3000 };
+      return { text: `Meridian beacon dark: ${e.down} of ${e.of}.`, ms: 3000, short: `Beacon dark · ${e.down}/${e.of}` };
     case 'GlyphRevealed': {
       const c = content.vaults.get(e.vault)?.consoles.find((x) => x.id === e.console);
       return c ? { text: `Glyph read: ${c.glyph}, the ${c.name.toLowerCase()}, is ${ordinal(e.place)} in the sequence.`, ms: 3500 } : null;
@@ -254,11 +270,11 @@ export function chapter6Toast(content: Content, state: GameState, e: GameEvent):
       return { text: `${c?.name ?? 'Console'} lit: ${e.lit} of ${e.of}.`, ms: 2500 };
     }
     case 'VaultSurge':
-      return { text: 'Wrong console: the vault surges. Every console is dark and the sentries wake. Nothing is lost: begin again.', ms: 5000 };
+      return { text: 'Wrong console: the vault surges. Every console is dark and the sentries wake. Nothing is lost: begin again.', ms: 5000, short: 'Surge · consoles reset' };
     case 'VaultOpened':
       return { text: `The ${content.vaults.get(e.vault)?.name ?? 'vault'} opens: the seal parts and its sentries stand down.`, ms: 4500 };
     case 'SentryDown':
-      return { text: `Sentry ${e.how === 'emp' ? 'knocked dark' : 'destroyed'}: ${e.down} of ${e.of}.`, ms: 2500 };
+      return { text: `Sentry ${e.how === 'emp' ? 'knocked dark' : 'destroyed'}: ${e.down} of ${e.of}.`, ms: 2500, short: `Sentry down · ${e.down}/${e.of}` };
     default:
       return null;
   }

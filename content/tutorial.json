@@ -3,36 +3,42 @@
     {
       "id": "move",
       "text": "Drag on the {stick} side of the screen to fly.",
+      "short": "Drag to fly",
       "target": "stick",
       "detail": "The stick appears wherever your thumb lands. Let go to coast; hold BRAKE to stop. You can skip this tutorial from the Menu."
     },
     {
       "id": "select",
       "text": "Tap the nearby asteroid to select it.",
+      "short": "Select the asteroid",
       "target": "asteroid",
       "detail": "Tap anything in space to see what it is. The big button changes to whatever you can do with it."
     },
     {
       "id": "mine",
       "text": "Fly close and press MINE. Gather 10 ore.",
+      "short": "Mine 10 ore",
       "target": "mine",
       "detail": "MINE lights up once you are in range. Ore goes straight into the hold: watch the cargo count climb."
     },
     {
       "id": "dock",
       "text": "Tap Dock Nine, fly into range and press DOCK.",
+      "short": "Dock at Dock Nine",
       "target": "dock",
       "detail": "Stations buy ore, fit modules and repair your hull. Docking also saves your game."
     },
     {
       "id": "sell",
       "text": "Open Trade and sell your ore.",
+      "short": "Sell your ore",
       "target": "sell",
       "detail": "The button shows the exact total before you press it. Prices dip a little as a station fills up."
     },
     {
       "id": "fit",
       "text": "Open Workshop: buy a module and fit it to a free slot.",
+      "short": "Fit a module",
       "target": "fit",
       "detail": "I'd start with a cargo rack: twenty more units in the hold on every trip. Each offer shows what changes before you buy."
     },
@@ -40,12 +46,14 @@
       "id": "talk",
       "text": "Someone is signalling to the south-west — tap their ship and TALK.",
       "dockedText": "Undock. Someone is signalling to the south-west — tap their ship and TALK.",
+      "short": "Answer the signal",
       "target": "talk",
       "detail": "Strangers out here are worth a hello. What you say can change what you are offered later."
     },
     {
       "id": "free",
       "text": "Free flight: mine, trade and take jobs. Your journal is in the menu.",
+      "short": "Free flight",
       "target": "none"
     }
   ],

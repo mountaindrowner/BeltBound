@@ -11,6 +11,8 @@ import type { GameEvent, GameState } from '../domain/state.ts';
 export interface Toast {
   readonly text: string;
   readonly ms: number;
+  /** The HUD's few words for it (M5-HUD-01: one toast, icon and few words; the whole text goes to the message log). */
+  readonly short?: string;
 }
 
 export function setPieceToast(content: Content, state: GameState, e: GameEvent): Toast | null {
@@ -68,9 +70,9 @@ export function setPieceToast(content: Content, state: GameState, e: GameEvent):
         : { text: 'Caught: the pickets locked you down and turned you back. Nothing was taken: try the run again from the start ring.', ms: 6000 };
     }
     case 'WaveLaunched': {
-      if (e.kind === 'convoy') return { text: `Ambush! ${e.raiders} raider${e.raiders === 1 ? '' : 's'} going for the freighters.`, ms: 3500 };
-      if (e.kind === 'defence') return { text: `Wave ${e.wave + 1} of ${sc.defences.get(e.id)!.waves.length}: ${e.raiders} raider${e.raiders === 1 ? '' : 's'} inbound.`, ms: 3500 };
-      return e.wave === 0 ? { text: 'Interceptor launched. More will follow.', ms: 2500 } : null;
+      if (e.kind === 'convoy') return { text: `Ambush! ${e.raiders} raider${e.raiders === 1 ? '' : 's'} going for the freighters.`, ms: 3500, short: `Ambush · ${e.raiders} raider${e.raiders === 1 ? '' : 's'}` };
+      if (e.kind === 'defence') return { text: `Wave ${e.wave + 1} of ${sc.defences.get(e.id)!.waves.length}: ${e.raiders} raider${e.raiders === 1 ? '' : 's'} inbound.`, ms: 3500, short: `Wave ${e.wave + 1}/${sc.defences.get(e.id)!.waves.length} inbound` };
+      return e.wave === 0 ? { text: 'Interceptor launched. More will follow.', ms: 2500, short: 'Interceptor launched' } : null;
     }
     case 'AllyLost': {
       const def = sc.convoys.get(e.convoy);
@@ -83,20 +85,20 @@ export function setPieceToast(content: Content, state: GameState, e: GameEvent):
       return { text: `${def.waypoints[e.waypoint - 1]!.name} (${e.waypoint}/${e.of}). Next: ${def.waypoints[e.waypoint]!.name}.`, ms: 2500 };
     }
     case 'EscortsLaunched':
-      return { text: `${content.enemies.get(e.def)!.name} launches ${e.count} escort${e.count === 1 ? '' : 's'}.`, ms: 3000 };
+      return { text: `${content.enemies.get(e.def)!.name} launches ${e.count} escort${e.count === 1 ? '' : 's'}.`, ms: 3000, short: `${e.count} escort${e.count === 1 ? '' : 's'} launched` };
     case 'GeneratorDown':
-      return { text: `Shield generator down: its hull is open for ${Math.max(1, Math.round((e.untilTick - state.tick) / 30))} s!`, ms: 3500 };
+      return { text: `Shield generator down: its hull is open for ${Math.max(1, Math.round((e.untilTick - state.tick) / 30))} s!`, ms: 3500, short: 'Generator down · hull open' };
     case 'GeneratorRestored':
-      return { text: 'Its shield wall is back up: hits feed the generator again.', ms: 3000 };
+      return { text: 'Its shield wall is back up: hits feed the generator again.', ms: 3000, short: 'Shield wall back up' };
     case 'RamHit':
-      return { text: 'Rammed! Watch the charge line and get off it.', ms: 3000 };
+      return { text: 'Rammed! Watch the charge line and get off it.', ms: 3000, short: 'Rammed' };
     // Chapter 5 (M4-15b): band telegraphs, the Maw, the expedition, escorts and escrow, the shipyard.
     case 'BandWarning': {
       const band = content.bands.get(e.band);
-      return { text: `${band?.name ?? 'A hazard band'} sweeps in from ${e.from} in ${e.seconds} s. The safe lanes are marked: dotted corridors.`, ms: 4000 };
+      return { text: `${band?.name ?? 'A hazard band'} sweeps in from ${e.from} in ${e.seconds} s. The safe lanes are marked: dotted corridors.`, ms: 4000, short: `Band in ${e.seconds} s · find a lane` };
     }
     case 'BandEntered':
-      return { text: 'In the band: it burns shields and drags at thrust. Steer for a lane or out of its path.', ms: 3000 };
+      return { text: 'In the band: it burns shields and drags at thrust. Steer for a lane or out of its path.', ms: 3000, short: 'In the band · get to a lane' };
     case 'PlatesBroken':
       return { text: `Ice plates shattered: its hull is open for ${Math.max(1, Math.round((e.untilTick - state.tick) / 30))} s!${e.units > 0 && e.shed ? ` You scoop ${e.units} ${goodsName(content, e.shed)}.` : ''}`, ms: 3500 };
     case 'PlatesRegrown':
