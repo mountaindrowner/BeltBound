@@ -25,7 +25,9 @@ tsconfig.json / vite.config.ts / vitest.config.ts / eslint.config.js   [T]
 narrative/
   doctrine/MASTER_GAME_NARRATIVE_AND_DIALOGUE_BIBLE_V4.md  [T] the owner's narrative and dialogue bible (authority for writing)
   style/house-voice.md, character-voices.md, species-cards.md  [T] drafts for owner review: tone, punctuation, budgets, voice cards
+  style/cards-*.md                [T] voice and species cards written per group during the M6-TEXT-01 pass, pending owner review
   proposals/*.md                  [T] writing passes proposed to the owner, not yet applied to content/
+  passes/*.md                     [T] writing passes applied to content/, one per group, with before/after and the pass checklist
 docs/
   BELTBORN_MASTERPLAN.md          [T] full specification (design authority)
   adr/0001-stack-and-pixel-pipeline.md  [T]

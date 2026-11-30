@@ -13,7 +13,7 @@
     "tave": {
       "speaker": "Tave",
       "expression": "sceptical",
-      "text": "It is the size of a station and it goes for warm engines, Nim. Captain: it wants the volatile ice in your hold, not you. Release thirty units near it and it follows the scent and leaves. Or you fight it. Or you leave the Hollow alone. I insure the third option.",
+      "text": "It is the size of a station and it goes for warm engines, Nim.\n\nCaptain: it wants the [[VOLATILE ICE]] in your [[HOLD]], not you.\nRelease thirty units near it and it follows the scent and leaves.\nOr you fight it.\nOr you leave the Hollow alone.\nI insure the third option.",
       "choices": [
         {"id": "plates", "text": "And the specimen plates?", "next": "plates", "effects": []},
         {"id": "ok", "text": "Understood.", "next": null, "effects": []}

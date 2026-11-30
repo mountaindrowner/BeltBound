@@ -14,7 +14,7 @@
     "meet": {
       "speaker": "Nim",
       "expression": "eager",
-      "text": "A ship! From the Watch side! I'm Nim, this is Tave, we're Eidu, we go together. Are you going to the Deep Core? Nobody has tagged it in forty years, and Tave won't let us go and look.",
+      "text": "A ship! From the Watch side! I'm Nim, this is Tave, we're Eidu, we go together.\nAre you going to the Deep Core? Nobody has tagged it in forty years, and Tave won't let us go and look.",
       "choices": [
         {"id": "tave", "text": "Why won't Tave go?", "next": "tave", "effects": [{"type": "flag", "key": "nim-tave.met"}]},
         {"id": "core", "text": "I'm going to tag it.", "next": "core", "effects": [{"type": "flag", "key": "nim-tave.met"}]},
@@ -24,7 +24,7 @@
     "tave": {
       "speaker": "Tave",
       "expression": "sceptical",
-      "text": "Because nothing in the Deep Core is insured. Tave, Eidu pair-craft: travel cover and expedition escrow. Something keeps the Hollow clear of rock, Captain, and things that clear rock are not, as a class, insurable.",
+      "text": "Because nothing in the Deep Core is insured.\nTave, Eidu pair-craft: travel cover and expedition escrow.\nSomething keeps the Hollow clear of rock, Captain, and things that clear rock are not, as a class, insurable.",
       "choices": [
         {"id": "hollow", "text": "What keeps it clear?", "next": "hollow", "effects": []},
         {"id": "policy", "text": "What would you insure?", "next": "policy-terms", "effects": []},
@@ -34,7 +34,7 @@
     "core": {
       "speaker": "Nim",
       "expression": "eager",
-      "text": "The old marker's on the Hollow's edge, south-west side. Deep scan it and you'll read the First Haul's last log, then plant yours right beside it! The Hollow itself is... big. Clear. Something's in it. I'd love to see it. Tave would love me not to.",
+      "text": "The old marker's on the Hollow's edge, south-west side. [[DEEP SCAN]] it and you'll read the First Haul's last log, then plant yours right beside it!\nThe Hollow itself is... big. Clear. Something's in it.\nI'd love to see it. Tave would love me not to.",
       "choices": [
         {"id": "hollow", "text": "What's in it?", "next": "hollow", "effects": []},
         {"id": "bye", "text": "I'll tell you what I find.", "next": null, "effects": []}
@@ -42,7 +42,7 @@
     },
     "hollow": {
       "speaker": "Nim",
-      "text": "Something that eats ice and sheds plates. The Hollow's floor is covered in shed ice plates, and the plates are full of comet specimens: the rarest thing on the comet, just lying there, under whatever shed them.",
+      "text": "Something that eats ice and sheds plates. The Hollow's floor is covered in shed ice plates, and the plates are full of [[COMET SPECIMENS]]: the rarest thing on the comet, just lying there, under whatever shed them.",
       "choices": [
         {"id": "plates", "text": "Plates full of specimens?", "next": "plates", "effects": []},
         {"id": "bye", "text": "Good to know.", "next": null, "effects": []}
@@ -51,14 +51,14 @@
     "plates": {
       "speaker": "Tave",
       "expression": "sceptical",
-      "text": "Two hundred and twenty credits a specimen at the Helix Gate, which buys them for research. Worth considerably less to a pilot inside something's mouth. I note both figures, professionally.",
+      "text": "Two hundred and twenty credits a specimen at the Helix Gate, which buys them for research.\nWorth considerably less to a pilot inside something's mouth. I note both figures, professionally.",
       "choices": [
         {"id": "bye", "text": "Noted, professionally.", "next": null, "effects": []}
       ]
     },
     "policy-terms": {
       "speaker": "Tave",
-      "text": "A hull policy for the haul: six hundred credits. In lieu of a payout, the insured receives, in advance, the means of not needing one. I find it is the only kind of policy that pays out on a comet.",
+      "text": "A hull policy for the haul: six hundred credits.\nIn lieu of a payout, the insured receives, in advance, the means of not needing one.\nI find it is the only kind of policy that pays out on a comet.",
       "choices": [
         {"id": "buy", "text": "Write it. (600 Cr)", "next": "policy", "effects": [], "requires": [{"type": "credits", "amount": 600}]},
         {"id": "bye", "text": "Not today, Tave.", "next": null, "effects": []}
@@ -66,7 +66,7 @@
     },
     "policy": {
       "speaker": "Tave",
-      "text": "Signed, sealed, in Prismcant and in Basic. Two repair kits, issued. Use them before you need us.",
+      "text": "Signed, sealed, in Prismcant and in Basic. Two [[REPAIR KITS]], issued. Use them before you need us.",
       "choices": [
         {"id": "kits", "text": "That's just two repair kits.", "next": "nim-kits", "effects": [{"type": "pay", "amount": 600}, {"type": "giveSupply", "supply": "supply.repair-kit", "units": 2}, {"type": "flag", "key": "tave.policy"}], "requires": [{"type": "credits", "amount": 600}]},
         {"id": "ok", "text": "Thank you, Tave.", "next": null, "effects": [{"type": "pay", "amount": 600}, {"type": "giveSupply", "supply": "supply.repair-kit", "units": 2}, {"type": "flag", "key": "tave.policy"}], "requires": [{"type": "credits", "amount": 600}]}
@@ -127,14 +127,14 @@
     "tave-alive": {
       "speaker": "Tave",
       "expression": "sceptical",
-      "text": "It is alive, Nim. That is the problem I insure against. Captain: a decoy is the cheapest policy I have ever seen pay out. Thirty units of ice. I am almost impressed.",
+      "text": "It is alive, Nim. That is the problem I insure against.\nCaptain: a decoy is the cheapest policy I have ever seen pay out. Thirty units of ice. I am almost impressed.",
       "choices": [
         {"id": "bye", "text": "Almost.", "next": null, "effects": []}
       ]
     },
     "maw-dead": {
       "speaker": "Tave",
-      "text": "It's dead. The Hollow is open, its plates are free for the taking, and nothing on this comet will bite a hauler this procession. Professionally, I am relieved. Nim is not speaking to either of us.",
+      "text": "It is dead. The Hollow is open, its plates are free for the taking, and nothing on this comet will bite a hauler this procession. Professionally, I am relieved. Nim is not speaking to either of us.",
       "choices": [
         {"id": "nim", "text": "Nim?", "next": "nim-dead", "effects": []},
         {"id": "bye", "text": "It was it or me.", "next": null, "effects": []}

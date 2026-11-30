@@ -9,7 +9,7 @@
   "nodes": {
     "meet": {
       "speaker": "Rill",
-      "text": "Oh. You're the survey codes. Rill, Choir of Routes, beacon keeper and the only professional singer in Pale. Your codes woke Beacon Seventeen, and it woke up flat, so I spent a week teaching it the tune again. You're welcome. And no, I haven't heard of you.",
+      "text": "Oh. You're the survey codes.\nRill, Choir of Routes, beacon keeper and the only professional singer in Pale.\nYour codes woke Beacon Seventeen, and it woke up flat, so I spent a week teaching it the tune again. You're welcome.\nAnd no, I haven't heard of you.",
       "choices": [
         {"id": "beacons", "text": "The beacons sing?", "next": "beacons", "effects": [{"type": "flag", "key": "rill.met"}]},
         {"id": "bands", "text": "How do I fly the ice bands?", "next": "bands", "effects": [{"type": "flag", "key": "rill.met"}]},
@@ -20,7 +20,7 @@
     "beacons": {
       "speaker": "Rill",
       "expression": "singing",
-      "text": "Every lane beacon in the Reach sings its heading every forty seconds, in Harmonic. Seventeen sings the Kepler lane, north of the Watch. Out in the tail the Choir's buoys sing where the ice was an hour ago, which is accurate, useless and the Choir's idea of a joke.",
+      "text": "Every lane beacon in the Reach sings its heading every forty seconds, in Harmonic.\nSeventeen sings the Kepler lane, north of the Watch.\nOut in the tail the Choir's buoys sing where the ice was an hour ago, which is accurate, useless and the Choir's idea of a joke.",
       "choices": [
         {"id": "bands", "text": "And the bands?", "next": "bands", "effects": []},
         {"id": "bye", "text": "A slow joke.", "next": null, "effects": []}
@@ -28,7 +28,7 @@
     },
     "bands": {
       "speaker": "Rill",
-      "text": "The tail's weather is ice on a timetable. Every band sings before it comes: the warning is on your strip, the lanes are on your chart. Sweeping at you? Get into a lane or out of its way. In a lane? Sit still and let it pass either side. It's music. Rests count.",
+      "text": "The tail's weather is ice on a timetable.\nEvery band sings before it comes: the warning is on your strip, the lanes are on your [[MAP]].\n\nSweeping at you? Get into a lane or out of its way.\nIn a lane? Sit still and let it pass either side.\nIt's music. Rests count.",
       "choices": [
         {"id": "jingle", "text": "And the jingles?", "next": "jingle", "effects": []},
         {"id": "bye", "text": "Rests count.", "next": null, "effects": []}
@@ -37,7 +37,7 @@
     "jingle": {
       "speaker": "Rill",
       "expression": "unimpressed",
-      "text": "For money, yes. Corporations, haulers, a funeral once, which was a misunderstanding. Normally I'd say get famous first. For two hundred and fifty credits I'll make an exception: four notes, your name in them, on the beacons when you've earned it. You'll hate it.",
+      "text": "For money, yes. Corporations, haulers, a funeral once, which was a misunderstanding.\nNormally I'd say get famous first. For two hundred and fifty credits I'll make an exception: four notes, your name in them, on the beacons when you've earned it.\nYou'll hate it.",
       "choices": [
         {"id": "buy", "text": "Write me one. (250 Cr)", "next": "commission", "effects": [], "requires": [{"type": "credits", "amount": 250}]},
         {"id": "bye", "text": "Not today.", "next": null, "effects": []}
@@ -46,7 +46,7 @@
     "commission": {
       "speaker": "Rill",
       "expression": "singing",
-      "text": "(Sung.) Who hauls the tail when the tail hauls back? You do, Captain, and you're never coming back... Done. Paid is paid. It goes on the beacons when you've done something worth singing about.",
+      "text": "(Sung.)\nWho hauls the tail when the tail hauls back?\nYou do, Captain, and you're never coming back...\n\nDone. Paid is paid. It goes on the beacons when you've done something worth singing about.",
       "choices": [
         {"id": "love", "text": "That's terrible. I love it.", "next": null, "effects": [{"type": "pay", "amount": 250}, {"type": "flag", "key": "rill.jingle-bought"}], "requires": [{"type": "credits", "amount": 250}]},
         {"id": "fix", "text": "Does it have to say 'never coming back'?", "next": "fix", "effects": [{"type": "pay", "amount": 250}, {"type": "flag", "key": "rill.jingle-bought"}], "requires": [{"type": "credits", "amount": 250}]}

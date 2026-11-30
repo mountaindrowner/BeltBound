@@ -5,7 +5,7 @@
     "broadcast": {
       "speaker": "Rill",
       "expression": "singing",
-      "text": "(Sung, in four notes, on every beacon in the Reach.) The Procession's in, the ice is free, come out to Pale and haul with me... That was the Choir's news jingle. I wrote it. The comet is making its closest pass in forty years, and the Choir asks every captain to come carefully. Procession Watch, in Pale, holds the manifest.",
+      "text": "(Sung, in four notes, on every beacon in the Reach.)\nThe Procession's in, the ice is free,\ncome out to Pale and haul with me...\n\nThat was the Choir's news jingle. I wrote it.\nThe comet is making its closest pass in forty years, and the Choir asks every captain to come carefully. Procession Watch, in Pale, holds the manifest.",
       "choices": [
         {"id": "paid", "text": "Who paid for the jingle?", "next": "paid", "effects": []},
         {"id": "ok", "text": "I'm on my way.", "next": null, "effects": []}

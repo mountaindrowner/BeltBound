@@ -5,7 +5,7 @@
     "call": {
       "speaker": "Dr. Lian Quill",
       "expression": "grave",
-      "text": "Captain, Ink-in-a-Cup is at the Accord buffer, the west side of the Nursery, and she would like a word before anyone goes into the Cradle. One warning. The Glassmother is not a raider: she will not chase you past her nest. She will make you very sorry inside it.",
+      "text": "Captain, Ink-in-a-Cup is at the Accord buffer, the west side of the Nursery, and she would like a word before anyone goes into the Cradle.\n\nOne warning.\nThe Glassmother is not a raider: she will not chase you past her nest.\nShe will make you very sorry inside it.",
       "choices": [
         { "id": "ok", "text": "Understood.", "next": null, "effects": [] },
         { "id": "want", "text": "Hunt or calm: which do you want?", "next": "want", "effects": [] }

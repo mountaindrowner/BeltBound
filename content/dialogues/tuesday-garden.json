@@ -29,7 +29,7 @@
     "case": {
       "speaker": "Tuesday",
       "expression": "sleuthing",
-      "text": "The detective part of us has a case. Exhibit one: the Glassmother rings at the pitch of the three old beacons round her nest. Exhibit two: her nodules ring only while she chimes, never between. Exhibit three: one of us licked a beacon. Conclusion: to calm her, read her while she sings. Also, beacons taste of pennies.",
+      "text": "The detective part of us has a case.\nExhibit one: the Glassmother rings at the pitch of the three old beacons round her nest.\nExhibit two: her nodules ring only while she chimes, never between.\nExhibit three: one of us licked a beacon.\n\nConclusion: to calm her, read her while she sings.\nAlso, beacons taste of pennies.",
       "choices": [
         { "id": "good", "text": "Good work, detective.", "next": "cook", "effects": [{ "type": "flag", "key": "glass.clue" }] },
         { "id": "licked", "text": "Which one of you licked it?", "next": "licked", "effects": [{ "type": "flag", "key": "glass.clue" }] }
