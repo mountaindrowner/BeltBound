@@ -49,8 +49,8 @@ describe('speaker → portrait mapping (content/portraits.json)', () => {
     expect(clean.filter((id) => !mapped.has(id))).toEqual([]);
   });
 
-  it('lists the twelve player pilot portraits (M6-ART-PILOT) apart from the speakers, each cleaned, candidate and with a face inside the image', () => {
-    expect(mapping.pilots.map((p) => p.portrait)).toEqual(Array.from({ length: 12 }, (_, i) => `portrait.pilot.${String(i + 1).padStart(2, '0')}`));
+  it('lists the twenty player pilot portraits (M6-ART-PILOT, 01-12 and addendum B 13-20) apart from the speakers, each cleaned, candidate and with a face inside the image', () => {
+    expect(mapping.pilots.map((p) => p.portrait)).toEqual(Array.from({ length: 20 }, (_, i) => `portrait.pilot.${String(i + 1).padStart(2, '0')}`));
     for (const p of mapping.pilots) {
       expect(p.expressions, p.portrait).toEqual(['neutral']);
       expect(existsSync(`${CLEAN}/${p.portrait}.neutral.png`), p.portrait).toBe(true);
@@ -100,7 +100,7 @@ describe('compiled portraits and scenes', () => {
   it('lists every cleaned portrait at 96x112 with alpha, and every scene at 480x270 opaque, as PixelLab candidates', () => {
     expect(build.errors).toEqual([]);
     const portraits = Object.entries(registry.portraits);
-    expect(portraits.length).toBe(75);
+    expect(portraits.length).toBe(83);
     for (const [id, p] of portraits) {
       expect(p, id).toMatchObject({ file: `portraits/${id}.png`, width: 96, height: 112, source: 'pixellab', approval: 'candidate' });
       const raster = build.images.get(p.file)!;

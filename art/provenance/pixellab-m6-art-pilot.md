@@ -14,3 +14,16 @@ Batch-level record. Each cleaned asset has its own record, `art/provenance/portr
 - Approval: everything is **candidate** until the owner decides in `docs/production/ART_REVIEW.md`.
 - Terms: this session did not read PixelLab's terms of service or licence; the terms snapshot or link that masterplan §09.1 asks for is still owed. Do not assume exclusive rights.
 - Evidence: `docs/testing/evidence/m6-art-pilot/pilots-chosen.png` (the 12 picks at 3× and 1×) and `pilots-all-candidates.png` (all 48 candidates at 2×, picks outlined).
+
+## Addendum B: eight more pilots (13-20), 10 men and 10 women
+
+- Owner, 2026-11-30: the set is to be exactly 10 men and 10 women, 8 more within the remaining 80 of the 200 cap. As generated the twelve read as 6 men (01, 04, 05, 07, 08, 10) and 6 women (02, 03, 06, 09, 11, 12); the manifest notes of 04, 08 and 12 now say how they read (prompts unchanged).
+- Manifest: `addendumB` in `art/pixellab/manifest-m6-art-pilot.json`, with all 8 prompts, committed before the first call of the addendum (commit "M6-ART-PILOT addendum B manifest"). Men 13-16, women 17-20; gender stated plainly; none repeats glasses, an eye patch, a headscarf or goggles.
+- Balance: 5966.7 before the first call, 5886.7 after the last (`GET /v2/balance` before and after every call). **Used: 80, so the batch total is 200 of the 200 cap.** Each call's charge was read from its response (`usage`, `billing_usage`: 10 each) and equals the balance drop.
+- Calls: 8, one per pilot, same endpoint and settings as 01-12 (96×112, `no_background`, `target_palette` max 32, `style_options` outline/detail/shading true and colour palette false, Mara's cleaned neutral as `style_image`, the same prompt preamble and tail). From a throwaway scratch script outside the repository that refused a second call for the same portrait and any call that could pass 80 or the stop line; never from repo scripts or CI. Auth injected by the proxy; no key sent, printed or stored.
+- Rerolls: none, and none possible under the cap. Every call had at least one candidate that passed the style gate, so no portrait is marked as needing a redo.
+- Raw: `art/pixellab/raw/portrait.pilot.{13…20}.neutral/<n>.png` with sidecars (32 images, unmodified). Cleaned picks: `art/pixellab/clean/portrait.pilot.{13…20}.neutral.png` (96×112, hard alpha, 32 colours, one connected figure; only invisible colour values under transparent pixels zeroed). One record each in `art/provenance/portrait.pilot.<NN>.neutral.md`.
+- Seen in the rejects: text-like chest labels or letters (14/2, 20/1, 20/3, 20/2's shoulder patch), a closer crop than the set (13/4, 19/4), a hand raised to the collar (13/1, 17/3), a long eye scar (18/1).
+- Not quite as asked: 16's hearing aid is only a faint band behind the ear; 17's nose ring reads as a septum ring; 18's chin scar is faint and her bob has no straight fringe.
+- Evidence: `docs/testing/evidence/m6-art-pilot/pilots-20-chosen.png` (all 20 picks, men on top, women below, 2× and 1×) and `pilots-b-candidates.png` (the 32 new candidates at 2×, picks outlined).
+- Approval: everything is **candidate** until the owner decides in `docs/production/ART_REVIEW.md`.

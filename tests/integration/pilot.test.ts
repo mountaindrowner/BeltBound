@@ -25,8 +25,8 @@ const forge = (s: GameState, mutate: (raw: Record<string, unknown>) => void, sch
 };
 
 describe('content/pilot.json', () => {
-  it('lists twelve faces for the M6-ART-PILOT portraits, a default face among them, a valid default name and Random names', () => {
-    expect(content.pilot.portraits).toEqual(Array.from({ length: 12 }, (_, i) => `portrait.pilot.${String(i + 1).padStart(2, '0')}`));
+  it('lists twenty faces for the M6-ART-PILOT portraits, a default face among them, a valid default name and Random names', () => {
+    expect(content.pilot.portraits).toEqual(Array.from({ length: 20 }, (_, i) => `portrait.pilot.${String(i + 1).padStart(2, '0')}`));
     expect(content.pilot.portraits).toContain(content.pilot.defaultPortrait);
     expect(content.pilot.defaultName).toBe('Kit Marrow');
     expect(content.pilot.randomNames.length).toBeGreaterThanOrEqual(12);
@@ -76,7 +76,7 @@ describe('the SetPilot command', () => {
     const s = createNewGame(content);
     const frozen = JSON.stringify(s);
     for (const [name, portrait, code] of [
-      ['Kit', 'portrait.pilot.13', 'unknown-portrait'],
+      ['Kit', 'portrait.pilot.21', 'unknown-portrait'],
       ['Kit', 'portrait.human.mara', 'unknown-portrait'],
       ['Kit', '', 'unknown-portrait'],
       ['Kit', null, 'unknown-portrait'],
