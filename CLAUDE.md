@@ -16,3 +16,4 @@
 - Tools and tests are TypeScript run directly by Node (type stripping): use `import type`, explicit `.ts` import extensions, no enums or parameter properties.
 - Scoped rules live in .claude/rules (domain, art, security).
 - Current milestone and what is real vs planned: docs/production/STATUS.md.
+- Any player-facing words (dialogue, PIP, tutorials, missions, codex): use the narrative-writing skill; the owner's bible in narrative/doctrine/ is the authority.
