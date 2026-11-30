@@ -23,7 +23,7 @@
   "nodes": {
     "hail": {
       "speaker": "Captain Kade",
-      "text": "So you are the contractor with my Jackal. Kade, of the Red Wake. Welcome to my graveyard. Everything in it belongs to the dead, and the dead owe me, because I am the only one who visits.",
+      "text": "So you are the contractor with my Jackal. Kade, of the Red Wake.\nWelcome to my graveyard. Everything in it belongs to the dead, and the dead owe me, because I am the only one who visits.",
       "choices": [
         {
           "id": "dead",
@@ -62,7 +62,7 @@
     },
     "dead": {
       "speaker": "Captain Kade",
-      "text": "Parking. Forty years of it. Somebody has to collect, and I am very good at being somebody. The Compact calls it piracy. I call it a tax with better manners.",
+      "text": "Parking. Forty years of it. Somebody has to collect, and I am very good at being somebody.\nThe Compact calls it piracy. I call it a tax with better manners.",
       "choices": [
         {
           "id": "what",
@@ -86,7 +86,7 @@
     },
     "what": {
       "speaker": "Captain Kade",
-      "text": "Today? Nothing. You are collecting seals for Sorrel Vane, and when you have all three you will hold the only key to Kepler. On that day I will want a share. Go on. Lift them out. I will be here; I always am.",
+      "text": "Today? Nothing.\nYou are collecting seals for Sorrel Vane, and when you have all three you will hold the only key to Kepler. On that day I will want a share.\nGo on. Lift them out. I will be here; I always am.",
       "choices": [
         {
           "id": "bye",
@@ -111,7 +111,7 @@
     "demand": {
       "speaker": "Captain Kade",
       "expression": "stern",
-      "text": "Three seals. Now my share. The Helix Gate is worth more than this whole graveyard, and I have kept it safe for nobody for twenty years. So: pay me my share, or try to take the road from me. Or be clever. I like clever, up to a point.",
+      "text": "Three seals. Now my share.\nThe Helix Gate is worth more than this whole graveyard, and I have kept it safe for nobody for twenty years.\n\nSo:\npay me my share,\nor try to take the road from me,\nor be clever. I like clever, up to a point.",
       "choices": [
         {
           "id": "terms",
@@ -161,7 +161,7 @@
     },
     "terms": {
       "speaker": "Captain Kade",
-      "text": "Forty carbon, the kind the Bountiful Remainder carried: it was going to be armour, and I like armour. Or fifteen hundred credits, which is what a Jackal crew charges to walk away. I like symmetry. Either way nobody is hurt and the books balance.",
+      "text": "Forty [[CARBON]], the kind the Bountiful Remainder carried: it was going to be armour, and I like armour.\nOr fifteen hundred credits, which is what a Jackal crew charges to walk away. I like symmetry.\n\nEither way nobody is hurt and the books balance.",
       "choices": [
         {
           "id": "carbon",
@@ -228,7 +228,7 @@
     "paid-now": {
       "speaker": "Captain Kade",
       "expression": "pleased",
-      "text": "Pleasure. You see? Nobody is hurt, the books balance, and the road to the Ninth Hour is yours. Go and wake your gate. Tell Sorrel her stamp is crooked; it annoys her, and I like to stay in touch.",
+      "text": "Pleasure. You see? Nobody is hurt, the books balance, and the road to the Ninth Hour is yours. Go and wake your gate.\nTell Sorrel her stamp is crooked; it annoys her, and I like to stay in touch.",
       "choices": [
         {
           "id": "bye",
@@ -240,7 +240,7 @@
     },
     "paid-quiet": {
       "speaker": "Captain Kade",
-      "text": "No papers. No record of you, no record of this. Seven hundred and fifty, and it never happened, which is my favourite kind of transaction. Go and wake your gate.",
+      "text": "No papers. No record of you, no record of this.\nSeven hundred and fifty, and it never happened, which is my favourite kind of transaction.\nGo and wake your gate.",
       "choices": [
         {
           "id": "bye",
@@ -253,7 +253,7 @@
     "fight-warn": {
       "speaker": "Captain Kade",
       "expression": "stern",
-      "text": "You want the Breaker. Fine. Understand one thing: once her guns are warm, we do not talk again today. Win, and the road is yours. Lose, and come back when you are mended; she will be waiting where you left her. Watch her prow. That is all the advice you get from me.",
+      "text": "You want the Breaker. Fine.\nUnderstand one thing: once her guns are warm, we do not talk again today.\n\nWin, and the road is yours. Lose, and come back when you are mended; she will be waiting where you left her.\nWatch her prow. That is all the advice you get from me.",
       "choices": [
         {
           "id": "fight",
@@ -271,7 +271,7 @@
     },
     "clever": {
       "speaker": "Captain Kade",
-      "text": "Clever, then. My lookouts watch the core and every lane out of it. They do not watch the dark side of the big hulls on the east edge; nobody can see a thing in there, which is why I do not bother. If you find a way through that, I will call it fair, and you will owe me nothing but a good story.",
+      "text": "Clever, then. My lookouts watch the core and every lane out of it.\nThey do not watch the dark side of the big hulls on the east edge; nobody can see a thing in there, which is why I do not bother.\n\nIf you find a way through that, I will call it fair, and you will owe me nothing but a good story.",
       "choices": [
         {
           "id": "back",
@@ -342,7 +342,7 @@
     },
     "hand-credits": {
       "speaker": "Captain Kade",
-      "text": "Fifteen hundred. Send it to the account called Symmetry. I named it myself.",
+      "text": "Fifteen hundred. Send it to the account called Symmetry.\nI named it myself.",
       "choices": [
         {
           "id": "hand",

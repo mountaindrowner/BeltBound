@@ -5,7 +5,7 @@
     "call": {
       "speaker": "Captain Kade",
       "expression": "stern",
-      "text": "Contractor. My crews came home with nothing but stories about your beacon, and stories do not pay. A claim that will not break is not worth breaking. I keep my word: no toll on the Crown. The Crownbreaker is leaving the commons. Do not take it personally. I am taking it very personally.",
+      "text": "Contractor. My crews came home with nothing but stories about your beacon, and stories do not pay.\nA claim that will not break is not worth breaking.\n\nI keep my word: no toll on the Crown. The Crownbreaker is leaving the commons.\nDo not take it personally. I am taking it very personally.",
       "choices": [
         { "id": "ok", "text": "Fly safe, Kade.", "next": null, "effects": [] },
         { "id": "next", "text": "Where will you go?", "next": "next", "effects": [] }
@@ -14,7 +14,7 @@
     "next": {
       "speaker": "Captain Kade",
       "expression": "rueful",
-      "text": "Somewhere that owns less and defends it worse. There is plenty of that. You have made Kepler boring, contractor. I hope you are pleased with yourself.",
+      "text": "Somewhere that owns less and defends it worse. There is plenty of that.\nYou have made Kepler boring, Contractor. I hope you are pleased with yourself.",
       "choices": [{ "id": "ok", "text": "Very.", "next": null, "effects": [] }]
     }
   }

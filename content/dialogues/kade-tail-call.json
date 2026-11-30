@@ -10,7 +10,7 @@
     "friendly": {
       "speaker": "Captain Kade",
       "expression": "pleased",
-      "text": "Contractor. Kade. I remember everything I do not take, and I did not take you on the Crown. So: a warning, free. The skimmers working the tail behind you fly Wake colours, but they are not mine. Freelancers. Shoot them with my blessing.",
+      "text": "Contractor. Kade. I remember everything I do not take, and I did not take you on the Crown.\n\nSo: a warning, free. The skimmers working the tail behind you fly Wake colours, but they are not mine. Freelancers.\nShoot them with my blessing.",
       "choices": [
         {"id": "why", "text": "Why tell me?", "next": "why", "effects": []},
         {"id": "thanks", "text": "Thanks, Kade.", "next": "gift", "effects": []}
@@ -26,7 +26,7 @@
     },
     "gift": {
       "speaker": "Captain Kade",
-      "text": "And two fuel cells from my own tanks, if you have the room. Call it soup.",
+      "text": "And two [[FUEL CELLS]] from my own tanks, if you have the room. Call it soup.",
       "choices": [
         {"id": "take", "text": "I'll take them.", "next": null, "effects": [{"type": "giveCargo", "resource": "resource.fuel-cell", "units": 2}, {"type": "flag", "key": "kade.tail-gift"}], "requires": [{"type": "space", "units": 2}]},
         {"id": "keep", "text": "Keep your cells, Kade.", "next": null, "effects": [{"type": "flag", "key": "kade.tail-gift"}, {"type": "reputation", "faction": "faction.red-wake", "amount": 3}]}
@@ -35,7 +35,7 @@
     "business": {
       "speaker": "Captain Kade",
       "expression": "stern",
-      "text": "Contractor. Kade. You held your claim against my crews on the Crown, and held it well. That was business. This is business too: my skimmers work the tail, and you are hauling through it. I will not call them off. I will not send them either.",
+      "text": "Contractor. Kade. You held your claim against my crews on the Crown, and held it well. That was business.\n\nThis is business too: my skimmers work the tail, and you are hauling through it.\nI will not call them off. I will not send them either.",
       "choices": [
         {"id": "understood", "text": "Then we understand each other.", "next": null, "effects": []},
         {"id": "another", "text": "Tell them to find another comet.", "next": "another", "effects": []}
@@ -51,7 +51,7 @@
     "sore": {
       "speaker": "Captain Kade",
       "expression": "stern",
-      "text": "Contractor. Kade. You put my Crownbreaker on the rocks, and my crews have long memories and short tempers. They know you are on the tail. I asked them to be reasonable. I am not sure they heard me.",
+      "text": "Contractor. Kade. You put my Crownbreaker on the rocks, and my crews have long memories and short tempers.\nThey know you are on the tail. I asked them to be reasonable. I am not sure they heard me.",
       "choices": [
         {"id": "send", "text": "Then let them come.", "next": null, "effects": [{"type": "raid", "delaySeconds": 25}, {"type": "flag", "key": "kade.tail-call"}]},
         {"id": "coming", "text": "The Crownbreaker had it coming.", "next": "coming", "effects": [{"type": "raid", "delaySeconds": 25}, {"type": "flag", "key": "kade.tail-call"}]}

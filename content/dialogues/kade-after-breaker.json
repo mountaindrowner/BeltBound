@@ -5,7 +5,7 @@
     "call": {
       "speaker": "Captain Kade",
       "expression": "rueful",
-      "text": "Contractor. Kade, from a lifeboat that smells of the Breaker's last meal. Twenty years I flew her, and you took her apart in an afternoon. I watched the telegraphs too; you read them better than my gunners did. The road to the Ninth Hour is yours. You paid for it, just not in credits.",
+      "text": "Contractor. Kade, from a lifeboat that smells of the Breaker's last meal.\n\nTwenty years I flew her, and you took her apart in an afternoon. I watched the telegraphs too; you read them better than my gunners did.\n\nThe road to the Ninth Hour is yours. You paid for it, just not in credits.",
       "choices": [
         { "id": "hurt", "text": "Are you hurt?", "next": "hurt", "effects": [] },
         { "id": "carbon", "text": "You should have taken the carbon.", "next": "carbon", "effects": [] },
@@ -15,7 +15,7 @@
     "hurt": {
       "speaker": "Captain Kade",
       "expression": "rueful",
-      "text": "My pride has a hull breach. The rest of me is fine. The Red Wake does not die in lifeboats; it gets picked up, and then it builds something bigger. You will see it. I will make sure you are the first to.",
+      "text": "I am fine. The Breaker is not, and I have entered her under losses. It is a short column, and your name is the only one in it.\n\nThe Red Wake does not die in lifeboats; it gets picked up, and then it builds something bigger.\nYou will see it. I will make sure you are the first to.",
       "choices": [{ "id": "ok", "text": "I'll be watching.", "next": null, "effects": [] }]
     },
     "carbon": {

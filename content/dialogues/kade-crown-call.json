@@ -9,7 +9,7 @@
   "nodes": {
     "call": {
       "speaker": "Captain Kade",
-      "text": "Contractor. Kade. I promised you would be the first to see something bigger, and I keep my word. Look at the Crown commons, east of your rock. Then come and talk about what you owe me. Owners always owe someone.",
+      "text": "Contractor. Kade. I promised you would be the first to see something bigger, and I keep my word.\n\nLook at the Crown commons, south-east of your rock. Then come and talk about what you owe me.\nOwners always owe someone.",
       "choices": [
         { "id": "ok", "text": "I'll come and look.", "next": null, "effects": [] },
         { "id": "what", "text": "What do you want, Kade?", "next": "what", "effects": [] }
@@ -18,7 +18,7 @@
     "call-beaten": {
       "speaker": "Captain Kade",
       "expression": "pleased",
-      "text": "Contractor. Kade, and not from a lifeboat this time. I told you the Wake builds something bigger, and that you would be the first to see it. I keep my word. She is on the Crown commons, east of your rock. Come and look at her before you decide what you owe me.",
+      "text": "Contractor. Kade, and not from a lifeboat this time.\nI told you the Wake builds something bigger, and that you would be the first to see it. I keep my word.\n\nShe is on the Crown commons, south-east of your rock. Come and look at her before you decide what you owe me.",
       "choices": [
         { "id": "ok", "text": "I'll come and look.", "next": null, "effects": [] },
         { "id": "what", "text": "What do you want, Kade?", "next": "what", "effects": [] }
@@ -26,7 +26,7 @@
     },
     "call-paid": {
       "speaker": "Captain Kade",
-      "text": "Contractor. We have a clean ledger, you and I, and I am about to spoil it, which I regret. I have something bigger now, and I wanted you to see it first. The Crown commons, east of your rock. Come and talk about tolls.",
+      "text": "Contractor. We have a clean ledger, you and I, and I am about to spoil it, which I regret.\n\nI have something bigger now, and I wanted you to see it first. The Crown commons, south-east of your rock.\nCome and talk about tolls.",
       "choices": [
         { "id": "ok", "text": "I'll come and look.", "next": null, "effects": [] },
         { "id": "what", "text": "What do you want, Kade?", "next": "what", "effects": [] }
@@ -34,7 +34,7 @@
     },
     "call-dark": {
       "speaker": "Captain Kade",
-      "text": "Contractor. I said I would watch the dark. I did. While I was watching, I bought something bigger, and I wanted you to be the first to see it. The Crown commons, east of your rock. There is no dark side to this one.",
+      "text": "Contractor. I said I would watch the dark. I did.\nWhile I was watching, I bought something bigger, and I wanted you to be the first to see it.\n\nThe Crown commons, south-east of your rock. There is no dark side to this one.",
       "choices": [
         { "id": "ok", "text": "I'll come and look.", "next": null, "effects": [] },
         { "id": "what", "text": "What do you want, Kade?", "next": "what", "effects": [] }
