@@ -8,6 +8,7 @@ import { hailOf, passing } from '../domain/patrols.ts';
 import type { GameEvent, GameState } from '../domain/state.ts';
 import { sectorOfSite } from '../domain/world.ts';
 import { chapter6Toast, creatureEndToast } from './chapter6-views.ts';
+import { defeatView, type DefeatView } from './defeat-view.ts';
 import type { HudIcon } from './hud-views.ts';
 import { factionName, selectTarget, withControlSide } from './selectors.ts';
 import { setPieceToast } from './set-piece-toasts.ts';
@@ -32,6 +33,8 @@ export interface News {
   readonly delayMs?: number;
   /** False: told another way on the HUD (the sector name on arrival), so it goes into the log only. */
   readonly toast: boolean;
+  /** Your ship was beaten and towed (M6-FEEL-01): the card that explains it (the text is its log line). */
+  readonly defeat?: DefeatView;
 }
 
 /** The category of each event's news, where the event says something (the set pieces' and chapter 6's included). */
@@ -79,6 +82,8 @@ export class EventNews {
   private readonly wing = new Set<string>();
   /** What each spawned enemy was, so a creature's or a construct's end is not told as a pirate's. */
   private readonly spawned = new Map<string, string>();
+  /** The state after the last batch read: what the world was like just before the next one (what beat you, M6-FEEL-01). */
+  private before: GameState | null = null;
 
   constructor(content: Content) {
     this.content = content;
@@ -155,8 +160,9 @@ export class EventNews {
       if (e.type === 'EnemyDestroyed') say(e, e.bounty > 0 ? `Pirate destroyed. Bounty +${fmt(e.bounty)} Cr` : 'Ship destroyed. Nobody pays a bounty on this one.', 2200, e.bounty > 0 ? 'Pirate destroyed' : 'Ship destroyed', 'attack');
       if (e.type === 'EnemyLeft') say(e, this.hailed.has(e.enemy) ? 'The patrol moved on.' : e.reason === 'fled' ? 'The pirate limped away.' : 'The pirate broke off.');
       if (e.type === 'ShipDisabled') {
-        const lost = Object.entries(e.lost).map(([id, n]) => `${n} ${content.resources.get(id)!.name.toLowerCase()}`).join(', ');
-        say(e, `${state.shipName} disabled and towed to ${stationName(e.station)}. Tow fee ${e.fee} Cr${lost ? `, lost ${lost}` : ''}. Repair in the Workshop.`, 6000);
+        // Hull breached and towed: the card says why (M6-FEEL-01); the toast and the log carry the same story.
+        const defeat = defeatView(content, this.before, state, e);
+        out.push({ text: defeat.log, category: 'combat', toast: true, ms: 4000, short: `Hull breached · towed to ${defeat.station}`, icon: 'dock', defeat });
       }
       if (e.type === 'EnemyDisabled') {
         const t = selectTarget(content, state);
@@ -259,6 +265,7 @@ export class EventNews {
       const o = content.missions.get(objective.mission)!.stages.flatMap((x) => x.objectives).find((x) => x.id === objective.objective);
       if (o) say(objective, `Done: ${o.text}`, 2200, `Done · ${o.short ?? 'objective'}`, 'objective');
     }
+    this.before = state;
     return out;
   }
 }

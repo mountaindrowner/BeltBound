@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { Game } from '../application/game.ts';
 import { SaveService } from '../application/save-service.ts';
 import { courseWaypoint, selectSectorMap, type Course } from '../application/navigation.ts';
-import { objectiveChip, pickEntity, selectBossBar, selectHud, selectTarget, targetInfo } from '../application/selectors.ts';
+import { objectiveChip, pickEntity, selectBossBar, selectHud, selectTarget, speedGauge, targetInfo } from '../application/selectors.ts';
 import { EventNews, newsDrafts } from '../application/event-news.ts';
 import type { MessageCategory } from '../domain/message-log.ts';
 import { drawSector } from '../ui/map-draw.ts';
@@ -19,6 +19,8 @@ import type { AssetRegistry } from '../render/asset-registry.ts';
 import { FlightScene } from '../render/flight-scene.ts';
 import { toViewRects, type Rect } from '../render/edge-markers.ts';
 import { fitView } from '../render/pixel-math.ts';
+import { zoomedHeight } from '../render/flight-camera.ts';
+import { DefeatCard } from '../ui/defeat-card.ts';
 import { el } from '../ui/dom.ts';
 import { Hud } from '../ui/hud.ts';
 import { setIconAtlas } from '../ui/icons.ts';
@@ -144,6 +146,8 @@ async function boot(): Promise<void> {
   let menuPaused = false;
   /** The target info panel is open: the game waits, like under the menu (M5-HUD-01). */
   let infoPaused = false;
+  /** "Hull breached" is showing (M6-FEEL-01): the game waits until the player has read it. */
+  let defeatPaused = false;
   let saveNote = 'Not saved yet.';
   let reviewIndex = -1;
   let liveCounter = 0;
@@ -327,6 +331,9 @@ async function boot(): Promise<void> {
     infoPaused = false;
     input.cancelAll();
   };
+  const defeat = new DefeatCard();
+  /** When the shield and hull bars last rang for a hit (real ms; M6-FEEL-01). */
+  const hitRungAt = { hull: -Infinity, shield: -Infinity };
   const info = new TargetInfo(portraits, () => closeInfo(), (tab, id) => {
     // The info panel's "Codex entry" link (M5-UI-02): the ship menu's Codex on that entry; still paused.
     closeInfo();
@@ -425,6 +432,17 @@ async function boot(): Promise<void> {
   game.subscribe((events, state) => audio.onEvents(events, state));
   game.subscribe((events) => {
     coach.onEvents(events, performance.now());
+    // Hits on your ship ring the vitals bar that took them (M6-FEEL-01; the scene draws the pulse and sparks).
+    const now = performance.now();
+    for (const e of events) {
+      if (e.type !== 'ShipHit') continue;
+      for (const kind of ['shield', 'hull'] as const) {
+        if (e[kind] > 0 && now - hitRungAt[kind] >= 200) {
+          hitRungAt[kind] = now;
+          hud.hit(kind);
+        }
+      }
+    }
   });
   game.onRejected(() => audio.onRejected());
   // What happens is told as news (src/application/event-news.ts): each item a toast (some a moment later, the sector
@@ -436,6 +454,17 @@ async function boot(): Promise<void> {
     const mustSave = events.some((e) => SAVE_ON.has(e.type));
     const told = news.read(game.state, events, mirrored);
     for (const n of told) {
+      // Beaten and towed (M6-FEEL-01): the card says what happened, over the station sheet; the game waits for it.
+      if (n.defeat) {
+        closeInfo();
+        defeatPaused = true;
+        input.cancelAll();
+        defeat.open(n.defeat, () => {
+          defeatPaused = false;
+          input.cancelAll();
+        });
+        continue;
+      }
       if (!n.toast) continue;
       if (n.delayMs === undefined) hud.showToast(n.text, n.ms, n.short, n.icon);
       else window.setTimeout(() => hud.showToast(n.text, n.ms, n.short, n.icon), n.delayMs);
@@ -461,6 +490,11 @@ async function boot(): Promise<void> {
       return { marks: scene.edgeMarks.map((m) => ({ x: c.left + m.x * k, y: c.top + m.y * k })), half: 7 * k, boxes: hud.boxes(), card: el('target-card').dataset['place'] ?? '0', bossLow: el('hud').classList.contains('boss-low'), info: info.isOpen };
     };
     (window as unknown as { beltbornAudioMusic: () => string | null }).beltbornAudioMusic = () => audioEngine.musicSource;
+    // QA: where a world point is on screen in CSS pixels, and CSS pixels per world unit, as last drawn (the camera leads
+    // the ship and widens at speed since M6-FEEL-01, so the ship is no longer always in the middle).
+    (window as unknown as { beltbornWorldToScreen: (x: number, y: number) => unknown }).beltbornWorldToScreen = (x, y) => scene.worldToScreen(x, y);
+    // QA: the flight camera's state (lead in view pixels, zoom, logical canvas size) and whether "Hull breached" is showing.
+    (window as unknown as { beltbornCamera: () => unknown }).beltbornCamera = () => ({ ...scene.cameraState(), canvas: { width: phaser.canvas.width, height: phaser.canvas.height }, defeat: defeat.isOpen });
     // QA: frame timing ring (simulation, scene update, draw submission, frame interval in ms), oldest first; `since` is a frame count from an earlier read.
     (window as unknown as { beltbornTiming: (since?: number) => unknown }).beltbornTiming = (since = 0) => {
       const t = scene.timing;
@@ -481,17 +515,23 @@ async function boot(): Promise<void> {
   };
 
   const view = fitView(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
-  const isPaused = (): boolean => menuPaused || infoPaused || document.hidden || (front?.blocking ?? false);
+  /** The fit at rest, and the logical height the flight camera has widened the view to (M6-FEEL-01). */
+  let fitNow = view;
+  let viewHeight = view.height;
+  const isPaused = (): boolean => menuPaused || infoPaused || defeatPaused || document.hidden || (front?.blocking ?? false);
   // Things to say when the game first appears (a skipped save, colony output while away): after the title, if there is one.
   let greeting: (() => void) | null = null;
   const waypoint = (): { x: number; y: number; label: string; distance: number; viaGate: boolean } | null => (course ? courseWaypoint(content, game.state, course) : null);
   // The HUD's boxes in view pixels, for the edge markers (re-converted whenever the HUD re-measures them).
   let hudCss: readonly Rect[] | null = null;
   let hudView: readonly Rect[] = [];
+  let hudViewWidth = 0;
   const hudBoxes = (): readonly Rect[] => {
     const boxes = hud.boxes();
-    if (boxes !== hudCss) {
+    // The logical canvas widens at speed (M6-FEEL-01): its new width changes the conversion too.
+    if (boxes !== hudCss || phaser.canvas.width !== hudViewWidth) {
       hudCss = boxes;
+      hudViewWidth = phaser.canvas.width;
       const c = phaser.canvas.getBoundingClientRect();
       hudView = toViewRects(boxes, { left: c.left, top: c.top, right: c.right, bottom: c.bottom }, phaser.canvas.width);
     }
@@ -506,6 +546,13 @@ async function boot(): Promise<void> {
     waypoint: () => waypoint(),
     reducedMotion: () => reducedMotion,
     hudBoxes,
+    zoomView: (zoom) => {
+      const height = zoomedHeight(fitNow.height, zoom);
+      if (height !== viewHeight) {
+        viewHeight = height;
+        applyFit();
+      }
+    },
     onFrame: () => {
       if (!front?.blocking) audio.onFrame(game.state, isPaused() || panels.kind === 'map');
       if (!panels.isOpen) {
@@ -544,6 +591,7 @@ async function boot(): Promise<void> {
       if (liveCounter % 6 === 0 && !panels.isOpen) drawSector(minimap, selectSectorMap(content, game.state), { compact: true, waypoint: wp, selected: game.state.target });
       const targetView = selectTarget(content, game.state);
       const hudView = selectHud(content, game.state);
+      hud.setSpeed(speedGauge(content, game.state));
       const bossView = selectBossBar(content, game.state);
       // Where the target and a boss are on screen, so the target chip and the boss bar never sit on them (M4-12, M5-HUD-01).
       const onScreen = targetView ? scene.worldToScreen(targetView.x, targetView.y) : null;
@@ -607,9 +655,18 @@ async function boot(): Promise<void> {
     scene,
   });
 
+  /**
+   * The canvas: the largest whole device-pixel scale (fitView). At speed the flight camera widens the view (M6-FEEL-01):
+   * the logical canvas grows to `viewHeight` in whole steps with the same shape while its CSS box stays put, so every
+   * world pixel is still drawn once on whole pixels and only the final upscale to device pixels is slightly uneven.
+   */
   const applyFit = (): void => {
     const fit = fitView(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
-    phaser.scale.resize(fit.width, fit.height);
+    if (fit.height !== fitNow.height || fit.width !== fitNow.width) viewHeight = fit.height;
+    fitNow = fit;
+    const height = Math.max(fit.height, viewHeight);
+    const width = Math.round((fit.width * height) / fit.height);
+    if (phaser.canvas.width !== width || phaser.canvas.height !== height) phaser.scale.resize(width, height);
     phaser.canvas.style.width = `${fit.cssWidth}px`;
     phaser.canvas.style.height = `${fit.cssHeight}px`;
     hud.relayout();
@@ -673,6 +730,10 @@ async function boot(): Promise<void> {
   window.addEventListener('keydown', (e) => {
     if (e.code !== 'Escape') return;
     if (front?.back()) return;
+    if (defeat.isOpen) {
+      defeat.close();
+      return;
+    }
     if (info.isOpen) {
       closeInfo();
       return;

@@ -1,0 +1,65 @@
+{
+  "id": "icon.hud.speed.24",
+  "assetVersion": 1,
+  "kind": "icon",
+  "approval": "candidate",
+  "description": "HUD icon 24x24, speed: two forward chevrons with speed lines behind them (M6-FEEL-01 speed gauge; candidate, pipeline icon set).",
+  "forward": "north",
+  "size": [
+    24,
+    24
+  ],
+  "pivot": [
+    12,
+    12
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "A": {
+      "ramp": "coolant-teal",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "E": {
+      "ramp": "coolant-teal",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "........................",
+    "........................",
+    "........................",
+    "........A.....A.........",
+    "........AA....AA........",
+    "........AAA...AAA.......",
+    "BBB......AAA...AAA......",
+    "..........AAA...AAA.....",
+    "BBBBB......AAA...AAA....",
+    "............AAA...AAA...",
+    "BBBBBBB......AAE...AAE..",
+    ".............AAEE..AAEE.",
+    "BBBBBBB......AAE...AAE..",
+    "............AAA...AAA...",
+    "BBBBB......AAA...AAA....",
+    "..........AAA...AAA.....",
+    "BBB......AAA...AAA......",
+    "........AAA...AAA.......",
+    "........AA....AA........",
+    "........A.....A.........",
+    "........................",
+    "........................",
+    "........................",
+    "........................"
+  ],
+  "anchors": []
+}
