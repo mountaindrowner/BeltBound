@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { OUT_OF_ARC, selectTarget } from '../../src/application/selectors.ts';
+import { actionBar, OUT_OF_ARC, selectTarget } from '../../src/application/selectors.ts';
 import { playerFires } from '../../src/audio/routing.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent } from '../../src/content/load.ts';
@@ -114,6 +114,8 @@ describe('firing arcs (M6-COMBAT-01)', () => {
     expect(hits(held.events)).toBe(0);
     expect(held.state.encounter.enemy!.hull).toBe(abeam.encounter.enemy!.hull);
     expect(selectTarget(content, abeam)!.action).toMatchObject({ kind: 'cease', reason: OUT_OF_ARC });
+    // The big button says so too, with a warning icon, instead of FIRING.
+    expect(actionBar(selectTarget(content, abeam)).primary).toMatchObject({ word: 'NO ARC', icon: 'warn' });
     expect(playerFires(content, abeam)).toEqual([]);
     // Ahead of it (north), the same gun fires within one cycle, a shot of its cadence's weight.
     const ahead = withTarget(pilot(content, 'hull.union.kestrel', { 'weapon-1': AC }), 0, -100);
