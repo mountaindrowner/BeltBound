@@ -21,7 +21,12 @@
     { "id": "music.pale-procession.combat", "raw": "music.pale-procession.combat/4.mp3" },
     { "id": "music.nacre-gardens.calm", "raw": "music.nacre-gardens.calm/5.mp3" },
     { "id": "music.nacre-gardens.tension", "raw": "music.nacre-gardens.tension/6.mp3" },
-    { "id": "music.nacre-gardens.combat", "raw": "music.nacre-gardens.combat/4.mp3" }
+    { "id": "music.nacre-gardens.combat", "raw": "music.nacre-gardens.combat/4.mp3" },
+    { "id": "music.anchor-of-home.cyberfolk.calm", "raw": "music.anchor-of-home.cyberfolk.calm/3.mp3" },
+    { "id": "music.anchor-of-home.cyberfolk.tension", "raw": "music.anchor-of-home.cyberfolk.tension/4.mp3" },
+    { "id": "music.anchor-of-home.cyberfolk.combat", "raw": "music.anchor-of-home.cyberfolk.combat/4.mp3" },
+    { "id": "music.beltborn-title.cyberfolk.calm", "raw": "music.beltborn-title.cyberfolk.calm/6.mp3" },
+    { "id": "music.beltborn-title.cyberfolk.tension", "raw": "music.beltborn-title.cyberfolk.tension/4.mp3" }
   ],
   "effects": [
     { "id": "ui.select", "raw": "ui.select/1.wav" },

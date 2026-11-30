@@ -1,0 +1,337 @@
+{
+  "batch": "M5-AUDIO-02",
+  "ticket": "M5-AUDIO-02 (M6-MUSIC-01)",
+  "note": "PixelLab music pilot manifest, written and committed before any generation. Owner approval 2026-11-30 (docs/production/DECISIONS.md, 'owner PC playtest decisions (M6)'): move the music from 'a little too classical, symphonic, orchestra type' to 'a kind of neo, neon, cyber folk'; for the full set later 'each should have unique vibes and styling and indie trendy quirky vibes'. Pilot scope: Anchor of Home (calm, tension, combat) and the title theme (calm, tension). Hard cap 100 subscription generations (the subscription.generations unit of GET /v2/balance). Generation runs only from throwaway scratch scripts, in small sub-batches with the balance read before each, never from repo scripts or CI; auth is injected by the proxy and no key is sent, printed or stored. Raw results unmodified in audio/pixellab/raw/<asset-id>/<n>.mp3 with JSON request sidecars (unpicked takes kept out of git under artifacts/, as in M5-AUDIO-01); cleaned picks in audio/pixellab/clean/ by tools/audio/clean.ts recipes; one provenance record per file in audio/provenance/. Everything is candidate until the owner listens. No vocals, no speech, no artist or real-person names, no lookalikes of existing songs; a take the service refuses (for example as matching a recording in its catalog) is rejected and recorded.",
+  "approval": "candidate",
+  "generationCap": 100,
+  "stopLine": "the scratch client refuses any call that would take this batch's own spend past 90 generations, leaving the last 10 untouched",
+  "balanceBefore": 6359.7,
+  "expectedGenerations": {
+    "plan": 70,
+    "contingency": 14,
+    "contingencyRule": "at most one re-take of one song (10) and its loop (4), or re-loops (4 each), only where a take is refused, clearly unusable (dropout, vocals, wrong length) or its seam or low end fails the measures; written into this manifest's 'rerolls' list before the call",
+    "ceilingWithContingency": 84
+  },
+  "keepPrevious": "The orchestral M5-AUDIO-01 takes stay in the repository under their ids (music.anchor-of-home.calm|tension|combat, music.beltborn-title.calm|tension): raw, cleaned file, clean index entry, recipe and provenance unchanged except for a 'previous' note. The new takes get new ids (music.anchor-of-home.cyberfolk.<mood>, music.beltborn-title.cyberfolk.<mood>); only the active `samples` of the two themes in content/audio.json change, so a rollback is a content edit.",
+  "method": [
+    "A: balance; Anchor calm base song (POST /v2/music, 2 takes, 10). Measure both (length, LUFS/LRA/true peak, band shares, envelope eighths, spectrogram); pick; loop the pick (4).",
+    "B: balance; Anchor tension and combat as restyles of the chosen calm take (restyle_song_id, 10 each); pick each; loop each pick (4 each).",
+    "C: balance; title calm base song (10); pick; loop (4).",
+    "D: balance; title tension restyle of the chosen title calm take (10); pick; loop (4).",
+    "Each pick is cleaned with node tools/audio/clean.ts (loop body at the returned loop points plus 0.5 s periodic pad, 30 Hz high-pass, one gain to -16 LUFS, true peak <= -1.5 dBTP, stereo MP3 96 kbps) and wired with the M5-AUDIO-01 level method (predicted in-mix RMS -24.08 dBFS)."
+  ],
+  "direction": {
+    "owner": "neo / neon cyber folk; later each region its own unique vibe, indie, trendy, quirky",
+    "palette": "warm acoustic folk instruments (plucked guitar or banjo, fiddle, accordion, hand percussion, whistles) meeting neon synths (analogue pads, arpeggiators, chiptune leads, gated drums, tape wobble); loopable background music",
+    "avoid": "orchestra, string sections, choir, timpani, brass sections, cinematic trailer build-ups, vocals; no artist names, real-person names or named songs",
+    "themes": {
+      "music.anchor-of-home": "Cosy lo-fi cyber-folk: Dock Nine and the worn Kestrel as a lived-in kitchen. Acoustic plucks (guitar, banjo), wheezy accordion and tin whistle over warm analogue pads, a slow arpeggiator, tape wobble and dusty hand percussion; a toy-synth blip for quirk. Calm stays small and warm, tension strips it to a muted banjo ostinato and glitchy echoes, combat turns it into scrappy neon folk-punk with fiddle, gated drums and a sawtooth arpeggiator.",
+      "music.beltborn-title": "Anthemic neon cyber-folk: bigger and brighter than Home, in a different key (A major) and faster (100 BPM against 84). A singable fiddle and whistle hook, ringing twelve-string strums, gated-reverb stomp-and-clap drums and shimmering arpeggiated synths, with a chiptune lead answering an octave up. Tension is the same hook far away on a whistle over a pulsing filtered arpeggiator."
+    }
+  },
+  "endpoints": {
+    "music": "POST /v2/music: style, instrumental, bpm, length_s (base only), exclude, style_weight, name, restyle_song_id (same melody, new style). Two takes, 10 generations, charged only when made (OpenAPI read 2026-11-30). Poll GET /v2/music/{id}.",
+    "loop": "POST /v2/music/{song_id}/loop (no body): two loop takes with loop_start_s/loop_end_s, 4 generations, charged only when made; completed instrumental songs only, not a loop itself."
+  },
+  "music": [
+    {
+      "assetId": "music.anchor-of-home.cyberfolk.calm",
+      "category": "music-loop",
+      "theme": "music.anchor-of-home",
+      "themeTitle": "Anchor of Home",
+      "mood": "calm",
+      "key": "D major pentatonic",
+      "bpm": 84,
+      "flavour": "Cosy lo-fi cyber-folk: Dock Nine and the worn Kestrel as a lived-in kitchen. Acoustic plucks (guitar, banjo), wheezy accordion and tin whistle over warm analogue pads, a slow arpeggiator, tape wobble and dusty hand percussion; a toy-synth blip for quirk. Calm stays small and warm, tension strips it to a muted banjo ostinato and glitchy echoes, combat turns it into scrappy neon folk-punk with fiddle, gated drums and a sawtooth arpeggiator.",
+      "replacesActive": "music.anchor-of-home.calm",
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "Cosy lo-fi cyber-folk theme for a worn little space dock that feels like home, in D major pentatonic. A warm fingerpicked acoustic guitar and a plucky banjo trade the main melody, a wheezy accordion holds soft chords, a tin whistle answers each phrase, a warm analogue synth pad and a slow bubbling arpeggiator glow underneath with gentle tape wobble, and hand percussion keeps an easy shuffle: cajon, shaker and a soft dusty drum machine. A quirky detuned toy-synth blip now and then, like a friendly ship's computer. Indie, playful and homely, unhurried; it keeps flowing with no big ending.",
+            "instrumental": true,
+            "bpm": 84,
+            "exclude": "vocals, singing, choir, spoken word, orchestra, orchestral strings, string section, symphonic, cinematic trailer, timpani, brass section, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.65,
+            "name": "BELTBORN Anchor of Home cyber-folk (calm)",
+            "length_s": 100
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.anchor-of-home.cyberfolk.calm.mp3 (stereo MP3 96 kbps, loop body 60-120 s, -16 LUFS integrated, true peak <= -1.5 dBTP)"
+    },
+    {
+      "assetId": "music.anchor-of-home.cyberfolk.tension",
+      "category": "music-loop",
+      "theme": "music.anchor-of-home",
+      "themeTitle": "Anchor of Home",
+      "mood": "tension",
+      "key": "D major pentatonic",
+      "bpm": 84,
+      "flavour": "Cosy lo-fi cyber-folk: Dock Nine and the worn Kestrel as a lived-in kitchen. Acoustic plucks (guitar, banjo), wheezy accordion and tin whistle over warm analogue pads, a slow arpeggiator, tape wobble and dusty hand percussion; a toy-synth blip for quirk. Calm stays small and warm, tension strips it to a muted banjo ostinato and glitchy echoes, combat turns it into scrappy neon folk-punk with fiddle, gated drums and a sawtooth arpeggiator.",
+      "replacesActive": "music.anchor-of-home.tension",
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "The same melody as uneasy cyber-folk: a muted palm-picked banjo ostinato carries the melody, a low pulsing analogue synth throbs in the mid register, a ticking drum machine with a dry gated snare and a soft cajon keeps a taut pulse, a detuned accordion drone wavers, and a thin bitcrushed chiptune echo of the whistle line glitches in the distance under tape wobble. Wary and restrained, steady tempo, no big drum fills, keeps flowing with no ending.",
+            "instrumental": true,
+            "bpm": 84,
+            "exclude": "vocals, singing, choir, spoken word, orchestra, orchestral strings, string section, symphonic, cinematic trailer, timpani, brass section, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.65,
+            "name": "BELTBORN Anchor of Home cyber-folk (tension)",
+            "restyle_song_id": "<chosen take of music.anchor-of-home.cyberfolk.calm>"
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.anchor-of-home.cyberfolk.tension.mp3 (stereo MP3 96 kbps, loop body 60-120 s, -16 LUFS integrated, true peak <= -1.5 dBTP)"
+    },
+    {
+      "assetId": "music.anchor-of-home.cyberfolk.combat",
+      "category": "music-loop",
+      "theme": "music.anchor-of-home",
+      "themeTitle": "Anchor of Home",
+      "mood": "combat",
+      "key": "D major pentatonic",
+      "bpm": 84,
+      "flavour": "Cosy lo-fi cyber-folk: Dock Nine and the worn Kestrel as a lived-in kitchen. Acoustic plucks (guitar, banjo), wheezy accordion and tin whistle over warm analogue pads, a slow arpeggiator, tape wobble and dusty hand percussion; a toy-synth blip for quirk. Calm stays small and warm, tension strips it to a muted banjo ostinato and glitchy echoes, combat turns it into scrappy neon folk-punk with fiddle, gated drums and a sawtooth arpeggiator.",
+      "replacesActive": "music.anchor-of-home.combat",
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "The same melody as driving neon folk-punk: a stomping drum machine with a punchy kick, gated snare and handclaps, a fast fiddle carries the melody, a hard-strummed banjo and acoustic guitar chug, a bright sawtooth arpeggiator races underneath, a buzzy square-wave chiptune lead answers the fiddle, and a pumping mid-register synth bass drives it on. Urgent, scrappy and fun, steady tempo, keeps driving with no ending.",
+            "instrumental": true,
+            "bpm": 84,
+            "exclude": "vocals, singing, choir, spoken word, orchestra, orchestral strings, string section, symphonic, cinematic trailer, timpani, brass section, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.65,
+            "name": "BELTBORN Anchor of Home cyber-folk (combat)",
+            "restyle_song_id": "<chosen take of music.anchor-of-home.cyberfolk.calm>"
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.anchor-of-home.cyberfolk.combat.mp3 (stereo MP3 96 kbps, loop body 60-120 s, -16 LUFS integrated, true peak <= -1.5 dBTP)"
+    },
+    {
+      "assetId": "music.beltborn-title.cyberfolk.calm",
+      "category": "music-loop",
+      "theme": "music.beltborn-title",
+      "themeTitle": "Beltborn Title",
+      "mood": "calm",
+      "key": "A major",
+      "bpm": 100,
+      "flavour": "Anthemic neon cyber-folk: bigger and brighter than Home, in a different key (A major) and faster (100 BPM against 84). A singable fiddle and whistle hook, ringing twelve-string strums, gated-reverb stomp-and-clap drums and shimmering arpeggiated synths, with a chiptune lead answering an octave up. Tension is the same hook far away on a whistle over a pulsing filtered arpeggiator.",
+      "replacesActive": "music.beltborn-title.calm",
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "Anthemic neon cyber-folk title theme for a space mining adventure, in A major. A big singable hook on a bright fiddle doubled by a tin whistle, a ringing strummed twelve-string acoustic guitar, shimmering arpeggiated analogue synths and wide detuned neon pads, a stomping floor-tom and handclap groove with big gated-reverb drums, and a sparkly chiptune lead answering the hook an octave up. Hopeful and wide like neon signs over an asteroid belt at dawn; indie, a little quirky, keeps flowing with no big ending.",
+            "instrumental": true,
+            "bpm": 100,
+            "exclude": "vocals, singing, choir, spoken word, orchestra, orchestral strings, string section, symphonic, cinematic trailer, timpani, brass section, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.65,
+            "name": "BELTBORN Title cyber-folk (calm)",
+            "length_s": 100
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.beltborn-title.cyberfolk.calm.mp3 (stereo MP3 96 kbps, loop body 60-120 s, -16 LUFS integrated, true peak <= -1.5 dBTP)"
+    },
+    {
+      "assetId": "music.beltborn-title.cyberfolk.tension",
+      "category": "music-loop",
+      "theme": "music.beltborn-title",
+      "themeTitle": "Beltborn Title",
+      "mood": "tension",
+      "key": "A major",
+      "bpm": 100,
+      "flavour": "Anthemic neon cyber-folk: bigger and brighter than Home, in a different key (A major) and faster (100 BPM against 84). A singable fiddle and whistle hook, ringing twelve-string strums, gated-reverb stomp-and-clap drums and shimmering arpeggiated synths, with a chiptune lead answering an octave up. Tension is the same hook far away on a whistle over a pulsing filtered arpeggiator.",
+      "replacesActive": "music.beltborn-title.tension",
+      "calls": [
+        {
+          "endpoint": "POST /v2/music",
+          "request": {
+            "style": "The same melody, hushed and expectant: a pulsing filtered analogue arpeggiator, a muted picked acoustic guitar, a soft heartbeat kick and ticking hi-hats, the hook played softly and far away on a tin whistle with tape echo, a warm detuned pad holding suspended chords, a glitchy chiptune shimmer in the background. Adventurous and expectant, steady tempo, no big drum fills, keeps flowing with no ending.",
+            "instrumental": true,
+            "bpm": 100,
+            "exclude": "vocals, singing, choir, spoken word, orchestra, orchestral strings, string section, symphonic, cinematic trailer, timpani, brass section, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+            "style_weight": 0.65,
+            "name": "BELTBORN Title cyber-folk (tension)",
+            "restyle_song_id": "<chosen take of music.beltborn-title.cyberfolk.calm>"
+          },
+          "expectedGenerations": 10,
+          "takes": 2
+        },
+        {
+          "endpoint": "POST /v2/music/{song_id}/loop",
+          "song": "the chosen take",
+          "expectedGenerations": 4,
+          "takes": 2
+        }
+      ],
+      "expectedGenerations": 14,
+      "output": "audio/pixellab/clean/music.beltborn-title.cyberfolk.tension.mp3 (stereo MP3 96 kbps, loop body 60-120 s, -16 LUFS integrated, true peak <= -1.5 dBTP)"
+    }
+  ],
+  "rerollPrompts": {
+    "lightLowEnd": "If a take puts more than about 40% of its energy under 60 Hz (the heaviest kept M5-AUDIO-01 take is about 36%), a reroll adds 'with a light low end, ... no deep bass drones' to the style and 'deep bass drone' to exclude.",
+    "exclude": "vocals, singing, choir, spoken word, orchestra, orchestral strings, string section, symphonic, cinematic trailer, timpani, brass section, heavy sub-bass, 808 bass, dubstep wobble, long fade out, deep bass drone"
+  },
+  "rerolls": [
+    {
+      "written": "2026-11-30, before the call, batch spent 56 of 100",
+      "assetId": "music.beltborn-title.cyberfolk.calm",
+      "kind": "re-loop",
+      "endpoint": "POST /v2/music/c3d3837e-1dcf-44dd-92c6-6e4ad768ad06/loop",
+      "expectedGenerations": 4,
+      "reason": "Both loop takes of the chosen title calm take (raw 3.mp3, 4.mp3) came back with loop bodies of 123.2 s and 127.6 s, over the 120 s ceiling a music take may have (tests/unit/audio-samples.test.ts; decoded size). A search for a shorter seamless loop inside them found none (best 0.5 s seam r 0.20 against 0.99 at the returned points), so the same song is looped again once. If that also comes back over 120 s, the fallback is to loop the sibling take (raw 1.mp3, 4 generations) instead."
+    }
+  ],
+  "terms": "The OpenAPI document (GET /v2/openapi.json, read 2026-11-30) has no termsOfService or licence field (info: title, description, version 'dev'); whatever the responses return is recorded verbatim in the sidecars. The terms snapshot that masterplan §09.1 asks for is still owed.",
+  "spend": {
+    "written": "2026-11-30, after the last call",
+    "calls": 11,
+    "musicCalls": 5,
+    "loopCalls": 6,
+    "generations": 74.0,
+    "balanceBefore": 6359.7,
+    "balanceAfter": 6285.7,
+    "refusedTakes": 0,
+    "note": "Counted from each response (quoted_generations; usage was null on every started response) and matched by the balance read around each call: the balance fell by exactly the batch total, so no other spend ran on the account meanwhile. 26 generations of the cap unused.",
+    "perCall": [
+      {
+        "asset": "music.anchor-of-home.cyberfolk.calm",
+        "kind": "music",
+        "generations": 10.0,
+        "balanceBefore": 6359.7,
+        "balanceAfter": 6349.7,
+        "job": "95f98cb4-45b4-41d5-960a-eb6f18cc4ab2"
+      },
+      {
+        "asset": "music.anchor-of-home.cyberfolk.calm",
+        "kind": "loop",
+        "generations": 4.0,
+        "balanceBefore": 6349.7,
+        "balanceAfter": 6345.7,
+        "job": "3840fc7e-35b1-4bc2-8be2-24f1db8956f4"
+      },
+      {
+        "asset": "music.anchor-of-home.cyberfolk.tension",
+        "kind": "music",
+        "generations": 10.0,
+        "balanceBefore": 6345.7,
+        "balanceAfter": 6335.7,
+        "job": "cac25556-4dd2-4cad-a356-c34bd0f5f34e"
+      },
+      {
+        "asset": "music.anchor-of-home.cyberfolk.combat",
+        "kind": "music",
+        "generations": 10.0,
+        "balanceBefore": 6335.7,
+        "balanceAfter": 6325.7,
+        "job": "ec2c2a82-c78d-4f2c-936d-d4e1b91bb8a0"
+      },
+      {
+        "asset": "music.anchor-of-home.cyberfolk.tension",
+        "kind": "loop",
+        "generations": 4.0,
+        "balanceBefore": 6325.7,
+        "balanceAfter": 6321.7,
+        "job": "ca49074b-0263-446a-9aed-76158b649a58"
+      },
+      {
+        "asset": "music.anchor-of-home.cyberfolk.combat",
+        "kind": "loop",
+        "generations": 4.0,
+        "balanceBefore": 6321.7,
+        "balanceAfter": 6317.7,
+        "job": "de2dc955-a003-442f-b82d-c160bb1891e6"
+      },
+      {
+        "asset": "music.beltborn-title.cyberfolk.calm",
+        "kind": "music",
+        "generations": 10.0,
+        "balanceBefore": 6317.7,
+        "balanceAfter": 6307.7,
+        "job": "7ff5fdac-f037-4456-a2db-c2243c9cd847"
+      },
+      {
+        "asset": "music.beltborn-title.cyberfolk.calm",
+        "kind": "loop",
+        "generations": 4.0,
+        "balanceBefore": 6307.7,
+        "balanceAfter": 6303.7,
+        "job": "fee589ff-9ddc-47e7-aa5f-2ff3c3e1f473"
+      },
+      {
+        "asset": "music.beltborn-title.cyberfolk.calm",
+        "kind": "loop",
+        "generations": 4.0,
+        "balanceBefore": 6303.7,
+        "balanceAfter": 6299.7,
+        "job": "ec3f661e-7bcf-4a61-9ed9-71bce54cd21f"
+      },
+      {
+        "asset": "music.beltborn-title.cyberfolk.tension",
+        "kind": "music",
+        "generations": 10.0,
+        "balanceBefore": 6299.7,
+        "balanceAfter": 6289.7,
+        "job": "6fd0ad5f-e4bc-4943-9748-e144e1724211"
+      },
+      {
+        "asset": "music.beltborn-title.cyberfolk.tension",
+        "kind": "loop",
+        "generations": 4.0,
+        "balanceBefore": 6289.7,
+        "balanceAfter": 6285.7,
+        "job": "b3f8be66-060a-4367-9398-68e2b43b55b5"
+      }
+    ]
+  },
+  "picks": {
+    "music.anchor-of-home.cyberfolk.calm": "raw 3.mp3 (loop of base take 1, song 4f1d9880)",
+    "music.anchor-of-home.cyberfolk.tension": "raw 4.mp3 (loop of restyle take 2, song 20a70b22)",
+    "music.anchor-of-home.cyberfolk.combat": "raw 4.mp3 (loop of restyle take 1, song 5fcfef43)",
+    "music.beltborn-title.cyberfolk.calm": "raw 6.mp3 (re-loop of base take 2, song c3d3837e)",
+    "music.beltborn-title.cyberfolk.tension": "raw 4.mp3 (loop of restyle take 1, song 2d76855f)",
+    "reasons": "audio/provenance/<id>.md and docs/testing/evidence/m5-audio-02/listening.md"
+  }
+}
