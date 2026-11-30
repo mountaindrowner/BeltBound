@@ -15,6 +15,7 @@ import { sentryOf } from '../domain/vaults.ts';
 import { MESSAGE_CATEGORIES, MESSAGE_LOG_SIZE, MESSAGE_TEXT_MAX, messageLogProblem } from '../domain/message-log.ts';
 import { knocksLoose, MAX_DRIFT, MAX_DRIFT_SPEED } from '../domain/rocks.ts';
 import { generateSectorRocks } from '../domain/new-game.ts';
+import { defaultPilot, isPilotName } from '../domain/pilot.ts';
 
 /**
  * 1 = M1 first loop. 2 = adds `colony`. 3 = adds drones and `wallClockMs` (offline production).
@@ -45,9 +46,11 @@ import { generateSectorRocks } from '../domain/new-game.ts';
  *      limit, or null), and a meteoroid knocked loose keeps `loose` (its home and drift velocity) until it settles.
  * 22 = every sector doubled (M6-WORLD-SCALE, docs/design/world-scale.md). No new field: the migration moves everything
  *      saved in world coordinates into the doubled sectors (WORLD_SCALE_V22) and lays out every rock field afresh.
+ * 23 = the player's pilot (M6-PILOT-01): `pilot`, a portrait id from content/pilot.json and a name (1–16 characters,
+ *      src/domain/pilot.ts). Older saves get the default pilot.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 22;
+export const SAVE_SCHEMA_VERSION = 23;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -382,7 +385,13 @@ const stateV21Shape = {
   edgeRecall: q.nullable(),
 };
 const stateV21Schema = z.strictObject(stateV21Shape);
-const stateSchema = z.strictObject({ ...stateV21Shape, schemaVersion: z.literal(22) });
+const stateV22Schema = z.strictObject({ ...stateV21Shape, schemaVersion: z.literal(22) });
+const stateSchema = z.strictObject({
+  ...stateV21Shape,
+  schemaVersion: z.literal(23),
+  // The name rule itself (canonical form, allowed characters) is checked after parsing, with the command's own function.
+  pilot: z.strictObject({ name: z.string().min(1).max(64), portrait: z.string().regex(/^portrait\.pilot\.[a-z0-9]+([.-][a-z0-9]+)*$/) }),
+});
 
 /**
  * Deterministic migrations, oldest first. Each takes a validated older payload
@@ -505,7 +514,7 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
   // (The chapter 5 lessons read expeditions and the industry state, which v13 saves never had.)
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 22, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: { nests: {} }, vaults: [], messageLog: [], edgeRecall: null });
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 23, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: { nests: {} }, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -599,7 +608,7 @@ export function scaledPointV22(content: Content, sectorId: string, x: number, y:
   return { x: axis(x, sector.halfWidth) + 0, y: axis(y, sector.halfHeight) + 0 };
 }
 
-function migrateV21toV22(v21: z.infer<typeof stateV21Schema>, content: Content): z.infer<typeof stateSchema> {
+function migrateV21toV22(v21: z.infer<typeof stateV21Schema>, content: Content): z.infer<typeof stateV22Schema> {
   // v22: every sector doubled (docs/design/world-scale.md). The ship goes to the same place in the doubled sector.
   // Everything flying round it in this sector (hostiles, convoy freighters, missiles, hired escorts) moves with it,
   // keeping its offset from the ship, so a fight, a boarding link, a missile on its way or an escort's formation
@@ -643,7 +652,13 @@ function migrateV21toV22(v21: z.infer<typeof stateV21Schema>, content: Content):
   };
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateSchema } as const;
+function migrateV22toV23(v22: z.infer<typeof stateV22Schema>, content: Content): z.infer<typeof stateSchema> {
+  // v23 adds the pilot (M6-PILOT-01). Older saves never chose one: they get the default face and name, which the
+  // Ship tab's Pilot card can change at any time. Nothing else moves.
+  return { ...v22, schemaVersion: 23, pilot: defaultPilot(content.pilot) };
+}
+
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -669,6 +684,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 19: return migrateV19toV20(s as z.infer<typeof stateV19Schema>);
     case 20: return migrateV20toV21(s as z.infer<typeof stateV20Schema>);
     case 21: return migrateV21toV22(s as z.infer<typeof stateV21Schema>, content);
+    case 22: return migrateV22toV23(s as z.infer<typeof stateV22Schema>, content);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -712,8 +728,10 @@ function withNewContent(content: Content, state: GameState): GameState {
   const lead = state.encounter.enemy === null ? null : cap(state.encounter.enemy);
   const wing = state.encounter.wing.map(cap);
   const encounter = lead === state.encounter.enemy && wing.every((e, i) => e === state.encounter.wing[i]) ? state.encounter : { ...state.encounter, enemy: lead, wing };
-  if (markets === state.markets && flags === state.flags && memory === state.marketMemory && tutorial === state.tutorial && encounter === state.encounter) return state;
-  return { ...state, markets, flags, marketMemory: memory, tutorial, encounter };
+  // A pilot face this build no longer lists (the picker's art changed) falls back to the default face; the name stays.
+  const pilot = content.pilot.portraits.includes(state.pilot.portrait) ? state.pilot : { ...state.pilot, portrait: content.pilot.defaultPortrait };
+  if (markets === state.markets && flags === state.flags && memory === state.marketMemory && tutorial === state.tutorial && encounter === state.encounter && pilot === state.pilot) return state;
+  return { ...state, markets, flags, marketMemory: memory, tutorial, encounter, pilot };
 }
 
 export interface DecodedSave {
@@ -763,6 +781,7 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
     if (!knocksLoose(a) || Math.hypot(a.x - a.loose.hx, a.y - a.loose.hy) > MAX_DRIFT + 1 || Math.hypot(a.loose.vx, a.loose.vy) > MAX_DRIFT_SPEED + 1) return fail('invalid', 'a loose rock is out of bounds');
   }
   if (state.edgeRecall !== null && state.edgeRecall > state.tick) return fail('invalid', 'the autopilot took the helm in the future');
+  if (!isPilotName(state.pilot.name)) return fail('invalid', 'the pilot name breaks the name rule');
   for (const [id, stored] of Object.entries(state.sectorRocks)) {
     if (!content.sectors.has(id)) return fail('unknown-content', `save references unknown sector ${id}`);
     if (id === state.sectorId) return fail('invalid', 'the current sector is also parked');

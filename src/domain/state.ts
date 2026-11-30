@@ -530,8 +530,14 @@ export interface TutorialState {
   readonly replay: number | null;
 }
 
+/** The player's pilot: a portrait id from content/pilot.json and a name that passes `checkPilotName`. */
+export interface PilotState {
+  readonly name: string;
+  readonly portrait: string;
+}
+
 export interface GameState {
-  readonly schemaVersion: 22;
+  readonly schemaVersion: 23;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -608,12 +614,16 @@ export interface GameState {
   readonly messageLog: readonly MessageEntry[];
   /** The tick the autopilot took the helm at the wilds limit (M6-WORLD-01, src/domain/edge.ts), or null: the pilot flies. */
   readonly edgeRecall: number | null;
+  /** The player's pilot: a face and a name (M6-PILOT-01, schema 23). Set only by the SetPilot command (src/domain/pilot.ts). */
+  readonly pilot: PilotState;
 
   /** Recently applied command ids, for idempotent replays. */
   readonly processedCommands: readonly string[];
 }
 
 export type GameEvent =
+  /** The pilot's face or name changed (M6-PILOT-01). */
+  | { readonly type: 'PilotSet'; readonly name: string; readonly portrait: string }
   | { readonly type: 'OreExtracted'; readonly resource: string; readonly units: number; readonly asteroid: string }
   | { readonly type: 'MiningStarted'; readonly asteroid: string }
   | { readonly type: 'MiningStopped'; readonly reason: 'manual' | 'cargo-full' | 'out-of-range' | 'depleted' | 'docked' | 'no-tool' }

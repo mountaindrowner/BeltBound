@@ -1,3 +1,4 @@
+import { defaultPilot } from './pilot.ts';
 import type { Content } from './content-types.ts';
 import { SeededRandom } from './random.ts';
 import { ASTEROID_KINDS } from './sector.ts';
@@ -34,7 +35,7 @@ export function createNewGame(content: Content): GameState {
   const active = Object.fromEntries(opening.map((m) => [m.id, { stage: 0, counts: {}, done: [], missed: [], startedTick: 0 }]));
 
   return {
-    schemaVersion: 22,
+    schemaVersion: 23,
     contentVersion: def.contentVersion,
     revision: 0,
     tick: 0,
@@ -85,6 +86,7 @@ export function createNewGame(content: Content): GameState {
     vaults: [],
     messageLog: [],
     edgeRecall: null,
+    pilot: defaultPilot(content.pilot),
     processedCommands: [],
   };
 }

@@ -1,0 +1,405 @@
+/* The pilot (M6-PILOT-01): PIP's boot sequence panel, the portrait picker, the name field, the faces on the title's
+   Continue and the Ship tab's Pilot card. Palette tokens come from hud.css. Portraits are 96x112 art at whole CSS
+   pixels (the tiles at half size are one device pixel per art pixel on a 2x phone). */
+
+/* ---- Faces ---- */
+.pilot-face {
+  position: relative;
+  display: block;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--navy-3);
+  background: var(--navy-1);
+}
+
+.pilot-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.pilot-face.full {
+  width: 96px;
+  height: 112px;
+}
+
+.pilot-face.tile {
+  width: 48px;
+  height: 56px;
+}
+
+.pilot-face.small {
+  width: 36px;
+  height: 42px;
+}
+
+/* Placeholder until the portraits land: a flat head-and-shoulders and the face's number. */
+.pilot-face.missing {
+  border-style: dashed;
+  background: var(--navy-0);
+}
+
+.pilot-face.missing .pf-head,
+.pilot-face.missing .pf-body {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--navy-2);
+}
+
+.pilot-face.missing .pf-head {
+  top: 22%;
+  width: 30%;
+  height: 26%;
+}
+
+.pilot-face.missing .pf-body {
+  bottom: 0;
+  width: 62%;
+  height: 30%;
+}
+
+.pilot-face.missing .pf-num {
+  position: absolute;
+  right: 3px;
+  top: 2px;
+  font-size: 0.7em;
+  letter-spacing: 0.06em;
+  color: var(--navy-3);
+}
+
+.pilot-face.full.missing .pf-num {
+  font-size: 0.85em;
+}
+
+/* ---- The picker ---- */
+.pilot-pick {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 0;
+}
+
+.pilot-preview {
+  flex: none;
+}
+
+.pilot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 56px);
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 3px;
+}
+
+.pilot-tile {
+  min-width: 0;
+  min-height: 0;
+  width: 56px;
+  height: 64px;
+  padding: 3px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--navy-2);
+  background: rgb(8 13 25 / 70%);
+}
+
+.pilot-tile[aria-checked='true'] {
+  border-color: var(--ochre-3);
+  background: var(--navy-1);
+}
+
+.pilot-tile[aria-checked='true'] .pilot-face {
+  border-color: var(--ochre-3);
+}
+
+/* ---- The name field ---- */
+.pilot-name {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.pilot-label {
+  font-size: 0.72em;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--teal-3);
+}
+
+.pilot-name-row {
+  display: flex;
+  gap: 8px;
+}
+
+.pilot-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  font: inherit;
+  font-size: max(16px, 1em); /* 16 px or more: phones do not zoom into the field */
+  letter-spacing: 0.04em;
+  color: var(--steel-4);
+  background: var(--navy-0);
+  border: 2px solid var(--navy-3);
+  border-radius: 0;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.pilot-input:focus-visible,
+.pilot-input:focus {
+  outline: 2px solid var(--teal-3);
+  outline-offset: 1px;
+}
+
+.pilot-input[aria-invalid='true'] {
+  border-color: var(--red-3, #d0584a);
+}
+
+.pilot-hint {
+  margin: 0;
+  min-height: 1.3em;
+  font-size: 0.8em;
+  color: var(--steel-3);
+}
+
+.pilot-hint.warn {
+  color: var(--ochre-4);
+}
+
+/* ---- PIP's boot sequence (front end) ---- */
+#pilot {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--pad-b) + 4px);
+  transform: translateX(-50%);
+  width: min(800px, calc(100% - var(--pad-l) - var(--pad-r)));
+  max-height: calc(100% - var(--pad-t) - var(--pad-b) - 52px);
+  box-sizing: border-box;
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+  padding: 10px 14px 12px;
+  border: 2px solid var(--navy-2);
+  border-top-color: var(--navy-3);
+  background: rgb(8 13 25 / 90%);
+}
+
+#stage.mirrored #pilot {
+  flex-direction: row-reverse;
+}
+
+.pilot-text {
+  flex: 0 1 270px;
+  min-width: 180px;
+  overflow-y: auto;
+}
+
+.pilot-say {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 1.45;
+  color: var(--steel-4);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion) .pilot-say.arrive {
+    animation: pilot-arrive 320ms steps(4, end) both;
+  }
+}
+
+@keyframes pilot-arrive {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.pilot-controls {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.pilot-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+#stage.mirrored .pilot-actions {
+  justify-content: flex-start;
+}
+
+.pilot-actions button {
+  min-width: 96px;
+}
+
+.pilot-choices {
+  display: grid;
+  gap: 7px;
+}
+
+.pilot-choice {
+  width: 100%;
+  text-align: left;
+  padding: 6px 12px;
+}
+
+#pilot[data-step='name'] .pilot-pick {
+  align-items: center;
+}
+
+/* While the story runs the Skip button sits top right; the panel leaves room for it. */
+.pilot #intro-pips,
+.pilot #intro-plate {
+  display: none;
+}
+
+/* A phone keyboard is open over the name field: the panel moves into the part of the screen still visible and
+   drops PIP's line (it was on screen a moment ago), keeping the field and its buttons. */
+#front.kb-open #pilot {
+  top: calc(var(--vv-top, 0px) + 6px);
+  bottom: auto;
+  max-height: calc(var(--vv-h, 100%) - 12px);
+}
+
+#front.kb-open .pilot-text,
+#front.kb-open #intro-skip {
+  display: none;
+}
+
+/* Field and buttons side by side: one row of 44 px controls fits above any landscape keyboard. */
+#front.kb-open .pilot-controls {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+#front.kb-open .pilot-pick {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: auto;
+}
+
+#front.kb-open .pilot-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#front.kb-open .pilot-hint:not(.warn) {
+  display: none;
+}
+
+#front.kb-open #pilot .pilot-pick .pilot-face {
+  display: none;
+}
+
+@media (max-height: 340px) {
+  #pilot {
+    padding: 6px 10px 8px;
+    gap: 10px;
+  }
+  .pilot-face.full {
+    width: 72px;
+    height: 84px;
+  }
+}
+
+/* One column when the screen is narrow or the text is at its largest. */
+@media (max-width: 620px) {
+  #pilot,
+  #stage.mirrored #pilot {
+    flex-direction: column;
+  }
+  .pilot-text {
+    flex: none;
+  }
+}
+
+:root[data-text-size='largest'] #pilot .pilot-text {
+  flex-basis: 260px;
+}
+
+/* ---- The title's Continue ---- */
+#title-menu .title-main.with-pilot {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  align-items: center;
+}
+
+#title-menu .title-main.with-pilot > :not(.title-face) {
+  grid-column: 2;
+}
+
+.title-face {
+  grid-column: 1;
+  grid-row: 1 / span 5;
+  align-self: center;
+}
+
+.title-pilot {
+  color: var(--teal-4);
+}
+
+/* ---- The Ship tab's Pilot card ---- */
+.pilot-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--navy-2);
+}
+
+.pilot-card .grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.pilot-card small {
+  display: block;
+  font-size: 0.72em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--teal-3);
+}
+
+.pilot-card b {
+  font-weight: normal;
+  color: var(--steel-4);
+}
+
+.pilot-editor {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 8px;
+  border: 1px solid var(--navy-3);
+}
+
+.pilot-editor .btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+#stage.mirrored .pilot-editor .btns {
+  justify-content: flex-start;
+}

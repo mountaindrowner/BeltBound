@@ -3,9 +3,12 @@ import type { Content } from '../domain/content-types.ts';
 import type { AssetRegistry } from '../render/asset-registry.ts';
 import { loadCinematicAssets, PixelCanvas, type CinematicAssets } from '../render/cinematic.ts';
 import { drawBeat, drawTitle, type Callout, type ReachChart } from '../render/intro-scenes.ts';
+import { afterStory, pilotNext, type PilotAction, type PilotStep } from '../render/pilot-script.ts';
 import { BOOT_MS, FADE_IN_MS, INTRO_BEATS, introSkip, introTap, introTick, introView, startIntro, textStartMs, type IntroState } from '../render/intro-script.ts';
 import { drawWordmark, WORDMARK_H, WORDMARK_W } from '../render/wordmark.ts';
 import { h } from '../ui/dom.ts';
+import { nameField, pilotFace, portraitPicker, type PilotArt } from '../ui/pilot.ts';
+import { withPilotName } from '../domain/pilot.ts';
 import { confirmSheet, creditsSheet, menuView, settingsSheet, type TitleSettings, type TitleSheet } from '../ui/title.ts';
 import type { AudioDirector } from './audio-director.ts';
 
@@ -29,13 +32,15 @@ export interface FrontEndHost {
   /** A problem with the save to mention on the title (a damaged slot was skipped), or null. */
   readonly notice: () => string | null;
   readonly version: string;
-  /** Replace the current game with a fresh one (and save it). Called at the intro's hand-off. */
-  readonly newGame: () => void;
+  /** Replace the current game with a fresh one flown by this pilot (and save it). Called at the intro's hand-off. */
+  readonly newGame: (pilot: { readonly name: string; readonly portrait: string }) => void;
+  /** Pilot faces by portrait id (the picker and Continue; M6-PILOT-01). */
+  readonly faces: PilotArt;
   /** Give the screen to the game: wake the loop and let input, sound and saves run. */
   readonly enterGame: () => void;
 }
 
-type Mode = 'boot' | 'press' | 'menu' | 'intro' | 'handoff' | 'off';
+type Mode = 'boot' | 'press' | 'menu' | 'intro' | 'pilot' | 'handoff' | 'off';
 type Purpose = 'new' | 'replay';
 
 const BOOT_BEAT_MS = 1900;
@@ -65,6 +70,13 @@ export class FrontEnd {
   private readonly callouts: HTMLElement;
   private readonly stamp: HTMLElement;
   private readonly bootLines: HTMLElement;
+  /** PIP's boot sequence after the story (M6-PILOT-01): his line on one side, the step's controls on the other. */
+  private readonly pilotEl: HTMLElement;
+  private readonly pilotSay: HTMLElement;
+  private readonly pilotLive: HTMLElement;
+  private readonly pilotControls: HTMLElement;
+  private pilotStep: PilotStep = 'self-check';
+  private pilotChoice = { name: '', portrait: '' };
   private host: FrontEndHost | null = null;
   private assets: CinematicAssets | null = null;
   private pixel: PixelCanvas | null = null;
@@ -84,6 +96,8 @@ export class FrontEnd {
   private cuePlayed = -1;
   private chirped = -1;
   private handoffPlate = true;
+  /** What the hand-off reveal dithers away: PIP's scene (after the story) or the title (Continue). */
+  private handoffScene: 'pip' | 'title' = 'pip';
   /** Focus follows the menu only for keyboard players (no focus rings after a touch). */
   private keyboard = false;
 
@@ -114,7 +128,11 @@ export class FrontEnd {
       e.stopPropagation();
       this.skipIntro();
     });
-    this.introEl = h('div', { id: 'intro', hidden: true }, this.callouts, this.stamp, this.bootLines, this.pips, this.plate, skip);
+    this.pilotSay = h('p', { class: 'pilot-say', 'aria-hidden': 'true' });
+    this.pilotLive = h('p', { class: 'sr-only', 'aria-live': 'polite' });
+    this.pilotControls = h('div', { class: 'pilot-controls' });
+    this.pilotEl = h('section', { id: 'pilot', hidden: true, 'aria-label': 'Pilot record' }, h('div', { class: 'pilot-text' }, h('div', { class: 'intro-kicker speaker' }, 'PIP'), this.pilotSay, this.pilotLive), this.pilotControls);
+    this.introEl = h('div', { id: 'intro', hidden: true }, this.callouts, this.stamp, this.bootLines, this.pips, this.plate, this.pilotEl, skip);
     this.root = h('div', { id: 'front', hidden: true }, this.canvasEl, this.bootEl, this.titleEl, this.versionEl, this.introEl, this.sheetEl);
     stage.append(this.root);
     this.root.addEventListener('click', (e) => this.onTap(e));
@@ -124,17 +142,20 @@ export class FrontEnd {
     window.addEventListener('keydown', (e) => {
       this.keyboard = true;
       if (!this.blocking || (e.code !== 'Enter' && e.code !== 'Space')) return;
-      if (this.mode === 'press' || this.mode === 'intro' || this.mode === 'boot') {
+      if (this.mode === 'press' || this.mode === 'intro' || this.mode === 'boot' || (this.mode === 'pilot' && this.pilotStep === 'self-check' && !(e.target instanceof HTMLButtonElement))) {
         e.preventDefault();
         this.onTap(null);
       }
     });
     window.addEventListener('resize', () => this.layout());
+    // A phone keyboard over the name field: keep the field and its buttons in the part of the screen still visible.
+    window.visualViewport?.addEventListener('resize', () => this.fitKeyboard());
+    window.visualViewport?.addEventListener('scroll', () => this.fitKeyboard());
   }
 
   /** True while the title or the intro covers the game: the game must stay asleep and silent. */
   get blocking(): boolean {
-    return this.mode === 'boot' || this.mode === 'press' || this.mode === 'menu' || this.mode === 'intro';
+    return this.mode === 'boot' || this.mode === 'press' || this.mode === 'menu' || this.mode === 'intro' || this.mode === 'pilot';
   }
 
   /** The boot beat, shown at once while the game loads behind it. */
@@ -173,6 +194,7 @@ export class FrontEnd {
     }
     if (this.mode === 'boot') this.endBoot();
     else if (this.mode === 'intro') this.skipIntro();
+    else if (this.mode === 'pilot') this.pilotAct('back');
     return true;
   }
 
@@ -187,7 +209,9 @@ export class FrontEnd {
     this.titleEl.hidden = mode !== 'press' && mode !== 'menu';
     this.versionEl.hidden = mode !== 'press' && mode !== 'menu';
     this.pressEl.hidden = mode !== 'press';
-    this.introEl.hidden = mode !== 'intro' && mode !== 'handoff';
+    this.introEl.hidden = mode !== 'intro' && mode !== 'handoff' && mode !== 'pilot';
+    this.pilotEl.hidden = mode !== 'pilot';
+    if (mode !== 'pilot') this.root.classList.remove('kb-open');
     if (mode !== 'menu') this.openSheet('none', true);
   }
 
@@ -222,6 +246,7 @@ export class FrontEnd {
           onStory: () => this.startIntro('replay'),
         },
         (sheet) => this.openSheet(sheet),
+        (portrait: string) => pilotFace(host.faces, portrait, host.content.pilot.portraits.indexOf(portrait), 'small'),
       ),
     );
   }
@@ -258,6 +283,7 @@ export class FrontEnd {
     const host = this.host!;
     host.audio.cue('ui.confirm');
     this.handoffPlate = false;
+    this.handoffScene = 'title';
     this.setMode('handoff');
     this.plate.hidden = true;
     host.enterGame();
@@ -276,6 +302,10 @@ export class FrontEnd {
   }
 
   private skipIntro(): void {
+    if (this.mode === 'pilot') {
+      this.pilotAct('skip');
+      return;
+    }
     if (this.mode !== 'intro' || !this.intro) return;
     this.host?.audio.cue('ui.back');
     this.intro = introSkip(this.intro);
@@ -284,10 +314,16 @@ export class FrontEnd {
 
   private finishIntro(skipped: boolean): void {
     const host = this.host!;
-    if (this.purpose === 'replay') {
+    const next = afterStory(this.purpose, skipped);
+    if (next === 'title') {
       this.toTitle();
       return;
     }
+    if (next !== 'game') {
+      this.startPilot();
+      return;
+    }
+    // Skipped: the default pilot (the Ship tab's Pilot card can change it later).
     // The hand-off: PIP's first line stays on screen as the game appears under it.
     const last = INTRO_BEATS.length - 1;
     this.showBeatText(last, INTRO_BEATS[last]!.text.length);
@@ -297,9 +333,149 @@ export class FrontEnd {
     if (skipped || this.chirped !== last) host.audio.cue('comms.pip');
     this.plate.hidden = false;
     this.handoffPlate = true;
+    this.handoffScene = 'pip';
     this.setMode('handoff');
-    host.newGame();
+    host.newGame({ name: host.content.pilot.defaultName, portrait: host.content.pilot.defaultPortrait });
     host.enterGame();
+  }
+
+  // ------------------------------------------------------------ PIP's boot sequence and the pilot (M6-PILOT-01)
+
+  private startPilot(): void {
+    const def = this.host!.content.pilot;
+    this.pilotChoice = { name: def.defaultName, portrait: def.defaultPortrait };
+    this.bootLines.replaceChildren();
+    this.callouts.replaceChildren();
+    this.stamp.hidden = true;
+    this.plate.hidden = true;
+    this.setMode('pilot');
+    this.showPilotStep('self-check');
+  }
+
+  /** An action in the sequence: move to the step it leads to, or hand over to the game. */
+  private pilotAct(action: PilotAction): void {
+    if (this.mode !== 'pilot') return;
+    const next = pilotNext(this.pilotStep, action);
+    if (next === this.pilotStep) return;
+    const host = this.host!;
+    host.audio.cue(action === 'back' || action === 'skip' ? 'ui.back' : 'ui.confirm');
+    if (next === 'game') this.finishPilot(action === 'skip');
+    else this.showPilotStep(next);
+  }
+
+  private finishPilot(skipped: boolean): void {
+    const host = this.host!;
+    const def = host.content.pilot;
+    const pilot = skipped ? { name: def.defaultName, portrait: def.defaultPortrait } : this.pilotChoice;
+    this.pilotControls.replaceChildren();
+    delete document.body.dataset['pilotStep'];
+    this.plate.hidden = true;
+    this.handoffPlate = false;
+    this.handoffScene = 'pip';
+    this.setMode('handoff');
+    host.newGame(pilot);
+    host.enterGame();
+  }
+
+  private say(text: string): void {
+    this.pilotSay.textContent = text;
+    this.pilotLive.textContent = `PIP: ${text.replace(/\n+/g, ' ')}`;
+    this.pilotSay.classList.remove('arrive');
+    // Restart the line's short arrival (CSS; none with Reduce motion).
+    void this.pilotSay.offsetWidth;
+    this.pilotSay.classList.add('arrive');
+    this.host?.audio.cue('comms.pip');
+  }
+
+  private showPilotStep(step: PilotStep): void {
+    const host = this.host!;
+    const def = host.content.pilot;
+    this.pilotStep = step;
+    document.body.dataset['pilotStep'] = step;
+    this.pilotEl.dataset['step'] = step;
+    this.root.classList.remove('kb-open');
+    const primary = (id: string, label: string, action: PilotAction): HTMLButtonElement => h('button', { type: 'button', id, class: 'primary', click: () => this.pilotAct(action) }, label);
+    const plain = (id: string, label: string, action: PilotAction): HTMLButtonElement => h('button', { type: 'button', id, click: () => this.pilotAct(action) }, label);
+    let focus: HTMLElement | null = null;
+    switch (step) {
+      case 'self-check': {
+        this.say(def.lines.selfCheck);
+        const next = primary('pilot-next', 'Continue', 'next');
+        this.pilotControls.replaceChildren(h('div', { class: 'pilot-actions' }, next));
+        focus = next;
+        break;
+      }
+      case 'portrait': {
+        this.say(def.lines.record);
+        const preview = h('div', { class: 'pilot-preview' }, pilotFace(host.faces, this.pilotChoice.portrait, def.portraits.indexOf(this.pilotChoice.portrait), 'full'));
+        const grid = portraitPicker(host.faces, def.portraits, this.pilotChoice.portrait, (id) => {
+          this.pilotChoice = { ...this.pilotChoice, portrait: id };
+          preview.replaceChildren(pilotFace(host.faces, id, def.portraits.indexOf(id), 'full'));
+          host.audio.cue('ui.select');
+        });
+        this.pilotControls.replaceChildren(h('div', { class: 'pilot-pick' }, preview, grid), h('div', { class: 'pilot-actions' }, primary('pilot-next', 'Next', 'next')));
+        focus = grid.querySelector<HTMLElement>('[aria-checked="true"]');
+        break;
+      }
+      case 'name': {
+        this.say(def.lines.nameAsk);
+        const next = primary('pilot-next', 'Confirm', 'next');
+        const field = nameField(this.pilotChoice.name, def.randomNames, (name) => {
+          next.disabled = name === null;
+          if (name !== null) this.pilotChoice = { ...this.pilotChoice, name };
+        });
+        next.addEventListener('click', (e) => {
+          // The field's own rule decides; a name it refuses never leaves this step.
+          const name = field.value();
+          if (name === null) e.stopImmediatePropagation();
+          else this.pilotChoice = { ...this.pilotChoice, name };
+        }, { capture: true });
+        field.input.addEventListener('keydown', (e) => {
+          e.stopPropagation();
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            next.click();
+          }
+        });
+        field.input.addEventListener('focus', () => this.fitKeyboard());
+        field.input.addEventListener('blur', () => window.setTimeout(() => this.fitKeyboard(), 50));
+        this.pilotControls.replaceChildren(h('div', { class: 'pilot-pick small' }, pilotFace(host.faces, this.pilotChoice.portrait, def.portraits.indexOf(this.pilotChoice.portrait), 'tile'), field.el), h('div', { class: 'pilot-actions' }, plain('pilot-back', 'Back', 'back'), next));
+        focus = field.input;
+        break;
+      }
+      case 'confirm': {
+        this.say(withPilotName(def.lines.confirm, this.pilotChoice.name));
+        const ask = plain('pilot-ask', def.lines.askName, 'ask');
+        ask.classList.add('pilot-choice');
+        const fly = primary('pilot-fly', def.lines.fly, 'fly');
+        fly.classList.add('pilot-choice');
+        this.pilotControls.replaceChildren(h('div', { class: 'pilot-choices' }, ask, fly));
+        focus = ask;
+        break;
+      }
+      case 'answer': {
+        this.say(def.lines.answer);
+        const fly = primary('pilot-fly', def.lines.fly, 'fly');
+        fly.classList.add('pilot-choice');
+        this.pilotControls.replaceChildren(h('div', { class: 'pilot-choices' }, fly));
+        focus = fly;
+        break;
+      }
+    }
+    if (this.keyboard && focus) focus.focus({ preventScroll: true });
+  }
+
+  /** With a phone keyboard open over the name field, pin the panel to the part of the screen still visible. */
+  private fitKeyboard(): void {
+    const vv = window.visualViewport;
+    const typing = this.mode === 'pilot' && this.pilotStep === 'name' && document.activeElement instanceof HTMLInputElement;
+    const open = typing && vv !== null && vv !== undefined && window.innerHeight - vv.height > 80;
+    this.root.classList.toggle('kb-open', open);
+    if (open && vv) {
+      this.root.style.setProperty('--vv-top', `${Math.round(vv.offsetTop)}px`);
+      this.root.style.setProperty('--vv-h', `${Math.round(vv.height)}px`);
+      this.pilotControls.scrollTop = 0;
+    }
   }
 
   private onTap(e: MouseEvent | null): void {
@@ -319,6 +495,8 @@ export class FrontEnd {
       if (this.keyboard) this.menuHolder.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
     } else if (this.mode === 'intro' && this.intro) {
       this.intro = introTap(this.intro, this.clock);
+    } else if (this.mode === 'pilot' && this.pilotStep === 'self-check') {
+      this.pilotAct('next');
     }
   }
 
@@ -393,10 +571,17 @@ export class FrontEnd {
       if (view.beat === last) this.pipBoot(view.elapsed);
       return;
     }
+    if (this.mode === 'pilot') {
+      // PIP's scene stays behind the pilot record, still drifting (fixed with Reduce motion).
+      const since = (this.clock - this.modeStarted) / 1000;
+      drawBeat(p, INTRO_BEATS[INTRO_BEATS.length - 1]!.id, { t: reduced ? 9 : 9 + since, progress: 1, reduced }, this.chart);
+      p.dither(0.35, '#080D19');
+      return;
+    }
     if (this.mode === 'handoff') {
       const k = (this.clock - this.modeStarted) / HANDOFF_REVEAL_MS;
       if (k < 1) {
-        if (this.handoffPlate) drawBeat(p, INTRO_BEATS[INTRO_BEATS.length - 1]!.id, { t: 9, progress: 1, reduced }, this.chart);
+        if (this.handoffScene === 'pip') drawBeat(p, INTRO_BEATS[INTRO_BEATS.length - 1]!.id, { t: 9, progress: 1, reduced }, this.chart);
         else drawTitle(p, { t, progress: 0, reduced });
         // Punch the picture away in dither steps to reveal the game underneath.
         p.ctx.globalCompositeOperation = 'destination-out';

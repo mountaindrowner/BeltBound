@@ -44,14 +44,16 @@ export interface CreditsInfo {
 
 export type TitleSheet = 'none' | 'settings' | 'credits' | 'confirm';
 
-export function menuView(summary: SaveSummary | null, notice: string | null, actions: TitleActions, open: (sheet: TitleSheet) => void): HTMLElement {
+export function menuView(summary: SaveSummary | null, notice: string | null, actions: TitleActions, open: (sheet: TitleSheet) => void, face: (portrait: string) => HTMLElement): HTMLElement {
   const nav = h('nav', { id: 'title-menu', 'aria-label': 'Title menu' });
   if (summary) {
     nav.append(
       h(
         'button',
-        { type: 'button', id: 'title-continue', class: 'title-main primary', click: actions.onContinue },
+        { type: 'button', id: 'title-continue', class: 'title-main primary with-pilot', click: actions.onContinue },
+        h('span', { class: 'title-face', 'aria-hidden': 'true' }, face(summary.pilot.portrait)),
         h('span', { class: 'title-label' }, 'Continue'),
+        h('span', { class: 'title-sub title-pilot' }, summary.pilot.name),
         h('span', { class: 'title-sub' }, `${summary.ship} · ${summary.credits}`),
         h('span', { class: 'title-sub' }, `${summary.mission ?? `Chapter ${summary.chapter}`} · ${summary.location}`),
         h('span', { class: 'title-sub dim' }, `Played ${summary.playTime}${summary.saved ? ` · ${summary.saved}` : ''}`),

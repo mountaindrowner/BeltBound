@@ -166,7 +166,7 @@ describe('save summary on the title screen', () => {
   it('a new game: the Kestrel at Dock Nine, 900 Cr, the opening job, chapter 1', () => {
     const state = createNewGame(content);
     const s = selectSaveSummary(content, state, 1_000_000, 1_000_000 + 120_000);
-    expect(s).toEqual({ ship: 'Kestrel', credits: '900 Cr', location: 'Dock Nine, Anchor', chapter: 1, mission: '1.1 Broken Contract', playTime: '<1 min', saved: 'Saved 2 min ago' });
+    expect(s).toEqual({ ship: 'Kestrel', credits: '900 Cr', location: 'Dock Nine, Anchor', chapter: 1, mission: '1.1 Broken Contract', playTime: '<1 min', saved: 'Saved 2 min ago', pilot: { name: 'Kit Marrow', portrait: 'portrait.pilot.01' } });
   });
 
   it('follows the pinned job, a renamed ship, credits and time played; never changes the state', () => {

@@ -70,6 +70,7 @@ describe('content', () => {
       newGame: { contentVersion: '0.0.1', credits: 1, sector: 'sector.none', hull: 'hull.x.y', fit: { 'mining-1': 'module.none' } },
       portraits: { note: '', speakers: [{ speaker: 'S', portrait: null, reason: 'a test voice' }] },
       combat: rawContent().combat,
+      pilot: rawContent().pilot,
     };
     expect(() => loadContent(bad)).toThrow(/no building provides machine "smelter"[\s\S]*unknown resource\.zzz[\s\S]*missing node "missing"[\s\S]*unreachable[\s\S]*can never end[\s\S]*unknown sector\.none[\s\S]*unknown module\.none[\s\S]*last step/);
   });

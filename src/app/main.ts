@@ -535,8 +535,11 @@ async function boot(): Promise<void> {
     };
   }
 
-  const startNewGame = (): void => {
+  const startNewGame = (pilot?: { readonly name: string; readonly portrait: string }): void => {
     game.reset(createNewGame(content));
+    // The pilot chosen in PIP's boot sequence (M6-PILOT-01), through the command like any other change. A refusal
+    // (it cannot happen with the picker's own choices) leaves the default pilot.
+    if (pilot) game.dispatch({ type: 'SetPilot', name: pilot.name, portrait: pilot.portrait });
     game.recordWallClock(Date.now());
     scene.resync();
     // Rebuild the world for the new game's sector (the old game may have been somewhere else).
@@ -715,7 +718,8 @@ async function boot(): Promise<void> {
       summary: () => (hasGame ? selectSaveSummary(content, game.state, savedAtUtcMs, Date.now()) : null),
       notice: () => (loadProblems.length === 0 ? null : loaded ? 'A damaged save slot was skipped; your older save is loaded.' : 'The saved game could not be read, so a new one starts.'),
       version: pkg.version,
-      newGame: () => startNewGame(),
+      newGame: (pilot) => startNewGame(pilot),
+      faces: portraits,
       enterGame: () => {
         menuPaused = false;
         hasGame = true;

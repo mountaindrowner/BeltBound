@@ -10,6 +10,7 @@ import { h } from './dom.ts';
 import { drawSprite, hasSprite } from './icons.ts';
 import { drawReach, drawSector, drawSystem, ROCK_COLOUR } from './map-draw.ts';
 import type { Open, PanelHost } from './panels.ts';
+import { pilotEditor, pilotFace } from './pilot.ts';
 import { portraitFull, portraitSmall } from './portraits.ts';
 import { richText } from './rich-text.ts';
 import { settingsBody } from './settings.ts';
@@ -270,7 +271,7 @@ function commsPage(host: PanelHost): HTMLElement {
   if (focus?.startsWith('t:')) {
     const view = selectTransmissionReplay(game.content, game.state, focus.slice(2));
     if (view) {
-      const lines = view.lines.flatMap((line) => [h('div', { class: 'speaker replay-line' }, portraitSmall(host.portraits, line.speaker, line.expression, ''), h('p', { class: 'speech' }, h('span', { class: 'sub' }, `${line.speaker}: `), richText(line.text))), line.reply === null ? null : h('p', { class: 'sub replay-reply' }, `You: ${plainText(line.reply)}`)].filter((n): n is HTMLDivElement | HTMLParagraphElement => n !== null));
+      const lines = view.lines.flatMap((line) => [h('div', { class: 'speaker replay-line' }, portraitSmall(host.portraits, line.speaker, line.expression, ''), h('p', { class: 'speech' }, h('span', { class: 'sub' }, `${line.speaker}: `), richText(line.text))), line.reply === null ? null : h('p', { class: 'sub replay-reply' }, `${game.state.pilot.name}: ${plainText(line.reply)}`)].filter((n): n is HTMLDivElement | HTMLParagraphElement => n !== null));
       detail = detailPane({ icon: 'talk', title: `Call: ${view.speaker}`, kind: 'Recorded. Reading it again changes nothing.', body: lines });
     }
   }
@@ -454,10 +455,40 @@ function shipPage(host: PanelHost): HTMLElement {
     icon: 'ship',
     title: view.name === view.hullName ? view.name : `${view.name} · ${view.hullName}`,
     kind: view.kind,
-    body: [bars, facts(socketFacts), stats, h('details', { class: 'advanced' }, h('summary', {}, 'Advanced'), h('dl', {}, ...view.advanced.flatMap((r) => [h('dt', {}, r.label), h('dd', {}, r.value)])))],
+    body: [pilotBlock(host), bars, facts(socketFacts), stats, h('details', { class: 'advanced' }, h('summary', {}, 'Advanced'), h('dl', {}, ...view.advanced.flatMap((r) => [h('dt', {}, r.label), h('dd', {}, r.value)])))],
     actions: supplies,
   });
   return h('div', { class: 'split-fig' }, h('div', { class: 'fig-col' }, fig), h('div', { class: 'ld-detail scroll' }, detail));
+}
+
+/**
+ * The Pilot card (M6-PILOT-01): the pilot's face and name, and Edit, which opens the same picker as PIP's boot
+ * sequence. Save goes through the SetPilot command; Cancel changes nothing.
+ */
+function pilotBlock(host: PanelHost): HTMLElement {
+  const { game } = host;
+  const def = game.content.pilot;
+  const pilot = game.state.pilot;
+  if (host.mem.get('ship.pilot-edit') === '1') {
+    const close = (): void => {
+      host.mem.delete('ship.pilot-edit');
+      host.rerender();
+    };
+    return pilotEditor(host.portraits, def, pilot, (name, portrait) => {
+      host.mem.delete('ship.pilot-edit');
+      host.run(game.dispatch({ type: 'SetPilot', name, portrait }));
+    }, close);
+  }
+  return h(
+    'div',
+    { class: 'pilot-card', id: 'pilot-card' },
+    pilotFace(host.portraits, pilot.portrait, def.portraits.indexOf(pilot.portrait), 'small'),
+    h('div', { class: 'grow' }, h('small', {}, 'Pilot'), h('b', { id: 'pilot-card-name' }, pilot.name)),
+    btn('Edit', 'person', () => {
+      host.mem.set('ship.pilot-edit', '1');
+      host.rerender();
+    }, { id: 'btn-pilot-edit', 'aria-label': 'Edit the pilot’s face and name' }),
+  );
 }
 
 // ---------- Cargo ----------

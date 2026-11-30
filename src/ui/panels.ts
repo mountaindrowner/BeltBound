@@ -573,7 +573,7 @@ export class Panels implements PanelHost {
     let aside: HTMLElement | null = null;
     if (this.dialogueShow === 'history') {
       const earlier = lines.slice(0, -1);
-      aside = h('div', { class: 'dlg-aside scroll', id: 'dialogue-history', 'aria-label': 'Earlier in this conversation' }, earlier.length === 0 ? h('p', { class: 'note' }, 'This is the first line. Heard calls can be read again in the Journal’s Comms.') : null, ...earlier.flatMap((l) => [h('p', { class: 'hist-line' }, h('b', {}, `${l.speaker}: `), richText(l.text)), l.reply ? h('p', { class: 'hist-reply' }, `You: ${plainText(l.reply)}`) : null].filter((n): n is HTMLParagraphElement => n !== null)));
+      aside = h('div', { class: 'dlg-aside scroll', id: 'dialogue-history', 'aria-label': 'Earlier in this conversation' }, earlier.length === 0 ? h('p', { class: 'note' }, 'This is the first line. Heard calls can be read again in the Journal’s Comms.') : null, ...earlier.flatMap((l) => [h('p', { class: 'hist-line' }, h('b', {}, `${l.speaker}: `), richText(l.text)), l.reply ? h('p', { class: 'hist-reply' }, `${this.game.state.pilot.name}: ${plainText(l.reply)}`) : null].filter((n): n is HTMLParagraphElement => n !== null)));
     } else if (this.dialogueShow === 'translate') {
       aside = h('div', { class: 'dlg-aside scroll', id: 'dialogue-translate' }, h('p', { class: 'note' }, 'Lines are shown as your translator renders them, and it reads alien lines aloud in its own voice (Settings: Translator voices). Alien phrases you have learned, and where to find more, are in the Codex under Languages (ship menu).'));
     }

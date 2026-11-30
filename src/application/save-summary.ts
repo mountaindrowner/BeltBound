@@ -21,6 +21,8 @@ export interface SaveSummary {
   readonly playTime: string;
   /** "Saved 4 min ago", or null when the save time is unknown. */
   readonly saved: string | null;
+  /** Who flies it: the pilot's name and portrait id (M6-PILOT-01). */
+  readonly pilot: { readonly name: string; readonly portrait: string };
 }
 
 export function formatPlayTime(ticks: number): string {
@@ -57,6 +59,7 @@ export function selectSaveSummary(content: Content, state: GameState, savedAtUtc
     chapter,
     mission: def ? `${def.code} ${def.title}` : null,
     playTime: formatPlayTime(state.tick),
+    pilot: { name: state.pilot.name, portrait: state.pilot.portrait },
     saved: savedAtUtcMs === null || !Number.isFinite(savedAtUtcMs) || savedAtUtcMs <= 0 ? null : `Saved ${formatAgo(nowMs - savedAtUtcMs)}`,
   };
 }

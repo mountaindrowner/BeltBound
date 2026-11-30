@@ -202,6 +202,7 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'VaultStood': return null;
     case 'SentryDown': return 'combat.disabled';
     case 'GlyphRevealed': return 'vault.console';
+    case 'PilotSet': return null;
     default: {
       const unhandled: never = e;
       return unhandled;

@@ -48,6 +48,8 @@ export class DomInput {
 
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
+      // Typing in a text field (the pilot's name) is not flying.
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       if (e.code === 'KeyE' || e.code === 'Enter') this.actionRequested = true;
       this.keys.keyDown(e.code);
     });
