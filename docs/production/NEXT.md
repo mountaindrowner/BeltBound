@@ -40,7 +40,8 @@ Every idea from the session is sorted in `docs/design/owner-feedback-2026-11-30.
 | ID | Task | Wave |
 |---|---|---|
 | M6-FEEL-01 | Speed gauge; camera lead and zoom-out with speed; motion dust and streaks; background depth blur; shield and hull hit pulse and sound; a clear defeat and tow explanation (bug: towed to Dock 9 with no reason shown) | 1, in progress |
-| M6-UI-CRT-01 | Menus as the ship's monitor: CRT edges and scanlines on the first ship, styled per ship tier (cheap/old to expensive/new), keyboard clatter on open | 1, in progress |
+| M6-UI-CRT-01 | **Done.** Five monitor themes (patched-up CRT, surplus green-screen, workhorse terminal, corporate console, premium holo-glass) chosen by ship and by station terminal; boot with keyboard clatter, usable from the first frame; Screen effects setting. Owner questions: the theme mapping; clatter on docking too; a manual theme choice | done |
+| M6-UI-PC | Menus and HUD at PC sizes: detail panes leave large empty areas at 1600×900; scale type and use the space | 2 |
 | M6-WORLD-01 | Sector-edge "wilds" boundary with a caution hologram and the AI disengaging; asteroid variety per resource with a naming rule (boulder, rock, meteoroid); small rocks knocked by the ship drift and settle back | 1, in progress |
 | M6-SHIP-FX-01 | Per-ship thrusters, boost, softer braking with retro-burners and side vents, damage looks | 2 |
 | M6-COMBAT-01 | Slower base fire; your shots vs enemy shots distinct; hardpoints with firing arcs and visible tracking | 2 |

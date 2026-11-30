@@ -4,6 +4,7 @@ User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is r
 
 ## 0.27.0 — A cleaner flight screen (unreleased)
 
+- **Menus are your ship's own monitor:** a patched-up amber CRT on the starter Kestrel, up through green-screen, workhorse and corporate consoles to premium holo-glass on the finest hulls; docked, you use the station's terminal. Opening boots the screen with keyboard clatter. A Screen effects setting turns the scanlines and glow off.
 - **The flight screen, redesigned icon-first:** hull and shield as bars, heat only when it rises, the hold as a small gauge, and credits only when they change. One objective chip at the top ("Scan creatures 0/3", tap it for the journal). The minimap and one pause button replace the Scan, Map and Menu buttons.
 - **One action button** with an icon and a word (MINE, DOCK, TALK, SCAN, FIRING…), with brake and second actions as small icon buttons.
 - **Targets** get a small label beside them; its **info button** pauses the game and shows everything about the target, with a large picture.
