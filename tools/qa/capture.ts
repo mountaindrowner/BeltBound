@@ -548,7 +548,7 @@ function preparedPirateSave(): GameState {
   const r = applyCommand(content, s, { type: 'SkipTutorial', id: 'prep.p0' } as Command);
   if (!r.ok) throw new Error(r.detail);
   s = r.value.state;
-  s = { ...s, ship: { ...s.ship, x: 520, y: 260 }, encounter: { ...s.encounter, nextSpawnTick: s.tick + 30 } };
+  s = { ...s, ship: { ...s.ship, x: 1040, y: 520 }, encounter: { ...s.encounter, nextSpawnTick: s.tick + 30 } };
   return s;
 }
 
@@ -573,7 +573,7 @@ function preparedRaiderSave(): GameState {
   run({ type: 'BuyModule', module: 'module.utility.boarding-pod' });
   run({ type: 'Install', slot: 'utility-1', instance: owned('module.utility.boarding-pod'), expectedFitVersion: s.fitVersion });
   run({ type: 'Undock' });
-  return { ...s, target: null, ship: { ...s.ship, x: 520, y: 260 }, encounter: { ...s.encounter, nextSpawnTick: s.tick + 30 } };
+  return { ...s, target: null, ship: { ...s.ship, x: 1040, y: 520 }, encounter: { ...s.encounter, nextSpawnTick: s.tick + 30 } };
 }
 
 /** Onboarding done, carried through the gates (by prepared jumps) into another sector, then placed at a point. */
@@ -1150,7 +1150,7 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   check((await objectiveOf(page)) === 'The Ember Run: Find Tikk-of-Two by the Foundry Exchange, in Cinder', `HUD: ${await objectiveOf(page)}`);
   check(await page.locator('#btn-comms').isHidden(), 'COMMS should go dark after Brrk');
   await jumpGate(page, player, 'gate.dock-nine.shale', 'JUMP');
-  await player.travel([[-1800, -1300], [1000, -1450]], 40);
+  await player.travel([[-3600, -2600], [2000, -2900]], 40);
   await jumpGate(page, player, 'gate.shale.cinder-lane', 'JUMP · 1 FUEL');
   check(((await state()).cargo['resource.fuel-cell'] ?? 0) === 4, 'the Cinder lane should burn exactly one fuel cell');
   await player.travel([[tikk.x - 40, tikk.y + 50]], 20);
@@ -1164,7 +1164,7 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   await jumpGate(page, player, 'gate.foundry.ember', 'JUMP');
   const inEmber = (await state()).tick;
   // Keep clear of the west vent: come at Dory from the south-west.
-  await player.travel([[-1700, -150], [dory.x - 40, dory.y + 60]], 15);
+  await player.travel([[-3400, -300], [dory.x - 40, dory.y + 60]], 15);
   check((await objectiveOf(page)) === 'The Ember Run: Talk to Dory Kask: rescue her, or claim her ore', `reaching Dory should leave the talk, HUD: ${await objectiveOf(page)}`);
   await player.act(dory.id, dory.x, dory.y, 'TALK', [dory.x, dory.y, dory.talkRadius - 35]);
   await page.waitForSelector('button[data-choice="rescue"]');
@@ -1183,15 +1183,15 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   const journal = await journalShot(page, player, '58-journal-routes.png');
   check(journal.includes('EITHER · Deliver 80 copper ore') && journal.includes('OR · Recon the vents instead'), 'the journal should list both routes');
   // The recon route: the scorched hauler's beacon, then both vent rims, in and out.
-  await player.travel([[-300, 150], [1350, 50], [hauler.x, hauler.y + 30]], 15);
+  await player.travel([[-600, 300], [2700, 100], [hauler.x, hauler.y + 30]], 15);
   await player.act(hauler.id, hauler.x, hauler.y, 'SALVAGE', [hauler.x, hauler.y, 35]);
   await page.waitForFunction((h) => (window as unknown as { beltbornState: () => { flags: Record<string, true> } }).beltbornState().flags[`salvaged.${h}`] === true, hauler.id, { timeout: 5000 });
   await page.waitForTimeout(300);
   await player.shot('59-scorched-hauler.png');
   check((await objectiveOf(page)) === "The Ember Run: Chart the north vent's rim (it burns: in and out)", `HUD after the beacon: ${await objectiveOf(page)}`);
   const rims: [string, number, number, string, readonly (readonly [number, number])[], string][] = [
-    ['north-rim', 650, -870, 'hazard.ember.vent-2', [[900, -150], [650, -650]], '60-north-rim.png'],
-    ['great-rim', 1800, 610, 'hazard.ember.vent-4', [[650, -600], [1300, 150], [1800, 330]], '61-great-rim.png'],
+    ['north-rim', 1300, -1870, 'hazard.ember.vent-2', [[1800, -300], [1300, -1650]], '60-north-rim.png'],
+    ['great-rim', 3600, 1510, 'hazard.ember.vent-4', [[1300, -1200], [2600, 300], [3600, 1230]], '61-great-rim.png'],
   ];
   for (const [objective, x, y, vent, approach, shot] of rims) {
     await player.travel(approach, 30);
@@ -1275,7 +1275,7 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   check((await objectiveOf(page)) === "Second Seat: Own a second ship: hangar broker, a captured raider, or Mara's lease (1/2)", `HUD: ${await objectiveOf(page)}`);
   await jumpGate(page, player, 'gate.foundry.anchor-lane', 'JUMP · 1 FUEL');
   check(((await state()).cargo['resource.fuel-cell'] ?? 0) === 3, 'the lane home should burn exactly one more fuel cell');
-  await player.travel([[1000, -1450], [-1800, -1300]], 40);
+  await player.travel([[2000, -2900], [-3600, -2600]], 40);
   await jumpGate(page, player, 'gate.shale.anchor', 'JUMP');
   await player.travel([[mara.x + 60, mara.y - 60]], 20);
   await player.act(mara.id, mara.x, mara.y, 'TALK', [mara.x, mara.y, mara.talkRadius - 35]);
@@ -1904,7 +1904,7 @@ async function breakerRetreat(browser: Browser, seals: string): Promise<void> {
   // Break off: run west past the leash; it pulls back to its post.
   if ((await player.actionText()) === 'CEASE FIRE') await page.locator('#btn-action').tap();
   // Steered along a planned line out of the core, so the run is not spent scraping rocks.
-  const route = planRoute(await state(), -900, 300);
+  const route = planRoute(await state(), -1800, 600);
   const run = Date.now() + 60_000;
   while (Date.now() < run && (await state()).encounter.enemy !== null && route.length > 0) {
     const t = await state();
@@ -2511,11 +2511,11 @@ async function chapterFourCeasefire(context: BrowserContext, page0: Page, player
       repairs.push(await repairHere());
       continue;
     }
-    if (s.tick - runStart > 5 * 60 * 30) {
+    if (s.tick - runStart > 10 * 60 * 30) {
       await player.releaseStick();
       const shot = join(ROOT, 'artifacts/qa', `stuck-run-${Date.now()}.png`);
       await page.screenshot({ path: shot });
-      check(false, `the corridor run did not finish in five minutes of game time (${JSON.stringify(r)}, ship at ${Math.round(s.ship.x)},${Math.round(s.ship.y)}; ${shot})`);
+      check(false, `the corridor run did not finish in ten minutes of game time (${JSON.stringify(r)}, ship at ${Math.round(s.ship.x)},${Math.round(s.ship.y)}; ${shot})`);
       break;
     }
     // Waiting at the start (before a run, or the regroup after a catch), an ordinary raider is fought off first.
@@ -3150,7 +3150,7 @@ try {
     check(samples.length > 30, `only ${samples.length} recorded samples were rendered`);
     check(seams.length === 0, `loop seams that may click after decoding: ${seams.map((s) => `${s.id} r=${s.seam!.correlation.toFixed(3)} jump ${s.seam!.jumpRatio.toFixed(1)}`).join(', ')}`);
     check(!(await page.evaluate(() => (window as unknown as { beltbornAudioRunning: () => boolean }).beltbornAudioRunning())), 'audio must not start before a gesture');
-    await player.tapWorld(-40, 120);
+    await player.tapWorld(-80, 240);
     await page.waitForTimeout(300);
     const running = await page.evaluate(() => (window as unknown as { beltbornAudioRunning: () => boolean }).beltbornAudioRunning());
     check(running, 'audio should start on the first touch');
@@ -3220,10 +3220,10 @@ try {
 
     // Dock Nine: tap it, fly in, DOCK.
     await coachOn(page, 'dock', 'world:station.anchor.dock-nine');
-    await player.tapWorld(0, -40);
+    await player.tapWorld(0, -80);
     s = await player.state();
     check(s.target === 'station.anchor.dock-nine', 'tapping Dock Nine did not select it');
-    await player.flyTo(0, -40, 100);
+    await player.flyTo(0, -80, 100);
     await coachOn(page, 'dock', 'element:#btn-action');
     await page.locator('#btn-action').tap();
     await page.waitForSelector('#btn-sell-all');
@@ -3271,11 +3271,11 @@ try {
     // Brrk: tap, fly, TALK, answer.
     await coachOn(page, 'talk', 'world:contact.brrk-of-seven');
     check(((await page.locator('#coach .coach-line').textContent()) ?? '') === signalling, `undocked, PIP should drop "Undock." (got "${await page.locator('#coach .coach-line').textContent()}")`);
-    await player.flyTo(-120, 110, 30);
-    await player.tapWorld(-230, 150);
+    await player.flyTo(-240, 220, 30);
+    await player.tapWorld(-460, 300);
     s = await player.state();
     check(s.target === 'contact.brrk-of-seven', 'tapping Brrk did not select the contact');
-    await player.flyTo(-230, 150, 70);
+    await player.flyTo(-460, 300, 70);
     await coachOn(page, 'talk', 'element:#btn-action');
     await page.locator('#btn-action').tap();
     // M5-VOICE-01: first contact opens on the Kestrel's translator not working; ask PIP, smack it, "does it work?", "go on".
@@ -3317,10 +3317,10 @@ try {
     await page.waitForSelector('#panel', { state: 'hidden' });
     check((await objectiveText()).startsWith('The Empty Rock: Talk to Mara Venn'), `HUD should follow the pinned job, got "${await objectiveText()}"`);
     check(await page.locator('#btn-comms').isHidden(), 'COMMS should go dark once every call is answered');
-    await player.flyTo(170, 170, 30);
-    await player.tapWorld(170, 250);
+    await player.flyTo(340, 340, 30);
+    await player.tapWorld(340, 500);
     check((await player.state()).target === 'contact.mara-venn', "tapping Mara's tug did not select her");
-    await player.flyTo(170, 250, 80);
+    await player.flyTo(340, 500, 80);
     await page.locator('#btn-action').tap();
     await page.waitForSelector('button[data-choice="deal"]');
     await player.shot('22-mara.png');
@@ -3328,7 +3328,7 @@ try {
     await page.waitForSelector('#panel', { state: 'hidden' });
     check((await objectiveText()).includes("Tallow's last position"), `the next objective should be the Tallow, got "${await objectiveText()}"`);
     await player.shot('23-tallow-marker.png');
-    await player.flyTo(-760, 720, 110);
+    await player.flyTo(-1520, 1440, 110);
     // A raider answers the call (masterplan 1.2: an optional warning; flee or fight). Fight it with the starter autocannon.
     await page.waitForFunction(() => (window as unknown as { beltbornState: () => { encounter: { enemy: unknown } } }).beltbornState().encounter.enemy !== null, undefined, { timeout: 15_000 });
     const raider = (await story()).encounter.enemy!;
@@ -3337,10 +3337,10 @@ try {
     await page.locator('#btn-action').tap();
     const drove = await player.chaseEnemy(70_000);
     check(drove && (await story()).encounter.defeated === 1, 'the raider at the Tallow should have been destroyed');
-    await player.flyTo(-760, 720, 55);
+    await player.flyTo(-1520, 1440, 55);
     // Select and press as a player would, again if the selection was lost in between (a second-run flake: the
     // button went from SALVAGE to hidden between the look and the tap).
-    await player.act('landmark.tallow', -760, 720, 'SALVAGE', [-760, 720, 50]);
+    await player.act('landmark.tallow', -1520, 1440, 'SALVAGE', [-1520, 1440, 50]);
     await page.waitForFunction(() => (window as unknown as { beltbornState: () => { flags: Record<string, true> } }).beltbornState().flags['salvaged.landmark.tallow'] === true);
     // Fifteen silicate: the pale rocks, nearest first.
     for (let tries = 0; tries < 6 && ((await player.state()).cargo['resource.silicate'] ?? 0) < 15; tries++) {
@@ -3357,9 +3357,9 @@ try {
     }
     check(((await player.state()).cargo['resource.silicate'] ?? 0) >= 15, 'should be carrying 15 silicate');
     check((await objectiveText()).includes('Bring the silicate'), `the last step should be the hand-over, got "${await objectiveText()}"`);
-    await player.flyTo(170, 170, 30);
-    await player.tapWorld(170, 250);
-    await player.flyTo(170, 250, 80);
+    await player.flyTo(340, 340, 30);
+    await player.tapWorld(340, 500);
+    await player.flyTo(340, 500, 80);
     await page.locator('#btn-action').tap();
     await page.locator('button[data-choice="here"]').tap();
     await page.locator('button[data-choice="take"]').tap();
@@ -3378,10 +3378,10 @@ try {
     await page.locator('#btn-comms').tap();
     await page.locator('button[data-choice="on-it"]').tap();
     await page.waitForSelector('#panel', { state: 'hidden' });
-    for (const [x, y] of [[225, -250], [330, -145], [435, -250]] as const) await player.flyTo(x, y, 22);
+    for (const [x, y] of [[555, -500], [660, -395], [765, -500]] as const) await player.flyTo(x, y, 22);
     check((await objectiveText()).startsWith('Hollow-17: Select the rock and CLAIM'), `after the survey the job should say claim, got "${await objectiveText()}"`);
-    await player.flyTo(60, 110, 30);
-    // Close in first, then select: from (60, 110) the rock's centre sits at the top edge of the screen.
+    await player.flyTo(120, 220, 30);
+    // Close in first, then select: from (120, 220) the rock's centre sits at the top edge of the screen.
     await player.flyTo(rock.x, rock.y, rock.radius + 45);
     await player.tapWorld(rock.x, rock.y);
     await page.locator('#btn-action').tap();
@@ -3404,11 +3404,11 @@ try {
       if (((await player.state()) as unknown as { mining: { active: boolean } }).mining.active) await page.locator('#btn-action').tap(); // STOP
     }
     check((await ferriteIn()) >= 16, `the hold should carry 16 ferrite ore for the refinery (has ${await ferriteIn()})`);
-    await player.flyTo(250, -120, 30);
-    await player.tapWorld(330, -215); // the visible lower part of the big rock
+    await player.flyTo(580, -370, 30);
+    await player.tapWorld(660, -465); // the visible lower part of the big rock
     s = await player.state();
     check(s.target === 'site.anchor.first-claim', 'tapping the big rock did not select the claim site');
-    await player.flyTo(330, -250, 105);
+    await player.flyTo(660, -500, 105);
     // The first claim is a just-in-time lesson: CLAIM framed, then MANAGE once the rock is yours.
     await coachOn(page, 'lesson.claim', 'element:#btn-action');
     await player.shot('10-unclaimed-rock.png');
@@ -3587,7 +3587,7 @@ try {
           localStorage.setItem('beltborn.settings.text-size', t!);
         }, [mirror, size] as const);
         const first = await open(fresh, '?e2e=1');
-        await injectSave(first.page, encodeSave(preparedOpenSpaceSave(-650, 345), 1000, Date.now()));
+        await injectSave(first.page, encodeSave(preparedOpenSpaceSave(-1300, 690), 1000, Date.now()));
         await first.page.close();
         const { page, player, errors } = await open(fresh, '?e2e=1');
         await page.waitForTimeout(800);
@@ -3616,7 +3616,7 @@ try {
       await player.shot('15-back-after-ten-minutes.png');
       log.push('loaded a save written 10 minutes earlier: the refinery was credited its 15 possible batches, no more');
 
-      await player.tapWorld(330, -200);
+      await player.tapWorld(660, -450);
       await page.locator('#btn-action').tap();
       await page.waitForSelector('#colony-tab-build');
       await page.locator('#colony-tab-build').tap();
@@ -3648,9 +3648,9 @@ try {
           return st.colonies[0]!.drones[0]!.status === 'mining';
         },
         undefined,
-        { timeout: 20_000 },
+        { timeout: 40_000 },
       );
-      await page.waitForFunction((c) => (window as unknown as { beltbornState: () => { credits: number } }).beltbornState().credits > c, credits0, { timeout: 40_000 });
+      await page.waitForFunction((c) => (window as unknown as { beltbornState: () => { credits: number } }).beltbornState().credits > c, credits0, { timeout: 80_000 });
       s = (await player.state()) as typeof s;
       log.push(`drones: miner reached its rock and the cargo drone sold plates at Dock Nine (+${s.credits - credits0} Cr)`);
       check(errors.length === 0, `colony automation console errors: ${errors.join(' | ')}`);
@@ -3897,8 +3897,8 @@ try {
       const status = (await page.locator('[data-fleet="ship.instance.2"]').textContent()) ?? '';
       check(status.startsWith('Haul ferrite plates from your colony'), `the Hangar should show the job, got "${status}"`);
       await player.shot('43-fleet-working.png');
-      // One trip is 52 seconds of game time.
-      await page.waitForFunction((c) => (window as unknown as { beltbornState: () => { credits: number } }).beltbornState().credits > c, credits, { timeout: 75_000 });
+      // One trip is 92 seconds of game time (52 before every sector doubled).
+      await page.waitForFunction((c) => (window as unknown as { beltbornState: () => { credits: number } }).beltbornState().credits > c, credits, { timeout: 135_000 });
       const after = await player.state();
       log.push(`fleet: hired a captain for the Pipit (500 Cr), assigned it to haul colony plates from the Hangar's job list; its first trip sold 30 plates for +${after.credits - credits} Cr`);
       check(errors.length === 0, `fleet console errors: ${errors.join(' | ')}`);
@@ -4014,7 +4014,7 @@ try {
       check(Object.keys(s.hangar[0]!.fit).length === 2, 'the Kestrel should keep its own fit in the hangar');
       await page.locator('#btn-undock').tap();
       await page.waitForSelector('#panel', { state: 'hidden' });
-      await player.flyTo(160, 220, 30);
+      await player.flyTo(320, 440, 30);
       await player.shot('22-flying-the-needle.png');
       check(((await page.locator('#hullbar').textContent()) ?? '').startsWith('Needle: hull 115/115'), 'HUD should name the Needle and its hull');
       await page.close();
@@ -4030,7 +4030,7 @@ try {
     {
       const fresh = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
       const first = await open(fresh, '?e2e=1');
-      await injectSave(first.page, encodeSave(preparedOpenSpaceSave(1200, 200), 1000, Date.now()));
+      await injectSave(first.page, encodeSave(preparedOpenSpaceSave(2400, 400), 1000, Date.now()));
       await first.page.close();
       const { page, player, errors } = await open(fresh, '?e2e=1');
       await page.waitForTimeout(400);
@@ -4056,8 +4056,8 @@ try {
       const courseText = (await page.locator('#course').textContent()) ?? '';
       check(courseText.startsWith('Shale Belt via Shale Gate'), `HUD course should lead through Shale Gate, got "${courseText}"`);
       await player.shot('26-course-set.png');
-      await player.flyTo(1680, 280, 30);
-      await player.tapWorld(1680, 280);
+      await player.flyTo(3360, 560, 30);
+      await player.tapWorld(3360, 560);
       check(((await page.locator('#btn-action').getAttribute('data-label')) ?? '') === 'JUMP', 'the gate should offer JUMP');
       await page.locator('#btn-action').tap();
       await page.waitForFunction(() => document.body.dataset['sector'] === 'sector.anchor.shale-belt', undefined, { timeout: 5000 });
@@ -4066,10 +4066,10 @@ try {
       log.push('travel: set a course on the system map, followed it to Shale Gate and jumped to Shale Belt');
       // The red skiff wreck: fly there, the scanner charts it on the way, then salvage it.
       const before = await player.state();
-      await player.flyTo(-600, -1100, 45);
+      await player.flyTo(-1200, -2200, 45);
       const seen = (await player.state()) as Probe;
       check(seen.flags['seen.landmark.red-skiff'] === true, 'the passive scanner should have charted the wreck');
-      await player.tapWorld(-600, -1100);
+      await player.tapWorld(-1200, -2200);
       check(((await page.locator('#btn-action').getAttribute('data-label')) ?? '') === 'SALVAGE', 'the wreck should offer SALVAGE');
       await page.locator('#btn-action').tap();
       await page.waitForFunction(() => Number(document.body.dataset['cargo']) === 8, undefined, { timeout: 3000 });
