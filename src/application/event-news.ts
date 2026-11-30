@@ -60,12 +60,19 @@ export const EVENT_CATEGORY: Readonly<Partial<Record<GameEvent['type'], MessageC
   // Comms: calls, hails, radio chatter and standing with the factions.
   TransmissionQueued: 'comms', PatrolHailed: 'comms', ChatterHeard: 'comms', ReputationBandChanged: 'comms',
   // System: the ship, the hold, hazards, the fleet and the claims at work, the tutorial.
-  MiningStopped: 'system', HazardEntered: 'system', BandWarning: 'system', BandEntered: 'system', FleetJobEnded: 'system', FuelRanOut: 'system',
+  MiningStopped: 'system', EdgeEntered: 'system', EdgeRecall: 'system', HazardEntered: 'system', BandWarning: 'system', BandEntered: 'system', FleetJobEnded: 'system', FuelRanOut: 'system',
   SupplyUsed: 'system', ShipSwitched: 'system', TutorialAdvanced: 'system', TutorialReplayed: 'system',
 };
 
 const REASONS: Readonly<Record<string, string>> = { 'cargo-full': 'Cargo full: sell at a station', 'out-of-range': 'Out of range — mining stopped', depleted: 'Rock mined out', 'no-tool': 'No mining tool fitted' };
 const SHORT_REASONS: Readonly<Record<string, string>> = { 'cargo-full': 'Hold full', 'out-of-range': 'Out of range', depleted: 'Rock mined out', 'no-tool': 'No mining tool' };
+/** PIP at the edge of the beacon net (docs/design/world-edges-and-rocks.md): short, dry, on the pilot's side. */
+export const EDGE_WARNING = "PIP: That's the end of the beacon net. Past it: no comms, no charts, no tow. The wilds. I'd turn round.";
+export const EDGE_RECALL: readonly string[] = [
+  "PIP: Disengaging. Beacon net ends here. I have the helm until we're back inside.",
+  "PIP: Disengaging. That's the wilds, and we don't have the paperwork. Turning us round.",
+  "PIP: Disengaging. No beacons, no comms, no rescue. I'm being sensible for both of us.",
+];
 const BANDS = ['allied', 'trusted', 'neutral', 'restricted', 'hostile'];
 const fmt = (n: number): string => n.toLocaleString('en-US');
 
@@ -115,6 +122,9 @@ export class EventNews {
         const to = content.sectors.get(e.to)!;
         out.push({ text: events.some((x) => x.type === 'LaneJumped') ? `Entered ${content.systems.get(to.system)!.name}: ${to.name}` : `Entered ${to.name}`, category: 'discovery', toast: false });
       }
+      // The wilds (M6-WORLD-01): PIP warns once per sector, and says so each time he takes the helm at the limit.
+      if (e.type === 'EdgeEntered' && e.first) say(e, EDGE_WARNING, 5000, 'PIP: comms end here. The wilds.', 'warn');
+      if (e.type === 'EdgeRecall') say(e, EDGE_RECALL[state.tick % EDGE_RECALL.length]!, 4000, 'Disengaging. Beacon net ends here.', 'warn');
       if (e.type === 'HazardEntered') {
         const hz = [...content.sectors.values()].flatMap((x) => x.hazards).find((x) => x.id === e.hazard);
         say(e, `${hz?.name ?? 'Heat vent'}: your shields are burning. Get clear.`, 3000);

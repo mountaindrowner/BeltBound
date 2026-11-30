@@ -413,6 +413,8 @@ export function targetInfo(target: TargetView): TargetInfoView {
     lines.push({ icon: WORDS[a.kind].icon, text: `${a.label}: ${a.reason}` });
   }
   if (target.reading) lines.push({ icon: 'scan', text: target.reading.text });
+  // A rock's look, read out (M6-WORLD-01): size class, a rich lode, how hard it cuts.
+  for (const l of target.look ?? []) lines.push({ icon: 'mine', text: l });
   const codex = reading === undefined ? null : target.kind === 'creature' ? { tab: 'creatures' as const, id: reading.species } : target.kind === 'person' && reading.sentient ? { tab: 'peoples' as const, id: reading.species } : null;
   return { name: target.name, title: target.boss?.title ?? null, kind: target.kind, kindIcon: KIND_ICON[target.kind], kindLabel: kindLabel(target), sprite: target.sprite, hint, lines, codex };
 }

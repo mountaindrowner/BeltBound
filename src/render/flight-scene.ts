@@ -18,6 +18,8 @@ import { aimPoint, defenceCentre, RUN_LOCK_FULL } from '../domain/scenarios.ts';
 import type { EnemyState } from '../domain/state.ts';
 import { kitPlacements, tracerStyle, weaponMounts } from './weapon-mounts.ts';
 import { sectorOf } from '../domain/commands.ts';
+import { edgeDepth } from '../domain/edge.ts';
+import { rockLook } from '../domain/rock-looks.ts';
 import { pulseSignals } from '../domain/scanner.ts';
 import type { FlightInput } from '../domain/flight.ts';
 import type { GameEvent } from '../domain/state.ts';
@@ -127,6 +129,8 @@ export class FlightScene extends Phaser.Scene {
   /** Point defence kills and missile hits: a small pop where it happened. Render-only. */
   private pops: { x: number; y: number; age: number; colour: number; from: { x: number; y: number } | null }[] = [];
   private readonly rocks = new Map<string, Phaser.GameObjects.Image>();
+  /** Meteoroids drawn away from home last frame (so a settled one is put back exactly). */
+  private readonly looseDrawn = new Set<string>();
   private readonly contactSprites = new Map<string, Phaser.GameObjects.Image>();
   private overlay!: Phaser.GameObjects.Graphics;
   private fragments: Fragment[] = [];
@@ -210,6 +214,7 @@ export class FlightScene extends Phaser.Scene {
     this.skyScheduler = new SkyScheduler([]);
     this.skyClock = null;
     this.rocks.clear();
+    this.looseDrawn.clear();
     this.colonySprites = [];
     this.colonyKey = '';
     this.droneSprites.clear();
@@ -273,10 +278,8 @@ export class FlightScene extends Phaser.Scene {
       for (const l of this.living) this.textures.remove(l.key);
     });
 
+    // The sector's edge is no longer a hard line: the wilds band is drawn in the overlay (drawEdge, M6-WORLD-01).
     const sector = sectorOf(game.content, game.state);
-    const border = this.add.graphics();
-    border.lineStyle(1, 0x253651, 1);
-    border.strokeRect(-sector.halfWidth, -sector.halfHeight, sector.halfWidth * 2, sector.halfHeight * 2);
 
     for (const s of sector.stations) this.placeSprite(s.sprite, s.x, s.y, 0);
     // Every contact gets a sprite; ones who arrive with a mission stay hidden until they do.
@@ -374,8 +377,8 @@ export class FlightScene extends Phaser.Scene {
       alive.add(a.id);
       let sprite = this.rocks.get(a.id);
       if (!sprite) {
-        const family = game.content.resources.get(a.resource)!.asteroidSprite;
-        sprite = this.add.image(a.x, a.y, 'sprites', `${family}.${a.kind}`);
+        // Its look from the rock rule (src/domain/rock-looks.ts): resource, size class, rich or not, form.
+        sprite = this.add.image(a.x, a.y, 'sprites', rockLook(game.content, game.state.sectorId, a).sprite);
         this.rocks.set(a.id, sprite);
       }
       // Worked rocks darken in three visible stages as they empty.
@@ -390,6 +393,23 @@ export class FlightScene extends Phaser.Scene {
     this.children.bringToTop(this.ship);
     for (const e of this.exhausts) this.children.bringToTop(e.sprite);
     this.children.bringToTop(this.overlay);
+  }
+
+  /**
+   * Knocked meteoroids (M6-WORLD-01, src/domain/rocks.ts) are drawn where the simulation has them, tumbling a little
+   * with their distance from home (whole steps of the ship rotation, back upright once home). Render only.
+   */
+  private syncLooseRocks(): void {
+    for (const a of this.deps.game.state.asteroids) {
+      const sprite = this.rocks.get(a.id);
+      if (!sprite) continue;
+      if (a.loose === undefined) {
+        if (this.looseDrawn.delete(a.id)) sprite.setPosition(a.x, a.y).setRotation(0);
+        continue;
+      }
+      this.looseDrawn.add(a.id);
+      sprite.setPosition(Math.round(a.x), Math.round(a.y)).setRotation(quantizeHeading(((a.x - a.loose.hx) - (a.y - a.loose.hy)) * 0.03));
+    }
   }
 
   /** Wrecks look dead; stripped ones look stripped. */
@@ -569,6 +589,147 @@ export class FlightScene extends Phaser.Scene {
           const y = p[0]!.y + (p[3]!.y - p[0]!.y) * a + (p[1]!.y - p[0]!.y) * b;
           g.fillStyle(i % 5 === 0 ? 0xe6f8fa : edge, 0.9).fillRect(Math.round(x), Math.round(y), i % 7 === 0 ? 2 : 1, i % 7 === 0 ? 2 : 1);
         }
+      }
+    }
+  }
+
+  /**
+   * The wilds band past the beacon net (M6-WORLD-01, src/domain/edge.ts): a caution hologram that fades in over the
+   * last 600 units before the edge. Four stepped amber strips (the last hazard red) deepen toward the limit, a sparse
+   * holo dot grid fills the band, the net's edge is a dashed amber rule, chevrons at mid-band point back inside and
+   * the limit is a red rule with hazard ticks beyond it. While the autopilot has the helm, a dashed teal ring turns
+   * round the ship. Reduce motion stills the flicker, the chevrons' creep and the ring. Render only.
+   */
+  private drawEdge(g: Phaser.GameObjects.Graphics, sx: number, sy: number): void {
+    const { game } = this.deps;
+    const state = game.state;
+    if (state.dockedAt !== null) return;
+    const sector = sectorOf(game.content, state);
+    const depth = sector.edge.depth;
+    const fade = Math.max(0, Math.min(1, (edgeDepth(sector, state.ship.x, state.ship.y) + 600) / 600));
+    const still = this.deps.reducedMotion();
+    if (fade > 0) {
+      const cam = this.cameras.main;
+      const vx0 = cam.scrollX - 8;
+      const vy0 = cam.scrollY - 8;
+      const vx1 = cam.scrollX + cam.width + 8;
+      const vy1 = cam.scrollY + cam.height + 8;
+      const hw = sector.halfWidth;
+      const hh = sector.halfHeight;
+      const AMBER = 0xe2ad58;
+      const RED = 0xef8269;
+      // A rectangle clipped to the view.
+      const rect = (x0: number, y0: number, x1: number, y1: number): void => {
+        const a = Math.max(x0, vx0);
+        const b = Math.max(y0, vy0);
+        const c = Math.min(x1, vx1);
+        const d = Math.min(y1, vy1);
+        if (c > a && d > b) g.fillRect(Math.round(a), Math.round(b), Math.round(c - a), Math.round(d - b));
+      };
+      // The ring between two concentric boxes (inner half-sizes iw, ih; outer ow, oh).
+      const frame = (iw: number, ih: number, ow: number, oh: number): void => {
+        rect(-ow, -oh, ow, -ih);
+        rect(-ow, ih, ow, oh);
+        rect(-ow, -ih, -iw, ih);
+        rect(iw, -ih, ow, ih);
+      };
+      for (let k = 0; k < 4; k++) {
+        g.fillStyle(k === 3 ? RED : AMBER, (0.07 + 0.035 * k) * fade);
+        frame(hw + (k * depth) / 4, hh + (k * depth) / 4, hw + ((k + 1) * depth) / 4, hh + ((k + 1) * depth) / 4);
+      }
+      // Hologram scanlines across the band (every fourth row, drifting down a row at a time unless Reduce motion).
+      const roll = still ? 0 : Math.floor(this.frameCount / 6) % 4;
+      g.fillStyle(AMBER, 0.12 * fade);
+      for (let y = Math.floor(vy0 / 4) * 4 + roll; y < vy1; y += 4) {
+        if (Math.abs(y) > hh + depth) continue;
+        if (Math.abs(y) > hh) rect(-hw - depth, y, hw + depth, y + 1);
+        else {
+          rect(-hw - depth, y, -hw, y + 1);
+          rect(hw, y, hw + depth, y + 1);
+        }
+      }
+      // Holo dot grid in the band, fixed to the world so it reads as a surface, not as noise.
+      g.fillStyle(AMBER, 0.7 * fade);
+      for (let x = Math.ceil(vx0 / 24) * 24; x < vx1; x += 24) {
+        for (let y = Math.ceil(vy0 / 24) * 24; y < vy1; y += 24) {
+          const d = edgeDepth(sector, x, y);
+          if (d > 0 && d < depth) g.fillRect(x, y, 1, 1);
+        }
+      }
+      // A dashed rule along the edge of a box (half-sizes w, h), dashes fixed to world coordinates.
+      const rule = (w: number, h: number, colour: number, alpha: number, dash: number, gap: number, thick: number): void => {
+        g.fillStyle(colour, alpha);
+        const period = dash + gap;
+        const along = (fixed: number, from: number, to: number, horizontal: boolean): void => {
+          const lo = horizontal ? vx0 : vy0;
+          const hi = horizontal ? vx1 : vy1;
+          const fl = horizontal ? vy0 : vx0;
+          const fh = horizontal ? vy1 : vx1;
+          if (fixed < fl || fixed > fh) return;
+          for (let p = Math.floor(Math.max(from, lo) / period) * period; p < Math.min(to, hi); p += period) {
+            const a = Math.max(p, from);
+            const b = Math.min(p + dash, to);
+            if (b <= a) continue;
+            if (horizontal) g.fillRect(Math.round(a), Math.round(fixed) - (thick >> 1), Math.round(b - a), thick);
+            else g.fillRect(Math.round(fixed) - (thick >> 1), Math.round(a), thick, Math.round(b - a));
+          }
+        };
+        along(-h, -w, w, true);
+        along(h, -w, w, true);
+        along(-w, -h, h, false);
+        along(w, -h, h, false);
+      };
+      const flicker = !still && this.frameCount % 53 < 3 ? 0.45 : 1;
+      rule(hw, hh, AMBER, 0.85 * fade * flicker, 10, 6, 2);
+      rule(hw + 5, hh + 5, AMBER, 0.35 * fade, 2, 6, 1);
+      rule(hw + depth, hh + depth, RED, 0.9 * fade, 6, 4, 2);
+      // Hazard ticks just past the limit: short diagonals, tape-like.
+      g.lineStyle(1, RED, 0.7 * fade);
+      const lw = hw + depth;
+      const lh = hh + depth;
+      for (let x = Math.floor(vx0 / 16) * 16; x < vx1; x += 16) {
+        if (x < -lw || x > lw) continue;
+        if (-lh - 14 >= vy0 && -lh - 14 <= vy1) g.lineBetween(x, -lh - 4, x + 8, -lh - 12);
+        if (lh + 14 >= vy0 && lh + 14 <= vy1) g.lineBetween(x, lh + 4, x + 8, lh + 12);
+      }
+      for (let y = Math.floor(vy0 / 16) * 16; y < vy1; y += 16) {
+        if (y < -lh || y > lh) continue;
+        if (-lw - 14 >= vx0 && -lw - 14 <= vx1) g.lineBetween(-lw - 4, y, -lw - 12, y + 8);
+        if (lw + 14 >= vx0 && lw + 14 <= vx1) g.lineBetween(lw + 4, y, lw + 12, y + 8);
+      }
+      // Chevrons at mid-band pointing back inside, creeping inward.
+      const creep = still ? 0 : ((this.frameCount % 60) / 60) * 24;
+      const mid = depth * 0.55;
+      g.lineStyle(2, AMBER, 0.75 * fade);
+      const chevron = (cx: number, cy: number, nx: number, ny: number): void => {
+        if (cx < vx0 || cx > vx1 || cy < vy0 || cy > vy1) return;
+        const px = -ny;
+        const py = nx;
+        const tx = Math.round(cx + nx * creep);
+        const ty = Math.round(cy + ny * creep);
+        g.lineBetween(tx - nx * 9 + px * 9, ty - ny * 9 + py * 9, tx, ty);
+        g.lineBetween(tx - nx * 9 - px * 9, ty - ny * 9 - py * 9, tx, ty);
+      };
+      for (let x = Math.floor(vx0 / 140) * 140; x < vx1; x += 140) {
+        if (Math.abs(x) > hw) continue;
+        chevron(x, -hh - mid, 0, 1);
+        chevron(x, hh + mid, 0, -1);
+      }
+      for (let y = Math.floor(vy0 / 140) * 140; y < vy1; y += 140) {
+        if (Math.abs(y) > hh) continue;
+        chevron(-hw - mid, y, 1, 0);
+        chevron(hw + mid, y, -1, 0);
+      }
+    }
+    // The autopilot's ring while it has the helm.
+    if (state.edgeRecall !== null) {
+      const turn = still ? 0 : (this.frameCount % 120) / 120;
+      const r = 28;
+      g.lineStyle(1, 0x74c5b3, 0.9);
+      for (let i = 0; i < 16; i += 2) {
+        const a0 = (i / 16 + turn) * Math.PI * 2;
+        const a1 = ((i + 1) / 16 + turn) * Math.PI * 2;
+        g.lineBetween(Math.round(sx + Math.cos(a0) * r), Math.round(sy + Math.sin(a0) * r), Math.round(sx + Math.cos(a1) * r), Math.round(sy + Math.sin(a1) * r));
       }
     }
   }
@@ -1319,6 +1480,7 @@ export class FlightScene extends Phaser.Scene {
     }
 
     this.drawDust(share);
+    this.syncLooseRocks();
     this.syncDrones();
     this.syncHostiles();
     this.syncAllies();
@@ -1459,6 +1621,7 @@ export class FlightScene extends Phaser.Scene {
     }
 
     this.drawBands(g);
+    this.drawEdge(g, sx, sy);
 
     // Armed encounters waiting here: a slow dashed ring marks the post (entering it starts the fight; leaving it ends a retreat).
     if (state.encounter.enemy?.encounter == null) {

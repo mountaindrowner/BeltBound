@@ -28,6 +28,8 @@ import { presentLandmarks, visibleContacts } from './world.ts';
 import { stepNests } from './fauna.ts';
 import { stepPacify } from './parts.ts';
 import { sealedDoors, stepVaults } from './vaults.ts';
+import { edgeBounds, recallInput, stepEdge } from './edge.ts';
+import { knocksLoose, stepMeteoroids } from './rocks.ts';
 
 /** One unit of ore is extracted each time the accumulator reaches this. */
 const UNIT_THRESHOLD = 1000 * SIM_HZ;
@@ -53,9 +55,11 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
     // Inside a moving hazard band (src/domain/bands.ts) the ship is slowed too; the two multiply.
     const slow = bandSlowPermille(content, state, state.ship.x, state.ship.y);
     const engines = down || slow < 1000 ? { speedPermille: Math.floor(((down ? rules.enginesSpeedPermille : 1000) * slow) / 1000), thrustPermille: Math.floor(((down ? rules.enginesThrustPermille : 1000) * slow) / 1000) } : null;
-    const moved = stepShip(next.ship, input, flightProfile(stats, engines));
-    const obstacles = [
-      ...next.asteroids.filter((a) => a.remaining > 0),
+    // At the wilds limit the autopilot has the helm (src/domain/edge.ts): the pilot's stick waits until it hands back.
+    const helm = next.edgeRecall !== null ? recallInput(sector, next.ship) : input;
+    const moved = stepShip(next.ship, helm, flightProfile(stats, engines));
+    // Meteoroids are not walls: they are knocked loose below (src/domain/rocks.ts). Every larger rock is.
+    const fixed = [
       ...sector.stations.map((s) => ({ x: s.x, y: s.y, radius: s.collisionRadius })),
       ...visibleContacts(sector, next).map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
       ...sector.claimSites.map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
@@ -63,7 +67,11 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
       // A vault's seal is solid until it opens (src/domain/vaults.ts).
       ...sealedDoors(content, next),
     ];
-    next = { ...next, ship: resolveCollisions(moved, hull.collisionRadius, { halfWidth: sector.halfWidth, halfHeight: sector.halfHeight, asteroids: obstacles }) };
+    const solid = [...next.asteroids.filter((a) => a.remaining > 0 && !knocksLoose(a)), ...fixed];
+    const placed = resolveCollisions(moved, hull.collisionRadius, { ...edgeBounds(sector), asteroids: solid });
+    const knocked = stepMeteoroids(next.asteroids, solid, placed, hull.collisionRadius, events);
+    next = { ...next, ship: knocked.ship!, ...(knocked.asteroids === next.asteroids ? {} : { asteroids: knocked.asteroids }) };
+    next = stepEdge(sector, state, next, events);
 
     if (next.mining.active) {
       const blocker = miningBlocker(content, next);
@@ -106,6 +114,13 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
         }
       }
     }
+  }
+
+  // Docked, a knocked meteoroid still drifts home.
+  if (next.dockedAt !== null && next.asteroids.some((a) => a.loose !== undefined)) {
+    const sector = sectorOf(content, next);
+    const solid = [...next.asteroids.filter((a) => a.remaining > 0 && !knocksLoose(a)), ...sector.stations.map((s) => ({ x: s.x, y: s.y, radius: s.collisionRadius }))];
+    next = { ...next, asteroids: stepMeteoroids(next.asteroids, solid, null, 0, events).asteroids };
   }
 
   // Passive scanner (masterplan: 600 units): landmarks are charted the first time they come in range.

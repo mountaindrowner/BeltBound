@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
+import { ROCK_FORMS } from '../../src/domain/rock-looks.ts';
 import { buildArt } from '../art/lib/build.ts';
 
 const errors: string[] = [];
@@ -17,7 +18,8 @@ try {
     if (!art.sprites.has(id)) errors.push(`${where}: sprite ${id} is not produced by the art compiler`);
   };
   for (const hull of content.hulls.values()) need(hull.sprite, hull.id);
-  for (const r of content.resources.values()) for (const size of ['small', 'medium', 'large']) need(`${r.asteroidSprite}.${size}`, r.id);
+  // Every look the rock rule can pick (src/domain/rock-looks.ts: three forms, plain and rich) for every size of every resource.
+  for (const r of content.resources.values()) for (const size of ['small', 'medium', 'large']) for (const form of ROCK_FORMS) for (const rich of ['', '-rich']) need(`${r.asteroidSprite}.${size}${form === '' ? '' : `-${form}`}${rich}`, r.id);
   for (const sector of content.sectors.values()) {
     for (const s of sector.stations) need(s.sprite, s.id);
     for (const c of sector.contacts) need(c.sprite, c.id);

@@ -768,6 +768,12 @@ export interface SectorDef {
   readonly seed: number;
   readonly halfWidth: number;
   readonly halfHeight: number;
+  /**
+   * The wilds band past the beacon net (M6-WORLD-01, src/domain/edge.ts): `depth` units deep, the autopilot turning
+   * the ship back at its far side. `opensWith` is reserved for wild zones a mission may open later (a flag that would
+   * lift the limit); the loader refuses anything but null until they are built.
+   */
+  readonly edge: { readonly depth: number; readonly opensWith: string | null };
   readonly start: { readonly x: number; readonly y: number };
   readonly miningRange: number;
   readonly stations: readonly StationDef[];

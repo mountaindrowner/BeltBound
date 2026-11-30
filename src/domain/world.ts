@@ -2,6 +2,7 @@ import { SIM_HZ } from './clock.ts';
 import type { ContactDef, Content, GateDef, LandmarkDef, SectorDef } from './content-types.ts';
 import { withdrawn } from './encounters.ts';
 import { generateSectorRocks } from './new-game.ts';
+import { settled } from './rocks.ts';
 import type { AsteroidState, GameEvent, GameState } from './state.ts';
 
 /**
@@ -46,7 +47,9 @@ export function enterSector(content: Content, state: GameState, to: string, x: n
   const from = state.sectorId;
   if (from === to) return state;
   sectorDef(content, to);
-  const parked = { ...state.sectorRocks, [from]: { asteroids: state.asteroids, leftTick: state.tick } };
+  // Knocked meteoroids are back in orbit by the time anyone returns (src/domain/rocks.ts).
+  const left = state.asteroids.some((a) => a.loose !== undefined) ? state.asteroids.map(settled) : state.asteroids;
+  const parked = { ...state.sectorRocks, [from]: { asteroids: left, leftTick: state.tick } };
   const stored = parked[to];
   let asteroids: readonly AsteroidState[];
   if (!stored) asteroids = generateSectorRocks(content, to);
@@ -75,6 +78,7 @@ export function enterSector(content: Content, state: GameState, to: string, x: n
     boarding: null,
     scanner: { ...state.scanner, deep: null, knownRocks: [], organisms: [] },
     ship: { x, y, vx: 0, vy: 0, heading: heading + 0, throttle: 0 },
+    edgeRecall: null,
     flags: { ...state.flags, [`visited.${to}`]: true },
   };
 }

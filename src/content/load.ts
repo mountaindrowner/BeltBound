@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { expandEditions } from './editions.ts';
 import { checkWildEnemies, loadFauna, loadVaults } from './wilds.ts';
 import { loadMonitors } from './monitors.ts';
+import { insideNet } from '../domain/edge.ts';
+import { ASTEROID_KINDS } from '../domain/sector.ts';
 import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type BandDef, type ExpeditionDef, type HullBillDef, type HullClass, type HullPlanDef, type ShipyardDef, type CombatRulesDef, type TypeTable, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type SpeciesDef, type TutorialStepDef } from '../domain/content-types.ts';
 
 /**
@@ -145,6 +147,8 @@ const sectorSchema = z.strictObject({
   seed: z.number().int(),
   halfWidth: z.number().int().positive(),
   halfHeight: z.number().int().positive(),
+  // M6-WORLD-01: the wilds band past the beacon net (src/domain/edge.ts). `opensWith` is reserved for later wild zones.
+  edge: z.strictObject({ depth: z.number().int().min(200).max(800), opensWith: flagKey.nullable() }),
   start: z.strictObject({ x: z.number(), y: z.number() }),
   miningRange: z.number().positive(),
   stations: z.array(
@@ -599,6 +603,27 @@ const contractSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...contractBase, kind: z.literal('survey'), pay: range }),
 ]);
 
+/**
+ * Content that would sit outside the beacon net, in the wilds band (M6-WORLD-01): everything a sector places must lie
+ * wholly inside its `halfWidth` x `halfHeight`, so no mission, rock, gate or station is ever past the edge.
+ */
+function netProblems(sector: SectorDef): string[] {
+  const out: string[] = [];
+  const check = (what: string, x: number, y: number, r: number): void => {
+    if (!insideNet(sector, x, y, r)) out.push(`${what}: reaches past the beacon net of ${sector.id} into the wilds band`);
+  };
+  check(`${sector.id} start`, sector.start.x, sector.start.y, 0);
+  for (const st of sector.stations) check(st.id, st.x, st.y, st.collisionRadius);
+  for (const c of sector.contacts) check(c.id, c.x, c.y, c.collisionRadius);
+  for (const c of sector.claimSites) check(c.id, c.x, c.y, c.collisionRadius);
+  for (const g of sector.gates) check(g.id, g.x, g.y, 30);
+  for (const l of sector.landmarks) check(l.id, l.x, l.y, l.collisionRadius);
+  for (const hz of sector.hazards) check(hz.id, hz.x, hz.y, hz.radius);
+  for (const [i, a] of sector.fixedAsteroids.entries()) check(`${sector.id} fixed asteroid ${i}`, a.x, a.y, ASTEROID_KINDS.find((k) => k.kind === a.kind)!.radius);
+  for (const c of sector.field.clusters) check(c.id, c.x, c.y, 0);
+  return out;
+}
+
 function index<T extends { id: string }>(kind: string, items: readonly T[], errors: string[]): Map<string, T> {
   const map = new Map<string, T>();
   for (const item of items) {
@@ -897,6 +922,9 @@ export function loadContent(raw: RawContent): Content {
       else if (!def.sentient) errors.push(`${c.id}: ${sp} is not a person; a contact is someone you talk to`);
     }
     for (const a of sector.fixedAsteroids) if (!resources.has(a.resource)) errors.push(`${sector.id}: fixed asteroid uses unknown ${a.resource}`);
+    // M6-WORLD-01: wild zones that open a sector's edge for a mission are designed (docs/design/world-edges-and-rocks.md), not built.
+    if (sector.edge.opensWith !== null) errors.push(`${sector.id}: edge.opensWith is reserved for wild zones, which are not built yet; leave it null`);
+    for (const problem of netProblems(sector)) errors.push(problem);
     for (const r of sector.field.resources) if (!resources.has(r.resource)) errors.push(`${sector.id}: field uses unknown ${r.resource}`);
     if (sector.field.yieldMax < sector.field.yieldMin) errors.push(`${sector.id}: yieldMax < yieldMin`);
   }

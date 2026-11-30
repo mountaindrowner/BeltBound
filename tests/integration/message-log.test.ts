@@ -121,10 +121,11 @@ describe('save schema 20: the message log', () => {
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(SAVE_SCHEMA_VERSION).toBe(20);
+    expect(SAVE_SCHEMA_VERSION).toBe(21);
+    expect(s.edgeRecall).toBeNull();
     expect(s.messageLog).toEqual([]);
     // Everything else is the v19 save as written.
-    expect({ ...s, schemaVersion: 19, messageLog: undefined }).toEqual({ ...raw, messageLog: undefined });
+    expect({ ...s, schemaVersion: 19, messageLog: undefined, edgeRecall: undefined }).toEqual({ ...raw, messageLog: undefined });
     expect(s.missions.pinned).toBe('mission.ch1.empty-rock');
     expect(s.comms.length).toBe(2);
     // It plays on, and news joins the log and is saved with it.

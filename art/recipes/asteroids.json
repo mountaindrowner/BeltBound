@@ -1,5 +1,5 @@
 {
-  "note": "Seeded rock recipes, one family per minable resource so ore type reads from colour and seam. Sprite size is independent of the collision radius in src/domain/sector.ts.",
+  "note": "Seeded rock recipes, one family per minable resource so ore type reads from colour and seam (copper has its own since M6-WORLD-01). Sprite size is independent of the collision radius in src/domain/sector.ts.",
   "approval": "candidate",
   "asteroids": [
     { "id": "asteroid.ferrite.small", "seed": 1101, "size": 22, "vertices": 8, "facets": 6, "craters": 1, "oreFlecks": 1, "ramp": "belt-rock", "fleckRamp": "industrial-ochre" },
@@ -11,6 +11,9 @@
     { "id": "asteroid.ice.small", "seed": 1191, "size": 22, "vertices": 8, "facets": 6, "craters": 0, "oreFlecks": 3, "ramp": "ice-rock", "fleckRamp": "meridian-pale" },
     { "id": "asteroid.ice.medium", "seed": 2297, "size": 38, "vertices": 10, "facets": 11, "craters": 1, "oreFlecks": 5, "ramp": "ice-rock", "fleckRamp": "meridian-pale" },
     { "id": "asteroid.ice.large", "seed": 3403, "size": 62, "vertices": 12, "facets": 20, "craters": 4, "oreFlecks": 8, "ramp": "ice-rock", "fleckRamp": "meridian-pale" },
+    { "id": "asteroid.copper.small", "seed": 1171, "size": 22, "vertices": 9, "facets": 7, "craters": 1, "oreFlecks": 1, "ramp": "tessel-graphite", "fleckRamp": "ragline-rust", "veins": 1 },
+    { "id": "asteroid.copper.medium", "seed": 2277, "size": 38, "vertices": 10, "facets": 12, "craters": 2, "oreFlecks": 2, "ramp": "tessel-graphite", "fleckRamp": "ragline-rust", "veins": 2 },
+    { "id": "asteroid.copper.large", "seed": 3383, "size": 62, "vertices": 12, "facets": 21, "craters": 4, "oreFlecks": 4, "ramp": "tessel-graphite", "fleckRamp": "ragline-rust", "veins": 3 },
     { "id": "asteroid.carbon.small", "seed": 1231, "size": 22, "vertices": 9, "facets": 7, "craters": 1, "oreFlecks": 2, "ramp": "helix-gunmetal", "fleckRamp": "steel" },
     { "id": "asteroid.carbon.medium", "seed": 2337, "size": 38, "vertices": 11, "facets": 13, "craters": 2, "oreFlecks": 4, "ramp": "helix-gunmetal", "fleckRamp": "steel" },
     { "id": "asteroid.carbon.large", "seed": 3443, "size": 62, "vertices": 13, "facets": 24, "craters": 4, "oreFlecks": 7, "ramp": "helix-gunmetal", "fleckRamp": "steel" },
@@ -37,5 +40,29 @@
     { "id": "asteroid.relic.large", "seed": 3723, "size": 62, "vertices": 12, "facets": 22, "craters": 3, "oreFlecks": 0, "ramp": "helix-gunmetal", "fleckRamp": "thrum-glow", "inlays": 7 },
     { "id": "asteroid.home.claim", "seed": 9001, "size": 116, "vertices": 16, "facets": 46, "craters": 12, "oreFlecks": 14, "ramp": "belt-rock", "fleckRamp": "industrial-ochre" },
     { "id": "asteroid.crown.claim", "seed": 9117, "size": 128, "vertices": 19, "facets": 56, "craters": 9, "oreFlecks": 10, "ramp": "varkuun-slate", "fleckRamp": "eidu-ribbon", "veins": 9 }
-  ]
+  ],
+  "looks": {
+    "note": "The look grammar (M6-WORLD-01, docs/design/world-edges-and-rocks.md). Colour ramp and signature mark say the resource; size says the class (boulder, rock, meteoroid); a bright lode says rich. The two extra forms per family (-b, -c) are variety only and never change what a rock means.",
+    "forms": {
+      "slab": { "seedOffset": 401, "stretch": 1.55, "cracks": 1 },
+      "fractured": { "seedOffset": 503, "cracks": 3 },
+      "rubble": { "seedOffset": 607, "lobes": 3 },
+      "capped": { "seedOffset": 709, "cap": "meridian-pale", "cracks": 1 }
+    },
+    "rich": { "flecksPercent": 220, "featuresPercent": 150, "lodePer38px": 1.6 },
+    "families": {
+      "asteroid.ferrite": ["slab", "rubble"],
+      "asteroid.silicate": ["fractured", "rubble"],
+      "asteroid.ice": ["fractured", "rubble"],
+      "asteroid.copper": ["slab", "rubble"],
+      "asteroid.carbon": ["fractured", "capped"],
+      "asteroid.quartz": ["slab", "fractured"],
+      "asteroid.nickel": ["slab", "rubble"],
+      "asteroid.volatile": ["fractured", "rubble"],
+      "asteroid.xenon": ["slab", "capped"],
+      "asteroid.reef": ["slab", "rubble"],
+      "asteroid.husk": ["slab", "rubble"],
+      "asteroid.relic": ["fractured", "rubble"]
+    }
+  }
 }

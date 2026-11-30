@@ -306,7 +306,9 @@ describe('biomass, chitin and relic fragments (masterplan: biomass 45, chitin 80
     s = steps(content, s, HOLD, 30 * 10);
     expect(s.cargo[RELIC]).toBe(8);
     expect(loopLevels(content, s, 0, false).mining).toBe('loop.mining.relic');
-    expect(selectTarget(content, s)).toMatchObject({ name: 'Asteroid' });
+    // Relic stone is plain rock to the scanner: named by its size class (M6-WORLD-01), drawn in the relic family.
+    expect(selectTarget(content, s)!.name).toMatch(/^(Boulder|Rock|Meteoroid|Rich (boulder|rock|meteoroid))$/);
+    expect(selectTarget(content, s)!.sprite).toMatch(/^asteroid\.relic\.(small|medium|large)(-[bc])?(-rich)?$/);
     expect(selectTarget(content, s)!.reading).toBeUndefined();
     assertInvariants(content, s);
   });

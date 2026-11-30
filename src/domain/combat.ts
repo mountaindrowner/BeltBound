@@ -4,6 +4,7 @@ import { applyBlow, applyDamage, applyHit, firesOn, hitPermille, recharge, shotD
 import { addHeat, adapt, enemyDefences, heatOutputPermille, heatPerTick, phaseActive, playerDefences, stepHeat, subsystemDown, takeHullLoss } from './systems.ts';
 import { advancePhase, bossPhase, enemyRhythm, enemySpeed, enemyWeapon, encounterHere, isRegrouping, LEASH_MARGIN, nextPhaseDue, resolveEncounter, scriptedEnemy, scriptedSafe, withdrawn } from './encounters.ts';
 import { resolveCollisions } from './sector.ts';
+import { edgeBounds } from './edge.ts';
 import { shieldCover, turretShots } from './defence.ts';
 import { groupKey, hostileById, hostiles, launchWing, obstaclesOf, withdrawGroup, withdrawWing } from './hostiles.ts';
 import { aimPoint, chooseAim, hitAim, scenarioActiveHere } from './scenarios.ts';
@@ -120,7 +121,8 @@ function spawnEnemy(sector: SectorDef, state: GameState, def: EnemyDef): EnemySt
 }
 
 function moveEnemy(sector: SectorDef, state: GameState, def: EnemyDef, e: EnemyState, vx: number, vy: number, lockHeading = false): EnemyState {
-  const moved = resolveCollisions({ x: e.x + vx / SIM_HZ, y: e.y + vy / SIM_HZ, vx, vy, heading: e.heading, throttle: 0 }, def.collisionRadius, { halfWidth: sector.halfWidth, halfHeight: sector.halfHeight, asteroids: obstaclesOf(sector, state) });
+  // Hostiles may follow a ship into the wilds band (M6-WORLD-01): it is no hiding place from a raider's guns.
+  const moved = resolveCollisions({ x: e.x + vx / SIM_HZ, y: e.y + vy / SIM_HZ, vx, vy, heading: e.heading, throttle: 0 }, def.collisionRadius, { ...edgeBounds(sector), asteroids: obstaclesOf(sector, state) });
   const heading = !lockHeading && Math.hypot(vx, vy) > 1 ? Math.atan2(vx, -vy) + 0 : e.heading;
   return { ...e, x: moved.x, y: moved.y, heading };
 }
