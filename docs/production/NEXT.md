@@ -33,6 +33,25 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 4. **Native spike (M0-08):** app identifier, device floor, macOS/Xcode host, Android tooling.
 5. **Repository governance:** licence, CODEOWNERS, branch protection, and whether to open a pull request so CI runs (it has never run).
 
+## M6 — owner playtest on PC (2026-11-30): feel, ships, world, menus
+
+Every idea from the session is sorted in `docs/design/owner-feedback-2026-11-30.md` (areas, tickets, waves, decisions).
+
+| ID | Task | Wave |
+|---|---|---|
+| M6-FEEL-01 | Speed gauge; camera lead and zoom-out with speed; motion dust and streaks; background depth blur; shield and hull hit pulse and sound; a clear defeat and tow explanation (bug: towed to Dock 9 with no reason shown) | 1, in progress |
+| M6-UI-CRT-01 | Menus as the ship's monitor: CRT edges and scanlines on the first ship, styled per ship tier (cheap/old to expensive/new), keyboard clatter on open | 1, in progress |
+| M6-WORLD-01 | Sector-edge "wilds" boundary with a caution hologram and the AI disengaging; asteroid variety per resource with a naming rule (boulder, rock, meteoroid); small rocks knocked by the ship drift and settle back | 1, in progress |
+| M6-SHIP-FX-01 | Per-ship thrusters, boost, softer braking with retro-burners and side vents, damage looks | 2 |
+| M6-COMBAT-01 | Slower base fire; your shots vs enemy shots distinct; hardpoints with firing arcs and visible tracking | 2 |
+| M6-WORLD-02 | Larger stations with traffic and drifting life around them; random encounters matched to area and strength | 2–3 |
+| M6-SHIP-ANIM-01 | Per-ship animation (Kestrel's arms push back under thrust; flying, docking, damage) from the recipes | 3 |
+| M6-ART-LIGHT-01 | Lighting on sprites; textured, layered background planets; stations with more depth | 3 |
+| M6-TUTORIAL-01 | Industry tutorials; PIP with more personality and shorter lessons | 3 |
+| M6-MUSIC-01 | Neon cyber-folk restyle of the music | owner decision (budget) |
+| M6-WORLD-SCALE | Sectors about double size | owner decision |
+| Later | Combat timing mini-game; space anomalies and ghosts; HD ship cutaways with rooms; breakable wild zones | — |
+
 ## M4 — chapters 1–8 (chapters 1–6 built)
 
 Done: M4-17 Nacre and chapter 6, Things in the Dark (wild fauna, the Glassmother hunted or calmed, the Silent Vault, the advanced lab; Distress at Farwatch, The Glassmother, Silent Vault). Done: M4-15 Pale and chapter 5, The Great Haul (hazard bands, expeditions and the great haul, escrowed escorts, the Comet Maw, the assembler and shipyard; Tail of the Giant, A Thousand Tons, From Rock to Ship). Done: M4-09 Kepler and chapter 4 (several claims, fusion, trade docks, defences, convoys, defended zones, evasion runs, fleet trade, the Crownbreaker; Ore Crown Dispute, Supply Line, Crownbreaker); M4-13 combat depth (damage types, shields, armour, heat, subsystems, missiles, point defence, the phase screen, a 42-module catalogue with editions); M4-10 chapter 3 by touch in the e2e; M4-12 edge markers and the target card kept clear of the HUD; M5-F2 the Ember hit identified (an ordinary raider). Done: M4-06 the Drift; M4-07 chapter 3 mechanics (trade memory and brokerage, surrender, wreck recovery, scripted bosses, licences); M4-08 chapter 3; M4-05 chapter 2 by touch in the e2e. Before that: M4-01 the mission engine and chapter 1 (Broken Contract, The Empty Rock, Hollow-17), journal, comms, waypoints; M4-02 chapter 2 (More Than One Pair of Hands, The Ember Run, Second Seat) with stage routes and automation objectives.
