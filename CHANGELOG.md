@@ -10,6 +10,7 @@ User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is r
 - **Boss fights**: a boss bar with phase diamonds and one short warning ("LUNGE · GET OFF ITS LINE") instead of a paragraph.
 - One message at a time; every message is kept in an organized **message history** (Journal → Messages, saved with the game, filtered by missions, trade, combat, discovery, comms and system, with time and place). The sector name shows when you arrive.
 - The small action buttons are icons only; a target's "fly closer" style hint is in its info panel.
+- **Translator voices** (chapter 1): when Brrk-of-Seven first hails you, the Kestrel's translator is dead until you smack it; it boots up wrong ("SANDWICH… correction: DISTRESS") and settles into a warbly, mostly working voice. Brrk's chapter 1 lines are voiced; subtitles stay primary. New Voices volume and a Translator voices switch in Settings. Voices made with Kokoro-82M (Apache-2.0); credits list its CC BY training data.
 - Saves move to schema 20 (the message history); older saves migrate.
 - PIP's lesson cards are smaller and never catch taps meant for the world.
 - The course planner never routes through a locked gate and says which lock is in the way; sector map labels no longer overlap.
