@@ -410,3 +410,8 @@ details.lesson .note {
 .coach-card.compact .coach-line {
   margin-top: 2px;
 }
+
+/* M6-TEXT-02: a blank line in a coach line or its detail is a small gap; the card never pages. */
+.coach-card .tx-page + .tx-page {
+  margin-top: 0.45em;
+}

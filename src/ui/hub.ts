@@ -5,11 +5,13 @@ import { courseBlocker, courseWaypoint, missionMarkers, selectReachMap, selectSe
 import { objectiveIcon, selectColonies, selectColony, selectFleetShips, selectJournal, selectShipStatus, selectTransmissionLog, selectTransmissionReplay, type AdviceCode, type FleetShipView, type HudIcon, type JobOption } from '../application/selectors.ts';
 import { MESSAGE_LOG_SIZE } from '../domain/message-log.ts';
 import { replayBlocker } from '../domain/tutorial.ts';
+import { plainText } from '../application/text-layout.ts';
 import { h } from './dom.ts';
 import { drawSprite, hasSprite } from './icons.ts';
 import { drawReach, drawSector, drawSystem, ROCK_COLOUR } from './map-draw.ts';
 import type { Open, PanelHost } from './panels.ts';
 import { portraitFull, portraitSmall } from './portraits.ts';
+import { richText } from './rich-text.ts';
 import { settingsBody } from './settings.ts';
 import { btn, detailPane, facts, gaugeChip, ico, listDetail, listHead, listRow, meter, note, segmented, type Fact, type IconName, type TabItem } from './sheet.ts';
 
@@ -222,18 +224,20 @@ function lessonsPage(host: PanelHost): HTMLElement {
   const all = [...view.basics.map((b) => ({ ...b, id: `basics.${b.id}`, basic: true })), ...view.learned.map((l) => ({ ...l, basic: false }))];
   const focus = host.pick(all.map((l) => l.id));
   const list: HTMLElement[] = [listHead('THE BASICS')];
-  for (const l of all.filter((x) => x.basic)) list.push(listRow({ key: l.id, icon: 'lesson', label: l.text, attrs: { 'data-lesson': l.id } }, focus === l.id, (k) => host.select(k)));
+  for (const l of all.filter((x) => x.basic)) list.push(listRow({ key: l.id, icon: 'lesson', label: plainText(l.text), attrs: { 'data-lesson': l.id } }, focus === l.id, (k) => host.select(k)));
   list.push(listHead(`LEARNED (${view.learned.length})`));
   if (view.learned.length === 0) list.push(note('Nothing yet. PIP explains one new thing at a time, the first time it matters.'));
-  for (const l of all.filter((x) => !x.basic)) list.push(listRow({ key: l.id, icon: 'lesson', label: l.text, attrs: { 'data-lesson': l.id } }, focus === l.id, (k) => host.select(k)));
+  for (const l of all.filter((x) => !x.basic)) list.push(listRow({ key: l.id, icon: 'lesson', label: plainText(l.text), attrs: { 'data-lesson': l.id } }, focus === l.id, (k) => host.select(k)));
   if (view.ahead > 0) list.push(note(`${view.ahead} more come up as you play${menu.hints() ? '' : ' (hints are off: turn them on in Settings)'}.`));
   const l = all.find((x) => x.id === focus);
   const detail = detailPane({
     id: 'lesson-detail',
     icon: 'lesson',
-    title: l?.text ?? 'Lessons',
+    title: l ? plainText(l.text) : 'Lessons',
     kind: l?.basic ? 'The basics' : l ? 'Learned' : null,
-    text: l?.detail ?? (l ? null : 'PIP’s tips, to read again.'),
+    // The title is the line on one line; the detail is laid out as the coach card shows it (M6-TEXT-02).
+    text: l ? null : 'PIP’s tips, to read again.',
+    body: l?.detail ? [h('p', { class: 'dt-text' }, richText(l.detail))] : [],
     actions: view.onboardingDone ? [replayButton(host)] : [],
   });
   return listDetail(list, detail, host.showDetail, () => host.toList());
@@ -266,7 +270,7 @@ function commsPage(host: PanelHost): HTMLElement {
   if (focus?.startsWith('t:')) {
     const view = selectTransmissionReplay(game.content, game.state, focus.slice(2));
     if (view) {
-      const lines = view.lines.flatMap((line) => [h('div', { class: 'speaker replay-line' }, portraitSmall(host.portraits, line.speaker, line.expression, ''), h('p', { class: 'speech' }, h('span', { class: 'sub' }, `${line.speaker}: `), line.text)), line.reply === null ? null : h('p', { class: 'sub replay-reply' }, `You: ${line.reply}`)].filter((n): n is HTMLDivElement | HTMLParagraphElement => n !== null));
+      const lines = view.lines.flatMap((line) => [h('div', { class: 'speaker replay-line' }, portraitSmall(host.portraits, line.speaker, line.expression, ''), h('p', { class: 'speech' }, h('span', { class: 'sub' }, `${line.speaker}: `), richText(line.text))), line.reply === null ? null : h('p', { class: 'sub replay-reply' }, `You: ${plainText(line.reply)}`)].filter((n): n is HTMLDivElement | HTMLParagraphElement => n !== null));
       detail = detailPane({ icon: 'talk', title: `Call: ${view.speaker}`, kind: 'Recorded. Reading it again changes nothing.', body: lines });
     }
   }

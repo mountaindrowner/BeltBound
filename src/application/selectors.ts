@@ -31,6 +31,7 @@ import { heatOutputPermille, lockoutSeconds, phaseActive, phaseBlocker, subsyste
 import { DAMAGE_TYPES, SUBSYSTEMS, type CombatRulesDef, type DamageType, type EnemyDef } from '../domain/content-types.ts';
 import { hardnessWords, rockLook, type SizeClass } from '../domain/rock-looks.ts';
 import { edgeDepth } from '../domain/edge.ts';
+import { layoutText, plainText, type TextPage } from './text-layout.ts';
 
 /** Read-only views for the UI. The UI never recomputes game rules itself. */
 
@@ -124,7 +125,7 @@ export function selectHud(content: Content, state: GameState): HudView {
     cargoCapacity: stats.cargoCapacity,
     // Once onboarding is over the strip disappears; the final line is shown once as a toast instead.
     // After it, the first accepted contract's next step is the standing objective (the journal always shows the next action).
-    objective: state.tutorial.step >= last ? scenarioLine(content, state) ?? vaultLine(content, state) ?? (missionObjective(content, state) || contractObjective(content, state)) : stepLine(content.tutorialSteps[state.tutorial.step]!, state),
+    objective: state.tutorial.step >= last ? scenarioLine(content, state) ?? vaultLine(content, state) ?? (missionObjective(content, state) || contractObjective(content, state)) : plainText(stepLine(content.tutorialSteps[state.tutorial.step]!, state)),
     tutorialDone: state.tutorial.step >= last,
     docked: state.dockedAt !== null,
     inDialogue: state.dialogue !== null,
@@ -814,7 +815,10 @@ export interface DialogueView {
   readonly speaker: string;
   /** Portrait expression for this line (null: neutral). */
   readonly expression: string | null;
+  /** The line as written, markup and all (M6-TEXT-02); `pages` is how the box lays it out. */
   readonly text: string;
+  /** The line laid out (M6-TEXT-02): one page per blank-line break; the player taps to continue between pages. */
+  readonly pages: readonly TextPage[];
   /** The translator's voice clip for this line (M5-VOICE-01), or null. */
   readonly voice: string | null;
   /** Warm-up frames shown before `text` settles (M5-VOICE-01); empty for a line that arrives clean. */
@@ -834,7 +838,7 @@ export function dialogueVoices(d: DialogueDef): readonly string[] {
 export function selectDialogue(content: Content, state: GameState): DialogueView | null {
   if (state.dialogue === null) return null;
   const node = content.dialogues.get(state.dialogue.id)!.nodes[state.dialogue.node]!;
-  return { dialogue: state.dialogue.id, node: state.dialogue.node, speaker: node.speaker, expression: node.expression, text: node.text, voice: node.voice, glitchFrames: node.glitch?.frames ?? [], fx: node.fx, voices: dialogueVoices(content.dialogues.get(state.dialogue.id)!), choices: node.choices.map((c) => ({ id: c.id, text: c.text, locked: choiceBlocker(content, state, c.requires) })) };
+  return { dialogue: state.dialogue.id, node: state.dialogue.node, speaker: node.speaker, expression: node.expression, text: node.text, pages: layoutText(node.text), voice: node.voice, glitchFrames: node.glitch?.frames ?? [], fx: node.fx, voices: dialogueVoices(content.dialogues.get(state.dialogue.id)!), choices: node.choices.map((c) => ({ id: c.id, text: c.text, locked: choiceBlocker(content, state, c.requires) })) };
 }
 
 /** Entity under a world-space tap, preferring the closest. */
@@ -1984,7 +1988,8 @@ function transmissionIds(content: Content): string[] {
   return ids;
 }
 
-function firstLine(text: string, max = 90): string {
+function firstLine(raw: string, max = 90): string {
+  const text = plainText(raw);
   const sentence = text.split(/(?<=[.!?])\s/)[0] ?? text;
   return sentence.length <= max ? sentence : `${sentence.slice(0, max - 1).trimEnd()}…`;
 }

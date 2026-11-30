@@ -11,6 +11,7 @@ import { buildAudio, contentVoices, readVoiceIndex, VOICE_PROVENANCE } from '../
 import { band, crush, limit, peak, rng, seedOf, stutters, translate, type Preset, type VoiceProfile } from '../../tools/voice/chain.ts';
 import { grainStretch, motionControl, onsets, pitchMarks, pitchTrack, psola, tape, wordRepeats } from '../../tools/voice/motion.ts';
 import { readProfiles, readRecipes, spokenWithin, words } from '../../tools/voice/recipes.ts';
+import { plainText } from '../../src/application/text-layout.ts';
 import { STIM_KINDS, stim, type Stims } from '../../tools/voice/stims.ts';
 import { rawContent } from '../integration/helpers.ts';
 
@@ -66,7 +67,7 @@ describe('translator voices: recipes, content and clips agree (M5-VOICE-01)', ()
     for (const l of exact) {
       const node = content.dialogues.get(l.dialogue)!.nodes[l.node]!;
       const spoken = l.segments.flatMap((s) => ('say' in s ? words(s.say) : []));
-      expect(spokenWithin(spoken, words(node.text)), `${l.id} says "${spoken.join(' ')}"`).toBe(true);
+      expect(spokenWithin(spoken, words(plainText(node.text))), `${l.id} says "${spoken.join(' ')}"`).toBe(true);
     }
     // Garbled lines are only the broken and booting translator, and they say so on screen.
     for (const l of recipes.lines.filter((x) => x.subtitle === 'garble')) {

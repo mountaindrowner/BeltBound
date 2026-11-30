@@ -10,6 +10,8 @@
   --teal-3: #74c5b3;
   --teal-4: #c2f1da;
   --red-3: #ef8269;
+  /* In-game references in dialogue, tutorial and lesson text (M6-TEXT-02): a warm amber; monitor themes set their own. */
+  --text-ref: #ffd27a;
   --text-scale: 1;
   font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   font-size: calc(14px * var(--text-scale));
@@ -23,6 +25,24 @@ body {
   color: var(--steel-4);
   overflow: hidden;
   overscroll-behavior: none;
+}
+
+/* Text layout markup (M6-TEXT-02, src/ui/rich-text.ts): lines as blocks, a gap between pages, references in caps and
+   the reference colour (the caps are in the text; bold and the colour make them stand out in every theme). */
+.tx,
+.tx-page,
+.tx-line {
+  display: block;
+}
+
+.tx-page + .tx-page {
+  margin-top: 0.7em;
+}
+
+.tx-ref {
+  color: var(--text-ref);
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 #stage {
