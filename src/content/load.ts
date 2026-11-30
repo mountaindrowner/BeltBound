@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { expandEditions } from './editions.ts';
 import { checkWildEnemies, loadFauna, loadVaults } from './wilds.ts';
 import { loadMonitors } from './monitors.ts';
+import { loadPilot } from './pilot.ts';
 import { insideNet } from '../domain/edge.ts';
 import { ASTEROID_KINDS } from '../domain/sector.ts';
 import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type BandDef, type ExpeditionDef, type HullBillDef, type HullClass, type HullPlanDef, type ShipyardDef, type CombatRulesDef, type TypeTable, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type SpeciesDef, type TutorialStepDef } from '../domain/content-types.ts';
@@ -593,6 +594,8 @@ export interface RawContent {
   readonly vaults?: unknown;
   /** content/monitors.json: cockpit monitor themes for the menu sheets (absent = the plain frame). */
   readonly monitors?: unknown;
+  /** content/pilot.json: the pilot picker's faces, the default pilot, Random names and PIP's boot lines. */
+  readonly pilot: unknown;
 }
 
 /** People, creatures and growths (masterplan v1.1 §3 and §10): `sentient` is the flag; `form` must agree with it. */
@@ -1282,9 +1285,10 @@ export function loadContent(raw: RawContent): Content {
   }
 
   const monitors = loadMonitors(raw.monitors, hulls, sectors, factions, systems, errors);
+  const pilot = loadPilot(raw.pilot, errors);
 
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, shipyard, species, fauna, vaults, monitors };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, shipyard, species, fauna, vaults, monitors, pilot };
 }
 
 const shipyardSchema = z.strictObject({

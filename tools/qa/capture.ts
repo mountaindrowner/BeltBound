@@ -81,6 +81,7 @@ interface Probe {
   tutorial: { step: number };
   flags: Record<string, true>;
   asteroids: { id: string; x: number; y: number; radius: number; remaining: number }[];
+  pilot: { name: string; portrait: string };
 }
 
 async function waitForServer(): Promise<void> {
@@ -3094,12 +3095,36 @@ try {
     }
     const watched = Math.round((Date.now() - watchStart) / 1000);
     check(seen.join() === '0,1,2,3,4,5', `intro: expected six beats in order, saw ${seen.join() || 'none'}`);
-    const plate = (await page.locator('#intro-plate').textContent()) ?? '';
-    check((await front(page)) === 'handoff' && plate.includes('I am PIP'), `intro: the story should hand over to the game with PIP's line on screen (front end: ${await front(page)}, plate: ${plate})`);
+    // PIP's boot sequence (M6-PILOT-01): the self-check, the pilot record (a face, the default name), then "Let's fly."
+    const pilotStep = (p: Page, step: string): Promise<unknown> => p.waitForFunction((x) => document.body.dataset['pilotStep'] === x, step, { timeout: 10_000 });
+    check((await front(page)) === 'pilot', `intro: a new game should go from the story into PIP's boot sequence (front end: ${await front(page)})`);
+    await pilotStep(page, 'self-check');
+    check(((await page.locator('#pilot .pilot-say').textContent()) ?? '').includes('Self-check'), 'pilot: PIP runs his self-check first');
+    check((await player.state()).tick === onTitle, 'pilot: the game must stay asleep through the boot sequence');
+    await page.screenshot({ path: join(OUT, '89a-pilot-self-check.png') });
+    await page.locator('#pilot-next').tap();
+    await pilotStep(page, 'portrait');
+    const faces = await page.locator('#pilot .pilot-tile').count();
+    check(faces === content.pilot.portraits.length, `pilot: the picker should offer every face in content/pilot.json (saw ${faces})`);
+    const picked = content.pilot.portraits[Math.min(3, faces - 1)]!;
+    await page.locator(`#pilot .pilot-tile[data-portrait="${picked}"]`).tap();
+    check((await page.locator(`#pilot .pilot-tile[data-portrait="${picked}"]`).getAttribute('aria-checked')) === 'true', 'pilot: a tapped face is the chosen one');
+    await page.screenshot({ path: join(OUT, '89b-pilot-portrait.png') });
+    await page.locator('#pilot-next').tap();
+    await pilotStep(page, 'name');
+    check((await page.locator('#pilot-name').inputValue()) === content.pilot.defaultName, 'pilot: the name field suggests the default name');
+    await page.screenshot({ path: join(OUT, '89c-pilot-name.png') });
+    await page.locator('#pilot-next').tap();
+    await pilotStep(page, 'confirm');
+    check(((await page.locator('#pilot .pilot-say').textContent()) ?? '').includes(content.pilot.defaultName), 'pilot: PIP confirms using the name');
+    await page.screenshot({ path: join(OUT, '89d-pilot-confirm.png') });
+    await page.locator('#pilot-fly').tap();
+    await frontIs(page, 'handoff', 3000);
     await page.screenshot({ path: join(OUT, '89-intro-handoff.png') });
     await frontIs(page, 'off');
     let s = await player.state();
     check(s.credits === 900 && (await page.evaluate(() => document.body.dataset['tutorial'])) === 'move', 'intro: the new game should start at 900 Cr on the "move" step, as before the intro');
+    check(s.pilot.name === content.pilot.defaultName && s.pilot.portrait === picked, `pilot: the new game should be flown by the chosen pilot (got ${s.pilot.name}, ${s.pilot.portrait})`);
     await page.waitForTimeout(600);
     check((await player.state()).tick > s.tick, 'intro: the game should be running after the hand-off');
     check(errors.length === 0, `title/intro console errors: ${errors.join(' | ')}`);
@@ -3112,7 +3137,7 @@ try {
     await tapScreen(second.page);
     await frontIs(second.page, 'menu');
     const summary = (await second.page.locator('#title-continue').textContent()) ?? '';
-    check(summary.includes('Kestrel') && summary.includes('4,321 Cr') && summary.includes('12 min') && summary.includes('Dock Nine'), `title: Continue should summarise the save (got "${summary}")`);
+    check(summary.includes('Kestrel') && summary.includes('4,321 Cr') && summary.includes('12 min') && summary.includes('Dock Nine') && summary.includes(content.pilot.defaultName), `title: Continue should summarise the save and name its pilot (got "${summary}")`);
     await second.page.waitForTimeout(500);
     await second.page.screenshot({ path: join(OUT, '90-title-continue.png') });
     await second.page.locator('#title-continue').tap();
@@ -3138,9 +3163,10 @@ try {
     check(((await second.page.locator('#intro-plate').textContent()) ?? '').includes('I am PIP'), 'intro: Skip should still hand over with PIP\'s line on screen');
     s = await second.player.state();
     check(s.credits === 900 && s.tick < 90, `intro: New game over a save should start a fresh game at the hand-off (credits ${s.credits}, tick ${s.tick})`);
+    check(s.pilot.name === content.pilot.defaultName && s.pilot.portrait === content.pilot.defaultPortrait, 'pilot: Skip should start the game with the default pilot');
     await frontIs(second.page, 'off');
     check(second.errors.length === 0, `title/intro console errors: ${second.errors.join(' | ')}`);
-    log.push(`title and intro: boot → title (audio off, game asleep) → first tap (audio on) → menu, settings, credits → New game → all six beats watched untouched in ${watched} s → PIP's hand-off → 900 Cr on "move"; a save → Continue (summary checked) → pause → Title screen → New game over it → tap, tap, Skip → fresh game (${Math.round((Date.now() - sectionStart) / 1000)} s)`);
+    log.push(`title and intro: boot → title (audio off, game asleep) → first tap (audio on) → menu, settings, credits → New game → all six beats watched untouched in ${watched} s → PIP's self-check, a face, the default name, "Let's fly." → 900 Cr on "move" with that pilot; a save → Continue (summary checked) → pause → Title screen → New game over it → tap, tap, Skip → fresh game (${Math.round((Date.now() - sectionStart) / 1000)} s)`);
     await fresh.close();
   }
 

@@ -25,6 +25,7 @@ import { sensorsFouled } from './fauna.ts';
 import { noduleAt } from './parts.ts';
 import { consoleAt, powerBlocker, routePower } from './vaults.ts';
 import { handOverRescues } from './rescue.ts';
+import { checkPilotName } from './pilot.ts';
 
 export type Command =
   | { readonly id: string; readonly type: 'SelectTarget'; readonly target: string | null }
@@ -98,7 +99,9 @@ export type Command =
   /** Cancel a shipyard job: its materials, fee and voucher come back. */
   | { readonly id: string; readonly type: 'CancelYardJob'; readonly building: string; readonly job: string }
   /** Route a vault's power to one of its consoles (masterplan 6.3): the next in its sequence lights; any other surges (src/domain/vaults.ts). */
-  | { readonly id: string; readonly type: 'RouteVaultPower'; readonly vault: string; readonly console: string };
+  | { readonly id: string; readonly type: 'RouteVaultPower'; readonly vault: string; readonly console: string }
+  /** Set the pilot's face and name (M6-PILOT-01): at a new game, or later from the Ship tab's Pilot card. Look only. */
+  | { readonly id: string; readonly type: 'SetPilot'; readonly name: string; readonly portrait: string };
 
 export interface Outcome {
   readonly state: GameState;
@@ -958,6 +961,15 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         next = { ...next, target: null };
       }
       return done(next, ...events);
+    }
+
+    case 'SetPilot': {
+      if (typeof command.portrait !== 'string' || !content.pilot.portraits.includes(command.portrait)) return fail('unknown-portrait', `no pilot portrait ${String(command.portrait)}`);
+      const name = checkPilotName(command.name);
+      if (!name.ok) return name;
+      if (state.pilot.name === name.value && state.pilot.portrait === command.portrait) return done(state);
+      const pilot = { name: name.value, portrait: command.portrait };
+      return done({ ...state, pilot }, { type: 'PilotSet', ...pilot });
     }
 
     case 'SkipTutorial': {

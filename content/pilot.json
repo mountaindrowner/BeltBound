@@ -1,0 +1,48 @@
+{
+  "note": "The player's pilot (ticket M6-PILOT-01, owner decisions 2026-11-30): look and name only. `portraits` are the picker's faces in order (registry `<id>.neutral`, PixelLab batch M6-ART-PILOT; until the art lands the picker shows a placeholder frame). `defaultPortrait` and `defaultName` are used by a new game, by Skip and by saves from before schema 23. `randomNames` feed the name field's Random button. `lines` are PIP's words in the boot sequence after the story intro (written with the narrative-writing skill; record in narrative/passes/2026-11-30-pip-boot.md); `{name}` is the pilot's name.",
+  "portraits": [
+    "portrait.pilot.01",
+    "portrait.pilot.02",
+    "portrait.pilot.03",
+    "portrait.pilot.04",
+    "portrait.pilot.05",
+    "portrait.pilot.06",
+    "portrait.pilot.07",
+    "portrait.pilot.08",
+    "portrait.pilot.09",
+    "portrait.pilot.10",
+    "portrait.pilot.11",
+    "portrait.pilot.12"
+  ],
+  "defaultPortrait": "portrait.pilot.01",
+  "defaultName": "Kit Marrow",
+  "randomNames": [
+    "Kit Marrow",
+    "Juno Achebe",
+    "Sasha Lind",
+    "Remy Ostrander",
+    "Noor Kessler",
+    "Teo Varela",
+    "Ines Calder",
+    "Ash Okoro",
+    "Mika Sorensen",
+    "Rafe Dunmore",
+    "Yuki Brand",
+    "Cass Abernathy",
+    "Lio Haddad",
+    "Petra Nwosu",
+    "Danny Ferreira",
+    "Zofia Král",
+    "Émile Tran",
+    "Bo O'Hare"
+  ],
+  "lines": {
+    "selfCheck": "Self-check.\nHull: in one piece.\nNavigation: working.\nTranslator: dark. Not my department.\nLights on the dash: one. That one is me.",
+    "record": "Seat sensor: occupied.\nPilot record: unreadable. It lived on Calloway's servers, and Calloway's servers went with Calloway.\nWho is flying? The cabin camera is dead, so I will take your word for the face.",
+    "nameAsk": "And a name for the record.\nThe label holds sixteen characters.",
+    "confirm": "{name}. Logged.\nPilot record: one face, one name, no complaints on file.",
+    "askName": "What does PIP stand for?",
+    "fly": "Let's fly.",
+    "answer": "The manual says Pilot Interface Programme.\nThe previous owner called me Pip. I was the one light on the dash that never went out.\nA pip is also the dot that marks your ship on the scope.\nI have logged both as compliments."
+  }
+}

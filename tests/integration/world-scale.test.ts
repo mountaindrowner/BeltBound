@@ -105,7 +105,7 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(SAVE_SCHEMA_VERSION).toBe(22);
+    expect(SAVE_SCHEMA_VERSION).toBe(23);
     // The ship: the same place in the doubled corridor, its speed and heading kept.
     expect(s.ship).toEqual({ ...raw.ship, x: raw.ship.x * 2, y: raw.ship.y * 2 });
     const dx = raw.ship.x;
@@ -123,7 +123,8 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
     // The drone at Dock Nine: the same place in the doubled sector, its rock let go (it picks the nearest again).
     expect(s.colonies[0]!.drones).toEqual(raw.colonies[0]!.drones.map((dr) => ({ ...dr, x: dr.x * 2, y: dr.y * 2, rock: null })));
     // Everything else is the v21 save as written.
-    const moved = ['schemaVersion', 'ship', 'asteroids', 'sectorRocks', 'colonies', 'encounter', 'scenarios'] as const;
+    // (v23 added the pilot: the default one, checked in pilot.test.ts.)
+    const moved = ['schemaVersion', 'ship', 'asteroids', 'sectorRocks', 'colonies', 'encounter', 'scenarios', 'pilot'] as const;
     const rest = (x: Record<string, unknown>): Record<string, unknown> => Object.fromEntries(Object.entries(x).filter(([k]) => !(moved as readonly string[]).includes(k)));
     expect(rest(s as unknown as Record<string, unknown>)).toEqual(rest(raw as unknown as Record<string, unknown>));
     expect({ ...s.encounter, wing: [], scripted: [] }).toEqual({ ...raw.encounter, wing: [], scripted: [] });
@@ -144,6 +145,7 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
     const v21 = {
       ...fresh,
       schemaVersion: 21,
+      pilot: undefined, // v23's field: a v21 save never had it
       tick: 300,
       ship: { ...fresh.ship, x: 100, y: 50 },
       target: rock.id,

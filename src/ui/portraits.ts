@@ -48,6 +48,18 @@ export class PortraitBook {
     return null;
   }
 
+  /**
+   * A portrait by its base id rather than a speaker (the pilot's faces, M6-PILOT-01): `<base>.neutral`, or the bare
+   * id; null while the art is missing (the picker then shows a placeholder frame).
+   */
+  byId(base: string): { readonly id: string; readonly src: string; readonly width: number; readonly height: number } | null {
+    for (const id of [`${base}.neutral`, base]) {
+      const img = this.images[id];
+      if (img && isAssetPath(img.file)) return { id, src: this.base + img.file, width: img.width, height: img.height };
+    }
+    return null;
+  }
+
   /** Why a speaker shows no face (an intentional "no portrait" entry), or null. */
   reason(speaker: string): string | null {
     return this.defs.get(speaker)?.reason ?? null;

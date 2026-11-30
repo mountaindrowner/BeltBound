@@ -1476,6 +1476,27 @@ export interface MonitorsDef {
   readonly byStation: ReadonlyMap<string, string>;
 }
 
+/** PIP's lines in the boot sequence after the story intro (content/pilot.json; `{name}` is the pilot's name). */
+export interface PilotLinesDef {
+  readonly selfCheck: string;
+  readonly record: string;
+  readonly nameAsk: string;
+  readonly confirm: string;
+  readonly askName: string;
+  readonly fly: string;
+  readonly answer: string;
+}
+
+/** The player's pilot: the picker's faces, the defaults and the Random names (content/pilot.json, M6-PILOT-01). */
+export interface PilotDef {
+  /** Portrait base ids in picker order (registry `<id>.neutral`). */
+  readonly portraits: readonly string[];
+  readonly defaultPortrait: string;
+  readonly defaultName: string;
+  readonly randomNames: readonly string[];
+  readonly lines: PilotLinesDef;
+}
+
 export interface Content {
   readonly resources: ReadonlyMap<string, ResourceDef>;
   readonly modules: ReadonlyMap<string, ModuleDef>;
@@ -1520,4 +1541,6 @@ export interface Content {
   readonly vaults: ReadonlyMap<string, VaultDef>;
   /** Cockpit and terminal monitor themes for the menu sheets (content/monitors.json; presentation only). */
   readonly monitors: MonitorsDef;
+  /** The player's pilot: faces, defaults, Random names and PIP's boot lines (content/pilot.json). */
+  readonly pilot: PilotDef;
 }
