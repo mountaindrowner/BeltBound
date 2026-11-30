@@ -214,6 +214,15 @@
     "lightLowEnd": "If a take puts more than about 40% of its energy under 60 Hz (the heaviest kept M5-AUDIO-01 take is about 36%), a reroll adds 'with a light low end, ... no deep bass drones' to the style and 'deep bass drone' to exclude.",
     "exclude": "vocals, singing, choir, spoken word, orchestra, orchestral strings, string section, symphonic, cinematic trailer, timpani, brass section, heavy sub-bass, 808 bass, dubstep wobble, long fade out, deep bass drone"
   },
-  "rerolls": [],
+  "rerolls": [
+    {
+      "written": "2026-11-30, before the call, batch spent 56 of 100",
+      "assetId": "music.beltborn-title.cyberfolk.calm",
+      "kind": "re-loop",
+      "endpoint": "POST /v2/music/c3d3837e-1dcf-44dd-92c6-6e4ad768ad06/loop",
+      "expectedGenerations": 4,
+      "reason": "Both loop takes of the chosen title calm take (raw 3.mp3, 4.mp3) came back with loop bodies of 123.2 s and 127.6 s, over the 120 s ceiling a music take may have (tests/unit/audio-samples.test.ts; decoded size). A search for a shorter seamless loop inside them found none (best 0.5 s seam r 0.20 against 0.99 at the returned points), so the same song is looped again once. If that also comes back over 120 s, the fallback is to loop the sibling take (raw 1.mp3, 4 generations) instead."
+    }
+  ],
   "terms": "The OpenAPI document (GET /v2/openapi.json, read 2026-11-30) has no termsOfService or licence field (info: title, description, version 'dev'); whatever the responses return is recorded verbatim in the sidecars. The terms snapshot that masterplan §09.1 asks for is still owed."
 }
