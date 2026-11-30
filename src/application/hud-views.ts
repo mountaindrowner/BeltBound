@@ -352,6 +352,12 @@ export interface TargetInfoView {
   readonly kindIcon: HudIcon;
   readonly kindLabel: string;
   readonly sprite: string | null;
+  /**
+   * The chip's old hint line, near the top with the main action's icon (M5-HUD-02, the owner's answer: the hint moves
+   * to the info panel): why the main action waits and how far ("Fly closer · 340"), or what it is doing ("All 3 guns
+   * firing"); null when there is nothing to say.
+   */
+  readonly hint: InfoLine | null;
   /** Everything the old target card said, as lines: what it is and is doing, its defences, the boss's telegraph, and what each action gives. */
   readonly lines: readonly InfoLine[];
   /** The Codex entry for what it is (a creature or a people), for the panel's "Codex entry" link (M5-UI-02); null when none. */
@@ -375,13 +381,18 @@ export function targetInfo(target: TargetView): TargetInfoView {
     if (target.boss.warning) lines.push({ icon: 'warn', text: target.boss.warning });
     if (target.boss.note) lines.push({ icon: 'objective', text: target.boss.note });
   }
+  const primary = actionBar(target).primary;
+  const hintText = chipHint(target, primary);
+  const hint = primary !== null && hintText !== null ? { icon: primary.icon, text: hintText } : null;
   for (const a of [target.action, target.secondary, target.tertiary]) {
     if (a === undefined || a.kind === 'none') continue;
+    // The hint says the main action's reason already (with the distance): once is enough.
+    if (hint !== null && a === primary?.action) continue;
     lines.push({ icon: WORDS[a.kind].icon, text: `${a.label}: ${a.reason}` });
   }
   if (target.reading) lines.push({ icon: 'scan', text: target.reading.text });
   const codex = reading === undefined ? null : target.kind === 'creature' ? { tab: 'creatures' as const, id: reading.species } : target.kind === 'person' && reading.sentient ? { tab: 'peoples' as const, id: reading.species } : null;
-  return { name: target.name, title: target.boss?.title ?? null, kind: target.kind, kindIcon: KIND_ICON[target.kind], kindLabel: kindLabel(target), sprite: target.sprite, lines, codex };
+  return { name: target.name, title: target.boss?.title ?? null, kind: target.kind, kindIcon: KIND_ICON[target.kind], kindLabel: kindLabel(target), sprite: target.sprite, hint, lines, codex };
 }
 
 /** The chip's hint line: why the main action waits (and how far), when it does. */

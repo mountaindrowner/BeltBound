@@ -17,6 +17,9 @@ export class TargetInfo {
   private readonly kindIcon = el('info-kind-icon');
   private readonly kind = el('info-kind');
   private readonly lines = el('info-lines');
+  private readonly hint = el('info-hint');
+  private readonly hintIcon = el('info-hint-icon');
+  private readonly hintText = el('info-hint-text');
   private readonly portraits: PortraitBook;
   private readonly codexLink = el('btn-info-codex');
   private codex: TargetInfoView['codex'] = null;
@@ -57,6 +60,13 @@ export class TargetInfo {
     this.name.textContent = view.title ? `${view.name} · ${view.title}` : view.name;
     setIcon(this.kindIcon, view.kindIcon);
     this.kind.textContent = view.kindLabel;
+    // The hint the chip used to carry (M5-HUD-02), near the top with its icon.
+    this.hint.hidden = view.hint === null;
+    if (view.hint) {
+      // At 24: every action icon is drawn at 24 for the buttons (some, like BOARD's, only at 24).
+      setIcon(this.hintIcon, view.hint.icon, 24);
+      this.hintText.textContent = view.hint.text;
+    }
     this.lines.replaceChildren(...view.lines.map((l) => h('li', {}, icon(l.icon), h('span', {}, l.text))));
     this.codex = view.codex;
     this.codexLink.hidden = view.codex === null;

@@ -613,21 +613,7 @@ body.info-open #coach-layer {
   background: rgb(72 48 34 / 70%);
 }
 
-/* A small button's word under its icon (BOARD, TERMS, TOW, LURE…): attack and scan need none. */
-.iconbtn .cap {
-  font-size: 0.58em;
-  letter-spacing: 0.04em;
-  line-height: 1;
-  color: var(--steel-3);
-}
-
-.iconbtn:has(.cap) {
-  width: auto;
-  min-width: 48px;
-  min-height: 48px;
-  padding: 2px 4px;
-}
-
+/* The small buttons are icon only (M5-HUD-02): their label is the accessible name, the tooltip and data-label. */
 .iconbtn .dot {
   position: absolute;
   right: 4px;
@@ -779,17 +765,10 @@ body.info-open #coach-layer {
   gap: 4px;
 }
 
-#target-range {
-  grid-column: 1;
-  max-width: 172px;
-  font-size: 0.82em;
-  line-height: 1.25;
-  color: var(--steel-3);
-}
-
+/* The hint line is in the info panel (M5-HUD-02): on the chip it is screen-reader text only (.sr-only). */
 #btn-info {
   grid-column: 2;
-  grid-row: 1 / span 4;
+  grid-row: 1 / span 3;
   align-self: center;
   border-color: var(--ochre-3);
   pointer-events: auto;
@@ -930,6 +909,27 @@ body.info-open #coach-layer {
   font-size: 0.86em;
   color: var(--steel-3);
 }
+
+/* What the main action waits for, or what it is doing ("Fly closer · 340", "All 3 guns firing"): near the top. */
+.info-hint {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 10px;
+  padding: 6px 8px;
+  font-size: 0.9em;
+  line-height: 1.35;
+  color: var(--ochre-4);
+  background: rgb(72 48 34 / 35%);
+  border-left: 2px solid var(--ochre-3);
+  border-radius: 4px;
+}
+
+.info-hint[hidden] {
+  display: none;
+}
+
 
 #info-lines {
   margin: 0;
