@@ -34,7 +34,7 @@
     "solo": {
       "speaker": "Mara Venn",
       "expression": "pleased",
-      "text": "Venn. Two hundred units, no compact. Look at us: two idiots who won't share. So let's make it interesting. Four thousand credits says you don't make eight hundred before your expedition clock passes forty-five minutes.",
+      "text": "Venn. Two hundred units, no compact. Look at us: two idiots who won't share. So let's make it interesting. Four thousand credits says you don't make eight hundred before your expedition clock passes seventy minutes.",
       "choices": [
         {"id": "bet", "text": "You're on.", "next": "bet", "effects": []},
         {"id": "no", "text": "No bet, Mara.", "next": "no-bet", "effects": []}
@@ -42,7 +42,7 @@
     },
     "bet": {
       "speaker": "Mara Venn",
-      "text": "Done. Forty-five minutes on your clock out in Pale: the one the Watch keeps, which only runs while you're out there. I'll call when it runs out. Don't hit any ice.",
+      "text": "Done. Seventy minutes on your clock out in Pale: the one the Watch keeps, which only runs while you're out there. I'll call when it runs out. Don't hit any ice.",
       "choices": [
         {"id": "ok", "text": "Don't spend it yet.", "next": null, "effects": [{"type": "flag", "key": "mara.wager"}]}
       ]

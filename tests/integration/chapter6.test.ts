@@ -140,6 +140,28 @@ const toward = (s: GameState, x: number, y: number): FlightInput => {
   const d = Math.hypot(dx, dy) || 1;
   return { thrust: { x: dx / d, y: dy / d }, brake: false };
 };
+/**
+ * Straight at a point, but a pilot wedged on a rock for a second side-steps for half a second, the way a player
+ * nudges the stick. The doubled sectors (M6-WORLD-SCALE) put four times the rocks in a rich field twice as wide, so a
+ * straight line through one now meets a rock it used to miss.
+ */
+function rashly(x: number, y: number): (s: GameState) => FlightInput {
+  let stuck = 0;
+  let side = 0;
+  return (s) => {
+    const go = toward(s, x, y);
+    if (side > 0) {
+      side--;
+      return { thrust: { x: -go.thrust.y * 0.9 - go.thrust.x * 0.3, y: go.thrust.x * 0.9 - go.thrust.y * 0.3 }, brake: false };
+    }
+    stuck = Math.hypot(s.ship.vx, s.ship.vy) < 6 ? stuck + 1 : 0;
+    if (stuck > SECOND) {
+      stuck = 0;
+      side = SECOND / 2;
+    }
+    return go;
+  };
+}
 const inNest = (s: GameState, nestId: string): EnemyState[] => s.encounter.wing.filter((e) => e.group === `nest:${nestId}`);
 const roused = (events: readonly GameEvent[]): GameEvent[] => events.filter((e) => e.type === 'FaunaRoused');
 const hits = (events: readonly GameEvent[]): GameEvent[] => events.filter((e) => e.type === 'ShipHit');
@@ -446,7 +468,7 @@ describe('chapter 6.1, Distress at Farwatch', () => {
     expect(s.missions.pinned).toBe(GLASS);
     expect(s.comms).toEqual(['dialogue.pip.farwatch', 'dialogue.quill.glass-call']);
     expect(visibleContacts(sector(NURSERY), s).map((c) => c.id).sort()).toEqual(['contact.ink-in-a-cup', 'contact.tuesday']);
-    expect(s.encounter.scripted).toContainEqual(expect.objectContaining({ id: ENC, sector: NURSERY, x: 1000, y: 200 }));
+    expect(s.encounter.scripted).toContainEqual(expect.objectContaining({ id: ENC, sector: NURSERY, x: 2000, y: 400 }));
     s = say(s, 'bye');
     const after = steps(content, calm(s), HOLD, 5 * SECOND);
     expect(after.credits).toBe(s.credits);
@@ -466,7 +488,7 @@ describe('chapter 6.1, Distress at Farwatch', () => {
     const reef: GameEvent[] = [];
     const probe = landmark(FARWATCH, PROBE);
     s = at(s, REEF.x - 900, REEF.y - 500);
-    s = run(s, 60 * SECOND, (x) => toward(x, probe.x, probe.y), (x) => Math.hypot(x.ship.x - probe.x, x.ship.y - probe.y) < 60, reef);
+    s = run(s, 60 * SECOND, rashly(probe.x, probe.y), (x) => Math.hypot(x.ship.x - probe.x, x.ship.y - probe.y) < 60, reef);
     expect(roused(reef).some((e) => e.type === 'FaunaRoused' && e.def === RAY && e.why === 'nest')).toBe(true);
     expect(reef.some((e) => e.type === 'SporesHit')).toBe(true);
     s = flyTo(content, s, probe.x, probe.y, 45);
@@ -521,7 +543,7 @@ describe('chapter 6.2, The Glassmother', () => {
     const credits = s.credits;
     const chitin = s.cargo[R('chitin')] ?? 0;
     const events: GameEvent[] = [];
-    const fight = hunt(at(s, 300, 200), events);
+    const fight = hunt(at(s, 1300, 400), events);
     s = fight.state;
     TIMES['6.2 hunt (min)'] = Math.round((fight.ticks / MINUTE) * 10) / 10;
     TIMES['6.2 hunt retreats'] = fight.retreats;
@@ -550,7 +572,7 @@ describe('chapter 6.2, The Glassmother', () => {
     let s = accordDone(undefined, false);
     const credits = s.credits;
     const events: GameEvent[] = [];
-    const fight = soothe(at(s, 300, 200), events);
+    const fight = soothe(at(s, 1300, 400), events);
     s = fight.state;
     TIMES['6.2 calm (min)'] = Math.round((fight.ticks / MINUTE) * 10) / 10;
     TIMES['6.2 calm retreats'] = fight.retreats;
@@ -574,7 +596,7 @@ describe('chapter 6.2, The Glassmother', () => {
     expect(openingNode(content.dialogues.get('dialogue.quill.glass-after')!, s)).toBe('calmed');
     expect(openingNode(content.dialogues.get('dialogue.ink-in-a-cup.nursery')!, s)).toBe('after-calm');
     // She rests in the Cradle in her calmed art, on this visit and every later one (after a reload too).
-    expect(nacreMarks(content, s).resting).toEqual([{ encounter: ENC, x: 1000, y: 200, sprite: 'creature.glassmother.pacified' }]);
+    expect(nacreMarks(content, s).resting).toEqual([{ encounter: ENC, x: 2000, y: 400, sprite: 'creature.glassmother.pacified' }]);
     // The samples sell at Farwatch Lab.
     expect(lab.market[R('research-sample')]).toBeDefined();
     assertInvariants(content, s);
@@ -607,7 +629,7 @@ const sentriesOut = (s: GameState): EnemyState[] => s.encounter.wing.filter((e) 
 describe('chapter 6.3, Silent Vault', () => {
   it('Prism-Under-Rain; a guess surges (dark, a jolt), the glyphs read, the right order opens the Heart; the coordinates and the claim; saved mid-vault; Farwatch\'s clearance; 18,000 Cr and the relic plan once; Red Meridian and capital projects named', () => {
     const events: GameEvent[] = [];
-    let s = hunt(at(accordDone(), 300, 200), events).state;
+    let s = hunt(at(accordDone(), 1300, 400), events).state;
     expect(s.missions.active[VAULT]).toBeDefined();
     // The vault wakes with 6.3: its seal is shut on the Heart, Prism appears.
     expect(vaultOf(s, SILENT)).toMatchObject({ status: 'armed', lit: [] });
@@ -616,9 +638,9 @@ describe('chapter 6.3, Silent Vault', () => {
     expect(s.flags['vault.briefed']).toBe(true);
     expect(s.missions.active[VAULT]!.stage).toBe(1);
     expect(s.missions.active[VAULT]!.missed).toEqual(['sigil']);
-    expect(sealedDoors(content, s)).toEqual([{ x: 900, y: -100, radius: 80 }]);
+    expect(sealedDoors(content, s)).toEqual([{ x: 1800, y: -200, radius: 80 }]);
     // Inside the Nave the sentries stand.
-    s = run(at(s, 150, -50), 2);
+    s = run(at(s, 1050, -150), 2);
     expect(sentriesOut(s)).toHaveLength(3);
     // The console card offers both: read the glyph (its place) or route power now.
     const card = consoleTargetView(content, { ...s, ship: { ...s.ship, x: consoleAt('south-west').x, y: consoleAt('south-west').y + 60 } }, consoleTarget(SILENT, 'south-west'))!;
@@ -664,7 +686,7 @@ describe('chapter 6.3, Silent Vault', () => {
     expect(selectHud(content, s).objective).toBe('Silent Vault: Fly up to the open Heart: PIP copies its coordinates and a wreck claim');
     expect(openingNode(content.dialogues.get('dialogue.prism-under-rain.vault')!, s)).toBe('opened');
     // Into the open Heart (flown, from the last console).
-    s = flyTo(content, s, 900, -100, 100);
+    s = flyTo(content, s, 1800, -200, 100);
     expect(s.flags['heart.coordinates']).toBe(true);
     expect(s.flags['claim.reliquary-wreck']).toBe(true);
     expect(s.comms).toContain('dialogue.pip.vault-heart');
@@ -700,8 +722,8 @@ describe('chapter 6.3, Silent Vault', () => {
   });
 
   it('survive or silence: an ion EMP knocks the sentries dark for good, until a surge wakes them; the optional objective counts them', () => {
-    let s = vaultBriefed(soothe(at(accordDone(undefined, false), 300, 200), []).state);
-    s = run(at(s, 150, -50), 2);
+    let s = vaultBriefed(soothe(at(accordDone(undefined, false), 1300, 400), []).state);
+    s = run(at(s, 1050, -150), 2);
     const events: GameEvent[] = [];
     for (let guard = 0; guard < 3 && sentriesOut(s).length > 0; guard++) {
       const target = sentriesOut(s)[0]!;
@@ -757,7 +779,7 @@ describe('chapter 6 saves and determinism', () => {
     }
     // Fight (for real) until two limbs are broken, then save.
     const two: GameEvent[] = [];
-    let g = at(accordDone(), 300, 200);
+    let g = at(accordDone(), 1300, 400);
     for (let i = 0; i < 40 && two.filter((e) => e.type === 'LimbBroken').length < 2; i++) g = hunt(g, two, 15 * SECOND).state;
     expect(two.filter((e) => e.type === 'LimbBroken').length).toBeGreaterThanOrEqual(2);
     expect(guardingLimb(g, g.encounter.enemy!.id)).not.toBeNull();
@@ -805,7 +827,7 @@ describe('chapter 6 content', () => {
     expect(stage.routes.map((r) => [r.id, r.effects])).toEqual([['hunt', [{ type: 'flag', key: 'glass.hunted' }]], ['calm', [{ type: 'flag', key: 'glass.calmed' }]]]);
     // The Glassmother's post: the Cradle, its beacons inside the encounter, nothing of the Nursery's people in it.
     const post = content.missions.get(GLASS)!.startEffects.find((e) => e.type === 'encounter')!;
-    expect(post).toMatchObject({ id: ENC, sector: NURSERY, x: 1000, y: 200, radius: 650 });
+    expect(post).toMatchObject({ id: ENC, sector: NURSERY, x: 2000, y: 400, radius: 650 });
     const cradle = sector(NURSERY).field.clearings.find((c) => c.id === 'clearing.nursery-cradle')!;
     if (post.type !== 'encounter') throw new Error('post');
     for (const b of content.enemies.get('enemy.creature.glassmother')!.pacify!.beacons) {

@@ -60,7 +60,7 @@
       "sector": "sector.nacre.farwatch",
       "x": 1800,
       "y": 1000,
-      "radius": 440,
+      "radius": 220,
       "wake": 900,
       "creatures": [
         {
@@ -77,7 +77,7 @@
       "sector": "sector.nacre.farwatch",
       "x": 2700,
       "y": 2300,
-      "radius": 520,
+      "radius": 260,
       "wake": 1000,
       "creatures": [
         {
@@ -98,7 +98,7 @@
       "sector": "sector.nacre.nursery",
       "x": -2200,
       "y": -1200,
-      "radius": 560,
+      "radius": 280,
       "wake": 1000,
       "creatures": [
         {

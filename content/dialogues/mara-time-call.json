@@ -7,7 +7,7 @@
   "nodes": {
     "checkin": {
       "speaker": "Mara Venn",
-      "text": "Venn. Forty-five minutes on your expedition clock. Mine says fifty, and my tanks are full of the wrong ice. Still hauling. You?",
+      "text": "Venn. Seventy minutes on your expedition clock. Mine says seventy-five, and my tanks are full of the wrong ice. Still hauling. You?",
       "choices": [
         {"id": "ok", "text": "Still hauling.", "next": null, "effects": []}
       ]
@@ -15,7 +15,7 @@
     "lost": {
       "speaker": "Mara Venn",
       "expression": "pleased",
-      "text": "Venn. Forty-five minutes on the Watch's clock, and you're not at eight hundred. Four thousand credits, Contractor. I'll take it now, or I'll take it as a favour later. I'm not Klykk, but I can count.",
+      "text": "Venn. Seventy minutes on the Watch's clock, and you're not at eight hundred. Four thousand credits, Contractor. I'll take it now, or I'll take it as a favour later. I'm not Klykk, but I can count.",
       "choices": [
         {"id": "pay", "text": "Pay her. (4,000 Cr)", "next": "paid", "effects": [], "requires": [{"type": "credits", "amount": 4000}]},
         {"id": "owe", "text": "I owe you.", "next": "owed", "effects": []}
