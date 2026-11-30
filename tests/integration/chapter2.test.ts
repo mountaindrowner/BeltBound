@@ -12,7 +12,7 @@ import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
 import { visibleContacts } from '../../src/domain/world.ts';
-import { assertInvariants, cmd, flyTo, must, pastTranslator, rawContent, steps } from './helpers.ts';
+import { aimAt, assertInvariants, cmd, flyTo, must, pastTranslator, rawContent, steps } from './helpers.ts';
 
 /**
  * Chapter 2, "Let the Machines Work" (masterplan v1.0 §10), end to end through
@@ -76,7 +76,8 @@ function repel(state: GameState): GameState {
     const dx = e.x - s.ship.x;
     const dy = e.y - s.ship.y;
     const d = Math.hypot(dx, dy) || 1;
-    s = steps(content, s, d > 140 ? { thrust: { x: dx / d, y: dy / d }, brake: false } : HOLD, 1);
+    // Turning is manual (M6-COMBAT-01b): inside reach the pilot keeps the nose on it with a light touch.
+    s = steps(content, s, d > 140 ? { thrust: { x: dx / d, y: dy / d }, brake: false } : aimAt(s, e.x, e.y), 1);
   }
   return s.combat.firing ? must(content, s, { type: 'SetFiring', firing: false }) : s;
 }

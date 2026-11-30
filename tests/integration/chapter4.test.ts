@@ -17,7 +17,7 @@ import { brokerage } from '../../src/domain/trade.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
 import { enterSector, visibleContacts } from '../../src/domain/world.ts';
 import { fightFlagship } from './encounter-helpers.ts';
-import { assertInvariants, cmd, flyTo, must, openWorld, rawContent, steps } from './helpers.ts';
+import { aimAt, assertInvariants, cmd, flyTo, must, openWorld, rawContent, steps } from './helpers.ts';
 
 /**
  * Chapter 4, "The Price of Ownership" (masterplan v1.0 §10), end to end through real commands and fixed
@@ -164,7 +164,8 @@ const defender = (guard: { x: number; y: number }, home: (s: GameState) => Input
   if (!raider) return { state: x, input: home(x) };
   let t = x.target !== raider.id ? must(content, x, { type: 'SelectTarget', target: raider.id }) : x;
   if (!t.combat.firing) t = must(content, t, { type: 'SetFiring', firing: true });
-  return { state: t, input: toward(t, raider.x, raider.y, reach) };
+  // Inside reach the pilot keeps the nose on it (turning is fully manual, M6-COMBAT-01b).
+  return { state: t, input: Math.hypot(raider.x - t.ship.x, raider.y - t.ship.y) <= reach ? aimAt(t, raider.x, raider.y) : toward(t, raider.x, raider.y, reach) };
 };
 
 const toward = (s: GameState, x: number, y: number, stop = 20): Input => {

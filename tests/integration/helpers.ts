@@ -4,6 +4,7 @@ import { applyCommand, type Command } from '../../src/domain/commands.ts';
 import { storageCapacity, storageUsed } from '../../src/domain/colony.ts';
 import type { Content } from '../../src/domain/content-types.ts';
 import type { FlightInput } from '../../src/domain/flight.ts';
+import { hostileById } from '../../src/domain/hostiles.ts';
 import { cargoUsed, type GameEvent, type GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
@@ -52,6 +53,23 @@ export function steps(content: Content, state: GameState, input: FlightInput, n:
 }
 
 const IDLE: FlightInput = { thrust: { x: 0, y: 0 }, brake: true };
+
+/**
+ * Holding station and steering to aim (M6-COMBAT-01b: turning is fully manual, the ship never turns itself): a light
+ * touch on the stick toward (x, y), braking, turns the nose at the hull's own rate without surging. As tools/balance/ttk.ts `aim`.
+ */
+export function aimAt(state: GameState, x: number, y: number): FlightInput {
+  const dx = x - state.ship.x;
+  const dy = y - state.ship.y;
+  const d = Math.hypot(dx, dy);
+  return d === 0 ? IDLE : { thrust: { x: (dx / d) * 0.2, y: (dy / d) * 0.2 }, brake: true };
+}
+
+/** `aimAt` the selected hostile, if there is one; otherwise the stick at rest, braking. */
+export function aimAtTarget(state: GameState): FlightInput {
+  const t = hostileById(state, state.target);
+  return t === null ? IDLE : aimAt(state, t.x, t.y);
+}
 
 /** Autopilot for tests: steer straight at a point until within `distance`, then brake to rest. */
 export function flyTo(content: Content, state: GameState, x: number, y: number, distance: number): GameState {

@@ -23,7 +23,7 @@ import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
 import { weaponMounts } from '../../src/render/weapon-mounts.ts';
 import { armedPilot, fightFlagship } from './encounter-helpers.ts';
-import { assertInvariants, cmd, must, openWorld, rawContent } from './helpers.ts';
+import { aimAtTarget, assertInvariants, cmd, must, openWorld, rawContent } from './helpers.ts';
 
 /**
  * M4-09c chapter 4 mechanics: every fitted weapon fires; the Crownbreaker (escorts, a shield wall, a ram);
@@ -306,14 +306,15 @@ describe('the Crownbreaker (masterplan §9 boss roster: chapter 4 raider flagshi
     // A quarter of the hull damage still gets through.
     expect(one.hull).toBe(3_000_000 - 2 * Math.floor((Math.floor((shotDamage(ion) * ion.hullPermille) / 1000) * 250) / 1000));
     expect(selectTarget(shipped, { ...s, encounter: { ...s.encounter, enemy: one } })!.boss!.note).toMatch(/^SHIELD WALL: hits feed its generator \(ion best\) · \d+%$/);
-    // Run it down: the generator falls, the shield drops to nothing and the hull takes full fire for 15 s.
-    const broke = run(shipped, s, 30 * SECOND);
+    // Run it down: the generator falls, the shield drops to nothing and the hull takes full fire for 15 s. (The boss
+    // circles: the pilot keeps the nose on it, turning being fully manual, M6-COMBAT-01b.)
+    const broke = run(shipped, s, 30 * SECOND, aimAtTarget);
     const down = broke.events.find((e) => e.type === 'GeneratorDown');
     expect(down).toBeDefined();
     // The tick it fell, counted from the start of the run.
     let ticksToBreak = 0;
     for (let t = s; ticksToBreak < 30 * SECOND; ticksToBreak++) {
-      const out = stepWorld(shipped, t, HOLD);
+      const out = stepWorld(shipped, t, aimAtTarget(t));
       t = out.state;
       if (out.events.some((e) => e.type === 'GeneratorDown')) break;
     }
@@ -323,9 +324,9 @@ describe('the Crownbreaker (masterplan §9 boss roster: chapter 4 raider flagshi
     const slow = { ...s, modules: { ...s.modules, 'module-instance.200': AC, 'module-instance.201': PL } };
     const downs = (r: { events: GameEvent[] }): number => r.events.filter((e) => e.type === 'GeneratorDown').length;
     expect(downs(broke)).toBeGreaterThanOrEqual(1);
-    expect(downs(run(shipped, slow, 30 * SECOND))).toBe(0);
+    expect(downs(run(shipped, slow, 30 * SECOND, aimAtTarget))).toBe(0);
     // Once down: no shield, no recharge, full hull damage, and the boss line counts down the opening.
-    const open = run(shipped, s, ticksToBreak + 2).state;
+    const open = run(shipped, s, ticksToBreak + 2, aimAtTarget).state;
     const opened = open.encounter.enemy!;
     expect(opened.shield).toBe(0);
     expect(selectTarget(shipped, open)!.boss!.note).toMatch(/^GENERATOR DOWN \d+s: its hull is open$/);

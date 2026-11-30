@@ -16,8 +16,8 @@ import { stepWorld } from '../../src/domain/world-step.ts';
 /**
  * Time-to-kill harness (M4-13): each chapter's standard loadouts against every enemy, in the real simulation.
  * An ordinary fight is a duel in open Shale space: the hostile spawns 260 units away and closes; the pilot
- * selects it, opens fire and holds just inside its own shortest gun range (with the stick still, the ship turns to
- * bring its guns to bear: src/domain/combat.ts `bringGunsToBear`, M6-COMBAT-01). Bosses are fought by a pilot that
+ * selects it, opens fire and holds just inside its own shortest gun range, steering its nose onto the target with a
+ * light touch on the stick (turning is fully manual, M6-COMBAT-01b: `aim`). Bosses are fought by a pilot that
  * reads telegraphs (breaks away from heavy charges, sidesteps rams, clears escorts first) and retreats to
  * repair below 30% hull, as the integration tests do. Game time only; it proves nothing about fun.
  *
@@ -34,6 +34,15 @@ function must(content: Content, state: GameState, body: Body): GameState {
 
 const SHALE = 'sector.anchor.shale-belt';
 const HOLD: FlightInput = { thrust: { x: 0, y: 0 }, brake: true };
+
+/**
+ * Holding station and steering to aim (M6-COMBAT-01b, no turn assist): a light touch on the stick toward (dx, dy),
+ * braking, turns the nose at the hull's own rate without surging; turning is the pilot's job, as in play.
+ */
+export function aim(dx: number, dy: number): FlightInput {
+  const d = Math.hypot(dx, dy);
+  return d === 0 ? HOLD : { thrust: { x: (dx / d) * 0.2, y: (dy / d) * 0.2 }, brake: true };
+}
 
 export interface Loadout {
   readonly id: string;
@@ -114,7 +123,7 @@ export function duel(content: Content, start: GameState, enemyId: string, maxSec
       const dx = e.x - s.ship.x;
       const dy = e.y - s.ship.y;
       const d = Math.hypot(dx, dy) || 1;
-      if (d > shipStats(content, s).weaponMinRange - 15) input = { thrust: { x: dx / d, y: dy / d }, brake: false };
+      input = d > shipStats(content, s).weaponMinRange - 15 ? { thrust: { x: dx / d, y: dy / d }, brake: false } : aim(dx, dy);
     }
     const out = stepWorld(content, s, input);
     s = out.state;
@@ -178,7 +187,7 @@ export function bossFight(content: Content, start: GameState, enemyId: string, m
         input = { thrust: { x: Math.cos(boss.heading) * 0.9 - (bx / bd) * 0.3, y: Math.sin(boss.heading) * 0.9 - (by / bd) * 0.3 }, brake: false };
       } else if (gun.dps >= 20 && !phase?.ram && (intent === 'charging' || intent === 'firing') && bd < gun.range + 25) {
         input = { thrust: { x: -bx / bd, y: -by / bd }, brake: false };
-      } else if (td > stats.weaponMinRange - 12) input = { thrust: { x: tx / td, y: ty / td }, brake: false };
+      } else input = td > stats.weaponMinRange - 12 ? { thrust: { x: tx / td, y: ty / td }, brake: false } : aim(tx, ty);
     } else if (s.dockedAt === null && s.encounter.scripted.length > 0) {
       const dx = post.x - s.ship.x;
       const dy = post.y - s.ship.y;
@@ -240,7 +249,7 @@ export function pacifyFight(content: Content, start: GameState, enemyId: string,
         const dx = beacon.x - s.ship.x;
         const dy = beacon.y - s.ship.y;
         const d = Math.hypot(dx, dy) || 1;
-        if (d > stats.weaponMinRange - 12) input = { thrust: { x: dx / d, y: dy / d }, brake: false };
+        input = d > stats.weaponMinRange - 12 ? { thrust: { x: dx / d, y: dy / d }, brake: false } : aim(dx, dy);
       } else if (nodule) {
         if (s.target !== nodule.id) s = must(content, s, { type: 'SelectTarget', target: nodule.id });
         if (s.scanner.deep === null && applyCommand(content, s, { type: 'StartDeepScan', id: `ttk.${serial}` }).ok) s = must(content, s, { type: 'StartDeepScan' });

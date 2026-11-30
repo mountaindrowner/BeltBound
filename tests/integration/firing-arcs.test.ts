@@ -4,7 +4,7 @@ import { playerFires } from '../../src/audio/routing.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent } from '../../src/content/load.ts';
 import { bearingInArc, gunBearings, hostileBears, hostileFacing, hostileTurn, mountAim, relativeBearing, turnToward } from '../../src/domain/arcs.ts';
-import { bringGunsToBear, playerGunsOn } from '../../src/domain/combat.ts';
+import { playerGunsOn } from '../../src/domain/combat.ts';
 import type { Content, EnemyDef } from '../../src/domain/content-types.ts';
 import { ENEMY_EXTRAS } from '../../src/domain/hostiles.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
@@ -31,8 +31,10 @@ const AC = 'module.weapon.autocannon-mk1';
 const PL = 'module.weapon.pulse-laser-mk1';
 const DEG = Math.PI / 180;
 const HOLD = { thrust: { x: 0, y: 0 }, brake: true } as const;
-/** The stick held toward the north: the pilot steers, so the ship does not turn itself. */
+/** The stick held toward the north: the pilot steers north. */
 const STEER_NORTH = { thrust: { x: 0, y: -1 }, brake: true } as const;
+/** A light touch on the stick toward the east, braking: the pilot turns the nose without surging. */
+const AIM_EAST = { thrust: { x: 0.2, y: 0 }, brake: true } as const;
 
 /** A pilot in open Shale space flying `hull` with `fit` (slot -> module), heading north, raids off. */
 function pilot(c: Content, hull: string, fit: Readonly<Record<string, string>>): GameState {
@@ -56,7 +58,7 @@ function withTarget(s: GameState, dx: number, dy: number, patch: Partial<EnemySt
   return { ...s, target: enemy.id, combat: { ...s.combat, firing: true }, encounter: { ...s.encounter, enemy, nextEnemy: 61 } };
 }
 
-function fire(s: GameState, ticks: number, input: typeof HOLD | typeof STEER_NORTH = HOLD): { state: GameState; events: GameEvent[] } {
+function fire(s: GameState, ticks: number, input: typeof HOLD | typeof STEER_NORTH | typeof AIM_EAST = HOLD): { state: GameState; events: GameEvent[] } {
   const events: GameEvent[] = [];
   let x = s;
   for (let i = 0; i < ticks; i++) {
@@ -155,30 +157,35 @@ describe('firing arcs (M6-COMBAT-01)', () => {
     aims.forEach((a, i) => expect(a).toBeCloseTo([30, 90, 140][i]!));
   });
 
-  it('with the stick still the ship turns to bring its guns to bear; with the stick in hand the pilot steers', () => {
+  it('turning is fully manual: with the stick still the ship holds its heading and guns out of arc hold; the pilot steers them to bear', () => {
+    // Owner (M6-COMBAT-01b): no turn assist. A Kestrel's fixed nose gun, a skirmisher 100 to the east (abeam).
     const abeam = withTarget(pilot(content, 'hull.union.kestrel', { 'weapon-1': AC }), 100, 0);
     const stats = shipStats(content, abeam);
     const turnRate = flightProfile(stats).turnRate;
-    // One tick of the assist: toward the target at the hull's own turn rate.
-    const turned = bringGunsToBear(content, abeam, stats, abeam.ship, HOLD, turnRate);
-    expect(turned.heading).toBeCloseTo(turnRate / 30);
-    // A stick held (even a little past the dead zone) leaves the heading to the pilot.
-    expect(bringGunsToBear(content, abeam, stats, abeam.ship, STEER_NORTH, turnRate)).toBe(abeam.ship);
-    // Not firing, or nothing selected: nothing to turn for.
-    expect(bringGunsToBear(content, { ...abeam, combat: { ...abeam.combat, firing: false } }, stats, abeam.ship, HOLD, turnRate)).toBe(abeam.ship);
-    expect(bringGunsToBear(content, { ...abeam, target: null }, stats, abeam.ship, HOLD, turnRate)).toBe(abeam.ship);
-    // Out beyond reach (longest gun plus a margin): it does not swing round early.
+    // The stick at rest, firing: the hull does not move its nose, the gun holds, and the big button says NO ARC.
+    const still = fire(abeam, 30, HOLD);
+    expect(still.state.ship.heading).toBe(abeam.ship.heading);
+    expect(hits(still.events)).toBe(0);
+    expect(actionBar(selectTarget(content, still.state)).primary).toMatchObject({ word: 'NO ARC', icon: 'warn' });
+    // Not firing, nothing selected or out beyond reach: nothing turns the ship but the stick either.
+    expect(stepWorld(content, { ...abeam, combat: { ...abeam.combat, firing: false } }, HOLD).state.ship.heading).toBe(abeam.ship.heading);
+    expect(stepWorld(content, { ...abeam, target: null }, HOLD).state.ship.heading).toBe(abeam.ship.heading);
     const far = withTarget(pilot(content, 'hull.union.kestrel', { 'weapon-1': AC }), 400, 0);
-    expect(bringGunsToBear(content, far, stats, far.ship, HOLD, turnRate)).toBe(far.ship);
-    // In play: the stick at rest, the nose comes round and the gun opens up inside a second.
-    const out = fire(abeam, 30, HOLD);
+    expect(stepWorld(content, far, HOLD).state.ship.heading).toBe(far.ship.heading);
+    // The pilot steers toward the target (a light touch past the dead zone, braking): one tick turns the nose at the
+    // hull's own turn rate...
+    expect(stepWorld(content, abeam, AIM_EAST).state.ship.heading).toBeCloseTo(turnRate / 30);
+    // ...and inside a second the nose is round and the gun opens up.
+    const out = fire(abeam, 30, AIM_EAST);
     expect(out.state.ship.heading).toBeCloseTo(Math.PI / 2, 1);
     expect(hits(out.events)).toBeGreaterThan(0);
-    // A turret-only fit with the target inside its arc does not turn the ship at all.
+    // A turret-only fit with the target inside its arc fires without the ship turning at all.
     const turret = withTarget(pilot(content, 'hull.ragline.jackal', { 'weapon-1': AC }), 100, 0);
-    expect(bringGunsToBear(content, turret, shipStats(content, turret), turret.ship, HOLD, turnRate)).toBe(turret.ship);
+    const swung = fire(turret, 30, HOLD);
+    expect(swung.state.ship.heading).toBe(turret.ship.heading);
+    expect(hits(swung.events)).toBeGreaterThan(0);
     // Deterministic.
-    expect(fire(abeam, 30, HOLD).state).toEqual(out.state);
+    expect(fire(abeam, 30, AIM_EAST).state).toEqual(out.state);
   });
 
   it('hostiles obey arcs too: a fixed-gun raider turns its nose onto you before it fires; a broadside turns a flank', () => {

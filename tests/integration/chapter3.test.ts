@@ -17,7 +17,7 @@ import { brokerage } from '../../src/domain/trade.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
 import { visibleContacts } from '../../src/domain/world.ts';
 import { fightFlagship } from './encounter-helpers.ts';
-import { assertInvariants, cmd, flyTo, must, openWorld, rawContent, steps } from './helpers.ts';
+import { aimAt, assertInvariants, cmd, flyTo, must, openWorld, rawContent, steps } from './helpers.ts';
 
 /**
  * Chapter 3, "Beyond the Rim" (masterplan v1.0 §10), end to end through real
@@ -368,8 +368,8 @@ function beatJackal(state: GameState, withPod: boolean): GameState {
   expect(labels).toEqual(expect.arrayContaining([[post.x, post.y], [dazzle.x, dazzle.y]]));
   s = at(s, post.x - post.radius - 150, post.y);
   // Hold it at ion range: shields first, then the disable meter. (M6-COMBAT-01: the Kestrel's gun is a fixed forward
-  // mount, so the pilot no longer backs away from it, which would turn the gun off it: inside reach it holds the stick
-  // still and the ship keeps its nose on the target.)
+  // mount, so the pilot no longer backs away from it, which would turn the gun off it: inside reach it steers its nose
+  // onto the target with a light touch; turning is fully manual, M6-COMBAT-01b.)
   for (let i = 0; i < 120 * SECOND; i++) {
     const e = s.encounter.enemy;
     let input = { thrust: { x: 1, y: 0 }, brake: false };
@@ -380,7 +380,7 @@ function beatJackal(state: GameState, withPod: boolean): GameState {
       const dy = e.y - s.ship.y;
       const d = Math.hypot(dx, dy) || 1;
       if (e.shield === 0 && s.tick < e.disabledUntilTick) break;
-      input = d > 165 ? { thrust: { x: dx / d, y: dy / d }, brake: false } : HOLD;
+      input = d > 165 ? { thrust: { x: dx / d, y: dy / d }, brake: false } : aimAt(s, e.x, e.y);
     }
     s = stepWorld(content, s, input).state;
   }

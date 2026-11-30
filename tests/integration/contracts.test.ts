@@ -12,7 +12,7 @@ import type { FlightInput } from '../../src/domain/flight.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import type { ContractState, GameEvent, GameState } from '../../src/domain/state.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { assertInvariants, cmd, flyTo, must, steps, openWorld } from './helpers.ts';
+import { aimAtTarget, assertInvariants, cmd, flyTo, must, steps, openWorld } from './helpers.ts';
 
 const content = bundledContent();
 const dock = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
@@ -147,7 +147,8 @@ describe('completing contracts', () => {
       // Nose on it and one autocannon cycle to fire (M6-COMBAT-01: a fixed forward gun on a cadence).
       let t: GameState = { ...x, ship: { ...x.ship, heading: Math.PI / 2 }, encounter: { ...x.encounter, enemy: e }, target: e.id, combat: { ...x.combat, firing: true } };
       const events: GameEvent[] = [];
-      for (let i = 0; i < 16 && !events.some((ev) => ev.type === 'EnemyDestroyed'); i++) t = steps(content, t, HOLD, 1, events);
+      // The pilot keeps the nose on it as it moves (turning is fully manual, M6-COMBAT-01b).
+      for (let i = 0; i < 16 && !events.some((ev) => ev.type === 'EnemyDestroyed'); i++) t = steps(content, t, aimAtTarget(t), 1, events);
       expect(events.some((ev) => ev.type === 'EnemyDestroyed')).toBe(true);
       return t;
     };

@@ -338,7 +338,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const doing = nacre !== null && def.wildlife !== null && !disabled ? '' : ` · ${intent}`;
     const detail = `${reading ? `${reading.label} · ` : ''}${role}${nacre !== null ? `${nacre} · ` : ''}${boss ? `${boss.phaseName} (${boss.phase}/${boss.phases}) · ` : ''}Hull ${Math.ceil(enemy.hull / 1000)}/${def.hull}${def.creature || def.construct ? shieldText : ` · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}`}${meter}${outage}${doing}`;
     // Every fitted gun fires on its own range and inside its mount's arc (M6-COMBAT-01): say how many reach it, and
-    // when the ones in reach cannot bear, why (turn the ship: with the stick at rest it turns itself).
+    // when the ones in reach cannot bear, why (the pilot turns the ship; turning is fully manual, M6-COMBAT-01b).
     const reaching = weaponsInRange(stats, d).length;
     const bearing = playerGunsOn(content, state, stats, enemy).length;
     const inRange = reaching > 0;

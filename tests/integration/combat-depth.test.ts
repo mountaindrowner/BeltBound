@@ -17,7 +17,7 @@ import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
 import { kitPlacements, tracerStyle } from '../../src/render/weapon-mounts.ts';
 import { buildArt } from '../../tools/art/lib/build.ts';
-import { assertInvariants, flyTo, must, openWorld, rawContent } from './helpers.ts';
+import { aimAtTarget, assertInvariants, flyTo, must, openWorld, rawContent } from './helpers.ts';
 
 /**
  * M4-13 combat depth: damage types and resistances, shields as a system, armour and adaptive plating, point defence
@@ -278,7 +278,8 @@ describe('heat: the shared 0-100 budget (masterplan §8, §9)', () => {
     let lockedAt = -1;
     let t = 0;
     for (; t < 30 * SECOND; t++) {
-      const out = stepWorld(tough, s, HOLD);
+      // The pilot keeps the nose on it so every gun bears (turning is fully manual, M6-COMBAT-01b).
+      const out = stepWorld(tough, s, aimAtTarget(s));
       events.push(...out.events);
       if (heatOutputPermille(tough.combat, out.state.systems) === tough.combat.heat.softOutputPermille) soft = true;
       if (lockedAt < 0 && out.events.some((e) => e.type === 'Overheated')) lockedAt = out.state.tick;
@@ -510,8 +511,8 @@ describe('save schema 17', () => {
     expect(s.systems).toEqual(QUIET_SYSTEMS);
     expect(s.combat.firing).toBe(true);
     assertInvariants(content, s);
-    // It plays on: the guns heat the ship.
-    const later = run(s, 2 * SECOND).state;
+    // It plays on: the pilot brings the guns to bear (turning is fully manual, M6-COMBAT-01b) and they heat the ship.
+    const later = run(s, 2 * SECOND, aimAtTarget).state;
     expect(later.systems.heat).toBeGreaterThan(0);
     // Saved mid-fight with heat (and any missiles) it comes back exactly.
     expect(roundTrip(later)).toEqual(later);

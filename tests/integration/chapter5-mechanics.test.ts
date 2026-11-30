@@ -16,7 +16,7 @@ import { shipStats } from '../../src/domain/stats.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
 import { bossFight, pilot as ttkPilot, type Loadout } from '../../tools/balance/ttk.ts';
-import { assertInvariants, cmd, must, openWorld, rawContent } from './helpers.ts';
+import { aimAtTarget, assertInvariants, cmd, must, openWorld, rawContent } from './helpers.ts';
 
 /**
  * M4-15b, the mechanics chapter 5 needs (masterplan 5.1-5.3): moving hazard bands, expeditions with a pre-launch
@@ -445,15 +445,16 @@ describe('the Comet Maw', () => {
   it('takes little hull damage through whole plates; kinetic fire cracks them fastest; shattered, they shed specimens into the hold', () => {
     // The starter Kestrel's autocannon (kinetic).
     const firing = must(shipped, engaged(shipped), { type: 'SetFiring', firing: true });
-    const r = run(shipped, firing, 4 * SECOND);
+    // The Maw sits abeam: the pilot turns the nose onto it (turning is fully manual, M6-COMBAT-01b).
+    const r = run(shipped, firing, 4 * SECOND, aimAtTarget);
     const e = r.state.encounter.enemy!;
     expect(e.generator).toBeGreaterThan(0);
     // Through whole plates only a sliver reaches the hull.
     expect(maw.hull * 1000 - e.hull).toBeLessThan(e.generator / 4);
-    // Shatter them: the meter at strength, one more hit (M6-COMBAT-01: the Kestrel turns its fixed gun onto it, then
-    // one autocannon cycle; a second is enough).
+    // Shatter them: the meter at strength, one more hit (M6-COMBAT-01: the pilot turns the Kestrel's fixed gun onto it,
+    // then one autocannon cycle; a second is enough).
     const nearly = engaged(shipped, { generator: maw.boss!.phases[0]!.plates!.strength * 1000 - 1 });
-    const broke = run(shipped, must(shipped, nearly, { type: 'SetFiring', firing: true }), 30);
+    const broke = run(shipped, must(shipped, nearly, { type: 'SetFiring', firing: true }), 30, aimAtTarget);
     const event = broke.events.find((x) => x.type === 'PlatesBroken');
     expect(event).toMatchObject({ type: 'PlatesBroken', shed: 'resource.comet-specimen', units: 4 });
     expect(broke.state.cargo['resource.comet-specimen']).toBe(4);
