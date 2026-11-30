@@ -26,7 +26,11 @@
     { "id": "music.anchor-of-home.cyberfolk.tension", "raw": "music.anchor-of-home.cyberfolk.tension/4.mp3" },
     { "id": "music.anchor-of-home.cyberfolk.combat", "raw": "music.anchor-of-home.cyberfolk.combat/4.mp3" },
     { "id": "music.beltborn-title.cyberfolk.calm", "raw": "music.beltborn-title.cyberfolk.calm/6.mp3" },
-    { "id": "music.beltborn-title.cyberfolk.tension", "raw": "music.beltborn-title.cyberfolk.tension/4.mp3" }
+    { "id": "music.beltborn-title.cyberfolk.tension", "raw": "music.beltborn-title.cyberfolk.tension/4.mp3" },
+    { "id": "music.anchor-of-home.gritfolk.calm", "raw": "music.anchor-of-home.gritfolk.calm/13.mp3" },
+    { "id": "music.anchor-of-home.gritfolk.tension", "raw": "music.anchor-of-home.gritfolk.tension/7.mp3" },
+    { "id": "music.anchor-of-home.gritfolk.combat", "raw": "music.anchor-of-home.gritfolk.combat/8.mp3" },
+    { "id": "music.beltborn-title.gritfolk.calm", "raw": "music.beltborn-title.gritfolk.calm/4.mp3" }
   ],
   "effects": [
     { "id": "ui.select", "raw": "ui.select/1.wav" },

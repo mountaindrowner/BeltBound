@@ -47,3 +47,8 @@ Restyle of the chosen title calm take (song c3d3837e). Take 1 (raw 1.mp3, song 2
 - No vocals or speech requested (`instrumental: true` plus an exclude list that also keeps out orchestra, string sections, choir, timpani and brass). No artist names, real-person names or named songs in any prompt. No take was refused by the music service in this asset's calls.
 - Owner decision: pending in `docs/production/ART_REVIEW.md`. Candidate until then.
 - Terms: the API returned no licence or terms field, and the OpenAPI document (`GET /v2/openapi.json`, read 2026-11-30 by this session; its `info` has a title, a description and version "dev" only, no `termsOfService` or `license`) has none; the terms snapshot or link that masterplan §09.1 asks for is still owed. Do not assume exclusive rights or that every result is safe to commercialise.
+
+## Still active after the M5-AUDIO-02 redo (2026-11-30)
+
+- The redo replaced the title calm with `music.beltborn-title.gritfolk.calm`, but no grit-folk title tension was made: the 86-generation redo cap ran out after the Anchor of Home calm needed four calls (a refused loop and two loops under the 60 s floor) and the title calm (see the manifest's `redo.rerolls` and `redo.spend`). This take stays the title's `tension` sample, so the title now moves from the grit-folk calm (E aeolian, 98 BPM) to this cyber-folk tension (a restyle of the pilot's A-major title calm, a different tune) when it changes mood.
+- Side by side: `docs/testing/evidence/m5-audio-03/listening.md`.

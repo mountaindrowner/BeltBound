@@ -47,3 +47,10 @@ Restyle of the chosen calm take (song 4f1d9880). Take 1 (raw 1.mp3, song 5fcfef4
 - No vocals or speech requested (`instrumental: true` plus an exclude list that also keeps out orchestra, string sections, choir, timpani and brass). No artist names, real-person names or named songs in any prompt. No take was refused by the music service in this asset's calls.
 - Owner decision: pending in `docs/production/ART_REVIEW.md`. Candidate until then.
 - Terms: the API returned no licence or terms field, and the OpenAPI document (`GET /v2/openapi.json`, read 2026-11-30 by this session; its `info` has a title, a description and version "dev" only, no `termsOfService` or `license`) has none; the terms snapshot or link that masterplan §09.1 asks for is still owed. Do not assume exclusive rights or that every result is safe to commercialise.
+
+## Previous take (M5-AUDIO-02 redo, 2026-11-30)
+
+- Not active in the game since the M5-AUDIO-02 redo: the owner found the pilot "a little too whimsical still" and asked for "a little more gritty and folk … probably mid-speed … not so happy". Theme `music.anchor-of-home` now plays `music.anchor-of-home.gritfolk.combat` as its `combat` take (record `audio/provenance/music.anchor-of-home.gritfolk.combat.md`).
+- Kept unchanged for comparison and rollback: the raw take, the recipe in `audio/pixellab/clean-recipes.json`, the cleaned file `audio/pixellab/clean/music.anchor-of-home.cyberfolk.combat.mp3` and its clean index entry (sha256 `338181ac7d0c9f948edc2aab705d2cfabce9d5e45dbfd0a4b224a4c39ec4bbfc`). It is no longer shipped by `npm run art:compile`, which copies only the files content names.
+- To roll back to this take: set `music.anchor-of-home` → `samples.combat` in `content/audio.json` to `{ "file": "music.anchor-of-home.cyberfolk.combat.mp3", "gain": 1.22, "loopStart": 0.5, "loopEnd": 97.5716 }` (the values it had).
+- Side by side with its replacement: `docs/testing/evidence/m5-audio-03/listening.md`.

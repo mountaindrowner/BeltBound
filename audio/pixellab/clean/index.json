@@ -1302,6 +1302,72 @@
       "gainDb": -2.54
     },
     {
+      "id": "music.anchor-of-home.gritfolk.calm",
+      "kind": "music",
+      "file": "music.anchor-of-home.gritfolk.calm.mp3",
+      "raw": "music.anchor-of-home.gritfolk.calm/13.mp3",
+      "bytes": 862040,
+      "sha256": "b26fdaac0af2bc4d77895ba9be692d894d2b3bc070e1093cea77f19d89d45420",
+      "channels": 2,
+      "sampleRate": 44100,
+      "seconds": 71.779,
+      "peakDb": -2.51,
+      "rmsDb": -17.39,
+      "lufs": -16.44,
+      "truePeakDb": -2.51,
+      "loopStart": 0.5,
+      "loopEnd": 71.2789,
+      "seam": {
+        "correlation": 0.9955,
+        "jumpRatio": 1.39
+      },
+      "gainDb": -2.08
+    },
+    {
+      "id": "music.anchor-of-home.gritfolk.combat",
+      "kind": "music",
+      "file": "music.anchor-of-home.gritfolk.combat.mp3",
+      "raw": "music.anchor-of-home.gritfolk.combat/8.mp3",
+      "bytes": 973009,
+      "sha256": "55e62d86a8efc12c388c2afecacf56fdf083e9790e21b1252b49011d1fb78205",
+      "channels": 2,
+      "sampleRate": 44100,
+      "seconds": 81.025,
+      "peakDb": -4.07,
+      "rmsDb": -18.06,
+      "lufs": -16.41,
+      "truePeakDb": -4.1,
+      "loopStart": 0.5,
+      "loopEnd": 80.5246,
+      "seam": {
+        "correlation": 0.9601,
+        "jumpRatio": 2.45
+      },
+      "gainDb": -2.68
+    },
+    {
+      "id": "music.anchor-of-home.gritfolk.tension",
+      "kind": "music",
+      "file": "music.anchor-of-home.gritfolk.tension.mp3",
+      "raw": "music.anchor-of-home.gritfolk.tension/7.mp3",
+      "bytes": 990563,
+      "sha256": "acabee91676a31c8542fb5fbc4d6d79d3a6c995a0a24f3f12597252d8afe1a76",
+      "channels": 2,
+      "sampleRate": 44100,
+      "seconds": 82.472,
+      "peakDb": -3.23,
+      "rmsDb": -17.27,
+      "lufs": -16.45,
+      "truePeakDb": -3.23,
+      "loopStart": 0.5,
+      "loopEnd": 81.9724,
+      "seam": {
+        "correlation": 0.9992,
+        "jumpRatio": 0.31
+      },
+      "gainDb": -1.12
+    },
+    {
       "id": "music.anchor-of-home.tension",
       "kind": "music",
       "file": "music.anchor-of-home.tension.mp3",
@@ -1388,6 +1454,28 @@
         "jumpRatio": 1.37
       },
       "gainDb": -2.45
+    },
+    {
+      "id": "music.beltborn-title.gritfolk.calm",
+      "kind": "music",
+      "file": "music.beltborn-title.gritfolk.calm.mp3",
+      "raw": "music.beltborn-title.gritfolk.calm/4.mp3",
+      "bytes": 835395,
+      "sha256": "e1b79156b76cf39c823126bdbc5fb54d1e9c2bfe734b059c8ea173c5399d2d9e",
+      "channels": 2,
+      "sampleRate": 44100,
+      "seconds": 69.555,
+      "peakDb": -4.11,
+      "rmsDb": -17.83,
+      "lufs": -16.43,
+      "truePeakDb": -4.09,
+      "loopStart": 0.5,
+      "loopEnd": 69.0551,
+      "seam": {
+        "correlation": 0.9849,
+        "jumpRatio": 0.31
+      },
+      "gainDb": -3.4
     },
     {
       "id": "music.beltborn-title.tension",

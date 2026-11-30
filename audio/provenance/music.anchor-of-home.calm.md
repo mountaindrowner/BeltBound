@@ -52,3 +52,4 @@ Base song: take 1 of 2 (raw 1.mp3) picked for its wider dynamics (LRA 5.9 LU aga
 - Kept unchanged for comparison and rollback: the raw take, the recipe in `audio/pixellab/clean-recipes.json`, the cleaned file `audio/pixellab/clean/music.anchor-of-home.calm.mp3` and its clean index entry (sha256 `6bdf5fa8473d8de99b2b71de4f83fe6b1823e48c52eda4d1b5315e81088ce9ab`). It is no longer shipped by `npm run art:compile`, which copies only the files content names.
 - To roll back: set `music.anchor-of-home` → `samples.calm` in `content/audio.json` to `{ "file": "music.anchor-of-home.calm.mp3", "gain": 1.125, "loopStart": 0.5, "loopEnd": 86.4918 }` (the values it had).
 - Side by side with its replacement: `docs/testing/evidence/m5-audio-02/listening.md`.
+- Since the M5-AUDIO-02 redo (2026-11-30) the `calm` take of `music.anchor-of-home` is `music.anchor-of-home.gritfolk.calm`, not the cyber-folk pilot take named above; this take's rollback values are unchanged.

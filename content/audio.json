@@ -4332,22 +4332,22 @@
       "clicks": null,
       "samples": {
         "calm": {
-          "file": "music.anchor-of-home.cyberfolk.calm.mp3",
-          "gain": 1.16,
+          "file": "music.anchor-of-home.gritfolk.calm.mp3",
+          "gain": 1.043,
           "loopStart": 0.5,
-          "loopEnd": 64.6865
+          "loopEnd": 71.2789
         },
         "tension": {
-          "file": "music.anchor-of-home.cyberfolk.tension.mp3",
-          "gain": 1.135,
+          "file": "music.anchor-of-home.gritfolk.tension.mp3",
+          "gain": 1.029,
           "loopStart": 0.5,
-          "loopEnd": 81.1499
+          "loopEnd": 81.9724
         },
         "combat": {
-          "file": "music.anchor-of-home.cyberfolk.combat.mp3",
-          "gain": 1.22,
+          "file": "music.anchor-of-home.gritfolk.combat.mp3",
+          "gain": 1.127,
           "loopStart": 0.5,
-          "loopEnd": 97.5716
+          "loopEnd": 80.5246
         }
       }
     },
@@ -4843,10 +4843,10 @@
       "clicks": null,
       "samples": {
         "calm": {
-          "file": "music.beltborn-title.cyberfolk.calm.mp3",
-          "gain": 1.269,
+          "file": "music.beltborn-title.gritfolk.calm.mp3",
+          "gain": 1.097,
           "loopStart": 0.5,
-          "loopEnd": 102.8915
+          "loopEnd": 69.0551
         },
         "tension": {
           "file": "music.beltborn-title.cyberfolk.tension.mp3",

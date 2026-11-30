@@ -56,3 +56,4 @@ Restyle of the calm base take 1: take 2 of 2 (raw 2.mp3). Take 1 was picked firs
 - Kept unchanged for comparison and rollback: the raw take, the recipe in `audio/pixellab/clean-recipes.json`, the cleaned file `audio/pixellab/clean/music.anchor-of-home.tension.mp3` and its clean index entry (sha256 `d7ddce45a03ad4d40be55f16c94a34fd01375dc92636ed1b8b4f91577624ffde`). It is no longer shipped by `npm run art:compile`, which copies only the files content names.
 - To roll back: set `music.anchor-of-home` → `samples.tension` in `content/audio.json` to `{ "file": "music.anchor-of-home.tension.mp3", "gain": 1.102, "loopStart": 0.5, "loopEnd": 80.3907 }` (the values it had).
 - Side by side with its replacement: `docs/testing/evidence/m5-audio-02/listening.md`.
+- Since the M5-AUDIO-02 redo (2026-11-30) the `tension` take of `music.anchor-of-home` is `music.anchor-of-home.gritfolk.tension`, not the cyber-folk pilot take named above; this take's rollback values are unchanged.

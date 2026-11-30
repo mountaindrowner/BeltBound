@@ -51,3 +51,10 @@ Base song of the new title theme (anthemic neon cyber-folk, A major, 100 BPM). O
 - No vocals or speech requested (`instrumental: true` plus an exclude list that also keeps out orchestra, string sections, choir, timpani and brass). No artist names, real-person names or named songs in any prompt. No take was refused by the music service in this asset's calls.
 - Owner decision: pending in `docs/production/ART_REVIEW.md`. Candidate until then.
 - Terms: the API returned no licence or terms field, and the OpenAPI document (`GET /v2/openapi.json`, read 2026-11-30 by this session; its `info` has a title, a description and version "dev" only, no `termsOfService` or `license`) has none; the terms snapshot or link that masterplan §09.1 asks for is still owed. Do not assume exclusive rights or that every result is safe to commercialise.
+
+## Previous take (M5-AUDIO-02 redo, 2026-11-30)
+
+- Not active in the game since the M5-AUDIO-02 redo: the owner found the pilot "a little too whimsical still" and asked for "a little more gritty and folk … probably mid-speed … not so happy". Theme `music.beltborn-title` now plays `music.beltborn-title.gritfolk.calm` as its `calm` take (record `audio/provenance/music.beltborn-title.gritfolk.calm.md`).
+- Kept unchanged for comparison and rollback: the raw take, the recipe in `audio/pixellab/clean-recipes.json`, the cleaned file `audio/pixellab/clean/music.beltborn-title.cyberfolk.calm.mp3` and its clean index entry (sha256 `591c7f8d016fff8521f59dfc7781036c9bd6c90093417bdf5aad34e22e92a910`). It is no longer shipped by `npm run art:compile`, which copies only the files content names.
+- To roll back to this take: set `music.beltborn-title` → `samples.calm` in `content/audio.json` to `{ "file": "music.beltborn-title.cyberfolk.calm.mp3", "gain": 1.269, "loopStart": 0.5, "loopEnd": 102.8915 }` (the values it had).
+- Side by side with its replacement: `docs/testing/evidence/m5-audio-03/listening.md`.

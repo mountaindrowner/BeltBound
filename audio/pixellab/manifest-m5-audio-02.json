@@ -600,6 +600,167 @@
         "reason": "The loop of the calm restyle take 1 (raw 9.mp3, song 67df314f) came back with a 59.79 s body again (raw 11.mp3, 12.mp3, loop 57.21-117.00 s), under the 60 s floor. Every calm-prompt loop so far (5 takes over 3 calls) has the same ~59.8 s body, while the tension and combat restyles of the same song looped to ~80 s. The sibling calm restyle take 2 (raw 10.mp3, song f8aa4e32; measured close to take 1: sub 34.2% against 32.2%, LRA 3.2 against 3.8, framewise chroma 0.978 against the base) is the last cheap option (4). Budget after it: 64, then the title calm (14) makes 78, leaving 8 under the cap for one re-loop; the title tension restyle and loop (14) do not fit and are not made in this redo. If this loop is also under 60 s, no further Anchor calm call is made and the Anchor calm is reported as blocked."
       }
     ],
-    "excludeLimit": "The service refuses an exclude list over 200 characters (\"422: The length of music negativeTags cannot exceed 200 characters\"), found on the first Anchor tension and combat restyle calls (all four takes failed, nothing charged). The Anchor calm base request was accepted with its 343-character list; whether the service used all of it, cut it or dropped it is not recorded in the response. Every later request uses a list of at most 200 characters (written here before the next call): \"vocals, choir, orchestra, string section, symphonic, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, upbeat pop, 808 bass, dubstep wobble, long fade out\" (title tension: \"vocals, choir, orchestra, string section, symphonic, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, loud drums, big build-up, 808 bass, long fade out\"). \"singing\", \"humming\" and \"spoken word\" are dropped from the list because an instrumental request keeps out vocals and singing on its own (OpenAPI); kazoo, horns, trumpet, bright synth lead, bouncy, heavy sub-bass and cinematic trailer are dropped for length. Second fix: the resent restyles failed the same way (nothing charged), because the service writes \"singing\" after \"vocals\" into the stored list (the failed take shows 206 characters). The lists now carry \"vocals, singing\" themselves and stay at or under 200 characters: \"vocals, singing, choir, orchestra, string section, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, upbeat pop, 808 bass, dubstep wobble, long fade out\" (195) and, for the title tension, \"vocals, singing, choir, orchestra, string section, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, loud drums, big build-up, 808 bass, long fade out\" (193); \"symphonic\" is dropped for length."
+    "excludeLimit": "The service refuses an exclude list over 200 characters (\"422: The length of music negativeTags cannot exceed 200 characters\"), found on the first Anchor tension and combat restyle calls (all four takes failed, nothing charged). The Anchor calm base request was accepted with its 343-character list; whether the service used all of it, cut it or dropped it is not recorded in the response. Every later request uses a list of at most 200 characters (written here before the next call): \"vocals, choir, orchestra, string section, symphonic, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, upbeat pop, 808 bass, dubstep wobble, long fade out\" (title tension: \"vocals, choir, orchestra, string section, symphonic, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, loud drums, big build-up, 808 bass, long fade out\"). \"singing\", \"humming\" and \"spoken word\" are dropped from the list because an instrumental request keeps out vocals and singing on its own (OpenAPI); kazoo, horns, trumpet, bright synth lead, bouncy, heavy sub-bass and cinematic trailer are dropped for length. Second fix: the resent restyles failed the same way (nothing charged), because the service writes \"singing\" after \"vocals\" into the stored list (the failed take shows 206 characters). The lists now carry \"vocals, singing\" themselves and stay at or under 200 characters: \"vocals, singing, choir, orchestra, string section, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, upbeat pop, 808 bass, dubstep wobble, long fade out\" (195) and, for the title tension, \"vocals, singing, choir, orchestra, string section, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, loud drums, big build-up, 808 bass, long fade out\" (193); \"symphonic\" is dropped for length.",
+    "spend": {
+      "written": "2026-11-30, after the last redo call",
+      "calls": 17,
+      "chargedCalls": 12,
+      "musicCallsCharged": 5,
+      "loopCallsCharged": 7,
+      "uncharged": "5 calls charged nothing: 1 loop call whose two takes were refused as matching a recording in the service's catalog, and 4 restyle calls that failed with a 422 on the exclude list length",
+      "generations": 78.0,
+      "balanceBefore": 6285.7,
+      "balanceAfter": 6207.7,
+      "unused": 8.0,
+      "refusedTakes": 2,
+      "note": "Counted from each response (quoted_generations, charged only when takes were made; usage was null on every started response) and matched by the balance read around each call: the balance fell by exactly the redo total. The pilot plus the redo used 74 + 78 = 152 of the 160 generations approved for batch M5-AUDIO-02.",
+      "notMade": "music.beltborn-title.gritfolk.tension: its restyle and loop (14) did not fit in the 8 generations left. The Anchor of Home calm cost 36 instead of 14: after the refused loop (free) and a 59.86 s loop of the sibling base take (4, the planned loop), it needed a re-loop (4), a calm restyle (10), its loop (4) and a loop of the sibling restyle take (4). The title keeps the pilot's music.beltborn-title.cyberfolk.tension as its tension sample.",
+      "perCall": [
+        {
+          "asset": "music.anchor-of-home.gritfolk.calm",
+          "kind": "music",
+          "generations": 10.0,
+          "balanceBefore": 6285.7,
+          "balanceAfter": 6275.7,
+          "job": "8cbd1afb-6171-4ea5-afa9-c4fcac19e736"
+        },
+        {
+          "asset": "music.anchor-of-home.gritfolk.calm",
+          "kind": "loop",
+          "generations": 0.0,
+          "balanceBefore": 6275.7,
+          "balanceAfter": 6275.7,
+          "job": "1872d70a-fc61-4569-a866-405cc9363202"
+        },
+        {
+          "asset": "music.anchor-of-home.gritfolk.calm",
+          "kind": "loop",
+          "generations": 4.0,
+          "balanceBefore": 6275.7,
+          "balanceAfter": 6271.7,
+          "job": "e4059338-ebc2-4cb3-b2f0-f92c0f9c5b88"
+        },
+        {
+          "asset": "music.anchor-of-home.gritfolk.calm",
+          "kind": "loop",
+          "generations": 4.0,
+          "balanceBefore": 6271.7,
+          "balanceAfter": 6267.7,
+          "job": "11f7ed50-3fec-4d58-864b-0a588b7d6150"
+        },
+        {
+          "asset": "music.anchor-of-home.gritfolk.tension",
+          "kind": "music",
+          "generations": 0.0,
+          "balanceBefore": 6267.7,
+          "balanceAfter": 6267.7,
+          "job": "d80dbbc6-1c9e-40ad-bd99-2c3531f147c4"
+        },
+        {
+          "asset": "music.anchor-of-home.gritfolk.combat",
+          "kind": "music",
+          "generations": 0.0,
+          "balanceBefore": 6267.7,
+          "balanceAfter": 6267.7,
+          "job": "99a1768c-2cdf-4509-bfc3-294b5742c547"
+        },
+        {
+          "asset": "music.anchor-of-home.gritfolk.tension",
+          "kind": "music",
+          "generations": 0.0,
+          "balanceBefore": 6267.7,
+          "balanceAfter": 6267.7,
+          "job": "b2ebf449-889e-4c2f-84ea-ae0fb1613202"
+        },
+        {
+          "asset": "music.anchor-of-home.gritfolk.combat",
+          "kind": "music",
+          "generations": 0.0,
+          "balanceBefore": 6267.7,
+          "balanceAfter": 6267.7,
+          "job": "56dcb437-f0cb-4175-bbfe-54d029e99c87"
+        },
+        {
+          "asset": "music.anchor-of-home.gritfolk.tension",
+          "kind": "music",
+          "generations": 10.0,
+          "balanceBefore": 6267.7,
+          "balanceAfter": 6257.7,
+          "job": "033d259d-e1c3-40fa-b610-0fcad5d95b52"
+        },
+        {
+          "asset": "music.anchor-of-home.gritfolk.combat",
+          "kind": "music",
+          "generations": 10.0,
+          "balanceBefore": 6257.7,
+          "balanceAfter": 6247.7,
+          "job": "b4b7e62f-9cf0-403d-b2a4-872d180186a5"
+        },
+        {
+          "asset": "music.anchor-of-home.gritfolk.tension",
+          "kind": "loop",
+          "generations": 4.0,
+          "balanceBefore": 6247.7,
+          "balanceAfter": 6243.7,
+          "job": "20b53283-fdc9-463a-a6ce-45608da02329"
+        },
+        {
+          "asset": "music.anchor-of-home.gritfolk.combat",
+          "kind": "loop",
+          "generations": 4.0,
+          "balanceBefore": 6243.7,
+          "balanceAfter": 6239.7,
+          "job": "3911e25a-4651-4e9c-96cb-ebafe1a5ffa8"
+        },
+        {
+          "asset": "music.anchor-of-home.gritfolk.calm",
+          "kind": "music",
+          "generations": 10.0,
+          "balanceBefore": 6239.7,
+          "balanceAfter": 6229.7,
+          "job": "9ead3b8b-84e7-4cf9-b42c-8acf8566ccec"
+        },
+        {
+          "asset": "music.anchor-of-home.gritfolk.calm",
+          "kind": "loop",
+          "generations": 4.0,
+          "balanceBefore": 6229.7,
+          "balanceAfter": 6225.7,
+          "job": "e97b7d39-b736-4ad0-bd92-a0fffbf179b6"
+        },
+        {
+          "asset": "music.anchor-of-home.gritfolk.calm",
+          "kind": "loop",
+          "generations": 4.0,
+          "balanceBefore": 6225.7,
+          "balanceAfter": 6221.7,
+          "job": "579b599f-0bd7-40be-bbf9-5e74a7fcda57"
+        },
+        {
+          "asset": "music.beltborn-title.gritfolk.calm",
+          "kind": "music",
+          "generations": 10.0,
+          "balanceBefore": 6221.7,
+          "balanceAfter": 6211.7,
+          "job": "ed01e83b-b36b-4e53-b41e-62d3c61adfad"
+        },
+        {
+          "asset": "music.beltborn-title.gritfolk.calm",
+          "kind": "loop",
+          "generations": 4.0,
+          "balanceBefore": 6211.7,
+          "balanceAfter": 6207.7,
+          "job": "e40c7879-ecba-4e91-82f0-4585e9261d9d"
+        }
+      ]
+    },
+    "picks": {
+      "music.anchor-of-home.gritfolk.calm": "raw 13.mp3 (loop of the calm restyle take 2, song f8aa4e32, itself a restyle of base take 2, song a4bcbc21)",
+      "music.anchor-of-home.gritfolk.tension": "raw 7.mp3 (loop of restyle take 2, song 371541e0)",
+      "music.anchor-of-home.gritfolk.combat": "raw 8.mp3 (loop of restyle take 2, song d95d1b93)",
+      "music.beltborn-title.gritfolk.calm": "raw 4.mp3 (loop of base take 1, song 1a7c50ac)",
+      "music.beltborn-title.gritfolk.tension": "not made (budget); the pilot take stays active",
+      "reasons": "audio/provenance/<id>.md and docs/testing/evidence/m5-audio-03/listening.md"
+    }
   }
 }
