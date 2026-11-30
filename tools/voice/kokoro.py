@@ -4,7 +4,11 @@
     python -I tools/voice/kokoro.py <jobs.json>
 
 jobs.json: {"model": path, "modelSha256": hex, "lexicon": dir, "voices": dir,
-            "voiceSha256": {name: hex}, "jobs": [{"text", "voice", "speed", "accent", "out"}]}
+            "voiceSha256": {name: hex}, "jobs": [{"text", "voice" | "blend", "speed", "accent", "out"}]}
+
+A job names one voice, or a blend: [[name, weight], ...]. A blend is the weighted mean of the voices' style
+vectors (M5-VOICE-02): Kokoro's voices are points in one style space, so a female and a male voice averaged
+give a voice between them (the Klykk's androgynous voice). Weights are normalised to sum to 1.
 
 Loads the official ONNX export (onnx-community/Kokoro-82M-v1.0-ONNX) with onnxruntime: the model and the
 voice style arrays are plain data (ONNX graph, float32 .bin), never PyTorch pickles. Every file's SHA-256
@@ -168,16 +172,23 @@ def main():
     g2p = {False: G2P(spec['lexicon'], False), True: G2P(spec['lexicon'], True)}
     styles = {}
     report = []
+    def style_of(name):
+        if name not in styles:
+            path = f"{spec['voices']}/{name}.bin"
+            styles[name] = np.fromfile(checked(path, spec['voiceSha256'][name]), dtype=np.float32).reshape(-1, 1, 256)
+        return styles[name]
+
     for job in spec['jobs']:
-        voice = job['voice']
-        if voice not in styles:
-            path = f"{spec['voices']}/{voice}.bin"
-            styles[voice] = np.fromfile(checked(path, spec['voiceSha256'][voice]), dtype=np.float32).reshape(-1, 1, 256)
+        blend = job.get('blend') or [[job['voice'], 1.0]]
+        total = sum(w for _, w in blend)
+        if total <= 0:
+            raise SystemExit('kokoro.py: a blend needs a positive total weight')
+        mixed = sum(style_of(name).astype(np.float64) * (w / total) for name, w in blend).astype(np.float32)
         ps = g2p[job.get('accent') == 'gb'](job['text'])
         audio = []
         for piece in chunks(ps):
             ids = [VOCAB[c] for c in piece][:510]
-            style = styles[voice][len(ids)]
+            style = mixed[len(ids)]
             wav = sess.run(None, {'input_ids': np.array([[0, *ids, 0]], dtype=np.int64), 'style': style, 'speed': np.array([job.get('speed', 1.0)], dtype=np.float32)})[0][0]
             audio.append(wav)
             audio.append(np.zeros(int(RATE * 0.12), dtype=np.float32))

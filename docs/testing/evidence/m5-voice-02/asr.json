@@ -1,0 +1,481 @@
+{
+ "note": "Whisper base.en (ONNX, tools/voice/asr-check.py) on every clip of M5-VOICE-02, with the v01 clips for comparison. lost: reference words deleted or substituted after normalising number words vs digits, British vs American spelling and hyphen splits; inserted: extra words heard (the repeats and stutters). A machine stand-in for a listener.",
+ "v02Lines": [
+  {
+   "file": "brrk-first-contact.booting.mp3",
+   "heard": "Translator rebooting, click trade 31%. Contractor, this is a sandwich correction and the stress call, repeat distress. Also slightly sandwich.",
+   "wer": 0.417,
+   "refWords": 23,
+   "lost": [
+    "con→∅",
+    "con→∅",
+    "con→∅",
+    "contraption→∅",
+    "distress→stress"
+   ],
+   "lostShare": 0.217,
+   "inserted": 2
+  },
+  {
+   "file": "brrk-first-contact.diagnostic.mp3",
+   "heard": "Diagnostic running. Time remaining 3 hours 59 minutes. Please enjoy this silence.",
+   "wer": 0.231,
+   "refWords": 12,
+   "lost": [],
+   "lostShare": 0.0,
+   "inserted": 0
+  },
+  {
+   "file": "brrk-first-contact.freed-gift.mp3",
+   "heard": "No charge, then I am in your debt and a click in debt is a dangerous friend. Take one on 150 credits. This is not payment. It is a deposit against the paper which remains outstanding and enormous. I have written it down three times one per arm. That means hello and that my ledger is open to you.",
+   "wer": 0.083,
+   "refWords": 57,
+   "lost": [
+    "klykk→click",
+    "favor→paper"
+   ],
+   "lostShare": 0.035,
+   "inserted": 2
+  },
+  {
+   "file": "brrk-first-contact.freed-paid.mp3",
+   "heard": "A clean transaction, 250 quidets, letter balanced, nobody owes anybody. How restful, how slightly deeply disappointing. As we say, hello, ledger open.",
+   "wer": 0.292,
+   "refWords": 21,
+   "lost": [
+    "credits→quidets",
+    "ledger→letter"
+   ],
+   "lostShare": 0.095,
+   "inserted": 1
+  },
+  {
+   "file": "brrk-first-contact.freed-sandwich.mp3",
+   "heard": "Half you drive a devastating bargain. It is fermented felt like an unripe. Here is your hair, your half, and a hundred credits because I cannot have the ledger say I paid a contractor in lunch. Hello, and the ledger is open.",
+   "wer": 0.15,
+   "refWords": 39,
+   "lost": [
+    "belt→felt",
+    "lichen→like",
+    "on→an",
+    "rye→unripe"
+   ],
+   "lostShare": 0.103,
+   "inserted": 2
+  },
+  {
+   "file": "brrk-first-contact.hail.mp3",
+   "heard": "As I was saying, contractor, you have arrived at the precise moment of my embarrassment. My sandwich press has welded itself to the favor ledger, and the ledger error is bolted to the engine. I cannot move, and worse, I cannot eat.",
+   "wer": 0.049,
+   "refWords": 41,
+   "lost": [],
+   "lostShare": 0.0,
+   "inserted": 1
+  },
+  {
+   "file": "brrk-first-contact.leads.mp3",
+   "heard": "Three things pay in the reach. Rock Dock 9 is short of ferrite, so prices are good until you fill them up. Trade, my where thing is common, sell where it is not. Tools, a rack or a hotter laser pays for itself in a few runs. Pick one. And that transponder blinking on your dash, it is a claimed key. The big big rock north east of the dock is nobody. I shall be here eating.",
+   "wer": 0.078,
+   "refWords": 76,
+   "lost": [
+    "nine→9",
+    "buy→my",
+    "a→∅",
+    "claim→claimed",
+    "northeast→east",
+    "nobodys→nobody"
+   ],
+   "lostShare": 0.079,
+   "inserted": 2
+  },
+  {
+   "file": "brrk-first-contact.lesson-2.mp3",
+   "heard": "And one for free because you ask so politely. Tax tax sandwich. It means a split nobody can complain about. The rest you must earn. Primers at the Foundry Exchange in Cinder. The chatter on their radios and paying your debt.",
+   "wer": 0.159,
+   "refWords": 44,
+   "lost": [
+    "asked→ask",
+    "tak→∅",
+    "tak→∅",
+    "sandvik→∅",
+    "half→tax",
+    "a→tax",
+    "debts→debt"
+   ],
+   "lostShare": 0.159,
+   "inserted": 0
+  },
+  {
+   "file": "brrk-first-contact.lesson.mp3",
+   "heard": "A student, two phrases, is that then more would be alone. Vectack, I propose, and an offer for all those always. Tiskry, I owe you a small one. Use it when you bump into somebody's ship.",
+   "wer": 0.314,
+   "refWords": 35,
+   "lost": [
+    "a→∅",
+    "loan→∅",
+    "vek→alone",
+    "tak→vectack",
+    "follows→all",
+    "always→those",
+    "tsk→always",
+    "ri→tiskry"
+   ],
+   "lostShare": 0.229,
+   "inserted": 3
+  },
+  {
+   "file": "brrk-first-contact.static-wave.mp3",
+   "heard": "Still no language detected. Waving is not a language.",
+   "wer": 0.0,
+   "refWords": 9,
+   "lost": [],
+   "lostShare": 0.0,
+   "inserted": 0
+  },
+  {
+   "file": "brrk-first-contact.static.mp3",
+   "heard": "No language detected.",
+   "wer": 0.0,
+   "refWords": 3,
+   "lost": [],
+   "lostShare": 0.0,
+   "inserted": 0
+  }
+ ],
+ "v01Lines": [
+  {
+   "file": "brrk-first-contact.booting.mp3",
+   "heard": "Translator rebooting. Click trade 31%. Contractor this is a sandwich correction. Distress call. Repeat distress. Also slightly sandwich.",
+   "wer": 0.292,
+   "refWords": 23,
+   "lost": [
+    "con→∅",
+    "con→∅",
+    "con→∅",
+    "contraption→∅"
+   ],
+   "lostShare": 0.174,
+   "inserted": 0
+  },
+  {
+   "file": "brrk-first-contact.diagnostic.mp3",
+   "heard": "Diagnostic running. Time remaining 3 hours 59 minutes. Please enjoy this silence.",
+   "wer": 0.231,
+   "refWords": 12,
+   "lost": [],
+   "lostShare": 0.0,
+   "inserted": 0
+  },
+  {
+   "file": "brrk-first-contact.freed-gift.mp3",
+   "heard": "No charge, then I am in your debt and a click in debt is a dangerous friend. Take 150 credits. This is not payment, it is a deposit against the favour which remains outstanding and enormous. I have written it down. 3 times 1 per arm. That means hello and that my ledger is open to you.",
+   "wer": 0.117,
+   "refWords": 57,
+   "lost": [
+    "klykk→click"
+   ],
+   "lostShare": 0.018,
+   "inserted": 0
+  },
+  {
+   "file": "brrk-first-contact.freed-paid.mp3",
+   "heard": "A clean transaction, 250 credits, ledger balanced, nobody owes anybody. How restful, how slightly disappointing. As we say, hello, ledger open.",
+   "wer": 0.167,
+   "refWords": 21,
+   "lost": [],
+   "lostShare": 0.0,
+   "inserted": 0
+  },
+  {
+   "file": "brrk-first-contact.freed-sandwich.mp3",
+   "heard": "Half you drive a devastating bargain. It is fermented belt like an on rye. Here is your half and a hundred credits because I cannot have the legislature say I paid a contractor in lunch. Hallelujah and the ledger is open.",
+   "wer": 0.1,
+   "refWords": 39,
+   "lost": [
+    "lichen→an",
+    "ledger→legislature",
+    "hello→hallelujah"
+   ],
+   "lostShare": 0.077,
+   "inserted": 1
+  },
+  {
+   "file": "brrk-first-contact.hail.mp3",
+   "heard": "As I was saying, contractor. You have arrived at the precise moment of my embarrassment. My sandwich press has welded itself to the favour ledger, and the ledger is bolted to the engine. I cannot move, and worse I cannot eat.",
+   "wer": 0.0,
+   "refWords": 41,
+   "lost": [],
+   "lostShare": 0.0,
+   "inserted": 0
+  },
+  {
+   "file": "brrk-first-contact.leads.mp3",
+   "heard": "Three things pay in the reach. Rock, dock, nine is short of ferrite, so prices are good until you fill the them up. Trade by where a thing is common, sell where it is not. Tools, a rack or a hot a laser pays for itself in a few runs, pick one. And that transponder blinking on your dash, it is a claim key. The big rock northeast of the dock is nobodies, I shall be here eating.",
+   "wer": 0.091,
+   "refWords": 76,
+   "lost": [
+    "buy→by",
+    "hotter→a"
+   ],
+   "lostShare": 0.026,
+   "inserted": 2
+  },
+  {
+   "file": "brrk-first-contact.lesson-2.mp3",
+   "heard": "and one for free because you asked so politely. Tack, tack, sandvik, half a sandwich, it means a split nobody can complain about. The rest you must earn. Primers at the Foundry Exchange in Cinder, the chatter on their radios and paying your debts.",
+   "wer": 0.045,
+   "refWords": 44,
+   "lost": [
+    "tak→tack",
+    "tak→tack"
+   ],
+   "lostShare": 0.045,
+   "inserted": 0
+  },
+  {
+   "file": "brrk-first-contact.lesson.mp3",
+   "heard": "A student two phrases then, more would be alone. \"Vectac\" I propose and an offer follows always. \"Tiskry\" I owe you a small one. Use it when you bump into somebody's ship.",
+   "wer": 0.171,
+   "refWords": 35,
+   "lost": [
+    "a→∅",
+    "loan→∅",
+    "vek→alone",
+    "tak→vectac",
+    "tsk→∅",
+    "ri→tiskry"
+   ],
+   "lostShare": 0.171,
+   "inserted": 0
+  },
+  {
+   "file": "brrk-first-contact.static-wave.mp3",
+   "heard": "Still no language detected. Waving is not a language.",
+   "wer": 0.0,
+   "refWords": 9,
+   "lost": [],
+   "lostShare": 0.0,
+   "inserted": 0
+  },
+  {
+   "file": "brrk-first-contact.static.mp3",
+   "heard": "No language detected.",
+   "wer": 0.0,
+   "refWords": 3,
+   "lost": [],
+   "lostShare": 0.0,
+   "inserted": 0
+  }
+ ],
+ "samples": [
+  {
+   "file": "eidu.explore.mp3",
+   "heard": "We should explore the far side. We should ensure the far side first.",
+   "wer": 0.077,
+   "refWords": 13,
+   "lost": [
+    "insure→ensure"
+   ],
+   "lostShare": 0.077,
+   "inserted": 0
+  },
+  {
+   "file": "eidu.signature.mp3",
+   "heard": "Nim wants adventure. Tabe wants a signature. Both of us want you.",
+   "wer": 0.083,
+   "refWords": 12,
+   "lost": [
+    "tave→tabe"
+   ],
+   "lostShare": 0.083,
+   "inserted": 0
+  },
+  {
+   "file": "glubbi.broker.mp3",
+   "heard": "We are delighted to broker this. We are also thinking about lunch. Ignore that.",
+   "wer": 0.0,
+   "refWords": 14,
+   "lost": [],
+   "lostShare": 0.0,
+   "inserted": 0
+  },
+  {
+   "file": "glubbi.memory.mp3",
+   "heard": "Our communal memory says you do owe us nothing. One of us to disagree is loudly.",
+   "wer": 0.308,
+   "refWords": 13,
+   "lost": [
+    "disagrees→is"
+   ],
+   "lostShare": 0.077,
+   "inserted": 3
+  },
+  {
+   "file": "morrow.sold.mp3",
+   "heard": "Plot 9 sold to the captain who did not blink.",
+   "wer": 0.2,
+   "refWords": 10,
+   "lost": [
+    "lot→plot"
+   ],
+   "lostShare": 0.1,
+   "inserted": 0
+  },
+  {
+   "file": "morrow.warranty.mp3",
+   "heard": "Quietly now. This hole has a warranty. It covers Tuesdays and only in the dark.",
+   "wer": 0.067,
+   "refWords": 15,
+   "lost": [
+    "hull→hole"
+   ],
+   "lostShare": 0.067,
+   "inserted": 0
+  },
+  {
+   "file": "nimbri.courier.mp3",
+   "heard": "Signal Courier Rail, carrying in one song and two complaints.",
+   "wer": 0.222,
+   "refWords": 9,
+   "lost": [
+    "rill→rail"
+   ],
+   "lostShare": 0.111,
+   "inserted": 1
+  },
+  {
+   "file": "nimbri.jingle.mp3",
+   "heard": "This jingle is for your corporations. Please hold your applause. I'm in sync.",
+   "wer": 0.333,
+   "refWords": 12,
+   "lost": [
+    "corporation→corporations",
+    "i→in",
+    "insist→sync"
+   ],
+   "lostShare": 0.25,
+   "inserted": 1
+  },
+  {
+   "file": "ool.hurry.mp3",
+   "heard": "Do not hurry dear. Harrod Trady is confusing.",
+   "wer": 0.25,
+   "refWords": 8,
+   "lost": [
+    "hurried→harrod",
+    "trade→trady"
+   ],
+   "lostShare": 0.25,
+   "inserted": 0
+  },
+  {
+   "file": "ool.route.mp3",
+   "heard": "Little Captain The hazard route is safe. Mostly.",
+   "wer": 0.0,
+   "refWords": 8,
+   "lost": [],
+   "lostShare": 0.0,
+   "inserted": 0
+  },
+  {
+   "file": "pelagi.colours.mp3",
+   "heard": "My colors say I am comfortable. Please do not read them too closely.",
+   "wer": 0.077,
+   "refWords": 13,
+   "lost": [],
+   "lostShare": 0.0,
+   "inserted": 0
+  },
+  {
+   "file": "pelagi.water.mp3",
+   "heard": "Diplomacy is like water captain. If you find the cracks.",
+   "wer": 0.333,
+   "refWords": 9,
+   "lost": [
+    "it→you",
+    "finds→find"
+   ],
+   "lostShare": 0.222,
+   "inserted": 1
+  },
+  {
+   "file": "quor.deposit.mp3",
+   "heard": "This deposit sings in a minor key. Mine it gently.",
+   "wer": 0.0,
+   "refWords": 10,
+   "lost": [],
+   "lostShare": 0.0,
+   "inserted": 0
+  },
+  {
+   "file": "quor.resonance.mp3",
+   "heard": "Resonance confirmed. The rock is telling the truth.",
+   "wer": 0.0,
+   "refWords": 8,
+   "lost": [],
+   "lostShare": 0.0,
+   "inserted": 0
+  },
+  {
+   "file": "tessel.diagnostic.mp3",
+   "heard": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "wer": 0.0,
+   "refWords": 12,
+   "lost": [],
+   "lostShare": 0.0,
+   "inserted": 0
+  },
+  {
+   "file": "tessel.unit.mp3",
+   "heard": "Unit 04, formerly 03. I was repaired, not replaced. Probably.",
+   "wer": 0.333,
+   "refWords": 10,
+   "lost": [],
+   "lostShare": 0.0,
+   "inserted": 0
+  },
+  {
+   "file": "thrum.soup.mp3",
+   "heard": "The colony has voted. The suit is evidence.",
+   "wer": 0.125,
+   "refWords": 8,
+   "lost": [
+    "soup→suit"
+   ],
+   "lostShare": 0.125,
+   "inserted": 0
+  },
+  {
+   "file": "thrum.tuesday.mp3",
+   "heard": "We are Chew Tuesday. Some of us would like to cook for you. Some of us suspect they're Chew.",
+   "wer": 0.176,
+   "refWords": 17,
+   "lost": [
+    "you→chew"
+   ],
+   "lostShare": 0.059,
+   "inserted": 2
+  },
+  {
+   "file": "varkuun.garden.mp3",
+   "heard": "Bring me seed capsule's contractor, my little garden demand-a-man's tribute.",
+   "wer": 0.4,
+   "refWords": 10,
+   "lost": [
+    "capsules→capsule's",
+    "demands→man's"
+   ],
+   "lostShare": 0.2,
+   "inserted": 2
+  },
+  {
+   "file": "varkuun.salvage.mp3",
+   "heard": "You salvaged this alone, impressive. Tell no one I said so.",
+   "wer": 0.0,
+   "refWords": 11,
+   "lost": [],
+   "lostShare": 0.0,
+   "inserted": 0
+  }
+ ]
+}

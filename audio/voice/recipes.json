@@ -1,5 +1,5 @@
 {
-  "note": "Translator voices (M5-VOICE-01). Rendered by node tools/voice/render.ts, an authoring tool that never runs in CI or npm run check: each segment is spoken by an engine adapter (Kokoro-82M through onnxruntime, or eSpeak NG for the broken-translator garble), run through the translator chain (tools/voice/chain.ts) with its preset, joined, levelled and written to audio/voice/clean/<id>.mp3. Synthetic voices, not a person's voice; candidate until the owner approves them in docs/production/ART_REVIEW.md. Presets are data: tune them here and re-render.",
+  "note": "Translator voices (M5-VOICE-01; voice motion and species profiles M5-VOICE-02). Rendered by node tools/voice/render.ts, an authoring tool that never runs in CI or npm run check: each segment is spoken by an engine adapter (Kokoro-82M through onnxruntime, or eSpeak NG for the broken-translator garble), run through the translator chain (tools/voice/chain.ts) with its preset, joined, levelled and written to audio/voice/clean/<id>.mp3. Who speaks in which voice, and how that voice moves, is audio/voice/profiles.json. Synthetic voices, not a person's voice; candidate until the owner approves them in docs/production/ART_REVIEW.md. Presets are data: tune them here and re-render.",
   "engines": {
     "kokoro": {
       "note": "The official ONNX export of Kokoro-82M v1.0, loaded with onnxruntime: an ONNX graph and float32 style arrays (data, not PyTorch pickles). Each file's SHA-256 is checked before it is read; the sums below equal the ones the Hugging Face Hub reports (X-Linked-ETag) for this revision.",
@@ -15,6 +15,11 @@
         "am_puck": { "sha256": "fcf73c989033e9233e0b98713eca600c8c74dcc1614b37009d5450ff4a2274a0", "note": "American English, male; grade C+" },
         "bf_emma": { "sha256": "669fe0647f9dd04fcab92f1439a40eeb4c8b4ab1f82e4996fe3d918ce4a63b73", "note": "British English, female; grade B-" },
         "bm_george": { "sha256": "c4b235a4c1f2cd3b939fed08b899ce9385638b763f7b73a59616c4fc9bd6c9bc", "note": "British English, male; grade C" },
+        "af_bella": { "sha256": "f69d836209b78eb8c66e75e3cda491e26ea838a3674257e9d4e5703cbaf55c8b", "note": "American English, female; grade A-. Profiles: Glubbi, Nimbri, Eidu (M5-VOICE-02)" },
+        "af_nicole": { "sha256": "cd2191ab31b914ed7b318416b0e4440fdf392ddad9106a060819aa600a64f59a", "note": "American English, female, soft and close (headphone trait); grade B-. Profiles: Nimbri, Thrum, Morrow" },
+        "am_fenrir": { "sha256": "c27989f741f7ee34d273a39d8a595cc0837d35f5ced9a29b7cc162614616df43", "note": "American English, male; grade C+. Profiles: Glubbi, Varkuun" },
+        "bf_isabella": { "sha256": "3754352c4aaa46d17f27654ab7518d65b62ad6163a0f55a5f4330c2da2c4e94f", "note": "British English, female; grade C. Profile: Ool" },
+        "bm_fable": { "sha256": "f889083196807b4adb15e9204252165f503b8d33d3982e681c52443c49d798f1", "note": "British English, male; grade C. Profiles: Ool, Thrum, Morrow" },
         "jf_alpha": { "sha256": "56b479360aad9f367aeb8cef908f9201cf48b4555e488c5f4590c9dfcd978bb6", "note": "Japanese, female (no CC BY source in VOICES.md), reading English phonemes: the deliberately odd choice" }
       },
       "lexicon": {
@@ -35,7 +40,6 @@
       "licence": "GPL-3.0-or-later (/usr/share/doc/espeak-ng/copyright)"
     }
   },
-  "translator": { "voice": "bf_emma", "speed": 1.0, "accent": "gb" },
   "loudness": { "lufs": -18, "truePeakDb": -2, "kbps": 48, "sampleRate": 24000 },
   "presets": {
     "light": {
@@ -48,19 +52,21 @@
       "stutter": { "perSecond": 0, "sliceMs": [40, 80], "repeats": [1, 1] },
       "dropout": { "perSecond": 0.08, "ms": [20, 40], "floor": 0.35 },
       "chirp": { "perSecond": 0, "ms": [20, 40], "level": 0.1 },
-      "crackle": { "perSecond": 1, "level": 0.04, "hiss": 0.0015 }
+      "crackle": { "perSecond": 1, "level": 0.04, "hiss": 0.0015 },
+      "motion": { "pitch": 0.5, "jumps": 0.4, "glitch": 0.3 }
     },
     "working": {
-      "note": "The default: a charming warble that stays clear. Pitch wobble, a touch of ring-mod and flange, comms band, light crush, an occasional stutter, dropout and pop.",
-      "warble": { "rate": 6, "depthMs": 0.4, "driftMs": 0.6 },
-      "ring": { "freq": 70, "mix": 0.12 },
-      "flanger": { "delayMs": 1.5, "depthMs": 1.2, "rate": 0.4, "feedback": 0.3, "mix": 0.22 },
-      "band": { "low": 280, "high": 4000 },
-      "crush": { "bits": 9, "holdHz": 12000, "mix": 0.4 },
-      "stutter": { "perSecond": 0.07, "sliceMs": [50, 90], "repeats": [1, 2] },
-      "dropout": { "perSecond": 0.25, "ms": [25, 60], "floor": 0.15 },
-      "chirp": { "perSecond": 0.04, "ms": [30, 55], "level": 0.1 },
-      "crackle": { "perSecond": 3, "level": 0.1, "hiss": 0.003 }
+      "note": "The default, stronger since M5-VOICE-02 (the owner asked for more distortion): the speaker's voice moves in pitch and formant (the profile, at 1x), then more warble, ring-mod and flange, comms band, 8-bit crush, more stutters, dropouts and pops. Still meant to be understood.",
+      "warble": { "rate": 6, "depthMs": 0.55, "driftMs": 0.8 },
+      "ring": { "freq": 70, "mix": 0.16 },
+      "flanger": { "delayMs": 1.5, "depthMs": 1.3, "rate": 0.45, "feedback": 0.35, "mix": 0.26 },
+      "band": { "low": 300, "high": 3800 },
+      "crush": { "bits": 8, "holdHz": 11025, "mix": 0.45 },
+      "stutter": { "perSecond": 0.12, "sliceMs": [45, 90], "repeats": [1, 2] },
+      "dropout": { "perSecond": 0.3, "ms": [25, 60], "floor": 0.15 },
+      "chirp": { "perSecond": 0.06, "ms": [30, 55], "level": 0.11 },
+      "crackle": { "perSecond": 4, "level": 0.11, "hiss": 0.0035 },
+      "motion": { "pitch": 1, "jumps": 1, "glitch": 1 }
     },
     "heavy": {
       "note": "Crunchy and stuttering: a damaged or straining translator. Still understandable, but work.",
@@ -72,7 +78,8 @@
       "stutter": { "perSecond": 0.35, "sliceMs": [40, 110], "repeats": [1, 3] },
       "dropout": { "perSecond": 0.7, "ms": [30, 100], "floor": 0.06 },
       "chirp": { "perSecond": 0.22, "ms": [30, 70], "level": 0.16 },
-      "crackle": { "perSecond": 8, "level": 0.18, "hiss": 0.007 }
+      "crackle": { "perSecond": 8, "level": 0.18, "hiss": 0.007 },
+      "motion": { "pitch": 1.4, "jumps": 1.8, "glitch": 1.8 }
     },
     "booting": {
       "note": "Straight after the smack: heavy glitches, stutters and data chirps while the language pack loads.",
@@ -84,7 +91,8 @@
       "stutter": { "perSecond": 0.8, "sliceMs": [35, 100], "repeats": [2, 4] },
       "dropout": { "perSecond": 1.1, "ms": [30, 120], "floor": 0.04 },
       "chirp": { "perSecond": 0.6, "ms": [25, 80], "level": 0.2 },
-      "crackle": { "perSecond": 12, "level": 0.22, "hiss": 0.009 }
+      "crackle": { "perSecond": 12, "level": 0.22, "hiss": 0.009 },
+      "motion": { "pitch": 1.8, "jumps": 3, "glitch": 3.2 }
     },
     "dead": {
       "note": "No language detected: the alien's own speech through a cold translator, crushed and ring-modulated into static.",
@@ -96,7 +104,8 @@
       "stutter": { "perSecond": 0.9, "sliceMs": [30, 90], "repeats": [2, 4] },
       "dropout": { "perSecond": 1.6, "ms": [40, 140], "floor": 0.03 },
       "chirp": { "perSecond": 0.8, "ms": [25, 70], "level": 0.22 },
-      "crackle": { "perSecond": 16, "level": 0.25, "hiss": 0.012 }
+      "crackle": { "perSecond": 16, "level": 0.25, "hiss": 0.012 },
+      "motion": { "pitch": 2, "jumps": 2.5, "glitch": 2 }
     },
     "system": {
       "note": "The translator talking about itself (status, diagnostics): flat and digital, no stutter.",
@@ -108,21 +117,21 @@
       "stutter": { "perSecond": 0, "sliceMs": [40, 80], "repeats": [1, 1] },
       "dropout": { "perSecond": 0, "ms": [20, 40], "floor": 0.3 },
       "chirp": { "perSecond": 0, "ms": [20, 40], "level": 0.1 },
-      "crackle": { "perSecond": 1, "level": 0.05, "hiss": 0.002 }
+      "crackle": { "perSecond": 1, "level": 0.05, "hiss": 0.002 },
+      "motion": { "pitch": 0.5, "jumps": 0.6, "glitch": 0 }
     }
-  },
-  "species": {
-    "klykk": { "note": "Klykk mandible clicks: resonant bursts with a low knock, in the pauses and as their own segments (Klik!).", "freq": 3200, "level": 0.4, "atPauses": 0.45 }
   },
   "lines": [
     {
       "id": "brrk-first-contact.static", "dialogue": "dialogue.brrk.first-contact", "node": "static", "preset": "dead", "species": "klykk", "subtitle": "garble",
       "segments": [
         { "clicks": 3 },
+        { "stim": "trill" },
         { "engine": "espeak", "voice": "hu", "speed": 185, "pitch": 72, "say": "Klik tak! Vrrk tisk tisk, kaka ka! Sandvik vek, tak tak TAK!" },
         { "clicks": 2 },
+        { "stim": "chirp" },
         { "pause": 0.25 },
-        { "engine": "kokoro", "say": "No language detected.", "preset": "system" }
+        { "engine": "kokoro", "say": "No language detected.", "preset": "system", "profile": "translator" }
       ]
     },
     {
@@ -130,27 +139,31 @@
       "segments": [
         { "clicks": 1 },
         { "pause": 0.35 },
+        { "stim": "tic" },
         { "clicks": 1 },
         { "engine": "espeak", "voice": "fi", "speed": 170, "pitch": 80, "say": "Vrrk ka tak?!" },
         { "pause": 0.2 },
-        { "engine": "kokoro", "say": "Still no language detected. Waving is not a language.", "preset": "system" }
+        { "engine": "kokoro", "say": "Still no language detected. Waving is not a language.", "preset": "system", "profile": "translator" }
       ]
     },
     {
-      "id": "brrk-first-contact.diagnostic", "dialogue": "dialogue.brrk.first-contact", "node": "diagnostic", "preset": "system", "species": null, "subtitle": "exact",
+      "id": "brrk-first-contact.diagnostic", "dialogue": "dialogue.brrk.first-contact", "node": "diagnostic", "preset": "system", "species": "klykk", "subtitle": "exact",
       "segments": [
-        { "engine": "kokoro", "say": "Diagnostic running. Time remaining: three hours, fifty-nine minutes. Please enjoy this silence." },
+        { "engine": "kokoro", "say": "Diagnostic running. Time remaining: three hours, fifty-nine minutes. Please enjoy this silence.", "profile": "translator" },
         { "pause": 0.5 },
         { "clicks": 3, "level": 0.25 },
+        { "stim": "trill" },
         { "pause": 0.2 },
-        { "clicks": 4, "level": 0.3 }
+        { "clicks": 4, "level": 0.3 },
+        { "stim": "hum" }
       ]
     },
     {
       "id": "brrk-first-contact.booting", "dialogue": "dialogue.brrk.first-contact", "node": "booting", "preset": "booting", "species": "klykk", "subtitle": "garble",
       "segments": [
-        { "engine": "kokoro", "say": "Translator rebooting. Click trade, thirty-one percent.", "preset": "system" },
+        { "engine": "kokoro", "say": "Translator rebooting. Click trade, thirty-one percent.", "preset": "system", "profile": "translator" },
         { "clicks": 1 },
+        { "stim": "chirp" },
         { "engine": "kokoro", "say": "Con, con, con... contraption!" },
         { "engine": "espeak", "voice": "fr", "speed": 165, "pitch": 55, "say": "Bonjour, contraption!" },
         { "pause": 0.15 },
@@ -189,7 +202,7 @@
       ]
     },
     {
-      "id": "brrk-first-contact.leads", "dialogue": "dialogue.brrk.first-contact", "node": "leads", "preset": "working", "species": "klykk", "subtitle": "exact",
+      "id": "brrk-first-contact.leads", "dialogue": "dialogue.brrk.first-contact", "node": "leads", "preset": "working", "species": "klykk", "subtitle": "exact", "seed": 2,
       "segments": [
         { "engine": "kokoro", "say": "Three things pay in the Reach. Rock: Dock Nine is short of ferrite, so prices are good until you fill them up. Trade: buy where a thing is common, sell where it is not. Tools: a rack or a hotter laser pays for itself in a few runs. Pick one." },
         { "engine": "kokoro", "say": "And that transponder blinking on your dash? It is a claim key. The big rock north-east of the Dock is nobody's. I shall be here, eating." }

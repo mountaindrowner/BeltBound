@@ -532,3 +532,12 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Damage stage 1 | Owner: make it **stronger** (below 60% hull) | — |
 | Long simulation tests | Campaign tests that simulate many game minutes over the doubled sectors get an explicit `{ timeout: 30_000 }` with a comment (the random-command stress test 60 s); assertions never change; vitest's 5 s default stays for everything else | if a test's runtime keeps growing |
 | Music redo spend | 17 calls, 78 of 86 (6,285.7 → 6,207.7); batch total 152 of 160; one loop refused as matching a catalogue recording; the service caps the exclude list at 200 characters | — |
+## 2026-11-30 — translator voices rework (M5-VOICE-02, authoring session; owner listening pending)
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Pitch movement | In the voice itself, before the fuzz: word repeats with pitch steps, TD-PSOLA pitch and formant motion (drift, wobble, jumps on stressed onsets), tape slow-downs and granular stretches, our own code (`tools/voice/motion.ts`), seeded per line. ffmpeg's rubberband was available but not used: a time-varying curve per 5 ms frame and per-grain formant control are simpler in our own PSOLA, and nothing new is needed | owner listening |
+| Vocal profiles | One per people in `audio/voice/profiles.json` (validated against `content/species.json`), plus the translator's own voice (`bf_emma`, as before) for its status lines. Humans: no translator, no voice. Presets now scale each profile's motion (`booting` bends it hardest) | owner listening |
+| Klykk voice | `af_heart` + `am_puck` averaged 50/50 (measured median 158 Hz, between 203 and 117 Hz), +0.4 semitone, formants ×0.97; procedural clicks, tics, chirps, hums and trills between phrases and in pauses | owner listening |
+| Strength | The working preset is stronger (more warble, ring-mod, flange, 8-bit crush, more stutters); Whisper still keeps 77-100% of each working line's words | owner listening |
+| Voice provenance | `audio/provenance/voice.m5-voice-02.md` now covers the clips; the M5-VOICE-01 record is kept as history | — |

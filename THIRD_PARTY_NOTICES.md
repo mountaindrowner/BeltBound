@@ -27,7 +27,7 @@ Licences were read from each installed package's `package.json`. Transitive deve
 
 ## Voice authoring tools (not shipped, not in package.json)
 
-Used once at authoring time by `tools/voice/render.ts` (M5-VOICE-01) to make the translator voice clips in `audio/voice/clean/`; none of their code or model data ships, only the rendered MP3s. Exact sources and SHA-256 sums: `audio/voice/recipes.json` and `audio/provenance/voice.m5-voice-01.md`.
+Used at authoring time by `tools/voice/render.ts` (M5-VOICE-01, re-rendered with species voice profiles in M5-VOICE-02) to make the translator voice clips in `audio/voice/clean/`; none of their code or model data ships, only the rendered MP3s. M5-VOICE-02 added no tool: it uses five more of the already-downloaded Kokoro voices, and its pitch, formant and stim stages are our own code (`tools/voice/motion.ts`, `tools/voice/stims.ts`). Exact sources and SHA-256 sums: `audio/voice/recipes.json` and `audio/provenance/voice.m5-voice-02.md` (first render: `voice.m5-voice-01.md`).
 
 | Tool | Version | Licence | Use |
 |---|---|---|---|
