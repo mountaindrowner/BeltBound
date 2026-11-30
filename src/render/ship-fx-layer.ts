@@ -1,0 +1,507 @@
+import Phaser from 'phaser';
+import type { RegistryEngine, RegistrySprite } from './asset-registry.ts';
+import { quantizeHeading, rotateAnchor } from './pixel-math.ts';
+import {
+  boostShape,
+  damageStage,
+  decodeDamage,
+  flicker,
+  hash3,
+  hexToInt,
+  hullVariant,
+  idleCells,
+  lightsOut,
+  maxPlume,
+  plumeCells,
+  plumeLength,
+  REST_DRIVE,
+  SHIP_FX,
+  stepDrive,
+  type DriveFx,
+  type PlumeCells,
+} from './ship-fx.ts';
+
+/**
+ * The Phaser side of ship engine and damage looks (M6-SHIP-FX-01; rules in src/render/ship-fx.ts). Render memory
+ * only: it reads what the scene passes in and draws; it never touches game state.
+ *
+ * Plume frames are built once per engine profile into one RGBA sheet (`fx.plume.<sprite>`); damaged hull looks
+ * once per sprite and stage (`fx.hull.<sprite>.<variant>`): the atlas frame with the compiled scorch and unlit
+ * pixels written in. Both outlive scene restarts. Particles (brake puffs, smoke, vented gas, sparks, drifting
+ * debris) share one pool under `SHIP_FX.particleCap`.
+ */
+
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  age: number;
+  life: number;
+  size: number;
+  /** Colours stepped through over the life (hard pixels, no fading alpha). */
+  colours: readonly number[];
+  grow: boolean;
+}
+
+/** What the scene knows about one ship this frame. */
+export interface ShipFrame {
+  readonly x: number;
+  readonly y: number;
+  /** Already quantised heading (radians, 0 = north, clockwise). */
+  readonly heading: number;
+  readonly vx: number;
+  readonly vy: number;
+  readonly throttle: number;
+  readonly share: number;
+  readonly braking: boolean;
+  /** A surge read from motion (ships with no throttle): flare the plume now. */
+  readonly surge: boolean;
+  readonly hullShare: number;
+  readonly dead: boolean;
+  readonly visible: boolean;
+  /** Real ms since the last frame (0 while paused) and the real clock for flicker. */
+  readonly dtMs: number;
+  readonly nowMs: number;
+  readonly reducedMotion: boolean;
+  readonly alpha: number;
+}
+
+const SPARK = [0xffffff, 0xffe1a0, 0xef8269];
+
+export class ShipFxLayer {
+  private readonly scene: Phaser.Scene;
+  readonly graphics: Phaser.GameObjects.Graphics;
+  private particles: Particle[] = [];
+  private scratch: HTMLCanvasElement | null = null;
+
+  constructor(scene: Phaser.Scene) {
+    this.scene = scene;
+    this.graphics = scene.add.graphics();
+  }
+
+  get particleCount(): number {
+    return this.particles.length;
+  }
+
+  /** Add a particle if the shared budget allows (oldest are never dropped for new ones). */
+  emit(p: Particle): void {
+    if (this.particles.length >= SHIP_FX.particleCap) return;
+    this.particles.push(p);
+  }
+
+  /** The plume sheet for one sprite's engine profile, built on first use. Frame names: `i` idle, `<len>.<f>.<hot>`. */
+  plumeTexture(spriteId: string, engine: RegistryEngine): string {
+    const key = `fx.plume.${spriteId}`;
+    if (this.scene.textures.exists(key)) return key;
+    const max = maxPlume(engine);
+    const w = engine.width + 6;
+    const cols = max;
+    const sheetW = w * cols;
+    const sheetH = max * 6 + 2;
+    const bytes = new Uint8Array(sheetW * sheetH * 4);
+    const rgb = engine.colours.map((c) => hexToInt(c));
+    const blit = (cells: PlumeCells, ox: number, oy: number): void => {
+      for (let y = 0; y < cells.h; y++) {
+        for (let x = 0; x < cells.w; x++) {
+          const v = cells.cells[y * cells.w + x]!;
+          if (v === 0) continue;
+          const c = rgb[v - 1]!;
+          const i = ((oy + y) * sheetW + ox + x) * 4;
+          bytes[i] = (c >> 16) & 255;
+          bytes[i + 1] = (c >> 8) & 255;
+          bytes[i + 2] = c & 255;
+          bytes[i + 3] = 255;
+        }
+      }
+    };
+    const frames: { name: string; x: number; y: number; w: number; h: number }[] = [];
+    for (let len = 1; len <= max; len++) {
+      for (let hot = 0; hot < 2; hot++) {
+        for (let f = 0; f < 3; f++) {
+          const cells = plumeCells(engine.shape, engine.width, len, f, hot === 1, engine.seed);
+          const ox = (len - 1) * w;
+          const oy = (hot * 3 + f) * max;
+          blit(cells, ox, oy);
+          frames.push({ name: `${len}.${f}.${hot}`, x: ox, y: oy, w, h: len });
+        }
+      }
+    }
+    if (engine.idleGlow > 0) {
+      const idle = idleCells(engine.width, engine.idleGlow as 1 | 2);
+      blit(idle, 0, max * 6);
+      frames.push({ name: 'i', x: 0, y: max * 6, w, h: idle.h });
+    }
+    const texture = this.scene.textures.addUint8Array(key, bytes, sheetW, sheetH);
+    if (!texture) return key;
+    texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    for (const f of frames) texture.add(f.name, 0, f.x, f.y, f.w, f.h);
+    return key;
+  }
+
+  /** A damaged look of an atlas sprite (`variant` from hullVariant), built on first use; null if it cannot be. */
+  hullTexture(spriteId: string, meta: RegistrySprite, variant: string): string | null {
+    const key = `fx.hull.${spriteId}.${variant}`;
+    if (this.scene.textures.exists(key)) return key;
+    if (!meta.damage) return null;
+    const frame = this.scene.textures.getFrame('sprites', spriteId);
+    if (!frame) return null;
+    const w = frame.cutWidth;
+    const h = frame.cutHeight;
+    this.scratch ??= document.createElement('canvas');
+    const canvas = this.scratch;
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(frame.source.image as CanvasImageSource, frame.cutX, frame.cutY, w, h, 0, 0, w, h);
+    const pixels = ctx.getImageData(0, 0, w, h);
+    const stage = Number(variant[1]);
+    const out = variant.endsWith('x');
+    const map = decodeDamage(meta.damage);
+    const paint = (x: number, y: number, hex: string): void => {
+      if (x < 0 || y < 0 || x >= w || y >= h) return;
+      const i = (y * w + x) * 4;
+      if (pixels.data[i + 3] === 0) return;
+      const c = hexToInt(hex);
+      pixels.data[i] = (c >> 16) & 255;
+      pixels.data[i + 1] = (c >> 8) & 255;
+      pixels.data[i + 2] = c & 255;
+    };
+    if (out) for (const [x, y, c] of map.lights) paint(x, y, c);
+    for (const [x, y, s, c] of map.scorch) if (s <= stage) paint(x, y, c);
+    const bytes = new Uint8Array(pixels.data.buffer.slice(0));
+    const texture = this.scene.textures.addUint8Array(key, bytes, w, h);
+    texture?.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    return texture ? key : null;
+  }
+
+  /** Step and draw every particle (call once per frame after the ships). */
+  drawParticles(dtMs: number): void {
+    const g = this.graphics;
+    const dt = dtMs / 1000;
+    this.particles = this.particles.filter((p) => {
+      p.age += dt;
+      if (p.age >= p.life) return false;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.97;
+      p.vy *= 0.97;
+      const t = p.age / p.life;
+      const colour = p.colours[Math.min(p.colours.length - 1, Math.floor(t * p.colours.length))]!;
+      const size = p.grow ? p.size + (t > 0.5 ? 1 : 0) : p.size;
+      g.fillStyle(colour, 1).fillRect(Math.round(p.x - size / 2), Math.round(p.y - size / 2), size, size);
+      return true;
+    });
+  }
+
+  clear(): void {
+    this.graphics.clear();
+  }
+
+  reset(): void {
+    this.particles = [];
+  }
+}
+
+/** One ship's engines and damage: plume sprites at its nozzles, retro jets, ports, smoke and sparks. */
+export class ShipFx {
+  readonly spriteId: string;
+  private readonly meta: RegistrySprite;
+  private readonly engine: RegistryEngine;
+  private readonly layer: ShipFxLayer;
+  private readonly plumeKey: string;
+  private readonly plumes: Phaser.GameObjects.Image[];
+  private readonly retros: Phaser.GameObjects.Image[];
+  private drive: DriveFx = REST_DRIVE;
+  private smokeClock = 0;
+  private sparkClock = 0;
+  private lastStage: 0 | 1 | 2 = 0;
+  /** The hull texture the scene should show (`sprites` atlas frame or a damaged look). */
+  texture: { key: string; frame: string | undefined } ;
+
+  constructor(scene: Phaser.Scene, layer: ShipFxLayer, spriteId: string, meta: RegistrySprite, below: Phaser.GameObjects.GameObject) {
+    this.spriteId = spriteId;
+    this.meta = meta;
+    this.engine = meta.engine!;
+    this.layer = layer;
+    this.plumeKey = layer.plumeTexture(spriteId, this.engine);
+    const make = (): Phaser.GameObjects.Image => {
+      const img = scene.add.image(0, 0, this.plumeKey, scene.textures.get(this.plumeKey).has('i') ? 'i' : '1.0.0').setOrigin(0.5, 0).setVisible(false);
+      scene.children.moveBelow(img as Phaser.GameObjects.GameObject, below);
+      return img;
+    };
+    this.plumes = this.engine.nozzles.map(make);
+    this.retros = this.engine.brake.kind === 'retro' ? this.engine.brake.ports.map(make) : [];
+    this.texture = { key: 'sprites', frame: spriteId };
+    // Build every damaged look now (one small canvas readback each), not mid-fight when the hull first drops.
+    if (meta.damage) for (const v of ['s0x', 's1', 's1x', 's2', 's2x']) layer.hullTexture(spriteId, meta, v);
+  }
+
+  static supports(meta: RegistrySprite | undefined): boolean {
+    return meta?.engine !== undefined && meta.engine.nozzles.length > 0;
+  }
+
+  destroy(): void {
+    for (const p of this.plumes) p.destroy();
+    for (const p of this.retros) p.destroy();
+  }
+
+  /**
+   * One frame: steps the drive memory, places the plumes and retro jets, draws ports, rings and damage into the
+   * layer's graphics, emits particles. Never touches the camera.
+   */
+  update(s: ShipFrame): { boosted: boolean } {
+    const e = this.engine;
+    const g = this.layer.graphics;
+    const step = stepDrive(this.drive, { throttle: s.throttle, share: s.share, braking: s.braking && !s.dead, dtMs: s.dtMs, surge: s.surge && !s.dead, reducedMotion: s.reducedMotion });
+    this.drive = step.fx;
+    const stage = damageStage(s.hullShare);
+    this.lastStage = stage;
+    const out = lightsOut(stage, s.dead, e.seed, s.nowMs, s.reducedMotion);
+    const variant = this.meta.damage ? hullVariant(stage, out) : null;
+    const key = variant ? this.layer.hullTexture(this.spriteId, this.meta, variant) : null;
+    this.texture = key ? { key, frame: undefined } : { key: 'sprites', frame: this.spriteId };
+
+    // Plumes: length from throttle, boost and flicker; hidden while dead or braking hard (the retro jets take over).
+    const boost = boostShape(this.drive.boostAge);
+    const fl = flicker(e.flicker, e.flickerMs, e.seed, s.nowMs, s.reducedMotion);
+    const throttle = s.dead || !s.visible ? 0 : s.throttle;
+    this.plumes.forEach((img, i) => {
+      const n = e.nozzles[i]!;
+      // Each nozzle a little out of step with its neighbours, so a row of burners does not blink as one.
+      const own = i === 0 ? fl : flicker(e.flicker, e.flickerMs, e.seed + i * 7919, s.nowMs, s.reducedMotion);
+      const len = plumeLength(e, n.scale, throttle, boost.length, own.length);
+      const off = rotateAnchor(n.x, n.y, s.heading);
+      if (len > 0) img.setFrame(`${Math.min(len, maxPlume(e))}.${own.frame}.${boost.hot ? 1 : 0}`);
+      else if (e.idleGlow > 0 && !s.dead && s.visible && stage < 2) img.setFrame('i');
+      else {
+        img.setVisible(false);
+        return;
+      }
+      // Badly hurt: an idle nozzle stutters dark now and then.
+      if (len === 0 && stage === 1 && hash3(Math.floor(s.nowMs / 90), e.seed, i) % 5 === 0) {
+        img.setVisible(false);
+        return;
+      }
+      img.setVisible(true).setPosition(Math.round(s.x + off.x), Math.round(s.y + off.y)).setRotation(s.heading).setAlpha(s.alpha);
+    });
+
+    // Boost: a pixel shock ring (or its style's flourish) at each nozzle.
+    if (boost.ring !== null && s.visible && !s.dead) this.drawBoost(g, s, boost.ring);
+
+    // Braking: panels open, retro jets, puffs or a field pulse.
+    if (s.visible && (this.drive.panel > 0 || this.drive.braking)) this.drawBrake(g, s, step.puffs);
+    else for (const r of this.retros) r.setVisible(false);
+
+    // Damage: smoke and gas from the damaged side, sparks from embers; dead ships shed a little debris.
+    if (s.visible) this.drawDamage(g, s, stage);
+    return { boosted: step.boostStarted };
+  }
+
+  get stage(): 0 | 1 | 2 {
+    return this.lastStage;
+  }
+
+  get braking(): boolean {
+    return this.drive.braking;
+  }
+
+  get panel(): number {
+    return this.drive.panel;
+  }
+
+  private world(x: number, y: number, s: ShipFrame): { x: number; y: number } {
+    const o = rotateAnchor(x, y, s.heading);
+    return { x: Math.round(s.x + o.x), y: Math.round(s.y + o.y) };
+  }
+
+  private drawBoost(g: Phaser.GameObjects.Graphics, s: ShipFrame, t: number): void {
+    const e = this.engine;
+    const hot = hexToInt(e.colours[4]);
+    const warm = hexToInt(e.colours[3]);
+    const mid = hexToInt(e.colours[2]);
+    for (const [i, n] of e.nozzles.entries()) {
+      // The ring sits just behind the nozzle.
+      const c = this.world(n.x, n.y + 2, s);
+      const r = Math.round(2 + t * (4 + e.width / 2));
+      const colour = t < 0.35 ? hot : t < 0.7 ? warm : mid;
+      // The first instant: a hot bloom in the nozzle mouth.
+      if (t < 0.2) g.fillStyle(hot, 1).fillRect(c.x - (e.width > 4 ? 2 : 1), c.y - 2, e.width > 4 ? 4 : 2, 2);
+      switch (e.boost) {
+        case 'ring':
+        case 'bubbles': {
+          const dots = e.boost === 'ring' ? 12 : 6;
+          for (let k = 0; k < dots; k++) {
+            if (e.boost === 'ring' && k % 2 === 1 && t > 0.5) continue;
+            const a = (k / dots) * Math.PI * 2 + i;
+            const size = e.boost === 'bubbles' ? 2 : 1;
+            g.fillStyle(colour, 1).fillRect(Math.round(c.x + Math.cos(a) * r), Math.round(c.y + Math.sin(a) * r), size, size);
+          }
+          break;
+        }
+        case 'square': {
+          g.lineStyle(1, colour, 1).strokeRect(c.x - r, c.y - r, r * 2, r * 2);
+          break;
+        }
+        case 'diamond': {
+          for (let k = -r; k <= r; k++) {
+            const d = r - Math.abs(k);
+            g.fillStyle(colour, 1).fillRect(c.x + k, c.y - d, 1, 1).fillRect(c.x + k, c.y + d, 1, 1);
+          }
+          break;
+        }
+        case 'flash': {
+          if (t < 0.5) g.fillStyle(t < 0.25 ? hot : warm, 1).fillRect(c.x - 1, c.y - 1, 3, 3);
+          break;
+        }
+        case 'sparkle': {
+          // A cross of four hot pixels flung out, plus sparks behind (fewer with Reduce motion).
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) g.fillStyle(colour, 1).fillRect(c.x + dx * r, c.y + dy * r, 1, 1);
+          break;
+        }
+      }
+      if (t < 0.05 && (e.boost === 'sparkle' || e.boost === 'bubbles')) {
+        const count = s.reducedMotion ? 1 : 3;
+        for (let k = 0; k < count; k++) {
+          const a = s.heading + Math.PI / 2 + ((hash3(k, e.seed, i) % 60) - 30) * (Math.PI / 180);
+          const v = 40 + (hash3(k, e.seed, 3) % 30);
+          // Thrown backward (ship-local south), keeping the ship's own drift.
+          this.layer.emit({ x: c.x, y: c.y, vx: s.vx * 0.5 + Math.cos(a) * v, vy: s.vy * 0.5 + Math.sin(a) * v, age: 0, life: 0.22 + (k % 2) * 0.08, size: 1, colours: [hot, warm, mid], grow: false });
+        }
+      }
+    }
+  }
+
+  private drawBrake(g: Phaser.GameObjects.Graphics, s: ShipFrame, puffs: number): void {
+    const e = this.engine;
+    const open = this.drive.panel;
+    const panel = hexToInt(e.brake.panel);
+    const hot = hexToInt(e.colours[4]);
+    const warm = hexToInt(e.colours[3]);
+    const kind = e.brake.kind;
+    const air = [0xd7e0de, 0xa7bbc4, 0x70889a];
+    const jet = [hot, warm, hexToInt(e.colours[2]), hexToInt(e.colours[1])];
+    const emission = s.reducedMotion ? SHIP_FX.reducedEmission : 1;
+    for (const [i, p] of e.brake.ports.entries()) {
+      const at = this.world(p.x, p.y, s);
+      // The port's outward direction in the world.
+      const d = rotateAnchor(p.dx, p.dy, s.heading);
+      if (kind === 'field') {
+        // The air pulses: arcs ahead of the nose, one every puff (a resonance brake, no moving parts).
+        const t = this.drive.braking ? (this.drive.brakeAge % 240) / 240 : 1 - open;
+        const r = Math.round(4 + t * 10);
+        const colour = t < 0.4 ? hot : t < 0.75 ? warm : hexToInt(e.colours[1]);
+        for (let k = -3; k <= 3; k++) {
+          const a = Math.atan2(d.y, d.x) + k * 0.22;
+          g.fillStyle(colour, 1).fillRect(Math.round(at.x + Math.cos(a) * r), Math.round(at.y + Math.sin(a) * r), 1, 1);
+        }
+        continue;
+      }
+      if (kind === 'retro' && this.retros[i]) {
+        // A short plume blowing forward out of the port.
+        const img = this.retros[i]!;
+        const len = this.drive.braking ? Math.max(2, Math.round((2 + e.width) * (this.drive.brakeAge < 150 ? 1.4 : 1) * (0.8 + 0.2 * ((hash3(Math.floor(s.nowMs / 60), e.seed, i) % 3) / 2)))) : 0;
+        if (len > 0) {
+          const rot = s.heading + Math.atan2(-p.dx, p.dy);
+          img.setFrame(`${Math.min(len, maxPlume(e))}.${Math.floor(s.nowMs / e.flickerMs) % 3}.${this.drive.brakeAge < 150 ? 1 : 0}`).setVisible(true).setPosition(at.x, at.y).setRotation(quantizeHeading(rot)).setAlpha(s.alpha);
+        } else img.setVisible(false);
+      }
+      // The panel: a hull-coloured flap hinged at the port that swings out (up to 2 px; 3 for wing flaps, 1 for
+      // gills), with the hot slit it uncovers beside the hinge.
+      const swing = Math.round(open * (kind === 'gills' ? 1 : kind === 'flaps' ? 3 : 2));
+      if (swing > 0 && kind !== 'retro') {
+        // Hinged on the aft edge: the flap leans out and forward, along the port's direction.
+        for (let k = 1; k <= swing; k++) g.fillStyle(panel, 1).fillRect(Math.round(at.x + d.x * k), Math.round(at.y + d.y * k), 1, 1);
+        if (this.drive.braking) {
+          // The slit: one pixel inboard of the flap's root, the hot tone (gills glow warm).
+          const back = rotateAnchor(0, 1, s.heading);
+          g.fillStyle(kind === 'gills' ? warm : hot, 1).fillRect(Math.round(at.x - back.x), Math.round(at.y - back.y), 1, 1);
+        }
+      }
+      for (let k = 0; k < puffs; k++) {
+        if (emission < 1 && hash3(k, Math.floor(s.nowMs), i) % 2 === 1) continue;
+        const spread = ((hash3(k, Math.floor(s.nowMs / 16), i + e.seed) % 41) - 20) / 100;
+        const v = kind === 'retro' ? 70 : kind === 'gills' ? 30 : 50;
+        const vx = d.x - d.y * spread;
+        const vy = d.y + d.x * spread;
+        // Puffs keep most of the ship's drift (they leave with it, then fall behind as they slow).
+        this.layer.emit({
+          x: at.x + d.x * 2,
+          y: at.y + d.y * 2,
+          vx: s.vx * 0.85 + vx * v,
+          vy: s.vy * 0.85 + vy * v,
+          age: 0,
+          life: kind === 'gills' ? 0.32 : 0.26 + (k % 2) * 0.08,
+          size: kind === 'gills' ? 1 : 2,
+          colours: kind === 'vents' || kind === 'flaps' ? air : jet,
+          grow: kind !== 'retro',
+        });
+      }
+    }
+  }
+
+  private drawDamage(g: Phaser.GameObjects.Graphics, s: ShipFrame, stage: 0 | 1 | 2): void {
+    const d = this.meta.damage;
+    if (!d) return;
+    const e = this.engine;
+    const dt = s.dtMs;
+    if (s.dead) {
+      // Drifting debris: a few chips that circle slowly out from the hull (still with Reduce motion).
+      const r0 = Math.max(6, Math.ceil(Math.max(this.meta.size[0], this.meta.size[1]) / 2) - 2);
+      const tones = [hexToInt(d.smoke[1]), hexToInt(d.smoke[0]), hexToInt(e.brake.panel)];
+      for (let k = 0; k < 5; k++) {
+        const t = s.reducedMotion ? 0 : s.nowMs / 1000;
+        const a = (hash3(k, e.seed) % 360) * (Math.PI / 180) + t * (0.15 + k * 0.04) * (k % 2 ? 1 : -1);
+        const r = r0 * (0.8 + 0.25 * Math.sin(t * 0.5 + k)) + k;
+        g.fillStyle(tones[k % 3]!, 1).fillRect(Math.round(s.x + Math.cos(a) * r), Math.round(s.y + Math.sin(a) * r), k % 3 === 0 ? 2 : 1, 1);
+      }
+      return;
+    }
+    if (stage === 0) return;
+    const emission = s.reducedMotion ? SHIP_FX.reducedEmission : 1;
+    // Smoke (stage 1 thin, stage 2 thick) and vented gas (stage 2) from the leaks on the damaged side.
+    this.smokeClock += dt * emission;
+    const every = stage === 2 ? 60 : 160;
+    while (this.smokeClock >= every) {
+      this.smokeClock -= every;
+      const leak = d.leaks[hash3(Math.floor(s.nowMs / every), e.seed) % Math.max(1, d.leaks.length)];
+      if (!leak) break;
+      const at = this.world(leak[0], leak[1], s);
+      const dir = rotateAnchor(leak[2], leak[3], s.heading);
+      const gas = stage === 2 && hash3(Math.floor(s.nowMs), e.seed, 4) % 3 === 0;
+      this.layer.emit({
+        x: at.x,
+        y: at.y,
+        vx: s.vx * 0.6 + dir.x * (gas ? 36 : 14),
+        vy: s.vy * 0.6 + dir.y * (gas ? 36 : 14),
+        age: 0,
+        life: gas ? 0.35 : stage === 2 ? 0.9 : 0.7,
+        size: gas ? 1 : stage === 2 ? 2 : 1,
+        colours: gas ? [hexToInt(d.gas), hexToInt(d.smoke[1])] : [hexToInt(d.smoke[1]), hexToInt(d.smoke[0])],
+        grow: !gas,
+      });
+    }
+    // Stage 2: embers glow and spit sparks now and then.
+    if (stage === 2) {
+      for (const [k, em] of d.embers.entries()) {
+        const at = this.world(em[0], em[1], s);
+        if (hash3(Math.floor(s.nowMs / 110), e.seed, k) % 3 !== 0) g.fillStyle(k % 2 ? 0xef8269 : 0xffd27a, 1).fillRect(at.x, at.y, 1, 1);
+      }
+      this.sparkClock += dt * emission;
+      const gap = 260 + (hash3(Math.floor(s.nowMs / 260), e.seed) % 340);
+      if (this.sparkClock >= gap && d.embers.length > 0) {
+        this.sparkClock = 0;
+        const em = d.embers[hash3(Math.floor(s.nowMs), e.seed, 2) % d.embers.length]!;
+        const at = this.world(em[0], em[1], s);
+        const n = s.reducedMotion ? 1 : 3;
+        for (let k = 0; k < n; k++) {
+          const a = (hash3(k, Math.floor(s.nowMs), e.seed) % 360) * (Math.PI / 180);
+          const v = 30 + (hash3(k, e.seed, 9) % 40);
+          this.layer.emit({ x: at.x, y: at.y, vx: s.vx * 0.7 + Math.cos(a) * v, vy: s.vy * 0.7 + Math.sin(a) * v, age: 0, life: 0.2 + k * 0.05, size: 1, colours: SPARK, grow: false });
+        }
+      }
+    }
+  }
+}

@@ -13,6 +13,7 @@
   "mirror": false,
   "outline": { "ramp": "space-navy", "tone": 0, "mode": "ramp" },
   "collisionRadius": 27,
+  "engine": {"note": "Pair-craft: a major and a minor ribbon.", "nozzleScale": {"exhaust-minor": 0.65}},
   "legend": {
     "V": { "ramp": "vela-alloy", "tone": 2, "shade": "flat" },
     "a": { "ramp": "vela-alloy", "tone": 3, "shade": "flat" },

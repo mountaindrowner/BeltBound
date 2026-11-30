@@ -17,6 +17,7 @@
     "mode": "ramp"
   },
   "collisionRadius": 34,
+  "engine": {"note": "The Breaker: three welded main bells and an offset auxiliary.", "nozzleScale": {"exhaust-4": 0.6}},
   "legend": {
     "U": { "ramp": "ragline-rust", "tone": 2, "shade": "auto" },
     "u": { "ramp": "ragline-rust", "tone": 1, "shade": "flat" },

@@ -16,6 +16,7 @@
     "tone": 0
   },
   "collisionRadius": 32,
+  "engine": {"note": "Shield frigate: heavy retro jets in the bow rather than side vents.", "brake": "retro"},
   "legend": {
     "A": { "ramp": "helix-gunmetal", "tone": 3, "shade": "auto" },
     "M": { "ramp": "helix-gunmetal", "tone": 2, "shade": "auto" },

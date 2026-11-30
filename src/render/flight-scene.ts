@@ -21,7 +21,7 @@ import { sectorOf } from '../domain/commands.ts';
 import { edgeDepth } from '../domain/edge.ts';
 import { rockLook } from '../domain/rock-looks.ts';
 import { pulseSignals } from '../domain/scanner.ts';
-import type { FlightInput } from '../domain/flight.ts';
+import { NO_INPUT, type FlightInput } from '../domain/flight.ts';
 import type { GameEvent } from '../domain/state.ts';
 import { fittedModuleIds, shipStats } from '../domain/stats.ts';
 import type { AssetRegistry, RegistryBackground, RegistrySprite } from './asset-registry.ts';
@@ -29,6 +29,9 @@ import { edgeMarkerPoint, type Rect } from './edge-markers.ts';
 import { lerp, lerpAngle, LOGICAL_HEIGHT, quantizeHeading, rotateAnchor } from './pixel-math.ts';
 import { advanceSkyClock, driftOffset, SkyBody, SkyScheduler, type SkyClock, type SkyDrift } from './sky-body.ts';
 import { pushOffset, REST_RIG, SPEED_EFFECTS_ENABLED, stepCamera, type CameraRig } from './flight-camera.ts';
+import { ShipFx, ShipFxLayer } from './ship-fx-layer.ts';
+import { SHIP_FX } from './ship-fx.ts';
+import { STEP_SECONDS } from '../domain/clock.ts';
 import { dustSpecks } from './motion-dust.ts';
 import { depthBlur } from './depth-blur.ts';
 
@@ -119,8 +122,14 @@ export class FlightScene extends Phaser.Scene {
   private ship!: Phaser.GameObjects.Image;
   private shipSpriteId = '';
   private shipMeta!: RegistrySprite;
-  private exhausts: { sprite: Phaser.GameObjects.Image; ax: number; ay: number }[] = [];
-  private exhaustFrames: readonly string[] = [];
+  /** Engine and damage looks (M6-SHIP-FX-01, src/render/ship-fx-layer.ts): the player's ship and each hostile's. */
+  private fx!: ShipFxLayer;
+  private playerFx: ShipFx | null = null;
+  private readonly hostileFx = new Map<string, { fx: ShipFx; x: number; y: number; tick: number; vx: number; vy: number; share: number; low: number; high: number }>();
+  /** The pilot's last input as fed to the simulation (the brake drives the brake ports). */
+  private lastInput: FlightInput = NO_INPUT;
+  /** Real time for engine flicker; it stops while paused. */
+  private fxClock = 0;
   /** Snap-on module kits on the player's hull (M4-13), rebuilt when the fit changes. */
   private kits: { sprite: Phaser.GameObjects.Image; ax: number; ay: number }[] = [];
   private kitKey = '';
@@ -167,7 +176,7 @@ export class FlightScene extends Phaser.Scene {
   /** The flight camera's lead, widening and thrust push (src/render/flight-camera.ts); render memory only. */
   private rig: CameraRig = REST_RIG;
   /** Top speed by fit (shipStats is not free): recomputed when the state's revision changes. */
-  private topSpeed = { revision: -1, value: 1 };
+  private topSpeed = { revision: -1, value: 1, hullMax: 1 };
   /** Near-field dust and speed streaks, drawn behind the play layer. */
   private dust!: Phaser.GameObjects.Graphics;
   /** Your shield taking a hit: a ring that flares and grows, brightest toward the shooter (real ms since it started). */
@@ -230,7 +239,8 @@ export class FlightScene extends Phaser.Scene {
     this.dockRing = null;
     this.fragments = [];
     this.pendingFragments = [];
-    this.exhausts = [];
+    this.playerFx = null;
+    this.hostileFx.clear();
     this.kits = [];
     this.kitKey = '';
     this.shieldShimmer.clear();
@@ -295,6 +305,8 @@ export class FlightScene extends Phaser.Scene {
     this.syncNacre();
 
     this.ship = this.add.image(0, 0, 'sprites', 'ship.kestrel.base');
+    this.fx = new ShipFxLayer(this);
+    this.fx.reset();
     this.overlay = this.add.graphics();
     this.syncRocks();
     this.syncColony();
@@ -391,7 +403,7 @@ export class FlightScene extends Phaser.Scene {
       this.rocks.delete(id);
     }
     this.children.bringToTop(this.ship);
-    for (const e of this.exhausts) this.children.bringToTop(e.sprite);
+    this.children.bringToTop(this.fx.graphics);
     this.children.bringToTop(this.overlay);
   }
 
@@ -445,7 +457,7 @@ export class FlightScene extends Phaser.Scene {
       }
     }
     this.children.bringToTop(this.ship);
-    for (const e of this.exhausts) this.children.bringToTop(e.sprite);
+    this.children.bringToTop(this.fx.graphics);
     this.children.bringToTop(this.overlay);
   }
 
@@ -469,6 +481,9 @@ export class FlightScene extends Phaser.Scene {
         });
         entry = { sprite, flash: 0, lastHull: enemy.hull, kits };
         this.hostileSprites.set(enemy.id, entry);
+        // Its engines and damage looks, by its own hull's profile (M6-SHIP-FX-01); creatures and stations have none.
+        if (!def.creature && ShipFx.supports(meta)) this.hostileFx.set(enemy.id, { fx: new ShipFx(this, this.fx, def.sprite, meta, sprite), x: enemy.x, y: enemy.y, tick: game.state.tick, vx: 0, vy: 0, share: 0, low: 0, high: 0 });
+        this.children.bringToTop(this.fx.graphics);
         this.children.bringToTop(this.overlay);
       }
       if (game.state.encounter.enemy?.id === enemy.id) this.lastLead = { x: enemy.x, y: enemy.y, heading: enemy.heading, def: enemy.def };
@@ -492,6 +507,8 @@ export class FlightScene extends Phaser.Scene {
       if (enemy.hull < entry.lastHull && entry.flash <= 0) entry.flash = 60;
       entry.lastHull = enemy.hull;
       entry.flash = Math.max(0, entry.flash - this.game.loop.delta);
+      const motion = this.hostileFx.get(enemy.id);
+      if (motion) this.hostileEngines(enemy, def, motion, eh, entry.sprite);
       if (isDisabled(enemy, game.state.tick)) entry.sprite.setTint(0x6c7a93);
       else if (entry.flash > 30 && !this.deps.reducedMotion()) entry.sprite.setTintFill(0xffe1a0);
       else entry.sprite.clearTint();
@@ -501,7 +518,56 @@ export class FlightScene extends Phaser.Scene {
       entry.sprite.destroy();
       for (const k of entry.kits) k.sprite.destroy();
       this.hostileSprites.delete(id);
+      this.hostileFx.get(id)?.fx.destroy();
+      this.hostileFx.delete(id);
     }
+  }
+
+  /**
+   * A hostile's engines (M6-SHIP-FX-01). The simulation keeps no throttle for raiders, so it is read from how the
+   * ship moves: speed as a share of its top speed burns the plume; a hard surge from slow flares it (boost); a hard
+   * slow-down opens its brake ports. Disabled ships go dark and shed debris; damage follows its hull share.
+   */
+  private hostileEngines(enemy: EnemyState, def: { readonly speed: number; readonly hull: number }, m: { fx: ShipFx; x: number; y: number; tick: number; vx: number; vy: number; share: number; low: number; high: number }, heading: number, sprite: Phaser.GameObjects.Image): void {
+    const state = this.deps.game.state;
+    const paused = this.deps.isPaused();
+    const dt = paused ? 0 : this.game.loop.delta;
+    if (state.tick !== m.tick) {
+      const secs = Math.max(STEP_SECONDS, (state.tick - m.tick) * STEP_SECONDS);
+      m.vx = (enemy.x - m.x) / secs;
+      m.vy = (enemy.y - m.y) / secs;
+      m.x = enemy.x;
+      m.y = enemy.y;
+      m.tick = state.tick;
+    }
+    const share = def.speed > 0 ? Math.min(1, Math.hypot(m.vx, m.vy) / def.speed) : 0;
+    // A slow floor and a fast ceiling that drift back toward the current share: a surge or a slow-down stands out against them.
+    m.low = Math.min(share, m.low + (dt / 1000) * 0.6);
+    m.high = Math.max(share, m.high - (dt / 1000) * 0.8);
+    const surge = share - m.low > 0.25 && m.low < 0.35;
+    if (surge) m.low = share;
+    m.share = share;
+    const dead = isDisabled(enemy, state.tick);
+    m.fx.update({
+      x: Math.round(enemy.x),
+      y: Math.round(enemy.y),
+      heading,
+      vx: m.vx,
+      vy: m.vy,
+      throttle: share > 0.05 ? 0.35 + 0.65 * share : 0,
+      share,
+      braking: m.high - share > 0.2 && share > 0.08,
+      surge,
+      hullShare: def.hull > 0 ? enemy.hull / (def.hull * 1000) : 1,
+      dead,
+      visible: true,
+      dtMs: dt,
+      nowMs: this.fxClock,
+      reducedMotion: this.deps.reducedMotion(),
+      alpha: 1,
+    });
+    const look = m.fx.texture;
+    if (sprite.texture.key !== look.key || (look.frame !== undefined && sprite.frame.name !== look.frame)) sprite.setTexture(look.key, look.frame);
   }
 
   /** Hired escort ships in formation. Never tinted; hurt ones are marked in the overlay. */
@@ -851,12 +917,10 @@ export class FlightScene extends Phaser.Scene {
     if (!meta) throw new Error(`asset registry has no ${id}`);
     this.shipSpriteId = id;
     this.shipMeta = meta;
-    for (const e of this.exhausts) e.sprite.destroy();
-    const fx = meta.exhaustFx ?? 'fx.exhaust.small';
-    this.exhaustFrames = [0, 1, 2].map((n) => `${fx}-${n}`);
-    this.exhausts = meta.anchors
-      .filter((a) => a.type === 'exhaust')
-      .map((a) => ({ sprite: this.add.image(0, 0, 'sprites', this.exhaustFrames[0]).setOrigin(0.5, 0).setVisible(false), ax: a.x, ay: a.y }));
+    this.playerFx?.destroy();
+    this.ship.setTexture('sprites', id);
+    // Its engines and damage looks: plumes on its own exhaust anchors, under the hull (M6-SHIP-FX-01).
+    this.playerFx = ShipFx.supports(meta) ? new ShipFx(this, this.fx, id, meta, this.ship) : null;
     this.ship.setFrame(id).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]);
     this.children.bringToTop(this.ship);
     this.children.bringToTop(this.overlay);
@@ -1386,7 +1450,10 @@ export class FlightScene extends Phaser.Scene {
       this.accumulator.reset();
     } else {
       const frame = this.accumulator.advance(delta);
-      for (let i = 0; i < frame.steps; i++) game.step(this.deps.readInput());
+      for (let i = 0; i < frame.steps; i++) {
+        this.lastInput = this.deps.readInput();
+        game.step(this.lastInput);
+      }
       alpha = frame.alpha;
     }
     const t1 = performance.now();
@@ -1436,16 +1503,34 @@ export class FlightScene extends Phaser.Scene {
       });
       this.deps.zoomView(this.rig.zoom);
     }
-    // Thrust starting: the exhaust flares to its largest frame for the first part of the push.
-    const flare = this.rig.pushAge !== null && this.rig.pushAge < 180;
-    const frameIndex = ship.throttle <= 0.02 || state.dockedAt !== null ? -1 : flare ? 2 : Math.min(2, Math.floor(ship.throttle * 2.2 + (state.tick % 4 < 2 ? 0.45 : 0)));
-    for (const e of this.exhausts) {
-      if (frameIndex < 0) {
-        e.sprite.setVisible(false);
-        continue;
-      }
-      const off = rotateAnchor(e.ax, e.ay, heading);
-      e.sprite.setVisible(true).setFrame(this.exhaustFrames[frameIndex]!).setPosition(sx + Math.round(off.x), sy + Math.round(off.y)).setRotation(heading);
+    // Engines (M6-SHIP-FX-01): plumes by the hull's engine profile, a short flare in the plume when thrust starts
+    // from rest or the stick goes to full (the engines' own rule; the camera is not involved), brake ports while
+    // braking, the damage look by hull share.
+    this.fx.clear();
+    if (!paused) this.fxClock += delta;
+    if (this.playerFx) {
+      const docked = state.dockedAt !== null;
+      const speed = Math.hypot(ship.vx, ship.vy);
+      this.playerFx.update({
+        x: sx,
+        y: sy,
+        heading,
+        vx: ship.vx,
+        vy: ship.vy,
+        throttle: docked ? 0 : ship.throttle,
+        share,
+        braking: !docked && !paused && this.lastInput.brake && speed > SHIP_FX.brakeMinSpeed,
+        surge: false,
+        hullShare: state.combat.hull / (this.topSpeed.hullMax * 1000),
+        dead: state.combat.hull <= 0,
+        visible: !docked,
+        dtMs: paused ? 0 : delta,
+        nowMs: this.fxClock,
+        reducedMotion: this.deps.reducedMotion(),
+        alpha: phased ? 0.45 : 1,
+      });
+      const look = this.playerFx.texture;
+      if (this.ship.texture.key !== look.key || (look.frame !== undefined && this.ship.frame.name !== look.frame)) this.ship.setTexture(look.key, look.frame);
     }
 
     // The view's centre: the ship plus the lead and the push, whole pixels (the canvas may just have been resized).
@@ -1485,6 +1570,8 @@ export class FlightScene extends Phaser.Scene {
     this.syncLooseRocks();
     this.syncDrones();
     this.syncHostiles();
+    // Engine and damage particles (brake puffs, smoke, gas, sparks), shared budget; frozen while paused.
+    this.fx.drawParticles(this.deps.isPaused() ? 0 : delta);
     this.syncAllies();
     this.syncEscorts();
     this.drawOverlay(sx, sy, heading, delta);
@@ -1499,7 +1586,10 @@ export class FlightScene extends Phaser.Scene {
   private speedShare(): number {
     const { game } = this.deps;
     const state = game.state;
-    if (this.topSpeed.revision !== state.revision) this.topSpeed = { revision: state.revision, value: shipStats(game.content, state).maxSpeed };
+    if (this.topSpeed.revision !== state.revision) {
+      const stats = shipStats(game.content, state);
+      this.topSpeed = { revision: state.revision, value: stats.maxSpeed, hullMax: Math.max(1, stats.hullMax) };
+    }
     const top = this.topSpeed.value;
     return top > 0 ? Math.min(1, Math.hypot(state.ship.vx, state.ship.vy) / top) : 0;
   }

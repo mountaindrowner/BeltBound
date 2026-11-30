@@ -1,0 +1,43 @@
+{
+  "note": "Engine looks per hull (M6-SHIP-FX-01). The rule: manufacturer -> style (plume shape, five palette tones fringe..hottest, flicker, boost and brake language); size class -> plume length; the hull's exhaust anchors are its nozzles; a seed from the hull id varies length (x0.88-1.12) and flicker period (x0.85-1.15). A hull recipe's `engine` block overrides any field. Render-only; candidate art until the owner approves it.",
+  "approval": "candidate",
+  "styles": {
+    "union-chemical": { "note": "Union Works: honest chemical rockets, orange with a white-hot throat, a busy flutter.", "shape": "cone", "ramp": [["exhaust", 0], ["exhaust", 0], ["exhaust", 1], ["exhaust", 2], ["exhaust", 3]], "width": 4, "length": 1.0, "flicker": "flutter", "flickerMs": 70, "idleGlow": 1, "boost": "ring", "brake": "vents", "gas": ["coolant-teal", 4] },
+    "ragline-sooty": { "note": "Ragline: patched burners that sputter and leave soot.", "shape": "sooty", "ramp": [["ragline-rust", 1], ["ragline-rust", 3], ["exhaust", 0], ["exhaust", 1], ["exhaust", 2]], "width": 4, "length": 0.95, "flicker": "sputter", "flickerMs": 60, "idleGlow": 1, "boost": "sparkle", "brake": "retro", "gas": ["steel", 3] },
+    "vela-ion": { "note": "Vela Dynamics: ion drives, a long straight blue-white needle.", "shape": "needle", "ramp": [["tessel-trace", 0], ["meridian-seam", 0], ["meridian-seam", 1], ["meridian-seam", 2], ["vela-alloy", 4]], "width": 2, "length": 1.3, "flicker": "steady", "flickerMs": 120, "idleGlow": 2, "boost": "ring", "brake": "retro", "gas": ["ice-rock", 3] },
+    "helix-diamond": { "note": "Helix Forge: military burners, tight amber-white with shock diamonds.", "shape": "diamonds", "ramp": [["hazard-red", 2], ["hazard-red", 3], ["exhaust", 2], ["industrial-ochre", 4], ["exhaust", 3]], "width": 4, "length": 1.1, "flicker": "steady", "flickerMs": 90, "idleGlow": 1, "boost": "diamond", "brake": "vents", "gas": ["hazard-red", 4] },
+    "klykk-pulse": { "note": "Klykk Foundries: brass pulse engines, beads of light ticking out like clockwork.", "shape": "beads", "ramp": [["klykk-brass", 1], ["klykk-brass", 2], ["klykk-brass", 3], ["klykk-brass", 4], ["exhaust", 3]], "width": 4, "length": 1.0, "flicker": "pulse", "flickerMs": 160, "idleGlow": 1, "boost": "sparkle", "brake": "vents", "gas": ["klykk-brass", 4] },
+    "glubbi-bubble": { "note": "Glubbi Fluidworks: coolant steam jets that break into bubbles.", "shape": "bubbles", "ramp": [["coolant-teal", 1], ["coolant-teal", 2], ["coolant-teal", 3], ["coolant-teal", 4], ["vela-alloy", 4]], "width": 4, "length": 0.9, "flicker": "pulse", "flickerMs": 220, "idleGlow": 1, "boost": "bubbles", "brake": "gills", "gas": ["coolant-teal", 4] },
+    "quor-prism": { "note": "Quor Resonance: violet prism light, faceted, shimmering.", "shape": "prism", "ramp": [["quor-violet", 0], ["quor-violet", 1], ["quor-violet", 2], ["quor-violet", 3], ["quor-violet", 4]], "width": 4, "length": 1.0, "flicker": "shimmer", "flickerMs": 100, "idleGlow": 2, "boost": "ring", "brake": "field", "gas": ["quor-violet", 4] },
+    "tessel-grid": { "note": "Tessel Assembly: square cyan drive blocks, precise and clean.", "shape": "blocks", "ramp": [["tessel-trace", 0], ["tessel-trace", 0], ["tessel-trace", 1], ["tessel-trace", 2], ["tessel-trace", 3]], "width": 4, "length": 1.0, "flicker": "steady", "flickerMs": 100, "idleGlow": 2, "boost": "square", "brake": "vents", "gas": ["tessel-trace", 3] },
+    "verdant-spore": { "note": "Verdant (Thrum): gold-green spore vents shedding motes.", "shape": "motes", "ramp": [["organic-green", 2], ["organic-green", 3], ["thrum-glow", 1], ["thrum-glow", 2], ["thrum-glow", 3]], "width": 4, "length": 0.9, "flicker": "pulse", "flickerMs": 200, "idleGlow": 1, "boost": "sparkle", "brake": "gills", "gas": ["organic-green", 4] },
+    "meridian-seam": { "note": "Meridian Legacy: one perfect straight seam of light, violet fringe, blue-white core.", "shape": "seam", "ramp": [["quor-violet", 2], ["meridian-seam", 0], ["meridian-seam", 1], ["meridian-seam", 2], ["meridian-pale", 4]], "width": 2, "length": 1.4, "flicker": "shimmer", "flickerMs": 140, "idleGlow": 2, "boost": "ring", "brake": "field", "gas": ["meridian-seam", 2] },
+    "pelagi-siphon": { "note": "Pelagi Tide Works: a bio-green siphon jet that pulses in rings like a squid's.", "shape": "rings", "ramp": [["eidu-ribbon", 0], ["eidu-ribbon", 1], ["eidu-ribbon", 2], ["eidu-ribbon", 3], ["eidu-ribbon", 4]], "width": 4, "length": 1.0, "flicker": "pulse", "flickerMs": 180, "idleGlow": 1, "boost": "bubbles", "brake": "gills", "gas": ["pelagi-coral", 4] },
+    "eidu-ribbon": { "note": "Eidu pair-craft: a swaying green-white ribbon drive.", "shape": "ribbon", "ramp": [["eidu-ribbon", 1], ["eidu-ribbon", 2], ["eidu-ribbon", 3], ["eidu-ribbon", 4], ["vela-alloy", 4]], "width": 2, "length": 1.15, "flicker": "shimmer", "flickerMs": 130, "idleGlow": 1, "boost": "sparkle", "brake": "flaps", "gas": ["eidu-ribbon", 4] },
+    "ool-drift": { "note": "Ool drift-craft: lilac mist puffs, slow as breathing.", "shape": "bubbles", "ramp": [["ool-mist", 0], ["ool-mist", 1], ["ool-mist", 2], ["ool-mist", 3], ["ool-mist", 4]], "width": 4, "length": 0.8, "flicker": "pulse", "flickerMs": 280, "idleGlow": 1, "boost": "bubbles", "brake": "gills", "gas": ["ool-mist", 4] },
+    "morrow-baffled": { "note": "Morrow quiet hulls: baffled, dim, dithered exhaust that barely shows.", "shape": "wisp", "ramp": [["morrow-dusk", 3], ["quor-violet", 0], ["quor-violet", 1], ["quor-violet", 2], ["quor-violet", 3]], "width": 2, "length": 0.65, "flicker": "steady", "flickerMs": 160, "idleGlow": 0, "boost": "flash", "brake": "vents", "gas": ["morrow-dusk", 4] },
+    "nimbri-feather": { "note": "Nimbri wing yards: a warm gold plume that forks like a tail feather.", "shape": "fork", "ramp": [["nimbri-plume", 1], ["nimbri-plume", 2], ["nimbri-plume", 3], ["nimbri-plume", 4], ["klykk-brass", 4]], "width": 4, "length": 1.0, "flicker": "flutter", "flickerMs": 90, "idleGlow": 1, "boost": "sparkle", "brake": "flaps", "gas": ["nimbri-plume", 4] },
+    "varkuun-furnace": { "note": "Varkuun yards: wide red furnace mouths, heavy and short.", "shape": "furnace", "ramp": [["hazard-red", 0], ["hazard-red", 1], ["hazard-red", 2], ["hazard-red", 3], ["exhaust", 2]], "width": 6, "length": 0.8, "flicker": "flutter", "flickerMs": 80, "idleGlow": 2, "boost": "ring", "brake": "retro", "gas": ["hazard-red", 4] }
+  },
+  "manufacturers": {
+    "union-works": "union-chemical",
+    "ragline": "ragline-sooty",
+    "vela-dynamics": "vela-ion",
+    "helix-forge": "helix-diamond",
+    "klykk-foundries": "klykk-pulse",
+    "glubbi-fluidworks": "glubbi-bubble",
+    "quor-resonance": "quor-prism",
+    "tessel-assembly": "tessel-grid",
+    "verdant-engineering": "verdant-spore",
+    "meridian-legacy": "meridian-seam",
+    "pelagi-tide-works": "pelagi-siphon",
+    "eidu-pair-craft": "eidu-ribbon",
+    "ool-drift-craft": "ool-drift",
+    "morrow-quiet-hulls": "morrow-baffled",
+    "nimbri-wing-yards": "nimbri-feather",
+    "varkuun-yards": "varkuun-furnace"
+  },
+  "fallback": "union-chemical",
+  "classLength": { "S": 12, "M": 17, "H": 23, "C": 32 },
+  "classWidth": { "S": 0, "M": 0, "H": 2, "C": 2 }
+}

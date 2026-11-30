@@ -12,6 +12,7 @@ import { skyWindow, type SkyBodySpec } from '../../../src/render/sky-body.ts';
 import { composeLoadout, loadoutFileSchema, validateLoadout, type CompiledSprite } from './composite.ts';
 import { Palette } from './palette.ts';
 import { Raster } from './raster.ts';
+import { deriveDamage, enginesFileSchema, gasColour, resolveEngine } from './engine-profile.ts';
 import { rasterizeRecipe, spriteRecipeSchema, validateRecipe, type SpriteRecipe } from './sprite-recipe.ts';
 
 export const REPO_ROOT = resolve(import.meta.dirname, '../../..');
@@ -249,6 +250,9 @@ export function buildArt(): ArtBuild {
     if (loadoutIdSet.has(l.id)) errors.push(`duplicate loadout id ${l.id}`);
     loadoutIdSet.add(l.id);
   }
+  const engines = enginesFileSchema.parse(readJson(join(ART_ROOT, 'recipes/engines.json')));
+  for (const [maker, style] of Object.entries(engines.manufacturers)) if (!engines.styles[style]) errors.push(`engines.json: ${maker} names unknown style ${style}`);
+  if (!engines.styles[engines.fallback]) errors.push(`engines.json: unknown fallback style ${engines.fallback}`);
   const asteroidFile = asteroidFileSchema.parse(readJson(join(ART_ROOT, 'recipes/asteroids.json')));
   const backgrounds = listJson(join(ART_ROOT, 'recipes/backgrounds')).map((f) => backgroundSchema.parse(readJson(f)));
   for (const l of loadouts) errors.push(...validateLoadout(l, recipes));
@@ -298,11 +302,16 @@ export function buildArt(): ArtBuild {
     const hullRecipe = recipes.get(loadouts.find((l) => l.id === id)?.hull ?? id);
     const hullMeta = hullRecipe?.kind === 'hull' ? hullRecipe : undefined;
     if (hullMeta?.exhaustFx) for (const n of [0, 1, 2]) if (!recipes.has(`${hullMeta.exhaustFx}-${n}`)) errors.push(`${hullMeta.id}: missing plume frame ${hullMeta.exhaustFx}-${n}`);
+    // Engine and damage looks (M6-SHIP-FX-01): from the rule table, the hull's own recipe and these pixels.
+    const engine = hullMeta ? resolveEngine(hullMeta, s.anchors, s.raster, s.pivot, engines, palette, errors) : null;
+    const damage = hullMeta && engine ? deriveDamage(id, s.raster, s.pivot, palette, gasColour(engines, engine.style, palette)) : null;
     registrySprites[id] = {
       size: [s.raster.width, s.raster.height],
       pivot: s.pivot,
       anchors: s.anchors,
       ...(s.collisionRadius !== undefined ? { collisionRadius: s.collisionRadius } : {}),
+      ...(engine ? { engine } : {}),
+      ...(damage ? { damage } : {}),
       ...(hullMeta ? { hull: hullMeta.id, exhaustFx: hullMeta.exhaustFx ?? 'fx.exhaust.small', ...(hullMeta.manufacturer ? { manufacturer: hullMeta.manufacturer } : {}), ...(hullMeta.species ? { species: hullMeta.species } : {}), description: hullMeta.description } : {}),
       ...(pixellabSprites.has(id) ? { source: 'pixellab' as const } : {}),
       approval: s.approval,

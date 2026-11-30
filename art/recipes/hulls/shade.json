@@ -13,6 +13,7 @@
   "mirror": false,
   "outline": { "ramp": "space-navy", "tone": 0 },
   "collisionRadius": 18,
+  "engine": {"note": "Runner: hot twin bells, a small nacelle jet, a faster flutter.", "nozzleScale": {"exhaust-nacelle": 0.6}, "flicker": "flutter", "flickerMs": 50},
   "legend": {
     "R": { "ramp": "ragline-rust", "tone": 2, "shade": "auto" },
     "M": { "ramp": "ragline-rust", "tone": 1, "shade": "auto" },

@@ -15,6 +15,7 @@
     "tone": 0
   },
   "collisionRadius": 42,
+  "engine": {"note": "Heavy freighter: a row of burners that never go fully dark.", "idleGlow": 2},
   "legend": {
     "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
     "s": { "ramp": "steel", "tone": 1, "shade": "flat" },
