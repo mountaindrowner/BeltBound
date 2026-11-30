@@ -80,5 +80,5 @@ Waves: **1** = started now; **2** = next, after wave 1 merges (the same code are
 
 ## Decisions asked of the owner
 
-1. A PixelLab budget for the neon cyber-folk music restyle (M6-MUSIC-01).
-2. Doubling sector size (M6-WORLD-SCALE). It changes travel time everywhere and moves every mission place; it would take a content pass and new tuning.
+1. **Music (decided):** a pilot first, Anchor of Home and the title theme, up to 100 PixelLab generations; each region to get its own unique, indie, quirky vibe.
+2. **Sector size (decided):** double every sector now, after wave 1 merges.

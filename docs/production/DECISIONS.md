@@ -499,3 +499,12 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Chapter 7 | Waits | owner |
 | Translator voices | Owner: start now, chapter 1 first, and show it. Voiced translator lines with digital warble, introduced in play as a balky translator the player has to bang into working, so the odd synthetic voice is part of the joke. Network for Hugging Face (Kokoro) was declined; the route is an offline engine from the standard package sources (eSpeak NG, GPL tool used at authoring time only; clips are tracked assets with provenance; nothing GPL ships) | owner listening |
 | Voice engine (after research, owner-approved) | **Kokoro-82M** (hexgrad, Apache-2.0 code and weights, confirmed on the Hugging Face API 2026-11-30): the most-cited free commercial local TTS in 2026 roundups and user comments; small, CPU-fast, 54 preset voices. Rejected: XTTS-v2, F5-TTS, Fish Speech, Llasa (non-commercial); Piper (GPL engine, many English voices research-only); Chatterbox (MIT but GPU-oriented, watermarked, reportedly unmaintained). Qwen3-TTS VoiceDesign (Apache-2.0, 1.7B) noted for later distinct alien voices. eSpeak NG only for "broken translator" bursts. Download only from the official hexgrad repo (or its official ONNX export); record the CC BY training-data attribution in credits. Owner approved allowing huggingface.co and its download hosts on the personal environment | owner listening |
+
+## 2026-11-30 — owner PC playtest decisions (M6)
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Feedback plan | Every idea from the owner's PC session sorted in `docs/design/owner-feedback-2026-11-30.md` with tickets and waves | — |
+| Music direction | Move from "classical, symphonic, orchestra" to **neon / neo cyber folk**, with each region its own unique vibe and styling, "indie trendy quirky" | after the pilot |
+| PixelLab batch M5-AUDIO-02 (music pilot) | Owner approved a pilot first: **Anchor of Home** (calm, tension, combat) and the **title theme** in the new direction, **hard cap 100 subscription generations**; same discipline as earlier batches (manifest before calls, raw with sidecars, provenance, candidate, no vocals) | owner listening |
+| Sector size | **Double every sector now** (owner): scale all 18 sectors and move every place, then retune travel and missions; after wave 1 merges (M6-WORLD-01 touches the same content) | — |
