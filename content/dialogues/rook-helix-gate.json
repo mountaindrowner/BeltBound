@@ -15,7 +15,7 @@
     "meet": {
       "speaker": "Director Sable Rook",
       "expression": "pleased",
-      "text": "Captain. Sable Rook, Director of Acquisitions for the Consortium in Kepler. I have read your file; it is short, which I like, and profitable, which I like more. You opened a lane we had budgeted forty years to open. Helix does not hold grudges. Helix holds invoices, and yours is paid.",
+      "text": "Captain. Sable Rook, Director of Acquisitions for the Consortium in Kepler.\nI have read your file; it is short, which I like, and profitable, which I like more.\n\nYou opened a lane we had budgeted forty years to open.\nHelix does not hold grudges. Helix holds invoices, and yours is paid.",
       "choices": [
         { "id": "crown", "text": "You'll want to talk about Ore Crown.", "next": "costed", "effects": [{ "type": "flag", "key": "rook.met" }] },
         { "id": "helix", "text": "What does the Consortium actually do here?", "next": "helix", "effects": [{ "type": "flag", "key": "rook.met" }] },
@@ -24,7 +24,7 @@
     },
     "costed": {
       "speaker": "Director Sable Rook",
-      "text": "The costed version, then. Helix filed on the Crown one day before the Union. Under our charter that settles it; under theirs nothing does. Eleven years of lawyers has cost us more than the first decade of nickel would have earned. An asset that produces nothing is not a dispute, captain. It is a write-off with a beacon on it.",
+      "text": "The costed version, then. Helix filed on the Crown one day before the Union. Under our charter that settles it; under theirs nothing does.\n\nEleven years of lawyers has cost us more than the first decade of nickel would have earned.\nAn asset that produces nothing is not a dispute, captain. It is a write-off with a beacon on it.",
       "choices": [
         { "id": "price", "text": "So what is Helix offering?", "next": "price", "effects": [{ "type": "flag", "key": "crown.helix-heard" }] },
         { "id": "union", "text": "The Union says work makes a claim.", "next": "union-view", "effects": [{ "type": "flag", "key": "crown.helix-heard" }] }
@@ -32,13 +32,13 @@
     },
     "union-view": {
       "speaker": "Director Sable Rook",
-      "text": "And they are right, which is precisely why nobody has been allowed to work it. That is the Union's genius: a principle so good it stops everything. I do not dislike Oriel Banda. I would hire her tomorrow. She would refuse, on principle.",
+      "text": "And they are right, which is precisely why nobody has been allowed to work it. That is the Union's genius: a principle so good it stops everything.\n\nI do not dislike Oriel Banda. I would hire her tomorrow.\nShe would refuse, on principle.",
       "choices": [{ "id": "price", "text": "Then what's your offer?", "next": "price", "effects": [] }]
     },
     "price": {
       "speaker": "Director Sable Rook",
       "expression": "cold",
-      "text": "Simple. Helix's filing, assigned to you, for four thousand five hundred credits: book value, which my auditors will call generous. With our day in your hands, the Union's charter has nothing left to argue with, and you become a Consortium customer, which comes with a trade permit. Or, if Helix trusts you, I assign it for nothing. Trust is a currency too. I keep the exchange rate.",
+      "text": "Simple. Helix's filing, assigned to you, for four thousand five hundred credits: book value, which my auditors will call generous.\n\nWith our day in your hands, the Union's charter has nothing left to argue with, and you become a Consortium customer, which comes with a trade permit.\n\nOr, if Helix trusts you, I assign it for nothing.\nTrust is a currency too. I keep the exchange rate.",
       "choices": [
         { "id": "permit", "text": "Tell me about the permit.", "next": "permit", "effects": [] },
         { "id": "bye", "text": "I'll think about it.", "next": null, "effects": [] }
@@ -46,7 +46,7 @@
     },
     "helix": {
       "speaker": "Director Sable Rook",
-      "text": "Standards. Every alloy plate from this station is the same plate, to the micron, which is why a Helix hull does not come apart when someone shoots at it. The Union thinks a standard is a fence. It is a promise with a part number. Our restricted list is short: permit holders and trusted customers. Be either.",
+      "text": "Standards. Every [[ALLOY PLATE]] from this station is the same plate, to the micron, which is why a Helix hull does not come apart when someone shoots at it.\n\nThe Union thinks a standard is a fence. It is a promise with a part number.\nOur restricted list is short: permit holders and trusted customers. Be either.",
       "choices": [
         { "id": "permit", "text": "How does a captain get a permit?", "next": "permit", "effects": [] },
         { "id": "bye", "text": "A promise with a part number. Noted.", "next": null, "effects": [] }
@@ -54,7 +54,7 @@
     },
     "permit": {
       "speaker": "Director Sable Rook",
-      "text": "Two ways. Be useful long enough that the paperwork becomes a formality, which is called being Trusted and takes time. Or buy the paperwork, which takes money and is faster. A permit holder pays one per cent brokerage at the Gate and buys from our restricted list: alloy, the ion cannon, our heavier hulls. I find people choose the faster way.",
+      "text": "Two ways.\nBe useful long enough that the paperwork becomes a formality, which is called being Trusted and takes time.\nOr buy the paperwork, which takes money and is faster.\n\nA permit holder pays one per cent brokerage at the Gate and buys from our restricted list: alloy, the [[ION CANNON]], our heavier hulls.\nI find people choose the faster way.",
       "choices": [{ "id": "bye", "text": "Noted.", "next": null, "effects": [] }]
     },
     "passing": {
@@ -66,7 +66,7 @@
     "offer": {
       "speaker": "Director Sable Rook",
       "expression": "cold",
-      "text": "Captain. You have heard both versions; now the price. Helix's filing on the Crown for four thousand five hundred credits, permit included. Or, for a customer the Consortium trusts, for nothing. Or neither, and I will read about how it ended in Oriel Banda's very long report.",
+      "text": "Captain. You have heard both versions; now the price.\nHelix's filing on the Crown for four thousand five hundred credits, permit included.\nOr, for a customer the Consortium trusts, for nothing.\nOr neither, and I will read about how it ended in Oriel Banda's very long report.",
       "choices": [
         { "id": "buy", "text": "Buy Helix's filing. (4,500 Cr)", "next": "buy", "effects": [], "requires": [{ "type": "credits", "amount": 4500 }, { "type": "standing", "faction": "faction.helix-consortium", "min": -59, "text": "The Consortium sells nothing to a pilot its patrols are told to stop" }] },
         { "id": "trust", "text": "Helix trusts me. Assign it.", "next": "trust", "effects": [], "requires": [{ "type": "standing", "faction": "faction.helix-consortium", "min": 25, "text": "Needs Trusted standing (25+) with the Helix Consortium" }] },
@@ -76,12 +76,12 @@
     },
     "buy": {
       "speaker": "Director Sable Rook",
-      "text": "Four thousand five hundred. Our day on the Crown, assigned to you, with the Consortium's compliments and a trade permit on your transponder. Register it at Crown Watch. Banda will hate it and do it anyway, because she is the most honest clerk in Kepler. I respect that more than she would believe.",
+      "text": "Four thousand five hundred. Our day on the Crown, assigned to you, with the Consortium's compliments and a trade permit on your transponder.\n\nRegister it at Crown Watch. Banda will hate it and do it anyway, because she is the most honest clerk in Kepler.\nI respect that more than she would believe.",
       "choices": [{ "id": "pay", "text": "Pay it. (4,500 Cr)", "next": null, "effects": [{ "type": "pay", "amount": 4500 }, { "type": "flag", "key": "deed.by-purchase" }], "requires": [{ "type": "credits", "amount": 4500 }, { "type": "standing", "faction": "faction.helix-consortium", "min": -59, "text": "The Consortium sells nothing to a pilot its patrols are told to stop" }] }]
     },
     "trust": {
       "speaker": "Director Sable Rook",
-      "text": "Trusted. Our ledger says so, and our ledger is never sentimental. Then the filing is yours for the cost of my signature, which today is nothing. Register it at Crown Watch. Do dig it properly; I will be reading the production figures.",
+      "text": "Trusted. Our ledger says so, and our ledger is never sentimental.\nThen the filing is yours for the cost of my signature, which today is nothing.\n\nRegister it at Crown Watch. Do dig it properly; I will be reading the production figures.",
       "choices": [{ "id": "sign", "text": "Sign it over.", "next": null, "effects": [{ "type": "flag", "key": "deed.by-standing" }], "requires": [{ "type": "standing", "faction": "faction.helix-consortium", "min": 25, "text": "Needs Trusted standing (25+) with the Helix Consortium" }] }]
     },
     "deed-done": {
@@ -92,7 +92,7 @@
     },
     "owner": {
       "speaker": "Director Sable Rook",
-      "text": "Captain, deed holder. Your Union friends will want alloy at Crown Watch. Helix sells alloy, and a fleet ship on a trade route can buy it here and sell it there, if its owner holds a permit. I sell permits. You see how neatly the world fits together.",
+      "text": "Captain, deed holder. Your Union friends will want [[ALLOY PLATES]] at Crown Watch.\nHelix sells alloy, and a fleet ship on a trade route can buy it here and sell it there, if its owner holds a permit.\n\nI sell permits. You see how neatly the world fits together.",
       "choices": [
         { "id": "permit", "text": "Sell me a trade permit. (2,500 Cr)", "next": "permit-sale", "effects": [], "requires": [{ "type": "credits", "amount": 2500 }, { "type": "standing", "faction": "faction.helix-consortium", "min": -59, "text": "The Consortium sells nothing to a pilot its patrols are told to stop" }] },
         { "id": "why", "text": "Why help a Union supply line?", "next": "why", "effects": [] },
@@ -101,18 +101,18 @@
     },
     "permit-sale": {
       "speaker": "Director Sable Rook",
-      "text": "Two thousand five hundred. One per cent brokerage here, two at Customs, our restricted list open to you, and a little more of your business in Helix's ledgers. That last part is what I am really selling.",
+      "text": "Two thousand five hundred.\nOne per cent brokerage here, two at Customs, our restricted list open to you, and a little more of your business in Helix's ledgers.\nThat last part is what I am really selling.",
       "choices": [{ "id": "pay", "text": "Pay it. (2,500 Cr)", "next": null, "effects": [{ "type": "pay", "amount": 2500 }, { "type": "flag", "key": "helix.permit" }], "requires": [{ "type": "credits", "amount": 2500 }, { "type": "standing", "faction": "faction.helix-consortium", "min": -59, "text": "The Consortium sells nothing to a pilot its patrols are told to stop" }] }]
     },
     "why": {
       "speaker": "Director Sable Rook",
-      "text": "Because the Union buying Helix alloy to supply a Union outpost is the most profitable sentence I have heard this year. Helix does not need to own the Crown, captain. We need the Crown to produce. Who signs the forms is a detail.",
+      "text": "Because the Union buying Helix alloy to supply a Union outpost is the most profitable sentence I have heard this year.\n\nHelix does not need to own the Crown, captain. We need the Crown to produce.\nWho signs the forms is a detail.",
       "choices": [{ "id": "bye", "text": "A detail.", "next": null, "effects": [] }]
     },
     "permit-holder": {
       "speaker": "Director Sable Rook",
       "expression": "pleased",
-      "text": "Captain. A permit holder in my office: my favourite kind of visitor. The restricted list is open to you at the market and the broker. If your Union friends want alloy at Crown Watch, a fleet ship on a trade route can buy it here; you would be supplying the Union with Helix plate, which pleases me more than I can say in public.",
+      "text": "Captain. A permit holder in my office: my favourite kind of visitor.\nThe restricted list is open to you at the market and the broker.\n\nIf your Union friends want alloy at Crown Watch, a fleet ship on a trade route can buy it here.\nYou would be supplying the Union with Helix plate, which pleases me more than I can say in public.",
       "choices": [
         { "id": "why", "text": "Why would that please you?", "next": "why", "effects": [] },
         { "id": "view", "text": "The view.", "next": "view", "effects": [] },
@@ -122,7 +122,7 @@
     "crownbreaker": {
       "speaker": "Director Sable Rook",
       "expression": "cold",
-      "text": "Captain. The vessel on the Crown commons was, until last spring, HX-L 0091: a Leviathan decommissioned by this office and sold at auction for its scrap value. The buyer's papers were in order. They were also, I now believe, forged, which is a sentence my auditors and I will be discussing at length. Helix would like that ship gone. So, I suspect, would you.",
+      "text": "Captain. The vessel on the Crown commons was, until last spring, HX-L 0091: a Leviathan decommissioned by this office and sold at auction for its scrap value.\n\nThe buyer's papers were in order. They were also, I now believe, forged, which is a sentence my auditors and I will be discussing at length.\n\nHelix would like that ship gone. So, I suspect, would you.",
       "choices": [
         { "id": "bounty", "text": "Kade says Helix put a bounty on the Wake for the lost convoy.", "next": "bounty", "effects": [] },
         { "id": "ship", "text": "How do I beat a Leviathan?", "next": "ship", "effects": [] },
@@ -131,17 +131,17 @@
     },
     "bounty": {
       "speaker": "Director Sable Rook",
-      "text": "Customs posted it three years ago on the evidence available: a convoy cleared the Crossing and never arrived, and the Wake was in the sector. If there is better evidence, Inspector Varga will want it on file, and I will read it. I dislike paying bounties on the wrong people. It is inefficient.",
+      "text": "Customs posted it three years ago on the evidence available: a convoy cleared the Crossing and never arrived, and the Wake was in the sector.\n\nIf there is better evidence, Inspector Varga will want it on file, and I will read it.\nI dislike paying bounties on the wrong people. It is inefficient.",
       "choices": [{ "id": "bye", "text": "I'll get you better evidence.", "next": null, "effects": [] }]
     },
     "ship": {
       "speaker": "Director Sable Rook",
-      "text": "Slowly. It was built to survive fleets, not one captain. Its generator throws a shield wall when it is hurt, and ion fire overloads a generator fastest. And it rams, which is not in the design specification. I would know; I signed it.",
+      "text": "Slowly. It was built to survive fleets, not one captain.\nIts generator throws a shield wall when it is hurt, and ion fire overloads a generator fastest.\n\nAnd it rams, which is not in the design specification. I would know; I signed it.",
       "choices": [{ "id": "bye", "text": "Ion fire. Understood.", "next": null, "effects": [] }]
     },
     "after": {
       "speaker": "Director Sable Rook",
-      "text": "Captain. The Crown is producing, the commons is clear and my auditors have stopped calling the Leviathan 'the incident'. You have saved Helix a great deal of money, most of it without meaning to. I have filed a note to that effect. It is a very short note. From me, that is affection.",
+      "text": "Captain. The Crown is producing, the commons is clear and my auditors have stopped calling the Leviathan 'the incident'.\n\nYou have saved Helix a great deal of money, most of it without meaning to. I have filed a note to that effect.\nIt is a very short note. From me, that is affection.",
       "choices": [
         { "id": "view", "text": "The view.", "next": "view", "effects": [] },
         { "id": "bye", "text": "Thank you, Director.", "next": null, "effects": [] }
@@ -160,7 +160,7 @@
     "view": {
       "speaker": "Director Sable Rook",
       "expression": "wry",
-      "text": "The ring giant is called Ledger. The founders named it, and then they named everything after it, which is why our accountants are insufferable. It is beige. I have tried to find it beautiful for nine years. Some days I manage.",
+      "text": "The ring giant is called Ledger. The founders named it, and then they named everything after it, which is why our accountants are insufferable.\n\nIt is beige. I have tried to find it beautiful for nine years.\nSome days I manage.",
       "choices": [{ "id": "bye", "text": "It's growing on me.", "next": null, "effects": [] }]
     }
   }

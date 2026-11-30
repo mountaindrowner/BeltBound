@@ -4,24 +4,24 @@
   "nodes": {
     "open": {
       "speaker": "Oriel Banda",
-      "text": "This is Crown Watch, Union claims office, on the open channel to the Crown commons and Helix Gate. Hearing on the Crown supply convoy, lost three years ago. Evidence: two manifests, under seal, carried through the corridor this hour. They say the convoy took the Breakwater on a corridor directive and broke on the rock. No raiders. Captain Kade, you have the channel.",
+      "text": "This is Crown Watch, Union claims office, on the open channel to the Crown commons and Helix Gate.\nHearing on the Crown supply convoy, lost three years ago.\n\nEvidence: two manifests, under seal, carried through the corridor this hour.\nThey say the convoy took the Breakwater on a corridor directive and broke on the rock. No raiders.\n\nCaptain Kade, you have the channel.",
       "choices": [{ "id": "listen", "text": "(Listen.)", "next": "kade", "effects": [] }]
     },
     "kade": {
       "speaker": "Captain Kade",
       "expression": "stern",
-      "text": "So. Rock. Three years of bounty hunters for a rock and a form. I knew we did not do it; I did not know a customs stamp did. Director Rook, you are on this channel. I am listening for the word 'sorry', or failing that, for the word 'withdrawn'.",
+      "text": "So. Rock. Three years of bounty hunters for a rock and a form.\nI knew we did not do it; I did not know a customs stamp did.\n\nDirector Rook, you are on this channel. I am listening for the word 'sorry', or failing that, for the word 'withdrawn'.",
       "choices": [{ "id": "listen", "text": "(Listen.)", "next": "rook", "effects": [] }]
     },
     "rook": {
       "speaker": "Director Sable Rook",
-      "text": "Withdrawn. The Consortium posted its bounty on the evidence it had, and it has better evidence now. Customs will amend the file; Inspector Varga has already asked to sign the amendment. Helix does not apologise, Captain Kade. It reconciles its accounts. Yours is reconciled.",
+      "text": "Withdrawn. The Consortium posted its bounty on the evidence it had, and it has better evidence now. Customs will amend the file; Inspector Varga has already asked to sign the amendment.\n\nHelix does not apologise, Captain Kade. It reconciles its accounts.\nYours is reconciled.",
       "choices": [{ "id": "toll", "text": "Then the toll, Kade?", "next": "deal", "effects": [] }]
     },
     "deal": {
       "speaker": "Captain Kade",
       "expression": "pleased",
-      "text": "I keep my word, and I said proof for the toll. The bounty is gone, so the toll is gone. The Crownbreaker leaves the commons today. Contractor: you ran my pickets with a customs seal in your hold and never fired a shot. I will remember it. I remember everything I do not take.",
+      "text": "I keep my word, and I said proof for the toll. The bounty is gone, so the toll is gone. The Crownbreaker leaves the commons today.\n\nContractor: you ran my pickets with a customs seal in your hold, and they never caught you. I will remember it.\nI remember everything I do not take.",
       "choices": [{ "id": "ceasefire", "text": "Ceasefire, then.", "next": "close", "effects": [{ "type": "flag", "key": "kade.ceasefire" }] }]
     },
     "close": {

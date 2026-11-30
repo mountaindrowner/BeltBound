@@ -5,7 +5,7 @@
     "call": {
       "speaker": "Captain Kade",
       "expression": "rueful",
-      "text": "Contractor. Kade, from a lifeboat. Again. Two flagships in one year: you are becoming my most expensive habit. I keep my word, so here it is: no toll on the Crown, not from me and not from my crews. I will not tell you what I build next. I will tell you it will be smarter.",
+      "text": "Contractor. Kade, from a lifeboat. The lifeboat, at least, is paid for.\n\nYou are becoming my most expensive habit.\nI keep my word, so here it is: no toll on the Crown, not from me and not from my crews.\n\nI will not tell you what I build next. I will tell you it will be smarter.",
       "choices": [
         { "id": "hurt", "text": "Anyone hurt?", "next": "hurt", "effects": [] },
         { "id": "done", "text": "Stay away from the Crown.", "next": "done", "effects": [] }
@@ -14,7 +14,7 @@
     "hurt": {
       "speaker": "Captain Kade",
       "expression": "rueful",
-      "text": "Pride, again, and a ram that will never be straight. My crew got off. The Wake does not die in lifeboats. We just get very good at them.",
+      "text": "Pride, and a ram that will never be straight. My crew got off.\nThe Wake does not die in lifeboats. We just get very good at them.",
       "choices": [{ "id": "ok", "text": "Fly safe, Kade.", "next": null, "effects": [] }]
     },
     "done": {
