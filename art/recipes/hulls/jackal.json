@@ -16,6 +16,7 @@
     "tone": 0
   },
   "collisionRadius": 20,
+  "engine": {"note": "Mismatched salvage engines: the starboard burner is a smaller scavenged unit.", "nozzleScale": {"exhaust-starboard": 0.7}},
   "legend": {
     "R": { "ramp": "ragline-rust", "tone": 2, "shade": "auto" },
     "M": { "ramp": "ragline-rust", "tone": 1, "shade": "auto" },

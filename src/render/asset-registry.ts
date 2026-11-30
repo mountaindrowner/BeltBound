@@ -13,6 +13,62 @@ export interface RegistryAnchor {
   readonly layer: number;
 }
 
+/** Engine looks (M6-SHIP-FX-01, art/recipes/engines.json + a hull's `engine` block); presentation only. */
+export type PlumeShape = 'cone' | 'furnace' | 'sooty' | 'needle' | 'seam' | 'diamonds' | 'beads' | 'blocks' | 'bubbles' | 'motes' | 'rings' | 'ribbon' | 'fork' | 'wisp' | 'prism';
+export type FlickerPattern = 'steady' | 'flutter' | 'sputter' | 'pulse' | 'shimmer';
+export type BoostKind = 'ring' | 'diamond' | 'sparkle' | 'bubbles' | 'flash' | 'square';
+export type BrakeKind = 'retro' | 'vents' | 'gills' | 'flaps' | 'field';
+
+/** A brake port: a pixel edge relative to the pivot and the way it blows (ship space, north = -y). */
+export interface RegistryPort {
+  readonly x: number;
+  readonly y: number;
+  readonly dx: number;
+  readonly dy: number;
+}
+
+export interface RegistryEngine {
+  /** The style it came from (engines.json), for review. */
+  readonly style: string;
+  readonly shape: PlumeShape;
+  /** Five palette colours: fringe or smoke first, hottest last (#RRGGBB). */
+  readonly colours: readonly [string, string, string, string, string];
+  /** Nozzle aperture in pixels (even). */
+  readonly width: number;
+  /** Plume length at full throttle in pixels (a nozzle's scale multiplies it). */
+  readonly length: number;
+  /** One per exhaust anchor: pivot-relative pixel edge and its length scale. */
+  readonly nozzles: readonly { readonly x: number; readonly y: number; readonly scale: number }[];
+  readonly flicker: FlickerPattern;
+  readonly flickerMs: number;
+  /** Rows of glow at the nozzle while idle (0: dark). */
+  readonly idleGlow: 0 | 1 | 2;
+  /** From the hull id: phase and pattern variation. */
+  readonly seed: number;
+  readonly boost: BoostKind;
+  readonly brake: { readonly kind: BrakeKind; readonly ports: readonly RegistryPort[]; readonly panel: string };
+}
+
+/**
+ * Damage looks for one ship sprite (M6-SHIP-FX-01). Pixel lists are packed as text (`x,y,stage,c;...` and
+ * `x,y,c;...`, raster coordinates, `c` an index into `colours`) so the registry stays small; points are pivot-relative.
+ */
+export interface RegistryDamage {
+  /** Palette colours the pixel lists index. */
+  readonly colours: readonly string[];
+  /** Scorched pixels: stage 1 shows below 60% hull, stage 2 below 30% (applied after stage 1). */
+  readonly scorch: string;
+  /** Lit glass and lamps (their unlit colour): they flicker when hurt and go out when the ship is dead. */
+  readonly lights: string;
+  /** Pivot-relative hot points that throw sparks at stage 2. */
+  readonly embers: readonly (readonly [number, number])[];
+  /** Pivot-relative leak points on the damaged side, with an outward direction [x, y, dx, dy]. */
+  readonly leaks: readonly (readonly [number, number, number, number])[];
+  /** Vented gas and smoke tones. */
+  readonly gas: string;
+  readonly smoke: readonly [string, string];
+}
+
 export interface RegistrySprite {
   readonly size: readonly [number, number];
   /** Pixel-edge pivot inside the frame. */
@@ -22,6 +78,9 @@ export interface RegistrySprite {
   /** Hulls and ship composites only. */
   readonly hull?: string;
   readonly exhaustFx?: string;
+  /** Hulls and ship composites: engine and damage looks (M6-SHIP-FX-01). */
+  readonly engine?: RegistryEngine;
+  readonly damage?: RegistryDamage;
   readonly manufacturer?: string;
   readonly species?: string;
   readonly description?: string;

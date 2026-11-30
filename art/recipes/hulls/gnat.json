@@ -13,6 +13,7 @@
   "mirror": false,
   "outline": { "ramp": "space-navy", "tone": 0 },
   "collisionRadius": 9,
+  "engine": {"note": "Tiny scavenger: one short, nervous burner.", "length": 9, "flickerMs": 45},
   "legend": {
     "R": { "ramp": "ragline-rust", "tone": 2, "shade": "auto" },
     "M": { "ramp": "ragline-rust", "tone": 1, "shade": "auto" },

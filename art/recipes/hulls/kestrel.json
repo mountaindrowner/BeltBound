@@ -15,6 +15,7 @@
     "tone": 0
   },
   "collisionRadius": 14,
+  "engine": {"note": "The inherited starter: twin outrigger burners and a small centre trim jet; side vents and forward vents on the outriggers open to brake.", "nozzleScale": {"exhaust-center": 0.6}, "ports": [{"x": -19, "y": 0, "dx": -0.94, "dy": -0.34}, {"x": 19, "y": 0, "dx": 0.94, "dy": -0.34}, {"x": -16, "y": -4, "dx": -0.3, "dy": -0.95}, {"x": 16, "y": -4, "dx": 0.3, "dy": -0.95}]},
   "legend": {
     "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
     "s": { "ramp": "steel", "tone": 1, "shade": "flat" },

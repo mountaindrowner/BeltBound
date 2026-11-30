@@ -16,6 +16,7 @@
     "tone": 0
   },
   "collisionRadius": 20,
+  "engine": {"note": "Mismatched: a weak port burner.", "nozzleScale": {"exhaust-port": 0.75}},
   "legend": {
     "R": { "ramp": "ragline-rust", "tone": 2, "shade": "auto" },
     "M": { "ramp": "ragline-rust", "tone": 1, "shade": "auto" },

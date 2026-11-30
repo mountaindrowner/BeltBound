@@ -38,6 +38,7 @@ import pkg from '../../package.json' with { type: 'json' };
 import { audioManifest } from '../audio/manifest.ts';
 import { voiceFile } from '../audio/voices.ts';
 import { renderAll, WebAudioEngine } from '../platform/audio/web-audio-engine.ts';
+import { startShipFxReview } from '../render/ship-fx-review.ts';
 
 const MIRROR_KEY = 'beltborn.settings.mirror-controls';
 const SOUND_KEY = 'beltborn.settings.sound';
@@ -134,6 +135,11 @@ function reviewHulls(registry: AssetRegistry): string[] {
 }
 
 async function boot(): Promise<void> {
+  // Ship effects review sheet (?review=fx, M6-SHIP-FX-01): hulls side by side with their engine and damage looks; no game.
+  if (new URLSearchParams(location.search).get('review') === 'fx') {
+    await startShipFxReview();
+    return;
+  }
   const reviewMode = new URLSearchParams(location.search).get('review') === '1';
   let mirrored = loadMirrorSetting();
   let sound = loadSoundSettings();

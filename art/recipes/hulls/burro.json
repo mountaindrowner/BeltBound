@@ -15,6 +15,7 @@
     "tone": 0
   },
   "collisionRadius": 17,
+  "engine": {"note": "Budget miner: cheap burners that cough.", "flicker": "sputter", "flickerMs": 75},
   "legend": {
     "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
     "s": { "ramp": "steel", "tone": 1, "shade": "flat" },

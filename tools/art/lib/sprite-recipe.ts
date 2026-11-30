@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Palette } from './palette.ts';
 import { Raster } from './raster.ts';
+import { engineOverrideSchema } from './engine-profile.ts';
 
 /**
  * Hand-authored indexed pixel templates. Each character of `rows` is one
@@ -58,6 +59,8 @@ export const spriteRecipeSchema = z.strictObject({
   species: z.string().regex(/^[a-z-]+$/).optional(),
   /** Hulls: id prefix of a 3-frame plume set (`<prefix>-0..2`). Defaults to fx.exhaust.small. */
   exhaustFx: z.string().regex(/^fx\.exhaust\.[a-z0-9-]+$/).optional(),
+  /** Hulls: overrides of the engine rule (art/recipes/engines.json; M6-SHIP-FX-01). */
+  engine: engineOverrideSchema.optional(),
   collisionRadius: z.number().positive().optional(),
   legend: z.record(z.string().length(1), legendEntry),
   rows: z.array(z.string()).min(1),
@@ -92,6 +95,7 @@ export function validateRecipe(recipe: SpriteRecipe, palette: Palette): string[]
     // Anchors may sit just outside the art (mount points), but not far away.
     if (px < -4 || py < -4 || px > w + 4 || py > h + 4) errors.push(`${recipe.id}: anchor "${a.id}" is far outside the sprite`);
   }
+  if (recipe.engine && recipe.kind !== 'hull') errors.push(`${recipe.id}: only hulls carry an engine block`);
   if (recipe.kind === 'hull' && recipe.collisionRadius === undefined) errors.push(`${recipe.id}: hull needs collisionRadius`);
   if (recipe.pivot[0] < 0 || recipe.pivot[1] < 0 || recipe.pivot[0] > w || recipe.pivot[1] > h) errors.push(`${recipe.id}: pivot outside sprite`);
   return errors;

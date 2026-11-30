@@ -190,3 +190,12 @@ export function pushOffset(rig: CameraRig, tuning: CameraTuning = CAMERA_TUNING)
   const k = t < 0.25 ? t / 0.25 : 1 - smoothstep(0.25, 1, t);
   return { x: Math.round(-rig.pushDirX * tuning.pushPx * k), y: Math.round(-rig.pushDirY * tuning.pushPx * k) };
 }
+
+/**
+ * Start a push now (M6-SHIP-FX-01): a full-stick boost that is not a start from rest still shoves the view, so the
+ * engine flare and the camera land together. No-op while a push is running or with Reduce motion (the rig is at rest).
+ */
+export function kickPush(rig: CameraRig, heading: number, reducedMotion: boolean): CameraRig {
+  if (reducedMotion || rig.pushAge !== null) return rig;
+  return { ...rig, pushAge: 0, pushDirX: Math.sin(heading), pushDirY: -Math.cos(heading) };
+}
