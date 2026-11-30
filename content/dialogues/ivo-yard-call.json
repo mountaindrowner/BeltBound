@@ -5,7 +5,7 @@
     "call": {
       "speaker": "Ivo Serrat",
       "expression": "pleased",
-      "text": "Ivo. You hauled a thousand tons out of a comet, and the Union hall is still talking about it. Now the part I've been waiting for: you have a yard authorization, a parts kit, an assembler and xenon. Make a hull. From components. Yours.",
+      "text": "Ivo. You hauled a thousand tons out of a comet, and the Union hall is still talking about it.\nNow the part I've been waiting for: you have a yard authorization, a parts kit, an assembler licence and xenon.\nMake a hull. From components. Yours.",
       "choices": [
         {"id": "start", "text": "Where do I start?", "next": "start", "effects": []},
         {"id": "allied", "text": "And if I would rather not build a yard?", "next": "allied", "effects": []}
@@ -13,7 +13,7 @@
     },
     "start": {
       "speaker": "Ivo Serrat",
-      "text": "Build the shipyard on your claim; the kit pays for it. Make the parts: alloy, composite, circuits, four cores and three coils for a medium hull. Queue a plan, and two active minutes later there's a ship in your hangar. Or restore something broken: under sixty percent, and the yard makes it whole for less.",
+      "text": "Build the [[SHIPYARD]] on your claim; the kit pays for it.\nMake the parts: alloy, composite, circuits, four cores and three coils for a medium hull.\nQueue a plan, and two active minutes later there's a ship in your [[HANGAR]].\n\nOr restore something broken: under sixty percent, and the yard makes it whole for less.",
       "choices": [
         {"id": "allied", "text": "And if I would rather not build one?", "next": "allied", "effects": []},
         {"id": "grant", "text": "What about the parts bill?", "next": "grant", "effects": []}
@@ -21,14 +21,14 @@
     },
     "allied": {
       "speaker": "Ivo Serrat",
-      "text": "Then use somebody else's. Brrk-of-Seven's Mutual keeps an assembly berth at Dock Nine. Bring the parts in your hold and the Klykk put it together while you watch. You pay their fee and owe them a favour, which with Klykk is the expensive part.",
+      "text": "Then use somebody else's. Brrk-of-Seven's Mutual keeps an assembly berth at Dock Nine. Bring the parts in your [[HOLD]] and the Klykk put it together while you watch.\nYou pay their fee and owe them a favour, which with Klykk is the expensive part.",
       "choices": [
         {"id": "grant", "text": "And the parts bill?", "next": "grant", "effects": []}
       ]
     },
     "grant": {
       "speaker": "Ivo Serrat",
-      "text": "The Union keeps a starter grant for first builds: forty percent of every part and the whole assembly fee, on your first medium hull, at your own yard or at the berth. It's there if you need it. Plenty of captains are too proud to take it, and plenty of those never build anything.",
+      "text": "The Union keeps a starter grant for first builds: forty percent of every part and the whole assembly fee, on your first medium hull, at your own yard or at the berth. It's there if you need it.\n\nPlenty of captains are too proud to take it, and plenty of those never build anything.",
       "choices": [
         {"id": "take", "text": "I'll take the grant.", "next": "granted", "effects": []},
         {"id": "own", "text": "I'll pay my own way.", "next": "own", "effects": []}
@@ -37,7 +37,7 @@
     "granted": {
       "speaker": "Ivo Serrat",
       "expression": "pleased",
-      "text": "Filed. The grant is in your registry, and your next medium build spends it by itself. Don't waste it on a Mole. ...Actually, do. Moles are good.",
+      "text": "Filed. The grant is in your registry, and your next medium build spends it by itself.\nDon't waste it on a Mole.\n...Actually, do. Moles are good.",
       "choices": [
         {"id": "ok", "text": "Thanks, Ivo.", "next": null, "effects": [{"type": "voucher", "id": "voucher.ch5.starter-medium", "hull": null, "hullClass": "M", "partsPermille": 400, "assemblyPermille": 1000, "text": "Union starter grant: 40% of the parts and the assembly fee of a medium hull"}]}
       ]

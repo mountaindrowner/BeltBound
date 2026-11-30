@@ -14,7 +14,7 @@
   "nodes": {
     "meet": {
       "speaker": "Ivo Serrat",
-      "text": "You made it. Look at it: the north face alone could feed four refineries, and the only thing anyone has built here in eleven years is paperwork. Oriel's in Crown Watch with the Union filing. Rook's at Helix Gate with the other one. I'm out here because somebody should measure the thing before it gets argued over again.",
+      "text": "You made it. Look at it: the north face alone could feed four refineries, and the only thing anyone has built here in eleven years is paperwork.\n\nOriel's in Crown Watch with the Union filing. Rook's at Helix Gate with the other one.\nI'm out here because somebody should measure the thing before it gets argued over again.",
       "choices": [
         { "id": "work", "text": "What would you build here?", "next": "work", "effects": [{ "type": "flag", "key": "ivo.crown-met" }] },
         { "id": "ends", "text": "How does a dispute like this end?", "next": "ends", "effects": [{ "type": "flag", "key": "ivo.crown-met" }] },
@@ -25,7 +25,7 @@
     "work": {
       "speaker": "Ivo Serrat",
       "expression": "pleased",
-      "text": "A smelter, first. Nickel and ferrite plate in, alloy out, and alloy is what everything past this point is made of: trade docks, shield arrays, the big reactors. Your licence covers it. Your rock at home can run one if you haul the nickel. Here, it would not need hauling.",
+      "text": "A [[SMELTER]], first. Nickel and ferrite plate in, alloy out, and alloy is what everything past this point is made of: trade docks, shield arrays, the big reactors.\nYour licence covers it. Your rock at home can run one if you haul the nickel. Here, it would not need hauling.",
       "choices": [
         { "id": "helix", "text": "If the dispute ever ends.", "next": "helix", "effects": [] },
         { "id": "bye", "text": "I'll start with the haul.", "next": null, "effects": [] }
@@ -33,7 +33,7 @@
     },
     "ends": {
       "speaker": "Ivo Serrat",
-      "text": "Oriel will tell you the charter way: work the rock, and the work makes it yours. Rook will tell you a price. The Klykk sent an arbiter, which is the slow honest way. And if either side trusts you enough, they can simply sign it over. I don't mind which, as long as whoever holds the deed digs.",
+      "text": "Oriel will tell you the charter way: work the rock, and the work makes it yours.\nRook will tell you a price.\nThe Klykk sent an arbiter, which is the slow honest way.\nAnd if either side trusts you enough, they can simply sign it over.\n\nI don't mind which, as long as whoever holds the deed digs.",
       "choices": [
         { "id": "bye", "text": "I'll dig.", "next": null, "effects": [] },
         { "id": "helix", "text": "What do you make of Helix?", "next": "helix", "effects": [] }
@@ -42,7 +42,7 @@
     "helix": {
       "speaker": "Ivo Serrat",
       "expression": "wary",
-      "text": "Helix wants the Crown so it can sell us our own alloy at Helix prices. That's not a conspiracy; it's their business plan, and Rook will show you the slides. Between us, I'd rather lose to a better claim than win on paper. But I'd rather not lose.",
+      "text": "Helix wants the Crown so it can sell us our own alloy at Helix prices. That's not a conspiracy; it's their business plan, and Rook will show you the slides.\nBetween us, I'd rather lose to a better claim than win on paper. But I'd rather not lose.",
       "choices": [{ "id": "bye", "text": "Then let's not lose.", "next": null, "effects": [] }]
     },
     "again": {
@@ -56,7 +56,7 @@
     },
     "supply": {
       "speaker": "Ivo Serrat",
-      "text": "There's the deed-holder. Now the part nobody files: supply. Crown Watch keeps every independent miner in Kepler in plate and fuel, and its shelves have been empty since the Crossing turned unsafe. The Union will pay for a supply line: a hundred alloy or ferrite plates landed at Crown Watch. Those licences I sent you, trade dock and fusion? This is what they're for.",
+      "text": "There's the deed-holder. Now the part nobody files: supply.\nCrown Watch keeps every independent miner in Kepler in plate and fuel, and its shelves have been empty since the Crossing turned unsafe.\n\nThe Union will pay for a supply line: a hundred alloy or ferrite plates landed at Crown Watch.\nThose licences I sent you, trade dock and fusion? This is what they're for.",
       "choices": [
         { "id": "ways", "text": "How do I run it?", "next": "ways", "effects": [{ "type": "flag", "key": "supply.contract" }] },
         { "id": "take", "text": "I'll take the contract.", "next": "take", "effects": [{ "type": "flag", "key": "supply.contract" }] }
@@ -64,7 +64,7 @@
     },
     "ways": {
       "speaker": "Ivo Serrat",
-      "text": "Three ways. A trade dock on Ore Crown: stake the rock, build the dock, give it a route to Crown Watch, and its shuttle does the flying. A fleet trade route: park a captained ship at Helix Gate to buy alloy there and sell it at Crown Watch; Helix sells alloy only to permit holders, and Rook sells permits. Or the old way: our convoy forms at Crossing Customs, you ride escort to the Ore Crown Gate, and you haul the last forty yourself.",
+      "text": "Three ways.\nA [[TRADE DOCK]] on Ore Crown: stake the rock, build the dock, give it a route to Crown Watch, and its shuttle does the flying.\n\nA fleet trade route: park a captained ship at Helix Gate to buy alloy there and sell it at Crown Watch.\nHelix sells alloy only to permit holders, and Rook sells permits.\n\nOr the old way: our convoy forms at Crossing Customs, you ride escort to the Ore Crown Gate, and you haul the last forty yourself.",
       "choices": [
         { "id": "defence", "text": "And if the Wake comes for it?", "next": "defence", "effects": [] },
         { "id": "take", "text": "Understood.", "next": "take", "effects": [] }
@@ -73,7 +73,7 @@
     "defence": {
       "speaker": "Ivo Serrat",
       "expression": "stern",
-      "text": "Then you'll want a turret or two on whatever you're protecting. They need alloy and power, and the reactor that powers them properly is fusion: one fuel cell every ten minutes for three solar arrays' worth. I'd rather you never needed any of it. Build it anyway.",
+      "text": "Then you'll want a turret or two on whatever you're protecting. They need alloy and power, and the reactor that powers them properly is fusion: one [[FUEL CELL]] every ten minutes for three solar arrays' worth.\nI'd rather you never needed any of it. Build it anyway.",
       "choices": [{ "id": "bye", "text": "I'll build it anyway.", "next": null, "effects": [] }]
     },
     "take": {
@@ -103,7 +103,7 @@
     "kade": {
       "speaker": "Ivo Serrat",
       "expression": "wary",
-      "text": "That's a Leviathan on the commons. A Helix capital hull in Red Wake paint with a ram welded on the front, and Kade is calling it a toll. Oriel can light your claim beacon and call the miners in, if you mean to hold the claim; turrets and a shield array there will fight with you. Whatever you do, don't drag it to the station. Crown Watch can't take a broadside.",
+      "text": "That's a Leviathan on the commons. A Helix capital hull in Red Wake paint with a ram welded on the front, and Kade is calling it a toll.\n\nOriel can light your claim beacon and call the miners in, if you mean to hold the claim; turrets and a shield array there will fight with you.\nWhatever you do, don't drag it to the station. Crown Watch can't take a broadside.",
       "choices": [
         { "id": "options", "text": "What are my options?", "next": "kade-options", "effects": [] },
         { "id": "bye", "text": "I'll handle it.", "next": null, "effects": [] }
@@ -111,13 +111,13 @@
     },
     "kade-options": {
       "speaker": "Ivo Serrat",
-      "text": "Fight it: it's slow, it rams, and it hides behind a shield wall when it's hurt; ion fire breaks the wall fastest. Hold the claim: three waves of its crews against your beacon. Or talk: Kade says Kepler framed the Wake for the convoy lost in the Crossing, and if he's right, the proof is in those wrecks south-east of Customs.",
+      "text": "Fight it: it's slow, it rams, and it hides behind a shield wall when it's hurt; ion fire breaks the wall fastest.\nHold the claim: three waves of its crews against your beacon.\n\nOr talk: Kade says Kepler framed the Wake for the convoy lost in the Crossing, and if he's right, the proof is in those wrecks south-east of Customs.",
       "choices": [{ "id": "bye", "text": "Thanks, Ivo.", "next": null, "effects": [] }]
     },
     "authorize": {
       "speaker": "Ivo Serrat",
       "expression": "pleased",
-      "text": "The commons is empty and the Crown is quiet, and the Union's shipyard committee met about it in emergency session, which for them means everyone came. You hold a shipyard project authorization: the right to lay down a yard on a claim of yours. Nobody in the Reach has built a yard since the Combine. Nobody has the parts. Yet.",
+      "text": "The commons is empty and the Crown is quiet, and the Union's shipyard committee met about it in emergency session, which for them means everyone came.\n\nYou hold a shipyard project authorization: the right to lay down a yard on a claim of yours.\nNobody in the Reach has built a yard since the Combine. Nobody has the parts. Yet.",
       "choices": [{ "id": "take", "text": "Then let's find the parts.", "next": null, "effects": [{ "type": "flag", "key": "shipyard.authorization" }] }]
     },
     "built": {

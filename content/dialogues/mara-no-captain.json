@@ -11,7 +11,7 @@
   "nodes": {
     "brief": {
       "speaker": "Mara Venn",
-      "text": "There's a Jackal limping round the Glass Shoal with its flank opened up and half a crew. Red Wake, one of Kade's. It ran from a scavenger pack and it hasn't the legs to run from anyone else. A ship without a captain worth the name, and you without a hull that can fight. I'd like to introduce you.",
+      "text": "There's a Jackal limping round the Glass Shoal with its flank opened up and half a crew. Red Wake, one of Kade's. It ran from a scavenger pack and it hasn't the legs to run from anyone else.\n\nA ship without a captain worth the name, and you without a hull that can fight. I'd like to introduce you.",
       "choices": [
         { "id": "ways", "text": "How do I take it?", "next": "ways", "effects": [] },
         { "id": "kade", "text": "Kade?", "next": "kade", "effects": [] }
@@ -20,12 +20,12 @@
     "kade": {
       "speaker": "Mara Venn",
       "expression": "wary",
-      "text": "Captain Kade runs the Red Wake in the Drift. He sits in the middle of the Armada and charges the dead for parking. He's polite, he's patient, and he has never once lost money. I'd rather owe him nothing. We'll see how that goes.",
+      "text": "Captain Kade runs the Red Wake in the Drift. He sits in the middle of the Armada and charges the dead for parking. He's polite, he's patient, and he has never once lost money.\nI'd rather owe him nothing. We'll see how that goes.",
       "choices": [{ "id": "ways", "text": "And the Jackal?", "next": "ways", "effects": [] }]
     },
     "ways": {
       "speaker": "Mara Venn",
-      "text": "Three ways. Knock its shields down, put its engines out and board it: you'll want a boarding pod, and the Freeport sells them. Or beat it and offer its crew terms: fifteen hundred and a lift home, and they'll walk. Or don't touch it at all. Its wingmate, the Dazzle, went dark in the glare last week with nobody aboard. Pay the Compact tug two-fifty and tow that home instead.",
+      "text": "Three ways.\nKnock its shields down, put its engines out and board it. You'll want a [[BOARDING POD]]; the Freeport sells them.\nOr beat it and offer its crew [[TERMS]]: fifteen hundred and a lift home, and they'll walk.\n\nOr don't touch it at all. Its wingmate, the Dazzle, went dark in the glare last week with nobody aboard. Pay the Compact tug two-fifty and [[TOW]] that home instead.",
       "choices": [
         { "id": "which", "text": "Which would you do?", "next": "loaner", "effects": [] },
         { "id": "full", "text": "My hangars are full.", "next": "full", "effects": [] }
@@ -38,7 +38,7 @@
     },
     "loaner": {
       "speaker": "Mara Venn",
-      "text": "I'd take it without getting shot. Here: my spare ion cannon. It strips shields and puts out engines and guns without breaking the hull, which matters when you want to keep the hull. Fit it in place of something you love less. It's a loan.",
+      "text": "I'd take it without getting shot.\nHere: my spare [[ION CANNON]]. It strips shields and puts out engines and guns without breaking the hull, which matters when you want to keep the hull.\nFit it in place of something you love less. It's a loan.",
       "choices": [
         { "id": "take", "text": "Thanks. I'll bring it back.", "next": "go", "effects": [{ "type": "flag", "key": "mara.loaner" }] },
         { "id": "terms", "text": "And if I'd rather pay than fight?", "next": "terms", "effects": [{ "type": "flag", "key": "mara.loaner" }] }
@@ -46,17 +46,17 @@
     },
     "terms": {
       "speaker": "Mara Venn",
-      "text": "Then you still have to make them want to stop. A crew takes terms when its shields are down and its engines are out, or when it's under a quarter hull. The ion cannon does the first without the second. Then hail them: TERMS on your target card. Have the fifteen hundred ready; the Wake doesn't do credit either.",
+      "text": "Then you still have to make them want to stop. A crew takes [[TERMS]] when its shields are down and its engines are out, or when it's under a quarter hull.\n\nThe [[ION CANNON]] does the first without the second. Then hail them from your target card.\nHave the fifteen hundred ready; the Wake doesn't do credit either.",
       "choices": [{ "id": "go", "text": "Understood.", "next": "go", "effects": [] }]
     },
     "go": {
       "speaker": "Mara Venn",
-      "text": "The Jackal's in the west of the Shoal, ticking over. The Dazzle's out east, by the singing wreck. Both are on your chart. Mind the glare: the Wake hides in it.",
+      "text": "The Jackal's in the west of the Shoal, ticking over.\nThe Dazzle's out east, by the singing wreck.\nBoth are on your [[MAP]]. Mind the glare: the Wake hides in it.",
       "choices": [{ "id": "bye", "text": "On my way.", "next": null, "effects": [] }]
     },
     "waiting": {
       "speaker": "Mara Venn",
-      "text": "The Jackal's still out there. Shields first, then engines. If it comes to terms, they want fifteen hundred. If you'd rather not shoot anything today, the Dazzle's in the east of the Shoal and the tug fee is two-fifty.",
+      "text": "The Jackal's still out there. Shields first, then engines. If it comes to terms, they want fifteen hundred.\nIf you'd rather not shoot anything today, the Dazzle's in the east of the Shoal and the tug fee is two-fifty.",
       "choices": [
         { "id": "full", "text": "My hangars are full.", "next": "full-again", "effects": [] },
         { "id": "bye", "text": "On it.", "next": null, "effects": [] }
@@ -74,7 +74,7 @@
     },
     "armada": {
       "speaker": "Mara Venn",
-      "text": "Sorrel's sending you after the Ninth Hour? Then you'll meet Kade properly. Three things. He keeps his word. His first offer is never his last. And the Breaker hits hardest when it's charging that ram-cannon: when you see it, get out of its reach and come back when it's spent.",
+      "text": "Sorrel's sending you after the Ninth Hour? Then you'll meet Kade properly.\n\nThree things.\nHe keeps his word.\nHis first offer is never his last.\nAnd the Breaker hits hardest when it's charging that ram-cannon: when you see it, get out of its reach and come back when it's spent.",
       "choices": [
         { "id": "ok", "text": "Word, offer, ram-cannon.", "next": null, "effects": [] },
         { "id": "you", "text": "Have you fought him?", "next": "you", "effects": [] }
@@ -87,7 +87,7 @@
     },
     "kepler": {
       "speaker": "Mara Venn",
-      "text": "Kepler's lane on the Compact's paper, and your name next to it. When I said I wanted it to be us who opened the Drift, I didn't mean you'd do all of it. Don't let it go to your head. Let it go to your hangar.",
+      "text": "Kepler's lane on the Compact's paper, and your name next to it. When I said I wanted it to be us who opened the Drift, I didn't mean you'd do all of it.\nDon't let it go to your head. Let it go to your hangar.",
       "choices": [{ "id": "bye", "text": "Thanks, Mara.", "next": null, "effects": [] }]
     }
   }
