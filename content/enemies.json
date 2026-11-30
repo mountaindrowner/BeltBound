@@ -17,6 +17,10 @@
         "disablePermille": 0,
         "type": "kinetic"
       },
+      "mount": {
+        "kind": "fixed",
+        "turnDegreesPerSecond": 150
+      },
       "bounty": 350,
       "fleeBelowPercent": 15,
       "fleeSpeedPercent": 60,
@@ -35,6 +39,10 @@
         {
           "anchor": "utility-dorsal",
           "kit": "kit.module.armour-plate"
+        },
+        {
+          "anchor": "weapon-1",
+          "kit": "kit.module.autocannon"
         }
       ]
     },
@@ -55,6 +63,16 @@
         "disablePermille": 0,
         "type": "kinetic"
       },
+      "mount": {
+        "kind": "fixed",
+        "turnDegreesPerSecond": 200
+      },
+      "kits": [
+        {
+          "anchor": "weapon-1",
+          "kit": "kit.module.autocannon"
+        }
+      ],
       "bounty": 120,
       "fleeBelowPercent": 0,
       "fleeSpeedPercent": 100,
@@ -79,6 +97,10 @@
         "disablePermille": 0,
         "type": "energy"
       },
+      "mount": {
+        "kind": "fixed",
+        "turnDegreesPerSecond": 160
+      },
       "bounty": 520,
       "fleeBelowPercent": 20,
       "fleeSpeedPercent": 90,
@@ -99,6 +121,10 @@
         {
           "anchor": "utility-1",
           "kit": "kit.module.shield-emitter"
+        },
+        {
+          "anchor": "weapon-2",
+          "kit": "kit.module.pulse-laser"
         }
       ]
     },
@@ -123,6 +149,10 @@
           "speed": 200,
           "lifeSeconds": 3
         }
+      },
+      "mount": {
+        "kind": "turret",
+        "turnDegreesPerSecond": 120
       },
       "bounty": 650,
       "fleeBelowPercent": 15,
@@ -156,7 +186,7 @@
       "name": "Breaker",
       "faction": "faction.red-wake",
       "sprite": "hull.ragline.chimera",
-      "hull": 3600,
+      "hull": 3000,
       "shield": 220,
       "speed": 72,
       "collisionRadius": 30,
@@ -167,6 +197,10 @@
         "shieldPermille": 1000,
         "disablePermille": 0,
         "type": "kinetic"
+      },
+      "mount": {
+        "kind": "broadside",
+        "turnDegreesPerSecond": 50
       },
       "bounty": 2500,
       "fleeBelowPercent": 0,
@@ -291,6 +325,10 @@
         "shieldPermille": 1000,
         "disablePermille": 0,
         "type": "kinetic"
+      },
+      "mount": {
+        "kind": "broadside",
+        "turnDegreesPerSecond": 35
       },
       "bounty": 6000,
       "fleeBelowPercent": 0,
@@ -475,6 +513,10 @@
         "disablePermille": 0,
         "type": "energy"
       },
+      "mount": {
+        "kind": "fixed",
+        "turnDegreesPerSecond": 140
+      },
       "bounty": 0,
       "fleeBelowPercent": 20,
       "fleeSpeedPercent": 80,
@@ -499,6 +541,14 @@
         {
           "anchor": "utility-1",
           "kit": "kit.module.shield-emitter"
+        },
+        {
+          "anchor": "weapon-1",
+          "kit": "kit.module.pulse-laser"
+        },
+        {
+          "anchor": "weapon-2",
+          "kit": "kit.module.pulse-laser"
         }
       ]
     },
@@ -518,6 +568,10 @@
         "shieldPermille": 1300,
         "disablePermille": 0,
         "type": "energy"
+      },
+      "mount": {
+        "kind": "turret",
+        "turnDegreesPerSecond": 70
       },
       "bounty": 0,
       "fleeBelowPercent": 0,
@@ -555,6 +609,10 @@
         {
           "anchor": "utility-3",
           "kit": "kit.module.point-defence"
+        },
+        {
+          "anchor": "weapon-1",
+          "kit": "kit.module.pulse-laser"
         }
       ]
     },
@@ -563,7 +621,7 @@
       "name": "Comet Maw",
       "faction": "faction.farwatch",
       "sprite": "creature.comet-maw",
-      "hull": 11000,
+      "hull": 8800,
       "shield": 0,
       "speed": 64,
       "collisionRadius": 60,
@@ -574,6 +632,10 @@
         "shieldPermille": 1000,
         "disablePermille": 0,
         "type": "kinetic"
+      },
+      "mount": {
+        "kind": "omni",
+        "turnDegreesPerSecond": 40
       },
       "bounty": 0,
       "fleeBelowPercent": 0,
@@ -708,6 +770,10 @@
         "disablePermille": 0,
         "type": "kinetic"
       },
+      "mount": {
+        "kind": "omni",
+        "turnDegreesPerSecond": 200
+      },
       "bounty": 0,
       "captureHull": null,
       "security": 0,
@@ -758,6 +824,10 @@
           "lifeSeconds": 4
         }
       },
+      "mount": {
+        "kind": "omni",
+        "turnDegreesPerSecond": 90
+      },
       "bounty": 0,
       "captureHull": null,
       "security": 0,
@@ -802,6 +872,10 @@
         "shieldPermille": 1000,
         "disablePermille": 0,
         "type": "kinetic"
+      },
+      "mount": {
+        "kind": "omni",
+        "turnDegreesPerSecond": 60
       },
       "bounty": 0,
       "captureHull": null,
@@ -856,6 +930,10 @@
         "disablePermille": 0,
         "type": "kinetic"
       },
+      "mount": {
+        "kind": "omni",
+        "turnDegreesPerSecond": 30
+      },
       "bounty": 0,
       "captureHull": null,
       "security": 0,
@@ -890,6 +968,10 @@
         "disablePermille": 0,
         "type": "kinetic"
       },
+      "mount": {
+        "kind": "omni",
+        "turnDegreesPerSecond": 30
+      },
       "bounty": 0,
       "captureHull": null,
       "security": 0,
@@ -922,6 +1004,10 @@
         "disablePermille": 0,
         "type": "energy"
       },
+      "mount": {
+        "kind": "turret",
+        "turnDegreesPerSecond": 120
+      },
       "bounty": 0,
       "captureHull": null,
       "security": 0,
@@ -953,6 +1039,10 @@
         "shieldPermille": 1000,
         "disablePermille": 0,
         "type": "kinetic"
+      },
+      "mount": {
+        "kind": "omni",
+        "turnDegreesPerSecond": 30
       },
       "bounty": 0,
       "captureHull": null,

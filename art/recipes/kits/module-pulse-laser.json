@@ -1,0 +1,54 @@
+{
+  "id": "kit.module.pulse-laser",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Pulse laser Mk I: a teal focusing lens in a steel sleeve over a cooled emitter block. Pivot at the emitter.",
+  "forward": "north",
+  "size": [
+    7,
+    8
+  ],
+  "pivot": [
+    3,
+    5
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "C": {
+      "ramp": "coolant-teal",
+      "tone": 4,
+      "shade": "flat"
+    },
+    "T": {
+      "ramp": "coolant-teal",
+      "tone": 2,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    ".......",
+    "...C...",
+    "..SCS..",
+    "..STS..",
+    ".SSSSS.",
+    ".STTTS.",
+    ".SSDSS.",
+    "......."
+  ],
+  "anchors": []
+}

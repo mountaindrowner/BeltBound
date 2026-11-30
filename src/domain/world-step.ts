@@ -1,7 +1,7 @@
 import { SIM_HZ } from './clock.ts';
 import { stepColony } from './colony.ts';
 import { stepBoarding } from './boarding.ts';
-import { stepCombat } from './combat.ts';
+import { bringGunsToBear, stepCombat } from './combat.ts';
 import { stepContracts } from './contracts.ts';
 import { stepScanner } from './scanner.ts';
 import { stepFleet } from './fleet.ts';
@@ -57,7 +57,9 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
     const engines = down || slow < 1000 ? { speedPermille: Math.floor(((down ? rules.enginesSpeedPermille : 1000) * slow) / 1000), thrustPermille: Math.floor(((down ? rules.enginesThrustPermille : 1000) * slow) / 1000) } : null;
     // At the wilds limit the autopilot has the helm (src/domain/edge.ts): the pilot's stick waits until it hands back.
     const helm = next.edgeRecall !== null ? recallInput(sector, next.ship) : input;
-    const moved = stepShip(next.ship, helm, flightProfile(stats, engines));
+    const profile = flightProfile(stats, engines);
+    // Firing with the stick at rest, the ship turns to bring its guns to bear (src/domain/combat.ts, M6-COMBAT-01).
+    const moved = bringGunsToBear(content, next, stats, stepShip(next.ship, helm, profile), helm, profile.turnRate);
     // Meteoroids are not walls: they are knocked loose below (src/domain/rocks.ts). Every larger rock is.
     const fixed = [
       ...sector.stations.map((s) => ({ x: s.x, y: s.y, radius: s.collisionRadius })),

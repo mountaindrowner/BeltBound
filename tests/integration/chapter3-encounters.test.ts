@@ -234,7 +234,9 @@ describe('scripted encounters and the Breaker (masterplan §9 boss roster; 3.3 "
     // Fall through the second phase's threshold: phase two regroups (no fire, shields full) and is a checkpoint.
     const threshold = Math.floor((def.hull * 1000 * def.boss!.phases[1]!.belowPermille) / 1000);
     const hurt = { ...s, combat: { ...s.combat, firing: true }, encounter: { ...s.encounter, enemy: { ...boss, mode: 'attack' as const, x: s.ship.x + 100, y: s.ship.y, hull: threshold + 100, shield: 0 } } };
-    const out = stepWorld(content, hurt, IDLE);
+    // The first shot to land does it (M6-COMBAT-01: guns fire on their cadence, within one autocannon cycle).
+    let out = stepWorld(content, hurt, IDLE);
+    for (let i = 0; i < 15 && !out.events.some((e) => e.type === 'BossPhaseChanged'); i++) out = stepWorld(content, out.state, IDLE);
     const e2 = out.state.encounter.enemy!;
     expect(out.events).toContainEqual({ type: 'BossPhaseChanged', enemy: boss.id, def: 'enemy.red-wake.breaker', phase: 1 });
     expect(e2).toMatchObject({ phase: 1, shield: def.shield * 1000, regroupUntilTick: out.state.tick + 4 * 30 });

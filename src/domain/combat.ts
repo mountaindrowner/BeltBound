@@ -21,6 +21,8 @@ import { facing, nestOfGroup, shellUp, sporeHit, stepSpores, takeSpoils, wildKil
 import { agitationPermille, aimedAt, coreGuarded, launchParts, partDown, partOf, partPlace } from './parts.ts';
 import { sentryDown, sentryOf } from './vaults.ts';
 import { handOverRescues } from './rescue.ts';
+import { gunBearings, gunsToBear, hostileBears, hostileFacing, hostileTurn, turnToward } from './arcs.ts';
+import type { FlightInput, ShipState } from './flight.ts';
 
 export { applyHit } from './damage.ts';
 
@@ -35,7 +37,8 @@ export { applyHit } from './damage.ts';
  *
  * Every fitted weapon fires (masterplan §8 "many weapon mounts ... edited as a
  * group"): each gun hits the selected hostile while that hostile is inside the
- * gun's own range, at its own damage profile; the reactor's power budget is
+ * gun's own range and inside its mount's firing arc (M6-COMBAT-01, src/domain/arcs.ts),
+ * at its own damage profile; hostiles obey their own mount's arcs and turn to bring their guns to bear; the reactor's power budget is
  * the cost, paid at fitting time, and heat the running cost (src/domain/systems.ts): guns add heat while they
  * fire, lock out at the top of the budget and give 80% from the soft mark.
  *
@@ -160,13 +163,37 @@ export function weaponsInRange(stats: ShipStats, distance: number): ShipStats['w
   return stats.weapons.filter((w) => distance <= w.def.range);
 }
 
+/** The player's guns that bear on a hostile now: in its reach and inside their mounts' arcs (src/domain/arcs.ts). */
+export function playerGunsOn(content: Content, state: Pick<GameState, 'ship'>, stats: ShipStats, target: { readonly x: number; readonly y: number }): ShipStats['weapons'] {
+  return gunsToBear(content, stats, state.ship, target.x, target.y, Math.hypot(target.x - state.ship.x, target.y - state.ship.y));
+}
+
+/**
+ * Bringing the guns to bear (M6-COMBAT-01): firing on a hostile with the stick at rest, the ship turns its nose to the
+ * target at its own turn rate whenever a gun is out of its arc, and keeps a fixed gun's narrow cone centred on it. Every hull mount covers the nose (checked at
+ * load), so nose-on brings every gun to bear. With the stick in hand the pilot steers and the arcs bite: guns that do
+ * not bear hold their fire, and the info panel says so. Returns the ship as it is when there is nothing to turn for.
+ */
+export function bringGunsToBear(content: Content, state: GameState, stats: ShipStats, ship: ShipState, input: FlightInput, turnRate: number): ShipState {
+  if (!state.combat.firing || state.dockedAt !== null || state.edgeRecall !== null || stats.weapons.length === 0) return ship;
+  if (Math.hypot(input.thrust.x, input.thrust.y) > 0.05) return ship;
+  const target = hostileById(state, state.target);
+  if (target === null) return ship;
+  const d = Math.hypot(target.x - ship.x, target.y - ship.y);
+  if (d > stats.weaponRange + 80) return ship;
+  const guns = gunBearings(content, stats, ship, target.x, target.y, d);
+  // A gun out of its arc, or a fixed gun to keep centred (its cone is narrow: a target at its edge slips out).
+  if (!guns.some((g) => !g.inArc || g.mount === 'fixed')) return ship;
+  return { ...ship, heading: turnToward(ship.heading, Math.atan2(target.x - ship.x, -(target.y - ship.y)), turnRate / SIM_HZ) };
+}
+
 /** The player's guns may fire at all: not locked out by heat, the weapons subsystem working. Combat, audio and the renderer share it. */
 export function gunsLive(state: Pick<GameState, 'systems' | 'tick'>): boolean {
   return state.systems.overheatedTick === null && !subsystemDown(state.systems.subsystems, 'weapons', state.tick);
 }
 
 /** Several guns of one ship with the same cadence ripple instead of firing as one. */
-const GUN_STAGGER = 7;
+export const GUN_STAGGER = 7;
 
 /** Damage a hostile took this tick, summed for one event (sparks, shimmer, the deflection). */
 interface Tally {
@@ -320,14 +347,15 @@ interface Launch {
 }
 
 /**
- * The player's guns on one hostile for one tick. Each weapon in range fires in slot order on its own cadence, its
+ * The player's guns on one hostile for one tick. Each weapon in range and in arc fires in slot order on its own cadence, its
  * damage scaled by heat (80% from the soft mark) and its hit rate on a ship this size; missile racks launch instead
  * of hitting. Nothing fires while locked out or with the weapons subsystem down. Returns the hostile after the
  * volley, the heat the guns made, any launches, and whether the guns should stop (a disabled prize is not shot to
  * pieces).
  */
-function playerVolley(content: Content, def: EnemyDef, enemy: EnemyState, stats: ShipStats, distance: number, state: GameState, events: GameEvent[]): { enemy: EnemyState; struck: boolean; ceaseFire: boolean; heat: number; launches: Launch[] } {
-  const guns = weaponsInRange(stats, distance);
+function playerVolley(content: Content, def: EnemyDef, enemy: EnemyState, stats: ShipStats, state: GameState, events: GameEvent[]): { enemy: EnemyState; struck: boolean; ceaseFire: boolean; heat: number; launches: Launch[] } {
+  // Only the guns in reach and in arc fire (and heat up); the rest hold.
+  const guns = playerGunsOn(content, state, stats, enemy);
   const none = { enemy, struck: false, ceaseFire: false, heat: 0, launches: [] };
   if (guns.length === 0 || !gunsLive(state)) return none;
   const tick = state.tick;
@@ -663,6 +691,10 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
       vy = (ux * 0.8 + uy * radial) * speedNow;
       // A regrouping boss keeps station but holds its rhythm at the start.
       cycle = isRegrouping(enemy, s.tick) ? 0 : (cycle + 1) % rhythm.total;
+      // It turns its hull to bring its guns to bear as it circles (src/domain/arcs.ts): a fixed gun's nose on you, a broadside's flank.
+      const along = Math.hypot(vx, vy) > 1 ? Math.atan2(vx, -vy) : enemy.heading;
+      enemy = { ...enemy, heading: hostileTurn(def, enemy.heading, hostileFacing(content.combat, def, enemy, along, s.ship.x, s.ship.y)) };
+      lockHeading = true;
     } else {
       const speed = (speedNow * def.fleeSpeedPercent) / 100;
       vx = -ux * speed;
@@ -691,19 +723,19 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
           events.push({ type: 'ShipHit', shield: blow.toShield, hull: blow.toHull }, { type: 'RamHit', enemy: enemy.id });
         }
       }
-    } else if (firing && range <= weaponNow.range) {
+    } else if (firing && range <= weaponNow.range && hostileBears(content.combat, def, enemy, s.ship.x, s.ship.y)) {
       ({ combat, systems } = enemyFireAtPlayer(content, s, { combat, systems }, enemy, weaponNow, stats, events));
     }
 
     // Player fire: every gun in range, auto-aimed at the selected hostile.
     let struck = flown.struck.has(enemy.id);
-    if (combat.firing && s.target === enemy.id && stats.weapons.length > 0 && s.dockedAt === null && weaponsInRange(stats, range).length > 0 && !coreGuarded(def, { ...s, encounter }, enemy)) {
+    if (combat.firing && s.target === enemy.id && stats.weapons.length > 0 && s.dockedAt === null && playerGunsOn(content, s, stats, enemy).length > 0 && !coreGuarded(def, { ...s, encounter }, enemy)) {
       // The first shot at a patrol that was not engaging is an attack on its faction.
       if (def.patrol !== null && !fights) {
         events.push({ type: 'PatrolProvoked', enemy: enemy.id, faction: def.faction });
         s = changeReputation(s, def.faction, def.patrol.provokedReputation, events);
       }
-      const volley = playerVolley(content, def, enemy, stats, range, { ...s, systems }, events);
+      const volley = playerVolley(content, def, enemy, stats, { ...s, systems }, events);
       enemy = volley.enemy;
       struck ||= volley.struck;
       systems = launch(s, addHeat(systems, volley.heat, s.tick), 'player', enemy.id, s.ship.x, s.ship.y, enemy.x, enemy.y, volley.launches, events);
@@ -858,6 +890,10 @@ function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: 
         vx = (-uy * 0.8 + ux * radial) * speed;
         vy = (ux * 0.8 + uy * radial) * speed;
         cycle = (cycle + 1) % rhythm.total;
+        // Guns to bear on what it is after (src/domain/arcs.ts).
+        const along = Math.hypot(vx, vy) > 1 ? Math.atan2(vx, -vy) : enemy.heading;
+        enemy = { ...enemy, heading: hostileTurn(def, enemy.heading, hostileFacing(content.combat, def, enemy, along, tx, ty)) };
+        lockHeading = true;
       } else {
         const away = Math.hypot(s.ship.x - enemy.x, s.ship.y - enemy.y) || 1;
         const flee = (speed * def.fleeSpeedPercent) / 100;
@@ -870,7 +906,7 @@ function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: 
 
     // Its fire: at the player, or at its freighter or structure (guns working, not already wrecked by a missile).
     const toAim = Math.hypot(tx - enemy.x, ty - enemy.y);
-    if (!disabled && enemy.hull > 0 && !subsystemDown(enemy.subsystems, 'weapons', s.tick) && mode === 'attack' && enemyIntent(enemy, def, s.tick) === 'firing' && toAim <= weapon.range + (point?.radius ?? 0) && s.dialogue === null) {
+    if (!disabled && enemy.hull > 0 && !subsystemDown(enemy.subsystems, 'weapons', s.tick) && mode === 'attack' && enemyIntent(enemy, def, s.tick) === 'firing' && toAim <= weapon.range + (point?.radius ?? 0) && hostileBears(content.combat, def, enemy, tx, ty) && s.dialogue === null) {
       if (aim === null) {
         if (s.dockedAt === null) s = { ...s, ...enemyFireAtPlayer(content, s, { combat: s.combat, systems: s.systems }, enemy, weapon, stats, events, def.wildlife?.spores ?? null) };
       } else s = hitAim(content, s, aim, weapon, events);
@@ -878,8 +914,8 @@ function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: 
 
     // The player's guns, when it is the one selected (or the limb guarding a selected core).
     const range = Math.hypot(s.ship.x - enemy.x, s.ship.y - enemy.y);
-    if (s.combat.firing && aimedAt(s, enemy) && stats.weapons.length > 0 && s.dockedAt === null && weaponsInRange(stats, range).length > 0) {
-      const volley = playerVolley(content, def, enemy, stats, range, s, events);
+    if (s.combat.firing && aimedAt(s, enemy) && stats.weapons.length > 0 && s.dockedAt === null && playerGunsOn(content, s, stats, enemy).length > 0) {
+      const volley = playerVolley(content, def, enemy, stats, s, events);
       enemy = volley.enemy;
       s = { ...s, systems: launch(s, addHeat(s.systems, volley.heat, s.tick), 'player', enemy.id, s.ship.x, s.ship.y, enemy.x, enemy.y, volley.launches, events) };
       // A construct knocked dark is down for good: the guns need not stop for a prize.

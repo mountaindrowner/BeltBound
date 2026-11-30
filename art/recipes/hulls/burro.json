@@ -74,6 +74,7 @@
     "........................................"
   ],
   "anchors": [
+    { "id": "weapon-1", "type": "utility", "x": 0, "y": -4, "layer": 32 },
     { "id": "exhaust-left", "type": "exhaust", "x": -9, "y": 19, "layer": 5 },
     { "id": "exhaust-right", "type": "exhaust", "x": 9, "y": 19, "layer": 5 },
     { "id": "cockpit-light", "type": "emission", "x": 0, "y": -11, "layer": 40 },

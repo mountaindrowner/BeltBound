@@ -79,7 +79,11 @@ const moduleSchema = z.strictObject({
   description: z.string().min(1),
 });
 const coolingSchema = z.strictObject({ active: z.number().int().min(0).max(100), idle: z.number().int().min(0).max(100) });
-const editionRuleSchema = z.strictObject({ name: z.string().min(1).max(20), line: z.string().min(1).max(100), primaryPermille: z.number().int().min(500).max(1500), powerPermille: z.number().int().min(500).max(1500), heatPermille: z.number().int().min(500).max(1500), massPermille: z.number().int().min(500).max(1500), precisionPermille: z.number().int().min(500).max(1500), pricePermille: z.number().int().min(500).max(2000) });
+const editionRuleSchema = z.strictObject({ name: z.string().min(1).max(20), line: z.string().min(1).max(100), primaryPermille: z.number().int().min(500).max(1500), powerPermille: z.number().int().min(500).max(1500), heatPermille: z.number().int().min(500).max(1500), massPermille: z.number().int().min(500).max(1500), precisionPermille: z.number().int().min(500).max(1500), cadencePermille: z.number().int().min(500).max(1500), pricePermille: z.number().int().min(500).max(2000) });
+/** A firing arc: centre in degrees from the nose (clockwise), whole width in degrees (M6-COMBAT-01). */
+const arcSchema = z.strictObject({ centre: z.number().int().min(-180).max(180), width: z.number().int().min(1).max(360) });
+const mountRuleSchema = z.strictObject({ name: z.string().min(1).max(24), arcs: z.array(arcSchema).min(1).max(4), tracks: z.boolean() });
+const mountKind = z.enum(['fixed', 'port', 'starboard', 'turret', 'broadside', 'omni']);
 const combatSchema = z.strictObject({
   note: z.string().optional(),
   damageTypes: z.array(z.strictObject({ id: damageType, name: z.string().min(1).max(20), short: z.string().min(2).max(4), summary: z.string().min(1).max(120) })).length(4),
@@ -97,6 +101,7 @@ const combatSchema = z.strictObject({
   tracking: z.strictObject({ smallRadius: z.number().int().min(1).max(100), largeRadius: z.number().int().min(2).max(400) }),
   sizes: z.strictObject({ S: z.array(z.enum(['S', 'M', 'L'])).min(1), M: z.array(z.enum(['S', 'M', 'L'])).min(1), H: z.array(z.enum(['S', 'M', 'L'])).min(1), C: z.array(z.enum(['S', 'M', 'L'])).min(1) }),
   editions: z.strictObject({ efficient: editionRuleSchema, heavy: editionRuleSchema, precision: editionRuleSchema }),
+  mounts: z.strictObject({ fixed: mountRuleSchema, port: mountRuleSchema, starboard: mountRuleSchema, turret: mountRuleSchema, broadside: mountRuleSchema, omni: mountRuleSchema }),
 });
 const hullSchema = z.strictObject({
   id: id('hull'),
@@ -111,7 +116,7 @@ const hullSchema = z.strictObject({
   spriteByModule: z.record(id('module'), z.string().min(1)).default({}),
   collisionRadius: z.number().positive(),
   base: z.strictObject({ cargo: quantity, power: quantity, hull: z.number().int().min(1).max(100_000), shield: z.number().int().min(0).max(100_000), speed: z.number().positive().max(400) }),
-  slots: z.array(z.strictObject({ id: z.string().regex(/^[a-z]+-\d+$/), type: slotType })).min(1),
+  slots: z.array(z.strictObject({ id: z.string().regex(/^[a-z]+-\d+$/), type: slotType, mount: z.enum(['fixed', 'port', 'starboard', 'turret']).optional() })).min(1),
 });
 const weighted = z.array(z.strictObject({ resource: id('resource'), weight: z.number().int().min(1) })).min(1);
 const sectorSchema = z.strictObject({
@@ -236,6 +241,7 @@ const enemySchema = z.strictObject({
   speed: z.number().positive().max(400),
   collisionRadius: z.number().positive(),
   weapon: weaponSchema,
+  mount: z.strictObject({ kind: mountKind, turnDegreesPerSecond: z.number().int().min(10).max(720) }),
   bounty: quantity,
   captureHull: id('hull').nullable().default(null),
   security: z.number().int().min(0).max(500),
@@ -827,7 +833,14 @@ export function loadContent(raw: RawContent): Content {
   for (const e of enemies.values()) overCap(e.id, e.defence.armourPermille, e.defence.shieldResist, e.defence.hullResist);
   for (const hull of hulls.values()) {
     if (new Set(hull.slots.map((s) => s.id)).size !== hull.slots.length) errors.push(`${hull.id}: duplicate slot ids`);
+    // Every gun sits on a hardpoint with a firing arc (M6-COMBAT-01); nothing else has one.
+    for (const slot of hull.slots) {
+      if (slot.type === 'weapon' && slot.mount === undefined) errors.push(`${hull.id}: weapon slot ${slot.id} needs a mount (fixed, port, starboard or turret)`);
+      if (slot.type !== 'weapon' && slot.mount !== undefined) errors.push(`${hull.id}: ${slot.id} is not a weapon slot and cannot have a mount`);
+    }
   }
+  // A creature's bite or a construct's pulse has no gun to point; a crewed ship's guns always do.
+  for (const e of enemies.values()) if (e.mount.kind === 'omni' && !e.creature && !e.construct) errors.push(`${e.id}: only a creature or a construct fires all round (omni); a ship's guns need a mount with arcs`);
   const allStationDefs = [...sectors.values()].flatMap((x) => x.stations);
   for (const x of expeditions.values()) {
     for (const st of [...x.launchFrom, ...x.haul.to]) if (!allStationDefs.some((d) => d.id === st)) errors.push(`${x.id}: unknown station ${st}`);
@@ -1467,6 +1480,27 @@ function checkCombatContent(combat: CombatRulesDef, authored: readonly (ModuleDe
     const w = m.effects.weapon;
     if (w?.missile && w.cadenceTicks < 10) errors.push(`${m.id}: missiles fire in salvos (cadence at least 10 ticks)`);
   }
+  errors.push(...checkMounts(combat.mounts));
+  return errors;
+}
+
+/**
+ * Firing arcs (M6-COMBAT-01): every hull mount covers the nose, so pointing at a target brings every gun to bear; a
+ * side mount covers its own flank and never the other one (it cannot fire through the hull); a fixed mount is
+ * narrower than a turret; a broadside covers both flanks and not the nose; omni covers everything.
+ */
+function checkMounts(mounts: CombatRulesDef['mounts']): string[] {
+  const errors: string[] = [];
+  const covers = (kind: keyof CombatRulesDef['mounts'], degrees: number): boolean => mounts[kind].arcs.some((a) => Math.abs((((degrees - a.centre) % 360) + 540) % 360 - 180) <= a.width / 2);
+  const span = (kind: keyof CombatRulesDef['mounts']): number => mounts[kind].arcs.reduce((n, a) => n + a.width, 0);
+  for (const kind of ['fixed', 'port', 'starboard', 'turret'] as const) if (!covers(kind, 0)) errors.push(`combat: the ${kind} mount must cover the nose (0°)`);
+  if (!covers('port', -90) || covers('port', 90)) errors.push('combat: a port mount covers its own flank (-90°) and never starboard (+90°)');
+  if (!covers('starboard', 90) || covers('starboard', -90)) errors.push('combat: a starboard mount covers its own flank (+90°) and never port (-90°)');
+  if (span('fixed') >= span('turret')) errors.push('combat: a fixed mount must be narrower than a turret');
+  if (!covers('broadside', 90) || !covers('broadside', -90) || covers('broadside', 0)) errors.push('combat: a broadside covers both flanks and not the nose');
+  if (span('omni') < 360) errors.push('combat: an omni mount covers all round (360°)');
+  if (mounts.fixed.tracks) errors.push('combat: a fixed mount does not track');
+  if (!mounts.turret.tracks) errors.push('combat: a turret tracks');
   return errors;
 }
 

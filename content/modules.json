@@ -52,11 +52,12 @@
       "slotType": "weapon",
       "power": 10,
       "price": 600,
+      "kit": "kit.module.autocannon",
       "editions": ["efficient", "heavy", "precision"],
       "effects": {
-        "weapon": { "dps": 16, "range": 160, "hullPermille": 1150, "shieldPermille": 850, "disablePermille": 300, "type": "kinetic", "heatPerSecond": 8 }
+        "weapon": { "dps": 16, "range": 160, "hullPermille": 1150, "shieldPermille": 850, "disablePermille": 300, "type": "kinetic", "heatPerSecond": 8, "cadenceTicks": 15 }
       },
-      "description": "Union Works chain gun. Chews through hull plating, less good against shields."
+      "description": "Union Works autocannon: two heavy rounds a second. Chews through hull plating, less good against shields."
     },
     {
       "id": "module.weapon.pulse-laser-mk1",
@@ -64,11 +65,12 @@
       "slotType": "weapon",
       "power": 14,
       "price": 850,
+      "kit": "kit.module.pulse-laser",
       "editions": ["efficient", "heavy", "precision"],
       "effects": {
-        "weapon": { "dps": 18, "range": 190, "hullPermille": 900, "shieldPermille": 1200, "disablePermille": 300, "type": "energy", "heatPerSecond": 10 }
+        "weapon": { "dps": 18, "range": 190, "hullPermille": 900, "shieldPermille": 1200, "disablePermille": 300, "type": "energy", "heatPerSecond": 10, "cadenceTicks": 20 }
       },
-      "description": "Longer reach and strips shields fast. Draws more power."
+      "description": "Three pulses every two seconds, with longer reach; strips shields fast. Draws more power."
     },
     {
       "id": "module.weapon.ion-cannon-mk1",
@@ -76,9 +78,10 @@
       "slotType": "weapon",
       "power": 16,
       "price": 1400,
+      "kit": "kit.module.ion-cannon",
       "editions": ["efficient", "heavy", "precision"],
       "effects": {
-        "weapon": { "dps": 9, "range": 175, "hullPermille": 400, "shieldPermille": 1300, "disablePermille": 2000, "type": "ion", "heatPerSecond": 9 }
+        "weapon": { "dps": 9, "range": 175, "hullPermille": 400, "shieldPermille": 1300, "disablePermille": 2000, "type": "ion", "heatPerSecond": 9, "cadenceTicks": 24 }
       },
       "description": "Strips shields and knocks out engines and guns while barely scratching the hull. The tool for taking ships, not wrecking them."
     },

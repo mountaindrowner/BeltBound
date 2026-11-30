@@ -1,0 +1,45 @@
+{
+  "id": "kit.mount.turret-ring",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Turret ring: the round dorsal base a turret swivels on. Drawn under any gun on a turret mount; it turns with the hull, the gun on it does not.",
+  "forward": "north",
+  "size": [
+    9,
+    9
+  ],
+  "pivot": [
+    4,
+    4
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "auto"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 0,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    ".........",
+    "...DDD...",
+    "..DSSSD..",
+    ".DSSDSSD.",
+    ".DSDDDSD.",
+    ".DSSDSSD.",
+    "..DSSSD..",
+    "...DDD...",
+    "........."
+  ],
+  "anchors": []
+}

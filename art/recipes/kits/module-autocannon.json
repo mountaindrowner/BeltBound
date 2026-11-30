@@ -1,0 +1,51 @@
+{
+  "id": "kit.module.autocannon",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Autocannon Mk I: one heavy barrel with a dark muzzle brake and an ochre feed band, on a squat breech. Pivot at the breech: on a turret it swivels there.",
+  "forward": "north",
+  "size": [
+    7,
+    10
+  ],
+  "pivot": [
+    3,
+    7
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "O": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    ".......",
+    "...D...",
+    "...S...",
+    "...S...",
+    "...S...",
+    "..SSS..",
+    ".SSOSS.",
+    ".SDDDS.",
+    ".SSSSS.",
+    "......."
+  ],
+  "anchors": []
+}

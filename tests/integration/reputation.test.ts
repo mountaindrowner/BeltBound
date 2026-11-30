@@ -116,10 +116,12 @@ describe('raiders remember', () => {
   function killIt(s0: GameState): { s: GameState; events: GameEvent[] } {
     let s = steps(content, s0, HOLD, 2);
     const e = s.encounter.enemy!;
-    s = { ...s, target: e.id, combat: { ...s.combat, firing: true }, encounter: { ...s.encounter, enemy: { ...e, x: s.ship.x + 60, y: s.ship.y, hull: 1, shield: 0 } } };
+    // Nose on it (the Kestrel's gun is a fixed forward mount) and one autocannon cycle to fire (M6-COMBAT-01).
+    s = { ...s, ship: { ...s.ship, heading: Math.PI / 2 }, target: e.id, combat: { ...s.combat, firing: true }, encounter: { ...s.encounter, enemy: { ...e, x: s.ship.x + 60, y: s.ship.y, hull: 1, shield: 0 } } };
     const events: GameEvent[] = [];
-    s = steps(content, s, HOLD, 2, events);
+    for (let i = 0; i < 16 && !events.some((x) => x.type === 'EnemyDestroyed'); i++) s = steps(content, s, HOLD, 1, events);
     expect(events.some((x) => x.type === 'EnemyDestroyed')).toBe(true);
+    s = steps(content, s, HOLD, 1, events);
     return { s, events };
   }
 

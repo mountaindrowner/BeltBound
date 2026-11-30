@@ -389,11 +389,12 @@ describe('Helix security (masterplan §9: patrol corvette, shield frigate)', () 
 
   it('destroying one pays nothing and costs Helix standing through the shared reputation code', () => {
     let s = steps(content, corridor(-70), HOLD, 2);
-    s = { ...s, encounter: { ...s.encounter, enemy: { ...s.encounter.enemy!, x: s.ship.x + 100, hull: 1, shield: 0 } } };
+    // Nose on it and one gun cycle to fire (M6-COMBAT-01: fixed forward guns, autocannon cadence).
+    s = { ...s, ship: { ...s.ship, heading: Math.PI / 2 }, encounter: { ...s.encounter, enemy: { ...s.encounter.enemy!, x: s.ship.x + 100, y: s.ship.y, hull: 1, shield: 0 } } };
     s = must(content, s, { type: 'SetFiring', firing: true });
     const events: GameEvent[] = [];
     const credits = s.credits;
-    s = steps(content, s, HOLD, 5, events);
+    s = steps(content, s, HOLD, 16, events);
     expect(events.find((e) => e.type === 'EnemyDestroyed')).toMatchObject({ bounty: 0 });
     expect(s.credits).toBe(credits);
     expect(s.reputation[HELIX]).toBe(-72);

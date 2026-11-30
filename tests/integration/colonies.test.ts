@@ -498,7 +498,8 @@ function defended(building: string): GameState {
 
 function raider(s: GameState, x: number, y: number, patch: Partial<EnemyState> = {}): GameState {
   const def = shipped.enemies.get('enemy.red-wake.skirmisher')!;
-  const enemy: EnemyState = { id: 'enemy.instance.9', def: def.id, x, y, heading: 0, hull: def.hull * 1000, shield: def.shield * 1000, lastHitTick: 0, mode: 'attack', cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null, ...ENEMY_EXTRAS, ...patch };
+  // Facing the ship: its guns are on a fixed forward mount (M6-COMBAT-01 firing arcs).
+  const enemy: EnemyState = { id: 'enemy.instance.9', def: def.id, x, y, heading: Math.atan2(s.ship.x - x, -(s.ship.y - y)), hull: def.hull * 1000, shield: def.shield * 1000, lastHitTick: 0, mode: 'attack', cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null, ...ENEMY_EXTRAS, ...patch };
   return { ...s, encounter: { ...s.encounter, enemy, nextSpawnTick: null, nextEnemy: 10 } };
 }
 

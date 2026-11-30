@@ -1,0 +1,106 @@
+import type { MountKind } from '../domain/content-types.ts';
+import type { RegistrySprite } from './asset-registry.ts';
+import { rotateAnchor } from './pixel-math.ts';
+
+/**
+ * Who fired what, at a glance (M6-COMBAT-01; owner: "I can't tell who's from who … a unique look for ours, maybe a
+ * different shading or bordering"). Every shot carries its side in three ways, so hue is never the only cue
+ * (masterplan accessibility):
+ *
+ * - **Ours** (the player and allies): a long dash with a teal outline, a pale core and a short solid trail; beams
+ *   carry a teal edge on both sides; missiles a teal rim and an unbroken trail; the muzzle flash is a pale cross.
+ * - **Theirs** (hostiles): a diamond head with a coral outline, a hot core and a broken (dotted) trail; beams carry a
+ *   broken coral edge; missiles a coral rim and a dotted trail; the muzzle flash is a coral star.
+ *
+ * Each weapon keeps its own core colour and length (an autocannon round, a pulse, an ion bolt), so the type still
+ * reads; the side is the outline, the head's shape and the trail's rhythm. Palette colours only (art/style/palette.json).
+ * Pure: geometry and colours only; flight-scene.ts draws them.
+ */
+
+export type ShotSide = 'ours' | 'theirs';
+
+export interface SideLook {
+  /** The outline round a bolt's core, a beam's edges and a missile's head. */
+  readonly outline: number;
+  /** A darker second ring so the outline holds against bright skies. */
+  readonly rim: number;
+  /** The trail behind a bolt. */
+  readonly trail: number;
+  /** A bolt's head: a long dash (ours) or a diamond (theirs). */
+  readonly head: 'dash' | 'diamond';
+  /** Solid trail (ours) or a broken, dotted one (theirs). */
+  readonly trailStyle: 'solid' | 'broken';
+  /** Muzzle flash: a pale cross (ours) or a coral star (theirs). */
+  readonly flash: number;
+  readonly flashShape: 'cross' | 'star';
+}
+
+export const SIDE_LOOKS: Readonly<Record<ShotSide, SideLook>> = {
+  // coolant-teal 3 and 1; tessel-trace 3 (near white) for the flash.
+  ours: { outline: 0x74c5b3, rim: 0x235f67, trail: 0xc2f1da, head: 'dash', trailStyle: 'solid', flash: 0xf2ffff, flashShape: 'cross' },
+  // pelagi-coral 2 and 0; hazard-red 3 for the dotted trail and the flash.
+  theirs: { outline: 0xc4557f, rim: 0x4a1f45, trail: 0xef8269, head: 'diamond', trailStyle: 'broken', flash: 0xef8269, flashShape: 'star' },
+};
+
+/** A hostile bolt's hot core (hazard-red 4): the same for every hostile gun, so "theirs" is one look. */
+export const HOSTILE_CORE = 0xffd6a8;
+/** How often a hostile's continuous fire is drawn as a bolt (ticks), and how fast those bolts fly (px/s). */
+export const HOSTILE_BOLT_EVERY = 9;
+export const HOSTILE_BOLT_SPEED = 330;
+
+/**
+ * Where bolts fired on earlier ticks are along their flight now: for each tick `k` back (0 = this tick) on which the
+ * gun fired, its share of the way from muzzle to target (0 at the muzzle, 1 on arrival). `fired(k)` says whether the
+ * gun fired `k` ticks ago; bolts take `flightTicks` to arrive (at least one). Oldest first.
+ */
+export function boltsInFlight(fired: (ticksAgo: number) => boolean, flightTicks: number): number[] {
+  const f = Math.max(1, Math.round(flightTicks));
+  const out: number[] = [];
+  for (let k = f; k >= 0; k--) if (fired(k)) out.push(k / f);
+  return out;
+}
+
+/** Ticks a bolt at `speed` px/s takes to cross `distance` px (30 ticks a second), at least one. */
+export function flightTicks(distance: number, speed: number): number {
+  return Math.max(1, Math.round((distance / Math.max(1, speed)) * 30));
+}
+
+/** A gun's barrel length on its kit (pivot to the tip), or a stub when the gun has no kit drawn. */
+export function barrelLength(kit: Pick<RegistrySprite, 'pivot'> | undefined): number {
+  return kit === undefined ? 2 : Math.max(2, kit.pivot[1] - 1);
+}
+
+/**
+ * The muzzle in world offset from the ship's pivot: the mount's anchor turned with the hull, plus the barrel's length
+ * along the gun's own angle (hull heading plus its aim on a tracking mount; the hull heading on a fixed one).
+ */
+export function muzzleOffset(ax: number, ay: number, heading: number, gunAngle: number, barrel: number): { x: number; y: number } {
+  const base = rotateAnchor(ax, ay, heading);
+  return { x: base.x + Math.sin(gunAngle) * barrel, y: base.y - Math.cos(gunAngle) * barrel };
+}
+
+/** Ease a drawn gun's angle toward where it should point (radians per second); presentation only. */
+export function easeGun(current: number, target: number, maxStep: number): number {
+  let d = (target - current) % (Math.PI * 2);
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d < -Math.PI) d += Math.PI * 2;
+  return current + Math.max(-maxStep, Math.min(maxStep, d));
+}
+
+/**
+ * Which of a hostile's art anchors its fire leaves from (it has one abstract gun in the simulation): the gun anchors
+ * (`weapon-N`) on its sprite; a broadside fires from the flank facing the target (relative bearing sign), taking the
+ * anchors on that side in turn; a fixed or turret mount from its first gun anchor; without gun anchors, the nose (a
+ * creature's maw). Ship-local pixels from the pivot, ship facing north.
+ */
+export function hostileGunAnchor(meta: Pick<RegistrySprite, 'anchors' | 'pivot'>, mount: MountKind, bearing: number, beat: number): { x: number; y: number } {
+  const guns = meta.anchors.filter((a) => /^weapon-\d+$/.test(a.id)).sort((a, b) => Number(a.id.slice(7)) - Number(b.id.slice(7)));
+  if (guns.length === 0) return { x: 0, y: -meta.pivot[1] + 2 };
+  if (mount === 'broadside') {
+    const side = guns.filter((a) => (bearing >= 0 ? a.x > 0 : a.x < 0));
+    const pool = side.length > 0 ? side : guns;
+    const a = pool[Math.abs(beat) % pool.length]!;
+    return { x: a.x, y: a.y };
+  }
+  return { x: guns[0]!.x, y: guns[0]!.y };
+}

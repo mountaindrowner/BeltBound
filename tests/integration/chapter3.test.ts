@@ -367,7 +367,9 @@ function beatJackal(state: GameState, withPod: boolean): GameState {
   const labels = missionMarkers(content, s).map((m) => [m.x, m.y]);
   expect(labels).toEqual(expect.arrayContaining([[post.x, post.y], [dazzle.x, dazzle.y]]));
   s = at(s, post.x - post.radius - 150, post.y);
-  // Kite it at ion range: shields first, then the disable meter.
+  // Hold it at ion range: shields first, then the disable meter. (M6-COMBAT-01: the Kestrel's gun is a fixed forward
+  // mount, so the pilot no longer backs away from it, which would turn the gun off it: inside reach it holds the stick
+  // still and the ship keeps its nose on the target.)
   for (let i = 0; i < 120 * SECOND; i++) {
     const e = s.encounter.enemy;
     let input = { thrust: { x: 1, y: 0 }, brake: false };
@@ -378,7 +380,7 @@ function beatJackal(state: GameState, withPod: boolean): GameState {
       const dy = e.y - s.ship.y;
       const d = Math.hypot(dx, dy) || 1;
       if (e.shield === 0 && s.tick < e.disabledUntilTick) break;
-      input = d > 165 ? { thrust: { x: dx / d, y: dy / d }, brake: false } : d < 155 ? { thrust: { x: -dx / d, y: -dy / d }, brake: false } : HOLD;
+      input = d > 165 ? { thrust: { x: dx / d, y: dy / d }, brake: false } : HOLD;
     }
     s = stepWorld(content, s, input).state;
   }

@@ -132,12 +132,18 @@ describe('routing', () => {
     expect(loopLevels(content, { ...s, sectorId: 'sector.cinder.ember-ring', asteroids: [], ship: { ...s.ship, x: vent.x, y: vent.y } }, 0, false).vent).toBe(true);
   });
 
-  it('the player weapon sounds only while really firing at a target in range, in its own timbre', () => {
+  it('the player weapon sounds only while really firing at a target in range and in arc, in its own timbre and cadence', () => {
     const s = base();
-    const enemy = { id: 'enemy.instance.1', def: 'enemy.red-wake.skirmisher', x: s.ship.x + 100, y: s.ship.y, heading: 0, hull: 140_000, shield: 0, lastHitTick: 0, mode: 'attack' as const, cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null, ...ENEMY_EXTRAS };
+    // Ahead of the Kestrel's fixed forward gun (M6-COMBAT-01 firing arcs).
+    const ahead = { x: s.ship.x + Math.sin(s.ship.heading) * 100, y: s.ship.y - Math.cos(s.ship.heading) * 100 };
+    const enemy = { id: 'enemy.instance.1', def: 'enemy.red-wake.skirmisher', x: ahead.x, y: ahead.y, heading: 0, hull: 140_000, shield: 0, lastHitTick: 0, mode: 'attack' as const, cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null, ...ENEMY_EXTRAS };
     const firing: GameState = { ...s, encounter: { ...s.encounter, enemy }, target: enemy.id, combat: { ...s.combat, firing: true } };
-    expect(playerFire(content, firing)).toEqual({ cue: 'combat.autocannon', perSecond: 8 });
+    // Two heavy rounds a second (M6-COMBAT-01: slower, bigger starter shots).
+    expect(playerFire(content, firing)).toEqual({ cue: 'combat.autocannon', perSecond: 2 });
     expect(playerFire(content, { ...firing, combat: { ...firing.combat, firing: false } })).toBeNull();
+    // Abeam of the fixed gun (out of its arc): silent.
+    const abeam = { x: s.ship.x + Math.cos(s.ship.heading) * 100, y: s.ship.y + Math.sin(s.ship.heading) * 100 };
+    expect(playerFire(content, { ...firing, encounter: { ...firing.encounter, enemy: { ...enemy, ...abeam } } })).toBeNull();
     expect(playerFire(content, { ...firing, encounter: { ...firing.encounter, enemy: { ...enemy, x: s.ship.x + 900 } } })).toBeNull();
   });
 

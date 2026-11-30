@@ -107,7 +107,8 @@ describe('market memory (masterplan 3.1: learn spreads and cargo limits)', () =>
   it('being towed in counts as a visit, and memory round-trips through a save', () => {
     let s = pilot();
     s = { ...s, sectorId: 'sector.anchor.shale-belt', asteroids: [], ship: { ...s.ship, x: 0, y: 0 }, combat: { ...s.combat, hull: 1, shield: 0 } };
-    s = { ...s, encounter: { ...s.encounter, enemy: { id: 'enemy.instance.9', def: 'enemy.red-wake.skirmisher', x: 60, y: 0, heading: 0, hull: 140_000, shield: 40_000, lastHitTick: 0, mode: 'attack', cycle: 21, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null, ...ENEMY_EXTRAS } } };
+    // It faces the ship (west): its guns are on a fixed forward mount (M6-COMBAT-01 firing arcs).
+    s = { ...s, encounter: { ...s.encounter, enemy: { id: 'enemy.instance.9', def: 'enemy.red-wake.skirmisher', x: 60, y: 0, heading: -Math.PI / 2, hull: 140_000, shield: 40_000, lastHitTick: 0, mode: 'attack', cycle: 21, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null, ...ENEMY_EXTRAS } } };
     for (let i = 0; i < 10 && s.dockedAt === null; i++) s = steps(content, s, IDLE, 1);
     expect(s.dockedAt).toBe(DOCK);
     expect(s.marketMemory[DOCK]).toEqual({ tick: s.tick, stock: s.markets[DOCK]!.stock });
