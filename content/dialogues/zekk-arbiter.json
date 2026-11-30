@@ -15,7 +15,7 @@
     "meet": {
       "speaker": "Zekk-of-Nine",
       "expression": "pleased",
-      "text": "Zekk-of-Nine, arbiter of the Mutual, third chair, ninth ledger. I am retained by nobody, which is to say by both. The Union owes the rock its work. Helix owes the rock its first day. The rock owes everyone nickel. Three debts, no payment. This is the most beautiful dispute I have ever been sent.",
+      "text": "Zekk-of-Nine, arbiter of the Mutual, third chair, ninth ledger. I am retained by nobody, which is to say by both.\n\nThe Union owes the rock its work.\nHelix owes the rock its first day.\nThe rock owes everyone nickel.\nThree debts, no payment.\nThis is the most beautiful dispute I have ever been sent.",
       "choices": [
         { "id": "how", "text": "How does a Mutual arbitration work?", "next": "how", "effects": [{ "type": "flag", "key": "zekk.met" }] },
         { "id": "fee", "text": "Who pays your fee?", "next": "fee", "effects": [{ "type": "flag", "key": "zekk.met" }] },
@@ -24,7 +24,7 @@
     },
     "how": {
       "speaker": "Zekk-of-Nine",
-      "text": "First, the claim is walked: every stake, every survey, every hour of work, counted where it lies, not where it is written. Second, the walker swears on all three arms to the count. Third, I rule. Nobody likes the third part. Everybody signs the second part first, which is the trick of it.",
+      "text": "First, the claim is walked: every stake, every survey, every hour of work, counted where it lies, not where it is written.\nSecond, the walker swears on all three arms to the count.\nThird, I rule.\n\nNobody likes the third part. Everybody signs the second part first, which is the trick of it.",
       "choices": [
         { "id": "walk", "text": "Who walks the claim?", "next": "walk", "effects": [] },
         { "id": "bye", "text": "Clever trick.", "next": null, "effects": [] }
@@ -32,7 +32,7 @@
     },
     "walk": {
       "speaker": "Zekk-of-Nine",
-      "text": "Someone with a ship, a scanner and no flag on this rock. I have a chair. So: the Union's filing beacon and the Helix survey marker, each read by a deep scan where it stands. Then the old survey camp to the west: its work log is the only honest hour anyone has spent here. Bring me the three counts and swear to them.",
+      "text": "Someone with a ship, a scanner and no flag on this rock. I have a chair.\n\nSo:\nthe Union's filing beacon, read by a [[DEEP SCAN]] where it stands;\nthe Helix survey marker, the same;\nand the old survey camp to the west: its work log is the only honest hour anyone has spent here.\n\nBring me the three counts and swear to them.",
       "choices": [
         { "id": "yes", "text": "I'll walk it for you.", "next": "retained", "effects": [{ "type": "flag", "key": "zekk.retained" }] },
         { "id": "later", "text": "I'll keep it in mind.", "next": null, "effects": [{ "type": "flag", "key": "zekk.retained" }] }
@@ -40,12 +40,12 @@
     },
     "retained": {
       "speaker": "Zekk-of-Nine",
-      "text": "[klik-vek]. A debt now sits between us: I owe you a ruling, you owe me a walk. A Mutual arbitration is only two debts paying each other. Go.",
+      "text": "[klik-vek]. A debt now sits between us: I owe you a ruling, you owe me a walk.\nA Mutual arbitration is only two debts paying each other. Go.",
       "choices": [{ "id": "bye", "text": "Going.", "next": null, "effects": [] }]
     },
     "fee": {
       "speaker": "Zekk-of-Nine",
-      "text": "Both parties, in equal thirds. Yes, equal thirds of two parties. The third third is owed by whoever wins, and is collected later, with interest, as gratitude. Klykk arithmetic. It always balances eventually.",
+      "text": "Both parties, in equal thirds. Yes, equal thirds of two parties.\nThe third third is owed by whoever wins, and is collected later, with interest, as gratitude.\nKlykk arithmetic. It always balances eventually.",
       "choices": [
         { "id": "how", "text": "And the arbitration itself?", "next": "how", "effects": [] },
         { "id": "bye", "text": "It always balances.", "next": null, "effects": [] }
@@ -62,7 +62,7 @@
     },
     "count": {
       "speaker": "Zekk-of-Nine",
-      "text": "The walker returns. Have you the three counts? The Union beacon read, the Helix marker read, and the camp's log in your hold.",
+      "text": "The walker returns. Have you the three counts?\nThe Union beacon read, the Helix marker read, and the camp's work log recovered.",
       "choices": [
         { "id": "swear", "text": "I have all three. Rule.", "next": "swear", "effects": [], "requires": [{ "type": "flag", "key": "scanned.landmark.union-stake", "text": "Deep scan the Union filing beacon first (north of the rock)" }, { "type": "flag", "key": "scanned.landmark.helix-stake", "text": "Deep scan the Helix survey marker first (north-east of the rock)" }, { "type": "flag", "key": "salvaged.landmark.surveyors-camp", "text": "Recover the old survey camp's log first (west of the rock)" }] },
         { "id": "walk", "text": "What was I counting again?", "next": "walk", "effects": [] },
@@ -71,22 +71,22 @@
     },
     "swear": {
       "speaker": "Zekk-of-Nine",
-      "text": "Then the ritual, short form. The Union's beacon reads one filing and no work. The Helix marker reads one day and no work. The camp's log reads forty hours, by a surveyor who belonged to neither. So: the Union owes the rock its work, Helix owes it its first day, and the rock owes its walker the count. Swear the count is true, on all three arms. You have two. Swear on both and owe me the third.",
+      "text": "Then the ritual, short form.\nThe Union's beacon reads one filing and no work.\nThe Helix marker reads one day and no work.\nThe camp's log reads forty hours, by a surveyor who belonged to neither.\n\nSo: the Union owes the rock its work, Helix owes it its first day, and the rock owes its walker the count.\n\nSwear the count is true, on all three arms.\nYou have two. Swear on both and owe me the third.",
       "choices": [{ "id": "swear", "text": "I swear, on both arms. [klik-vek-klik]", "next": "ruled", "effects": [{ "type": "flag", "key": "deed.by-arbitration" }, { "type": "learn", "language": "language.clicktrade", "phrase": "formal-pact" }], "requires": [{ "type": "flag", "key": "scanned.landmark.union-stake", "text": "Deep scan the Union filing beacon first (north of the rock)" }, { "type": "flag", "key": "scanned.landmark.helix-stake", "text": "Deep scan the Helix survey marker first (north-east of the rock)" }, { "type": "flag", "key": "salvaged.landmark.surveyors-camp", "text": "Recover the old survey camp's log first (west of the rock)" }] }]
     },
     "ruled": {
       "speaker": "Zekk-of-Nine",
-      "text": "[klik-vek-klik]. Ruled: the rock is owed to whoever will pay all three debts, and only the walker offered. The deed is yours. The Union and Helix will each tell you they lost gracefully; they did not, but they signed the second part first. Register it with Banda. I will collect my third third later, as gratitude, with interest.",
+      "text": "[klik-vek-klik]. Ruled: the rock is owed to whoever will pay all three debts, and only the walker offered. The deed is yours.\n\nThe Union and Helix will each tell you they lost gracefully; they did not, but they signed the second part first.\nRegister it with Banda at Crown Watch, if she has not stamped it already. I will collect my third third later, as gratitude, with interest.",
       "choices": [{ "id": "bye", "text": "With interest.", "next": null, "effects": [] }]
     },
     "settled": {
       "speaker": "Zekk-of-Nine",
-      "text": "The dispute ended without me. A pity; it was beautiful. But a debt settled by someone else is still settled, and Klykk arithmetic balances eventually. Register your deed. I will stay a while and admire what is left of it.",
+      "text": "The dispute ended without me. A pity; it was beautiful.\nBut a debt settled by someone else is still settled, and Klykk arithmetic balances eventually.\n\nRegister your deed, if Banda has not stamped it already. I will stay a while and admire what is left of it.",
       "choices": [{ "id": "bye", "text": "Admire away.", "next": null, "effects": [] }]
     },
     "crown-threat": {
       "speaker": "Zekk-of-Nine",
-      "text": "The ship on the commons is a debt with guns on it. The Wake says Kepler billed it for a convoy it never touched. If you carry proof, a Mutual witness seal is as good as a customs seal, and it does not care who the Consortium is shooting at this week.",
+      "text": "The ship on the commons is a debt with guns on it.\nThe Wake says Kepler billed it for a convoy it never touched.\n\nIf you carry proof, a Mutual witness seal is as good as a customs seal, and it does not care who the Consortium is shooting at this week.",
       "choices": [
         { "id": "witness", "text": "I have both manifests. Witness them.", "next": "witness", "effects": [], "requires": [{ "type": "flag", "key": "salvaged.landmark.honest-weight", "text": "Recover the Honest Weight's manifest first (Narrow Crossing, south-east)" }, { "type": "flag", "key": "salvaged.landmark.quiet-tally", "text": "Recover the Quiet Tally's manifest first (Narrow Crossing, south-east)" }] },
         { "id": "bye", "text": "I'll bring them if I find them.", "next": null, "effects": [] }
@@ -94,17 +94,17 @@
     },
     "witness": {
       "speaker": "Zekk-of-Nine",
-      "text": "Honest Weight. Quiet Tally. I read: a corridor closed by Customs that day, a convoy sent round by the Breakwater, rock, and no raiders. I seal it, on three arms: the Mutual's witness. Now it must reach Crown Watch, and the Wake's pickets watch the Crown corridor from Crossing Customs to the Ore Crown Gate. Run it.",
+      "text": "Honest Weight. Quiet Tally. I read: a corridor closed by Customs that day, a convoy sent round by the Breakwater, rock, and no raiders.\nI seal it, on three arms: the Mutual's witness.\n\nNow it must reach Crown Watch, and the Wake's pickets watch the Crown corridor from Crossing Customs to the Ore Crown Gate. Run it.",
       "choices": [{ "id": "seal", "text": "Seal it.", "next": null, "effects": [{ "type": "flag", "key": "carry.manifests" }, { "type": "evasion", "run": "run.kepler.manifest-run", "action": "arm" }], "requires": [{ "type": "flag", "key": "salvaged.landmark.honest-weight", "text": "Recover the Honest Weight's manifest first (Narrow Crossing, south-east)" }, { "type": "flag", "key": "salvaged.landmark.quiet-tally", "text": "Recover the Quiet Tally's manifest first (Narrow Crossing, south-east)" }] }]
     },
     "witnessed": {
       "speaker": "Zekk-of-Nine",
-      "text": "The seal holds. The corridor waits, from just east of Crossing Customs to the Ore Crown Gate. Klykk do not run, as a rule; we are built for sitting. You are not.",
+      "text": "The seal holds. The corridor waits, from just east of Crossing Customs to the Ore Crown Gate.\nKlykk do not run, as a rule; we are built for sitting. You are not.",
       "choices": [{ "id": "bye", "text": "Running.", "next": null, "effects": [] }]
     },
     "quiet": {
       "speaker": "Zekk-of-Nine",
-      "text": "The dispute is settled, the debt with guns has gone home, and I have nothing left to arbitrate. I will stay a little. Beautiful disputes leave a shape behind.",
+      "text": "The dispute is settled, the debt with guns has gone home, and I have nothing left to arbitrate. I will stay a little.\nBeautiful disputes leave a shape behind.",
       "choices": [{ "id": "bye", "text": "Stay as long as you like.", "next": null, "effects": [] }]
     }
   }

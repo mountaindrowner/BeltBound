@@ -4,7 +4,7 @@
   "nodes": {
     "call": {
       "speaker": "Oriel Banda",
-      "text": "Crown Watch calling. Director Rook's office informs me that Helix's filing on Ore Crown has a new holder, and that it is you. I am not going to say what I think about that, because I am a claims officer, and claims officers register valid deeds. Bring it in.",
+      "text": "Crown Watch calling. Director Rook's office informs me that Helix's filing on Ore Crown has a new holder, and that it is you.\n\nI am not going to say what I think about that, because I am a claims officer, and claims officers register valid deeds.\nBring it in.",
       "choices": [
         { "id": "ok", "text": "On my way.", "next": null, "effects": [] },
         { "id": "feelings", "text": "No hard feelings?", "next": "feelings", "effects": [] }
@@ -12,7 +12,7 @@
     },
     "feelings": {
       "speaker": "Oriel Banda",
-      "text": "Some soft ones. The rock gets dug either way, and that was always the point. Come and get your stamp.",
+      "text": "Some soft ones. The rock gets dug either way, and that was always the point.\nCome and get your stamp.",
       "choices": [{ "id": "ok", "text": "On my way.", "next": null, "effects": [] }]
     }
   }
