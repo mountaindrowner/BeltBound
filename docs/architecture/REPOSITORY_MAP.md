@@ -140,3 +140,4 @@ node_modules/                     [G,L]
 - `docs/design/world-scale.md` [T] the doubling rule per kind; `tests/integration/world-scale.test.ts`, fixture `save-v21-*` [T]; `docs/testing/evidence/m6-world-scale/` [R]
 - `audio/provenance/music.*.gritfolk.*.md` [T] the gritty-folk music redo; `docs/testing/evidence/m5-audio-03/` [R]
 - `tools/voice/{motion,stims,dsp}.ts`, `audio/voice/profiles.json`, `audio/provenance/voice.m5-voice-02.md` [T] voice motion, stims and species profiles (M5-VOICE-02); `docs/testing/evidence/m5-voice-02/` [R]
+- `docs/production/ROADMAP.md` [T] stocktake and phases A–H (above NEXT)
