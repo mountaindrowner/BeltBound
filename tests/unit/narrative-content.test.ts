@@ -1,0 +1,47 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { lintNarrativeText } from '../../src/application/text-layout.ts';
+
+// The owner-approved writing rules (narrative/style/house-voice.md, .claude/rules/narrative.md) that a machine can check,
+// run over every shipped line: no em dashes, balanced [[REFERENCES]] in capitals, no empty pages or lines,
+// and no page over 50 words. Craft (voice, comedy, facts) is reviewed by the narrative-writing skill, not here.
+
+interface Choice { readonly text?: string }
+interface Node { readonly text: string; readonly choices?: readonly Choice[] }
+interface Step { readonly id: string; readonly text?: string; readonly detail?: string | null; readonly dockedText?: string; readonly short?: string }
+
+const root = new URL('../../content/', import.meta.url);
+const read = <T>(path: string): T => JSON.parse(readFileSync(new URL(path, root), 'utf8')) as T;
+
+function shippedLines(): { where: string; text: string }[] {
+  const out: { where: string; text: string }[] = [];
+  for (const file of readdirSync(new URL('dialogues/', root)).filter((f) => f.endsWith('.json')).sort()) {
+    const d = read<{ nodes: Record<string, Node> }>(`dialogues/${file}`);
+    for (const [id, node] of Object.entries(d.nodes)) {
+      out.push({ where: `${file} ${id}`, text: node.text });
+      (node.choices ?? []).forEach((c, i) => { if (c.text) out.push({ where: `${file} ${id} choice ${i}`, text: c.text }); });
+    }
+  }
+  const t = read<{ steps: Step[]; lessons: Step[] }>('tutorial.json');
+  for (const s of [...t.steps, ...t.lessons]) for (const key of ['text', 'detail', 'dockedText'] as const) { const v = s[key]; if (v) out.push({ where: `tutorial ${s.id}.${key}`, text: v }); }
+  return out;
+}
+
+describe('shipped narrative text follows the writing rules (M6-TEXT-01)', () => {
+  const lines = shippedLines();
+
+  it('reads every dialogue line and tutorial card', () => {
+    expect(lines.length).toBeGreaterThan(900);
+  });
+
+  it('has no em dashes, broken references, empty pages or pages over 50 words', () => {
+    const problems = lines.flatMap((l) => lintNarrativeText(l.text).map((p) => `${l.where}: ${p.code} (${p.message})`));
+    expect(problems).toEqual([]);
+  });
+
+  it('keeps short chips plain: no markup in a tutorial chip', () => {
+    const t = read<{ steps: Step[]; lessons: Step[] }>('tutorial.json');
+    const marked = [...t.steps, ...t.lessons].filter((s) => s.short && /\[\[|\]\]|\n/.test(s.short)).map((s) => s.id);
+    expect(marked).toEqual([]);
+  });
+});

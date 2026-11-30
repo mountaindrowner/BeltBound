@@ -429,8 +429,8 @@
               "id": "encounter.kade-breaker",
               "enemy": "enemy.red-wake.breaker",
               "sector": "sector.drift.broken-armada",
-              "x": 560,
-              "y": -300,
+              "x": 1120,
+              "y": -600,
               "radius": 600,
               "hullPermille": 1000
             }

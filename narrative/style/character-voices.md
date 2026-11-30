@@ -37,7 +37,7 @@ Cards follow the bible's template (§V.6) and the eccentric-character formula (I
 ## Mara Venn (independent salvage captain)
 
 - **Want:** jobs that pay and a Reach where independents still exist.
-- **Voice:** terse radio register, names first ("Kestrel, Mara."), dry understatement, one detail that tells you how she lives ("tied up where Sorrel can't see my paperwork").
+- **Voice:** brief radio register (short because radio time is money, not because she is clipped; long scenes are laid out, not cut), names first ("Kestrel, Mara."), dry understatement, one detail that tells you how she lives ("tied up where Sorrel can't see my paperwork").
 - **Never:** speeches, explaining her own feelings, ending on a moral.
 - The shipped hail is already in this voice; it is the reference for her.
 

@@ -59,7 +59,7 @@
       "speaker": "Captain Kade",
       "expression": "stern",
       "text": "Then come and break her. The Breaker could not stop you. The Crownbreaker has heard about that.",
-      "choices": [{ "id": "go", "text": "Here I come.", "next": null, "effects": [{ "type": "flag", "key": "kade.crown-fight" }, { "type": "flag", "key": "kade.crown-gone" }, { "type": "encounter", "id": "encounter.crownbreaker", "enemy": "enemy.red-wake.crownbreaker", "sector": "sector.kepler.ore-crown", "x": 1750, "y": 700, "radius": 480, "hullPermille": 1000 }] }]
+      "choices": [{ "id": "go", "text": "Here I come.", "next": null, "effects": [{ "type": "flag", "key": "kade.crown-fight" }, { "type": "flag", "key": "kade.crown-gone" }, { "type": "encounter", "id": "encounter.crownbreaker", "enemy": "enemy.red-wake.crownbreaker", "sector": "sector.kepler.ore-crown", "x": 3500, "y": 1400, "radius": 480, "hullPermille": 1000 }] }]
     },
     "siege-warn": {
       "speaker": "Captain Kade",

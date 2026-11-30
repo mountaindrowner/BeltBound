@@ -597,7 +597,8 @@ describe('chapter 3.3, Broken Armada', () => {
     expect(s.encounter.scripted.map((e) => e.id)).toEqual(['encounter.kade-breaker']);
     // Kade's ship is now the Breaker: his contact has gone, and the post is on the chart.
     expect(visibleContacts(content.sectors.get(BROKEN)!, s).map((c) => c.id)).toEqual([]);
-    expect(missionMarkers(content, s)).toContainEqual({ x: 560, y: -300, label: "Beat Kade's Breaker in the graveyard core", kind: 'site' });
+    // M6-WORLD-SCALE: the fight site doubled with the sector (it was missed in the dialogue effect until M6-TEXT-01).
+    expect(missionMarkers(content, s)).toContainEqual({ x: 1120, y: -600, label: "Beat Kade's Breaker in the graveyard core", kind: 'site' });
     // The fight is chosen: the HUD names it alone now.
     expect(selectHud(content, s).objective).toBe("Broken Armada: Beat Kade's Breaker in the graveyard core");
     // A save with the fight armed round-trips exactly, and plays on the same.
