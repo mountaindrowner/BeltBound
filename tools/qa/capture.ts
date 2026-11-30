@@ -3150,7 +3150,7 @@ try {
     check(samples.length > 30, `only ${samples.length} recorded samples were rendered`);
     check(seams.length === 0, `loop seams that may click after decoding: ${seams.map((s) => `${s.id} r=${s.seam!.correlation.toFixed(3)} jump ${s.seam!.jumpRatio.toFixed(1)}`).join(', ')}`);
     check(!(await page.evaluate(() => (window as unknown as { beltbornAudioRunning: () => boolean }).beltbornAudioRunning())), 'audio must not start before a gesture');
-    await player.tapWorld(-80, 240);
+    await player.tapWorld(-40, 80);
     await page.waitForTimeout(300);
     const running = await page.evaluate(() => (window as unknown as { beltbornAudioRunning: () => boolean }).beltbornAudioRunning());
     check(running, 'audio should start on the first touch');
@@ -3271,11 +3271,11 @@ try {
     // Brrk: tap, fly, TALK, answer.
     await coachOn(page, 'talk', 'world:contact.brrk-of-seven');
     check(((await page.locator('#coach .coach-line').textContent()) ?? '') === signalling, `undocked, PIP should drop "Undock." (got "${await page.locator('#coach .coach-line').textContent()}")`);
-    await player.flyTo(-240, 220, 30);
-    await player.tapWorld(-460, 300);
+    await player.flyTo(-120, 70, 30);
+    await player.tapWorld(-230, 110);
     s = await player.state();
     check(s.target === 'contact.brrk-of-seven', 'tapping Brrk did not select the contact');
-    await player.flyTo(-460, 300, 70);
+    await player.flyTo(-230, 110, 70);
     await coachOn(page, 'talk', 'element:#btn-action');
     await page.locator('#btn-action').tap();
     // M5-VOICE-01: first contact opens on the Kestrel's translator not working; ask PIP, smack it, "does it work?", "go on".
@@ -3317,10 +3317,10 @@ try {
     await page.waitForSelector('#panel', { state: 'hidden' });
     check((await objectiveText()).startsWith('The Empty Rock: Talk to Mara Venn'), `HUD should follow the pinned job, got "${await objectiveText()}"`);
     check(await page.locator('#btn-comms').isHidden(), 'COMMS should go dark once every call is answered');
-    await player.flyTo(340, 340, 30);
-    await player.tapWorld(340, 500);
+    await player.flyTo(170, 130, 30);
+    await player.tapWorld(170, 210);
     check((await player.state()).target === 'contact.mara-venn', "tapping Mara's tug did not select her");
-    await player.flyTo(340, 500, 80);
+    await player.flyTo(170, 210, 80);
     await page.locator('#btn-action').tap();
     await page.waitForSelector('button[data-choice="deal"]');
     await player.shot('22-mara.png');
@@ -3357,9 +3357,9 @@ try {
     }
     check(((await player.state()).cargo['resource.silicate'] ?? 0) >= 15, 'should be carrying 15 silicate');
     check((await objectiveText()).includes('Bring the silicate'), `the last step should be the hand-over, got "${await objectiveText()}"`);
-    await player.flyTo(340, 340, 30);
-    await player.tapWorld(340, 500);
-    await player.flyTo(340, 500, 80);
+    await player.flyTo(170, 130, 30);
+    await player.tapWorld(170, 210);
+    await player.flyTo(170, 210, 80);
     await page.locator('#btn-action').tap();
     await page.locator('button[data-choice="here"]').tap();
     await page.locator('button[data-choice="take"]').tap();
@@ -3380,8 +3380,8 @@ try {
     await page.waitForSelector('#panel', { state: 'hidden' });
     for (const [x, y] of [[555, -500], [660, -395], [765, -500]] as const) await player.flyTo(x, y, 22);
     check((await objectiveText()).startsWith('Hollow-17: Select the rock and CLAIM'), `after the survey the job should say claim, got "${await objectiveText()}"`);
-    await player.flyTo(120, 220, 30);
-    // Close in first, then select: from (120, 220) the rock's centre sits at the top edge of the screen.
+    await player.flyTo(60, 70, 30);
+    // Close in first, then select: from (60, 70) the rock's centre sits at the top edge of the screen.
     await player.flyTo(rock.x, rock.y, rock.radius + 45);
     await player.tapWorld(rock.x, rock.y);
     await page.locator('#btn-action').tap();
@@ -4014,7 +4014,7 @@ try {
       check(Object.keys(s.hangar[0]!.fit).length === 2, 'the Kestrel should keep its own fit in the hangar');
       await page.locator('#btn-undock').tap();
       await page.waitForSelector('#panel', { state: 'hidden' });
-      await player.flyTo(320, 440, 30);
+      await player.flyTo(160, 180, 30);
       await player.shot('22-flying-the-needle.png');
       check(((await page.locator('#hullbar').textContent()) ?? '').startsWith('Needle: hull 115/115'), 'HUD should name the Needle and its hull');
       await page.close();

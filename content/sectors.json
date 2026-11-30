@@ -9,7 +9,7 @@
       "edge": { "depth": 400, "opensWith": null },
       "start": {
         "x": 0,
-        "y": 190
+        "y": 55
       },
       "miningRange": 70,
       "stations": [
@@ -139,8 +139,8 @@
           "id": "contact.brrk-of-seven",
           "name": "Brrk-of-Seven",
           "sprite": "hull.klykk.vow",
-          "x": -460,
-          "y": 300,
+          "x": -230,
+          "y": 110,
           "heading": 0.9,
           "collisionRadius": 20,
           "talkRadius": 90,
@@ -151,8 +151,8 @@
           "id": "contact.mara-venn",
           "name": "Mara Venn \u00b7 Second Opinion",
           "sprite": "hull.ragline.sifter",
-          "x": 340,
-          "y": 500,
+          "x": 170,
+          "y": 210,
           "heading": 2.6,
           "collisionRadius": 26,
           "talkRadius": 100,
@@ -165,8 +165,8 @@
       "fixedAsteroids": [
         {
           "kind": "medium",
-          "x": 340,
-          "y": 120,
+          "x": 170,
+          "y": 20,
           "resource": "resource.ferrite-ore",
           "yield": 60
         }

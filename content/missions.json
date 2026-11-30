@@ -20,9 +20,9 @@
             { "id": "sell-ore", "kind": "sell", "resource": null, "units": 10, "text": "Mine ore and sell 10 units at Dock Nine", "short": "Sell ore at Dock Nine" },
             { "id": "fit-module", "kind": "flag", "key": "did.fit", "text": "Fit a module in the workshop", "short": "Fit a module" },
             { "id": "answer-signal", "kind": "flag", "key": "dialogue.done.dialogue.brrk.first-contact", "text": "Answer the signal south-west of the station", "short": "Answer the signal" },
-            { "id": "buoy-1", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 420, "y": 380, "radius": 45, "text": "Calibration: fly through buoy 1", "short": "Fly through buoy 1", "optional": true },
-            { "id": "buoy-2", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -60, "y": 680, "radius": 45, "text": "Calibration: fly through buoy 2", "short": "Fly through buoy 2", "optional": true },
-            { "id": "buoy-3", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -660, "y": 600, "radius": 45, "text": "Calibration: fly through buoy 3", "short": "Fly through buoy 3", "optional": true }
+            { "id": "buoy-1", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 210, "y": 150, "radius": 45, "text": "Calibration: fly through buoy 1", "short": "Fly through buoy 1", "optional": true },
+            { "id": "buoy-2", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -30, "y": 300, "radius": 45, "text": "Calibration: fly through buoy 2", "short": "Fly through buoy 2", "optional": true },
+            { "id": "buoy-3", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -330, "y": 260, "radius": 45, "text": "Calibration: fly through buoy 3", "short": "Fly through buoy 3", "optional": true }
           ],
           "effects": []
         }
