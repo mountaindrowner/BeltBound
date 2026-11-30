@@ -126,15 +126,13 @@ class Player {
     return this.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
   }
 
-  /** Where a world point currently is on screen, in CSS pixels. */
-  async screenOf(wx: number, wy: number): Promise<{ x: number; y: number }> {
-    const s = await this.state();
-    const rect = await this.page.locator('#game canvas').evaluate((c: HTMLCanvasElement) => {
-      const r = c.getBoundingClientRect();
-      return { left: r.left, top: r.top, width: r.width, height: r.height, lw: c.width, lh: c.height };
-    });
-    const scale = rect.width / rect.lw;
-    return { x: rect.left + rect.width / 2 + (wx - Math.round(s.ship.x)) * scale, y: rect.top + rect.height / 2 + (wy - Math.round(s.ship.y)) * scale };
+  /**
+   * Where a world point currently is on screen, in CSS pixels, as the game last drew it (the game's own probe: since
+   * M6-FEEL-01 the camera leads the ship and widens at speed, so the ship is not always in the middle); `scale` is CSS
+   * pixels per world unit.
+   */
+  async screenOf(wx: number, wy: number): Promise<{ x: number; y: number; scale: number }> {
+    return this.page.evaluate(([x, y]) => (window as unknown as { beltbornWorldToScreen: (x: number, y: number) => { x: number; y: number; scale: number } }).beltbornWorldToScreen(x!, y!), [wx, wy] as const);
   }
 
   /** A quick still touch on the play surface, as a finger tap. */
@@ -197,11 +195,8 @@ class Player {
         const lead = 5 / dt;
         const wx = eb.x + (eb.x - ea.x) * lead;
         const wy = eb.y + (eb.y - ea.y) * lead;
-        const c = document.querySelector('#game canvas') as HTMLCanvasElement;
-        const r = c.getBoundingClientRect();
-        const k = r.width / c.width;
-        const x = r.left + r.width / 2 + (wx - Math.round(b.ship.x)) * k;
-        const y = r.top + r.height / 2 + (wy - Math.round(b.ship.y)) * k;
+        // The game's own world-to-screen (the camera leads and widens, M6-FEEL-01).
+        const { x, y } = (window as unknown as { beltbornWorldToScreen: (x: number, y: number) => { x: number; y: number } }).beltbornWorldToScreen(wx, wy);
         const clear = document.elementFromPoint(x, y)?.id === 'surface';
         return { selected: false as const, x, y, clear };
       }, id);
@@ -1892,7 +1887,7 @@ async function breakerRetreat(browser: Browser, seals: string): Promise<void> {
     const p = await player.screenOf(e.x, e.y);
     // M5-HUD-01: the boss bar, its banners and the target chip (the old card's successors) never sit on the boss.
     const cards = (await Promise.all(['#boss-bar', '#banners', '#target-card'].map(async (sel) => ((await page.locator(sel).isVisible()) ? page.locator(sel).boundingBox() : null)))).filter((b) => b !== null && b.width > 0 && b.height > 0);
-    const r = content.enemies.get('enemy.red-wake.breaker')!.collisionRadius * (VIEW.height / 270);
+    const r = content.enemies.get('enemy.red-wake.breaker')!.collisionRadius * p.scale;
     frames++;
     if (cards.some((card) => card !== null && p.x + r > card.x && p.x - r < card.x + card.width && p.y + r > card.y && p.y - r < card.y + card.height)) covered++;
     if (!warned && (await page.locator('#target-warning').isVisible())) {
@@ -2786,11 +2781,8 @@ async function crownbreakerFight(browser: Browser, crownSave: string): Promise<v
         // M5-HUD-01: the boss bar, its banners and the target chip (the old card's successors), whichever show.
         const cards = ['boss-bar', 'banners', 'target-card'].map((id) => document.getElementById(id)).filter((n): n is HTMLElement => n !== null && !n.hidden && n.closest('[hidden]') === null && n.getBoundingClientRect().width > 0);
         if (!e || e.id !== bossId || cards.length === 0) return null;
-        const c = document.querySelector('#game canvas') as HTMLCanvasElement;
-        const cr = c.getBoundingClientRect();
-        const k = cr.width / c.width;
-        const x = cr.left + cr.width / 2 + (e.x - Math.round(st.ship.x)) * k;
-        const y = cr.top + cr.height / 2 + (e.y - Math.round(st.ship.y)) * k;
+        // The game's own world-to-screen (the camera leads and widens, M6-FEEL-01).
+        const { x, y, scale: k } = (window as unknown as { beltbornWorldToScreen: (x: number, y: number) => { x: number; y: number; scale: number } }).beltbornWorldToScreen(e.x, e.y);
         const r = (radius as number) * k;
         const deepest = cards.map((n) => {
           const b = n.getBoundingClientRect();

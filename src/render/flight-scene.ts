@@ -24,11 +24,22 @@ import type { GameEvent } from '../domain/state.ts';
 import { fittedModuleIds, shipStats } from '../domain/stats.ts';
 import type { AssetRegistry, RegistryBackground, RegistrySprite } from './asset-registry.ts';
 import { edgeMarkerPoint, type Rect } from './edge-markers.ts';
-import { lerp, lerpAngle, quantizeHeading, rotateAnchor } from './pixel-math.ts';
+import { lerp, lerpAngle, LOGICAL_HEIGHT, quantizeHeading, rotateAnchor } from './pixel-math.ts';
 import { advanceSkyClock, driftOffset, SkyBody, SkyScheduler, type SkyClock, type SkyDrift } from './sky-body.ts';
+import { pushOffset, REST_RIG, stepCamera, type CameraRig } from './flight-camera.ts';
+import { dustSpecks } from './motion-dust.ts';
+import { depthBlur } from './depth-blur.ts';
 
 /** Pixels of sky-body rendering per frame, shared by every living body in the sector (see docs/testing/evidence/performance.md). */
 const SKY_BUDGET = 5_000;
+
+
+/** Hit feedback on your own ship (M6-FEEL-01): the shield pulse and hull sparks are shown at most this often (ms). */
+const SHIELD_PULSE_GAP_MS = 180;
+const HULL_SPARK_GAP_MS = 150;
+/** How long the shield pulse lasts and how far its ring grows (logical pixels). */
+const SHIELD_PULSE_MS = 320;
+const SHIELD_PULSE_GROW = 6;
 
 
 export interface FlightSceneDeps {
@@ -46,6 +57,11 @@ export interface FlightSceneDeps {
   readonly reducedMotion: () => boolean;
   /** The HUD's boxes in view pixels, which edge markers keep out from under (M4-12). */
   readonly hudBoxes: () => readonly Rect[];
+  /**
+   * Widen the view (M6-FEEL-01): 1 is rest, smaller shows more of the world. main.ts resizes the logical canvas in
+   * whole steps and keeps its CSS box (src/render/flight-camera.ts); the scene keeps drawing 1:1 on whole pixels.
+   */
+  readonly zoomView: (zoom: number) => void;
 }
 
 /** One piece of an explosion: drifts, spins and fades. Render-only. */
@@ -144,7 +160,18 @@ export class FlightScene extends Phaser.Scene {
   /** The edge markers drawn on the last frame, in view pixels (read by the QA probe; render-only). */
   edgeMarks: { x: number; y: number }[] = [];
   private renderStart = 0;
-  private lastShieldHit = -100;
+  /** The flight camera's lead, widening and thrust push (src/render/flight-camera.ts); render memory only. */
+  private rig: CameraRig = REST_RIG;
+  /** Top speed by fit (shipStats is not free): recomputed when the state's revision changes. */
+  private topSpeed = { revision: -1, value: 1 };
+  /** Near-field dust and speed streaks, drawn behind the play layer. */
+  private dust!: Phaser.GameObjects.Graphics;
+  /** Your shield taking a hit: a ring that flares and grows, brightest toward the shooter (real ms since it started). */
+  private shieldPulse: { age: number; toward: number | null } | null = null;
+  private lastShieldPulseAt = -Infinity;
+  private lastHullSparkAt = -Infinity;
+  /** How long softening this sector's far layers took when it was entered (ms; 0 once they are cached). */
+  private softenMs = 0;
   private readonly landmarkSprites = new Map<string, Phaser.GameObjects.Image>();
   /** Chapter 6 images: vault seals and consoles by id, and a calmed creature resting (`calmed`). */
   private readonly nacreSprites = new Map<string, Phaser.GameObjects.Image>();
@@ -224,17 +251,23 @@ export class FlightScene extends Phaser.Scene {
       this.game.events.off(Phaser.Core.Events.POST_RENDER, postRender);
     });
 
+    // Depth of field (M6-FEEL-01): the far layers are drawn from softened copies (src/render/depth-blur.ts), made once.
+    const t0 = performance.now();
     for (const layer of bg.layers) {
       if (layer.kind === 'tile') {
-        const tile = this.add.tileSprite(0, 0, this.scale.width, this.scale.height, layer.id).setOrigin(0, 0).setScrollFactor(0);
+        const tile = this.add.tileSprite(0, 0, this.scale.width, this.scale.height, this.softened(layer.id, true)).setOrigin(0, 0).setScrollFactor(0);
         this.layers.push({ parallax: layer.parallax, tile });
       } else {
-        const landmark = this.add.image(0, 0, layer.id).setScrollFactor(0);
+        // A living sky body animates its own pixels every few frames and stays sharp; a still landmark is softened.
+        const landmark = this.add.image(0, 0, layer.sky ? layer.id : this.softened(layer.id, false)).setScrollFactor(0);
         if (layer.origin) landmark.setOrigin(layer.origin[0], layer.origin[1]);
         this.layers.push({ parallax: layer.parallax, landmark, screenAnchor: layer.screenAnchor ?? [0.5, 0.5], ...(layer.drift ? { drift: layer.drift } : {}) });
         if (layer.sky) this.living.push(this.livingSky(layer.id, layer.sky, landmark));
       }
     }
+    this.softenMs = performance.now() - t0;
+    // Dust over the far sky and under everything in the play layer.
+    this.dust = this.add.graphics();
     this.skyScheduler = new SkyScheduler(this.living.map((l) => l.body));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       for (const l of this.living) this.textures.remove(l.key);
@@ -279,6 +312,27 @@ export class FlightScene extends Phaser.Scene {
       this.readyFired = true;
       this.deps.onReady();
     }
+  }
+
+  /**
+   * The softened copy of a far layer's texture (`<id>.dof`), made on first use and kept for the session (textures
+   * outlive the scene's restarts), so entering a sector again costs nothing.
+   */
+  private softened(id: string, wrap: boolean): string {
+    const key = `${id}.dof`;
+    if (this.textures.exists(key)) return key;
+    const source = this.textures.get(id).getSourceImage() as HTMLImageElement | HTMLCanvasElement;
+    const w = source.width;
+    const h = source.height;
+    const canvas = this.textures.createCanvas(key, w, h);
+    if (!canvas || w <= 0 || h <= 0) return id;
+    const ctx = canvas.getContext();
+    ctx.drawImage(source, 0, 0);
+    const pixels = ctx.getImageData(0, 0, w, h);
+    pixels.data.set(depthBlur(pixels.data, w, h, wrap));
+    ctx.putImageData(pixels, 0, 0);
+    canvas.refresh();
+    return key;
   }
 
   /** A raw RGBA texture the body's animated frames are uploaded into; the image keeps its PNG until the first frame. */
@@ -686,10 +740,7 @@ export class FlightScene extends Phaser.Scene {
       if (e.type === 'StructureHit') this.structureHitFrame = this.frameCount;
       if (e.type === 'RamHit') this.shake(4, 420);
       if (e.type === 'GeneratorDown' || e.type === 'EscortsLaunched') this.shake(1.5, 200);
-      if (e.type === 'ShipHit' && e.hull > 0) {
-        this.shake(1.5, 120);
-        this.shipFlashLeft = 90;
-      }
+      if (e.type === 'ShipHit') this.shipHit(e.shield, e.hull);
       if (e.type === 'ShipDisabled') this.shake(4, 450);
       if (e.type === 'BoardingStarted' || e.type === 'EnemyDisabled') this.shake(1, 120);
       if (e.type === 'Docked') {
@@ -698,7 +749,6 @@ export class FlightScene extends Phaser.Scene {
         if (st) this.dockRing = { x: st.x, y: st.y, age: 0 };
       }
       if (e.type === 'ScanPulsed') this.pulseAge = 0;
-      if (e.type === 'ShipHit' && e.shield > 0) this.lastShieldHit = this.deps.game.state.tick;
       if (e.type === 'HostileHit' && (e.shield > 0 || e.deflected > 0)) {
         if (e.shield > 0) this.shieldShimmer.set(e.enemy, this.frameCount);
         // Armour turning a hit aside: a few sparks off the plate, on the side facing you (fixed fan, no randomness).
@@ -721,6 +771,48 @@ export class FlightScene extends Phaser.Scene {
     }
     if (rocksChanged) this.syncRocks();
     this.syncColony();
+  }
+
+  /**
+   * A hit on your ship (M6-FEEL-01), rate-limited in real time: the shield's share flares a pulse round the hull
+   * (brightest toward the shooter); the hull's share throws sparks off the side it came from, with the flash and a
+   * small shake (those two are off with Reduce motion).
+   */
+  private shipHit(shield: number, hull: number): void {
+    const state = this.deps.game.state;
+    if (state.dockedAt !== null) return;
+    const now = performance.now();
+    const ship = state.ship;
+    const foe = hostiles(state)
+      .map((h) => ({ h, d: Math.hypot(h.x - ship.x, h.y - ship.y) }))
+      .sort((a, b) => a.d - b.d)[0];
+    const toward = foe ? Math.atan2(foe.h.y - ship.y, foe.h.x - ship.x) : null;
+    if (shield > 0 && now - this.lastShieldPulseAt >= SHIELD_PULSE_GAP_MS) {
+      this.lastShieldPulseAt = now;
+      this.shieldPulse = { age: 0, toward };
+    }
+    if (hull > 0 && now - this.lastHullSparkAt >= HULL_SPARK_GAP_MS) {
+      this.lastHullSparkAt = now;
+      this.shake(1.5, 120);
+      this.shipFlashLeft = 90;
+      this.hullSparks(toward);
+    }
+  }
+
+  /** Hull sparks: a hot pop on the hull edge facing the shot and a fan of sparks thrown back out of it (fixed pattern). */
+  private hullSparks(toward: number | null): void {
+    const ship = this.deps.game.state.ship;
+    const a0 = toward ?? (this.frameCount % 8) * (Math.PI / 4);
+    const r = Math.max(6, Math.ceil(Math.max(this.shipMeta.size[0], this.shipMeta.size[1]) / 2) - 3);
+    const x = ship.x + Math.cos(a0) * r;
+    const y = ship.y + Math.sin(a0) * r;
+    this.pops.push({ x, y, age: 0, colour: 0xef8269, from: null });
+    const n = this.deps.reducedMotion() ? 3 : 6;
+    for (let i = 0; i < n; i++) {
+      const a = a0 + (i - (n - 1) / 2) * 0.38;
+      const speed = 55 + ((this.frameCount * 11 + i * 23) % 50);
+      this.debris.push({ x, y, age: 0, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life: 0.24 + (i % 3) * 0.06, size: i % 3 === 0 ? 2 : 1, colour: i % 2 ? 0xffe1a0 : i % 3 ? 0xffffff : 0xef8269 });
+    }
   }
 
   private shake(amp: number, ms: number): void {
@@ -1022,6 +1114,39 @@ export class FlightScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * Your shield taking a hit (M6-FEEL-01): a segmented ring round the hull flares and grows as it fades, with a bright
+   * solid arc on the side facing the shooter. Palette colours, whole pixels. Reduce motion keeps it still (no growth,
+   * no turn) and shorter; it still shows, since it is information, not decoration.
+   */
+  private drawShieldPulse(g: Phaser.GameObjects.Graphics, sx: number, sy: number, delta: number): void {
+    const p = this.shieldPulse;
+    if (p === null) return;
+    const still = this.deps.reducedMotion();
+    p.age += delta;
+    const life = still ? SHIELD_PULSE_MS * 0.7 : SHIELD_PULSE_MS;
+    if (p.age >= life || this.deps.game.state.dockedAt !== null) {
+      this.shieldPulse = null;
+      return;
+    }
+    const t = p.age / life;
+    const base = Math.max(14, Math.ceil(Math.max(this.shipMeta.size[0], this.shipMeta.size[1]) / 2) + 4);
+    const r = base + (still ? 0 : Math.round(t * SHIELD_PULSE_GROW));
+    const fade = t < 0.25 ? 1 : 1 - (t - 0.25) / 0.75;
+    // The whole shell: segments, first bright then the shield blue.
+    this.dashedRing(g, sx, sy, r, t < 0.3 ? 0xc2f1da : 0x7fb4ff, 0.95 * fade, still ? 0 : t * 0.15);
+    // The first instant: a solid flash of the whole shell, so the hit reads at phone size.
+    if (t < 0.3) g.lineStyle(2, 0xd6ecff, 0.75).strokeCircle(sx, sy, r);
+    // Where it was struck: a thick solid arc toward the shooter.
+    if (p.toward !== null) {
+      const span = 0.75;
+      g.lineStyle(2, t < 0.3 ? 0xffffff : 0xc2f1da, fade);
+      g.beginPath();
+      g.arc(sx, sy, r, p.toward - span / 2, p.toward + span / 2);
+      g.strokePath();
+    }
+  }
+
   /** A pirate breaks up: a flash, a ring, hull plates flying apart, embers and smoke. */
   /** Armour sparks: a short fan of hot pixels off the hull on the side facing the player. */
   private sparks(enemy: EnemyState, colour: number): void {
@@ -1086,6 +1211,12 @@ export class FlightScene extends Phaser.Scene {
     return { x: rect.left + (x - cam.scrollX) * scale, y: rect.top + (y - cam.scrollY) * scale, scale };
   }
 
+  /** The flight camera as last drawn (read by the QA probe; render memory only). */
+  cameraState(): { leadX: number; leadY: number; zoom: number; pushing: boolean; scrollX: number; scrollY: number; width: number; height: number; softenMs: number } {
+    const cam = this.cameras.main;
+    return { leadX: this.rig.shownX, leadY: this.rig.shownY, zoom: this.rig.zoom, pushing: this.rig.pushAge !== null, scrollX: cam.scrollX, scrollY: cam.scrollY, width: cam.width, height: cam.height, softenMs: Math.round(this.softenMs * 10) / 10 };
+  }
+
   override update(_time: number, delta: number): void {
     const { game } = this.deps;
     const t0 = performance.now();
@@ -1121,7 +1252,31 @@ export class FlightScene extends Phaser.Scene {
       k.sprite.setPosition(sx + Math.round(off.x), sy + Math.round(off.y)).setRotation(heading).setVisible(state.dockedAt === null).setAlpha(phased ? 0.45 : 1);
     }
 
-    const frameIndex = ship.throttle <= 0.02 || state.dockedAt !== null ? -1 : Math.min(2, Math.floor(ship.throttle * 2.2 + (state.tick % 4 < 2 ? 0.45 : 0)));
+    const cam = this.cameras.main;
+    // The flight camera (M6-FEEL-01): lead, widening and the thrust push, eased on real time; frozen while paused.
+    const paused = this.deps.isPaused();
+    const share = this.speedShare();
+    // The rest view's half size (the canvas is LOGICAL_HEIGHT tall at rest; widening keeps its shape).
+    const restHalf = { w: (cam.width * LOGICAL_HEIGHT) / cam.height / 2, h: LOGICAL_HEIGHT / 2 };
+    if (!paused) {
+      this.rig = stepCamera(this.rig, {
+        vx: ship.vx,
+        vy: ship.vy,
+        share,
+        throttle: ship.throttle,
+        heading: ship.heading,
+        dtMs: delta,
+        // The lead is a share of the rest view, so widening does not push the ship further out.
+        halfW: restHalf.w,
+        halfH: restHalf.h,
+        reducedMotion: this.deps.reducedMotion(),
+        still: state.dockedAt !== null || this.laneTransit,
+      });
+      this.deps.zoomView(this.rig.zoom);
+    }
+    // Thrust starting: the exhaust flares to its largest frame for the first part of the push.
+    const flare = this.rig.pushAge !== null && this.rig.pushAge < 180;
+    const frameIndex = ship.throttle <= 0.02 || state.dockedAt !== null ? -1 : flare ? 2 : Math.min(2, Math.floor(ship.throttle * 2.2 + (state.tick % 4 < 2 ? 0.45 : 0)));
     for (const e of this.exhausts) {
       if (frameIndex < 0) {
         e.sprite.setVisible(false);
@@ -1131,8 +1286,11 @@ export class FlightScene extends Phaser.Scene {
       e.sprite.setVisible(true).setFrame(this.exhaustFrames[frameIndex]!).setPosition(sx + Math.round(off.x), sy + Math.round(off.y)).setRotation(heading);
     }
 
-    const cam = this.cameras.main;
-    cam.setScroll(sx - Math.floor(cam.width / 2), sy - Math.floor(cam.height / 2));
+    // The view's centre: the ship plus the lead and the push, whole pixels (the canvas may just have been resized).
+    const push = pushOffset(this.rig);
+    const fx = sx + this.rig.shownX + push.x;
+    const fy = sy + this.rig.shownY + push.y;
+    cam.setScroll(fx - Math.floor(cam.width / 2), fy - Math.floor(cam.height / 2));
     // Shake: whole-pixel offsets from a fixed pattern, decaying; off with reduced motion.
     if (this.shakeLeft > 0) {
       this.shakeLeft -= delta;
@@ -1150,8 +1308,9 @@ export class FlightScene extends Phaser.Scene {
     else this.ship.clearTint();
     this.stepSky();
     for (const layer of this.layers) {
-      const px = Math.round(sx * layer.parallax);
-      const py = Math.round(sy * layer.parallax);
+      // Parallax follows the view's centre (with the lead), so the far sky and the world move together.
+      const px = Math.round(fx * layer.parallax);
+      const py = Math.round(fy * layer.parallax);
       if (layer.tile) layer.tile.setTilePosition(px, py);
       else if (layer.landmark && layer.screenAnchor) {
         const [dx, dy] = driftOffset(layer.drift, this.skyClock?.t ?? 0);
@@ -1159,6 +1318,7 @@ export class FlightScene extends Phaser.Scene {
       }
     }
 
+    this.drawDust(share);
     this.syncDrones();
     this.syncHostiles();
     this.syncAllies();
@@ -1169,6 +1329,40 @@ export class FlightScene extends Phaser.Scene {
     this.timing.sim[i] = t1 - t0;
     this.timing.update[i] = performance.now() - t1;
     this.timing.interval[i] = delta;
+  }
+
+  /** Speed as a share of the fitted top speed (the speed gauge's number, src/application/hud-views.ts). */
+  private speedShare(): number {
+    const { game } = this.deps;
+    const state = game.state;
+    if (this.topSpeed.revision !== state.revision) this.topSpeed = { revision: state.revision, value: shipStats(game.content, state).maxSpeed };
+    const top = this.topSpeed.value;
+    return top > 0 ? Math.min(1, Math.hypot(state.ship.vx, state.ship.vy) / top) : 0;
+  }
+
+  /**
+   * Near-field dust (M6-FEEL-01, src/render/motion-dust.ts): specks fixed in space that stream past as you fly, more of
+   * them with speed, drawn as stepped streaks from 40% of top speed. Hard pixels in two palette tones; none while
+   * docked. Reduce motion keeps a few still specks (no streaks).
+   */
+  private drawDust(share: number): void {
+    const g = this.dust;
+    g.clear();
+    const state = this.deps.game.state;
+    if (state.dockedAt !== null) return;
+    const cam = this.cameras.main;
+    const specks = dustSpecks({ scrollX: cam.scrollX, scrollY: cam.scrollY, width: cam.width, height: cam.height, vx: state.ship.vx, vy: state.ship.vy, share, reducedMotion: this.deps.reducedMotion() });
+    for (const d of specks) {
+      const head = d.near ? 0xa7bbc4 : 0x435a73;
+      if (d.tx !== 0 || d.ty !== 0) {
+        // The streak: a bright half by the speck and a dim half trailing off, one-pixel lines on pixel centres.
+        const mx = d.x + Math.round(d.tx / 2);
+        const my = d.y + Math.round(d.ty / 2);
+        g.lineStyle(1, head, 0.75).lineBetween(d.x + 0.5, d.y + 0.5, mx + 0.5, my + 0.5);
+        g.lineStyle(1, d.near ? 0x6c7a93 : 0x253651, 0.6).lineBetween(mx + 0.5, my + 0.5, d.x + d.tx + 0.5, d.y + d.ty + 0.5);
+      }
+      g.fillStyle(head, 1).fillRect(d.x, d.y, 1, 1);
+    }
   }
 
   private drawOverlay(sx: number, sy: number, heading: number, delta: number): void {
@@ -1344,7 +1538,7 @@ export class FlightScene extends Phaser.Scene {
         if (beat === 1) g.fillStyle(0xffffff, 1).fillRect(tx - 1 + ((state.tick * 3 + i * 5) % 5) - 2, ty - 1 + ((state.tick * 7 + i * 3) % 5) - 2, 2, 2);
       });
     }
-    if (state.tick - this.lastShieldHit < 6) this.dashedRing(g, sx, sy, 22, 0x74c5b3, 0.9, this.deps.reducedMotion() ? 0 : (this.frameCount % 40) / 40);
+    this.drawShieldPulse(g, sx, sy, delta);
     // Missiles in flight: a hot head and a stepped trail behind it along its heading (both sides' missiles).
     for (const m of state.systems.missiles) {
       const mx = Math.round(m.x);

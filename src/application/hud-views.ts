@@ -16,7 +16,9 @@ import type { ContextAction, HudView, TargetKind, TargetStatus, TargetView } fro
 /** Every HUD icon (compiled atlas sprites `icon.hud.<name>.16|24`, art/recipes/icons). */
 export const HUD_ICONS = ['hull', 'shield', 'heat', 'cargo', 'credits', 'scan', 'mine', 'attack', 'dock', 'talk', 'brake', 'objective', 'pause', 'info', 'close', 'gate', 'salvage', 'board', 'lure', 'power', 'tow', 'warn', 'lock', 'rest', 'roused', 'flee', 'disabled', 'ring', 'creature',
   // The menu system (M5-UI-02): navigation and content icons.
-  'journal', 'map', 'ship', 'fleet', 'claims', 'codex', 'settings', 'crew', 'market', 'workshop', 'hangar', 'jobs', 'expedition', 'people', 'undock', 'back', 'lesson', 'comms', 'person', 'station', 'wreck', 'rock', 'building', 'drone', 'yard', 'storage', 'faction', 'language', 'sound', 'textsize', 'mirror', 'motion', 'save', 'protect'] as const;
+  'journal', 'map', 'ship', 'fleet', 'claims', 'codex', 'settings', 'crew', 'market', 'workshop', 'hangar', 'jobs', 'expedition', 'people', 'undock', 'back', 'lesson', 'comms', 'person', 'station', 'wreck', 'rock', 'building', 'drone', 'yard', 'storage', 'faction', 'language', 'sound', 'textsize', 'mirror', 'motion', 'save', 'protect',
+  // The speed gauge (M6-FEEL-01).
+  'speed'] as const;
 export type HudIcon = (typeof HUD_ICONS)[number];
 
 // ---------- Objective chip ----------
@@ -222,6 +224,26 @@ export function vitalsView(hud: Pick<HudView, 'hull' | 'hullMax' | 'shield' | 's
     holdFull: hud.cargoCapacity > 0 && hud.cargoUsed >= hud.cargoCapacity,
     hullLow: hud.hull * 100 < hud.hullMax * 35,
   };
+}
+
+// ---------- Speed gauge (M6-FEEL-01) ----------
+
+/** The speed gauge: speed as a whole percent of the ship's top speed, and whether it is near the top. */
+export interface SpeedGauge {
+  readonly percent: number;
+  readonly fast: boolean;
+  /** Docked or in a conversation: the gauge is hidden. */
+  readonly hidden: boolean;
+}
+
+/** From this share of top speed the gauge shows "near the top" (a brighter bar and a lit icon). */
+export const SPEED_FAST_AT = 0.9;
+
+/** Speed against the hull's top speed as fitted (src/domain/stats.ts `maxSpeed`, which is the flight profile's cap). */
+export function speedGauge(content: Content, state: GameState, topSpeed = shipStats(content, state).maxSpeed): SpeedGauge {
+  const speed = Math.hypot(state.ship.vx, state.ship.vy);
+  const share = topSpeed > 0 && Number.isFinite(speed) ? Math.max(0, Math.min(1, speed / topSpeed)) : 0;
+  return { percent: Math.round(share * 100), fast: share >= SPEED_FAST_AT, hidden: state.dockedAt !== null || state.dialogue !== null };
 }
 
 /** The hold now (for the pause menu): used and capacity. */

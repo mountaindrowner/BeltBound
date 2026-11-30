@@ -99,7 +99,7 @@ export function withControlSide(text: string, mirrored: boolean): string {
 
 export { bandAlert, bandShapes, creatureFrame, escortsHere, expeditionLine, lureAction, selectExpeditions, yardView, type BandShape, type ExpeditionView, type YardView } from './chapter5-views.ts';
 export { consoleTargetView, faunaLine, limbTurn, nacreMarks, noduleTargetView, partsNote, sporesAlert, vaultLine, type NacreMarks } from './chapter6-views.ts';
-export { actionBar, actionWord, alertIcon, chipHint, distanceText, heatIcon, holdOf, HOLD_COUNT_AT, HUD_ICONS, KIND_ICON, kindLabel, objectiveChip, objectiveIcon, STATUS_ICON, STATUS_WORDS, targetInfo, TOAST_MAX, toastIcon, toastShort, vitalsView, wayTo, type ActionBarView, type ActionSlot, type HudIcon, type InfoLine, type ObjectiveChip, type TargetInfoView, type VitalsView } from './hud-views.ts';
+export { actionBar, actionWord, alertIcon, chipHint, distanceText, heatIcon, holdOf, HOLD_COUNT_AT, HUD_ICONS, KIND_ICON, kindLabel, objectiveChip, objectiveIcon, SPEED_FAST_AT, speedGauge, STATUS_ICON, STATUS_WORDS, targetInfo, TOAST_MAX, toastIcon, toastShort, vitalsView, wayTo, type ActionBarView, type ActionSlot, type HudIcon, type InfoLine, type ObjectiveChip, type SpeedGauge, type TargetInfoView, type VitalsView } from './hud-views.ts';
 
 export function selectHud(content: Content, state: GameState): HudView {
   const stats = shipStats(content, state);

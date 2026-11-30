@@ -146,6 +146,53 @@
   color: var(--red-3);
 }
 
+/* ---- Speed gauge (M6-FEEL-01): speed against the ship's top speed; brighter, with a lit icon, near the top. ---- */
+.vrow.speed {
+  grid-template-columns: 16px 104px auto;
+}
+
+#speed-fill {
+  background: var(--steel-3);
+}
+
+#speedbar.fast #speed-fill {
+  background: var(--teal-4);
+}
+
+#speedbar:not(.fast) .ico {
+  opacity: 0.7;
+}
+
+/* Hits on your ship (M6-FEEL-01): the bar that took it rings for a moment (an outline: shape as well as colour). */
+#shieldbar.hit .bar {
+  box-shadow: inset 0 0 0 1px rgb(8 13 25 / 60%), 0 0 0 1px var(--shield-c);
+}
+
+#hullbar.hit .bar {
+  box-shadow: inset 0 0 0 1px rgb(8 13 25 / 60%), 0 0 0 1px var(--red-3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion) #shieldbar.hit .ico,
+  body:not(.reduce-motion) #hullbar.hit .ico {
+    animation: hit-bump 0.26s steps(3) forwards;
+  }
+}
+
+@keyframes hit-bump {
+  0% {
+    transform: translateX(-1px);
+  }
+
+  50% {
+    transform: translateX(1px);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
 /* Credits only when they change: a short gold line under the vitals, then gone. */
 #credit-pop {
   position: absolute;

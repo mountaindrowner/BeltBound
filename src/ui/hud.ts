@@ -1,4 +1,4 @@
-import { actionBar, alertIcon, chipHint, distanceText, heatIcon, KIND_ICON, STATUS_ICON, STATUS_WORDS, toastIcon, toastShort, vitalsView, withControlSide, type ActionSlot, type BossBarView, type HudIcon, type HudView, type ObjectiveChip, type TargetView } from '../application/selectors.ts';
+import { actionBar, alertIcon, chipHint, distanceText, heatIcon, KIND_ICON, STATUS_ICON, STATUS_WORDS, toastIcon, toastShort, vitalsView, withControlSide, type ActionSlot, type BossBarView, type HudIcon, type HudView, type ObjectiveChip, type SpeedGauge, type TargetView } from '../application/selectors.ts';
 import type { StickView } from '../platform/input/touch-controls.ts';
 import type { Rect } from '../render/edge-markers.ts';
 import { el } from './dom.ts';
@@ -25,6 +25,8 @@ const CREDIT_MS = 1800;
 const ARRIVE_MS = 4000;
 /** Where the boss bar and its banners sit when moved down: on the bottom edge, between the thumbs (flight-hud.css). */
 const BOSS_LOW_GAP = 12;
+/** How long a vitals bar rings after a hit on your ship (M6-FEEL-01). */
+const HIT_RING_MS = 260;
 
 export type ActionSlotId = ActionSlot['slot'];
 
@@ -67,6 +69,10 @@ export class Hud {
   private readonly heatFill = el('heat-fill');
   private readonly heatLabel = el('heat-label');
   private readonly cargo = el('cargo');
+  private readonly speedbar = el('speedbar');
+  private readonly speedFill = el('speed-fill');
+  private speedShown = '';
+  private readonly hitTimers: Record<'hull' | 'shield', number> = { hull: 0, shield: 0 };
   private readonly holdFill = el('hold-fill');
   private readonly holdCount = el('hold-count');
   private readonly cargoText = el('cargo-text');
@@ -219,6 +225,32 @@ export class Hud {
     this.creditTimer = window.setTimeout(() => {
       this.creditPop.hidden = true;
     }, CREDIT_MS);
+  }
+
+  /**
+   * The speed gauge (M6-FEEL-01): speed against the ship's top speed, kept apart from `update`'s change check so
+   * the rest of the HUD is not redrawn every frame while the ship speeds up. Touches the DOM only on a whole-percent change.
+   */
+  setSpeed(gauge: SpeedGauge): void {
+    const key = gauge.hidden ? 'hidden' : `${gauge.percent}|${gauge.fast}`;
+    if (key === this.speedShown) return;
+    const was = this.speedShown;
+    this.speedShown = key;
+    this.speedbar.hidden = gauge.hidden;
+    if (gauge.hidden) return;
+    this.speedFill.style.width = `${gauge.percent}%`;
+    this.speedbar.classList.toggle('fast', gauge.fast);
+    if (was === 'hidden' || was === '') this.boxesAt = -MEASURE_EVERY;
+  }
+
+  /** A hit on your ship (M6-FEEL-01): the shield or hull bar rings for a moment (render-side feedback, rate-limited by the caller). */
+  hit(kind: 'hull' | 'shield'): void {
+    const row = kind === 'hull' ? this.hullbar : el('shieldbar');
+    row.classList.remove('hit');
+    void row.offsetWidth;
+    row.classList.add('hit');
+    window.clearTimeout(this.hitTimers[kind]);
+    this.hitTimers[kind] = window.setTimeout(() => row.classList.remove('hit'), HIT_RING_MS);
   }
 
   /** Called once per rendered frame; touches the DOM only when something changed. */
