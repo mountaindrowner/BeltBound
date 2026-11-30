@@ -20,7 +20,7 @@ tsconfig.json / vite.config.ts / vitest.config.ts / eslint.config.js   [T]
   pull_request_template.md        [T]
   ISSUE_TEMPLATE/bug.yml, feature.yml   [T]
 .claude/
-  rules/domain.md, art.md, security.md  [T] path-scoped rules
+  rules/domain.md, art.md, security.md, narrative.md  [T] path-scoped rules
   skills/narrative-writing/SKILL.md  [T] writing workflow for all player-facing words (condensed from the narrative bible)
 narrative/
   doctrine/MASTER_GAME_NARRATIVE_AND_DIALOGUE_BIBLE_V4.md  [T] the owner's narrative and dialogue bible (authority for writing)

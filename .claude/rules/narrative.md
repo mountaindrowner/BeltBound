@@ -1,0 +1,18 @@
+---
+paths:
+  - "content/dialogues/**"
+  - "content/tutorial.json"
+  - "content/missions.json"
+  - "content/species.json"
+  - "content/modules.json"
+  - "narrative/**"
+---
+# Narrative rules (owner-approved, 2026-11-30)
+- Any player-facing words: load and follow `.claude/skills/narrative-writing/SKILL.md` in full, ending with its pass checklist. The bible in `narrative/doctrine/` is the authority.
+- Not terse: lay long text out instead of cutting it. `\n` = new line (each change of thought), `\n\n` = new page (tap to continue), 50 words or fewer per page.
+- `[[TERM]]` marks an in-game reference (buttons, screens, items, resources, the hold), written in caps; rendered in the accent colour.
+- No em dashes in dialogue, choices or tutorial text. The narrative lint test enforces this, balanced `[[ ]]` and page length.
+- Keep the comedy: list the jokes before editing; report kept, added and cut.
+- Verify every number, distance, direction and UI claim against content and code.
+- A speaker needs a voice card before lines are written; new cards go to the owner for review.
+- Voiced lines (`audio/voice/recipes.json`): wording changes wait for re-voicing, which is on hold by owner order.
