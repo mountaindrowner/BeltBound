@@ -32,6 +32,10 @@ Working people at the edge of known space, dry and warm, where the strange is tr
 - Numbers: digits in UI text ("10 ore", "250 credits" in choices); words are fine inside a character's speech when the voice would say them.
 - British spelling stays where canon has it (favour, licence, harbour).
 
+## In-game references (owner rule, 2026-11-30)
+
+When a line names something the player can find on screen or act on (a button, a screen or tab, an item, a resource, the cargo hold), it is written in CAPITALS and drawn in a brighter accent colour, so the player knows it is a specific thing in the game. In content files, mark it `[[FUEL CELL]]`; the dialogue, tutorial and subtitle boxes render the mark (UI change pending, M6-TEXT-02). Open questions for the owner: whether people and places count, and whether only the first mention per scene is highlighted.
+
 ## The game's words
 
 Use the on-screen names exactly: MINE, DOCK, TALK, ATTACK, TOW, SCAN, CLAIM, MANAGE, BRAKE; Trade, Workshop, Hangar, Journal, Menu. Credits, hold, hull, shields, ore, claim, rock (the player's colony), the Reach, Dock Nine.
