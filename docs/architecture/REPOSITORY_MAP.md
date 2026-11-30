@@ -149,3 +149,4 @@ node_modules/                     [G,L]
 - `tools/voice/{motion,stims,dsp}.ts`, `audio/voice/profiles.json`, `audio/provenance/voice.m5-voice-02.md` [T] voice motion, stims and species profiles (M5-VOICE-02); `docs/testing/evidence/m5-voice-02/` [R]
 - `docs/production/ROADMAP.md` [T] stocktake and phases A–H (above NEXT)
 - `src/application/text-layout.ts` [T] text layout markup (M6-TEXT-02): `\n` lines, blank-line pages, `[[TERM]]` references; `layoutText`, `plainText`, `lintNarrativeText` (pure); `src/ui/rich-text.ts` [T] renders it (dialogue pages, coach card, history, comms replay, lessons); `tests/unit/text-layout.test.ts` [T]; `docs/testing/evidence/m6-text-02/` [R]
+- `art/pixellab/` batch M6-ART-PILOT (`manifest-m6-art-pilot.json`, `raw/portrait.pilot.*`, `clean/portrait.pilot.*`) and `art/provenance/pixellab-m6-art-pilot.md` [T]; `content/portraits.json` `pilots` [T] the player pilot portraits (not speakers); `docs/testing/evidence/m6-art-pilot/` [R]

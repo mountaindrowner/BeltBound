@@ -208,6 +208,7 @@ All **candidate**. Procedural recipes unless marked PixelLab-assisted (owner-app
 | `portrait.thrum.tuesday.{neutral,cooking,sleuthing}` | 96×112 | candidate (PixelLab-assisted, part 2) | one mauve fungal colony with gold filaments and two faces: the cook (toque, spoon) left, the detective (plain brimmed hat, brass lens) right; candidates with a deerstalker were refused |
 | `portrait.pelagi.ink-in-a-cup.{neutral,polite,alarmed}` | 96×112 | candidate (PixelLab-assisted, part 2) | cephalopod in a water dome on a pearl-white exosuit with a leaf badge; coral at rest, green when polite, blanched with plum bands when alarmed; the polite eye is half closed and may read sleepy at small size |
 | `portrait.quor.prism-under-rain.{neutral,listening,resonant}` | 96×112 | candidate (PixelLab-assisted, part 2) | faceted violet crystal with a prism crown, ochre harness, tuning fork; the face keeps a humanoid layout though the prompt asked for none; the resonant rings may read as a halo (raw candidate 3 is the alternative); the listening rings are faint at panel size |
+| `portrait.pilot.{01…12}.neutral` (M6-ART-PILOT) | 96×112 | candidate (PixelLab-assisted) | twelve player pilots for pilot selection, not dialogue speakers; sheets `docs/testing/evidence/m6-art-pilot/`; ages early twenties to late sixties; 08 reads as an older man though prompted androgynous; 09's flat pink cheek blushes |
 
 ## Rock looks (M6-WORLD-01, 2026-11-30)
 

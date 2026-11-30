@@ -497,6 +497,8 @@ const portraitsSchema = z.strictObject({
       ]),
     )
     .min(1),
+  // Player pilot portraits (M6-ART-PILOT): not dialogue speakers; listed so the compiled faces are checked and none is an orphan.
+  pilots: z.array(z.strictObject({ portrait: z.string().regex(/^portrait\.pilot\.[0-9]{2}$/), expressions: z.array(z.string().regex(/^[a-z]+$/)).min(1).max(8), face: portraitFace })).max(32).default([]),
 });
 const point = z.strictObject({ x: z.number(), y: z.number() });
 const ring = z.strictObject({ x: z.number(), y: z.number(), radius: z.number().int().min(30).max(1500) });
@@ -803,7 +805,14 @@ export function loadContent(raw: RawContent): Content {
   const supplies = index<SupplyDef>('supply', z.strictObject({ supplies: z.array(supplySchema) }).parse(raw.supplies).supplies, errors);
   const newGame = newGameSchema.parse(raw.newGame);
   const portraits = new Map<string, PortraitDef>();
-  for (const p of portraitsSchema.parse(raw.portraits).speakers) {
+  const portraitsRaw = portraitsSchema.parse(raw.portraits);
+  const pilotIds = new Set<string>();
+  for (const p of portraitsRaw.pilots) {
+    if (pilotIds.has(p.portrait)) errors.push(`portraits: pilot ${p.portrait} is listed twice`);
+    pilotIds.add(p.portrait);
+    if (p.expressions[0] !== 'neutral') errors.push(`portraits: pilot ${p.portrait} must list "neutral" first`);
+  }
+  for (const p of portraitsRaw.speakers) {
     if (portraits.has(p.speaker)) errors.push(`portraits: ${p.speaker} is listed twice`);
     if (p.portrait !== null) {
       if (p.expressions[0] !== 'neutral') errors.push(`portraits: ${p.speaker} must list "neutral" first`);

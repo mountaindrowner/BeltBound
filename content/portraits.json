@@ -1,5 +1,5 @@
 {
-  "note": "Who wears which dialogue portrait (tickets M5-ART-01, M5-ART-02, M5-ART-03, M5-ART-04). `speaker` is the name exactly as dialogue nodes write it; `portrait` is the base id (the registry holds `<portrait>.<expression>` for each expression listed, neutral first). `face` is the centre of the face in portrait pixels, for the small head-and-shoulders crops in the journal and on PIP's coach card. A speaker heard without a face (a station voice, a broadcast) gets `portrait: null` with a `reason`. All portraits are candidate art until the owner approves them.",
+  "note": "Who wears which dialogue portrait (tickets M5-ART-01, M5-ART-02, M5-ART-03, M5-ART-04). `speaker` is the name exactly as dialogue nodes write it; `portrait` is the base id (the registry holds `<portrait>.<expression>` for each expression listed, neutral first). `face` is the centre of the face in portrait pixels, for the small head-and-shoulders crops in the journal and on PIP's coach card. A speaker heard without a face (a station voice, a broadcast) gets `portrait: null` with a `reason`. All portraits are candidate art until the owner approves them. `pilots` (ticket M6-ART-PILOT) lists the player pilot portraits: the player is not a dialogue speaker, so they are kept apart from `speakers`; their `face` was estimated by eye from the chosen candidates.",
   "speakers": [
     { "speaker": "PIP", "portrait": "portrait.ship-ai.pip", "expressions": ["neutral", "pleased", "thinking", "alarmed"], "face": [48, 34] },
     { "speaker": "Mara Venn", "portrait": "portrait.human.mara", "expressions": ["neutral", "pleased", "wary", "stern"], "face": [48, 44] },
@@ -23,5 +23,19 @@
     { "speaker": "Tuesday", "portrait": "portrait.thrum.tuesday", "expressions": ["neutral", "cooking", "sleuthing"], "face": [54, 54] },
     { "speaker": "Ink-in-a-Cup", "portrait": "portrait.pelagi.ink-in-a-cup", "expressions": ["neutral", "polite", "alarmed"], "face": [48, 44] },
     { "speaker": "Prism-Under-Rain", "portrait": "portrait.quor.prism-under-rain", "expressions": ["neutral", "listening", "resonant"], "face": [60, 48] }
+  ],
+  "pilots": [
+    { "portrait": "portrait.pilot.01", "expressions": ["neutral"], "face": [60, 44] },
+    { "portrait": "portrait.pilot.02", "expressions": ["neutral"], "face": [52, 45] },
+    { "portrait": "portrait.pilot.03", "expressions": ["neutral"], "face": [61, 44] },
+    { "portrait": "portrait.pilot.04", "expressions": ["neutral"], "face": [57, 44] },
+    { "portrait": "portrait.pilot.05", "expressions": ["neutral"], "face": [60, 44] },
+    { "portrait": "portrait.pilot.06", "expressions": ["neutral"], "face": [57, 43] },
+    { "portrait": "portrait.pilot.07", "expressions": ["neutral"], "face": [62, 44] },
+    { "portrait": "portrait.pilot.08", "expressions": ["neutral"], "face": [59, 43] },
+    { "portrait": "portrait.pilot.09", "expressions": ["neutral"], "face": [59, 44] },
+    { "portrait": "portrait.pilot.10", "expressions": ["neutral"], "face": [59, 40] },
+    { "portrait": "portrait.pilot.11", "expressions": ["neutral"], "face": [58, 43] },
+    { "portrait": "portrait.pilot.12", "expressions": ["neutral"], "face": [61, 43] }
   ]
 }

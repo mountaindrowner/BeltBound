@@ -1,0 +1,65 @@
+{
+  "asset": "portrait.pilot.07.neutral",
+  "batch": "M6-ART-PILOT",
+  "date": "2026-11-30T19:51:10.562358+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. A man in his mid-thirties, light tan skin, dense black curly hair, a few days of stubble, an old healed burn scar across his left cheek and jaw, warm brown eyes. A frontier contract miner and pilot in a worn, practical, patched pressure suit: faded blue-grey panels, scorched elbow patches, a collar ring, a comm earpiece. Easygoing, friendly half-smile. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character.",
+    "image_size": {
+      "width": 96,
+      "height": 112
+    },
+    "no_background": true,
+    "target_palette": {
+      "max_colors": 32
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/portrait.human.mara.neutral.png"
+      },
+      "size": {
+        "width": 96,
+        "height": 112
+      },
+      "usage_description": "art style only: pixel density, outline, shading and detail level of this portrait series"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    }
+  },
+  "note": "main pass: one call per pilot, Mara's cleaned neutral as style image",
+  "candidateIndex": 3,
+  "candidatesInCall": 4,
+  "backgroundJobId": "e6f34db5-98c6-4bcb-93d2-30f262f0c147",
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "balanceBefore": 6026.70000000001,
+  "balanceAfter": 6016.70000000001,
+  "responseMeta": {
+    "seed": 1628267297,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "1f6e16a4-27dd-46ea-a63c-5a747f0533db",
+    "usage_cost_usd": 0.08047526730431451,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-11-30T19:51:16.847423+00:00",
+    "original_image_n_colors": 14352,
+    "quantized_image_n_colors": 122
+  },
+  "approval": "candidate"
+}

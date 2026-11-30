@@ -44,6 +44,9 @@ try {
   // Every face content/portraits.json promises exists in the compiled art (portraits come from art/pixellab/clean).
   const compiled = (art.json.get('registry.json') as { portraits?: Record<string, unknown> } | undefined)?.portraits ?? {};
   for (const p of content.portraits.values()) for (const e of p.expressions) if (p.portrait !== null && !compiled[`${p.portrait}.${e}`]) errors.push(`portraits: ${p.speaker} → ${p.portrait}.${e} is not produced by the art compiler`);
+  // The player pilot portraits (M6-ART-PILOT) are listed apart from the speakers; they must be compiled too.
+  const pilotList = (JSON.parse(readFileSync('content/portraits.json', 'utf8')) as { pilots?: { portrait: string; expressions: string[] }[] }).pilots ?? [];
+  for (const p of pilotList) for (const e of p.expressions) if (!compiled[`${p.portrait}.${e}`]) errors.push(`portraits: pilot ${p.portrait}.${e} is not produced by the art compiler`);
   const state = createNewGame(content);
   const sector = content.sectors.get(state.sectorId)!;
   if (state.asteroids.length < sector.fixedAsteroids.length + sector.field.count) errors.push(`${sector.id}: only ${state.asteroids.length} asteroids could be placed`);

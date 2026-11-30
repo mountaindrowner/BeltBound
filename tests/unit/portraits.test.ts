@@ -10,7 +10,7 @@ import { rawContent } from '../integration/helpers.ts';
 
 type RawNode = { speaker: string; expression?: string };
 type RawDialogue = { id: string; nodes: Record<string, RawNode> };
-type RawPortraits = { speakers: ({ speaker: string; portrait: string; expressions: string[]; face: [number, number] } | { speaker: string; portrait: null; reason: string })[] };
+type RawPortraits = { speakers: ({ speaker: string; portrait: string; expressions: string[]; face: [number, number] } | { speaker: string; portrait: null; reason: string })[]; pilots: { portrait: string; expressions: string[]; face: [number, number] }[] };
 
 const dialogueFiles = readdirSync('content/dialogues').filter((f) => f.endsWith('.json')).sort();
 const dialogues = dialogueFiles.map((f) => JSON.parse(readFileSync(`content/dialogues/${f}`, 'utf8')) as RawDialogue);
@@ -44,9 +44,24 @@ describe('speaker → portrait mapping (content/portraits.json)', () => {
   });
 
   it('uses every cleaned portrait (no orphan faces)', () => {
-    const mapped = new Set(mapping.speakers.flatMap((s) => (s.portrait === null ? [] : s.expressions.map((e) => `${s.portrait}.${e}`))));
+    const mapped = new Set([...mapping.speakers.flatMap((s) => (s.portrait === null ? [] : s.expressions.map((e) => `${s.portrait}.${e}`))), ...mapping.pilots.flatMap((p) => p.expressions.map((e) => `${p.portrait}.${e}`))]);
     const clean = readdirSync(CLEAN).filter((f) => f.startsWith('portrait.')).map((f) => f.replace(/\.png$/, ''));
     expect(clean.filter((id) => !mapped.has(id))).toEqual([]);
+  });
+
+  it('lists the twelve player pilot portraits (M6-ART-PILOT) apart from the speakers, each cleaned, candidate and with a face inside the image', () => {
+    expect(mapping.pilots.map((p) => p.portrait)).toEqual(Array.from({ length: 12 }, (_, i) => `portrait.pilot.${String(i + 1).padStart(2, '0')}`));
+    for (const p of mapping.pilots) {
+      expect(p.expressions, p.portrait).toEqual(['neutral']);
+      expect(existsSync(`${CLEAN}/${p.portrait}.neutral.png`), p.portrait).toBe(true);
+      expect(bespokeProvenance(`${p.portrait}.neutral`)?.approval, p.portrait).toBe('candidate');
+      expect(faceCrop({ width: 96, height: 112, face: p.face }).y, p.portrait).toBeLessThan(40);
+    }
+    // The player is not a dialogue speaker.
+    expect(mapping.speakers.some((s) => s.portrait?.startsWith('portrait.pilot.'))).toBe(false);
+    const dup = rawContent() as ReturnType<typeof rawContent> & { portraits: RawPortraits };
+    dup.portraits.pilots.push({ ...dup.portraits.pilots[0]! });
+    expect(() => loadContent(dup)).toThrow(/pilot portrait\.pilot\.01 is listed twice/);
   });
 
   it('tags expressions only from the speaker\'s own set, and tags some in every story chapter cast', () => {
@@ -85,7 +100,7 @@ describe('compiled portraits and scenes', () => {
   it('lists every cleaned portrait at 96x112 with alpha, and every scene at 480x270 opaque, as PixelLab candidates', () => {
     expect(build.errors).toEqual([]);
     const portraits = Object.entries(registry.portraits);
-    expect(portraits.length).toBe(63);
+    expect(portraits.length).toBe(75);
     for (const [id, p] of portraits) {
       expect(p, id).toMatchObject({ file: `portraits/${id}.png`, width: 96, height: 112, source: 'pixellab', approval: 'candidate' });
       const raster = build.images.get(p.file)!;
