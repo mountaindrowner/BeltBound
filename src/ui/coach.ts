@@ -1,7 +1,9 @@
 import { COACH_SPEAKER, type CoachCard, type CoachPoint } from '../application/coach.ts';
 import type { GameEvent } from '../domain/state.ts';
+import { plainText } from '../application/text-layout.ts';
 import { h } from './dom.ts';
 import { portraitSmall, type PortraitBook } from './portraits.ts';
+import { richText } from './rich-text.ts';
 import './coach.css';
 
 /**
@@ -180,18 +182,21 @@ export class Coach {
     this.card.classList.toggle('done', this.success !== null);
     this.card.dataset['kind'] = card.kind;
     this.speaker.textContent = card.kind === 'replay' ? `${card.speaker} · REPLAY` : card.progress ? `${card.speaker} · ${card.progress.step} of ${card.progress.of}` : card.speaker;
-    this.line.textContent = card.text;
+    // Lines and references laid out (M6-TEXT-02); a blank line is only a gap here, the card never pages.
+    this.line.replaceChildren(richText(card.text));
+    // The line on one line, as read aloud and as tools compare it (lines run together in textContent).
+    this.line.dataset['text'] = plainText(card.text);
     this.why.hidden = card.detail === null;
     this.ok.hidden = !card.dismissable;
     this.end.hidden = card.kind !== 'replay';
-    this.card.setAttribute('aria-label', `${card.speaker}: ${card.text}`);
+    this.card.setAttribute('aria-label', `${card.speaker}: ${plainText(card.text)}`);
     this.renderDetail();
   }
 
   private renderDetail(): void {
     const text = this.shown?.detail ?? null;
     this.detail.hidden = !this.detailOpen || text === null;
-    this.detail.textContent = text ?? '';
+    this.detail.replaceChildren(text === null ? '' : richText(text));
     this.why.setAttribute('aria-expanded', String(this.detailOpen));
     this.why.textContent = this.detailOpen ? 'Less' : 'Why?';
   }

@@ -5,10 +5,12 @@ import type { CodexTab } from '../application/menu-views.ts';
 import type { Course } from '../application/navigation.ts';
 import type { RegistrySprite } from '../render/asset-registry.ts';
 import { colonyBody, COLONY_TABS, type ColonyTab } from './colony-sheet.ts';
+import { pagePlainText, plainText } from '../application/text-layout.ts';
 import { el, h } from './dom.ts';
 import { hubBody, HUB_TABS, hubTabs, type HubTab } from './hub.ts';
 import { monitorFor, MonitorScreen } from './monitor.ts';
 import { portraitFull, type PortraitBook } from './portraits.ts';
+import { pageNode, richText } from './rich-text.ts';
 import { frame, ico, twoPane, type TabItem } from './sheet.ts';
 import { stationBody, type StationTab } from './station.ts';
 
@@ -147,8 +149,10 @@ export class Panels implements PanelHost {
   /**
    * The line on screen (`dialogue/node`), so its voice, flourish and warm-up run once when it appears, not on every
    * redraw. `frame` counts through the line's glitch frames (M5-VOICE-01); at the end the real text is showing.
+   * `page` is the page of the line on screen (M6-TEXT-02): a blank line in the text starts a new page, and the player
+   * taps the text or Continue to turn it; the choices come with the last page. Turning a page never replays the voice.
    */
-  private line: { readonly key: string; frame: number; timer: number | null } | null = null;
+  private line: { readonly key: string; frame: number; timer: number | null; page: number } | null = null;
   /** Until when (performance.now) the panel shakes from a smack; kept on the panel root, which survives redraws. */
   private joltUntil = 0;
   /** The ship's (or, docked, the station's) monitor around the sheet (M6-UI-CRT-01). */
@@ -472,7 +476,7 @@ export class Panels implements PanelHost {
     if (this.line?.key === key) return;
     this.endLine();
     const still = this.menu.reducedMotion();
-    this.line = { key, frame: still ? view.glitchFrames.length : 0, timer: null };
+    this.line = { key, frame: still ? view.glitchFrames.length : 0, timer: null, page: 0 };
     if (view.fx === 'smack' && !still) {
       this.joltUntil = performance.now() + JOLT_MS;
       window.setTimeout(() => this.root.classList.remove('jolt'), JOLT_MS);
@@ -487,18 +491,37 @@ export class Panels implements PanelHost {
         line.frame++;
         line.timer = null;
         const speech = this.root.querySelector<HTMLElement>('.dialogue-frame .speech');
-        if (speech) this.showSpeech(speech, view.glitchFrames, view.text, line.frame);
+        if (speech) this.showSpeech(speech, view, line.frame, line.page);
         step();
       }, GLITCH_FRAME_MS);
     };
     step();
   }
 
-  /** The visible line: a glitch frame while the translator warms up, else the real text (always what screen readers get). */
-  private showSpeech(speech: HTMLElement, frames: readonly string[], text: string, frame: number): void {
-    const glitching = frame < frames.length;
+  /**
+   * The visible page: a glitch frame while the translator warms up (first page only), else the page's lines and
+   * references (M6-TEXT-02). Screen readers always get the real page's words.
+   */
+  private showSpeech(speech: HTMLElement, view: NonNullable<ReturnType<typeof selectDialogue>>, frame: number, page: number): void {
+    const frames = view.glitchFrames;
+    const shown = view.pages[Math.min(page, view.pages.length - 1)]!;
+    const glitching = page === 0 && frame < frames.length;
     speech.classList.toggle('glitching', glitching);
-    speech.replaceChildren(glitching ? h('span', { 'aria-hidden': 'true' }, frames[frame]!) : text, glitching ? h('span', { class: 'sr-only' }, text) : '');
+    speech.replaceChildren(glitching ? h('span', { 'aria-hidden': 'true' }, richText(frames[frame]!)) : pageNode(shown), glitching ? h('span', { class: 'sr-only' }, pagePlainText(shown)) : '');
+  }
+
+  /** Turn to the line's next page (M6-TEXT-02): the warm-up stops, the voice carries on, nothing in the game changes. */
+  private nextPage(view: NonNullable<ReturnType<typeof selectDialogue>>): void {
+    const line = this.line;
+    if (!line || line.page >= view.pages.length - 1) return;
+    const keyboard = document.activeElement?.id === 'btn-continue';
+    if (line.timer !== null) window.clearTimeout(line.timer);
+    line.timer = null;
+    line.frame = view.glitchFrames.length;
+    line.page++;
+    this.render();
+    // Keep the keyboard where the reader was: on Continue while pages remain, else on the first reply.
+    if (keyboard) this.root.querySelector<HTMLElement>('#btn-continue, .dialogue-frame [data-choice]:not([disabled])')?.focus();
   }
 
   /** The conversation (M5-UI-02): portrait, the line, large choices; Translate and History as icons in the header. */
@@ -511,8 +534,21 @@ export class Panels implements PanelHost {
     if (this.history === null || this.history.dialogue !== view.dialogue) this.history = { dialogue: view.dialogue, lines: [] };
     const lines = this.history.lines;
     if (lines.at(-1)?.text !== view.text) lines.push({ speaker: view.speaker, text: view.text, reply: null });
+    const lastPage = line.page >= view.pages.length - 1;
     const choices = h('div', { class: 'choices' });
-    for (const choice of view.choices) {
+    // Pages before the last: Continue instead of the replies (a one-page line shows its replies at once, as before).
+    if (!lastPage) {
+      choices.append(
+        h(
+          'button',
+          { type: 'button', class: 'dlg-continue', id: 'btn-continue', 'data-continue': '', 'aria-label': `Continue (page ${line.page + 1} of ${view.pages.length})`, click: () => this.nextPage(view) },
+          h('span', { class: 'grow' }, 'Continue'),
+          h('span', { class: 'dlg-page', 'aria-hidden': 'true' }, `${line.page + 1}/${view.pages.length}`),
+          h('span', { class: 'dlg-next', 'aria-hidden': 'true' }, '▸'),
+        ),
+      );
+    }
+    for (const choice of lastPage ? view.choices : []) {
       // A choice that needs something first stays visible, disabled, with the reason under it (masterplan §06.2: no silent rejection).
       choices.append(
         h(
@@ -522,12 +558,14 @@ export class Panels implements PanelHost {
             this.run(game.dispatch({ type: 'ResolveChoice', dialogue: view.dialogue, node: view.node, choice: choice.id }));
           } },
           ico('talk'),
-          h('span', { class: 'grow' }, choice.text, choice.locked ? h('span', { class: 'sub warn locked-reason' }, choice.locked) : null),
+          h('span', { class: 'grow' }, richText(choice.text), choice.locked ? h('span', { class: 'sub warn locked-reason' }, choice.locked) : null),
         ),
       );
     }
-    const speech = h('p', { class: 'speech', 'aria-live': 'polite' });
-    this.showSpeech(speech, view.glitchFrames, view.text, line.frame);
+    const speech = h('p', { class: lastPage ? 'speech' : 'speech more', 'aria-live': 'polite', 'data-page': String(line.page + 1), 'data-pages': String(view.pages.length) });
+    // Tapping the text turns the page too (a big target; the Continue button is the visible one).
+    if (!lastPage) speech.addEventListener('click', () => this.nextPage(view));
+    this.showSpeech(speech, view, line.frame, line.page);
     const toggle = (what: 'history' | 'translate'): void => {
       this.dialogueShow = this.dialogueShow === what ? 'none' : what;
       this.render();
@@ -535,7 +573,7 @@ export class Panels implements PanelHost {
     let aside: HTMLElement | null = null;
     if (this.dialogueShow === 'history') {
       const earlier = lines.slice(0, -1);
-      aside = h('div', { class: 'dlg-aside scroll', id: 'dialogue-history', 'aria-label': 'Earlier in this conversation' }, earlier.length === 0 ? h('p', { class: 'note' }, 'This is the first line. Heard calls can be read again in the Journal’s Comms.') : null, ...earlier.flatMap((l) => [h('p', { class: 'hist-line' }, h('b', {}, `${l.speaker}: `), l.text), l.reply ? h('p', { class: 'hist-reply' }, `You: ${l.reply}`) : null].filter((n): n is HTMLParagraphElement => n !== null)));
+      aside = h('div', { class: 'dlg-aside scroll', id: 'dialogue-history', 'aria-label': 'Earlier in this conversation' }, earlier.length === 0 ? h('p', { class: 'note' }, 'This is the first line. Heard calls can be read again in the Journal’s Comms.') : null, ...earlier.flatMap((l) => [h('p', { class: 'hist-line' }, h('b', {}, `${l.speaker}: `), richText(l.text)), l.reply ? h('p', { class: 'hist-reply' }, `You: ${plainText(l.reply)}`) : null].filter((n): n is HTMLParagraphElement => n !== null)));
     } else if (this.dialogueShow === 'translate') {
       aside = h('div', { class: 'dlg-aside scroll', id: 'dialogue-translate' }, h('p', { class: 'note' }, 'Lines are shown as your translator renders them, and it reads alien lines aloud in its own voice (Settings: Translator voices). Alien phrases you have learned, and where to find more, are in the Codex under Languages (ship menu).'));
     }

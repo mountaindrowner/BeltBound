@@ -1399,6 +1399,47 @@ body.reduce-motion #panel.jolt {
   gap: 7px;
 }
 
+/* M6-TEXT-02: pages. The text itself turns the page (a big target); Continue is the visible way, 44 px or more. */
+.dialogue-frame .speech.more {
+  cursor: pointer;
+}
+
+.dialogue-frame .dlg-continue {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  min-width: 44px;
+  padding: 6px 14px;
+  text-align: left;
+  border-color: var(--teal-3);
+}
+
+.dialogue-frame .dlg-page {
+  color: var(--steel-3);
+  font-size: 0.85em;
+}
+
+.dialogue-frame .dlg-next {
+  font-size: 1.3em;
+  line-height: 1;
+  color: var(--text-ref);
+}
+
+body:not(.reduce-motion) .dialogue-frame .dlg-next {
+  animation: dlg-next-nudge 1.2s steps(4, end) infinite;
+}
+
+@keyframes dlg-next-nudge {
+  0%, 60%, 100% { transform: translateX(0); }
+  30% { transform: translateX(3px); }
+}
+
+.dlg-aside .tx,
+.replay-line .speech .tx {
+  margin-top: 2px;
+}
+
 .dialogue-frame .choices button {
   display: flex;
   align-items: center;

@@ -19,7 +19,7 @@
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { chromium, type Browser, type BrowserContext, type CDPSession, type Page } from 'playwright';
+import { chromium, type Browser, type BrowserContext, type CDPSession, type Locator, type Page } from 'playwright';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { applyCommand, FUEL_CELL, type Command } from '../../src/domain/commands.ts';
@@ -949,6 +949,26 @@ async function workshopOffer(page: Page, module: string, slot: string): Promise<
   return page.locator(`button[data-module="${module}"][data-slot="${slot}"]`);
 }
 
+/**
+ * Text layout pages (M6-TEXT-02): a conversation line can run over several pages, and its replies appear only on the
+ * last one. Tap Continue (the way a player does) until the reply `selector` is on screen, then wait for it as before.
+ */
+async function toChoice(page: Page, selector: string): Promise<void> {
+  for (let i = 0; i < 200; i++) {
+    if (await page.locator(selector).isVisible()) break;
+    const more = page.locator('#btn-continue');
+    if (await more.isVisible()) await more.tap();
+    else await page.waitForTimeout(100);
+  }
+  await page.waitForSelector(selector);
+}
+
+/** A reply button, after turning to the page that shows it. */
+async function replyButton(page: Page, selector: string): Promise<Locator> {
+  await toChoice(page, selector);
+  return page.locator(selector);
+}
+
 /** Answer a waiting transmission from the flight screen, choice by choice. */
 async function answerComms(page: Page, choices: readonly string[], shot?: string): Promise<void> {
   // The HUD lights the button on its next frame after a panel closes.
@@ -956,12 +976,12 @@ async function answerComms(page: Page, choices: readonly string[], shot?: string
   check(lit, `COMMS should be lit for a waiting call (answering ${choices.join(' → ')})`);
   await page.locator('#btn-comms').tap();
   for (const [i, choice] of choices.entries()) {
-    await page.waitForSelector(`button[data-choice="${choice}"]`);
+    await toChoice(page, `button[data-choice="${choice}"]`);
     if (i === 0 && shot) {
       await monitorSettled(page);
       await page.screenshot({ path: join(OUT, shot) });
     }
-    await page.locator(`button[data-choice="${choice}"]`).tap();
+    await (await replyButton(page, `button[data-choice="${choice}"]`)).tap();
   }
   await page.waitForSelector('#panel', { state: 'hidden' });
 }
@@ -988,8 +1008,8 @@ async function portraitShown(page: Page, scope: string, id: string, width: numbe
 /** Tap through a conversation that is already open. */
 async function answer(page: Page, choices: readonly string[]): Promise<void> {
   for (const choice of choices) {
-    await page.waitForSelector(`button[data-choice="${choice}"]`);
-    await page.locator(`button[data-choice="${choice}"]`).tap();
+    await toChoice(page, `button[data-choice="${choice}"]`);
+    await (await replyButton(page, `button[data-choice="${choice}"]`)).tap();
   }
   await page.waitForSelector('#panel', { state: 'hidden' });
 }
@@ -1155,7 +1175,7 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   check(((await state()).cargo['resource.fuel-cell'] ?? 0) === 4, 'the Cinder lane should burn exactly one fuel cell');
   await player.travel([[tikk.x - 40, tikk.y + 50]], 20);
   await player.act(tikk.id, tikk.x, tikk.y, 'TALK', [tikk.x, tikk.y, tikk.talkRadius - 35]);
-  await page.waitForSelector('button[data-choice="options"]');
+  await toChoice(page, 'button[data-choice="options"]');
   await player.shot('56-tikk-of-two.png');
   await answer(page, ['options', 'heat', 'ok']);
   s = await state();
@@ -1167,12 +1187,12 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   await player.travel([[-3400, -300], [dory.x - 40, dory.y + 60]], 15);
   check((await objectiveOf(page)) === 'The Ember Run: Talk to Dory Kask: rescue her, or claim her ore', `reaching Dory should leave the talk, HUD: ${await objectiveOf(page)}`);
   await player.act(dory.id, dory.x, dory.y, 'TALK', [dory.x, dory.y, dory.talkRadius - 35]);
-  await page.waitForSelector('button[data-choice="rescue"]');
-  check(!(await page.locator('button[data-choice="rescue"]').isDisabled()) && !(await page.locator('button[data-choice="claim"]').isDisabled()), 'with 10 coolant and room in the hold, both Dory choices should be open');
+  await toChoice(page, 'button[data-choice="rescue"]');
+  check(!(await (await replyButton(page, 'button[data-choice="rescue"]')).isDisabled()) && !(await (await replyButton(page, 'button[data-choice="claim"]')).isDisabled()), 'with 10 coolant and room in the hold, both Dory choices should be open');
   await portraitShown(page, '#panel .speaker', 'portrait.human.dory.neutral', 96);
   await player.shot('57-dory-stranded.png');
   const beforeDory = await state();
-  await page.locator('button[data-choice="rescue"]').tap();
+  await (await replyButton(page, 'button[data-choice="rescue"]')).tap();
   // Her line after the rescue is tagged relieved: the portrait changes expression with the line.
   await portraitShown(page, '#panel .speaker', 'portrait.human.dory.relieved', 96);
   await answer(page, ['bye']);
@@ -1256,9 +1276,9 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   await jumpGate(page, player, 'gate.ember.foundry', 'JUMP');
   await player.travel([[tikk.x + 50, tikk.y - 50]], 20);
   await player.act(tikk.id, tikk.x, tikk.y, 'TALK', [tikk.x, tikk.y, tikk.talkRadius - 35]);
-  await page.waitForSelector('button[data-choice="fee"]');
-  await page.locator('button[data-choice="fee"]').tap();
-  await page.waitForSelector('button[data-choice="scanner"]');
+  await toChoice(page, 'button[data-choice="fee"]');
+  await (await replyButton(page, 'button[data-choice="fee"]')).tap();
+  await toChoice(page, 'button[data-choice="scanner"]');
   await player.shot('62-tikk-fee.png');
   const emberDone = await watchMission(page, EMBER);
   await answer(page, ['scanner', 'klik']);
@@ -1279,11 +1299,11 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   await jumpGate(page, player, 'gate.shale.anchor', 'JUMP');
   await player.travel([[mara.x + 60, mara.y - 60]], 20);
   await player.act(mara.id, mara.x, mara.y, 'TALK', [mara.x, mara.y, mara.talkRadius - 35]);
-  await page.waitForSelector('button[data-choice="lease"]');
-  check(!(await page.locator('button[data-choice="lease"]').isDisabled()), 'chapter 2 should have earned the 1,500 Cr for the lease');
+  await toChoice(page, 'button[data-choice="lease"]');
+  check(!(await (await replyButton(page, 'button[data-choice="lease"]')).isDisabled()), 'chapter 2 should have earned the 1,500 Cr for the lease');
   await player.shot('64-mara-lease.png');
   const beforeLease = await state();
-  await page.locator('button[data-choice="lease"]').tap();
+  await (await replyButton(page, 'button[data-choice="lease"]')).tap();
   await answer(page, ['thanks']);
   s = await state();
   const burro = s.hangar.find((h) => h.hullId === 'hull.union.burro');
@@ -1351,8 +1371,8 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
 /** Tap through choices in a conversation that stays open afterwards. */
 async function say(page: Page, choices: readonly string[]): Promise<void> {
   for (const choice of choices) {
-    await page.waitForSelector(`button[data-choice="${choice}"]`);
-    await page.locator(`button[data-choice="${choice}"]`).tap();
+    await toChoice(page, `button[data-choice="${choice}"]`);
+    await (await replyButton(page, `button[data-choice="${choice}"]`)).tap();
   }
 }
 
@@ -1428,7 +1448,7 @@ async function answerCall(page: Page, player: Player, id: string, choices: reado
   const lit = await page.locator('#btn-comms').waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false);
   check(lit, `COMMS should be lit for ${id}`);
   await page.locator('#btn-comms').tap();
-  await page.waitForSelector(`button[data-choice="${choices[0]}"]`);
+  await toChoice(page, `button[data-choice="${choices[0]}"]`);
   if (portrait) await portraitShown(page, '#panel .speaker', portrait, 96);
   if (shot) await player.shot(shot);
   await answer(page, choices);
@@ -1441,7 +1461,7 @@ async function openCall(page: Page, player: Player, id: string, first: string, p
   const lit = await page.locator('#btn-comms').waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false);
   check(lit, `COMMS should be lit for ${id}`);
   await page.locator('#btn-comms').tap();
-  await page.waitForSelector(`button[data-choice="${first}"]`);
+  await toChoice(page, `button[data-choice="${first}"]`);
   if (portrait) await portraitShown(page, '#panel .speaker', portrait, 96);
   if (shot) await player.shot(shot);
   if (read) await read();
@@ -1546,7 +1566,7 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
   await portraitShown(page, '#panel .speaker', 'portrait.nimbri.sorrel.excited', 96);
   await player.shot('94-sorrel-harbourmaster.png');
   await say(page, ['rules', 'trade', 'ways', 'register']);
-  await page.waitForSelector('button[data-choice="sign"]');
+  await toChoice(page, 'button[data-choice="sign"]');
   const beforeSign = await state();
   await answer(page, ['sign', 'bye']);
   s = await state();
@@ -1556,7 +1576,7 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
   // Vess Nine has nothing for a registered captain, but she says so herself.
   await talkTo(page, player, 'contact.vess-nine');
   await portraitShown(page, '#panel .speaker', 'portrait.varkuun.vess.neutral', 96);
-  check(await page.locator('button[data-choice="kade"]').isVisible(), 'Vess should greet a registered captain (her "papered" line)');
+  check(await (await replyButton(page, 'button[data-choice="kade"]')).isVisible(), 'Vess should greet a registered captain (her "papered" line)');
   await player.shot('95-vess-nine.png');
   await answer(page, ['bye']);
 
@@ -1636,7 +1656,7 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
   await answerCall(page, player, 'dialogue.sorrel.books', ['ok'], 'portrait.nimbri.sorrel.neutral');
   check((await objectiveOf(page)) === 'Freeport Passage: Collect the passage bounty from Sorrel Vane at the Freeport', `HUD before the bounty: ${await objectiveOf(page)}`);
   await talkTo(page, player, 'contact.sorrel-vane');
-  await page.waitForSelector('button[data-choice="hold"]');
+  await toChoice(page, 'button[data-choice="hold"]');
   const passageDone = await watchMission(page, PASSAGE);
   const fuelBefore = (await state()).cargo[FUEL] ?? 0;
   await answer(page, ['hold', 'four', 'bye']);
@@ -1783,8 +1803,8 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
   await talkTo(page, player, 'contact.captain-kade');
   await portraitShown(page, '#panel .speaker', 'portrait.human.kade.stern', 96);
   await say(page, ['terms']);
-  await page.waitForSelector('button[data-choice="carbon"]');
-  check(await page.locator('button[data-choice="nopapers"]').isDisabled(), 'a registered pilot should get no quiet price from Kade');
+  await toChoice(page, 'button[data-choice="carbon"]');
+  check(await (await replyButton(page, 'button[data-choice="nopapers"]')).isDisabled(), 'a registered pilot should get no quiet price from Kade');
   await player.shot('104-kade-terms.png');
   const beforeShare = await state();
   await say(page, ['carbon', 'hand']);
@@ -1818,9 +1838,9 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
   check((await objectiveOf(page)) === "Broken Armada: File the credentials with Sorrel Vane and choose from Vess's yard", `HUD before filing: ${await objectiveOf(page)}`);
   await flyToSector(page, player, FREEPORT);
   await talkTo(page, player, 'contact.sorrel-vane');
-  await page.waitForSelector('button[data-choice="choose"]');
-  await page.locator('button[data-choice="choose"]').tap();
-  await page.waitForSelector('button[data-choice="guns"]');
+  await toChoice(page, 'button[data-choice="choose"]');
+  await (await replyButton(page, 'button[data-choice="choose"]')).tap();
+  await toChoice(page, 'button[data-choice="guns"]');
   await player.shot('106-sorrel-yard.png');
   const lasers = Object.values((await state()).modules).filter((m) => m === 'module.weapon.pulse-laser-mk1').length;
   const armadaDone = await watchMission(page, ARMADA);
@@ -2145,10 +2165,10 @@ async function chapterFour(context: BrowserContext, page0: Page, player0: Player
   await talkTo(page, player, 'contact.sable-rook');
   await portraitShown(page, '#panel .speaker', 'portrait.human.rook.pleased', 96);
   await say(page, ['crown', 'union']);
-  await page.waitForSelector('button[data-choice="price"]');
+  await toChoice(page, 'button[data-choice="price"]');
   await player.shot('114-rook-costed.png');
   await say(page, ['price']);
-  await page.waitForSelector('button[data-choice="permit"]');
+  await toChoice(page, 'button[data-choice="permit"]');
   await portraitShown(page, '#panel .speaker', 'portrait.human.rook.cold', 96);
   await answer(page, ['bye']);
   s = await state();
@@ -2161,7 +2181,7 @@ async function chapterFour(context: BrowserContext, page0: Page, player0: Player
   await talkTo(page, player, 'contact.oriel-banda');
   await portraitShown(page, '#panel .speaker', 'portrait.human.banda.neutral', 96);
   await say(page, ['claim', 'settle']);
-  await page.waitForSelector('button[data-choice="watch"]');
+  await toChoice(page, 'button[data-choice="watch"]');
   await player.shot('116-banda-four-ways.png');
   await answer(page, ['bye']);
   s = await state();
@@ -2173,8 +2193,8 @@ async function chapterFour(context: BrowserContext, page0: Page, player0: Player
   for (const route of ['Work the rock', "Buy Helix's filing", 'Call in your standing', 'Have the Klykk arbiter walk it']) check(j41.includes(route), `the journal should list the route "${route}"`);
   // Banda will not log work the hold does not carry: the choice is there, locked, with the count.
   await talkTo(page, player, 'contact.oriel-banda');
-  await page.waitForSelector('button[data-choice="work"]');
-  const workLocked = await page.locator('button[data-choice="work"]').isDisabled();
+  await toChoice(page, 'button[data-choice="work"]');
+  const workLocked = await (await replyButton(page, 'button[data-choice="work"]')).isDisabled();
   const workReason = ((await page.locator('#panel').textContent()) ?? '').includes('Needs 40 nickel ore in the hold');
   check(workLocked && workReason, `Banda's "work" should be locked until the hold carries forty nickel (disabled ${workLocked}, reason shown ${workReason})`);
   await answer(page, ['bye']);
@@ -2209,12 +2229,12 @@ async function chapterFour(context: BrowserContext, page0: Page, player0: Player
   check((s.reputation[UNION] ?? 0) === union + 10, `the work route should earn exactly +10 Union standing (${union} → ${s.reputation[UNION] ?? 0})`);
   check((await objectiveOf(page)) === 'Ore Crown Dispute: Register the deed with Oriel Banda at Crown Watch', `HUD before registering: ${await objectiveOf(page)}`);
   await talkTo(page, player, 'contact.oriel-banda');
-  await page.waitForSelector('button[data-choice="register"]');
+  await toChoice(page, 'button[data-choice="register"]');
   const disputeDone = await watchMission(page, DISPUTE);
   await say(page, ['register']);
   const deed = await disputeDone(5000);
   check(deed.after.credits === deed.before.credits + 6000 + salesBetween(deed.before, deed.after), `Ore Crown Dispute should pay exactly 6,000 Cr (credits ${deed.before.credits} → ${deed.after.credits})`);
-  await page.waitForSelector('button[data-choice="bye"]');
+  await toChoice(page, 'button[data-choice="bye"]');
   await player.shot('119-deed-registered.png');
   await answer(page, ['bye']);
   s = await state();
@@ -2222,7 +2242,7 @@ async function chapterFour(context: BrowserContext, page0: Page, player0: Player
   check(s.missions.completed.filter((m) => m === DISPUTE).length === 1 && s.missions.active[SUPPLY] !== undefined, '4.1 should be done once and 4.2 open');
   check(JSON.stringify(s.comms) === JSON.stringify(['dialogue.pip.second-claim', 'dialogue.ivo.supply-call']), `PIP's plan and Ivo's call should be waiting (${s.comms.join(', ')})`);
   await openCall(page, player, 'dialogue.pip.second-claim', 'plan', 'portrait.ship-ai.pip.neutral');
-  await page.waitForSelector('button[data-choice="ok"]');
+  await toChoice(page, 'button[data-choice="ok"]');
   await portraitShown(page, '#panel .speaker', 'portrait.ship-ai.pip.thinking', 96);
   check(((await page.locator('#panel').textContent()) ?? '').includes('CLAIM'), "PIP's second-claim plan should say how to stake the rock");
   await player.shot('120-pip-second-claim.png');
@@ -2237,7 +2257,7 @@ async function chapterFour(context: BrowserContext, page0: Page, player0: Player
   await talkTo(page, player, 'contact.ivo-crown');
   await portraitShown(page, '#panel .speaker', 'portrait.human.ivo.neutral', 96);
   await say(page, ['ways', 'defence']);
-  await page.waitForSelector('button[data-choice="bye"]');
+  await toChoice(page, 'button[data-choice="bye"]');
   await portraitShown(page, '#panel .speaker', 'portrait.human.ivo.stern', 96);
   await answer(page, ['bye']);
   s = await state();
@@ -2365,7 +2385,7 @@ async function chapterFour(context: BrowserContext, page0: Page, player0: Player
   const home = (await state()).colonies[0]!;
   const docks = home.grants['building.logistics.trade-dock'] ?? 0;
   await talkTo(page, player, 'contact.oriel-banda');
-  await page.waitForSelector('button[data-choice="else"]');
+  await toChoice(page, 'button[data-choice="else"]');
   const supplyDone = await watchMission(page, SUPPLY);
   await say(page, ['else']);
   const supplied = await supplyDone(5000);
@@ -2436,7 +2456,7 @@ async function chapterFourCeasefire(context: BrowserContext, page0: Page, player
   await talkTo(page, player, 'contact.kade-crown');
   await portraitShown(page, '#panel .speaker', 'portrait.human.kade.pleased', 96);
   await say(page, ['terms']);
-  await page.waitForSelector('button[data-choice="toll"]');
+  await toChoice(page, 'button[data-choice="toll"]');
   await player.shot('126-kade-terms-crown.png');
   await answer(page, ['bye']);
   s = await state();
@@ -2469,7 +2489,7 @@ async function chapterFourCeasefire(context: BrowserContext, page0: Page, player
   await talkTo(page, player, 'contact.inspector-varga');
   await portraitShown(page, '#panel .speaker', 'portrait.human.varga.neutral', 96);
   await say(page, ['enter']);
-  await page.waitForSelector('button[data-choice="seal"]');
+  await toChoice(page, 'button[data-choice="seal"]');
   await player.shot('128-varga-evidence.png');
   await answer(page, ['seal', 'bye']);
   s = await state();
@@ -2548,13 +2568,13 @@ async function chapterFourCeasefire(context: BrowserContext, page0: Page, player
   // The hearing: Banda, Kade and Rook on one channel.
   check(JSON.stringify(s.comms) === JSON.stringify(['dialogue.kade.hearing', 'dialogue.mara.crownbreaker']), `the hearing and Mara's call should be waiting (${s.comms.join(', ')})`);
   await openCall(page, player, 'dialogue.kade.hearing', 'listen', 'portrait.human.banda.neutral', '130-hearing-banda.png');
-  await page.waitForSelector('button[data-choice="listen"]');
+  await toChoice(page, 'button[data-choice="listen"]');
   await portraitShown(page, '#panel .speaker', 'portrait.human.kade.stern', 96);
   await say(page, ['listen']);
-  await page.waitForSelector('button[data-choice="toll"]');
+  await toChoice(page, 'button[data-choice="toll"]');
   await portraitShown(page, '#panel .speaker', 'portrait.human.rook.neutral', 96);
   await say(page, ['toll']);
-  await page.waitForSelector('button[data-choice="ceasefire"]');
+  await toChoice(page, 'button[data-choice="ceasefire"]');
   await portraitShown(page, '#panel .speaker', 'portrait.human.kade.pleased', 96);
   await player.shot('131-hearing-ceasefire.png');
   await answer(page, ['ceasefire', 'ok']);
@@ -2564,7 +2584,7 @@ async function chapterFourCeasefire(context: BrowserContext, page0: Page, player
   check((await objectiveOf(page)) === 'Crownbreaker: Collect the shipyard authorization from Ivo Serrat at Ore Crown', `HUD before the authorization: ${await objectiveOf(page)}`);
   await flyToSector(page, player, CROWN);
   await talkTo(page, player, 'contact.ivo-crown');
-  await page.waitForSelector('button[data-choice="take"]');
+  await toChoice(page, 'button[data-choice="take"]');
   await portraitShown(page, '#panel .speaker', 'portrait.human.ivo.pleased', 96);
   const crownDone = await watchMission(page, CROWNBREAKER);
   await answer(page, ['take']);
@@ -2583,7 +2603,7 @@ async function chapterFourCeasefire(context: BrowserContext, page0: Page, player
   });
   // His note as it was shown (read off the panel when it opened, before "Was that a good week?").
   check(pipNote.includes('survey codes for the lane to Pale') && pipNote.includes('the lanes out of the Freeport and the Helix Gate are open'), `PIP's chapter 4 note should give Pale's survey codes and say its lanes are open ("${pipNote}")`);
-  await page.waitForSelector('button[data-choice="ok"]');
+  await toChoice(page, 'button[data-choice="ok"]');
   await answer(page, ['ok']);
   const j4 = await journalShot(page, player, '133-chapter-four-journal.png', '4.3 Crownbreaker · done');
   check(j4.includes('4.1 Ore Crown Dispute · done') && j4.includes('4.2 Supply Line · done') && j4.includes('4.3 Crownbreaker · done'), 'the journal should list chapter 4 as done');
@@ -2714,7 +2734,7 @@ async function crownbreakerFight(browser: Browser, crownSave: string): Promise<v
   check((await state()).hullId === 'hull.ragline.jackal', 'flying the Jackal');
   await talkTo(page, player, 'contact.kade-crown');
   await say(page, ['toll', 'fight', 'go']);
-  await page.waitForSelector('button[data-choice="go"]');
+  await toChoice(page, 'button[data-choice="go"]');
   await portraitShown(page, '#panel .speaker', 'portrait.human.kade.stern', 96);
   await answer(page, ['go']);
   let s = await state();
@@ -2959,7 +2979,7 @@ async function crownDefence(browser: Browser, crownSave: string): Promise<void> 
   await flyJackal(page, player, jackal);
   await talkTo(page, player, 'contact.oriel-banda');
   await say(page, ['hold']);
-  await page.waitForSelector('button[data-choice="light"]');
+  await toChoice(page, 'button[data-choice="light"]');
   await answer(page, ['light', 'go']);
   let s = await state();
   check(JSON.stringify(s.scenarios.defences.map((d) => [d.id, d.status])) === JSON.stringify([[DEFENCE, 'armed']]), `Banda should light the beacon (${JSON.stringify(s.scenarios.defences)})`);
@@ -3191,7 +3211,7 @@ try {
     // The onboarding is PIP's coaching: one line, a drag hint where the stick goes, the plain strip hidden behind it.
     await coachOn(page, 'move', 'stick:left');
     await portraitShown(page, '#coach', 'portrait.ship-ai.pip.neutral', 96);
-    check(((await page.locator('#coach .coach-line').textContent()) ?? '') === 'Drag on the left side of the screen to fly.', 'PIP should say which side to drag on');
+    check(((await page.locator('#coach .coach-line').getAttribute('data-text')) ?? '') === 'Drag on the left side of the screen to fly.', 'PIP should say which side to drag on');
     check(await page.locator('#objective').isHidden(), 'while PIP coaches, the plain objective strip stays out of the way');
     await page.locator('#coach-why').tap();
     check(((await page.locator('#coach .coach-detail').textContent()) ?? '').includes('BRAKE'), '"Why?" should open the detail');
@@ -3258,7 +3278,7 @@ try {
     await coachOn(page, 'talk', 'element:#btn-undock');
     // M5-F1: "Undock." while docked, and only then.
     const signalling = 'Someone is signalling to the south-west — tap their ship and TALK.';
-    check(((await page.locator('#coach .coach-line').textContent()) ?? '') === `Undock. ${signalling}`, `docked, PIP should say to undock first (got "${await page.locator('#coach .coach-line').textContent()}")`);
+    check(((await page.locator('#coach .coach-line').getAttribute('data-text')) ?? '') === `Undock. ${signalling}`, `docked, PIP should say to undock first (got "${await page.locator('#coach .coach-line').getAttribute('data-text')}")`);
     // M5-F1: the sheet beside the coach card keeps the station's name on one line.
     const title = await page.locator('#panel .fr-head h2').evaluate((h) => ({ height: h.getBoundingClientRect().height, font: parseFloat(getComputedStyle(h).fontSize) }));
     check(title.height < title.font * 2, `the narrowed sheet should not wrap the station name (title ${Math.round(title.height)} px tall at ${title.font} px)`);
@@ -3270,7 +3290,7 @@ try {
 
     // Brrk: tap, fly, TALK, answer.
     await coachOn(page, 'talk', 'world:contact.brrk-of-seven');
-    check(((await page.locator('#coach .coach-line').textContent()) ?? '') === signalling, `undocked, PIP should drop "Undock." (got "${await page.locator('#coach .coach-line').textContent()}")`);
+    check(((await page.locator('#coach .coach-line').getAttribute('data-text')) ?? '') === signalling, `undocked, PIP should drop "Undock." (got "${await page.locator('#coach .coach-line').getAttribute('data-text')}")`);
     await player.flyTo(-120, 70, 30);
     await player.tapWorld(-230, 110);
     s = await player.state();
@@ -3279,19 +3299,19 @@ try {
     await coachOn(page, 'talk', 'element:#btn-action');
     await page.locator('#btn-action').tap();
     // M5-VOICE-01: first contact opens on the Kestrel's translator not working; ask PIP, smack it, "does it work?", "go on".
-    await page.waitForSelector('button[data-choice="ask-pip"]');
+    await toChoice(page, 'button[data-choice="ask-pip"]');
     check(await page.locator('#coach').isHidden(), 'PIP stays quiet during a conversation');
     await player.shot('08-first-contact.png');
     const tickBefore = (await player.state()).tick;
     await page.waitForTimeout(400);
     check((await player.state()).tick === tickBefore, 'the world should be paused during a conversation');
-    for (const choice of ['ask-pip', 'smack', 'working', 'go-on']) await page.locator(`button[data-choice="${choice}"]`).tap();
-    await page.waitForSelector('button[data-choice="help-free"]');
+    for (const choice of ['ask-pip', 'smack', 'working', 'go-on']) await (await replyButton(page, `button[data-choice="${choice}"]`)).tap();
+    await toChoice(page, 'button[data-choice="help-free"]');
     check((await player.state()).flags['translator.fixed'] === true, 'smacking the translator should fix it');
     check((await player.state()).tick === tickBefore, 'the world should stay paused through the translator introduction');
-    await page.locator('button[data-choice="help-free"]').tap();
-    await page.locator('button[data-choice="next"]').tap();
-    await page.locator('button[data-choice="lead-mining"]').tap();
+    await (await replyButton(page, 'button[data-choice="help-free"]')).tap();
+    await (await replyButton(page, 'button[data-choice="next"]')).tap();
+    await (await replyButton(page, 'button[data-choice="lead-mining"]')).tap();
     await page.waitForSelector('#panel', { state: 'hidden' });
     s = await player.state();
     check(s.credits === 900 + quoted - 450 + 150 + 300, `Brrk (150 Cr) and Broken Contract (300 Cr) should each pay exactly once (credits ${s.credits})`);
@@ -3308,12 +3328,12 @@ try {
     const story = async (): Promise<Story> => (await player.state()) as Story;
     const objectiveText = async (): Promise<string> => (await page.locator('#objective').getAttribute('data-text')) ?? '';
     await page.locator('#btn-comms').tap();
-    await page.waitForSelector('button[data-choice="mara"]');
+    await toChoice(page, 'button[data-choice="mara"]');
     await player.shot('21-pip-next-steps.png');
-    await page.locator('button[data-choice="mara"]').tap();
+    await (await replyButton(page, 'button[data-choice="mara"]')).tap();
     await page.waitForSelector('#panel', { state: 'hidden' });
     await page.locator('#btn-comms').tap();
-    await page.locator('button[data-choice="coming"]').tap();
+    await (await replyButton(page, 'button[data-choice="coming"]')).tap();
     await page.waitForSelector('#panel', { state: 'hidden' });
     check((await objectiveText()).startsWith('The Empty Rock: Talk to Mara Venn'), `HUD should follow the pinned job, got "${await objectiveText()}"`);
     check(await page.locator('#btn-comms').isHidden(), 'COMMS should go dark once every call is answered');
@@ -3322,9 +3342,9 @@ try {
     check((await player.state()).target === 'contact.mara-venn', "tapping Mara's tug did not select her");
     await player.flyTo(170, 210, 80);
     await page.locator('#btn-action').tap();
-    await page.waitForSelector('button[data-choice="deal"]');
+    await toChoice(page, 'button[data-choice="deal"]');
     await player.shot('22-mara.png');
-    await page.locator('button[data-choice="deal"]').tap();
+    await (await replyButton(page, 'button[data-choice="deal"]')).tap();
     await page.waitForSelector('#panel', { state: 'hidden' });
     check((await objectiveText()).includes("Tallow's last position"), `the next objective should be the Tallow, got "${await objectiveText()}"`);
     await player.shot('23-tallow-marker.png');
@@ -3361,12 +3381,12 @@ try {
     await player.tapWorld(170, 210);
     await player.flyTo(170, 210, 80);
     await page.locator('#btn-action').tap();
-    await page.locator('button[data-choice="here"]').tap();
-    await page.locator('button[data-choice="take"]').tap();
+    await (await replyButton(page, 'button[data-choice="here"]')).tap();
+    await (await replyButton(page, 'button[data-choice="take"]')).tap();
     await player.shot('24-mara-lasers.png');
     const beforeDeed = await story();
-    await page.locator('button[data-choice="mining"]').tap();
-    await page.locator('button[data-choice="noted"]').tap();
+    await (await replyButton(page, 'button[data-choice="mining"]')).tap();
+    await (await replyButton(page, 'button[data-choice="noted"]')).tap();
     await page.waitForSelector('#panel', { state: 'hidden' });
     const deeded = await story();
     check(deeded.missions.completed.includes('mission.ch1.empty-rock') && deeded.flags['deed.first-claim'] === true, 'The Empty Rock should be complete with the deed');
@@ -3376,7 +3396,7 @@ try {
 
     // ---------- Chapter 1.3, Hollow-17: Ivo's call, the survey, then the first home ----------
     await page.locator('#btn-comms').tap();
-    await page.locator('button[data-choice="on-it"]').tap();
+    await (await replyButton(page, 'button[data-choice="on-it"]')).tap();
     await page.waitForSelector('#panel', { state: 'hidden' });
     for (const [x, y] of [[555, -500], [660, -395], [765, -500]] as const) await player.flyTo(x, y, 22);
     check((await objectiveText()).startsWith('Hollow-17: Select the rock and CLAIM'), `after the survey the job should say claim, got "${await objectiveText()}"`);
@@ -3533,7 +3553,7 @@ try {
       type Coached = Probe & { tutorial: { step: number; skipped: boolean; lessons: string[]; replay: number | null } };
       const coached = (): Promise<Coached> => player.state() as Promise<Coached>;
       await coachOn(page, 'move', 'stick:right');
-      check(((await page.locator('#coach .coach-line').textContent()) ?? '') === 'Drag on the right side of the screen to fly.', 'mirrored: PIP should name the right side');
+      check(((await page.locator('#coach .coach-line').getAttribute('data-text')) ?? '') === 'Drag on the right side of the screen to fly.', 'mirrored: PIP should name the right side');
       await player.shot('70-coach-mirrored.png');
       // Hints off: no card, no highlight; the plain objective strip says the step.
       await hubPage(page, '#btn-settings');

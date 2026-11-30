@@ -86,6 +86,20 @@ body.coach-side #panel[data-monitor] {
   text-shadow: 0 0 var(--mon-glow) var(--mon-glow-c);
 }
 
+/* In-game references (M6-TEXT-02): a warm amber that stands apart from each screen's own text colour. The amber tube's
+   text is amber already, so its references burn white-hot; the green tube's take brass yellow. */
+#panel[data-monitor] > .frame {
+  --text-ref: #ffd27a;
+}
+
+#panel[data-monitor='patched-crt'] > .frame {
+  --text-ref: #fff6d8;
+}
+
+#panel[data-monitor='surplus-crt'] > .frame {
+  --text-ref: #f6e08e;
+}
+
 /* Tints and picture backdrops in the theme's colours (the plain frame uses fixed navy and teal ones). */
 #panel[data-monitor] .frame button.primary,
 #panel[data-monitor] .seg button[aria-pressed='true'],

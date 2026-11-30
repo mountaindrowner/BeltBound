@@ -12,6 +12,7 @@ import { defeatView, type DefeatView } from './defeat-view.ts';
 import type { HudIcon } from './hud-views.ts';
 import { factionName, selectTarget, withControlSide } from './selectors.ts';
 import { setPieceToast } from './set-piece-toasts.ts';
+import { plainText } from './text-layout.ts';
 
 /**
  * What the game tells the player when things happen (M5-HUD-02): each batch of events becomes news, one item per
@@ -101,7 +102,8 @@ export class EventNews {
     const content = this.content;
     const out: News[] = [];
     const say = (e: GameEvent, text: string, ms?: number, short?: string, icon?: HudIcon, delayMs?: number): void => {
-      out.push({ text, category: EVENT_CATEGORY[e.type] ?? 'system', toast: true, ...(ms === undefined ? {} : { ms }), ...(short === undefined ? {} : { short }), ...(icon === undefined ? {} : { icon }), ...(delayMs === undefined ? {} : { delayMs }) });
+      // Toasts and the log are one line: layout markup (M6-TEXT-02) is stripped, references kept in capitals.
+      out.push({ text: plainText(text), category: EVENT_CATEGORY[e.type] ?? 'system', toast: true, ...(ms === undefined ? {} : { ms }), ...(short === undefined ? {} : { short: plainText(short) }), ...(icon === undefined ? {} : { icon }), ...(delayMs === undefined ? {} : { delayMs }) });
     };
     const stationName = (id: string): string => [...content.sectors.values()].flatMap((x) => x.stations).find((x) => x.id === id)?.name ?? 'the station';
     const speakerOf = (dialogue: string): string => {
