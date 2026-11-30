@@ -127,3 +127,5 @@ node_modules/                     [G,L]
 - `src/ui/map-labels.ts` [T] sector chart label placement (no overlaps; pure)
 - `src/application/hud-views.ts` [T] flight HUD views (objective chip, boss bar, target chip, info panel); `src/ui/icons.ts`, `src/ui/target-info.ts`, `src/ui/flight-hud.css` [T] the redesigned flight HUD (M5-HUD-01)
 - `docs/testing/evidence/{m5-hud-01,m4-21}/` [R]
+- `src/application/menu-views.ts` [T] menu views (cargo, codex, ship, fleet, claims); `src/ui/{sheet,hub,station,colony-sheet,settings}.ts`, `src/ui/menus.css` [T] the menu system (M5-UI-02); `src/ui/panels.ts` is now the router
+- `tests/integration/menu-views.test.ts` [T]; `docs/testing/evidence/m5-ui-02/` [R]

@@ -11,6 +11,7 @@ User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is r
 - One message at a time; every message in full under **Messages** in the pause menu. The sector name shows when you arrive.
 - PIP's lesson cards are smaller and never catch taps meant for the world.
 - The course planner never routes through a locked gate and says which lock is in the way; sector map labels no longer overlap.
+- **Every menu on the same design:** the pause button opens the **ship menu** (it pauses): Journal, Map, Ship, a new **Cargo** page, Fleet, Claims, Codex and Settings, on an icon rail. Stations get a bottom bar: Market (your hold and their goods side by side, one quote, one action), Workshop (tap a socket, then a module, see the difference, fit or undo), Hangar, Jobs, Expedition, People. Colonies get Overview (the bottleneck and its fix), Build, Drones, Yard and Storage. Dialogue has Translate and History as icons; a target's info panel links to its Codex entry. About 90 new pixel icons, including one for every good.
 
 ## 0.26.0 — Nacre and chapter 6: Things in the Dark (unreleased)
 
