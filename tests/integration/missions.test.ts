@@ -11,7 +11,7 @@ import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
 import { visibleContacts } from '../../src/domain/world.ts';
-import { assertInvariants, cmd, flyTo, must, rawContent, steps } from './helpers.ts';
+import { assertInvariants, cmd, flyTo, must, pastTranslator, rawContent, steps } from './helpers.ts';
 
 const content = bundledContent();
 const sector = content.sectors.get('sector.anchor.dock-nine')!;
@@ -60,7 +60,7 @@ function beforeBrrkAnswers(): GameState {
   s = must(content, s, { type: 'Install', slot: 'utility-1', instance: rack, expectedFitVersion: s.fitVersion });
   s = must(content, s, { type: 'Undock' });
   s = flyTo(content, s, brrk.x, brrk.y, brrk.talkRadius - 15);
-  s = must(content, s, { type: 'Talk', contact: brrk.id });
+  s = pastTranslator(content, must(content, s, { type: 'Talk', contact: brrk.id }));
   s = say(s, 'help-free');
   return say(s, 'next');
 }

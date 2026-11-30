@@ -1359,6 +1359,42 @@ body.coach-side .ld.market {
   line-height: 1.5;
 }
 
+/* M5-VOICE-01: the translator warming up (glitch frames), and the smack that starts it. */
+.dialogue-frame .speech.glitching {
+  color: var(--teal-4);
+  font-family: ui-monospace, 'Cascadia Mono', 'Courier New', monospace;
+  letter-spacing: 0.02em;
+  text-shadow: 1px 0 rgba(239, 130, 105, 0.55), -1px 0 rgba(116, 197, 179, 0.55);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes translator-jolt {
+  0% { transform: translate(0, 0); }
+  12% { transform: translate(-7px, 2px) rotate(-0.6deg); }
+  26% { transform: translate(6px, -2px) rotate(0.5deg); }
+  40% { transform: translate(-4px, 1px); }
+  56% { transform: translate(3px, 0); }
+  72% { transform: translate(-1px, 0); }
+  100% { transform: translate(0, 0); }
+}
+
+#panel.jolt {
+  animation: translator-jolt 0.42s steps(14, end) 1;
+}
+
+body.reduce-motion #panel.jolt {
+  animation: none;
+}
+
 .dialogue-frame .choices {
   gap: 7px;
 }

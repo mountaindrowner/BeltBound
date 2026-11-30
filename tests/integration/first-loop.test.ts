@@ -7,7 +7,7 @@ import { createNewGame } from '../../src/domain/new-game.ts';
 import { SeededRandom } from '../../src/domain/random.ts';
 import { cargoUsed, type GameEvent, type GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
-import { assertInvariants, cmd, flyTo, must, rawContent, steps, totalOre } from './helpers.ts';
+import { assertInvariants, cmd, flyTo, must, pastTranslator, rawContent, steps, totalOre } from './helpers.ts';
 
 const content = bundledContent();
 const sector = content.sectors.get('sector.anchor.dock-nine')!;
@@ -276,11 +276,16 @@ describe('first contact', () => {
   it('needs range, pauses the world, pays each node once and remembers the choice', () => {
     expect(applyCommand(content, createNewGame(content), cmd({ type: 'Talk', contact: brrk.id }))).toMatchObject({ ok: false, code: 'out-of-range' });
     let s = must(content, atBrrk(), { type: 'Talk', contact: brrk.id });
-    expect(s.dialogue).toEqual({ id: brrk.dialogue, node: 'hail' });
+    // M5-VOICE-01: first contact opens on the translator that does not work yet; the paid choices come after it.
+    expect(s.dialogue).toEqual({ id: brrk.dialogue, node: 'static' });
     const tick = s.tick;
     expect(steps(content, s, { thrust: { x: 1, y: 0 }, brake: false }, 50)).toBe(s); // frozen
     expect(s.tick).toBe(tick);
     expect(applyCommand(content, s, cmd({ type: 'SelectTarget', target: null }))).toMatchObject({ ok: false, code: 'in-dialogue' });
+    expect(applyCommand(content, s, cmd({ type: 'ResolveChoice', dialogue: brrk.dialogue, node: 'hail', choice: 'help-free' }))).toMatchObject({ ok: false, code: 'stale-choice' });
+    s = pastTranslator(content, s);
+    expect(s.credits).toBe(900);
+    expect(s.tick).toBe(tick);
 
     const choose = cmd({ type: 'ResolveChoice', dialogue: brrk.dialogue, node: 'hail', choice: 'help-free' }, 'choice-1');
     const r = applyCommand(content, s, choose);
@@ -328,7 +333,7 @@ describe('five-minute loop end to end', () => {
     s = must(content, s, { type: 'Undock' });
     s = must(content, s, { type: 'SelectTarget', target: brrk.id });
     s = flyTo(content, s, brrk.x, brrk.y, brrk.talkRadius - 15);
-    s = must(content, s, { type: 'Talk', contact: brrk.id });
+    s = pastTranslator(content, must(content, s, { type: 'Talk', contact: brrk.id }));
     s = must(content, s, { type: 'ResolveChoice', dialogue: brrk.dialogue, node: 'hail', choice: 'help-sandwich' });
     s = must(content, s, { type: 'ResolveChoice', dialogue: brrk.dialogue, node: 'freed-sandwich', choice: 'next' });
     s = must(content, s, { type: 'ResolveChoice', dialogue: brrk.dialogue, node: 'leads', choice: 'lead-upgrades' });
@@ -381,7 +386,8 @@ describe('randomised command streams', () => {
           { type: 'Install', slot: pick(['mining-1', 'weapon-1', 'utility-1', 'utility-2', 'nope-1']), instance: pick(instances), expectedFitVersion: s.fitVersion + (rng.nextInt(10) === 0 ? 1 : 0) },
           { type: 'Uninstall', slot: pick(['mining-1', 'utility-1', 'utility-2']), expectedFitVersion: s.fitVersion },
           { type: 'Talk', contact: brrk.id },
-          { type: 'ResolveChoice', dialogue: brrk.dialogue, node: pick(['hail', 'leads', 'freed-paid']), choice: pick(['help-paid', 'next', 'lead-mining', 'zzz']) },
+          // The translator introduction (M5-VOICE-01) comes first, so its nodes and replies are in the mix too.
+          { type: 'ResolveChoice', dialogue: brrk.dialogue, node: pick(['static', 'pip-fix', 'booting', 'mostly', 'hail', 'leads', 'freed-paid']), choice: pick(['ask-pip', 'smack', 'working', 'go-on', 'help-paid', 'next', 'lead-mining', 'zzz']) },
         ] as const);
         const before = s;
         const r = applyCommand(content, s, cmd(body as Parameters<typeof cmd>[0]));

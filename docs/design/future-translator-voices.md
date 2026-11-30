@@ -1,6 +1,6 @@
 # Future work: the ship's translator, alien voices and translation fuzz
 
-Status: **owner idea, recorded for later** (2026-11-28). Not scheduled or built.
+Status: **started** (M5-VOICE-01, 2026-11-30): chapter 1 voiced, candidate audio awaiting the owner's listening. The rest of this page (species babble, translator quality, modules) is still the plan for later.
 
 ## The owner's idea
 
@@ -16,17 +16,39 @@ When you talk to alien captains, traders and other species, what you hear and re
 
 "We are able to get away with AI-sounding voices because they're supposed to be synthetic and odd sounding." So the translator may **speak the translated line aloud** in a deliberately synthetic voice (text-to-speech is acceptable here precisely because it is the ship's machine talking), layered over the species' own synthesised babble and the translator's distortion. Nobody pretends to be the alien, so this stays clear of the masterplan's "no voice acting" scope (no human actors, no performance), but it is still a scope addition the owner has now asked for.
 
-Technical routes (choose before building):
+Routes considered on 2026-11-28: browser speech (`speechSynthesis`, cannot be routed through Web Audio, so no fuzz), pre-rendered clips from a paid TTS service, or a bundled offline engine. The owner chose **pre-rendered clips** then; on 2026-11-30 the owner asked to start, chapter 1 first, introduced in play as a balky translator the player has to bang into working.
 
-| Route | Offline | Cost | Can we add the fuzz? | Notes |
-|---|---|---|---|---|
-| Browser speech (Web Speech API `speechSynthesis`) | usually, voices vary by device | free | **no**: its audio cannot be routed through Web Audio | quick prototype only; inconsistent across phones and native WebViews |
-| **Pre-rendered TTS clips** (each authored line spoken once by a TTS service at authoring time, stored as small compressed files) | yes | per-character cost from the provider | **yes**: the game runs the clip through the translator chain live | recommended; needs an owner-approved provider, a licence check for commercial use and voice-cloning terms, a budget and a provenance record per clip (like the PixelLab batch); no provider is connected in this environment |
-| Bundled offline TTS engine (e.g. eSpeak-style WASM) | yes | free | yes | robotic in a way that may suit the translator; licences (often GPL) need checking before bundling; adds bundle size |
+## Chosen route (M5-VOICE-01, 2026-11-30)
 
-**Owner decision (2026-11-28): pre-rendered clips, later.** The route is chosen; the work is deferred until a TTS provider is approved (licence, budget).
+**Pre-rendered clips from Kokoro-82M (Apache-2.0), run through an offline translator chain at authoring time; eSpeak NG only for the broken-translator garble.** Nothing TTS ships in the game: the game plays small tracked MP3s on its Voices group. The owner approved Kokoro after research (Decisions, 2026-11-30) and allowed the Hugging Face download hosts for it.
 
-Recommended plan: prototype the *feel* with the species babble and distortion chain (no TTS) plus the browser voice as a stand-in; then, with an approved provider, pre-render translator voices per language (one voice per translator tier rather than per character keeps it machine-like and cheaper), store them under `art/`-style tracked sources with provenance, and play them through the same chain. Subtitles stay primary; voice is optional with its own volume slider and off by a setting.
+### Survey (offline engines from apt, PyPI, npm and Hugging Face)
+
+Checked against the package metadata and licence texts on this machine (`apt-cache show`, the packages' `copyright` files, PyPI JSON, the Hugging Face API and model cards), 2026-11-30.
+
+| Option | Official identity | Licence: tool / voice data / output | Quality for a translator | Footprint | Verdict |
+|---|---|---|---|---|---|
+| **Kokoro-82M** v1.0, ONNX export | `hexgrad/Kokoro-82M` (rev `f3ff3571`) and its official export `onnx-community/Kokoro-82M-v1.0-ONNX` (rev `1939ad2a`), run with `onnxruntime` 1.32.0 (Microsoft, MIT, PyPI) | Apache-2.0 / Apache-2.0 (training data permissive or synthetic, with CC BY 3.0 Koniwa and CC BY 4.0 SIWIS audio, attributed) / output unrestricted | natural, clear, 54 voices in 8 languages; a machine voice once the chain is on it | 325 MB model + 0.5 MB per voice, authoring machine only; venv 141 MB | **chosen** (loaded from ONNX and `.bin` arrays only, never the PyTorch pickles; SHA-256s checked) |
+| **eSpeak NG** 1.51 | Ubuntu 24.04 `espeak-ng` / `espeak-ng-data` 1.51+dfsg-12build1, Debian Accessibility Team | GPL-3.0-or-later / same (its own formant data) / output not covered (GPL-3 §2: "The output from running a covered work is covered by this License only if the output, given its content, constitutes a covered work") | robotic formant speech, 131 voices: ideal for garble and the wrong-language burst, too harsh for whole lines | 1 MB + 12 MB data | **used** for the no-language-detected garble, the French burst and fallback phonemes; authoring time only, nothing GPL ships |
+| espeakng-loader 0.2.4 | PyPI, thewh1teagle; bundles an eSpeak NG library and data | no licence in its PyPI metadata; bundles GPL-3 eSpeak NG | same as eSpeak NG | 10 MB wheel | not needed: the distro package is the better-identified source of the same engine |
+| misaki 0.9.4 | PyPI, hexgrad (the G2P Kokoro was trained with) | Apache-2.0 | best phonemes for Kokoro | its English mode needs spaCy and a spaCy model fetched from GitHub (blocked); requires Python < 3.13 | **dictionaries only**: its `us_*`/`gb_*` JSON lexicons are read as data (SHA-256s checked); unknown words fall back to eSpeak IPA mapped as misaki maps it |
+| kokoro (PyPI) | hexgrad | Apache-2.0 | reference pipeline | needs PyTorch; PyPI's Linux torch wheel pulls gigabytes of CUDA, and the CPU wheels' host is not allowed | rejected (size; and it loads `.pth` pickles) |
+| kokoro-onnx 0.6.1 | PyPI, thewh1teagle | no licence in PyPI metadata; depends on phonemizer (GPL) | same model | small | not needed: a 200-line adapter does the same with only onnxruntime and numpy |
+| Flite 2.2 | Ubuntu `flite` 2.2-6build3 (CMU, Debian Accessibility Team) | BSD-style CMU licence (some files GPL-2) / built-in CMU voices / output free | old diphone/clunit voices, very robotic | 0.6 MB | viable but clearly worse than Kokoro; not needed alongside eSpeak NG |
+| MBROLA voices | Ubuntu `mbrola` (multiverse) + `mbrola-*` databases | each database has its own terms; many forbid commercial use (en1's are tied to the ROGER database and the MBROLA program's terms) | dated diphone voices | 6 MB per voice | **rejected**: per-voice licences, several non-commercial; the recipe schema refuses `mb-*` voices |
+| Piper | `piper-tts` 1.8.0 (PyPI), The Home Assistant Authors (OHF-Voice) | engine GPL-3.0-or-later (PyPI metadata); many English voices trained on research-only datasets | good | models from Hugging Face | rejected in the owner's research (Decisions, 2026-11-30) |
+| XTTS-v2, F5-TTS, Fish Speech, Llasa | Hugging Face | non-commercial model licences | very good, cloning | GPU-sized | rejected (non-commercial) |
+| Cloud TTS (any provider) | — | provider terms, per-character cost | very good | network at authoring time | rejected (network, terms, cost; the game stays offline) |
+| Browser `speechSynthesis` | — | device voices | varies by phone | none | rejected: cannot be routed through Web Audio, so no translator chain |
+
+### How it is built
+
+- `tools/voice/render.ts` (authoring tool; never in CI, `npm run check` or the build) reads `audio/voice/recipes.json`: per voiced line, its segments (engine, voice, speed, text; mandible-click runs; pauses), the preset for its translator state and the species flavour. Engines are adapters (`kokoro` through `tools/voice/kokoro.py`, `espeak` through the system binary), so another engine is one more adapter.
+- The translator chain (`tools/voice/chain.ts`, seeded per line, byte-identical re-renders): stutters, pitch warble from a modulated delay, ring modulation, flanger, a comms band-pass, Klykk mandible clicks in the pauses, bit-crush with sample-rate reduction, dropouts, data chirps, crackle, a final gentle low-pass, then a lookahead limiter and levelling to -18 LUFS with true peak at most -2 dBTP. Presets: `light`, `working` (the default), `heavy`, `booting`, `dead` (no language detected), `system` (the translator's own status lines).
+- Clips: `audio/voice/clean/<line-id>.mp3` (mono 48 kbps 24 kHz) with `index.json` measurements; `npm run art:compile` checks each against its hash and the batch provenance record (`audio/provenance/voice.m5-voice-01.md`) and copies it to `public/assets/audio/voice/`.
+- Content: a dialogue node may carry `voice` (its clip id), `glitch` (warm-up frames and authored mistranslations, each validated to resolve to the real line) and `fx: "smack"`.
+- The game: a **Voices** volume group with its own slider and a **Translator voices** switch in Settings; each line's clip starts when the line first appears, the previous one fades out on advance, music dips under speech, a clip that is missing, slow or switched off is simply skipped (subtitles carry every line). Reduce motion skips the shake and the glitch frames.
+- First voiced: chapter 1, Brrk-of-Seven and the translator's introduction (11 clips). Evidence and the owner's listening set: `docs/testing/evidence/m5-voice-01/`.
 
 ## Design sketch
 

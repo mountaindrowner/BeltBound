@@ -27,6 +27,9 @@ export interface SoundSettings {
   readonly effects: number;
   readonly ambience: number;
   readonly dialogue: number;
+  /** Translator voices (M5-VOICE-01): their volume, and on or off. */
+  readonly voice: number;
+  readonly voices: boolean;
   readonly muted: boolean;
 }
 
@@ -47,6 +50,10 @@ export interface MenuActions {
   readonly toTitle: (() => void) | null;
   readonly saveStatus: () => string;
   readonly onClose: () => void;
+  /** The translator says a dialogue line's clip (its voice id), or stops (null). Presentation only. */
+  readonly speak: (voice: string | null, conversation: readonly string[]) => void;
+  /** The translator being smacked into life: its clunk (presentation only; the panel shakes itself). */
+  readonly smack: () => void;
 }
 
 /** Where the menu system is (M5-UI-02): the ship menu hub, a station's or colony's bottom-nav screens, or a conversation. */
@@ -90,6 +97,11 @@ export interface PanelHost {
   lastFit: { readonly slot: string; readonly previous: string | null; readonly fitted: string } | null;
 }
 
+/** How long each warm-up frame of a glitching translator line shows before the next (M5-VOICE-01). */
+const GLITCH_FRAME_MS = 1300;
+/** The smack's shake (matches the translator-jolt animation in menus.css). */
+const JOLT_MS = 450;
+
 const STATION_TABS: readonly { readonly tab: StationTab; readonly id: string; readonly icon: TabItem['icon']; readonly label: string }[] = [
   { tab: 'trade', id: 'tab-trade', icon: 'market', label: 'Market' },
   { tab: 'workshop', id: 'tab-workshop', icon: 'workshop', label: 'Workshop' },
@@ -126,6 +138,13 @@ export class Panels implements PanelHost {
   /** The conversation so far, this session (History): speaker, line and the reply chosen. */
   private history: { readonly dialogue: string; readonly lines: { speaker: string; text: string; reply: string | null }[] } | null = null;
   private dialogueShow: 'none' | 'history' | 'translate' = 'none';
+  /**
+   * The line on screen (`dialogue/node`), so its voice, flourish and warm-up run once when it appears, not on every
+   * redraw. `frame` counts through the line's glitch frames (M5-VOICE-01); at the end the real text is showing.
+   */
+  private line: { readonly key: string; frame: number; timer: number | null } | null = null;
+  /** Until when (performance.now) the panel shakes from a smack; kept on the panel root, which survives redraws. */
+  private joltUntil = 0;
 
   constructor(game: Game, menu: MenuActions, notify: (text: string) => void, nav: NavActions, portraits: PortraitBook, sprite: (id: string) => RegistrySprite | null = () => null) {
     this.nav = nav;
@@ -175,7 +194,11 @@ export class Panels implements PanelHost {
     if (state.dialogue !== null) {
       if (this.open.kind !== 'dialogue') this.dialogueShow = 'none';
       this.open = { kind: 'dialogue' };
-    } else if (this.open.kind === 'dialogue') this.open = { kind: 'none' };
+    } else if (this.open.kind === 'dialogue') {
+      this.open = { kind: 'none' };
+      this.endLine();
+      this.menu.speak(null, []);
+    }
     if (this.open.kind === 'colony' && selectColony(this.game.content, state)?.inReach !== true) this.open = { kind: 'none' };
     if (this.open.kind !== 'menu' && this.open.kind !== 'dialogue' && this.open.kind !== 'colony') {
       if (state.dockedAt !== null) {
@@ -333,7 +356,7 @@ export class Panels implements PanelHost {
   private render(): void {
     const scrolls = [...this.root.querySelectorAll('.ld-list, .ld-detail, .scroll')].map((n) => n.scrollTop);
     this.root.replaceChildren();
-    this.root.className = `panel ${this.open.kind}${this.open.kind === 'none' ? '' : ' framed'}`;
+    this.root.className = `panel ${this.open.kind}${this.open.kind === 'none' ? '' : ' framed'}${this.open.kind === 'dialogue' && performance.now() < this.joltUntil ? ' jolt' : ''}`;
     this.root.hidden = this.open.kind === 'none';
     document.body.dataset['panel'] = this.kind;
     const o = this.open;
@@ -418,10 +441,56 @@ export class Panels implements PanelHost {
     });
   }
 
+  private endLine(): void {
+    if (this.line?.timer != null) window.clearTimeout(this.line.timer);
+    this.line = null;
+  }
+
+  /**
+   * A line appearing for the first time (M5-VOICE-01): the translator speaks its clip (or stops the last one), a
+   * smack plays its clunk and shakes the panel once, and a warming-up translator steps through its glitch frames
+   * before the real line settles. Reduced motion skips the shake and the frames; the text is never held back.
+   */
+  private startLine(view: NonNullable<ReturnType<typeof selectDialogue>>): void {
+    const key = `${view.dialogue}/${view.node}`;
+    if (this.line?.key === key) return;
+    this.endLine();
+    const still = this.menu.reducedMotion();
+    this.line = { key, frame: still ? view.glitchFrames.length : 0, timer: null };
+    if (view.fx === 'smack' && !still) {
+      this.joltUntil = performance.now() + JOLT_MS;
+      window.setTimeout(() => this.root.classList.remove('jolt'), JOLT_MS);
+    }
+    this.menu.speak(view.voice, view.voices);
+    if (view.fx === 'smack') this.menu.smack();
+    const step = (): void => {
+      const line = this.line;
+      if (!line || line.key !== key || line.frame >= view.glitchFrames.length) return;
+      line.timer = window.setTimeout(() => {
+        if (this.line !== line) return;
+        line.frame++;
+        line.timer = null;
+        const speech = this.root.querySelector<HTMLElement>('.dialogue-frame .speech');
+        if (speech) this.showSpeech(speech, view.glitchFrames, view.text, line.frame);
+        step();
+      }, GLITCH_FRAME_MS);
+    };
+    step();
+  }
+
+  /** The visible line: a glitch frame while the translator warms up, else the real text (always what screen readers get). */
+  private showSpeech(speech: HTMLElement, frames: readonly string[], text: string, frame: number): void {
+    const glitching = frame < frames.length;
+    speech.classList.toggle('glitching', glitching);
+    speech.replaceChildren(glitching ? h('span', { 'aria-hidden': 'true' }, frames[frame]!) : text, glitching ? h('span', { class: 'sr-only' }, text) : '');
+  }
+
   /** The conversation (M5-UI-02): portrait, the line, large choices; Translate and History as icons in the header. */
   private dialogue(): HTMLElement {
     const { game } = this;
     const view = selectDialogue(game.content, game.state)!;
+    this.startLine(view);
+    const line = this.line!;
     // History: this session's lines of this conversation (presentation memory; nothing in the save changes).
     if (this.history === null || this.history.dialogue !== view.dialogue) this.history = { dialogue: view.dialogue, lines: [] };
     const lines = this.history.lines;
@@ -441,6 +510,8 @@ export class Panels implements PanelHost {
         ),
       );
     }
+    const speech = h('p', { class: 'speech', 'aria-live': 'polite' });
+    this.showSpeech(speech, view.glitchFrames, view.text, line.frame);
     const toggle = (what: 'history' | 'translate'): void => {
       this.dialogueShow = this.dialogueShow === what ? 'none' : what;
       this.render();
@@ -450,7 +521,7 @@ export class Panels implements PanelHost {
       const earlier = lines.slice(0, -1);
       aside = h('div', { class: 'dlg-aside scroll', id: 'dialogue-history', 'aria-label': 'Earlier in this conversation' }, earlier.length === 0 ? h('p', { class: 'note' }, 'This is the first line. Heard calls can be read again in the Journal’s Comms.') : null, ...earlier.flatMap((l) => [h('p', { class: 'hist-line' }, h('b', {}, `${l.speaker}: `), l.text), l.reply ? h('p', { class: 'hist-reply' }, `You: ${l.reply}`) : null].filter((n): n is HTMLParagraphElement => n !== null)));
     } else if (this.dialogueShow === 'translate') {
-      aside = h('div', { class: 'dlg-aside scroll', id: 'dialogue-translate' }, h('p', { class: 'note' }, 'Lines are shown as your translator renders them. Alien phrases you have learned, and where to find more, are in the Codex under Languages (ship menu).'));
+      aside = h('div', { class: 'dlg-aside scroll', id: 'dialogue-translate' }, h('p', { class: 'note' }, 'Lines are shown as your translator renders them, and it reads alien lines aloud in its own voice (Settings: Translator voices). Alien phrases you have learned, and where to find more, are in the Codex under Languages (ship menu).'));
     }
     const head = h(
       'header',
@@ -462,9 +533,9 @@ export class Panels implements PanelHost {
     );
     return h(
       'section',
-      { class: 'frame dialogue-frame', 'aria-label': `Conversation with ${view.speaker}` },
+      { class: 'frame dialogue-frame', 'aria-label': `Conversation with ${view.speaker}`, 'data-line': view.node },
       head,
-      h('div', { class: 'fr-body' }, h('div', { class: 'speaker' }, h('div', { class: 'dlg-pic' }, portraitFull(this.portraits, view.speaker, view.expression)), h('div', { class: 'lines scroll' }, aside, h('p', { class: 'speech' }, view.text), choices))),
+      h('div', { class: 'fr-body' }, h('div', { class: 'speaker' }, h('div', { class: 'dlg-pic' }, portraitFull(this.portraits, view.speaker, view.expression)), h('div', { class: 'lines scroll' }, aside, speech, choices))),
     );
   }
 }

@@ -1,0 +1,272 @@
+[
+ {
+  "file": "booting.bf_emma.light.mp3",
+  "heard": "Translator rebooting. Con, con, con contraption.",
+  "wer": 0
+ },
+ {
+  "file": "booting.bf_emma.working.mp3",
+  "heard": "Translator rebooting. Con-con-con contraption.",
+  "wer": 0
+ },
+ {
+  "file": "booting.bf_emma.heavy.mp3",
+  "heard": "Translate the reboot, it's calling the copy of the calling contraption.",
+  "wer": 1.667
+ },
+ {
+  "file": "booting.af_heart.light.mp3",
+  "heard": "Translator rebooting. Khan-Khan contraption.",
+  "wer": 0.5
+ },
+ {
+  "file": "booting.af_heart.working.mp3",
+  "heard": "Translator rebooting. Con, con, con contraption.",
+  "wer": 0
+ },
+ {
+  "file": "booting.af_heart.heavy.mp3",
+  "heard": "Random plate of the foodings. Conconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconconcon",
+  "wer": 1
+ },
+ {
+  "file": "booting.am_michael.light.mp3",
+  "heard": "Translator rebooting. Con-con-con contraption.",
+  "wer": 0
+ },
+ {
+  "file": "booting.am_michael.working.mp3",
+  "heard": "Translator rebooting. Con-con-con contraption.",
+  "wer": 0
+ },
+ {
+  "file": "booting.am_michael.heavy.mp3",
+  "heard": "Translator, Cog, Cog, Cog, Contraction",
+  "wer": 0.833
+ },
+ {
+  "file": "booting.bm_george.light.mp3",
+  "heard": "Translator rebooting. Con, con, con contraption.",
+  "wer": 0
+ },
+ {
+  "file": "booting.bm_george.working.mp3",
+  "heard": "Translate a rebooting. Con, con, con contraption.",
+  "wer": 0.333
+ },
+ {
+  "file": "booting.bm_george.heavy.mp3",
+  "heard": "Translator rebooting, con con contraption",
+  "wer": 0.167
+ },
+ {
+  "file": "booting.am_puck.light.mp3",
+  "heard": "Translator rebooting, con con con contraption.",
+  "wer": 0
+ },
+ {
+  "file": "booting.am_puck.working.mp3",
+  "heard": "Translator rebooting, con con con contraption.",
+  "wer": 0
+ },
+ {
+  "file": "booting.am_puck.heavy.mp3",
+  "heard": "Transfer repeating, \"Conconcon\" contraction.",
+  "wer": 1
+ },
+ {
+  "file": "booting.jf_alpha.light.mp3",
+  "heard": "Translator rebooting. Con-con-con contraption.",
+  "wer": 0
+ },
+ {
+  "file": "booting.jf_alpha.working.mp3",
+  "heard": "Translator Rebooting. Con Con Con contraption",
+  "wer": 0
+ },
+ {
+  "file": "booting.jf_alpha.heavy.mp3",
+  "heard": "\"And later be booty. On call on contact.\"",
+  "wer": 1.333
+ },
+ {
+  "file": "working.bf_emma.light.mp3",
+  "heard": "Contractor, you have arrived at the precise moment of my embarrassment.",
+  "wer": 0
+ },
+ {
+  "file": "working.bf_emma.working.mp3",
+  "heard": "Contractor, you have arrived at the precise moment of my embarrassment.",
+  "wer": 0
+ },
+ {
+  "file": "working.bf_emma.heavy.mp3",
+  "heard": "Contractor, you'd arrive at the precise moment of my embarrassment.",
+  "wer": 0.273
+ },
+ {
+  "file": "working.af_heart.light.mp3",
+  "heard": "Contractor, you have arrived at the precise moment of my embarrassment.",
+  "wer": 0
+ },
+ {
+  "file": "working.af_heart.working.mp3",
+  "heard": "Contractor, you have arrived at the precise moment of my embarrassment.",
+  "wer": 0
+ },
+ {
+  "file": "working.af_heart.heavy.mp3",
+  "heard": "Contractor, you have arrived at the precise moment of my invavica.",
+  "wer": 0.091
+ },
+ {
+  "file": "working.am_michael.light.mp3",
+  "heard": "Contractor, you have arrived at the precise moment of my embarrassment.",
+  "wer": 0
+ },
+ {
+  "file": "working.am_michael.working.mp3",
+  "heard": "Contractor, you have arrived at the precise moment of my embarrassment.",
+  "wer": 0
+ },
+ {
+  "file": "working.am_michael.heavy.mp3",
+  "heard": "Caw-hon tractor! You will ever lie to the precise moment of my embarrassment!",
+  "wer": 0.636
+ },
+ {
+  "file": "working.bm_george.light.mp3",
+  "heard": "Contractor, you have arrived at the precise moment of my embarrassment.",
+  "wer": 0
+ },
+ {
+  "file": "working.bm_george.working.mp3",
+  "heard": "Contractor, you have arrived at the precise moment of my embarrassment.",
+  "wer": 0
+ },
+ {
+  "file": "working.bm_george.heavy.mp3",
+  "heard": "Contractor arrived at the precise moment of my embarrassment.",
+  "wer": 0.182
+ },
+ {
+  "file": "working.am_puck.light.mp3",
+  "heard": "Contractor, you have arrived at the precise moment of my embarrassment.",
+  "wer": 0
+ },
+ {
+  "file": "working.am_puck.working.mp3",
+  "heard": "Contractor, you have arrived at the precise moment of my embarrassment.",
+  "wer": 0
+ },
+ {
+  "file": "working.am_puck.heavy.mp3",
+  "heard": "Contractor will arrive at the precise moment of my embarrassing.",
+  "wer": 0.364
+ },
+ {
+  "file": "working.jf_alpha.light.mp3",
+  "heard": "Contractive, you have arrived at the precise moment of my embarrassment.",
+  "wer": 0.091
+ },
+ {
+  "file": "working.jf_alpha.working.mp3",
+  "heard": "Contractor, you have arrived at the precise moment of my endorsement.",
+  "wer": 0.091
+ },
+ {
+  "file": "working.jf_alpha.heavy.mp3",
+  "heard": "*Pew pew pew*",
+  "wer": 1
+ },
+ {
+  "file": "correction.bf_emma.light.mp3",
+  "heard": "This is a sandwich correction, distress call, also slightly sandwich.",
+  "wer": 0
+ },
+ {
+  "file": "correction.bf_emma.working.mp3",
+  "heard": "This is a sandwich correction distress call also slightly sandwich.",
+  "wer": 0
+ },
+ {
+  "file": "correction.bf_emma.heavy.mp3",
+  "heard": "This is the sandwich correction to press call, although slightly sandwich.",
+  "wer": 0.4
+ },
+ {
+  "file": "correction.af_heart.light.mp3",
+  "heard": "This is a sandwich correction, distress call, also slightly sandwich.",
+  "wer": 0
+ },
+ {
+  "file": "correction.af_heart.working.mp3",
+  "heard": "This is a sandwich correction, distress-ass call. Also, slightly sandwich.",
+  "wer": 0.1
+ },
+ {
+  "file": "correction.af_heart.heavy.mp3",
+  "heard": "This is a sandwich correction.",
+  "wer": 0.5
+ },
+ {
+  "file": "correction.am_michael.light.mp3",
+  "heard": "This is a sandwich correction. Distress call. Also slightly sandwich.",
+  "wer": 0
+ },
+ {
+  "file": "correction.am_michael.working.mp3",
+  "heard": "This is a sandwich correction. Distress call. Also slightly sandwich.",
+  "wer": 0
+ },
+ {
+  "file": "correction.am_michael.heavy.mp3",
+  "heard": "This is a fan with the correct system's car, also slight standard.",
+  "wer": 0.8
+ },
+ {
+  "file": "correction.bm_george.light.mp3",
+  "heard": "This is a sandwich correction distress call also slightly sandwich.",
+  "wer": 0
+ },
+ {
+  "file": "correction.bm_george.working.mp3",
+  "heard": "This is a sandwich correction. Your stressed call. Also slightly sandwich.",
+  "wer": 0.2
+ },
+ {
+  "file": "correction.bm_george.heavy.mp3",
+  "heard": "This is a sandwich correction. Discret cold. All those lightly the sandwich.",
+  "wer": 0.6
+ },
+ {
+  "file": "correction.am_puck.light.mp3",
+  "heard": "This is a sandwich correction distress call, also slightly sandwich.",
+  "wer": 0
+ },
+ {
+  "file": "correction.am_puck.working.mp3",
+  "heard": "This is a sandwich correction distress call also slightly sandwich.",
+  "wer": 0
+ },
+ {
+  "file": "correction.am_puck.heavy.mp3",
+  "heard": "This is a sandwich correction to dress off or for the play-free sandwich.",
+  "wer": 0.8
+ },
+ {
+  "file": "correction.jf_alpha.light.mp3",
+  "heard": "This is a sandwich collection, the stress curve. Also slightly sandwich.",
+  "wer": 0.4
+ },
+ {
+  "file": "correction.jf_alpha.working.mp3",
+  "heard": "This is a sandwich collection of the stethcove, also a slightly sandwich.",
+  "wer": 0.5
+ },
+ {
+  "file": "correction.jf_alpha.heavy.mp3",
+  "heard": "This is a Santa's collection with a dead car. Also, fly with him.",
+  "wer": 0.9
+ }
+]

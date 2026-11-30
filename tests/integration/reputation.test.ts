@@ -7,7 +7,7 @@ import type { FlightInput } from '../../src/domain/flight.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import { bandOf, changeReputation, KILL_REPUTATION, RESTITUTION_PER_POINT } from '../../src/domain/reputation.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
-import { assertInvariants, cmd, flyTo, must, steps, openWorld } from './helpers.ts';
+import { assertInvariants, cmd, flyTo, must, pastTranslator, steps, openWorld } from './helpers.ts';
 
 const content = bundledContent();
 const sector = content.sectors.get('sector.anchor.dock-nine')!;
@@ -156,7 +156,7 @@ describe('dialogue and saves', () => {
     let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
     const brrk = sector.contacts[0]!;
     s = flyTo(content, s, brrk.x, brrk.y, brrk.talkRadius - 10);
-    s = must(content, s, { type: 'Talk', contact: brrk.id });
+    s = pastTranslator(content, must(content, s, { type: 'Talk', contact: brrk.id }));
     const r = applyCommand(content, s, cmd({ type: 'ResolveChoice', dialogue: s.dialogue!.id, node: s.dialogue!.node, choice: 'help-free' }));
     if (!r.ok) throw new Error(r.detail);
     expect(r.value.state.reputation['faction.klykk-mutual']).toBe(5);

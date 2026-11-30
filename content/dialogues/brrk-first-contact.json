@@ -1,6 +1,6 @@
 {
   "id": "dialogue.brrk.first-contact",
-  "start": "hail",
+  "start": "static",
   "repeat": "leads",
   "entries": [
     {
@@ -13,10 +13,132 @@
     }
   ],
   "nodes": {
+    "static": {
+      "speaker": "Brrk-of-Seven",
+      "expression": "alarmed",
+      "voice": "brrk-first-contact.static",
+      "text": "[TRANSLATOR: NO LANGUAGE DETECTED] Klik-tak! Vrrk tsk-tsk ka-ka-ka! Sandvik-vek, tak tak TAK!",
+      "choices": [
+        {
+          "id": "ask-pip",
+          "text": "PIP? The translator's not translating.",
+          "next": "pip-fix",
+          "effects": []
+        },
+        {
+          "id": "wave",
+          "text": "Wave. Slowly. Waving is universal.",
+          "next": "static-wave",
+          "effects": []
+        }
+      ]
+    },
+    "static-wave": {
+      "speaker": "Brrk-of-Seven",
+      "expression": "suspicious",
+      "voice": "brrk-first-contact.static-wave",
+      "text": "[TRANSLATOR: STILL NO LANGUAGE DETECTED. WAVING IS NOT A LANGUAGE.] Klik. Klik. Vrrk-ka-tak?!",
+      "choices": [
+        {
+          "id": "ask-pip",
+          "text": "PIP. Help.",
+          "next": "pip-fix",
+          "effects": []
+        }
+      ]
+    },
+    "pip-fix": {
+      "speaker": "PIP",
+      "expression": "thinking",
+      "text": "The translator's been asleep since the contract folded. The manual says to run a full diagnostic. The previous owner's note, taped inside the manual, says: hit it on the left, where the dent is.",
+      "choices": [
+        {
+          "id": "smack",
+          "text": "Smack the translator.",
+          "next": "booting",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "translator.fixed"
+            }
+          ]
+        },
+        {
+          "id": "diagnostic",
+          "text": "Run the diagnostic.",
+          "next": "diagnostic",
+          "effects": []
+        }
+      ]
+    },
+    "diagnostic": {
+      "speaker": "PIP",
+      "expression": "neutral",
+      "voice": "brrk-first-contact.diagnostic",
+      "text": "[TRANSLATOR: DIAGNOSTIC RUNNING. TIME REMAINING: THREE HOURS, FIFTY-NINE MINUTES. PLEASE ENJOY THIS SILENCE.] That's the translator talking. It talks fine; it just doesn't translate. Outside, Brrk is clicking in a way I'd call pointed.",
+      "choices": [
+        {
+          "id": "smack",
+          "text": "Smack the translator.",
+          "next": "booting",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "translator.fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "booting": {
+      "speaker": "Brrk-of-Seven",
+      "expression": "alarmed",
+      "voice": "brrk-first-contact.booting",
+      "fx": "smack",
+      "glitch": {
+        "frames": [
+          "[TRANSLATOR REBOOTING… CLICKTRADE 31%] Klik! Con-con-con… CONTRAPTION!",
+          "[LANGUAGE: FRENCH?] Bonjour, contraption! [LANGUAGE: CLICKTRADE] Contractor! This is a SANDWICH call!"
+        ],
+        "fixes": [
+          {
+            "wrong": "CONTRAPTION",
+            "right": "Contractor"
+          },
+          {
+            "wrong": "SANDWICH call",
+            "right": "DISTRESS call"
+          }
+        ]
+      },
+      "text": "Klik! Contractor! This is a SANDWICH… correction: DISTRESS call! Repeat: distress! Also, slightly, sandwich.",
+      "choices": [
+        {
+          "id": "working",
+          "text": "It works! …Does it work?",
+          "next": "mostly",
+          "effects": []
+        }
+      ]
+    },
+    "mostly": {
+      "speaker": "PIP",
+      "expression": "pleased",
+      "text": "Mostly working. It speaks Clicktrade in its own voice, not Brrk's, and that voice has opinions about vowels. If it sounds odd, it is odd. The subtitles are what it's sure of.",
+      "choices": [
+        {
+          "id": "go-on",
+          "text": "Good enough. Go on, Brrk.",
+          "next": "hail",
+          "effects": []
+        }
+      ]
+    },
     "hail": {
       "speaker": "Brrk-of-Seven",
       "expression": "alarmed",
-      "text": "Klik! Contractor! You have arrived at the precise moment of my embarrassment. My sandwich press has welded itself to the favour ledger, and the ledger is bolted to the engine. I cannot move, and worse, I cannot eat.",
+      "voice": "brrk-first-contact.hail",
+      "text": "Klik! As I was saying, contractor: you have arrived at the precise moment of my embarrassment. My sandwich press has welded itself to the favour ledger, and the ledger is bolted to the engine. I cannot move, and worse, I cannot eat.",
       "choices": [
         {
           "id": "help-free",
@@ -93,6 +215,7 @@
     "freed-gift": {
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
+      "voice": "brrk-first-contact.freed-gift",
       "text": "No charge?! Then I am in your debt, and a Klykk in debt is a dangerous friend. Take one hundred and fifty credits — this is not payment, it is a deposit against the favour, which remains outstanding and ENORMOUS. I have written it down. Three times, one per arm. Klik-klik! That means hello, and that my ledger is open to you.",
       "choices": [
         {
@@ -105,6 +228,7 @@
     },
     "freed-paid": {
       "speaker": "Brrk-of-Seven",
+      "voice": "brrk-first-contact.freed-paid",
       "text": "A clean transaction! Two hundred and fifty credits, ledger balanced, nobody owes anybody. How restful. How slightly disappointing. Klik-klik, as we say: hello, ledger open.",
       "choices": [
         {
@@ -118,6 +242,7 @@
     "freed-sandwich": {
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
+      "voice": "brrk-first-contact.freed-sandwich",
       "text": "Half?! You drive a devastating bargain. It is fermented belt-lichen on rye. Here is your half, and a hundred credits because I cannot have the ledger say I paid a contractor in lunch. Klik-klik! Hello, and the ledger is open.",
       "choices": [
         {
@@ -130,6 +255,7 @@
     },
     "leads": {
       "speaker": "Brrk-of-Seven",
+      "voice": "brrk-first-contact.leads",
       "text": "Three things pay in the Reach. Rock: Dock Nine is short of ferrite, so prices are good until you fill them up. Trade: buy where a thing is common, sell where it is not. Tools: a rack or a hotter laser pays for itself in a few runs. Pick one. And that transponder blinking on your dash? It is a claim key. The big rock north-east of the Dock is nobody's. I shall be here, eating.",
       "choices": [
         {
@@ -175,6 +301,7 @@
     },
     "lesson": {
       "speaker": "Brrk-of-Seven",
+      "voice": "brrk-first-contact.lesson",
       "text": "A student! Two phrases, then; more would be a loan. Vek-tak: I propose, and an offer follows, always. Tsk-ri: I owe you a small one. Use it when you bump into somebody's ship.",
       "choices": [
         {
@@ -198,6 +325,7 @@
     },
     "lesson-2": {
       "speaker": "Brrk-of-Seven",
+      "voice": "brrk-first-contact.lesson-2",
       "text": "And one for free, because you asked so politely. Tak-tak-sandvik: half a sandwich. It means a split nobody can complain about. The rest you must earn: primers at the Foundry Exchange in Cinder, the chatter on their radios, and paying your debts.",
       "choices": [
         {

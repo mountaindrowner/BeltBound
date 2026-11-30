@@ -786,14 +786,26 @@ export interface DialogueView {
   /** Portrait expression for this line (null: neutral). */
   readonly expression: string | null;
   readonly text: string;
+  /** The translator's voice clip for this line (M5-VOICE-01), or null. */
+  readonly voice: string | null;
+  /** Warm-up frames shown before `text` settles (M5-VOICE-01); empty for a line that arrives clean. */
+  readonly glitchFrames: readonly string[];
+  readonly fx: 'smack' | null;
+  /** Every voice clip of this conversation, for decoding ahead. */
+  readonly voices: readonly string[];
   /** `locked` is why a choice cannot be picked yet (shown on the disabled button), or null. */
   readonly choices: readonly { readonly id: string; readonly text: string; readonly locked: string | null }[];
+}
+
+/** The voice clips a conversation can play, in node order. */
+export function dialogueVoices(d: DialogueDef): readonly string[] {
+  return Object.values(d.nodes).flatMap((n) => (n.voice === null ? [] : [n.voice]));
 }
 
 export function selectDialogue(content: Content, state: GameState): DialogueView | null {
   if (state.dialogue === null) return null;
   const node = content.dialogues.get(state.dialogue.id)!.nodes[state.dialogue.node]!;
-  return { dialogue: state.dialogue.id, node: state.dialogue.node, speaker: node.speaker, expression: node.expression, text: node.text, choices: node.choices.map((c) => ({ id: c.id, text: c.text, locked: choiceBlocker(content, state, c.requires) })) };
+  return { dialogue: state.dialogue.id, node: state.dialogue.node, speaker: node.speaker, expression: node.expression, text: node.text, voice: node.voice, glitchFrames: node.glitch?.frames ?? [], fx: node.fx, voices: dialogueVoices(content.dialogues.get(state.dialogue.id)!), choices: node.choices.map((c) => ({ id: c.id, text: c.text, locked: choiceBlocker(content, state, c.requires) })) };
 }
 
 /** Entity under a world-space tap, preferring the closest. */

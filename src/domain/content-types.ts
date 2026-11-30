@@ -1089,6 +1089,19 @@ export interface DialogueDef {
         /** The speaker's portrait expression for this line (one of their `PortraitDef.expressions`); null is neutral. Presentation only. */
         readonly expression: string | null;
         readonly text: string;
+        /**
+         * The translator's spoken take of this line (M5-VOICE-01): a clip id in audio/voice/ (`<conversation>.<node>`), or
+         * null for no voice. Presentation only: subtitles are primary and the line works without it.
+         */
+        readonly voice: string | null;
+        /**
+         * A translator still warming up (M5-VOICE-01): these frames show first, then the line settles into `text`, which
+         * always carries the meaning. Each authored mistranslation (`wrong`, in a frame) names the word that replaces it
+         * (`right`, in `text`). Presentation only; reduced motion and screen readers get `text` straight away.
+         */
+        readonly glitch: { readonly frames: readonly string[]; readonly fixes: readonly { readonly wrong: string; readonly right: string }[] } | null;
+        /** A one-off flourish as the line appears: `smack` shakes the panel (not under reduced motion) and plays the clunk. */
+        readonly fx: 'smack' | null;
         readonly choices: readonly { readonly id: string; readonly text: string; readonly next: string | null; readonly effects: readonly DialogueEffect[]; readonly requires: readonly ChoiceRequirement[] }[];
       }
     >

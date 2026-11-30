@@ -34,6 +34,7 @@ import { selectSaveSummary } from '../application/save-summary.ts';
 import { panelEffect } from '../application/panel-events.ts';
 import pkg from '../../package.json' with { type: 'json' };
 import { audioManifest } from '../audio/manifest.ts';
+import { voiceFile } from '../audio/voices.ts';
 import { renderAll, WebAudioEngine } from '../platform/audio/web-audio-engine.ts';
 
 const MIRROR_KEY = 'beltborn.settings.mirror-controls';
@@ -66,14 +67,15 @@ function loadReducedMotion(): boolean {
   }
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 }
-const DEFAULT_SOUND: SoundSettings = { music: 0.8, effects: 0.9, ambience: 0.8, dialogue: 0.9, muted: false };
+const DEFAULT_SOUND: SoundSettings = { music: 0.8, effects: 0.9, ambience: 0.8, dialogue: 0.9, voice: 0.9, voices: true, muted: false };
 
 function loadSoundSettings(): SoundSettings {
   try {
     const raw = JSON.parse(localStorage.getItem(SOUND_KEY) ?? 'null') as Partial<SoundSettings> | null;
     if (!raw) return DEFAULT_SOUND;
     const clamp = (v: unknown, d: number): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : d);
-    return { music: clamp(raw.music, DEFAULT_SOUND.music), effects: clamp(raw.effects, DEFAULT_SOUND.effects), ambience: clamp(raw.ambience, DEFAULT_SOUND.ambience), dialogue: clamp(raw.dialogue, DEFAULT_SOUND.dialogue), muted: raw.muted === true };
+    // Settings saved before translator voices (M5-VOICE-01) have no voice keys: they get the defaults, everything else is kept.
+    return { music: clamp(raw.music, DEFAULT_SOUND.music), effects: clamp(raw.effects, DEFAULT_SOUND.effects), ambience: clamp(raw.ambience, DEFAULT_SOUND.ambience), dialogue: clamp(raw.dialogue, DEFAULT_SOUND.dialogue), voice: clamp(raw.voice, DEFAULT_SOUND.voice), voices: raw.voices !== false, muted: raw.muted === true };
   } catch {
     return DEFAULT_SOUND;
   }
@@ -396,6 +398,12 @@ async function boot(): Promise<void> {
       onClose: () => {
         menuPaused = false;
       },
+      // Translator voices (M5-VOICE-01): the conversation's clips decode ahead; each line says its own, or stops the last.
+      speak: (voice, conversation) => {
+        audioEngine.preloadVoices(conversation.map(voiceFile));
+        audioEngine.speak(voice === null ? null : voiceFile(voice));
+      },
+      smack: () => audio.cue('comms.translator-smack'),
     },
     (text) => hud.showToast(text),
     {
@@ -444,6 +452,8 @@ async function boot(): Promise<void> {
     // QA: render every cue and music layer offline and report peaks (no sound is played).
     (window as unknown as { beltbornAudioCheck: (wav: boolean) => Promise<unknown> }).beltbornAudioCheck = (wav) => renderAll(audioManifest(), wav);
     (window as unknown as { beltbornAudioRunning: () => boolean }).beltbornAudioRunning = () => audioEngine.running;
+    // QA: the translator clip playing now (a file under assets/audio/), or null.
+    (window as unknown as { beltbornVoice: () => string | null }).beltbornVoice = () => audioEngine.speaking;
     // QA: the edge markers drawn last frame and the HUD boxes they keep clear of, both in CSS pixels (M4-12).
     (window as unknown as { beltbornHud: () => unknown }).beltbornHud = () => {
       const c = phaser.canvas.getBoundingClientRect();

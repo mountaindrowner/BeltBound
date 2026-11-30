@@ -7,7 +7,8 @@ import raw from '../../content/audio.json' with { type: 'json' };
  * engine and the routing only ever see these typed records.
  */
 
-export type VolumeGroup = 'music' | 'effects' | 'ambience' | 'dialogue';
+/** `voice`: the translator's spoken lines (M5-VOICE-01), apart from the alien chatter cues in `dialogue`. */
+export type VolumeGroup = 'music' | 'effects' | 'ambience' | 'dialogue' | 'voice';
 
 const filter = z.strictObject({ type: z.enum(['lowpass', 'highpass', 'bandpass']), from: z.number().positive(), to: z.number().positive(), q: z.number().positive() });
 const envelope = { start: z.number().min(0).max(4).default(0), attack: z.number().min(0.0005).max(2), hold: z.number().min(0).max(4), release: z.number().min(0.005).max(4), gain: z.number().min(0).max(1) };
@@ -59,7 +60,9 @@ const theme = z.strictObject({
 const manifestSchema = z.strictObject({
   note: z.string(),
   license: z.string().min(1),
-  groups: z.strictObject({ music: z.number().min(0).max(1), effects: z.number().min(0).max(1), ambience: z.number().min(0).max(1), dialogue: z.number().min(0).max(1) }),
+  groups: z.strictObject({ music: z.number().min(0).max(1), effects: z.number().min(0).max(1), ambience: z.number().min(0).max(1), dialogue: z.number().min(0).max(1), voice: z.number().min(0).max(1) }),
+  /** How far music dips while a translator voice speaks (linear gain on the music group). */
+  duck: z.number().min(0.05).max(1),
   cues: z.array(cue).min(1),
   loops: z.array(loop),
   music: z.array(theme).min(1),

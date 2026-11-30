@@ -12,7 +12,7 @@ import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { lessonCondition, lessonsAlreadyLearned, lessonsDue, REPLAY_STEPS } from '../../src/domain/tutorial.ts';
 import { armedPilot, POST } from './encounter-helpers.ts';
-import { assertInvariants, cmd, flyTo, must, openWorld, rawContent, steps } from './helpers.ts';
+import { assertInvariants, cmd, flyTo, must, openWorld, pastTranslator, rawContent, steps } from './helpers.ts';
 
 /**
  * PIP's coaching (masterplan §06.3): the onboarding presented as coaching on the exact thing each
@@ -123,6 +123,8 @@ describe('onboarding coaching (the first five minutes)', () => {
     expect(selectorsOf(first(s))).toEqual(['#btn-action']);
     s = must(content, s, { type: 'Talk', contact: brrk.id });
     // No coaching over a conversation.
+    expect(selectCoach(content, s, ctx({ panel: 'dialogue' }))).toEqual([]);
+    s = pastTranslator(content, s);
     expect(selectCoach(content, s, ctx({ panel: 'dialogue' }))).toEqual([]);
     for (const choice of ['help-free', 'next', 'lead-mining']) s = must(content, s, { type: 'ResolveChoice', dialogue: s.dialogue!.id, node: s.dialogue!.node, choice });
     expect(content.tutorialSteps[s.tutorial.step]!.id).toBe('free');

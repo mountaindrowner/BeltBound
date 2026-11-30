@@ -3273,12 +3273,17 @@ try {
     await player.flyTo(-230, 150, 70);
     await coachOn(page, 'talk', 'element:#btn-action');
     await page.locator('#btn-action').tap();
-    await page.waitForSelector('button[data-choice="help-free"]');
+    // M5-VOICE-01: first contact opens on the Kestrel's translator not working; ask PIP, smack it, "does it work?", "go on".
+    await page.waitForSelector('button[data-choice="ask-pip"]');
     check(await page.locator('#coach').isHidden(), 'PIP stays quiet during a conversation');
     await player.shot('08-first-contact.png');
     const tickBefore = (await player.state()).tick;
     await page.waitForTimeout(400);
     check((await player.state()).tick === tickBefore, 'the world should be paused during a conversation');
+    for (const choice of ['ask-pip', 'smack', 'working', 'go-on']) await page.locator(`button[data-choice="${choice}"]`).tap();
+    await page.waitForSelector('button[data-choice="help-free"]');
+    check((await player.state()).flags['translator.fixed'] === true, 'smacking the translator should fix it');
+    check((await player.state()).tick === tickBefore, 'the world should stay paused through the translator introduction');
     await page.locator('button[data-choice="help-free"]').tap();
     await page.locator('button[data-choice="next"]').tap();
     await page.locator('button[data-choice="lead-mining"]').tap();

@@ -23,7 +23,7 @@ const TEXT_SIZES = ['Normal', 'Large', 'Largest'] as const;
 export function settingsBody(s: DeviceSettings, scope: 'btn' | 'title', rerender: () => void): HTMLElement {
   const id = (inGame: string, title: string): string => (scope === 'btn' ? inGame : title);
   const sound = s.sound();
-  const slider = (key: 'music' | 'effects' | 'ambience' | 'dialogue', label: string, iconName: IconName): HTMLElement => {
+  const slider = (key: 'music' | 'effects' | 'ambience' | 'dialogue' | 'voice', label: string, iconName: IconName): HTMLElement => {
     const inputId = id(`vol-${key}`, `title-vol-${key}`);
     const input = h('input', { type: 'range', min: '0', max: '100', step: '5', value: String(Math.round(sound[key] * 100)), id: inputId, 'aria-label': `${label} volume` }) as HTMLInputElement;
     const value = h('span', { class: 'set-value' }, `${Math.round(sound[key] * 100)}%`);
@@ -44,6 +44,9 @@ export function settingsBody(s: DeviceSettings, scope: 'btn' | 'title', rerender
     slider('effects', 'Effects', 'sound'),
     slider('ambience', 'Ambience', 'sound'),
     slider('dialogue', 'Alien chatter', 'talk'),
+    // M5-VOICE-01: the translator reads alien lines aloud; subtitles carry every line with it off.
+    toggle(id('btn-voices', 'title-voices'), 'Translator voices', 'language', sound.voices, () => s.setSound({ ...s.sound(), voices: !s.sound().voices })),
+    slider('voice', 'Voices', 'language'),
     h(
       'div',
       { class: 'set-row' },

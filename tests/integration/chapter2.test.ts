@@ -12,7 +12,7 @@ import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
 import { visibleContacts } from '../../src/domain/world.ts';
-import { assertInvariants, cmd, flyTo, must, rawContent, steps } from './helpers.ts';
+import { assertInvariants, cmd, flyTo, must, pastTranslator, rawContent, steps } from './helpers.ts';
 
 /**
  * Chapter 2, "Let the Machines Work" (masterplan v1.0 §10), end to end through
@@ -144,7 +144,7 @@ function chapterOne(): GameState {
   s = must(content, s, { type: 'Install', slot: 'utility-1', instance: instanceOf(s, 'module.utility.cargo-rack'), expectedFitVersion: s.fitVersion });
   s = must(content, s, { type: 'Undock' });
   s = flyTo(content, s, brrk.x, brrk.y, brrk.talkRadius - 15);
-  s = must(content, s, { type: 'Talk', contact: brrk.id });
+  s = pastTranslator(content, must(content, s, { type: 'Talk', contact: brrk.id }));
   s = say(say(say(s, 'help-free'), 'next'), 'lead-mining');
   s = readComms(s, { 'dialogue.pip.next-steps': ['mara'] });
   s = flyTo(content, s, mara.x, mara.y, mara.talkRadius - 20);

@@ -1,0 +1,173 @@
+{
+  "note": "Written by node tools/voice/render.ts from audio/voice/recipes.json; measured from the clips. Do not edit by hand.",
+  "entries": [
+    {
+      "id": "brrk-first-contact.booting",
+      "file": "brrk-first-contact.booting.mp3",
+      "preset": "booting",
+      "engines": [
+        "kokoro:bf_emma@1",
+        "espeak:fr"
+      ],
+      "gainDb": 12.87,
+      "seconds": 17.08,
+      "peakDb": -2.13,
+      "lufs": -18.28,
+      "truePeakDb": -2.06,
+      "bytes": 103008,
+      "sha256": "797d8555fb81bbff3e70ba555a14d8ba69e8413d840f0465815ad69a8ef7e110"
+    },
+    {
+      "id": "brrk-first-contact.diagnostic",
+      "file": "brrk-first-contact.diagnostic.mp3",
+      "preset": "system",
+      "engines": [
+        "kokoro:bf_emma@1"
+      ],
+      "gainDb": 11.52,
+      "seconds": 7.23,
+      "peakDb": -3.03,
+      "lufs": -18.15,
+      "truePeakDb": -2.92,
+      "bytes": 43968,
+      "sha256": "cdf7deadf289d2674633fdc96e7df076efca3f1cab5ae073088f1cdc651111e0"
+    },
+    {
+      "id": "brrk-first-contact.freed-gift",
+      "file": "brrk-first-contact.freed-gift.mp3",
+      "preset": "working",
+      "engines": [
+        "kokoro:bf_emma@1"
+      ],
+      "gainDb": 12.87,
+      "seconds": 19.483,
+      "peakDb": -2.66,
+      "lufs": -18.14,
+      "truePeakDb": -2.61,
+      "bytes": 117408,
+      "sha256": "86851f9d42d50fbf428e863e4566c30f5f14d89a1ca762a1586d2e2ae754ddfb"
+    },
+    {
+      "id": "brrk-first-contact.freed-paid",
+      "file": "brrk-first-contact.freed-paid.mp3",
+      "preset": "working",
+      "engines": [
+        "kokoro:bf_emma@1"
+      ],
+      "gainDb": 12.98,
+      "seconds": 11.465,
+      "peakDb": -2.97,
+      "lufs": -18.14,
+      "truePeakDb": -2.95,
+      "bytes": 69312,
+      "sha256": "b5940e198e6d51e8f2e1251df49667b6f7892ce75d930f07b610f6f25e0f10ea"
+    },
+    {
+      "id": "brrk-first-contact.freed-sandwich",
+      "file": "brrk-first-contact.freed-sandwich.mp3",
+      "preset": "working",
+      "engines": [
+        "kokoro:bf_emma@1"
+      ],
+      "gainDb": 11.81,
+      "seconds": 14.144,
+      "peakDb": -3.07,
+      "lufs": -18.21,
+      "truePeakDb": -3.01,
+      "bytes": 85440,
+      "sha256": "761adfbdbd1fb93f98eb96cd4a896385109f622c4619c561f673484bd0c4dd5b"
+    },
+    {
+      "id": "brrk-first-contact.hail",
+      "file": "brrk-first-contact.hail.mp3",
+      "preset": "working",
+      "engines": [
+        "kokoro:bf_emma@1"
+      ],
+      "gainDb": 12.89,
+      "seconds": 13.852,
+      "peakDb": -2.95,
+      "lufs": -18.19,
+      "truePeakDb": -2.94,
+      "bytes": 83712,
+      "sha256": "4c3a9730ea030c7b4b57235c711fddef1c86a09131fc4788ebde5e121dc5fcd9"
+    },
+    {
+      "id": "brrk-first-contact.leads",
+      "file": "brrk-first-contact.leads.mp3",
+      "preset": "working",
+      "engines": [
+        "kokoro:bf_emma@1"
+      ],
+      "gainDb": 13.35,
+      "seconds": 22.247,
+      "peakDb": -2.79,
+      "lufs": -18.28,
+      "truePeakDb": -2.76,
+      "bytes": 133968,
+      "sha256": "72c4ac74ba4513ac203caf99c8a979c80311e44b3f8915afdbdef8340a32fead"
+    },
+    {
+      "id": "brrk-first-contact.lesson",
+      "file": "brrk-first-contact.lesson.mp3",
+      "preset": "working",
+      "engines": [
+        "kokoro:bf_emma@1"
+      ],
+      "gainDb": 14.4,
+      "seconds": 11.035,
+      "peakDb": -3,
+      "lufs": -18.25,
+      "truePeakDb": -2.96,
+      "bytes": 66720,
+      "sha256": "45e5c60c3ca3d3ddb2066f48eb53b7a33bcd4ce48e407cb53f770f19a5c4c96a"
+    },
+    {
+      "id": "brrk-first-contact.lesson-2",
+      "file": "brrk-first-contact.lesson-2.mp3",
+      "preset": "working",
+      "engines": [
+        "kokoro:bf_emma@1"
+      ],
+      "gainDb": 16.29,
+      "seconds": 14.332,
+      "peakDb": -4.28,
+      "lufs": -18.56,
+      "truePeakDb": -3.35,
+      "bytes": 86592,
+      "sha256": "835abcf589e7b6fe1c36cb34809995e152b36e46cc8d81c46333d208de2ddf39"
+    },
+    {
+      "id": "brrk-first-contact.static",
+      "file": "brrk-first-contact.static.mp3",
+      "preset": "dead",
+      "engines": [
+        "espeak:hu",
+        "kokoro:bf_emma@1"
+      ],
+      "gainDb": 11.36,
+      "seconds": 9.729,
+      "peakDb": -3.05,
+      "lufs": -18.22,
+      "truePeakDb": -3.05,
+      "bytes": 58944,
+      "sha256": "0f20e81f1d1d64a0f16e0eed93d8579cadfe1aab2468e184b48b1b300e8174da"
+    },
+    {
+      "id": "brrk-first-contact.static-wave",
+      "file": "brrk-first-contact.static-wave.mp3",
+      "preset": "dead",
+      "engines": [
+        "espeak:fi",
+        "kokoro:bf_emma@1"
+      ],
+      "gainDb": 12.84,
+      "seconds": 7.377,
+      "peakDb": -2.94,
+      "lufs": -18.15,
+      "truePeakDb": -2.76,
+      "bytes": 44832,
+      "sha256": "7c29b632219825f80b7b360bad08064c461dd22d32f866e9a6eded6c1a57cbc9"
+    }
+  ]
+}

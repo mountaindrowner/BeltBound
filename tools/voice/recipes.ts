@@ -1,0 +1,136 @@
+/**
+ * The tracked voice recipes (audio/voice/recipes.json, M5-VOICE-01): for each voiced dialogue line, what the
+ * translator says (engine, voice, speed, text), how it is processed (the preset for its translator state, plus
+ * the species flavour), and the engines' exact sources with SHA-256 sums. Read by tools/voice/render.ts (the
+ * authoring tool, never in CI) and by tests/unit/voice.test.ts (which checks recipes, content and clips agree).
+ */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { z } from 'zod';
+
+export const VOICE_ROOT = resolve(import.meta.dirname, '../../audio/voice');
+
+const range = z.tuple([z.number().min(0), z.number().min(0)]).refine(([a, b]) => b >= a, 'a range runs low to high');
+const preset = z.strictObject({
+  note: z.string().min(1),
+  warble: z.strictObject({ rate: z.number().min(0).max(30), depthMs: z.number().min(0).max(5), driftMs: z.number().min(0).max(5) }),
+  ring: z.strictObject({ freq: z.number().min(1).max(2000), mix: z.number().min(0).max(1) }),
+  flanger: z.strictObject({ delayMs: z.number().min(0).max(20), depthMs: z.number().min(0).max(20), rate: z.number().min(0).max(10), feedback: z.number().min(0).max(0.9), mix: z.number().min(0).max(1) }),
+  band: z.strictObject({ low: z.number().min(20).max(2000), high: z.number().min(1000).max(11000) }),
+  crush: z.strictObject({ bits: z.number().int().min(2).max(16), holdHz: z.number().min(1000).max(24000), mix: z.number().min(0).max(1) }),
+  stutter: z.strictObject({ perSecond: z.number().min(0).max(4), sliceMs: range, repeats: z.tuple([z.number().int().min(1), z.number().int().min(1)]) }),
+  dropout: z.strictObject({ perSecond: z.number().min(0).max(6), ms: range, floor: z.number().min(0).max(1) }),
+  chirp: z.strictObject({ perSecond: z.number().min(0).max(4), ms: range, level: z.number().min(0).max(1) }),
+  crackle: z.strictObject({ perSecond: z.number().min(0).max(40), level: z.number().min(0).max(1), hiss: z.number().min(0).max(0.1) }),
+});
+const clicks = z.strictObject({ note: z.string().min(1), freq: z.number().min(500).max(9000), level: z.number().min(0).max(1), atPauses: z.number().min(0).max(1) });
+
+const sha = z.string().regex(/^[0-9a-f]{64}$/);
+/** eSpeak NG voices: never an MBROLA voice (mb-*), whose voice data carries non-commercial terms. */
+const espeakVoice = z.string().regex(/^(?!mb)[a-z]{2,3}(-[a-z0-9]+)?(\+[a-z0-9]+)?$/);
+const kokoroVoice = z.string().regex(/^[abefhijpz][fm]_[a-z]+$/);
+
+const say = z.discriminatedUnion('engine', [
+  z.strictObject({ engine: z.literal('kokoro'), voice: kokoroVoice.optional(), speed: z.number().min(0.5).max(2).optional(), accent: z.enum(['us', 'gb']).optional(), say: z.string().min(1).max(600), preset: z.string().optional() }),
+  z.strictObject({ engine: z.literal('espeak'), voice: espeakVoice, speed: z.number().int().min(80).max(450), pitch: z.number().int().min(0).max(99), say: z.string().min(1).max(600), preset: z.string().optional() }),
+]);
+const segment = z.union([say, z.strictObject({ clicks: z.number().int().min(1).max(8), level: z.number().min(0).max(1).optional() }), z.strictObject({ pause: z.number().min(0.02).max(2) })]);
+
+export const recipesSchema = z.strictObject({
+  note: z.string(),
+  engines: z.strictObject({
+    kokoro: z.strictObject({
+      note: z.string(),
+      repo: z.literal('onnx-community/Kokoro-82M-v1.0-ONNX'),
+      revision: z.string().regex(/^[0-9a-f]{40}$/),
+      upstream: z.strictObject({ repo: z.literal('hexgrad/Kokoro-82M'), revision: z.string().regex(/^[0-9a-f]{40}$/) }),
+      licence: z.string().min(1),
+      attribution: z.string().min(1),
+      model: z.strictObject({ file: z.string(), bytes: z.number().int().positive(), sha256: sha }),
+      voices: z.record(kokoroVoice, z.strictObject({ sha256: sha, note: z.string().min(1) })),
+      lexicon: z.strictObject({ note: z.string(), wheel: z.string(), wheelSha256: sha, files: z.record(z.string().regex(/^(us|gb)_(gold|silver)\.json$/), sha) }),
+    }),
+    espeak: z.strictObject({ note: z.string(), package: z.string(), licence: z.string() }),
+  }),
+  /** The translator's voice for lines that do not name one: one voice per translator tier, not per character. */
+  translator: z.strictObject({ voice: kokoroVoice, speed: z.number().min(0.5).max(2), accent: z.enum(['us', 'gb']) }),
+  loudness: z.strictObject({ lufs: z.number().min(-30).max(-10), truePeakDb: z.number().min(-6).max(-1), kbps: z.number().int().min(32).max(96), sampleRate: z.literal(24000) }),
+  presets: z.record(z.string().regex(/^[a-z]+$/), preset),
+  species: z.record(z.string().regex(/^[a-z]+$/), clicks),
+  lines: z.array(
+    z.strictObject({
+      id: z.string().regex(/^[a-z0-9-]+\.[a-z0-9-]+$/),
+      dialogue: z.string().regex(/^dialogue\.[a-z0-9.-]+$/),
+      node: z.string().regex(/^[a-z0-9-]+$/),
+      /** The translator state this line is heard in. */
+      preset: z.string().regex(/^[a-z]+$/),
+      species: z.string().regex(/^[a-z]+$/).nullable(),
+      /**
+       * `exact`: every spoken word is a word of the subtitle, in order (the voice never says what the screen does not).
+       * `garble`: deliberately not words (no language detected, the reboot), the subtitle shows the garble and its meaning.
+       */
+      subtitle: z.enum(['exact', 'garble']),
+      segments: z.array(segment).min(1).max(10),
+    }),
+  ),
+  /** The owner's listening set: a few short lines in several voices at three strengths. Not shipped. */
+  variations: z.strictObject({
+    note: z.string(),
+    lines: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), kind: z.string().min(1), species: z.string().nullable(), segments: z.array(segment).min(1).max(6) })),
+    voices: z.array(z.strictObject({ voice: kokoroVoice, speed: z.number().min(0.5).max(2), accent: z.enum(['us', 'gb']), note: z.string().min(1) })),
+    strengths: z.array(z.string().regex(/^[a-z]+$/)),
+  }),
+});
+
+export type Recipes = z.infer<typeof recipesSchema>;
+export type VoiceLine = Recipes['lines'][number];
+export type Segment = z.infer<typeof segment>;
+export type SaySegment = z.infer<typeof say>;
+
+export function readRecipes(path = resolve(VOICE_ROOT, 'recipes.json')): Recipes {
+  const r = recipesSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
+  const known = (name: string, table: Record<string, unknown>, what: string, where: string): void => {
+    if (!(name in table)) throw new Error(`${where}: unknown ${what} "${name}"`);
+  };
+  const ids = new Set<string>();
+  for (const l of r.lines) {
+    if (ids.has(l.id)) throw new Error(`voice recipes: duplicate line ${l.id}`);
+    ids.add(l.id);
+    known(l.preset, r.presets, 'preset', l.id);
+    if (l.species !== null) known(l.species, r.species, 'species', l.id);
+    for (const s of l.segments) {
+      if ('say' in s && s.preset) known(s.preset, r.presets, 'preset', l.id);
+      if ('say' in s && s.engine === 'kokoro') known(s.voice ?? r.translator.voice, r.engines.kokoro.voices, 'Kokoro voice (no tracked SHA-256)', l.id);
+    }
+  }
+  for (const v of r.variations.voices) known(v.voice, r.engines.kokoro.voices, 'Kokoro voice (no tracked SHA-256)', 'variations');
+  for (const s of r.variations.strengths) known(s, r.presets, 'preset', 'variations');
+  known(r.translator.voice, r.engines.kokoro.voices, 'Kokoro voice (no tracked SHA-256)', 'translator');
+  return r;
+}
+
+/** The words a text says, for comparing speech with subtitles: inline phonemes and punctuation removed. */
+export function words(text: string): string[] {
+  return text
+    .replace(/\[([^\]]+)\]\(\/[^/]+\/\)/g, '$1')
+    .toLowerCase()
+    .replace(/[^a-z0-9']+/g, ' ')
+    .split(' ')
+    .filter(Boolean);
+}
+
+/** True when every spoken word appears in the subtitle in the same order (the subtitle may say more). */
+export function spokenWithin(spoken: readonly string[], subtitle: readonly string[]): boolean {
+  let at = 0;
+  for (const w of spoken) {
+    while (at < subtitle.length && subtitle[at] !== w) at++;
+    if (at === subtitle.length) return false;
+    at++;
+  }
+  return true;
+}
+
+/** What a line says aloud, as text (for the listening notes). */
+export function spokenText(segments: readonly Segment[]): string {
+  return segments.map((s) => ('say' in s ? s.say : 'clicks' in s ? `(${s.clicks} click${s.clicks > 1 ? 's' : ''})` : '(pause)')).join(' ');
+}
