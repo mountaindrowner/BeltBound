@@ -461,9 +461,9 @@ describe('the weapon catalogue, sizes, editions and where they are sold', () => 
     for (const k of kits) expect(art.sprites.has(k), k).toBe(true);
     const meta = { anchors: [{ id: 'weapon-2', type: 'utility', x: 5, y: -3, layer: 1 }, { id: 'utility-dorsal', type: 'utility', x: 0, y: 4, layer: 1 }, { id: 'claw', type: 'utility', x: -6, y: 2, layer: 1 }] };
     expect(kitPlacements(meta, [{ slot: 'weapon-2', kit: 'kit.module.railgun', composite: false }, { slot: 'utility-1', kit: 'kit.module.shield-emitter', composite: false }, { slot: 'utility-2', kit: 'kit.module.radiator', composite: false }, { slot: 'utility-3', kit: 'kit.module.armour-plate', composite: false }])).toEqual([
-      { kit: 'kit.module.railgun', x: 5, y: -3 },
-      { kit: 'kit.module.shield-emitter', x: 0, y: 4 },
-      { kit: 'kit.module.radiator', x: -6, y: 2 },
+      { kit: 'kit.module.railgun', slot: 'weapon-2', x: 5, y: -3 },
+      { kit: 'kit.module.shield-emitter', slot: 'utility-1', x: 0, y: 4 },
+      { kit: 'kit.module.radiator', slot: 'utility-2', x: -6, y: 2 },
     ]);
     // An edition fires like its standard gun.
     expect(tracerStyle(`${RAIL}.heavy`)).toEqual(tracerStyle(RAIL));

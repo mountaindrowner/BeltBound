@@ -32,7 +32,6 @@ const PL = 'module.weapon.pulse-laser-mk1';
 const DEG = Math.PI / 180;
 const HOLD = { thrust: { x: 0, y: 0 }, brake: true } as const;
 /** The stick held toward the north: the pilot steers, so the ship does not turn itself. */
-const NORTH = { thrust: { x: 0, y: -0.04 }, brake: true } as const;
 const STEER_NORTH = { thrust: { x: 0, y: -1 }, brake: true } as const;
 
 /** A pilot in open Shale space flying `hull` with `fit` (slot -> module), heading north, raids off. */
@@ -57,7 +56,7 @@ function withTarget(s: GameState, dx: number, dy: number, patch: Partial<EnemySt
   return { ...s, target: enemy.id, combat: { ...s.combat, firing: true }, encounter: { ...s.encounter, enemy, nextEnemy: 61 } };
 }
 
-function fire(s: GameState, ticks: number, input: typeof HOLD | typeof NORTH | typeof STEER_NORTH = HOLD): { state: GameState; events: GameEvent[] } {
+function fire(s: GameState, ticks: number, input: typeof HOLD | typeof STEER_NORTH = HOLD): { state: GameState; events: GameEvent[] } {
   const events: GameEvent[] = [];
   let x = s;
   for (let i = 0; i < ticks; i++) {

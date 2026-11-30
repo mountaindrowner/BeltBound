@@ -34,9 +34,6 @@ import { edgeDepth } from '../domain/edge.ts';
 
 /** Read-only views for the UI. The UI never recomputes game rules itself. */
 
-/** The target line when guns are in reach but none is inside its mount's arc (M6-COMBAT-01). */
-export const OUT_OF_ARC = 'Out of arc: turn to bring guns to bear';
-
 export interface HudView {
   readonly shipName: string;
   readonly credits: number;
@@ -109,6 +106,8 @@ export function withControlSide(text: string, mirrored: boolean): string {
 
 export { bandAlert, bandShapes, creatureFrame, escortsHere, expeditionLine, lureAction, selectExpeditions, yardView, type BandShape, type ExpeditionView, type YardView } from './chapter5-views.ts';
 export { consoleTargetView, faunaLine, limbTurn, nacreMarks, noduleTargetView, partsNote, sporesAlert, vaultLine, type NacreMarks } from './chapter6-views.ts';
+export { OUT_OF_ARC } from './hud-views.ts';
+import { OUT_OF_ARC } from './hud-views.ts';
 export { actionBar, actionWord, alertIcon, chipHint, distanceText, heatIcon, holdOf, HOLD_COUNT_AT, HUD_ICONS, KIND_ICON, kindLabel, objectiveChip, objectiveIcon, SPEED_FAST_AT, speedGauge, STATUS_ICON, STATUS_WORDS, targetInfo, TOAST_MAX, toastIcon, toastShort, vitalsView, wayTo, type ActionBarView, type ActionSlot, type HudIcon, type InfoLine, type ObjectiveChip, type SpeedGauge, type TargetInfoView, type VitalsView } from './hud-views.ts';
 
 export function selectHud(content: Content, state: GameState): HudView {
