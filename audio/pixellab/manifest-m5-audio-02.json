@@ -542,6 +542,15 @@
         "output": "audio/pixellab/clean/music.beltborn-title.gritfolk.tension.mp3 (stereo MP3 96 kbps, loop body 60-120 s, calm aiming for at least 75 s, -16 LUFS integrated, true peak <= -1.5 dBTP)"
       }
     ],
-    "rerolls": []
+    "rerolls": [
+      {
+        "written": "2026-11-30, before the call, redo spent 10 of 86",
+        "assetId": "music.anchor-of-home.gritfolk.calm",
+        "kind": "loop of the sibling take",
+        "endpoint": "POST /v2/music/a4bcbc21-880b-4a6b-8f2d-c8806e5a88d2/loop",
+        "expectedGenerations": 4,
+        "reason": "The loop call on the first pick (take 1, raw 1.mp3, song 96901582) came back with both loop takes (raw 3, 4) refused by the music service: 'it says it matches a recording in its catalog'. Nothing was charged. Take 1 is rejected as the base song (a catalog match is a lookalike risk, and its restyles would carry the same melody), and the sibling take 2 (raw 2.mp3, song a4bcbc21; measured as close to take 1: sub 36.2% against 35.2%, LRA 4.3 against 3.8, same length) is looped instead. If that loop is refused too, the fallback is one re-take of the calm base song (10) with the same prompt."
+      }
+    ]
   }
 }
