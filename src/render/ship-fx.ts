@@ -11,7 +11,8 @@
  *   does not use or move the camera (the camera's speed effects are off, owner 2026-11-30).
  * - Braking: ports (retro jets, side vents, gills, wing flaps or a field emitter) open while the brake is held and
  *   the ship is moving, puff, and close after.
- * - Damage: scorch stage 1 below 60% hull, stage 2 below 30%; lights flicker; dead ships go dark.
+ * - Damage: scorch stage 1 below 60% hull (made stronger in M6-COMBAT-01b: more and darker marks, steady smoke wisps,
+ *   a light flicker), stage 2 below 30% (stronger still); lights flicker; dead ships go dark.
  */
 import type { FlickerPattern, PlumeShape, RegistryDamage, RegistryEngine } from './asset-registry.ts';
 
@@ -44,6 +45,9 @@ export const SHIP_FX = {
   /** Damage stages by hull share. */
   stageOne: 0.6,
   stageTwo: 0.3,
+  /** A smoke wisp from the leaks this often (ms) at stage 1 and stage 2 (M6-COMBAT-01b: stage 1 made stronger). */
+  smokeOneMs: 90,
+  smokeTwoMs: 50,
   /** Every engine and damage particle on screen, shared by all ships (masterplan §14.1: 500 particles in all). */
   particleCap: 160,
   /** Reduce motion: flicker this many times slower, sparks and puffs at this share. */
@@ -417,7 +421,8 @@ export function lightsOut(stage: 0 | 1 | 2, dead: boolean, seed: number, ms: num
   if (stage === 0) return false;
   const k = Math.floor(ms / 70);
   const h = hash3(k, seed, 11);
-  if (stage === 1) return !reduced && h % 31 === 0;
+  // Stage 1 (M6-COMBAT-01b, stronger): a light brownout flicker about one beat in nine; none with Reduce motion.
+  if (stage === 1) return !reduced && h % 9 === 0;
   return reduced ? h % 31 === 0 : h % 6 === 0 || (h % 11 === 0 && hash3(k - 1, seed, 11) % 6 === 0);
 }
 

@@ -410,7 +410,7 @@ export class FlightScene extends Phaser.Scene {
       sprite.destroy();
       this.rocks.delete(id);
     }
-    this.children.bringToTop(this.ship);
+    this.raiseShip();
     this.children.bringToTop(this.fx.graphics);
     this.children.bringToTop(this.overlay);
   }
@@ -464,7 +464,7 @@ export class FlightScene extends Phaser.Scene {
         this.colonySprites.push(this.add.image(site.x + socket.x, site.y + socket.y, 'sprites', game.content.buildings.get(b.def)!.sprite));
       }
     }
-    this.children.bringToTop(this.ship);
+    this.raiseShip();
     this.children.bringToTop(this.fx.graphics);
     this.children.bringToTop(this.overlay);
   }
@@ -598,7 +598,7 @@ export class FlightScene extends Phaser.Scene {
         if (!meta) continue;
         sprite = this.add.image(0, 0, 'sprites', e.sprite).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]);
         this.escortSprites.set(e.id, sprite);
-        this.children.bringToTop(this.ship);
+        this.raiseShip();
         this.children.bringToTop(this.overlay);
       }
       sprite.setPosition(Math.round(e.x), Math.round(e.y)).setRotation(quantizeHeading(e.heading));
@@ -839,7 +839,7 @@ export class FlightScene extends Phaser.Scene {
         const meta = this.deps.registry.sprites[a.sprite]!;
         sprite = this.add.image(0, 0, 'sprites', a.sprite).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]);
         this.allySprites.set(a.ship.id, sprite);
-        this.children.bringToTop(this.ship);
+        this.raiseShip();
         this.children.bringToTop(this.overlay);
       }
       sprite.setPosition(Math.round(a.ship.x), Math.round(a.ship.y)).setRotation(quantizeHeading(a.ship.heading));
@@ -884,7 +884,7 @@ export class FlightScene extends Phaser.Scene {
         if (!sprite) {
           sprite = this.add.image(0, 0, 'sprites', game.content.drones.get(d.def)!.sprite);
           this.droneSprites.set(key, sprite);
-          this.children.bringToTop(this.ship);
+          this.raiseShip();
           this.children.bringToTop(this.overlay);
         }
         // Parked drones sit on their bay instead of all stacking on the rock's centre.
@@ -925,7 +925,20 @@ export class FlightScene extends Phaser.Scene {
       const sprite = this.add.image(0, 0, 'sprites', p.kit).setOrigin(km.pivot[0] / km.size[0], km.pivot[1] / km.size[1]);
       return [{ sprite, ax: p.x, ay: p.y, slot: p.slot, mount, tracks: mount !== null && game.content.combat.mounts[mount].tracks, angle: 0, barrel: barrelLength(km), ring }];
     });
+    this.raiseShip();
     this.children.bringToTop(this.overlay);
+  }
+
+  /**
+   * The player's hull to the top of the world layer, its snap-on kits over it (M6-COMBAT-01b, owner: turrets drawn on
+   * top of the ship so the swivel reads): other kits first, then each turret ring, then the turret guns on their rings.
+   * Called wherever the hull is raised above newly made sprites; the fx graphics and the overlay are raised after.
+   */
+  private raiseShip(): void {
+    this.children.bringToTop(this.ship);
+    for (const k of this.kits) if (k.ring === null) this.children.bringToTop(k.sprite);
+    for (const k of this.kits) if (k.ring !== null) this.children.bringToTop(k.ring);
+    for (const k of this.kits) if (k.ring !== null) this.children.bringToTop(k.sprite);
   }
 
   /** Pick the composite that matches what is actually fitted. */
@@ -946,7 +959,7 @@ export class FlightScene extends Phaser.Scene {
     // Its engines and damage looks: plumes on its own exhaust anchors, under the hull (M6-SHIP-FX-01).
     this.playerFx = ShipFx.supports(meta) ? new ShipFx(this, this.fx, id, meta, this.ship) : null;
     this.ship.setFrame(id).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]);
-    this.children.bringToTop(this.ship);
+    this.raiseShip();
     this.children.bringToTop(this.overlay);
   }
 

@@ -11,7 +11,7 @@ import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
 import { visibleContacts } from '../../src/domain/world.ts';
-import { assertInvariants, cmd, flyTo, must, pastTranslator, rawContent, steps } from './helpers.ts';
+import { aimAt, assertInvariants, cmd, flyTo, must, pastTranslator, rawContent, steps } from './helpers.ts';
 
 const content = bundledContent();
 const sector = content.sectors.get('sector.anchor.dock-nine')!;
@@ -221,7 +221,8 @@ describe('chapter 1, end to end through commands and ticks', () => {
       const dx = e ? e.x - s.ship.x : 0;
       const dy = e ? e.y - s.ship.y : 0;
       const d = Math.hypot(dx, dy) || 1;
-      s = steps(content, s, e && d > 140 ? { thrust: { x: dx / d, y: dy / d }, brake: false } : HOLD, 1, events);
+      // Turning is manual (M6-COMBAT-01b): inside reach the pilot keeps the nose on it with a light touch.
+      s = steps(content, s, e && d > 140 ? { thrust: { x: dx / d, y: dy / d }, brake: false } : e ? aimAt(s, e.x, e.y) : HOLD, 1, events);
     }
     expect(s.encounter.defeated).toBe(1);
     expect(s.missions.active[MARA]!.done).toContain('drive-off');

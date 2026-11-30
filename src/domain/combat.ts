@@ -21,8 +21,7 @@ import { facing, nestOfGroup, shellUp, sporeHit, stepSpores, takeSpoils, wildKil
 import { agitationPermille, aimedAt, coreGuarded, launchParts, partDown, partOf, partPlace } from './parts.ts';
 import { sentryDown, sentryOf } from './vaults.ts';
 import { handOverRescues } from './rescue.ts';
-import { gunBearings, gunsToBear, hostileBears, hostileFacing, hostileTurn, turnToward } from './arcs.ts';
-import type { FlightInput, ShipState } from './flight.ts';
+import { gunsToBear, hostileBears, hostileFacing, hostileTurn } from './arcs.ts';
 
 export { applyHit } from './damage.ts';
 
@@ -166,25 +165,6 @@ export function weaponsInRange(stats: ShipStats, distance: number): ShipStats['w
 /** The player's guns that bear on a hostile now: in its reach and inside their mounts' arcs (src/domain/arcs.ts). */
 export function playerGunsOn(content: Content, state: Pick<GameState, 'ship'>, stats: ShipStats, target: { readonly x: number; readonly y: number }): ShipStats['weapons'] {
   return gunsToBear(content, stats, state.ship, target.x, target.y, Math.hypot(target.x - state.ship.x, target.y - state.ship.y));
-}
-
-/**
- * Bringing the guns to bear (M6-COMBAT-01): firing on a hostile with the stick at rest, the ship turns its nose to the
- * target at its own turn rate whenever a gun is out of its arc, and keeps a fixed gun's narrow cone centred on it. Every hull mount covers the nose (checked at
- * load), so nose-on brings every gun to bear. With the stick in hand the pilot steers and the arcs bite: guns that do
- * not bear hold their fire, and the info panel says so. Returns the ship as it is when there is nothing to turn for.
- */
-export function bringGunsToBear(content: Content, state: GameState, stats: ShipStats, ship: ShipState, input: FlightInput, turnRate: number): ShipState {
-  if (!state.combat.firing || state.dockedAt !== null || state.edgeRecall !== null || stats.weapons.length === 0) return ship;
-  if (Math.hypot(input.thrust.x, input.thrust.y) > 0.05) return ship;
-  const target = hostileById(state, state.target);
-  if (target === null) return ship;
-  const d = Math.hypot(target.x - ship.x, target.y - ship.y);
-  if (d > stats.weaponRange + 80) return ship;
-  const guns = gunBearings(content, stats, ship, target.x, target.y, d);
-  // A gun out of its arc, or a fixed gun to keep centred (its cone is narrow: a target at its edge slips out).
-  if (!guns.some((g) => !g.inArc || g.mount === 'fixed')) return ship;
-  return { ...ship, heading: turnToward(ship.heading, Math.atan2(target.x - ship.x, -(target.y - ship.y)), turnRate / SIM_HZ) };
 }
 
 /** The player's guns may fire at all: not locked out by heat, the weapons subsystem working. Combat, audio and the renderer share it. */

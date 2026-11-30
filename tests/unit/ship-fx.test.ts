@@ -304,6 +304,24 @@ describe('damage looks (M6-SHIP-FX-01)', () => {
     }
   });
 
+  it('stage 1 reads at phone scale (M6-COMBAT-01b): enough scorch, and stage 2 darkens every stage 1 mark again', () => {
+    for (const [id, s] of shipSprites) {
+      const raster = build.sprites.get(id)!.raster;
+      let opaque = 0;
+      for (let y = 0; y < raster.height; y++) for (let x = 0; x < raster.width; x++) if (raster.alpha(x, y) === 255) opaque++;
+      const map = decodeDamage(s.damage!);
+      const one = map.scorch.filter((p) => p[2] === 1);
+      const two = new Map(map.scorch.filter((p) => p[2] === 2).map((p) => [`${p[0]},${p[1]}`, p[3]]));
+      // At least 1.2% of the hull on the biggest hulls (30 burns), 6% on the small and mid ships flown and fought most.
+      expect(one.length / opaque, id).toBeGreaterThanOrEqual(opaque <= 1600 ? 0.06 : 0.012);
+      // Every stage 1 mark is marked again at stage 2 (one tone darker, or already at the bottom of its ramp).
+      for (const [x, y] of one) expect(two.has(`${x},${y}`), `${id} ${x},${y}`).toBe(true);
+    }
+    // Smoke: stage 1 wisps steady, stage 2 faster still.
+    expect(SHIP_FX.smokeOneMs).toBeLessThanOrEqual(100);
+    expect(SHIP_FX.smokeTwoMs).toBeLessThan(SHIP_FX.smokeOneMs);
+  });
+
   it('is the same on every build (seeded by the sprite id)', () => {
     const again = buildArt().json.get('registry.json') as AssetRegistry;
     expect(again.sprites['ship.kestrel.base']!.damage).toEqual(registry.sprites['ship.kestrel.base']!.damage);
@@ -317,7 +335,8 @@ describe('damage looks (M6-SHIP-FX-01)', () => {
       return n;
     };
     expect(blinks(0, false)).toBe(0);
-    expect(blinks(1, false)).toBeGreaterThan(0);
+    // Stage 1 flickers visibly (M6-COMBAT-01b): one beat in roughly nine of the 286 here.
+    expect(blinks(1, false)).toBeGreaterThanOrEqual(15);
     expect(blinks(2, false)).toBeGreaterThan(blinks(1, false));
     expect(blinks(2, true)).toBeLessThan(blinks(2, false) / 2);
     expect(blinks(1, true)).toBe(0);

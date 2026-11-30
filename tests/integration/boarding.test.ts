@@ -10,7 +10,7 @@ import type { FlightInput } from '../../src/domain/flight.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import type { EnemyState, GameEvent, GameState } from '../../src/domain/state.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { assertInvariants, cmd, flyTo, must, steps, openWorld } from './helpers.ts';
+import { aimAt, assertInvariants, cmd, flyTo, must, steps, openWorld } from './helpers.ts';
 
 const content = bundledContent();
 const DOCK_SECTOR = content.sectors.get('sector.anchor.dock-nine')!;
@@ -60,6 +60,8 @@ function hunt(state: GameState, until: (s: GameState) => boolean, distance: numb
       const d = Math.hypot(dx, dy) || 1;
       const speed = Math.hypot(s.ship.vx, s.ship.vy);
       if (d > distance && !(speed > 8 && d - distance < (speed * speed) / 400 + 4)) input = { thrust: { x: dx / d, y: dy / d }, brake: false };
+      // Turning is manual (M6-COMBAT-01b): holding station, the pilot keeps the nose on it with a light touch.
+      else input = aimAt(s, e.x, e.y);
     }
     const out = stepWorld(content, s, input);
     s = out.state;

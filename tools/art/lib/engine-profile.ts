@@ -176,6 +176,9 @@ export function derivePorts(kind: BrakeKind, raster: Raster, pivot: readonly [nu
   return [0.36, 0.5, 0.64].flatMap((t) => sides(Math.round(top + span * t), 1, 0.05));
 }
 
+/** A burn's centre at stage 1: burnt through (space-navy), whatever the hull's ramp. */
+const CHAR = 99;
+
 /** Damage looks for one compiled ship sprite: scorch pixels per stage, lights, ember points and leaks. */
 export function deriveDamage(id: string, raster: Raster, pivot: readonly [number, number], palette: Palette, gas: string): RegistryDamage {
   const index = paletteIndex(palette);
@@ -206,27 +209,37 @@ export function deriveDamage(id: string, raster: Raster, pivot: readonly [number
     const key = y * raster.width + x;
     const prev = scorch.get(stage * 1e6 + key) ?? (stage === 2 ? scorch.get(1e6 + key) : undefined);
     const base = prev ? prev[3] : hexOf(raster.get(x, y));
-    scorch.set(stage * 1e6 + key, [x, y, stage, darker(palette, index, base, prev ? 1 : steps)]);
+    // `CHAR`: a burnt-through centre in space-navy, so a burn reads on dark hulls (rust, graphite) too.
+    const colour = !prev && steps === CHAR ? palette.data.ramps['space-navy']![1]! : darker(palette, index, base, prev ? 1 : steps);
+    scorch.set(stage * 1e6 + key, [x, y, stage, colour]);
   };
   // Burns: a charred centre (four tones down), a ring two tones down with a ragged edge, and on stage 2 a soot
   // streak trailing aft (south, the way the ship's own wake would drag it).
+  // Stage 1 (M6-COMBAT-01b, owner: stronger, readable at phone scale): more burns, some two pixels across, charred
+  // darker (a burnt-through navy centre, the ring three tones down, the edge two) and a short soot drag aft on the bigger ones.
   const burn = (stage: 1 | 2, pool: readonly [number, number][], count: number): void => {
     for (let i = 0; i < count && pool.length > 0; i++) {
       const [cx, cy] = pool[Math.floor(random() * pool.length)]!;
-      const radius = stage === 1 ? 1 : 1 + (random() < 0.6 ? 1 : 0);
+      const radius = stage === 1 ? 1 + (random() < 0.45 ? 1 : 0) : 1 + (random() < 0.6 ? 1 : 0);
       for (let dy = -radius; dy <= radius; dy++) {
         for (let dx = -radius; dx <= radius; dx++) {
           const d = Math.abs(dx) + Math.abs(dy);
           if (d > radius + (stage === 2 ? 1 : 0)) continue;
           if (d > 1 && random() < 0.4) continue;
-          mark(stage, cx + dx, cy + dy, d === 0 ? 4 : d === 1 ? 2 : 1);
+          mark(stage, cx + dx, cy + dy, stage === 1 ? (d === 0 ? CHAR : d === 1 ? 3 : 2) : d === 0 ? 4 : d === 1 ? 2 : 1);
         }
       }
+      if (stage === 1 && radius === 2) mark(stage, cx, cy + radius + 1, 2);
       if (stage === 2) for (let k = radius + 1; k <= radius + 2 + Math.floor(random() * 2); k++) mark(stage, cx, cy + k, 1);
       if (stage === 2 && embers.length < 4) embers.push([cx - pivot[0], cy - pivot[1]]);
     }
   };
-  burn(1, interior, Math.max(3, Math.min(16, Math.round(area / 110))));
+  // Stage 1 favours the damaged side too, so the hurt starts where stage 2 will be worst.
+  const stageOne = Math.max(5, Math.min(30, Math.round(area / 60)));
+  burn(1, onSide.length > 0 ? onSide : interior, Math.ceil(stageOne * 0.6));
+  burn(1, interior, Math.floor(stageOne * 0.4));
+  // Stage 2 darkens every stage 1 mark once more, then burns on top: always stronger than stage 1.
+  for (const [x, y, s] of [...scorch.values()]) if (s === 1) mark(2, x, y, 1);
   burn(2, onSide.length > 0 && random() < 0.75 ? onSide : interior, Math.max(4, Math.min(20, Math.round(area / 110))));
   burn(2, interior, Math.max(1, Math.min(6, Math.round(area / 400))));
   // Leaks: the damaged side's edge at two heights, venting outward.
