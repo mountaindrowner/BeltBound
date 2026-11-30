@@ -19,8 +19,8 @@ The owner's bible is the authority: `narrative/doctrine/MASTER_GAME_NARRATIVE_AN
 
 1. **Architecture.** What is this scene for? Purpose, the player's state, the single required fact, what changes. Mandatory vs optional information (layers A-E, Part II §5): A = the player must know to proceed; B = helps; C = character; D = lore; E = deep lore, only on request.
 2. **Draft** in the speaker's voice, within budget.
-3. **Diagnosis.** Read it back against the watchlist and budgets below. Name each failure with its code (T01-T36, A01-A60). Don't fix yet.
-4. **Surgical revision.** Fix the diagnosed lines only. Keep good lines word for word. Never rewrite everything by default (quick-start 9).
+3. **Diagnosis.** First list every joke in the scene (owner: the comedy must survive). Then read it back against the watchlist and budgets below. Name each failure with its code (T01-T36, A01-A60). Don't fix yet.
+4. **Surgical revision.** Fix the diagnosed lines only. Keep good lines word for word. Every listed joke survives, or is replaced with a better one in the same character's humour mode; report jokes kept, added and cut. Never rewrite everything by default (quick-start 9).
 5. **Release check.** Speaker ids, `{tokens}`, choice ids, `next` links and effects untouched; text fits the box; the rubric.
 
 ## Budgets (bible §7; count one path's visible words)
@@ -35,6 +35,8 @@ The owner's bible is the authority: `narrative/doctrine/MASTER_GAME_NARRATIVE_AN
 | Quest introduction | 40-120 words, one clear task and a reason |
 | Turn-in | 20-80 words, show the outcome |
 | Dialogue box | 1-2 sentences, 8-30 words per advance |
+
+**Not terse (owner).** Budgets limit a box, not a passage: a passage is as long as its job needs. Long text is laid out instead of cut: a new line for each change of thought (list items, exhibits, a punchline after its setup), a new page when the subject changes. See house-voice, "Length and layout".
 
 More than three forced conversations without play in between: review the sequence.
 
@@ -63,6 +65,7 @@ More than three forced conversations without play in between: review the sequenc
 
 - **Unattributed "I".** Tutorial and lesson text in the plain UI voice has no "I". If a line has a speaker, it is PIP (or another named speaker) and wears that card.
 - **UI voice vs character voice.** The instruction (`text`) is plain and exact: verb first, button names in CAPS as on screen. Character lives in the optional `detail` and in dialogue, and only where it adds something. Not every line needs a joke (T23).
+- **In-game references** (buttons, screens, items, resources, the hold) are written `[[LIKE THIS]]`: caps and an accent colour on screen (owner rule).
 - **The translator** is a character with its own bracketed, all-caps voice. It is not Brrk and not PIP.
 - **Aliens** are different in what they value and how they reason, not only in spelling. Show a custom affecting something ordinary (a debt, a sandwich, a meeting) rather than naming it (T33). Use the species card (bible IV.3).
 - **Choices** are short, in the player's voice, and express different intentions. No em dashes; the player is the straight character when the alien is the comedy (Part II §9.4).

@@ -24,7 +24,15 @@ Working people at the edge of known space, dry and warm, where the strange is tr
 | Dialogue | the speaker's card | 8-30 words a box, see the skill's budgets |
 | Mission summary, journal | plain past/present, the player's situation, no recap of dialogue | 20-50 words |
 
-## Punctuation
+## Length and layout (owner, 2026-11-30)
+
+Not terse. Don't cut text down to clipped AI minimalism; a passage is as long as its job needs (bible Example 2, "no automatic minimalism"). What changes is the layout: a longer passage is broken so the eye sees each change of thought.
+
+- **New line** (`|` in proposals, a line break in content) when the thought changes inside one box: each item of a list, each exhibit, a punchline after its setup.
+- **New page** (`/` in proposals; tap to continue) when the subject changes: greeting, then the job, then the price.
+- Lists the player must act on get one line per item.
+- A joke's punchline gets its own line, or ends its page.
+
 
 - No em dashes in new player-facing text. A spoken interruption may use one if the owner approves it for that voice. Rebuild the sentence rather than swapping in a colon.
 - Colons are allowed but not as a default joint; prefer two sentences.

@@ -40,3 +40,37 @@ Cards follow the bible's template (§V.6) and the eccentric-character formula (I
 - **Voice:** terse radio register, names first ("Kestrel, Mara."), dry understatement, one detail that tells you how she lives ("tied up where Sorrel can't see my paperwork").
 - **Never:** speeches, explaining her own feelings, ending on a moral.
 - The shipped hail is already in this voice; it is the reference for her.
+
+## Ivo Serrat (Belt Union engineer, claims office)
+
+- **Want:** claims that produce. A filing is paperwork; a working rock is a result.
+- **Worldview:** the Union is a machine for turning effort into stability, and he services the machine.
+- **Voice:** office-first ("Ivo Serrat, Belt Union claims office."), plain lists, numbers. Dry in a different way from Mara: she understates, he files things. His jokes are about bureaucracy.
+- **Never:** speeches about solidarity; Mara's terseness.
+
+## Captain Kade (Red Wake)
+
+- **Want:** a ledger that never shows a loss.
+- **Worldview:** violence and anger are costs; politeness is cheaper. He keeps score of everything.
+- **Voice:** formal, no contractions, calls the player "Contractor". A refrain: "I am not angry. Anger is a cost, and I keep my costs low." Menace through calm accounting.
+- **Never:** shouting, threats in plain words, jokes at his own expense.
+
+## Zekk-of-Nine (Klykk arbiter of the Mutual)
+
+- **Want:** a beautiful dispute, settled so every debt balances.
+- **Worldview:** Klykk debt logic like Brrk, but as law, not commerce. Arbitration is two debts paying each other.
+- **Voice:** ritual counting, titles, "on all three arms", Klykk arithmetic ("equal thirds of two parties"). Calmer than Brrk; admires rather than shouts.
+- **Different from Brrk:** Brrk is a shopkeeper with exclamation marks; Zekk is a judge with a sense of beauty.
+
+## Tuesday (a Thrum: garden, colony and person)
+
+- **Want:** to be treated as a person, and to solve the case.
+- **Worldview:** plural. "We" with parts that disagree (the cook, the detective) and report on each other.
+- **Voice:** gentle, literal, polite requests ("Please do not cut the garden."). Comedy from the parts' earnest, contradictory reports.
+
+## Auntie Ool (an Ool route-reader for the Watch)
+
+- **Want:** the hauler home safe, and to be listened to.
+- **Worldview:** reads routes the way a grandmother reads weather. Half oracle, half aunt.
+- **Voice:** trailing ellipses, "dear", exact directions mixed with folk advice, and one deliberate wrong proverb per visit.
+- **Rule:** the directions must be exact and readable. The mysticism goes around them, never into them.
