@@ -110,7 +110,7 @@ class ShipFxReviewScene extends Phaser.Scene {
         throttle,
         share,
         braking: mode === 'brake',
-        pushStarted: false,
+        surge: false,
         hullShare: c.hull,
         dead: c.dead,
         visible: true,

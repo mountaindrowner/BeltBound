@@ -28,7 +28,7 @@ import type { AssetRegistry, RegistryBackground, RegistrySprite } from './asset-
 import { edgeMarkerPoint, type Rect } from './edge-markers.ts';
 import { lerp, lerpAngle, LOGICAL_HEIGHT, quantizeHeading, rotateAnchor } from './pixel-math.ts';
 import { advanceSkyClock, driftOffset, SkyBody, SkyScheduler, type SkyClock, type SkyDrift } from './sky-body.ts';
-import { kickPush, pushOffset, REST_RIG, stepCamera, type CameraRig } from './flight-camera.ts';
+import { pushOffset, REST_RIG, SPEED_EFFECTS_ENABLED, stepCamera, type CameraRig } from './flight-camera.ts';
 import { ShipFx, ShipFxLayer } from './ship-fx-layer.ts';
 import { SHIP_FX } from './ship-fx.ts';
 import { STEP_SECONDS } from '../domain/clock.ts';
@@ -557,7 +557,7 @@ export class FlightScene extends Phaser.Scene {
       throttle: share > 0.05 ? 0.35 + 0.65 * share : 0,
       share,
       braking: m.high - share > 0.2 && share > 0.08,
-      pushStarted: surge,
+      surge,
       hullShare: def.hull > 0 ? enemy.hull / (def.hull * 1000) : 1,
       dead,
       visible: true,
@@ -1486,7 +1486,6 @@ export class FlightScene extends Phaser.Scene {
     const share = this.speedShare();
     // The rest view's half size (the canvas is LOGICAL_HEIGHT tall at rest; widening keeps its shape).
     const restHalf = { w: (cam.width * LOGICAL_HEIGHT) / cam.height / 2, h: LOGICAL_HEIGHT / 2 };
-    const pushBefore = this.rig.pushAge;
     if (!paused) {
       this.rig = stepCamera(this.rig, {
         vx: ship.vx,
@@ -1498,21 +1497,21 @@ export class FlightScene extends Phaser.Scene {
         // The lead is a share of the rest view, so widening does not push the ship further out.
         halfW: restHalf.w,
         halfH: restHalf.h,
-        reducedMotion: this.deps.reducedMotion(),
+        // Speed effects off (owner): the rig stays at rest, as under Reduce motion.
+        reducedMotion: !SPEED_EFFECTS_ENABLED || this.deps.reducedMotion(),
         still: state.dockedAt !== null || this.laneTransit,
       });
       this.deps.zoomView(this.rig.zoom);
     }
-    // The push starting this frame: the engines flare with it.
-    const pushStarted = this.rig.pushAge !== null && (pushBefore === null || this.rig.pushAge < pushBefore);
-    // Engines (M6-SHIP-FX-01): plumes by the hull's engine profile, the boost flare with the camera's push, brake
-    // ports while braking, the damage look by hull share. A full-stick boost asks the camera to push as well.
+    // Engines (M6-SHIP-FX-01): plumes by the hull's engine profile, a short flare in the plume when thrust starts
+    // from rest or the stick goes to full (the engines' own rule; the camera is not involved), brake ports while
+    // braking, the damage look by hull share.
     this.fx.clear();
     if (!paused) this.fxClock += delta;
     if (this.playerFx) {
       const docked = state.dockedAt !== null;
       const speed = Math.hypot(ship.vx, ship.vy);
-      const out = this.playerFx.update({
+      this.playerFx.update({
         x: sx,
         y: sy,
         heading,
@@ -1521,7 +1520,7 @@ export class FlightScene extends Phaser.Scene {
         throttle: docked ? 0 : ship.throttle,
         share,
         braking: !docked && !paused && this.lastInput.brake && speed > SHIP_FX.brakeMinSpeed,
-        pushStarted: pushStarted && !docked,
+        surge: false,
         hullShare: state.combat.hull / (this.topSpeed.hullMax * 1000),
         dead: state.combat.hull <= 0,
         visible: !docked,
@@ -1530,7 +1529,6 @@ export class FlightScene extends Phaser.Scene {
         reducedMotion: this.deps.reducedMotion(),
         alpha: phased ? 0.45 : 1,
       });
-      if (out.kick && !paused) this.rig = kickPush(this.rig, ship.heading, this.deps.reducedMotion());
       const look = this.playerFx.texture;
       if (this.ship.texture.key !== look.key || (look.frame !== undefined && this.ship.frame.name !== look.frame)) this.ship.setTexture(look.key, look.frame);
     }
@@ -1567,7 +1565,8 @@ export class FlightScene extends Phaser.Scene {
       }
     }
 
-    this.drawDust(share);
+    if (SPEED_EFFECTS_ENABLED) this.drawDust(share);
+    else this.dust.clear();
     this.syncLooseRocks();
     this.syncDrones();
     this.syncHostiles();

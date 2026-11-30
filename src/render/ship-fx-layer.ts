@@ -55,7 +55,8 @@ export interface ShipFrame {
   readonly throttle: number;
   readonly share: number;
   readonly braking: boolean;
-  readonly pushStarted: boolean;
+  /** A surge read from motion (ships with no throttle): flare the plume now. */
+  readonly surge: boolean;
   readonly hullShare: number;
   readonly dead: boolean;
   readonly visible: boolean;
@@ -249,12 +250,12 @@ export class ShipFx {
 
   /**
    * One frame: steps the drive memory, places the plumes and retro jets, draws ports, rings and damage into the
-   * layer's graphics, emits particles. Returns whether the camera should push (a full-stick boost).
+   * layer's graphics, emits particles. Never touches the camera.
    */
-  update(s: ShipFrame): { kick: boolean; boosted: boolean } {
+  update(s: ShipFrame): { boosted: boolean } {
     const e = this.engine;
     const g = this.layer.graphics;
-    const step = stepDrive(this.drive, { throttle: s.throttle, share: s.share, braking: s.braking && !s.dead, dtMs: s.dtMs, pushStarted: s.pushStarted && !s.dead, reducedMotion: s.reducedMotion });
+    const step = stepDrive(this.drive, { throttle: s.throttle, share: s.share, braking: s.braking && !s.dead, dtMs: s.dtMs, surge: s.surge && !s.dead, reducedMotion: s.reducedMotion });
     this.drive = step.fx;
     const stage = damageStage(s.hullShare);
     this.lastStage = stage;
@@ -296,7 +297,7 @@ export class ShipFx {
 
     // Damage: smoke and gas from the damaged side, sparks from embers; dead ships shed a little debris.
     if (s.visible) this.drawDamage(g, s, stage);
-    return { kick: step.kick, boosted: step.boostStarted };
+    return { boosted: step.boostStarted };
   }
 
   get stage(): 0 | 1 | 2 {
@@ -324,14 +325,14 @@ export class ShipFx {
     for (const [i, n] of e.nozzles.entries()) {
       // The ring sits just behind the nozzle.
       const c = this.world(n.x, n.y + 2, s);
-      const r = Math.round(3 + t * (6 + e.width));
+      const r = Math.round(2 + t * (4 + e.width / 2));
       const colour = t < 0.35 ? hot : t < 0.7 ? warm : mid;
       // The first instant: a hot bloom in the nozzle mouth.
-      if (t < 0.3) g.fillStyle(hot, 1).fillRect(c.x - (e.width > 4 ? 2 : 1), c.y - 2, e.width > 4 ? 4 : 2, 3);
+      if (t < 0.2) g.fillStyle(hot, 1).fillRect(c.x - (e.width > 4 ? 2 : 1), c.y - 2, e.width > 4 ? 4 : 2, 2);
       switch (e.boost) {
         case 'ring':
         case 'bubbles': {
-          const dots = e.boost === 'ring' ? 16 : 7;
+          const dots = e.boost === 'ring' ? 12 : 6;
           for (let k = 0; k < dots; k++) {
             if (e.boost === 'ring' && k % 2 === 1 && t > 0.5) continue;
             const a = (k / dots) * Math.PI * 2 + i;

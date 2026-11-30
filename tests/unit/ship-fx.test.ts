@@ -4,7 +4,6 @@ import { buildArt } from '../../tools/art/lib/build.ts';
 import { enginesFileSchema } from '../../tools/art/lib/engine-profile.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import type { AssetRegistry, RegistrySprite } from '../../src/render/asset-registry.ts';
-import { kickPush, REST_RIG } from '../../src/render/flight-camera.ts';
 import {
   boostShape,
   damageStage,
@@ -33,7 +32,7 @@ const palette = new Set(Object.values((JSON.parse(readFileSync('art/style/palett
 const engines = enginesFileSchema.parse(JSON.parse(readFileSync('art/recipes/engines.json', 'utf8')));
 const shipSprites = Object.entries(registry.sprites).filter(([, s]) => s.hull !== undefined) as [string, RegistrySprite][];
 
-const frame = (over: Partial<DriveInput>): DriveInput => ({ throttle: 0, share: 0, braking: false, dtMs: 1000 / 60, pushStarted: false, reducedMotion: false, ...over });
+const frame = (over: Partial<DriveInput>): DriveInput => ({ throttle: 0, share: 0, braking: false, dtMs: 1000 / 60, surge: false, reducedMotion: false, ...over });
 const run = (fx: DriveFx, over: Partial<DriveInput>, frames: number): DriveFx => {
   let f = fx;
   for (let i = 0; i < frames; i++) f = stepDrive(f, frame(over)).fx;
@@ -200,28 +199,31 @@ describe('boost (M6-SHIP-FX-01)', () => {
     expect(boostShape(400).length).toBeLessThan(boostShape(200).length);
   });
 
-  it('fires with the camera push (no extra kick) and on a full-stick surge from slow (asking the camera to push)', () => {
-    const push = stepDrive(REST_DRIVE, frame({ throttle: 0.4, pushStarted: true }));
-    expect(push.boostStarted).toBe(true);
-    expect(push.kick).toBe(false);
+  it('fires on thrust from rest and on a full-stick surge from slow, from the engines alone (no camera)', () => {
+    // From rest: idle long enough, then any real throttle.
+    const rest = stepDrive(REST_DRIVE, frame({ throttle: 0.4 }));
+    expect(rest.boostStarted).toBe(true);
+    expect(Object.keys(rest)).not.toContain('kick');
+    // Not after a short lift off the stick.
     const cruising = run(REST_DRIVE, { throttle: 0.5, share: 0.4 }, 80);
-    const full = stepDrive(cruising, frame({ throttle: 1, share: 0.4 }));
-    expect(full.boostStarted).toBe(true);
-    expect(full.kick).toBe(true);
+    const blip = run(cruising, { throttle: 0, share: 0.4 }, Math.floor(SHIP_FX.boostRestMs / (1000 / 60)) - 2);
+    expect(stepDrive(blip, frame({ throttle: 0.5, share: 0.4 })).boostStarted).toBe(false);
+    // Full stick from cruise, while slow.
+    expect(stepDrive(cruising, frame({ throttle: 1, share: 0.4 })).boostStarted).toBe(true);
     // Not at speed, not while already at full stick, not while braking, and not again inside the cooldown.
     expect(stepDrive(cruising, frame({ throttle: 1, share: 0.9 })).boostStarted).toBe(false);
     expect(stepDrive(run(REST_DRIVE, { throttle: 1, share: 0.4 }, 80), frame({ throttle: 1, share: 0.4 })).boostStarted).toBe(false);
     expect(stepDrive(cruising, frame({ throttle: 1, share: 0.4, braking: true })).boostStarted).toBe(false);
+    const full = stepDrive(cruising, frame({ throttle: 1, share: 0.4 }));
     const again = stepDrive(stepDrive(full.fx, frame({ throttle: 0.5, share: 0.4 })).fx, frame({ throttle: 1, share: 0.4 }));
     expect(again.boostStarted).toBe(false);
+    // A surge read from a hostile's motion flares it too.
+    expect(stepDrive(cruising, frame({ throttle: 0.6, share: 0.5, surge: true })).boostStarted).toBe(true);
   });
 
-  it('kickPush starts the camera push only when none is running and never with Reduce motion', () => {
-    const kicked = kickPush(REST_RIG, Math.PI / 2, false);
-    expect(kicked.pushAge).toBe(0);
-    expect(kicked.pushDirX).toBeCloseTo(1, 6);
-    expect(kickPush({ ...REST_RIG, pushAge: 100 }, 0, false).pushAge).toBe(100);
-    expect(kickPush(REST_RIG, 0, true)).toBe(REST_RIG);
+  it('stays subtle: at most a third longer, back to normal within half a second', () => {
+    expect(SHIP_FX.boostLength).toBeLessThanOrEqual(1.4);
+    expect(SHIP_FX.boostMs).toBeLessThanOrEqual(500);
   });
 });
 

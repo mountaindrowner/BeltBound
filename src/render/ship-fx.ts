@@ -6,8 +6,9 @@
  *   registry): five palette tones, hard alpha, one cell per logical pixel, never a gradient. Each shape is a
  *   design language (chemical cone, ion needle, shock diamonds, brass beads, bubbles, rings...).
  * - Flicker is a pattern per profile with a period and phase from the hull's seed, on real time.
- * - Boost: a short flare (longer, hotter frames, a shock ring at the nozzles) when thrust starts from slow (the
- *   camera's push, src/render/flight-camera.ts) or the stick goes to full; it then asks the camera for a push too.
+ * - Boost: a short, subtle flare in the plume only (a little longer, hotter frames, a small pixel ring at the
+ *   nozzles) when thrust starts after a rest or the stick goes to full from slow. It is the engines' own rule: it
+ *   does not use or move the camera (the camera's speed effects are off, owner 2026-11-30).
  * - Braking: ports (retro jets, side vents, gills, wing flaps or a field emitter) open while the brake is held and
  *   the ship is moving, puff, and close after.
  * - Damage: scorch stage 1 below 60% hull, stage 2 below 30%; lights flicker; dead ships go dark.
@@ -17,13 +18,17 @@ import type { FlickerPattern, PlumeShape, RegistryDamage, RegistryEngine } from 
 /** Tuning (render-only). Times in real milliseconds. */
 export const SHIP_FX = {
   /** The flare: how long, how much longer the plume gets at its peak, and how long its frames run hot. */
-  boostMs: 520,
-  boostAttackMs: 60,
-  boostHoldMs: 140,
-  boostLength: 1.6,
-  boostHotMs: 300,
-  /** The shock ring at the nozzles: how long it grows. */
-  boostRingMs: 240,
+  boostMs: 420,
+  boostAttackMs: 70,
+  boostHoldMs: 120,
+  boostLength: 1.35,
+  boostHotMs: 220,
+  /** The ring at the nozzles: how long it grows. */
+  boostRingMs: 200,
+  /** Thrust from rest: throttle at or above `boostFromRest` after at least `boostRestMs` idle (at or below `boostIdle`). */
+  boostFromRest: 0.3,
+  boostIdle: 0.05,
+  boostRestMs: 350,
   /** Full stick: throttle at or above this, from below `boostFromThrottle`, below `boostMaxShare` of top speed. */
   boostFullStick: 0.95,
   boostFromThrottle: 0.85,
@@ -334,6 +339,8 @@ export interface DriveFx {
   readonly boostAge: number | null;
   readonly cooldown: number;
   readonly prevThrottle: number;
+  /** How long the throttle has been idle (ms, capped). */
+  readonly idleMs: number;
   readonly braking: boolean;
   /** 0 closed .. 1 open. */
   readonly panel: number;
@@ -343,7 +350,7 @@ export interface DriveFx {
   readonly puffClock: number;
 }
 
-export const REST_DRIVE: DriveFx = { boostAge: null, cooldown: 0, prevThrottle: 0, braking: false, panel: 0, brakeAge: 0, puffClock: 0 };
+export const REST_DRIVE: DriveFx = { boostAge: null, cooldown: 0, prevThrottle: 0, idleMs: 10_000, braking: false, panel: 0, brakeAge: 0, puffClock: 0 };
 
 export interface DriveInput {
   readonly throttle: number;
@@ -352,16 +359,14 @@ export interface DriveInput {
   /** Brake held and the ship moving faster than `brakeMinSpeed`. */
   readonly braking: boolean;
   readonly dtMs: number;
-  /** The camera's thrust push started this frame (the player's ship only). */
-  readonly pushStarted: boolean;
+  /** A surge seen from outside (ships with no throttle, read from their motion): flare now. */
+  readonly surge: boolean;
   readonly reducedMotion: boolean;
 }
 
 export interface DriveStep {
   readonly fx: DriveFx;
   readonly boostStarted: boolean;
-  /** A full-stick boost with no push under way: the camera should push too, so the two land together. */
-  readonly kick: boolean;
   readonly brakeStarted: boolean;
   /** Puffs to emit from every port this frame. */
   readonly puffs: number;
@@ -374,14 +379,15 @@ export function stepDrive(fx: DriveFx, input: DriveInput): DriveStep {
   if (boostAge !== null && boostAge >= SHIP_FX.boostMs) boostAge = null;
   let cooldown = Math.max(0, fx.cooldown - dt);
   let boostStarted = false;
-  let kick = false;
-  const fullStick = throttle >= SHIP_FX.boostFullStick && fx.prevThrottle < SHIP_FX.boostFromThrottle && input.share < SHIP_FX.boostMaxShare;
-  if ((input.pushStarted || fullStick) && cooldown <= 0 && !input.braking) {
+  const share = Number.isFinite(input.share) ? input.share : 1;
+  const fromRest = throttle >= SHIP_FX.boostFromRest && fx.idleMs >= SHIP_FX.boostRestMs;
+  const fullStick = throttle >= SHIP_FX.boostFullStick && fx.prevThrottle < SHIP_FX.boostFromThrottle && share < SHIP_FX.boostMaxShare;
+  if ((input.surge || fromRest || fullStick) && cooldown <= 0 && !input.braking) {
     boostAge = 0;
     cooldown = SHIP_FX.boostCooldownMs;
     boostStarted = true;
-    kick = !input.pushStarted;
   }
+  const idleMs = throttle <= SHIP_FX.boostIdle ? Math.min(10_000, fx.idleMs + dt) : throttle >= SHIP_FX.boostFromRest ? 0 : fx.idleMs;
   const brakeStarted = input.braking && !fx.braking;
   const panel = input.braking ? Math.min(1, fx.panel + dt / SHIP_FX.panelOpenMs) : Math.max(0, fx.panel - dt / SHIP_FX.panelCloseMs);
   const every = SHIP_FX.puffEveryMs * (input.reducedMotion ? 2 : 1);
@@ -392,9 +398,8 @@ export function stepDrive(fx: DriveFx, input: DriveInput): DriveStep {
     puffs++;
   }
   return {
-    fx: { boostAge, cooldown, prevThrottle: throttle, braking: input.braking, panel, brakeAge: input.braking ? (fx.braking ? fx.brakeAge + dt : 0) : 0, puffClock },
+    fx: { boostAge, cooldown, prevThrottle: throttle, idleMs, braking: input.braking, panel, brakeAge: input.braking ? (fx.braking ? fx.brakeAge + dt : 0) : 0, puffClock },
     boostStarted,
-    kick,
     brakeStarted,
     puffs: Math.min(puffs, 4),
   };

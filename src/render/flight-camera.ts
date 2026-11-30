@@ -41,6 +41,12 @@ export interface CameraTuning {
   readonly pushRestMs: number;
 }
 
+/**
+ * The speed effects (camera lead, zoom-out, thrust push, motion dust and streaks) are switched off: the owner found them
+ * jarring (2026-11-30, "remove them for now"). The tuning and its tests stay so they can return in a gentler form.
+ */
+export const SPEED_EFFECTS_ENABLED = false;
+
 export const CAMERA_TUNING: CameraTuning = {
   leadShare: 0.34,
   leadFrom: 0.12,
@@ -189,13 +195,4 @@ export function pushOffset(rig: CameraRig, tuning: CameraTuning = CAMERA_TUNING)
   const t = rig.pushAge / tuning.pushMs;
   const k = t < 0.25 ? t / 0.25 : 1 - smoothstep(0.25, 1, t);
   return { x: Math.round(-rig.pushDirX * tuning.pushPx * k), y: Math.round(-rig.pushDirY * tuning.pushPx * k) };
-}
-
-/**
- * Start a push now (M6-SHIP-FX-01): a full-stick boost that is not a start from rest still shoves the view, so the
- * engine flare and the camera land together. No-op while a push is running or with Reduce motion (the rig is at rest).
- */
-export function kickPush(rig: CameraRig, heading: number, reducedMotion: boolean): CameraRig {
-  if (reducedMotion || rig.pushAge !== null) return rig;
-  return { ...rig, pushAge: 0, pushDirX: Math.sin(heading), pushDirY: -Math.cos(heading) };
 }
