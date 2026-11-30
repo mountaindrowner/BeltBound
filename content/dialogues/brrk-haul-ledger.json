@@ -5,7 +5,7 @@
     "open": {
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
-      "text": "Contractor! Six hundred units! The Mutual's ledger has opened a new page for you. On it: every ton you hauled is a favour the comet did you. Question: who does the comet owe? Answer: nobody. It is a comet. The first debt in Klykk history with no debtor. I am overwhelmed.",
+      "text": "Contractor! Six hundred units! The Mutual's ledger has opened a new page for you.\n\nOn it: every ton you hauled is a favour the comet did you.\nQuestion: who collects for the comet?\nAnswer: nobody. It is a comet.\nThe first debt in Klykk history with nobody to pay it to. I am overwhelmed.",
       "choices": [
         {"id": "crying", "text": "Are you crying, Brrk?", "next": "crying", "effects": []},
         {"id": "owe", "text": "So what do I owe the comet?", "next": "owe", "effects": []}
@@ -14,14 +14,14 @@
     "crying": {
       "speaker": "Brrk-of-Seven",
       "expression": "alarmed",
-      "text": "Klykk do not cry. We leak gratitude from the mandibles. It is different, and also sticky.",
+      "text": "Klykk do not cry. We leak gratitude from the mandibles.\nIt is different, and also sticky.",
       "choices": [
         {"id": "owe", "text": "And what do I owe the comet?", "next": "owe", "effects": []}
       ]
     },
     "owe": {
       "speaker": "Brrk-of-Seven",
-      "text": "Two hundred more units, and manners. Also, a thing for later: when the haul is done and you want a hull, the Mutual keeps an assembly berth at Dock Nine. Klykk build fast. We have three arms each, and nothing to do with the third one.",
+      "text": "Two hundred more units, and manners.\n\nAlso, a thing for later: when the haul is done and you want a hull, the Mutual keeps an assembly berth at Dock Nine.\nKlykk build fast. We have three arms each, and nothing to do with the third one.",
       "choices": [
         {"id": "sandwich", "text": "Three arms, one sandwich?", "next": "sandwich", "effects": []},
         {"id": "ok", "text": "I'll remember the berth.", "next": null, "effects": []}
@@ -30,7 +30,7 @@
     "sandwich": {
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
-      "text": "Two sandwiches. The third arm holds the ledger. Haul well!",
+      "text": "Two sandwiches. The third arm holds the ledger.\nHaul well!",
       "choices": [
         {"id": "ok", "text": "Haul well, Brrk.", "next": null, "effects": []}
       ]

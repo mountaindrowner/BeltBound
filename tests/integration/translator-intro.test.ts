@@ -49,7 +49,7 @@ describe('the translator introduction', () => {
     // The settled line carries the meaning: it is a distress call.
     expect(view.text).toMatch(/correction: DISTRESS call/);
     s = say(s, 'working');
-    expect(selectDialogue(content, s)!.text).toMatch(/^Mostly working\./);
+    expect(selectDialogue(content, s)!.text).toMatch(/^Translation at 81%\./);
     expect(selectDialogue(content, s)!.voice).toBeNull(); // PIP is not voiced
     s = say(s, 'go-on');
     expect(s.dialogue).toEqual({ id: D, node: 'hail' });

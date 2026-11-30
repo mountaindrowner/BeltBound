@@ -17,7 +17,7 @@
       "speaker": "Brrk-of-Seven",
       "expression": "alarmed",
       "voice": "brrk-first-contact.static",
-      "text": "[TRANSLATOR: NO LANGUAGE DETECTED] Klik-tak! Vrrk tsk-tsk ka-ka-ka! Sandvik-vek, tak tak TAK!",
+      "text": "[TRANSLATOR: NO LANGUAGE DETECTED]\nKlik-tak! Vrrk tsk-tsk ka-ka-ka! Sandvik-vek, tak tak TAK!",
       "choices": [
         {
           "id": "ask-pip",
@@ -37,7 +37,7 @@
       "speaker": "Brrk-of-Seven",
       "expression": "suspicious",
       "voice": "brrk-first-contact.static-wave",
-      "text": "[TRANSLATOR: STILL NO LANGUAGE DETECTED. WAVING IS NOT A LANGUAGE.] Klik. Klik. Vrrk-ka-tak?!",
+      "text": "[TRANSLATOR: STILL NO LANGUAGE DETECTED. WAVING IS NOT A LANGUAGE.]\nKlik. Klik. Vrrk-ka-tak?!",
       "choices": [
         {
           "id": "ask-pip",
@@ -50,7 +50,7 @@
     "pip-fix": {
       "speaker": "PIP",
       "expression": "thinking",
-      "text": "The translator's been asleep since the contract folded. The manual says to run a full diagnostic. The previous owner's note, taped inside the manual, says: hit it on the left, where the dent is.",
+      "text": "Translator's been dark since the contract folded. Manual says: run a full diagnostic.\nPrevious owner's note, taped inside the manual, says: hit it on the left, by the dent.",
       "choices": [
         {
           "id": "smack",
@@ -75,7 +75,7 @@
       "speaker": "PIP",
       "expression": "neutral",
       "voice": "brrk-first-contact.diagnostic",
-      "text": "[TRANSLATOR: DIAGNOSTIC RUNNING. TIME REMAINING: THREE HOURS, FIFTY-NINE MINUTES. PLEASE ENJOY THIS SILENCE.] That's the translator talking. It talks fine; it just doesn't translate. Outside, Brrk is clicking in a way I'd call pointed.",
+      "text": "[TRANSLATOR: DIAGNOSTIC RUNNING. TIME REMAINING: THREE HOURS, FIFTY-NINE MINUTES. PLEASE ENJOY THIS SILENCE.]\n\nThat's the translator talking. It talks fine; it just doesn't translate.\nOutside, Brrk is clicking in a way I'd call pointed.",
       "choices": [
         {
           "id": "smack",
@@ -111,7 +111,7 @@
           }
         ]
       },
-      "text": "Klik! Contractor! This is a SANDWICH… correction: DISTRESS call! Repeat: distress! Also, slightly, sandwich.",
+      "text": "Klik! Contractor! This is a SANDWICH… correction: DISTRESS call!\nRepeat: distress!\nAlso, slightly, sandwich.",
       "choices": [
         {
           "id": "working",
@@ -124,7 +124,7 @@
     "mostly": {
       "speaker": "PIP",
       "expression": "pleased",
-      "text": "Mostly working. It speaks Clicktrade in its own voice, not Brrk's, and that voice has opinions about vowels. If it sounds odd, it is odd. The subtitles are what it's sure of.",
+      "text": "Translation at 81%. The voice is the translator's, not Brrk's, and it has opinions about vowels.\nTrust the subtitles.",
       "choices": [
         {
           "id": "go-on",
@@ -138,11 +138,11 @@
       "speaker": "Brrk-of-Seven",
       "expression": "alarmed",
       "voice": "brrk-first-contact.hail",
-      "text": "Klik! As I was saying, contractor: you have arrived at the precise moment of my embarrassment. My sandwich press has welded itself to the favour ledger, and the ledger is bolted to the engine. I cannot move, and worse, I cannot eat.",
+      "text": "Klik! As I was saying, contractor: you have arrived at the precise moment of my embarrassment.\nMy sandwich press has welded itself to the favour ledger, and the ledger is bolted to the engine.\nI cannot move, and worse, I cannot eat.",
       "choices": [
         {
           "id": "help-free",
-          "text": "Hold still. I'll cut it loose — no charge.",
+          "text": "Hold still. I'll cut it loose. No charge.",
           "next": "freed-gift",
           "effects": [
             {
@@ -216,7 +216,7 @@
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
       "voice": "brrk-first-contact.freed-gift",
-      "text": "No charge?! Then I am in your debt, and a Klykk in debt is a dangerous friend. Take one hundred and fifty credits — this is not payment, it is a deposit against the favour, which remains outstanding and ENORMOUS. I have written it down. Three times, one per arm. Klik-klik! That means hello, and that my ledger is open to you.",
+      "text": "No charge?! Then I am in your debt, and a Klykk in debt is a dangerous friend.\n\nTake one hundred and fifty credits. This is not payment, it is a deposit against the favour, which remains outstanding and ENORMOUS.\nI have written it down. Three times, one per arm.\n\nKlik-klik! That means hello, and that my ledger is open to you.",
       "choices": [
         {
           "id": "next",
@@ -229,7 +229,7 @@
     "freed-paid": {
       "speaker": "Brrk-of-Seven",
       "voice": "brrk-first-contact.freed-paid",
-      "text": "A clean transaction! Two hundred and fifty credits, ledger balanced, nobody owes anybody. How restful. How slightly disappointing. Klik-klik, as we say: hello, ledger open.",
+      "text": "A clean transaction! Two hundred and fifty credits, ledger balanced, nobody owes anybody.\nHow restful. How slightly disappointing.\nKlik-klik, as we say: hello, ledger open.",
       "choices": [
         {
           "id": "next",
@@ -243,7 +243,7 @@
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
       "voice": "brrk-first-contact.freed-sandwich",
-      "text": "Half?! You drive a devastating bargain. It is fermented belt-lichen on rye. Here is your half, and a hundred credits because I cannot have the ledger say I paid a contractor in lunch. Klik-klik! Hello, and the ledger is open.",
+      "text": "Half?! You drive a devastating bargain. It is fermented belt-lichen on rye.\nHere is your half, and a hundred credits because I cannot have the ledger say I paid a contractor in lunch.\nKlik-klik! Hello, and the ledger is open.",
       "choices": [
         {
           "id": "next",
@@ -256,7 +256,7 @@
     "leads": {
       "speaker": "Brrk-of-Seven",
       "voice": "brrk-first-contact.leads",
-      "text": "Three things pay in the Reach. Rock: Dock Nine is short of ferrite, so prices are good until you fill them up. Trade: buy where a thing is common, sell where it is not. Tools: a rack or a hotter laser pays for itself in a few runs. Pick one. And that transponder blinking on your dash? It is a claim key. The big rock north-east of the Dock is nobody's. I shall be here, eating.",
+      "text": "Three things pay in the Reach.\nRock: Dock Nine is short of ferrite, so prices are good until you fill them up.\nTrade: buy where a thing is common, sell where it is not.\nTools: a rack or a hotter laser pays for itself in a few runs.\nPick one.\n\nAnd that transponder blinking on your dash? It is a claim key. The big rock north-east of the Dock is nobody's.\nI shall be here, eating.",
       "choices": [
         {
           "id": "lead-mining",
@@ -302,7 +302,7 @@
     "lesson": {
       "speaker": "Brrk-of-Seven",
       "voice": "brrk-first-contact.lesson",
-      "text": "A student! Two phrases, then; more would be a loan. Vek-tak: I propose, and an offer follows, always. Tsk-ri: I owe you a small one. Use it when you bump into somebody's ship.",
+      "text": "A student! Two phrases, then; more would be a loan.\nVek-tak: I propose, and an offer follows, always.\nTsk-ri: I owe you a small one. Use it when you bump into somebody's ship.",
       "choices": [
         {
           "id": "learned",
@@ -326,7 +326,7 @@
     "lesson-2": {
       "speaker": "Brrk-of-Seven",
       "voice": "brrk-first-contact.lesson-2",
-      "text": "And one for free, because you asked so politely. Tak-tak-sandvik: half a sandwich. It means a split nobody can complain about. The rest you must earn: primers at the Foundry Exchange in Cinder, the chatter on their radios, and paying your debts.",
+      "text": "And one for free, because you asked so politely.\nTak-tak-sandvik: half a sandwich. It means a split nobody can complain about.\n\nThe rest you must earn: primers at the Foundry Exchange in Cinder, the chatter on their radios, and paying your debts.",
       "choices": [
         {
           "id": "thanks",
@@ -345,7 +345,7 @@
     "berth": {
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
-      "text": "Contractor! The hull-maker! Ivo has told the whole Dock. The Mutual's assembly berth is here, beside my lunch: bring a plan's parts in your hold and Klykk hands assemble it on the spot. Fee: half again the usual assembly. Also one favour, unspecified, collected later.",
+      "text": "Contractor! The hull-maker! Ivo has told the whole Dock.\n\nThe Mutual's assembly berth is here, beside my lunch: bring a plan's parts in your [[HOLD]] and Klykk hands assemble it on the spot.\nFee: half again the usual assembly.\nAlso one favour, unspecified, collected later.",
       "choices": [
         {
           "id": "open",
@@ -369,7 +369,7 @@
     },
     "favour": {
       "speaker": "Brrk-of-Seven",
-      "text": "Unspecified! That is the beauty of it. It might be a delivery. It might be a sandwich. It might be standing very still while I measure something. The ledger will know when the time comes.",
+      "text": "Unspecified! That is what makes it exciting.\nIt might be a delivery.\nIt might be a sandwich.\nIt might be standing very still while I measure something.\nThe ledger will know when the time comes.",
       "choices": [
         {
           "id": "open",
@@ -388,7 +388,7 @@
     "account": {
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
-      "text": "[klik-vek]! Opened! The berth is warm, the favour is noted, and the ledger is very happy. Name a plan whenever you like.",
+      "text": "[klik-vek]! Opened!\nThe berth is warm, the favour is noted, and the ledger is very happy.\nName a plan whenever you like.",
       "choices": [
         {
           "id": "order",
@@ -410,7 +410,7 @@
     },
     "berth-order": {
       "speaker": "Brrk-of-Seven",
-      "text": "Name the plan! The parts come out of your hold, the fee out of your account, and the hull goes into the Dock Nine hangar before your sandwich cools. Medium plans only: light plans need a shipyard licence, and heavy ones need a bigger sandwich.",
+      "text": "Name the plan! The parts come out of your [[HOLD]], the fee out of your account, and the hull goes into the Dock Nine [[HANGAR]] before your sandwich cools.\n\nMedium plans only: light plans need a shipyard licence, and heavy ones need a bigger sandwich.",
       "choices": [
         {
           "id": "mole",
@@ -462,7 +462,7 @@
     "mole": {
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
-      "text": "A Mole! A digger! Klykk hands, Klykk speed, three arms each... There. Done. It is in the hangar. The favour is noted on the ledger, beside the sandwich.",
+      "text": "A Mole! A digger!\nKlykk hands, Klykk speed, three arms each... There. Done.\nIt is in the [[HANGAR]]. The favour is noted on the ledger, beside the sandwich.",
       "choices": [
         {
           "id": "fast",
@@ -493,7 +493,7 @@
     "mule": {
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
-      "text": "A Mule! Three hundred units of hold! Klykk love a Mule; it is a ledger with engines. Plates, coils, cores... There. Done. It is in the hangar, and it is enormous.",
+      "text": "A Mule! Three hundred units of hold! Klykk love a Mule; it is a ledger with engines.\nPlates, coils, cores... There. Done.\nIt is in the [[HANGAR]], and it is enormous.",
       "choices": [
         {
           "id": "fast",
@@ -524,7 +524,7 @@
     "sifter": {
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
-      "text": "A Sifter! For the wrecks! Klykk respect a salvager: everything you take was owed to somebody once. There. Done. It is in the hangar, sifting nothing yet.",
+      "text": "A Sifter! For the wrecks! Klykk respect a salvager: everything you take was owed to somebody once.\nThere. Done. It is in the [[HANGAR]], sifting nothing yet.",
       "choices": [
         {
           "id": "fast",
