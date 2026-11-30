@@ -418,7 +418,7 @@
               "style": "The same melody, uneasy and sparse, in D dorian at the same tempo: a muted palm-picked acoustic guitar ostinato carries the tune, a resonator slide guitar moans low and far away, a low cello drone swells and wavers, a dry hand drum and a slow heavy stomp keep a taut pulse, a dark analogue synth bass throbs underneath with a filtered arpeggio ticking like a geiger counter, tape hiss, bit-crushed grit and crackling radio static. Wary, weathered and restrained; steady tempo, no big drum fills, keeps flowing with no ending.",
               "instrumental": true,
               "bpm": 92,
-              "exclude": "vocals, choir, orchestra, string section, symphonic, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, upbeat pop, 808 bass, dubstep wobble, long fade out",
+              "exclude": "vocals, singing, choir, orchestra, string section, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, upbeat pop, 808 bass, dubstep wobble, long fade out",
               "style_weight": 0.7,
               "name": "BELTBORN Anchor of Home grit-folk (tension)",
               "restyle_song_id": "<chosen take of music.anchor-of-home.gritfolk.calm>"
@@ -453,7 +453,7 @@
               "style": "The same melody as driven, gritty frontier folk-rock in D dorian at the same tempo: a hard-strummed acoustic guitar and a snarling overdriven resonator slide guitar carry the tune, a low fiddle saws a driving rhythm, upright bass and a growling analogue synth bass push steady eighth notes, heavy stomps, a frame drum and a dry tom groove drive it on, with a gritty filtered synth arpeggio and bit-crushed tape saturation underneath. Tense and determined, driven but not frantic; steady tempo, keeps driving with no ending.",
               "instrumental": true,
               "bpm": 92,
-              "exclude": "vocals, choir, orchestra, string section, symphonic, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, upbeat pop, 808 bass, dubstep wobble, long fade out",
+              "exclude": "vocals, singing, choir, orchestra, string section, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, upbeat pop, 808 bass, dubstep wobble, long fade out",
               "style_weight": 0.7,
               "name": "BELTBORN Anchor of Home grit-folk (combat)",
               "restyle_song_id": "<chosen take of music.anchor-of-home.gritfolk.calm>"
@@ -488,7 +488,7 @@
               "style": "A gritty frontier anthem for a space mining saga, in E aeolian minor, mid-tempo, sombre and resolute. A big strummed twelve-string acoustic guitar and a slow, stately resonator slide guitar melody carry the theme, a low fiddle doubles the hook an octave down, a reedy harmonica answers each phrase, and a harmonium holds wide drones. Upright bass and a deep analogue synth bass anchor it; a filtered analogue arpeggio glows under the folk with tape saturation, a little bit-crushed grit and distant radio static. Heavy stomps and a frame drum march at a steady stride. Weathered, proud and a little sad, like a mining crew heading out past the last beacon; it keeps flowing with no big ending.",
               "instrumental": true,
               "bpm": 98,
-              "exclude": "vocals, choir, orchestra, string section, symphonic, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, upbeat pop, 808 bass, dubstep wobble, long fade out",
+              "exclude": "vocals, singing, choir, orchestra, string section, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, upbeat pop, 808 bass, dubstep wobble, long fade out",
               "style_weight": 0.7,
               "name": "BELTBORN Title grit-folk (calm)",
               "length_s": 105
@@ -523,7 +523,7 @@
               "style": "The same melody, hushed and ominous, in E aeolian at the same tempo: a lone fingerpicked acoustic guitar plays the hook slowly, a distant harmonica and a low fiddle drone hang behind it, a dark filtered analogue arpeggio pulses quietly, a soft muffled stomp and a hand drum keep a heartbeat, and tape hiss, bit-crushed grit and radio static drift in and out. Sparse, sombre and expectant, quieter than the main theme; steady tempo, no big drum fills, keeps flowing with no ending.",
               "instrumental": true,
               "bpm": 98,
-              "exclude": "vocals, choir, orchestra, string section, symphonic, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, loud drums, big build-up, 808 bass, long fade out",
+              "exclude": "vocals, singing, choir, orchestra, string section, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, loud drums, big build-up, 808 bass, long fade out",
               "style_weight": 0.7,
               "name": "BELTBORN Title grit-folk (tension)",
               "restyle_song_id": "<chosen take of music.beltborn-title.gritfolk.calm>"
@@ -565,8 +565,15 @@
         "kind": "resend with a shorter exclude list",
         "expectedGenerations": 0,
         "reason": "The first restyle calls for tension and combat failed with a 422 on the exclude list length (over 200 characters); nothing was made and nothing was charged (balance 6267.7 before and after). The same requests are sent again with the shortened exclude in redo.excludeLimit; the planned charge (10 each) is unchanged."
+      },
+      {
+        "written": "2026-11-30, before the next call, redo spent 18 of 86",
+        "assetId": "music.anchor-of-home.gritfolk.tension, music.anchor-of-home.gritfolk.combat",
+        "kind": "resend with a shorter exclude list (second fix)",
+        "expectedGenerations": 0,
+        "reason": "The resent restyles failed again with the same 422 (nothing charged; balance 6267.7 before and after): the service adds \"singing\" into the list, taking it to 206 characters. Sent again with the lists in redo.excludeLimit; the planned charge (10 each) is unchanged."
       }
     ],
-    "excludeLimit": "The service refuses an exclude list over 200 characters (\"422: The length of music negativeTags cannot exceed 200 characters\"), found on the first Anchor tension and combat restyle calls (all four takes failed, nothing charged). The Anchor calm base request was accepted with its 343-character list; whether the service used all of it, cut it or dropped it is not recorded in the response. Every later request uses a list of at most 200 characters (written here before the next call): \"vocals, choir, orchestra, string section, symphonic, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, upbeat pop, 808 bass, dubstep wobble, long fade out\" (title tension: \"vocals, choir, orchestra, string section, symphonic, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, loud drums, big build-up, 808 bass, long fade out\"). \"singing\", \"humming\" and \"spoken word\" are dropped from the list because an instrumental request keeps out vocals and singing on its own (OpenAPI); kazoo, horns, trumpet, bright synth lead, bouncy, heavy sub-bass and cinematic trailer are dropped for length."
+    "excludeLimit": "The service refuses an exclude list over 200 characters (\"422: The length of music negativeTags cannot exceed 200 characters\"), found on the first Anchor tension and combat restyle calls (all four takes failed, nothing charged). The Anchor calm base request was accepted with its 343-character list; whether the service used all of it, cut it or dropped it is not recorded in the response. Every later request uses a list of at most 200 characters (written here before the next call): \"vocals, choir, orchestra, string section, symphonic, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, upbeat pop, 808 bass, dubstep wobble, long fade out\" (title tension: \"vocals, choir, orchestra, string section, symphonic, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, loud drums, big build-up, 808 bass, long fade out\"). \"singing\", \"humming\" and \"spoken word\" are dropped from the list because an instrumental request keeps out vocals and singing on its own (OpenAPI); kazoo, horns, trumpet, bright synth lead, bouncy, heavy sub-bass and cinematic trailer are dropped for length. Second fix: the resent restyles failed the same way (nothing charged), because the service writes \"singing\" after \"vocals\" into the stored list (the failed take shows 206 characters). The lists now carry \"vocals, singing\" themselves and stay at or under 200 characters: \"vocals, singing, choir, orchestra, string section, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, upbeat pop, 808 bass, dubstep wobble, long fade out\" (195) and, for the title tension, \"vocals, singing, choir, orchestra, string section, timpani, brass, toy piano, glockenspiel, chiptune lead, whistling, ukulele, cheerful, happy, loud drums, big build-up, 808 bass, long fade out\" (193); \"symphonic\" is dropped for length."
   }
 }
