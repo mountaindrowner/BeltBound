@@ -3,15 +3,15 @@
   "assetVersion": 1,
   "kind": "kit",
   "approval": "candidate",
-  "description": "Autocannon Mk I: one heavy barrel with a dark muzzle brake and an ochre feed band, on a squat breech. Pivot at the breech: on a turret it swivels there.",
+  "description": "Autocannon Mk I: one heavy pale barrel (M6-COMBAT-01b: lighter and three pixels longer, so it reaches past a turret ring and the swivel reads) with a dark muzzle brake and an ochre feed band, on a squat breech. Pivot at the breech: on a turret it swivels there.",
   "forward": "north",
   "size": [
     7,
-    10
+    13
   ],
   "pivot": [
     3,
-    7
+    10
   ],
   "mirror": false,
   "outline": {
@@ -33,15 +33,23 @@
       "ramp": "industrial-ochre",
       "tone": 3,
       "shade": "flat"
+    },
+    "B": {
+      "ramp": "steel",
+      "tone": 4,
+      "shade": "flat"
     }
   },
   "rows": [
     ".......",
     "...D...",
-    "...S...",
-    "...S...",
-    "...S...",
-    "..SSS..",
+    "...B...",
+    "...B...",
+    "...B...",
+    "...B...",
+    "...B...",
+    "...B...",
+    "..SBS..",
     ".SSOSS.",
     ".SDDDS.",
     ".SSSSS.",

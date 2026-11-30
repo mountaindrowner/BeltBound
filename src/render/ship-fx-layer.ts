@@ -68,6 +68,8 @@ export interface ShipFrame {
 }
 
 const SPARK = [0xffffff, 0xffe1a0, 0xef8269];
+/** Steel 3 (art/style/palette.json): the first, palest tone of a smoke wisp. */
+const SMOKE_PALE = 0xa7bbc4;
 
 export class ShipFxLayer {
   private readonly scene: Phaser.Scene;
@@ -461,9 +463,10 @@ export class ShipFx {
     }
     if (stage === 0) return;
     const emission = s.reducedMotion ? SHIP_FX.reducedEmission : 1;
-    // Smoke (stage 1 thin, stage 2 thick) and vented gas (stage 2) from the leaks on the damaged side.
+    // Smoke from the leaks on the damaged side: stage 1 steady grey wisps (M6-COMBAT-01b: stronger, they read at phone
+    // scale), stage 2 thicker and faster with vented gas. Reduce motion halves the emission (`emission`).
     this.smokeClock += dt * emission;
-    const every = stage === 2 ? 60 : 160;
+    const every = stage === 2 ? SHIP_FX.smokeTwoMs : SHIP_FX.smokeOneMs;
     while (this.smokeClock >= every) {
       this.smokeClock -= every;
       const leak = d.leaks[hash3(Math.floor(s.nowMs / every), e.seed) % Math.max(1, d.leaks.length)];
@@ -477,9 +480,10 @@ export class ShipFx {
         vx: s.vx * 0.6 + dir.x * (gas ? 36 : 14),
         vy: s.vy * 0.6 + dir.y * (gas ? 36 : 14),
         age: 0,
-        life: gas ? 0.35 : stage === 2 ? 0.9 : 0.7,
-        size: gas ? 1 : stage === 2 ? 2 : 1,
-        colours: gas ? [hexToInt(d.gas), hexToInt(d.smoke[1])] : [hexToInt(d.smoke[1]), hexToInt(d.smoke[0])],
+        life: gas ? 0.35 : stage === 2 ? 0.95 : 0.8,
+        size: gas ? 1 : 2,
+        // A pale steel puff first (steel 3: a wisp reads against dark space), then the profile's two smoke tones.
+        colours: gas ? [hexToInt(d.gas), hexToInt(d.smoke[1])] : [SMOKE_PALE, hexToInt(d.smoke[1]), hexToInt(d.smoke[0])],
         grow: !gas,
       });
     }
