@@ -49,7 +49,7 @@ Every idea from the session is sorted in `docs/design/owner-feedback-2026-11-30.
 | M6-SHIP-ANIM-01 | Per-ship animation (Kestrel's arms push back under thrust; flying, docking, damage) from the recipes | 3 |
 | M6-ART-LIGHT-01 | Lighting on sprites; textured, layered background planets; stations with more depth | 3 |
 | M6-TUTORIAL-01 | Industry tutorials; PIP with more personality and shorter lessons | 3 |
-| M6-MUSIC-01 | Neon cyber-folk music, each region its own quirky indie vibe. Pilot (PixelLab M5-AUDIO-02, cap 100): Anchor of Home and the title theme | pilot in progress |
+| M6-MUSIC-01 | Neon cyber-folk music, each region its own quirky indie vibe. **Pilot done** (PixelLab M5-AUDIO-02, 74 of 100): Anchor of Home (cosy lo-fi cyber-folk) and the title (anthemic neon cyber-folk); old takes kept for rollback; comparison https://claude.ai/artifact/84heRq2RMF99ekMRj5PZcW. Owner: direction, Home calm loop length (64 s), title low end, combat pick; then the other six regions | owner listening |
 | M6-WORLD-SCALE | Double every sector (owner decision): scale all 18 sectors, move every place, retune travel, missions and tests | after wave 1 |
 | Later | Combat timing mini-game; space anomalies and ghosts; HD ship cutaways with rooms; breakable wild zones | — |
 

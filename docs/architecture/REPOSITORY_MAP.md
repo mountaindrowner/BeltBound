@@ -133,3 +133,4 @@ node_modules/                     [G,L]
 - `tools/voice/` [T] voice render tool (engine adapters for Kokoro-82M ONNX and eSpeak NG, the seeded translator chain; authoring only, never run by npm scripts or CI); `audio/voice/{recipes.json,clean/}` [T] voice recipes and the rendered candidate clips; `audio/provenance/voice.m5-voice-01.md` [T]; `docs/testing/evidence/m5-voice-01/` [R]
 - `docs/design/owner-feedback-2026-11-30.md` [T] the owner's PC playtest ideas sorted into tickets and waves (M6)
 - `content/monitors.json` [T] monitor themes and the hull/station rules (M6-UI-CRT-01); `docs/testing/evidence/m6-ui-crt-01/` [R]
+- `audio/pixellab/manifest-m5-audio-02.json`, `audio/provenance/music.*.cyberfolk.*.md` [T] the neon cyber-folk music pilot; `docs/testing/evidence/m5-audio-02/` [R]
