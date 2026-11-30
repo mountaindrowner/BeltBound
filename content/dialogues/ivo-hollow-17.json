@@ -5,7 +5,7 @@
     "call": {
       "speaker": "Ivo Serrat",
       "expression": "wary",
-      "text": "Ivo Serrat, Belt Union claims office. Mara tells me you're holding the Hollow-17 crew's filing. Odd crew: they surveyed the rock north-east of Dock Nine for a depot, then ran for the deep belt, and nobody has heard from them since. The filing's good. I'll register it to you once it produces. Survey the three socket sites they marked, claim it, put power and storage on it, and refine me 12 plates.",
+      "text": "Ivo Serrat, Belt Union claims office. Mara tells me you're holding the Hollow-17 crew's filing.\n\nOdd crew. They surveyed the rock north-east of Dock Nine for a depot, then ran for the deep belt, and nobody has heard from them since.\n\nThe filing's good, and I'll register it to you once the rock produces. Your [[JOURNAL]] has the steps. The short version:\nsurvey the three sites they marked,\n[[CLAIM]] it,\nget power and storage on it,\nand refine me 12 [[FERRITE PLATES]].",
       "choices": [
         {
           "id": "terms",
@@ -23,7 +23,7 @@
     },
     "terms": {
       "speaker": "Ivo Serrat",
-      "text": "The Union's protection, a 900-credit development grant and twenty plates to start you off. The Union likes claims that work. And between us, it likes them more than claims that only exist on paper.",
+      "text": "The Union's protection, a 900-credit development grant and twenty plates to start you off. The Union likes claims that work.\nBetween us, it has a whole cabinet of the other kind.",
       "choices": [
         {
           "id": "ok",

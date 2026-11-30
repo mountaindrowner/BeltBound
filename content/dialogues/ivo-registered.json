@@ -5,7 +5,7 @@
     "registered": {
       "speaker": "Ivo Serrat",
       "expression": "pleased",
-      "text": "I'm reading twelve plates in your storage log. That's a working claim. Registered: it's yours under Union charter, and so is the grant. One more thing. With a registered claim you count as a Union operator, so the Cinder lane opens to you. Klykk money, a red star, hot rock. Bring fuel.",
+      "text": "I'm reading twelve plates in your storage log. That's a working claim. Registered: it's yours under Union charter, and so is the grant.\n\nOne more thing. With a registered claim you count as a Union operator, so the Cinder lane opens to you. Klykk money, a red star, hot rock. Bring fuel.",
       "choices": [
         {
           "id": "thanks",
@@ -28,7 +28,7 @@
     },
     "cinder": {
       "speaker": "Ivo Serrat",
-      "text": "Copper, Klykk traders who haggle in clicks, and heat vents that cook careless hulls. Buy a fuel cell before you go: the lane burns one per jump. The gate is in Shale Belt.",
+      "text": "Copper, Klykk traders who haggle in clicks, and heat vents that cook careless hulls.\nBuy a [[FUEL CELL]] before you go: the lane burns one per jump. The gate is in Shale Belt.",
       "choices": [
         {
           "id": "ok",

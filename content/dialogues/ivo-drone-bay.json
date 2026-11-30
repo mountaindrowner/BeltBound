@@ -5,7 +5,7 @@
     "call": {
       "speaker": "Ivo Serrat",
       "expression": "stern",
-      "text": "Ivo Serrat. Your rock is registered and producing, and you are still flying every load yourself. That's a hobby, not a claim. The Union has sent drone bay parts out on the freight sled: put the bay on a free socket and I'll have two basic drones in the cradles the day it's up.",
+      "text": "Ivo Serrat. Your rock is registered and producing, and you are still flying every load yourself. That's a hobby, not a claim.\n\nThe Union has sent [[DRONE BAY]] parts out on the freight sled. Put the bay on a free socket and I'll have two basic drones in the cradles the day it's up.",
       "choices": [
         { "id": "drones", "text": "What do the drones actually do?", "next": "drones", "effects": [] },
         { "id": "free", "text": "Free parts? What's the catch?", "next": "free", "effects": [] },
@@ -14,7 +14,7 @@
     },
     "drones": {
       "speaker": "Ivo Serrat",
-      "text": "A mining drone cuts the ore you name and brings it home. A cargo drone takes what's in storage to Dock Nine and sells it at the going price. One of each and the rock earns while you're somewhere else. Watch the first load sell. Then I'll believe it, and so will you.",
+      "text": "A [[MINING DRONE]] cuts the ore you name and brings it home.\nA [[CARGO DRONE]] takes what's in storage to Dock Nine and sells it at the going price.\nOne of each and the rock earns while you're somewhere else.\n\nWatch the first load sell. Then I'll believe it, and so will you.",
       "choices": [{ "id": "ok", "text": "One miner, one hauler.", "next": null, "effects": [] }]
     },
     "free": {

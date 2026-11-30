@@ -10,7 +10,7 @@
     "done": {
       "speaker": "Mara Venn",
       "expression": "pleased",
-      "text": "Venn. Eight hundred, or the money's worth of it. I hauled three hundred and ten and broke a pump. Well hauled, Contractor.",
+      "text": "Venn. Eight hundred, or the money's worth of it. I hauled three hundred and ten and broke a pump. Well hauled, Kestrel.",
       "choices": [
         {"id": "ok", "text": "Well hauled, Mara.", "next": null, "effects": []}
       ]

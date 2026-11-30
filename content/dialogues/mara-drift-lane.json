@@ -4,7 +4,7 @@
   "nodes": {
     "hail": {
       "speaker": "Mara Venn",
-      "text": "Kestrel, Mara. The lane beacon in the Slag Fields came up green an hour ago, and the Union is already taking credit for it. The Drift is on the other side: one jump, one fuel cell each way. There's a freeport there that buys what the Broken Armada gives up and sells it cheap. Ask for Sorrel Vane at the harbour office. She'll want your papers, or a reason you haven't got any.",
+      "text": "Kestrel, Mara. The lane beacon in the Slag Fields came up green an hour ago, and the Union is already taking credit for it.\nThe Drift is on the other side: one jump, one [[FUEL CELL]] each way.\n\nThere's a freeport there that buys what the Broken Armada gives up and sells it cheap.\nAsk for Sorrel Vane at the harbour office. She'll want your papers, or a reason you haven't got any.",
       "choices": [
         { "id": "bring", "text": "What should I bring?", "next": "bring", "effects": [] },
         { "id": "papers", "text": "Papers?", "next": "papers", "effects": [] }
@@ -12,7 +12,7 @@
     },
     "bring": {
       "speaker": "Mara Venn",
-      "text": "Two fuel cells, because nobody in the Freeport gives credit on a jump. And an empty hold. Drift carbon and quartz go for nothing over there and fetch real money in Cinder and at Dock Nine. Buy there, sell here, and watch the brokers' cut: the Freeport takes a slice of every trade. Your Trade tab remembers every price you've seen. Use it.",
+      "text": "Two [[FUEL CELLS]], because nobody in the Freeport gives credit on a jump. And an empty [[HOLD]].\n\nDrift carbon and quartz go for nothing over there and fetch real money in Cinder and at Dock Nine.\nMind the brokers: the Freeport takes a slice of every trade.",
       "choices": [
         { "id": "papers", "text": "And these papers?", "next": "papers", "effects": [] },
         { "id": "ok", "text": "Two cells and an empty hold.", "next": null, "effects": [] }
@@ -20,7 +20,7 @@
     },
     "papers": {
       "speaker": "Mara Venn",
-      "text": "The Compact keeps a ledger of who flies in its harbour. Get written in and the brokers go easy on you. Stay out of it and your business stays your own. I've done both. Neither one made me rich, but one of them made me a lot of friends I didn't want.",
+      "text": "The Compact keeps a ledger of who flies in its harbour. Get written in and the brokers go easy on you. Stay out of it and your business stays your own.\n\nI've done both. Neither one made me rich, but one of them made me a lot of friends I didn't want.",
       "choices": [
         { "id": "which", "text": "Which one?", "next": "which", "effects": [] },
         { "id": "ok", "text": "I'll see for myself.", "next": null, "effects": [] }

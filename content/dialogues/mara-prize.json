@@ -8,7 +8,7 @@
   "nodes": {
     "report": {
       "speaker": "Mara Venn",
-      "text": "Saw your prize come into the Freeport hangar with a boarding collar still on its flank. Ragline hull, three gun mounts, room for cargo, and Kade's paint on it. The Compact's prize court pays three thousand for a Wake hull brought in whole. I put your name down before you'd finished docking.",
+      "text": "Saw your prize come into the Freeport hangar with a boarding collar still on its flank. Ragline hull, three gun mounts, room for cargo, and Kade's paint on it.\n\nThe Compact's prize court pays three thousand for a Wake hull brought in whole. I put your name down before you'd finished docking.",
       "choices": [
         { "id": "cannon", "text": "About your ion cannon...", "next": "cannon", "effects": [] },
         { "id": "next", "text": "What now?", "next": "next", "effects": [] }
@@ -16,7 +16,7 @@
     },
     "report-terms": {
       "speaker": "Mara Venn",
-      "text": "Saw your prize come into the Freeport hangar, empty and clean. Its crew walked off with fifteen hundred and their dignity, which is more than most get from the Wake. The Compact's prize court pays three thousand for a Wake hull brought in whole. I put your name down before you'd finished docking.",
+      "text": "Saw your prize come into the Freeport hangar, empty and clean. Its crew walked off with fifteen hundred and their dignity, which is more than most get from the Wake.\n\nThe Compact's prize court pays three thousand for a Wake hull brought in whole. I put your name down before you'd finished docking.",
       "choices": [
         { "id": "cannon", "text": "About your ion cannon...", "next": "cannon", "effects": [] },
         { "id": "next", "text": "What now?", "next": "next", "effects": [] }
@@ -25,7 +25,7 @@
     "report-towed": {
       "speaker": "Mara Venn",
       "expression": "pleased",
-      "text": "Saw the Compact tug bring the Dazzle in. Nobody shot, nobody boarded, a Jackal in your hangar for the price of a tow. That's the cleverest thing anyone's done in the Drift this month, and I was here for all of it. The prize court pays three thousand for a Wake hull brought in whole. I put your name down.",
+      "text": "Saw the Compact tug bring the Dazzle in. Nobody shot, nobody boarded, a Jackal in your hangar for the price of a tow.\nThat's the cleverest thing anyone's done in the Drift this month, and I was here for all of it.\n\nThe prize court pays three thousand for a Wake hull brought in whole. I put your name down.",
       "choices": [
         { "id": "cannon", "text": "I never fired your ion cannon.", "next": "cannon", "effects": [] },
         { "id": "next", "text": "What now?", "next": "next", "effects": [] }
@@ -33,12 +33,12 @@
     },
     "cannon": {
       "speaker": "Mara Venn",
-      "text": "Keep it. I said loan; I meant I'm not giving you a second one. There's a boarding pod in your locker as well. That one's a gift, so I can stop pretending I'm not invested.",
+      "text": "Keep it. I said loan; I meant I'm not giving you a second one.\nThere's a [[BOARDING POD]] in your locker as well. That one's a gift. Don't make it weird.",
       "choices": [{ "id": "next", "text": "Thanks, Mara. What now?", "next": "next", "effects": [] }]
     },
     "next": {
       "speaker": "Mara Venn",
-      "text": "Now Kade calls you. He will; he always calls the people who cost him a ship. Take the call. Listen more than you talk. And don't agree to anything in his first sentence. Kade's first sentences are bait.",
+      "text": "Now Kade calls you. He will; he always calls the people who cost him a ship.\nTake the call. Listen more than you talk. And don't agree to anything in his first sentence.\nKade's first sentences are bait.",
       "choices": [{ "id": "ok", "text": "Listen, and don't bite.", "next": null, "effects": [] }]
     }
   }

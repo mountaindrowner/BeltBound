@@ -4,7 +4,7 @@
   "nodes": {
     "call": {
       "speaker": "Ivo Serrat",
-      "text": "Ivo, at Ore Crown. You've heard Rill's song; the Union hall has been humming it all morning. Here's why I care: a power core needs xenon, and the only xenon in the Reach is frozen into that comet. No xenon, no cores. No cores, no shipyard.",
+      "text": "Ivo, at Ore Crown. You've heard Rill's song; the Union hall has been humming it all morning.\nHere's why I care: a power core needs xenon, and the only xenon in the Reach is frozen into that comet.\nNo xenon, no cores. No cores, no shipyard.",
       "choices": [
         {"id": "licence", "text": "What do you need from me?", "next": "licence", "effects": []},
         {"id": "cores", "text": "Cores for what?", "next": "cores", "effects": []}
@@ -12,7 +12,7 @@
     },
     "cores": {
       "speaker": "Ivo Serrat",
-      "text": "Ships, eventually. A shipyard wants four power cores before it lays a keel, and every medium hull wants four more. I've built hulls from other people's parts for twenty years. I'd like to see you build one from your own.",
+      "text": "Ships, eventually. A shipyard wants four power cores before it lays a keel, and every medium hull wants four more.\nI've built hulls from other people's parts for twenty years. I'd like to see you build one from your own.",
       "choices": [
         {"id": "licence", "text": "Then what do I need?", "next": "licence", "effects": []}
       ]
@@ -20,7 +20,7 @@
     "licence": {
       "speaker": "Ivo Serrat",
       "expression": "pleased",
-      "text": "Your assembler licence: filed this morning, Union sponsor. An assembler on your claim makes circuits, lattice, power cores and shield coils. Feed it Pale's xenon and you have the parts of a ship. Your yard authorization from the Crown wants a yard, and a yard wants cores.",
+      "text": "Your [[ASSEMBLER]] licence: filed this morning, Union sponsor. An assembler on your claim makes circuits, lattice, power cores and shield coils. Feed it Pale's xenon and you have the parts of a ship.\nYour yard authorization from the Crown wants a yard, and a yard wants cores.",
       "choices": [
         {"id": "comet", "text": "And the comet?", "next": "comet", "effects": []},
         {"id": "ok", "text": "Thanks, Ivo.", "next": null, "effects": []}
@@ -28,7 +28,7 @@
     },
     "comet": {
       "speaker": "Ivo Serrat",
-      "text": "Start with the Choir at Procession Watch. Their navigator is Auntie Ool. Don't rush her; nobody rushes an Ool and gets a straight answer. And Contractor: the Union isn't the only one who heard that song.",
+      "text": "Start with the Choir at Procession Watch. Their navigator is Auntie Ool. Don't rush her; nobody rushes an Ool and gets a straight answer.\nAnd one note for your file: the Union isn't the only one who heard that song.",
       "choices": [
         {"id": "else", "text": "Who else?", "next": "else", "effects": []},
         {"id": "ok", "text": "Going.", "next": null, "effects": []}
@@ -37,7 +37,7 @@
     "else": {
       "speaker": "Ivo Serrat",
       "expression": "wary",
-      "text": "Helix wants the xenon for its shield coils. The Mutual wants the escort fees. The Red Wake wants whatever you're carrying. And the Choir wants everybody to come home, which in my experience is the hardest one to deliver.",
+      "text": "Helix wants the xenon for its shield coils.\nThe Mutual wants the escort fees.\nThe Red Wake wants whatever you're carrying.\nAnd the Choir wants everybody to come home, which in my experience is the hardest one to deliver.",
       "choices": [
         {"id": "ok", "text": "I'll come home.", "next": null, "effects": []}
       ]

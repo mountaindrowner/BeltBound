@@ -4,7 +4,7 @@
   "nodes": {
     "call": {
       "speaker": "Ivo Serrat",
-      "text": "Ivo, on the Union band. You opened Kepler, so the Union sent its engineer to look at what you opened. I'm at Ore Crown, by Crown Watch: one rock with more nickel in it than my whole district, and two flags on it that cancel each other out. Oriel Banda runs our claims office there. Come and hear her out. Then go and hear Helix, because you will anyway.",
+      "text": "Ivo, on the Union band. You opened Kepler, so the Union sent its engineer to look at what you opened.\nI'm at Ore Crown, by Crown Watch: one rock with more nickel in it than my whole district, and two flags on it that cancel each other out.\n\nOriel Banda runs our claims office there. Come and hear her out.\nThen go and hear Helix, because you will anyway.",
       "choices": [
         { "id": "ok", "text": "On my way to Ore Crown.", "next": null, "effects": [] },
         { "id": "route", "text": "How do I get there?", "next": "route", "effects": [] },
@@ -13,13 +13,13 @@
     },
     "route": {
       "speaker": "Ivo Serrat",
-      "text": "The lanes come out in Narrow Crossing. The Ore Crown Gate is at the north-east end of the corridor; Crown Watch is the Union outpost just inside. Helix Gate is one jump the other way. Bring a hold: whatever happens with the dispute, the Crown pays for nickel.",
+      "text": "The lanes come out in Narrow Crossing.\nThe Ore Crown Gate is at the north-east end of the corridor; Crown Watch is the Union outpost just inside.\nHelix Gate is the jump at the far east end.\nBring a hold: whatever happens with the dispute, the Crown pays for nickel.",
       "choices": [{ "id": "ok", "text": "See you there.", "next": null, "effects": [] }]
     },
     "flags": {
       "speaker": "Ivo Serrat",
       "expression": "wary",
-      "text": "The Union's and Helix's. Filed a day apart eleven years ago. Under one charter the rock is ours, under the other it's theirs, and under both of them nobody may touch it. Oriel will explain it better. She's had practice.",
+      "text": "The Union's and Helix's. Filed a day apart eleven years ago. Under one charter the rock is ours, under the other it's theirs, and under both of them nobody may touch it.\nOriel will explain it better. She's had practice.",
       "choices": [{ "id": "ok", "text": "On my way.", "next": null, "effects": [] }]
     }
   }
