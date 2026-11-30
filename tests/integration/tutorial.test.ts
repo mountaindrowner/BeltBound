@@ -1,3 +1,4 @@
+import { plainText } from '../../src/application/text-layout.ts';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { coachPoint, selectCoach, selectLessonLog, type CoachCard, type CoachContext } from '../../src/application/coach.ts';
@@ -114,11 +115,12 @@ describe('onboarding coaching (the first five minutes)', () => {
     expect(first(s, atStation('workshop'))!.id).toBe('talk');
     expect(selectorsOf(first(s, atStation('workshop')))).toEqual(['#btn-undock']);
     expect(first(s, atStation('workshop'))!.text).toBe(`[[UNDOCK]]. ${signalling}`);
-    expect(selectHud(content, s).objective).toBe(`[[UNDOCK]]. ${signalling}`);
+    // The HUD objective strip is one plain line (M6-TEXT-02): the reference brackets are stripped.
+    expect(selectHud(content, s).objective).toBe(plainText(`[[UNDOCK]]. ${signalling}`));
     s = must(content, s, { type: 'Undock' });
     expect(first(s)!.point).toMatchObject({ kind: 'world', id: brrk.id });
     expect(first(s)!.text).toBe(signalling);
-    expect(selectHud(content, s).objective).toBe(signalling);
+    expect(selectHud(content, s).objective).toBe(plainText(signalling));
     s = must(content, flyTo(content, s, brrk.x, brrk.y, brrk.talkRadius - 15), { type: 'SelectTarget', target: brrk.id });
     expect(selectorsOf(first(s))).toEqual(['#btn-action']);
     s = must(content, s, { type: 'Talk', contact: brrk.id });
