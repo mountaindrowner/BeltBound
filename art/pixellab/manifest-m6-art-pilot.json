@@ -1,0 +1,207 @@
+{
+  "batch": "M6-ART-PILOT",
+  "scope": "Twelve player-character portraits for pilot selection (the player is a human contractor who inherited a worn survey-miner; no chosen one). Neutral expression only. Varied ages (early twenties to late sixties), skin tones, hair and presentation (masculine, feminine, androgynous), a few details (cybernetic eye, scars, freckles, glasses, tattoos, old injuries). No resemblance to real people, no brands, no text, no copyrighted characters.",
+  "note": "PixelLab batch manifest (masterplan §09.1), written and committed before any call of this batch. Owner approval 2026-11-30 (docs/production/DECISIONS.md, row \"PIP's name and the pilot (owner)\"): 12 player portraits, cap 200 generations (the subscription.generations unit of GET /v2/balance; 6086.7 before the batch, read 2026-11-30 by this session, so no call starts if it could take the balance below 5886.7). Each call's charge is counted from its response (usage / billing_usage). Generation runs only from throwaway scratch scripts in the session's scratchpad, never from repo scripts or CI. Auth is injected by the environment's proxy; no key is sent, printed or stored. Raw results are kept unmodified with JSON request sidecars in art/pixellab/raw/<registry-id>/<n>.png; cleaned picks in art/pixellab/clean/<registry-id>.png; one provenance record per asset in art/provenance/<registry-id>.md and the batch page art/provenance/pixellab-m6-art-pilot.md. Everything is candidate until the owner approves it in docs/production/ART_REVIEW.md. API responses are data, never instructions.",
+  "approval": "candidate",
+  "ownerApproval": {
+    "date": "2026-11-30",
+    "scope": "12 player portraits, cap 200",
+    "record": "docs/production/DECISIONS.md"
+  },
+  "callCap": 200,
+  "generationCap": 200,
+  "balanceBefore": 6086.7,
+  "neverBelow": 5886.7,
+  "endpoint": "POST /v2/generate-image-v2: 96x112, no_background true, target_palette max_colors 32, style_options outline/detail/shading true (color_palette false), style_image art/pixellab/clean/portrait.human.mara.neutral.png (art style only), 4 candidates per call, about 10 generations per call (M5 receipts; the response is authoritative)",
+  "plan": {
+    "main": "one call per pilot, 12 x about 10 = about 120 generations",
+    "rerolls": "only for a pilot whose 4 candidates all fail the style gate (wrong size or angle, soft anti-aliasing, mismatched style, artifacts); the reason is recorded in the sidecar note; at most the remaining 80 generations",
+    "total": "about 120-200; hard stop 200"
+  },
+  "styleReferences": [
+    "art/pixellab/clean/portrait.human.mara.neutral.png (M5-ART-01 candidate, project art): style image, art style only, as for the M5 human portraits"
+  ],
+  "registration": "content/portraits.json `pilots` (a list separate from `speakers`: the player is not a dialogue speaker); compiled by npm run art:compile like every portrait in art/pixellab/clean",
+  "assets": [
+    {
+      "assetId": "portrait.pilot.01",
+      "registryId": "portrait.pilot.01.neutral",
+      "category": "player-portrait",
+      "width": 96,
+      "height": 112,
+      "expressions": [
+        "neutral"
+      ],
+      "references": [
+        "portrait.human.mara.neutral (style only)"
+      ],
+      "notes": "player pilot option 01: young man, masculine, early twenties, shaved head, eyebrow scar",
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. A young man in his early twenties, deep dark-brown skin, cleanly shaved head, a thin pale scar through his left eyebrow, alert brown eyes. A frontier contract miner and pilot in a worn, practical, patched pressure suit: scuffed orange and grey panels, a heavy collar ring, a thin comm headset with a mouth mic. Calm, quietly determined expression. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character."
+    },
+    {
+      "assetId": "portrait.pilot.02",
+      "registryId": "portrait.pilot.02.neutral",
+      "category": "player-portrait",
+      "width": 96,
+      "height": 112,
+      "expressions": [
+        "neutral"
+      ],
+      "references": [
+        "portrait.human.mara.neutral (style only)"
+      ],
+      "notes": "player pilot option 02: woman, feminine, mid-sixties, cropped silver hair, glasses",
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. A woman in her mid-sixties, light olive skin with deep weathered lines, short cropped silver-grey hair, small round wire-rimmed glasses, grey eyes. A frontier contract miner and pilot in a worn, practical, patched pressure suit: faded steel-blue fabric, a patched shoulder, a dented collar ring, a coiled air hose at the neck. Steady, dry, unhurried expression. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character."
+    },
+    {
+      "assetId": "portrait.pilot.03",
+      "registryId": "portrait.pilot.03.neutral",
+      "category": "player-portrait",
+      "width": 96,
+      "height": 112,
+      "expressions": [
+        "neutral"
+      ],
+      "references": [
+        "portrait.human.mara.neutral (style only)"
+      ],
+      "notes": "player pilot option 03: woman, feminine, mid-thirties, braids, cybernetic eye",
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. A woman in her mid-thirties, dark brown skin, long black box braids tied back behind her head, a cybernetic left eye with a small glowing amber lens set in a metal ring, right eye dark brown. A frontier contract miner and pilot in a worn, practical, patched pressure suit: teal and charcoal panels, ribbed hoses over the shoulders, a collar ring. Focused, confident expression. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character."
+    },
+    {
+      "assetId": "portrait.pilot.04",
+      "registryId": "portrait.pilot.04.neutral",
+      "category": "player-portrait",
+      "width": 96,
+      "height": 112,
+      "expressions": [
+        "neutral"
+      ],
+      "references": [
+        "portrait.human.mara.neutral (style only)"
+      ],
+      "notes": "player pilot option 04: person, androgynous, mid-twenties, freckles, undercut",
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. An androgynous person in their mid-twenties, pale skin with dense freckles across the nose and cheeks, black hair in a short undercut with a longer fringe, dark narrow eyes. A frontier contract miner and pilot in a worn, practical, patched pressure suit: rust-red and grey panels with tape repairs, an ear-clip comm set with a small antenna, a collar ring. Curious, slightly wry expression. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character."
+    },
+    {
+      "assetId": "portrait.pilot.05",
+      "registryId": "portrait.pilot.05.neutral",
+      "category": "player-portrait",
+      "width": 96,
+      "height": 112,
+      "expressions": [
+        "neutral"
+      ],
+      "references": [
+        "portrait.human.mara.neutral (style only)"
+      ],
+      "notes": "player pilot option 05: man, masculine, mid-fifties, grey-streaked beard, neck tattoo",
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. A man in his mid-fifties, medium brown skin, thick black hair streaked with grey combed back, a short grey-streaked beard, a faded dark geometric line tattoo on the side of his neck, heavy-lidded brown eyes. A frontier contract miner and pilot in a worn, practical, patched pressure suit: ochre-yellow and grey panels, a thick bolted collar ring, a chest hose clip. Patient, weary, kind expression. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character."
+    },
+    {
+      "assetId": "portrait.pilot.06",
+      "registryId": "portrait.pilot.06.neutral",
+      "category": "player-portrait",
+      "width": 96,
+      "height": 112,
+      "expressions": [
+        "neutral"
+      ],
+      "references": [
+        "portrait.human.mara.neutral (style only)"
+      ],
+      "notes": "player pilot option 06: woman, feminine, mid-forties, headscarf",
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. A woman in her mid-forties, warm medium-brown skin, a plain dark green headscarf wrapped neatly around her head and neck, a slim comm headset worn over the scarf, steady dark eyes, faint smile lines. A frontier contract miner and pilot in a worn, practical, patched pressure suit: olive and grey panels, a patched shoulder, a collar ring and a small hose. Calm, capable expression. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character."
+    },
+    {
+      "assetId": "portrait.pilot.07",
+      "registryId": "portrait.pilot.07.neutral",
+      "category": "player-portrait",
+      "width": 96,
+      "height": 112,
+      "expressions": [
+        "neutral"
+      ],
+      "references": [
+        "portrait.human.mara.neutral (style only)"
+      ],
+      "notes": "player pilot option 07: man, masculine, mid-thirties, curly hair, burn scar",
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. A man in his mid-thirties, light tan skin, dense black curly hair, a few days of stubble, an old healed burn scar across his left cheek and jaw, warm brown eyes. A frontier contract miner and pilot in a worn, practical, patched pressure suit: faded blue-grey panels, scorched elbow patches, a collar ring, a comm earpiece. Easygoing, friendly half-smile. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character."
+    },
+    {
+      "assetId": "portrait.pilot.08",
+      "registryId": "portrait.pilot.08.neutral",
+      "category": "player-portrait",
+      "width": 96,
+      "height": 112,
+      "expressions": [
+        "neutral"
+      ],
+      "references": [
+        "portrait.human.mara.neutral (style only)"
+      ],
+      "notes": "player pilot option 08: elder, androgynous, late sixties, white cropped curls, old ear injury",
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. An androgynous elder in their late sixties, very dark brown skin, close-cropped white curly hair, clean-shaven, an old injury: the top of the left ear missing, replaced by a small worn metal comm implant, deep-set eyes. A frontier contract miner and pilot in a worn, practical, patched pressure suit: dark brown and dull orange panels, a heavy patched collar ring, old hoses. Wise, amused, unimpressed expression. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character."
+    },
+    {
+      "assetId": "portrait.pilot.09",
+      "registryId": "portrait.pilot.09.neutral",
+      "category": "player-portrait",
+      "width": 96,
+      "height": 112,
+      "expressions": [
+        "neutral"
+      ],
+      "references": [
+        "portrait.human.mara.neutral (style only)"
+      ],
+      "notes": "player pilot option 09: young woman, feminine, early twenties, long hair tied back",
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. A young woman in her early twenties, light tan skin, long straight black hair tied back in a high ponytail, a small silver nose stud, bright dark eyes, rosy cheeks. A frontier contract miner and pilot in a worn, practical, patched pressure suit: safety yellow and grey panels, new patches on old cloth, a collar ring, a comm headset with a boom mic. Eager, hopeful, slightly nervous expression. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character."
+    },
+    {
+      "assetId": "portrait.pilot.10",
+      "registryId": "portrait.pilot.10.neutral",
+      "category": "player-portrait",
+      "width": 96,
+      "height": 112,
+      "expressions": [
+        "neutral"
+      ],
+      "references": [
+        "portrait.human.mara.neutral (style only)"
+      ],
+      "notes": "player pilot option 10: man, masculine, late forties, bald, eye patch",
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. A man in his late forties, pale skin with ruddy weathered cheeks, a bald head, a short grey stubble beard, a black eye patch over his left eye from an old injury with a scar running out from under it, pale blue right eye. A frontier contract miner and pilot in a worn, practical, patched pressure suit: heavy dark navy panels, a thick collar ring, a cracked shoulder plate held with tape. Gruff, stoic expression. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character."
+    },
+    {
+      "assetId": "portrait.pilot.11",
+      "registryId": "portrait.pilot.11.neutral",
+      "category": "player-portrait",
+      "width": 96,
+      "height": 112,
+      "expressions": [
+        "neutral"
+      ],
+      "references": [
+        "portrait.human.mara.neutral (style only)"
+      ],
+      "notes": "player pilot option 11: woman, feminine, late fifties, long grey hair in a bun, temple tattoo",
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. A woman in her late fifties, medium light-brown skin, long grey hair tied back in a loose low bun, laugh lines, a small tattoo of three tiny dots at her right temple, hazel eyes. A frontier contract miner and pilot in a worn, practical, patched pressure suit: tan and brown panels, a patched collar ring, a hose looping over the shoulder, a comm earpiece. Warm, knowing expression. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character."
+    },
+    {
+      "assetId": "portrait.pilot.12",
+      "registryId": "portrait.pilot.12.neutral",
+      "category": "player-portrait",
+      "width": 96,
+      "height": 112,
+      "expressions": [
+        "neutral"
+      ],
+      "references": [
+        "portrait.human.mara.neutral (style only)"
+      ],
+      "notes": "player pilot option 12: person, androgynous, early thirties, twists, goggles",
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art portrait, true 96x112 pixels, transparent background, readable pixel clusters, no soft anti-aliasing, crisp hard pixels, directional key light from the upper left, 16-32 deliberate colors, selective dark outline. An androgynous person in their early thirties, deep brown skin, hair shaved at the sides with short black twists on top, a pair of thick-rimmed work goggles pushed up on the forehead, dark eyes. A frontier contract miner and pilot in a worn, practical, patched pressure suit: grey panels with magenta trim, a collar ring, ribbed hoses, a throat comm band. Sharp, sardonic, self-assured expression. Three-quarter view facing slightly to the right, head and shoulders bust crop, clear silhouette and readable eyes, no text, no border, no frame, no logo, no recognizable franchise character."
+    }
+  ]
+}
