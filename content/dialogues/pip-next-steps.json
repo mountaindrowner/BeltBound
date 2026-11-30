@@ -4,7 +4,7 @@
   "nodes": {
     "report": {
       "speaker": "PIP",
-      "text": "Contract status: void, technically, since there is no company left to hold it. Ship status: yours. You are 300 credits richer than an hour ago, and I put a repair kit in the locker; use it from the menu if the hull takes a beating. Two leads on the station board. A salvage captain, Mara Venn, is asking for a pilot. And Dock Nine's job board always has work.",
+      "text": "Contract status: void, technically. There is no company left to hold it.\nShip status: yours.\nCredits: up 300 on an hour ago. I put a [[REPAIR KIT]] in the locker; use it from the [[MENU]] if the hull takes a beating.\n\nTwo leads on the station board.\nA salvage captain, Mara Venn, is asking for a pilot.\nAnd Dock Nine's [[JOBS]] board always has work.",
       "choices": [
         {
           "id": "mara",
@@ -55,7 +55,7 @@
     },
     "jobs": {
       "speaker": "PIP",
-      "text": "Dock at Dock Nine and open Jobs. Deliveries, bounties, surveys: the pay is printed and the Union keeps its word. Mara's offer stays in your journal; pin it from the menu when you want it.",
+      "text": "Dock at Dock Nine and open [[JOBS]]. Deliveries, bounties, surveys: the pay is printed and the Union keeps its word.\nMara's offer stays in your [[JOURNAL]]; pin it from the [[MENU]] when you want it.",
       "choices": [
         {
           "id": "ok",
@@ -67,7 +67,7 @@
     },
     "free": {
       "speaker": "PIP",
-      "text": "Understood. I will stop talking. Mara's offer stays in your journal; pin it from the menu when you want it back on the screen.",
+      "text": "Understood. I will stop talking.\nMara's offer stays in your [[JOURNAL]]; pin it from the [[MENU]] when you want it back on the screen.",
       "choices": [
         {
           "id": "ok",

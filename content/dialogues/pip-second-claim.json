@@ -4,7 +4,7 @@
   "nodes": {
     "note": {
       "speaker": "PIP",
-      "text": "Ore Crown dispute: closed. Deed registered to you; claim licence widened to two rocks. Staking Ore Crown is optional: nothing in the Union's or Helix's plans requires a second base. If you want one, I have a plan.",
+      "text": "Ore Crown dispute: closed.\nDeed registered to you; claim licence widened to two rocks.\n\nStaking Ore Crown is optional: nothing in the Union's or Helix's plans requires a second base.\nIf you want one, I have a plan.",
       "choices": [
         { "id": "plan", "text": "Show me the plan.", "next": "plan", "effects": [] },
         { "id": "later", "text": "Later, PIP.", "next": null, "effects": [] }
@@ -13,7 +13,7 @@
     "plan": {
       "speaker": "PIP",
       "expression": "thinking",
-      "text": "One: fly within 160 of Ore Crown and press CLAIM. Two: a solar array, then a refinery for plates or a smelter for alloy; the Shoulder's nickel is next door. Three: drones to mine it while you fly. The Union's next contract will want plate and alloy. I will point at the rock when you are near it.",
+      "text": "One: fly within 160 of Ore Crown and press [[CLAIM]].\nTwo: a [[SOLAR ARRAY]], then a refinery for plates or a [[SMELTER]] for alloy; the Shoulder's nickel is next door.\nThree: drones to mine it while you fly.\n\nThe Union's next contract will want plate and alloy. I will point at the rock when you are near it.",
       "choices": [{ "id": "ok", "text": "Thanks, PIP.", "next": null, "effects": [] }]
     }
   }

@@ -4,7 +4,7 @@
   "nodes": {
     "note": {
       "speaker": "PIP",
-      "text": "Kepler: settled. New in your registry: a shipyard project authorization, a Helix permit without expiry, and survey codes for the lane to Pale. No yard in the Reach can take the authorization yet; I will tell you when that changes. The codes have woken the Pale lane's beacons: the lanes out of the Freeport and the Helix Gate are open, a cell each. Your claim licence covers two rocks.",
+      "text": "Kepler: settled. 10,000 Cr.\nNew in your registry: a shipyard project authorization, a Helix permit without expiry, and survey codes for the lane to Pale.\nThe codes have woken the Pale lane's beacons: the lanes out of the Freeport and the Helix Gate are open, a [[FUEL CELL]] each.\n\nNo yard in the Reach can take the authorization yet; I will tell you when that changes.",
       "choices": [
         { "id": "ok", "text": "Thanks, PIP.", "next": null, "effects": [] },
         { "id": "good", "text": "Was that a good week, PIP?", "next": "good", "effects": [] }
@@ -13,7 +13,7 @@
     "good": {
       "speaker": "PIP",
       "expression": "pleased",
-      "text": "Net worth up, one flagship fewer on the commons, one rock boring on purpose. I do not keep weeks. If I did, that would be a good one.",
+      "text": "Net worth up.\nOne flagship fewer on the commons.\nOne rock boring on purpose.\nI do not keep weeks. If I did, that would be a good one.",
       "choices": [{ "id": "ok", "text": "I'll take it.", "next": null, "effects": [] }]
     }
   }

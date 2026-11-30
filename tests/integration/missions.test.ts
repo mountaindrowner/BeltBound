@@ -448,7 +448,7 @@ describe('missions: transmission history (masterplan §06.1 Dialogue: history, r
     s = must(content, s, { type: 'OpenComms' });
     expect(selectTransmissionLog(content, s)).toEqual([]); // open but not finished
     s = say(s, 'mara');
-    expect(selectTransmissionLog(content, s)).toEqual([{ id: PIP, speaker: 'PIP', firstLine: 'Contract status: void, technically, since there is no company left to hold it.' }]);
+    expect(selectTransmissionLog(content, s)).toEqual([{ id: PIP, speaker: 'PIP', firstLine: 'Contract status: void, technically.' }]);
     s = readComms(s, { [HAIL]: ['who', 'coming'] });
     const log = selectTransmissionLog(content, s);
     expect(log.map((t) => t.id)).toEqual([PIP, HAIL]);

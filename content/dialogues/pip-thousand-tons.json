@@ -4,7 +4,7 @@
   "nodes": {
     "note": {
       "speaker": "PIP",
-      "text": "A Thousand Tons: logged. 18,000 Cr, and two items in your registry. A Hammerhead fabrication voucher: thirty percent of every base part, spent by itself on your first Hammerhead build. Heavy hull plans are still closed; they open with the end of this chapter. And a shipyard parts kit: the next shipyard you build on your first claim costs nothing.",
+      "text": "A Thousand Tons: logged. 18,000 Cr, and two items in your registry.\nA Hammerhead fabrication voucher: thirty percent of every base part, spent by itself on your first Hammerhead build. Heavy hull plans are still closed; they open with the end of this chapter.\n\nAnd a shipyard parts kit: the next [[SHIPYARD]] you build on your first claim costs nothing.",
       "choices": [
         {"id": "ok", "text": "Thanks, PIP.", "next": null, "effects": []},
         {"id": "claim", "text": "Why my first claim?", "next": "claim", "effects": []}
@@ -13,7 +13,7 @@
     "claim": {
       "speaker": "PIP",
       "expression": "thinking",
-      "text": "The kit is filed against your oldest rock. If that rock has no free socket, build the yard elsewhere and pay for it, or use an allied yard. Ivo has opinions about sockets.",
+      "text": "The kit is filed against your oldest rock. If that rock has no free socket, build the yard elsewhere and pay for it, or use an allied yard.\nIvo has opinions about sockets.",
       "choices": [
         {"id": "ok", "text": "He does.", "next": null, "effects": []}
       ]
