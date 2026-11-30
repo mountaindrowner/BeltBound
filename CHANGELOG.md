@@ -4,6 +4,8 @@ User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is r
 
 ## 0.27.0 — A cleaner flight screen (unreleased)
 
+- **Every ship has its own engines:** plumes by maker and size, a boost flare, vents that open when you brake, and visible damage (scorch, flickering lights, smoke, sparks) as the hull drops.
+- **Combat you can read:** starter guns fire slower, bigger shots (upgrades fire faster); your shots look different from enemy shots by shape and trail; guns fire from their mounts and only within their arcs, turrets swivel, and the ship turns to bring guns to bear when you let go of the stick.
 - **The wilds:** sector edges are a fading caution-hologram band; PIP warns you're leaving the beacon net, and at the limit the autopilot politely turns you back.
 - **Asteroids with meaning:** each resource has its own colour and mark, rocks come in boulder, rock and meteoroid sizes, a bright lode means a rich one, and shapes vary; a Rocks page in the Codex explains it. Small meteoroids get knocked when you bump them and drift back home.
 - Saves move to schema 21; older saves migrate.
