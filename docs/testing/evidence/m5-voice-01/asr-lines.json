@@ -1,0 +1,72 @@
+[
+ {
+  "file": "audio/voice/clean/brrk-first-contact.static.mp3",
+  "heard": "No language detected.",
+  "wer": 0
+ },
+ {
+  "file": "audio/voice/clean/brrk-first-contact.static-wave.mp3",
+  "heard": "Still no language detected. Waving is not a language.",
+  "wer": 0
+ },
+ {
+  "file": "audio/voice/clean/brrk-first-contact.diagnostic.mp3",
+  "heard": "Diagnostic running. Time remaining 3 hours 59 minutes. Please enjoy this silence.",
+  "wer": 0.231
+ },
+ {
+  "file": "audio/voice/clean/brrk-first-contact.booting.mp3",
+  "heard": "Translator rebooting. Click trade 31%. Contractor this is a sandwich correction. Distress call. Repeat distress. Also slightly sandwich.",
+  "wer": 0.292
+ },
+ {
+  "file": "audio/voice/clean/brrk-first-contact.hail.mp3",
+  "heard": "As I was saying, contractor. You have arrived at the precise moment of my embarrassment. My sandwich press has welded itself to the favour ledger, and the ledger is bolted to the engine. I cannot move, and worse I cannot eat.",
+  "wer": 0
+ },
+ {
+  "file": "audio/voice/clean/brrk-first-contact.freed-gift.mp3",
+  "heard": "No charge, then I am in your debt and a click in debt is a dangerous friend. Take 150 credits. This is not payment, it is a deposit against the favour which remains outstanding and enormous. I have written it down. 3 times 1 per arm. That means hello and that my ledger is open to you.",
+  "wer": 0.117
+ },
+ {
+  "file": "audio/voice/clean/brrk-first-contact.freed-paid.mp3",
+  "heard": "A clean transaction, 250 credits, ledger balanced, nobody owes anybody. How restful, how slightly disappointing. As we say, hello, ledger open.",
+  "wer": 0.167
+ },
+ {
+  "file": "audio/voice/clean/brrk-first-contact.freed-sandwich.mp3",
+  "heard": "Half you drive a devastating bargain. It is fermented belt like an on rye. Here is your half and a hundred credits because I cannot have the legislature say I paid a contractor in lunch. Hallelujah and the ledger is open.",
+  "wer": 0.1
+ },
+ {
+  "file": "audio/voice/clean/brrk-first-contact.leads.mp3",
+  "heard": "Three things pay in the reach. Rock, dock, nine is short of ferrite, so prices are good until you fill the them up. Trade by where a thing is common, sell where it is not. Tools, a rack or a hot a laser pays for itself in a few runs, pick one. And that transponder blinking on your dash, it is a claim key. The big rock northeast of the dock is nobodies, I shall be here eating.",
+  "wer": 0.091
+ },
+ {
+  "file": "audio/voice/clean/brrk-first-contact.lesson.mp3",
+  "heard": "A student two phrases then, more would be alone. \"Vectac\" I propose and an offer follows always. \"Tiskry\" I owe you a small one. Use it when you bump into somebody's ship.",
+  "wer": 0.171
+ },
+ {
+  "file": "audio/voice/clean/brrk-first-contact.lesson-2.mp3",
+  "heard": "and one for free because you asked so politely. Tack, tack, sandvik, half a sandwich, it means a split nobody can complain about. The rest you must earn. Primers at the Foundry Exchange in Cinder, the chatter on their radios and paying your debts.",
+  "wer": 0.045
+ },
+ {
+  "file": "docs/testing/evidence/m5-voice-01/compare/brrk-first-contact.booting.raw.mp3",
+  "heard": "Translator rebooting, click trade 31%. Contractor this is a sandwich correction, distress call, repeat distress. Also slightly sandwich.",
+  "wer": 0.292
+ },
+ {
+  "file": "docs/testing/evidence/m5-voice-01/compare/brrk-first-contact.hail.raw.mp3",
+  "heard": "As I was saying, contractor, you have arrived at the precise moment of my embarrassment. My sandwich press has welded itself to the favour ledger and the ledger is bolted to the engine. I cannot move and worse I cannot eat.",
+  "wer": 0
+ },
+ {
+  "file": "docs/testing/evidence/m5-voice-01/compare/brrk-first-contact.freed-gift.raw.mp3",
+  "heard": "No charge, then I am in your debt and a click in debt is a dangerous friend. Take 150 credits. This is not payment, it is a deposit against the favour which remains outstanding and enormous. I have written it down. 3 times 1 per arm. That means hello and that my ledger is open to you.",
+  "wer": 0.117
+ }
+]

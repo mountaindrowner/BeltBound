@@ -1319,11 +1319,11 @@ body.coach-side .ld.market {
   100% { transform: translate(0, 0); }
 }
 
-.dialogue-frame.jolt {
+#panel.jolt {
   animation: translator-jolt 0.42s steps(14, end) 1;
 }
 
-body.reduce-motion .dialogue-frame.jolt {
+body.reduce-motion #panel.jolt {
   animation: none;
 }
 

@@ -1,0 +1,16 @@
+01-garbled: voice=null jolt=false glitching=false text="[TRANSLATOR: NO LANGUAGE DETECTED] Klik-tak! Vrrk tsk-tsk ka-ka-ka! Sandvik-vek, tak tak TAK!"
+02-pip-smack-choice: voice=null jolt=false glitching=false text="The translator's been asleep since the contract folded. The manual says to run a full diagnostic. The previous owner's n"
+03-shake-frame: voice=voice/brrk-first-contact.booting.mp3 jolt=true glitching=true text="[TRANSLATOR REBOOTING… CLICKTRADE 31%] Klik! Con-con-con… CONTRAPTION!Klik! Contractor! This is a SANDWICH… correction: "
+04-booting-glitch-1: voice=voice/brrk-first-contact.booting.mp3 jolt=false glitching=true text="[TRANSLATOR REBOOTING… CLICKTRADE 31%] Klik! Con-con-con… CONTRAPTION!Klik! Contractor! This is a SANDWICH… correction: "
+05-booting-glitch-2: voice=voice/brrk-first-contact.booting.mp3 jolt=false glitching=true text="[LANGUAGE: FRENCH?] Bonjour, contraption! [LANGUAGE: CLICKTRADE] Contractor! This is a SANDWICH call!Klik! Contractor! T"
+06-booting-settled: voice=voice/brrk-first-contact.booting.mp3 jolt=false glitching=false text="Klik! Contractor! This is a SANDWICH… correction: DISTRESS call! Repeat: distress! Also, slightly, sandwich."
+07-mostly-working: voice=null jolt=false glitching=false text="Mostly working. It speaks Clicktrade in its own voice, not Brrk's, and that voice has opinions about vowels. If it sound"
+08-settled-hail: voice=voice/brrk-first-contact.hail.mp3 jolt=false glitching=false text="Klik! As I was saying, contractor: you have arrived at the precise moment of my embarrassment. My sandwich press has wel"
+09-history: voice=voice/brrk-first-contact.hail.mp3 jolt=false glitching=false text="Klik! As I was saying, contractor: you have arrived at the precise moment of my embarrassment. My sandwich press has wel"
+intro errors: []
+10-wave: voice=voice/brrk-first-contact.static-wave.mp3 jolt=false glitching=false text="[TRANSLATOR: STILL NO LANGUAGE DETECTED. WAVING IS NOT A LANGUAGE.] Klik. Klik. Vrrk-ka-tak?!"
+11-diagnostic: voice=voice/brrk-first-contact.diagnostic.mp3 jolt=false glitching=false text="[TRANSLATOR: DIAGNOSTIC RUNNING. TIME REMAINING: THREE HOURS, FIFTY-NINE MINUTES. PLEASE ENJOY THIS SILENCE.] That's the"
+12-reduced-motion-booting: voice=voice/brrk-first-contact.booting.mp3 jolt=false glitching=false text="Klik! Contractor! This is a SANDWICH… correction: DISTRESS call! Repeat: distress! Also, slightly, sandwich."
+reduced errors: []
+settings stored after switching voices off: {"music":0.8,"effects":0.9,"ambience":0.8,"dialogue":0.9,"voice":0.9,"voices":false,"muted":false}
+settings errors: []
