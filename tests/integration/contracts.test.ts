@@ -144,9 +144,10 @@ describe('completing contracts', () => {
     const elsewhere = { ...s, sectorId: offer.terms.sector === 'sector.anchor.dock-nine' ? 'sector.anchor.hollow-17' : 'sector.anchor.dock-nine' };
     const kill = (x: GameState): GameState => {
       const e = { id: 'enemy.instance.77', def: 'enemy.scavenger.gnat', x: x.ship.x + 100, y: x.ship.y, heading: 0, hull: 1, shield: 0, lastHitTick: 0, mode: 'attack' as const, cycle: 40, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null, ...ENEMY_EXTRAS };
-      let t: GameState = { ...x, encounter: { ...x.encounter, enemy: e }, target: e.id, combat: { ...x.combat, firing: true } };
+      // Nose on it and one autocannon cycle to fire (M6-COMBAT-01: a fixed forward gun on a cadence).
+      let t: GameState = { ...x, ship: { ...x.ship, heading: Math.PI / 2 }, encounter: { ...x.encounter, enemy: e }, target: e.id, combat: { ...x.combat, firing: true } };
       const events: GameEvent[] = [];
-      t = steps(content, t, HOLD, 3, events);
+      for (let i = 0; i < 16 && !events.some((ev) => ev.type === 'EnemyDestroyed'); i++) t = steps(content, t, HOLD, 1, events);
       expect(events.some((ev) => ev.type === 'EnemyDestroyed')).toBe(true);
       return t;
     };

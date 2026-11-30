@@ -16,7 +16,8 @@ import { stepWorld } from '../../src/domain/world-step.ts';
 /**
  * Time-to-kill harness (M4-13): each chapter's standard loadouts against every enemy, in the real simulation.
  * An ordinary fight is a duel in open Shale space: the hostile spawns 260 units away and closes; the pilot
- * selects it, opens fire and holds just inside its own shortest gun range. Bosses are fought by a pilot that
+ * selects it, opens fire and holds just inside its own shortest gun range (with the stick still, the ship turns to
+ * bring its guns to bear: src/domain/combat.ts `bringGunsToBear`, M6-COMBAT-01). Bosses are fought by a pilot that
  * reads telegraphs (breaks away from heavy charges, sidesteps rams, clears escorts first) and retreats to
  * repair below 30% hull, as the integration tests do. Game time only; it proves nothing about fun.
  *

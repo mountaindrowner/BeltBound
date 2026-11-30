@@ -73,6 +73,8 @@
     "................"
   ],
   "anchors": [
+    { "id": "weapon-1", "type": "utility", "x": -13, "y": -8, "layer": 32 },
+    { "id": "weapon-2", "type": "utility", "x": 13, "y": -8, "layer": 32 },
     { "id": "exhaust-left", "type": "exhaust", "x": -13, "y": 21, "layer": 5 },
     { "id": "exhaust-right", "type": "exhaust", "x": 13, "y": 21, "layer": 5 },
     { "id": "exhaust-center", "type": "exhaust", "x": 0, "y": 21, "layer": 5 },

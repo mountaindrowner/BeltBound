@@ -27,14 +27,18 @@ export function weaponMounts(meta: Pick<RegistrySprite, 'anchors' | 'pivot'>, sl
   });
 }
 
-/** How a gun's fire looks: palette colours, a bolt length and how many ticks between bolts (its cadence on screen). */
+/**
+ * How a gun's fire looks: palette colours and a bolt length. Shots leave on the gun's own cadence (the combat rule,
+ * `firesOn`); bolts fly at `speed` px/s; beams pulse for a few ticks per shot (a continuous lance burns while it fires).
+ * Whose shot it is (ours or theirs) is drawn on top by src/render/weapon-fx.ts.
+ */
 export interface TracerStyle {
   readonly colour: number;
   readonly core: number;
   readonly length: number;
   readonly width: number;
-  /** Draw a bolt every this many ticks (30 per second). */
-  readonly every: number;
+  /** Bolt speed on screen, px per second. */
+  readonly speed: number;
   /** Continuous beam (lasers) instead of travelling bolts. */
   readonly beam: boolean;
   /** Drawn some other way: a rail's streak on each slug, missiles as their own sprites. */
@@ -42,28 +46,30 @@ export interface TracerStyle {
 }
 
 const STYLES: Readonly<Record<string, TracerStyle>> = {
-  // Autocannon: quick amber slugs.
-  'module.weapon.autocannon-mk1': { colour: 0xe2ad58, core: 0xffe1a0, length: 6, width: 1, every: 3, beam: false },
-  // Pulse laser: a short-lived pale beam, pulsing.
-  'module.weapon.pulse-laser-mk1': { colour: 0x74c5b3, core: 0xc2f1da, length: 0, width: 1, every: 6, beam: true },
+  // Autocannon: heavy amber rounds, two a second (M6-COMBAT-01: bigger, slower shots read better than a stream).
+  'module.weapon.autocannon-mk1': { colour: 0xe2ad58, core: 0xffe1a0, length: 7, width: 1, speed: 480, beam: false },
+  // Pulse laser: a pale pulse the whole way, three every two seconds.
+  'module.weapon.pulse-laser-mk1': { colour: 0x74c5b3, core: 0xc2f1da, length: 0, width: 1, speed: 0, beam: true },
   // Ion cannon: slow violet bolts that crackle.
-  'module.weapon.ion-cannon-mk1': { colour: 0x8770c1, core: 0xf1d9ff, length: 9, width: 2, every: 8, beam: false },
+  'module.weapon.ion-cannon-mk1': { colour: 0x8770c1, core: 0xf1d9ff, length: 9, width: 2, speed: 330, beam: false },
   // Railgun: a white-violet streak the whole way on each slug, fading over a few frames.
-  'module.weapon.railgun-mk1': { colour: 0xbba5e5, core: 0xffffff, length: 0, width: 1, every: 60, beam: false, kind: 'rail' },
+  'module.weapon.railgun-mk1': { colour: 0xbba5e5, core: 0xffffff, length: 0, width: 1, speed: 0, beam: false, kind: 'rail' },
   // Missile rack: the missiles are drawn as themselves (src/domain missiles in flight).
-  'module.weapon.missile-rack-mk1': { colour: 0xef8269, core: 0xffd6a8, length: 0, width: 1, every: 45, beam: false, kind: 'missile' },
-  // Plasma lance: a thick orange beam with a white-hot core that flickers.
-  'module.weapon.plasma-lance-mk1': { colour: 0xf08a3c, core: 0xfff6d8, length: 0, width: 2, every: 2, beam: true, kind: 'lance' },
+  'module.weapon.missile-rack-mk1': { colour: 0xef8269, core: 0xffd6a8, length: 0, width: 1, speed: 0, beam: false, kind: 'missile' },
+  // Plasma lance: a thick orange beam with a white-hot core that flickers, burning while it fires (the late, fast gun).
+  'module.weapon.plasma-lance-mk1': { colour: 0xf08a3c, core: 0xfff6d8, length: 0, width: 2, speed: 0, beam: true, kind: 'lance' },
 };
 
 /** A gun's look: its own, or its standard edition's (editions share the gun's art and fire). */
 export function tracerStyle(module: string): TracerStyle {
-  return STYLES[module] ?? STYLES[module.replace(/\.(efficient|heavy|precision)$/, '')] ?? { colour: 0xffe1a0, core: 0xffffff, length: 6, width: 1, every: 3, beam: false };
+  return STYLES[module] ?? STYLES[module.replace(/\.(efficient|heavy|precision)$/, '')] ?? { colour: 0xffe1a0, core: 0xffffff, length: 6, width: 1, speed: 450, beam: false };
 }
 
 /** A snap-on kit placed on a hull: which kit, at which pixel offset from the pivot (ship facing north). */
 export interface KitPlacement {
   readonly kit: string;
+  /** The slot it serves (a gun's kit turns on a tracking mount: src/render/flight-scene.ts). */
+  readonly slot: string;
   readonly x: number;
   readonly y: number;
 }
@@ -90,7 +96,7 @@ export function kitPlacements(meta: Pick<RegistrySprite, 'anchors'>, fitted: rea
     const a = named ?? free();
     if (!a) continue;
     used.add(a.id);
-    out.push({ kit: f.kit, x: a.x, y: a.y });
+    out.push({ kit: f.kit, slot: f.slot, x: a.x, y: a.y });
   }
   return out;
 }

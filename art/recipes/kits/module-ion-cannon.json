@@ -1,0 +1,49 @@
+{
+  "id": "kit.module.ion-cannon",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Ion cannon Mk I: twin violet discharge prongs over a coil housing. Pivot at the coil.",
+  "forward": "north",
+  "size": [
+    7,
+    8
+  ],
+  "pivot": [
+    3,
+    5
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "V": {
+      "ramp": "quor-violet",
+      "tone": 3,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    ".......",
+    "..V.V..",
+    "..S.S..",
+    "..SVS..",
+    ".SSSSS.",
+    ".SVVVS.",
+    ".SSDSS.",
+    "......."
+  ],
+  "anchors": []
+}

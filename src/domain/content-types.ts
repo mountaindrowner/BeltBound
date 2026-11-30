@@ -149,7 +149,8 @@ export interface HullDef {
   readonly spriteByModule: Readonly<Record<string, string>>;
   /** speed: top speed in world units per second. */
   readonly base: { readonly cargo: number; readonly power: number; readonly hull: number; readonly shield: number; readonly speed: number };
-  readonly slots: readonly { readonly id: string; readonly type: SlotType }[];
+  /** Weapon slots carry their hardpoint's mount (content/combat.json `mounts`): where its gun can fire. */
+  readonly slots: readonly { readonly id: string; readonly type: SlotType; readonly mount?: HullMountKind | undefined }[];
 }
 
 export interface StationDef {
@@ -357,6 +358,8 @@ export interface EnemyDef {
   readonly speed: number;
   readonly collisionRadius: number;
   readonly weapon: WeaponDef;
+  /** Where its guns sit and how fast it turns to bring them to bear (M6-COMBAT-01). */
+  readonly mount: EnemyMountDef;
   readonly bounty: number;
   /** The hull a successful boarding adds to your hangar. */
   readonly captureHull: string | null;
@@ -553,6 +556,8 @@ export interface EditionRuleDef {
   readonly massPermille: number;
   /** The role-specific quality: weapon range and tracking, shield recharge, armour resistances. */
   readonly precisionPermille: number;
+  /** Ticks between a gun's shots, permille of the standard's (below 1000 fires faster: speed that is earned). */
+  readonly cadencePermille: number;
   readonly pricePermille: number;
 }
 
@@ -578,6 +583,39 @@ export interface CombatRulesDef {
   readonly tracking: { readonly smallRadius: number; readonly largeRadius: number };
   readonly sizes: Readonly<Record<HullClass, readonly ModuleSize[]>>;
   readonly editions: Readonly<Record<Exclude<EditionId, 'standard'>, EditionRuleDef>>;
+  /** Firing arcs by mount kind (M6-COMBAT-01): a gun fires only at a target inside one of its mount's arcs. */
+  readonly mounts: Readonly<Record<MountKind, MountRuleDef>>;
+}
+
+/**
+ * Where a gun sits and so where it can fire (M6-COMBAT-01, owner: "a gun on the right side can't shoot straight
+ * through our ship; on top it can shoot around"): a fixed forward mount (narrow), a side mount (that side only), a
+ * turret on top (wide, tracking). Enemies may also carry a broadside (both flanks, blind fore and aft) and creatures
+ * an omni mount (a pulse or a bite has no gun to point).
+ */
+export type MountKind = 'fixed' | 'port' | 'starboard' | 'turret' | 'broadside' | 'omni';
+/** The mounts a hull's weapon slot may have (a player ship's guns are single guns). */
+export type HullMountKind = 'fixed' | 'port' | 'starboard' | 'turret';
+export const HULL_MOUNTS: readonly HullMountKind[] = ['fixed', 'port', 'starboard', 'turret'];
+export const MOUNT_KINDS: readonly MountKind[] = ['fixed', 'port', 'starboard', 'turret', 'broadside', 'omni'];
+
+/** One arc: its centre in degrees from the nose (clockwise, so starboard is +90) and its whole width in degrees. */
+export interface ArcDef {
+  readonly centre: number;
+  readonly width: number;
+}
+
+export interface MountRuleDef {
+  readonly name: string;
+  readonly arcs: readonly ArcDef[];
+  /** The gun swivels to follow its target inside its arcs (drawn turning); a fixed gun only nudges its bolts. */
+  readonly tracks: boolean;
+}
+
+/** A hostile's guns: their mount, and how fast it can turn its hull to bring them to bear. */
+export interface EnemyMountDef {
+  readonly kind: MountKind;
+  readonly turnDegreesPerSecond: number;
 }
 
 /**

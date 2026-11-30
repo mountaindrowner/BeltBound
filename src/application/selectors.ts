@@ -10,7 +10,7 @@ import { hostileById, hostiles } from '../domain/hostiles.ts';
 import { allyDef, convoyOfAlly, defenceCentre, formConvoy, RUN_LOCK_FULL, runStartBlocker, scenarioFlag } from '../domain/scenarios.ts';
 import { bestHoldRun, brokerage, knownPrices, restrictedBlocker, tradeBuyQuote, tradeSellQuote } from '../domain/trade.ts';
 import { hailOf, passing } from '../domain/patrols.ts';
-import { enemyIntent, homeStation, isDisabled, wallUp, weaponsInRange } from '../domain/combat.ts';
+import { enemyIntent, homeStation, isDisabled, playerGunsOn, wallUp, weaponsInRange } from '../domain/combat.ts';
 import { bandAlert, expeditionLine, lureAction, yardView, type YardView } from './chapter5-views.ts';
 import { consoleTargetView, faunaLine, guardedReason, nacreMarks, noduleTargetView, organismAction, partLine, partsNote, partsNoteShort, partsTelegraph, sporesAlert, vaultLine } from './chapter6-views.ts';
 import { nodulesHere } from '../domain/parts.ts';
@@ -106,6 +106,8 @@ export function withControlSide(text: string, mirrored: boolean): string {
 
 export { bandAlert, bandShapes, creatureFrame, escortsHere, expeditionLine, lureAction, selectExpeditions, yardView, type BandShape, type ExpeditionView, type YardView } from './chapter5-views.ts';
 export { consoleTargetView, faunaLine, limbTurn, nacreMarks, noduleTargetView, partsNote, sporesAlert, vaultLine, type NacreMarks } from './chapter6-views.ts';
+export { OUT_OF_ARC } from './hud-views.ts';
+import { OUT_OF_ARC } from './hud-views.ts';
 export { actionBar, actionWord, alertIcon, chipHint, distanceText, heatIcon, holdOf, HOLD_COUNT_AT, HUD_ICONS, KIND_ICON, kindLabel, objectiveChip, objectiveIcon, SPEED_FAST_AT, speedGauge, STATUS_ICON, STATUS_WORDS, targetInfo, TOAST_MAX, toastIcon, toastShort, vitalsView, wayTo, type ActionBarView, type ActionSlot, type HudIcon, type InfoLine, type ObjectiveChip, type SpeedGauge, type TargetInfoView, type VitalsView } from './hud-views.ts';
 
 export function selectHud(content: Content, state: GameState): HudView {
@@ -335,11 +337,13 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const shieldText = def.shield > 0 ? ` · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}` : '';
     const doing = nacre !== null && def.wildlife !== null && !disabled ? '' : ` · ${intent}`;
     const detail = `${reading ? `${reading.label} · ` : ''}${role}${nacre !== null ? `${nacre} · ` : ''}${boss ? `${boss.phaseName} (${boss.phase}/${boss.phases}) · ` : ''}Hull ${Math.ceil(enemy.hull / 1000)}/${def.hull}${def.creature || def.construct ? shieldText : ` · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}`}${meter}${outage}${doing}`;
-    // Every fitted gun fires on its own range: say how many reach it.
+    // Every fitted gun fires on its own range and inside its mount's arc (M6-COMBAT-01): say how many reach it, and
+    // when the ones in reach cannot bear, why (turn the ship: with the stick at rest it turns itself).
     const reaching = weaponsInRange(stats, d).length;
+    const bearing = playerGunsOn(content, state, stats, enemy).length;
     const inRange = reaching > 0;
     const guns = stats.weapons.length;
-    const reach = guns > 1 && reaching > 0 && reaching < guns ? `${reaching} of ${guns} guns in range` : null;
+    const reach = reaching > 0 && bearing === 0 ? OUT_OF_ARC : guns > 1 && reaching > 0 && bearing < reaching ? `${bearing} of ${guns} guns bear · ${reaching - bearing} out of arc` : guns > 1 && reaching > 0 && reaching < guns ? `${reaching} of ${guns} guns in range` : null;
     const action: ContextAction = weapon === null
       ? { kind: 'attack', label: 'ATTACK', enabled: false, reason: 'No weapon fitted' }
       : state.combat.firing

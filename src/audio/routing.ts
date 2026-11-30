@@ -1,4 +1,5 @@
-import { enemyIntent, gunsLive, isDisabled } from '../domain/combat.ts';
+import { enemyIntent, gunsLive, isDisabled, playerGunsOn } from '../domain/combat.ts';
+import { SIM_HZ } from '../domain/clock.ts';
 import type { Content } from '../domain/content-types.ts';
 import { hazardAt } from '../domain/hazards.ts';
 import type { GameEvent, GameState } from '../domain/state.ts';
@@ -320,14 +321,15 @@ export function loopLevels(content: Content, state: GameState, thrust: number, p
 
 export interface WeaponFire {
   readonly cue: string;
-  /** Shots per second the sound plays at (the simulation fires every tick; this is the audible cadence). */
+  /** Shots per second the sound plays at: a gun that fires shots, its own cadence (M6-COMBAT-01); a beam, its hum's beat. */
   readonly perSecond: number;
 }
 
 const WEAPON_CUE: Readonly<Record<string, WeaponFire>> = {
-  'module.weapon.autocannon-mk1': { cue: 'combat.autocannon', perSecond: 8 },
-  'module.weapon.pulse-laser-mk1': { cue: 'combat.pulse-laser', perSecond: 4 },
-  'module.weapon.ion-cannon-mk1': { cue: 'combat.ion', perSecond: 3 },
+  // M6-COMBAT-01: the starter guns fire slower, bigger shots (content/modules.json cadences).
+  'module.weapon.autocannon-mk1': { cue: 'combat.autocannon', perSecond: 2 },
+  'module.weapon.pulse-laser-mk1': { cue: 'combat.pulse-laser', perSecond: 1.5 },
+  'module.weapon.ion-cannon-mk1': { cue: 'combat.ion', perSecond: 1.25 },
   'module.weapon.railgun-mk1': { cue: 'combat.railgun', perSecond: 0.5 },
   'module.weapon.missile-rack-mk1': { cue: 'combat.missile-launch', perSecond: 0.67 },
   'module.weapon.plasma-lance-mk1': { cue: 'combat.plasma', perSecond: 6 },
@@ -340,14 +342,17 @@ export function weaponCue(module: string): WeaponFire {
 }
 
 /**
- * Every gun actually firing at the selected hostile this frame (each fitted weapon whose own range reaches it),
- * by slot, with its cue and cadence. The director keeps one cadence clock per slot.
+ * Every gun actually firing at the selected hostile this frame (each fitted weapon in its own range and inside its
+ * mount's arc: the combat rule), by slot, with its cue and cadence: a gun that fires shots sounds at its own cadence
+ * (a Precision edition faster), a beam at its cue's beat. The director keeps one cadence clock per slot.
  */
 export function playerFires(content: Content, state: GameState): readonly (WeaponFire & { readonly slot: string })[] {
   const enemy = hostileById(state, state.target);
   if (!state.combat.firing || !enemy || state.dockedAt !== null || !gunsLive(state)) return [];
-  const d = Math.hypot(enemy.x - state.ship.x, enemy.y - state.ship.y);
-  return shipStats(content, state).weapons.filter((w) => d <= w.def.range).map((w) => ({ ...weaponCue(w.module), slot: w.slot }));
+  return playerGunsOn(content, state, shipStats(content, state), enemy).map((w) => {
+    const cue = weaponCue(w.module);
+    return { cue: cue.cue, perSecond: w.def.cadenceTicks > 1 ? Math.round((SIM_HZ * 100) / w.def.cadenceTicks) / 100 : cue.perSecond, slot: w.slot };
+  });
 }
 
 /** The player's first gun firing (the one cue tests and simple callers need), or null. */

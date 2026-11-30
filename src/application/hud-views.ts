@@ -302,8 +302,14 @@ export function actionWord(kind: LiveAction['kind']): { readonly word: string; r
   return WORDS[kind];
 }
 
+/** The target line when guns are in reach but none is inside its mount's arc (M6-COMBAT-01). */
+export const OUT_OF_ARC = 'Out of arc: turn to bring guns to bear';
+
+/** Firing with every gun out of its arc, the big button says so instead of FIRING (M6-COMBAT-01). */
+const wordsFor = (action: LiveAction): { readonly word: string; readonly icon: HudIcon } => (action.kind === 'cease' && action.reason === OUT_OF_ARC ? { word: 'NO ARC', icon: 'warn' } : WORDS[action.kind]);
+
 const slotOf = (slot: ActionSlot['slot'], action: ContextAction | undefined): ActionSlot | null =>
-  action === undefined || action.kind === 'none' ? null : { slot, action, ...WORDS[action.kind], fresh: action.kind === 'deep-scan' && action.label.includes('NEW') };
+  action === undefined || action.kind === 'none' ? null : { slot, action, ...wordsFor(action), fresh: action.kind === 'deep-scan' && action.label.includes('NEW') };
 
 /**
  * The context button and the icon buttons beside it. The target's main action is the big button, except that a calm

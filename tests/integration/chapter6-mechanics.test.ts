@@ -237,7 +237,8 @@ describe('Nacre fauna: wildlife at nests', () => {
     const def = content.enemies.get(CRAWLER)!;
     const base = run(content, pilot(content, -1800, -980, { 'weapon-1': PL }), 2).state;
     const facingNorth = (x: GameState): GameState => ({ ...x, encounter: { ...x.encounter, wing: x.encounter.wing.map((e) => (e.group === 'nest:nest.test.floor' ? { ...e, x: -1800, y: -1100, heading: 0, mode: 'attack' as const, provokedTick: x.tick } : e)) } });
-    const volley = (x: number, y: number, fit: Record<string, string>, ticks = SECOND / 2): { body: number; cracked: boolean } => {
+    // A second of fire: at least one pulse-laser shot (cadence 20 ticks since M6-COMBAT-01).
+    const volley = (x: number, y: number, fit: Record<string, string>, ticks = SECOND): { body: number; cracked: boolean } => {
       let s = run(content, pilot(content, x, y, fit), 1).state;
       s = facingNorth(s);
       const crawler = inNest(s, 'nest.test.floor')[0]!;

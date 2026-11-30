@@ -74,6 +74,7 @@
     "...................."
   ],
   "anchors": [
+    { "id": "weapon-1", "type": "utility", "x": 5, "y": -18, "layer": 32 },
     { "id": "engine-left", "type": "engine", "x": -16, "y": 15, "layer": 10 },
     { "id": "engine-right", "type": "engine", "x": 16, "y": 15, "layer": 10 },
     { "id": "tool-left", "type": "mining", "x": -5, "y": -19, "layer": 30 },

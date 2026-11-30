@@ -7,10 +7,10 @@ import { missionMarkers } from '../../src/application/navigation.ts';
 import { cueForEvent, playerFire, playerFires } from '../../src/audio/routing.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent, type RawContent } from '../../src/content/load.ts';
-import { applyHit } from '../../src/domain/combat.ts';
+import { GUN_STAGGER } from '../../src/domain/combat.ts';
 import { applyCommand } from '../../src/domain/commands.ts';
 import type { Content } from '../../src/domain/content-types.ts';
-import { tickDamage } from '../../src/domain/damage.ts';
+import { applyDamage, firesOn, shotDamage } from '../../src/domain/damage.ts';
 import { enemyDefences } from '../../src/domain/systems.ts';
 import { planJob } from '../../src/domain/fleet.ts';
 import { ENEMY_EXTRAS, MAX_WING } from '../../src/domain/hostiles.ts';
@@ -105,10 +105,11 @@ function pilot(c: Content, guns: readonly string[], at = { x: -1500, y: 1350 }):
   return { ...s, combat: { hull: stats.hullMax * 1000, shield: stats.shieldMax * 1000, lastHitTick: 0, firing: false } };
 }
 
-/** A raider in the lead slot, `dx` east of the ship, selected. */
+/** A raider in the lead slot, `dx` east of the ship, selected; the ship's nose on it and it facing the ship (M6-COMBAT-01 arcs). */
 function withRaider(s: GameState, def: string, dx: number, patch: Partial<EnemyState> = {}): GameState {
   const d = shipped.enemies.get(def)!;
-  const enemy: EnemyState = { id: 'enemy.instance.50', def, x: s.ship.x + dx, y: s.ship.y, heading: 0, hull: d.hull * 1000, shield: d.shield * 1000, lastHitTick: 0, mode: 'attack', cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null, ...ENEMY_EXTRAS, ...patch };
+  s = { ...s, ship: { ...s.ship, heading: Math.PI / 2 } };
+  const enemy: EnemyState = { id: 'enemy.instance.50', def, x: s.ship.x + dx, y: s.ship.y, heading: -Math.PI / 2, hull: d.hull * 1000, shield: d.shield * 1000, lastHitTick: 0, mode: 'attack', cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null, ...ENEMY_EXTRAS, ...patch };
   return { ...s, target: enemy.id, encounter: { ...s.encounter, enemy, nextEnemy: 51 } };
 }
 
@@ -147,33 +148,55 @@ describe('every fitted weapon fires (masterplan §8 "many weapon mounts")', () =
     expect(stats.weaponDps).toBe(16 + 18 + 9);
     expect([stats.weaponMinRange, stats.weaponRange]).toEqual([160, 190]);
     const before = s.encounter.enemy!;
-    const after = stepWorld(content, s, HOLD).state.encounter.enemy!;
-    // Exactly the three hits, applied one after another (shield already down), through its armour (M4-13: Red Wake plate).
+    // M6-COMBAT-01: each gun fires shots on its own cadence, staggered so a battery ripples: tick by tick, exactly the
+    // guns whose cadence comes up land one shot each, in slot order (shield already down), through its armour.
     const plate = enemyDefences(content, content.enemies.get(SKIRMISHER)!);
-    let expected = { shield: 0, hull: before.hull };
-    for (const w of stats.weapons) expected = applyHit(w.def, expected, 1000, plate);
-    expect(after.hull).toBe(expected.hull);
-    // And each gun also works the disable meter by its own rating.
-    expect(after.disable).toBe(stats.weapons.reduce((n, w) => n + Math.floor((tickDamage(w.def) * w.def.disablePermille) / 1000), 0));
-    // At 170 the autocannon (160) cannot reach: only the laser and the ion cannon fire.
-    s = withRaider(s, SKIRMISHER, 170, { shield: 0 });
-    const far = stepWorld(content, s, HOLD).state.encounter.enemy!;
-    const laserAndIon = applyHit(stats.weapons[2]!.def, applyHit(stats.weapons[1]!.def, { shield: 0, hull: before.hull }, 1000, plate), 1000, plate);
-    expect(far.hull).toBeLessThan(before.hull);
-    expect(Math.abs(far.hull - laserAndIon.hull)).toBeLessThanOrEqual(tickDamage(stats.weapons[1]!.def)); // the raider moves a little within the tick
+    const fired = new Set<string>();
+    let cur = s;
+    let disable = 0;
+    for (let i = 0; i < 24; i++) {
+      const t = cur.tick + 1;
+      const now = stats.weapons.filter((w, k) => firesOn(w.def, t, k * GUN_STAGGER));
+      let expected = { shield: 0, hull: cur.encounter.enemy!.hull };
+      for (const w of now) expected = applyDamage(shotDamage(w.def), w.def, expected, plate);
+      cur = stepWorld(content, cur, HOLD).state;
+      expect(cur.encounter.enemy!.hull, `tick ${t}`).toBe(expected.hull);
+      for (const w of now) {
+        fired.add(w.module);
+        // And each shot also works the disable meter by its gun's rating.
+        disable += Math.floor((shotDamage(w.def) * w.def.disablePermille) / 1000);
+      }
+      expect(cur.encounter.enemy!.disable).toBe(disable);
+    }
+    // Within one ion cadence every gun has fired, none on the same tick as another.
+    expect([...fired]).toEqual(expect.arrayContaining([AC, PL, ION]));
+    expect(before.hull - cur.encounter.enemy!.hull).toBeGreaterThan(0);
+    // At 170 the autocannon (160) cannot reach: only the laser and the ion cannon fire (no kinetic hit lands).
+    // (Held where it is: engines and guns dark, so it cannot close into the autocannon's reach.)
+    s = withRaider(s, SKIRMISHER, 170, { shield: 0, disabledUntilTick: s.tick + 1000 });
+    const far = run(content, s, 24);
+    expect(far.state.encounter.enemy!.hull).toBeLessThan(before.hull);
+    const hits = far.events.filter((e) => e.type === 'HostileHit').map((e) => e.type === 'HostileHit' && e.damageType);
+    expect(hits).toEqual(expect.arrayContaining(['energy', 'ion']));
+    expect(hits).not.toContain('kinetic');
     // The target card says how many guns reach; the audio plays every gun that fires, each on its own cadence.
     const card = selectTarget(content, { ...s, combat: { ...s.combat, firing: true } })!;
     expect(card.action).toMatchObject({ kind: 'cease', reason: '2 of 3 guns in range' });
     expect(playerFires(content, s).map((f) => f.cue)).toEqual(['combat.pulse-laser', 'combat.ion']);
-    expect(playerFire(content, s)).toEqual({ cue: 'combat.pulse-laser', perSecond: 4 });
+    // Each sounds at its own cadence (M6-COMBAT-01: the pulse laser three pulses every two seconds).
+    expect(playerFire(content, s)).toEqual({ cue: 'combat.pulse-laser', perSecond: 1.5 });
   });
 
   it('a gun breaks a shield before its partners hit hull; the disable meter fills from every gun and stops the volley once full', () => {
-    const s = must(content, withRaider(pilot(content, [ION, ION]), SKIRMISHER, 120, { shield: 0, disable: 139_900 }), { type: 'SetFiring', firing: true });
+    // The first ion cannon's shot comes up on the next tick (cadence 24, slot 1 unstaggered; M6-COMBAT-01).
+    const ion = shipped.modules.get(ION)!.effects.weapon!;
+    // (Hit a moment ago, so its shield is not recharging.)
+    const ready = withRaider(pilot(content, [ION, ION]), SKIRMISHER, 120, { shield: 0, disable: 139_900, lastHitTick: ion.cadenceTicks * 10 - 1 });
+    const s = must(content, { ...ready, tick: ion.cadenceTicks * 10 - 1 }, { type: 'SetFiring', firing: true });
     const out = stepWorld(content, s, HOLD);
     expect(out.events).toContainEqual({ type: 'EnemyDisabled', enemy: 'enemy.instance.50', untilTick: s.tick + 1 + 20 * SECOND });
-    // The second gun held: one ion hit only, then the guns stood down so a prize is not shot to pieces.
-    expect(out.state.encounter.enemy!.hull).toBe(applyHit(shipped.modules.get(ION)!.effects.weapon!, { shield: 0, hull: 140_000 }, 1000, enemyDefences(shipped, shipped.enemies.get(SKIRMISHER)!)).hull);
+    // One ion shot only, then the guns stood down so a prize is not shot to pieces.
+    expect(out.state.encounter.enemy!.hull).toBe(applyDamage(shotDamage(ion), ion, { shield: 0, hull: 140_000 }, enemyDefences(shipped, shipped.enemies.get(SKIRMISHER)!)).hull);
     expect(out.state.combat.firing).toBe(false);
   });
 
@@ -273,14 +296,15 @@ describe('the Crownbreaker (masterplan §9 boss roster: chapter 4 raider flagshi
     let s = engaged(flagshipPilot([ION, ION]));
     const boss = s.encounter.enemy!;
     // Into the shield-wall phase (a checkpoint), escorts gone, the boss beside the ship.
-    s = { ...s, target: boss.id, encounter: { ...s.encounter, wing: [], enemy: { ...boss, phase: 1, hull: 3_000_000, shield: 300_000, x: s.ship.x + 120, y: s.ship.y, mode: 'attack', cycle: 100 } } };
+    s = { ...s, ship: { ...s.ship, heading: Math.PI / 2 }, target: boss.id, encounter: { ...s.encounter, wing: [], enemy: { ...boss, phase: 1, hull: 3_000_000, shield: 300_000, x: s.ship.x + 120, y: s.ship.y, mode: 'attack', cycle: 100 } } };
     s = must(shipped, s, { type: 'SetFiring', firing: true });
-    const one = stepWorld(shipped, s, HOLD).state.encounter.enemy!;
+    // One ion cadence: each of the two cannons lands exactly one shot (staggered; M6-COMBAT-01).
     const ion = shipped.modules.get(ION)!.effects.weapon!;
+    const one = run(shipped, s, ion.cadenceTicks).state.encounter.enemy!;
     expect(one.shield).toBe(300_000);
-    expect(one.generator).toBe(2 * Math.floor((tickDamage(ion) * ion.disablePermille) / 1000));
+    expect(one.generator).toBe(2 * Math.floor((shotDamage(ion) * ion.disablePermille) / 1000));
     // A quarter of the hull damage still gets through.
-    expect(one.hull).toBe(3_000_000 - 2 * Math.floor((Math.floor((tickDamage(ion) * ion.hullPermille) / 1000) * 250) / 1000));
+    expect(one.hull).toBe(3_000_000 - 2 * Math.floor((Math.floor((shotDamage(ion) * ion.hullPermille) / 1000) * 250) / 1000));
     expect(selectTarget(shipped, { ...s, encounter: { ...s.encounter, enemy: one } })!.boss!.note).toMatch(/^SHIELD WALL: hits feed its generator \(ion best\) · \d+%$/);
     // Run it down: the generator falls, the shield drops to nothing and the hull takes full fire for 15 s.
     const broke = run(shipped, s, 30 * SECOND);
