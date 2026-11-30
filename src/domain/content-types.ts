@@ -1379,6 +1379,59 @@ export interface NewGameDef {
   readonly fit: Readonly<Record<string, string>>;
 }
 
+/**
+ * A cockpit monitor theme (M6-UI-CRT-01, content/monitors.json): how the menu sheet looks on a ship's (or a station's)
+ * own screen, from a patched-up tube to premium holo-glass. Presentation only: nothing in the simulation reads it.
+ * Colours are `#RRGGBB` from the art palette; the loader checks text contrast against the screen.
+ */
+export interface MonitorThemeDef {
+  readonly id: string;
+  readonly name: string;
+  /** 1 = oldest and cheapest … 5 = newest and most expensive. Unique. */
+  readonly rank: number;
+  readonly description: string;
+  /** The housing around the screen: its look (a CSS skin), thickness in CSS px, and its colours. */
+  readonly bezel: { readonly style: 'patched' | 'moulded' | 'industrial' | 'corporate' | 'holo'; readonly width: number; readonly colour: string; readonly light: string; readonly shade: string; readonly trim: string };
+  /** The glass: corner radius (px), edge vignette (0..1), scanlines (or none), flicker (0..0.1) and text glow (0..1). */
+  readonly screen: { readonly curve: number; readonly vignette: number; readonly scanlines: { readonly pitch: number; readonly strength: number } | null; readonly flicker: number; readonly glow: number };
+  /** Colours of the sheet on this screen: background, panels, lines, disabled, secondary and main text, accents, gold, warnings. */
+  readonly palette: { readonly screen: string; readonly panel: string; readonly line: string; readonly faint: string; readonly dim: string; readonly text: string; readonly accent: string; readonly bright: string; readonly gold: string; readonly warn: string };
+  /** Opening: the effect, its length (the sheet is usable from the first frame), the typed boot line and the UI cue. */
+  readonly boot: { readonly style: 'power-line' | 'typing' | 'glow-in' | 'scan'; readonly ms: number; readonly line: string | null; readonly cue: string };
+  readonly close: { readonly style: 'power-off' | 'fade'; readonly ms: number };
+}
+
+/** A rule choosing a monitor theme; every criterion given must match (an empty list or null matches anything). */
+export interface MonitorHullRuleDef {
+  readonly note: string;
+  readonly theme: string;
+  readonly hulls: readonly string[];
+  readonly manufacturers: readonly string[];
+  readonly classes: readonly HullClass[];
+  readonly roles: readonly HullRole[];
+  readonly minPrice: number | null;
+  readonly maxPrice: number | null;
+}
+
+export interface MonitorStationRuleDef {
+  readonly note: string;
+  readonly theme: string;
+  readonly stations: readonly string[];
+  readonly factions: readonly string[];
+  readonly systems: readonly string[];
+}
+
+/** The monitor themes and which screen each hull and station has (rules resolved once by the loader; first match wins). */
+export interface MonitorsDef {
+  readonly themes: ReadonlyMap<string, MonitorThemeDef>;
+  readonly hullRules: readonly MonitorHullRuleDef[];
+  readonly stationRules: readonly MonitorStationRuleDef[];
+  /** hull id -> theme id, for every hull. */
+  readonly byHull: ReadonlyMap<string, string>;
+  /** station id -> theme id, for every station: docked, the sheet is the station's own terminal. */
+  readonly byStation: ReadonlyMap<string, string>;
+}
+
 export interface Content {
   readonly resources: ReadonlyMap<string, ResourceDef>;
   readonly modules: ReadonlyMap<string, ModuleDef>;
@@ -1421,4 +1474,6 @@ export interface Content {
   readonly fauna: FaunaDef;
   /** Ancient vaults navigated by ship (content/vaults.json). Dormant ones are left out. */
   readonly vaults: ReadonlyMap<string, VaultDef>;
+  /** Cockpit and terminal monitor themes for the menu sheets (content/monitors.json; presentation only). */
+  readonly monitors: MonitorsDef;
 }

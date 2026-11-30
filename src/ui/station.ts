@@ -6,6 +6,7 @@ import { HULL_ROLES, type HullRole } from '../domain/content-types.ts';
 import { contactReadings } from '../domain/species.ts';
 import { h } from './dom.ts';
 import { fleetBlock, shipFigure, spritePicture } from './hub.ts';
+import { hullMonitorName } from './monitor.ts';
 import type { PanelHost } from './panels.ts';
 import { portraitFull, portraitSmall } from './portraits.ts';
 import { btn, confirmBtn, detailPane, facts, ico, listDetail, listHead, listRow, note, segmented, type Fact, type IconName } from './sheet.ts';
@@ -258,6 +259,11 @@ function hangarPage(host: PanelHost): HTMLElement {
   let detail: HTMLElement = note('No ships.');
   const own = view.owned.find((o) => `own:${o.id}` === focus);
   const hull = view.forSale.find((f) => `hull:${f.hull}` === focus);
+  // The cockpit monitor each hull comes with (M6-UI-CRT-01): its menus wear that screen.
+  const monitorFact = (hullId: string): Fact[] => {
+    const name = hullMonitorName(game.content, hullId);
+    return name === null ? [] : [{ icon: 'settings', text: `Cockpit monitor: ${name}` }];
+  };
   if (own) {
     const sale = own.brokerOffer;
     detail = detailPane({
@@ -265,7 +271,7 @@ function hangarPage(host: PanelHost): HTMLElement {
       title: own.name === own.hullName ? own.name : `${own.name} (${own.hullName})`,
       kind: `${maker(own.manufacturer)} · ${own.condition}`,
       text: own.summary,
-      body: [own.blocked ? note(own.blocked, 'warn') : null, own.fleet ? fleetBlock(host, own.id, own.name, own.fleet, null) : note('Each ship keeps its own fit and damage; modules come from one shared locker.')],
+      body: [own.blocked ? note(own.blocked, 'warn') : null, own.fleet ? fleetBlock(host, own.id, own.name, own.fleet, null) : note('Each ship keeps its own fit and damage; modules come from one shared locker.'), facts(monitorFact(own.hull))],
       actions: [
         own.active ? btn('Flying', 'ship', () => undefined, { disabled: true, 'aria-pressed': 'true' }) : btn('Fly this ship', 'ship', () => host.run(game.dispatch({ type: 'SwitchShip', ship: own.id })), { 'data-fly': own.id, disabled: own.blocked !== null }, true),
         sale === null ? null : confirmBtn(`Sell · +${fmt(sale)}`, `Confirm sale · +${fmt(sale)}`, { 'data-sell-ship': own.id }, () => host.run(game.dispatch({ type: 'SellShip', ship: own.id })), 'credits'),
@@ -278,7 +284,7 @@ function hangarPage(host: PanelHost): HTMLElement {
       title: hull.name,
       kind: `${maker(hull.manufacturer)} · ${hull.className} ${hull.role}`,
       text: hull.description,
-      body: [facts([{ icon: 'hull', text: hull.summary }, { icon: 'credits', text: hull.blocked ?? `${fmt(hull.price)} Cr · comes empty: fit it from your locker or the Workshop`, tone: hull.blocked ? 'warn' : 'good' }])],
+      body: [facts([{ icon: 'hull', text: hull.summary }, { icon: 'credits', text: hull.blocked ?? `${fmt(hull.price)} Cr · comes empty: fit it from your locker or the Workshop`, tone: hull.blocked ? 'warn' : 'good' }, ...monitorFact(hull.hull)])],
       actions: [btn(locked ? 'Locked' : `Buy · −${fmt(hull.price)}`, 'credits', () => host.run(game.dispatch({ type: 'BuyHull', hull: hull.hull })), { 'data-buy-hull': hull.hull, disabled: hull.blocked !== null }, true)],
     });
   }

@@ -7,6 +7,7 @@ import type { RegistrySprite } from '../render/asset-registry.ts';
 import { colonyBody, COLONY_TABS, type ColonyTab } from './colony-sheet.ts';
 import { el, h } from './dom.ts';
 import { hubBody, HUB_TABS, hubTabs, type HubTab } from './hub.ts';
+import { monitorFor, MonitorScreen } from './monitor.ts';
 import { portraitFull, type PortraitBook } from './portraits.ts';
 import { frame, ico, twoPane, type TabItem } from './sheet.ts';
 import { stationBody, type StationTab } from './station.ts';
@@ -42,6 +43,11 @@ export interface MenuActions {
   readonly toggleReducedMotion: () => void;
   readonly isMirrored: () => boolean;
   readonly toggleMirror: () => void;
+  /** Screen effects (M6-UI-CRT-01): the monitor's scanlines, curvature, flicker and glow; off keeps a flat screen. */
+  readonly screenEffects: () => boolean;
+  readonly toggleScreenEffects: () => void;
+  /** A monitor theme's opening clatter (a UI cue id from content/monitors.json). Presentation only. */
+  readonly monitorCue: (cue: string) => void;
   /** Hints (a device setting): PIP's coaching and lessons; off keeps the plain objective strip. */
   readonly hints: () => boolean;
   readonly toggleHints: () => void;
@@ -145,6 +151,8 @@ export class Panels implements PanelHost {
   private line: { readonly key: string; frame: number; timer: number | null } | null = null;
   /** Until when (performance.now) the panel shakes from a smack; kept on the panel root, which survives redraws. */
   private joltUntil = 0;
+  /** The ship's (or, docked, the station's) monitor around the sheet (M6-UI-CRT-01). */
+  private readonly screen: MonitorScreen;
 
   constructor(game: Game, menu: MenuActions, notify: (text: string) => void, nav: NavActions, portraits: PortraitBook, sprite: (id: string) => RegistrySprite | null = () => null) {
     this.nav = nav;
@@ -153,6 +161,7 @@ export class Panels implements PanelHost {
     this.menu = menu;
     this.notifyFn = notify;
     this.spriteMeta = sprite;
+    this.screen = new MonitorScreen(this.root);
     this.root.addEventListener('pointerdown', () => {
       this.pressing = true;
     });
@@ -355,18 +364,25 @@ export class Panels implements PanelHost {
 
   private render(): void {
     const scrolls = [...this.root.querySelectorAll('.ld-list, .ld-detail, .scroll')].map((n) => n.scrollTop);
-    this.root.replaceChildren();
+    this.screen.beforeRender(this.open.kind !== 'none');
+    // Everything but the monitor's glass layer, which stays put so its animations run on through redraws.
+    for (const n of [...this.root.childNodes]) if (n !== this.screen.fx) n.remove();
+    const put = (node: HTMLElement): void => {
+      this.root.insertBefore(node, this.screen.fx);
+    };
     this.root.className = `panel ${this.open.kind}${this.open.kind === 'none' ? '' : ' framed'}${this.open.kind === 'dialogue' && performance.now() < this.joltUntil ? ' jolt' : ''}`;
     this.root.hidden = this.open.kind === 'none';
     document.body.dataset['panel'] = this.kind;
     const o = this.open;
-    if (o.kind === 'station') this.root.append(this.station(o.tab));
-    else if (o.kind === 'dialogue') this.root.append(this.dialogue());
-    else if (o.kind === 'menu') this.root.append(this.hub(o));
+    if (o.kind === 'station') put(this.station(o.tab));
+    else if (o.kind === 'dialogue') put(this.dialogue());
+    else if (o.kind === 'menu') put(this.hub(o));
     else if (o.kind === 'colony') {
       const view = selectColony(this.game.content, this.game.state);
-      if (view) this.root.append(this.colony(o.tab));
+      if (view) put(this.colony(o.tab));
     }
+    // The screen in use boots when it appears; a conversation's own sounds stand in for the clatter.
+    this.screen.afterRender(o.kind === 'none' ? null : monitorFor(this.game.content, this.game.state), o.kind === 'dialogue' ? null : this.menu.monitorCue);
     // Keep the lists where they were when the same page redraws (a command, a live refresh).
     [...this.root.querySelectorAll('.ld-list, .ld-detail, .scroll')].forEach((n, i) => {
       if (scrolls[i] !== undefined) n.scrollTop = scrolls[i]!;

@@ -1,0 +1,535 @@
+/* ---------------------------------------------------------------------------------------------------------------
+ * Monitor (M6-UI-CRT-01, content/monitors.json, src/ui/monitor.ts): the sheet is shown on the ship's own screen
+ * (docked: the station's terminal). A skin over the same frame, not a new layout: the frame's border is the bezel,
+ * its padding box the screen, and its colours come from the theme. The glass (scanlines, vignette, glare, flicker)
+ * and the boot sit in .mon-fx above the sheet with pointer-events: none, so the sheet is usable from the first frame.
+ * CSS only: no filters, nothing per frame in JS; the only endless animations are compositor ones (opacity and
+ * transform). Screen effects off keeps the bezel and the colours and drops the glass, curvature and glow; Reduce
+ * motion turns every opening and closing into a short fade, with no flicker.
+ * ------------------------------------------------------------------------------------------------------------- */
+
+#panel[data-monitor],
+.mon-ghost {
+  --mon-bz: var(--mon-bz-theme);
+  --mon-curve: var(--mon-curve-theme);
+  --mon-glow: var(--mon-glow-theme);
+  --mon-pr: 0px;
+  --bz-t: max(var(--mon-bz), env(safe-area-inset-top));
+  --bz-r: max(var(--mon-bz), env(safe-area-inset-right));
+  --bz-b: max(var(--mon-bz-b, var(--mon-bz)), env(safe-area-inset-bottom));
+  --bz-l: max(var(--mon-bz), env(safe-area-inset-left));
+  /* A rivet or bolt centred in the bezel band. */
+  --rv: max(1px, calc((var(--mon-bz) - 3px) / 2));
+}
+
+/* A moulded case has a deeper chin under the screen. */
+#panel[data-bezel='moulded'],
+.mon-ghost[data-bezel='moulded'] {
+  --mon-bz-b: calc(var(--mon-bz) * 1.7);
+}
+
+/* A corporate console sits on a slim chin with its maker's plate. */
+#panel[data-bezel='corporate'],
+.mon-ghost[data-bezel='corporate'] {
+  --mon-bz-b: calc(var(--mon-bz) * 1.4);
+}
+
+/* Large screens: a heavier housing, so the monitor reads as one. */
+@media (min-width: 1200px) and (min-height: 700px) {
+  #panel[data-monitor],
+  .mon-ghost {
+    --mon-bz: calc(var(--mon-bz-theme) * 1.5);
+  }
+}
+
+/* Phones in landscape: half the bezel, so the sheet keeps its room. */
+@media (max-height: 500px) {
+  #panel[data-monitor],
+  .mon-ghost {
+    --mon-bz: max(3px, calc(var(--mon-bz-theme) / 2));
+  }
+}
+
+body.coach-side #panel[data-monitor] {
+  --mon-pr: calc(var(--coach-side-w) + max(14px, env(safe-area-inset-right)) + 10px);
+}
+
+#panel.framed[data-monitor] {
+  padding: 0 var(--mon-pr) 0 0;
+  background: var(--mon-bezel-shade);
+  isolation: isolate;
+}
+
+#panel[data-monitor] > .frame {
+  --navy-0: var(--mon-screen);
+  --navy-1: var(--mon-panel);
+  --navy-2: var(--mon-line);
+  --navy-3: var(--mon-faint);
+  --steel-3: var(--mon-dim);
+  --steel-4: var(--mon-text);
+  --teal-3: var(--mon-accent);
+  --teal-4: var(--mon-bright);
+  --ochre-4: var(--mon-gold);
+  --red-3: var(--mon-warn);
+  --line: var(--mon-line);
+  --panel-bg: var(--mon-panel);
+  --gold: var(--mon-gold);
+  --mon-base: linear-gradient(var(--mon-screen) 0 0) padding-box, var(--mon-bezel) border-box;
+  padding: 0;
+  border-style: solid;
+  border-color: transparent;
+  border-width: var(--bz-t) var(--bz-r) var(--bz-b) var(--bz-l);
+  border-radius: calc(var(--mon-curve) + var(--mon-bz));
+  overflow: hidden;
+  color: var(--mon-text);
+  background: var(--mon-base);
+  text-shadow: 0 0 var(--mon-glow) var(--mon-glow-c);
+}
+
+/* Tints and picture backdrops in the theme's colours (the plain frame uses fixed navy and teal ones). */
+#panel[data-monitor] .frame button.primary,
+#panel[data-monitor] .seg button[aria-pressed='true'],
+#panel[data-monitor] .msg-filter[aria-pressed='true'] {
+  background: var(--mon-tint);
+}
+
+#panel[data-monitor] .toggle[aria-checked='true'] i {
+  background: var(--mon-tint-strong);
+}
+
+#panel[data-monitor] .ship-fig,
+#panel[data-monitor] .dt-pic,
+#panel[data-monitor] .dlg-pic {
+  background: radial-gradient(circle at 50% 45%, var(--mon-panel), var(--mon-screen) 70%);
+}
+
+/* The bezel already keeps the sheet out of the safe areas. */
+#stage #panel[data-monitor] .fr-rail,
+#stage #panel[data-monitor] .fr-bottom {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+#panel[data-monitor] .fr-head {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+/* Phones: the glow stays on the headings and the selected item only (text-shadow on every line costs raster time). */
+@media (pointer: coarse) {
+  #panel[data-monitor] > .frame {
+    text-shadow: none;
+  }
+
+  #panel[data-monitor] .fr-title h2,
+  #panel[data-monitor] .dt-head h3,
+  #panel[data-monitor] .li.on,
+  #panel[data-monitor] [aria-selected='true'] {
+    text-shadow: 0 0 var(--mon-glow) var(--mon-glow-c);
+  }
+}
+
+/* ---- Bezels: hard-edged pixel parts drawn in the frame's border (rivets, bolts, vents, lights, brackets) ---- */
+#panel[data-bezel='patched'] > .frame {
+  background:
+    linear-gradient(var(--mon-bezel-light) 0 0) left var(--rv) top var(--rv) / 3px 3px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) right var(--rv) top var(--rv) / 3px 3px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) left var(--rv) bottom var(--rv) / 3px 3px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) right var(--rv) bottom var(--rv) / 3px 3px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) left 58% top var(--rv) / 3px 3px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) right var(--rv) top 52% / 3px 3px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) left var(--rv) top 40% / 3px 3px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) left var(--rv) top 56% / 3px 3px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-shade) 0 0) left calc(var(--rv) + 1px) top calc(var(--rv) + 1px) / 3px 3px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-shade) 0 0) right calc(var(--rv) - 1px) top calc(var(--rv) + 1px) / 3px 3px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-shade) 0 0) left calc(var(--rv) + 1px) bottom calc(var(--rv) - 1px) / 3px 3px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-shade) 0 0) right calc(var(--rv) - 1px) bottom calc(var(--rv) - 1px) / 3px 3px no-repeat border-box,
+    /* A mismatched plate riveted over the bottom left, a scuffed highlight along the top, a shadow along the bottom. */
+    linear-gradient(var(--mon-bezel-light) 0 0) left 9% bottom var(--rv) / 3px 3px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) left 24% bottom var(--rv) / 3px 3px no-repeat border-box,
+    linear-gradient(#6b2f27 0 0) left 8% bottom 0 / 17% var(--bz-b) no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) left 0 top 0 / 100% 1px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-shade) 0 0) left 0 bottom 0 / 100% 2px no-repeat border-box,
+    var(--mon-base);
+}
+
+#panel[data-bezel='moulded'] > .frame {
+  background:
+    /* Power light and vent slits on the chin. */
+    linear-gradient(#a8c56a 0 0) right 18px bottom calc(var(--bz-b) / 2 - 2px) / 7px 3px no-repeat border-box,
+    repeating-linear-gradient(90deg, var(--mon-bezel-shade) 0 2px, transparent 2px 5px) left 16px bottom calc(var(--bz-b) / 2 - 3px) / 62px 6px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) left 0 top 0 / 100% 2px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-shade) 0 0) left 0 bottom 0 / 100% 2px no-repeat border-box,
+    var(--mon-base);
+}
+
+#panel[data-bezel='industrial'] > .frame {
+  background:
+    linear-gradient(var(--mon-bezel-shade) 0 0) left calc(var(--rv) + 1px) top calc(var(--rv) + 1px) / 2px 2px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-shade) 0 0) right calc(var(--rv) + 1px) top calc(var(--rv) + 1px) / 2px 2px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-shade) 0 0) left calc(var(--rv) + 1px) bottom calc(var(--rv) + 1px) / 2px 2px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-shade) 0 0) right calc(var(--rv) + 1px) bottom calc(var(--rv) + 1px) / 2px 2px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) left var(--rv) top var(--rv) / 4px 4px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) right var(--rv) top var(--rv) / 4px 4px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) left var(--rv) bottom var(--rv) / 4px 4px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) right var(--rv) bottom var(--rv) / 4px 4px no-repeat border-box,
+    /* The hazard-striped tab under the screen. */
+    repeating-linear-gradient(90deg, var(--mon-trim) 0 4px, var(--mon-bezel-shade) 4px 8px) center bottom 2px / 64px max(2px, calc(var(--bz-b) - 4px)) no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) left 0 top 0 / 100% 1px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-shade) 0 0) left 0 bottom 0 / 100% 2px no-repeat border-box,
+    var(--mon-base);
+}
+
+#panel[data-bezel='corporate'] > .frame {
+  background:
+    /* A status light and the maker's plate on the chin, and a glossy edge along the top. */
+    linear-gradient(var(--mon-trim) 0 0) right 18px bottom calc(var(--bz-b) / 2 - 1px) / 4px 3px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) center bottom calc(var(--bz-b) / 2 - 1px) / 42px 3px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-shade) 0 0) left 0 bottom 0 / 100% 1px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) left 0 top 0 / 100% 1px no-repeat border-box,
+    var(--mon-base);
+}
+
+#panel[data-bezel='holo'] > .frame {
+  background:
+    /* Light brackets at the corners of the glass. */
+    linear-gradient(var(--mon-bezel-light) 0 0) left 0 top 0 / 16px 2px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) left 0 top 0 / 2px 16px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) right 0 top 0 / 16px 2px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) right 0 top 0 / 2px 16px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) left 0 bottom 0 / 16px 2px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) left 0 bottom 0 / 2px 16px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) right 0 bottom 0 / 16px 2px no-repeat border-box,
+    linear-gradient(var(--mon-bezel-light) 0 0) right 0 bottom 0 / 2px 16px no-repeat border-box,
+    var(--mon-base);
+}
+
+/* ---- The glass layer above the sheet ---- */
+.mon-fx {
+  display: none;
+}
+
+#panel[data-monitor] > .mon-fx {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: var(--mon-pr);
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Patched-up CRT: two strips of tape across the seam, kept off the sheet's controls (they overlap it by 5 px). */
+#panel[data-bezel='patched'] > .mon-fx::before,
+#panel[data-bezel='patched'] > .mon-fx::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  background: var(--mon-trim);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 18%);
+  opacity: 0.9;
+}
+
+#panel[data-bezel='patched'] > .mon-fx::before {
+  left: 44%;
+  top: calc(var(--bz-t) - 8px);
+  width: 54px;
+  height: 13px;
+  clip-path: polygon(0 2px, 3px 0, 100% 1px, calc(100% - 2px) 100%, 2px calc(100% - 1px));
+}
+
+#panel[data-bezel='patched'] > .mon-fx::after {
+  right: calc(var(--bz-r) - 8px);
+  bottom: 22%;
+  width: 13px;
+  height: 48px;
+  clip-path: polygon(1px 0, 100% 3px, calc(100% - 1px) 100%, 0 calc(100% - 2px));
+}
+
+.mon-glass-box {
+  position: absolute;
+  top: var(--bz-t);
+  right: var(--bz-r);
+  bottom: var(--bz-b);
+  left: var(--bz-l);
+  border-radius: var(--mon-curve);
+  overflow: hidden;
+}
+
+/* The lip where the glass meets the bezel (kept with screen effects off). */
+.mon-glass-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--mon-bezel-shade);
+}
+
+#panel[data-bezel='corporate'] .mon-glass-box::after {
+  box-shadow: inset 0 0 0 1px var(--mon-bezel-shade), inset 0 0 0 2px var(--mon-trim-glow);
+}
+
+#panel[data-bezel='holo'] .mon-glass-box::after {
+  box-shadow: inset 0 0 0 1px var(--mon-trim), inset 0 0 22px var(--mon-trim-glow);
+}
+
+/*
+ * Scanlines, the vignette (dark only toward the rounded corners: about 30 % of its strength at the edge of the text
+ * area, which the loader's contrast check assumes), a faint glare across the top left, and a thin film the flicker
+ * breathes through.
+ */
+.mon-glass {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / var(--mon-glare)), transparent 26%),
+    radial-gradient(75% 75% at 50% 50%, transparent 60%, rgb(0 0 0 / calc(var(--mon-vig) * 0.6)) 100%),
+    repeating-linear-gradient(to bottom, rgb(0 0 0 / var(--mon-scan-a)) 0 1px, transparent 1px var(--mon-scan-p));
+  background-color: rgb(0 0 0 / var(--mon-flicker));
+  box-shadow: inset 0 0 calc(var(--mon-curve) * 1.3) calc(var(--mon-curve) * 0.2) rgb(0 0 0 / calc(var(--mon-vig) * 0.6));
+}
+
+.mon-roll {
+  display: none;
+}
+
+#panel[data-flicker='on'] .mon-glass {
+  animation: mon-flicker 4.7s steps(1, end) infinite;
+}
+
+/* A slow, faint roll bar, as an old tube has. */
+#panel[data-flicker='on'] .mon-roll {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 18%;
+  background: linear-gradient(to bottom, transparent, rgb(255 255 255 / calc(var(--mon-flicker) * 0.5)), transparent);
+  animation: mon-roll 7s linear infinite;
+  will-change: transform;
+}
+
+@keyframes mon-flicker {
+  0% { opacity: 1; }
+  31% { opacity: 0.55; }
+  32% { opacity: 1; }
+  63% { opacity: 0.8; }
+  64.5% { opacity: 1; }
+  88% { opacity: 0.65; }
+  89% { opacity: 1; }
+}
+
+@keyframes mon-roll {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(560%); }
+}
+
+/* ---- Opening: a cover over the sheet that clears; the sheet under it already takes taps ---- */
+.mon-boot,
+.mon-boot-line,
+.mon-boot-text {
+  display: none;
+}
+
+#panel[data-boot] .mon-boot {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: var(--mon-screen);
+  animation: mon-fade var(--mon-boot-ms) ease-out both;
+}
+
+/* The typed boot line: a burst of characters behind a block cursor. */
+#panel[data-boot='power-line'] .mon-boot-text,
+#panel[data-boot='typing'] .mon-boot-text {
+  display: block;
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  letter-spacing: 0;
+  font-size: 0.86em;
+  line-height: 1.3;
+  color: var(--mon-bright);
+  border-right: 0.6ch solid var(--mon-bright);
+  text-shadow: 0 0 4px var(--mon-glow-c);
+  animation: mon-type var(--mon-boot-ms) steps(var(--mon-boot-chars), end) both;
+}
+
+/* Patched-up CRT: the tube warms, a line opens across the middle, fills the glass and settles. */
+#panel[data-boot='power-line'] .mon-boot {
+  animation: mon-cover-late var(--mon-boot-ms) linear both;
+}
+
+#panel[data-boot='power-line'] .mon-boot-line {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: var(--mon-bright);
+  animation: mon-line var(--mon-boot-ms) ease-out both;
+}
+
+/* Terminals: the screen paints line by line from the top. */
+#panel[data-boot='typing'] .mon-boot {
+  animation: mon-wipe var(--mon-boot-ms) steps(7, end) both;
+}
+
+/* Corporate console: the edge lights and the picture glows in. */
+#panel[data-boot='glow-in'] .mon-boot {
+  animation: mon-fade var(--mon-boot-ms) cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+#panel[data-boot='glow-in'] .mon-boot-line {
+  display: block;
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 2px var(--mon-trim), inset 0 0 24px var(--mon-trim-glow);
+}
+
+/* Holo-glass: a bright band sweeps down and leaves the picture behind it. */
+#panel[data-boot='scan'] .mon-boot {
+  animation: mon-unveil var(--mon-boot-ms) linear both;
+}
+
+#panel[data-boot='scan'] .mon-boot-line {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--mon-bright) 0 2px, var(--mon-trim-glow) 2px 16px, transparent 16px);
+  animation: mon-sweep var(--mon-boot-ms) linear both;
+}
+
+@keyframes mon-fade {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes mon-cover-late {
+  0%, 50% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* One soft glow, never a strobe: the line peaks at 85 % and the whole glass at under 20 %. */
+@keyframes mon-line {
+  0% { transform: scale(0.05, 0.008); opacity: 0.85; }
+  28% { transform: scale(1, 0.008); opacity: 0.85; }
+  55% { transform: scale(1, 1); opacity: 0.18; }
+  100% { transform: scale(1, 1); opacity: 0; }
+}
+
+@keyframes mon-type {
+  0%, 22% { width: 0; }
+  70%, 100% { width: calc(var(--mon-boot-chars) * 1ch); }
+}
+
+@keyframes mon-wipe {
+  0%, 30% { clip-path: inset(0 0 0 0); }
+  100% { clip-path: inset(100% 0 0 0); }
+}
+
+@keyframes mon-unveil {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(100% 0 0 0); }
+}
+
+@keyframes mon-sweep {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+
+/* ---- Closing: a blank copy of the screen (no ids, no text) powers off where the sheet was ---- */
+.mon-ghost {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  overflow: hidden;
+  border-style: solid;
+  border-color: transparent;
+  border-width: var(--bz-t) var(--bz-r) var(--bz-b) var(--bz-l);
+  border-radius: calc(var(--mon-curve) + var(--mon-bz));
+  background: linear-gradient(var(--mon-screen) 0 0) padding-box, var(--mon-bezel) border-box;
+}
+
+.mon-ghost[hidden] {
+  display: none;
+}
+
+.mon-ghost > i {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--mon-curve);
+  background: var(--mon-bright);
+  opacity: 0;
+}
+
+.mon-ghost[data-close='power-off'] {
+  animation: mon-ghost-out var(--mon-close-ms) linear both;
+}
+
+.mon-ghost[data-close='power-off'] > i {
+  animation: mon-collapse var(--mon-close-ms) ease-in both;
+}
+
+.mon-ghost[data-close='fade'] {
+  animation: mon-fade var(--mon-close-ms) ease-in both;
+}
+
+@keyframes mon-ghost-out {
+  0%, 45% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes mon-collapse {
+  0% { transform: scale(1, 1); opacity: 0; }
+  45% { transform: scale(1, 0.01); opacity: 0.85; }
+  80% { transform: scale(0.03, 0.01); opacity: 0.85; }
+  100% { transform: scale(0, 0); opacity: 0; }
+}
+
+/* ---- Screen effects off: a flat screen in the same bezel and colours ---- */
+body.screen-fx-off #panel[data-monitor],
+body.screen-fx-off .mon-ghost {
+  --mon-curve: 3px;
+  --mon-glow: 0px;
+}
+
+body.screen-fx-off .mon-glass {
+  display: none;
+}
+
+body.screen-fx-off #panel[data-monitor] > .frame,
+body.screen-fx-off #panel[data-monitor] .frame * {
+  text-shadow: none;
+}
+
+/* ---- Reduce motion: a short fade in and out, no flicker, no roll, no line or typing ---- */
+body.reduce-motion .mon-glass,
+body.reduce-motion .mon-roll {
+  animation: none !important;
+}
+
+body.reduce-motion .mon-roll {
+  display: none !important;
+}
+
+body.reduce-motion #panel[data-boot] .mon-boot {
+  clip-path: none;
+  animation: mon-fade 160ms linear both !important;
+}
+
+body.reduce-motion #panel[data-boot] .mon-boot-line,
+body.reduce-motion #panel[data-boot] .mon-boot-text {
+  display: none !important;
+}
+
+body.reduce-motion .mon-ghost {
+  animation: mon-fade var(--mon-close-ms) linear both !important;
+}
+
+body.reduce-motion .mon-ghost > i {
+  display: none;
+}

@@ -42,6 +42,7 @@ const SOUND_KEY = 'beltborn.settings.sound';
 const MOTION_KEY = 'beltborn.settings.reduce-motion';
 const TEXT_KEY = 'beltborn.settings.text-size';
 const HINTS_KEY = 'beltborn.settings.hints';
+const SCREEN_FX_KEY = 'beltborn.settings.screen-effects';
 const TEXT_SIZES = [
   { id: 'normal', label: 'Normal', scale: 1 },
   { id: 'large', label: 'Large', scale: 1.15 },
@@ -66,6 +67,16 @@ function loadReducedMotion(): boolean {
     // fall through to the device preference
   }
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+}
+/** Screen effects (M6-UI-CRT-01): the stored choice, else on unless the device asks for more contrast. */
+function loadScreenEffects(): boolean {
+  try {
+    const v = localStorage.getItem(SCREEN_FX_KEY);
+    if (v !== null) return v === '1';
+  } catch {
+    // fall through to the device preference
+  }
+  return !(window.matchMedia?.('(prefers-contrast: more)').matches ?? false);
 }
 const DEFAULT_SOUND: SoundSettings = { music: 0.8, effects: 0.9, ambience: 0.8, dialogue: 0.9, voice: 0.9, voices: true, muted: false };
 
@@ -126,6 +137,7 @@ async function boot(): Promise<void> {
   let sound = loadSoundSettings();
   let reducedMotion = loadReducedMotion();
   let textSize = loadTextSize();
+  let screenEffects = loadScreenEffects();
   // Hints are on unless the player turned them off on this device.
   let hints = ((): boolean => {
     try {
@@ -141,6 +153,7 @@ async function boot(): Promise<void> {
   };
   applyTextSize();
   document.body.classList.toggle('reduce-motion', reducedMotion);
+  document.body.classList.toggle('screen-fx-off', !screenEffects);
   let menuPaused = false;
   /** The target info panel is open: the game waits, like under the menu (M5-HUD-01). */
   let infoPaused = false;
@@ -371,6 +384,16 @@ async function boot(): Promise<void> {
       hud.setMirrored(mirrored);
       saveMirrorSetting(mirrored);
     },
+    screenEffects: () => screenEffects,
+    toggleScreenEffects: () => {
+      screenEffects = !screenEffects;
+      document.body.classList.toggle('screen-fx-off', !screenEffects);
+      try {
+        localStorage.setItem(SCREEN_FX_KEY, screenEffects ? '1' : '0');
+      } catch {
+        // session only
+      }
+    },
   };
   const panels = new Panels(
     game,
@@ -404,6 +427,8 @@ async function boot(): Promise<void> {
         audioEngine.speak(voice === null ? null : voiceFile(voice));
       },
       smack: () => audio.cue('comms.translator-smack'),
+      // The monitor's opening clatter (M6-UI-CRT-01): the theme names a UI cue (content/monitors.json).
+      monitorCue: (cue) => audio.cue(cue),
     },
     (text) => hud.showToast(text),
     {

@@ -2,7 +2,7 @@ import { h } from './dom.ts';
 import type { SoundSettings } from './panels.ts';
 import { ico, type IconName } from './sheet.ts';
 
-/** The device settings the ship menu and the title screen share (sound, text size, mirror, motion). */
+/** The device settings the ship menu and the title screen share (sound, text size, mirror, motion, screen effects). */
 export interface DeviceSettings {
   readonly sound: () => SoundSettings;
   readonly setSound: (s: SoundSettings) => void;
@@ -12,6 +12,9 @@ export interface DeviceSettings {
   readonly toggleReducedMotion: () => void;
   readonly isMirrored: () => boolean;
   readonly toggleMirror: () => void;
+  /** The cockpit monitor's scanlines, curvature, flicker and glow (M6-UI-CRT-01); the bezel and colours stay. */
+  readonly screenEffects: () => boolean;
+  readonly toggleScreenEffects: () => void;
 }
 
 const TEXT_SIZES = ['Normal', 'Large', 'Largest'] as const;
@@ -56,5 +59,6 @@ export function settingsBody(s: DeviceSettings, scope: 'btn' | 'title', rerender
     ),
     toggle(id('btn-mirror', 'title-controls'), 'Mirror controls', 'mirror', s.isMirrored(), () => s.toggleMirror(), ['Stick right', 'Stick left']),
     toggle(id('btn-motion', 'title-motion'), 'Reduce motion', 'motion', s.reducedMotion(), () => s.toggleReducedMotion()),
+    toggle(id('btn-screen-fx', 'title-screen-fx'), 'Screen effects', 'scan', s.screenEffects(), () => s.toggleScreenEffects()),
   );
 }
