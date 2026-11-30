@@ -8,7 +8,7 @@
     "news": {
       "speaker": "Rill",
       "expression": "singing",
-      "text": "(Sung, on every Choir beacon.) The haul goes on, the haul goes on, a thousand tons and the comet's half gone... This is Rill. Somebody out on the tail is still hauling. I'm told it's you. Still not famous, but the Watch's books are getting long.",
+      "text": "(Sung, on every Choir beacon.)\nThe haul goes on, the haul goes on,\na thousand tons and the comet's half gone...\n\nThis is Rill. Somebody out on the tail is still hauling. I'm told it's you.\nStill not famous, but the Watch's books are getting long.",
       "choices": [
         {"id": "ok", "text": "Keep singing, Rill.", "next": null, "effects": []}
       ]
@@ -16,7 +16,7 @@
     "jingle": {
       "speaker": "Rill",
       "expression": "singing",
-      "text": "(Sung, on every Choir beacon.) Who hauls the tail when the tail hauls back? You do, Captain, and you're never coming back... You paid for it, so here it is: your jingle, on every beacon in the Reach, twice an hour, until somebody pays me to stop.",
+      "text": "(Sung, on every Choir beacon.)\nWho hauls the tail when the tail hauls back?\nYou do, Captain, and you're never coming back...\n\nYou paid for it, so here it is: your jingle, on every beacon in the Reach, twice an hour, until somebody pays me to stop.",
       "choices": [
         {"id": "twice", "text": "Twice an hour?", "next": "twice", "effects": []},
         {"id": "ok", "text": "Perfect.", "next": null, "effects": []}

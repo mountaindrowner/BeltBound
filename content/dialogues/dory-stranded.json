@@ -5,7 +5,7 @@
   "nodes": {
     "plea": {
       "speaker": "Dory Kask",
-      "text": "Dory Kask, on the Good Enough, which right now isn't. My coolant loop cooked through on the vent rim. I can limp out cold, but only if I dump the ore pod, and that's thirty copper and a week of my life. Ten units of coolant and I keep both.",
+      "text": "Dory Kask, on the Good Enough, which right now isn't.\nMy coolant loop cooked through on the vent rim.\nI can limp out cold, but only if I dump the ore pod, and that's thirty copper and a week of my life.\nTen units of [[COOLANT]] and I keep both.",
       "choices": [
         { "id": "rescue", "text": "I've got coolant. Hold still.", "next": "rescue", "effects": [], "requires": [{ "type": "cargo", "resource": "resource.coolant", "units": 10 }] },
         { "id": "claim", "text": "Dump the pod. I'll take the ore.", "next": "claim", "effects": [], "requires": [{ "type": "space", "units": 30 }] },
@@ -14,13 +14,13 @@
     },
     "later": {
       "speaker": "Dory Kask",
-      "text": "I'll be here. Not going anywhere, literally. The Foundry Exchange sells coolant, and any refinery makes it out of ice.",
+      "text": "I'll be here. Not going anywhere, literally.\nThe Foundry Exchange sells [[COOLANT]], and any refinery makes it out of [[WATER ICE]].",
       "choices": [{ "id": "ok", "text": "Hang on.", "next": null, "effects": [] }]
     },
     "rescue": {
       "speaker": "Dory Kask",
       "expression": "relieved",
-      "text": "Ten units, straight into the loop, and she's breathing. You didn't have to. Most pilots out here would have taken the pod and been right to, by salvage law. I'll tell the Union office a contractor stopped for me. They keep a list of those too.",
+      "text": "Ten units, straight into the loop, and she's breathing. You didn't have to. Most pilots out here would have taken the pod and been right to, by salvage law.\nI'll tell the Union office a contractor stopped for me. They keep a list of those too.",
       "choices": [
         {
           "id": "bye",

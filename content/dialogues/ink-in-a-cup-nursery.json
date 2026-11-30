@@ -12,7 +12,7 @@
     "meet": {
       "speaker": "Ink-in-a-Cup",
       "expression": "polite",
-      "text": "Your hull is a very loud colour, captain; mine is going a polite green, which means welcome, and a little bit of worry. Ink-in-a-Cup, of the Verdant Accord. We negotiate what may be taken from living places, and what may not. Dr. Quill said you would come about the Glassmother. My colour has been worry for a week.",
+      "text": "Your hull is a very loud colour, captain; mine is going a polite green, which means welcome, and a little bit of worry.\n\nInk-in-a-Cup, of the Verdant Accord. We negotiate what may be taken from living places, and what may not.\nDr. Quill said you would come about the Glassmother. My colour has been worry for a week.",
       "choices": [
         { "id": "mother", "text": "Tell me about her.", "next": "mother", "effects": [{ "type": "flag", "key": "ink-in-a-cup.met" }] },
         { "id": "accord", "text": "What may be taken here?", "next": "accord", "effects": [{ "type": "flag", "key": "ink-in-a-cup.met" }] }
@@ -21,7 +21,7 @@
     "mother": {
       "speaker": "Ink-in-a-Cup",
       "expression": "neutral",
-      "text": "She is the oldest thing on the reef, and she is not a person: no language, no claim, no vote. She is also the reef's mother; half the shoals in Nacre hatched under her. Since the beacons woke she rings all day, and anything that comes into the Cradle, she breaks.",
+      "text": "She is the oldest thing on the reef, and she is not a person: no language, no claim, no vote.\nShe is also the reef's mother; half the shoals in Nacre hatched under her.\n\nSince the beacons woke she rings all day, and anything that comes into the Cradle, she breaks.",
       "choices": [
         { "id": "ways", "text": "Then what can I do?", "next": "ways", "effects": [] }
       ]
@@ -29,7 +29,7 @@
     "accord": {
       "speaker": "Ink-in-a-Cup",
       "expression": "neutral",
-      "text": "Reef that regrows, and shell a creature has finished with. Never the garden at the reef's edge: that is Tuesday, and Tuesday is people. Never a creature for profit. A creature in pain is a different question, and the Accord has argued about it for a week.",
+      "text": "Reef that regrows, and shell a creature has finished with.\nNever the garden at the reef's edge: that is Tuesday, and Tuesday is people.\nNever a creature for profit.\nA creature in pain is a different question, and the Accord has argued about it for a week.",
       "choices": [
         { "id": "ways", "text": "What does the Accord say about the Glassmother?", "next": "ways", "effects": [] }
       ]
@@ -37,7 +37,7 @@
     "ways": {
       "speaker": "Ink-in-a-Cup",
       "expression": "alarmed",
-      "text": "Two ways, captain. Break her four armoured limbs, then her core, and she ends. Or read the three nodules that ring while she chimes, knock out the three beacons round her nest, and she quiets. I would like the second. I will not stop you choosing the first: she is hurting, and you are the one in the Cradle.",
+      "text": "Two ways, captain.\nBreak her four armoured limbs, then her core, and she ends.\nOr read the three nodules that ring while she chimes, knock out the three beacons round her nest, and she quiets.\n\nI would like the second. I will not stop you choosing the first: she is hurting, and you are the one in the Cradle.",
       "choices": [
         { "id": "decide", "text": "I'll decide in the Cradle.", "next": null, "effects": [{ "type": "flag", "key": "glass.accord" }] },
         { "id": "colours", "text": "Teach me to read your colours first.", "next": "colours", "effects": [{ "type": "flag", "key": "glass.accord" }] }
@@ -46,7 +46,7 @@
     "colours": {
       "speaker": "Ink-in-a-Cup",
       "expression": "polite",
-      "text": "Green is welcome. Green with a grey edge is welcome and worry: that is me now. Blue is a truth told carefully. If I go orange, I have said something I did not mean to. Purple is a word Trade Basic does not have. Your hull, captain, is permanently orange. We forgive it.",
+      "text": "Green is welcome.\nGreen with a grey edge is welcome and worry: that is me now.\nBlue is a truth told carefully.\nIf I go orange, I have said something I did not mean to.\nPurple is a word Trade Basic does not have.\n\nYour hull, captain, is permanently orange. We forgive it.",
       "choices": [
         { "id": "bye", "text": "I'll watch for purple.", "next": null, "effects": [] }
       ]
@@ -54,7 +54,7 @@
     "waiting": {
       "speaker": "Ink-in-a-Cup",
       "expression": "alarmed",
-      "text": "She is in the Cradle, east of here. If you mean to calm her, the nodules ring only while she chimes: hold close and wait for it. Tuesday says it worked that out first. Tuesday says a great many things.",
+      "text": "She is in the Cradle, east of here. If you mean to calm her, the nodules ring only while she chimes: hold close and wait for it. Tuesday says they worked that out first. Tuesday says a great many things.",
       "choices": [
         { "id": "ways", "text": "Tell me the two ways again.", "next": "ways", "effects": [] },
         { "id": "bye", "text": "On my way.", "next": null, "effects": [] }

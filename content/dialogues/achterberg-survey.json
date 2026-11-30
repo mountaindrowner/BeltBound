@@ -13,7 +13,7 @@
     "meet": {
       "speaker": "Pell Achterberg",
       "expression": "eager",
-      "text": "Oh! Hello. Pell Achterberg, Helix survey, second grade. Sorry, I was reading the Crown's north face. Do you know it rings? Ping it with a scanner and the nickel seams answer at three different pitches. Eleven years of dispute and nobody has published that. I am going to publish that.",
+      "text": "Oh! Hello. Pell Achterberg, Helix survey, second grade.\nSorry, I was reading the Crown's north face. Do you know it rings? Ping it with a scanner and the nickel seams answer at three different pitches.\nEleven years of dispute and nobody has published that. I am going to publish that.",
       "choices": [
         { "id": "rock", "text": "What does your survey say about the Crown?", "next": "rock", "effects": [{ "type": "flag", "key": "achterberg.met" }] },
         { "id": "job", "text": "You work for Rook?", "next": "job", "effects": [{ "type": "flag", "key": "achterberg.met" }] },
@@ -22,7 +22,7 @@
     },
     "rock": {
       "speaker": "Pell Achterberg",
-      "text": "That it is the best nickel body in the Reach, by a lot. The Union's survey says the same thing with worse instruments. The Shoulder, east of the Crown, runs twice the yield of anything at the Gate. I am not supposed to tell people that. It is also printed on the Union's beacon, so I feel all right about it.",
+      "text": "That it is the best nickel body in the Reach, by a lot. The Union's survey says the same thing with worse instruments.\n\nThe Shoulder, east of the Crown, runs twice the yield of anything at the Gate.\nI am not supposed to tell people that. It is also printed on the Union's beacon, so I feel all right about it.",
       "choices": [
         { "id": "job", "text": "Does Rook know you talk like this?", "next": "job", "effects": [] },
         { "id": "bye", "text": "Thanks for the tip.", "next": null, "effects": [] }
@@ -43,7 +43,7 @@
     },
     "dispute": {
       "speaker": "Pell Achterberg",
-      "text": "Are you settling the dispute? Oh, good. If the arbiter has you walking the claim, the stakes answer a deep scan best from close in: the Union beacon is north of the rock, ours is north-east. And the old survey camp to the west has the only real work log anyone ever made here. I've read it. It's beautiful. It's mostly about the ringing.",
+      "text": "Are you settling the dispute? Oh, good.\nIf the arbiter has you walking the claim, the stakes answer a [[DEEP SCAN]] best from close in:\nthe Union beacon is north of the rock, ours is north-east.\n\nAnd the old survey camp to the west has the only real work log anyone ever made here.\nI've read it. It's beautiful. It's mostly about the ringing.",
       "choices": [
         { "id": "nickel", "text": "And if I'm mining it instead?", "next": "nickel", "effects": [] },
         { "id": "bye", "text": "Thanks, Pell.", "next": null, "effects": [] }
@@ -61,7 +61,7 @@
     },
     "crownbreaker": {
       "speaker": "Pell Achterberg",
-      "text": "That's a Leviathan. HX-L series; I can tell from the drive, because the third harmonic is flat. Somebody rebuilt the reactor without a Helix tuning kit. It's terrible engineering and it is going to keep working, which is the worst kind. Please don't let it ram the Crown. I've only just finished measuring it.",
+      "text": "That's a Leviathan. HX-L series; I can tell from the drive, because the third harmonic is flat. Somebody rebuilt the reactor without a Helix tuning kit.\n\nIt's terrible engineering and it is going to keep working, which is the worst kind.\nPlease don't let it ram the Crown. I've only just finished measuring it.",
       "choices": [{ "id": "bye", "text": "I'll keep it off the Crown.", "next": null, "effects": [] }]
     },
     "after": {

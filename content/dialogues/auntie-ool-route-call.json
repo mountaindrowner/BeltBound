@@ -11,7 +11,7 @@
     },
     "route": {
       "speaker": "Auntie Ool",
-      "text": "...The Tail Field: its ice falls from the north in walls, with two columns of clear water, one a little east of the middle and one seven hundred west of it. The crosswind blows along the Sweep, the open water across the tail, and passes it by. In the Deep Core the shards come up from the south-west; one channel runs through the heart. ...Wear a scarf. Comets can smell fear.",
+      "text": "...The Tail Field: its ice falls from the north in walls.\nTwo columns of clear water: one three hundred east of the middle, one fourteen hundred west of it.\n\n...Half a turn later the crosswind comes, blowing west along the Sweep.\nSit in the Sweep's own channel and it passes you by.\n\n...In the Deep Core the shards come up from the south-west.\nOne channel runs through the heart.\n\n...Wear a scarf. Comets can smell fear.",
       "choices": [
         {"id": "advice", "text": "And the advice?", "next": "advice", "effects": []},
         {"id": "ok", "text": "Thank you, Auntie.", "next": null, "effects": []}
@@ -20,7 +20,7 @@
     "advice": {
       "speaker": "Auntie Ool",
       "expression": "pleased",
-      "text": "...Never haul hungry. Never trust a comet that is quiet. Never sell ice to an Ool; we only want to look at it. ...One of those is wrong. Possibly two.",
+      "text": "...Never haul hungry.\nNever trust a comet that is quiet.\nNever sell ice to an Ool; we only want to look at it.\n...One of those is wrong. Possibly two.",
       "choices": [
         {"id": "which", "text": "Which ones?", "next": "which", "effects": []},
         {"id": "ok", "text": "I'll remember.", "next": null, "effects": []}

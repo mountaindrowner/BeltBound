@@ -5,7 +5,7 @@
     "call": {
       "speaker": "Dr. Lian Quill",
       "expression": "fascinated",
-      "text": "Captain, I traced the beacons' carrier. It runs to the Silent Vault, through the Nursery's east gate, and the vault has started answering. Prism-Under-Rain digs at its door; she hears what I can only graph. Listen to her first, then go in. By ship: nobody walks in a Meridian vault.",
+      "text": "Captain, I traced the beacons' carrier. It runs to the Silent Vault, through the Nursery's east gate, and the vault has started answering.\n\nPrism-Under-Rain digs at its door; she hears what I can only graph.\nListen to her first, then go in. By ship: nobody walks in a Meridian vault.",
       "choices": [
         { "id": "ok", "text": "Going.", "next": null, "effects": [] },
         { "id": "danger", "text": "Is it dangerous?", "next": "danger", "effects": [] }
