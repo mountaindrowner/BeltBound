@@ -390,7 +390,7 @@ describe('chapter 5.1, Tail of the Giant', () => {
     expect(s.credits).toBe(paid + 10_000);
     expect(s.flags['blueprint.plan.recipe.bio-gel']).toBe(true);
     expect(s.comms.slice(0, 1)).toEqual(['dialogue.pip.comet']);
-    expect(content.dialogues.get('dialogue.pip.comet')!.nodes['note']!.text).toMatch(/needs biomass, and no market in the Reach sells any/);
+    expect(content.dialogues.get('dialogue.pip.comet')!.nodes['note']!.text).toMatch(/needs \[\[BIOMASS\]\], and no market in the Reach sells any/);
     // 5.2 begins: the claims meeting, and the Maw awake in the Hollow.
     expect(s.missions.active[TONS]).toBeDefined();
     expect(s.encounter.scripted.map((e) => e.id)).toEqual([MAW]);
@@ -733,7 +733,7 @@ function chapterExit(s: GameState, how: 'keep' | 'sell', events: readonly GameEv
   const pip = content.dialogues.get('dialogue.pip.chapter-five')!.nodes['note']!.text;
   expect(pip).toMatch(/No drone fabricator exists in the Reach yet/);
   expect(pip).toMatch(/lane to Nacre, and its beacons have woken: the Nacre lane leaves Comet Approach/);
-  expect(pip).toMatch(/Farwatch Lab .* sells biomass/);
+  expect(pip).toMatch(/Farwatch Lab .* sells \[\[BIOMASS\]\]/);
   const after = steps(content, calm(s), HOLD, 5 * SECOND);
   expect(after.missions.completed.filter((m) => m === ROCK)).toHaveLength(1);
   // Chapter 6 picks up at once (M4-17c): Dr. Quill's distress call from Farwatch, on the lane 5.3 opened.

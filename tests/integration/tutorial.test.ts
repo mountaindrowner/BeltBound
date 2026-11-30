@@ -110,11 +110,11 @@ describe('onboarding coaching (the first five minutes)', () => {
     s = must(content, s, { type: 'Install', slot: 'utility-1', instance: rack, expectedFitVersion: s.fitVersion });
 
     // 7. Talk: Undock first, then Brrk's ship, then TALK. The line says "Undock." only while still docked (M5-F1).
-    const signalling = 'Someone is signalling to the south-west — tap their ship and TALK.';
+    const signalling = 'Someone is signalling to the south-west. Tap their ship, then [[TALK]].';
     expect(first(s, atStation('workshop'))!.id).toBe('talk');
     expect(selectorsOf(first(s, atStation('workshop')))).toEqual(['#btn-undock']);
-    expect(first(s, atStation('workshop'))!.text).toBe(`Undock. ${signalling}`);
-    expect(selectHud(content, s).objective).toBe(`Undock. ${signalling}`);
+    expect(first(s, atStation('workshop'))!.text).toBe(`[[UNDOCK]]. ${signalling}`);
+    expect(selectHud(content, s).objective).toBe(`[[UNDOCK]]. ${signalling}`);
     s = must(content, s, { type: 'Undock' });
     expect(first(s)!.point).toMatchObject({ kind: 'world', id: brrk.id });
     expect(first(s)!.text).toBe(signalling);

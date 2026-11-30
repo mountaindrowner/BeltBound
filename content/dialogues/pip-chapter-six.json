@@ -4,7 +4,7 @@
   "nodes": {
     "note": {
       "speaker": "PIP",
-      "text": "Silent Vault: logged. 18,000 Cr. The relic core plan is in your registry: an advanced lab presses 3 relic fragments, 2 optical lattice and a power core into one relic core. Farwatch's research clearance is on file with the Heart's coordinates and the Reliquary's claim. Two new names in your registry: Red Meridian and capital projects. Red Meridian's lane beacons are still dark and no capital yard has opened in the Reach yet; both are filed for when they do.",
+      "text": "Silent Vault: logged. 18,000 Cr.\nThe relic core plan is in your registry: an advanced lab presses 3 [[RELIC FRAGMENTS]], 2 [[OPTICAL LATTICE]] and a [[POWER CORE]] into one relic core.\nFarwatch's research clearance is on file with the Heart's coordinates and the Reliquary's claim.\n\nTwo new names in your registry: Red Meridian and capital projects.\nRed Meridian's lane beacons are still dark and no capital yard has opened in the Reach yet; both are filed for when they do.",
       "choices": [
         { "id": "ok", "text": "Thanks, PIP.", "next": null, "effects": [] },
         { "id": "good", "text": "Was that a good chapter, PIP?", "next": "good", "effects": [] }
@@ -13,7 +13,7 @@
     "good": {
       "speaker": "PIP",
       "expression": "pleased",
-      "text": "You scanned before you cut, you came home with the probe, and you opened a door that had been shut for a thousand years without breaking it. I am keeping this one too.",
+      "text": "You scanned before you cut.\nYou came home with the probe.\nYou opened a door that had been shut for a thousand years, without breaking it.\nI am keeping this one too.",
       "choices": [
         { "id": "ok", "text": "Keep them all.", "next": null, "effects": [] }
       ]

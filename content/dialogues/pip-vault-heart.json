@@ -5,7 +5,7 @@
     "note": {
       "speaker": "PIP",
       "expression": "alarmed",
-      "text": "Copied. The Heart holds a Meridian star chart, its coordinates fixed on a place no Reach chart shows, and a deed: the registry of the Reliquary half-buried outside the south-east door, made out to whoever opened the Heart. That is you. I have filed the wreck claim. Pulling a heavy science hull out of a wall is another matter. Dr. Quill will want the chart.",
+      "text": "Copied. The Heart holds a Meridian star chart, its coordinates fixed on a place no Reach chart shows.\nAnd a deed: the registry of the Reliquary half-buried outside the south-east door, made out to whoever opened the Heart.\nThat is you.\n\nI have filed the wreck claim. Pulling a heavy science hull out of a wall is another matter.\nDr. Quill will want the chart.",
       "choices": [
         { "id": "ok", "text": "Then to Farwatch.", "next": null, "effects": [] },
         { "id": "deed", "text": "Who leaves a deed in a vault?", "next": "deed", "effects": [] }
@@ -14,7 +14,7 @@
     "deed": {
       "speaker": "PIP",
       "expression": "pleased",
-      "text": "Someone who expected to be dead for a long time and wanted to be polite about it. I approve of the paperwork.",
+      "text": "Someone who expected to be dead for a long time and wanted to be polite about it.\nI approve of the paperwork.",
       "choices": [
         { "id": "ok", "text": "Of course you do.", "next": null, "effects": [] }
       ]

@@ -3277,8 +3277,10 @@ try {
 
     await coachOn(page, 'talk', 'element:#btn-undock');
     // M5-F1: "Undock." while docked, and only then.
-    const signalling = 'Someone is signalling to the south-west — tap their ship and TALK.';
-    check(((await page.locator('#coach .coach-line').getAttribute('data-text')) ?? '') === `Undock. ${signalling}`, `docked, PIP should say to undock first (got "${await page.locator('#coach .coach-line').getAttribute('data-text')}")`);
+    // data-text holds the plain text (reference brackets stripped by plainText).
+    const signalling = 'Someone is signalling to the south-west. Tap their ship, then TALK.';
+    const coachLine = async (): Promise<string> => (await page.locator('#coach .coach-line').getAttribute('data-text')) ?? '';
+    check((await coachLine()) === `UNDOCK. ${signalling}`, `docked, PIP should say to undock first (got "${await coachLine()}")`);
     // M5-F1: the sheet beside the coach card keeps the station's name on one line.
     const title = await page.locator('#panel .fr-head h2').evaluate((h) => ({ height: h.getBoundingClientRect().height, font: parseFloat(getComputedStyle(h).fontSize) }));
     check(title.height < title.font * 2, `the narrowed sheet should not wrap the station name (title ${Math.round(title.height)} px tall at ${title.font} px)`);
@@ -3290,7 +3292,7 @@ try {
 
     // Brrk: tap, fly, TALK, answer.
     await coachOn(page, 'talk', 'world:contact.brrk-of-seven');
-    check(((await page.locator('#coach .coach-line').getAttribute('data-text')) ?? '') === signalling, `undocked, PIP should drop "Undock." (got "${await page.locator('#coach .coach-line').getAttribute('data-text')}")`);
+    check((await coachLine()) === signalling, `undocked, PIP should drop "UNDOCK." (got "${await coachLine()}")`);
     await player.flyTo(-120, 70, 30);
     await player.tapWorld(-230, 110);
     s = await player.state();
