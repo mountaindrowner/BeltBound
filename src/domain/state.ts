@@ -19,6 +19,11 @@ export interface AsteroidState {
   readonly resource: string;
   readonly initialYield: number;
   readonly remaining: number;
+  /**
+   * A meteoroid (the small size class) knocked loose by the ship (M6-WORLD-01, src/domain/rocks.ts): its home in
+   * orbit and its drift velocity; `x`/`y` are where it is now. Absent while it sits at home, and on every larger rock.
+   */
+  readonly loose?: { readonly hx: number; readonly hy: number; readonly vx: number; readonly vy: number };
 }
 
 export interface MarketState {
@@ -526,7 +531,7 @@ export interface TutorialState {
 }
 
 export interface GameState {
-  readonly schemaVersion: 20;
+  readonly schemaVersion: 21;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -601,6 +606,8 @@ export interface GameState {
   readonly vaults: readonly VaultState[];
   /** The saved message log, oldest first, the newest MESSAGE_LOG_SIZE kept (src/domain/message-log.ts, schema 20). */
   readonly messageLog: readonly MessageEntry[];
+  /** The tick the autopilot took the helm at the wilds limit (M6-WORLD-01, src/domain/edge.ts), or null: the pilot flies. */
+  readonly edgeRecall: number | null;
 
   /** Recently applied command ids, for idempotent replays. */
   readonly processedCommands: readonly string[];
@@ -761,6 +768,14 @@ export type GameEvent =
   /** A moving hazard band will sweep this sector in `seconds` (the telegraph), from `from` (a compass word). */
   | { readonly type: 'BandWarning'; readonly band: string; readonly seconds: number; readonly from: string }
   | { readonly type: 'BandEntered'; readonly band: string }
+  /** The ship left the beacon net into the wilds band; `first`: the first time in this sector (PIP's warning). */
+  | { readonly type: 'EdgeEntered'; readonly sector: string; readonly first: boolean }
+  /** At the wilds limit: the autopilot has the helm and is turning back. */
+  | { readonly type: 'EdgeRecall'; readonly sector: string }
+  /** Back inside, the autopilot hands the helm back. */
+  | { readonly type: 'EdgeReleased'; readonly sector: string }
+  /** The ship knocked a meteoroid loose; `speed` is the closing speed in units a second. */
+  | { readonly type: 'RockBumped'; readonly asteroid: string; readonly speed: number }
   | { readonly type: 'BandCleared'; readonly band: string }
   /** A creature with ice plates fed in a band: its plates are whole again. */
   | { readonly type: 'PlatesRegrown'; readonly enemy: string; readonly band: string }

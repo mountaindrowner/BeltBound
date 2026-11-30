@@ -4,6 +4,7 @@ import { shipStats } from '../domain/stats.ts';
 import { knownPrices, tradeSellQuote } from '../domain/trade.ts';
 import { sectorOf } from '../domain/commands.ts';
 import { seenAgo, selectCodex, selectStandings, type HudIcon } from './selectors.ts';
+import { FAMILY_MARK, hardnessWords } from '../domain/rock-looks.ts';
 
 /**
  * Views for the menu system (M5-UI-02, docs/design/menu-system.md): the ship menu's Cargo and Codex pages, and the
@@ -81,8 +82,8 @@ export function selectCargo(content: Content, state: GameState): CargoView {
 
 // ---------- Codex ----------
 
-export type CodexTab = 'creatures' | 'peoples' | 'languages' | 'ships' | 'factions';
-export const CODEX_TABS: readonly CodexTab[] = ['creatures', 'peoples', 'languages', 'ships', 'factions'];
+export type CodexTab = 'creatures' | 'peoples' | 'rocks' | 'languages' | 'ships' | 'factions';
+export const CODEX_TABS: readonly CodexTab[] = ['creatures', 'peoples', 'rocks', 'languages', 'ships', 'factions'];
 
 export interface CodexFact {
   readonly icon: HudIcon;
@@ -242,11 +243,62 @@ export function selectCodexBook(content: Content, state: GameState): readonly Co
     standing: f.standing,
   }));
 
+  const rocks = rockEntries(content, state);
   return [
     { tab: 'creatures', entries: creatures, unknown: catalogue.length - recorded.length },
     { tab: 'peoples', entries: peopleEntries, unknown: peoples.length - peopleEntries.length },
+    { tab: 'rocks', entries: rocks.entries, unknown: rocks.unknown },
     { tab: 'languages', entries: languages, unknown: 0 },
     { tab: 'ships', entries: ships, unknown: content.hulls.size - ships.length },
     { tab: 'factions', entries: factions, unknown: 0 },
   ];
 }
+
+/**
+ * The Codex's Rocks page (M6-WORLD-01, docs/design/world-edges-and-rocks.md): first how to read any rock (the look
+ * rule, src/domain/rock-looks.ts), then each resource whose rocks lie in a sector you have flown, by its look.
+ */
+function rockEntries(content: Content, state: GameState): { entries: CodexEntry[]; unknown: number } {
+  const minable = new Map<string, Set<string>>();
+  for (const sector of content.sectors.values()) {
+    const ids = [...sector.fixedAsteroids.map((a) => a.resource), ...sector.field.resources.map((r) => r.resource), ...sector.field.clusters.flatMap((c) => c.resources.map((r) => r.resource))];
+    for (const id of ids) minable.set(id, (minable.get(id) ?? new Set()).add(sector.id));
+  }
+  const seen = (sectors: Set<string>): boolean => [...sectors].some((id) => id === state.sectorId || state.flags[`visited.${id}`] === true);
+  const rule: CodexEntry = {
+    id: 'rocks.reading',
+    tab: 'rocks',
+    name: 'Reading a rock',
+    kind: 'How the belt tells you what it holds',
+    icon: 'rock',
+    sprite: 'asteroid.ferrite.large-rich',
+    speaker: null,
+    badge: 'guide',
+    summary: 'Colour and mark say what a rock is; size says how much; a bright lode says rich. Its shape (round, slab, cracked, rubble or frost-capped) is only its shape.',
+    facts: [
+      { icon: 'rock', text: `${SIZE_NAME.large}: the most ore; it does not move.` },
+      { icon: 'rock', text: `${SIZE_NAME.medium}: an ordinary load; it stays put.` },
+      { icon: 'rock', text: `${SIZE_NAME.small}: a small load. A bump knocks it loose; it floats off and drifts home again.` },
+      { icon: 'mine', text: 'A bright lode across the face: rich, half again the usual yield for its size here.' },
+    ],
+  };
+  const known = [...minable.entries()].filter(([, sectors]) => seen(sectors)).map(([id]) => content.resources.get(id)!).sort((a, b) => a.name.localeCompare(b.name));
+  const entries = known.map((r): CodexEntry => ({
+    id: r.id,
+    tab: 'rocks',
+    name: r.name,
+    kind: `Asteroid · ${hardnessWords(r.hardnessPermille)}`,
+    icon: 'rock',
+    sprite: `${r.asteroidSprite}.medium`,
+    speaker: null,
+    badge: `${Math.round(r.hardnessPermille / 10)}%`,
+    summary: FAMILY_MARK[r.asteroidSprite] ?? 'Ordinary stone.',
+    facts: [
+      { icon: 'rock', text: 'Boulder, rock or meteoroid; rich ones carry a bright lode.' },
+      { icon: 'credits', text: `About ${r.referencePrice} Cr a unit at a neutral market.` },
+    ],
+  }));
+  return { entries: [rule, ...entries], unknown: minable.size - known.length };
+}
+
+const SIZE_NAME = { large: 'Boulder', medium: 'Rock', small: 'Meteoroid' } as const;

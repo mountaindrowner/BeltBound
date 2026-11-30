@@ -13,6 +13,7 @@ import { jobTicks } from '../domain/shipyard.ts';
 import { partOf } from '../domain/parts.ts';
 import { sentryOf } from '../domain/vaults.ts';
 import { MESSAGE_CATEGORIES, MESSAGE_LOG_SIZE, MESSAGE_TEXT_MAX, messageLogProblem } from '../domain/message-log.ts';
+import { knocksLoose, MAX_DRIFT, MAX_DRIFT_SPEED } from '../domain/rocks.ts';
 
 /**
  * 1 = M1 first loop. 2 = adds `colony`. 3 = adds drones and `wallClockMs` (offline production).
@@ -39,9 +40,11 @@ import { MESSAGE_CATEGORIES, MESSAGE_LOG_SIZE, MESSAGE_TEXT_MAX, messageLogProbl
  *      bursts among missiles (`spores`); hostiles may rest (`idle`) and fly in nest, limb, beacon and vault groups.
  * 20 = the saved message log (M5-HUD-02): `messageLog`, the newest MESSAGE_LOG_SIZE pieces of news, each with its tick,
  *      category, full text and place (sector, and station when docked).
+ * 21 = sector edges and meteoroids (M6-WORLD-01): `edgeRecall` (the tick the autopilot took the helm at the wilds
+ *      limit, or null), and a meteoroid knocked loose keeps `loose` (its home and drift velocity) until it settles.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 20;
+export const SAVE_SCHEMA_VERSION = 21;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -360,10 +363,20 @@ const stateV19Shape = {
 };
 const stateV19Schema = z.strictObject(stateV19Shape);
 const messageSchema = z.strictObject({ tick: q, category: z.enum(MESSAGE_CATEGORIES), text: z.string().min(1).max(MESSAGE_TEXT_MAX), sector: z.string(), station: z.string().nullable() });
-const stateSchema = z.strictObject({
+const stateV20Shape = {
   ...stateV19Shape,
   schemaVersion: z.literal(20),
   messageLog: z.array(messageSchema).max(MESSAGE_LOG_SIZE),
+};
+const stateV20Schema = z.strictObject(stateV20Shape);
+const drift = z.number().refine((v) => Number.isFinite(v) && Math.abs(v) <= 1000, 'must be a finite drift speed');
+const asteroidV21Schema = z.strictObject({ ...asteroidSchema.shape, loose: z.strictObject({ hx: finite, hy: finite, vx: drift, vy: drift }).optional() });
+const stateSchema = z.strictObject({
+  ...stateV20Shape,
+  schemaVersion: z.literal(21),
+  asteroids: z.array(asteroidV21Schema).max(2000),
+  sectorRocks: z.record(z.string(), z.strictObject({ asteroids: z.array(asteroidSchema).max(2000), leftTick: q })),
+  edgeRecall: q.nullable(),
 });
 
 /**
@@ -487,7 +500,7 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
   // (The chapter 5 lessons read expeditions and the industry state, which v13 saves never had.)
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 20, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: { nests: {} }, vaults: [], messageLog: [] });
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 21, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: { nests: {} }, vaults: [], messageLog: [], edgeRecall: null });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -553,12 +566,18 @@ function migrateV18toV19(v18: z.infer<typeof stateV18Schema>): z.infer<typeof st
   };
 }
 
-function migrateV19toV20(v19: z.infer<typeof stateV19Schema>): z.infer<typeof stateSchema> {
+function migrateV19toV20(v19: z.infer<typeof stateV19Schema>): z.infer<typeof stateV20Schema> {
   // v20 adds the saved message log. Older builds kept toasts for the session only, so the log starts empty.
   return { ...v19, schemaVersion: 20, messageLog: [] };
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateSchema } as const;
+function migrateV20toV21(v20: z.infer<typeof stateV20Schema>): z.infer<typeof stateSchema> {
+  // v21 adds the wilds edge and loose meteoroids. Older builds had a hard wall and fixed rocks: the pilot has the
+  // helm and every rock is at home, exactly where it was saved.
+  return { ...v20, schemaVersion: 21, edgeRecall: null };
+}
+
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -582,6 +601,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 17: return migrateV17toV18(s as z.infer<typeof stateV17Schema>);
     case 18: return migrateV18toV19(s as z.infer<typeof stateV18Schema>);
     case 19: return migrateV19toV20(s as z.infer<typeof stateV19Schema>);
+    case 20: return migrateV20toV21(s as z.infer<typeof stateV20Schema>);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -670,6 +690,12 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
   for (const def of Object.values(state.modules)) if (!content.modules.has(def)) return fail('unknown-content', `save references unknown module ${def}`);
   for (const r of Object.keys(state.cargo)) if (!content.resources.has(r)) return fail('unknown-content', `save references unknown resource ${r}`);
   for (const a of state.asteroids) if (!content.resources.has(a.resource) || a.remaining > a.initialYield) return fail('invalid', 'asteroid data is inconsistent');
+  // Only a meteoroid drifts, never far from home or faster than it can (src/domain/rocks.ts).
+  for (const a of state.asteroids) {
+    if (a.loose === undefined) continue;
+    if (!knocksLoose(a) || Math.hypot(a.x - a.loose.hx, a.y - a.loose.hy) > MAX_DRIFT + 1 || Math.hypot(a.loose.vx, a.loose.vy) > MAX_DRIFT_SPEED + 1) return fail('invalid', 'a loose rock is out of bounds');
+  }
+  if (state.edgeRecall !== null && state.edgeRecall > state.tick) return fail('invalid', 'the autopilot took the helm in the future');
   for (const [id, stored] of Object.entries(state.sectorRocks)) {
     if (!content.sectors.has(id)) return fail('unknown-content', `save references unknown sector ${id}`);
     if (id === state.sectorId) return fail('invalid', 'the current sector is also parked');

@@ -153,6 +153,11 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'BandWarning': return 'hazard.band-warning';
     case 'BandEntered': return 'hazard.band-hit';
     case 'BandCleared': return null; // the HUD line clears
+    // M6-WORLD-01: PIP speaks up at the edge of the beacon net (the first time in a sector) and when he takes the helm.
+    case 'EdgeEntered': return e.first ? 'comms.pip' : null;
+    case 'EdgeRecall': return 'comms.pip';
+    case 'EdgeReleased': return null; // the HUD line clears
+    case 'RockBumped': return e.speed >= 30 ? 'ui.snap' : null;
     case 'PlatesBroken': return 'creature.maw-crack';
     case 'PlatesRegrown': return 'combat.telegraph';
     case 'LureReleased': return 'creature.maw-swallow';

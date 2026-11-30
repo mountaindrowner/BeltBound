@@ -54,6 +54,42 @@ export interface AsteroidSpec {
    * inlay lines with right-angle turns and square terminal nodes in the fleck ramp. 0 = none.
    */
   readonly inlays?: number | undefined;
+  /**
+   * The look grammar's variety (M6-WORLD-01, docs/design/world-edges-and-rocks.md). None of these change what a rock
+   * means; they are its form. Unset, the rock is drawn exactly as before.
+   * `stretch`: a slab, the silhouette drawn out along a seeded axis (1 = round, up to 2).
+   */
+  readonly stretch?: number | undefined;
+  /** Fractures: dark jagged cracks running in from the rim, each with a lit lip on the side toward the light. */
+  readonly cracks?: number | undefined;
+  /** A rubble cluster: the rock broken into this many lumps (2–4), a main lump and smaller fragments beside it. */
+  readonly lobes?: number | undefined;
+  /** A frost cap in this ramp over one end of the rock, keeping the rock's own light and shade. */
+  readonly cap?: string | undefined;
+  /**
+   * Richness (the rule's one modifier that means something): bright exposed lode seams in the fleck ramp's two top
+   * tones, with glints, across the face. A rich rock holds well over the usual yield for its size.
+   */
+  readonly lode?: number | undefined;
+}
+
+interface Body {
+  readonly cx: number;
+  readonly cy: number;
+  readonly r: number;
+  readonly poly: readonly (readonly [number, number])[];
+}
+
+/** One lump's silhouette: an irregular polygon around (cx, cy), drawn out along `axis` by `stretch`. */
+function lump(rng: SeededRandom, cx: number, cy: number, r: number, vertices: number, stretch: number, axis: number): [number, number][] {
+  const poly: [number, number][] = [];
+  for (let i = 0; i < vertices; i++) {
+    const angle = ((i + (rng.nextFloat() - 0.5) * 0.7) / vertices) * Math.PI * 2;
+    let rr = r * (0.68 + rng.nextFloat() * 0.32);
+    if (stretch !== 1) rr /= Math.hypot(Math.cos(angle - axis), stretch * Math.sin(angle - axis));
+    poly.push([cx + Math.cos(angle) * rr, cy + Math.sin(angle) * rr]);
+  }
+  return poly;
 }
 
 function pointInPolygon(px: number, py: number, poly: readonly (readonly [number, number])[]): boolean {
@@ -79,11 +115,26 @@ export function generateAsteroid(spec: AsteroidSpec, palette: Palette): Raster {
   const fronds = spec.fronds ?? 0;
   const maxR = (n / 2 - 1.5) * (crystals > 0 ? 0.76 : fronds > 0 ? 0.72 : 1);
 
-  const poly: [number, number][] = [];
-  for (let i = 0; i < spec.vertices; i++) {
-    const angle = ((i + (rng.nextFloat() - 0.5) * 0.7) / spec.vertices) * Math.PI * 2;
-    const r = maxR * (0.68 + rng.nextFloat() * 0.32);
-    poly.push([c + Math.cos(angle) * r, c + Math.sin(angle) * r]);
+  const lobes = spec.lobes ?? 0;
+  const stretch = spec.stretch ?? 1;
+  const bodies: Body[] = [];
+  if (lobes >= 2) {
+    // Rubble: a main lump pushed off centre and smaller fragments on the far side of the frame, never touching it.
+    const dir = rng.nextFloat() * Math.PI * 2;
+    const mainR = maxR * 0.6;
+    const mx = c + Math.cos(dir) * maxR * 0.28;
+    const my = c + Math.sin(dir) * maxR * 0.28;
+    bodies.push({ cx: mx, cy: my, r: mainR, poly: lump(rng, mx, my, mainR, spec.vertices, 1, 0) });
+    for (let k = 1; k < lobes; k++) {
+      const fr = maxR * (0.24 + rng.nextFloat() * 0.08);
+      const a = dir + Math.PI + (k - lobes / 2) * (2.2 / lobes) + (rng.nextFloat() - 0.5) * 0.3;
+      const fx = c + Math.cos(a) * (maxR - fr);
+      const fy = c + Math.sin(a) * (maxR - fr);
+      bodies.push({ cx: fx, cy: fy, r: fr, poly: lump(rng, fx, fy, fr, Math.max(5, spec.vertices - 3), 1, 0) });
+    }
+  } else {
+    const axis = stretch !== 1 ? rng.nextFloat() * Math.PI : 0;
+    bodies.push({ cx: c, cy: c, r: maxR, poly: lump(rng, c, c, maxR, spec.vertices, stretch, axis) });
   }
 
   const light = [-0.7071, -0.7071] as const;
@@ -102,11 +153,17 @@ export function generateAsteroid(spec: AsteroidSpec, palette: Palette): Raster {
     return { x, y, lit: (nx * light[0] + ny * light[1]) * steep };
   });
 
-  const inside = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < n && y < n && pointInPolygon(x + 0.5, y + 0.5, poly);
+  const bodyAt = (x: number, y: number): Body | null => {
+    if (x < 0 || y < 0 || x >= n || y >= n) return null;
+    for (const b of bodies) if (pointInPolygon(x + 0.5, y + 0.5, b.poly)) return b;
+    return null;
+  };
+  const inside = (x: number, y: number): boolean => bodyAt(x, y) !== null;
   const tone = new Int8Array(n * n).fill(-1);
   for (let y = 0; y < n; y++) {
     for (let x = 0; x < n; x++) {
-      if (!inside(x, y)) continue;
+      const body = bodyAt(x, y);
+      if (body === null) continue;
       let best = facets[0]!;
       let bestD = Infinity;
       for (const f of facets) {
@@ -116,8 +173,8 @@ export function generateAsteroid(spec: AsteroidSpec, palette: Palette): Raster {
           best = f;
         }
       }
-      // Global form shading plus per-facet plane shading.
-      const form = ((x - c) * light[0] + (y - c) * light[1]) / maxR;
+      // Global form shading (each lump its own) plus per-facet plane shading.
+      const form = ((x - body.cx) * light[0] + (y - body.cy) * light[1]) / body.r;
       const v = best.lit * 0.75 + form * 0.6;
       tone[y * n + x] = v > 0.55 ? 4 : v > 0.15 ? 3 : v > -0.3 ? 2 : 1;
     }
@@ -139,6 +196,8 @@ export function generateAsteroid(spec: AsteroidSpec, palette: Palette): Raster {
       }
     }
   }
+
+  if ((spec.cracks ?? 0) > 0) crack(tone, rng, spec.cracks ?? 0, n, c, maxR, inside);
 
   const out = new Raster(n, n);
   for (let y = 0; y < n; y++) {
@@ -170,6 +229,7 @@ export function generateAsteroid(spec: AsteroidSpec, palette: Palette): Raster {
     }
   }
 
+  if (spec.cap !== undefined) drawCap(out, rng, spec, spec.cap, c, maxR, inside, palette);
   if ((spec.veins ?? 0) > 0) drawVeins(out, rng, spec, c, maxR, inside, palette);
   if ((spec.pockets ?? 0) > 0) drawPockets(out, rng, spec, c, maxR, inside, palette);
   if ((spec.vents ?? 0) > 0) drawVents(out, rng, spec, c, maxR, inside, palette);
@@ -177,6 +237,7 @@ export function generateAsteroid(spec: AsteroidSpec, palette: Palette): Raster {
   if ((spec.inlays ?? 0) > 0) drawInlays(out, rng, spec, c, maxR, inside, palette);
   if (crystals > 0) drawCrystals(out, rng, spec, c, maxR, (n / 2 - 1.5), palette);
   if (fronds > 0) drawFronds(out, rng, spec, c, maxR, n / 2 - 1.5, inside, palette);
+  if ((spec.lode ?? 0) > 0) drawLode(out, rng, spec, bodies[0]!, inside, palette);
 
   // Outline every opaque pixel's silhouette (the rock, and any crystals standing out of it).
   const solid = (x: number, y: number): boolean => out.alpha(x, y) > 0;
@@ -494,5 +555,96 @@ function drawInlays(out: Raster, rng: SeededRandom, spec: AsteroidSpec, c: numbe
       [dx, dy] = dy === 0 ? [0, rng.nextInt(2) === 0 ? 1 : -1] : [rng.nextInt(2) === 0 ? 1 : -1, 0];
     }
     node(x, y);
+  }
+}
+
+/**
+ * Fractures: a jagged walk from near the rim toward the middle of the rock, cut to the body's darkest tone, with the
+ * pixel above-left of each step raised a tone (the lip catching the light). Drawn into the tone map, so the rim
+ * light and outline still come after; never on the outer rim, so the silhouette is the rock's.
+ */
+function crack(tone: Int8Array, rng: SeededRandom, count: number, n: number, c: number, maxR: number, inside: (x: number, y: number) => boolean): void {
+  const interior = (x: number, y: number): boolean => inside(x, y) && inside(x - 1, y) && inside(x + 1, y) && inside(x, y - 1) && inside(x, y + 1);
+  for (let i = 0; i < count; i++) {
+    const a0 = rng.nextFloat() * Math.PI * 2;
+    let x = c + Math.cos(a0) * maxR * 0.72;
+    let y = c + Math.sin(a0) * maxR * 0.72;
+    let a = a0 + Math.PI + (rng.nextFloat() - 0.5) * 0.8;
+    const length = Math.max(3, Math.floor(maxR * (0.55 + rng.nextFloat() * 0.35)));
+    for (let k = 0; k < length; k++) {
+      const px = Math.round(x);
+      const py = Math.round(y);
+      if (interior(px, py)) {
+        tone[py * n + px] = 0;
+        const lx = px - 1;
+        const ly = py - 1;
+        if (interior(lx, ly) && tone[ly * n + lx]! > 0) tone[ly * n + lx] = Math.min(4, tone[ly * n + lx]! + 1);
+      }
+      a += (rng.nextFloat() - 0.5) * 1.1;
+      x += Math.cos(a);
+      y += Math.sin(a);
+    }
+  }
+}
+
+/**
+ * A frost cap: every body pixel past a wavy line across one end of the rock takes the cap ramp's tone of the same
+ * brightness (the cap keeps the rock's planes and light), one tone lighter on the cap's own lit edge.
+ */
+function drawCap(out: Raster, rng: SeededRandom, spec: AsteroidSpec, ramp: string, c: number, maxR: number, inside: (x: number, y: number) => boolean, palette: Palette): void {
+  const top = palette.rampLength(ramp) - 1;
+  const bodyTop = palette.rampLength(spec.ramp) - 1;
+  // The cap sits on the upper half of the rock, toward the light more often than not.
+  const pole = -Math.PI / 2 + (rng.nextFloat() - 0.5) * 1.6;
+  const ux = Math.cos(pole);
+  const uy = Math.sin(pole);
+  const phase = rng.nextFloat() * Math.PI * 2;
+  for (let y = 0; y < out.height; y++) {
+    for (let x = 0; x < out.width; x++) {
+      if (!inside(x, y)) continue;
+      const along = ((x + 0.5 - c) * ux + (y + 0.5 - c) * uy) / maxR;
+      const across = ((x + 0.5 - c) * -uy + (y + 0.5 - c) * ux) / maxR;
+      const line = 0.3 + Math.sin(across * 7 + phase) * 0.08;
+      if (along < line) continue;
+      // Which tone the rock had here, by matching its colour against its own ramp.
+      const have = out.get(x, y);
+      let t = 2;
+      for (let k = 0; k <= bodyTop; k++) {
+        const rc = palette.colour(spec.ramp, k);
+        if (rc[0] === have[0] && rc[1] === have[1] && rc[2] === have[2]) t = k;
+      }
+      const edge = along < line + 0.07;
+      out.set(x, y, palette.colour(ramp, Math.min(top, Math.max(1, Math.round((t * top) / Math.max(1, bodyTop))) + (edge ? 1 : 0))));
+    }
+  }
+}
+
+/**
+ * A rich lode: long bright seams in the fleck ramp's two top tones from one side of the main lump across to the
+ * other, a glint (a cross of the next tone) every few pixels. It reads at any zoom as "more of the resource here",
+ * whatever the resource's own mark is.
+ */
+function drawLode(out: Raster, rng: SeededRandom, spec: AsteroidSpec, body: Body, inside: (x: number, y: number) => boolean, palette: Palette): void {
+  const top = palette.rampLength(spec.fleckRamp) - 1;
+  const interior = (x: number, y: number): boolean => inside(x, y) && inside(x - 1, y) && inside(x + 1, y) && inside(x, y - 1) && inside(x, y + 1);
+  for (let i = 0; i < (spec.lode ?? 0); i++) {
+    const a0 = rng.nextFloat() * Math.PI * 2;
+    let x = body.cx + Math.cos(a0) * body.r * 0.62;
+    let y = body.cy + Math.sin(a0) * body.r * 0.62;
+    let a = a0 + Math.PI + (rng.nextFloat() - 0.5) * 0.6;
+    const length = Math.max(4, Math.floor(body.r * (1.0 + rng.nextFloat() * 0.4)));
+    for (let k = 0; k < length; k++) {
+      const px = Math.round(x);
+      const py = Math.round(y);
+      if (interior(px, py)) {
+        out.set(px, py, palette.colour(spec.fleckRamp, k % 2 === 0 ? top : Math.max(0, top - 1)));
+        // A second pixel thickens the seam on its shaded side (lower-right), one tone down.
+        if (body.r > 10 && interior(px + 1, py + 1)) out.set(px + 1, py + 1, palette.colour(spec.fleckRamp, Math.max(0, top - 2)));
+        if (k % 5 === 2) for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) if (interior(px + ox, py + oy)) out.set(px + ox, py + oy, palette.colour(spec.fleckRamp, Math.max(0, top - 1)));
+      }
+      a += (rng.nextFloat() - 0.5) * 0.5;
+      x += Math.cos(a);
+      y += Math.sin(a);
+    }
   }
 }

@@ -62,8 +62,8 @@ export function hubTabs(host: PanelHost, o: HubOpen): TabItem[] {
     ];
   }
   if (o.tab === 'codex') {
-    const ICON: Record<CodexTab, HudIcon> = { creatures: 'creature', peoples: 'people', languages: 'language', ships: 'ship', factions: 'faction' };
-    const LABEL: Record<CodexTab, string> = { creatures: 'Creatures', peoples: 'Peoples', languages: 'Languages', ships: 'Ships', factions: 'Factions' };
+    const ICON: Record<CodexTab, HudIcon> = { creatures: 'creature', peoples: 'people', rocks: 'rock', languages: 'language', ships: 'ship', factions: 'faction' };
+    const LABEL: Record<CodexTab, string> = { creatures: 'Creatures', peoples: 'Peoples', rocks: 'Rocks', languages: 'Languages', ships: 'Ships', factions: 'Factions' };
     return CODEX_TABS.map((t) => ({ id: t === 'factions' ? 'btn-standing' : `codex-tab-${t}`, icon: ICON[t], label: LABEL[t], selected: o.sub === t, onClick: sub(t) }));
   }
   return [];

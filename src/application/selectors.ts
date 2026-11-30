@@ -29,6 +29,8 @@ import { cargoUsed, type BuildingState, type ColonyState, type ContractState, ty
 import { evaluateFit, shipStats, slotBlocker, sustainedShare, type ShipStats } from '../domain/stats.ts';
 import { heatOutputPermille, lockoutSeconds, phaseActive, phaseBlocker, subsystemDown } from '../domain/systems.ts';
 import { DAMAGE_TYPES, SUBSYSTEMS, type CombatRulesDef, type DamageType, type EnemyDef } from '../domain/content-types.ts';
+import { hardnessWords, rockLook, type SizeClass } from '../domain/rock-looks.ts';
+import { edgeDepth } from '../domain/edge.ts';
 
 /** Read-only views for the UI. The UI never recomputes game rules itself. */
 
@@ -73,6 +75,11 @@ export function heatView(content: Content, state: GameState): HudView['heat'] {
 /** A moving hazard band's telegraph (or you being inside one), your knocked-out subsystem with its countdown, and incoming missiles. */
 function alertLine(content: Content, state: GameState): string | null {
   const parts: string[] = [];
+  // Past the beacon net (M6-WORLD-01): the wilds, and the autopilot when it has the helm.
+  if (state.dockedAt === null) {
+    if (state.edgeRecall !== null) parts.push('IN THE WILDS: AUTOPILOT HAS THE HELM');
+    else if (edgeDepth(sectorOf(content, state), state.ship.x, state.ship.y) > 0) parts.push('IN THE WILDS: NO BEACONS, NO COMMS');
+  }
   const band = bandAlert(content, state);
   if (band !== null) parts.push(band);
   const spores = sporesAlert(state);
@@ -204,7 +211,16 @@ export interface TargetView {
    * people, a creature's species, or the living growth a rock is cut from. Absent for plain rock and crewed ships.
    */
   readonly reading?: SpeciesReading;
+  /** A rock's look read out (M6-WORLD-01): its size class, whether it is rich, how hard it cuts. */
+  readonly look?: readonly string[];
 }
+
+/** What each size class means for a pilot (the info panel's line; docs/design/world-edges-and-rocks.md). */
+const SIZE_WORDS: Readonly<Record<SizeClass, string>> = {
+  boulder: 'the most ore, and it does not move',
+  rock: 'an ordinary load, and it stays put',
+  meteoroid: 'a small load; a bump knocks it loose and it drifts home again',
+};
 
 /** The DEEP SCAN button for a landmark or rock, or SCANNING with progress while one runs. */
 function deepScanAction(content: Content, state: GameState, known: boolean): { secondary?: ContextAction } {
@@ -258,7 +274,16 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
       action = { kind: 'mine', label: 'MINE', enabled: blocker === null, reason: blocker === null ? 'In range' : miningBlockerText(blocker) };
     }
     const reef = organism?.label === 'Living growth';
-    return { id: asteroid.id, kind: reef ? 'reef' : 'rock', name: reef ? 'Living reef' : 'Asteroid', detail, sprite: `${resource.asteroidSprite}.${asteroid.kind}`, status: [], distance, x: asteroid.x, y: asteroid.y, radius: asteroid.radius, action, ...deepScanAction(content, state, known), ...(organism ? { reading: organism } : {}) };
+    // What its look says (src/domain/rock-looks.ts): size class, richness and, for a meteoroid, that it drifts.
+    const look = rockLook(content, state.sectorId, asteroid);
+    const size = look.sizeClass.charAt(0).toUpperCase() + look.sizeClass.slice(1);
+    const name = reef ? 'Living reef' : look.rich ? `Rich ${look.sizeClass}` : size;
+    const lookLines = [
+      `${size}${reef ? ' of reef' : ''}: ${SIZE_WORDS[look.sizeClass]}`,
+      ...(look.rich ? ['Bright lode: rich, half again the usual yield for its size here'] : []),
+      `${hardnessWords(resource.hardnessPermille).charAt(0).toUpperCase()}${hardnessWords(resource.hardnessPermille).slice(1)}`,
+    ];
+    return { id: asteroid.id, kind: reef ? 'reef' : 'rock', name, detail, sprite: look.sprite, look: lookLines, status: [], distance, x: asteroid.x, y: asteroid.y, radius: asteroid.radius, action, ...deepScanAction(content, state, known), ...(organism ? { reading: organism } : {}) };
   }
 
   const station = sector.stations.find((s) => s.id === state.target);

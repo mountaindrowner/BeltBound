@@ -38,11 +38,66 @@ const asteroidFileSchema = z.strictObject({
       fronds: z.number().int().min(0).max(8).optional(),
       segments: z.number().int().min(0).max(12).optional(),
       inlays: z.number().int().min(0).max(12).optional(),
+      stretch: z.number().min(1).max(2).optional(),
+      cracks: z.number().int().min(0).max(8).optional(),
+      lobes: z.number().int().min(2).max(4).optional(),
+      cap: z.string().optional(),
+      lode: z.number().int().min(0).max(6).optional(),
       ramp: z.string(),
       fleckRamp: z.string(),
     }),
   ),
+  /**
+   * The look grammar (M6-WORLD-01, docs/design/world-edges-and-rocks.md): every listed family's three sizes get two
+   * more forms (ids `-b`, `-c`: seed and form parameters from `forms`) and a rich version of all three forms (`-rich`,
+   * `-b-rich`, `-c-rich`: the same silhouette with more of the resource's mark and a bright lode).
+   */
+  looks: z.strictObject({
+    note: z.string(),
+    forms: z.record(z.string().regex(/^[a-z]+$/), z.strictObject({ seedOffset: z.number().int(), stretch: z.number().min(1).max(2).optional(), cracks: z.number().int().min(0).max(8).optional(), lobes: z.number().int().min(2).max(4).optional(), cap: z.string().optional() })),
+    rich: z.strictObject({ flecksPercent: z.number().int().min(100).max(400), featuresPercent: z.number().int().min(100).max(300), lodePer38px: z.number().min(0.5).max(4) }),
+    families: z.record(z.string().regex(/^asteroid\.[a-z0-9-]+$/), z.tuple([z.string(), z.string()])),
+  }),
 });
+type AsteroidFile = z.infer<typeof asteroidFileSchema>;
+type AsteroidEntry = AsteroidFile['asteroids'][number];
+/** The size classes every look comes in (the domain's ASTEROID_KINDS). */
+const ROCK_SIZES = ['small', 'medium', 'large'] as const;
+const FEATURES = ['crystals', 'veins', 'pockets', 'vents', 'fronds', 'inlays'] as const;
+
+/** Expand the look grammar into explicit specs: the authored base rocks, then each family's forms and rich versions. */
+export function expandAsteroidLooks(file: AsteroidFile, errors: string[]): AsteroidEntry[] {
+  const out: AsteroidEntry[] = [...file.asteroids];
+  const byId = new Map(file.asteroids.map((a) => [a.id, a]));
+  const { forms, rich, families } = file.looks;
+  const richOf = (a: AsteroidEntry, id: string): AsteroidEntry => {
+    const more: Partial<Record<(typeof FEATURES)[number], number>> = {};
+    for (const f of FEATURES) if ((a[f] ?? 0) > 0) more[f] = Math.min(12, Math.ceil((a[f]! * rich.featuresPercent) / 100));
+    return { ...a, ...more, id, oreFlecks: Math.min(24, Math.ceil(((a.oreFlecks + 1) * rich.flecksPercent) / 100)), lode: Math.max(1, Math.round((rich.lodePer38px * a.size) / 38)) };
+  };
+  for (const [family, names] of Object.entries(families)) {
+    for (const size of ROCK_SIZES) {
+      const base = byId.get(`${family}.${size}`);
+      if (!base) {
+        errors.push(`asteroid looks: ${family} has no ${size} base rock`);
+        continue;
+      }
+      out.push(richOf(base, `${base.id}-rich`));
+      for (const [k, name] of names.entries()) {
+        const form = forms[name];
+        if (!form) {
+          errors.push(`asteroid looks: ${family} uses unknown form ${name}`);
+          continue;
+        }
+        const letter = k === 0 ? 'b' : 'c';
+        const { seedOffset, ...shape } = form;
+        const spec: AsteroidEntry = { ...base, ...shape, id: `${base.id}-${letter}`, seed: base.seed + seedOffset };
+        out.push(spec, richOf(spec, `${spec.id}-rich`));
+      }
+    }
+  }
+  return out;
+}
 
 const layerBase = { id: z.string().regex(/^bg\.[a-z0-9-]+\.[a-z0-9-]+$/), seed: z.number().int(), parallax: z.number().min(0).max(0.5) };
 /** Body centre as a fraction of the view; big bodies may sit mostly off screen. */
@@ -215,7 +270,7 @@ export function buildArt(): ArtBuild {
     const parts = [l.hull, ...l.mounts.map((m) => m.kit)].map((id) => recipes.get(id)!);
     add(composeLoadout(l, recipes, palette), parts.every((p) => p.approval === 'approved') ? 'approved' : 'candidate');
   }
-  for (const spec of asteroidFile.asteroids) {
+  for (const spec of expandAsteroidLooks(asteroidFile, errors)) {
     add({ id: spec.id, raster: generateAsteroid(spec, palette), pivot: [spec.size / 2, spec.size / 2], anchors: [] }, asteroidFile.approval);
   }
   const pixellabSprites = addBespokeCreatures(errors, sprites);
