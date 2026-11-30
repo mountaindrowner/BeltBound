@@ -1,6 +1,7 @@
 import { applyCommand, type Command } from '../domain/commands.ts';
 import type { Content } from '../domain/content-types.ts';
 import type { FlightInput, ShipState } from '../domain/flight.ts';
+import { appendMessages, type MessageDraft } from '../domain/message-log.ts';
 import { createNewGame } from '../domain/new-game.ts';
 import { applyOffline, type OfflineResult } from '../domain/offline.ts';
 import { fail, type GameEvent, type GameState, type Result } from '../domain/state.ts';
@@ -85,6 +86,19 @@ export class Game {
   /** Mark the colony as accounted for up to `nowMs` (called on every save while playing). */
   recordWallClock(nowMs: number): void {
     if (Number.isFinite(nowMs) && nowMs > 0) this.current = { ...this.current, wallClockMs: Math.floor(nowMs) };
+  }
+
+  /**
+   * Keep news in the saved message log (M5-HUD-02): src/domain/message-log.ts validates every draft and stamps the
+   * game time and place; a refused batch changes nothing. Like the wall clock, this is bookkeeping, not a player
+   * intent: nothing in the simulation reads the log, so it is no command and bumps no revision.
+   */
+  logMessages(drafts: readonly MessageDraft[]): boolean {
+    if (drafts.length === 0) return true;
+    const result = appendMessages(this.current, drafts);
+    if (!result.ok) return false;
+    this.current = result.value;
+    return true;
   }
 
   /** Replace the whole state (new game / load). */

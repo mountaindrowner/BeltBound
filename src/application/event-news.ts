@@ -1,0 +1,264 @@
+import type { Content } from '../domain/content-types.ts';
+import { LINK_TICKS } from '../domain/boarding.ts';
+import { SIM_HZ } from '../domain/clock.ts';
+import { homeStation } from '../domain/combat.ts';
+import { translate } from '../domain/language.ts';
+import { clipMessage, type MessageCategory, type MessageDraft } from '../domain/message-log.ts';
+import { hailOf, passing } from '../domain/patrols.ts';
+import type { GameEvent, GameState } from '../domain/state.ts';
+import { sectorOfSite } from '../domain/world.ts';
+import { chapter6Toast, creatureEndToast } from './chapter6-views.ts';
+import type { HudIcon } from './hud-views.ts';
+import { factionName, selectTarget, withControlSide } from './selectors.ts';
+import { setPieceToast } from './set-piece-toasts.ts';
+
+/**
+ * What the game tells the player when things happen (M5-HUD-02): each batch of events becomes news, one item per
+ * message, in the order the flight HUD shows them, each with its category for the saved message log
+ * (src/domain/message-log.ts). Moved here from src/app/main.ts so the HUD's toasts and the log are the same words,
+ * written by the application layer from events, and testable. Pure apart from a little presentation memory (which
+ * hostiles hailed, flew in a wing or were what kind of thing), never game state: it reads the state after the
+ * events and changes nothing.
+ */
+export interface News {
+  readonly text: string;
+  readonly category: MessageCategory;
+  /** How long the toast shows (the HUD clamps it). */
+  readonly ms?: number;
+  /** The HUD's few words and icon, when the caller chose them (else the HUD picks from the text). */
+  readonly short?: string;
+  readonly icon?: HudIcon;
+  /** Show the toast this long after the batch (a rank after the phrase that earned it); logged at once all the same. */
+  readonly delayMs?: number;
+  /** False: told another way on the HUD (the sector name on arrival), so it goes into the log only. */
+  readonly toast: boolean;
+}
+
+/** The category of each event's news, where the event says something (the set pieces' and chapter 6's included). */
+export const EVENT_CATEGORY: Readonly<Partial<Record<GameEvent['type'], MessageCategory>>> = {
+  // Missions, contracts, set pieces and expeditions.
+  MissionCompleted: 'missions', ObjectiveCompleted: 'missions', ContractCompleted: 'missions', ContractAbandoned: 'missions',
+  ScenarioArmed: 'missions', ScenarioStarted: 'missions', ScenarioPaused: 'missions', ScenarioEnded: 'missions', RunWaypoint: 'missions',
+  ExpeditionLaunched: 'missions', ExpeditionEvent: 'missions', HaulCheckpoint: 'missions', ExpeditionCompleted: 'missions', Rescued: 'missions',
+  // Trade, credits and things given or bought.
+  Sold: 'trade', ShipSold: 'trade', FleetSold: 'trade', DroneSold: 'trade', DockTraded: 'trade', CreditsPaid: 'trade', HullBought: 'trade',
+  Repaired: 'trade', AmendsMade: 'trade', Salvaged: 'trade', HullGiven: 'trade', GoodsGiven: 'trade', ModuleGiven: 'trade', BuildingGranted: 'trade',
+  DroneGiven: 'trade', HullGranted: 'trade', EscrowSettled: 'trade', HullManufactured: 'trade', HullContracted: 'trade', FleetBought: 'trade', ModuleInstalled: 'trade',
+  // Combat: hostiles, boarding, bosses and their mechanics.
+  EnemySpawned: 'combat', EnemyDestroyed: 'combat', EnemyLeft: 'combat', EnemyDisabled: 'combat', ShipDisabled: 'combat', PatrolProvoked: 'combat',
+  BoardingStarted: 'combat', BoardingBroken: 'combat', BoardingRepelled: 'combat', ShipCaptured: 'combat', EnemySurrendered: 'combat', WreckRecovered: 'combat',
+  BossPhaseChanged: 'combat', EncounterWithdrew: 'combat', WaveLaunched: 'combat', AllyLost: 'combat', EscortsLaunched: 'combat', GeneratorDown: 'combat',
+  GeneratorRestored: 'combat', RamHit: 'combat', PlatesBroken: 'combat', PlatesRegrown: 'combat', LureReleased: 'combat', CoolantVented: 'combat',
+  EscortLost: 'combat', LimbBroken: 'combat', BeaconDown: 'combat', SentryDown: 'combat',
+  // Discovery: places, scans, languages, claims and vaults.
+  SectorChanged: 'discovery', LaneJumped: 'discovery', Discovered: 'discovery', ScanPulsed: 'discovery', DeepScanned: 'discovery', DeepScanBroken: 'discovery',
+  PhraseLearned: 'discovery', FluencyReached: 'discovery', Claimed: 'discovery', ClaimSlotsRaised: 'discovery', OrganismScanned: 'discovery',
+  NoduleScanned: 'discovery', GlyphRevealed: 'discovery', VaultConsolePowered: 'discovery', VaultSurge: 'discovery', VaultOpened: 'discovery',
+  // Comms: calls, hails, radio chatter and standing with the factions.
+  TransmissionQueued: 'comms', PatrolHailed: 'comms', ChatterHeard: 'comms', ReputationBandChanged: 'comms',
+  // System: the ship, the hold, hazards, the fleet and the claims at work, the tutorial.
+  MiningStopped: 'system', HazardEntered: 'system', BandWarning: 'system', BandEntered: 'system', FleetJobEnded: 'system', FuelRanOut: 'system',
+  SupplyUsed: 'system', ShipSwitched: 'system', TutorialAdvanced: 'system', TutorialReplayed: 'system',
+};
+
+const REASONS: Readonly<Record<string, string>> = { 'cargo-full': 'Cargo full: sell at a station', 'out-of-range': 'Out of range — mining stopped', depleted: 'Rock mined out', 'no-tool': 'No mining tool fitted' };
+const SHORT_REASONS: Readonly<Record<string, string>> = { 'cargo-full': 'Hold full', 'out-of-range': 'Out of range', depleted: 'Rock mined out', 'no-tool': 'No mining tool' };
+const BANDS = ['allied', 'trusted', 'neutral', 'restricted', 'hostile'];
+const fmt = (n: number): string => n.toLocaleString('en-US');
+
+/** The drafts the saved log takes from a batch of news (text fitted to the log's rules). */
+export function newsDrafts(news: readonly News[]): MessageDraft[] {
+  return news.map((n) => ({ category: n.category, text: clipMessage(n.text) })).filter((d) => d.text.length > 0);
+}
+
+export class EventNews {
+  private readonly content: Content;
+  /** Patrols that hailed and moved on, so their leaving is not called a pirate breaking off. */
+  private readonly hailed = new Set<string>();
+  /** Wing ships (escorts, set-piece raiders, interceptors): their coming and going is told by the set piece's news. */
+  private readonly wing = new Set<string>();
+  /** What each spawned enemy was, so a creature's or a construct's end is not told as a pirate's. */
+  private readonly spawned = new Map<string, string>();
+
+  constructor(content: Content) {
+    this.content = content;
+  }
+
+  /** The news in one batch of events, given the state after them; `mirrored` names the stick's side in tutorial lines. */
+  read(state: GameState, events: readonly GameEvent[], mirrored: boolean): News[] {
+    const content = this.content;
+    const out: News[] = [];
+    const say = (e: GameEvent, text: string, ms?: number, short?: string, icon?: HudIcon, delayMs?: number): void => {
+      out.push({ text, category: EVENT_CATEGORY[e.type] ?? 'system', toast: true, ...(ms === undefined ? {} : { ms }), ...(short === undefined ? {} : { short }), ...(icon === undefined ? {} : { icon }), ...(delayMs === undefined ? {} : { delayMs }) });
+    };
+    const stationName = (id: string): string => [...content.sectors.values()].flatMap((x) => x.stations).find((x) => x.id === id)?.name ?? 'the station';
+    const speakerOf = (dialogue: string): string => {
+      const d = content.dialogues.get(dialogue)!;
+      return d.nodes[d.start]!.speaker;
+    };
+    for (const e of events) {
+      if (e.type === 'TutorialReplayed' && e.finished) say(e, 'That is the basics again. Lessons in the journal have the rest.', 3500);
+    }
+    for (const e of events) {
+      if (e.type === 'MiningStopped' && REASONS[e.reason]) say(e, REASONS[e.reason]!, 2200, SHORT_REASONS[e.reason], e.reason === 'cargo-full' ? 'cargo' : 'mine');
+      if (e.type === 'Sold') say(e, `Sold ${e.units} for ${fmt(e.credits)} Cr${e.fee > 0 ? ` (brokerage ${fmt(e.fee)})` : ''}`, 2200, `Sold ${e.units}`, 'cargo');
+      if (e.type === 'ModuleInstalled') say(e, `${content.modules.get(e.module)!.name} fitted`);
+      if (e.type === 'Claimed') say(e, state.colonies.length > 1 ? `Claim registered: claim ${state.colonies.length} of ${state.claimSlots}. This rock is yours too.` : 'Claim registered. This rock is yours.');
+      if (e.type === 'LaneJumped') say(e, `Lane transit to ${content.systems.get(e.system)!.name}… (${e.fuel} fuel cell burned)`, 2600, `Lane transit · ${e.fuel} fuel`, 'gate');
+      // Arriving, the sector's name shows and fades (M5-HUD-01); the message log keeps the line.
+      if (e.type === 'SectorChanged') {
+        const to = content.sectors.get(e.to)!;
+        out.push({ text: events.some((x) => x.type === 'LaneJumped') ? `Entered ${content.systems.get(to.system)!.name}: ${to.name}` : `Entered ${to.name}`, category: 'discovery', toast: false });
+      }
+      if (e.type === 'HazardEntered') {
+        const hz = [...content.sectors.values()].flatMap((x) => x.hazards).find((x) => x.id === e.hazard);
+        say(e, `${hz?.name ?? 'Heat vent'}: your shields are burning. Get clear.`, 3000);
+      }
+      if (e.type === 'Discovered') {
+        const l = content.sectors.get(state.sectorId)!.landmarks.find((x) => x.id === e.landmark);
+        if (l) say(e, `Scanner: ${l.name} charted`);
+      }
+      if (e.type === 'Salvaged') say(e, `Salvaged ${[e.credits > 0 ? `${e.credits} Cr` : '', ...Object.entries(e.cargo).map(([r, n]) => `${n} ${content.resources.get(r)!.name.toLowerCase()}`)].filter(Boolean).join(', ')}`);
+      if (e.type === 'TutorialAdvanced' && e.step === content.tutorialSteps.length - 1 && !state.tutorial.skipped && !events.some((x) => x.type === 'MissionCompleted')) say(e, withControlSide(content.tutorialSteps[e.step]!.text, mirrored));
+      const piece = setPieceToast(content, state, e);
+      if (piece) say(e, piece.text, piece.ms, piece.short);
+      const nacre = chapter6Toast(content, state, e);
+      if (nacre) say(e, nacre.text, nacre.ms, nacre.short);
+      if (e.type === 'EnemySpawned') this.spawned.set(e.enemy, e.def);
+      const wild = e.type === 'EnemyDestroyed' || e.type === 'EnemyLeft' ? content.enemies.get(this.spawned.get(e.enemy) ?? '') : undefined;
+      if (e.type === 'EnemySpawned' && state.encounter.wing.some((w) => w.id === e.enemy)) this.wing.add(e.enemy);
+      if ((e.type === 'EnemySpawned' || e.type === 'EnemyDestroyed' || e.type === 'EnemyLeft') && this.wing.has(e.enemy)) {
+        if (e.type !== 'EnemySpawned') this.wing.delete(e.enemy);
+        if (e.type === 'EnemyDestroyed') say(e, wild && (wild.creature || wild.construct) ? `${wild.name} down.` : 'Raider down.', 1600);
+        continue;
+      }
+      // A scripted creature's end (the Glassmother felled or calmed, the Comet Maw lured off) in its own words.
+      if ((e.type === 'EnemyDestroyed' || e.type === 'EnemyLeft') && wild?.creature) {
+        const how = events.find((x) => x.type === 'EncounterResolved');
+        const text = creatureEndToast(content, wild.id, how?.type === 'EncounterResolved' ? how.outcome : e.type === 'EnemyDestroyed' ? 'destroyed' : 'stood-down');
+        if (text) say(e, text, 4000);
+        continue;
+      }
+      if (e.type === 'EnemySpawned') {
+        const def = content.enemies.get(e.def)!;
+        const refuge = homeStation(content, content.sectors.get(state.sectorId)!).station.name;
+        const enemy = state.encounter.enemy;
+        const checking = enemy !== null && enemy.id === e.enemy && passing(def, enemy, state);
+        say(e, def.boss ? `${def.name}, ${def.boss.title}, comes about. Read its telegraphs; break off past its post to retreat.` : checking ? `${def.name} on scope: it is coming to check your transponder. Hold your fire.` : `${def.name} closing in! Tap ATTACK, or run for ${refuge}.`, def.boss ? 5000 : checking ? 3200 : 2200, def.boss ? `${def.name} comes about` : checking ? `${def.name} · hold fire` : `${def.name} closing in`, def.boss || !checking ? 'warn' : 'shield');
+      }
+      if (e.type === 'PatrolHailed') {
+        this.hailed.add(e.enemy);
+        const def = content.enemies.get(e.def)!;
+        say(e, `${def.name}: “${hailOf(def, state)?.text ?? ''}”`, e.warning ? 6000 : 4500);
+      }
+      if (e.type === 'PatrolProvoked') say(e, `You fired on ${factionName(content, e.faction)} security. They will remember this, and they are shooting back.`, 4500);
+      if (e.type === 'EnemyDestroyed') say(e, e.bounty > 0 ? `Pirate destroyed. Bounty +${fmt(e.bounty)} Cr` : 'Ship destroyed. Nobody pays a bounty on this one.', 2200, e.bounty > 0 ? 'Pirate destroyed' : 'Ship destroyed', 'attack');
+      if (e.type === 'EnemyLeft') say(e, this.hailed.has(e.enemy) ? 'The patrol moved on.' : e.reason === 'fled' ? 'The pirate limped away.' : 'The pirate broke off.');
+      if (e.type === 'ShipDisabled') {
+        const lost = Object.entries(e.lost).map(([id, n]) => `${n} ${content.resources.get(id)!.name.toLowerCase()}`).join(', ');
+        say(e, `${state.shipName} disabled and towed to ${stationName(e.station)}. Tow fee ${e.fee} Cr${lost ? `, lost ${lost}` : ''}. Repair in the Workshop.`, 6000);
+      }
+      if (e.type === 'EnemyDisabled') {
+        const t = selectTarget(content, state);
+        const kinds = [t?.secondary?.kind, t?.tertiary?.kind];
+        const board = kinds.includes('board');
+        const terms = kinds.includes('surrender');
+        say(e, board && terms ? 'Engines and guns down! BOARD it, offer its crew TERMS, or finish it.' : board ? 'Engines and guns down! Close in and BOARD, or finish it.' : terms ? 'Engines and guns down! Offer its crew TERMS, or finish it.' : 'Engines and guns down! Fit a boarding pod to take ships like this.', 4000, board ? 'Disabled · BOARD it' : terms ? 'Disabled · offer TERMS' : 'Engines and guns down', 'disabled');
+      }
+      if (e.type === 'BoardingStarted') say(e, `Pod attached. Hold position for ${LINK_TICKS / SIM_HZ} seconds.`);
+      if (e.type === 'BoardingBroken' && e.reason !== 'cancelled') say(e, { range: 'Boarding link broken: you drifted out of range.', shields: 'Boarding link broken: its shields came back.', docked: 'Boarding team recalled.', gone: 'Boarding team recalled.' }[e.reason]);
+      if (e.type === 'BoardingRepelled') say(e, 'Boarders repelled: its crew held the bridge.', 4000);
+      if (e.type === 'ShipCaptured') say(e, `Captured a ${content.hulls.get(e.hull)!.name}! It is parked at ${stationName(e.station)}.${e.chargeUsed ? ' One boarding charge used.' : ''} Its owners will remember this.`, 6000);
+      if (e.type === 'ShipSold') say(e, `Broker paid ${fmt(e.credits)} Cr.${e.modulesReturned > 0 ? ` ${e.modulesReturned} module(s) moved to your locker.` : ''}`);
+      if (e.type === 'ContractCompleted') say(e, `Contract complete: +${fmt(e.credits)} Cr, +${e.reputation} ${factionName(content, e.faction)} standing.`, 4000, 'Contract complete', 'objective');
+      if (e.type === 'ContractAbandoned') say(e, `Contract abandoned. ${factionName(content, e.faction)} standing ${e.reputation}.`);
+      if (e.type === 'ReputationBandChanged') {
+        const name = factionName(content, e.faction);
+        const worse = BANDS.indexOf(e.to) > BANDS.indexOf(e.from);
+        const owns = [...content.sectors.values()].some((s) => s.stations.some((st) => st.faction === e.faction));
+        const what = { hostile: owns ? 'prices +25% and no work at their stations' : 'their raiders will hunt you', restricted: owns ? 'prices +10% at their stations' : 'one step from open war', neutral: 'standard terms again', trusted: 'prices -5% and an extra job at their stations', allied: 'prices -10% and an extra job at their stations' }[e.to];
+        say(e, `${worse ? 'Warning: ' : ''}${name} now ${e.to}: ${what}.`, 6000);
+      }
+      if (e.type === 'AmendsMade') say(e, `Restitution paid: ${fmt(e.credits)} Cr. ${factionName(content, e.faction)} will deal with you again.`);
+      if (e.type === 'ScanPulsed') say(e, e.signals === 0 ? 'Pulse: nothing within 1,500.' : `Pulse: ${e.signals} signal${e.signals === 1 ? '' : 's'} within 1,500${e.newSignals.length > 0 ? ` · ${e.newSignals.length} new` : ''}.`, 2200, e.signals === 0 ? 'Nothing near' : `${e.signals} signal${e.signals === 1 ? '' : 's'}${e.newSignals.length > 0 ? ` · ${e.newSignals.length} new` : ''}`, 'scan');
+      if (e.type === 'DeepScanned') {
+        const view = selectTarget(content, state);
+        say(e, view ? `Deep scan: ${view.name} · ${view.detail}` : 'Deep scan complete.', 4000);
+      }
+      if (e.type === 'DeepScanBroken' && e.reason === 'range') say(e, 'Deep scan lost: out of range.');
+      if (e.type === 'FleetSold') {
+        const ship = state.hangar.find((x) => x.id === e.ship);
+        say(e, `${ship?.name ?? 'Your ship'} sold ${e.units} ${content.resources.get(e.resource)!.name.toLowerCase()} for ${fmt(e.credits)} Cr`);
+      }
+      if (e.type === 'FleetJobEnded') {
+        const ship = state.hangar.find((x) => x.id === e.ship);
+        say(e, e.reason === 'damaged' ? `${ship?.name ?? 'Your ship'} came home damaged: fly it and repair it before its next job.` : `${ship?.name ?? 'Your ship'} is back and standing by.`, 4000);
+      }
+      if (e.type === 'PhraseLearned') {
+        const lang = content.languages.get(e.language)!;
+        const p = lang.phrases.find((x) => x.id === e.phrase)!;
+        say(e, `${lang.name} phrase learned: [${p.glyphs}] “${p.meaning}” (${e.known}/${lang.phrases.length})`, 4500, `Phrase learned · ${e.known}/${lang.phrases.length}`, 'talk');
+      }
+      if (e.type === 'FluencyReached') {
+        const lang = content.languages.get(e.language)!;
+        say(e, `${lang.name}: you are now ${content.fluency.find((r) => r.id === e.rank)!.name}. Klykk favour clauses pay more; translations say more.`, 5000, undefined, undefined, 4600);
+      }
+      if (e.type === 'ChatterHeard') {
+        const t = translate(content, state, e.utterance);
+        say(e, `Radio (${t.language.name}): ${t.tokens.map((x) => `[${x.glyphs}]`).join(' ')} “${t.text}”`, 5000, undefined, undefined, 2300);
+      }
+      if (e.type === 'HullBought') say(e, `${content.hulls.get(e.hull)!.name} bought. It waits in the Hangar.`);
+      if (e.type === 'ShipSwitched') say(e, `Now flying your ${state.shipName}.`);
+      if (e.type === 'Repaired') say(e, `Repaired ${e.hull} hull for ${e.credits} Cr`);
+      if (e.type === 'DroneSold') say(e, `Cargo drone sold ${e.units} ${content.resources.get(e.resource)!.name.toLowerCase()} for ${e.credits} Cr`);
+      if (e.type === 'DockTraded') {
+        const name = content.resources.get(e.resource)!.name.toLowerCase();
+        say(e, e.kind === 'sell' ? `Trade dock sold ${e.units} ${name} for ${fmt(e.credits)} Cr` : `Trade dock bought ${e.units} ${name} for ${fmt(e.credits)} Cr`);
+      }
+      if (e.type === 'FuelRanOut') {
+        const rock = content.sectors.get(sectorOfSite(content, e.site))!.claimSites.find((s) => s.id === e.site)!.claimedName;
+        const def = state.colonies.find((c) => c.site === e.site)?.buildings.find((b) => b.id === e.building)?.def;
+        const building = def === undefined ? undefined : content.buildings.get(def);
+        const fuel = building?.fuel ? content.resources.get(building.fuel.resource)!.name.toLowerCase() : 'fuel';
+        say(e, `${rock}: the ${building?.name.toLowerCase() ?? 'reactor'} is out of ${fuel}s and has gone dark.`, 4500);
+      }
+      if (e.type === 'ClaimSlotsRaised') say(e, `Claim licence widened: you may hold ${e.slots} claims.`, 4500);
+      if (e.type === 'SupplyUsed') say(e, `${content.supplies.get(e.supply)!.name} used: +${e.hull} hull`);
+      if (e.type === 'ModuleGiven') say(e, `${content.modules.get(e.module)!.name} added to your spare modules: fit it at a workshop.`, 4000);
+      if (e.type === 'BuildingGranted') say(e, `Parts for a ${content.buildings.get(e.building)!.name.toLowerCase()} are waiting at your rock: the next one you build is free.`, 4000);
+      if (e.type === 'DroneGiven') {
+        const name = content.drones.get(e.def)!.name;
+        say(e, e.drone !== null ? `${name} delivered to your drone bay: give it a job (MANAGE at your rock).` : `Every cradle is full, so the ${name.toLowerCase()} came as ${e.credits} Cr instead.`, 4000);
+      }
+      if (e.type === 'HullGranted') say(e, e.ship !== null ? `${content.hulls.get(e.hull)!.name} parked at ${stationName(e.station)}: it is yours.` : `You already fly a ${content.hulls.get(e.hull)!.name} (or have no free berth), so it came as ${fmt(e.credits)} Cr instead.`, 4500);
+      if (e.type === 'CreditsPaid') say(e, `Paid ${fmt(e.credits)} Cr`);
+      if (e.type === 'EnemySurrendered') say(e, `Terms accepted: the crew took ${fmt(e.credits)} Cr and abandoned ship. Your ${content.hulls.get(e.hull)!.name} is parked at ${stationName(e.station)}.`, 6000);
+      if (e.type === 'WreckRecovered') say(e, `Tow attached. The ${content.hulls.get(e.hull)!.name} will wait in the hangar at ${stationName(e.station)}${e.credits > 0 ? ` (tow ${fmt(e.credits)} Cr)` : ''}.`, 5000);
+      if (e.type === 'BossPhaseChanged') {
+        const phase = content.enemies.get(e.def)!.boss!.phases[e.phase]!;
+        say(e, `${content.enemies.get(e.def)!.name} regroups: ${phase.name}. Watch for the telegraph.`, 4000);
+      }
+      if (e.type === 'EncounterWithdrew') say(e, 'It pulls back to its post. Repair and come back when you are ready: it will be waiting.', 4500);
+      if (e.type === 'HullGiven') say(e, `${content.hulls.get(e.hull)!.name} parked in your hangar${e.credits > 0 ? ` for ${fmt(e.credits)} Cr` : ''}.`, 4000);
+      if (e.type === 'GoodsGiven' && e.toStorage === 0 && e.toHold > 0) say(e, `+${e.toHold} ${content.resources.get(e.resource)!.name.toLowerCase()} in the hold`);
+    }
+    // Mission news last, one message per batch, most important first: a completion, then a call, then an objective.
+    const missionDone = events.find((e) => e.type === 'MissionCompleted');
+    const call = events.find((e) => e.type === 'TransmissionQueued');
+    // A required objective is the news when one finishes with an optional one (the vault opening, not its sentries).
+    const objectiveDef = (e: GameEvent) => (e.type === 'ObjectiveCompleted' ? content.missions.get(e.mission)?.stages.flatMap((x) => x.objectives).find((x) => x.id === e.objective) : undefined);
+    const finished = [...events].reverse().filter((e) => e.type === 'ObjectiveCompleted');
+    const objective = finished.find((e) => objectiveDef(e)?.optional === false) ?? finished[0];
+    if (missionDone && missionDone.type === 'MissionCompleted') {
+      const def = content.missions.get(missionDone.mission)!;
+      say(missionDone, `Mission complete: ${def.title}. ${def.rewardText}.`, 4500, 'Mission complete', 'objective');
+      if (call && call.type === 'TransmissionQueued') say(call, `Incoming transmission: ${speakerOf(call.dialogue)}. Tap COMMS.`, 3500, `Call from ${speakerOf(call.dialogue)}`, 'talk', 4600);
+    } else if (call && call.type === 'TransmissionQueued') {
+      say(call, `Incoming transmission: ${speakerOf(call.dialogue)}. Tap COMMS.`, 3500, `Call from ${speakerOf(call.dialogue)}`, 'talk');
+    } else if (objective && objective.type === 'ObjectiveCompleted') {
+      const o = content.missions.get(objective.mission)!.stages.flatMap((x) => x.objectives).find((x) => x.id === objective.objective);
+      if (o) say(objective, `Done: ${o.text}`, 2200, `Done · ${o.short ?? 'objective'}`, 'objective');
+    }
+    return out;
+  }
+}

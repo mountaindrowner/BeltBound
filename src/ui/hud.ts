@@ -23,8 +23,6 @@ const MEASURE_EVERY = 10;
 /** How long a credits change shows ("+1,070 Cr"), and the sector name after arriving. */
 const CREDIT_MS = 1800;
 const ARRIVE_MS = 4000;
-/** The message log keeps this many of the latest toasts (in full) for the pause menu. */
-const LOG_SIZE = 60;
 /** Where the boss bar and its banners sit when moved down: on the bottom edge, between the thumbs (flight-hud.css). */
 const BOSS_LOW_GAP = 12;
 
@@ -41,12 +39,6 @@ export interface HudCallbacks {
   readonly onObjective: () => void;
   /** The info button on the target chip or the boss bar. */
   readonly onInfo: () => void;
-}
-
-export interface HudMessage {
-  readonly text: string;
-  /** Wall-clock milliseconds when it was shown (presentation only). */
-  readonly at: number;
 }
 
 const rectOf = (node: Element | null): Rect | null => {
@@ -121,7 +113,6 @@ export class Hud {
   private toastTimer = 0;
   private creditTimer = 0;
   private arriveTimer = 0;
-  private readonly log: HudMessage[] = [];
   private cache = '';
   private lastCredits: number | null = null;
   private mirrored = false;
@@ -183,23 +174,12 @@ export class Hud {
     this.hud.hidden = !visible;
   }
 
-  /** The latest messages, newest first, in full (the pause menu's message log). */
-  messages(): readonly HudMessage[] {
-    return [...this.log].reverse();
-  }
-
-  /** Into the message log only (news the HUD shows another way, like the sector name on arrival). */
-  note(text: string): void {
-    this.log.push({ text, at: Date.now() });
-    if (this.log.length > LOG_SIZE) this.log.shift();
-  }
-
   /**
-   * One toast at a time, in one place: an icon and a few words; the whole message goes to the message log. `short`
-   * and `iconName` are the caller's own words and icon; without them the first clause and a matching icon are used.
+   * One toast at a time, in one place: an icon and a few words (the whole message is the toast's accessible name; the
+   * saved message log keeps it, src/application/event-news.ts). `short` and `iconName` are the caller's own words and
+   * icon; without them the first clause and a matching icon are used.
    */
   showToast(text: string, ms = 2200, short?: string, iconName?: HudIcon): void {
-    this.note(text);
     const words = short ?? toastShort(text);
     setText(this.toastText, words);
     setIcon(this.toastIconEl, iconName ?? toastIcon(text));
@@ -389,10 +369,12 @@ export class Hud {
         this.chipSize = null;
       }
       this.cardStatus.hidden = target.status.length === 0;
+      // The hint line ("Fly closer · 340") is shown in the info panel only (M5-HUD-02, the owner's answer); the chip
+      // keeps it as screen-reader text and `data-hint`, so its text and accessible name still say it.
       const hint = chipHint(target, bar.primary);
       setText(this.cardRange, hint ?? '');
-      this.cardRange.hidden = hint === null;
-      this.card.setAttribute('aria-label', `${target.name}: ${target.detail}${target.status.length > 0 ? `. ${target.status.map((s) => STATUS_WORDS[s]).join(', ')}` : ''}`);
+      this.card.dataset['hint'] = hint ?? '';
+      this.card.setAttribute('aria-label', `${target.name}: ${target.detail}${target.status.length > 0 ? `. ${target.status.map((s) => STATUS_WORDS[s]).join(', ')}` : ''}${hint ? `. ${hint}` : ''}`);
       // The facts the info panel and the QA script read (kept current while the panel is closed).
       setText(this.targetDetail, target.detail);
       setText(this.targetDefence, target.defence ?? '');
@@ -409,7 +391,7 @@ export class Hud {
     b.dataset['kind'] = a.kind;
     b.dataset['label'] = a.label;
     b.disabled = !a.enabled;
-    b.title = a.reason;
+    b.title = big ? a.reason : `${a.label}: ${a.reason}`;
     b.setAttribute('aria-label', a.enabled ? `${a.label}: ${a.reason}` : `${a.label} unavailable: ${a.reason}`);
     const key = `${big}|${slot.icon}|${slot.word}|${slot.fresh}|${a.progress === undefined ? '' : Math.round(a.progress * 100)}`;
     if (b.dataset['key'] === key) return;
@@ -422,8 +404,9 @@ export class Hud {
       parts.push(ring);
     }
     parts.push(icon(slot.icon, 24));
-    // The big button says its word; a small one keeps its word too unless its icon is the obvious one (attack, scan).
-    if (big || !['attack', 'cease', 'deep-scan'].includes(a.kind)) parts.push(Object.assign(document.createElement('span'), { className: big ? 'word' : 'cap', textContent: slot.word }));
+    // The big button says its one word; the small ones are icon only (M5-HUD-02, the owner's answer): their full label
+    // is the accessible name, the tooltip and `data-label`.
+    if (big) parts.push(Object.assign(document.createElement('span'), { className: 'word', textContent: slot.word }));
     if (slot.fresh) parts.push(Object.assign(document.createElement('span'), { className: 'dot' }));
     b.replaceChildren(...parts);
   }

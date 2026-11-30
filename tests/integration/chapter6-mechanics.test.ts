@@ -805,7 +805,8 @@ describe('save schema 19', () => {
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(SAVE_SCHEMA_VERSION).toBe(19);
+    expect(SAVE_SCHEMA_VERSION).toBe(20);
+    expect(s.messageLog).toEqual([]);
     expect(s.fauna).toEqual({ nests: {} });
     expect(s.vaults).toEqual([]);
     expect(s.scanner.organisms).toEqual([]);
