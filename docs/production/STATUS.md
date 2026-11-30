@@ -2,6 +2,16 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-11-30 — PIP's boot and the pilot (M6-PILOT-01, M6-ART-PILOT)
+
+Owner: keep the name PIP with a reason; a short intro for it; character selection (look and name). On a new game PIP boots, runs a self-check, finds the pilot record gone with Calloway and asks who is flying: pick one of 12 portraits, type or roll a name, and optionally ask what PIP stands for. Skippable; the Ship tab's Pilot card renames later; the title's Continue and reply labels show the pilot. Save schema 23 (migration from 22 with a default pilot). Portraits: PixelLab batch M6-ART-PILOT, 120 of the approved 200 generations, candidate art.
+
+### Verified
+- `npm run check` exit 0 (937 tests), `npm run build` exit 0; the built game reaches the picker with the 12 real portraits and no browser errors (`docs/testing/evidence/m6-pilot-01/`).
+
+### Not verified
+- No approved `capture.ts` run; the soft keyboard on a real phone was only simulated; portraits and PIP's new lines await owner review.
+
 ## 2026-11-30 — twelve player pilot portraits (M6-ART-PILOT)
 
 Owner: PixelLab batch M6-ART-PILOT, 12 portraits, cap 200 generations (DECISIONS, "PIP's name and the pilot"). Manifest with all 12 prompts committed before the first call; one `generate-image-v2` call per pilot with Mara's neutral as the style image, as for the M5 cast; **120 generations used** (balance 6086.7 → 5966.7), no rerolls. Picks cleaned to `art/pixellab/clean/portrait.pilot.<NN>.neutral.png` (pixels as generated), one provenance record each and `art/provenance/pixellab-m6-art-pilot.md`; listed in `content/portraits.json` `pilots` (not speakers) and served by `npm run art:compile`.
