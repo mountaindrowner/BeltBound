@@ -4,6 +4,8 @@ User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is r
 
 ## 0.27.0 — A cleaner flight screen (unreleased)
 
+- **Flight feel:** a speed gauge; at speed the camera leads ahead and pulls out a little, with space dust and streaks so you feel the motion; the far background is softly blurred so your ship is in focus; shield hits ring and hull hits spark. Reduce motion turns the camera moves off.
+- **Losing a fight is explained:** a "Hull breached" card says who beat you, where you were towed, the fee and what you lost.
 - **New music direction (pilot):** Anchor of Home and the title theme are now neon cyber-folk (folk instruments meeting neon synths and chiptune) instead of orchestral.
 - **Menus are your ship's own monitor:** a patched-up amber CRT on the starter Kestrel, up through green-screen, workhorse and corporate consoles to premium holo-glass on the finest hulls; docked, you use the station's terminal. Opening boots the screen with keyboard clatter. A Screen effects setting turns the scanlines and glow off.
 - **The flight screen, redesigned icon-first:** hull and shield as bars, heat only when it rises, the hold as a small gauge, and credits only when they change. One objective chip at the top ("Scan creatures 0/3", tap it for the journal). The minimap and one pause button replace the Scan, Map and Menu buttons.

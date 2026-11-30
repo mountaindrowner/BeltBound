@@ -134,3 +134,4 @@ node_modules/                     [G,L]
 - `docs/design/owner-feedback-2026-11-30.md` [T] the owner's PC playtest ideas sorted into tickets and waves (M6)
 - `content/monitors.json` [T] monitor themes and the hull/station rules (M6-UI-CRT-01); `docs/testing/evidence/m6-ui-crt-01/` [R]
 - `audio/pixellab/manifest-m5-audio-02.json`, `audio/provenance/music.*.cyberfolk.*.md` [T] the neon cyber-folk music pilot; `docs/testing/evidence/m5-audio-02/` [R]
+- `src/render/{flight-camera,motion-dust,depth-blur}.ts` [T] camera lead and zoom, motion dust, background depth blur; `src/application/defeat-view.ts`, `src/ui/defeat-card.ts` [T] the defeat explanation (M6-FEEL-01); `docs/testing/evidence/m6-feel-01/` [R]

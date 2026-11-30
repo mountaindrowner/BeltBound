@@ -39,7 +39,7 @@ Every idea from the session is sorted in `docs/design/owner-feedback-2026-11-30.
 
 | ID | Task | Wave |
 |---|---|---|
-| M6-FEEL-01 | Speed gauge; camera lead and zoom-out with speed; motion dust and streaks; background depth blur; shield and hull hit pulse and sound; a clear defeat and tow explanation (bug: towed to Dock 9 with no reason shown) | 1, in progress |
+| M6-FEEL-01 | **Done.** Speed gauge; camera lead and zoom (0.88 at top speed, whole-pixel canvas steps); motion dust and streaks; far-background depth blur (precomputed, no per-frame cost); shield pulse and hull sparks; a "Hull breached" card after a defeat (cause, dock, fee, losses). Owner questions: tow fee (masterplan 5% up to 500 vs the game's 10% up to 300); zoom amount; blur the animated planets too; a separate camera-motion setting | done |
 | M6-UI-CRT-01 | **Done.** Five monitor themes (patched-up CRT, surplus green-screen, workhorse terminal, corporate console, premium holo-glass) chosen by ship and by station terminal; boot with keyboard clatter, usable from the first frame; Screen effects setting. Owner questions: the theme mapping; clatter on docking too; a manual theme choice | done |
 | M6-UI-PC | Menus and HUD at PC sizes: detail panes leave large empty areas at 1600×900; scale type and use the space | 2 |
 | M6-WORLD-01 | Sector-edge "wilds" boundary with a caution hologram and the AI disengaging; asteroid variety per resource with a naming rule (boulder, rock, meteoroid); small rocks knocked by the ship drift and settle back | 1, in progress |
