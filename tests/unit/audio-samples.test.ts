@@ -7,7 +7,7 @@ import { cueForEvent, systemCues, weaponCue } from '../../src/audio/routing.ts';
 import { allSampleFiles, effectFiles, loopPosition, mapPosition, takeFor, takeLevel, themeTakes, wantedTake } from '../../src/audio/samples.ts';
 
 /**
- * Recorded samples (PixelLab batches M5-AUDIO-01 and the M5-AUDIO-02 music pilot): the decisions about which take plays, and the files
+ * Recorded samples (PixelLab batches M5-AUDIO-01, the M5-AUDIO-02 music pilot and its grit-folk redo): the decisions about which take plays, and the files
  * themselves, measured offline. The measurements come from audio/pixellab/clean/index.json (written by
  * tools/audio/clean.ts from the cleaned files); the MP3 durations are re-derived here from the files' own
  * frame headers so the index cannot drift from what ships.
@@ -149,17 +149,30 @@ describe('sample files', () => {
     }
   });
 
-  it('the neon cyber-folk pilot (M5-AUDIO-02) plays on Anchor of Home and the title; the orchestral takes it replaced stay indexed, unchanged and recorded for rollback', () => {
-    const pilot = [['music.anchor-of-home', ['calm', 'tension', 'combat']], ['music.beltborn-title', ['calm', 'tension']]] as const;
-    for (const [id, takes] of pilot) {
+  it('the grit-folk redo (M5-AUDIO-02 redo) plays on Anchor of Home and the title calm; the title tension stays on the cyber-folk pilot; every take they replaced stays indexed, unchanged and recorded for rollback', () => {
+    // The style of each active take. The redo's cap did not cover a grit-folk title tension, so that slot keeps the pilot take.
+    const active = [
+      ['music.anchor-of-home', [['calm', 'gritfolk'], ['tension', 'gritfolk'], ['combat', 'gritfolk']]],
+      ['music.beltborn-title', [['calm', 'gritfolk'], ['tension', 'cyberfolk']]],
+    ] as const;
+    const unchanged = (file: string): Entry => {
+      const e = entry(file);
+      const path = `audio/pixellab/clean/${e.file}`;
+      expect(existsSync(path), path).toBe(true);
+      expect(createHash('sha256').update(readFileSync(path)).digest('hex'), path).toBe(e.sha256);
+      return e;
+    };
+    for (const [id, takes] of active) {
       const theme = manifest.music.find((t) => t.id === id)!;
-      expect(themeTakes(theme).map(([take, s]) => [take, s.file]), id).toEqual(takes.map((k) => [k, `${id}.cyberfolk.${k}.mp3`]));
-      for (const k of takes) {
-        const old = entry(`${id}.${k}.mp3`);
-        const path = `audio/pixellab/clean/${old.file}`;
-        expect(existsSync(path), path).toBe(true);
-        expect(createHash('sha256').update(readFileSync(path)).digest('hex'), path).toBe(old.sha256);
-        expect(readFileSync(`audio/provenance/${old.id}.md`, 'utf8'), old.id).toContain('## Previous take (M5-AUDIO-02');
+      expect(themeTakes(theme).map(([take, s]) => [take, s.file]), id).toEqual(takes.map(([k, style]) => [k, `${id}.${style}.${k}.mp3`]));
+      for (const [k, style] of takes) {
+        // The orchestral M5-AUDIO-01 take.
+        const orchestral = unchanged(`${id}.${k}.mp3`);
+        expect(readFileSync(`audio/provenance/${orchestral.id}.md`, 'utf8'), orchestral.id).toContain('## Previous take (M5-AUDIO-02');
+        // The cyber-folk pilot take: replaced where the redo made a grit-folk take, else still playing and recorded as such.
+        const pilot = unchanged(`${id}.cyberfolk.${k}.mp3`);
+        expect(readFileSync(`audio/provenance/${pilot.id}.md`, 'utf8'), pilot.id).toContain(style === 'gritfolk' ? '## Previous take (M5-AUDIO-02 redo' : '## Still active after the M5-AUDIO-02 redo');
+        if (style === 'gritfolk') expect(readFileSync(`audio/provenance/${id}.gritfolk.${k}.md`, 'utf8'), `${id}.gritfolk.${k}`).toContain('Batch: M5-AUDIO-02 redo');
       }
     }
   });

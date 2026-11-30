@@ -47,3 +47,10 @@ Base song of the new Anchor of Home (cosy lo-fi cyber-folk). Of the two takes, r
 - No vocals or speech requested (`instrumental: true` plus an exclude list that also keeps out orchestra, string sections, choir, timpani and brass). No artist names, real-person names or named songs in any prompt. No take was refused by the music service in this asset's calls.
 - Owner decision: pending in `docs/production/ART_REVIEW.md`. Candidate until then.
 - Terms: the API returned no licence or terms field, and the OpenAPI document (`GET /v2/openapi.json`, read 2026-11-30 by this session; its `info` has a title, a description and version "dev" only, no `termsOfService` or `license`) has none; the terms snapshot or link that masterplan §09.1 asks for is still owed. Do not assume exclusive rights or that every result is safe to commercialise.
+
+## Previous take (M5-AUDIO-02 redo, 2026-11-30)
+
+- Not active in the game since the M5-AUDIO-02 redo: the owner found the pilot "a little too whimsical still" and asked for "a little more gritty and folk … probably mid-speed … not so happy". Theme `music.anchor-of-home` now plays `music.anchor-of-home.gritfolk.calm` as its `calm` take (record `audio/provenance/music.anchor-of-home.gritfolk.calm.md`).
+- Kept unchanged for comparison and rollback: the raw take, the recipe in `audio/pixellab/clean-recipes.json`, the cleaned file `audio/pixellab/clean/music.anchor-of-home.cyberfolk.calm.mp3` and its clean index entry (sha256 `b2a0631e4a922440a1cca41f9f7e2d7bb59042d30719af131825a3c216c65693`). It is no longer shipped by `npm run art:compile`, which copies only the files content names.
+- To roll back to this take: set `music.anchor-of-home` → `samples.calm` in `content/audio.json` to `{ "file": "music.anchor-of-home.cyberfolk.calm.mp3", "gain": 1.16, "loopStart": 0.5, "loopEnd": 64.6865 }` (the values it had).
+- Side by side with its replacement: `docs/testing/evidence/m5-audio-03/listening.md`.

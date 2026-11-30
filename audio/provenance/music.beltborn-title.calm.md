@@ -52,3 +52,4 @@ Base song: take 1 of 2 (raw 1.mp3), wider dynamics (LRA 5.4 against 3.7) and low
 - Kept unchanged for comparison and rollback: the raw take, the recipe in `audio/pixellab/clean-recipes.json`, the cleaned file `audio/pixellab/clean/music.beltborn-title.calm.mp3` and its clean index entry (sha256 `4f4e57eb9e8e4251a11267ed661cc3578a779dfa7e589e2a32aac9b2fa4bd5d5`). It is no longer shipped by `npm run art:compile`, which copies only the files content names.
 - To roll back: set `music.beltborn-title` → `samples.calm` in `content/audio.json` to `{ "file": "music.beltborn-title.calm.mp3", "gain": 1.267, "loopStart": 0.5, "loopEnd": 83.9104 }` (the values it had).
 - Side by side with its replacement: `docs/testing/evidence/m5-audio-02/listening.md`.
+- Since the M5-AUDIO-02 redo (2026-11-30) the `calm` take of `music.beltborn-title` is `music.beltborn-title.gritfolk.calm`, not the cyber-folk pilot take named above; this take's rollback values are unchanged.
