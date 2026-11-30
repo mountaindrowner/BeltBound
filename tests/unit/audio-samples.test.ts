@@ -7,7 +7,7 @@ import { cueForEvent, systemCues, weaponCue } from '../../src/audio/routing.ts';
 import { allSampleFiles, effectFiles, loopPosition, mapPosition, takeFor, takeLevel, themeTakes, wantedTake } from '../../src/audio/samples.ts';
 
 /**
- * Recorded samples (PixelLab batch M5-AUDIO-01): the decisions about which take plays, and the files
+ * Recorded samples (PixelLab batches M5-AUDIO-01 and the M5-AUDIO-02 music pilot): the decisions about which take plays, and the files
  * themselves, measured offline. The measurements come from audio/pixellab/clean/index.json (written by
  * tools/audio/clean.ts from the cleaned files); the MP3 durations are re-derived here from the files' own
  * frame headers so the index cannot drift from what ships.
@@ -145,6 +145,21 @@ describe('sample files', () => {
         expect(s.loopEnd - s.loopStart, `${t.id} ${take}`).toBeLessThanOrEqual(120);
         expect(Math.abs(e.lufs + 16), `${t.id} ${take} loudness ${e.lufs}`).toBeLessThan(1);
         expect(e.truePeakDb, `${t.id} ${take}`).toBeLessThanOrEqual(-1);
+      }
+    }
+  });
+
+  it('the neon cyber-folk pilot (M5-AUDIO-02) plays on Anchor of Home and the title; the orchestral takes it replaced stay indexed, unchanged and recorded for rollback', () => {
+    const pilot = [['music.anchor-of-home', ['calm', 'tension', 'combat']], ['music.beltborn-title', ['calm', 'tension']]] as const;
+    for (const [id, takes] of pilot) {
+      const theme = manifest.music.find((t) => t.id === id)!;
+      expect(themeTakes(theme).map(([take, s]) => [take, s.file]), id).toEqual(takes.map((k) => [k, `${id}.cyberfolk.${k}.mp3`]));
+      for (const k of takes) {
+        const old = entry(`${id}.${k}.mp3`);
+        const path = `audio/pixellab/clean/${old.file}`;
+        expect(existsSync(path), path).toBe(true);
+        expect(createHash('sha256').update(readFileSync(path)).digest('hex'), path).toBe(old.sha256);
+        expect(readFileSync(`audio/provenance/${old.id}.md`, 'utf8'), old.id).toContain('## Previous take (M5-AUDIO-02');
       }
     }
   });

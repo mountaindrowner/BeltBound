@@ -45,3 +45,10 @@ Restyle of the calm base take 1: take 1 of 2 (raw 1.mp3), wider dynamics and les
 - No vocals or speech requested (music: `instrumental: true` plus an exclude list; effects: nonverbal prompts). No artist names in any prompt.
 - Owner decision: pending in `docs/production/ART_REVIEW.md`. Candidate until then.
 - Terms: the API returned no licence or terms field, and the OpenAPI document has none; the terms snapshot or link that masterplan §09.1 asks for is still owed. Do not assume exclusive rights or that every result is safe to commercialise.
+
+## Previous take (M5-AUDIO-02, 2026-11-30)
+
+- Not active in the game since the neon cyber-folk pilot (M5-AUDIO-02, ticket M6-MUSIC-01): the owner found the music "a little too classical, symphonic, orchestra type", and theme `music.beltborn-title` now plays `music.beltborn-title.cyberfolk.tension` as its `tension` take (record `audio/provenance/music.beltborn-title.cyberfolk.tension.md`).
+- Kept unchanged for comparison and rollback: the raw take, the recipe in `audio/pixellab/clean-recipes.json`, the cleaned file `audio/pixellab/clean/music.beltborn-title.tension.mp3` and its clean index entry (sha256 `3421addd5fa915f5beb6c7202cc2f32a92376c0aaa199e2c52faecf78596abb3`). It is no longer shipped by `npm run art:compile`, which copies only the files content names.
+- To roll back: set `music.beltborn-title` → `samples.tension` in `content/audio.json` to `{ "file": "music.beltborn-title.tension.mp3", "gain": 1.233, "loopStart": 0.5, "loopEnd": 87.1794 }` (the values it had).
+- Side by side with its replacement: `docs/testing/evidence/m5-audio-02/listening.md`.

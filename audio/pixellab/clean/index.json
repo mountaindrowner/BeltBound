@@ -1236,6 +1236,72 @@
       "gainDb": -1.74
     },
     {
+      "id": "music.anchor-of-home.cyberfolk.calm",
+      "kind": "music",
+      "file": "music.anchor-of-home.cyberfolk.calm.mp3",
+      "raw": "music.anchor-of-home.cyberfolk.calm/3.mp3",
+      "bytes": 783046,
+      "sha256": "b2a0631e4a922440a1cca41f9f7e2d7bb59042d30719af131825a3c216c65693",
+      "channels": 2,
+      "sampleRate": 44100,
+      "seconds": 65.187,
+      "peakDb": -2.09,
+      "rmsDb": -18.31,
+      "lufs": -16.44,
+      "truePeakDb": -2.08,
+      "loopStart": 0.5,
+      "loopEnd": 64.6865,
+      "seam": {
+        "correlation": 0.9988,
+        "jumpRatio": 1.04
+      },
+      "gainDb": -2.11
+    },
+    {
+      "id": "music.anchor-of-home.cyberfolk.combat",
+      "kind": "music",
+      "file": "music.anchor-of-home.cyberfolk.combat.mp3",
+      "raw": "music.anchor-of-home.cyberfolk.combat/4.mp3",
+      "bytes": 1177704,
+      "sha256": "338181ac7d0c9f948edc2aab705d2cfabce9d5e45dbfd0a4b224a4c39ec4bbfc",
+      "channels": 2,
+      "sampleRate": 44100,
+      "seconds": 98.072,
+      "peakDb": -4.11,
+      "rmsDb": -18.75,
+      "lufs": -16.4,
+      "truePeakDb": -4.1,
+      "loopStart": 0.5,
+      "loopEnd": 97.5716,
+      "seam": {
+        "correlation": 0.9372,
+        "jumpRatio": 0.55
+      },
+      "gainDb": -2.66
+    },
+    {
+      "id": "music.anchor-of-home.cyberfolk.tension",
+      "kind": "music",
+      "file": "music.anchor-of-home.cyberfolk.tension.mp3",
+      "raw": "music.anchor-of-home.cyberfolk.tension/4.mp3",
+      "bytes": 980532,
+      "sha256": "ca0ec0e83883e0bcb1557384380fe83d12d81fbaf7e815902a215c78dcaef8e1",
+      "channels": 2,
+      "sampleRate": 44100,
+      "seconds": 81.65,
+      "peakDb": -4.08,
+      "rmsDb": -18.12,
+      "lufs": -16.44,
+      "truePeakDb": -4.08,
+      "loopStart": 0.5,
+      "loopEnd": 81.1499,
+      "seam": {
+        "correlation": 0.9954,
+        "jumpRatio": 0.79
+      },
+      "gainDb": -2.54
+    },
+    {
       "id": "music.anchor-of-home.tension",
       "kind": "music",
       "file": "music.anchor-of-home.tension.mp3",
@@ -1278,6 +1344,50 @@
         "jumpRatio": 0.17
       },
       "gainDb": -1.89
+    },
+    {
+      "id": "music.beltborn-title.cyberfolk.calm",
+      "kind": "music",
+      "file": "music.beltborn-title.cyberfolk.calm.mp3",
+      "raw": "music.beltborn-title.cyberfolk.calm/6.mp3",
+      "bytes": 1241338,
+      "sha256": "591c7f8d016fff8521f59dfc7781036c9bd6c90093417bdf5aad34e22e92a910",
+      "channels": 2,
+      "sampleRate": 44100,
+      "seconds": 103.391,
+      "peakDb": -4.03,
+      "rmsDb": -19.09,
+      "lufs": -16.4,
+      "truePeakDb": -3.92,
+      "loopStart": 0.5,
+      "loopEnd": 102.8915,
+      "seam": {
+        "correlation": 0.97,
+        "jumpRatio": 0.05
+      },
+      "gainDb": -1.93
+    },
+    {
+      "id": "music.beltborn-title.cyberfolk.tension",
+      "kind": "music",
+      "file": "music.beltborn-title.cyberfolk.tension.mp3",
+      "raw": "music.beltborn-title.cyberfolk.tension/4.mp3",
+      "bytes": 971441,
+      "sha256": "38dc3cd028b9f7086520fef49743799831e5513c8e1313c37eccefee27666b0c",
+      "channels": 2,
+      "sampleRate": 44100,
+      "seconds": 80.881,
+      "peakDb": -2.96,
+      "rmsDb": -17.85,
+      "lufs": -16.44,
+      "truePeakDb": -2.96,
+      "loopStart": 0.5,
+      "loopEnd": 80.3805,
+      "seam": {
+        "correlation": 0.9773,
+        "jumpRatio": 1.37
+      },
+      "gainDb": -2.45
     },
     {
       "id": "music.beltborn-title.tension",

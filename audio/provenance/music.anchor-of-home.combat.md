@@ -45,3 +45,10 @@ Restyle of the calm base take 1: take 1 of 2 (raw 1.mp3), the one with less sub-
 - No vocals or speech requested (music: `instrumental: true` plus an exclude list; effects: nonverbal prompts). No artist names in any prompt.
 - Owner decision: pending in `docs/production/ART_REVIEW.md`. Candidate until then.
 - Terms: the API returned no licence or terms field, and the OpenAPI document has none; the terms snapshot or link that masterplan §09.1 asks for is still owed. Do not assume exclusive rights or that every result is safe to commercialise.
+
+## Previous take (M5-AUDIO-02, 2026-11-30)
+
+- Not active in the game since the neon cyber-folk pilot (M5-AUDIO-02, ticket M6-MUSIC-01): the owner found the music "a little too classical, symphonic, orchestra type", and theme `music.anchor-of-home` now plays `music.anchor-of-home.cyberfolk.combat` as its `combat` take (record `audio/provenance/music.anchor-of-home.cyberfolk.combat.md`).
+- Kept unchanged for comparison and rollback: the raw take, the recipe in `audio/pixellab/clean-recipes.json`, the cleaned file `audio/pixellab/clean/music.anchor-of-home.combat.mp3` and its clean index entry (sha256 `af32841358d5cef1a773f97beeb962a4eb2f8d372d0db0d446e66233e49b3420`). It is no longer shipped by `npm run art:compile`, which copies only the files content names.
+- To roll back: set `music.anchor-of-home` → `samples.combat` in `content/audio.json` to `{ "file": "music.anchor-of-home.combat.mp3", "gain": 1.311, "loopStart": 0.5, "loopEnd": 99.7247 }` (the values it had).
+- Side by side with its replacement: `docs/testing/evidence/m5-audio-02/listening.md`.

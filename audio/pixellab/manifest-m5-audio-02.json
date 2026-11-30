@@ -224,5 +224,114 @@
       "reason": "Both loop takes of the chosen title calm take (raw 3.mp3, 4.mp3) came back with loop bodies of 123.2 s and 127.6 s, over the 120 s ceiling a music take may have (tests/unit/audio-samples.test.ts; decoded size). A search for a shorter seamless loop inside them found none (best 0.5 s seam r 0.20 against 0.99 at the returned points), so the same song is looped again once. If that also comes back over 120 s, the fallback is to loop the sibling take (raw 1.mp3, 4 generations) instead."
     }
   ],
-  "terms": "The OpenAPI document (GET /v2/openapi.json, read 2026-11-30) has no termsOfService or licence field (info: title, description, version 'dev'); whatever the responses return is recorded verbatim in the sidecars. The terms snapshot that masterplan §09.1 asks for is still owed."
+  "terms": "The OpenAPI document (GET /v2/openapi.json, read 2026-11-30) has no termsOfService or licence field (info: title, description, version 'dev'); whatever the responses return is recorded verbatim in the sidecars. The terms snapshot that masterplan §09.1 asks for is still owed.",
+  "spend": {
+    "written": "2026-11-30, after the last call",
+    "calls": 11,
+    "musicCalls": 5,
+    "loopCalls": 6,
+    "generations": 74.0,
+    "balanceBefore": 6359.7,
+    "balanceAfter": 6285.7,
+    "refusedTakes": 0,
+    "note": "Counted from each response (quoted_generations; usage was null on every started response) and matched by the balance read around each call: the balance fell by exactly the batch total, so no other spend ran on the account meanwhile. 26 generations of the cap unused.",
+    "perCall": [
+      {
+        "asset": "music.anchor-of-home.cyberfolk.calm",
+        "kind": "music",
+        "generations": 10.0,
+        "balanceBefore": 6359.7,
+        "balanceAfter": 6349.7,
+        "job": "95f98cb4-45b4-41d5-960a-eb6f18cc4ab2"
+      },
+      {
+        "asset": "music.anchor-of-home.cyberfolk.calm",
+        "kind": "loop",
+        "generations": 4.0,
+        "balanceBefore": 6349.7,
+        "balanceAfter": 6345.7,
+        "job": "3840fc7e-35b1-4bc2-8be2-24f1db8956f4"
+      },
+      {
+        "asset": "music.anchor-of-home.cyberfolk.tension",
+        "kind": "music",
+        "generations": 10.0,
+        "balanceBefore": 6345.7,
+        "balanceAfter": 6335.7,
+        "job": "cac25556-4dd2-4cad-a356-c34bd0f5f34e"
+      },
+      {
+        "asset": "music.anchor-of-home.cyberfolk.combat",
+        "kind": "music",
+        "generations": 10.0,
+        "balanceBefore": 6335.7,
+        "balanceAfter": 6325.7,
+        "job": "ec2c2a82-c78d-4f2c-936d-d4e1b91bb8a0"
+      },
+      {
+        "asset": "music.anchor-of-home.cyberfolk.tension",
+        "kind": "loop",
+        "generations": 4.0,
+        "balanceBefore": 6325.7,
+        "balanceAfter": 6321.7,
+        "job": "ca49074b-0263-446a-9aed-76158b649a58"
+      },
+      {
+        "asset": "music.anchor-of-home.cyberfolk.combat",
+        "kind": "loop",
+        "generations": 4.0,
+        "balanceBefore": 6321.7,
+        "balanceAfter": 6317.7,
+        "job": "de2dc955-a003-442f-b82d-c160bb1891e6"
+      },
+      {
+        "asset": "music.beltborn-title.cyberfolk.calm",
+        "kind": "music",
+        "generations": 10.0,
+        "balanceBefore": 6317.7,
+        "balanceAfter": 6307.7,
+        "job": "7ff5fdac-f037-4456-a2db-c2243c9cd847"
+      },
+      {
+        "asset": "music.beltborn-title.cyberfolk.calm",
+        "kind": "loop",
+        "generations": 4.0,
+        "balanceBefore": 6307.7,
+        "balanceAfter": 6303.7,
+        "job": "fee589ff-9ddc-47e7-aa5f-2ff3c3e1f473"
+      },
+      {
+        "asset": "music.beltborn-title.cyberfolk.calm",
+        "kind": "loop",
+        "generations": 4.0,
+        "balanceBefore": 6303.7,
+        "balanceAfter": 6299.7,
+        "job": "ec3f661e-7bcf-4a61-9ed9-71bce54cd21f"
+      },
+      {
+        "asset": "music.beltborn-title.cyberfolk.tension",
+        "kind": "music",
+        "generations": 10.0,
+        "balanceBefore": 6299.7,
+        "balanceAfter": 6289.7,
+        "job": "6fd0ad5f-e4bc-4943-9748-e144e1724211"
+      },
+      {
+        "asset": "music.beltborn-title.cyberfolk.tension",
+        "kind": "loop",
+        "generations": 4.0,
+        "balanceBefore": 6289.7,
+        "balanceAfter": 6285.7,
+        "job": "b3f8be66-060a-4367-9398-68e2b43b55b5"
+      }
+    ]
+  },
+  "picks": {
+    "music.anchor-of-home.cyberfolk.calm": "raw 3.mp3 (loop of base take 1, song 4f1d9880)",
+    "music.anchor-of-home.cyberfolk.tension": "raw 4.mp3 (loop of restyle take 2, song 20a70b22)",
+    "music.anchor-of-home.cyberfolk.combat": "raw 4.mp3 (loop of restyle take 1, song 5fcfef43)",
+    "music.beltborn-title.cyberfolk.calm": "raw 6.mp3 (re-loop of base take 2, song c3d3837e)",
+    "music.beltborn-title.cyberfolk.tension": "raw 4.mp3 (loop of restyle take 1, song 2d76855f)",
+    "reasons": "audio/provenance/<id>.md and docs/testing/evidence/m5-audio-02/listening.md"
+  }
 }

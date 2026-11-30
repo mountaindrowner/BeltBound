@@ -1,6 +1,6 @@
 {
-  "note": "Prototype synthesis by the build (masterplan \u00a711: Claude implements cues and deterministic synth prototyping), plus recorded samples where a cue, loop or theme names one (PixelLab batch M5-AUDIO-01, candidate; provenance per file in audio/provenance/). The synthesised recipe stays as the fallback whenever a sample is missing or fails to decode. Candidate until a listening review; the final score comes from an owner-approved source.",
-  "license": "synthesis: original prototype synthesis, BELTBORN project; samples: generated with PixelLab (batch M5-AUDIO-01), no licence or terms text returned by the API, see audio/provenance/pixellab-m5-audio-01.md",
+  "note": "Prototype synthesis by the build (masterplan \u00a711: Claude implements cues and deterministic synth prototyping), plus recorded samples where a cue, loop or theme names one (PixelLab batches M5-AUDIO-01 and M5-AUDIO-02, the neon cyber-folk pilot for Anchor of Home and the title; candidate; provenance per file in audio/provenance/). The synthesised recipe stays as the fallback whenever a sample is missing or fails to decode. Candidate until a listening review; the final score comes from an owner-approved source.",
+  "license": "synthesis: original prototype synthesis, BELTBORN project; samples: generated with PixelLab (batches M5-AUDIO-01 and M5-AUDIO-02), no licence or terms text returned by the API, see audio/provenance/pixellab-m5-audio-01.md and audio/pixellab/manifest-m5-audio-02.json",
   "groups": {
     "music": 0.3,
     "effects": 0.8,
@@ -4286,22 +4286,22 @@
       "clicks": null,
       "samples": {
         "calm": {
-          "file": "music.anchor-of-home.calm.mp3",
-          "gain": 1.125,
+          "file": "music.anchor-of-home.cyberfolk.calm.mp3",
+          "gain": 1.16,
           "loopStart": 0.5,
-          "loopEnd": 86.4918
+          "loopEnd": 64.6865
         },
         "tension": {
-          "file": "music.anchor-of-home.tension.mp3",
-          "gain": 1.102,
+          "file": "music.anchor-of-home.cyberfolk.tension.mp3",
+          "gain": 1.135,
           "loopStart": 0.5,
-          "loopEnd": 80.3907
+          "loopEnd": 81.1499
         },
         "combat": {
-          "file": "music.anchor-of-home.combat.mp3",
-          "gain": 1.311,
+          "file": "music.anchor-of-home.cyberfolk.combat.mp3",
+          "gain": 1.22,
           "loopStart": 0.5,
-          "loopEnd": 99.7247
+          "loopEnd": 97.5716
         }
       }
     },
@@ -4797,16 +4797,16 @@
       "clicks": null,
       "samples": {
         "calm": {
-          "file": "music.beltborn-title.calm.mp3",
-          "gain": 1.267,
+          "file": "music.beltborn-title.cyberfolk.calm.mp3",
+          "gain": 1.269,
           "loopStart": 0.5,
-          "loopEnd": 83.9104
+          "loopEnd": 102.8915
         },
         "tension": {
-          "file": "music.beltborn-title.tension.mp3",
-          "gain": 1.233,
+          "file": "music.beltborn-title.cyberfolk.tension.mp3",
+          "gain": 1.1,
           "loopStart": 0.5,
-          "loopEnd": 87.1794
+          "loopEnd": 80.3805
         }
       }
     },
