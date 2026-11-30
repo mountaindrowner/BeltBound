@@ -531,3 +531,4 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Pelagi plumes | Owner: **bio-green** | — |
 | Damage stage 1 | Owner: make it **stronger** (below 60% hull) | — |
 | Long simulation tests | Campaign tests that simulate many game minutes over the doubled sectors get an explicit `{ timeout: 30_000 }` with a comment (the random-command stress test 60 s); assertions never change; vitest's 5 s default stays for everything else | if a test's runtime keeps growing |
+| Music redo spend | 17 calls, 78 of 86 (6,285.7 → 6,207.7); batch total 152 of 160; one loop refused as matching a catalogue recording; the service caps the exclude list at 200 characters | — |
