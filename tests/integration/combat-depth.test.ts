@@ -505,8 +505,13 @@ describe('save schema 17', () => {
     // The flagship was saved at the old 4,800 hull; the retune's lower maximum caps it (everything else kept).
     const flagship = content.enemies.get('enemy.red-wake.crownbreaker')!;
     expect(raw.encounter.enemy['hull']).toBe(4_800_000);
-    expect(s.encounter.enemy).toEqual({ ...raw.encounter.enemy, hull: flagship.hull * 1000, subsystems: { engines: 0, weapons: 0, shields: 0 }, hullLoss: 0, nextSubsystem: 0 });
-    expect(s.encounter.wing).toEqual(raw.encounter.wing.map((w) => ({ ...w, subsystems: { engines: 0, weapons: 0, shields: 0 }, hullLoss: 0, nextSubsystem: 0 })));
+    // v22 (M6-WORLD-SCALE): the player's ship is at the same place in the doubled sector, and the fight round it moved
+    // with it, every hostile keeping its offset from the ship.
+    const ship = (raw as unknown as { ship: { x: number; y: number } }).ship;
+    expect([s.ship.x, s.ship.y]).toEqual([ship.x * 2, ship.y * 2]);
+    const doubled = (e: Record<string, unknown>): Record<string, unknown> => ({ ...e, x: (e['x'] as number) + ship.x, y: (e['y'] as number) + ship.y });
+    expect(s.encounter.enemy).toEqual({ ...doubled(raw.encounter.enemy), hull: flagship.hull * 1000, subsystems: { engines: 0, weapons: 0, shields: 0 }, hullLoss: 0, nextSubsystem: 0 });
+    expect(s.encounter.wing).toEqual(raw.encounter.wing.map((w) => ({ ...doubled(w), subsystems: { engines: 0, weapons: 0, shields: 0 }, hullLoss: 0, nextSubsystem: 0 })));
     expect(s.systems).toEqual(QUIET_SYSTEMS);
     expect(s.combat.firing).toBe(true);
     assertInvariants(content, s);

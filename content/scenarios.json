@@ -12,13 +12,13 @@
         { "name": "Cradle", "sprite": "hull.union.burro", "hull": 170, "shield": 50, "collisionRadius": 17 }
       ],
       "path": [
-        { "x": 260, "y": 80 },
-        { "x": 1450, "y": -40 },
-        { "x": 2300, "y": -220 },
-        { "x": 2260, "y": -880 },
-        { "x": 2430, "y": -1280 }
+        { "x": 520, "y": 160 },
+        { "x": 2900, "y": -80 },
+        { "x": 4600, "y": -440 },
+        { "x": 4520, "y": -1760 },
+        { "x": 4860, "y": -2560 }
       ],
-      "speed": 38,
+      "speed": 76,
       "spacing": 62,
       "escortRadius": 520,
       "arriveRadius": 70,
@@ -36,13 +36,13 @@
       "name": "the Ore Crown claim",
       "sector": "sector.kepler.ore-crown",
       "site": "site.kepler.ore-crown",
-      "radius": 620,
+      "radius": 1240,
       "structure": { "name": "Claim beacon", "integrity": 1200, "collisionRadius": 40, "sprite": null },
       "aggroSeconds": 6,
       "waves": [
-        { "enemies": ["enemy.red-wake.skirmisher", "enemy.red-wake.skirmisher"], "delaySeconds": 15, "from": [{ "x": 1500, "y": -700 }, { "x": 1450, "y": 150 }] },
-        { "enemies": ["enemy.red-wake.runner", "enemy.scavenger.gnat", "enemy.scavenger.gnat"], "delaySeconds": 20, "from": [{ "x": 1550, "y": -300 }, { "x": 900, "y": -1250 }] },
-        { "enemies": ["enemy.red-wake.skirmisher", "enemy.red-wake.runner", "enemy.red-wake.skirmisher"], "delaySeconds": 25, "from": [{ "x": 1500, "y": -700 }, { "x": 1450, "y": 150 }, { "x": 900, "y": -1250 }] }
+        { "enemies": ["enemy.red-wake.skirmisher", "enemy.red-wake.skirmisher"], "delaySeconds": 15, "from": [{ "x": 3000, "y": -1400 }, { "x": 2900, "y": 300 }] },
+        { "enemies": ["enemy.red-wake.runner", "enemy.scavenger.gnat", "enemy.scavenger.gnat"], "delaySeconds": 20, "from": [{ "x": 3100, "y": -600 }, { "x": 1800, "y": -2500 }] },
+        { "enemies": ["enemy.red-wake.skirmisher", "enemy.red-wake.runner", "enemy.red-wake.skirmisher"], "delaySeconds": 25, "from": [{ "x": 3000, "y": -1400 }, { "x": 2900, "y": 300 }, { "x": 1800, "y": -2500 }] }
       ],
       "description": "The Crownbreaker's raiders come for the claim in three waves. Turrets and a shield array at the claim fight with you; the beacon has to stand."
     }
@@ -52,20 +52,20 @@
       "id": "run.kepler.manifest-run",
       "name": "the Crown corridor",
       "sector": "sector.kepler.narrow-crossing",
-      "start": { "x": 430, "y": 40, "radius": 170 },
+      "start": { "x": 860, "y": 80, "radius": 170 },
       "waypoints": [
-        { "x": 1450, "y": -40, "radius": 200, "name": "Mid corridor" },
-        { "x": 2350, "y": -260, "radius": 200, "name": "East corridor" },
-        { "x": 2250, "y": -880, "radius": 200, "name": "Crown approach" },
-        { "x": 2450, "y": -1290, "radius": 170, "name": "Ore Crown Gate" }
+        { "x": 2900, "y": -80, "radius": 200, "name": "Mid corridor" },
+        { "x": 4700, "y": -520, "radius": 200, "name": "East corridor" },
+        { "x": 4500, "y": -1760, "radius": 200, "name": "Crown approach" },
+        { "x": 4900, "y": -2580, "radius": 170, "name": "Ore Crown Gate" }
       ],
       "requires": { "flag": "carry.manifests", "label": "manifests entered as evidence", "lockedText": "The manifests must be entered as evidence first: Inspector Varga at Crossing Customs, or Zekk-of-Nine at Ore Crown" },
       "interceptors": [
-        { "enemy": "enemy.red-wake.runner", "delaySeconds": 6, "from": { "x": 1900, "y": 1050 } },
-        { "enemy": "enemy.scavenger.gnat", "delaySeconds": 10, "from": { "x": 1000, "y": -1250 } },
-        { "enemy": "enemy.red-wake.runner", "delaySeconds": 15, "from": { "x": 3200, "y": 350 } },
-        { "enemy": "enemy.scavenger.gnat", "delaySeconds": 20, "from": { "x": 1700, "y": -1350 } },
-        { "enemy": "enemy.red-wake.runner", "delaySeconds": 26, "from": { "x": 3300, "y": -1150 } }
+        { "enemy": "enemy.red-wake.runner", "delaySeconds": 12, "from": { "x": 3800, "y": 2100 } },
+        { "enemy": "enemy.scavenger.gnat", "delaySeconds": 20, "from": { "x": 2000, "y": -2500 } },
+        { "enemy": "enemy.red-wake.runner", "delaySeconds": 30, "from": { "x": 6400, "y": 700 } },
+        { "enemy": "enemy.scavenger.gnat", "delaySeconds": 40, "from": { "x": 3400, "y": -2700 } },
+        { "enemy": "enemy.red-wake.runner", "delaySeconds": 52, "from": { "x": 6600, "y": -2300 } }
       ],
       "lock": { "range": 170, "perSecond": 70, "decayPerSecond": 110 },
       "description": "The ceasefire route past the Crownbreaker (masterplan 4.3): carry the sealed convoy manifests up the Crown corridor to the Ore Crown Gate while Kade's pickets try to lock you down. A full lock turns you back to try again."

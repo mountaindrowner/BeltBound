@@ -350,8 +350,8 @@ describe('Drift content rules', () => {
     const raw = rawContent() as unknown as { sectors: { sectors: { id: string; field: { clearings?: unknown[] } }[] } };
     const shoal = raw.sectors.sectors.find((s) => s.id === SHOAL)!;
     shoal.field.clearings = [
-      { id: 'clearing.lost', name: 'Lost', x: 9000, y: 0, radius: 100 },
-      { id: 'clearing.greedy', name: 'Greedy', x: 700, y: 300, radius: 200 },
+      { id: 'clearing.lost', name: 'Lost', x: 18000, y: 0, radius: 200 },
+      { id: 'clearing.greedy', name: 'Greedy', x: 1400, y: 600, radius: 400 },
     ];
     expect(() => loadContent(raw as unknown as RawContent)).toThrow(/clearing\.lost: outside the sector[\s\S]*clearing\.greedy: covers the centre of cluster\.the-shoal/);
   });

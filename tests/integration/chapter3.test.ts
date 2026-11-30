@@ -574,7 +574,8 @@ function chapterExit(s: GameState, credits: number, events: readonly GameEvent[]
 }
 
 describe('chapter 3.3, Broken Armada', () => {
-  it('fight: Kade warms the Breaker; saved and loaded while it waits; beaten through three phases; credentials; 5,000 Cr, licences and a Sifter once', () => {
+  // Simulates many game minutes over doubled sectors (M6-WORLD-SCALE): its own time budget; the assertions are unchanged.
+  it('fight: Kade warms the Breaker; saved and loaded while it waits; beaten through three phases; credentials; 5,000 Cr, licences and a Sifter once', { timeout: 30_000 }, () => {
     let s = seals();
     // A fighting ship: the towed Jackal, repaired, with an autocannon.
     s = through(s, 'gate.armada.freeport');

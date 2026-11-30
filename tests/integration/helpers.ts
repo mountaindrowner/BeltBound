@@ -53,10 +53,13 @@ export function steps(content: Content, state: GameState, input: FlightInput, n:
 
 const IDLE: FlightInput = { thrust: { x: 0, y: 0 }, brake: true };
 
-/** Autopilot for tests: steer straight at a point until within `distance`, then brake to rest. */
+/**
+ * Autopilot for tests: steer straight at a point until within `distance`, then brake to rest. Gives up after 200 s
+ * of flight (100 s before every sector doubled, M6-WORLD-SCALE: twice the distance at the same speed).
+ */
 export function flyTo(content: Content, state: GameState, x: number, y: number, distance: number): GameState {
   let s = state;
-  for (let i = 0; i < 3000; i++) {
+  for (let i = 0; i < 6000; i++) {
     const dx = x - s.ship.x;
     const dy = y - s.ship.y;
     const d = Math.hypot(dx, dy);

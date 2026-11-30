@@ -6,7 +6,7 @@ Owner feedback, 2026-11-30 (`docs/design/owner-feedback-2026-11-30.md`, World): 
 
 **Geometry.** A sector's `halfWidth` x `halfHeight` is the Reach's **beacon net**: charted, in comms range, and the only place content may sit. Outside it lies the **wilds band**, `edge.depth` units deep (400 in every sector, `content/sectors.json`). Its far side is the **limit**; a solid wall stands `EDGE_WALL` (140) further out as a safety net the autopilot never reaches in practice.
 
-The band lies *outside* the old edge, not inside it. Gates sit 120–150 units from the old edge and every route, mission point and placement was authored against `halfWidth`, so an inside band would have moved half the content. Outside, nothing moves, every existing check ("outside the sector") already keeps content in the net, and the QA harness's routes (planned inside `halfWidth - 60`) never reach the band. Sectors gain no content and are not bigger in any way that matters; doubling sector size (M6-WORLD-SCALE) is a separate owner decision.
+The band lies *outside* the old edge, not inside it. Gates sit 120–150 units from the old edge and every route, mission point and placement was authored against `halfWidth`, so an inside band would have moved half the content. Outside, nothing moves, every existing check ("outside the sector") already keeps content in the net, and the QA harness's routes (planned inside `halfWidth - 60`) never reach the band. Sectors gain no content and are not bigger in any way that matters; doubling sector size (M6-WORLD-SCALE) was a separate owner decision, since made: every sector doubled and the band kept its 400 depth (`docs/design/world-scale.md`).
 
 **Rule** (`src/domain/edge.ts`, run by `stepWorld` after the ship moves; deterministic, no randomness):
 

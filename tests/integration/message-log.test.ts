@@ -6,7 +6,7 @@ import { selectMessageHistory, formatGameTime } from '../../src/application/mess
 import { checksum, decodeSave, encodeSave, SAVE_SCHEMA_VERSION } from '../../src/application/save-codec.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { appendMessages, clipMessage, MESSAGE_BATCH_MAX, MESSAGE_CATEGORIES, MESSAGE_LOG_SIZE, MESSAGE_TEXT_MAX, messageTextProblem, type MessageDraft, type MessageEntry } from '../../src/domain/message-log.ts';
-import { createNewGame } from '../../src/domain/new-game.ts';
+import { createNewGame, generateSectorRocks } from '../../src/domain/new-game.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { assertInvariants, flyTo, must, steps } from './helpers.ts';
 
@@ -121,11 +121,15 @@ describe('save schema 20: the message log', () => {
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(SAVE_SCHEMA_VERSION).toBe(21);
+    expect(SAVE_SCHEMA_VERSION).toBe(22);
     expect(s.edgeRecall).toBeNull();
     expect(s.messageLog).toEqual([]);
+    // v22 doubled Dock Nine (M6-WORLD-SCALE): the ship is at the same place in it; its rocks are the doubled field.
+    const ship = raw['ship'] as GameState['ship'];
+    expect(s.ship).toEqual({ ...ship, x: ship.x * 2, y: ship.y * 2 });
+    expect(s.asteroids).toEqual(generateSectorRocks(content, s.sectorId));
     // Everything else is the v19 save as written.
-    expect({ ...s, schemaVersion: 19, messageLog: undefined, edgeRecall: undefined }).toEqual({ ...raw, messageLog: undefined });
+    expect({ ...s, schemaVersion: 19, messageLog: undefined, edgeRecall: undefined, ship, asteroids: raw['asteroids'] }).toEqual({ ...raw, messageLog: undefined });
     expect(s.missions.pinned).toBe('mission.ch1.empty-rock');
     expect(s.comms.length).toBe(2);
     // It plays on, and news joins the log and is saved with it.

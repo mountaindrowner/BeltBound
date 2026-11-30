@@ -14,6 +14,7 @@ import { partOf } from '../domain/parts.ts';
 import { sentryOf } from '../domain/vaults.ts';
 import { MESSAGE_CATEGORIES, MESSAGE_LOG_SIZE, MESSAGE_TEXT_MAX, messageLogProblem } from '../domain/message-log.ts';
 import { knocksLoose, MAX_DRIFT, MAX_DRIFT_SPEED } from '../domain/rocks.ts';
+import { generateSectorRocks } from '../domain/new-game.ts';
 
 /**
  * 1 = M1 first loop. 2 = adds `colony`. 3 = adds drones and `wallClockMs` (offline production).
@@ -42,9 +43,11 @@ import { knocksLoose, MAX_DRIFT, MAX_DRIFT_SPEED } from '../domain/rocks.ts';
  *      category, full text and place (sector, and station when docked).
  * 21 = sector edges and meteoroids (M6-WORLD-01): `edgeRecall` (the tick the autopilot took the helm at the wilds
  *      limit, or null), and a meteoroid knocked loose keeps `loose` (its home and drift velocity) until it settles.
+ * 22 = every sector doubled (M6-WORLD-SCALE, docs/design/world-scale.md). No new field: the migration moves everything
+ *      saved in world coordinates into the doubled sectors (WORLD_SCALE_V22) and lays out every rock field afresh.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 21;
+export const SAVE_SCHEMA_VERSION = 22;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -371,13 +374,15 @@ const stateV20Shape = {
 const stateV20Schema = z.strictObject(stateV20Shape);
 const drift = z.number().refine((v) => Number.isFinite(v) && Math.abs(v) <= 1000, 'must be a finite drift speed');
 const asteroidV21Schema = z.strictObject({ ...asteroidSchema.shape, loose: z.strictObject({ hx: finite, hy: finite, vx: drift, vy: drift }).optional() });
-const stateSchema = z.strictObject({
+const stateV21Shape = {
   ...stateV20Shape,
   schemaVersion: z.literal(21),
   asteroids: z.array(asteroidV21Schema).max(2000),
   sectorRocks: z.record(z.string(), z.strictObject({ asteroids: z.array(asteroidSchema).max(2000), leftTick: q })),
   edgeRecall: q.nullable(),
-});
+};
+const stateV21Schema = z.strictObject(stateV21Shape);
+const stateSchema = z.strictObject({ ...stateV21Shape, schemaVersion: z.literal(22) });
 
 /**
  * Deterministic migrations, oldest first. Each takes a validated older payload
@@ -500,7 +505,7 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
   // (The chapter 5 lessons read expeditions and the industry state, which v13 saves never had.)
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 21, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: { nests: {} }, vaults: [], messageLog: [], edgeRecall: null });
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 22, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: { nests: {} }, vaults: [], messageLog: [], edgeRecall: null });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -571,13 +576,74 @@ function migrateV19toV20(v19: z.infer<typeof stateV19Schema>): z.infer<typeof st
   return { ...v19, schemaVersion: 20, messageLog: [] };
 }
 
-function migrateV20toV21(v20: z.infer<typeof stateV20Schema>): z.infer<typeof stateSchema> {
+function migrateV20toV21(v20: z.infer<typeof stateV20Schema>): z.infer<typeof stateV21Schema> {
   // v21 adds the wilds edge and loose meteoroids. Older builds had a hard wall and fixed rocks: the pilot has the
   // helm and every rock is at home, exactly where it was saved.
   return { ...v20, schemaVersion: 21, edgeRecall: null };
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateSchema } as const;
+/** How much every sector grew at schema 22 (M6-WORLD-SCALE): twice as wide and twice as tall. */
+export const WORLD_SCALE_V22 = 2;
+
+/**
+ * A point saved in a v21 sector, in the doubled sector: inside the beacon net it doubles; past the net (in the wilds
+ * band, where only ships fly) it keeps its depth past the net, since the band itself did not grow.
+ */
+export function scaledPointV22(content: Content, sectorId: string, x: number, y: number): { x: number; y: number } {
+  const sector = content.sectors.get(sectorId);
+  const axis = (v: number, half: number): number => {
+    const old = half / WORLD_SCALE_V22;
+    return Math.abs(v) <= old ? v * WORLD_SCALE_V22 : Math.sign(v) * (half + Math.abs(v) - old);
+  };
+  if (!sector) return { x: x * WORLD_SCALE_V22, y: y * WORLD_SCALE_V22 };
+  return { x: axis(x, sector.halfWidth) + 0, y: axis(y, sector.halfHeight) + 0 };
+}
+
+function migrateV21toV22(v21: z.infer<typeof stateV21Schema>, content: Content): z.infer<typeof stateSchema> {
+  // v22: every sector doubled (docs/design/world-scale.md). The ship goes to the same place in the doubled sector.
+  // Everything flying round it in this sector (hostiles, convoy freighters, missiles, hired escorts) moves with it,
+  // keeping its offset from the ship, so a fight, a boarding link, a missile on its way or an escort's formation
+  // carries on exactly as saved. Things tied to authored places go to the same place in the doubled sector: colony
+  // drones and armed encounter posts (a post's engagement radius is a range, which did not change). Speeds, hull,
+  // cargo, clocks and every id the player holds are kept.
+  //
+  // Rocks are laid out afresh from this build's content, every sector the save holds: a doubled field has four times
+  // the rocks, so doubling the old ones would leave a visited sector at a quarter of its density for good. What a
+  // pilot loses is only how far some rocks had been mined (rocks grow back after SECTOR_REFRESH_TICKS anyway); a
+  // knocked meteoroid is back home. Anything that named a rock by id (the target, the mining beam, a deep scan,
+  // scanned yields, a drone's rock) lets go of it, so nothing points at a different rock under an old id.
+  const here = v21.sectorId;
+  const ship = { ...v21.ship, ...scaledPointV22(content, here, v21.ship.x, v21.ship.y) };
+  const dx = ship.x - v21.ship.x;
+  const dy = ship.y - v21.ship.y;
+  const near = <T extends { x: number; y: number }>(o: T): T => ({ ...o, x: o.x + dx, y: o.y + dy });
+  const placed = <T extends { x: number; y: number }>(sector: string, o: T): T => ({ ...o, ...scaledPointV22(content, sector, o.x, o.y) });
+  const rockId = (id: string | null): boolean => id !== null && /^asteroid\./.test(id);
+  const sectorRocks = Object.fromEntries(Object.entries(v21.sectorRocks).map(([id, stored]) => [id, { asteroids: content.sectors.has(id) ? generateSectorRocks(content, id) : stored.asteroids, leftTick: stored.leftTick }]));
+  const colonySector = (site: string): string => [...content.sectors.values()].find((s) => s.claimSites.some((c) => c.id === site))?.id ?? here;
+  return {
+    ...v21,
+    schemaVersion: 22,
+    ship,
+    asteroids: content.sectors.has(here) ? generateSectorRocks(content, here) : v21.asteroids,
+    sectorRocks,
+    target: rockId(v21.target) ? null : v21.target,
+    mining: rockId(v21.target) ? { active: false, accumulator: 0 } : v21.mining,
+    scanner: { ...v21.scanner, deep: v21.scanner.deep !== null && rockId(v21.scanner.deep.target) ? null : v21.scanner.deep, knownRocks: [] },
+    colonies: v21.colonies.map((c) => ({ ...c, drones: c.drones.map((d) => ({ ...placed(colonySector(c.site), d), rock: null })) })),
+    encounter: {
+      ...v21.encounter,
+      enemy: v21.encounter.enemy === null ? null : near(v21.encounter.enemy),
+      wing: v21.encounter.wing.map(near),
+      scripted: v21.encounter.scripted.map((e) => placed(e.sector, e)),
+    },
+    scenarios: { ...v21.scenarios, convoys: v21.scenarios.convoys.map((c) => ({ ...c, ships: c.ships.map(near) })) },
+    systems: { ...v21.systems, missiles: v21.systems.missiles.map(near) },
+    expeditions: v21.expeditions.map((e) => (e.escort === null ? e : { ...e, escort: { ...e.escort, ships: e.escort.ships.map(near) } })),
+  };
+}
+
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -602,6 +668,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 18: return migrateV18toV19(s as z.infer<typeof stateV18Schema>);
     case 19: return migrateV19toV20(s as z.infer<typeof stateV19Schema>);
     case 20: return migrateV20toV21(s as z.infer<typeof stateV20Schema>);
+    case 21: return migrateV21toV22(s as z.infer<typeof stateV21Schema>, content);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }

@@ -53,7 +53,8 @@ describe('remote jobs', () => {
   it('a hauler takes colony goods to the station and sells them, every unit accounted for, trip after trip', () => {
     let s = must(content, fleetSave(), { type: 'HireCaptain', ship: PIPIT });
     const plan = planJob(content, s, pipitOf(s), HAUL);
-    expect(plan).toMatchObject({ outTicks: 20 * 30, workTicks: 6 * 30, backTicks: 20 * 30, unloadTicks: 6 * 30, unitsPerTrip: 30, wearPermille: 20 });
+    // 40 s each way inside the sector (20 s before every sector doubled: the same flight over twice the distance).
+    expect(plan).toMatchObject({ outTicks: 40 * 30, workTicks: 6 * 30, backTicks: 40 * 30, unloadTicks: 6 * 30, unitsPerTrip: 30, wearPermille: 20 });
     s = must(content, s, { type: 'AssignJob', ship: PIPIT, order: HAUL });
     expect(applyCommand(content, s, cmd({ type: 'AssignJob', ship: PIPIT, order: HAUL }))).toMatchObject({ ok: false, detail: 'Already on a job' });
     // Out on a job: it cannot be flown or sold.
@@ -99,7 +100,7 @@ describe('remote jobs', () => {
     s = must(content, s, { type: 'RecallShip', ship: PIPIT });
     expect(pipitOf(s).job).toMatchObject({ phase: 'returning', recalled: true });
     const events: GameEvent[] = [];
-    s = steps(content, s, HOLD, 20 * 30 + 6 * 30, events);
+    s = steps(content, s, HOLD, 40 * 30 + 6 * 30, events);
     expect(events).toContainEqual({ type: 'FleetJobEnded', ship: PIPIT, reason: 'recalled' });
     expect(events.some((e) => e.type === 'FleetSold')).toBe(false);
     expect(pipitOf(s).job).toBeNull();
@@ -110,7 +111,7 @@ describe('remote jobs', () => {
     w = { ...w, hangar: w.hangar.map((x) => (x.id === PIPIT ? { ...x, hull: 30_000 } : x)) };
     w = must(content, w, { type: 'AssignJob', ship: PIPIT, order: HAUL });
     const worn: GameEvent[] = [];
-    w = steps(content, w, HOLD, 2 * (20 * 30) + 2 * (6 * 30), worn);
+    w = steps(content, w, HOLD, 2 * (40 * 30) + 2 * (6 * 30), worn);
     expect(worn).toContainEqual({ type: 'FleetJobEnded', ship: PIPIT, reason: 'damaged' });
     expect(applyCommand(content, w, cmd({ type: 'AssignJob', ship: PIPIT, order: HAUL }))).toMatchObject({ ok: false, detail: 'Too damaged: fly it and repair it first' });
   });
@@ -135,7 +136,7 @@ describe('fleet in the Hangar and in saves', () => {
     view = selectHangar(content, s)!;
     const haul = view.owned[1]!.fleet!.options.find((o) => o.order.kind === 'haul' && o.order.resource === PLATES)!;
     expect(haul).toMatchObject({ title: 'Haul ferrite plates from your colony', risk: 'Raiders: 2% hull wear per trip; home below 30%', blocked: null });
-    expect(haul.details).toMatch(/^30 per trip · 52s a trip · ~[\d,]+ Cr a trip \(~[\d,]+ Cr\/min\)$/);
+    expect(haul.details).toMatch(/^30 per trip · 1m 32s a trip · ~[\d,]+ Cr a trip \(~[\d,]+ Cr\/min\)$/);
     s = must(content, s, { type: 'AssignJob', ship: PIPIT, order: HAUL });
     view = selectHangar(content, s)!;
     expect(view.commandPoints).toEqual({ used: 1, total: 1 });

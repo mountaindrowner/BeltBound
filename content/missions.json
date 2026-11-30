@@ -20,9 +20,9 @@
             { "id": "sell-ore", "kind": "sell", "resource": null, "units": 10, "text": "Mine ore and sell 10 units at Dock Nine", "short": "Sell ore at Dock Nine" },
             { "id": "fit-module", "kind": "flag", "key": "did.fit", "text": "Fit a module in the workshop", "short": "Fit a module" },
             { "id": "answer-signal", "kind": "flag", "key": "dialogue.done.dialogue.brrk.first-contact", "text": "Answer the signal south-west of the station", "short": "Answer the signal" },
-            { "id": "buoy-1", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 210, "y": 190, "radius": 45, "text": "Calibration: fly through buoy 1", "short": "Fly through buoy 1", "optional": true },
-            { "id": "buoy-2", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -30, "y": 340, "radius": 45, "text": "Calibration: fly through buoy 2", "short": "Fly through buoy 2", "optional": true },
-            { "id": "buoy-3", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -330, "y": 300, "radius": 45, "text": "Calibration: fly through buoy 3", "short": "Fly through buoy 3", "optional": true }
+            { "id": "buoy-1", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 210, "y": 150, "radius": 45, "text": "Calibration: fly through buoy 1", "short": "Fly through buoy 1", "optional": true },
+            { "id": "buoy-2", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -30, "y": 300, "radius": 45, "text": "Calibration: fly through buoy 2", "short": "Fly through buoy 2", "optional": true },
+            { "id": "buoy-3", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -330, "y": 260, "radius": 45, "text": "Calibration: fly through buoy 3", "short": "Fly through buoy 3", "optional": true }
           ],
           "effects": []
         }
@@ -59,7 +59,7 @@
         {
           "id": "find",
           "text": "Find the survey skiff Tallow",
-          "objectives": [{ "id": "find-tallow", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -760, "y": 720, "radius": 380, "text": "Fly out to the Tallow's last position, south-west", "short": "Find the Tallow" }],
+          "objectives": [{ "id": "find-tallow", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -1520, "y": 1440, "radius": 380, "text": "Fly out to the Tallow's last position, south-west", "short": "Find the Tallow" }],
           "effects": [{ "type": "raid", "delaySeconds": 5 }]
         },
         {
@@ -102,9 +102,9 @@
           "id": "survey",
           "text": "Survey the three socket sites the crew marked",
           "objectives": [
-            { "id": "site-west", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 225, "y": -250, "radius": 40, "text": "Survey the west face of the rock", "short": "Survey the west face" },
-            { "id": "site-east", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 435, "y": -250, "radius": 40, "text": "Survey the east face", "short": "Survey the east face" },
-            { "id": "site-south", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 330, "y": -145, "radius": 40, "text": "Survey the south face", "short": "Survey the south face" }
+            { "id": "site-west", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 555, "y": -500, "radius": 40, "text": "Survey the west face of the rock", "short": "Survey the west face" },
+            { "id": "site-east", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 765, "y": -500, "radius": 40, "text": "Survey the east face", "short": "Survey the east face" },
+            { "id": "site-south", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 660, "y": -395, "radius": 40, "text": "Survey the south face", "short": "Survey the south face" }
           ],
           "effects": []
         },
@@ -217,7 +217,7 @@
           "id": "distress",
           "text": "Answer the distress tick",
           "objectives": [
-            { "id": "find-miner", "kind": "reach", "sector": "sector.cinder.ember-ring", "x": -1050, "y": -720, "radius": 160, "text": "Find the stranded miner by the west vent in the Ember Ring", "short": "Find the stranded miner" },
+            { "id": "find-miner", "kind": "reach", "sector": "sector.cinder.ember-ring", "x": -2100, "y": -1440, "radius": 160, "text": "Find the stranded miner by the west vent in the Ember Ring", "short": "Find the stranded miner" },
             { "id": "settle-miner", "kind": "flag", "key": "dory.resolved", "text": "Talk to Dory Kask: rescue her, or claim her ore", "short": "Talk to Dory Kask" }
           ],
           "effects": []
@@ -233,8 +233,8 @@
             { "id": "copper-1", "kind": "flag", "key": "ember.copper-1", "route": "copper", "text": "Hand Tikk-of-Two 40 copper ore (the hopper takes 40)", "short": "Hand Tikk 40 copper" },
             { "id": "copper-2", "kind": "flag", "key": "ember.copper-2", "route": "copper", "text": "Hand over 40 more copper ore", "short": "Hand over 40 more copper" },
             { "id": "beacon", "kind": "salvage", "landmark": "landmark.scorched-hauler", "route": "recon", "text": "Salvage the scorched hauler's beacon in the Ember Ring", "short": "Salvage the beacon" },
-            { "id": "north-rim", "kind": "reach", "sector": "sector.cinder.ember-ring", "x": 650, "y": -870, "radius": 40, "route": "recon", "text": "Chart the north vent's rim (it burns: in and out)", "short": "Chart the north rim" },
-            { "id": "great-rim", "kind": "reach", "sector": "sector.cinder.ember-ring", "x": 1800, "y": 610, "radius": 40, "route": "recon", "text": "Chart the great vent's rim (hotter still)", "short": "Chart the great rim" }
+            { "id": "north-rim", "kind": "reach", "sector": "sector.cinder.ember-ring", "x": 1300, "y": -1870, "radius": 40, "route": "recon", "text": "Chart the north vent's rim (it burns: in and out)", "short": "Chart the north rim" },
+            { "id": "great-rim", "kind": "reach", "sector": "sector.cinder.ember-ring", "x": 3600, "y": 1510, "radius": 40, "route": "recon", "text": "Chart the great vent's rim (hotter still)", "short": "Chart the great rim" }
           ],
           "effects": []
         },
@@ -369,7 +369,7 @@
           "effects": [
             { "type": "giveModule", "module": "module.weapon.ion-cannon-mk1" },
             { "type": "flag", "key": "seen.landmark.dazzle" },
-            { "type": "encounter", "id": "encounter.marked-jackal", "enemy": "enemy.red-wake.skirmisher", "sector": "sector.drift.glass-shoal", "x": -1500, "y": -600, "radius": 450, "hullPermille": 450 }
+            { "type": "encounter", "id": "encounter.marked-jackal", "enemy": "enemy.red-wake.skirmisher", "sector": "sector.drift.glass-shoal", "x": -3000, "y": -1200, "radius": 450, "hullPermille": 450 }
           ]
         },
         {
@@ -439,9 +439,9 @@
             { "id": "refuse", "kind": "flag", "key": "kade.fight", "at": "contact.captain-kade", "route": "fight", "text": "Refuse Kade his share, to his face, in the graveyard core", "short": "Refuse Kade's share" },
             { "id": "breaker", "kind": "encounter", "encounter": "encounter.kade-breaker", "outcome": "won", "route": "fight", "text": "Beat Kade's Breaker in the graveyard core", "short": "Beat Kade's Breaker" },
             { "id": "share", "kind": "flag", "key": "kade.paid", "at": "contact.captain-kade", "route": "negotiate", "text": "Pay Kade his share: 40 carbon or credits (talk to him in the core)", "short": "Pay Kade his share" },
-            { "id": "shadow-carrier", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 2500, "y": 1000, "radius": 140, "route": "bypass", "text": "Dark lane: the shadow of the carrier Quiet Arithmetic", "short": "Shadow of the carrier" },
-            { "id": "shadow-tollkeeper", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 2850, "y": -300, "radius": 140, "route": "bypass", "text": "Dark lane: past the Last Tollkeeper, along the east edge", "short": "Past the Tollkeeper" },
-            { "id": "shadow-last", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 2450, "y": -1200, "radius": 140, "route": "bypass", "text": "Dark lane: the last shadow, in scanner reach of the Ninth Hour", "short": "The last shadow" },
+            { "id": "shadow-carrier", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 5000, "y": 2000, "radius": 140, "route": "bypass", "text": "Dark lane: the shadow of the carrier Quiet Arithmetic", "short": "Shadow of the carrier" },
+            { "id": "shadow-tollkeeper", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 5700, "y": -600, "radius": 140, "route": "bypass", "text": "Dark lane: past the Last Tollkeeper, along the east edge", "short": "Past the Tollkeeper" },
+            { "id": "shadow-last", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 4900, "y": -2400, "radius": 140, "route": "bypass", "text": "Dark lane: the last shadow, in scanner reach of the Ninth Hour", "short": "The last shadow" },
             { "id": "scan-dark", "kind": "flag", "key": "scanned.landmark.ninth-hour", "route": "bypass", "text": "Deep scan the Ninth Hour from the dark (within 1,500)", "short": "Scan the Ninth Hour" }
           ],
           "effects": []
@@ -697,7 +697,7 @@
           "objectives": [
             { "id": "volatile", "kind": "mine", "resource": "resource.volatile-ice", "units": 30, "text": "Cut 30 volatile ice (the Plume, south of the Sweep, is richest)", "short": "Cut volatile ice" },
             { "id": "xenon", "kind": "mine", "resource": "resource.xenon-gas", "units": 20, "text": "Cut 20 xenon (the Xenon Drifts, north-east in the Tail Field)", "short": "Cut xenon" },
-            { "id": "cross", "kind": "reach", "sector": "sector.pale.tail-field", "x": 3250, "y": -650, "radius": 260, "text": "Cross the Tail Field to the Deep Core gate: fly the ice bands' lanes", "short": "Cross the Tail Field" }
+            { "id": "cross", "kind": "reach", "sector": "sector.pale.tail-field", "x": 6650, "y": -1300, "radius": 260, "text": "Cross the Tail Field to the Deep Core gate: fly the ice bands' lanes", "short": "Cross the Tail Field" }
           ],
           "effects": []
         },
@@ -706,7 +706,7 @@
           "text": "Tag the deep core",
           "objectives": [
             { "id": "read-marker", "kind": "flag", "key": "scanned.landmark.core-marker", "text": "Deep scan the old core marker at the Hollow's edge (Deep Core)", "short": "Scan the core marker" },
-            { "id": "plant-tag", "kind": "reach", "sector": "sector.pale.deep-core", "x": 250, "y": 450, "radius": 90, "text": "Plant your tag beside the old core marker", "short": "Plant your tag" },
+            { "id": "plant-tag", "kind": "reach", "sector": "sector.pale.deep-core", "x": 500, "y": 900, "radius": 90, "text": "Plant your tag beside the old core marker", "short": "Plant your tag" },
             { "id": "cache", "kind": "salvage", "landmark": "landmark.first-haul", "optional": true, "text": "Optional: the First Haul's bins, the first Great Haul's cache (Deep Core, west)", "short": "Find the First Haul bins" }
           ],
           "effects": [
@@ -740,7 +740,7 @@
       "requires": { "missions": ["mission.ch5.tail-of-the-giant"], "flags": [] },
       "minutes": [60, 110],
       "startEffects": [
-        { "type": "encounter", "id": "encounter.comet-maw", "enemy": "enemy.creature.comet-maw", "sector": "sector.pale.deep-core", "x": 900, "y": -150, "radius": 620, "hullPermille": 1000 },
+        { "type": "encounter", "id": "encounter.comet-maw", "enemy": "enemy.creature.comet-maw", "sector": "sector.pale.deep-core", "x": 1800, "y": -300, "radius": 620, "hullPermille": 1000 },
         { "type": "transmission", "dialogue": "dialogue.zekk.comet-claims" },
         { "type": "transmission", "dialogue": "dialogue.nim-tave.maw-sighting" }
       ],
@@ -913,7 +913,7 @@
       "startEffects": [
         { "type": "flag", "key": "nacre.ink-in-a-cup" },
         { "type": "flag", "key": "nacre.tuesday" },
-        { "type": "encounter", "id": "encounter.glassmother", "enemy": "enemy.creature.glassmother", "sector": "sector.nacre.nursery", "x": 1000, "y": 200, "radius": 650, "hullPermille": 1000 },
+        { "type": "encounter", "id": "encounter.glassmother", "enemy": "enemy.creature.glassmother", "sector": "sector.nacre.nursery", "x": 2000, "y": 400, "radius": 650, "hullPermille": 1000 },
         { "type": "transmission", "dialogue": "dialogue.quill.glass-call" }
       ],
       "stages": [
@@ -989,7 +989,7 @@
           "id": "heart",
           "text": "Recover what the Heart holds",
           "objectives": [
-            { "id": "heart", "kind": "reach", "sector": "sector.nacre.silent-vault", "x": 900, "y": -100, "radius": 140, "text": "Fly up to the open Heart: PIP copies its coordinates and a wreck claim", "short": "Fly to the Heart" }
+            { "id": "heart", "kind": "reach", "sector": "sector.nacre.silent-vault", "x": 1800, "y": -200, "radius": 140, "text": "Fly up to the open Heart: PIP copies its coordinates and a wreck claim", "short": "Fly to the Heart" }
           ],
           "effects": [
             { "type": "flag", "key": "heart.coordinates" },

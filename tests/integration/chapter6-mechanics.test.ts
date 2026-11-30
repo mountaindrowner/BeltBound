@@ -695,7 +695,7 @@ describe('the advanced lab and its chain', () => {
   const CHEM = 'building.industry.chemical-plant';
   function colony(flags: string[], storage: Record<string, number>): GameState {
     let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
-    s = { ...s, credits: 50_000, flags: { ...s.flags, 'licence.chemical': true, ...Object.fromEntries(flags.map((f) => [f, true as const])) }, ship: { ...s.ship, x: 330, y: -130 } };
+    s = { ...s, credits: 50_000, flags: { ...s.flags, 'licence.chemical': true, ...Object.fromEntries(flags.map((f) => [f, true as const])) }, ship: { ...s.ship, x: 660, y: -380 } };
     s = must(content, s, { type: 'Claim', site: 'site.anchor.first-claim' });
     s = { ...s, colonies: [{ ...s.colonies[0]!, storage: { ...s.colonies[0]!.storage, ...storage } }] };
     return s;
@@ -799,14 +799,14 @@ describe('content validation of the chapter 6 hooks', () => {
 describe('save schema 19', () => {
   it('a v18 save written by the e4a81f6 build (chapter 5 done, a chemical plant mid-batch, a missile raider\'s missile in the air) loads with no nests, vaults or spores, every missile a missile, and plays on', () => {
     const text = readFileSync('tests/fixtures/save-v18-chapter5-done-missile-raider-in-flight.json', 'utf8').trim();
-    const raw = JSON.parse(JSON.parse(text).payload) as { schemaVersion: number; systems: { missiles: Record<string, unknown>[] } };
+    const raw = JSON.parse(JSON.parse(text).payload) as { schemaVersion: number; ship: { x: number; y: number }; systems: { missiles: Record<string, unknown>[] } };
     expect(raw.schemaVersion).toBe(18);
     expect(raw.systems.missiles.length).toBeGreaterThan(0);
     const d = decodeSave(text, shipped);
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(SAVE_SCHEMA_VERSION).toBe(21);
+    expect(SAVE_SCHEMA_VERSION).toBe(22);
     expect(s.edgeRecall).toBeNull();
     expect(s.messageLog).toEqual([]);
     expect(s.fauna).toEqual({ nests: {} });
@@ -814,7 +814,9 @@ describe('save schema 19', () => {
     expect(s.scanner.organisms).toEqual([]);
     expect(s.systems.spores).toEqual({ untilTick: 0, sensorsUntilTick: 0, milliPerTick: 0 });
     expect(s.systems.missiles.map((m) => m.spores)).toEqual(raw.systems.missiles.map(() => null));
-    expect(s.systems.missiles.map((m) => ({ ...m, spores: undefined }))).toEqual(raw.systems.missiles.map((m) => ({ ...m, spores: undefined })));
+    // v22 (M6-WORLD-SCALE): the ship is at the same place in the doubled sector; the missile kept its offset from it.
+    expect([s.ship.x, s.ship.y]).toEqual([raw.ship.x * 2, raw.ship.y * 2]);
+    expect(s.systems.missiles.map((m) => ({ ...m, spores: undefined }))).toEqual(raw.systems.missiles.map((m) => ({ ...m, x: (m['x'] as number) + raw.ship.x, y: (m['y'] as number) + raw.ship.y, spores: undefined })));
     expect(s.flags['unlock.nacre']).toBe(true);
     // The fight goes on (the missile lands or is shot down) and the plant finishes its batch.
     const out = run(shipped, s, 20 * SECOND);

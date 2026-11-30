@@ -460,8 +460,9 @@ describe('Ore Crown, the disputed rock', () => {
     for (const a of rocks) expect(Math.hypot(a.x - site.x, a.y - site.y)).toBeGreaterThan(site.collisionRadius);
     const commons = crown.field.clearings.find((c) => c.id === 'clearing.crown-commons')!;
     for (const a of rocks) expect(Math.hypot(a.x - commons.x, a.y - commons.y)).toBeGreaterThanOrEqual(commons.radius + a.radius);
-    const nearby = rocks.filter((a) => a.resource === NICKEL && Math.hypot(a.x - site.x, a.y - site.y) < 1200);
-    expect(nearby.length).toBeGreaterThan(15);
+    // Within 2400 (1200 before every sector doubled): twice the radius, four times the area at the same density.
+    const nearby = rocks.filter((a) => a.resource === NICKEL && Math.hypot(a.x - site.x, a.y - site.y) < 2400);
+    expect(nearby.length).toBeGreaterThan(15 * 4);
     // The corridor in Narrow Crossing is open water from lane to lane (the blockade is the walls either side).
     const corridor = content.sectors.get(CROSSING)!.field.clearings.filter((c) => c.id.startsWith('clearing.crossing-'));
     expect(corridor.length).toBe(5);

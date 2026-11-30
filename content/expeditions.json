@@ -1,5 +1,5 @@
 {
-  "note": "Chapter 5 mechanics (M4-15b): moving hazard bands and the Great Haul expedition (masterplan 5.1-5.2). Each entry names its system; while that system has no sectors it is dormant (checked, not loaded), so this file could describe Pale before Pale's sectors existed (they do now: M4-15a). In the Tail Field the crosswind band's lane is the Sweep (clearing.tail-sweep-1..7); the Comet Maw's place is the Deep Core's Hollow (clearing.core-hollow) for the missions to arm. Bands are sector-relative (heading, width, lanes measured from the sector centre) so they fit whatever size the Pale sectors are; once Pale is built the loader checks that each sweep fits its period and each lane lies inside its sector. Headings: 0 = north, clockwise, radians. The expedition launches from any station and takes delivery at any station that buys the goods, until the chapter 5 missions narrow it; chapter 5 (M4-15c) launches it from Procession Watch only (the Choir logs departures; escorts are hired there) and fills its timed events (Auntie Ool's route, Kade's call by how 4.3 ended, the skimmers, Rill's broadcast, Mara's wager clock at 45 minutes) and its checkpoint calls (Mara, Rook, Brrk). Escort numbers: escrow about 2.7-3.2k against the masterplan's 18,000 Cr chapter payout.",
+  "note": "Chapter 5 mechanics (M4-15b): moving hazard bands and the Great Haul expedition (masterplan 5.1-5.2). Each entry names its system; while that system has no sectors it is dormant (checked, not loaded), so this file could describe Pale before Pale's sectors existed (they do now: M4-15a). In the Tail Field the crosswind band's lane is the Sweep (clearing.tail-sweep-1..7); the Comet Maw's place is the Deep Core's Hollow (clearing.core-hollow) for the missions to arm. Bands are sector-relative (heading, width, lanes measured from the sector centre) so they fit whatever size the Pale sectors are; once Pale is built the loader checks that each sweep fits its period and each lane lies inside its sector. Headings: 0 = north, clockwise, radians. The expedition launches from any station and takes delivery at any station that buys the goods, until the chapter 5 missions narrow it; chapter 5 (M4-15c) launches it from Procession Watch only (the Choir logs departures; escorts are hired there) and fills its timed events (Auntie Ool's route, Kade's call by how 4.3 ended, the skimmers, Rill's broadcast, Mara's wager clock at 70 minutes: 45 before every sector doubled, M6-WORLD-SCALE) and its checkpoint calls (Mara, Rook, Brrk). Escort numbers: escrow about 2.7-3.2k against the masterplan's 18,000 Cr chapter payout.",
   "bands": [
     {
       "id": "band.pale.approach-debris",
@@ -10,12 +10,12 @@
       "heading": 1.5708,
       "width": 260,
       "speed": 110,
-      "periodSeconds": 140,
-      "offsetSeconds": 30,
+      "periodSeconds": 280,
+      "offsetSeconds": 60,
       "warnSeconds": 8,
       "damagePerSecond": 6,
       "slowPermille": 300,
-      "lanes": [{ "at": -420, "width": 240 }, { "at": 520, "width": 220 }],
+      "lanes": [{ "at": -840, "width": 240 }, { "at": 1040, "width": 220 }],
       "description": "Gravel shed by the comet's head, sweeping east across the approach. The gaps in it are the old survey lanes."
     },
     {
@@ -27,12 +27,12 @@
       "heading": 3.1416,
       "width": 300,
       "speed": 95,
-      "periodSeconds": 150,
+      "periodSeconds": 300,
       "offsetSeconds": 0,
       "warnSeconds": 9,
       "damagePerSecond": 8,
       "slowPermille": 350,
-      "lanes": [{ "at": -150, "width": 230 }, { "at": 700, "width": 240 }],
+      "lanes": [{ "at": -300, "width": 230 }, { "at": 1400, "width": 240 }],
       "description": "A wall of tail ice falling south through the field. It burns shields and drags at thrust; fly the gaps or wait it out."
     },
     {
@@ -44,12 +44,12 @@
       "heading": 4.7124,
       "width": 220,
       "speed": 120,
-      "periodSeconds": 150,
-      "offsetSeconds": 75,
+      "periodSeconds": 300,
+      "offsetSeconds": 150,
       "warnSeconds": 8,
       "damagePerSecond": 7,
       "slowPermille": 300,
-      "lanes": [{ "at": 100, "width": 300 }],
+      "lanes": [{ "at": 200, "width": 300 }],
       "description": "Ice blown west along the Sweep by the comet's own outgassing, half a cycle after the south band. The Sweep's own channel (y about -100) is its safe lane."
     },
     {
@@ -61,8 +61,8 @@
       "heading": 0.7854,
       "width": 240,
       "speed": 100,
-      "periodSeconds": 160,
-      "offsetSeconds": 50,
+      "periodSeconds": 320,
+      "offsetSeconds": 100,
       "warnSeconds": 10,
       "damagePerSecond": 10,
       "slowPermille": 400,
@@ -91,7 +91,7 @@
         { "atSeconds": 420, "text": "A Red Wake channel opens: Captain Kade", "effects": [{ "type": "transmission", "dialogue": "dialogue.kade.tail-call" }] },
         { "atSeconds": 900, "text": "Skimmers are working the tail behind you", "effects": [{ "type": "raid", "delaySeconds": 20 }] },
         { "atSeconds": 1500, "text": "Rill sings the haul on every Choir beacon", "effects": [{ "type": "transmission", "dialogue": "dialogue.rill.haul-song" }] },
-        { "atSeconds": 2700, "text": "Forty-five minutes on the expedition clock: Mara Venn calls in", "effects": [{ "type": "flag", "key": "mara.clock-out" }, { "type": "transmission", "dialogue": "dialogue.mara.time-call" }] }
+        { "atSeconds": 4200, "text": "Seventy minutes on the expedition clock: Mara Venn calls in", "effects": [{ "type": "flag", "key": "mara.clock-out" }, { "type": "transmission", "dialogue": "dialogue.mara.time-call" }] }
       ],
       "haul": {
         "goods": ["resource.volatile-ice", "resource.xenon-gas", "resource.water-ice", "resource.comet-specimen"],

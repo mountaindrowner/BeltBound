@@ -303,6 +303,14 @@
             {
               "type": "flag",
               "key": "seen.landmark.lamplighter"
+            },
+            {
+              "type": "flag",
+              "key": "seen.landmark.rounding-error"
+            },
+            {
+              "type": "flag",
+              "key": "seen.landmark.graveyard-marker"
             }
           ],
           "requires": [
