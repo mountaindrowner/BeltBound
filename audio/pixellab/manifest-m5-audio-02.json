@@ -333,5 +333,215 @@
     "music.beltborn-title.cyberfolk.calm": "raw 6.mp3 (re-loop of base take 2, song c3d3837e)",
     "music.beltborn-title.cyberfolk.tension": "raw 4.mp3 (loop of restyle take 1, song 2d76855f)",
     "reasons": "audio/provenance/<id>.md and docs/testing/evidence/m5-audio-02/listening.md"
+  },
+  "redo": {
+    "written": "2026-11-30, committed before the first redo call",
+    "why": "Owner verdict on the pilot (docs/production/DECISIONS.md, \"owner PC playtest decisions (M6)\"): \"a little too whimsical still. I'd like it if it was a little more gritty and folk. And probably mid-speed. Not so happy.\" Redo Anchor of Home (calm, tension, combat) and the title (calm, tension) in that direction.",
+    "budget": "Owner added 60 generations to batch M5-AUDIO-02: 86 available for the redo (26 left from the pilot plus 60). Hard cap.",
+    "generationCap": 86,
+    "stopLine": "the scratch client refuses any call that would take the redo's own spend past 84 generations",
+    "balanceBefore": 6285.7,
+    "expectedGenerations": {
+      "plan": 70,
+      "contingency": 14,
+      "contingencyRule": "at most one re-take of one song (10) and its loop (4), or re-loops (4 each), only where a take is refused, clearly unusable (dropout, vocals, wrong length), its loop body is over 120 s (or a calm body under 60 s), or its seam or low end fails the measures; written into redo.rerolls before the call",
+      "ceilingWithContingency": 84
+    },
+    "direction": {
+      "owner": "more gritty and folk, mid-speed, not so happy (after the pilot was \"a little too whimsical still\")",
+      "palette": "folk at the core (fingerpicked or strummed acoustic guitar, resonator or slide guitar, low fiddle or cello drones, harmonica or harmonium, upright bass, hand drums and stomps); neon cyber only in the texture (a low analogue synth bass, tape saturation, a filtered arpeggio under the folk, a little bit-crush grit, distant radio static). Minor or modal (dorian, aeolian). Mid-tempo: 92 BPM (Home) and 98 BPM (title) for calm and tension; combat at the same tempo, driven by its rhythm section rather than a faster BPM, so the mood crossfade stays on the same bar grid",
+      "dropped": "the toy-synth blips, bright chiptune leads, tin whistle, banjo bounce and major-key (D major pentatonic, A major) writing of the pilot",
+      "avoid": "vocals, singing, humming, choir, spoken word, orchestra, orchestral strings, string section, symphonic, cinematic trailer, timpani, brass, horns, trumpet, toy piano, glockenspiel, music box, kazoo, ukulele, whistling, chiptune lead, bright synth lead, cheerful, happy, upbeat pop, bouncy, heavy sub-bass, 808 bass, dubstep wobble, long fade out; no artist names, real-person names, named songs or lookalikes",
+      "themes": {
+        "music.anchor-of-home": "Worn, homely, a little lonely gritty folk (D dorian, 92 BPM): fingerpicked steel-string guitar and resonator slide carry a plain wistful tune over a low fiddle drone, harmonium, upright bass and a low analogue synth bass; the cyber is in the texture only (a muted filtered arpeggio, tape saturation, bit-crush grit, distant radio static). Tension strips it to a palm-muted ostinato, a cello drone and a geiger-tick arpeggio; combat is driven frontier folk-rock with overdriven slide, sawing fiddle and stomps, at the same tempo.",
+        "music.beltborn-title": "A gritty frontier anthem, sombre and resolute (E aeolian, 98 BPM): twelve-string strums and a stately resonator slide melody, low fiddle and reedy harmonica, harmonium drones, upright and analogue synth bass, stomps and frame drum marching; a filtered arpeggio, tape saturation, bit-crush and radio static in the texture. Tension is the hook on a lone fingerpicked guitar with a distant harmonica over a dark filtered pulse."
+      }
+    },
+    "ids": "New ids music.anchor-of-home.gritfolk.<mood> and music.beltborn-title.gritfolk.<mood>; they become the active samples. The orchestral M5-AUDIO-01 and the cyber-folk pilot takes stay in the repository under their ids with rollback notes.",
+    "method": [
+      "A: balance; Anchor calm base song (10); measure both takes; pick; loop the pick (4).",
+      "B: balance; Anchor tension and combat as restyles of the chosen calm take (restyle_song_id, 10 each); pick each; loop each pick (4 each).",
+      "C: balance; title calm base song (10); pick; loop (4).",
+      "D: balance; title tension restyle of the chosen title calm take (10); pick; loop (4).",
+      "Each call's charge is counted from its response (quoted_generations / usage) and checked against the balance read around it. Cleaning and wiring as in the pilot (tools/audio/clean.ts; predicted in-mix RMS -24.08 dBFS)."
+    ],
+    "music": [
+      {
+        "assetId": "music.anchor-of-home.gritfolk.calm",
+        "category": "music-loop",
+        "theme": "music.anchor-of-home",
+        "themeTitle": "Anchor of Home",
+        "mood": "calm",
+        "key": "D dorian",
+        "bpm": 92,
+        "flavour": "Worn, homely, a little lonely gritty folk (D dorian, 92 BPM): fingerpicked steel-string guitar and resonator slide carry a plain wistful tune over a low fiddle drone, harmonium, upright bass and a low analogue synth bass; the cyber is in the texture only (a muted filtered arpeggio, tape saturation, bit-crush grit, distant radio static). Tension strips it to a palm-muted ostinato, a cello drone and a geiger-tick arpeggio; combat is driven frontier folk-rock with overdriven slide, sawing fiddle and stomps, at the same tempo.",
+        "replacesActive": "music.anchor-of-home.cyberfolk.calm",
+        "calls": [
+          {
+            "endpoint": "POST /v2/music",
+            "request": {
+              "style": "Gritty, weathered dark folk for a worn little space dock at the edge of a mining belt, in D dorian, mid-tempo. A fingerpicked steel-string acoustic guitar carries a plain, wistful melody, a resonator slide guitar answers it with long bluesy bends, a low fiddle holds a dusty drone, and a soft harmonium breathes the chords. Upright bass and a low analogue synth bass hold the bottom; a muted filtered synth arpeggio pulses quietly underneath, with tape saturation, a little bit-crushed grit and faint distant radio static. A brushed hand drum and a soft foot stomp keep an unhurried walking pulse. Homely but lonely, like a kitchen light left on in an empty hangar; not happy, it keeps flowing with no big ending.",
+              "instrumental": true,
+              "bpm": 92,
+              "exclude": "vocals, singing, humming, choir, spoken word, orchestra, orchestral strings, string section, symphonic, cinematic trailer, timpani, brass, horns, trumpet, toy piano, glockenspiel, music box, kazoo, ukulele, whistling, chiptune lead, bright synth lead, cheerful, happy, upbeat pop, bouncy, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+              "style_weight": 0.7,
+              "name": "BELTBORN Anchor of Home grit-folk (calm)",
+              "length_s": 105
+            },
+            "expectedGenerations": 10,
+            "takes": 2
+          },
+          {
+            "endpoint": "POST /v2/music/{song_id}/loop",
+            "song": "the chosen take",
+            "expectedGenerations": 4,
+            "takes": 2
+          }
+        ],
+        "expectedGenerations": 14,
+        "output": "audio/pixellab/clean/music.anchor-of-home.gritfolk.calm.mp3 (stereo MP3 96 kbps, loop body 60-120 s, calm aiming for at least 75 s, -16 LUFS integrated, true peak <= -1.5 dBTP)"
+      },
+      {
+        "assetId": "music.anchor-of-home.gritfolk.tension",
+        "category": "music-loop",
+        "theme": "music.anchor-of-home",
+        "themeTitle": "Anchor of Home",
+        "mood": "tension",
+        "key": "D dorian",
+        "bpm": 92,
+        "flavour": "Worn, homely, a little lonely gritty folk (D dorian, 92 BPM): fingerpicked steel-string guitar and resonator slide carry a plain wistful tune over a low fiddle drone, harmonium, upright bass and a low analogue synth bass; the cyber is in the texture only (a muted filtered arpeggio, tape saturation, bit-crush grit, distant radio static). Tension strips it to a palm-muted ostinato, a cello drone and a geiger-tick arpeggio; combat is driven frontier folk-rock with overdriven slide, sawing fiddle and stomps, at the same tempo.",
+        "replacesActive": "music.anchor-of-home.cyberfolk.tension",
+        "calls": [
+          {
+            "endpoint": "POST /v2/music",
+            "request": {
+              "style": "The same melody, uneasy and sparse, in D dorian at the same tempo: a muted palm-picked acoustic guitar ostinato carries the tune, a resonator slide guitar moans low and far away, a low cello drone swells and wavers, a dry hand drum and a slow heavy stomp keep a taut pulse, a dark analogue synth bass throbs underneath with a filtered arpeggio ticking like a geiger counter, tape hiss, bit-crushed grit and crackling radio static. Wary, weathered and restrained; steady tempo, no big drum fills, keeps flowing with no ending.",
+              "instrumental": true,
+              "bpm": 92,
+              "exclude": "vocals, singing, humming, choir, spoken word, orchestra, orchestral strings, string section, symphonic, cinematic trailer, timpani, brass, horns, trumpet, toy piano, glockenspiel, music box, kazoo, ukulele, whistling, chiptune lead, bright synth lead, cheerful, happy, upbeat pop, bouncy, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+              "style_weight": 0.7,
+              "name": "BELTBORN Anchor of Home grit-folk (tension)",
+              "restyle_song_id": "<chosen take of music.anchor-of-home.gritfolk.calm>"
+            },
+            "expectedGenerations": 10,
+            "takes": 2
+          },
+          {
+            "endpoint": "POST /v2/music/{song_id}/loop",
+            "song": "the chosen take",
+            "expectedGenerations": 4,
+            "takes": 2
+          }
+        ],
+        "expectedGenerations": 14,
+        "output": "audio/pixellab/clean/music.anchor-of-home.gritfolk.tension.mp3 (stereo MP3 96 kbps, loop body 60-120 s, calm aiming for at least 75 s, -16 LUFS integrated, true peak <= -1.5 dBTP)"
+      },
+      {
+        "assetId": "music.anchor-of-home.gritfolk.combat",
+        "category": "music-loop",
+        "theme": "music.anchor-of-home",
+        "themeTitle": "Anchor of Home",
+        "mood": "combat",
+        "key": "D dorian",
+        "bpm": 92,
+        "flavour": "Worn, homely, a little lonely gritty folk (D dorian, 92 BPM): fingerpicked steel-string guitar and resonator slide carry a plain wistful tune over a low fiddle drone, harmonium, upright bass and a low analogue synth bass; the cyber is in the texture only (a muted filtered arpeggio, tape saturation, bit-crush grit, distant radio static). Tension strips it to a palm-muted ostinato, a cello drone and a geiger-tick arpeggio; combat is driven frontier folk-rock with overdriven slide, sawing fiddle and stomps, at the same tempo.",
+        "replacesActive": "music.anchor-of-home.cyberfolk.combat",
+        "calls": [
+          {
+            "endpoint": "POST /v2/music",
+            "request": {
+              "style": "The same melody as driven, gritty frontier folk-rock in D dorian at the same tempo: a hard-strummed acoustic guitar and a snarling overdriven resonator slide guitar carry the tune, a low fiddle saws a driving rhythm, upright bass and a growling analogue synth bass push steady eighth notes, heavy stomps, a frame drum and a dry tom groove drive it on, with a gritty filtered synth arpeggio and bit-crushed tape saturation underneath. Tense and determined, driven but not frantic; steady tempo, keeps driving with no ending.",
+              "instrumental": true,
+              "bpm": 92,
+              "exclude": "vocals, singing, humming, choir, spoken word, orchestra, orchestral strings, string section, symphonic, cinematic trailer, timpani, brass, horns, trumpet, toy piano, glockenspiel, music box, kazoo, ukulele, whistling, chiptune lead, bright synth lead, cheerful, happy, upbeat pop, bouncy, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+              "style_weight": 0.7,
+              "name": "BELTBORN Anchor of Home grit-folk (combat)",
+              "restyle_song_id": "<chosen take of music.anchor-of-home.gritfolk.calm>"
+            },
+            "expectedGenerations": 10,
+            "takes": 2
+          },
+          {
+            "endpoint": "POST /v2/music/{song_id}/loop",
+            "song": "the chosen take",
+            "expectedGenerations": 4,
+            "takes": 2
+          }
+        ],
+        "expectedGenerations": 14,
+        "output": "audio/pixellab/clean/music.anchor-of-home.gritfolk.combat.mp3 (stereo MP3 96 kbps, loop body 60-120 s, calm aiming for at least 75 s, -16 LUFS integrated, true peak <= -1.5 dBTP)"
+      },
+      {
+        "assetId": "music.beltborn-title.gritfolk.calm",
+        "category": "music-loop",
+        "theme": "music.beltborn-title",
+        "themeTitle": "Beltborn Title",
+        "mood": "calm",
+        "key": "E aeolian",
+        "bpm": 98,
+        "flavour": "A gritty frontier anthem, sombre and resolute (E aeolian, 98 BPM): twelve-string strums and a stately resonator slide melody, low fiddle and reedy harmonica, harmonium drones, upright and analogue synth bass, stomps and frame drum marching; a filtered arpeggio, tape saturation, bit-crush and radio static in the texture. Tension is the hook on a lone fingerpicked guitar with a distant harmonica over a dark filtered pulse.",
+        "replacesActive": "music.beltborn-title.cyberfolk.calm",
+        "calls": [
+          {
+            "endpoint": "POST /v2/music",
+            "request": {
+              "style": "A gritty frontier anthem for a space mining saga, in E aeolian minor, mid-tempo, sombre and resolute. A big strummed twelve-string acoustic guitar and a slow, stately resonator slide guitar melody carry the theme, a low fiddle doubles the hook an octave down, a reedy harmonica answers each phrase, and a harmonium holds wide drones. Upright bass and a deep analogue synth bass anchor it; a filtered analogue arpeggio glows under the folk with tape saturation, a little bit-crushed grit and distant radio static. Heavy stomps and a frame drum march at a steady stride. Weathered, proud and a little sad, like a mining crew heading out past the last beacon; it keeps flowing with no big ending.",
+              "instrumental": true,
+              "bpm": 98,
+              "exclude": "vocals, singing, humming, choir, spoken word, orchestra, orchestral strings, string section, symphonic, cinematic trailer, timpani, brass, horns, trumpet, toy piano, glockenspiel, music box, kazoo, ukulele, whistling, chiptune lead, bright synth lead, cheerful, happy, upbeat pop, bouncy, heavy sub-bass, 808 bass, dubstep wobble, long fade out",
+              "style_weight": 0.7,
+              "name": "BELTBORN Title grit-folk (calm)",
+              "length_s": 105
+            },
+            "expectedGenerations": 10,
+            "takes": 2
+          },
+          {
+            "endpoint": "POST /v2/music/{song_id}/loop",
+            "song": "the chosen take",
+            "expectedGenerations": 4,
+            "takes": 2
+          }
+        ],
+        "expectedGenerations": 14,
+        "output": "audio/pixellab/clean/music.beltborn-title.gritfolk.calm.mp3 (stereo MP3 96 kbps, loop body 60-120 s, calm aiming for at least 75 s, -16 LUFS integrated, true peak <= -1.5 dBTP)"
+      },
+      {
+        "assetId": "music.beltborn-title.gritfolk.tension",
+        "category": "music-loop",
+        "theme": "music.beltborn-title",
+        "themeTitle": "Beltborn Title",
+        "mood": "tension",
+        "key": "E aeolian",
+        "bpm": 98,
+        "flavour": "A gritty frontier anthem, sombre and resolute (E aeolian, 98 BPM): twelve-string strums and a stately resonator slide melody, low fiddle and reedy harmonica, harmonium drones, upright and analogue synth bass, stomps and frame drum marching; a filtered arpeggio, tape saturation, bit-crush and radio static in the texture. Tension is the hook on a lone fingerpicked guitar with a distant harmonica over a dark filtered pulse.",
+        "replacesActive": "music.beltborn-title.cyberfolk.tension",
+        "calls": [
+          {
+            "endpoint": "POST /v2/music",
+            "request": {
+              "style": "The same melody, hushed and ominous, in E aeolian at the same tempo: a lone fingerpicked acoustic guitar plays the hook slowly, a distant harmonica and a low fiddle drone hang behind it, a dark filtered analogue arpeggio pulses quietly, a soft muffled stomp and a hand drum keep a heartbeat, and tape hiss, bit-crushed grit and radio static drift in and out. Sparse, sombre and expectant, quieter than the main theme; steady tempo, no big drum fills, keeps flowing with no ending.",
+              "instrumental": true,
+              "bpm": 98,
+              "exclude": "vocals, singing, humming, choir, spoken word, orchestra, orchestral strings, string section, symphonic, cinematic trailer, timpani, brass, horns, trumpet, toy piano, glockenspiel, music box, kazoo, ukulele, whistling, chiptune lead, bright synth lead, cheerful, happy, upbeat pop, bouncy, heavy sub-bass, 808 bass, dubstep wobble, long fade out, loud drums, big build-up",
+              "style_weight": 0.7,
+              "name": "BELTBORN Title grit-folk (tension)",
+              "restyle_song_id": "<chosen take of music.beltborn-title.gritfolk.calm>"
+            },
+            "expectedGenerations": 10,
+            "takes": 2
+          },
+          {
+            "endpoint": "POST /v2/music/{song_id}/loop",
+            "song": "the chosen take",
+            "expectedGenerations": 4,
+            "takes": 2
+          }
+        ],
+        "expectedGenerations": 14,
+        "output": "audio/pixellab/clean/music.beltborn-title.gritfolk.tension.mp3 (stereo MP3 96 kbps, loop body 60-120 s, calm aiming for at least 75 s, -16 LUFS integrated, true peak <= -1.5 dBTP)"
+      }
+    ],
+    "rerolls": []
   }
 }
