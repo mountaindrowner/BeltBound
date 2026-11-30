@@ -1,0 +1,305 @@
+{
+  "note": "Written by node tools/voice/render.ts --samples from audio/voice/profiles.json (samples), each in the working preset. Not shipped.",
+  "clips": [
+    {
+      "file": "glubbi.broker.mp3",
+      "profile": "glubbi",
+      "species": "species.glubbi",
+      "sample": "broker",
+      "kind": "Gloop-Adjacent, broker",
+      "engines": [
+        "kokoro:af_bella*0.6+am_fenrir*0.4@1"
+      ],
+      "seconds": 5.805,
+      "lufs": -18.17,
+      "truePeakDb": -2.51,
+      "bytes": 35328,
+      "sha256": "ba9c90672c1bca217b0fa07415b188077384a3d28885f6b099e2fd3ae7eb9047"
+    },
+    {
+      "file": "glubbi.memory.mp3",
+      "profile": "glubbi",
+      "species": "species.glubbi",
+      "sample": "memory",
+      "kind": "communal memory",
+      "engines": [
+        "kokoro:af_bella*0.6+am_fenrir*0.4@1"
+      ],
+      "seconds": 6.492,
+      "lufs": -18.27,
+      "truePeakDb": -2.88,
+      "bytes": 39504,
+      "sha256": "5bce4e1e9b44197d19fb0d668d54343cce7298a3d251ea01131b53afbadbf35e"
+    },
+    {
+      "file": "varkuun.salvage.mp3",
+      "profile": "varkuun",
+      "species": "species.varkuun",
+      "sample": "salvage",
+      "kind": "salvage duel",
+      "engines": [
+        "kokoro:am_fenrir*0.7+bm_george*0.3@0.96"
+      ],
+      "seconds": 4.586,
+      "lufs": -18.28,
+      "truePeakDb": -2.47,
+      "bytes": 28128,
+      "sha256": "0c4d314937746fbd9141f168abea316fbd22437b52328f60a9d2e08f958a35c7"
+    },
+    {
+      "file": "varkuun.garden.mp3",
+      "profile": "varkuun",
+      "species": "species.varkuun",
+      "sample": "garden",
+      "kind": "Vess Nine, scrap merchant",
+      "engines": [
+        "kokoro:am_fenrir*0.7+bm_george*0.3@0.96"
+      ],
+      "seconds": 5.775,
+      "lufs": -18.19,
+      "truePeakDb": -2.67,
+      "bytes": 35184,
+      "sha256": "d9929a37467a598ea481e275d7ea8d966c54c11098c32a8a15ad21e57a0f2317"
+    },
+    {
+      "file": "ool.route.mp3",
+      "profile": "ool",
+      "species": "species.ool",
+      "sample": "route",
+      "kind": "Auntie Ool, navigator",
+      "engines": [
+        "kokoro:bf_isabella*0.6+bm_fable*0.4@0.9"
+      ],
+      "seconds": 8.236,
+      "lufs": -18.11,
+      "truePeakDb": -2.6,
+      "bytes": 50016,
+      "sha256": "ef6da3a8aef1c0adf1fb85e979b5a371538cca76bc89df57785973ee862e83c9"
+    },
+    {
+      "file": "ool.hurry.mp3",
+      "profile": "ool",
+      "species": "species.ool",
+      "sample": "hurry",
+      "kind": "a long pause is respect",
+      "engines": [
+        "kokoro:bf_isabella*0.6+bm_fable*0.4@0.9"
+      ],
+      "seconds": 6.293,
+      "lufs": -18.18,
+      "truePeakDb": -2.91,
+      "bytes": 38352,
+      "sha256": "29605f2f17df315b4da52905fbe1fa8493c7d4c445db97cf1ca100efb39d1c27"
+    },
+    {
+      "file": "nimbri.jingle.mp3",
+      "profile": "nimbri",
+      "species": "species.nimbri",
+      "sample": "jingle",
+      "kind": "Rill, singer",
+      "engines": [
+        "kokoro:af_nicole*0.5+af_bella*0.5@1.1"
+      ],
+      "seconds": 6.089,
+      "lufs": -17.8,
+      "truePeakDb": -5.44,
+      "bytes": 37056,
+      "sha256": "e01225a79f3cb8e70d643bffe1657c06e0e5308a9905134bb3958aede2128f1d"
+    },
+    {
+      "file": "nimbri.courier.mp3",
+      "profile": "nimbri",
+      "species": "species.nimbri",
+      "sample": "courier",
+      "kind": "signal courier",
+      "engines": [
+        "kokoro:af_nicole*0.5+af_bella*0.5@1.1"
+      ],
+      "seconds": 5.442,
+      "lufs": -17.97,
+      "truePeakDb": -5.45,
+      "bytes": 33168,
+      "sha256": "fdd728d10ccf5004268239d22ad67eacf7011d64d664514ac1ec7201610a65f3"
+    },
+    {
+      "file": "thrum.tuesday.mp3",
+      "profile": "thrum",
+      "species": "species.thrum",
+      "sample": "tuesday",
+      "kind": "The Thrum Called Tuesday",
+      "engines": [
+        "kokoro:bm_fable*0.5+af_nicole*0.5@0.92"
+      ],
+      "seconds": 7.61,
+      "lufs": -18.18,
+      "truePeakDb": -2.88,
+      "bytes": 46272,
+      "sha256": "c32fcffd1f7051f0d249157f7b66aecc11876baa14bcc93f2085a9a995e8a65c"
+    },
+    {
+      "file": "thrum.soup.mp3",
+      "profile": "thrum",
+      "species": "species.thrum",
+      "sample": "soup",
+      "kind": "a vote of the colony",
+      "engines": [
+        "kokoro:bm_fable*0.5+af_nicole*0.5@0.92"
+      ],
+      "seconds": 4.828,
+      "lufs": -18.29,
+      "truePeakDb": -3.21,
+      "bytes": 29568,
+      "sha256": "8c7297b87cc1c38bb819063529e65108cdc9d0c585df78cb7f3de1f048c65482"
+    },
+    {
+      "file": "quor.deposit.mp3",
+      "profile": "quor",
+      "species": "species.quor",
+      "sample": "deposit",
+      "kind": "Prism-Under-Rain, miner",
+      "engines": [
+        "kokoro:bf_emma*0.5+bm_george*0.5@0.98"
+      ],
+      "seconds": 4.556,
+      "lufs": -18.23,
+      "truePeakDb": -3.1,
+      "bytes": 27840,
+      "sha256": "8d0179089098b4305fcac2b6a6d6ed90f3bd4aa1ba69af6709ea7b6b0fa989c3"
+    },
+    {
+      "file": "quor.resonance.mp3",
+      "profile": "quor",
+      "species": "species.quor",
+      "sample": "resonance",
+      "kind": "resonance as evidence",
+      "engines": [
+        "kokoro:bf_emma*0.5+bm_george*0.5@0.98"
+      ],
+      "seconds": 4.987,
+      "lufs": -18.18,
+      "truePeakDb": -2.73,
+      "bytes": 30432,
+      "sha256": "06a55bb5c8514a2722c978675e2ef909e3791d5abcd7d85c8bce92a068c4f01f"
+    },
+    {
+      "file": "tessel.unit.mp3",
+      "profile": "tessel",
+      "species": "species.tessel",
+      "sample": "unit",
+      "kind": "Unit 04 (formerly 03), repair technician",
+      "engines": [
+        "kokoro:am_michael*0.6+bf_emma*0.4@1"
+      ],
+      "seconds": 7.109,
+      "lufs": -17.98,
+      "truePeakDb": -3.24,
+      "bytes": 43248,
+      "sha256": "aac2357669bee09ff3796cbc4b82ca729e276d6275f27e481eb8da7e8de72352"
+    },
+    {
+      "file": "tessel.diagnostic.mp3",
+      "profile": "tessel",
+      "species": "species.tessel",
+      "sample": "diagnostic",
+      "kind": "a diagnostic log",
+      "engines": [
+        "kokoro:am_michael*0.6+bf_emma*0.4@1"
+      ],
+      "seconds": 6.037,
+      "lufs": -17.89,
+      "truePeakDb": -3.26,
+      "bytes": 36768,
+      "sha256": "0df3f364771cc3f3604a28b4d44aad5c3d7338e216c899d3985ca45baaab2775"
+    },
+    {
+      "file": "morrow.warranty.mp3",
+      "profile": "morrow",
+      "species": "species.morrow",
+      "sample": "warranty",
+      "kind": "Mox, auctioneer (quietly)",
+      "engines": [
+        "kokoro:af_nicole*0.7+bm_fable*0.3@0.95"
+      ],
+      "seconds": 8.962,
+      "lufs": -18.22,
+      "truePeakDb": -2.12,
+      "bytes": 54336,
+      "sha256": "39bf1cff47bc2c3a7127b6d09e8033ded64400c1d25a7b6b0efe7cc394497262"
+    },
+    {
+      "file": "morrow.sold.mp3",
+      "profile": "morrow",
+      "species": "species.morrow",
+      "sample": "sold",
+      "kind": "a concealed market",
+      "engines": [
+        "kokoro:af_nicole*0.7+bm_fable*0.3@0.95"
+      ],
+      "seconds": 5.019,
+      "lufs": -18.3,
+      "truePeakDb": -2.29,
+      "bytes": 30720,
+      "sha256": "7dbd75f4ffc5519456a9aa699986b422909c74cb0973005d43e7959095fcc91b"
+    },
+    {
+      "file": "pelagi.colours.mp3",
+      "profile": "pelagi",
+      "species": "species.pelagi",
+      "sample": "colours",
+      "kind": "Ink-in-a-Cup, diplomat",
+      "engines": [
+        "kokoro:af_heart*0.6+am_michael*0.4@1"
+      ],
+      "seconds": 4.837,
+      "lufs": -18.16,
+      "truePeakDb": -2.79,
+      "bytes": 29568,
+      "sha256": "251382e6a837732df035152839a4bc2733e5e10b9c05d7d31b2a5117d1908b3b"
+    },
+    {
+      "file": "pelagi.water.mp3",
+      "profile": "pelagi",
+      "species": "species.pelagi",
+      "sample": "water",
+      "kind": "diplomacy",
+      "engines": [
+        "kokoro:af_heart*0.6+am_michael*0.4@1"
+      ],
+      "seconds": 4.73,
+      "lufs": -18.23,
+      "truePeakDb": -3.01,
+      "bytes": 28992,
+      "sha256": "71c25c99f059ef2df4ba299b110a6499f3ac56b52f3f718c126299199a669716"
+    },
+    {
+      "file": "eidu.explore.mp3",
+      "profile": "eidu",
+      "species": "species.eidu",
+      "sample": "explore",
+      "kind": "Nim and Tave",
+      "engines": [
+        "kokoro:am_puck*0.5+af_bella*0.5@1.02"
+      ],
+      "seconds": 5.359,
+      "lufs": -18.06,
+      "truePeakDb": -3.33,
+      "bytes": 32736,
+      "sha256": "f0baaa1905f531497ea77c824fb87d7eebb3d732c3a41dcd3f443858635e3d4b"
+    },
+    {
+      "file": "eidu.signature.mp3",
+      "profile": "eidu",
+      "species": "species.eidu",
+      "sample": "signature",
+      "kind": "host and symbiont",
+      "engines": [
+        "kokoro:am_puck*0.5+af_bella*0.5@1.02"
+      ],
+      "seconds": 5.643,
+      "lufs": -17.98,
+      "truePeakDb": -3.24,
+      "bytes": 34464,
+      "sha256": "24187d94044685180f6ccb719d38789c49bd72dca1b35900e8ed1f889390e47e"
+    }
+  ]
+}

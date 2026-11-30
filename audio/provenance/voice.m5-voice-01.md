@@ -1,6 +1,8 @@
 # Translator voices, batch M5-VOICE-01 (chapter 1)
 
-Batch record for every translator voice clip in `audio/voice/clean/`. `npm run art:compile` refuses a clip whose id is not listed here.
+**Superseded** by `voice.m5-voice-02.md` (M5-VOICE-02, 2026-11-30): the clips below were re-rendered with the species voice profiles and overwritten, and the build now checks clips against that record. This one is kept as the history of the first render (listening page: `docs/testing/evidence/m5-voice-01/`; the four v01 clips kept for comparison are in `docs/testing/evidence/m5-voice-02/before-after/`).
+
+Batch record for every translator voice clip in `audio/voice/clean/` as first rendered. `npm run art:compile` refused a clip whose id was not listed here.
 
 - Tool: Kokoro-82M v1.0 (ONNX, onnxruntime) and eSpeak NG 1.51, rendered by `tools/voice/render.ts`; translator chain `tools/voice/chain.ts`; ffmpeg for decoding, loudness measurement and MP3 encoding
 - Approval: candidate (nobody but the authoring session has listened; the owner listens next)

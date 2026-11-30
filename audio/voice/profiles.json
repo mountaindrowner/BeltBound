@@ -1,0 +1,1810 @@
+{
+  "note": "Vocal profiles (M5-VOICE-02): how each people sounds through the Kestrel's translator, one per people in content/species.json (validated by tools/voice/recipes.ts readProfiles), plus the translator's own voice. Rendered by node tools/voice/render.ts (authoring only). voice.blend: Kokoro style vectors averaged by weight. motion: base pitch (semitones) and formant ratio, drift, wobble, jumps at stressed onsets, formant wobble, flatten toward one pitch, quantize to a step. glitch: word repeats with pitch steps, tape slow-downs, granular stretches (rates per second at the working preset; each preset scales them). colour: species ring, comb, chorus and double voice. stims: the species' own small sounds, procedural. All synthetic; candidate until the owner approves them.",
+  "profiles": {
+    "translator": {
+      "species": null,
+      "note": "The Kestrel's translator speaking for itself (status, diagnostics, 'no language detected'): the M5-VOICE-01 voice, bf_emma, with only a faint pitch drift so it still sounds like the same machine.",
+      "brief": "A ship instrument: flat, crisp, a little smug. Not an alien.",
+      "translated": true,
+      "voice": {
+        "blend": [
+          [
+            "bf_emma",
+            1
+          ]
+        ],
+        "speed": 1.0,
+        "accent": "gb"
+      },
+      "motion": {
+        "semitones": 0,
+        "formant": 1.0,
+        "drift": {
+          "semitones": 0.3,
+          "seconds": 1.5
+        },
+        "wobble": {
+          "rate": 3,
+          "semitones": 0.08
+        },
+        "jumps": {
+          "perSecond": 0.15,
+          "semitones": [
+            1,
+            2
+          ],
+          "ms": [
+            80,
+            140
+          ],
+          "up": 0.5
+        },
+        "formantWobble": {
+          "rate": 0.0,
+          "amount": 0.0
+        },
+        "flatten": {
+          "amount": 0.0,
+          "hz": 150
+        },
+        "quantize": 0
+      },
+      "glitch": {
+        "repeats": {
+          "perSecond": 0.0,
+          "ms": [
+            100,
+            180
+          ],
+          "steps": [],
+          "gapMs": 30
+        },
+        "tape": {
+          "perSecond": 0.0,
+          "ms": [
+            200,
+            350
+          ],
+          "depth": 0.6
+        },
+        "stretch": {
+          "perSecond": 0.0,
+          "ms": [
+            120,
+            220
+          ],
+          "factor": [
+            1.8,
+            2.5
+          ]
+        }
+      },
+      "colour": {
+        "ring": {
+          "freq": 30,
+          "mix": 0.0
+        },
+        "comb": {
+          "freq": 500,
+          "feedback": 0.0,
+          "mix": 0.0
+        },
+        "chorus": {
+          "voices": 0,
+          "semitones": 0.0,
+          "mix": 0.0
+        },
+        "double": {
+          "semitones": 0,
+          "mix": 0.0,
+          "delayMs": 0
+        }
+      },
+      "clicks": null,
+      "stims": null,
+      "samples": []
+    },
+    "human": {
+      "species": "species.human",
+      "note": "Humans speak Trade Basic: no translator, so no translator voice (Mara, Ivo, Kade and Dory stay unvoiced, as in M5-VOICE-01).",
+      "brief": "Varied humans in frontier pressure suits; adaptable. They need no translator.",
+      "translated": false,
+      "voice": null,
+      "motion": {
+        "semitones": 0.0,
+        "formant": 1.0,
+        "drift": {
+          "semitones": 0.0,
+          "seconds": 1.0
+        },
+        "wobble": {
+          "rate": 0.0,
+          "semitones": 0.0
+        },
+        "jumps": {
+          "perSecond": 0.0,
+          "semitones": [
+            0,
+            0
+          ],
+          "ms": [
+            80,
+            160
+          ],
+          "up": 0.5
+        },
+        "formantWobble": {
+          "rate": 0.0,
+          "amount": 0.0
+        },
+        "flatten": {
+          "amount": 0.0,
+          "hz": 150
+        },
+        "quantize": 0
+      },
+      "glitch": {
+        "repeats": {
+          "perSecond": 0.0,
+          "ms": [
+            100,
+            180
+          ],
+          "steps": [],
+          "gapMs": 30
+        },
+        "tape": {
+          "perSecond": 0.0,
+          "ms": [
+            200,
+            350
+          ],
+          "depth": 0.6
+        },
+        "stretch": {
+          "perSecond": 0.0,
+          "ms": [
+            120,
+            220
+          ],
+          "factor": [
+            1.8,
+            2.5
+          ]
+        }
+      },
+      "colour": {
+        "ring": {
+          "freq": 30,
+          "mix": 0.0
+        },
+        "comb": {
+          "freq": 500,
+          "feedback": 0.0,
+          "mix": 0.0
+        },
+        "chorus": {
+          "voices": 0,
+          "semitones": 0.0,
+          "mix": 0.0
+        },
+        "double": {
+          "semitones": 0,
+          "mix": 0.0,
+          "delayMs": 0
+        }
+      },
+      "clicks": null,
+      "stims": null,
+      "samples": []
+    },
+    "klykk": {
+      "species": "species.klykk",
+      "note": "Androgynous and mid-pitched (owner, 2026-11-30): af_heart (female) and am_puck (male) style vectors averaged half and half (measured median f0 158 Hz, between the two voices' 203 and 117 Hz), lifted 0.4 semitone and the formants pulled 3% darker toward the middle. A busy, quick pitch life: drift, a fast small wobble, sudden upward jumps on stressed words, word starts repeated a third and a tritone up, the odd tape sag and grain stretch. A faint low buzz (ring at 31 Hz) and a chitin comb. Between phrases and in the pauses: mandible clicks and tics, stridulated chirps, short hums and rolled trills.",
+      "brief": "Insectoid with three articulated arms and folding mandibles; agreements counted as favours. Clicktrade: paired rhythmic consonants.",
+      "translated": true,
+      "voice": {
+        "blend": [
+          [
+            "af_heart",
+            0.5
+          ],
+          [
+            "am_puck",
+            0.5
+          ]
+        ],
+        "speed": 1.04,
+        "accent": "us"
+      },
+      "motion": {
+        "semitones": 0.4,
+        "formant": 0.97,
+        "drift": {
+          "semitones": 1.6,
+          "seconds": 1.3
+        },
+        "wobble": {
+          "rate": 5.5,
+          "semitones": 0.45
+        },
+        "jumps": {
+          "perSecond": 0.45,
+          "semitones": [
+            2,
+            5
+          ],
+          "ms": [
+            90,
+            220
+          ],
+          "up": 0.75
+        },
+        "formantWobble": {
+          "rate": 0.7,
+          "amount": 0.03
+        },
+        "flatten": {
+          "amount": 0.0,
+          "hz": 150
+        },
+        "quantize": 0
+      },
+      "glitch": {
+        "repeats": {
+          "perSecond": 0.12,
+          "ms": [
+            110,
+            200
+          ],
+          "steps": [
+            3,
+            6
+          ],
+          "gapMs": 35
+        },
+        "tape": {
+          "perSecond": 0.05,
+          "ms": [
+            220,
+            380
+          ],
+          "depth": 0.62
+        },
+        "stretch": {
+          "perSecond": 0.05,
+          "ms": [
+            120,
+            220
+          ],
+          "factor": [
+            1.8,
+            2.6
+          ]
+        }
+      },
+      "colour": {
+        "ring": {
+          "freq": 31,
+          "mix": 0.08
+        },
+        "comb": {
+          "freq": 1250,
+          "feedback": 0.35,
+          "mix": 0.12
+        },
+        "chorus": {
+          "voices": 0,
+          "semitones": 0.0,
+          "mix": 0.0
+        },
+        "double": {
+          "semitones": 0,
+          "mix": 0.0,
+          "delayMs": 0
+        }
+      },
+      "clicks": {
+        "freq": 3200,
+        "level": 0.4
+      },
+      "stims": {
+        "kinds": {
+          "click": 0.35,
+          "tic": 0.25,
+          "chirp": 0.15,
+          "hum": 0.12,
+          "trill": 0.13
+        },
+        "level": 0.32,
+        "atPauses": 0.5,
+        "betweenPhrases": 0.6,
+        "hz": 160,
+        "clickHz": 3200
+      },
+      "samples": []
+    },
+    "glubbi": {
+      "species": "species.glubbi",
+      "note": "An ensemble speaking as one: af_bella and am_fenrir blended, a little high and bright, with a two-voice chorus, a liquid quiver (fast wobble, wobbling formants) and echoes of words a step and a fifth up, as if the others in the tank chime in. Bubbles and gurgles between words.",
+      "brief": "Translucent gelatinous beings in mobile tanks; communal memory; leak embarrassing thoughts. Gellic: flowing bubbles and tone.",
+      "translated": true,
+      "voice": {
+        "blend": [
+          [
+            "af_bella",
+            0.6
+          ],
+          [
+            "am_fenrir",
+            0.4
+          ]
+        ],
+        "speed": 1.0,
+        "accent": "us"
+      },
+      "motion": {
+        "semitones": 1.5,
+        "formant": 1.05,
+        "drift": {
+          "semitones": 1.5,
+          "seconds": 1.0
+        },
+        "wobble": {
+          "rate": 7,
+          "semitones": 0.6
+        },
+        "jumps": {
+          "perSecond": 0.25,
+          "semitones": [
+            2,
+            4
+          ],
+          "ms": [
+            100,
+            200
+          ],
+          "up": 0.6
+        },
+        "formantWobble": {
+          "rate": 2.5,
+          "amount": 0.06
+        },
+        "flatten": {
+          "amount": 0.0,
+          "hz": 150
+        },
+        "quantize": 0
+      },
+      "glitch": {
+        "repeats": {
+          "perSecond": 0.15,
+          "ms": [
+            120,
+            210
+          ],
+          "steps": [
+            2,
+            7
+          ],
+          "gapMs": 30
+        },
+        "tape": {
+          "perSecond": 0.06,
+          "ms": [
+            220,
+            360
+          ],
+          "depth": 0.65
+        },
+        "stretch": {
+          "perSecond": 0.06,
+          "ms": [
+            120,
+            220
+          ],
+          "factor": [
+            1.8,
+            2.4
+          ]
+        }
+      },
+      "colour": {
+        "ring": {
+          "freq": 40,
+          "mix": 0.0
+        },
+        "comb": {
+          "freq": 600,
+          "feedback": 0.0,
+          "mix": 0.0
+        },
+        "chorus": {
+          "voices": 2,
+          "semitones": 0.35,
+          "mix": 0.45
+        },
+        "double": {
+          "semitones": 0,
+          "mix": 0.0,
+          "delayMs": 0
+        }
+      },
+      "clicks": null,
+      "stims": {
+        "kinds": {
+          "bubble": 0.8,
+          "burble": 0.2
+        },
+        "level": 0.3,
+        "atPauses": 0.5,
+        "betweenPhrases": 0.5,
+        "hz": 190,
+        "clickHz": 3200
+      },
+      "samples": [
+        {
+          "id": "broker",
+          "kind": "Gloop-Adjacent, broker",
+          "segments": [
+            {
+              "stim": "bubble"
+            },
+            {
+              "engine": "kokoro",
+              "say": "We are delighted to broker this. We are also thinking about lunch. Ignore that."
+            }
+          ]
+        },
+        {
+          "id": "memory",
+          "kind": "communal memory",
+          "segments": [
+            {
+              "engine": "kokoro",
+              "say": "Our communal memory says you owe us nothing."
+            },
+            {
+              "engine": "kokoro",
+              "say": "One of us disagrees, loudly."
+            }
+          ]
+        }
+      ]
+    },
+    "varkuun": {
+      "species": "species.varkuun",
+      "note": "Big and plated: am_fenrir with some bm_george, three and a half semitones down and formants 10% darker (a larger body). Emphatic: frequent, mostly upward jumps on stressed words, repeats that step down. A low ring and a short metallic comb for the plates. Rumbles and plate clacks between words.",
+      "brief": "Mineral-plated, six-eyed reptilian bipeds; prestige through demonstrable achievement. Vark: emphatic stress and gestures.",
+      "translated": true,
+      "voice": {
+        "blend": [
+          [
+            "am_fenrir",
+            0.7
+          ],
+          [
+            "bm_george",
+            0.3
+          ]
+        ],
+        "speed": 0.96,
+        "accent": "us"
+      },
+      "motion": {
+        "semitones": -3.5,
+        "formant": 0.9,
+        "drift": {
+          "semitones": 0.8,
+          "seconds": 2.0
+        },
+        "wobble": {
+          "rate": 3,
+          "semitones": 0.2
+        },
+        "jumps": {
+          "perSecond": 0.5,
+          "semitones": [
+            3,
+            6
+          ],
+          "ms": [
+            120,
+            260
+          ],
+          "up": 0.9
+        },
+        "formantWobble": {
+          "rate": 0.5,
+          "amount": 0.02
+        },
+        "flatten": {
+          "amount": 0.0,
+          "hz": 150
+        },
+        "quantize": 0
+      },
+      "glitch": {
+        "repeats": {
+          "perSecond": 0.08,
+          "ms": [
+            130,
+            220
+          ],
+          "steps": [
+            -2,
+            -4
+          ],
+          "gapMs": 40
+        },
+        "tape": {
+          "perSecond": 0.06,
+          "ms": [
+            240,
+            400
+          ],
+          "depth": 0.55
+        },
+        "stretch": {
+          "perSecond": 0.03,
+          "ms": [
+            130,
+            220
+          ],
+          "factor": [
+            1.6,
+            2.2
+          ]
+        }
+      },
+      "colour": {
+        "ring": {
+          "freq": 22,
+          "mix": 0.1
+        },
+        "comb": {
+          "freq": 180,
+          "feedback": 0.4,
+          "mix": 0.1
+        },
+        "chorus": {
+          "voices": 0,
+          "semitones": 0.0,
+          "mix": 0.0
+        },
+        "double": {
+          "semitones": 0,
+          "mix": 0.0,
+          "delayMs": 0
+        }
+      },
+      "clicks": null,
+      "stims": {
+        "kinds": {
+          "rumble": 0.7,
+          "click": 0.3
+        },
+        "level": 0.34,
+        "atPauses": 0.45,
+        "betweenPhrases": 0.5,
+        "hz": 75,
+        "clickHz": 1400
+      },
+      "samples": [
+        {
+          "id": "salvage",
+          "kind": "salvage duel",
+          "segments": [
+            {
+              "stim": "rumble"
+            },
+            {
+              "engine": "kokoro",
+              "say": "You salvaged this alone? Impressive. Tell no one I said so."
+            }
+          ]
+        },
+        {
+          "id": "garden",
+          "kind": "Vess Nine, scrap merchant",
+          "segments": [
+            {
+              "engine": "kokoro",
+              "say": "Bring me seed capsules, contractor. My little garden demands tribute."
+            }
+          ]
+        }
+      ]
+    },
+    "ool": {
+      "species": "species.ool",
+      "note": "Floating and slow: bf_isabella with bm_fable, spoken at 0.9 speed, a little low, formants softened. Big slow pitch contours (1.8 semitones of drift over 2.5 s), long pauses written into the lines, the most tape sags and grain stretches of any people (a word drawn out is respect, not a fault). Breaths between words.",
+      "brief": "Floating gas-sac beings with ribbons and breathing harnesses; long pauses signal respect; hurried trade is confusing. Harmonic: contour and pitch.",
+      "translated": true,
+      "voice": {
+        "blend": [
+          [
+            "bf_isabella",
+            0.6
+          ],
+          [
+            "bm_fable",
+            0.4
+          ]
+        ],
+        "speed": 0.9,
+        "accent": "gb"
+      },
+      "motion": {
+        "semitones": -1.5,
+        "formant": 0.94,
+        "drift": {
+          "semitones": 1.8,
+          "seconds": 2.5
+        },
+        "wobble": {
+          "rate": 1.8,
+          "semitones": 0.3
+        },
+        "jumps": {
+          "perSecond": 0.12,
+          "semitones": [
+            1,
+            3
+          ],
+          "ms": [
+            150,
+            300
+          ],
+          "up": 0.5
+        },
+        "formantWobble": {
+          "rate": 0.4,
+          "amount": 0.04
+        },
+        "flatten": {
+          "amount": 0.0,
+          "hz": 150
+        },
+        "quantize": 0
+      },
+      "glitch": {
+        "repeats": {
+          "perSecond": 0.04,
+          "ms": [
+            150,
+            240
+          ],
+          "steps": [
+            -3
+          ],
+          "gapMs": 60
+        },
+        "tape": {
+          "perSecond": 0.07,
+          "ms": [
+            260,
+            420
+          ],
+          "depth": 0.7
+        },
+        "stretch": {
+          "perSecond": 0.07,
+          "ms": [
+            150,
+            260
+          ],
+          "factor": [
+            1.8,
+            2.4
+          ]
+        }
+      },
+      "colour": {
+        "ring": {
+          "freq": 30,
+          "mix": 0.0
+        },
+        "comb": {
+          "freq": 90,
+          "feedback": 0.3,
+          "mix": 0.08
+        },
+        "chorus": {
+          "voices": 0,
+          "semitones": 0.0,
+          "mix": 0.0
+        },
+        "double": {
+          "semitones": 0,
+          "mix": 0.0,
+          "delayMs": 0
+        }
+      },
+      "clicks": null,
+      "stims": {
+        "kinds": {
+          "breath": 1
+        },
+        "level": 0.3,
+        "atPauses": 0.6,
+        "betweenPhrases": 0.7,
+        "hz": 120,
+        "clickHz": 3200
+      },
+      "samples": [
+        {
+          "id": "route",
+          "kind": "Auntie Ool, navigator",
+          "segments": [
+            {
+              "engine": "kokoro",
+              "say": "Little captain..."
+            },
+            {
+              "pause": 0.6
+            },
+            {
+              "engine": "kokoro",
+              "say": "the hazard route is safe."
+            },
+            {
+              "pause": 0.5
+            },
+            {
+              "engine": "kokoro",
+              "say": "Mostly."
+            }
+          ]
+        },
+        {
+          "id": "hurry",
+          "kind": "a long pause is respect",
+          "segments": [
+            {
+              "engine": "kokoro",
+              "say": "Do not hurry, dear."
+            },
+            {
+              "pause": 0.7
+            },
+            {
+              "engine": "kokoro",
+              "say": "Hurried trade is... confusing."
+            }
+          ]
+        }
+      ]
+    },
+    "nimbri": {
+      "species": "species.nimbri",
+      "note": "Small and singing: af_nicole and af_bella, three semitones up with formants 8% brighter (a small head), quick. The pitch is pulled a third of the way toward one high note (flatten 0.35 at 330 Hz), so speech leans toward a chant; wide contours, lively wobble, jumps of a third to a fifth, repeats that step up a fourth and a fifth. Whistles and chirps between words.",
+      "brief": "Small avian gliders with fan crests and four fingers; travelling choirs, signal couriers and archivists. Harmonic: contour and pitch.",
+      "translated": true,
+      "voice": {
+        "blend": [
+          [
+            "af_nicole",
+            0.5
+          ],
+          [
+            "af_bella",
+            0.5
+          ]
+        ],
+        "speed": 1.1,
+        "accent": "us"
+      },
+      "motion": {
+        "semitones": 3,
+        "formant": 1.08,
+        "drift": {
+          "semitones": 2.0,
+          "seconds": 0.8
+        },
+        "wobble": {
+          "rate": 6.5,
+          "semitones": 0.4
+        },
+        "jumps": {
+          "perSecond": 0.4,
+          "semitones": [
+            3,
+            7
+          ],
+          "ms": [
+            90,
+            200
+          ],
+          "up": 0.6
+        },
+        "formantWobble": {
+          "rate": 1.0,
+          "amount": 0.02
+        },
+        "flatten": {
+          "amount": 0.35,
+          "hz": 330
+        },
+        "quantize": 0
+      },
+      "glitch": {
+        "repeats": {
+          "perSecond": 0.14,
+          "ms": [
+            100,
+            180
+          ],
+          "steps": [
+            5,
+            7
+          ],
+          "gapMs": 30
+        },
+        "tape": {
+          "perSecond": 0.03,
+          "ms": [
+            200,
+            320
+          ],
+          "depth": 0.7
+        },
+        "stretch": {
+          "perSecond": 0.05,
+          "ms": [
+            100,
+            200
+          ],
+          "factor": [
+            1.8,
+            2.4
+          ]
+        }
+      },
+      "colour": {
+        "ring": {
+          "freq": 30,
+          "mix": 0.0
+        },
+        "comb": {
+          "freq": 2400,
+          "feedback": 0.25,
+          "mix": 0.08
+        },
+        "chorus": {
+          "voices": 0,
+          "semitones": 0.0,
+          "mix": 0.0
+        },
+        "double": {
+          "semitones": 0,
+          "mix": 0.0,
+          "delayMs": 0
+        }
+      },
+      "clicks": null,
+      "stims": {
+        "kinds": {
+          "whistle": 0.8,
+          "chirp": 0.2
+        },
+        "level": 0.28,
+        "atPauses": 0.5,
+        "betweenPhrases": 0.6,
+        "hz": 300,
+        "clickHz": 3200
+      },
+      "samples": [
+        {
+          "id": "jingle",
+          "kind": "Rill, singer",
+          "segments": [
+            {
+              "stim": "whistle"
+            },
+            {
+              "engine": "kokoro",
+              "say": "This jingle is for your corporation. Please hold your applause. I insist."
+            }
+          ]
+        },
+        {
+          "id": "courier",
+          "kind": "signal courier",
+          "segments": [
+            {
+              "engine": "kokoro",
+              "say": "Signal courier Rill, carrying one song and two complaints."
+            },
+            {
+              "stim": "whistle"
+            }
+          ]
+        }
+      ]
+    },
+    "thrum": {
+      "species": "species.thrum",
+      "note": "A colony that may be one mind or several: bm_fable and af_nicole, slightly low, with a three-voice chorus spread under a semitone (several members saying the same line) and repeats a fourth down (another member agreeing late). Slow drift, little wobble. Spore pops and a filament hum between words.",
+      "brief": "Fungi-like colonial bodies with glowing filaments; identity can be collective or individual; time and memory differ. Mycelic.",
+      "translated": true,
+      "voice": {
+        "blend": [
+          [
+            "bm_fable",
+            0.5
+          ],
+          [
+            "af_nicole",
+            0.5
+          ]
+        ],
+        "speed": 0.92,
+        "accent": "gb"
+      },
+      "motion": {
+        "semitones": -1,
+        "formant": 0.96,
+        "drift": {
+          "semitones": 1.0,
+          "seconds": 1.8
+        },
+        "wobble": {
+          "rate": 2,
+          "semitones": 0.2
+        },
+        "jumps": {
+          "perSecond": 0.2,
+          "semitones": [
+            2,
+            4
+          ],
+          "ms": [
+            120,
+            240
+          ],
+          "up": 0.5
+        },
+        "formantWobble": {
+          "rate": 0.6,
+          "amount": 0.03
+        },
+        "flatten": {
+          "amount": 0.0,
+          "hz": 150
+        },
+        "quantize": 0
+      },
+      "glitch": {
+        "repeats": {
+          "perSecond": 0.1,
+          "ms": [
+            140,
+            240
+          ],
+          "steps": [
+            -5
+          ],
+          "gapMs": 45
+        },
+        "tape": {
+          "perSecond": 0.04,
+          "ms": [
+            240,
+            380
+          ],
+          "depth": 0.6
+        },
+        "stretch": {
+          "perSecond": 0.06,
+          "ms": [
+            140,
+            240
+          ],
+          "factor": [
+            1.8,
+            2.6
+          ]
+        }
+      },
+      "colour": {
+        "ring": {
+          "freq": 30,
+          "mix": 0.0
+        },
+        "comb": {
+          "freq": 300,
+          "feedback": 0.0,
+          "mix": 0.0
+        },
+        "chorus": {
+          "voices": 3,
+          "semitones": 0.8,
+          "mix": 0.55
+        },
+        "double": {
+          "semitones": 0,
+          "mix": 0.0,
+          "delayMs": 0
+        }
+      },
+      "clicks": null,
+      "stims": {
+        "kinds": {
+          "spore": 0.7,
+          "hum": 0.3
+        },
+        "level": 0.3,
+        "atPauses": 0.5,
+        "betweenPhrases": 0.6,
+        "hz": 110,
+        "clickHz": 3200
+      },
+      "samples": [
+        {
+          "id": "tuesday",
+          "kind": "The Thrum Called Tuesday",
+          "segments": [
+            {
+              "engine": "kokoro",
+              "say": "We are Tuesday. Some of us would like to cook for you."
+            },
+            {
+              "engine": "kokoro",
+              "say": "Some of us suspect you."
+            }
+          ]
+        },
+        {
+          "id": "soup",
+          "kind": "a vote of the colony",
+          "segments": [
+            {
+              "stim": "spore"
+            },
+            {
+              "engine": "kokoro",
+              "say": "The colony has voted. The soup is evidence."
+            }
+          ]
+        }
+      ]
+    },
+    "quor": {
+      "species": "species.quor",
+      "note": "Crystal and resonance: bf_emma and bm_george, plain placement, no wobble; the pitch snapped to whole tones (quantize 2) and jumps of a fourth or fifth, so the line rings in steps. A tuned comb at 880 Hz with high feedback rings through every vowel. Struck-crystal chimes between words.",
+      "brief": "Silicon crystalline beings with shifting internal light; interpret resonance as speech and evidence. Resonant: geometric frequency patterns.",
+      "translated": true,
+      "voice": {
+        "blend": [
+          [
+            "bf_emma",
+            0.5
+          ],
+          [
+            "bm_george",
+            0.5
+          ]
+        ],
+        "speed": 0.98,
+        "accent": "gb"
+      },
+      "motion": {
+        "semitones": 0,
+        "formant": 1.02,
+        "drift": {
+          "semitones": 0.5,
+          "seconds": 2.0
+        },
+        "wobble": {
+          "rate": 0,
+          "semitones": 0
+        },
+        "jumps": {
+          "perSecond": 0.4,
+          "semitones": [
+            5,
+            7
+          ],
+          "ms": [
+            120,
+            240
+          ],
+          "up": 0.5
+        },
+        "formantWobble": {
+          "rate": 0,
+          "amount": 0
+        },
+        "flatten": {
+          "amount": 0,
+          "hz": 150
+        },
+        "quantize": 2
+      },
+      "glitch": {
+        "repeats": {
+          "perSecond": 0.08,
+          "ms": [
+            120,
+            200
+          ],
+          "steps": [
+            7,
+            12
+          ],
+          "gapMs": 30
+        },
+        "tape": {
+          "perSecond": 0.0,
+          "ms": [
+            200,
+            300
+          ],
+          "depth": 0.7
+        },
+        "stretch": {
+          "perSecond": 0.08,
+          "ms": [
+            120,
+            220
+          ],
+          "factor": [
+            2.0,
+            3.0
+          ]
+        }
+      },
+      "colour": {
+        "ring": {
+          "freq": 30,
+          "mix": 0.0
+        },
+        "comb": {
+          "freq": 880,
+          "feedback": 0.6,
+          "mix": 0.3
+        },
+        "chorus": {
+          "voices": 0,
+          "semitones": 0.0,
+          "mix": 0.0
+        },
+        "double": {
+          "semitones": 0,
+          "mix": 0.0,
+          "delayMs": 0
+        }
+      },
+      "clicks": null,
+      "stims": {
+        "kinds": {
+          "chime": 1
+        },
+        "level": 0.3,
+        "atPauses": 0.45,
+        "betweenPhrases": 0.55,
+        "hz": 140,
+        "clickHz": 3200
+      },
+      "samples": [
+        {
+          "id": "deposit",
+          "kind": "Prism-Under-Rain, miner",
+          "segments": [
+            {
+              "stim": "chime"
+            },
+            {
+              "engine": "kokoro",
+              "say": "This deposit sings in a minor key. Mine it gently."
+            }
+          ]
+        },
+        {
+          "id": "resonance",
+          "kind": "resonance as evidence",
+          "segments": [
+            {
+              "engine": "kokoro",
+              "say": "Resonance confirmed. The rock is telling the truth."
+            },
+            {
+              "stim": "chime"
+            }
+          ]
+        }
+      ]
+    },
+    "tessel": {
+      "species": "species.tessel",
+      "note": "Synthetic: am_michael with some bf_emma, the pitch pulled 85% of the way to a 135 Hz monotone, then broken by sudden glitch steps of a third to a fifth; repeats at the same pitch (a buffer replaying). A 60 Hz ring and a short comb for the machine. Data beeps between words.",
+      "brief": "Modular geometric synthetic people; repair versus replacement raises questions of identity. Tesscript: compact logic and symbols.",
+      "translated": true,
+      "voice": {
+        "blend": [
+          [
+            "am_michael",
+            0.6
+          ],
+          [
+            "bf_emma",
+            0.4
+          ]
+        ],
+        "speed": 1.0,
+        "accent": "us"
+      },
+      "motion": {
+        "semitones": 0,
+        "formant": 1.0,
+        "drift": {
+          "semitones": 0.2,
+          "seconds": 2.0
+        },
+        "wobble": {
+          "rate": 0,
+          "semitones": 0
+        },
+        "jumps": {
+          "perSecond": 0.3,
+          "semitones": [
+            4,
+            7
+          ],
+          "ms": [
+            80,
+            180
+          ],
+          "up": 0.6
+        },
+        "formantWobble": {
+          "rate": 0,
+          "amount": 0
+        },
+        "flatten": {
+          "amount": 0.85,
+          "hz": 135
+        },
+        "quantize": 0
+      },
+      "glitch": {
+        "repeats": {
+          "perSecond": 0.1,
+          "ms": [
+            100,
+            180
+          ],
+          "steps": [
+            0,
+            0
+          ],
+          "gapMs": 20
+        },
+        "tape": {
+          "perSecond": 0.03,
+          "ms": [
+            200,
+            300
+          ],
+          "depth": 0.6
+        },
+        "stretch": {
+          "perSecond": 0.05,
+          "ms": [
+            100,
+            180
+          ],
+          "factor": [
+            2.0,
+            3.0
+          ]
+        }
+      },
+      "colour": {
+        "ring": {
+          "freq": 60,
+          "mix": 0.15
+        },
+        "comb": {
+          "freq": 400,
+          "feedback": 0.3,
+          "mix": 0.1
+        },
+        "chorus": {
+          "voices": 0,
+          "semitones": 0.0,
+          "mix": 0.0
+        },
+        "double": {
+          "semitones": 0,
+          "mix": 0.0,
+          "delayMs": 0
+        }
+      },
+      "clicks": null,
+      "stims": {
+        "kinds": {
+          "beep": 1
+        },
+        "level": 0.26,
+        "atPauses": 0.45,
+        "betweenPhrases": 0.6,
+        "hz": 135,
+        "clickHz": 3200
+      },
+      "samples": [
+        {
+          "id": "unit",
+          "kind": "Unit 04 (formerly 03), repair technician",
+          "segments": [
+            {
+              "engine": "kokoro",
+              "say": "Unit zero four, formerly zero three. I was repaired, not replaced."
+            },
+            {
+              "stim": "beep"
+            },
+            {
+              "engine": "kokoro",
+              "say": "Probably."
+            }
+          ]
+        },
+        {
+          "id": "diagnostic",
+          "kind": "a diagnostic log",
+          "segments": [
+            {
+              "engine": "kokoro",
+              "say": "Diagnostic complete. Your reactor is fine. I am less certain about myself."
+            }
+          ]
+        }
+      ]
+    },
+    "morrow": {
+      "species": "species.morrow",
+      "note": "Hushed: af_nicole (a close, soft voice) with some bm_fable, a little low and dark, little movement, few glitches; quiet stims (sniffs and breaths, the lowest stim level). Some Morrow are loud performers (Mox the auctioneer): a character can override this later.",
+      "brief": "Nocturnal long-eared burrowers with reflective eyes; privacy and silence; some are extroverted performers. Hush: deliberate pauses and sign markers.",
+      "translated": true,
+      "voice": {
+        "blend": [
+          [
+            "af_nicole",
+            0.7
+          ],
+          [
+            "bm_fable",
+            0.3
+          ]
+        ],
+        "speed": 0.95,
+        "accent": "us"
+      },
+      "motion": {
+        "semitones": -1.5,
+        "formant": 0.93,
+        "drift": {
+          "semitones": 0.6,
+          "seconds": 2.0
+        },
+        "wobble": {
+          "rate": 2,
+          "semitones": 0.15
+        },
+        "jumps": {
+          "perSecond": 0.15,
+          "semitones": [
+            2,
+            3
+          ],
+          "ms": [
+            100,
+            200
+          ],
+          "up": 0.5
+        },
+        "formantWobble": {
+          "rate": 0.3,
+          "amount": 0.02
+        },
+        "flatten": {
+          "amount": 0.0,
+          "hz": 150
+        },
+        "quantize": 0
+      },
+      "glitch": {
+        "repeats": {
+          "perSecond": 0.05,
+          "ms": [
+            120,
+            200
+          ],
+          "steps": [
+            -2
+          ],
+          "gapMs": 40
+        },
+        "tape": {
+          "perSecond": 0.04,
+          "ms": [
+            220,
+            340
+          ],
+          "depth": 0.65
+        },
+        "stretch": {
+          "perSecond": 0.03,
+          "ms": [
+            120,
+            200
+          ],
+          "factor": [
+            1.6,
+            2.0
+          ]
+        }
+      },
+      "colour": {
+        "ring": {
+          "freq": 30,
+          "mix": 0.0
+        },
+        "comb": {
+          "freq": 500,
+          "feedback": 0.0,
+          "mix": 0.0
+        },
+        "chorus": {
+          "voices": 0,
+          "semitones": 0.0,
+          "mix": 0.0
+        },
+        "double": {
+          "semitones": 0,
+          "mix": 0.0,
+          "delayMs": 0
+        }
+      },
+      "clicks": null,
+      "stims": {
+        "kinds": {
+          "sniff": 0.6,
+          "breath": 0.4
+        },
+        "level": 0.22,
+        "atPauses": 0.45,
+        "betweenPhrases": 0.5,
+        "hz": 140,
+        "clickHz": 3200
+      },
+      "samples": [
+        {
+          "id": "warranty",
+          "kind": "Mox, auctioneer (quietly)",
+          "segments": [
+            {
+              "engine": "kokoro",
+              "say": "Quietly now. This hull has a warranty."
+            },
+            {
+              "pause": 0.35
+            },
+            {
+              "engine": "kokoro",
+              "say": "It covers Tuesdays, and only in the dark."
+            }
+          ]
+        },
+        {
+          "id": "sold",
+          "kind": "a concealed market",
+          "segments": [
+            {
+              "stim": "sniff"
+            },
+            {
+              "engine": "kokoro",
+              "say": "Lot nine, sold, to the captain who did not blink."
+            }
+          ]
+        }
+      ]
+    },
+    "pelagi": {
+      "species": "species.pelagi",
+      "note": "Through water and an exosuit: af_heart with some am_michael, placed in the middle, formants that waver like a colour pattern shifting (8% at 1.8 Hz), a gentle wobble, one chorus voice for the suit speaker. Burbles and bubbles between words.",
+      "brief": "Aquatic cephalopod people in powered exosuits; colour patterns communicate intent. Prismcant: colour and shape tags.",
+      "translated": true,
+      "voice": {
+        "blend": [
+          [
+            "af_heart",
+            0.6
+          ],
+          [
+            "am_michael",
+            0.4
+          ]
+        ],
+        "speed": 1.0,
+        "accent": "us"
+      },
+      "motion": {
+        "semitones": 0.5,
+        "formant": 1.0,
+        "drift": {
+          "semitones": 1.2,
+          "seconds": 1.2
+        },
+        "wobble": {
+          "rate": 4,
+          "semitones": 0.4
+        },
+        "jumps": {
+          "perSecond": 0.3,
+          "semitones": [
+            2,
+            5
+          ],
+          "ms": [
+            100,
+            220
+          ],
+          "up": 0.6
+        },
+        "formantWobble": {
+          "rate": 1.8,
+          "amount": 0.08
+        },
+        "flatten": {
+          "amount": 0.0,
+          "hz": 150
+        },
+        "quantize": 0
+      },
+      "glitch": {
+        "repeats": {
+          "perSecond": 0.08,
+          "ms": [
+            120,
+            200
+          ],
+          "steps": [
+            3
+          ],
+          "gapMs": 35
+        },
+        "tape": {
+          "perSecond": 0.05,
+          "ms": [
+            220,
+            360
+          ],
+          "depth": 0.65
+        },
+        "stretch": {
+          "perSecond": 0.05,
+          "ms": [
+            120,
+            220
+          ],
+          "factor": [
+            1.8,
+            2.4
+          ]
+        }
+      },
+      "colour": {
+        "ring": {
+          "freq": 30,
+          "mix": 0.0
+        },
+        "comb": {
+          "freq": 700,
+          "feedback": 0.2,
+          "mix": 0.08
+        },
+        "chorus": {
+          "voices": 1,
+          "semitones": 0.25,
+          "mix": 0.3
+        },
+        "double": {
+          "semitones": 0,
+          "mix": 0.0,
+          "delayMs": 0
+        }
+      },
+      "clicks": null,
+      "stims": {
+        "kinds": {
+          "burble": 0.7,
+          "bubble": 0.3
+        },
+        "level": 0.28,
+        "atPauses": 0.5,
+        "betweenPhrases": 0.55,
+        "hz": 170,
+        "clickHz": 3200
+      },
+      "samples": [
+        {
+          "id": "colours",
+          "kind": "Ink-in-a-Cup, diplomat",
+          "segments": [
+            {
+              "engine": "kokoro",
+              "say": "My colours say I am comfortable. Please do not read them too closely."
+            }
+          ]
+        },
+        {
+          "id": "water",
+          "kind": "diplomacy",
+          "segments": [
+            {
+              "stim": "burble"
+            },
+            {
+              "engine": "kokoro",
+              "say": "Diplomacy is like water, captain. It finds the cracks."
+            }
+          ]
+        }
+      ]
+    },
+    "eidu": {
+      "species": "species.eidu",
+      "note": "Two beings in one line: am_puck and af_bella blended (the host), with a second voice a fifth up, 45 ms late, mixed in (the symbiont saying it too, not quite in agreement), and repeats that jump a fifth. Two-tone duet chirps between words.",
+      "brief": "Ribbon-bodied symbiotic beings around small hosts; host and symbiont may disagree but both matter. Prismcant.",
+      "translated": true,
+      "voice": {
+        "blend": [
+          [
+            "am_puck",
+            0.5
+          ],
+          [
+            "af_bella",
+            0.5
+          ]
+        ],
+        "speed": 1.02,
+        "accent": "us"
+      },
+      "motion": {
+        "semitones": 1,
+        "formant": 1.02,
+        "drift": {
+          "semitones": 1.0,
+          "seconds": 1.4
+        },
+        "wobble": {
+          "rate": 4.5,
+          "semitones": 0.3
+        },
+        "jumps": {
+          "perSecond": 0.35,
+          "semitones": [
+            2,
+            5
+          ],
+          "ms": [
+            100,
+            200
+          ],
+          "up": 0.65
+        },
+        "formantWobble": {
+          "rate": 0.6,
+          "amount": 0.03
+        },
+        "flatten": {
+          "amount": 0.0,
+          "hz": 150
+        },
+        "quantize": 0
+      },
+      "glitch": {
+        "repeats": {
+          "perSecond": 0.1,
+          "ms": [
+            110,
+            190
+          ],
+          "steps": [
+            7
+          ],
+          "gapMs": 35
+        },
+        "tape": {
+          "perSecond": 0.04,
+          "ms": [
+            220,
+            340
+          ],
+          "depth": 0.65
+        },
+        "stretch": {
+          "perSecond": 0.04,
+          "ms": [
+            120,
+            200
+          ],
+          "factor": [
+            1.8,
+            2.4
+          ]
+        }
+      },
+      "colour": {
+        "ring": {
+          "freq": 30,
+          "mix": 0.0
+        },
+        "comb": {
+          "freq": 500,
+          "feedback": 0.0,
+          "mix": 0.0
+        },
+        "chorus": {
+          "voices": 0,
+          "semitones": 0.0,
+          "mix": 0.0
+        },
+        "double": {
+          "semitones": 7,
+          "mix": 0.4,
+          "delayMs": 45
+        }
+      },
+      "clicks": null,
+      "stims": {
+        "kinds": {
+          "duet": 1
+        },
+        "level": 0.28,
+        "atPauses": 0.45,
+        "betweenPhrases": 0.6,
+        "hz": 165,
+        "clickHz": 3200
+      },
+      "samples": [
+        {
+          "id": "explore",
+          "kind": "Nim and Tave",
+          "segments": [
+            {
+              "engine": "kokoro",
+              "say": "We should explore the far side!"
+            },
+            {
+              "engine": "kokoro",
+              "say": "We should insure the far side first."
+            }
+          ]
+        },
+        {
+          "id": "signature",
+          "kind": "host and symbiont",
+          "segments": [
+            {
+              "engine": "kokoro",
+              "say": "Nim wants adventure. Tave wants a signature."
+            },
+            {
+              "stim": "duet"
+            },
+            {
+              "engine": "kokoro",
+              "say": "Both of us want you."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

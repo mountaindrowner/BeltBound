@@ -512,3 +512,13 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Music pilot verdict | Owner: "a little too whimsical still … more gritty and folk … mid-speed … not so happy". Redo Anchor of Home (calm, tension, combat) and the title (calm, tension) in that direction | owner listening |
 | Music redo budget | Owner added **60** generations to batch M5-AUDIO-02 (**86** available: 26 left plus 60) | — |
 | Translator voices verdict | Owner: "cool", but wants more distortion and **pitch movement in the voice itself** (not only fuzz on top), keep the repeats and stutters; **a vocal profile per species**; the Klykk (Brrk, Tikk, Zekk) **androgynous, mid-pitched**, with little vocal "stim" pieces (clicks, chirps, tics) | owner listening |
+
+## 2026-11-30 — translator voices rework (M5-VOICE-02, authoring session; owner listening pending)
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Pitch movement | In the voice itself, before the fuzz: word repeats with pitch steps, TD-PSOLA pitch and formant motion (drift, wobble, jumps on stressed onsets), tape slow-downs and granular stretches, our own code (`tools/voice/motion.ts`), seeded per line. ffmpeg's rubberband was available but not used: a time-varying curve per 5 ms frame and per-grain formant control are simpler in our own PSOLA, and nothing new is needed | owner listening |
+| Vocal profiles | One per people in `audio/voice/profiles.json` (validated against `content/species.json`), plus the translator's own voice (`bf_emma`, as before) for its status lines. Humans: no translator, no voice. Presets now scale each profile's motion (`booting` bends it hardest) | owner listening |
+| Klykk voice | `af_heart` + `am_puck` averaged 50/50 (measured median 158 Hz, between 203 and 117 Hz), +0.4 semitone, formants ×0.97; procedural clicks, tics, chirps, hums and trills between phrases and in pauses | owner listening |
+| Strength | The working preset is stronger (more warble, ring-mod, flange, 8-bit crush, more stutters); Whisper still keeps 77-100% of each working line's words | owner listening |
+| Voice provenance | `audio/provenance/voice.m5-voice-02.md` now covers the clips; the M5-VOICE-01 record is kept as history | — |

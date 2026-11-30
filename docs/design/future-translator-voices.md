@@ -1,6 +1,6 @@
 # Future work: the ship's translator, alien voices and translation fuzz
 
-Status: **started** (M5-VOICE-01, 2026-11-30): chapter 1 voiced, candidate audio awaiting the owner's listening. The rest of this page (species babble, translator quality, modules) is still the plan for later.
+Status: **started** (M5-VOICE-01, 2026-11-30): chapter 1 voiced. **Reworked** (M5-VOICE-02, 2026-11-30) after the owner's verdict: pitch and formant movement in the voice itself, a vocal profile for each of the twelve peoples, the Klykk androgynous with stims; chapter 1 re-rendered, sample lines for the other peoples. Candidate audio awaiting the owner's listening. The rest of this page (translator quality, modules) is still the plan for later.
 
 ## The owner's idea
 
@@ -49,6 +49,16 @@ Checked against the package metadata and licence texts on this machine (`apt-cac
 - Content: a dialogue node may carry `voice` (its clip id), `glitch` (warm-up frames and authored mistranslations, each validated to resolve to the real line) and `fx: "smack"`.
 - The game: a **Voices** volume group with its own slider and a **Translator voices** switch in Settings; each line's clip starts when the line first appears, the previous one fades out on advance, music dips under speech, a clip that is missing, slow or switched off is simply skipped (subtitles carry every line). Reduce motion skips the shake and the glitch frames.
 - First voiced: chapter 1, Brrk-of-Seven and the translator's introduction (11 clips). Evidence and the owner's listening set: `docs/testing/evidence/m5-voice-01/`.
+
+## Voice motion and species profiles (M5-VOICE-02, 2026-11-30)
+
+The owner on chapter 1: "cool", but more distortion and more pitch change in the vocals themselves, not just fuzz on top; keep the repeats; a specific vocal profile per race; the Klykk neither male nor female, mid-pitched, with little vocal stims.
+
+- **Voice stages before the fuzz** (`tools/voice/motion.ts`): word repeats with a pitch step ("con- con- contraption", each repeat a few semitones away), then TD-PSOLA pitch-synchronous overlap-add driven by a per-frame curve (base shift, slow drift, LFO wobble, sudden jumps on stressed syllable onsets, the repeats' steps; optionally flattened toward one pitch or snapped to a step grid) with a per-grain formant resample, then chorus or double voices for collectives and symbionts, then tape slow-downs (speed and pitch sag on a word) and granular stretches (a word drawn out). Seeded per line; byte-identical re-renders.
+- **Profiles** (`audio/voice/profiles.json`, validated by `tools/voice/recipes.ts` against `content/species.json`): one per people plus the translator's own voice. Each sets the Kokoro voice or blend (style vectors averaged), pitch and formant placement, motion, glitch rates, chain colour (species ring, comb, chorus, double) and the species' procedural stims (`tools/voice/stims.ts`). Each translator preset scales the motion (`motion` in the recipes): system lines barely move, working is the profile as written, booting and dead bend it hardest.
+- **Klykk**: `af_heart` and `am_puck` averaged half and half (measured 158 Hz median, between 203 and 117 Hz), formants 3% darker, a busy quick pitch life; clicks, tics, chirps, hums and trills between phrases and in pauses, all synthesised.
+- Humans need no translator and stay unvoiced; PIP stays unvoiced.
+- Evidence and the owner's listening set: `docs/testing/evidence/m5-voice-02/`.
 
 ## Design sketch
 

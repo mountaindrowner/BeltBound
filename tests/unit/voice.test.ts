@@ -8,12 +8,15 @@ import { voiceFile } from '../../src/audio/voices.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent } from '../../src/content/load.ts';
 import { buildAudio, contentVoices, readVoiceIndex, VOICE_PROVENANCE } from '../../tools/audio/build.ts';
-import { band, crush, limit, peak, rng, seedOf, stutters, translate, type Preset } from '../../tools/voice/chain.ts';
-import { readRecipes, spokenWithin, words } from '../../tools/voice/recipes.ts';
+import { band, crush, limit, peak, rng, seedOf, stutters, translate, type Preset, type VoiceProfile } from '../../tools/voice/chain.ts';
+import { grainStretch, motionControl, onsets, pitchMarks, pitchTrack, psola, tape, wordRepeats } from '../../tools/voice/motion.ts';
+import { readProfiles, readRecipes, spokenWithin, words } from '../../tools/voice/recipes.ts';
+import { STIM_KINDS, stim, type Stims } from '../../tools/voice/stims.ts';
 import { rawContent } from '../integration/helpers.ts';
 
 const content = bundledContent();
-const recipes = readRecipes();
+const profiles = readProfiles();
+const recipes = readRecipes(undefined, profiles);
 const index = new Map(readVoiceIndex().map((e) => [e.id, e]));
 
 describe('translator voices: recipes, content and clips agree (M5-VOICE-01)', () => {
@@ -119,6 +122,65 @@ describe('translator voices: recipes, content and clips agree (M5-VOICE-01)', ()
   });
 });
 
+describe('vocal profiles per people (audio/voice/profiles.json, M5-VOICE-02)', () => {
+  const peoples = [...content.species.values()].filter((s) => s.form === 'people' && s.id !== 'species.ship-ai');
+  const rawProfiles = (): { note: string; profiles: Record<string, Record<string, unknown>> } => JSON.parse(readFileSync('audio/voice/profiles.json', 'utf8'));
+  const tmp = (data: unknown): string => {
+    const path = join(tmpdir(), `beltborn-voice-profiles-${seedOf(JSON.stringify(data))}.json`);
+    writeFileSync(path, JSON.stringify(data));
+    return path;
+  };
+
+  it('every one of the twelve peoples has exactly one profile, and only Humans go untranslated', () => {
+    expect(peoples.length).toBe(12);
+    for (const s of peoples) {
+      const p = profiles.profiles[s.id.replace('species.', '')];
+      expect(p, s.id).toBeDefined();
+      expect(p!.species).toBe(s.id);
+      expect(p!.translated, s.id).toBe(s.id !== 'species.human');
+      if (p!.translated) {
+        expect(p!.voice!.blend.length, s.id).toBeGreaterThanOrEqual(1);
+        expect(p!.stims, s.id).not.toBeNull();
+        if (s.id !== 'species.klykk') expect(p!.samples.length, s.id).toBeGreaterThanOrEqual(2);
+      }
+    }
+    expect(profiles.profiles['translator']!.species).toBeNull();
+  });
+
+  it('the Klykk voice is androgynous: an even blend of a female and a male voice, mid-placed, with clicks and stims', () => {
+    const k = profiles.profiles['klykk']!;
+    const sexes = k.voice!.blend.map(([v]) => v[1]);
+    expect(sexes).toContain('f');
+    expect(sexes).toContain('m');
+    const weight = (sex: string): number => k.voice!.blend.filter(([v]) => v[1] === sex).reduce((a, [, w]) => a + w, 0);
+    expect(Math.abs(weight('f') - weight('m'))).toBeLessThanOrEqual(0.2);
+    expect(Math.abs(k.motion.semitones)).toBeLessThanOrEqual(2);
+    expect(Math.abs(k.motion.formant - 1)).toBeLessThanOrEqual(0.08);
+    expect(k.clicks).not.toBeNull();
+    for (const kind of ['click', 'chirp', 'hum', 'trill'] as const) expect(k.stims!.kinds[kind] ?? 0, kind).toBeGreaterThan(0);
+    // Every voice a profile blends has a tracked SHA-256.
+    for (const p of Object.values(profiles.profiles)) for (const [v] of p.voice?.blend ?? []) expect(recipes.engines.kokoro.voices[v], v).toBeDefined();
+  });
+
+  it('refuses a missing people, an unknown species, an untranslated profile with a voice, and an untracked voice', () => {
+    const missing = rawProfiles();
+    delete missing.profiles['quor'];
+    expect(() => readProfiles(tmp(missing))).toThrow(/species\.quor has no vocal profile/);
+    const unknown = rawProfiles();
+    unknown.profiles['wombat'] = { ...unknown.profiles['quor']!, species: 'species.wombat' };
+    expect(() => readProfiles(tmp(unknown))).toThrow(/not a people/);
+    const humanVoice = rawProfiles();
+    humanVoice.profiles['human'] = { ...humanVoice.profiles['human']!, voice: { blend: [['bf_emma', 1]], speed: 1, accent: 'gb' } };
+    expect(() => readProfiles(tmp(humanVoice))).toThrow();
+    const untracked = rawProfiles();
+    untracked.profiles['quor'] = { ...untracked.profiles['quor']!, voice: { blend: [['af_river', 1]], speed: 1, accent: 'us' } };
+    expect(() => readRecipes(undefined, readProfiles(tmp(untracked)))).toThrow(/no tracked SHA-256/);
+    const badStim = rawProfiles();
+    badStim.profiles['quor'] = { ...badStim.profiles['quor']!, stims: { kinds: { kazoo: 1 }, level: 0.3, atPauses: 0.5, betweenPhrases: 0.5, hz: 140, clickHz: 3200 } };
+    expect(() => readProfiles(tmp(badStim))).toThrow();
+  });
+});
+
 describe('dialogue voice and glitch fields are validated in content', () => {
   type Raw = { dialogues: { id: string; nodes: Record<string, { voice?: string | null; text: string; glitch?: { frames: string[]; fixes: { wrong: string; right: string }[] } | null; fx?: string | null }> }[] };
   const broken = (edit: (raw: Raw) => void): string => {
@@ -160,14 +222,77 @@ describe('the translator chain (tools/voice/chain.ts)', () => {
   const tone = (seconds: number, freq: number): Float32Array => Float32Array.from({ length: Math.round(seconds * RATE) }, (_, i) => 0.5 * Math.sin((2 * Math.PI * freq * i) / RATE) * (1 + 0.3 * Math.sin((2 * Math.PI * 3 * i) / RATE)));
   const energy = (x: Float32Array): number => x.reduce((a, v) => a + v * v, 0);
 
-  it('is deterministic for a seed and different for another', () => {
+  const klykk = (): VoiceProfile => {
+    const p = profiles.profiles['klykk']!;
+    return { motion: p.motion, glitch: p.glitch, colour: p.colour, stims: p.stims as Stims };
+  };
+
+  it('is deterministic for a seed and different for another, with and without a vocal profile', () => {
     const p = recipes.presets['working']! as Preset;
-    const a = translate(tone(1.5, 220), RATE, p, recipes.species['klykk']!, rng(seedOf('a')));
-    const b = translate(tone(1.5, 220), RATE, p, recipes.species['klykk']!, rng(seedOf('a')));
-    const c = translate(tone(1.5, 220), RATE, p, recipes.species['klykk']!, rng(seedOf('b')));
-    expect(Buffer.from(a.buffer).equals(Buffer.from(b.buffer))).toBe(true);
-    expect(Buffer.from(a.buffer).equals(Buffer.from(c.buffer))).toBe(false);
-    for (const v of a) expect(Number.isFinite(v)).toBe(true);
+    for (const profile of [klykk(), null]) {
+      const a = translate(tone(1.5, 220), RATE, p, profile, rng(seedOf('a')));
+      const b = translate(tone(1.5, 220), RATE, p, profile, rng(seedOf('a')));
+      const c = translate(tone(1.5, 220), RATE, p, profile, rng(seedOf('b')));
+      expect(Buffer.from(a.buffer).equals(Buffer.from(b.buffer))).toBe(true);
+      expect(Buffer.from(a.buffer).equals(Buffer.from(c.buffer))).toBe(false);
+      for (const v of a) expect(Number.isFinite(v)).toBe(true);
+    }
+  });
+
+  it('moves the pitch in the voice itself: PSOLA shifts f0 by the ratio, rebuilds the input at ratio 1, and the booting state bends it further', () => {
+    const x = tone(1, 150);
+    const track = pitchTrack(x, RATE);
+    const voiced = [...track.f0].filter((f) => f > 0);
+    expect(voiced.length).toBeGreaterThan(150);
+    expect(Math.abs(voiced[voiced.length >> 1]! - 150)).toBeLessThan(2);
+    const marks = pitchMarks(x, RATE, track);
+    const same = psola(x, RATE, track, marks, () => ({ ratio: 1, formant: 1 }));
+    let err = 0;
+    let sig = 0;
+    for (let i = 2400; i < x.length - 2400; i++) {
+      err += (same[i]! - x[i]!) ** 2;
+      sig += x[i]! ** 2;
+    }
+    expect(10 * Math.log10(sig / err)).toBeGreaterThan(30);
+    const up = pitchTrack(psola(x, RATE, track, marks, () => ({ ratio: 2 ** (4 / 12), formant: 1 })), RATE).f0.filter((f) => f > 0);
+    expect(Math.abs(up[up.length >> 1]! - 150 * 2 ** (4 / 12))).toBeLessThan(4);
+    // The motion curve: the booting preset moves the pitch further from the input than the working one does.
+    const spread = (preset: string): number => {
+      const ctl = motionControl(x, RATE, track, profiles.profiles['klykk']!.motion, recipes.presets[preset]!.motion, [], rng(3));
+      const st = Array.from({ length: track.f0.length }, (_, f) => 12 * Math.log2(ctl(f, 150).ratio));
+      return Math.max(...st) - Math.min(...st);
+    };
+    expect(spread('working')).toBeGreaterThan(1);
+    expect(spread('booting')).toBeGreaterThan(spread('working'));
+    // Flattening pulls toward one pitch; quantising lands on the step grid.
+    const flat = motionControl(x, RATE, track, { ...profiles.profiles['tessel']!.motion, flatten: { amount: 1, hz: 135 }, jumps: { ...profiles.profiles['tessel']!.motion.jumps, perSecond: 0 }, drift: { semitones: 0, seconds: 1 } }, { pitch: 1, jumps: 1 }, [], rng(3));
+    expect(150 * flat(100, 150).ratio).toBeCloseTo(135, 3);
+    const q = motionControl(x, RATE, track, { ...profiles.profiles['quor']!.motion, jumps: { ...profiles.profiles['quor']!.motion.jumps, perSecond: 0 }, drift: { semitones: 0, seconds: 1 } }, { pitch: 1, jumps: 1 }, [], rng(3));
+    const steps = 12 * Math.log2((150 * q(100, 150).ratio) / 55);
+    expect(Math.abs(steps / 2 - Math.round(steps / 2))).toBeLessThan(1e-9);
+  });
+
+  it('repeats, tape slow-downs and grain stretches lengthen a line; repeats report their pitch steps', () => {
+    const x = Float32Array.from({ length: 3 * RATE }, (_, i) => Math.sin((2 * Math.PI * 180 * i) / RATE) * (Math.sin((2 * Math.PI * 2.5 * i) / RATE) > 0 ? 0.5 : 0.01));
+    const rep = wordRepeats(x, RATE, { perSecond: 1, ms: [120, 120], steps: [3, 6], gapMs: 30 }, 1, rng(5));
+    expect(rep.x.length).toBeGreaterThan(x.length);
+    expect(rep.regions.length).toBeGreaterThan(0);
+    for (const r of rep.regions) expect([3, 6]).toContain(r.semitones);
+    expect(tape(x, RATE, { perSecond: 1, ms: [300, 300], depth: 0.5 }, 1, rng(5)).length).toBeGreaterThan(x.length);
+    expect(grainStretch(x, RATE, { perSecond: 1, ms: [200, 200], factor: [2, 2] }, 1, rng(5)).length).toBeGreaterThan(x.length);
+    expect(onsets(x, RATE).length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('every stim kind is short, finite, at most its level, and never silent', () => {
+    const s: Stims = { kinds: { click: 1 }, level: 0.4, atPauses: 1, betweenPhrases: 1, hz: 160, clickHz: 3200 };
+    for (const kind of STIM_KINDS) {
+      const a = stim(kind, RATE, s, rng(9));
+      expect(a.length, kind).toBeGreaterThan(RATE * 0.015);
+      expect(a.length, kind).toBeLessThan(RATE * 0.5);
+      expect(peak(a), kind).toBeLessThanOrEqual(0.4 + 1e-6);
+      expect(peak(a), kind).toBeGreaterThan(0.05);
+      for (const v of a) expect(Number.isFinite(v)).toBe(true);
+    }
   });
 
   it('band-passes like a comms channel, crushes to its bit depth, stutters longer, and the limiter holds its ceiling', () => {

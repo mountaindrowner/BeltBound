@@ -3,75 +3,21 @@
  * mono Float32 PCM with a seeded random source, so the same recipe always renders the same clip. Used by
  * tools/voice/render.ts (an authoring tool); the game plays the finished files and runs none of this.
  *
- * Order: stutters (the structure), warble (pitch wobble from a modulated delay), ring modulation and a
- * flanger, the band-pass "comms" colour, mandible clicks for species that have them, bit-crush with
+ * Order: the voice motion of the speaker's species profile (tools/voice/motion.ts, M5-VOICE-02), then
+ * stutters, warble (pitch wobble from a modulated delay), ring modulation, the species comb and a flanger,
+ * the band-pass "comms" colour, species stims in the pauses (tools/voice/stims.ts), bit-crush with
  * sample-rate reduction, dropouts, data chirps, and crackle on top.
  */
 
-export interface Rng {
-  next(): number;
-}
+import { biquad, envelope, join, type Rng } from './dsp.ts';
 
-/** mulberry32: small, fast, deterministic. */
-export function rng(seed: number): Rng {
-  let a = seed >>> 0;
-  return {
-    next(): number {
-      a = (a + 0x6d2b79f5) >>> 0;
-      let t = a;
-      t = Math.imul(t ^ (t >>> 15), t | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    },
-  };
-}
+import { comb, voiceMotion, type Colour, type Glitch, type Motion, type MotionScale } from './motion.ts';
+import { stimsAtPauses, type Stims } from './stims.ts';
 
-/** A stable 32-bit seed from a string (FNV-1a). */
-export function seedOf(text: string): number {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
-  return h;
-}
+export { biquad, envelope, join, peak, rng, seedOf, type Rng } from './dsp.ts';
+export { clickRun, mandibleClick, type Clicks } from './stims.ts';
 
 const between = (r: Rng, lo: number, hi: number): number => lo + (hi - lo) * r.next();
-
-/** RBJ cookbook biquad, applied in place. */
-export function biquad(x: Float32Array, rate: number, type: 'lowpass' | 'highpass' | 'bandpass', freq: number, q: number): Float32Array {
-  const w = (2 * Math.PI * Math.min(freq, rate * 0.45)) / rate;
-  const alpha = Math.sin(w) / (2 * q);
-  const cos = Math.cos(w);
-  let b0: number, b1: number, b2: number;
-  if (type === 'lowpass') [b0, b1, b2] = [(1 - cos) / 2, 1 - cos, (1 - cos) / 2];
-  else if (type === 'highpass') [b0, b1, b2] = [(1 + cos) / 2, -(1 + cos), (1 + cos) / 2];
-  else [b0, b1, b2] = [alpha, 0, -alpha];
-  const a0 = 1 + alpha;
-  const a1 = -2 * cos;
-  const a2 = 1 - alpha;
-  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
-  for (let i = 0; i < x.length; i++) {
-    const v = x[i]!;
-    const y = (b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0;
-    x2 = x1;
-    x1 = v;
-    y2 = y1;
-    y1 = y;
-    x[i] = y;
-  }
-  return x;
-}
-
-/** Short-window RMS envelope (one value per sample, via a running sum). */
-export function envelope(x: Float32Array, rate: number, windowMs = 20): Float32Array {
-  const n = Math.max(1, Math.round((rate * windowMs) / 1000));
-  const out = new Float32Array(x.length);
-  let sum = 0;
-  for (let i = 0; i < x.length; i++) {
-    sum += x[i]! * x[i]!;
-    if (i >= n) sum -= x[i - n]! * x[i - n]!;
-    out[i] = Math.sqrt(Math.max(0, sum) / n);
-  }
-  return out;
-}
 
 export interface Stutter { readonly perSecond: number; readonly sliceMs: readonly [number, number]; readonly repeats: readonly [number, number] }
 /** Repeat short slices of voiced audio ("c-c-contractor"): the clip gets a little longer. */
@@ -231,53 +177,6 @@ export function crackle(x: Float32Array, rate: number, c: Crackle, r: Rng): Floa
   return x;
 }
 
-export interface Clicks { readonly freq: number; readonly level: number; readonly atPauses: number }
-/** One Klykk mandible click: a resonant burst with a low knock under it. */
-export function mandibleClick(rate: number, freq: number, level: number, r: Rng): Float32Array {
-  const len = Math.round(rate * 0.035);
-  const out = new Float32Array(len);
-  for (let i = 0; i < len; i++) out[i] = (r.next() * 2 - 1) * Math.exp((-i / rate) * 260);
-  biquad(out, rate, 'bandpass', freq * between(r, 0.9, 1.12), 7);
-  const knock = freq * 0.32;
-  for (let i = 0; i < len; i++) out[i]! += Math.sin((2 * Math.PI * knock * i) / rate) * Math.exp((-i / rate) * 140) * 0.35;
-  let peak = 0;
-  for (const v of out) peak = Math.max(peak, Math.abs(v));
-  for (let i = 0; i < len; i++) out[i] = (out[i]! / (peak || 1)) * level;
-  return out;
-}
-
-/** A run of clicks (Klik-klik!), spaced like a Klykk counting. */
-export function clickRun(rate: number, count: number, c: Clicks, r: Rng): Float32Array {
-  const gap = Math.round(rate * 0.075);
-  const out = new Float32Array(count * gap + Math.round(rate * 0.06));
-  for (let k = 0; k < count; k++) {
-    const click = mandibleClick(rate, c.freq, c.level * between(r, 0.8, 1), r);
-    const at = k * gap + Math.round(between(r, 0, gap * 0.25));
-    for (let i = 0; i < click.length && at + i < out.length; i++) out[at + i]! += click[i]!;
-  }
-  return out;
-}
-
-/** Mix clicks into the pauses of a line (where the speaker's own mandibles come through the translator). */
-export function clicksAtPauses(x: Float32Array, rate: number, c: Clicks, r: Rng): Float32Array {
-  if (c.atPauses <= 0) return x;
-  const env = envelope(x, rate, 30);
-  let peak = 0;
-  for (const v of env) peak = Math.max(peak, v);
-  const quiet = peak * 0.06;
-  const minGap = Math.round(rate * 0.09);
-  let run = 0;
-  for (let i = 0; i < x.length; i++) {
-    run = env[i]! < quiet ? run + 1 : 0;
-    if (run === minGap && r.next() < c.atPauses) {
-      const clicks = clickRun(rate, 1 + Math.floor(r.next() * 3), c, r);
-      const at = i - Math.round(minGap * 0.7);
-      for (let j = 0; j < clicks.length && at + j < x.length; j++) x[at + j]! += clicks[j]!;
-    }
-  }
-  return x;
-}
-
 export interface Preset {
   readonly warble: Warble;
   readonly ring: Ring;
@@ -288,16 +187,37 @@ export interface Preset {
   readonly dropout: Dropout;
   readonly chirp: Chirp;
   readonly crackle: Crackle;
+  /** How hard the translator's state bends the species' voice motion (M5-VOICE-02): 1 = the profile as written. */
+  readonly motion: MotionScale & { readonly glitch: number };
 }
 
-/** The whole chain on one rendered segment. `clicks` is the species flavour (null for none). */
-export function translate(input: Float32Array, rate: number, p: Preset, clicks: Clicks | null, r: Rng): Float32Array {
-  let x = stutters(input, rate, p.stutter, r);
+/** A species' voice as the chain needs it (M5-VOICE-02; from audio/voice/profiles.json). */
+export interface VoiceProfile {
+  readonly motion: Motion;
+  readonly glitch: Glitch;
+  readonly colour: Colour;
+  readonly stims: Stims | null;
+}
+
+/**
+ * The whole chain on one rendered segment. First the voice itself moves (the species profile scaled by the
+ * translator state: word repeats with pitch steps, PSOLA pitch drift, wobble and jumps with the formant
+ * shift, chorus or double voice, tape slow-downs, granular stretches), then the translator's fuzz on top:
+ * stutters, warble, ring modulation (translator and species), the species comb, flanger, comms band, stims in
+ * the pauses, bit-crush, dropouts, data chirps and crackle. `profile` null: the fuzz alone (M5-VOICE-01).
+ */
+export function translate(input: Float32Array, rate: number, p: Preset, profile: VoiceProfile | null, r: Rng): Float32Array {
+  let x = profile ? voiceMotion(input, rate, profile.motion, profile.glitch, profile.colour, p.motion, r) : input;
+  x = stutters(x, rate, p.stutter, r);
   x = warble(x, rate, p.warble, r);
   x = ringMod(x, rate, p.ring);
+  if (profile) {
+    x = ringMod(x, rate, profile.colour.ring);
+    x = comb(x, rate, profile.colour.comb);
+  }
   x = flanger(x, rate, p.flanger);
   x = band(x, rate, p.band);
-  if (clicks) x = clicksAtPauses(x, rate, clicks, r);
+  if (profile?.stims) x = stimsAtPauses(x, rate, profile.stims, r);
   x = crush(x, rate, p.crush);
   x = dropouts(x, rate, p.dropout, r);
   x = chirps(x, rate, p.chirp, r);
@@ -334,20 +254,3 @@ export function limit(x: Float32Array, rate: number, ceiling: number, lookaheadM
   return out;
 }
 
-export function peak(x: Float32Array): number {
-  let p = 0;
-  for (const v of x) p = Math.max(p, Math.abs(v));
-  return p;
-}
-
-/** Concatenate pieces with silent gaps (seconds). */
-export function join(pieces: readonly Float32Array[], rate: number, gap: number): Float32Array {
-  const g = Math.round(rate * gap);
-  const out = new Float32Array(pieces.reduce((n, p) => n + p.length, 0) + g * Math.max(0, pieces.length - 1));
-  let at = 0;
-  pieces.forEach((p, i) => {
-    out.set(p, at);
-    at += p.length + (i < pieces.length - 1 ? g : 0);
-  });
-  return out;
-}
