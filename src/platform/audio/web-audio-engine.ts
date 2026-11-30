@@ -30,8 +30,22 @@ export interface AudioSettings {
   readonly effects: number;
   readonly ambience: number;
   readonly dialogue: number;
+  /** The translator's spoken lines (M5-VOICE-01). */
+  readonly voice: number;
+  /** Translator voices on or off (subtitles carry every line either way). */
+  readonly voices: boolean;
   readonly muted: boolean;
 }
+
+/** A translator voice clip as the engine plays it: one at a time, cut short by the next line. */
+interface VoicePlayback {
+  readonly file: string;
+  readonly source: AudioBufferSourceNode | null;
+  readonly gain: GainNode | null;
+}
+
+/** A clip that is still loading is dropped if it would start this late (the line has moved on, or nearly). */
+const VOICE_LATE_S = 1.2
 
 const LOOKAHEAD_S = 0.3;
 const TICK_MS = 60;
@@ -69,6 +83,9 @@ export class WebAudioEngine {
   private ctx: AudioContext | null = null;
   private groups: Record<VolumeGroup, GainNode> | null = null;
   private master: GainNode | null = null;
+  /** Between the music group and the master: dips while a translator voice speaks. */
+  private duck: GainNode | null = null;
+  private voice: VoicePlayback | null = null;
   private loops = new Map<string, LoopHandle>();
   private loopTargets = new Map<string, number>();
   private player: ThemePlayer | null = null;
@@ -138,7 +155,12 @@ export class WebAudioEngine {
       g.connect(master);
       return g;
     };
-    this.groups = { music: mk(), effects: mk(), ambience: mk(), dialogue: mk() };
+    const duck = ctx.createGain();
+    duck.connect(master);
+    const music = ctx.createGain();
+    music.connect(duck);
+    this.groups = { music, effects: mk(), ambience: mk(), dialogue: mk(), voice: mk() };
+    this.duck = duck;
     this.master = master;
     this.ctx = ctx;
     this.applySettings();
@@ -173,6 +195,8 @@ export class WebAudioEngine {
     const now = this.ctx.currentTime;
     const base = this.manifest.groups;
     for (const g of ['music', 'effects', 'ambience', 'dialogue'] as const) this.groups[g].gain.setTargetAtTime(base[g] * this.settings[g], now, 0.05);
+    this.groups.voice.gain.setTargetAtTime(this.settings.voices ? base.voice * this.settings.voice : 0, now, 0.05);
+    if (!this.settings.voices) this.speak(null);
     this.master.gain.setTargetAtTime(this.settings.muted ? 0 : 0.9, now, 0.05);
   }
 
@@ -183,6 +207,78 @@ export class WebAudioEngine {
     const buffer = cue.sample ? this.bank.get(cue.sample.file) : null;
     if (cue.sample && buffer) playSample(this.ctx, this.groups[cue.group], buffer, cue.sample.gain, this.ctx.currentTime + 0.005, cue.ui ? 1 : pitch);
     else playCue(this.ctx, this.groups[cue.group], cue, this.ctx.currentTime + 0.005, cue.ui ? 1 : pitch);
+  }
+
+  /** What the translator is saying, for QA: the clip file, or null. */
+  get speaking(): string | null {
+    return this.voice?.source ? this.voice.file : null;
+  }
+
+  /** Start decoding a conversation's clips (small) so its lines speak on time. Safe before the first touch (no-op). */
+  preloadVoices(files: readonly string[]): void {
+    if (!this.ctx || !this.settings.voices) return;
+    void this.bank.loadAll(this.ctx, files, 2);
+  }
+
+  /**
+   * Say a translator line (a file under assets/audio/), or stop (null). The previous line fades out over 80 ms; the
+   * music dips under speech and comes back when it ends. A clip that is missing, fails to decode, or would start
+   * too late is skipped: the subtitles carry the line. Nothing plays before the first touch or with voices off.
+   */
+  speak(file: string | null): void {
+    const ctx = this.ctx;
+    const old = this.voice;
+    this.voice = null;
+    if (ctx && old?.source && old.gain) {
+      const now = ctx.currentTime;
+      old.gain.gain.setTargetAtTime(0, now, 0.025);
+      old.source.stop(now + 0.12);
+    }
+    if (!ctx || !this.groups || file === null || !this.settings.voices || ctx.state !== 'running') {
+      this.unduck();
+      return;
+    }
+    const asked = ctx.currentTime;
+    const start = (buffer: AudioBuffer): void => {
+      if (this.voice?.file !== file || this.voice.source || !this.groups) return;
+      if (ctx.currentTime - asked > VOICE_LATE_S) {
+        this.voice = null;
+        this.unduck();
+        return;
+      }
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      const gain = ctx.createGain();
+      source.connect(gain).connect(this.groups.voice);
+      source.start(ctx.currentTime + 0.01);
+      const playing: VoicePlayback = { file, source, gain };
+      this.voice = playing;
+      this.duckFor(true);
+      source.onended = () => {
+        gain.disconnect();
+        if (this.voice === playing) {
+          this.voice = null;
+          this.unduck();
+        }
+      };
+    };
+    this.voice = { file, source: null, gain: null };
+    const ready = this.bank.get(file);
+    if (ready) start(ready);
+    else
+      void this.bank.load(ctx, file).then((b) => {
+        if (b) start(b);
+        else if (this.voice?.file === file) this.voice = null;
+      });
+  }
+
+  private duckFor(on: boolean): void {
+    if (!this.ctx || !this.duck) return;
+    this.duck.gain.setTargetAtTime(on ? this.manifest.duck : 1, this.ctx.currentTime, on ? 0.08 : 0.35);
+  }
+
+  private unduck(): void {
+    if (!this.voice?.source) this.duckFor(false);
   }
 
   /** Replace a synthesised loop with its decoded sample, at the level the loop has now. */

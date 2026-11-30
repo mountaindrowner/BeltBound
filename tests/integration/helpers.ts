@@ -25,6 +25,22 @@ export function must(content: Content, state: GameState, body: Body): GameState 
   return r.value.state;
 }
 
+/**
+ * Brrk's first contact opens on the translator introduction (M5-VOICE-01): garble, ask PIP, smack the translator,
+ * "does it work?", "go on". Walks those four replies, checking each is asked where expected, and returns the state at
+ * Brrk's real opening line ("hail") with the translator fixed.
+ */
+export const TRANSLATOR_INTRO: readonly (readonly [node: string, choice: string])[] = [['static', 'ask-pip'], ['pip-fix', 'smack'], ['booting', 'working'], ['mostly', 'go-on']];
+export function pastTranslator(content: Content, state: GameState): GameState {
+  let s = state;
+  for (const [node, choice] of TRANSLATOR_INTRO) {
+    if (s.dialogue?.id !== 'dialogue.brrk.first-contact' || s.dialogue.node !== node) throw new Error(`translator intro: expected node ${node}, at ${JSON.stringify(s.dialogue)}`);
+    s = must(content, s, { type: 'ResolveChoice', dialogue: s.dialogue.id, node, choice });
+  }
+  if (s.dialogue?.node !== 'hail' || s.flags['translator.fixed'] !== true) throw new Error('translator intro: should end at Brrk\'s hail with the translator fixed');
+  return s;
+}
+
 export function steps(content: Content, state: GameState, input: FlightInput, n: number, events: GameEvent[] = []): GameState {
   let s = state;
   for (let i = 0; i < n; i++) {

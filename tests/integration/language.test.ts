@@ -8,7 +8,7 @@ import { clauseBonusPermille, fluencyOf, learnPhrase, translate } from '../../sr
 import type { FlightInput } from '../../src/domain/flight.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
-import { assertInvariants, cmd, must, steps, openWorld } from './helpers.ts';
+import { assertInvariants, cmd, must, pastTranslator, steps, openWorld } from './helpers.ts';
 
 const content = bundledContent();
 const CT = 'language.clicktrade';
@@ -78,7 +78,7 @@ describe('where phrases come from', () => {
     const say = (choice: string): void => {
       s = must(content, s, { type: 'ResolveChoice', dialogue: s.dialogue!.id, node: s.dialogue!.node, choice });
     };
-    s = must(content, s, { type: 'Talk', contact: brrk.id });
+    s = pastTranslator(content, must(content, s, { type: 'Talk', contact: brrk.id }));
     say('help-sandwich');
     expect(known(s)).toEqual(['greeting']);
     say('next');

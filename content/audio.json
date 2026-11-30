@@ -5,8 +5,10 @@
     "music": 0.3,
     "effects": 0.8,
     "ambience": 0.6,
-    "dialogue": 0.8
+    "dialogue": 0.8,
+    "voice": 0.75
   },
+  "duck": 0.4,
   "cues": [
     {
       "id": "ui.select",
@@ -1485,6 +1487,18 @@
         "file": "comms.pip.mp3",
         "gain": 0.101
       }
+    },
+    {
+      "id": "comms.translator-smack",
+      "group": "effects",
+      "gain": 0.7,
+      "layers": [
+        { "kind": "noise", "color": "brown", "attack": 0.001, "hold": 0.03, "release": 0.18, "gain": 1, "filter": { "type": "lowpass", "from": 1400, "to": 250, "q": 1.4 } },
+        { "kind": "tone", "wave": "sine", "from": 140, "to": 60, "attack": 0.001, "hold": 0.04, "release": 0.22, "gain": 0.9 },
+        { "kind": "tone", "wave": "square", "from": 1180, "to": 1100, "start": 0.02, "attack": 0.001, "hold": 0.01, "release": 0.35, "gain": 0.12, "filter": { "type": "bandpass", "from": 1400, "to": 1200, "q": 6 } },
+        { "kind": "noise", "color": "white", "start": 0.09, "attack": 0.001, "hold": 0.05, "release": 0.12, "gain": 0.25, "filter": { "type": "bandpass", "from": 3200, "to": 2400, "q": 3 } },
+        { "kind": "tone", "wave": "square", "from": 520, "to": 1900, "start": 0.42, "attack": 0.005, "hold": 0.12, "release": 0.08, "gain": 0.1, "filter": { "type": "lowpass", "from": 3000, "to": 3000, "q": 0.7 } }
+      ]
     },
     {
       "id": "mission.objective",

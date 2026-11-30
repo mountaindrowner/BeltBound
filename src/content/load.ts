@@ -463,6 +463,9 @@ const dialogueSchema = z.strictObject({
       speaker: z.string().min(1),
       expression: z.string().regex(/^[a-z]+$/).nullable().default(null),
       text: z.string().min(1).max(600),
+      voice: z.string().regex(/^[a-z0-9-]+\.[a-z0-9-]+$/).nullable().default(null),
+      glitch: z.strictObject({ frames: z.array(z.string().min(1).max(600)).min(1).max(4), fixes: z.array(z.strictObject({ wrong: z.string().min(1).max(40), right: z.string().min(1).max(40) })).max(4).default([]) }).nullable().default(null),
+      fx: z.enum(['smack']).nullable().default(null),
       choices: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(120), next: z.string().nullable(), effects: z.array(effectSchema), requires: z.array(requirementSchema).max(4).default([]) })).min(1).max(4),
     }),
   ),
@@ -908,6 +911,7 @@ export function loadContent(raw: RawContent): Content {
     if (!machines.has(r.machine)) errors.push(`${r.id}: no building provides machine "${r.machine}"`);
     for (const x of [...Object.keys(r.inputs), ...Object.keys(r.outputs)]) if (!resources.has(x)) errors.push(`${r.id}: unknown ${x}`);
   }
+  const voiceIds = new Map<string, string>();
   for (const d of dialogues.values()) {
     for (const node of Object.values(d.nodes)) for (const c of node.choices) for (const e of c.effects) if (e.type === 'reputation' && !factions.has(e.faction)) errors.push(`${d.id}: choice "${c.id}" changes unknown ${e.faction}`);
     for (const node of Object.values(d.nodes)) for (const c of node.choices) for (const e of c.effects) if (e.type === 'learn' && !phraseKnown(e)) errors.push(`${d.id}: choice "${c.id}" teaches unknown ${e.phrase}`);
@@ -931,6 +935,22 @@ export function loadContent(raw: RawContent): Content {
       }
     }
     for (const n of Object.keys(d.nodes)) if (!reachable.has(n)) errors.push(`${d.id}: node "${n}" is unreachable`);
+    // Translator voices and warm-up text (M5-VOICE-01): a glitch always resolves to the real line.
+    for (const [nodeId, node] of Object.entries(d.nodes)) {
+      const where = `${d.id}/${nodeId}`;
+      if (node.voice !== null) {
+        const other = voiceIds.get(node.voice);
+        if (other !== undefined) errors.push(`${where}: voice ${node.voice} is already used by ${other}`);
+        voiceIds.set(node.voice, where);
+      }
+      if (node.glitch === null) continue;
+      for (const frame of node.glitch.frames) if (frame === node.text) errors.push(`${where}: a glitch frame repeats the settled line`);
+      for (const fix of node.glitch.fixes) {
+        if (!node.glitch.frames.some((f) => f.toLowerCase().includes(fix.wrong.toLowerCase()))) errors.push(`${where}: mistranslation "${fix.wrong}" appears in no glitch frame`);
+        if (!node.text.toLowerCase().includes(fix.right.toLowerCase())) errors.push(`${where}: correction "${fix.right}" is not in the settled line`);
+        if (fix.wrong.toLowerCase() === fix.right.toLowerCase()) errors.push(`${where}: mistranslation "${fix.wrong}" corrects to itself`);
+      }
+    }
     if (!canEnd) errors.push(`${d.id}: conversation can never end`);
   }
   const sector = sectors.get(newGame.sector);
