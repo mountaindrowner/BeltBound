@@ -749,7 +749,7 @@ describe('fleet trade routes (masterplan v1.0 §7 fleet order "trade route"; 4.2
 describe('chapter 4 hooks as shipped (content/scenarios.json)', () => {
   it('the Crown supply convoy reaches the Ore Crown gate under escort, its ambushes fought off', () => {
     let s = must(shipped, openWorld(createNewGame(shipped)), { type: 'SkipTutorial' });
-    s = enterSector(shipped, s, 'sector.kepler.narrow-crossing', 200, 150, 0, []);
+    s = enterSector(shipped, s, 'sector.kepler.narrow-crossing', 400, 300, 0, []);
     const fit = { 'weapon-1': 'module-instance.100', 'weapon-2': 'module-instance.101', 'weapon-3': 'module-instance.102' };
     s = { ...s, hullId: 'hull.ragline.jackal', modules: { ...s.modules, 'module-instance.100': AC, 'module-instance.101': PL, 'module-instance.102': ION }, fit, fitVersion: s.fitVersion + 1, encounter: { ...s.encounter, nextSpawnTick: null } };
     const st = shipStats(shipped, s);
@@ -823,8 +823,10 @@ describe('save schema 16', () => {
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    const raw = JSON.parse(JSON.parse(text).payload) as { encounter: { enemy: Record<string, unknown> } };
-    expect(s.encounter.enemy).toEqual({ ...raw.encounter.enemy, ...ENEMY_EXTRAS });
+    const raw = JSON.parse(JSON.parse(text).payload) as { ship: { x: number; y: number }; encounter: { enemy: Record<string, unknown> } };
+    // v22 (M6-WORLD-SCALE): the ship is at the same place in the doubled sector and the Breaker kept its offset from it.
+    expect([s.ship.x, s.ship.y]).toEqual([raw.ship.x * 2, raw.ship.y * 2]);
+    expect(s.encounter.enemy).toEqual({ ...raw.encounter.enemy, x: (raw.encounter.enemy['x'] as number) + raw.ship.x, y: (raw.encounter.enemy['y'] as number) + raw.ship.y, ...ENEMY_EXTRAS });
     expect(s.encounter.wing).toEqual([]);
     expect(s.scenarios).toEqual({ convoys: [], defences: [], runs: [], arrivals: {} });
     expect(Object.keys(s.fit)).toEqual(['weapon-1', 'weapon-2', 'weapon-3']);

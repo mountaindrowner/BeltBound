@@ -213,19 +213,20 @@ describe('saves across sectors', () => {
     expect(decodeSave(encodeSave({ ...s, sectorRocks: { 'sector.nowhere': { asteroids: [], leftTick: 0 } } }, 4, 0), content)).toMatchObject({ ok: false, code: 'unknown-content' });
   });
 
-  it('v5 (fleet in flight) migrates with its rocks untouched and can travel', () => {
+  it('v5 (fleet in flight) migrates and can travel; at v22 its rocks are laid out afresh in the doubled sector', () => {
     const decoded = decodeSave(readFileSync('tests/fixtures/save-v5-fleet-in-flight.json', 'utf8').trim(), content);
     if (!decoded.ok) throw new Error(`${decoded.code}: ${decoded.detail}`);
     const s = decoded.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
     expect(s.sectorRocks).toEqual({});
-    expect(s.asteroids.length).toBe(31);
-    expect(s.asteroids[3]!.remaining).toBe(0);
+    // v6..v21 kept its 31 old rocks (one mined out) untouched; v22 (M6-WORLD-SCALE) replaces them with the doubled field.
+    expect(s.asteroids).toEqual(generateSectorRocks(content, DOCK));
     expect(s.hangar.map((h) => h.name)).toEqual(['Pipit']);
     let t = atGate(s, 'gate.dock-nine.hollow');
     t = must(content, t, { type: 'Jump', gate: 'gate.dock-nine.hollow' });
     expect(t.sectorId).toBe(HOLLOW);
-    expect(t.sectorRocks[DOCK]!.asteroids.length).toBe(31);
+    // Parked as they were (the colony's drones go on cutting them meanwhile).
+    expect(t.sectorRocks[DOCK]!.asteroids.map((a) => [a.id, a.x, a.y])).toEqual(generateSectorRocks(content, DOCK).map((a) => [a.id, a.x, a.y]));
     assertInvariants(content, t);
   });
 });
@@ -249,7 +250,8 @@ describe('navigation', () => {
     expect(isVisited(content, s, SHALE)).toBe(false);
     const shale = selectSectorMap(content, s, SHALE);
     expect(shale.rocks).toEqual([]);
-    expect(shale.uncharted).toBe(3);
+    // Three wrecks and caches, and two places added when the sector doubled (M6-WORLD-SCALE): Grindstone, the survey stake.
+    expect(shale.uncharted).toBe(5);
     // Gates are always known (the one home and the Cinder Lane); nothing else until charted.
     expect(shale.places.map((p) => p.kind)).toEqual(['gate', 'gate']);
     const system = selectSystemMap(content, s);

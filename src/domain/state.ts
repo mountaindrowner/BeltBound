@@ -531,7 +531,7 @@ export interface TutorialState {
 }
 
 export interface GameState {
-  readonly schemaVersion: 21;
+  readonly schemaVersion: 22;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;

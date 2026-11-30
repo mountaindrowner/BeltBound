@@ -417,7 +417,8 @@ describe('trade dock', () => {
     const quote = tradeSellQuote(content, s, station, PLATES, 40);
     const credits = s.credits;
     const trip = loadTicks(def) + legTicks(def, 0);
-    expect(trip).toBe((6 + 20) * SECOND);
+    // Loading, then the flight to Dock Nine: 40 s in the colony's sector (20 s before every sector doubled).
+    expect(trip).toBe((6 + 40) * SECOND);
     const before = steps(content, s, HOLD, trip - 1);
     expect(before.credits).toBe(credits);
     expect(colony(before).storage[PLATES] ?? 0).toBe(0);

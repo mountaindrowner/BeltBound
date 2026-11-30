@@ -725,7 +725,8 @@ describe('chapter 4.3, Crownbreaker', () => {
     expect(s.hullId).toBe('hull.union.kestrel');
     s = { ...s, flags: { ...s.flags, 'carry.manifests': true }, scenarios: { ...s.scenarios, runs: [{ id: RUN, status: 'armed', waypoint: 0, lock: 0, startedTick: 0, launched: 0 }] } };
     let peak = 0;
-    const run = fly(s, 90 * SECOND, (x) => {
+    // 180 s to fly it (90 s before every sector doubled: the corridor is twice as long at the same speed).
+    const run = fly(s, 180 * SECOND, (x) => {
       const r = x.scenarios.runs[0];
       peak = Math.max(peak, r?.lock ?? 0);
       if (!r) return HOLD;

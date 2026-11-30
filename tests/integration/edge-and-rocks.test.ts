@@ -23,6 +23,9 @@ const content = bundledContent();
 const DOCK = 'sector.anchor.dock-nine';
 const SHALE = 'sector.anchor.shale-belt';
 const dock = content.sectors.get(DOCK)!;
+/** Dock Nine's beacon net (3600 x 2400 since M6-WORLD-SCALE). Places near the edge are measured from it: the band did not grow. */
+const W = dock.halfWidth;
+const H = dock.halfHeight;
 const WEST: FlightInput = { thrust: { x: -1, y: 0 }, brake: false };
 const EAST: FlightInput = { thrust: { x: 1, y: 0 }, brake: false };
 const HOLD: FlightInput = { thrust: { x: 0, y: 0 }, brake: true };
@@ -84,8 +87,8 @@ describe('the wilds band past the beacon net (src/domain/edge.ts)', () => {
   it('the loader refuses content in the band, an open edge (wild zones are not built) and a band out of range', () => {
     const inBand = refusal((raw) => {
       const d = raw.sectors.sectors.find((x) => x['id'] === DOCK)!;
-      (d['stations'] as { x: number }[])[0]!.x = 1790;
-      (d['landmarks'] as { y: number }[])[0]!.y = -1250;
+      (d['stations'] as { x: number }[])[0]!.x = W - 10;
+      (d['landmarks'] as { y: number }[])[0]!.y = -H - 50;
     });
     expect(inBand).toMatch(/station\.anchor\.dock-nine: reaches past the beacon net of sector\.anchor\.dock-nine into the wilds band/);
     expect(inBand).toMatch(/landmark\.[a-z0-9.-]+: reaches past the beacon net/);
@@ -101,22 +104,24 @@ describe('the wilds band past the beacon net (src/domain/edge.ts)', () => {
 
   it('measures depth past the net by the deeper axis, and points back inside from sides and corners', () => {
     expect(edgeDepth(dock, 0, 0)).toBeLessThan(0);
-    expect(edgeDepth(dock, -1900, 0)).toBe(100);
-    expect(edgeDepth(dock, 1850, 1500)).toBe(300);
-    expect(edgeZone(dock, -1799, 0)).toBe('net');
-    expect(edgeZone(dock, -1801, 0)).toBe('band');
-    expect(edgeZone(dock, -2200, 0)).toBe('limit');
-    expect(inwardOf(dock, -2100, 0)).toEqual({ x: 1, y: 0 });
-    const corner = inwardOf(dock, 2100, 1500);
+    expect(W).toBe(3600);
+    expect(H).toBe(2400);
+    expect(edgeDepth(dock, -W - 100, 0)).toBe(100);
+    expect(edgeDepth(dock, W + 50, H + 300)).toBe(300);
+    expect(edgeZone(dock, -W + 1, 0)).toBe('net');
+    expect(edgeZone(dock, -W - 1, 0)).toBe('band');
+    expect(edgeZone(dock, -W - 400, 0)).toBe('limit');
+    expect(inwardOf(dock, -W - 300, 0)).toEqual({ x: 1, y: 0 });
+    const corner = inwardOf(dock, W + 300, H + 300);
     expect(corner.x).toBeLessThan(0);
     expect(corner.y).toBeLessThan(0);
-    expect(edgeBounds(dock)).toEqual({ halfWidth: 1800 + 400 + EDGE_WALL, halfHeight: 1200 + 400 + EDGE_WALL });
+    expect(edgeBounds(dock)).toEqual({ halfWidth: 3600 + 400 + EDGE_WALL, halfHeight: 2400 + 400 + EDGE_WALL });
   });
 
   it('PIP warns once per sector on the way out, the autopilot turns the ship back at the limit and hands the helm back halfway in', () => {
     const news = new EventNews(content);
     const told: { text: string; category: string }[] = [];
-    let s = at(-1700, 600);
+    let s = at(-W + 100, 1200);
     const events: GameEvent[] = [];
     let deepest = -Infinity;
     let recallAt = -1;
@@ -148,7 +153,7 @@ describe('the wilds band past the beacon net (src/domain/edge.ts)', () => {
   });
 
   it('while the autopilot has the helm the stick does nothing; it ends inside, and a jump ends it too', () => {
-    let s = at(-2150, 300);
+    let s = at(-W - 350, 600);
     s = { ...s, ship: { ...s.ship, vx: -110 } };
     const events: GameEvent[] = [];
     s = run(s, WEST, 15, events);
@@ -173,14 +178,14 @@ describe('the wilds band past the beacon net (src/domain/edge.ts)', () => {
   });
 
   it('is deterministic and survives a save in the middle of a recall', () => {
-    let s = at(-2100, 0);
+    let s = at(-W - 300, 0);
     s = { ...s, ship: { ...s.ship, vx: -120 } };
     s = run(s, WEST, 45);
     expect(s.edgeRecall).not.toBeNull();
     const back = roundTrip(s);
     expect(back).toEqual(s);
     expect(run(back, WEST, 200)).toEqual(run(s, WEST, 200));
-    expect(run(at(-1700, 0), WEST, 400)).toEqual(run(at(-1700, 0), WEST, 400));
+    expect(run(at(-W + 100, 0), WEST, 400)).toEqual(run(at(-W + 100, 0), WEST, 400));
   });
 
   it('refuses a save whose autopilot took the helm in the future', () => {
@@ -199,15 +204,22 @@ describe('the wilds band past the beacon net (src/domain/edge.ts)', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
-    expect(s.schemaVersion).toBe(21);
+    expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
     expect(s.edgeRecall).toBeNull();
+    // v22 (M6-WORLD-SCALE) doubled the sector: the ship is at the same place in it, the rocks are the doubled field.
+    const ship = raw['ship'] as GameState['ship'];
+    expect(s.ship).toEqual({ ...ship, x: ship.x * 2, y: ship.y * 2 });
+    expect(s.asteroids).toEqual(generateSectorRocks(content, SHALE));
+    expect(s.sectorRocks).toEqual({ [DOCK]: { asteroids: generateSectorRocks(content, DOCK), leftTick: (raw['sectorRocks'] as GameState['sectorRocks'])[DOCK]!.leftTick } });
     // Everything else is the v20 save as written.
-    expect({ ...s, schemaVersion: 20, edgeRecall: undefined }).toEqual(raw);
+    expect({ ...s, schemaVersion: 20, edgeRecall: undefined, ship, asteroids: raw['asteroids'], sectorRocks: raw['sectorRocks'] }).toEqual(raw);
     expect(s.asteroids.every((a) => a.loose === undefined)).toBe(true);
-    // The old wall at -2600 is gone: it coasts on past it and PIP speaks up.
+    // Its old wall (then at -2600, now -5200) is gone: it coasts on past it and PIP speaks up. Twice the distance to
+    // the edge at the same speed: twice the ticks (60 before the sector doubled).
+    const shale = content.sectors.get(SHALE)!;
     const events: GameEvent[] = [];
-    const after = run(s, WEST, 60, events);
-    expect(after.ship.x).toBeLessThan(-2600);
+    const after = run(s, WEST, 120, events);
+    expect(after.ship.x).toBeLessThan(-shale.halfWidth);
     expect(events).toContainEqual({ type: 'EdgeEntered', sector: SHALE, first: true });
     assertInvariants(content, after);
     expect(roundTrip(after)).toEqual(after);

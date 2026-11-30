@@ -39,10 +39,14 @@ const ORE = 'resource.ferrite-ore';
 
 type Raw = RawContent & { expeditions: { bands: Record<string, unknown>[]; expeditions: Record<string, unknown>[] }; missions: { missions: unknown[] }; systems: { systems: { id: string; sectors: unknown[] }[] }; sectors: { sectors: Record<string, unknown>[] } };
 
+/**
+ * Sized for the Shale Belt as doubled in M6-WORLD-SCALE (5200 half wide; 2600 before): by the shipped bands' rule its
+ * lane moved out to 1200 (600 before) and its cycle doubled to 120 s (60 before); width, speed and warning are kept.
+ */
 const testBand = {
   id: 'band.test.shale', name: 'Test band', kind: 'ice', system: 'system.anchor', sector: SHALE,
-  heading: Math.PI / 2, width: 300, speed: 200, periodSeconds: 60, offsetSeconds: 0, warnSeconds: 6,
-  damagePerSecond: 30, slowPermille: 500, lanes: [{ at: 600, width: 240 }], description: 'A test band sweeping east.',
+  heading: Math.PI / 2, width: 300, speed: 200, periodSeconds: 120, offsetSeconds: 0, warnSeconds: 6,
+  damagePerSecond: 30, slowPermille: 500, lanes: [{ at: 1200, width: 240 }], description: 'A test band sweeping east.',
 };
 
 const testExpedition = {
@@ -95,7 +99,7 @@ const calm = variant((raw) => {
   raw.expeditions.bands = raw.expeditions.bands.filter((b) => b['id'] !== 'band.test.shale');
 });
 
-function inShale(c: Content, x = -1500, y = 1350): GameState {
+function inShale(c: Content, x = -3000, y = 2700): GameState {
   let s = must(c, openWorld(createNewGame(c)), { type: 'SkipTutorial' });
   s = enterSector(c, s, SHALE, x, y, 0, []);
   s = { ...s, asteroids: [], encounter: { ...s.encounter, nextSpawnTick: null } };
@@ -138,13 +142,13 @@ describe('moving hazard bands', () => {
   it('run a fixed cycle of active time: incoming (the telegraph), sweeping edge to edge, idle; the same at every replay', () => {
     expect(bandStatus(band, sector, 0)).toMatchObject({ phase: 'incoming', seconds: 6, from: 'the west' });
     const sweep = sweepTicks(band, sector);
-    expect(sweep).toBe(Math.ceil(((2 * 2600 + 300) / 200) * SECOND));
+    expect(sweep).toBe(Math.ceil(((2 * 5200 + 300) / 200) * SECOND));
     const start = bandStatus(band, sector, 6 * SECOND);
     expect(start.phase).toBe('sweeping');
-    expect(start.position).toBeCloseTo(-(2600 + 150));
-    expect(bandStatus(band, sector, 6 * SECOND + 10 * SECOND).position).toBeCloseTo(-2750 + 2000);
+    expect(start.position).toBeCloseTo(-(5200 + 150));
+    expect(bandStatus(band, sector, 6 * SECOND + 10 * SECOND).position).toBeCloseTo(-5350 + 2000);
     expect(bandStatus(band, sector, 6 * SECOND + sweep).phase).toBe('idle');
-    expect(bandStatus(band, sector, 60 * SECOND)).toEqual(bandStatus(band, sector, 0));
+    expect(bandStatus(band, sector, 120 * SECOND)).toEqual(bandStatus(band, sector, 0));
     // Ticks before zero (never reached in play) still fold into the cycle instead of breaking it.
     expect(bandStatus(band, sector, -SECOND).phase).toBe('idle');
     expect(bandOrigin(0)).toBe('the south');
@@ -152,17 +156,17 @@ describe('moving hazard bands', () => {
   });
 
   it('burn and slow a ship inside them, never one in a safe lane or docked; telegraph each pass once', () => {
-    const at = 6 * SECOND + Math.round((2750 / 200) * SECOND);
-    // The band's centre line reaches x = 0 at that tick; a ship at (0, 0) is inside, one at (0, 600) is in the lane.
+    const at = 6 * SECOND + Math.round((5350 / 200) * SECOND);
+    // The band's centre line reaches x = 0 at that tick; a ship at (0, 0) is inside, one at (0, 1200) is in the lane.
     expect(bandAt(content, SHALE, at, 0, 0)?.id).toBe(band.id);
-    expect(inLane(band, 0, 600)).toBe(true);
-    expect(bandAt(content, SHALE, at, 0, 600)).toBeNull();
+    expect(inLane(band, 0, 1200)).toBe(true);
+    expect(bandAt(content, SHALE, at, 0, 1200)).toBeNull();
     // Thirty ticks before that the leading edge has not reached the ship yet: it sweeps over a ship at rest.
     const s0 = { ...inShale(content, 0, 0), tick: at - 30 };
     const inside = run(content, s0, 60);
     expect(inside.events.filter((e) => e.type === 'BandEntered')).toHaveLength(1);
     expect(inside.state.combat.shield + inside.state.combat.hull).toBeLessThan(s0.combat.shield + s0.combat.hull);
-    const lane = run(content, { ...s0, ship: { ...s0.ship, y: 600 } }, 60);
+    const lane = run(content, { ...s0, ship: { ...s0.ship, y: 1200 } }, 60);
     expect(lane.events.some((e) => e.type === 'BandEntered')).toBe(false);
     expect(lane.state.combat).toEqual({ ...s0.combat, lastHitTick: s0.combat.lastHitTick });
     // Slowed: full thrust east for a second covers less ground inside the band than outside it.
@@ -171,7 +175,7 @@ describe('moving hazard bands', () => {
     const free = run(calm, { ...s0, tick: at }, 30, east).state.ship.x - s0.ship.x;
     expect(slowed).toBeLessThan(free * 0.8);
     // The warning fires the tick a cycle's telegraph starts, and on arrival in a sector while one is incoming.
-    const warned = run(content, { ...inShale(content), tick: 60 * SECOND - 1 }, 2).events.filter((e) => e.type === 'BandWarning');
+    const warned = run(content, { ...inShale(content), tick: 120 * SECOND - 1 }, 2).events.filter((e) => e.type === 'BandWarning');
     expect(warned).toEqual([{ type: 'BandWarning', band: band.id, seconds: 6, from: 'the west' }]);
     assertInvariants(content, inside.state);
   });
@@ -391,8 +395,8 @@ describe('contract escorts with escrow', () => {
     let s = must(content, must(content, dockedWithHaul(content, { 'resource.fuel-cell': 1 }), { type: 'LaunchExpedition', expedition: EXP }), { type: 'HireEscort', expedition: EXP, offer: 'escort.test.glass' });
     const paid = s.credits;
     s = must(content, s, { type: 'Undock' });
-    const at = 6 * SECOND + Math.round((2750 / 200) * SECOND);
-    s = { ...enterSector(content, s, SHALE, 0, -300, Math.PI / 2, []), tick: at - 5 };
+    const at = 6 * SECOND + Math.round((5350 / 200) * SECOND);
+    s = { ...enterSector(content, s, SHALE, 0, -600, Math.PI / 2, []), tick: at - 5 };
     const out = run(content, s, 2 * SECOND);
     const lost = out.events.filter((e) => e.type === 'EscortLost');
     expect(lost.map((e) => (e.type === 'EscortLost' ? e.refund : 0))).toEqual([300, 300]);
@@ -426,8 +430,8 @@ describe('contract escorts with escrow', () => {
 
 describe('the Comet Maw', () => {
   const maw = shipped.enemies.get(MAW)!;
-  const POST = { id: 'encounter.test-maw', enemy: MAW, sector: SHALE, x: -1200, y: 300, radius: 600, hullPermille: 1000 } as const;
-  const armed = (c: Content, cargo: Record<string, number> = {}): GameState => applyEffects(c, { ...inShale(c, -1700, 300), cargo }, [{ type: 'encounter', ...POST }], []);
+  const POST = { id: 'encounter.test-maw', enemy: MAW, sector: SHALE, x: -2400, y: 600, radius: 600, hullPermille: 1000 } as const;
+  const armed = (c: Content, cargo: Record<string, number> = {}): GameState => applyEffects(c, { ...inShale(c, -2900, 600), cargo }, [{ type: 'encounter', ...POST }], []);
   const engaged = (c: Content, patch: Partial<EnemyState> = {}): GameState => {
     const s = armed(c);
     const enemy: EnemyState = { id: 'enemy.instance.80', def: MAW, x: s.ship.x + 110, y: s.ship.y, heading: 0, hull: maw.hull * 1000, shield: 0, lastHitTick: 0, mode: 'attack', cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: POST.id, ...ENEMY_EXTRAS, ...patch };
@@ -470,7 +474,7 @@ describe('the Comet Maw', () => {
   });
 
   it('regrows its plates when a hazard band washes over it (the environmental mechanic)', () => {
-    const at = 6 * SECOND + Math.round(((2750 - 1200 + 1000) / 200) * SECOND);
+    const at = 6 * SECOND + Math.round(((5350 - 2400 + 1000) / 200) * SECOND);
     const s = { ...engaged(content, { generator: 120_000, generatorDownUntilTick: 0 }), tick: 0 };
     // Put the Maw on the band's line at that tick: x where the band's centre is.
     const st = bandStatus(content.bands.get('band.test.shale')!, content.sectors.get(SHALE)!, at);
@@ -482,7 +486,7 @@ describe('the Comet Maw', () => {
   it('can be decoyed instead of fought: a lure of volatile ice, near enough, ends it `decoyed`; never by a lure it does not take', () => {
     const far = armed(shipped, { 'resource.volatile-ice': 40 });
     expect(lureBlocker(shipped, far, POST.id)).toMatchObject({ code: 'out-of-range' });
-    const near = { ...far, ship: { ...far.ship, x: -1200 - 300, y: 300 } };
+    const near = { ...far, ship: { ...far.ship, x: POST.x - 300, y: POST.y } };
     expect(lureBlocker(shipped, { ...near, cargo: { 'resource.volatile-ice': 10 } }, POST.id)).toMatchObject({ code: 'no-cargo', text: 'Needs 30 volatile ice in the hold to release (10/30)' });
     expect(applyCommand(shipped, near, cmd({ type: 'ReleaseLure', encounter: 'encounter.none' }))).toMatchObject({ ok: false, code: 'cannot-lure' });
     const r = applyCommand(shipped, near, cmd({ type: 'ReleaseLure', encounter: POST.id }));
@@ -497,7 +501,7 @@ describe('the Comet Maw', () => {
     const mid = applyCommand(shipped, fighting, cmd({ type: 'ReleaseLure', encounter: POST.id }));
     expect(mid.ok && mid.value.state.encounter.enemy).toBeNull();
     // An ordinary boss takes no lure.
-    const breaker = applyEffects(shipped, { ...inShale(shipped, -1500, 300), cargo: { 'resource.volatile-ice': 30 } }, [{ type: 'encounter', ...POST, id: 'encounter.test-breaker', enemy: 'enemy.red-wake.breaker' }], []);
+    const breaker = applyEffects(shipped, { ...inShale(shipped, -2700, 600), cargo: { 'resource.volatile-ice': 30 } }, [{ type: 'encounter', ...POST, id: 'encounter.test-breaker', enemy: 'enemy.red-wake.breaker' }], []);
     expect(lureBlocker(shipped, breaker, 'encounter.test-breaker')).toMatchObject({ code: 'no-lure' });
   });
 

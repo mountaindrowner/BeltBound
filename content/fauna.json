@@ -58,9 +58,9 @@
       "name": "Shardling shoal",
       "system": "system.nacre",
       "sector": "sector.nacre.farwatch",
-      "x": 900,
-      "y": 500,
-      "radius": 220,
+      "x": 1800,
+      "y": 1000,
+      "radius": 440,
       "wake": 900,
       "creatures": [
         {
@@ -75,9 +75,9 @@
       "name": "Spawning reef",
       "system": "system.nacre",
       "sector": "sector.nacre.farwatch",
-      "x": 1350,
-      "y": 1150,
-      "radius": 260,
+      "x": 2700,
+      "y": 2300,
+      "radius": 520,
       "wake": 1000,
       "creatures": [
         {
@@ -96,9 +96,9 @@
       "name": "Grazing floor",
       "system": "system.nacre",
       "sector": "sector.nacre.nursery",
-      "x": -1100,
-      "y": -600,
-      "radius": 280,
+      "x": -2200,
+      "y": -1200,
+      "radius": 560,
       "wake": 1000,
       "creatures": [
         {
