@@ -13,7 +13,7 @@ The owner's bible is the authority: `narrative/doctrine/MASTER_GAME_NARRATIVE_AN
 
 1. `narrative/style/house-voice.md`: tone, punctuation, the game's words.
 2. `narrative/style/character-voices.md`: the card for every speaker in the scene. No card, no lines: write the card first (template in the bible §V.6) and show it to the owner.
-3. The content file and its neighbours, so you know what the player has just seen and done (bible III.3, scene packet): who speaks, what each wants now, what they know, what the player can do next, and the state that must change.
+3. The whole scene file and its neighbours (missions, sectors, expeditions, the UI that shows the text). **Verify every number, distance, direction, price and UI claim against the data or code** (the sectors doubled in M6-WORLD-SCALE; old distances in text may be stale). The content file and its neighbours tell you so you know what the player has just seen and done (bible III.3, scene packet): who speaks, what each wants now, what they know, what the player can do next, and the state that must change.
 
 ## The passes (keep them separate; bible III.4, V.7)
 
@@ -63,8 +63,7 @@ More than three forced conversations without play in between: review the sequenc
 
 ## BELTBORN specifics
 
-- **Unattributed "I".** Tutorial and lesson text in the plain UI voice has no "I". If a line has a speaker, it is PIP (or another named speaker) and wears that card.
-- **UI voice vs character voice.** The instruction (`text`) is plain and exact: verb first, button names in CAPS as on screen. Character lives in the optional `detail` and in dialogue, and only where it adds something. Not every line needs a joke (T23).
+- **The tutorial and lesson cards are PIP's** (src/ui/coach.ts: his face and name on every card, an End button, the `detail` behind "Why?"). The instruction (`text`) stays plain and exact, verb first, button names as `[[REFERENCES]]`. PIP's personality lives in the optional `detail`, and only where it adds something. Not every line needs a joke (T23).
 - **In-game references** (buttons, screens, items, resources, the hold) are written `[[LIKE THIS]]`: caps and an accent colour on screen (owner rule).
 - **The translator** is a character with its own bracketed, all-caps voice. It is not Brrk and not PIP.
 - **Aliens** are different in what they value and how they reason, not only in spelling. Show a custom affecting something ordinary (a debt, a sandwich, a meeting) rather than naming it (T33). Use the species card (bible IV.3).
@@ -75,6 +74,10 @@ More than three forced conversations without play in between: review the sequenc
 ## Scoring (bible §15)
 
 Score a scene 0-4 on: attention fit, momentum, voice, human truth, economy, interactivity, clarity, continuity, delivery, distinctiveness. One sentence of evidence each; N/A where it does not apply. Target: mean 3.0 or more, nothing under 2. Hard failures override the score: essential information missing, a broken quest path, contradictory state, the wrong speaker, a spoiler, truncated text.
+
+## Pass checklist (end every pass with it)
+
+Report each as done, skipped (with why), or not possible yet: load cards (new cards go to the owner before lines are written in that voice); scene packet and context verified; purpose and layer A per scene; jokes listed; diagnosis with codes; surgical revision with kept lines; automated release check (tokens, em dashes, `[[` closed, pages of 50 words or fewer, watchlist); ids and links untouched; per-scene rubric with evidence; fit in the real box; owner review. Never present a quick pass as a full one.
 
 ## Output when proposing changes
 

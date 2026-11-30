@@ -24,7 +24,7 @@ tsconfig.json / vite.config.ts / vitest.config.ts / eslint.config.js   [T]
   skills/narrative-writing/SKILL.md  [T] writing workflow for all player-facing words (condensed from the narrative bible)
 narrative/
   doctrine/MASTER_GAME_NARRATIVE_AND_DIALOGUE_BIBLE_V4.md  [T] the owner's narrative and dialogue bible (authority for writing)
-  style/house-voice.md, character-voices.md  [T] drafts for owner review: tone, punctuation, budgets, voice cards
+  style/house-voice.md, character-voices.md, species-cards.md  [T] drafts for owner review: tone, punctuation, budgets, voice cards
   proposals/*.md                  [T] writing passes proposed to the owner, not yet applied to content/
 docs/
   BELTBORN_MASTERPLAN.md          [T] full specification (design authority)
