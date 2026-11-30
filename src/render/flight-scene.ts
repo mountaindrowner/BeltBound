@@ -32,7 +32,7 @@ import type { AssetRegistry, RegistryBackground, RegistrySprite } from './asset-
 import { edgeMarkerPoint, type Rect } from './edge-markers.ts';
 import { lerp, lerpAngle, LOGICAL_HEIGHT, quantizeHeading, rotateAnchor } from './pixel-math.ts';
 import { advanceSkyClock, driftOffset, SkyBody, SkyScheduler, type SkyClock, type SkyDrift } from './sky-body.ts';
-import { pushOffset, REST_RIG, stepCamera, type CameraRig } from './flight-camera.ts';
+import { pushOffset, REST_RIG, SPEED_EFFECTS_ENABLED, stepCamera, type CameraRig } from './flight-camera.ts';
 import { dustSpecks } from './motion-dust.ts';
 import { depthBlur } from './depth-blur.ts';
 
@@ -1542,7 +1542,8 @@ export class FlightScene extends Phaser.Scene {
         // The lead is a share of the rest view, so widening does not push the ship further out.
         halfW: restHalf.w,
         halfH: restHalf.h,
-        reducedMotion: this.deps.reducedMotion(),
+        // Speed effects off (owner): the rig stays at rest, as under Reduce motion.
+        reducedMotion: !SPEED_EFFECTS_ENABLED || this.deps.reducedMotion(),
         still: state.dockedAt !== null || this.laneTransit,
       });
       this.deps.zoomView(this.rig.zoom);
@@ -1591,7 +1592,8 @@ export class FlightScene extends Phaser.Scene {
       }
     }
 
-    this.drawDust(share);
+    if (SPEED_EFFECTS_ENABLED) this.drawDust(share);
+    else this.dust.clear();
     this.syncLooseRocks();
     this.syncDrones();
     this.syncHostiles();

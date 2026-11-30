@@ -7,7 +7,7 @@ User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is r
 - **The wilds:** sector edges are a fading caution-hologram band; PIP warns you're leaving the beacon net, and at the limit the autopilot politely turns you back.
 - **Asteroids with meaning:** each resource has its own colour and mark, rocks come in boulder, rock and meteoroid sizes, a bright lode means a rich one, and shapes vary; a Rocks page in the Codex explains it. Small meteoroids get knocked when you bump them and drift back home.
 - Saves move to schema 21; older saves migrate.
-- **Flight feel:** a speed gauge; at speed the camera leads ahead and pulls out a little, with space dust and streaks so you feel the motion; the far background is softly blurred so your ship is in focus; shield hits ring and hull hits spark. Reduce motion turns the camera moves off.
+- **Flight feel:** a speed gauge; the far background is softly blurred so your ship is in focus; shield hits ring and hull hits spark.
 - **Losing a fight is explained:** a "Hull breached" card says who beat you, where you were towed, the fee and what you lost.
 - **New music direction (pilot):** Anchor of Home and the title theme are now neon cyber-folk (folk instruments meeting neon synths and chiptune) instead of orchestral.
 - **Menus are your ship's own monitor:** a patched-up amber CRT on the starter Kestrel, up through green-screen, workhorse and corporate consoles to premium holo-glass on the finest hulls; docked, you use the station's terminal. Opening boots the screen with keyboard clatter. A Screen effects setting turns the scanlines and glow off.

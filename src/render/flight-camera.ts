@@ -41,6 +41,12 @@ export interface CameraTuning {
   readonly pushRestMs: number;
 }
 
+/**
+ * The speed effects (camera lead, zoom-out, thrust push, motion dust and streaks) are switched off: the owner found them
+ * jarring (2026-11-30, "remove them for now"). The tuning and its tests stay so they can return in a gentler form.
+ */
+export const SPEED_EFFECTS_ENABLED = false;
+
 export const CAMERA_TUNING: CameraTuning = {
   leadShare: 0.34,
   leadFrom: 0.12,
