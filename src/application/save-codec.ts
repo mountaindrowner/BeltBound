@@ -12,6 +12,7 @@ import { stationOf } from '../domain/fleet.ts';
 import { jobTicks } from '../domain/shipyard.ts';
 import { partOf } from '../domain/parts.ts';
 import { sentryOf } from '../domain/vaults.ts';
+import { MESSAGE_CATEGORIES, MESSAGE_LOG_SIZE, MESSAGE_TEXT_MAX, messageLogProblem } from '../domain/message-log.ts';
 
 /**
  * 1 = M1 first loop. 2 = adds `colony`. 3 = adds drones and `wallClockMs` (offline production).
@@ -36,9 +37,11 @@ import { sentryOf } from '../domain/vaults.ts';
  * 19 = chapter 6 mechanics (M4-17b): `fauna` (nest losses), `vaults` (armed or opened, consoles lit, surges, sentries
  *      down), the scanner's `organisms` (creatures read this visit), spores on the hull (`systems.spores`) and spore
  *      bursts among missiles (`spores`); hostiles may rest (`idle`) and fly in nest, limb, beacon and vault groups.
+ * 20 = the saved message log (M5-HUD-02): `messageLog`, the newest MESSAGE_LOG_SIZE pieces of news, each with its tick,
+ *      category, full text and place (sector, and station when docked).
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 19;
+export const SAVE_SCHEMA_VERSION = 20;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -346,7 +349,7 @@ const systemsV19Schema = z.strictObject({
   spores: z.strictObject({ untilTick: q, sensorsUntilTick: q, milliPerTick: z.number().int().min(0).max(100_000) }),
 });
 const vaultSchema = z.strictObject({ id: z.string(), status: z.enum(['armed', 'open']), lit: z.array(z.string()).max(6), surges: q, down: z.array(z.number().int().min(0).max(5)).max(6) });
-const stateSchema = z.strictObject({
+const stateV19Shape = {
   ...stateV18Shape,
   schemaVersion: z.literal(19),
   encounter: z.strictObject({ enemy: enemyV19Schema.nullable(), wing: z.array(enemyV19Schema).max(MAX_WING), nextSpawnTick: q.nullable(), defeated: q, nextEnemy: q, scripted: z.array(scriptedSchema).max(16) }),
@@ -354,6 +357,13 @@ const stateSchema = z.strictObject({
   scanner: z.strictObject({ readyTick: q, deep: z.strictObject({ target: z.string(), ticks: q }).nullable(), knownRocks: z.array(z.string()).max(2000), organisms: z.array(z.string()).max(64) }),
   fauna: z.strictObject({ nests: z.record(z.string(), z.strictObject({ lost: z.number().int().min(1).max(6), regrowTick: q })) }),
   vaults: z.array(vaultSchema).max(8),
+};
+const stateV19Schema = z.strictObject(stateV19Shape);
+const messageSchema = z.strictObject({ tick: q, category: z.enum(MESSAGE_CATEGORIES), text: z.string().min(1).max(MESSAGE_TEXT_MAX), sector: z.string(), station: z.string().nullable() });
+const stateSchema = z.strictObject({
+  ...stateV19Shape,
+  schemaVersion: z.literal(20),
+  messageLog: z.array(messageSchema).max(MESSAGE_LOG_SIZE),
 });
 
 /**
@@ -477,7 +487,7 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
   // (The chapter 5 lessons read expeditions and the industry state, which v13 saves never had.)
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 19, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: { nests: {} }, vaults: [] });
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 20, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: { nests: {} }, vaults: [], messageLog: [] });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -529,7 +539,7 @@ function migrateV17toV18(v17: z.infer<typeof stateV17Schema>): z.infer<typeof st
   };
 }
 
-function migrateV18toV19(v18: z.infer<typeof stateV18Schema>): z.infer<typeof stateSchema> {
+function migrateV18toV19(v18: z.infer<typeof stateV18Schema>): z.infer<typeof stateV19Schema> {
   // v19 adds chapter 6's mechanics. No nest has lost a creature and no vault is armed; no creature has been read on
   // this visit; no spores burn; every missile in flight is a missile (not a spore burst). Hostiles keep everything
   // they had (their modes and groups are the old ones, which v19 still allows).
@@ -543,7 +553,12 @@ function migrateV18toV19(v18: z.infer<typeof stateV18Schema>): z.infer<typeof st
   };
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateSchema } as const;
+function migrateV19toV20(v19: z.infer<typeof stateV19Schema>): z.infer<typeof stateSchema> {
+  // v20 adds the saved message log. Older builds kept toasts for the session only, so the log starts empty.
+  return { ...v19, schemaVersion: 20, messageLog: [] };
+}
+
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -566,6 +581,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 16: return migrateV16toV17(s as z.infer<typeof stateV16Schema>);
     case 17: return migrateV17toV18(s as z.infer<typeof stateV17Schema>);
     case 18: return migrateV18toV19(s as z.infer<typeof stateV18Schema>);
+    case 19: return migrateV19toV20(s as z.infer<typeof stateV19Schema>);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -838,6 +854,9 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
   for (const d of state.comms) if (!content.dialogues.has(d)) return fail('unknown-content', `save references unknown transmission ${d}`);
   if (new Set(state.comms).size !== state.comms.length) return fail('invalid', 'a transmission is queued twice');
   for (const id of Object.keys(state.supplies)) if (!content.supplies.has(id)) return fail('unknown-content', `save references unknown supply ${id}`);
+  // The message log (schema 20): bounded, oldest first, never ahead of the clock, every place known.
+  const logProblem = messageLogProblem(content, state);
+  if (logProblem !== null) return fail(logProblem.code, logProblem.detail);
 
   return ok({ state, sequence: envelope.data.revision, savedAtUtcMs: envelope.data.savedAtUtcMs });
 }

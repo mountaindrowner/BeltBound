@@ -46,13 +46,13 @@
           <div class="chip-top"><i class="ico" id="target-icon" aria-hidden="true"></i><span id="target-name"></span></div>
           <span class="bar" id="target-bar" aria-hidden="true"><i id="target-fill"></i></span>
           <div id="target-status" aria-hidden="true"></div>
-          <div id="target-range"></div>
+          <div id="target-range" class="sr-only"></div>
           <button id="btn-info" type="button" class="iconbtn info" aria-label="Target details (pauses)"><i class="ico" data-icon="info" data-size="24"></i></button>
         </div>
         <div id="action-cluster">
           <button id="btn-brake" type="button" class="iconbtn" aria-label="Brake (hold)"><i class="ico" data-icon="brake" data-size="24" aria-hidden="true"></i></button>
           <button id="btn-scan" type="button" class="iconbtn" aria-label="Active scan pulse"><i class="ico" data-icon="scan" data-size="24" aria-hidden="true"></i><span class="wait" aria-hidden="true"></span></button>
-          <button id="btn-phase" type="button" class="iconbtn" hidden><i class="ico" data-icon="shield" data-size="24" aria-hidden="true"></i><span class="cap" aria-hidden="true">PHASE</span></button>
+          <button id="btn-phase" type="button" class="iconbtn" hidden><i class="ico" data-icon="shield" data-size="24" aria-hidden="true"></i></button>
           <button id="btn-action3" type="button" class="act" hidden></button>
           <button id="btn-action2" type="button" class="act" hidden></button>
           <button id="btn-action" type="button" class="act" hidden></button>
@@ -67,6 +67,7 @@
           <div class="info-facts">
             <h2 id="info-name"></h2>
             <div class="info-kind"><i class="ico" id="info-kind-icon" aria-hidden="true"></i><span id="info-kind"></span></div>
+            <p class="info-hint" id="info-hint" hidden><i class="ico" id="info-hint-icon" aria-hidden="true"></i><span id="info-hint-text"></span></p>
             <ul id="info-lines"></ul>
             <button id="btn-info-codex" type="button" class="info-codex" hidden><i class="ico" data-icon="codex" aria-hidden="true"></i><span>Codex entry</span></button>
             <span id="target-detail" hidden></span>

@@ -46,8 +46,6 @@ export interface MenuActions {
   /** Back to the title screen (saves first); null where there is no title (automated runs). */
   readonly toTitle: (() => void) | null;
   readonly saveStatus: () => string;
-  /** The flight HUD's message log, newest first: every toast in full (M5-HUD-01). */
-  readonly messages: () => readonly { readonly text: string; readonly at: number }[];
   readonly onClose: () => void;
 }
 

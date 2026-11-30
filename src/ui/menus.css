@@ -643,6 +643,74 @@ body.coach-side .ld.market {
   background: rgb(116 197 179 / 14%);
 }
 
+/* The message history (M5-HUD-02): category filters in one row across the page (icon, word, count; 44 px targets). */
+.msg-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.msg-page > .ld {
+  flex: 1 1 auto;
+  height: auto;
+}
+
+.msg-filters {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(44px, 1fr));
+  gap: 4px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+
+.msg-filter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 0.82em;
+  letter-spacing: 0.02em !important;
+  white-space: nowrap;
+  color: var(--steel-3);
+  background: transparent;
+}
+
+.msg-filter .ico {
+  margin: 0 !important;
+  flex: none;
+}
+
+.msg-filter .lbl {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.msg-filter .n {
+  color: var(--steel-4);
+}
+
+/* Largest text or a narrow screen: icon and count only (the word stays the button's name). */
+:root[data-text-size='largest'] .msg-filter .lbl {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .msg-filter .lbl {
+    display: none;
+  }
+}
+
+.msg-filter[aria-pressed='true'] {
+  border-color: var(--teal-3);
+  color: var(--teal-4);
+  background: rgb(116 197 179 / 14%);
+}
+
 .compare {
   display: grid;
   gap: 3px;

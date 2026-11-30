@@ -1,7 +1,9 @@
 import { selectLessonLog } from '../application/coach.ts';
 import { CODEX_TABS, selectCargo, selectCodexBook, shipSprite, type CodexEntry, type CodexTab } from '../application/menu-views.ts';
+import { CATEGORY_ICON, CATEGORY_LABEL, CATEGORY_SHORT, isMessageFilter, MESSAGE_FILTERS, selectMessageHistory, type MessageFilter } from '../application/message-views.ts';
 import { courseBlocker, courseWaypoint, missionMarkers, selectReachMap, selectSectorMap, selectSystemMap } from '../application/navigation.ts';
 import { objectiveIcon, selectColonies, selectColony, selectFleetShips, selectJournal, selectShipStatus, selectTransmissionLog, selectTransmissionReplay, type AdviceCode, type FleetShipView, type HudIcon, type JobOption } from '../application/selectors.ts';
+import { MESSAGE_LOG_SIZE } from '../domain/message-log.ts';
 import { replayBlocker } from '../domain/tutorial.ts';
 import { h } from './dom.ts';
 import { drawSprite, hasSprite } from './icons.ts';
@@ -34,15 +36,17 @@ export const HUB_TABS: readonly { readonly tab: HubTab; readonly id: string; rea
 type HubOpen = Extract<Open, { kind: 'menu' }>;
 const fmt = (n: number): string => n.toLocaleString('en-US');
 
-/** The header's icon tabs for a hub page (Journal: missions, lessons, comms; Map: sector, system, Reach; Codex: five). */
+/** The header's icon tabs for a hub page (Journal: missions, lessons, comms, messages; Map: sector, system, Reach; Codex: five). */
 export function hubTabs(host: PanelHost, o: HubOpen): TabItem[] {
   const sub = (s: string) => (): void => host.go({ kind: 'menu', tab: o.tab, sub: s });
   if (o.tab === 'journal') {
-    const comms = selectTransmissionLog(host.game.content, host.game.state).length + host.menu.messages().length;
+    const comms = selectTransmissionLog(host.game.content, host.game.state).length;
+    const messages = host.game.state.messageLog.length;
     return [
       { id: 'journal-tab-missions', icon: 'objective', label: 'Missions', selected: o.sub === 'missions', onClick: sub('missions') },
       { id: 'btn-lessons', icon: 'lesson', label: 'Lessons', selected: o.sub === 'lessons', onClick: sub('lessons') },
       { id: 'btn-messages', icon: 'comms', label: 'Comms', selected: o.sub === 'comms', onClick: sub('comms'), aria: comms > 0 ? `Comms (${comms})` : 'Comms' },
+      { id: 'journal-tab-messages', icon: 'journal', label: 'Messages', selected: o.sub === 'messages', onClick: sub('messages'), aria: messages > 0 ? `Messages (${messages})` : 'Messages' },
     ];
   }
   if (o.tab === 'map') {
@@ -68,7 +72,7 @@ export function hubTabs(host: PanelHost, o: HubOpen): TabItem[] {
 export function hubBody(host: PanelHost, o: HubOpen): { body: HTMLElement; chips?: HTMLElement[] } {
   switch (o.tab) {
     case 'journal':
-      return { body: o.sub === 'lessons' ? lessonsPage(host) : o.sub === 'comms' ? commsPage(host) : journalPage(host) };
+      return { body: o.sub === 'lessons' ? lessonsPage(host) : o.sub === 'comms' ? commsPage(host) : o.sub === 'messages' ? messagesPage(host) : journalPage(host) };
     case 'map':
       return { body: mapPage(host, o.sub as 'sector' | 'system' | 'reach') };
     case 'ship':
@@ -254,15 +258,10 @@ export function replayButton(host: PanelHost): HTMLElement {
 function commsPage(host: PanelHost): HTMLElement {
   const { game } = host;
   const heard = selectTransmissionLog(game.content, game.state);
-  const messages = host.menu.messages();
-  const keys = [...heard.map((t) => `t:${t.id}`), ...messages.map((_, i) => `msg:${i}`)];
-  const focus = host.pick(keys);
+  const focus = host.pick(heard.map((t) => `t:${t.id}`));
   const list: HTMLElement[] = [listHead('CALLS')];
   if (heard.length === 0) list.push(note('No calls yet.'));
   for (const t of heard) list.push(listRow({ key: `t:${t.id}`, icon: portraitSmall(host.portraits, t.speaker, null, ''), label: t.speaker, sub: t.firstLine, attrs: { 'data-transmission-log': t.id } }, focus === `t:${t.id}`, (k) => host.select(k)));
-  list.push(listHead('MESSAGES THIS SESSION'));
-  if (messages.length === 0) list.push(note('Nothing yet this session.'));
-  messages.forEach((m, i) => list.push(listRow({ key: `msg:${i}`, icon: 'comms', label: m.text, badge: new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }, focus === `msg:${i}`, (k) => host.select(k))));
   let detail: HTMLElement = note('Calls you have heard can be read again here; reading changes nothing.');
   if (focus?.startsWith('t:')) {
     const view = selectTransmissionReplay(game.content, game.state, focus.slice(2));
@@ -270,11 +269,40 @@ function commsPage(host: PanelHost): HTMLElement {
       const lines = view.lines.flatMap((line) => [h('div', { class: 'speaker replay-line' }, portraitSmall(host.portraits, line.speaker, line.expression, ''), h('p', { class: 'speech' }, h('span', { class: 'sub' }, `${line.speaker}: `), line.text)), line.reply === null ? null : h('p', { class: 'sub replay-reply' }, `You: ${line.reply}`)].filter((n): n is HTMLDivElement | HTMLParagraphElement => n !== null));
       detail = detailPane({ icon: 'talk', title: `Call: ${view.speaker}`, kind: 'Recorded. Reading it again changes nothing.', body: lines });
     }
-  } else if (focus?.startsWith('msg:')) {
-    const m = messages[Number(focus.slice(4))];
-    if (m) detail = detailPane({ icon: 'comms', title: 'Message', kind: new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), text: m.text });
   }
   return listDetail(list, detail, host.showDetail, () => host.toList());
+}
+
+/**
+ * The message history (M5-HUD-02; the owner: "an organized history", saved): every toast in full from the saved log,
+ * newest first, with the game time and the place; icon filters by category, each with its count. Reading it changes
+ * nothing; the filter is page memory only.
+ */
+function messagesPage(host: PanelHost): HTMLElement {
+  const { game } = host;
+  const saved = host.mem.get('messages.filter');
+  const filter: MessageFilter = isMessageFilter(saved) ? saved : 'all';
+  const view = selectMessageHistory(game.content, game.state, filter);
+  const focus = host.pick(view.rows.map((r) => r.key));
+  const setFilter = (f: MessageFilter) => (): void => {
+    host.mem.set('messages.filter', f);
+    host.setFocus(null);
+    host.rerender();
+  };
+  const filters = h(
+    'div',
+    { class: 'msg-filters', role: 'group', 'aria-label': 'Show messages' },
+    ...MESSAGE_FILTERS.map((f) => h('button', { type: 'button', class: 'msg-filter', 'data-filter': f, 'aria-pressed': String(f === filter), 'aria-label': `${CATEGORY_LABEL[f]} (${view.counts[f]})`, title: CATEGORY_LABEL[f], click: setFilter(f) }, ico(CATEGORY_ICON[f]), h('span', { class: 'lbl', 'aria-hidden': 'true' }, CATEGORY_SHORT[f]), h('span', { class: 'n', 'aria-hidden': 'true' }, fmt(view.counts[f])))),
+  );
+  const list: HTMLElement[] = [listHead(`${CATEGORY_LABEL[filter].toUpperCase()} · NEWEST FIRST`)];
+  if (view.rows.length === 0) list.push(note(view.counts.all === 0 ? 'Nothing yet. News is kept here, with your game.' : `Nothing under ${CATEGORY_LABEL[filter].toLowerCase()} yet.`));
+  for (const r of view.rows) list.push(listRow({ key: r.key, icon: r.icon, label: r.text, sub: `${r.time} · ${r.place}`, attrs: { 'data-message': r.category } }, focus === r.key, (k) => host.select(k)));
+  const row = view.rows.find((r) => r.key === focus);
+  const detail = row
+    ? detailPane({ icon: row.icon, title: row.categoryLabel, kind: `${row.time} game time · ${row.placeFull}`, text: row.text, id: 'message-detail' })
+    : note(`Every message the flight screen shows is kept here in full, newest first, saved with your game (the latest ${MESSAGE_LOG_SIZE}).`);
+  // The filters run across the whole page, one row, so the list keeps its height.
+  return h('div', { class: 'msg-page' }, filters, listDetail(list, detail, host.showDetail, () => host.toList(), 'messages'));
 }
 
 // ---------- Map (M4-21b route locks and src/ui/map-labels.ts kept) ----------

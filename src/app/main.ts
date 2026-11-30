@@ -3,16 +3,11 @@ import Phaser from 'phaser';
 import { Game } from '../application/game.ts';
 import { SaveService } from '../application/save-service.ts';
 import { courseWaypoint, selectSectorMap, type Course } from '../application/navigation.ts';
-import { factionName, objectiveChip, pickEntity, selectBossBar, selectHud, selectTarget, targetInfo, withControlSide } from '../application/selectors.ts';
-import { setPieceToast } from '../application/set-piece-toasts.ts';
-import { chapter6Toast, creatureEndToast } from '../application/chapter6-views.ts';
-import { translate } from '../domain/language.ts';
+import { objectiveChip, pickEntity, selectBossBar, selectHud, selectTarget, targetInfo } from '../application/selectors.ts';
+import { EventNews, newsDrafts } from '../application/event-news.ts';
+import type { MessageCategory } from '../domain/message-log.ts';
 import { drawSector } from '../ui/map-draw.ts';
 import { bundledContent } from '../content/bundled.ts';
-import { LINK_TICKS } from '../domain/boarding.ts';
-import { homeStation } from '../domain/combat.ts';
-import { hailOf, passing } from '../domain/patrols.ts';
-import { SIM_HZ } from '../domain/clock.ts';
 import { NO_INPUT } from '../domain/flight.ts';
 import { createNewGame } from '../domain/new-game.ts';
 import { sectorOfSite } from '../domain/world.ts';
@@ -242,11 +237,15 @@ async function boot(): Promise<void> {
       saveNote = okay ? `Saved at ${new Date().toLocaleTimeString()}.` : 'Could not save: storage is unavailable or full. Progress is kept while the game stays open.';
       if (okay) savedAtUtcMs = Date.now();
       document.body.dataset['saved'] = okay ? String(game.state.revision) : 'failed';
-      if (!okay) hud.showToast('Could not save');
+      if (!okay) tell('system', 'Could not save');
     });
   };
 
-  const stationName = (id: string): string => [...content.sectors.values()].flatMap((x) => x.stations).find((x) => x.id === id)?.name ?? 'the station';
+  /** A toast that is not an event's news (saving, arriving on a course, the greeting), kept in the message log too. */
+  const tell = (category: MessageCategory, text: string): void => {
+    hud.showToast(text);
+    game.logMessages(newsDrafts([{ text, category, toast: true }]));
+  };
   const input = new DomInput(el('surface'), el('btn-brake'), mirrored);
   const doAction = (which: 'main' | 'second' | 'third' = 'main'): void => {
     const target = selectTarget(content, game.state);
@@ -276,10 +275,6 @@ async function boot(): Promise<void> {
       return;
     }
     if (!result.ok) hud.showToast(result.detail);
-  };
-  const speakerOf = (dialogue: string): string => {
-    const d = content.dialogues.get(dialogue)!;
-    return d.nodes[d.start]!.speaker;
   };
   const hud = new Hud(
     {
@@ -398,7 +393,6 @@ async function boot(): Promise<void> {
           }
         : null,
       saveStatus: () => (reviewMode ? 'Art review mode: saving is off.' : saveNote),
-      messages: () => hud.messages(),
       onClose: () => {
         menuPaused = false;
       },
@@ -420,182 +414,25 @@ async function boot(): Promise<void> {
     panels.openMap('sector');
   });
 
-  const reasons: Record<string, string> = { 'cargo-full': 'Cargo full: sell at a station', 'out-of-range': 'Out of range — mining stopped', depleted: 'Rock mined out', 'no-tool': 'No mining tool fitted' };
-  const shortReasons: Record<string, string> = { 'cargo-full': 'Hold full', 'out-of-range': 'Out of range', depleted: 'Rock mined out', 'no-tool': 'No mining tool' };
   game.subscribe((events, state) => audio.onEvents(events, state));
   game.subscribe((events) => {
     coach.onEvents(events, performance.now());
-    for (const e of events) if (e.type === 'TutorialReplayed' && e.finished) hud.showToast('That is the basics again. Lessons in the journal have the rest.', 3500);
   });
   game.onRejected(() => audio.onRejected());
-  // Patrols that hailed and moved on, so their leaving is not called a pirate breaking off (presentation only).
-  const hailedPatrols = new Set<string>();
-  // Wing ships (escorts, set-piece raiders, interceptors): their own coming and going is told by the set piece's toasts.
-  const wingShips = new Set<string>();
-  // What each spawned enemy was, so a creature's or a construct's end is not told as a pirate's (presentation only).
-  const spawnedDefs = new Map<string, string>();
+  // What happens is told as news (src/application/event-news.ts): each item a toast (some a moment later, the sector
+  // name on arrival only in the log) and every item kept in the saved message log (M5-HUD-02).
+  const news = new EventNews(content);
   game.subscribe((events) => {
     // A panel opening or closing drops the touch in progress; a fleet trip only refreshes what the Hangar shows.
     const panelChange = panelEffect(events);
-    let mustSave = false;
-    for (const e of events) {
-      if (SAVE_ON.has(e.type)) mustSave = true;
-      if (e.type === 'MiningStopped' && reasons[e.reason]) hud.showToast(reasons[e.reason]!, 2200, shortReasons[e.reason], e.reason === 'cargo-full' ? 'cargo' : 'mine');
-      if (e.type === 'Sold') hud.showToast(`Sold ${e.units} for ${e.credits.toLocaleString('en-US')} Cr${e.fee > 0 ? ` (brokerage ${e.fee.toLocaleString('en-US')})` : ''}`, 2200, `Sold ${e.units}`, 'cargo');
-      if (e.type === 'ModuleInstalled') hud.showToast(`${content.modules.get(e.module)!.name} fitted`);
-      if (e.type === 'Claimed') hud.showToast(game.state.colonies.length > 1 ? `Claim registered: claim ${game.state.colonies.length} of ${game.state.claimSlots}. This rock is yours too.` : 'Claim registered. This rock is yours.');
-      if (e.type === 'LaneJumped') hud.showToast(`Lane transit to ${content.systems.get(e.system)!.name}… (${e.fuel} fuel cell burned)`, 2600, `Lane transit · ${e.fuel} fuel`, 'gate');
-      // Arriving, the sector's name shows and fades (M5-HUD-01); the message log keeps the line.
-      if (e.type === 'SectorChanged') hud.note(events.some((x) => x.type === 'LaneJumped') ? `Entered ${content.systems.get(content.sectors.get(e.to)!.system)!.name}: ${content.sectors.get(e.to)!.name}` : `Entered ${content.sectors.get(e.to)!.name}`);
-      if (e.type === 'HazardEntered') {
-        const hz = [...content.sectors.values()].flatMap((x) => x.hazards).find((x) => x.id === e.hazard);
-        hud.showToast(`${hz?.name ?? 'Heat vent'}: your shields are burning. Get clear.`, 3000);
-      }
-      if (e.type === 'Discovered') {
-        const l = content.sectors.get(game.state.sectorId)!.landmarks.find((x) => x.id === e.landmark);
-        if (l) hud.showToast(`Scanner: ${l.name} charted`);
-      }
-      if (e.type === 'Salvaged') hud.showToast(`Salvaged ${[e.credits > 0 ? `${e.credits} Cr` : '', ...Object.entries(e.cargo).map(([r, n]) => `${n} ${content.resources.get(r)!.name.toLowerCase()}`)].filter(Boolean).join(', ')}`);
-      if (e.type === 'TutorialAdvanced' && e.step === content.tutorialSteps.length - 1 && !game.state.tutorial.skipped && !events.some((x) => x.type === 'MissionCompleted')) hud.showToast(withControlSide(content.tutorialSteps[e.step]!.text, mirrored));
-      const piece = setPieceToast(content, game.state, e);
-      if (piece) hud.showToast(piece.text, piece.ms, piece.short);
-      const nacre = chapter6Toast(content, game.state, e);
-      if (nacre) hud.showToast(nacre.text, nacre.ms, nacre.short);
-      if (e.type === 'EnemySpawned') spawnedDefs.set(e.enemy, e.def);
-      const wild = e.type === 'EnemyDestroyed' || e.type === 'EnemyLeft' ? content.enemies.get(spawnedDefs.get(e.enemy) ?? '') : undefined;
-      if (e.type === 'EnemySpawned' && game.state.encounter.wing.some((w) => w.id === e.enemy)) wingShips.add(e.enemy);
-      if ((e.type === 'EnemySpawned' || e.type === 'EnemyDestroyed' || e.type === 'EnemyLeft') && wingShips.has(e.enemy)) {
-        if (e.type !== 'EnemySpawned') wingShips.delete(e.enemy);
-        if (e.type === 'EnemyDestroyed') hud.showToast(wild && (wild.creature || wild.construct) ? `${wild.name} down.` : 'Raider down.', 1600);
-        continue;
-      }
-      // A scripted creature's end (the Glassmother felled or calmed, the Comet Maw lured off) in its own words.
-      if ((e.type === 'EnemyDestroyed' || e.type === 'EnemyLeft') && wild?.creature) {
-        const how = events.find((x) => x.type === 'EncounterResolved');
-        const text = creatureEndToast(content, wild.id, how?.type === 'EncounterResolved' ? how.outcome : e.type === 'EnemyDestroyed' ? 'destroyed' : 'stood-down');
-        if (text) hud.showToast(text, 4000);
-        continue;
-      }
-      if (e.type === 'EnemySpawned') {
-        const def = content.enemies.get(e.def)!;
-        const refuge = homeStation(content, content.sectors.get(game.state.sectorId)!).station.name;
-        const enemy = game.state.encounter.enemy;
-        const checking = enemy !== null && enemy.id === e.enemy && passing(def, enemy, game.state);
-        hud.showToast(def.boss ? `${def.name}, ${def.boss.title}, comes about. Read its telegraphs; break off past its post to retreat.` : checking ? `${def.name} on scope: it is coming to check your transponder. Hold your fire.` : `${def.name} closing in! Tap ATTACK, or run for ${refuge}.`, def.boss ? 5000 : checking ? 3200 : 2200, def.boss ? `${def.name} comes about` : checking ? `${def.name} · hold fire` : `${def.name} closing in`, def.boss || !checking ? 'warn' : 'shield');
-      }
-      if (e.type === 'PatrolHailed') {
-        hailedPatrols.add(e.enemy);
-        const def = content.enemies.get(e.def)!;
-        hud.showToast(`${def.name}: “${hailOf(def, game.state)?.text ?? ''}”`, e.warning ? 6000 : 4500);
-      }
-      if (e.type === 'PatrolProvoked') hud.showToast(`You fired on ${factionName(content, e.faction)} security. They will remember this, and they are shooting back.`, 4500);
-      if (e.type === 'EnemyDestroyed') hud.showToast(e.bounty > 0 ? `Pirate destroyed. Bounty +${e.bounty.toLocaleString('en-US')} Cr` : 'Ship destroyed. Nobody pays a bounty on this one.', 2200, e.bounty > 0 ? 'Pirate destroyed' : 'Ship destroyed', 'attack');
-      if (e.type === 'EnemyLeft') hud.showToast(hailedPatrols.has(e.enemy) ? 'The patrol moved on.' : e.reason === 'fled' ? 'The pirate limped away.' : 'The pirate broke off.');
-      if (e.type === 'ShipDisabled') {
-        const lost = Object.entries(e.lost).map(([id, n]) => `${n} ${content.resources.get(id)!.name.toLowerCase()}`).join(', ');
-        hud.showToast(`${game.state.shipName} disabled and towed to ${stationName(e.station)}. Tow fee ${e.fee} Cr${lost ? `, lost ${lost}` : ''}. Repair in the Workshop.`, 6000);
-      }
-      if (e.type === 'EnemyDisabled') {
-        const t = selectTarget(content, game.state);
-        const kinds = [t?.secondary?.kind, t?.tertiary?.kind];
-        const board = kinds.includes('board');
-        const terms = kinds.includes('surrender');
-        hud.showToast(board && terms ? 'Engines and guns down! BOARD it, offer its crew TERMS, or finish it.' : board ? 'Engines and guns down! Close in and BOARD, or finish it.' : terms ? 'Engines and guns down! Offer its crew TERMS, or finish it.' : 'Engines and guns down! Fit a boarding pod to take ships like this.', 4000, board ? 'Disabled · BOARD it' : terms ? 'Disabled · offer TERMS' : 'Engines and guns down', 'disabled');
-      }
-      if (e.type === 'BoardingStarted') hud.showToast(`Pod attached. Hold position for ${LINK_TICKS / SIM_HZ} seconds.`);
-      if (e.type === 'BoardingBroken' && e.reason !== 'cancelled') hud.showToast({ range: 'Boarding link broken: you drifted out of range.', shields: 'Boarding link broken: its shields came back.', docked: 'Boarding team recalled.', gone: 'Boarding team recalled.' }[e.reason]);
-      if (e.type === 'BoardingRepelled') hud.showToast('Boarders repelled: its crew held the bridge.', 4000);
-      if (e.type === 'ShipCaptured') hud.showToast(`Captured a ${content.hulls.get(e.hull)!.name}! It is parked at ${stationName(e.station)}.${e.chargeUsed ? ' One boarding charge used.' : ''} Its owners will remember this.`, 6000);
-      if (e.type === 'ShipSold') hud.showToast(`Broker paid ${e.credits.toLocaleString('en-US')} Cr.${e.modulesReturned > 0 ? ` ${e.modulesReturned} module(s) moved to your locker.` : ''}`);
-      if (e.type === 'ContractCompleted') hud.showToast(`Contract complete: +${e.credits.toLocaleString('en-US')} Cr, +${e.reputation} ${factionName(content, e.faction)} standing.`, 4000, 'Contract complete', 'objective');
-      if (e.type === 'ContractAbandoned') hud.showToast(`Contract abandoned. ${factionName(content, e.faction)} standing ${e.reputation}.`);
-      if (e.type === 'ReputationBandChanged') {
-        const name = factionName(content, e.faction);
-        const worse = ['allied', 'trusted', 'neutral', 'restricted', 'hostile'].indexOf(e.to) > ['allied', 'trusted', 'neutral', 'restricted', 'hostile'].indexOf(e.from);
-        const owns = [...content.sectors.values()].some((s) => s.stations.some((st) => st.faction === e.faction));
-        const what = { hostile: owns ? 'prices +25% and no work at their stations' : 'their raiders will hunt you', restricted: owns ? 'prices +10% at their stations' : 'one step from open war', neutral: 'standard terms again', trusted: 'prices -5% and an extra job at their stations', allied: 'prices -10% and an extra job at their stations' }[e.to];
-        hud.showToast(`${worse ? 'Warning: ' : ''}${name} now ${e.to}: ${what}.`, 6000);
-      }
-      if (e.type === 'AmendsMade') hud.showToast(`Restitution paid: ${e.credits.toLocaleString('en-US')} Cr. ${factionName(content, e.faction)} will deal with you again.`);
-      if (e.type === 'ScanPulsed') hud.showToast(e.signals === 0 ? 'Pulse: nothing within 1,500.' : `Pulse: ${e.signals} signal${e.signals === 1 ? '' : 's'} within 1,500${e.newSignals.length > 0 ? ` · ${e.newSignals.length} new` : ''}.`, 2200, e.signals === 0 ? 'Nothing near' : `${e.signals} signal${e.signals === 1 ? '' : 's'}${e.newSignals.length > 0 ? ` · ${e.newSignals.length} new` : ''}`, 'scan');
-      if (e.type === 'DeepScanned') {
-        const view = selectTarget(content, game.state);
-        hud.showToast(view ? `Deep scan: ${view.name} · ${view.detail}` : 'Deep scan complete.', 4000);
-      }
-      if (e.type === 'DeepScanBroken' && e.reason === 'range') hud.showToast('Deep scan lost: out of range.');
-      if (e.type === 'FleetSold') {
-        const ship = game.state.hangar.find((x) => x.id === e.ship);
-        hud.showToast(`${ship?.name ?? 'Your ship'} sold ${e.units} ${content.resources.get(e.resource)!.name.toLowerCase()} for ${e.credits.toLocaleString('en-US')} Cr`);
-      }
-      if (e.type === 'FleetJobEnded') {
-        const ship = game.state.hangar.find((x) => x.id === e.ship);
-        hud.showToast(e.reason === 'damaged' ? `${ship?.name ?? 'Your ship'} came home damaged: fly it and repair it before its next job.` : `${ship?.name ?? 'Your ship'} is back and standing by.`, 4000);
-      }
-      if (e.type === 'PhraseLearned') {
-        const lang = content.languages.get(e.language)!;
-        const p = lang.phrases.find((x) => x.id === e.phrase)!;
-        hud.showToast(`${lang.name} phrase learned: [${p.glyphs}] “${p.meaning}” (${e.known}/${lang.phrases.length})`, 4500, `Phrase learned · ${e.known}/${lang.phrases.length}`, 'talk');
-      }
-      if (e.type === 'FluencyReached') {
-        const lang = content.languages.get(e.language)!;
-        window.setTimeout(() => hud.showToast(`${lang.name}: you are now ${content.fluency.find((r) => r.id === e.rank)!.name}. Klykk favour clauses pay more; translations say more.`, 5000), 4600);
-      }
-      if (e.type === 'ChatterHeard') {
-        const t = translate(content, game.state, e.utterance);
-        window.setTimeout(() => hud.showToast(`Radio (${t.language.name}): ${t.tokens.map((x) => `[${x.glyphs}]`).join(' ')} “${t.text}”`, 5000), 2300);
-      }
-      if (e.type === 'HullBought') hud.showToast(`${content.hulls.get(e.hull)!.name} bought. It waits in the Hangar.`);
-      if (e.type === 'ShipSwitched') hud.showToast(`Now flying your ${game.state.shipName}.`);
-      if (e.type === 'Repaired') hud.showToast(`Repaired ${e.hull} hull for ${e.credits} Cr`);
-      if (e.type === 'DroneSold') hud.showToast(`Cargo drone sold ${e.units} ${content.resources.get(e.resource)!.name.toLowerCase()} for ${e.credits} Cr`);
-      if (e.type === 'DockTraded') {
-        const name = content.resources.get(e.resource)!.name.toLowerCase();
-        hud.showToast(e.kind === 'sell' ? `Trade dock sold ${e.units} ${name} for ${e.credits.toLocaleString('en-US')} Cr` : `Trade dock bought ${e.units} ${name} for ${e.credits.toLocaleString('en-US')} Cr`);
-      }
-      if (e.type === 'FuelRanOut') {
-        const rock = content.sectors.get(sectorOfSite(content, e.site))!.claimSites.find((s) => s.id === e.site)!.claimedName;
-        const def = game.state.colonies.find((c) => c.site === e.site)?.buildings.find((b) => b.id === e.building)?.def;
-        const building = def === undefined ? undefined : content.buildings.get(def);
-        const fuel = building?.fuel ? content.resources.get(building.fuel.resource)!.name.toLowerCase() : 'fuel';
-        hud.showToast(`${rock}: the ${building?.name.toLowerCase() ?? 'reactor'} is out of ${fuel}s and has gone dark.`, 4500);
-      }
-      if (e.type === 'ClaimSlotsRaised') hud.showToast(`Claim licence widened: you may hold ${e.slots} claims.`, 4500);
-      if (e.type === 'SupplyUsed') hud.showToast(`${content.supplies.get(e.supply)!.name} used: +${e.hull} hull`);
-      if (e.type === 'ModuleGiven') hud.showToast(`${content.modules.get(e.module)!.name} added to your spare modules: fit it at a workshop.`, 4000);
-      if (e.type === 'BuildingGranted') hud.showToast(`Parts for a ${content.buildings.get(e.building)!.name.toLowerCase()} are waiting at your rock: the next one you build is free.`, 4000);
-      if (e.type === 'DroneGiven') {
-        const name = content.drones.get(e.def)!.name;
-        hud.showToast(e.drone !== null ? `${name} delivered to your drone bay: give it a job (MANAGE at your rock).` : `Every cradle is full, so the ${name.toLowerCase()} came as ${e.credits} Cr instead.`, 4000);
-      }
-      if (e.type === 'HullGranted') hud.showToast(e.ship !== null ? `${content.hulls.get(e.hull)!.name} parked at ${stationName(e.station)}: it is yours.` : `You already fly a ${content.hulls.get(e.hull)!.name} (or have no free berth), so it came as ${e.credits.toLocaleString('en-US')} Cr instead.`, 4500);
-      if (e.type === 'CreditsPaid') hud.showToast(`Paid ${e.credits.toLocaleString('en-US')} Cr`);
-      if (e.type === 'EnemySurrendered') hud.showToast(`Terms accepted: the crew took ${e.credits.toLocaleString('en-US')} Cr and abandoned ship. Your ${content.hulls.get(e.hull)!.name} is parked at ${stationName(e.station)}.`, 6000);
-      if (e.type === 'WreckRecovered') hud.showToast(`Tow attached. The ${content.hulls.get(e.hull)!.name} will wait in the hangar at ${stationName(e.station)}${e.credits > 0 ? ` (tow ${e.credits.toLocaleString('en-US')} Cr)` : ''}.`, 5000);
-      if (e.type === 'BossPhaseChanged') {
-        const phase = content.enemies.get(e.def)!.boss!.phases[e.phase]!;
-        hud.showToast(`${content.enemies.get(e.def)!.name} regroups: ${phase.name}. Watch for the telegraph.`, 4000);
-      }
-      if (e.type === 'EncounterWithdrew') hud.showToast('It pulls back to its post. Repair and come back when you are ready: it will be waiting.', 4500);
-      if (e.type === 'HullGiven') hud.showToast(`${content.hulls.get(e.hull)!.name} parked in your hangar${e.credits > 0 ? ` for ${e.credits.toLocaleString('en-US')} Cr` : ''}.`, 4000);
-      if (e.type === 'GoodsGiven' && e.toStorage === 0 && e.toHold > 0) hud.showToast(`+${e.toHold} ${content.resources.get(e.resource)!.name.toLowerCase()} in the hold`);
+    const mustSave = events.some((e) => SAVE_ON.has(e.type));
+    const told = news.read(game.state, events, mirrored);
+    for (const n of told) {
+      if (!n.toast) continue;
+      if (n.delayMs === undefined) hud.showToast(n.text, n.ms, n.short, n.icon);
+      else window.setTimeout(() => hud.showToast(n.text, n.ms, n.short, n.icon), n.delayMs);
     }
-    // Mission news last, one message per batch, most important first: a completion, then a call, then an objective.
-    const missionDone = events.find((e) => e.type === 'MissionCompleted');
-    const call = events.find((e) => e.type === 'TransmissionQueued');
-    // A required objective is the news when one finishes with an optional one (the vault opening, not its sentries).
-    const objectiveDef = (e: GameEvent) => (e.type === 'ObjectiveCompleted' ? content.missions.get(e.mission)?.stages.flatMap((x) => x.objectives).find((x) => x.id === e.objective) : undefined);
-    const finished = [...events].reverse().filter((e) => e.type === 'ObjectiveCompleted');
-    const objective = finished.find((e) => objectiveDef(e)?.optional === false) ?? finished[0];
-    if (missionDone && missionDone.type === 'MissionCompleted') {
-      const def = content.missions.get(missionDone.mission)!;
-      hud.showToast(`Mission complete: ${def.title}. ${def.rewardText}.`, 4500, 'Mission complete', 'objective');
-      if (call && call.type === 'TransmissionQueued') window.setTimeout(() => hud.showToast(`Incoming transmission: ${speakerOf(call.dialogue)}. Tap COMMS.`, 3500, `Call from ${speakerOf(call.dialogue)}`, 'talk'), 4600);
-    } else if (call && call.type === 'TransmissionQueued') {
-      hud.showToast(`Incoming transmission: ${speakerOf(call.dialogue)}. Tap COMMS.`, 3500, `Call from ${speakerOf(call.dialogue)}`, 'talk');
-    } else if (objective && objective.type === 'ObjectiveCompleted') {
-      const o = content.missions.get(objective.mission)!.stages.flatMap((x) => x.objectives).find((x) => x.id === objective.objective);
-      if (o) hud.showToast(`Done: ${o.text}`, 2200, `Done · ${o.short ?? 'objective'}`, 'objective');
-    }
+    game.logMessages(newsDrafts(told));
     if (panelChange === 'reopen') input.cancelAll();
     if (panelChange !== 'none') panels.sync();
     if (mustSave) save();
@@ -681,7 +518,7 @@ async function boot(): Promise<void> {
       // Course: arrive, or show where to go next.
       const wp = waypoint();
       if (course && wp && !wp.viaGate && wp.distance < 90) {
-        hud.showToast(`Arrived: ${course.label}`);
+        tell('system', `Arrived: ${course.label}`);
         course = null;
       }
       const courseText = course && wp ? `${wp.label} · ${wp.distance.toLocaleString('en-US')}` : course ? `${course.label} · no route` : '';
@@ -716,8 +553,8 @@ async function boot(): Promise<void> {
     onReady: () => {
       panels.sync();
       greeting = () => {
-        if (loadProblems.length > 0) hud.showToast(loaded ? 'A damaged save was skipped; older save loaded' : 'Saved game could not be read; starting fresh');
-        else if (offlineNote) hud.showToast(offlineNote);
+        if (loadProblems.length > 0) tell('system', loaded ? 'A damaged save was skipped; older save loaded' : 'Saved game could not be read; starting fresh');
+        else if (offlineNote) tell('system', offlineNote);
       };
       // Under the title the world sleeps: no simulation, no frames, until the player continues or starts.
       if (front?.blocking) phaser.loop.sleep();
@@ -806,7 +643,7 @@ async function boot(): Promise<void> {
       if (hiddenAt > 0 && Date.now() - hiddenAt > 2000 && !reviewMode) {
         offlineNote = null;
         creditAway();
-        if (offlineNote) hud.showToast(offlineNote);
+        if (offlineNote) tell('system', offlineNote);
         save();
       }
       hiddenAt = 0;

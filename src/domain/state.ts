@@ -1,6 +1,7 @@
 import type { ShipState } from './flight.ts';
 import type { RandomState } from './random.ts';
 import type { DamageType, SubsystemId } from './content-types.ts';
+import type { MessageEntry } from './message-log.ts';
 
 export type Result<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly code: string; readonly detail: string };
 export const ok = <T>(value: T): Result<T> => ({ ok: true, value });
@@ -525,7 +526,7 @@ export interface TutorialState {
 }
 
 export interface GameState {
-  readonly schemaVersion: 19;
+  readonly schemaVersion: 20;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -598,6 +599,8 @@ export interface GameState {
   readonly fauna: FaunaState;
   /** Vaults armed or opened, in the order armed (schema 19). */
   readonly vaults: readonly VaultState[];
+  /** The saved message log, oldest first, the newest MESSAGE_LOG_SIZE kept (src/domain/message-log.ts, schema 20). */
+  readonly messageLog: readonly MessageEntry[];
 
   /** Recently applied command ids, for idempotent replays. */
   readonly processedCommands: readonly string[];

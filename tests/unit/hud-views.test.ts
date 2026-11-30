@@ -87,6 +87,22 @@ describe('the target chip and the info panel (M5-HUD-01)', () => {
     expect(creature.kindLabel).toBe('Shardling · creature, not a person');
     expect(creature.lines.at(-1)).toEqual({ icon: 'scan', text: 'Creature: a shardling. An animal, not a person.' });
   });
+
+  it('the chip\'s hint line is in the info panel, near the top with the main action\'s icon, and said once (M5-HUD-02)', () => {
+    const far = targetInfo(target({ distance: 340, action: act('mine', 'MINE', false, 'Fly closer') }));
+    expect(far.hint).toEqual({ icon: 'mine', text: 'Fly closer · 340' });
+    expect(far.lines.map((l) => l.text)).toEqual(['Ferrite · 40 left']);
+    const firing = targetInfo(target({ kind: 'ship', hostile: true, detail: 'Raider · Hull 40/90', action: act('cease', 'CEASE FIRE', true, 'All 3 guns firing'), secondary: act('board', 'BOARD', false, 'Shields still up') }));
+    expect(firing.hint).toEqual({ icon: 'attack', text: 'All 3 guns firing' });
+    expect(firing.lines.map((l) => l.text)).toEqual(['Raider · Hull 40/90', 'BOARD: Shields still up']);
+    // A calm creature offering SCAN first: the hint is the scan's, with its icon.
+    const scanning = targetInfo(target({ kind: 'creature', hostile: false, action: act('attack', 'ATTACK', true, 'Auto-fires once in range'), secondary: act('deep-scan', 'SCANNING 40% · NEW', false, 'Hold steady', 0.4) }));
+    expect(scanning.hint).toEqual({ icon: 'scan', text: 'Hold steady' });
+    // Nothing waiting: no hint, and every action keeps its line.
+    const ready = targetInfo(target({}));
+    expect(ready.hint).toBeNull();
+    expect(ready.lines.map((l) => l.text)).toEqual(['Ferrite · 40 left', 'MINE: In range']);
+  });
 });
 
 describe('vitals, ways and toasts (M5-HUD-01)', () => {
