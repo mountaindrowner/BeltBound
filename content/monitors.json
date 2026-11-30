@@ -1,0 +1,79 @@
+{
+  "note": "M6-UI-CRT-01: the menu is the ship's own monitor (owner, 2026-11-30: 'at least for the 1st ship, it's like an old CRT … based on whatever ship you have, it changes … low quality cheap, stitched together by hand, to … professional, expensive stuff'). Themes run from rank 1 (oldest, cheapest) to rank 5 (newest, most expensive). Hull rules and station rules are read top to bottom; the first that matches gives the screen. Docked, the sheet is the station's terminal; everywhere else (flight, comms, a claim) it is the ship's own monitor. Colours come from art/style/palette.json. Candidate until the owner reviews it.",
+  "themes": [
+    {
+      "id": "monitor.patched-crt",
+      "name": "Patched-up CRT",
+      "rank": 1,
+      "description": "A salvaged tube screen held in with tape and rivets. Amber phosphor, a bulging face and a hum you stop hearing after a week.",
+      "bezel": { "style": "patched", "width": 14, "colour": "#47596B", "light": "#70889A", "shade": "#26313E", "trim": "#BFA583" },
+      "screen": { "curve": 22, "vignette": 0.55, "scanlines": { "pitch": 3, "strength": 0.2 }, "flicker": 0.05, "glow": 0.7 },
+      "palette": { "screen": "#14171F", "panel": "#3A2A1C", "line": "#6B4A22", "faint": "#81502E", "dim": "#E2AD58", "text": "#FFD27A", "accent": "#BA7B38", "bright": "#FFE1A0", "gold": "#FFF6D8", "warn": "#EF8269" },
+      "boot": { "style": "power-line", "ms": 320, "line": "SURVEY-OS 2.1 · TUBE WARM · MEM OK", "cue": "ui.boot-crt" },
+      "close": { "style": "power-off", "ms": 160 }
+    },
+    {
+      "id": "monitor.surplus-crt",
+      "name": "Surplus green-screen",
+      "rank": 2,
+      "description": "A mass-built tube terminal in a moulded case, bought by the crate. Green phosphor, fewer rattles, the same old keyboard.",
+      "bezel": { "style": "moulded", "width": 12, "colour": "#927862", "light": "#BFA583", "shade": "#6A5650", "trim": "#463B44" },
+      "screen": { "curve": 16, "vignette": 0.42, "scanlines": { "pitch": 3, "strength": 0.14 }, "flicker": 0.02, "glow": 0.5 },
+      "palette": { "screen": "#14171F", "panel": "#253C35", "line": "#41634A", "faint": "#6D9257", "dim": "#A8C56A", "text": "#96E6A8", "accent": "#3DB89B", "bright": "#EEFFC8", "gold": "#E2E7A0", "warn": "#EF8269" },
+      "boot": { "style": "typing", "ms": 300, "line": "BELT TERMINAL 4 · READY", "cue": "ui.boot-terminal" },
+      "close": { "style": "power-off", "ms": 140 }
+    },
+    {
+      "id": "monitor.workhorse",
+      "name": "Workhorse terminal",
+      "rank": 3,
+      "description": "A flat industrial panel in a steel frame with bolts you can turn by hand. Built to be hosed down, not admired.",
+      "bezel": { "style": "industrial", "width": 12, "colour": "#3C4354", "light": "#5B6478", "shade": "#262B38", "trim": "#E2AD58" },
+      "screen": { "curve": 6, "vignette": 0.22, "scanlines": { "pitch": 2, "strength": 0.06 }, "flicker": 0, "glow": 0.15 },
+      "palette": { "screen": "#080D19", "panel": "#152137", "line": "#253651", "faint": "#435A73", "dim": "#A7BBC4", "text": "#D7E0DE", "accent": "#74C5B3", "bright": "#C2F1DA", "gold": "#FFE1A0", "warn": "#EF8269" },
+      "boot": { "style": "typing", "ms": 260, "line": "OPS CONSOLE · LINK OK", "cue": "ui.boot-terminal" },
+      "close": { "style": "fade", "ms": 120 }
+    },
+    {
+      "id": "monitor.corporate",
+      "name": "Corporate console",
+      "rank": 4,
+      "description": "A slim glossy console with a status light and a warranty sticker. Crisp, cool and quietly expensive.",
+      "bezel": { "style": "corporate", "width": 10, "colour": "#2E333C", "light": "#737C89", "shade": "#14171F", "trim": "#3FA3C9" },
+      "screen": { "curve": 4, "vignette": 0.12, "scanlines": null, "flicker": 0, "glow": 0.2 },
+      "palette": { "screen": "#0E0F1C", "panel": "#1B1D33", "line": "#2C2F50", "faint": "#454A75", "dim": "#AEB6C0", "text": "#F2FFFF", "accent": "#3FA3C9", "bright": "#9EE6F5", "gold": "#FFE1A0", "warn": "#EF8269" },
+      "boot": { "style": "glow-in", "ms": 240, "line": null, "cue": "ui.boot-console" },
+      "close": { "style": "fade", "ms": 120 }
+    },
+    {
+      "id": "monitor.holo-glass",
+      "name": "Premium holo-glass",
+      "rank": 5,
+      "description": "A sheet of projected violet glass with a hairline edge that glows. No hum, no keys, nothing to fix.",
+      "bezel": { "style": "holo", "width": 4, "colour": "#2C2F50", "light": "#9EE6F5", "shade": "#0E0F1C", "trim": "#D6ECFF" },
+      "screen": { "curve": 10, "vignette": 0.1, "scanlines": null, "flicker": 0, "glow": 0.35 },
+      "palette": { "screen": "#1B1D33", "panel": "#2C2F50", "line": "#454A75", "faint": "#6C73A6", "dim": "#BBA5E5", "text": "#E6F8FA", "accent": "#7FB4FF", "bright": "#D6ECFF", "gold": "#F1D9FF", "warn": "#EF8269" },
+      "boot": { "style": "scan", "ms": 260, "line": null, "cue": "ui.boot-holo" },
+      "close": { "style": "fade", "ms": 120 }
+    }
+  ],
+  "hulls": [
+    { "note": "The inherited Kestrel: its tube screen has been patched by three owners.", "theme": "monitor.patched-crt", "hulls": ["hull.union.kestrel"] },
+    { "note": "Ragline builds from other people's ships: whatever screen came with the parts.", "theme": "monitor.patched-crt", "manufacturers": ["ragline"], "maxPrice": 29999 },
+    { "note": "A Ragline monster hunter still gets a working terminal, bolted in.", "theme": "monitor.workhorse", "manufacturers": ["ragline"] },
+    { "note": "The Meridian builders and the Pelagi tide-works: glass grown, or older than the Reach.", "theme": "monitor.holo-glass", "manufacturers": ["meridian-legacy", "pelagi-tide-works"] },
+    { "note": "Union Works never fits glass it cannot fix with a spanner: its big hulls stop at the console.", "theme": "monitor.corporate", "manufacturers": ["union-works"], "minPrice": 40000 },
+    { "note": "A capital ship's bridge is holo-glass, whatever it cost.", "theme": "monitor.holo-glass", "classes": ["C"] },
+    { "note": "Price tier 1: under 10,000 credits, a surplus tube terminal.", "theme": "monitor.surplus-crt", "maxPrice": 9999 },
+    { "note": "Price tier 2: under 40,000 credits, a workhorse terminal.", "theme": "monitor.workhorse", "maxPrice": 39999 },
+    { "note": "Price tier 3: under 100,000 credits, a corporate console.", "theme": "monitor.corporate", "maxPrice": 99999 },
+    { "note": "Price tier 4 and anything added later: premium holo-glass.", "theme": "monitor.holo-glass" }
+  ],
+  "stations": [
+    { "note": "Freeport runs on whatever the scrappers bolted in.", "theme": "monitor.patched-crt", "factions": ["faction.freeport-compact"] },
+    { "note": "The Helix Gate shows visitors its best glass.", "theme": "monitor.holo-glass", "stations": ["station.kepler.helix-gate"] },
+    { "note": "Helix customs and the Farwatch lab: consoles bought on contract.", "theme": "monitor.corporate", "factions": ["faction.helix-consortium", "faction.farwatch"] },
+    { "note": "The Choir of Routes keeps its archives in light.", "theme": "monitor.holo-glass", "factions": ["faction.choir-of-routes"] },
+    { "note": "Union docks, the Klykk exchange and anything added later: a workhorse terminal.", "theme": "monitor.workhorse" }
+  ]
+}

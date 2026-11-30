@@ -488,8 +488,17 @@ class Player {
   }
 
   async shot(name: string): Promise<void> {
+    await monitorSettled(this.page);
     await this.page.screenshot({ path: join(OUT, name) });
   }
+}
+
+/**
+ * M6-UI-CRT-01: a monitor's opening or closing (at most 400 ms; body[data-monitor-fx] while it plays) finishes before
+ * a picture. The sheet under it takes taps from its first frame, so nothing else waits for it.
+ */
+async function monitorSettled(page: Page): Promise<void> {
+  await page.waitForFunction(() => document.body.dataset['monitorFx'] === undefined, undefined, { timeout: 2000 }).catch(() => undefined);
 }
 
 async function open(context: BrowserContext, query: string): Promise<{ page: Page; player: Player; errors: string[] }> {
@@ -953,7 +962,10 @@ async function answerComms(page: Page, choices: readonly string[], shot?: string
   await page.locator('#btn-comms').tap();
   for (const [i, choice] of choices.entries()) {
     await page.waitForSelector(`button[data-choice="${choice}"]`);
-    if (i === 0 && shot) await page.screenshot({ path: join(OUT, shot) });
+    if (i === 0 && shot) {
+      await monitorSettled(page);
+      await page.screenshot({ path: join(OUT, shot) });
+    }
     await page.locator(`button[data-choice="${choice}"]`).tap();
   }
   await page.waitForSelector('#panel', { state: 'hidden' });
@@ -3159,6 +3171,7 @@ try {
     check((music ?? '').startsWith('sample:music.anchor-of-home:'), `the Anchor's recorded theme should be playing after the first touch (got ${music})`);
     await hubPage(page, '#btn-settings');
     await page.waitForSelector('#vol-music');
+    await monitorSettled(page);
     await page.screenshot({ path: join(OUT, '50-sound-settings.png') });
     await page.locator('#btn-mute').tap();
     const stored = await page.evaluate(() => localStorage.getItem('beltborn.settings.sound'));

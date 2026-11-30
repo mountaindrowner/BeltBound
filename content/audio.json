@@ -232,6 +232,52 @@
       }
     },
     {
+      "id": "ui.boot-crt",
+      "group": "effects",
+      "ui": true,
+      "gain": 0.34,
+      "layers": [
+        { "kind": "noise", "color": "brown", "attack": 0.002, "hold": 0.015, "release": 0.09, "gain": 0.9, "filter": { "type": "lowpass", "from": 420, "to": 120, "q": 0.8 } },
+        { "kind": "clicks", "count": 5, "interval": 0.058, "freq": 1500, "start": 0.02, "gain": 0.95 },
+        { "kind": "clicks", "count": 4, "interval": 0.071, "freq": 2400, "start": 0.047, "gain": 0.8 },
+        { "kind": "clicks", "count": 2, "interval": 0.11, "freq": 1100, "start": 0.09, "gain": 0.9 },
+        { "kind": "tone", "wave": "sine", "from": 7600, "to": 7400, "attack": 0.03, "hold": 0.18, "release": 0.1, "gain": 0.06 }
+      ]
+    },
+    {
+      "id": "ui.boot-terminal",
+      "group": "effects",
+      "ui": true,
+      "gain": 0.22,
+      "layers": [
+        { "kind": "clicks", "count": 6, "interval": 0.042, "freq": 2800, "gain": 0.75 },
+        { "kind": "clicks", "count": 3, "interval": 0.067, "freq": 2000, "start": 0.021, "gain": 0.7 },
+        { "kind": "tone", "wave": "square", "from": 1050, "to": 1050, "start": 0.27, "attack": 0.002, "hold": 0.035, "release": 0.05, "gain": 0.35, "filter": { "type": "lowpass", "from": 2600, "to": 2600, "q": 0.7 } }
+      ]
+    },
+    {
+      "id": "ui.boot-console",
+      "group": "effects",
+      "ui": true,
+      "gain": 0.2,
+      "layers": [
+        { "kind": "clicks", "count": 3, "interval": 0.05, "freq": 4200, "gain": 0.35 },
+        { "kind": "tone", "wave": "triangle", "from": 1320, "to": 1320, "start": 0.1, "attack": 0.004, "hold": 0.04, "release": 0.18, "gain": 0.5 },
+        { "kind": "tone", "wave": "triangle", "from": 1760, "to": 1760, "start": 0.16, "attack": 0.004, "hold": 0.04, "release": 0.18, "gain": 0.45 }
+      ]
+    },
+    {
+      "id": "ui.boot-holo",
+      "group": "effects",
+      "ui": true,
+      "gain": 0.2,
+      "layers": [
+        { "kind": "tone", "wave": "sine", "from": 520, "to": 2100, "attack": 0.02, "hold": 0.08, "release": 0.16, "gain": 0.5 },
+        { "kind": "tone", "wave": "sine", "from": 3150, "to": 3150, "start": 0.12, "attack": 0.003, "hold": 0.03, "release": 0.2, "gain": 0.25 },
+        { "kind": "clicks", "count": 2, "interval": 0.045, "freq": 5200, "start": 0.05, "gain": 0.25 }
+      ]
+    },
+    {
       "id": "ship.dock",
       "group": "effects",
       "gain": 0.6,

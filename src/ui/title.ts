@@ -20,6 +20,8 @@ export interface TitleSettings {
   readonly toggleReducedMotion: () => void;
   readonly isMirrored: () => boolean;
   readonly toggleMirror: () => void;
+  readonly screenEffects: () => boolean;
+  readonly toggleScreenEffects: () => void;
 }
 
 export interface TitleActions {
