@@ -8,7 +8,9 @@ User-facing changes by version. Development milestones use `0.x.y`; `1.0.0` is r
 - **One action button** with an icon and a word (MINE, DOCK, TALK, SCAN, FIRING…), with brake and second actions as small icon buttons.
 - **Targets** get a small label beside them; its **info button** pauses the game and shows everything about the target, with a large picture.
 - **Boss fights**: a boss bar with phase diamonds and one short warning ("LUNGE · GET OFF ITS LINE") instead of a paragraph.
-- One message at a time; every message in full under **Messages** in the pause menu. The sector name shows when you arrive.
+- One message at a time; every message is kept in an organized **message history** (Journal → Messages, saved with the game, filtered by missions, trade, combat, discovery, comms and system, with time and place). The sector name shows when you arrive.
+- The small action buttons are icons only; a target's "fly closer" style hint is in its info panel.
+- Saves move to schema 20 (the message history); older saves migrate.
 - PIP's lesson cards are smaller and never catch taps meant for the world.
 - The course planner never routes through a locked gate and says which lock is in the way; sector map labels no longer overlap.
 - **Every menu on the same design:** the pause button opens the **ship menu** (it pauses): Journal, Map, Ship, a new **Cargo** page, Fleet, Claims, Codex and Settings, on an icon rail. Stations get a bottom bar: Market (your hold and their goods side by side, one quote, one action), Workshop (tap a socket, then a module, see the difference, fit or undo), Hangar, Jobs, Expedition, People. Colonies get Overview (the bottleneck and its fix), Build, Drones, Yard and Storage. Dialogue has Translate and History as icons; a target's info panel links to its Codex entry. About 90 new pixel icons, including one for every good.

@@ -129,3 +129,4 @@ node_modules/                     [G,L]
 - `docs/testing/evidence/{m5-hud-01,m4-21}/` [R]
 - `src/application/menu-views.ts` [T] menu views (cargo, codex, ship, fleet, claims); `src/ui/{sheet,hub,station,colony-sheet,settings}.ts`, `src/ui/menus.css` [T] the menu system (M5-UI-02); `src/ui/panels.ts` is now the router
 - `tests/integration/menu-views.test.ts` [T]; `docs/testing/evidence/m5-ui-02/` [R]
+- `src/domain/message-log.ts` [T] the saved message history (pure, bounded); `src/application/{event-news,message-views}.ts` [T] message wording and categories, history views; `tests/integration/message-log.test.ts`; fixture `save-v19-*` [T]; `docs/testing/evidence/m5-hud-02/` [R]
