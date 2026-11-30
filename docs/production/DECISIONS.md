@@ -486,3 +486,15 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Target details | Not a hold-to-open sheet (too much on the left): an **info button** on the target chip opens a full info panel (large picture, what it is, what it is doing, defences, what a scan gives) and **pauses the game** while open; close or tap outside resumes | — |
 | Menu system | Owner: apply the HUD redesign to the whole menu system so every menu, option and inventory connects. Plan in `docs/design/menu-system.md` (flight is home; two levels at most; one sheet frame; a pausing ship menu hub; station and colony on a bottom nav; one detail layout per kind of thing; a reserved place for crew) | owner review of the sketch |
 | Routing (M4-21b) | `gateRoute` with the player's flags never uses a shut gate; fewest jumps, then least lane fuel, then gate id (no longer list order); without flags it plans over the whole chart (shuttles and fleets stay within a system). Some flagless routes changed by the tie-break (Cinder–Pale now via Kepler) | — |
+
+## 2026-11-30 — owner answers on the HUD and menus; translator voices start
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Menu extras | Remote fleet job orders, remote colony orders, talking while docked, Protect/Jettison and per-line Translate: **saved for later** (not vital now) | later |
+| Secondary buttons | **Icon only** (no small word under the icon) | — |
+| Boss bar placement | Kept (bar and banner move to the bottom edge when the boss is high); the owner will try it | owner play |
+| Message history | Keep an **organized history** of messages, saved (not session-only) | — |
+| Target chip hint line | Moves to the **info panel** only | — |
+| Chapter 7 | Waits | owner |
+| Translator voices | Owner: start now, chapter 1 first, and show it. Voiced translator lines with digital warble, introduced in play as a balky translator the player has to bang into working, so the odd synthetic voice is part of the joke. Network for Hugging Face (Kokoro) was declined; the route is an offline engine from the standard package sources (eSpeak NG, GPL tool used at authoring time only; clips are tracked assets with provenance; nothing GPL ships) | owner listening |
