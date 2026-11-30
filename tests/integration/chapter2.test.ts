@@ -282,7 +282,7 @@ function toDory(): GameState {
   s = buy(s, FUEL, 2);
   s = must(content, s, { type: 'Undock' });
   s = jump(s, 'gate.dock-nine.shale');
-  s = travel(s, [[-1800, -1300], [1000, -1450], [2450, 350]]);
+  s = travel(s, [[-3600, -2600], [2000, -2900], [4900, 700]]);
   s = jump(s, 'gate.shale.cinder-lane');
   expect(s.sectorId).toBe(foundry.id);
   expect(visibleContacts(foundry, s).map((c) => c.id)).toEqual([tikk.id]);
@@ -298,8 +298,8 @@ function toDory(): GameState {
   expect(s.flags['ember.distress']).toBe(true);
   s = jump(s, 'gate.foundry.ember');
   expect(visibleContacts(ember, s).map((c) => c.id)).toEqual([dory.id]);
-  expect(missionMarkers(content, s)).toEqual([{ x: -1050, y: -720, label: 'Find the stranded miner by the west vent in the Ember Ring', kind: 'waypoint' }]);
-  s = travel(s, [[-1700, -150], [dory.x - 40, dory.y + 40]], 15);
+  expect(missionMarkers(content, s)).toEqual([{ x: -2100, y: -1440, label: 'Find the stranded miner by the west vent in the Ember Ring', kind: 'waypoint' }]);
+  s = travel(s, [[-3400, -300], [dory.x - 40, dory.y + 40]], 15);
   s = must(content, s, { type: 'Talk', contact: dory.id });
   expect(s.dialogue).toEqual({ id: 'dialogue.dory.stranded', node: 'plea' });
   return s;
@@ -325,11 +325,13 @@ function copperRun(state: GameState): GameState {
 /** Salvage the hauler's beacon and chart both vent rims (each one inside a burning vent), in and out. */
 function reconRun(state: GameState): GameState {
   let s = state;
-  s = travel(s, [[-300, 150], [1350, 50], [hauler.x, hauler.y]], 40);
+  s = travel(s, [[-600, 300], [2700, 100], [hauler.x, hauler.y]], 40);
   s = must(content, s, { type: 'Salvage', landmark: hauler.id });
   const rims: [number, number, string, readonly (readonly [number, number])[]][] = [
-    [650, -870, 'hazard.ember.vent-2', [[900, -150], [650, -650]]],
-    [1800, 610, 'hazard.ember.vent-4', [[650, -600], [1300, 150], [1800, 330]]],
+    // Since the sector doubled (M6-WORLD-SCALE) the rims and their last approach move with their vents (which kept
+    // their size); the open-space points on the way double.
+    [1300, -1870, 'hazard.ember.vent-2', [[1800, -300], [1300, -1650]]],
+    [3600, 1510, 'hazard.ember.vent-4', [[1300, -1200], [2600, 300], [3600, 1230]]],
   ];
   for (const [x, y, vent, approach] of rims) {
     s = travel(s, approach, 30);
@@ -451,9 +453,9 @@ function toDockNine(): GameState {
   expect(s.missions.pinned).toBe(SEAT);
   expect(s.comms).toContain('dialogue.mara.second-seat');
   s = readComms(s, { 'dialogue.mara.second-seat': ['where', 'ok'] });
-  s = travel(s, [[-1850, 0]], 40);
+  s = travel(s, [[-3700, 0]], 40);
   s = must(content, s, { type: 'Jump', gate: 'gate.foundry.anchor-lane' });
-  s = travel(s, [[1000, -1450], [-1800, -1300], [-2450, 0]], 40);
+  s = travel(s, [[2000, -2900], [-3600, -2600], [-4900, 0]], 40);
   s = must(content, s, { type: 'Jump', gate: 'gate.shale.anchor' });
   expect(s.sectorId).toBe(dockNine.id);
   return s;
@@ -589,10 +591,10 @@ describe('chapter 2 objective kinds', () => {
     expect(s.flags['ember.recon-in']).toBeUndefined();
     expect(events).toContainEqual({ type: 'MissionRouteTaken', mission: EMBER, stage: 'run', route: 'copper' });
     // The recon route instead: further along, so the HUD follows it; its effect tells Tikk.
-    const recon = stepMissions(content, { ...base, sectorId: ember.id, ship: { ...base.ship, x: 650, y: -870 }, flags: { ...base.flags, [`salvaged.${hauler.id}`]: true } }, []);
+    const recon = stepMissions(content, { ...base, sectorId: ember.id, ship: { ...base.ship, x: 1300, y: -1870 }, flags: { ...base.flags, [`salvaged.${hauler.id}`]: true } }, []);
     expect(recon.missions.active[EMBER]!.done).toEqual(['beacon', 'north-rim']);
     expect(nextObjective(content, recon, EMBER)!.id).toBe('great-rim');
-    const charted = stepMissions(content, { ...recon, ship: { ...recon.ship, x: 1800, y: 610 } }, []);
+    const charted = stepMissions(content, { ...recon, ship: { ...recon.ship, x: 3600, y: 1510 } }, []);
     expect(charted.missions.active[EMBER]!.stage).toBe(3);
     expect(charted.flags['ember.recon-in']).toBe(true);
   });

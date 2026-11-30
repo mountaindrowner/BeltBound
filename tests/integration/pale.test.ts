@@ -336,10 +336,11 @@ describe('the comet’s three zones', () => {
     // The Deep Core keeps the Hollow clear (a place to meet what lives there), with the old core marker at its edge.
     const core = content.sectors.get(CORE)!;
     const hollow = core.field.clearings.find((c) => c.id === 'clearing.core-hollow')!;
-    expect(hollow.radius).toBeGreaterThanOrEqual(650);
+    // At least 1300 across (650 before every sector doubled).
+    expect(hollow.radius).toBeGreaterThanOrEqual(1300);
     for (const a of generateSectorRocks(content, CORE)) expect(Math.hypot(a.x - hollow.x, a.y - hollow.y)).toBeGreaterThanOrEqual(hollow.radius + a.radius);
     const marker = core.landmarks.find((l) => l.id === 'landmark.core-marker')!;
-    expect(Math.hypot(marker.x - hollow.x, marker.y - hollow.y)).toBeLessThan(hollow.radius + 200);
+    expect(Math.hypot(marker.x - hollow.x, marker.y - hollow.y)).toBeLessThan(hollow.radius + 400);
     // Danger rises down the chain: the core's raiders come sooner and carry missiles.
     expect(core.threat!.firstDelaySeconds).toBeLessThan(content.sectors.get(APPROACH)!.threat!.firstDelaySeconds);
     expect(core.threat!.enemies).toContain('enemy.red-wake.missile-raider');
@@ -352,7 +353,9 @@ describe('the comet’s three zones', () => {
     expect(salvage.some((l) => (l.salvage!.cargo[XENON] ?? 0) > 0)).toBe(true);
     expect(salvage.some((l) => (l.salvage!.cargo[VOLATILE] ?? 0) > 0)).toBe(true);
     let s = travel(inApproach(), TAIL);
-    s = { ...s, ship: { ...s.ship, x: 600, y: -700 } };
+    // In pulse range of the Xenon Drifts (the pulse's reach did not grow with the sector): 900 west, 600 south of it.
+    const drifts = content.sectors.get(TAIL)!.field.clusters.find((c) => c.id === 'cluster.xenon-drifts')!;
+    s = { ...s, ship: { ...s.ship, x: drifts.x - 900, y: drifts.y + 600 } };
     expect(pulseSignals(content, s)).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'cluster.xenon-drifts', kind: 'ore' })]));
     expect(must(content, s, { type: 'ScanPulse' }).scanner.readyTick).toBeGreaterThan(s.tick);
   });

@@ -530,3 +530,4 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Turret kits | Owner: a bit bigger, or drawn on top of the ship so the swivel reads | — |
 | Pelagi plumes | Owner: **bio-green** | — |
 | Damage stage 1 | Owner: make it **stronger** (below 60% hull) | — |
+| Long simulation tests | Campaign tests that simulate many game minutes over the doubled sectors get an explicit `{ timeout: 30_000 }` with a comment (the random-command stress test 60 s); assertions never change; vitest's 5 s default stays for everything else | if a test's runtime keeps growing |

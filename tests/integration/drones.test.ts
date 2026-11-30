@@ -116,11 +116,12 @@ describe('mining drone', () => {
   it('shares a rock with the player without ever extracting more than it held', () => {
     let s = must(content, base(), { type: 'BuyDrone', def: MINER });
     const rock = nearestRock(s, FERRITE, site.x, site.y)!;
-    s = { ...s, asteroids: s.asteroids.map((a) => (a.id === rock.id ? { ...a, remaining: 14 } : a)) };
     s = must(content, s, { type: 'AssignDrone', drone: 'drone.instance.1', task: { kind: 'mine', resource: FERRITE } });
     s = must(content, s, { type: 'SelectTarget', target: rock.id });
     s = flyTo(content, s, rock.x, rock.y, rock.radius + 30);
-    s = { ...s, cargo: {} };
+    // 14 units left as both miners start on it (the flight out is long enough in the doubled sector for the drone to
+    // get there first; counting starts here).
+    s = { ...s, cargo: {}, asteroids: s.asteroids.map((a) => (a.id === rock.id ? { ...a, remaining: 14 } : a)) };
     const start = totals(s, s);
     s = must(content, s, { type: 'StartMining' });
     const events: GameEvent[] = [];

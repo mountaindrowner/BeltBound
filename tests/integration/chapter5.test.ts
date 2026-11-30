@@ -57,8 +57,8 @@ const UNION = 'faction.belt-union';
 const HELIX = 'faction.helix-consortium';
 const KLYKK = 'faction.klykk-mutual';
 const CHOIR = 'faction.choir-of-routes';
-const PLUME = { x: -900, y: 1300 };
-const DRIFTS = { x: 1500, y: -1300 };
+const PLUME = { x: -1800, y: 2600 };
+const DRIFTS = { x: 3000, y: -2600 };
 const R = (id: string): string => `resource.${id}`;
 
 const sector = (id: string) => content.sectors.get(id)!;
@@ -235,7 +235,7 @@ function chapterFourDone(route: 'fight' | 'hold' | 'ceasefire' = 'ceasefire', sh
   const rewarded = Object.fromEntries(CH1_4.flatMap((m) => content.missions.get(m)!.rewards.flatMap((e) => (e.type === 'flag' ? [[e.key, true] as const] : []))));
   const how: Record<string, true> = { fight: { 'crown.by-fight': true, 'kade.crown-gone': true }, hold: { 'crown.by-hold': true, 'kade.crown-gone': true }, ceasefire: { 'crown.by-ceasefire': true, 'kade.crown-gone': true, 'kade.ceasefire': true } }[route] as Record<string, true>;
   s = { ...s, flags: { ...s.flags, ...rewarded, ...how, 'kepler.filed': true, 'deed.ore-crown': true }, claimSlots: 2, reputation: {}, missions: { active: {}, completed: CH1_4, pinned: null } };
-  s = enterSector(content, { ...s, cargo: { [FUEL_CELL]: 2 } }, APPROACH, -2350, 400, Math.PI / 2, []);
+  s = enterSector(content, { ...s, cargo: { [FUEL_CELL]: 2 } }, APPROACH, -4700, 800, Math.PI / 2, []);
   const stats = shipStats(content, s);
   s = { ...s, combat: { ...s.combat, hull: stats.hullMax * 1000, shield: stats.shieldMax * 1000 } };
   return steps(content, calm(s), HOLD, 1);
@@ -250,7 +250,7 @@ function tailDone(base = chapterFourDone()): GameState {
   s = calm(go(s, TAIL));
   s = mineHold(s, VOLATILE, 30, PLUME);
   s = mineHold(s, XENON, 20, DRIFTS);
-  s = at(s, 3250, -650);
+  s = at(s, 6650, -1300);
   s = calm(go(s, CORE));
   s = tagCore(s);
   s = readComms(go(s, APPROACH));
@@ -282,7 +282,8 @@ function tonsStarted(base = chapterFourDone(), terms: 'sign' | 'alone' | 'later'
 // ---------- 5.1 Tail of the Giant ----------
 
 describe('chapter 5.1, Tail of the Giant', () => {
-  it('the news, Auntie Ool heard patiently, the manifest refused and then launched, the tail crossed through its bands, the core tagged with the First Haul\'s cache; 10,000 Cr and the bio-gel plan once', () => {
+  // Simulates many game minutes over doubled sectors (M6-WORLD-SCALE): its own time budget; the assertions are unchanged.
+  it('the news, Auntie Ool heard patiently, the manifest refused and then launched, the tail crossed through its bands, the core tagged with the First Haul\'s cache; 10,000 Cr and the bio-gel plan once', { timeout: 30_000 }, () => {
     let s = chapterFourDone();
     expect(campaignChapter(content, s)).toBe(5);
     expect(s.missions.active[TAIL_GIANT]).toBeDefined();
@@ -347,12 +348,13 @@ describe('chapter 5.1, Tail of the Giant', () => {
     s = calm(go(s, TAIL));
     // Across the Tail Field to the Deep Core gate, flown from the west end of the Sweep: the bands telegraph and
     // sweep, and the HUD says so in words.
-    s = at(s, -3000, -100);
+    s = at(s, -6000, -200);
     let alerts = 0;
     let banded = 0;
-    for (let i = 0; i < 6 * MINUTE && Math.hypot(s.ship.x - 3250, s.ship.y + 650) > 260; i++) {
-      const dx = 3250 - s.ship.x;
-      const dy = -650 - s.ship.y;
+    // Twice the crossing at the same speed: 12 minutes allowed (6 before every sector doubled).
+    for (let i = 0; i < 12 * MINUTE && Math.hypot(s.ship.x - 6650, s.ship.y + 1300) > 260; i++) {
+      const dx = 6650 - s.ship.x;
+      const dy = -1300 - s.ship.y;
       const d = Math.hypot(dx, dy);
       const out = stepWorld(content, calm(s), { thrust: { x: dx / d, y: dy / d }, brake: false });
       s = out.state;
@@ -429,7 +431,9 @@ describe('chapter 5.1, Tail of the Giant', () => {
 // ---------- 5.2 A Thousand Tons ----------
 
 describe('chapter 5.2, A Thousand Tons', () => {
-  it('escort under the compact: Union pickets in escrow, paid out on arrival, the rest hauled; checkpoints call Mara, Rook and Brrk; the shares; 18,000 Cr, the Hammerhead voucher and the parts kit once', () => {
+  // Hours of hauling simulated in the doubled Pale sectors (M6-WORLD-SCALE: twice the flying, four times the rocks per
+  // tick): 5-12 s alone where it took 1.5-3 s before, so its own timeout, the assertions unchanged.
+  it('escort under the compact: Union pickets in escrow, paid out on arrival, the rest hauled; checkpoints call Mara, Rook and Brrk; the shares; 18,000 Cr, the Hammerhead voucher and the parts kit once', { timeout: 30_000 }, () => {
     let s = tonsStarted(chapterFourDone('ceasefire'), 'sign');
     expect(s.flags['haul.compact']).toBe(true);
     expect(s.missions.active[TONS]!.stage).toBe(1);
@@ -478,7 +482,8 @@ describe('chapter 5.2, A Thousand Tons', () => {
     assertInvariants(content, s);
   });
 
-  it('the fleet: a Mule bought at the Watch, fitted, crewed and sent mining the tail; it hauls while you wait docked (the clock paused)', () => {
+  // Simulates many game minutes over doubled sectors (M6-WORLD-SCALE): its own time budget; the assertions are unchanged.
+  it('the fleet: a Mule bought at the Watch, fitted, crewed and sent mining the tail; it hauls while you wait docked (the clock paused)', { timeout: 30_000 }, () => {
     let s = tonsStarted(chapterFourDone('hold', 'kestrel', 60_000), 'sign');
     s = dock(s);
     s = must(content, s, { type: 'BuyHull', hull: 'hull.union.mule' });
@@ -511,7 +516,9 @@ describe('chapter 5.2, A Thousand Tons', () => {
     CREDITS.fleet = s.credits - startCredits - 18_000;
   });
 
-  it('the specimens: the Maw decoyed with 30 volatile ice, the five shed plates salvaged (100 specimens), sold at Helix Gate with xenon for the value target', () => {
+  // Hours of hauling simulated in the doubled Pale sectors (M6-WORLD-SCALE: twice the flying, four times the rocks per
+  // tick): 5-12 s alone where it took 1.5-3 s before, so its own timeout, the assertions unchanged.
+  it('the specimens: the Maw decoyed with 30 volatile ice, the five shed plates salvaged (100 specimens), sold at Helix Gate with xenon for the value target', { timeout: 30_000 }, () => {
     let s = tonsStarted(chapterFourDone('ceasefire', 'mule'), 'alone');
     expect(s.flags['haul.solo']).toBe(true);
     expect(shipStats(content, s).cargoCapacity).toBe(320);
@@ -521,7 +528,7 @@ describe('chapter 5.2, A Thousand Tons', () => {
     s = mineHold(s, VOLATILE, 30, PLUME);
     s = calm(go(s, CORE));
     // Into the Hollow: the Maw rises to meet you; the lure turns it.
-    s = cruise(s, 900 - 380, -150, 20);
+    s = cruise(s, 1800 - 380, -300, 20);
     s = steps(content, s, HOLD, 2 * SECOND);
     expect(s.encounter.enemy?.encounter).toBe(MAW);
     const lured = applyCommand(content, s, cmd({ type: 'ReleaseLure', encounter: MAW }));
@@ -567,7 +574,9 @@ describe('chapter 5.2, A Thousand Tons', () => {
     expect(s.dialogue!.node).toBe('after');
   });
 
-  it('trip by trip, alone, on Mara\'s wager: inside the clock Mara pays 4,000; the Kade of a fought Crownbreaker sends his crews', () => {
+  // Hours of hauling simulated in the doubled Pale sectors (M6-WORLD-SCALE: twice the flying, four times the rocks per
+  // tick): 5-12 s alone where it took 1.5-3 s before, so its own timeout, the assertions unchanged.
+  it('trip by trip, alone, on Mara\'s wager: inside the clock Mara pays 4,000; the Kade of a fought Crownbreaker sends his crews', { timeout: 30_000 }, () => {
     let s = tonsStarted(chapterFourDone('fight', 'mule'), 'alone');
     const t0 = expeditionOf(s, EXP)!.elapsed;
     const startCredits = s.credits;
@@ -596,14 +605,16 @@ describe('chapter 5.2, A Thousand Tons', () => {
     CREDITS.trips = s.credits - startCredits - 18_000;
   });
 
-  it('the wager lost: forty-five minutes of the clock pass short of 800; Mara is paid (or owed), and nothing is paid twice', () => {
+  // Hours of hauling simulated in the doubled Pale sectors (M6-WORLD-SCALE: twice the flying, four times the rocks per
+  // tick): 5-12 s alone where it took 1.5-3 s before, so its own timeout, the assertions unchanged.
+  it('the wager lost: seventy minutes of the clock pass short of 800; Mara is paid (or owed), and nothing is paid twice', { timeout: 30_000 }, () => {
     let s = tonsStarted(chapterFourDone('ceasefire', 'mule'), 'alone');
     s = haulTrip(s, VOLATILE);
     s = readComms(s, { 'dialogue.mara.rival-hauler': ['bet', 'ok'] });
     expect(s.flags['mara.wager']).toBe(true);
-    // Idle out in the tail until the clock passes forty-five minutes.
+    // Idle out in the tail until the clock passes seventy minutes (forty-five before every sector doubled).
     s = calm(go(s, TAIL));
-    for (let i = 0; i < 50 * MINUTE && !s.flags['mara.clock-out']; i++) s = stepWorld(content, calm(s), HOLD).state;
+    for (let i = 0; i < 75 * MINUTE && !s.flags['mara.clock-out']; i++) s = stepWorld(content, calm(s), HOLD).state;
     expect(s.flags['mara.clock-out']).toBe(true);
     const credits = s.credits;
     s = readComms(s, { 'dialogue.mara.time-call': ['pay', 'ok'] });
@@ -611,7 +622,8 @@ describe('chapter 5.2, A Thousand Tons', () => {
     expect(s.flags['mara.settled']).toBe(true);
   });
 
-  it('the Maw fought: a chapter 5 fit in the Hollow, its plates cracked for specimens, 5-8 minutes; nobody\'s standing moves; Nim mourns, Tave is relieved', () => {
+  // Simulates many game minutes over doubled sectors (M6-WORLD-SCALE): its own time budget; the assertions are unchanged.
+  it('the Maw fought: a chapter 5 fit in the Hollow, its plates cracked for specimens, 5-8 minutes; nobody\'s standing moves; Nim mourns, Tave is relieved', { timeout: 30_000 }, () => {
     let s = tonsStarted(chapterFourDone(), 'sign');
     // A chapter 5 fit on the Jackal (AC, railgun, ion; sink, shield booster, armour), as the TTK harness flies it.
     const fit = { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.railgun-mk1', 'weapon-3': 'module.weapon.ion-cannon-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' };
@@ -732,7 +744,9 @@ function chapterExit(s: GameState, how: 'keep' | 'sell', events: readonly GameEv
 }
 
 describe('chapter 5.3, From Rock to Ship', () => {
-  it('build and keep: the starter grant taken, the shipyard raised on the parts kit, a Mole built (saved mid-build), flown out of the hangar; 12,000 Cr, the licence, heavy plans with the Hammerhead voucher', () => {
+  // Hours of hauling simulated in the doubled Pale sectors (M6-WORLD-SCALE: twice the flying, four times the rocks per
+  // tick): 5-12 s alone where it took 1.5-3 s before, so its own timeout, the assertions unchanged.
+  it('build and keep: the starter grant taken, the shipyard raised on the parts kit, a Mole built (saved mid-build), flown out of the hangar; 12,000 Cr, the licence, heavy plans with the Hammerhead voucher', { timeout: 30_000 }, () => {
     let s = ROCK_BASE();
     expect(s.comms).toEqual(['dialogue.ivo.yard-call']);
     s = readComms(s, { 'dialogue.ivo.yard-call': ['start', 'grant', 'take', 'ok'] });
@@ -879,12 +893,12 @@ describe('chapter 5 content', () => {
     expect(content.missions.get(ROCK)!.rewards).toEqual(expect.arrayContaining([{ type: 'flag', key: 'licence.shipyard' }, { type: 'blueprint', plan: 'plan.building.drone-fabricator' }, { type: 'flag', key: 'unlock.heavy-hulls' }, { type: 'flag', key: 'unlock.nacre' }]));
     // The Maw is armed once, in the Hollow, and never required.
     const maw = content.missions.get(TONS)!.startEffects.find((e) => e.type === 'encounter')!;
-    expect(maw).toMatchObject({ id: MAW, enemy: 'enemy.creature.comet-maw', sector: CORE, x: 900, y: -150 });
+    expect(maw).toMatchObject({ id: MAW, enemy: 'enemy.creature.comet-maw', sector: CORE, x: 1800, y: -300 });
     for (const m of [TAIL_GIANT, TONS, ROCK]) for (const st of content.missions.get(m)!.stages) for (const o of st.objectives) if (o.kind === 'encounter') expect(o.optional, o.id).toBe(true);
     // The expedition launches only from the Watch; its story is filled.
     const x = content.expeditions.get(EXP)!;
     expect(x.launchFrom).toEqual(['station.pale.procession-watch']);
-    expect(x.events.map((e) => e.atSeconds)).toEqual([60, 420, 900, 1500, 2700]);
+    expect(x.events.map((e) => e.atSeconds)).toEqual([60, 420, 900, 1500, 4200]);
     expect(x.haul.checkpoints.map((c) => c.effects.length)).toEqual([1, 1, 1]);
     for (const id of CH5_DIALOGUES) expect(content.dialogues.has(id), id).toBe(true);
     // Every expression tag names one of that speaker's portrait expressions.

@@ -6,13 +6,13 @@
       "name": "Silent Vault",
       "system": "system.nacre",
       "sector": "sector.nacre.silent-vault",
-      "x": 900,
-      "y": -100,
+      "x": 1800,
+      "y": -200,
       "radius": 1100,
       "door": {
         "name": "Vault seal",
-        "x": 900,
-        "y": -100,
+        "x": 1800,
+        "y": -200,
         "radius": 80
       },
       "consoles": [
@@ -20,22 +20,22 @@
           "id": "north",
           "name": "North console",
           "glyph": "Root",
-          "x": 900,
-          "y": -560
+          "x": 1800,
+          "y": -660
         },
         {
           "id": "south-east",
           "name": "South-east console",
           "glyph": "Ember",
-          "x": 1298,
-          "y": 130
+          "x": 2198,
+          "y": 30
         },
         {
           "id": "south-west",
           "name": "South-west console",
           "glyph": "Tide",
-          "x": 502,
-          "y": 130
+          "x": 1402,
+          "y": 30
         }
       ],
       "sequence": [
@@ -47,18 +47,18 @@
       "sentries": [
         {
           "enemy": "enemy.meridian.sentry",
-          "x": 900,
-          "y": 300
+          "x": 1800,
+          "y": 200
         },
         {
           "enemy": "enemy.meridian.sentry",
-          "x": 554,
-          "y": -300
+          "x": 1454,
+          "y": -400
         },
         {
           "enemy": "enemy.meridian.sentry",
-          "x": 1246,
-          "y": -300
+          "x": 2146,
+          "y": -400
         }
       ],
       "surgeDamage": 40,

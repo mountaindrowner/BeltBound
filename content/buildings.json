@@ -169,8 +169,8 @@
       "trade": {
         "cargo": 40,
         "loadSeconds": 6,
-        "sameSector": 20,
-        "perGate": 40
+        "sameSector": 40,
+        "perGate": 80
       },
       "requires": {
         "flag": "licence.trade-dock",

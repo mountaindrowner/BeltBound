@@ -84,7 +84,9 @@ export const ORDINARY = ['enemy.scavenger.gnat', 'enemy.red-wake.skirmisher', 'e
 export function pilot(content: Content, l: Loadout): GameState | null {
   if (Object.values(l.fit).some((m) => !content.modules.has(m)) || !content.hulls.has(l.hull)) return null;
   let s = must(content, { ...createNewGame(content), flags: { ...createNewGame(content).flags, 'deed.first-claim': true, 'unlock.cinder': true } }, { type: 'SkipTutorial' });
-  s = enterSector(content, s, SHALE, -2300, 300, Math.PI / 2, []);
+  // Open Shale space 1,100 west of the boss post below (both doubled with the sector in M6-WORLD-SCALE: -2300, 300 and
+  // -1200, 300 before), so a boss fight starts the same flight away from its post as before.
+  s = enterSector(content, s, SHALE, -3500, 600, Math.PI / 2, []);
   const modules: Record<string, string> = {};
   const fit: Record<string, string> = {};
   Object.entries(l.fit).forEach(([slot, m], i) => {
@@ -141,7 +143,7 @@ export function duel(content: Content, start: GameState, enemyId: string, maxSec
 
 /** A boss fight from its post: telegraph-reading pilot with retreats (see the file comment). */
 export function bossFight(content: Content, start: GameState, enemyId: string, maxMinutes = 14, retreatBelow = 0.3, log: (t: number, s: GameState, events: readonly GameEvent[]) => void = () => {}): { minutes: number | null; retreats: number; phases: number; overheats: number } {
-  const post = { id: 'encounter.ttk-boss', enemy: enemyId, sector: SHALE, x: -1200, y: 300, radius: 600, hullPermille: 1000 };
+  const post = { id: 'encounter.ttk-boss', enemy: enemyId, sector: SHALE, x: -2400, y: 600, radius: 600, hullPermille: 1000 };
   let s = applyEffects(content, start, [{ type: 'encounter', ...post }], []);
   let retreats = 0;
   let retreating = false;
@@ -212,7 +214,7 @@ export function bossFight(content: Content, start: GameState, enemyId: string, m
  * close by, breaking away from heavy telegraphs and retreating to repair below 30% hull like `bossFight`.
  */
 export function pacifyFight(content: Content, start: GameState, enemyId: string, maxMinutes = 14, retreatBelow = 0.3): { minutes: number | null; retreats: number; outcome: string | null } {
-  const post = { id: 'encounter.ttk-pacify', enemy: enemyId, sector: SHALE, x: -1200, y: 300, radius: 600, hullPermille: 1000 };
+  const post = { id: 'encounter.ttk-pacify', enemy: enemyId, sector: SHALE, x: -2400, y: 600, radius: 600, hullPermille: 1000 };
   let s = applyEffects(content, start, [{ type: 'encounter', ...post }], []);
   let retreats = 0;
   let retreating = false;

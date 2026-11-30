@@ -429,20 +429,23 @@ describe('the three zones', () => {
   it('the Nursery keeps the Cradle clear for the Glassmother, with the reef, the spore meadow and the moulting grounds round it', () => {
     const nursery = sector(NURSERY);
     const cradle = nursery.field.clearings.find((c) => c.id === 'clearing.nursery-cradle')!;
-    expect(cradle).toMatchObject({ name: 'The Cradle', x: 1000, y: 200, radius: 800 });
+    // Doubled with its sector (M6-WORLD-SCALE): 1000, 200, radius 800 before.
+    expect(cradle).toMatchObject({ name: 'The Cradle', x: 2000, y: 400, radius: 1600 });
     for (const a of generateSectorRocks(content, NURSERY)) expect(Math.hypot(a.x - cradle.x, a.y - cradle.y)).toBeGreaterThanOrEqual(cradle.radius + a.radius);
     // Nothing solid stands in it: no gate, contact or landmark.
     for (const p of [...nursery.gates, ...nursery.contacts, ...nursery.landmarks]) expect(Math.hypot(p.x - cradle.x, p.y - cradle.y), p.id).toBeGreaterThan(cradle.radius);
-    // The glass moult lies at its rim.
+    // The glass moult lies at its rim (within 400 of it; 200 before the sector doubled).
     const moult = nursery.landmarks.find((l) => l.id === 'landmark.glass-moult')!;
-    expect(Math.hypot(moult.x - cradle.x, moult.y - cradle.y)).toBeLessThan(cradle.radius + 200);
-    expect(nursery.field.clusters.map((c) => c.id)).toEqual(['cluster.reef-wall', 'cluster.spore-meadow', 'cluster.moulting-grounds']);
+    expect(Math.hypot(moult.x - cradle.x, moult.y - cradle.y)).toBeLessThan(cradle.radius + 400);
+    // The Shell Drift filled the doubled sector's empty north-east (M6-WORLD-SCALE).
+    expect(nursery.field.clusters.map((c) => c.id)).toEqual(['cluster.reef-wall', 'cluster.spore-meadow', 'cluster.moulting-grounds', 'cluster.shell-drift']);
   });
 
   it('the Silent Vault: eighteen pylons ring the Nave with three doors, the sealed Heart at its centre, three console alcoves inside and a causeway of open water from the gate', () => {
     const vault = sector(VAULT);
     const nave = vault.field.clearings.find((c) => c.id === 'clearing.vault-nave')!;
-    expect(nave).toMatchObject({ x: 900, y: -100, radius: 720 });
+    // The vault moved whole when the sector doubled (M6-WORLD-SCALE): its centre from 900, -100; nothing inside resized.
+    expect(nave).toMatchObject({ x: 1800, y: -200, radius: 720 });
     const rocks = generateSectorRocks(content, VAULT);
     for (const c of vault.field.clearings) for (const a of rocks) expect(Math.hypot(a.x - c.x, a.y - c.y), c.id).toBeGreaterThanOrEqual(c.radius + a.radius);
     const pylons = vault.landmarks.filter((l) => l.id.startsWith('landmark.vault-pylon-'));
@@ -461,11 +464,13 @@ describe('the three zones', () => {
     const consoles = vault.field.clearings.filter((c) => c.id.startsWith('clearing.vault-console-'));
     expect(consoles.length).toBe(3);
     for (const c of consoles) expect(Math.hypot(c.x - nave.x, c.y - nave.y) + c.radius).toBeLessThan(nave.radius);
-    // The causeway is unbroken from the approach by the gate to the threshold of the west door and into the Nave.
-    const chain = ['clearing.vault-approach', 'clearing.vault-causeway-mid', 'clearing.vault-causeway', 'clearing.vault-threshold', 'clearing.vault-nave'].map((id) => vault.field.clearings.find((c) => c.id === id)!);
+    // The causeway is unbroken from the approach by the gate to the threshold of the west door and into the Nave (the
+    // doubled causeway meets the vault, which kept its size, through its east reach).
+    const chain = ['clearing.vault-approach', 'clearing.vault-causeway-mid', 'clearing.vault-causeway', 'clearing.vault-causeway-east', 'clearing.vault-threshold', 'clearing.vault-nave'].map((id) => vault.field.clearings.find((c) => c.id === id)!);
     for (let i = 1; i < chain.length; i++) expect(Math.hypot(chain[i]!.x - chain[i - 1]!.x, chain[i]!.y - chain[i - 1]!.y), chain[i]!.id).toBeLessThan(chain[i]!.radius + chain[i - 1]!.radius);
     const gate = vault.gates[0]!;
-    expect(Math.hypot(gate.x - chain[0]!.x, gate.y - chain[0]!.y)).toBeLessThan(chain[0]!.radius + 700);
+    // Within 1400 of the approach's rim (700 before the sector doubled).
+    expect(Math.hypot(gate.x - chain[0]!.x, gate.y - chain[0]!.y)).toBeLessThan(chain[0]!.radius + 1400);
     // A pilot cannot fly through a pylon, but can fly through a door.
     let s = travel(inFarwatch(), VAULT);
     const p0 = pylons[0]!;

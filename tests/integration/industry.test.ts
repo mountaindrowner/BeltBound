@@ -114,7 +114,8 @@ describe('the production chain (masterplan recipes, times and prices)', () => {
 });
 
 describe('from raw ore to a flyable hull in the hangar', () => {
-  it('refines, smelts and assembles the whole bill, builds the shipyard, manufactures a Mole on the starter grant and flies it; or sells it', () => {
+  // Simulates many game minutes over doubled sectors (M6-WORLD-SCALE): its own time budget; the assertions are unchanged.
+  it('refines, smelts and assembles the whole bill, builds the shipyard, manufactures a Mole on the starter grant and flies it; or sells it', { timeout: 30_000 }, () => {
     const c = withMission();
     let s = colony(c);
     s = { ...s, flags: { ...s.flags, 'test.yard': true } };

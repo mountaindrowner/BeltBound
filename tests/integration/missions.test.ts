@@ -138,8 +138,8 @@ describe('missions: what the player sees', () => {
     expect(missionMarkers(content, s)).toEqual([]); // "meet Mara": her tug carries its own signal ring
     const finding: GameState = { ...s, flags: { ...s.flags, 'mara.met': true as const } };
     const next = stepMissions(content, finding, []);
-    expect(missionMarkers(content, next)).toEqual([{ x: -760, y: 720, label: "Fly out to the Tallow's last position, south-west", kind: 'waypoint' }]);
-    expect(selectSectorMap(content, next).places[0]).toMatchObject({ kind: 'mission', x: -760, y: 720 });
+    expect(missionMarkers(content, next)).toEqual([{ x: -1520, y: 1440, label: "Fly out to the Tallow's last position, south-west", kind: 'waypoint' }]);
+    expect(selectSectorMap(content, next).places[0]).toMatchObject({ kind: 'mission', x: -1520, y: 1440 });
   });
 
   it('a locked dialogue choice is shown with its reason', () => {

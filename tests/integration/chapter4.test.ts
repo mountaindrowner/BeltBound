@@ -616,7 +616,8 @@ function authorize(state: GameState, route: 'fight' | 'hold' | 'ceasefire'): Gam
 }
 
 describe('chapter 4.3, Crownbreaker', () => {
-  it('fight: the toll refused to Kade\'s face; the Crownbreaker and its escorts beaten through four phases; his bounty, a lifeboat call, 10,000 Cr', () => {
+  // Simulates many game minutes over doubled sectors (M6-WORLD-SCALE): its own time budget; the assertions are unchanged.
+  it('fight: the toll refused to Kade\'s face; the Crownbreaker and its escorts beaten through four phases; his bounty, a lifeboat call, 10,000 Cr', { timeout: 30_000 }, () => {
     let s = crownbreakerStarted();
     s = talk(s, kade, ['toll', 'fight', 'go']);
     expect(s.dialogue!.node).toBe('guns-warm');
@@ -642,7 +643,8 @@ describe('chapter 4.3, Crownbreaker', () => {
     authorize(s, 'fight');
   });
 
-  it('hold: Banda lights the beacon; three waves at the unstaked claim held; saved and loaded mid-wave; the Crownbreaker stands down', () => {
+  // Simulates many game minutes over doubled sectors (M6-WORLD-SCALE): its own time budget; the assertions are unchanged.
+  it('hold: Banda lights the beacon; three waves at the unstaked claim held; saved and loaded mid-wave; the Crownbreaker stands down', { timeout: 30_000 }, () => {
     let s = crownbreakerStarted();
     s = go(s, CROWN);
     s = talk(s, banda, []);
@@ -726,7 +728,8 @@ describe('chapter 4.3, Crownbreaker', () => {
     expect(s.hullId).toBe('hull.union.kestrel');
     s = { ...s, flags: { ...s.flags, 'carry.manifests': true }, scenarios: { ...s.scenarios, runs: [{ id: RUN, status: 'armed', waypoint: 0, lock: 0, startedTick: 0, launched: 0 }] } };
     let peak = 0;
-    const run = fly(s, 90 * SECOND, (x) => {
+    // 180 s to fly it (90 s before every sector doubled: the corridor is twice as long at the same speed).
+    const run = fly(s, 180 * SECOND, (x) => {
       const r = x.scenarios.runs[0];
       peak = Math.max(peak, r?.lock ?? 0);
       if (!r) return HOLD;

@@ -2,7 +2,7 @@
   "commandPointsByChapter": [1, 3, 5, 8, 12, 16, 22, 28],
   "commandCost": { "S": 1, "M": 2, "H": 4, "C": 6 },
   "captainFee": { "S": 500, "M": 1500, "H": 3000, "C": 5000 },
-  "travelSeconds": { "sameSector": 20, "perGate": 40 },
+  "travelSeconds": { "sameSector": 40, "perGate": 80 },
   "unloadSeconds": 6,
   "raidWearPermille": 20,
   "returnBelowPermille": 300

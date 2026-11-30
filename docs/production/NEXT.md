@@ -51,7 +51,7 @@ Every idea from the session is sorted in `docs/design/owner-feedback-2026-11-30.
 | M6-ART-LIGHT-01 | Lighting on sprites; textured, layered background planets; stations with more depth | 3 |
 | M6-TUTORIAL-01 | Industry tutorials; PIP with more personality and shorter lessons | 3 |
 | M6-MUSIC-01 | Neon cyber-folk music, each region its own quirky indie vibe. **Pilot done** (PixelLab M5-AUDIO-02, 74 of 100): Anchor of Home (cosy lo-fi cyber-folk) and the title (anthemic neon cyber-folk); old takes kept for rollback; comparison https://claude.ai/artifact/84heRq2RMF99ekMRj5PZcW. Owner: direction, Home calm loop length (64 s), title low end, combat pick; then the other six regions | owner listening |
-| M6-WORLD-SCALE | Double every sector (owner decision): scale all 18 sectors, move every place, retune travel, missions and tests | after wave 1 |
+| M6-WORLD-SCALE | **Done** (schema 22). Every sector doubled; 55 new places; crossing Dock Nine 21.7 → 46.7 s. Owner questions: 44–80 s to cross; grow the Silent Vault and stations; the convoy speed and 70-minute wager; re-measure journal time estimates; stop saving untouched rock fields (worst-case save 1.76 MB) | done |
 | Later | Combat timing mini-game; space anomalies and ghosts; HD ship cutaways with rooms; breakable wild zones | — |
 
 ## M4 — chapters 1–8 (chapters 1–6 built)

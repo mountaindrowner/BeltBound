@@ -135,5 +135,5 @@ describe('world step determinism', () => {
         }
       }
     }
-  }, 30_000);
+  }, 60_000);
 });
