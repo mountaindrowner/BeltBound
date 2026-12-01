@@ -737,7 +737,7 @@
         },
         {
           "id": "landmark.wren",
-          "name": "Survey drone Wren",
+          "name": "Survey courier Wren",
           "kind": "wreck",
           "sprite": "hull.vela.pipit",
           "rotation": 5.1,
@@ -3513,7 +3513,7 @@
           "x": 2040,
           "y": -1120,
           "collisionRadius": 0,
-          "description": "Helix's marker: the same Union-built beacon model, bought, repainted black and set four hundred metres away. It broadcasts a filing number one day older.",
+          "description": "Helix's marker: the same Union-built beacon model, bought, repainted black and set fifteen hundred units away. It broadcasts a filing number one day older.",
           "salvage": null
         },
         {
@@ -4941,7 +4941,7 @@
           "x": -3300,
           "y": -1400,
           "collisionRadius": 0,
-          "description": "An armored crawler's moult, left whole where it split. Farwatch lets pilots cut the old shells: the crawler that wore it has a new one, and no further use for this.",
+          "description": "An armoured crawler's moult, left whole where it split. Farwatch lets pilots cut the old shells: the crawler that wore it has a new one, and no further use for this.",
           "salvage": {
             "credits": 0,
             "cargo": {
@@ -5255,7 +5255,7 @@
           "x": -3800,
           "y": 1800,
           "collisionRadius": 0,
-          "description": "Farwatch's line in the dark: past this buoy, no cutting near anything that moves. It plays the rule on a loop in eleven languages and one smell.",
+          "description": "Farwatch's line in the dark: past this buoy, no cutting near anything that moves. It plays the rule on a loop in nine languages and one smell.",
           "salvage": null
         },
         {

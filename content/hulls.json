@@ -134,7 +134,7 @@
       "sprite": "hull.vela.pipit",
       "price": 3200,
       "collisionRadius": 11,
-      "description": "Vela Dynamics courier on the standard frame. Quickest way to carry something small and urgent across a sector.",
+      "description": "Vela Dynamics courier on the standard frame. Quick and thin-skinned, for carrying something small and urgent across a sector.",
       "base": {
         "cargo": 35,
         "power": 35,
@@ -996,7 +996,7 @@
       "sprite": "hull.helix.bastion",
       "price": 72000,
       "collisionRadius": 32,
-      "description": "Helix Forge defense frigate: a shield wall with five gun batteries and a forward shield projector.",
+      "description": "Helix Forge defence frigate: a shield wall with five gun batteries and a forward shield projector.",
       "acquisition": {
         "kind": "shop"
       },
