@@ -3,7 +3,7 @@ import { MAX_CLAIM_SLOTS, type Content } from '../domain/content-types.ts';
 import { burnTicks, storageCapacity, storageUsed } from '../domain/colony.ts';
 import { routeBlocker } from '../domain/trade-dock.ts';
 import { SIM_HZ } from '../domain/clock.ts';
-import { cargoUsed, fail, NO_INDUSTRY, ok, type GameState, type Result } from '../domain/state.ts';
+import { cargoUsed, fail, NO_INDUSTRY, ok, type AsteroidState, type GameState, type Result } from '../domain/state.ts';
 import { evaluateFit } from '../domain/stats.ts';
 import { MAX_ACCEPTED } from '../domain/contracts.ts';
 import { lessonsAlreadyLearned } from '../domain/tutorial.ts';
@@ -48,9 +48,14 @@ import { defaultPilot, isPilotName } from '../domain/pilot.ts';
  *      saved in world coordinates into the doubled sectors (WORLD_SCALE_V22) and lays out every rock field afresh.
  * 23 = the player's pilot (M6-PILOT-01): `pilot`, a portrait id from content/pilot.json and a name (1–16 characters,
  *      src/domain/pilot.ts). Older saves get the default pilot.
+ * 24 = rock fields saved as changes (M6-FIX-01): the game state is the same, but on disk every rock list (`asteroids`
+ *      and each parked sector's) holds only the rocks that differ from the sector's generated layout; the rest are
+ *      laid out again from content on load. `wholeRocks` names the sectors whose list is stored whole instead (when
+ *      a list cannot be rebuilt from its layout, or the save was written without content). A v23 save's lists are
+ *      whole and load exactly as written.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 23;
+export const SAVE_SCHEMA_VERSION = 24;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -73,8 +78,12 @@ export function checksum(text: string): string {
   return h.toString(16).padStart(8, '0');
 }
 
-export function encodeSave(state: GameState, sequence: number, savedAtUtcMs: number): string {
-  const payload = JSON.stringify(state);
+/**
+ * Encode a save. With `content`, each rock field is written as its changes from the generated layout (schema 24);
+ * without it (tools and tests that have no content at hand) every list is written whole, which loads the same.
+ */
+export function encodeSave(state: GameState, sequence: number, savedAtUtcMs: number, content?: Content): string {
+  const payload = JSON.stringify(content ? compactRocks(content, state) : { ...state, wholeRocks: [state.sectorId, ...Object.keys(state.sectorRocks)] });
   const envelope: SnapshotEnvelope = { schemaVersion: state.schemaVersion, contentVersion: state.contentVersion, revision: sequence, savedAtUtcMs, checksum: checksum(payload), payload };
   return JSON.stringify(envelope);
 }
@@ -386,12 +395,15 @@ const stateV21Shape = {
 };
 const stateV21Schema = z.strictObject(stateV21Shape);
 const stateV22Schema = z.strictObject({ ...stateV21Shape, schemaVersion: z.literal(22) });
-const stateSchema = z.strictObject({
+const stateV23Shape = {
   ...stateV21Shape,
   schemaVersion: z.literal(23),
   // The name rule itself (canonical form, allowed characters) is checked after parsing, with the command's own function.
   pilot: z.strictObject({ name: z.string().min(1).max(64), portrait: z.string().regex(/^portrait\.pilot\.[a-z0-9]+([.-][a-z0-9]+)*$/) }),
-});
+};
+const stateV23Schema = z.strictObject(stateV23Shape);
+/** Schema 24 on disk: the v23 state, with rock lists that are changes unless their sector is in `wholeRocks`. */
+const stateSchema = z.strictObject({ ...stateV23Shape, schemaVersion: z.literal(24), wholeRocks: z.array(z.string()).max(64).optional() });
 
 /**
  * Deterministic migrations, oldest first. Each takes a validated older payload
@@ -514,7 +526,7 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
   // (The chapter 5 lessons read expeditions and the industry state, which v13 saves never had.)
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 23, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: { nests: {} }, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 24, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: { nests: {} }, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -652,13 +664,83 @@ function migrateV21toV22(v21: z.infer<typeof stateV21Schema>, content: Content):
   };
 }
 
-function migrateV22toV23(v22: z.infer<typeof stateV22Schema>, content: Content): z.infer<typeof stateSchema> {
+function migrateV22toV23(v22: z.infer<typeof stateV22Schema>, content: Content): z.infer<typeof stateV23Schema> {
   // v23 adds the pilot (M6-PILOT-01). Older saves never chose one: they get the default face and name, which the
   // Ship tab's Pilot card can change at any time. Nothing else moves.
   return { ...v22, schemaVersion: 23, pilot: defaultPilot(content.pilot) };
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateSchema } as const;
+function migrateV23toV24(v23: z.infer<typeof stateV23Schema>): z.infer<typeof stateSchema> {
+  // v24 changes only how rock fields are written (M6-FIX-01). A v23 save holds every rock as it was, so its lists are
+  // kept exactly (mined, emptied and loose rocks included); the next save writes them as changes.
+  return { ...v23, schemaVersion: 24 };
+}
+
+/** Generated rock layouts, once per content and sector (a save writes and reads them for every sector it holds). */
+const layouts = new WeakMap<Content, Map<string, readonly AsteroidState[]>>();
+function layoutOf(content: Content, sectorId: string): readonly AsteroidState[] {
+  let book = layouts.get(content);
+  if (!book) layouts.set(content, (book = new Map()));
+  let rocks = book.get(sectorId);
+  if (!rocks) book.set(sectorId, (rocks = generateSectorRocks(content, sectorId)));
+  return rocks;
+}
+
+/** Whether two rocks are the same in every saved field (a loose meteoroid's drift included). */
+export function sameRock(a: AsteroidState, b: AsteroidState | undefined): boolean {
+  if (!b || a.id !== b.id || a.kind !== b.kind || a.x !== b.x || a.y !== b.y || a.radius !== b.radius || a.resource !== b.resource || a.initialYield !== b.initialYield || a.remaining !== b.remaining) return false;
+  if (a.loose === undefined || b.loose === undefined) return a.loose === b.loose;
+  return a.loose.hx === b.loose.hx && a.loose.hy === b.loose.hy && a.loose.vx === b.loose.vx && a.loose.vy === b.loose.vy;
+}
+
+/** A sector's rocks from its generated layout and the saved changes (a changed rock replaces the one with its id). */
+export function rebuildRocks(layout: readonly AsteroidState[], changed: readonly AsteroidState[]): AsteroidState[] {
+  const byId = new Map(changed.map((a) => [a.id, a]));
+  const out = layout.map((a) => byId.get(a.id) ?? a);
+  const known = new Set(layout.map((a) => a.id));
+  for (const a of changed) if (!known.has(a.id)) out.push(a);
+  return out;
+}
+
+/** The rocks of a sector that differ from its layout, or null when the list cannot be rebuilt from them exactly. */
+export function rockChanges(layout: readonly AsteroidState[], rocks: readonly AsteroidState[]): AsteroidState[] | null {
+  const byId = new Map(layout.map((a) => [a.id, a]));
+  const changed = rocks.filter((a) => !sameRock(a, byId.get(a.id)));
+  const rebuilt = rebuildRocks(layout, changed);
+  return rebuilt.length === rocks.length && rebuilt.every((a, i) => sameRock(a, rocks[i])) ? changed : null;
+}
+
+/** The state as written at schema 24: rock lists cut down to their changes wherever that rebuilds them exactly. */
+function compactRocks(content: Content, state: GameState): unknown {
+  const whole: string[] = [];
+  const cut = (id: string, rocks: readonly AsteroidState[]): readonly AsteroidState[] => {
+    const changed = content.sectors.has(id) ? rockChanges(layoutOf(content, id), rocks) : null;
+    if (changed === null) whole.push(id);
+    return changed ?? rocks;
+  };
+  const asteroids = cut(state.sectorId, state.asteroids);
+  const sectorRocks = Object.fromEntries(Object.entries(state.sectorRocks).map(([id, stored]) => [id, { asteroids: cut(id, stored.asteroids), leftTick: stored.leftTick }]));
+  return { ...state, asteroids, sectorRocks, ...(whole.length > 0 ? { wholeRocks: whole } : {}) };
+}
+
+/** Lay out a schema 24 save's rock fields again: every sector not stored whole is its layout plus its changes. */
+function expandRocks(content: Content, saved: z.infer<typeof stateSchema>): Result<z.infer<typeof stateSchema>> {
+  const { wholeRocks, ...rest } = saved;
+  const whole = new Set(wholeRocks ?? []);
+  const sectors = [saved.sectorId, ...Object.keys(saved.sectorRocks)];
+  for (const id of sectors) if (!whole.has(id) && !content.sectors.has(id)) return fail('unknown-content', `save references unknown sector ${id}`);
+  const lists = [saved.asteroids, ...Object.values(saved.sectorRocks).map((r) => r.asteroids)];
+  for (const [i, list] of lists.entries()) if (!whole.has(sectors[i]!) && new Set(list.map((a) => a.id)).size !== list.length) return fail('invalid', 'a rock is changed twice');
+  // (zod types an absent `loose` as possibly undefined; the parsed rocks are the domain's.)
+  const grow = <T,>(id: string, list: readonly T[]): T[] => (whole.has(id) ? [...list] : (rebuildRocks(layoutOf(content, id), list as readonly AsteroidState[]) as T[]));
+  return ok({
+    ...rest,
+    asteroids: grow(saved.sectorId, saved.asteroids),
+    sectorRocks: Object.fromEntries(Object.entries(saved.sectorRocks).map(([id, stored]) => [id, { asteroids: grow(id, stored.asteroids), leftTick: stored.leftTick }])),
+  });
+}
+
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -685,6 +767,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 20: return migrateV20toV21(s as z.infer<typeof stateV20Schema>);
     case 21: return migrateV21toV22(s as z.infer<typeof stateV21Schema>, content);
     case 22: return migrateV22toV23(s as z.infer<typeof stateV22Schema>, content);
+    case 23: return migrateV23toV24(s as z.infer<typeof stateV23Schema>);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -766,6 +849,11 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
   const parsed = SCHEMAS[version as keyof typeof SCHEMAS].safeParse(payload);
   if (!parsed.success) return fail('corrupt', 'save payload is malformed');
   let migrated: unknown = parsed.data;
+  if (version === SAVE_SCHEMA_VERSION) {
+    const expanded = expandRocks(content, parsed.data as z.infer<typeof stateSchema>);
+    if (!expanded.ok) return expanded;
+    migrated = expanded.value;
+  }
   for (let v = version; v < SAVE_SCHEMA_VERSION; v++) migrated = migrateStep(v, migrated, envelope.data.savedAtUtcMs, content);
   const state = withNewContent(content, migrated as GameState);
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { decodeSave, encodeSave } from '../../src/application/save-codec.ts';
-import { selectHud, selectTarget } from '../../src/application/selectors.ts';
+import { selectHud, selectTarget, targetInfo } from '../../src/application/selectors.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { applyHit, CYCLE, enemyIntent } from '../../src/domain/combat.ts';
 import { applyCommand } from '../../src/domain/commands.ts';
@@ -69,6 +69,15 @@ describe('damage model', () => {
     expect(enemyIntent({ ...e, cycle: CYCLE.charge })).toBe('firing');
     expect(enemyIntent({ ...e, cycle: CYCLE.charge + CYCLE.fire })).toBe('repositioning');
     expect(enemyIntent({ ...e, mode: 'flee' })).toBe('fleeing');
+  });
+  it('a pirate shooting at you says so once in its info panel (M6-FIX-01)', () => {
+    let s = withPirate();
+    s = must(content, s, { type: 'SelectTarget', target: s.encounter.enemy!.id });
+    s = { ...s, encounter: { ...s.encounter, enemy: { ...s.encounter.enemy!, mode: 'attack', cycle: CYCLE.charge } } };
+    const t = selectTarget(content, s)!;
+    expect(t.status).toContain('firing');
+    expect(t.detail).toMatch(/Shooting at you$/);
+    expect(targetInfo(t).lines.filter((l) => l.text.includes('Shooting at you'))).toHaveLength(1);
   });
 });
 

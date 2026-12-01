@@ -121,7 +121,7 @@ describe('save schema 20: the message log', () => {
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(SAVE_SCHEMA_VERSION).toBe(23);
+    expect(SAVE_SCHEMA_VERSION).toBe(24);
     expect(s.edgeRecall).toBeNull();
     expect(s.messageLog).toEqual([]);
     // v22 doubled Dock Nine (M6-WORLD-SCALE): the ship is at the same place in it; its rocks are the doubled field.

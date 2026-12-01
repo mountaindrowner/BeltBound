@@ -537,7 +537,7 @@ export interface PilotState {
 }
 
 export interface GameState {
-  readonly schemaVersion: 23;
+  readonly schemaVersion: 24;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;

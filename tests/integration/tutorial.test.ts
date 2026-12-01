@@ -332,6 +332,15 @@ describe('just-in-time lessons', () => {
     // Standing that has moved enough to matter.
     expect(due({ ...undocked, reputation: { ...undocked.reputation, 'faction.belt-union': 4 } })).not.toContain('lesson.standing');
     expect(due({ ...undocked, reputation: { ...undocked.reputation, 'faction.belt-union': 10 } })).toContain('lesson.standing');
+    // Its pointer (M6-FIX-01): the menu button in flight, then the Factions tab (#btn-standing, on the Codex page) from
+    // whichever menu page is open; the menu opens on the Journal, and the UI reveals the tab through the Codex button.
+    const moved = { ...undocked, reputation: { ...undocked.reputation, 'faction.belt-union': 10 }, tutorial: { ...undocked.tutorial, lessons: content.lessons.map((l) => l.id).filter((id) => id !== 'lesson.standing') } };
+    const standingIn = (c: CoachContext) => selectCoach(content, moved, c).find((x) => x.id === 'lesson.standing')?.point;
+    expect(standingIn(ctx())).toEqual({ kind: 'element', selectors: ['#btn-pause'], lit: false, ack: false });
+    for (const menuPage of ['journal', 'main', 'standing', 'other'] as const) expect(standingIn(ctx({ panel: 'menu', menuPage }))).toEqual({ kind: 'element', selectors: ['#btn-standing'], lit: false, ack: true });
+    expect(standingIn(ctx({ panel: 'map', menuPage: 'main' }))).toEqual({ kind: 'element', selectors: ['#btn-standing'], lit: false, ack: true });
+    // The lesson's words are unchanged.
+    expect(content.lessons.find((l) => l.id === 'lesson.standing')!.text).toBe('Factions remember what you do. Your standing with each is under Factions, in the [[CODEX]].');
     // A second ship in the hangar here: Hangar, then hire or fly.
     const parked = { ...s, hangar: [{ id: 'ship.instance.9', hullId: 'hull.vela.pipit', name: 'Pipit', fit: {}, fitVersion: 1, hull: 95_000, station: dock.id, job: null }], nextShip: 10, credits: 50_000 };
     expect(due(parked)).toContain('lesson.hangar');

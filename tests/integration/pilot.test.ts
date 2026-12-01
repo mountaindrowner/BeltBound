@@ -150,13 +150,13 @@ describe('save schema 23: the pilot', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
-    expect(SAVE_SCHEMA_VERSION).toBe(23);
-    expect(s.schemaVersion).toBe(23);
+    expect(SAVE_SCHEMA_VERSION).toBe(24);
+    expect(s.schemaVersion).toBe(24);
     expect(s.pilot).toEqual({ name: 'Kit Marrow', portrait: 'portrait.pilot.01' });
     // Everything else is the v22 save as written.
     expect({ ...s, schemaVersion: 22, pilot: undefined }).toEqual({ ...raw, pilot: undefined });
     assertInvariants(content, s);
-    // It plays on: mining continues, the pilot can be renamed, and it saves at 23.
+    // It plays on: mining continues, the pilot can be renamed, and it saves at the latest schema.
     let t = s;
     for (let i = 0; i < 90; i++) t = stepWorld(content, t, HOLD).state;
     expect(t.cargo['resource.ferrite-ore']!).toBeGreaterThan(16);
