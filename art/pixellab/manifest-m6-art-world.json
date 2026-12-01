@@ -155,7 +155,13 @@
       "glyphPx": 16,
       "weight": "Regular",
       "fontName": "Beltborn Vault Glyphs",
-      "prompt": "Ancient crystalline alien relic script carved on a sealed vault: glyphs made of thin concentric arcs, broken rings, single dots and straight seam lines like light through cracked glass, resonant and geometric, every character a distinct alien glyph that does not look like a Latin letter, consistent stroke width, readable at small size"
+      "prompt": "Ancient crystalline alien relic script carved on a sealed vault: glyphs made of thin concentric arcs, broken rings, single dots and straight seam lines like light through cracked glass, resonant and geometric, every character a distinct alien glyph that does not look like a Latin letter, consistent stroke width, readable at small size",
+      "retakes": [
+        {
+          "reason": "take 1 reads as decorated Latin letters (A, B, C... plainly legible), so it cannot stand for an unread relic script",
+          "prompt": "Glyphs of a long-dead alien machine civilisation carved on a sealed vault. Each character is an abstract geometric sigil built only from concentric circle arcs, broken rings, short radial ticks, single dots and one straight seam line, like a lock dial or a small constellation. Not based on the Latin alphabet: no character may resemble any letter or digit. Every glyph distinct, thin consistent stroke, readable at small size"
+        }
+      ]
     },
     {
       "assetId": "item.ferrite-ore",
