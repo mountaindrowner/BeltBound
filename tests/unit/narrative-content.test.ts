@@ -46,4 +46,20 @@ describe('shipped narrative text follows the writing rules (M6-TEXT-01)', () => 
     const marked = [...t.steps, ...t.lessons].filter((s) => s.short && /\[\[|\]\]|\n/.test(s.short)).map((s) => s.id);
     expect(marked).toEqual([]);
   });
+
+  it('keeps em dashes out of every other player-facing content text (codex, items, missions, places)', () => {
+    const keys = new Set(['description', 'scan', 'summary', 'text', 'name', 'detail', 'rewardText', 'brief']);
+    const skip = new Set(['tutorial.json', 'pilot.json', 'audio.json', 'monitors.json', 'portraits.json']);
+    const found: string[] = [];
+    const walk = (o: unknown, where: string): void => {
+      if (Array.isArray(o)) { o.forEach((v, i) => walk(v, `${where}[${i}]`)); return; }
+      if (o === null || typeof o !== 'object') return;
+      for (const [k, v] of Object.entries(o)) {
+        if (keys.has(k) && typeof v === 'string' && v.includes('\u2014')) found.push(`${where}.${k}`);
+        walk(v, `${where}.${k}`);
+      }
+    };
+    for (const file of readdirSync(root).filter((f) => f.endsWith('.json') && !skip.has(f)).sort()) walk(read<unknown>(file), file);
+    expect(found).toEqual([]);
+  });
 });
