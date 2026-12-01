@@ -69,6 +69,41 @@ export interface RegistryDamage {
   readonly smoke: readonly [string, string];
 }
 
+/** A running lamp's blink (M6-SHIP-ANIM-01). */
+export type LampBlink = 'none' | 'steady' | 'beacon' | 'double' | 'pulse' | 'breathe';
+
+/**
+ * One pre-rendered pose of a ship sprite (M6-SHIP-ANIM-01): a frame of the `poses` atlas, its own size and pivot,
+ * and the parts it moved as pivot-relative rectangles [x, y, w, h, dx, dy] (edges inclusive), so nozzles, ports,
+ * scorch and mounted guns inside a moved part move with it.
+ */
+export interface RegistryPose {
+  readonly frame: string;
+  readonly size: readonly [number, number];
+  readonly pivot: readonly [number, number];
+  readonly shifts: readonly (readonly [number, number, number, number, number, number])[];
+}
+
+/**
+ * How a ship sprite animates (M6-SHIP-ANIM-01, art/recipes/ship-anim.json and a hull's `anim` block). Channels list
+ * pose names in order of travel; 'rest' is the sprite's own atlas frame. Presentation only.
+ */
+export interface RegistryAnim {
+  /** The maker family whose generic set it uses, and whether the hull has bespoke parts. */
+  readonly family: string;
+  readonly bespoke: boolean;
+  readonly poses: Readonly<Record<string, RegistryPose>>;
+  readonly thrust: readonly string[];
+  readonly brake: readonly string[];
+  readonly dock: readonly string[];
+  readonly hit: string | null;
+  readonly loose: string | null;
+  readonly idle: { readonly poses: readonly string[]; readonly stepMs: number } | null;
+  readonly lamp: { readonly colour: string; readonly blink: LampBlink; readonly periodMs: number; readonly points: readonly (readonly [number, number])[] };
+  /** Whole pixels a hull hit knocks the ship back. */
+  readonly recoil: number;
+}
+
 export interface RegistrySprite {
   readonly size: readonly [number, number];
   /** Pixel-edge pivot inside the frame. */
@@ -81,6 +116,8 @@ export interface RegistrySprite {
   /** Hulls and ship composites: engine and damage looks (M6-SHIP-FX-01). */
   readonly engine?: RegistryEngine;
   readonly damage?: RegistryDamage;
+  /** Hulls and ship composites: part animation (M6-SHIP-ANIM-01). */
+  readonly anim?: RegistryAnim;
   readonly manufacturer?: string;
   readonly species?: string;
   readonly description?: string;
@@ -133,6 +170,8 @@ export interface AssetRegistry {
   readonly registryVersion: 1;
   readonly palette: string;
   readonly atlas: { readonly image: string; readonly data: string; readonly size: readonly [number, number]; readonly hash: string };
+  /** Ship pose frames (M6-SHIP-ANIM-01), a second atlas so the sprite atlas stays as it was. */
+  readonly poses?: { readonly image: string; readonly data: string; readonly size: readonly [number, number]; readonly hash: string };
   readonly sprites: Readonly<Record<string, RegistrySprite>>;
   readonly backgrounds: Readonly<Record<string, RegistryBackground>>;
   /** Dialogue portraits by id: `portrait.<species>.<name>.<expression>`. */

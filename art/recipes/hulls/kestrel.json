@@ -16,6 +16,7 @@
   },
   "collisionRadius": 14,
   "engine": {"note": "The inherited starter: twin outrigger burners and a small centre trim jet; side vents and forward vents on the outriggers open to brake.", "nozzleScale": {"exhaust-center": 0.6}, "ports": [{"x": -19, "y": 0, "dx": -0.94, "dy": -0.34}, {"x": 19, "y": 0, "dx": 0.94, "dy": -0.34}, {"x": -16, "y": -4, "dx": -0.3, "dy": -0.95}, {"x": 16, "y": -4, "dx": 0.3, "dy": -0.95}]},
+  "anim": {"note": "The Kestrel's character: its twin thruster arms are pushed back under thrust (one pixel, two at full stick) and ease back after, lean forward to brake, and tuck forward to dock while the split tool forks retract into the core. A hull hit jolts the arms back; below 30% the port arm hangs off its struts.", "parts": [{"id": "arm", "rect": [0, 18, 7, 24], "mirror": true, "thrust": [0, 2], "brake": [0, -1], "dock": [0, -1], "hit": [0, 1], "loose": [-1, 0]}, {"id": "fork", "rect": [13, 1, 4, 8], "mirror": true, "under": true, "dock": [0, 2], "hit": [0, 1]}]},
   "legend": {
     "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
     "s": { "ramp": "steel", "tone": 1, "shade": "flat" },

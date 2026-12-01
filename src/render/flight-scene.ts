@@ -33,7 +33,8 @@ import { edgeMarkerPoint, type Rect } from './edge-markers.ts';
 import { lerp, lerpAngle, LOGICAL_HEIGHT, quantizeHeading, rotateAnchor } from './pixel-math.ts';
 import { advanceSkyClock, driftOffset, SkyBody, SkyScheduler, type SkyClock, type SkyDrift } from './sky-body.ts';
 import { pushOffset, REST_RIG, SPEED_EFFECTS_ENABLED, stepCamera, type CameraRig } from './flight-camera.ts';
-import { ShipFx, ShipFxLayer } from './ship-fx-layer.ts';
+import { applyLook, ShipFx, ShipFxLayer } from './ship-fx-layer.ts';
+import { SHIP_ANIM } from './ship-anim.ts';
 import { SHIP_FX } from './ship-fx.ts';
 import { STEP_SECONDS } from '../domain/clock.ts';
 import { dustSpecks } from './motion-dust.ts';
@@ -172,6 +173,17 @@ export class FlightScene extends Phaser.Scene {
   private shakeAmp = 0;
   private shakeLeft = 0;
   private shipFlashLeft = 0;
+  /**
+   * Docking presentation (M6-SHIP-ANIM-01), render memory only: the ship readies to dock (folds) inside a dock radius
+   * when slow; after the Docked event it stays in view, folded, for a moment; after undocking it opens up again and
+   * does not fold for that dock until it has left the radius.
+   */
+  private dockHoldLeft = 0;
+  private dockDisarmed: string | null = null;
+  /** False until the first frame of a scene: a ship that starts inside a dock radius (a new game, a sector arrival) does not fold for it. */
+  private dockSeen = false;
+  /** A hull hit on your ship this frame: the world angle toward the shooter. */
+  private pendingHitFrom: number | null = null;
   private dockRing: { x: number; y: number; age: number } | null = null;
   /** Seconds since the last active pulse, or null; pings show for four seconds. */
   private pulseAge: number | null = null;
@@ -212,6 +224,8 @@ export class FlightScene extends Phaser.Scene {
     const { registry } = this.deps;
     this.load.setPath('assets/');
     if (!this.textures.exists('sprites')) this.load.atlas('sprites', registry.atlas.image, registry.atlas.data);
+    // Ship pose frames (M6-SHIP-ANIM-01).
+    if (registry.poses && !this.textures.exists('poses')) this.load.atlas('poses', registry.poses.image, registry.poses.data);
     // Every sector's background, so jumping never waits on the network.
     for (const bg of Object.values(registry.backgrounds)) for (const layer of bg.layers) if (!this.textures.exists(layer.id)) this.load.image(layer.id, layer.file);
   }
@@ -244,6 +258,9 @@ export class FlightScene extends Phaser.Scene {
     this.debris = [];
     this.fireballs = [];
     this.shakeLeft = 0;
+    this.dockHoldLeft = 0;
+    this.pendingHitFrom = null;
+    this.dockSeen = false;
     this.dockRing = null;
     this.fragments = [];
     this.pendingFragments = [];
@@ -508,10 +525,17 @@ export class FlightScene extends Phaser.Scene {
       // Its guns on tracking mounts (turret, broadside) swing toward what it is shooting at, inside their arcs (M6-COMBAT-01).
       const aim = enemy.aim === null ? null : aimPoint(game.content, game.state, enemy.aim);
       const tracks = def.mount.kind !== 'omni' && game.content.combat.mounts[def.mount.kind].tracks;
+      // Its engines, part animation and damage look first (M6-SHIP-ANIM-01: a hull hit knocks it back a pixel, away from you).
+      const motion = this.hostileFx.get(enemy.id);
+      const struck = enemy.hull < entry.lastHull;
+      if (motion) this.hostileEngines(enemy, def, motion, eh, entry.sprite, struck ? Math.atan2(game.state.ship.y - enemy.y, game.state.ship.x - enemy.x) : null);
+      const knock = motion?.fx.offset ?? { x: 0, y: 0 };
+      if (knock.x !== 0 || knock.y !== 0) entry.sprite.setPosition(Math.round(enemy.x) + knock.x, Math.round(enemy.y) + knock.y);
       for (const k of entry.kits) {
-        const off = rotateAnchor(k.ax, k.ay, eh);
-        const kx = Math.round(enemy.x + off.x);
-        const ky = Math.round(enemy.y + off.y);
+        const moved = motion?.fx.mountShift(k.ax, k.ay) ?? { dx: 0, dy: 0 };
+        const off = rotateAnchor(k.ax + moved.dx, k.ay + moved.dy, eh);
+        const kx = Math.round(enemy.x + off.x) + knock.x;
+        const ky = Math.round(enemy.y + off.y) + knock.y;
         const tx = aim?.x ?? game.state.ship.x;
         const ty = aim?.y ?? game.state.ship.y;
         k.rotation = k.gun && tracks && enemy.mode === 'attack' ? eh + quantizeHeading(mountAim(game.content.combat, def.mount.kind, relativeBearing(eh, kx, ky, tx, ty))) : eh;
@@ -523,8 +547,6 @@ export class FlightScene extends Phaser.Scene {
       if (enemy.hull < entry.lastHull && entry.flash <= 0) entry.flash = 60;
       entry.lastHull = enemy.hull;
       entry.flash = Math.max(0, entry.flash - this.game.loop.delta);
-      const motion = this.hostileFx.get(enemy.id);
-      if (motion) this.hostileEngines(enemy, def, motion, eh, entry.sprite);
       if (isDisabled(enemy, game.state.tick)) entry.sprite.setTint(0x6c7a93);
       else if (entry.flash > 30 && !this.deps.reducedMotion()) entry.sprite.setTintFill(0xffe1a0);
       else entry.sprite.clearTint();
@@ -544,7 +566,7 @@ export class FlightScene extends Phaser.Scene {
    * ship moves: speed as a share of its top speed burns the plume; a hard surge from slow flares it (boost); a hard
    * slow-down opens its brake ports. Disabled ships go dark and shed debris; damage follows its hull share.
    */
-  private hostileEngines(enemy: EnemyState, def: { readonly speed: number; readonly hull: number }, m: { fx: ShipFx; x: number; y: number; tick: number; vx: number; vy: number; share: number; low: number; high: number }, heading: number, sprite: Phaser.GameObjects.Image): void {
+  private hostileEngines(enemy: EnemyState, def: { readonly speed: number; readonly hull: number }, m: { fx: ShipFx; x: number; y: number; tick: number; vx: number; vy: number; share: number; low: number; high: number }, heading: number, sprite: Phaser.GameObjects.Image, hitFrom: number | null): void {
     const state = this.deps.game.state;
     const paused = this.deps.isPaused();
     const dt = paused ? 0 : this.game.loop.delta;
@@ -581,9 +603,9 @@ export class FlightScene extends Phaser.Scene {
       nowMs: this.fxClock,
       reducedMotion: this.deps.reducedMotion(),
       alpha: 1,
+      hitFrom: paused ? null : hitFrom,
     });
-    const look = m.fx.texture;
-    if (sprite.texture.key !== look.key || (look.frame !== undefined && sprite.frame.name !== look.frame)) sprite.setTexture(look.key, look.frame);
+    applyLook(sprite, m.fx.texture);
   }
 
   /** Hired escort ships in formation. Never tinted; hurt ones are marked in the overlay. */
@@ -1007,8 +1029,15 @@ export class FlightScene extends Phaser.Scene {
       if (e.type === 'BoardingStarted' || e.type === 'EnemyDisabled') this.shake(1, 120);
       if (e.type === 'Docked') {
         this.shake(1, 140);
+        this.dockHoldLeft = SHIP_ANIM.dockHoldMs;
+        this.playerFx?.setDocked(1);
         const st = sectorOf(this.deps.game.content, this.deps.game.state).stations.find((x) => x.id === e.station);
         if (st) this.dockRing = { x: st.x, y: st.y, age: 0 };
+      }
+      if (e.type === 'Undocked') {
+        this.dockHoldLeft = 0;
+        this.dockDisarmed = e.station;
+        this.playerFx?.setDocked(1);
       }
       if (e.type === 'ScanPulsed') this.pulseAge = 0;
       if (e.type === 'HostileHit' && (e.shield > 0 || e.deflected > 0)) {
@@ -1036,6 +1065,23 @@ export class FlightScene extends Phaser.Scene {
   }
 
   /**
+   * The ship readies to dock (M6-SHIP-ANIM-01, presentation only): inside a station's dock radius and slow, it folds
+   * its clamps and forks; after undocking (or starting a scene inside the radius) it stays open until it has left it.
+   */
+  private dockTarget(speed: number): number {
+    const { game } = this.deps;
+    const ship = game.state.ship;
+    const near = sectorOf(game.content, game.state).stations.find((st) => Math.hypot(ship.x - st.x, ship.y - st.y) <= st.dockRadius);
+    if (!this.dockSeen) {
+      this.dockSeen = true;
+      this.dockDisarmed = near?.id ?? null;
+    }
+    if (this.dockDisarmed !== null && near?.id !== this.dockDisarmed) this.dockDisarmed = null;
+    if (!near || near.id === this.dockDisarmed) return 0;
+    return speed <= SHIP_ANIM.dockReadySpeed && ship.throttle < 0.05 ? 1 : 0;
+  }
+
+  /**
    * A hit on your ship (M6-FEEL-01), rate-limited in real time: the shield's share flares a pulse round the hull
    * (brightest toward the shooter); the hull's share throws sparks off the side it came from, with the flash and a
    * small shake (those two are off with Reduce motion).
@@ -1055,6 +1101,8 @@ export class FlightScene extends Phaser.Scene {
     }
     if (hull > 0 && now - this.lastHullSparkAt >= HULL_SPARK_GAP_MS) {
       this.lastHullSparkAt = now;
+      // The hull's own jolt (M6-SHIP-ANIM-01): a pixel of knock-back away from the shooter and its parts' hit pose.
+      this.pendingHitFrom = toward ?? (this.frameCount % 8) * (Math.PI / 4);
       this.shake(1.5, 120);
       this.shipFlashLeft = 90;
       this.hullSparks(toward);
@@ -1583,28 +1631,13 @@ export class FlightScene extends Phaser.Scene {
     // Round only at the rendering boundary; simulation stays continuous.
     const sx = Math.round(x);
     const sy = Math.round(y);
-    this.ship.setPosition(sx, sy).setRotation(heading).setVisible(state.dockedAt === null);
+    // Docking (M6-SHIP-ANIM-01): after the Docked event the ship stays in view, folded, for a moment.
+    if (this.dockHoldLeft > 0 && !this.deps.isPaused()) this.dockHoldLeft = Math.max(0, this.dockHoldLeft - delta);
+    const shown = state.dockedAt === null || this.dockHoldLeft > 0;
+    this.ship.setPosition(sx, sy).setRotation(heading).setVisible(shown);
     // Phased: the hull goes half out of the world (a flat alpha step, never a blur; it flickers unless Reduce motion).
     const phased = phaseActive(state);
     this.ship.setAlpha(phased ? (this.deps.reducedMotion() || this.frameCount % 8 < 5 ? 0.45 : 0.7) : 1);
-    // Guns on tracking mounts swivel toward the selected hostile within their arcs (the domain's mountAim); fixed guns
-    // and everything else turn with the hull. Eased on real time; Reduce motion snaps.
-    const aimAt = state.dockedAt === null ? hostileById(state, state.target) : null;
-    const reach = aimAt === null ? 0 : shipStats(game.content, state).weaponRange + 120;
-    for (const k of this.kits) {
-      const off = rotateAnchor(k.ax, k.ay, heading);
-      const px = sx + Math.round(off.x);
-      const py = sy + Math.round(off.y);
-      let rotation = heading;
-      if (k.tracks && k.mount !== null) {
-        const want = aimAt !== null && Math.hypot(aimAt.x - x, aimAt.y - y) <= reach ? mountAim(game.content.combat, k.mount, relativeBearing(heading, px, py, aimAt.x, aimAt.y)) : 0;
-        k.angle = this.deps.reducedMotion() ? want : easeGun(k.angle, want, (delta / 1000) * 6);
-        rotation = heading + quantizeHeading(k.angle);
-      }
-      k.sprite.setPosition(px, py).setRotation(rotation).setVisible(state.dockedAt === null).setAlpha(phased ? 0.45 : 1);
-      k.ring?.setPosition(px, py).setRotation(heading).setVisible(state.dockedAt === null).setAlpha(phased ? 0.45 : 1);
-    }
-
     const cam = this.cameras.main;
     // The flight camera (M6-FEEL-01): lead, widening and the thrust push, eased on real time; frozen while paused.
     const paused = this.deps.isPaused();
@@ -1636,7 +1669,11 @@ export class FlightScene extends Phaser.Scene {
     if (this.playerFx) {
       const docked = state.dockedAt !== null;
       const speed = Math.hypot(ship.vx, ship.vy);
+      const hitFrom = this.pendingHitFrom;
+      this.pendingHitFrom = null;
       this.playerFx.update({
+        dock: docked ? 1 : this.dockTarget(speed),
+        hitFrom: paused ? null : hitFrom,
         x: sx,
         y: sy,
         heading,
@@ -1648,15 +1685,37 @@ export class FlightScene extends Phaser.Scene {
         surge: false,
         hullShare: state.combat.hull / (this.topSpeed.hullMax * 1000),
         dead: state.combat.hull <= 0,
-        visible: !docked,
+        visible: shown,
         dtMs: paused ? 0 : delta,
         nowMs: this.fxClock,
         reducedMotion: this.deps.reducedMotion(),
         alpha: phased ? 0.45 : 1,
       });
-      const look = this.playerFx.texture;
-      if (this.ship.texture.key !== look.key || (look.frame !== undefined && this.ship.frame.name !== look.frame)) this.ship.setTexture(look.key, look.frame);
+      applyLook(this.ship, this.playerFx.texture);
+      const knock = this.playerFx.offset;
+      if (knock.x !== 0 || knock.y !== 0) this.ship.setPosition(sx + knock.x, sy + knock.y);
     }
+    // Guns on tracking mounts swivel toward the selected hostile within their arcs (the domain's mountAim); fixed guns
+    // and everything else turn with the hull. Eased on real time; Reduce motion snaps.
+    const aimAt = state.dockedAt === null ? hostileById(state, state.target) : null;
+    const reach = aimAt === null ? 0 : shipStats(game.content, state).weaponRange + 120;
+    // Guns ride the part they are mounted on and the hull's knock-back (M6-SHIP-ANIM-01).
+    const knock = this.playerFx?.offset ?? { x: 0, y: 0 };
+    for (const k of this.kits) {
+      const moved = this.playerFx?.mountShift(k.ax, k.ay) ?? { dx: 0, dy: 0 };
+      const off = rotateAnchor(k.ax + moved.dx, k.ay + moved.dy, heading);
+      const px = sx + knock.x + Math.round(off.x);
+      const py = sy + knock.y + Math.round(off.y);
+      let rotation = heading;
+      if (k.tracks && k.mount !== null) {
+        const want = aimAt !== null && Math.hypot(aimAt.x - x, aimAt.y - y) <= reach ? mountAim(game.content.combat, k.mount, relativeBearing(heading, px, py, aimAt.x, aimAt.y)) : 0;
+        k.angle = this.deps.reducedMotion() ? want : easeGun(k.angle, want, (delta / 1000) * 6);
+        rotation = heading + quantizeHeading(k.angle);
+      }
+      k.sprite.setPosition(px, py).setRotation(rotation).setVisible(shown).setAlpha(phased ? 0.45 : 1);
+      k.ring?.setPosition(px, py).setRotation(heading).setVisible(shown).setAlpha(phased ? 0.45 : 1);
+    }
+
 
     // The view's centre: the ship plus the lead and the push, whole pixels (the canvas may just have been resized).
     const push = pushOffset(this.rig);
