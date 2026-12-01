@@ -46,14 +46,14 @@ export const EVENT_CATEGORY: Readonly<Partial<Record<GameEvent['type'], MessageC
   ExpeditionLaunched: 'missions', ExpeditionEvent: 'missions', HaulCheckpoint: 'missions', ExpeditionCompleted: 'missions', Rescued: 'missions',
   // Trade, credits and things given or bought.
   Sold: 'trade', ShipSold: 'trade', FleetSold: 'trade', DroneSold: 'trade', DockTraded: 'trade', CreditsPaid: 'trade', HullBought: 'trade',
-  Repaired: 'trade', AmendsMade: 'trade', Salvaged: 'trade', HullGiven: 'trade', GoodsGiven: 'trade', ModuleGiven: 'trade', BuildingGranted: 'trade',
+  Repaired: 'trade', AmendsMade: 'trade', Salvaged: 'trade', RandomFindTaken: 'trade', HullGiven: 'trade', GoodsGiven: 'trade', ModuleGiven: 'trade', BuildingGranted: 'trade',
   DroneGiven: 'trade', HullGranted: 'trade', EscrowSettled: 'trade', HullManufactured: 'trade', HullContracted: 'trade', FleetBought: 'trade', ModuleInstalled: 'trade',
   // Combat: hostiles, boarding, bosses and their mechanics.
   EnemySpawned: 'combat', EnemyDestroyed: 'combat', EnemyLeft: 'combat', EnemyDisabled: 'combat', ShipDisabled: 'combat', PatrolProvoked: 'combat',
   BoardingStarted: 'combat', BoardingBroken: 'combat', BoardingRepelled: 'combat', ShipCaptured: 'combat', EnemySurrendered: 'combat', WreckRecovered: 'combat',
   BossPhaseChanged: 'combat', EncounterWithdrew: 'combat', WaveLaunched: 'combat', AllyLost: 'combat', EscortsLaunched: 'combat', GeneratorDown: 'combat',
   GeneratorRestored: 'combat', RamHit: 'combat', PlatesBroken: 'combat', PlatesRegrown: 'combat', LureReleased: 'combat', CoolantVented: 'combat',
-  EscortLost: 'combat', LimbBroken: 'combat', BeaconDown: 'combat', SentryDown: 'combat',
+  EscortLost: 'combat', LimbBroken: 'combat', BeaconDown: 'combat', SentryDown: 'combat', RandomEncounter: 'combat', RandomEncounterCleared: 'combat',
   // Discovery: places, scans, languages, claims and vaults.
   SectorChanged: 'discovery', LaneJumped: 'discovery', Discovered: 'discovery', ScanPulsed: 'discovery', DeepScanned: 'discovery', DeepScanBroken: 'discovery',
   PhraseLearned: 'discovery', FluencyReached: 'discovery', Claimed: 'discovery', ClaimSlotsRaised: 'discovery', OrganismScanned: 'discovery',
@@ -74,6 +74,9 @@ export const EDGE_RECALL: readonly string[] = [
   "PIP: Disengaging. That's the wilds, and we don't have the paperwork. Turning us round.",
   "PIP: Disengaging. Past the beacons a distress call reaches nobody. I'm being sensible for both of us.",
 ];
+/** The HUD's few words for a random encounter starting. */
+const RANDOM_SHORT: Readonly<Record<string, string>> = { raiders: 'Raiders closing', distress: 'Distress call', salvage: 'Cargo pod marked', creature: 'Something alive, closing' };
+const RANDOM_ICON: Readonly<Record<string, HudIcon>> = { raiders: 'warn', distress: 'comms', salvage: 'salvage', creature: 'creature' };
 const BANDS = ['allied', 'trusted', 'neutral', 'restricted', 'hostile'];
 const fmt = (n: number): string => n.toLocaleString('en-US');
 
@@ -136,6 +139,20 @@ export class EventNews {
         if (l) say(e, `${l.name} charted`);
       }
       if (e.type === 'Salvaged') say(e, `Salvaged ${[e.credits > 0 ? `${e.credits} Cr` : '', ...Object.entries(e.cargo).map(([r, n]) => `${n} ${content.resources.get(r)!.name.toLowerCase()}`)].filter(Boolean).join(', ')}`);
+      // Random encounters (M6-WORLD-02): PIP's lines from content/random-encounters.json.
+      if (e.type === 'RandomEncounter') {
+        const def = content.randomEncounters.encounters.get(e.encounter);
+        if (def) say(e, def.announce, 5000, RANDOM_SHORT[e.kind], RANDOM_ICON[e.kind]);
+      }
+      if (e.type === 'RandomEncounterCleared') {
+        const def = content.randomEncounters.encounters.get(e.encounter);
+        if (def?.done) say(e, def.done.replaceAll('{credits}', fmt(e.credits)), 4000, `Cleared · +${fmt(e.credits)} Cr`, 'attack');
+      }
+      if (e.type === 'RandomFindTaken') {
+        const def = content.randomEncounters.encounters.get(e.encounter);
+        const items = [e.credits > 0 ? `${fmt(e.credits)} Cr` : '', ...Object.entries(e.cargo).map(([r, n]) => `${n} ${content.resources.get(r)!.name.toLowerCase()}`)].filter(Boolean).join(', ') || 'nothing';
+        say(e, def?.done ? def.done.replaceAll('{items}', items) : `Cargo pod aboard: ${items}`, 4000, 'Cargo pod aboard', 'salvage');
+      }
       if (e.type === 'TutorialAdvanced' && e.step === content.tutorialSteps.length - 1 && !state.tutorial.skipped && !events.some((x) => x.type === 'MissionCompleted')) say(e, withControlSide(content.tutorialSteps[e.step]!.text, mirrored));
       const piece = setPieceToast(content, state, e);
       if (piece) say(e, piece.text, piece.ms, piece.short);

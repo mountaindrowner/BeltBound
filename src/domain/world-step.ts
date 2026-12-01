@@ -30,6 +30,7 @@ import { stepPacify } from './parts.ts';
 import { sealedDoors, stepVaults } from './vaults.ts';
 import { edgeBounds, recallInput, stepEdge } from './edge.ts';
 import { knocksLoose, stepMeteoroids } from './rocks.ts';
+import { stepRandomEncounters } from './random-encounters.ts';
 
 /** One unit of ore is extracted each time the accumulator reaches this. */
 const UNIT_THRESHOLD = 1000 * SIM_HZ;
@@ -144,8 +145,11 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
   // Wild creatures come out at their nests and vault sentries at their slots before the fight is judged (M4-17b).
   next = stepNests(content, next, events);
   next = stepVaults(content, next, events);
+  const combatFrom = events.length;
   next = stepCombat(content, next, events);
   next = stepBoarding(content, next, events);
+  // Random encounters after the fight is judged (a group cleared this tick is paid) and before missions (src/domain/random-encounters.ts).
+  next = stepRandomEncounters(content, next, engaged, events, combatFrom);
   // Expeditions after combat: this tick's covered fire, overheat and losses are in (src/domain/expeditions.ts).
   next = stepExpeditions(content, next, events);
   // Set pieces after combat (this tick's hits and kills are in) and before missions (an outcome counts at once).

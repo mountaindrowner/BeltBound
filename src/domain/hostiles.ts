@@ -82,4 +82,7 @@ export function withdrawWing(state: GameState, events: GameEvent[]): GameState {
   return withdrawGroup(state, () => true, events);
 }
 
-export const groupKey = (kind: 'escort' | 'convoy' | 'defence' | 'run', id: string): string => `${kind}:${id}`;
+export const groupKey = (kind: 'escort' | 'convoy' | 'defence' | 'run' | 'random', id: string): string => `${kind}:${id}`;
+
+/** A random encounter's ships (src/domain/random-encounters.ts). */
+export const isRandomGroup = (group: string | null): group is string => group !== null && group.startsWith('random:');

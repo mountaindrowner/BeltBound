@@ -72,6 +72,10 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'LaneJumped': return 'ship.lane';
     case 'Discovered': return 'explore.discovery';
     case 'Salvaged': return 'explore.salvage';
+    // Random encounters (M6-WORLD-02): a hostile one sounds through its ships' EnemySpawned; the call and a find get the comms cue.
+    case 'RandomEncounter': return e.kind === 'distress' || e.kind === 'salvage' ? 'comms.open' : null;
+    case 'RandomEncounterCleared': return e.credits > 0 ? 'ui.reward' : null;
+    case 'RandomFindTaken': return 'explore.salvage';
     case 'ContractAccepted': return 'ui.confirm';
     case 'ContractDeclined': return 'ui.back';
     case 'ContractCompleted': return 'ui.reward';

@@ -2,7 +2,7 @@ import { SIM_HZ } from './clock.ts';
 import { addUnits, siteOf, storageCapacity, storageUsed, sumUnits, withColony } from './colony.ts';
 import type { Content, DroneDef, StationDef } from './content-types.ts';
 import { quoteSell } from './market.ts';
-import { rocksIn, sectorOfSite, withRocks } from './world.ts';
+import { rocksIn, sectorOfSite, stationApron, withRocks } from './world.ts';
 import { MAX_CREDITS, type AsteroidState, type ColonyState, type DroneState, type GameEvent, type GameState } from './state.ts';
 
 /**
@@ -57,7 +57,7 @@ function standOff(rock: AsteroidState, homeX: number, homeY: number): { x: numbe
 
 /** Where a cargo drone stops to sell at a station. */
 function salePoint(station: StationDef): { x: number; y: number } {
-  return { x: station.x, y: station.y + station.dockRadius * 0.5 };
+  return { x: station.x, y: stationApron(station) };
 }
 
 /** The smallest load a cargo drone will fly with. */

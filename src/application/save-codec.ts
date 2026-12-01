@@ -12,6 +12,7 @@ import { stationOf } from '../domain/fleet.ts';
 import { jobTicks } from '../domain/shipyard.ts';
 import { partOf } from '../domain/parts.ts';
 import { sentryOf } from '../domain/vaults.ts';
+import { randomGroupBelongs } from '../domain/random-encounters.ts';
 import { MESSAGE_CATEGORIES, MESSAGE_LOG_SIZE, MESSAGE_TEXT_MAX, messageLogProblem } from '../domain/message-log.ts';
 import { knocksLoose, MAX_DRIFT, MAX_DRIFT_SPEED } from '../domain/rocks.ts';
 import { generateSectorRocks } from '../domain/new-game.ts';
@@ -358,7 +359,8 @@ const stateV18Schema = z.strictObject(stateV18Shape);
 const enemyV19Schema = z.strictObject({
   ...enemyV17Schema.shape,
   mode: z.enum(['approach', 'attack', 'flee', 'idle']),
-  group: z.string().regex(/^(escort|convoy|defence|run|nest|limb|beacon|vault):[a-z0-9.:-]+$/).nullable(),
+  // `random` (M6-WORLD-02) widens the allowed groups; every older save is still valid as written.
+  group: z.string().regex(/^(escort|convoy|defence|run|nest|limb|beacon|vault|random):[a-z0-9.:-]+$/).nullable(),
 });
 const sporeLoad = z.strictObject({ dps: z.number().int().min(1).max(50), seconds: z.number().int().min(1).max(30), sensorSeconds: z.number().int().min(0).max(60) });
 const systemsV19Schema = z.strictObject({
@@ -1139,7 +1141,8 @@ function checkWilds(content: Content, state: GameState): string | null {
 function checkHostilesAndScenarios(content: Content, state: GameState): string | null {
   const ids = new Set<string>();
   const lead = state.encounter.enemy;
-  if (lead !== null && (lead.group !== null || lead.aim !== null)) return 'the lead hostile cannot fly in a wing';
+  // The lead flies in no wing group; a random encounter's lead (M6-WORLD-02) carries its own mark.
+  if (lead !== null && ((lead.group !== null && !randomGroupBelongs(content, lead.group, lead.def)) || lead.aim !== null || (lead.group !== null && lead.encounter !== null))) return 'the lead hostile cannot fly in a wing';
   if (lead !== null) ids.add(lead.id);
   if (state.encounter.wing.length > 0 && state.dockedAt !== null) return 'hostiles in the wing while docked';
   for (const e of [...(lead ? [lead] : []), ...state.encounter.wing]) {

@@ -3,6 +3,7 @@ import { expandEditions } from './editions.ts';
 import { checkWildEnemies, loadFauna, loadVaults } from './wilds.ts';
 import { loadMonitors } from './monitors.ts';
 import { loadPilot } from './pilot.ts';
+import { loadRandomEncounters } from './random-encounters.ts';
 import { insideNet } from '../domain/edge.ts';
 import { ASTEROID_KINDS } from '../domain/sector.ts';
 import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type BandDef, type ExpeditionDef, type HullBillDef, type HullClass, type HullPlanDef, type ShipyardDef, type CombatRulesDef, type TypeTable, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type SpeciesDef, type TutorialStepDef } from '../domain/content-types.ts';
@@ -166,6 +167,8 @@ const sectorSchema = z.strictObject({
       collisionRadius: z.number().positive(),
       sprite: z.string().min(1),
       dockRadius: z.number().positive(),
+      // Drawn at this whole multiple of its sprite (M6-WORLD-02: stations larger); collisionRadius is the drawn size.
+      scale: z.number().int().min(1).max(3).default(1),
       market: z.record(id('resource'), z.strictObject({ target: z.number().int().min(1), stock: quantity })),
       moduleShop: z.array(id('module')),
       repairPricePerHull: z.number().int().min(0).max(1000),
@@ -598,6 +601,8 @@ export interface RawContent {
   readonly monitors?: unknown;
   /** content/pilot.json: the pilot picker's faces, the default pilot, Random names and PIP's boot lines. */
   readonly pilot: unknown;
+  /** content/random-encounters.json: occasional encounters by area and strength (absent = none). */
+  readonly randomEncounters?: unknown;
 }
 
 /** People, creatures and growths (masterplan v1.1 §3 and §10): `sentient` is the flag; `form` must agree with it. */
@@ -880,6 +885,9 @@ export function loadContent(raw: RawContent): Content {
     }
     for (const e of sector.threat?.enemies ?? []) if (!enemies.has(e)) errors.push(`${sector.id}: threat uses unknown ${e}`);
     for (const st of sector.stations) if (!factions.has(st.faction)) errors.push(`${st.id}: unknown ${st.faction}`);
+    const widestHull = Math.max(...[...hulls.values()].map((h) => h.collisionRadius));
+    // Every hull can reach the dock: the dock reaches past the station's hull by at least the widest ship (M6-WORLD-02).
+    for (const st of sector.stations) if (st.dockRadius - st.collisionRadius < widestHull) errors.push(`${st.id}: dock radius ${st.dockRadius} leaves less than the widest hull (${widestHull}) beyond its ${st.collisionRadius} hull`);
     for (const st of sector.stations) {
       if (st.language !== null && !languages.has(st.language)) errors.push(`${st.id}: unknown ${st.language}`);
       if (st.hail !== null && !utterances.has(st.hail)) errors.push(`${st.id}: unknown ${st.hail}`);
@@ -1295,9 +1303,10 @@ export function loadContent(raw: RawContent): Content {
 
   const monitors = loadMonitors(raw.monitors, hulls, sectors, factions, systems, errors);
   const pilot = loadPilot(raw.pilot, errors);
+  const randomEncounters = loadRandomEncounters(raw.randomEncounters, sectors, systems, enemies, errors);
 
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, shipyard, species, fauna, vaults, monitors, pilot };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, shipyard, species, fauna, vaults, monitors, pilot, randomEncounters };
 }
 
 const shipyardSchema = z.strictObject({

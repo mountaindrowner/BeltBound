@@ -36,9 +36,11 @@ import { pushOffset, REST_RIG, SPEED_EFFECTS_ENABLED, stepCamera, type CameraRig
 import { applyLook, ShipFx, ShipFxLayer } from './ship-fx-layer.ts';
 import { SHIP_ANIM } from './ship-anim.ts';
 import { SHIP_FX } from './ship-fx.ts';
-import { STEP_SECONDS } from '../domain/clock.ts';
+import { SIM_HZ, STEP_SECONDS } from '../domain/clock.ts';
 import { dustSpecks } from './motion-dust.ts';
 import { depthBlur } from './depth-blur.ts';
+import { ENCOUNTER_PROPS, trafficAt, trafficPlan, type TrafficPlan } from './station-traffic.ts';
+import { activeFind } from '../domain/random-encounters.ts';
 
 /** Pixels of sky-body rendering per frame, shared by every living body in the sector (see docs/testing/evidence/performance.md). */
 const SKY_BUDGET = 5_000;
@@ -51,6 +53,9 @@ const HULL_SPARK_GAP_MS = 150;
 const SHIELD_PULSE_MS = 320;
 const SHIELD_PULSE_GROW = 6;
 
+
+const TRADER_SPRITE = ENCOUNTER_PROPS.trader;
+const POD_SPRITE = ENCOUNTER_PROPS.pod;
 
 export interface FlightSceneDeps {
   readonly game: GameController;
@@ -210,6 +215,13 @@ export class FlightScene extends Phaser.Scene {
   private readonly nacreSprites = new Map<string, Phaser.GameObjects.Image>();
   /** The Glassmother calmed on this visit: where it stopped and the art it rests in (render memory only). */
   private calmed: { x: number; y: number; heading: number; sprite: string } | null = null;
+  /** Life round the stations (src/render/station-traffic.ts): the plan for this sector and one image per item (null: no art). */
+  private traffic: TrafficPlan = { lanes: [], drones: [], berths: [] };
+  private trafficSprites: (Phaser.GameObjects.Image | null)[] = [];
+  /** A trader in trouble (M6-WORLD-02 random encounter): where it was hailing from, the tick, and when its raiders were gone. */
+  private trader: { sprite: Phaser.GameObjects.Image; x: number; y: number; dx: number; dy: number; tick: number; clearTick: number | null } | null = null;
+  /** A drifting salvage find (M6-WORLD-02), drawn from the domain's `activeFind`. */
+  private podSprite: Phaser.GameObjects.Image | null = null;
   /** The lead hostile as last drawn (so a creature calmed this tick can be left resting where it was). */
   private lastLead: { x: number; y: number; heading: number; def: string } | null = null;
   private readyFired = false;
@@ -274,6 +286,10 @@ export class FlightScene extends Phaser.Scene {
     this.landmarkSprites.clear();
     this.nacreSprites.clear();
     this.calmed = null;
+    this.traffic = { lanes: [], drones: [], berths: [] };
+    this.trafficSprites = [];
+    this.trader = null;
+    this.podSprite = null;
   }
 
   create(): void {
@@ -316,7 +332,11 @@ export class FlightScene extends Phaser.Scene {
     // The sector's edge is no longer a hard line: the wilds band is drawn in the overlay (drawEdge, M6-WORLD-01).
     const sector = sectorOf(game.content, game.state);
 
-    for (const s of sector.stations) this.placeSprite(s.sprite, s.x, s.y, 0);
+    // Stations are drawn at a whole multiple of their sprite (M6-WORLD-02: larger); their collision radius matches.
+    for (const s of sector.stations) this.placeSprite(s.sprite, s.x, s.y, 0).setScale(s.scale);
+    // Traffic under everything else that moves: shuttles on the gate lanes, drones, ships at their berths.
+    this.traffic = trafficPlan(sector);
+    this.trafficSprites = trafficAt(this.traffic, 0, true).map((t) => (this.deps.registry.sprites[t.sprite] ? this.placeSprite(t.sprite, t.x, t.y, t.heading) : null));
     // Every contact gets a sprite; ones who arrive with a mission stay hidden until they do.
     for (const c of sector.contacts) this.contactSprites.set(c.id, this.placeSprite(c.sprite, c.x, c.y, c.heading).setVisible(false));
     for (const site of sector.claimSites) this.add.image(site.x, site.y, 'sprites', site.sprite);
@@ -891,6 +911,46 @@ export class FlightScene extends Phaser.Scene {
   }
 
   /** Drones are drawn where the simulation says they are, nose toward travel. */
+  /** Station traffic at this moment of game time (stops while paused; a still picture with Reduce motion). Render only. */
+  private syncTraffic(tick: number): void {
+    const now = trafficAt(this.traffic, tick / SIM_HZ, this.deps.reducedMotion());
+    now.forEach((t, i) => this.trafficSprites[i]?.setPosition(Math.round(t.x), Math.round(t.y)).setRotation(quantizeHeading(t.heading)).setAlpha(t.alpha).setVisible(t.alpha > 0));
+    this.syncEncounterProps(tick);
+  }
+
+  /**
+   * Random encounters' props (M6-WORLD-02), render only: the trader in trouble limps away from its raiders, then
+   * makes off once they are gone; a salvage find tumbles where the domain says it drifts.
+   */
+  private syncEncounterProps(tick: number): void {
+    const { game } = this.deps;
+    const state = game.state;
+    const still = this.deps.reducedMotion();
+    const tr = this.trader;
+    if (tr) {
+      const raiders = state.encounter.enemy?.group?.startsWith('random:encounter.random.distress:') === true;
+      if (!raiders && tr.clearTick === null) tr.clearTick = state.tick;
+      const slow = Math.min(tick, tr.clearTick ?? tick) - tr.tick;
+      const fast = tr.clearTick === null ? 0 : tick - tr.clearTick;
+      // Limping sideways out of the line of fire while its raiders are about, then off and away once they are gone.
+      const side = (slow * 6) / SIM_HZ;
+      const away = (fast * 55) / SIM_HZ;
+      const fade = tr.clearTick === null ? 1 : Math.max(0, 1 - fast / (8 * SIM_HZ));
+      tr.sprite.setPosition(Math.round(tr.x - tr.dy * side + tr.dx * away), Math.round(tr.y + tr.dx * side + tr.dy * away)).setRotation(quantizeHeading(tr.clearTick === null ? Math.atan2(-tr.dy, -tr.dx) : Math.atan2(tr.dx, -tr.dy))).setAlpha(fade);
+      if (fade <= 0 || state.dockedAt !== null) {
+        tr.sprite.destroy();
+        this.trader = null;
+      }
+    }
+    const find = state.dockedAt === null ? activeFind(game.content, state) : null;
+    if (find === null) {
+      this.podSprite?.setVisible(false);
+      return;
+    }
+    if (!this.podSprite && this.deps.registry.sprites[POD_SPRITE]) this.podSprite = this.placeSprite(POD_SPRITE, find.x, find.y, 0);
+    this.podSprite?.setVisible(true).setPosition(Math.round(find.x), Math.round(find.y)).setRotation(still ? 0 : quantizeHeading((tick / SIM_HZ) * 0.4));
+  }
+
   private syncDrones(): void {
     const { game } = this.deps;
     // Drones of every colony in this sector; keys carry the colony id, since drone ids repeat between colonies.
@@ -990,6 +1050,16 @@ export class FlightScene extends Phaser.Scene {
     for (const e of events) {
       if (e.type === 'DroneMined') rocksChanged = true;
       if (e.type === 'Salvaged' || e.type === 'WreckRecovered') this.syncLandmarks();
+      // A trader in trouble: its hull where the call came from, heading away from the raiders (render only).
+      if (e.type === 'RandomEncounter' && e.kind === 'distress' && this.deps.registry.sprites[TRADER_SPRITE]) {
+        this.trader?.sprite.destroy();
+        const ship = this.deps.game.state.ship;
+        const d = Math.hypot(e.x - ship.x, e.y - ship.y) || 1;
+        const dx = (e.x - ship.x) / d;
+        const dy = (e.y - ship.y) / d;
+        this.trader = { sprite: this.placeSprite(TRADER_SPRITE, e.x, e.y, Math.atan2(-dy, -dx)), x: e.x, y: e.y, dx, dy, tick: this.deps.game.state.tick, clearTick: null };
+      }
+      if (e.type === 'RandomFindTaken') this.podSprite?.setVisible(false);
       // Chapter 6: a calmed creature stays where it stopped, in its pacified art, for the rest of the visit; vaults change their art.
       if (e.type === 'EncounterResolved' && e.outcome === 'pacified') {
         const last = this.lastLead;
@@ -1797,6 +1867,7 @@ export class FlightScene extends Phaser.Scene {
     if (SPEED_EFFECTS_ENABLED) this.drawDust(share);
     else this.dust.clear();
     this.syncLooseRocks();
+    this.syncTraffic(state.tick + alpha);
     this.syncDrones();
     this.syncHostiles();
     // Engine and damage particles (brake puffs, smoke, gas, sparks), shared budget; frozen while paused.
@@ -2093,6 +2164,12 @@ export class FlightScene extends Phaser.Scene {
     for (const st of sector.stations) if (st.id !== state.target) mark(st.x, st.y, 'square', 0xa7bbc4);
     for (const cs of sector.claimSites) if (cs.id !== state.target) mark(cs.x, cs.y, 'square', 0xe2ad58);
     for (const gt of sector.gates) if (gt.id !== state.target) mark(gt.x, gt.y, 'ring', 0x74c5b3);
+    // A salvage find (M6-WORLD-02): a slow amber ring round the pod, a diamond at the screen edge.
+    const find = state.dockedAt === null ? activeFind(game.content, state) : null;
+    if (find !== null) {
+      this.dashedRing(g, Math.round(find.x), Math.round(find.y), game.content.randomEncounters.pickupRadius, 0xe2ad58, this.frameCount % 60 < 40 ? 0.9 : 0.5, this.deps.reducedMotion() ? 0 : (this.frameCount % 240) / 240);
+      mark(find.x, find.y, 'diamond', 0xffe1a0);
+    }
     // Course waypoint: a pulsing ring in the world and a chevron at the screen edge.
     const wp = this.deps.waypoint();
     if (wp) {

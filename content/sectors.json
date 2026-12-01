@@ -18,9 +18,10 @@
           "name": "Dock Nine",
           "x": 0,
           "y": -80,
-          "collisionRadius": 46,
+          "collisionRadius": 92,
           "sprite": "station.union.dock-nine",
-          "dockRadius": 120,
+          "dockRadius": 166,
+          "scale": 2,
           "market": {
             "resource.ferrite-ore": {
               "target": 400,
@@ -800,9 +801,10 @@
           "name": "Foundry Exchange",
           "x": 0,
           "y": -120,
-          "collisionRadius": 44,
+          "collisionRadius": 88,
           "sprite": "station.klykk.foundry-exchange",
-          "dockRadius": 120,
+          "dockRadius": 164,
+          "scale": 2,
           "market": {
             "resource.ferrite-ore": {
               "target": 500,
@@ -1562,9 +1564,10 @@
           "name": "Freeport",
           "x": 0,
           "y": -80,
-          "collisionRadius": 42,
+          "collisionRadius": 84,
           "sprite": "station.compact.freeport",
-          "dockRadius": 150,
+          "dockRadius": 200,
+          "scale": 2,
           "market": {
             "resource.carbon-ore": {
               "target": 200,
@@ -2432,9 +2435,10 @@
           "name": "Crossing Customs",
           "x": 0,
           "y": 240,
-          "collisionRadius": 30,
+          "collisionRadius": 60,
           "sprite": "station.helix.checkpoint",
-          "dockRadius": 110,
+          "dockRadius": 140,
+          "scale": 2,
           "market": {
             "resource.fuel-cell": {
               "target": 140,
@@ -2809,9 +2813,10 @@
           "name": "Helix Gate",
           "x": 300,
           "y": 0,
-          "collisionRadius": 52,
+          "collisionRadius": 104,
           "sprite": "station.helix.gate",
-          "dockRadius": 140,
+          "dockRadius": 192,
+          "scale": 2,
           "market": {
             "resource.comet-specimen": {
               "target": 60,
@@ -3169,9 +3174,10 @@
           "name": "Crown Watch",
           "x": -2600,
           "y": 2000,
-          "collisionRadius": 40,
+          "collisionRadius": 80,
           "sprite": "station.union.dock-nine",
-          "dockRadius": 120,
+          "dockRadius": 160,
+          "scale": 2,
           "market": {
             "resource.nickel-ore": {
               "target": 400,
@@ -3601,9 +3607,10 @@
           "name": "Procession Watch",
           "x": -600,
           "y": 300,
-          "collisionRadius": 50,
+          "collisionRadius": 100,
           "sprite": "station.choir.procession-watch",
-          "dockRadius": 135,
+          "dockRadius": 185,
+          "scale": 2,
           "market": {
             "resource.volatile-ice": {
               "target": 600,
@@ -4627,9 +4634,10 @@
           "name": "Farwatch Lab",
           "x": -500,
           "y": -200,
-          "collisionRadius": 56,
+          "collisionRadius": 112,
           "sprite": "station.farwatch.lab",
-          "dockRadius": 140,
+          "dockRadius": 196,
+          "scale": 2,
           "market": {
             "resource.biomass": {
               "target": 300,
