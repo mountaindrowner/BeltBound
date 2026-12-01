@@ -1,6 +1,6 @@
 import type { ShipState } from './flight.ts';
 import type { RandomState } from './random.ts';
-import type { DamageType, SubsystemId } from './content-types.ts';
+import type { DamageType, RandomEncounterKind, SubsystemId } from './content-types.ts';
 import type { MessageEntry } from './message-log.ts';
 
 export type Result<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly code: string; readonly detail: string };
@@ -709,6 +709,12 @@ export type GameEvent =
   | { readonly type: 'SectorChanged'; readonly from: string; readonly to: string }
   | { readonly type: 'Discovered'; readonly landmark: string }
   | { readonly type: 'Salvaged'; readonly landmark: string; readonly credits: number; readonly cargo: Readonly<Record<string, number>> }
+  /** A random encounter began (M6-WORLD-02): hostiles launched, or a find adrift at (x, y); for a trader in trouble, where the trader is. */
+  | { readonly type: 'RandomEncounter'; readonly encounter: string; readonly kind: RandomEncounterKind; readonly tier: number; readonly x: number; readonly y: number }
+  /** A random encounter's hostiles were cleared with a kill: its reward paid. */
+  | { readonly type: 'RandomEncounterCleared'; readonly encounter: string; readonly credits: number }
+  /** A random salvage find taken aboard: credits, and goods held (the rest paid at reference). */
+  | { readonly type: 'RandomFindTaken'; readonly encounter: string; readonly credits: number; readonly cargo: Readonly<Record<string, number>> }
   | { readonly type: 'DroneSold'; readonly site: string; readonly drone: string; readonly resource: string; readonly units: number; readonly credits: number }
   | { readonly type: 'MissionStarted'; readonly mission: string }
   | { readonly type: 'ObjectiveCompleted'; readonly mission: string; readonly objective: string }

@@ -26,6 +26,8 @@ function shippedLines(): { where: string; text: string }[] {
   for (const s of [...t.steps, ...t.lessons]) for (const key of ['text', 'detail', 'dockedText'] as const) { const v = s[key]; if (v) out.push({ where: `tutorial ${s.id}.${key}`, text: v }); }
   // PIP's boot sequence and the pilot record (M6-PILOT-01).
   for (const [key, text] of Object.entries(read<{ lines: Record<string, string> }>('pilot.json').lines)) out.push({ where: `pilot ${key}`, text });
+  // PIP's random encounter lines (M6-WORLD-02).
+  for (const e of read<{ encounters: { id: string; announce: string; done: string | null }[] }>('random-encounters.json').encounters) for (const text of [e.announce, e.done]) if (text !== null) out.push({ where: e.id, text });
   return out;
 }
 

@@ -158,9 +158,12 @@ export interface StationDef {
   readonly name: string;
   readonly x: number;
   readonly y: number;
+  /** The station as drawn: its sprite at `scale` (M6-WORLD-02, stations larger). */
   readonly collisionRadius: number;
   readonly sprite: string;
   readonly dockRadius: number;
+  /** Drawn at this whole multiple of its sprite (1-3); the collision radius is already the drawn size. */
+  readonly scale: number;
   readonly market: Readonly<Record<string, { readonly target: number; readonly stock: number }>>;
   readonly moduleShop: readonly string[];
   /** Credits per hull point repaired. */
@@ -1543,4 +1546,63 @@ export interface Content {
   readonly monitors: MonitorsDef;
   /** The player's pilot: faces, defaults, Random names and PIP's boot lines (content/pilot.json). */
   readonly pilot: PilotDef;
+  /** Occasional encounters by area and the player's strength (content/random-encounters.json; absent = none). */
+  readonly randomEncounters: RandomEncountersDef;
+}
+
+/** What a random encounter is (M6-WORLD-02): a raid, a trader in trouble, a salvage find or a wild creature. */
+export type RandomEncounterKind = 'raiders' | 'distress' | 'salvage' | 'creature';
+
+/** Who turns up for a player of at least `minTier` strength, and what clearing them pays (wing kills pay no bounty). */
+export interface RandomLineupDef {
+  readonly minTier: number;
+  readonly enemies: readonly string[];
+  readonly reward: number;
+}
+
+export interface RandomEncounterDef {
+  readonly id: string;
+  readonly kind: RandomEncounterKind;
+  /** Relative chance among the entries that can happen where the player is. */
+  readonly weight: number;
+  readonly systems: readonly string[];
+  /** Only in sectors without a station (the frontier). */
+  readonly frontierOnly: boolean;
+  /** Hostile kinds: one lineup per strength tier, the strongest that fits is sent; none fits, nothing comes. */
+  readonly lineups: readonly RandomLineupDef[];
+  /** Salvage: credits, and units of the sector's commonest field resource. */
+  readonly find: { readonly credits: number; readonly fieldUnits: number } | null;
+  /** PIP's line when it happens (the toast and the log). */
+  readonly announce: string;
+  /** PIP's line when it is over, with `{credits}` (hostile kinds: cleared; salvage: taken); null says nothing more. */
+  readonly done: string | null;
+}
+
+/** The player's strength (src/domain/random-encounters.ts `playerStrength`): hull class, guns and chapter, as points. */
+export interface RandomStrengthDef {
+  readonly classPoints: Readonly<Record<HullClass, number>>;
+  /** One point per this much nominal weapon damage per second, up to `maxDpsPoints`. */
+  readonly dpsPerPoint: number;
+  readonly maxDpsPoints: number;
+  /** One point per this many chapters past the first. */
+  readonly chaptersPerPoint: number;
+  /** The least score for tier 2, 3, ... (tier 1 is everything below the first). */
+  readonly tierFrom: readonly number[];
+}
+
+export interface RandomEncountersDef {
+  /** Time is cut into windows this long; at most one encounter per window, never in two windows running. */
+  readonly windowSeconds: number;
+  /** The chance a window rolls an encounter, in permille. */
+  readonly chancePermille: number;
+  /** Nothing hostile starts within this distance of a station's centre. */
+  readonly stationClearance: number;
+  /** Hostiles come in this far from the ship. */
+  readonly spawnDistance: number;
+  /** A salvage find drifts this long before it is gone. */
+  readonly findSeconds: number;
+  /** Flying this close to a find takes it aboard. */
+  readonly pickupRadius: number;
+  readonly strength: RandomStrengthDef;
+  readonly encounters: ReadonlyMap<string, RandomEncounterDef>;
 }

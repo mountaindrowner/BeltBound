@@ -1,5 +1,5 @@
 import { SIM_HZ } from './clock.ts';
-import type { ContactDef, Content, GateDef, LandmarkDef, SectorDef } from './content-types.ts';
+import type { ContactDef, Content, GateDef, LandmarkDef, SectorDef, StationDef } from './content-types.ts';
 import { withdrawn } from './encounters.ts';
 import { generateSectorRocks } from './new-game.ts';
 import { settled } from './rocks.ts';
@@ -15,6 +15,14 @@ import type { AsteroidState, GameEvent, GameState } from './state.ts';
 
 /** A sector left this long is refreshed: its rocks grow back (masterplan: seeded sector refresh). */
 export const SECTOR_REFRESH_TICKS = 15 * 60 * SIM_HZ;
+
+/**
+ * The point on a station's apron, below it: halfway between its hull and the edge of its dock reach. A tow leaves
+ * the ship here and colony drones wait here (M6-WORLD-02: stations drawn larger, so not a share of the dock radius).
+ */
+export function stationApron(station: Pick<StationDef, 'y' | 'collisionRadius' | 'dockRadius'>): number {
+  return station.y + Math.round((station.collisionRadius + station.dockRadius) / 2);
+}
 
 export function sectorDef(content: Content, id: string): SectorDef {
   const s = content.sectors.get(id);

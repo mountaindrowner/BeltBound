@@ -8,7 +8,7 @@ import { edgeBounds } from './edge.ts';
 import { shieldCover, turretShots } from './defence.ts';
 import { groupKey, hostileById, hostiles, launchWing, obstaclesOf, withdrawGroup, withdrawWing } from './hostiles.ts';
 import { aimPoint, chooseAim, hitAim, scenarioActiveHere } from './scenarios.ts';
-import { enterSector } from './world.ts';
+import { enterSector, stationApron } from './world.ts';
 import { ENEMY_SYSTEMS, type CombatState, type EnemyState, type GameEvent, type GameState, type MissileState, type ShipSystemsState } from './state.ts';
 import { shipStats, type ShipStats } from './stats.ts';
 import { refreshBoardOnDock } from './contracts.ts';
@@ -130,7 +130,7 @@ function moveEnemy(sector: SectorDef, state: GameState, def: EnemyDef, e: EnemyS
 }
 
 /** Selecting the newcomer makes ATTACK one tap away, unless that would cut off mining or a deep scan. */
-function takeSelection(state: GameState, enemy: EnemyState, events: GameEvent[]): GameState {
+export function takeSelection(state: GameState, enemy: EnemyState, events: GameEvent[]): GameState {
   if (state.target !== null && (state.mining.active || state.scanner.deep !== null)) return state;
   events.push({ type: 'TargetChanged', target: enemy.id });
   return { ...state, target: enemy.id };
@@ -948,7 +948,7 @@ function disableShip(content: Content, sector: SectorDef, state: GameState, even
   const { sector: homeSector, station } = homeStation(content, sector);
   const enemy = state.encounter.enemy;
   state = withdrawWing(state, events);
-  if (homeSector.id !== state.sectorId) state = enterSector(content, state, homeSector.id, station.x, station.y + station.dockRadius * 0.6, 0, events);
+  if (homeSector.id !== state.sectorId) state = enterSector(content, state, homeSector.id, station.x, stationApron(station), 0, events);
   else if (enemy !== null) withdrawn(enemy, events);
   const stats = shipStats(content, state);
   const lost: Record<string, number> = {};
@@ -971,7 +971,7 @@ function disableShip(content: Content, sector: SectorDef, state: GameState, even
     dockedAt: station.id,
     target: station.id,
     mining: { active: false, accumulator: 0 },
-    ship: { ...state.ship, x: station.x, y: station.y + station.dockRadius * 0.6, vx: 0, vy: 0, throttle: 0 },
+    ship: { ...state.ship, x: station.x, y: stationApron(station), vx: 0, vy: 0, throttle: 0 },
     combat: { hull: Math.floor(stats.hullMax * 1000 * 0.3), shield: stats.shieldMax * 1000, lastHitTick: state.tick, firing: false },
     // Towed home: cooled, systems repaired, nothing left in flight.
     systems: { ...state.systems, heat: 0, overheatedTick: null, subsystems: { engines: 0, weapons: 0, shields: 0 }, hullLoss: 0, adaptive: { type: null, permille: 0 }, missiles: [], spores: NO_SPORES },

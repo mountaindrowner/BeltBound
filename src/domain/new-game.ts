@@ -112,7 +112,10 @@ export function generateSectorRocks(content: Content, sectorId: string): Asteroi
     remaining: a.yield,
   }));
   const obstacles = [
-    ...sector.stations.map((s) => ({ x: s.x, y: s.y, r: s.collisionRadius })),
+    // A station's sprite footprint at 1x: stations were drawn larger (M6-WORLD-02, `scale`) after every field was
+    // laid out round them, and the fields stay exactly where they were (saves, missions and tests name their rocks).
+    // Every rock still clears the larger hull (tests/integration/stations.test.ts).
+    ...sector.stations.map((s) => ({ x: s.x, y: s.y, r: s.collisionRadius / s.scale })),
     ...sector.contacts.map((c) => ({ x: c.x, y: c.y, r: c.collisionRadius })),
     ...sector.claimSites.map((c) => ({ x: c.x, y: c.y, r: c.collisionRadius + 40 })),
     ...sector.gates.map((g) => ({ x: g.x, y: g.y, r: 70 })),
