@@ -5,15 +5,15 @@
  * glitches, colour and stims), and the engines' exact sources with SHA-256 sums. Read by tools/voice/render.ts (the
  * authoring tool, never in CI) and by tests/unit/voice.test.ts (which checks recipes, content and clips agree).
  */
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { z } from 'zod';
 import { STIM_KINDS } from './stims.ts';
 
 export const VOICE_ROOT = resolve(import.meta.dirname, '../../audio/voice');
 
 const range = z.tuple([z.number().min(0), z.number().min(0)]).refine(([a, b]) => b >= a, 'a range runs low to high');
-const preset = z.strictObject({
+export const presetSchema = z.strictObject({
   note: z.string().min(1),
   warble: z.strictObject({ rate: z.number().min(0).max(30), depthMs: z.number().min(0).max(5), driftMs: z.number().min(0).max(5) }),
   ring: z.strictObject({ freq: z.number().min(1).max(2000), mix: z.number().min(0).max(1) }),
@@ -28,22 +28,62 @@ const preset = z.strictObject({
   motion: z.strictObject({ pitch: z.number().min(0).max(4), jumps: z.number().min(0).max(5), glitch: z.number().min(0).max(5) }),
 });
 
+/** The owner's verdict on a voice (M5-VOICE-03): every cast entry and species profile starts as a candidate. */
+export const reviewSchema = z.strictObject({ status: z.enum(['candidate', 'approved', 'redo']), note: z.string() });
+
 const sha = z.string().regex(/^[0-9a-f]{64}$/);
 /** eSpeak NG voices: never an MBROLA voice (mb-*), whose voice data carries non-commercial terms. */
 const espeakVoice = z.string().regex(/^(?!mb)[a-z]{2,3}(-[a-z0-9]+)?(\+[a-z0-9]+)?$/);
 const kokoroVoice = z.string().regex(/^[abefhijpz][fm]_[a-z]+$/);
 
 const say = z.discriminatedUnion('engine', [
-  z.strictObject({ engine: z.literal('kokoro'), voice: kokoroVoice.optional(), speed: z.number().min(0.5).max(2).optional(), accent: z.enum(['us', 'gb']).optional(), say: z.string().min(1).max(600), preset: z.string().optional(), profile: z.string().optional() }),
+  z.strictObject({
+    engine: z.literal('kokoro'),
+    voice: kokoroVoice.optional(),
+    speed: z.number().min(0.5).max(2).optional(),
+    accent: z.enum(['us', 'gb']).optional(),
+    say: z.string().min(1).max(600),
+    preset: z.string().optional(),
+    profile: z.string().optional(),
+    /** A sung line (M5-VOICE-03, Rill's jingles): the pitch snaps to whole tones with a vibrato, a little slower. */
+    sung: z.literal(true).optional(),
+  }),
   z.strictObject({ engine: z.literal('espeak'), voice: espeakVoice, speed: z.number().int().min(80).max(450), pitch: z.number().int().min(0).max(99), say: z.string().min(1).max(600), preset: z.string().optional(), profile: z.string().optional() }),
 ]);
-const segment = z.union([
+export const segmentSchema = z.union([
   say,
   z.strictObject({ clicks: z.number().int().min(1).max(8), level: z.number().min(0).max(1).optional() }),
   z.strictObject({ pause: z.number().min(0.02).max(2) }),
   /** One of the speaker's stims on its own (a Klykk trill between phrases). */
   z.strictObject({ stim: z.enum(STIM_KINDS) }),
 ]);
+
+/** One clip: a dialogue page and how it is spoken. */
+export const lineSchema = z.strictObject({
+  /** `<conversation>.<node>`, and `.p2`... for a paged line's later pages (M5-VOICE-03). */
+  id: z.string().regex(/^[a-z0-9-]+\.[a-z0-9-]+(\.p([2-9]|1[0-2]))?$/),
+  dialogue: z.string().regex(/^dialogue\.[a-z0-9.-]+$/),
+  node: z.string().regex(/^[a-z0-9-]+$/),
+  /** The page of the node this clip speaks (1 = the first; M5-VOICE-03). Absent: a one-page line. */
+  page: z.number().int().min(1).max(12).optional(),
+  /** The speaker's cast entry (audio/voice/cast.json `speakers[...].id`, M5-VOICE-03); absent: the species profile as written. */
+  speaker: z.string().regex(/^[a-z0-9-]+$/).optional(),
+  /** The translator state this line is heard in (aliens), or the comms or intercom colour (humans, PIP). */
+  preset: z.string().regex(/^[a-z]+$/),
+  /** The speaker's vocal profile (audio/voice/profiles.json); null: the translator's own voice. */
+  species: z.string().regex(/^[a-z]+$/).nullable(),
+  /**
+   * `exact`: every spoken word is a word of the subtitle, in order (the voice never says what the screen does not).
+   * `garble`: deliberately not words (no language detected, the reboot), the subtitle shows the garble and its meaning.
+   */
+  subtitle: z.enum(['exact', 'garble']),
+  /** Re-rolls the line's glitches (where the repeats, jumps and stims fall) without changing its id; absent = 0. */
+  seed: z.number().int().min(1).max(999).optional(),
+  segments: z.array(segmentSchema).min(1).max(10),
+});
+
+/** A generated line file (audio/voice/lines/<conversation>.json, M5-VOICE-03): the clips of one conversation. */
+export const lineFileSchema = z.strictObject({ note: z.string(), dialogue: z.string().regex(/^dialogue\.[a-z0-9.-]+$/), lines: z.array(lineSchema) });
 
 export const recipesSchema = z.strictObject({
   note: z.string(),
@@ -62,30 +102,12 @@ export const recipesSchema = z.strictObject({
     espeak: z.strictObject({ note: z.string(), package: z.string(), licence: z.string() }),
   }),
   loudness: z.strictObject({ lufs: z.number().min(-30).max(-10), truePeakDb: z.number().min(-6).max(-1), kbps: z.number().int().min(32).max(96), sampleRate: z.literal(24000) }),
-  presets: z.record(z.string().regex(/^[a-z]+$/), preset),
-  lines: z.array(
-    z.strictObject({
-      id: z.string().regex(/^[a-z0-9-]+\.[a-z0-9-]+$/),
-      dialogue: z.string().regex(/^dialogue\.[a-z0-9.-]+$/),
-      node: z.string().regex(/^[a-z0-9-]+$/),
-      /** The translator state this line is heard in. */
-      preset: z.string().regex(/^[a-z]+$/),
-      /** The speaker's vocal profile (audio/voice/profiles.json); null: the translator's own voice. */
-      species: z.string().regex(/^[a-z]+$/).nullable(),
-      /**
-       * `exact`: every spoken word is a word of the subtitle, in order (the voice never says what the screen does not).
-       * `garble`: deliberately not words (no language detected, the reboot), the subtitle shows the garble and its meaning.
-       */
-      subtitle: z.enum(['exact', 'garble']),
-      /** Re-rolls the line's glitches (where the repeats, jumps and stims fall) without changing its id; absent = 0. */
-      seed: z.number().int().min(1).max(999).optional(),
-      segments: z.array(segment).min(1).max(10),
-    }),
-  ),
+  presets: z.record(z.string().regex(/^[a-z]+$/), presetSchema),
+  lines: z.array(lineSchema),
   /** The owner's listening set: a few short lines in several voices at three strengths. Not shipped. */
   variations: z.strictObject({
     note: z.string(),
-    lines: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), kind: z.string().min(1), species: z.string().nullable(), segments: z.array(segment).min(1).max(6) })),
+    lines: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), kind: z.string().min(1), species: z.string().nullable(), segments: z.array(segmentSchema).min(1).max(6) })),
     voices: z.array(z.strictObject({ voice: kokoroVoice, speed: z.number().min(0.5).max(2), accent: z.enum(['us', 'gb']), note: z.string().min(1) })),
     strengths: z.array(z.string().regex(/^[a-z]+$/)),
   }),
@@ -148,8 +170,10 @@ export const profileSchema = z
         clickHz: z.number().min(500).max(9000),
       })
       .nullable(),
+    /** The owner's verdict on this people's voice (M5-VOICE-03); every profile starts as a candidate. */
+    review: reviewSchema,
     /** Short sample lines for the owner's listening (not wired to dialogue). */
-    samples: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), kind: z.string().min(1), segments: z.array(segment).min(1).max(8) })).max(3),
+    samples: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), kind: z.string().min(1), segments: z.array(segmentSchema).min(1).max(8) })).max(3),
   })
   .superRefine((p, ctx) => {
     if (p.translated && p.voice === null) ctx.addIssue({ code: 'custom', message: 'a translated profile needs a voice' });
@@ -185,11 +209,31 @@ export function readProfiles(path = resolve(VOICE_ROOT, 'profiles.json'), specie
 
 export type Recipes = z.infer<typeof recipesSchema>;
 export type VoiceLine = Recipes['lines'][number];
-export type Segment = z.infer<typeof segment>;
+export type Segment = z.infer<typeof segmentSchema>;
 export type SaySegment = z.infer<typeof say>;
 
-export function readRecipes(path = resolve(VOICE_ROOT, 'recipes.json'), profiles: Profiles = readProfiles()): Recipes {
-  const r = recipesSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
+/** The generated per-conversation line files (M5-VOICE-03), each validated like the hand-written lines. */
+export const LINES_DIR = resolve(VOICE_ROOT, 'lines');
+
+export function readLineFiles(dir = LINES_DIR): z.infer<typeof lineFileSchema>[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((f) => f.endsWith('.json'))
+    .sort()
+    .map((f) => {
+      const file = lineFileSchema.parse(JSON.parse(readFileSync(join(dir, f), 'utf8')));
+      for (const l of file.lines) if (l.dialogue !== file.dialogue) throw new Error(`${f}: line ${l.id} belongs to ${l.dialogue}, not ${file.dialogue}`);
+      return file;
+    });
+}
+
+/**
+ * Read the recipes: audio/voice/recipes.json (engines, presets, the hand-written lines) plus every generated line file
+ * (`lineDir`, null for none), all checked the same way. `speakers`: the cast ids lines may name (null: not checked here).
+ */
+export function readRecipes(path = resolve(VOICE_ROOT, 'recipes.json'), profiles: Profiles = readProfiles(), lineDir: string | null = LINES_DIR, speakers: ReadonlySet<string> | null = null): Recipes {
+  const own = recipesSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
+  const r: Recipes = { ...own, lines: [...own.lines, ...(lineDir === null ? [] : readLineFiles(lineDir).flatMap((f) => f.lines))] };
   const known = (name: string, table: Record<string, unknown>, what: string, where: string): void => {
     if (!(name in table)) throw new Error(`${where}: unknown ${what} "${name}"`);
   };
@@ -213,7 +257,9 @@ export function readRecipes(path = resolve(VOICE_ROOT, 'recipes.json'), profiles
     known(l.preset, r.presets, 'preset', l.id);
     const lineProfile = l.species ?? 'translator';
     known(lineProfile, profiles.profiles, 'vocal profile', l.id);
-    if (!profiles.profiles[lineProfile]!.translated) throw new Error(`${l.id}: profile ${lineProfile} is not translated (no translator voice)`);
+    if (speakers && l.speaker !== undefined && !speakers.has(l.speaker)) throw new Error(`${l.id}: speaker ${l.speaker} has no cast entry`);
+    // A line spoken in a species profile's own voice needs one; a cast speaker brings its voice (humans, M5-VOICE-03).
+    if (l.speaker === undefined && !profiles.profiles[lineProfile]!.voice) throw new Error(`${l.id}: profile ${lineProfile} has no voice of its own and the line names no cast speaker`);
     for (const s of l.segments) {
       if ('say' in s && s.preset) known(s.preset, r.presets, 'preset', l.id);
       if ('say' in s && s.profile) known(s.profile, profiles.profiles, 'vocal profile', l.id);

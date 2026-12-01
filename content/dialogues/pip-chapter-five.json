@@ -3,6 +3,7 @@
   "start": "note",
   "nodes": {
     "note": {
+      "voice": ["pip-chapter-five.note", "pip-chapter-five.note.p2"],
       "speaker": "PIP",
       "text": "From Rock to Ship: logged. 12,000 Cr.\nNew in your registry: a shipyard licence (light hull plans), heavy hull plans (the Hammerhead first, on its voucher), and a drone fabricator plan.\nNo drone fabricator exists in the Reach yet; the plan is filed.\n\nThe Choir has also sung you a lane to Nacre, and its beacons have woken: the Nacre lane leaves Comet Approach from the Procession roadstead, a [[FUEL CELL]] each way.\nFarwatch Lab is on the other side, and it sells [[BIOMASS]], so your bio-gel plan can run.",
       "choices": [
@@ -11,6 +12,7 @@
       ]
     },
     "good": {
+      "voice": "pip-chapter-five.good",
       "speaker": "PIP",
       "expression": "pleased",
       "text": "You hauled a comet and made a ship out of it. I do not keep chapters. If I did, I would keep this one.",

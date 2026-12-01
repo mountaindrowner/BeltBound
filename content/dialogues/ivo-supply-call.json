@@ -3,6 +3,7 @@
   "start": "call",
   "nodes": {
     "call": {
+      "voice": ["ivo-supply-call.call", "ivo-supply-call.call.p2"],
       "speaker": "Ivo Serrat",
       "text": "Ivo. The Union has a job for the deed-holder, and for once it came with its paperwork: two charter licences on your transponder, a trade dock and a fusion reactor.\n\nCrown Watch needs alloy and plate, a hundred units, and the shelves have been empty for three years.\nCome and see me at the Crown and I'll show you three ways to fill them.",
       "choices": [
@@ -11,6 +12,7 @@
       ]
     },
     "licences": {
+      "voice": ["ivo-supply-call.licences", "ivo-supply-call.licences.p2"],
       "speaker": "Ivo Serrat",
       "expression": "pleased",
       "text": "The [[TRADE DOCK]] runs a shuttle between one of your claims and a station in the same system, buying or selling on a standing order.\nThe [[FUSION REACTOR]] burns fuel cells for three solar arrays' worth of power.\n\nNeither can be built without alloy. That's a joke about supply lines.\nI'm told I'm not funny.",

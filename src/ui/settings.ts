@@ -47,8 +47,8 @@ export function settingsBody(s: DeviceSettings, scope: 'btn' | 'title', rerender
     slider('effects', 'Effects', 'sound'),
     slider('ambience', 'Ambience', 'sound'),
     slider('dialogue', 'Alien chatter', 'talk'),
-    // M5-VOICE-01: the translator reads alien lines aloud; subtitles carry every line with it off.
-    toggle(id('btn-voices', 'title-voices'), 'Translator voices', 'language', sound.voices, () => s.setSound({ ...s.sound(), voices: !s.sound().voices })),
+    // M5-VOICE-01: the translator reads alien lines aloud; since M5-VOICE-03 every line is voiced. Subtitles carry every line with it off.
+    toggle(id('btn-voices', 'title-voices'), 'Voiced lines', 'language', sound.voices, () => s.setSound({ ...s.sound(), voices: !s.sound().voices })),
     slider('voice', 'Voices', 'language'),
     h(
       'div',

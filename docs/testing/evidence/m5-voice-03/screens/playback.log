@@ -1,0 +1,16 @@
+pip-fix (PIP): page last expected=voice/brrk-first-contact.pip-fix.mp3 heard=voice/brrk-first-contact.pip-fix.mp3 OK
+diagnostic page 1 (translator): page 1/2 expected=voice/brrk-first-contact.diagnostic.mp3 heard=voice/brrk-first-contact.diagnostic.mp3 OK
+diagnostic page 2 (PIP): page last expected=voice/brrk-first-contact.diagnostic.p2.mp3 heard=voice/brrk-first-contact.diagnostic.p2.mp3 OK
+booting (Brrk, glitching): page last expected=voice/brrk-first-contact.booting.mp3 heard=voice/brrk-first-contact.booting.mp3 OK
+mostly (PIP): page last expected=voice/brrk-first-contact.mostly.mp3 heard=voice/brrk-first-contact.mostly.mp3 OK
+hail (Brrk, rewritten): page last expected=voice/brrk-first-contact.hail.mp3 heard=voice/brrk-first-contact.hail.mp3 OK
+freed-gift page 1: page 1/3 expected=voice/brrk-first-contact.freed-gift.mp3 heard=voice/brrk-first-contact.freed-gift.mp3 OK
+freed-gift page 2 (turned mid-clip): page 2/3 expected=voice/brrk-first-contact.freed-gift.p2.mp3 heard=voice/brrk-first-contact.freed-gift.p2.mp3 OK
+freed-gift page 3: page last expected=voice/brrk-first-contact.freed-gift.p3.mp3 heard=voice/brrk-first-contact.freed-gift.p3.mp3 OK
+brrk errors: []
+PIP next steps page 2 (after a tap on the text): page last expected=voice/pip-next-steps.report.p2.mp3 heard=voice/pip-next-steps.report.p2.mp3 OK
+pip errors: []
+Mara brief page 2 (human, radio colour): page 2/3 expected=voice/mara-empty-rock.brief.p2.mp3 heard=voice/mara-empty-rock.brief.p2.mp3 OK
+Mara brief page 3: page last expected=voice/mara-empty-rock.brief.p3.mp3 heard=voice/mara-empty-rock.brief.p3.mp3 OK
+mara errors: []
+12 of 12 steps played the expected clip

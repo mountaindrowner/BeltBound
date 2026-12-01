@@ -30,7 +30,7 @@ export interface SoundSettings {
   readonly effects: number;
   readonly ambience: number;
   readonly dialogue: number;
-  /** Translator voices (M5-VOICE-01): their volume, and on or off. */
+  /** Voices (M5-VOICE-01; every line since M5-VOICE-03): their volume, and on or off. */
   readonly voice: number;
   readonly voices: boolean;
   readonly muted: boolean;
@@ -58,8 +58,11 @@ export interface MenuActions {
   readonly toTitle: (() => void) | null;
   readonly saveStatus: () => string;
   readonly onClose: () => void;
-  /** The translator says a dialogue line's clip (its voice id), or stops (null). Presentation only. */
-  readonly speak: (voice: string | null, conversation: readonly string[]) => void;
+  /**
+   * Say a voice clip (its id), or stop (null); `ahead` are the clips worth decoding now (this line's pages and the next
+   * lines' first pages, M5-VOICE-03). Presentation only.
+   */
+  readonly speak: (voice: string | null, ahead: readonly string[]) => void;
   /** The translator being smacked into life: its clunk (presentation only; the panel shakes itself). */
   readonly smack: () => void;
 }
@@ -150,7 +153,8 @@ export class Panels implements PanelHost {
    * The line on screen (`dialogue/node`), so its voice, flourish and warm-up run once when it appears, not on every
    * redraw. `frame` counts through the line's glitch frames (M5-VOICE-01); at the end the real text is showing.
    * `page` is the page of the line on screen (M6-TEXT-02): a blank line in the text starts a new page, and the player
-   * taps the text or Continue to turn it; the choices come with the last page. Turning a page never replays the voice.
+   * taps the text or Continue to turn it; the choices come with the last page. Each page has its own clip (M5-VOICE-03):
+   * turning the page stops the one playing and says the new page's.
    */
   private line: { readonly key: string; frame: number; timer: number | null; page: number } | null = null;
   /** Until when (performance.now) the panel shakes from a smack; kept on the panel root, which survives redraws. */
@@ -481,7 +485,7 @@ export class Panels implements PanelHost {
       this.joltUntil = performance.now() + JOLT_MS;
       window.setTimeout(() => this.root.classList.remove('jolt'), JOLT_MS);
     }
-    this.menu.speak(view.voice, view.voices);
+    this.menu.speak(view.pageVoices[0] ?? null, view.voices);
     if (view.fx === 'smack') this.menu.smack();
     const step = (): void => {
       const line = this.line;
@@ -510,7 +514,7 @@ export class Panels implements PanelHost {
     speech.replaceChildren(glitching ? h('span', { 'aria-hidden': 'true' }, richText(frames[frame]!)) : pageNode(shown), glitching ? h('span', { class: 'sr-only' }, pagePlainText(shown)) : '');
   }
 
-  /** Turn to the line's next page (M6-TEXT-02): the warm-up stops, the voice carries on, nothing in the game changes. */
+  /** Turn to the line's next page (M6-TEXT-02): the warm-up stops, that page's clip replaces the last (M5-VOICE-03), nothing in the game changes. */
   private nextPage(view: NonNullable<ReturnType<typeof selectDialogue>>): void {
     const line = this.line;
     if (!line || line.page >= view.pages.length - 1) return;
@@ -519,6 +523,7 @@ export class Panels implements PanelHost {
     line.timer = null;
     line.frame = view.glitchFrames.length;
     line.page++;
+    this.menu.speak(view.pageVoices[line.page] ?? null, view.voices);
     this.render();
     // Keep the keyboard where the reader was: on Continue while pages remain, else on the first reply.
     if (keyboard) this.root.querySelector<HTMLElement>('#btn-continue, .dialogue-frame [data-choice]:not([disabled])')?.focus();
@@ -575,7 +580,7 @@ export class Panels implements PanelHost {
       const earlier = lines.slice(0, -1);
       aside = h('div', { class: 'dlg-aside scroll', id: 'dialogue-history', 'aria-label': 'Earlier in this conversation' }, earlier.length === 0 ? h('p', { class: 'note' }, 'This is the first line. Heard calls can be read again in the Journal’s Comms.') : null, ...earlier.flatMap((l) => [h('p', { class: 'hist-line' }, h('b', {}, `${l.speaker}: `), richText(l.text)), l.reply ? h('p', { class: 'hist-reply' }, `${this.game.state.pilot.name}: ${plainText(l.reply)}`) : null].filter((n): n is HTMLParagraphElement => n !== null)));
     } else if (this.dialogueShow === 'translate') {
-      aside = h('div', { class: 'dlg-aside scroll', id: 'dialogue-translate' }, h('p', { class: 'note' }, 'Lines are shown as your translator renders them, and it reads alien lines aloud in its own voice (Settings: Translator voices). Alien phrases you have learned, and where to find more, are in the Codex under Languages (ship menu).'));
+      aside = h('div', { class: 'dlg-aside scroll', id: 'dialogue-translate' }, h('p', { class: 'note' }, 'Lines are shown as your translator renders them, and it reads alien lines aloud in its own voice (Settings: Voiced lines). Alien phrases you have learned, and where to find more, are in the Codex under Languages (ship menu).'));
     }
     const head = h(
       'header',

@@ -3,6 +3,7 @@
   "start": "note",
   "nodes": {
     "note": {
+      "voice": "pip-handshake.note",
       "speaker": "PIP",
       "text": "Seals aboard: three.\nRed Wake interference: resolved.\nThe Ninth Hour's handshake is a deep scan. Target the tender (the sector chart in the [[MAP]] can do it from a distance) and hold [[DEEP SCAN]] within 1,500.\nRecommendation: do not do this next to anything that shoots.",
       "choices": [
@@ -11,6 +12,7 @@
       ]
     },
     "why": {
+      "voice": "pip-handshake.why",
       "speaker": "PIP",
       "expression": "thinking",
       "text": "Meridian systems answer questions with questions. A deep scan is a very long question. The seals provide the answer.\nI am told this is how most of their architecture worked.",

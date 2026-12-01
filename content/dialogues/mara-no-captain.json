@@ -10,6 +10,7 @@
   ],
   "nodes": {
     "brief": {
+      "voice": ["mara-no-captain.brief", "mara-no-captain.brief.p2"],
       "speaker": "Mara Venn",
       "text": "There's a Jackal limping round the Glass Shoal with its flank opened up and half a crew. Red Wake, one of Kade's. It ran from a scavenger pack and it hasn't the legs to run from anyone else.\n\nA ship without a captain worth the name, and you without a hull that can fight. I'd like to introduce you.",
       "choices": [
@@ -18,12 +19,14 @@
       ]
     },
     "kade": {
+      "voice": "mara-no-captain.kade",
       "speaker": "Mara Venn",
       "expression": "wary",
       "text": "Captain Kade runs the Red Wake in the Drift. He sits in the middle of the Armada and charges the dead for parking. He's polite, he's patient, and he has never once lost money.\nI'd rather owe him nothing. We'll see how that goes.",
       "choices": [{ "id": "ways", "text": "And the Jackal?", "next": "ways", "effects": [] }]
     },
     "ways": {
+      "voice": ["mara-no-captain.ways", "mara-no-captain.ways.p2"],
       "speaker": "Mara Venn",
       "text": "Three ways.\nKnock its shields down, put its engines out and board it. You'll want a [[BOARDING POD]]; the Freeport sells them.\nOr beat it and offer its crew [[TERMS]]: fifteen hundred and a lift home, and they'll walk.\n\nOr don't touch it at all. Its wingmate, the Dazzle, went dark in the glare last week with nobody aboard. Pay the Compact tug two-fifty and [[TOW]] that home instead.",
       "choices": [
@@ -32,11 +35,13 @@
       ]
     },
     "full": {
+      "voice": "mara-no-captain.full",
       "speaker": "Mara Venn",
       "text": "Then make a berth before the Jackal needs one: sell a hull at the broker where it's parked. Six ships is the most the Compact will let one captain register, papers or not. A ship you can't park isn't a prize. It's a problem with an engine.",
       "choices": [{ "id": "which", "text": "Understood. Which way would you take it?", "next": "loaner", "effects": [] }]
     },
     "loaner": {
+      "voice": "mara-no-captain.loaner",
       "speaker": "Mara Venn",
       "text": "I'd take it without getting shot.\nHere: my spare [[ION CANNON]]. It strips shields and puts out engines and guns without breaking the hull, which matters when you want to keep the hull.\nFit it in place of something you love less. It's a loan.",
       "choices": [
@@ -45,16 +50,19 @@
       ]
     },
     "terms": {
+      "voice": ["mara-no-captain.terms", "mara-no-captain.terms.p2"],
       "speaker": "Mara Venn",
       "text": "Then you still have to make them want to stop. A crew takes [[TERMS]] when its shields are down and its engines are out, or when it's under a quarter hull.\n\nThe [[ION CANNON]] does the first without the second. Then hail them from your target card.\nHave the fifteen hundred ready; the Wake doesn't do credit either.",
       "choices": [{ "id": "go", "text": "Understood.", "next": "go", "effects": [] }]
     },
     "go": {
+      "voice": "mara-no-captain.go",
       "speaker": "Mara Venn",
       "text": "The Jackal's in the west of the Shoal, ticking over.\nThe Dazzle's out east, by the singing wreck.\nBoth are on your [[MAP]]. Mind the glare: the Wake hides in it.",
       "choices": [{ "id": "bye", "text": "On my way.", "next": null, "effects": [] }]
     },
     "waiting": {
+      "voice": "mara-no-captain.waiting",
       "speaker": "Mara Venn",
       "text": "The Jackal's still out there. Shields first, then engines. If it comes to terms, they want fifteen hundred.\nIf you'd rather not shoot anything today, the Dazzle's in the east of the Shoal and the tug fee is two-fifty.",
       "choices": [
@@ -63,16 +71,19 @@
       ]
     },
     "full-again": {
+      "voice": "mara-no-captain.full-again",
       "speaker": "Mara Venn",
       "text": "Then sell a hull at the broker where it's parked. Six is the limit, and I don't make the limits; I just get blamed for them.",
       "choices": [{ "id": "bye", "text": "Right.", "next": null, "effects": [] }]
     },
     "after": {
+      "voice": "mara-no-captain.after",
       "speaker": "Mara Venn",
       "text": "You've a Jackal now, and Kade has one fewer. He'll have noticed. He notices everything that costs him money.",
       "choices": [{ "id": "bye", "text": "Let him notice.", "next": null, "effects": [] }]
     },
     "armada": {
+      "voice": ["mara-no-captain.armada", "mara-no-captain.armada.p2"],
       "speaker": "Mara Venn",
       "text": "Sorrel's sending you after the Ninth Hour? Then you'll meet Kade properly.\n\nThree things.\nHe keeps his word.\nHis first offer is never his last.\nAnd the Breaker hits hardest when it's charging that ram-cannon: when you see it, get out of its reach and come back when it's spent.",
       "choices": [
@@ -81,11 +92,13 @@
       ]
     },
     "you": {
+      "voice": "mara-no-captain.you",
       "speaker": "Mara Venn",
       "text": "Once. I paid him afterwards anyway, which tells you how it went.",
       "choices": [{ "id": "ok", "text": "Noted.", "next": null, "effects": [] }]
     },
     "kepler": {
+      "voice": "mara-no-captain.kepler",
       "speaker": "Mara Venn",
       "text": "Kepler's lane on the Compact's paper, and your name next to it. When I said I wanted it to be us who opened the Drift, I didn't mean you'd do all of it.\nDon't let it go to your head. Let it go to your hangar.",
       "choices": [{ "id": "bye", "text": "Thanks, Mara.", "next": null, "effects": [] }]

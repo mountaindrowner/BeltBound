@@ -7,6 +7,7 @@
   ],
   "nodes": {
     "note": {
+      "voice": "pip-glassmother.note",
       "speaker": "PIP",
       "text": "The Glassmother: logged. 15,000 Cr.\nThe Manta's blueprint is in your registry: a Pelagi biology scout, medium class, built at your shipyard from the medium bill plus four [[ADAPTIVE PLATES]].\nFarwatch's four will do.",
       "choices": [
@@ -14,6 +15,7 @@
       ]
     },
     "calmed": {
+      "voice": ["pip-glassmother.calmed", "pip-glassmother.calmed.p2"],
       "speaker": "PIP",
       "text": "The Glassmother: calmed, and logged. 15,000 Cr.\nThe Manta's blueprint is in your registry: a Pelagi biology scout, medium class, built at your shipyard from the medium bill plus four [[ADAPTIVE PLATES]].\nFarwatch's four will do.\n\nHer [[RESEARCH SAMPLES]] are in your [[HOLD]], or paid for where the hold was full. Farwatch Lab buys them.",
       "choices": [
@@ -22,6 +24,7 @@
       ]
     },
     "hunted": {
+      "voice": ["pip-glassmother.hunted", "pip-glassmother.hunted.p2"],
       "speaker": "PIP",
       "text": "The Glassmother: brought down, and logged. 15,000 Cr.\nThe Manta's blueprint is in your registry: a Pelagi biology scout, medium class, built at your shipyard from the medium bill plus four [[ADAPTIVE PLATES]].\nFarwatch's four will do.\n\nHer [[CHITIN]] is in your [[HOLD]], or paid for where the hold was full. Farwatch Lab buys it.",
       "choices": [
@@ -30,6 +33,7 @@
       ]
     },
     "feel": {
+      "voice": "pip-glassmother.feel",
       "speaker": "PIP",
       "expression": "thinking",
       "text": "The shoals have stopped ringing at your hull, so: lighter.\nI logged her song before it ended.\nDr. Quill asked for a copy. I gave her two, in case she plays the first one out.",

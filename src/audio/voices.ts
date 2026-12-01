@@ -1,5 +1,5 @@
 /**
- * Translator voices (M5-VOICE-01): where a dialogue line's clip lives. The clips are built by `npm run art:compile`
+ * Voices (M5-VOICE-01; every page of every line since M5-VOICE-03): where a clip lives. The clips are built by `npm run art:compile`
  * into public/assets/audio/voice/ from audio/voice/clean/ (rendered offline by tools/voice/render.ts).
  */
 

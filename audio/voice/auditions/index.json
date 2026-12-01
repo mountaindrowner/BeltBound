@@ -1,0 +1,4220 @@
+{
+ "note": "The owner's audition set (M5-VOICE-03), written by node tools/voice/render.ts --auditions from audio/voice/cast.json and audio/voice/profiles.json. kind species: the people's profile (template A) saying its sample line; character: a named speaker's real dialogue clip, as shipped; generic: templates A and B and three seeded NPC voices saying one line. `cast` is the voice in plain words; `review` is the verdict on file (all candidate). Not shipped in the game.",
+ "clips": [
+  {
+   "id": "species.eidu",
+   "file": "species.eidu.mp3",
+   "kind": "species",
+   "species": "eidu",
+   "speaker": null,
+   "text": "We should explore the far side! We should insure the far side first.",
+   "cast": {
+    "base": "am_puck",
+    "blend": [
+     [
+      "am_puck",
+      0.5
+     ],
+     [
+      "af_bella",
+      0.5
+     ]
+    ],
+    "pitch": 1,
+    "formant": 1.02,
+    "speed": 1.02,
+    "chain": "working",
+    "effects": [],
+    "words": "am_puck 50% + af_bella 50%; pitch +1 st, formants x1.02, speed 1.02; through the translator (working), eidu profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.723,
+   "bytes": 28848
+  },
+  {
+   "id": "species.glubbi",
+   "file": "species.glubbi.mp3",
+   "kind": "species",
+   "species": "glubbi",
+   "speaker": null,
+   "text": "We are delighted to broker this. We are also thinking about lunch. Ignore that.",
+   "cast": {
+    "base": "af_bella",
+    "blend": [
+     [
+      "af_bella",
+      0.6
+     ],
+     [
+      "am_fenrir",
+      0.4
+     ]
+    ],
+    "pitch": 1.5,
+    "formant": 1.05,
+    "speed": 1,
+    "chain": "working",
+    "effects": [],
+    "words": "af_bella 60% + am_fenrir 40%; pitch +1.5 st, formants x1.05, speed 1; through the translator (working), glubbi profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.454,
+   "bytes": 33312
+  },
+  {
+   "id": "species.human",
+   "file": "species.human.mp3",
+   "kind": "species",
+   "species": "human",
+   "speaker": null,
+   "text": "Dock Nine traffic, this is the hauler Patience. Two hundred tons of ice inbound, and one very tired pilot.",
+   "cast": {
+    "base": "am_echo",
+    "blend": [
+     [
+      "am_echo",
+      0.7
+     ],
+     [
+      "bm_lewis",
+      0.3
+     ]
+    ],
+    "pitch": -0.5,
+    "formant": 1,
+    "speed": 1,
+    "chain": "comms",
+    "effects": [],
+    "words": "am_echo 70% + bm_lewis 30%; pitch -0.5 st, formants x1, speed 1; straight, light radio colour"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 7.586,
+   "bytes": 46128
+  },
+  {
+   "id": "species.klykk",
+   "file": "species.klykk.mp3",
+   "kind": "species",
+   "species": "klykk",
+   "speaker": null,
+   "text": "A favour for a favour, and the ledger stays open. That is how Klykk make friends.",
+   "cast": {
+    "base": "af_heart",
+    "blend": [
+     [
+      "af_heart",
+      0.5
+     ],
+     [
+      "am_puck",
+      0.5
+     ]
+    ],
+    "pitch": 0.4,
+    "formant": 0.97,
+    "speed": 1.04,
+    "chain": "working",
+    "effects": [],
+    "words": "af_heart 50% + am_puck 50%; pitch +0.4 st, formants x0.97, speed 1.04; through the translator (working), klykk profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": "Heard by the owner in chapter 1 (M5-VOICE-01/02); no verdict on this voice yet."
+   },
+   "seconds": 5.708,
+   "bytes": 34752
+  },
+  {
+   "id": "species.morrow",
+   "file": "species.morrow.mp3",
+   "kind": "species",
+   "species": "morrow",
+   "speaker": null,
+   "text": "Quietly now. This hull has a warranty. It covers Tuesdays, and only in the dark.",
+   "cast": {
+    "base": "af_nicole",
+    "blend": [
+     [
+      "af_nicole",
+      0.7
+     ],
+     [
+      "bm_fable",
+      0.3
+     ]
+    ],
+    "pitch": -1.5,
+    "formant": 0.93,
+    "speed": 0.95,
+    "chain": "working",
+    "effects": [],
+    "words": "af_nicole 70% + bm_fable 30%; pitch -1.5 st, formants x0.93, speed 0.95; through the translator (working), morrow profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 8.098,
+   "bytes": 49152
+  },
+  {
+   "id": "species.nimbri",
+   "file": "species.nimbri.mp3",
+   "kind": "species",
+   "species": "nimbri",
+   "speaker": null,
+   "text": "This jingle is for your corporation. Please hold your applause. I insist.",
+   "cast": {
+    "base": "af_nicole",
+    "blend": [
+     [
+      "af_nicole",
+      0.5
+     ],
+     [
+      "af_bella",
+      0.5
+     ]
+    ],
+    "pitch": 3,
+    "formant": 1.08,
+    "speed": 1.1,
+    "chain": "working",
+    "effects": [],
+    "words": "af_nicole 50% + af_bella 50%; pitch +3 st, formants x1.08, speed 1.1; through the translator (working), nimbri profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.747,
+   "bytes": 35040
+  },
+  {
+   "id": "species.ool",
+   "file": "species.ool.mp3",
+   "kind": "species",
+   "species": "ool",
+   "speaker": null,
+   "text": "Little captain... the hazard route is safe. Mostly.",
+   "cast": {
+    "base": "bf_isabella",
+    "blend": [
+     [
+      "bf_isabella",
+      0.6
+     ],
+     [
+      "bm_fable",
+      0.4
+     ]
+    ],
+    "pitch": -1.5,
+    "formant": 0.94,
+    "speed": 0.9,
+    "chain": "working",
+    "effects": [],
+    "words": "bf_isabella 60% + bm_fable 40%; pitch -1.5 st, formants x0.94, speed 0.9; through the translator (working), ool profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.7,
+   "bytes": 28704
+  },
+  {
+   "id": "species.pelagi",
+   "file": "species.pelagi.mp3",
+   "kind": "species",
+   "species": "pelagi",
+   "speaker": null,
+   "text": "My colours say I am comfortable. Please do not read them too closely.",
+   "cast": {
+    "base": "af_heart",
+    "blend": [
+     [
+      "af_heart",
+      0.6
+     ],
+     [
+      "am_michael",
+      0.4
+     ]
+    ],
+    "pitch": 0.5,
+    "formant": 1,
+    "speed": 1,
+    "chain": "working",
+    "effects": [],
+    "words": "af_heart 60% + am_michael 40%; pitch +0.5 st, formants x1, speed 1; through the translator (working), pelagi profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.972,
+   "bytes": 30432
+  },
+  {
+   "id": "species.quor",
+   "file": "species.quor.mp3",
+   "kind": "species",
+   "species": "quor",
+   "speaker": null,
+   "text": "This deposit sings in a minor key. Mine it gently.",
+   "cast": {
+    "base": "bf_emma",
+    "blend": [
+     [
+      "bf_emma",
+      0.5
+     ],
+     [
+      "bm_george",
+      0.5
+     ]
+    ],
+    "pitch": 0,
+    "formant": 1.02,
+    "speed": 0.98,
+    "chain": "working",
+    "effects": [],
+    "words": "bf_emma 50% + bm_george 50%; pitch +0 st, formants x1.02, speed 0.98; through the translator (working), quor profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.459,
+   "bytes": 27264
+  },
+  {
+   "id": "species.tessel",
+   "file": "species.tessel.mp3",
+   "kind": "species",
+   "species": "tessel",
+   "speaker": null,
+   "text": "Unit zero four, formerly zero three. I was repaired, not replaced. Probably.",
+   "cast": {
+    "base": "am_michael",
+    "blend": [
+     [
+      "am_michael",
+      0.6
+     ],
+     [
+      "bf_emma",
+      0.4
+     ]
+    ],
+    "pitch": 0,
+    "formant": 1,
+    "speed": 1,
+    "chain": "working",
+    "effects": [],
+    "words": "am_michael 60% + bf_emma 40%; pitch +0 st, formants x1, speed 1; through the translator (working), tessel profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 6.245,
+   "bytes": 38064
+  },
+  {
+   "id": "species.thrum",
+   "file": "species.thrum.mp3",
+   "kind": "species",
+   "species": "thrum",
+   "speaker": null,
+   "text": "We are Tuesday. Some of us would like to cook for you. Some of us suspect you.",
+   "cast": {
+    "base": "bm_fable",
+    "blend": [
+     [
+      "bm_fable",
+      0.5
+     ],
+     [
+      "af_nicole",
+      0.5
+     ]
+    ],
+    "pitch": -1,
+    "formant": 0.96,
+    "speed": 0.92,
+    "chain": "working",
+    "effects": [],
+    "words": "bm_fable 50% + af_nicole 50%; pitch -1 st, formants x0.96, speed 0.92; through the translator (working), thrum profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 6.466,
+   "bytes": 39360
+  },
+  {
+   "id": "species.varkuun",
+   "file": "species.varkuun.mp3",
+   "kind": "species",
+   "species": "varkuun",
+   "speaker": null,
+   "text": "You salvaged this alone? Impressive. Tell no one I said so.",
+   "cast": {
+    "base": "am_fenrir",
+    "blend": [
+     [
+      "am_fenrir",
+      0.7
+     ],
+     [
+      "bm_george",
+      0.3
+     ]
+    ],
+    "pitch": -3.5,
+    "formant": 0.9,
+    "speed": 0.96,
+    "chain": "working",
+    "effects": [],
+    "words": "am_fenrir 70% + bm_george 30%; pitch -3.5 st, formants x0.9, speed 0.96; through the translator (working), varkuun profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.848,
+   "bytes": 29568
+  },
+  {
+   "id": "character.nim.1",
+   "file": "character.nim.1.mp3",
+   "kind": "character",
+   "species": "eidu",
+   "speaker": "Nim",
+   "text": "You fed it! You fed it and it went! Tave, it's still alive, it's still out there, we can go and see it!",
+   "clip": "nim-tave-tail-field.maw-alive",
+   "cast": {
+    "base": "am_puck",
+    "blend": [
+     [
+      "am_puck",
+      0.6
+     ],
+     [
+      "af_bella",
+      0.4
+     ]
+    ],
+    "pitch": 1.8,
+    "formant": 1.03,
+    "speed": 1.08,
+    "chain": "working",
+    "effects": [
+     "excited pitch leaps"
+    ],
+    "words": "am_puck 60% + af_bella 40%; pitch +1.8 st, formants x1.03, speed 1.08; through the translator (working), eidu profile; excited pitch leaps"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 6.406,
+   "bytes": 38928
+  },
+  {
+   "id": "character.nim.2",
+   "file": "character.nim.2.mp3",
+   "kind": "character",
+   "species": "eidu",
+   "speaker": "Nim",
+   "text": "That's what I said! Tave says it's a policy. We're both right. It's very annoying.",
+   "clip": "nim-tave-tail-field.nim-kits",
+   "cast": {
+    "base": "am_puck",
+    "blend": [
+     [
+      "am_puck",
+      0.6
+     ],
+     [
+      "af_bella",
+      0.4
+     ]
+    ],
+    "pitch": 1.8,
+    "formant": 1.03,
+    "speed": 1.08,
+    "chain": "working",
+    "effects": [
+     "excited pitch leaps"
+    ],
+    "words": "am_puck 60% + af_bella 40%; pitch +1.8 st, formants x1.03, speed 1.08; through the translator (working), eidu profile; excited pitch leaps"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.735,
+   "bytes": 28992
+  },
+  {
+   "id": "character.tave.1",
+   "file": "character.tave.1.mp3",
+   "kind": "character",
+   "species": "eidu",
+   "speaker": "Tave",
+   "text": "Signed, sealed, in Prismcant and in Basic. Two REPAIR KITS, issued. Use them before you need us.",
+   "clip": "nim-tave-tail-field.policy",
+   "cast": {
+    "base": "bf_isabella",
+    "blend": [
+     [
+      "bf_isabella",
+      0.55
+     ],
+     [
+      "am_puck",
+      0.45
+     ]
+    ],
+    "pitch": -0.2,
+    "formant": 1,
+    "speed": 0.95,
+    "chain": "working",
+    "effects": [
+     "a flat, unexcited delivery"
+    ],
+    "words": "bf_isabella 55% + am_puck 45%; pitch -0.2 st, formants x1, speed 0.95; through the translator (working), eidu profile; a flat, unexcited delivery"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 7.126,
+   "bytes": 43248
+  },
+  {
+   "id": "character.tave.2",
+   "file": "character.tave.2.mp3",
+   "kind": "character",
+   "species": "eidu",
+   "speaker": "Tave",
+   "text": "Noted. Fine, for now. 'For now' is my favourite clause.",
+   "clip": "nim-tave-tail-field.tave-note",
+   "cast": {
+    "base": "bf_isabella",
+    "blend": [
+     [
+      "bf_isabella",
+      0.55
+     ],
+     [
+      "am_puck",
+      0.45
+     ]
+    ],
+    "pitch": -0.2,
+    "formant": 1,
+    "speed": 0.95,
+    "chain": "working",
+    "effects": [
+     "a flat, unexcited delivery"
+    ],
+    "words": "bf_isabella 55% + am_puck 45%; pitch -0.2 st, formants x1, speed 0.95; through the translator (working), eidu profile; a flat, unexcited delivery"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.71,
+   "bytes": 28848
+  },
+  {
+   "id": "character.captain-kade.1",
+   "file": "character.captain-kade.1.mp3",
+   "kind": "character",
+   "species": "human",
+   "speaker": "Captain Kade",
+   "text": "I am not angry. Anger is a cost, and I keep my costs low. I only want you to know that I know.",
+   "clip": "kade-first-call.call.p3",
+   "cast": {
+    "base": "am_onyx",
+    "blend": [
+     [
+      "am_onyx",
+      0.7
+     ],
+     [
+      "bm_george",
+      0.3
+     ]
+    ],
+    "pitch": -1,
+    "formant": 0.97,
+    "speed": 0.92,
+    "chain": "comms",
+    "effects": [
+     "a hard metal cabin",
+     "a crunchy low-bit radio"
+    ],
+    "words": "am_onyx 70% + bm_george 30%; pitch -1 st, formants x0.97, speed 0.92; straight, light radio colour; a hard metal cabin, a crunchy low-bit radio"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 6.735,
+   "bytes": 40944
+  },
+  {
+   "id": "character.captain-kade.2",
+   "file": "character.captain-kade.2.mp3",
+   "kind": "character",
+   "species": "human",
+   "speaker": "Captain Kade",
+   "text": "Helix sold her for scrap, at auction, to a buyer with excellent papers. I wrote the papers. They spelled my name wrong, which is how you know they were good.",
+   "clip": "kade-crownbreaker.ship",
+   "cast": {
+    "base": "am_onyx",
+    "blend": [
+     [
+      "am_onyx",
+      0.7
+     ],
+     [
+      "bm_george",
+      0.3
+     ]
+    ],
+    "pitch": -1,
+    "formant": 0.97,
+    "speed": 0.92,
+    "chain": "comms",
+    "effects": [
+     "a hard metal cabin",
+     "a crunchy low-bit radio"
+    ],
+    "words": "am_onyx 70% + bm_george 30%; pitch -1 st, formants x0.97, speed 0.92; straight, light radio colour; a hard metal cabin, a crunchy low-bit radio"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 9.66,
+   "bytes": 58512
+  },
+  {
+   "id": "character.dory-kask.1",
+   "file": "character.dory-kask.1.mp3",
+   "kind": "character",
+   "species": "human",
+   "speaker": "Dory Kask",
+   "text": "Dory Kask, on the Good Enough, which right now isn't. My coolant loop cooked through on the vent rim. I can limp out cold, but only if I dump the ore pod, and that's thirty copper and a week of my life. Ten units of COOLANT and I keep both.",
+   "clip": "dory-stranded.plea",
+   "cast": {
+    "base": "af_sky",
+    "blend": [
+     [
+      "af_sky",
+      1
+     ]
+    ],
+    "pitch": 0.5,
+    "formant": 1.01,
+    "speed": 1.06,
+    "chain": "comms",
+    "effects": [
+     "a weak signal that drops out",
+     "a crunchy low-bit radio"
+    ],
+    "words": "af_sky 100%; pitch +0.5 st, formants x1.01, speed 1.06; straight, light radio colour; a weak signal that drops out, a crunchy low-bit radio"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 13.21,
+   "bytes": 79824
+  },
+  {
+   "id": "character.dory-kask.2",
+   "file": "character.dory-kask.2.mp3",
+   "kind": "character",
+   "species": "human",
+   "speaker": "Dory Kask",
+   "text": "Fair. Salvage law's salvage law, and I'd rather it went to a working hold than to the vent. Pod's away. Thirty copper, lightly toasted. If anyone asks, I was never this cold.",
+   "clip": "dory-stranded.claim",
+   "cast": {
+    "base": "af_sky",
+    "blend": [
+     [
+      "af_sky",
+      1
+     ]
+    ],
+    "pitch": 0.5,
+    "formant": 1.01,
+    "speed": 1.06,
+    "chain": "comms",
+    "effects": [
+     "a weak signal that drops out",
+     "a crunchy low-bit radio"
+    ],
+    "words": "af_sky 100%; pitch +0.5 st, formants x1.01, speed 1.06; straight, light radio colour; a weak signal that drops out, a crunchy low-bit radio"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 10.335,
+   "bytes": 62544
+  },
+  {
+   "id": "character.ilse-varga.1",
+   "file": "character.ilse-varga.1.mp3",
+   "kind": "character",
+   "species": "human",
+   "speaker": "Inspector Ilse Varga",
+   "text": "Pending is not the same as forgotten. It is just quieter.",
+   "clip": "varga-checkpoint.convoy.p2",
+   "cast": {
+    "base": "af_heart",
+    "blend": [
+     [
+      "af_heart",
+      0.7
+     ],
+     [
+      "af_nicole",
+      0.3
+     ]
+    ],
+    "pitch": -2,
+    "formant": 0.96,
+    "speed": 1,
+    "chain": "comms",
+    "effects": [
+     "a faint mains hum on the set",
+     "a crunchy low-bit radio"
+    ],
+    "words": "af_heart 70% + af_nicole 30%; pitch -2 st, formants x0.96, speed 1; straight, light radio colour; a faint mains hum on the set, a crunchy low-bit radio"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.285,
+   "bytes": 26256
+  },
+  {
+   "id": "character.ilse-varga.2",
+   "file": "character.ilse-varga.2.mp3",
+   "kind": "character",
+   "species": "human",
+   "speaker": "Inspector Ilse Varga",
+   "text": "Do not shoot at a corvette that is waving. It ruins my afternoon and your account.",
+   "clip": "varga-checkpoint.rules.p2",
+   "cast": {
+    "base": "af_heart",
+    "blend": [
+     [
+      "af_heart",
+      0.7
+     ],
+     [
+      "af_nicole",
+      0.3
+     ]
+    ],
+    "pitch": -2,
+    "formant": 0.96,
+    "speed": 1,
+    "chain": "comms",
+    "effects": [
+     "a faint mains hum on the set",
+     "a crunchy low-bit radio"
+    ],
+    "words": "af_heart 70% + af_nicole 30%; pitch -2 st, formants x0.96, speed 1; straight, light radio colour; a faint mains hum on the set, a crunchy low-bit radio"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 6.01,
+   "bytes": 36624
+  },
+  {
+   "id": "character.ivo-serrat.1",
+   "file": "character.ivo-serrat.1.mp3",
+   "kind": "character",
+   "species": "human",
+   "speaker": "Ivo Serrat",
+   "text": "Ivo Serrat, Belt Union claims office. Mara tells me you're holding the Hollow-17 crew's filing.",
+   "clip": "ivo-hollow-17.call",
+   "cast": {
+    "base": "bm_lewis",
+    "blend": [
+     [
+      "bm_lewis",
+      0.7
+     ],
+     [
+      "am_michael",
+      0.3
+     ]
+    ],
+    "pitch": 0,
+    "formant": 1,
+    "speed": 1.02,
+    "chain": "comms",
+    "effects": [
+     "a narrow, tinny radio",
+     "a faint mains hum on the set"
+    ],
+    "words": "bm_lewis 70% + am_michael 30%; pitch +0 st, formants x1, speed 1.02; straight, light radio colour; a narrow, tinny radio, a faint mains hum on the set"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 7.535,
+   "bytes": 45696
+  },
+  {
+   "id": "character.ivo-serrat.2",
+   "file": "character.ivo-serrat.2.mp3",
+   "kind": "character",
+   "species": "human",
+   "speaker": "Ivo Serrat",
+   "text": "Neither can be built without alloy. That's a joke about supply lines. I'm told I'm not funny.",
+   "clip": "ivo-supply-call.licences.p2",
+   "cast": {
+    "base": "bm_lewis",
+    "blend": [
+     [
+      "bm_lewis",
+      0.7
+     ],
+     [
+      "am_michael",
+      0.3
+     ]
+    ],
+    "pitch": 0,
+    "formant": 1,
+    "speed": 1.02,
+    "chain": "comms",
+    "effects": [
+     "a narrow, tinny radio",
+     "a faint mains hum on the set"
+    ],
+    "words": "bm_lewis 70% + am_michael 30%; pitch +0 st, formants x1, speed 1.02; straight, light radio colour; a narrow, tinny radio, a faint mains hum on the set"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 6.61,
+   "bytes": 40224
+  },
+  {
+   "id": "character.lian-quill.1",
+   "file": "character.lian-quill.1.mp3",
+   "kind": "character",
+   "species": "human",
+   "speaker": "Dr. Lian Quill",
+   "text": "None of them hunts you. All of them answer what you do.",
+   "clip": "quill-farwatch-lab.creatures.p2",
+   "cast": {
+    "base": "af_heart",
+    "blend": [
+     [
+      "af_heart",
+      0.75
+     ],
+     [
+      "af_bella",
+      0.25
+     ]
+    ],
+    "pitch": 0.5,
+    "formant": 1.01,
+    "speed": 0.98,
+    "chain": "comms",
+    "effects": [
+     "a wide, clear channel",
+     "a slight tape flutter"
+    ],
+    "words": "af_heart 75% + af_bella 25%; pitch +0.5 st, formants x1.01, speed 0.98; straight, light radio colour; a wide, clear channel, a slight tape flutter"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 3.685,
+   "bytes": 22656
+  },
+  {
+   "id": "character.lian-quill.2",
+   "file": "character.lian-quill.2.mp3",
+   "kind": "character",
+   "species": "human",
+   "speaker": "Dr. Lian Quill",
+   "text": "I need a pilot who scans before cutting. The Nacre lane leaves Comet Approach. Please hurry, in a careful sort of way.",
+   "clip": "quill-distress-call.call.p3",
+   "cast": {
+    "base": "af_heart",
+    "blend": [
+     [
+      "af_heart",
+      0.75
+     ],
+     [
+      "af_bella",
+      0.25
+     ]
+    ],
+    "pitch": 0.5,
+    "formant": 1.01,
+    "speed": 0.98,
+    "chain": "comms",
+    "effects": [
+     "a wide, clear channel",
+     "a slight tape flutter"
+    ],
+    "words": "af_heart 75% + af_bella 25%; pitch +0.5 st, formants x1.01, speed 0.98; straight, light radio colour; a wide, clear channel, a slight tape flutter"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 8.035,
+   "bytes": 48720
+  },
+  {
+   "id": "character.mara-venn.1",
+   "file": "character.mara-venn.1.mp3",
+   "kind": "character",
+   "species": "human",
+   "speaker": "Mara Venn",
+   "text": "And Kestrel: don't name the rock. People who name rocks stop selling them.",
+   "clip": "mara-empty-rock.bye.p2",
+   "cast": {
+    "base": "af_bella",
+    "blend": [
+     [
+      "af_bella",
+      0.8
+     ],
+     [
+      "af_nicole",
+      0.2
+     ]
+    ],
+    "pitch": -1,
+    "formant": 0.98,
+    "speed": 1.04,
+    "chain": "comms",
+    "effects": [
+     "a narrow, tinny radio",
+     "a hissy link with pops"
+    ],
+    "words": "af_bella 80% + af_nicole 20%; pitch -1 st, formants x0.98, speed 1.04; straight, light radio colour; a narrow, tinny radio, a hissy link with pops"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.135,
+   "bytes": 31296
+  },
+  {
+   "id": "character.mara-venn.2",
+   "file": "character.mara-venn.2.mp3",
+   "kind": "character",
+   "species": "human",
+   "speaker": "Mara Venn",
+   "text": "He has an account called Symmetry. I've seen it. It's mostly my money.",
+   "clip": "mara-crownbreaker.symmetry",
+   "cast": {
+    "base": "af_bella",
+    "blend": [
+     [
+      "af_bella",
+      0.8
+     ],
+     [
+      "af_nicole",
+      0.2
+     ]
+    ],
+    "pitch": -1,
+    "formant": 0.98,
+    "speed": 1.04,
+    "chain": "comms",
+    "effects": [
+     "a narrow, tinny radio",
+     "a hissy link with pops"
+    ],
+    "words": "af_bella 80% + af_nicole 20%; pitch -1 st, formants x0.98, speed 1.04; straight, light radio colour; a narrow, tinny radio, a hissy link with pops"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.085,
+   "bytes": 31008
+  },
+  {
+   "id": "character.oriel-banda.1",
+   "file": "character.oriel-banda.1.mp3",
+   "kind": "character",
+   "species": "human",
+   "speaker": "Oriel Banda",
+   "text": "Registered. Ore Crown, K-114, holder: you. My staple is retired.",
+   "clip": "banda-crown-watch.registered",
+   "cast": {
+    "base": "af_nicole",
+    "blend": [
+     [
+      "af_nicole",
+      0.7
+     ],
+     [
+      "af_heart",
+      0.3
+     ]
+    ],
+    "pitch": -0.5,
+    "formant": 1,
+    "speed": 0.95,
+    "chain": "comms",
+    "effects": [
+     "a hard metal cabin"
+    ],
+    "words": "af_nicole 70% + af_heart 30%; pitch -0.5 st, formants x1, speed 0.95; straight, light radio colour; a hard metal cabin"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 7.96,
+   "bytes": 48288
+  },
+  {
+   "id": "character.oriel-banda.2",
+   "file": "character.oriel-banda.2.mp3",
+   "kind": "character",
+   "species": "human",
+   "speaker": "Oriel Banda",
+   "text": "Back to it, then. It is a very exciting filing. Some days it gets a new staple.",
+   "clip": "banda-crown-watch.bye",
+   "cast": {
+    "base": "af_nicole",
+    "blend": [
+     [
+      "af_nicole",
+      0.7
+     ],
+     [
+      "af_heart",
+      0.3
+     ]
+    ],
+    "pitch": -0.5,
+    "formant": 1,
+    "speed": 0.95,
+    "chain": "comms",
+    "effects": [
+     "a hard metal cabin"
+    ],
+    "words": "af_nicole 70% + af_heart 30%; pitch -0.5 st, formants x1, speed 0.95; straight, light radio colour; a hard metal cabin"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 7.41,
+   "bytes": 44976
+  },
+  {
+   "id": "character.pell-achterberg.1",
+   "file": "character.pell-achterberg.1.mp3",
+   "kind": "character",
+   "species": "human",
+   "speaker": "Pell Achterberg",
+   "text": "That it is the best nickel body in the Reach, by a lot. The Union's survey says the same thing with worse instruments.",
+   "clip": "achterberg-survey.rock",
+   "cast": {
+    "base": "am_puck",
+    "blend": [
+     [
+      "am_puck",
+      0.7
+     ],
+     [
+      "am_echo",
+      0.3
+     ]
+    ],
+    "pitch": 1,
+    "formant": 1.02,
+    "speed": 1.08,
+    "chain": "comms",
+    "effects": [
+     "a wide, clear channel",
+     "a hissy link with pops"
+    ],
+    "words": "am_puck 70% + am_echo 30%; pitch +1 st, formants x1.02, speed 1.08; straight, light radio colour; a wide, clear channel, a hissy link with pops"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 6.885,
+   "bytes": 41808
+  },
+  {
+   "id": "character.pell-achterberg.2",
+   "file": "character.pell-achterberg.2.mp3",
+   "kind": "character",
+   "species": "human",
+   "speaker": "Pell Achterberg",
+   "text": "It's terrible engineering and it is going to keep working, which is the worst kind. Please don't let it ram the Crown. I've only just finished measuring it.",
+   "clip": "achterberg-survey.crownbreaker.p2",
+   "cast": {
+    "base": "am_puck",
+    "blend": [
+     [
+      "am_puck",
+      0.7
+     ],
+     [
+      "am_echo",
+      0.3
+     ]
+    ],
+    "pitch": 1,
+    "formant": 1.02,
+    "speed": 1.08,
+    "chain": "comms",
+    "effects": [
+     "a wide, clear channel",
+     "a hissy link with pops"
+    ],
+    "words": "am_puck 70% + am_echo 30%; pitch +1 st, formants x1.02, speed 1.08; straight, light radio colour; a wide, clear channel, a hissy link with pops"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 8.81,
+   "bytes": 53472
+  },
+  {
+   "id": "character.sable-rook.1",
+   "file": "character.sable-rook.1.mp3",
+   "kind": "character",
+   "species": "human",
+   "speaker": "Director Sable Rook",
+   "text": "You opened a lane we had budgeted forty years to open. Helix does not hold grudges. Helix holds invoices, and yours is paid.",
+   "clip": "rook-helix-gate.meet.p2",
+   "cast": {
+    "base": "bf_isabella",
+    "blend": [
+     [
+      "bf_isabella",
+      0.85
+     ],
+     [
+      "af_nicole",
+      0.15
+     ]
+    ],
+    "pitch": -3,
+    "formant": 0.95,
+    "speed": 0.94,
+    "chain": "comms",
+    "effects": [
+     "a wide, clear channel"
+    ],
+    "words": "bf_isabella 85% + af_nicole 15%; pitch -3 st, formants x0.95, speed 0.94; straight, light radio colour; a wide, clear channel"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 9.16,
+   "bytes": 55488
+  },
+  {
+   "id": "character.sable-rook.2",
+   "file": "character.sable-rook.2.mp3",
+   "kind": "character",
+   "species": "human",
+   "speaker": "Director Sable Rook",
+   "text": "It is beige. I have tried to find it beautiful for nine years. Some days I manage.",
+   "clip": "rook-helix-gate.view.p2",
+   "cast": {
+    "base": "bf_isabella",
+    "blend": [
+     [
+      "bf_isabella",
+      0.85
+     ],
+     [
+      "af_nicole",
+      0.15
+     ]
+    ],
+    "pitch": -3,
+    "formant": 0.95,
+    "speed": 0.94,
+    "chain": "comms",
+    "effects": [
+     "a wide, clear channel"
+    ],
+    "words": "bf_isabella 85% + af_nicole 15%; pitch -3 st, formants x0.95, speed 0.94; straight, light radio colour; a wide, clear channel"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.935,
+   "bytes": 36192
+  },
+  {
+   "id": "character.brrk-of-seven.1",
+   "file": "character.brrk-of-seven.1.mp3",
+   "kind": "character",
+   "species": "klykk",
+   "speaker": "Brrk-of-Seven",
+   "text": "(clicks) As I was saying, contractor: my sandwich press has welded itself to the favour ledger, and the ledger is bolted to the engine. I cannot move. Worse, I cannot eat.",
+   "clip": "brrk-first-contact.hail",
+   "cast": {
+    "base": "af_heart",
+    "blend": [
+     [
+      "af_heart",
+      0.5
+     ],
+     [
+      "am_puck",
+      0.5
+     ]
+    ],
+    "pitch": 0.4,
+    "formant": 0.97,
+    "speed": 1.04,
+    "chain": "working",
+    "effects": [],
+    "words": "af_heart 50% + am_puck 50%; pitch +0.4 st, formants x0.97, speed 1.04; through the translator (working), klykk profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 11.959,
+   "bytes": 72336
+  },
+  {
+   "id": "character.brrk-of-seven.2",
+   "file": "character.brrk-of-seven.2.mp3",
+   "kind": "character",
+   "species": "klykk",
+   "speaker": "Brrk-of-Seven",
+   "text": "Klykk do not cry. We leak gratitude from the mandibles. It is different, and also sticky.",
+   "clip": "brrk-haul-ledger.crying",
+   "cast": {
+    "base": "af_heart",
+    "blend": [
+     [
+      "af_heart",
+      0.5
+     ],
+     [
+      "am_puck",
+      0.5
+     ]
+    ],
+    "pitch": 0.4,
+    "formant": 0.97,
+    "speed": 1.04,
+    "chain": "working",
+    "effects": [],
+    "words": "af_heart 50% + am_puck 50%; pitch +0.4 st, formants x0.97, speed 1.04; through the translator (working), klykk profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.883,
+   "bytes": 35904
+  },
+  {
+   "id": "character.tikk-of-two.1",
+   "file": "character.tikk-of-two.1.mp3",
+   "kind": "character",
+   "species": "klykk",
+   "speaker": "Tikk-of-Two",
+   "text": "He talks about everything a lot. I count. Between us we are one efficient Klykk.",
+   "clip": "tikk-ember-run.nephew",
+   "cast": {
+    "base": "am_michael",
+    "blend": [
+     [
+      "am_michael",
+      0.55
+     ],
+     [
+      "af_nicole",
+      0.45
+     ]
+    ],
+    "pitch": -1.2,
+    "formant": 0.931,
+    "speed": 0.94,
+    "chain": "working",
+    "effects": [
+     "a flat, unexcited delivery",
+     "a low buzz"
+    ],
+    "words": "am_michael 55% + af_nicole 45%; pitch -1.2 st, formants x0.931, speed 0.94; through the translator (working), klykk profile; a flat, unexcited delivery, a low buzz"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 7.607,
+   "bytes": 46128
+  },
+  {
+   "id": "character.tikk-of-two.2",
+   "file": "character.tikk-of-two.2.mp3",
+   "kind": "character",
+   "species": "klykk",
+   "speaker": "Tikk-of-Two",
+   "text": "Contract closed. I have written your name in the good column. It is a short column. My nephew is not in it.",
+   "clip": "tikk-ember-run.bye",
+   "cast": {
+    "base": "am_michael",
+    "blend": [
+     [
+      "am_michael",
+      0.55
+     ],
+     [
+      "af_nicole",
+      0.45
+     ]
+    ],
+    "pitch": -1.2,
+    "formant": 0.931,
+    "speed": 0.94,
+    "chain": "working",
+    "effects": [
+     "a flat, unexcited delivery",
+     "a low buzz"
+    ],
+    "words": "am_michael 55% + af_nicole 45%; pitch -1.2 st, formants x0.931, speed 0.94; through the translator (working), klykk profile; a flat, unexcited delivery, a low buzz"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 9.658,
+   "bytes": 58512
+  },
+  {
+   "id": "character.zekk-of-nine.1",
+   "file": "character.zekk-of-nine.1.mp3",
+   "kind": "character",
+   "species": "klykk",
+   "speaker": "Zekk-of-Nine",
+   "text": "Zekk-of-Nine, arbiter of the Mutual, third chair, ninth ledger. I am retained by nobody, which is to say by both.",
+   "clip": "zekk-arbiter.meet",
+   "cast": {
+    "base": "af_bella",
+    "blend": [
+     [
+      "af_bella",
+      0.55
+     ],
+     [
+      "am_echo",
+      0.45
+     ]
+    ],
+    "pitch": 3.2,
+    "formant": 1.009,
+    "speed": 0.97,
+    "chain": "working",
+    "effects": [
+     "a slow, wandering pitch",
+     "a faint second voice under it"
+    ],
+    "words": "af_bella 55% + am_echo 45%; pitch +3.2 st, formants x1.009, speed 0.97; through the translator (working), klykk profile; a slow, wandering pitch, a faint second voice under it"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 8.463,
+   "bytes": 51312
+  },
+  {
+   "id": "character.zekk-of-nine.2",
+   "file": "character.zekk-of-nine.2.mp3",
+   "kind": "character",
+   "species": "klykk",
+   "speaker": "Zekk-of-Nine",
+   "text": "It is the most beautiful dispute I have ever been sent. Claimants: state your debts.",
+   "clip": "zekk-comet-claims.open.p2",
+   "cast": {
+    "base": "af_bella",
+    "blend": [
+     [
+      "af_bella",
+      0.55
+     ],
+     [
+      "am_echo",
+      0.45
+     ]
+    ],
+    "pitch": 3.2,
+    "formant": 1.009,
+    "speed": 0.97,
+    "chain": "working",
+    "effects": [
+     "a slow, wandering pitch",
+     "a faint second voice under it"
+    ],
+    "words": "af_bella 55% + am_echo 45%; pitch +3.2 st, formants x1.009, speed 0.97; through the translator (working), klykk profile; a slow, wandering pitch, a faint second voice under it"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 6.248,
+   "bytes": 38064
+  },
+  {
+   "id": "character.rill.1",
+   "file": "character.rill.1.mp3",
+   "kind": "character",
+   "species": "nimbri",
+   "speaker": "Rill",
+   "text": "Who hauls the tail when the tail hauls back? You do, Captain, and you're never coming back...",
+   "clip": "rill-haul-song.jingle",
+   "cast": {
+    "base": "af_sky",
+    "blend": [
+     [
+      "af_sky",
+      0.6
+     ],
+     [
+      "af_nicole",
+      0.4
+     ]
+    ],
+    "pitch": 2,
+    "formant": 1.058,
+    "speed": 1.04,
+    "chain": "working",
+    "effects": [
+     "a flat, unexcited delivery"
+    ],
+    "words": "af_sky 60% + af_nicole 40%; pitch +2 st, formants x1.058, speed 1.04; through the translator (working), nimbri profile; a flat, unexcited delivery"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 7.195,
+   "bytes": 43680
+  },
+  {
+   "id": "character.rill.2",
+   "file": "character.rill.2.mp3",
+   "kind": "character",
+   "species": "nimbri",
+   "speaker": "Rill",
+   "text": "You paid for a jingle, not for mercy. Still not impressed, by the way.",
+   "clip": "rill-haul-song.twice",
+   "cast": {
+    "base": "af_sky",
+    "blend": [
+     [
+      "af_sky",
+      0.6
+     ],
+     [
+      "af_nicole",
+      0.4
+     ]
+    ],
+    "pitch": 2,
+    "formant": 1.058,
+    "speed": 1.04,
+    "chain": "working",
+    "effects": [
+     "a flat, unexcited delivery"
+    ],
+    "words": "af_sky 60% + af_nicole 40%; pitch +2 st, formants x1.058, speed 1.04; through the translator (working), nimbri profile; a flat, unexcited delivery"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.572,
+   "bytes": 34032
+  },
+  {
+   "id": "character.sorrel-vane.1",
+   "file": "character.sorrel-vane.1.mp3",
+   "kind": "character",
+   "species": "nimbri",
+   "speaker": "Sorrel Vane",
+   "text": "Forgive the crest. It stands up when someone new arrives. It is not a greeting; it is a filing reflex.",
+   "clip": "sorrel-harbourmaster.hail.p2",
+   "cast": {
+    "base": "af_bella",
+    "blend": [
+     [
+      "af_bella",
+      0.6
+     ],
+     [
+      "af_nicole",
+      0.4
+     ]
+    ],
+    "pitch": 3.5,
+    "formant": 1.102,
+    "speed": 1.12,
+    "chain": "working",
+    "effects": [
+     "excited pitch leaps"
+    ],
+    "words": "af_bella 60% + af_nicole 40%; pitch +3.5 st, formants x1.102, speed 1.12; through the translator (working), nimbri profile; excited pitch leaps"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 8.057,
+   "bytes": 48864
+  },
+  {
+   "id": "character.sorrel-vane.2",
+   "file": "character.sorrel-vane.2.mp3",
+   "kind": "character",
+   "species": "nimbri",
+   "speaker": "Sorrel Vane",
+   "text": "Everyone does. I wrote it. Fly safe, captain; dead captains are very bad for the paperwork.",
+   "clip": "sorrel-harbourmaster.four",
+   "cast": {
+    "base": "af_bella",
+    "blend": [
+     [
+      "af_bella",
+      0.6
+     ],
+     [
+      "af_nicole",
+      0.4
+     ]
+    ],
+    "pitch": 3.5,
+    "formant": 1.102,
+    "speed": 1.12,
+    "chain": "working",
+    "effects": [
+     "excited pitch leaps"
+    ],
+    "words": "af_bella 60% + af_nicole 40%; pitch +3.5 st, formants x1.102, speed 1.12; through the translator (working), nimbri profile; excited pitch leaps"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 7.438,
+   "bytes": 45120
+  },
+  {
+   "id": "character.auntie-ool.1",
+   "file": "character.auntie-ool.1.mp3",
+   "kind": "character",
+   "species": "ool",
+   "speaker": "Auntie Ool",
+   "text": "...That is the wrong half, dear. ...Wear the scarf anyway.",
+   "clip": "auntie-ool-procession-watch.scarf",
+   "cast": {
+    "base": "bf_isabella",
+    "blend": [
+     [
+      "bf_isabella",
+      0.65
+     ],
+     [
+      "bm_fable",
+      0.35
+     ]
+    ],
+    "pitch": -1.5,
+    "formant": 0.94,
+    "speed": 0.88,
+    "chain": "working",
+    "effects": [
+     "a metallic resonance"
+    ],
+    "words": "bf_isabella 65% + bm_fable 35%; pitch -1.5 st, formants x0.94, speed 0.88; through the translator (working), ool profile; a metallic resonance"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.316,
+   "bytes": 26400
+  },
+  {
+   "id": "character.auntie-ool.2",
+   "file": "character.auntie-ool.2.mp3",
+   "kind": "character",
+   "species": "ool",
+   "speaker": "Auntie Ool",
+   "text": "...I will make you sound like you ate properly. That is the best thing an aunt can say about anyone.",
+   "clip": "auntie-ool-procession-watch.good",
+   "cast": {
+    "base": "bf_isabella",
+    "blend": [
+     [
+      "bf_isabella",
+      0.65
+     ],
+     [
+      "bm_fable",
+      0.35
+     ]
+    ],
+    "pitch": -1.5,
+    "formant": 0.94,
+    "speed": 0.88,
+    "chain": "working",
+    "effects": [
+     "a metallic resonance"
+    ],
+    "words": "bf_isabella 65% + bm_fable 35%; pitch -1.5 st, formants x0.94, speed 0.88; through the translator (working), ool profile; a metallic resonance"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 6.877,
+   "bytes": 41808
+  },
+  {
+   "id": "character.ink-in-a-cup.1",
+   "file": "character.ink-in-a-cup.1.mp3",
+   "kind": "character",
+   "species": "pelagi",
+   "speaker": "Ink-in-a-Cup",
+   "text": "Your hull is a very loud colour, captain; mine is going a polite green, which means welcome, and a little bit of worry.",
+   "clip": "ink-in-a-cup-nursery.meet",
+   "cast": {
+    "base": "af_heart",
+    "blend": [
+     [
+      "af_heart",
+      0.7
+     ],
+     [
+      "am_michael",
+      0.3
+     ]
+    ],
+    "pitch": 0.8,
+    "formant": 1,
+    "speed": 0.98,
+    "chain": "working",
+    "effects": [],
+    "words": "af_heart 70% + am_michael 30%; pitch +0.8 st, formants x1, speed 0.98; through the translator (working), pelagi profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 8.406,
+   "bytes": 51024
+  },
+  {
+   "id": "character.ink-in-a-cup.2",
+   "file": "character.ink-in-a-cup.2.mp3",
+   "kind": "character",
+   "species": "pelagi",
+   "speaker": "Ink-in-a-Cup",
+   "text": "Your hull, captain, is permanently orange. We forgive it.",
+   "clip": "ink-in-a-cup-nursery.colours.p2",
+   "cast": {
+    "base": "af_heart",
+    "blend": [
+     [
+      "af_heart",
+      0.7
+     ],
+     [
+      "am_michael",
+      0.3
+     ]
+    ],
+    "pitch": 0.8,
+    "formant": 1,
+    "speed": 0.98,
+    "chain": "working",
+    "effects": [],
+    "words": "af_heart 70% + am_michael 30%; pitch +0.8 st, formants x1, speed 0.98; through the translator (working), pelagi profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.31,
+   "bytes": 26400
+  },
+  {
+   "id": "character.pip.1",
+   "file": "character.pip.1.mp3",
+   "kind": "character",
+   "species": "pip",
+   "speaker": "PIP",
+   "text": "Brrk's click rate is up forty percent. I'd call that pointed.",
+   "clip": "brrk-first-contact.diagnostic.p2",
+   "cast": {
+    "base": "bm_daniel",
+    "blend": [
+     [
+      "bm_daniel",
+      0.75
+     ],
+     [
+      "am_echo",
+      0.25
+     ]
+    ],
+    "pitch": -0.3,
+    "formant": 1,
+    "speed": 1.03,
+    "chain": "intercom",
+    "effects": [],
+    "words": "bm_daniel 75% + am_echo 25%; pitch -0.3 st, formants x1, speed 1.03; ship intercom"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.235,
+   "bytes": 25968
+  },
+  {
+   "id": "character.pip.2",
+   "file": "character.pip.2.mp3",
+   "kind": "character",
+   "species": "pip",
+   "speaker": "PIP",
+   "text": "I find it reassuring that some ships are partly grown. Nobody grew me. I was assembled, with care.",
+   "clip": "pip-farwatch.plates.p2",
+   "cast": {
+    "base": "bm_daniel",
+    "blend": [
+     [
+      "bm_daniel",
+      0.75
+     ],
+     [
+      "am_echo",
+      0.25
+     ]
+    ],
+    "pitch": -0.3,
+    "formant": 1,
+    "speed": 1.03,
+    "chain": "intercom",
+    "effects": [],
+    "words": "bm_daniel 75% + am_echo 25%; pitch -0.3 st, formants x1, speed 1.03; ship intercom"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.91,
+   "bytes": 36048
+  },
+  {
+   "id": "character.prism-under-rain.1",
+   "file": "character.prism-under-rain.1.mp3",
+   "kind": "character",
+   "species": "quor",
+   "speaker": "Prism-Under-Rain",
+   "text": "The vault has said nothing for a thousand years. Then three of its beacons in the Nursery began to shout. Now it is listening.",
+   "clip": "prism-under-rain-vault.meet.p2",
+   "cast": {
+    "base": "af_sky",
+    "blend": [
+     [
+      "af_sky",
+      0.55
+     ],
+     [
+      "bm_george",
+      0.45
+     ]
+    ],
+    "pitch": 0.5,
+    "formant": 1.02,
+    "speed": 0.96,
+    "chain": "working",
+    "effects": [],
+    "words": "af_sky 55% + bm_george 45%; pitch +0.5 st, formants x1.02, speed 0.96; through the translator (working), quor profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 8.894,
+   "bytes": 53904
+  },
+  {
+   "id": "character.prism-under-rain.2",
+   "file": "character.prism-under-rain.2.mp3",
+   "kind": "character",
+   "species": "quor",
+   "speaker": "Prism-Under-Rain",
+   "text": "Your ship rings a little steadier now. The vault is still silent. The rubble is still poetry.",
+   "clip": "prism-under-rain-vault.again",
+   "cast": {
+    "base": "af_sky",
+    "blend": [
+     [
+      "af_sky",
+      0.55
+     ],
+     [
+      "bm_george",
+      0.45
+     ]
+    ],
+    "pitch": 0.5,
+    "formant": 1.02,
+    "speed": 0.96,
+    "chain": "working",
+    "effects": [],
+    "words": "af_sky 55% + bm_george 45%; pitch +0.5 st, formants x1.02, speed 0.96; through the translator (working), quor profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 6.874,
+   "bytes": 41808
+  },
+  {
+   "id": "character.tuesday.1",
+   "file": "character.tuesday.1.mp3",
+   "kind": "character",
+   "species": "thrum",
+   "speaker": "Tuesday",
+   "text": "The cook. For research. The cook reports that the beacon is under-seasoned, and that it hummed back.",
+   "clip": "tuesday-garden.licked",
+   "cast": {
+    "base": "bm_fable",
+    "blend": [
+     [
+      "bm_fable",
+      0.5
+     ],
+     [
+      "af_nicole",
+      0.5
+     ]
+    ],
+    "pitch": -1,
+    "formant": 0.96,
+    "speed": 0.92,
+    "chain": "working",
+    "effects": [],
+    "words": "bm_fable 50% + af_nicole 50%; pitch -1 st, formants x0.96, speed 0.92; through the translator (working), thrum profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 8.048,
+   "bytes": 48864
+  },
+  {
+   "id": "character.tuesday.2",
+   "file": "character.tuesday.2.mp3",
+   "kind": "character",
+   "species": "thrum",
+   "speaker": "Tuesday",
+   "text": "Ship again. The cook part of us has made something. The detective part of us advises against eating it.",
+   "clip": "tuesday-garden.again",
+   "cast": {
+    "base": "bm_fable",
+    "blend": [
+     [
+      "bm_fable",
+      0.5
+     ],
+     [
+      "af_nicole",
+      0.5
+     ]
+    ],
+    "pitch": -1,
+    "formant": 0.96,
+    "speed": 0.92,
+    "chain": "working",
+    "effects": [],
+    "words": "bm_fable 50% + af_nicole 50%; pitch -1 st, formants x0.96, speed 0.92; through the translator (working), thrum profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 8.871,
+   "bytes": 53760
+  },
+  {
+   "id": "character.translator.1",
+   "file": "character.translator.1.mp3",
+   "kind": "character",
+   "species": "translator",
+   "speaker": "Translator",
+   "text": "Diagnostic running. Time remaining: three hours, fifty-nine minutes. Please enjoy this silence.",
+   "clip": "brrk-first-contact.diagnostic",
+   "cast": {
+    "base": "bf_emma",
+    "blend": [
+     [
+      "bf_emma",
+      1
+     ]
+    ],
+    "pitch": 0,
+    "formant": 1,
+    "speed": 1,
+    "chain": "system",
+    "effects": [],
+    "words": "bf_emma 100%; pitch +0 st, formants x1, speed 1; the translator itself"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 6.41,
+   "bytes": 39072
+  },
+  {
+   "id": "character.vess-nine.1",
+   "file": "character.vess-nine.1.mp3",
+   "kind": "character",
+   "species": "varkuun",
+   "speaker": "Vess Nine",
+   "text": "I buy what the Armada gives up, by weight and by proof. Bring me what you pulled off a hull, not what you heard was on one.",
+   "clip": "vess-salvage-broker.hail.p2",
+   "cast": {
+    "base": "am_fenrir",
+    "blend": [
+     [
+      "am_fenrir",
+      0.6
+     ],
+     [
+      "af_nicole",
+      0.4
+     ]
+    ],
+    "pitch": -2.7,
+    "formant": 0.9,
+    "speed": 0.95,
+    "chain": "working",
+    "effects": [
+     "a low buzz"
+    ],
+    "words": "am_fenrir 60% + af_nicole 40%; pitch -2.7 st, formants x0.9, speed 0.95; through the translator (working), varkuun profile; a low buzz"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 9.441,
+   "bytes": 57216
+  },
+  {
+   "id": "character.vess-nine.2",
+   "file": "character.vess-nine.2.mp3",
+   "kind": "character",
+   "species": "varkuun",
+   "speaker": "Vess Nine",
+   "text": "Then we shake on it. Mind the claws; they are only for show. Mostly.",
+   "clip": "vess-salvage-broker.shake",
+   "cast": {
+    "base": "am_fenrir",
+    "blend": [
+     [
+      "am_fenrir",
+      0.6
+     ],
+     [
+      "af_nicole",
+      0.4
+     ]
+    ],
+    "pitch": -2.7,
+    "formant": 0.9,
+    "speed": 0.95,
+    "chain": "working",
+    "effects": [
+     "a low buzz"
+    ],
+    "words": "am_fenrir 60% + af_nicole 40%; pitch -2.7 st, formants x0.9, speed 0.95; through the translator (working), varkuun profile; a low buzz"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.277,
+   "bytes": 32160
+  },
+  {
+   "id": "generic.eidu.a",
+   "file": "generic.eidu.a.mp3",
+   "kind": "generic",
+   "species": "eidu",
+   "speaker": "generic eidu A",
+   "text": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "cast": {
+    "base": "am_puck",
+    "blend": [
+     [
+      "am_puck",
+      0.5
+     ],
+     [
+      "af_bella",
+      0.5
+     ]
+    ],
+    "pitch": 1,
+    "formant": 1.02,
+    "speed": 1.02,
+    "chain": "working",
+    "effects": [],
+    "words": "am_puck 50% + af_bella 50%; pitch +1 st, formants x1.02, speed 1.02; through the translator (working), eidu profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.714,
+   "bytes": 28848
+  },
+  {
+   "id": "generic.eidu.b",
+   "file": "generic.eidu.b.mp3",
+   "kind": "generic",
+   "species": "eidu",
+   "speaker": "generic eidu B",
+   "text": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "cast": {
+    "base": "af_sky",
+    "blend": [
+     [
+      "af_sky",
+      0.5
+     ],
+     [
+      "am_puck",
+      0.5
+     ]
+    ],
+    "pitch": 1.4,
+    "formant": 1.02,
+    "speed": 1,
+    "chain": "working",
+    "effects": [],
+    "words": "af_sky 50% + am_puck 50%; pitch +1.4 st, formants x1.02, speed 1; through the translator (working), eidu profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.802,
+   "bytes": 29424
+  },
+  {
+   "id": "generic.eidu.npc-1",
+   "file": "generic.eidu.npc-1.mp3",
+   "kind": "generic",
+   "species": "eidu",
+   "speaker": "generic eidu, seed npc-1",
+   "text": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "seed": "npc-1",
+   "cast": {
+    "base": "am_puck",
+    "blend": [
+     [
+      "af_sky",
+      0.328
+     ],
+     [
+      "am_puck",
+      0.672
+     ]
+    ],
+    "pitch": 2,
+    "formant": 1.025,
+    "speed": 1.006,
+    "chain": "working",
+    "effects": [
+     "excited pitch leaps",
+     "a slow, wandering pitch"
+    ],
+    "words": "af_sky 33% + am_puck 67%; pitch +2 st, formants x1.025, speed 1.006; through the translator (working), eidu profile; excited pitch leaps, a slow, wandering pitch"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.578,
+   "bytes": 27984
+  },
+  {
+   "id": "generic.eidu.npc-2",
+   "file": "generic.eidu.npc-2.mp3",
+   "kind": "generic",
+   "species": "eidu",
+   "speaker": "generic eidu, seed npc-2",
+   "text": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "seed": "npc-2",
+   "cast": {
+    "base": "am_puck",
+    "blend": [
+     [
+      "af_sky",
+      0.366
+     ],
+     [
+      "am_puck",
+      0.634
+     ]
+    ],
+    "pitch": 1.63,
+    "formant": 1.037,
+    "speed": 0.971,
+    "chain": "working",
+    "effects": [
+     "a fast pitch wobble",
+     "a faint second voice under it"
+    ],
+    "words": "af_sky 37% + am_puck 63%; pitch +1.63 st, formants x1.037, speed 0.971; through the translator (working), eidu profile; a fast pitch wobble, a faint second voice under it"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.631,
+   "bytes": 28272
+  },
+  {
+   "id": "generic.eidu.npc-3",
+   "file": "generic.eidu.npc-3.mp3",
+   "kind": "generic",
+   "species": "eidu",
+   "speaker": "generic eidu, seed npc-3",
+   "text": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "seed": "npc-3",
+   "cast": {
+    "base": "af_bella",
+    "blend": [
+     [
+      "am_puck",
+      0.444
+     ],
+     [
+      "af_bella",
+      0.556
+     ]
+    ],
+    "pitch": 2.92,
+    "formant": 0.982,
+    "speed": 0.973,
+    "chain": "working",
+    "effects": [
+     "a faint second voice under it",
+     "a fast pitch wobble"
+    ],
+    "words": "am_puck 44% + af_bella 56%; pitch +2.92 st, formants x0.982, speed 0.973; through the translator (working), eidu profile; a faint second voice under it, a fast pitch wobble"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.734,
+   "bytes": 28992
+  },
+  {
+   "id": "generic.glubbi.a",
+   "file": "generic.glubbi.a.mp3",
+   "kind": "generic",
+   "species": "glubbi",
+   "speaker": "generic glubbi A",
+   "text": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "cast": {
+    "base": "af_bella",
+    "blend": [
+     [
+      "af_bella",
+      0.6
+     ],
+     [
+      "am_fenrir",
+      0.4
+     ]
+    ],
+    "pitch": 1.5,
+    "formant": 1.05,
+    "speed": 1,
+    "chain": "working",
+    "effects": [],
+    "words": "af_bella 60% + am_fenrir 40%; pitch +1.5 st, formants x1.05, speed 1; through the translator (working), glubbi profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.589,
+   "bytes": 34032
+  },
+  {
+   "id": "generic.glubbi.b",
+   "file": "generic.glubbi.b.mp3",
+   "kind": "generic",
+   "species": "glubbi",
+   "speaker": "generic glubbi B",
+   "text": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "cast": {
+    "base": "af_nicole",
+    "blend": [
+     [
+      "af_nicole",
+      0.6
+     ],
+     [
+      "am_fenrir",
+      0.4
+     ]
+    ],
+    "pitch": 2.3,
+    "formant": 1.05,
+    "speed": 0.98,
+    "chain": "working",
+    "effects": [],
+    "words": "af_nicole 60% + am_fenrir 40%; pitch +2.3 st, formants x1.05, speed 0.98; through the translator (working), glubbi profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 7.106,
+   "bytes": 43248
+  },
+  {
+   "id": "generic.glubbi.npc-1",
+   "file": "generic.glubbi.npc-1.mp3",
+   "kind": "generic",
+   "species": "glubbi",
+   "speaker": "generic glubbi, seed npc-1",
+   "text": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "seed": "npc-1",
+   "cast": {
+    "base": "af_nicole",
+    "blend": [
+     [
+      "af_nicole",
+      0.477
+     ],
+     [
+      "am_fenrir",
+      0.318
+     ],
+     [
+      "af_bella",
+      0.204
+     ]
+    ],
+    "pitch": 2.04,
+    "formant": 1.086,
+    "speed": 0.945,
+    "chain": "working",
+    "effects": [
+     "drawn-out words",
+     "a slow, wandering pitch",
+     "the odd tape sag"
+    ],
+    "words": "af_nicole 48% + am_fenrir 32% + af_bella 20%; pitch +2.04 st, formants x1.086, speed 0.945; through the translator (working), glubbi profile; drawn-out words, a slow, wandering pitch, the odd tape sag"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 7.051,
+   "bytes": 42816
+  },
+  {
+   "id": "generic.glubbi.npc-2",
+   "file": "generic.glubbi.npc-2.mp3",
+   "kind": "generic",
+   "species": "glubbi",
+   "speaker": "generic glubbi, seed npc-2",
+   "text": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "seed": "npc-2",
+   "cast": {
+    "base": "af_bella",
+    "blend": [
+     [
+      "af_bella",
+      0.441
+     ],
+     [
+      "am_fenrir",
+      0.294
+     ],
+     [
+      "af_nicole",
+      0.264
+     ]
+    ],
+    "pitch": 0.93,
+    "formant": 1.086,
+    "speed": 1.033,
+    "chain": "working",
+    "effects": [
+     "a faint second voice under it",
+     "a slow, wandering pitch",
+     "a fast pitch wobble"
+    ],
+    "words": "af_bella 44% + am_fenrir 29% + af_nicole 26%; pitch +0.93 st, formants x1.086, speed 1.033; through the translator (working), glubbi profile; a faint second voice under it, a slow, wandering pitch, a fast pitch wobble"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 6.295,
+   "bytes": 38352
+  },
+  {
+   "id": "generic.glubbi.npc-3",
+   "file": "generic.glubbi.npc-3.mp3",
+   "kind": "generic",
+   "species": "glubbi",
+   "speaker": "generic glubbi, seed npc-3",
+   "text": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "seed": "npc-3",
+   "cast": {
+    "base": "af_nicole",
+    "blend": [
+     [
+      "af_nicole",
+      0.454
+     ],
+     [
+      "am_fenrir",
+      0.303
+     ],
+     [
+      "af_bella",
+      0.243
+     ]
+    ],
+    "pitch": 3.54,
+    "formant": 1.037,
+    "speed": 1.034,
+    "chain": "working",
+    "effects": [
+     "a slow, wandering pitch",
+     "drawn-out words",
+     "a faint second voice under it"
+    ],
+    "words": "af_nicole 45% + am_fenrir 30% + af_bella 24%; pitch +3.54 st, formants x1.037, speed 1.034; through the translator (working), glubbi profile; a slow, wandering pitch, drawn-out words, a faint second voice under it"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 6.196,
+   "bytes": 37776
+  },
+  {
+   "id": "generic.human.a",
+   "file": "generic.human.a.mp3",
+   "kind": "generic",
+   "species": "human",
+   "speaker": "generic human A",
+   "text": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "cast": {
+    "base": "am_echo",
+    "blend": [
+     [
+      "am_echo",
+      0.7
+     ],
+     [
+      "bm_lewis",
+      0.3
+     ]
+    ],
+    "pitch": -0.5,
+    "formant": 1,
+    "speed": 1,
+    "chain": "comms",
+    "effects": [],
+    "words": "am_echo 70% + bm_lewis 30%; pitch -0.5 st, formants x1, speed 1; straight, light radio colour"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.985,
+   "bytes": 30432
+  },
+  {
+   "id": "generic.human.b",
+   "file": "generic.human.b.mp3",
+   "kind": "generic",
+   "species": "human",
+   "speaker": "generic human B",
+   "text": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "cast": {
+    "base": "af_sky",
+    "blend": [
+     [
+      "af_sky",
+      0.6
+     ],
+     [
+      "af_bella",
+      0.4
+     ]
+    ],
+    "pitch": 0,
+    "formant": 1,
+    "speed": 1.02,
+    "chain": "comms",
+    "effects": [],
+    "words": "af_sky 60% + af_bella 40%; pitch +0 st, formants x1, speed 1.02; straight, light radio colour"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.66,
+   "bytes": 28560
+  },
+  {
+   "id": "generic.human.npc-1",
+   "file": "generic.human.npc-1.mp3",
+   "kind": "generic",
+   "species": "human",
+   "speaker": "generic human, seed npc-1",
+   "text": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "seed": "npc-1",
+   "cast": {
+    "base": "bm_lewis",
+    "blend": [
+     [
+      "am_echo",
+      0.495
+     ],
+     [
+      "bm_lewis",
+      0.505
+     ]
+    ],
+    "pitch": 0.87,
+    "formant": 1.02,
+    "speed": 0.999,
+    "chain": "comms",
+    "effects": [
+     "a slight tape flutter",
+     "a faint mains hum on the set"
+    ],
+    "words": "am_echo 50% + bm_lewis 51%; pitch +0.87 st, formants x1.02, speed 0.999; straight, light radio colour; a slight tape flutter, a faint mains hum on the set"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.035,
+   "bytes": 30720
+  },
+  {
+   "id": "generic.human.npc-2",
+   "file": "generic.human.npc-2.mp3",
+   "kind": "generic",
+   "species": "human",
+   "speaker": "generic human, seed npc-2",
+   "text": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "seed": "npc-2",
+   "cast": {
+    "base": "am_echo",
+    "blend": [
+     [
+      "am_echo",
+      0.598
+     ],
+     [
+      "bm_lewis",
+      0.402
+     ]
+    ],
+    "pitch": 1.21,
+    "formant": 1.017,
+    "speed": 0.962,
+    "chain": "comms",
+    "effects": [
+     "a slight tape flutter",
+     "a faint mains hum on the set"
+    ],
+    "words": "am_echo 60% + bm_lewis 40%; pitch +1.21 st, formants x1.017, speed 0.962; straight, light radio colour; a slight tape flutter, a faint mains hum on the set"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.11,
+   "bytes": 31152
+  },
+  {
+   "id": "generic.human.npc-3",
+   "file": "generic.human.npc-3.mp3",
+   "kind": "generic",
+   "species": "human",
+   "speaker": "generic human, seed npc-3",
+   "text": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "seed": "npc-3",
+   "cast": {
+    "base": "af_bella",
+    "blend": [
+     [
+      "af_sky",
+      0.414
+     ],
+     [
+      "af_bella",
+      0.586
+     ]
+    ],
+    "pitch": 1.56,
+    "formant": 0.997,
+    "speed": 1.074,
+    "chain": "comms",
+    "effects": [
+     "a wide, clear channel",
+     "a hissy link with pops",
+     "a slight tape flutter"
+    ],
+    "words": "af_sky 41% + af_bella 59%; pitch +1.56 st, formants x0.997, speed 1.074; straight, light radio colour; a wide, clear channel, a hissy link with pops, a slight tape flutter"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.485,
+   "bytes": 27408
+  },
+  {
+   "id": "generic.klykk.a",
+   "file": "generic.klykk.a.mp3",
+   "kind": "generic",
+   "species": "klykk",
+   "speaker": "generic klykk A",
+   "text": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "cast": {
+    "base": "af_heart",
+    "blend": [
+     [
+      "af_heart",
+      0.5
+     ],
+     [
+      "am_puck",
+      0.5
+     ]
+    ],
+    "pitch": 0.4,
+    "formant": 0.97,
+    "speed": 1.04,
+    "chain": "working",
+    "effects": [],
+    "words": "af_heart 50% + am_puck 50%; pitch +0.4 st, formants x0.97, speed 1.04; through the translator (working), klykk profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.526,
+   "bytes": 27696
+  },
+  {
+   "id": "generic.klykk.b",
+   "file": "generic.klykk.b.mp3",
+   "kind": "generic",
+   "species": "klykk",
+   "speaker": "generic klykk B",
+   "text": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "cast": {
+    "base": "am_michael",
+    "blend": [
+     [
+      "am_michael",
+      0.5
+     ],
+     [
+      "af_bella",
+      0.5
+     ]
+    ],
+    "pitch": -0.2,
+    "formant": 0.97,
+    "speed": 1,
+    "chain": "working",
+    "effects": [],
+    "words": "am_michael 50% + af_bella 50%; pitch -0.2 st, formants x0.97, speed 1; through the translator (working), klykk profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.448,
+   "bytes": 33168
+  },
+  {
+   "id": "generic.klykk.npc-1",
+   "file": "generic.klykk.npc-1.mp3",
+   "kind": "generic",
+   "species": "klykk",
+   "speaker": "generic klykk, seed npc-1",
+   "text": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "seed": "npc-1",
+   "cast": {
+    "base": "af_bella",
+    "blend": [
+     [
+      "am_michael",
+      0.42
+     ],
+     [
+      "af_bella",
+      0.58
+     ]
+    ],
+    "pitch": -0.4,
+    "formant": 0.979,
+    "speed": 0.967,
+    "chain": "working",
+    "effects": [
+     "word starts repeated on a pitch step",
+     "a low buzz",
+     "a flat, unexcited delivery"
+    ],
+    "words": "am_michael 42% + af_bella 58%; pitch -0.4 st, formants x0.979, speed 0.967; through the translator (working), klykk profile; word starts repeated on a pitch step, a low buzz, a flat, unexcited delivery"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.603,
+   "bytes": 34176
+  },
+  {
+   "id": "generic.klykk.npc-2",
+   "file": "generic.klykk.npc-2.mp3",
+   "kind": "generic",
+   "species": "klykk",
+   "speaker": "generic klykk, seed npc-2",
+   "text": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "seed": "npc-2",
+   "cast": {
+    "base": "af_bella",
+    "blend": [
+     [
+      "am_michael",
+      0.408
+     ],
+     [
+      "af_bella",
+      0.592
+     ]
+    ],
+    "pitch": 1.4,
+    "formant": 0.991,
+    "speed": 0.947,
+    "chain": "working",
+    "effects": [
+     "excited pitch leaps",
+     "the odd tape sag"
+    ],
+    "words": "am_michael 41% + af_bella 59%; pitch +1.4 st, formants x0.991, speed 0.947; through the translator (working), klykk profile; excited pitch leaps, the odd tape sag"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.35,
+   "bytes": 32592
+  },
+  {
+   "id": "generic.klykk.npc-3",
+   "file": "generic.klykk.npc-3.mp3",
+   "kind": "generic",
+   "species": "klykk",
+   "speaker": "generic klykk, seed npc-3",
+   "text": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "seed": "npc-3",
+   "cast": {
+    "base": "am_puck",
+    "blend": [
+     [
+      "af_heart",
+      0.408
+     ],
+     [
+      "am_puck",
+      0.592
+     ]
+    ],
+    "pitch": 2.05,
+    "formant": 0.997,
+    "speed": 1.054,
+    "chain": "working",
+    "effects": [
+     "a low buzz",
+     "excited pitch leaps",
+     "extra digital grit"
+    ],
+    "words": "af_heart 41% + am_puck 59%; pitch +2.05 st, formants x0.997, speed 1.054; through the translator (working), klykk profile; a low buzz, excited pitch leaps, extra digital grit"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.459,
+   "bytes": 27264
+  },
+  {
+   "id": "generic.morrow.a",
+   "file": "generic.morrow.a.mp3",
+   "kind": "generic",
+   "species": "morrow",
+   "speaker": "generic morrow A",
+   "text": "Lot nine, sold, to the captain who did not blink.",
+   "cast": {
+    "base": "af_nicole",
+    "blend": [
+     [
+      "af_nicole",
+      0.7
+     ],
+     [
+      "bm_fable",
+      0.3
+     ]
+    ],
+    "pitch": -1.5,
+    "formant": 0.93,
+    "speed": 0.95,
+    "chain": "working",
+    "effects": [],
+    "words": "af_nicole 70% + bm_fable 30%; pitch -1.5 st, formants x0.93, speed 0.95; through the translator (working), morrow profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.071,
+   "bytes": 31008
+  },
+  {
+   "id": "generic.morrow.b",
+   "file": "generic.morrow.b.mp3",
+   "kind": "generic",
+   "species": "morrow",
+   "speaker": "generic morrow B",
+   "text": "Lot nine, sold, to the captain who did not blink.",
+   "cast": {
+    "base": "af_sky",
+    "blend": [
+     [
+      "af_sky",
+      0.6
+     ],
+     [
+      "bm_fable",
+      0.4
+     ]
+    ],
+    "pitch": -1.2,
+    "formant": 0.93,
+    "speed": 0.97,
+    "chain": "working",
+    "effects": [],
+    "words": "af_sky 60% + bm_fable 40%; pitch -1.2 st, formants x0.93, speed 0.97; through the translator (working), morrow profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.02,
+   "bytes": 24672
+  },
+  {
+   "id": "generic.morrow.npc-1",
+   "file": "generic.morrow.npc-1.mp3",
+   "kind": "generic",
+   "species": "morrow",
+   "speaker": "generic morrow, seed npc-1",
+   "text": "Lot nine, sold, to the captain who did not blink.",
+   "seed": "npc-1",
+   "cast": {
+    "base": "af_sky",
+    "blend": [
+     [
+      "af_sky",
+      0.417
+     ],
+     [
+      "bm_fable",
+      0.278
+     ],
+     [
+      "af_nicole",
+      0.305
+     ]
+    ],
+    "pitch": -0.96,
+    "formant": 0.921,
+    "speed": 0.989,
+    "chain": "working",
+    "effects": [
+     "a fast pitch wobble",
+     "the odd tape sag",
+     "drawn-out words"
+    ],
+    "words": "af_sky 42% + bm_fable 28% + af_nicole 31%; pitch -0.96 st, formants x0.921, speed 0.989; through the translator (working), morrow profile; a fast pitch wobble, the odd tape sag, drawn-out words"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.15,
+   "bytes": 25392
+  },
+  {
+   "id": "generic.morrow.npc-2",
+   "file": "generic.morrow.npc-2.mp3",
+   "kind": "generic",
+   "species": "morrow",
+   "speaker": "generic morrow, seed npc-2",
+   "text": "Lot nine, sold, to the captain who did not blink.",
+   "seed": "npc-2",
+   "cast": {
+    "base": "af_sky",
+    "blend": [
+     [
+      "af_sky",
+      0.458
+     ],
+     [
+      "bm_fable",
+      0.305
+     ],
+     [
+      "af_nicole",
+      0.236
+     ]
+    ],
+    "pitch": -2.33,
+    "formant": 0.935,
+    "speed": 1.011,
+    "chain": "working",
+    "effects": [
+     "a flat, unexcited delivery",
+     "the odd tape sag",
+     "drawn-out words"
+    ],
+    "words": "af_sky 46% + bm_fable 31% + af_nicole 24%; pitch -2.33 st, formants x0.935, speed 1.011; through the translator (working), morrow profile; a flat, unexcited delivery, the odd tape sag, drawn-out words"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.168,
+   "bytes": 25536
+  },
+  {
+   "id": "generic.morrow.npc-3",
+   "file": "generic.morrow.npc-3.mp3",
+   "kind": "generic",
+   "species": "morrow",
+   "speaker": "generic morrow, seed npc-3",
+   "text": "Lot nine, sold, to the captain who did not blink.",
+   "seed": "npc-3",
+   "cast": {
+    "base": "af_nicole",
+    "blend": [
+     [
+      "af_nicole",
+      0.576
+     ],
+     [
+      "bm_fable",
+      0.247
+     ],
+     [
+      "af_sky",
+      0.178
+     ]
+    ],
+    "pitch": 0.01,
+    "formant": 0.923,
+    "speed": 0.958,
+    "chain": "working",
+    "effects": [
+     "a slow, wandering pitch",
+     "drawn-out words"
+    ],
+    "words": "af_nicole 58% + bm_fable 25% + af_sky 18%; pitch +0.01 st, formants x0.923, speed 0.958; through the translator (working), morrow profile; a slow, wandering pitch, drawn-out words"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.72,
+   "bytes": 28848
+  },
+  {
+   "id": "generic.nimbri.a",
+   "file": "generic.nimbri.a.mp3",
+   "kind": "generic",
+   "species": "nimbri",
+   "speaker": "generic nimbri A",
+   "text": "Signal courier Rill, carrying one song and two complaints.",
+   "cast": {
+    "base": "af_nicole",
+    "blend": [
+     [
+      "af_nicole",
+      0.5
+     ],
+     [
+      "af_bella",
+      0.5
+     ]
+    ],
+    "pitch": 3,
+    "formant": 1.08,
+    "speed": 1.1,
+    "chain": "working",
+    "effects": [],
+    "words": "af_nicole 50% + af_bella 50%; pitch +3 st, formants x1.08, speed 1.1; through the translator (working), nimbri profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.973,
+   "bytes": 30432
+  },
+  {
+   "id": "generic.nimbri.b",
+   "file": "generic.nimbri.b.mp3",
+   "kind": "generic",
+   "species": "nimbri",
+   "speaker": "generic nimbri B",
+   "text": "Signal courier Rill, carrying one song and two complaints.",
+   "cast": {
+    "base": "af_sky",
+    "blend": [
+     [
+      "af_sky",
+      0.6
+     ],
+     [
+      "af_bella",
+      0.4
+     ]
+    ],
+    "pitch": 2.5,
+    "formant": 1.08,
+    "speed": 1.08,
+    "chain": "working",
+    "effects": [],
+    "words": "af_sky 60% + af_bella 40%; pitch +2.5 st, formants x1.08, speed 1.08; through the translator (working), nimbri profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.458,
+   "bytes": 27264
+  },
+  {
+   "id": "generic.nimbri.npc-1",
+   "file": "generic.nimbri.npc-1.mp3",
+   "kind": "generic",
+   "species": "nimbri",
+   "speaker": "generic nimbri, seed npc-1",
+   "text": "Signal courier Rill, carrying one song and two complaints.",
+   "seed": "npc-1",
+   "cast": {
+    "base": "af_nicole",
+    "blend": [
+     [
+      "af_nicole",
+      0.379
+     ],
+     [
+      "af_bella",
+      0.379
+     ],
+     [
+      "af_sky",
+      0.242
+     ]
+    ],
+    "pitch": 3.03,
+    "formant": 1.039,
+    "speed": 1.141,
+    "chain": "working",
+    "effects": [
+     "a metallic resonance",
+     "word starts repeated on a pitch step",
+     "a fast pitch wobble"
+    ],
+    "words": "af_nicole 38% + af_bella 38% + af_sky 24%; pitch +3.03 st, formants x1.039, speed 1.141; through the translator (working), nimbri profile; a metallic resonance, word starts repeated on a pitch step, a fast pitch wobble"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.735,
+   "bytes": 28992
+  },
+  {
+   "id": "generic.nimbri.npc-2",
+   "file": "generic.nimbri.npc-2.mp3",
+   "kind": "generic",
+   "species": "nimbri",
+   "speaker": "generic nimbri, seed npc-2",
+   "text": "Signal courier Rill, carrying one song and two complaints.",
+   "seed": "npc-2",
+   "cast": {
+    "base": "af_sky",
+    "blend": [
+     [
+      "af_sky",
+      0.434
+     ],
+     [
+      "af_bella",
+      0.29
+     ],
+     [
+      "af_nicole",
+      0.276
+     ]
+    ],
+    "pitch": 3.53,
+    "formant": 1.055,
+    "speed": 1.09,
+    "chain": "working",
+    "effects": [
+     "excited pitch leaps",
+     "a fast pitch wobble",
+     "word starts repeated on a pitch step"
+    ],
+    "words": "af_sky 43% + af_bella 29% + af_nicole 28%; pitch +3.53 st, formants x1.055, speed 1.09; through the translator (working), nimbri profile; excited pitch leaps, a fast pitch wobble, word starts repeated on a pitch step"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.523,
+   "bytes": 27696
+  },
+  {
+   "id": "generic.nimbri.npc-3",
+   "file": "generic.nimbri.npc-3.mp3",
+   "kind": "generic",
+   "species": "nimbri",
+   "speaker": "generic nimbri, seed npc-3",
+   "text": "Signal courier Rill, carrying one song and two complaints.",
+   "seed": "npc-3",
+   "cast": {
+    "base": "af_nicole",
+    "blend": [
+     [
+      "af_nicole",
+      0.366
+     ],
+     [
+      "af_bella",
+      0.366
+     ],
+     [
+      "af_sky",
+      0.268
+     ]
+    ],
+    "pitch": 4.21,
+    "formant": 1.08,
+    "speed": 1.118,
+    "chain": "working",
+    "effects": [
+     "a flat, unexcited delivery",
+     "word starts repeated on a pitch step"
+    ],
+    "words": "af_nicole 37% + af_bella 37% + af_sky 27%; pitch +4.21 st, formants x1.08, speed 1.118; through the translator (working), nimbri profile; a flat, unexcited delivery, word starts repeated on a pitch step"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.684,
+   "bytes": 28704
+  },
+  {
+   "id": "generic.ool.a",
+   "file": "generic.ool.a.mp3",
+   "kind": "generic",
+   "species": "ool",
+   "speaker": "generic ool A",
+   "text": "Do not hurry, dear. Hurried trade is... confusing.",
+   "cast": {
+    "base": "bf_isabella",
+    "blend": [
+     [
+      "bf_isabella",
+      0.6
+     ],
+     [
+      "bm_fable",
+      0.4
+     ]
+    ],
+    "pitch": -1.5,
+    "formant": 0.94,
+    "speed": 0.9,
+    "chain": "working",
+    "effects": [],
+    "words": "bf_isabella 60% + bm_fable 40%; pitch -1.5 st, formants x0.94, speed 0.9; through the translator (working), ool profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.206,
+   "bytes": 25824
+  },
+  {
+   "id": "generic.ool.b",
+   "file": "generic.ool.b.mp3",
+   "kind": "generic",
+   "species": "ool",
+   "speaker": "generic ool B",
+   "text": "Do not hurry, dear. Hurried trade is... confusing.",
+   "cast": {
+    "base": "bm_fable",
+    "blend": [
+     [
+      "bm_fable",
+      0.5
+     ],
+     [
+      "af_nicole",
+      0.5
+     ]
+    ],
+    "pitch": -1,
+    "formant": 0.94,
+    "speed": 0.88,
+    "chain": "working",
+    "effects": [],
+    "words": "bm_fable 50% + af_nicole 50%; pitch -1 st, formants x0.94, speed 0.88; through the translator (working), ool profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.05,
+   "bytes": 30864
+  },
+  {
+   "id": "generic.ool.npc-1",
+   "file": "generic.ool.npc-1.mp3",
+   "kind": "generic",
+   "species": "ool",
+   "speaker": "generic ool, seed npc-1",
+   "text": "Do not hurry, dear. Hurried trade is... confusing.",
+   "seed": "npc-1",
+   "cast": {
+    "base": "af_nicole",
+    "blend": [
+     [
+      "bm_fable",
+      0.375
+     ],
+     [
+      "af_nicole",
+      0.625
+     ]
+    ],
+    "pitch": -0.82,
+    "formant": 0.978,
+    "speed": 0.858,
+    "chain": "working",
+    "effects": [
+     "a slow, wandering pitch",
+     "a fast pitch wobble",
+     "the odd tape sag"
+    ],
+    "words": "bm_fable 38% + af_nicole 63%; pitch -0.82 st, formants x0.978, speed 0.858; through the translator (working), ool profile; a slow, wandering pitch, a fast pitch wobble, the odd tape sag"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.178,
+   "bytes": 31584
+  },
+  {
+   "id": "generic.ool.npc-2",
+   "file": "generic.ool.npc-2.mp3",
+   "kind": "generic",
+   "species": "ool",
+   "speaker": "generic ool, seed npc-2",
+   "text": "Do not hurry, dear. Hurried trade is... confusing.",
+   "seed": "npc-2",
+   "cast": {
+    "base": "af_nicole",
+    "blend": [
+     [
+      "bm_fable",
+      0.395
+     ],
+     [
+      "af_nicole",
+      0.605
+     ]
+    ],
+    "pitch": -2.12,
+    "formant": 0.913,
+    "speed": 0.899,
+    "chain": "working",
+    "effects": [
+     "a slow, wandering pitch",
+     "drawn-out words"
+    ],
+    "words": "bm_fable 40% + af_nicole 61%; pitch -2.12 st, formants x0.913, speed 0.899; through the translator (working), ool profile; a slow, wandering pitch, drawn-out words"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.141,
+   "bytes": 31440
+  },
+  {
+   "id": "generic.ool.npc-3",
+   "file": "generic.ool.npc-3.mp3",
+   "kind": "generic",
+   "species": "ool",
+   "speaker": "generic ool, seed npc-3",
+   "text": "Do not hurry, dear. Hurried trade is... confusing.",
+   "seed": "npc-3",
+   "cast": {
+    "base": "bf_isabella",
+    "blend": [
+     [
+      "bf_isabella",
+      0.505
+     ],
+     [
+      "bm_fable",
+      0.495
+     ]
+    ],
+    "pitch": -3.43,
+    "formant": 0.912,
+    "speed": 0.937,
+    "chain": "working",
+    "effects": [
+     "drawn-out words",
+     "a slow, wandering pitch"
+    ],
+    "words": "bf_isabella 51% + bm_fable 50%; pitch -3.43 st, formants x0.912, speed 0.937; through the translator (working), ool profile; drawn-out words, a slow, wandering pitch"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.144,
+   "bytes": 25392
+  },
+  {
+   "id": "generic.pelagi.a",
+   "file": "generic.pelagi.a.mp3",
+   "kind": "generic",
+   "species": "pelagi",
+   "speaker": "generic pelagi A",
+   "text": "Diplomacy is like water, captain. It finds the cracks.",
+   "cast": {
+    "base": "af_heart",
+    "blend": [
+     [
+      "af_heart",
+      0.6
+     ],
+     [
+      "am_michael",
+      0.4
+     ]
+    ],
+    "pitch": 0.5,
+    "formant": 1,
+    "speed": 1,
+    "chain": "working",
+    "effects": [],
+    "words": "af_heart 60% + am_michael 40%; pitch +0.5 st, formants x1, speed 1; through the translator (working), pelagi profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.357,
+   "bytes": 26688
+  },
+  {
+   "id": "generic.pelagi.b",
+   "file": "generic.pelagi.b.mp3",
+   "kind": "generic",
+   "species": "pelagi",
+   "speaker": "generic pelagi B",
+   "text": "Diplomacy is like water, captain. It finds the cracks.",
+   "cast": {
+    "base": "am_michael",
+    "blend": [
+     [
+      "am_michael",
+      0.6
+     ],
+     [
+      "af_bella",
+      0.4
+     ]
+    ],
+    "pitch": 0,
+    "formant": 1,
+    "speed": 0.98,
+    "chain": "working",
+    "effects": [],
+    "words": "am_michael 60% + af_bella 40%; pitch +0 st, formants x1, speed 0.98; through the translator (working), pelagi profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.708,
+   "bytes": 28848
+  },
+  {
+   "id": "generic.pelagi.npc-1",
+   "file": "generic.pelagi.npc-1.mp3",
+   "kind": "generic",
+   "species": "pelagi",
+   "speaker": "generic pelagi, seed npc-1",
+   "text": "Diplomacy is like water, captain. It finds the cracks.",
+   "seed": "npc-1",
+   "cast": {
+    "base": "am_michael",
+    "blend": [
+     [
+      "af_heart",
+      0.498
+     ],
+     [
+      "am_michael",
+      0.502
+     ]
+    ],
+    "pitch": 2.05,
+    "formant": 1.019,
+    "speed": 1.022,
+    "chain": "working",
+    "effects": [
+     "a metallic resonance",
+     "a fast pitch wobble"
+    ],
+    "words": "af_heart 50% + am_michael 50%; pitch +2.05 st, formants x1.019, speed 1.022; through the translator (working), pelagi profile; a metallic resonance, a fast pitch wobble"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.463,
+   "bytes": 27264
+  },
+  {
+   "id": "generic.pelagi.npc-2",
+   "file": "generic.pelagi.npc-2.mp3",
+   "kind": "generic",
+   "species": "pelagi",
+   "speaker": "generic pelagi, seed npc-2",
+   "text": "Diplomacy is like water, captain. It finds the cracks.",
+   "seed": "npc-2",
+   "cast": {
+    "base": "am_michael",
+    "blend": [
+     [
+      "af_heart",
+      0.441
+     ],
+     [
+      "am_michael",
+      0.559
+     ]
+    ],
+    "pitch": 1.17,
+    "formant": 1.013,
+    "speed": 1.036,
+    "chain": "working",
+    "effects": [
+     "a fast pitch wobble",
+     "a metallic resonance",
+     "excited pitch leaps"
+    ],
+    "words": "af_heart 44% + am_michael 56%; pitch +1.17 st, formants x1.013, speed 1.036; through the translator (working), pelagi profile; a fast pitch wobble, a metallic resonance, excited pitch leaps"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.323,
+   "bytes": 26544
+  },
+  {
+   "id": "generic.pelagi.npc-3",
+   "file": "generic.pelagi.npc-3.mp3",
+   "kind": "generic",
+   "species": "pelagi",
+   "speaker": "generic pelagi, seed npc-3",
+   "text": "Diplomacy is like water, captain. It finds the cracks.",
+   "seed": "npc-3",
+   "cast": {
+    "base": "af_heart",
+    "blend": [
+     [
+      "af_heart",
+      0.51
+     ],
+     [
+      "am_michael",
+      0.49
+     ]
+    ],
+    "pitch": 1.59,
+    "formant": 0.991,
+    "speed": 1.012,
+    "chain": "working",
+    "effects": [
+     "excited pitch leaps",
+     "a metallic resonance",
+     "a slow, wandering pitch"
+    ],
+    "words": "af_heart 51% + am_michael 49%; pitch +1.59 st, formants x0.991, speed 1.012; through the translator (working), pelagi profile; excited pitch leaps, a metallic resonance, a slow, wandering pitch"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.235,
+   "bytes": 25968
+  },
+  {
+   "id": "generic.quor.a",
+   "file": "generic.quor.a.mp3",
+   "kind": "generic",
+   "species": "quor",
+   "speaker": "generic quor A",
+   "text": "Resonance confirmed. The rock is telling the truth.",
+   "cast": {
+    "base": "bf_emma",
+    "blend": [
+     [
+      "bf_emma",
+      0.5
+     ],
+     [
+      "bm_george",
+      0.5
+     ]
+    ],
+    "pitch": 0,
+    "formant": 1.02,
+    "speed": 0.98,
+    "chain": "working",
+    "effects": [],
+    "words": "bf_emma 50% + bm_george 50%; pitch +0 st, formants x1.02, speed 0.98; through the translator (working), quor profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.085,
+   "bytes": 25104
+  },
+  {
+   "id": "generic.quor.b",
+   "file": "generic.quor.b.mp3",
+   "kind": "generic",
+   "species": "quor",
+   "speaker": "generic quor B",
+   "text": "Resonance confirmed. The rock is telling the truth.",
+   "cast": {
+    "base": "bm_george",
+    "blend": [
+     [
+      "bm_george",
+      0.5
+     ],
+     [
+      "af_sky",
+      0.5
+     ]
+    ],
+    "pitch": 0.5,
+    "formant": 1.02,
+    "speed": 0.98,
+    "chain": "working",
+    "effects": [],
+    "words": "bm_george 50% + af_sky 50%; pitch +0.5 st, formants x1.02, speed 0.98; through the translator (working), quor profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 3.986,
+   "bytes": 24528
+  },
+  {
+   "id": "generic.quor.npc-1",
+   "file": "generic.quor.npc-1.mp3",
+   "kind": "generic",
+   "species": "quor",
+   "speaker": "generic quor, seed npc-1",
+   "text": "Resonance confirmed. The rock is telling the truth.",
+   "seed": "npc-1",
+   "cast": {
+    "base": "bm_george",
+    "blend": [
+     [
+      "bf_emma",
+      0.379
+     ],
+     [
+      "bm_george",
+      0.621
+     ]
+    ],
+    "pitch": 1.34,
+    "formant": 0.99,
+    "speed": 0.997,
+    "chain": "working",
+    "effects": [
+     "a metallic resonance",
+     "a faint second voice under it",
+     "a flat, unexcited delivery"
+    ],
+    "words": "bf_emma 38% + bm_george 62%; pitch +1.34 st, formants x0.99, speed 0.997; through the translator (working), quor profile; a metallic resonance, a faint second voice under it, a flat, unexcited delivery"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 3.956,
+   "bytes": 24240
+  },
+  {
+   "id": "generic.quor.npc-2",
+   "file": "generic.quor.npc-2.mp3",
+   "kind": "generic",
+   "species": "quor",
+   "speaker": "generic quor, seed npc-2",
+   "text": "Resonance confirmed. The rock is telling the truth.",
+   "seed": "npc-2",
+   "cast": {
+    "base": "af_sky",
+    "blend": [
+     [
+      "bm_george",
+      0.336
+     ],
+     [
+      "af_sky",
+      0.664
+     ]
+    ],
+    "pitch": -0.19,
+    "formant": 1.044,
+    "speed": 0.995,
+    "chain": "working",
+    "effects": [
+     "a faint second voice under it",
+     "a metallic resonance",
+     "a flat, unexcited delivery"
+    ],
+    "words": "bm_george 34% + af_sky 66%; pitch -0.19 st, formants x1.044, speed 0.995; through the translator (working), quor profile; a faint second voice under it, a metallic resonance, a flat, unexcited delivery"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.401,
+   "bytes": 26976
+  },
+  {
+   "id": "generic.quor.npc-3",
+   "file": "generic.quor.npc-3.mp3",
+   "kind": "generic",
+   "species": "quor",
+   "speaker": "generic quor, seed npc-3",
+   "text": "Resonance confirmed. The rock is telling the truth.",
+   "seed": "npc-3",
+   "cast": {
+    "base": "af_sky",
+    "blend": [
+     [
+      "bm_george",
+      0.425
+     ],
+     [
+      "af_sky",
+      0.575
+     ]
+    ],
+    "pitch": 2.29,
+    "formant": 1.028,
+    "speed": 0.982,
+    "chain": "working",
+    "effects": [
+     "a flat, unexcited delivery",
+     "a low buzz",
+     "a metallic resonance"
+    ],
+    "words": "bm_george 43% + af_sky 57%; pitch +2.29 st, formants x1.028, speed 0.982; through the translator (working), quor profile; a flat, unexcited delivery, a low buzz, a metallic resonance"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 3.935,
+   "bytes": 24096
+  },
+  {
+   "id": "generic.tessel.a",
+   "file": "generic.tessel.a.mp3",
+   "kind": "generic",
+   "species": "tessel",
+   "speaker": "generic tessel A",
+   "text": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "cast": {
+    "base": "am_michael",
+    "blend": [
+     [
+      "am_michael",
+      0.6
+     ],
+     [
+      "bf_emma",
+      0.4
+     ]
+    ],
+    "pitch": 0,
+    "formant": 1,
+    "speed": 1,
+    "chain": "working",
+    "effects": [],
+    "words": "am_michael 60% + bf_emma 40%; pitch +0 st, formants x1, speed 1; through the translator (working), tessel profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.899,
+   "bytes": 35904
+  },
+  {
+   "id": "generic.tessel.b",
+   "file": "generic.tessel.b.mp3",
+   "kind": "generic",
+   "species": "tessel",
+   "speaker": "generic tessel B",
+   "text": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "cast": {
+    "base": "am_echo",
+    "blend": [
+     [
+      "am_echo",
+      0.6
+     ],
+     [
+      "bf_emma",
+      0.4
+     ]
+    ],
+    "pitch": 0.4,
+    "formant": 1,
+    "speed": 1.02,
+    "chain": "working",
+    "effects": [],
+    "words": "am_echo 60% + bf_emma 40%; pitch +0.4 st, formants x1, speed 1.02; through the translator (working), tessel profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 6.015,
+   "bytes": 36624
+  },
+  {
+   "id": "generic.tessel.npc-1",
+   "file": "generic.tessel.npc-1.mp3",
+   "kind": "generic",
+   "species": "tessel",
+   "speaker": "generic tessel, seed npc-1",
+   "text": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "seed": "npc-1",
+   "cast": {
+    "base": "am_michael",
+    "blend": [
+     [
+      "am_michael",
+      0.502
+     ],
+     [
+      "bf_emma",
+      0.335
+     ],
+     [
+      "am_echo",
+      0.163
+     ]
+    ],
+    "pitch": 1.67,
+    "formant": 1.014,
+    "speed": 1.005,
+    "chain": "working",
+    "effects": [
+     "word starts repeated on a pitch step",
+     "a metallic resonance",
+     "a flat, unexcited delivery"
+    ],
+    "words": "am_michael 50% + bf_emma 34% + am_echo 16%; pitch +1.67 st, formants x1.014, speed 1.005; through the translator (working), tessel profile; word starts repeated on a pitch step, a metallic resonance, a flat, unexcited delivery"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 6.159,
+   "bytes": 37488
+  },
+  {
+   "id": "generic.tessel.npc-2",
+   "file": "generic.tessel.npc-2.mp3",
+   "kind": "generic",
+   "species": "tessel",
+   "speaker": "generic tessel, seed npc-2",
+   "text": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "seed": "npc-2",
+   "cast": {
+    "base": "am_echo",
+    "blend": [
+     [
+      "am_echo",
+      0.409
+     ],
+     [
+      "bf_emma",
+      0.273
+     ],
+     [
+      "am_michael",
+      0.318
+     ]
+    ],
+    "pitch": 1.67,
+    "formant": 1.009,
+    "speed": 1.057,
+    "chain": "working",
+    "effects": [
+     "word starts repeated on a pitch step",
+     "a metallic resonance"
+    ],
+    "words": "am_echo 41% + bf_emma 27% + am_michael 32%; pitch +1.67 st, formants x1.009, speed 1.057; through the translator (working), tessel profile; word starts repeated on a pitch step, a metallic resonance"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.962,
+   "bytes": 36336
+  },
+  {
+   "id": "generic.tessel.npc-3",
+   "file": "generic.tessel.npc-3.mp3",
+   "kind": "generic",
+   "species": "tessel",
+   "speaker": "generic tessel, seed npc-3",
+   "text": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "seed": "npc-3",
+   "cast": {
+    "base": "am_michael",
+    "blend": [
+     [
+      "am_michael",
+      0.481
+     ],
+     [
+      "bf_emma",
+      0.321
+     ],
+     [
+      "am_echo",
+      0.198
+     ]
+    ],
+    "pitch": 0.41,
+    "formant": 0.987,
+    "speed": 1.048,
+    "chain": "working",
+    "effects": [
+     "extra digital grit",
+     "a flat, unexcited delivery",
+     "word starts repeated on a pitch step"
+    ],
+    "words": "am_michael 48% + bf_emma 32% + am_echo 20%; pitch +0.41 st, formants x0.987, speed 1.048; through the translator (working), tessel profile; extra digital grit, a flat, unexcited delivery, word starts repeated on a pitch step"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.874,
+   "bytes": 35760
+  },
+  {
+   "id": "generic.thrum.a",
+   "file": "generic.thrum.a.mp3",
+   "kind": "generic",
+   "species": "thrum",
+   "speaker": "generic thrum A",
+   "text": "The colony has voted. The soup is evidence.",
+   "cast": {
+    "base": "bm_fable",
+    "blend": [
+     [
+      "bm_fable",
+      0.5
+     ],
+     [
+      "af_nicole",
+      0.5
+     ]
+    ],
+    "pitch": -1,
+    "formant": 0.96,
+    "speed": 0.92,
+    "chain": "working",
+    "effects": [],
+    "words": "bm_fable 50% + af_nicole 50%; pitch -1 st, formants x0.96, speed 0.92; through the translator (working), thrum profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.41,
+   "bytes": 26976
+  },
+  {
+   "id": "generic.thrum.b",
+   "file": "generic.thrum.b.mp3",
+   "kind": "generic",
+   "species": "thrum",
+   "speaker": "generic thrum B",
+   "text": "The colony has voted. The soup is evidence.",
+   "cast": {
+    "base": "bm_george",
+    "blend": [
+     [
+      "bm_george",
+      0.5
+     ],
+     [
+      "af_nicole",
+      0.5
+     ]
+    ],
+    "pitch": -1.8,
+    "formant": 0.96,
+    "speed": 0.9,
+    "chain": "working",
+    "effects": [],
+    "words": "bm_george 50% + af_nicole 50%; pitch -1.8 st, formants x0.96, speed 0.9; through the translator (working), thrum profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.522,
+   "bytes": 33744
+  },
+  {
+   "id": "generic.thrum.npc-1",
+   "file": "generic.thrum.npc-1.mp3",
+   "kind": "generic",
+   "species": "thrum",
+   "speaker": "generic thrum, seed npc-1",
+   "text": "The colony has voted. The soup is evidence.",
+   "seed": "npc-1",
+   "cast": {
+    "base": "bm_george",
+    "blend": [
+     [
+      "bm_george",
+      0.353
+     ],
+     [
+      "af_nicole",
+      0.353
+     ],
+     [
+      "bm_fable",
+      0.294
+     ]
+    ],
+    "pitch": 0.03,
+    "formant": 0.951,
+    "speed": 0.891,
+    "chain": "working",
+    "effects": [
+     "a faint second voice under it",
+     "drawn-out words"
+    ],
+    "words": "bm_george 35% + af_nicole 35% + bm_fable 29%; pitch +0.03 st, formants x0.951, speed 0.891; through the translator (working), thrum profile; a faint second voice under it, drawn-out words"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.73,
+   "bytes": 28992
+  },
+  {
+   "id": "generic.thrum.npc-2",
+   "file": "generic.thrum.npc-2.mp3",
+   "kind": "generic",
+   "species": "thrum",
+   "speaker": "generic thrum, seed npc-2",
+   "text": "The colony has voted. The soup is evidence.",
+   "seed": "npc-2",
+   "cast": {
+    "base": "bm_george",
+    "blend": [
+     [
+      "bm_george",
+      0.419
+     ],
+     [
+      "af_nicole",
+      0.419
+     ],
+     [
+      "bm_fable",
+      0.163
+     ]
+    ],
+    "pitch": -3.71,
+    "formant": 0.924,
+    "speed": 0.894,
+    "chain": "working",
+    "effects": [
+     "a slow, wandering pitch",
+     "a faint second voice under it"
+    ],
+    "words": "bm_george 42% + af_nicole 42% + bm_fable 16%; pitch -3.71 st, formants x0.924, speed 0.894; through the translator (working), thrum profile; a slow, wandering pitch, a faint second voice under it"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.789,
+   "bytes": 29280
+  },
+  {
+   "id": "generic.thrum.npc-3",
+   "file": "generic.thrum.npc-3.mp3",
+   "kind": "generic",
+   "species": "thrum",
+   "speaker": "generic thrum, seed npc-3",
+   "text": "The colony has voted. The soup is evidence.",
+   "seed": "npc-3",
+   "cast": {
+    "base": "bm_george",
+    "blend": [
+     [
+      "bm_george",
+      0.386
+     ],
+     [
+      "af_nicole",
+      0.386
+     ],
+     [
+      "bm_fable",
+      0.228
+     ]
+    ],
+    "pitch": -0.17,
+    "formant": 0.926,
+    "speed": 0.912,
+    "chain": "working",
+    "effects": [
+     "a fast pitch wobble",
+     "the odd tape sag",
+     "a slow, wandering pitch"
+    ],
+    "words": "bm_george 39% + af_nicole 39% + bm_fable 23%; pitch -0.17 st, formants x0.926, speed 0.912; through the translator (working), thrum profile; a fast pitch wobble, the odd tape sag, a slow, wandering pitch"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 4.658,
+   "bytes": 28560
+  },
+  {
+   "id": "generic.varkuun.a",
+   "file": "generic.varkuun.a.mp3",
+   "kind": "generic",
+   "species": "varkuun",
+   "speaker": "generic varkuun A",
+   "text": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "cast": {
+    "base": "am_fenrir",
+    "blend": [
+     [
+      "am_fenrir",
+      0.7
+     ],
+     [
+      "bm_george",
+      0.3
+     ]
+    ],
+    "pitch": -3.5,
+    "formant": 0.9,
+    "speed": 0.96,
+    "chain": "working",
+    "effects": [],
+    "words": "am_fenrir 70% + bm_george 30%; pitch -3.5 st, formants x0.9, speed 0.96; through the translator (working), varkuun profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.168,
+   "bytes": 31584
+  },
+  {
+   "id": "generic.varkuun.b",
+   "file": "generic.varkuun.b.mp3",
+   "kind": "generic",
+   "species": "varkuun",
+   "speaker": "generic varkuun B",
+   "text": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "cast": {
+    "base": "am_onyx",
+    "blend": [
+     [
+      "am_onyx",
+      0.6
+     ],
+     [
+      "bm_george",
+      0.4
+     ]
+    ],
+    "pitch": -4.3,
+    "formant": 0.9,
+    "speed": 0.94,
+    "chain": "working",
+    "effects": [],
+    "words": "am_onyx 60% + bm_george 40%; pitch -4.3 st, formants x0.9, speed 0.94; through the translator (working), varkuun profile"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.379,
+   "bytes": 32880
+  },
+  {
+   "id": "generic.varkuun.npc-1",
+   "file": "generic.varkuun.npc-1.mp3",
+   "kind": "generic",
+   "species": "varkuun",
+   "speaker": "generic varkuun, seed npc-1",
+   "text": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "seed": "npc-1",
+   "cast": {
+    "base": "am_onyx",
+    "blend": [
+     [
+      "am_onyx",
+      0.484
+     ],
+     [
+      "bm_george",
+      0.322
+     ],
+     [
+      "am_fenrir",
+      0.194
+     ]
+    ],
+    "pitch": -5.71,
+    "formant": 0.882,
+    "speed": 0.905,
+    "chain": "working",
+    "effects": [
+     "a flat, unexcited delivery",
+     "a low buzz"
+    ],
+    "words": "am_onyx 48% + bm_george 32% + am_fenrir 19%; pitch -5.71 st, formants x0.882, speed 0.905; through the translator (working), varkuun profile; a flat, unexcited delivery, a low buzz"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.69,
+   "bytes": 34752
+  },
+  {
+   "id": "generic.varkuun.npc-2",
+   "file": "generic.varkuun.npc-2.mp3",
+   "kind": "generic",
+   "species": "varkuun",
+   "speaker": "generic varkuun, seed npc-2",
+   "text": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "seed": "npc-2",
+   "cast": {
+    "base": "am_onyx",
+    "blend": [
+     [
+      "am_onyx",
+      0.502
+     ],
+     [
+      "bm_george",
+      0.335
+     ],
+     [
+      "am_fenrir",
+      0.163
+     ]
+    ],
+    "pitch": -4.39,
+    "formant": 0.869,
+    "speed": 0.909,
+    "chain": "working",
+    "effects": [
+     "a low buzz",
+     "a flat, unexcited delivery"
+    ],
+    "words": "am_onyx 50% + bm_george 34% + am_fenrir 16%; pitch -4.39 st, formants x0.869, speed 0.909; through the translator (working), varkuun profile; a low buzz, a flat, unexcited delivery"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.415,
+   "bytes": 33024
+  },
+  {
+   "id": "generic.varkuun.npc-3",
+   "file": "generic.varkuun.npc-3.mp3",
+   "kind": "generic",
+   "species": "varkuun",
+   "speaker": "generic varkuun, seed npc-3",
+   "text": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "seed": "npc-3",
+   "cast": {
+    "base": "am_fenrir",
+    "blend": [
+     [
+      "am_fenrir",
+      0.508
+     ],
+     [
+      "bm_george",
+      0.218
+     ],
+     [
+      "am_onyx",
+      0.274
+     ]
+    ],
+    "pitch": -2.38,
+    "formant": 0.889,
+    "speed": 1,
+    "chain": "working",
+    "effects": [
+     "the odd tape sag",
+     "excited pitch leaps"
+    ],
+    "words": "am_fenrir 51% + bm_george 22% + am_onyx 27%; pitch -2.38 st, formants x0.889, speed 1; through the translator (working), varkuun profile; the odd tape sag, excited pitch leaps"
+   },
+   "review": {
+    "status": "candidate",
+    "note": ""
+   },
+   "seconds": 5.547,
+   "bytes": 33888
+  }
+ ]
+}

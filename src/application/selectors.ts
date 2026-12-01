@@ -819,26 +819,49 @@ export interface DialogueView {
   readonly text: string;
   /** The line laid out (M6-TEXT-02): one page per blank-line break; the player taps to continue between pages. */
   readonly pages: readonly TextPage[];
-  /** The translator's voice clip for this line (M5-VOICE-01), or null. */
+  /** The voice clip of the line's first page (M5-VOICE-01), or null. */
   readonly voice: string | null;
+  /** One voice clip (or null) per page, in page order (M5-VOICE-03): turning a page plays that page's clip. */
+  readonly pageVoices: readonly (string | null)[];
   /** Warm-up frames shown before `text` settles (M5-VOICE-01); empty for a line that arrives clean. */
   readonly glitchFrames: readonly string[];
   readonly fx: 'smack' | null;
-  /** Every voice clip of this conversation, for decoding ahead. */
+  /**
+   * The clips worth decoding ahead (M5-VOICE-03): this line's pages, then the first page of each line a reply leads
+   * to. Bounded, so a long conversation never holds all its audio decoded at once.
+   */
   readonly voices: readonly string[];
   /** `locked` is why a choice cannot be picked yet (shown on the disabled button), or null. */
   readonly choices: readonly { readonly id: string; readonly text: string; readonly locked: string | null }[];
 }
 
-/** The voice clips a conversation can play, in node order. */
+type VoicedNode = DialogueDef['nodes'][string];
+
+/** A line's clips, one per page (null where a page has none). */
+export function nodePageVoices(node: VoicedNode): readonly (string | null)[] {
+  const pages = layoutText(node.text).length;
+  const clips: readonly string[] = node.voice === null ? [] : typeof node.voice === 'string' ? [node.voice] : node.voice;
+  return Array.from({ length: pages }, (_, i) => clips[i] ?? null);
+}
+
+/** The voice clips a conversation can play, in node and page order. */
 export function dialogueVoices(d: DialogueDef): readonly string[] {
-  return Object.values(d.nodes).flatMap((n) => (n.voice === null ? [] : [n.voice]));
+  return Object.values(d.nodes).flatMap((n) => nodePageVoices(n).filter((v): v is string => v !== null));
+}
+
+/** What to decode ahead at a line: its own pages' clips, then the first clip of every line its replies lead to. */
+export function nearVoices(d: DialogueDef, nodeId: string): readonly string[] {
+  const node = d.nodes[nodeId]!;
+  const next = node.choices.flatMap((c) => (c.next === null || !d.nodes[c.next] ? [] : [nodePageVoices(d.nodes[c.next]!)[0] ?? null]));
+  return [...new Set([...nodePageVoices(node), ...next].filter((v): v is string => v !== null))];
 }
 
 export function selectDialogue(content: Content, state: GameState): DialogueView | null {
   if (state.dialogue === null) return null;
-  const node = content.dialogues.get(state.dialogue.id)!.nodes[state.dialogue.node]!;
-  return { dialogue: state.dialogue.id, node: state.dialogue.node, speaker: node.speaker, expression: node.expression, text: node.text, pages: layoutText(node.text), voice: node.voice, glitchFrames: node.glitch?.frames ?? [], fx: node.fx, voices: dialogueVoices(content.dialogues.get(state.dialogue.id)!), choices: node.choices.map((c) => ({ id: c.id, text: c.text, locked: choiceBlocker(content, state, c.requires) })) };
+  const dialogue = content.dialogues.get(state.dialogue.id)!;
+  const node = dialogue.nodes[state.dialogue.node]!;
+  const pageVoices = nodePageVoices(node);
+  return { dialogue: state.dialogue.id, node: state.dialogue.node, speaker: node.speaker, expression: node.expression, text: node.text, pages: layoutText(node.text), voice: pageVoices[0] ?? null, pageVoices, glitchFrames: node.glitch?.frames ?? [], fx: node.fx, voices: nearVoices(dialogue, state.dialogue.node), choices: node.choices.map((c) => ({ id: c.id, text: c.text, locked: choiceBlocker(content, state, c.requires) })) };
 }
 
 /** Entity under a world-space tap, preferring the closest. */

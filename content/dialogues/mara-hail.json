@@ -3,6 +3,7 @@
   "start": "hail",
   "nodes": {
     "hail": {
+      "voice": "mara-hail.hail",
       "speaker": "Mara Venn",
       "text": "Kestrel, this is Mara Venn on the Second Opinion. I'm the tug sitting off the station's south side with the dented nose. Come and see me. I'd rather not talk money on an open channel.",
       "choices": [
@@ -21,6 +22,7 @@
       ]
     },
     "who": {
+      "voice": "mara-hail.who",
       "speaker": "Mara Venn",
       "text": "Dock Nine's traffic board, same as everyone. You're the only new hull in the registry this week. That makes you either lucky or cheap, and I can use either.",
       "choices": [

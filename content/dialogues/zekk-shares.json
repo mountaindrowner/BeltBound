@@ -7,6 +7,7 @@
   ],
   "nodes": {
     "shares": {
+      "voice": ["zekk-shares.shares", "zekk-shares.shares.p2"],
       "speaker": "Zekk-of-Nine",
       "expression": "pleased",
       "text": "Zekk-of-Nine, closing the Procession compact.\nThe Union has its ice, Helix its specimens, the Mutual its fees, and the Choir everyone home: four debts, paid to each other through you.\n\nThe Union, the Choir and the Mutual enter you on their books.\nHelix enters you on a spreadsheet, which for Helix is affection.",
@@ -15,6 +16,7 @@
       ]
     },
     "alone": {
+      "voice": ["zekk-shares.alone", "zekk-shares.alone.p2"],
       "speaker": "Zekk-of-Nine",
       "text": "Zekk-of-Nine, closing the claims to the Procession. One hauler signed nothing and hauled anyway.\n\nThe Union notes it, unfavourably. The Choir sang your lanes regardless. The Mutual is a little in awe.\nYou kept every credit. Beautiful, in a lonely way.",
       "choices": [
@@ -22,6 +24,7 @@
       ]
     },
     "closed": {
+      "voice": "zekk-shares.closed",
       "speaker": "Zekk-of-Nine",
       "text": "Zekk-of-Nine. The haul is done and the claims are closed. Nothing is owed. This is very rare.",
       "choices": [

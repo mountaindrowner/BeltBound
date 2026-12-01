@@ -11,7 +11,8 @@ import { buildAudio, contentVoices, readVoiceIndex, VOICE_PROVENANCE } from '../
 import { band, crush, limit, peak, rng, seedOf, stutters, translate, type Preset, type VoiceProfile } from '../../tools/voice/chain.ts';
 import { grainStretch, motionControl, onsets, pitchMarks, pitchTrack, psola, tape, wordRepeats } from '../../tools/voice/motion.ts';
 import { readProfiles, readRecipes, spokenWithin, words } from '../../tools/voice/recipes.ts';
-import { plainText } from '../../src/application/text-layout.ts';
+import { nodePageVoices } from '../../src/application/selectors.ts';
+import { pageTexts, readAloud } from '../../tools/voice/speech.ts';
 import { STIM_KINDS, stim, type Stims } from '../../tools/voice/stims.ts';
 import { rawContent } from '../integration/helpers.ts';
 
@@ -20,13 +21,16 @@ const profiles = readProfiles();
 const recipes = readRecipes(undefined, profiles);
 const index = new Map(readVoiceIndex().map((e) => [e.id, e]));
 
-describe('translator voices: recipes, content and clips agree (M5-VOICE-01)', () => {
-  it('every recipe line is a dialogue line that names it, and every voiced line has a recipe', () => {
+describe('voices: recipes, content and clips agree (M5-VOICE-01; every page since M5-VOICE-03)', () => {
+  it('every recipe line is a dialogue page that names it, and every voiced page has a recipe', () => {
     expect(recipes.lines.length).toBeGreaterThanOrEqual(10);
     for (const l of recipes.lines) {
       const node = content.dialogues.get(l.dialogue)?.nodes[l.node];
       expect(node, `${l.id}: ${l.dialogue}/${l.node}`).toBeDefined();
-      expect(node!.voice, l.id).toBe(l.id);
+      // A paged line names one clip per page; the recipe says which page it speaks.
+      const pages = nodePageVoices(node!);
+      if (pages.length > 1) expect(l.page, `${l.id}: a paged line's clip names its page`).toBeDefined();
+      expect(pages[(l.page ?? 1) - 1], l.id).toBe(l.id);
     }
     const recipeIds = new Set(recipes.lines.map((l) => l.id));
     for (const [voice, where] of contentVoices()) expect(recipeIds.has(voice), `${where} names ${voice}, which has no recipe`).toBe(true);
@@ -53,7 +57,8 @@ describe('translator voices: recipes, content and clips agree (M5-VOICE-01)', ()
 
   it('clips are small mono files at the dialogue loudness, under the true-peak ceiling', () => {
     for (const e of index.values()) {
-      expect(e.seconds, e.id).toBeGreaterThan(2);
+      // A page can be a few words ("Pick one."), so a clip may be short, but never a blip.
+      expect(e.seconds, e.id).toBeGreaterThan(0.8);
       expect(e.seconds, e.id).toBeLessThan(30);
       expect(e.bytes, e.id).toBeLessThan(200 * 1024);
       expect(e.truePeakDb, e.id).toBeLessThanOrEqual(recipes.loudness.truePeakDb);
@@ -61,14 +66,19 @@ describe('translator voices: recipes, content and clips agree (M5-VOICE-01)', ()
     }
   });
 
-  it('the voice never says words the subtitle does not show (lines marked exact)', () => {
+  it('the voice never says words its page does not show (lines marked exact), page by page', () => {
     const exact = recipes.lines.filter((l) => l.subtitle === 'exact');
     expect(exact.length).toBeGreaterThan(6);
     for (const l of exact) {
       const node = content.dialogues.get(l.dialogue)!.nodes[l.node]!;
+      const page = pageTexts(node.text)[(l.page ?? 1) - 1]!;
+      expect(page, l.id).toBeDefined();
       const spoken = l.segments.flatMap((s) => ('say' in s ? words(s.say) : []));
-      expect(spokenWithin(spoken, words(plainText(node.text))), `${l.id} says "${spoken.join(' ')}"`).toBe(true);
+      // The page as read aloud: "1,000 Cr" is read "1000 credits" and "81%" "81 percent"; no other word is added.
+      expect(spokenWithin(spoken, words(readAloud(page))), `${l.id} says "${spoken.join(' ')}"`).toBe(true);
     }
+    // The reading aids change how a number or unit is said, never a word.
+    expect(readAloud('Pay it. (4,500 Cr) at 81%')).toBe('Pay it. (4500 credits) at 81 percent');
     // Garbled lines are only the broken and booting translator, and they say so on screen.
     for (const l of recipes.lines.filter((x) => x.subtitle === 'garble')) {
       const node = content.dialogues.get(l.dialogue)!.nodes[l.node]!;
@@ -79,17 +89,26 @@ describe('translator voices: recipes, content and clips agree (M5-VOICE-01)', ()
     expect(spokenWithin(['c', 'a'], ['a', 'b', 'c'])).toBe(false);
   });
 
-  it('only chapter 1 is voiced: Brrk-of-Seven and the translator itself; humans speak Trade Basic', () => {
-    const humans = new Set(['Mara Venn', 'Ivo Serrat', 'Captain Kade', 'Dory Kask']);
+  it('every line is voiced, one clip per page (owner, 2026-12-01: humans and PIP too; aliens through the translator)', () => {
+    const byId = new Map(recipes.lines.map((l) => [l.id, l]));
+    let pages = 0;
     for (const d of content.dialogues.values()) {
       for (const [id, node] of Object.entries(d.nodes)) {
-        if (node.voice === null) continue;
-        expect(d.id, `${d.id}/${id}`).toBe('dialogue.brrk.first-contact');
-        expect(humans.has(node.speaker), `${d.id}/${id}`).toBe(false);
+        const clips = nodePageVoices(node);
+        pages += clips.length;
+        for (const clip of clips) {
+          expect(clip, `${d.id}/${id}`).not.toBeNull();
+          const line = byId.get(clip!)!;
+          expect(line, `${clip} has no recipe`).toBeDefined();
+          // Who speaks how: humans straight with a radio colour, PIP on the intercom, aliens through the translator.
+          const species = line.species === null ? 'translator' : line.species;
+          if (species === 'human') expect(line.preset, clip!).toBe('comms');
+          else if (species === 'pip') expect(line.preset, clip!).toBe('intercom');
+          else expect(['working', 'booting', 'dead', 'system'], clip!).toContain(line.preset);
+        }
       }
     }
-    // Brrk's yard nodes belong to later chapters and stay silent.
-    for (const n of ['berth', 'favour', 'account', 'berth-order', 'mole', 'mule', 'sifter']) expect(content.dialogues.get('dialogue.brrk.first-contact')!.nodes[n]!.voice).toBeNull();
+    expect(pages).toBe(recipes.lines.length);
   });
 
   it('rendering never runs in the checks or the build: no script calls the render tool or an engine', () => {
@@ -183,7 +202,7 @@ describe('vocal profiles per people (audio/voice/profiles.json, M5-VOICE-02)', (
 });
 
 describe('dialogue voice and glitch fields are validated in content', () => {
-  type Raw = { dialogues: { id: string; nodes: Record<string, { voice?: string | null; text: string; glitch?: { frames: string[]; fixes: { wrong: string; right: string }[] } | null; fx?: string | null }> }[] };
+  type Raw = { dialogues: { id: string; nodes: Record<string, { voice?: string | string[] | null; text: string; glitch?: { frames: string[]; fixes: { wrong: string; right: string }[] } | null; fx?: string | null }> }[] };
   const broken = (edit: (raw: Raw) => void): string => {
     const raw = rawContent();
     edit(raw as unknown as Raw);
@@ -213,6 +232,11 @@ describe('dialogue voice and glitch fields are validated in content', () => {
     expect(broken((raw) => brrk(raw)['booting']!.glitch!.frames.push(brrk(raw)['booting']!.text))).toMatch(/a glitch frame repeats the settled line/);
     expect(broken((raw) => (brrk(raw)['freed-paid']!.voice = 'brrk-first-contact.hail'))).toMatch(/voice brrk-first-contact\.hail is already used/);
     expect(broken((raw) => (brrk(raw)['freed-paid']!.voice = 'Not An Id'))).not.toBe('loaded');
+    // One clip per page (M5-VOICE-03): a paged line needs a list as long as its pages; a one-page line a single id.
+    expect(broken((raw) => (brrk(raw)['freed-gift']!.voice = 'brrk-first-contact.freed-gift'))).toMatch(/3 page\(s\) but 1 voice clip/);
+    expect(broken((raw) => ((brrk(raw)['freed-gift'] as { voice: unknown }).voice = ['brrk-first-contact.freed-gift', 'brrk-first-contact.freed-gift.p2']))).toMatch(/3 page\(s\) but 2 voice clip/);
+    expect(broken((raw) => ((brrk(raw)['freed-paid'] as { voice: unknown }).voice = ['brrk-first-contact.freed-paid', 'brrk-first-contact.freed-paid.p2']))).toMatch(/1 page\(s\) but 2 voice clip|one-page line names its clip as a string/);
+    expect(broken((raw) => ((brrk(raw)['freed-gift'] as { voice: unknown }).voice = ['brrk-first-contact.freed-gift', 'brrk-first-contact.hail', 'brrk-first-contact.freed-gift.p3']))).toMatch(/voice brrk-first-contact\.hail is already used/);
     expect(broken((raw) => (brrk(raw)['freed-paid']!.fx = 'explode'))).not.toBe('loaded');
     expect(broken((raw) => (brrk(raw)['freed-paid']!.glitch = { frames: [], fixes: [] }))).not.toBe('loaded');
   });

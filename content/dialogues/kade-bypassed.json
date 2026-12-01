@@ -4,6 +4,7 @@
   "entries": [{ "flag": "kade.fight", "node": "call-warm" }],
   "nodes": {
     "call": {
+      "voice": ["kade-bypassed.call", "kade-bypassed.call.p2"],
       "speaker": "Captain Kade",
       "expression": "rueful",
       "text": "Contractor. I just watched the Ninth Hour light up from the other side of my own graveyard, and I did not see you do it.\nThrough the dark, on a scanner and nerve.\n\nI said I would call it fair, so I do. It was fair.\nIt was also expensive, for me, and I will remember it.",
@@ -13,6 +14,7 @@
       ]
     },
     "call-warm": {
+      "voice": ["kade-bypassed.call-warm", "kade-bypassed.call-warm.p2"],
       "speaker": "Captain Kade",
       "expression": "rueful",
       "text": "Contractor. I sat in the core with the Breaker's guns warm, waiting for you to come and take the road.\nInstead the Ninth Hour lit up from the dark side of my own graveyard. You went round me.\n\nI am standing my crew down; there is nothing left here to guard.\nIt was fair. It was also expensive, for me.",
@@ -22,11 +24,13 @@
       ]
     },
     "fair": {
+      "voice": "kade-bypassed.fair",
       "speaker": "Captain Kade",
       "text": "I told you where nobody could see. That is different from telling you that nobody could fly it. Lesson learned. Next time I will be watching the dark.",
       "choices": [{ "id": "ok", "text": "Then I'll find somewhere darker.", "next": null, "effects": [] }]
     },
     "next": {
+      "voice": "kade-bypassed.next",
       "speaker": "Captain Kade",
       "text": "There is always a next time in the Drift. That is the only thing I like about it.",
       "choices": [{ "id": "ok", "text": "Fly safe, Kade.", "next": null, "effects": [] }]

@@ -3,6 +3,7 @@
   "start": "open",
   "nodes": {
     "open": {
+      "voice": ["zekk-comet-claims.open", "zekk-comet-claims.open.p2"],
       "speaker": "Zekk-of-Nine",
       "expression": "pleased",
       "text": "Zekk-of-Nine, arbiter of the Mutual, on the open channel to Procession Watch, Crown Watch and Helix Gate.\nI have convened the claimants to the Procession. It is moving at forty thousand kilometres an hour.\n\nIt is the most beautiful dispute I have ever been sent.\nClaimants: state your debts.",
@@ -11,6 +12,7 @@
       ]
     },
     "banda": {
+      "voice": "zekk-comet-claims.banda",
       "speaker": "Oriel Banda",
       "text": "Oriel Banda, Union claims. Crown Watch needs [[VOLATILE ICE]] for [[FUEL CELLS]], and the Union has pickets to fly.\nOur claim: we help everyone haul, and everyone sells us a little ice.\nThat is not a claim, Zekk. It is a supply contract.",
       "choices": [
@@ -18,6 +20,7 @@
       ]
     },
     "rook": {
+      "voice": "zekk-comet-claims.rook",
       "speaker": "Director Sable Rook",
       "expression": "wry",
       "text": "Director Rook. The Consortium claims nothing so crude as a comet. We have filed a patent on its chemistry, which is a different thing, and pending.\nHelix Gate buys [[XENON GAS]] and [[COMET SPECIMENS]] at the posted price.\nI mention the patent only so that nobody is surprised later.",
@@ -26,6 +29,7 @@
       ]
     },
     "brrk": {
+      "voice": "zekk-comet-claims.brrk",
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
       "text": "Brrk-of-Seven, Mutual escorts! Every ton hauled under a Klykk escort is a favour, and every favour is a ton!\nAlso we have sandwiches. The sandwiches are not part of the claim.\nThe sandwiches are a separate favour.",
@@ -34,6 +38,7 @@
       ]
     },
     "ool": {
+      "voice": "zekk-comet-claims.ool",
       "speaker": "Auntie Ool",
       "text": "...Auntie Ool, for the Choir.\n...The comet belongs to its road. You may take what it drops.\n...The Choir claims only that everyone comes home.",
       "choices": [
@@ -41,6 +46,7 @@
       ]
     },
     "ruling": {
+      "voice": ["zekk-comet-claims.ruling", "zekk-comet-claims.ruling.p2", "zekk-comet-claims.ruling.p3"],
       "speaker": "Zekk-of-Nine",
       "text": "Then the ruling, short form. Four claims, one comet, and it is leaving.\n\nThe Choir proposes a compact: shared lanes, shared escorts, standing with all four.\nOr a hauler may sign nothing and keep every credit, and every risk.\n\nContractor, you are the one with the [[HOLD]]. Choose.",
       "choices": [
@@ -50,6 +56,7 @@
       ]
     },
     "sign": {
+      "voice": "zekk-comet-claims.sign",
       "speaker": "Zekk-of-Nine",
       "expression": "pleased",
       "text": "[klik-vek]. Signed. Four debts now pay each other, and you sit in the middle, which is where the favours collect.\nThe Union, the Mutual and the Choir will enter you on their books when the haul is done. Haul.",
@@ -58,6 +65,7 @@
       ]
     },
     "alone": {
+      "voice": "zekk-comet-claims.alone",
       "speaker": "Zekk-of-Nine",
       "text": "A debt to nobody. Rare. Expensive. Klykk find it frightening and a little romantic.\nThe Union will note it, Helix will not care, and the Choir will sing your lanes regardless. Haul.",
       "choices": [
@@ -65,6 +73,7 @@
       ]
     },
     "later": {
+      "voice": "zekk-comet-claims.later",
       "speaker": "Zekk-of-Nine",
       "text": "Undecided. Also a position.\nAuntie Ool will take your answer at the Watch when you have one; she is more patient than I am, and I am a rock with arms.",
       "choices": [

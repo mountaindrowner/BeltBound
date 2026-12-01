@@ -8,6 +8,7 @@
   ],
   "nodes": {
     "hail": {
+      "voice": ["kade-crownbreaker.hail", "kade-crownbreaker.hail.p2", "kade-crownbreaker.hail.p3"],
       "speaker": "Captain Kade",
       "expression": "pleased",
       "text": "Contractor. Welcome aboard the Crownbreaker, figuratively; literally would be expensive.\n\nTwenty years the Breaker kept the Drift honest, and she never once frightened an owner. So I bought something bigger.\n\nThe toll is a tenth of every ton that leaves Ore Crown, yours included, paid to the Wake.\nYou own something now. Owners pay.",
@@ -19,6 +20,7 @@
       ]
     },
     "ship": {
+      "voice": ["kade-crownbreaker.ship", "kade-crownbreaker.ship.p2"],
       "speaker": "Captain Kade",
       "expression": "pleased",
       "text": "Helix sold her for scrap, at auction, to a buyer with excellent papers. I wrote the papers.\nThey spelled my name wrong, which is how you know they were good.\n\nA Leviathan, a ram on the front and a crew who missed the Breaker.\nI said you would be the first to see her. I keep my word. I always do.",
@@ -28,6 +30,7 @@
       ]
     },
     "toll": {
+      "voice": ["kade-crownbreaker.toll", "kade-crownbreaker.toll.p2"],
       "speaker": "Captain Kade",
       "expression": "stern",
       "text": "Then it is simple. I come for what you own.\nThe commons is where I sit,\nyour claim beacon is where my crews go,\nand the corridor is where my pickets wait.\n\nFight me here, hold your rock against my crews, or bring me a reason to stop.\nThree doors. I painted them myself.",
@@ -39,6 +42,7 @@
       ]
     },
     "terms": {
+      "voice": ["kade-crownbreaker.terms", "kade-crownbreaker.terms.p2"],
       "speaker": "Captain Kade",
       "text": "Three years ago a Union convoy died in the Crossing, and Kepler billed it to the Wake. Helix Customs has paid a bounty on my crews ever since.\nWe did not do it. I would remember; I remember everything I take.\n\nBring me proof, on an open channel where Helix has to listen, and I will trade my toll for their bounty.\nThe wrecks are still out there, south-east of Customs.",
       "choices": [
@@ -47,6 +51,7 @@
       ]
     },
     "fight-warn": {
+      "voice": ["kade-crownbreaker.fight-warn", "kade-crownbreaker.fight-warn.p2", "kade-crownbreaker.fight-warn.p3"],
       "speaker": "Captain Kade",
       "expression": "stern",
       "text": "Good. Understand: once her guns are warm, we do not talk until it is done.\n\nShe screens with two pickets,\nhides behind a shield wall when she is hurt,\nand the ram is not decorative.\n\nRetreat if you must; she will wait where you left her. I would.",
@@ -56,12 +61,14 @@
       ]
     },
     "guns-warm": {
+      "voice": "kade-crownbreaker.guns-warm",
       "speaker": "Captain Kade",
       "expression": "stern",
       "text": "Then come and break her. The Breaker could not stop you. The Crownbreaker has heard about that.",
       "choices": [{ "id": "go", "text": "Here I come.", "next": null, "effects": [{ "type": "flag", "key": "kade.crown-fight" }, { "type": "flag", "key": "kade.crown-gone" }, { "type": "encounter", "id": "encounter.crownbreaker", "enemy": "enemy.red-wake.crownbreaker", "sector": "sector.kepler.ore-crown", "x": 3500, "y": 1400, "radius": 480, "hullPermille": 1000 }] }]
     },
     "siege-warn": {
+      "voice": ["kade-crownbreaker.siege-warn", "kade-crownbreaker.siege-warn.p2"],
       "speaker": "Captain Kade",
       "text": "Bold. My crews will come at your claim beacon in three waves; they will not bother with you unless you bother them.\nYour turrets will annoy them.\n\nHold, and I will call it a claim worth leaving alone. Lose, and they come again until you stop losing.",
       "choices": [
@@ -70,11 +77,13 @@
       ]
     },
     "siege": {
+      "voice": "kade-crownbreaker.siege",
       "speaker": "Captain Kade",
       "text": "Sent. Fly to your claim; they will meet you there.\nI will be watching from here. I brought lunch.",
       "choices": [{ "id": "go", "text": "I'll be waiting.", "next": null, "effects": [{ "type": "flag", "key": "kade.crown-siege" }, { "type": "flag", "key": "crown.beacon-lit" }, { "type": "defence", "defence": "defence.kepler.crown-claim", "action": "arm" }] }]
     },
     "again": {
+      "voice": "kade-crownbreaker.again",
       "speaker": "Captain Kade",
       "text": "Contractor. Still owning things? Fight, hold or prove. I am in no hurry.",
       "choices": [
@@ -84,6 +93,7 @@
       ]
     },
     "siege-on": {
+      "voice": "kade-crownbreaker.siege-on",
       "speaker": "Captain Kade",
       "text": "My crews are waiting for you at your beacon. I am watching from here, with lunch.\nYou are not at your beacon.",
       "choices": [

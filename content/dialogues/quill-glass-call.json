@@ -3,6 +3,7 @@
   "start": "call",
   "nodes": {
     "call": {
+      "voice": ["quill-glass-call.call", "quill-glass-call.call.p2"],
       "speaker": "Dr. Lian Quill",
       "expression": "grave",
       "text": "Captain, Ink-in-a-Cup is at the Accord buffer, the west side of the Nursery, and she would like a word before anyone goes into the Cradle.\n\nOne warning.\nThe Glassmother is not a raider: she will not chase you past her nest.\nShe will make you very sorry inside it.",
@@ -12,6 +13,7 @@
       ]
     },
     "want": {
+      "voice": "quill-glass-call.want",
       "speaker": "Dr. Lian Quill",
       "text": "I want her to stop hurting. As a scientist I would rather she lived and I could watch her for another twenty years. As a person, I have heard that recording forty times. Choose what you can do well.",
       "choices": [

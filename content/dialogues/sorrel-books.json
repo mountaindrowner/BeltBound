@@ -4,11 +4,13 @@
   "entries": [{ "flag": "freeport.registered", "node": "call-registered" }],
   "nodes": {
     "call": {
+      "voice": ["sorrel-books.call", "sorrel-books.call.p2"],
       "speaker": "Sorrel Vane",
       "text": "Harbour office, for the captain with no papers.\nThe brokers' ledger says you turned six hundred credits on Freeport goods, full cut and all.\n\nThe lane pays; I have written that down. Come by the office for the passage bounty.",
       "choices": [{ "id": "ok", "text": "On my way, harbourmaster.", "next": null, "effects": [] }]
     },
     "call-registered": {
+      "voice": ["sorrel-books.call-registered", "sorrel-books.call-registered.p2"],
       "speaker": "Sorrel Vane",
       "text": "Harbour office, for my newest registered captain.\nThe brokers' ledger says you turned six hundred credits on Freeport goods at two in the hundred.\n\nThe lane pays; I have written that down, twice, because the first one was neat.\nCome by the office for the passage bounty.",
       "choices": [{ "id": "ok", "text": "On my way, harbourmaster.", "next": null, "effects": [] }]

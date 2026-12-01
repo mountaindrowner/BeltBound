@@ -8,6 +8,7 @@
   ],
   "nodes": {
     "call": {
+      "voice": ["kade-crown-call.call", "kade-crown-call.call.p2"],
       "speaker": "Captain Kade",
       "text": "Contractor. Kade. I promised you would be the first to see something bigger, and I keep my word.\n\nLook at the Crown commons, south-east of your rock. Then come and talk about what you owe me.\nOwners always owe someone.",
       "choices": [
@@ -16,6 +17,7 @@
       ]
     },
     "call-beaten": {
+      "voice": ["kade-crown-call.call-beaten", "kade-crown-call.call-beaten.p2"],
       "speaker": "Captain Kade",
       "expression": "pleased",
       "text": "Contractor. Kade, and not from a lifeboat this time.\nI told you the Wake builds something bigger, and that you would be the first to see it. I keep my word.\n\nShe is on the Crown commons, south-east of your rock. Come and look at her before you decide what you owe me.",
@@ -25,6 +27,7 @@
       ]
     },
     "call-paid": {
+      "voice": ["kade-crown-call.call-paid", "kade-crown-call.call-paid.p2"],
       "speaker": "Captain Kade",
       "text": "Contractor. We have a clean ledger, you and I, and I am about to spoil it, which I regret.\n\nI have something bigger now, and I wanted you to see it first. The Crown commons, south-east of your rock.\nCome and talk about tolls.",
       "choices": [
@@ -33,6 +36,7 @@
       ]
     },
     "call-dark": {
+      "voice": ["kade-crown-call.call-dark", "kade-crown-call.call-dark.p2"],
       "speaker": "Captain Kade",
       "text": "Contractor. I said I would watch the dark. I did.\nWhile I was watching, I bought something bigger, and I wanted you to be the first to see it.\n\nThe Crown commons, south-east of your rock. There is no dark side to this one.",
       "choices": [
@@ -41,6 +45,7 @@
       ]
     },
     "what": {
+      "voice": "kade-crown-call.what",
       "speaker": "Captain Kade",
       "expression": "stern",
       "text": "A toll. The price of ownership. Come to the commons and I will name it to your face. That is how I do business.",

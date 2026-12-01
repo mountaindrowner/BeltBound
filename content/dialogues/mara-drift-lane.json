@@ -3,6 +3,7 @@
   "start": "hail",
   "nodes": {
     "hail": {
+      "voice": ["mara-drift-lane.hail", "mara-drift-lane.hail.p2"],
       "speaker": "Mara Venn",
       "text": "Kestrel, Mara. The lane beacon in the Slag Fields came up green an hour ago, and the Union is already taking credit for it.\nThe Drift is on the other side: one jump, one [[FUEL CELL]] each way.\n\nThere's a freeport there that buys what the Broken Armada gives up and sells it cheap.\nAsk for Sorrel Vane at the harbour office. She'll want your papers, or a reason you haven't got any.",
       "choices": [
@@ -11,6 +12,7 @@
       ]
     },
     "bring": {
+      "voice": ["mara-drift-lane.bring", "mara-drift-lane.bring.p2"],
       "speaker": "Mara Venn",
       "text": "Two [[FUEL CELLS]], because nobody in the Freeport gives credit on a jump. And an empty [[HOLD]].\n\nDrift carbon and quartz go for nothing over there and fetch real money in Cinder and at Dock Nine.\nMind the brokers: the Freeport takes a slice of every trade.",
       "choices": [
@@ -19,6 +21,7 @@
       ]
     },
     "papers": {
+      "voice": ["mara-drift-lane.papers", "mara-drift-lane.papers.p2"],
       "speaker": "Mara Venn",
       "text": "The Compact keeps a ledger of who flies in its harbour. Get written in and the brokers go easy on you. Stay out of it and your business stays your own.\n\nI've done both. Neither one made me rich, but one of them made me a lot of friends I didn't want.",
       "choices": [
@@ -27,6 +30,7 @@
       ]
     },
     "which": {
+      "voice": "mara-drift-lane.which",
       "speaker": "Mara Venn",
       "text": "Ask me again when you've met them both.",
       "choices": [{ "id": "ok", "text": "Fair.", "next": null, "effects": [] }]

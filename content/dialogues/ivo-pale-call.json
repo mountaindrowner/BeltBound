@@ -3,6 +3,7 @@
   "start": "call",
   "nodes": {
     "call": {
+      "voice": "ivo-pale-call.call",
       "speaker": "Ivo Serrat",
       "text": "Ivo, at Ore Crown. You've heard Rill's song; the Union hall has been humming it all morning.\nHere's why I care: a power core needs xenon, and the only xenon in the Reach is frozen into that comet.\nNo xenon, no cores. No cores, no shipyard.",
       "choices": [
@@ -11,6 +12,7 @@
       ]
     },
     "cores": {
+      "voice": "ivo-pale-call.cores",
       "speaker": "Ivo Serrat",
       "text": "Ships, eventually. A shipyard wants four power cores before it lays a keel, and every medium hull wants four more.\nI've built hulls from other people's parts for twenty years. I'd like to see you build one from your own.",
       "choices": [
@@ -18,6 +20,7 @@
       ]
     },
     "licence": {
+      "voice": "ivo-pale-call.licence",
       "speaker": "Ivo Serrat",
       "expression": "pleased",
       "text": "Your [[ASSEMBLER]] licence: filed this morning, Union sponsor. An assembler on your claim makes circuits, lattice, power cores and shield coils. Feed it Pale's xenon and you have the parts of a ship.\nYour yard authorization from the Crown wants a yard, and a yard wants cores.",
@@ -27,6 +30,7 @@
       ]
     },
     "comet": {
+      "voice": "ivo-pale-call.comet",
       "speaker": "Ivo Serrat",
       "text": "Start with the Choir at Procession Watch. Their navigator is Auntie Ool. Don't rush her; nobody rushes an Ool and gets a straight answer.\nAnd one note for your file: the Union isn't the only one who heard that song.",
       "choices": [
@@ -35,6 +39,7 @@
       ]
     },
     "else": {
+      "voice": "ivo-pale-call.else",
       "speaker": "Ivo Serrat",
       "expression": "wary",
       "text": "Helix wants the xenon for its shield coils.\nThe Mutual wants the escort fees.\nThe Red Wake wants whatever you're carrying.\nAnd the Choir wants everybody to come home, which in my experience is the hardest one to deliver.",

@@ -4,6 +4,7 @@
   "repeat": "plea",
   "nodes": {
     "plea": {
+      "voice": "dory-stranded.plea",
       "speaker": "Dory Kask",
       "text": "Dory Kask, on the Good Enough, which right now isn't.\nMy coolant loop cooked through on the vent rim.\nI can limp out cold, but only if I dump the ore pod, and that's thirty copper and a week of my life.\nTen units of [[COOLANT]] and I keep both.",
       "choices": [
@@ -13,11 +14,13 @@
       ]
     },
     "later": {
+      "voice": "dory-stranded.later",
       "speaker": "Dory Kask",
       "text": "I'll be here. Not going anywhere, literally.\nThe Foundry Exchange sells [[COOLANT]], and any refinery makes it out of [[WATER ICE]].",
       "choices": [{ "id": "ok", "text": "Hang on.", "next": null, "effects": [] }]
     },
     "rescue": {
+      "voice": "dory-stranded.rescue",
       "speaker": "Dory Kask",
       "expression": "relieved",
       "text": "Ten units, straight into the loop, and she's breathing. You didn't have to. Most pilots out here would have taken the pod and been right to, by salvage law.\nI'll tell the Union office a contractor stopped for me. They keep a list of those too.",
@@ -38,6 +41,7 @@
       ]
     },
     "claim": {
+      "voice": "dory-stranded.claim",
       "speaker": "Dory Kask",
       "text": "Fair. Salvage law's salvage law, and I'd rather it went to a working hold than to the vent. Pod's away. Thirty copper, lightly toasted. If anyone asks, I was never this cold.",
       "choices": [

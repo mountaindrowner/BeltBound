@@ -3,6 +3,7 @@
   "start": "note",
   "nodes": {
     "note": {
+      "voice": ["pip-licences.note", "pip-licences.note.p2"],
       "speaker": "PIP",
       "text": "Compact credentials job: closed.\nNew in your registry: a smelter licence and a chemical licence. Both buildings can now go up at your rock.\nTheir inputs, [[NICKEL ORE]] and [[VOLATILE ICE]], are not mined in the Drift.\n\nThe Kepler lanes now accept your transponder: one from the Freeport's north edge, one from the Foundry Exchange's east side, a [[FUEL CELL]] each way.\nNickel is mined in Kepler.",
       "choices": [
@@ -11,6 +12,7 @@
       ]
     },
     "proud": {
+      "voice": "pip-licences.proud",
       "speaker": "PIP",
       "expression": "pleased",
       "text": "I have logged a measurable rise in your net worth and no hull breaches this hour.\nIf that is what pride is, then yes.",

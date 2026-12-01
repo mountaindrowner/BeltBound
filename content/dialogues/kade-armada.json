@@ -22,6 +22,7 @@
   ],
   "nodes": {
     "hail": {
+      "voice": "kade-armada.hail",
       "speaker": "Captain Kade",
       "text": "So you are the contractor with my Jackal. Kade, of the Red Wake.\nWelcome to my graveyard. Everything in it belongs to the dead, and the dead owe me, because I am the only one who visits.",
       "choices": [
@@ -61,6 +62,7 @@
       ]
     },
     "dead": {
+      "voice": "kade-armada.dead",
       "speaker": "Captain Kade",
       "text": "Parking. Forty years of it. Somebody has to collect, and I am very good at being somebody.\nThe Compact calls it piracy. I call it a tax with better manners.",
       "choices": [
@@ -73,6 +75,7 @@
       ]
     },
     "passing": {
+      "voice": "kade-armada.passing",
       "speaker": "Captain Kade",
       "text": "Nobody passes through the Armada. It does not go anywhere. That is the point of it.",
       "choices": [
@@ -85,6 +88,7 @@
       ]
     },
     "what": {
+      "voice": "kade-armada.what",
       "speaker": "Captain Kade",
       "text": "Today? Nothing.\nYou are collecting seals for Sorrel Vane, and when you have all three you will hold the only key to Kepler. On that day I will want a share.\nGo on. Lift them out. I will be here; I always am.",
       "choices": [
@@ -97,6 +101,7 @@
       ]
     },
     "again": {
+      "voice": "kade-armada.again",
       "speaker": "Captain Kade",
       "text": "Still collecting? Take your time. The dead are very patient, and I bill by the decade.",
       "choices": [
@@ -109,6 +114,7 @@
       ]
     },
     "demand": {
+      "voice": ["kade-armada.demand", "kade-armada.demand.p2"],
       "speaker": "Captain Kade",
       "expression": "stern",
       "text": "Three seals. Now my share.\nThe Helix Gate is worth more than this whole graveyard, and I have kept it safe for nobody for twenty years.\n\nSo:\npay me my share,\nor try to take the road from me,\nor be clever. I like clever, up to a point.",
@@ -160,6 +166,7 @@
       ]
     },
     "terms": {
+      "voice": ["kade-armada.terms", "kade-armada.terms.p2"],
       "speaker": "Captain Kade",
       "text": "Forty [[CARBON]], the kind the Bountiful Remainder carried: it was going to be armour, and I like armour.\nOr fifteen hundred credits, which is what a Jackal crew charges to walk away. I like symmetry.\n\nEither way nobody is hurt and the books balance.",
       "choices": [
@@ -226,6 +233,7 @@
       ]
     },
     "paid-now": {
+      "voice": "kade-armada.paid-now",
       "speaker": "Captain Kade",
       "expression": "pleased",
       "text": "Pleasure. You see? Nobody is hurt, the books balance, and the road to the Ninth Hour is yours. Go and wake your gate.\nTell Sorrel her stamp is crooked; it annoys her, and I like to stay in touch.",
@@ -239,6 +247,7 @@
       ]
     },
     "paid-quiet": {
+      "voice": "kade-armada.paid-quiet",
       "speaker": "Captain Kade",
       "text": "No papers. No record of you, no record of this.\nSeven hundred and fifty, and it never happened, which is my favourite kind of transaction.\nGo and wake your gate.",
       "choices": [
@@ -251,6 +260,7 @@
       ]
     },
     "fight-warn": {
+      "voice": ["kade-armada.fight-warn", "kade-armada.fight-warn.p2"],
       "speaker": "Captain Kade",
       "expression": "stern",
       "text": "You want the Breaker. Fine.\nUnderstand one thing: once her guns are warm, we do not talk again today.\n\nWin, and the road is yours. Lose, and come back when you are mended; she will be waiting where you left her.\nWatch her prow. That is all the advice you get from me.",
@@ -270,6 +280,7 @@
       ]
     },
     "clever": {
+      "voice": ["kade-armada.clever", "kade-armada.clever.p2"],
       "speaker": "Captain Kade",
       "text": "Clever, then. My lookouts watch the core and every lane out of it.\nThey do not watch the dark side of the big hulls on the east edge; nobody can see a thing in there, which is why I do not bother.\n\nIf you find a way through that, I will call it fair, and you will owe me nothing but a good story.",
       "choices": [
@@ -288,6 +299,7 @@
       ]
     },
     "paid": {
+      "voice": "kade-armada.paid",
       "speaker": "Captain Kade",
       "text": "We have a clean ledger, you and I. Rare. Do not spoil it.",
       "choices": [
@@ -300,6 +312,7 @@
       ]
     },
     "bypassed": {
+      "voice": "kade-armada.bypassed",
       "speaker": "Captain Kade",
       "text": "Still here. Still impressed. Still not paying for it.",
       "choices": [
@@ -312,6 +325,7 @@
       ]
     },
     "hand-carbon": {
+      "voice": "kade-armada.hand-carbon",
       "speaker": "Captain Kade",
       "text": "Forty carbon. My crew will take it off your hands. Gently; it is going to be armour.",
       "choices": [
@@ -341,6 +355,7 @@
       ]
     },
     "hand-credits": {
+      "voice": "kade-armada.hand-credits",
       "speaker": "Captain Kade",
       "text": "Fifteen hundred. Send it to the account called Symmetry.\nI named it myself.",
       "choices": [
@@ -374,6 +389,7 @@
       ]
     },
     "hand-quiet": {
+      "voice": "kade-armada.hand-quiet",
       "speaker": "Captain Kade",
       "text": "No papers, no ledger, nobody watching what you pay me. Then I can afford to be reasonable. Seven hundred and fifty.",
       "choices": [
@@ -412,6 +428,7 @@
       ]
     },
     "guns-warm": {
+      "voice": "kade-armada.guns-warm",
       "speaker": "Captain Kade",
       "text": "Then come and take it. I will be the one with the ram on the front.",
       "choices": [

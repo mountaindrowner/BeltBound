@@ -8,6 +8,7 @@
   ],
   "nodes": {
     "early": {
+      "voice": "mara-rival-hauler.early",
       "speaker": "Mara Venn",
       "text": "Venn here. Two hundred units in, and you haven't even signed anything with anybody? Good. Neither have I. I'm hauling the tail on my own account. We'll see who's still hauling at the end.",
       "choices": [
@@ -15,6 +16,7 @@
       ]
     },
     "committee": {
+      "voice": "mara-rival-hauler.committee",
       "speaker": "Mara Venn",
       "expression": "wary",
       "text": "Venn. Two hundred units and a signed compact: Union pickets, Klykk accountants and a Helix patent, all on one channel.\nI'm hauling alone. I'd rather lose money than hear Brrk read the favour ledger out loud.",
@@ -24,6 +26,7 @@
       ]
     },
     "ledger": {
+      "voice": "mara-rival-hauler.ledger",
       "speaker": "Mara Venn",
       "expression": "pleased",
       "text": "It's a beautiful ledger. That's the problem.",
@@ -32,6 +35,7 @@
       ]
     },
     "solo": {
+      "voice": "mara-rival-hauler.solo",
       "speaker": "Mara Venn",
       "expression": "pleased",
       "text": "Venn. Two hundred units, no compact. Look at us: two idiots who won't share.\nSo let's make it interesting. Four thousand credits says you don't make eight hundred before your expedition clock passes seventy minutes.",
@@ -41,6 +45,7 @@
       ]
     },
     "bet": {
+      "voice": "mara-rival-hauler.bet",
       "speaker": "Mara Venn",
       "text": "Done. Seventy minutes on your clock out in Pale: the one the Watch keeps, which only runs while you're out there. I'll call when it runs out.\nDon't hit any ice.",
       "choices": [
@@ -48,6 +53,7 @@
       ]
     },
     "no-bet": {
+      "voice": "mara-rival-hauler.no-bet",
       "speaker": "Mara Venn",
       "expression": "wary",
       "text": "Sensible. Boring, but sensible. I'll still out-haul you.",
@@ -56,6 +62,7 @@
       ]
     },
     "late": {
+      "voice": "mara-rival-hauler.late",
       "speaker": "Mara Venn",
       "text": "Venn. Two hundred units, at your pace? I was going to bet you something, but I've seen the Watch's clock. Haul safe.",
       "choices": [

@@ -8,6 +8,7 @@
   ],
   "nodes": {
     "friendly": {
+      "voice": ["kade-tail-call.friendly", "kade-tail-call.friendly.p2"],
       "speaker": "Captain Kade",
       "expression": "pleased",
       "text": "Contractor. Kade. I remember everything I do not take, and I did not take you on the Crown.\n\nSo: a warning, free. The skimmers working the tail behind you fly Wake colours, but they are not mine. Freelancers.\nShoot them with my blessing.",
@@ -17,6 +18,7 @@
       ]
     },
     "why": {
+      "voice": "kade-tail-call.why",
       "speaker": "Captain Kade",
       "expression": "rueful",
       "text": "Because the Choir has sung me home twice, and Auntie Ool once fed me soup I did not want. Out here, a captain owes the comet manners.",
@@ -25,6 +27,7 @@
       ]
     },
     "gift": {
+      "voice": "kade-tail-call.gift",
       "speaker": "Captain Kade",
       "text": "And two [[FUEL CELLS]] from my own tanks, if you have the room. Call it soup.",
       "choices": [
@@ -33,6 +36,7 @@
       ]
     },
     "business": {
+      "voice": ["kade-tail-call.business", "kade-tail-call.business.p2"],
       "speaker": "Captain Kade",
       "expression": "stern",
       "text": "Contractor. Kade. You held your claim against my crews on the Crown, and held it well. That was business.\n\nThis is business too: my skimmers work the tail, and you are hauling through it.\nI will not call them off. I will not send them either.",
@@ -42,6 +46,7 @@
       ]
     },
     "another": {
+      "voice": "kade-tail-call.another",
       "speaker": "Captain Kade",
       "text": "Tell them yourself. They will be the ones shooting at you.",
       "choices": [
@@ -49,6 +54,7 @@
       ]
     },
     "sore": {
+      "voice": "kade-tail-call.sore",
       "speaker": "Captain Kade",
       "expression": "stern",
       "text": "Contractor. Kade. You put my Crownbreaker on the rocks, and my crews have long memories and short tempers.\nThey know you are on the tail. I asked them to be reasonable. I am not sure they heard me.",
@@ -58,6 +64,7 @@
       ]
     },
     "coming": {
+      "voice": "kade-tail-call.coming",
       "speaker": "Captain Kade",
       "expression": "rueful",
       "text": "Probably. That is the worst thing about you, Contractor: you are usually right, and it is never cheaper.",

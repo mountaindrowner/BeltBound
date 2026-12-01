@@ -12,6 +12,7 @@
   ],
   "nodes": {
     "meet": {
+      "voice": "nim-tave-tail-field.meet",
       "speaker": "Nim",
       "expression": "eager",
       "text": "A ship! From the Watch side! I'm Nim, this is Tave, we're Eidu, we go together.\nAre you going to the Deep Core? Nobody has tagged it in forty years, and Tave won't let us go and look.",
@@ -22,6 +23,7 @@
       ]
     },
     "tave": {
+      "voice": "nim-tave-tail-field.tave",
       "speaker": "Tave",
       "expression": "sceptical",
       "text": "Because nothing in the Deep Core is insured.\nTave, Eidu pair-craft: travel cover and expedition escrow.\nSomething keeps the Hollow clear of rock, Captain, and things that clear rock are not, as a class, insurable.",
@@ -32,6 +34,7 @@
       ]
     },
     "core": {
+      "voice": "nim-tave-tail-field.core",
       "speaker": "Nim",
       "expression": "eager",
       "text": "The old marker's on the Hollow's edge, south-west side. [[DEEP SCAN]] it and you'll read the First Haul's last log, then plant yours right beside it!\nThe Hollow itself is... big. Clear. Something's in it.\nI'd love to see it. Tave would love me not to.",
@@ -41,6 +44,7 @@
       ]
     },
     "hollow": {
+      "voice": "nim-tave-tail-field.hollow",
       "speaker": "Nim",
       "text": "Something that eats ice and sheds plates. The Hollow's floor is covered in shed ice plates, and the plates are full of [[COMET SPECIMENS]]: the rarest thing on the comet, just lying there, under whatever shed them.",
       "choices": [
@@ -49,6 +53,7 @@
       ]
     },
     "plates": {
+      "voice": "nim-tave-tail-field.plates",
       "speaker": "Tave",
       "expression": "sceptical",
       "text": "Two hundred and twenty credits a specimen at the Helix Gate, which buys them for research.\nWorth considerably less to a pilot inside something's mouth. I note both figures, professionally.",
@@ -57,6 +62,7 @@
       ]
     },
     "policy-terms": {
+      "voice": "nim-tave-tail-field.policy-terms",
       "speaker": "Tave",
       "text": "A hull policy for the haul: six hundred credits.\nIn lieu of a payout, the insured receives, in advance, the means of not needing one.\nI find it is the only kind of policy that pays out on a comet.",
       "choices": [
@@ -65,6 +71,7 @@
       ]
     },
     "policy": {
+      "voice": "nim-tave-tail-field.policy",
       "speaker": "Tave",
       "text": "Signed, sealed, in Prismcant and in Basic. Two [[REPAIR KITS]], issued. Use them before you need us.",
       "choices": [
@@ -73,6 +80,7 @@
       ]
     },
     "nim-kits": {
+      "voice": "nim-tave-tail-field.nim-kits",
       "speaker": "Nim",
       "expression": "eager",
       "text": "That's what I said! Tave says it's a policy. We're both right. It's very annoying.",
@@ -81,6 +89,7 @@
       ]
     },
     "again": {
+      "voice": "nim-tave-tail-field.again",
       "speaker": "Tave",
       "text": "Captain. Your hull is still in one piece, which I note, professionally. Nim wants to know if you have been to the Deep Core yet. Do not encourage Nim.",
       "choices": [
@@ -90,6 +99,7 @@
       ]
     },
     "again-insured": {
+      "voice": "nim-tave-tail-field.again-insured",
       "speaker": "Tave",
       "text": "Captain. Insured, intact, and therefore my favourite kind of client. Nim wants to know if you have been to the Deep Core yet. Do not encourage Nim.",
       "choices": [
@@ -98,6 +108,7 @@
       ]
     },
     "tagged": {
+      "voice": "nim-tave-tail-field.tagged",
       "speaker": "Nim",
       "expression": "eager",
       "text": "You tagged it! I heard it sing all the way out here! Did you look into the Hollow? Did you see it? Tave, they tagged it and they're fine, write that down.",
@@ -108,6 +119,7 @@
       ]
     },
     "tave-note": {
+      "voice": "nim-tave-tail-field.tave-note",
       "speaker": "Tave",
       "expression": "sceptical",
       "text": "Noted. Fine, for now. 'For now' is my favourite clause.",
@@ -116,6 +128,7 @@
       ]
     },
     "maw-alive": {
+      "voice": "nim-tave-tail-field.maw-alive",
       "speaker": "Nim",
       "expression": "eager",
       "text": "You fed it! You fed it and it went! Tave, it's still alive, it's still out there, we can go and see it!",
@@ -125,6 +138,7 @@
       ]
     },
     "tave-alive": {
+      "voice": "nim-tave-tail-field.tave-alive",
       "speaker": "Tave",
       "expression": "sceptical",
       "text": "It is alive, Nim. That is the problem I insure against.\nCaptain: a decoy is the cheapest policy I have ever seen pay out. Thirty units of ice. I am almost impressed.",
@@ -133,6 +147,7 @@
       ]
     },
     "maw-dead": {
+      "voice": "nim-tave-tail-field.maw-dead",
       "speaker": "Tave",
       "text": "It is dead. The Hollow is open, its plates are free for the taking, and nothing on this comet will bite a hauler this procession. Professionally, I am relieved. Nim is not speaking to either of us.",
       "choices": [
@@ -141,6 +156,7 @@
       ]
     },
     "nim-dead": {
+      "voice": "nim-tave-tail-field.nim-dead",
       "speaker": "Nim",
       "text": "It was the only one, you know. Probably. Nobody counted. ...Tave's right that you're safer. I'm right that it was beautiful. We're both right. I hate that.",
       "choices": [
@@ -148,6 +164,7 @@
       ]
     },
     "after": {
+      "voice": "nim-tave-tail-field.after",
       "speaker": "Nim",
       "expression": "eager",
       "text": "A thousand tons! Tave has calculated the odds of that twice and won't tell me either answer. Where are you going next? Can we come? Tave says no. Tave says that about everything.",
@@ -157,6 +174,7 @@
       ]
     },
     "tave-after": {
+      "voice": "nim-tave-tail-field.tave-after",
       "speaker": "Tave",
       "text": "You came home every trip, Captain. In my line of work, that is the whole story. Go well.",
       "choices": [

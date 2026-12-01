@@ -9,6 +9,7 @@
   ],
   "nodes": {
     "meet": {
+      "voice": ["tikk-ember-run.meet", "tikk-ember-run.meet.p2"],
       "speaker": "Tikk-of-Two",
       "text": "Tikk-of-Two, crucible office. You are my nephew's contractor. He says you are reliable.\nHe also says this of sandwiches.\n\nThe Ember Run pours when the crucible is full, and it is not full: eighty copper short, because the hauler carrying it parked on a vent.",
       "choices": [
@@ -17,11 +18,13 @@
       ]
     },
     "nephew": {
+      "voice": "tikk-ember-run.nephew",
       "speaker": "Tikk-of-Two",
       "text": "He talks about everything a lot. I count. Between us we are one efficient Klykk.",
       "choices": [{ "id": "options", "text": "So, the copper.", "next": "options", "effects": [] }]
     },
     "options": {
+      "voice": ["tikk-ember-run.options", "tikk-ember-run.options.p2"],
       "speaker": "Tikk-of-Two",
       "text": "Two contracts, one fee; choose either.\nOne: eighty [[COPPER ORE]] into my hopper, which takes forty at a time.\nTwo: [[SALVAGE]] the scorched hauler's beacon in the Ember Ring and chart the rims of the north vent and the great vent, so the next hauler parks somewhere cooler.\n\nAlso: a distress tick from the Ember Ring. A miner. Our tow is busy.",
       "choices": [
@@ -31,16 +34,19 @@
       ]
     },
     "beacon": {
+      "voice": "tikk-ember-run.beacon",
       "speaker": "Tikk-of-Two",
       "text": "It counts the vents' moods. Klykk instruments count everything.\nWithout it the next hauler is guessing, and a guess is a contract with nobody.",
       "choices": [{ "id": "ok", "text": "Understood.", "next": null, "effects": [] }]
     },
     "heat": {
+      "voice": "tikk-ember-run.heat",
       "speaker": "Tikk-of-Two",
       "text": "Hot enough to strip your shields, then your hull.\nFly in, count to five, fly out.\nIf you count slower than that, the Mutual's tow will find you, and the Mutual's tow sends an invoice.",
       "choices": [{ "id": "ok", "text": "In, five, out.", "next": null, "effects": [] }]
     },
     "check": {
+      "voice": "tikk-ember-run.check",
       "speaker": "Tikk-of-Two",
       "text": "The crucible is still eighty copper short. Copper, or vent charts?",
       "choices": [
@@ -50,6 +56,7 @@
       ]
     },
     "charge-1": {
+      "voice": "tikk-ember-run.charge-1",
       "speaker": "Tikk-of-Two",
       "text": "Forty. The hopper is half full, which my nephew would call half empty and then ask for lunch.\nForty more.",
       "choices": [
@@ -57,6 +64,7 @@
       ]
     },
     "check-2": {
+      "voice": "tikk-ember-run.check-2",
       "speaker": "Tikk-of-Two",
       "text": "Half a charge in the hopper. Forty more copper closes the contract.",
       "choices": [
@@ -65,6 +73,7 @@
       ]
     },
     "charge-2": {
+      "voice": "tikk-ember-run.charge-2",
       "speaker": "Tikk-of-Two",
       "expression": "pleased",
       "text": "Eighty. I counted twice; my nephew would have counted three times and lost his place.\nThe crucible thanks you, in its way, which is by getting hotter.",
@@ -73,11 +82,13 @@
       ]
     },
     "recon-pay": {
+      "voice": "tikk-ember-run.recon-pay",
       "speaker": "Tikk-of-Two",
       "text": "The beacon is talking to me again, and your charts say exactly where the vents breathe.\nThe haulers will keep to the cold lanes; the copper comes through next shift, and so does every shift after.\nThat is worth the same fee.",
       "choices": [{ "id": "fee", "text": "Glad the beacon's talking.", "next": "tools", "effects": [] }]
     },
     "tools": {
+      "voice": ["tikk-ember-run.tools", "tikk-ember-run.tools.p2"],
       "speaker": "Tikk-of-Two",
       "text": "Your fee is two thousand credits, and a tool from the Mutual's stores:\na [[SURVEY SCANNER]], to see the vents before they see you,\nor a [[CUTTING LASER MK II]], hotter than it needs to be.\n\nChoose. Choosing slowly costs nothing, but I am counting.",
       "choices": [
@@ -86,12 +97,14 @@
       ]
     },
     "bye": {
+      "voice": "tikk-ember-run.bye",
       "speaker": "Tikk-of-Two",
       "expression": "pleased",
       "text": "Contract closed. I have written your name in the good column.\nIt is a short column. My nephew is not in it.",
       "choices": [{ "id": "klik", "text": "Klik-klik.", "next": null, "effects": [] }]
     },
     "after": {
+      "voice": "tikk-ember-run.after",
       "speaker": "Tikk-of-Two",
       "text": "The crucible poured. You may have seen the glow from the lane.\nIf you are ever short of work, I am never short of contracts.",
       "choices": [{ "id": "bye", "text": "Fly cold, Tikk.", "next": null, "effects": [] }]

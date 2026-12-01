@@ -1137,10 +1137,12 @@ export interface DialogueDef {
         readonly expression: string | null;
         readonly text: string;
         /**
-         * The translator's spoken take of this line (M5-VOICE-01): a clip id in audio/voice/ (`<conversation>.<node>`), or
-         * null for no voice. Presentation only: subtitles are primary and the line works without it.
+         * The spoken take of this line (M5-VOICE-01; every speaker since M5-VOICE-03): a clip id in audio/voice/
+         * (`<conversation>.<node>`) for a one-page line, or one clip id per page (`<conversation>.<node>`, then
+         * `<conversation>.<node>.p2`, ...) for a line the box pages; null for no voice. Presentation only: subtitles are
+         * primary and the line works without it.
          */
-        readonly voice: string | null;
+        readonly voice: string | readonly string[] | null;
         /**
          * A translator still warming up (M5-VOICE-01): these frames show first, then the line settles into `text`, which
          * always carries the meaning. Each authored mistranslation (`wrong`, in a frame) names the word that replaces it

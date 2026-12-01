@@ -8,6 +8,7 @@
   ],
   "nodes": {
     "done": {
+      "voice": "mara-haul-done.done",
       "speaker": "Mara Venn",
       "expression": "pleased",
       "text": "Venn. Eight hundred, or the money's worth of it. I hauled three hundred and ten and broke a pump. Well hauled, Kestrel.",
@@ -16,6 +17,7 @@
       ]
     },
     "committee-done": {
+      "voice": "mara-haul-done.committee-done",
       "speaker": "Mara Venn",
       "expression": "wary",
       "text": "Venn. You did it the Union's way and it worked. I did it mine and broke a pump. Don't tell Brrk.",
@@ -24,6 +26,7 @@
       ]
     },
     "lost-bet": {
+      "voice": "mara-haul-done.lost-bet",
       "speaker": "Mara Venn",
       "expression": "stern",
       "text": "Venn. Eight hundred inside the clock. I've counted it twice. Four thousand credits, as agreed, and I'd like it noted that the comet ate one of my tanks.",
@@ -33,6 +36,7 @@
       ]
     },
     "sore-winner": {
+      "voice": "mara-haul-done.sore-winner",
       "speaker": "Mara Venn",
       "expression": "pleased",
       "text": "Venn. You finished. I'd already won, but you finished. That's the bit I'll remember.",

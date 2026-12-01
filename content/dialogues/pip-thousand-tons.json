@@ -3,6 +3,7 @@
   "start": "note",
   "nodes": {
     "note": {
+      "voice": ["pip-thousand-tons.note", "pip-thousand-tons.note.p2"],
       "speaker": "PIP",
       "text": "A Thousand Tons: logged. 18,000 Cr, and two items in your registry.\nA Hammerhead fabrication voucher: thirty percent of every base part, spent by itself on your first Hammerhead build. Heavy hull plans are still closed; they open with the end of this chapter.\n\nAnd a shipyard parts kit: the next [[SHIPYARD]] you build on your first claim costs nothing.",
       "choices": [
@@ -11,6 +12,7 @@
       ]
     },
     "claim": {
+      "voice": "pip-thousand-tons.claim",
       "speaker": "PIP",
       "expression": "thinking",
       "text": "The kit is filed against your oldest rock. If that rock has no free socket, build the yard elsewhere and pay for it, or use an allied yard.\nIvo has opinions about sockets.",

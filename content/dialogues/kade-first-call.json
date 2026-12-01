@@ -7,6 +7,7 @@
   ],
   "nodes": {
     "call": {
+      "voice": ["kade-first-call.call", "kade-first-call.call.p2", "kade-first-call.call.p3"],
       "speaker": "Captain Kade",
       "text": "Contractor. Kade, of the Red Wake, calling from the Armada.\n\nYou boarded one of my Jackals. My crew are walking home, and they are telling everyone how polite your boarding team was, which I find irritating.\n\nI am not angry. Anger is a cost, and I keep my costs low.\nI only want you to know that I know.",
       "choices": [
@@ -16,6 +17,7 @@
       ]
     },
     "call-terms": {
+      "voice": ["kade-first-call.call-terms", "kade-first-call.call-terms.p2", "kade-first-call.call-terms.p3"],
       "speaker": "Captain Kade",
       "text": "Contractor. Kade, of the Red Wake, calling from the Armada.\n\nMy Jackal's crew sold you their ship for fifteen hundred credits and a lift home. They are delighted.\nI paid that crew more than that to keep it.\n\nI am not angry. Anger is a cost, and I keep my costs low.\nI only want you to know that I know.",
       "choices": [
@@ -25,6 +27,7 @@
       ]
     },
     "call-towed": {
+      "voice": ["kade-first-call.call-towed", "kade-first-call.call-towed.p2", "kade-first-call.call-towed.p3"],
       "speaker": "Captain Kade",
       "text": "Contractor. Kade, of the Red Wake, calling from the Armada.\n\nYou towed the Dazzle home. I wrote that ship off a week ago,\nso technically you robbed a ghost.\n\nI am not angry. Anger is a cost, and I keep my costs low.\nBut I have started a page with your name on it.",
       "choices": [
@@ -34,16 +37,19 @@
       ]
     },
     "back": {
+      "voice": "kade-first-call.back",
       "speaker": "Captain Kade",
       "text": "Ships are cheap. Pilots who can take ships are not. Keep it. Come out to the Armada when you have a reason; everyone does, sooner or later, and I am always there.",
       "choices": [{ "id": "ok", "text": "Maybe I will.", "next": null, "effects": [] }]
     },
     "honest": {
+      "voice": "kade-first-call.honest",
       "speaker": "Captain Kade",
       "text": "There is no such thing, and the Compact's prize court pays very well for it anyway. We will talk properly one day. Bring something worth talking about.",
       "choices": [{ "id": "ok", "text": "We'll see.", "next": null, "effects": [] }]
     },
     "who": {
+      "voice": "kade-first-call.who",
       "speaker": "Captain Kade",
       "text": "Somebody who counts. You will meet me. Everybody does, eventually: every road in the Drift that is worth taking runs through my graveyard.",
       "choices": [{ "id": "ok", "text": "Then I'll see you there.", "next": null, "effects": [] }]

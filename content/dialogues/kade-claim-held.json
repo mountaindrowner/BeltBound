@@ -3,6 +3,7 @@
   "start": "call",
   "nodes": {
     "call": {
+      "voice": ["kade-claim-held.call", "kade-claim-held.call.p2"],
       "speaker": "Captain Kade",
       "expression": "stern",
       "text": "Contractor. My crews came home with nothing but stories about your beacon, and stories do not pay.\nA claim that will not break is not worth breaking.\n\nI keep my word: no toll on the Crown. The Crownbreaker is leaving the commons.\nDo not take it personally. I am taking it very personally.",
@@ -12,6 +13,7 @@
       ]
     },
     "next": {
+      "voice": "kade-claim-held.next",
       "speaker": "Captain Kade",
       "expression": "rueful",
       "text": "Somewhere that owns less and defends it worse. There is plenty of that.\nYou have made Kepler boring, Contractor. I hope you are pleased with yourself.",

@@ -8,6 +8,7 @@
   ],
   "nodes": {
     "meet": {
+      "voice": "rill-lane-beacon.meet",
       "speaker": "Rill",
       "text": "Oh. You're the survey codes.\nRill, Choir of Routes, beacon keeper and the only professional singer in Pale.\nYour codes woke Beacon Seventeen, and it woke up flat, so I spent a week teaching it the tune again. You're welcome.\nAnd no, I haven't heard of you.",
       "choices": [
@@ -18,6 +19,7 @@
       ]
     },
     "beacons": {
+      "voice": "rill-lane-beacon.beacons",
       "speaker": "Rill",
       "expression": "singing",
       "text": "Every lane beacon in the Reach sings its heading every forty seconds, in Harmonic.\nSeventeen sings the Kepler lane, north of the Watch.\nOut in the tail the Choir's buoys sing where the ice was an hour ago, which is accurate, useless and the Choir's idea of a joke.",
@@ -27,6 +29,7 @@
       ]
     },
     "bands": {
+      "voice": ["rill-lane-beacon.bands", "rill-lane-beacon.bands.p2"],
       "speaker": "Rill",
       "text": "The tail's weather is ice on a timetable.\nEvery band sings before it comes: the warning is on your strip, the lanes are on your [[MAP]].\n\nSweeping at you? Get into a lane or out of its way.\nIn a lane? Sit still and let it pass either side.\nIt's music. Rests count.",
       "choices": [
@@ -35,6 +38,7 @@
       ]
     },
     "jingle": {
+      "voice": "rill-lane-beacon.jingle",
       "speaker": "Rill",
       "expression": "unimpressed",
       "text": "For money, yes. Corporations, haulers, a funeral once, which was a misunderstanding.\nNormally I'd say get famous first. For two hundred and fifty credits I'll make an exception: four notes, your name in them, on the beacons when you've earned it.\nYou'll hate it.",
@@ -44,6 +48,7 @@
       ]
     },
     "commission": {
+      "voice": ["rill-lane-beacon.commission", "rill-lane-beacon.commission.p2"],
       "speaker": "Rill",
       "expression": "singing",
       "text": "(Sung.)\nWho hauls the tail when the tail hauls back?\nYou do, Captain, and you're never coming back...\n\nDone. Paid is paid. It goes on the beacons when you've done something worth singing about.",
@@ -53,6 +58,7 @@
       ]
     },
     "fix": {
+      "voice": "rill-lane-beacon.fix",
       "speaker": "Rill",
       "expression": "unimpressed",
       "text": "Yes. That's the hook. Nobody remembers a jingle about coming home safely. Everybody remembers one about not.",
@@ -61,6 +67,7 @@
       ]
     },
     "again": {
+      "voice": "rill-lane-beacon.again",
       "speaker": "Rill",
       "expression": "unimpressed",
       "text": "Back again. Still not famous. The beacons are in tune, the bands are on time, and the comet is still a comet. What do you want?",
@@ -72,6 +79,7 @@
       ]
     },
     "again-paid": {
+      "voice": "rill-lane-beacon.again-paid",
       "speaker": "Rill",
       "text": "Your jingle's in the beacons. It plays when you've done something worth playing it for. Don't ask me when; you'll hear it.",
       "choices": [

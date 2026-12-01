@@ -3,6 +3,7 @@
   "start": "tag",
   "nodes": {
     "tag": {
+      "voice": "nim-tave-core-tagged.tag",
       "speaker": "Nim",
       "expression": "eager",
       "text": "Captain! We heard it! Your tag, singing off the core, the first in forty years! Did you read the old marker? What did the First Haul say?",
@@ -12,6 +13,7 @@
       ]
     },
     "tave": {
+      "voice": "nim-tave-core-tagged.tave",
       "speaker": "Tave",
       "text": "Then she went quiet with full bins, which is the worst way to go quiet. Captain, the Hollow beside your tag is clear for a reason. Report to the Watch, and do not go in there alone.",
       "choices": [
@@ -20,6 +22,7 @@
       ]
     },
     "pro": {
+      "voice": "nim-tave-core-tagged.pro",
       "speaker": "Tave",
       "expression": "sceptical",
       "text": "It is free advice. Professional advice costs six hundred credits and comes with repair kits.",

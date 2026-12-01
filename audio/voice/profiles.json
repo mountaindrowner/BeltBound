@@ -1,5 +1,5 @@
 {
-  "note": "Vocal profiles (M5-VOICE-02): how each people sounds through the Kestrel's translator, one per people in content/species.json (validated by tools/voice/recipes.ts readProfiles), plus the translator's own voice. Rendered by node tools/voice/render.ts (authoring only). voice.blend: Kokoro style vectors averaged by weight. motion: base pitch (semitones) and formant ratio, drift, wobble, jumps at stressed onsets, formant wobble, flatten toward one pitch, quantize to a step. glitch: word repeats with pitch steps, tape slow-downs, granular stretches (rates per second at the working preset; each preset scales them). colour: species ring, comb, chorus and double voice. stims: the species' own small sounds, procedural. All synthetic; candidate until the owner approves them.",
+  "note": "Vocal profiles (M5-VOICE-02): how each people sounds through the Kestrel's translator, one per people in content/species.json (validated by tools/voice/recipes.ts readProfiles), plus the translator's own voice. Rendered by node tools/voice/render.ts (authoring only). voice.blend: Kokoro style vectors averaged by weight. motion: base pitch (semitones) and formant ratio, drift, wobble, jumps at stressed onsets, formant wobble, flatten toward one pitch, quantize to a step. glitch: word repeats with pitch steps, tape slow-downs, granular stretches (rates per second at the working preset; each preset scales them). colour: species ring, comb, chorus and double voice. stims: the species' own small sounds, procedural. All synthetic; candidate until the owner approves them. M5-VOICE-03: PIP's own voice (`pip`: the ship's assistant, not the translator); every profile carries the owner's review status; characters and generic NPCs are cast on top of these profiles in audio/voice/cast.json.",
   "profiles": {
     "translator": {
       "species": null,
@@ -102,12 +102,127 @@
       },
       "clicks": null,
       "stims": null,
+      "review": {
+        "status": "candidate",
+        "note": "Heard by the owner in chapter 1 (M5-VOICE-01/02); no verdict on this voice yet."
+      },
+      "samples": []
+    },
+    "pip": {
+      "species": null,
+      "note": "PIP, the Kestrel's navigation assistant (M5-VOICE-03): a ship AI with his own voice, a dry British male (bm_daniel with a little am_echo), not the translator's bf_emma. Heard over the ship's intercom (the `intercom` preset: clean, a faint digital edge), pitch pulled slightly toward one note so he reads as an instrument, with almost no movement: he reports, he does not emote.",
+      "brief": "A cheap navigation assistant on emergency power: short declaratives, numbers, log-entry phrasing. On the player's side; literal, never pompous.",
+      "translated": true,
+      "voice": {
+        "blend": [
+          [
+            "bm_daniel",
+            0.75
+          ],
+          [
+            "am_echo",
+            0.25
+          ]
+        ],
+        "speed": 1.03,
+        "accent": "gb"
+      },
+      "motion": {
+        "semitones": -0.3,
+        "formant": 1.0,
+        "drift": {
+          "semitones": 0.15,
+          "seconds": 2.0
+        },
+        "wobble": {
+          "rate": 2.0,
+          "semitones": 0.03
+        },
+        "jumps": {
+          "perSecond": 0.0,
+          "semitones": [
+            1,
+            2
+          ],
+          "ms": [
+            80,
+            140
+          ],
+          "up": 0.5
+        },
+        "formantWobble": {
+          "rate": 0.0,
+          "amount": 0.0
+        },
+        "flatten": {
+          "amount": 0.3,
+          "hz": 112
+        },
+        "quantize": 0
+      },
+      "glitch": {
+        "repeats": {
+          "perSecond": 0.0,
+          "ms": [
+            100,
+            180
+          ],
+          "steps": [],
+          "gapMs": 30
+        },
+        "tape": {
+          "perSecond": 0.0,
+          "ms": [
+            200,
+            350
+          ],
+          "depth": 0.6
+        },
+        "stretch": {
+          "perSecond": 0.0,
+          "ms": [
+            120,
+            220
+          ],
+          "factor": [
+            1.8,
+            2.5
+          ]
+        }
+      },
+      "colour": {
+        "ring": {
+          "freq": 30,
+          "mix": 0.0
+        },
+        "comb": {
+          "freq": 500,
+          "feedback": 0.0,
+          "mix": 0.0
+        },
+        "chorus": {
+          "voices": 0,
+          "semitones": 0.0,
+          "mix": 0.0
+        },
+        "double": {
+          "semitones": 0,
+          "mix": 0.0,
+          "delayMs": 0
+        }
+      },
+      "clicks": null,
+      "stims": null,
+      "review": {
+        "status": "candidate",
+        "note": ""
+      },
       "samples": []
     },
     "human": {
       "species": "species.human",
-      "note": "Humans speak Trade Basic: no translator, so no translator voice (Mara, Ivo, Kade and Dory stay unvoiced, as in M5-VOICE-01).",
-      "brief": "Varied humans in frontier pressure suits; adaptable. They need no translator.",
+      "note": "Humans speak Trade Basic: no translator chain and no voice of their own here. Since M5-VOICE-03 every human speaker is voiced directly by Kokoro with only a light radio colour (the `comms` preset); each person's voice is in audio/voice/cast.json (named characters, and generic A/B templates with a seeded per-NPC variation).",
+      "brief": "Varied humans in frontier pressure suits; adaptable. They need no translator: heard straight, over the radio.",
       "translated": false,
       "voice": null,
       "motion": {
@@ -196,6 +311,10 @@
       },
       "clicks": null,
       "stims": null,
+      "review": {
+        "status": "candidate",
+        "note": ""
+      },
       "samples": []
     },
     "klykk": {
@@ -322,6 +441,10 @@
         "hz": 160,
         "clickHz": 3200
       },
+      "review": {
+        "status": "candidate",
+        "note": "Heard by the owner in chapter 1 (M5-VOICE-01/02); no verdict on this voice yet."
+      },
       "samples": []
     },
     "glubbi": {
@@ -441,6 +564,10 @@
         "betweenPhrases": 0.5,
         "hz": 190,
         "clickHz": 3200
+      },
+      "review": {
+        "status": "candidate",
+        "note": ""
       },
       "samples": [
         {
@@ -590,6 +717,10 @@
         "hz": 75,
         "clickHz": 1400
       },
+      "review": {
+        "status": "candidate",
+        "note": ""
+      },
       "samples": [
         {
           "id": "salvage",
@@ -731,6 +862,10 @@
         "betweenPhrases": 0.7,
         "hz": 120,
         "clickHz": 3200
+      },
+      "review": {
+        "status": "candidate",
+        "note": ""
       },
       "samples": [
         {
@@ -894,6 +1029,10 @@
         "hz": 300,
         "clickHz": 3200
       },
+      "review": {
+        "status": "candidate",
+        "note": ""
+      },
       "samples": [
         {
           "id": "jingle",
@@ -1039,6 +1178,10 @@
         "betweenPhrases": 0.6,
         "hz": 110,
         "clickHz": 3200
+      },
+      "review": {
+        "status": "candidate",
+        "note": ""
       },
       "samples": [
         {
@@ -1187,6 +1330,10 @@
         "hz": 140,
         "clickHz": 3200
       },
+      "review": {
+        "status": "candidate",
+        "note": ""
+      },
       "samples": [
         {
           "id": "deposit",
@@ -1332,6 +1479,10 @@
         "betweenPhrases": 0.6,
         "hz": 135,
         "clickHz": 3200
+      },
+      "review": {
+        "status": "candidate",
+        "note": ""
       },
       "samples": [
         {
@@ -1479,6 +1630,10 @@
         "betweenPhrases": 0.5,
         "hz": 140,
         "clickHz": 3200
+      },
+      "review": {
+        "status": "candidate",
+        "note": ""
       },
       "samples": [
         {
@@ -1630,6 +1785,10 @@
         "hz": 170,
         "clickHz": 3200
       },
+      "review": {
+        "status": "candidate",
+        "note": ""
+      },
       "samples": [
         {
           "id": "colours",
@@ -1771,6 +1930,10 @@
         "betweenPhrases": 0.6,
         "hz": 165,
         "clickHz": 3200
+      },
+      "review": {
+        "status": "candidate",
+        "note": ""
       },
       "samples": [
         {

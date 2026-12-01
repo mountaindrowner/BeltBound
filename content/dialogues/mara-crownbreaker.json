@@ -8,11 +8,13 @@
   ],
   "nodes": {
     "call": {
+      "voice": "mara-crownbreaker.call",
       "speaker": "Mara Venn",
       "text": "Mara. I hear the Crown commons is empty again. Whatever you did, it worked.",
       "choices": [{ "id": "ok", "text": "Thanks, Mara.", "next": null, "effects": [] }]
     },
     "fought": {
+      "voice": "mara-crownbreaker.fought",
       "speaker": "Mara Venn",
       "expression": "pleased",
       "text": "Mara. I picked up a Leviathan's distress beacon from the next system over and thought: that'll be you.\nKade's biggest ship, and you're still flying. Careful, people start to expect it.",
@@ -22,23 +24,27 @@
       ]
     },
     "expect": {
+      "voice": "mara-crownbreaker.expect",
       "speaker": "Mara Venn",
       "text": "That you'll do it again.\nKade has been buying bigger ships for as long as I've known him. Look where it parked him.",
       "choices": [{ "id": "ok", "text": "I'll try.", "next": null, "effects": [] }]
     },
     "held": {
+      "voice": ["mara-crownbreaker.held", "mara-crownbreaker.held.p2"],
       "speaker": "Mara Venn",
       "expression": "pleased",
       "text": "Mara. They're saying in the Drift that a claim beacon in Kepler outlasted three Red Wake waves with a Leviathan watching.\n\nYou held a rock against a fleet. I've never owned anything worth that. It suits you.",
       "choices": [{ "id": "ok", "text": "Thanks, Mara.", "next": null, "effects": [] }]
     },
     "talked": {
+      "voice": "mara-crownbreaker.talked",
       "speaker": "Mara Venn",
       "expression": "wary",
       "text": "Mara. Kade, standing down on an open channel because of a customs form? I've known him fifteen years and I'd have bet my tug against it.\nYou found the one thing he can't argue with: a receipt.",
       "choices": [{ "id": "ok", "text": "He likes symmetry.", "next": "symmetry", "effects": [] }]
     },
     "symmetry": {
+      "voice": "mara-crownbreaker.symmetry",
       "speaker": "Mara Venn",
       "expression": "pleased",
       "text": "He has an account called Symmetry. I've seen it. It's mostly my money.",

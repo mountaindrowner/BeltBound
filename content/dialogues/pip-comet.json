@@ -3,6 +3,7 @@
   "start": "note",
   "nodes": {
     "note": {
+      "voice": ["pip-comet.note", "pip-comet.note.p2"],
       "speaker": "PIP",
       "text": "Tail of the Giant: logged. 10,000 Cr from the Choir, and a bio-gel plan for the chemical plant.\nThe plan cannot run yet: bio-gel needs [[BIOMASS]], and no market in the Reach sells any. I will tell you when one does.\n\nThe expedition stays open, and its clock runs only while you are out in Pale.",
       "choices": [
@@ -11,6 +12,7 @@
       ]
     },
     "more": {
+      "voice": "pip-comet.more",
       "speaker": "PIP",
       "expression": "thinking",
       "text": "The haul's books are open: every comet good you sell, anywhere that buys it, counts toward 800 units.\nFor a full hold, [[XENON GAS]] pays best. [[COMET SPECIMENS]] pay the most per unit.\nAlso, your tag on the core is slightly flat.",

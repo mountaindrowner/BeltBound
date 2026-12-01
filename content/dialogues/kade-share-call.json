@@ -3,6 +3,7 @@
   "start": "call",
   "nodes": {
     "call": {
+      "voice": ["kade-share-call.call", "kade-share-call.call.p2"],
       "speaker": "Captain Kade",
       "text": "Contractor. Three officers' seals in one hold: I counted them out of my wrecks as you went.\n\nCome and see me in the graveyard core, by the flagship. We should talk about my share before you go knocking on the Ninth Hour.",
       "choices": [
@@ -11,6 +12,7 @@
       ]
     },
     "what": {
+      "voice": "kade-share-call.what",
       "speaker": "Captain Kade",
       "text": "Of the only key to Kepler. Come and see me. I am not going anywhere. I never am.",
       "choices": [{ "id": "ok", "text": "We'll see.", "next": null, "effects": [] }]

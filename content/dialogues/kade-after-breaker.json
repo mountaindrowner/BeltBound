@@ -3,6 +3,7 @@
   "start": "call",
   "nodes": {
     "call": {
+      "voice": ["kade-after-breaker.call", "kade-after-breaker.call.p2", "kade-after-breaker.call.p3"],
       "speaker": "Captain Kade",
       "expression": "rueful",
       "text": "Contractor. Kade, from a lifeboat that smells of the Breaker's last meal.\n\nTwenty years I flew her, and you took her apart in an afternoon. I watched the telegraphs too; you read them better than my gunners did.\n\nThe road to the Ninth Hour is yours. You paid for it, just not in credits.",
@@ -13,17 +14,20 @@
       ]
     },
     "hurt": {
+      "voice": ["kade-after-breaker.hurt", "kade-after-breaker.hurt.p2"],
       "speaker": "Captain Kade",
       "expression": "rueful",
       "text": "I am fine. The Breaker is not, and I have entered her under losses. It is a short column, and your name is the only one in it.\n\nThe Red Wake does not die in lifeboats; it gets picked up, and then it builds something bigger.\nYou will see it. I will make sure you are the first to.",
       "choices": [{ "id": "ok", "text": "I'll be watching.", "next": null, "effects": [] }]
     },
     "carbon": {
+      "voice": "kade-after-breaker.carbon",
       "speaker": "Captain Kade",
       "text": "You should have paid it. We were both being proud. I can afford it less than you can, today. Go and wake your gate.",
       "choices": [{ "id": "ok", "text": "Goodbye, Kade.", "next": null, "effects": [] }]
     },
     "done": {
+      "voice": "kade-after-breaker.done",
       "speaker": "Captain Kade",
       "text": "Nobody is ever done with me. They are only between payments.",
       "choices": [{ "id": "ok", "text": "Then this one's on me.", "next": null, "effects": [] }]

@@ -3,6 +3,7 @@
   "start": "call",
   "nodes": {
     "call": {
+      "voice": ["sorrel-handshake.call", "sorrel-handshake.call.p2"],
       "speaker": "Sorrel Vane",
       "expression": "excited",
       "text": "Captain. The Freeport mast just caught forty years of Meridian handshake in one burst, and my crest has not lain flat since.\n\nThe Helix Gate's credentials are in the Compact's hands, or they will be the moment you come to my office and we file them.\nPlease come now. I have the good stamp out.",
@@ -12,6 +13,7 @@
       ]
     },
     "stamp": {
+      "voice": "sorrel-handshake.stamp",
       "speaker": "Sorrel Vane",
       "text": "Brass. Older than the Compact. I have used it twice.\nNeither time was this important.",
       "choices": [{ "id": "ok", "text": "On my way.", "next": null, "effects": [] }]

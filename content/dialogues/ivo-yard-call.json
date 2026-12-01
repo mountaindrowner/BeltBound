@@ -3,6 +3,7 @@
   "start": "call",
   "nodes": {
     "call": {
+      "voice": "ivo-yard-call.call",
       "speaker": "Ivo Serrat",
       "expression": "pleased",
       "text": "Ivo. You hauled a thousand tons out of a comet, and the Union hall is still talking about it.\nNow the part I've been waiting for: you have a yard authorization, a parts kit, an assembler licence and xenon.\nMake a hull. From components. Yours.",
@@ -12,6 +13,7 @@
       ]
     },
     "start": {
+      "voice": ["ivo-yard-call.start", "ivo-yard-call.start.p2"],
       "speaker": "Ivo Serrat",
       "text": "Build the [[SHIPYARD]] on your claim; the kit pays for it.\nMake the parts: alloy, composite, circuits, four cores and three coils for a medium hull.\nQueue a plan, and two active minutes later there's a ship in your [[HANGAR]].\n\nOr restore something broken: under sixty percent, and the yard makes it whole for less.",
       "choices": [
@@ -20,6 +22,7 @@
       ]
     },
     "allied": {
+      "voice": "ivo-yard-call.allied",
       "speaker": "Ivo Serrat",
       "text": "Then use somebody else's. Brrk-of-Seven's Mutual keeps an assembly berth at Dock Nine. Bring the parts in your [[HOLD]] and the Klykk put it together while you watch.\nYou pay their fee and owe them a favour, which with Klykk is the expensive part.",
       "choices": [
@@ -27,6 +30,7 @@
       ]
     },
     "grant": {
+      "voice": ["ivo-yard-call.grant", "ivo-yard-call.grant.p2"],
       "speaker": "Ivo Serrat",
       "text": "The Union keeps a starter grant for first builds: forty percent of every part and the whole assembly fee, on your first medium hull, at your own yard or at the berth. It's there if you need it.\n\nPlenty of captains are too proud to take it, and plenty of those never build anything.",
       "choices": [
@@ -35,6 +39,7 @@
       ]
     },
     "granted": {
+      "voice": "ivo-yard-call.granted",
       "speaker": "Ivo Serrat",
       "expression": "pleased",
       "text": "Filed. The grant is in your registry, and your next medium build spends it by itself.\nDon't waste it on a Mole.\n...Actually, do. Moles are good.",
@@ -43,6 +48,7 @@
       ]
     },
     "own": {
+      "voice": "ivo-yard-call.own",
       "speaker": "Ivo Serrat",
       "expression": "pleased",
       "text": "Your own parts, your own hull. The hall will like that. And if you change your mind, too late: I've already told them.",

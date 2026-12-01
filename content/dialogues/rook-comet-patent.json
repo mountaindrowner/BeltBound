@@ -3,6 +3,7 @@
   "start": "call",
   "nodes": {
     "call": {
+      "voice": ["rook-comet-patent.call", "rook-comet-patent.call.p2"],
       "speaker": "Director Sable Rook",
       "expression": "wry",
       "text": "Director Rook. Four hundred units: the Consortium's analysts have noticed you, which is rarer than it sounds.\n\nA courtesy. Our patent on the Procession's chemistry is still pending, and Helix Gate still pays the posted price for specimens.\nThe price is generous. The patent is a formality.",
@@ -12,6 +13,7 @@
       ]
     },
     "price": {
+      "voice": "rook-comet-patent.price",
       "speaker": "Director Sable Rook",
       "text": "Two hundred and twenty credits on the reference, less as the Gate fills.\nThey come from the Hollow, I'm told, and from the creature that sheds them.\nWe would prefer the specimens to the creature. The creature does not fit through the door.",
       "choices": [
@@ -20,6 +22,7 @@
       ]
     },
     "patent": {
+      "voice": ["rook-comet-patent.patent", "rook-comet-patent.patent.p2"],
       "speaker": "Director Sable Rook",
       "expression": "cold",
       "text": "We have not patented the comet. We have patented what it is made of, in certain arrangements.\n\nA licence is a thousand credits. Nobody has bought one.\nI mention that in case you would like to be first.",
@@ -30,6 +33,7 @@
       ]
     },
     "licensed": {
+      "voice": ["rook-comet-patent.licensed", "rook-comet-patent.licensed.p2"],
       "speaker": "Director Sable Rook",
       "expression": "pleased",
       "text": "...You have bought a licence to a pending patent on a moving comet.\nI am, briefly, moved.\n\nThe Consortium will remember it. So, regrettably, will its lawyers.",
@@ -38,6 +42,7 @@
       ]
     },
     "refused": {
+      "voice": "rook-comet-patent.refused",
       "speaker": "Director Sable Rook",
       "expression": "cold",
       "text": "It is a comet with a filing number. Good hauling.",

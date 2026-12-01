@@ -9,6 +9,7 @@
   ],
   "nodes": {
     "meet": {
+      "voice": "tuesday-garden.meet",
       "speaker": "Tuesday",
       "expression": "neutral",
       "text": "Hello, ship. We are the Thrum called Tuesday. Most of us are glad you scanned first; one of us wanted to see if you would. We are a garden, and a colony, and a person, depending on who is asking. Please do not cut the garden.",
@@ -18,6 +19,7 @@
       ]
     },
     "who": {
+      "voice": "tuesday-garden.who",
       "speaker": "Tuesday",
       "expression": "neutral",
       "text": "Farwatch's scanners say person. A poacher's cutter says biomass. We prefer the scanners. Part of us is learning to cook; part of us is learning to detect. Both parts would like you to visit again.",
@@ -27,6 +29,7 @@
       ]
     },
     "case": {
+      "voice": ["tuesday-garden.case", "tuesday-garden.case.p2"],
       "speaker": "Tuesday",
       "expression": "sleuthing",
       "text": "The detective part of us has a case.\nExhibit one: the Glassmother rings at the pitch of the three old beacons round her nest.\nExhibit two: her nodules ring only while she chimes, never between.\nExhibit three: one of us licked a beacon.\n\nConclusion: to calm her, read her while she sings.\nAlso, beacons taste of pennies.",
@@ -36,6 +39,7 @@
       ]
     },
     "licked": {
+      "voice": "tuesday-garden.licked",
       "speaker": "Tuesday",
       "expression": "cooking",
       "text": "The cook. For research. The cook reports that the beacon is under-seasoned, and that it hummed back.",
@@ -44,6 +48,7 @@
       ]
     },
     "cook": {
+      "voice": "tuesday-garden.cook",
       "speaker": "Tuesday",
       "expression": "cooking",
       "text": "The cook part of us has made you something for the road: reef jelly with a garnish of more reef jelly. The detective part of us has entered it into evidence. Neither part will say which of them is right.",
@@ -52,6 +57,7 @@
       ]
     },
     "waiting": {
+      "voice": "tuesday-garden.waiting",
       "speaker": "Tuesday",
       "expression": "cooking",
       "text": "The case is open, ship. She rings, the beacons ring, and we would like it to stop. The cook has been making soup to stay calm. The soup is also ringing.",
@@ -61,6 +67,7 @@
       ]
     },
     "after": {
+      "voice": "tuesday-garden.after",
       "speaker": "Tuesday",
       "expression": "sleuthing",
       "text": "The ringing stopped. The detective part of us has closed the case and would like a hat. The cook part of us has made a celebration. Please do not eat the celebration; it is still deciding what it is.",
@@ -69,6 +76,7 @@
       ]
     },
     "again": {
+      "voice": "tuesday-garden.again",
       "speaker": "Tuesday",
       "expression": "cooking",
       "text": "Ship again. The cook part of us has made something. The detective part of us advises against eating it.",

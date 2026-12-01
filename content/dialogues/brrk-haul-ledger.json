@@ -3,6 +3,7 @@
   "start": "open",
   "nodes": {
     "open": {
+      "voice": ["brrk-haul-ledger.open", "brrk-haul-ledger.open.p2"],
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
       "text": "Contractor! Six hundred units! The Mutual's ledger has opened a new page for you.\n\nOn it: every ton you hauled is a favour the comet did you.\nQuestion: who collects for the comet?\nAnswer: nobody. It is a comet.\nThe first debt in Klykk history with nobody to pay it to. I am overwhelmed.",
@@ -12,6 +13,7 @@
       ]
     },
     "crying": {
+      "voice": "brrk-haul-ledger.crying",
       "speaker": "Brrk-of-Seven",
       "expression": "alarmed",
       "text": "Klykk do not cry. We leak gratitude from the mandibles.\nIt is different, and also sticky.",
@@ -20,6 +22,7 @@
       ]
     },
     "owe": {
+      "voice": ["brrk-haul-ledger.owe", "brrk-haul-ledger.owe.p2"],
       "speaker": "Brrk-of-Seven",
       "text": "Two hundred more units, and manners.\n\nAlso, a thing for later: when the haul is done and you want a hull, the Mutual keeps an assembly berth at Dock Nine.\nKlykk build fast. We have three arms each, and nothing to do with the third one.",
       "choices": [
@@ -28,6 +31,7 @@
       ]
     },
     "sandwich": {
+      "voice": "brrk-haul-ledger.sandwich",
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
       "text": "Two sandwiches. The third arm holds the ledger.\nHaul well!",

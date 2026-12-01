@@ -3,6 +3,7 @@
   "start": "report",
   "nodes": {
     "report": {
+      "voice": ["ivo-drones-working.report", "ivo-drones-working.report.p2"],
       "speaker": "Ivo Serrat",
       "expression": "pleased",
       "text": "First drone load sold at Dock Nine. I watched it come up on the market board: fair price, and nobody had to fly it. That is the whole Union in one sale.\n\nTwelve hundred credits from the operator fund. Keep an eye on what runs short; a drone only moves what's there.",
@@ -12,6 +13,7 @@
       ]
     },
     "next": {
+      "voice": "ivo-drones-working.next",
       "speaker": "Ivo Serrat",
       "text": "Next is copper. Klykk money is moving in Cinder, and somebody called Brrk keeps ringing my office asking for you by hull number.\nI told him the Union doesn't give out frequencies.\nHe said he already had yours.",
       "choices": [{ "id": "brrk", "text": "That sounds like Brrk.", "next": null, "effects": [] }]

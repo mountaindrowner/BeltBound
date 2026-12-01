@@ -434,9 +434,9 @@ async function boot(): Promise<void> {
       onClose: () => {
         menuPaused = false;
       },
-      // Translator voices (M5-VOICE-01): the conversation's clips decode ahead; each line says its own, or stops the last.
-      speak: (voice, conversation) => {
-        audioEngine.preloadVoices(conversation.map(voiceFile));
+      // Voices (M5-VOICE-01, per page since M5-VOICE-03): the clips near this line decode ahead; each page says its own, or stops the last.
+      speak: (voice, ahead) => {
+        audioEngine.preloadVoices(ahead.map(voiceFile));
         audioEngine.speak(voice === null ? null : voiceFile(voice));
       },
       smack: () => audio.cue('comms.translator-smack'),

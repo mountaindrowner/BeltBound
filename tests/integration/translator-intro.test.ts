@@ -29,10 +29,10 @@ describe('the translator introduction', () => {
     expect(view.voice).toBe('brrk-first-contact.static');
     expect(view.glitchFrames).toEqual([]);
     expect(view.fx).toBeNull();
-    // The conversation's clips, for decoding ahead: the intro and the chapter 1 lines, not the later yard lines.
-    expect(view.voices).toContain('brrk-first-contact.booting');
-    expect(view.voices).toContain('brrk-first-contact.leads');
-    expect(view.voices).toHaveLength(11);
+    expect(view.pageVoices).toEqual(['brrk-first-contact.static']);
+    // The clips decoded ahead (M5-VOICE-03): this line and the first page of each line a reply leads to, not the
+    // whole conversation (every line is voiced now, so a conversation's clips would pile up decoded).
+    expect(view.voices).toEqual(['brrk-first-contact.static', 'brrk-first-contact.pip-fix', 'brrk-first-contact.static-wave']);
     expect(view.choices.map((c) => c.id)).toEqual(['ask-pip', 'wave']);
     // The paid replies are not offered yet.
     expect(applyCommand(content, s, cmd({ type: 'ResolveChoice', dialogue: D, node: 'hail', choice: 'help-free' }))).toMatchObject({ ok: false, code: 'stale-choice' });
@@ -50,7 +50,7 @@ describe('the translator introduction', () => {
     expect(view.text).toMatch(/correction: DISTRESS call/);
     s = say(s, 'working');
     expect(selectDialogue(content, s)!.text).toMatch(/^Translation at 81%\./);
-    expect(selectDialogue(content, s)!.voice).toBeNull(); // PIP is not voiced
+    expect(selectDialogue(content, s)!.voice).toBe('brrk-first-contact.mostly'); // PIP has his own voice (M5-VOICE-03)
     s = say(s, 'go-on');
     expect(s.dialogue).toEqual({ id: D, node: 'hail' });
     expect(selectDialogue(content, s)!.voice).toBe('brrk-first-contact.hail');
@@ -67,6 +67,9 @@ describe('the translator introduction', () => {
     const diag = selectDialogue(content, s)!;
     expect(diag.speaker).toBe('PIP');
     expect(diag.voice).toBe('brrk-first-contact.diagnostic');
+    // Two pages, two clips: the translator's line, then PIP's reading (M5-VOICE-03).
+    expect(diag.pages).toHaveLength(2);
+    expect(diag.pageVoices).toEqual(['brrk-first-contact.diagnostic', 'brrk-first-contact.diagnostic.p2']);
     expect(diag.choices.map((c) => c.id)).toEqual(['smack']);
     s = say(s, 'smack');
     expect(s.flags['translator.fixed']).toBe(true);
@@ -80,5 +83,6 @@ describe('the translator introduction', () => {
     s = must(content, s, { type: 'Talk', contact: brrk.id });
     expect(s.dialogue!.node).toBe('leads');
     expect(selectDialogue(content, s)!.voice).toBe('brrk-first-contact.leads');
+    expect(selectDialogue(content, s)!.pageVoices).toEqual(['brrk-first-contact.leads', 'brrk-first-contact.leads.p2']);
   });
 });

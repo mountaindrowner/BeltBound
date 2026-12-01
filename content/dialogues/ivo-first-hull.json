@@ -6,6 +6,7 @@
   ],
   "nodes": {
     "kept": {
+      "voice": "ivo-first-hull.kept",
       "speaker": "Ivo Serrat",
       "expression": "pleased",
       "text": "Ivo. I heard. You kept her.\nTwenty years I've built hulls out of other people's parts, and today one came together out of xenon from a comet, with my signature somewhere in the paperwork, and her captain flew her out.\n...Sorry. The hall is very loud.",
@@ -14,6 +15,7 @@
       ]
     },
     "sold": {
+      "voice": "ivo-first-hull.sold",
       "speaker": "Ivo Serrat",
       "text": "Ivo. You sold her. Good. A yard that sells its first hull is a yard that means to build a second.\nAsk me how I know.",
       "choices": [
@@ -21,6 +23,7 @@
       ]
     },
     "know": {
+      "voice": "ivo-first-hull.know",
       "speaker": "Ivo Serrat",
       "expression": "wary",
       "text": "I kept my first. She's still in a hangar at Dock Nine with something nesting in the intake.\nNot a bird. Long story.",
@@ -29,6 +32,7 @@
       ]
     },
     "licence": {
+      "voice": "ivo-first-hull.licence",
       "speaker": "Ivo Serrat",
       "text": "The Union has done the paperwork.\nA shipyard licence, so your yard takes light hull plans too.\nHeavy plans are open, and the Hammerhead voucher is live.\nAnd a drone fabricator plan, for a building nobody in the Reach has built yet; it's on file for when someone does.",
       "choices": [

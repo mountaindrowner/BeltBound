@@ -118,7 +118,7 @@ export function creditsSheet(info: CreditsInfo, close: () => void): HTMLElement 
       line('Story scenes', scenes),
       line('Portraits', info.portraits === 0 ? 'Placeholders until the portrait set is approved.' : `${info.portraits} candidate portrait image${info.portraits === 1 ? '' : 's'} of ${info.portraitCharacters} character${info.portraitCharacters === 1 ? '' : 's'}, expressions included${info.pixellabPortraits > 0 ? `, ${info.pixellabPortraits === info.portraits ? 'all' : info.pixellabPortraits} made with PixelLab assistance and marked as such in the art provenance records` : ''}; not yet approved.`),
       line('Music and sound', 'Prototype synthesis played live by the game: Beltborn Title, Small Kindnesses and the regional themes. The final score comes from an owner-approved source.'),
-      line('Translator voices', 'Synthetic voices, not a person’s: Kokoro-82M by hexgrad (Apache-2.0; its training data includes Koniwa audio, CC BY 3.0, and SIWIS audio, CC BY 4.0) and eSpeak NG, rendered once while the game was made and run through the translator’s own warble. Candidate audio, not yet approved.'),
+      line('Voices', 'Synthetic voices, not a person’s: Kokoro-82M by hexgrad (Apache-2.0; its training data includes Koniwa audio, CC BY 3.0, and SIWIS audio, CC BY 4.0) and eSpeak NG, rendered once while the game was made. Alien lines come through the translator’s own warble, human lines over a light radio hiss, PIP over the ship’s intercom. Candidate audio, not yet approved.'),
       line('Engine', 'Phaser 3.90 (MIT licence), TypeScript, Vite. Text in the system monospace font.'),
     ),
   );

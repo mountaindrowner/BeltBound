@@ -3,6 +3,7 @@
   "start": "call",
   "nodes": {
     "call": {
+      "voice": ["quill-distress-call.call", "quill-distress-call.call.p2", "quill-distress-call.call.p3"],
       "speaker": "Dr. Lian Quill",
       "expression": "alarmed",
       "text": "Farwatch Lab to any ship that can hear this.\nNot a mayday: nobody is dying.\nYet.\n\nOur reef probe went quiet four days ago, and since then the shoals rise at nothing and the rays guard reef they never cared about.\n\nI need a pilot who scans before cutting. The Nacre lane leaves Comet Approach.\nPlease hurry, in a careful sort of way.",
@@ -12,6 +13,7 @@
       ]
     },
     "why": {
+      "voice": "quill-distress-call.why",
       "speaker": "Dr. Lian Quill",
       "text": "Because the Choir says you brought everyone home from the Procession, and that is rarer than it should be. Out here, patience keeps more pilots alive than guns do.\nAlso, you are the only ship on the lane that answered.",
       "choices": [

@@ -9,6 +9,7 @@
   ],
   "nodes": {
     "meet": {
+      "voice": ["prism-under-rain-vault.meet", "prism-under-rain-vault.meet.p2"],
       "speaker": "Prism-Under-Rain",
       "expression": "listening",
       "text": "Ah. A ship, ringing at a low and anxious pitch. I am Prism-Under-Rain. I mine the rubble here for relic stone, which reads like old poetry with the vowels taken out.\n\nThe vault has said nothing for a thousand years. Then three of its beacons in the Nursery began to shout.\nNow it is listening.",
@@ -18,6 +19,7 @@
       ]
     },
     "beacons": {
+      "voice": "prism-under-rain-vault.beacons",
       "speaker": "Prism-Under-Rain",
       "expression": "resonant",
       "text": "At her, through her, past her. A lock does not shout at a key; a lock shouts for one. I think the vault wanted someone to come and quiet it, and someone did. You have a quiet sort of ring.",
@@ -26,6 +28,7 @@
       ]
     },
     "vault": {
+      "voice": ["prism-under-rain-vault.vault", "prism-under-rain-vault.vault.p2"],
       "speaker": "Prism-Under-Rain",
       "expression": "listening",
       "text": "Eighteen pylons, three doors, one Heart, and three consoles inside the ring: north, south-east and south-west.\nGive them [[POWER]] in the right order and the seal on the Heart opens.\n\nEach console wears a glyph: Root, Ember, Tide.\nThe sigil across the causeway repeats the three words.\nI can hear that they rhyme. I cannot hear their order.",
@@ -34,6 +37,7 @@
       ]
     },
     "order": {
+      "voice": ["prism-under-rain-vault.order", "prism-under-rain-vault.order.p2"],
       "speaker": "Prism-Under-Rain",
       "expression": "neutral",
       "text": "Your scanner can. [[SCAN]] a console and it reads where its glyph falls.\nGuess wrong and the vault shouts: every console goes dark, the sentries wake again and your hull rings.\n\nNothing breaks. You simply begin again.\nThe sentries are Meridian; an ion pulse keeps one quiet until the next shout.",
@@ -43,6 +47,7 @@
       ]
     },
     "heart": {
+      "voice": "prism-under-rain-vault.heart",
       "speaker": "Prism-Under-Rain",
       "expression": "resonant",
       "text": "A chart, I think: old songs are mostly directions. And something that rings like a name written on a deed. Bring me back the pitch of it, if you can.",
@@ -51,6 +56,7 @@
       ]
     },
     "waiting": {
+      "voice": "prism-under-rain-vault.waiting",
       "speaker": "Prism-Under-Rain",
       "expression": "listening",
       "text": "The vault is still silent. Your scanner is not. Read the glyphs, captain, then wake the consoles.",
@@ -60,6 +66,7 @@
       ]
     },
     "opened": {
+      "voice": "prism-under-rain-vault.opened",
       "speaker": "Prism-Under-Rain",
       "expression": "resonant",
       "text": "It sang. The whole Nave sang one chord, and then it was silent again: a bell's silence now, after the strike.\nWhatever the Heart told you, the rubble is louder now. The poetry has vowels.",
@@ -68,6 +75,7 @@
       ]
     },
     "again": {
+      "voice": "prism-under-rain-vault.again",
       "speaker": "Prism-Under-Rain",
       "expression": "listening",
       "text": "Your ship rings a little steadier now. The vault is still silent. The rubble is still poetry.",

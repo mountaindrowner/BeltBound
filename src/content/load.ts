@@ -4,6 +4,7 @@ import { checkWildEnemies, loadFauna, loadVaults } from './wilds.ts';
 import { loadMonitors } from './monitors.ts';
 import { loadPilot } from './pilot.ts';
 import { loadRandomEncounters } from './random-encounters.ts';
+import { pageCount } from '../application/text-layout.ts';
 import { insideNet } from '../domain/edge.ts';
 import { ASTEROID_KINDS } from '../domain/sector.ts';
 import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type BandDef, type ExpeditionDef, type HullBillDef, type HullClass, type HullPlanDef, type ShipyardDef, type CombatRulesDef, type TypeTable, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type SpeciesDef, type TutorialStepDef } from '../domain/content-types.ts';
@@ -467,6 +468,8 @@ const missionSchema = z.strictObject({
   rewardText: z.string().min(1).max(160),
 });
 const supplySchema = z.strictObject({ id: id('supply'), name: z.string().min(1).max(40), description: z.string().min(1).max(160), repairHull: z.number().int().min(1).max(10_000) });
+/** A voice clip id (M5-VOICE-01; per page since M5-VOICE-03): `<conversation>.<node>`, page 2 on as `.p2`...`.p12`. */
+const VOICE_ID = /^[a-z0-9-]+\.[a-z0-9-]+(\.p([2-9]|1[0-2]))?$/;
 const dialogueSchema = z.strictObject({
   id: id('dialogue'),
   start: z.string(),
@@ -478,7 +481,8 @@ const dialogueSchema = z.strictObject({
       speaker: z.string().min(1),
       expression: z.string().regex(/^[a-z]+$/).nullable().default(null),
       text: z.string().min(1).max(600),
-      voice: z.string().regex(/^[a-z0-9-]+\.[a-z0-9-]+$/).nullable().default(null),
+      // One clip id for a one-page line, or one per page (M5-VOICE-03): `<conversation>.<node>`, then `.p2`, `.p3`...
+      voice: z.union([z.string().regex(VOICE_ID), z.array(z.string().regex(VOICE_ID)).min(2).max(12)]).nullable().default(null),
       glitch: z.strictObject({ frames: z.array(z.string().min(1).max(600)).min(1).max(4), fixes: z.array(z.strictObject({ wrong: z.string().min(1).max(40), right: z.string().min(1).max(40) })).max(4).default([]) }).nullable().default(null),
       fx: z.enum(['smack']).nullable().default(null),
       choices: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), text: z.string().min(1).max(120), next: z.string().nullable(), effects: z.array(effectSchema), requires: z.array(requirementSchema).max(4).default([]) })).min(1).max(4),
@@ -1003,9 +1007,16 @@ export function loadContent(raw: RawContent): Content {
     for (const [nodeId, node] of Object.entries(d.nodes)) {
       const where = `${d.id}/${nodeId}`;
       if (node.voice !== null) {
-        const other = voiceIds.get(node.voice);
-        if (other !== undefined) errors.push(`${where}: voice ${node.voice} is already used by ${other}`);
-        voiceIds.set(node.voice, where);
+        const clips = typeof node.voice === 'string' ? [node.voice] : node.voice;
+        // Playback follows the pages (M5-VOICE-03): a paged line has exactly one clip per page, in order.
+        const pages = pageCount(node.text);
+        if (clips.length !== pages) errors.push(`${where}: ${pages} page(s) but ${clips.length} voice clip(s); a paged line needs one clip per page`);
+        if (typeof node.voice !== 'string' && pages < 2) errors.push(`${where}: a one-page line names its clip as a string, not a list`);
+        for (const clip of clips) {
+          const other = voiceIds.get(clip);
+          if (other !== undefined) errors.push(`${where}: voice ${clip} is already used by ${other}`);
+          voiceIds.set(clip, where);
+        }
       }
       if (node.glitch === null) continue;
       for (const frame of node.glitch.frames) if (frame === node.text) errors.push(`${where}: a glitch frame repeats the settled line`);

@@ -48,6 +48,7 @@
       ]
     },
     "pip-fix": {
+      "voice": "brrk-first-contact.pip-fix",
       "speaker": "PIP",
       "expression": "thinking",
       "text": "Translator's been dark since the contract folded. Manual says: run a full diagnostic.\nPrevious owner's note, taped inside the manual, says: hit it on the left, by the dent.",
@@ -74,8 +75,8 @@
     "diagnostic": {
       "speaker": "PIP",
       "expression": "neutral",
-      "voice": "brrk-first-contact.diagnostic",
-      "text": "[TRANSLATOR: DIAGNOSTIC RUNNING. TIME REMAINING: THREE HOURS, FIFTY-NINE MINUTES. PLEASE ENJOY THIS SILENCE.]\n\nThat's the translator talking. It talks fine; it just doesn't translate.\nOutside, Brrk is clicking in a way I'd call pointed.",
+      "voice": ["brrk-first-contact.diagnostic", "brrk-first-contact.diagnostic.p2"],
+      "text": "[TRANSLATOR: DIAGNOSTIC RUNNING. TIME REMAINING: THREE HOURS, FIFTY-NINE MINUTES. PLEASE ENJOY THIS SILENCE.]\n\nBrrk's click rate is up forty percent. I'd call that pointed.",
       "choices": [
         {
           "id": "smack",
@@ -122,6 +123,7 @@
       ]
     },
     "mostly": {
+      "voice": "brrk-first-contact.mostly",
       "speaker": "PIP",
       "expression": "pleased",
       "text": "Translation at 81%. The voice is the translator's, not Brrk's, and it has opinions about vowels.\nTrust the subtitles.",
@@ -138,7 +140,7 @@
       "speaker": "Brrk-of-Seven",
       "expression": "alarmed",
       "voice": "brrk-first-contact.hail",
-      "text": "Klik! As I was saying, contractor: you have arrived at the precise moment of my embarrassment.\nMy sandwich press has welded itself to the favour ledger, and the ledger is bolted to the engine.\nI cannot move, and worse, I cannot eat.",
+      "text": "Klik! As I was saying, contractor: my sandwich press has welded itself to the favour ledger, and the ledger is bolted to the engine.\nI cannot move. Worse, I cannot eat.",
       "choices": [
         {
           "id": "help-free",
@@ -215,8 +217,8 @@
     "freed-gift": {
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
-      "voice": "brrk-first-contact.freed-gift",
-      "text": "No charge?! Then I am in your debt, and a Klykk in debt is a dangerous friend.\n\nTake one hundred and fifty credits. This is not payment, it is a deposit against the favour, which remains outstanding and ENORMOUS.\nI have written it down. Three times, one per arm.\n\nKlik-klik! That means hello, and that my ledger is open to you.",
+      "voice": ["brrk-first-contact.freed-gift", "brrk-first-contact.freed-gift.p2", "brrk-first-contact.freed-gift.p3"],
+      "text": "No charge?! Then I owe you, contractor, and a Klykk does not forget a debt.\n\nTake one hundred and fifty credits. Not payment! A deposit against the favour, which remains ENORMOUS.\nI have written it down three times, once per arm.\n\nKlik-klik: hello, and my ledger is open to you.",
       "choices": [
         {
           "id": "next",
@@ -255,7 +257,7 @@
     },
     "leads": {
       "speaker": "Brrk-of-Seven",
-      "voice": "brrk-first-contact.leads",
+      "voice": ["brrk-first-contact.leads", "brrk-first-contact.leads.p2"],
       "text": "Three things pay in the Reach.\nRock: Dock Nine is short of ferrite, so prices are good until you fill them up.\nTrade: buy where a thing is common, sell where it is not.\nTools: a rack or a hotter laser pays for itself in a few runs.\nPick one.\n\nAnd that transponder blinking on your dash? It is a claim key. The big rock north-east of the Dock is nobody's.\nI shall be here, eating.",
       "choices": [
         {
@@ -325,7 +327,7 @@
     },
     "lesson-2": {
       "speaker": "Brrk-of-Seven",
-      "voice": "brrk-first-contact.lesson-2",
+      "voice": ["brrk-first-contact.lesson-2", "brrk-first-contact.lesson-2.p2"],
       "text": "And one for free, because you asked so politely.\nTak-tak-sandvik: half a sandwich. It means a split nobody can complain about.\n\nThe rest you must earn: primers at the Foundry Exchange in Cinder, the chatter on their radios, and paying your debts.",
       "choices": [
         {
@@ -343,6 +345,7 @@
       ]
     },
     "berth": {
+      "voice": ["brrk-first-contact.berth", "brrk-first-contact.berth.p2"],
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
       "text": "Contractor! The hull-maker! Ivo has told the whole Dock.\n\nThe Mutual's assembly berth is here, beside my lunch: bring a plan's parts in your [[HOLD]] and Klykk hands assemble it on the spot.\nFee: half again the usual assembly.\nAlso one favour, unspecified, collected later.",
@@ -368,6 +371,7 @@
       ]
     },
     "favour": {
+      "voice": "brrk-first-contact.favour",
       "speaker": "Brrk-of-Seven",
       "text": "Unspecified! That is what makes it exciting.\nIt might be a delivery.\nIt might be a sandwich.\nIt might be standing very still while I measure something.\nThe ledger will know when the time comes.",
       "choices": [
@@ -386,6 +390,7 @@
       ]
     },
     "account": {
+      "voice": "brrk-first-contact.account",
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
       "text": "[klik-vek]! Opened!\nThe berth is warm, the favour is noted, and the ledger is very happy.\nName a plan whenever you like.",
@@ -409,6 +414,7 @@
       ]
     },
     "berth-order": {
+      "voice": ["brrk-first-contact.berth-order", "brrk-first-contact.berth-order.p2"],
       "speaker": "Brrk-of-Seven",
       "text": "Name the plan! The parts come out of your [[HOLD]], the fee out of your account, and the hull goes into the Dock Nine [[HANGAR]] before your sandwich cools.\n\nMedium plans only: light plans need a shipyard licence, and heavy ones need a bigger sandwich.",
       "choices": [
@@ -460,6 +466,7 @@
       ]
     },
     "mole": {
+      "voice": "brrk-first-contact.mole",
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
       "text": "A Mole! A digger!\nKlykk hands, Klykk speed, three arms each... There. Done.\nIt is in the [[HANGAR]]. The favour is noted on the ledger, beside the sandwich.",
@@ -491,6 +498,7 @@
       ]
     },
     "mule": {
+      "voice": "brrk-first-contact.mule",
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
       "text": "A Mule! Three hundred units of hold! Klykk love a Mule; it is a ledger with engines.\nPlates, coils, cores... There. Done.\nIt is in the [[HANGAR]], and it is enormous.",
@@ -522,6 +530,7 @@
       ]
     },
     "sifter": {
+      "voice": "brrk-first-contact.sifter",
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
       "text": "A Sifter! For the wrecks! Klykk respect a salvager: everything you take was owed to somebody once.\nThere. Done. It is in the [[HANGAR]], sifting nothing yet.",

@@ -3,6 +3,7 @@
   "start": "broadcast",
   "nodes": {
     "broadcast": {
+      "voice": ["rill-comet-news.broadcast", "rill-comet-news.broadcast.p2"],
       "speaker": "Rill",
       "expression": "singing",
       "text": "(Sung, in four notes, on every beacon in the Reach.)\nThe Procession's in, the ice is free,\ncome out to Pale and haul with me...\n\nThat was the Choir's news jingle. I wrote it.\nThe comet is making its closest pass in forty years, and the Choir asks every captain to come carefully. Procession Watch, in Pale, holds the manifest.",
@@ -12,6 +13,7 @@
       ]
     },
     "paid": {
+      "voice": "rill-comet-news.paid",
       "speaker": "Rill",
       "expression": "unimpressed",
       "text": "The Choir. Twice, so I sing it twice. If you want one of your own, get famous first. You aren't, yet. I checked.",

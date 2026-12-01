@@ -32,7 +32,7 @@ export interface AudioSettings {
   readonly dialogue: number;
   /** The translator's spoken lines (M5-VOICE-01). */
   readonly voice: number;
-  /** Translator voices on or off (subtitles carry every line either way). */
+  /** Voiced lines on or off (subtitles carry every line either way). */
   readonly voices: boolean;
   readonly muted: boolean;
 }
@@ -86,6 +86,8 @@ export class WebAudioEngine {
   /** Between the music group and the master: dips while a translator voice speaks. */
   private duck: GainNode | null = null;
   private voice: VoicePlayback | null = null;
+  /** Voice clips this engine asked the bank to decode (and so may release). */
+  private readonly voiceFiles = new Set<string>();
   private loops = new Map<string, LoopHandle>();
   private loopTargets = new Map<string, number>();
   private player: ThemePlayer | null = null;
@@ -214,9 +216,20 @@ export class WebAudioEngine {
     return this.voice?.source ? this.voice.file : null;
   }
 
-  /** Start decoding a conversation's clips (small) so its lines speak on time. Safe before the first touch (no-op). */
+  /**
+   * Start decoding the clips near the current line so its pages speak on time, and drop decoded clips no longer near
+   * it (M5-VOICE-03: every line is voiced, so a whole campaign's clips must never pile up decoded). Safe before the
+   * first touch (no-op).
+   */
   preloadVoices(files: readonly string[]): void {
+    const keep = new Set(files);
+    for (const f of this.voiceFiles) {
+      if (keep.has(f) || f === this.voice?.file) continue;
+      this.bank.release(f);
+      this.voiceFiles.delete(f);
+    }
     if (!this.ctx || !this.settings.voices) return;
+    for (const f of files) this.voiceFiles.add(f);
     void this.bank.loadAll(this.ctx, files, 2);
   }
 
@@ -265,11 +278,13 @@ export class WebAudioEngine {
     this.voice = { file, source: null, gain: null };
     const ready = this.bank.get(file);
     if (ready) start(ready);
-    else
+    else {
+      this.voiceFiles.add(file);
       void this.bank.load(ctx, file).then((b) => {
         if (b) start(b);
         else if (this.voice?.file === file) this.voice = null;
       });
+    }
   }
 
   private duckFor(on: boolean): void {

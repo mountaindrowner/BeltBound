@@ -3,6 +3,7 @@
   "start": "call",
   "nodes": {
     "call": {
+      "voice": ["kade-after-crownbreaker.call", "kade-after-crownbreaker.call.p2", "kade-after-crownbreaker.call.p3"],
       "speaker": "Captain Kade",
       "expression": "rueful",
       "text": "Contractor. Kade, from a lifeboat. The lifeboat, at least, is paid for.\n\nYou are becoming my most expensive habit.\nI keep my word, so here it is: no toll on the Crown, not from me and not from my crews.\n\nI will not tell you what I build next. I will tell you it will be smarter.",
@@ -12,12 +13,14 @@
       ]
     },
     "hurt": {
+      "voice": "kade-after-crownbreaker.hurt",
       "speaker": "Captain Kade",
       "expression": "rueful",
       "text": "Pride, and a ram that will never be straight. My crew got off.\nThe Wake does not die in lifeboats. We just get very good at them.",
       "choices": [{ "id": "ok", "text": "Fly safe, Kade.", "next": null, "effects": [] }]
     },
     "done": {
+      "voice": "kade-after-crownbreaker.done",
       "speaker": "Captain Kade",
       "text": "I said no toll. I did not say I would stop visiting. Nobody is ever done with me. They are only between payments.",
       "choices": [{ "id": "ok", "text": "Then I'll keep my wallet close.", "next": null, "effects": [] }]

@@ -3,6 +3,7 @@
   "start": "hail",
   "nodes": {
     "hail": {
+      "voice": "mara-drift-hail.hail",
       "speaker": "Mara Venn",
       "text": "Kestrel, Mara. I'm in the Freeport, tied up west of the dock where Sorrel can't see my paperwork. Come and find me. I've got a job, and it comes with a ship.",
       "choices": [
@@ -11,6 +12,7 @@
       ]
     },
     "ship": {
+      "voice": "mara-drift-hail.ship",
       "speaker": "Mara Venn",
       "text": "The kind that isn't yours yet.",
       "choices": [{ "id": "ok", "text": "On my way.", "next": null, "effects": [] }]

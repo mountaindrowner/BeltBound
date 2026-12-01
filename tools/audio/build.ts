@@ -14,8 +14,8 @@ import type { CleanEntry } from './clean.ts';
 export const AUDIO_ROOT = resolve(import.meta.dirname, '../../audio');
 const CONTENT = resolve(import.meta.dirname, '../../content/audio.json');
 const DIALOGUES = resolve(import.meta.dirname, '../../content/dialogues');
-/** One batch record covers the translator voice clips (M5-VOICE-02 re-render; M5-VOICE-01 is kept as history): it names every clip id it covers. */
-export const VOICE_PROVENANCE = 'voice.m5-voice-02.md';
+/** One batch record covers the voice clips (M5-VOICE-03: every line; M5-VOICE-01 and -02 are kept as history): it names every clip id it covers. */
+export const VOICE_PROVENANCE = 'voice.m5-voice-03.md';
 
 /** An entry of audio/voice/clean/index.json (written by tools/voice/render.ts). */
 export interface VoiceIndexEntry {
@@ -38,8 +38,12 @@ export function readVoiceIndex(): readonly VoiceIndexEntry[] {
 export function contentVoices(): ReadonlyMap<string, string> {
   const out = new Map<string, string>();
   for (const f of readdirSync(DIALOGUES).filter((x) => x.endsWith('.json')).sort()) {
-    const d = JSON.parse(readFileSync(join(DIALOGUES, f), 'utf8')) as { id: string; nodes: Record<string, { voice?: string | null }> };
-    for (const [node, n] of Object.entries(d.nodes)) if (typeof n.voice === 'string') out.set(n.voice, `${d.id}/${node}`);
+    const d = JSON.parse(readFileSync(join(DIALOGUES, f), 'utf8')) as { id: string; nodes: Record<string, { voice?: string | string[] | null }> };
+    for (const [node, n] of Object.entries(d.nodes)) {
+      // One clip, or one per page (M5-VOICE-03).
+      const clips = typeof n.voice === 'string' ? [n.voice] : Array.isArray(n.voice) ? n.voice : [];
+      clips.forEach((clip, i) => out.set(clip, clips.length > 1 ? `${d.id}/${node} page ${i + 1}` : `${d.id}/${node}`));
+    }
   }
   return out;
 }

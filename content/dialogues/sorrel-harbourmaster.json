@@ -38,6 +38,7 @@
   ],
   "nodes": {
     "hail": {
+      "voice": ["sorrel-harbourmaster.hail", "sorrel-harbourmaster.hail.p2"],
       "speaker": "Sorrel Vane",
       "expression": "excited",
       "text": "Harbour office. Sorrel Vane, registrar for the Freeport Compact.\nYou came in on the Cinder lane, burned one cell and tied up without scraping anybody, which puts you ahead of most of today.\n\nForgive the crest. It stands up when someone new arrives.\nIt is not a greeting; it is a filing reflex.",
@@ -78,6 +79,7 @@
       ]
     },
     "rules": {
+      "voice": ["sorrel-harbourmaster.rules", "sorrel-harbourmaster.rules.p2"],
       "speaker": "Sorrel Vane",
       "text": "Anyone may dock. Anyone may trade.\nThe brokers take six in the hundred on every trade, and the board shows it before you sign.\n\nPrices move with what a market holds: buy a hold and each unit costs a little more than the last.\nCarry what the next station lacks and you are a trader. Carry what it has and you are a delivery service.",
       "choices": [
@@ -96,6 +98,7 @@
       ]
     },
     "trade": {
+      "voice": ["sorrel-harbourmaster.trade", "sorrel-harbourmaster.trade.p2", "sorrel-harbourmaster.trade.p3"],
       "speaker": "Sorrel Vane",
       "text": "[[CARBON]], [[QUARTZ]] and [[FERRITE PLATES]] are cheap here; the Armada keeps giving them up. Cinder and Dock Nine pay well for all three.\n\nThe [[TRADE]] tab remembers every station you have seen and works out a hold's run.\n\nThe Compact pays a bounty to captains who prove a lane pays: turn six hundred credits on Freeport goods and I will record it.",
       "choices": [
@@ -114,6 +117,7 @@
       ]
     },
     "ways": {
+      "voice": ["sorrel-harbourmaster.ways", "sorrel-harbourmaster.ways.p2"],
       "speaker": "Sorrel Vane",
       "text": "Two ways in.\nRegister with the Compact: three hundred credits, your name in my ledger, and the brokers' cut falls from six in the hundred to two.\nOr the freeport way: no papers, no fee, full brokerage, and nobody to vouch for you.\n\nVess Nine deals with the unpapered: the large one by the scrap barge, gentler than she looks.",
       "choices": [
@@ -150,6 +154,7 @@
       ]
     },
     "difference": {
+      "voice": ["sorrel-harbourmaster.difference", "sorrel-harbourmaster.difference.p2"],
       "speaker": "Sorrel Vane",
       "text": "When a Union patrol asks whose ship that is, I can answer. When a broker asks whether you are good for it, I can answer.\nWhen nobody asks, it buys you nothing at all, and I will still have charged for it.\n\nThe office is open until the lamps go out, and the lamps do not go out.",
       "choices": [
@@ -180,6 +185,7 @@
       ]
     },
     "registered-now": {
+      "voice": ["sorrel-harbourmaster.registered-now", "sorrel-harbourmaster.registered-now.p2"],
       "speaker": "Sorrel Vane",
       "text": "Filed. Stamped. The stamp is insured, which is a separate form, which I have also filed.\n\nWelcome to the ledger, captain. The brokers will see it before you finish docking: two in the hundred from now on.\nNow go and make some money, so that I have something interesting to record.",
       "choices": [
@@ -192,6 +198,7 @@
       ]
     },
     "registered": {
+      "voice": "sorrel-harbourmaster.registered",
       "speaker": "Sorrel Vane",
       "text": "Registered and trading, I hope. The ledger shows two in the hundred on your trades now. When it also shows six hundred credits of profit on Freeport goods, come and see me.",
       "choices": [
@@ -204,6 +211,7 @@
       ]
     },
     "unpapered": {
+      "voice": ["sorrel-harbourmaster.unpapered", "sorrel-harbourmaster.unpapered.p2"],
       "speaker": "Sorrel Vane",
       "text": "You went to Vess. That is your right, and it is in my ledger too; the ledger keeps a column for people who are not in it.\n\nIf you change your mind, the fee is still three hundred and the lamps are still lit.",
       "choices": [
@@ -234,6 +242,7 @@
       ]
     },
     "again": {
+      "voice": "sorrel-harbourmaster.again",
       "speaker": "Sorrel Vane",
       "text": "Still deciding? Register with me for two in the hundred, or see Vess Nine for the freeport way. The ledger is patient. I am mostly patient.",
       "choices": [
@@ -276,6 +285,7 @@
       ]
     },
     "vess-where": {
+      "voice": "sorrel-harbourmaster.vess-where",
       "speaker": "Sorrel Vane",
       "text": "By the scrap barge, east of the dock. You cannot miss her.\nPeople try.",
       "choices": [
@@ -288,6 +298,7 @@
       ]
     },
     "debrief": {
+      "voice": ["sorrel-harbourmaster.debrief", "sorrel-harbourmaster.debrief.p2"],
       "speaker": "Sorrel Vane",
       "text": "Your trades reached my ledger before you did. A profit, a decision and no scraped paint.\n\nThe Compact's passage bounty is four thousand credits, and the harbour owes you four [[FUEL CELLS]] for proving the lane pays.\nWhere would you like the cells?",
       "choices": [
@@ -332,6 +343,7 @@
       ]
     },
     "rules-card": {
+      "voice": ["sorrel-harbourmaster.rules-card", "sorrel-harbourmaster.rules-card.p2"],
       "speaker": "Sorrel Vane",
       "text": "Done. And here are the Compact's trade rules, which every new captain receives and nobody reads.\n\nOne: the brokers' cut is shown before you sign.\nTwo: a market remembers what you sold it.\nThree: the best price is always somewhere you are not.\nFour: there is no rule four, but people feel better with four.",
       "choices": [
@@ -350,6 +362,7 @@
       ]
     },
     "four": {
+      "voice": "sorrel-harbourmaster.four",
       "speaker": "Sorrel Vane",
       "text": "Everyone does. I wrote it.\nFly safe, captain; dead captains are very bad for the paperwork.",
       "choices": [
@@ -362,6 +375,7 @@
       ]
     },
     "after": {
+      "voice": "sorrel-harbourmaster.after",
       "speaker": "Sorrel Vane",
       "text": "Captain. The ledger is quiet today, which I like. The Armada is never quiet. If you go out there, come back.",
       "choices": [
@@ -374,6 +388,7 @@
       ]
     },
     "credentials-wait": {
+      "voice": "sorrel-harbourmaster.credentials-wait",
       "speaker": "Sorrel Vane",
       "text": "Three seals:\nthe picket Long Division,\nthe carrier Quiet Arithmetic\nand the factory ark Bountiful Remainder.\nThen the Ninth Hour, then my office. The charter is patient. Kade is not.",
       "choices": [
@@ -386,6 +401,7 @@
       ]
     },
     "kepler-debrief": {
+      "voice": ["sorrel-harbourmaster.kepler-debrief", "sorrel-harbourmaster.kepler-debrief.p2"],
       "speaker": "Sorrel Vane",
       "text": "The Ninth Hour sent its credentials and the Freeport's mast caught every bar: the Helix Gate's handshake, forty years late, filed by me, personally, with the good stamp.\n\nKepler's lane is the Compact's to keep open now.\nThe bounty is five thousand credits, with smelter and chemical licences.\nAnd Vess insists you take something from her yard.",
       "choices": [
@@ -404,6 +420,7 @@
       ]
     },
     "licences": {
+      "voice": ["sorrel-harbourmaster.licences", "sorrel-harbourmaster.licences.p2"],
       "speaker": "Sorrel Vane",
       "text": "A smelter and a chemical plant at your rock:\n[[ALLOY PLATES]] from nickel and ferrite plate,\n[[FUEL CELLS]] from coolant and volatile ice.\n\nNickel comes out of Kepler and the ice from further still, so the licences will wait for you.\nThe Compact issues them for a fee, which the Compact has just waived, which has never happened before. I will be writing about it.",
       "choices": [
@@ -416,6 +433,7 @@
       ]
     },
     "kepler-close": {
+      "voice": ["sorrel-harbourmaster.kepler-close", "sorrel-harbourmaster.kepler-close.p2"],
       "speaker": "Sorrel Vane",
       "text": "Filed. The Kepler lane has your name on it now: it leaves from the north edge of my harbour, a cell each way.\n\nKepler is Helix space, and Helix loves a form. You will do well there.\nYou already know how to fill one in.",
       "choices": [
@@ -428,6 +446,7 @@
       ]
     },
     "kepler-after": {
+      "voice": ["sorrel-harbourmaster.kepler-after", "sorrel-harbourmaster.kepler-after.p2"],
       "speaker": "Sorrel Vane",
       "text": "The Kepler lane is awake, north of the harbour, and it is ours, on paper, which is where everything important starts.\n\nBeyond it Helix Security reads every transponder before it says hello.\nBe polite. They are paid by the hour.",
       "choices": [
@@ -440,6 +459,7 @@
       ]
     },
     "sign": {
+      "voice": "sorrel-harbourmaster.sign",
       "speaker": "Sorrel Vane",
       "text": "Three hundred credits. Sign here, and here, and where the crest is pointing. The ledger does the rest.",
       "choices": [
@@ -478,6 +498,7 @@
       ]
     },
     "yard": {
+      "voice": ["sorrel-harbourmaster.yard", "sorrel-harbourmaster.yard.p2"],
       "speaker": "Sorrel Vane",
       "text": "Two things she will part with.\nA Sifter, the Ragline salvager with the side crane, which she swears has never been in a fight.\nOr a pair of [[PULSE LASERS]], which she swears have.\n\nShe would like you to choose quickly; she has a seedling that needs repotting.",
       "choices": [

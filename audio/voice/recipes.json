@@ -1,5 +1,5 @@
 {
-  "note": "Translator voices (M5-VOICE-01; voice motion and species profiles M5-VOICE-02). Rendered by node tools/voice/render.ts, an authoring tool that never runs in CI or npm run check: each segment is spoken by an engine adapter (Kokoro-82M through onnxruntime, or eSpeak NG for the broken-translator garble), run through the translator chain (tools/voice/chain.ts) with its preset, joined, levelled and written to audio/voice/clean/<id>.mp3. Who speaks in which voice, and how that voice moves, is audio/voice/profiles.json. Synthetic voices, not a person's voice; candidate until the owner approves them in docs/production/ART_REVIEW.md. Presets are data: tune them here and re-render.",
+  "note": "Translator voices (M5-VOICE-01; voice motion and species profiles M5-VOICE-02). Rendered by node tools/voice/render.ts, an authoring tool that never runs in CI or npm run check: each segment is spoken by an engine adapter (Kokoro-82M through onnxruntime, or eSpeak NG for the broken-translator garble), run through the translator chain (tools/voice/chain.ts) with its preset, joined, levelled and written to audio/voice/clean/<id>.mp3. Who speaks in which voice, and how that voice moves, is audio/voice/profiles.json. Synthetic voices, not a person's voice; candidate until the owner approves them in docs/production/ART_REVIEW.md. Presets are data: tune them here and re-render. M5-VOICE-03: every dialogue line is voiced, one clip per page; the hand-written lines stay here, the rest are generated per conversation into audio/voice/lines/ by node tools/voice/lines.ts from the content and the casting sheet audio/voice/cast.json, and validated the same way. Humans are heard through the `comms` preset (no translator), PIP through `intercom`.",
   "engines": {
     "kokoro": {
       "note": "The official ONNX export of Kokoro-82M v1.0, loaded with onnxruntime: an ONNX graph and float32 style arrays (data, not PyTorch pickles). Each file's SHA-256 is checked before it is read; the sums below equal the ones the Hugging Face Hub reports (X-Linked-ETag) for this revision.",
@@ -15,12 +15,35 @@
         "am_puck": { "sha256": "fcf73c989033e9233e0b98713eca600c8c74dcc1614b37009d5450ff4a2274a0", "note": "American English, male; grade C+" },
         "bf_emma": { "sha256": "669fe0647f9dd04fcab92f1439a40eeb4c8b4ab1f82e4996fe3d918ce4a63b73", "note": "British English, female; grade B-" },
         "bm_george": { "sha256": "c4b235a4c1f2cd3b939fed08b899ce9385638b763f7b73a59616c4fc9bd6c9bc", "note": "British English, male; grade C" },
-        "af_bella": { "sha256": "f69d836209b78eb8c66e75e3cda491e26ea838a3674257e9d4e5703cbaf55c8b", "note": "American English, female; grade A-. Profiles: Glubbi, Nimbri, Eidu (M5-VOICE-02)" },
-        "af_nicole": { "sha256": "cd2191ab31b914ed7b318416b0e4440fdf392ddad9106a060819aa600a64f59a", "note": "American English, female, soft and close (headphone trait); grade B-. Profiles: Nimbri, Thrum, Morrow" },
+        "af_bella": {
+          "sha256": "f69d836209b78eb8c66e75e3cda491e26ea838a3674257e9d4e5703cbaf55c8b",
+          "note": "American English, female; grade A-. Profiles: Glubbi, Nimbri, Eidu (M5-VOICE-02)"
+        },
+        "af_nicole": {
+          "sha256": "cd2191ab31b914ed7b318416b0e4440fdf392ddad9106a060819aa600a64f59a",
+          "note": "American English, female, soft and close (headphone trait); grade B-. Profiles: Nimbri, Thrum, Morrow"
+        },
         "am_fenrir": { "sha256": "c27989f741f7ee34d273a39d8a595cc0837d35f5ced9a29b7cc162614616df43", "note": "American English, male; grade C+. Profiles: Glubbi, Varkuun" },
         "bf_isabella": { "sha256": "3754352c4aaa46d17f27654ab7518d65b62ad6163a0f55a5f4330c2da2c4e94f", "note": "British English, female; grade C. Profile: Ool" },
         "bm_fable": { "sha256": "f889083196807b4adb15e9204252165f503b8d33d3982e681c52443c49d798f1", "note": "British English, male; grade C. Profiles: Ool, Thrum, Morrow" },
-        "jf_alpha": { "sha256": "56b479360aad9f367aeb8cef908f9201cf48b4555e488c5f4590c9dfcd978bb6", "note": "Japanese, female (no CC BY source in VOICES.md), reading English phonemes: the deliberately odd choice" }
+        "jf_alpha": {
+          "sha256": "56b479360aad9f367aeb8cef908f9201cf48b4555e488c5f4590c9dfcd978bb6",
+          "note": "Japanese, female (no CC BY source in VOICES.md), reading English phonemes: the deliberately odd choice"
+        },
+        "af_sky": {
+          "sha256": "4435255c9744f3f31659e0d714ab7689bf65d9e77ec1cce060f083912614f0b9",
+          "note": "American English, female, light and young; grade C-. Cast: Dory Kask, Rill, Prism-Under-Rain (M5-VOICE-03)"
+        },
+        "am_echo": {
+          "sha256": "3968b92c3c4cd1c4416dbded36c13eaa388a90d5788d02a13e4d781f5f8cf3c3",
+          "note": "American English, male, plain mid; grade D. Cast: PIP (with bm_daniel), Zekk, generic humans (M5-VOICE-03)"
+        },
+        "am_onyx": { "sha256": "da5d135b424164916d75a68ffb4c2abce3d7d5ccc82dd1ee6cf447ce286145e6", "note": "American English, male, deep; grade D. Cast: Captain Kade (M5-VOICE-03)" },
+        "bm_daniel": { "sha256": "6b3194bbceffb746733cbc22c8f593dd44e401a71d53895a2dca891bc595a1e8", "note": "British English, male, calm; grade D. Cast: PIP (M5-VOICE-03)" },
+        "bm_lewis": {
+          "sha256": "b8f671cef828c30e66fdf0b0756a76bba58f6bb3398cbbf27058642acbcedb97",
+          "note": "British English, male, low; grade D+. Cast: Ivo Serrat, generic humans (M5-VOICE-03)"
+        }
       },
       "lexicon": {
         "note": "Word pronunciations from misaki's English dictionaries (Apache-2.0, by hexgrad, the G2P Kokoro was trained with), read as JSON data out of the PyPI wheel; misaki's code is not run. Words they do not list fall back to eSpeak NG IPA mapped the way misaki maps it.",
@@ -119,11 +142,43 @@
       "chirp": { "perSecond": 0, "ms": [20, 40], "level": 0.1 },
       "crackle": { "perSecond": 1, "level": 0.05, "hiss": 0.002 },
       "motion": { "pitch": 0.5, "jumps": 0.6, "glitch": 0 }
+    },
+    "comms": {
+      "note": "Humans (M5-VOICE-03): Trade Basic, no translator. Only a light radio colour: a wide comms band, a touch of 12-bit grain, a faint hiss and the odd pop. The voice itself is untouched apart from the cast pitch and formant placement.",
+      "warble": { "rate": 0, "depthMs": 0, "driftMs": 0 },
+      "ring": { "freq": 50, "mix": 0 },
+      "flanger": { "delayMs": 1, "depthMs": 0.5, "rate": 0.2, "feedback": 0.2, "mix": 0 },
+      "band": { "low": 220, "high": 4600 },
+      "crush": { "bits": 12, "holdHz": 16000, "mix": 0.15 },
+      "stutter": { "perSecond": 0, "sliceMs": [40, 80], "repeats": [1, 1] },
+      "dropout": { "perSecond": 0, "ms": [20, 40], "floor": 0.4 },
+      "chirp": { "perSecond": 0, "ms": [20, 40], "level": 0.1 },
+      "crackle": { "perSecond": 1.5, "level": 0.035, "hiss": 0.0012 },
+      "motion": { "pitch": 1, "jumps": 0, "glitch": 0 }
+    },
+    "intercom": {
+      "note": "PIP (M5-VOICE-03): the Kestrel's own intercom, not a radio and not the translator. Clean and wide, a faint mains ring and a little digital grain; no pops, no stutter.",
+      "warble": { "rate": 0, "depthMs": 0, "driftMs": 0 },
+      "ring": { "freq": 60, "mix": 0.05 },
+      "flanger": { "delayMs": 1, "depthMs": 0.4, "rate": 0.15, "feedback": 0.2, "mix": 0.08 },
+      "band": { "low": 160, "high": 6200 },
+      "crush": { "bits": 10, "holdHz": 16000, "mix": 0.18 },
+      "stutter": { "perSecond": 0, "sliceMs": [40, 80], "repeats": [1, 1] },
+      "dropout": { "perSecond": 0, "ms": [20, 40], "floor": 0.4 },
+      "chirp": { "perSecond": 0, "ms": [20, 40], "level": 0.1 },
+      "crackle": { "perSecond": 0, "level": 0.02, "hiss": 0.0004 },
+      "motion": { "pitch": 1, "jumps": 0, "glitch": 0 }
     }
   },
   "lines": [
     {
-      "id": "brrk-first-contact.static", "dialogue": "dialogue.brrk.first-contact", "node": "static", "preset": "dead", "species": "klykk", "subtitle": "garble",
+      "id": "brrk-first-contact.static",
+      "dialogue": "dialogue.brrk.first-contact",
+      "node": "static",
+      "speaker": "brrk-of-seven",
+      "preset": "dead",
+      "species": "klykk",
+      "subtitle": "garble",
       "segments": [
         { "clicks": 3 },
         { "stim": "trill" },
@@ -135,7 +190,13 @@
       ]
     },
     {
-      "id": "brrk-first-contact.static-wave", "dialogue": "dialogue.brrk.first-contact", "node": "static-wave", "preset": "dead", "species": "klykk", "subtitle": "garble",
+      "id": "brrk-first-contact.static-wave",
+      "dialogue": "dialogue.brrk.first-contact",
+      "node": "static-wave",
+      "speaker": "brrk-of-seven",
+      "preset": "dead",
+      "species": "klykk",
+      "subtitle": "garble",
       "segments": [
         { "clicks": 1 },
         { "pause": 0.35 },
@@ -147,19 +208,13 @@
       ]
     },
     {
-      "id": "brrk-first-contact.diagnostic", "dialogue": "dialogue.brrk.first-contact", "node": "diagnostic", "preset": "system", "species": "klykk", "subtitle": "exact",
-      "segments": [
-        { "engine": "kokoro", "say": "Diagnostic running. Time remaining: three hours, fifty-nine minutes. Please enjoy this silence.", "profile": "translator" },
-        { "pause": 0.5 },
-        { "clicks": 3, "level": 0.25 },
-        { "stim": "trill" },
-        { "pause": 0.2 },
-        { "clicks": 4, "level": 0.3 },
-        { "stim": "hum" }
-      ]
-    },
-    {
-      "id": "brrk-first-contact.booting", "dialogue": "dialogue.brrk.first-contact", "node": "booting", "preset": "booting", "species": "klykk", "subtitle": "garble",
+      "id": "brrk-first-contact.booting",
+      "dialogue": "dialogue.brrk.first-contact",
+      "node": "booting",
+      "speaker": "brrk-of-seven",
+      "preset": "booting",
+      "species": "klykk",
+      "subtitle": "garble",
       "segments": [
         { "engine": "kokoro", "say": "Translator rebooting. Click trade, thirty-one percent.", "preset": "system", "profile": "translator" },
         { "clicks": 1 },
@@ -169,64 +224,24 @@
         { "pause": 0.15 },
         { "engine": "kokoro", "say": "Contractor! This is a sandwich... correction: distress call! Repeat: distress! Also, slightly, sandwich.", "preset": "working" }
       ]
-    },
-    {
-      "id": "brrk-first-contact.hail", "dialogue": "dialogue.brrk.first-contact", "node": "hail", "preset": "working", "species": "klykk", "subtitle": "exact",
-      "segments": [
-        { "clicks": 1 },
-        { "engine": "kokoro", "say": "As I was saying, contractor: you have arrived at the precise moment of my embarrassment. My sandwich press has welded itself to the favour ledger, and the ledger is bolted to the engine. I cannot move, and worse, I cannot eat." }
-      ]
-    },
-    {
-      "id": "brrk-first-contact.freed-gift", "dialogue": "dialogue.brrk.first-contact", "node": "freed-gift", "preset": "working", "species": "klykk", "subtitle": "exact",
-      "segments": [
-        { "engine": "kokoro", "say": "No charge?! Then I am in your debt, and a [Klykk](/klˈɪk/) in debt is a dangerous friend. Take one hundred and fifty credits. This is not payment, it is a deposit against the favour, which remains outstanding and ENORMOUS. I have written it down. Three times, one per arm." },
-        { "clicks": 2 },
-        { "engine": "kokoro", "say": "That means hello, and that my ledger is open to you." }
-      ]
-    },
-    {
-      "id": "brrk-first-contact.freed-paid", "dialogue": "dialogue.brrk.first-contact", "node": "freed-paid", "preset": "working", "species": "klykk", "subtitle": "exact",
-      "segments": [
-        { "engine": "kokoro", "say": "A clean transaction! Two hundred and fifty credits, ledger balanced, nobody owes anybody. How restful. How slightly disappointing." },
-        { "clicks": 2 },
-        { "engine": "kokoro", "say": "As we say: hello, ledger open." }
-      ]
-    },
-    {
-      "id": "brrk-first-contact.freed-sandwich", "dialogue": "dialogue.brrk.first-contact", "node": "freed-sandwich", "preset": "working", "species": "klykk", "subtitle": "exact",
-      "segments": [
-        { "engine": "kokoro", "say": "Half?! You drive a devastating bargain. It is fermented belt-lichen on rye. Here is your half, and a hundred credits because I cannot have the ledger say I paid a contractor in lunch." },
-        { "clicks": 2 },
-        { "engine": "kokoro", "say": "Hello, and the ledger is open." }
-      ]
-    },
-    {
-      "id": "brrk-first-contact.leads", "dialogue": "dialogue.brrk.first-contact", "node": "leads", "preset": "working", "species": "klykk", "subtitle": "exact", "seed": 2,
-      "segments": [
-        { "engine": "kokoro", "say": "Three things pay in the Reach. Rock: Dock Nine is short of ferrite, so prices are good until you fill them up. Trade: buy where a thing is common, sell where it is not. Tools: a rack or a hotter laser pays for itself in a few runs. Pick one." },
-        { "engine": "kokoro", "say": "And that transponder blinking on your dash? It is a claim key. The big rock north-east of the Dock is nobody's. I shall be here, eating." }
-      ]
-    },
-    {
-      "id": "brrk-first-contact.lesson", "dialogue": "dialogue.brrk.first-contact", "node": "lesson", "preset": "working", "species": "klykk", "subtitle": "exact",
-      "segments": [
-        { "engine": "kokoro", "say": "A student! Two phrases, then; more would be a loan. [Vek-tak](/vˈɛk tˈæk/): I propose, and an offer follows, always. [Tsk-ri](/tˈɪsk ɹˈi/): I owe you a small one. Use it when you bump into somebody's ship." }
-      ]
-    },
-    {
-      "id": "brrk-first-contact.lesson-2", "dialogue": "dialogue.brrk.first-contact", "node": "lesson-2", "preset": "working", "species": "klykk", "subtitle": "exact",
-      "segments": [
-        { "engine": "kokoro", "say": "And one for free, because you asked so politely. [Tak-tak-sandvik](/tˈæk tˈæk sˈændvɪk/): half a sandwich. It means a split nobody can complain about. The rest you must earn: primers at the Foundry Exchange in Cinder, the chatter on their radios, and paying your debts." }
-      ]
     }
   ],
   "variations": {
     "note": "The owner's listening set (not shipped): three short lines from the introduction, each in six Kokoro voices at three translator strengths (light, working = the default, heavy), so the voice and the strength can be chosen by ear.",
     "lines": [
-      { "id": "booting", "kind": "booting glitch", "species": "klykk", "segments": [{ "engine": "kokoro", "say": "Translator rebooting. Con, con, con... contraption!" }] },
-      { "id": "working", "kind": "Brrk, translator working", "species": "klykk", "segments": [{ "clicks": 1 }, { "engine": "kokoro", "say": "Contractor! You have arrived at the precise moment of my embarrassment." }] },
-      { "id": "correction", "kind": "mistranslation corrected", "species": "klykk", "segments": [{ "engine": "kokoro", "say": "This is a sandwich... correction: distress call! Also, slightly, sandwich." }] }
+      { "id": "booting", "kind": "booting glitch", "species": "klykk", "segments": [{"engine": "kokoro", "say": "Translator rebooting. Con, con, con... contraption!"}] },
+      {
+        "id": "working",
+        "kind": "Brrk, translator working",
+        "species": "klykk",
+        "segments": [{"clicks": 1}, {"engine": "kokoro", "say": "Contractor! You have arrived at the precise moment of my embarrassment."}]
+      },
+      {
+        "id": "correction",
+        "kind": "mistranslation corrected",
+        "species": "klykk",
+        "segments": [{"engine": "kokoro", "say": "This is a sandwich... correction: distress call! Also, slightly, sandwich."}]
+      }
     ],
     "voices": [
       { "voice": "bf_emma", "speed": 1.0, "accent": "gb", "note": "British female, the most-trained British voice (B-): crisp, a ship's-computer register" },
@@ -234,7 +249,12 @@
       { "voice": "am_michael", "speed": 1.0, "accent": "us", "note": "American male (C+): plain announcer" },
       { "voice": "bm_george", "speed": 0.95, "accent": "gb", "note": "British male (C), a shade slower: butler-like" },
       { "voice": "am_puck", "speed": 1.08, "accent": "us", "note": "American male (C+), a shade faster: brighter and more characterful" },
-      { "voice": "jf_alpha", "speed": 1.12, "accent": "us", "note": "the odd one: a Japanese voice reading English phonemes, quick, so the machine's accent is from nowhere" }
+      {
+        "voice": "jf_alpha",
+        "speed": 1.12,
+        "accent": "us",
+        "note": "the odd one: a Japanese voice reading English phonemes, quick, so the machine's accent is from nowhere"
+      }
     ],
     "strengths": ["light", "working", "heavy"]
   }
