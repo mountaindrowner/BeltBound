@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { RegistryEngine, RegistrySprite } from './asset-registry.ts';
+import type { RegistryAnim, RegistryEngine, RegistryPose, RegistrySprite } from './asset-registry.ts';
 import { quantizeHeading, rotateAnchor } from './pixel-math.ts';
 import {
   boostShape,
@@ -20,6 +20,7 @@ import {
   type DriveFx,
   type PlumeCells,
 } from './ship-fx.ts';
+import { choosePose, lampOn, recoilOffset, REST_ANIM, shiftAt, stepAnim, type AnimMemory } from './ship-anim.ts';
 
 /**
  * The Phaser side of ship engine and damage looks (M6-SHIP-FX-01; rules in src/render/ship-fx.ts). Render memory
@@ -65,6 +66,22 @@ export interface ShipFrame {
   readonly nowMs: number;
   readonly reducedMotion: boolean;
   readonly alpha: number;
+  /** Part animation (M6-SHIP-ANIM-01): docking target (1 folded for the dock, 0 open for flight) and a hull hit this frame (world angle toward its source). */
+  readonly dock?: number;
+  readonly hitFrom?: number | null;
+}
+
+/** What a ship sprite should show: atlas key and frame (undefined for a whole-texture look) and its origin. */
+export interface ShipLook {
+  readonly key: string;
+  readonly frame: string | undefined;
+  readonly origin: readonly [number, number];
+}
+
+/** Put a look on a sprite, re-applying the origin (each pose frame has its own size and pivot). */
+export function applyLook(sprite: Phaser.GameObjects.Image, look: ShipLook): void {
+  if (sprite.texture.key !== look.key || (look.frame !== undefined && sprite.frame.name !== look.frame)) sprite.setTexture(look.key, look.frame);
+  if (sprite.originX !== look.origin[0] || sprite.originY !== look.origin[1]) sprite.setOrigin(look.origin[0], look.origin[1]);
 }
 
 const SPARK = [0xffffff, 0xffe1a0, 0xef8269];
@@ -141,12 +158,15 @@ export class ShipFxLayer {
     return key;
   }
 
-  /** A damaged look of an atlas sprite (`variant` from hullVariant), built on first use; null if it cannot be. */
-  hullTexture(spriteId: string, meta: RegistrySprite, variant: string): string | null {
-    const key = `fx.hull.${spriteId}.${variant}`;
+  /**
+   * A damaged look of an atlas sprite (`variant` from hullVariant), built on first use; null if it cannot be. With a
+   * pose (M6-SHIP-ANIM-01) it is built from the pose frame, the scorch and lights moved with the parts they sit on.
+   */
+  hullTexture(spriteId: string, meta: RegistrySprite, variant: string, pose?: RegistryPose): string | null {
+    const key = pose ? `fx.hull.${pose.frame}.${variant}` : `fx.hull.${spriteId}.${variant}`;
     if (this.scene.textures.exists(key)) return key;
     if (!meta.damage) return null;
-    const frame = this.scene.textures.getFrame('sprites', spriteId);
+    const frame = pose ? this.scene.textures.getFrame('poses', pose.frame) : this.scene.textures.getFrame('sprites', spriteId);
     if (!frame) return null;
     const w = frame.cutWidth;
     const h = frame.cutHeight;
@@ -162,7 +182,17 @@ export class ShipFxLayer {
     const stage = Number(variant[1]);
     const out = variant.endsWith('x');
     const map = decodeDamage(meta.damage);
-    const paint = (x: number, y: number, hex: string): void => {
+    const paint = (bx: number, by: number, hex: string): void => {
+      // Base-frame pixel -> this frame: through the pivot, plus its part's travel in the pose.
+      let x = bx;
+      let y = by;
+      if (pose) {
+        const px = bx - meta.pivot[0];
+        const py = by - meta.pivot[1];
+        const d = shiftAt(pose, px + 0.5, py + 0.5);
+        x = px + d.dx + pose.pivot[0];
+        y = py + d.dy + pose.pivot[1];
+      }
       if (x < 0 || y < 0 || x >= w || y >= h) return;
       const i = (y * w + x) * 4;
       if (pixels.data[i + 3] === 0) return;
@@ -220,8 +250,13 @@ export class ShipFx {
   private smokeClock = 0;
   private sparkClock = 0;
   private lastStage: 0 | 1 | 2 = 0;
-  /** The hull texture the scene should show (`sprites` atlas frame or a damaged look). */
-  texture: { key: string; frame: string | undefined } ;
+  private readonly anim: RegistryAnim | null;
+  private motion: AnimMemory = REST_ANIM;
+  private poseName = 'rest';
+  /** The hull texture the scene should show (`sprites` atlas frame, a pose frame or a damaged look) and its origin. */
+  texture: ShipLook;
+  /** Whole-pixel knock-back of a hull hit this frame (M6-SHIP-ANIM-01); the scene moves the hull and its guns by it. */
+  offset: { x: number; y: number } = { x: 0, y: 0 };
 
   constructor(scene: Phaser.Scene, layer: ShipFxLayer, spriteId: string, meta: RegistrySprite, below: Phaser.GameObjects.GameObject) {
     this.spriteId = spriteId;
@@ -236,7 +271,8 @@ export class ShipFx {
     };
     this.plumes = this.engine.nozzles.map(make);
     this.retros = this.engine.brake.kind === 'retro' ? this.engine.brake.ports.map(make) : [];
-    this.texture = { key: 'sprites', frame: spriteId };
+    this.anim = meta.anim && scene.textures.exists('poses') ? meta.anim : null;
+    this.texture = { key: 'sprites', frame: spriteId, origin: [meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]] };
     // Build every damaged look now (one small canvas readback each), not mid-fight when the hull first drops.
     if (meta.damage) for (const v of ['s0x', 's1', 's1x', 's2', 's2x']) layer.hullTexture(spriteId, meta, v);
   }
@@ -254,17 +290,25 @@ export class ShipFx {
    * One frame: steps the drive memory, places the plumes and retro jets, draws ports, rings and damage into the
    * layer's graphics, emits particles. Never touches the camera.
    */
-  update(s: ShipFrame): { boosted: boolean } {
+  update(frame: ShipFrame): { boosted: boolean } {
     const e = this.engine;
     const g = this.layer.graphics;
+    // Part animation first (M6-SHIP-ANIM-01): the pose and the knock-back move everything drawn below.
+    const pre = damageStage(frame.hullShare);
+    this.motion = stepAnim(this.motion, { throttle: frame.visible ? frame.throttle : 0, braking: frame.braking, dock: frame.dock ?? 0, hitFrom: frame.hitFrom ?? null, stage: pre, dead: frame.dead, dtMs: frame.dtMs, seed: e.seed, reducedMotion: frame.reducedMotion });
+    this.poseName = this.anim ? choosePose(this.anim, this.motion, frame.nowMs, frame.reducedMotion, frame.dead) : 'rest';
+    this.offset = this.anim ? recoilOffset(this.motion, this.anim.recoil) : { x: 0, y: 0 };
+    const s: ShipFrame = { ...frame, x: frame.x + this.offset.x, y: frame.y + this.offset.y };
     const step = stepDrive(this.drive, { throttle: s.throttle, share: s.share, braking: s.braking && !s.dead, dtMs: s.dtMs, surge: s.surge && !s.dead, reducedMotion: s.reducedMotion });
     this.drive = step.fx;
     const stage = damageStage(s.hullShare);
     this.lastStage = stage;
     const out = lightsOut(stage, s.dead, e.seed, s.nowMs, s.reducedMotion);
     const variant = this.meta.damage ? hullVariant(stage, out) : null;
-    const key = variant ? this.layer.hullTexture(this.spriteId, this.meta, variant) : null;
-    this.texture = key ? { key, frame: undefined } : { key: 'sprites', frame: this.spriteId };
+    const pose = this.pose;
+    const key = variant ? this.layer.hullTexture(this.spriteId, this.meta, variant, pose) : null;
+    const origin: readonly [number, number] = pose ? [pose.pivot[0] / pose.size[0], pose.pivot[1] / pose.size[1]] : [this.meta.pivot[0] / this.meta.size[0], this.meta.pivot[1] / this.meta.size[1]];
+    this.texture = key ? { key, frame: undefined, origin } : pose ? { key: 'poses', frame: pose.frame, origin } : { key: 'sprites', frame: this.spriteId, origin };
 
     // Plumes: length from throttle, boost and flicker; hidden while dead or braking hard (the retro jets take over).
     const boost = boostShape(this.drive.boostAge);
@@ -275,7 +319,8 @@ export class ShipFx {
       // Each nozzle a little out of step with its neighbours, so a row of burners does not blink as one.
       const own = i === 0 ? fl : flicker(e.flicker, e.flickerMs, e.seed + i * 7919, s.nowMs, s.reducedMotion);
       const len = plumeLength(e, n.scale, throttle, boost.length, own.length);
-      const off = rotateAnchor(n.x, n.y, s.heading);
+      const moved = shiftAt(pose, n.x, n.y);
+      const off = rotateAnchor(n.x + moved.dx, n.y + moved.dy, s.heading);
       if (len > 0) img.setFrame(`${Math.min(len, maxPlume(e))}.${own.frame}.${boost.hot ? 1 : 0}`);
       else if (e.idleGlow > 0 && !s.dead && s.visible && stage < 2) img.setFrame('i');
       else {
@@ -299,7 +344,34 @@ export class ShipFx {
 
     // Damage: smoke and gas from the damaged side, sparks from embers; dead ships shed a little debris.
     if (s.visible) this.drawDamage(g, s, stage);
+    // The running lamp (M6-SHIP-ANIM-01): one pixel at each emission anchor, in the family's rhythm; out with the lights.
+    if (this.anim && s.visible && !s.dead && !out && lampOn(this.anim.lamp.blink, this.anim.lamp.periodMs, e.seed, s.nowMs, s.reducedMotion)) {
+      const lamp = hexToInt(this.anim.lamp.colour);
+      for (const [lx, ly] of this.anim.lamp.points) {
+        const at = this.world(lx, ly, s);
+        g.fillStyle(lamp, s.alpha).fillRect(at.x, at.y, 1, 1);
+      }
+    }
     return { boosted: step.boostStarted };
+  }
+
+  /** The pose shown this frame (undefined at rest). */
+  get pose(): RegistryPose | undefined {
+    return this.poseName === 'rest' ? undefined : this.anim?.poses[this.poseName];
+  }
+
+  get poseId(): string {
+    return this.poseName;
+  }
+
+  /** A ship-local mount point moved with its part in this pose (for guns drawn as their own sprites). */
+  mountShift(x: number, y: number): { dx: number; dy: number } {
+    return shiftAt(this.pose, x, y);
+  }
+
+  /** Start folded for the dock and open up (after undocking). */
+  setDocked(level: number): void {
+    this.motion = { ...this.motion, dock: Math.max(0, Math.min(1, level)) };
   }
 
   get stage(): 0 | 1 | 2 {
@@ -315,7 +387,8 @@ export class ShipFx {
   }
 
   private world(x: number, y: number, s: ShipFrame): { x: number; y: number } {
-    const o = rotateAnchor(x, y, s.heading);
+    const d = shiftAt(this.pose, x, y);
+    const o = rotateAnchor(x + d.dx, y + d.dy, s.heading);
     return { x: Math.round(s.x + o.x), y: Math.round(s.y + o.y) };
   }
 

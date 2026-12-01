@@ -15,7 +15,8 @@ import { evaluateFit, flightProfile, shipStats, slotBlocker, sustainedShare } fr
 import { adapt, enemyDefences, heatOutputPermille, playerDefences, takeHullLoss } from '../../src/domain/systems.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { kitPlacements, tracerStyle } from '../../src/render/weapon-mounts.ts';
+import { launchingGun, missileDrawPoint, missileLaunchTick, MISSILE_LAUNCH_EASE, muzzleOffset } from '../../src/render/weapon-fx.ts';
+import { kitPlacements, tracerStyle, weaponMounts } from '../../src/render/weapon-mounts.ts';
 import { buildArt } from '../../tools/art/lib/build.ts';
 import { aimAtTarget, assertInvariants, flyTo, must, openWorld, rawContent } from './helpers.ts';
 
@@ -249,6 +250,44 @@ describe('missiles and point defence', () => {
     expect(guarded.events.filter((e) => e.type === 'MissileIntercepted' && e.by === 'player').length).toBeGreaterThan(0);
     expect(hits(guarded)).toBeLessThan(hits(bare));
     expect(bare.events.some((e) => e.type === 'MissileIntercepted')).toBe(false);
+  });
+
+  it('a missile leaves its rack\'s muzzle, not the ship\'s centre, and eases onto its flight path (M6-FIX-01)', () => {
+    // Racks on the turret (weapon-1) and the starboard mount (weapon-3), a gun to port: the raider is to starboard, so
+    // both racks bear. Each missile is traced to the rack that launched it.
+    let s = must(content, withRaider(pilot({ 'weapon-1': MSL, 'weapon-2': AC, 'weapon-3': MSL }), SKIRMISHER, 240), { type: 'SetFiring', firing: true });
+    s = frozen(s);
+    const stats = shipStats(content, s);
+    expect(stats.weapons.map((w) => w.slot)).toEqual(['weapon-1', 'weapon-2', 'weapon-3']);
+    const seen = new Map<string, number>();
+    for (let i = 0; i < 4 * SECOND; i++) {
+      const out = stepWorld(content, s, HOLD);
+      s = out.state;
+      for (const e of out.events) {
+        if (e.type !== 'MissileLaunched' || e.from !== 'player') continue;
+        const m = s.systems.missiles.find((x) => x.id === e.missile)!;
+        const gun = launchingGun(stats.weapons, m.expiresTick);
+        expect(stats.weapons[gun]!.def.missile).not.toBeNull();
+        expect(missileLaunchTick(m.expiresTick, stats.weapons[gun]!.def.missile!)).toBe(s.tick);
+        seen.set(e.missile, gun);
+      }
+    }
+    // Both racks fired, each on its own staggered beat; the autocannon never launches.
+    expect(new Set(seen.values())).toEqual(new Set([0, 2]));
+    // Drawn from the muzzle: the Jackal's weapon-3 anchor and the pod's barrel, at launch; on its simulated point after the ease.
+    const art = buildArt();
+    const meta = art.sprites.get(content.hulls.get('hull.ragline.jackal')!.sprite)!;
+    const mount = weaponMounts(meta, ['weapon-1', 'weapon-2', 'weapon-3'])[2]!;
+    expect(mount.anchored).toBe(true);
+    const muzzle = muzzleOffset(mount.x, mount.y, 0, 0, 3);
+    expect(Math.hypot(muzzle.x, muzzle.y)).toBeGreaterThan(2);
+    expect(missileDrawPoint(100, 50, muzzle, 0)).toEqual({ x: 100 + muzzle.x, y: 50 + muzzle.y });
+    const half = missileDrawPoint(100, 50, muzzle, MISSILE_LAUNCH_EASE / 2);
+    expect(Math.hypot(half.x - 100, half.y - 50)).toBeCloseTo(Math.hypot(muzzle.x, muzzle.y) / 2, 5);
+    expect(missileDrawPoint(100, 50, muzzle, MISSILE_LAUNCH_EASE)).toEqual({ x: 100, y: 50 });
+    expect(missileDrawPoint(100, 50, null, 0)).toEqual({ x: 100, y: 50 });
+    // A missile from a fit that no longer has its rack is drawn where it flies.
+    expect(launchingGun(shipStats(content, pilot({ 'weapon-1': AC })).weapons, s.tick + 30)).toBe(-1);
   });
 
   it('missiles in flight round-trip through a save, and are gone when you dock', () => {

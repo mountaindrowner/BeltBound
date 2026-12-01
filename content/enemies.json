@@ -157,7 +157,7 @@
       "bounty": 650,
       "fleeBelowPercent": 15,
       "fleeSpeedPercent": 60,
-      "description": "A salvage hauler with missile racks welded on. Keeps its distance and sends salvos; close in, or shoot the missiles down.",
+      "description": "A salvage hauler with missile racks welded on. Keeps its distance and sends a missile every two seconds; close in, or shoot them down.",
       "captureHull": "hull.ragline.sifter",
       "security": 50,
       "surrender": {

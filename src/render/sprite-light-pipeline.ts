@@ -84,13 +84,14 @@ export function spriteLightSupported(renderer: Phaser.Renderer.WebGL.WebGLRender
 }
 
 export class SpriteLightPipeline extends Phaser.Renderer.WebGL.Pipelines.MultiPipeline {
-  /** Light data and ramp table (set by the scene once their textures are loaded). */
-  lightTexture: Wrapper | null = null;
+  /**
+   * Each lit atlas (the sprites, the ship pose frames) with its light data, laid out like it, and its size in texels.
+   * Set by the scene once the textures are loaded.
+   */
+  readonly sources = new Map<Wrapper, { readonly light: Wrapper; readonly size: readonly [number, number] }>();
   rampTexture: Wrapper | null = null;
-  /** Light data for any texture that is not the atlas: every pixel unlit. */
+  /** Light data for any other texture (a damage look drawn on a canvas, say): every pixel unlit. */
   noLight: Wrapper | null = null;
-  atlas: Wrapper | null = null;
-  atlasSize: readonly [number, number] = [1, 1];
   /** Toward the star on screen (y down), times its strength; [0, 0] switches the star off. */
   sun: readonly [number, number] = [0, 0];
   /** Local lights in world units, already picked for this frame. */
@@ -127,20 +128,19 @@ export class SpriteLightPipeline extends Phaser.Renderer.WebGL.Pipelines.MultiPi
     this.set1i('uMainSampler', 0);
     this.set1i('uLightSampler', 1);
     this.set1i('uRampSampler', 2);
-    this.set2f('uTexSize', this.atlasSize[0], this.atlasSize[1]);
     // Screen y runs down in the game and up in gl_FragCoord.
     this.set2f('uSun', this.sun[0], -this.sun[1]);
     this.set4fv('uLights', this.lightData);
   }
 
-  private lightFor(texture: Wrapper): Wrapper {
-    return (texture === this.atlas ? this.lightTexture : this.noLight) ?? texture;
-  }
-
   private bindFor(texture: Wrapper): void {
-    const light = this.lightFor(texture);
+    const source = this.sources.get(texture);
+    const light = source?.light ?? this.noLight ?? texture;
     if (this.currentBatch === null || this.currentTexture !== texture || this.currentLight !== light) {
       this.flush();
+      // The light data's texel size follows the atlas being drawn (set after the flush, before this batch's vertices).
+      const size = source?.size ?? [texture.width, texture.height];
+      this.set2f('uTexSize', size[0], size[1]);
       this.createBatch(texture);
       this.addTextureToBatch(light);
       this.addTextureToBatch(this.rampTexture ?? texture);

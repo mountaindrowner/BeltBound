@@ -4,7 +4,7 @@
       "id": "contract.template.ore-order",
       "kind": "deliver",
       "name": "Ore order",
-      "brief": "The Union smelter is short of {resource}. Bring {units} to {station}.",
+      "brief": "{station} is short of {resource} and paying over the odds. Bring {units}.",
       "resources": ["resource.ferrite-ore", "resource.silicate", "resource.water-ice", "resource.copper-ore"],
       "units": [20, 60],
       "payPermille": [1400, 1700],
@@ -33,7 +33,7 @@
       "id": "contract.template.survey",
       "kind": "survey",
       "name": "Survey charting",
-      "brief": "The Union chart office has a gap: {landmark} in {sector}. Fly within scanner range to chart it, then report back.",
+      "brief": "{station}'s charts have a gap: {landmark} in {sector}. Fly within scanner range to chart it, then report back.",
       "pay": [260, 420],
       "reputation": 3
     },

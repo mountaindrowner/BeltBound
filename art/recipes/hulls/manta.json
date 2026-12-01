@@ -17,6 +17,7 @@
     "mode": "ramp"
   },
   "collisionRadius": 22,
+  "anim": {"note": "The Manta is alive: its wingtips breathe slowly at idle, sweep back under thrust and cup forward to brake, the tail whip sways at idle, trails under thrust and curls in to dock, and flaps loose when the hull is nearly gone.", "idleMs": 700, "parts": [{"id": "wingtip", "rect": [0, 18, 10, 18], "mirror": true, "stretch": true, "thrust": [0, 1], "brake": [0, -1], "hit": [0, -1], "idle": [[0, 0], [0, 0], [0, 1], [0, 1]]}, {"id": "tail", "rect": [29, 52, 2, 11], "thrust": [0, 1], "dock": [0, -2], "hit": [1, 0], "loose": [1, 0], "idle": [[0, 0], [1, 0], [0, 0], [-1, 0]]}]},
   "legend": {
     "W": { "ramp": "pelagi-coral", "tone": 2, "shade": "round" },
     "C": { "ramp": "pelagi-coral", "tone": 2, "shade": "round" },

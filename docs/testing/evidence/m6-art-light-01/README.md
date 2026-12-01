@@ -19,6 +19,8 @@ Built game (`npm run build`, `vite preview`), driven by a scratch Playwright scr
 | `zoom-ember-ship-rocks.png` | 3×: light from the lower right (against the drawings' upper-left light): rock faces and the ship's right edges lift |
 | `zoom-nacre-station.png`, `zoom-pale-rocks.png` | 2× / 3× station and rock fields |
 | `anchor-after-phone-thrust.png`, `zoom-engine-light.png` | Turning under thrust: the rim follows the star as the hull rotates; the engines light the hull's rear |
+| `pose-thrust-lit-phone.png`, `pose-thrust-ember-lit-phone.png`, `pose-dock-lit-phone.png` | After merging M6-SHIP-ANIM-01: the Kestrel in its thrust pose (Dock Nine, star upper left; the Ember Ring, star lower right) and in its dock-ready pose at rest inside Dock Nine's dock radius, lighting on |
+| `zoom-pose-{thrust,thrust-ember,dock}-off-vs-lit.png` | 4× crops of the same frames with lighting switched off (left, `beltbornLighting('off')`) and on (right): the posed frame takes the rim like the rest frame |
 | `planets-giants-a.png`, `planets-giants-b.png`, `planets-moons.png` | Planet close-up sheets: every changed giant and moon, frame t = 0 as compiled, before and after (hard pixels; the game softens them) |
 
 ## Frame timing
@@ -44,5 +46,6 @@ Back-to-back separate-page runs of the base build and this branch (same loaded c
 
 - No phone or real GPU: software WebGL only. The shader needs `OES_standard_derivatives` (near universal on WebGL 1); without it the game draws as before.
 - Weapon-fire and explosion lights were not caught in a screenshot (no fight was staged); they use the same light path as the engines, which was.
+- Pose frames (M6-SHIP-ANIM-01) live in a second atlas; it has its own light data (`poses-light.png`, laid out like `poses.png`) and the shader picks the light texture and texel size by the atlas being drawn. A test checks every pose frame's data and that a posed Kestrel's light matches its rest frame wherever the pose left the surrounding pixels unchanged. Which pose frame was on screen in the dock shot was inferred from the rules (inside the dock radius, at rest), not read back.
 - The damaged-hull looks (a different texture from the atlas) are drawn unlit.
 - All art stays candidate until the owner reviews it.

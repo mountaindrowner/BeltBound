@@ -164,7 +164,7 @@ describe('codex and saves', () => {
     expect(codex.map((l) => l.name)).toEqual(['Clicktrade', 'Trade Basic']);
     expect(codex[0]).toMatchObject({ rank: 'Unfamiliar', learned: 1, total: 12, next: '2 more phrases to Conversational' });
     expect(codex[0]!.phrases[0]).toMatchObject({ glyphs: 'klik-klik', meaning: 'Hello; my ledger is open to you.' });
-    expect(codex[0]!.phrases[1]).toMatchObject({ glyphs: null, hint: 'Ask a Klykk you have helped to teach you.' });
+    expect(codex[0]!.phrases[1]).toMatchObject({ glyphs: null, hint: 'Help a Klykk, then ask them for a lesson.' });
     expect(codex[1]).toMatchObject({ rank: 'Native', next: null });
   });
 

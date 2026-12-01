@@ -1,4 +1,7 @@
-import type { MountKind } from '../domain/content-types.ts';
+import { SIM_HZ } from '../domain/clock.ts';
+import { GUN_STAGGER } from '../domain/combat.ts';
+import type { MountKind, WeaponDef } from '../domain/content-types.ts';
+import { firesOn } from '../domain/damage.ts';
 import type { RegistrySprite } from './asset-registry.ts';
 import { rotateAnchor } from './pixel-math.ts';
 
@@ -77,6 +80,34 @@ export function barrelLength(kit: Pick<RegistrySprite, 'pivot'> | undefined): nu
 export function muzzleOffset(ax: number, ay: number, heading: number, gunAngle: number, barrel: number): { x: number; y: number } {
   const base = rotateAnchor(ax, ay, heading);
   return { x: base.x + Math.sin(gunAngle) * barrel, y: base.y - Math.cos(gunAngle) * barrel };
+}
+
+/**
+ * Missiles leave the muzzle too (M6-FIX-01; DECISIONS "Every shot leaves its gun's muzzle"). The simulation puts a
+ * missile up at the launcher's centre (it has no hardpoint positions: those are art anchors); the missile is drawn
+ * from the launching gun's muzzle and eases onto its simulated path over MISSILE_LAUNCH_EASE ticks, so it never
+ * appears out of the hull's middle and never strays from where its hit is decided.
+ */
+export const MISSILE_LAUNCH_EASE = 9;
+
+/** The tick a missile was launched on, from its expiry and its launcher's missile life. */
+export function missileLaunchTick(expiresTick: number, missile: { readonly lifeSeconds: number }): number {
+  return expiresTick - missile.lifeSeconds * SIM_HZ;
+}
+
+/**
+ * Which of the player's fitted guns launched a missile: the missile gun that fired on its launch tick, staggered as
+ * the combat step staggers them (GUN_STAGGER by fitting order). -1 when none matches (a save from another fit).
+ */
+export function launchingGun(weapons: readonly { readonly def: WeaponDef }[], expiresTick: number): number {
+  return weapons.findIndex((w, i) => w.def.missile !== null && firesOn(w.def, missileLaunchTick(expiresTick, w.def.missile), i * GUN_STAGGER));
+}
+
+/** Where a missile is drawn `age` ticks after launch: its simulated point plus what remains of the muzzle's offset. */
+export function missileDrawPoint(x: number, y: number, muzzle: { readonly x: number; readonly y: number } | null, age: number): { x: number; y: number } {
+  if (muzzle === null || age >= MISSILE_LAUNCH_EASE) return { x, y };
+  const k = 1 - Math.max(0, age) / MISSILE_LAUNCH_EASE;
+  return { x: x + muzzle.x * k, y: y + muzzle.y * k };
 }
 
 /** Ease a drawn gun's angle toward where it should point (radians per second); presentation only. */

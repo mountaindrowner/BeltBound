@@ -184,3 +184,62 @@ describe('background planets (M6-ART-LIGHT-01)', () => {
     expect(parts).toEqual(whole);
   });
 });
+
+describe('pose frames are lit like their ship (M6-SHIP-ANIM-01 with M6-ART-LIGHT-01)', () => {
+  type Frames = { frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }> };
+  const cut = (atlas: Raster, f: { x: number; y: number; w: number; h: number }): Raster => {
+    const r = new Raster(f.w, f.h);
+    for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) r.set(x, y, atlas.get(f.x + x, f.y + y));
+    return r;
+  };
+  const build = buildArt();
+
+  it('gives every pose frame ship light data in poses-light.png, laid out like poses.png', () => {
+    expect(build.errors).toEqual([]);
+    const poses = build.images.get('poses.png')!;
+    const light = build.images.get('poses-light.png')!;
+    expect([light.width, light.height]).toEqual([poses.width, poses.height]);
+    const registry = build.json.get('registry.json') as AssetRegistry;
+    expect(registry.poses?.light).toBe('poses-light.png');
+    const frames = (build.json.get('poses.json') as Frames).frames;
+    expect(Object.keys(frames).length).toBeGreaterThan(0);
+    for (const [id, f] of Object.entries(frames)) expect(cut(light, f.frame).data, id).toEqual(spriteLight(cut(poses, f.frame), 'ship', slots).data);
+  });
+
+  it('lights a posed Kestrel exactly like its rest frame wherever the pose left the pixels around it alone (thrust, brake, dock, hit, loose)', () => {
+    const registry = build.json.get('registry.json') as AssetRegistry;
+    const spriteFrames = (build.json.get('sprites.json') as Frames).frames;
+    const poseFrames = (build.json.get('poses.json') as Frames).frames;
+    const restMeta = registry.sprites['ship.kestrel.base']!;
+    const restLight = cut(build.images.get('sprites-light.png')!, spriteFrames['ship.kestrel.base']!.frame);
+    const rest = cut(build.images.get('sprites.png')!, spriteFrames['ship.kestrel.base']!.frame);
+    const poses = Object.entries(restMeta.anim!.poses);
+    expect(poses.map(([name]) => name)).toEqual(expect.arrayContaining(['thrust-1', 'dock-1', 'hit', 'loose']));
+    const margin = LIGHT_PROFILES.ship.depth + 1;
+    for (const [name, pose] of poses) {
+      const f = poseFrames[pose.frame];
+      if (!f) continue; // a pose identical to the rest frame shares it
+      const light = cut(build.images.get('poses-light.png')!, f.frame);
+      const posed = cut(build.images.get('poses.png')!, f.frame);
+      // The posed pixel over a rest pixel (pivots aligned); outside the frame reads as empty.
+      const at = (rx: number, ry: number): string => posed.get(rx + pose.pivot[0], ry + pose.pivot[1]).join();
+      const same = (rx: number, ry: number): boolean => at(rx, ry) === rest.get(rx + restMeta.pivot[0], ry + restMeta.pivot[1]).join();
+      let compared = 0;
+      for (let y = 0; y < restMeta.size[1]; y++)
+        for (let x = 0; x < restMeta.size[0]; x++) {
+          const rx = x - restMeta.pivot[0];
+          const ry = y - restMeta.pivot[1];
+          // Light is worked out from the pixels around each pixel: where the pose changed none of them, it must match.
+          let near = false;
+          for (let j = -margin; j <= margin && !near; j++) for (let k = -margin; k <= margin && !near; k++) near = !same(rx + k, ry + j);
+          if (near) continue;
+          const px = rx + pose.pivot[0];
+          const py = ry + pose.pivot[1];
+          if (px < 0 || py < 0 || px >= f.frame.w || py >= f.frame.h) continue;
+          expect(light.get(px, py), `${name} at ${rx},${ry}`).toEqual(restLight.get(x, y));
+          compared++;
+        }
+      expect(compared, name).toBeGreaterThan(50);
+    }
+  });
+});

@@ -33,11 +33,22 @@ export function setIconAtlas(url: string, width: number, height: number, frames:
 
 export type IconSize = 16 | 24;
 
+/**
+ * The atlas frames that can draw an icon at a size, best first. Goods icons (`res:<resource>`, M5-UI-02) exist at 16
+ * only; a 24 box shows the 16 art centred, never scaled. A HUD icon falls back to its other size: a 24 box shows the
+ * 16 art centred, and an icon drawn only at 24 for the buttons (BOARD, LURE, TOW, pause) shows its 24 art in a 16 line
+ * rather than nothing (M6-FIX-01).
+ */
+export function iconFrameIds(name: string, size: IconSize): readonly string[] {
+  if (!name) return [];
+  if (name.startsWith('res:')) return [`icon.res.${name.slice(4)}.16`];
+  return [`icon.hud.${name}.${size}`, `icon.hud.${name}.${size === 16 ? 24 : 16}`];
+}
+
 function paint(node: HTMLElement): void {
   const name = node.dataset['icon'];
-  const size = Number(node.dataset['size'] ?? 16);
-  // Goods icons (`res:<resource>`, M5-UI-02) are drawn at 16 only; a 24 box shows the 16 art centred, never scaled.
-  const ids = !name ? [] : name.startsWith('res:') ? [`icon.res.${name.slice(4)}.16`] : [`icon.hud.${name}.${size}`, `icon.hud.${name}.16`];
+  const size: IconSize = node.dataset['size'] === '24' ? 24 : 16;
+  const ids = iconFrameIds(name ?? '', size);
   let f: AtlasFrame | undefined;
   for (const id of ids) {
     f = atlas?.frames.get(id);

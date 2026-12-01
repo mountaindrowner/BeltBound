@@ -18,11 +18,11 @@
           "text": "Earn your keep at Dock Nine",
           "objectives": [
             { "id": "sell-ore", "kind": "sell", "resource": null, "units": 10, "text": "Mine ore and sell 10 units at Dock Nine", "short": "Sell ore at Dock Nine" },
-            { "id": "fit-module", "kind": "flag", "key": "did.fit", "text": "Fit a module in the workshop", "short": "Fit a module" },
+            { "id": "fit-module", "kind": "flag", "key": "did.fit", "text": "Fit a module in the Workshop", "short": "Fit a module" },
             { "id": "answer-signal", "kind": "flag", "key": "dialogue.done.dialogue.brrk.first-contact", "text": "Answer the signal south-west of the station", "short": "Answer the signal" },
-            { "id": "buoy-1", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 210, "y": 150, "radius": 45, "text": "Calibration: fly through buoy 1", "short": "Fly through buoy 1", "optional": true },
-            { "id": "buoy-2", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -30, "y": 300, "radius": 45, "text": "Calibration: fly through buoy 2", "short": "Fly through buoy 2", "optional": true },
-            { "id": "buoy-3", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -330, "y": 260, "radius": 45, "text": "Calibration: fly through buoy 3", "short": "Fly through buoy 3", "optional": true }
+            { "id": "buoy-1", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": 210, "y": 150, "radius": 45, "text": "Fly through calibration buoy 1", "short": "Fly through buoy 1", "optional": true },
+            { "id": "buoy-2", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -30, "y": 300, "radius": 45, "text": "Fly through calibration buoy 2", "short": "Fly through buoy 2", "optional": true },
+            { "id": "buoy-3", "kind": "reach", "sector": "sector.anchor.dock-nine", "x": -330, "y": 260, "radius": 45, "text": "Fly through calibration buoy 3", "short": "Fly through buoy 3", "optional": true }
           ],
           "effects": []
         }
@@ -197,7 +197,7 @@
       "code": "2.2",
       "title": "The Ember Run",
       "giver": "Tikk-of-Two",
-      "summary": "Brrk-of-Seven's uncle keeps the great crucible at the Foundry Exchange in Cinder. The Ember Run cannot pour: the copper shipment cooked on a heat vent. Bring eighty copper, or chart the vents so it never happens again.",
+      "summary": "Brrk-of-Seven's uncle keeps the great crucible at the Foundry Exchange in Cinder. The Ember Run cannot pour: the copper shipment cooked on a heat vent. Bring 80 copper, or chart the vents so it never happens again.",
       "primary": true,
       "start": "auto",
       "requires": { "missions": ["mission.ch2.more-hands"], "flags": ["unlock.cinder"] },
@@ -233,7 +233,7 @@
             { "id": "copper-1", "kind": "flag", "key": "ember.copper-1", "route": "copper", "text": "Hand Tikk-of-Two 40 copper ore (the hopper takes 40)", "short": "Hand Tikk 40 copper" },
             { "id": "copper-2", "kind": "flag", "key": "ember.copper-2", "route": "copper", "text": "Hand over 40 more copper ore", "short": "Hand over 40 more copper" },
             { "id": "beacon", "kind": "salvage", "landmark": "landmark.scorched-hauler", "route": "recon", "text": "Salvage the scorched hauler's beacon in the Ember Ring", "short": "Salvage the beacon" },
-            { "id": "north-rim", "kind": "reach", "sector": "sector.cinder.ember-ring", "x": 1300, "y": -1870, "radius": 40, "route": "recon", "text": "Chart the north vent's rim (it burns: in and out)", "short": "Chart the north rim" },
+            { "id": "north-rim", "kind": "reach", "sector": "sector.cinder.ember-ring", "x": 1300, "y": -1870, "radius": 40, "route": "recon", "text": "Chart the north vent's rim (it burns, so in and out)", "short": "Chart the north rim" },
             { "id": "great-rim", "kind": "reach", "sector": "sector.cinder.ember-ring", "x": 3600, "y": 1510, "radius": 40, "route": "recon", "text": "Chart the great vent's rim (hotter still)", "short": "Chart the great rim" }
           ],
           "effects": []
@@ -257,7 +257,7 @@
       "code": "2.3",
       "title": "Second Seat",
       "giver": "Mara Venn",
-      "summary": "Mara thinks one ship is one target. Get a second hull from the broker, a captured raider or the Union's Burro lease, crew it, and send it out on a mining job of its own.",
+      "summary": "Mara thinks one ship is one target. A second hull with a captain of its own keeps earning while you fly elsewhere. Buy one, take one off a raider, or lease a Union Burro with Mara standing guarantor.",
       "primary": true,
       "start": "auto",
       "requires": { "missions": ["mission.ch2.ember-run"], "flags": [] },
@@ -270,7 +270,7 @@
         {
           "id": "hull",
           "text": "Get a second hull",
-          "objectives": [{ "id": "second-hull", "kind": "ships", "count": 2, "text": "Own a second ship: hangar broker, a captured raider, or Mara's lease", "short": "Own a second ship" }],
+          "objectives": [{ "id": "second-hull", "kind": "ships", "count": 2, "text": "Own a second ship: buy at a Hangar, capture a raider, or lease through Mara", "short": "Own a second ship" }],
           "effects": []
         },
         {
@@ -303,7 +303,7 @@
       "code": "3.1",
       "title": "Freeport Passage",
       "giver": "Sorrel Vane",
-      "summary": "The Drift lane is lit. Jump to the Freeport, meet its harbourmaster, prove the lane pays by selling Freeport goods at a profit in another hub, and choose how you live there: registered with the Freeport Compact, or the freeport way with no papers at all.",
+      "summary": "The Drift lane is lit. On the far side, a freeport buys what the Broken Armada gives up, and its harbourmaster wants to know who you are. Prove the lane pays. Then choose how you live there: registered with the Compact, or the freeport way, with no papers at all.",
       "primary": true,
       "start": "auto",
       "requires": { "missions": ["mission.ch2.second-seat"], "flags": ["unlock.drift"] },
@@ -324,7 +324,7 @@
           "objectives": [
             { "id": "dock-freeport", "kind": "dock", "station": "station.drift.freeport", "text": "Dock at the Freeport, one lane jump past the Slag Fields (1 fuel cell)", "short": "Dock at the Freeport" },
             { "id": "meet-sorrel", "kind": "flag", "key": "sorrel.met", "at": "contact.sorrel-vane", "text": "Talk to Sorrel Vane, the harbourmaster, outside the dock", "short": "Talk to Sorrel Vane" },
-            { "id": "trade-run", "kind": "trade", "resource": null, "from": "station.drift.freeport", "to": null, "profit": 600, "text": "Sell Freeport goods in another hub for 600 Cr profit", "short": "Trade for profit" },
+            { "id": "trade-run", "kind": "trade", "resource": null, "from": "station.drift.freeport", "to": null, "profit": 600, "text": "Sell Freeport goods at another station for 600 Cr profit", "short": "Trade for profit" },
             { "id": "papers", "kind": "flag", "key": "freeport.registered", "at": "contact.sorrel-vane", "route": "papers", "text": "Register with Sorrel Vane (300 Cr): brokerage falls from 6% to 2%", "short": "Register (300 Cr)" },
             { "id": "unpapered", "kind": "flag", "key": "vess.deal", "at": "contact.vess-nine", "route": "freeport", "text": "Take Vess Nine's terms: her Armada charts and two boarding charges", "short": "Take Vess Nine's terms" }
           ],
@@ -344,7 +344,7 @@
         { "type": "credits", "amount": 4000 },
         { "type": "flag", "key": "rules.freeport-trade" }
       ],
-      "rewardText": "4,000 Cr, four fuel cells and the Compact's trade rules"
+      "rewardText": "4,000 Cr, 4 fuel cells and the Compact's trade rules"
     },
     {
       "id": "mission.ch3.no-captain",
@@ -381,7 +381,7 @@
             { "id": "tow", "text": "Tow the Dazzle instead", "short": "Tow", "effects": [{ "type": "flag", "key": "jackal.towed" }] }
           ],
           "objectives": [
-            { "id": "board", "kind": "acquire", "hull": "hull.ragline.jackal", "via": "capture", "count": 1, "route": "board", "text": "Disable the Jackal in the Glass Shoal and board it (boarding pod)", "short": "Board the Jackal" },
+            { "id": "board", "kind": "acquire", "hull": "hull.ragline.jackal", "via": "capture", "count": 1, "route": "board", "text": "Disable the Jackal in the Glass Shoal and board it (a boarding pod and a charge)", "short": "Board the Jackal" },
             { "id": "terms", "kind": "acquire", "hull": "hull.ragline.jackal", "via": "surrender", "count": 1, "route": "terms", "text": "Beat the Jackal and pay its crew's terms (1,500 Cr)", "short": "Take its surrender" },
             { "id": "tow", "kind": "flag", "key": "recovered.landmark.dazzle", "route": "tow", "text": "Tow the vacant Jackal Dazzle from the Glass Shoal (250 Cr tug)", "short": "Tow the Jackal Dazzle" }
           ],
@@ -403,7 +403,7 @@
       "code": "3.3",
       "title": "Broken Armada",
       "giver": "Sorrel Vane",
-      "summary": "The Kepler lane's credentials sleep aboard the Ninth Hour, a Meridian tender in the Broken Armada. Recover three officers' seals from the derelict fleet, settle Captain Kade's demand for a share by fight, by payment or by stealth, and wake the handshake.",
+      "summary": "The Kepler lane's credentials sleep aboard the Ninth Hour, a Meridian tender in the Broken Armada. It wakes only for a ship carrying three officers' seals from the dead fleet. Captain Kade wants a share of anything you take out: fight him, pay him or slip past him.",
       "primary": true,
       "start": "auto",
       "requires": { "missions": ["mission.ch3.no-captain"], "flags": [] },
@@ -433,15 +433,15 @@
           "routes": [
             { "id": "fight", "text": "Fight Kade's Breaker", "short": "Fight", "effects": [{ "type": "flag", "key": "kade.beaten" }, { "type": "transmission", "dialogue": "dialogue.kade.after-breaker" }, { "type": "transmission", "dialogue": "dialogue.pip.handshake" }] },
             { "id": "negotiate", "text": "Pay Kade's share", "short": "Pay", "effects": [{ "type": "transmission", "dialogue": "dialogue.pip.handshake" }] },
-            { "id": "bypass", "text": "Slip past on the scan route", "short": "Slip past", "effects": [{ "type": "standDown", "encounter": "encounter.kade-breaker" }, { "type": "flag", "key": "kade.bypassed" }, { "type": "transmission", "dialogue": "dialogue.kade.bypassed" }] }
+            { "id": "bypass", "text": "Slip past by the dark lane", "short": "Slip past", "effects": [{ "type": "standDown", "encounter": "encounter.kade-breaker" }, { "type": "flag", "key": "kade.bypassed" }, { "type": "transmission", "dialogue": "dialogue.kade.bypassed" }] }
           ],
           "objectives": [
             { "id": "refuse", "kind": "flag", "key": "kade.fight", "at": "contact.captain-kade", "route": "fight", "text": "Refuse Kade his share, to his face, in the graveyard core", "short": "Refuse Kade's share" },
             { "id": "breaker", "kind": "encounter", "encounter": "encounter.kade-breaker", "outcome": "won", "route": "fight", "text": "Beat Kade's Breaker in the graveyard core", "short": "Beat Kade's Breaker" },
-            { "id": "share", "kind": "flag", "key": "kade.paid", "at": "contact.captain-kade", "route": "negotiate", "text": "Pay Kade his share: 40 carbon or credits (talk to him in the core)", "short": "Pay Kade his share" },
-            { "id": "shadow-carrier", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 5000, "y": 2000, "radius": 140, "route": "bypass", "text": "Dark lane: the shadow of the carrier Quiet Arithmetic", "short": "Shadow of the carrier" },
-            { "id": "shadow-tollkeeper", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 5700, "y": -600, "radius": 140, "route": "bypass", "text": "Dark lane: past the Last Tollkeeper, along the east edge", "short": "Past the Tollkeeper" },
-            { "id": "shadow-last", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 4900, "y": -2400, "radius": 140, "route": "bypass", "text": "Dark lane: the last shadow, in scanner reach of the Ninth Hour", "short": "The last shadow" },
+            { "id": "share", "kind": "flag", "key": "kade.paid", "at": "contact.captain-kade", "route": "negotiate", "text": "Pay Kade his share in the graveyard core: 40 carbon or 1,500 Cr", "short": "Pay Kade his share" },
+            { "id": "shadow-carrier", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 5000, "y": 2000, "radius": 140, "route": "bypass", "text": "Fly the dark lane into the shadow of the carrier Quiet Arithmetic", "short": "Shadow of the carrier" },
+            { "id": "shadow-tollkeeper", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 5700, "y": -600, "radius": 140, "route": "bypass", "text": "Slip past the Last Tollkeeper, along the east edge", "short": "Past the Tollkeeper" },
+            { "id": "shadow-last", "kind": "reach", "sector": "sector.drift.broken-armada", "x": 4900, "y": -2400, "radius": 140, "route": "bypass", "text": "Reach the last shadow, in scanner reach of the Ninth Hour", "short": "The last shadow" },
             { "id": "scan-dark", "kind": "flag", "key": "scanned.landmark.ninth-hour", "route": "bypass", "text": "Deep scan the Ninth Hour from the dark (within 1,500)", "short": "Scan the Ninth Hour" }
           ],
           "effects": []
@@ -477,7 +477,7 @@
       "code": "4.1",
       "title": "Ore Crown Dispute",
       "giver": "Oriel Banda",
-      "summary": "The Belt Union and the Helix Consortium filed on Ore Crown a day apart, eleven years ago, and nobody has dug it since. Hear both claims, then win the deed your way: by working the rock, by Helix's price, by the standing you have earned, or by a Klykk arbiter's walk of the claim.",
+      "summary": "The Belt Union and the Helix Consortium filed on Ore Crown a day apart, eleven years ago, and nobody has dug it since. It is the richest nickel in the Reach. Hear both sides, then win the deed by work, by money, by standing or by a Klykk arbiter's ruling.",
       "primary": true,
       "start": "auto",
       "requires": { "missions": ["mission.ch3.broken-armada"], "flags": ["unlock.kepler"] },
@@ -514,11 +514,11 @@
             { "id": "work-mine", "kind": "mine", "resource": "resource.nickel-ore", "units": 40, "route": "work", "text": "Mine 40 nickel ore (the Crown Shoulder, east of the rock, is richest)", "short": "Mine nickel ore" },
             { "id": "work-deliver", "kind": "flag", "key": "deed.by-work", "at": "contact.oriel-banda", "route": "work", "text": "Deliver 40 nickel to Oriel Banda: the first work logged on the Crown", "short": "Deliver nickel to Banda" },
             { "id": "buy-filing", "kind": "flag", "key": "deed.by-purchase", "at": "contact.sable-rook", "route": "buy", "text": "Pay Director Rook 4,500 Cr for Helix's filing, at Helix Gate", "short": "Buy Helix's filing" },
-            { "id": "signed-over", "kind": "flag", "key": "deed.by-standing", "at": "contact.oriel-banda", "route": "standing", "text": "Trusted (25+) with the Union or Helix: ask Banda or Rook to sign over", "short": "Ask for a sign-over" },
+            { "id": "signed-over", "kind": "flag", "key": "deed.by-standing", "at": "contact.oriel-banda", "route": "standing", "text": "Ask Banda or Rook to sign over, once Trusted (25+) with their side", "short": "Ask for a sign-over" },
             { "id": "walk-union", "kind": "flag", "key": "scanned.landmark.union-stake", "route": "arbiter", "text": "Deep scan the Union filing beacon, north of the rock", "short": "Scan the Union beacon" },
             { "id": "walk-helix", "kind": "flag", "key": "scanned.landmark.helix-stake", "route": "arbiter", "text": "Deep scan the Helix survey marker, north-east of the rock", "short": "Scan the Helix marker" },
             { "id": "walk-camp", "kind": "salvage", "landmark": "landmark.surveyors-camp", "route": "arbiter", "text": "Recover the old survey camp's work log, west of the rock", "short": "Recover the work log" },
-            { "id": "ruling", "kind": "flag", "key": "deed.by-arbitration", "at": "contact.arbiter-zekk", "route": "arbiter", "text": "Bring the count to Zekk-of-Nine and swear to the ruling", "short": "Swear to the ruling" }
+            { "id": "ruling", "kind": "flag", "key": "deed.by-arbitration", "at": "contact.arbiter-zekk", "route": "arbiter", "text": "Bring the three counts to Zekk-of-Nine and swear to them", "short": "Swear to the ruling" }
           ],
           "effects": [{ "type": "flag", "key": "crown.deed-won" }]
         },
@@ -543,7 +543,7 @@
       "code": "4.2",
       "title": "Supply Line",
       "giver": "Ivo Serrat",
-      "summary": "Crown Watch keeps Kepler's independent miners in plate and fuel, and its shelves have been empty for three years. Take the Union's supply contract and land 100 alloy or ferrite plates there: by a trade dock route, by a fleet trade route, or by riding with the Union convoy and hauling the rest yourself.",
+      "summary": "Crown Watch keeps Kepler's independent miners in plate and fuel, and its shelves have been empty for three years. The Union wants 100 plates landed there. Choose who does the flying: a trade dock's shuttle, a captained ship on a trade route, or you, riding escort on the Union convoy.",
       "primary": true,
       "start": "auto",
       "requires": { "missions": ["mission.ch4.ore-crown-dispute"], "flags": [] },
@@ -570,9 +570,9 @@
           ],
           "objectives": [
             { "id": "dock-build", "kind": "build", "building": "building.logistics.trade-dock", "count": 1, "site": "site.kepler.ore-crown", "route": "dock", "text": "Build a trade dock on Ore Crown (stake the rock first)", "short": "Build a trade dock" },
-            { "id": "dock-sell", "kind": "sell", "resource": "resource.alloy-plates", "substitutes": ["resource.ferrite-plates"], "units": 100, "station": "station.kepler.crown-watch", "via": "dock", "route": "dock", "text": "Its shuttle sells 100 alloy or ferrite plates at Crown Watch", "short": "Dock sells plates" },
+            { "id": "dock-sell", "kind": "sell", "resource": "resource.alloy-plates", "substitutes": ["resource.ferrite-plates"], "units": 100, "station": "station.kepler.crown-watch", "via": "dock", "route": "dock", "text": "Give the dock a route: its shuttle sells 100 alloy or ferrite plates at Crown Watch", "short": "Dock sells plates" },
             { "id": "fleet-job", "kind": "fleetJob", "order": "trade", "count": 1, "route": "fleet", "text": "Send a captained ship on a trade route from a Kepler station (Hangar)", "short": "Start a fleet trade run" },
-            { "id": "fleet-sell", "kind": "sell", "resource": "resource.alloy-plates", "substitutes": ["resource.ferrite-plates"], "units": 100, "station": "station.kepler.crown-watch", "via": "fleet", "route": "fleet", "text": "It sells 100 alloy or plates at Crown Watch (Helix alloy needs a permit)", "short": "Fleet sells plates" },
+            { "id": "fleet-sell", "kind": "sell", "resource": "resource.alloy-plates", "substitutes": ["resource.ferrite-plates"], "units": 100, "station": "station.kepler.crown-watch", "via": "fleet", "route": "fleet", "text": "Let it sell 100 alloy or ferrite plates at Crown Watch (Helix alloy needs a permit)", "short": "Fleet sells plates" },
             { "id": "escort", "kind": "convoy", "convoy": "convoy.kepler.crown-supply", "outcome": "arrived", "minSurvivors": 2, "route": "convoy", "text": "Escort the Union convoy from Crossing Customs to the Ore Crown Gate", "short": "Escort the convoy" },
             { "id": "haul", "kind": "sell", "resource": "resource.alloy-plates", "substitutes": ["resource.ferrite-plates"], "units": 40, "station": "station.kepler.crown-watch", "via": "hold", "route": "convoy", "text": "Sell the last 40 alloy or ferrite plates at Crown Watch yourself", "short": "Sell the last plates" }
           ],
@@ -601,7 +601,7 @@
       "code": "4.3",
       "title": "Crownbreaker",
       "giver": "Captain Kade",
-      "summary": "Kade kept his word: you are the first to see the something bigger. The Crownbreaker, a Helix Leviathan rebuilt by the Red Wake, sits on the Crown commons and asks a toll on every ton. Fight it, hold your claim against its crews, or prove the Wake was framed for the lost convoy and talk it down.",
+      "summary": "Kade promised you would be the first to see something bigger. The Crownbreaker, a Helix Leviathan the Red Wake rebuilt, sits on the Crown commons tolling every ton. Fight it, hold your claim against its crews, or prove the Wake was framed for the lost convoy and talk it down.",
       "primary": true,
       "start": "auto",
       "requires": { "missions": ["mission.ch4.supply-line"], "flags": [] },
@@ -626,7 +626,7 @@
             { "id": "held", "kind": "defend", "defence": "defence.kepler.crown-claim", "outcome": "held", "route": "hold", "text": "Hold the Ore Crown claim beacon through three waves", "short": "Hold the claim beacon" },
             { "id": "manifest-weight", "kind": "salvage", "landmark": "landmark.honest-weight", "route": "ceasefire", "text": "Recover the Honest Weight's manifest (Narrow Crossing, south-east)", "short": "Get the Weight manifest" },
             { "id": "manifest-tally", "kind": "salvage", "landmark": "landmark.quiet-tally", "route": "ceasefire", "text": "Recover the Quiet Tally's manifest (Narrow Crossing, south-east)", "short": "Get the Tally manifest" },
-            { "id": "evidence", "kind": "flag", "key": "carry.manifests", "at": "contact.inspector-varga", "route": "ceasefire", "text": "Have the manifests entered as evidence: Inspector Varga (or Zekk-of-Nine)", "short": "Enter the evidence" },
+            { "id": "evidence", "kind": "flag", "key": "carry.manifests", "at": "contact.inspector-varga", "route": "ceasefire", "text": "Enter the manifests as evidence: Inspector Varga at Crossing Customs, or Zekk-of-Nine", "short": "Enter the evidence" },
             { "id": "run", "kind": "evade", "run": "run.kepler.manifest-run", "outcome": "escaped", "route": "ceasefire", "text": "Run the manifests up the Crown corridor past Kade's pickets", "short": "Run the Crown corridor" }
           ],
           "effects": [
@@ -658,7 +658,7 @@
       "code": "5.1",
       "title": "Tail of the Giant",
       "giver": "Auntie Ool",
-      "summary": "The Procession, a comet older than the gates, has come close enough to touch, and every channel in the Reach is singing about it. Procession Watch keeps the expedition's manifest. Prepare it, launch when ready (no clock runs before), fly the tail's moving ice, cut volatile ice and xenon, and tag the deep core.",
+      "summary": "The Procession, a comet older than the gates, has come close enough to touch, and every channel in the Reach is singing about it. Nobody has tagged its deep core in forty years, and the Choir pays for a true tag. No clock runs until you launch.",
       "primary": true,
       "start": "auto",
       "requires": { "missions": ["mission.ch4.crownbreaker"], "flags": ["unlock.pale"] },
@@ -685,9 +685,9 @@
           "text": "Prepare the expedition and launch",
           "objectives": [
             { "id": "launch", "kind": "expedition", "expedition": "expedition.great-haul", "status": "launched", "text": "Fill the manifest and launch the Great Haul at Procession Watch (Expedition tab)", "short": "Launch the Great Haul" },
-            { "id": "coolant", "kind": "carry", "resource": "resource.coolant", "units": 10, "optional": true, "text": "Advised: 10 coolant aboard at launch (each unit vents an overheat)", "short": "Take coolant aboard" },
-            { "id": "escort", "kind": "escort", "expedition": "expedition.great-haul", "outcome": "hired", "optional": true, "text": "Advised: an escort under contract (escrow, paid on arrival)", "short": "Hire an escort" },
-            { "id": "meet-rill", "kind": "flag", "key": "rill.met", "at": "contact.rill", "optional": true, "text": "Optional: hear the news, and the bands, from Rill at the lane beacon by the Watch", "short": "Hear Rill's news" }
+            { "id": "coolant", "kind": "carry", "resource": "resource.coolant", "units": 10, "optional": true, "text": "Take 10 coolant aboard before launch (advised: each unit vents an overheat)", "short": "Take coolant aboard" },
+            { "id": "escort", "kind": "escort", "expedition": "expedition.great-haul", "outcome": "hired", "optional": true, "text": "Hire a contract escort (advised: escrow, paid on arrival)", "short": "Hire an escort" },
+            { "id": "meet-rill", "kind": "flag", "key": "rill.met", "at": "contact.rill", "optional": true, "text": "Hear the news, and the bands, from Rill at the lane beacon by the Watch", "short": "Hear Rill's news" }
           ],
           "effects": []
         },
@@ -707,7 +707,7 @@
           "objectives": [
             { "id": "read-marker", "kind": "flag", "key": "scanned.landmark.core-marker", "text": "Deep scan the old core marker at the Hollow's edge (Deep Core)", "short": "Scan the core marker" },
             { "id": "plant-tag", "kind": "reach", "sector": "sector.pale.deep-core", "x": 500, "y": 900, "radius": 90, "text": "Plant your tag beside the old core marker", "short": "Plant your tag" },
-            { "id": "cache", "kind": "salvage", "landmark": "landmark.first-haul", "optional": true, "text": "Optional: the First Haul's bins, the first Great Haul's cache (Deep Core, west)", "short": "Find the First Haul bins" }
+            { "id": "cache", "kind": "salvage", "landmark": "landmark.first-haul", "optional": true, "text": "Salvage the First Haul's bins, left by the first Great Haul (Deep Core, west)", "short": "Find the First Haul bins" }
           ],
           "effects": [
             { "type": "flag", "key": "core.tagged" },
@@ -726,7 +726,7 @@
         { "type": "blueprint", "plan": "plan.recipe.bio-gel" },
         { "type": "transmission", "dialogue": "dialogue.pip.comet" }
       ],
-      "rewardText": "10,000 Cr and the chemical plant's bio-gel plan (it waits on biomass, not yet sold in the Reach); the First Haul's cache if you took it"
+      "rewardText": "10,000 Cr and the chemical plant's bio-gel plan (it needs biomass, which nobody this side of Nacre sells)"
     },
     {
       "id": "mission.ch5.thousand-tons",
@@ -734,7 +734,7 @@
       "code": "5.2",
       "title": "A Thousand Tons",
       "giver": "Zekk-of-Nine",
-      "summary": "Everyone wants a piece of the comet: the Union its ice, Helix its specimens, the Mutual its escort fees, the Choir only that all come home. Pick your terms, then haul 800 units of the Procession to market, or 36,000 Cr of it in rarer goods: by escort, fleet, specimen or trip by trip. Something lives in the Hollow.",
+      "summary": "Everyone wants a piece of the comet: the Union its ice, Helix its specimens, the Mutual its escort fees, the Choir only that all come home. Sign the Procession compact or haul for yourself, then get the comet to market by the shipload. Something lives in the Hollow.",
       "primary": true,
       "start": "auto",
       "requires": { "missions": ["mission.ch5.tail-of-the-giant"], "flags": [] },
@@ -754,7 +754,7 @@
           ],
           "objectives": [
             { "id": "compact", "kind": "flag", "key": "haul.compact", "at": "contact.auntie-ool", "route": "compact", "text": "Sign the compact: on Zekk's call, or with Auntie Ool at the Watch", "short": "Sign the compact" },
-            { "id": "solo", "kind": "flag", "key": "haul.solo", "at": "contact.auntie-ool", "route": "solo", "text": "Or sign nothing and haul alone: on Zekk's call, or with Auntie Ool", "short": "Sign nothing, haul alone" }
+            { "id": "solo", "kind": "flag", "key": "haul.solo", "at": "contact.auntie-ool", "route": "solo", "text": "Sign nothing and haul alone: on Zekk's call, or with Auntie Ool", "short": "Sign nothing, haul alone" }
           ],
           "effects": []
         },
@@ -772,10 +772,10 @@
             { "id": "escort-hired", "kind": "escort", "expedition": "expedition.great-haul", "outcome": "hired", "route": "escort", "text": "Hire a contract escort at Procession Watch (Expedition tab: escrow)", "short": "Hire a contract escort" },
             { "id": "escort-paid", "kind": "escort", "expedition": "expedition.great-haul", "outcome": "settled", "route": "escort", "text": "Bring a load in with your escort flying: the escrow pays out", "short": "Haul in with your escort" },
             { "id": "fleet-job", "kind": "fleetJob", "order": "mine", "count": 1, "route": "fleet", "text": "Send a captained ship to mine the comet from Procession Watch (Hangar)", "short": "Send a ship to mine" },
-            { "id": "fleet-haul", "kind": "sell", "resource": "resource.volatile-ice", "substitutes": ["resource.xenon-gas", "resource.water-ice", "resource.comet-specimen"], "units": 150, "via": "fleet", "route": "fleet", "text": "Your fleet delivers 150 units of comet goods", "short": "Fleet delivers goods" },
+            { "id": "fleet-haul", "kind": "sell", "resource": "resource.volatile-ice", "substitutes": ["resource.xenon-gas", "resource.water-ice", "resource.comet-specimen"], "units": 150, "via": "fleet", "route": "fleet", "text": "Let your fleet deliver 150 units of comet goods", "short": "Fleet delivers goods" },
             { "id": "specimens", "kind": "sell", "resource": "resource.comet-specimen", "units": 60, "via": "any", "route": "specimens", "text": "Sell 60 comet specimens (the Hollow's shed plates; Helix Gate buys them)", "short": "Sell comet specimens" },
             { "id": "trips", "kind": "sell", "resource": "resource.volatile-ice", "substitutes": ["resource.xenon-gas", "resource.water-ice", "resource.comet-specimen"], "units": 600, "via": "hold", "route": "trips", "text": "Haul 600 units of comet goods from your own hold, trip by trip", "short": "Haul comet goods" },
-            { "id": "maw", "kind": "encounter", "encounter": "encounter.comet-maw", "outcome": "ended", "optional": true, "text": "Optional: the Comet Maw in the Hollow: fight it, or lure it off with ice", "short": "Deal with the Comet Maw" }
+            { "id": "maw", "kind": "encounter", "encounter": "encounter.comet-maw", "outcome": "ended", "optional": true, "text": "Deal with the Comet Maw in the Hollow: fight it, or lure it off with 30 volatile ice", "short": "Deal with the Comet Maw" }
           ],
           "effects": []
         }
@@ -797,7 +797,7 @@
       "code": "5.3",
       "title": "From Rock to Ship",
       "giver": "Ivo Serrat",
-      "summary": "The comet paid for the tools; now make one. Build a shipyard on your claim (the haul's parts kit covers it) or take your parts to the Mutual's berth at Dock Nine, and manufacture or restore a hull from components. Then decide: sell the first ship you ever made, or keep it.",
+      "summary": "The comet paid for the tools. Now make a ship with them: in a shipyard of your own, or at the Mutual's berth at Dock Nine if you would rather bring parts than build. Then decide whether the first ship you ever made is for flying or for selling.",
       "primary": true,
       "start": "auto",
       "requires": { "missions": ["mission.ch5.thousand-tons"], "flags": [] },
@@ -817,7 +817,7 @@
           ],
           "objectives": [
             { "id": "build-yard", "kind": "build", "building": "building.industry.shipyard", "count": 1, "route": "build", "text": "Build a shipyard on a claim of yours (the haul's parts kit pays for one)", "short": "Build a shipyard" },
-            { "id": "build-hull", "kind": "manufacture", "via": "build", "count": 1, "route": "build", "text": "Queue a hull plan at the yard and let it work (two active minutes, medium)", "short": "Build a hull" },
+            { "id": "build-hull", "kind": "manufacture", "via": "build", "count": 1, "route": "build", "text": "Queue a hull plan at the yard and let it build (a medium hull takes two active minutes)", "short": "Build a hull" },
             { "id": "restore-yard", "kind": "build", "building": "building.industry.shipyard", "count": 1, "route": "restore", "text": "Build a shipyard on a claim of yours (the haul's parts kit pays for one)", "short": "Build a shipyard" },
             { "id": "restore-hull", "kind": "manufacture", "via": "restore", "count": 1, "route": "restore", "text": "Restore a ship under 60% hull, parked at the yard's station", "short": "Restore a ship" },
             { "id": "contract-terms", "kind": "flag", "key": "yard.contract-agreed", "at": "contact.brrk-of-seven", "route": "contract", "text": "Open an account at the Mutual's assembly berth: Brrk-of-Seven, Dock Nine", "short": "Open a berth account" },
@@ -833,8 +833,8 @@
             { "id": "sell", "text": "Sell it", "short": "Sell", "effects": [{ "type": "flag", "key": "yard.first-sold" }] }
           ],
           "objectives": [
-            { "id": "keep", "kind": "flag", "key": "did.fly-made", "route": "keep", "text": "Keep it: take it out of the hangar and fly it (Hangar tab: Fly)", "short": "Fly your new ship" },
-            { "id": "sell", "kind": "flag", "key": "did.sell-made", "route": "sell", "text": "Or sell it to a ship broker (any station's Hangar tab)", "short": "Sell it to a broker" }
+            { "id": "keep", "kind": "flag", "key": "did.fly-made", "route": "keep", "text": "Take your new ship out of the Hangar and fly it (Hangar tab: Fly)", "short": "Fly your new ship" },
+            { "id": "sell", "kind": "flag", "key": "did.sell-made", "route": "sell", "text": "Sell it to a ship broker (any station's Hangar tab)", "short": "Sell it to a broker" }
           ],
           "effects": []
         }
@@ -877,9 +877,9 @@
           "id": "survey",
           "text": "Read the wildlife and bring the probe home",
           "objectives": [
-            { "id": "scan", "kind": "scanOrganism", "count": 3, "distinct": true, "text": "SCAN three kinds of creature: the shardling shoal, the reef's spore rays and crawlers", "short": "Scan creatures" },
+            { "id": "scan", "kind": "scanOrganism", "count": 3, "distinct": true, "text": "SCAN three kinds of creature: shardlings, spore rays and armoured crawlers", "short": "Scan creatures" },
             { "id": "probe", "kind": "rescue", "landmark": "landmark.farwatch-probe", "text": "Salvage probe FW-7 past the Reef Fringe and dock with it at Farwatch Lab", "short": "Bring probe FW-7 home" },
-            { "id": "sled", "kind": "salvage", "landmark": "landmark.sample-sled", "optional": true, "text": "Optional: the lost sample sled's cold boxes, south of the Lab", "short": "Find the sample sled" }
+            { "id": "sled", "kind": "salvage", "landmark": "landmark.sample-sled", "optional": true, "text": "Salvage the lost sample sled's cold boxes, south of the Lab", "short": "Find the sample sled" }
           ],
           "effects": [{ "type": "flag", "key": "farwatch.surveyed" }]
         },
@@ -905,7 +905,7 @@
       "code": "6.2",
       "title": "The Glassmother",
       "giver": "Ink-in-a-Cup",
-      "summary": "The probe's last recording: the Glassmother, the reef's oldest creature, ringing like a struck bell in the Cradle, and three Meridian beacons round her nest that never stop. She is not a person, and she is in pain. Break her limbs and bring her down, or read her nodules and silence the beacons until she quiets.",
+      "summary": "The probe's last recording: the Glassmother, the reef's oldest creature, ringing like a struck bell in the Cradle, and three Meridian beacons round her nest that never stop. She is not a person, and she is in pain. Bring her down, or silence the beacons and let her settle.",
       "primary": true,
       "start": "auto",
       "requires": { "missions": ["mission.ch6.farwatch-distress"], "flags": [] },
@@ -922,7 +922,7 @@
           "text": "Meet the Verdant Accord in the Nursery",
           "objectives": [
             { "id": "meet-ink", "kind": "flag", "key": "glass.accord", "at": "contact.ink-in-a-cup", "text": "Meet Ink-in-a-Cup of the Verdant Accord at the Accord buffer (Nursery, west)", "short": "Meet Ink-in-a-Cup" },
-            { "id": "tuesday", "kind": "flag", "key": "glass.clue", "at": "contact.tuesday", "optional": true, "text": "Optional: Tuesday has been detecting (Tuesday's garden, Nursery north-west)", "short": "Visit Tuesday" }
+            { "id": "tuesday", "kind": "flag", "key": "glass.clue", "at": "contact.tuesday", "optional": true, "text": "Visit Tuesday, who has been detecting (Tuesday's garden, Nursery north-west)", "short": "Visit Tuesday" }
           ]
         },
         {
@@ -934,7 +934,7 @@
           ],
           "objectives": [
             { "id": "limbs", "kind": "limbs", "encounter": "encounter.glassmother", "count": 4, "route": "hunt", "text": "Break her four armoured limbs: they guard her core while one stands", "short": "Break her limbs" },
-            { "id": "core", "kind": "encounter", "encounter": "encounter.glassmother", "outcome": "destroyed", "route": "hunt", "text": "Then bring her down through three telegraphs: chorus, lunge, shatter", "short": "Bring her down" },
+            { "id": "core", "kind": "encounter", "encounter": "encounter.glassmother", "outcome": "destroyed", "route": "hunt", "text": "Bring her down through her three phases: Chorus, Lunge, Shatter", "short": "Bring her down" },
             { "id": "nodules", "kind": "nodules", "encounter": "encounter.glassmother", "count": 3, "route": "calm", "text": "SCAN her three resonant nodules while she chimes (they ring only then)", "short": "Scan her nodules" },
             { "id": "beacons", "kind": "beacons", "encounter": "encounter.glassmother", "count": 3, "route": "calm", "text": "Knock out the three Meridian beacons round the Cradle (ion fire keeps them dark)", "short": "Knock out beacons" },
             { "id": "calmed", "kind": "encounter", "encounter": "encounter.glassmother", "outcome": "pacified", "route": "calm", "text": "Let her quiet", "short": "Let her quiet" }
@@ -958,7 +958,7 @@
       "code": "6.3",
       "title": "Silent Vault",
       "giver": "Prism-Under-Rain",
-      "summary": "The beacons that maddened the Glassmother answered to the Silent Vault. Fly it, there is no walking in: wake its three consoles in the order their glyphs give (your scanner reads them), outlast or silence its sentries, and recover what the Heart holds. Then Farwatch's research clearance.",
+      "summary": "The beacons that maddened the Glassmother answered to the Silent Vault. Nobody walks in: you fly it, wake its consoles in the right order and get past its sentries to whatever the Heart holds. Dr. Quill clears you for research when you bring it back.",
       "primary": true,
       "start": "auto",
       "requires": { "missions": ["mission.ch6.glassmother"], "flags": [] },
@@ -974,14 +974,14 @@
           "text": "Hear the vault's only neighbour",
           "objectives": [
             { "id": "meet-prism", "kind": "flag", "key": "vault.briefed", "at": "contact.prism-under-rain", "text": "Hear Prism-Under-Rain in the vault rubble (Silent Vault, south-west)", "short": "Hear Prism-Under-Rain" },
-            { "id": "sigil", "kind": "salvage", "landmark": "landmark.vault-sigil", "optional": true, "text": "Optional: the door sigil across the causeway (relic stone, and three words)", "short": "Read the door sigil" }
+            { "id": "sigil", "kind": "salvage", "landmark": "landmark.vault-sigil", "optional": true, "text": "Salvage the door sigil across the causeway (relic stone, and three words)", "short": "Read the door sigil" }
           ]
         },
         {
           "id": "consoles",
           "text": "Wake the three consoles in their order",
           "objectives": [
-            { "id": "open", "kind": "vault", "vault": "vault.nacre.silent", "text": "ROUTE POWER to the three consoles in their order: the Heart's seal opens", "short": "Power the consoles" },
+            { "id": "open", "kind": "vault", "vault": "vault.nacre.silent", "text": "POWER the three consoles in the order their glyphs give (SCAN reads them)", "short": "Power the consoles" },
             { "id": "sentries", "kind": "sentries", "vault": "vault.nacre.silent", "count": 3, "optional": true, "text": "Survive its three sentries, or silence them (an ion EMP keeps one dark till a surge)", "short": "Silence the sentries" }
           ]
         },
@@ -1002,7 +1002,7 @@
           "text": "Take the Heart's coordinates to Farwatch",
           "objectives": [
             { "id": "clearance", "kind": "flag", "key": "clearance.research", "at": "contact.lian-quill", "text": "Bring the coordinates to Dr. Quill at Farwatch Lab for research clearance", "short": "Report to Dr. Quill" },
-            { "id": "reliquary", "kind": "flag", "key": "scanned.landmark.vault-reliquary", "optional": true, "text": "Optional: deep scan the half-buried Reliquary your claim names (outside the vault)", "short": "Scan the Reliquary" }
+            { "id": "reliquary", "kind": "flag", "key": "scanned.landmark.vault-reliquary", "optional": true, "text": "Deep scan the half-buried Reliquary your claim names (outside the vault)", "short": "Scan the Reliquary" }
           ]
         }
       ],

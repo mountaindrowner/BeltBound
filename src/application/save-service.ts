@@ -68,7 +68,7 @@ export class SaveService {
   private async writeVerified(state: GameState): Promise<boolean> {
     const slot = this.newestSlot === 0 ? 1 : 0;
     const sequence = this.sequence + 1;
-    const text = encodeSave(state, sequence, this.now());
+    const text = encodeSave(state, sequence, this.now(), this.content);
     try {
       await this.store.write(SLOTS[slot]!, text);
       const back = await this.store.read(SLOTS[slot]!);

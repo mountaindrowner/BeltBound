@@ -1209,7 +1209,7 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
   await page.waitForFunction((h) => (window as unknown as { beltbornState: () => { flags: Record<string, true> } }).beltbornState().flags[`salvaged.${h}`] === true, hauler.id, { timeout: 5000 });
   await page.waitForTimeout(300);
   await player.shot('59-scorched-hauler.png');
-  check((await objectiveOf(page)) === "The Ember Run: Chart the north vent's rim (it burns: in and out)", `HUD after the beacon: ${await objectiveOf(page)}`);
+  check((await objectiveOf(page)) === "The Ember Run: Chart the north vent's rim (it burns, so in and out)", `HUD after the beacon: ${await objectiveOf(page)}`);
   const rims: [string, number, number, string, readonly (readonly [number, number])[], string][] = [
     ['north-rim', 1300, -1870, 'hazard.ember.vent-2', [[1800, -300], [1300, -1650]], '60-north-rim.png'],
     ['great-rim', 3600, 1510, 'hazard.ember.vent-4', [[1300, -1200], [2600, 300], [3600, 1230]], '61-great-rim.png'],
@@ -1293,7 +1293,7 @@ async function chapterTwo(page: Page, player: Player): Promise<void> {
 
   // ---------- 2.3 Second Seat: Mara's Burro lease, a laser, a captain, a mining job, one load sold ----------
   await answerComms(page, ['where', 'ok'], '63-mara-second-seat.png');
-  check((await objectiveOf(page)) === "Second Seat: Own a second ship: hangar broker, a captured raider, or Mara's lease (1/2)", `HUD: ${await objectiveOf(page)}`);
+  check((await objectiveOf(page)) === "Second Seat: Own a second ship: buy at a Hangar, capture a raider, or lease through Mara (1/2)", `HUD: ${await objectiveOf(page)}`);
   await jumpGate(page, player, 'gate.foundry.anchor-lane', 'JUMP · 1 FUEL');
   check(((await state()).cargo['resource.fuel-cell'] ?? 0) === 3, 'the lane home should burn exactly one more fuel cell');
   await player.travel([[2000, -2900], [-3600, -2600]], 40);
@@ -1573,7 +1573,7 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
   s = await state();
   check(s.credits - salesBetween(beforeSign, s) === beforeSign.credits - 300 && s.flags['freeport.registered'] === true, `registering should cost exactly 300 Cr (credits ${credits(beforeSign)} → ${credits(s)})`);
   check((s.reputation['faction.freeport-compact'] ?? 0) === (beforeSign.reputation['faction.freeport-compact'] ?? 0) + 5, 'registering should earn exactly +5 Compact standing');
-  check((await objectiveOf(page)) === 'Freeport Passage: Sell Freeport goods in another hub for 600 Cr profit (0/600 Cr)', `HUD after registering: ${await objectiveOf(page)}`);
+  check((await objectiveOf(page)) === 'Freeport Passage: Sell Freeport goods at another station for 600 Cr profit (0/600 Cr)', `HUD after registering: ${await objectiveOf(page)}`);
   // Vess Nine has nothing for a registered captain, but she says so herself.
   await talkTo(page, player, 'contact.vess-nine');
   await portraitShown(page, '#panel .speaker', 'portrait.varkuun.vess.neutral', 96);
@@ -1779,7 +1779,7 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
   s = await state();
   check(s.missions.active[ARMADA]?.stage === 1 && (s.cargo[CARBON] ?? 0) === 40, `three seals should leave Kade's share, with 40 carbon from the ark (stage ${s.missions.active[ARMADA]?.stage}, carbon ${s.cargo[CARBON] ?? 0})`);
   await answerCall(page, player, 'dialogue.kade.share-call', ['ok'], 'portrait.human.kade.neutral');
-  check((await objectiveOf(page)) === "Broken Armada: Fight Kade's Breaker, or pay Kade's share, or slip past on the scan route", `HUD with the seals: ${await objectiveOf(page)}`);
+  check((await objectiveOf(page)) === "Broken Armada: Fight Kade's Breaker, or pay Kade's share, or slip past by the dark lane", `HUD with the seals: ${await objectiveOf(page)}`);
   await player.shot('103-seals-aboard.png');
 
   // Save and reload by touch in the middle of the chapter: the menu saves, the page goes, the game comes back the same.
@@ -1798,7 +1798,7 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
   check(after.credits - salesBetween(before, after) === before.credits, `mid-chapter reload changed credits (${credits(before)} → ${credits(after)})`);
   for (const key of ['cargo', 'missions', 'comms', 'flags', 'fit', 'modules', 'sectorId', 'resolvedChoices', 'reputation'] as const) check(JSON.stringify(after[key]) === JSON.stringify(before[key]), `mid-chapter reload changed ${key}`);
   check(JSON.stringify(after.hangar.map((h) => [h.id, h.hullId])) === JSON.stringify(before.hangar.map((h) => [h.id, h.hullId])), 'mid-chapter reload changed the hangar');
-  check((await objectiveOf(page)) === "Broken Armada: Fight Kade's Breaker, or pay Kade's share, or slip past on the scan route", `HUD after the reload: ${await objectiveOf(page)}`);
+  check((await objectiveOf(page)) === "Broken Armada: Fight Kade's Breaker, or pay Kade's share, or slip past by the dark lane", `HUD after the reload: ${await objectiveOf(page)}`);
   await startHitLog(page);
 
   await talkTo(page, player, 'contact.captain-kade');
@@ -2485,7 +2485,7 @@ async function chapterFourCeasefire(context: BrowserContext, page0: Page, player
     check(got, `${l.name}'s manifest should be recovered${note}`);
     if (note !== '') log.push(`chapter 4.3: ${l.name} took more than one SALVAGE:${note}`);
   }
-  check((await objectiveOf(page)) === 'Crownbreaker: Have the manifests entered as evidence: Inspector Varga (or Zekk-of-Nine)', `HUD with the manifests: ${await objectiveOf(page)}`);
+  check((await objectiveOf(page)) === 'Crownbreaker: Enter the manifests as evidence: Inspector Varga at Crossing Customs, or Zekk-of-Nine', `HUD with the manifests: ${await objectiveOf(page)}`);
   await player.shot('127-manifests-recovered.png');
   await talkTo(page, player, 'contact.inspector-varga');
   await portraitShown(page, '#panel .speaker', 'portrait.human.varga.neutral', 96);

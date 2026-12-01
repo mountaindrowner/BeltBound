@@ -396,14 +396,16 @@ export interface TargetInfoView {
 export function targetInfo(target: TargetView): TargetInfoView {
   const lines: InfoLine[] = [];
   // The kind line already says what it is ("Shardling · creature, not a person"), and a wild creature's mood is in
-  // its detail ("resting"): say each once (M5-UI-02; the coordinator saw "creature" and "resting" twice). A ship's
-  // status words stay as they were (a boss's "Charging" is its own line).
+  // its detail ("resting"): say each once (M5-UI-02; the coordinator saw "creature" and "resting" twice). The same
+  // goes for a ship whose detail already ends "Shooting at you" (M6-FIX-01). A boss ship's "Charging" stays its own
+  // line beside the detail's "CHARGING" (the telegraph the pilot must not miss).
   const reading = target.reading;
   const prefix = reading ? `${reading.label} · ` : null;
   const detail = prefix !== null && target.detail.startsWith(prefix) ? target.detail.slice(prefix.length) : target.detail;
   lines.push({ icon: KIND_ICON[target.kind], text: detail });
   const said = detail.toLowerCase();
-  for (const s of target.status) if ((s !== 'patrol' || target.kind !== 'ship') && !(target.kind === 'creature' && said.includes(STATUS_WORDS[s].toLowerCase()))) lines.push({ icon: STATUS_ICON[s], text: STATUS_WORDS[s] });
+  const saidAlready = (s: TargetStatus): boolean => (target.kind === 'creature' || s !== 'charging') && said.includes(STATUS_WORDS[s].toLowerCase());
+  for (const s of target.status) if ((s !== 'patrol' || target.kind !== 'ship') && !saidAlready(s)) lines.push({ icon: STATUS_ICON[s], text: STATUS_WORDS[s] });
   if (target.defence) lines.push({ icon: 'shield', text: target.defence });
   if (target.boss) {
     if (target.boss.warning) lines.push({ icon: 'warn', text: target.boss.warning });

@@ -65,14 +65,14 @@ export const EVENT_CATEGORY: Readonly<Partial<Record<GameEvent['type'], MessageC
   SupplyUsed: 'system', ShipSwitched: 'system', TutorialAdvanced: 'system', TutorialReplayed: 'system',
 };
 
-const REASONS: Readonly<Record<string, string>> = { 'cargo-full': 'Cargo full: sell at a station', 'out-of-range': 'Out of range — mining stopped', depleted: 'Rock mined out', 'no-tool': 'No mining tool fitted' };
+const REASONS: Readonly<Record<string, string>> = { 'cargo-full': 'Hold full: sell at a station', 'out-of-range': 'Mining stopped: the rock is out of range', depleted: 'Rock mined out', 'no-tool': 'No mining tool fitted' };
 const SHORT_REASONS: Readonly<Record<string, string>> = { 'cargo-full': 'Hold full', 'out-of-range': 'Out of range', depleted: 'Rock mined out', 'no-tool': 'No mining tool' };
 /** PIP at the edge of the beacon net (docs/design/world-edges-and-rocks.md): short, dry, on the pilot's side. */
 export const EDGE_WARNING = "PIP: That's the end of the beacon net. Past it: no comms, no charts, no tow. The wilds. I'd turn round.";
 export const EDGE_RECALL: readonly string[] = [
   "PIP: Disengaging. Beacon net ends here. I have the helm until we're back inside.",
   "PIP: Disengaging. That's the wilds, and we don't have the paperwork. Turning us round.",
-  "PIP: Disengaging. No beacons, no comms, no rescue. I'm being sensible for both of us.",
+  "PIP: Disengaging. Past the beacons a distress call reaches nobody. I'm being sensible for both of us.",
 ];
 const BANDS = ['allied', 'trusted', 'neutral', 'restricted', 'hostile'];
 const fmt = (n: number): string => n.toLocaleString('en-US');
@@ -111,14 +111,14 @@ export class EventNews {
       return d.nodes[d.start]!.speaker;
     };
     for (const e of events) {
-      if (e.type === 'TutorialReplayed' && e.finished) say(e, 'That is the basics again. Lessons in the journal have the rest.', 3500);
+      if (e.type === 'TutorialReplayed' && e.finished) say(e, 'That was the basics. The rest is in the [[JOURNAL]] lessons.', 3500);
     }
     for (const e of events) {
       if (e.type === 'MiningStopped' && REASONS[e.reason]) say(e, REASONS[e.reason]!, 2200, SHORT_REASONS[e.reason], e.reason === 'cargo-full' ? 'cargo' : 'mine');
       if (e.type === 'Sold') say(e, `Sold ${e.units} for ${fmt(e.credits)} Cr${e.fee > 0 ? ` (brokerage ${fmt(e.fee)})` : ''}`, 2200, `Sold ${e.units}`, 'cargo');
       if (e.type === 'ModuleInstalled') say(e, `${content.modules.get(e.module)!.name} fitted`);
       if (e.type === 'Claimed') say(e, state.colonies.length > 1 ? `Claim registered: claim ${state.colonies.length} of ${state.claimSlots}. This rock is yours too.` : 'Claim registered. This rock is yours.');
-      if (e.type === 'LaneJumped') say(e, `Lane transit to ${content.systems.get(e.system)!.name}… (${e.fuel} fuel cell burned)`, 2600, `Lane transit · ${e.fuel} fuel`, 'gate');
+      if (e.type === 'LaneJumped') say(e, `Lane transit to ${content.systems.get(e.system)!.name}… (${e.fuel} fuel cell${e.fuel === 1 ? '' : 's'} burned)`, 2600, `Lane transit · ${e.fuel} fuel`, 'gate');
       // Arriving, the sector's name shows and fades (M5-HUD-01); the message log keeps the line.
       if (e.type === 'SectorChanged') {
         const to = content.sectors.get(e.to)!;
@@ -129,11 +129,11 @@ export class EventNews {
       if (e.type === 'EdgeRecall') say(e, EDGE_RECALL[state.tick % EDGE_RECALL.length]!, 4000, 'Disengaging. Beacon net ends here.', 'warn');
       if (e.type === 'HazardEntered') {
         const hz = [...content.sectors.values()].flatMap((x) => x.hazards).find((x) => x.id === e.hazard);
-        say(e, `${hz?.name ?? 'Heat vent'}: your shields are burning. Get clear.`, 3000);
+        say(e, `Shields burning. Get clear of the ${(hz?.name ?? 'heat vent').toLowerCase()}.`, 3000);
       }
       if (e.type === 'Discovered') {
         const l = content.sectors.get(state.sectorId)!.landmarks.find((x) => x.id === e.landmark);
-        if (l) say(e, `Scanner: ${l.name} charted`);
+        if (l) say(e, `${l.name} charted`);
       }
       if (e.type === 'Salvaged') say(e, `Salvaged ${[e.credits > 0 ? `${e.credits} Cr` : '', ...Object.entries(e.cargo).map(([r, n]) => `${n} ${content.resources.get(r)!.name.toLowerCase()}`)].filter(Boolean).join(', ')}`);
       if (e.type === 'TutorialAdvanced' && e.step === content.tutorialSteps.length - 1 && !state.tutorial.skipped && !events.some((x) => x.type === 'MissionCompleted')) say(e, withControlSide(content.tutorialSteps[e.step]!.text, mirrored));
@@ -168,7 +168,7 @@ export class EventNews {
         const def = content.enemies.get(e.def)!;
         say(e, `${def.name}: “${hailOf(def, state)?.text ?? ''}”`, e.warning ? 6000 : 4500);
       }
-      if (e.type === 'PatrolProvoked') say(e, `You fired on ${factionName(content, e.faction)} security. They will remember this, and they are shooting back.`, 4500);
+      if (e.type === 'PatrolProvoked') say(e, `Fired on ${factionName(content, e.faction)}. Their security is shooting back, and they will remember.`, 4500, undefined, 'warn');
       if (e.type === 'EnemyDestroyed') say(e, e.bounty > 0 ? `Pirate destroyed. Bounty +${fmt(e.bounty)} Cr` : 'Ship destroyed. Nobody pays a bounty on this one.', 2200, e.bounty > 0 ? 'Pirate destroyed' : 'Ship destroyed', 'attack');
       if (e.type === 'EnemyLeft') say(e, this.hailed.has(e.enemy) ? 'The patrol moved on.' : e.reason === 'fled' ? 'The pirate limped away.' : 'The pirate broke off.');
       if (e.type === 'ShipDisabled') {
@@ -181,13 +181,13 @@ export class EventNews {
         const kinds = [t?.secondary?.kind, t?.tertiary?.kind];
         const board = kinds.includes('board');
         const terms = kinds.includes('surrender');
-        say(e, board && terms ? 'Engines and guns down! BOARD it, offer its crew TERMS, or finish it.' : board ? 'Engines and guns down! Close in and BOARD, or finish it.' : terms ? 'Engines and guns down! Offer its crew TERMS, or finish it.' : 'Engines and guns down! Fit a boarding pod to take ships like this.', 4000, board ? 'Disabled · BOARD it' : terms ? 'Disabled · offer TERMS' : 'Engines and guns down', 'disabled');
+        say(e, board && terms ? 'Engines and guns down. BOARD it, offer its crew TERMS, or finish it.' : board ? 'Engines and guns down. Close in and BOARD, or finish it.' : terms ? 'Engines and guns down. Offer its crew TERMS, or finish it.' : 'Engines and guns down. Fit a [[BOARDING POD]] to take ships like this.', 4000, board ? 'Disabled · BOARD it' : terms ? 'Disabled · offer TERMS' : 'Engines and guns down', 'disabled');
       }
       if (e.type === 'BoardingStarted') say(e, `Pod attached. Hold position for ${LINK_TICKS / SIM_HZ} seconds.`);
       if (e.type === 'BoardingBroken' && e.reason !== 'cancelled') say(e, { range: 'Boarding link broken: you drifted out of range.', shields: 'Boarding link broken: its shields came back.', docked: 'Boarding team recalled.', gone: 'Boarding team recalled.' }[e.reason]);
       if (e.type === 'BoardingRepelled') say(e, 'Boarders repelled: its crew held the bridge.', 4000);
-      if (e.type === 'ShipCaptured') say(e, `Captured a ${content.hulls.get(e.hull)!.name}! It is parked at ${stationName(e.station)}.${e.chargeUsed ? ' One boarding charge used.' : ''} Its owners will remember this.`, 6000);
-      if (e.type === 'ShipSold') say(e, `Broker paid ${fmt(e.credits)} Cr.${e.modulesReturned > 0 ? ` ${e.modulesReturned} module(s) moved to your locker.` : ''}`);
+      if (e.type === 'ShipCaptured') say(e, `Captured a ${content.hulls.get(e.hull)!.name}. It is parked at ${stationName(e.station)}.${e.chargeUsed ? ' One [[BOARDING CHARGE]] used.' : ''} Its owners will remember.`, 6000);
+      if (e.type === 'ShipSold') say(e, `Broker paid ${fmt(e.credits)} Cr.${e.modulesReturned > 0 ? ` Its ${e.modulesReturned === 1 ? 'module is' : `${e.modulesReturned} modules are`} yours to refit.` : ''}`);
       if (e.type === 'ContractCompleted') say(e, `Contract complete: +${fmt(e.credits)} Cr, +${e.reputation} ${factionName(content, e.faction)} standing.`, 4000, 'Contract complete', 'objective');
       if (e.type === 'ContractAbandoned') say(e, `Contract abandoned. ${factionName(content, e.faction)} standing ${e.reputation}.`);
       if (e.type === 'ReputationBandChanged') {
@@ -195,7 +195,7 @@ export class EventNews {
         const worse = BANDS.indexOf(e.to) > BANDS.indexOf(e.from);
         const owns = [...content.sectors.values()].some((s) => s.stations.some((st) => st.faction === e.faction));
         const what = { hostile: owns ? 'prices +25% and no work at their stations' : 'their raiders will hunt you', restricted: owns ? 'prices +10% at their stations' : 'one step from open war', neutral: 'standard terms again', trusted: 'prices -5% and an extra job at their stations', allied: 'prices -10% and an extra job at their stations' }[e.to];
-        say(e, `${worse ? 'Warning: ' : ''}${name} now ${e.to}: ${what}.`, 6000);
+        say(e, `${worse ? 'Warning: ' : ''}${name} now ${e.to}. ${what.charAt(0).toUpperCase()}${what.slice(1)}.`, 6000, `${name} now ${e.to}`, worse ? 'warn' : 'faction');
       }
       if (e.type === 'AmendsMade') say(e, `Restitution paid: ${fmt(e.credits)} Cr. ${factionName(content, e.faction)} will deal with you again.`);
       if (e.type === 'ScanPulsed') say(e, e.signals === 0 ? 'Pulse: nothing within 1,500.' : `Pulse: ${e.signals} signal${e.signals === 1 ? '' : 's'} within 1,500${e.newSignals.length > 0 ? ` · ${e.newSignals.length} new` : ''}.`, 2200, e.signals === 0 ? 'Nothing near' : `${e.signals} signal${e.signals === 1 ? '' : 's'}${e.newSignals.length > 0 ? ` · ${e.newSignals.length} new` : ''}`, 'scan');
@@ -219,11 +219,11 @@ export class EventNews {
       }
       if (e.type === 'FluencyReached') {
         const lang = content.languages.get(e.language)!;
-        say(e, `${lang.name}: you are now ${content.fluency.find((r) => r.id === e.rank)!.name}. Klykk favour clauses pay more; translations say more.`, 5000, undefined, undefined, 4600);
+        say(e, `${lang.name} now ${content.fluency.find((r) => r.id === e.rank)!.name}. Klykk favour clauses pay more; translations say more.`, 5000, undefined, 'talk', 4600);
       }
       if (e.type === 'ChatterHeard') {
         const t = translate(content, state, e.utterance);
-        say(e, `Radio (${t.language.name}): ${t.tokens.map((x) => `[${x.glyphs}]`).join(' ')} “${t.text}”`, 5000, undefined, undefined, 2300);
+        say(e, `${t.language.name} on the radio: ${t.tokens.map((x) => `[${x.glyphs}]`).join(' ')} “${t.text}”`, 5000, undefined, 'talk', 2300);
       }
       if (e.type === 'HullBought') say(e, `${content.hulls.get(e.hull)!.name} bought. It waits in the Hangar.`);
       if (e.type === 'ShipSwitched') say(e, `Now flying your ${state.shipName}.`);
@@ -238,17 +238,17 @@ export class EventNews {
         const def = state.colonies.find((c) => c.site === e.site)?.buildings.find((b) => b.id === e.building)?.def;
         const building = def === undefined ? undefined : content.buildings.get(def);
         const fuel = building?.fuel ? content.resources.get(building.fuel.resource)!.name.toLowerCase() : 'fuel';
-        say(e, `${rock}: the ${building?.name.toLowerCase() ?? 'reactor'} is out of ${fuel}s and has gone dark.`, 4500);
+        say(e, `${building?.name ?? 'Reactor'} dark at ${rock}: out of ${fuel}s.`, 4500, undefined, 'warn');
       }
       if (e.type === 'ClaimSlotsRaised') say(e, `Claim licence widened: you may hold ${e.slots} claims.`, 4500);
       if (e.type === 'SupplyUsed') say(e, `${content.supplies.get(e.supply)!.name} used: +${e.hull} hull`);
-      if (e.type === 'ModuleGiven') say(e, `${content.modules.get(e.module)!.name} added to your spare modules: fit it at a workshop.`, 4000);
-      if (e.type === 'BuildingGranted') say(e, `Parts for a ${content.buildings.get(e.building)!.name.toLowerCase()} are waiting at your rock: the next one you build is free.`, 4000);
+      if (e.type === 'ModuleGiven') say(e, `${content.modules.get(e.module)!.name} is yours. Fit it in the [[WORKSHOP]].`, 4000);
+      if (e.type === 'BuildingGranted') say(e, `${content.buildings.get(e.building)!.name} parts at your rock: the next one you build is free.`, 4000);
       if (e.type === 'DroneGiven') {
         const name = content.drones.get(e.def)!.name;
-        say(e, e.drone !== null ? `${name} delivered to your drone bay: give it a job (MANAGE at your rock).` : `Every cradle is full, so the ${name.toLowerCase()} came as ${e.credits} Cr instead.`, 4000);
+        say(e, e.drone !== null ? `${name} delivered. Give it a job: [[MANAGE]] at your rock.` : `Drone bay full: the ${name.toLowerCase()} came as ${fmt(e.credits)} Cr instead.`, 4000);
       }
-      if (e.type === 'HullGranted') say(e, e.ship !== null ? `${content.hulls.get(e.hull)!.name} parked at ${stationName(e.station)}: it is yours.` : `You already fly a ${content.hulls.get(e.hull)!.name} (or have no free berth), so it came as ${fmt(e.credits)} Cr instead.`, 4500);
+      if (e.type === 'HullGranted') say(e, e.ship !== null ? `${content.hulls.get(e.hull)!.name} parked at ${stationName(e.station)}: it is yours.` : `${content.hulls.get(e.hull)!.name} paid out as ${fmt(e.credits)} Cr: you fly one already, or have no free berth.`, 4500);
       if (e.type === 'CreditsPaid') say(e, `Paid ${fmt(e.credits)} Cr`);
       if (e.type === 'EnemySurrendered') say(e, `Terms accepted: the crew took ${fmt(e.credits)} Cr and abandoned ship. Your ${content.hulls.get(e.hull)!.name} is parked at ${stationName(e.station)}.`, 6000);
       if (e.type === 'WreckRecovered') say(e, `Tow attached. The ${content.hulls.get(e.hull)!.name} will wait in the hangar at ${stationName(e.station)}${e.credits > 0 ? ` (tow ${fmt(e.credits)} Cr)` : ''}.`, 5000);
@@ -256,7 +256,7 @@ export class EventNews {
         const phase = content.enemies.get(e.def)!.boss!.phases[e.phase]!;
         say(e, `${content.enemies.get(e.def)!.name} regroups: ${phase.name}. Watch for the telegraph.`, 4000);
       }
-      if (e.type === 'EncounterWithdrew') say(e, 'It pulls back to its post. Repair and come back when you are ready: it will be waiting.', 4500);
+      if (e.type === 'EncounterWithdrew') say(e, 'It pulls back to its post. Repair, then come back: it will be waiting.', 4500);
       if (e.type === 'HullGiven') say(e, `${content.hulls.get(e.hull)!.name} parked in your hangar${e.credits > 0 ? ` for ${fmt(e.credits)} Cr` : ''}.`, 4000);
       if (e.type === 'GoodsGiven' && e.toStorage === 0 && e.toHold > 0) say(e, `+${e.toHold} ${content.resources.get(e.resource)!.name.toLowerCase()} in the hold`);
     }

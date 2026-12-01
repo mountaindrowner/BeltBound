@@ -14,6 +14,7 @@
   "outline": { "ramp": "space-navy", "tone": 0, "mode": "ramp" },
   "collisionRadius": 11,
   "engine": {"note": "Racer: longer ion needles than its class.", "length": 20},
+  "anim": {"note": "The Needle's nacelles ride thin swept pylons: they trail back a pixel under thrust, swing out as air-brakes, fold in against the fuselage to dock, and the port nacelle sags off its pylon when the hull is nearly gone.", "parts": [{"id": "nacelle", "rect": [0, 14, 5, 30], "mirror": true, "thrust": [0, 1], "brake": [-1, 0], "dock": [1, 0], "hit": [1, 0], "loose": [-1, 1]}]},
   "legend": {
     "A": { "ramp": "vela-alloy", "tone": 3, "shade": "auto" },
     "a": { "ramp": "vela-alloy", "tone": 2, "shade": "flat" },

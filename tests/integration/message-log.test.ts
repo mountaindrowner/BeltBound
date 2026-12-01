@@ -121,7 +121,7 @@ describe('save schema 20: the message log', () => {
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(SAVE_SCHEMA_VERSION).toBe(23);
+    expect(SAVE_SCHEMA_VERSION).toBe(24);
     expect(s.edgeRecall).toBeNull();
     expect(s.messageLog).toEqual([]);
     // v22 doubled Dock Nine (M6-WORLD-SCALE): the ship is at the same place in it; its rocks are the doubled field.
@@ -225,7 +225,7 @@ describe('news from events (src/application/event-news.ts)', () => {
     const rank = content.fluency[1]!;
     const fluent = read([{ type: 'FluencyReached', language: lang.id, rank: rank.id }]);
     expect(fluent).toMatchObject([{ category: 'discovery', delayMs: 4600, toast: true }]);
-    expect(fluent[0]!.text).toContain(`you are now ${rank.name}`);
+    expect(fluent[0]!.text).toContain(` now ${rank.name}.`);
     const opening = [...content.missions.values()][0]!;
     const call = [...content.dialogues.keys()][0]!;
     const done = read([{ type: 'MissionCompleted', mission: opening.id } as GameEvent, { type: 'TransmissionQueued', dialogue: call }]);
@@ -238,7 +238,7 @@ describe('news from events (src/application/event-news.ts)', () => {
     expect(hail[0]!.text.startsWith(`${patrol.name}: “`)).toBe(true);
     expect(read([{ type: 'EnemyLeft', enemy: 'enemy.instance.7', reason: 'broke-off' } as GameEvent])).toMatchObject([{ text: 'The patrol moved on.', category: 'combat' }]);
     expect(read([{ type: 'EnemyLeft', enemy: 'enemy.instance.8', reason: 'fled' } as GameEvent])).toMatchObject([{ text: 'The pirate limped away.', category: 'combat' }]);
-    expect(read([{ type: 'MiningStopped', reason: 'cargo-full' }])).toEqual([{ text: 'Cargo full: sell at a station', category: 'system', toast: true, ms: 2200, short: 'Hold full', icon: 'cargo' }]);
+    expect(read([{ type: 'MiningStopped', reason: 'cargo-full' }])).toEqual([{ text: 'Hold full: sell at a station', category: 'system', toast: true, ms: 2200, short: 'Hold full', icon: 'cargo' }]);
     // Quiet events say nothing.
     expect(read([{ type: 'MiningStopped', reason: 'manual' }, { type: 'Undocked', station: dock.id } as GameEvent])).toEqual([]);
   });
