@@ -91,14 +91,14 @@
     "speed": 1,
     "chain": "comms",
     "effects": [],
-    "words": "am_echo 70% + bm_lewis 30%; pitch -0.5 st, formants x1, speed 1; straight, light radio colour"
+    "words": "am_echo 70% + bm_lewis 30%; pitch -0.5 st, formants x1, speed 1; over a distant radio link"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 7.586,
-   "bytes": 46128
+   "seconds": 7.865,
+   "bytes": 47712
   },
   {
    "id": "species.klykk",
@@ -569,14 +569,14 @@
      "a hard metal cabin",
      "a crunchy low-bit radio"
     ],
-    "words": "am_onyx 70% + bm_george 30%; pitch -1 st, formants x0.97, speed 0.92; straight, light radio colour; a hard metal cabin, a crunchy low-bit radio"
+    "words": "am_onyx 70% + bm_george 30%; pitch -1 st, formants x0.97, speed 0.92; over a distant radio link; a hard metal cabin, a crunchy low-bit radio"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 6.735,
-   "bytes": 40944
+   "seconds": 7.015,
+   "bytes": 42672
   },
   {
    "id": "character.captain-kade.2",
@@ -606,14 +606,14 @@
      "a hard metal cabin",
      "a crunchy low-bit radio"
     ],
-    "words": "am_onyx 70% + bm_george 30%; pitch -1 st, formants x0.97, speed 0.92; straight, light radio colour; a hard metal cabin, a crunchy low-bit radio"
+    "words": "am_onyx 70% + bm_george 30%; pitch -1 st, formants x0.97, speed 0.92; over a distant radio link; a hard metal cabin, a crunchy low-bit radio"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 9.66,
-   "bytes": 58512
+   "seconds": 9.94,
+   "bytes": 60240
   },
   {
    "id": "character.dory-kask.1",
@@ -639,14 +639,14 @@
      "a weak signal that drops out",
      "a crunchy low-bit radio"
     ],
-    "words": "af_sky 100%; pitch +0.5 st, formants x1.01, speed 1.06; straight, light radio colour; a weak signal that drops out, a crunchy low-bit radio"
+    "words": "af_sky 100%; pitch +0.5 st, formants x1.01, speed 1.06; over a distant radio link; a weak signal that drops out, a crunchy low-bit radio"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 13.21,
-   "bytes": 79824
+   "seconds": 13.49,
+   "bytes": 81552
   },
   {
    "id": "character.dory-kask.2",
@@ -672,14 +672,14 @@
      "a weak signal that drops out",
      "a crunchy low-bit radio"
     ],
-    "words": "af_sky 100%; pitch +0.5 st, formants x1.01, speed 1.06; straight, light radio colour; a weak signal that drops out, a crunchy low-bit radio"
+    "words": "af_sky 100%; pitch +0.5 st, formants x1.01, speed 1.06; over a distant radio link; a weak signal that drops out, a crunchy low-bit radio"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 10.335,
-   "bytes": 62544
+   "seconds": 10.615,
+   "bytes": 64272
   },
   {
    "id": "character.ilse-varga.1",
@@ -709,14 +709,14 @@
      "a faint mains hum on the set",
      "a crunchy low-bit radio"
     ],
-    "words": "af_heart 70% + af_nicole 30%; pitch -2 st, formants x0.96, speed 1; straight, light radio colour; a faint mains hum on the set, a crunchy low-bit radio"
+    "words": "af_heart 70% + af_nicole 30%; pitch -2 st, formants x0.96, speed 1; over a distant radio link; a faint mains hum on the set, a crunchy low-bit radio"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 4.285,
-   "bytes": 26256
+   "seconds": 4.565,
+   "bytes": 27984
   },
   {
    "id": "character.ilse-varga.2",
@@ -746,14 +746,14 @@
      "a faint mains hum on the set",
      "a crunchy low-bit radio"
     ],
-    "words": "af_heart 70% + af_nicole 30%; pitch -2 st, formants x0.96, speed 1; straight, light radio colour; a faint mains hum on the set, a crunchy low-bit radio"
+    "words": "af_heart 70% + af_nicole 30%; pitch -2 st, formants x0.96, speed 1; over a distant radio link; a faint mains hum on the set, a crunchy low-bit radio"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 6.01,
-   "bytes": 36624
+   "seconds": 6.29,
+   "bytes": 38352
   },
   {
    "id": "character.ivo-serrat.1",
@@ -783,14 +783,14 @@
      "a narrow, tinny radio",
      "a faint mains hum on the set"
     ],
-    "words": "bm_lewis 70% + am_michael 30%; pitch +0 st, formants x1, speed 1.02; straight, light radio colour; a narrow, tinny radio, a faint mains hum on the set"
+    "words": "bm_lewis 70% + am_michael 30%; pitch +0 st, formants x1, speed 1.02; over a distant radio link; a narrow, tinny radio, a faint mains hum on the set"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 7.535,
-   "bytes": 45696
+   "seconds": 7.815,
+   "bytes": 47424
   },
   {
    "id": "character.ivo-serrat.2",
@@ -820,14 +820,14 @@
      "a narrow, tinny radio",
      "a faint mains hum on the set"
     ],
-    "words": "bm_lewis 70% + am_michael 30%; pitch +0 st, formants x1, speed 1.02; straight, light radio colour; a narrow, tinny radio, a faint mains hum on the set"
+    "words": "bm_lewis 70% + am_michael 30%; pitch +0 st, formants x1, speed 1.02; over a distant radio link; a narrow, tinny radio, a faint mains hum on the set"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 6.61,
-   "bytes": 40224
+   "seconds": 6.89,
+   "bytes": 41952
   },
   {
    "id": "character.lian-quill.1",
@@ -854,17 +854,17 @@
     "speed": 0.98,
     "chain": "comms",
     "effects": [
-     "a wide, clear channel",
+     "a cleaner, wider channel",
      "a slight tape flutter"
     ],
-    "words": "af_heart 75% + af_bella 25%; pitch +0.5 st, formants x1.01, speed 0.98; straight, light radio colour; a wide, clear channel, a slight tape flutter"
+    "words": "af_heart 75% + af_bella 25%; pitch +0.5 st, formants x1.01, speed 0.98; over a distant radio link; a cleaner, wider channel, a slight tape flutter"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 3.685,
-   "bytes": 22656
+   "seconds": 3.965,
+   "bytes": 24384
   },
   {
    "id": "character.lian-quill.2",
@@ -891,17 +891,17 @@
     "speed": 0.98,
     "chain": "comms",
     "effects": [
-     "a wide, clear channel",
+     "a cleaner, wider channel",
      "a slight tape flutter"
     ],
-    "words": "af_heart 75% + af_bella 25%; pitch +0.5 st, formants x1.01, speed 0.98; straight, light radio colour; a wide, clear channel, a slight tape flutter"
+    "words": "af_heart 75% + af_bella 25%; pitch +0.5 st, formants x1.01, speed 0.98; over a distant radio link; a cleaner, wider channel, a slight tape flutter"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 8.035,
-   "bytes": 48720
+   "seconds": 8.315,
+   "bytes": 50448
   },
   {
    "id": "character.mara-venn.1",
@@ -931,14 +931,14 @@
      "a narrow, tinny radio",
      "a hissy link with pops"
     ],
-    "words": "af_bella 80% + af_nicole 20%; pitch -1 st, formants x0.98, speed 1.04; straight, light radio colour; a narrow, tinny radio, a hissy link with pops"
+    "words": "af_bella 80% + af_nicole 20%; pitch -1 st, formants x0.98, speed 1.04; over a distant radio link; a narrow, tinny radio, a hissy link with pops"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 5.135,
-   "bytes": 31296
+   "seconds": 5.415,
+   "bytes": 33024
   },
   {
    "id": "character.mara-venn.2",
@@ -968,14 +968,14 @@
      "a narrow, tinny radio",
      "a hissy link with pops"
     ],
-    "words": "af_bella 80% + af_nicole 20%; pitch -1 st, formants x0.98, speed 1.04; straight, light radio colour; a narrow, tinny radio, a hissy link with pops"
+    "words": "af_bella 80% + af_nicole 20%; pitch -1 st, formants x0.98, speed 1.04; over a distant radio link; a narrow, tinny radio, a hissy link with pops"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 5.085,
-   "bytes": 31008
+   "seconds": 5.365,
+   "bytes": 32736
   },
   {
    "id": "character.oriel-banda.1",
@@ -1004,14 +1004,14 @@
     "effects": [
      "a hard metal cabin"
     ],
-    "words": "af_nicole 70% + af_heart 30%; pitch -0.5 st, formants x1, speed 0.95; straight, light radio colour; a hard metal cabin"
+    "words": "af_nicole 70% + af_heart 30%; pitch -0.5 st, formants x1, speed 0.95; over a distant radio link; a hard metal cabin"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 7.96,
-   "bytes": 48288
+   "seconds": 8.24,
+   "bytes": 50016
   },
   {
    "id": "character.oriel-banda.2",
@@ -1040,14 +1040,14 @@
     "effects": [
      "a hard metal cabin"
     ],
-    "words": "af_nicole 70% + af_heart 30%; pitch -0.5 st, formants x1, speed 0.95; straight, light radio colour; a hard metal cabin"
+    "words": "af_nicole 70% + af_heart 30%; pitch -0.5 st, formants x1, speed 0.95; over a distant radio link; a hard metal cabin"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 7.41,
-   "bytes": 44976
+   "seconds": 7.69,
+   "bytes": 46704
   },
   {
    "id": "character.pell-achterberg.1",
@@ -1074,17 +1074,17 @@
     "speed": 1.08,
     "chain": "comms",
     "effects": [
-     "a wide, clear channel",
+     "a cleaner, wider channel",
      "a hissy link with pops"
     ],
-    "words": "am_puck 70% + am_echo 30%; pitch +1 st, formants x1.02, speed 1.08; straight, light radio colour; a wide, clear channel, a hissy link with pops"
+    "words": "am_puck 70% + am_echo 30%; pitch +1 st, formants x1.02, speed 1.08; over a distant radio link; a cleaner, wider channel, a hissy link with pops"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 6.885,
-   "bytes": 41808
+   "seconds": 7.165,
+   "bytes": 43536
   },
   {
    "id": "character.pell-achterberg.2",
@@ -1111,17 +1111,17 @@
     "speed": 1.08,
     "chain": "comms",
     "effects": [
-     "a wide, clear channel",
+     "a cleaner, wider channel",
      "a hissy link with pops"
     ],
-    "words": "am_puck 70% + am_echo 30%; pitch +1 st, formants x1.02, speed 1.08; straight, light radio colour; a wide, clear channel, a hissy link with pops"
+    "words": "am_puck 70% + am_echo 30%; pitch +1 st, formants x1.02, speed 1.08; over a distant radio link; a cleaner, wider channel, a hissy link with pops"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 8.81,
-   "bytes": 53472
+   "seconds": 9.09,
+   "bytes": 55056
   },
   {
    "id": "character.sable-rook.1",
@@ -1148,16 +1148,16 @@
     "speed": 0.94,
     "chain": "comms",
     "effects": [
-     "a wide, clear channel"
+     "a cleaner, wider channel"
     ],
-    "words": "bf_isabella 85% + af_nicole 15%; pitch -3 st, formants x0.95, speed 0.94; straight, light radio colour; a wide, clear channel"
+    "words": "bf_isabella 85% + af_nicole 15%; pitch -3 st, formants x0.95, speed 0.94; over a distant radio link; a cleaner, wider channel"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 9.16,
-   "bytes": 55488
+   "seconds": 9.44,
+   "bytes": 57216
   },
   {
    "id": "character.sable-rook.2",
@@ -1184,16 +1184,16 @@
     "speed": 0.94,
     "chain": "comms",
     "effects": [
-     "a wide, clear channel"
+     "a cleaner, wider channel"
     ],
-    "words": "bf_isabella 85% + af_nicole 15%; pitch -3 st, formants x0.95, speed 0.94; straight, light radio colour; a wide, clear channel"
+    "words": "bf_isabella 85% + af_nicole 15%; pitch -3 st, formants x0.95, speed 0.94; over a distant radio link; a cleaner, wider channel"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 5.935,
-   "bytes": 36192
+   "seconds": 6.215,
+   "bytes": 37776
   },
   {
    "id": "character.brrk-of-seven.1",
@@ -2394,14 +2394,14 @@
     "speed": 1,
     "chain": "comms",
     "effects": [],
-    "words": "am_echo 70% + bm_lewis 30%; pitch -0.5 st, formants x1, speed 1; straight, light radio colour"
+    "words": "am_echo 70% + bm_lewis 30%; pitch -0.5 st, formants x1, speed 1; over a distant radio link"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 4.985,
-   "bytes": 30432
+   "seconds": 5.265,
+   "bytes": 32160
   },
   {
    "id": "generic.human.b",
@@ -2427,14 +2427,14 @@
     "speed": 1.02,
     "chain": "comms",
     "effects": [],
-    "words": "af_sky 60% + af_bella 40%; pitch +0 st, formants x1, speed 1.02; straight, light radio colour"
+    "words": "af_sky 60% + af_bella 40%; pitch +0 st, formants x1, speed 1.02; over a distant radio link"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 4.66,
-   "bytes": 28560
+   "seconds": 4.94,
+   "bytes": 30144
   },
   {
    "id": "generic.human.npc-1",
@@ -2464,14 +2464,14 @@
      "a slight tape flutter",
      "a faint mains hum on the set"
     ],
-    "words": "am_echo 50% + bm_lewis 51%; pitch +0.87 st, formants x1.02, speed 0.999; straight, light radio colour; a slight tape flutter, a faint mains hum on the set"
+    "words": "am_echo 50% + bm_lewis 51%; pitch +0.87 st, formants x1.02, speed 0.999; over a distant radio link; a slight tape flutter, a faint mains hum on the set"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 5.035,
-   "bytes": 30720
+   "seconds": 5.315,
+   "bytes": 32448
   },
   {
    "id": "generic.human.npc-2",
@@ -2501,14 +2501,14 @@
      "a slight tape flutter",
      "a faint mains hum on the set"
     ],
-    "words": "am_echo 60% + bm_lewis 40%; pitch +1.21 st, formants x1.017, speed 0.962; straight, light radio colour; a slight tape flutter, a faint mains hum on the set"
+    "words": "am_echo 60% + bm_lewis 40%; pitch +1.21 st, formants x1.017, speed 0.962; over a distant radio link; a slight tape flutter, a faint mains hum on the set"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 5.11,
-   "bytes": 31152
+   "seconds": 5.39,
+   "bytes": 32880
   },
   {
    "id": "generic.human.npc-3",
@@ -2535,18 +2535,18 @@
     "speed": 1.074,
     "chain": "comms",
     "effects": [
-     "a wide, clear channel",
+     "a cleaner, wider channel",
      "a hissy link with pops",
      "a slight tape flutter"
     ],
-    "words": "af_sky 41% + af_bella 59%; pitch +1.56 st, formants x0.997, speed 1.074; straight, light radio colour; a wide, clear channel, a hissy link with pops, a slight tape flutter"
+    "words": "af_sky 41% + af_bella 59%; pitch +1.56 st, formants x0.997, speed 1.074; over a distant radio link; a cleaner, wider channel, a hissy link with pops, a slight tape flutter"
    },
    "review": {
     "status": "candidate",
     "note": ""
    },
-   "seconds": 4.485,
-   "bytes": 27408
+   "seconds": 4.765,
+   "bytes": 29136
   },
   {
    "id": "generic.klykk.a",

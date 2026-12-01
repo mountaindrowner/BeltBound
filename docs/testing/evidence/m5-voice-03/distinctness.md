@@ -10,15 +10,15 @@ A machine stand-in for a listener, not a replacement: the owner's ear decides (r
 |---|---|---|---|---|---|
 | Nim | eidu | 217.2 | 20.5 | 1574 | 4.7 |
 | Tave | eidu | 234.0 | 23.7 | 1639 | 5.5 |
-| Captain Kade | human | 96.3 | 14.9 | 1393 | 6.9 |
-| Director Sable Rook | human | 163.2 | 6.0 | 1489 | 6.5 |
-| Dory Kask | human | 163.5 | 10.9 | 1325 | 10.3 |
-| Dr. Lian Quill | human | 209.0 | 6.9 | 1266 | 5.2 |
-| Inspector Ilse Varga | human | 166.2 | 7.3 | 1690 | 2.9 |
-| Ivo Serrat | human | 124.1 | 27.6 | 1398 | 2.7 |
-| Mara Venn | human | 181.1 | 7.5 | 1484 | 2.9 |
-| Oriel Banda | human | 159.7 | 15.6 | 1764 | 3.0 |
-| Pell Achterberg | human | 115.1 | 10.7 | 1463 | 7.2 |
+| Captain Kade | human | 104.1 | 27.7 | 1453 | 5.0 |
+| Director Sable Rook | human | 164.5 | 15.4 | 1731 | 4.2 |
+| Dory Kask | human | 162.6 | 12.9 | 1446 | 8.3 |
+| Dr. Lian Quill | human | 219.8 | 13.5 | 1570 | 4.0 |
+| Inspector Ilse Varga | human | 174.5 | 16.6 | 1580 | 2.1 |
+| Ivo Serrat | human | 131.1 | 27.3 | 1503 | 1.0 |
+| Mara Venn | human | 180.9 | 6.6 | 1410 | 2.2 |
+| Oriel Banda | human | 172.0 | 18.8 | 1547 | 1.7 |
+| Pell Achterberg | human | 123.0 | 23.1 | 1581 | 5.2 |
 | Brrk-of-Seven | klykk | 195.9 | 18.2 | 1877 | 7.5 |
 | Tikk-of-Two | klykk | 166.7 | 22.8 | 2096 | 4.2 |
 | Zekk-of-Nine | klykk | 213.7 | 15.3 | 1964 | 5.7 |
@@ -37,42 +37,42 @@ A machine stand-in for a listener, not a replacement: the owner's ear decides (r
 | People | Pair | Δ median f0 (st) | Δ centroid | Δ range (st) | Verdict |
 |---|---|---|---|---|---|
 | eidu | Nim / Tave | 1.30 | 4.0% | 3.22 | distinct |
-| human | Captain Kade / Director Sable Rook | 9.14 | 6.4% | 8.88 | distinct |
-| human | Captain Kade / Dory Kask | 9.17 | 5.1% | 3.92 | distinct |
-| human | Captain Kade / Dr. Lian Quill | 13.42 | 10.1% | 7.95 | distinct |
-| human | Captain Kade / Inspector Ilse Varga | 9.45 | 17.6% | 7.54 | distinct |
-| human | Captain Kade / Ivo Serrat | 4.40 | 0.4% | 12.77 | distinct |
-| human | Captain Kade / Mara Venn | 10.94 | 6.1% | 7.38 | distinct |
-| human | Captain Kade / Oriel Banda | 8.76 | 21.0% | 0.76 | distinct |
-| human | Captain Kade / Pell Achterberg | 3.09 | 4.8% | 4.18 | distinct |
-| human | Director Sable Rook / Dory Kask | 0.03 | 12.3% | 4.96 | distinct |
-| human | Director Sable Rook / Dr. Lian Quill | 4.28 | 17.6% | 0.93 | distinct |
-| human | Director Sable Rook / Inspector Ilse Varga | 0.31 | 11.9% | 1.34 | distinct |
-| human | Director Sable Rook / Ivo Serrat | 4.74 | 6.5% | 21.65 | distinct |
-| human | Director Sable Rook / Mara Venn | 1.80 | 0.3% | 1.50 | distinct |
-| human | Director Sable Rook / Oriel Banda | 0.38 | 15.6% | 9.64 | distinct |
-| human | Director Sable Rook / Pell Achterberg | 6.05 | 1.8% | 4.70 | distinct |
-| human | Dory Kask / Dr. Lian Quill | 4.25 | 4.7% | 4.04 | distinct |
-| human | Dory Kask / Inspector Ilse Varga | 0.28 | 21.6% | 3.63 | distinct |
-| human | Dory Kask / Ivo Serrat | 4.77 | 5.2% | 16.69 | distinct |
-| human | Dory Kask / Mara Venn | 1.76 | 10.7% | 3.46 | distinct |
-| human | Dory Kask / Oriel Banda | 0.41 | 24.9% | 4.67 | distinct |
-| human | Dory Kask / Pell Achterberg | 6.08 | 9.4% | 0.26 | distinct |
-| human | Dr. Lian Quill / Inspector Ilse Varga | 3.97 | 25.1% | 0.41 | distinct |
-| human | Dr. Lian Quill / Ivo Serrat | 9.02 | 9.5% | 20.73 | distinct |
-| human | Dr. Lian Quill / Mara Venn | 2.49 | 14.7% | 0.57 | distinct |
-| human | Dr. Lian Quill / Oriel Banda | 4.66 | 28.2% | 8.71 | distinct |
-| human | Dr. Lian Quill / Pell Achterberg | 10.33 | 13.5% | 3.78 | distinct |
-| human | Inspector Ilse Varga / Ivo Serrat | 5.05 | 20.8% | 20.32 | distinct |
-| human | Inspector Ilse Varga / Mara Venn | 1.49 | 13.9% | 0.16 | distinct |
-| human | Inspector Ilse Varga / Oriel Banda | 0.69 | 4.2% | 8.30 | distinct |
-| human | Inspector Ilse Varga / Pell Achterberg | 6.36 | 15.5% | 3.37 | distinct |
-| human | Ivo Serrat / Mara Venn | 6.53 | 5.8% | 20.15 | distinct |
-| human | Ivo Serrat / Oriel Banda | 4.36 | 20.7% | 12.02 | distinct |
-| human | Ivo Serrat / Pell Achterberg | 1.31 | 4.4% | 16.95 | distinct |
-| human | Mara Venn / Oriel Banda | 2.18 | 15.9% | 8.14 | distinct |
-| human | Mara Venn / Pell Achterberg | 7.84 | 1.4% | 3.20 | distinct |
-| human | Oriel Banda / Pell Achterberg | 5.67 | 20.6% | 4.93 | distinct |
+| human | Captain Kade / Director Sable Rook | 7.93 | 16.1% | 12.37 | distinct |
+| human | Captain Kade / Dory Kask | 7.72 | 0.4% | 14.82 | distinct |
+| human | Captain Kade / Dr. Lian Quill | 12.94 | 7.5% | 14.21 | distinct |
+| human | Captain Kade / Inspector Ilse Varga | 8.95 | 8.1% | 11.12 | distinct |
+| human | Captain Kade / Ivo Serrat | 3.99 | 3.4% | 0.38 | distinct |
+| human | Captain Kade / Mara Venn | 9.57 | 3.0% | 21.09 | distinct |
+| human | Captain Kade / Oriel Banda | 8.70 | 6.1% | 8.91 | distinct |
+| human | Captain Kade / Pell Achterberg | 2.89 | 8.1% | 4.66 | distinct |
+| human | Director Sable Rook / Dory Kask | 0.20 | 19.7% | 2.45 | distinct |
+| human | Director Sable Rook / Dr. Lian Quill | 5.01 | 10.3% | 1.84 | distinct |
+| human | Director Sable Rook / Inspector Ilse Varga | 1.02 | 9.5% | 1.24 | distinct |
+| human | Director Sable Rook / Ivo Serrat | 3.93 | 15.2% | 11.99 | distinct |
+| human | Director Sable Rook / Mara Venn | 1.64 | 22.8% | 8.72 | distinct |
+| human | Director Sable Rook / Oriel Banda | 0.77 | 11.9% | 3.45 | distinct |
+| human | Director Sable Rook / Pell Achterberg | 5.03 | 9.5% | 7.70 | distinct |
+| human | Dory Kask / Dr. Lian Quill | 5.22 | 7.9% | 0.61 | distinct |
+| human | Dory Kask / Inspector Ilse Varga | 1.23 | 8.5% | 3.69 | distinct |
+| human | Dory Kask / Ivo Serrat | 3.73 | 3.8% | 14.44 | distinct |
+| human | Dory Kask / Mara Venn | 1.85 | 2.6% | 6.27 | distinct |
+| human | Dory Kask / Oriel Banda | 0.97 | 6.5% | 5.90 | distinct |
+| human | Dory Kask / Pell Achterberg | 4.83 | 8.5% | 10.15 | distinct |
+| human | Dr. Lian Quill / Inspector Ilse Varga | 3.99 | 0.7% | 3.09 | distinct |
+| human | Dr. Lian Quill / Ivo Serrat | 8.95 | 4.4% | 13.83 | distinct |
+| human | Dr. Lian Quill / Mara Venn | 3.37 | 11.3% | 6.87 | distinct |
+| human | Dr. Lian Quill / Oriel Banda | 4.24 | 1.4% | 5.30 | distinct |
+| human | Dr. Lian Quill / Pell Achterberg | 10.05 | 0.7% | 9.55 | distinct |
+| human | Inspector Ilse Varga / Ivo Serrat | 4.96 | 5.1% | 10.74 | distinct |
+| human | Inspector Ilse Varga / Mara Venn | 0.62 | 12.1% | 9.96 | distinct |
+| human | Inspector Ilse Varga / Oriel Banda | 0.25 | 2.1% | 2.21 | distinct |
+| human | Inspector Ilse Varga / Pell Achterberg | 6.06 | 0.0% | 6.46 | distinct |
+| human | Ivo Serrat / Mara Venn | 5.58 | 6.6% | 20.70 | distinct |
+| human | Ivo Serrat / Oriel Banda | 4.70 | 2.9% | 8.53 | distinct |
+| human | Ivo Serrat / Pell Achterberg | 1.10 | 4.9% | 4.28 | distinct |
+| human | Mara Venn / Oriel Banda | 0.87 | 8.9% | 12.17 | distinct |
+| human | Mara Venn / Pell Achterberg | 6.68 | 10.8% | 16.42 | distinct |
+| human | Oriel Banda / Pell Achterberg | 5.80 | 2.1% | 4.25 | distinct |
 | klykk | Brrk-of-Seven / Tikk-of-Two | 2.80 | 10.4% | 4.56 | distinct |
 | klykk | Brrk-of-Seven / Zekk-of-Nine | 1.51 | 4.4% | 2.89 | distinct |
 | klykk | Tikk-of-Two / Zekk-of-Nine | 4.30 | 6.8% | 7.45 | distinct |

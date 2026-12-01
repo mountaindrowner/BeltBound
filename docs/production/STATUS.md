@@ -2,6 +2,20 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-01 — human voices over a distant radio link (M5-VOICE-04)
+
+Owner asked for radio fuzz, interference and flattened radio EQ so human voices sound less personal and more distant. New optional `radio` stage in `tools/voice/chain.ts` (after the comms band): mid presence lift, hard compression (threshold 0.1, ratio 12), soft-clip saturation, slow fading, a static bed that rises in the pauses, a faint wandering whine, squelch bursts and clicks on key-up and key-down. The `comms` preset now uses a 300 Hz to 3.2 kHz handset band, 10-bit grain and more crackle; the `wide-radio` effect is now 260 Hz to 3.8 kHz (was 140 Hz to 5.6 kHz) and `narrow-radio` 450 Hz to 2.7 kHz. Aliens, PIP and the translator are unchanged.
+
+### Verified
+- 420 human clips re-rendered (`--stale`); every alien, PIP and translator clip and audition is byte-identical.
+- Whisper on 60 random human clips: median WER 4.9%, mean 6.7% (`docs/testing/evidence/m5-voice-03/asr-radio.json`); only one line over 25% (Mara's prize-court line, names).
+- Distinctness report re-run: 41 same-people pairs, 0 too close.
+- Test lines: dynamics (95th/50th percentile level) from about 20 dB to 9-13 dB; the floor in the pauses from about -38 dB to -27 dB; nothing left below 300 Hz or above 3.5 kHz.
+- `npm run check` (1015 tests) and `npm run build` pass.
+
+### Not verified
+- Nobody has listened yet. The strength is one setting chosen by measurement; the owner's ear decides.
+
 ## 2026-12-01 — every dialogue line voiced; casting review page (M5-VOICE-03)
 
 Owner asked for all voice lines, a way to approve voices per race and per character, and unique voices for named characters within each race. 741 clips (one per page of 500 dialogue nodes, 84 conversations), mono 48 kbps, -18 LUFS, 42.4 MB in the build. Casting sheet `audio/voice/cast.json` with a review status per character, race profile and generic template. Brrk's pending chapter-1 rewrites applied and re-voiced (`leads` left as is: owner's call). Tutorial coach card and PIP's boot panel stay unvoiced.
