@@ -2,6 +2,7 @@
   "id": "background.anchor.blue-dusk",
   "approval": "candidate",
   "description": "Anchor system, Shale Belt: a cold teal gas giant rises out of the lower left, a quarter of the sky, with a pale storm and a green aurora over its night side; a small ice moon hangs in front at a nearer depth.",
+  "light": { "azimuth": -145, "strength": 0.85 },
   "backdropColour": { "ramp": "space-navy", "tone": 0 },
   "layers": [
     { "id": "bg.shale.stars-far", "generator": "stars", "seed": 5101, "size": 256, "count": 190, "bright": 6, "parallax": 0.03 },

@@ -2,6 +2,7 @@
   "id": "background.anchor.amber-belt",
   "approval": "candidate",
   "description": "Anchor system, Dock Nine: the orange ring giant fills the right of the sky, partly off screen, its bands drifting and a red storm turning; a small grey moon drifts across in front of it at a nearer depth. Bands kept to mid ochre tones so rocks and ships read over them.",
+  "light": { "azimuth": -135, "strength": 0.85 },
   "backdropColour": { "ramp": "space-navy", "tone": 0 },
   "layers": [
     { "id": "bg.anchor.stars-far", "generator": "stars", "seed": 4001, "size": 256, "count": 150, "bright": 5, "parallax": 0.03 },

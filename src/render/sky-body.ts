@@ -1,4 +1,5 @@
 import { SeededRandom } from '../domain/random.ts';
+import { softenRows } from './depth-blur.ts';
 
 /**
  * Living sky bodies: the distant giants, moons, suns, comets and leviathans behind a sector
@@ -58,6 +59,12 @@ export interface SkyGiantSpec {
   /** Atmosphere rim colours [halo, limb]. */
   readonly atmosphere: readonly [string, string];
   readonly ring: SkyRing | null;
+  /**
+   * A cloud deck above the bands (M6-ART-LIGHT-01): `cover` 0..1 of the disc, `drift` its speed as a multiple of
+   * the surface spin (its own rate, so the layers slide over each other). Clouds take the light like the bands
+   * and cast a shadow a pixel or two away from the star. Absent: no clouds.
+   */
+  readonly clouds?: { readonly cover: number; readonly drift: number } | null;
   /** Axis roll in the screen plane and pole tilt toward the viewer, degrees. */
   readonly roll: number;
   readonly pitch: number;
@@ -350,6 +357,13 @@ export class SkyBody {
   readonly height: number;
   /** Packed RGBA pixels of the frame being drawn (complete after work() returns true). */
   readonly pixels: Uint32Array;
+  /**
+   * What to show: `pixels` itself, or with `soften` a softened copy finished after each frame (the background's depth
+   * of field, M6-ART-LIGHT-01), worked inside the same budget. Complete whenever work() returns true.
+   */
+  readonly display: Uint32Array;
+  private readonly softMix: number | null;
+  private softRow = -1;
   /** Pixel centre of the body inside this window (for positioning). */
   readonly centre: readonly [number, number];
 
@@ -381,6 +395,9 @@ export class SkyBody {
   private readonly surface: Uint8Array;
   private readonly rowSpeed: Float32Array;
   private readonly cell: (row: number, col: number) => number;
+  /** Cloud deck (giants with clouds): 0 clear, 1 thin, 2 thick; lazily filled like the surface map. */
+  private cloud: ((row: number, col: number) => number) | null = null;
+  private readonly cloudMap: Uint8Array;
   private readonly lut: {
     ramp: Uint32Array; accent: Uint32Array; aurora: Uint32Array; ring: Uint32Array; night: number; halo: number; limb: number; emissive: Uint32Array;
   };
@@ -420,11 +437,12 @@ export class SkyBody {
   private L: readonly [number, number, number] = [0, 0, 1];
   private rim = 0.5;
 
-  constructor(spec: SkyBodySpec) {
+  constructor(spec: SkyBodySpec, options: { readonly soften?: number } = {}) {
     this.spec = spec;
     const win = skyWindow(spec);
     this.width = win.w;
     this.height = win.h;
+    this.softMix = options.soften !== undefined && options.soften > 0 ? options.soften : null;
     this.ox = win.x;
     this.oy = win.y;
     this.cx = win.box.cx;
@@ -433,6 +451,7 @@ export class SkyBody {
     this.centre = [win.box.cx - win.x, win.box.cy - win.y];
     const n = win.w * win.h;
     this.pixels = new Uint32Array(n);
+    this.display = this.softMix !== null ? new Uint32Array(n) : this.pixels;
     this.flags = new Uint8Array(n);
     this.nx = new Float32Array(n);
     this.ny = new Float32Array(n);
@@ -467,6 +486,8 @@ export class SkyBody {
     this.H = 2 * this.R;
     this.U = pow2AtLeast(Math.ceil(TAU * this.R));
     this.surface = new Uint8Array(this.H * this.U).fill(UNSET);
+    // Half the surface map's resolution: cloud shapes are broad, and a quarter of the cells keeps them cheap.
+    this.cloudMap = new Uint8Array(spec.kind === 'giant' && spec.clouds ? (this.H >> 1) * (this.U >> 1) + this.U : 0).fill(UNSET);
     this.rowSpeed = new Float32Array(this.H).fill(1);
     this.auroraRow = new Uint8Array(this.H);
     this.profile = new Uint8Array(64);
@@ -543,6 +564,19 @@ export class SkyBody {
     }
     const seedW = rng.nextInt(1 << 30);
     const seedE = rng.nextInt(1 << 30);
+    // Derived, not drawn: drawing more from the generator would move every ring and storm that comes after.
+    const seedS = (seedE ^ 0x5bd1e995) & 0x3fffffff;
+    const seedC = (seedE ^ 0x27d4eb2f) & 0x3fffffff;
+    if (spec.clouds) {
+      const cover = spec.clouds.cover;
+      const thin = 0.66 - (cover - 0.3) * 0.45;
+      const thick = thin + 0.075;
+      this.cloud = (r, c) => {
+        const [cx, cy, cz] = this.spherePoint(r, c);
+        const v = noise3(seedC, cx * 3, cy * 3, cz * 20) * 0.62 + noise3(seedC + 1, cx * 9, cy * 9, cz * 44) * 0.38;
+        return v > thick ? 2 : v > thin ? 1 : 0;
+      };
+    }
     const wob = Math.max(2, Math.round(this.R / 24));
     const U = this.U;
     return (r, c) => {
@@ -555,6 +589,10 @@ export class SkyBody {
       let tone = bandTone[rr]!;
       if (e > 0.68) tone = bandTone[Math.min(H - 1, rr + 2)]!;
       else if (e < 0.28) tone = Math.max(1, tone - 1);
+      // Fine streaks drawn out along the band (M6-ART-LIGHT-01): texture inside each band, never past its tones.
+      const streak = noise3(seedS, x * 4, y * 4, z * 64);
+      if (streak > 0.77 && e > 0.4) tone = Math.min(hi, tone + 1);
+      else if (streak < 0.2) tone = Math.max(lo, tone - 1);
       for (const s of stormRows) {
         let du = u - s.col;
         du -= Math.round(du);
@@ -693,10 +731,12 @@ export class SkyBody {
         const sl = Math.max(-1, Math.min(1, nx * ax + ny * ay + nz * az));
         this.lat[i] = Math.max(0, Math.min(this.H - 1, Math.floor((1 - sl) * R)));
         this.lon[i] = Math.atan2(nx * e1x + ny * e1y, nx * e2x + ny * e2y + nz * e2z) / TAU;
-      } else if (spec.kind === 'giant' && d <= R + 1.6) {
+      } else if (spec.kind === 'giant' && d <= R + 2.6) {
+        // Atmosphere: a dense inner rim and a thin outer haze (M6-ART-LIGHT-01); nz holds the height above the disc.
         f |= F_HALO;
         this.nx[i] = dx / d;
         this.ny[i] = dy / d;
+        this.nz[i] = d - R;
       }
       if (spec.kind === 'sun') {
         // Suns keep distance (in radii) and screen angle instead of a normal.
@@ -732,6 +772,21 @@ export class SkyBody {
       v = this.cell(row, col);
       this.surface[k] = v;
       this.cellsComputed++;
+    }
+    return v;
+  }
+
+  private cloudAt(row: number, u: number): number {
+    const half = this.U >> 1;
+    const col = Math.floor((u - Math.floor(u)) * half) & (half - 1);
+    const r2 = row >> 1;
+    const k = r2 * half + col;
+    let v = this.cloudMap[k]!;
+    if (v === UNSET) {
+      v = this.cloud!(Math.min(this.H - 1, r2 * 2 + 1), col * 2);
+      this.cloudMap[k] = v;
+      // Two noise samples against a surface cell's four or more: charged as half a cell.
+      this.cellsComputed += 0.5;
     }
     return v;
   }
@@ -775,8 +830,26 @@ export class SkyBody {
       spent += this.width + (this.cellsComputed - cellsBefore) * CELL_COST;
       this.frameRow++;
     }
+    if (this.frameRow < this.height) {
+      this.spent = spent;
+      return false;
+    }
+    if (this.softMix !== null) {
+      // Soften the finished frame a row at a time (about one budget unit per pixel), then show it.
+      if (this.softRow < 0) this.softRow = 0;
+      const src = new Uint8Array(this.pixels.buffer, this.pixels.byteOffset, this.pixels.byteLength);
+      const dst = new Uint8Array(this.display.buffer, this.display.byteOffset, this.display.byteLength);
+      while (spent < budget && this.softRow < this.height) {
+        const rows = Math.max(1, Math.min(this.height - this.softRow, Math.floor((budget - spent) / this.width)));
+        softenRows(src, dst, this.width, this.height, this.softRow, this.softRow + rows, this.softMix);
+        this.softRow += rows;
+        spent += rows * this.width;
+      }
+      this.spent = spent;
+      if (this.softRow < this.height) return false;
+      this.softRow = -1;
+    }
     this.spent = spent;
-    if (this.frameRow < this.height) return false;
     this.frameRow = 0;
     return true;
   }
@@ -1067,6 +1140,14 @@ export class SkyBody {
     const top = spec.maxTone;
     const rampTop = lut.ramp.length - 1;
     const auroraShift = t * 0.05;
+    const clouds = this.cloud !== null && spec.clouds ? spec.clouds : null;
+    const cloudSpin = clouds ? spinFrac * clouds.drift : 0;
+    // Cloud shadows fall a pixel or two away from the star, across the screen.
+    const lxy = Math.hypot(lx, ly) || 1;
+    const shX = Math.round((-lx / lxy) * 1.6);
+    const shY = Math.round((-ly / lxy) * 1.6);
+    // Clouds may rise a tone above the bands but never to the ramp's brightest (kept for ships and signals).
+    const cloudTop = Math.max(0, Math.min(rampTop - 1, top + 1));
     for (let x = 0; x < width; x++) {
       const i = y * width + x;
       const f = flags[i]!;
@@ -1111,14 +1192,35 @@ export class SkyBody {
               if (rho >= ring.inner && rho <= ring.outer && this.profile[Math.min(63, Math.floor(((rho - ring.inner) / (ring.outer - ring.inner)) * 64))]! > 0) tone -= 1;
             }
           }
-          if (accent) colour = lut.accent[Math.max(0, Math.min(lut.accent.length - 1, tone))]!;
+          // Limb darkening: the disc's edge turns away from us and dims a step (a rounder, deeper ball).
+          if (nz < 0.34 && b < (0.34 - nz) / 0.22) tone -= 1;
+          let cloud = 0;
+          if (clouds) {
+            const lonC = this.lon[i]! + t * cloudSpin;
+            cloud = this.cloudAt(row, lonC);
+            if (cloud === 1 && b > 0.55) cloud = 0;
+            if (cloud === 0) {
+              // Shadow of a cloud standing between this point and the star.
+              const sx2 = x - shX;
+              const sy2 = y - shY;
+              if (sx2 >= 0 && sy2 >= 0 && sx2 < width && sy2 < this.height) {
+                const j = sy2 * width + sx2;
+                if ((flags[j]! & F_DISC) !== 0 && j < (this.rowsBuilt * width) && this.cloudAt(this.lat[j]!, this.lon[j]! + t * cloudSpin) === 2) tone -= 1;
+              }
+            }
+          }
+          if (cloud > 0) colour = lut.ramp[Math.max(0, Math.min(cloudTop, (cloud === 2 && s > 0.7 ? cloudTop : top) - (s < 0.24 ? 1 : 0) - (nz < 0.2 ? 1 : 0)))]!;
+          else if (accent) colour = lut.accent[Math.max(0, Math.min(lut.accent.length - 1, tone))]!;
           else colour = lut.ramp[Math.max(0, Math.min(Math.min(top, rampTop), tone))]!;
           // Limb: the lit edge of the atmosphere breathes (palette cycling on a dither threshold).
           if (lit > 0.2 && nz < 0.24 && b < 0.15 + 0.55 * rim) colour = lut.limb;
         }
       } else if ((f & F_HALO) !== 0 && (f & F_RING) === 0) {
         const facing = this.nx[i]! * lx + this.ny[i]! * ly;
-        if (facing > 0.2 && b < (0.2 + 0.4 * rim) * facing) colour = lut.halo;
+        const above = this.nz[i]!;
+        if (above <= 1.6) {
+          if (facing > 0.2 && b < (0.2 + 0.4 * rim) * facing) colour = lut.halo;
+        } else if (facing > 0.45 && b < (0.1 + 0.15 * rim) * facing) colour = lut.halo;
       }
       if ((f & F_RING) !== 0 && ring) {
         const pi = this.ringIdx[i]!;
@@ -1177,7 +1279,8 @@ export class SkyBody {
       if (s < -0.12) pixels[i] = lut.night;
       else if (s < 0.04) pixels[i] = lut.ramp[0]!;
       else {
-        const tone = (code & 7) + (s < 0.26 ? -1 : s > 0.8 ? 1 : 0);
+        // Limb darkening (M6-ART-LIGHT-01): the edge dims a step, so the moon reads as a ball, not a disc.
+        const tone = (code & 7) + (s < 0.26 ? -1 : s > 0.8 ? 1 : 0) - (nz < 0.3 && b < (0.3 - nz) / 0.2 ? 1 : 0);
         pixels[i] = lut.ramp[Math.max(0, Math.min(rampTop, tone))]!;
       }
     }

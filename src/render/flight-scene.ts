@@ -38,12 +38,17 @@ import { SHIP_ANIM } from './ship-anim.ts';
 import { SHIP_FX } from './ship-fx.ts';
 import { SIM_HZ, STEP_SECONDS } from '../domain/clock.ts';
 import { dustSpecks } from './motion-dust.ts';
-import { depthBlur } from './depth-blur.ts';
+import { DEPTH_BLUR, depthBlur } from './depth-blur.ts';
+import { flicker as lightFlicker, lampLights, pickLights, sunVector, type LightQuality, type LocalLight } from './sprite-light.ts';
+import { SPRITE_LIGHT_PIPELINE, SpriteLightPipeline, spriteLightSupported } from './sprite-light-pipeline.ts';
 import { ENCOUNTER_PROPS, trafficAt, trafficPlan, type TrafficPlan } from './station-traffic.ts';
 import { activeFind } from '../domain/random-encounters.ts';
 
 /** Pixels of sky-body rendering per frame, shared by every living body in the sector (see docs/testing/evidence/performance.md). */
-const SKY_BUDGET = 5_000;
+const SKY_BUDGET = 6_000;
+
+/** Atlases whose images take the sprite-light shader (each has light data laid out like it). */
+const LIT_ATLASES = new Set(['sprites', 'poses']);
 
 
 /** Hit feedback on your own ship (M6-FEEL-01): the shield pulse and hull sparks are shown at most this often (ms). */
@@ -126,6 +131,12 @@ export class FlightScene extends Phaser.Scene {
   private readonly accumulator = new FixedStepAccumulator();
   private layers: ParallaxLayer[] = [];
   private living: LivingSky[] = [];
+  /** Sprite lighting (M6-ART-LIGHT-01): the shader, null where WebGL lacks derivatives; this frame's local lights; station lamps. */
+  private lightPipe: SpriteLightPipeline | null = null;
+  private frameLights: LocalLight[] = [];
+  private lamps: { light: LocalLight; phase: number }[] = [];
+  /** Lighting quality (render memory; kept across sectors): full, star only, or off (sprites drawn as authored). */
+  private lightQuality: LightQuality = 'full';
   private skyScheduler = new SkyScheduler([]);
   /** Sky time in seconds since the sector was entered; it stops while paused and with Reduce motion. */
   private skyClock: SkyClock | null = null;
@@ -236,8 +247,11 @@ export class FlightScene extends Phaser.Scene {
     const { registry } = this.deps;
     this.load.setPath('assets/');
     if (!this.textures.exists('sprites')) this.load.atlas('sprites', registry.atlas.image, registry.atlas.data);
+    if (!this.textures.exists('sprites-light')) this.load.image('sprites-light', registry.atlas.light);
+    if (!this.textures.exists('sprites-ramps')) this.load.image('sprites-ramps', registry.atlas.ramps);
     // Ship pose frames (M6-SHIP-ANIM-01).
     if (registry.poses && !this.textures.exists('poses')) this.load.atlas('poses', registry.poses.image, registry.poses.data);
+    if (registry.poses && !this.textures.exists('poses-light')) this.load.image('poses-light', registry.poses.light);
     // Every sector's background, so jumping never waits on the network.
     for (const bg of Object.values(registry.backgrounds)) for (const layer of bg.layers) if (!this.textures.exists(layer.id)) this.load.image(layer.id, layer.file);
   }
@@ -290,12 +304,88 @@ export class FlightScene extends Phaser.Scene {
     this.trafficSprites = [];
     this.trader = null;
     this.podSprite = null;
+    this.frameLights = [];
+    this.lamps = [];
+  }
+
+  /**
+   * Sprite lighting (M6-ART-LIGHT-01): one shader for every atlas sprite in the scene, lit by the sector's star and
+   * this frame's local lights. Atlas images take it as they are added; everything else draws as before.
+   */
+  private setupLighting(bg: RegistryBackground): void {
+    const renderer = this.game.renderer;
+    if (!(renderer instanceof Phaser.Renderer.WebGL.WebGLRenderer) || !spriteLightSupported(renderer)) return;
+    if (!renderer.pipelines.has(SPRITE_LIGHT_PIPELINE)) renderer.pipelines.add(SPRITE_LIGHT_PIPELINE, new SpriteLightPipeline(this.game));
+    const pipe = renderer.pipelines.get(SPRITE_LIGHT_PIPELINE) as SpriteLightPipeline;
+    if (!this.textures.exists('sprite-light.none')) this.textures.addUint8Array('sprite-light.none', new Uint8Array([128, 128, 0, 255]), 1, 1);
+    // Each atlas with its own light data, laid out like it: the sprites, and the ship pose frames (M6-SHIP-ANIM-01).
+    pipe.sources.clear();
+    for (const [atlasKey, lightKey] of [['sprites', 'sprites-light'], ['poses', 'poses-light']] as const) {
+      if (!this.textures.exists(atlasKey) || !this.textures.exists(lightKey)) continue;
+      const atlas = this.textures.get(atlasKey).source[0]!;
+      const light = this.textures.get(lightKey).source[0]!.glTexture;
+      if (atlas.glTexture && light) pipe.sources.set(atlas.glTexture, { light, size: [atlas.width, atlas.height] });
+    }
+    pipe.rampTexture = this.textures.get('sprites-ramps').source[0]!.glTexture;
+    pipe.noLight = this.textures.get('sprite-light.none').source[0]!.glTexture;
+    pipe.owner = this;
+    pipe.sun = this.lightQuality === 'off' ? [0, 0] : sunVector(bg.light);
+    pipe.lights = [];
+    this.lightPipe = pipe;
+    const onAdded = (obj: Phaser.GameObjects.GameObject): void => {
+      if (this.lightQuality !== 'off' && obj instanceof Phaser.GameObjects.Image && LIT_ATLASES.has(obj.texture.key)) obj.setPipeline(SPRITE_LIGHT_PIPELINE);
+    };
+    this.events.on(Phaser.Scenes.Events.ADDED_TO_SCENE, onAdded);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Phaser.Scenes.Events.ADDED_TO_SCENE, onAdded);
+      if (pipe.owner === this) pipe.lights = [];
+    });
+  }
+
+  /**
+   * Set the lighting quality. `off` puts every sprite back on Phaser's own pipeline (no shader cost at all); `star`
+   * keeps the sector's star and drops local lights. Render only.
+   */
+  setLightQuality(quality: LightQuality): void {
+    this.lightQuality = quality;
+    const pipe = this.lightPipe;
+    if (!pipe) return;
+    pipe.sun = quality === 'off' ? [0, 0] : sunVector(this.background().light);
+    for (const obj of this.children.list) {
+      if (!(obj instanceof Phaser.GameObjects.Image) || !LIT_ATLASES.has(obj.texture.key)) continue;
+      if (quality === 'off') obj.resetPipeline();
+      else obj.setPipeline(SPRITE_LIGHT_PIPELINE);
+    }
+  }
+
+  /** A short-lived light for this frame (muzzle flash, explosion, engine), in world units. */
+  private light(x: number, y: number, radius: number, strength: number): void {
+    if (this.lightPipe && this.lightQuality === 'full' && strength > 0) this.frameLights.push({ x, y, radius, strength });
+  }
+
+  /** An engine's glow behind a hull (forward is north in the sprite), by throttle. */
+  private engineLight(x: number, y: number, heading: number, meta: RegistrySprite | undefined, throttle: number, phase: number): void {
+    if (!meta || throttle <= 0.05) return;
+    const back = meta.size[1] - meta.pivot[1] + 3;
+    const s = lightFlicker(this.frameCount, phase, this.deps.reducedMotion());
+    this.light(x - Math.sin(heading) * back, y + Math.cos(heading) * back, 22 + 22 * throttle, (0.25 + 0.4 * throttle) * s);
+  }
+
+  /** Hand this frame's lights to the shader (the brightest in view) and start the next frame's list. */
+  private publishLights(): void {
+    if (!this.lightPipe) return;
+    const still = this.deps.reducedMotion();
+    if (this.lightQuality === 'full') for (const l of this.lamps) this.frameLights.push(still ? l.light : { ...l.light, strength: l.light.strength * lightFlicker(this.frameCount >> 2, l.phase, false) });
+    const v = this.cameras.main.worldView;
+    this.lightPipe.lights = pickLights(this.frameLights, { x: v.x, y: v.y, w: v.width, h: v.height });
+    this.frameLights = [];
   }
 
   create(): void {
     const { game } = this.deps;
     this.resetSectorObjects();
     const bg = this.background();
+    this.setupLighting(bg);
     this.cameras.main.setBackgroundColor(bg.backdropColour);
     this.cameras.main.setRoundPixels(true);
     const preRender = (): void => { this.renderStart = performance.now(); };
@@ -314,8 +404,8 @@ export class FlightScene extends Phaser.Scene {
         const tile = this.add.tileSprite(0, 0, this.scale.width, this.scale.height, this.softened(layer.id, true)).setOrigin(0, 0).setScrollFactor(0);
         this.layers.push({ parallax: layer.parallax, tile });
       } else {
-        // A living sky body animates its own pixels every few frames and stays sharp; a still landmark is softened.
-        const landmark = this.add.image(0, 0, layer.sky ? layer.id : this.softened(layer.id, false)).setScrollFactor(0);
+        // Softened like the rest of the far sky; a living body softens each animated frame as it finishes (M6-ART-LIGHT-01).
+        const landmark = this.add.image(0, 0, this.softened(layer.id, false)).setScrollFactor(0);
         if (layer.origin) landmark.setOrigin(layer.origin[0], layer.origin[1]);
         this.layers.push({ parallax: layer.parallax, landmark, screenAnchor: layer.screenAnchor ?? [0.5, 0.5], ...(layer.drift ? { drift: layer.drift } : {}) });
         if (layer.sky) this.living.push(this.livingSky(layer.id, layer.sky, landmark));
@@ -397,10 +487,10 @@ export class FlightScene extends Phaser.Scene {
 
   /** A raw RGBA texture the body's animated frames are uploaded into; the image keeps its PNG until the first frame. */
   private livingSky(id: string, spec: NonNullable<RegistryBackground['layers'][number]['sky']>, image: Phaser.GameObjects.Image): LivingSky {
-    const body = new SkyBody(spec);
+    const body = new SkyBody(spec, { soften: DEPTH_BLUR.mix });
     const key = `${id}.live`;
     if (this.textures.exists(key)) this.textures.remove(key);
-    const bytes = new Uint8Array(body.pixels.buffer, body.pixels.byteOffset, body.pixels.byteLength);
+    const bytes = new Uint8Array(body.display.buffer, body.display.byteOffset, body.display.byteLength);
     const texture = this.textures.addUint8Array(key, bytes, body.width, body.height)!;
     return { body, image, key, texture, bytes };
   }
@@ -422,6 +512,8 @@ export class FlightScene extends Phaser.Scene {
   private placeSprite(id: string, x: number, y: number, heading: number): Phaser.GameObjects.Image {
     const meta = this.deps.registry.sprites[id];
     if (!meta) throw new Error(`asset registry has no ${id}`);
+    // Station and building lamps light what flies near them (M6-ART-LIGHT-01).
+    if (meta.lamps) for (const [k, l] of lampLights(x, y, quantizeHeading(heading), meta.lamps, 38, 0.42).entries()) this.lamps.push({ light: l, phase: this.lamps.length + k });
     return this.add.image(x, y, 'sprites', id).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]).setRotation(quantizeHeading(heading));
   }
 
@@ -626,6 +718,7 @@ export class FlightScene extends Phaser.Scene {
       hitFrom: paused ? null : hitFrom,
     });
     applyLook(sprite, m.fx.texture);
+    if (!dead) this.engineLight(Math.round(enemy.x), Math.round(enemy.y), heading, this.deps.registry.sprites[m.fx.spriteId], share > 0.05 ? 0.35 + 0.65 * share : 0, enemy.id.length);
   }
 
   /** Hired escort ships in formation. Never tinted; hurt ones are marked in the overlay. */
@@ -1246,13 +1339,18 @@ export class FlightScene extends Phaser.Scene {
       const heavy = w.def.cadenceTicks >= 30 ? 2 : 1;
       if (style.kind === 'missile') {
         // Its missiles are drawn in flight; the launch flashes at the pod.
-        if (fired(0) || fired(1)) drawFlash(g, 'ours', mx, my, 2);
+        if (fired(0) || fired(1)) {
+          drawFlash(g, 'ours', mx, my, 2);
+          this.light(mx, my, 30, 0.7);
+        }
         return;
       }
       if (style.kind === 'lance') {
         // A continuous beam while it fires (the late, fast gun): flickering width, teal edges.
         const flicker = this.deps.reducedMotion() ? 0 : this.frameCount % 4 < 2 ? 1 : 0;
         drawBeam(g, 'ours', mx, my, tx, ty, style.colour, style.core, 3 + flicker);
+        this.light(mx, my, 26, 0.55);
+        this.light(tx, ty, 26, 0.6);
         if (this.frameCount % 6 < 3) drawFlash(g, 'ours', mx, my, 1);
         return;
       }
@@ -1261,7 +1359,10 @@ export class FlightScene extends Phaser.Scene {
         const since = [0, 1, 2, 3].find((k) => fired(k));
         if (since === undefined) return;
         drawBeam(g, 'ours', mx, my, tx, ty, style.colour, style.core, style.kind === 'rail' ? (since === 0 ? 2 : 1) : style.width + 1, 1 - since * 0.22);
-        if (since <= 1) drawFlash(g, 'ours', mx, my, heavy);
+        if (since <= 1) {
+          drawFlash(g, 'ours', mx, my, heavy);
+          this.light(mx, my, 24 + heavy * 6, 0.7);
+        }
         if (since === 0) g.fillStyle(0xffffff, 1).fillRect(tx - 1, ty - 1, 3, 3);
         return;
       }
@@ -1272,7 +1373,10 @@ export class FlightScene extends Phaser.Scene {
         // Arrived: a spark on the target.
         if (progress >= 1) g.fillStyle(0xffffff, 1).fillRect(tx - 1 + ((state.tick * 3 + i * 5) % 5) - 2, ty - 1 + ((state.tick * 7 + i * 3) % 5) - 2, 2, 2);
       }
-      if (fired(0) || fired(1)) drawFlash(g, 'ours', mx, my, heavy);
+      if (fired(0) || fired(1)) {
+        drawFlash(g, 'ours', mx, my, heavy);
+        this.light(mx, my, 24 + heavy * 6, 0.7);
+      }
     });
   }
 
@@ -1440,7 +1544,10 @@ export class FlightScene extends Phaser.Scene {
         const mx = ex + Math.round(muzzle.x);
         const my = ey + Math.round(muzzle.y);
         drawBolt(g, 'theirs', mx, my, Math.round(ax), Math.round(ay), k / flight, HOSTILE_CORE, 4);
-        if (k <= 1) drawFlash(g, 'theirs', mx, my, def.boss !== null ? 2 : 1);
+        if (k <= 1) {
+          drawFlash(g, 'theirs', mx, my, def.boss !== null ? 2 : 1);
+          this.light(mx, my, def.boss !== null ? 40 : 28, 0.7);
+        }
       }
     }
     // Wing ships wear a small hull bar so a wave can be read at a glance.
@@ -1875,6 +1982,8 @@ export class FlightScene extends Phaser.Scene {
     this.syncAllies();
     this.syncEscorts();
     this.drawOverlay(sx, sy, heading, delta);
+    if (state.dockedAt === null) this.engineLight(sx, sy, heading, this.shipMeta, ship.throttle, 0);
+    this.publishLights();
     this.deps.onFrame();
     const i = this.timing.n++ % 900;
     this.timing.sim[i] = t1 - t0;
@@ -2081,6 +2190,7 @@ export class FlightScene extends Phaser.Scene {
       if (f.age >= 1) return false;
       if (f.age < 0) return true;
       const r = Math.round(6 + 16 * Math.sqrt(f.age));
+      this.light(f.x, f.y, 50 + r * 2, 1 - f.age);
       const fade = 1 - f.age;
       g.fillStyle(0x883a47, 0.8 * fade).fillCircle(Math.round(f.x), Math.round(f.y), r + 3);
       g.fillStyle(0xef8269, fade).fillCircle(Math.round(f.x), Math.round(f.y), r);

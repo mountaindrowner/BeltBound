@@ -2,6 +2,7 @@
   "id": "background.kepler.ore-crown",
   "approval": "candidate",
   "description": "Kepler system, Ore Crown: the green shipping nebula. A wide dim green cloud threaded with the bright dashed wakes of freight traffic bound for the Gate; Ledger's beige limb and ring rising out of the lower left corner; a small grey-green moon drifting high on the right; the hard white sun far off.",
+  "light": { "azimuth": -55, "strength": 0.85 },
   "backdropColour": { "ramp": "space-navy", "tone": 0 },
   "layers": [
     { "id": "bg.crown.stars-far", "generator": "stars", "seed": 10601, "size": 256, "count": 130, "bright": 4, "parallax": 0.03 },
@@ -13,8 +14,8 @@
       "ramp": "varkuun-slate", "maxTone": 3, "night": { "ramp": "space-navy", "tone": 1 }, "storms": "klykk-brass",
       "atmosphere": { "ramp": "varkuun-slate", "halo": 1, "limb": 4 },
       "ring": { "inner": 1.25, "outer": 2.05, "ramp": "varkuun-slate", "gaps": 6 },
-      "roll": -24, "pitch": 12, "spin": 1.2, "light": { "azimuth": 30, "elevation": 25, "sway": 6, "period": 320 }
+      "roll": -24, "pitch": 12, "spin": 1.2, "light": { "azimuth": -45, "elevation": 25, "sway": 6, "period": 320 }
     },
-    { "id": "bg.crown.moon", "generator": "moon", "seed": 10606, "radius": 13, "parallax": 0.055, "screenAnchor": [0.86, 0.24], "ramp": "eidu-ribbon", "maxTone": 2, "night": { "ramp": "space-navy", "tone": 1 }, "craters": 5, "roll": 0, "pitch": 8, "spin": 0.3, "drift": { "amplitude": [12, 4], "period": 300 } }
+    { "id": "bg.crown.moon", "generator": "moon", "seed": 10606, "radius": 13, "parallax": 0.055, "screenAnchor": [0.86, 0.24], "ramp": "eidu-ribbon", "maxTone": 2, "night": { "ramp": "space-navy", "tone": 1 }, "craters": 5, "roll": 0, "pitch": 8, "spin": 0.3, "light": { "azimuth": -60, "elevation": 30, "sway": 7, "period": 300 }, "drift": { "amplitude": [12, 4], "period": 300 } }
   ]
 }

@@ -2,6 +2,7 @@
   "id": "background.drift.glass-shoal",
   "approval": "candidate",
   "description": "Drift system, Glass Shoal: a red static nebula in broken horizontal streaks, a cold white star high on the left with a wide corona that the crystals catch, a pale ice giant hanging from the top right with a glassy ring whose particles glint as they orbit, dense bright near stars like glints off glass.",
+  "light": { "azimuth": -150, "strength": 0.85 },
   "backdropColour": { "ramp": "space-navy", "tone": 0 },
   "layers": [
     { "id": "bg.shoal.stars-far", "generator": "stars", "seed": 9501, "size": 256, "count": 160, "bright": 5, "parallax": 0.03 },

@@ -2,6 +2,7 @@
   "id": "background.nacre.farwatch",
   "approval": "candidate",
   "description": "Nacre system, Farwatch Lab: quiet water under the nacreous gas shell. The pearly shell fills the upper right, its bands turning slowly, a green living aurora breathing over its night side; a soft bioluminescent ribbon winds across the sky; a few luminous emerald spores drift close by.",
+  "light": { "azimuth": 150, "strength": 0.6 },
   "backdropColour": { "ramp": "space-navy", "tone": 0 },
   "layers": [
     { "id": "bg.farwatch.stars-far", "generator": "stars", "seed": 12111, "size": 256, "count": 140, "bright": 6, "parallax": 0.03 },

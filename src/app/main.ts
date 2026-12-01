@@ -509,6 +509,8 @@ async function boot(): Promise<void> {
   // Read-only state probe for the browser play-through script. Off unless asked for; it cannot change anything.
   if (new URLSearchParams(location.search).get('e2e') === '1') {
     (window as unknown as { beltbornState: () => unknown }).beltbornState = () => game.state;
+    // QA: sprite lighting quality for A/B frame timing (M6-ART-LIGHT-01); render only, no game state.
+    (window as unknown as { beltbornLighting: (q: 'full' | 'star' | 'off') => void }).beltbornLighting = (q) => scene.setLightQuality(q);
     // QA: render every cue and music layer offline and report peaks (no sound is played).
     (window as unknown as { beltbornAudioCheck: (wav: boolean) => Promise<unknown> }).beltbornAudioCheck = (wav) => renderAll(audioManifest(), wav);
     (window as unknown as { beltbornAudioRunning: () => boolean }).beltbornAudioRunning = () => audioEngine.running;

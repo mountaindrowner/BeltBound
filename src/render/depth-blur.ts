@@ -77,3 +77,41 @@ export function depthBlur(src: Uint8ClampedArray | Uint8Array, width: number, he
   }
   return out;
 }
+
+/**
+ * One pass of the same blur, a band of rows at a time, so the living sky can soften its animated frames inside its
+ * per-frame budget (M6-ART-LIGHT-01; owner: planets "blurred along with the rest of the background"). Reads `src`
+ * (whole frame, RGBA bytes), writes rows [y0, y1) of `dst`; edges clamp, as for landmarks. The result matches
+ * `depthBlur(src, w, h, false, { passes: 1, mix })` to within one step of rounding.
+ */
+export function softenRows(src: Uint8Array, dst: Uint8Array, width: number, height: number, y0: number, y1: number, mix: number = DEPTH_BLUR.mix): void {
+  const m = Math.max(0, Math.min(1, mix));
+  const row = width * 4;
+  for (let y = Math.max(0, y0); y < Math.min(height, y1); y++) {
+    const up = Math.max(0, y - 1) * row;
+    const mid = y * row;
+    const down = Math.min(height - 1, y + 1) * row;
+    for (let x = 0; x < width; x++) {
+      const l = Math.max(0, x - 1) * 4;
+      const c = x * 4;
+      const r = Math.min(width - 1, x + 1) * 4;
+      // Nine taps, weights 1 2 1 / 2 4 2 / 1 2 1, each times its alpha (premultiplied: clear pixels add nothing).
+      const w0 = src[up + l + 3]!, w1 = src[up + c + 3]! * 2, w2 = src[up + r + 3]!;
+      const w3 = src[mid + l + 3]! * 2, w4 = src[mid + c + 3]! * 4, w5 = src[mid + r + 3]! * 2;
+      const w6 = src[down + l + 3]!, w7 = src[down + c + 3]! * 2, w8 = src[down + r + 3]!;
+      const a = w0 + w1 + w2 + w3 + w4 + w5 + w6 + w7 + w8;
+      const o = mid + c;
+      const sa = src[o + 3]!;
+      const mm = sa === 0 ? 1 : m;
+      for (let k = 0; k < 3; k++) {
+        if (a === 0) {
+          dst[o + k] = src[o + k]!;
+          continue;
+        }
+        const blurred = (src[up + l + k]! * w0 + src[up + c + k]! * w1 + src[up + r + k]! * w2 + src[mid + l + k]! * w3 + src[mid + c + k]! * w4 + src[mid + r + k]! * w5 + src[down + l + k]! * w6 + src[down + c + k]! * w7 + src[down + r + k]! * w8) / a;
+        dst[o + k] = Math.round(src[o + k]! + (blurred - src[o + k]!) * mm);
+      }
+      dst[o + 3] = Math.round(sa + (a / 16 - sa) * m);
+    }
+  }
+}

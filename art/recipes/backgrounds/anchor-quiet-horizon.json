@@ -2,6 +2,7 @@
   "id": "background.anchor.quiet-horizon",
   "approval": "candidate",
   "description": "Anchor system, Hollow-17: the first claim's quiet horizon. The far, small Anchor sun high on the left with a long thin corona; below, the curve of an enormous frozen world fills the bottom of the view, lit along its upper-left limb, a faint teal aurora on its night side. Cold and quiet.",
+  "light": { "azimuth": -150, "strength": 0.85 },
   "backdropColour": { "ramp": "space-navy", "tone": 0 },
   "layers": [
     { "id": "bg.hollow.stars-far", "generator": "stars", "seed": 6101, "size": 256, "count": 110, "bright": 3, "parallax": 0.03 },

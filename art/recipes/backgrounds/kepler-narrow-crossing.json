@@ -2,6 +2,7 @@
   "id": "background.kepler.narrow-crossing",
   "approval": "candidate",
   "description": "Kepler system, Narrow Crossing: the patrol corridor. Ledger on the right edge, partly off screen, its ring seen almost edge on as a long hard line across the sky; reflective manufacturing arrays turning high on the left, a smaller one low in the middle distance, mirror panels catching the light; a faint green trace of the shipping nebula and dense stars from the traffic.",
+  "light": { "azimuth": -120, "strength": 0.8 },
   "backdropColour": { "ramp": "space-navy", "tone": 0 },
   "layers": [
     { "id": "bg.crossing.stars-far", "generator": "stars", "seed": 10501, "size": 256, "count": 180, "bright": 6, "parallax": 0.03 },

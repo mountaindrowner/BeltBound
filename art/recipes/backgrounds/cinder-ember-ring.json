@@ -2,6 +2,7 @@
   "id": "background.cinder.ember-ring",
   "approval": "candidate",
   "description": "Cinder system, Ember Ring: the swollen red star close and huge in the lower right corner, its spotted surface turning and its corona streamers flickering; a dark moon crosses in front of the corona. Hot red dust, few stars. The centre stays dark enough to read ships and vents against.",
+  "light": { "azimuth": 35, "strength": 1.0 },
   "backdropColour": { "ramp": "space-navy", "tone": 0 },
   "layers": [
     { "id": "bg.ember.stars-far", "generator": "stars", "seed": 7101, "size": 256, "count": 90, "bright": 3, "parallax": 0.03 },

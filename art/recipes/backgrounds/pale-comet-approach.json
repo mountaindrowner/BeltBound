@@ -2,6 +2,7 @@
   "id": "background.pale.comet-approach",
   "approval": "candidate",
   "description": "Pale system, Comet Approach: the Procession seen whole. A dense cold star cluster in blue-white, a small hard blue sun on the far left, and the comet's head high on the left with its pale blue tail streaming right across the sky: a broad curved dust tail with striae and a thin straight ion tail. Cold blue dust and a near layer of drifting ice fragments.",
+  "light": { "azimuth": -165, "strength": 0.9 },
   "backdropColour": {
     "ramp": "space-navy",
     "tone": 0
