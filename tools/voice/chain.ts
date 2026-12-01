@@ -177,6 +177,88 @@ export function crackle(x: Float32Array, rate: number, c: Crackle, r: Rng): Floa
   return x;
 }
 
+export interface Radio {
+  readonly presence: { readonly freq: number; readonly gain: number; readonly q: number };
+  readonly compress: { readonly threshold: number; readonly ratio: number };
+  readonly drive: number;
+  readonly fade: { readonly perSecond: number; readonly depth: number };
+  readonly static: { readonly bed: number; readonly pause: number };
+  readonly whine: { readonly freq: number; readonly level: number };
+  readonly squelch: { readonly ms: number; readonly level: number };
+}
+/**
+ * A distant radio link (owner request 2026-12-01, humans over comms): runs after the comms band. A mid presence
+ * lift and a fast, hard compressor flatten the voice like a handset speaker (less body, less closeness), a soft
+ * clip saturates it, the band is applied again so the clip's harmonics stay inside it, the signal fades slowly in
+ * and out, a band-limited static bed is always there and rises in the pauses (the receiver's gain chases the
+ * noise), a faint heterodyne whine wanders under it, and a burst of squelch marks the key-up and key-down.
+ */
+export function radio(x: Float32Array, rate: number, b: Band, d: Radio, r: Rng): Float32Array {
+  // Presence: add a band-passed copy (a peak EQ around the handset's resonance).
+  if (d.presence.gain > 0) {
+    const mid = Float32Array.from(x);
+    biquad(mid, rate, 'bandpass', d.presence.freq, d.presence.q);
+    for (let i = 0; i < x.length; i++) x[i]! += mid[i]! * d.presence.gain;
+  }
+  // Compressor: fast attack, short release, on the peak envelope; flattens the dynamics.
+  let pk = 0;
+  for (const v of x) pk = Math.max(pk, Math.abs(v));
+  if (pk > 0) for (let i = 0; i < x.length; i++) x[i]! /= pk;
+  const att = Math.exp(-1 / (rate * 0.002)), rel = Math.exp(-1 / (rate * 0.06));
+  let env = 0;
+  for (let i = 0; i < x.length; i++) {
+    const a = Math.abs(x[i]!);
+    env = a > env ? att * env + (1 - att) * a : rel * env + (1 - rel) * a;
+    const over = env > d.compress.threshold ? d.compress.threshold * (env / d.compress.threshold) ** (1 / d.compress.ratio) : env;
+    x[i]! *= env > 1e-6 ? over / env : 1;
+  }
+  // Make-up and soft clip (saturation): tanh with drive, normalised so a full-scale sample stays near full scale.
+  const makeup = 1 / d.compress.threshold ** (1 - 1 / d.compress.ratio);
+  const norm = Math.tanh(1 + d.drive);
+  for (let i = 0; i < x.length; i++) x[i] = d.drive > 0 ? Math.tanh(x[i]! * makeup * (1 + d.drive)) / norm : x[i]! * makeup;
+  band(x, rate, b);
+  // Fading (QSB): a slow random gain curve, smoothed, dipping by up to `depth`.
+  if (d.fade.perSecond > 0 && d.fade.depth > 0) {
+    const n = Math.max(2, Math.ceil((x.length / rate) * d.fade.perSecond) + 2);
+    const pts = Array.from({ length: n }, () => 1 - d.fade.depth * r.next() ** 2);
+    for (let i = 0; i < x.length; i++) {
+      const t = (i / x.length) * (n - 1), k = Math.floor(t), f = t - k;
+      const s = (1 - Math.cos(Math.PI * f)) / 2;
+      x[i]! *= pts[k]! * (1 - s) + pts[Math.min(n - 1, k + 1)]! * s;
+    }
+  }
+  // Squelch tails: the key-up burst before the voice and the key-down burst after it.
+  const sq = Math.round((rate * d.squelch.ms) / 1000);
+  const out = new Float32Array(x.length + 2 * sq);
+  out.set(x, sq);
+  // Static: noise in the band, louder where the voice is quiet.
+  const loud = envelope(out, rate, 40);
+  let top = 0;
+  for (const v of loud) top = Math.max(top, v);
+  const noise = new Float32Array(out.length);
+  for (let i = 0; i < noise.length; i++) noise[i] = r.next() * 2 - 1;
+  band(noise, rate, b);
+  biquad(noise, rate, 'bandpass', 1800, 0.5);
+  let nk = 0;
+  for (const v of noise) nk = Math.max(nk, Math.abs(v));
+  let ph = 0, wf = d.whine.freq;
+  for (let i = 0; i < out.length; i++) {
+    const quiet = top > 0 ? 1 - Math.min(1, loud[i]! / (top * 0.35)) : 1;
+    const inSquelch = i < sq ? 1 - i / Math.max(1, sq) * 0.6 : i >= out.length - sq ? 0.4 + 0.6 * ((i - (out.length - sq)) / Math.max(1, sq)) : 0;
+    const level = d.static.bed + d.static.pause * quiet + d.squelch.level * inSquelch;
+    out[i]! += (nk > 0 ? noise[i]! / nk : 0) * level;
+    if (d.whine.level > 0) {
+      wf += (r.next() - 0.5) * 0.4;
+      wf = Math.min(d.whine.freq * 1.15, Math.max(d.whine.freq * 0.85, wf));
+      ph += (2 * Math.PI * wf) / rate;
+      out[i]! += Math.sin(ph) * d.whine.level * (0.5 + 0.5 * quiet);
+    }
+  }
+  // Clicks on key-up and key-down.
+  for (const at of [Math.max(0, sq - 1), Math.min(out.length - 1, out.length - sq)]) for (let i = 0; i < Math.round(rate * 0.003) && at + i < out.length; i++) out[at + i]! += 0.25 * Math.exp((-6 * i) / (rate * 0.003)) * (r.next() * 2 - 1);
+  return out;
+}
+
 export interface Preset {
   readonly warble: Warble;
   readonly ring: Ring;
@@ -187,6 +269,7 @@ export interface Preset {
   readonly dropout: Dropout;
   readonly chirp: Chirp;
   readonly crackle: Crackle;
+  readonly radio?: Radio;
   /** How hard the translator's state bends the species' voice motion (M5-VOICE-02): 1 = the profile as written. */
   readonly motion: MotionScale & { readonly glitch: number };
 }
@@ -217,6 +300,7 @@ export function translate(input: Float32Array, rate: number, p: Preset, profile:
   }
   x = flanger(x, rate, p.flanger);
   x = band(x, rate, p.band);
+  if (p.radio) x = radio(x, rate, p.band, p.radio, r);
   if (profile?.stims) x = stimsAtPauses(x, rate, profile.stims, r);
   x = crush(x, rate, p.crush);
   x = dropouts(x, rate, p.dropout, r);

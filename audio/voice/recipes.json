@@ -144,16 +144,25 @@
       "motion": { "pitch": 0.5, "jumps": 0.6, "glitch": 0 }
     },
     "comms": {
-      "note": "Humans (M5-VOICE-03): Trade Basic, no translator. Only a light radio colour: a wide comms band, a touch of 12-bit grain, a faint hiss and the odd pop. The voice itself is untouched apart from the cast pitch and formant placement.",
+      "note": "Humans (M5-VOICE-03): Trade Basic, no translator. Owner request 2026-12-01: less personal, more distant, so a real radio link: a narrow handset band (300 Hz to 3.2 kHz), a mid presence lift and hard compression that flatten the voice, soft-clip saturation, slow fading, a static bed that rises in the pauses, a faint heterodyne whine, squelch bursts on key-up and key-down, pops and 10-bit grain.",
       "warble": { "rate": 0, "depthMs": 0, "driftMs": 0 },
       "ring": { "freq": 50, "mix": 0 },
       "flanger": { "delayMs": 1, "depthMs": 0.5, "rate": 0.2, "feedback": 0.2, "mix": 0 },
-      "band": { "low": 220, "high": 4600 },
-      "crush": { "bits": 12, "holdHz": 16000, "mix": 0.15 },
+      "band": { "low": 300, "high": 3200 },
+      "crush": { "bits": 10, "holdHz": 16000, "mix": 0.2 },
       "stutter": { "perSecond": 0, "sliceMs": [40, 80], "repeats": [1, 1] },
       "dropout": { "perSecond": 0, "ms": [20, 40], "floor": 0.4 },
       "chirp": { "perSecond": 0, "ms": [20, 40], "level": 0.1 },
-      "crackle": { "perSecond": 1.5, "level": 0.035, "hiss": 0.0012 },
+      "crackle": { "perSecond": 2.5, "level": 0.05, "hiss": 0.002 },
+      "radio": {
+        "presence": { "freq": 1700, "gain": 1.6, "q": 1.1 },
+        "compress": { "threshold": 0.1, "ratio": 12 },
+        "drive": 2.2,
+        "fade": { "perSecond": 0.6, "depth": 0.35 },
+        "static": { "bed": 0.035, "pause": 0.07 },
+        "whine": { "freq": 1150, "level": 0.006 },
+        "squelch": { "ms": 140, "level": 0.22 }
+      },
       "motion": { "pitch": 1, "jumps": 0, "glitch": 0 }
     },
     "intercom": {

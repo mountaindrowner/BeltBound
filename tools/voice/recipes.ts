@@ -24,6 +24,21 @@ export const presetSchema = z.strictObject({
   dropout: z.strictObject({ perSecond: z.number().min(0).max(6), ms: range, floor: z.number().min(0).max(1) }),
   chirp: z.strictObject({ perSecond: z.number().min(0).max(4), ms: range, level: z.number().min(0).max(1) }),
   crackle: z.strictObject({ perSecond: z.number().min(0).max(40), level: z.number().min(0).max(1), hiss: z.number().min(0).max(0.1) }),
+  /**
+   * A distant radio link (humans over comms, owner request 2026-12-01): a mid presence lift and a hard compressor
+   * flatten the voice the way a handset does, a soft clip saturates it, the signal fades in and out, a static bed
+   * rises in the pauses (the set's gain chases the noise), an occasional heterodyne whine, and squelch tails on the
+   * key-up and key-down. Optional: presets without it render exactly as before.
+   */
+  radio: z.strictObject({
+    presence: z.strictObject({ freq: z.number().min(300).max(5000), gain: z.number().min(0).max(4), q: z.number().min(0.2).max(5) }),
+    compress: z.strictObject({ threshold: z.number().min(0.01).max(1), ratio: z.number().min(1).max(30) }),
+    drive: z.number().min(0).max(10),
+    fade: z.strictObject({ perSecond: z.number().min(0).max(4), depth: z.number().min(0).max(0.9) }),
+    static: z.strictObject({ bed: z.number().min(0).max(0.2), pause: z.number().min(0).max(0.3) }),
+    whine: z.strictObject({ freq: z.number().min(200).max(4000), level: z.number().min(0).max(0.1) }),
+    squelch: z.strictObject({ ms: z.number().min(0).max(400), level: z.number().min(0).max(0.5) }),
+  }).optional(),
   /** How hard this translator state bends the speaker's voice motion (1 = the species profile as written). */
   motion: z.strictObject({ pitch: z.number().min(0).max(4), jumps: z.number().min(0).max(5), glitch: z.number().min(0).max(5) }),
 });

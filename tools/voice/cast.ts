@@ -160,7 +160,7 @@ export function describeVoice(v: CastVoice, cast: Cast, profiles: Profiles): str
   const blend = v.blend.map(([name, w]) => `${name} ${Math.round((w / total) * 100)}%`).join(' + ');
   const pitch = profiles.profiles[v.profile]!.motion.semitones + v.semitones;
   const fx = v.effects.map((e) => cast.effects[e]!.words);
-  const chain = v.preset === 'comms' ? 'straight, light radio colour' : v.preset === 'intercom' ? 'ship intercom' : v.preset === 'system' ? 'the translator itself' : `through the translator (${v.preset}), ${v.profile} profile`;
+  const chain = v.preset === 'comms' ? 'over a distant radio link' : v.preset === 'intercom' ? 'ship intercom' : v.preset === 'system' ? 'the translator itself' : `through the translator (${v.preset}), ${v.profile} profile`;
   return `${blend}; pitch ${pitch >= 0 ? '+' : ''}${round(pitch, 2)} st, formants x${round(profiles.profiles[v.profile]!.motion.formant * v.formant, 3)}, speed ${v.speed}; ${chain}${fx.length ? `; ${fx.join(', ')}` : ''}`;
 }
 

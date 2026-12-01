@@ -2,8 +2,8 @@
   "note": "The casting sheet (M5-VOICE-03): every speaker in content/dialogues, plus PIP and the translator, mapped to a voice; validated by tools/voice/cast.ts readCast and tests/unit/voice-cast.test.ts. A voice names its Kokoro blend (style vectors averaged by weight), speed and accent outright; `semitones` is added to its profile's base pitch (audio/voice/profiles.json) and `formant` multiplies its formant ratio; `effects` are entries of the effect library below, applied in order. Aliens are heard through the translator (`working`); humans straight, with only a light radio colour (`comms`); PIP on the ship's intercom (`intercom`); the translator in its own `system` voice. Generic NPCs: two templates per people (A/B) and a seeded variation (`npcVoice`, a pure function of the NPC's id). Every entry starts as a candidate until the owner listens (audio/voice/auditions/).",
   "variation": { "semitones": 2, "formant": 0.04, "speed": 0.06, "blend": [0.1, 0.35], "effects": [2, 3] },
   "effects": {
-    "narrow-radio": { "words": "a narrow, tinny radio", "preset": {"band": {"low": 420, "high": 3000}} },
-    "wide-radio": { "words": "a wide, clear channel", "preset": {"band": {"low": 140, "high": 5600}} },
+    "narrow-radio": { "words": "a narrow, tinny radio", "preset": {"band": {"low": 450, "high": 2700}} },
+    "wide-radio": { "words": "a cleaner, wider channel", "preset": {"band": {"low": 260, "high": 3800}} },
     "hiss": { "words": "a hissy link with pops", "preset": {"crackle": {"perSecond": 3.5, "level": 0.06, "hiss": 0.004}} },
     "crunch": { "words": "a crunchy low-bit radio", "preset": {"crush": {"bits": 9, "holdHz": 11025, "mix": 0.3}} },
     "flutter": { "words": "a slight tape flutter", "preset": {"warble": {"rate": 4.5, "depthMs": 0.18, "driftMs": 0.3}} },
