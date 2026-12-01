@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Palette } from './palette.ts';
 import { Raster } from './raster.ts';
 import { engineOverrideSchema } from './engine-profile.ts';
+import { animOverrideSchema } from './anim-schema.ts';
 
 /**
  * Hand-authored indexed pixel templates. Each character of `rows` is one
@@ -61,6 +62,8 @@ export const spriteRecipeSchema = z.strictObject({
   exhaustFx: z.string().regex(/^fx\.exhaust\.[a-z0-9-]+$/).optional(),
   /** Hulls: overrides of the engine rule (art/recipes/engines.json; M6-SHIP-FX-01). */
   engine: engineOverrideSchema.optional(),
+  /** Hulls: bespoke articulated parts (M6-SHIP-ANIM-01; generic motion comes from art/recipes/ship-anim.json). */
+  anim: animOverrideSchema.optional(),
   collisionRadius: z.number().positive().optional(),
   legend: z.record(z.string().length(1), legendEntry),
   rows: z.array(z.string()).min(1),
@@ -96,6 +99,16 @@ export function validateRecipe(recipe: SpriteRecipe, palette: Palette): string[]
     if (px < -4 || py < -4 || px > w + 4 || py > h + 4) errors.push(`${recipe.id}: anchor "${a.id}" is far outside the sprite`);
   }
   if (recipe.engine && recipe.kind !== 'hull') errors.push(`${recipe.id}: only hulls carry an engine block`);
+  if (recipe.anim && recipe.kind !== 'hull') errors.push(`${recipe.id}: only hulls carry an anim block`);
+  const partIds = new Set<string>();
+  for (const p of recipe.anim?.parts ?? []) {
+    const [x, y, pw, ph] = p.rect;
+    if (x + pw > w || y + ph > h) errors.push(`${recipe.id}: anim part "${p.id}" runs outside the grid`);
+    if (partIds.has(p.id)) errors.push(`${recipe.id}: duplicate anim part "${p.id}"`);
+    partIds.add(p.id);
+    if (p.mirror && x + pw > w / 2) errors.push(`${recipe.id}: mirrored anim part "${p.id}" must sit in the left half`);
+    if (!p.thrust && !p.brake && !p.dock && !p.hit && !p.loose && !p.idle) errors.push(`${recipe.id}: anim part "${p.id}" never moves`);
+  }
   if (recipe.kind === 'hull' && recipe.collisionRadius === undefined) errors.push(`${recipe.id}: hull needs collisionRadius`);
   if (recipe.pivot[0] < 0 || recipe.pivot[1] < 0 || recipe.pivot[0] > w || recipe.pivot[1] > h) errors.push(`${recipe.id}: pivot outside sprite`);
   return errors;

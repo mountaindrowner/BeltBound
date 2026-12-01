@@ -14,6 +14,8 @@ import { Palette } from './palette.ts';
 import { Raster } from './raster.ts';
 import { deriveDamage, enginesFileSchema, gasColour, resolveEngine } from './engine-profile.ts';
 import { rasterizeRecipe, spriteRecipeSchema, validateRecipe, type SpriteRecipe } from './sprite-recipe.ts';
+import { animFileSchema } from './anim-schema.ts';
+import { buildShipAnim } from './ship-anim.ts';
 
 export const REPO_ROOT = resolve(import.meta.dirname, '../../..');
 export const ART_ROOT = join(REPO_ROOT, 'art');
@@ -253,6 +255,12 @@ export function buildArt(): ArtBuild {
   const engines = enginesFileSchema.parse(readJson(join(ART_ROOT, 'recipes/engines.json')));
   for (const [maker, style] of Object.entries(engines.manufacturers)) if (!engines.styles[style]) errors.push(`engines.json: ${maker} names unknown style ${style}`);
   if (!engines.styles[engines.fallback]) errors.push(`engines.json: unknown fallback style ${engines.fallback}`);
+  const animFile = animFileSchema.parse(readJson(join(ART_ROOT, 'recipes/ship-anim.json')));
+  if (!animFile.families[animFile.fallback]) errors.push(`ship-anim.json: unknown fallback family ${animFile.fallback}`);
+  for (const [maker, fam] of Object.entries(animFile.families)) {
+    if (!engines.manufacturers[maker]) errors.push(`ship-anim.json: ${maker} is not a maker in engines.json`);
+    if (!palette.data.ramps[fam.lamp[0]] || fam.lamp[1] >= palette.rampLength(fam.lamp[0])) errors.push(`ship-anim.json: ${maker} lamp is not a palette tone`);
+  }
   const asteroidFile = asteroidFileSchema.parse(readJson(join(ART_ROOT, 'recipes/asteroids.json')));
   const backgrounds = listJson(join(ART_ROOT, 'recipes/backgrounds')).map((f) => backgroundSchema.parse(readJson(f)));
   for (const l of loadouts) errors.push(...validateLoadout(l, recipes));
@@ -296,6 +304,8 @@ export function buildArt(): ArtBuild {
   });
 
   const registrySprites: Record<string, RegistrySprite> = {};
+  // Ship pose frames (M6-SHIP-ANIM-01): a second atlas, so the sprite atlas and its frames stay exactly as they were.
+  const poseFrames = new Map<string, Raster>();
   for (const id of [...sprites.keys()].sort()) {
     const s = sprites.get(id)!;
     hashes[id] = s.raster.hash();
@@ -305,6 +315,9 @@ export function buildArt(): ArtBuild {
     // Engine and damage looks (M6-SHIP-FX-01): from the rule table, the hull's own recipe and these pixels.
     const engine = hullMeta ? resolveEngine(hullMeta, s.anchors, s.raster, s.pivot, engines, palette, errors) : null;
     const damage = hullMeta && engine ? deriveDamage(id, s.raster, s.pivot, palette, gasColour(engines, engine.style, palette)) : null;
+    const loadout = loadouts.find((l) => l.id === id) ?? null;
+    const anim = hullMeta && engine ? buildShipAnim(id, hullMeta, loadout, s, recipes, palette, animFile) : null;
+    if (anim) for (const [frame, raster] of anim.frames) poseFrames.set(frame, raster);
     registrySprites[id] = {
       size: [s.raster.width, s.raster.height],
       pivot: s.pivot,
@@ -312,6 +325,7 @@ export function buildArt(): ArtBuild {
       ...(s.collisionRadius !== undefined ? { collisionRadius: s.collisionRadius } : {}),
       ...(engine ? { engine } : {}),
       ...(damage ? { damage } : {}),
+      ...(anim ? { anim: anim.anim } : {}),
       ...(hullMeta ? { hull: hullMeta.id, exhaustFx: hullMeta.exhaustFx ?? 'fx.exhaust.small', ...(hullMeta.manufacturer ? { manufacturer: hullMeta.manufacturer } : {}), ...(hullMeta.species ? { species: hullMeta.species } : {}), description: hullMeta.description } : {}),
       ...(pixellabSprites.has(id) ? { source: 'pixellab' as const } : {}),
       approval: s.approval,
@@ -319,6 +333,20 @@ export function buildArt(): ArtBuild {
     };
   }
   hashes['atlas.sprites'] = atlas.raster.hash();
+  for (const [frame, raster] of poseFrames) {
+    if (raster.hasPartialAlpha()) errors.push(`${frame}: partial alpha is not allowed on hard-pixel sprites`);
+    for (const c of raster.colours()) if (!allowed.has(c)) errors.push(`${frame}: colour ${c} is not in ${palette.data.id}`);
+    hashes[frame] = raster.hash();
+  }
+  const poseAtlas = packAtlas([...poseFrames].map(([frame, raster]) => ({ id: frame, raster })));
+  images.set('poses.png', poseAtlas.raster);
+  json.set('poses.json', {
+    frames: Object.fromEntries(
+      poseAtlas.frames.map((f) => [f.id, { frame: { x: f.x, y: f.y, w: f.w, h: f.h }, rotated: false, trimmed: false, spriteSourceSize: { x: 0, y: 0, w: f.w, h: f.h }, sourceSize: { w: f.w, h: f.h } }]),
+    ),
+    meta: { image: 'poses.png', format: 'RGBA8888', size: { w: poseAtlas.raster.width, h: poseAtlas.raster.height }, scale: '1' },
+  });
+  hashes['atlas.poses'] = poseAtlas.raster.hash();
 
   const registryBackgrounds: AssetRegistry['backgrounds'] = Object.fromEntries(
     backgrounds.map((bg) => {
@@ -367,6 +395,7 @@ export function buildArt(): ArtBuild {
     registryVersion: 1,
     palette: `${palette.data.id}@${palette.data.version}`,
     atlas: { image: 'sprites.png', data: 'sprites.json', size: [atlas.raster.width, atlas.raster.height], hash: hashes['atlas.sprites'] },
+    poses: { image: 'poses.png', data: 'poses.json', size: [poseAtlas.raster.width, poseAtlas.raster.height], hash: hashes['atlas.poses'] },
     sprites: registrySprites,
     backgrounds: registryBackgrounds,
     portraits: bespoke.portraits,

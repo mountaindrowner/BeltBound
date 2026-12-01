@@ -1,12 +1,14 @@
 import Phaser from 'phaser';
 import type { AssetRegistry } from './asset-registry.ts';
-import { ShipFx, ShipFxLayer } from './ship-fx-layer.ts';
+import { applyLook, ShipFx, ShipFxLayer } from './ship-fx-layer.ts';
 
 /**
  * Ship effects review sheet (M6-SHIP-FX-01), `?review=fx`: hulls side by side with the real engine and damage
  * layer, driven by a fixed script instead of the game (no save, no simulation). For art review and evidence only.
  *
- * Query: `mode` = thrust | boost | brake | damage | idle; `ships` = comma-separated sprite ids (default: one or two
+ * Query: `mode` = thrust | boost | brake | damage | idle, or the part animation scripts (M6-SHIP-ANIM-01):
+ * accel (full thrust for 600 ms, then let go), dock (fold for the dock from t = 0), undock (open from folded),
+ * hit (a hull hit from the east at t = 100 ms), loose (20% hull: rattles); `ships` = comma-separated sprite ids (default: one or two
  * per maker); `hold` = stop the effects clock after this many ms (so a boost or brake frame can be looked at);
  * `heading` = degrees (0 = north); `rm=1` = Reduce motion.
  */
@@ -38,6 +40,8 @@ interface Cell {
   readonly y: number;
   readonly hull: number;
   readonly dead: boolean;
+  readonly label: Phaser.GameObjects.Text;
+  readonly name: string;
 }
 
 class ShipFxReviewScene extends Phaser.Scene {
@@ -56,6 +60,7 @@ class ShipFxReviewScene extends Phaser.Scene {
   preload(): void {
     this.load.setPath('assets/');
     this.load.atlas('sprites', this.assets.atlas.image, this.assets.atlas.data);
+    if (this.assets.poses) this.load.atlas('poses', this.assets.poses.image, this.assets.poses.data);
   }
 
   create(): void {
@@ -63,7 +68,7 @@ class ShipFxReviewScene extends Phaser.Scene {
     const mode = this.query.get('mode') ?? 'thrust';
     const ids = (this.query.get('ships') ?? DEFAULT_SHIPS.join(',')).split(',').filter((id) => ShipFx.supports(this.assets.sprites[id]));
     // Damage: each ship at 100%, 50%, 20% and dead.
-    const states = mode === 'damage' ? [{ hull: 1, dead: false }, { hull: 0.5, dead: false }, { hull: 0.2, dead: false }, { hull: 0, dead: true }] : [{ hull: 1, dead: false }];
+    const states = mode === 'loose' ? [{ hull: 0.2, dead: false }] : mode === 'damage' ? [{ hull: 1, dead: false }, { hull: 0.5, dead: false }, { hull: 0.2, dead: false }, { hull: 0, dead: true }] : [{ hull: 1, dead: false }];
     const items = ids.flatMap((id) => states.map((st) => ({ id, ...st })));
     const heading = (Number(this.query.get('heading') ?? '0') * Math.PI) / 180;
     const W = this.scale.width;
@@ -80,10 +85,11 @@ class ShipFxReviewScene extends Phaser.Scene {
       const y = Math.round(ch * Math.floor(i / cols) + ch * 0.42);
       const sprite = this.add.image(x, y, 'sprites', it.id).setOrigin(meta.pivot[0] / meta.size[0], meta.pivot[1] / meta.size[1]).setRotation(heading);
       const fx = new ShipFx(this, this.layer, it.id, meta, sprite);
-      this.cells.push({ id: it.id, fx, sprite, x, y, hull: it.hull, dead: it.dead });
+      if (mode === 'undock') fx.setDocked(1);
       const name = it.id.replace(/^(hull|ship)\./, '');
       const label = mode !== 'damage' ? name : it.dead ? 'dead' : it.hull === 1 ? `${name} 100%` : `${Math.round(it.hull * 100)}%`;
-      this.add.text(Math.round(cw * (i % cols) + 3), Math.round(ch * Math.floor(i / cols) + ch - 11), label, { fontFamily: 'monospace', fontSize: '8px', color: '#A7BBC4' }).setResolution(1);
+      const text = this.add.text(Math.round(cw * (i % cols) + 3), Math.round(ch * Math.floor(i / cols) + ch - 11), label, { fontFamily: 'monospace', fontSize: '8px', color: '#A7BBC4' }).setResolution(1);
+      this.cells.push({ id: it.id, fx, sprite, x, y, hull: it.hull, dead: it.dead, label: text, name: label });
     });
     this.children.bringToTop(this.layer.graphics);
   }
@@ -98,7 +104,9 @@ class ShipFxReviewScene extends Phaser.Scene {
     const heading = (Number(this.query.get('heading') ?? '0') * Math.PI) / 180;
     this.layer.clear();
     for (const c of this.cells) {
-      const throttle = mode === 'idle' || mode === 'brake' ? 0 : mode === 'damage' ? 0.7 : 1;
+      const still = mode === 'idle' || mode === 'brake' || mode === 'dock' || mode === 'undock' || mode === 'hit' || mode === 'loose';
+      const throttle = still || (mode === 'accel' && this.clock >= 600) ? 0 : mode === 'damage' ? 0.7 : 1;
+      const hitNow = mode === 'hit' && this.clock - dt < 100 && this.clock >= 100;
       // Thrust at cruise (no flare); boost is a full-stick surge from slow, which flares.
       const share = mode === 'boost' ? 0.1 : 0.9;
       c.fx.update({
@@ -118,9 +126,13 @@ class ShipFxReviewScene extends Phaser.Scene {
         nowMs: this.clock,
         reducedMotion: reduced,
         alpha: 1,
+        dock: mode === 'dock' ? 1 : 0,
+        hitFrom: hitNow ? 0 : null,
       });
-      const look = c.fx.texture;
-      if (c.sprite.texture.key !== look.key || (look.frame !== undefined && c.sprite.frame.name !== look.frame)) c.sprite.setTexture(look.key, look.frame);
+      applyLook(c.sprite, c.fx.texture);
+      c.sprite.setPosition(c.x + c.fx.offset.x, c.y + c.fx.offset.y);
+      // `pose=1`: name the pose frame under each ship (M6-SHIP-ANIM-01 evidence).
+      if (this.query.get('pose') === '1') c.label.setText(`${c.name} ${c.fx.poseId}`);
       if (c.dead) c.sprite.setTint(0x6c7a93);
     }
     this.layer.drawParticles(dt);

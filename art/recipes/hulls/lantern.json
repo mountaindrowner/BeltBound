@@ -16,6 +16,7 @@
     "tone": 0
   },
   "collisionRadius": 16,
+  "anim": {"note": "The Lantern's survey dish sweeps slowly from side to side at idle, stows down into its yoke to dock, and is knocked askew by a hit.", "idleMs": 1100, "parts": [{"id": "dish", "rect": [11, 0, 18, 12], "under": true, "dock": [0, 2], "hit": [1, 0], "loose": [1, 1], "idle": [[0, 0], [1, 0], [0, 0], [-1, 0]]}]},
   "legend": {
     "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
     "s": { "ramp": "steel", "tone": 1, "shade": "flat" },
