@@ -14,6 +14,7 @@ import { Palette } from './palette.ts';
 import { Raster } from './raster.ts';
 import { deriveDamage, enginesFileSchema, gasColour, resolveEngine } from './engine-profile.ts';
 import { rasterizeRecipe, spriteRecipeSchema, validateRecipe, type SpriteRecipe } from './sprite-recipe.ts';
+import { paletteSlots, rampTable, spriteLamps, spriteLight, type LightKind } from './sprite-light.ts';
 
 export const REPO_ROOT = resolve(import.meta.dirname, '../../..');
 export const ART_ROOT = join(REPO_ROOT, 'art');
@@ -118,6 +119,8 @@ const backgroundSchema = z.strictObject({
   id: z.string().regex(/^background\.[a-z0-9-]+\.[a-z0-9-]+$/),
   approval,
   description: z.string().min(1),
+  /** The sector's star (M6-ART-LIGHT-01): screen direction toward it (degrees, y down) and how strongly it lights the sprites. */
+  light: z.strictObject({ azimuth: z.number().min(-180).max(180), strength: z.number().min(0).max(1) }),
   backdropColour: tone,
   layers: z.array(
     z.discriminatedUnion('generator', [
@@ -128,6 +131,8 @@ const backgroundSchema = z.strictObject({
         storms: z.string().optional(), aurora: z.string().optional(), atmosphere: z.strictObject({ ramp: z.string(), halo: z.number().int().min(0), limb: z.number().int().min(0) }),
         ring: z.strictObject({ inner: z.number().min(1.05).max(3), outer: z.number().min(1.1).max(3), ramp: z.string(), gaps: z.number().int().min(0).max(6) }).optional(),
         roll: z.number().min(-90).max(90), pitch: z.number().min(1).max(60), light: skyLight.optional(), spin: z.number().min(0).max(8),
+        /** Cloud deck (M6-ART-LIGHT-01); every giant has one unless `cover` is 0. */
+        clouds: z.strictObject({ cover: z.number().min(0).max(0.8), drift: z.number().min(0).max(4) }).default({ cover: 0.22, drift: 1.6 }),
       }),
       z.strictObject({
         ...skyCommon, generator: z.literal('moon'), ramp: z.string(), maxTone: z.number().int().min(1).max(5), night: tone, craters: z.number().int().min(0).max(16),
@@ -170,6 +175,7 @@ function skySpec(layer: BackgroundLayer, palette: Palette): SkyBodySpec | null {
       atmosphere: [atmo[Math.min(atmo.length - 1, layer.atmosphere.halo)]!, atmo[Math.min(atmo.length - 1, layer.atmosphere.limb)]!],
       ring: layer.ring ? { inner: layer.ring.inner, outer: layer.ring.outer, ramp: ramp(layer.ring.ramp), gaps: layer.ring.gaps } : null,
       roll: layer.roll, pitch: layer.pitch, light: layer.light ?? DEFAULT_LIGHT, spin: layer.spin, crop,
+      clouds: layer.clouds.cover > 0 ? layer.clouds : null,
     };
   }
   if (layer.generator === 'moon') {
@@ -274,7 +280,9 @@ export function buildArt(): ArtBuild {
     const parts = [l.hull, ...l.mounts.map((m) => m.kit)].map((id) => recipes.get(id)!);
     add(composeLoadout(l, recipes, palette), parts.every((p) => p.approval === 'approved') ? 'approved' : 'candidate');
   }
+  const rockRamps = new Map<string, string>();
   for (const spec of expandAsteroidLooks(asteroidFile, errors)) {
+    rockRamps.set(spec.id, spec.ramp);
     add({ id: spec.id, raster: generateAsteroid(spec, palette), pivot: [spec.size / 2, spec.size / 2], anchors: [] }, asteroidFile.approval);
   }
   const pixellabSprites = addBespokeCreatures(errors, sprites);
@@ -288,6 +296,21 @@ export function buildArt(): ArtBuild {
 
   const atlas = packAtlas([...sprites.values()].map((s) => ({ id: s.id, raster: s.raster })));
   images.set('sprites.png', atlas.raster);
+  // Light data laid out exactly like the atlas (M6-ART-LIGHT-01, tools/art/lib/sprite-light.ts) and the ramp table.
+  const slots = paletteSlots(palette);
+  const lightKind = (id: string): LightKind => {
+    if (pixellabSprites.has(id)) return 'creature';
+    if (id.startsWith('asteroid.')) return 'rock';
+    const kind = recipes.get(id)?.kind ?? (loadouts.some((l) => l.id === id) ? 'hull' : undefined);
+    return kind === 'hull' || kind === 'kit' || kind === 'drone' ? 'ship' : kind === 'station' || kind === 'building' ? 'station' : kind === 'creature' ? 'creature' : 'unlit';
+  };
+  const lightAtlas = packAtlas([...sprites.values()].map((s) => ({ id: s.id, raster: spriteLight(s.raster, lightKind(s.id), slots, rockRamps.get(s.id)) })));
+  if (lightAtlas.raster.width !== atlas.raster.width || lightAtlas.raster.height !== atlas.raster.height || lightAtlas.frames.some((f, i) => f.x !== atlas.frames[i]!.x || f.y !== atlas.frames[i]!.y)) errors.push('sprite light atlas does not match the sprite atlas layout');
+  images.set('sprites-light.png', lightAtlas.raster);
+  const ramps = rampTable(palette);
+  images.set('sprites-ramps.png', ramps);
+  hashes['atlas.light'] = lightAtlas.raster.hash();
+  hashes['atlas.ramps'] = ramps.hash();
   json.set('sprites.json', {
     frames: Object.fromEntries(
       atlas.frames.map((f) => [f.id, { frame: { x: f.x, y: f.y, w: f.w, h: f.h }, rotated: false, trimmed: false, spriteSourceSize: { x: 0, y: 0, w: f.w, h: f.h }, sourceSize: { w: f.w, h: f.h } }]),
@@ -312,6 +335,7 @@ export function buildArt(): ArtBuild {
       ...(s.collisionRadius !== undefined ? { collisionRadius: s.collisionRadius } : {}),
       ...(engine ? { engine } : {}),
       ...(damage ? { damage } : {}),
+      ...(lightKind(id) === 'station' ? { lamps: spriteLamps(s.raster, s.pivot, s.anchors, slots) } : {}),
       ...(hullMeta ? { hull: hullMeta.id, exhaustFx: hullMeta.exhaustFx ?? 'fx.exhaust.small', ...(hullMeta.manufacturer ? { manufacturer: hullMeta.manufacturer } : {}), ...(hullMeta.species ? { species: hullMeta.species } : {}), description: hullMeta.description } : {}),
       ...(pixellabSprites.has(id) ? { source: 'pixellab' as const } : {}),
       approval: s.approval,
@@ -357,7 +381,13 @@ export function buildArt(): ArtBuild {
           hash: hashes[layer.id]!,
         };
       });
-      return [bg.id, { id: bg.id, approval: bg.approval, backdropColour: toHex(palette.colour(bg.backdropColour.ramp, bg.backdropColour.tone)), layers }];
+      // Planets and comets are lit by the same star as the sprites: their terminators may not point elsewhere.
+      for (const l of layers) {
+        if (!l.sky || l.sky.kind === 'sun' || l.sky.kind === 'leviathan') continue;
+        const off = Math.abs((((l.sky.light.azimuth - bg.light.azimuth) % 360) + 540) % 360 - 180);
+        if (off > 50) errors.push(`${l.id}: lit from ${l.sky.light.azimuth} degrees, ${Math.round(off)} away from the sector's star (${bg.light.azimuth})`);
+      }
+      return [bg.id, { id: bg.id, approval: bg.approval, light: bg.light, backdropColour: toHex(palette.colour(bg.backdropColour.ramp, bg.backdropColour.tone)), layers }];
     }),
   );
 
@@ -366,7 +396,7 @@ export function buildArt(): ArtBuild {
   const registry: AssetRegistry = {
     registryVersion: 1,
     palette: `${palette.data.id}@${palette.data.version}`,
-    atlas: { image: 'sprites.png', data: 'sprites.json', size: [atlas.raster.width, atlas.raster.height], hash: hashes['atlas.sprites'] },
+    atlas: { image: 'sprites.png', data: 'sprites.json', size: [atlas.raster.width, atlas.raster.height], hash: hashes['atlas.sprites'], light: 'sprites-light.png', ramps: 'sprites-ramps.png' },
     sprites: registrySprites,
     backgrounds: registryBackgrounds,
     portraits: bespoke.portraits,

@@ -2,6 +2,7 @@
   "id": "background.cinder.slag-fields",
   "approval": "candidate",
   "description": "Cinder system, Slag Fields: a rust-red banded giant without rings fills the left of the sky, a plume-coloured storm in its bands; a molten moon hangs in front of its limb, cracks glowing and cooling in turn. Ochre dust from old smelting, a scatter of near stars.",
+  "light": { "azimuth": -135, "strength": 0.95 },
   "backdropColour": { "ramp": "space-navy", "tone": 0 },
   "layers": [
     { "id": "bg.slag.stars-far", "generator": "stars", "seed": 7201, "size": 256, "count": 140, "bright": 4, "parallax": 0.03 },

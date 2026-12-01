@@ -2,6 +2,7 @@
   "id": "background.drift.freeport",
   "approval": "candidate",
   "description": "Drift system, Freeport: the smuggler freeport at midnight. No sun on this side: a huge banded violet giant fills the right of the sky, only a crescent lit, a green aurora curtaining over its night side; a small slate moon above; a field of dead antenna masts low on the left with a few lamps still lit; thin violet dust and sparse stars.",
+  "light": { "azimuth": -145, "strength": 0.8 },
   "backdropColour": { "ramp": "space-navy", "tone": 0 },
   "layers": [
     { "id": "bg.freeport.stars-far", "generator": "stars", "seed": 9301, "size": 256, "count": 120, "bright": 4, "parallax": 0.03 },

@@ -2,6 +2,7 @@
   "id": "background.pale.tail-field",
   "approval": "candidate",
   "description": "Pale system, Tail Field: inside the tail. The comet's coma glows off the left edge and its tail pours right across the whole sky, the ion tail a bright thread through the middle; under it an opalescent cloud shifts between lavender, ice blue and violet. Sparse stars, and ice fragments drifting close.",
+  "light": { "azimuth": -175, "strength": 0.85 },
   "backdropColour": {
     "ramp": "morrow-dusk",
     "tone": 0

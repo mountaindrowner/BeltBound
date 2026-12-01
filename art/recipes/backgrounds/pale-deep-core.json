@@ -2,6 +2,7 @@
   "id": "background.pale.deep-core",
   "approval": "candidate",
   "description": "Pale system, Deep Core: under the nucleus. The comet's black, lumpy nucleus fills the upper left, lit grey on its sunward face, wrapped in its coma, its tails streaming away to the lower right. A cold star cluster behind; along the bottom, the frozen horizon of earlier expeditions' derelicts, iced pale blue.",
+  "light": { "azimuth": -150, "strength": 0.8 },
   "backdropColour": {
     "ramp": "space-navy",
     "tone": 0

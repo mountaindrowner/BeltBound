@@ -2,6 +2,7 @@
   "id": "background.nacre.nursery",
   "approval": "candidate",
   "description": "Nacre system, the Nursery: a violet living reef along the bottom, its fronds tipped with emerald polyp lights; above it a dark leviathan swims slowly through the haze, photophores pulsing down its flanks; the gas shell's pale limb low in the far upper left; dense luminous emerald spores drifting in the foreground.",
+  "light": { "azimuth": 60, "strength": 0.6 },
   "backdropColour": { "ramp": "space-navy", "tone": 0 },
   "layers": [
     { "id": "bg.nursery.stars-far", "generator": "stars", "seed": 12211, "size": 256, "count": 100, "bright": 4, "parallax": 0.03 },

@@ -86,6 +86,8 @@ export interface RegistrySprite {
   readonly description?: string;
   /** Set when the pixels are a cleaned PixelLab candidate (bespoke creatures; see art/provenance/<id>.md) rather than a recipe. */
   readonly source?: 'pixellab';
+  /** Stations and buildings: lamp points relative to the pivot (emission anchors, then glowing pixels), lighting nearby sprites. */
+  readonly lamps?: readonly (readonly [number, number])[];
   readonly approval: 'candidate' | 'approved';
   readonly hash: string;
 }
@@ -110,6 +112,8 @@ export interface RegistryBackgroundLayer {
 export interface RegistryBackground {
   readonly id: string;
   readonly approval: 'candidate' | 'approved';
+  /** The sector's star: screen direction toward it (degrees, y down) and its strength on the sprites (M6-ART-LIGHT-01). */
+  readonly light: { readonly azimuth: number; readonly strength: number };
   readonly backdropColour: string;
   readonly layers: readonly RegistryBackgroundLayer[];
 }
@@ -132,7 +136,8 @@ export interface RegistryImage {
 export interface AssetRegistry {
   readonly registryVersion: 1;
   readonly palette: string;
-  readonly atlas: { readonly image: string; readonly data: string; readonly size: readonly [number, number]; readonly hash: string };
+  /** `light` and `ramps`: the sprite-light data laid out like the atlas and the palette ramp table (M6-ART-LIGHT-01, tools/art/lib/sprite-light.ts). */
+  readonly atlas: { readonly image: string; readonly data: string; readonly size: readonly [number, number]; readonly hash: string; readonly light: string; readonly ramps: string };
   readonly sprites: Readonly<Record<string, RegistrySprite>>;
   readonly backgrounds: Readonly<Record<string, RegistryBackground>>;
   /** Dialogue portraits by id: `portrait.<species>.<name>.<expression>`. */

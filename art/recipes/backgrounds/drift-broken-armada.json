@@ -2,6 +2,7 @@
   "id": "background.drift.broken-armada",
   "approval": "candidate",
   "description": "Drift system, Broken Armada: the lavender graveyard. Lavender dust over a violet-black sky, a small pale violet sun high on the left, a dead lavender giant with a fractured ring rising behind the rib arches of a giant hull low on the right, a smaller broken frame high on the left.",
+  "light": { "azimuth": -150, "strength": 0.8 },
   "backdropColour": { "ramp": "morrow-dusk", "tone": 0 },
   "layers": [
     { "id": "bg.armada.stars-far", "generator": "stars", "seed": 9401, "size": 256, "count": 140, "bright": 4, "parallax": 0.03 },

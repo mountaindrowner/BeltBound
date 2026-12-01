@@ -2,6 +2,7 @@
   "id": "background.kepler.helix-gate",
   "approval": "candidate",
   "description": "Kepler system, Helix Gate: the corporate orbital skyline. Ledger, the beige ring giant, rises off the left edge, its ring a long shallow ellipse with many fine divisions; a small hard white sun high on the right; a long orbital spar of stepped black towers with amber window slits low on the right. Beige dust, ordinary stars. Bands kept to mid tones so ships read over them.",
+  "light": { "azimuth": -30, "strength": 0.85 },
   "backdropColour": { "ramp": "space-navy", "tone": 0 },
   "layers": [
     { "id": "bg.helix.stars-far", "generator": "stars", "seed": 10401, "size": 256, "count": 150, "bright": 5, "parallax": 0.03 },
