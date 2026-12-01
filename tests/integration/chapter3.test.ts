@@ -210,7 +210,7 @@ function passageRegistered(): GameState {
   expect(s.reputation[COMPACT]).toBe(5);
   expect(brokerage(s, freeport)).toEqual({ permille: 20, reduction: 'Registered with the Compact' });
   // The route is chosen; the trade is what is left, counted in Cr.
-  expect(selectHud(content, s).objective).toBe('Freeport Passage: Sell Freeport goods in another hub for 600 Cr profit (0/600 Cr)');
+  expect(selectHud(content, s).objective).toBe('Freeport Passage: Sell Freeport goods at another station for 600 Cr profit (0/600 Cr)');
   const journal = selectJournal(content, s).active.find((m) => m.id === PASSAGE)!;
   expect(journal.objectives.map((o) => [o.id, o.done, o.route])).toEqual([
     ['dock-freeport', true, null],
@@ -222,7 +222,7 @@ function passageRegistered(): GameState {
   // The route is chosen, so the other one (Vess) is no longer marked.
   expect(missionMarkers(content, s).some((m) => m.x === vess.x && m.y === vess.y)).toBe(false);
   // With the hold empty, the marker is the Freeport, where the goods are bought.
-  expect(missionMarkers(content, s)).toContainEqual({ x: freeport.x, y: freeport.y, label: 'Sell Freeport goods in another hub for 600 Cr profit', kind: 'site' });
+  expect(missionMarkers(content, s)).toContainEqual({ x: freeport.x, y: freeport.y, label: 'Sell Freeport goods at another station for 600 Cr profit', kind: 'site' });
 
   const trade = tradeUntilProven(s);
   s = trade.s;
@@ -532,7 +532,7 @@ function seals(): GameState {
   expect(s.cargo[CARBON]).toBe(40);
   expect(s.comms).toEqual(['dialogue.kade.share-call']);
   s = readComms(s);
-  expect(selectHud(content, s).objective).toBe("Broken Armada: Fight Kade's Breaker, or pay Kade's share, or slip past on the scan route");
+  expect(selectHud(content, s).objective).toBe("Broken Armada: Fight Kade's Breaker, or pay Kade's share, or slip past by the dark lane");
   return s;
 }
 
@@ -789,7 +789,7 @@ describe('chapter 3 content', () => {
   it('the journal and the transmission log read chapter 3 in campaign order', () => {
     const s = passageRegistered();
     const journal = selectJournal(content, s);
-    expect(journal.completed.slice(-1)).toEqual([{ code: '3.1', title: 'Freeport Passage', reward: "4,000 Cr, four fuel cells and the Compact's trade rules" }]);
+    expect(journal.completed.slice(-1)).toEqual([{ code: '3.1', title: 'Freeport Passage', reward: "4,000 Cr, 4 fuel cells and the Compact's trade rules" }]);
     expect(journal.active[0]).toMatchObject({ code: '3.2', title: 'A Ship Without a Captain', giver: 'Mara Venn', part: 'Part 1 of 2' });
     const log = selectTransmissionLog(content, s);
     expect(log.map((t) => t.id)).toEqual(expect.arrayContaining(['dialogue.mara.drift-lane', 'dialogue.sorrel.books']));

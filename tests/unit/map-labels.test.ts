@@ -81,9 +81,9 @@ describe('sector chart labels (M4-21)', () => {
     const tx = (x: number): number => Math.round(w / 2 + x * scale);
     const ty = (y: number): number => Math.round(h / 2 + y * scale);
     const { requests, marks } = sectorLabels(view, { tx, ty, scale, iconSize: 4, selected: null });
-    const zekk = requests.find((r) => r.text.startsWith('Bring the count to Zekk'))!;
+    const zekk = requests.find((r) => r.text.startsWith('Bring the three counts to Zekk'))!;
     const camp = requests.find((r) => r.text.startsWith('Recover the old survey camp'))!;
-    const banda = requests.filter((r) => r.text.startsWith('Deliver 40 nickel') || r.text.startsWith('Trusted (25+)'));
+    const banda = requests.filter((r) => r.text.startsWith('Deliver 40 nickel') || r.text.startsWith('Ask Banda or Rook'));
     expect(zekk.y).toBe(camp.y);
     expect(banda).toHaveLength(2);
     expect(banda[0]!.y).toBe(banda[1]!.y);

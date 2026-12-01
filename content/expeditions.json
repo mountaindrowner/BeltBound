@@ -99,9 +99,9 @@
         "units": 800,
         "value": 36000,
         "checkpoints": [
-          { "units": 200, "text": "A quarter of the haul is in: the first phase is banked", "effects": [{ "type": "transmission", "dialogue": "dialogue.mara.rival-hauler" }] },
-          { "units": 400, "text": "Half the haul is in: the second phase is banked", "effects": [{ "type": "transmission", "dialogue": "dialogue.rook.comet-patent" }] },
-          { "units": 600, "text": "Three quarters of the haul is in: the third phase is banked", "effects": [{ "type": "transmission", "dialogue": "dialogue.brrk.haul-ledger" }] }
+          { "units": 200, "text": "A quarter of the haul is in, and the first phase is banked", "effects": [{ "type": "transmission", "dialogue": "dialogue.mara.rival-hauler" }] },
+          { "units": 400, "text": "Half the haul is in, and the second phase is banked", "effects": [{ "type": "transmission", "dialogue": "dialogue.rook.comet-patent" }] },
+          { "units": 600, "text": "Three quarters of the haul is in, and the third phase is banked", "effects": [{ "type": "transmission", "dialogue": "dialogue.brrk.haul-ledger" }] }
         ]
       },
       "escorts": [
@@ -138,7 +138,7 @@
           "description": "Two Vow-class escorts on a Klykk favour contract. They take more of the fire meant for you, and count every credit of it."
         }
       ],
-      "description": "Haul 800 units of the comet's ice, xenon and specimens to market over as many trips as it takes (or reference value 36,000 Cr in rarer goods), by hold, trade dock or fleet. No clock runs until you launch; it runs only while you are out in Pale."
+      "description": "Haul 800 units of the comet's ice, xenon and specimens to market over as many trips as it takes (or 36,000 Cr of reference value in rarer goods), by hold, trade dock or fleet. No clock runs until you launch; it runs only while you are out in Pale."
     }
   ]
 }

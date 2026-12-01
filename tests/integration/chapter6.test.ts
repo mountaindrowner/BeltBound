@@ -431,7 +431,7 @@ describe('chapter 6.1, Distress at Farwatch', () => {
     expect(s.flags['codex.comet-maw']).toBe(true);
     s = say(s, 'ok');
     expect(s.missions.active[DISTRESS]!.stage).toBe(1);
-    expect(selectHud(content, s).objective).toBe("Distress at Farwatch: SCAN three kinds of creature: the shardling shoal, the reef's spore rays and crawlers (0/3)");
+    expect(selectHud(content, s).objective).toBe("Distress at Farwatch: SCAN three kinds of creature: shardlings, spore rays and armoured crawlers (0/3)");
     expect(openingNode(content.dialogues.get('dialogue.quill.farwatch-lab')!, s)).toBe('survey-wait');
 
     // Three kinds, read the careful way: a cool hull at the shoal; the reef from outside its rays' guard.

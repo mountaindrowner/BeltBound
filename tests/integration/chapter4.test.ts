@@ -478,7 +478,7 @@ describe('chapter 4.2, Supply Line', () => {
     const dockId = colonyAt(s, CROWN_SITE)!.buildings.find((b) => b.def === DOCK)!.id;
     s = must(content, s, { type: 'SetRoute', building: dockId, order: { kind: 'sell', resource: PLATES, station: crownWatch.id, keep: 0 } });
     expect(lessonsDue(content, s).map((l) => l.id)).not.toContain('lesson.trade-dock');
-    expect(selectHud(content, s).objective).toBe('Supply Line: Its shuttle sells 100 alloy or ferrite plates at Crown Watch (0/100)');
+    expect(selectHud(content, s).objective).toBe('Supply Line: Give the dock a route: its shuttle sells 100 alloy or ferrite plates at Crown Watch (0/100)');
     const run = fly(s, 6 * 60 * SECOND, () => HOLD, (x) => x.missions.active[SUPPLY]?.stage !== 1);
     s = run.s;
     const sold = run.events.filter((e) => e.type === 'DockTraded' && e.station === crownWatch.id).reduce((n, e) => n + (e.type === 'DockTraded' ? e.units : 0), 0);
@@ -685,7 +685,7 @@ describe('chapter 4.3, Crownbreaker', () => {
       s = flyTo(content, s, l.x, l.y, 50);
       s = must(content, s, { type: 'Salvage', landmark: id });
     }
-    expect(selectHud(content, s).objective).toBe('Crownbreaker: Have the manifests entered as evidence: Inspector Varga (or Zekk-of-Nine)');
+    expect(selectHud(content, s).objective).toBe('Crownbreaker: Enter the manifests as evidence: Inspector Varga at Crossing Customs, or Zekk-of-Nine');
     s = talk(s, varga, []);
     expect(s.dialogue!.node).toBe('manifests');
     s = say(say(say(s, 'enter'), 'seal'), 'bye');
