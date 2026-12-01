@@ -26,7 +26,7 @@
  *   --no-lines, ids name the profiles or samples to render (all when none).
  *
  * M5-VOICE-03: lines come from audio/voice/recipes.json and the generated audio/voice/lines/*.json; a line that names a
- * cast  is spoken in that speaker's voice from audio/voice/cast.json (blend, pitch, formant, effects).
+ * cast speaker is spoken in that speaker's voice from audio/voice/cast.json (blend, pitch, formant, effects).
  * --stale: only clips whose recipe hash (in the index) changed or whose file is missing.
  * --shard i/n --entries <file>: render every n-th clip and write its index entries to <file> (parallel runs);
  *   --merge <file,file,...> folds those files into audio/voice/clean/index.json.
