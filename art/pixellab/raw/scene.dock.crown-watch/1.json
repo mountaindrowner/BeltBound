@@ -1,0 +1,70 @@
+{
+  "asset": "scene.dock.crown-watch",
+  "batch": "M6-ART-WORLD",
+  "date": "2026-12-01T23:38:56.389846+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original 16-bit sci-fi space adventure pixel art scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, strong readable silhouettes, mostly dark mid-tone values with a calm empty area in the middle so text panels laid over it stay readable. Inside Crown Watch, a small Belt Union mining outpost: a cramped utilitarian ore dock: a conveyor of grey-green nickel scree, a heavy ore crusher, claim-marker beacons and survey drills in racks, dented ochre lockers, a single small hauler in a cradle, patched pipes. Through a round port, a huge crown-shaped nickel asteroid in a ring of scree under a dim green nebula threaded with dashed freight wakes. Ochre, steel and dim green palette: a stubborn frontier outpost that has been waiting a long time. Wide cinematic interior view from a docked ship's berth. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame.",
+    "image_size": {
+      "width": 480,
+      "height": 270
+    },
+    "no_background": false,
+    "target_palette": {
+      "max_colors": 64
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/scene.intro.01-reach.png"
+      },
+      "size": {
+        "width": 480,
+        "height": 270
+      },
+      "usage_description": "art style only: pixel density, dithering, outline and shading of this scene series; not its subject or colours"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    }
+  },
+  "note": "main pass: one call per station",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "c4631d42-aacc-46ce-8fff-f936559f8657",
+  "objectId": null,
+  "usage": {
+    "type": "generations",
+    "generations": 25.0
+  },
+  "generationsCharged": 25.0,
+  "chargeSource": "receipt",
+  "status": "completed",
+  "files": [
+    "1.png"
+  ],
+  "responseMeta": {
+    "seed": 1216948476,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 25
+    },
+    "generation_id": "3274e0eb-678c-48c5-9147-289f20537e2a",
+    "usage_cost_usd": 0.15,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-12-01T23:39:02.903601+00:00",
+    "original_image_n_colors": 1223,
+    "quantized_image_n_colors": 64
+  },
+  "approval": "candidate"
+}

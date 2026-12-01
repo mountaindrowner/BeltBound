@@ -1,0 +1,47 @@
+{
+  "asset": "font.vault-glyphs",
+  "batch": "M6-ART-WORLD",
+  "date": "2026-12-01T23:42:44.779531+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-font-pro",
+  "request": {
+    "description": "Glyphs of a long-dead alien machine civilisation carved on a sealed vault. Each character is an abstract geometric sigil built only from concentric circle arcs, broken rings, short radial ticks, single dots and one straight seam line, like a lock dial or a small constellation. Not based on the Latin alphabet: no character may resemble any letter or digit. Every glyph distinct, thin consistent stroke, readable at small size",
+    "weight": "Regular",
+    "glyph_px": 16,
+    "font_name": "Beltborn Vault Glyphs"
+  },
+  "note": "retake: take 1 read as decorated Latin letters",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "ffddd13e-da3a-4ff6-98fa-29f4bf02326d",
+  "objectId": null,
+  "usage": {
+    "type": "generations",
+    "generations": 15.0
+  },
+  "generationsCharged": 15.0,
+  "chargeSource": "receipt",
+  "status": "completed",
+  "files": [
+    "2.ttf",
+    "2.atlas.png"
+  ],
+  "responseMeta": {
+    "seed": 0,
+    "type": "done",
+    "weight": "Regular",
+    "glyph_px": 16,
+    "progress": 0.782904437482357,
+    "font_name": "Beltborn Vault Glyphs",
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 15
+    },
+    "generation_id": "c556c84a-6dff-4b91-be1b-bda3ff619c79",
+    "suspect_glyphs": [],
+    "billing_charged": true,
+    "generation_started_at": "2026-12-01T23:42:51.099358+00:00"
+  },
+  "approval": "candidate"
+}

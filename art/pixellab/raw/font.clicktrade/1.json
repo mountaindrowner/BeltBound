@@ -1,0 +1,47 @@
+{
+  "asset": "font.clicktrade",
+  "batch": "M6-ART-WORLD",
+  "date": "2026-12-01T23:39:01.820597+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-font-pro",
+  "request": {
+    "description": "Alien insectoid script of the Klykk people for a sci-fi game: angular glyphs built from short paired click strokes and notches like mandible marks, strokes grouped in threes, engraved brass ledger feel, every character a distinct alien glyph that does not look like a Latin letter, consistent stroke width, readable at small size",
+    "weight": "Regular",
+    "glyph_px": 16,
+    "font_name": "Beltborn Clicktrade"
+  },
+  "note": "main pass: one call per people / per font",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "5a370aca-aa6a-4df8-8ca5-0158bb1e84eb",
+  "objectId": null,
+  "usage": {
+    "type": "generations",
+    "generations": 15.0
+  },
+  "generationsCharged": 15.0,
+  "chargeSource": "receipt",
+  "status": "completed",
+  "files": [
+    "1.ttf",
+    "1.atlas.png"
+  ],
+  "responseMeta": {
+    "seed": 0,
+    "type": "done",
+    "weight": "Regular",
+    "glyph_px": 16,
+    "progress": 0.724721301138401,
+    "font_name": "Beltborn Clicktrade",
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 15
+    },
+    "generation_id": "28fe280e-4b4c-4ace-b84b-0f22c0f01b95",
+    "suspect_glyphs": [],
+    "billing_charged": true,
+    "generation_started_at": "2026-12-01T23:39:08.149652+00:00"
+  },
+  "approval": "candidate"
+}

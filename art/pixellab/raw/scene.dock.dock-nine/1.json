@@ -1,0 +1,70 @@
+{
+  "asset": "scene.dock.dock-nine",
+  "batch": "M6-ART-WORLD",
+  "date": "2026-12-01T23:38:41.387882+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original 16-bit sci-fi space adventure pixel art scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, strong readable silhouettes, mostly dark mid-tone values with a calm empty area in the middle so text panels laid over it stay readable. Inside Dock Nine, the Belt Union's wheel station in the Anchor system: a worn, busy working docking bay. Ochre-painted Union Works gantries and cargo cranes, hazard-striped bulkheads, stacked ore crates and container pallets, a small boxy mining ship clamped in a cradle under work lamps, hoses and patched panels everywhere. Through a big curved viewport on the right, an orange banded ring giant with a red storm and a small grey moon. Steel grey, industrial ochre and coolant teal palette. Practical, scuffed, lived-in and safe. Wide cinematic interior view from a docked ship's berth. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame.",
+    "image_size": {
+      "width": 480,
+      "height": 270
+    },
+    "no_background": false,
+    "target_palette": {
+      "max_colors": 64
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/scene.intro.01-reach.png"
+      },
+      "size": {
+        "width": 480,
+        "height": 270
+      },
+      "usage_description": "art style only: pixel density, dithering, outline and shading of this scene series; not its subject or colours"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    }
+  },
+  "note": "main pass: one call per station",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "fa92cc45-3ab5-4a46-a0c8-e8a236c10783",
+  "objectId": null,
+  "usage": {
+    "type": "generations",
+    "generations": 25.0
+  },
+  "generationsCharged": 25.0,
+  "chargeSource": "receipt",
+  "status": "completed",
+  "files": [
+    "1.png"
+  ],
+  "responseMeta": {
+    "seed": 1326005440,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 25
+    },
+    "generation_id": "335c72f3-cd95-47e1-b8fa-49cf8bea8773",
+    "usage_cost_usd": 0.15,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-12-01T23:38:48.250417+00:00",
+    "original_image_n_colors": 1857,
+    "quantized_image_n_colors": 64
+  },
+  "approval": "candidate"
+}

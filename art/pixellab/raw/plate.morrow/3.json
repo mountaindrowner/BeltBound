@@ -1,0 +1,70 @@
+{
+  "asset": "plate.morrow",
+  "batch": "M6-ART-WORLD",
+  "date": "2026-12-01T23:41:27.079483+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original high-end 16-bit sci-fi RPG pixel art field-guide plate, true 128x128 pixels, transparent background, crisp hard pixels, no soft anti-aliasing, directional key light from the upper left, 16-32 deliberate colours, selective dark outline. One person of this people shown full body, standing in a three-quarter view facing slightly right, centred, whole figure visible from head to feet, a calm friendly pose, clear silhouette. No text, no border, no frame, no logo, no recognizable franchise character. A Morrow: a small nocturnal burrowing person with dusky violet-grey fur, very long upright ears, large round reflective eyes catching the light, a dark hooded travelling cloak, small digging claws, holding an unlit shuttered lantern; gentle and quiet, not menacing.",
+    "image_size": {
+      "width": 128,
+      "height": 128
+    },
+    "no_background": true,
+    "target_palette": {
+      "max_colors": 32
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/portrait.human.mara.neutral.png"
+      },
+      "size": {
+        "width": 96,
+        "height": 112
+      },
+      "usage_description": "art style only: pixel density, outline, shading and detail level of this portrait series"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    }
+  },
+  "note": "main pass",
+  "candidateIndex": 2,
+  "candidatesInCall": 4,
+  "backgroundJobId": "89d8f14d-0762-4757-bd8a-d5560d0c19fa",
+  "objectId": null,
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "generationsCharged": 10.0,
+  "chargeSource": "receipt",
+  "status": "completed",
+  "files": [
+    "3.png"
+  ],
+  "responseMeta": {
+    "seed": 349884289,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "46062b79-2d53-4811-a6fe-037e1d38eec8",
+    "usage_cost_usd": 0.08159813870324029,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-12-01T23:41:33.424653+00:00",
+    "original_image_n_colors": 9284,
+    "quantized_image_n_colors": 118
+  },
+  "approval": "candidate"
+}

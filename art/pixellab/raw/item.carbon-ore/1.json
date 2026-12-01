@@ -1,0 +1,52 @@
+{
+  "asset": "item.carbon-ore",
+  "batch": "M6-ART-WORLD",
+  "date": "2026-12-01T23:41:45.073613+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/map-objects",
+  "request": {
+    "description": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a black sooty lump of carbon ore with glossy facets",
+    "image_size": {
+      "width": 64,
+      "height": 64
+    },
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "medium shading",
+    "detail": "medium detail",
+    "color_image": {
+      "file": "docs/testing/evidence/m6-art-world/palette-swatch.png"
+    }
+  },
+  "note": "main pass",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "48053526-6af1-4de2-bd4f-8e00aad0b9cd",
+  "objectId": "a16addee-f201-4f88-a0ac-e106d34e8acf",
+  "usage": {
+    "type": "generations",
+    "generations": 1.0
+  },
+  "generationsCharged": 1.0,
+  "chargeSource": "receipt",
+  "status": "completed",
+  "files": [
+    "1.png"
+  ],
+  "responseMeta": {
+    "status": "completed",
+    "metadata": {
+      "view": "low top-down",
+      "width": 64,
+      "height": 64,
+      "description": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a black sooty lump of carbon ore with glossy facets"
+    },
+    "object_id": "a16addee-f201-4f88-a0ac-e106d34e8acf",
+    "storage_url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/076c964e-0811-49b7-a4ac-67aed8ce3d70/a16addee-f201-4f88-a0ac-e106d34e8acf/rotations/unknown.png",
+    "billing_usage": {
+      "type": "generations",
+      "generations": 1.0
+    }
+  },
+  "approval": "candidate"
+}

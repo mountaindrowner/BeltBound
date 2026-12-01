@@ -1,0 +1,52 @@
+{
+  "asset": "item.circuit",
+  "batch": "M6-ART-WORLD",
+  "date": "2026-12-01T23:42:56.799852+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/map-objects",
+  "request": {
+    "description": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a green circuit board with copper traces and small black chips",
+    "image_size": {
+      "width": 64,
+      "height": 64
+    },
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "medium shading",
+    "detail": "medium detail",
+    "color_image": {
+      "file": "docs/testing/evidence/m6-art-world/palette-swatch.png"
+    }
+  },
+  "note": "main pass",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "32e966f8-5451-48d7-ab57-f82c3609c000",
+  "objectId": "000764af-0fe9-44f0-8a33-3b44c2b08ab7",
+  "usage": {
+    "type": "generations",
+    "generations": 1.0
+  },
+  "generationsCharged": 1.0,
+  "chargeSource": "receipt",
+  "status": "completed",
+  "files": [
+    "1.png"
+  ],
+  "responseMeta": {
+    "status": "completed",
+    "metadata": {
+      "view": "low top-down",
+      "width": 64,
+      "height": 64,
+      "description": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a green circuit board with copper traces and small black chips"
+    },
+    "object_id": "000764af-0fe9-44f0-8a33-3b44c2b08ab7",
+    "storage_url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/076c964e-0811-49b7-a4ac-67aed8ce3d70/000764af-0fe9-44f0-8a33-3b44c2b08ab7/rotations/unknown.png",
+    "billing_usage": {
+      "type": "generations",
+      "generations": 1.0
+    }
+  },
+  "approval": "candidate"
+}

@@ -1,0 +1,82 @@
+{
+  "asset": "plate.human",
+  "batch": "M6-ART-WORLD",
+  "date": "2026-12-01T23:39:07.809583+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original high-end 16-bit sci-fi RPG pixel art field-guide plate, true 128x128 pixels, transparent background, crisp hard pixels, no soft anti-aliasing, directional key light from the upper left, 16-32 deliberate colours, selective dark outline. One person of this people shown full body, standing in a three-quarter view facing slightly right, centred, whole figure visible from head to feet, a calm friendly pose, clear silhouette. No text, no border, no frame, no logo, no recognizable franchise character. A human frontier contract miner: an adult in a worn, patched orange-and-grey pressure suit with a heavy collar ring, magnetic boots, a helmet clipped at the hip and a short mining cutter in one hand.",
+    "image_size": {
+      "width": 128,
+      "height": 128
+    },
+    "no_background": true,
+    "target_palette": {
+      "max_colors": 32
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/portrait.human.mara.neutral.png"
+      },
+      "size": {
+        "width": 96,
+        "height": 112
+      },
+      "usage_description": "art style only: pixel density, outline, shading and detail level of this portrait series"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    },
+    "reference_images": [
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.human.mara.neutral.png"
+        },
+        "size": {
+          "width": 96,
+          "height": 112
+        },
+        "usage_description": "subject reference: what this people looks like (body, colours, clothing style); draw a full-body figure, not this exact bust"
+      }
+    ]
+  },
+  "note": "main pass: one call per people / per font",
+  "candidateIndex": 2,
+  "candidatesInCall": 4,
+  "backgroundJobId": "95bd88d7-0cca-4d70-aef6-7ca4e7f21de4",
+  "objectId": null,
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "generationsCharged": 10.0,
+  "chargeSource": "receipt",
+  "status": "completed",
+  "files": [
+    "3.png"
+  ],
+  "responseMeta": {
+    "seed": 1466635568,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "f0142bbf-4a7a-409c-8f27-623d149daff3",
+    "usage_cost_usd": 0.0819251844353146,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-12-01T23:39:14.194645+00:00",
+    "original_image_n_colors": 10777,
+    "quantized_image_n_colors": 119
+  },
+  "approval": "candidate"
+}

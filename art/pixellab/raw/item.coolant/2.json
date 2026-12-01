@@ -1,0 +1,52 @@
+{
+  "asset": "item.coolant",
+  "batch": "M6-ART-WORLD",
+  "date": "2026-12-01T23:45:13.218062+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/map-objects",
+  "request": {
+    "description": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no letters, no labels, no background: a sealed steel coolant canister with a round teal glass window showing blue-green fluid and two plain yellow-and-black hazard stripes, no label",
+    "image_size": {
+      "width": 64,
+      "height": 64
+    },
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "medium shading",
+    "detail": "medium detail",
+    "color_image": {
+      "file": "docs/testing/evidence/m6-art-world/palette-swatch.png"
+    }
+  },
+  "note": "retake (reason in the manifest's retakes)",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "334d1af7-7235-412b-8c73-60fed1dd4317",
+  "objectId": "2dff21ea-52fe-4c9c-a163-80c8aae9695c",
+  "usage": {
+    "type": "generations",
+    "generations": 1.0
+  },
+  "generationsCharged": 1.0,
+  "chargeSource": "receipt",
+  "status": "completed",
+  "files": [
+    "2.png"
+  ],
+  "responseMeta": {
+    "status": "completed",
+    "metadata": {
+      "view": "low top-down",
+      "width": 64,
+      "height": 64,
+      "description": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no letters, no labels, no background: a sealed steel coolant canister with a round teal glass window showing blue-green fluid and two plain yellow-and-black hazard stripes, no label"
+    },
+    "object_id": "2dff21ea-52fe-4c9c-a163-80c8aae9695c",
+    "storage_url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/076c964e-0811-49b7-a4ac-67aed8ce3d70/2dff21ea-52fe-4c9c-a163-80c8aae9695c/rotations/unknown.png",
+    "billing_usage": {
+      "type": "generations",
+      "generations": 1.0
+    }
+  },
+  "approval": "candidate"
+}

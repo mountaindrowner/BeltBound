@@ -1,0 +1,82 @@
+{
+  "asset": "plate.varkuun",
+  "batch": "M6-ART-WORLD",
+  "date": "2026-12-01T23:39:16.806091+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original high-end 16-bit sci-fi RPG pixel art field-guide plate, true 128x128 pixels, transparent background, crisp hard pixels, no soft anti-aliasing, directional key light from the upper left, 16-32 deliberate colours, selective dark outline. One person of this people shown full body, standing in a three-quarter view facing slightly right, centred, whole figure visible from head to feet, a calm friendly pose, clear silhouette. No text, no border, no frame, no logo, no recognizable franchise character. A Varkuun: a big, broad reptilian biped with six small eyes and slate-grey mineral plates over its body, wearing a brown leather work apron with tools, holding a tiny potted seedling carefully in one huge hand.",
+    "image_size": {
+      "width": 128,
+      "height": 128
+    },
+    "no_background": true,
+    "target_palette": {
+      "max_colors": 32
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/portrait.human.mara.neutral.png"
+      },
+      "size": {
+        "width": 96,
+        "height": 112
+      },
+      "usage_description": "art style only: pixel density, outline, shading and detail level of this portrait series"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    },
+    "reference_images": [
+      {
+        "image": {
+          "file": "art/pixellab/clean/portrait.varkuun.vess.neutral.png"
+        },
+        "size": {
+          "width": 96,
+          "height": 112
+        },
+        "usage_description": "subject reference: what this people looks like (body, colours, clothing style); draw a full-body figure, not this exact bust"
+      }
+    ]
+  },
+  "note": "main pass: one call per people / per font",
+  "candidateIndex": 1,
+  "candidatesInCall": 4,
+  "backgroundJobId": "d611a71a-7277-49c8-8e71-cdfbe0bee7ed",
+  "objectId": null,
+  "usage": {
+    "type": "generations",
+    "generations": 10.0
+  },
+  "generationsCharged": 10.0,
+  "chargeSource": "receipt",
+  "status": "completed",
+  "files": [
+    "2.png"
+  ],
+  "responseMeta": {
+    "seed": 1246968311,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "2330e4bd-6305-4e60-9fa1-0b01afdcd7db",
+    "usage_cost_usd": 0.08097674322128295,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-12-01T23:39:23.111309+00:00",
+    "original_image_n_colors": 11462,
+    "quantized_image_n_colors": 111
+  },
+  "approval": "candidate"
+}

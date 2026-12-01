@@ -1,0 +1,52 @@
+{
+  "asset": "item.volatile-ice",
+  "batch": "M6-ART-WORLD",
+  "date": "2026-12-01T23:42:09.082154+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/map-objects",
+  "request": {
+    "description": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a chunk of frosted white-blue volatile ice venting a faint wisp of vapour",
+    "image_size": {
+      "width": 64,
+      "height": 64
+    },
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "medium shading",
+    "detail": "medium detail",
+    "color_image": {
+      "file": "docs/testing/evidence/m6-art-world/palette-swatch.png"
+    }
+  },
+  "note": "main pass",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "e3dda0ac-dd98-4670-8e1c-834804892a2c",
+  "objectId": "c35fb5c4-de30-4999-b04d-f729869ff945",
+  "usage": {
+    "type": "generations",
+    "generations": 1.0
+  },
+  "generationsCharged": 1.0,
+  "chargeSource": "receipt",
+  "status": "completed",
+  "files": [
+    "1.png"
+  ],
+  "responseMeta": {
+    "status": "completed",
+    "metadata": {
+      "view": "low top-down",
+      "width": 64,
+      "height": 64,
+      "description": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a chunk of frosted white-blue volatile ice venting a faint wisp of vapour"
+    },
+    "object_id": "c35fb5c4-de30-4999-b04d-f729869ff945",
+    "storage_url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/076c964e-0811-49b7-a4ac-67aed8ce3d70/c35fb5c4-de30-4999-b04d-f729869ff945/rotations/unknown.png",
+    "billing_usage": {
+      "type": "generations",
+      "generations": 1.0
+    }
+  },
+  "approval": "candidate"
+}

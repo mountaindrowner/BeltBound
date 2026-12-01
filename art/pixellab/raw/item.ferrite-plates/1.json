@@ -1,0 +1,52 @@
+{
+  "asset": "item.ferrite-plates",
+  "batch": "M6-ART-WORLD",
+  "date": "2026-12-01T23:41:51.121093+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/map-objects",
+  "request": {
+    "description": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a small neat stack of three grey rolled iron plates",
+    "image_size": {
+      "width": 64,
+      "height": 64
+    },
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "medium shading",
+    "detail": "medium detail",
+    "color_image": {
+      "file": "docs/testing/evidence/m6-art-world/palette-swatch.png"
+    }
+  },
+  "note": "main pass",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "4e5dc6f1-4bd5-4283-b4fd-82c107c9a1a0",
+  "objectId": "5ab10132-c94d-4d2a-b6cf-9c893e5aeed1",
+  "usage": {
+    "type": "generations",
+    "generations": 1.0
+  },
+  "generationsCharged": 1.0,
+  "chargeSource": "receipt",
+  "status": "completed",
+  "files": [
+    "1.png"
+  ],
+  "responseMeta": {
+    "status": "completed",
+    "metadata": {
+      "view": "low top-down",
+      "width": 64,
+      "height": 64,
+      "description": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a small neat stack of three grey rolled iron plates"
+    },
+    "object_id": "5ab10132-c94d-4d2a-b6cf-9c893e5aeed1",
+    "storage_url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/076c964e-0811-49b7-a4ac-67aed8ce3d70/5ab10132-c94d-4d2a-b6cf-9c893e5aeed1/rotations/unknown.png",
+    "billing_usage": {
+      "type": "generations",
+      "generations": 1.0
+    }
+  },
+  "approval": "candidate"
+}

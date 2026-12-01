@@ -1,0 +1,52 @@
+{
+  "asset": "item.water-ice",
+  "batch": "M6-ART-WORLD",
+  "date": "2026-12-01T23:41:39.128160+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/map-objects",
+  "request": {
+    "description": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a translucent pale blue chunk of water ice with white frost edges",
+    "image_size": {
+      "width": 64,
+      "height": 64
+    },
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "medium shading",
+    "detail": "medium detail",
+    "color_image": {
+      "file": "docs/testing/evidence/m6-art-world/palette-swatch.png"
+    }
+  },
+  "note": "main pass",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "7f74df82-8e9f-4390-85cd-0c821f3d3094",
+  "objectId": "8830a56b-f246-409d-8496-5653a76b5054",
+  "usage": {
+    "type": "generations",
+    "generations": 1.0
+  },
+  "generationsCharged": 1.0,
+  "chargeSource": "receipt",
+  "status": "completed",
+  "files": [
+    "1.png"
+  ],
+  "responseMeta": {
+    "status": "completed",
+    "metadata": {
+      "view": "low top-down",
+      "width": 64,
+      "height": 64,
+      "description": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a translucent pale blue chunk of water ice with white frost edges"
+    },
+    "object_id": "8830a56b-f246-409d-8496-5653a76b5054",
+    "storage_url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/076c964e-0811-49b7-a4ac-67aed8ce3d70/8830a56b-f246-409d-8496-5653a76b5054/rotations/unknown.png",
+    "billing_usage": {
+      "type": "generations",
+      "generations": 1.0
+    }
+  },
+  "approval": "candidate"
+}

@@ -1,0 +1,47 @@
+{
+  "asset": "font.vault-glyphs",
+  "batch": "M6-ART-WORLD",
+  "date": "2026-12-01T23:39:04.796705+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-font-pro",
+  "request": {
+    "description": "Ancient crystalline alien relic script carved on a sealed vault: glyphs made of thin concentric arcs, broken rings, single dots and straight seam lines like light through cracked glass, resonant and geometric, every character a distinct alien glyph that does not look like a Latin letter, consistent stroke width, readable at small size",
+    "weight": "Regular",
+    "glyph_px": 16,
+    "font_name": "Beltborn Vault Glyphs"
+  },
+  "note": "main pass: one call per people / per font",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "7a19755f-9cfb-4067-a3cd-1d64c784c0a7",
+  "objectId": null,
+  "usage": {
+    "type": "generations",
+    "generations": 15.0
+  },
+  "generationsCharged": 15.0,
+  "chargeSource": "receipt",
+  "status": "completed",
+  "files": [
+    "1.ttf",
+    "1.atlas.png"
+  ],
+  "responseMeta": {
+    "seed": 0,
+    "type": "done",
+    "weight": "Regular",
+    "glyph_px": 16,
+    "progress": 0.8,
+    "font_name": "Beltborn Vault Glyphs",
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 15
+    },
+    "generation_id": "d7594909-1451-4182-af61-011a8e0603aa",
+    "suspect_glyphs": [],
+    "billing_charged": true,
+    "generation_started_at": "2026-12-01T23:39:11.079256+00:00"
+  },
+  "approval": "candidate"
+}

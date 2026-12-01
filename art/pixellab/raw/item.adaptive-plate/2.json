@@ -1,0 +1,52 @@
+{
+  "asset": "item.adaptive-plate",
+  "batch": "M6-ART-WORLD",
+  "date": "2026-12-01T23:45:19.220057+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/map-objects",
+  "request": {
+    "description": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no letters, no labels, no background: a curved armour plate made of a brown insect-chitin shell bonded onto a grey metal backing, thin glowing green living-gel seams running between the layers",
+    "image_size": {
+      "width": 64,
+      "height": 64
+    },
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "medium shading",
+    "detail": "medium detail",
+    "color_image": {
+      "file": "docs/testing/evidence/m6-art-world/palette-swatch.png"
+    }
+  },
+  "note": "retake (reason in the manifest's retakes)",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "70a41dbf-4da6-4904-8a46-b84d66f53859",
+  "objectId": "8f8edbc9-0e3f-4fcc-ba96-3937a252a7c3",
+  "usage": {
+    "type": "generations",
+    "generations": 1.0
+  },
+  "generationsCharged": 1.0,
+  "chargeSource": "receipt",
+  "status": "completed",
+  "files": [
+    "2.png"
+  ],
+  "responseMeta": {
+    "status": "completed",
+    "metadata": {
+      "view": "low top-down",
+      "width": 64,
+      "height": 64,
+      "description": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no letters, no labels, no background: a curved armour plate made of a brown insect-chitin shell bonded onto a grey metal backing, thin glowing green living-gel seams running between the layers"
+    },
+    "object_id": "8f8edbc9-0e3f-4fcc-ba96-3937a252a7c3",
+    "storage_url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/076c964e-0811-49b7-a4ac-67aed8ce3d70/8f8edbc9-0e3f-4fcc-ba96-3937a252a7c3/rotations/unknown.png",
+    "billing_usage": {
+      "type": "generations",
+      "generations": 1.0
+    }
+  },
+  "approval": "candidate"
+}

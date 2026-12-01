@@ -1,0 +1,52 @@
+{
+  "asset": "item.relic-core",
+  "batch": "M6-ART-WORLD",
+  "date": "2026-12-01T23:45:22.212178+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/map-objects",
+  "request": {
+    "description": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no letters, no labels, no background: a faceted gem-like core of black glass the size of a fist, cracked and rejoined, with thin bright pale-blue seams of light running between its facets and a soft blue glow",
+    "image_size": {
+      "width": 64,
+      "height": 64
+    },
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "medium shading",
+    "detail": "medium detail",
+    "color_image": {
+      "file": "docs/testing/evidence/m6-art-world/palette-swatch.png"
+    }
+  },
+  "note": "retake (reason in the manifest's retakes)",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "521a3315-8c55-4c3a-841f-3aaa027e7894",
+  "objectId": "6659745d-c14e-4dea-a860-bdb962147d17",
+  "usage": {
+    "type": "generations",
+    "generations": 1.0
+  },
+  "generationsCharged": 1.0,
+  "chargeSource": "receipt",
+  "status": "completed",
+  "files": [
+    "2.png"
+  ],
+  "responseMeta": {
+    "status": "completed",
+    "metadata": {
+      "view": "low top-down",
+      "width": 64,
+      "height": 64,
+      "description": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no letters, no labels, no background: a faceted gem-like core of black glass the size of a fist, cracked and rejoined, with thin bright pale-blue seams of light running between its facets and a soft blue glow"
+    },
+    "object_id": "6659745d-c14e-4dea-a860-bdb962147d17",
+    "storage_url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/076c964e-0811-49b7-a4ac-67aed8ce3d70/6659745d-c14e-4dea-a860-bdb962147d17/rotations/unknown.png",
+    "billing_usage": {
+      "type": "generations",
+      "generations": 1.0
+    }
+  },
+  "approval": "candidate"
+}

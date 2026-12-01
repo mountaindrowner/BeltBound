@@ -1,0 +1,1327 @@
+{
+ "scene.dock.dock-nine": {
+  "pick": 1,
+  "size": [
+   480,
+   270
+  ],
+  "coloursBefore": 64,
+  "coloursAfter": 64,
+  "inPalette": 0,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 0,
+  "transparent": 0
+ },
+ "scene.dock.foundry-exchange": {
+  "pick": 1,
+  "size": [
+   480,
+   270
+  ],
+  "coloursBefore": 64,
+  "coloursAfter": 64,
+  "inPalette": 0,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 0,
+  "transparent": 0
+ },
+ "scene.dock.freeport": {
+  "pick": 1,
+  "size": [
+   480,
+   270
+  ],
+  "coloursBefore": 64,
+  "coloursAfter": 64,
+  "inPalette": 0,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 0,
+  "transparent": 0
+ },
+ "scene.dock.crossing-customs": {
+  "pick": 1,
+  "size": [
+   480,
+   270
+  ],
+  "coloursBefore": 64,
+  "coloursAfter": 64,
+  "inPalette": 0,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 0,
+  "transparent": 0
+ },
+ "scene.dock.helix-gate": {
+  "pick": 1,
+  "size": [
+   480,
+   270
+  ],
+  "coloursBefore": 64,
+  "coloursAfter": 64,
+  "inPalette": 0,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 0,
+  "transparent": 0
+ },
+ "scene.dock.crown-watch": {
+  "pick": 1,
+  "size": [
+   480,
+   270
+  ],
+  "coloursBefore": 64,
+  "coloursAfter": 64,
+  "inPalette": 0,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 0,
+  "transparent": 0
+ },
+ "scene.dock.procession-watch": {
+  "pick": 1,
+  "size": [
+   480,
+   270
+  ],
+  "coloursBefore": 64,
+  "coloursAfter": 64,
+  "inPalette": 0,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 0,
+  "transparent": 0
+ },
+ "scene.dock.farwatch-lab": {
+  "pick": 1,
+  "size": [
+   480,
+   270
+  ],
+  "coloursBefore": 64,
+  "coloursAfter": 64,
+  "inPalette": 0,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 0,
+  "transparent": 0
+ },
+ "plate.human": {
+  "pick": 2,
+  "size": [
+   128,
+   128
+  ],
+  "coloursBefore": 32,
+  "coloursAfter": 32,
+  "inPalette": 0,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 12118,
+  "transparent": 12118
+ },
+ "plate.klykk": {
+  "pick": 1,
+  "size": [
+   128,
+   128
+  ],
+  "coloursBefore": 32,
+  "coloursAfter": 32,
+  "inPalette": 0,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 13069,
+  "transparent": 13069
+ },
+ "plate.glubbi": {
+  "pick": 1,
+  "size": [
+   128,
+   128
+  ],
+  "coloursBefore": 32,
+  "coloursAfter": 32,
+  "inPalette": 0,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 9441,
+  "transparent": 9441
+ },
+ "plate.varkuun": {
+  "pick": 3,
+  "size": [
+   128,
+   128
+  ],
+  "coloursBefore": 32,
+  "coloursAfter": 32,
+  "inPalette": 0,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 9295,
+  "transparent": 9295
+ },
+ "plate.ool": {
+  "pick": 1,
+  "size": [
+   128,
+   128
+  ],
+  "coloursBefore": 32,
+  "coloursAfter": 32,
+  "inPalette": 0,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 11823,
+  "transparent": 11823
+ },
+ "plate.nimbri": {
+  "pick": 2,
+  "size": [
+   128,
+   128
+  ],
+  "coloursBefore": 32,
+  "coloursAfter": 32,
+  "inPalette": 0,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 11650,
+  "transparent": 11650
+ },
+ "plate.thrum": {
+  "pick": 2,
+  "size": [
+   128,
+   128
+  ],
+  "coloursBefore": 32,
+  "coloursAfter": 32,
+  "inPalette": 0,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 9552,
+  "transparent": 9552
+ },
+ "plate.quor": {
+  "pick": 1,
+  "size": [
+   128,
+   128
+  ],
+  "coloursBefore": 32,
+  "coloursAfter": 32,
+  "inPalette": 0,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 13269,
+  "transparent": 13269
+ },
+ "plate.tessel": {
+  "pick": 2,
+  "size": [
+   128,
+   128
+  ],
+  "coloursBefore": 32,
+  "coloursAfter": 32,
+  "inPalette": 0,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 11519,
+  "transparent": 11519
+ },
+ "plate.morrow": {
+  "pick": 1,
+  "size": [
+   128,
+   128
+  ],
+  "coloursBefore": 32,
+  "coloursAfter": 32,
+  "inPalette": 0,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 10991,
+  "transparent": 10991
+ },
+ "plate.pelagi": {
+  "pick": 1,
+  "size": [
+   128,
+   128
+  ],
+  "coloursBefore": 32,
+  "coloursAfter": 32,
+  "inPalette": 0,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 10982,
+  "transparent": 10982
+ },
+ "plate.eidu": {
+  "pick": 1,
+  "size": [
+   128,
+   128
+  ],
+  "coloursBefore": 32,
+  "coloursAfter": 32,
+  "inPalette": 0,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 10191,
+  "transparent": 10191
+ },
+ "font.clicktrade": {
+  "pick": 1,
+  "copied": true
+ },
+ "font.vault-glyphs": {
+  "pick": 2,
+  "copied": true
+ },
+ "item.ferrite-ore": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 24,
+  "coloursAfter": 24,
+  "inPalette": 24,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 2549,
+  "transparent": 2549
+ },
+ "item.silicate": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 27,
+  "coloursAfter": 27,
+  "inPalette": 27,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 2836,
+  "transparent": 2836
+ },
+ "item.water-ice": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 11,
+  "coloursAfter": 11,
+  "inPalette": 11,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 2824,
+  "transparent": 2824
+ },
+ "item.copper-ore": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 34,
+  "coloursAfter": 32,
+  "inPalette": 34,
+  "merges": [
+   [
+    "#398B89",
+    "#1F7A7A"
+   ],
+   [
+    "#6D9257",
+    "#727A88"
+   ]
+  ],
+  "pixelsRecoloured": 2,
+  "zeroedInvisible": 1768,
+  "transparent": 1768
+ },
+ "item.carbon-ore": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 13,
+  "coloursAfter": 13,
+  "inPalette": 13,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 2241,
+  "transparent": 2241
+ },
+ "item.quartz-crystal": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 31,
+  "coloursAfter": 31,
+  "inPalette": 31,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 2590,
+  "transparent": 2590
+ },
+ "item.ferrite-plates": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 23,
+  "coloursAfter": 23,
+  "inPalette": 23,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 2838,
+  "transparent": 2838
+ },
+ "item.glass": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 16,
+  "coloursAfter": 16,
+  "inPalette": 16,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 2873,
+  "transparent": 2873
+ },
+ "item.coolant": {
+  "pick": 2,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 41,
+  "coloursAfter": 32,
+  "inPalette": 41,
+  "merges": [
+   [
+    "#1B1E24",
+    "#1B1D33"
+   ],
+   [
+    "#5B6478",
+    "#5E6470"
+   ],
+   [
+    "#6A5650",
+    "#4A515D"
+   ],
+   [
+    "#A7BBC4",
+    "#AEB6C0"
+   ],
+   [
+    "#E6F8FA",
+    "#F2FFFF"
+   ],
+   [
+    "#4A413A",
+    "#463B44"
+   ],
+   [
+    "#BA7B38",
+    "#A27A2E"
+   ],
+   [
+    "#F2FFFF",
+    "#FFFFFF"
+   ],
+   [
+    "#FFF1F4",
+    "#FFFFFF"
+   ]
+  ],
+  "pixelsRecoloured": 12,
+  "zeroedInvisible": 2486,
+  "transparent": 2486
+ },
+ "item.boarding-charge": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 64,
+  "coloursAfter": 32,
+  "inPalette": 64,
+  "merges": [
+   [
+    "#2E333C",
+    "#2C2F3A"
+   ],
+   [
+    "#47596B",
+    "#4A5060"
+   ],
+   [
+    "#927862",
+    "#727A88"
+   ],
+   [
+    "#9C4630",
+    "#963A3E"
+   ],
+   [
+    "#A0A8B0",
+    "#AEB6C0"
+   ],
+   [
+    "#B29CC4",
+    "#AEB6C0"
+   ],
+   [
+    "#C4557F",
+    "#C35454"
+   ],
+   [
+    "#D2D6D4",
+    "#E0CBE2"
+   ],
+   [
+    "#D9A21E",
+    "#D4AE4C"
+   ],
+   [
+    "#E6F8FA",
+    "#E6E9EA"
+   ],
+   [
+    "#E9A66A",
+    "#E2AD58"
+   ],
+   [
+    "#FFF1F4",
+    "#E6E9EA"
+   ],
+   [
+    "#FFFBD0",
+    "#FFF6D8"
+   ],
+   [
+    "#B5532E",
+    "#C96F3F"
+   ],
+   [
+    "#BFA583",
+    "#E2AD58"
+   ],
+   [
+    "#BFC5CC",
+    "#AEB6C0"
+   ],
+   [
+    "#E0CBE2",
+    "#DCE5EA"
+   ],
+   [
+    "#262B38",
+    "#2C2F3A"
+   ],
+   [
+    "#2B2622",
+    "#2A2530"
+   ],
+   [
+    "#352B54",
+    "#2C2F50"
+   ],
+   [
+    "#463B44",
+    "#3C4354"
+   ],
+   [
+    "#FBE3B0",
+    "#FFD0BC"
+   ],
+   [
+    "#C96F3F",
+    "#CE6A4A"
+   ],
+   [
+    "#483022",
+    "#3A2A1C"
+   ],
+   [
+    "#4A3F66",
+    "#4A5060"
+   ],
+   [
+    "#7A5A12",
+    "#6B4A22"
+   ],
+   [
+    "#8D94A0",
+    "#8690A3"
+   ],
+   [
+    "#AEB6C0",
+    "#8690A3"
+   ],
+   [
+    "#FFD27A",
+    "#FFE66B"
+   ],
+   [
+    "#BA7B38",
+    "#A27A2E"
+   ],
+   [
+    "#2C2F3A",
+    "#2A2530"
+   ],
+   [
+    "#E6E9EA",
+    "#DCE5EA"
+   ]
+  ],
+  "pixelsRecoloured": 85,
+  "zeroedInvisible": 2156,
+  "transparent": 2156
+ },
+ "item.fuel-cell": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 41,
+  "coloursAfter": 32,
+  "inPalette": 41,
+  "merges": [
+   [
+    "#6A5650",
+    "#6F6355"
+   ],
+   [
+    "#1B1D33",
+    "#1B1E24"
+   ],
+   [
+    "#6F6355",
+    "#5E6470"
+   ],
+   [
+    "#A0A8B0",
+    "#AEB6C0"
+   ],
+   [
+    "#4A515D",
+    "#4A5060"
+   ],
+   [
+    "#5B6478",
+    "#5E6470"
+   ],
+   [
+    "#963A3E",
+    "#B5532E"
+   ],
+   [
+    "#C35454",
+    "#CE6A4A"
+   ],
+   [
+    "#FFE66B",
+    "#F08A3C"
+   ]
+  ],
+  "pixelsRecoloured": 21,
+  "zeroedInvisible": 2753,
+  "transparent": 2753
+ },
+ "item.nickel-ore": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 27,
+  "coloursAfter": 27,
+  "inPalette": 27,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 2466,
+  "transparent": 2466
+ },
+ "item.volatile-ice": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 14,
+  "coloursAfter": 14,
+  "inPalette": 14,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 3328,
+  "transparent": 3328
+ },
+ "item.xenon-gas": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 46,
+  "coloursAfter": 32,
+  "inPalette": 46,
+  "merges": [
+   [
+    "#483022",
+    "#3A2A1C"
+   ],
+   [
+    "#BA7B38",
+    "#A27A2E"
+   ],
+   [
+    "#E2AD58",
+    "#D4AE4C"
+   ],
+   [
+    "#FFF1F4",
+    "#FFFFFF"
+   ],
+   [
+    "#FFF6D8",
+    "#E6E9EA"
+   ],
+   [
+    "#352B54",
+    "#2C2F50"
+   ],
+   [
+    "#6F6355",
+    "#5B6478"
+   ],
+   [
+    "#E9A66A",
+    "#D4AE4C"
+   ],
+   [
+    "#FFD27A",
+    "#D4AE4C"
+   ],
+   [
+    "#3A2A1C",
+    "#2B2622"
+   ],
+   [
+    "#47596B",
+    "#435A73"
+   ],
+   [
+    "#E6E9EA",
+    "#E6F8FA"
+   ],
+   [
+    "#F2FFFF",
+    "#FFFFFF"
+   ],
+   [
+    "#262B38",
+    "#26313E"
+   ]
+  ],
+  "pixelsRecoloured": 29,
+  "zeroedInvisible": 2902,
+  "transparent": 2902
+ },
+ "item.alloy-plates": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 33,
+  "coloursAfter": 32,
+  "inPalette": 33,
+  "merges": [
+   [
+    "#737C89",
+    "#727A88"
+   ]
+  ],
+  "pixelsRecoloured": 1,
+  "zeroedInvisible": 2182,
+  "transparent": 2182
+ },
+ "item.comet-specimen": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 37,
+  "coloursAfter": 32,
+  "inPalette": 37,
+  "merges": [
+   [
+    "#2C2F3A",
+    "#2E333C"
+   ],
+   [
+    "#4A515D",
+    "#6A5650"
+   ],
+   [
+    "#F2FFFF",
+    "#E6F8FA"
+   ],
+   [
+    "#1B1D33",
+    "#152137"
+   ],
+   [
+    "#1E3A4C",
+    "#16434F"
+   ]
+  ],
+  "pixelsRecoloured": 7,
+  "zeroedInvisible": 2666,
+  "transparent": 2666
+ },
+ "item.copper-wire": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 25,
+  "coloursAfter": 25,
+  "inPalette": 25,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 2594,
+  "transparent": 2594
+ },
+ "item.carbon-composite": {
+  "pick": 2,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 12,
+  "coloursAfter": 12,
+  "inPalette": 12,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 2510,
+  "transparent": 2510
+ },
+ "item.optical-lattice": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 41,
+  "coloursAfter": 32,
+  "inPalette": 41,
+  "merges": [
+   [
+    "#4A515D",
+    "#4A3F66"
+   ],
+   [
+    "#512636",
+    "#4A1F45"
+   ],
+   [
+    "#998A74",
+    "#927862"
+   ],
+   [
+    "#DCE5EA",
+    "#E6E9EA"
+   ],
+   [
+    "#F08A3C",
+    "#EF8269"
+   ],
+   [
+    "#F6E08E",
+    "#FFD27A"
+   ],
+   [
+    "#FFD6A8",
+    "#FFD27A"
+   ],
+   [
+    "#853268",
+    "#883A47"
+   ],
+   [
+    "#963A3E",
+    "#883A47"
+   ]
+  ],
+  "pixelsRecoloured": 11,
+  "zeroedInvisible": 2741,
+  "transparent": 2741
+ },
+ "item.circuit": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 38,
+  "coloursAfter": 32,
+  "inPalette": 38,
+  "merges": [
+   [
+    "#2C2F50",
+    "#2E333C"
+   ],
+   [
+    "#3C4354",
+    "#4A5060"
+   ],
+   [
+    "#4A413A",
+    "#2E333C"
+   ],
+   [
+    "#BFC5CC",
+    "#C7B99C"
+   ],
+   [
+    "#C35454",
+    "#CE6A4A"
+   ],
+   [
+    "#E6E9EA",
+    "#DCE5EA"
+   ]
+  ],
+  "pixelsRecoloured": 6,
+  "zeroedInvisible": 2428,
+  "transparent": 2428
+ },
+ "item.power-core": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 45,
+  "coloursAfter": 32,
+  "inPalette": 45,
+  "merges": [
+   [
+    "#262B38",
+    "#2C2F3A"
+   ],
+   [
+    "#3A6A82",
+    "#47596B"
+   ],
+   [
+    "#8690A3",
+    "#8D94A0"
+   ],
+   [
+    "#998A74",
+    "#927862"
+   ],
+   [
+    "#DCE5EA",
+    "#E6E9EA"
+   ],
+   [
+    "#F2FFFF",
+    "#FFFFFF"
+   ],
+   [
+    "#1F7A7A",
+    "#398B89"
+   ],
+   [
+    "#3A4658",
+    "#3C4354"
+   ],
+   [
+    "#47596B",
+    "#4A5060"
+   ],
+   [
+    "#BFC5CC",
+    "#D2D6D4"
+   ],
+   [
+    "#E6E9EA",
+    "#D7E0DE"
+   ],
+   [
+    "#BFA583",
+    "#A0A8B0"
+   ],
+   [
+    "#4A413A",
+    "#463B44"
+   ]
+  ],
+  "pixelsRecoloured": 21,
+  "zeroedInvisible": 2104,
+  "transparent": 2104
+ },
+ "item.drone-chassis": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 36,
+  "coloursAfter": 32,
+  "inPalette": 36,
+  "merges": [
+   [
+    "#A27A2E",
+    "#BA7B38"
+   ],
+   [
+    "#A9B8C6",
+    "#AEB6C0"
+   ],
+   [
+    "#6F6355",
+    "#6A5650"
+   ],
+   [
+    "#4A413A",
+    "#463B44"
+   ]
+  ],
+  "pixelsRecoloured": 7,
+  "zeroedInvisible": 3301,
+  "transparent": 3301
+ },
+ "item.shield-coil": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 27,
+  "coloursAfter": 27,
+  "inPalette": 27,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 2800,
+  "transparent": 2800
+ },
+ "item.biomass": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 33,
+  "coloursAfter": 32,
+  "inPalette": 33,
+  "merges": [
+   [
+    "#1E3A4C",
+    "#253651"
+   ]
+  ],
+  "pixelsRecoloured": 1,
+  "zeroedInvisible": 2583,
+  "transparent": 2583
+ },
+ "item.chitin": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 26,
+  "coloursAfter": 26,
+  "inPalette": 26,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 2349,
+  "transparent": 2349
+ },
+ "item.relic-fragment": {
+  "pick": 2,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 25,
+  "coloursAfter": 25,
+  "inPalette": 25,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 2880,
+  "transparent": 2880
+ },
+ "item.bio-gel": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 11,
+  "coloursAfter": 11,
+  "inPalette": 11,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 2668,
+  "transparent": 2668
+ },
+ "item.adaptive-plate": {
+  "pick": 2,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 46,
+  "coloursAfter": 32,
+  "inPalette": 46,
+  "merges": [
+   [
+    "#483022",
+    "#3B1F1E"
+   ],
+   [
+    "#D4AE4C",
+    "#E2AD58"
+   ],
+   [
+    "#2B2622",
+    "#2A2530"
+   ],
+   [
+    "#C96F3F",
+    "#CE6A4A"
+   ],
+   [
+    "#BFC5CC",
+    "#D2D6D4"
+   ],
+   [
+    "#F08A3C",
+    "#EF8269"
+   ],
+   [
+    "#6A5650",
+    "#6F6355"
+   ],
+   [
+    "#A0A8B0",
+    "#8D94A0"
+   ],
+   [
+    "#E9A66A",
+    "#EFA869"
+   ],
+   [
+    "#EE8E94",
+    "#EF8269"
+   ],
+   [
+    "#FFD6A8",
+    "#F6E08E"
+   ],
+   [
+    "#6B4A22",
+    "#81502E"
+   ],
+   [
+    "#CE6A4A",
+    "#BA7B38"
+   ],
+   [
+    "#E2AD58",
+    "#EFA869"
+   ]
+  ],
+  "pixelsRecoloured": 51,
+  "zeroedInvisible": 2242,
+  "transparent": 2242
+ },
+ "item.relic-core": {
+  "pick": 2,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 18,
+  "coloursAfter": 18,
+  "inPalette": 18,
+  "merges": [],
+  "pixelsRecoloured": 0,
+  "zeroedInvisible": 2824,
+  "transparent": 2824
+ },
+ "item.research-sample": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 52,
+  "coloursAfter": 32,
+  "inPalette": 52,
+  "merges": [
+   [
+    "#12383E",
+    "#253C35"
+   ],
+   [
+    "#152137",
+    "#1B1E24"
+   ],
+   [
+    "#2E333C",
+    "#2C2F3A"
+   ],
+   [
+    "#3A2A1C",
+    "#3B1F1E"
+   ],
+   [
+    "#3A6A82",
+    "#1E5A7A"
+   ],
+   [
+    "#454A75",
+    "#4A515D"
+   ],
+   [
+    "#6BA3B8",
+    "#8D94A0"
+   ],
+   [
+    "#6F6355",
+    "#6A5650"
+   ],
+   [
+    "#927862",
+    "#998A74"
+   ],
+   [
+    "#963A3E",
+    "#9C4630"
+   ],
+   [
+    "#D9A21E",
+    "#BA7B38"
+   ],
+   [
+    "#EF8269",
+    "#BFA583"
+   ],
+   [
+    "#14171F",
+    "#1B1E24"
+   ],
+   [
+    "#3FA3C9",
+    "#3F6FD8"
+   ],
+   [
+    "#7FB4FF",
+    "#9EE6F5"
+   ],
+   [
+    "#8D94A0",
+    "#737C89"
+   ],
+   [
+    "#C7B99C",
+    "#BFA583"
+   ],
+   [
+    "#E2E7A0",
+    "#FFE66B"
+   ],
+   [
+    "#2C2F3A",
+    "#2A2530"
+   ],
+   [
+    "#9EE6F5",
+    "#AEB6C0"
+   ]
+  ],
+  "pixelsRecoloured": 31,
+  "zeroedInvisible": 2288,
+  "transparent": 2288
+ },
+ "item.farwatch-probe": {
+  "pick": 1,
+  "size": [
+   64,
+   64
+  ],
+  "coloursBefore": 40,
+  "coloursAfter": 32,
+  "inPalette": 40,
+  "merges": [
+   [
+    "#1B1E24",
+    "#14171F"
+   ],
+   [
+    "#3C4354",
+    "#463B44"
+   ],
+   [
+    "#A0A8B0",
+    "#AEB6C0"
+   ],
+   [
+    "#FFF1F4",
+    "#FFFFFF"
+   ],
+   [
+    "#6F6355",
+    "#6A5650"
+   ],
+   [
+    "#998A74",
+    "#737C89"
+   ],
+   [
+    "#C35454",
+    "#963A3E"
+   ],
+   [
+    "#5A2130",
+    "#6B2F27"
+   ]
+  ],
+  "pixelsRecoloured": 13,
+  "zeroedInvisible": 3145,
+  "transparent": 3145
+ }
+}

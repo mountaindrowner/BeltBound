@@ -1,0 +1,70 @@
+{
+  "asset": "scene.dock.foundry-exchange",
+  "batch": "M6-ART-WORLD",
+  "date": "2026-12-01T23:38:44.387483+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original 16-bit sci-fi space adventure pixel art scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, strong readable silhouettes, mostly dark mid-tone values with a calm empty area in the middle so text panels laid over it stay readable. Inside the Foundry Exchange, an insectoid Klykk trade hub in a red star system: a hexagonal trading hall under a glass dome, ribbed brass arches with riveted joints, three-fingered mechanical cargo manipulators moving crates along rails, hexagonal docking pods with amber lamps, big hoppers of copper and iron ore, tall brass tally boards of glowing amber marks grouped in threes (abstract marks only). Through the dome, a small red star and a huge brass ringed giant with a rust storm. Brass, rust and deep red palette with warm forge glow. Wide cinematic interior view from a docked ship's berth. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame.",
+    "image_size": {
+      "width": 480,
+      "height": 270
+    },
+    "no_background": false,
+    "target_palette": {
+      "max_colors": 64
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/scene.intro.01-reach.png"
+      },
+      "size": {
+        "width": 480,
+        "height": 270
+      },
+      "usage_description": "art style only: pixel density, dithering, outline and shading of this scene series; not its subject or colours"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    }
+  },
+  "note": "main pass: one call per station",
+  "candidateIndex": 0,
+  "candidatesInCall": 1,
+  "backgroundJobId": "ffae09c8-9246-4c53-a0b4-4d2236f9996d",
+  "objectId": null,
+  "usage": {
+    "type": "generations",
+    "generations": 25.0
+  },
+  "generationsCharged": 25.0,
+  "chargeSource": "receipt",
+  "status": "completed",
+  "files": [
+    "1.png"
+  ],
+  "responseMeta": {
+    "seed": 891352090,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 25
+    },
+    "generation_id": "cb0047c5-833f-4712-b80a-8fe5acf8dfb7",
+    "usage_cost_usd": 0.15,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-12-01T23:38:50.877461+00:00",
+    "original_image_n_colors": 1748,
+    "quantized_image_n_colors": 64
+  },
+  "approval": "candidate"
+}
