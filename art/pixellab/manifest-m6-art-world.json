@@ -269,7 +269,13 @@
       "references": [
         "art/style/palette.json swatch (forced palette)"
       ],
-      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a sealed metal coolant canister with a teal fluid window and a hazard band"
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a sealed metal coolant canister with a teal fluid window and a hazard band",
+      "retakes": [
+        {
+          "reason": "take 1 has a label of fake letters on the canister (no text allowed)",
+          "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no letters, no labels, no background: a sealed steel coolant canister with a round teal glass window showing blue-green fluid and two plain yellow-and-black hazard stripes, no label"
+        }
+      ]
     },
     {
       "assetId": "item.boarding-charge",
@@ -377,7 +383,13 @@
       "references": [
         "art/style/palette.json swatch (forced palette)"
       ],
-      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a black carbon-fibre composite panel with a woven texture"
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a black carbon-fibre composite panel with a woven texture",
+      "retakes": [
+        {
+          "reason": "take 1 is a flat dark square that does not read as an object at 64 px",
+          "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no letters, no labels, no background: a thick slab of black carbon-fibre composite seen at an angle, its cut edge showing layered sheets and a glossy woven diamond texture on top"
+        }
+      ]
     },
     {
       "assetId": "item.optical-lattice",
@@ -461,7 +473,13 @@
       "references": [
         "art/style/palette.json swatch (forced palette)"
       ],
-      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a curved moulted plate of glossy brown insect chitin shell"
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a curved moulted plate of glossy brown insect chitin shell",
+      "retakes": [
+        {
+          "reason": "take 1 reads as a pastry or larva",
+          "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no letters, no labels, no background: one large flat curved plate of glossy dark-brown insect shell, like a beetle's moulted back plate, with ridged segments and a lighter edge"
+        }
+      ]
     },
     {
       "assetId": "item.relic-fragment",
@@ -473,7 +491,13 @@
       "references": [
         "art/style/palette.json swatch (forced palette)"
       ],
-      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a broken shard of pale ancient alien alloy with a thin glowing blue seam line"
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a broken shard of pale ancient alien alloy with a thin glowing blue seam line",
+      "retakes": [
+        {
+          "reason": "take 1 is a pale rock with no seam, so it does not read as a relic",
+          "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no letters, no labels, no background: a broken angular shard of pale white ancient alloy with sharp straight edges and one thin bright pale-blue glowing seam line running across it"
+        }
+      ]
     },
     {
       "assetId": "item.bio-gel",
@@ -497,7 +521,13 @@
       "references": [
         "art/style/palette.json swatch (forced palette)"
       ],
-      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: an armour plate of brown chitin and grey alloy layered together with glowing green gel seams"
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: an armour plate of brown chitin and grey alloy layered together with glowing green gel seams",
+      "retakes": [
+        {
+          "reason": "take 1 reads as a heraldic shield, with no chitin or living gel",
+          "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no letters, no labels, no background: a curved armour plate made of a brown insect-chitin shell bonded onto a grey metal backing, thin glowing green living-gel seams running between the layers"
+        }
+      ]
     },
     {
       "assetId": "item.relic-core",
@@ -509,7 +539,13 @@
       "references": [
         "art/style/palette.json swatch (forced palette)"
       ],
-      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a reassembled ancient relic core: faceted black glass with pale blue seam light"
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a reassembled ancient relic core: faceted black glass with pale blue seam light",
+      "retakes": [
+        {
+          "reason": "take 1 is a black blob without the seam light that marks Meridian relics",
+          "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no letters, no labels, no background: a faceted gem-like core of black glass the size of a fist, cracked and rejoined, with thin bright pale-blue seams of light running between its facets and a soft blue glow"
+        }
+      ]
     },
     {
       "assetId": "item.research-sample",
