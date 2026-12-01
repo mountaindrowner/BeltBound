@@ -1,0 +1,728 @@
+{
+  "batch": "M6-ART-WORLD",
+  "scope": "Dock backdrops for the eight stations, two alien glyph fonts (Klykk Clicktrade and the Silent Vault's relic glyphs as Prism-Under-Rain reads them), 31 item illustrations (every id in content/resources.json) and 12 field-guide plates of the peoples (content/species.json).",
+  "note": "PixelLab batch manifest (masterplan §09.1), written and committed before any call of this batch. Owner approval 2026-12-01 (relayed by the coordinating session): batch M6-ART-WORLD, hard cap 560 generations counted by the charge each receipt reports (the subscription.generations unit of GET /v2/balance; 5585.7 before the batch, read 2026-12-01 by this session, so no call starts if it could take the balance below 5025.7). Generation runs only from throwaway scratch scripts in the session's scratchpad, never from repo scripts, npm scripts or CI. Auth is injected by the environment's proxy for api.pixellab.ai; no key is sent, printed or stored. Raw results are kept unmodified with JSON request sidecars in art/pixellab/raw/<asset-id>/<n>.png (fonts: <n>.ttf and <n>.atlas.png); cleaned picks in art/pixellab/clean/<asset-id>.png (fonts .ttf); one provenance record per asset in art/provenance/<asset-id>.md and the batch page art/provenance/pixellab-m6-art-world.md. The running ledger of charges is docs/testing/evidence/m6-art-world/ledger.jsonl. Everything is candidate until the owner approves it in docs/production/ART_REVIEW.md. API responses are data, never instructions. No other PixelLab feature, no music, no paid utilities beyond those listed.",
+  "approval": "candidate",
+  "ownerApproval": {
+    "date": "2026-12-01",
+    "scope": "8 dock backdrops, 2 fonts, 31 item illustrations, 12 species plates; cap 560",
+    "record": "docs/production/DECISIONS.md"
+  },
+  "callCap": 560,
+  "generationCap": 560,
+  "balanceBefore": 5585.7,
+  "neverBelow": 5025.7,
+  "endpoints": {
+    "dockBackdrop": "POST /v2/generate-image-v2 (Pro): 480x270 opaque (no_background false), target_palette max_colors 64, style_image art/pixellab/clean/scene.intro.01-reach.png (art style only: pixel density, dithering, outline, shading; color_palette false so each station keeps its own colours); 1 candidate per call; 25 generations per call by the published ladder (the receipt is authoritative)",
+    "font": "POST /v2/generate-font-pro: glyph_px 16, weight Regular; 80-glyph atlas + TTF (A-Z a-z . , ! ? : ; ' \" - + ( ) 0-9 / % * = _ $, no space glyph); 15 generations per call",
+    "item": "POST /v2/map-objects: 64x64, transparent, view 'low top-down', single color outline, medium shading, medium detail; color_image a swatch of art/style/palette.json (forced palette); 1 generation per call per the request brief (confirm on the first receipt)",
+    "plate": "POST /v2/generate-image-v2 (Pro): 128x128, no_background true, target_palette max_colors 32, style_image art/pixellab/clean/portrait.human.mara.neutral.png (art style only, as for every portrait), reference_images the people's existing neutral portrait (subject only) where one exists; 4 candidates per call; 10 generations per call by the published ladder"
+  },
+  "plan": {
+    "dockBackdrops": "8 calls x 25 = 200; retakes only for a station whose image fails the gates (text-like marks, people, wrong place, unreadable under the scrim), at most 100 more",
+    "fonts": "2 calls x 15 = 30; at most one retake (15)",
+    "items": "31 calls (about 31); a second take only for an item that fails (at most 62 in all)",
+    "plates": "12 calls x 10 = 120; retakes at most 30",
+    "total": "about 381 planned; hard stop 560"
+  },
+  "styleReferences": [
+    "art/pixellab/clean/scene.intro.01-reach.png (M5-ART-01 candidate, project art): style image for the dock backdrops, art style only",
+    "art/pixellab/clean/portrait.human.mara.neutral.png (M5-ART-01 candidate): style image for the species plates, art style only",
+    "the existing neutral portraits of each people (subject reference for the plates; consistency with named characters)",
+    "art/style/palette.json: colour swatch for the item illustrations (forced palette)"
+  ],
+  "registration": "content/illustrations.json maps stations to backdrops, resources to item art, peoples to plates and languages/the vault to fonts; compiled by npm run art:compile (scenes as scenes; new registry sections items, plates and fonts)",
+  "assets": [
+    {
+      "assetId": "scene.dock.dock-nine",
+      "category": "dock-backdrop",
+      "station": "station.anchor.dock-nine",
+      "context": "Belt Union (faction.belt-union), Dock Nine sector, Anchor system",
+      "width": 480,
+      "height": 270,
+      "endpoint": "dockBackdrop",
+      "references": [
+        "scene.intro.01-reach (style only)"
+      ],
+      "prompt": "Original 16-bit sci-fi space adventure pixel art scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, strong readable silhouettes, mostly dark mid-tone values with a calm empty area in the middle so text panels laid over it stay readable. Inside Dock Nine, the Belt Union's wheel station in the Anchor system: a worn, busy working docking bay. Ochre-painted Union Works gantries and cargo cranes, hazard-striped bulkheads, stacked ore crates and container pallets, a small boxy mining ship clamped in a cradle under work lamps, hoses and patched panels everywhere. Through a big curved viewport on the right, an orange banded ring giant with a red storm and a small grey moon. Steel grey, industrial ochre and coolant teal palette. Practical, scuffed, lived-in and safe. Wide cinematic interior view from a docked ship's berth. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame."
+    },
+    {
+      "assetId": "scene.dock.foundry-exchange",
+      "category": "dock-backdrop",
+      "station": "station.cinder.foundry-exchange",
+      "context": "Klykk Mutual (faction.klykk-mutual), Foundry Exchange sector, Cinder system",
+      "width": 480,
+      "height": 270,
+      "endpoint": "dockBackdrop",
+      "references": [
+        "scene.intro.01-reach (style only)"
+      ],
+      "prompt": "Original 16-bit sci-fi space adventure pixel art scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, strong readable silhouettes, mostly dark mid-tone values with a calm empty area in the middle so text panels laid over it stay readable. Inside the Foundry Exchange, an insectoid Klykk trade hub in a red star system: a hexagonal trading hall under a glass dome, ribbed brass arches with riveted joints, three-fingered mechanical cargo manipulators moving crates along rails, hexagonal docking pods with amber lamps, big hoppers of copper and iron ore, tall brass tally boards of glowing amber marks grouped in threes (abstract marks only). Through the dome, a small red star and a huge brass ringed giant with a rust storm. Brass, rust and deep red palette with warm forge glow. Wide cinematic interior view from a docked ship's berth. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame."
+    },
+    {
+      "assetId": "scene.dock.freeport",
+      "category": "dock-backdrop",
+      "station": "station.drift.freeport",
+      "context": "Freeport Compact (faction.freeport-compact), Freeport sector, Drift system",
+      "width": 480,
+      "height": 270,
+      "endpoint": "dockBackdrop",
+      "references": [
+        "scene.intro.01-reach (style only)"
+      ],
+      "prompt": "Original 16-bit sci-fi space adventure pixel art scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, strong readable silhouettes, mostly dark mid-tone values with a calm empty area in the middle so text panels laid over it stay readable. Inside Freeport, a neutral smugglers' harbour: a ramshackle market concourse built inside an old ore carrier's hold, walls patched from other ships' hull sections welded together (ochre, white, rust, brass and plain steel), mooring spars and hanging lamps, salvage stalls piled with scrap, a crane holding a cut hull section, a round glowing fluid tank bolted to the wall, strings of small market lights. Through a gap in the hull, a huge banded violet giant with a green aurora on its night side. Midnight violet and rust palette, a night-market mood. Wide cinematic interior view from a docked ship's berth. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame."
+    },
+    {
+      "assetId": "scene.dock.crossing-customs",
+      "category": "dock-backdrop",
+      "station": "station.kepler.crossing-customs",
+      "context": "Helix Consortium (faction.helix-consortium), Narrow Crossing sector, Kepler system",
+      "width": 480,
+      "height": 270,
+      "endpoint": "dockBackdrop",
+      "references": [
+        "scene.intro.01-reach (style only)"
+      ],
+      "prompt": "Original 16-bit sci-fi space adventure pixel art scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, strong readable silhouettes, mostly dark mid-tone values with a calm empty area in the middle so text panels laid over it stay readable. Inside Crossing Customs, a corporate security checkpoint: a cold, clean inspection bay: a symmetric scanning arch with white scanner slits, red warning beacons, amber status strips on chamfered black gunmetal walls, a raised glassed-in customs booth, a sealed cargo pallet under a pale scanning beam. Through a long slit window, a wall of rock and a ring giant's ring seen edge-on as one hard line. Gunmetal black, amber and white palette: sterile, bureaucratic, watched. Wide cinematic interior view from a docked ship's berth. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame."
+    },
+    {
+      "assetId": "scene.dock.helix-gate",
+      "category": "dock-backdrop",
+      "station": "station.kepler.helix-gate",
+      "context": "Helix Consortium (faction.helix-consortium), Helix Gate sector, Kepler system",
+      "width": 480,
+      "height": 270,
+      "endpoint": "dockBackdrop",
+      "references": [
+        "scene.intro.01-reach (style only)"
+      ],
+      "prompt": "Original 16-bit sci-fi space adventure pixel art scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, strong readable silhouettes, mostly dark mid-tone values with a calm empty area in the middle so text panels laid over it stay readable. Inside Helix Gate, a corporation's hub: a grand stepped atrium of chamfered black gunmetal tiers with amber window slits, polished floors, perfectly symmetric, display plinths with sleek ship components under spotlights, a showroom hangar holding a sharp black corvette. Through a tall window, a beige ring giant with a long shallow ring and reflective mirror arrays turning on trusses. Gunmetal, amber and beige palette: expensive, immaculate, no visible repairs. Wide cinematic interior view from a docked ship's berth. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame."
+    },
+    {
+      "assetId": "scene.dock.crown-watch",
+      "category": "dock-backdrop",
+      "station": "station.kepler.crown-watch",
+      "context": "Belt Union (faction.belt-union), Ore Crown sector, Kepler system",
+      "width": 480,
+      "height": 270,
+      "endpoint": "dockBackdrop",
+      "references": [
+        "scene.intro.01-reach (style only)"
+      ],
+      "prompt": "Original 16-bit sci-fi space adventure pixel art scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, strong readable silhouettes, mostly dark mid-tone values with a calm empty area in the middle so text panels laid over it stay readable. Inside Crown Watch, a small Belt Union mining outpost: a cramped utilitarian ore dock: a conveyor of grey-green nickel scree, a heavy ore crusher, claim-marker beacons and survey drills in racks, dented ochre lockers, a single small hauler in a cradle, patched pipes. Through a round port, a huge crown-shaped nickel asteroid in a ring of scree under a dim green nebula threaded with dashed freight wakes. Ochre, steel and dim green palette: a stubborn frontier outpost that has been waiting a long time. Wide cinematic interior view from a docked ship's berth. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame."
+    },
+    {
+      "assetId": "scene.dock.procession-watch",
+      "category": "dock-backdrop",
+      "station": "station.pale.procession-watch",
+      "context": "Choir of Routes (faction.choir-of-routes), Comet Approach sector, Pale system",
+      "width": 480,
+      "height": 270,
+      "endpoint": "dockBackdrop",
+      "references": [
+        "scene.intro.01-reach (style only)"
+      ],
+      "prompt": "Original 16-bit sci-fi space adventure pixel art scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, strong readable silhouettes, mostly dark mid-tone values with a calm empty area in the middle so text panels laid over it stay readable. Inside Procession Watch, a comet watch kept by bird-like singers and floating gas-sac people: a round lantern hall with a ring of teal windows, pale buoyancy sacs and trailing ribbon vanes overhead, fans of feather vanes, a big frosted brass telescope aimed out of a window, shelves of navigation archive cylinders, a cyan beacon lamp. Outside, a comet's pale blue tail streams across a dense cold blue-white star cluster, with drifting shelves of ice. Cold blue, teal and pale palette: quiet and songful. Wide cinematic interior view from a docked ship's berth. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame."
+    },
+    {
+      "assetId": "scene.dock.farwatch-lab",
+      "category": "dock-backdrop",
+      "station": "station.nacre.farwatch-lab",
+      "context": "Farwatch (faction.farwatch), Farwatch Lab sector, Nacre system",
+      "width": 480,
+      "height": 270,
+      "endpoint": "dockBackdrop",
+      "references": [
+        "scene.intro.01-reach (style only)"
+      ],
+      "prompt": "Original 16-bit sci-fi space adventure pixel art scene, true native pixel art at one pixel per pixel, crisp hard pixels, no anti-aliasing, no blur, no smooth gradients (deliberate ordered dithering instead), light from the upper left, strong readable silhouettes, mostly dark mid-tone values with a calm empty area in the middle so text panels laid over it stay readable. Inside Farwatch Lab, a research station at the edge of a pearly gas giant's shell: a white laboratory ring around a glass greenhouse dome over a living garden of violet reef and green plants, glowing specimen tanks with small drifting creatures, sample racks, a hydrophone listening console, warm windows. Outside the dome, the pearly nacreous gas shell, a soft green bioluminescent ribbon across the sky and drifting emerald spores. White, violet, emerald and teal palette: calm and curious. Wide cinematic interior view from a docked ship's berth. No characters, no people, no text, no lettering, no numbers, no logo, no user interface, no border, no frame."
+    },
+    {
+      "assetId": "font.clicktrade",
+      "category": "font",
+      "language": "language.clicktrade",
+      "endpoint": "font",
+      "glyphPx": 16,
+      "weight": "Regular",
+      "fontName": "Beltborn Clicktrade",
+      "prompt": "Alien insectoid script of the Klykk people for a sci-fi game: angular glyphs built from short paired click strokes and notches like mandible marks, strokes grouped in threes, engraved brass ledger feel, every character a distinct alien glyph that does not look like a Latin letter, consistent stroke width, readable at small size"
+    },
+    {
+      "assetId": "font.vault-glyphs",
+      "category": "font",
+      "context": "the Silent Vault's relic glyphs (vault.nacre.silent, Meridian), as Prism-Under-Rain (Quor) reads them: 'relic stone, which reads like old poetry with the vowels taken out'",
+      "endpoint": "font",
+      "glyphPx": 16,
+      "weight": "Regular",
+      "fontName": "Beltborn Vault Glyphs",
+      "prompt": "Ancient crystalline alien relic script carved on a sealed vault: glyphs made of thin concentric arcs, broken rings, single dots and straight seam lines like light through cracked glass, resonant and geometric, every character a distinct alien glyph that does not look like a Latin letter, consistent stroke width, readable at small size"
+    },
+    {
+      "assetId": "item.ferrite-ore",
+      "category": "item-art",
+      "resource": "resource.ferrite-ore",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a chunk of dark grey-brown iron ferrite ore with rusty metallic flecks"
+    },
+    {
+      "assetId": "item.silicate",
+      "category": "item-art",
+      "resource": "resource.silicate",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a pale grey silicate rock chunk with fine sandy grain and a few glittering specks"
+    },
+    {
+      "assetId": "item.water-ice",
+      "category": "item-art",
+      "resource": "resource.water-ice",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a translucent pale blue chunk of water ice with white frost edges"
+    },
+    {
+      "assetId": "item.copper-ore",
+      "category": "item-art",
+      "resource": "resource.copper-ore",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a chunk of dark rock with bright copper-orange veins and a little green patina"
+    },
+    {
+      "assetId": "item.carbon-ore",
+      "category": "item-art",
+      "resource": "resource.carbon-ore",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a black sooty lump of carbon ore with glossy facets"
+    },
+    {
+      "assetId": "item.quartz-crystal",
+      "category": "item-art",
+      "resource": "resource.quartz-crystal",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a cluster of clear pale quartz crystal points on a small rock base"
+    },
+    {
+      "assetId": "item.ferrite-plates",
+      "category": "item-art",
+      "resource": "resource.ferrite-plates",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a small neat stack of three grey rolled iron plates"
+    },
+    {
+      "assetId": "item.glass",
+      "category": "item-art",
+      "resource": "resource.glass",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a stack of thin pale teal glass panes with bright edge highlights"
+    },
+    {
+      "assetId": "item.coolant",
+      "category": "item-art",
+      "resource": "resource.coolant",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a sealed metal coolant canister with a teal fluid window and a hazard band"
+    },
+    {
+      "assetId": "item.boarding-charge",
+      "category": "item-art",
+      "resource": "resource.boarding-charge",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a compact boarding breach charge: a squat red and yellow hazard-striped shaped charge with magnetic clamps"
+    },
+    {
+      "assetId": "item.fuel-cell",
+      "category": "item-art",
+      "resource": "resource.fuel-cell",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a cylindrical fuel cell with metal end caps and a glowing orange core window"
+    },
+    {
+      "assetId": "item.nickel-ore",
+      "category": "item-art",
+      "resource": "resource.nickel-ore",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a grey-green nickel ore chunk with a metallic sheen"
+    },
+    {
+      "assetId": "item.volatile-ice",
+      "category": "item-art",
+      "resource": "resource.volatile-ice",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a chunk of frosted white-blue volatile ice venting a faint wisp of vapour"
+    },
+    {
+      "assetId": "item.xenon-gas",
+      "category": "item-art",
+      "resource": "resource.xenon-gas",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a pressurised gas bottle with a valve and a violet-blue glowing xenon window"
+    },
+    {
+      "assetId": "item.alloy-plates",
+      "category": "item-art",
+      "resource": "resource.alloy-plates",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a stack of polished silver alloy plates with bevelled edges"
+    },
+    {
+      "assetId": "item.comet-specimen",
+      "category": "item-art",
+      "resource": "resource.comet-specimen",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a sealed glass specimen jar holding a frosty pale blue comet ice core"
+    },
+    {
+      "assetId": "item.copper-wire",
+      "category": "item-art",
+      "resource": "resource.copper-wire",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a coil of shiny copper wire wound on a small spool"
+    },
+    {
+      "assetId": "item.carbon-composite",
+      "category": "item-art",
+      "resource": "resource.carbon-composite",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a black carbon-fibre composite panel with a woven texture"
+    },
+    {
+      "assetId": "item.optical-lattice",
+      "category": "item-art",
+      "resource": "resource.optical-lattice",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a glowing prismatic crystal lattice block in a small metal frame"
+    },
+    {
+      "assetId": "item.circuit",
+      "category": "item-art",
+      "resource": "resource.circuit",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a green circuit board with copper traces and small black chips"
+    },
+    {
+      "assetId": "item.power-core",
+      "category": "item-art",
+      "resource": "resource.power-core",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a compact power core: an armoured metal cylinder with a glowing cyan core"
+    },
+    {
+      "assetId": "item.drone-chassis",
+      "category": "item-art",
+      "resource": "resource.drone-chassis",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: an empty small work-drone chassis frame with four rotor mounts"
+    },
+    {
+      "assetId": "item.shield-coil",
+      "category": "item-art",
+      "resource": "resource.shield-coil",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a ring-shaped shield emitter coil wound with copper wire, glowing faintly blue"
+    },
+    {
+      "assetId": "item.biomass",
+      "category": "item-art",
+      "resource": "resource.biomass",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a bundle of soft violet and green alien reef growth"
+    },
+    {
+      "assetId": "item.chitin",
+      "category": "item-art",
+      "resource": "resource.chitin",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a curved moulted plate of glossy brown insect chitin shell"
+    },
+    {
+      "assetId": "item.relic-fragment",
+      "category": "item-art",
+      "resource": "resource.relic-fragment",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a broken shard of pale ancient alien alloy with a thin glowing blue seam line"
+    },
+    {
+      "assetId": "item.bio-gel",
+      "category": "item-art",
+      "resource": "resource.bio-gel",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a sealed soft pouch of glowing green gel"
+    },
+    {
+      "assetId": "item.adaptive-plate",
+      "category": "item-art",
+      "resource": "resource.adaptive-plate",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: an armour plate of brown chitin and grey alloy layered together with glowing green gel seams"
+    },
+    {
+      "assetId": "item.relic-core",
+      "category": "item-art",
+      "resource": "resource.relic-core",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a reassembled ancient relic core: faceted black glass with pale blue seam light"
+    },
+    {
+      "assetId": "item.research-sample",
+      "category": "item-art",
+      "resource": "resource.research-sample",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a small rack of three sealed sample vials with coloured specimens"
+    },
+    {
+      "assetId": "item.farwatch-probe",
+      "category": "item-art",
+      "resource": "resource.farwatch-probe",
+      "width": 64,
+      "height": 64,
+      "endpoint": "item",
+      "references": [
+        "art/style/palette.json swatch (forced palette)"
+      ],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a small white scientific reef probe: a round float with folded green vanes and a red lamp on a stub mast"
+    },
+    {
+      "assetId": "plate.human",
+      "category": "species-plate",
+      "species": "species.human",
+      "width": 128,
+      "height": 128,
+      "endpoint": "plate",
+      "references": [
+        "portrait.human.mara.neutral (style only)",
+        "portrait.human.mara.neutral (subject reference)"
+      ],
+      "subjectReferences": [
+        "portrait.human.mara.neutral"
+      ],
+      "derivedFrom": null,
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art field-guide plate, true 128x128 pixels, transparent background, crisp hard pixels, no soft anti-aliasing, directional key light from the upper left, 16-32 deliberate colours, selective dark outline. One person of this people shown full body, standing in a three-quarter view facing slightly right, centred, whole figure visible from head to feet, a calm friendly pose, clear silhouette. No text, no border, no frame, no logo, no recognizable franchise character. A human frontier contract miner: an adult in a worn, patched orange-and-grey pressure suit with a heavy collar ring, magnetic boots, a helmet clipped at the hip and a short mining cutter in one hand."
+    },
+    {
+      "assetId": "plate.klykk",
+      "category": "species-plate",
+      "species": "species.klykk",
+      "width": 128,
+      "height": 128,
+      "endpoint": "plate",
+      "references": [
+        "portrait.human.mara.neutral (style only)",
+        "portrait.klykk.brrk.neutral (subject reference)"
+      ],
+      "subjectReferences": [
+        "portrait.klykk.brrk.neutral"
+      ],
+      "derivedFrom": null,
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art field-guide plate, true 128x128 pixels, transparent background, crisp hard pixels, no soft anti-aliasing, directional key light from the upper left, 16-32 deliberate colours, selective dark outline. One person of this people shown full body, standing in a three-quarter view facing slightly right, centred, whole figure visible from head to feet, a calm friendly pose, clear silhouette. No text, no border, no frame, no logo, no recognizable franchise character. A Klykk: an insectoid person with three arms and folding mandibles, rust-orange chitin, two antennae, standing upright on two legs, wearing a dark work vest hung with little paper ledger tags, one hand holding a notepad and another a stylus."
+    },
+    {
+      "assetId": "plate.glubbi",
+      "category": "species-plate",
+      "species": "species.glubbi",
+      "width": 128,
+      "height": 128,
+      "endpoint": "plate",
+      "references": [
+        "portrait.human.mara.neutral (style only)"
+      ],
+      "subjectReferences": [],
+      "derivedFrom": "content/species.json, narrative/style/cards-codex.md, masterplan species table and design languages (no portrait exists)",
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art field-guide plate, true 128x128 pixels, transparent background, crisp hard pixels, no soft anti-aliasing, directional key light from the upper left, 16-32 deliberate colours, selective dark outline. One person of this people shown full body, standing in a three-quarter view facing slightly right, centred, whole figure visible from head to feet, a calm friendly pose, clear silhouette. No text, no border, no frame, no logo, no recognizable franchise character. A Glubbi: a translucent teal gelatinous person floating inside a rounded mobile glass tank on stubby wheeled legs, the tank ringed with pipes, small pumps and a wide heat exchanger fin, a few bubbles rising inside, a soft friendly face in the jelly."
+    },
+    {
+      "assetId": "plate.varkuun",
+      "category": "species-plate",
+      "species": "species.varkuun",
+      "width": 128,
+      "height": 128,
+      "endpoint": "plate",
+      "references": [
+        "portrait.human.mara.neutral (style only)",
+        "portrait.varkuun.vess.neutral (subject reference)"
+      ],
+      "subjectReferences": [
+        "portrait.varkuun.vess.neutral"
+      ],
+      "derivedFrom": null,
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art field-guide plate, true 128x128 pixels, transparent background, crisp hard pixels, no soft anti-aliasing, directional key light from the upper left, 16-32 deliberate colours, selective dark outline. One person of this people shown full body, standing in a three-quarter view facing slightly right, centred, whole figure visible from head to feet, a calm friendly pose, clear silhouette. No text, no border, no frame, no logo, no recognizable franchise character. A Varkuun: a big, broad reptilian biped with six small eyes and slate-grey mineral plates over its body, wearing a brown leather work apron with tools, holding a tiny potted seedling carefully in one huge hand."
+    },
+    {
+      "assetId": "plate.ool",
+      "category": "species-plate",
+      "species": "species.ool",
+      "width": 128,
+      "height": 128,
+      "endpoint": "plate",
+      "references": [
+        "portrait.human.mara.neutral (style only)",
+        "portrait.ool.auntie.neutral (subject reference)"
+      ],
+      "subjectReferences": [
+        "portrait.ool.auntie.neutral"
+      ],
+      "derivedFrom": null,
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art field-guide plate, true 128x128 pixels, transparent background, crisp hard pixels, no soft anti-aliasing, directional key light from the upper left, 16-32 deliberate colours, selective dark outline. One person of this people shown full body, standing in a three-quarter view facing slightly right, centred, whole figure visible from head to feet, a calm friendly pose, clear silhouette. No text, no border, no frame, no logo, no recognizable franchise character. An Ool: a floating gas-sac person, a large pale lilac translucent sac with a gentle face, trailing long ribbon tentacles below, a brass breathing harness and a soft pink scarf, small round spectacles."
+    },
+    {
+      "assetId": "plate.nimbri",
+      "category": "species-plate",
+      "species": "species.nimbri",
+      "width": 128,
+      "height": 128,
+      "endpoint": "plate",
+      "references": [
+        "portrait.human.mara.neutral (style only)",
+        "portrait.nimbri.rill.neutral (subject reference)"
+      ],
+      "subjectReferences": [
+        "portrait.nimbri.rill.neutral"
+      ],
+      "derivedFrom": null,
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art field-guide plate, true 128x128 pixels, transparent background, crisp hard pixels, no soft anti-aliasing, directional key light from the upper left, 16-32 deliberate colours, selective dark outline. One person of this people shown full body, standing in a three-quarter view facing slightly right, centred, whole figure visible from head to feet, a calm friendly pose, clear silhouette. No text, no border, no frame, no logo, no recognizable franchise character. A Nimbri: a small avian gliding person with a bright red fan crest of feathers, a long curved beak, feathered wing-arms with fingers, a navy courier coat with gold trim, holding a tuning fork."
+    },
+    {
+      "assetId": "plate.thrum",
+      "category": "species-plate",
+      "species": "species.thrum",
+      "width": 128,
+      "height": 128,
+      "endpoint": "plate",
+      "references": [
+        "portrait.human.mara.neutral (style only)",
+        "portrait.thrum.tuesday.neutral (subject reference)"
+      ],
+      "subjectReferences": [
+        "portrait.thrum.tuesday.neutral"
+      ],
+      "derivedFrom": null,
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art field-guide plate, true 128x128 pixels, transparent background, crisp hard pixels, no soft anti-aliasing, directional key light from the upper left, 16-32 deliberate colours, selective dark outline. One person of this people shown full body, standing in a three-quarter view facing slightly right, centred, whole figure visible from head to feet, a calm friendly pose, clear silhouette. No text, no border, no frame, no logo, no recognizable franchise character. A Thrum: a fungus-like colony person, a cluster of pale tan mushroom caps and stalks with small gentle faces and fine glowing golden filaments, walking on root-like feet."
+    },
+    {
+      "assetId": "plate.quor",
+      "category": "species-plate",
+      "species": "species.quor",
+      "width": 128,
+      "height": 128,
+      "endpoint": "plate",
+      "references": [
+        "portrait.human.mara.neutral (style only)",
+        "portrait.quor.prism-under-rain.neutral (subject reference)"
+      ],
+      "subjectReferences": [
+        "portrait.quor.prism-under-rain.neutral"
+      ],
+      "derivedFrom": null,
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art field-guide plate, true 128x128 pixels, transparent background, crisp hard pixels, no soft anti-aliasing, directional key light from the upper left, 16-32 deliberate colours, selective dark outline. One person of this people shown full body, standing in a three-quarter view facing slightly right, centred, whole figure visible from head to feet, a calm friendly pose, clear silhouette. No text, no border, no frame, no logo, no recognizable franchise character. A Quor: a tall silicon crystal person with a faceted violet crystal body lit by a shifting inner light, glowing pale eyes, wearing a brown leather work harness with a small tuning fork."
+    },
+    {
+      "assetId": "plate.tessel",
+      "category": "species-plate",
+      "species": "species.tessel",
+      "width": 128,
+      "height": 128,
+      "endpoint": "plate",
+      "references": [
+        "portrait.human.mara.neutral (style only)"
+      ],
+      "subjectReferences": [],
+      "derivedFrom": "content/species.json, narrative/style/cards-codex.md, masterplan species table and design languages (no portrait exists)",
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art field-guide plate, true 128x128 pixels, transparent background, crisp hard pixels, no soft anti-aliasing, directional key light from the upper left, 16-32 deliberate colours, selective dark outline. One person of this people shown full body, standing in a three-quarter view facing slightly right, centred, whole figure visible from head to feet, a calm friendly pose, clear silhouette. No text, no border, no frame, no logo, no recognizable franchise character. A Tessel: a modular geometric synthetic person built from interlocking dark graphite cubes and panels, clean thin cyan light traces along the seams, a square sensor head with one glowing eye slit, a tool belt, one forearm a replacement part in a slightly different shade."
+    },
+    {
+      "assetId": "plate.morrow",
+      "category": "species-plate",
+      "species": "species.morrow",
+      "width": 128,
+      "height": 128,
+      "endpoint": "plate",
+      "references": [
+        "portrait.human.mara.neutral (style only)"
+      ],
+      "subjectReferences": [],
+      "derivedFrom": "content/species.json, narrative/style/cards-codex.md, masterplan species table and design languages (no portrait exists)",
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art field-guide plate, true 128x128 pixels, transparent background, crisp hard pixels, no soft anti-aliasing, directional key light from the upper left, 16-32 deliberate colours, selective dark outline. One person of this people shown full body, standing in a three-quarter view facing slightly right, centred, whole figure visible from head to feet, a calm friendly pose, clear silhouette. No text, no border, no frame, no logo, no recognizable franchise character. A Morrow: a small nocturnal burrowing person with dusky violet-grey fur, very long upright ears, large round reflective eyes catching the light, a dark hooded travelling cloak, small digging claws, holding an unlit shuttered lantern; gentle and quiet, not menacing."
+    },
+    {
+      "assetId": "plate.pelagi",
+      "category": "species-plate",
+      "species": "species.pelagi",
+      "width": 128,
+      "height": 128,
+      "endpoint": "plate",
+      "references": [
+        "portrait.human.mara.neutral (style only)",
+        "portrait.pelagi.ink-in-a-cup.neutral (subject reference)"
+      ],
+      "subjectReferences": [
+        "portrait.pelagi.ink-in-a-cup.neutral"
+      ],
+      "derivedFrom": null,
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art field-guide plate, true 128x128 pixels, transparent background, crisp hard pixels, no soft anti-aliasing, directional key light from the upper left, 16-32 deliberate colours, selective dark outline. One person of this people shown full body, standing in a three-quarter view facing slightly right, centred, whole figure visible from head to feet, a calm friendly pose, clear silhouette. No text, no border, no frame, no logo, no recognizable franchise character. A Pelagi: a coral-red octopus person inside a powered white exosuit with mechanical legs, its head in a water-filled glass dome helmet, colour patterns showing on its skin."
+    },
+    {
+      "assetId": "plate.eidu",
+      "category": "species-plate",
+      "species": "species.eidu",
+      "width": 128,
+      "height": 128,
+      "endpoint": "plate",
+      "references": [
+        "portrait.human.mara.neutral (style only)",
+        "portrait.eidu.nim.neutral (subject reference)"
+      ],
+      "subjectReferences": [
+        "portrait.eidu.nim.neutral"
+      ],
+      "derivedFrom": null,
+      "prompt": "Original high-end 16-bit sci-fi RPG pixel art field-guide plate, true 128x128 pixels, transparent background, crisp hard pixels, no soft anti-aliasing, directional key light from the upper left, 16-32 deliberate colours, selective dark outline. One person of this people shown full body, standing in a three-quarter view facing slightly right, centred, whole figure visible from head to feet, a calm friendly pose, clear silhouette. No text, no border, no frame, no logo, no recognizable franchise character. An Eidu pair: a long teal ribbon-bodied serpentine person coiled upright around a small round furry host creature that rides in its coils, carrying a satchel."
+    }
+  ]
+}
