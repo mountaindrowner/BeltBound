@@ -27,7 +27,7 @@
       "power": -15,
       "storage": 0,
       "machine": "refinery",
-      "description": "Turns raw ore into plates, glass or coolant, one batch at a time.",
+      "description": "Turns ore, silicate and ice into plates, glass, coolant, wire or composite, one batch at a time.",
       "drones": 0
     },
     {
@@ -96,7 +96,7 @@
       "storage": 0,
       "machine": "chemical",
       "drones": 0,
-      "description": "Twin reaction tanks that crack coolant and volatile ice into fuel cells.",
+      "description": "Twin reaction tanks that crack coolant and volatile ice into fuel cells and, with the plan, biomass into bio-gel.",
       "requires": {
         "flag": "licence.chemical",
         "lockedText": "Needs a chemical licence: reactive work in the Reach is licensed"
@@ -219,7 +219,7 @@
       "storage": 0,
       "machine": "assembler",
       "drones": 0,
-      "description": "A gantry of pick-and-place arms: wire and glass into circuits, crystal into optical lattice, and alloy and xenon into power cores and shield coils.",
+      "description": "A gantry of pick-and-place arms: wire and glass into circuits, crystal into optical lattice, and those into drone chassis, power cores and shield coils.",
       "requires": {
         "flag": "licence.assembler",
         "lockedText": "Needs an assembler licence"
@@ -263,7 +263,7 @@
       "power": -30,
       "storage": 0,
       "machine": "lab",
-      "description": "Clean rooms, culture vats and a relic bench: adaptive plates from chitin and bio-gel, relic cores from ruin fragments. Draws 30 power.",
+      "description": "Clean rooms, culture vats and a relic bench: adaptive plates from chitin and bio-gel, relic cores from relic fragments. Draws 30 power.",
       "requires": {
         "flag": "blueprint.plan.building.advanced-lab",
         "lockedText": "Needs the advanced lab plan (Dr. Quill's reward for chapter 6.1)"

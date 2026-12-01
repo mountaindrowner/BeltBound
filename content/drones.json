@@ -1,6 +1,6 @@
 {
   "drones": [
     { "id": "drone.mining.mk1", "name": "Mining drone", "role": "miner", "sprite": "drone.union.miner", "price": 1250, "speed": 55, "cargo": 10, "miningRateMilli": 1000, "description": "Flies to the nearest rock of the ore you choose, cuts ten units at a time and brings them home." },
-    { "id": "drone.cargo.mk1", "name": "Cargo drone", "role": "hauler", "sprite": "drone.union.hauler", "price": 900, "speed": 65, "cargo": 30, "miningRateMilli": 0, "description": "Carries thirty units from colony storage to Dock Nine and sells them at the going price." }
+    { "id": "drone.cargo.mk1", "name": "Cargo drone", "role": "hauler", "sprite": "drone.union.hauler", "price": 900, "speed": 65, "cargo": 30, "miningRateMilli": 0, "description": "Carries thirty units from colony storage to a station in the same sector and sells them at the going price." }
   ]
 }

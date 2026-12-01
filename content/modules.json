@@ -110,7 +110,7 @@
       "effects": {
         "weapon": { "dps": 22, "range": 290, "hullPermille": 1150, "shieldPermille": 800, "disablePermille": 300, "type": "explosive", "heatPerSecond": 8, "cadenceTicks": 45, "missile": { "speed": 240, "lifeSeconds": 3 } }
       },
-      "description": "Homing warheads in salvos, longest reach of any gun. Point defence can shoot them down."
+      "description": "A homing warhead every second and a half, from the longest reach of any gun. Point defence can shoot them down."
     },
     {
       "id": "module.weapon.plasma-lance-mk1",
@@ -166,7 +166,7 @@
       "unique": true,
       "kit": "kit.module.adaptive-plate",
       "effects": { "armour": { "hull": 15, "armourPermille": 60, "resist": {} }, "adaptive": { "maxPermille": 300, "perSecondPermille": 150 }, "speedPercent": -4 },
-      "description": "Living plate that hardens against whatever is hitting it: up to 30% resistance to the damage type you take most recently."
+      "description": "Living plate that hardens against whatever keeps hitting it, up to 30% resistance to one damage type. A new type starts it over."
     },
     {
       "id": "module.defence.point-defence",
@@ -197,7 +197,7 @@
       "unique": true,
       "kit": "kit.module.phase-emitter",
       "effects": { "phase": { "seconds": 3, "cooldownSeconds": 25, "heat": 15 } },
-      "description": "Tap PHASE and the ship slips half out of phase for 3 s: incoming fire and missiles pass through. 25 s to recharge."
+      "description": "Tap PHASE and the ship slips half out of phase for 3 s: incoming fire and missiles pass through. Costs 15 heat; 25 s to recharge."
     }
   ]
 }

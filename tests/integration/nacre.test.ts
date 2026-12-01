@@ -299,7 +299,7 @@ describe('biomass, chitin and relic fragments (masterplan: biomass 45, chitin 80
     s = steps(content, s, HOLD, 30 * 10);
     expect(s.cargo[CHITIN]).toBe(11);
     expect(loopLevels(content, s, 0, false).mining).toBe('loop.mining.nickel');
-    expect(selectTarget(content, s)!.detail).toMatch(/^Chitin \(armored crawler\) · \d+ left$/);
+    expect(selectTarget(content, s)!.detail).toMatch(/^Chitin \(armoured crawler\) · \d+ left$/);
     s = must(content, s, { type: 'StopMining' });
     s = travel(s, VAULT);
     s = miningAt(s, RELIC);
