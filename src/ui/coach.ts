@@ -93,7 +93,10 @@ export class Coach {
       (e) => {
         const card = this.shown;
         if (!card || card.kind !== 'lesson' || card.point.kind !== 'element' || !card.point.ack || !this.element) return;
-        if (e.target instanceof Node && this.element.contains(e.target)) deps.onDismiss(card.id);
+        // The thing itself, not the tab that reveals it (the Codex rail button on the way to Factions), and matched by
+        // its selector rather than the node last found, which a page redraw may already have replaced (M6-FIX-01).
+        const point = card.point;
+        if (e.target instanceof Element && point.selectors.some((s) => e.target instanceof Element && e.target.closest(s) !== null)) deps.onDismiss(card.id);
       },
       { capture: true },
     );

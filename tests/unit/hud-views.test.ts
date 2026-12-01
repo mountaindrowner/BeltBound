@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { actionBar, chipHint, distanceText, HUD_ICONS, KIND_ICON, STATUS_ICON, STATUS_WORDS, targetInfo, TOAST_MAX, toastIcon, toastShort, vitalsView, wayTo, type ContextAction, type TargetView } from '../../src/application/selectors.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
+import { iconFrameIds } from '../../src/ui/icons.ts';
 
 /** The flight HUD's views (M5-HUD-01): which icon, which word, which button, from the selectors' views. */
 const content = bundledContent();
@@ -65,6 +66,34 @@ describe('the target chip and the info panel (M5-HUD-01)', () => {
     const hashes = JSON.parse(readFileSync('art/recipes/expected-hashes.json', 'utf8')) as Record<string, unknown>;
     const ids = Object.keys((hashes['sprites'] ?? hashes) as Record<string, unknown>);
     for (const icon of HUD_ICONS) expect(ids.some((id) => id === `icon.hud.${icon}.16` || id === `icon.hud.${icon}.24`), icon).toBe(true);
+  });
+
+  it('an info line draws its icon even when the icon exists only at 24 px, like BOARD\'s (M6-FIX-01)', () => {
+    const hashes = JSON.parse(readFileSync('art/recipes/expected-hashes.json', 'utf8')) as Record<string, unknown>;
+    const ids = new Set(Object.keys((hashes['sprites'] ?? hashes) as Record<string, unknown>));
+    const drawn = (icon: string, size: 16 | 24): string | undefined => iconFrameIds(icon, size).find((id) => ids.has(id));
+    // The info panel's lines are 16 px; every HUD icon finds a frame there and in a 24 box.
+    for (const icon of HUD_ICONS) {
+      expect(drawn(icon, 16), icon).toBeDefined();
+      expect(drawn(icon, 24), icon).toBeDefined();
+    }
+    expect(ids.has('icon.hud.board.16')).toBe(false);
+    expect(drawn('board', 16)).toBe('icon.hud.board.24');
+    expect(drawn('mine', 16)).toBe('icon.hud.mine.16');
+    expect(drawn('comms', 24)).toBe('icon.hud.comms.16');
+    expect(iconFrameIds('res:resource.ferrite-ore', 24)).toEqual(['icon.res.resource.ferrite-ore.16']);
+    // The BOARD line of a hostile ship's panel carries the board icon.
+    const info = targetInfo(target({ kind: 'ship', hostile: true, detail: 'Raider · Hull 40/90', action: act('attack', 'ATTACK', true, 'In range'), secondary: act('board', 'BOARD', false, 'Shields still up') }));
+    expect(info.lines.find((l) => l.text.startsWith('BOARD'))).toEqual({ icon: 'board', text: 'BOARD: Shields still up' });
+  });
+
+  it('a hostile ship shooting at you says so once (M6-FIX-01)', () => {
+    const info = targetInfo(target({ kind: 'ship', hostile: true, detail: 'Hull 40/90 · Shield 0/30 · Shooting at you', status: ['firing'], action: act('attack', 'ATTACK', true, 'In range') }));
+    const texts = info.lines.map((l) => l.text);
+    expect(texts.join(' | ').match(/Shooting at you/g)).toHaveLength(1);
+    expect(texts).toEqual(['Hull 40/90 · Shield 0/30 · Shooting at you', 'ATTACK: In range']);
+    // When the detail does not say it, the status line still does.
+    expect(targetInfo(target({ kind: 'ship', hostile: true, detail: 'Hull 40/90', status: ['firing'] })).lines).toContainEqual({ icon: 'attack', text: 'Shooting at you' });
   });
 
   it('the info panel lays out every fact the old card had: what it is and is doing, defences, the telegraph, each action', () => {

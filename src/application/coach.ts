@@ -186,12 +186,17 @@ export function coachPoint(content: Content, state: GameState, ctx: CoachContext
       if (!gate) return null;
       return ready(view, gate.id, 'jump') ? el('#btn-action') : world(gate.id, gate.x, gate.y, 24, gate.name);
     }
-    case 'journal':
-    case 'standing': {
+    case 'journal': {
       if (flight) return el('#btn-pause');
-      if (ctx.panel === 'menu' && ctx.menuPage === 'main') return el(target === 'journal' ? '#btn-journal' : '#btn-standing', true);
+      if (ctx.panel === 'menu' && ctx.menuPage === 'main') return el('#btn-journal', true);
       return null;
     }
+    case 'standing':
+      // The Factions tab is on the Codex page (#btn-standing); the menu opens on the Journal. On any menu page (the map
+      // included) the coach points at it, and the UI points at the Codex rail button that reveals it until it is on
+      // screen (src/ui/panels.ts `reveal`; M6-FIX-01).
+      if (flight) return el('#btn-pause');
+      return ctx.panel === 'menu' || ctx.panel === 'map' ? el('#btn-standing', true) : null;
     case 'comms':
       return flight ? el('#btn-comms') : null;
     case 'contracts':

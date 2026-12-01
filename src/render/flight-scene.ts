@@ -17,10 +17,10 @@ import { hostileById, hostiles } from '../domain/hostiles.ts';
 import { aimPoint, defenceCentre, RUN_LOCK_FULL } from '../domain/scenarios.ts';
 import type { EnemyState } from '../domain/state.ts';
 import { kitPlacements, tracerStyle, weaponMounts } from './weapon-mounts.ts';
-import { barrelLength, boltsInFlight, easeGun, flightTicks, HOSTILE_BOLT_EVERY, HOSTILE_BOLT_SPEED, HOSTILE_CORE, hostileGunAnchor, muzzleOffset } from './weapon-fx.ts';
+import { barrelLength, boltsInFlight, easeGun, flightTicks, HOSTILE_BOLT_EVERY, HOSTILE_BOLT_SPEED, HOSTILE_CORE, hostileGunAnchor, launchingGun, missileDrawPoint, missileLaunchTick, muzzleOffset } from './weapon-fx.ts';
 import { drawBeam, drawBolt, drawFlash, drawMissile } from './weapon-draw.ts';
 import { gunBearings, hostileBears, mountAim, relativeBearing } from '../domain/arcs.ts';
-import type { MountKind } from '../domain/content-types.ts';
+import type { EnemyDef, MountKind } from '../domain/content-types.ts';
 import { sectorOf } from '../domain/commands.ts';
 import { edgeDepth } from '../domain/edge.ts';
 import { rockLook } from '../domain/rock-looks.ts';
@@ -1121,9 +1121,7 @@ export class FlightScene extends Phaser.Scene {
       const b = bearings[i]!;
       if (!b.inRange || !b.inArc) return;
       const style = tracerStyle(w.module);
-      const kit = this.kits.find((k) => k.slot === w.slot);
-      const m = mounts[i]!;
-      const muzzle = kit ? muzzleOffset(kit.ax, kit.ay, heading, heading + (kit.tracks ? quantizeHeading(kit.angle) : 0), kit.barrel) : rotateAnchor(m.x, m.y, heading);
+      const muzzle = this.playerMuzzle(w.slot, mounts[i]!, heading);
       const mx = sx + Math.round(muzzle.x);
       const my = sy + Math.round(muzzle.y);
       const fired = (ticksAgo: number): boolean => firesOn(w.def, state.tick - ticksAgo, i * GUN_STAGGER);
@@ -1158,6 +1156,58 @@ export class FlightScene extends Phaser.Scene {
       }
       if (fired(0) || fired(1)) drawFlash(g, 'ours', mx, my, heavy);
     });
+  }
+
+  /** A player gun's muzzle as an offset from the ship's pivot: its kit's barrel tip, else its mount's anchor. */
+  private playerMuzzle(slot: string, mount: { readonly x: number; readonly y: number }, heading: number): { x: number; y: number } {
+    const kit = this.kits.find((k) => k.slot === slot);
+    return kit ? muzzleOffset(kit.ax, kit.ay, heading, heading + (kit.tracks ? quantizeHeading(kit.angle) : 0), kit.barrel) : rotateAnchor(mount.x, mount.y, heading);
+  }
+
+  /** A hostile gun's muzzle as an offset from its pivot: the gun kit's tip on the anchor firing on `beat`, else the anchor. */
+  private hostileMuzzle(enemy: EnemyState, def: EnemyDef, bearing: number, beat: number): { x: number; y: number } {
+    const meta = this.deps.registry.sprites[def.sprite];
+    const eh = quantizeHeading(enemy.heading);
+    const kits = this.hostileSprites.get(enemy.id)?.kits ?? [];
+    const anchor = meta ? hostileGunAnchor(meta, def.mount.kind, bearing, beat) : { x: 0, y: 0 };
+    const kit = kits.find((x) => x.ax === anchor.x && x.ay === anchor.y);
+    return muzzleOffset(anchor.x, anchor.y, eh, kit?.rotation ?? eh, kit?.barrel ?? 1);
+  }
+
+  /**
+   * Missiles in flight, side-coded (src/render/weapon-fx.ts): ours teal-rimmed with an unbroken trail, theirs coral with
+   * a dotted one. Each is drawn out of the muzzle that launched it, easing onto its simulated path (M6-FIX-01).
+   */
+  private drawMissiles(g: Phaser.GameObjects.Graphics, heading: number): void {
+    const { game } = this.deps;
+    const state = game.state;
+    const stats = state.systems.missiles.some((m) => m.from === 'player') ? shipStats(game.content, state) : null;
+    const mounts = stats ? weaponMounts(this.shipMeta, stats.weapons.map((w) => w.slot)) : [];
+    for (const m of state.systems.missiles) {
+      let muzzle: { x: number; y: number } | null = null;
+      let age = Infinity;
+      if (m.from === 'player' && stats) {
+        const i = launchingGun(stats.weapons, m.expiresTick);
+        const w = i < 0 ? undefined : stats.weapons[i];
+        if (w?.def.missile) {
+          age = state.tick - missileLaunchTick(m.expiresTick, w.def.missile);
+          muzzle = this.playerMuzzle(w.slot, mounts[i]!, heading);
+        }
+      } else {
+        const enemy = hostileById(state, m.from);
+        const def = enemy ? game.content.enemies.get(enemy.def) : undefined;
+        const gun = enemy && def ? enemyWeapon(def, enemy) : null;
+        if (enemy && def && gun?.missile) {
+          const launched = missileLaunchTick(m.expiresTick, gun.missile);
+          age = state.tick - launched;
+          const point = enemy.aim === null ? null : aimPoint(game.content, state, enemy.aim);
+          const bearing = relativeBearing(enemy.heading, enemy.x, enemy.y, point?.x ?? state.ship.x, point?.y ?? state.ship.y);
+          muzzle = this.hostileMuzzle(enemy, def, bearing, Math.floor(launched / HOSTILE_BOLT_EVERY));
+        }
+      }
+      const p = missileDrawPoint(m.x, m.y, muzzle, age);
+      drawMissile(g, m.from === 'player' ? 'ours' : 'theirs', Math.round(p.x), Math.round(p.y), m.heading, this.deps.reducedMotion() ? 3 : 7, m.spores !== null);
+    }
   }
 
   private drawHostile(g: Phaser.GameObjects.Graphics, enemy: EnemyState, sx: number, sy: number): void {
@@ -1262,18 +1312,13 @@ export class FlightScene extends Phaser.Scene {
     // M6-COMBAT-01: only while its guns bear (the combat rule), from its own gun anchors, in the hostile look: coral-edged
     // diamonds with a broken trail (src/render/weapon-fx.ts). Its continuous fire is drawn as a bolt every few ticks.
     if (intent === 'firing' && !phase?.ram && gun.missile === null && da <= gun.range + (point?.radius ?? 0) && state.dockedAt === null && hostileBears(game.content.combat, def, enemy, ax, ay)) {
-      const meta = this.deps.registry.sprites[def.sprite];
-      const eh = quantizeHeading(enemy.heading);
       const bearing = relativeBearing(enemy.heading, enemy.x, enemy.y, ax, ay);
       const flight = flightTicks(da, HOSTILE_BOLT_SPEED);
-      const kits = this.hostileSprites.get(enemy.id)?.kits ?? [];
       for (let k = flight; k >= 0; k--) {
         const t = state.tick - k;
         if (t % HOSTILE_BOLT_EVERY !== 0) continue;
-        const anchor = meta ? hostileGunAnchor(meta, def.mount.kind, bearing, Math.floor(t / HOSTILE_BOLT_EVERY)) : { x: 0, y: 0 };
         // From the tip of the gun kit on that anchor (turned as it is drawn), else the anchor itself.
-        const kit = kits.find((x) => x.ax === anchor.x && x.ay === anchor.y);
-        const muzzle = muzzleOffset(anchor.x, anchor.y, eh, kit?.rotation ?? eh, kit?.barrel ?? 1);
+        const muzzle = this.hostileMuzzle(enemy, def, bearing, Math.floor(t / HOSTILE_BOLT_EVERY));
         const mx = ex + Math.round(muzzle.x);
         const my = ey + Math.round(muzzle.y);
         drawBolt(g, 'theirs', mx, my, Math.round(ax), Math.round(ay), k / flight, HOSTILE_CORE, 4);
@@ -1865,8 +1910,8 @@ export class FlightScene extends Phaser.Scene {
     // The player's guns: every fitted weapon in reach and in arc fires from its own muzzle, in its own style and cadence.
     this.drawPlayerGuns(g, sx, sy, heading);
     this.drawShieldPulse(g, sx, sy, delta);
-    // Missiles in flight, side-coded (src/render/weapon-fx.ts): ours teal-rimmed with an unbroken trail, theirs coral with a dotted one.
-    for (const m of state.systems.missiles) drawMissile(g, m.from === 'player' ? 'ours' : 'theirs', Math.round(m.x), Math.round(m.y), m.heading, this.deps.reducedMotion() ? 3 : 7, m.spores !== null);
+    // Missiles in flight, out of the muzzle that launched them.
+    this.drawMissiles(g, heading);
     // Point defence kills and missile hits: a tracer from the gun and a small ring that grows and fades.
     this.pops = this.pops.filter((p) => {
       p.age += delta / 350;

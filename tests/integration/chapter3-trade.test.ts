@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ENEMY_EXTRAS } from '../../src/domain/hostiles.ts';
-import { decodeSave, encodeSave, SAVE_SCHEMA_VERSION } from '../../src/application/save-codec.ts';
+import { checksum, decodeSave, encodeSave, SAVE_SCHEMA_VERSION } from '../../src/application/save-codec.ts';
 import { seenAgo, selectColony, selectJournal, selectTrade } from '../../src/application/selectors.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent, type RawContent } from '../../src/content/load.ts';
@@ -313,8 +313,7 @@ describe('schema 13', () => {
     const payload = JSON.parse(raw.payload) as Record<string, unknown>;
     const docked = { ...payload, sectorId: 'sector.anchor.dock-nine', asteroids: [], sectorRocks: {}, dockedAt: DOCK, target: DOCK, encounter: { enemy: null, nextSpawnTick: null, defeated: 0, nextEnemy: 2 }, ship: { x: 0, y: 20, vx: 0, vy: 0, heading: 0, throttle: 0 } };
     const text = JSON.stringify(docked);
-    const { checksum } = JSON.parse(encodeSave({ ...(docked as unknown as GameState) }, 1, 0)) as { checksum: string };
-    const d = decodeSave(JSON.stringify({ schemaVersion: 12, contentVersion: payload['contentVersion'], revision: 1, savedAtUtcMs: 0, checksum, payload: text }), content);
+    const d = decodeSave(JSON.stringify({ schemaVersion: 12, contentVersion: payload['contentVersion'], revision: 1, savedAtUtcMs: 0, checksum: checksum(text), payload: text }), content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     expect(d.value.state.marketMemory[DOCK]).toEqual({ tick: d.value.state.tick, stock: d.value.state.markets[DOCK]!.stock });
   });
