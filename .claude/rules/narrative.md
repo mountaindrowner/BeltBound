@@ -15,4 +15,4 @@ paths:
 - Keep the comedy: list the jokes before editing; report kept, added and cut.
 - Verify every number, distance, direction and UI claim against content and code.
 - A speaker needs a voice card before lines are written; new cards go to the owner for review.
-- Voiced lines (`audio/voice/recipes.json`): wording changes wait for re-voicing, which is on hold by owner order.
+- Every dialogue line is voiced (M5-VOICE-03, one clip per page; recipes in `audio/voice/lines/`). A wording change means re-rendering that clip (`tools/voice/lines.ts`, then `tools/voice/render.ts`) in the same change; a new speaker needs a `cast.json` entry that passes `tests/unit/voice-cast.test.ts`.

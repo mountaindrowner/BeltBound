@@ -2,6 +2,24 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-01 — every dialogue line voiced; casting review page (M5-VOICE-03)
+
+Owner asked for all voice lines, a way to approve voices per race and per character, and unique voices for named characters within each race. 741 clips (one per page of 500 dialogue nodes, 84 conversations), mono 48 kbps, -18 LUFS, 42.4 MB in the build. Casting sheet `audio/voice/cast.json` with a review status per character, race profile and generic template. Brrk's pending chapter-1 rewrites applied and re-voiced (`leads` left as is: owner's call). Tutorial coach card and PIP's boot panel stay unvoiced.
+
+### Verified
+- `npm run check` (75 files, 1015 tests) and `npm run build` pass on the merged branch.
+- `tests/unit/voice-cast.test.ts`: every speaker cast; no two named characters of one people (or any two humans) share a main voice within 1.5 st / 3% formant / 5% speed unless their effects differ; 60 seeded generic NPC voices per people all distinct and in range.
+- Acoustic distinctness on the finished clips (`docs/testing/evidence/m5-voice-03/distinctness.md`): 41 same-people pairs, 0 flagged after re-casting Rook and Zekk.
+- Whisper intelligibility check on 72 clips covering all 22 speakers (median WER 6.7%; `docs/testing/evidence/m5-voice-03/asr.md`).
+- Agent browser run: 12 of 12 page turns played the matching clip, no errors.
+- Owner review page (Voice Casting artifact) built from `audio/voice/auditions/index.json` (117 clips): Approve / Redo and a note per race and per character, stored in the page's database collection `verdicts` (docs `race-<people>`, `char-<speaker>`). Store read back empty after publish.
+- Play page v29: voices packed per conversation for the hosted page only (artifact file limit); a fetched packed clip decoded at the right length.
+
+### Not verified
+- No person has listened to any clip; every voice is `candidate` until the owner's verdicts come back.
+- PIP's intercom and the human radio colour were chosen blind.
+- The first page of a conversation stays silent if it opens before the first tap (browser autoplay rule).
+
 ## 2026-12-01 — writing pass finished; phase C wave (M6-TEXT-04, M6-SHIP-ANIM-01, M6-ART-LIGHT-01, M6-WORLD-02, M6-FIX-01)
 
 Owner: "lets keep building". Mission, journal, codex, item and toast text through the writing skill (records in `narrative/passes/2026-12-01-*.md`); per-ship animation from recipes (generic set per maker, bespoke Kestrel, Needle, Manta, Lantern; pose atlas); sprite lighting from each sector's star plus local lights, textured layered planets with clouds (palette-ramp shader, pose atlas lit too); stations drawn at 2x with traffic, drones and moored ships; seeded random encounters (raiders, a trader in trouble, salvage pods, Nacre creatures) by area and strength; small fixes (icons, a doubled status line, missiles from muzzles on screen, the standing lesson pointer) and compact saves (schema 24: only changed rocks are stored).
