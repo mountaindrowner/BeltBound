@@ -5,7 +5,7 @@ import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent, type RawContent } from '../../src/content/load.ts';
 import { applyCommand } from '../../src/domain/commands.ts';
 import type { Content } from '../../src/domain/content-types.ts';
-import { awakeRocks, bedsHere, falserockGroup, falserockPlan, falserocksActive, latchedMites, mimicOf, mitesSlowPermille, MOON_ROCK } from '../../src/domain/falserocks.ts';
+import { awakeRocks, bedsHere, falserockGroup, falserockPlan, falserocksActive, latchedMites, mimicOf, mitesSlowPermille, MOON_ROCK, unfurling } from '../../src/domain/falserocks.ts';
 import { createNewGame, generateSectorRocks } from '../../src/domain/new-game.ts';
 import { rockLook } from '../../src/domain/rock-looks.ts';
 import type { AsteroidState, DroneState, GameEvent, GameState } from '../../src/domain/state.ts';
@@ -163,6 +163,21 @@ describe('Falserocks: the Lurker', () => {
     expect(events).toContainEqual({ type: 'FalserockSettled', kind: 'lurker', enemy: id, rock: rock.id });
     expect(t.encounter.wing).toEqual([]);
     expect(mimicOf(content, t, t.asteroids.find((a) => a.id === rock.id))).toBe('lurker');
+  });
+
+  it('its hold-still is fixed at the wake: shooting it while it cracks open does not keep it frozen', () => {
+    const { s, rock } = byLurker(SHALE, 10);
+    let t = must(content, s, { type: 'SelectTarget', target: rock.id });
+    t = must(content, t, { type: 'StartMining' });
+    t = run(t, 2);
+    const e = t.encounter.wing[0]!;
+    const until = e.regroupUntilTick;
+    expect(until).toBe(t.tick - 1 + Math.round(fr.lurker.unfurlSeconds * SECOND));
+    // Hit it every tick (as the guns would, provoking it): the end of the hold does not move.
+    for (let i = 0; i < 10; i++) t = run({ ...t, encounter: { ...t.encounter, wing: t.encounter.wing.map((w) => ({ ...w, provokedTick: t.tick, lastHitTick: t.tick })) } }, 1);
+    expect(t.encounter.wing[0]!.regroupUntilTick).toBe(until);
+    expect(unfurling(content, t.encounter.wing[0]!, until)).toBe(false);
+    expect(unfurling(content, t.encounter.wing[0]!, until - 1)).toBe(true);
   });
 
   it('wakes when a ship hovers beside it: it stirs first, and a ship that leaves in time leaves it asleep', () => {
@@ -364,7 +379,7 @@ describe('Falserocks: determinism and saves (schema 25)', () => {
     expect(bad({ ...s, fauna: { ...s.fauna, latched: [s.tick + 99_999] } })).toMatchObject({ ok: false, detail: 'mites on the hull are inconsistent' });
     expect(bad({ ...s, fauna: { ...s.fauna, latched: Array.from({ length: fr.mites.maxLatched + 1 }, () => s.tick + 10) } })).toMatchObject({ ok: false });
     expect(bad({ ...s, fauna: { ...s.fauna, dwell: { rock: 'asteroid.000', tick: s.tick } } })).toMatchObject({ ok: false, detail: 'a stirring Lurker that is not here' });
-    expect(bad({ ...s, fauna: { ...s.fauna, moonHits: { [MOON_ROCK]: fr.moon!.hits } } })).toMatchObject({ ok: false });
+    expect(bad({ ...s, fauna: { ...s.fauna, moonHits: { [MOON_ROCK]: fr.moon!.hits + 1 } } })).toMatchObject({ ok: false });
     // A Falserock in the wing that is not one (a mite at a Lurker rock).
     const t = run(must(content, must(content, s, { type: 'SelectTarget', target: [...falserockPlan(content, SHALE).lurkers][0]! }), { type: 'StartMining' }), 2);
     const e = { ...t.encounter, wing: [{ ...t.encounter.wing[0]!, def: fr.mites.enemy, hull: 1000 }] };

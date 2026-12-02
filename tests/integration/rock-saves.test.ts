@@ -8,7 +8,7 @@ import type { AsteroidState, GameState } from '../../src/domain/state.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
 import { MemorySaveStore } from '../../src/platform/save/save-store.ts';
-import { assertInvariants } from './helpers.ts';
+import { assertInvariants, withoutNewListings } from './helpers.ts';
 
 /**
  * Save schema 24 (M6-FIX-01): rock fields are written as their changes from the generated layout; untouched rocks are
@@ -48,7 +48,7 @@ describe('save schema 24: rock fields saved as changes', () => {
     expect(s.schemaVersion).toBe(25);
     // Nothing moves: the whole state, every rock list included, is the v23 save as written.
     // (v25 added the Falserocks to `fauna`, checked in falserocks.test.ts.)
-    expect({ ...s, schemaVersion: 23, fauna: (raw as Record<string, unknown>)['fauna'] }).toEqual(raw);
+    expect({ ...s, schemaVersion: 23, fauna: (raw as Record<string, unknown>)['fauna'], markets: withoutNewListings(s.markets) }).toEqual(raw);
     assertInvariants(content, s);
     // Written again it is a fraction of the size, and loads back to the same state.
     const again = encodeSave(s, 9, 1, content);

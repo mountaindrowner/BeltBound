@@ -21,7 +21,7 @@ The clip was fetched after the call by its id (GET, free): the first client read
 
 ## Cleaning
 
-tools/audio/clean.ts effects recipe: trimmed, faded, 10 ms lead-in, 30 Hz high-pass, peak-normalised to -1.5 dBFS, mono MP3 96 kbps. Measured in the clean index (loudness and peak).
+tools/audio/clean.ts effects recipe: trimmed, faded, 10 ms lead-in, 30 Hz high-pass, peak-normalised to -1.5 dBFS, mono MP3 96 kbps. Measured in the clean index (loudness and peak). The take is 2.79 s; it is cut at 1.95 s with a 0.45 s fade (the game keeps every cue to 2 s or less: tests/unit/audio-samples.test.ts), keeping the roll and the start of the groan.
 
 ## Review
 

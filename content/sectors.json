@@ -4639,6 +4639,10 @@
           "dockRadius": 196,
           "scale": 2,
           "market": {
+            "resource.lure-ore": {
+              "target": 60,
+              "stock": 2
+            },
             "resource.biomass": {
               "target": 300,
               "stock": 150

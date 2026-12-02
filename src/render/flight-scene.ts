@@ -42,6 +42,8 @@ import { DEPTH_BLUR, depthBlur } from './depth-blur.ts';
 import { flicker as lightFlicker, lampLights, pickLights, sunVector, type LightQuality, type LocalLight } from './sprite-light.ts';
 import { SPRITE_LIGHT_PIPELINE, SpriteLightPipeline, spriteLightSupported } from './sprite-light-pipeline.ts';
 import { creatureClipFrame } from './creature-clip.ts';
+import { awakeRocks, bedsHere, falserockGroup, falserockPlan, latchedMites, mimicOf, MOON_ROCK, unfurlTicks } from '../domain/falserocks.ts';
+import { glintTint, gravelLayout, riderSpots, sleeperDrift, stirShake, unfurlFrame } from './falserock-draw.ts';
 import { ENCOUNTER_PROPS, trafficAt, trafficPlan, type TrafficPlan } from './station-traffic.ts';
 import { activeFind } from '../domain/random-encounters.ts';
 
@@ -168,6 +170,10 @@ export class FlightScene extends Phaser.Scene {
   private readonly rocks = new Map<string, Phaser.GameObjects.Image>();
   /** Meteoroids drawn away from home last frame (so a settled one is put back exactly). */
   private readonly looseDrawn = new Set<string>();
+  /** Falserocks (M6-FAUNA-MIMIC): sleepers drawn off their place last frame, mite-bed gravel by bed key, mites riding the hull. */
+  private readonly sleepersMoved = new Set<string>();
+  private readonly gravel = new Map<string, Phaser.GameObjects.Image[]>();
+  private riders: Phaser.GameObjects.Image[] = [];
   private readonly contactSprites = new Map<string, Phaser.GameObjects.Image>();
   private overlay!: Phaser.GameObjects.Graphics;
   private fragments: Fragment[] = [];
@@ -276,6 +282,9 @@ export class FlightScene extends Phaser.Scene {
     this.skyClock = null;
     this.rocks.clear();
     this.looseDrawn.clear();
+    this.sleepersMoved.clear();
+    this.gravel.clear();
+    this.riders = [];
     this.colonySprites = [];
     this.colonyKey = '';
     this.droneSprites.clear();
@@ -526,8 +535,10 @@ export class FlightScene extends Phaser.Scene {
   syncRocks(): void {
     const { game } = this.deps;
     const alive = new Set<string>();
+    // A Falserock's rock is not drawn while its creature is out (src/domain/falserocks.ts).
+    const awake = awakeRocks(game.state);
     for (const a of game.state.asteroids) {
-      if (a.remaining <= 0) continue;
+      if (a.remaining <= 0 || awake.has(a.id)) continue;
       alive.add(a.id);
       let sprite = this.rocks.get(a.id);
       if (!sprite) {
@@ -564,6 +575,61 @@ export class FlightScene extends Phaser.Scene {
       this.looseDrawn.add(a.id);
       sprite.setPosition(Math.round(a.x), Math.round(a.y)).setRotation(quantizeHeading(((a.x - a.loose.hx) - (a.y - a.loose.hy)) * 0.03));
     }
+  }
+
+  /**
+   * The Falserocks (M6-FAUNA-MIMIC; render only). Sleeping Lurkers and the false moon drift a pixel against the field
+   * and their glint breathes; a stirring Lurker trembles. Dormant mite beds are a scatter of our procedural pebbles.
+   * Mites riding the hull sit round the ship. Reduce motion stills the drift, breath and tremble.
+   */
+  private syncFalserocks(sx: number, sy: number, heading: number): void {
+    const { game } = this.deps;
+    const state = game.state;
+    const still = this.deps.reducedMotion();
+    const plan = falserockPlan(game.content, state.sectorId);
+    const sleepers = [...plan.lurkers, ...(state.asteroids.some((a) => a.id === MOON_ROCK) ? [MOON_ROCK] : [])];
+    for (const id of sleepers) {
+      const sprite = this.rocks.get(id);
+      const rock = state.asteroids.find((a) => a.id === id);
+      if (!sprite || !rock) continue;
+      if (mimicOf(game.content, state, rock) === null) {
+        if (this.sleepersMoved.delete(id)) sprite.setPosition(rock.x, rock.y);
+        continue;
+      }
+      const d = sleeperDrift(state.tick, id, still);
+      const shake = state.fauna.dwell?.rock === id ? stirShake(state.tick, still) : 0;
+      sprite.setPosition(rock.x + d.dx + shake, rock.y + d.dy);
+      if (rock.remaining === rock.initialYield) sprite.setTint(glintTint(state.tick, id, still));
+      this.sleepersMoved.add(id);
+    }
+    // Mite beds: gravel while they sleep, nothing once woken (until they regrow).
+    const beds = new Map(bedsHere(game.content, state).map((b) => [b.key, b]));
+    const radius = game.content.fauna.falserocks?.mites.radius ?? 0;
+    for (const [key, pebbles] of this.gravel) {
+      if (beds.has(key)) continue;
+      for (const p of pebbles) p.destroy();
+      this.gravel.delete(key);
+    }
+    for (const [key, bed] of beds) {
+      let pebbles = this.gravel.get(key);
+      if (!pebbles) {
+        pebbles = gravelLayout(key, radius).filter((p) => this.deps.registry.sprites[p.sprite]).map((p) => this.add.image(bed.x + p.dx, bed.y + p.dy, 'sprites', p.sprite));
+        this.gravel.set(key, pebbles);
+      }
+      const d = sleeperDrift(state.tick, key, still);
+      gravelLayout(key, radius).forEach((p, i) => pebbles![i]?.setPosition(bed.x + p.dx + d.dx, bed.y + p.dy + d.dy));
+    }
+    // Mites riding the hull.
+    const n = state.dockedAt === null ? latchedMites(state) : 0;
+    while (this.riders.length > n) this.riders.pop()!.destroy();
+    while (this.riders.length < n && this.deps.registry.sprites['creature.pebble-mite']) this.riders.push(this.add.image(0, 0, 'sprites', 'creature.pebble-mite'));
+    const spots = riderSpots(this.riders.length, this.shipMeta ? Math.max(this.shipMeta.size[0], this.shipMeta.size[1]) / 2 : 16);
+    this.riders.forEach((r, i) => {
+      const o = rotateAnchor(spots[i]!.x, spots[i]!.y, heading);
+      r.setPosition(Math.round(sx + o.x), Math.round(sy + o.y)).setRotation(heading + (i % 2 === 0 ? Math.PI : 0));
+    });
+    if (this.riders.length > 0) this.children.bringToTop(this.ship);
+    for (const r of this.riders) this.children.bringToTop(r);
   }
 
   /** Wrecks look dead; stripped ones look stripped. */
@@ -638,7 +704,10 @@ export class FlightScene extends Phaser.Scene {
         const state = creatureFrame(game.content, game.state, enemy);
         let frame = state === 'base' || !this.deps.registry.sprites[`${def.sprite}.${state}`] ? def.sprite : `${def.sprite}.${state}`;
         // A creature with clips (M6-ART-EXP: the shardling) swims in place and lunges while it attacks; still under Reduce motion or while disabled.
-        if (frame === def.sprite) frame = creatureClipFrame(this.deps.registry.sprites[def.sprite]?.clips, enemy.mode === 'attack', game.state.tick, enemy.id, this.deps.reducedMotion() || isDisabled(enemy, game.state.tick)) ?? frame;
+        // A Falserock waking (M6-FAUNA-MIMIC) plays its unfurl clip once, while the simulation holds it still.
+        const woke = falserockGroup(enemy.group) === null ? null : unfurlFrame(this.deps.registry.sprites[def.sprite]?.clips?.['unfurl'], enemy.regroupUntilTick - unfurlTicks(game.content, enemy.group), game.state.tick, unfurlTicks(game.content, enemy.group), this.deps.reducedMotion());
+        if (woke !== null) frame = woke;
+        else if (frame === def.sprite) frame = creatureClipFrame(this.deps.registry.sprites[def.sprite]?.clips, enemy.mode === 'attack', game.state.tick, enemy.id, this.deps.reducedMotion() || isDisabled(enemy, game.state.tick)) ?? frame;
         if (entry.sprite.frame.name !== frame) entry.sprite.setFrame(frame);
       }
       // Its guns on tracking mounts (turret, broadside) swing toward what it is shooting at, inside their arcs (M6-COMBAT-01).
@@ -1229,6 +1298,8 @@ export class FlightScene extends Phaser.Scene {
         if (rock) for (let i = 0; i < Math.min(3, e.units); i++) this.pendingFragments.push({ x: rock.x, y: rock.y });
       }
       if (e.type === 'ModuleInstalled' || e.type === 'ModuleRemoved' || e.type === 'ShipSwitched') this.shipSpriteId = '';
+      // A Falserock woke (its rock goes) or settled back (its rock returns), or one was killed (its rock is gone).
+      if (e.type === 'FalserockWoke' || e.type === 'FalserockSettled' || e.type === 'EnemyDestroyed') rocksChanged = true;
     }
     if (rocksChanged) this.syncRocks();
     this.syncColony();
@@ -1981,6 +2052,7 @@ export class FlightScene extends Phaser.Scene {
     if (SPEED_EFFECTS_ENABLED) this.drawDust(share);
     else this.dust.clear();
     this.syncLooseRocks();
+    this.syncFalserocks(sx, sy, heading);
     this.syncTraffic(state.tick + alpha);
     this.syncDrones();
     this.syncHostiles();

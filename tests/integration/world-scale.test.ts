@@ -7,7 +7,7 @@ import { freshEnemy } from '../../src/domain/hostiles.ts';
 import { createNewGame, generateSectorRocks } from '../../src/domain/new-game.ts';
 import type { GameState, MissileState } from '../../src/domain/state.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { assertInvariants } from './helpers.ts';
+import { assertInvariants, withoutNewListings } from './helpers.ts';
 
 /** Every sector doubled (M6-WORLD-SCALE, docs/design/world-scale.md): the content rule, the filled space and save schema 22. */
 const content = bundledContent();
@@ -130,7 +130,7 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
     // (v25 added the Falserocks' state to `fauna`.)
     const moved = ['schemaVersion', 'ship', 'asteroids', 'sectorRocks', 'colonies', 'encounter', 'scenarios', 'pilot', 'fauna'] as const;
     const rest = (x: Record<string, unknown>): Record<string, unknown> => Object.fromEntries(Object.entries(x).filter(([k]) => !(moved as readonly string[]).includes(k)));
-    expect(rest(s as unknown as Record<string, unknown>)).toEqual(rest(raw as unknown as Record<string, unknown>));
+    expect(rest({ ...s, markets: withoutNewListings(s.markets) } as unknown as Record<string, unknown>)).toEqual(rest(raw as unknown as Record<string, unknown>));
     expect({ ...s.encounter, wing: [], scripted: [] }).toEqual({ ...raw.encounter, wing: [], scripted: [] });
     assertInvariants(content, s);
     // It plays on: the convoy runs, the drone works, and a save mid-way round-trips exactly.

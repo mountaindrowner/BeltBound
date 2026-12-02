@@ -1,5 +1,6 @@
 import { SIM_HZ } from '../domain/clock.ts';
 import type { Content, EnemyDef } from '../domain/content-types.ts';
+import { falserockToast } from './falserock-views.ts';
 import { catalogueCount, catalogueEntryOf, nestOfGroup, sensorsFouled, shellUp, sporesBurning, wildTrigger } from '../domain/fauna.ts';
 import { hostileById } from '../domain/hostiles.ts';
 import { agitationPermille, coreGuarded, guardingLimb, limbsBroken, limbsOut, noduleAt, noduleResonance, nodulesHere, pacifyProgress, partOf } from '../domain/parts.ts';
@@ -276,7 +277,8 @@ export function chapter6Toast(content: Content, state: GameState, e: GameEvent):
     case 'SentryDown':
       return { text: `Sentry ${e.how === 'emp' ? 'knocked dark' : 'destroyed'}: ${e.down} of ${e.of}.`, ms: 2500, short: `Sentry down · ${e.down}/${e.of}` };
     default:
-      return null;
+      // The Falserocks (M6-FAUNA-MIMIC) speak through the same channel.
+      return falserockToast(content, state, e);
   }
 }
 

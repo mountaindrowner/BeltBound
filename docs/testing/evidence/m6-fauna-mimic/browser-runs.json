@@ -1,0 +1,138 @@
+{
+ "lurker-dormant": {
+  "errors": [],
+  "state": {
+   "sector": "sector.anchor.shale-belt",
+   "tick": 74,
+   "target": null,
+   "wing": [],
+   "latched": [],
+   "dwell": null
+  },
+  "panelText": null
+ },
+ "lurker-scan": {
+  "errors": [],
+  "state": {
+   "sector": "sector.anchor.shale-belt",
+   "tick": 122,
+   "target": "asteroid.712",
+   "wing": [],
+   "latched": [],
+   "dwell": null
+  },
+  "panelText": null
+ },
+ "lurker-wake": {
+  "errors": [],
+  "state": {
+   "sector": "sector.anchor.shale-belt",
+   "tick": 151,
+   "target": "enemy.instance.1",
+   "wing": [
+    {
+     "id": "enemy.instance.1",
+     "def": "enemy.fauna.lurker",
+     "x": -611.4169639042414,
+     "y": -573.0029509931247,
+     "mode": "attack",
+     "group": "lurk:asteroid.712",
+     "until": 37
+    }
+   ],
+   "latched": [],
+   "dwell": null
+  },
+  "panelText": null
+ },
+ "lurker-wake-reduce": {
+  "errors": [],
+  "state": {
+   "sector": "sector.anchor.shale-belt",
+   "tick": 135,
+   "target": "enemy.instance.1",
+   "wing": [
+    {
+     "id": "enemy.instance.1",
+     "def": "enemy.fauna.lurker",
+     "x": -628.1367359153253,
+     "y": -526.3968057388007,
+     "mode": "attack",
+     "group": "lurk:asteroid.712",
+     "until": 37
+    }
+   ],
+   "latched": [],
+   "dwell": null
+  },
+  "panelText": null
+ },
+ "mites": {
+  "errors": [],
+  "state": {
+   "sector": "sector.anchor.shale-belt",
+   "tick": 105,
+   "target": null,
+   "wing": [],
+   "latched": [
+    262,
+    262,
+    262,
+    262
+   ],
+   "dwell": null
+  },
+  "panelText": null
+ },
+ "mites-bed": {
+  "errors": [],
+  "state": {
+   "sector": "sector.anchor.shale-belt",
+   "tick": 51,
+   "target": null,
+   "wing": [],
+   "latched": [],
+   "dwell": null
+  },
+  "panelText": null
+ },
+ "moon-before": {
+  "errors": [],
+  "state": {
+   "sector": "sector.kepler.ore-crown",
+   "tick": 53,
+   "target": null,
+   "wing": [],
+   "latched": [],
+   "dwell": null
+  },
+  "panelText": null
+ },
+ "moon-wake": {
+  "errors": [],
+  "state": {
+   "sector": "sector.kepler.ore-crown",
+   "tick": 172,
+   "target": "enemy.instance.1",
+   "wing": [
+    {
+     "id": "enemy.instance.1",
+     "def": "enemy.fauna.false-moon",
+     "x": 3442.2856369620126,
+     "y": -2466.7446064090736,
+     "mode": "attack",
+     "group": "moon:asteroid.false-moon",
+     "until": 103
+    }
+   ],
+   "latched": [],
+   "dwell": null
+  },
+  "panelText": null
+ },
+ "codex": {
+  "errors": [],
+  "state": null,
+  "panelText": "Codex\nCreatures\nPeoples\nRocks\nLanguages\nShips\nFactions\n900\nlater\nShardling\nscanned\nGlintback\nscanned\nPebble mite\nscanned\nFalse moon\nscanned\n4 not yet found\nFalse moon\nWild creature \u00b7 not a person\n\nA grazer the size of a moonlet, under a cratered iron shell charted as a moon. It sleeps for years and wakes when something cuts it twice.\n\nIndifferent to heat. Woken by a second cut or by drones on its shell; swats anything within 420 of where it lay.\nA thick shell that turns lasers. Leave its reach and it rolls back over. Farwatch would rather it lived.\nOne known, in Kepler's Ore Crown"
+ }
+}

@@ -140,3 +140,13 @@ export function rawContent(): RawContent {
 export function openWorld(state: GameState): GameState {
   return { ...state, flags: { ...state.flags, 'deed.first-claim': true, 'unlock.cinder': true } };
 }
+
+/**
+ * Station markets as an older save wrote them: a good this build newly lists (lure ore at Farwatch Lab, M6-FAUNA-MIMIC)
+ * joins a loaded save's market at its listed stock (save-codec `withNewContent`), so migration tests that compare a
+ * loaded save with the file leave those listings out of the comparison and check everything else.
+ */
+export function withoutNewListings<T>(markets: T): T {
+  const NEW = ['resource.lure-ore'];
+  return Object.fromEntries(Object.entries(markets as Record<string, { stock: Record<string, number> }>).map(([id, m]) => [id, { ...m, stock: Object.fromEntries(Object.entries(m.stock).filter(([r]) => !NEW.includes(r))) }])) as T;
+}

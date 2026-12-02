@@ -61,10 +61,12 @@ export interface BedPlace {
 export interface FalserockPlan {
   /** Rock ids that are Lurkers (while untouched and once they may wake). */
   readonly lurkers: ReadonlySet<string>;
+  /** Where each Lurker lies (its layout place; a large rock never drifts), for a cheap distance check per tick. */
+  readonly lurkerAt: readonly { readonly id: string; readonly x: number; readonly y: number; readonly radius: number }[];
   readonly beds: readonly BedPlace[];
 }
 
-const EMPTY_PLAN: FalserockPlan = Object.freeze({ lurkers: new Set<string>(), beds: [] });
+const EMPTY_PLAN: FalserockPlan = Object.freeze({ lurkers: new Set<string>(), lurkerAt: [], beds: [] });
 const plans = new WeakMap<Content, Map<string, FalserockPlan>>();
 
 /** Keep them out of a station's safe zone and away from the arrival clearing. */
@@ -108,7 +110,7 @@ export function falserockPlan(content: Content, sectorId: string): FalserockPlan
     if (beds.some((b) => Math.hypot(b.x - x, b.y - y) < 1200) || layout.some((r) => taken.has(r.id) && Math.hypot(r.x - x, r.y - y) < 900)) continue;
     beds.push({ key: `${sectorId}/bed.${beds.length + 1}`, x, y });
   }
-  const plan: FalserockPlan = { lurkers: new Set(lurkers.map((a) => a.id)), beds };
+  const plan: FalserockPlan = { lurkers: new Set(lurkers.map((a) => a.id)), lurkerAt: lurkers.map((a) => ({ id: a.id, x: a.x, y: a.y, radius: a.radius })), beds };
   byContent.set(sectorId, plan);
   return plan;
 }
@@ -207,8 +209,13 @@ function firstMeeting(fr: FalserocksDef, state: GameState, kind: FalserockKind, 
 }
 
 /** Spawn one woken creature (resting at nothing yet: it holds still while it unfurls, `provokedTick` is the wake). */
-function spawn(state: GameState, def: EnemyDef, x: number, y: number, heading: number, group: string): { state: GameState; enemy: EnemyState } {
-  const enemy: EnemyState = { ...freshEnemy(def, `enemy.instance.${state.encounter.nextEnemy}`, x, y, heading, null, group, null), mode: 'approach', provokedTick: state.tick };
+/**
+ * Spawn one woken creature. It holds still and holds its fire while it unfolds: `regroupUntilTick` (the same no-fire
+ * window a boss uses between phases) marks the end, fixed at the wake so a shot cannot stretch it; `provokedTick` is the
+ * wake (it is roused at once).
+ */
+function spawn(state: GameState, def: EnemyDef, x: number, y: number, heading: number, group: string, unfurlSeconds: number): { state: GameState; enemy: EnemyState } {
+  const enemy: EnemyState = { ...freshEnemy(def, `enemy.instance.${state.encounter.nextEnemy}`, x, y, heading, null, group, null), mode: 'approach', provokedTick: state.tick, regroupUntilTick: state.tick + ticks(unfurlSeconds) };
   return { state: { ...state, encounter: { ...state.encounter, wing: [...state.encounter.wing, enemy], nextEnemy: state.encounter.nextEnemy + 1 } }, enemy };
 }
 
@@ -216,7 +223,7 @@ function spawn(state: GameState, def: EnemyDef, x: number, y: number, heading: n
 function wakeRock(content: Content, fr: FalserocksDef, state: GameState, rock: AsteroidState, kind: 'lurker' | 'moon', why: 'mined' | 'dwell' | 'drones', events: GameEvent[]): GameState {
   if (state.encounter.wing.length >= MAX_WING) return state;
   const def = content.enemies.get(kindOf(fr, kind).enemy)!;
-  const out = spawn(state, def, rock.x, rock.y, 0, groupOf(kind === 'lurker' ? 'lurk' : 'moon', rock.id));
+  const out = spawn(state, def, rock.x, rock.y, 0, groupOf(kind === 'lurker' ? 'lurk' : 'moon', rock.id), kindOf(fr, kind).unfurl);
   let s = out.state;
   events.push({ type: 'EnemySpawned', enemy: out.enemy.id, def: def.id });
   events.push({ type: 'FalserockWoke', kind, why, enemy: out.enemy.id, def: def.id, at: rock.id, count: 1 });
@@ -241,7 +248,7 @@ function wakeBed(content: Content, fr: FalserocksDef, state: GameState, bed: Bed
   for (let i = 0; i < fr.mites.count && s.encounter.wing.length < MAX_WING; i++) {
     const a = (i * 2.399963) % (2 * Math.PI);
     const r = fr.mites.radius * 0.45;
-    const out = spawn(s, def, Math.round(bed.x + Math.sin(a) * r) + 0, Math.round(bed.y - Math.cos(a) * r) + 0, a, groupOf('bed', bed.key));
+    const out = spawn(s, def, Math.round(bed.x + Math.sin(a) * r) + 0, Math.round(bed.y - Math.cos(a) * r) + 0, a, groupOf('bed', bed.key), fr.mites.unfurlSeconds);
     s = out.state;
     first ??= out.enemy.id;
     count++;
@@ -267,13 +274,17 @@ export function falserockHome(content: Content, state: GameState, enemy: EnemySt
 const home = (id: string, x: number, y: number, radius: number): NestDef => ({ id, name: id, system: '', sector: '', x, y, radius, wake: radius + 1, creatures: [], regrowSeconds: 10 });
 
 /** Still cracking open (or unfolding): it holds still and does nothing else. */
-export function unfurling(content: Content, enemy: Pick<EnemyState, 'group' | 'provokedTick'>, tick: number): boolean {
+export function unfurling(content: Content, enemy: Pick<EnemyState, 'group' | 'regroupUntilTick'>, tick: number): boolean {
+  return content.fauna.falserocks !== null && falserockGroup(enemy.group) !== null && tick < enemy.regroupUntilTick;
+}
+
+/** How long a Falserock of this wing group unfolds, in ticks (the render spreads its unfurl clip over it). */
+export function unfurlTicks(content: Content, group: string | null): number {
   const fr = content.fauna.falserocks;
-  const g = falserockGroup(enemy.group);
-  if (!fr || g === null) return false;
-  const kind: FalserockKind = g.kind === 'lurk' ? 'lurker' : g.kind === 'bed' ? 'mites' : 'moon';
-  if (kind === 'moon' && fr.moon === null) return false;
-  return tick - enemy.provokedTick < ticks(kindOf(fr, kind).unfurl);
+  const g = falserockGroup(group);
+  if (!fr || g === null) return 0;
+  if (g.kind === 'moon') return fr.moon ? ticks(fr.moon.unfurlSeconds) : 0;
+  return ticks(g.kind === 'lurk' ? fr.lurker.unfurlSeconds : fr.mites.unfurlSeconds);
 }
 
 /**
@@ -393,11 +404,10 @@ export function stepFalserocks(content: Content, state: GameState, events: GameE
   }
   // Hovering by a Lurker: it stirs, then wakes.
   let near: AsteroidState | null = null;
-  for (const id of plan.lurkers) {
-    if (awake.has(id)) continue;
-    const rock = s.asteroids.find((a) => a.id === id);
-    if (!rock || Math.hypot(s.ship.x - rock.x, s.ship.y - rock.y) - rock.radius > fr.lurker.dwellRange) continue;
-    if (mimicOf(content, s, rock) === 'lurker') near = rock;
+  for (const at of plan.lurkerAt) {
+    if (awake.has(at.id) || Math.hypot(s.ship.x - at.x, s.ship.y - at.y) - at.radius > fr.lurker.dwellRange) continue;
+    const rock = s.asteroids.find((a) => a.id === at.id);
+    if (rock && mimicOf(content, s, rock) === 'lurker') near = rock;
     break;
   }
   if (near === null) {
@@ -407,8 +417,9 @@ export function stepFalserocks(content: Content, state: GameState, events: GameE
     events.push({ type: 'FalserockStirred', rock: near.id });
   } else if (s.tick - s.fauna.dwell.tick >= ticks(fr.lurker.dwellSeconds)) return wakeRock(content, fr, s, near, 'lurker', 'dwell', events);
   // Through a mite bed.
-  for (const bed of bedsHere(content, s)) {
-    if (Math.hypot(s.ship.x - bed.x, s.ship.y - bed.y) <= fr.mites.radius) return wakeBed(content, fr, s, bed, events);
+  for (const bed of plan.beds) {
+    if (Math.hypot(s.ship.x - bed.x, s.ship.y - bed.y) > fr.mites.radius) continue;
+    if (bedsHere(content, s).includes(bed)) return wakeBed(content, fr, s, bed, events);
   }
   return s;
 }

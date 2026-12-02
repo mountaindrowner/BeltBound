@@ -13,6 +13,7 @@ import { hailOf, passing } from '../domain/patrols.ts';
 import { enemyIntent, homeStation, isDisabled, playerGunsOn, wallUp, weaponsInRange } from '../domain/combat.ts';
 import { bandAlert, expeditionLine, lureAction, yardView, type YardView } from './chapter5-views.ts';
 import { consoleTargetView, faunaLine, guardedReason, nacreMarks, noduleTargetView, organismAction, partLine, partsNote, partsNoteShort, partsTelegraph, sporesAlert, vaultLine } from './chapter6-views.ts';
+import { bioLine, falserockLine, mitesAlert, moonName } from './falserock-views.ts';
 import { nodulesHere } from '../domain/parts.ts';
 import { DEEP_SCAN_TICKS, deepScanBlocker, pulseReadyIn } from '../domain/scanner.ts';
 import { clauseBonusPermille, fluencyName, fluencyOf, knownPhrases, translate, type Translation } from '../domain/language.ts';
@@ -85,6 +86,8 @@ function alertLine(content: Content, state: GameState): string | null {
   if (band !== null) parts.push(band);
   const spores = sporesAlert(state);
   if (spores !== null) parts.push(spores);
+  const mites = mitesAlert(content, state);
+  if (mites !== null) parts.push(mites);
   for (const s of SUBSYSTEMS) if (subsystemDown(state.systems.subsystems, s, state.tick)) parts.push(`${SUBSYSTEM_WORDS[s]} ${Math.ceil((state.systems.subsystems[s] - state.tick) / SIM_HZ)}s`);
   const incoming = state.systems.missiles.filter((m) => m.target === 'player').length;
   if (incoming > 0) parts.push(`${incoming} MISSILE${incoming === 1 ? '' : 'S'} INBOUND`);
@@ -282,8 +285,11 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     // What its look says (src/domain/rock-looks.ts): size class, richness and, for a meteoroid, that it drifts.
     const look = rockLook(content, state.sectorId, asteroid);
     const size = look.sizeClass.charAt(0).toUpperCase() + look.sizeClass.slice(1);
-    const name = reef ? 'Living reef' : look.rich ? `Rich ${look.sizeClass}` : size;
+    // The false moon is charted as a small moon until it wakes (src/domain/falserocks.ts).
+    const name = moonName(asteroid) ?? (reef ? 'Living reef' : look.rich ? `Rich ${look.sizeClass}` : size);
+    const bio = bioLine(content, state, asteroid);
     const lookLines = [
+      ...(bio !== null ? [bio] : []),
       `${size}${reef ? ' of reef' : ''}: ${SIZE_WORDS[look.sizeClass]}`,
       ...(look.rich ? ['Bright lode: rich, half again the usual yield for its size here'] : []),
       `${hardnessWords(resource.hardnessPermille).charAt(0).toUpperCase()}${hardnessWords(resource.hardnessPermille).slice(1)}`,
@@ -335,7 +341,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     // A creature says so first (masterplan v1.1 §10): an animal, not a person, whatever it looks like.
     const reading = def.creature ? enemyReading(content, def) : null;
     // Chapter 6: a wild creature's mood, a limb or a beacon of a boss, a vault sentry (src/application/chapter6-views.ts).
-    const nacre = wing ? (faunaLine(content, state, enemy) ?? partLine(content, state, enemy)) : null;
+    const nacre = wing ? (faunaLine(content, state, enemy) ?? falserockLine(content, state, enemy) ?? partLine(content, state, enemy)) : null;
     // A creature's mood line already says what it is doing; a shieldless body does not list an empty shield.
     const shieldText = def.shield > 0 ? ` · Shield ${Math.ceil(enemy.shield / 1000)}/${def.shield}` : '';
     const doing = nacre !== null && def.wildlife !== null && !disabled ? '' : ` · ${intent}`;

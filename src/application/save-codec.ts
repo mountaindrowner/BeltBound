@@ -1180,7 +1180,7 @@ function checkWilds(content: Content, state: GameState): string | null {
     const sector = key.slice(0, key.indexOf('/'));
     if (!fr || !falserockPlan(content, sector).beds.some((b) => b.key === key) || until > state.tick + fr.mites.regrowSeconds * SIM_HZ) return `mite bed ${key} is inconsistent`;
   }
-  for (const [rock, hits] of Object.entries(state.fauna.moonHits)) if (!fr?.moon || rock !== MOON_ROCK || hits >= fr.moon.hits) return 'cuts on the false moon are inconsistent';
+  for (const [rock, hits] of Object.entries(state.fauna.moonHits)) if (!fr?.moon || rock !== MOON_ROCK || hits > fr.moon.hits) return 'cuts on the false moon are inconsistent';
   if (state.fauna.dwell !== null && (!falserockPlan(content, state.sectorId).lurkers.has(state.fauna.dwell.rock) || state.fauna.dwell.tick > state.tick)) return 'a stirring Lurker that is not here';
   if (state.fauna.latched.length > (fr?.mites.maxLatched ?? 0) || state.fauna.latched.some((t) => t > state.tick + (fr?.mites.feedSeconds ?? 0) * SIM_HZ)) return 'mites on the hull are inconsistent';
   if (new Set(state.vaults.map((v) => v.id)).size !== state.vaults.length) return 'a vault is listed twice';

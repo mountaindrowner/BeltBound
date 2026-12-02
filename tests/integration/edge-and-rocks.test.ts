@@ -16,7 +16,7 @@ import { MAX_DRIFT, MAX_DRIFT_SPEED, stepMeteoroids } from '../../src/domain/roc
 import type { AsteroidState, GameEvent, GameState } from '../../src/domain/state.ts';
 import { arrivalAt, enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { assertInvariants, must, openWorld, rawContent } from './helpers.ts';
+import { assertInvariants, must, openWorld, rawContent, withoutNewListings } from './helpers.ts';
 
 /** Sector edges and meteoroids (M6-WORLD-01, docs/design/world-edges-and-rocks.md). */
 const content = bundledContent();
@@ -212,7 +212,7 @@ describe('the wilds band past the beacon net (src/domain/edge.ts)', () => {
     expect(s.asteroids).toEqual(generateSectorRocks(content, SHALE));
     expect(s.sectorRocks).toEqual({ [DOCK]: { asteroids: generateSectorRocks(content, DOCK), leftTick: (raw['sectorRocks'] as GameState['sectorRocks'])[DOCK]!.leftTick } });
     // Everything else is the v20 save as written.
-    expect({ ...s, schemaVersion: 20, edgeRecall: undefined, pilot: undefined, ship, asteroids: raw['asteroids'], sectorRocks: raw['sectorRocks'], fauna: raw['fauna'] }).toEqual(raw);
+    expect({ ...s, schemaVersion: 20, edgeRecall: undefined, pilot: undefined, ship, asteroids: raw['asteroids'], sectorRocks: raw['sectorRocks'], fauna: raw['fauna'], markets: withoutNewListings(s.markets) }).toEqual(raw);
     expect(s.asteroids.every((a) => a.loose === undefined)).toBe(true);
     // Its old wall (then at -2600, now -5200) is gone: it coasts on past it and PIP speaks up. Twice the distance to
     // the edge at the same speed: twice the ticks (60 before the sector doubled).
