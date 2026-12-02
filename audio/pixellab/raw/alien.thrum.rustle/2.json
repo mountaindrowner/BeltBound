@@ -1,0 +1,46 @@
+{
+  "asset": "alien.thrum.rustle",
+  "date": "2026-12-02T00:00:31.701261+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "dry leaves and soft papery fronds rustling as a plant-like creature shifts its weight, gentle and close",
+    "seconds": 1.2,
+    "name": "BELTBORN alien.thrum.rustle"
+  },
+  "note": "M6-ART-EXP sub-batch B: sound effects",
+  "backgroundJobId": "4ed16113-89e9-4b17-a475-56515c2a1ae7",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "4ed16113-89e9-4b17-a475-56515c2a1ae7",
+    "status": "processing",
+    "sound_effect": {
+      "id": "1a65d83e-76d7-41aa-a450-2ec4b7559dbb",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN alien.thrum.rustle",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "dry leaves and soft papery fronds rustling as a plant-like creature shifts its weight, gentle and close",
+      "seconds": 1.2,
+      "created_at": "2026-12-02T00:00:31.847696+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00324
+  },
+  "result": {
+    "id": "1a65d83e-76d7-41aa-a450-2ec4b7559dbb",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN alien.thrum.rustle",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/2382b507-5d1c-49a2-8a6a-9ac572800b47/beltborn-alien-thrum-rustle.wav",
+    "duration_ms": 1208,
+    "prompt": "dry leaves and soft papery fronds rustling as a plant-like creature shifts its weight, gentle and close",
+    "seconds": 1.2,
+    "created_at": "2026-12-02T00:00:31.847696+00:00"
+  },
+  "file": "2.wav"
+}

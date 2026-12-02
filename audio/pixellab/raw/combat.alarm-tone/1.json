@@ -1,0 +1,46 @@
+{
+  "asset": "combat.alarm-tone",
+  "date": "2026-12-02T00:00:31.218086+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a spaceship red alert alarm, two short urgent electronic warning beeps",
+    "seconds": 1.2,
+    "name": "BELTBORN combat.alarm-tone"
+  },
+  "note": "M6-ART-EXP sub-batch B: sound effects",
+  "backgroundJobId": "5478aa41-0222-4f91-897f-1ae4331c228d",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "5478aa41-0222-4f91-897f-1ae4331c228d",
+    "status": "processing",
+    "sound_effect": {
+      "id": "3cd4cb31-bdbd-471d-b6b8-bd38688db2d8",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN combat.alarm-tone",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "a spaceship red alert alarm, two short urgent electronic warning beeps",
+      "seconds": 1.2,
+      "created_at": "2026-12-02T00:00:31.340967+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00324
+  },
+  "result": {
+    "id": "3cd4cb31-bdbd-471d-b6b8-bd38688db2d8",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN combat.alarm-tone",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/6836eaae-26c4-45d1-99f3-1125a88dea38/beltborn-combat-alarm-tone.wav",
+    "duration_ms": 1208,
+    "prompt": "a spaceship red alert alarm, two short urgent electronic warning beeps",
+    "seconds": 1.2,
+    "created_at": "2026-12-02T00:00:31.340967+00:00"
+  },
+  "file": "1.wav"
+}

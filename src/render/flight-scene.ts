@@ -41,6 +41,7 @@ import { dustSpecks } from './motion-dust.ts';
 import { DEPTH_BLUR, depthBlur } from './depth-blur.ts';
 import { flicker as lightFlicker, lampLights, pickLights, sunVector, type LightQuality, type LocalLight } from './sprite-light.ts';
 import { SPRITE_LIGHT_PIPELINE, SpriteLightPipeline, spriteLightSupported } from './sprite-light-pipeline.ts';
+import { creatureClipFrame } from './creature-clip.ts';
 import { ENCOUNTER_PROPS, trafficAt, trafficPlan, type TrafficPlan } from './station-traffic.ts';
 import { activeFind } from '../domain/random-encounters.ts';
 
@@ -82,6 +83,8 @@ export interface FlightSceneDeps {
    * whole steps and keeps its CSS box (src/render/flight-camera.ts); the scene keeps drawing 1:1 on whole pixels.
    */
   readonly zoomView: (zoom: number) => void;
+  /** Experiment (M6-ART-EXP, `?normals=1`): light normal-mapped sprites from their PixelLab normal maps. Off by default. */
+  readonly normalMaps?: boolean;
 }
 
 /** One piece of an explosion: drifts, spins and fades. Render-only. */
@@ -248,6 +251,7 @@ export class FlightScene extends Phaser.Scene {
     this.load.setPath('assets/');
     if (!this.textures.exists('sprites')) this.load.atlas('sprites', registry.atlas.image, registry.atlas.data);
     if (!this.textures.exists('sprites-light')) this.load.image('sprites-light', registry.atlas.light);
+    if (this.deps.normalMaps && registry.atlas.lightNormal && !this.textures.exists('sprites-light-normal')) this.load.image('sprites-light-normal', registry.atlas.lightNormal);
     if (!this.textures.exists('sprites-ramps')) this.load.image('sprites-ramps', registry.atlas.ramps);
     // Ship pose frames (M6-SHIP-ANIM-01).
     if (registry.poses && !this.textures.exists('poses')) this.load.atlas('poses', registry.poses.image, registry.poses.data);
@@ -320,7 +324,8 @@ export class FlightScene extends Phaser.Scene {
     if (!this.textures.exists('sprite-light.none')) this.textures.addUint8Array('sprite-light.none', new Uint8Array([128, 128, 0, 255]), 1, 1);
     // Each atlas with its own light data, laid out like it: the sprites, and the ship pose frames (M6-SHIP-ANIM-01).
     pipe.sources.clear();
-    for (const [atlasKey, lightKey] of [['sprites', 'sprites-light'], ['poses', 'poses-light']] as const) {
+    const spriteLightKey = this.deps.normalMaps && this.textures.exists('sprites-light-normal') ? 'sprites-light-normal' : 'sprites-light';
+    for (const [atlasKey, lightKey] of [['sprites', spriteLightKey], ['poses', 'poses-light']] as const) {
       if (!this.textures.exists(atlasKey) || !this.textures.exists(lightKey)) continue;
       const atlas = this.textures.get(atlasKey).source[0]!;
       const light = this.textures.get(lightKey).source[0]!.glTexture;
@@ -631,7 +636,9 @@ export class FlightScene extends Phaser.Scene {
       const def = game.content.enemies.get(enemy.def)!;
       if (def.creature) {
         const state = creatureFrame(game.content, game.state, enemy);
-        const frame = state === 'base' || !this.deps.registry.sprites[`${def.sprite}.${state}`] ? def.sprite : `${def.sprite}.${state}`;
+        let frame = state === 'base' || !this.deps.registry.sprites[`${def.sprite}.${state}`] ? def.sprite : `${def.sprite}.${state}`;
+        // A creature with clips (M6-ART-EXP: the shardling) swims in place and lunges while it attacks; still under Reduce motion or while disabled.
+        if (frame === def.sprite) frame = creatureClipFrame(this.deps.registry.sprites[def.sprite]?.clips, enemy.mode === 'attack', game.state.tick, enemy.id, this.deps.reducedMotion() || isDisabled(enemy, game.state.tick)) ?? frame;
         if (entry.sprite.frame.name !== frame) entry.sprite.setFrame(frame);
       }
       // Its guns on tracking mounts (turret, broadside) swing toward what it is shooting at, inside their arcs (M6-COMBAT-01).

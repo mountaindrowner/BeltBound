@@ -110,7 +110,18 @@
     { "id": "vault.power-route", "raw": "vault.power-route/1.wav", "fadeOut": 0.3 },
     { "id": "vault.sentry", "raw": "vault.sentry/1.wav", "fadeOut": 0.25 },
     { "id": "vault.open", "raw": "vault.open/1.wav", "fadeOut": 0.35 },
-    { "id": "lab.process", "raw": "lab.process/1.wav", "fadeOut": 0.3 }
+    { "id": "lab.process", "raw": "lab.process/1.wav", "fadeOut": 0.3 },
+    { "id": "alien.klykk.mandible", "raw": "alien.klykk.mandible/1.wav", "note": "M6-ART-EXP candidate, not wired" },
+    { "id": "alien.ool.hum", "raw": "alien.ool.hum/1.wav", "fadeOut": 0.2, "note": "M6-ART-EXP candidate; no Ool cue yet, not wired" },
+    { "id": "alien.thrum.rustle", "raw": "alien.thrum.rustle/2.wav", "note": "M6-ART-EXP candidate; no Thrum cue yet, not wired" },
+    { "id": "alien.nimbri.chirp", "raw": "alien.nimbri.chirp/1.wav", "note": "M6-ART-EXP candidate; no Nimbri cue yet, not wired" },
+    { "id": "ship.airlock", "raw": "ship.airlock/1.wav", "fadeOut": 0.15, "note": "M6-ART-EXP candidate, not wired" },
+    { "id": "trade.chime", "raw": "trade.chime/1.wav", "note": "M6-ART-EXP candidate; one held note, not wired" },
+    { "id": "cargo.clank", "raw": "cargo.clank/1.wav", "note": "M6-ART-EXP candidate; no cargo cue yet, not wired" },
+    { "id": "explore.ping", "raw": "explore.ping/1.wav", "note": "M6-ART-EXP candidate, not wired" },
+    { "id": "comms.static", "raw": "comms.static/1.wav", "fadeOut": 0.1, "note": "M6-ART-EXP candidate, not wired" },
+    { "id": "vault.hum", "raw": "vault.hum/1.wav", "fadeOut": 0.25, "note": "M6-ART-EXP candidate, not wired" },
+    { "id": "combat.alarm-tone", "raw": "combat.alarm-tone/1.wav", "note": "M6-ART-EXP candidate; one steady tone, not two beeps; not wired" }
   ],
   "loops": [
     { "id": "loop.mining.ferrite", "raw": "loop.mining.ferrite/1.wav", "start": 0.3, "length": 2.2, "crossfade": 0.3 },
@@ -121,6 +132,7 @@
     { "id": "loop.engine", "raw": "loop.engine/1.wav", "start": 0.4, "length": 3.0, "crossfade": 0.4 },
     { "id": "loop.vent", "raw": "loop.vent/1.wav", "start": 0.3, "length": 3.0, "crossfade": 0.5 },
     { "id": "loop.deep-scan", "raw": "loop.deep-scan/1.wav", "start": 1.1, "length": 1.6, "crossfade": 0.3 },
-    { "id": "loop.mining.xenon", "raw": "loop.mining.xenon/1.wav", "start": 0.4, "length": 2.2, "crossfade": 0.3 }
+    { "id": "loop.mining.xenon", "raw": "loop.mining.xenon/1.wav", "start": 0.4, "length": 2.2, "crossfade": 0.3 },
+    { "id": "loop.dock", "raw": "loop.dock/1.wav", "start": 0.3, "length": 2.4, "crossfade": 0.3, "note": "M6-ART-EXP candidate; no docked-ambience loop cue yet, not wired" }
   ]
 }

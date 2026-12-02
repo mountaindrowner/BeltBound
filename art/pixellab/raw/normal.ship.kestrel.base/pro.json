@@ -1,0 +1,201 @@
+{
+  "asset": "normal.ship.kestrel.base",
+  "source": "ship.kestrel.base",
+  "date": "2026-12-02T00:07:22.823374+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/normal-map",
+  "request": {
+    "frames": 1,
+    "convention": "opengl",
+    "mode": "pro",
+    "kind": "object",
+    "image": "<ship.kestrel.base.png from the compiled sprite atlas, base64 omitted>"
+  },
+  "note": "M6-ART-EXP sub-batch C: normal maps",
+  "backgroundJobId": "6935720f-12ea-422e-a0e8-03673469950e",
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "6935720f-12ea-422e-a0e8-03673469950e",
+    "status": "processing"
+  },
+  "jobStatus": "completed",
+  "jobUsage": {
+    "type": "generations",
+    "generations": 0.5
+  },
+  "generationsCharged": 0.5,
+  "lastResponse": {
+    "look": {
+      "strength": 1.0,
+      "part_shapes": 0.3,
+      "surface_detail": 1.0,
+      "detail_softness": 0.6,
+      "outline_rounding": 1.0
+    },
+    "mode": "pro",
+    "plan": {
+      "kind": "object",
+      "parts": [
+        {
+          "axis": 90,
+          "name": "torso",
+          "round": 0.9,
+          "shape": "cylinder",
+          "regions": [
+            3,
+            5,
+            10,
+            15,
+            16,
+            17,
+            22,
+            23,
+            24,
+            29,
+            30,
+            31,
+            37,
+            38,
+            39
+          ]
+        },
+        {
+          "name": "base plate",
+          "shape": "bevel",
+          "width": 2,
+          "facing": [
+            0,
+            0.5
+          ],
+          "regions": [
+            43,
+            44,
+            45,
+            47,
+            48,
+            49
+          ]
+        },
+        {
+          "axis": 90,
+          "name": "left antenna",
+          "shape": "cylinder",
+          "regions": [
+            1
+          ]
+        },
+        {
+          "axis": 90,
+          "name": "right antenna",
+          "shape": "cylinder",
+          "regions": [
+            2
+          ]
+        },
+        {
+          "name": "left shoulder",
+          "round": 0.6,
+          "shape": "ball",
+          "regions": [
+            4,
+            8,
+            9
+          ]
+        },
+        {
+          "name": "right shoulder",
+          "round": 0.6,
+          "shape": "ball",
+          "regions": [
+            6,
+            11,
+            12
+          ]
+        },
+        {
+          "axis": 90,
+          "name": "left arm",
+          "shape": "cylinder",
+          "regions": [
+            7,
+            19,
+            20,
+            21,
+            27,
+            35,
+            36
+          ]
+        },
+        {
+          "axis": 90,
+          "name": "right arm",
+          "shape": "cylinder",
+          "regions": [
+            13,
+            25,
+            26,
+            33,
+            34,
+            40,
+            41
+          ]
+        },
+        {
+          "name": "left foot",
+          "shape": "bevel",
+          "width": 2,
+          "facing": [
+            0,
+            0.5
+          ],
+          "regions": [
+            42,
+            51
+          ]
+        },
+        {
+          "name": "right foot",
+          "shape": "bevel",
+          "width": 2,
+          "facing": [
+            0,
+            0.5
+          ],
+          "regions": [
+            50,
+            53
+          ]
+        }
+      ],
+      "detail": 0.15,
+      "raised": [],
+      "backdrop": [],
+      "recessed": [
+        5,
+        14,
+        15,
+        18,
+        28,
+        32,
+        46,
+        52
+      ],
+      "painted_light": "top-left"
+    },
+    "type": "message_done",
+    "action": "Shaping the parts",
+    "frames": 1,
+    "progress": 0.9,
+    "convention": "opengl",
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 0.5
+    },
+    "generation_id": "c327d544-7c8f-4659-b631-252f85758db6",
+    "billing_charged": true,
+    "generation_mode": "normal_map",
+    "generation_started_at": "2026-12-02T00:07:22.987172+00:00"
+  },
+  "file": "pro.png"
+}

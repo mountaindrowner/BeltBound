@@ -1,0 +1,46 @@
+{
+  "asset": "explore.ping",
+  "date": "2026-12-02T00:00:30.339894+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a sci-fi sonar scanner ping, one clear high pulse with a soft fading echo",
+    "seconds": 1.6,
+    "name": "BELTBORN explore.ping"
+  },
+  "note": "M6-ART-EXP sub-batch B: sound effects",
+  "backgroundJobId": "848475b2-5703-484d-bb03-378765c5eec5",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "848475b2-5703-484d-bb03-378765c5eec5",
+    "status": "processing",
+    "sound_effect": {
+      "id": "054e934e-f45b-45bd-9cf7-a5de26756eaa",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN explore.ping",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "a sci-fi sonar scanner ping, one clear high pulse with a soft fading echo",
+      "seconds": 1.6,
+      "created_at": "2026-12-02T00:00:30.474520+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00432
+  },
+  "result": {
+    "id": "054e934e-f45b-45bd-9cf7-a5de26756eaa",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN explore.ping",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/bfab52af-b3a6-45be-8332-cc4e8cc973a0/beltborn-explore-ping.wav",
+    "duration_ms": 1579,
+    "prompt": "a sci-fi sonar scanner ping, one clear high pulse with a soft fading echo",
+    "seconds": 1.6,
+    "created_at": "2026-12-02T00:00:30.474520+00:00"
+  },
+  "file": "1.wav"
+}

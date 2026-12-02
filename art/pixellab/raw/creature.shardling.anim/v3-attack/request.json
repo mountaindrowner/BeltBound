@@ -1,0 +1,48 @@
+{
+ "asset": "creature.shardling.anim",
+ "kind": "attack",
+ "date": "2026-12-01T23:38:06.581999+00:00",
+ "tool": "PixelLab REST API",
+ "endpoint": "https://api.pixellab.ai/v2/objects/{object_id}/animations",
+ "objectId": "515d23d2-3aaf-45c4-9ede-0c10e17195e5",
+ "request": {
+  "mode": "v3",
+  "animation_description": "top-down view, a small glass shard creature attacks forward: it draws its body back, flares its shards outward, then lunges a few pixels forward and snaps back to its resting pose, facing up",
+  "frame_count": 8,
+  "display_name": "attack (v3)",
+  "keep_first_frame": true
+ },
+ "response": {
+  "usage": null,
+  "animation_group_id": "de8f875c-7557-4d3f-9c86-b5e05b773194",
+  "mode": "v3",
+  "frame_count": 8,
+  "display_name": "attack (v3)",
+  "description": "top-down view, a small glass shard creature attacks forward: it draws its body back, flares its shards outward, then lunges a few pixels forward and snaps back to its resting pose, facing up",
+  "object_id": "515d23d2-3aaf-45c4-9ede-0c10e17195e5",
+  "submissions": [
+   {
+    "direction": "unknown",
+    "status": "queued",
+    "background_job_id": "631ee223-e93b-4b8a-9b20-19f25cbd97ad",
+    "animation_id": "2ace8bc8-8c1f-45a3-ab9d-5ebcd3fec8ad"
+   }
+  ],
+  "enhanced_prompt": null,
+  "enhance_usage": null
+ },
+ "jobs": [
+  {
+   "job": "631ee223-e93b-4b8a-9b20-19f25cbd97ad",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 1.0
+   }
+  }
+ ],
+ "animationGroupId": "de8f875c-7557-4d3f-9c86-b5e05b773194",
+ "frames": 9,
+ "generationsCharged": 1.0,
+ "note": "M6-ART-EXP sub-batch A; source object = import of art/pixellab/clean/creature.shardling.png; frame 0 is the reference (keep_first_frame)"
+}

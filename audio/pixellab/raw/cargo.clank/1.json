@@ -1,0 +1,46 @@
+{
+  "asset": "cargo.clank",
+  "date": "2026-12-02T00:00:30.128413+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a heavy metal cargo crate set down on a steel deck, one solid clank with a short rattle",
+    "seconds": 1.0,
+    "name": "BELTBORN cargo.clank"
+  },
+  "note": "M6-ART-EXP sub-batch B: sound effects",
+  "backgroundJobId": "12b938e6-0401-47a7-abf9-59fbad7e10ed",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "12b938e6-0401-47a7-abf9-59fbad7e10ed",
+    "status": "processing",
+    "sound_effect": {
+      "id": "14f0797e-91c6-428f-9c43-57e766170ad6",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN cargo.clank",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "a heavy metal cargo crate set down on a steel deck, one solid clank with a short rattle",
+      "seconds": 1.0,
+      "created_at": "2026-12-02T00:00:30.259013+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.0027
+  },
+  "result": {
+    "id": "14f0797e-91c6-428f-9c43-57e766170ad6",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN cargo.clank",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/98dd2498-a69e-47b7-a972-f5a22f77b172/beltborn-cargo-clank.wav",
+    "duration_ms": 1022,
+    "prompt": "a heavy metal cargo crate set down on a steel deck, one solid clank with a short rattle",
+    "seconds": 1.0,
+    "created_at": "2026-12-02T00:00:30.259013+00:00"
+  },
+  "file": "1.wav"
+}

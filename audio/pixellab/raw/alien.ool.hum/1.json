@@ -1,0 +1,46 @@
+{
+  "asset": "alien.ool.hum",
+  "date": "2026-12-01T23:44:01.813033+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a deep warm wobbling alien throat hum, soft and friendly, a resonant bubbly drone that rises a little at the end, no words",
+    "seconds": 1.6,
+    "name": "BELTBORN alien.ool.hum"
+  },
+  "note": "M6-ART-EXP sub-batch B: sound effects",
+  "backgroundJobId": "0d7381cf-b400-4b7f-924a-949ab6e437fb",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "0d7381cf-b400-4b7f-924a-949ab6e437fb",
+    "status": "processing",
+    "sound_effect": {
+      "id": "8222e106-66df-43ec-981c-3880cc9bb755",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN alien.ool.hum",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "a deep warm wobbling alien throat hum, soft and friendly, a resonant bubbly drone that rises a little at the end, no words",
+      "seconds": 1.6,
+      "created_at": "2026-12-01T23:44:01.940703+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00432
+  },
+  "result": {
+    "id": "8222e106-66df-43ec-981c-3880cc9bb755",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN alien.ool.hum",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/3a1a8aad-5612-47af-8c9a-592efe9e0fa9/beltborn-alien-ool-hum.wav",
+    "duration_ms": 1579,
+    "prompt": "a deep warm wobbling alien throat hum, soft and friendly, a resonant bubbly drone that rises a little at the end, no words",
+    "seconds": 1.6,
+    "created_at": "2026-12-01T23:44:01.940703+00:00"
+  },
+  "file": "1.wav"
+}

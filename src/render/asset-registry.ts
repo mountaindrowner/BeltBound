@@ -125,6 +125,11 @@ export interface RegistrySprite {
   readonly source?: 'pixellab';
   /** Stations and buildings: lamp points relative to the pivot (emission anchors, then glowing pixels), lighting nearby sprites. */
   readonly lamps?: readonly (readonly [number, number])[];
+  /**
+   * Frame-by-frame clips of a bespoke creature (M6-ART-EXP, art/pixellab/anim/<sprite>.<clip>.png): each clip's
+   * atlas frames in order, all the sprite's size and pivot. `idle` loops; `attack` loops while it attacks. Presentation only.
+   */
+  readonly clips?: Readonly<Record<string, readonly string[]>>;
   readonly approval: 'candidate' | 'approved';
   readonly hash: string;
 }
@@ -174,7 +179,19 @@ export interface AssetRegistry {
   readonly registryVersion: 1;
   readonly palette: string;
   /** `light` and `ramps`: the sprite-light data laid out like the atlas and the palette ramp table (M6-ART-LIGHT-01, tools/art/lib/sprite-light.ts). */
-  readonly atlas: { readonly image: string; readonly data: string; readonly size: readonly [number, number]; readonly hash: string; readonly light: string; readonly ramps: string };
+  readonly atlas: {
+    readonly image: string;
+    readonly data: string;
+    readonly size: readonly [number, number];
+    readonly hash: string;
+    readonly light: string;
+    readonly ramps: string;
+    /**
+     * Experiment (M6-ART-EXP): light data like `light`, except that sprites with a PixelLab normal map
+     * (art/pixellab/normal/<sprite>.png) take their tilt from it. Used only behind the `?normals=1` flag.
+     */
+    readonly lightNormal?: string;
+  };
   /** Ship pose frames (M6-SHIP-ANIM-01), a second atlas so the sprite atlas stays as it was; `light` is its sprite-light data, laid out like it. */
   readonly poses?: { readonly image: string; readonly data: string; readonly size: readonly [number, number]; readonly hash: string; readonly light: string };
   readonly sprites: Readonly<Record<string, RegistrySprite>>;

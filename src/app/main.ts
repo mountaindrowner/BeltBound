@@ -587,6 +587,8 @@ async function boot(): Promise<void> {
     waypoint: () => waypoint(),
     reducedMotion: () => reducedMotion,
     hudBoxes,
+    // Experiment (M6-ART-EXP): normal-mapped sprite lighting, only with ?normals=1; the default look is unchanged.
+    normalMaps: new URLSearchParams(location.search).get('normals') === '1',
     zoomView: (zoom) => {
       const height = zoomedHeight(fitNow.height, zoom);
       if (height !== viewHeight) {

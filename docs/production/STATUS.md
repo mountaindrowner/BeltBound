@@ -12,6 +12,14 @@ Owner-approved PixelLab batch (cap 560 generations; **402 used** by the receipts
 
 ### Not verified
 - No phone run. Nobody but the author has looked at the art. Glubbi, Tessel and Morrow plates are compiled but no contact of those peoples exists yet, so the Codex never lists them. PixelLab's terms for generated fonts and images are still not recorded (the API and the TTFs carry none).
+## 2026-12-02 — PixelLab experiments: creature animation, sound effects, normal maps (M6-ART-EXP)
+Owner-approved batch M6-ART-EXP (cap 80 generations): three small experiments to judge whether each deserves a bigger batch. **20.6 generations used** by receipt (creature 4, sound 13, normal maps 3.6); manifest committed before the first call; batch record `art/provenance/pixellab-m6-art-exp.md`.
+- **Shardling animation (in the game, candidate):** our own sprite imported and animated by PixelLab's pixminimax engine (idle loop, attack); every frame keeps the sprite's 12 palette colours, hard alpha and size, so it passes the style gate (the v3 engine's takes did not). Compiled from `art/pixellab/anim/` into the atlas and played by the flight scene (render only; still under Reduce motion or while disabled).
+- **Twelve sound effects (cleaned, not wired):** PixelLab's terms read second-hand (pixellab.ai is blocked here): ownership and commercial use of creations, no training on outputs, no clause naming audio. No take was clearly better than the sample its cue already plays; five fill cues the game does not have yet.
+- **Normal maps (behind `?normals=1` only):** six sprites mapped; a second light-data atlas feeds the existing shader. Rounder station rings, but speckle on panels and rocks and the Kestrel's rim lost: default look unchanged.
+- `npm run check` exit 0 (76 files, 1020 tests) and `npm run build` exit 0; `npm run art:compile -- --update-hashes` added only the new clip frames, the normal-map light atlas and the repacked atlas hashes.
+- Built game in headless Chromium (prepared saves): the shardling school idles and flares in attack at the Farwatch shoal; Dock Nine with and without `?normals=1`; no browser errors. Evidence `docs/testing/evidence/m6-art-exp/`.
+- Nobody has looked at or listened to the new art and audio but the author; no phone or real GPU; no `qa:capture` run; the PixelLab terms page was not read first-hand (snapshot owed).
 
 ## 2026-12-01 — human voices over a distant radio link (M5-VOICE-04)
 

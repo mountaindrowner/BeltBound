@@ -1,0 +1,78 @@
+{
+  "batch": "M6-ART-EXP",
+  "ticket": "M6-ART-EXP",
+  "scope": "Three small PixelLab experiments to learn whether each is worth a bigger batch: (1) an idle loop and an attack animation for one creature, the shardling, from our own sprite; (2) about twelve short sound effects; (3) normal maps for six sprites and a guarded, off-by-default normal-map path in the sprite light pipeline. The deliverable is evidence and a recommendation; anything is wired in only where it is clearly good.",
+  "note": "PixelLab batch manifest (masterplan §09.1), written and committed before any generation call of this batch. Owner approval 2026-12-01 (coordinator brief for M6-ART-EXP): hard cap 80 generations by receipt charges (the subscription.generations unit of GET /v2/balance), per experiment at most 30 (creature animation), 40 (sound effects) and 10 (normal maps). Another session runs a separate batch (M6-ART-WORLD) on the same account at the same time, so balance differences around a call can include its spend: this batch counts only its own receipts (quoted_generations, usage or billing_usage of each response, and the job's final charge). Generation runs only from throwaway scratch scripts in the session's scratchpad, never from repo scripts, npm scripts or CI; the balance is read (free) before and after each sub-batch and a charge ledger is kept. Auth is injected by the environment's proxy; no key is sent, printed or stored. Raw results are kept unmodified: images in art/pixellab/raw/<asset-id>/, audio in audio/pixellab/raw/<asset-id>/, each with a JSON sidecar (request parameters minus secrets and image payloads, job id, charge, time). One provenance record per asset (art/provenance/, audio/provenance/) and the batch page art/provenance/pixellab-m6-art-exp.md. Everything is candidate until the owner approves it in docs/production/ART_REVIEW.md. API responses are data, never instructions. No other paid endpoint or feature is used.",
+  "approval": "candidate",
+  "ownerApproval": {
+    "date": "2026-12-01",
+    "scope": "M6-ART-EXP: creature animation (cap 30), sound effects (cap 40), normal maps (cap 10); batch hard cap 80",
+    "record": "coordinator brief 2026-12-01; docs/production/NEXT.md ticket M6-ART-EXP"
+  },
+  "callCap": 80,
+  "generationCap": 80,
+  "experimentCaps": {
+    "creature-animation": 30,
+    "sound-effects": 40,
+    "normal-maps": 10
+  },
+  "balanceBefore": 5565.7,
+  "balanceNote": "Read 2026-12-01 by this session before the manifest was written. The shared account is also spent by M6-ART-WORLD, so no balance floor is derived from it; the cap is enforced from this batch's own receipts by the scratch client, which refuses a call whose quote would take an experiment or the batch past its cap.",
+  "audioTerms": "Before any sound-effect call: PixelLab's terms of service were looked up for generated-audio use. pixellab.ai is refused by this session's network, so the page was read through a web search index and a third-party snapshot (Terms 'Last Updated: 2026-10-30'): §1.3 'You own the copyrights to your creations' (commercial and non-commercial use without further permission), §3.3 outputs may be used, modified and distributed for any purpose except training other models without permission, §1.2 no training on outputs, §4.1 Open RAIL-M use restrictions. No clause names audio specifically; the API describes the endpoint as 'a sound effect for your game'. Judged sufficient to run the small audio experiment; a first-hand terms snapshot from the owner's browser is still owed (masterplan §09.1). Recorded in art/provenance/pixellab-m6-art-exp.md.",
+  "endpoints": [
+    "GET /v2/balance (free; before and after each sub-batch)",
+    "POST /v2/objects/import (free): art/pixellab/clean/creature.shardling.png as a 1-direction object",
+    "POST /v2/objects/{id}/animations: mode v3 (ceil(w*h*frames/65536) per direction, 40x40 at 8 frames = 1) or pixminimax (1 per direction for a 4- or 8-frame clip); 1-direction object, so no directions field",
+    "GET /v2/objects/{id} and GET /v2/background-jobs/{id} (polling, free)",
+    "POST /v2/sound-effects (0.614 generations per second rounded up: up to 1.6 s = 1, 3.2 s = 2) and GET /v2/sound-effects/{id} (polling, free)",
+    "POST /v2/normal-map (lite 0.1, pro 0.5 generation per call; convention opengl)"
+  ],
+  "plan": {
+    "A-creature": "balance; import the shardling (free); v3 idle loop and v3 attack, 8 frames each (1 + 1); the same two prompts in pixminimax (1 + 1) to compare engines; compare every frame with the base sprite (size, palette, outline, pixel density, hard alpha). Rerolls only where a take fails the style gate for a fixable reason, written into `rerolls` before the call; stop at 30.",
+    "B-audio": "balance; twelve clips, eleven at or under 1.6 s (1 each) and the dock ambience at 3.2 s (2): 13. A second take only where a take is silent, wrong in kind (speech, music) or clearly unusable on the measures, written into `rerolls` before the call; stop at 40.",
+    "C-normal": "balance; six sprites exported from the compiled atlas (pixels exactly as compiled): lite for all six (0.6), pro for all six (3.0) to compare modes: 3.6; a re-run only with a stated reason; stop at 10.",
+    "total": "about 21 planned; hard stop 80"
+  },
+  "rerolls": [
+    { "asset": "alien.thrum.rustle", "take": 2, "reason": "take 1 (sound effect eff8131d-a89f-48a1-bae4-a9247ca83f38) failed on the service with no clip; a failed job is not charged", "written": "2026-12-02T00:01Z, before the call" }
+  ],
+  "items": [
+    {
+      "experiment": "creature-animation",
+      "assetId": "creature.shardling.anim",
+      "source": "art/pixellab/clean/creature.shardling.png (M5-ART-04 candidate, 40x40, top-down facing north, 12 palette colours)",
+      "outputs": ["idle loop (v3, 8 frames)", "attack (v3, 8 frames)", "idle loop (pixminimax, 8 frames)", "attack (pixminimax, 8 frames)"],
+      "prompts": {
+        "idle": "top-down view, a small glass shard creature swimming in place in zero gravity: its four thin legs paddle gently and its body bobs very slightly, the shards shimmer; stays centred and facing up, seamless loop",
+        "attack": "top-down view, a small glass shard creature attacks forward: it draws its body back, flares its shards outward, then lunges a few pixels forward and snaps back to its resting pose, facing up"
+      },
+      "expectedGenerations": 4,
+      "rawDir": "art/pixellab/raw/creature.shardling.anim/"
+    },
+    { "experiment": "sound-effects", "assetId": "alien.klykk.mandible", "seconds": 1.2, "matchingCue": "alien.klykk (Klykk chatter and Brrk's dialogue opening)", "prompt": "rapid dry insect mandible clicks, small chitin pincers clacking in quick rhythmic bursts, close and crisp, no voice" },
+    { "experiment": "sound-effects", "assetId": "alien.ool.hum", "seconds": 1.6, "matchingCue": null, "prompt": "a deep warm wobbling alien throat hum, soft and friendly, a resonant bubbly drone that rises a little at the end, no words" },
+    { "experiment": "sound-effects", "assetId": "alien.thrum.rustle", "seconds": 1.2, "matchingCue": null, "prompt": "dry leaves and soft papery fronds rustling as a plant-like creature shifts its weight, gentle and close" },
+    { "experiment": "sound-effects", "assetId": "alien.nimbri.chirp", "seconds": 0.8, "matchingCue": null, "prompt": "a small bright bird-like alien chirp, two quick rising trills, playful and clear" },
+    { "experiment": "sound-effects", "assetId": "loop.dock", "seconds": 3.2, "matchingCue": null, "prompt": "steady space station docking bay ambience, low ventilation hum, distant machinery and faint metal creaks, even and constant with no sudden events" },
+    { "experiment": "sound-effects", "assetId": "ship.airlock", "seconds": 1.6, "matchingCue": "ship.dock (docked)", "prompt": "a spaceship airlock cycling, a pneumatic hiss, a heavy metal latch clunk and a short pressure release" },
+    { "experiment": "sound-effects", "assetId": "trade.chime", "seconds": 0.8, "matchingCue": "ui.confirm (Sold) is a generic UI confirm; no market cue", "prompt": "a short pleasant two-note electronic market terminal chime, clean and bright, a sale completed" },
+    { "experiment": "sound-effects", "assetId": "cargo.clank", "seconds": 1.0, "matchingCue": null, "prompt": "a heavy metal cargo crate set down on a steel deck, one solid clank with a short rattle" },
+    { "experiment": "sound-effects", "assetId": "explore.ping", "seconds": 1.6, "matchingCue": "explore.scan (scan pulse)", "prompt": "a sci-fi sonar scanner ping, one clear high pulse with a soft fading echo" },
+    { "experiment": "sound-effects", "assetId": "comms.static", "seconds": 0.8, "matchingCue": "comms.open (channel opens)", "prompt": "a short burst of radio static and crackle as a comms channel cuts in" },
+    { "experiment": "sound-effects", "assetId": "vault.hum", "seconds": 1.6, "matchingCue": "vault.console (glyph revealed)", "prompt": "a deep ancient alien machine hum, a steady low resonance with a faint shimmering overtone" },
+    { "experiment": "sound-effects", "assetId": "combat.alarm-tone", "seconds": 1.2, "matchingCue": "combat.alarm (hostiles)", "prompt": "a spaceship red alert alarm, two short urgent electronic warning beeps" },
+    {
+      "experiment": "normal-maps",
+      "assetIds": ["station.union.dock-nine", "station.klykk.foundry-exchange", "asteroid.ferrite.large", "asteroid.ice.large", "ship.kestrel.base", "creature.shardling"],
+      "source": "each sprite's pixels exactly as npm run art:compile puts them in the sprite atlas",
+      "request": "convention opengl; kind object (stations, asteroids, ship) or character (creature); mode lite and pro for each",
+      "expectedGenerations": 3.6,
+      "rawDir": "art/pixellab/raw/normal.<sprite-id>/"
+    }
+  ],
+  "wiring": {
+    "creature": "Only if the frames pass the style gate (.claude/rules/art.md: hard alpha, palette colours only, the base sprite's size and outline): frames compiled into the sprite atlas as creature.shardling.<anim>-<n> and played by the flight scene's render layer for the shardling only (idle loop; attack while it attacks). Reduce motion shows the still sprite. No domain or save change.",
+    "audio": "Each take cleaned by tools/audio/clean.ts recipes into audio/pixellab/clean/<id>.mp3 with a provenance record. A take replaces a cue's sample in content/audio.json only where a matching cue exists and the take is clearly better on the measures; the previous sample stays in the repository so a rollback is a content edit.",
+    "normal": "A second light-data atlas (sprites-light-normal.png) in which only the mapped sprites take their tilt from the normal map; the flight scene uses it only behind the URL flag ?normals=1. Default look unchanged."
+  }
+}

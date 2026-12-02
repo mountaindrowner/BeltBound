@@ -1,0 +1,46 @@
+{
+  "asset": "vault.hum",
+  "date": "2026-12-02T00:00:30.985561+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a deep ancient alien machine hum, a steady low resonance with a faint shimmering overtone",
+    "seconds": 1.6,
+    "name": "BELTBORN vault.hum"
+  },
+  "note": "M6-ART-EXP sub-batch B: sound effects",
+  "backgroundJobId": "a4e597cb-3172-4dec-b523-1bdf5b935f86",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "a4e597cb-3172-4dec-b523-1bdf5b935f86",
+    "status": "processing",
+    "sound_effect": {
+      "id": "7adc8c41-ee3d-4782-bfbb-c532c88bcd48",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN vault.hum",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "a deep ancient alien machine hum, a steady low resonance with a faint shimmering overtone",
+      "seconds": 1.6,
+      "created_at": "2026-12-02T00:00:31.135254+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00432
+  },
+  "result": {
+    "id": "7adc8c41-ee3d-4782-bfbb-c532c88bcd48",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN vault.hum",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/a03c35eb-dbe8-4715-b02f-6836ed109e6d/beltborn-vault-hum.wav",
+    "duration_ms": 1579,
+    "prompt": "a deep ancient alien machine hum, a steady low resonance with a faint shimmering overtone",
+    "seconds": 1.6,
+    "created_at": "2026-12-02T00:00:31.135254+00:00"
+  },
+  "file": "1.wav"
+}
