@@ -148,6 +148,37 @@ export function spriteLight(raster: Raster, kind: LightKind, slots: ReadonlyMap<
 }
 
 /**
+ * Experiment (M6-ART-EXP): the same light data, but each lit pixel's tilt taken from a normal map (a PNG the sprite's
+ * size, OpenGL convention: R = right, G = up, B = toward the viewer; alpha 0 where there is no sprite) instead of the
+ * silhouette. Which pixels are lit, and their palette slots, stay exactly as `spriteLight` decides (outlines, glows and
+ * ore marks keep their colour); only R and G change. The map's y runs up, sprite space runs down. The tilt is the x and
+ * y of the map's unit normal times the kind's `strength`, like the silhouette tilt, so the shader needs no change.
+ */
+export function spriteLightFromNormal(base: Raster, normal: Raster, kind: LightKind): Raster {
+  if (normal.width !== base.width || normal.height !== base.height) throw new Error(`normal map ${normal.width}x${normal.height} does not match the sprite's ${base.width}x${base.height}`);
+  const out = new Raster(base.width, base.height);
+  out.data.set(base.data);
+  if (kind === 'unlit') return out;
+  const strength = LIGHT_PROFILES[kind].strength;
+  for (let y = 0; y < base.height; y++)
+    for (let x = 0; x < base.width; x++) {
+      const [, , b, a] = base.get(x, y);
+      if (b === 0) continue;
+      const [nr, ng, nb, na] = normal.get(x, y);
+      if (na === 0) continue;
+      const vx = (nr - 127.5) / 127.5;
+      const vy = -(ng - 127.5) / 127.5;
+      const vz = (nb - 127.5) / 127.5;
+      const len = Math.sqrt(vx * vx + vy * vy + vz * vz);
+      if (len < 1e-6) continue;
+      const tx = Math.max(-1, Math.min(1, (vx / len) * strength));
+      const ty = Math.max(-1, Math.min(1, (vy / len) * strength));
+      out.set(x, y, [Math.round(128 + tx * 127), Math.round(128 + ty * 127), b, a]);
+    }
+  return out;
+}
+
+/**
  * Lamps on a station or building: its emission anchors, then glowing pixels spread as far apart as possible (each at
  * least `gap` pixels from the others), at most `max`. Points are relative to the pivot, like anchors.
  */

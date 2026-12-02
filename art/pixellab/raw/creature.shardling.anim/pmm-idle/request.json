@@ -1,0 +1,48 @@
+{
+ "asset": "creature.shardling.anim",
+ "kind": "idle",
+ "date": "2026-12-01T23:39:11.968093+00:00",
+ "tool": "PixelLab REST API",
+ "endpoint": "https://api.pixellab.ai/v2/objects/{object_id}/animations",
+ "objectId": "515d23d2-3aaf-45c4-9ede-0c10e17195e5",
+ "request": {
+  "mode": "pixminimax",
+  "animation_description": "top-down view, a small glass shard creature swimming in place in zero gravity: its four thin legs paddle gently and its body bobs very slightly, the shards shimmer; stays centred and facing up, seamless loop",
+  "frame_count": 8,
+  "display_name": "idle (pixminimax)",
+  "keep_first_frame": true
+ },
+ "response": {
+  "usage": null,
+  "animation_group_id": "3b49904f-ef18-4082-9db8-7aa8788f9f6e",
+  "mode": "pixminimax",
+  "frame_count": 8,
+  "display_name": "idle (pixminimax)",
+  "description": "top-down view, a small glass shard creature swimming in place in zero gravity: its four thin legs paddle gently and its body bobs very slightly, the shards shimmer; stays centred and facing up, seamless loop",
+  "object_id": "515d23d2-3aaf-45c4-9ede-0c10e17195e5",
+  "submissions": [
+   {
+    "direction": "unknown",
+    "status": "queued",
+    "background_job_id": "5b9e5242-208a-4429-95e3-214bd02cc759",
+    "animation_id": "ff49ceb6-cfe2-462c-94b7-d5e87fdbeb85"
+   }
+  ],
+  "enhanced_prompt": null,
+  "enhance_usage": null
+ },
+ "jobs": [
+  {
+   "job": "5b9e5242-208a-4429-95e3-214bd02cc759",
+   "status": "completed",
+   "usage": {
+    "type": "generations",
+    "generations": 1.0
+   }
+  }
+ ],
+ "animationGroupId": "3b49904f-ef18-4082-9db8-7aa8788f9f6e",
+ "frames": 9,
+ "generationsCharged": 1.0,
+ "note": "M6-ART-EXP sub-batch A; source object = import of art/pixellab/clean/creature.shardling.png; frame 0 is the reference (keep_first_frame)"
+}

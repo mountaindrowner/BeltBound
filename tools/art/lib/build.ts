@@ -14,7 +14,7 @@ import { Palette } from './palette.ts';
 import { Raster } from './raster.ts';
 import { deriveDamage, enginesFileSchema, gasColour, resolveEngine } from './engine-profile.ts';
 import { rasterizeRecipe, spriteRecipeSchema, validateRecipe, type SpriteRecipe } from './sprite-recipe.ts';
-import { paletteSlots, rampTable, spriteLamps, spriteLight, type LightKind } from './sprite-light.ts';
+import { paletteSlots, rampTable, spriteLamps, spriteLight, spriteLightFromNormal, type LightKind } from './sprite-light.ts';
 import { animFileSchema } from './anim-schema.ts';
 import { buildShipAnim } from './ship-anim.ts';
 
@@ -294,6 +294,8 @@ export function buildArt(): ArtBuild {
     add({ id: spec.id, raster: generateAsteroid(spec, palette), pivot: [spec.size / 2, spec.size / 2], anchors: [] }, asteroidFile.approval);
   }
   const pixellabSprites = addBespokeCreatures(errors, sprites);
+  const clips = addCreatureClips(errors, sprites);
+  for (const frames of clips.values()) for (const ids of Object.values(frames)) for (const id of ids) pixellabSprites.add(id);
 
   // Style gates that apply to every atlas sprite.
   const allowed = palette.allColours();
@@ -312,9 +314,23 @@ export function buildArt(): ArtBuild {
     const kind = recipes.get(id)?.kind ?? (loadouts.some((l) => l.id === id) ? 'hull' : undefined);
     return kind === 'hull' || kind === 'kit' || kind === 'drone' ? 'ship' : kind === 'station' || kind === 'building' ? 'station' : kind === 'creature' ? 'creature' : 'unlit';
   };
-  const lightAtlas = packAtlas([...sprites.values()].map((s) => ({ id: s.id, raster: spriteLight(s.raster, lightKind(s.id), slots, rockRamps.get(s.id)) })));
+  const lightRasters = [...sprites.values()].map((s) => ({ id: s.id, raster: spriteLight(s.raster, lightKind(s.id), slots, rockRamps.get(s.id)) }));
+  const lightAtlas = packAtlas(lightRasters);
   if (lightAtlas.raster.width !== atlas.raster.width || lightAtlas.raster.height !== atlas.raster.height || lightAtlas.frames.some((f, i) => f.x !== atlas.frames[i]!.x || f.y !== atlas.frames[i]!.y)) errors.push('sprite light atlas does not match the sprite atlas layout');
   images.set('sprites-light.png', lightAtlas.raster);
+  // Experiment (M6-ART-EXP): the same light data with normal-mapped sprites' tilt from their map; only behind ?normals=1.
+  const normals = readNormalMaps(errors, sprites);
+  if (normals.size > 0) {
+    const normalAtlas = packAtlas(
+      lightRasters.map((l) => {
+        const map = normals.get(l.id);
+        return { id: l.id, raster: map ? spriteLightFromNormal(l.raster, map, lightKind(l.id)) : l.raster };
+      }),
+    );
+    if (normalAtlas.raster.width !== atlas.raster.width || normalAtlas.frames.some((f, i) => f.x !== atlas.frames[i]!.x || f.y !== atlas.frames[i]!.y)) errors.push('normal-map light atlas does not match the sprite atlas layout');
+    images.set('sprites-light-normal.png', normalAtlas.raster);
+    hashes['atlas.light-normal'] = normalAtlas.raster.hash();
+  }
   const ramps = rampTable(palette);
   images.set('sprites-ramps.png', ramps);
   hashes['atlas.light'] = lightAtlas.raster.hash();
@@ -352,6 +368,7 @@ export function buildArt(): ArtBuild {
       ...(anim ? { anim: anim.anim } : {}),
       ...(hullMeta ? { hull: hullMeta.id, exhaustFx: hullMeta.exhaustFx ?? 'fx.exhaust.small', ...(hullMeta.manufacturer ? { manufacturer: hullMeta.manufacturer } : {}), ...(hullMeta.species ? { species: hullMeta.species } : {}), description: hullMeta.description } : {}),
       ...(pixellabSprites.has(id) ? { source: 'pixellab' as const } : {}),
+      ...(clips.has(id) ? { clips: clips.get(id)! } : {}),
       approval: s.approval,
       hash: hashes[id],
     };
@@ -429,7 +446,7 @@ export function buildArt(): ArtBuild {
   const registry: AssetRegistry = {
     registryVersion: 1,
     palette: `${palette.data.id}@${palette.data.version}`,
-    atlas: { image: 'sprites.png', data: 'sprites.json', size: [atlas.raster.width, atlas.raster.height], hash: hashes['atlas.sprites'], light: 'sprites-light.png', ramps: 'sprites-ramps.png' },
+    atlas: { image: 'sprites.png', data: 'sprites.json', size: [atlas.raster.width, atlas.raster.height], hash: hashes['atlas.sprites'], light: 'sprites-light.png', ramps: 'sprites-ramps.png', ...(normals.size > 0 ? { lightNormal: 'sprites-light-normal.png' } : {}) },
     poses: { image: 'poses.png', data: 'poses.json', size: [poseAtlas.raster.width, poseAtlas.raster.height], hash: hashes['atlas.poses'], light: 'poses-light.png' },
     sprites: registrySprites,
     backgrounds: registryBackgrounds,
@@ -558,6 +575,92 @@ function addBespokeCreatures(errors: string[], sprites: Map<string, CompiledSpri
     ids.add(id);
   }
   return ids;
+}
+
+/** Creature clips (M6-ART-EXP): horizontal strips of frames, `<sprite id>.<clip>.png`, cleaned PixelLab animation. */
+export const PIXELLAB_ANIM = join(ART_ROOT, 'pixellab/anim');
+const CLIP_NAME = /^[a-z]+$/;
+
+/**
+ * Add each clip's frames to the atlas as `<sprite>.<clip>-<n>`, after these gates: the base sprite exists and is a bespoke
+ * creature, the strip is the sprite's height and a whole number of its width, a transparent background and a provenance
+ * record `art/provenance/<sprite>.<clip>.md` from PixelLab. The atlas gates (hard alpha, palette colours) then apply to every
+ * frame. Frames keep the base sprite's pivot, anchors and collision radius. Returns sprite id -> clip -> frame ids.
+ */
+function addCreatureClips(errors: string[], sprites: Map<string, CompiledSprite & { approval: 'candidate' | 'approved' }>): Map<string, Record<string, string[]>> {
+  const out = new Map<string, Record<string, string[]>>();
+  let files: string[];
+  try {
+    files = readdirSync(PIXELLAB_ANIM).filter((f) => f.endsWith('.png')).sort();
+  } catch {
+    return out;
+  }
+  for (const f of files) {
+    const where = `art/pixellab/anim/${f}`;
+    const stem = f.slice(0, -'.png'.length);
+    const dot = stem.lastIndexOf('.');
+    const spriteId = stem.slice(0, dot);
+    const clip = stem.slice(dot + 1);
+    const base = sprites.get(spriteId);
+    if (dot < 0 || !CLIP_NAME.test(clip) || !base || !spriteId.startsWith('creature.')) {
+      errors.push(`${where}: not <creature sprite id>.<clip> for a creature sprite in the atlas`);
+      continue;
+    }
+    const strip = Raster.fromPng(readFileSync(join(PIXELLAB_ANIM, f)));
+    const { width: w, height: h } = base.raster;
+    if (strip.height !== h || strip.width % w !== 0 || strip.width === 0) {
+      errors.push(`${where}: ${strip.width}x${strip.height}, expected a strip of ${w}x${h} frames`);
+      continue;
+    }
+    const provenance = bespokeProvenance(stem);
+    if (!provenance) errors.push(`${stem}: no provenance record art/provenance/${stem}.md with "- Tool:" and "- Approval:" lines`);
+    else if (!/pixellab/i.test(provenance.tool)) errors.push(`${stem}: art/pixellab/anim holds PixelLab output only (provenance says ${provenance.tool})`);
+    const ids: string[] = [];
+    for (let n = 0; n < strip.width / w; n++) {
+      const frame = new Raster(w, h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) frame.set(x, y, strip.get(n * w + x, y));
+      let clear = 0;
+      for (let i = 3; i < frame.data.length; i += 4) if (frame.data[i] === 0) clear++;
+      if (clear === 0) errors.push(`${where}: frame ${n} has no transparent background`);
+      const id = `${spriteId}.${clip}-${n}`;
+      if (sprites.has(id)) errors.push(`duplicate sprite id ${id}`);
+      sprites.set(id, { id, raster: frame, pivot: base.pivot, anchors: base.anchors, ...(base.collisionRadius !== undefined ? { collisionRadius: base.collisionRadius } : {}), approval: provenance?.approval ?? 'candidate' });
+      ids.push(id);
+    }
+    out.set(spriteId, { ...(out.get(spriteId) ?? {}), [clip]: ids });
+  }
+  return out;
+}
+
+/** Normal maps (M6-ART-EXP experiment): `art/pixellab/normal/<sprite id>.png`, each the sprite's size, with a provenance record. */
+export const PIXELLAB_NORMAL = join(ART_ROOT, 'pixellab/normal');
+
+function readNormalMaps(errors: string[], sprites: ReadonlyMap<string, CompiledSprite>): Map<string, Raster> {
+  const out = new Map<string, Raster>();
+  let files: string[];
+  try {
+    files = readdirSync(PIXELLAB_NORMAL).filter((f) => f.endsWith('.png')).sort();
+  } catch {
+    return out;
+  }
+  for (const f of files) {
+    const id = f.slice(0, -'.png'.length);
+    const where = `art/pixellab/normal/${f}`;
+    const s = sprites.get(id);
+    if (!s) {
+      errors.push(`${where}: no atlas sprite ${id}`);
+      continue;
+    }
+    const map = Raster.fromPng(readFileSync(join(PIXELLAB_NORMAL, f)));
+    if (map.width !== s.raster.width || map.height !== s.raster.height) {
+      errors.push(`${where}: ${map.width}x${map.height}, the sprite is ${s.raster.width}x${s.raster.height}`);
+      continue;
+    }
+    const provenance = bespokeProvenance(`normal.${id}`);
+    if (!provenance) errors.push(`${where}: no provenance record art/provenance/normal.${id}.md with "- Tool:" and "- Approval:" lines`);
+    out.set(id, map);
+  }
+  return out;
 }
 
 export const EXPECTED_HASHES_PATH = join(ART_ROOT, 'recipes/expected-hashes.json');
