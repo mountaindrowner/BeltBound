@@ -26,6 +26,7 @@ import { noteExpeditionEvents, stepExpeditions } from './expeditions.ts';
 import { stepYards } from './shipyard.ts';
 import { presentLandmarks, visibleContacts } from './world.ts';
 import { stepNests } from './fauna.ts';
+import { awakeRocks, mitesSlowPermille, stepFalserocks } from './falserocks.ts';
 import { stepPacify } from './parts.ts';
 import { sealedDoors, stepVaults } from './vaults.ts';
 import { edgeBounds, recallInput, stepEdge } from './edge.ts';
@@ -54,7 +55,8 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
     const rules = content.combat.subsystems;
     const down = subsystemDown(next.systems.subsystems, 'engines', next.tick);
     // Inside a moving hazard band (src/domain/bands.ts) the ship is slowed too; the two multiply.
-    const slow = bandSlowPermille(content, state, state.ship.x, state.ship.y);
+    // Pebble mites latched on the hull drink heat and drag on the engines too (src/domain/falserocks.ts).
+    const slow = Math.floor((bandSlowPermille(content, state, state.ship.x, state.ship.y) * mitesSlowPermille(content, state)) / 1000);
     const engines = down || slow < 1000 ? { speedPermille: Math.floor(((down ? rules.enginesSpeedPermille : 1000) * slow) / 1000), thrustPermille: Math.floor(((down ? rules.enginesThrustPermille : 1000) * slow) / 1000) } : null;
     // At the wilds limit the autopilot has the helm (src/domain/edge.ts): the pilot's stick waits until it hands back.
     const helm = next.edgeRecall !== null ? recallInput(sector, next.ship) : input;
@@ -70,7 +72,9 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
       // A vault's seal is solid until it opens (src/domain/vaults.ts).
       ...sealedDoors(content, next),
     ];
-    const solid = [...next.asteroids.filter((a) => a.remaining > 0 && !knocksLoose(a)), ...fixed];
+    // A Falserock's rock is not there while its creature is out (src/domain/falserocks.ts).
+    const awake = awakeRocks(next);
+    const solid = [...next.asteroids.filter((a) => a.remaining > 0 && !knocksLoose(a) && !awake.has(a.id)), ...fixed];
     const placed = resolveCollisions(moved, hull.collisionRadius, { ...edgeBounds(sector), asteroids: solid });
     const knocked = stepMeteoroids(next.asteroids, solid, placed, hull.collisionRadius, events);
     next = { ...next, ship: knocked.ship!, ...(knocked.asteroids === next.asteroids ? {} : { asteroids: knocked.asteroids }) };
@@ -144,6 +148,8 @@ export function stepWorld(content: Content, state: GameState, input: FlightInput
   const engaged = next.encounter.enemy;
   // Wild creatures come out at their nests and vault sentries at their slots before the fight is judged (M4-17b).
   next = stepNests(content, next, events);
+  // Falserocks wake, latch, settle (M6-FAUNA-MIMIC).
+  next = stepFalserocks(content, next, events);
   next = stepVaults(content, next, events);
   const combatFrom = events.length;
   next = stepCombat(content, next, events);

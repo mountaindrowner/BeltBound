@@ -1,3 +1,4 @@
+import { awakeRocks, disturbMoon } from './falserocks.ts';
 import { acceptSurrender, boardingBlocker, boardingBlockerText, contest, MAX_SHIPS, surrenderBlocker, surrenderBlockerText } from './boarding.ts';
 import { parkHull, standDown } from './encounters.ts';
 import { notePrices, restrictedBlocker, tradeBuyQuote, tradeSellQuote } from './trade.ts';
@@ -150,7 +151,7 @@ export function colonyInReach(content: Content, state: GameState): { readonly si
 export function miningBlocker(content: Content, state: GameState): 'no-target' | 'docked' | 'no-tool' | 'depleted' | 'out-of-range' | 'cargo-full' | null {
   if (state.dockedAt !== null) return 'docked';
   const asteroid = state.asteroids.find((a) => a.id === state.target);
-  if (!asteroid) return 'no-target';
+  if (!asteroid || awakeRocks(state).has(asteroid.id)) return 'no-target';
   const stats = shipStats(content, state);
   if (stats.miningRateMilli <= 0) return 'no-tool';
   if (asteroid.remaining <= 0) return 'depleted';
@@ -195,7 +196,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
   switch (command.type) {
     case 'SelectTarget': {
       if (command.target !== null) {
-        const exists = state.asteroids.some((a) => a.id === command.target && a.remaining > 0) || sector.stations.some((s) => s.id === command.target) || visibleContacts(sector, state).some((c) => c.id === command.target) || sector.claimSites.some((c) => c.id === command.target) || hostileById(state, command.target) !== null || (convoyOfAlly(state, command.target) !== null && content.scenarios.convoys.get(convoyOfAlly(state, command.target)!.convoy.id)!.sector === state.sectorId) || sector.gates.some((g) => g.id === command.target) || presentLandmarks(sector, state).some((l) => l.id === command.target) || noduleAt(content, state, command.target) !== null || consoleAt(content, state, command.target) !== null;
+        const exists = state.asteroids.some((a) => a.id === command.target && a.remaining > 0 && !awakeRocks(state).has(a.id)) || sector.stations.some((s) => s.id === command.target) || visibleContacts(sector, state).some((c) => c.id === command.target) || sector.claimSites.some((c) => c.id === command.target) || hostileById(state, command.target) !== null || (convoyOfAlly(state, command.target) !== null && content.scenarios.convoys.get(convoyOfAlly(state, command.target)!.convoy.id)!.sector === state.sectorId) || sector.gates.some((g) => g.id === command.target) || presentLandmarks(sector, state).some((l) => l.id === command.target) || noduleAt(content, state, command.target) !== null || consoleAt(content, state, command.target) !== null;
         if (!exists) return fail('unknown-target', `nothing to select: ${String(command.target)}`);
       }
       if (command.target === state.target) return done(state);
@@ -212,7 +213,10 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const blocker = miningBlocker(content, state);
       if (blocker !== null) return fail(blocker, miningBlockerText(blocker));
       if (state.mining.active) return done(state);
-      return done({ ...state, mining: { active: true, accumulator: 0 } }, { type: 'MiningStarted', asteroid: state.target! });
+      // A dormant false moon counts each cut (src/domain/falserocks.ts); it wakes on the last one.
+      const cut: GameEvent[] = [];
+      const counted = disturbMoon(content, state, cut);
+      return done({ ...counted, mining: { active: true, accumulator: 0 } }, { type: 'MiningStarted', asteroid: state.target! }, ...cut);
     }
 
     case 'StopMining': {

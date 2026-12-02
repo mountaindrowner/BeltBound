@@ -188,7 +188,7 @@ export function cueForEvent(e: GameEvent): string | null {
     // M4-17b chapter 6 mechanics, with the M5-ART-04 batch's cue ids (synthesised fallbacks in content/audio.json).
     case 'OrganismScanned': return 'scan.organism';
     case 'Catalogued': return null; // the scan's own cue plays
-    case 'FaunaRoused': return e.def === 'enemy.fauna.shardling' ? 'fauna.shardling' : e.def === 'enemy.fauna.armored-crawler' ? 'fauna.crawler-shell' : 'combat.telegraph';
+    case 'FaunaRoused': return e.def === 'enemy.fauna.shardling' ? 'fauna.shardling' : e.def === 'enemy.fauna.armored-crawler' ? 'fauna.crawler-shell' : e.def === 'enemy.fauna.lurker' ? 'fauna.tendril-hiss' : 'combat.telegraph';
     case 'FaunaCalmed': return null;
     case 'ShellCracked': return 'fauna.crawler-shell';
     case 'ShellClosed': return null;
@@ -206,6 +206,14 @@ export function cueForEvent(e: GameEvent): string | null {
     case 'VaultStood': return null;
     case 'SentryDown': return 'combat.disabled';
     case 'GlyphRevealed': return 'vault.console';
+    // Falserocks (M6-FAUNA-MIMIC): the crust cracks, the moon rolls, mites skitter onto the hull.
+    case 'FalserockWoke': return e.kind === 'moon' ? 'fauna.moon-roll' : e.kind === 'mites' ? 'fauna.mite-skitter' : 'fauna.crust-crack';
+    case 'FalserockStirred': return 'fauna.stir';
+    case 'FalserockDisturbed': return 'fauna.stir';
+    case 'FalserockSettled': return null;
+    case 'BioReading': return 'scan.organism';
+    case 'MiteLatched': return 'fauna.mite-skitter';
+    case 'MitesDropped': return null;
     case 'PilotSet': return null;
     default: {
       const unhandled: never = e;

@@ -811,7 +811,7 @@ export function loadContent(raw: RawContent): Content {
   const bands = expeditionsRaw.bands;
   const expeditions = expeditionsRaw.expeditions;
   for (const b of buildings.values()) if (b.shipyard !== null && b.power >= 0) errors.push(`${b.id}: a shipyard draws power`);
-  const fauna = loadFauna(raw.fauna, enemies, sectors, systems, errors);
+  const fauna = loadFauna(raw.fauna, enemies, sectors, systems, errors, resources, newGameSchema.safeParse(raw.newGame).data?.sector ?? '');
   const vaults = loadVaults(raw.vaults, enemies, sectors, systems, errors);
   const tutorialRaw = tutorialSchema.parse(raw.tutorial);
   const tutorialSteps: TutorialStepDef[] = tutorialRaw.steps;
@@ -1320,6 +1320,12 @@ export function loadContent(raw: RawContent): Content {
   const randomEncounters = loadRandomEncounters(raw.randomEncounters, sectors, systems, enemies, errors);
   const illustrations = loadIllustrations(raw.illustrations, { sectors, resources, species, languages, vaults }, errors);
 
+  // The Falserocks (M6-FAUNA-MIMIC): their gate mission and their first-meeting transmissions exist.
+  const fr = fauna.falserocks;
+  if (fr !== null) {
+    if (!missions.has(fr.fromMission)) errors.push(`fauna falserocks: unknown ${fr.fromMission}`);
+    for (const t of [fr.lurker.transmission, fr.mites.transmission, ...(fr.moon ? [fr.moon.transmission] : [])]) if (!dialogues.has(t)) errors.push(`fauna falserocks: unknown ${t}`);
+  }
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
   return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, shipyard, species, fauna, vaults, monitors, pilot, randomEncounters, illustrations };
 }

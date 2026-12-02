@@ -38,6 +38,10 @@
     { "id": "asteroid.relic.small", "seed": 1511, "size": 22, "vertices": 8, "facets": 7, "craters": 1, "oreFlecks": 0, "ramp": "helix-gunmetal", "fleckRamp": "thrum-glow", "inlays": 2 },
     { "id": "asteroid.relic.medium", "seed": 2617, "size": 38, "vertices": 10, "facets": 12, "craters": 2, "oreFlecks": 0, "ramp": "helix-gunmetal", "fleckRamp": "thrum-glow", "inlays": 4 },
     { "id": "asteroid.relic.large", "seed": 3723, "size": 62, "vertices": 12, "facets": 22, "craters": 3, "oreFlecks": 0, "ramp": "helix-gunmetal", "fleckRamp": "thrum-glow", "inlays": 7 },
+    { "id": "asteroid.ferrite.pebble", "seed": 4111, "size": 12, "vertices": 6, "facets": 3, "craters": 0, "oreFlecks": 1, "ramp": "belt-rock", "fleckRamp": "industrial-ochre" },
+    { "id": "asteroid.ferrite.pebble-b", "seed": 4127, "size": 12, "vertices": 7, "facets": 3, "craters": 0, "oreFlecks": 1, "ramp": "belt-rock", "fleckRamp": "industrial-ochre", "stretch": 1.4 },
+    { "id": "asteroid.ferrite.pebble-c", "seed": 4139, "size": 14, "vertices": 7, "facets": 4, "craters": 1, "oreFlecks": 1, "ramp": "belt-rock", "fleckRamp": "industrial-ochre" },
+    { "id": "asteroid.ferrite.moonlet", "seed": 5101, "size": 128, "vertices": 18, "facets": 44, "craters": 14, "oreFlecks": 9, "ramp": "belt-rock", "fleckRamp": "industrial-ochre", "cracks": 2 },
     { "id": "asteroid.home.claim", "seed": 9001, "size": 116, "vertices": 16, "facets": 46, "craters": 12, "oreFlecks": 14, "ramp": "belt-rock", "fleckRamp": "industrial-ochre" },
     { "id": "asteroid.crown.claim", "seed": 9117, "size": 128, "vertices": 19, "facets": 56, "craters": 9, "oreFlecks": 10, "ramp": "varkuun-slate", "fleckRamp": "eidu-ribbon", "veins": 9 }
   ],

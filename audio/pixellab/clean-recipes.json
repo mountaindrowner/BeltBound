@@ -121,7 +121,11 @@
     { "id": "explore.ping", "raw": "explore.ping/1.wav", "note": "M6-ART-EXP candidate, not wired" },
     { "id": "comms.static", "raw": "comms.static/1.wav", "fadeOut": 0.1, "note": "M6-ART-EXP candidate, not wired" },
     { "id": "vault.hum", "raw": "vault.hum/1.wav", "fadeOut": 0.25, "note": "M6-ART-EXP candidate, not wired" },
-    { "id": "combat.alarm-tone", "raw": "combat.alarm-tone/1.wav", "note": "M6-ART-EXP candidate; one steady tone, not two beeps; not wired" }
+    { "id": "combat.alarm-tone", "raw": "combat.alarm-tone/1.wav", "note": "M6-ART-EXP candidate; one steady tone, not two beeps; not wired" },
+    { "id": "fauna.crust-crack", "raw": "fauna.crust-crack/1.wav", "fadeOut": 0.15, "note": "M6-FAUNA-MIMIC candidate: a Lurker's crust cracks, mites unfold" },
+    { "id": "fauna.tendril-hiss", "raw": "fauna.tendril-hiss/1.wav", "fadeOut": 0.15, "note": "M6-FAUNA-MIMIC candidate: a Lurker lunges" },
+    { "id": "fauna.moon-roll", "raw": "fauna.moon-roll/1.wav", "end": 1.95, "fadeOut": 0.45, "note": "M6-FAUNA-MIMIC candidate: the false moon rolls over" },
+    { "id": "fauna.mite-skitter", "raw": "fauna.mite-skitter/1.wav", "fadeOut": 0.1, "note": "M6-FAUNA-MIMIC candidate: mites skitter onto the hull" }
   ],
   "loops": [
     { "id": "loop.mining.ferrite", "raw": "loop.mining.ferrite/1.wav", "start": 0.3, "length": 2.2, "crossfade": 0.3 },

@@ -10,7 +10,7 @@ import { applyEffects, choiceBlocker, objectiveStatus } from '../../src/domain/m
 import { createNewGame } from '../../src/domain/new-game.ts';
 import { beaconFlag, guardingLimb, limbFlag, limbsOut, noduleTarget, partOf } from '../../src/domain/parts.ts';
 import { FOCUS_RANGE } from '../../src/domain/scanner.ts';
-import type { EnemyState, GameEvent, GameState } from '../../src/domain/state.ts';
+import { NO_FAUNA, type EnemyState, type GameEvent, type GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
 import { consoleTarget, sealedDoors, vaultOf } from '../../src/domain/vaults.ts';
 import { enterSector } from '../../src/domain/world.ts';
@@ -778,7 +778,8 @@ describe('content validation of the chapter 6 hooks', () => {
   });
 
   it('the bundled content: the catalogue (five of the masterplan\'s six), and Nacre\'s nests and Silent Vault live on the built Nacre (M4-17a)', () => {
-    expect([...shipped.fauna.catalogue.values()].map((c) => [c.enemy, c.sentient])).toEqual([[SHARD, false], [RAY, false], [CRAWLER, false], [GLASS, false], ['enemy.creature.comet-maw', false]]);
+    // M6-FAUNA-MIMIC added the three Falserocks: eight, past the masterplan's six (DECISIONS, "Falserocks").
+    expect([...shipped.fauna.catalogue.values()].map((c) => [c.enemy, c.sentient])).toEqual([[SHARD, false], [RAY, false], [CRAWLER, false], [GLASS, false], ['enemy.creature.comet-maw', false], ['enemy.fauna.lurker', false], ['enemy.fauna.pebble-mite', false], ['enemy.fauna.false-moon', false]]);
     expect([...shipped.fauna.nests.keys()].sort()).toEqual(['nest.nacre.farwatch-reef', 'nest.nacre.farwatch-shoal', 'nest.nacre.nursery-grazing']);
     const vault = shipped.vaults.get('vault.nacre.silent')!;
     expect(vault).toMatchObject({ sector: 'sector.nacre.silent-vault', sequence: ['south-east', 'north', 'south-west'] });
@@ -806,10 +807,10 @@ describe('save schema 19', () => {
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(SAVE_SCHEMA_VERSION).toBe(24);
+    expect(SAVE_SCHEMA_VERSION).toBe(25);
     expect(s.edgeRecall).toBeNull();
     expect(s.messageLog).toEqual([]);
-    expect(s.fauna).toEqual({ nests: {} });
+    expect(s.fauna).toEqual(NO_FAUNA);
     expect(s.vaults).toEqual([]);
     expect(s.scanner.organisms).toEqual([]);
     expect(s.systems.spores).toEqual({ untilTick: 0, sensorsUntilTick: 0, milliPerTick: 0 });
@@ -840,7 +841,7 @@ describe('save schema 19', () => {
     expect(roundTrip(content, vault)).toEqual(vault);
     expect(run(content, roundTrip(content, vault), 5 * SECOND).state).toEqual(run(content, vault, 5 * SECOND).state);
     // A nest one short, mid-regrowth.
-    const nestSave = { ...pilot(content, 0, 0), fauna: { nests: { 'nest.test.floor': { lost: 1, regrowTick: 900 } } } };
+    const nestSave = { ...pilot(content, 0, 0), fauna: { ...NO_FAUNA, nests: { 'nest.test.floor': { lost: 1, regrowTick: 900 } } } };
     expect(roundTrip(content, nestSave).fauna).toEqual(nestSave.fauna);
   });
 
@@ -851,8 +852,8 @@ describe('save schema 19', () => {
     expect(bad((x) => ({ ...x, vaults: [{ id: VAULT, status: 'open', lit: ['east'], surges: 0, down: [] }] }))).toMatchObject({ ok: false, detail: `vault ${VAULT} is inconsistent` });
     expect(bad((x) => ({ ...x, vaults: [{ id: VAULT, status: 'armed', lit: [], surges: 0, down: [4] }] }))).toMatchObject({ ok: false });
     expect(bad((x) => ({ ...x, vaults: [{ id: 'vault.test.nowhere', status: 'armed', lit: [], surges: 0, down: [] }] }))).toMatchObject({ ok: false, code: 'unknown-content' });
-    expect(bad((x) => ({ ...x, fauna: { nests: { 'nest.test.floor': { lost: 3, regrowTick: 0 } } } }))).toMatchObject({ ok: false, detail: 'nest nest.test.floor is inconsistent' });
-    expect(bad((x) => ({ ...x, fauna: { nests: { 'nest.test.nowhere': { lost: 1, regrowTick: 0 } } } }))).toMatchObject({ ok: false, code: 'unknown-content' });
+    expect(bad((x) => ({ ...x, fauna: { ...NO_FAUNA, nests: { 'nest.test.floor': { lost: 3, regrowTick: 0 } } } }))).toMatchObject({ ok: false, detail: 'nest nest.test.floor is inconsistent' });
+    expect(bad((x) => ({ ...x, fauna: { ...NO_FAUNA, nests: { 'nest.test.nowhere': { lost: 1, regrowTick: 0 } } } }))).toMatchObject({ ok: false, code: 'unknown-content' });
     expect(bad((x) => ({ ...x, systems: { ...x.systems, spores: { untilTick: x.tick + 10, sensorsUntilTick: 0, milliPerTick: 0 } } }))).toMatchObject({ ok: false, detail: 'spores are inconsistent' });
     expect(bad((x) => ({ ...x, scanner: { ...x.scanner, organisms: ['enemy.instance.99999'] } }))).toMatchObject({ ok: false, detail: 'scanned creatures are inconsistent' });
     expect(bad((x) => ({ ...x, encounter: { ...x.encounter, wing: x.encounter.wing.map((e) => ({ ...e, group: 'vault:vault.test.nowhere:0' })) } }))).toMatchObject({ ok: false, detail: 'a wing ship without its flagship or set piece' });

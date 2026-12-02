@@ -1,0 +1,30 @@
+{
+  "asset": "item.lure-ore",
+  "batch": "M6-FAUNA-MIMIC",
+  "date": "2026-12-02T00:57:48.756930+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/map-objects",
+  "request": {
+    "description": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a smooth, glossy lump of warm amber-gold mineral that glows softly from inside, grown in rounded layers like a pearl, with a few dark iron flecks caught in it",
+    "image_size": {
+      "width": 64,
+      "height": 64
+    },
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "medium shading",
+    "detail": "medium detail",
+    "color_image": {
+      "file": "docs/testing/evidence/m6-art-world/palette-swatch.png"
+    }
+  },
+  "note": "sub-batch C, main pass",
+  "backgroundJobId": "d4c77e29-fc48-4058-95da-45c00f6b601e",
+  "objectId": "4efb1eaf-6a19-4bbc-8e62-200bf478a44f",
+  "generationsCharged": 1.0,
+  "chargeSource": "usage",
+  "status": "completed",
+  "balanceBefore": 4992.10000000001,
+  "balanceAfter": 4991.10000000001,
+  "approval": "candidate"
+}

@@ -35,7 +35,7 @@ export function createNewGame(content: Content): GameState {
   const active = Object.fromEntries(opening.map((m) => [m.id, { stage: 0, counts: {}, done: [], missed: [], startedTick: 0 }]));
 
   return {
-    schemaVersion: 24,
+    schemaVersion: 25,
     contentVersion: def.contentVersion,
     revision: 0,
     tick: 0,
@@ -160,5 +160,11 @@ export function generateSectorRocks(content: Content, sectorId: string): Asteroi
     }, c.resources, c.yieldPercent);
   }
   place(sector.field.count, () => ({ x: (rng.nextFloat() * 2 - 1) * sector.halfWidth, y: (rng.nextFloat() * 2 - 1) * sector.halfHeight }), sector.field.resources, 100);
+  // The false moon (M6-FAUNA-MIMIC, src/domain/falserocks.ts): one extra rock after the field, so no other rock's id
+  // or place changes. It is drawn as a moonlet; its place is chosen clear of the field (tests/unit/falserocks.test.ts).
+  const moon = content.fauna.falserocks?.moon;
+  if (moon && moon.sector === sectorId) {
+    asteroids.push({ id: 'asteroid.false-moon', kind: 'large', x: moon.x, y: moon.y, radius: moon.radius, resource: content.fauna.falserocks!.crust, initialYield: moon.yield, remaining: moon.yield });
+  }
   return asteroids;
 }

@@ -715,10 +715,11 @@ describe('chapter 6.3, Silent Vault', () => {
     expect(s.missions.completed.slice(-3)).toEqual([DISTRESS, GLASS, VAULT]);
     expect(s.dialogue!.node).toBe('after');
     s = say(s, 'bye');
-    expect(s.comms).toEqual(['dialogue.pip.chapter-six']);
-    // Nothing waits beyond chapter 6 yet: no mission starts, nothing pays twice.
+    // Chapter 6 done, Farwatch's false-moon contract (6.4, M6-FAUNA-MIMIC) calls too.
+    expect(s.comms).toEqual(['dialogue.pip.chapter-six', 'dialogue.quill.false-moon-call']);
+    // Nothing waits beyond chapter 6 yet but Farwatch's side contract: no primary mission starts, nothing pays twice.
     const after = steps(content, calm(s), HOLD, 5 * SECOND);
-    expect(Object.keys(after.missions.active)).toEqual([]);
+    expect(Object.keys(after.missions.active)).toEqual(['mission.ch6.false-moon']);
     expect(after.credits).toBe(s.credits);
     const pip = content.dialogues.get('dialogue.pip.chapter-six')!.nodes['note']!.text;
     expect(pip).toMatch(/Red Meridian's lane beacons are still dark and no capital yard has opened in the Reach yet/);
@@ -813,7 +814,8 @@ const CH6_DIALOGUES = [
 
 describe('chapter 6 content', () => {
   it('three primary missions after chapter 5, each started by the one before, at the masterplan reward values', () => {
-    expect([...content.missions.keys()].slice(15)).toEqual([DISTRESS, GLASS, VAULT]);
+    // (6.4, Farwatch's false-moon contract, M6-FAUNA-MIMIC, follows them: a side mission, checked in falserocks.test.ts.)
+    expect([...content.missions.keys()].slice(15, 18)).toEqual([DISTRESS, GLASS, VAULT]);
     expect(content.missions.get(DISTRESS)!.requires).toEqual({ missions: [ROCK], flags: ['unlock.nacre'] });
     expect(content.missions.get(GLASS)!.requires.missions).toEqual([DISTRESS]);
     expect(content.missions.get(VAULT)!.requires.missions).toEqual([GLASS]);
@@ -894,7 +896,7 @@ describe('chapter 6 toasts', () => {
   it('say what a scan taught, what a surge did, and how a creature ended, never calling it a pirate', () => {
     const s = chapterFiveDone();
     const scanned = chapter6Toast(content, { ...s, flags: { ...s.flags, 'codex.shardling': true } }, { type: 'OrganismScanned', enemy: 'enemy.instance.9', def: SHARD, entry: 'codex.shardling', first: true })!;
-    expect(scanned.text).toBe(`Farwatch catalogue: Shardling (1/5). ${content.fauna.catalogue.get('codex.shardling')!.heat} ${content.fauna.catalogue.get('codex.shardling')!.defences}`);
+    expect(scanned.text).toBe(`Farwatch catalogue: Shardling (1/${content.fauna.catalogue.size}). ${content.fauna.catalogue.get('codex.shardling')!.heat} ${content.fauna.catalogue.get('codex.shardling')!.defences}`);
     expect(chapter6Toast(content, s, { type: 'OrganismScanned', enemy: 'enemy.instance.9', def: SHARD, entry: 'codex.shardling', first: false })!.text).toBe('Read: Shardling, already in the Farwatch catalogue.');
     expect(chapter6Toast(content, s, { type: 'Rescued', landmark: PROBE, station: lab.id, item: R('farwatch-probe') })!.text).toBe('Stranded probe FW-7 handed over at Farwatch Lab.');
     expect(chapter6Toast(content, s, { type: 'GlyphRevealed', vault: SILENT, console: 'south-east', place: 1 })!.text).toBe('Glyph read: Ember, the south-east console, is 1st in the sequence.');

@@ -27,7 +27,8 @@ export const isWing = (state: GameState, id: string | null): boolean => id !== n
 /** Things ships steer round: live rocks, stations, contacts, claim sites, solid landmarks. */
 export function obstaclesOf(sector: SectorDef, state: GameState): { x: number; y: number; radius: number }[] {
   return [
-    ...state.asteroids.filter((a) => a.remaining > 0),
+    // A Falserock's rock is not there while its creature is out (src/domain/falserocks.ts `awakeRocks`).
+    ...state.asteroids.filter((a) => a.remaining > 0 && !state.encounter.wing.some((e) => e.group === `lurk:${a.id}` || e.group === `moon:${a.id}`)),
     ...sector.stations.map((s) => ({ x: s.x, y: s.y, radius: s.collisionRadius })),
     ...visibleContacts(sector, state).map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),
     ...sector.claimSites.map((c) => ({ x: c.x, y: c.y, radius: c.collisionRadius })),

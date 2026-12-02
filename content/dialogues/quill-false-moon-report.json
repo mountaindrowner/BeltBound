@@ -1,0 +1,25 @@
+{
+  "id": "dialogue.quill.false-moon-report",
+  "start": "report",
+  "nodes": {
+    "report": {
+      "voice": ["quill-false-moon-report.report", "quill-false-moon-report.report.p2"],
+      "speaker": "Dr. Lian Quill",
+      "expression": "fascinated",
+      "text": "Captain, your readings are in. It is real, it is alive, and it went back to sleep on its own, which is the best thing a specimen can do.\n\nI have entered it in the catalogue as a false moon.\nThe survey bureau will want it renamed. The survey bureau also charted it as a moon.",
+      "choices": [
+        {
+          "id": "ok",
+          "text": "Let it sleep.",
+          "next": null,
+          "effects": [
+            {
+              "type": "flag",
+              "key": "falsemoon.reported"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

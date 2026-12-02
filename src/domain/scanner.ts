@@ -7,6 +7,7 @@ import { hostileById } from './hostiles.ts';
 import { catalogueEntryOf, recordCatalogue, sensorsFouled } from './fauna.ts';
 import { noduleAt, noduleResonance, scanNodule } from './parts.ts';
 import { consoleAt, revealGlyph } from './vaults.ts';
+import { mimicOf } from './falserocks.ts';
 
 /**
  * Active scanning (masterplan v1.0 §3 "Scanning and exploration"). The
@@ -148,5 +149,10 @@ export function stepScanner(content: Content, state: GameState, events: GameEven
     const teaches = sector.landmarks.find((l) => l.id === deep.target)!.teaches;
     return teaches ? learnPhrase(content, scanned, teaches, 'deep-scan', events) : scanned;
   }
-  return { ...state, scanner: { ...state.scanner, deep: null, knownRocks: [...state.scanner.knownRocks, deep.target] } };
+  const read: GameState = { ...state, scanner: { ...state.scanner, deep: null, knownRocks: [...state.scanner.knownRocks, deep.target] } };
+  // A sleeping Falserock reads faintly alive (M6-FAUNA-MIMIC, src/domain/falserocks.ts): the fair tell before you cut.
+  const kind = mimicOf(content, state, state.asteroids.find((a) => a.id === deep.target));
+  if (kind === null) return read;
+  events.push({ type: 'BioReading', rock: deep.target, kind });
+  return kind === 'moon' && read.flags['falsemoon.bio'] !== true ? { ...read, flags: { ...read.flags, 'falsemoon.bio': true } } : read;
 }

@@ -1,0 +1,39 @@
+{
+  "id": "dialogue.pip.glintback",
+  "start": "note",
+  "nodes": {
+    "note": {
+      "voice": ["pip-glintback.note", "pip-glintback.note.p2"],
+      "speaker": "PIP",
+      "text": "That rock had a pulse. I logged it as [[FERRITE ORE]] with a rich lode.\nI was wrong about the ore part.\nPilots call these glintbacks: grazers that grow a crust and wait for a miner.\n\nThe tell: a [[DEEP SCAN]] reads a faint bio signal before you cut.\nAlso, real rocks do not drift against the field.",
+      "choices": [
+        {
+          "id": "ok",
+          "text": "Noted, PIP.",
+          "next": null,
+          "effects": []
+        },
+        {
+          "id": "inside",
+          "text": "What was inside it?",
+          "next": "inside",
+          "effects": []
+        }
+      ]
+    },
+    "inside": {
+      "voice": "pip-glintback.inside",
+      "speaker": "PIP",
+      "expression": "thinking",
+      "text": "A warm soft body, very interested in our engines.\nThe crust breaks into real [[FERRITE ORE]]. The gut holds something I have no entry for.\nI have filed it as [[LURE ORE]], pending a better name.",
+      "choices": [
+        {
+          "id": "ok",
+          "text": "Lure ore it is.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    }
+  }
+}

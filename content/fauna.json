@@ -50,6 +50,36 @@
       "heat": "Goes for warm engines; wants volatile ice more than it wants you.",
       "defences": "Ice plates that regrow in the comet's bands; cracked best by kinetic fire.",
       "habitat": "Pale, in the comet's tail"
+    },
+    {
+      "id": "codex.lurker",
+      "enemy": "enemy.fauna.lurker",
+      "name": "Glintback",
+      "sentient": false,
+      "summary": "An ambush grazer under an iron crust that passes for the richest rock in the field. An animal following food: the bright lode on its back is bait.",
+      "heat": "Wakes to a mining beam, or a ship lingering beside it. Then it goes for engines running above 35 heat.",
+      "defences": "Its crust turns lasers; kinetic fire cracks it. The broken crust is real ferrite ore, and its gut holds lure ore.",
+      "habitat": "Ferrite rocks in fields from the Anchor belt outward, commonest in the wilder ones"
+    },
+    {
+      "id": "codex.pebble-mite",
+      "enemy": "enemy.fauna.pebble-mite",
+      "name": "Pebble mite",
+      "sentient": false,
+      "summary": "Fist-sized grazers in pebble shells that lie in gravel scatters. They hitch rides on warm hulls and drink until they are full.",
+      "heat": "Woken by a ship flying through their gravel. Each one latched on drinks heat and costs about an eighth of your speed.",
+      "defences": "None but numbers. One hit breaks a mite before it lands; once on, it drops off fed after 8 seconds, or at a dock.",
+      "habitat": "Gravel scatters beside small rocks, from the Anchor belt outward"
+    },
+    {
+      "id": "codex.false-moon",
+      "enemy": "enemy.fauna.false-moon",
+      "name": "False moon",
+      "sentient": false,
+      "summary": "A grazer the size of a moonlet, under a cratered iron shell charted as a moon. It sleeps for years and wakes when something cuts it twice.",
+      "heat": "Indifferent to heat. Woken by a second cut or by drones on its shell; swats anything within 420 of where it lay.",
+      "defences": "A thick shell that turns lasers. Leave its reach and it rolls back over. Farwatch would rather it lived.",
+      "habitat": "One known, in Kepler's Ore Crown"
     }
   ],
   "nests": [
@@ -112,5 +142,131 @@
       ],
       "regrowSeconds": 120
     }
-  ]
+  ],
+  "falserocks": {
+    "note": "M6-FAUNA-MIMIC (owner request 2026-12-02; src/domain/falserocks.ts). Lurkers are large ferrite rocks of each listed sector, mite beds gravel scatters beside small rocks, both picked by a hash of the sector seed; the false moon is one extra rock appended to the Ore Crown's layout. None wake before chapter 1 is finished or in Dock Nine's field (the first field, where the tutorial runs). Rare in Anchor, more in Cinder and the Drift, most in Kepler, Pale and Nacre (mite beds only where there is no ferrite).",
+    "fromMission": "mission.ch1.hollow-17",
+    "crust": "resource.ferrite-ore",
+    "lurker": {
+      "enemy": "enemy.fauna.lurker",
+      "dwellRange": 80,
+      "dwellSeconds": 3,
+      "unfurlSeconds": 1.2,
+      "crustPermille": 500,
+      "transmission": "dialogue.pip.glintback"
+    },
+    "mites": {
+      "enemy": "enemy.fauna.pebble-mite",
+      "count": 4,
+      "radius": 90,
+      "latchRange": 28,
+      "feedSeconds": 8,
+      "heatPerSecond": 3,
+      "slowPermille": 125,
+      "maxSlowPermille": 500,
+      "maxLatched": 4,
+      "unfurlSeconds": 0.6,
+      "regrowSeconds": 300,
+      "transmission": "dialogue.pip.pebble-mites"
+    },
+    "moon": {
+      "enemy": "enemy.fauna.false-moon",
+      "sector": "sector.kepler.ore-crown",
+      "x": 3400,
+      "y": -2400,
+      "radius": 56,
+      "yield": 240,
+      "hits": 2,
+      "unfurlSeconds": 2.4,
+      "crustUnits": 60,
+      "transmission": "dialogue.pip.false-moon"
+    },
+    "sectors": [
+      {
+        "sector": "sector.anchor.shale-belt",
+        "lurkers": 1,
+        "beds": 1
+      },
+      {
+        "sector": "sector.anchor.hollow-17",
+        "lurkers": 1,
+        "beds": 1
+      },
+      {
+        "sector": "sector.cinder.foundry-exchange",
+        "lurkers": 1,
+        "beds": 1
+      },
+      {
+        "sector": "sector.cinder.ember-ring",
+        "lurkers": 2,
+        "beds": 2
+      },
+      {
+        "sector": "sector.cinder.slag-fields",
+        "lurkers": 2,
+        "beds": 2
+      },
+      {
+        "sector": "sector.drift.freeport",
+        "lurkers": 1,
+        "beds": 1
+      },
+      {
+        "sector": "sector.drift.broken-armada",
+        "lurkers": 3,
+        "beds": 2
+      },
+      {
+        "sector": "sector.drift.glass-shoal",
+        "lurkers": 0,
+        "beds": 3
+      },
+      {
+        "sector": "sector.kepler.narrow-crossing",
+        "lurkers": 3,
+        "beds": 3
+      },
+      {
+        "sector": "sector.kepler.helix-gate",
+        "lurkers": 1,
+        "beds": 1
+      },
+      {
+        "sector": "sector.kepler.ore-crown",
+        "lurkers": 4,
+        "beds": 3
+      },
+      {
+        "sector": "sector.pale.comet-approach",
+        "lurkers": 0,
+        "beds": 2
+      },
+      {
+        "sector": "sector.pale.tail-field",
+        "lurkers": 0,
+        "beds": 3
+      },
+      {
+        "sector": "sector.pale.deep-core",
+        "lurkers": 0,
+        "beds": 3
+      },
+      {
+        "sector": "sector.nacre.farwatch",
+        "lurkers": 0,
+        "beds": 1
+      },
+      {
+        "sector": "sector.nacre.nursery",
+        "lurkers": 0,
+        "beds": 2
+      },
+      {
+        "sector": "sector.nacre.silent-vault",
+        "lurkers": 0,
+        "beds": 2
+      }
+    ]
+  }
 }

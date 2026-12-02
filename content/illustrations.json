@@ -100,6 +100,10 @@
       "art": "item.comet-specimen"
     },
     {
+      "resource": "resource.lure-ore",
+      "art": "item.lure-ore"
+    },
+    {
       "resource": "resource.copper-wire",
       "art": "item.copper-wire"
     },

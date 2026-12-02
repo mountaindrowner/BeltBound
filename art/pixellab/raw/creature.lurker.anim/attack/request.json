@@ -1,0 +1,52 @@
+{
+  "asset": "creature.lurker.attack",
+  "batch": "M6-FAUNA-MIMIC",
+  "date": "2026-12-02T00:53:03.641928+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/objects/{object_id}/animations",
+  "objectId": "bd059767-9b5d-424d-adb9-ec755f74fa1a",
+  "importOf": "art/pixellab/clean/creature.lurker.png",
+  "request": {
+    "mode": "pixminimax",
+    "animation_description": "top-down view, a crusted rock creature lunges: its tendrils whip forward together toward the top of the frame and its mouth gapes, then they snap back to the resting pose; stays centred, facing up",
+    "frame_count": 8,
+    "display_name": "creature.lurker.attack",
+    "keep_first_frame": true
+  },
+  "response": {
+    "usage": null,
+    "animation_group_id": "173a1307-2843-46fb-ba59-647c22161d66",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "display_name": "creature.lurker.attack",
+    "description": "top-down view, a crusted rock creature lunges: its tendrils whip forward together toward the top of the frame and its mouth gapes, then they snap back to the resting pose; stays centred, facing up",
+    "object_id": "bd059767-9b5d-424d-adb9-ec755f74fa1a",
+    "submissions": [
+      {
+        "direction": "unknown",
+        "status": "queued",
+        "background_job_id": "5454031c-2e52-4cac-a306-4833ccca08df",
+        "animation_id": "909598ca-8556-409f-9f7c-9491044b4ad5"
+      }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+  },
+  "jobs": [
+    {
+      "job": "5454031c-2e52-4cac-a306-4833ccca08df",
+      "status": "completed",
+      "usage": {
+        "type": "generations",
+        "generations": 1.0
+      }
+    }
+  ],
+  "frames": 9,
+  "generationsCharged": 1.0,
+  "chargeSource": "receipt (job usage)",
+  "balanceBefore": 4998.10000000001,
+  "balanceAfter": 4997.10000000001,
+  "note": "sub-batch B, main pass",
+  "approval": "candidate"
+}

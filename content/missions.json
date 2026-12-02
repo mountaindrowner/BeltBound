@@ -1014,6 +1014,53 @@
         { "type": "transmission", "dialogue": "dialogue.pip.chapter-six" }
       ],
       "rewardText": "18,000 Cr and the relic core plan (advanced lab); Red Meridian and capital projects are named in your registry for chapter 7"
+    },
+    {
+      "id": "mission.ch6.false-moon",
+      "chapter": 6,
+      "code": "6.4",
+      "title": "The Moon That Moves",
+      "giver": "Dr. Lian Quill",
+      "summary": "Kepler's surveys chart a small moon in the Ore Crown in a different place every time. Dr. Lian Quill thinks it is a grazer under a shell. She wants it read asleep and awake, and left alive.",
+      "primary": false,
+      "start": "auto",
+      "requires": { "missions": ["mission.ch6.silent-vault"], "flags": [] },
+      "minutes": [15, 30],
+      "startEffects": [
+        { "type": "transmission", "dialogue": "dialogue.quill.false-moon-call" }
+      ],
+      "stages": [
+        {
+          "id": "read",
+          "text": "Read the moon in the Ore Crown",
+          "objectives": [
+            { "id": "bio", "kind": "flag", "key": "falsemoon.bio", "text": "DEEP SCAN the small moon in the Ore Crown, north-east of Crown Watch", "short": "Scan the moon" }
+          ]
+        },
+        {
+          "id": "wake",
+          "text": "Wake it, read it awake, let it settle",
+          "objectives": [
+            { "id": "awake", "kind": "scanOrganism", "enemy": "enemy.fauna.false-moon", "count": 1, "text": "Wake it with two cuts (or drones), then SCAN it awake", "short": "Scan it awake" },
+            { "id": "settle", "kind": "flag", "key": "falsemoon.settled", "text": "Keep out of its reach until it rolls back over", "short": "Let it settle" }
+          ],
+          "effects": [
+            { "type": "transmission", "dialogue": "dialogue.quill.false-moon-report" }
+          ]
+        },
+        {
+          "id": "report",
+          "text": "Hear Dr. Quill's verdict",
+          "objectives": [
+            { "id": "report", "kind": "flag", "key": "falsemoon.reported", "text": "Answer Dr. Quill's call (COMMS)", "short": "Answer Dr. Quill" }
+          ]
+        }
+      ],
+      "rewards": [
+        { "type": "credits", "amount": 10000 },
+        { "type": "reputation", "faction": "faction.farwatch", "amount": 5 }
+      ],
+      "rewardText": "10,000 Cr and Farwatch's thanks (standing)"
     }
   ]
 }

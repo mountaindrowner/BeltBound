@@ -1,0 +1,103 @@
+{
+  "asset": "creature.pebble-mite",
+  "batch": "M6-FAUNA-MIMIC",
+  "date": "2026-12-02T00:46:33.590969+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original tiny top-down space creature sprite, facing north, centred, transparent background, true pixel art with hard pixels and a dark one-pixel outline, light from the upper left. A pebble mite: a small creature disguised as a pebble of brown iron stone; its stone shell has split into two halves that open sideways like beetle wing cases, showing a soft coral-pink body with a warm red glowing belly, six short hooked legs and two little grabbing mandibles at the front (north). Small, about 16 pixels across, lots of empty space around it. No text, not a spider, not a known franchise creature.",
+    "image_size": {
+      "width": 32,
+      "height": 32
+    },
+    "no_background": true,
+    "target_palette": {
+      "colors": [
+        "#080D19",
+        "#152137",
+        "#253651",
+        "#435A73",
+        "#2A2530",
+        "#463B44",
+        "#6A5650",
+        "#927862",
+        "#BFA583",
+        "#483022",
+        "#81502E",
+        "#BA7B38",
+        "#E2AD58",
+        "#FFE1A0",
+        "#4A1F45",
+        "#853268",
+        "#C4557F",
+        "#EE8E94",
+        "#FFD0BC",
+        "#512636",
+        "#883A47",
+        "#C35454",
+        "#EF8269",
+        "#FFD6A8"
+      ],
+      "name": "BELTBORN Falserocks (5 game ramps)",
+      "max_colors": 16
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/creature.comet-maw.png"
+      },
+      "size": {
+        "width": 160,
+        "height": 160
+      },
+      "usage_description": "art style only: outline, flat cel shading and detail level of this game's creature sprites; not the subject, not its colours"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    },
+    "reference_images": [
+      {
+        "image": {
+          "file": "art/pixellab/dormant/mite-dormant-32.png"
+        },
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "usage_description": "subject reference: this pebble of iron stone is the creature's shell, same colours; draw it split open in two halves like a beetle's wing cases"
+      }
+    ]
+  },
+  "note": "sub-batch A, main pass (the first attempt was refused 422 before any charge: palette name too long)",
+  "candidateIndex": 37,
+  "candidatesInCall": 64,
+  "backgroundJobId": "de7a0bb8-9914-4eef-af2d-7abf26143da0",
+  "generationsCharged": 10.0,
+  "chargeSource": "usage",
+  "status": "completed",
+  "balanceBefore": 5020.10000000001,
+  "balanceAfter": 5010.10000000001,
+  "responseMeta": {
+    "seed": 1054944803,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "6895217e-abe0-4dd9-9f8a-678a82fbd2ec",
+    "usage_cost_usd": 0.08292922870318095,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-12-02T00:46:39.958273+00:00",
+    "original_image_n_colors": 14142,
+    "quantized_image_n_colors": 17
+  },
+  "approval": "candidate"
+}

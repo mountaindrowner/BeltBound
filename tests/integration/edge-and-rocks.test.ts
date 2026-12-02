@@ -212,7 +212,7 @@ describe('the wilds band past the beacon net (src/domain/edge.ts)', () => {
     expect(s.asteroids).toEqual(generateSectorRocks(content, SHALE));
     expect(s.sectorRocks).toEqual({ [DOCK]: { asteroids: generateSectorRocks(content, DOCK), leftTick: (raw['sectorRocks'] as GameState['sectorRocks'])[DOCK]!.leftTick } });
     // Everything else is the v20 save as written.
-    expect({ ...s, schemaVersion: 20, edgeRecall: undefined, pilot: undefined, ship, asteroids: raw['asteroids'], sectorRocks: raw['sectorRocks'] }).toEqual(raw);
+    expect({ ...s, schemaVersion: 20, edgeRecall: undefined, pilot: undefined, ship, asteroids: raw['asteroids'], sectorRocks: raw['sectorRocks'], fauna: raw['fauna'] }).toEqual(raw);
     expect(s.asteroids.every((a) => a.loose === undefined)).toBe(true);
     // Its old wall (then at -2600, now -5200) is gone: it coasts on past it and PIP speaks up. Twice the distance to
     // the edge at the same speed: twice the ticks (60 before the sector doubled).
@@ -358,6 +358,11 @@ describe('the rock look rule (src/domain/rock-looks.ts)', () => {
       for (const r of rocks) {
         const look = rockLook(content, sector.id, r);
         expect(look).toEqual(rockLook(content, sector.id, r));
+        // The false moon (M6-FAUNA-MIMIC) is drawn as a moonlet of its crust.
+        if (r.id === 'asteroid.false-moon') {
+          expect(look.sprite).toBe(`${content.resources.get(r.resource)!.asteroidSprite}.moonlet`);
+          continue;
+        }
         expect(look.sprite).toMatch(/^asteroid\.[a-z]+\.(small|medium|large)(-[bc])?(-rich)?$/);
         expect(look.sprite.startsWith(`${content.resources.get(r.resource)!.asteroidSprite}.${r.kind}`)).toBe(true);
       }

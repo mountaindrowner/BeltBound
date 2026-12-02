@@ -1,0 +1,103 @@
+{
+  "asset": "creature.lurker",
+  "batch": "M6-FAUNA-MIMIC",
+  "date": "2026-12-02T00:44:47.656647+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original top-down deep-space creature sprite, facing north, centred, transparent background, true pixel art with hard pixels, a dark one-pixel outline and light from the upper left. An ambush grazer that disguises itself as a rich iron-ore asteroid: its rocky brown crust (iron stone with bright ochre ore seams) has cracked open into four thick plates along the glowing seams, and from the gaps unfurl six short fleshy coral-pink tendrils with warm red tips, curling outward; in the middle a round soft coral mouth ringed with small teeth faces north. Still clearly half rock, half animal. No text, no eyes on stalks, not a spider, not a known franchise creature.",
+    "image_size": {
+      "width": 80,
+      "height": 80
+    },
+    "no_background": true,
+    "target_palette": {
+      "colors": [
+        "#080D19",
+        "#152137",
+        "#253651",
+        "#435A73",
+        "#2A2530",
+        "#463B44",
+        "#6A5650",
+        "#927862",
+        "#BFA583",
+        "#483022",
+        "#81502E",
+        "#BA7B38",
+        "#E2AD58",
+        "#FFE1A0",
+        "#4A1F45",
+        "#853268",
+        "#C4557F",
+        "#EE8E94",
+        "#FFD0BC",
+        "#512636",
+        "#883A47",
+        "#C35454",
+        "#EF8269",
+        "#FFD6A8"
+      ],
+      "name": "BELTBORN Falserocks (5 game ramps)",
+      "max_colors": 24
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/creature.comet-maw.png"
+      },
+      "size": {
+        "width": 160,
+        "height": 160
+      },
+      "usage_description": "art style only: outline, flat cel shading and detail level of this game's creature sprites; not the subject, not its colours"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    },
+    "reference_images": [
+      {
+        "image": {
+          "file": "art/pixellab/dormant/lurker-dormant-80.png"
+        },
+        "size": {
+          "width": 80,
+          "height": 80
+        },
+        "usage_description": "subject reference: this exact iron-rich rock is the creature's crust, the same colours and the same glowing ochre seams; draw the rock cracked open along those seams with the creature unfurling from inside"
+      }
+    ]
+  },
+  "note": "sub-batch A, main pass (the first attempt was refused 422 before any charge: palette name too long)",
+  "candidateIndex": 0,
+  "candidatesInCall": 9,
+  "backgroundJobId": "1553b3cb-fc11-44c0-a201-4ea3b6141e0e",
+  "generationsCharged": 15.0,
+  "chargeSource": "usage",
+  "status": "completed",
+  "balanceBefore": 5035.10000000001,
+  "balanceAfter": 5020.10000000001,
+  "responseMeta": {
+    "seed": 2019347350,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 15
+    },
+    "generation_id": "bd9dafe4-e58b-4b32-a092-48ba37f67e9f",
+    "usage_cost_usd": 0.11668743348121643,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-12-02T00:44:53.996396+00:00",
+    "original_image_n_colors": 16407,
+    "quantized_image_n_colors": 17
+  },
+  "approval": "candidate"
+}

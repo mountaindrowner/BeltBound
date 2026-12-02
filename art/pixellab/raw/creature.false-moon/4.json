@@ -1,0 +1,103 @@
+{
+  "asset": "creature.false-moon",
+  "batch": "M6-FAUNA-MIMIC",
+  "date": "2026-12-02T00:48:56.439406+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/generate-image-v2",
+  "request": {
+    "description": "Original top-down deep-space creature sprite, facing north, centred, transparent background, true pixel art with hard pixels, a dark one-pixel outline and light from the upper left. A huge slow grazer whose back is a cratered brown iron moonlet: it has rolled over to show its underside, a broad ridged coral-pink belly framed by the rim of the rocky shell, a wide filter mouth at the north edge lined with pale baleen plates, and a ring of stubby paddle-like tentacles round the rim, tips glowing warm red. Massive, calm, animal. No text, no eyes on stalks, not a known franchise creature.",
+    "image_size": {
+      "width": 128,
+      "height": 128
+    },
+    "no_background": true,
+    "target_palette": {
+      "colors": [
+        "#080D19",
+        "#152137",
+        "#253651",
+        "#435A73",
+        "#2A2530",
+        "#463B44",
+        "#6A5650",
+        "#927862",
+        "#BFA583",
+        "#483022",
+        "#81502E",
+        "#BA7B38",
+        "#E2AD58",
+        "#FFE1A0",
+        "#4A1F45",
+        "#853268",
+        "#C4557F",
+        "#EE8E94",
+        "#FFD0BC",
+        "#512636",
+        "#883A47",
+        "#C35454",
+        "#EF8269",
+        "#FFD6A8"
+      ],
+      "name": "BELTBORN Falserocks (5 game ramps)",
+      "max_colors": 24
+    },
+    "style_image": {
+      "image": {
+        "file": "art/pixellab/clean/creature.comet-maw.png"
+      },
+      "size": {
+        "width": 160,
+        "height": 160
+      },
+      "usage_description": "art style only: outline, flat cel shading and detail level of this game's creature sprites; not the subject, not its colours"
+    },
+    "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+    },
+    "reference_images": [
+      {
+        "image": {
+          "file": "art/pixellab/dormant/moon-dormant-128.png"
+        },
+        "size": {
+          "width": 128,
+          "height": 128
+        },
+        "usage_description": "subject reference: this cratered iron moonlet is the creature's back shell, same colours and craters; draw it rolled over so we see the animal's underside"
+      }
+    ]
+  },
+  "note": "sub-batch A, main pass (the first attempt was refused 422 before any charge: palette name too long)",
+  "candidateIndex": 3,
+  "candidatesInCall": 4,
+  "backgroundJobId": "4dd3c2bc-267c-4deb-8d1b-ad602889222e",
+  "generationsCharged": 10.0,
+  "chargeSource": "usage",
+  "status": "completed",
+  "balanceBefore": 5010.10000000001,
+  "balanceAfter": 5000.10000000001,
+  "responseMeta": {
+    "seed": 193864048,
+    "type": "message_done",
+    "action": "Touching up pixels",
+    "progress": 0.85,
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 10
+    },
+    "generation_id": "1d977730-244e-43c2-bf13-7ea11aa29766",
+    "usage_cost_usd": 0.08071292055977715,
+    "billing_charged": true,
+    "style_reference": "user style image",
+    "style_selection": null,
+    "style_reference_path": null,
+    "generation_started_at": "2026-12-02T00:49:02.744721+00:00",
+    "original_image_n_colors": 22853,
+    "quantized_image_n_colors": 13
+  },
+  "approval": "candidate"
+}

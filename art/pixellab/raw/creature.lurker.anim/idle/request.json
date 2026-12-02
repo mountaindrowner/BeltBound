@@ -1,0 +1,52 @@
+{
+  "asset": "creature.lurker.idle",
+  "batch": "M6-FAUNA-MIMIC",
+  "date": "2026-12-02T00:51:10.560230+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/objects/{object_id}/animations",
+  "objectId": "ab840e2a-379a-480d-a8d2-608dc0f5985c",
+  "importOf": "art/pixellab/clean/creature.lurker.png",
+  "request": {
+    "mode": "pixminimax",
+    "animation_description": "top-down view, a crusted rock creature breathing in place in zero gravity: its tendrils sway slowly and curl, the cracked plates of its crust lift and settle very slightly, its mouth opens a little; stays centred and facing up, seamless loop",
+    "frame_count": 8,
+    "display_name": "creature.lurker.idle",
+    "keep_first_frame": true
+  },
+  "response": {
+    "usage": null,
+    "animation_group_id": "898cc27b-335c-471c-bad8-aa73465555e4",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "display_name": "creature.lurker.idle",
+    "description": "top-down view, a crusted rock creature breathing in place in zero gravity: its tendrils sway slowly and curl, the cracked plates of its crust lift and settle very slightly, its mouth opens a little; stays centred and facing up, seamless loop",
+    "object_id": "ab840e2a-379a-480d-a8d2-608dc0f5985c",
+    "submissions": [
+      {
+        "direction": "unknown",
+        "status": "queued",
+        "background_job_id": "0e3bedc1-feef-4de8-b675-2e555e47c7d5",
+        "animation_id": "c10685ef-53c6-4052-92c0-8afde3c4480f"
+      }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+  },
+  "jobs": [
+    {
+      "job": "0e3bedc1-feef-4de8-b675-2e555e47c7d5",
+      "status": "completed",
+      "usage": {
+        "type": "generations",
+        "generations": 1.0
+      }
+    }
+  ],
+  "frames": 9,
+  "generationsCharged": 1.0,
+  "chargeSource": "receipt (job usage)",
+  "balanceBefore": 5000.10000000001,
+  "balanceAfter": 5000.10000000001,
+  "note": "sub-batch B, main pass (the first try sent target_palette and was refused 422 before any charge: pixminimax takes no palette)",
+  "approval": "candidate"
+}

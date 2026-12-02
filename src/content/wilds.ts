@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { CatalogueEntryDef, EnemyDef, FaunaDef, NestDef, ResourceDef, SectorDef, SystemDef, VaultDef } from '../domain/content-types.ts';
+import type { CatalogueEntryDef, EnemyDef, FalserocksDef, FaunaDef, NestDef, ResourceDef, SectorDef, SystemDef, VaultDef } from '../domain/content-types.ts';
 
 /**
  * content/fauna.json (the Farwatch catalogue, the nests wild creatures live at) and content/vaults.json (ancient vaults
@@ -40,6 +40,47 @@ const faunaSchema = z.strictObject({
       regrowSeconds: z.number().int().min(10).max(1800),
     }),
   ).default([]),
+  /** The Falserocks (M6-FAUNA-MIMIC, src/domain/falserocks.ts). */
+  falserocks: z.strictObject({
+    note: z.string().optional(),
+    fromMission: id('mission'),
+    crust: id('resource'),
+    lurker: z.strictObject({
+      enemy: id('enemy'),
+      dwellRange: z.number().int().min(20).max(400),
+      dwellSeconds: z.number().min(1).max(30),
+      unfurlSeconds: z.number().min(0.2).max(5),
+      crustPermille: z.number().int().min(0).max(1000),
+      transmission: id('dialogue'),
+    }),
+    mites: z.strictObject({
+      enemy: id('enemy'),
+      count: z.number().int().min(1).max(6),
+      radius: z.number().int().min(20).max(300),
+      latchRange: z.number().int().min(8).max(120),
+      feedSeconds: z.number().int().min(1).max(60),
+      heatPerSecond: z.number().int().min(0).max(20),
+      slowPermille: z.number().int().min(0).max(300),
+      maxSlowPermille: z.number().int().min(0).max(700),
+      maxLatched: z.number().int().min(1).max(8),
+      unfurlSeconds: z.number().min(0.2).max(5),
+      regrowSeconds: z.number().int().min(30).max(3600),
+      transmission: id('dialogue'),
+    }),
+    moon: z.strictObject({
+      enemy: id('enemy'),
+      sector: id('sector'),
+      x: z.number().int(),
+      y: z.number().int(),
+      radius: z.number().int().min(28).max(90),
+      yield: z.number().int().min(1).max(2000),
+      hits: z.number().int().min(1).max(5),
+      unfurlSeconds: z.number().min(0.2).max(6),
+      crustUnits: z.number().int().min(0).max(500),
+      transmission: id('dialogue'),
+    }).nullable(),
+    sectors: z.array(z.strictObject({ sector: id('sector'), lurkers: z.number().int().min(0).max(12), beds: z.number().int().min(0).max(12) })).max(64),
+  }).optional(),
 });
 
 const vaultsSchema = z.strictObject({
@@ -80,7 +121,52 @@ function liveIn(where: string, system: string, sector: string, sectors: Readonly
 
 const inside = (sec: SectorDef, x: number, y: number, margin: number): boolean => Math.abs(x) <= sec.halfWidth - margin && Math.abs(y) <= sec.halfHeight - margin;
 
-export function loadFauna(raw: unknown, enemies: ReadonlyMap<string, EnemyDef>, sectors: ReadonlyMap<string, SectorDef>, systems: ReadonlyMap<string, SystemDef>, errors: string[]): FaunaDef {
+/**
+ * The Falserocks block: every creature is wildlife (it calms and goes home), the crust is a real resource, the false moon
+ * sits inside its sector clear of stations, gates and the start, and no Falserock lives in the first field (the new-game
+ * sector, where the tutorial runs).
+ */
+function loadFalserocks(raw: z.infer<typeof faunaSchema>['falserocks'], enemies: ReadonlyMap<string, EnemyDef>, sectors: ReadonlyMap<string, SectorDef>, systems: ReadonlyMap<string, SystemDef>, resources: ReadonlyMap<string, ResourceDef>, firstSector: string, errors: string[]): FalserocksDef | null {
+  if (raw === undefined) return null;
+  const where = 'fauna falserocks';
+  if (!resources.has(raw.crust)) errors.push(`${where}: unknown crust ${raw.crust}`);
+  const creatures: [string, string][] = [['lurker', raw.lurker.enemy], ['mites', raw.mites.enemy], ...(raw.moon ? [['moon', raw.moon.enemy] as [string, string]] : [])];
+  for (const [kind, e] of creatures) {
+    const def = enemies.get(e);
+    if (!def) errors.push(`${where}: ${kind} fought as unknown ${e}`);
+    else if (!def.creature || def.wildlife === null || def.boss !== null) errors.push(`${where}: ${e} must be a wild creature (creature, wildlife, no boss)`);
+  }
+  if (raw.mites.maxSlowPermille < raw.mites.slowPermille) errors.push(`${where}: mites' slow cap is below one mite's slow`);
+  const seen = new Set<string>();
+  const table = new Map<string, { lurkers: number; beds: number }>();
+  for (const s of raw.sectors) {
+    if (seen.has(s.sector)) errors.push(`${where}: ${s.sector} listed twice`);
+    seen.add(s.sector);
+    if (!sectors.has(s.sector)) {
+      // Like a nest, an entry in a system with no sectors yet is dormant (left out); anywhere else it is an error.
+      const system = systems.get(`system.${s.sector.split('.')[1] ?? ''}`);
+      if (!system || system.sectors.length > 0) errors.push(`${where}: unknown ${s.sector}`);
+      continue;
+    }
+    if (s.sector === firstSector && (s.lurkers > 0 || s.beds > 0)) errors.push(`${where}: none may live in the first field (${s.sector})`);
+    table.set(s.sector, { lurkers: s.lurkers, beds: s.beds });
+  }
+  const moon = raw.moon;
+  if (moon) {
+    const sec = sectors.get(moon.sector);
+    if (!sec) errors.push(`${where}: the false moon is in unknown ${moon.sector}`);
+    else {
+      if (moon.sector === firstSector) errors.push(`${where}: the false moon may not be in the first field`);
+      if (!inside(sec, moon.x, moon.y, moon.radius + 60)) errors.push(`${where}: the false moon is outside ${moon.sector}`);
+      for (const st of sec.stations) if (Math.hypot(st.x - moon.x, st.y - moon.y) < moon.radius + st.collisionRadius + (sec.threat?.safeRadius ?? 600) + 400) errors.push(`${where}: the false moon is too close to ${st.id}`);
+      for (const g of sec.gates) if (Math.hypot(g.x - moon.x, g.y - moon.y) < moon.radius + 400) errors.push(`${where}: the false moon is too close to ${g.id}`);
+      if (Math.hypot(sec.start.x - moon.x, sec.start.y - moon.y) < moon.radius + sec.field.clearRadius) errors.push(`${where}: the false moon sits in the arrival clearing`);
+    }
+  }
+  return { fromMission: raw.fromMission, crust: raw.crust, lurker: raw.lurker, mites: raw.mites, moon, sectors: table };
+}
+
+export function loadFauna(raw: unknown, enemies: ReadonlyMap<string, EnemyDef>, sectors: ReadonlyMap<string, SectorDef>, systems: ReadonlyMap<string, SystemDef>, errors: string[], resources: ReadonlyMap<string, ResourceDef> = new Map(), firstSector = ''): FaunaDef {
   const parsed = faunaSchema.parse(raw ?? {});
   const catalogue = new Map<string, CatalogueEntryDef>();
   const catalogued = new Set<string>();
@@ -109,7 +195,7 @@ export function loadFauna(raw: unknown, enemies: ReadonlyMap<string, EnemyDef>, 
     for (const st of sec.stations) if (Math.hypot(st.x - n.x, st.y - n.y) < n.wake + (sec.threat?.safeRadius ?? 600) / 2) errors.push(`${n.id}: wakes too close to ${st.id}`);
     nests.set(n.id, n);
   }
-  return { catalogue, nests };
+  return { catalogue, nests, falserocks: loadFalserocks(parsed.falserocks, enemies, sectors, systems, resources, firstSector, errors) };
 }
 
 export function loadVaults(raw: unknown, enemies: ReadonlyMap<string, EnemyDef>, sectors: ReadonlyMap<string, SectorDef>, systems: ReadonlyMap<string, SystemDef>, errors: string[]): Map<string, VaultDef> {

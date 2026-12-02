@@ -505,9 +505,69 @@ export interface NestDef {
   readonly regrowSeconds: number;
 }
 
+/**
+ * The Falserocks (M6-FAUNA-MIMIC, src/domain/falserocks.ts): ambush grazers that grow an iron crust and lie still among
+ * real rocks, from `fromMission` (the end of chapter 1) on. Lurkers are chosen large rocks of the `crust` resource,
+ * mite beds are gravel scatters beside small rocks (both picked per sector from its layout, `sectors`), and the false
+ * moon is one extra rock in one sector. Each kind wakes on its own triggers and settles back into a rock when calm.
+ */
+export interface FalserocksDef {
+  /** Completed, this mission lets them wake (chapter 2 on); before it every one of them is only a rock. */
+  readonly fromMission: string;
+  /** The resource their crust is (the rock family they pass for). */
+  readonly crust: string;
+  readonly lurker: {
+    readonly enemy: string;
+    /** Hovering within this of its surface for `dwellSeconds` wakes it. */
+    readonly dwellRange: number;
+    readonly dwellSeconds: number;
+    /** Seconds it holds still while its crust cracks open (the wake telegraph). */
+    readonly unfurlSeconds: number;
+    /** Share of the rock's yield its broken crust leaves (permille). */
+    readonly crustPermille: number;
+    /** First wake of this kind: PIP's transmission. */
+    readonly transmission: string;
+  };
+  readonly mites: {
+    readonly enemy: string;
+    readonly count: number;
+    /** Flying within this of a bed's centre wakes it. */
+    readonly radius: number;
+    readonly latchRange: number;
+    readonly feedSeconds: number;
+    /** Heat (points a second) each latched mite drinks. */
+    readonly heatPerSecond: number;
+    /** Speed and thrust each latched mite costs (permille), and the most they can cost together. */
+    readonly slowPermille: number;
+    readonly maxSlowPermille: number;
+    readonly maxLatched: number;
+    readonly unfurlSeconds: number;
+    /** A woken bed is empty gravel-free space for this long. */
+    readonly regrowSeconds: number;
+    readonly transmission: string;
+  };
+  readonly moon: {
+    readonly enemy: string;
+    readonly sector: string;
+    readonly x: number;
+    readonly y: number;
+    readonly radius: number;
+    readonly yield: number;
+    /** Separate mining starts on it that wake it. */
+    readonly hits: number;
+    readonly unfurlSeconds: number;
+    readonly crustUnits: number;
+    readonly transmission: string;
+  } | null;
+  /** Where they live, per sector: how many Lurkers and mite beds (0 = none; unlisted sectors have none). */
+  readonly sectors: ReadonlyMap<string, { readonly lurkers: number; readonly beds: number }>;
+}
+
 export interface FaunaDef {
   readonly catalogue: ReadonlyMap<string, CatalogueEntryDef>;
   readonly nests: ReadonlyMap<string, NestDef>;
+  /** Null when content/fauna.json has no `falserocks` (none of them exist). */
+  readonly falserocks: FalserocksDef | null;
 }
 
 /**

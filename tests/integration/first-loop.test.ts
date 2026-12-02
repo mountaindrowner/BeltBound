@@ -41,7 +41,8 @@ describe('content', () => {
     // chapter 5's mechanics (M4-15b) add comet specimens and the seven intermediates of the ship-building chain (wire, composite,
     // lattice, circuits, cores, chassis, coils); Nacre (M4-17a) and chapter 6 (M4-17b) add biomass, chitin, relic fragments,
     // bio-gel, adaptive plates, relic cores, research samples and the Farwatch probe (quest cargo).
-    expect(content.resources.size).toBe(31);
+    // M6-FAUNA-MIMIC: lure ore, from a glintback's gut.
+    expect(content.resources.size).toBe(32);
     // M4-13: 18 standard modules, and three editions each of the six guns, the shield booster and the armour tile.
     expect(content.modules.size).toBe(18 + 8 * 3);
     expect(s.asteroids.length).toBe(sector.fixedAsteroids.length + sector.field.count + sector.field.clusters.reduce((n, c) => n + c.count, 0));

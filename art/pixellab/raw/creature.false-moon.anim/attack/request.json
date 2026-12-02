@@ -1,0 +1,52 @@
+{
+  "asset": "creature.false-moon.attack",
+  "batch": "M6-FAUNA-MIMIC",
+  "date": "2026-12-02T00:57:01.748394+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/objects/{object_id}/animations",
+  "objectId": "63d98412-5e57-4780-8454-6e9fe505da34",
+  "importOf": "art/pixellab/clean/creature.false-moon.png",
+  "request": {
+    "mode": "pixminimax",
+    "animation_description": "top-down view, a huge moon-shelled creature swats: the tentacles on its front rim rear back and slam forward toward the top of the frame, its mouth gapes wide, then everything settles back; stays centred, facing up",
+    "frame_count": 8,
+    "display_name": "creature.false-moon.attack",
+    "keep_first_frame": true
+  },
+  "response": {
+    "usage": null,
+    "animation_group_id": "652c19e2-262d-4f05-a1f8-01e3c74efc38",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "display_name": "creature.false-moon.attack",
+    "description": "top-down view, a huge moon-shelled creature swats: the tentacles on its front rim rear back and slam forward toward the top of the frame, its mouth gapes wide, then everything settles back; stays centred, facing up",
+    "object_id": "63d98412-5e57-4780-8454-6e9fe505da34",
+    "submissions": [
+      {
+        "direction": "unknown",
+        "status": "queued",
+        "background_job_id": "ee52b1fb-26a0-4dc5-a3e9-793e6e24ed7c",
+        "animation_id": "582d4570-45ac-463d-b78d-c9da20f749eb"
+      }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+  },
+  "jobs": [
+    {
+      "job": "ee52b1fb-26a0-4dc5-a3e9-793e6e24ed7c",
+      "status": "completed",
+      "usage": {
+        "type": "generations",
+        "generations": 1.0
+      }
+    }
+  ],
+  "frames": 9,
+  "generationsCharged": 1.0,
+  "chargeSource": "receipt (job usage)",
+  "balanceBefore": 4994.10000000001,
+  "balanceAfter": 4993.10000000001,
+  "note": "sub-batch B, main pass",
+  "approval": "candidate"
+}

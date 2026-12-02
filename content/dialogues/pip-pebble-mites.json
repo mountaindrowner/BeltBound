@@ -1,0 +1,39 @@
+{
+  "id": "dialogue.pip.pebble-mites",
+  "start": "note",
+  "nodes": {
+    "note": {
+      "voice": ["pip-pebble-mites.note", "pip-pebble-mites.note.p2"],
+      "speaker": "PIP",
+      "text": "We have passengers. Pebble mites: the gravel back there was not gravel.\nThey are drinking our heat. Each one costs about an eighth of our speed.\n\nThey let go when they are full, after 8 seconds. A dock scrapes them off sooner.\nIf gravel shines and drifts, fly round it.",
+      "choices": [
+        {
+          "id": "ok",
+          "text": "Hitchhikers. Lovely.",
+          "next": null,
+          "effects": []
+        },
+        {
+          "id": "shoot",
+          "text": "Can I shoot them off?",
+          "next": "shoot",
+          "effects": []
+        }
+      ]
+    },
+    "shoot": {
+      "voice": "pip-pebble-mites.shoot",
+      "speaker": "PIP",
+      "expression": "thinking",
+      "text": "Not once they are on. Before they land, one hit each.\nI would prefer we did not shoot at our own hull.",
+      "choices": [
+        {
+          "id": "ok",
+          "text": "Fair.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    }
+  }
+}

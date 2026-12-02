@@ -18,6 +18,7 @@ import { engages, hailOf, provoked } from './patrols.ts';
 import { activeEscort, coveringShip, escortCoverPermille } from './expeditions.ts';
 import { addUnits } from './colony.ts';
 import { facing, nestOfGroup, shellUp, sporeHit, stepSpores, takeSpoils, wildKilled, wildMove, NO_SPORES } from './fauna.ts';
+import { falserockHome, falserockKilled, falserockMove } from './falserocks.ts';
 import { agitationPermille, aimedAt, coreGuarded, launchParts, partDown, partOf, partPlace } from './parts.ts';
 import { sentryDown, sentryOf } from './vaults.ts';
 import { handOverRescues } from './rescue.ts';
@@ -800,9 +801,11 @@ function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: 
     }
     const nestId = nestOfGroup(enemy.group);
     const nest = nestId === null ? undefined : content.fauna.nests.get(nestId);
+    // A Falserock (src/domain/falserocks.ts) lives at its rock or gravel bed: wildlife round that home.
+    const rockHome = nest ? null : falserockHome(content, s, enemy);
     const sentry = sentryOf(enemy.group);
     const anchored = part !== null || sentry !== null;
-    const aim = anchored || nest ? null : chooseAim(content, s, enemy);
+    const aim = anchored || nest || rockHome ? null : chooseAim(content, s, enemy);
     const point = aim === null ? null : aimPoint(content, s, aim);
     const tx = point?.x ?? s.ship.x;
     const ty = point?.y ?? s.ship.y;
@@ -842,6 +845,18 @@ function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: 
       }
       if (!disabled) {
         const move = wildMove(s, def, enemy, nest, events);
+        mode = move.mode;
+        vx = move.vx;
+        vy = move.vy;
+        cycle = move.cycle;
+        if (move.heading !== null) {
+          enemy = { ...enemy, heading: move.heading };
+          lockHeading = true;
+        }
+      }
+    } else if (rockHome) {
+      if (!disabled) {
+        const move = falserockMove(content, s, def, enemy, rockHome, events);
         mode = move.mode;
         vx = move.vx;
         vy = move.vy;
@@ -918,12 +933,13 @@ function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: 
       if (part !== null) s = partDown(content, s, enemy, events);
       if (sentry !== null) s = sentryDown(s, enemy, enemy.hull <= 0 ? 'destroyed' : 'emp', content, events);
       if (nest && enemy.hull <= 0) s = wildKilled(content, s, def, enemy, events);
+      if (rockHome && enemy.hull <= 0) s = falserockKilled(content, s, def, enemy, events);
       if (enemy.hull <= 0 && Object.keys(def.spoils).length > 0) s = takeSpoils(content, s, id, def.spoils, events);
       if (s.target === id) {
         s = { ...s, target: null, combat: { ...s.combat, firing: false } };
         events.push({ type: 'TargetChanged', target: null });
       }
-    } else if (!disabled && !anchored && !nest && mode === 'flee' && range > LEAVE_DISTANCE) {
+    } else if (!disabled && !anchored && !nest && !rockHome && mode === 'flee' && range > LEAVE_DISTANCE) {
       events.push({ type: 'EnemyLeft', enemy: id, reason: low ? 'fled' : 'broke-off' });
       s = { ...s, encounter: { ...s.encounter, wing: s.encounter.wing.filter((e) => e.id !== id) } };
       if (s.target === id) {

@@ -802,6 +802,21 @@ Full hashes and measurements: `audio/voice/clean/index.json`.
 | `zekk-shares.closed` | Zekk-of-Nine | working | 6.83 s | 41 KB | -18.19 | -2.82 | `778fc0b6af5f` |
 | `zekk-shares.shares` | Zekk-of-Nine | working | 12.80 s | 76 KB | -18.24 | -3.13 | `b1db0c287515` |
 | `zekk-shares.shares.p2` | Zekk-of-Nine | working | 9.05 s | 54 KB | -18.23 | -2.61 | `1a172ba5e071` |
+| `pip-false-moon.note` | PIP | intercom | 4.96 s | 30 KB | -18.06 | -3.09 | `b2838d5ac8ba` |
+| `pip-false-moon.note.p2` | PIP | intercom | 7.18 s | 43 KB | -18.21 | -2.42 | `5f21a0a46e30` |
+| `pip-glintback.inside` | PIP | intercom | 10.46 s | 62 KB | -18.16 | -2.34 | `97eeeb2a57a9` |
+| `pip-glintback.note` | PIP | intercom | 10.01 s | 59 KB | -18.2 | -2.74 | `dbcf8f7f4af3` |
+| `pip-glintback.note.p2` | PIP | intercom | 6.96 s | 41 KB | -18.2 | -3.05 | `30aa7b026460` |
+| `pip-pebble-mites.note` | PIP | intercom | 7.93 s | 47 KB | -18.17 | -3.04 | `5f98166de1de` |
+| `pip-pebble-mites.note.p2` | PIP | intercom | 7.26 s | 43 KB | -18.17 | -3.14 | `908ffcb9fe7c` |
+| `pip-pebble-mites.shoot` | PIP | intercom | 5.74 s | 34 KB | -18.03 | -3.07 | `bf3497922450` |
+| `quill-false-moon-call.call` | Dr. Lian Quill | comms | 10.99 s | 65 KB | -18.18 | -4.61 | `ad5b227ab612` |
+| `quill-false-moon-call.call.p2` | Dr. Lian Quill | comms | 11.67 s | 69 KB | -18.03 | -5.06 | `63353b79c382` |
+| `quill-false-moon-call.gently` | Dr. Lian Quill | comms | 15.21 s | 90 KB | -18.06 | -4.68 | `3ebd612661a2` |
+| `quill-false-moon-report.report` | Dr. Lian Quill | comms | 9.44 s | 56 KB | -18.19 | -4.2 | `6db7d65b165b` |
+| `quill-false-moon-report.report.p2` | Dr. Lian Quill | comms | 9.14 s | 54 KB | -17.99 | -5.17 | `1cf9b054321e` |
+
+M6-FAUNA-MIMIC (2026-12-02) added the 13 clips above for the Falserocks: PIP on the first glintback, pebble mites and false moon, and Dr. Lian Quill's false-moon contract (call and report). Rendered with `node tools/voice/render.ts --stale` in the cast voices unchanged; every other clip byte-identical. Nobody has listened to them.
 
 ## Checks
 

@@ -1,0 +1,32 @@
+{
+  "asset": "fauna.crust-crack",
+  "batch": "M6-FAUNA-MIMIC",
+  "date": "2026-12-02T00:58:08.026614+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a large stone shell cracking open: a sharp rocky crack, grinding stone plates shifting apart and a wet organic creak underneath, close and heavy, no voice",
+    "seconds": 1.2,
+    "name": "fauna.crust-crack"
+  },
+  "note": "sub-batch D, main pass; clip fetched afterwards by its id (GET /v2/sound-effects/{id}, free): the first client read the id from the wrong response field",
+  "soundEffectId": "ce8cf61e-00cd-458b-b667-cc58772a185a",
+  "backgroundJobId": "5534154d-0da9-4ac0-add6-c3df85e20907",
+  "durationMs": 1208,
+  "generationsCharged": 1.0,
+  "chargeSource": "quoted_generations",
+  "status": "completed",
+  "balanceBefore": 4991.10000000001,
+  "balanceAfter": 4991.10000000001,
+  "response": {
+    "id": "ce8cf61e-00cd-458b-b667-cc58772a185a",
+    "status": "completed",
+    "error": null,
+    "name": "fauna.crust-crack",
+    "duration_ms": 1208,
+    "prompt": "a large stone shell cracking open: a sharp rocky crack, grinding stone plates shifting apart and a wet organic creak underneath, close and heavy, no voice",
+    "seconds": 1.2,
+    "created_at": "2026-12-02T00:58:08.152971+00:00"
+  },
+  "approval": "candidate"
+}

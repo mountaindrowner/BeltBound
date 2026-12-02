@@ -431,6 +431,14 @@ export interface NestState {
 /** Wild creatures (src/domain/fauna.ts): nest losses by nest id. A nest with none lost has no record. */
 export interface FaunaState {
   readonly nests: Readonly<Record<string, NestState>>;
+  /** Falserocks (schema 25, src/domain/falserocks.ts): mite beds woken and empty until a tick, by `<sector>/<bed>`. */
+  readonly beds: Readonly<Record<string, number>>;
+  /** Mining starts on a dormant false moon (by rock id) since it last woke. */
+  readonly moonHits: Readonly<Record<string, number>>;
+  /** The dormant Lurker the ship has been hovering by, and since when (null: none). */
+  readonly dwell: { readonly rock: string; readonly tick: number } | null;
+  /** Pebble mites latched on the hull: the tick each one drops off, fed. */
+  readonly latched: readonly number[];
 }
 
 /** A vault armed or opened (src/domain/vaults.ts, schema 19). */
@@ -537,7 +545,7 @@ export interface PilotState {
 }
 
 export interface GameState {
-  readonly schemaVersion: 24;
+  readonly schemaVersion: 25;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -626,7 +634,7 @@ export type GameEvent =
   | { readonly type: 'PilotSet'; readonly name: string; readonly portrait: string }
   | { readonly type: 'OreExtracted'; readonly resource: string; readonly units: number; readonly asteroid: string }
   | { readonly type: 'MiningStarted'; readonly asteroid: string }
-  | { readonly type: 'MiningStopped'; readonly reason: 'manual' | 'cargo-full' | 'out-of-range' | 'depleted' | 'docked' | 'no-tool' }
+  | { readonly type: 'MiningStopped'; readonly reason: 'manual' | 'cargo-full' | 'out-of-range' | 'depleted' | 'docked' | 'no-tool' | 'woke' }
   | { readonly type: 'Docked'; readonly station: string }
   | { readonly type: 'Undocked'; readonly station: string }
   /** `credits` is what reached you after the station's brokerage `fee`. */
@@ -829,6 +837,19 @@ export type GameEvent =
   | { readonly type: 'Catalogued'; readonly entry: string; readonly count: number }
   /** A wild creature was set off (`why`: shot, its nest approached, drawn by heat). */
   | { readonly type: 'FaunaRoused'; readonly enemy: string; readonly def: string; readonly why: 'provoked' | 'nest' | 'heat' }
+  /** A Falserock woke (M6-FAUNA-MIMIC): `kind`, what woke it, the creature (or for mites the first of them) and where it lay. */
+  | { readonly type: 'FalserockWoke'; readonly kind: 'lurker' | 'mites' | 'moon'; readonly why: 'mined' | 'dwell' | 'drones' | 'passed'; readonly enemy: string; readonly def: string; readonly at: string; readonly count: number }
+  /** A dormant Lurker began to stir under a hovering ship (it wakes if the ship stays). */
+  | { readonly type: 'FalserockStirred'; readonly rock: string }
+  /** A dormant false moon was cut into: `hits` of the `of` that wake it. */
+  | { readonly type: 'FalserockDisturbed'; readonly rock: string; readonly hits: number; readonly of: number }
+  /** A calm Falserock settled back into a rock. */
+  | { readonly type: 'FalserockSettled'; readonly kind: 'lurker' | 'moon'; readonly enemy: string; readonly rock: string }
+  /** A deep scan of a rock found it alive. */
+  | { readonly type: 'BioReading'; readonly rock: string; readonly kind: 'lurker' | 'moon' }
+  /** A pebble mite latched on (`latched`: how many now); mites dropped off fed, or were scraped off at a dock. */
+  | { readonly type: 'MiteLatched'; readonly enemy: string; readonly latched: number }
+  | { readonly type: 'MitesDropped'; readonly count: number; readonly reason: 'fed' | 'docked' }
   /** It calmed and went home. */
   | { readonly type: 'FaunaCalmed'; readonly enemy: string; readonly def: string }
   /** A creature's shell cracked open for a while (hits reach the body). */
@@ -878,4 +899,4 @@ export const ENEMY_SYSTEMS = Object.freeze({ subsystems: Object.freeze({ engines
 export const NO_INDUSTRY: IndustryState = Object.freeze({ nextJob: 1, vouchers: Object.freeze([]) as readonly VoucherState[], vouchersSeen: Object.freeze([]) as readonly string[], built: 0, restored: 0 });
 
 /** No nests touched, no vaults armed. */
-export const NO_FAUNA: FaunaState = Object.freeze({ nests: Object.freeze({}) });
+export const NO_FAUNA: FaunaState = Object.freeze({ nests: Object.freeze({}), beds: Object.freeze({}), moonHits: Object.freeze({}), dwell: null, latched: Object.freeze([]) as readonly number[] });

@@ -1,0 +1,38 @@
+{
+  "id": "dialogue.quill.false-moon-call",
+  "start": "call",
+  "nodes": {
+    "call": {
+      "voice": ["quill-false-moon-call.call", "quill-false-moon-call.call.p2"],
+      "speaker": "Dr. Lian Quill",
+      "text": "Captain, Lian Quill. A Kepler survey charts a small moon in the Ore Crown, north-east of Crown Watch.\nThe last three surveys put it in three different places.\n\nMoons do not do that. I think it is a grazer under a shell, asleep.\n[[DEEP SCAN]] it first. If it reads alive, wake it gently, read it awake, then keep clear while it settles.",
+      "choices": [
+        {
+          "id": "ok",
+          "text": "I'll read it.",
+          "next": null,
+          "effects": []
+        },
+        {
+          "id": "gently",
+          "text": "Gently, how?",
+          "next": "gently",
+          "effects": []
+        }
+      ]
+    },
+    "gently": {
+      "voice": "quill-false-moon-call.gently",
+      "speaker": "Dr. Lian Quill",
+      "text": "Two cuts with the mining beam, or drones on its back. Not guns.\nIt will swat anything close while it is awake, so read it from the edge of its reach.\nFarwatch does not kill what it studies. Please do not make me revise that sentence.",
+      "choices": [
+        {
+          "id": "ok",
+          "text": "Two cuts, then back off.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    }
+  }
+}

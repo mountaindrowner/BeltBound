@@ -49,7 +49,8 @@ describe('the doubled world (content)', () => {
   it('keeps every rock field at its density: four times the area, four times the rocks, and every one is placed', () => {
     for (const s of content.sectors.values()) {
       const asked = s.field.count + s.field.clusters.reduce((n, c) => n + c.count, 0) + s.fixedAsteroids.length;
-      const rocks = generateSectorRocks(content, s.id);
+      // The false moon (M6-FAUNA-MIMIC) is one rock more than the field asks for, appended after it.
+      const rocks = generateSectorRocks(content, s.id).filter((a) => a.id !== 'asteroid.false-moon');
       expect(rocks.length, s.id).toBe(asked);
       // The save keeps at most 2000 rocks a sector; the biggest field (the Tail Field) is about half that.
       expect(rocks.length, s.id).toBeLessThan(1200);
@@ -107,7 +108,7 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(SAVE_SCHEMA_VERSION).toBe(24);
+    expect(SAVE_SCHEMA_VERSION).toBe(25);
     // The ship: the same place in the doubled corridor, its speed and heading kept.
     expect(s.ship).toEqual({ ...raw.ship, x: raw.ship.x * 2, y: raw.ship.y * 2 });
     const dx = raw.ship.x;
@@ -126,7 +127,8 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
     expect(s.colonies[0]!.drones).toEqual(raw.colonies[0]!.drones.map((dr) => ({ ...dr, x: dr.x * 2, y: dr.y * 2, rock: null })));
     // Everything else is the v21 save as written.
     // (v23 added the pilot: the default one, checked in pilot.test.ts.)
-    const moved = ['schemaVersion', 'ship', 'asteroids', 'sectorRocks', 'colonies', 'encounter', 'scenarios', 'pilot'] as const;
+    // (v25 added the Falserocks' state to `fauna`.)
+    const moved = ['schemaVersion', 'ship', 'asteroids', 'sectorRocks', 'colonies', 'encounter', 'scenarios', 'pilot', 'fauna'] as const;
     const rest = (x: Record<string, unknown>): Record<string, unknown> => Object.fromEntries(Object.entries(x).filter(([k]) => !(moved as readonly string[]).includes(k)));
     expect(rest(s as unknown as Record<string, unknown>)).toEqual(rest(raw as unknown as Record<string, unknown>));
     expect({ ...s.encounter, wing: [], scripted: [] }).toEqual({ ...raw.encounter, wing: [], scripted: [] });
@@ -148,6 +150,7 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
       ...fresh,
       schemaVersion: 21,
       pilot: undefined, // v23's field: a v21 save never had it
+      fauna: { nests: {} }, // v25 added the Falserocks' fields
       tick: 300,
       ship: { ...fresh.ship, x: 100, y: 50 },
       target: rock.id,

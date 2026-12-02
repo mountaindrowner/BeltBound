@@ -1,5 +1,6 @@
 import type { Content, SectorDef } from './content-types.ts';
 import type { AsteroidState } from './state.ts';
+import { looksLikeLurker, MOON_ROCK } from './falserocks.ts';
 
 /**
  * The rock look rule (M6-WORLD-01, docs/design/world-edges-and-rocks.md). What a rock looks like tells the pilot what
@@ -65,6 +66,10 @@ export interface RockLook {
 export function rockLook(content: Content, sectorId: string, rock: AsteroidState): RockLook {
   const sector = content.sectors.get(sectorId)!;
   const family = content.resources.get(rock.resource)!.asteroidSprite;
+  // Falserocks (src/domain/falserocks.ts): the false moon is drawn as a moonlet of its crust; a Lurker passes for the
+  // richest rock in the field, its family's base form with a bright lode (the lure).
+  if (rock.id === MOON_ROCK) return { sizeClass: 'boulder', rich: false, form: 0, sprite: `${family}.moonlet` };
+  if (rock.kind === 'large' && looksLikeLurker(content, sectorId, rock.id)) return { sizeClass: 'boulder', rich: true, form: 0, sprite: `${family}.large-rich` };
   const rich = isRich(sector, rock);
   const form = rockForm(sector, rock.id);
   const suffix = `${ROCK_FORMS[form] === '' ? '' : `-${ROCK_FORMS[form]}`}${rich ? '-rich' : ''}`;

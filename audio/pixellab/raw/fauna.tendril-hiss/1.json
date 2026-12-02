@@ -1,0 +1,32 @@
+{
+  "asset": "fauna.tendril-hiss",
+  "batch": "M6-FAUNA-MIMIC",
+  "date": "2026-12-02T01:02:18.657755+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a creature's fleshy tendrils lashing out with a breathy hiss and a soft wet slap, a quick menacing lunge, no voice",
+    "seconds": 1.4,
+    "name": "fauna.tendril-hiss"
+  },
+  "note": "sub-batch D, main pass; clip fetched afterwards by its id (GET /v2/sound-effects/{id}, free): the first client read the id from the wrong response field",
+  "soundEffectId": "d44fed38-0467-477d-bf39-8a072eab8d91",
+  "backgroundJobId": "4a634330-759b-4d88-a0ff-5af3ea4451e9",
+  "durationMs": 1393,
+  "generationsCharged": 1.0,
+  "chargeSource": "quoted_generations",
+  "status": "completed",
+  "balanceBefore": 4991.10000000001,
+  "balanceAfter": 4989.10000000001,
+  "response": {
+    "id": "d44fed38-0467-477d-bf39-8a072eab8d91",
+    "status": "completed",
+    "error": null,
+    "name": "fauna.tendril-hiss",
+    "duration_ms": 1393,
+    "prompt": "a creature's fleshy tendrils lashing out with a breathy hiss and a soft wet slap, a quick menacing lunge, no voice",
+    "seconds": 1.4,
+    "created_at": "2026-12-02T01:02:18.768504+00:00"
+  },
+  "approval": "candidate"
+}

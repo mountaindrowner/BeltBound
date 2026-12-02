@@ -1,0 +1,19 @@
+{
+  "id": "dialogue.pip.false-moon",
+  "start": "note",
+  "nodes": {
+    "note": {
+      "voice": ["pip-false-moon.note", "pip-false-moon.note.p2"],
+      "speaker": "PIP",
+      "text": "Log entry: the moon moved.\nCorrection. The moon rolled over. It is not a moon.\n\nIt is the size of one, though, and it is guarding the place where it lay.\nLeave its reach and it should settle. I am revising the chart.",
+      "choices": [
+        {
+          "id": "ok",
+          "text": "Revise it fast.",
+          "next": null,
+          "effects": []
+        }
+      ]
+    }
+  }
+}

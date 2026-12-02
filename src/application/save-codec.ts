@@ -3,7 +3,7 @@ import { MAX_CLAIM_SLOTS, type Content } from '../domain/content-types.ts';
 import { burnTicks, storageCapacity, storageUsed } from '../domain/colony.ts';
 import { routeBlocker } from '../domain/trade-dock.ts';
 import { SIM_HZ } from '../domain/clock.ts';
-import { cargoUsed, fail, NO_INDUSTRY, ok, type AsteroidState, type GameState, type Result } from '../domain/state.ts';
+import { cargoUsed, fail, NO_FAUNA, NO_INDUSTRY, ok, type AsteroidState, type GameState, type Result } from '../domain/state.ts';
 import { evaluateFit } from '../domain/stats.ts';
 import { MAX_ACCEPTED } from '../domain/contracts.ts';
 import { lessonsAlreadyLearned } from '../domain/tutorial.ts';
@@ -17,6 +17,7 @@ import { MESSAGE_CATEGORIES, MESSAGE_LOG_SIZE, MESSAGE_TEXT_MAX, messageLogProbl
 import { knocksLoose, MAX_DRIFT, MAX_DRIFT_SPEED } from '../domain/rocks.ts';
 import { generateSectorRocks } from '../domain/new-game.ts';
 import { defaultPilot, isPilotName } from '../domain/pilot.ts';
+import { falserockGroup, falserockPlan, MOON_ROCK } from '../domain/falserocks.ts';
 
 /**
  * 1 = M1 first loop. 2 = adds `colony`. 3 = adds drones and `wallClockMs` (offline production).
@@ -54,9 +55,13 @@ import { defaultPilot, isPilotName } from '../domain/pilot.ts';
  *      laid out again from content on load. `wholeRocks` names the sectors whose list is stored whole instead (when
  *      a list cannot be rebuilt from its layout, or the save was written without content). A v23 save's lists are
  *      whole and load exactly as written.
+ * 25 = the Falserocks (M6-FAUNA-MIMIC): `fauna` gains `beds` (mite beds woken, empty until a tick), `moonHits` (cuts
+ *      on a dormant false moon), `dwell` (the Lurker a ship hovers by, and since when) and `latched` (mites on the
+ *      hull: the tick each drops off). The false moon is a rock appended to its sector's layout; a list stored whole
+ *      gains it in the migration. Wing ships may fly in `lurk:`, `moon:` and `bed:` groups.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 24;
+export const SAVE_SCHEMA_VERSION = 25;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -360,7 +365,8 @@ const enemyV19Schema = z.strictObject({
   ...enemyV17Schema.shape,
   mode: z.enum(['approach', 'attack', 'flee', 'idle']),
   // `random` (M6-WORLD-02) widens the allowed groups; every older save is still valid as written.
-  group: z.string().regex(/^(escort|convoy|defence|run|nest|limb|beacon|vault|random):[a-z0-9.:-]+$/).nullable(),
+  // `lurk:`, `moon:` and `bed:` (Falserocks) appear from schema 25 on; older saves never hold them.
+  group: z.string().regex(/^(escort|convoy|defence|run|nest|limb|beacon|vault|random|lurk|moon|bed):[a-z0-9.:/-]+$/).nullable(),
 });
 const sporeLoad = z.strictObject({ dps: z.number().int().min(1).max(50), seconds: z.number().int().min(1).max(30), sensorSeconds: z.number().int().min(0).max(60) });
 const systemsV19Schema = z.strictObject({
@@ -405,7 +411,20 @@ const stateV23Shape = {
 };
 const stateV23Schema = z.strictObject(stateV23Shape);
 /** Schema 24 on disk: the v23 state, with rock lists that are changes unless their sector is in `wholeRocks`. */
-const stateSchema = z.strictObject({ ...stateV23Shape, schemaVersion: z.literal(24), wholeRocks: z.array(z.string()).max(64).optional() });
+const stateV24Shape = { ...stateV23Shape, schemaVersion: z.literal(24), wholeRocks: z.array(z.string()).max(64).optional() };
+const stateV24Schema = z.strictObject(stateV24Shape);
+/** Schema 25: the Falserocks' state in `fauna` (mite beds woken, cuts on the false moon, a Lurker stirring, mites on the hull). */
+const stateSchema = z.strictObject({
+  ...stateV24Shape,
+  schemaVersion: z.literal(25),
+  fauna: z.strictObject({
+    nests: z.record(z.string(), z.strictObject({ lost: z.number().int().min(1).max(6), regrowTick: q })),
+    beds: z.record(z.string(), q),
+    moonHits: z.record(z.string(), z.number().int().min(1).max(5)),
+    dwell: z.strictObject({ rock: z.string(), tick: q }).nullable(),
+    latched: z.array(q).max(8),
+  }),
+});
 
 /**
  * Deterministic migrations, oldest first. Each takes a validated older payload
@@ -528,7 +547,7 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
   // (The chapter 5 lessons read expeditions and the industry state, which v13 saves never had.)
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 24, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: { nests: {} }, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 25, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -672,10 +691,29 @@ function migrateV22toV23(v22: z.infer<typeof stateV22Schema>, content: Content):
   return { ...v22, schemaVersion: 23, pilot: defaultPilot(content.pilot) };
 }
 
-function migrateV23toV24(v23: z.infer<typeof stateV23Schema>): z.infer<typeof stateSchema> {
+function migrateV23toV24(v23: z.infer<typeof stateV23Schema>): z.infer<typeof stateV24Schema> {
   // v24 changes only how rock fields are written (M6-FIX-01). A v23 save holds every rock as it was, so its lists are
   // kept exactly (mined, emptied and loose rocks included); the next save writes them as changes.
   return { ...v23, schemaVersion: 24 };
+}
+
+function migrateV24toV25(v24: z.infer<typeof stateV24Schema>, content: Content): z.infer<typeof stateSchema> {
+  // v25 adds the Falserocks' state (M6-FAUNA-MIMIC): nothing woken, cut, stirring or latched yet. The false moon is a
+  // rock appended to its sector's layout: a compact v24 list was laid out with it already; a list stored whole (an
+  // older save) gets it now, as first found, so every save meets the same moon.
+  const moon = content.fauna.falserocks?.moon ?? null;
+  const withMoon = <T extends { id: string }>(sectorId: string, list: readonly T[]): T[] => {
+    if (moon === null || moon.sector !== sectorId || list.some((a) => a.id === MOON_ROCK) || !content.sectors.has(sectorId)) return [...list];
+    const rock = layoutOf(content, sectorId).find((a) => a.id === MOON_ROCK);
+    return rock ? [...list, rock as unknown as T] : [...list];
+  };
+  return {
+    ...v24,
+    schemaVersion: 25,
+    asteroids: withMoon(v24.sectorId, v24.asteroids),
+    sectorRocks: Object.fromEntries(Object.entries(v24.sectorRocks).map(([id, r]) => [id, { ...r, asteroids: withMoon(id, r.asteroids) }])),
+    fauna: { nests: v24.fauna.nests, beds: {}, moonHits: {}, dwell: null, latched: [] },
+  };
 }
 
 /** Generated rock layouts, once per content and sector (a save writes and reads them for every sector it holds). */
@@ -742,7 +780,7 @@ function expandRocks(content: Content, saved: z.infer<typeof stateSchema>): Resu
   });
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateSchema } as const;
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -770,6 +808,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 21: return migrateV21toV22(s as z.infer<typeof stateV21Schema>, content);
     case 22: return migrateV22toV23(s as z.infer<typeof stateV22Schema>, content);
     case 23: return migrateV23toV24(s as z.infer<typeof stateV23Schema>);
+    case 24: return migrateV24toV25(s as z.infer<typeof stateV24Schema>, content);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -851,7 +890,8 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
   const parsed = SCHEMAS[version as keyof typeof SCHEMAS].safeParse(payload);
   if (!parsed.success) return fail('corrupt', 'save payload is malformed');
   let migrated: unknown = parsed.data;
-  if (version === SAVE_SCHEMA_VERSION) {
+  // Schema 24 on wrote rock fields as changes from the layout: lay them out again before migrating.
+  if (version >= 24) {
     const expanded = expandRocks(content, parsed.data as z.infer<typeof stateSchema>);
     if (!expanded.ok) return expanded;
     migrated = expanded.value;
@@ -1116,6 +1156,16 @@ function checkExpeditionsAndYards(content: Content, state: GameState): string | 
   return null;
 }
 
+/** A Falserock in the wing (schema 25): the right creature for its kind, at a Lurker rock, the false moon or a bed of this sector. */
+function falserockBelongs(content: Content, state: GameState, group: string, def: string): boolean {
+  const fr = content.fauna.falserocks;
+  const g = falserockGroup(group);
+  if (!fr || g === null) return false;
+  if (g.kind === 'bed') return def === fr.mites.enemy && falserockPlan(content, state.sectorId).beds.some((b) => b.key === g.ref);
+  if (g.kind === 'moon') return fr.moon !== null && def === fr.moon.enemy && fr.moon.sector === state.sectorId && g.ref === MOON_ROCK && state.asteroids.some((a) => a.id === g.ref);
+  return def === fr.lurker.enemy && falserockPlan(content, state.sectorId).lurkers.has(g.ref) && state.asteroids.some((a) => a.id === g.ref);
+}
+
 /** Chapter 6 (M4-17b): nests, vaults, the creatures read this visit and spores are consistent with content. */
 function checkWilds(content: Content, state: GameState): string | null {
   for (const [id, rec] of Object.entries(state.fauna.nests)) {
@@ -1123,6 +1173,16 @@ function checkWilds(content: Content, state: GameState): string | null {
     if (!def) return `unknown nest ${id}`;
     if (rec.lost > def.creatures.reduce((n, c) => n + c.count, 0) || rec.regrowTick > state.tick + def.regrowSeconds * SIM_HZ) return `nest ${id} is inconsistent`;
   }
+  // Falserocks (schema 25): beds that exist and regrow within their time, cuts below the waking count, a stir by a
+  // Lurker that is here, mites dropping off within a feed.
+  const fr = content.fauna.falserocks;
+  for (const [key, until] of Object.entries(state.fauna.beds)) {
+    const sector = key.slice(0, key.indexOf('/'));
+    if (!fr || !falserockPlan(content, sector).beds.some((b) => b.key === key) || until > state.tick + fr.mites.regrowSeconds * SIM_HZ) return `mite bed ${key} is inconsistent`;
+  }
+  for (const [rock, hits] of Object.entries(state.fauna.moonHits)) if (!fr?.moon || rock !== MOON_ROCK || hits >= fr.moon.hits) return 'cuts on the false moon are inconsistent';
+  if (state.fauna.dwell !== null && (!falserockPlan(content, state.sectorId).lurkers.has(state.fauna.dwell.rock) || state.fauna.dwell.tick > state.tick)) return 'a stirring Lurker that is not here';
+  if (state.fauna.latched.length > (fr?.mites.maxLatched ?? 0) || state.fauna.latched.some((t) => t > state.tick + (fr?.mites.feedSeconds ?? 0) * SIM_HZ)) return 'mites on the hull are inconsistent';
   if (new Set(state.vaults.map((v) => v.id)).size !== state.vaults.length) return 'a vault is listed twice';
   for (const v of state.vaults) {
     const def = content.vaults.get(v.id);
@@ -1185,6 +1245,7 @@ function checkHostilesAndScenarios(content: Content, state: GameState): string |
     const part = partOf(e.group);
     const belongs =
       kind === 'nest' ? content.fauna.nests.get(ref)?.sector === state.sectorId && def.wildlife !== null
+      : kind === 'lurk' || kind === 'moon' || kind === 'bed' ? falserockBelongs(content, state, e.group, def.id)
       : kind === 'limb' || kind === 'beacon' ? part !== null && lead?.id === part.boss && (kind === 'limb' ? content.enemies.get(lead.def)?.parts?.limbs.some((l) => l.id === part.part) === true : content.enemies.get(lead.def)?.pacify?.beacons.some((b) => b.id === part.part) === true)
       : kind === 'vault' ? sentryOf(e.group) !== null && state.vaults.some((v) => v.id === sentryOf(e.group)!.vault && v.status === 'armed') && here(content.vaults.get(sentryOf(e.group)!.vault)?.sector)
       : kind === 'escort' ? lead?.id === ref

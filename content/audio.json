@@ -3833,6 +3833,202 @@
         "file": "lab.process.mp3",
         "gain": 0.243
       }
+    },
+    {
+      "id": "fauna.crust-crack",
+      "group": "effects",
+      "gain": 0.4,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0,
+          "attack": 0.001,
+          "hold": 0.02,
+          "release": 0.08,
+          "gain": 0.6,
+          "filter": {
+            "type": "bandpass",
+            "from": 2200,
+            "to": 900,
+            "q": 2
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "brown",
+          "start": 0.05,
+          "attack": 0.01,
+          "hold": 0.25,
+          "release": 0.3,
+          "gain": 0.45,
+          "filter": {
+            "type": "bandpass",
+            "from": 500,
+            "to": 260,
+            "q": 1.5
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 140,
+          "to": 90,
+          "start": 0,
+          "attack": 0.002,
+          "hold": 0.05,
+          "release": 0.2,
+          "gain": 0.4
+        }
+      ],
+      "sample": {
+        "file": "fauna.crust-crack.mp3",
+        "gain": 0.492
+      }
+    },
+    {
+      "id": "fauna.tendril-hiss",
+      "group": "effects",
+      "gain": 0.35,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "white",
+          "start": 0,
+          "attack": 0.03,
+          "hold": 0.2,
+          "release": 0.25,
+          "gain": 0.55,
+          "filter": {
+            "type": "highpass",
+            "from": 2500,
+            "to": 1800,
+            "q": 0.8
+          }
+        },
+        {
+          "kind": "noise",
+          "color": "brown",
+          "start": 0.28,
+          "attack": 0.002,
+          "hold": 0.02,
+          "release": 0.08,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "from": 800,
+            "to": 400,
+            "q": 1
+          }
+        }
+      ],
+      "sample": {
+        "file": "fauna.tendril-hiss.mp3",
+        "gain": 0.28
+      }
+    },
+    {
+      "id": "fauna.moon-roll",
+      "group": "effects",
+      "gain": 0.5,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "brown",
+          "start": 0,
+          "attack": 0.3,
+          "hold": 0.9,
+          "release": 0.6,
+          "gain": 0.6,
+          "filter": {
+            "type": "lowpass",
+            "from": 300,
+            "to": 160,
+            "q": 1
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "from": 55,
+          "to": 41,
+          "start": 0.5,
+          "attack": 0.3,
+          "hold": 0.6,
+          "release": 0.5,
+          "gain": 0.25,
+          "filter": {
+            "type": "lowpass",
+            "from": 400,
+            "to": 220,
+            "q": 1
+          }
+        }
+      ],
+      "sample": {
+        "file": "fauna.moon-roll.mp3",
+        "gain": 0.32
+      }
+    },
+    {
+      "id": "fauna.mite-skitter",
+      "group": "effects",
+      "gain": 0.3,
+      "layers": [
+        {
+          "kind": "clicks",
+          "count": 10,
+          "interval": 0.035,
+          "freq": 4200,
+          "start": 0,
+          "gain": 0.5
+        },
+        {
+          "kind": "clicks",
+          "count": 6,
+          "interval": 0.05,
+          "freq": 2600,
+          "start": 0.12,
+          "gain": 0.35
+        }
+      ],
+      "sample": {
+        "file": "fauna.mite-skitter.mp3",
+        "gain": 0.629
+      }
+    },
+    {
+      "id": "fauna.stir",
+      "group": "effects",
+      "gain": 0.3,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "brown",
+          "start": 0,
+          "attack": 0.15,
+          "hold": 0.3,
+          "release": 0.4,
+          "gain": 0.5,
+          "filter": {
+            "type": "bandpass",
+            "from": 260,
+            "to": 180,
+            "q": 2
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "triangle",
+          "from": 70,
+          "to": 62,
+          "start": 0.1,
+          "attack": 0.2,
+          "hold": 0.2,
+          "release": 0.4,
+          "gain": 0.3
+        }
+      ]
     }
   ],
   "loops": [

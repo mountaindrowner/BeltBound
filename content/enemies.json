@@ -1218,6 +1218,147 @@
           "explosive": 200
         }
       }
+    },
+    {
+      "id": "enemy.fauna.lurker",
+      "name": "Glintback",
+      "faction": "faction.farwatch",
+      "sprite": "creature.lurker",
+      "hull": 140,
+      "shield": 0,
+      "speed": 120,
+      "collisionRadius": 26,
+      "weapon": {
+        "dps": 11,
+        "range": 80,
+        "hullPermille": 1000,
+        "shieldPermille": 1000,
+        "disablePermille": 0,
+        "type": "kinetic"
+      },
+      "mount": {
+        "kind": "omni",
+        "turnDegreesPerSecond": 180
+      },
+      "bounty": 0,
+      "captureHull": null,
+      "security": 0,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "creature": true,
+      "description": "An ambush grazer that grows an iron crust and lies still among real rocks, a bright lode on its back for a lure. Woken, it goes for warm engines.",
+      "species": "species.lurker",
+      "spoils": {
+        "resource.lure-ore": 2
+      },
+      "wildlife": {
+        "temper": "swarm",
+        "heat": {
+          "atHeat": 35,
+          "range": 520
+        },
+        "leash": 900,
+        "calmSeconds": 8
+      },
+      "defence": {
+        "armourPermille": 0,
+        "shieldResist": {},
+        "hullResist": {
+          "energy": 300
+        }
+      }
+    },
+    {
+      "id": "enemy.fauna.pebble-mite",
+      "name": "Pebble mite",
+      "faction": "faction.farwatch",
+      "sprite": "creature.pebble-mite",
+      "hull": 10,
+      "shield": 0,
+      "speed": 140,
+      "collisionRadius": 6,
+      "weapon": {
+        "dps": 1,
+        "range": 20,
+        "hullPermille": 1000,
+        "shieldPermille": 1000,
+        "disablePermille": 0,
+        "type": "kinetic"
+      },
+      "mount": {
+        "kind": "omni",
+        "turnDegreesPerSecond": 360
+      },
+      "bounty": 0,
+      "captureHull": null,
+      "security": 0,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "creature": true,
+      "description": "A pebble of iron stone that splits open and walks. Pebble mites lie in gravel scatters, latch on to a passing hull and drink its heat until they are full.",
+      "species": "species.pebble-mite",
+      "spoils": {},
+      "wildlife": {
+        "temper": "swarm",
+        "heat": {
+          "atHeat": 1,
+          "range": 400
+        },
+        "leash": 650,
+        "calmSeconds": 4
+      },
+      "defence": {
+        "armourPermille": 0,
+        "shieldResist": {},
+        "hullResist": {}
+      }
+    },
+    {
+      "id": "enemy.fauna.false-moon",
+      "name": "False moon",
+      "faction": "faction.farwatch",
+      "sprite": "creature.false-moon",
+      "hull": 2400,
+      "shield": 0,
+      "speed": 30,
+      "collisionRadius": 56,
+      "weapon": {
+        "dps": 24,
+        "range": 230,
+        "hullPermille": 1000,
+        "shieldPermille": 1000,
+        "disablePermille": 0,
+        "type": "kinetic"
+      },
+      "mount": {
+        "kind": "omni",
+        "turnDegreesPerSecond": 30
+      },
+      "bounty": 0,
+      "captureHull": null,
+      "security": 0,
+      "fleeBelowPercent": 0,
+      "fleeSpeedPercent": 100,
+      "creature": true,
+      "description": "A grazer the size of a moonlet. Its back is a cratered iron shell that passes for a small moon; disturbed, it rolls over and swats whatever is close.",
+      "species": "species.false-moon",
+      "spoils": {
+        "resource.lure-ore": 10
+      },
+      "wildlife": {
+        "temper": "territorial",
+        "guard": 420,
+        "leash": 900,
+        "calmSeconds": 20,
+        "cullStanding": -2
+      },
+      "defence": {
+        "armourPermille": 150,
+        "shieldResist": {},
+        "hullResist": {
+          "energy": 250
+        }
+      }
     }
   ]
 }
