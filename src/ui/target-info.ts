@@ -1,6 +1,8 @@
 import type { TargetInfoView } from '../application/selectors.ts';
 import { el, h } from './dom.ts';
 import { drawSprite, hasSprite, icon, setIcon } from './icons.ts';
+import { glyphText } from './art-pictures.ts';
+import { IllustrationBook } from './illustrations.ts';
 import { portraitFull, type PortraitBook } from './portraits.ts';
 
 /**
@@ -21,12 +23,14 @@ export class TargetInfo {
   private readonly hintIcon = el('info-hint-icon');
   private readonly hintText = el('info-hint-text');
   private readonly portraits: PortraitBook;
+  private readonly art: IllustrationBook;
   private readonly codexLink = el('btn-info-codex');
   private codex: TargetInfoView['codex'] = null;
   private shown: string | null = null;
 
-  constructor(portraits: PortraitBook, onClose: () => void, onCodex: (tab: 'creatures' | 'peoples', id: string) => void = () => undefined) {
+  constructor(portraits: PortraitBook, onClose: () => void, onCodex: (tab: 'creatures' | 'peoples', id: string) => void = () => undefined, art: IllustrationBook = new IllustrationBook(undefined, undefined)) {
     this.portraits = portraits;
+    this.art = art;
     el('btn-info-close').addEventListener('click', () => onClose());
     // "Codex entry" (M5-UI-02): the full record in the ship menu's Codex.
     this.codexLink.addEventListener('click', () => {
@@ -68,6 +72,8 @@ export class TargetInfo {
       this.hintText.textContent = view.hint.text;
     }
     this.lines.replaceChildren(...view.lines.map((l) => h('li', {}, icon(l.icon), h('span', {}, l.text))));
+    // A vault console's glyph in the vault's relic glyphs (M6-ART-WORLD), its word beneath (the detail line says it too).
+    if (view.glyph) this.lines.prepend(h('li', { class: 'vault-glyph', 'data-vault-glyph': view.glyph.word }, glyphText(this.art.vaultFont(view.glyph.vault), view.glyph.word, `Glyph: ${view.glyph.word}`, 'vault')));
     this.codex = view.codex;
     this.codexLink.hidden = view.codex === null;
     const picture = `${view.sprite ?? ''}|${speaker ?? ''}`;

@@ -216,6 +216,8 @@ export interface TargetView {
   readonly reading?: SpeciesReading;
   /** A rock's look read out (M6-WORLD-01): its size class, whether it is rich, how hard it cuts. */
   readonly look?: readonly string[];
+  /** A vault console's glyph word and its vault (M6-ART-WORLD: drawn in the vault's relic glyphs beside the word). */
+  readonly glyph?: { readonly word: string; readonly vault: string };
 }
 
 /** What each size class means for a pilot (the info panel's line; docs/design/world-edges-and-rocks.md). */

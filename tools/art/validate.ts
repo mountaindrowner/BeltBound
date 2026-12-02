@@ -39,8 +39,8 @@ if (!existsSync(provenancePath)) {
   else {
     for (const id of Object.keys(build.hashes)) {
       if (id.startsWith('atlas.')) continue;
-      // Bespoke images (portraits, scenes) carry one record each: art/provenance/<id>.md.
-      if (id.startsWith('portrait.') || id.startsWith('scene.')) {
+      // Bespoke images (portraits, scenes, item art, plates) and glyph fonts carry one record each: art/provenance/<id>.md.
+      if (['portrait.', 'scene.', 'item.', 'plate.', 'font.'].some((p) => id.startsWith(p))) {
         if (!bespokeProvenance(id)) errors.push(`no provenance record art/provenance/${id}.md`);
         continue;
       }

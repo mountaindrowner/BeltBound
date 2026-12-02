@@ -50,6 +50,13 @@ try {
   // The player pilot portraits (M6-ART-PILOT) are listed apart from the speakers; they must be compiled too.
   const pilotList = (JSON.parse(readFileSync('content/portraits.json', 'utf8')) as { pilots?: { portrait: string; expressions: string[] }[] }).pilots ?? [];
   for (const p of pilotList) for (const e of p.expressions) if (!compiled[`${p.portrait}.${e}`]) errors.push(`portraits: pilot ${p.portrait}.${e} is not produced by the art compiler`);
+  // Bespoke illustrations (M6-ART-WORLD): every backdrop, item illustration, plate and glyph font content/illustrations.json names is compiled.
+  const reg = (art.json.get('registry.json') ?? {}) as { scenes?: Record<string, unknown>; items?: Record<string, unknown>; plates?: Record<string, unknown>; fonts?: Record<string, unknown> };
+  const ill = content.illustrations;
+  for (const [station, id] of ill.dockBackdrops) if (!reg.scenes?.[id]) errors.push(`illustrations: ${station} → ${id} is not produced by the art compiler`);
+  for (const [resource, id] of ill.items) if (!reg.items?.[id]) errors.push(`illustrations: ${resource} → ${id} is not produced by the art compiler`);
+  for (const [species, id] of ill.plates) if (!reg.plates?.[id]) errors.push(`illustrations: ${species} → ${id} is not produced by the art compiler`);
+  for (const f of ill.fonts) if (!reg.fonts?.[f.font]) errors.push(`illustrations: font ${f.font} is not produced by the art compiler`);
   const state = createNewGame(content);
   const sector = content.sectors.get(state.sectorId)!;
   if (state.asteroids.length < sector.fixedAsteroids.length + sector.field.count) errors.push(`${sector.id}: only ${state.asteroids.length} asteroids could be placed`);

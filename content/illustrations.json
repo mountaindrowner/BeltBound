@@ -1,0 +1,228 @@
+{
+  "note": "M6-ART-WORLD: bespoke illustrations by what they belong to (presentation only; the simulation never reads this). Art ids are compiled from art/pixellab/clean by npm run art:compile; all candidate art until the owner approves it in docs/production/ART_REVIEW.md.",
+  "dockBackdrops": [
+    {
+      "station": "station.anchor.dock-nine",
+      "scene": "scene.dock.dock-nine"
+    },
+    {
+      "station": "station.cinder.foundry-exchange",
+      "scene": "scene.dock.foundry-exchange"
+    },
+    {
+      "station": "station.drift.freeport",
+      "scene": "scene.dock.freeport"
+    },
+    {
+      "station": "station.kepler.crossing-customs",
+      "scene": "scene.dock.crossing-customs"
+    },
+    {
+      "station": "station.kepler.helix-gate",
+      "scene": "scene.dock.helix-gate"
+    },
+    {
+      "station": "station.kepler.crown-watch",
+      "scene": "scene.dock.crown-watch"
+    },
+    {
+      "station": "station.pale.procession-watch",
+      "scene": "scene.dock.procession-watch"
+    },
+    {
+      "station": "station.nacre.farwatch-lab",
+      "scene": "scene.dock.farwatch-lab"
+    }
+  ],
+  "items": [
+    {
+      "resource": "resource.ferrite-ore",
+      "art": "item.ferrite-ore"
+    },
+    {
+      "resource": "resource.silicate",
+      "art": "item.silicate"
+    },
+    {
+      "resource": "resource.water-ice",
+      "art": "item.water-ice"
+    },
+    {
+      "resource": "resource.copper-ore",
+      "art": "item.copper-ore"
+    },
+    {
+      "resource": "resource.carbon-ore",
+      "art": "item.carbon-ore"
+    },
+    {
+      "resource": "resource.quartz-crystal",
+      "art": "item.quartz-crystal"
+    },
+    {
+      "resource": "resource.ferrite-plates",
+      "art": "item.ferrite-plates"
+    },
+    {
+      "resource": "resource.glass",
+      "art": "item.glass"
+    },
+    {
+      "resource": "resource.coolant",
+      "art": "item.coolant"
+    },
+    {
+      "resource": "resource.boarding-charge",
+      "art": "item.boarding-charge"
+    },
+    {
+      "resource": "resource.fuel-cell",
+      "art": "item.fuel-cell"
+    },
+    {
+      "resource": "resource.nickel-ore",
+      "art": "item.nickel-ore"
+    },
+    {
+      "resource": "resource.volatile-ice",
+      "art": "item.volatile-ice"
+    },
+    {
+      "resource": "resource.xenon-gas",
+      "art": "item.xenon-gas"
+    },
+    {
+      "resource": "resource.alloy-plates",
+      "art": "item.alloy-plates"
+    },
+    {
+      "resource": "resource.comet-specimen",
+      "art": "item.comet-specimen"
+    },
+    {
+      "resource": "resource.copper-wire",
+      "art": "item.copper-wire"
+    },
+    {
+      "resource": "resource.carbon-composite",
+      "art": "item.carbon-composite"
+    },
+    {
+      "resource": "resource.optical-lattice",
+      "art": "item.optical-lattice"
+    },
+    {
+      "resource": "resource.circuit",
+      "art": "item.circuit"
+    },
+    {
+      "resource": "resource.power-core",
+      "art": "item.power-core"
+    },
+    {
+      "resource": "resource.drone-chassis",
+      "art": "item.drone-chassis"
+    },
+    {
+      "resource": "resource.shield-coil",
+      "art": "item.shield-coil"
+    },
+    {
+      "resource": "resource.biomass",
+      "art": "item.biomass"
+    },
+    {
+      "resource": "resource.chitin",
+      "art": "item.chitin"
+    },
+    {
+      "resource": "resource.relic-fragment",
+      "art": "item.relic-fragment"
+    },
+    {
+      "resource": "resource.bio-gel",
+      "art": "item.bio-gel"
+    },
+    {
+      "resource": "resource.adaptive-plate",
+      "art": "item.adaptive-plate"
+    },
+    {
+      "resource": "resource.relic-core",
+      "art": "item.relic-core"
+    },
+    {
+      "resource": "resource.research-sample",
+      "art": "item.research-sample"
+    },
+    {
+      "resource": "resource.farwatch-probe",
+      "art": "item.farwatch-probe"
+    }
+  ],
+  "plates": [
+    {
+      "species": "species.human",
+      "plate": "plate.human"
+    },
+    {
+      "species": "species.klykk",
+      "plate": "plate.klykk"
+    },
+    {
+      "species": "species.glubbi",
+      "plate": "plate.glubbi"
+    },
+    {
+      "species": "species.varkuun",
+      "plate": "plate.varkuun"
+    },
+    {
+      "species": "species.ool",
+      "plate": "plate.ool"
+    },
+    {
+      "species": "species.nimbri",
+      "plate": "plate.nimbri"
+    },
+    {
+      "species": "species.thrum",
+      "plate": "plate.thrum"
+    },
+    {
+      "species": "species.quor",
+      "plate": "plate.quor"
+    },
+    {
+      "species": "species.tessel",
+      "plate": "plate.tessel"
+    },
+    {
+      "species": "species.morrow",
+      "plate": "plate.morrow"
+    },
+    {
+      "species": "species.pelagi",
+      "plate": "plate.pelagi"
+    },
+    {
+      "species": "species.eidu",
+      "plate": "plate.eidu"
+    }
+  ],
+  "fonts": [
+    {
+      "font": "font.clicktrade",
+      "family": "Beltborn Clicktrade",
+      "language": "language.clicktrade",
+      "species": [
+        "species.klykk"
+      ]
+    },
+    {
+      "font": "font.vault-glyphs",
+      "family": "Beltborn Vault Glyphs",
+      "vault": "vault.nacre.silent"
+    }
+  ]
+}

@@ -60,6 +60,11 @@ export class PortraitBook {
     return null;
   }
 
+  /** A speaker's portrait base id (`portrait.<people>.<name>`), or null: says which people they belong to. */
+  portraitOf(speaker: string): string | null {
+    return this.defs.get(speaker)?.portrait ?? null;
+  }
+
   /** Why a speaker shows no face (an intentional "no portrait" entry), or null. */
   reason(speaker: string): string | null {
     return this.defs.get(speaker)?.reason ?? null;

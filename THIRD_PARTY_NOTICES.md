@@ -43,5 +43,6 @@ Attribution (Kokoro model card): "Kokoro-82M by hexgrad, Apache-2.0." Its traini
 ## Art, audio and fonts
 
 - All current art is original, generated locally from tracked recipes; see `art/provenance/`. No third-party art or fonts are included; the translator voice clips are rendered with the third-party authoring tools above.
-- The HUD uses the device's system monospace font; no font files are bundled.
+- The HUD uses the device's system monospace font. Two glyph fonts are bundled for alien script only (Klykk Clicktrade and the Silent Vault's relic glyphs, `art/pixellab/clean/font.*.ttf`, served from `public/assets/fonts/`): generated with PixelLab's font API in the owner-approved batch M6-ART-WORLD, candidate, one record each in `art/provenance/`. Neither the API nor the fonts' name tables carry a licence, copyright or terms text; PixelLab's terms for generated fonts are still owed before release (masterplan §09.1).
+- PixelLab-assisted images (portraits, scenes, dock backdrops, item illustrations, species plates, creatures) are candidates from owner-approved batches, one record each in `art/provenance/`; the same terms record is owed.
 - Audio: prototype synthesis (original, built at runtime) plus music and sound effects generated with PixelLab's music and sound-effect API (batch M5-AUDIO-01, candidate, owner-approved batch); one record per file in `audio/provenance/`. The API returned no licence or terms text; that record is still owed before release (masterplan §09.1).

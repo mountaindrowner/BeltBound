@@ -41,6 +41,11 @@ for (const [file, raster] of build.images) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, raster.toPng());
 }
+for (const [file, bytes] of build.files) {
+  const path = join(OUT_DIR, file);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, bytes);
+}
 for (const [file, data] of build.json) {
   writeFileSync(join(OUT_DIR, file), JSON.stringify(data, null, 2) + '\n');
 }

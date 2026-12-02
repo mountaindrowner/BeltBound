@@ -183,4 +183,19 @@ export interface AssetRegistry {
   readonly portraits: Readonly<Record<string, RegistryImage>>;
   /** Story and title scene images by id (e.g. `scene.intro.01-reach`; `<id>.fg` is a foreground layer). */
   readonly scenes: Readonly<Record<string, RegistryImage>>;
+  /** Item illustrations by id: `item.<name>` (64x64, hard alpha; M6-ART-WORLD). Absent in older registries. */
+  readonly items?: Readonly<Record<string, RegistryImage>>;
+  /** The peoples' field-guide plates by id: `plate.<name>` (128x128, hard alpha; M6-ART-WORLD). */
+  readonly plates?: Readonly<Record<string, RegistryImage>>;
+  /** Glyph fonts by id: `font.<name>` (TrueType; M6-ART-WORLD). */
+  readonly fonts?: Readonly<Record<string, RegistryFont>>;
+}
+
+/** A bundled glyph font (M6-ART-WORLD): a PixelLab-assisted TrueType file served offline from the asset directory. */
+export interface RegistryFont {
+  readonly file: string;
+  readonly bytes: number;
+  readonly source: 'pixellab';
+  readonly approval: 'candidate' | 'approved';
+  readonly hash: string;
 }

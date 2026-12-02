@@ -9,6 +9,8 @@ import { pagePlainText, plainText } from '../application/text-layout.ts';
 import { el, h } from './dom.ts';
 import { hubBody, HUB_TABS, hubTabs, type HubTab } from './hub.ts';
 import { monitorFor, MonitorScreen } from './monitor.ts';
+import { dockBackdrop, fitDockBackdrop } from './dock-backdrop.ts';
+import { IllustrationBook, speakerSpecies } from './illustrations.ts';
 import { portraitFull, type PortraitBook } from './portraits.ts';
 import { pageNode, richText } from './rich-text.ts';
 import { frame, ico, twoPane, type TabItem } from './sheet.ts';
@@ -81,6 +83,8 @@ export interface PanelHost {
   readonly menu: MenuActions;
   readonly nav: NavActions;
   readonly portraits: PortraitBook;
+  /** Bespoke illustrations (M6-ART-WORLD): dock backdrops, item art, species plates and glyph fonts. */
+  readonly art: IllustrationBook;
   readonly open: Open;
   /** The focused row's key on this page (null: the page picks its first row). */
   readonly focus: string | null;
@@ -134,6 +138,7 @@ export class Panels implements PanelHost {
   readonly menu: MenuActions;
   readonly nav: NavActions;
   readonly portraits: PortraitBook;
+  readonly art: IllustrationBook;
   private readonly notifyFn: (text: string) => void;
   private readonly spriteMeta: (id: string) => RegistrySprite | null;
   open: Open = { kind: 'none' };
@@ -162,8 +167,9 @@ export class Panels implements PanelHost {
   /** The ship's (or, docked, the station's) monitor around the sheet (M6-UI-CRT-01). */
   private readonly screen: MonitorScreen;
 
-  constructor(game: Game, menu: MenuActions, notify: (text: string) => void, nav: NavActions, portraits: PortraitBook, sprite: (id: string) => RegistrySprite | null = () => null) {
+  constructor(game: Game, menu: MenuActions, notify: (text: string) => void, nav: NavActions, portraits: PortraitBook, sprite: (id: string) => RegistrySprite | null = () => null, art: IllustrationBook = new IllustrationBook(undefined, undefined)) {
     this.nav = nav;
+    this.art = art;
     this.portraits = portraits;
     this.game = game;
     this.menu = menu;
@@ -435,7 +441,7 @@ export class Panels implements PanelHost {
     const bottom: TabItem[] = STATION_TABS.filter((t) => (t.tab !== 'contracts' || contracts) && (t.tab !== 'expedition' || expeditions)).map((t) => ({ id: t.id, icon: t.icon, label: t.label, selected: tab === t.tab, onClick: () => this.go({ kind: 'station', tab: t.tab }) }));
     bottom.push({ id: 'btn-undock', icon: 'undock', label: 'Undock', selected: false, onClick: () => this.run(game.dispatch({ type: 'Undock' })) });
     const page = stationBody(this, tab);
-    return frame({
+    const sheet = frame({
       label: 'Station',
       lead: null,
       title: { icon: 'station', text: trade?.station ?? 'Station', sub: page.sub ?? null },
@@ -445,6 +451,16 @@ export class Panels implements PanelHost {
       body: page.body,
       className: `station-frame st-${tab}`,
     });
+    // The station's own interior behind the screen's body (M6-ART-WORLD), under a scrim; none when the art is missing.
+    const backdrop = this.art.backdrop(game.state.dockedAt);
+    const body = sheet.querySelector<HTMLElement>('.fr-body');
+    if (backdrop && body) {
+      const layer = dockBackdrop(backdrop, this.menu.reducedMotion());
+      body.classList.add('with-backdrop');
+      body.prepend(layer);
+      this.after(() => fitDockBackdrop(layer, backdrop));
+    }
+    return sheet;
   }
 
   private colony(tab: ColonyTab): HTMLElement {
@@ -511,7 +527,19 @@ export class Panels implements PanelHost {
     const shown = view.pages[Math.min(page, view.pages.length - 1)]!;
     const glitching = page === 0 && frame < frames.length;
     speech.classList.toggle('glitching', glitching);
-    speech.replaceChildren(glitching ? h('span', { 'aria-hidden': 'true' }, richText(frames[frame]!)) : pageNode(shown), glitching ? h('span', { class: 'sr-only' }, pagePlainText(shown)) : '');
+    if (!glitching) {
+      speech.replaceChildren(pageNode(shown));
+      return;
+    }
+    // A garbled translator line (M6-ART-WORLD): the raw alien signal in the speaker's glyph font, the translator's
+    // garbled attempt under it as the readable subtitle; screen readers get the real page.
+    const font = this.art.speechFont(speakerSpecies(this.portraits.portraitOf(view.speaker)));
+    const raw = font ? plainText(frames[frame]!).replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim() : '';
+    speech.replaceChildren(
+      raw ? h('span', { class: 'glyph-line', 'aria-hidden': 'true', 'data-glyph-font': font!.id, style: `font-family: '${font!.family}', monospace` }, raw) : '',
+      h('span', { class: raw ? 'glyph-sub' : '', 'aria-hidden': 'true' }, richText(frames[frame]!)),
+      h('span', { class: 'sr-only' }, pagePlainText(shown)),
+    );
   }
 
   /** Turn to the line's next page (M6-TEXT-02): the warm-up stops, that page's clip replaces the last (M5-VOICE-03), nothing in the game changes. */

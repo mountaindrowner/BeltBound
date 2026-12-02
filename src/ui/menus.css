@@ -1636,3 +1636,155 @@ body.reduce-motion .fr-rail-item,
 body.reduce-motion .fr-bottom-item {
   transition: none;
 }
+
+/* ---- M6-ART-WORLD: dock backdrops, item art, species plates, glyph fonts ---- */
+
+/* The docked station's interior behind the station screens' body, under a scrim in the screen's colour. */
+.fr-body.with-backdrop {
+  position: relative;
+}
+
+.fr-body.with-backdrop > :not(.dock-backdrop) {
+  position: relative;
+  z-index: 1;
+}
+
+.dock-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.dock-backdrop-img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+/* Darker under the lists (left) and the detail's text, lighter through the middle, so the station shows and text stays readable. */
+.dock-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, color-mix(in srgb, var(--navy-0) 86%, transparent) 0 240px, color-mix(in srgb, var(--navy-0) 70%, transparent) 360px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--navy-0) 25%, transparent), transparent 40%);
+}
+
+.with-backdrop .dt-pic {
+  background: color-mix(in srgb, var(--navy-0) 80%, transparent);
+}
+
+/* A slow drift across the scene in whole CSS pixels, only without Reduce motion. */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion) .dock-backdrop:not(.still) .dock-backdrop-img {
+    animation: dock-drift 48s steps(24) infinite alternate;
+  }
+}
+
+@keyframes dock-drift {
+  from {
+    margin-left: -12px;
+  }
+  to {
+    margin-left: 12px;
+  }
+}
+
+/* Item illustrations (2x) and the peoples' plates (1x, 2x on large screens), whole pixels only. */
+.art-frame {
+  display: grid;
+  place-items: center;
+}
+
+.art-img {
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* Phone widths: the item at 1x, so the detail's words keep their room beside it. */
+@media (max-width: 899px), (max-height: 559px) {
+  .art-item .art-img {
+    width: 64px;
+    height: 64px;
+  }
+
+  /* ...and above the words rather than beside them: a narrow detail column keeps its full width for text. */
+  .dt.with-pic:has(.art-item) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dt.with-pic:has(.art-item) .dt-pic {
+    justify-self: start;
+    min-width: 0;
+    min-height: 0;
+  }
+}
+
+@media (min-width: 900px) and (min-height: 560px) {
+  .art-plate .art-img {
+    width: 256px;
+    height: 256px;
+  }
+}
+
+/* Glyph text: the alien script in its bundled pixel font (16 px glyphs, drawn at whole multiples) over readable words. */
+.glyph-pair {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0 10px 4px 0;
+  vertical-align: top;
+}
+
+.glyph-script {
+  font-size: 16px;
+  line-height: 18px;
+  letter-spacing: 2px;
+  color: var(--ochre-4);
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+.glyph-read {
+  font-size: 0.78em;
+  color: var(--steel-3);
+}
+
+.glyph-pair.known .glyph-read {
+  color: var(--teal-4);
+}
+
+/* A garbled translator line: the raw Clicktrade signal over the translator's attempt. */
+.dialogue-frame .speech .glyph-line {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 32px;
+  line-height: 36px;
+  letter-spacing: 4px;
+  color: var(--ochre-4);
+  text-shadow: none;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: none;
+}
+
+.dialogue-frame .speech .glyph-sub {
+  display: block;
+  font-size: 0.92em;
+}
+
+/* A vault console's glyph in the target info panel: the relic glyphs large, the word beneath. */
+.vault-glyph .glyph-pair {
+  margin: 2px 0 6px;
+}
+
+.vault-glyph .glyph-script {
+  font-size: 32px;
+  line-height: 36px;
+  letter-spacing: 8px;
+  color: #bfe9ff;
+}

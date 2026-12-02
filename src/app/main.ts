@@ -26,6 +26,7 @@ import { Hud } from '../ui/hud.ts';
 import { setIconAtlas } from '../ui/icons.ts';
 import { TargetInfo } from '../ui/target-info.ts';
 import { Coach, coachPortrait } from '../ui/coach.ts';
+import { IllustrationBook, registerGlyphFonts } from '../ui/illustrations.ts';
 import { PortraitBook } from '../ui/portraits.ts';
 import { selectCoach, type CoachCard } from '../application/coach.ts';
 import { Panels, type SoundSettings } from '../ui/panels.ts';
@@ -211,6 +212,9 @@ async function boot(): Promise<void> {
   setIconAtlas(`assets/${registry.atlas.image}`, registry.atlas.size[0], registry.atlas.size[1], ((await atlasData.json()) as { frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }> }).frames);
   const hulls = reviewHulls(registry);
   const portraits = new PortraitBook(content.portraits, registry.portraits);
+  // Dock backdrops, item art, species plates and the glyph fonts (M6-ART-WORLD), bundled offline.
+  const art = new IllustrationBook(content.illustrations, registry);
+  registerGlyphFonts(art);
 
   const saves = new SaveService(new IndexedDbSaveStore(), content, () => Date.now());
   let loadProblems: readonly string[] = [];
@@ -359,7 +363,7 @@ async function boot(): Promise<void> {
     menuPaused = true;
     input.cancelAll();
     panels.openCodex(tab, id);
-  });
+  }, art);
 
   // Settings shared by the pause menu and the title screen.
   const panelsSettings: TitleSettings = {
@@ -452,6 +456,7 @@ async function boot(): Promise<void> {
     },
     portraits,
     (id) => registry.sprites[id] ?? null,
+    art,
   );
   const minimap = el<HTMLCanvasElement>('minimap');
   minimap.addEventListener('click', () => {

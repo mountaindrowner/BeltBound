@@ -390,6 +390,8 @@ export interface TargetInfoView {
   readonly lines: readonly InfoLine[];
   /** The Codex entry for what it is (a creature or a people), for the panel's "Codex entry" link (M5-UI-02); null when none. */
   readonly codex: { readonly tab: 'creatures' | 'peoples'; readonly id: string } | null;
+  /** A vault console's glyph (M6-ART-WORLD): its word, shown in the vault's relic glyphs with the word beneath; null for anything else. */
+  readonly glyph: { readonly word: string; readonly vault: string } | null;
 }
 
 /** The info panel (the owner's "more info" button): every fact the old card had, laid out, plus the scanner's reading. */
@@ -424,7 +426,7 @@ export function targetInfo(target: TargetView): TargetInfoView {
   // A rock's look, read out (M6-WORLD-01): size class, a rich lode, how hard it cuts.
   for (const l of target.look ?? []) lines.push({ icon: 'mine', text: l });
   const codex = reading === undefined ? null : target.kind === 'creature' ? { tab: 'creatures' as const, id: reading.species } : target.kind === 'person' && reading.sentient ? { tab: 'peoples' as const, id: reading.species } : null;
-  return { name: target.name, title: target.boss?.title ?? null, kind: target.kind, kindIcon: KIND_ICON[target.kind], kindLabel: kindLabel(target), sprite: target.sprite, hint, lines, codex };
+  return { name: target.name, title: target.boss?.title ?? null, kind: target.kind, kindIcon: KIND_ICON[target.kind], kindLabel: kindLabel(target), sprite: target.sprite, hint, lines, codex, glyph: target.glyph ?? null };
 }
 
 /** The chip's hint line: why the main action waits (and how far), when it does. */

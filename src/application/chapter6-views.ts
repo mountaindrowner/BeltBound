@@ -129,7 +129,7 @@ export function noduleTargetView(content: Content, state: GameState, target: str
 }
 
 /** The console target card: its glyph, its place if scanned, lit or dark, and the ROUTE POWER button (the command's rule). */
-export function consoleTargetView(content: Content, state: GameState, target: string): { id: string; name: string; detail: string; distance: number; x: number; y: number; radius: number; lit: boolean; power: Chapter6Action; scan: Chapter6Action | null } | null {
+export function consoleTargetView(content: Content, state: GameState, target: string): { id: string; name: string; detail: string; distance: number; x: number; y: number; radius: number; lit: boolean; glyph: { word: string; vault: string }; power: Chapter6Action; scan: Chapter6Action | null } | null {
   const c = consoleAt(content, state, target);
   if (c === null) return null;
   const d = Math.hypot(state.ship.x - c.console.x, state.ship.y - c.console.y);
@@ -137,7 +137,7 @@ export function consoleTargetView(content: Content, state: GameState, target: st
   const lit = c.vault.status === 'open' ? 'the seal is open' : c.lit ? 'LIT' : 'dark';
   const blocked = c.vault.status === 'open' || c.lit ? null : powerBlocker(content, state, c.def.id, c.console.id);
   const power: Chapter6Action = c.vault.status === 'open' || c.lit ? { kind: 'none', label: '', enabled: false, reason: '' } : { kind: 'power', label: 'ROUTE POWER', enabled: blocked === null, reason: blocked ?? (c.known ? `Power the ${ordinal(c.place)} console` : 'Unknown place: a wrong console surges and resets the others') };
-  return { id: target, name: c.console.name, lit: c.lit, detail: `${c.def.name} · glyph ${c.console.glyph} · ${place} · ${lit} · ${c.vault.lit.length}/${c.def.consoles.length} lit`, distance: Math.max(0, Math.round(d - c.def.reach)), x: c.console.x, y: c.console.y, radius: 16, power, scan: focusScanAction(content, state, target, 'SCAN GLYPH') };
+  return { id: target, name: c.console.name, lit: c.lit, detail: `${c.def.name} · glyph ${c.console.glyph} · ${place} · ${lit} · ${c.vault.lit.length}/${c.def.consoles.length} lit`, distance: Math.max(0, Math.round(d - c.def.reach)), x: c.console.x, y: c.console.y, radius: 16, glyph: { word: c.console.glyph, vault: c.def.id }, power, scan: focusScanAction(content, state, target, 'SCAN GLYPH') };
 }
 
 /** The vault's status for the HUD objective strip while you are inside it and it is shut: lit consoles and the known order, in words and marks. */

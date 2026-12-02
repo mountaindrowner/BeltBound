@@ -1550,6 +1550,34 @@ export interface Content {
   readonly pilot: PilotDef;
   /** Occasional encounters by area and the player's strength (content/random-encounters.json; absent = none). */
   readonly randomEncounters: RandomEncountersDef;
+  /** Bespoke illustrations (M6-ART-WORLD, content/illustrations.json; presentation only, absent = none). */
+  readonly illustrations: IllustrationsDef;
+}
+
+/**
+ * Which bespoke illustration belongs to what (M6-ART-WORLD, content/illustrations.json). Presentation data: the
+ * simulation never reads it. Art ids name images (and fonts) in the compiled art registry.
+ */
+export interface IllustrationsDef {
+  /** Station id -> its dock backdrop (`scene.dock.<name>`), shown behind the docked screens. */
+  readonly dockBackdrops: ReadonlyMap<string, string>;
+  /** Resource id -> its item illustration (`item.<name>`, 64x64), shown in item details. */
+  readonly items: ReadonlyMap<string, string>;
+  /** Species id (a people) -> its field-guide plate (`plate.<name>`, 128x128), shown in the Codex. */
+  readonly plates: ReadonlyMap<string, string>;
+  /** Glyph fonts: what each one writes (a language and the peoples who speak it, or a vault's relic glyphs). */
+  readonly fonts: readonly GlyphFontDef[];
+}
+
+export interface GlyphFontDef {
+  /** Registry id `font.<name>`. */
+  readonly font: string;
+  /** CSS font family the runtime registers it under. */
+  readonly family: string;
+  readonly language: string | null;
+  /** Peoples whose translator garble is drawn in it. */
+  readonly species: readonly string[];
+  readonly vault: string | null;
 }
 
 /** What a random encounter is (M6-WORLD-02): a raid, a trader in trouble, a salvage find or a wild creature. */

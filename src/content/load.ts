@@ -4,6 +4,7 @@ import { checkWildEnemies, loadFauna, loadVaults } from './wilds.ts';
 import { loadMonitors } from './monitors.ts';
 import { loadPilot } from './pilot.ts';
 import { loadRandomEncounters } from './random-encounters.ts';
+import { loadIllustrations } from './illustrations.ts';
 import { pageCount } from '../application/text-layout.ts';
 import { insideNet } from '../domain/edge.ts';
 import { ASTEROID_KINDS } from '../domain/sector.ts';
@@ -607,6 +608,8 @@ export interface RawContent {
   readonly pilot: unknown;
   /** content/random-encounters.json: occasional encounters by area and strength (absent = none). */
   readonly randomEncounters?: unknown;
+  /** content/illustrations.json: bespoke dock backdrops, item art, species plates and glyph fonts (absent = none). */
+  readonly illustrations?: unknown;
 }
 
 /** People, creatures and growths (masterplan v1.1 §3 and §10): `sentient` is the flag; `form` must agree with it. */
@@ -1315,9 +1318,10 @@ export function loadContent(raw: RawContent): Content {
   const monitors = loadMonitors(raw.monitors, hulls, sectors, factions, systems, errors);
   const pilot = loadPilot(raw.pilot, errors);
   const randomEncounters = loadRandomEncounters(raw.randomEncounters, sectors, systems, enemies, errors);
+  const illustrations = loadIllustrations(raw.illustrations, { sectors, resources, species, languages, vaults }, errors);
 
   if (errors.length > 0) throw new Error(`content validation failed:\n  ${errors.join('\n  ')}`);
-  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, shipyard, species, fauna, vaults, monitors, pilot, randomEncounters };
+  return { resources, modules, hulls, sectors, dialogues, buildings, recipes, drones, enemies, contractTemplates, factions, fleet, languages, utterances, fluency, systems, systemLinks: systemsRaw.links, tutorialSteps, lessons, missions, supplies, newGame, portraits, scenarios, combat, bands, expeditions, shipyard, species, fauna, vaults, monitors, pilot, randomEncounters, illustrations };
 }
 
 const shipyardSchema = z.strictObject({

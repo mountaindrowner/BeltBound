@@ -11,6 +11,7 @@ import { drawSprite, hasSprite } from './icons.ts';
 import { drawReach, drawSector, drawSystem, ROCK_COLOUR } from './map-draw.ts';
 import type { Open, PanelHost } from './panels.ts';
 import { pilotEditor, pilotFace } from './pilot.ts';
+import { glyphText, itemPicture, platePicture } from './art-pictures.ts';
 import { portraitFull, portraitSmall } from './portraits.ts';
 import { richText } from './rich-text.ts';
 import { settingsBody } from './settings.ts';
@@ -513,6 +514,7 @@ function cargoPage(host: PanelHost): { body: HTMLElement; chips: HTMLElement[] }
   const detail = item
     ? detailPane({
         icon: item.icon as IconName,
+        picture: itemPicture(host.art, item.resource, item.name),
         title: item.name,
         kind: `${item.kind === 'raw' ? 'Raw' : 'Made'}${item.from ? ` · from ${item.from.toLowerCase()}` : ''} · ${item.units} unit${item.units === 1 ? '' : 's'}`,
         body: [
@@ -652,7 +654,9 @@ function codexPage(host: PanelHost, tab: CodexTab): HTMLElement {
     return listDetail(list, detail, host.showDetail, () => host.toList(), 'codex');
   }
   if (e) {
-    const picture = e.speaker !== null && host.portraits.art(e.speaker) !== null ? portraitFull(host.portraits, e.speaker, null) : e.sprite !== null ? spritePicture(e.sprite, 120, e.icon) : null;
+    // A people's field-guide plate, a good's illustration on the Rocks page (M6-ART-WORLD), else a face or the sprite.
+    const bespoke = tab === 'peoples' ? platePicture(host.art, e.id, e.name) : tab === 'rocks' ? itemPicture(host.art, e.id, e.name) : null;
+    const picture = bespoke ?? (e.speaker !== null && host.portraits.art(e.speaker) !== null ? portraitFull(host.portraits, e.speaker, null) : e.sprite !== null ? spritePicture(e.sprite, 120, e.icon) : null);
     const body: (HTMLElement | null)[] = [facts(e.facts)];
     if (e.standing !== undefined) body.unshift(h('div', { class: 'standing' }, h('span', {}, '−100'), meter((e.standing + 100) / 200, e.standing < 0 ? 'warn' : 'good', true), h('span', {}, '+100')));
     if (e.phrases && e.phrases.length > 0) {
@@ -660,7 +664,7 @@ function codexPage(host: PanelHost, tab: CodexTab): HTMLElement {
         h(
           'div',
           { class: 'phrases' },
-          ...e.phrases.map((p) => h('div', { class: 'phrase', 'data-phrase': `${e.id}/${p.id}` }, p.glyphs ? h('span', { class: 'glyphs known' }, `[${p.glyphs}]`) : h('span', { class: 'glyphs' }, '[ ? ]'), h('span', { class: 'sub' }, ` ${p.category} · `), p.meaning ? h('span', { class: 'good' }, p.meaning) : h('span', { class: 'sub' }, `Where to look: ${p.hint}`))),
+          ...e.phrases.map((p) => h('div', { class: 'phrase', 'data-phrase': `${e.id}/${p.id}` }, p.glyphs ? glyphText(host.art.languageFont(e.id), p.glyphs, `[${p.glyphs}]`, 'known') : h('span', { class: 'glyphs' }, '[ ? ]'), h('span', { class: 'sub' }, ` ${p.category} · `), p.meaning ? h('span', { class: 'good' }, p.meaning) : h('span', { class: 'sub' }, `Where to look: ${p.hint}`))),
         ),
       );
     }

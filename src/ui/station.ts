@@ -8,6 +8,7 @@ import { h } from './dom.ts';
 import { fleetBlock, shipFigure, spritePicture } from './hub.ts';
 import { hullMonitorName } from './monitor.ts';
 import type { PanelHost } from './panels.ts';
+import { glyphText, itemPicture } from './art-pictures.ts';
 import { portraitFull, portraitSmall } from './portraits.ts';
 import { btn, confirmBtn, detailPane, facts, ico, listDetail, listHead, listRow, note, segmented, type Fact, type IconName } from './sheet.ts';
 
@@ -91,6 +92,7 @@ function marketPage(host: PanelHost): { body: HTMLElement; chips?: HTMLElement[]
       const protectedNote = game.content.resources.get(resource)!.protected ? [{ icon: 'lock' as const, text: 'Protected: Sell all never takes it' }] : [];
       detail = detailPane({
         icon: resourceIcon(resource) as IconName,
+        picture: itemPicture(host.art, resource, name),
         title: name,
         kind: r ? `You have ${held} · they pay ${fmt(r.unitSell)} Cr each · stock ${r.stock}` : `You have ${held}`,
         body: [...body, facts([...protectedNote, ...known])],
@@ -104,6 +106,7 @@ function marketPage(host: PanelHost): { body: HTMLElement; chips?: HTMLElement[]
           : btn(r.buyBlocked ?? `Buy ${r.buyUnits} · −${fmt(r.buyTotal)}`, 'cargo', () => host.run(game.dispatch({ type: 'Buy', resource, units: r.buyUnits, quoteVersion: view.quoteVersion })), { 'data-buy': resource, disabled: r.buyBlocked !== null, title: r.buyBlocked ?? '' }, true);
       detail = detailPane({
         icon: resourceIcon(resource) as IconName,
+        picture: itemPicture(host.art, resource, name),
         title: name,
         kind: `They ask ${fmt(r.unitBuy)} Cr each · stock ${r.stock} · you hold ${r.held}`,
         body: [segmented('Quantity', [{ key: 'batch', text: String(r.buyUnits), attrs: { 'data-qty': 'batch' } }, { key: 'fill', text: 'Fill', disabled: r.fillUnits <= r.buyUnits, attrs: { 'data-qty': 'fill' } }], qty, (k) => { host.mem.set('market.buy', k); host.rerender(); }), facts([...known, ...run])],
@@ -301,7 +304,8 @@ function jobsPage(host: PanelHost): HTMLElement {
   const list: HTMLElement[] = [];
   if (view.hail) {
     const t = view.hail;
-    list.push(h('div', { class: 'card', id: 'hail' }, h('div', {}, ...t.tokens.map((tok) => h('span', { class: tok.known ? 'glyphs known' : 'glyphs', title: tok.meaning ?? 'unknown phrase' }, `[${tok.glyphs}] `))), h('div', { class: 'sub' }, `“${t.text}”`), h('div', { class: 'sub' }, `${t.language.name} · translated at your level: ${t.rank}`)));
+    const font = host.art.languageFont(t.language.id);
+    list.push(h('div', { class: 'card', id: 'hail' }, h('div', { class: 'hail-tokens' }, ...t.tokens.map((tok) => Object.assign(glyphText(font, tok.glyphs, `[${tok.glyphs}]`, tok.known ? 'known' : ''), { title: tok.meaning ?? 'unknown phrase' }))), h('div', { class: 'sub' }, `“${t.text}”`), h('div', { class: 'sub' }, `${t.language.name} · translated at your level: ${t.rank}`)));
   }
   if (view.phrasebook) {
     const b = view.phrasebook;

@@ -648,6 +648,8 @@ describe('chapter 6.3, Silent Vault', () => {
     // The console card offers both: read the glyph (its place) or route power now.
     const card = consoleTargetView(content, { ...s, ship: { ...s.ship, x: consoleAt('south-west').x, y: consoleAt('south-west').y + 60 } }, consoleTarget(SILENT, 'south-west'))!;
     expect([card.power.label, card.power.enabled, card.scan?.label, card.scan?.reason]).toEqual(['ROUTE POWER', true, 'SCAN GLYPH', '2 s · reads where its glyph falls in the sequence']);
+    // Its glyph word and vault, for the info panel's relic glyphs (M6-ART-WORLD).
+    expect(card.glyph).toEqual({ word: 'Tide', vault: SILENT });
     // A guess: the south-west console first. It surges: all dark, a jolt, nothing locked.
     const hull = s.combat.hull + s.combat.shield;
     let r = route(s, 'south-west');

@@ -106,7 +106,7 @@ describe('compiled portraits and scenes', () => {
       const raster = build.images.get(p.file)!;
       expect(raster.hasPartialAlpha(), id).toBe(false);
     }
-    expect(Object.keys(registry.scenes).sort()).toEqual(['scene.intro.01-reach', 'scene.intro.02-meridian', 'scene.intro.03-rim', 'scene.intro.04-transit', 'scene.intro.05-void', 'scene.title.keyart']);
+    expect(Object.keys(registry.scenes).sort()).toEqual([...['crossing-customs', 'crown-watch', 'dock-nine', 'farwatch-lab', 'foundry-exchange', 'freeport', 'helix-gate', 'procession-watch'].map((n) => `scene.dock.${n}`), 'scene.intro.01-reach', 'scene.intro.02-meridian', 'scene.intro.03-rim', 'scene.intro.04-transit', 'scene.intro.05-void', 'scene.title.keyart']);
     for (const [id, s] of Object.entries(registry.scenes)) {
       expect(s, id).toMatchObject({ file: `scenes/${id}.png`, width: 480, height: 270, source: 'pixellab', approval: 'candidate' });
       const raster = build.images.get(s.file)!;

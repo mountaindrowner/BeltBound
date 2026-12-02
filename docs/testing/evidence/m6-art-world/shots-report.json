@@ -1,0 +1,129 @@
+[
+ {
+  "shot": "dock-dock-nine",
+  "backdrop": {
+   "id": "scene.dock.dock-nine",
+   "loaded": true,
+   "w": "960px",
+   "h": "540px"
+  },
+  "errors": []
+ },
+ {
+  "shot": "item-detail-market",
+  "art": "item.copper-ore"
+ },
+ {
+  "shot": "dock-foundry-exchange",
+  "backdrop": {
+   "id": "scene.dock.foundry-exchange",
+   "loaded": true,
+   "w": "960px",
+   "h": "540px"
+  },
+  "errors": []
+ },
+ {
+  "shot": "dock-freeport",
+  "backdrop": {
+   "id": "scene.dock.freeport",
+   "loaded": true,
+   "w": "960px",
+   "h": "540px"
+  },
+  "errors": []
+ },
+ {
+  "shot": "dock-crossing-customs",
+  "backdrop": {
+   "id": "scene.dock.crossing-customs",
+   "loaded": true,
+   "w": "960px",
+   "h": "540px"
+  },
+  "errors": []
+ },
+ {
+  "shot": "dock-helix-gate",
+  "backdrop": {
+   "id": "scene.dock.helix-gate",
+   "loaded": true,
+   "w": "960px",
+   "h": "540px"
+  },
+  "errors": []
+ },
+ {
+  "shot": "dock-crown-watch",
+  "backdrop": {
+   "id": "scene.dock.crown-watch",
+   "loaded": true,
+   "w": "960px",
+   "h": "540px"
+  },
+  "errors": []
+ },
+ {
+  "shot": "dock-procession-watch",
+  "backdrop": {
+   "id": "scene.dock.procession-watch",
+   "loaded": true,
+   "w": "960px",
+   "h": "540px"
+  },
+  "errors": []
+ },
+ {
+  "shot": "dock-farwatch-lab",
+  "backdrop": {
+   "id": "scene.dock.farwatch-lab",
+   "loaded": true,
+   "w": "960px",
+   "h": "540px"
+  },
+  "errors": []
+ },
+ {
+  "shot": "dock-farwatch-lab-1600 (reduced motion)",
+  "animation": "none",
+  "errors": []
+ },
+ {
+  "shot": "garble-clicktrade",
+  "glyph": {
+   "line": "Klik! Con-con-con… CONTRAPTION!",
+   "font": "\"Beltborn Clicktrade\", monospace",
+   "loaded": true,
+   "sub": "[TRANSLATOR REBOOTING… CLICKTRADE 31%] Klik! Con-con-con… CONTRAPTION!",
+   "sr": "Klik! Contractor! This is a SANDWICH… correction: DISTRESS call! Repeat: distress! Also, slightly, sandwich."
+  },
+  "errors": []
+ },
+ {
+  "shot": "vault-glyphs",
+  "vault": {
+   "word": "Root",
+   "font": "\"Beltborn Vault Glyphs\", monospace",
+   "loaded": true,
+   "read": "Glyph: Root"
+  },
+  "errors": []
+ },
+ {
+  "shot": "codex-plate-species.klykk",
+  "art": "plate.klykk"
+ },
+ {
+  "shot": "codex-plate-species.quor",
+  "art": "plate.quor"
+ },
+ {
+  "shot": "codex-plate-species.eidu",
+  "art": "plate.eidu"
+ },
+ {
+  "shot": "item-detail-cargo",
+  "art": "item.relic-core",
+  "errors": []
+ }
+]

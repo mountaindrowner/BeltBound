@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { z } from 'zod';
-import type { AssetRegistry, RegistryBackgroundLayer, RegistryImage, RegistrySprite } from '../../../src/render/asset-registry.ts';
+import { createHash } from 'node:crypto';
+import type { AssetRegistry, RegistryBackgroundLayer, RegistryFont, RegistryImage, RegistrySprite } from '../../../src/render/asset-registry.ts';
 import { generateAsteroid } from './asteroid.ts';
 import { packAtlas } from './atlas.ts';
 import { generateDerelicts, generateDustTile, generateSkyBody, generateStarTile, generateStaticTile } from './background.ts';
@@ -213,6 +214,8 @@ export interface ArtBuild {
   /** Output files relative to the runtime asset directory. */
   readonly images: ReadonlyMap<string, Raster>;
   readonly json: ReadonlyMap<string, unknown>;
+  /** Other binary outputs copied as they are (glyph fonts), relative to the runtime asset directory. */
+  readonly files: ReadonlyMap<string, Uint8Array>;
   /** Stable content hashes of every output, keyed by id. */
   readonly hashes: Readonly<Record<string, string>>;
   readonly errors: readonly string[];
@@ -275,7 +278,7 @@ export function buildArt(): ArtBuild {
   const images = new Map<string, Raster>();
   const json = new Map<string, unknown>();
   const hashes: Record<string, string> = {};
-  if (errors.length > 0) return { palette, recipes, sprites, loadoutIds: [], images, json, hashes, errors };
+  if (errors.length > 0) return { palette, recipes, sprites, loadoutIds: [], images, json, files: new Map(), hashes, errors };
 
   const add = (s: CompiledSprite, state: 'candidate' | 'approved'): void => {
     if (sprites.has(s.id)) errors.push(`duplicate sprite id ${s.id}`);
@@ -424,7 +427,8 @@ export function buildArt(): ArtBuild {
     }),
   );
 
-  const bespoke = compileBespoke(errors, images, hashes);
+  const files = new Map<string, Uint8Array>();
+  const bespoke = compileBespoke(errors, images, hashes, files);
 
   const registry: AssetRegistry = {
     registryVersion: 1,
@@ -435,10 +439,13 @@ export function buildArt(): ArtBuild {
     backgrounds: registryBackgrounds,
     portraits: bespoke.portraits,
     scenes: bespoke.scenes,
+    items: bespoke.items,
+    plates: bespoke.plates,
+    fonts: bespoke.fonts,
   };
   json.set('registry.json', registry);
 
-  return { palette, recipes, sprites, loadoutIds: loadouts.map((l) => l.id), images, json, hashes, errors };
+  return { palette, recipes, sprites, loadoutIds: loadouts.map((l) => l.id), images, json, files, hashes, errors };
 }
 
 /** Cleaned PixelLab candidates (owner-approved batches only; never generated here). Raw results stay in art/pixellab/raw. */
@@ -448,7 +455,13 @@ export const PIXELLAB_CLEAN = join(ART_ROOT, 'pixellab/clean');
 const BESPOKE_KINDS = {
   portrait: { pattern: /^portrait\.[a-z0-9-]+\.[a-z0-9-]+\.[a-z]+$/, width: 96, height: 112, opaque: false, maxColours: 32, dir: 'portraits' },
   scene: { pattern: /^scene\.[a-z0-9-]+\.[a-z0-9-]+(\.fg)?$/, width: 480, height: 270, opaque: true, maxColours: 64, dir: 'scenes' },
+  // M6-ART-WORLD: item illustrations (item details) and the peoples' field-guide plates (the Codex).
+  item: { pattern: /^item\.[a-z0-9-]+$/, width: 64, height: 64, opaque: false, maxColours: 32, dir: 'items' },
+  plate: { pattern: /^plate\.[a-z0-9-]+$/, width: 128, height: 128, opaque: false, maxColours: 32, dir: 'plates' },
 } as const;
+
+/** Glyph fonts (M6-ART-WORLD): `font.<name>.ttf`, a TrueType file (magic 0x00010000), at most this many bytes. */
+const FONT = { pattern: /^font\.[a-z0-9-]+$/, maxBytes: 256 * 1024 } as const;
 
 /** The approval line of a bespoke asset's provenance record (art/provenance/<id>.md), or null when there is none. */
 export function bespokeProvenance(id: string): { approval: 'candidate' | 'approved'; tool: string } | null {
@@ -468,22 +481,43 @@ export function bespokeProvenance(id: string): { approval: 'candidate' | 'approv
  * a transparent background, scenes are fully opaque), a colour budget, and a provenance record per asset.
  * Pixels are copied as they are: no resampling, no colour conversion.
  */
-function compileBespoke(errors: string[], images: Map<string, Raster>, hashes: Record<string, string>): Pick<AssetRegistry, 'portraits' | 'scenes'> {
+function compileBespoke(errors: string[], images: Map<string, Raster>, hashes: Record<string, string>, files_: Map<string, Uint8Array>): { portraits: Record<string, RegistryImage>; scenes: Record<string, RegistryImage>; items: Record<string, RegistryImage>; plates: Record<string, RegistryImage>; fonts: Record<string, RegistryFont> } {
   const portraits: Record<string, RegistryImage> = {};
   const scenes: Record<string, RegistryImage> = {};
+  const items: Record<string, RegistryImage> = {};
+  const plates: Record<string, RegistryImage> = {};
+  const fonts: Record<string, RegistryFont> = {};
   let files: string[];
   try {
     files = readdirSync(PIXELLAB_CLEAN).filter((f) => f.endsWith('.png')).sort();
   } catch {
-    return { portraits, scenes };
+    return { portraits, scenes, items, plates, fonts };
+  }
+  for (const f of readdirSync(PIXELLAB_CLEAN).filter((x) => x.endsWith('.ttf')).sort()) {
+    const id = f.slice(0, -'.ttf'.length);
+    const where = `art/pixellab/clean/${f}`;
+    if (!FONT.pattern.test(id)) {
+      errors.push(`${where}: not a font.<name> id`);
+      continue;
+    }
+    const bytes = new Uint8Array(readFileSync(join(PIXELLAB_CLEAN, f)));
+    if (bytes.length > FONT.maxBytes) errors.push(`${where}: ${bytes.length} bytes (at most ${FONT.maxBytes})`);
+    if (bytes.length < 12 || bytes[0] !== 0 || bytes[1] !== 1 || bytes[2] !== 0 || bytes[3] !== 0) errors.push(`${where}: not a TrueType font`);
+    const provenance = bespokeProvenance(id);
+    if (!provenance) errors.push(`${id}: no provenance record art/provenance/${id}.md with "- Tool:" and "- Approval:" lines`);
+    else if (!/pixellab/i.test(provenance.tool)) errors.push(`${id}: art/pixellab/clean holds PixelLab output only (provenance says ${provenance.tool})`);
+    const file = `fonts/${id}.ttf`;
+    files_.set(file, bytes);
+    hashes[id] = createHash('sha256').update(bytes).digest('hex');
+    fonts[id] = { file, bytes: bytes.length, source: 'pixellab', approval: provenance?.approval ?? 'candidate', hash: hashes[id]! };
   }
   for (const f of files) {
     const id = f.slice(0, -'.png'.length);
     // Creatures are atlas sprites (addBespokeCreatures), not standalone images.
     if (id.startsWith('creature.')) continue;
-    const kind = id.startsWith('portrait.') ? BESPOKE_KINDS.portrait : id.startsWith('scene.') ? BESPOKE_KINDS.scene : null;
+    const kind = id.startsWith('portrait.') ? BESPOKE_KINDS.portrait : id.startsWith('scene.') ? BESPOKE_KINDS.scene : id.startsWith('item.') ? BESPOKE_KINDS.item : id.startsWith('plate.') ? BESPOKE_KINDS.plate : null;
     if (!kind || !kind.pattern.test(id)) {
-      errors.push(`art/pixellab/clean/${f}: not a portrait.<species>.<name>.<expression> or scene.<group>.<name> id`);
+      errors.push(`art/pixellab/clean/${f}: not a portrait.<species>.<name>.<expression>, scene.<group>.<name>, item.<name> or plate.<name> id`);
       continue;
     }
     const raster = Raster.fromPng(readFileSync(join(PIXELLAB_CLEAN, f)));
@@ -503,9 +537,9 @@ function compileBespoke(errors: string[], images: Map<string, Raster>, hashes: R
     images.set(file, raster);
     hashes[id] = raster.hash();
     const entry: RegistryImage = { file, width: raster.width, height: raster.height, source: 'pixellab', approval: provenance?.approval ?? 'candidate', hash: hashes[id]! };
-    (kind === BESPOKE_KINDS.portrait ? portraits : scenes)[id] = entry;
+    (kind === BESPOKE_KINDS.portrait ? portraits : kind === BESPOKE_KINDS.scene ? scenes : kind === BESPOKE_KINDS.item ? items : plates)[id] = entry;
   }
-  return { portraits, scenes };
+  return { portraits, scenes, items, plates, fonts };
 }
 
 /** Bespoke creature sprites (M5-ART-03): `creature.<name>` or `creature.<name>.<state>`, 32-192 px (masterplan §07.2), at most 32 colours. */
