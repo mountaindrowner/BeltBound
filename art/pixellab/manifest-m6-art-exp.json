@@ -33,7 +33,9 @@
     "C-normal": "balance; six sprites exported from the compiled atlas (pixels exactly as compiled): lite for all six (0.6), pro for all six (3.0) to compare modes: 3.6; a re-run only with a stated reason; stop at 10.",
     "total": "about 21 planned; hard stop 80"
   },
-  "rerolls": [],
+  "rerolls": [
+    { "asset": "alien.thrum.rustle", "take": 2, "reason": "take 1 (sound effect eff8131d-a89f-48a1-bae4-a9247ca83f38) failed on the service with no clip; a failed job is not charged", "written": "2026-12-02T00:01Z, before the call" }
+  ],
   "items": [
     {
       "experiment": "creature-animation",
