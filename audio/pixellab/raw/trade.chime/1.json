@@ -1,0 +1,46 @@
+{
+  "asset": "trade.chime",
+  "date": "2026-12-02T00:00:29.908500+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a short pleasant two-note electronic market terminal chime, clean and bright, a sale completed",
+    "seconds": 0.8,
+    "name": "BELTBORN trade.chime"
+  },
+  "note": "M6-ART-EXP sub-batch B: sound effects",
+  "backgroundJobId": "b6682dfd-daa5-4493-abbc-24503805f21a",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "b6682dfd-daa5-4493-abbc-24503805f21a",
+    "status": "processing",
+    "sound_effect": {
+      "id": "4b08d769-77b6-4d62-9b38-cde5fc224805",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN trade.chime",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "a short pleasant two-note electronic market terminal chime, clean and bright, a sale completed",
+      "seconds": 0.8,
+      "created_at": "2026-12-02T00:00:30.040745+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00216
+  },
+  "result": {
+    "id": "4b08d769-77b6-4d62-9b38-cde5fc224805",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN trade.chime",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/cca45b7a-da28-4cea-89fa-860ff8390788/beltborn-trade-chime.wav",
+    "duration_ms": 836,
+    "prompt": "a short pleasant two-note electronic market terminal chime, clean and bright, a sale completed",
+    "seconds": 0.8,
+    "created_at": "2026-12-02T00:00:30.040745+00:00"
+  },
+  "file": "1.wav"
+}

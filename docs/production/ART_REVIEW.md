@@ -220,3 +220,15 @@ All **candidate**, procedural (`tools/art/lib/asteroid.ts`, `art/recipes/asteroi
 | `asteroid.copper.{small,medium,large}` | 22/38/62 | candidate | copper's own family (it used ferrite's): graphite stone with rust-red veins |
 | `asteroid.<family>.<size>-{b,c}` for all twelve families | 22/38/62 | candidate | forms only (slab, fractured, rubble, frost-capped); small rubble fragments are 2–3 px |
 | `asteroid.<family>.<size>[-b\|-c]-rich` | 22/38/62 | candidate | a bright lode in the mark colour plus more of the family's mark; reads at phone zoom on boulders and rocks, faint on meteoroids. Sheets at 4x: `docs/testing/evidence/m6-world-01/rocks-*-x4.png` |
+
+## PixelLab experiments, batch M6-ART-EXP (2026-12-02)
+
+All **candidate** (PixelLab-assisted; `art/provenance/pixellab-m6-art-exp.md`; 20.6 of the 80 generations approved). Evidence `docs/testing/evidence/m6-art-exp/`; recommendations in `docs/production/NEXT.md` (M6-ART-EXP). Notes are the author's, not approval.
+
+| Asset | Size | State | Author's notes (not approval) | Owner decision |
+|---|---|---|---|---|
+| `creature.shardling.idle-{0…8}` (`art/pixellab/anim/creature.shardling.idle.png`) | 40×40, 9 frames | candidate, **in the game** | pixminimax from our own shardling: legs paddle, body bobs a pixel, eye kept; only the sprite's own 12 palette colours; loops without a seam. `shardling-idle.gif`, `ingame-idle.gif` | pending |
+| `creature.shardling.attack-{0…7}` (`…attack.png`) | 40×40, 8 frames | candidate, **in the game** | draws back two pixels, flares to a wide arrowhead (held two frames), settles to rest; reads as a flare more than a lunge; loops while it attacks. `shardling-attack.gif`, `ingame-attack.gif` | pending |
+| v3 takes of both (`art/pixellab/raw/creature.shardling.anim/v3-*`) | 40×40 | evidence only | 6-13 off-palette colours per frame, loose sparkle pixels, the eye goes dark: fails the palette gate | — |
+| `normal.{station.union.dock-nine, station.klykk.foundry-exchange, asteroid.ferrite.large, asteroid.ice.large, ship.kestrel.base, creature.shardling}` | sprite size | candidate, **behind `?normals=1` only** | lite and pro barely differ; lit by the existing shader, the stations' rings and hubs read as rounded parts, but panels and rock faces pick up single-pixel speckle and the Kestrel's clean rim is lost. `normal-lighting.png`, `normals-off-on-crop.png` | pending |
+| `alien.klykk.mandible`, `alien.ool.hum`, `alien.thrum.rustle`, `alien.nimbri.chirp`, `loop.dock`, `ship.airlock`, `trade.chime`, `cargo.clank`, `explore.ping`, `comms.static`, `vault.hum`, `combat.alarm-tone` | 0.8-2.9 s | candidate, cleaned, **not wired** | nobody has listened. Ool hum, Nimbri chirp, Thrum rustle, cargo clank and the dock loop are as asked and have no cue yet; the alarm is one tone (not two beeps), the chime one note (not two), the Klykk clicks thin; ping, static and vault hum are close to the samples their cues already play. Spectrograms `audio/review/<id>.png`, `sfx-spectrograms.png` | pending |

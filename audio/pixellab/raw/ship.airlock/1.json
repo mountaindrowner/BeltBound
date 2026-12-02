@@ -1,0 +1,46 @@
+{
+  "asset": "ship.airlock",
+  "date": "2026-12-02T00:00:29.695385+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a spaceship airlock cycling, a pneumatic hiss, a heavy metal latch clunk and a short pressure release",
+    "seconds": 1.6,
+    "name": "BELTBORN ship.airlock"
+  },
+  "note": "M6-ART-EXP sub-batch B: sound effects",
+  "backgroundJobId": "5baed0ec-d9ad-48cd-a52c-a35538db4d29",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "5baed0ec-d9ad-48cd-a52c-a35538db4d29",
+    "status": "processing",
+    "sound_effect": {
+      "id": "77510f53-7cf8-4376-af82-ec7e6e701d84",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN ship.airlock",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "a spaceship airlock cycling, a pneumatic hiss, a heavy metal latch clunk and a short pressure release",
+      "seconds": 1.6,
+      "created_at": "2026-12-02T00:00:29.823300+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00432
+  },
+  "result": {
+    "id": "77510f53-7cf8-4376-af82-ec7e6e701d84",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN ship.airlock",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/970d902e-8248-47a4-a509-983114149c8c/beltborn-ship-airlock.wav",
+    "duration_ms": 1579,
+    "prompt": "a spaceship airlock cycling, a pneumatic hiss, a heavy metal latch clunk and a short pressure release",
+    "seconds": 1.6,
+    "created_at": "2026-12-02T00:00:29.823300+00:00"
+  },
+  "file": "1.wav"
+}

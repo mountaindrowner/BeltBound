@@ -1,0 +1,46 @@
+{
+  "asset": "loop.dock",
+  "date": "2026-12-01T23:59:53.497134+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "steady space station docking bay ambience, low ventilation hum, distant machinery and faint metal creaks, even and constant with no sudden events",
+    "seconds": 3.2,
+    "name": "BELTBORN loop.dock"
+  },
+  "note": "M6-ART-EXP sub-batch B: sound effects",
+  "backgroundJobId": "94d6c878-df8e-4282-9724-7d1a0b14d8f1",
+  "quotedGenerations": 2,
+  "usage": null,
+  "generationsChargedForCall": 2,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "94d6c878-df8e-4282-9724-7d1a0b14d8f1",
+    "status": "processing",
+    "sound_effect": {
+      "id": "f68ee827-e2ac-4cac-a2e9-045421a7dece",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN loop.dock",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "steady space station docking bay ambience, low ventilation hum, distant machinery and faint metal creaks, even and constant with no sudden events",
+      "seconds": 3.2,
+      "created_at": "2026-12-01T23:59:53.650683+00:00"
+    },
+    "quoted_generations": 2,
+    "quoted_credits_usd": 0.00864
+  },
+  "result": {
+    "id": "f68ee827-e2ac-4cac-a2e9-045421a7dece",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN loop.dock",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/2287383e-3e72-4fd8-8904-1d54677a86b9/beltborn-loop-dock.wav",
+    "duration_ms": 3158,
+    "prompt": "steady space station docking bay ambience, low ventilation hum, distant machinery and faint metal creaks, even and constant with no sudden events",
+    "seconds": 3.2,
+    "created_at": "2026-12-01T23:59:53.650683+00:00"
+  },
+  "file": "1.wav"
+}

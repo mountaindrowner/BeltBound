@@ -1,0 +1,46 @@
+{
+  "asset": "alien.klykk.mandible",
+  "date": "2026-12-01T23:41:19.393282+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "rapid dry insect mandible clicks, small chitin pincers clacking in quick rhythmic bursts, close and crisp, no voice",
+    "seconds": 1.2,
+    "name": "BELTBORN alien.klykk.mandible"
+  },
+  "note": "M6-ART-EXP sub-batch B: sound effects",
+  "backgroundJobId": "109216e0-9f8f-4e2b-afe0-d360cdf80b13",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "109216e0-9f8f-4e2b-afe0-d360cdf80b13",
+    "status": "processing",
+    "sound_effect": {
+      "id": "b7898981-a137-475b-bad6-bdaeeb5e53ea",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN alien.klykk.mandible",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "rapid dry insect mandible clicks, small chitin pincers clacking in quick rhythmic bursts, close and crisp, no voice",
+      "seconds": 1.2,
+      "created_at": "2026-12-01T23:41:19.551793+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00324
+  },
+  "result": {
+    "id": "b7898981-a137-475b-bad6-bdaeeb5e53ea",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN alien.klykk.mandible",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/fdb7c8d9-f829-4c5f-ae61-4dd5416acae5/beltborn-alien-klykk-mandible.wav",
+    "duration_ms": 1208,
+    "prompt": "rapid dry insect mandible clicks, small chitin pincers clacking in quick rhythmic bursts, close and crisp, no voice",
+    "seconds": 1.2,
+    "created_at": "2026-12-01T23:41:19.551793+00:00"
+  },
+  "file": "1.wav"
+}

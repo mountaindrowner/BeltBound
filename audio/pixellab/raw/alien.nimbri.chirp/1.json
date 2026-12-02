@@ -1,0 +1,46 @@
+{
+  "asset": "alien.nimbri.chirp",
+  "date": "2026-12-01T23:53:32.737618+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/sound-effects",
+  "request": {
+    "prompt": "a small bright bird-like alien chirp, two quick rising trills, playful and clear",
+    "seconds": 0.8,
+    "name": "BELTBORN alien.nimbri.chirp"
+  },
+  "note": "M6-ART-EXP sub-batch B: sound effects",
+  "backgroundJobId": "efd86683-7a8b-461c-bb50-e025e5df368c",
+  "quotedGenerations": 1,
+  "usage": null,
+  "generationsChargedForCall": 1,
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "efd86683-7a8b-461c-bb50-e025e5df368c",
+    "status": "processing",
+    "sound_effect": {
+      "id": "4fc82eaa-de1b-43a1-b8cc-aed0a67073e9",
+      "status": "pending",
+      "error": null,
+      "name": "BELTBORN alien.nimbri.chirp",
+      "audio_url": null,
+      "duration_ms": null,
+      "prompt": "a small bright bird-like alien chirp, two quick rising trills, playful and clear",
+      "seconds": 0.8,
+      "created_at": "2026-12-01T23:53:32.892972+00:00"
+    },
+    "quoted_generations": 1,
+    "quoted_credits_usd": 0.00216
+  },
+  "result": {
+    "id": "4fc82eaa-de1b-43a1-b8cc-aed0a67073e9",
+    "status": "completed",
+    "error": null,
+    "name": "BELTBORN alien.nimbri.chirp",
+    "audio_url": "https://backblaze.pixellab.ai/file/pixellab-characters/audio/076c964e-0811-49b7-a4ac-67aed8ce3d70/328056fa-6ed1-4d5f-b7a0-243ba5d5e915/beltborn-alien-nimbri-chirp.wav",
+    "duration_ms": 836,
+    "prompt": "a small bright bird-like alien chirp, two quick rising trills, playful and clear",
+    "seconds": 0.8,
+    "created_at": "2026-12-01T23:53:32.892972+00:00"
+  },
+  "file": "1.wav"
+}

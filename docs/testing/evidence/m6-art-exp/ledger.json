@@ -1,0 +1,449 @@
+{
+ "batch": "M6-ART-EXP",
+ "note": "Charge ledger from the scratch client (receipts: job usage or the quote charged when a clip is made). Balance readings around calls include the concurrent M6-ART-WORLD batch, so they are not this batch's spend.",
+ "totals": {
+  "creature-animation": 4.0,
+  "sound-effects": 13,
+  "normal-maps": 3.6
+ },
+ "total": 20.6,
+ "cap": 80,
+ "rows": [
+  {
+   "experiment": "creature-animation",
+   "asset": "creature.shardling.anim",
+   "endpoint": "POST /v2/objects/import",
+   "time": "2026-12-01T23:35:35.033753+00:00",
+   "quoted": 0,
+   "charged": 0,
+   "status": 200
+  },
+  {
+   "experiment": "creature-animation",
+   "asset": "creature.shardling.anim",
+   "mode": "v3",
+   "kind": "idle",
+   "endpoint": "POST /v2/objects/{id}/animations",
+   "time": "2026-12-01T23:35:53.331683+00:00",
+   "quoted": 1,
+   "charged": 1.0,
+   "receipt": [
+    {
+     "type": "generations",
+     "generations": 1.0
+    }
+   ],
+   "job": [
+    "35621908-a8bf-4ed1-a7e2-94a8188026c8"
+   ],
+   "status": 200
+  },
+  {
+   "experiment": "creature-animation",
+   "asset": "creature.shardling.anim",
+   "mode": "v3",
+   "kind": "attack",
+   "endpoint": "POST /v2/objects/{id}/animations",
+   "time": "2026-12-01T23:38:06.581999+00:00",
+   "quoted": 1,
+   "charged": 1.0,
+   "receipt": [
+    {
+     "type": "generations",
+     "generations": 1.0
+    }
+   ],
+   "job": [
+    "631ee223-e93b-4b8a-9b20-19f25cbd97ad"
+   ],
+   "status": 200
+  },
+  {
+   "experiment": "creature-animation",
+   "asset": "creature.shardling.anim",
+   "mode": "pixminimax",
+   "kind": "idle",
+   "endpoint": "POST /v2/objects/{id}/animations",
+   "time": "2026-12-01T23:39:11.968093+00:00",
+   "quoted": 1,
+   "charged": 1.0,
+   "receipt": [
+    {
+     "type": "generations",
+     "generations": 1.0
+    }
+   ],
+   "job": [
+    "5b9e5242-208a-4429-95e3-214bd02cc759"
+   ],
+   "status": 200
+  },
+  {
+   "experiment": "creature-animation",
+   "asset": "creature.shardling.anim",
+   "mode": "pixminimax",
+   "kind": "attack",
+   "endpoint": "POST /v2/objects/{id}/animations",
+   "time": "2026-12-01T23:39:59.452228+00:00",
+   "quoted": 1,
+   "charged": 1.0,
+   "receipt": [
+    {
+     "type": "generations",
+     "generations": 1.0
+    }
+   ],
+   "job": [
+    "429b7179-ddc0-4222-8c67-94a4cd888b82"
+   ],
+   "status": 200
+  },
+  {
+   "experiment": "sound-effects",
+   "asset": "alien.klykk.mandible",
+   "take": "1",
+   "endpoint": "POST /v2/sound-effects",
+   "time": "2026-12-01T23:41:19.393282+00:00",
+   "quoted": 1,
+   "charged": 1,
+   "job": "109216e0-9f8f-4e2b-afe0-d360cdf80b13",
+   "soundEffectId": "b7898981-a137-475b-bad6-bdaeeb5e53ea",
+   "status": 202
+  },
+  {
+   "experiment": "sound-effects",
+   "asset": "alien.ool.hum",
+   "take": "1",
+   "endpoint": "POST /v2/sound-effects",
+   "time": "2026-12-01T23:44:01.813033+00:00",
+   "quoted": 1,
+   "charged": 1,
+   "job": "0d7381cf-b400-4b7f-924a-949ab6e437fb",
+   "soundEffectId": "8222e106-66df-43ec-981c-3880cc9bb755",
+   "status": 202
+  },
+  {
+   "experiment": "sound-effects",
+   "asset": "alien.thrum.rustle",
+   "take": "1",
+   "endpoint": "POST /v2/sound-effects",
+   "time": "2026-12-01T23:47:13.432146+00:00",
+   "quoted": 1,
+   "charged": 0,
+   "job": "92a309ed-db39-488c-b770-22821c11a25b",
+   "soundEffectId": "eff8131d-a89f-48a1-bae4-a9247ca83f38",
+   "status": 202,
+   "note": "failed on the service: no clip, not charged"
+  },
+  {
+   "experiment": "sound-effects",
+   "asset": "alien.nimbri.chirp",
+   "take": "1",
+   "endpoint": "POST /v2/sound-effects",
+   "time": "2026-12-01T23:53:32.737618+00:00",
+   "quoted": 1,
+   "charged": 1,
+   "job": "efd86683-7a8b-461c-bb50-e025e5df368c",
+   "soundEffectId": "4fc82eaa-de1b-43a1-b8cc-aed0a67073e9",
+   "status": 202,
+   "note": "completed: charged its quote (charged only when the clip is made)"
+  },
+  {
+   "experiment": "sound-effects",
+   "asset": "loop.dock",
+   "take": "1",
+   "endpoint": "POST /v2/sound-effects",
+   "time": "2026-12-01T23:59:53.497134+00:00",
+   "quoted": 2,
+   "charged": 2,
+   "job": "94d6c878-df8e-4282-9724-7d1a0b14d8f1",
+   "soundEffectId": "f68ee827-e2ac-4cac-a2e9-045421a7dece",
+   "status": 202,
+   "note": "completed: charged its quote (charged only when the clip is made)"
+  },
+  {
+   "experiment": "sound-effects",
+   "asset": "ship.airlock",
+   "take": "1",
+   "endpoint": "POST /v2/sound-effects",
+   "time": "2026-12-02T00:00:29.695385+00:00",
+   "quoted": 1,
+   "charged": 1,
+   "job": "5baed0ec-d9ad-48cd-a52c-a35538db4d29",
+   "soundEffectId": "77510f53-7cf8-4376-af82-ec7e6e701d84",
+   "status": 202,
+   "note": "completed: charged its quote (charged only when the clip is made)"
+  },
+  {
+   "experiment": "sound-effects",
+   "asset": "trade.chime",
+   "take": "1",
+   "endpoint": "POST /v2/sound-effects",
+   "time": "2026-12-02T00:00:29.908500+00:00",
+   "quoted": 1,
+   "charged": 1,
+   "job": "b6682dfd-daa5-4493-abbc-24503805f21a",
+   "soundEffectId": "4b08d769-77b6-4d62-9b38-cde5fc224805",
+   "status": 202,
+   "note": "completed: charged its quote (charged only when the clip is made)"
+  },
+  {
+   "experiment": "sound-effects",
+   "asset": "cargo.clank",
+   "take": "1",
+   "endpoint": "POST /v2/sound-effects",
+   "time": "2026-12-02T00:00:30.128413+00:00",
+   "quoted": 1,
+   "charged": 1,
+   "job": "12b938e6-0401-47a7-abf9-59fbad7e10ed",
+   "soundEffectId": "14f0797e-91c6-428f-9c43-57e766170ad6",
+   "status": 202,
+   "note": "completed: charged its quote (charged only when the clip is made)"
+  },
+  {
+   "experiment": "sound-effects",
+   "asset": "explore.ping",
+   "take": "1",
+   "endpoint": "POST /v2/sound-effects",
+   "time": "2026-12-02T00:00:30.339894+00:00",
+   "quoted": 1,
+   "charged": 1,
+   "job": "848475b2-5703-484d-bb03-378765c5eec5",
+   "soundEffectId": "054e934e-f45b-45bd-9cf7-a5de26756eaa",
+   "status": 202,
+   "note": "completed: charged its quote (charged only when the clip is made)"
+  },
+  {
+   "experiment": "sound-effects",
+   "asset": "comms.static",
+   "take": "1",
+   "endpoint": "POST /v2/sound-effects",
+   "time": "2026-12-02T00:00:30.561520+00:00",
+   "quoted": 1,
+   "charged": 1,
+   "job": "0d2cac85-c7ec-48ce-845d-aee9fa1ddd2b",
+   "soundEffectId": "152e456d-7463-4617-9680-41de0e81a7cc",
+   "status": 202,
+   "note": "completed: charged its quote (charged only when the clip is made)"
+  },
+  {
+   "experiment": "sound-effects",
+   "asset": "vault.hum",
+   "take": "1",
+   "endpoint": "POST /v2/sound-effects",
+   "time": "2026-12-02T00:00:30.985561+00:00",
+   "quoted": 1,
+   "charged": 1,
+   "job": "a4e597cb-3172-4dec-b523-1bdf5b935f86",
+   "soundEffectId": "7adc8c41-ee3d-4782-bfbb-c532c88bcd48",
+   "status": 202,
+   "note": "completed: charged its quote (charged only when the clip is made)"
+  },
+  {
+   "experiment": "sound-effects",
+   "asset": "combat.alarm-tone",
+   "take": "1",
+   "endpoint": "POST /v2/sound-effects",
+   "time": "2026-12-02T00:00:31.218086+00:00",
+   "quoted": 1,
+   "charged": 1,
+   "job": "5478aa41-0222-4f91-897f-1ae4331c228d",
+   "soundEffectId": "3cd4cb31-bdbd-471d-b6b8-bd38688db2d8",
+   "status": 202,
+   "note": "completed: charged its quote (charged only when the clip is made)"
+  },
+  {
+   "experiment": "sound-effects",
+   "asset": "alien.thrum.rustle",
+   "take": "2",
+   "endpoint": "POST /v2/sound-effects",
+   "time": "2026-12-02T00:00:31.701261+00:00",
+   "quoted": 1,
+   "charged": 1,
+   "job": "4ed16113-89e9-4b17-a475-56515c2a1ae7",
+   "soundEffectId": "1a65d83e-76d7-41aa-a450-2ec4b7559dbb",
+   "status": 202,
+   "note": "completed: charged its quote (charged only when the clip is made)"
+  },
+  {
+   "experiment": "normal-maps",
+   "asset": "normal.station.union.dock-nine",
+   "mode": "lite",
+   "endpoint": "POST /v2/normal-map",
+   "time": "2026-12-02T00:04:49.989051+00:00",
+   "quoted": 0.1,
+   "charged": 0.1,
+   "receipt": {
+    "type": "generations",
+    "generations": 0.1
+   },
+   "job": "d4968c2f-0538-4f8f-8574-669cd20b23a2",
+   "status": 202
+  },
+  {
+   "experiment": "normal-maps",
+   "asset": "normal.station.klykk.foundry-exchange",
+   "mode": "lite",
+   "endpoint": "POST /v2/normal-map",
+   "time": "2026-12-02T00:04:54.619699+00:00",
+   "quoted": 0.1,
+   "charged": 0.1,
+   "receipt": {
+    "type": "generations",
+    "generations": 0.1
+   },
+   "job": "74a064e2-bb6b-45c9-8d5f-82b587f251c3",
+   "status": 202
+  },
+  {
+   "experiment": "normal-maps",
+   "asset": "normal.asteroid.ferrite.large",
+   "mode": "lite",
+   "endpoint": "POST /v2/normal-map",
+   "time": "2026-12-02T00:04:59.188585+00:00",
+   "quoted": 0.1,
+   "charged": 0.1,
+   "receipt": {
+    "type": "generations",
+    "generations": 0.1
+   },
+   "job": "1da863cb-d1ad-44af-a94d-7b9958d06c42",
+   "status": 202
+  },
+  {
+   "experiment": "normal-maps",
+   "asset": "normal.asteroid.ice.large",
+   "mode": "lite",
+   "endpoint": "POST /v2/normal-map",
+   "time": "2026-12-02T00:05:03.850006+00:00",
+   "quoted": 0.1,
+   "charged": 0.1,
+   "receipt": {
+    "type": "generations",
+    "generations": 0.1
+   },
+   "job": "b6e51881-803f-4fe6-8dc9-0a74c9339d84",
+   "status": 202
+  },
+  {
+   "experiment": "normal-maps",
+   "asset": "normal.ship.kestrel.base",
+   "mode": "lite",
+   "endpoint": "POST /v2/normal-map",
+   "time": "2026-12-02T00:05:09.048355+00:00",
+   "quoted": 0.1,
+   "charged": 0.1,
+   "receipt": {
+    "type": "generations",
+    "generations": 0.1
+   },
+   "job": "8bc24bf3-b701-4965-b9cc-779659f2d14a",
+   "status": 202
+  },
+  {
+   "experiment": "normal-maps",
+   "asset": "normal.creature.shardling",
+   "mode": "lite",
+   "endpoint": "POST /v2/normal-map",
+   "time": "2026-12-02T00:05:13.654914+00:00",
+   "quoted": 0.1,
+   "charged": 0.1,
+   "receipt": {
+    "type": "generations",
+    "generations": 0.1
+   },
+   "job": "48bfdaa2-cd94-43d9-949b-bb4480b28974",
+   "status": 202
+  },
+  {
+   "experiment": "normal-maps",
+   "asset": "normal.station.union.dock-nine",
+   "mode": "pro",
+   "endpoint": "POST /v2/normal-map",
+   "time": "2026-12-02T00:05:22.195235+00:00",
+   "quoted": 0.5,
+   "charged": 0.5,
+   "receipt": {
+    "type": "generations",
+    "generations": 0.5
+   },
+   "job": "55df19db-0446-459c-b8da-d557329700c9",
+   "status": 202
+  },
+  {
+   "experiment": "normal-maps",
+   "asset": "normal.station.klykk.foundry-exchange",
+   "mode": "pro",
+   "endpoint": "POST /v2/normal-map",
+   "time": "2026-12-02T00:06:26.430728+00:00",
+   "quoted": 0.5,
+   "charged": 0.5,
+   "receipt": {
+    "type": "generations",
+    "generations": 0.5
+   },
+   "job": "43c681d3-2f41-4c89-ae92-ff0c6295ebdd",
+   "status": 202
+  },
+  {
+   "experiment": "normal-maps",
+   "asset": "normal.asteroid.ferrite.large",
+   "mode": "pro",
+   "endpoint": "POST /v2/normal-map",
+   "time": "2026-12-02T00:07:00.893494+00:00",
+   "quoted": 0.5,
+   "charged": 0.5,
+   "receipt": {
+    "type": "generations",
+    "generations": 0.5
+   },
+   "job": "f92d1447-85cb-4bed-9591-0011d5f7c98d",
+   "status": 202
+  },
+  {
+   "experiment": "normal-maps",
+   "asset": "normal.asteroid.ice.large",
+   "mode": "pro",
+   "endpoint": "POST /v2/normal-map",
+   "time": "2026-12-02T00:07:09.774176+00:00",
+   "quoted": 0.5,
+   "charged": 0.5,
+   "receipt": {
+    "type": "generations",
+    "generations": 0.5
+   },
+   "job": "e162393b-afd9-422b-adc5-d456ed1f93dd",
+   "status": 202
+  },
+  {
+   "experiment": "normal-maps",
+   "asset": "normal.ship.kestrel.base",
+   "mode": "pro",
+   "endpoint": "POST /v2/normal-map",
+   "time": "2026-12-02T00:07:22.823374+00:00",
+   "quoted": 0.5,
+   "charged": 0.5,
+   "receipt": {
+    "type": "generations",
+    "generations": 0.5
+   },
+   "job": "6935720f-12ea-422e-a0e8-03673469950e",
+   "status": 202
+  },
+  {
+   "experiment": "normal-maps",
+   "asset": "normal.creature.shardling",
+   "mode": "pro",
+   "endpoint": "POST /v2/normal-map",
+   "time": "2026-12-02T00:07:53.208147+00:00",
+   "quoted": 0.5,
+   "charged": 0.5,
+   "receipt": {
+    "type": "generations",
+    "generations": 0.5
+   },
+   "job": "adc0df22-10f0-4c4f-93a6-0069a33539df",
+   "status": 202
+  }
+ ]
+}
