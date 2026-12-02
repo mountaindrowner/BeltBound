@@ -1,0 +1,350 @@
+{
+  "asset": "normal.station.union.dock-nine",
+  "source": "station.union.dock-nine",
+  "date": "2026-12-02T00:05:22.195235+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/normal-map",
+  "request": {
+    "frames": 1,
+    "convention": "opengl",
+    "mode": "pro",
+    "kind": "object",
+    "image": "<station.union.dock-nine.png from the compiled sprite atlas, base64 omitted>"
+  },
+  "note": "M6-ART-EXP sub-batch C: normal maps",
+  "backgroundJobId": "55df19db-0446-459c-b8da-d557329700c9",
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "55df19db-0446-459c-b8da-d557329700c9",
+    "status": "processing"
+  },
+  "jobStatus": "completed",
+  "jobUsage": {
+    "type": "generations",
+    "generations": 0.5
+  },
+  "generationsCharged": 0.5,
+  "lastResponse": {
+    "look": {
+      "strength": 1.0,
+      "part_shapes": 0.3,
+      "surface_detail": 1.0,
+      "detail_softness": 0.6,
+      "outline_rounding": 1.0
+    },
+    "mode": "pro",
+    "plan": {
+      "kind": "object",
+      "parts": [
+        {
+          "name": "left axle block",
+          "shape": "bevel",
+          "width": 3,
+          "facing": [
+            0,
+            0
+          ],
+          "regions": [
+            35
+          ]
+        },
+        {
+          "name": "right axle block",
+          "shape": "bevel",
+          "width": 3,
+          "facing": [
+            0,
+            0
+          ],
+          "regions": [
+            47
+          ]
+        },
+        {
+          "axis": 0,
+          "name": "left spoke",
+          "shape": "cylinder",
+          "regions": [
+            36,
+            37,
+            48
+          ]
+        },
+        {
+          "axis": 0,
+          "name": "right spoke",
+          "shape": "cylinder",
+          "regions": [
+            45,
+            46
+          ]
+        },
+        {
+          "axis": 90,
+          "name": "top spoke",
+          "shape": "cylinder",
+          "regions": [
+            1,
+            14,
+            18,
+            19
+          ]
+        },
+        {
+          "axis": 90,
+          "name": "bottom spoke",
+          "shape": "cylinder",
+          "regions": [
+            66,
+            67,
+            74,
+            85
+          ]
+        },
+        {
+          "axis": -45,
+          "name": "upper-left spoke",
+          "shape": "cylinder",
+          "regions": [
+            17
+          ]
+        },
+        {
+          "axis": 45,
+          "name": "upper-right spoke",
+          "shape": "cylinder",
+          "regions": [
+            22
+          ]
+        },
+        {
+          "axis": 45,
+          "name": "lower-left spoke",
+          "shape": "cylinder",
+          "regions": [
+            62
+          ]
+        },
+        {
+          "axis": -45,
+          "name": "lower-right spoke",
+          "shape": "cylinder",
+          "regions": [
+            68
+          ]
+        },
+        {
+          "axis": 0,
+          "name": "rim top",
+          "shape": "cylinder",
+          "regions": [
+            2,
+            3,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "axis": 40,
+          "name": "rim upper-left",
+          "shape": "cylinder",
+          "regions": [
+            4,
+            9,
+            10
+          ]
+        },
+        {
+          "axis": -40,
+          "name": "rim upper-right",
+          "shape": "cylinder",
+          "regions": [
+            11,
+            12,
+            13
+          ]
+        },
+        {
+          "axis": 60,
+          "name": "rim left-upper",
+          "shape": "cylinder",
+          "regions": [
+            15,
+            16,
+            21,
+            24
+          ]
+        },
+        {
+          "axis": 85,
+          "name": "rim left",
+          "shape": "cylinder",
+          "regions": [
+            26,
+            29,
+            30
+          ]
+        },
+        {
+          "axis": 90,
+          "name": "rim left-lower",
+          "shape": "cylinder",
+          "regions": [
+            50,
+            54,
+            56
+          ]
+        },
+        {
+          "axis": 60,
+          "name": "rim left-bottom",
+          "shape": "cylinder",
+          "regions": [
+            60,
+            61,
+            65
+          ]
+        },
+        {
+          "axis": -35,
+          "name": "rim bottom-left",
+          "shape": "cylinder",
+          "regions": [
+            70,
+            73,
+            76
+          ]
+        },
+        {
+          "axis": -10,
+          "name": "rim bottom-left inner",
+          "shape": "cylinder",
+          "regions": [
+            77,
+            78,
+            79,
+            80,
+            83,
+            84
+          ]
+        },
+        {
+          "axis": 15,
+          "name": "rim bottom-right",
+          "shape": "cylinder",
+          "regions": [
+            71,
+            75,
+            81,
+            82
+          ]
+        },
+        {
+          "axis": 60,
+          "name": "rim lower-right",
+          "shape": "cylinder",
+          "regions": [
+            58,
+            59,
+            63,
+            64,
+            69,
+            72
+          ]
+        },
+        {
+          "axis": 95,
+          "name": "rim right-lower",
+          "shape": "cylinder",
+          "regions": [
+            52,
+            53,
+            55
+          ]
+        },
+        {
+          "axis": -55,
+          "name": "rim right-upper",
+          "shape": "cylinder",
+          "regions": [
+            20,
+            23
+          ]
+        },
+        {
+          "axis": 90,
+          "name": "rim right",
+          "shape": "cylinder",
+          "regions": [
+            25,
+            27,
+            28,
+            33,
+            34
+          ]
+        },
+        {
+          "name": "hub outer ring",
+          "round": 0.7,
+          "shape": "ball",
+          "regions": [
+            42,
+            31,
+            38,
+            49,
+            57
+          ]
+        },
+        {
+          "name": "hub core",
+          "round": 0.8,
+          "shape": "ball",
+          "regions": [
+            44,
+            32,
+            39,
+            43,
+            51
+          ]
+        },
+        {
+          "name": "gem",
+          "round": 0.9,
+          "shape": "ball",
+          "regions": [
+            40,
+            41
+          ]
+        }
+      ],
+      "detail": 0.15,
+      "raised": [
+        40,
+        41
+      ],
+      "backdrop": [],
+      "recessed": [
+        43,
+        51
+      ],
+      "painted_light": "top-left"
+    },
+    "type": "message_done",
+    "action": "Shaping the parts",
+    "frames": 1,
+    "progress": 0.9,
+    "convention": "opengl",
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 0.5
+    },
+    "generation_id": "de3e4846-64f3-4f7d-a733-5d9ccc5aecb6",
+    "billing_charged": true,
+    "generation_mode": "normal_map",
+    "generation_started_at": "2026-12-02T00:05:22.357188+00:00"
+  },
+  "file": "pro.png"
+}

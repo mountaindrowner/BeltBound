@@ -1,0 +1,84 @@
+{
+  "asset": "normal.asteroid.ice.large",
+  "source": "asteroid.ice.large",
+  "date": "2026-12-02T00:07:09.774176+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/normal-map",
+  "request": {
+    "frames": 1,
+    "convention": "opengl",
+    "mode": "pro",
+    "kind": "object",
+    "image": "<asteroid.ice.large.png from the compiled sprite atlas, base64 omitted>"
+  },
+  "note": "M6-ART-EXP sub-batch C: normal maps",
+  "backgroundJobId": "e162393b-afd9-422b-adc5-d456ed1f93dd",
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "e162393b-afd9-422b-adc5-d456ed1f93dd",
+    "status": "processing"
+  },
+  "jobStatus": "completed",
+  "jobUsage": {
+    "type": "generations",
+    "generations": 0.5
+  },
+  "generationsCharged": 0.5,
+  "lastResponse": {
+    "look": {
+      "strength": 1.0,
+      "part_shapes": 0.3,
+      "surface_detail": 1.0,
+      "detail_softness": 0.6,
+      "outline_rounding": 1.0
+    },
+    "mode": "pro",
+    "plan": {
+      "kind": "object",
+      "parts": [
+        {
+          "box": [
+            5,
+            3,
+            55,
+            53
+          ],
+          "name": "orb",
+          "round": 1.0,
+          "shape": "ball",
+          "regions": [
+            2,
+            3,
+            1,
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      ],
+      "detail": 0.4,
+      "raised": [],
+      "backdrop": [],
+      "recessed": [
+        1
+      ],
+      "painted_light": "top-left"
+    },
+    "type": "message_done",
+    "action": "Shaping the parts",
+    "frames": 1,
+    "progress": 0.9,
+    "convention": "opengl",
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 0.5
+    },
+    "generation_id": "7a0e95c1-019f-4072-a014-7c7bf2198bb4",
+    "billing_charged": true,
+    "generation_mode": "normal_map",
+    "generation_started_at": "2026-12-02T00:07:09.943562+00:00"
+  },
+  "file": "pro.png"
+}

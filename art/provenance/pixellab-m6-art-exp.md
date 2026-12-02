@@ -1,0 +1,26 @@
+# PixelLab batch M6-ART-EXP (three experiments: creature animation, sound effects, normal maps)
+
+Batch-level record. Each asset has its own record (`art/provenance/creature.shardling.idle.md`, `creature.shardling.attack.md`, `normal.<sprite>.md`; `audio/provenance/<id>.md` for the twelve sound effects); this page sums them up.
+
+- Manifest: `art/pixellab/manifest-m6-art-exp.json`, written and committed before the first call (commit "M6-ART-EXP: batch manifest (committed before any generation call)"); one reroll entry added and committed before that call. Owner approval 2026-12-01 (coordinator brief): hard cap 80 generations by receipt charges; creature animation at most 30, sound effects at most 40, normal maps at most 10.
+- **Used: 20.6 of the 80 cap** by receipts: creature animation 4, sound effects 13, normal maps 3.6. Ledger with every call: `docs/testing/evidence/m6-art-exp/ledger.json`.
+- Balance: 5565.7 subscription generations before the manifest, 5061.1 after the last call (`GET /v2/balance`, free). The drop (504.6) is mostly the separate M6-ART-WORLD batch running on the same account at the same time, so this batch's spend is counted only from its own receipts (job `usage`, `billing_usage`, or the quote that the sound-effect endpoint charges when a clip is made). USD credits were unchanged (0.0675): everything was billed in subscription generations.
+- Calls: from throwaway scratch scripts outside the repository that refused any call whose quote would take an experiment or the batch past its cap; never from repo scripts, npm scripts or CI. Auth was injected by the environment's proxy; no key was sent, printed or stored. API responses were treated as data.
+  - Creature: `POST /v2/objects/import` once (free; receipt usage null) with `art/pixellab/clean/creature.shardling.png` unchanged; `POST /v2/objects/{id}/animations` four times (v3 idle, v3 attack, pixminimax idle, pixminimax attack; 8 frames each, `keep_first_frame` true), 1 generation each.
+  - Sound effects: `POST /v2/sound-effects` 13 times (12 clips, eleven at 0.8-1.6 s for 1 generation, the dock loop at 3.2 s for 2; the first rustle take failed on the service and was not charged, the retake cost 1).
+  - Normal maps: `POST /v2/normal-map` twelve times (six sprites, `lite` 0.1 and `pro` 0.5 each, OpenGL convention).
+- Raw results (unmodified, with sidecars): `art/pixellab/raw/creature.shardling.anim/{v3-idle,v3-attack,pmm-idle,pmm-attack}/`, `art/pixellab/raw/normal.<sprite>/{lite,pro}.png`, `audio/pixellab/raw/<id>/<n>.wav`.
+- Used in the game: the pixminimax shardling clips (`art/pixellab/anim/creature.shardling.{idle,attack}.png`, compiled into the sprite atlas, played by the flight scene). The normal maps feed `sprites-light-normal.png`, used only with the `?normals=1` URL flag (default look unchanged). No sound effect is wired: each is cleaned and indexed but no cue names it.
+- Approval: everything is **candidate** until the owner decides in `docs/production/ART_REVIEW.md`.
+- Evidence: `docs/testing/evidence/m6-art-exp/` (frame sheets, GIFs, in-game screenshots, lit comparisons, spectrograms, `ledger.json`). Recommendations per experiment: `docs/production/NEXT.md`, ticket M6-ART-EXP.
+
+## Terms of use (looked up before any sound-effect call)
+
+The brief asked for PixelLab's licence or usage terms for generated audio before the audio part. pixellab.ai is refused by this session's network (proxy 403; the fetch tool cannot resolve it), so the terms page could not be read first-hand. What could be read:
+
+- A web search index of the official page `https://www.pixellab.ai/termsofservice` ("last updated 2025-11-23" in one index entry), summarised by the search tool: §1.3 users hold the copyright in what they create and may use it commercially or non-commercially without asking permission; §3.3 users keep ownership of content they generate; §1.2 outputs may not be used to train other models without written permission; §4.1 use of the service also binds the user to the Open RAIL-M licence.
+- A third-party snapshot quoting the terms ("Last Updated: 2026-10-30", read by its author 2026-11-22; GitHub pull request septimus82/Mesh#593): §1.3 "You own the copyrights to your creations."; §3.3 outputs may be used, modified and distributed "for any purpose" except training other models without permission, with the user bearing legal responsibility; §8.1 PixelLab may end access at any time (rights to existing outputs after that are not stated).
+- PixelLab's own API reference for `POST /v2/sound-effects`: "A sound effect for your game ... the clip is saved to your library there, where it can go in your games."
+- No clause found names audio, sound or music specifically; the ownership and commercial-use clauses speak of "creations" and "outputs" in general. Open RAIL-M carries use-based restrictions (harm, deception and the like), not a bar on commercial games.
+
+Judgement: nothing found restricts commercial game use, and the general clauses cover the audio; the small audio experiment went ahead. **Still owed:** a first-hand snapshot of the terms page from the owner's browser (masterplan §09.1), confirming the clauses above and whether they cover audio. Do not assume exclusive rights (others may generate similar clips).

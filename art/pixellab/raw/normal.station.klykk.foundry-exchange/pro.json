@@ -1,0 +1,213 @@
+{
+  "asset": "normal.station.klykk.foundry-exchange",
+  "source": "station.klykk.foundry-exchange",
+  "date": "2026-12-02T00:06:26.430728+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/normal-map",
+  "request": {
+    "frames": 1,
+    "convention": "opengl",
+    "mode": "pro",
+    "kind": "object",
+    "image": "<station.klykk.foundry-exchange.png from the compiled sprite atlas, base64 omitted>"
+  },
+  "note": "M6-ART-EXP sub-batch C: normal maps",
+  "backgroundJobId": "43c681d3-2f41-4c89-ae92-ff0c6295ebdd",
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "43c681d3-2f41-4c89-ae92-ff0c6295ebdd",
+    "status": "processing"
+  },
+  "jobStatus": "completed",
+  "jobUsage": {
+    "type": "generations",
+    "generations": 0.5
+  },
+  "generationsCharged": 0.5,
+  "lastResponse": {
+    "look": {
+      "strength": 1.0,
+      "part_shapes": 0.3,
+      "surface_detail": 1.0,
+      "detail_softness": 0.6,
+      "outline_rounding": 1.0
+    },
+    "mode": "pro",
+    "plan": {
+      "kind": "object",
+      "parts": [
+        {
+          "name": "back frame",
+          "shape": "bevel",
+          "width": 1,
+          "facing": [
+            0,
+            0
+          ],
+          "regions": [
+            12,
+            14,
+            17,
+            20,
+            23,
+            26,
+            27,
+            30,
+            32,
+            36,
+            37,
+            40,
+            72,
+            73,
+            78
+          ]
+        },
+        {
+          "name": "hex plate",
+          "shape": "bevel",
+          "width": 4,
+          "facing": [
+            0,
+            0
+          ],
+          "regions": [
+            21,
+            22,
+            24,
+            25,
+            28,
+            29,
+            31,
+            33,
+            34,
+            35,
+            38,
+            39,
+            53,
+            65
+          ]
+        },
+        {
+          "axis": 40,
+          "name": "left strut",
+          "round": 0.8,
+          "shape": "cylinder",
+          "regions": [
+            41,
+            42,
+            43,
+            44,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            61,
+            62,
+            63,
+            64
+          ]
+        },
+        {
+          "axis": -40,
+          "name": "right strut",
+          "round": 0.8,
+          "shape": "cylinder",
+          "regions": [
+            45,
+            46,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            66,
+            67
+          ]
+        },
+        {
+          "name": "left orb",
+          "round": 0.9,
+          "shape": "ball",
+          "regions": [
+            60,
+            69,
+            70,
+            71,
+            77
+          ]
+        },
+        {
+          "name": "right orb",
+          "round": 0.9,
+          "shape": "ball",
+          "regions": [
+            68,
+            74,
+            75,
+            76,
+            79
+          ]
+        },
+        {
+          "axis": 90,
+          "name": "rod",
+          "round": 0.9,
+          "shape": "cylinder",
+          "regions": [
+            8,
+            9,
+            10,
+            11,
+            13,
+            15,
+            16,
+            18,
+            19
+          ]
+        },
+        {
+          "name": "top orb",
+          "round": 0.9,
+          "shape": "ball",
+          "regions": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      ],
+      "detail": 0.15,
+      "raised": [],
+      "backdrop": [],
+      "recessed": [
+        5,
+        31,
+        71,
+        75
+      ],
+      "painted_light": "top"
+    },
+    "type": "message_done",
+    "action": "Shaping the parts",
+    "frames": 1,
+    "progress": 0.9,
+    "convention": "opengl",
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 0.5
+    },
+    "generation_id": "9ab59e21-0b34-4c85-bdde-63a547645e03",
+    "billing_charged": true,
+    "generation_mode": "normal_map",
+    "generation_started_at": "2026-12-02T00:06:26.609816+00:00"
+  },
+  "file": "pro.png"
+}

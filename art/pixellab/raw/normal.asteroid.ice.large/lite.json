@@ -1,0 +1,72 @@
+{
+  "asset": "normal.asteroid.ice.large",
+  "source": "asteroid.ice.large",
+  "date": "2026-12-02T00:05:03.850006+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/normal-map",
+  "request": {
+    "frames": 1,
+    "convention": "opengl",
+    "mode": "lite",
+    "kind": "object",
+    "image": "<asteroid.ice.large.png from the compiled sprite atlas, base64 omitted>"
+  },
+  "note": "M6-ART-EXP sub-batch C: normal maps",
+  "backgroundJobId": "b6e51881-803f-4fe6-8dc9-0a74c9339d84",
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "b6e51881-803f-4fe6-8dc9-0a74c9339d84",
+    "status": "processing"
+  },
+  "jobStatus": "completed",
+  "jobUsage": {
+    "type": "generations",
+    "generations": 0.1
+  },
+  "generationsCharged": 0.1,
+  "lastResponse": {
+    "look": {
+      "strength": 1.0,
+      "part_shapes": 0.3,
+      "surface_detail": 1.0,
+      "detail_softness": 0.6,
+      "outline_rounding": 1.0
+    },
+    "mode": "lite",
+    "plan": {
+      "kind": "object",
+      "parts": [
+        {
+          "name": "island 1",
+          "shape": "flat",
+          "regions": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      ],
+      "backdrop": [],
+      "recessed": []
+    },
+    "type": "message_done",
+    "action": "Shaping the picture",
+    "frames": 1,
+    "progress": 0.5,
+    "convention": "opengl",
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 0.1
+    },
+    "generation_id": "1b7f8eef-5893-4f97-aeec-8f91439548aa",
+    "billing_charged": true,
+    "generation_mode": "normal_map",
+    "generation_started_at": "2026-12-02T00:05:04.023542+00:00"
+  },
+  "file": "lite.png"
+}

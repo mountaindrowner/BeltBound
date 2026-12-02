@@ -1,0 +1,133 @@
+{
+  "asset": "normal.creature.shardling",
+  "source": "creature.shardling",
+  "date": "2026-12-02T00:07:53.208147+00:00",
+  "tool": "PixelLab REST API",
+  "endpoint": "https://api.pixellab.ai/v2/normal-map",
+  "request": {
+    "frames": 1,
+    "convention": "opengl",
+    "mode": "pro",
+    "kind": "character",
+    "image": "<creature.shardling.png from the compiled sprite atlas, base64 omitted>"
+  },
+  "note": "M6-ART-EXP sub-batch C: normal maps",
+  "backgroundJobId": "adc0df22-10f0-4c4f-93a6-0069a33539df",
+  "startedResponse": {
+    "usage": null,
+    "background_job_id": "adc0df22-10f0-4c4f-93a6-0069a33539df",
+    "status": "processing"
+  },
+  "jobStatus": "completed",
+  "jobUsage": {
+    "type": "generations",
+    "generations": 0.5
+  },
+  "generationsCharged": 0.5,
+  "lastResponse": {
+    "look": {
+      "strength": 1.0,
+      "part_shapes": 0.3,
+      "surface_detail": 1.0,
+      "detail_softness": 0.6,
+      "outline_rounding": 1.0
+    },
+    "mode": "pro",
+    "plan": {
+      "kind": "character",
+      "parts": [
+        {
+          "axis": 90,
+          "name": "core",
+          "round": 0.9,
+          "shape": "cylinder",
+          "regions": [
+            5,
+            8,
+            9,
+            1,
+            2,
+            3,
+            4,
+            12,
+            16
+          ]
+        },
+        {
+          "name": "left side crystal",
+          "shape": "ball",
+          "regions": [
+            11
+          ]
+        },
+        {
+          "name": "right side crystal",
+          "shape": "ball",
+          "regions": [
+            14
+          ]
+        },
+        {
+          "axis": 120,
+          "name": "left wing",
+          "shape": "cylinder",
+          "regions": [
+            7
+          ]
+        },
+        {
+          "axis": 60,
+          "name": "right wing",
+          "shape": "cylinder",
+          "regions": [
+            6,
+            10,
+            13
+          ]
+        },
+        {
+          "axis": 80,
+          "name": "lower left crystal",
+          "shape": "cylinder",
+          "regions": [
+            15
+          ]
+        },
+        {
+          "axis": 80,
+          "name": "lower right crystal",
+          "shape": "cylinder",
+          "regions": [
+            17
+          ]
+        }
+      ],
+      "detail": 0.15,
+      "raised": [],
+      "backdrop": [],
+      "recessed": [
+        2,
+        3,
+        4,
+        12,
+        16
+      ],
+      "painted_light": "top-left"
+    },
+    "type": "message_done",
+    "action": "Shaping the parts",
+    "frames": 1,
+    "progress": 0.9,
+    "convention": "opengl",
+    "billing_usage": {
+      "usd": 0.0,
+      "type": "generations",
+      "generations": 0.5
+    },
+    "generation_id": "60c506d4-95c0-4d13-a253-1f72db38c76f",
+    "billing_charged": true,
+    "generation_mode": "normal_map",
+    "generation_started_at": "2026-12-02T00:07:53.37298+00:00"
+  },
+  "file": "pro.png"
+}
