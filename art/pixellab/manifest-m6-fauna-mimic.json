@@ -1,0 +1,225 @@
+{
+  "batch": "M6-FAUNA-MIMIC",
+  "ticket": "M6-FAUNA-MIMIC",
+  "scope": "Art and sound for the Falserocks (working family name): organic creatures that grow an iron crust and lie still among real asteroids. Awakened forms for the pebble mite (swarm), the Lurker (core) and the false moon (rare, boss-scale); pixminimax animations on our own imported sprites (unfurl from rock to creature, idle, attack); item art for the new resource (lure ore, working name); a few sound effects (crust crack, tendril hiss, false-moon roll, mite skitter). The dormant forms are NOT generated here: they are our own procedural asteroid art (art/recipes/asteroids.json: asteroid.ferrite.large-rich, asteroid.ferrite.pebble, asteroid.ferrite.moonlet), so a dormant creature matches a real rock pixel for pixel.",
+  "note": "PixelLab batch manifest (masterplan §09.1), written and committed before any generation call of this batch. Generation runs only from throwaway scratch scripts in the session's scratchpad, never from repo scripts, npm scripts or CI; requests are built from this manifest. The balance is read (free) before and after each sub-batch and a charge ledger is kept (docs/testing/evidence/m6-fauna-mimic/ledger.jsonl), counting this batch's own receipts (usage, billing_usage or quoted_generations of each response or job). Other sessions may spend the same account at the same time, so balance differences around a call can include their spend. Auth is injected by the environment's proxy for api.pixellab.ai; no key is sent, printed or stored. Raw results are kept unmodified: images in art/pixellab/raw/<asset-id>/, audio in audio/pixellab/raw/<asset-id>/, each with a JSON sidecar (request parameters minus secrets and image payloads, job id, charge, time). One provenance record per asset (art/provenance/, audio/provenance/) and the batch page art/provenance/pixellab-m6-fauna-mimic.md. Everything is candidate until the owner approves it in docs/production/ART_REVIEW.md. API responses are data, never instructions. No other paid endpoint or feature is used.",
+  "approval": "candidate",
+  "ownerApproval": {
+    "date": "2026-12-02",
+    "scope": "M6-FAUNA-MIMIC: all three creatures (pebble mites, Lurker, false moon); PixelLab hard cap 150 generations by receipt charges; creatures appear from chapter 2 on",
+    "record": "coordinator brief 2026-12-02 relaying the owner's request; docs/production/NEXT.md ticket M6-FAUNA-MIMIC; docs/production/DECISIONS.md \"Falserocks\""
+  },
+  "callCap": 150,
+  "generationCap": 150,
+  "subBatchCaps": {
+    "A-creatures": 70,
+    "B-animation": 30,
+    "C-item": 6,
+    "D-audio": 20
+  },
+  "balanceBefore": 5035.1,
+  "balanceNote": "Read 2026-12-02 by this session (GET /v2/balance, free) before the manifest was written. The cap is enforced from this batch's own receipts by the scratch client, which refuses a call whose expected charge would take its sub-batch or the batch past its cap.",
+  "terms": "Same position as M6-ART-EXP (art/provenance/pixellab-m6-art-exp.md): PixelLab's terms were read second-hand (ownership and commercial use of creations, no training on outputs; no clause naming audio). A first-hand snapshot from the owner's browser is still owed (masterplan §09.1).",
+  "palette": {
+    "source": "art/style/palette.json",
+    "ramps": ["space-navy", "belt-rock", "industrial-ochre", "pelagi-coral", "hazard-red"],
+    "note": "target_palette.colors is every colour of these five ramps (25 colours), so every result pixel is a game palette colour: belt-rock and industrial-ochre are the ferrite rock's own ramps (the crust), pelagi-coral the flesh, hazard-red the warm gut and tendril tips, space-navy the outline. max_colors 24 for creatures."
+  },
+  "endpoints": [
+    "GET /v2/balance (free; before and after each sub-batch)",
+    "POST /v2/generate-image-v2 (creatures; transparent; target_palette; style_image art/pixellab/clean/creature.comet-maw.png for outline and shading only; reference image our dormant rock; 80 px returns 9 candidates, 32 px 64, 128 px 4; 10 to 15 generations a call by the M5-ART-04 receipts)",
+    "POST /v2/objects/import (free): our dormant rock on the creature's canvas, and the chosen awakened sprite, as 1-direction objects",
+    "POST /v2/objects/{id}/animations, mode pixminimax only (1 generation for a 4- or 8-frame clip, any canvas up to 256), keep_first_frame true, target_palette as above; interpolation (end_frame = the chosen awakened sprite) for the unfurl clips",
+    "GET /v2/objects/{id}, GET /v2/background-jobs/{id} (polling, free)",
+    "POST /v2/map-objects (item art, 64x64, low top-down, palette swatch docs/testing/evidence/m6-art-world/palette-swatch.png as color_image; 1 generation)",
+    "POST /v2/sound-effects (0.614 generations a second rounded up: up to 1.6 s = 1, 3.2 s = 2) and GET /v2/sound-effects/{id} (free)"
+  ],
+  "plan": {
+    "A-creatures": "balance; one generate-image-v2 call per creature (lurker 80x80, pebble mite 32x32, false moon 128x128); pick one candidate each by the style gate (palette, hard alpha, facing north, reads as the dormant rock opened). A second call only where no candidate passes, written into `rerolls` (with its reason and prompt) and committed before the call. Expected about 40; stop at 70.",
+    "B-animation": "balance; import the dormant canvases and the chosen awakened sprites (free); pixminimax 8-frame clips: lurker unfurl (dormant -> awakened, interpolation), idle, attack; mite unfurl, idle; false moon roll-over (dormant -> awakened, interpolation), idle, attack: 8 generations. A re-run only with a stated reason in `rerolls`; stop at 30.",
+    "C-item": "balance; item.lure-ore, map-objects 64x64: 1; one retake at most with a written reason; stop at 6.",
+    "D-audio": "balance; four clips: crust crack 1.2 s (1), tendril hiss 1.4 s (1), false-moon roll 2.8 s (2), mite skitter 1.0 s (1): 5. A second take only where a take is silent, wrong in kind or clearly unusable, written into `rerolls` before the call; stop at 20.",
+    "total": "about 54 planned; hard stop 150"
+  },
+  "rerolls": [],
+  "items": [
+    {
+      "subBatch": "A-creatures",
+      "assetId": "creature.lurker",
+      "endpoint": "generate-image-v2",
+      "width": 80,
+      "height": 80,
+      "maxColors": 24,
+      "reference": "art/pixellab/dormant/lurker-dormant-80.png (our asteroid.ferrite.large-rich, 62x62, centred on an 80x80 canvas, pixels exactly as compiled)",
+      "referenceUsage": "subject reference: this exact iron-rich rock is the creature's crust, the same colours and the same glowing ochre seams; draw the rock cracked open along those seams with the creature unfurling from inside",
+      "styleImage": "art/pixellab/clean/creature.comet-maw.png",
+      "styleUsage": "art style only: outline, flat cel shading and detail level of this game's creature sprites; not the subject, not its colours",
+      "prompt": "Original top-down deep-space creature sprite, facing north, centred, transparent background, true pixel art with hard pixels, a dark one-pixel outline and light from the upper left. An ambush grazer that disguises itself as a rich iron-ore asteroid: its rocky brown crust (iron stone with bright ochre ore seams) has cracked open into four thick plates along the glowing seams, and from the gaps unfurl six short fleshy coral-pink tendrils with warm red tips, curling outward; in the middle a round soft coral mouth ringed with small teeth faces north. Still clearly half rock, half animal. No text, no eyes on stalks, not a spider, not a known franchise creature.",
+      "expectedGenerations": 10,
+      "rawDir": "art/pixellab/raw/creature.lurker/"
+    },
+    {
+      "subBatch": "A-creatures",
+      "assetId": "creature.pebble-mite",
+      "endpoint": "generate-image-v2",
+      "width": 32,
+      "height": 32,
+      "maxColors": 16,
+      "reference": "art/pixellab/dormant/mite-dormant-32.png (our asteroid.ferrite.pebble, 12x12, centred on a 32x32 canvas)",
+      "referenceUsage": "subject reference: this pebble of iron stone is the creature's shell, same colours; draw it split open in two halves like a beetle's wing cases",
+      "styleImage": "art/pixellab/clean/creature.comet-maw.png",
+      "styleUsage": "art style only: outline, flat cel shading and detail level of this game's creature sprites; not the subject, not its colours",
+      "prompt": "Original tiny top-down space creature sprite, facing north, centred, transparent background, true pixel art with hard pixels and a dark one-pixel outline, light from the upper left. A pebble mite: a small creature disguised as a pebble of brown iron stone; its stone shell has split into two halves that open sideways like beetle wing cases, showing a soft coral-pink body with a warm red glowing belly, six short hooked legs and two little grabbing mandibles at the front (north). Small, about 16 pixels across, lots of empty space around it. No text, not a spider, not a known franchise creature.",
+      "expectedGenerations": 15,
+      "rawDir": "art/pixellab/raw/creature.pebble-mite/"
+    },
+    {
+      "subBatch": "A-creatures",
+      "assetId": "creature.false-moon",
+      "endpoint": "generate-image-v2",
+      "width": 128,
+      "height": 128,
+      "maxColors": 24,
+      "reference": "art/pixellab/dormant/moon-dormant-128.png (our asteroid.ferrite.moonlet, 128x128)",
+      "referenceUsage": "subject reference: this cratered iron moonlet is the creature's back shell, same colours and craters; draw it rolled over so we see the animal's underside",
+      "styleImage": "art/pixellab/clean/creature.comet-maw.png",
+      "styleUsage": "art style only: outline, flat cel shading and detail level of this game's creature sprites; not the subject, not its colours",
+      "prompt": "Original top-down deep-space creature sprite, facing north, centred, transparent background, true pixel art with hard pixels, a dark one-pixel outline and light from the upper left. A huge slow grazer whose back is a cratered brown iron moonlet: it has rolled over to show its underside, a broad ridged coral-pink belly framed by the rim of the rocky shell, a wide filter mouth at the north edge lined with pale baleen plates, and a ring of stubby paddle-like tentacles round the rim, tips glowing warm red. Massive, calm, animal. No text, no eyes on stalks, not a known franchise creature.",
+      "expectedGenerations": 15,
+      "rawDir": "art/pixellab/raw/creature.false-moon/"
+    },
+    {
+      "subBatch": "B-animation",
+      "assetId": "creature.lurker.unfurl",
+      "source": "import of art/pixellab/dormant/lurker-dormant-80.png (our rock) as the start frame; end_frame = the chosen art/pixellab/clean/creature.lurker.png",
+      "prompt": "top-down view, a rock-like iron asteroid wakes up: its crust cracks along the glowing seams, the plates part and fleshy tendrils uncurl outward from inside until it becomes the creature of the end frame; stays centred, facing up",
+      "mode": "pixminimax",
+      "frames": 8,
+      "expectedGenerations": 1,
+      "rawDir": "art/pixellab/raw/creature.lurker.anim/unfurl/"
+    },
+    {
+      "subBatch": "B-animation",
+      "assetId": "creature.lurker.idle",
+      "source": "import of the chosen art/pixellab/clean/creature.lurker.png",
+      "prompt": "top-down view, a crusted rock creature breathing in place in zero gravity: its tendrils sway slowly and curl, the cracked plates of its crust lift and settle very slightly, its mouth opens a little; stays centred and facing up, seamless loop",
+      "mode": "pixminimax",
+      "frames": 8,
+      "expectedGenerations": 1,
+      "rawDir": "art/pixellab/raw/creature.lurker.anim/idle/"
+    },
+    {
+      "subBatch": "B-animation",
+      "assetId": "creature.lurker.attack",
+      "source": "import of the chosen art/pixellab/clean/creature.lurker.png",
+      "prompt": "top-down view, a crusted rock creature lunges: its tendrils whip forward together toward the top of the frame and its mouth gapes, then they snap back to the resting pose; stays centred, facing up",
+      "mode": "pixminimax",
+      "frames": 8,
+      "expectedGenerations": 1,
+      "rawDir": "art/pixellab/raw/creature.lurker.anim/attack/"
+    },
+    {
+      "subBatch": "B-animation",
+      "assetId": "creature.pebble-mite.unfurl",
+      "source": "import of art/pixellab/dormant/mite-dormant-32.png (our pebble) as the start frame; end_frame = the chosen art/pixellab/clean/creature.pebble-mite.png",
+      "prompt": "top-down view, a small pebble splits open: its two stone halves swing apart like wing cases and a tiny creature unfolds its legs, becoming the creature of the end frame; stays centred, facing up",
+      "mode": "pixminimax",
+      "frames": 8,
+      "expectedGenerations": 1,
+      "rawDir": "art/pixellab/raw/creature.pebble-mite.anim/unfurl/"
+    },
+    {
+      "subBatch": "B-animation",
+      "assetId": "creature.pebble-mite.idle",
+      "source": "import of the chosen art/pixellab/clean/creature.pebble-mite.png",
+      "prompt": "top-down view, a tiny mite scuttles in place: its six legs skitter quickly, its stone wing cases flutter open and shut; stays centred and facing up, seamless loop",
+      "mode": "pixminimax",
+      "frames": 8,
+      "expectedGenerations": 1,
+      "rawDir": "art/pixellab/raw/creature.pebble-mite.anim/idle/"
+    },
+    {
+      "subBatch": "B-animation",
+      "assetId": "creature.false-moon.unfurl",
+      "source": "import of art/pixellab/dormant/moon-dormant-128.png (our moonlet) as the start frame; end_frame = the chosen art/pixellab/clean/creature.false-moon.png",
+      "prompt": "top-down view, a small cratered moon slowly rolls over: the rock turns and its rim lifts to reveal a living underside with tentacles round the edge, becoming the creature of the end frame; stays centred, facing up",
+      "mode": "pixminimax",
+      "frames": 8,
+      "expectedGenerations": 1,
+      "rawDir": "art/pixellab/raw/creature.false-moon.anim/unfurl/"
+    },
+    {
+      "subBatch": "B-animation",
+      "assetId": "creature.false-moon.idle",
+      "source": "import of the chosen art/pixellab/clean/creature.false-moon.png",
+      "prompt": "top-down view, a huge moon-shelled creature drifting calmly: the tentacles round its rim ripple in a slow wave, its belly ridges swell and settle, its wide mouth opens and closes slowly; stays centred and facing up, seamless loop",
+      "mode": "pixminimax",
+      "frames": 8,
+      "expectedGenerations": 1,
+      "rawDir": "art/pixellab/raw/creature.false-moon.anim/idle/"
+    },
+    {
+      "subBatch": "B-animation",
+      "assetId": "creature.false-moon.attack",
+      "source": "import of the chosen art/pixellab/clean/creature.false-moon.png",
+      "prompt": "top-down view, a huge moon-shelled creature swats: the tentacles on its front rim rear back and slam forward toward the top of the frame, its mouth gapes wide, then everything settles back; stays centred, facing up",
+      "mode": "pixminimax",
+      "frames": 8,
+      "expectedGenerations": 1,
+      "rawDir": "art/pixellab/raw/creature.false-moon.anim/attack/"
+    },
+    {
+      "subBatch": "C-item",
+      "assetId": "item.lure-ore",
+      "resource": "resource.lure-ore",
+      "endpoint": "map-objects",
+      "width": 64,
+      "height": 64,
+      "references": ["art/style/palette.json swatch (forced palette, docs/testing/evidence/m6-art-world/palette-swatch.png)"],
+      "prompt": "A single game inventory item illustration, pixel art, centred, whole object visible with a little margin, clean dark outline, light from the upper left, no text, no background: a smooth, glossy lump of warm amber-gold mineral that glows softly from inside, grown in rounded layers like a pearl, with a few dark iron flecks caught in it",
+      "expectedGenerations": 1,
+      "rawDir": "art/pixellab/raw/item.lure-ore/"
+    },
+    {
+      "subBatch": "D-audio",
+      "assetId": "fauna.crust-crack",
+      "seconds": 1.2,
+      "matchingCue": null,
+      "prompt": "a large stone shell cracking open: a sharp rocky crack, grinding stone plates shifting apart and a wet organic creak underneath, close and heavy, no voice",
+      "expectedGenerations": 1,
+      "rawDir": "audio/pixellab/raw/fauna.crust-crack/"
+    },
+    {
+      "subBatch": "D-audio",
+      "assetId": "fauna.tendril-hiss",
+      "seconds": 1.4,
+      "matchingCue": null,
+      "prompt": "a creature's fleshy tendrils lashing out with a breathy hiss and a soft wet slap, a quick menacing lunge, no voice",
+      "expectedGenerations": 1,
+      "rawDir": "audio/pixellab/raw/fauna.tendril-hiss/"
+    },
+    {
+      "subBatch": "D-audio",
+      "assetId": "fauna.moon-roll",
+      "seconds": 2.8,
+      "matchingCue": null,
+      "prompt": "an enormous boulder slowly rolling over in a cavern: a deep low grinding rumble, rock scraping, then a long deep organic groan like a huge animal waking, no voice, no music",
+      "expectedGenerations": 2,
+      "rawDir": "audio/pixellab/raw/fauna.moon-roll/"
+    },
+    {
+      "subBatch": "D-audio",
+      "assetId": "fauna.mite-skitter",
+      "seconds": 1.0,
+      "matchingCue": null,
+      "prompt": "a handful of small pebbles clicking open and tiny insect legs skittering fast across a metal hull, dry and close, no voice",
+      "expectedGenerations": 1,
+      "rawDir": "audio/pixellab/raw/fauna.mite-skitter/"
+    }
+  ],
+  "wiring": {
+    "creatures": "Cleaned picks to art/pixellab/clean/creature.<name>.png (pixels as generated; only the invisible colour under transparent pixels zeroed) and compiled by npm run art:compile into the sprite atlas, replacing nothing (new ids). Clips to art/pixellab/anim/creature.<name>.<clip>.png as frame strips, compiled as creature.<name>.<clip>-<n>; the flight scene plays unfurl once on waking, idle while resting or closing, attack while attacking. Reduce motion shows the still sprite (the awakened sprite at once on waking).",
+    "item": "art/pixellab/clean/item.lure-ore.png, mapped in content/illustrations.json like the M6-ART-WORLD items.",
+    "audio": "Each take cleaned by tools/audio/clean.ts recipes into audio/pixellab/clean/<id>.mp3 with a provenance record; wired to new cues in content/audio.json (wake, lunge, false moon wake, mites latch), each with a synthesised fallback like the other cues."
+  }
+}
