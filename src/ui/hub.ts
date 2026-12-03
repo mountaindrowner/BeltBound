@@ -15,7 +15,7 @@ import { glyphText, itemPicture, platePicture } from './art-pictures.ts';
 import { portraitFull, portraitSmall } from './portraits.ts';
 import { richText } from './rich-text.ts';
 import { settingsBody } from './settings.ts';
-import { btn, detailPane, facts, gaugeChip, ico, listDetail, listHead, listRow, meter, note, segmented, type Fact, type IconName, type TabItem } from './sheet.ts';
+import { btn, detailPane, facts, gaugeChip, ico, listDetail, listHead, listRow, meter, note, pcSize, picBox, segmented, type Fact, type IconName, type TabItem } from './sheet.ts';
 
 /**
  * The ship menu hub (M5-UI-02): it replaces the pause menu and pauses the game as before. An icon rail (Journal, Map,
@@ -439,7 +439,7 @@ function shipPage(host: PanelHost): HTMLElement {
   const view = selectShipStatus(game.content, game.state);
   const focus = host.mem.get('ship.socket') ?? null;
   const socket = view.sockets.find((s) => s.slot === focus) ?? null;
-  const fig = shipFigure(host, view.hullId, view.fitted, view.sockets.map((s) => ({ slot: s.slot, type: s.type, label: s.module ?? 'empty', selected: s.slot === focus, filled: s.module !== null, onClick: () => { host.mem.set('ship.socket', s.slot); host.rerender(); } })), 220);
+  const fig = shipFigure(host, view.hullId, view.fitted, view.sockets.map((s) => ({ slot: s.slot, type: s.type, label: s.module ?? 'empty', selected: s.slot === focus, filled: s.module !== null, onClick: () => { host.mem.set('ship.socket', s.slot); host.rerender(); } })), picBox(220, 1.5));
   const bar = (iconName: IconName, share: number, tone: 'hull' | 'shield' | 'heat' | 'dim', text: string, id?: string): HTMLElement => h('div', { class: 'stat-bar', id }, ico(iconName), meter(share, tone, true), h('span', {}, text));
   const bars = h(
     'div',
@@ -456,7 +456,7 @@ function shipPage(host: PanelHost): HTMLElement {
     icon: 'ship',
     title: view.name === view.hullName ? view.name : `${view.name} · ${view.hullName}`,
     kind: view.kind,
-    body: [pilotBlock(host), bars, facts(socketFacts), stats, h('details', { class: 'advanced' }, h('summary', {}, 'Advanced'), h('dl', {}, ...view.advanced.flatMap((r) => [h('dt', {}, r.label), h('dd', {}, r.value)])))],
+    body: [pilotBlock(host), bars, facts(socketFacts), stats, h('details', { class: 'advanced', open: pcSize() }, h('summary', {}, 'Advanced'), h('dl', {}, ...view.advanced.flatMap((r) => [h('dt', {}, r.label), h('dd', {}, r.value)])))],
     actions: supplies,
   });
   return h('div', { class: 'split-fig' }, h('div', { class: 'fig-col' }, fig), h('div', { class: 'ld-detail scroll' }, detail));
@@ -656,7 +656,7 @@ function codexPage(host: PanelHost, tab: CodexTab): HTMLElement {
   if (e) {
     // A people's field-guide plate, a good's illustration on the Rocks page (M6-ART-WORLD), else a face or the sprite.
     const bespoke = tab === 'peoples' ? platePicture(host.art, e.id, e.name) : tab === 'rocks' ? itemPicture(host.art, e.id, e.name) : null;
-    const picture = bespoke ?? (e.speaker !== null && host.portraits.art(e.speaker) !== null ? portraitFull(host.portraits, e.speaker, null) : e.sprite !== null ? spritePicture(e.sprite, 120, e.icon) : null);
+    const picture = bespoke ?? (e.speaker !== null && host.portraits.art(e.speaker) !== null ? portraitFull(host.portraits, e.speaker, null) : e.sprite !== null ? spritePicture(e.sprite, picBox(120), e.icon) : null);
     const body: (HTMLElement | null)[] = [facts(e.facts)];
     if (e.standing !== undefined) body.unshift(h('div', { class: 'standing' }, h('span', {}, '−100'), meter((e.standing + 100) / 200, e.standing < 0 ? 'warn' : 'good', true), h('span', {}, '+100')));
     if (e.phrases && e.phrases.length > 0) {

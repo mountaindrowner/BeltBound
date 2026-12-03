@@ -5,6 +5,8 @@
  * ------------------------------------------------------------------------------------------------------------- */
 
 #hud {
+  /* M6-UI-PC: the HUD's sizes for big screens (1 on phones); its type follows --ui-k and its icons --ui-px (hud.css). */
+  --hk: 1;
   --hud-bg: rgb(9 15 30 / 66%);
   --hud-line: rgb(116 197 179 / 30%);
   --hull: var(--teal-3);
@@ -25,7 +27,7 @@
 .bar {
   position: relative;
   display: block;
-  height: 7px;
+  height: calc(7px * var(--hk));
   background: rgb(255 255 255 / 9%);
   box-shadow: inset 0 0 0 1px rgb(8 13 25 / 60%);
 }
@@ -53,18 +55,18 @@
   left: var(--pad-l);
   top: var(--pad-t);
   display: grid;
-  gap: 5px;
-  padding: 7px 9px;
+  gap: calc(5px * var(--hk));
+  padding: calc(7px * var(--hk)) calc(9px * var(--hk));
   background: var(--hud-bg);
   border-radius: 6px;
 }
 
 .vrow {
   display: grid;
-  grid-template-columns: 16px 104px auto;
+  grid-template-columns: calc(16px * var(--ui-px)) calc(104px * var(--hk)) auto;
   align-items: center;
   gap: 6px;
-  min-height: 16px;
+  min-height: calc(16px * var(--ui-px));
 }
 
 #hull-fill {
@@ -112,7 +114,7 @@
 }
 
 .vrow.hold {
-  grid-template-columns: 16px 60px auto;
+  grid-template-columns: calc(16px * var(--ui-px)) calc(60px * var(--hk)) auto;
 }
 
 .bar.thin {
@@ -148,7 +150,7 @@
 
 /* ---- Speed gauge (M6-FEEL-01): speed against the ship's top speed; brighter, with a lit icon, near the top. ---- */
 .vrow.speed {
-  grid-template-columns: 16px 104px auto;
+  grid-template-columns: calc(16px * var(--ui-px)) calc(104px * var(--hk)) auto;
 }
 
 #speed-fill {
@@ -270,9 +272,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: min(46vw, 440px);
+  max-width: min(46vw, calc(440px * var(--hk)));
   min-width: 0;
-  min-height: 36px;
+  min-height: calc(36px * var(--hk));
   padding: 4px 12px 4px 9px;
   font-size: 0.93em;
   letter-spacing: 0.02em;
@@ -313,7 +315,7 @@
 }
 
 #expedition {
-  max-width: min(46vw, 420px);
+  max-width: min(46vw, calc(420px * var(--hk)));
   padding: 1px 8px;
   font-size: 0.76em;
   color: var(--ochre-4);
@@ -324,7 +326,7 @@
 }
 
 #boss-bar {
-  width: min(360px, 44vw);
+  width: min(calc(360px * var(--hk)), 44vw);
   display: grid;
   gap: 4px;
   padding: 4px 6px 7px 10px;
@@ -388,7 +390,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: min(60vw, 480px);
+  max-width: min(60vw, calc(480px * var(--hk)));
   padding: 5px 12px;
   white-space: nowrap;
   font-weight: bold;
@@ -518,10 +520,10 @@ body.info-open #coach-layer {
 /* ---- Top right: minimap, pause (and comms while a call waits) ---- */
 #minimap {
   position: absolute;
-  right: calc(var(--pad-r) + 52px);
+  right: calc(var(--pad-r) + 8px + 44px * var(--hk));
   top: var(--pad-t);
-  width: 92px;
-  height: 62px;
+  width: calc(92px * var(--hk));
+  height: calc(62px * var(--hk));
   box-sizing: border-box;
   border: 1px solid var(--navy-2);
   border-radius: 6px;
@@ -533,9 +535,9 @@ body.info-open #coach-layer {
 
 #course {
   position: absolute;
-  right: calc(var(--pad-r) + 52px);
-  top: calc(var(--pad-t) + 66px);
-  max-width: 150px;
+  right: calc(var(--pad-r) + 8px + 44px * var(--hk));
+  top: calc(var(--pad-t) + 4px + 62px * var(--hk));
+  max-width: calc(150px * var(--hk));
   padding: 2px 6px;
   font-size: 0.75em;
   line-height: 1.3;
@@ -571,9 +573,9 @@ body.info-open #coach-layer {
   display: grid;
   place-items: center;
   align-content: center;
-  min-width: 44px;
-  width: 44px;
-  min-height: 44px;
+  min-width: calc(44px * var(--hk));
+  width: calc(44px * var(--hk));
+  min-height: calc(44px * var(--hk));
   padding: 0;
   gap: 1px;
   background: var(--hud-bg);
@@ -687,8 +689,8 @@ body.info-open #coach-layer {
   place-items: center;
   align-content: center;
   gap: 3px;
-  min-width: 104px;
-  min-height: 72px;
+  min-width: calc(104px * var(--hk));
+  min-height: calc(72px * var(--hk));
   padding: 0 10px;
   font-weight: bold;
   letter-spacing: 0.08em;
@@ -761,7 +763,7 @@ body.info-open #coach-layer {
   grid-template-columns: auto auto;
   align-items: center;
   gap: 3px 8px;
-  max-width: 236px;
+  max-width: calc(236px * var(--hk));
   padding: 5px 5px 5px 8px;
   background: var(--hud-bg);
   border-left: 2px solid var(--teal-3);
@@ -794,7 +796,7 @@ body.info-open #coach-layer {
 
 #target-bar {
   grid-column: 1;
-  width: 84px;
+  width: calc(84px * var(--hk));
   height: 5px;
 }
 
@@ -849,7 +851,7 @@ body.info-open #coach-layer {
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: min(42vw, 360px);
+  max-width: min(42vw, calc(360px * var(--hk)));
   padding: 6px 12px;
   font-size: 0.9em;
   white-space: nowrap;
@@ -900,7 +902,7 @@ body.info-open #coach-layer {
   display: grid;
   grid-template-columns: 170px minmax(0, 1fr);
   gap: 16px;
-  width: min(620px, 100%);
+  width: min(calc(620px * var(--hk)), 100%);
   max-height: calc(100% - 36px);
   margin-top: 26px;
   padding: 16px;
@@ -1028,4 +1030,23 @@ body.info-open #coach-layer {
 .row.message > .sub {
   flex: none;
   min-width: 3.6em;
+}
+
+/* ---- PC sizes (M6-UI-PC): a little larger with the screen, so it reads on a monitor; the share of the play area it
+   covers stays below a phone's. Breakpoints as src/ui/sheet.ts PC_LARGE and PC_XL. ---- */
+@media (min-width: 1200px) and (min-height: 700px) {
+  #hud {
+    --hk: 1.15;
+  }
+}
+
+@media (min-width: 1500px) and (min-height: 850px) {
+  #hud {
+    --hk: 1.3;
+  }
+
+  /* Icons at 2x, whole pixels (the vitals' icon column and the buttons grow with them). */
+  #hud .ico {
+    zoom: var(--ui-px);
+  }
 }

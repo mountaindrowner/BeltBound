@@ -1,0 +1,957 @@
+[
+ {
+  "view": "pc1280",
+  "name": "flight-hud",
+  "file": "pc1280-flight-hud.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1280",
+  "name": "menu-journal",
+  "file": "pc1280-menu-journal.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1280",
+  "name": "menu-ship",
+  "file": "pc1280-menu-ship.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1280",
+  "name": "menu-cargo",
+  "file": "pc1280-menu-cargo.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1280",
+  "name": "menu-codex",
+  "file": "pc1280-menu-codex.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1280",
+  "name": "menu-map",
+  "file": "pc1280-menu-map.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1280",
+  "name": "menu-fleet",
+  "file": "pc1280-menu-fleet.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1280",
+  "name": "menu-claims",
+  "file": "pc1280-menu-claims.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1280",
+  "name": "menu-settings",
+  "file": "pc1280-menu-settings.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1280",
+  "name": "menu-journal-messages",
+  "file": "pc1280-menu-journal-messages.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1280",
+  "name": "menu-codex-tab2",
+  "file": "pc1280-menu-codex-tab2.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1280",
+  "scene": "flight",
+  "errors": []
+ },
+ {
+  "view": "pc1280",
+  "name": "station-market",
+  "file": "pc1280-station-market.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1280",
+  "name": "station-workshop",
+  "file": "pc1280-station-workshop.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1280",
+  "name": "station-hangar",
+  "file": "pc1280-station-hangar.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1280",
+  "name": "station-jobs",
+  "file": "pc1280-station-jobs.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1280",
+  "name": "station-people",
+  "file": "pc1280-station-people.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1280",
+  "scene": "docked",
+  "errors": []
+ },
+ {
+  "view": "pc1280",
+  "name": "station-market-largest",
+  "file": "pc1280-station-market-largest.png",
+  "issues": [],
+  "fontPx": 20.93
+ },
+ {
+  "view": "pc1280",
+  "scene": "largest",
+  "errors": []
+ },
+ {
+  "view": "pc1280",
+  "name": "colony-flight",
+  "file": "pc1280-colony-flight.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1280",
+  "name": "menu-claims-colony",
+  "file": "pc1280-menu-claims-colony.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1280",
+  "scene": "colony",
+  "errors": []
+ },
+ {
+  "view": "pc1280",
+  "name": "coach-docked",
+  "file": "pc1280-coach-docked.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1280",
+  "scene": "coach",
+  "errors": []
+ },
+ {
+  "view": "pc1280",
+  "name": "coach-flight",
+  "file": "pc1280-coach-flight.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1280",
+  "name": "coach-menu-codex",
+  "file": "pc1280-coach-menu-codex.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1280",
+  "scene": "coach-flight",
+  "errors": []
+ },
+ {
+  "view": "pc1280",
+  "name": "title",
+  "file": "pc1280-title.png",
+  "issues": [],
+  "fontPx": 16.1
+ },
+ {
+  "view": "pc1600",
+  "name": "flight-hud",
+  "file": "pc1600-flight-hud.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1600",
+  "name": "menu-journal",
+  "file": "pc1600-menu-journal.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1600",
+  "name": "menu-ship",
+  "file": "pc1600-menu-ship.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1600",
+  "name": "menu-cargo",
+  "file": "pc1600-menu-cargo.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1600",
+  "name": "menu-codex",
+  "file": "pc1600-menu-codex.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1600",
+  "name": "menu-map",
+  "file": "pc1600-menu-map.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1600",
+  "name": "menu-fleet",
+  "file": "pc1600-menu-fleet.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1600",
+  "name": "menu-claims",
+  "file": "pc1600-menu-claims.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1600",
+  "name": "menu-settings",
+  "file": "pc1600-menu-settings.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1600",
+  "name": "menu-journal-messages",
+  "file": "pc1600-menu-journal-messages.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1600",
+  "name": "menu-codex-tab2",
+  "file": "pc1600-menu-codex-tab2.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1600",
+  "scene": "flight",
+  "errors": []
+ },
+ {
+  "view": "pc1600",
+  "name": "station-market",
+  "file": "pc1600-station-market.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1600",
+  "name": "station-workshop",
+  "file": "pc1600-station-workshop.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1600",
+  "name": "station-hangar",
+  "file": "pc1600-station-hangar.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1600",
+  "name": "station-jobs",
+  "file": "pc1600-station-jobs.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1600",
+  "name": "station-people",
+  "file": "pc1600-station-people.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1600",
+  "scene": "docked",
+  "errors": []
+ },
+ {
+  "view": "pc1600",
+  "name": "station-market-largest",
+  "file": "pc1600-station-market-largest.png",
+  "issues": [],
+  "fontPx": 23.66
+ },
+ {
+  "view": "pc1600",
+  "scene": "largest",
+  "errors": []
+ },
+ {
+  "view": "pc1600",
+  "name": "colony-flight",
+  "file": "pc1600-colony-flight.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1600",
+  "name": "menu-claims-colony",
+  "file": "pc1600-menu-claims-colony.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1600",
+  "scene": "colony",
+  "errors": []
+ },
+ {
+  "view": "pc1600",
+  "name": "coach-docked",
+  "file": "pc1600-coach-docked.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1600",
+  "scene": "coach",
+  "errors": []
+ },
+ {
+  "view": "pc1600",
+  "name": "coach-flight",
+  "file": "pc1600-coach-flight.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1600",
+  "name": "coach-menu-codex",
+  "file": "pc1600-coach-menu-codex.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1600",
+  "scene": "coach-flight",
+  "errors": []
+ },
+ {
+  "view": "pc1600",
+  "name": "title",
+  "file": "pc1600-title.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "pc1920",
+  "name": "flight-hud",
+  "file": "pc1920-flight-hud.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "pc1920",
+  "name": "menu-journal",
+  "file": "pc1920-menu-journal.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "pc1920",
+  "name": "menu-ship",
+  "file": "pc1920-menu-ship.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "pc1920",
+  "name": "menu-cargo",
+  "file": "pc1920-menu-cargo.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "pc1920",
+  "name": "menu-codex",
+  "file": "pc1920-menu-codex.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "pc1920",
+  "name": "menu-map",
+  "file": "pc1920-menu-map.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "pc1920",
+  "name": "menu-fleet",
+  "file": "pc1920-menu-fleet.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "pc1920",
+  "name": "menu-claims",
+  "file": "pc1920-menu-claims.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "pc1920",
+  "name": "menu-settings",
+  "file": "pc1920-menu-settings.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "pc1920",
+  "name": "menu-journal-messages",
+  "file": "pc1920-menu-journal-messages.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "pc1920",
+  "name": "menu-codex-tab2",
+  "file": "pc1920-menu-codex-tab2.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "pc1920",
+  "scene": "flight",
+  "errors": []
+ },
+ {
+  "view": "pc1920",
+  "name": "station-market",
+  "file": "pc1920-station-market.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "pc1920",
+  "name": "station-workshop",
+  "file": "pc1920-station-workshop.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "pc1920",
+  "name": "station-hangar",
+  "file": "pc1920-station-hangar.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "pc1920",
+  "name": "station-jobs",
+  "file": "pc1920-station-jobs.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "pc1920",
+  "name": "station-people",
+  "file": "pc1920-station-people.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "pc1920",
+  "scene": "docked",
+  "errors": []
+ },
+ {
+  "view": "pc1920",
+  "name": "station-market-largest",
+  "file": "pc1920-station-market-largest.png",
+  "issues": [],
+  "fontPx": 26.39
+ },
+ {
+  "view": "pc1920",
+  "scene": "largest",
+  "errors": []
+ },
+ {
+  "view": "pc1920",
+  "name": "colony-flight",
+  "file": "pc1920-colony-flight.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "pc1920",
+  "name": "menu-claims-colony",
+  "file": "pc1920-menu-claims-colony.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "pc1920",
+  "scene": "colony",
+  "errors": []
+ },
+ {
+  "view": "pc1920",
+  "name": "coach-docked",
+  "file": "pc1920-coach-docked.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "pc1920",
+  "scene": "coach",
+  "errors": []
+ },
+ {
+  "view": "pc1920",
+  "name": "coach-flight",
+  "file": "pc1920-coach-flight.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "pc1920",
+  "name": "coach-menu-codex",
+  "file": "pc1920-coach-menu-codex.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "pc1920",
+  "scene": "coach-flight",
+  "errors": []
+ },
+ {
+  "view": "pc1920",
+  "name": "title",
+  "file": "pc1920-title.png",
+  "issues": [],
+  "fontPx": 20.3
+ },
+ {
+  "view": "land",
+  "name": "flight-hud",
+  "file": "land-flight-hud.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "land",
+  "name": "menu-journal",
+  "file": "land-menu-journal.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "land",
+  "name": "menu-ship",
+  "file": "land-menu-ship.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "land",
+  "name": "menu-cargo",
+  "file": "land-menu-cargo.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "land",
+  "name": "menu-codex",
+  "file": "land-menu-codex.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "land",
+  "name": "menu-map",
+  "file": "land-menu-map.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "land",
+  "name": "menu-fleet",
+  "file": "land-menu-fleet.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "land",
+  "name": "menu-claims",
+  "file": "land-menu-claims.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "land",
+  "name": "menu-settings",
+  "file": "land-menu-settings.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "land",
+  "name": "menu-journal-messages",
+  "file": "land-menu-journal-messages.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "land",
+  "name": "menu-codex-tab2",
+  "file": "land-menu-codex-tab2.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "land",
+  "scene": "flight",
+  "errors": []
+ },
+ {
+  "view": "land",
+  "name": "station-market",
+  "file": "land-station-market.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "land",
+  "name": "station-workshop",
+  "file": "land-station-workshop.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "land",
+  "name": "station-hangar",
+  "file": "land-station-hangar.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "land",
+  "name": "station-jobs",
+  "file": "land-station-jobs.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "land",
+  "name": "station-people",
+  "file": "land-station-people.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "land",
+  "scene": "docked",
+  "errors": []
+ },
+ {
+  "view": "land",
+  "name": "station-market-largest",
+  "file": "land-station-market-largest.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "land",
+  "scene": "largest",
+  "errors": []
+ },
+ {
+  "view": "land",
+  "name": "colony-flight",
+  "file": "land-colony-flight.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "land",
+  "name": "menu-claims-colony",
+  "file": "land-menu-claims-colony.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "land",
+  "scene": "colony",
+  "errors": []
+ },
+ {
+  "view": "land",
+  "name": "coach-docked",
+  "file": "land-coach-docked.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "land",
+  "scene": "coach",
+  "errors": []
+ },
+ {
+  "view": "land",
+  "name": "coach-flight",
+  "file": "land-coach-flight.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "land",
+  "name": "coach-menu-codex",
+  "file": "land-coach-menu-codex.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "land",
+  "scene": "coach-flight",
+  "errors": []
+ },
+ {
+  "view": "land",
+  "name": "title",
+  "file": "land-title.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "name": "flight-hud",
+  "file": "port-flight-hud.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "name": "menu-journal",
+  "file": "port-menu-journal.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "name": "menu-ship",
+  "file": "port-menu-ship.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "name": "menu-cargo",
+  "file": "port-menu-cargo.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "name": "menu-codex",
+  "file": "port-menu-codex.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "name": "menu-map",
+  "file": "port-menu-map.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "name": "menu-fleet",
+  "file": "port-menu-fleet.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "name": "menu-claims",
+  "file": "port-menu-claims.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "name": "menu-settings",
+  "file": "port-menu-settings.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "name": "menu-journal-messages",
+  "file": "port-menu-journal-messages.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "name": "menu-codex-tab2",
+  "file": "port-menu-codex-tab2.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "scene": "flight",
+  "errors": []
+ },
+ {
+  "view": "port",
+  "name": "station-market",
+  "file": "port-station-market.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "name": "station-workshop",
+  "file": "port-station-workshop.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "name": "station-hangar",
+  "file": "port-station-hangar.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "name": "station-jobs",
+  "file": "port-station-jobs.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "name": "station-people",
+  "file": "port-station-people.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "scene": "docked",
+  "errors": []
+ },
+ {
+  "view": "port",
+  "name": "station-market-largest",
+  "file": "port-station-market-largest.png",
+  "issues": [],
+  "fontPx": 18.2
+ },
+ {
+  "view": "port",
+  "scene": "largest",
+  "errors": []
+ },
+ {
+  "view": "port",
+  "name": "colony-flight",
+  "file": "port-colony-flight.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "name": "menu-claims-colony",
+  "file": "port-menu-claims-colony.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "scene": "colony",
+  "errors": []
+ },
+ {
+  "view": "port",
+  "name": "coach-docked",
+  "file": "port-coach-docked.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "scene": "coach",
+  "errors": []
+ },
+ {
+  "view": "port",
+  "name": "coach-flight",
+  "file": "port-coach-flight.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "name": "coach-menu-codex",
+  "file": "port-coach-menu-codex.png",
+  "issues": [],
+  "fontPx": 14
+ },
+ {
+  "view": "port",
+  "scene": "coach-flight",
+  "errors": []
+ },
+ {
+  "view": "port",
+  "name": "title",
+  "file": "port-title.png",
+  "issues": [],
+  "fontPx": 14
+ }
+]

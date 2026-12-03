@@ -23,6 +23,8 @@ body.coach-side .ld.market {
 }
 
 .frame {
+  /* The hub's icon rail (M6-UI-PC: wider on PC sizes, where its icons are drawn at 2x). */
+  --rail-w: 60px;
   --line: var(--navy-2);
   --panel-bg: var(--navy-1);
   --gold: var(--ochre-4);
@@ -42,7 +44,7 @@ body.coach-side .ld.market {
 }
 
 .frame.with-rail {
-  grid-template-columns: 60px minmax(0, 1fr);
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
 }
 
 /* The rail runs the full height beside the header, so nine places keep (about) 44 px each. */
@@ -86,6 +88,8 @@ body.coach-side .ld.market {
 
 /* ---- Header ---- */
 .fr-head {
+  /* M6-UI-PC: the tabs' labels follow the header's own width (a coach card beside the sheet narrows it), not the window's. */
+  container: fr-head / inline-size;
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
@@ -162,6 +166,8 @@ body.coach-side .ld.market {
 }
 
 .fr-tab-item {
+  /* Never squeezed under their labels (they overlapped there): the tab row scrolls instead. */
+  flex: none;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -176,6 +182,13 @@ body.coach-side .ld.market {
 
 .fr-tab-item .ico {
   margin: 0 !important;
+}
+
+/* A narrow header (a phone, or any sheet with PIP's card beside it): icon tabs, the label stays the tab's name. */
+@container fr-head (max-width: 639px) {
+  .fr-tab-item .lbl {
+    display: none;
+  }
 }
 
 .fr-tab-item[aria-selected='true'] {
@@ -407,6 +420,8 @@ body.coach-side .ld.market {
 }
 
 .ld-detail {
+  /* M6-UI-PC: a wide detail pane lays its words and its facts side by side (see the PC sizes block below). */
+  container: detail / inline-size;
   padding: 10px 14px 14px;
   min-width: 0;
   min-height: 0;
@@ -560,6 +575,11 @@ body.coach-side .ld.market {
   gap: 8px;
   align-content: start;
   min-width: 0;
+}
+
+/* The detail's body as one box only where it is a column of its own (PC sizes); elsewhere its parts flow as before. */
+.dt-body {
+  display: contents;
 }
 
 .dt-head h3 {
@@ -1495,7 +1515,7 @@ body:not(.reduce-motion) .dialogue-frame .dlg-next {
 
 /* ---- Mirrored controls: the rail and the detail come to the left, where the action thumb is ---- */
 #stage.mirrored .frame.with-rail {
-  grid-template-columns: minmax(0, 1fr) 60px;
+  grid-template-columns: minmax(0, 1fr) var(--rail-w);
 }
 
 #stage.mirrored .frame.with-rail .fr-rail {
@@ -1586,39 +1606,43 @@ body:not(.reduce-motion) .dialogue-frame .dlg-next {
   }
 }
 
-:root[data-text-size='largest'] .ld,
-:root[data-text-size='largest'] #stage.mirrored .ld {
-  grid-template-columns: minmax(0, 1fr);
-}
+/* ---- The Largest text size on phones and tablets: one pane, the detail replacing the list (src/ui/sheet.ts twoPane).
+   On a PC screen (M6-UI-PC, 1280x720 and up) there is room for both panes, so these do not apply there. ---- */
+@media not all and (min-width: 1200px) and (min-height: 700px) {
+  :root[data-text-size='largest'] .ld,
+  :root[data-text-size='largest'] #stage.mirrored .ld {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-:root[data-text-size='largest'] .ld.market:not(.show-detail),
-:root[data-text-size='largest'] .ld.workshop:not(.show-detail) {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-}
+  :root[data-text-size='largest'] .ld.market:not(.show-detail),
+  :root[data-text-size='largest'] .ld.workshop:not(.show-detail) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
 
-:root[data-text-size='largest'] .ld:not(.show-detail) > .ld-detail,
-:root[data-text-size='largest'] .ld.show-detail > .ld-list {
-  display: none;
-}
+  :root[data-text-size='largest'] .ld:not(.show-detail) > .ld-detail,
+  :root[data-text-size='largest'] .ld.show-detail > .ld-list {
+    display: none;
+  }
 
-:root[data-text-size='largest'] .ld.show-detail .ld-back {
-  display: inline-flex !important;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-}
+  :root[data-text-size='largest'] .ld.show-detail .ld-back {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
 
-:root[data-text-size='largest'] .fr-tab-item .lbl,
-:root[data-text-size='largest'] .fr-sub {
-  display: none;
-}
+  :root[data-text-size='largest'] .fr-tab-item .lbl,
+  :root[data-text-size='largest'] .fr-sub {
+    display: none;
+  }
 
-:root[data-text-size='largest'] .set-grid {
-  grid-template-columns: minmax(0, 1fr);
-}
+  :root[data-text-size='largest'] .set-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-:root[data-text-size='largest'] .split-fig {
-  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  :root[data-text-size='largest'] .split-fig {
+    grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1787,4 +1811,186 @@ body.reduce-motion .fr-bottom-item {
   line-height: 36px;
   letter-spacing: 8px;
   color: #bfe9ff;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * PC sizes (M6-UI-PC, owner playtest 2026-11-30: "detail panes leave large empty areas at 1600x900"). The type
+ * grows with the screen (--ui-k in src/ui/hud.css); here the panes use the width: a wider list, a wider detail whose
+ * words and facts sit side by side, larger pictures at whole-pixel scales, and the rail and bottom bar icons at 2x
+ * on a desktop monitor. Breakpoints as src/ui/sheet.ts PC_LARGE and PC_XL; phones and landscape phones match none.
+ * ------------------------------------------------------------------------------------------------------------- */
+@media (min-width: 1200px) and (min-height: 700px) {
+  .ld {
+    grid-template-columns: minmax(17em, 30%) minmax(0, 1fr);
+  }
+
+  #stage.mirrored .ld {
+    grid-template-columns: minmax(0, 1fr) minmax(17em, 30%);
+  }
+
+  .ld.cargo {
+    grid-template-columns: minmax(19em, 34%) minmax(0, 1fr);
+  }
+
+  #stage.mirrored .ld.cargo {
+    grid-template-columns: minmax(0, 1fr) minmax(19em, 34%);
+  }
+
+  /* The ship's column is never narrower than its (larger) figure. */
+  .ld.workshop {
+    grid-template-columns: minmax(max-content, 22%) minmax(16em, 26%) minmax(0, 1fr);
+  }
+
+  #stage.mirrored .ld.workshop {
+    grid-template-columns: minmax(0, 1fr) minmax(16em, 26%) minmax(max-content, 22%);
+  }
+
+  .split-fig {
+    grid-template-columns: minmax(max-content, 34%) minmax(0, 1fr);
+  }
+
+  .ld-list {
+    padding: 10px 10px 14px;
+  }
+
+  .ld-detail {
+    padding: 14px 24px 20px;
+  }
+
+  .dt {
+    gap: 18px;
+  }
+
+  .dt-text {
+    max-width: 64ch;
+  }
+
+  .dialogue-frame .speech {
+    max-width: 64ch;
+  }
+
+  .settings {
+    padding: 16px 24px;
+  }
+
+  .set-grid {
+    gap: 8px 18px;
+  }
+
+  /* The station's interior shows through the middle; the scrim follows the wider lists. */
+  .dock-scrim {
+    background:
+      linear-gradient(to right, color-mix(in srgb, var(--navy-0) 86%, transparent) 0 22%, color-mix(in srgb, var(--navy-0) 70%, transparent) 34%),
+      linear-gradient(to bottom, color-mix(in srgb, var(--navy-0) 25%, transparent), transparent 40%);
+  }
+
+  /* PIP's card beside the market: the detail keeps the larger share. */
+  body.coach-side .ld.market {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr) minmax(0, 1.35fr);
+  }
+
+  /* A narrow detail (three columns and PIP's card): the picture above the words, not beside them. */
+  @container detail (max-width: 27em) {
+    .dt.with-pic {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dt.with-pic > .dt-pic {
+      justify-self: start;
+    }
+  }
+
+  /* A wide detail: the words and the buttons on the left, the body (objectives, facts, stats) on the right. */
+  @container detail (min-width: 46em) {
+    .dt-split > .dt-main {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      column-gap: 32px;
+    }
+
+    .dt-split > .dt-main > .dt-head {
+      grid-column: 1 / -1;
+    }
+
+    .dt-split > .dt-main > .dt-text,
+    .dt-split > .dt-main > .btns {
+      grid-column: 1;
+      align-self: start;
+    }
+
+    .dt-split > .dt-main > .dt-body {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      grid-column: 2;
+      grid-row: 2 / span 2;
+      padding-left: 20px;
+      border-left: 1px solid var(--line);
+    }
+  }
+}
+
+@media (min-width: 1500px) and (min-height: 850px) {
+  .frame {
+    --rail-w: 84px;
+  }
+
+  .fr-head {
+    min-height: 64px;
+  }
+
+  .fr-lead,
+  .fr-icon {
+    width: 56px;
+    min-width: 56px;
+    height: 56px;
+  }
+
+  /* The big navigation icons at 2x (24 px art, whole pixels). */
+  .fr-lead .ico,
+  .fr-rail-item .ico,
+  .fr-bottom-item .ico {
+    zoom: 2;
+  }
+
+  .fr-rail-item {
+    max-height: 84px;
+  }
+
+  /* The reserved Crew place keeps its small icon (and its short height). */
+  .fr-rail-item:disabled .ico {
+    zoom: 1;
+  }
+
+  .fr-bottom-item {
+    min-height: 76px;
+  }
+
+  /* Goods in the hold at 3x (16 px art). */
+  .cell .ico {
+    transform: scale(3);
+  }
+
+  /* Pictures in the detail: portraits at 2x, item art at 3x (it is drawn at 2x), plates at 3x. */
+  .dt-pic {
+    min-width: 128px;
+    min-height: 128px;
+    padding: 10px;
+  }
+
+  .dt-pic .portrait-frame {
+    zoom: 2;
+  }
+
+  /* Item art at 3x (it is drawn at 2x) where the detail has the room for it. */
+  @container detail (min-width: 30em) {
+    .dt-pic .art-item {
+      zoom: 1.5;
+    }
+  }
+
+  .art-plate .art-img {
+    width: 384px;
+    height: 384px;
+  }
 }

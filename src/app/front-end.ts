@@ -7,6 +7,7 @@ import { afterStory, pilotNext, type PilotAction, type PilotStep } from '../rend
 import { BOOT_MS, FADE_IN_MS, INTRO_BEATS, introSkip, introTap, introTick, introView, startIntro, textStartMs, type IntroState } from '../render/intro-script.ts';
 import { drawWordmark, WORDMARK_H, WORDMARK_W } from '../render/wordmark.ts';
 import { h } from '../ui/dom.ts';
+import { PC_LARGE, PC_XL } from '../ui/sheet.ts';
 import { nameField, pilotFace, portraitPicker, type PilotArt } from '../ui/pilot.ts';
 import { withPilotName } from '../domain/pilot.ts';
 import { confirmSheet, creditsSheet, menuView, settingsSheet, type TitleSettings, type TitleSheet } from '../ui/title.ts';
@@ -505,8 +506,10 @@ export class FrontEnd {
   private layout(): void {
     this.pixel?.resize();
     const dpr = window.devicePixelRatio || 1;
-    const target = Math.min(300, Math.max(180, window.innerWidth * 0.32));
-    const k = Math.max(1, Math.round((target * dpr) / WORDMARK_W));
+    // M6-UI-PC: a larger wordmark on a PC screen, kept inside the title column (whole pixels, rounded down there).
+    const pc = window.matchMedia?.(PC_XL).matches ? 470 : window.matchMedia?.(PC_LARGE).matches ? 400 : 0;
+    const target = Math.min(pc || 300, Math.max(180, window.innerWidth * 0.32));
+    const k = Math.max(1, (pc ? Math.floor : Math.round)((target * dpr) / WORDMARK_W));
     this.wordmark.style.width = `${(WORDMARK_W * k) / dpr}px`;
     this.wordmark.style.height = `${(WORDMARK_H * k) / dpr}px`;
   }

@@ -86,7 +86,8 @@
   left: var(--pad-l);
   top: var(--pad-t);
   bottom: var(--pad-b);
-  width: min(330px, 42vw);
+  /* M6-UI-PC: wider with the type on a PC screen (--ui-k is 1 on phones). */
+  width: min(calc(330px * var(--ui-k) * var(--ui-k)), 42vw);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -222,7 +223,7 @@
 }
 
 #front-sheet .sheet {
-  width: min(100%, 440px);
+  width: min(100%, calc(440px * var(--ui-k)));
 }
 
 #front-sheet .credit-head {
@@ -241,7 +242,7 @@
   left: 50%;
   bottom: calc(var(--pad-b) + 4px);
   transform: translateX(-50%);
-  width: min(620px, calc(100% - 2 * var(--pad-l)));
+  width: min(calc(620px * var(--ui-k)), calc(100% - 2 * var(--pad-l)));
   box-sizing: border-box;
   padding: 8px 14px 10px;
   border: 2px solid var(--navy-2);
@@ -364,7 +365,7 @@
   position: absolute;
   top: calc(var(--pad-t) + 34px);
   left: var(--pad-l);
-  max-width: min(300px, 45vw);
+  max-width: min(calc(300px * var(--ui-k)), 45vw);
   padding: 8px 12px;
   border: 3px double var(--red-3);
   background: rgb(8 13 25 / 82%);
