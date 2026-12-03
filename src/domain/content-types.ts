@@ -149,8 +149,12 @@ export interface HullDef {
   readonly spriteByModule: Readonly<Record<string, string>>;
   /** speed: top speed in world units per second. */
   readonly base: { readonly cargo: number; readonly power: number; readonly hull: number; readonly shield: number; readonly speed: number };
-  /** Weapon slots carry their hardpoint's mount (content/combat.json `mounts`): where its gun can fire. */
-  readonly slots: readonly { readonly id: string; readonly type: SlotType; readonly mount?: HullMountKind | undefined }[];
+  /**
+   * Weapon slots carry their hardpoint's mount (content/combat.json `mounts`): where its gun can fire; and where the
+   * hardpoint sits on the hull (`at`, world units from the hull's pivot with the ship facing north, x right, y down:
+   * the art's slot anchor, kept equal to it by tests/unit/hardpoints.test.ts). Missiles leave from there (M6-FIX-02).
+   */
+  readonly slots: readonly { readonly id: string; readonly type: SlotType; readonly mount?: HullMountKind | undefined; readonly at?: readonly [number, number] | undefined }[];
 }
 
 export interface StationDef {
@@ -1420,6 +1424,8 @@ export interface EscortOfferDef {
   /** Share of hostile fire at you each escort ship within `range` of you takes instead, permille (capped at 600 for the wing). */
   readonly coverPermille: number;
   readonly collisionRadius: number;
+  /** Its guns' mount and how fast an escort ship turns to bring them to bear (M6-FIX-02; arcs as for hostiles). */
+  readonly mount: EnemyMountDef;
   readonly description: string;
 }
 

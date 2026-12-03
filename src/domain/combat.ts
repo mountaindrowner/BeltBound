@@ -22,7 +22,7 @@ import { falserockHome, falserockKilled, falserockMove } from './falserocks.ts';
 import { agitationPermille, aimedAt, coreGuarded, launchParts, partDown, partOf, partPlace } from './parts.ts';
 import { sentryDown, sentryOf } from './vaults.ts';
 import { handOverRescues } from './rescue.ts';
-import { gunsToBear, hostileBears, hostileFacing, hostileTurn } from './arcs.ts';
+import { bearingInArc, gunsToBear, hardpointOffset, HOSTILE_GUN_BEAT, hostileBears, hostileFacing, hostileHardpoint, hostileTurn, relativeBearing, slotHardpoint } from './arcs.ts';
 
 export { applyHit } from './damage.ts';
 
@@ -295,7 +295,8 @@ function scoopShed(content: Content, state: GameState, events: GameEvent[], from
 
 /**
  * The escort wing's guns (src/domain/expeditions.ts) on one hostile this tick: every escort ship within its range
- * fires continuously at the offer's damage type, through the same shields, walls, plates and armour as your guns.
+ * whose guns bear (inside its mount's arcs at its heading, src/domain/arcs.ts) fires continuously at the offer's
+ * damage type, through the same shields, walls, plates and armour as your guns.
  * They engage what you have selected, and the lead hostile while it is attacking; never a patrol that is not.
  */
 function escortVolley(content: Content, state: GameState, def: EnemyDef, enemy: EnemyState, events: GameEvent[]): { enemy: EnemyState; struck: boolean } {
@@ -312,6 +313,8 @@ function escortVolley(content: Content, state: GameState, def: EnemyDef, enemy: 
   for (const ship of escort.ships) {
     if (e.hull <= 0) break;
     if (Math.hypot(ship.x - e.x, ship.y - e.y) > offer.range + def.collisionRadius) continue;
+    // Its guns fire only inside their mount's arcs (M6-FIX-02); the ship turns to bring them to bear (stepEscort).
+    if (!bearingInArc(content.combat, offer.mount.kind, relativeBearing(ship.heading, ship.x, ship.y, e.x, e.y))) continue;
     e = strikeHostile(content, def, e, base, weapon, state.tick, disabledAtStart, tally, events, ship, false).enemy;
     struck = true;
   }
@@ -325,6 +328,8 @@ interface Launch {
   readonly base: number;
   /** A spore burst (a spore ray's), else null. */
   readonly spores?: { readonly dps: number; readonly seconds: number; readonly sensorSeconds: number } | null;
+  /** Where it leaves from: the launching gun's hardpoint (M6-FIX-02); the launcher's centre when absent. */
+  readonly origin?: { readonly x: number; readonly y: number };
 }
 
 /**
@@ -354,7 +359,8 @@ function playerVolley(content: Content, def: EnemyDef, enemy: EnemyState, stats:
     const raw = g.def.cadenceTicks > 1 ? shotDamage(g.def) : tickDamage(g.def);
     const base = Math.floor((Math.floor((raw * output) / 1000) * hitPermille(g.def, def.collisionRadius, rules.tracking)) / 1000);
     if (g.def.missile !== null) {
-      launches.push({ weapon: g.def, base });
+      // From its rack's hardpoint on the hull, turned with the ship (M6-FIX-02), as the renderer draws it.
+      launches.push({ weapon: g.def, base, origin: playerLaunchPoint(content, state, g.slot) });
       continue;
     }
     const r = strikeHostile(content, def, e, base, g.def, tick, disabledAtStart, tally, events, state.ship, guarded);
@@ -369,14 +375,39 @@ function playerVolley(content: Content, def: EnemyDef, enemy: EnemyState, stats:
   return { enemy: e, struck: true, ceaseFire, heat, launches };
 }
 
-/** Put missiles into the air from (x, y) toward `target`. */
-function launch(state: GameState, systems: ShipSystemsState, from: string, target: string, x: number, y: number, tx: number, ty: number, shots: readonly Launch[], events: GameEvent[]): ShipSystemsState {
+/**
+ * Where a missile from the player's gun in `slot` leaves: that slot's hardpoint on the hull (content/hulls.json `at`),
+ * turned with the ship; the ship's centre if the slot has none. Missiles launch from their rack, not the hull's middle
+ * (M6-FIX-02; the renderer draws them from the rack's muzzle and eases the barrel's few pixels onto this point).
+ */
+export function playerLaunchPoint(content: Content, state: Pick<GameState, 'ship' | 'hullId'>, slot: string): { x: number; y: number } {
+  const at = slotHardpoint(content, state.hullId, slot);
+  if (at === null) return { x: state.ship.x, y: state.ship.y };
+  const o = hardpointOffset(at, state.ship.heading);
+  return { x: state.ship.x + o.x, y: state.ship.y + o.y };
+}
+
+/**
+ * Where a hostile's missile leaves when launched on `tick` at (tx, ty): the hardpoint its gun fires from on that beat
+ * (src/domain/arcs.ts `hostileHardpoint`), turned with its hull; its centre if it has no hull hardpoints (a creature).
+ */
+export function hostileLaunchPoint(content: Content, def: EnemyDef, enemy: Pick<EnemyState, 'x' | 'y' | 'heading'>, tx: number, ty: number, tick: number): { x: number; y: number } {
+  const at = hostileHardpoint(content, def, relativeBearing(enemy.heading, enemy.x, enemy.y, tx, ty), Math.floor(tick / HOSTILE_GUN_BEAT));
+  if (at === null) return { x: enemy.x, y: enemy.y };
+  const o = hardpointOffset(at, enemy.heading);
+  return { x: enemy.x + o.x, y: enemy.y + o.y };
+}
+
+/** Put missiles into the air toward `target`, each from its own origin (else from (x, y), the launcher). */
+function launch(state: GameState, systems: ShipSystemsState, from: string, target: string, cx: number, cy: number, tx: number, ty: number, shots: readonly Launch[], events: GameEvent[]): ShipSystemsState {
   if (shots.length === 0) return systems;
   let next = systems.nextMissile;
   const added: MissileState[] = [];
   for (const shot of shots) {
     const m = shot.weapon.missile!;
     const id = `missile.${next++}`;
+    const x = shot.origin?.x ?? cx;
+    const y = shot.origin?.y ?? cy;
     added.push({ id, from, target, x, y, heading: Math.atan2(tx - x, -(ty - y)) + 0, speed: m.speed, damage: shot.base, type: shot.weapon.type, hullPermille: shot.weapon.hullPermille, shieldPermille: shot.weapon.shieldPermille, disablePermille: shot.weapon.disablePermille, expiresTick: state.tick + m.lifeSeconds * SIM_HZ, spores: shot.spores ?? null });
     events.push({ type: 'MissileLaunched', missile: id, from, target });
   }
@@ -445,7 +476,9 @@ function hitPlayer(content: Content, state: GameState, side: PlayerSide, weapon:
 function enemyFireAtPlayer(content: Content, state: GameState, side: PlayerSide, enemy: EnemyState, weapon: WeaponDef, stats: ShipStats, events: GameEvent[], spores: Launch['spores'] = null): PlayerSide {
   if (weapon.missile !== null) {
     if (!firesOn(weapon, state.tick, Number(enemy.id.slice(enemy.id.lastIndexOf('.') + 1)) * 5)) return side;
-    return { ...side, systems: launch(state, side.systems, enemy.id, 'player', enemy.x, enemy.y, state.ship.x, state.ship.y, [{ weapon, base: shotDamage(weapon), spores }], events) };
+    const def = content.enemies.get(enemy.def);
+    const origin = def ? hostileLaunchPoint(content, def, enemy, state.ship.x, state.ship.y, state.tick) : { x: enemy.x, y: enemy.y };
+    return { ...side, systems: launch(state, side.systems, enemy.id, 'player', enemy.x, enemy.y, state.ship.x, state.ship.y, [{ weapon, base: shotDamage(weapon), spores, origin }], events) };
   }
   if (!firesOn(weapon, state.tick)) return side;
   return hitPlayer(content, state, side, weapon, weapon.cadenceTicks > 1 ? shotDamage(weapon) : tickDamage(weapon), stats, events);

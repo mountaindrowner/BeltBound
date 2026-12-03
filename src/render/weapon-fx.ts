@@ -1,3 +1,4 @@
+import { HOSTILE_GUN_BEAT } from '../domain/arcs.ts';
 import { SIM_HZ } from '../domain/clock.ts';
 import { GUN_STAGGER } from '../domain/combat.ts';
 import type { MountKind, WeaponDef } from '../domain/content-types.ts';
@@ -47,8 +48,11 @@ export const SIDE_LOOKS: Readonly<Record<ShotSide, SideLook>> = {
 
 /** A hostile bolt's hot core (hazard-red 4): the same for every hostile gun, so "theirs" is one look. */
 export const HOSTILE_CORE = 0xffd6a8;
-/** How often a hostile's continuous fire is drawn as a bolt (ticks), and how fast those bolts fly (px/s). */
-export const HOSTILE_BOLT_EVERY = 9;
+/**
+ * How often a hostile's continuous fire is drawn as a bolt (ticks), and how fast those bolts fly (px/s). The beat is
+ * the simulation's (a broadside's missiles leave the gun of that beat, src/domain/arcs.ts `hostileHardpoint`).
+ */
+export const HOSTILE_BOLT_EVERY = HOSTILE_GUN_BEAT;
 export const HOSTILE_BOLT_SPEED = 330;
 
 /**
@@ -83,10 +87,10 @@ export function muzzleOffset(ax: number, ay: number, heading: number, gunAngle: 
 }
 
 /**
- * Missiles leave the muzzle too (M6-FIX-01; DECISIONS "Every shot leaves its gun's muzzle"). The simulation puts a
- * missile up at the launcher's centre (it has no hardpoint positions: those are art anchors); the missile is drawn
- * from the launching gun's muzzle and eases onto its simulated path over MISSILE_LAUNCH_EASE ticks, so it never
- * appears out of the hull's middle and never strays from where its hit is decided.
+ * Missiles leave the muzzle too (M6-FIX-01; DECISIONS "Every shot leaves its gun's muzzle"). Since M6-FIX-02 the
+ * simulation puts a missile up at its rack's hardpoint (content/hulls.json `at`, equal to the art's slot anchor); the
+ * missile is drawn from the kit's barrel tip and eases the few pixels left between the two (`muzzle` minus the
+ * hardpoint) onto its simulated path over MISSILE_LAUNCH_EASE ticks, so it never strays from where its hit is decided.
  */
 export const MISSILE_LAUNCH_EASE = 9;
 
@@ -103,7 +107,7 @@ export function launchingGun(weapons: readonly { readonly def: WeaponDef }[], ex
   return weapons.findIndex((w, i) => w.def.missile !== null && firesOn(w.def, missileLaunchTick(expiresTick, w.def.missile), i * GUN_STAGGER));
 }
 
-/** Where a missile is drawn `age` ticks after launch: its simulated point plus what remains of the muzzle's offset. */
+/** Where a missile is drawn `age` ticks after launch: its simulated point plus what remains of the muzzle's offset from where the simulation launched it. */
 export function missileDrawPoint(x: number, y: number, muzzle: { readonly x: number; readonly y: number } | null, age: number): { x: number; y: number } {
   if (muzzle === null || age >= MISSILE_LAUNCH_EASE) return { x, y };
   const k = 1 - Math.max(0, age) / MISSILE_LAUNCH_EASE;

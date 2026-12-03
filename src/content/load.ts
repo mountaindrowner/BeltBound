@@ -120,7 +120,7 @@ const hullSchema = z.strictObject({
   spriteByModule: z.record(id('module'), z.string().min(1)).default({}),
   collisionRadius: z.number().positive(),
   base: z.strictObject({ cargo: quantity, power: quantity, hull: z.number().int().min(1).max(100_000), shield: z.number().int().min(0).max(100_000), speed: z.number().positive().max(400) }),
-  slots: z.array(z.strictObject({ id: z.string().regex(/^[a-z]+-\d+$/), type: slotType, mount: z.enum(['fixed', 'port', 'starboard', 'turret']).optional() })).min(1),
+  slots: z.array(z.strictObject({ id: z.string().regex(/^[a-z]+-\d+$/), type: slotType, mount: z.enum(['fixed', 'port', 'starboard', 'turret']).optional(), at: z.tuple([z.number().int().min(-200).max(200), z.number().int().min(-200).max(200)]).optional() })).min(1),
 });
 const weighted = z.array(z.strictObject({ resource: id('resource'), weight: z.number().int().min(1) })).min(1);
 const sectorSchema = z.strictObject({
@@ -861,6 +861,9 @@ export function loadContent(raw: RawContent): Content {
     for (const slot of hull.slots) {
       if (slot.type === 'weapon' && slot.mount === undefined) errors.push(`${hull.id}: weapon slot ${slot.id} needs a mount (fixed, port, starboard or turret)`);
       if (slot.type !== 'weapon' && slot.mount !== undefined) errors.push(`${hull.id}: ${slot.id} is not a weapon slot and cannot have a mount`);
+      // Its hardpoint's place on the hull (M6-FIX-02): missiles leave from it.
+      if (slot.type === 'weapon' && slot.at === undefined) errors.push(`${hull.id}: weapon slot ${slot.id} needs its hardpoint position (at)`);
+      if (slot.type !== 'weapon' && slot.at !== undefined) errors.push(`${hull.id}: ${slot.id} is not a weapon slot and has no hardpoint position`);
     }
   }
   // A creature's bite or a construct's pulse has no gun to point; a crewed ship's guns always do.
@@ -1435,6 +1438,7 @@ const expeditionsSchema = z.strictObject({
           damageType: z.enum(['kinetic', 'energy', 'ion', 'explosive']).default('kinetic'),
           coverPermille: z.number().int().min(0).max(300),
           collisionRadius: z.number().positive().max(80),
+          mount: z.strictObject({ kind: mountKind, turnDegreesPerSecond: z.number().int().min(10).max(720) }),
           description: z.string().min(1).max(200),
         }),
       ).max(4).default([]),
@@ -1499,6 +1503,8 @@ function loadExpeditions(raw: unknown, sectors: ReadonlyMap<string, SectorDef>, 
     if (x.manifest.some((m) => m.kind === 'escort' && m.required)) errors.push(`${x.id}: escorts are a choice, never required to launch`);
     for (const o of x.escorts) if (!factions.has(o.faction)) errors.push(`${x.id}/${o.id}: unknown ${o.faction}`);
     if (new Set(x.escorts.map((o) => o.id)).size !== x.escorts.length) errors.push(`${x.id}: duplicate escort ids`);
+    // Escort ships are crewed ships: their guns sit on a mount with arcs (M6-FIX-02), never all round.
+    for (const o of x.escorts) if (o.mount.kind === 'omni') errors.push(`${x.id}/${o.id}: an escort's guns need a mount with arcs, not omni`);
     if (x.events.some((e, i) => i > 0 && e.atSeconds < x.events[i - 1]!.atSeconds)) errors.push(`${x.id}: timed events run in order`);
     const cps = x.haul.checkpoints;
     if (cps.some((c, i) => i > 0 && c.units <= cps[i - 1]!.units)) errors.push(`${x.id}: checkpoints rise`);

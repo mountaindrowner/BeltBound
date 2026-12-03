@@ -19,7 +19,7 @@ import type { EnemyState } from '../domain/state.ts';
 import { kitPlacements, tracerStyle, weaponMounts } from './weapon-mounts.ts';
 import { barrelLength, boltsInFlight, easeGun, flightTicks, HOSTILE_BOLT_EVERY, HOSTILE_BOLT_SPEED, HOSTILE_CORE, hostileGunAnchor, launchingGun, missileDrawPoint, missileLaunchTick, muzzleOffset } from './weapon-fx.ts';
 import { drawBeam, drawBolt, drawFlash, drawMissile } from './weapon-draw.ts';
-import { gunBearings, hostileBears, mountAim, relativeBearing } from '../domain/arcs.ts';
+import { gunBearings, hardpointOffset, HOSTILE_GUN_BEAT, hostileBears, hostileHardpoint, mountAim, relativeBearing, slotHardpoint } from '../domain/arcs.ts';
 import type { EnemyDef, MountKind } from '../domain/content-types.ts';
 import { sectorOf } from '../domain/commands.ts';
 import { edgeDepth } from '../domain/edge.ts';
@@ -1476,7 +1476,8 @@ export class FlightScene extends Phaser.Scene {
 
   /**
    * Missiles in flight, side-coded (src/render/weapon-fx.ts): ours teal-rimmed with an unbroken trail, theirs coral with
-   * a dotted one. Each is drawn out of the muzzle that launched it, easing onto its simulated path (M6-FIX-01).
+   * a dotted one. Each is drawn out of the muzzle that launched it, easing onto its simulated path (M6-FIX-01); the
+   * simulation already launches it from that gun's hardpoint (M6-FIX-02), so only the barrel's few pixels ease.
    */
   private drawMissiles(g: Phaser.GameObjects.Graphics, heading: number): void {
     const { game } = this.deps;
@@ -1491,7 +1492,10 @@ export class FlightScene extends Phaser.Scene {
         const w = i < 0 ? undefined : stats.weapons[i];
         if (w?.def.missile) {
           age = state.tick - missileLaunchTick(m.expiresTick, w.def.missile);
-          muzzle = this.playerMuzzle(w.slot, mounts[i]!, heading);
+          const tip = this.playerMuzzle(w.slot, mounts[i]!, heading);
+          const at = slotHardpoint(game.content, state.hullId, w.slot);
+          const from = at === null ? { x: 0, y: 0 } : hardpointOffset(at, heading);
+          muzzle = { x: tip.x - from.x, y: tip.y - from.y };
         }
       } else {
         const enemy = hostileById(state, m.from);
@@ -1502,7 +1506,10 @@ export class FlightScene extends Phaser.Scene {
           age = state.tick - launched;
           const point = enemy.aim === null ? null : aimPoint(game.content, state, enemy.aim);
           const bearing = relativeBearing(enemy.heading, enemy.x, enemy.y, point?.x ?? state.ship.x, point?.y ?? state.ship.y);
-          muzzle = this.hostileMuzzle(enemy, def, bearing, Math.floor(launched / HOSTILE_BOLT_EVERY));
+          const tip = this.hostileMuzzle(enemy, def, bearing, Math.floor(launched / HOSTILE_BOLT_EVERY));
+          const at = hostileHardpoint(game.content, def, bearing, Math.floor(launched / HOSTILE_GUN_BEAT));
+          const from = at === null ? { x: 0, y: 0 } : hardpointOffset(at, quantizeHeading(enemy.heading));
+          muzzle = { x: tip.x - from.x, y: tip.y - from.y };
         }
       }
       const p = missileDrawPoint(m.x, m.y, muzzle, age);

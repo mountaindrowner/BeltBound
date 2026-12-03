@@ -1,0 +1,359 @@
+{
+ "missiles-and-pickets": {
+  "errors": [],
+  "screenshots": [
+   "missiles-and-pickets-1.png",
+   "missiles-and-pickets-2.png",
+   "missiles-and-pickets-3.png",
+   "missiles-and-pickets-4.png"
+  ],
+  "missiles": [
+   {
+    "id": "missile.1",
+    "from": "player",
+    "ageTicksWhenSeen": 0,
+    "fromLauncherCentre": 18.36,
+    "nearestHardpoint": {
+     "slot": "weapon-3",
+     "d": 0
+    }
+   },
+   {
+    "id": "missile.2",
+    "from": "player",
+    "ageTicksWhenSeen": 0,
+    "fromLauncherCentre": 12.17,
+    "nearestHardpoint": {
+     "slot": "weapon-1",
+     "d": 0
+    }
+   },
+   {
+    "id": "missile.3",
+    "from": "enemy.instance.50",
+    "ageTicksWhenSeen": 0,
+    "fromLauncherCentre": 14.56,
+    "nearestHardpoint": {
+     "slot": "hull.ragline.sifter weapon-1",
+     "d": 0
+    }
+   },
+   {
+    "id": "missile.4",
+    "from": "player",
+    "ageTicksWhenSeen": 0,
+    "fromLauncherCentre": 18.36,
+    "nearestHardpoint": {
+     "slot": "weapon-3",
+     "d": 0
+    }
+   },
+   {
+    "id": "missile.5",
+    "from": "player",
+    "ageTicksWhenSeen": 0,
+    "fromLauncherCentre": 12.17,
+    "nearestHardpoint": {
+     "slot": "weapon-1",
+     "d": 0
+    }
+   }
+  ],
+  "escortsFirst": [
+   {
+    "tick": 3,
+    "life": 220000,
+    "ships": [
+     0.279,
+     0.279,
+     0.279
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 4,
+    "life": 220000,
+    "ships": [
+     0.372,
+     0.372,
+     0.372
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 5,
+    "life": 220000,
+    "ships": [
+     0.465,
+     0.465,
+     0.465
+    ],
+    "ship": 0
+   }
+  ],
+  "escortsEvery10": [
+   {
+    "tick": 3,
+    "life": 220000,
+    "ships": [
+     0.279,
+     0.279,
+     0.279
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 13,
+    "life": 218600,
+    "ships": [
+     1.21,
+     1.208,
+     1.21
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 23,
+    "life": 212600,
+    "ships": [
+     1.206,
+     1.017,
+     1.144
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 33,
+    "life": 206600,
+    "ships": [
+     1.086,
+     0.848,
+     1.034
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 43,
+    "life": 200600,
+    "ships": [
+     0.968,
+     0.694,
+     0.927
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 53,
+    "life": 168344,
+    "ships": [
+     0.851,
+     0.55,
+     0.822
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 63,
+    "life": 133148,
+    "ships": [
+     0.736,
+     0.414,
+     0.717
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 73,
+    "life": 127628,
+    "ships": [
+     0.621,
+     0.284,
+     0.613
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 83,
+    "life": 122108,
+    "ships": [
+     0.506,
+     0.158,
+     0.509
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 93,
+    "life": 86912,
+    "ships": [
+     0.425,
+     0.071,
+     0.436
+    ],
+    "ship": 0
+   }
+  ]
+ },
+ "klykk-turrets-astern": {
+  "errors": [],
+  "screenshots": [
+   "klykk-turrets-astern-1.png",
+   "klykk-turrets-astern-2.png",
+   "klykk-turrets-astern-3.png",
+   "klykk-turrets-astern-4.png"
+  ],
+  "missiles": [
+   {
+    "id": "missile.1",
+    "from": "player",
+    "ageTicksWhenSeen": 0,
+    "fromLauncherCentre": 18.36,
+    "nearestHardpoint": {
+     "slot": "weapon-3",
+     "d": 0
+    }
+   },
+   {
+    "id": "missile.2",
+    "from": "player",
+    "ageTicksWhenSeen": 0,
+    "fromLauncherCentre": 18.36,
+    "nearestHardpoint": {
+     "slot": "weapon-3",
+     "d": 0
+    }
+   },
+   {
+    "id": "missile.3",
+    "from": "player",
+    "ageTicksWhenSeen": 0,
+    "fromLauncherCentre": 12.17,
+    "nearestHardpoint": {
+     "slot": "weapon-1",
+     "d": 0
+    }
+   }
+  ],
+  "escortsFirst": [
+   {
+    "tick": 3,
+    "life": 180000,
+    "ships": [
+     0.14,
+     -0.14
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 4,
+    "life": 180000,
+    "ships": [
+     0.186,
+     -0.186
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 5,
+    "life": 180000,
+    "ships": [
+     0.233,
+     -0.233
+    ],
+    "ship": 0
+   }
+  ],
+  "escortsEvery10": [
+   {
+    "tick": 3,
+    "life": 180000,
+    "ships": [
+     0.14,
+     -0.14
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 13,
+    "life": 176400,
+    "ships": [
+     0.605,
+     -0.605
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 23,
+    "life": 170400,
+    "ships": [
+     1.07,
+     -1.07
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 33,
+    "life": 164400,
+    "ships": [
+     1.536,
+     -1.536
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 43,
+    "life": 151600,
+    "ships": [
+     2.001,
+     -2.001
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 53,
+    "life": 106465,
+    "ships": [
+     2.001,
+     -2.467
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 63,
+    "life": 101065,
+    "ships": [
+     1.536,
+     -2.932
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 73,
+    "life": 95665,
+    "ships": [
+     1.07,
+     2.923
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 83,
+    "life": 90265,
+    "ships": [
+     0.605,
+     2.801
+    ],
+    "ship": 0
+   },
+   {
+    "tick": 93,
+    "life": 50710,
+    "ships": [
+     0.14,
+     2.672
+    ],
+    "ship": 0
+   }
+  ]
+ }
+}
