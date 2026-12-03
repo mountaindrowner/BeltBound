@@ -1,0 +1,23 @@
+land-coach-docked.png: 0.29% changed, bbox (12, 170, 376, 290)
+land-coach-flight.png: 0.07% changed, bbox (368, 0, 904, 430)
+land-coach-menu-codex.png: 0.61% changed, bbox (608, 26, 1494, 114)
+land-colony-flight.png: 0.00% changed, bbox None
+land-flight-hud.png: 0.13% changed, bbox (1562, 102, 1678, 218)
+land-menu-cargo.png: 0.00% changed, bbox None
+land-menu-claims-colony.png: 0.07% changed, bbox (18, 38, 1630, 676)
+land-menu-claims.png: 0.00% changed, bbox None
+land-menu-codex-tab2.png: 0.74% changed, bbox (628, 26, 1494, 114)
+land-menu-codex.png: 0.29% changed, bbox (0, 0, 926, 114)
+land-menu-fleet.png: 0.00% changed, bbox None
+land-menu-journal-messages.png: 0.00% changed, bbox None
+land-menu-journal.png: 0.00% changed, bbox None
+land-menu-map.png: 0.00% changed, bbox None
+land-menu-settings.png: 0.23% changed, bbox (0, 0, 150, 116)
+land-menu-ship.png: 0.12% changed, bbox (0, 0, 150, 116)
+land-station-hangar.png: 0.00% changed, bbox None
+land-station-jobs.png: 0.00% changed, bbox None
+land-station-market-largest.png: 0.00% changed, bbox None
+land-station-market.png: 0.00% changed, bbox None
+land-station-people.png: 0.00% changed, bbox None
+land-station-workshop.png: 0.00% changed, bbox None
+land-title.png: 0.00% changed, bbox None

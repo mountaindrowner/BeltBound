@@ -339,7 +339,8 @@ export function drawSystem(canvas: HTMLCanvasElement, view: SystemMapView, selec
   ctx.fillRect(0, 0, w, h);
   const cx = Math.round(w / 2);
   const cy = Math.round(h / 2);
-  const R = Math.min(w, h) / 2 - 18;
+  // At least 0: a map laid out at no size (behind the rotate hint on a portrait phone) threw on a negative radius.
+  const R = Math.max(0, Math.min(w, h) / 2 - 18);
   // Star with a dithered corona.
   const star = STAR[view.star] ?? C.bright;
   for (let y = -16; y <= 16; y++) {

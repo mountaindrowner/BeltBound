@@ -1,8 +1,9 @@
 /* PIP's coaching (masterplan §06.3): a compact card, a highlight on what it points at, and a drag hint. */
 
 :root {
-  --coach-w: min(372px, 46vw);
-  --coach-side-w: 260px;
+  /* M6-UI-PC: the card grows with the type on big screens (--ui-k is 1 on phones). */
+  --coach-w: min(calc(372px * var(--ui-k)), 46vw);
+  --coach-side-w: calc(260px * var(--ui-k));
 }
 
 #coach-layer {
@@ -392,7 +393,7 @@ details.lesson .note {
 /* PIP's lessons in flight (M4-21, M5-HUD-01): small, one line of tip and its buttons, out of the busy middle band.
    Only the buttons take taps; the card itself lets touches through to the world. */
 .coach-card.compact {
-  width: min(300px, 38vw);
+  width: min(calc(300px * var(--ui-k)), 38vw);
   gap: 0;
   padding: 5px 8px 6px;
   font-size: 0.86em;
@@ -414,4 +415,11 @@ details.lesson .note {
 /* M6-TEXT-02: a blank line in a coach line or its detail is a small gap; the card never pages. */
 .coach-card .tx-page + .tx-page {
   margin-top: 0.45em;
+}
+
+/* M6-UI-PC: PIP's face at 2x on a desktop monitor (whole pixels; the card is placed by src/ui/coach.ts, the face only grows). */
+@media (min-width: 1500px) and (min-height: 850px) {
+  .coach-face {
+    zoom: var(--ui-px);
+  }
 }

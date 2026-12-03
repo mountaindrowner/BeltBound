@@ -10,7 +10,7 @@ import { hullMonitorName } from './monitor.ts';
 import type { PanelHost } from './panels.ts';
 import { glyphText, itemPicture } from './art-pictures.ts';
 import { portraitFull, portraitSmall } from './portraits.ts';
-import { btn, confirmBtn, detailPane, facts, ico, listDetail, listHead, listRow, note, segmented, type Fact, type IconName } from './sheet.ts';
+import { btn, confirmBtn, detailPane, facts, ico, listDetail, listHead, listRow, note, picBox, segmented, type Fact, type IconName } from './sheet.ts';
 
 /**
  * The station screens on the bottom-nav frame (M5-UI-02): Market, Workshop, Hangar, Jobs, Expedition (where
@@ -150,7 +150,7 @@ function workshopPage(host: PanelHost): HTMLElement {
     host.setFocus(null);
     host.rerender();
   };
-  const fig = shipFigure(host, game.state.hullId, Object.values(game.state.fit).map((i) => game.state.modules[i]!), view.slots.map((s) => ({ slot: s.slot, type: s.type, label: s.fitted?.name ?? 'empty', selected: s.slot === slot?.slot, filled: s.fitted !== null, onClick: () => setSocket(s.slot) })), 160);
+  const fig = shipFigure(host, game.state.hullId, Object.values(game.state.fit).map((i) => game.state.modules[i]!), view.slots.map((s) => ({ slot: s.slot, type: s.type, label: s.fitted?.name ?? 'empty', selected: s.slot === slot?.slot, filled: s.fitted !== null, onClick: () => setSocket(s.slot) })), picBox(160));
   const left: (HTMLElement | null)[] = [];
   if (view.priceNote) left.push(note(view.priceNote, 'warn', 'price-note'));
   if (view.repair) {
@@ -270,7 +270,7 @@ function hangarPage(host: PanelHost): HTMLElement {
   if (own) {
     const sale = own.brokerOffer;
     detail = detailPane({
-      picture: spritePicture(game.content.hulls.get(own.hull)!.sprite, 96, 'ship'),
+      picture: spritePicture(game.content.hulls.get(own.hull)!.sprite, picBox(96), 'ship'),
       title: own.name === own.hullName ? own.name : `${own.name} (${own.hullName})`,
       kind: `${maker(own.manufacturer)} · ${own.condition}`,
       text: own.summary,
@@ -283,7 +283,7 @@ function hangarPage(host: PanelHost): HTMLElement {
   } else if (hull) {
     const locked = hull.blocked?.startsWith('Not for sale') || hull.blocked?.startsWith('Capture only');
     detail = detailPane({
-      picture: spritePicture(game.content.hulls.get(hull.hull)!.sprite, 96, 'ship'),
+      picture: spritePicture(game.content.hulls.get(hull.hull)!.sprite, picBox(96), 'ship'),
       title: hull.name,
       kind: `${maker(hull.manufacturer)} · ${hull.className} ${hull.role}`,
       text: hull.description,

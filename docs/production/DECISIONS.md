@@ -596,3 +596,16 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Farwatch contract 6.4 "The Moon That Moves" | A side mission (not primary, so it never takes the pin) that starts when chapter 6 ends (after 6.3, so it cannot steal the pin from 6.2 or 6.3): Quill's call; deep scan the moon (`falsemoon.bio`); wake it and scan it awake, then let it settle (`falsemoon.settled`, set only when a moon read awake settles); her verdict by transmission; 10,000 Cr and 5 Farwatch standing. A killed moon comes back when the Ore Crown refreshes | owner review |
 | Lure ore | New raw resource (reference 260 Cr), only from glintbacks and the false moon. Listed only at Farwatch Lab (Nacre: target 60, 2 in stock), so before chapter 6 it can be carried but not sold; listing it at a Cinder or Kepler station was tried and left out (a buy-only listing breaks the no-profit trade rule tests, and the owner should choose where it sells); no recipe uses it yet | **owner decides its use** (a recipe, a lure for the Comet Maw, research) |
 | Words | PIP lines and Quill's call and verdict through the narrative skill, voiced in their cast voices (13 clips). Names proposed in `narrative/passes/2026-12-02-falserocks.md` (Glintback for the Lurker; the others kept) | owner review |
+
+## 2026-12-03 — menus and HUD at PC sizes (M6-UI-PC; no schema change)
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Breakpoints | 1200×700 (laptop), 1500×850 (desktop monitor), 1800×1000 (large monitor), by width and height, so phones in landscape match none and keep every size they had. Defined once for CSS (`src/ui/hud.css`) and JS (`src/ui/sheet.ts`); tablets fall in the laptop tier | owner looks on a tablet |
+| Type scale | Root font ×1.15 / ×1.3 / ×1.45, multiplied by the text-size setting | owner: too big or small on the PC |
+| Pixel pictures | Whole multiples only: `zoom: 2` from 1600×900 on 24-px icons, HUD icons, portraits and PIP's face; item art 2x → 3x where the detail has room; plates 3x; sprites drawn into larger boxes at whole scales (at most 4x, as before). 16-px icons in text stay 1x | owner art review |
+| Detail split | A detail wider than 46em with words and a body: words and buttons left, body right (`.dt-body`, `display: contents` elsewhere) | owner |
+| Largest text on PC | Two panes from 1280×720 (phones still one pane) | owner |
+| Ship page on PC | Advanced stats unfolded | owner |
+| Tab labels | Never squeezed (the row scrolls); icon-only below 640 px of header, measured on the header (a size container), not the window | — |
+

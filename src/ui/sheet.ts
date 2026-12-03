@@ -91,9 +91,38 @@ export function frame(o: FrameOptions): HTMLElement {
   return h('section', { class: `frame${rail ? ' with-rail' : ''}${bottom ? ' with-bottom' : ''}${o.className ? ` ${o.className}` : ''}`, 'aria-label': o.label }, head, rail, body, bottom);
 }
 
-/** Whether the list and the detail share the screen (else the detail replaces the list): wide enough and not Largest text. */
+/**
+ * PC sizes (M6-UI-PC): the breakpoints of the type scale in src/ui/hud.css (`--ui-k`, `--ui-px`) and menus.css. A
+ * laptop or small monitor from 1280x720, a desktop monitor from 1600x900. Phones in landscape match neither.
+ */
+export const PC_LARGE = '(min-width: 1200px) and (min-height: 700px)';
+export const PC_XL = '(min-width: 1500px) and (min-height: 850px)';
+
+function matches(query: string): boolean {
+  return typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
+}
+
+/** A PC screen (1280x720 and up): room to show what phones fold away. */
+export function pcSize(): boolean {
+  return matches(PC_LARGE);
+}
+
+/**
+ * A picture's box (CSS px) for this screen: `base` on phones, up to 1.5x on a laptop and up to `xl` (2x) on a desktop
+ * monitor. Sprites are drawn into it at the largest whole scale that fits (src/ui/icons.ts drawSprite), so they stay
+ * whole-pixel.
+ */
+export function picBox(base: number, xl = 2): number {
+  return Math.round(base * (matches(PC_XL) ? xl : matches(PC_LARGE) ? Math.min(1.5, xl) : 1));
+}
+
+/**
+ * Whether the list and the detail share the screen (else the detail replaces the list): wide enough, and not the
+ * Largest text size unless the screen is a PC's (M6-UI-PC: at 1280x720 and up there is room for both).
+ */
 export function twoPane(): boolean {
-  return document.documentElement.dataset['textSize'] !== 'largest' && window.innerWidth >= 700;
+  if (window.innerWidth < 700) return false;
+  return document.documentElement.dataset['textSize'] !== 'largest' || matches(PC_LARGE);
 }
 
 export interface ListRow {
@@ -164,10 +193,14 @@ export interface DetailOptions {
 /** The one detail layout every kind of thing shares: picture, name, what it is, the words, the facts, the actions. */
 export function detailPane(o: DetailOptions): HTMLElement {
   const head = h('div', { class: 'dt-head' }, h('h3', {}, o.icon ? ico(o.icon) : null, h('span', {}, o.title)), o.kind ? h('div', { class: 'dt-kind' }, o.kind) : null);
-  const main = h('div', { class: 'dt-main' }, head, o.text ? h('p', { class: 'dt-text' }, o.text) : null, ...(o.body ?? []));
+  // The body sits in its own box (display: contents on phones, so nothing moves there); on a wide PC detail pane the
+  // words and buttons take the left column and the body (facts, objectives, stats) the right one (M6-UI-PC).
+  const body = (o.body ?? []).filter((b): b is HTMLElement => b !== null);
+  const main = h('div', { class: 'dt-main' }, head, o.text ? h('p', { class: 'dt-text' }, o.text) : null, body.length > 0 ? h('div', { class: 'dt-body' }, ...body) : null);
   const acts = (o.actions ?? []).filter((a): a is HTMLElement => a !== null);
   if (acts.length > 0) main.append(h('div', { class: 'btns' }, ...acts));
-  return h('div', { class: `dt${o.picture ? ' with-pic' : ''}`, id: o.id }, o.picture ? h('div', { class: 'dt-pic' }, o.picture) : null, main);
+  const split = o.text && body.length > 0 ? ' dt-split' : '';
+  return h('div', { class: `dt${o.picture ? ' with-pic' : ''}${split}`, id: o.id }, o.picture ? h('div', { class: 'dt-pic' }, o.picture) : null, main);
 }
 
 /** A button with an icon and a short word. */

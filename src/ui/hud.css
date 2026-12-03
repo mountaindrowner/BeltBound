@@ -13,8 +13,35 @@
   /* In-game references in dialogue, tutorial and lesson text (M6-TEXT-02): a warm amber; monitor themes set their own. */
   --text-ref: #ffd27a;
   --text-scale: 1;
+  /* PC sizes (M6-UI-PC): the type scale for big screens, and the whole-pixel zoom for pixel pictures (1 or 2, never
+     between). Phones and landscape phones keep 1 and 1, so nothing there changes. The breakpoints are the ones in
+     src/ui/sheet.ts (PC_LARGE, PC_XL), so the two agree. */
+  --ui-k: 1;
+  --ui-px: 1;
   font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  font-size: calc(14px * var(--text-scale));
+  font-size: calc(14px * var(--text-scale) * var(--ui-k));
+}
+
+/* A laptop or small monitor (1280x720 and up). */
+@media (min-width: 1200px) and (min-height: 700px) {
+  :root {
+    --ui-k: 1.15;
+  }
+}
+
+/* A desktop monitor (1600x900 and up): pictures and the big icons at 2x. */
+@media (min-width: 1500px) and (min-height: 850px) {
+  :root {
+    --ui-k: 1.3;
+    --ui-px: 2;
+  }
+}
+
+/* A large monitor (1920x1080 and up). */
+@media (min-width: 1800px) and (min-height: 1000px) {
+  :root {
+    --ui-k: 1.45;
+  }
 }
 
 html,
