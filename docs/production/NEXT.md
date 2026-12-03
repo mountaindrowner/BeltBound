@@ -15,6 +15,14 @@ Done: sound (synthesised prototype cues, music layers, mixer, measured levels); 
 - **Translator voices** (owner, 2026-11-28): aliens speak through the ship's translator: synthesised species voices with distortion and digital fuzz that follow translator quality (fluency, translator module, hazards, range), text that glitches and resolves into the authored translation, authored comic mistranslations, and a "clean translator" accessibility setting. Owner follow-up: the translator may speak lines in a deliberately synthetic (AI-sounding) voice; the distortion needs pre-rendered clips from an owner-approved TTS provider (licence and budget first). `docs/design/future-translator-voices.md`.
 - **Planet interactions** (owner, 2026-11-28): concept paper `docs/design/planet-interactions.md` (being written in the M5 batch).
 
+## Phase D designs (owner review)
+
+Paper designs only, nothing built; each needs the owner's yes before a build ticket (ROADMAP phase D).
+
+- **Combat timing mini-game** (M6-COMBAT-02): a firing-solution ring that fills while your guns bear; one timed FOCUS tap gives a short precision volley (slow guns hit small ships, engines go down sooner); On/Assist/Off setting, no credits, a 10% time-to-kill ceiling. `docs/design/combat-timing-minigame.md`.
+- **Mining mini-games**: crystal extraction on quartz geodes first (turn-based 6×6 slice, no clock, free crystals without heating them twice), MINE always available, auto-extract fallback, intact crystals at about 2× quartz with a per-hour cap. `docs/design/mining-minigames.md`.
+- **Visual cargo hold**, step 1: a Hold/List toggle on the Cargo page drawing today's hold as containers by cargo kind; visual only, no rules or save change. `docs/design/visual-cargo-hold.md`.
+
 ## Owner input that unblocks gates (none of this stops engineering)
 
 0. **Listen to the PixelLab audio** (batch M5-AUDIO-01, 318 generations): four regional themes with calm, tension and combat takes, the title and story themes, 55 effects and 8 loops. Play with sound on, or open `audio/pixellab/clean/` and the spectrograms in `audio/review/`. Nobody has listened; approve or reject per file in ART_REVIEW. `combat.phase-off` in particular is a rising swell where a falling sound may suit better.
