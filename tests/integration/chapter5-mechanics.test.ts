@@ -64,8 +64,8 @@ const testExpedition = {
     checkpoints: [{ units: 30, text: 'Thirty in', effects: [{ type: 'credits', amount: 7 }] }, { units: 60, text: 'Sixty in', effects: [] }],
   },
   escorts: [
-    { id: 'escort.test.wing', name: 'Test wing', faction: 'faction.belt-union', sprite: 'hull.vela.needle', ships: 2, escrowPerShip: 500, hull: 120, shield: 40, dps: 10, range: 300, damageType: 'kinetic', coverPermille: 200, collisionRadius: 14, description: 'Two test escorts.' },
-    { id: 'escort.test.glass', name: 'Glass wing', faction: 'faction.belt-union', sprite: 'hull.vela.needle', ships: 2, escrowPerShip: 300, hull: 1, shield: 0, dps: 1, range: 100, damageType: 'kinetic', coverPermille: 100, collisionRadius: 14, description: 'Fragile.' },
+    { id: 'escort.test.wing', name: 'Test wing', faction: 'faction.belt-union', sprite: 'hull.vela.needle', ships: 2, escrowPerShip: 500, hull: 120, shield: 40, dps: 10, range: 300, damageType: 'kinetic', coverPermille: 200, collisionRadius: 14, mount: { kind: 'turret', turnDegreesPerSecond: 120 }, description: 'Two test escorts.' },
+    { id: 'escort.test.glass', name: 'Glass wing', faction: 'faction.belt-union', sprite: 'hull.vela.needle', ships: 2, escrowPerShip: 300, hull: 1, shield: 0, dps: 1, range: 100, damageType: 'kinetic', coverPermille: 100, collisionRadius: 14, mount: { kind: 'turret', turnDegreesPerSecond: 120 }, description: 'Fragile.' },
   ],
   description: 'A test expedition.',
 };

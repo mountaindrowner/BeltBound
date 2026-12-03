@@ -252,7 +252,8 @@ describe('missiles and point defence', () => {
     expect(bare.events.some((e) => e.type === 'MissileIntercepted')).toBe(false);
   });
 
-  it('a missile leaves its rack\'s muzzle, not the ship\'s centre, and eases onto its flight path (M6-FIX-01)', () => {
+  // Builds the whole art set (buildArt), like the other art-reading tests: its own time budget.
+  it('a missile leaves its rack\'s muzzle, not the ship\'s centre, and eases onto its flight path (M6-FIX-01)', { timeout: 30_000 }, () => {
     // Racks on the turret (weapon-1) and the starboard mount (weapon-3), a gun to port: the raider is to starboard, so
     // both racks bear. Each missile is traced to the rack that launched it.
     let s = must(content, withRaider(pilot({ 'weapon-1': MSL, 'weapon-2': AC, 'weapon-3': MSL }), SKIRMISHER, 240), { type: 'SetFiring', firing: true });

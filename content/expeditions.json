@@ -119,6 +119,7 @@
           "damageType": "kinetic",
           "coverPermille": 120,
           "collisionRadius": 14,
+          "mount": { "kind": "fixed", "turnDegreesPerSecond": 160 },
           "description": "Three Union pilots in light fighters. Cheap, plucky and kinetic: good on ice plates, thin against a broadside."
         },
         {
@@ -135,6 +136,7 @@
           "damageType": "energy",
           "coverPermille": 180,
           "collisionRadius": 22,
+          "mount": { "kind": "turret", "turnDegreesPerSecond": 80 },
           "description": "Two Vow-class escorts on a Klykk favour contract. They take more of the fire meant for you, and count every credit of it."
         }
       ],

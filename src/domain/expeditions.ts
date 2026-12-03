@@ -5,6 +5,9 @@ import { bandAt, bandBurn } from './bands.ts';
 import { applyEffects } from './missions.ts';
 import { cargoUsed, MAX_CREDITS, type EscortShipState, type EscortState, type ExpeditionState, type GameEvent, type GameState } from './state.ts';
 import { shipStats } from './stats.ts';
+import { mountFacing, mountTurn } from './arcs.ts';
+import { hostileById } from './hostiles.ts';
+import { engages } from './patrols.ts';
 
 /**
  * Expeditions (masterplan 5.1 "prepare by inspecting manifest: fuel, cooling, cargo or allies. No permanent event
@@ -21,7 +24,8 @@ import { shipStats } from './stats.ts';
  *   Units bought at those stations after launch are netted off first, so buying goods back and selling them again
  *   adds nothing. Each checkpoint reached fires once; meeting the units or the value target completes it.
  * - **Escorts** are hired into escrow (a command, docked at a launch station). They fly in formation with you,
- *   fire on what you fight (src/domain/combat.ts) and take a share of hostile fire meant for you; bands burn them
+ *   fire on what you fight (src/domain/combat.ts) only inside their mount's arcs, turning in place to bring their
+ *   guns to bear (M6-FIX-02), and take a share of hostile fire meant for you; bands burn them
  *   too. A ship lost refunds its share of the escrow at once; the rest is paid to them when you next deliver haul
  *   goods from the hold at a haul station (arrival). Dismissed before arrival, towed home, or the expedition
  *   recalled: every credit still in escrow comes back. Escrow is never lost unfairly.
@@ -216,6 +220,34 @@ export function formationSlot(state: Pick<GameState, 'ship'>, i: number, n: numb
   return { x, y, heading: h };
 }
 
+/**
+ * What the escort wing is fighting, if anything: the hostile you have selected, else the lead hostile while it is
+ * attacking (the same rule as their guns, src/domain/combat.ts `escortVolley`); never a patrol that is not engaging.
+ */
+export function escortQuarry(content: Content, state: GameState): { readonly x: number; readonly y: number; readonly radius: number } | null {
+  if (state.dockedAt !== null) return null;
+  const lead = state.encounter.enemy;
+  const picked = hostileById(state, state.target) ?? (lead !== null && lead.mode === 'attack' ? lead : null);
+  if (picked === null || picked.hull <= 0) return null;
+  const def = content.enemies.get(picked.def);
+  if (!def || (def.patrol !== null && !engages(def, picked, state))) return null;
+  return { x: picked.x, y: picked.y, radius: def.collisionRadius };
+}
+
+/** Escorts turn toward a quarry this far beyond their guns' reach, so their guns bear as it closes. */
+const ESCORT_TURN_REACH = 1.5;
+
+/**
+ * An escort ship's heading this tick (M6-FIX-02): with a quarry near its reach it turns, at its offer's rate, to bring
+ * its mount's arcs onto it (a fixed gun's nose on it; a turret keeps the formation's heading unless the quarry sits in
+ * its blind arc), as hostiles do (src/domain/arcs.ts `mountFacing`); otherwise it comes back to the formation heading.
+ */
+export function escortHeading(content: Content, offer: EscortOfferDef, ship: { readonly x: number; readonly y: number; readonly heading: number }, formation: number, quarry: { readonly x: number; readonly y: number; readonly radius: number } | null): number {
+  const near = quarry !== null && Math.hypot(quarry.x - ship.x, quarry.y - ship.y) <= offer.range * ESCORT_TURN_REACH + quarry.radius;
+  const desired = near ? mountFacing(content.combat, offer.mount.kind, ship, formation, quarry.x, quarry.y) : formation;
+  return mountTurn(offer.mount.turnDegreesPerSecond, ship.heading, desired);
+}
+
 /** Share of a hostile hit the escort wing takes instead of you, permille (0 with no escort or while docked). */
 export function escortCoverPermille(content: Content, state: GameState): number {
   if (state.dockedAt !== null) return 0;
@@ -339,6 +371,7 @@ function stepEscort(content: Content, state: GameState, e: ExpeditionState, even
   let s = state;
   let escrow = escort.escrow;
   let lost = escort.lost;
+  const quarry = escortQuarry(content, s);
   const ships: EscortShipState[] = [];
   escort.ships.forEach((ship, i) => {
     const slot = formationSlot(s, i, escort.ships.length);
@@ -366,7 +399,9 @@ function stepEscort(content: Content, state: GameState, e: ExpeditionState, even
       events.push({ type: 'EscortLost', expedition: e.id, ship: ship.id, refund });
       return;
     }
-    ships.push({ ...ship, x: slot.x, y: slot.y, heading: slot.heading, hull, shield, lastHitTick });
+    // Docked, it sits in its berth at the formation heading; out here it turns to bring its guns to bear.
+    const heading = s.dockedAt === null ? escortHeading(content, offer, { x: slot.x, y: slot.y, heading: ship.heading }, slot.heading, quarry) : slot.heading;
+    ships.push({ ...ship, x: slot.x, y: slot.y, heading, hull, shield, lastHitTick });
   });
   if (ships.length === 0) {
     events.push({ type: 'EscrowSettled', expedition: e.id, paid: 0, refunded: 0, reason: 'wiped-out' });

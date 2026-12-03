@@ -20,7 +20,8 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "fixed"
+          "mount": "fixed",
+          "at": [5, -18]
         },
         {
           "id": "utility-1",
@@ -59,12 +60,14 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "fixed"
+          "mount": "fixed",
+          "at": [-13, -8]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "fixed"
+          "mount": "fixed",
+          "at": [13, -8]
         },
         {
           "id": "utility-1",
@@ -97,17 +100,20 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "turret"
+          "mount": "turret",
+          "at": [2, -12]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-10, 6]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [16, -9]
         },
         {
           "id": "utility-1",
@@ -146,7 +152,8 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "fixed"
+          "mount": "fixed",
+          "at": [0, -16]
         },
         {
           "id": "utility-1",
@@ -187,7 +194,8 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "turret"
+          "mount": "turret",
+          "at": [0, -4]
         },
         {
           "id": "utility-1",
@@ -228,7 +236,8 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "turret"
+          "mount": "turret",
+          "at": [0, -18]
         },
         {
           "id": "utility-1",
@@ -269,7 +278,8 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "turret"
+          "mount": "turret",
+          "at": [0, -1]
         },
         {
           "id": "utility-1",
@@ -314,12 +324,14 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "turret"
+          "mount": "turret",
+          "at": [-8, -31]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "turret"
+          "mount": "turret",
+          "at": [7, -31]
         },
         {
           "id": "utility-1",
@@ -360,7 +372,8 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [14, -4]
         },
         {
           "id": "utility-1",
@@ -409,7 +422,8 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "turret"
+          "mount": "turret",
+          "at": [0, -24]
         },
         {
           "id": "utility-1",
@@ -450,12 +464,14 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-14, -4]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [14, -4]
         },
         {
           "id": "utility-1",
@@ -500,12 +516,14 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-25, 1]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [25, 1]
         },
         {
           "id": "utility-1",
@@ -566,12 +584,14 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-32, -33]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [32, -33]
         },
         {
           "id": "utility-1",
@@ -620,12 +640,14 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-27, -30]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [27, -30]
         },
         {
           "id": "utility-1",
@@ -690,17 +712,20 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-36, -38]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [36, -38]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "turret"
+          "mount": "turret",
+          "at": [0, 38]
         },
         {
           "id": "utility-1",
@@ -745,12 +770,14 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "fixed"
+          "mount": "fixed",
+          "at": [14, -20]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "fixed"
+          "mount": "fixed",
+          "at": [0, -25]
         },
         {
           "id": "utility-1",
@@ -791,17 +818,20 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "fixed"
+          "mount": "fixed",
+          "at": [0, -22]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-15, -6]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [15, -6]
         },
         {
           "id": "utility-1",
@@ -838,22 +868,26 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "fixed"
+          "mount": "fixed",
+          "at": [-12, -28]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "fixed"
+          "mount": "fixed",
+          "at": [12, -28]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-16, -2]
         },
         {
           "id": "weapon-4",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [16, -2]
         },
         {
           "id": "utility-1",
@@ -890,22 +924,26 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-14, -6]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [13, -6]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-20, 8]
         },
         {
           "id": "weapon-4",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [19, 8]
         },
         {
           "id": "utility-1",
@@ -953,17 +991,20 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-10, -10]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [10, -10]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "turret"
+          "mount": "turret",
+          "at": [0, -18]
         },
         {
           "id": "utility-1",
@@ -1011,27 +1052,32 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "turret"
+          "mount": "turret",
+          "at": [0, -30]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "fixed"
+          "mount": "fixed",
+          "at": [-11, -27]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "fixed"
+          "mount": "fixed",
+          "at": [11, -27]
         },
         {
           "id": "weapon-4",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-19, -11]
         },
         {
           "id": "weapon-5",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [19, -11]
         },
         {
           "id": "utility-1",
@@ -1083,22 +1129,26 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "fixed"
+          "mount": "fixed",
+          "at": [-9, -24]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "fixed"
+          "mount": "fixed",
+          "at": [9, -24]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-22, -13]
         },
         {
           "id": "weapon-4",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [22, -13]
         },
         {
           "id": "utility-1",
@@ -1150,32 +1200,38 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-14, -19]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [13, -19]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-9, -11]
         },
         {
           "id": "weapon-4",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [8, -11]
         },
         {
           "id": "weapon-5",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-16, 15]
         },
         {
           "id": "weapon-6",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [14, 14]
         },
         {
           "id": "utility-1",
@@ -1227,17 +1283,20 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-30, -14]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [30, -14]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "turret"
+          "mount": "turret",
+          "at": [0, -32]
         },
         {
           "id": "utility-1",
@@ -1289,42 +1348,50 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "fixed"
+          "mount": "fixed",
+          "at": [-10, -39]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "fixed"
+          "mount": "fixed",
+          "at": [9, -39]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-21, -11]
         },
         {
           "id": "weapon-4",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [20, -11]
         },
         {
           "id": "weapon-5",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-21, 11]
         },
         {
           "id": "weapon-6",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [20, 11]
         },
         {
           "id": "weapon-7",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-31, 27]
         },
         {
           "id": "weapon-8",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [30, 27]
         },
         {
           "id": "utility-1",
@@ -1384,22 +1451,26 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-44, -44]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [43, -44]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-36, 56]
         },
         {
           "id": "weapon-4",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [35, 56]
         },
         {
           "id": "utility-1",
@@ -1451,27 +1522,32 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "turret"
+          "mount": "turret",
+          "at": [-13, -36]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "turret"
+          "mount": "turret",
+          "at": [14, -36]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-13, 18]
         },
         {
           "id": "weapon-4",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [14, 18]
         },
         {
           "id": "weapon-5",
           "type": "weapon",
-          "mount": "fixed"
+          "mount": "fixed",
+          "at": [-4, -63]
         },
         {
           "id": "utility-1",
@@ -1527,52 +1603,62 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-24, -44]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [23, -44]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-38, -2]
         },
         {
           "id": "weapon-4",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [37, -2]
         },
         {
           "id": "weapon-5",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-38, 18]
         },
         {
           "id": "weapon-6",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [37, 18]
         },
         {
           "id": "weapon-7",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-38, 38]
         },
         {
           "id": "weapon-8",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [37, 38]
         },
         {
           "id": "weapon-9",
           "type": "weapon",
-          "mount": "turret"
+          "mount": "turret",
+          "at": [-6, 24]
         },
         {
           "id": "weapon-10",
           "type": "weapon",
-          "mount": "turret"
+          "mount": "turret",
+          "at": [5, 24]
         },
         {
           "id": "utility-1",
@@ -1649,22 +1735,26 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-42, -28]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [41, -28]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-46, 60]
         },
         {
           "id": "weapon-4",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [45, 60]
         },
         {
           "id": "utility-1",
@@ -1733,37 +1823,44 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-39, -22]
         },
         {
           "id": "weapon-2",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-22, -39]
         },
         {
           "id": "weapon-3",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [23, -39]
         },
         {
           "id": "weapon-4",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [39, -22]
         },
         {
           "id": "weapon-5",
           "type": "weapon",
-          "mount": "starboard"
+          "mount": "starboard",
+          "at": [39, 22]
         },
         {
           "id": "weapon-6",
           "type": "weapon",
-          "mount": "port"
+          "mount": "port",
+          "at": [-39, 22]
         },
         {
           "id": "weapon-7",
           "type": "weapon",
-          "mount": "turret"
+          "mount": "turret",
+          "at": [0, 45]
         },
         {
           "id": "utility-1",
@@ -1820,7 +1917,8 @@
         {
           "id": "weapon-1",
           "type": "weapon",
-          "mount": "fixed"
+          "mount": "fixed",
+          "at": [7, -8]
         },
         {
           "id": "utility-1",
