@@ -10,24 +10,27 @@
  * option speaks the group's clips: real dialogue pages (their words exactly) or a people's generic line.
  *
  * The accent of an option may also be `espeak:<variant>`, an eSpeak NG regional English voice that phonemises the
- * words (tools/voice/kokoro.py); the casting sheet itself still allows only `us` and `gb`.
+ * words (tools/voice/kokoro.py).
+ *
+ * M5-VOICE-07: the owner's round-3 picks are cast (PIP pip-b and the translator translator-c in profiles.json and the
+ * intercom and system presets; one accent per people in cast.json `generic[people].accent`). Options still resolve
+ * against the people's templates without those accents, and the options not picked carry the M5-VOICE-06 crush, comb
+ * and stretch as explicit overlays, so every option keeps the sound its clips were rendered with.
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { z } from 'zod';
 import { castPreset, castProfile, castVoiceSchema, merge, type Cast, type CastVoice } from './cast.ts';
 import { withPronunciations } from './speech.ts';
-import { profileSchema, presetSchema, VOICE_ROOT, type Profile, type Profiles, type Recipes, type Segment } from './recipes.ts';
+import { accentSchema, phrased, phrasingSchema, profileSchema, presetSchema, VOICE_ROOT, type Profile, type Profiles, type Recipes, type SaySegment, type Segment } from './recipes.ts';
 
-/** Regional English voices eSpeak NG phonemises for an accent option (kept equal to ACCENTS in tools/voice/kokoro.py). */
-export const REGIONAL = ['en-gb-scotland', 'en-gb-x-gbclan', 'en-gb-x-gbcwmd', 'en-gb-x-rp', 'en-029', 'en-us-nyc', 'en-us', 'en-gb'] as const;
-const accentSchema = z.union([z.enum(['us', 'gb']), z.enum(REGIONAL.map((v) => `espeak:${v}`) as [string, ...string[]])]);
+export { REGIONAL } from './recipes.ts';
 const kokoroVoice = z.string().regex(/^[abefhijpz][fm]_[a-z]+$/);
 const overlay = z.record(z.string(), z.unknown());
 const clipId = z.string().regex(/^[a-z0-9-]+\.[a-z0-9-]+(\.p\d+)?$/);
 
 const voiceSchema = z.union([
-  castVoiceSchema.extend({ accent: accentSchema }),
+  castVoiceSchema,
   z.strictObject({
     /** A people's generic template (cast.json `generic`). */
     generic: z.string().regex(/^[a-z]+$/),
@@ -47,7 +50,7 @@ const optionSchema = z.strictObject({
   profile: z.strictObject({ motion: overlay.optional(), glitch: overlay.optional(), colour: overlay.optional(), stims: overlay.nullable().optional() }).optional(),
   preset: overlay.optional(),
   /** Each comma (and colon, semicolon) and each sentence end its own phrase, followed by this much silence (s). */
-  phrasing: z.strictObject({ comma: z.number().min(0).max(1.5), sentence: z.number().min(0).max(2) }).optional(),
+  phrasing: phrasingSchema.optional(),
 });
 export type VoiceOption = z.infer<typeof optionSchema>;
 
@@ -90,7 +93,10 @@ export function optionSound(o: VoiceOption, cast: Cast, profiles: Profiles, reci
   const base = profiles.profiles[v.profile];
   if (!base) throw new Error(`option ${o.id}: unknown profile ${v.profile}`);
   if (!(v.preset in recipes.presets)) throw new Error(`option ${o.id}: unknown preset ${v.preset}`);
-  let profile = castProfile(base, v, cast);
+  // An option phrases only by its own `phrasing` (the translator profile's, M5-VOICE-07, is the cast's, not the option's).
+  const { phrasing: _cast, ...unphrased } = castProfile(base, v, cast);
+  void _cast;
+  let profile: Profile = unphrased;
   if (o.profile) {
     profile = { ...profile, motion: merge(profile.motion, o.profile.motion), glitch: merge(profile.glitch, o.profile.glitch), colour: merge(profile.colour, o.profile.colour) };
     if (o.profile.stims !== undefined) profile = { ...profile, stims: o.profile.stims === null ? null : merge(profile.stims ?? ({} as NonNullable<Profile['stims']>), o.profile.stims) };
@@ -117,19 +123,10 @@ export function groupClips(g: OptionGroup, cast: Cast, recipes: Recipes): { say:
 
 /** The segments an option speaks a clip in: each say-part (in phrases, with pauses, when the option asks). */
 export function optionSegments(o: VoiceOption, say: readonly string[]): Segment[] {
-  const out: Segment[] = [];
-  for (const part of say) {
-    if (!o.phrasing) {
-      out.push({ engine: 'kokoro', say: part } as Segment);
-      continue;
-    }
-    const phrases = part.split(/(?<=[.!?…,;:])\s+/).filter((p) => p.trim().length > 0);
-    phrases.forEach((p, i) => {
-      out.push({ engine: 'kokoro', say: p } as Segment);
-      if (i < phrases.length - 1) out.push({ pause: /[.!?…]$/.test(p) ? o.phrasing!.sentence : o.phrasing!.comma } as Segment);
-    });
-  }
-  return out;
+  return say.flatMap((part) => {
+    const seg = { engine: 'kokoro', say: part } as SaySegment;
+    return o.phrasing ? phrased(seg, o.phrasing) : [seg];
+  });
 }
 
 /** Read and check the options against the cast, profiles and recipes: every voice resolves and every value is in range. */
@@ -147,7 +144,7 @@ export function readOptions(cast: Cast, profiles: Profiles, recipes: Recipes, pa
       for (const [name] of v.blend) if (!(name in recipes.engines.kokoro.voices)) throw new Error(`option ${o.id}: Kokoro voice ${name} has no tracked SHA-256`);
       if (v.blend.length > 4) throw new Error(`option ${o.id}: more than four voices in the blend`);
       const { profile, preset } = optionSound(o, cast, profiles, recipes);
-      profileSchema.parse({ ...profile, voice: { ...profile.voice!, accent: 'us' }, translated: true, samples: [] });
+      profileSchema.parse({ ...profile, translated: true, samples: [] });
       presetSchema.parse(preset);
     }
   }

@@ -1,5 +1,5 @@
 {
- "note": "Voice options for the owner to choose between (M5-VOICE-06), read by tools/voice/options.ts and rendered by node tools/voice/render.ts --options into audio/voice/auditions/options/ (index.json). Nothing here is cast or shipped: a chosen option is copied into audio/voice/cast.json and profiles.json by a later ticket. Each option is a voice (a cast voice written out, or a people's generic template with other Kokoro voices mixed in) with overlays on its profile and preset; accent `espeak:<variant>` reads the words with an eSpeak NG regional English voice.",
+ "note": "Voice options for the owner to choose between (M5-VOICE-06), read by tools/voice/options.ts and rendered by node tools/voice/render.ts --options into audio/voice/auditions/options/ (index.json). Nothing here is cast or shipped: a chosen option is copied into audio/voice/cast.json and profiles.json by a later ticket. Each option is a voice (a cast voice written out, or a people's generic template with other Kokoro voices mixed in) with overlays on its profile and preset; accent `espeak:<variant>` reads the words with an eSpeak NG regional English voice. M5-VOICE-07: the owner picked pip-b and translator-c (round 3), and they are now the cast profiles (audio/voice/profiles.json pip and translator, recipes.json presets intercom and system). The options not picked carry the M5-VOICE-06 crush, comb and stretch they were rendered with as explicit overlays, so they still resolve to exactly the sound of their clips. Accent options build on the people's templates without the cast's accents, so they too are unchanged.",
  "groups": [
   {
    "id": "pip",
@@ -76,6 +76,13 @@
         "quantize": 1,
         "noise": 0.1
        }
+      }
+     },
+     "preset": {
+      "crush": {
+       "bits": 8,
+       "holdHz": 12000,
+       "mix": 0.33
       }
      }
     },
@@ -318,6 +325,13 @@
         "blip": 0.2
        }
       }
+     },
+     "preset": {
+      "crush": {
+       "bits": 8,
+       "holdHz": 12000,
+       "mix": 0.33
+      }
      }
     }
    ]
@@ -384,7 +398,19 @@
        "ring": {
         "freq": 95,
         "mix": 0.16
+       },
+       "comb": {
+        "freq": 450,
+        "feedback": 0.5,
+        "mix": 0.18
        }
+      }
+     },
+     "preset": {
+      "crush": {
+       "bits": 7,
+       "holdHz": 11025,
+       "mix": 0.5
       }
      },
      "phrasing": {
@@ -426,6 +452,19 @@
         "ms": 320
        }
       },
+      "glitch": {
+       "stretch": {
+        "perSecond": 0.0,
+        "ms": [
+         120,
+         220
+        ],
+        "factor": [
+         1.8,
+         2.5
+        ]
+       }
+      },
       "colour": {
        "ring": {
         "freq": 95,
@@ -441,7 +480,19 @@
         "follow": 0.6,
         "quantize": 0,
         "noise": 0.15
+       },
+       "comb": {
+        "freq": 450,
+        "feedback": 0.5,
+        "mix": 0.18
        }
+      }
+     },
+     "preset": {
+      "crush": {
+       "bits": 7,
+       "holdHz": 11025,
+       "mix": 0.5
       }
      },
      "phrasing": {

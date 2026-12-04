@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { bundledContent } from '../../src/content/bundled.ts';
-import { castPreset, castProfile, clash, npcVoice, primaryVoice, readCast, tooClose, variationOf, type CastVoice } from '../../tools/voice/cast.ts';
+import { castPreset, castProfile, clash, npcVoice, primaryVoice, readCast, speakerVoice, templateVoice, tooClose, variationOf, type CastVoice } from '../../tools/voice/cast.ts';
 import { optionSound, optionVoice, readOptions } from '../../tools/voice/options.ts';
 import { profileSchema, readProfiles, readRecipes } from '../../tools/voice/recipes.ts';
 
@@ -15,6 +15,13 @@ const recipes = readRecipes(undefined, profiles);
 const cast = readCast(profiles, recipes);
 const speakers = new Set([...content.dialogues.values()].flatMap((d) => Object.values(d.nodes).map((n) => n.speaker)));
 const named = Object.entries(cast.speakers).filter(([, s]) => s.named);
+/** A voice's blend without its people's accent voices (M5-VOICE-07), renormalised: the people's own voices. */
+const own = (people: string, v: CastVoice): [string, number][] => {
+  const accent = new Set((cast.generic[people]?.accent?.mix ?? []).map(([n]) => n));
+  const kept = v.blend.filter(([n]) => !accent.has(n));
+  const total = kept.reduce((a, [, w]) => a + w, 0);
+  return kept.map(([n, w]) => [n, w / total]);
+};
 
 describe('the casting sheet', () => {
   it('casts every dialogue speaker, plus PIP and the translator, each on a profile that exists', () => {
@@ -98,7 +105,8 @@ describe('the casting sheet', () => {
         expect(Math.abs(v.speed / t.speed - 1), `${people} ${i} speed`).toBeLessThanOrEqual(vr.speed + 1e-3);
         expect(v.effects.length, `${people} ${i} effects`).toBeGreaterThanOrEqual(vr.effects[0]);
         expect(v.effects.length, `${people} ${i} effects`).toBeLessThanOrEqual(vr.effects[1]);
-        expect(v.blend.length, `${people} ${i} blend`).toBeLessThanOrEqual(4);
+        // Up to four voices of the people's own, plus its accent's colour voices (M5-VOICE-07).
+        expect(v.blend.length, `${people} ${i} blend`).toBeLessThanOrEqual(4 + (g.accent?.mix?.length ?? 0));
         for (const [name, w] of v.blend) {
           expect(name in recipes.engines.kokoro.voices, `${people} ${i}: ${name}`).toBe(true);
           expect(w, `${people} ${i}: ${name}`).toBeGreaterThan(0);
@@ -122,8 +130,9 @@ describe('the casting sheet', () => {
     const voices = Array.from({ length: 60 }, (_, i) => npcVoice(cast, 'klykk', `npc.klykk.${i}`));
     const pitches = voices.map((v) => v.semitones);
     expect(Math.max(...pitches) - Math.min(...pitches)).toBeGreaterThan(5);
-    // Every one blends a woman's and a man's voice, and between them they use most of the extra voices.
-    for (const v of voices) {
+    // Every one blends a woman's and a man's voice, and between them they use most of the extra voices. Measured on the
+    // Klykk's own voices: the owner's accent pick (M5-VOICE-07) adds a man's colour voice, jm_kumo, at 45% to every Klykk.
+    for (const v of voices.map((x) => ({ blend: own('klykk', x) }))) {
       const women = v.blend.filter(([n]) => n[1] === 'f').reduce((a, [, w]) => a + w, 0);
       const men = v.blend.filter(([n]) => n[1] === 'm').reduce((a, [, w]) => a + w, 0);
       expect(Math.min(women, men) / (women + men)).toBeGreaterThan(0.25);
@@ -137,7 +146,8 @@ describe('the casting sheet', () => {
       const voices = Array.from({ length: 60 }, (_, i) => npcVoice(cast, people, `npc.${people}.${i}`));
       const lean = variationOf(cast, people).lean!;
       // An NPC that leans: one of the lean voices holds at least half the blend.
-      const leaning = voices.filter((v) => v.blend.some(([n, w]) => lean.voices.includes(n) && n[1] === sex && w >= 0.45)).length;
+      // Measured on the people's own voices, without the accent's colour voice (M5-VOICE-07).
+      const leaning = voices.filter((v) => own(people, v).some(([n, w]) => lean.voices.includes(n) && n[1] === sex && w >= 0.45)).length;
       return { leaning, voices };
     };
     const quor = share('quor', 'f');
@@ -147,8 +157,8 @@ describe('the casting sheet', () => {
     expect(pelagi.leaning).toBeGreaterThanOrEqual(20);
     expect(pelagi.leaning).toBeLessThan(60);
     // The audition's seeded NPCs show the new variants.
-    expect(['npc-1', 'npc-2', 'npc-3'].some((s) => npcVoice(cast, 'quor', s).blend.some(([n, w]) => ['bf_isabella', 'af_nicole', 'af_bella'].includes(n) && w >= 0.45))).toBe(true);
-    expect(['npc-1', 'npc-2', 'npc-3'].some((s) => npcVoice(cast, 'pelagi', s).blend.some(([n, w]) => n[1] === 'm' && n !== 'am_michael' && w >= 0.45) || npcVoice(cast, 'pelagi', s).blend.some(([n, w]) => n === 'am_michael' && w >= 0.7))).toBe(true);
+    expect(['npc-1', 'npc-2', 'npc-3'].some((s) => own('quor', npcVoice(cast, 'quor', s)).some(([n, w]) => ['bf_isabella', 'af_nicole', 'af_bella'].includes(n) && w >= 0.45))).toBe(true);
+    expect(['npc-1', 'npc-2', 'npc-3'].some((s) => own('pelagi', npcVoice(cast, 'pelagi', s)).some(([n, w]) => n[1] === 'm' && n !== 'am_michael' && w >= 0.45) || own('pelagi', npcVoice(cast, 'pelagi', s)).some(([n, w]) => n === 'am_michael' && w >= 0.7))).toBe(true);
     // Tessel: wider than the plan, an extra voice in every blend, one of the machine notes on many, every profile valid.
     const tv = variationOf(cast, 'tessel');
     expect(tv.semitones).toBeGreaterThan(cast.variation.semitones);
@@ -156,6 +166,7 @@ describe('the casting sheet', () => {
     for (const v of tessel) {
       expect(v.blend.some(([n]) => tv.lean!.voices.includes(n)), JSON.stringify(v.blend)).toBe(true);
       profileSchema.parse({ ...castProfile(profiles.profiles['tessel']!, v, cast), samples: [] });
+      expect(v.accent).toBe('espeak:en-gb-x-gbclan');
     }
     const notes = new Set(tessel.flatMap((v) => v.effects.filter((e) => e.startsWith('drone-'))));
     expect(notes.size).toBe(3);
@@ -214,9 +225,74 @@ describe('the casting sheet', () => {
         expect(o.wer, o.id).not.toBeNull();
       }
     }
-    // Options are never cast: no cast voice names an option, and the audio build reads only audio/voice/clean.
-    expect(JSON.stringify(cast)).not.toMatch(/espeak:|"pip-[a-d]"|"translator-[a-c]"/);
+    // Options are never cast as such: no cast voice or template names an option or a regional reading (a people's accent
+    // lives in its own field, M5-VOICE-07), and the audio build reads only audio/voice/clean.
+    expect(JSON.stringify(cast.speakers)).not.toMatch(/espeak:|"pip-[a-d]"|"translator-[a-c]"/);
+    for (const g of Object.values(cast.generic)) expect(JSON.stringify([g.a, g.b])).not.toMatch(/espeak:/);
     expect(readFileSync('tools/audio/build.ts', 'utf8')).not.toMatch(/auditions|options\.json/);
+  });
+
+  it("owner round 3 (M5-VOICE-07): the picked options are cast exactly as defined; accents people-wide; humans a third", () => {
+    const opts = readOptions(cast, profiles, recipes);
+    const option = new Map(opts.groups.flatMap((g) => g.options.map((o) => [o.id, { o, g }] as const)));
+    // PIP is pip-b and the translator translator-c: the same voice, profile and preset the option resolves to.
+    for (const [name, id] of [['PIP', 'pip-b'], ['Translator', 'translator-c']] as const) {
+      const { o } = option.get(id)!;
+      const s = cast.speakers[name]!;
+      const ov = optionVoice(o, cast);
+      expect({ blend: s.blend, speed: s.speed, accent: s.accent }, name).toEqual({ blend: ov.blend, speed: ov.speed, accent: ov.accent });
+      const sound = optionSound(o, cast, profiles, recipes);
+      const { review: _r, note: _n, phrasing, ...profile } = castProfile(profiles.profiles[s.profile]!, s, cast);
+      const { review: _r2, note: _n2, ...want } = sound.profile;
+      void [_r, _n, _r2, _n2];
+      expect(profile, name).toEqual(want);
+      expect(phrasing, name).toEqual(o.phrasing);
+      expect(castPreset(recipes.presets, s, cast), name).toEqual(sound.preset);
+      expect(s.review.status, name).toBe('candidate');
+    }
+    // The translator's own parts of alien lines speak in the same profile (no cast speaker of their own).
+    expect(profiles.profiles['translator']!.voice).toEqual({ blend: cast.speakers['Translator']!.blend, speed: 0.84, accent: 'gb' });
+    // Every alien people carries its pick on templates, NPCs and named characters, exactly as the option builds template A.
+    const human = cast.generic['human']!;
+    for (const [people, g] of Object.entries(cast.generic)) {
+      const a = g.accent!;
+      expect(a, people).toBeDefined();
+      const { o, g: group } = option.get(a.option)!;
+      expect(group.subject, people).toBe(`race-${people}`);
+      if (people === 'human') continue;
+      expect(templateVoice(cast, people, 'a'), people).toEqual(optionVoice(o, cast));
+      expect(a.share, people).toBe(1);
+      expect(g.review.status, people).toBe('candidate');
+      for (let i = 0; i < 20; i++) {
+        const v = npcVoice(cast, people, `npc.${people}.${i}`);
+        if (a.phonemes) expect(v.accent).toBe(a.phonemes);
+        else for (const [n, w] of a.mix!) expect(v.blend.find(([x]) => x === n)?.[1], `${people} ${i}`).toBeCloseTo(w, 2);
+      }
+    }
+    // Named characters: their own pitch, formant, speed and effects kept, the accent added; Ink-in-a-Cup and Vess Nine
+    // wait for the owner's re-review, unchanged.
+    for (const [name, s] of named) {
+      const heard = speakerVoice(cast, s);
+      expect({ ...heard, blend: [], accent: '' }, name).toEqual({ ...s, blend: [], accent: '' });
+      const a = cast.generic[s.profile]?.accent;
+      if (!a?.named || s.peopleAccent?.off) expect(heard, name).toEqual(s);
+      else if (a.phonemes) expect(heard.accent, name).toBe(a.phonemes);
+      else for (const [n] of a.mix!) expect(heard.blend.some(([x]) => x === n), name).toBe(true);
+    }
+    expect(speakerVoice(cast, cast.speakers['Ink-in-a-Cup']!)).toEqual(cast.speakers['Ink-in-a-Cup']);
+    expect(speakerVoice(cast, cast.speakers['Vess Nine']!)).toEqual(cast.speakers['Vess Nine']);
+    // Humans: variance, not uniformity. Templates and named humans unchanged; about a third of generic NPCs Scottish.
+    expect(human.accent!.templates).toBe(false);
+    expect(human.accent!.named).toBe(false);
+    expect(templateVoice(cast, 'human', 'a')).toEqual(human.a);
+    const scots = Array.from({ length: 300 }, (_, i) => npcVoice(cast, 'human', `npc.human.${i}`)).filter((v) => v.accent === 'espeak:en-gb-scotland').length;
+    expect(scots).toBeGreaterThan(70);
+    expect(scots).toBeLessThan(130);
+    // The accent draw is its own: an NPC's voice is otherwise the same with or without it.
+    const { accent: _accent, ...unaccented } = human;
+    void _accent;
+    const plain = { ...cast, generic: { ...cast.generic, human: unaccented } };
+    for (let i = 0; i < 30; i++) expect({ ...npcVoice(cast, 'human', `npc.human.${i}`), accent: 'us' }).toEqual(npcVoice(plain, 'human', `npc.human.${i}`));
   });
 
   it('every voice carries a review status the owner can change, and every species profile too', () => {

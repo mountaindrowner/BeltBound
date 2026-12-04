@@ -19,7 +19,7 @@ misaki 0.9.4 wheel; none of misaki's code is imported) and, for words it does no
 (the system espeak-ng binary) mapped to Kokoro's symbols the way misaki's own espeak fallback maps them.
 A word can carry its own phonemes inline as [Word](/phonemes/), Kokoro's convention, for alien names.
 
-Regional English (M5-VOICE-06, accent options only): a job's accent may be `espeak:<variant>`, one of eSpeak NG's
+Regional English (M5-VOICE-06 accent options; since M5-VOICE-07 also the cast's people accents): a job's accent may be `espeak:<variant>`, one of eSpeak NG's
 regional English voices (ACCENTS below; never an MBROLA voice). Then every phrase is phonemised by eSpeak NG in that
 variant (Scottish, Lancashire, West Midlands, RP, Caribbean, New York City) and only the diphthongs and affricates
 are mapped to Kokoro's symbols, so the variant's own vowels, r and th survive: a real accent in the phonemes, not
@@ -47,7 +47,7 @@ E2M = sorted({
     'ɬ': 'l', '̃': '',
 }.items(), key=lambda kv: -len(kv[0]))
 
-# eSpeak NG regional English voices allowed for accent options (M5-VOICE-06); all gmw/, none MBROLA.
+# eSpeak NG regional English voices allowed for accents (M5-VOICE-06; kept equal to REGIONAL in tools/voice/recipes.ts); all gmw/, none MBROLA.
 ACCENTS = {'en-gb-scotland', 'en-gb-x-gbclan', 'en-gb-x-gbcwmd', 'en-gb-x-rp', 'en-029', 'en-us-nyc', 'en-us', 'en-gb'}
 # Regional IPA to Kokoro symbols: only the diphthongs and affricates Kokoro writes as one symbol; everything else kept.
 ACCENT_MAP = [('a^ɪ', 'I'), ('a^ʊ', 'W'), ('e^ɪ', 'A'), ('ɔ^ɪ', 'Y'), ('o^ʊ', 'O'), ('ə^ʊ', 'Q'), ('d^ʒ', 'ʤ'), ('t^ʃ', 'ʧ'), ('ʉ', 'u'), ('ɚ', 'əɹ'), ('^', '')]

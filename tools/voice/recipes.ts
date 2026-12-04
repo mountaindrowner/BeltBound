@@ -51,6 +51,19 @@ const sha = z.string().regex(/^[0-9a-f]{64}$/);
 const espeakVoice = z.string().regex(/^(?!mb)[a-z]{2,3}(-[a-z0-9]+)?(\+[a-z0-9]+)?$/);
 const kokoroVoice = z.string().regex(/^[abefhijpz][fm]_[a-z]+$/);
 
+/** Regional English voices eSpeak NG phonemises for an accent (M5-VOICE-06; kept equal to ACCENTS in tools/voice/kokoro.py). */
+export const REGIONAL = ['en-gb-scotland', 'en-gb-x-gbclan', 'en-gb-x-gbcwmd', 'en-gb-x-rp', 'en-029', 'en-us-nyc', 'en-us', 'en-gb'] as const;
+/**
+ * The accent Kokoro reads the words in: misaki's American or British dictionary, or (M5-VOICE-06 options; M5-VOICE-07
+ * cast, a people's accent) `espeak:<variant>`, an eSpeak NG regional English voice that phonemises the words.
+ */
+export const accentSchema = z.union([z.enum(['us', 'gb']), z.enum(REGIONAL.map((v) => `espeak:${v}`) as [string, ...string[]])]);
+export type Accent = z.infer<typeof accentSchema>;
+
+/** Phrasing (M5-VOICE-06 options, M5-VOICE-07 the translator): each comma (colon, semicolon) and sentence end its own phrase, then this much silence (s). */
+export const phrasingSchema = z.strictObject({ comma: z.number().min(0).max(1.5), sentence: z.number().min(0).max(2) });
+export type Phrasing = z.infer<typeof phrasingSchema>;
+
 const say = z.discriminatedUnion('engine', [
   z.strictObject({
     engine: z.literal('kokoro'),
@@ -149,9 +162,11 @@ export const profileSchema = z
       .strictObject({
         blend: z.array(z.tuple([kokoroVoice, z.number().positive().max(1)])).min(1).max(4),
         speed: z.number().min(0.5).max(2),
-        accent: z.enum(['us', 'gb']),
+        accent: accentSchema,
       })
       .nullable(),
+    /** M5-VOICE-07 (the translator, option C): every segment spoken in this profile is split into phrases with pauses. */
+    phrasing: phrasingSchema.optional(),
     motion: z.strictObject({
       semitones: z.number().min(-12).max(12),
       formant: z.number().min(0.7).max(1.4),
@@ -333,4 +348,19 @@ export function spokenWithin(spoken: readonly string[], subtitle: readonly strin
 /** What a line says aloud, as text (for the listening notes). */
 export function spokenText(segments: readonly Segment[]): string {
   return segments.map((s) => ('say' in s ? s.say : 'clicks' in s ? `(${s.clicks} click${s.clicks > 1 ? 's' : ''})` : 'stim' in s ? `(${s.stim})` : '(pause)')).join(' ');
+}
+
+/**
+ * A say-segment split into phrases (M5-VOICE-06 options; M5-VOICE-07 the translator's own voice): each comma, colon,
+ * semicolon and sentence end closes a phrase, followed by a pause (`sentence` after a sentence end, else `comma`).
+ * Every phrase keeps the segment's other settings (engine, preset, profile).
+ */
+export function phrased(seg: SaySegment, p: Phrasing): Segment[] {
+  const out: Segment[] = [];
+  const phrases = seg.say.split(/(?<=[.!?…,;:])\s+/).filter((t) => t.trim().length > 0);
+  phrases.forEach((t, i) => {
+    out.push({ ...seg, say: t } as Segment);
+    if (i < phrases.length - 1) out.push({ pause: /[.!?…]$/.test(t) ? p.sentence : p.comma } as Segment);
+  });
+  return out;
 }

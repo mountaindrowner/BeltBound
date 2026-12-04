@@ -140,12 +140,12 @@
       "motion": { "pitch": 2, "jumps": 2.5, "glitch": 2 }
     },
     "system": {
-      "note": "The translator talking about itself (status, diagnostics): flat and digital, no stutter.",
+      "note": "The translator talking about itself (status, diagnostics): flat and digital, no stutter. M5-VOICE-07 (owner's round-3 pick, translator-c in audio/voice/options.json): its heavier crush, 6 bits at 9 kHz, half the signal.",
       "warble": { "rate": 3, "depthMs": 0.1, "driftMs": 0.1 },
       "ring": { "freq": 45, "mix": 0.1 },
       "flanger": { "delayMs": 1, "depthMs": 0.5, "rate": 0.2, "feedback": 0.2, "mix": 0.1 },
       "band": { "low": 320, "high": 4200 },
-      "crush": { "bits": 7, "holdHz": 11025, "mix": 0.5 },
+      "crush": { "bits": 6, "holdHz": 9000, "mix": 0.5 },
       "stutter": { "perSecond": 0, "sliceMs": [40, 80], "repeats": [1, 1] },
       "dropout": { "perSecond": 0, "ms": [20, 40], "floor": 0.3 },
       "chirp": { "perSecond": 0, "ms": [20, 40], "level": 0.1 },
@@ -175,12 +175,12 @@
       "motion": { "pitch": 1, "jumps": 0, "glitch": 0 }
     },
     "intercom": {
-      "note": "PIP (M5-VOICE-03): the Kestrel's own intercom, not a radio and not the translator. Wide, a faint mains ring; no pops, no stutter. M5-VOICE-05 (PIP re-cast as a small buzzy robot): a bit-crushed digital edge (8 bits at 12 kHz, a third of the signal), and PIP's own pitch lifts come through (jumps at 1).",
+      "note": "PIP (M5-VOICE-03): the Kestrel's own intercom, not a radio and not the translator. Wide, a faint mains ring; no pops, no stutter. M5-VOICE-05 (PIP re-cast as a small buzzy robot): a bit-crushed digital edge (8 bits at 12 kHz, a third of the signal), and PIP's own pitch lifts come through (jumps at 1). M5-VOICE-07 (owner's round-3 pick, pip-b in audio/voice/options.json): a lighter crush, 10 bits at 16 kHz on a fifth of the signal, under the talkbox vocoder.",
       "warble": { "rate": 0, "depthMs": 0, "driftMs": 0 },
       "ring": { "freq": 60, "mix": 0.05 },
       "flanger": { "delayMs": 1, "depthMs": 0.4, "rate": 0.15, "feedback": 0.2, "mix": 0.08 },
       "band": { "low": 160, "high": 6200 },
-      "crush": { "bits": 8, "holdHz": 12000, "mix": 0.33 },
+      "crush": { "bits": 10, "holdHz": 16000, "mix": 0.2 },
       "stutter": { "perSecond": 0, "sliceMs": [40, 80], "repeats": [1, 1] },
       "dropout": { "perSecond": 0, "ms": [20, 40], "floor": 0.4 },
       "chirp": { "perSecond": 0, "ms": [20, 40], "level": 0.1 },

@@ -1,5 +1,5 @@
 {
-  "note": "The casting sheet (M5-VOICE-03): every speaker in content/dialogues, plus PIP and the translator, mapped to a voice; validated by tools/voice/cast.ts readCast and tests/unit/voice-cast.test.ts. A voice names its Kokoro blend (style vectors averaged by weight), speed and accent outright; `semitones` is added to its profile's base pitch (audio/voice/profiles.json) and `formant` multiplies its formant ratio; `effects` are entries of the effect library below, applied in order. Aliens are heard through the translator (`working`); humans straight, with only a light radio colour (`comms`); PIP on the ship's intercom (`intercom`); the translator in its own `system` voice. Generic NPCs: two templates per people (A/B) and a seeded variation (`npcVoice`, a pure function of the NPC's id). Every entry starts as a candidate until the owner listens (audio/voice/auditions/).",
+  "note": "The casting sheet (M5-VOICE-03): every speaker in content/dialogues, plus PIP and the translator, mapped to a voice; validated by tools/voice/cast.ts readCast and tests/unit/voice-cast.test.ts. A voice names its Kokoro blend (style vectors averaged by weight), speed and accent outright; `semitones` is added to its profile's base pitch (audio/voice/profiles.json) and `formant` multiplies its formant ratio; `effects` are entries of the effect library below, applied in order. Aliens are heard through the translator (`working`); humans straight, with only a light radio colour (`comms`); PIP on the ship's intercom (`intercom`); the translator in its own `system` voice. Generic NPCs: two templates per people (A/B) and a seeded variation (`npcVoice`, a pure function of the NPC's id). Every entry starts as a candidate until the owner listens (audio/voice/auditions/). M5-VOICE-07: a people's `accent` (the owner's round-3 pick from audio/voice/options.json) is added on top of every voice it covers when the voice is heard (tools/voice/cast.ts withAccent: templates, generic NPCs, named characters, or a seeded share of NPCs); a speaker's `peopleAccent` leaves them out or changes their share.",
   "variation": { "semitones": 2, "formant": 0.04, "speed": 0.06, "blend": [0.1, 0.35], "effects": [2, 3] },
   "effects": {
     "narrow-radio": { "words": "a narrow, tinny radio", "preset": {"band": {"low": 450, "high": 2700}} },
@@ -54,6 +54,7 @@
       },
       "b": { "profile": "human", "preset": "comms", "blend": [["af_sky", 0.6], ["af_bella", 0.4]], "speed": 1.02, "accent": "us", "semitones": 0, "formant": 1.0, "effects": [] },
       "pool": ["narrow-radio", "wide-radio", "hiss", "crunch", "flutter", "dropouts", "mains-hum", "cabin"],
+      "accent": { "option": "accent-human-scotland", "phonemes": "espeak:en-gb-scotland", "share": 0.33, "templates": false, "named": false, "note": "Owner's round-3 pick (accent-human-scotland). Lead decision (M5-VOICE-07), the owner can overturn it: the idea was \"more variance\", so Scottish is one accent in the human generic NPC pool, about a third of them (seeded per NPC), alongside the American and British readings; templates A and B and every named human stay as approved." },
       "lines": [
         "Dock Nine traffic, this is the hauler Patience. Two hundred tons of ice inbound, and one very tired pilot.",
         "Copy that, Patience. Berth six is yours. Mind the drones; they bite."
@@ -83,8 +84,9 @@
       },
       "pool": ["jumpy", "drift", "repeats", "grit", "deadpan", "tape", "buzz", "wobble", "chorus-light", "comb"],
       "variation": { "semitones": 3.5, "formant": 0.08, "speed": 0.1, "blend": [0.15, 0.45], "effects": [2, 3], "voices": ["af_bella", "af_nicole", "af_sky", "am_michael", "am_echo", "am_fenrir"], "voiceWeight": [0.15, 0.35] },
+      "accent": { "option": "accent-klykk-jm-kumo", "mix": [["jm_kumo", 0.45]], "share": 1, "templates": true, "named": true, "note": "Owner's round-3 pick (accent-klykk-jm-kumo, Japanese colour): jm_kumo takes 45% of every Klykk blend, the people's own voices scaled to make room." },
       "lines": ["A favour for a favour, and the ledger stays open. That is how Klykk make friends.", "Half a sandwich now, half a sandwich later. Nobody can complain."],
-      "review": { "status": "approved", "note": "Owner, round 2 (M5-VOICE-06): approved, no change (the wider generic NPC variety of M5-VOICE-05 kept)." }
+      "review": { "status": "candidate", "note": "Accent applied, pending listen (M5-VOICE-07: accent-klykk-jm-kumo). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change (the wider generic NPC variety of M5-VOICE-05 kept)." }
     },
     "glubbi": {
       "a": {
@@ -108,8 +110,9 @@
         "effects": []
       },
       "pool": ["chorus-light", "wobble", "drift", "stretch", "tape", "comb"],
+      "accent": { "option": "accent-glubbi-029", "phonemes": "espeak:en-029", "share": 1, "templates": true, "named": true, "note": "Owner's round-3 pick (accent-glubbi-029, Caribbean): every Glubbi reads the words with eSpeak NG's Caribbean English pronunciations." },
       "lines": ["We are delighted to broker this. We are also thinking about lunch. Ignore that.", "Our communal memory says you owe us nothing. One of us disagrees, loudly."],
-      "review": { "status": "approved", "note": "Owner, round 2 (M5-VOICE-06): approved, no change." }
+      "review": { "status": "candidate", "note": "Accent applied, pending listen (M5-VOICE-07: accent-glubbi-029). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change." }
     },
     "varkuun": {
       "a": {
@@ -133,8 +136,9 @@
         "effects": []
       },
       "pool": ["grit", "buzz", "deadpan", "jumpy", "comb", "tape"],
+      "accent": { "option": "accent-varkuun-pm-alex", "mix": [["pm_alex", 0.45]], "share": 1, "templates": true, "named": true, "note": "Owner's round-3 pick (accent-varkuun-pm-alex, Brazilian Portuguese colour): pm_alex takes 45% of every Varkuun blend. Vess Nine left out until the owner re-reviews her." },
       "lines": ["You salvaged this alone? Impressive. Tell no one I said so.", "Bring me seed capsules, contractor. My little garden demands tribute."],
-      "review": { "status": "approved", "note": "Owner, round 2 (M5-VOICE-06): approved, no change." }
+      "review": { "status": "candidate", "note": "Accent applied, pending listen (M5-VOICE-07: accent-varkuun-pm-alex). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change." }
     },
     "ool": {
       "a": {
@@ -158,8 +162,9 @@
         "effects": []
       },
       "pool": ["drift", "stretch", "wobble", "comb", "tape"],
+      "accent": { "option": "accent-ool-hm-omega", "mix": [["hm_omega", 0.45]], "share": 1, "templates": true, "named": true, "note": "Owner's round-3 pick (accent-ool-hm-omega, Hindi colour): hm_omega takes 45% of every Ool blend." },
       "lines": ["Little captain... the hazard route is safe. Mostly.", "Do not hurry, dear. Hurried trade is... confusing."],
-      "review": { "status": "approved", "note": "Owner, round 2 (M5-VOICE-06): approved, no change." }
+      "review": { "status": "candidate", "note": "Accent applied, pending listen (M5-VOICE-07: accent-ool-hm-omega). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change." }
     },
     "nimbri": {
       "a": {
@@ -183,8 +188,9 @@
         "effects": []
       },
       "pool": ["jumpy", "wobble", "repeats", "comb", "deadpan"],
+      "accent": { "option": "accent-nimbri-im-nicola", "mix": [["im_nicola", 0.45]], "share": 1, "templates": true, "named": true, "note": "Owner's round-3 pick (accent-nimbri-im-nicola, Italian colour): im_nicola takes 45% of every Nimbri blend." },
       "lines": ["This jingle is for your corporation. Please hold your applause. I insist.", "Signal courier Rill, carrying one song and two complaints."],
-      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
+      "review": { "status": "candidate", "note": "Accent applied, pending listen (M5-VOICE-07: accent-nimbri-im-nicola). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "thrum": {
       "a": {
@@ -208,8 +214,9 @@
         "effects": []
       },
       "pool": ["chorus-light", "drift", "stretch", "tape", "wobble"],
+      "accent": { "option": "accent-thrum-gbcwmd", "phonemes": "espeak:en-gb-x-gbcwmd", "share": 1, "templates": true, "named": true, "note": "Owner's round-3 pick (accent-thrum-gbcwmd, West Midlands): every Thrum reads the words with eSpeak NG's West Midlands pronunciations." },
       "lines": ["We are Tuesday. Some of us would like to cook for you. Some of us suspect you.", "The colony has voted. The soup is evidence."],
-      "review": { "status": "approved", "note": "Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\"" }
+      "review": { "status": "candidate", "note": "Accent applied, pending listen (M5-VOICE-07: accent-thrum-gbcwmd). Before: approved; Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\"" }
     },
     "quor": {
       "a": {
@@ -234,8 +241,9 @@
       },
       "pool": ["comb", "deadpan", "drift", "chorus-light", "buzz"],
       "variation": { "semitones": 2, "formant": 0.04, "speed": 0.06, "blend": [0.1, 0.35], "effects": [2, 3], "lean": { "voices": ["bf_isabella", "bf_emma", "af_nicole", "af_bella", "af_sky"], "share": 0.6, "weight": [0.5, 0.7], "semitones": 2.5, "formant": 1.05 } },
+      "accent": { "option": "accent-quor-ff-siwis", "mix": [["ff_siwis", 0.45]], "share": 1, "templates": true, "named": true, "note": "Owner's round-3 pick (accent-quor-ff-siwis, French colour): ff_siwis takes 45% of every Quor blend, on top of the M5-VOICE-06 sound." },
       "lines": ["This deposit sings in a minor key. Mine it gently.", "Resonance confirmed. The rock is telling the truth."],
-      "review": { "status": "approved", "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; \"add some female variants\"). M5-VOICE-06: half the generic NPCs now lean to a woman's voice (50-70% of the blend); fewer chimes and less ring with the Prism note. Listen to the new seeded NPCs." }
+      "review": { "status": "candidate", "note": "Accent applied, pending listen (M5-VOICE-07: accent-quor-ff-siwis). Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; \"add some female variants\"). M5-VOICE-06: half the generic NPCs now lean to a woman's voice (50-70% of the blend); fewer chimes and less ring with the Prism note. Listen to the new seeded NPCs." }
     },
     "tessel": {
       "a": {
@@ -260,8 +268,9 @@
       },
       "pool": ["deadpan", "grit", "repeats", "buzz", "comb", "drone-low", "drone-high", "drone-top", "chorus-light"],
       "variation": { "semitones": 3.5, "formant": 0.08, "speed": 0.1, "blend": [0.15, 0.45], "effects": [2, 3], "lean": { "voices": ["af_bella", "af_nicole", "af_sky", "bf_isabella", "am_fenrir", "am_onyx", "bm_lewis", "bm_daniel"], "share": 1, "weight": [0.3, 0.45], "semitones": 0, "formant": 1 } },
+      "accent": { "option": "accent-tessel-gbclan", "phonemes": "espeak:en-gb-x-gbclan", "share": 1, "templates": true, "named": true, "note": "Owner's round-3 pick (accent-tessel-gbclan, Lancashire): every Tessel reads the words with eSpeak NG's Lancashire pronunciations, on top of the M5-VOICE-06 sound." },
       "lines": ["Unit zero four, formerly zero three. I was repaired, not replaced. Probably.", "Diagnostic complete. Your reactor is fine. I am less certain about myself."],
-      "review": { "status": "approved", "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). M5-VOICE-06: beeps 6 dB quieter, the translator's data chirps under Tessel halved, and generic NPCs vary much more (wider pitch, formant and speed, an extra voice in every blend, one of three machine notes)." }
+      "review": { "status": "candidate", "note": "Accent applied, pending listen (M5-VOICE-07: accent-tessel-gbclan). Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). M5-VOICE-06: beeps 6 dB quieter, the translator's data chirps under Tessel halved, and generic NPCs vary much more (wider pitch, formant and speed, an extra voice in every blend, one of three machine notes)." }
     },
     "morrow": {
       "a": {
@@ -285,8 +294,9 @@
         "effects": []
       },
       "pool": ["drift", "deadpan", "stretch", "wobble", "tape"],
+      "accent": { "option": "accent-morrow-hm-omega", "mix": [["hm_omega", 0.45]], "share": 1, "templates": true, "named": true, "note": "Owner's round-3 pick (accent-morrow-hm-omega, Hindi colour): hm_omega takes 45% of every Morrow blend." },
       "lines": ["Quietly now. This hull has a warranty. It covers Tuesdays, and only in the dark.", "Lot nine, sold, to the captain who did not blink."],
-      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
+      "review": { "status": "candidate", "note": "Accent applied, pending listen (M5-VOICE-07: accent-morrow-hm-omega). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "pelagi": {
       "a": {
@@ -311,8 +321,9 @@
       },
       "pool": ["chorus-light", "wobble", "comb", "drift", "jumpy"],
       "variation": { "semitones": 2, "formant": 0.04, "speed": 0.06, "blend": [0.1, 0.35], "effects": [2, 3], "lean": { "voices": ["am_michael", "am_onyx", "am_fenrir", "bm_george", "bm_lewis"], "share": 0.5, "weight": [0.5, 0.7], "semitones": -2, "formant": 0.96 } },
+      "accent": { "option": "accent-pelagi-zm-yunjian", "mix": [["zm_yunjian", 0.45]], "share": 1, "templates": true, "named": true, "note": "Owner's round-3 pick (accent-pelagi-zm-yunjian, Mandarin colour): zm_yunjian takes 45% of every Pelagi blend, on top of the M5-VOICE-06 sound. Ink-in-a-Cup left out until the owner re-reviews her." },
       "lines": ["My colours say I am comfortable. Please do not read them too closely.", "Diplomacy is like water, captain. It finds the cracks."],
-      "review": { "status": "approved", "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). M5-VOICE-06: the 2.8 kHz muffle replaced by a dip around 1.5-4 kHz with the top kept for consonants, and half the generic NPCs lean to a man's voice. Listen to the new sound." }
+      "review": { "status": "candidate", "note": "Accent applied, pending listen (M5-VOICE-07: accent-pelagi-zm-yunjian). Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). M5-VOICE-06: the 2.8 kHz muffle replaced by a dip around 1.5-4 kHz with the top kept for consonants, and half the generic NPCs lean to a man's voice. Listen to the new sound." }
     },
     "eidu": {
       "a": {
@@ -336,8 +347,9 @@
         "effects": []
       },
       "pool": ["jumpy", "deadpan", "wobble", "drift", "chorus-light"],
+      "accent": { "option": "accent-eidu-hm-omega", "mix": [["hm_omega", 0.45]], "share": 1, "templates": true, "named": true, "note": "Owner's round-3 pick (accent-eidu-hm-omega, Hindi colour): hm_omega takes 45% of every Eidu blend." },
       "lines": ["We should explore the far side! We should insure the far side first.", "Nim wants adventure. Tave wants a signature. Both of us want you."],
-      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
+      "review": { "status": "candidate", "note": "Accent applied, pending listen (M5-VOICE-07: accent-eidu-hm-omega). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)." }
     }
   },
   "speakers": {
@@ -346,30 +358,30 @@
       "named": false,
       "profile": "translator",
       "preset": "system",
-      "blend": [["am_echo", 0.5], ["af_nicole", 0.5]],
-      "speed": 0.9,
-      "accent": "us",
+      "blend": [["bf_emma", 0.5], ["bm_lewis", 0.5]],
+      "speed": 0.84,
+      "accent": "gb",
       "semitones": 0,
       "formant": 1.0,
       "effects": [],
-      "card": "The Clicktrade module talking about itself: officious, form-letter, deadpan, faintly sarcastic. M5-VOICE-05 (owner's redo): a gender-neutral blend held to a flat mid monotone, slow and dry, ring-modulated and crushed: a machine that is not impressed. Speaks every bracketed [TRANSLATOR: ...] part.",
+      "card": "The Clicktrade module talking about itself: officious, form-letter, deadpan, faintly sarcastic. M5-VOICE-05 (owner's redo): a gender-neutral blend held to a flat mid monotone, slow and dry, ring-modulated and crushed: a machine that is not impressed. Speaks every bracketed [TRANSLATOR: ...] part. M5-VOICE-07 (owner's round-3 pick, translator-c \"C: bored mainframe\"): a British woman and man averaged (bf_emma, bm_lewis), slow, flat at 145 Hz with a long weary fall at each phrase end, drawn-out stressed words, a pause at every comma and full stop, a heavier ring modulator, a comb and a 6-bit crush.",
       "audition": ["brrk-first-contact.diagnostic"],
-      "review": { "status": "candidate", "note": "Owner, round 2: still redo (\"a more sarcastic monotone robotic gender neutral voice\"). M5-VOICE-06: three options to choose from in audio/voice/auditions/options/ (group translator); this voice stays as M5-VOICE-05 made it until the owner picks." }
+      "review": { "status": "candidate", "note": "Owner's round-3 pick (2026-12-04): translator-c \"C: bored mainframe\", applied as audio/voice/options.json defines it (M5-VOICE-07). Pending the owner's listen in context (the dialogue clips and the translator's parts of alien lines)." }
     },
     "PIP": {
       "id": "pip",
       "named": true,
       "profile": "pip",
       "preset": "intercom",
-      "blend": [["am_puck", 0.6], ["af_sky", 0.4]],
-      "speed": 1.06,
+      "blend": [["am_puck", 0.6], ["am_michael", 0.4]],
+      "speed": 1.02,
       "accent": "us",
       "semitones": 0,
       "formant": 1.0,
       "effects": [],
-      "card": "Navigation assistant on emergency power: dry, literal, log-entry phrasing, loyal. M5-VOICE-05 (owner's redo): a small, eager, buzzy robot on the ship's intercom: high, stepped pitch with playful lifts, half vocoder, bit-crushed, servo whirrs and bleeps between phrases. The translator is mid, flat and dry, so the two never sound alike (T23).",
+      "card": "Navigation assistant on emergency power: dry, literal, log-entry phrasing, loyal. M5-VOICE-05 (owner's redo): a small, eager, buzzy robot on the ship's intercom: high, stepped pitch with playful lifts, half vocoder, bit-crushed, servo whirrs and bleeps between phrases. The translator is mid, flat and dry, so the two never sound alike (T23). M5-VOICE-07 (owner's round-3 pick, pip-b \"B: talkbox robot\"): a young man's voice (am_puck with am_michael) 4 semitones up, held almost on one note (220 Hz), about 60% heard through a 24-band vocoder on a saw carrier locked to that note, a little dry voice under it for the consonants, a lighter crush.",
       "audition": ["brrk-first-contact.diagnostic.p2", "pip-farwatch.plates.p2"],
-      "review": { "status": "candidate", "note": "Owner, round 2: redo (\"He now sounds too feminine, I need fun young robot, maybe look into other tools? Or filters?\"). M5-VOICE-06: four options to choose from in audio/voice/auditions/options/ (group pip); this voice stays as M5-VOICE-05 made it until the owner picks." }
+      "review": { "status": "candidate", "note": "Owner's round-3 pick (2026-12-04): pip-b \"B: talkbox robot\", applied as audio/voice/options.json defines it (M5-VOICE-07). Pending the owner's listen in context (all of PIP's dialogue clips)." }
     },
     "Mara Venn": {
       "id": "mara-venn",
@@ -519,7 +531,7 @@
       "effects": [],
       "card": "Klykk shopkeeper at Dock Nine: loud, sincere, never in on the joke; lunch. The Klykk profile itself as the owner heard it in chapter 1 (androgynous, mid-pitched, busy pitch life, clicks and trills).",
       "audition": ["brrk-first-contact.hail", "brrk-haul-ledger.crying"],
-      "review": { "status": "approved", "note": "Owner, 2026-12-04, voice approved; note: \"I’d like more variants for different characters but good so far\" (wider generic Klykk variation in M5-VOICE-05; Brrk unchanged)" }
+      "review": { "status": "candidate", "note": "Accent applied, pending listen (M5-VOICE-07: accent-klykk-jm-kumo, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04, voice approved; note: \"I’d like more variants for different characters but good so far\" (wider generic Klykk variation in M5-VOICE-05; Brrk unchanged)" }
     },
     "Tikk-of-Two": {
       "id": "tikk-of-two",
@@ -534,7 +546,7 @@
       "effects": ["deadpan", "buzz"],
       "card": "Brrk's uncle at the crucible office: deadpan counting, no exclamations, older. Still androgynous but lower, slower and flat, with a low foundry buzz under him.",
       "audition": ["tikk-ember-run.nephew", "tikk-ember-run.bye"],
-      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
+      "review": { "status": "candidate", "note": "Accent applied, pending listen (M5-VOICE-07: accent-klykk-jm-kumo, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "Zekk-of-Nine": {
       "id": "zekk-of-nine",
@@ -549,7 +561,7 @@
       "effects": ["drift", "chorus-light"],
       "card": "Klykk arbiter of the Mutual: calm, ritual counting, admires beautiful disputes. Clearly higher and smoother than Brrk, a slow wandering pitch and a faint second voice, like a voice in a hall.",
       "audition": ["zekk-arbiter.meet", "zekk-comet-claims.open.p2"],
-      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
+      "review": { "status": "candidate", "note": "Accent applied, pending listen (M5-VOICE-07: accent-klykk-jm-kumo, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "Sorrel Vane": {
       "id": "sorrel-vane",
@@ -564,7 +576,7 @@
       "effects": ["jumpy"],
       "card": "Nimbri harbourmaster and registrar: formal clerk, warm, delighted by forms; the crest gives her excitement away. Quick and bright, with excited pitch leaps.",
       "audition": ["sorrel-harbourmaster.hail.p2", "sorrel-harbourmaster.four"],
-      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
+      "review": { "status": "candidate", "note": "Accent applied, pending listen (M5-VOICE-07: accent-nimbri-im-nicola, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "Rill": {
       "id": "rill",
@@ -579,7 +591,7 @@
       "effects": ["deadpan"],
       "card": "Nimbri singer and beacon keeper, unimpressed by your fame: quick, short, showbusiness pragmatism. Lower than Sorrel and flat when she talks; her jingles are sung (whole-tone steps with vibrato).",
       "audition": ["rill-haul-song.jingle", "rill-haul-song.twice"],
-      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
+      "review": { "status": "candidate", "note": "Accent applied, pending listen (M5-VOICE-07: accent-nimbri-im-nicola, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "Nim": {
       "id": "nim",
@@ -594,7 +606,7 @@
       "effects": ["jumpy"],
       "card": "Eidu explorer half: run-on enthusiasm, exclamations, questions in a row. Bright and quick, leaping pitch.",
       "audition": ["nim-tave-tail-field.maw-alive", "nim-tave-tail-field.nim-kits"],
-      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
+      "review": { "status": "candidate", "note": "Accent applied, pending listen (M5-VOICE-07: accent-eidu-hm-omega, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "Tave": {
       "id": "tave",
@@ -604,12 +616,12 @@
       "blend": [["bf_isabella", 0.55], ["am_puck", 0.45]],
       "speed": 0.95,
       "accent": "gb",
-      "semitones": -1.2,
+      "semitones": -2,
       "formant": 0.98,
       "effects": ["deadpan"],
-      "card": "Eidu insurer half: formal, no contractions, deadpan contract words; never exclaims. A British-led blend, lower and slower than Nim, flat delivery.",
+      "card": "Eidu insurer half: formal, no contractions, deadpan contract words; never exclaims. A British-led blend, lower and slower than Nim, flat delivery. M5-VOICE-07: 0.8 semitone lower (-1.2 to -2), because with the Eidu accent (hm_omega in both blends) Nim and Tave measured too close (median pitch 0.7 st apart).",
       "audition": ["nim-tave-tail-field.policy", "nim-tave-tail-field.tave-note"],
-      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
+      "review": { "status": "candidate", "note": "Accent applied, pending listen (M5-VOICE-07: accent-eidu-hm-omega, the people's pick; own blend and effects kept, pitch 0.8 st lower to stay apart from Nim). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "Vess Nine": {
       "id": "vess-nine",
@@ -624,6 +636,7 @@
       "effects": ["buzz"],
       "card": "Varkuun salvage broker, she: huge and intimidating, secretly tends seed trays. The deep Varkuun voice with a soft female voice inside it, a low buzz, and since M5-VOICE-05 the Varkuun bass rumble with growls and plates between words.",
       "audition": ["vess-salvage-broker.hail.p2", "vess-salvage-broker.shake"],
+      "peopleAccent": { "off": true, "note": "M5-VOICE-07: left without the Varkuun accent (pm_alex) until the owner re-reviews her; her clips stay byte-identical." },
       "review": { "status": "candidate", "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Some of the chips from this one sound like others more base and rumble\"): the Varkuun bass rumble and their own growl and plate sounds." }
     },
     "Auntie Ool": {
@@ -639,7 +652,7 @@
       "effects": ["comb"],
       "card": "Ool route-reader: half oracle, half aunt, trailing pauses, 'dear'. The slow, bubbly Ool voice speaking from inside its jar (M5-VOICE-05), a little slower still, with a faint metallic resonance (her breathing harness). The directions must be heard: no extra pitch wander.",
       "audition": ["auntie-ool-procession-watch.scarf", "auntie-ool-procession-watch.good"],
-      "review": { "status": "approved", "note": "Owner, round 2 (M5-VOICE-06): approved, no change." }
+      "review": { "status": "candidate", "note": "Accent applied, pending listen (M5-VOICE-07: accent-ool-hm-omega, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change." }
     },
     "Tuesday": {
       "id": "tuesday",
@@ -654,7 +667,7 @@
       "effects": [],
       "card": "A Thrum, plural: gentle, literal, polite; parts that disagree. The Thrum profile itself (a gentle chorus of voices).",
       "audition": ["tuesday-garden.licked", "tuesday-garden.again"],
-      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
+      "review": { "status": "candidate", "note": "Accent applied, pending listen (M5-VOICE-07: accent-thrum-gbcwmd, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "Ink-in-a-Cup": {
       "id": "ink-in-a-cup",
@@ -669,6 +682,7 @@
       "effects": ["deep-water"],
       "card": "Pelagi diplomat, she: courteous, complete sentences, names her colours as facts. The Pelagi voice (muffled by water since M5-VOICE-05) leaning female and a shade slower, measured. M5-VOICE-06: keeps the deeper M5-VOICE-05 muffle (`deep-water`) until the owner reviews her; generic Pelagi moved to the mid-high dip.",
       "audition": ["ink-in-a-cup-nursery.meet", "ink-in-a-cup-nursery.colours.p2"],
+      "peopleAccent": { "off": true, "note": "M5-VOICE-07: keeps her deep-water sound byte-identical, without the Pelagi accent (zm_yunjian), until the owner re-reviews her." },
       "review": { "status": "candidate", "note": "M5-VOICE-05: redone with the Pelagi redo (\"This is close, but I think it should be more muffled\")." }
     },
     "Prism-Under-Rain": {
@@ -684,7 +698,7 @@
       "effects": [],
       "card": "Quor relic miner, she: calm, measured, images of sound only. The resonant Quor voice (lower, slower, gravelled and shining since M5-VOICE-05), led by a lighter female voice than the generic Quor (af_sky).",
       "audition": ["prism-under-rain-vault.meet.p2", "prism-under-rain-vault.again"],
-      "review": { "status": "approved", "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Too much ringing too frequently\"). M5-VOICE-06: chimes about half as often and quieter, the crystal shine and the comb ring less. Listen to the new clips." }
+      "review": { "status": "candidate", "note": "Accent applied, pending listen (M5-VOICE-07: accent-quor-ff-siwis, the people's pick; own pitch, blend and effects kept). Round-3 fixes (M5-VOICE-06) still pending the owner's listen; the accent is on top of them. Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"Too much ringing too frequently\"). M5-VOICE-06: chimes about half as often and quieter, the crystal shine and the comb ring less. Listen to the new clips." }
     }
   }
 }

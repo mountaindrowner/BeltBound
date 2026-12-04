@@ -27,7 +27,8 @@
  *
  * M5-VOICE-03: lines come from audio/voice/recipes.json and the generated audio/voice/lines/*.json; a line that names a
  * cast speaker is spoken in that speaker's voice from audio/voice/cast.json (blend, pitch, formant, effects).
- * --stale: only clips whose recipe hash (in the index) changed or whose file is missing.
+ * --stale: only clips whose recipe hash (in the index) changed or whose file is missing; --list-stale prints their ids
+ *   and renders nothing (M5-VOICE-07).
  * --shard i/n --entries <file>: render every n-th clip and write its index entries to <file> (parallel runs);
  *   --merge <file,file,...> folds those files into audio/voice/clean/index.json.
  * --auditions <dir>: the owner's audition set (species samples, generic A/B and seeded NPCs, character clips) with index.json.
@@ -42,8 +43,8 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { clickRun, join as joinPcm, limit, peak, rng, seedOf, translate, type Preset, type VoiceProfile } from './chain.ts';
-import { castPreset, castProfile, describeVoice, npcVoice, primaryVoice, readCast, type Cast, type CastVoice } from './cast.ts';
-import { readProfiles, readRecipes, VOICE_ROOT, type Profile, type Profiles, type Recipes, type SaySegment, type Segment, type VoiceLine } from './recipes.ts';
+import { castPreset, castProfile, describeVoice, npcVoice, primaryVoice, readCast, speakerVoice, templateVoice, type Cast, type CastVoice } from './cast.ts';
+import { phrased, readProfiles, readRecipes, VOICE_ROOT, type Profile, type Profiles, type Recipes, type SaySegment, type Segment, type VoiceLine } from './recipes.ts';
 import { withPronunciations } from './speech.ts';
 import { pickStim, stim, type Stims } from './stims.ts';
 import { body } from './timbre.ts';
@@ -303,10 +304,14 @@ function withCast(cast: Cast, profiles: Profiles, recipes: Recipes): Casting {
     const sp = byId.get(l.speaker);
     if (!sp) throw new Error(`${l.id}: speaker ${l.speaker} is not cast`);
     const key = `@${sp.id}`;
-    P[key] ??= castProfile(profiles.profiles[sp.profile]!, sp, cast);
+    // The speaker as heard: with their people's accent where the cast gives it (M5-VOICE-07).
+    P[key] ??= castProfile(profiles.profiles[sp.profile]!, speakerVoice(cast, sp), cast);
     const pk = `@${sp.id}~${l.preset}`;
     presets[pk] ??= castPreset(recipes.presets, sp, cast, l.preset);
-    return { ...l, species: key, preset: pk, basePreset: l.preset };
+    // A segment spoken in a profile with phrasing (M5-VOICE-07: the translator's own voice) becomes phrases with pauses.
+    const phrasing = (s: Segment): Profile['phrasing'] => ('say' in s ? P[s.profile ?? key]?.phrasing : undefined);
+    const segments = l.segments.some((s) => phrasing(s)) ? l.segments.flatMap((s) => ('say' in s && phrasing(s) ? phrased(s, phrasing(s)!) : [s])) : l.segments;
+    return { ...l, segments, species: key, preset: pk, basePreset: l.preset };
   });
   return { cast, profiles: { ...profiles, profiles: P }, recipes: { ...recipes, presets }, lines };
 }
@@ -347,9 +352,11 @@ function renderAuditions(dir: string, c: Casting, recipes: Recipes, profiles: Pr
   interface Job { id: string; kind: 'species' | 'generic'; species: string; speaker: string | null; text: string; voice: CastVoice; seed?: string }
   const jobs: Job[] = [];
   for (const [people, g] of Object.entries(cast.generic)) {
-    jobs.push({ id: `species.${people}`, kind: 'species', species: people, speaker: null, text: g.lines[0], voice: g.a });
-    jobs.push({ id: `generic.${people}.a`, kind: 'generic', species: people, speaker: `generic ${people} A`, text: g.lines[1], voice: g.a });
-    jobs.push({ id: `generic.${people}.b`, kind: 'generic', species: people, speaker: `generic ${people} B`, text: g.lines[1], voice: g.b });
+    // Templates as heard: with the people's accent where it applies to them (M5-VOICE-07).
+    const a = templateVoice(cast, people, 'a');
+    jobs.push({ id: `species.${people}`, kind: 'species', species: people, speaker: null, text: g.lines[0], voice: a });
+    jobs.push({ id: `generic.${people}.a`, kind: 'generic', species: people, speaker: `generic ${people} A`, text: g.lines[1], voice: a });
+    jobs.push({ id: `generic.${people}.b`, kind: 'generic', species: people, speaker: `generic ${people} B`, text: g.lines[1], voice: templateVoice(cast, people, 'b') });
     for (const seed of ['npc-1', 'npc-2', 'npc-3']) jobs.push({ id: `generic.${people}.${seed}`, kind: 'generic', species: people, speaker: `generic ${people}, seed ${seed}`, text: g.lines[1], voice: npcVoice(cast, people, seed), seed });
   }
   const lists = jobs.map((j) => {
@@ -375,7 +382,9 @@ function renderAuditions(dir: string, c: Casting, recipes: Recipes, profiles: Pr
   for (const l of lists) {
     const file = `${l.job.id}.mp3`;
     const m = finish(assemble(l.key, l.segments, { preset: l.profile, species: l.profile }, audRecipes, aud, wavs, true), join(dir, file), recipes, work);
-    const review = l.job.kind === 'species' && l.job.species !== 'human' ? profiles.profiles[l.job.species]!.review : cast.generic[l.job.species]!.review;
+    // A species clip carries the profile's verdict, unless the people's accent (M5-VOICE-07) changed it: then the people's.
+    const people = cast.generic[l.job.species]!;
+    const review = l.job.kind === 'species' && l.job.species !== 'human' && !people.accent?.templates ? profiles.profiles[l.job.species]!.review : people.review;
     out.push({ id: l.job.id, file, kind: l.job.kind, species: l.job.species, speaker: l.job.speaker, text: l.job.text, ...(l.job.seed ? { seed: l.job.seed } : {}), cast: summary(l.job.voice), review, seconds: m.seconds, bytes: m.bytes });
     console.log(`audition ${l.job.id}: ${m.seconds.toFixed(2)} s`);
   }
@@ -389,7 +398,7 @@ function renderAuditions(dir: string, c: Casting, recipes: Recipes, profiles: Pr
       const file = `character.${sp.id}.${i + 1}.mp3`;
       copyFileSync(join(CLEAN, e.file), join(dir, file));
       const text = line.segments.map((s) => ('say' in s ? s.say.replace(/\[([^\]]+)\]\(\/[^/]+\/\)/g, '$1') : 'clicks' in s ? '(clicks)' : '')).filter(Boolean).join(' ');
-      out.push({ id: `character.${sp.id}.${i + 1}`, file, kind: 'character', species: sp.profile, speaker: name, text, clip, cast: summary(sp), review: sp.review, seconds: e.seconds, bytes: e.bytes });
+      out.push({ id: `character.${sp.id}.${i + 1}`, file, kind: 'character', species: sp.profile, speaker: name, text, clip, cast: summary(speakerVoice(cast, sp)), review: sp.review, seconds: e.seconds, bytes: e.bytes });
     });
   }
   const order = { species: 0, character: 1, generic: 2 } as const;
@@ -467,6 +476,7 @@ function renderOptions(dir: string, c: Casting, recipes: Recipes, profiles: Prof
   const mergeArg = take('--merge', 1)?.[0] ?? null;
   const merge = mergeArg ? mergeArg.split(',') : null;
   const stale = args.includes('--stale');
+  const listStale = args.includes('--list-stale');
   const noLines = args.includes('--no-lines');
   const only = new Set(args.filter((a) => !a.startsWith('--')));
   const profiles = readProfiles();
@@ -480,6 +490,10 @@ function renderOptions(dir: string, c: Casting, recipes: Recipes, profiles: Prof
       for (const f of merge) for (const e of (JSON.parse(readFileSync(f, 'utf8')) as { entries: VoiceEntry[] }).entries) index.set(e.id, e);
       writeIndex(index, recipes);
       console.log(`merged ${merge.length} shard file(s): ${index.size} clips in the index`);
+    } else if (listStale) {
+      // The clips --stale would render, one id per line, without rendering anything (M5-VOICE-07).
+      const index = readIndex();
+      for (const l of cast.lines) if (index.get(l.id)?.recipe !== recipeHash(l, cast) || !existsSync(join(CLEAN, `${l.id}.mp3`))) console.log(l.id);
     } else if (options) {
       renderOptions(join(VOICE_ROOT, 'auditions/options'), cast, recipes, profiles, work, werFile);
     } else if (!noLines) {

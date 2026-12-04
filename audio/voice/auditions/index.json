@@ -9,15 +9,19 @@
    "speaker": null,
    "text": "We should explore the far side! We should insure the far side first.",
    "cast": {
-    "base": "am_puck",
+    "base": "hm_omega",
     "blend": [
      [
       "am_puck",
-      0.5
+      0.275
      ],
      [
       "af_bella",
-      0.5
+      0.275
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": 1,
@@ -25,14 +29,14 @@
     "speed": 1.02,
     "chain": "working",
     "effects": [],
-    "words": "am_puck 50% + af_bella 50%; pitch +1 st, formants x1.02, speed 1.02; through the translator (working), eidu profile"
+    "words": "am_puck 28% + af_bella 28% + hm_omega 45%; pitch +1 st, formants x1.02, speed 1.02; through the translator (working), eidu profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-eidu-hm-omega). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 4.723,
-   "bytes": 28848
+   "seconds": 4.874,
+   "bytes": 29856
   },
   {
    "id": "species.glubbi",
@@ -58,14 +62,14 @@
     "speed": 1.06,
     "chain": "working",
     "effects": [],
-    "words": "af_bella 60% + am_fenrir 40%; pitch +5 st, formants x1.12, speed 1.06; through the translator (working), glubbi profile"
+    "words": "af_bella 60% + am_fenrir 40%; pitch +5 st, formants x1.12, speed 1.06; through the translator (working), glubbi profile; words read with eSpeak NG's en-029 pronunciations"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-glubbi-029). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 5.215,
-   "bytes": 31872
+   "seconds": 5.465,
+   "bytes": 33312
   },
   {
    "id": "species.human",
@@ -108,15 +112,19 @@
    "speaker": null,
    "text": "A favour for a favour, and the ledger stays open. That is how Klykk make friends.",
    "cast": {
-    "base": "af_heart",
+    "base": "jm_kumo",
     "blend": [
      [
       "af_heart",
-      0.5
+      0.275
      ],
      [
       "am_puck",
-      0.5
+      0.275
+     ],
+     [
+      "jm_kumo",
+      0.45
      ]
     ],
     "pitch": 0.4,
@@ -124,14 +132,14 @@
     "speed": 1.04,
     "chain": "working",
     "effects": [],
-    "words": "af_heart 50% + am_puck 50%; pitch +0.4 st, formants x0.97, speed 1.04; through the translator (working), klykk profile"
+    "words": "af_heart 28% + am_puck 28% + jm_kumo 45%; pitch +0.4 st, formants x0.97, speed 1.04; through the translator (working), klykk profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-klykk-jm-kumo). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change (the wider generic NPC variety of M5-VOICE-05 kept)."
    },
-   "seconds": 5.708,
-   "bytes": 34752
+   "seconds": 6.008,
+   "bytes": 36624
   },
   {
    "id": "species.morrow",
@@ -141,15 +149,19 @@
    "speaker": null,
    "text": "Quietly now. This hull has a warranty. It covers Tuesdays, and only in the dark.",
    "cast": {
-    "base": "af_nicole",
+    "base": "hm_omega",
     "blend": [
      [
       "af_nicole",
-      0.7
+      0.385
      ],
      [
       "bm_fable",
-      0.3
+      0.165
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": -1.5,
@@ -157,14 +169,14 @@
     "speed": 0.95,
     "chain": "working",
     "effects": [],
-    "words": "af_nicole 70% + bm_fable 30%; pitch -1.5 st, formants x0.93, speed 0.95; through the translator (working), morrow profile"
+    "words": "af_nicole 39% + bm_fable 17% + hm_omega 45%; pitch -1.5 st, formants x0.93, speed 0.95; through the translator (working), morrow profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-morrow-hm-omega). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 8.098,
-   "bytes": 49152
+   "seconds": 7.123,
+   "bytes": 43248
   },
   {
    "id": "species.nimbri",
@@ -174,15 +186,19 @@
    "speaker": null,
    "text": "This jingle is for your corporation. Please hold your applause. I insist.",
    "cast": {
-    "base": "af_nicole",
+    "base": "im_nicola",
     "blend": [
      [
       "af_nicole",
-      0.5
+      0.275
      ],
      [
       "af_bella",
-      0.5
+      0.275
+     ],
+     [
+      "im_nicola",
+      0.45
      ]
     ],
     "pitch": 3,
@@ -190,14 +206,14 @@
     "speed": 1.1,
     "chain": "working",
     "effects": [],
-    "words": "af_nicole 50% + af_bella 50%; pitch +3 st, formants x1.08, speed 1.1; through the translator (working), nimbri profile"
+    "words": "af_nicole 28% + af_bella 28% + im_nicola 45%; pitch +3 st, formants x1.08, speed 1.1; through the translator (working), nimbri profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-nimbri-im-nicola). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 5.747,
-   "bytes": 35040
+   "seconds": 4.863,
+   "bytes": 29712
   },
   {
    "id": "species.ool",
@@ -207,15 +223,19 @@
    "speaker": null,
    "text": "Little captain... the hazard route is safe. Mostly.",
    "cast": {
-    "base": "bf_isabella",
+    "base": "hm_omega",
     "blend": [
      [
       "bf_isabella",
-      0.6
+      0.33
      ],
      [
       "bm_fable",
-      0.4
+      0.22
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": -1.5,
@@ -223,14 +243,14 @@
     "speed": 0.9,
     "chain": "working",
     "effects": [],
-    "words": "bf_isabella 60% + bm_fable 40%; pitch -1.5 st, formants x0.94, speed 0.9; through the translator (working), ool profile"
+    "words": "bf_isabella 33% + bm_fable 22% + hm_omega 45%; pitch -1.5 st, formants x0.94, speed 0.9; through the translator (working), ool profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-ool-hm-omega). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 4.674,
-   "bytes": 28560
+   "seconds": 4.774,
+   "bytes": 29136
   },
   {
    "id": "species.pelagi",
@@ -240,15 +260,19 @@
    "speaker": null,
    "text": "My colours say I am comfortable. Please do not read them too closely.",
    "cast": {
-    "base": "af_heart",
+    "base": "zm_yunjian",
     "blend": [
      [
       "af_heart",
-      0.6
+      0.33
      ],
      [
       "am_michael",
-      0.4
+      0.22
+     ],
+     [
+      "zm_yunjian",
+      0.45
      ]
     ],
     "pitch": 0.5,
@@ -256,14 +280,14 @@
     "speed": 1,
     "chain": "working",
     "effects": [],
-    "words": "af_heart 60% + am_michael 40%; pitch +0.5 st, formants x1, speed 1; through the translator (working), pelagi profile"
+    "words": "af_heart 33% + am_michael 22% + zm_yunjian 45%; pitch +0.5 st, formants x1, speed 1; through the translator (working), pelagi profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). Mid-high dip in place of the muffle; male generic variants in cast.json."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-pelagi-zm-yunjian). Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). M5-VOICE-06: the 2.8 kHz muffle replaced by a dip around 1.5-4 kHz with the top kept for consonants, and half the generic NPCs lean to a man's voice. Listen to the new sound."
    },
-   "seconds": 4.972,
-   "bytes": 30432
+   "seconds": 4.997,
+   "bytes": 30576
   },
   {
    "id": "species.quor",
@@ -273,15 +297,19 @@
    "speaker": null,
    "text": "This deposit sings in a minor key. Mine it gently.",
    "cast": {
-    "base": "bf_emma",
+    "base": "ff_siwis",
     "blend": [
      [
       "bf_emma",
-      0.5
+      0.275
      ],
      [
       "bm_george",
-      0.5
+      0.275
+     ],
+     [
+      "ff_siwis",
+      0.45
      ]
     ],
     "pitch": -3,
@@ -289,14 +317,14 @@
     "speed": 0.88,
     "chain": "working",
     "effects": [],
-    "words": "bf_emma 50% + bm_george 50%; pitch -3 st, formants x0.95, speed 0.88; through the translator (working), quor profile"
+    "words": "bf_emma 28% + bm_george 28% + ff_siwis 45%; pitch -3 st, formants x0.95, speed 0.88; through the translator (working), quor profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; on Prism-Under-Rain \"Too much ringing too frequently\"; \"add some female variants\"). Less ringing and fewer chimes applied; female generic variants in cast.json."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-quor-ff-siwis). Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; \"add some female variants\"). M5-VOICE-06: half the generic NPCs now lean to a woman's voice (50-70% of the blend); fewer chimes and less ring with the Prism note. Listen to the new seeded NPCs."
    },
-   "seconds": 4.741,
-   "bytes": 28992
+   "seconds": 4.562,
+   "bytes": 27984
   },
   {
    "id": "species.tessel",
@@ -322,14 +350,14 @@
     "speed": 1,
     "chain": "working",
     "effects": [],
-    "words": "am_michael 60% + bf_emma 40%; pitch +0 st, formants x1, speed 1; through the translator (working), tessel profile"
+    "words": "am_michael 60% + bf_emma 40%; pitch +0 st, formants x1, speed 1; through the translator (working), tessel profile; words read with eSpeak NG's en-gb-x-gbclan pronunciations"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). Applied."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-tessel-gbclan). Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). M5-VOICE-06: beeps 6 dB quieter, the translator's data chirps under Tessel halved, and generic NPCs vary much more (wider pitch, formant and speed, an extra voice in every blend, one of three machine notes)."
    },
-   "seconds": 6.164,
-   "bytes": 37488
+   "seconds": 6.235,
+   "bytes": 37920
   },
   {
    "id": "species.thrum",
@@ -355,14 +383,14 @@
     "speed": 0.92,
     "chain": "working",
     "effects": [],
-    "words": "bm_fable 50% + af_nicole 50%; pitch -1 st, formants x0.96, speed 0.92; through the translator (working), thrum profile"
+    "words": "bm_fable 50% + af_nicole 50%; pitch -1 st, formants x0.96, speed 0.92; through the translator (working), thrum profile; words read with eSpeak NG's en-gb-x-gbcwmd pronunciations"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\""
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-thrum-gbcwmd). Before: approved; Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\""
    },
-   "seconds": 6.466,
-   "bytes": 39360
+   "seconds": 6.991,
+   "bytes": 42528
   },
   {
    "id": "species.varkuun",
@@ -372,15 +400,19 @@
    "speaker": null,
    "text": "You salvaged this alone? Impressive. Tell no one I said so.",
    "cast": {
-    "base": "am_fenrir",
+    "base": "pm_alex",
     "blend": [
      [
       "am_fenrir",
-      0.7
+      0.385
      ],
      [
       "bm_george",
-      0.3
+      0.165
+     ],
+     [
+      "pm_alex",
+      0.45
      ]
     ],
     "pitch": -3.5,
@@ -388,14 +420,14 @@
     "speed": 0.96,
     "chain": "working",
     "effects": [],
-    "words": "am_fenrir 70% + bm_george 30%; pitch -3.5 st, formants x0.9, speed 0.96; through the translator (working), varkuun profile"
+    "words": "am_fenrir 39% + bm_george 17% + pm_alex 45%; pitch -3.5 st, formants x0.9, speed 0.96; through the translator (working), varkuun profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-varkuun-pm-alex). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 4.848,
-   "bytes": 29568
+   "seconds": 4.598,
+   "bytes": 28128
   },
   {
    "id": "character.nim.1",
@@ -406,15 +438,19 @@
    "text": "You fed it! You fed it and it went! Tave, it's still alive, it's still out there, we can go and see it!",
    "clip": "nim-tave-tail-field.maw-alive",
    "cast": {
-    "base": "am_puck",
+    "base": "hm_omega",
     "blend": [
      [
       "am_puck",
-      0.6
+      0.33
      ],
      [
       "af_bella",
-      0.4
+      0.22
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": 1.8,
@@ -424,14 +460,14 @@
     "effects": [
      "excited pitch leaps"
     ],
-    "words": "am_puck 60% + af_bella 40%; pitch +1.8 st, formants x1.03, speed 1.08; through the translator (working), eidu profile; excited pitch leaps"
+    "words": "am_puck 33% + af_bella 22% + hm_omega 45%; pitch +1.8 st, formants x1.03, speed 1.08; through the translator (working), eidu profile; excited pitch leaps"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-eidu-hm-omega, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 6.406,
-   "bytes": 38928
+   "seconds": 6.979,
+   "bytes": 42384
   },
   {
    "id": "character.nim.2",
@@ -442,15 +478,19 @@
    "text": "That's what I said! Tave says it's a policy. We're both right. It's very annoying.",
    "clip": "nim-tave-tail-field.nim-kits",
    "cast": {
-    "base": "am_puck",
+    "base": "hm_omega",
     "blend": [
      [
       "am_puck",
-      0.6
+      0.33
      ],
      [
       "af_bella",
-      0.4
+      0.22
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": 1.8,
@@ -460,14 +500,14 @@
     "effects": [
      "excited pitch leaps"
     ],
-    "words": "am_puck 60% + af_bella 40%; pitch +1.8 st, formants x1.03, speed 1.08; through the translator (working), eidu profile; excited pitch leaps"
+    "words": "am_puck 33% + af_bella 22% + hm_omega 45%; pitch +1.8 st, formants x1.03, speed 1.08; through the translator (working), eidu profile; excited pitch leaps"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-eidu-hm-omega, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 4.735,
-   "bytes": 28992
+   "seconds": 5.085,
+   "bytes": 31008
   },
   {
    "id": "character.tave.1",
@@ -478,32 +518,36 @@
    "text": "Signed, sealed, in Prismcant and in Basic. Two REPAIR KITS, issued. Use them before you need us.",
    "clip": "nim-tave-tail-field.policy",
    "cast": {
-    "base": "bf_isabella",
+    "base": "hm_omega",
     "blend": [
      [
       "bf_isabella",
-      0.55
+      0.303
      ],
      [
       "am_puck",
+      0.248
+     ],
+     [
+      "hm_omega",
       0.45
      ]
     ],
-    "pitch": -0.2,
+    "pitch": -1,
     "formant": 1,
     "speed": 0.95,
     "chain": "working",
     "effects": [
      "a flat, unexcited delivery"
     ],
-    "words": "bf_isabella 55% + am_puck 45%; pitch -0.2 st, formants x1, speed 0.95; through the translator (working), eidu profile; a flat, unexcited delivery"
+    "words": "bf_isabella 30% + am_puck 25% + hm_omega 45%; pitch -1 st, formants x1, speed 0.95; through the translator (working), eidu profile; a flat, unexcited delivery"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-eidu-hm-omega, the people's pick; own blend and effects kept, pitch 0.8 st lower to stay apart from Nim). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 7.126,
-   "bytes": 43248
+   "seconds": 7.582,
+   "bytes": 45984
   },
   {
    "id": "character.tave.2",
@@ -514,32 +558,36 @@
    "text": "Noted. Fine, for now. 'For now' is my favourite clause.",
    "clip": "nim-tave-tail-field.tave-note",
    "cast": {
-    "base": "bf_isabella",
+    "base": "hm_omega",
     "blend": [
      [
       "bf_isabella",
-      0.55
+      0.303
      ],
      [
       "am_puck",
+      0.248
+     ],
+     [
+      "hm_omega",
       0.45
      ]
     ],
-    "pitch": -0.2,
+    "pitch": -1,
     "formant": 1,
     "speed": 0.95,
     "chain": "working",
     "effects": [
      "a flat, unexcited delivery"
     ],
-    "words": "bf_isabella 55% + am_puck 45%; pitch -0.2 st, formants x1, speed 0.95; through the translator (working), eidu profile; a flat, unexcited delivery"
+    "words": "bf_isabella 30% + am_puck 25% + hm_omega 45%; pitch -1 st, formants x1, speed 0.95; through the translator (working), eidu profile; a flat, unexcited delivery"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-eidu-hm-omega, the people's pick; own blend and effects kept, pitch 0.8 st lower to stay apart from Nim). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 4.71,
-   "bytes": 28848
+   "seconds": 4.86,
+   "bytes": 29712
   },
   {
    "id": "character.captain-kade.1",
@@ -1204,15 +1252,19 @@
    "text": "(clicks) As I was saying, contractor: my sandwich press has welded itself to the favour ledger, and the ledger is bolted to the engine. I cannot move. Worse, I cannot eat.",
    "clip": "brrk-first-contact.hail",
    "cast": {
-    "base": "af_heart",
+    "base": "jm_kumo",
     "blend": [
      [
       "af_heart",
-      0.5
+      0.275
      ],
      [
       "am_puck",
-      0.5
+      0.275
+     ],
+     [
+      "jm_kumo",
+      0.45
      ]
     ],
     "pitch": 0.4,
@@ -1220,14 +1272,14 @@
     "speed": 1.04,
     "chain": "working",
     "effects": [],
-    "words": "af_heart 50% + am_puck 50%; pitch +0.4 st, formants x0.97, speed 1.04; through the translator (working), klykk profile"
+    "words": "af_heart 28% + am_puck 28% + jm_kumo 45%; pitch +0.4 st, formants x0.97, speed 1.04; through the translator (working), klykk profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04, voice approved; note: \"I’d like more variants for different characters but good so far\" (wider generic Klykk variation in M5-VOICE-05; Brrk unchanged)"
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-klykk-jm-kumo, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04, voice approved; note: \"I’d like more variants for different characters but good so far\" (wider generic Klykk variation in M5-VOICE-05; Brrk unchanged)"
    },
-   "seconds": 11.959,
-   "bytes": 72336
+   "seconds": 12.489,
+   "bytes": 75504
   },
   {
    "id": "character.brrk-of-seven.2",
@@ -1238,15 +1290,19 @@
    "text": "Klykk do not cry. We leak gratitude from the mandibles. It is different, and also sticky.",
    "clip": "brrk-haul-ledger.crying",
    "cast": {
-    "base": "af_heart",
+    "base": "jm_kumo",
     "blend": [
      [
       "af_heart",
-      0.5
+      0.275
      ],
      [
       "am_puck",
-      0.5
+      0.275
+     ],
+     [
+      "jm_kumo",
+      0.45
      ]
     ],
     "pitch": 0.4,
@@ -1254,14 +1310,14 @@
     "speed": 1.04,
     "chain": "working",
     "effects": [],
-    "words": "af_heart 50% + am_puck 50%; pitch +0.4 st, formants x0.97, speed 1.04; through the translator (working), klykk profile"
+    "words": "af_heart 28% + am_puck 28% + jm_kumo 45%; pitch +0.4 st, formants x0.97, speed 1.04; through the translator (working), klykk profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04, voice approved; note: \"I’d like more variants for different characters but good so far\" (wider generic Klykk variation in M5-VOICE-05; Brrk unchanged)"
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-klykk-jm-kumo, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04, voice approved; note: \"I’d like more variants for different characters but good so far\" (wider generic Klykk variation in M5-VOICE-05; Brrk unchanged)"
    },
-   "seconds": 5.883,
-   "bytes": 35904
+   "seconds": 5.846,
+   "bytes": 35616
   },
   {
    "id": "character.tikk-of-two.1",
@@ -1272,14 +1328,18 @@
    "text": "He talks about everything a lot. I count. Between us we are one efficient Klykk.",
    "clip": "tikk-ember-run.nephew",
    "cast": {
-    "base": "am_michael",
+    "base": "jm_kumo",
     "blend": [
      [
       "am_michael",
-      0.55
+      0.303
      ],
      [
       "af_nicole",
+      0.248
+     ],
+     [
+      "jm_kumo",
       0.45
      ]
     ],
@@ -1291,14 +1351,14 @@
      "a flat, unexcited delivery",
      "a low buzz"
     ],
-    "words": "am_michael 55% + af_nicole 45%; pitch -1.2 st, formants x0.931, speed 0.94; through the translator (working), klykk profile; a flat, unexcited delivery, a low buzz"
+    "words": "am_michael 30% + af_nicole 25% + jm_kumo 45%; pitch -1.2 st, formants x0.931, speed 0.94; through the translator (working), klykk profile; a flat, unexcited delivery, a low buzz"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-klykk-jm-kumo, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 7.607,
-   "bytes": 46128
+   "seconds": 7.107,
+   "bytes": 43248
   },
   {
    "id": "character.tikk-of-two.2",
@@ -1309,14 +1369,18 @@
    "text": "Contract closed. I have written your name in the good column. It is a short column. My nephew is not in it.",
    "clip": "tikk-ember-run.bye",
    "cast": {
-    "base": "am_michael",
+    "base": "jm_kumo",
     "blend": [
      [
       "am_michael",
-      0.55
+      0.303
      ],
      [
       "af_nicole",
+      0.248
+     ],
+     [
+      "jm_kumo",
       0.45
      ]
     ],
@@ -1328,14 +1392,14 @@
      "a flat, unexcited delivery",
      "a low buzz"
     ],
-    "words": "am_michael 55% + af_nicole 45%; pitch -1.2 st, formants x0.931, speed 0.94; through the translator (working), klykk profile; a flat, unexcited delivery, a low buzz"
+    "words": "am_michael 30% + af_nicole 25% + jm_kumo 45%; pitch -1.2 st, formants x0.931, speed 0.94; through the translator (working), klykk profile; a flat, unexcited delivery, a low buzz"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-klykk-jm-kumo, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 9.658,
-   "bytes": 58512
+   "seconds": 8.925,
+   "bytes": 54048
   },
   {
    "id": "character.zekk-of-nine.1",
@@ -1346,14 +1410,18 @@
    "text": "Zekk-of-Nine, arbiter of the Mutual, third chair, ninth ledger. I am retained by nobody, which is to say by both.",
    "clip": "zekk-arbiter.meet",
    "cast": {
-    "base": "af_bella",
+    "base": "jm_kumo",
     "blend": [
      [
       "af_bella",
-      0.55
+      0.303
      ],
      [
       "am_echo",
+      0.248
+     ],
+     [
+      "jm_kumo",
       0.45
      ]
     ],
@@ -1365,14 +1433,14 @@
      "a slow, wandering pitch",
      "a faint second voice under it"
     ],
-    "words": "af_bella 55% + am_echo 45%; pitch +3.2 st, formants x1.009, speed 0.97; through the translator (working), klykk profile; a slow, wandering pitch, a faint second voice under it"
+    "words": "af_bella 30% + am_echo 25% + jm_kumo 45%; pitch +3.2 st, formants x1.009, speed 0.97; through the translator (working), klykk profile; a slow, wandering pitch, a faint second voice under it"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-klykk-jm-kumo, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 8.463,
-   "bytes": 51312
+   "seconds": 8.884,
+   "bytes": 53904
   },
   {
    "id": "character.zekk-of-nine.2",
@@ -1383,14 +1451,18 @@
    "text": "It is the most beautiful dispute I have ever been sent. Claimants: state your debts.",
    "clip": "zekk-comet-claims.open.p2",
    "cast": {
-    "base": "af_bella",
+    "base": "jm_kumo",
     "blend": [
      [
       "af_bella",
-      0.55
+      0.303
      ],
      [
       "am_echo",
+      0.248
+     ],
+     [
+      "jm_kumo",
       0.45
      ]
     ],
@@ -1402,14 +1474,14 @@
      "a slow, wandering pitch",
      "a faint second voice under it"
     ],
-    "words": "af_bella 55% + am_echo 45%; pitch +3.2 st, formants x1.009, speed 0.97; through the translator (working), klykk profile; a slow, wandering pitch, a faint second voice under it"
+    "words": "af_bella 30% + am_echo 25% + jm_kumo 45%; pitch +3.2 st, formants x1.009, speed 0.97; through the translator (working), klykk profile; a slow, wandering pitch, a faint second voice under it"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-klykk-jm-kumo, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 6.248,
-   "bytes": 38064
+   "seconds": 6.348,
+   "bytes": 38640
   },
   {
    "id": "character.rill.1",
@@ -1420,15 +1492,19 @@
    "text": "Who hauls the tail when the tail hauls back? You do, Captain, and you're never coming back...",
    "clip": "rill-haul-song.jingle",
    "cast": {
-    "base": "af_sky",
+    "base": "im_nicola",
     "blend": [
      [
       "af_sky",
-      0.6
+      0.33
      ],
      [
       "af_nicole",
-      0.4
+      0.22
+     ],
+     [
+      "im_nicola",
+      0.45
      ]
     ],
     "pitch": 2,
@@ -1438,14 +1514,14 @@
     "effects": [
      "a flat, unexcited delivery"
     ],
-    "words": "af_sky 60% + af_nicole 40%; pitch +2 st, formants x1.058, speed 1.04; through the translator (working), nimbri profile; a flat, unexcited delivery"
+    "words": "af_sky 33% + af_nicole 22% + im_nicola 45%; pitch +2 st, formants x1.058, speed 1.04; through the translator (working), nimbri profile; a flat, unexcited delivery"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-nimbri-im-nicola, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 7.195,
-   "bytes": 43680
+   "seconds": 6.087,
+   "bytes": 37056
   },
   {
    "id": "character.rill.2",
@@ -1456,15 +1532,19 @@
    "text": "You paid for a jingle, not for mercy. Still not impressed, by the way.",
    "clip": "rill-haul-song.twice",
    "cast": {
-    "base": "af_sky",
+    "base": "im_nicola",
     "blend": [
      [
       "af_sky",
-      0.6
+      0.33
      ],
      [
       "af_nicole",
-      0.4
+      0.22
+     ],
+     [
+      "im_nicola",
+      0.45
      ]
     ],
     "pitch": 2,
@@ -1474,14 +1554,14 @@
     "effects": [
      "a flat, unexcited delivery"
     ],
-    "words": "af_sky 60% + af_nicole 40%; pitch +2 st, formants x1.058, speed 1.04; through the translator (working), nimbri profile; a flat, unexcited delivery"
+    "words": "af_sky 33% + af_nicole 22% + im_nicola 45%; pitch +2 st, formants x1.058, speed 1.04; through the translator (working), nimbri profile; a flat, unexcited delivery"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-nimbri-im-nicola, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 5.572,
-   "bytes": 34032
+   "seconds": 4.742,
+   "bytes": 28992
   },
   {
    "id": "character.sorrel-vane.1",
@@ -1492,15 +1572,19 @@
    "text": "Forgive the crest. It stands up when someone new arrives. It is not a greeting; it is a filing reflex.",
    "clip": "sorrel-harbourmaster.hail.p2",
    "cast": {
-    "base": "af_bella",
+    "base": "im_nicola",
     "blend": [
      [
       "af_bella",
-      0.6
+      0.33
      ],
      [
       "af_nicole",
-      0.4
+      0.22
+     ],
+     [
+      "im_nicola",
+      0.45
      ]
     ],
     "pitch": 3.5,
@@ -1510,14 +1594,14 @@
     "effects": [
      "excited pitch leaps"
     ],
-    "words": "af_bella 60% + af_nicole 40%; pitch +3.5 st, formants x1.102, speed 1.12; through the translator (working), nimbri profile; excited pitch leaps"
+    "words": "af_bella 33% + af_nicole 22% + im_nicola 45%; pitch +3.5 st, formants x1.102, speed 1.12; through the translator (working), nimbri profile; excited pitch leaps"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-nimbri-im-nicola, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 8.057,
-   "bytes": 48864
+   "seconds": 6.973,
+   "bytes": 42384
   },
   {
    "id": "character.sorrel-vane.2",
@@ -1528,15 +1612,19 @@
    "text": "Everyone does. I wrote it. Fly safe, captain; dead captains are very bad for the paperwork.",
    "clip": "sorrel-harbourmaster.four",
    "cast": {
-    "base": "af_bella",
+    "base": "im_nicola",
     "blend": [
      [
       "af_bella",
-      0.6
+      0.33
      ],
      [
       "af_nicole",
-      0.4
+      0.22
+     ],
+     [
+      "im_nicola",
+      0.45
      ]
     ],
     "pitch": 3.5,
@@ -1546,14 +1634,14 @@
     "effects": [
      "excited pitch leaps"
     ],
-    "words": "af_bella 60% + af_nicole 40%; pitch +3.5 st, formants x1.102, speed 1.12; through the translator (working), nimbri profile; excited pitch leaps"
+    "words": "af_bella 33% + af_nicole 22% + im_nicola 45%; pitch +3.5 st, formants x1.102, speed 1.12; through the translator (working), nimbri profile; excited pitch leaps"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-nimbri-im-nicola, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 7.438,
-   "bytes": 45120
+   "seconds": 6.436,
+   "bytes": 39216
   },
   {
    "id": "character.auntie-ool.1",
@@ -1564,15 +1652,19 @@
    "text": "...That is the wrong half, dear. ...Wear the scarf anyway.",
    "clip": "auntie-ool-procession-watch.scarf",
    "cast": {
-    "base": "bf_isabella",
+    "base": "hm_omega",
     "blend": [
      [
       "bf_isabella",
-      0.65
+      0.358
      ],
      [
       "bm_fable",
-      0.35
+      0.193
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": -1.5,
@@ -1582,14 +1674,14 @@
     "effects": [
      "a metallic resonance"
     ],
-    "words": "bf_isabella 65% + bm_fable 35%; pitch -1.5 st, formants x0.94, speed 0.88; through the translator (working), ool profile; a metallic resonance"
+    "words": "bf_isabella 36% + bm_fable 19% + hm_omega 45%; pitch -1.5 st, formants x0.94, speed 0.88; through the translator (working), ool profile; a metallic resonance"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-ool-hm-omega, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 4.21,
-   "bytes": 25824
+   "seconds": 4.485,
+   "bytes": 27408
   },
   {
    "id": "character.auntie-ool.2",
@@ -1600,15 +1692,19 @@
    "text": "...I will make you sound like you ate properly. That is the best thing an aunt can say about anyone.",
    "clip": "auntie-ool-procession-watch.good",
    "cast": {
-    "base": "bf_isabella",
+    "base": "hm_omega",
     "blend": [
      [
       "bf_isabella",
-      0.65
+      0.358
      ],
      [
       "bm_fable",
-      0.35
+      0.193
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": -1.5,
@@ -1618,14 +1714,14 @@
     "effects": [
      "a metallic resonance"
     ],
-    "words": "bf_isabella 65% + bm_fable 35%; pitch -1.5 st, formants x0.94, speed 0.88; through the translator (working), ool profile; a metallic resonance"
+    "words": "bf_isabella 36% + bm_fable 19% + hm_omega 45%; pitch -1.5 st, formants x0.94, speed 0.88; through the translator (working), ool profile; a metallic resonance"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-ool-hm-omega, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 6.935,
-   "bytes": 42096
+   "seconds": 7.06,
+   "bytes": 42960
   },
   {
    "id": "character.ink-in-a-cup.1",
@@ -1715,23 +1811,23 @@
       0.6
      ],
      [
-      "af_sky",
+      "am_michael",
       0.4
      ]
     ],
-    "pitch": 6,
-    "formant": 1.12,
-    "speed": 1.06,
+    "pitch": 4,
+    "formant": 0.98,
+    "speed": 1.02,
     "chain": "intercom",
     "effects": [],
-    "words": "am_puck 60% + af_sky 40%; pitch +6 st, formants x1.12, speed 1.06; ship intercom"
+    "words": "am_puck 60% + am_michael 40%; pitch +4 st, formants x0.98, speed 1.02; ship intercom"
    },
    "review": {
     "status": "candidate",
-    "note": "Owner, round 2: redo (\"He now sounds too feminine, I need fun young robot, maybe look into other tools? Or filters?\"). M5-VOICE-06: four options to choose from in audio/voice/auditions/options/ (group pip); this voice stays as M5-VOICE-05 made it until the owner picks."
+    "note": "Owner's round-3 pick (2026-12-04): pip-b \"B: talkbox robot\", applied as audio/voice/options.json defines it (M5-VOICE-07). Pending the owner's listen in context (all of PIP's dialogue clips)."
    },
-   "seconds": 3.86,
-   "bytes": 23664
+   "seconds": 4.135,
+   "bytes": 25392
   },
   {
    "id": "character.pip.2",
@@ -1749,23 +1845,23 @@
       0.6
      ],
      [
-      "af_sky",
+      "am_michael",
       0.4
      ]
     ],
-    "pitch": 6,
-    "formant": 1.12,
-    "speed": 1.06,
+    "pitch": 4,
+    "formant": 0.98,
+    "speed": 1.02,
     "chain": "intercom",
     "effects": [],
-    "words": "am_puck 60% + af_sky 40%; pitch +6 st, formants x1.12, speed 1.06; ship intercom"
+    "words": "am_puck 60% + am_michael 40%; pitch +4 st, formants x0.98, speed 1.02; ship intercom"
    },
    "review": {
     "status": "candidate",
-    "note": "Owner, round 2: redo (\"He now sounds too feminine, I need fun young robot, maybe look into other tools? Or filters?\"). M5-VOICE-06: four options to choose from in audio/voice/auditions/options/ (group pip); this voice stays as M5-VOICE-05 made it until the owner picks."
+    "note": "Owner's round-3 pick (2026-12-04): pip-b \"B: talkbox robot\", applied as audio/voice/options.json defines it (M5-VOICE-07). Pending the owner's listen in context (all of PIP's dialogue clips)."
    },
-   "seconds": 6.36,
-   "bytes": 38640
+   "seconds": 6.735,
+   "bytes": 40944
   },
   {
    "id": "character.prism-under-rain.1",
@@ -1776,14 +1872,18 @@
    "text": "The vault has said nothing for a thousand years. Then three of its beacons in the Nursery began to shout. Now it is listening.",
    "clip": "prism-under-rain-vault.meet.p2",
    "cast": {
-    "base": "af_sky",
+    "base": "ff_siwis",
     "blend": [
      [
       "af_sky",
-      0.55
+      0.303
      ],
      [
       "bm_george",
+      0.248
+     ],
+     [
+      "ff_siwis",
       0.45
      ]
     ],
@@ -1792,14 +1892,14 @@
     "speed": 0.86,
     "chain": "working",
     "effects": [],
-    "words": "af_sky 55% + bm_george 45%; pitch -2.5 st, formants x0.95, speed 0.86; through the translator (working), quor profile"
+    "words": "af_sky 30% + bm_george 25% + ff_siwis 45%; pitch -2.5 st, formants x0.95, speed 0.86; through the translator (working), quor profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Too much ringing too frequently\"). M5-VOICE-06: chimes about half as often and quieter, the crystal shine and the comb ring less. Listen to the new clips."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-quor-ff-siwis, the people's pick; own pitch, blend and effects kept). Round-3 fixes (M5-VOICE-06) still pending the owner's listen; the accent is on top of them. Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"Too much ringing too frequently\"). M5-VOICE-06: chimes about half as often and quieter, the crystal shine and the comb ring less. Listen to the new clips."
    },
-   "seconds": 9.549,
-   "bytes": 57792
+   "seconds": 9.349,
+   "bytes": 56640
   },
   {
    "id": "character.prism-under-rain.2",
@@ -1810,14 +1910,18 @@
    "text": "Your ship rings a little steadier now. The vault is still silent. The rubble is still poetry.",
    "clip": "prism-under-rain-vault.again",
    "cast": {
-    "base": "af_sky",
+    "base": "ff_siwis",
     "blend": [
      [
       "af_sky",
-      0.55
+      0.303
      ],
      [
       "bm_george",
+      0.248
+     ],
+     [
+      "ff_siwis",
       0.45
      ]
     ],
@@ -1826,14 +1930,14 @@
     "speed": 0.86,
     "chain": "working",
     "effects": [],
-    "words": "af_sky 55% + bm_george 45%; pitch -2.5 st, formants x0.95, speed 0.86; through the translator (working), quor profile"
+    "words": "af_sky 30% + bm_george 25% + ff_siwis 45%; pitch -2.5 st, formants x0.95, speed 0.86; through the translator (working), quor profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Too much ringing too frequently\"). M5-VOICE-06: chimes about half as often and quieter, the crystal shine and the comb ring less. Listen to the new clips."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-quor-ff-siwis, the people's pick; own pitch, blend and effects kept). Round-3 fixes (M5-VOICE-06) still pending the owner's listen; the accent is on top of them. Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"Too much ringing too frequently\"). M5-VOICE-06: chimes about half as often and quieter, the crystal shine and the comb ring less. Listen to the new clips."
    },
-   "seconds": 7.487,
-   "bytes": 45408
+   "seconds": 7.25,
+   "bytes": 44112
   },
   {
    "id": "character.tuesday.1",
@@ -1860,14 +1964,14 @@
     "speed": 0.92,
     "chain": "working",
     "effects": [],
-    "words": "bm_fable 50% + af_nicole 50%; pitch -1 st, formants x0.96, speed 0.92; through the translator (working), thrum profile"
+    "words": "bm_fable 50% + af_nicole 50%; pitch -1 st, formants x0.96, speed 0.92; through the translator (working), thrum profile; words read with eSpeak NG's en-gb-x-gbcwmd pronunciations"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-thrum-gbcwmd, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 8.048,
-   "bytes": 48864
+   "seconds": 8.148,
+   "bytes": 49440
   },
   {
    "id": "character.tuesday.2",
@@ -1894,14 +1998,14 @@
     "speed": 0.92,
     "chain": "working",
     "effects": [],
-    "words": "bm_fable 50% + af_nicole 50%; pitch -1 st, formants x0.96, speed 0.92; through the translator (working), thrum profile"
+    "words": "bm_fable 50% + af_nicole 50%; pitch -1 st, formants x0.96, speed 0.92; through the translator (working), thrum profile; words read with eSpeak NG's en-gb-x-gbcwmd pronunciations"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-thrum-gbcwmd, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 8.871,
-   "bytes": 53760
+   "seconds": 9.233,
+   "bytes": 55920
   },
   {
    "id": "character.translator.1",
@@ -1912,30 +2016,30 @@
    "text": "Diagnostic running. Time remaining: three hours, fifty-nine minutes. Please enjoy this silence.",
    "clip": "brrk-first-contact.diagnostic",
    "cast": {
-    "base": "am_echo",
+    "base": "bf_emma",
     "blend": [
      [
-      "am_echo",
+      "bf_emma",
       0.5
      ],
      [
-      "af_nicole",
+      "bm_lewis",
       0.5
      ]
     ],
     "pitch": 0,
     "formant": 1,
-    "speed": 0.9,
+    "speed": 0.84,
     "chain": "system",
     "effects": [],
-    "words": "am_echo 50% + af_nicole 50%; pitch +0 st, formants x1, speed 0.9; the translator itself"
+    "words": "bf_emma 50% + bm_lewis 50%; pitch +0 st, formants x1, speed 0.84; the translator itself"
    },
    "review": {
     "status": "candidate",
-    "note": "Owner, round 2: still redo (\"a more sarcastic monotone robotic gender neutral voice\"). M5-VOICE-06: three options to choose from in audio/voice/auditions/options/ (group translator); this voice stays as M5-VOICE-05 made it until the owner picks."
+    "note": "Owner's round-3 pick (2026-12-04): translator-c \"C: bored mainframe\", applied as audio/voice/options.json defines it (M5-VOICE-07). Pending the owner's listen in context (the dialogue clips and the translator's parts of alien lines)."
    },
-   "seconds": 8.435,
-   "bytes": 51168
+   "seconds": 15.015,
+   "bytes": 90624
   },
   {
    "id": "character.vess-nine.1",
@@ -2017,15 +2121,19 @@
    "speaker": "generic eidu A",
    "text": "Nim wants adventure. Tave wants a signature. Both of us want you.",
    "cast": {
-    "base": "am_puck",
+    "base": "hm_omega",
     "blend": [
      [
       "am_puck",
-      0.5
+      0.275
      ],
      [
       "af_bella",
-      0.5
+      0.275
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": 1,
@@ -2033,14 +2141,14 @@
     "speed": 1.02,
     "chain": "working",
     "effects": [],
-    "words": "am_puck 50% + af_bella 50%; pitch +1 st, formants x1.02, speed 1.02; through the translator (working), eidu profile"
+    "words": "am_puck 28% + af_bella 28% + hm_omega 45%; pitch +1 st, formants x1.02, speed 1.02; through the translator (working), eidu profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-eidu-hm-omega). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 4.714,
-   "bytes": 28848
+   "seconds": 4.964,
+   "bytes": 30288
   },
   {
    "id": "generic.eidu.b",
@@ -2050,15 +2158,19 @@
    "speaker": "generic eidu B",
    "text": "Nim wants adventure. Tave wants a signature. Both of us want you.",
    "cast": {
-    "base": "af_sky",
+    "base": "hm_omega",
     "blend": [
      [
       "af_sky",
-      0.5
+      0.275
      ],
      [
       "am_puck",
-      0.5
+      0.275
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": 1.4,
@@ -2066,14 +2178,14 @@
     "speed": 1,
     "chain": "working",
     "effects": [],
-    "words": "af_sky 50% + am_puck 50%; pitch +1.4 st, formants x1.02, speed 1; through the translator (working), eidu profile"
+    "words": "af_sky 28% + am_puck 28% + hm_omega 45%; pitch +1.4 st, formants x1.02, speed 1; through the translator (working), eidu profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-eidu-hm-omega). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 4.802,
-   "bytes": 29424
+   "seconds": 5.176,
+   "bytes": 31584
   },
   {
    "id": "generic.eidu.npc-1",
@@ -2084,15 +2196,19 @@
    "text": "Nim wants adventure. Tave wants a signature. Both of us want you.",
    "seed": "npc-1",
    "cast": {
-    "base": "am_puck",
+    "base": "hm_omega",
     "blend": [
      [
       "af_sky",
-      0.328
+      0.18
      ],
      [
       "am_puck",
-      0.672
+      0.37
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": 2,
@@ -2103,14 +2219,14 @@
      "excited pitch leaps",
      "a slow, wandering pitch"
     ],
-    "words": "af_sky 33% + am_puck 67%; pitch +2 st, formants x1.025, speed 1.006; through the translator (working), eidu profile; excited pitch leaps, a slow, wandering pitch"
+    "words": "af_sky 18% + am_puck 37% + hm_omega 45%; pitch +2 st, formants x1.025, speed 1.006; through the translator (working), eidu profile; excited pitch leaps, a slow, wandering pitch"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-eidu-hm-omega). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 4.578,
-   "bytes": 27984
+   "seconds": 4.66,
+   "bytes": 28560
   },
   {
    "id": "generic.eidu.npc-2",
@@ -2121,15 +2237,19 @@
    "text": "Nim wants adventure. Tave wants a signature. Both of us want you.",
    "seed": "npc-2",
    "cast": {
-    "base": "am_puck",
+    "base": "hm_omega",
     "blend": [
      [
       "af_sky",
-      0.366
+      0.201
      ],
      [
       "am_puck",
-      0.634
+      0.349
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": 1.63,
@@ -2140,14 +2260,14 @@
      "a fast pitch wobble",
      "a faint second voice under it"
     ],
-    "words": "af_sky 37% + am_puck 63%; pitch +1.63 st, formants x1.037, speed 0.971; through the translator (working), eidu profile; a fast pitch wobble, a faint second voice under it"
+    "words": "af_sky 20% + am_puck 35% + hm_omega 45%; pitch +1.63 st, formants x1.037, speed 0.971; through the translator (working), eidu profile; a fast pitch wobble, a faint second voice under it"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-eidu-hm-omega). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 4.631,
-   "bytes": 28272
+   "seconds": 4.956,
+   "bytes": 30288
   },
   {
    "id": "generic.eidu.npc-3",
@@ -2158,15 +2278,19 @@
    "text": "Nim wants adventure. Tave wants a signature. Both of us want you.",
    "seed": "npc-3",
    "cast": {
-    "base": "af_bella",
+    "base": "hm_omega",
     "blend": [
      [
       "am_puck",
-      0.444
+      0.244
      ],
      [
       "af_bella",
-      0.556
+      0.306
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": 2.92,
@@ -2177,14 +2301,14 @@
      "a faint second voice under it",
      "a fast pitch wobble"
     ],
-    "words": "am_puck 44% + af_bella 56%; pitch +2.92 st, formants x0.982, speed 0.973; through the translator (working), eidu profile; a faint second voice under it, a fast pitch wobble"
+    "words": "am_puck 24% + af_bella 31% + hm_omega 45%; pitch +2.92 st, formants x0.982, speed 0.973; through the translator (working), eidu profile; a faint second voice under it, a fast pitch wobble"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-eidu-hm-omega). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 4.734,
-   "bytes": 28992
+   "seconds": 4.934,
+   "bytes": 30144
   },
   {
    "id": "generic.glubbi.a",
@@ -2210,14 +2334,14 @@
     "speed": 1.06,
     "chain": "working",
     "effects": [],
-    "words": "af_bella 60% + am_fenrir 40%; pitch +5 st, formants x1.12, speed 1.06; through the translator (working), glubbi profile"
+    "words": "af_bella 60% + am_fenrir 40%; pitch +5 st, formants x1.12, speed 1.06; through the translator (working), glubbi profile; words read with eSpeak NG's en-029 pronunciations"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-glubbi-029). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 5.471,
-   "bytes": 33312
+   "seconds": 5.496,
+   "bytes": 33456
   },
   {
    "id": "generic.glubbi.b",
@@ -2243,14 +2367,14 @@
     "speed": 1.04,
     "chain": "working",
     "effects": [],
-    "words": "af_nicole 60% + am_fenrir 40%; pitch +5.8 st, formants x1.12, speed 1.04; through the translator (working), glubbi profile"
+    "words": "af_nicole 60% + am_fenrir 40%; pitch +5.8 st, formants x1.12, speed 1.04; through the translator (working), glubbi profile; words read with eSpeak NG's en-029 pronunciations"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-glubbi-029). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 6.765,
-   "bytes": 41088
+   "seconds": 6.815,
+   "bytes": 41376
   },
   {
    "id": "generic.glubbi.npc-1",
@@ -2285,14 +2409,14 @@
      "a slow, wandering pitch",
      "the odd tape sag"
     ],
-    "words": "af_nicole 48% + am_fenrir 32% + af_bella 20%; pitch +5.54 st, formants x1.158, speed 1.003; through the translator (working), glubbi profile; drawn-out words, a slow, wandering pitch, the odd tape sag"
+    "words": "af_nicole 48% + am_fenrir 32% + af_bella 20%; pitch +5.54 st, formants x1.158, speed 1.003; through the translator (working), glubbi profile; words read with eSpeak NG's en-029 pronunciations; drawn-out words, a slow, wandering pitch, the odd tape sag"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-glubbi-029). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 6.767,
-   "bytes": 41088
+   "seconds": 6.818,
+   "bytes": 41520
   },
   {
    "id": "generic.glubbi.npc-2",
@@ -2327,14 +2451,14 @@
      "a slow, wandering pitch",
      "a fast pitch wobble"
     ],
-    "words": "af_bella 44% + am_fenrir 29% + af_nicole 26%; pitch +4.43 st, formants x1.158, speed 1.095; through the translator (working), glubbi profile; a faint second voice under it, a slow, wandering pitch, a fast pitch wobble"
+    "words": "af_bella 44% + am_fenrir 29% + af_nicole 26%; pitch +4.43 st, formants x1.158, speed 1.095; through the translator (working), glubbi profile; words read with eSpeak NG's en-029 pronunciations; a faint second voice under it, a slow, wandering pitch, a fast pitch wobble"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-glubbi-029). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 5.712,
-   "bytes": 34752
+   "seconds": 6.276,
+   "bytes": 38208
   },
   {
    "id": "generic.glubbi.npc-3",
@@ -2369,14 +2493,14 @@
      "drawn-out words",
      "a faint second voice under it"
     ],
-    "words": "af_nicole 45% + am_fenrir 30% + af_bella 24%; pitch +7.04 st, formants x1.107, speed 1.098; through the translator (working), glubbi profile; a slow, wandering pitch, drawn-out words, a faint second voice under it"
+    "words": "af_nicole 45% + am_fenrir 30% + af_bella 24%; pitch +7.04 st, formants x1.107, speed 1.098; through the translator (working), glubbi profile; words read with eSpeak NG's en-029 pronunciations; a slow, wandering pitch, drawn-out words, a faint second voice under it"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-glubbi-029). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 6.026,
-   "bytes": 36768
+   "seconds": 6.225,
+   "bytes": 37920
   },
   {
    "id": "generic.human.a",
@@ -2472,14 +2596,14 @@
      "a slight tape flutter",
      "a faint mains hum on the set"
     ],
-    "words": "am_echo 50% + bm_lewis 51%; pitch +0.87 st, formants x1.02, speed 0.999; over a distant radio link; a slight tape flutter, a faint mains hum on the set"
+    "words": "am_echo 50% + bm_lewis 51%; pitch +0.87 st, formants x1.02, speed 0.999; over a distant radio link; words read with eSpeak NG's en-gb-scotland pronunciations; a slight tape flutter, a faint mains hum on the set"
    },
    "review": {
     "status": "approved",
     "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 5.315,
-   "bytes": 32448
+   "seconds": 5.415,
+   "bytes": 33024
   },
   {
    "id": "generic.human.npc-2",
@@ -2509,14 +2633,14 @@
      "a slight tape flutter",
      "a faint mains hum on the set"
     ],
-    "words": "am_echo 60% + bm_lewis 40%; pitch +1.21 st, formants x1.017, speed 0.962; over a distant radio link; a slight tape flutter, a faint mains hum on the set"
+    "words": "am_echo 60% + bm_lewis 40%; pitch +1.21 st, formants x1.017, speed 0.962; over a distant radio link; words read with eSpeak NG's en-gb-scotland pronunciations; a slight tape flutter, a faint mains hum on the set"
    },
    "review": {
     "status": "approved",
     "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 5.39,
-   "bytes": 32880
+   "seconds": 5.49,
+   "bytes": 33456
   },
   {
    "id": "generic.human.npc-3",
@@ -2564,15 +2688,19 @@
    "speaker": "generic klykk A",
    "text": "Half a sandwich now, half a sandwich later. Nobody can complain.",
    "cast": {
-    "base": "af_heart",
+    "base": "jm_kumo",
     "blend": [
      [
       "af_heart",
-      0.5
+      0.275
      ],
      [
       "am_puck",
-      0.5
+      0.275
+     ],
+     [
+      "jm_kumo",
+      0.45
      ]
     ],
     "pitch": 0.4,
@@ -2580,14 +2708,14 @@
     "speed": 1.04,
     "chain": "working",
     "effects": [],
-    "words": "af_heart 50% + am_puck 50%; pitch +0.4 st, formants x0.97, speed 1.04; through the translator (working), klykk profile"
+    "words": "af_heart 28% + am_puck 28% + jm_kumo 45%; pitch +0.4 st, formants x0.97, speed 1.04; through the translator (working), klykk profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change (the wider generic NPC variety of M5-VOICE-05 kept)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-klykk-jm-kumo). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change (the wider generic NPC variety of M5-VOICE-05 kept)."
    },
-   "seconds": 4.526,
-   "bytes": 27696
+   "seconds": 4.726,
+   "bytes": 28848
   },
   {
    "id": "generic.klykk.b",
@@ -2597,15 +2725,19 @@
    "speaker": "generic klykk B",
    "text": "Half a sandwich now, half a sandwich later. Nobody can complain.",
    "cast": {
-    "base": "am_michael",
+    "base": "jm_kumo",
     "blend": [
      [
       "am_michael",
-      0.5
+      0.275
      ],
      [
       "af_bella",
-      0.5
+      0.275
+     ],
+     [
+      "jm_kumo",
+      0.45
      ]
     ],
     "pitch": -0.2,
@@ -2613,14 +2745,14 @@
     "speed": 1,
     "chain": "working",
     "effects": [],
-    "words": "am_michael 50% + af_bella 50%; pitch -0.2 st, formants x0.97, speed 1; through the translator (working), klykk profile"
+    "words": "am_michael 28% + af_bella 28% + jm_kumo 45%; pitch -0.2 st, formants x0.97, speed 1; through the translator (working), klykk profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change (the wider generic NPC variety of M5-VOICE-05 kept)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-klykk-jm-kumo). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change (the wider generic NPC variety of M5-VOICE-05 kept)."
    },
-   "seconds": 5.448,
-   "bytes": 33168
+   "seconds": 5.573,
+   "bytes": 34032
   },
   {
    "id": "generic.klykk.npc-1",
@@ -2631,23 +2763,27 @@
    "text": "Half a sandwich now, half a sandwich later. Nobody can complain.",
    "seed": "npc-1",
    "cast": {
-    "base": "af_bella",
+    "base": "jm_kumo",
     "blend": [
      [
       "am_michael",
-      0.322
+      0.177
      ],
      [
       "af_bella",
-      0.506
+      0.278
      ],
      [
       "af_sky",
-      0.086
+      0.047
      ],
      [
       "am_echo",
-      0.086
+      0.047
+     ],
+     [
+      "jm_kumo",
+      0.45
      ]
     ],
     "pitch": -0.56,
@@ -2658,14 +2794,14 @@
      "extra digital grit",
      "the odd tape sag"
     ],
-    "words": "am_michael 32% + af_bella 51% + af_sky 9% + am_echo 9%; pitch -0.56 st, formants x0.987, speed 0.945; through the translator (working), klykk profile; extra digital grit, the odd tape sag"
+    "words": "am_michael 18% + af_bella 28% + af_sky 5% + am_echo 5% + jm_kumo 45%; pitch -0.56 st, formants x0.987, speed 0.945; through the translator (working), klykk profile; extra digital grit, the odd tape sag"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change (the wider generic NPC variety of M5-VOICE-05 kept)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-klykk-jm-kumo). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change (the wider generic NPC variety of M5-VOICE-05 kept)."
    },
-   "seconds": 5.379,
-   "bytes": 32880
+   "seconds": 5.603,
+   "bytes": 34176
   },
   {
    "id": "generic.klykk.npc-2",
@@ -2676,23 +2812,27 @@
    "text": "Half a sandwich now, half a sandwich later. Nobody can complain.",
    "seed": "npc-2",
    "cast": {
-    "base": "af_bella",
+    "base": "jm_kumo",
     "blend": [
      [
       "am_michael",
-      0.287
+      0.158
      ],
      [
       "af_bella",
-      0.48
+      0.264
      ],
      [
       "af_nicole",
-      0.117
+      0.064
      ],
      [
       "am_echo",
-      0.117
+      0.064
+     ],
+     [
+      "jm_kumo",
+      0.45
      ]
     ],
     "pitch": 2.6,
@@ -2704,14 +2844,14 @@
      "a low buzz",
      "a slow, wandering pitch"
     ],
-    "words": "am_michael 29% + af_bella 48% + af_nicole 12% + am_echo 12%; pitch +2.6 st, formants x1.012, speed 0.912; through the translator (working), klykk profile; word starts repeated on a pitch step, a low buzz, a slow, wandering pitch"
+    "words": "am_michael 16% + af_bella 26% + af_nicole 6% + am_echo 6% + jm_kumo 45%; pitch +2.6 st, formants x1.012, speed 0.912; through the translator (working), klykk profile; word starts repeated on a pitch step, a low buzz, a slow, wandering pitch"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change (the wider generic NPC variety of M5-VOICE-05 kept)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-klykk-jm-kumo). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change (the wider generic NPC variety of M5-VOICE-05 kept)."
    },
-   "seconds": 5.943,
-   "bytes": 36192
+   "seconds": 5.807,
+   "bytes": 35328
   },
   {
    "id": "generic.klykk.npc-3",
@@ -2722,23 +2862,27 @@
    "text": "Half a sandwich now, half a sandwich later. Nobody can complain.",
    "seed": "npc-3",
    "cast": {
-    "base": "am_puck",
+    "base": "jm_kumo",
     "blend": [
      [
       "af_heart",
-      0.29
+      0.16
      ],
      [
       "am_puck",
-      0.484
+      0.266
      ],
      [
       "af_bella",
-      0.113
+      0.062
      ],
      [
       "am_michael",
-      0.113
+      0.062
+     ],
+     [
+      "jm_kumo",
+      0.45
      ]
     ],
     "pitch": 3.29,
@@ -2749,14 +2893,14 @@
      "a faint second voice under it",
      "a low buzz"
     ],
-    "words": "af_heart 29% + am_puck 48% + af_bella 11% + am_michael 11%; pitch +3.29 st, formants x1.024, speed 1.064; through the translator (working), klykk profile; a faint second voice under it, a low buzz"
+    "words": "af_heart 16% + am_puck 27% + af_bella 6% + am_michael 6% + jm_kumo 45%; pitch +3.29 st, formants x1.024, speed 1.064; through the translator (working), klykk profile; a faint second voice under it, a low buzz"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change (the wider generic NPC variety of M5-VOICE-05 kept)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-klykk-jm-kumo). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change (the wider generic NPC variety of M5-VOICE-05 kept)."
    },
-   "seconds": 4.435,
-   "bytes": 27120
+   "seconds": 4.61,
+   "bytes": 28272
   },
   {
    "id": "generic.morrow.a",
@@ -2766,15 +2910,19 @@
    "speaker": "generic morrow A",
    "text": "Lot nine, sold, to the captain who did not blink.",
    "cast": {
-    "base": "af_nicole",
+    "base": "hm_omega",
     "blend": [
      [
       "af_nicole",
-      0.7
+      0.385
      ],
      [
       "bm_fable",
-      0.3
+      0.165
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": -1.5,
@@ -2782,14 +2930,14 @@
     "speed": 0.95,
     "chain": "working",
     "effects": [],
-    "words": "af_nicole 70% + bm_fable 30%; pitch -1.5 st, formants x0.93, speed 0.95; through the translator (working), morrow profile"
+    "words": "af_nicole 39% + bm_fable 17% + hm_omega 45%; pitch -1.5 st, formants x0.93, speed 0.95; through the translator (working), morrow profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-morrow-hm-omega). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 5.071,
-   "bytes": 31008
+   "seconds": 4.871,
+   "bytes": 29712
   },
   {
    "id": "generic.morrow.b",
@@ -2799,15 +2947,19 @@
    "speaker": "generic morrow B",
    "text": "Lot nine, sold, to the captain who did not blink.",
    "cast": {
-    "base": "af_sky",
+    "base": "hm_omega",
     "blend": [
      [
       "af_sky",
-      0.6
+      0.33
      ],
      [
       "bm_fable",
-      0.4
+      0.22
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": -1.2,
@@ -2815,14 +2967,14 @@
     "speed": 0.97,
     "chain": "working",
     "effects": [],
-    "words": "af_sky 60% + bm_fable 40%; pitch -1.2 st, formants x0.93, speed 0.97; through the translator (working), morrow profile"
+    "words": "af_sky 33% + bm_fable 22% + hm_omega 45%; pitch -1.2 st, formants x0.93, speed 0.97; through the translator (working), morrow profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-morrow-hm-omega). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 4.02,
-   "bytes": 24672
+   "seconds": 4.12,
+   "bytes": 25248
   },
   {
    "id": "generic.morrow.npc-1",
@@ -2833,19 +2985,23 @@
    "text": "Lot nine, sold, to the captain who did not blink.",
    "seed": "npc-1",
    "cast": {
-    "base": "af_sky",
+    "base": "hm_omega",
     "blend": [
      [
       "af_sky",
-      0.417
+      0.229
      ],
      [
       "bm_fable",
-      0.278
+      0.153
      ],
      [
       "af_nicole",
-      0.305
+      0.168
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": -0.96,
@@ -2857,14 +3013,14 @@
      "the odd tape sag",
      "drawn-out words"
     ],
-    "words": "af_sky 42% + bm_fable 28% + af_nicole 31%; pitch -0.96 st, formants x0.921, speed 0.989; through the translator (working), morrow profile; a fast pitch wobble, the odd tape sag, drawn-out words"
+    "words": "af_sky 23% + bm_fable 15% + af_nicole 17% + hm_omega 45%; pitch -0.96 st, formants x0.921, speed 0.989; through the translator (working), morrow profile; a fast pitch wobble, the odd tape sag, drawn-out words"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-morrow-hm-omega). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 4.15,
-   "bytes": 25392
+   "seconds": 4.396,
+   "bytes": 26976
   },
   {
    "id": "generic.morrow.npc-2",
@@ -2875,19 +3031,23 @@
    "text": "Lot nine, sold, to the captain who did not blink.",
    "seed": "npc-2",
    "cast": {
-    "base": "af_sky",
+    "base": "hm_omega",
     "blend": [
      [
       "af_sky",
-      0.458
+      0.252
      ],
      [
       "bm_fable",
-      0.305
+      0.168
      ],
      [
       "af_nicole",
-      0.236
+      0.13
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": -2.33,
@@ -2899,14 +3059,14 @@
      "the odd tape sag",
      "drawn-out words"
     ],
-    "words": "af_sky 46% + bm_fable 31% + af_nicole 24%; pitch -2.33 st, formants x0.935, speed 1.011; through the translator (working), morrow profile; a flat, unexcited delivery, the odd tape sag, drawn-out words"
+    "words": "af_sky 25% + bm_fable 17% + af_nicole 13% + hm_omega 45%; pitch -2.33 st, formants x0.935, speed 1.011; through the translator (working), morrow profile; a flat, unexcited delivery, the odd tape sag, drawn-out words"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-morrow-hm-omega). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 4.168,
-   "bytes": 25536
+   "seconds": 4.193,
+   "bytes": 25680
   },
   {
    "id": "generic.morrow.npc-3",
@@ -2917,19 +3077,23 @@
    "text": "Lot nine, sold, to the captain who did not blink.",
    "seed": "npc-3",
    "cast": {
-    "base": "af_nicole",
+    "base": "hm_omega",
     "blend": [
      [
       "af_nicole",
-      0.576
+      0.317
      ],
      [
       "bm_fable",
-      0.247
+      0.136
      ],
      [
       "af_sky",
-      0.178
+      0.098
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": 0.01,
@@ -2940,14 +3104,14 @@
      "a slow, wandering pitch",
      "drawn-out words"
     ],
-    "words": "af_nicole 58% + bm_fable 25% + af_sky 18%; pitch +0.01 st, formants x0.923, speed 0.958; through the translator (working), morrow profile; a slow, wandering pitch, drawn-out words"
+    "words": "af_nicole 32% + bm_fable 14% + af_sky 10% + hm_omega 45%; pitch +0.01 st, formants x0.923, speed 0.958; through the translator (working), morrow profile; a slow, wandering pitch, drawn-out words"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-morrow-hm-omega). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 4.72,
-   "bytes": 28848
+   "seconds": 4.47,
+   "bytes": 27408
   },
   {
    "id": "generic.nimbri.a",
@@ -2957,15 +3121,19 @@
    "speaker": "generic nimbri A",
    "text": "Signal courier Rill, carrying one song and two complaints.",
    "cast": {
-    "base": "af_nicole",
+    "base": "im_nicola",
     "blend": [
      [
       "af_nicole",
-      0.5
+      0.275
      ],
      [
       "af_bella",
-      0.5
+      0.275
+     ],
+     [
+      "im_nicola",
+      0.45
      ]
     ],
     "pitch": 3,
@@ -2973,14 +3141,14 @@
     "speed": 1.1,
     "chain": "working",
     "effects": [],
-    "words": "af_nicole 50% + af_bella 50%; pitch +3 st, formants x1.08, speed 1.1; through the translator (working), nimbri profile"
+    "words": "af_nicole 28% + af_bella 28% + im_nicola 45%; pitch +3 st, formants x1.08, speed 1.1; through the translator (working), nimbri profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-nimbri-im-nicola). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 4.973,
-   "bytes": 30432
+   "seconds": 4.401,
+   "bytes": 26976
   },
   {
    "id": "generic.nimbri.b",
@@ -2990,15 +3158,19 @@
    "speaker": "generic nimbri B",
    "text": "Signal courier Rill, carrying one song and two complaints.",
    "cast": {
-    "base": "af_sky",
+    "base": "im_nicola",
     "blend": [
      [
       "af_sky",
-      0.6
+      0.33
      ],
      [
       "af_bella",
-      0.4
+      0.22
+     ],
+     [
+      "im_nicola",
+      0.45
      ]
     ],
     "pitch": 2.5,
@@ -3006,14 +3178,14 @@
     "speed": 1.08,
     "chain": "working",
     "effects": [],
-    "words": "af_sky 60% + af_bella 40%; pitch +2.5 st, formants x1.08, speed 1.08; through the translator (working), nimbri profile"
+    "words": "af_sky 33% + af_bella 22% + im_nicola 45%; pitch +2.5 st, formants x1.08, speed 1.08; through the translator (working), nimbri profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-nimbri-im-nicola). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 4.458,
-   "bytes": 27264
+   "seconds": 4.233,
+   "bytes": 25968
   },
   {
    "id": "generic.nimbri.npc-1",
@@ -3024,19 +3196,23 @@
    "text": "Signal courier Rill, carrying one song and two complaints.",
    "seed": "npc-1",
    "cast": {
-    "base": "af_nicole",
+    "base": "im_nicola",
     "blend": [
      [
       "af_nicole",
-      0.379
+      0.208
      ],
      [
       "af_bella",
-      0.379
+      0.208
      ],
      [
       "af_sky",
-      0.242
+      0.133
+     ],
+     [
+      "im_nicola",
+      0.45
      ]
     ],
     "pitch": 3.03,
@@ -3048,14 +3224,14 @@
      "word starts repeated on a pitch step",
      "a fast pitch wobble"
     ],
-    "words": "af_nicole 38% + af_bella 38% + af_sky 24%; pitch +3.03 st, formants x1.039, speed 1.141; through the translator (working), nimbri profile; a metallic resonance, word starts repeated on a pitch step, a fast pitch wobble"
+    "words": "af_nicole 21% + af_bella 21% + af_sky 13% + im_nicola 45%; pitch +3.03 st, formants x1.039, speed 1.141; through the translator (working), nimbri profile; a metallic resonance, word starts repeated on a pitch step, a fast pitch wobble"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-nimbri-im-nicola). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 4.735,
-   "bytes": 28992
+   "seconds": 4.171,
+   "bytes": 25536
   },
   {
    "id": "generic.nimbri.npc-2",
@@ -3066,19 +3242,23 @@
    "text": "Signal courier Rill, carrying one song and two complaints.",
    "seed": "npc-2",
    "cast": {
-    "base": "af_sky",
+    "base": "im_nicola",
     "blend": [
      [
       "af_sky",
-      0.434
+      0.239
      ],
      [
       "af_bella",
-      0.29
+      0.16
      ],
      [
       "af_nicole",
-      0.276
+      0.152
+     ],
+     [
+      "im_nicola",
+      0.45
      ]
     ],
     "pitch": 3.53,
@@ -3090,14 +3270,14 @@
      "a fast pitch wobble",
      "word starts repeated on a pitch step"
     ],
-    "words": "af_sky 43% + af_bella 29% + af_nicole 28%; pitch +3.53 st, formants x1.055, speed 1.09; through the translator (working), nimbri profile; excited pitch leaps, a fast pitch wobble, word starts repeated on a pitch step"
+    "words": "af_sky 24% + af_bella 16% + af_nicole 15% + im_nicola 45%; pitch +3.53 st, formants x1.055, speed 1.09; through the translator (working), nimbri profile; excited pitch leaps, a fast pitch wobble, word starts repeated on a pitch step"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-nimbri-im-nicola). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 4.523,
-   "bytes": 27696
+   "seconds": 4.223,
+   "bytes": 25824
   },
   {
    "id": "generic.nimbri.npc-3",
@@ -3108,19 +3288,23 @@
    "text": "Signal courier Rill, carrying one song and two complaints.",
    "seed": "npc-3",
    "cast": {
-    "base": "af_nicole",
+    "base": "im_nicola",
     "blend": [
      [
       "af_nicole",
-      0.366
+      0.201
      ],
      [
       "af_bella",
-      0.366
+      0.201
      ],
      [
       "af_sky",
-      0.268
+      0.147
+     ],
+     [
+      "im_nicola",
+      0.45
      ]
     ],
     "pitch": 4.21,
@@ -3131,14 +3315,14 @@
      "a flat, unexcited delivery",
      "word starts repeated on a pitch step"
     ],
-    "words": "af_nicole 37% + af_bella 37% + af_sky 27%; pitch +4.21 st, formants x1.08, speed 1.118; through the translator (working), nimbri profile; a flat, unexcited delivery, word starts repeated on a pitch step"
+    "words": "af_nicole 20% + af_bella 20% + af_sky 15% + im_nicola 45%; pitch +4.21 st, formants x1.08, speed 1.118; through the translator (working), nimbri profile; a flat, unexcited delivery, word starts repeated on a pitch step"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-nimbri-im-nicola). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 4.684,
-   "bytes": 28704
+   "seconds": 4.284,
+   "bytes": 26256
   },
   {
    "id": "generic.ool.a",
@@ -3148,15 +3332,19 @@
    "speaker": "generic ool A",
    "text": "Do not hurry, dear. Hurried trade is... confusing.",
    "cast": {
-    "base": "bf_isabella",
+    "base": "hm_omega",
     "blend": [
      [
       "bf_isabella",
-      0.6
+      0.33
      ],
      [
       "bm_fable",
-      0.4
+      0.22
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": -1.5,
@@ -3164,14 +3352,14 @@
     "speed": 0.9,
     "chain": "working",
     "effects": [],
-    "words": "bf_isabella 60% + bm_fable 40%; pitch -1.5 st, formants x0.94, speed 0.9; through the translator (working), ool profile"
+    "words": "bf_isabella 33% + bm_fable 22% + hm_omega 45%; pitch -1.5 st, formants x0.94, speed 0.9; through the translator (working), ool profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-ool-hm-omega). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 4.322,
-   "bytes": 26544
+   "seconds": 4.621,
+   "bytes": 28272
   },
   {
    "id": "generic.ool.b",
@@ -3181,15 +3369,19 @@
    "speaker": "generic ool B",
    "text": "Do not hurry, dear. Hurried trade is... confusing.",
    "cast": {
-    "base": "bm_fable",
+    "base": "hm_omega",
     "blend": [
      [
       "bm_fable",
-      0.5
+      0.275
      ],
      [
       "af_nicole",
-      0.5
+      0.275
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": -1,
@@ -3197,14 +3389,14 @@
     "speed": 0.88,
     "chain": "working",
     "effects": [],
-    "words": "bm_fable 50% + af_nicole 50%; pitch -1 st, formants x0.94, speed 0.88; through the translator (working), ool profile"
+    "words": "bm_fable 28% + af_nicole 28% + hm_omega 45%; pitch -1 st, formants x0.94, speed 0.88; through the translator (working), ool profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-ool-hm-omega). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 5.05,
-   "bytes": 30864
+   "seconds": 4.826,
+   "bytes": 29568
   },
   {
    "id": "generic.ool.npc-1",
@@ -3215,15 +3407,19 @@
    "text": "Do not hurry, dear. Hurried trade is... confusing.",
    "seed": "npc-1",
    "cast": {
-    "base": "af_nicole",
+    "base": "hm_omega",
     "blend": [
      [
       "bm_fable",
-      0.375
+      0.206
      ],
      [
       "af_nicole",
-      0.625
+      0.344
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": -0.82,
@@ -3235,14 +3431,14 @@
      "a fast pitch wobble",
      "the odd tape sag"
     ],
-    "words": "bm_fable 38% + af_nicole 63%; pitch -0.82 st, formants x0.978, speed 0.858; through the translator (working), ool profile; a slow, wandering pitch, a fast pitch wobble, the odd tape sag"
+    "words": "bm_fable 21% + af_nicole 34% + hm_omega 45%; pitch -0.82 st, formants x0.978, speed 0.858; through the translator (working), ool profile; a slow, wandering pitch, a fast pitch wobble, the odd tape sag"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-ool-hm-omega). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 5.334,
-   "bytes": 32592
+   "seconds": 4.934,
+   "bytes": 30144
   },
   {
    "id": "generic.ool.npc-2",
@@ -3253,15 +3449,19 @@
    "text": "Do not hurry, dear. Hurried trade is... confusing.",
    "seed": "npc-2",
    "cast": {
-    "base": "af_nicole",
+    "base": "hm_omega",
     "blend": [
      [
       "bm_fable",
-      0.395
+      0.217
      ],
      [
       "af_nicole",
-      0.605
+      0.333
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": -2.12,
@@ -3272,14 +3472,14 @@
      "a slow, wandering pitch",
      "drawn-out words"
     ],
-    "words": "bm_fable 40% + af_nicole 61%; pitch -2.12 st, formants x0.913, speed 0.899; through the translator (working), ool profile; a slow, wandering pitch, drawn-out words"
+    "words": "bm_fable 22% + af_nicole 33% + hm_omega 45%; pitch -2.12 st, formants x0.913, speed 0.899; through the translator (working), ool profile; a slow, wandering pitch, drawn-out words"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-ool-hm-omega). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 5.201,
-   "bytes": 31728
+   "seconds": 4.851,
+   "bytes": 29712
   },
   {
    "id": "generic.ool.npc-3",
@@ -3290,15 +3490,19 @@
    "text": "Do not hurry, dear. Hurried trade is... confusing.",
    "seed": "npc-3",
    "cast": {
-    "base": "bf_isabella",
+    "base": "hm_omega",
     "blend": [
      [
       "bf_isabella",
-      0.505
+      0.278
      ],
      [
       "bm_fable",
-      0.495
+      0.272
+     ],
+     [
+      "hm_omega",
+      0.45
      ]
     ],
     "pitch": -3.43,
@@ -3309,14 +3513,14 @@
      "drawn-out words",
      "a slow, wandering pitch"
     ],
-    "words": "bf_isabella 51% + bm_fable 50%; pitch -3.43 st, formants x0.912, speed 0.937; through the translator (working), ool profile; drawn-out words, a slow, wandering pitch"
+    "words": "bf_isabella 28% + bm_fable 27% + hm_omega 45%; pitch -3.43 st, formants x0.912, speed 0.937; through the translator (working), ool profile; drawn-out words, a slow, wandering pitch"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-ool-hm-omega). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 4.025,
-   "bytes": 24672
+   "seconds": 4.714,
+   "bytes": 28848
   },
   {
    "id": "generic.pelagi.a",
@@ -3326,15 +3530,19 @@
    "speaker": "generic pelagi A",
    "text": "Diplomacy is like water, captain. It finds the cracks.",
    "cast": {
-    "base": "af_heart",
+    "base": "zm_yunjian",
     "blend": [
      [
       "af_heart",
-      0.6
+      0.33
      ],
      [
       "am_michael",
-      0.4
+      0.22
+     ],
+     [
+      "zm_yunjian",
+      0.45
      ]
     ],
     "pitch": 0.5,
@@ -3342,11 +3550,11 @@
     "speed": 1,
     "chain": "working",
     "effects": [],
-    "words": "af_heart 60% + am_michael 40%; pitch +0.5 st, formants x1, speed 1; through the translator (working), pelagi profile"
+    "words": "af_heart 33% + am_michael 22% + zm_yunjian 45%; pitch +0.5 st, formants x1, speed 1; through the translator (working), pelagi profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). M5-VOICE-06: the 2.8 kHz muffle replaced by a dip around 1.5-4 kHz with the top kept for consonants, and half the generic NPCs lean to a man's voice. Listen to the new sound."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-pelagi-zm-yunjian). Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). M5-VOICE-06: the 2.8 kHz muffle replaced by a dip around 1.5-4 kHz with the top kept for consonants, and half the generic NPCs lean to a man's voice. Listen to the new sound."
    },
    "seconds": 4.357,
    "bytes": 26688
@@ -3359,15 +3567,19 @@
    "speaker": "generic pelagi B",
    "text": "Diplomacy is like water, captain. It finds the cracks.",
    "cast": {
-    "base": "am_michael",
+    "base": "zm_yunjian",
     "blend": [
      [
       "am_michael",
-      0.6
+      0.33
      ],
      [
       "af_bella",
-      0.4
+      0.22
+     ],
+     [
+      "zm_yunjian",
+      0.45
      ]
     ],
     "pitch": 0,
@@ -3375,14 +3587,14 @@
     "speed": 0.98,
     "chain": "working",
     "effects": [],
-    "words": "am_michael 60% + af_bella 40%; pitch +0 st, formants x1, speed 0.98; through the translator (working), pelagi profile"
+    "words": "am_michael 33% + af_bella 22% + zm_yunjian 45%; pitch +0 st, formants x1, speed 0.98; through the translator (working), pelagi profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). M5-VOICE-06: the 2.8 kHz muffle replaced by a dip around 1.5-4 kHz with the top kept for consonants, and half the generic NPCs lean to a man's voice. Listen to the new sound."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-pelagi-zm-yunjian). Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). M5-VOICE-06: the 2.8 kHz muffle replaced by a dip around 1.5-4 kHz with the top kept for consonants, and half the generic NPCs lean to a man's voice. Listen to the new sound."
    },
-   "seconds": 4.708,
-   "bytes": 28848
+   "seconds": 4.658,
+   "bytes": 28560
   },
   {
    "id": "generic.pelagi.npc-1",
@@ -3393,15 +3605,19 @@
    "text": "Diplomacy is like water, captain. It finds the cracks.",
    "seed": "npc-1",
    "cast": {
-    "base": "am_michael",
+    "base": "zm_yunjian",
     "blend": [
      [
       "af_heart",
-      0.498
+      0.274
      ],
      [
       "am_michael",
-      0.502
+      0.276
+     ],
+     [
+      "zm_yunjian",
+      0.45
      ]
     ],
     "pitch": 2.05,
@@ -3412,11 +3628,11 @@
      "excited pitch leaps",
      "a fast pitch wobble"
     ],
-    "words": "af_heart 50% + am_michael 50%; pitch +2.05 st, formants x1.019, speed 1.022; through the translator (working), pelagi profile; excited pitch leaps, a fast pitch wobble"
+    "words": "af_heart 27% + am_michael 28% + zm_yunjian 45%; pitch +2.05 st, formants x1.019, speed 1.022; through the translator (working), pelagi profile; excited pitch leaps, a fast pitch wobble"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). M5-VOICE-06: the 2.8 kHz muffle replaced by a dip around 1.5-4 kHz with the top kept for consonants, and half the generic NPCs lean to a man's voice. Listen to the new sound."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-pelagi-zm-yunjian). Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). M5-VOICE-06: the 2.8 kHz muffle replaced by a dip around 1.5-4 kHz with the top kept for consonants, and half the generic NPCs lean to a man's voice. Listen to the new sound."
    },
    "seconds": 4.533,
    "bytes": 27696
@@ -3434,11 +3650,15 @@
     "blend": [
      [
       "af_heart",
-      0.135
+      0.074
      ],
      [
       "am_michael",
-      0.865
+      0.476
+     ],
+     [
+      "zm_yunjian",
+      0.45
      ]
     ],
     "pitch": -0.83,
@@ -3449,14 +3669,14 @@
      "a faint second voice under it",
      "excited pitch leaps"
     ],
-    "words": "af_heart 14% + am_michael 87%; pitch -0.83 st, formants x0.972, speed 1.036; through the translator (working), pelagi profile; a faint second voice under it, excited pitch leaps"
+    "words": "af_heart 7% + am_michael 48% + zm_yunjian 45%; pitch -0.83 st, formants x0.972, speed 1.036; through the translator (working), pelagi profile; a faint second voice under it, excited pitch leaps"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). M5-VOICE-06: the 2.8 kHz muffle replaced by a dip around 1.5-4 kHz with the top kept for consonants, and half the generic NPCs lean to a man's voice. Listen to the new sound."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-pelagi-zm-yunjian). Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). M5-VOICE-06: the 2.8 kHz muffle replaced by a dip around 1.5-4 kHz with the top kept for consonants, and half the generic NPCs lean to a man's voice. Listen to the new sound."
    },
-   "seconds": 4.473,
-   "bytes": 27408
+   "seconds": 4.398,
+   "bytes": 26976
   },
   {
    "id": "generic.pelagi.npc-3",
@@ -3467,19 +3687,23 @@
    "text": "Diplomacy is like water, captain. It finds the cracks.",
    "seed": "npc-3",
    "cast": {
-    "base": "am_fenrir",
+    "base": "zm_yunjian",
     "blend": [
      [
       "af_heart",
-      0.224
+      0.123
      ],
      [
       "am_michael",
-      0.215
+      0.118
      ],
      [
       "am_fenrir",
-      0.562
+      0.309
+     ],
+     [
+      "zm_yunjian",
+      0.45
      ]
     ],
     "pitch": -0.41,
@@ -3491,14 +3715,14 @@
      "a metallic resonance",
      "a faint second voice under it"
     ],
-    "words": "af_heart 22% + am_michael 21% + am_fenrir 56%; pitch -0.41 st, formants x0.951, speed 1.012; through the translator (working), pelagi profile; a fast pitch wobble, a metallic resonance, a faint second voice under it"
+    "words": "af_heart 12% + am_michael 12% + am_fenrir 31% + zm_yunjian 45%; pitch -0.41 st, formants x0.951, speed 1.012; through the translator (working), pelagi profile; a fast pitch wobble, a metallic resonance, a faint second voice under it"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). M5-VOICE-06: the 2.8 kHz muffle replaced by a dip around 1.5-4 kHz with the top kept for consonants, and half the generic NPCs lean to a man's voice. Listen to the new sound."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-pelagi-zm-yunjian). Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). M5-VOICE-06: the 2.8 kHz muffle replaced by a dip around 1.5-4 kHz with the top kept for consonants, and half the generic NPCs lean to a man's voice. Listen to the new sound."
    },
-   "seconds": 4.019,
-   "bytes": 24672
+   "seconds": 4.06,
+   "bytes": 24960
   },
   {
    "id": "generic.quor.a",
@@ -3508,15 +3732,19 @@
    "speaker": "generic quor A",
    "text": "Resonance confirmed. The rock is telling the truth.",
    "cast": {
-    "base": "bf_emma",
+    "base": "ff_siwis",
     "blend": [
      [
       "bf_emma",
-      0.5
+      0.275
      ],
      [
       "bm_george",
-      0.5
+      0.275
+     ],
+     [
+      "ff_siwis",
+      0.45
      ]
     ],
     "pitch": -3,
@@ -3524,14 +3752,14 @@
     "speed": 0.88,
     "chain": "working",
     "effects": [],
-    "words": "bf_emma 50% + bm_george 50%; pitch -3 st, formants x0.95, speed 0.88; through the translator (working), quor profile"
+    "words": "bf_emma 28% + bm_george 28% + ff_siwis 45%; pitch -3 st, formants x0.95, speed 0.88; through the translator (working), quor profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; \"add some female variants\"). M5-VOICE-06: half the generic NPCs now lean to a woman's voice (50-70% of the blend); fewer chimes and less ring with the Prism note. Listen to the new seeded NPCs."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-quor-ff-siwis). Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; \"add some female variants\"). M5-VOICE-06: half the generic NPCs now lean to a woman's voice (50-70% of the blend); fewer chimes and less ring with the Prism note. Listen to the new seeded NPCs."
    },
-   "seconds": 4.506,
-   "bytes": 27552
+   "seconds": 4.381,
+   "bytes": 26832
   },
   {
    "id": "generic.quor.b",
@@ -3541,15 +3769,19 @@
    "speaker": "generic quor B",
    "text": "Resonance confirmed. The rock is telling the truth.",
    "cast": {
-    "base": "bm_george",
+    "base": "ff_siwis",
     "blend": [
      [
       "bm_george",
-      0.5
+      0.275
      ],
      [
       "af_sky",
-      0.5
+      0.275
+     ],
+     [
+      "ff_siwis",
+      0.45
      ]
     ],
     "pitch": -2.5,
@@ -3557,14 +3789,14 @@
     "speed": 0.88,
     "chain": "working",
     "effects": [],
-    "words": "bm_george 50% + af_sky 50%; pitch -2.5 st, formants x0.95, speed 0.88; through the translator (working), quor profile"
+    "words": "bm_george 28% + af_sky 28% + ff_siwis 45%; pitch -2.5 st, formants x0.95, speed 0.88; through the translator (working), quor profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; \"add some female variants\"). M5-VOICE-06: half the generic NPCs now lean to a woman's voice (50-70% of the blend); fewer chimes and less ring with the Prism note. Listen to the new seeded NPCs."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-quor-ff-siwis). Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; \"add some female variants\"). M5-VOICE-06: half the generic NPCs now lean to a woman's voice (50-70% of the blend); fewer chimes and less ring with the Prism note. Listen to the new seeded NPCs."
    },
-   "seconds": 4.285,
-   "bytes": 26256
+   "seconds": 4.16,
+   "bytes": 25536
   },
   {
    "id": "generic.quor.npc-1",
@@ -3575,19 +3807,23 @@
    "text": "Resonance confirmed. The rock is telling the truth.",
    "seed": "npc-1",
    "cast": {
-    "base": "af_nicole",
+    "base": "ff_siwis",
     "blend": [
      [
       "bf_emma",
-      0.135
+      0.074
      ],
      [
       "bm_george",
-      0.222
+      0.122
      ],
      [
       "af_nicole",
-      0.643
+      0.354
+     ],
+     [
+      "ff_siwis",
+      0.45
      ]
     ],
     "pitch": 0.84,
@@ -3598,14 +3834,14 @@
      "a metallic resonance",
      "a flat, unexcited delivery"
     ],
-    "words": "bf_emma 14% + bm_george 22% + af_nicole 64%; pitch +0.84 st, formants x0.969, speed 0.895; through the translator (working), quor profile; a metallic resonance, a flat, unexcited delivery"
+    "words": "bf_emma 7% + bm_george 12% + af_nicole 35% + ff_siwis 45%; pitch +0.84 st, formants x0.969, speed 0.895; through the translator (working), quor profile; a metallic resonance, a flat, unexcited delivery"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; \"add some female variants\"). M5-VOICE-06: half the generic NPCs now lean to a woman's voice (50-70% of the blend); fewer chimes and less ring with the Prism note. Listen to the new seeded NPCs."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-quor-ff-siwis). Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; \"add some female variants\"). M5-VOICE-06: half the generic NPCs now lean to a woman's voice (50-70% of the blend); fewer chimes and less ring with the Prism note. Listen to the new seeded NPCs."
    },
-   "seconds": 5.29,
-   "bytes": 32304
+   "seconds": 4.437,
+   "bytes": 27120
   },
   {
    "id": "generic.quor.npc-2",
@@ -3616,15 +3852,19 @@
    "text": "Resonance confirmed. The rock is telling the truth.",
    "seed": "npc-2",
    "cast": {
-    "base": "af_sky",
+    "base": "ff_siwis",
     "blend": [
      [
       "bm_george",
-      0.336
+      0.185
      ],
      [
       "af_sky",
-      0.664
+      0.365
+     ],
+     [
+      "ff_siwis",
+      0.45
      ]
     ],
     "pitch": -3.19,
@@ -3635,14 +3875,14 @@
      "a low buzz",
      "a metallic resonance"
     ],
-    "words": "bm_george 34% + af_sky 66%; pitch -3.19 st, formants x0.973, speed 0.893; through the translator (working), quor profile; a low buzz, a metallic resonance"
+    "words": "bm_george 19% + af_sky 37% + ff_siwis 45%; pitch -3.19 st, formants x0.973, speed 0.893; through the translator (working), quor profile; a low buzz, a metallic resonance"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; \"add some female variants\"). M5-VOICE-06: half the generic NPCs now lean to a woman's voice (50-70% of the blend); fewer chimes and less ring with the Prism note. Listen to the new seeded NPCs."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-quor-ff-siwis). Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; \"add some female variants\"). M5-VOICE-06: half the generic NPCs now lean to a woman's voice (50-70% of the blend); fewer chimes and less ring with the Prism note. Listen to the new seeded NPCs."
    },
-   "seconds": 4.3,
-   "bytes": 26400
+   "seconds": 4.382,
+   "bytes": 26832
   },
   {
    "id": "generic.quor.npc-3",
@@ -3653,15 +3893,19 @@
    "text": "Resonance confirmed. The rock is telling the truth.",
    "seed": "npc-3",
    "cast": {
-    "base": "af_sky",
+    "base": "ff_siwis",
     "blend": [
      [
       "bm_george",
-      0.425
+      0.234
      ],
      [
       "af_sky",
-      0.575
+      0.316
+     ],
+     [
+      "ff_siwis",
+      0.45
      ]
     ],
     "pitch": -0.71,
@@ -3672,14 +3916,14 @@
      "a faint second voice under it",
      "a low buzz"
     ],
-    "words": "bm_george 43% + af_sky 57%; pitch -0.71 st, formants x0.958, speed 0.882; through the translator (working), quor profile; a faint second voice under it, a low buzz"
+    "words": "bm_george 23% + af_sky 32% + ff_siwis 45%; pitch -0.71 st, formants x0.958, speed 0.882; through the translator (working), quor profile; a faint second voice under it, a low buzz"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; \"add some female variants\"). M5-VOICE-06: half the generic NPCs now lean to a woman's voice (50-70% of the blend); fewer chimes and less ring with the Prism note. Listen to the new seeded NPCs."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-quor-ff-siwis). Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; \"add some female variants\"). M5-VOICE-06: half the generic NPCs now lean to a woman's voice (50-70% of the blend); fewer chimes and less ring with the Prism note. Listen to the new seeded NPCs."
    },
-   "seconds": 4.614,
-   "bytes": 28272
+   "seconds": 4.476,
+   "bytes": 27408
   },
   {
    "id": "generic.tessel.a",
@@ -3705,14 +3949,14 @@
     "speed": 1,
     "chain": "working",
     "effects": [],
-    "words": "am_michael 60% + bf_emma 40%; pitch +0 st, formants x1, speed 1; through the translator (working), tessel profile"
+    "words": "am_michael 60% + bf_emma 40%; pitch +0 st, formants x1, speed 1; through the translator (working), tessel profile; words read with eSpeak NG's en-gb-x-gbclan pronunciations"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). M5-VOICE-06: beeps 6 dB quieter, the translator's data chirps under Tessel halved, and generic NPCs vary much more (wider pitch, formant and speed, an extra voice in every blend, one of three machine notes)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-tessel-gbclan). Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). M5-VOICE-06: beeps 6 dB quieter, the translator's data chirps under Tessel halved, and generic NPCs vary much more (wider pitch, formant and speed, an extra voice in every blend, one of three machine notes)."
    },
-   "seconds": 5.889,
-   "bytes": 35904
+   "seconds": 5.635,
+   "bytes": 34320
   },
   {
    "id": "generic.tessel.b",
@@ -3738,14 +3982,14 @@
     "speed": 1.02,
     "chain": "working",
     "effects": [],
-    "words": "am_echo 60% + bf_emma 40%; pitch +0.4 st, formants x1, speed 1.02; through the translator (working), tessel profile"
+    "words": "am_echo 60% + bf_emma 40%; pitch +0.4 st, formants x1, speed 1.02; through the translator (working), tessel profile; words read with eSpeak NG's en-gb-x-gbclan pronunciations"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). M5-VOICE-06: beeps 6 dB quieter, the translator's data chirps under Tessel halved, and generic NPCs vary much more (wider pitch, formant and speed, an extra voice in every blend, one of three machine notes)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-tessel-gbclan). Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). M5-VOICE-06: beeps 6 dB quieter, the translator's data chirps under Tessel halved, and generic NPCs vary much more (wider pitch, formant and speed, an extra voice in every blend, one of three machine notes)."
    },
-   "seconds": 5.839,
-   "bytes": 35616
+   "seconds": 6.05,
+   "bytes": 36912
   },
   {
    "id": "generic.tessel.npc-1",
@@ -3784,11 +4028,11 @@
      "a lower machine note (Tessel)",
      "a low buzz"
     ],
-    "words": "am_michael 30% + bf_emma 20% + am_echo 14% + af_sky 36%; pitch +2.92 st, formants x1.028, speed 1.009; through the translator (working), tessel profile; word starts repeated on a pitch step, a lower machine note (Tessel), a low buzz"
+    "words": "am_michael 30% + bf_emma 20% + am_echo 14% + af_sky 36%; pitch +2.92 st, formants x1.028, speed 1.009; through the translator (working), tessel profile; words read with eSpeak NG's en-gb-x-gbclan pronunciations; word starts repeated on a pitch step, a lower machine note (Tessel), a low buzz"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). M5-VOICE-06: beeps 6 dB quieter, the translator's data chirps under Tessel halved, and generic NPCs vary much more (wider pitch, formant and speed, an extra voice in every blend, one of three machine notes)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-tessel-gbclan). Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). M5-VOICE-06: beeps 6 dB quieter, the translator's data chirps under Tessel halved, and generic NPCs vary much more (wider pitch, formant and speed, an extra voice in every blend, one of three machine notes)."
    },
    "seconds": 6.037,
    "bytes": 36768
@@ -3830,14 +4074,14 @@
      "a higher machine note (Tessel)",
      "word starts repeated on a pitch step"
     ],
-    "words": "am_echo 22% + bf_emma 15% + am_michael 26% + af_nicole 37%; pitch +2.62 st, formants x1.018, speed 1.082; through the translator (working), tessel profile; a metallic resonance, a higher machine note (Tessel), word starts repeated on a pitch step"
+    "words": "am_echo 22% + bf_emma 15% + am_michael 26% + af_nicole 37%; pitch +2.62 st, formants x1.018, speed 1.082; through the translator (working), tessel profile; words read with eSpeak NG's en-gb-x-gbclan pronunciations; a metallic resonance, a higher machine note (Tessel), word starts repeated on a pitch step"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). M5-VOICE-06: beeps 6 dB quieter, the translator's data chirps under Tessel halved, and generic NPCs vary much more (wider pitch, formant and speed, an extra voice in every blend, one of three machine notes)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-tessel-gbclan). Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). M5-VOICE-06: beeps 6 dB quieter, the translator's data chirps under Tessel halved, and generic NPCs vary much more (wider pitch, formant and speed, an extra voice in every blend, one of three machine notes)."
    },
-   "seconds": 6.593,
-   "bytes": 40080
+   "seconds": 6.399,
+   "bytes": 38928
   },
   {
    "id": "generic.tessel.npc-3",
@@ -3875,14 +4119,14 @@
      "a high, thin machine note (Tessel)",
      "a low buzz"
     ],
-    "words": "am_michael 25% + bf_emma 16% + am_echo 15% + bm_daniel 44%; pitch +0.72 st, formants x0.974, speed 1.079; through the translator (working), tessel profile; a high, thin machine note (Tessel), a low buzz"
+    "words": "am_michael 25% + bf_emma 16% + am_echo 15% + bm_daniel 44%; pitch +0.72 st, formants x0.974, speed 1.079; through the translator (working), tessel profile; words read with eSpeak NG's en-gb-x-gbclan pronunciations; a high, thin machine note (Tessel), a low buzz"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). M5-VOICE-06: beeps 6 dB quieter, the translator's data chirps under Tessel halved, and generic NPCs vary much more (wider pitch, formant and speed, an extra voice in every blend, one of three machine notes)."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-tessel-gbclan). Before: approved; Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). M5-VOICE-06: beeps 6 dB quieter, the translator's data chirps under Tessel halved, and generic NPCs vary much more (wider pitch, formant and speed, an extra voice in every blend, one of three machine notes)."
    },
-   "seconds": 5.135,
-   "bytes": 31296
+   "seconds": 5.186,
+   "bytes": 31728
   },
   {
    "id": "generic.thrum.a",
@@ -3908,14 +4152,14 @@
     "speed": 0.92,
     "chain": "working",
     "effects": [],
-    "words": "bm_fable 50% + af_nicole 50%; pitch -1 st, formants x0.96, speed 0.92; through the translator (working), thrum profile"
+    "words": "bm_fable 50% + af_nicole 50%; pitch -1 st, formants x0.96, speed 0.92; through the translator (working), thrum profile; words read with eSpeak NG's en-gb-x-gbcwmd pronunciations"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\""
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-thrum-gbcwmd). Before: approved; Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\""
    },
-   "seconds": 4.41,
-   "bytes": 26976
+   "seconds": 4.485,
+   "bytes": 27408
   },
   {
    "id": "generic.thrum.b",
@@ -3941,14 +4185,14 @@
     "speed": 0.9,
     "chain": "working",
     "effects": [],
-    "words": "bm_george 50% + af_nicole 50%; pitch -1.8 st, formants x0.96, speed 0.9; through the translator (working), thrum profile"
+    "words": "bm_george 50% + af_nicole 50%; pitch -1.8 st, formants x0.96, speed 0.9; through the translator (working), thrum profile; words read with eSpeak NG's en-gb-x-gbcwmd pronunciations"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\""
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-thrum-gbcwmd). Before: approved; Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\""
    },
-   "seconds": 5.522,
-   "bytes": 33744
+   "seconds": 5.622,
+   "bytes": 34320
   },
   {
    "id": "generic.thrum.npc-1",
@@ -3982,14 +4226,14 @@
      "a faint second voice under it",
      "drawn-out words"
     ],
-    "words": "bm_george 35% + af_nicole 35% + bm_fable 29%; pitch +0.03 st, formants x0.951, speed 0.891; through the translator (working), thrum profile; a faint second voice under it, drawn-out words"
+    "words": "bm_george 35% + af_nicole 35% + bm_fable 29%; pitch +0.03 st, formants x0.951, speed 0.891; through the translator (working), thrum profile; words read with eSpeak NG's en-gb-x-gbcwmd pronunciations; a faint second voice under it, drawn-out words"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\""
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-thrum-gbcwmd). Before: approved; Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\""
    },
-   "seconds": 4.73,
-   "bytes": 28992
+   "seconds": 4.9,
+   "bytes": 30000
   },
   {
    "id": "generic.thrum.npc-2",
@@ -4023,14 +4267,14 @@
      "a slow, wandering pitch",
      "a faint second voice under it"
     ],
-    "words": "bm_george 42% + af_nicole 42% + bm_fable 16%; pitch -3.71 st, formants x0.924, speed 0.894; through the translator (working), thrum profile; a slow, wandering pitch, a faint second voice under it"
+    "words": "bm_george 42% + af_nicole 42% + bm_fable 16%; pitch -3.71 st, formants x0.924, speed 0.894; through the translator (working), thrum profile; words read with eSpeak NG's en-gb-x-gbcwmd pronunciations; a slow, wandering pitch, a faint second voice under it"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\""
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-thrum-gbcwmd). Before: approved; Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\""
    },
-   "seconds": 4.789,
-   "bytes": 29280
+   "seconds": 4.989,
+   "bytes": 30432
   },
   {
    "id": "generic.thrum.npc-3",
@@ -4065,14 +4309,14 @@
      "the odd tape sag",
      "a slow, wandering pitch"
     ],
-    "words": "bm_george 39% + af_nicole 39% + bm_fable 23%; pitch -0.17 st, formants x0.926, speed 0.912; through the translator (working), thrum profile; a fast pitch wobble, the odd tape sag, a slow, wandering pitch"
+    "words": "bm_george 39% + af_nicole 39% + bm_fable 23%; pitch -0.17 st, formants x0.926, speed 0.912; through the translator (working), thrum profile; words read with eSpeak NG's en-gb-x-gbcwmd pronunciations; a fast pitch wobble, the odd tape sag, a slow, wandering pitch"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\""
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-thrum-gbcwmd). Before: approved; Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\""
    },
-   "seconds": 4.658,
-   "bytes": 28560
+   "seconds": 4.732,
+   "bytes": 28992
   },
   {
    "id": "generic.varkuun.a",
@@ -4082,15 +4326,19 @@
    "speaker": "generic varkuun A",
    "text": "Bring me seed capsules, contractor. My little garden demands tribute.",
    "cast": {
-    "base": "am_fenrir",
+    "base": "pm_alex",
     "blend": [
      [
       "am_fenrir",
-      0.7
+      0.385
      ],
      [
       "bm_george",
-      0.3
+      0.165
+     ],
+     [
+      "pm_alex",
+      0.45
      ]
     ],
     "pitch": -3.5,
@@ -4098,14 +4346,14 @@
     "speed": 0.96,
     "chain": "working",
     "effects": [],
-    "words": "am_fenrir 70% + bm_george 30%; pitch -3.5 st, formants x0.9, speed 0.96; through the translator (working), varkuun profile"
+    "words": "am_fenrir 39% + bm_george 17% + pm_alex 45%; pitch -3.5 st, formants x0.9, speed 0.96; through the translator (working), varkuun profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-varkuun-pm-alex). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 5.168,
-   "bytes": 31584
+   "seconds": 4.843,
+   "bytes": 29568
   },
   {
    "id": "generic.varkuun.b",
@@ -4115,15 +4363,19 @@
    "speaker": "generic varkuun B",
    "text": "Bring me seed capsules, contractor. My little garden demands tribute.",
    "cast": {
-    "base": "am_onyx",
+    "base": "pm_alex",
     "blend": [
      [
       "am_onyx",
-      0.6
+      0.33
      ],
      [
       "bm_george",
-      0.4
+      0.22
+     ],
+     [
+      "pm_alex",
+      0.45
      ]
     ],
     "pitch": -4.3,
@@ -4131,14 +4383,14 @@
     "speed": 0.94,
     "chain": "working",
     "effects": [],
-    "words": "am_onyx 60% + bm_george 40%; pitch -4.3 st, formants x0.9, speed 0.94; through the translator (working), varkuun profile"
+    "words": "am_onyx 33% + bm_george 22% + pm_alex 45%; pitch -4.3 st, formants x0.9, speed 0.94; through the translator (working), varkuun profile"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-varkuun-pm-alex). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 5.379,
-   "bytes": 32880
+   "seconds": 5.004,
+   "bytes": 30576
   },
   {
    "id": "generic.varkuun.npc-1",
@@ -4149,19 +4401,23 @@
    "text": "Bring me seed capsules, contractor. My little garden demands tribute.",
    "seed": "npc-1",
    "cast": {
-    "base": "am_onyx",
+    "base": "pm_alex",
     "blend": [
      [
       "am_onyx",
-      0.484
+      0.266
      ],
      [
       "bm_george",
-      0.322
+      0.177
      ],
      [
       "am_fenrir",
-      0.194
+      0.107
+     ],
+     [
+      "pm_alex",
+      0.45
      ]
     ],
     "pitch": -5.71,
@@ -4172,14 +4428,14 @@
      "a flat, unexcited delivery",
      "a low buzz"
     ],
-    "words": "am_onyx 48% + bm_george 32% + am_fenrir 19%; pitch -5.71 st, formants x0.882, speed 0.905; through the translator (working), varkuun profile; a flat, unexcited delivery, a low buzz"
+    "words": "am_onyx 27% + bm_george 18% + am_fenrir 11% + pm_alex 45%; pitch -5.71 st, formants x0.882, speed 0.905; through the translator (working), varkuun profile; a flat, unexcited delivery, a low buzz"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-varkuun-pm-alex). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 5.69,
-   "bytes": 34752
+   "seconds": 5.289,
+   "bytes": 32304
   },
   {
    "id": "generic.varkuun.npc-2",
@@ -4190,19 +4446,23 @@
    "text": "Bring me seed capsules, contractor. My little garden demands tribute.",
    "seed": "npc-2",
    "cast": {
-    "base": "am_onyx",
+    "base": "pm_alex",
     "blend": [
      [
       "am_onyx",
-      0.502
+      0.276
      ],
      [
       "bm_george",
-      0.335
+      0.184
      ],
      [
       "am_fenrir",
-      0.163
+      0.09
+     ],
+     [
+      "pm_alex",
+      0.45
      ]
     ],
     "pitch": -4.39,
@@ -4213,14 +4473,14 @@
      "a low buzz",
      "a flat, unexcited delivery"
     ],
-    "words": "am_onyx 50% + bm_george 34% + am_fenrir 16%; pitch -4.39 st, formants x0.869, speed 0.909; through the translator (working), varkuun profile; a low buzz, a flat, unexcited delivery"
+    "words": "am_onyx 28% + bm_george 18% + am_fenrir 9% + pm_alex 45%; pitch -4.39 st, formants x0.869, speed 0.909; through the translator (working), varkuun profile; a low buzz, a flat, unexcited delivery"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-varkuun-pm-alex). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 5.415,
-   "bytes": 33024
+   "seconds": 5.015,
+   "bytes": 30576
   },
   {
    "id": "generic.varkuun.npc-3",
@@ -4231,19 +4491,23 @@
    "text": "Bring me seed capsules, contractor. My little garden demands tribute.",
    "seed": "npc-3",
    "cast": {
-    "base": "am_fenrir",
+    "base": "pm_alex",
     "blend": [
      [
       "am_fenrir",
-      0.508
+      0.279
      ],
      [
       "bm_george",
-      0.218
+      0.12
      ],
      [
       "am_onyx",
-      0.274
+      0.151
+     ],
+     [
+      "pm_alex",
+      0.45
      ]
     ],
     "pitch": -2.38,
@@ -4254,14 +4518,14 @@
      "the odd tape sag",
      "excited pitch leaps"
     ],
-    "words": "am_fenrir 51% + bm_george 22% + am_onyx 27%; pitch -2.38 st, formants x0.889, speed 1; through the translator (working), varkuun profile; the odd tape sag, excited pitch leaps"
+    "words": "am_fenrir 28% + bm_george 12% + am_onyx 15% + pm_alex 45%; pitch -2.38 st, formants x0.889, speed 1; through the translator (working), varkuun profile; the odd tape sag, excited pitch leaps"
    },
    "review": {
-    "status": "approved",
-    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
+    "status": "candidate",
+    "note": "Accent applied, pending listen (M5-VOICE-07: accent-varkuun-pm-alex). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 5.547,
-   "bytes": 33888
+   "seconds": 5.231,
+   "bytes": 31872
   }
  ]
 }

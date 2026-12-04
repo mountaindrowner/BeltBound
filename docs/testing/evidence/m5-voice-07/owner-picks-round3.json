@@ -1,0 +1,26 @@
+{
+  "source": "Owner's round-3 picks, read from the voice options review page on 2026-12-04 at about 15:05Z and relayed by the lead for M5-VOICE-07. One pick per group; no notes were left on any pick. Option ids are those of audio/voice/options.json.",
+  "picks": {
+    "pip": { "option": "pip-b", "label": "B: talkbox robot" },
+    "translator": { "option": "translator-c", "label": "C: bored mainframe" },
+    "accent-human": { "option": "accent-human-scotland" },
+    "accent-klykk": { "option": "accent-klykk-jm-kumo" },
+    "accent-glubbi": { "option": "accent-glubbi-029", "label": "Caribbean" },
+    "accent-varkuun": { "option": "accent-varkuun-pm-alex" },
+    "accent-ool": { "option": "accent-ool-hm-omega" },
+    "accent-nimbri": { "option": "accent-nimbri-im-nicola" },
+    "accent-thrum": { "option": "accent-thrum-gbcwmd", "label": "West Midlands" },
+    "accent-quor": { "option": "accent-quor-ff-siwis" },
+    "accent-tessel": { "option": "accent-tessel-gbclan", "label": "Lancashire" },
+    "accent-morrow": { "option": "accent-morrow-hm-omega" },
+    "accent-pelagi": { "option": "accent-pelagi-zm-yunjian" },
+    "accent-eidu": { "option": "accent-eidu-hm-omega" }
+  },
+  "notes": {},
+  "lead_decisions": {
+    "how_applied": "PIP and the translator become exactly the picked option. An alien people's accent applies people-wide: templates A and B, every generic NPC and its named characters, each keeping their own pitch, formant, speed, blend and effects with the accent added the way the option adds it to template A.",
+    "humans": "The owner's idea was \"more variance\", so humans are not all made Scottish: Scottish becomes one accent in the human generic NPC pool (about a third of generic human NPCs, seeded per NPC), templates A and B and every named human unchanged. The owner can overturn this.",
+    "pending_re_review": "Ink-in-a-Cup (keeps her deep-water sound, no Pelagi accent yet) and Vess Nine (no Varkuun accent yet) wait for the owner's re-review; their clips stay byte-identical.",
+    "pending_listen": "Prism-Under-Rain, Pelagi, Quor and Tessel round-3 fixes (M5-VOICE-06) are still pending the owner's listen; the accents are applied on top of them."
+  }
+}

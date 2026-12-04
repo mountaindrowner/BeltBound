@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { z } from 'zod';
 import { rng, seedOf } from './dsp.ts';
-import { presetSchema, profileSchema, reviewSchema, VOICE_ROOT, type Profile, type Profiles, type Recipes } from './recipes.ts';
+import { accentSchema, presetSchema, profileSchema, reviewSchema, VOICE_ROOT, type Profile, type Profiles, type Recipes } from './recipes.ts';
 
 const kokoroVoice = z.string().regex(/^[abefhijpz][fm]_[a-z]+$/);
 const overlay = z.record(z.string(), z.unknown());
@@ -25,7 +25,8 @@ export const castVoiceSchema = z.strictObject({
   preset: z.string().regex(/^[a-z]+$/),
   blend: z.array(z.tuple([kokoroVoice, z.number().positive().max(1)])).min(1).max(4),
   speed: z.number().min(0.7).max(1.4),
-  accent: z.enum(['us', 'gb']),
+  /** misaki's American or British dictionary, or an eSpeak NG regional voice (`espeak:<variant>`; a people's accent, M5-VOICE-07). */
+  accent: accentSchema,
   /** Added to the profile's base pitch. */
   semitones: z.number().min(-6).max(6),
   /** Multiplies the profile's formant ratio. */
@@ -44,6 +45,12 @@ const speakerSchema = castVoiceSchema.extend({
   /** The owner's audition: one or two of this speaker's real clips (ids of rendered pages), short and characteristic. */
   audition: z.array(z.string().regex(/^[a-z0-9-]+\.[a-z0-9-]+(\.p\d+)?$/)).min(1).max(2),
   review: reviewSchema,
+  /**
+   * M5-VOICE-07: this character and their people's accent (`generic[people].accent`). Absent: the accent applies as the
+   * people's pick defines it. `off`: not on this character (waiting for the owner's listen); `mix`: the colour voices'
+   * share of the blend for this character only, where the people's share garbled their lines.
+   */
+  peopleAccent: z.strictObject({ off: z.literal(true).optional(), mix: z.number().positive().max(0.8).optional(), note: z.string().min(1) }).optional(),
 });
 export type CastSpeaker = z.infer<typeof speakerSchema>;
 
@@ -77,6 +84,27 @@ const variationSchema = z.strictObject({
 });
 export type Variation = z.infer<typeof variationSchema>;
 
+/**
+ * A people's accent (M5-VOICE-07, the owner's round-3 picks from audio/voice/options.json): either other Kokoro voices
+ * mixed into the blend at these shares (a colour; every voice's other weights scaled to make room, as the option does),
+ * or the words read with an eSpeak NG regional English voice (`phonemes`, a real accent in the phonemes). `share` of the
+ * generic NPCs carry it (seeded per NPC; 1 = all); `templates` and `named`: templates A and B (the species and generic
+ * auditions) and the people's named characters carry it too.
+ */
+const peopleAccentSchema = z
+  .strictObject({
+    /** The owner's pick: an option id in audio/voice/options.json. */
+    option: z.string().regex(/^accent-[a-z0-9-]+$/),
+    mix: z.array(z.tuple([kokoroVoice, z.number().positive().max(0.8)])).min(1).max(2).optional(),
+    phonemes: accentSchema.refine((a) => a.startsWith('espeak:'), 'a regional eSpeak voice').optional(),
+    share: z.number().min(0).max(1),
+    templates: z.boolean(),
+    named: z.boolean(),
+    note: z.string().min(1),
+  })
+  .refine((a) => (a.mix === undefined) !== (a.phonemes === undefined), 'an accent is a mix or a regional reading, not both');
+export type PeopleAccent = z.infer<typeof peopleAccentSchema>;
+
 export const castSchema = z.strictObject({
   note: z.string(),
   variation: variationSchema,
@@ -90,6 +118,8 @@ export const castSchema = z.strictObject({
       pool: z.array(z.string().regex(/^[a-z-]+$/)).min(3).max(10),
       /** This people's own variation ranges (M5-VOICE-05), in place of the sheet-wide `variation`. */
       variation: variationSchema.optional(),
+      /** The people's accent (M5-VOICE-07); absent: none. */
+      accent: peopleAccentSchema.optional(),
       lines: z.tuple([z.string().min(1).max(200), z.string().min(1).max(200)]),
       review: reviewSchema,
     }),
@@ -133,6 +163,35 @@ export function castPreset(presets: Recipes['presets'], v: CastVoice, cast: Cast
   let p = presets[presetName]!;
   for (const name of v.effects) p = merge(p, cast.effects[name]!.preset);
   return p;
+}
+
+/**
+ * A voice with a people's accent: the colour voices take `mix` of the blend (scaled to `share` when given) and every
+ * other weight is scaled down to make room, rounded to 3 places (exactly as tools/voice/options.ts builds an accent
+ * option from a template); or the words read with the regional eSpeak voice.
+ */
+export function withAccent<V extends CastVoice>(v: V, a: PeopleAccent, share?: number): V {
+  if (a.phonemes) return { ...v, accent: a.phonemes };
+  const total = a.mix!.reduce((s, [, w]) => s + w, 0);
+  const mix = a.mix!.map(([n, w]) => [n, share === undefined ? w : (w * share) / total] as const);
+  const mixed = mix.reduce((s, [, w]) => s + w, 0);
+  const blend = new Map<string, number>(v.blend.map(([n, w]) => [n, w * (1 - mixed)]));
+  for (const [n, w] of mix) blend.set(n, (blend.get(n) ?? 0) + w);
+  return { ...v, blend: [...blend].map(([n, w]) => [n, Math.round(w * 1000) / 1000] as [string, number]) };
+}
+
+/** Template A or B of a people as it is heard: with the people's accent when the templates carry it (M5-VOICE-07). */
+export function templateVoice(cast: Cast, people: string, which: 'a' | 'b'): CastVoice {
+  const g = cast.generic[people];
+  if (!g) throw new Error(`no generic templates for ${people}`);
+  return g.accent?.templates ? withAccent(g[which], g.accent) : g[which];
+}
+
+/** A cast speaker's voice as it is heard: with their people's accent unless they are left out of it (M5-VOICE-07). */
+export function speakerVoice(cast: Cast, s: CastSpeaker): CastVoice {
+  const a = cast.generic[s.profile]?.accent;
+  if (!s.named || !a?.named || s.peopleAccent?.off) return s;
+  return withAccent(s, a, s.peopleAccent?.mix);
 }
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
@@ -202,7 +261,15 @@ export function npcVoice(cast: Cast, people: string, seed: string): CastVoice & 
   // Never two effects that set the same thing (a narrow and a wide radio at once).
   const effects: string[] = [];
   for (const e of pool) if (effects.length < count && effects.every((x) => !clash(cast, x, e))) effects.push(e);
-  return { ...t, semitones, formant, speed, blend: [...blend].map(([v, w]) => [v, round(w, 3)] as [string, number]), effects, template: useA ? 'a' : 'b' };
+  const template: 'a' | 'b' = useA ? 'a' : 'b';
+  const voice = { ...t, semitones, formant, speed, blend: [...blend].map(([v, w]) => [v, round(w, 3)] as [string, number]), effects, template };
+  // The people's accent (M5-VOICE-07), last, from its own seeded draw so the voice above is the same with or without it.
+  return g.accent && hasAccent(g.accent, people, seed) ? withAccent(voice, g.accent) : voice;
+}
+
+/** Whether a generic NPC carries its people's accent: all of them at share 1, else a seeded `share` of them. */
+export function hasAccent(a: PeopleAccent, people: string, seed: string): boolean {
+  return a.share >= 1 || (a.share > 0 && rng(seedOf(`accent:${people}:${seed}`)).next() < a.share);
 }
 
 /** The variation ranges a people's generic NPCs use: its own (M5-VOICE-05), else the sheet-wide ones. */
@@ -229,7 +296,8 @@ export function describeVoice(v: CastVoice, cast: Cast, profiles: Profiles): str
   const pitch = profiles.profiles[v.profile]!.motion.semitones + v.semitones;
   const fx = v.effects.map((e) => cast.effects[e]!.words);
   const chain = v.preset === 'comms' ? 'over a distant radio link' : v.preset === 'intercom' ? 'ship intercom' : v.preset === 'system' ? 'the translator itself' : `through the translator (${v.preset}), ${v.profile} profile`;
-  return `${blend}; pitch ${pitch >= 0 ? '+' : ''}${round(pitch, 2)} st, formants x${round(profiles.profiles[v.profile]!.motion.formant * v.formant, 3)}, speed ${v.speed}; ${chain}${fx.length ? `; ${fx.join(', ')}` : ''}`;
+  const accent = v.accent.startsWith('espeak:') ? `; words read with eSpeak NG's ${v.accent.slice(7)} pronunciations` : '';
+  return `${blend}; pitch ${pitch >= 0 ? '+' : ''}${round(pitch, 2)} st, formants x${round(profiles.profiles[v.profile]!.motion.formant * v.formant, 3)}, speed ${v.speed}; ${chain}${accent}${fx.length ? `; ${fx.join(', ')}` : ''}`;
 }
 
 /**
@@ -268,6 +336,14 @@ export function readCast(profiles: Profiles, recipes: Recipes, path = resolve(VO
     check(g.b, `generic ${people} B`);
     if (g.a.profile !== people || g.b.profile !== people) throw new Error(`generic ${people}: templates must build on the ${people} profile`);
     for (const e of g.pool) if (!(e in cast.effects)) throw new Error(`generic ${people}: unknown effect ${e} in the pool`);
+    if (g.accent) {
+      check(templateVoice(cast, people, 'a'), `generic ${people} A with its accent`);
+      check(templateVoice(cast, people, 'b'), `generic ${people} B with its accent`);
+    }
+  }
+  for (const [name, s] of Object.entries(cast.speakers)) {
+    if (s.peopleAccent && !cast.generic[s.profile]?.accent) throw new Error(`cast ${name}: peopleAccent, but ${s.profile} has no accent`);
+    check(speakerVoice(cast, s), `cast ${name} with their people's accent`);
   }
   for (const [key, p] of Object.entries(profiles.profiles)) if (p.species !== null && !cast.generic[key]) throw new Error(`${p.species} has no generic templates in cast.json`);
   return cast;

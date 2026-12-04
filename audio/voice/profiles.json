@@ -3,22 +3,26 @@
   "profiles": {
     "translator": {
       "species": null,
-      "note": "The Kestrel's translator speaking for itself (status, diagnostics, 'no language detected'). M5-VOICE-05 (owner: \"a more sarcastic monotone robotic gender neutral voice\"): am_echo and af_nicole averaged half and half (neither a man nor a woman), slower than anyone else, pulled 95% of the way to a 165 Hz monotone so nothing it says sounds impressed, with a ring modulator and a metallic comb for the machine; the system preset adds the digital crush. Mid, flat and dry, where PIP is high, buzzy and playful.",
+      "note": "The Kestrel's translator speaking for itself (status, diagnostics, 'no language detected'). M5-VOICE-05 (owner: \"a more sarcastic monotone robotic gender neutral voice\"): am_echo and af_nicole averaged half and half (neither a man nor a woman), slower than anyone else, pulled 95% of the way to a 165 Hz monotone so nothing it says sounds impressed, with a ring modulator and a metallic comb for the machine; the system preset adds the digital crush. Mid, flat and dry, where PIP is high, buzzy and playful. M5-VOICE-07: the owner's round-3 pick, option translator-c (\"C: bored mainframe\") of audio/voice/options.json, copied in as the option defines it (voice, and its motion, glitch and colour overlays, phrasing; its preset overlay is in recipes.json `system`).",
       "brief": "A ship instrument: flat, dry, deadpan, faintly sarcastic. Not an alien, and not PIP.",
       "translated": true,
       "voice": {
         "blend": [
           [
-            "am_echo",
+            "bf_emma",
             0.5
           ],
           [
-            "af_nicole",
+            "bm_lewis",
             0.5
           ]
         ],
-        "speed": 0.9,
-        "accent": "us"
+        "speed": 0.84,
+        "accent": "gb"
+      },
+      "phrasing": {
+        "comma": 0.45,
+        "sentence": 0.7
       },
       "motion": {
         "semitones": 0,
@@ -48,10 +52,14 @@
           "amount": 0.0
         },
         "flatten": {
-          "amount": 0.95,
-          "hz": 165
+          "amount": 0.93,
+          "hz": 145
         },
-        "quantize": 0
+        "quantize": 0,
+        "fall": {
+          "semitones": 5,
+          "ms": 450
+        }
       },
       "glitch": {
         "repeats": {
@@ -72,26 +80,26 @@
           "depth": 0.6
         },
         "stretch": {
-          "perSecond": 0.0,
+          "perSecond": 0.3,
           "ms": [
-            120,
+            130,
             220
           ],
           "factor": [
-            1.8,
-            2.5
+            1.3,
+            1.6
           ]
         }
       },
       "colour": {
         "ring": {
-          "freq": 95,
-          "mix": 0.18
+          "freq": 110,
+          "mix": 0.24
         },
         "comb": {
-          "freq": 450,
+          "freq": 380,
           "feedback": 0.5,
-          "mix": 0.18
+          "mix": 0.15
         },
         "chorus": {
           "voices": 0,
@@ -108,13 +116,13 @@
       "stims": null,
       "review": {
         "status": "candidate",
-        "note": "Owner, round 2: still redo (\"a more sarcastic monotone robotic gender neutral voice\"). M5-VOICE-06: three options in audio/voice/auditions/options/ (group translator); unchanged until the owner picks."
+        "note": "Owner's round-3 pick (2026-12-04): translator-c \"C: bored mainframe\", applied in M5-VOICE-07. Pending the owner's listen in context."
       },
       "samples": []
     },
     "pip": {
       "species": null,
-      "note": "PIP, the Kestrel's navigation assistant. M5-VOICE-05 (owner: \"Way too British and boring, make quirky and more robotic and buzzy and higher pitched\"): a small, cheerful, buzzy robot, not a British man. am_puck with some af_sky (American), six semitones up with formants 12% brighter (a small head), the pitch pulled toward a high note and snapped to semitone steps (a machine's melody), with playful upward lifts on stressed words. About 40% of the voice goes through a channel vocoder on a saw carrier that follows his pitch (the buzz); the intercom adds bit-crush. Little servo whirrs and bleeps between phrases. Broad direction only: a small, cute, buzzy robot; no real character's voice or sounds imitated.",
+      "note": "PIP, the Kestrel's navigation assistant. M5-VOICE-05 (owner: \"Way too British and boring, make quirky and more robotic and buzzy and higher pitched\"): a small, cheerful, buzzy robot, not a British man. am_puck with some af_sky (American), six semitones up with formants 12% brighter (a small head), the pitch pulled toward a high note and snapped to semitone steps (a machine's melody), with playful upward lifts on stressed words. About 40% of the voice goes through a channel vocoder on a saw carrier that follows his pitch (the buzz); the intercom adds bit-crush. Little servo whirrs and bleeps between phrases. Broad direction only: a small, cute, buzzy robot; no real character's voice or sounds imitated. M5-VOICE-07: the owner's round-3 pick, option pip-b (\"B: talkbox robot\") of audio/voice/options.json, copied in as the option defines it (voice, and its motion, glitch and colour overlays; its preset overlay is in recipes.json `intercom`).",
       "brief": "A cheap navigation assistant on emergency power: short declaratives, numbers, log-entry phrasing. On the player's side; literal, never pompous. Sounds like a small, eager robot.",
       "translated": true,
       "voice": {
@@ -124,16 +132,16 @@
             0.6
           ],
           [
-            "af_sky",
+            "am_michael",
             0.4
           ]
         ],
-        "speed": 1.06,
+        "speed": 1.02,
         "accent": "us"
       },
       "motion": {
-        "semitones": 6,
-        "formant": 1.12,
+        "semitones": 4,
+        "formant": 0.98,
         "drift": {
           "semitones": 0.5,
           "seconds": 1.2
@@ -143,10 +151,10 @@
           "semitones": 0
         },
         "jumps": {
-          "perSecond": 0.55,
+          "perSecond": 0.25,
           "semitones": [
             2,
-            5
+            3
           ],
           "ms": [
             90,
@@ -159,10 +167,10 @@
           "amount": 0
         },
         "flatten": {
-          "amount": 0.4,
-          "hz": 290
+          "amount": 0.9,
+          "hz": 220
         },
-        "quantize": 1
+        "quantize": 0
       },
       "glitch": {
         "repeats": {
@@ -217,15 +225,15 @@
           "delayMs": 0
         },
         "vocoder": {
-          "bands": 18,
-          "low": 140,
-          "high": 6500,
-          "mix": 0.42,
+          "bands": 24,
+          "low": 110,
+          "high": 7000,
+          "mix": 0.62,
           "carrier": "saw",
-          "hz": 300,
-          "follow": 1,
-          "quantize": 1,
-          "noise": 0.1
+          "hz": 220,
+          "follow": 0.15,
+          "quantize": 0,
+          "noise": 0.25
         }
       },
       "clicks": null,
@@ -242,7 +250,7 @@
       },
       "review": {
         "status": "candidate",
-        "note": "Owner, round 2: redo (\"He now sounds too feminine, I need fun young robot, maybe look into other tools? Or filters?\"). M5-VOICE-06: four options in audio/voice/auditions/options/ (group pip); unchanged until the owner picks."
+        "note": "Owner's round-3 pick (2026-12-04): pip-b \"B: talkbox robot\", applied in M5-VOICE-07. Pending the owner's listen in context."
       },
       "samples": []
     },
