@@ -108,7 +108,7 @@
       "stims": null,
       "review": {
         "status": "candidate",
-        "note": "M5-VOICE-05: re-cast after the owner's redo (\"This could be a more sarcastic monotone robotic gender neutral voice\")."
+        "note": "Owner, round 2: still redo (\"a more sarcastic monotone robotic gender neutral voice\"). M5-VOICE-06: three options in audio/voice/auditions/options/ (group translator); unchanged until the owner picks."
       },
       "samples": []
     },
@@ -242,7 +242,7 @@
       },
       "review": {
         "status": "candidate",
-        "note": "M5-VOICE-05: re-cast after the owner's redo (\"Way too British and boring, make quirky and more robotic and buzzy and higher pitched. Think WALL·E\")."
+        "note": "Owner, round 2: redo (\"He now sounds too feminine, I need fun young robot, maybe look into other tools? Or filters?\"). M5-VOICE-06: four options in audio/voice/auditions/options/ (group pip); unchanged until the owner picks."
       },
       "samples": []
     },
@@ -470,7 +470,7 @@
       },
       "review": {
         "status": "approved",
-        "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+        "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
       },
       "samples": []
     },
@@ -600,8 +600,8 @@
         "clickHz": 3200
       },
       "review": {
-        "status": "candidate",
-        "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"More sounding more childlike and fun and silly maybe splashes And a wetness to the voice\")."
+        "status": "approved",
+        "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
       },
       "samples": [
         {
@@ -759,8 +759,8 @@
         "clickHz": 1400
       },
       "review": {
-        "status": "candidate",
-        "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Add more low end just like a nice base rumble\")."
+        "status": "approved",
+        "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
       },
       "samples": [
         {
@@ -942,8 +942,8 @@
         "clickHz": 3200
       },
       "review": {
-        "status": "candidate",
-        "note": "M5-VOICE-05: redone after the owner's redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")."
+        "status": "approved",
+        "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
       },
       "samples": [
         {
@@ -1293,7 +1293,7 @@
     },
     "quor": {
       "species": "species.quor",
-      "note": "Crystal and resonance: bf_emma and bm_george, the pitch snapped to whole tones (quantize 2) and jumps of a fourth or fifth, so the line rings in steps. M5-VOICE-05 (owner: \"lower and slower and more gravel to it and more of a high pitch or mid high shine\"): three semitones lower with darker formants, spoken slower (cast speeds about 0.87), gravel from an irregular 32 Hz vocal fry with a little rasp, the tuned comb moved up to 1320 Hz, and a crystal shine over the top: the voice above 1.8 kHz rung through a 2640 Hz comb and shimmering at 7 Hz. Struck-crystal chimes between words.",
+      "note": "Crystal and resonance: bf_emma and bm_george, the pitch snapped to whole tones (quantize 2) and jumps of a fourth or fifth, so the line rings in steps. M5-VOICE-05 (owner: \"lower and slower and more gravel to it and more of a high pitch or mid high shine\"): three semitones lower with darker formants, spoken slower (cast speeds about 0.87), gravel from an irregular 32 Hz vocal fry with a little rasp, the tuned comb moved up to 1320 Hz, and a crystal shine over the top: the voice above 1.8 kHz rung through a 2640 Hz comb and shimmering at 7 Hz. Struck-crystal chimes between words. M5-VOICE-06 (owner on Prism-Under-Rain: \"Too much ringing too frequently\"; Quor \"Solid style\"): chimes about half as often (0.2 in pauses, 0.25 between phrases) and a little quieter (level 0.22), the comb's feedback 0.55 to 0.4 and the shine's 0.75 to 0.5 (mix 0.4), so the voice rings less; the rest of the style kept.",
       "brief": "Silicon crystalline beings with shifting internal light; interpret resonance as speech and evidence. Resonant: geometric frequency patterns.",
       "translated": true,
       "voice": {
@@ -1383,7 +1383,7 @@
         },
         "comb": {
           "freq": 1320,
-          "feedback": 0.55,
+          "feedback": 0.4,
           "mix": 0.25
         },
         "chorus": {
@@ -1405,10 +1405,10 @@
         "shine": {
           "from": 1800,
           "freq": 2640,
-          "feedback": 0.75,
+          "feedback": 0.5,
           "shift": 0,
           "shimmer": 7,
-          "mix": 0.5
+          "mix": 0.4
         }
       },
       "clicks": null,
@@ -1416,15 +1416,15 @@
         "kinds": {
           "chime": 1
         },
-        "level": 0.3,
-        "atPauses": 0.45,
-        "betweenPhrases": 0.55,
+        "level": 0.22,
+        "atPauses": 0.2,
+        "betweenPhrases": 0.25,
         "hz": 140,
         "clickHz": 3200
       },
       "review": {
-        "status": "candidate",
-        "note": "M5-VOICE-05: redone after the owner's redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")."
+        "status": "approved",
+        "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; on Prism-Under-Rain \"Too much ringing too frequently\"; \"add some female variants\"). Less ringing and fewer chimes applied; female generic variants in cast.json."
       },
       "samples": [
         {
@@ -1457,7 +1457,7 @@
     },
     "tessel": {
       "species": "species.tessel",
-      "note": "Synthetic: am_michael with some bf_emma, a 60 Hz ring and a short comb for the machine, repeats at the same pitch (a buffer replaying), data beeps between words. M5-VOICE-05 (owner: \"I like the beeps, but more robotic\"): the pitch pulled 92% of the way to a 130 Hz monotone, and nearly half the voice through a channel vocoder on a square carrier held near that note (the buzz of a machine reading aloud); louder beeps. Low, square and level, where PIP is high and leaping and the translator is mid, dry and ring-modulated.",
+      "note": "Synthetic: am_michael with some bf_emma, a 60 Hz ring and a short comb for the machine, repeats at the same pitch (a buffer replaying), data beeps between words. M5-VOICE-05 (owner: \"I like the beeps, but more robotic\"): the pitch pulled 92% of the way to a 130 Hz monotone, and nearly half the voice through a channel vocoder on a square carrier held near that note (the buzz of a machine reading aloud); louder beeps. Low, square and level, where PIP is high and leaping and the translator is mid, dry and ring-modulated. M5-VOICE-06 (owner: \"great stuff just lower the volume of the beeps and chirps and add more variants\"): the beeps at half the level (-6 dB) and the translator's data chirps under a Tessel at half their level; generic NPCs vary much more (cast.json).",
       "brief": "Modular geometric synthetic people; repair versus replacement raises questions of identity. Tesscript: compact logic and symbols.",
       "translated": true,
       "voice": {
@@ -1570,22 +1570,23 @@
           "follow": 0.3,
           "quantize": 0,
           "noise": 0.1
-        }
+        },
+        "chirps": 0.5
       },
       "clicks": null,
       "stims": {
         "kinds": {
           "beep": 1
         },
-        "level": 0.3,
+        "level": 0.15,
         "atPauses": 0.45,
         "betweenPhrases": 0.6,
         "hz": 135,
         "clickHz": 3200
       },
       "review": {
-        "status": "candidate",
-        "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Close I like to beep and stuff, but we are more robotic\")."
+        "status": "approved",
+        "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). Applied."
       },
       "samples": [
         {
@@ -1773,7 +1774,7 @@
     },
     "pelagi": {
       "species": "species.pelagi",
-      "note": "Through water and an exosuit: af_heart with some am_michael, placed in the middle, formants that waver like a colour pattern shifting, a gentle wobble, one chorus voice for the suit speaker; burbles and bubbles between words. M5-VOICE-05 (owner: \"close, but should be more muffled\"): the voice now comes through water: a 2.8 kHz muffle at 24 dB per octave (on top of the translator band) and a boomy lift at 350 Hz.",
+      "note": "Through water and an exosuit: af_heart with some am_michael, placed in the middle, formants that waver like a colour pattern shifting, a gentle wobble, one chorus voice for the suit speaker; burbles and bubbles between words. M5-VOICE-05 (owner: \"close, but should be more muffled\"): the voice now comes through water: a 2.8 kHz muffle at 24 dB per octave (on top of the translator band) and a boomy lift at 350 Hz. M5-VOICE-06 (owner: \"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"): the 2.8 kHz low-pass is gone; instead a broad dip centred at 2.4 kHz (about 1.5-4 kHz) takes the mid-high edge off, and a lift at 5.2 kHz gives back the top air the translator band leaves, so consonants carry. The boomy lift at 350 Hz kept. Ink-in-a-Cup keeps the M5-VOICE-05 muffle until the owner reviews her (cast effect deep-water).",
       "brief": "Aquatic cephalopod people in powered exosuits; colour patterns communicate intent. Prismcant: colour and shape tags.",
       "translated": true,
       "voice": {
@@ -1876,12 +1877,22 @@
           "delayMs": 0
         },
         "body": {
-          "lowpass": 2800,
+          "lowpass": 0,
           "peaks": [
             {
               "freq": 350,
               "gain": 0.6,
               "q": 1.2
+            },
+            {
+              "freq": 2400,
+              "gain": -0.6,
+              "q": 0.75
+            },
+            {
+              "freq": 5200,
+              "gain": 0.6,
+              "q": 1.0
             }
           ],
           "comb": {
@@ -1909,8 +1920,8 @@
         "clickHz": 3200
       },
       "review": {
-        "status": "candidate",
-        "note": "M5-VOICE-05: more muffled after the owner's redo (\"This is close, but I think it should be more muffled\")."
+        "status": "approved",
+        "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). Mid-high dip in place of the muffle; male generic variants in cast.json."
       },
       "samples": [
         {

@@ -61,8 +61,8 @@
     "words": "af_bella 60% + am_fenrir 40%; pitch +5 st, formants x1.12, speed 1.06; through the translator (working), glubbi profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"More sounding more childlike and fun and silly maybe splashes And a wetness to the voice\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
    },
    "seconds": 5.215,
    "bytes": 31872
@@ -128,7 +128,7 @@
    },
    "review": {
     "status": "approved",
-    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
    },
    "seconds": 5.708,
    "bytes": 34752
@@ -226,8 +226,8 @@
     "words": "bf_isabella 60% + bm_fable 40%; pitch -1.5 st, formants x0.94, speed 0.9; through the translator (working), ool profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: redone after the owner's redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
    },
    "seconds": 4.674,
    "bytes": 28560
@@ -259,8 +259,8 @@
     "words": "af_heart 60% + am_michael 40%; pitch +0.5 st, formants x1, speed 1; through the translator (working), pelagi profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: more muffled after the owner's redo (\"This is close, but I think it should be more muffled\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). Mid-high dip in place of the muffle; male generic variants in cast.json."
    },
    "seconds": 4.972,
    "bytes": 30432
@@ -292,8 +292,8 @@
     "words": "bf_emma 50% + bm_george 50%; pitch -3 st, formants x0.95, speed 0.88; through the translator (working), quor profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: redone after the owner's redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; on Prism-Under-Rain \"Too much ringing too frequently\"; \"add some female variants\"). Less ringing and fewer chimes applied; female generic variants in cast.json."
    },
    "seconds": 4.741,
    "bytes": 28992
@@ -325,8 +325,8 @@
     "words": "am_michael 60% + bf_emma 40%; pitch +0 st, formants x1, speed 1; through the translator (working), tessel profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Close I like to beep and stuff, but we are more robotic\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). Applied."
    },
    "seconds": 6.164,
    "bytes": 37488
@@ -391,8 +391,8 @@
     "words": "am_fenrir 70% + bm_george 30%; pitch -3.5 st, formants x0.9, speed 0.96; through the translator (working), varkuun profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Add more low end just like a nice base rumble\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
    },
    "seconds": 4.848,
    "bytes": 29568
@@ -1585,8 +1585,8 @@
     "words": "bf_isabella 65% + bm_fable 35%; pitch -1.5 st, formants x0.94, speed 0.88; through the translator (working), ool profile; a metallic resonance"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: redone with the Ool redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
    },
    "seconds": 4.21,
    "bytes": 25824
@@ -1621,8 +1621,8 @@
     "words": "bf_isabella 65% + bm_fable 35%; pitch -1.5 st, formants x0.94, speed 0.88; through the translator (working), ool profile; a metallic resonance"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: redone with the Ool redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
    },
    "seconds": 6.935,
    "bytes": 42096
@@ -1651,8 +1651,10 @@
     "formant": 1,
     "speed": 0.98,
     "chain": "working",
-    "effects": [],
-    "words": "af_heart 70% + am_michael 30%; pitch +0.8 st, formants x1, speed 0.98; through the translator (working), pelagi profile"
+    "effects": [
+     "the deeper Pelagi muffle of M5-VOICE-05 (Ink-in-a-Cup, kept until the owner reviews her)"
+    ],
+    "words": "af_heart 70% + am_michael 30%; pitch +0.8 st, formants x1, speed 0.98; through the translator (working), pelagi profile; the deeper Pelagi muffle of M5-VOICE-05 (Ink-in-a-Cup, kept until the owner reviews her)"
    },
    "review": {
     "status": "candidate",
@@ -1685,8 +1687,10 @@
     "formant": 1,
     "speed": 0.98,
     "chain": "working",
-    "effects": [],
-    "words": "af_heart 70% + am_michael 30%; pitch +0.8 st, formants x1, speed 0.98; through the translator (working), pelagi profile"
+    "effects": [
+     "the deeper Pelagi muffle of M5-VOICE-05 (Ink-in-a-Cup, kept until the owner reviews her)"
+    ],
+    "words": "af_heart 70% + am_michael 30%; pitch +0.8 st, formants x1, speed 0.98; through the translator (working), pelagi profile; the deeper Pelagi muffle of M5-VOICE-05 (Ink-in-a-Cup, kept until the owner reviews her)"
    },
    "review": {
     "status": "candidate",
@@ -1724,7 +1728,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": "M5-VOICE-05: re-cast after the owner's redo (\"Way too British and boring, make quirky and more robotic and buzzy and higher pitched. Think WALL·E\")."
+    "note": "Owner, round 2: redo (\"He now sounds too feminine, I need fun young robot, maybe look into other tools? Or filters?\"). M5-VOICE-06: four options to choose from in audio/voice/auditions/options/ (group pip); this voice stays as M5-VOICE-05 made it until the owner picks."
    },
    "seconds": 3.86,
    "bytes": 23664
@@ -1758,7 +1762,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": "M5-VOICE-05: re-cast after the owner's redo (\"Way too British and boring, make quirky and more robotic and buzzy and higher pitched. Think WALL·E\")."
+    "note": "Owner, round 2: redo (\"He now sounds too feminine, I need fun young robot, maybe look into other tools? Or filters?\"). M5-VOICE-06: four options to choose from in audio/voice/auditions/options/ (group pip); this voice stays as M5-VOICE-05 made it until the owner picks."
    },
    "seconds": 6.36,
    "bytes": 38640
@@ -1791,8 +1795,8 @@
     "words": "af_sky 55% + bm_george 45%; pitch -2.5 st, formants x0.95, speed 0.86; through the translator (working), quor profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: redone with the Quor redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Too much ringing too frequently\"). M5-VOICE-06: chimes about half as often and quieter, the crystal shine and the comb ring less. Listen to the new clips."
    },
    "seconds": 9.549,
    "bytes": 57792
@@ -1825,8 +1829,8 @@
     "words": "af_sky 55% + bm_george 45%; pitch -2.5 st, formants x0.95, speed 0.86; through the translator (working), quor profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: redone with the Quor redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Too much ringing too frequently\"). M5-VOICE-06: chimes about half as often and quieter, the crystal shine and the comb ring less. Listen to the new clips."
    },
    "seconds": 7.487,
    "bytes": 45408
@@ -1928,7 +1932,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": "M5-VOICE-05: re-cast after the owner's redo (\"This could be a more sarcastic monotone robotic gender neutral voice\")."
+    "note": "Owner, round 2: still redo (\"a more sarcastic monotone robotic gender neutral voice\"). M5-VOICE-06: three options to choose from in audio/voice/auditions/options/ (group translator); this voice stays as M5-VOICE-05 made it until the owner picks."
    },
    "seconds": 8.435,
    "bytes": 51168
@@ -2209,8 +2213,8 @@
     "words": "af_bella 60% + am_fenrir 40%; pitch +5 st, formants x1.12, speed 1.06; through the translator (working), glubbi profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"More sounding more childlike and fun and silly maybe splashes And a wetness to the voice\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
    },
    "seconds": 5.471,
    "bytes": 33312
@@ -2242,8 +2246,8 @@
     "words": "af_nicole 60% + am_fenrir 40%; pitch +5.8 st, formants x1.12, speed 1.04; through the translator (working), glubbi profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"More sounding more childlike and fun and silly maybe splashes And a wetness to the voice\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
    },
    "seconds": 6.765,
    "bytes": 41088
@@ -2284,8 +2288,8 @@
     "words": "af_nicole 48% + am_fenrir 32% + af_bella 20%; pitch +5.54 st, formants x1.158, speed 1.003; through the translator (working), glubbi profile; drawn-out words, a slow, wandering pitch, the odd tape sag"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"More sounding more childlike and fun and silly maybe splashes And a wetness to the voice\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
    },
    "seconds": 6.767,
    "bytes": 41088
@@ -2326,8 +2330,8 @@
     "words": "af_bella 44% + am_fenrir 29% + af_nicole 26%; pitch +4.43 st, formants x1.158, speed 1.095; through the translator (working), glubbi profile; a faint second voice under it, a slow, wandering pitch, a fast pitch wobble"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"More sounding more childlike and fun and silly maybe splashes And a wetness to the voice\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
    },
    "seconds": 5.712,
    "bytes": 34752
@@ -2368,8 +2372,8 @@
     "words": "af_nicole 45% + am_fenrir 30% + af_bella 24%; pitch +7.04 st, formants x1.107, speed 1.098; through the translator (working), glubbi profile; a slow, wandering pitch, drawn-out words, a faint second voice under it"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"More sounding more childlike and fun and silly maybe splashes And a wetness to the voice\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
    },
    "seconds": 6.026,
    "bytes": 36768
@@ -2579,8 +2583,8 @@
     "words": "af_heart 50% + am_puck 50%; pitch +0.4 st, formants x0.97, speed 1.04; through the translator (working), klykk profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: the Klykk voice is approved (owner, 2026-12-04); generic NPCs now vary more widely after the note on Brrk (\"I’d like more variants for different characters but good so far\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change (the wider generic NPC variety of M5-VOICE-05 kept)."
    },
    "seconds": 4.526,
    "bytes": 27696
@@ -2612,8 +2616,8 @@
     "words": "am_michael 50% + af_bella 50%; pitch -0.2 st, formants x0.97, speed 1; through the translator (working), klykk profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: the Klykk voice is approved (owner, 2026-12-04); generic NPCs now vary more widely after the note on Brrk (\"I’d like more variants for different characters but good so far\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change (the wider generic NPC variety of M5-VOICE-05 kept)."
    },
    "seconds": 5.448,
    "bytes": 33168
@@ -2657,8 +2661,8 @@
     "words": "am_michael 32% + af_bella 51% + af_sky 9% + am_echo 9%; pitch -0.56 st, formants x0.987, speed 0.945; through the translator (working), klykk profile; extra digital grit, the odd tape sag"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: the Klykk voice is approved (owner, 2026-12-04); generic NPCs now vary more widely after the note on Brrk (\"I’d like more variants for different characters but good so far\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change (the wider generic NPC variety of M5-VOICE-05 kept)."
    },
    "seconds": 5.379,
    "bytes": 32880
@@ -2703,8 +2707,8 @@
     "words": "am_michael 29% + af_bella 48% + af_nicole 12% + am_echo 12%; pitch +2.6 st, formants x1.012, speed 0.912; through the translator (working), klykk profile; word starts repeated on a pitch step, a low buzz, a slow, wandering pitch"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: the Klykk voice is approved (owner, 2026-12-04); generic NPCs now vary more widely after the note on Brrk (\"I’d like more variants for different characters but good so far\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change (the wider generic NPC variety of M5-VOICE-05 kept)."
    },
    "seconds": 5.943,
    "bytes": 36192
@@ -2748,8 +2752,8 @@
     "words": "af_heart 29% + am_puck 48% + af_bella 11% + am_michael 11%; pitch +3.29 st, formants x1.024, speed 1.064; through the translator (working), klykk profile; a faint second voice under it, a low buzz"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: the Klykk voice is approved (owner, 2026-12-04); generic NPCs now vary more widely after the note on Brrk (\"I’d like more variants for different characters but good so far\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change (the wider generic NPC variety of M5-VOICE-05 kept)."
    },
    "seconds": 4.435,
    "bytes": 27120
@@ -3163,8 +3167,8 @@
     "words": "bf_isabella 60% + bm_fable 40%; pitch -1.5 st, formants x0.94, speed 0.9; through the translator (working), ool profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: redone after the owner's redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
    },
    "seconds": 4.322,
    "bytes": 26544
@@ -3196,8 +3200,8 @@
     "words": "bm_fable 50% + af_nicole 50%; pitch -1 st, formants x0.94, speed 0.88; through the translator (working), ool profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: redone after the owner's redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
    },
    "seconds": 5.05,
    "bytes": 30864
@@ -3234,8 +3238,8 @@
     "words": "bm_fable 38% + af_nicole 63%; pitch -0.82 st, formants x0.978, speed 0.858; through the translator (working), ool profile; a slow, wandering pitch, a fast pitch wobble, the odd tape sag"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: redone after the owner's redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
    },
    "seconds": 5.334,
    "bytes": 32592
@@ -3271,8 +3275,8 @@
     "words": "bm_fable 40% + af_nicole 61%; pitch -2.12 st, formants x0.913, speed 0.899; through the translator (working), ool profile; a slow, wandering pitch, drawn-out words"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: redone after the owner's redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
    },
    "seconds": 5.201,
    "bytes": 31728
@@ -3308,8 +3312,8 @@
     "words": "bf_isabella 51% + bm_fable 50%; pitch -3.43 st, formants x0.912, speed 0.937; through the translator (working), ool profile; drawn-out words, a slow, wandering pitch"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: redone after the owner's redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
    },
    "seconds": 4.025,
    "bytes": 24672
@@ -3341,8 +3345,8 @@
     "words": "af_heart 60% + am_michael 40%; pitch +0.5 st, formants x1, speed 1; through the translator (working), pelagi profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: redone after the owner's redo (\"This is close, but I think it should be more muffled\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). M5-VOICE-06: the 2.8 kHz muffle replaced by a dip around 1.5-4 kHz with the top kept for consonants, and half the generic NPCs lean to a man's voice. Listen to the new sound."
    },
    "seconds": 4.357,
    "bytes": 26688
@@ -3374,8 +3378,8 @@
     "words": "am_michael 60% + af_bella 40%; pitch +0 st, formants x1, speed 0.98; through the translator (working), pelagi profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: redone after the owner's redo (\"This is close, but I think it should be more muffled\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). M5-VOICE-06: the 2.8 kHz muffle replaced by a dip around 1.5-4 kHz with the top kept for consonants, and half the generic NPCs lean to a man's voice. Listen to the new sound."
    },
    "seconds": 4.708,
    "bytes": 28848
@@ -3405,17 +3409,17 @@
     "speed": 1.022,
     "chain": "working",
     "effects": [
-     "a metallic resonance",
+     "excited pitch leaps",
      "a fast pitch wobble"
     ],
-    "words": "af_heart 50% + am_michael 50%; pitch +2.05 st, formants x1.019, speed 1.022; through the translator (working), pelagi profile; a metallic resonance, a fast pitch wobble"
+    "words": "af_heart 50% + am_michael 50%; pitch +2.05 st, formants x1.019, speed 1.022; through the translator (working), pelagi profile; excited pitch leaps, a fast pitch wobble"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: redone after the owner's redo (\"This is close, but I think it should be more muffled\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). M5-VOICE-06: the 2.8 kHz muffle replaced by a dip around 1.5-4 kHz with the top kept for consonants, and half the generic NPCs lean to a man's voice. Listen to the new sound."
    },
-   "seconds": 4.463,
-   "bytes": 27264
+   "seconds": 4.533,
+   "bytes": 27696
   },
   {
    "id": "generic.pelagi.npc-2",
@@ -3430,30 +3434,29 @@
     "blend": [
      [
       "af_heart",
-      0.441
+      0.135
      ],
      [
       "am_michael",
-      0.559
+      0.865
      ]
     ],
-    "pitch": 1.17,
-    "formant": 1.013,
+    "pitch": -0.83,
+    "formant": 0.972,
     "speed": 1.036,
     "chain": "working",
     "effects": [
-     "a fast pitch wobble",
-     "a metallic resonance",
+     "a faint second voice under it",
      "excited pitch leaps"
     ],
-    "words": "af_heart 44% + am_michael 56%; pitch +1.17 st, formants x1.013, speed 1.036; through the translator (working), pelagi profile; a fast pitch wobble, a metallic resonance, excited pitch leaps"
+    "words": "af_heart 14% + am_michael 87%; pitch -0.83 st, formants x0.972, speed 1.036; through the translator (working), pelagi profile; a faint second voice under it, excited pitch leaps"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: redone after the owner's redo (\"This is close, but I think it should be more muffled\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). M5-VOICE-06: the 2.8 kHz muffle replaced by a dip around 1.5-4 kHz with the top kept for consonants, and half the generic NPCs lean to a man's voice. Listen to the new sound."
    },
-   "seconds": 4.323,
-   "bytes": 26544
+   "seconds": 4.473,
+   "bytes": 27408
   },
   {
    "id": "generic.pelagi.npc-3",
@@ -3464,34 +3467,38 @@
    "text": "Diplomacy is like water, captain. It finds the cracks.",
    "seed": "npc-3",
    "cast": {
-    "base": "af_heart",
+    "base": "am_fenrir",
     "blend": [
      [
       "af_heart",
-      0.51
+      0.224
      ],
      [
       "am_michael",
-      0.49
+      0.215
+     ],
+     [
+      "am_fenrir",
+      0.562
      ]
     ],
-    "pitch": 1.59,
-    "formant": 0.991,
+    "pitch": -0.41,
+    "formant": 0.951,
     "speed": 1.012,
     "chain": "working",
     "effects": [
-     "excited pitch leaps",
+     "a fast pitch wobble",
      "a metallic resonance",
-     "a slow, wandering pitch"
+     "a faint second voice under it"
     ],
-    "words": "af_heart 51% + am_michael 49%; pitch +1.59 st, formants x0.991, speed 1.012; through the translator (working), pelagi profile; excited pitch leaps, a metallic resonance, a slow, wandering pitch"
+    "words": "af_heart 22% + am_michael 21% + am_fenrir 56%; pitch -0.41 st, formants x0.951, speed 1.012; through the translator (working), pelagi profile; a fast pitch wobble, a metallic resonance, a faint second voice under it"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: redone after the owner's redo (\"This is close, but I think it should be more muffled\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). M5-VOICE-06: the 2.8 kHz muffle replaced by a dip around 1.5-4 kHz with the top kept for consonants, and half the generic NPCs lean to a man's voice. Listen to the new sound."
    },
-   "seconds": 4.235,
-   "bytes": 25968
+   "seconds": 4.019,
+   "bytes": 24672
   },
   {
    "id": "generic.quor.a",
@@ -3520,8 +3527,8 @@
     "words": "bf_emma 50% + bm_george 50%; pitch -3 st, formants x0.95, speed 0.88; through the translator (working), quor profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: redone after the owner's redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; \"add some female variants\"). M5-VOICE-06: half the generic NPCs now lean to a woman's voice (50-70% of the blend); fewer chimes and less ring with the Prism note. Listen to the new seeded NPCs."
    },
    "seconds": 4.506,
    "bytes": 27552
@@ -3553,8 +3560,8 @@
     "words": "bm_george 50% + af_sky 50%; pitch -2.5 st, formants x0.95, speed 0.88; through the translator (working), quor profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: redone after the owner's redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; \"add some female variants\"). M5-VOICE-06: half the generic NPCs now lean to a woman's voice (50-70% of the blend); fewer chimes and less ring with the Prism note. Listen to the new seeded NPCs."
    },
    "seconds": 4.285,
    "bytes": 26256
@@ -3568,34 +3575,37 @@
    "text": "Resonance confirmed. The rock is telling the truth.",
    "seed": "npc-1",
    "cast": {
-    "base": "bm_george",
+    "base": "af_nicole",
     "blend": [
      [
       "bf_emma",
-      0.379
+      0.135
      ],
      [
       "bm_george",
-      0.621
+      0.222
+     ],
+     [
+      "af_nicole",
+      0.643
      ]
     ],
-    "pitch": -1.66,
-    "formant": 0.922,
+    "pitch": 0.84,
+    "formant": 0.969,
     "speed": 0.895,
     "chain": "working",
     "effects": [
      "a metallic resonance",
-     "a faint second voice under it",
      "a flat, unexcited delivery"
     ],
-    "words": "bf_emma 38% + bm_george 62%; pitch -1.66 st, formants x0.922, speed 0.895; through the translator (working), quor profile; a metallic resonance, a faint second voice under it, a flat, unexcited delivery"
+    "words": "bf_emma 14% + bm_george 22% + af_nicole 64%; pitch +0.84 st, formants x0.969, speed 0.895; through the translator (working), quor profile; a metallic resonance, a flat, unexcited delivery"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: redone after the owner's redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; \"add some female variants\"). M5-VOICE-06: half the generic NPCs now lean to a woman's voice (50-70% of the blend); fewer chimes and less ring with the Prism note. Listen to the new seeded NPCs."
    },
-   "seconds": 4.346,
-   "bytes": 26688
+   "seconds": 5.29,
+   "bytes": 32304
   },
   {
    "id": "generic.quor.npc-2",
@@ -3622,17 +3632,16 @@
     "speed": 0.893,
     "chain": "working",
     "effects": [
-     "a faint second voice under it",
-     "a metallic resonance",
-     "a flat, unexcited delivery"
+     "a low buzz",
+     "a metallic resonance"
     ],
-    "words": "bm_george 34% + af_sky 66%; pitch -3.19 st, formants x0.973, speed 0.893; through the translator (working), quor profile; a faint second voice under it, a metallic resonance, a flat, unexcited delivery"
+    "words": "bm_george 34% + af_sky 66%; pitch -3.19 st, formants x0.973, speed 0.893; through the translator (working), quor profile; a low buzz, a metallic resonance"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: redone after the owner's redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; \"add some female variants\"). M5-VOICE-06: half the generic NPCs now lean to a woman's voice (50-70% of the blend); fewer chimes and less ring with the Prism note. Listen to the new seeded NPCs."
    },
-   "seconds": 4.312,
+   "seconds": 4.3,
    "bytes": 26400
   },
   {
@@ -3660,18 +3669,17 @@
     "speed": 0.882,
     "chain": "working",
     "effects": [
-     "a flat, unexcited delivery",
-     "a low buzz",
-     "a metallic resonance"
+     "a faint second voice under it",
+     "a low buzz"
     ],
-    "words": "bm_george 43% + af_sky 57%; pitch -0.71 st, formants x0.958, speed 0.882; through the translator (working), quor profile; a flat, unexcited delivery, a low buzz, a metallic resonance"
+    "words": "bm_george 43% + af_sky 57%; pitch -0.71 st, formants x0.958, speed 0.882; through the translator (working), quor profile; a faint second voice under it, a low buzz"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: redone after the owner's redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; \"add some female variants\"). M5-VOICE-06: half the generic NPCs now lean to a woman's voice (50-70% of the blend); fewer chimes and less ring with the Prism note. Listen to the new seeded NPCs."
    },
-   "seconds": 4.235,
-   "bytes": 25968
+   "seconds": 4.614,
+   "bytes": 28272
   },
   {
    "id": "generic.tessel.a",
@@ -3700,8 +3708,8 @@
     "words": "am_michael 60% + bf_emma 40%; pitch +0 st, formants x1, speed 1; through the translator (working), tessel profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Close I like to beep and stuff, but we are more robotic\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). M5-VOICE-06: beeps 6 dB quieter, the translator's data chirps under Tessel halved, and generic NPCs vary much more (wider pitch, formant and speed, an extra voice in every blend, one of three machine notes)."
    },
    "seconds": 5.889,
    "bytes": 35904
@@ -3733,8 +3741,8 @@
     "words": "am_echo 60% + bf_emma 40%; pitch +0.4 st, formants x1, speed 1.02; through the translator (working), tessel profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Close I like to beep and stuff, but we are more robotic\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). M5-VOICE-06: beeps 6 dB quieter, the translator's data chirps under Tessel halved, and generic NPCs vary much more (wider pitch, formant and speed, an extra voice in every blend, one of three machine notes)."
    },
    "seconds": 5.839,
    "bytes": 35616
@@ -3748,38 +3756,42 @@
    "text": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
    "seed": "npc-1",
    "cast": {
-    "base": "am_michael",
+    "base": "af_sky",
     "blend": [
      [
       "am_michael",
-      0.502
+      0.297
      ],
      [
       "bf_emma",
-      0.335
+      0.198
      ],
      [
       "am_echo",
-      0.163
+      0.144
+     ],
+     [
+      "af_sky",
+      0.361
      ]
     ],
-    "pitch": 1.67,
-    "formant": 1.014,
-    "speed": 1.005,
+    "pitch": 2.92,
+    "formant": 1.028,
+    "speed": 1.009,
     "chain": "working",
     "effects": [
      "word starts repeated on a pitch step",
-     "a metallic resonance",
-     "a flat, unexcited delivery"
+     "a lower machine note (Tessel)",
+     "a low buzz"
     ],
-    "words": "am_michael 50% + bf_emma 34% + am_echo 16%; pitch +1.67 st, formants x1.014, speed 1.005; through the translator (working), tessel profile; word starts repeated on a pitch step, a metallic resonance, a flat, unexcited delivery"
+    "words": "am_michael 30% + bf_emma 20% + am_echo 14% + af_sky 36%; pitch +2.92 st, formants x1.028, speed 1.009; through the translator (working), tessel profile; word starts repeated on a pitch step, a lower machine note (Tessel), a low buzz"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Close I like to beep and stuff, but we are more robotic\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). M5-VOICE-06: beeps 6 dB quieter, the translator's data chirps under Tessel halved, and generic NPCs vary much more (wider pitch, formant and speed, an extra voice in every blend, one of three machine notes)."
    },
-   "seconds": 6.144,
-   "bytes": 37344
+   "seconds": 6.037,
+   "bytes": 36768
   },
   {
    "id": "generic.tessel.npc-2",
@@ -3790,37 +3802,42 @@
    "text": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
    "seed": "npc-2",
    "cast": {
-    "base": "am_echo",
+    "base": "af_nicole",
     "blend": [
      [
       "am_echo",
-      0.409
+      0.221
      ],
      [
       "bf_emma",
-      0.273
+      0.148
      ],
      [
       "am_michael",
-      0.318
+      0.258
+     ],
+     [
+      "af_nicole",
+      0.373
      ]
     ],
-    "pitch": 1.67,
-    "formant": 1.009,
-    "speed": 1.057,
+    "pitch": 2.62,
+    "formant": 1.018,
+    "speed": 1.082,
     "chain": "working",
     "effects": [
-     "word starts repeated on a pitch step",
-     "a metallic resonance"
+     "a metallic resonance",
+     "a higher machine note (Tessel)",
+     "word starts repeated on a pitch step"
     ],
-    "words": "am_echo 41% + bf_emma 27% + am_michael 32%; pitch +1.67 st, formants x1.009, speed 1.057; through the translator (working), tessel profile; word starts repeated on a pitch step, a metallic resonance"
+    "words": "am_echo 22% + bf_emma 15% + am_michael 26% + af_nicole 37%; pitch +2.62 st, formants x1.018, speed 1.082; through the translator (working), tessel profile; a metallic resonance, a higher machine note (Tessel), word starts repeated on a pitch step"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Close I like to beep and stuff, but we are more robotic\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). M5-VOICE-06: beeps 6 dB quieter, the translator's data chirps under Tessel halved, and generic NPCs vary much more (wider pitch, formant and speed, an extra voice in every blend, one of three machine notes)."
    },
-   "seconds": 5.939,
-   "bytes": 36192
+   "seconds": 6.593,
+   "bytes": 40080
   },
   {
    "id": "generic.tessel.npc-3",
@@ -3831,38 +3848,41 @@
    "text": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
    "seed": "npc-3",
    "cast": {
-    "base": "am_michael",
+    "base": "bm_daniel",
     "blend": [
      [
       "am_michael",
-      0.481
+      0.246
      ],
      [
       "bf_emma",
-      0.321
+      0.164
      ],
      [
       "am_echo",
-      0.198
+      0.149
+     ],
+     [
+      "bm_daniel",
+      0.442
      ]
     ],
-    "pitch": 0.41,
-    "formant": 0.987,
-    "speed": 1.048,
+    "pitch": 0.72,
+    "formant": 0.974,
+    "speed": 1.079,
     "chain": "working",
     "effects": [
-     "extra digital grit",
-     "a flat, unexcited delivery",
-     "word starts repeated on a pitch step"
+     "a high, thin machine note (Tessel)",
+     "a low buzz"
     ],
-    "words": "am_michael 48% + bf_emma 32% + am_echo 20%; pitch +0.41 st, formants x0.987, speed 1.048; through the translator (working), tessel profile; extra digital grit, a flat, unexcited delivery, word starts repeated on a pitch step"
+    "words": "am_michael 25% + bf_emma 16% + am_echo 15% + bm_daniel 44%; pitch +0.72 st, formants x0.974, speed 1.079; through the translator (working), tessel profile; a high, thin machine note (Tessel), a low buzz"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Close I like to beep and stuff, but we are more robotic\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). M5-VOICE-06: beeps 6 dB quieter, the translator's data chirps under Tessel halved, and generic NPCs vary much more (wider pitch, formant and speed, an extra voice in every blend, one of three machine notes)."
    },
-   "seconds": 5.931,
-   "bytes": 36192
+   "seconds": 5.135,
+   "bytes": 31296
   },
   {
    "id": "generic.thrum.a",
@@ -4081,8 +4101,8 @@
     "words": "am_fenrir 70% + bm_george 30%; pitch -3.5 st, formants x0.9, speed 0.96; through the translator (working), varkuun profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Add more low end just like a nice base rumble\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
    },
    "seconds": 5.168,
    "bytes": 31584
@@ -4114,8 +4134,8 @@
     "words": "am_onyx 60% + bm_george 40%; pitch -4.3 st, formants x0.9, speed 0.94; through the translator (working), varkuun profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Add more low end just like a nice base rumble\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
    },
    "seconds": 5.379,
    "bytes": 32880
@@ -4155,8 +4175,8 @@
     "words": "am_onyx 48% + bm_george 32% + am_fenrir 19%; pitch -5.71 st, formants x0.882, speed 0.905; through the translator (working), varkuun profile; a flat, unexcited delivery, a low buzz"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Add more low end just like a nice base rumble\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
    },
    "seconds": 5.69,
    "bytes": 34752
@@ -4196,8 +4216,8 @@
     "words": "am_onyx 50% + bm_george 34% + am_fenrir 16%; pitch -4.39 st, formants x0.869, speed 0.909; through the translator (working), varkuun profile; a low buzz, a flat, unexcited delivery"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Add more low end just like a nice base rumble\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
    },
    "seconds": 5.415,
    "bytes": 33024
@@ -4237,8 +4257,8 @@
     "words": "am_fenrir 51% + bm_george 22% + am_onyx 27%; pitch -2.38 st, formants x0.889, speed 1; through the translator (working), varkuun profile; the odd tape sag, excited pitch leaps"
    },
    "review": {
-    "status": "candidate",
-    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Add more low end just like a nice base rumble\")."
+    "status": "approved",
+    "note": "Owner, round 2 (M5-VOICE-06): approved, no change."
    },
    "seconds": 5.547,
    "bytes": 33888

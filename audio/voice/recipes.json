@@ -39,6 +39,15 @@
           "note": "American English, male, plain mid; grade D. Cast: PIP (with bm_daniel), Zekk, generic humans (M5-VOICE-03)"
         },
         "am_onyx": { "sha256": "da5d135b424164916d75a68ffb4c2abce3d7d5ccc82dd1ee6cf447ce286145e6", "note": "American English, male, deep; grade D. Cast: Captain Kade (M5-VOICE-03)" },
+        "em_alex": { "sha256": "27809e9eafdcbcfff90a3016c697568676531de2a2c39cee29c96c7bd6b83e95", "note": "Spanish, male, non-English style vector; M5-VOICE-06 accent options only (reads English phonemes); SHA-256 equal to the Hub record (checked M5-VOICE-03)" },
+        "ff_siwis": { "sha256": "a35f5675ad08948e326ae75fd0ea16ba5d0042e4f76b5f3d1df77d0a48c54861", "note": "French, female (SIWIS, CC BY 4.0, see attribution), non-English style vector; M5-VOICE-06 accent options only (reads English phonemes); SHA-256 equal to the Hub record (checked M5-VOICE-03)" },
+        "hm_omega": { "sha256": "b02d9222d9ed00ce26b302173a862c2c93f96cc40b5c422b8d14910b9ff34137", "note": "Hindi, male, non-English style vector; M5-VOICE-06 accent options only (reads English phonemes); SHA-256 equal to the Hub record (checked M5-VOICE-03)" },
+        "im_nicola": { "sha256": "bc578e510d52a96d6940d46f12e96d7b3df00905dbea075113226d100e6e1ab0", "note": "Italian, male, non-English style vector; M5-VOICE-06 accent options only (reads English phonemes); SHA-256 equal to the Hub record (checked M5-VOICE-03)" },
+        "if_sara": { "sha256": "409b69248798fcdc2542330c76953d230710f19b057e59cb82fdc3c4cf71265c", "note": "Italian, female, non-English style vector; M5-VOICE-06 accent options only (reads English phonemes); SHA-256 equal to the Hub record (checked M5-VOICE-03)" },
+        "jm_kumo": { "sha256": "09e959d239724c734d65661f06f14cdabcddfd476bfaaad905a937099ae9e64f", "note": "Japanese, male (its source may be the CC BY 3.0 Koniwa data named in the attribution: confirm against VOICES.md before any cast use), non-English style vector; M5-VOICE-06 accent options only (reads English phonemes); SHA-256 equal to the Hub record (checked M5-VOICE-03)" },
+        "pm_alex": { "sha256": "0175c753f59c54e7fd5a995bedef0c5ff2fb67e0043dd3dcb2ae74ec2acbeb2a", "note": "Brazilian Portuguese, male, non-English style vector; M5-VOICE-06 accent options only (reads English phonemes); SHA-256 equal to the Hub record (checked M5-VOICE-03)" },
+        "zm_yunjian": { "sha256": "de48a00bdbf3649f07162269a2b6e0513604389bfac8a2e6c75cb34b323ad6fa", "note": "Mandarin Chinese, male, non-English style vector; M5-VOICE-06 accent options only (reads English phonemes); SHA-256 equal to the Hub record (checked M5-VOICE-03)" },
+        "am_adam": { "sha256": "162b035ed91cfc48b6046982184c645f72edcdd1b82843347f605d7bf7b15716", "note": "American English, male; M5-VOICE-06 options only; SHA-256 equal to the Hub record (checked M5-VOICE-03)" },
         "bm_daniel": { "sha256": "6b3194bbceffb746733cbc22c8f593dd44e401a71d53895a2dca891bc595a1e8", "note": "British English, male, calm; grade D. Cast: PIP (M5-VOICE-03)" },
         "bm_lewis": {
           "sha256": "b8f671cef828c30e66fdf0b0756a76bba58f6bb3398cbbf27058642acbcedb97",

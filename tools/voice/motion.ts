@@ -279,6 +279,8 @@ export interface Motion {
   readonly flatten: { readonly amount: number; readonly hz: number };
   /** Snap the pitch to steps of this many semitones (0 = off). */
   readonly quantize: number;
+  /** M5-VOICE-06: the last `ms` of each phrase glides down by `semitones`, after flattening (a dry, falling line end). */
+  readonly fall?: { readonly semitones: number; readonly ms: number } | undefined;
 }
 
 export interface MotionScale {
@@ -331,6 +333,7 @@ export function motionControl(x: Float32Array, rate: number, track: PitchTrack, 
     fph += (2 * Math.PI * m.formantWobble.rate * hop) / rate;
     fm[f] = m.formant * (1 + Math.sin(fph) * m.formantWobble.amount * scale.pitch);
   }
+  const fall = m.fall ? phraseFall(track, rate, m.fall) : null;
   return (frame, f0) => {
     let ratio = semis(st[frame] ?? m.semitones);
     if (f0 > 0 && m.flatten.amount > 0) ratio *= (m.flatten.hz / (f0 * ratio)) ** m.flatten.amount;
@@ -338,8 +341,35 @@ export function motionControl(x: Float32Array, rate: number, track: PitchTrack, 
       const target = 12 * Math.log2((f0 * ratio) / 55);
       ratio = (55 * semis(Math.round(target / m.quantize) * m.quantize)) / f0;
     }
+    if (fall) ratio *= semis(-(fall[frame] ?? 0));
     return { ratio, formant: fm[frame] ?? m.formant };
   };
+}
+
+/**
+ * The falling line end (M5-VOICE-06, the translator's deadpan): per frame, how many semitones down. A phrase is a run
+ * of voiced frames with gaps under 200 ms; over its last `ms` the pitch glides down, slowly then faster, to `semitones`.
+ * Uses no random numbers.
+ */
+export function phraseFall(track: PitchTrack, rate: number, f: { readonly semitones: number; readonly ms: number }): Float32Array {
+  const frames = track.f0.length;
+  const out = new Float32Array(frames);
+  const gap = Math.round((rate * 0.2) / track.hop);
+  const len = Math.max(1, Math.round((rate * f.ms) / 1000 / track.hop));
+  let last = -1;
+  let start = -1;
+  const close = (end: number): void => {
+    const from = Math.max(start, end - len + 1);
+    for (let k = from; k <= end; k++) out[k] = f.semitones * ((k - from + 1) / (end - from + 1)) ** 1.6;
+  };
+  for (let i = 0; i < frames; i++) {
+    if ((track.f0[i] ?? 0) <= 0) continue;
+    if (last >= 0 && i - last > gap) close(last);
+    if (last < 0 || i - last > gap) start = i;
+    last = i;
+  }
+  if (last >= 0) close(last);
+  return out;
 }
 
 export interface Tape {
@@ -432,6 +462,8 @@ export interface Colour {
   readonly body?: Body | undefined;
   readonly sub?: Sub | undefined;
   readonly shine?: Shine | undefined;
+  /** M5-VOICE-06: scales the translator's data chirps under this voice (absent: as the preset has them). */
+  readonly chirps?: number | undefined;
 }
 
 export function comb(x: Float32Array, rate: number, c: Colour['comb']): Float32Array {

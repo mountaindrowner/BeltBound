@@ -1,0 +1,1675 @@
+{
+ "note": "The owner's voice options (M5-VOICE-06), written by node tools/voice/render.ts --options from audio/voice/options.json. Each group is one choice; each option says the same clips. `wer`: Whisper base.en word error rate (numbers spelled out), the mean over the option's clips; a machine stand-in for a listener. Not cast and not shipped in the game.",
+ "groups": [
+  {
+   "id": "pip",
+   "title": "PIP",
+   "subject": "char-pip",
+   "note": "Owner, round 2: \"He now sounds too feminine, I need fun young robot, maybe look into other tools? Or filters?\" (round 1: \"Way too British and boring, make quirky and more robotic and buzzy and higher pitched. Think WALL·E\"). Four options, all young, male-leaning, a fun small robot; pick one.",
+   "options": [
+    {
+     "id": "pip-a",
+     "label": "A: boyish robot",
+     "describe": "Three young American men blended (am_puck, am_echo, am_michael), 5 semitones up and pulled toward 240 Hz, with the formants kept a shade below normal so he sounds like a boy, not a woman; stepped semitone pitch with playful lifts, a third of the voice through a buzzing saw vocoder, intercom crush, servo whirrs and bleeps between phrases.",
+     "voice": {
+      "blend": [
+       [
+        "am_puck",
+        0.5
+       ],
+       [
+        "am_echo",
+        0.3
+       ],
+       [
+        "am_michael",
+        0.2
+       ]
+      ],
+      "speed": 1.06,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "pip-a.1.mp3",
+       "text": "Brrk's click rate is up forty percent. I'd call that pointed.",
+       "seconds": 4.035
+      },
+      {
+       "file": "pip-a.2.mp3",
+       "text": "I find it reassuring that some ships are partly grown. Nobody grew me. I was assembled, with care.",
+       "seconds": 6.51
+      }
+     ],
+     "wer": 0.046
+    },
+    {
+     "id": "pip-b",
+     "label": "B: talkbox robot",
+     "describe": "A young man's voice (am_puck with am_michael) 4 semitones up, held almost on one note (220 Hz), and about 60% of it heard through a 24-band vocoder on a saw carrier locked to that note: a talkbox robot that sings everything on one buzzing pitch, with a little dry voice under it for the consonants.",
+     "voice": {
+      "blend": [
+       [
+        "am_puck",
+        0.6
+       ],
+       [
+        "am_michael",
+        0.4
+       ]
+      ],
+      "speed": 1.02,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "pip-b.1.mp3",
+       "text": "Brrk's click rate is up forty percent. I'd call that pointed.",
+       "seconds": 4.135
+      },
+      {
+       "file": "pip-b.2.mp3",
+       "text": "I find it reassuring that some ships are partly grown. Nobody grew me. I was assembled, with care.",
+       "seconds": 6.735
+      }
+     ],
+     "wer": 0.091
+    },
+    {
+     "id": "pip-c",
+     "label": "C: chiptune bot",
+     "describe": "A young man's voice (am_puck with am_echo) 6 semitones up and pulled toward 270 Hz (the highest of the four), the pitch snapped to whole-tone steps with frequent leaps like a game console's melody, about 40% through a square-wave vocoder that follows those steps, crushed to 6 bits at 8 kHz, and chirpy bleeps between phrases.",
+     "voice": {
+      "blend": [
+       [
+        "am_puck",
+        0.7
+       ],
+       [
+        "am_echo",
+        0.3
+       ]
+      ],
+      "speed": 1.06,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "pip-c.1.mp3",
+       "text": "Brrk's click rate is up forty percent. I'd call that pointed.",
+       "seconds": 3.986
+      },
+      {
+       "file": "pip-c.2.mp3",
+       "text": "I find it reassuring that some ships are partly grown. Nobody grew me. I was assembled, with care.",
+       "seconds": 6.36
+      }
+     ],
+     "wer": 0.046
+    },
+    {
+     "id": "pip-d",
+     "label": "D: tin-can servo",
+     "describe": "A young man's voice (am_michael with am_puck) 3.5 semitones up, pulled toward 190 Hz (the lowest of the four), with the formants left where they are (higher, not smaller), ring-modulated at 150 Hz for a motor's buzz and put inside a small tin body (two metal resonances, a short ringing comb and tight reflections), with servo whirrs between phrases.",
+     "voice": {
+      "blend": [
+       [
+        "am_michael",
+        0.5
+       ],
+       [
+        "am_puck",
+        0.5
+       ]
+      ],
+      "speed": 1.06,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "pip-d.1.mp3",
+       "text": "Brrk's click rate is up forty percent. I'd call that pointed.",
+       "seconds": 4.11
+      },
+      {
+       "file": "pip-d.2.mp3",
+       "text": "I find it reassuring that some ships are partly grown. Nobody grew me. I was assembled, with care.",
+       "seconds": 6.71
+      }
+     ],
+     "wer": 0.046
+    }
+   ]
+  },
+  {
+   "id": "translator",
+   "title": "Translator",
+   "subject": "char-translator",
+   "note": "Owner, round 2 (still redo): \"a more sarcastic monotone robotic gender neutral voice\". Three options, all monotone, robotic and neither a man nor a woman, as dry as the tools allow; pick one.",
+   "options": [
+    {
+     "id": "translator-a",
+     "label": "A: deadpan clerk",
+     "describe": "A woman's and a man's voice averaged (af_nicole, am_michael) into one neither-nor voice, held on a flat 155 Hz monotone, slow, every comma and full stop its own phrase with a bored pause after it, each phrase sagging down at its end, the odd stressed word drawn out; a ring modulator and a metal comb for the machine.",
+     "voice": {
+      "blend": [
+       [
+        "af_nicole",
+        0.5
+       ],
+       [
+        "am_michael",
+        0.5
+       ]
+      ],
+      "speed": 0.86,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "translator-a.1.mp3",
+       "text": "Diagnostic running. Time remaining: three hours, fifty-nine minutes. Please enjoy this silence.",
+       "seconds": 15.04
+      }
+     ],
+     "wer": 0
+    },
+    {
+     "id": "translator-b",
+     "label": "B: vocoded monotone",
+     "describe": "The same neither-nor blend (am_echo, af_nicole) locked to one 150 Hz note and half of it through a square-wave vocoder on that note, so it hums every word like an old terminal; slow, a pause at every comma and full stop, each phrase dropping three semitones at its end.",
+     "voice": {
+      "blend": [
+       [
+        "am_echo",
+        0.5
+       ],
+       [
+        "af_nicole",
+        0.5
+       ]
+      ],
+      "speed": 0.88,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "translator-b.1.mp3",
+       "text": "Diagnostic running. Time remaining: three hours, fifty-nine minutes. Please enjoy this silence.",
+       "seconds": 14.84
+      }
+     ],
+     "wer": 0.077
+    },
+    {
+     "id": "translator-c",
+     "label": "C: bored mainframe",
+     "describe": "A British woman and man averaged (bf_emma, bm_lewis), lower and slower than the others, flat at 145 Hz with a long weary fall at each phrase end and drawn-out stressed words, long pauses at commas, a heavier ring modulator and crush: a superior old machine that has seen it all.",
+     "voice": {
+      "blend": [
+       [
+        "bf_emma",
+        0.5
+       ],
+       [
+        "bm_lewis",
+        0.5
+       ]
+      ],
+      "speed": 0.84,
+      "accent": "gb"
+     },
+     "clips": [
+      {
+       "file": "translator-c.1.mp3",
+       "text": "Diagnostic running. Time remaining: three hours, fifty-nine minutes. Please enjoy this silence.",
+       "seconds": 15.015
+      }
+     ],
+     "wer": 0
+    }
+   ]
+  },
+  {
+   "id": "accent-human",
+   "title": "Accent: Humans (frontier)",
+   "subject": "race-human",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "options": [
+    {
+     "id": "accent-human-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "blend": [
+       [
+        "am_echo",
+        0.7
+       ],
+       [
+        "bm_lewis",
+        0.3
+       ]
+      ],
+      "speed": 1,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-human-0.1.mp3",
+       "text": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+       "seconds": 5.265
+      }
+     ],
+     "wer": 0.083
+    },
+    {
+     "id": "accent-human-scotland",
+     "label": "A: Scottish",
+     "describe": "The same voice reading the words with eSpeak NG's Scottish English pronunciations (monophthong vowels, rolled r): the phonemes themselves change.",
+     "voice": {
+      "blend": [
+       [
+        "am_echo",
+        0.7
+       ],
+       [
+        "bm_lewis",
+        0.3
+       ]
+      ],
+      "speed": 1,
+      "accent": "espeak:en-gb-scotland"
+     },
+     "clips": [
+      {
+       "file": "accent-human-scotland.1.mp3",
+       "text": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+       "seconds": 5.29
+      }
+     ],
+     "wer": 0.167
+    },
+    {
+     "id": "accent-human-029",
+     "label": "B: Caribbean",
+     "describe": "The same voice reading the words with eSpeak NG's Caribbean English pronunciations (th as t and d, open vowel endings): the phonemes themselves change.",
+     "voice": {
+      "blend": [
+       [
+        "am_echo",
+        0.7
+       ],
+       [
+        "bm_lewis",
+        0.3
+       ]
+      ],
+      "speed": 1,
+      "accent": "espeak:en-029"
+     },
+     "clips": [
+      {
+       "file": "accent-human-029.1.mp3",
+       "text": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+       "seconds": 5.59
+      }
+     ],
+     "wer": 0.167
+    },
+    {
+     "id": "accent-human-gbclan",
+     "label": "C: Lancashire",
+     "describe": "The same voice reading the words with eSpeak NG's Lancashire pronunciations (flat monophthong vowels): the phonemes themselves change.",
+     "voice": {
+      "blend": [
+       [
+        "am_echo",
+        0.7
+       ],
+       [
+        "bm_lewis",
+        0.3
+       ]
+      ],
+      "speed": 1,
+      "accent": "espeak:en-gb-x-gbclan"
+     },
+     "clips": [
+      {
+       "file": "accent-human-gbclan.1.mp3",
+       "text": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+       "seconds": 5.215
+      }
+     ],
+     "wer": 0.083
+    }
+   ]
+  },
+  {
+   "id": "accent-klykk",
+   "title": "Accent: Klykk",
+   "subject": "race-klykk",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "options": [
+    {
+     "id": "accent-klykk-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "blend": [
+       [
+        "af_heart",
+        0.5
+       ],
+       [
+        "am_puck",
+        0.5
+       ]
+      ],
+      "speed": 1.04,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-klykk-0.1.mp3",
+       "text": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+       "seconds": 4.624
+      }
+     ],
+     "wer": 0
+    },
+    {
+     "id": "accent-klykk-scotland",
+     "label": "A: Scottish",
+     "describe": "The same voice reading the words with eSpeak NG's Scottish English pronunciations (monophthong vowels, rolled r): the phonemes themselves change.",
+     "voice": {
+      "blend": [
+       [
+        "af_heart",
+        0.5
+       ],
+       [
+        "am_puck",
+        0.5
+       ]
+      ],
+      "speed": 1.04,
+      "accent": "espeak:en-gb-scotland"
+     },
+     "clips": [
+      {
+       "file": "accent-klykk-scotland.1.mp3",
+       "text": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+       "seconds": 4.622
+      }
+     ],
+     "wer": 0.091
+    },
+    {
+     "id": "accent-klykk-em-alex",
+     "label": "B: Spanish colour",
+     "describe": "Kokoro's Spanish voice (em_alex) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "blend": [
+       [
+        "af_heart",
+        0.275
+       ],
+       [
+        "am_puck",
+        0.275
+       ],
+       [
+        "em_alex",
+        0.45
+       ]
+      ],
+      "speed": 1.04,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-klykk-em-alex.1.mp3",
+       "text": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+       "seconds": 4.21
+      }
+     ],
+     "wer": 0
+    },
+    {
+     "id": "accent-klykk-jm-kumo",
+     "label": "C: Japanese colour",
+     "describe": "Kokoro's Japanese voice (jm_kumo) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "blend": [
+       [
+        "af_heart",
+        0.275
+       ],
+       [
+        "am_puck",
+        0.275
+       ],
+       [
+        "jm_kumo",
+        0.45
+       ]
+      ],
+      "speed": 1.04,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-klykk-jm-kumo.1.mp3",
+       "text": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+       "seconds": 4.674
+      }
+     ],
+     "wer": 0
+    }
+   ]
+  },
+  {
+   "id": "accent-glubbi",
+   "title": "Accent: Glubbi",
+   "subject": "race-glubbi",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "options": [
+    {
+     "id": "accent-glubbi-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "blend": [
+       [
+        "af_bella",
+        0.6
+       ],
+       [
+        "am_fenrir",
+        0.4
+       ]
+      ],
+      "speed": 1.06,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-glubbi-0.1.mp3",
+       "text": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+       "seconds": 5.704
+      }
+     ],
+     "wer": 0.308
+    },
+    {
+     "id": "accent-glubbi-029",
+     "label": "A: Caribbean",
+     "describe": "The same voice reading the words with eSpeak NG's Caribbean English pronunciations (th as t and d, open vowel endings): the phonemes themselves change.",
+     "voice": {
+      "blend": [
+       [
+        "af_bella",
+        0.6
+       ],
+       [
+        "am_fenrir",
+        0.4
+       ]
+      ],
+      "speed": 1.06,
+      "accent": "espeak:en-029"
+     },
+     "clips": [
+      {
+       "file": "accent-glubbi-029.1.mp3",
+       "text": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+       "seconds": 5.31
+      }
+     ],
+     "wer": 0.077
+    },
+    {
+     "id": "accent-glubbi-nyc",
+     "label": "B: New York",
+     "describe": "The same voice reading the words with eSpeak NG's New York City pronunciations (non-rhotic, \"boid\" vowels): the phonemes themselves change.",
+     "voice": {
+      "blend": [
+       [
+        "af_bella",
+        0.6
+       ],
+       [
+        "am_fenrir",
+        0.4
+       ]
+      ],
+      "speed": 1.06,
+      "accent": "espeak:en-us-nyc"
+     },
+     "clips": [
+      {
+       "file": "accent-glubbi-nyc.1.mp3",
+       "text": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+       "seconds": 5.362
+      }
+     ],
+     "wer": 0.077
+    },
+    {
+     "id": "accent-glubbi-em-alex",
+     "label": "C: Spanish colour",
+     "describe": "Kokoro's Spanish voice (em_alex) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "blend": [
+       [
+        "af_bella",
+        0.33
+       ],
+       [
+        "am_fenrir",
+        0.22
+       ],
+       [
+        "em_alex",
+        0.45
+       ]
+      ],
+      "speed": 1.06,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-glubbi-em-alex.1.mp3",
+       "text": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+       "seconds": 5.335
+      }
+     ],
+     "wer": 0.077
+    }
+   ]
+  },
+  {
+   "id": "accent-varkuun",
+   "title": "Accent: Varkuun",
+   "subject": "race-varkuun",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "options": [
+    {
+     "id": "accent-varkuun-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "blend": [
+       [
+        "am_fenrir",
+        0.7
+       ],
+       [
+        "bm_george",
+        0.3
+       ]
+      ],
+      "speed": 0.96,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-varkuun-0.1.mp3",
+       "text": "Bring me seed capsules, contractor. My little garden demands tribute.",
+       "seconds": 5.157
+      }
+     ],
+     "wer": 0.2
+    },
+    {
+     "id": "accent-varkuun-029",
+     "label": "A: Caribbean",
+     "describe": "The same voice reading the words with eSpeak NG's Caribbean English pronunciations (th as t and d, open vowel endings): the phonemes themselves change.",
+     "voice": {
+      "blend": [
+       [
+        "am_fenrir",
+        0.7
+       ],
+       [
+        "bm_george",
+        0.3
+       ]
+      ],
+      "speed": 0.96,
+      "accent": "espeak:en-029"
+     },
+     "clips": [
+      {
+       "file": "accent-varkuun-029.1.mp3",
+       "text": "Bring me seed capsules, contractor. My little garden demands tribute.",
+       "seconds": 5.385
+      }
+     ],
+     "wer": 0.2
+    },
+    {
+     "id": "accent-varkuun-pm-alex",
+     "label": "B: Brazilian Portuguese colour",
+     "describe": "Kokoro's Brazilian Portuguese voice (pm_alex) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "blend": [
+       [
+        "am_fenrir",
+        0.385
+       ],
+       [
+        "bm_george",
+        0.165
+       ],
+       [
+        "pm_alex",
+        0.45
+       ]
+      ],
+      "speed": 0.96,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-varkuun-pm-alex.1.mp3",
+       "text": "Bring me seed capsules, contractor. My little garden demands tribute.",
+       "seconds": 4.76
+      }
+     ],
+     "wer": 0.2
+    },
+    {
+     "id": "accent-varkuun-zm-yunjian",
+     "label": "C: Mandarin colour",
+     "describe": "Kokoro's Mandarin voice (zm_yunjian) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "blend": [
+       [
+        "am_fenrir",
+        0.385
+       ],
+       [
+        "bm_george",
+        0.165
+       ],
+       [
+        "zm_yunjian",
+        0.45
+       ]
+      ],
+      "speed": 0.96,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-varkuun-zm-yunjian.1.mp3",
+       "text": "Bring me seed capsules, contractor. My little garden demands tribute.",
+       "seconds": 5.311
+      }
+     ],
+     "wer": 0.2
+    }
+   ]
+  },
+  {
+   "id": "accent-ool",
+   "title": "Accent: Ool",
+   "subject": "race-ool",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "options": [
+    {
+     "id": "accent-ool-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "blend": [
+       [
+        "bf_isabella",
+        0.6
+       ],
+       [
+        "bm_fable",
+        0.4
+       ]
+      ],
+      "speed": 0.9,
+      "accent": "gb"
+     },
+     "clips": [
+      {
+       "file": "accent-ool-0.1.mp3",
+       "text": "Do not hurry, dear. Hurried trade is... confusing.",
+       "seconds": 3.96
+      }
+     ],
+     "wer": 0.125
+    },
+    {
+     "id": "accent-ool-gbclan",
+     "label": "A: Lancashire",
+     "describe": "The same voice reading the words with eSpeak NG's Lancashire pronunciations (flat monophthong vowels): the phonemes themselves change.",
+     "voice": {
+      "blend": [
+       [
+        "bf_isabella",
+        0.6
+       ],
+       [
+        "bm_fable",
+        0.4
+       ]
+      ],
+      "speed": 0.9,
+      "accent": "espeak:en-gb-x-gbclan"
+     },
+     "clips": [
+      {
+       "file": "accent-ool-gbclan.1.mp3",
+       "text": "Do not hurry, dear. Hurried trade is... confusing.",
+       "seconds": 4.21
+      }
+     ],
+     "wer": 0.125
+    },
+    {
+     "id": "accent-ool-hm-omega",
+     "label": "B: Hindi colour",
+     "describe": "Kokoro's Hindi voice (hm_omega) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "blend": [
+       [
+        "bf_isabella",
+        0.33
+       ],
+       [
+        "bm_fable",
+        0.22
+       ],
+       [
+        "hm_omega",
+        0.45
+       ]
+      ],
+      "speed": 0.9,
+      "accent": "gb"
+     },
+     "clips": [
+      {
+       "file": "accent-ool-hm-omega.1.mp3",
+       "text": "Do not hurry, dear. Hurried trade is... confusing.",
+       "seconds": 4.26
+      }
+     ],
+     "wer": 0.125
+    },
+    {
+     "id": "accent-ool-em-alex",
+     "label": "C: Spanish colour",
+     "describe": "Kokoro's Spanish voice (em_alex) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "blend": [
+       [
+        "bf_isabella",
+        0.33
+       ],
+       [
+        "bm_fable",
+        0.22
+       ],
+       [
+        "em_alex",
+        0.45
+       ]
+      ],
+      "speed": 0.9,
+      "accent": "gb"
+     },
+     "clips": [
+      {
+       "file": "accent-ool-em-alex.1.mp3",
+       "text": "Do not hurry, dear. Hurried trade is... confusing.",
+       "seconds": 3.633
+      }
+     ],
+     "wer": 0.125
+    }
+   ]
+  },
+  {
+   "id": "accent-nimbri",
+   "title": "Accent: Nimbri",
+   "subject": "race-nimbri",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "options": [
+    {
+     "id": "accent-nimbri-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "blend": [
+       [
+        "af_nicole",
+        0.5
+       ],
+       [
+        "af_bella",
+        0.5
+       ]
+      ],
+      "speed": 1.1,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-nimbri-0.1.mp3",
+       "text": "Signal courier Rill, carrying one song and two complaints.",
+       "seconds": 5.147
+      }
+     ],
+     "wer": 0.444
+    },
+    {
+     "id": "accent-nimbri-em-alex",
+     "label": "A: Spanish colour",
+     "describe": "Kokoro's Spanish voice (em_alex) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "blend": [
+       [
+        "af_nicole",
+        0.275
+       ],
+       [
+        "af_bella",
+        0.275
+       ],
+       [
+        "em_alex",
+        0.45
+       ]
+      ],
+      "speed": 1.1,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-nimbri-em-alex.1.mp3",
+       "text": "Signal courier Rill, carrying one song and two complaints.",
+       "seconds": 4.01
+      }
+     ],
+     "wer": 0.111
+    },
+    {
+     "id": "accent-nimbri-im-nicola",
+     "label": "B: Italian colour",
+     "describe": "Kokoro's Italian voice (im_nicola) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "blend": [
+       [
+        "af_nicole",
+        0.275
+       ],
+       [
+        "af_bella",
+        0.275
+       ],
+       [
+        "im_nicola",
+        0.45
+       ]
+      ],
+      "speed": 1.1,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-nimbri-im-nicola.1.mp3",
+       "text": "Signal courier Rill, carrying one song and two complaints.",
+       "seconds": 4.22
+      }
+     ],
+     "wer": 0.111
+    },
+    {
+     "id": "accent-nimbri-pm-alex",
+     "label": "C: Brazilian Portuguese colour",
+     "describe": "Kokoro's Brazilian Portuguese voice (pm_alex) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "blend": [
+       [
+        "af_nicole",
+        0.275
+       ],
+       [
+        "af_bella",
+        0.275
+       ],
+       [
+        "pm_alex",
+        0.45
+       ]
+      ],
+      "speed": 1.1,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-nimbri-pm-alex.1.mp3",
+       "text": "Signal courier Rill, carrying one song and two complaints.",
+       "seconds": 3.91
+      }
+     ],
+     "wer": 0.111
+    }
+   ]
+  },
+  {
+   "id": "accent-thrum",
+   "title": "Accent: Thrum",
+   "subject": "race-thrum",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "options": [
+    {
+     "id": "accent-thrum-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "blend": [
+       [
+        "bm_fable",
+        0.5
+       ],
+       [
+        "af_nicole",
+        0.5
+       ]
+      ],
+      "speed": 0.92,
+      "accent": "gb"
+     },
+     "clips": [
+      {
+       "file": "accent-thrum-0.1.mp3",
+       "text": "The colony has voted. The soup is evidence.",
+       "seconds": 4.468
+      }
+     ],
+     "wer": 0
+    },
+    {
+     "id": "accent-thrum-gbcwmd",
+     "label": "A: West Midlands",
+     "describe": "The same voice reading the words with eSpeak NG's West Midlands (Birmingham) pronunciations (\"moind\", \"noo\"): the phonemes themselves change.",
+     "voice": {
+      "blend": [
+       [
+        "bm_fable",
+        0.5
+       ],
+       [
+        "af_nicole",
+        0.5
+       ]
+      ],
+      "speed": 0.92,
+      "accent": "espeak:en-gb-x-gbcwmd"
+     },
+     "clips": [
+      {
+       "file": "accent-thrum-gbcwmd.1.mp3",
+       "text": "The colony has voted. The soup is evidence.",
+       "seconds": 4.485
+      }
+     ],
+     "wer": 0.125
+    },
+    {
+     "id": "accent-thrum-scotland",
+     "label": "B: Scottish",
+     "describe": "The same voice reading the words with eSpeak NG's Scottish English pronunciations (monophthong vowels, rolled r): the phonemes themselves change.",
+     "voice": {
+      "blend": [
+       [
+        "bm_fable",
+        0.5
+       ],
+       [
+        "af_nicole",
+        0.5
+       ]
+      ],
+      "speed": 0.92,
+      "accent": "espeak:en-gb-scotland"
+     },
+     "clips": [
+      {
+       "file": "accent-thrum-scotland.1.mp3",
+       "text": "The colony has voted. The soup is evidence.",
+       "seconds": 4.41
+      }
+     ],
+     "wer": 0.125
+    },
+    {
+     "id": "accent-thrum-im-nicola",
+     "label": "C: Italian colour",
+     "describe": "Kokoro's Italian voice (im_nicola) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "blend": [
+       [
+        "bm_fable",
+        0.275
+       ],
+       [
+        "af_nicole",
+        0.275
+       ],
+       [
+        "im_nicola",
+        0.45
+       ]
+      ],
+      "speed": 0.92,
+      "accent": "gb"
+     },
+     "clips": [
+      {
+       "file": "accent-thrum-im-nicola.1.mp3",
+       "text": "The colony has voted. The soup is evidence.",
+       "seconds": 3.811
+      }
+     ],
+     "wer": 0
+    }
+   ]
+  },
+  {
+   "id": "accent-quor",
+   "title": "Accent: Quor",
+   "subject": "race-quor",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "options": [
+    {
+     "id": "accent-quor-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "blend": [
+       [
+        "bf_emma",
+        0.5
+       ],
+       [
+        "bm_george",
+        0.5
+       ]
+      ],
+      "speed": 0.88,
+      "accent": "gb"
+     },
+     "clips": [
+      {
+       "file": "accent-quor-0.1.mp3",
+       "text": "Resonance confirmed. The rock is telling the truth.",
+       "seconds": 4.958
+      }
+     ],
+     "wer": 0.25
+    },
+    {
+     "id": "accent-quor-gbcwmd",
+     "label": "A: West Midlands",
+     "describe": "The same voice reading the words with eSpeak NG's West Midlands (Birmingham) pronunciations (\"moind\", \"noo\"): the phonemes themselves change.",
+     "voice": {
+      "blend": [
+       [
+        "bf_emma",
+        0.5
+       ],
+       [
+        "bm_george",
+        0.5
+       ]
+      ],
+      "speed": 0.88,
+      "accent": "espeak:en-gb-x-gbcwmd"
+     },
+     "clips": [
+      {
+       "file": "accent-quor-gbcwmd.1.mp3",
+       "text": "Resonance confirmed. The rock is telling the truth.",
+       "seconds": 4.285
+      }
+     ],
+     "wer": 0
+    },
+    {
+     "id": "accent-quor-scotland",
+     "label": "B: Scottish",
+     "describe": "The same voice reading the words with eSpeak NG's Scottish English pronunciations (monophthong vowels, rolled r): the phonemes themselves change.",
+     "voice": {
+      "blend": [
+       [
+        "bf_emma",
+        0.5
+       ],
+       [
+        "bm_george",
+        0.5
+       ]
+      ],
+      "speed": 0.88,
+      "accent": "espeak:en-gb-scotland"
+     },
+     "clips": [
+      {
+       "file": "accent-quor-scotland.1.mp3",
+       "text": "Resonance confirmed. The rock is telling the truth.",
+       "seconds": 4.43
+      }
+     ],
+     "wer": 0.125
+    },
+    {
+     "id": "accent-quor-ff-siwis",
+     "label": "C: French colour",
+     "describe": "Kokoro's French voice (ff_siwis) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "blend": [
+       [
+        "bf_emma",
+        0.275
+       ],
+       [
+        "bm_george",
+        0.275
+       ],
+       [
+        "ff_siwis",
+        0.45
+       ]
+      ],
+      "speed": 0.88,
+      "accent": "gb"
+     },
+     "clips": [
+      {
+       "file": "accent-quor-ff-siwis.1.mp3",
+       "text": "Resonance confirmed. The rock is telling the truth.",
+       "seconds": 4.171
+      }
+     ],
+     "wer": 0.125
+    }
+   ]
+  },
+  {
+   "id": "accent-tessel",
+   "title": "Accent: Tessel",
+   "subject": "race-tessel",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "options": [
+    {
+     "id": "accent-tessel-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "blend": [
+       [
+        "am_michael",
+        0.6
+       ],
+       [
+        "bf_emma",
+        0.4
+       ]
+      ],
+      "speed": 1,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-tessel-0.1.mp3",
+       "text": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+       "seconds": 6.046
+      }
+     ],
+     "wer": 0
+    },
+    {
+     "id": "accent-tessel-gbclan",
+     "label": "A: Lancashire",
+     "describe": "The same voice reading the words with eSpeak NG's Lancashire pronunciations (flat monophthong vowels): the phonemes themselves change.",
+     "voice": {
+      "blend": [
+       [
+        "am_michael",
+        0.6
+       ],
+       [
+        "bf_emma",
+        0.4
+       ]
+      ],
+      "speed": 1,
+      "accent": "espeak:en-gb-x-gbclan"
+     },
+     "clips": [
+      {
+       "file": "accent-tessel-gbclan.1.mp3",
+       "text": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+       "seconds": 5.686
+      }
+     ],
+     "wer": 0.167
+    },
+    {
+     "id": "accent-tessel-ff-siwis",
+     "label": "B: French colour",
+     "describe": "Kokoro's French voice (ff_siwis) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "blend": [
+       [
+        "am_michael",
+        0.33
+       ],
+       [
+        "bf_emma",
+        0.22
+       ],
+       [
+        "ff_siwis",
+        0.45
+       ]
+      ],
+      "speed": 1,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-tessel-ff-siwis.1.mp3",
+       "text": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+       "seconds": 5.485
+      }
+     ],
+     "wer": 0
+    },
+    {
+     "id": "accent-tessel-hm-omega",
+     "label": "C: Hindi colour",
+     "describe": "Kokoro's Hindi voice (hm_omega) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "blend": [
+       [
+        "am_michael",
+        0.33
+       ],
+       [
+        "bf_emma",
+        0.22
+       ],
+       [
+        "hm_omega",
+        0.45
+       ]
+      ],
+      "speed": 1,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-tessel-hm-omega.1.mp3",
+       "text": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+       "seconds": 6.103
+      }
+     ],
+     "wer": 0
+    }
+   ]
+  },
+  {
+   "id": "accent-morrow",
+   "title": "Accent: Morrow",
+   "subject": "race-morrow",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "options": [
+    {
+     "id": "accent-morrow-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "blend": [
+       [
+        "af_nicole",
+        0.7
+       ],
+       [
+        "bm_fable",
+        0.3
+       ]
+      ],
+      "speed": 0.95,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-morrow-0.1.mp3",
+       "text": "Lot nine, sold, to the captain who did not blink.",
+       "seconds": 4.66
+      }
+     ],
+     "wer": 0
+    },
+    {
+     "id": "accent-morrow-em-alex",
+     "label": "A: Spanish colour",
+     "describe": "Kokoro's Spanish voice (em_alex) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "blend": [
+       [
+        "af_nicole",
+        0.385
+       ],
+       [
+        "bm_fable",
+        0.165
+       ],
+       [
+        "em_alex",
+        0.45
+       ]
+      ],
+      "speed": 0.95,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-morrow-em-alex.1.mp3",
+       "text": "Lot nine, sold, to the captain who did not blink.",
+       "seconds": 3.785
+      }
+     ],
+     "wer": 0
+    },
+    {
+     "id": "accent-morrow-hm-omega",
+     "label": "B: Hindi colour",
+     "describe": "Kokoro's Hindi voice (hm_omega) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "blend": [
+       [
+        "af_nicole",
+        0.385
+       ],
+       [
+        "bm_fable",
+        0.165
+       ],
+       [
+        "hm_omega",
+        0.45
+       ]
+      ],
+      "speed": 0.95,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-morrow-hm-omega.1.mp3",
+       "text": "Lot nine, sold, to the captain who did not blink.",
+       "seconds": 4.7
+      }
+     ],
+     "wer": 0.1
+    }
+   ]
+  },
+  {
+   "id": "accent-pelagi",
+   "title": "Accent: Pelagi",
+   "subject": "race-pelagi",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "options": [
+    {
+     "id": "accent-pelagi-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "blend": [
+       [
+        "af_heart",
+        0.6
+       ],
+       [
+        "am_michael",
+        0.4
+       ]
+      ],
+      "speed": 1,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-pelagi-0.1.mp3",
+       "text": "Diplomacy is like water, captain. It finds the cracks.",
+       "seconds": 4.21
+      }
+     ],
+     "wer": 0
+    },
+    {
+     "id": "accent-pelagi-029",
+     "label": "A: Caribbean",
+     "describe": "The same voice reading the words with eSpeak NG's Caribbean English pronunciations (th as t and d, open vowel endings): the phonemes themselves change.",
+     "voice": {
+      "blend": [
+       [
+        "af_heart",
+        0.6
+       ],
+       [
+        "am_michael",
+        0.4
+       ]
+      ],
+      "speed": 1,
+      "accent": "espeak:en-029"
+     },
+     "clips": [
+      {
+       "file": "accent-pelagi-029.1.mp3",
+       "text": "Diplomacy is like water, captain. It finds the cracks.",
+       "seconds": 4.21
+      }
+     ],
+     "wer": 0.111
+    },
+    {
+     "id": "accent-pelagi-ff-siwis",
+     "label": "B: French colour",
+     "describe": "Kokoro's French voice (ff_siwis) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "blend": [
+       [
+        "af_heart",
+        0.33
+       ],
+       [
+        "am_michael",
+        0.22
+       ],
+       [
+        "ff_siwis",
+        0.45
+       ]
+      ],
+      "speed": 1,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-pelagi-ff-siwis.1.mp3",
+       "text": "Diplomacy is like water, captain. It finds the cracks.",
+       "seconds": 4.298
+      }
+     ],
+     "wer": 0
+    },
+    {
+     "id": "accent-pelagi-zm-yunjian",
+     "label": "C: Mandarin colour",
+     "describe": "Kokoro's Mandarin voice (zm_yunjian) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "blend": [
+       [
+        "af_heart",
+        0.33
+       ],
+       [
+        "am_michael",
+        0.22
+       ],
+       [
+        "zm_yunjian",
+        0.45
+       ]
+      ],
+      "speed": 1,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-pelagi-zm-yunjian.1.mp3",
+       "text": "Diplomacy is like water, captain. It finds the cracks.",
+       "seconds": 4.257
+      }
+     ],
+     "wer": 0
+    }
+   ]
+  },
+  {
+   "id": "accent-eidu",
+   "title": "Accent: Eidu",
+   "subject": "race-eidu",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "options": [
+    {
+     "id": "accent-eidu-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "blend": [
+       [
+        "am_puck",
+        0.5
+       ],
+       [
+        "af_bella",
+        0.5
+       ]
+      ],
+      "speed": 1.02,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-eidu-0.1.mp3",
+       "text": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+       "seconds": 4.615
+      }
+     ],
+     "wer": 0.25
+    },
+    {
+     "id": "accent-eidu-nyc",
+     "label": "A: New York",
+     "describe": "The same voice reading the words with eSpeak NG's New York City pronunciations (non-rhotic, \"boid\" vowels): the phonemes themselves change.",
+     "voice": {
+      "blend": [
+       [
+        "am_puck",
+        0.5
+       ],
+       [
+        "af_bella",
+        0.5
+       ]
+      ],
+      "speed": 1.02,
+      "accent": "espeak:en-us-nyc"
+     },
+     "clips": [
+      {
+       "file": "accent-eidu-nyc.1.mp3",
+       "text": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+       "seconds": 4.715
+      }
+     ],
+     "wer": 0.083
+    },
+    {
+     "id": "accent-eidu-hm-omega",
+     "label": "B: Hindi colour",
+     "describe": "Kokoro's Hindi voice (hm_omega) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "blend": [
+       [
+        "am_puck",
+        0.275
+       ],
+       [
+        "af_bella",
+        0.275
+       ],
+       [
+        "hm_omega",
+        0.45
+       ]
+      ],
+      "speed": 1.02,
+      "accent": "us"
+     },
+     "clips": [
+      {
+       "file": "accent-eidu-hm-omega.1.mp3",
+       "text": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+       "seconds": 4.999
+      }
+     ],
+     "wer": 0.083
+    },
+    {
+     "id": "accent-eidu-gbcwmd",
+     "label": "C: West Midlands",
+     "describe": "The same voice reading the words with eSpeak NG's West Midlands (Birmingham) pronunciations (\"moind\", \"noo\"): the phonemes themselves change.",
+     "voice": {
+      "blend": [
+       [
+        "am_puck",
+        0.5
+       ],
+       [
+        "af_bella",
+        0.5
+       ]
+      ],
+      "speed": 1.02,
+      "accent": "espeak:en-gb-x-gbcwmd"
+     },
+     "clips": [
+      {
+       "file": "accent-eidu-gbcwmd.1.mp3",
+       "text": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+       "seconds": 4.804
+      }
+     ],
+     "wer": 0.167
+    }
+   ]
+  }
+ ]
+}

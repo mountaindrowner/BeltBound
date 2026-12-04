@@ -1,0 +1,1013 @@
+{
+ "note": "M5-VOICE-06 accent exploration: every people's generic line (template A, through its own chain) as cast, with each of six eSpeak NG regional English phoneme sets and each of seven non-English Kokoro style vectors mixed in at 45%. Whisper base.en; wer = numbers spelled out. Only the candidates in audio/voice/options.json were kept as options; the clips of the rest were not kept.",
+ "clips": [
+  {
+   "clip": "accent-human-0.1.mp3",
+   "ref": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "heard": "Copy that patience. Birth six is yours. Mind the drones they bite.",
+   "wer": 0.083
+  },
+  {
+   "clip": "accent-human-scotland.1.mp3",
+   "ref": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "heard": "Copy that, patients. Best six is yours. Mind the drones they bite.",
+   "wer": 0.167
+  },
+  {
+   "clip": "accent-human-029.1.mp3",
+   "ref": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "heard": "Copy that, patients. Earth-6 is yours. Mind the drones, they bite.",
+   "wer": 0.167
+  },
+  {
+   "clip": "accent-human-nyc.1.mp3",
+   "ref": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "heard": "Copy that, patience. Both sixes, yours. Mind the drones they bite.",
+   "wer": 0.25
+  },
+  {
+   "clip": "accent-human-gbclan.1.mp3",
+   "ref": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "heard": "Copy that patience. Birth six is yours. Mind the drones they bite.",
+   "wer": 0.083
+  },
+  {
+   "clip": "accent-human-gbcwmd.1.mp3",
+   "ref": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "heard": "Copy that, patients. Birth six is yours. Moin the drones, they're buoyed.",
+   "wer": 0.417
+  },
+  {
+   "clip": "accent-human-rp.1.mp3",
+   "ref": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "heard": "Copy that, patients. Birth six is yours. Mind the drones they bite.",
+   "wer": 0.167
+  },
+  {
+   "clip": "accent-human-em-alex.1.mp3",
+   "ref": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "heard": "Copy that patience. Birth six is yours. Mind the drones they bite.",
+   "wer": 0.083
+  },
+  {
+   "clip": "accent-human-ff-siwis.1.mp3",
+   "ref": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "heard": "Copy that patience. Birth six is yours. Mind the drones they bite.",
+   "wer": 0.083
+  },
+  {
+   "clip": "accent-human-hm-omega.1.mp3",
+   "ref": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "heard": "Copy that patient. Birth six is yours. Mind the drones they bite.",
+   "wer": 0.167
+  },
+  {
+   "clip": "accent-human-im-nicola.1.mp3",
+   "ref": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "heard": "Copy that patience. Birth six is yours. Mind the drones they bite.",
+   "wer": 0.083
+  },
+  {
+   "clip": "accent-human-jm-kumo.1.mp3",
+   "ref": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "heard": "Copy that patient. Birth six is yours. Mind the drones they bite.",
+   "wer": 0.167
+  },
+  {
+   "clip": "accent-human-pm-alex.1.mp3",
+   "ref": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "heard": "Copy that patience. Birth six is yours. Mind the drones they bite.",
+   "wer": 0.083
+  },
+  {
+   "clip": "accent-human-zm-yunjian.1.mp3",
+   "ref": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "heard": "Copy that patient's birth six is yours. Mind the drones they bite.",
+   "wer": 0.167
+  },
+  {
+   "clip": "accent-klykk-0.1.mp3",
+   "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "heard": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-klykk-scotland.1.mp3",
+   "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "heard": "Half a sandwich no, half a sandwich later. Nobody can complain.",
+   "wer": 0.091
+  },
+  {
+   "clip": "accent-klykk-029.1.mp3",
+   "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "heard": "\"Hoff at sandwich now, now, haff at sandwich later. Nobody can complain.\"",
+   "wer": 0.455
+  },
+  {
+   "clip": "accent-klykk-nyc.1.mp3",
+   "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "heard": "Half of the sandwich now, half a sandwich later. Nobody can complain.",
+   "wer": 0.182
+  },
+  {
+   "clip": "accent-klykk-gbclan.1.mp3",
+   "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "heard": "Hophis Andrich now, hop off off of sandwich later. Nobody can complain.",
+   "wer": 0.636
+  },
+  {
+   "clip": "accent-klykk-gbcwmd.1.mp3",
+   "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "heard": "Office sandwich now, office sandwich later. Nobody could have complained.",
+   "wer": 0.636
+  },
+  {
+   "clip": "accent-klykk-rp.1.mp3",
+   "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "heard": "Hoppe sandwich now, Hoppe sandwich lady to... Nobody can complain.",
+   "wer": 0.545
+  },
+  {
+   "clip": "accent-klykk-em-alex.1.mp3",
+   "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "heard": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-klykk-ff-siwis.1.mp3",
+   "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "heard": "Half a sandwich now, half a cent a sandwich later, nobody can complain.",
+   "wer": 0.182
+  },
+  {
+   "clip": "accent-klykk-hm-omega.1.mp3",
+   "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "heard": "Half a sandwich now, half a sandwich later. Nobody can do it in complain.",
+   "wer": 0.273
+  },
+  {
+   "clip": "accent-klykk-im-nicola.1.mp3",
+   "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "heard": "Half a sandwich now, half a sandwich later, nobody can complain.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-klykk-jm-kumo.1.mp3",
+   "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "heard": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-klykk-pm-alex.1.mp3",
+   "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "heard": "Half a sandwich now now half a sandwich later, nobody can complain.",
+   "wer": 0.091
+  },
+  {
+   "clip": "accent-klykk-zm-yunjian.1.mp3",
+   "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "heard": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-glubbi-0.1.mp3",
+   "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "heard": "Our communal memory says you owe us nothing. One of them disagrees, re-rears wildly.",
+   "wer": 0.308
+  },
+  {
+   "clip": "accent-glubbi-scotland.1.mp3",
+   "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "heard": "A war communal memory says you are not one of us to think re-loadly.",
+   "wer": 0.692
+  },
+  {
+   "clip": "accent-glubbi-029.1.mp3",
+   "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "heard": "What communal memory says you owe us nothing? One of us disagrees loudly.",
+   "wer": 0.077
+  },
+  {
+   "clip": "accent-glubbi-nyc.1.mp3",
+   "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "heard": "A communal memory says you owe us nothing. One of us disagrees loudly.",
+   "wer": 0.077
+  },
+  {
+   "clip": "accent-glubbi-gbclan.1.mp3",
+   "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "heard": "Oh, can you hear a memory, says it, says you always nothing? One of us just agrees, loud.",
+   "wer": 0.923
+  },
+  {
+   "clip": "accent-glubbi-gbcwmd.1.mp3",
+   "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "heard": "Oh, can you no memory, says this, that you owe us nothing? One of us could be great loudly.",
+   "wer": 0.692
+  },
+  {
+   "clip": "accent-glubbi-rp.1.mp3",
+   "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "heard": "A communal memory says you owe us nothing. One of us disagrees loudly.",
+   "wer": 0.077
+  },
+  {
+   "clip": "accent-glubbi-em-alex.1.mp3",
+   "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "heard": "Our character, communal memory says you owe us nothing. One of us disagrees loudly.",
+   "wer": 0.077
+  },
+  {
+   "clip": "accent-glubbi-ff-siwis.1.mp3",
+   "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "heard": "Our cut are communal memories and who owe us nothing. One of us gets agrees loudly.",
+   "wer": 0.538
+  },
+  {
+   "clip": "accent-glubbi-hm-omega.1.mp3",
+   "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "heard": "Our communal memory says no if nothing. One of us disagrees loudly.",
+   "wer": 0.231
+  },
+  {
+   "clip": "accent-glubbi-im-nicola.1.mp3",
+   "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "heard": "Our communal memory says you owe us nothing. One of us thinks it's a green, loudly.",
+   "wer": 0.308
+  },
+  {
+   "clip": "accent-glubbi-jm-kumo.1.mp3",
+   "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "heard": "Our cook, our communal memory, says you owe us nothing. One of us disagrees loud.",
+   "wer": 0.231
+  },
+  {
+   "clip": "accent-glubbi-pm-alex.1.mp3",
+   "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "heard": "Our communal memory as you owe it was nothing. One of us disagrees, lalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalala",
+   "wer": 0.308
+  },
+  {
+   "clip": "accent-glubbi-zm-yunjian.1.mp3",
+   "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "heard": "Our communal memory says you can OS nothing. One of us disagrees loudly.",
+   "wer": 0.154
+  },
+  {
+   "clip": "accent-varkuun-0.1.mp3",
+   "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "heard": "Bring me Steve Capsule's contractor, my little garden demands tribute.",
+   "wer": 0.2
+  },
+  {
+   "clip": "accent-varkuun-scotland.1.mp3",
+   "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "heard": "Bring me speed capsule contractor, my little garden demand tribute.",
+   "wer": 0.3
+  },
+  {
+   "clip": "accent-varkuun-029.1.mp3",
+   "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "heard": "Bring me seed capsules, contractor, my little god and demands tribute.",
+   "wer": 0.2
+  },
+  {
+   "clip": "accent-varkuun-nyc.1.mp3",
+   "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "heard": "Bring me seed, Cap's you old contractor. My little God in demands tribute.",
+   "wer": 0.5
+  },
+  {
+   "clip": "accent-varkuun-gbclan.1.mp3",
+   "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "heard": "Remeast me, Captain Contracta, my little God in demands tribute.",
+   "wer": 0.6
+  },
+  {
+   "clip": "accent-varkuun-gbcwmd.1.mp3",
+   "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "heard": "Bring mayst aid capsule's contractor. My little garden demands tribute.",
+   "wer": 0.3
+  },
+  {
+   "clip": "accent-varkuun-rp.1.mp3",
+   "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "heard": "Bring me seedy capsules, contractor. My little God in demands tribute.",
+   "wer": 0.3
+  },
+  {
+   "clip": "accent-varkuun-em-alex.1.mp3",
+   "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "heard": "Bring me sea capsule contractor my little garden demands trip",
+   "wer": 0.3
+  },
+  {
+   "clip": "accent-varkuun-ff-siwis.1.mp3",
+   "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "heard": "Bring me seed capsule contractor my little garden the men and the tribute",
+   "wer": 0.5
+  },
+  {
+   "clip": "accent-varkuun-hm-omega.1.mp3",
+   "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "heard": "Bring me seed capsule's contractor by little garden and demands tribute.",
+   "wer": 0.3
+  },
+  {
+   "clip": "accent-varkuun-im-nicola.1.mp3",
+   "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "heard": "Bring me Steve Capsule's contract, Hector. My little garden demands tribute.",
+   "wer": 0.4
+  },
+  {
+   "clip": "accent-varkuun-jm-kumo.1.mp3",
+   "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "heard": "Bring me Steve capsule contractor my little girl and the demand's tribute",
+   "wer": 0.6
+  },
+  {
+   "clip": "accent-varkuun-pm-alex.1.mp3",
+   "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "heard": "Bring me Sea Capsule's contractor, my little garden demands tribute.",
+   "wer": 0.2
+  },
+  {
+   "clip": "accent-varkuun-zm-yunjian.1.mp3",
+   "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "heard": "Bring me Steve capsule contractor my little garden demands tribute",
+   "wer": 0.2
+  },
+  {
+   "clip": "accent-ool-0.1.mp3",
+   "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+   "heard": "Do not hurry dear. Our trade is confusing.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-ool-scotland.1.mp3",
+   "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+   "heard": "Do not have a dear. How the truth is confusing.",
+   "wer": 0.625
+  },
+  {
+   "clip": "accent-ool-029.1.mp3",
+   "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+   "heard": "Do not hurry, Harry dear. Harry trade is confusing.",
+   "wer": 0.25
+  },
+  {
+   "clip": "accent-ool-nyc.1.mp3",
+   "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+   "heard": "Do not hiery deer. Hiery trade is confusing.",
+   "wer": 0.375
+  },
+  {
+   "clip": "accent-ool-gbclan.1.mp3",
+   "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+   "heard": "Do not hurry, dear. Hurry trade is confusing.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-ool-gbcwmd.1.mp3",
+   "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+   "heard": "Do not worry dear, worry traders and viewers.",
+   "wer": 0.625
+  },
+  {
+   "clip": "accent-ool-rp.1.mp3",
+   "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+   "heard": "Do not hurry dear. Hurry trade is confusing.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-ool-em-alex.1.mp3",
+   "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+   "heard": "Do not hurry, dear. Hurry trade is confusing.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-ool-ff-siwis.1.mp3",
+   "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+   "heard": "Do not hurry dear. Hurry traders confusing",
+   "wer": 0.375
+  },
+  {
+   "clip": "accent-ool-hm-omega.1.mp3",
+   "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+   "heard": "Do not hurry dear. Hurry trade is confusing.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-ool-im-nicola.1.mp3",
+   "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+   "heard": "Do not hurry dear, hurry trade, Bader's confusing.",
+   "wer": 0.25
+  },
+  {
+   "clip": "accent-ool-jm-kumo.1.mp3",
+   "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+   "heard": "Do not hurry here. Hurry crazes confusing.",
+   "wer": 0.5
+  },
+  {
+   "clip": "accent-ool-pm-alex.1.mp3",
+   "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+   "heard": "Do not hurry here. Hurry, trade is confusing.",
+   "wer": 0.25
+  },
+  {
+   "clip": "accent-ool-zm-yunjian.1.mp3",
+   "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+   "heard": "Do not hurry dear. Hurry trade is confusing.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-nimbri-0.1.mp3",
+   "ref": "Signal courier Rill, carrying one song and two complaints.",
+   "heard": "Signal, no, no career real. Carrying one song and two complaints.",
+   "wer": 0.444
+  },
+  {
+   "clip": "accent-nimbri-scotland.1.mp3",
+   "ref": "Signal courier Rill, carrying one song and two complaints.",
+   "heard": "Signal card at your rill. Tada-ing one song and two cum cum complaining.",
+   "wer": 0.889
+  },
+  {
+   "clip": "accent-nimbri-029.1.mp3",
+   "ref": "Signal courier Rill, carrying one song and two complaints.",
+   "heard": "Signal Currier Rail. Carry in one song and two complaints.",
+   "wer": 0.444
+  },
+  {
+   "clip": "accent-nimbri-nyc.1.mp3",
+   "ref": "Signal courier Rill, carrying one song and two complaints.",
+   "heard": "Signal carry a rail. Carrying one song and two complaints.",
+   "wer": 0.333
+  },
+  {
+   "clip": "accent-nimbri-gbclan.1.mp3",
+   "ref": "Signal courier Rill, carrying one song and two complaints.",
+   "heard": "Signal Courier-Real. Carry in one song and two complaints.",
+   "wer": 0.333
+  },
+  {
+   "clip": "accent-nimbri-gbcwmd.1.mp3",
+   "ref": "Signal courier Rill, carrying one song and two complaints.",
+   "heard": "Signal Courier-Real. Carrying 111 song and tone from place.",
+   "wer": 0.667
+  },
+  {
+   "clip": "accent-nimbri-rp.1.mp3",
+   "ref": "Signal courier Rill, carrying one song and two complaints.",
+   "heard": "Signal courier will. Carrying one phone up to complain.",
+   "wer": 0.556
+  },
+  {
+   "clip": "accent-nimbri-em-alex.1.mp3",
+   "ref": "Signal courier Rill, carrying one song and two complaints.",
+   "heard": "Signal courier will, carrying one song and two complaints.",
+   "wer": 0.111
+  },
+  {
+   "clip": "accent-nimbri-ff-siwis.1.mp3",
+   "ref": "Signal courier Rill, carrying one song and two complaints.",
+   "heard": "Signal courier will carry carrying one song and two complaints.",
+   "wer": 0.222
+  },
+  {
+   "clip": "accent-nimbri-hm-omega.1.mp3",
+   "ref": "Signal courier Rill, carrying one song and two complaints.",
+   "heard": "Signal Courier-Real carrying one unsung and two complaints.",
+   "wer": 0.222
+  },
+  {
+   "clip": "accent-nimbri-im-nicola.1.mp3",
+   "ref": "Signal courier Rill, carrying one song and two complaints.",
+   "heard": "Signal Courier Reel carrying one song and two complaints.",
+   "wer": 0.111
+  },
+  {
+   "clip": "accent-nimbri-jm-kumo.1.mp3",
+   "ref": "Signal courier Rill, carrying one song and two complaints.",
+   "heard": "Signal Courier-Real, carrying one-on-one song and two complaints.",
+   "wer": 0.333
+  },
+  {
+   "clip": "accent-nimbri-pm-alex.1.mp3",
+   "ref": "Signal courier Rill, carrying one song and two complaints.",
+   "heard": "Signal Courier-Real carrying one song and two complaints.",
+   "wer": 0.111
+  },
+  {
+   "clip": "accent-nimbri-zm-yunjian.1.mp3",
+   "ref": "Signal courier Rill, carrying one song and two complaints.",
+   "heard": "Signal, signal, signal, courier rail carrying one song and two complaints.",
+   "wer": 0.333
+  },
+  {
+   "clip": "accent-thrum-0.1.mp3",
+   "ref": "The colony has voted. The soup is evidence.",
+   "heard": "The colony has voted. The soup is evidence.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-thrum-scotland.1.mp3",
+   "ref": "The colony has voted. The soup is evidence.",
+   "heard": "The colony has watered. The soup is evidence.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-thrum-029.1.mp3",
+   "ref": "The colony has voted. The soup is evidence.",
+   "heard": "The colony has us voted. The soup is evidence.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-thrum-nyc.1.mp3",
+   "ref": "The colony has voted. The soup is evidence.",
+   "heard": "The colony has voted. The soup is evident.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-thrum-gbclan.1.mp3",
+   "ref": "The colony has voted. The soup is evidence.",
+   "heard": "The colony has bought it. The soup is evidence.",
+   "wer": 0.25
+  },
+  {
+   "clip": "accent-thrum-gbcwmd.1.mp3",
+   "ref": "The colony has voted. The soup is evidence.",
+   "heard": "The colony has voted. The soap is evidence.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-thrum-rp.1.mp3",
+   "ref": "The colony has voted. The soup is evidence.",
+   "heard": "The colony has voted. The soup is evident.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-thrum-em-alex.1.mp3",
+   "ref": "The colony has voted. The soup is evidence.",
+   "heard": "The call money has voted. The soup is evident.",
+   "wer": 0.375
+  },
+  {
+   "clip": "accent-thrum-ff-siwis.1.mp3",
+   "ref": "The colony has voted. The soup is evidence.",
+   "heard": "The colony has voted. The soup is evident.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-thrum-hm-omega.1.mp3",
+   "ref": "The colony has voted. The soup is evidence.",
+   "heard": "The colony has voted the sousous is evident.",
+   "wer": 0.25
+  },
+  {
+   "clip": "accent-thrum-im-nicola.1.mp3",
+   "ref": "The colony has voted. The soup is evidence.",
+   "heard": "The colony has voted the soup is evidence.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-thrum-jm-kumo.1.mp3",
+   "ref": "The colony has voted. The soup is evidence.",
+   "heard": "The colony has voted. The soup is evident.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-thrum-pm-alex.1.mp3",
+   "ref": "The colony has voted. The soup is evidence.",
+   "heard": "The colony has voted for super evidence.",
+   "wer": 0.375
+  },
+  {
+   "clip": "accent-thrum-zm-yunjian.1.mp3",
+   "ref": "The colony has voted. The soup is evidence.",
+   "heard": "The colony has voted the soup is evidence.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-quor-0.1.mp3",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "Resonance confirmed! The rock is telling the truth, truth, truth!",
+   "wer": 0.25
+  },
+  {
+   "clip": "accent-quor-scotland.1.mp3",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "The resonance confirmed, the rock is telling the truth.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-quor-029.1.mp3",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "Where is the Nance confirmed? The Rock is telling the trint.",
+   "wer": 0.625
+  },
+  {
+   "clip": "accent-quor-nyc.1.mp3",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "Residence confined. The rock is telling the truth.",
+   "wer": 0.25
+  },
+  {
+   "clip": "accent-quor-gbclan.1.mp3",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "Resonance confirmed. The rock is hell in the trunk.",
+   "wer": 0.375
+  },
+  {
+   "clip": "accent-quor-gbcwmd.1.mp3",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "\"Resonance confirmed, the rock is telling the truth.\"",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-quor-rp.1.mp3",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "\"Rez and lance confirmed. The rock is telling the truth.\"",
+   "wer": 0.375
+  },
+  {
+   "clip": "accent-quor-em-alex.1.mp3",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "Residents confirmed, the rock is telling the truth.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-quor-ff-siwis.1.mp3",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "Revenant confirmed, the Rock is telling the truth.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-quor-hm-omega.1.mp3",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "Resonance confirmed. The rocket telling the truth.",
+   "wer": 0.25
+  },
+  {
+   "clip": "accent-quor-im-nicola.1.mp3",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "Reheasants confirmed. The Rock Rock Rock is telling the truth.",
+   "wer": 0.375
+  },
+  {
+   "clip": "accent-quor-jm-kumo.1.mp3",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "\"Resilience confirmed, the rock is telling the truth\"",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-quor-pm-alex.1.mp3",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "Resonance can be found. The rock is telling the truth.",
+   "wer": 0.375
+  },
+  {
+   "clip": "accent-quor-zm-yunjian.1.mp3",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "\"Resonance confirmed, the raw is telling the truth.\"",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-tessel-0.1.mp3",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-tessel-scotland.1.mp3",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete your reactor is fine. I'm less dead than a boat myself",
+   "wer": 0.5
+  },
+  {
+   "clip": "accent-tessel-029.1.mp3",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete. Your reactor is fine. I'm less certain about myself.",
+   "wer": 0.167
+  },
+  {
+   "clip": "accent-tessel-nyc.1.mp3",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete. Your reactor is fine. Unless certain about myself.",
+   "wer": 0.25
+  },
+  {
+   "clip": "accent-tessel-gbclan.1.mp3",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete. Your reactor is fine. I'm less certain about myself.",
+   "wer": 0.167
+  },
+  {
+   "clip": "accent-tessel-gbcwmd.1.mp3",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Do a agnostic complaint your reactor is for annoying and less certain about myself",
+   "wer": 0.583
+  },
+  {
+   "clip": "accent-tessel-rp.1.mp3",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "God, I diagnosed it complete. Your reactor is fine. I'm less certain about myself.",
+   "wer": 0.5
+  },
+  {
+   "clip": "accent-tessel-em-alex.1.mp3",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic completion. The reactor is fine. I am blessed certain about myself.",
+   "wer": 0.25
+  },
+  {
+   "clip": "accent-tessel-ff-siwis.1.mp3",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete, your reactor is fine, I am less certain about myself.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-tessel-hm-omega.1.mp3",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-tessel-im-nicola.1.mp3",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-tessel-jm-kumo.1.mp3",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-tessel-pm-alex.1.mp3",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete, your reactor is fine, I won't be less certain about myself.",
+   "wer": 0.167
+  },
+  {
+   "clip": "accent-tessel-zm-yunjian.1.mp3",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic completion. You're here. Your doctor is fine. I am less certain about myself.",
+   "wer": 0.333
+  },
+  {
+   "clip": "accent-morrow-0.1.mp3",
+   "ref": "Lot nine, sold, to the captain who did not blink.",
+   "heard": "Lot 9 sold to the captain who did not blink.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-morrow-scotland.1.mp3",
+   "ref": "Lot nine, sold, to the captain who did not blink.",
+   "heard": "Lot 9 sawed to the captain who did not.",
+   "wer": 0.2
+  },
+  {
+   "clip": "accent-morrow-029.1.mp3",
+   "ref": "Lot nine, sold, to the captain who did not blink.",
+   "heard": "But now nine sold to the captain who did not think.",
+   "wer": 0.3
+  },
+  {
+   "clip": "accent-morrow-nyc.1.mp3",
+   "ref": "Lot nine, sold, to the captain who did not blink.",
+   "heard": "Lot 9, soul to the captain and who did it not.",
+   "wer": 0.4
+  },
+  {
+   "clip": "accent-morrow-gbclan.1.mp3",
+   "ref": "Lot nine, sold, to the captain who did not blink.",
+   "heard": "Light nine sawed all to the captain who did not work.",
+   "wer": 0.4
+  },
+  {
+   "clip": "accent-morrow-gbcwmd.1.mp3",
+   "ref": "Lot nine, sold, to the captain who did not blink.",
+   "heard": "Let Noyne solve to the captain who did not blink.",
+   "wer": 0.3
+  },
+  {
+   "clip": "accent-morrow-rp.1.mp3",
+   "ref": "Lot nine, sold, to the captain who did not blink.",
+   "heard": "Lot 9 is sold to the captain who did this link.",
+   "wer": 0.3
+  },
+  {
+   "clip": "accent-morrow-em-alex.1.mp3",
+   "ref": "Lot nine, sold, to the captain who did not blink.",
+   "heard": "Lot 9 sold to the captain who did not blink.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-morrow-ff-siwis.1.mp3",
+   "ref": "Lot nine, sold, to the captain who did not blink.",
+   "heard": "Lot not nine fold to the captain who did not link.",
+   "wer": 0.3
+  },
+  {
+   "clip": "accent-morrow-hm-omega.1.mp3",
+   "ref": "Lot nine, sold, to the captain who did not blink.",
+   "heard": "Lot, lot 9 sold to the captain who did not blink.",
+   "wer": 0.1
+  },
+  {
+   "clip": "accent-morrow-im-nicola.1.mp3",
+   "ref": "Lot nine, sold, to the captain who did not blink.",
+   "heard": "Light Nine sold to the captain who did it not blink.",
+   "wer": 0.2
+  },
+  {
+   "clip": "accent-morrow-jm-kumo.1.mp3",
+   "ref": "Lot nine, sold, to the captain who did not blink.",
+   "heard": "Light not nine sold to the captain who did not work.",
+   "wer": 0.3
+  },
+  {
+   "clip": "accent-morrow-pm-alex.1.mp3",
+   "ref": "Lot nine, sold, to the captain who did not blink.",
+   "heard": "Light Nine Stormed to the Captain who did not work.",
+   "wer": 0.3
+  },
+  {
+   "clip": "accent-morrow-zm-yunjian.1.mp3",
+   "ref": "Lot nine, sold, to the captain who did not blink.",
+   "heard": "Light 9 sold to the Cap Captain who did not blink.",
+   "wer": 0.2
+  },
+  {
+   "clip": "accent-pelagi-0.1.mp3",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplomacy is like water captain. It finds the cracks.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-pelagi-scotland.1.mp3",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplomacy is like like water capital. It finds the crap.",
+   "wer": 0.333
+  },
+  {
+   "clip": "accent-pelagi-029.1.mp3",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplomacy is like water captain. It finds the craft.",
+   "wer": 0.111
+  },
+  {
+   "clip": "accent-pelagi-nyc.1.mp3",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "To the plumbomathies like water captain, it finds the cracks.",
+   "wer": 0.333
+  },
+  {
+   "clip": "accent-pelagi-gbclan.1.mp3",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplomacy is like a water captain. It finds the craft.",
+   "wer": 0.222
+  },
+  {
+   "clip": "accent-pelagi-gbcwmd.1.mp3",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplomacy is like a quater captain. It points the crack.",
+   "wer": 0.444
+  },
+  {
+   "clip": "accent-pelagi-rp.1.mp3",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplomacy is like water captain. It finds the craft.",
+   "wer": 0.111
+  },
+  {
+   "clip": "accent-pelagi-em-alex.1.mp3",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "The diplomacy is like water captain. It finds the cracks.",
+   "wer": 0.111
+  },
+  {
+   "clip": "accent-pelagi-ff-siwis.1.mp3",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplomacy is like water captain, it finds the cracks.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-pelagi-hm-omega.1.mp3",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplomacy is like water captain. It finds the craft.",
+   "wer": 0.111
+  },
+  {
+   "clip": "accent-pelagi-im-nicola.1.mp3",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplomacy is like water capture if finds the cracks.",
+   "wer": 0.222
+  },
+  {
+   "clip": "accent-pelagi-jm-kumo.1.mp3",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "The diplomacy is like water captain. It finds the craft.",
+   "wer": 0.222
+  },
+  {
+   "clip": "accent-pelagi-pm-alex.1.mp3",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplon diplomacy is like water captain. It finds the cracks.",
+   "wer": 0.111
+  },
+  {
+   "clip": "accent-pelagi-zm-yunjian.1.mp3",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplomacy is like water captain. It finds the cracks.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-eidu-0.1.mp3",
+   "ref": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "heard": "Nim wants adventure. Tabe wants a signature. Both of us want one of you.",
+   "wer": 0.25
+  },
+  {
+   "clip": "accent-eidu-scotland.1.mp3",
+   "ref": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "heard": "Nimmo wants adventure. Tabe wants to see adventure. Both of us want you.",
+   "wer": 0.417
+  },
+  {
+   "clip": "accent-eidu-029.1.mp3",
+   "ref": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "heard": "New once adventure, tape once a signature, both of us want you.",
+   "wer": 0.333
+  },
+  {
+   "clip": "accent-eidu-nyc.1.mp3",
+   "ref": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "heard": "Nim wants adventure. Tails wants a signature. Both of us want you.",
+   "wer": 0.083
+  },
+  {
+   "clip": "accent-eidu-gbclan.1.mp3",
+   "ref": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "heard": "Nim wants adventure. He wants the signature. Both of us want you.",
+   "wer": 0.167
+  },
+  {
+   "clip": "accent-eidu-gbcwmd.1.mp3",
+   "ref": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "heard": "Nim wants adventure, tape wants the signature, both of us want you.",
+   "wer": 0.167
+  },
+  {
+   "clip": "accent-eidu-rp.1.mp3",
+   "ref": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "heard": "Nim once adventure, Tabe once wants a signature, both of us want you.",
+   "wer": 0.25
+  },
+  {
+   "clip": "accent-eidu-em-alex.1.mp3",
+   "ref": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "heard": "Nim wants his bench venture, Tabe wants his signature, both of us want you.",
+   "wer": 0.417
+  },
+  {
+   "clip": "accent-eidu-ff-siwis.1.mp3",
+   "ref": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "heard": "Nim wants adventure. Tave one of the signature. Both of us want you.",
+   "wer": 0.25
+  },
+  {
+   "clip": "accent-eidu-hm-omega.1.mp3",
+   "ref": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "heard": "Nim wants adventure. Tae wants a signature. Both of us want you.",
+   "wer": 0.083
+  },
+  {
+   "clip": "accent-eidu-im-nicola.1.mp3",
+   "ref": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "heard": "Nimwah's adventure, Tabe wants a signature, both of us want you.",
+   "wer": 0.25
+  },
+  {
+   "clip": "accent-eidu-jm-kumo.1.mp3",
+   "ref": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "heard": "Nimwah's Adventure. Taewah's Signature. Both of us want you.",
+   "wer": 0.417
+  },
+  {
+   "clip": "accent-eidu-pm-alex.1.mp3",
+   "ref": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "heard": "Nim wants to venture, table the signature, both of us want you.",
+   "wer": 0.333
+  },
+  {
+   "clip": "accent-eidu-zm-yunjian.1.mp3",
+   "ref": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "heard": "Nimwata Vancher, Taewata Signature, both of us want you.",
+   "wer": 0.5
+  }
+ ]
+}

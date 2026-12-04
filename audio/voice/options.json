@@ -1,0 +1,1247 @@
+{
+ "note": "Voice options for the owner to choose between (M5-VOICE-06), read by tools/voice/options.ts and rendered by node tools/voice/render.ts --options into audio/voice/auditions/options/ (index.json). Nothing here is cast or shipped: a chosen option is copied into audio/voice/cast.json and profiles.json by a later ticket. Each option is a voice (a cast voice written out, or a people's generic template with other Kokoro voices mixed in) with overlays on its profile and preset; accent `espeak:<variant>` reads the words with an eSpeak NG regional English voice.",
+ "groups": [
+  {
+   "id": "pip",
+   "title": "PIP",
+   "subject": "char-pip",
+   "note": "Owner, round 2: \"He now sounds too feminine, I need fun young robot, maybe look into other tools? Or filters?\" (round 1: \"Way too British and boring, make quirky and more robotic and buzzy and higher pitched. Think WALL·E\"). Four options, all young, male-leaning, a fun small robot; pick one.",
+   "clips": [
+    {
+     "line": "brrk-first-contact.diagnostic.p2"
+    },
+    {
+     "line": "pip-farwatch.plates.p2"
+    }
+   ],
+   "options": [
+    {
+     "id": "pip-a",
+     "label": "A: boyish robot",
+     "describe": "Three young American men blended (am_puck, am_echo, am_michael), 5 semitones up and pulled toward 240 Hz, with the formants kept a shade below normal so he sounds like a boy, not a woman; stepped semitone pitch with playful lifts, a third of the voice through a buzzing saw vocoder, intercom crush, servo whirrs and bleeps between phrases.",
+     "voice": {
+      "profile": "pip",
+      "preset": "intercom",
+      "blend": [
+       [
+        "am_puck",
+        0.5
+       ],
+       [
+        "am_echo",
+        0.3
+       ],
+       [
+        "am_michael",
+        0.2
+       ]
+      ],
+      "speed": 1.06,
+      "accent": "us",
+      "semitones": 0,
+      "formant": 1.0,
+      "effects": []
+     },
+     "profile": {
+      "motion": {
+       "semitones": 5,
+       "formant": 0.97,
+       "flatten": {
+        "amount": 0.55,
+        "hz": 240
+       },
+       "quantize": 1,
+       "jumps": {
+        "perSecond": 0.5,
+        "semitones": [
+         2,
+         4
+        ],
+        "ms": [
+         90,
+         180
+        ],
+        "up": 0.85
+       }
+      },
+      "colour": {
+       "vocoder": {
+        "bands": 18,
+        "low": 120,
+        "high": 6500,
+        "mix": 0.34,
+        "carrier": "saw",
+        "hz": 240,
+        "follow": 1,
+        "quantize": 1,
+        "noise": 0.1
+       }
+      }
+     }
+    },
+    {
+     "id": "pip-b",
+     "label": "B: talkbox robot",
+     "describe": "A young man's voice (am_puck with am_michael) 4 semitones up, held almost on one note (220 Hz), and about 60% of it heard through a 24-band vocoder on a saw carrier locked to that note: a talkbox robot that sings everything on one buzzing pitch, with a little dry voice under it for the consonants.",
+     "voice": {
+      "profile": "pip",
+      "preset": "intercom",
+      "blend": [
+       [
+        "am_puck",
+        0.6
+       ],
+       [
+        "am_michael",
+        0.4
+       ]
+      ],
+      "speed": 1.02,
+      "accent": "us",
+      "semitones": 0,
+      "formant": 1.0,
+      "effects": []
+     },
+     "profile": {
+      "motion": {
+       "semitones": 4,
+       "formant": 0.98,
+       "flatten": {
+        "amount": 0.9,
+        "hz": 220
+       },
+       "quantize": 0,
+       "jumps": {
+        "perSecond": 0.25,
+        "semitones": [
+         2,
+         3
+        ],
+        "ms": [
+         90,
+         180
+        ],
+        "up": 0.85
+       }
+      },
+      "colour": {
+       "vocoder": {
+        "bands": 24,
+        "low": 110,
+        "high": 7000,
+        "mix": 0.62,
+        "carrier": "saw",
+        "hz": 220,
+        "follow": 0.15,
+        "quantize": 0,
+        "noise": 0.25
+       }
+      }
+     },
+     "preset": {
+      "crush": {
+       "bits": 10,
+       "holdHz": 16000,
+       "mix": 0.2
+      }
+     }
+    },
+    {
+     "id": "pip-c",
+     "label": "C: chiptune bot",
+     "describe": "A young man's voice (am_puck with am_echo) 6 semitones up and pulled toward 270 Hz (the highest of the four), the pitch snapped to whole-tone steps with frequent leaps like a game console's melody, about 40% through a square-wave vocoder that follows those steps, crushed to 6 bits at 8 kHz, and chirpy bleeps between phrases.",
+     "voice": {
+      "profile": "pip",
+      "preset": "intercom",
+      "blend": [
+       [
+        "am_puck",
+        0.7
+       ],
+       [
+        "am_echo",
+        0.3
+       ]
+      ],
+      "speed": 1.06,
+      "accent": "us",
+      "semitones": 0,
+      "formant": 1.0,
+      "effects": []
+     },
+     "profile": {
+      "motion": {
+       "semitones": 6,
+       "formant": 0.99,
+       "flatten": {
+        "amount": 0.6,
+        "hz": 270
+       },
+       "quantize": 2,
+       "jumps": {
+        "perSecond": 0.8,
+        "semitones": [
+         3,
+         7
+        ],
+        "ms": [
+         90,
+         180
+        ],
+        "up": 0.8
+       }
+      },
+      "colour": {
+       "vocoder": {
+        "bands": 16,
+        "low": 130,
+        "high": 6000,
+        "mix": 0.42,
+        "carrier": "square",
+        "hz": 270,
+        "follow": 1,
+        "quantize": 2,
+        "noise": 0.12
+       }
+      },
+      "stims": {
+       "kinds": {
+        "blip": 1,
+        "servo": 0
+       },
+       "betweenPhrases": 0.75,
+       "atPauses": 0.35
+      }
+     },
+     "preset": {
+      "crush": {
+       "bits": 6,
+       "holdHz": 8000,
+       "mix": 0.34
+      }
+     }
+    },
+    {
+     "id": "pip-d",
+     "label": "D: tin-can servo",
+     "describe": "A young man's voice (am_michael with am_puck) 3.5 semitones up, pulled toward 190 Hz (the lowest of the four), with the formants left where they are (higher, not smaller), ring-modulated at 150 Hz for a motor's buzz and put inside a small tin body (two metal resonances, a short ringing comb and tight reflections), with servo whirrs between phrases.",
+     "voice": {
+      "profile": "pip",
+      "preset": "intercom",
+      "blend": [
+       [
+        "am_michael",
+        0.5
+       ],
+       [
+        "am_puck",
+        0.5
+       ]
+      ],
+      "speed": 1.06,
+      "accent": "us",
+      "semitones": 0,
+      "formant": 1.0,
+      "effects": []
+     },
+     "profile": {
+      "motion": {
+       "semitones": 3.5,
+       "formant": 1.0,
+       "flatten": {
+        "amount": 0.5,
+        "hz": 190
+       },
+       "quantize": 1,
+       "jumps": {
+        "perSecond": 0.5,
+        "semitones": [
+         2,
+         4
+        ],
+        "ms": [
+         90,
+         180
+        ],
+        "up": 0.85
+       }
+      },
+      "colour": {
+       "vocoder": {
+        "mix": 0,
+        "bands": 18,
+        "low": 140,
+        "high": 6500,
+        "carrier": "saw",
+        "hz": 300,
+        "follow": 1,
+        "quantize": 1,
+        "noise": 0.1
+       },
+       "ring": {
+        "freq": 150,
+        "mix": 0.22
+       },
+       "body": {
+        "lowpass": 0,
+        "peaks": [
+         {
+          "freq": 1150,
+          "gain": 1.0,
+          "q": 5
+         },
+         {
+          "freq": 2700,
+          "gain": 0.8,
+          "q": 6
+         }
+        ],
+        "comb": {
+         "freq": 820,
+         "feedback": 0.5,
+         "mix": 0.3
+        },
+        "room": {
+         "ms": [
+          1.4,
+          2.9,
+          4.6
+         ],
+         "decay": 0.6,
+         "mix": 0.28
+        }
+       }
+      },
+      "stims": {
+       "kinds": {
+        "servo": 0.8,
+        "blip": 0.2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "translator",
+   "title": "Translator",
+   "subject": "char-translator",
+   "note": "Owner, round 2 (still redo): \"a more sarcastic monotone robotic gender neutral voice\". Three options, all monotone, robotic and neither a man nor a woman, as dry as the tools allow; pick one.",
+   "clips": [
+    {
+     "line": "brrk-first-contact.diagnostic"
+    }
+   ],
+   "options": [
+    {
+     "id": "translator-a",
+     "label": "A: deadpan clerk",
+     "describe": "A woman's and a man's voice averaged (af_nicole, am_michael) into one neither-nor voice, held on a flat 155 Hz monotone, slow, every comma and full stop its own phrase with a bored pause after it, each phrase sagging down at its end, the odd stressed word drawn out; a ring modulator and a metal comb for the machine.",
+     "voice": {
+      "profile": "translator",
+      "preset": "system",
+      "blend": [
+       [
+        "af_nicole",
+        0.5
+       ],
+       [
+        "am_michael",
+        0.5
+       ]
+      ],
+      "speed": 0.86,
+      "accent": "us",
+      "semitones": 0,
+      "formant": 1.0,
+      "effects": []
+     },
+     "profile": {
+      "motion": {
+       "flatten": {
+        "amount": 0.97,
+        "hz": 155
+       },
+       "fall": {
+        "semitones": 4,
+        "ms": 380
+       }
+      },
+      "glitch": {
+       "stretch": {
+        "perSecond": 0.25,
+        "ms": [
+         120,
+         200
+        ],
+        "factor": [
+         1.25,
+         1.45
+        ]
+       }
+      },
+      "colour": {
+       "ring": {
+        "freq": 95,
+        "mix": 0.16
+       }
+      }
+     },
+     "phrasing": {
+      "comma": 0.35,
+      "sentence": 0.6
+     }
+    },
+    {
+     "id": "translator-b",
+     "label": "B: vocoded monotone",
+     "describe": "The same neither-nor blend (am_echo, af_nicole) locked to one 150 Hz note and half of it through a square-wave vocoder on that note, so it hums every word like an old terminal; slow, a pause at every comma and full stop, each phrase dropping three semitones at its end.",
+     "voice": {
+      "profile": "translator",
+      "preset": "system",
+      "blend": [
+       [
+        "am_echo",
+        0.5
+       ],
+       [
+        "af_nicole",
+        0.5
+       ]
+      ],
+      "speed": 0.88,
+      "accent": "us",
+      "semitones": 0,
+      "formant": 1.0,
+      "effects": []
+     },
+     "profile": {
+      "motion": {
+       "flatten": {
+        "amount": 1,
+        "hz": 150
+       },
+       "fall": {
+        "semitones": 3,
+        "ms": 320
+       }
+      },
+      "colour": {
+       "ring": {
+        "freq": 95,
+        "mix": 0.1
+       },
+       "vocoder": {
+        "bands": 20,
+        "low": 120,
+        "high": 6000,
+        "mix": 0.5,
+        "carrier": "square",
+        "hz": 150,
+        "follow": 0.6,
+        "quantize": 0,
+        "noise": 0.15
+       }
+      }
+     },
+     "phrasing": {
+      "comma": 0.3,
+      "sentence": 0.55
+     }
+    },
+    {
+     "id": "translator-c",
+     "label": "C: bored mainframe",
+     "describe": "A British woman and man averaged (bf_emma, bm_lewis), lower and slower than the others, flat at 145 Hz with a long weary fall at each phrase end and drawn-out stressed words, long pauses at commas, a heavier ring modulator and crush: a superior old machine that has seen it all.",
+     "voice": {
+      "profile": "translator",
+      "preset": "system",
+      "blend": [
+       [
+        "bf_emma",
+        0.5
+       ],
+       [
+        "bm_lewis",
+        0.5
+       ]
+      ],
+      "speed": 0.84,
+      "accent": "gb",
+      "semitones": 0,
+      "formant": 1.0,
+      "effects": []
+     },
+     "profile": {
+      "motion": {
+       "flatten": {
+        "amount": 0.93,
+        "hz": 145
+       },
+       "fall": {
+        "semitones": 5,
+        "ms": 450
+       }
+      },
+      "glitch": {
+       "stretch": {
+        "perSecond": 0.3,
+        "ms": [
+         130,
+         220
+        ],
+        "factor": [
+         1.3,
+         1.6
+        ]
+       }
+      },
+      "colour": {
+       "ring": {
+        "freq": 110,
+        "mix": 0.24
+       },
+       "comb": {
+        "freq": 380,
+        "feedback": 0.5,
+        "mix": 0.15
+       }
+      }
+     },
+     "preset": {
+      "crush": {
+       "bits": 6,
+       "holdHz": 9000,
+       "mix": 0.5
+      }
+     },
+     "phrasing": {
+      "comma": 0.45,
+      "sentence": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "id": "accent-human",
+   "title": "Accent: Humans (frontier)",
+   "subject": "race-human",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "clips": [
+    {
+     "generic": "human",
+     "index": 1
+    }
+   ],
+   "options": [
+    {
+     "id": "accent-human-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "generic": "human",
+      "template": "a"
+     }
+    },
+    {
+     "id": "accent-human-scotland",
+     "label": "A: Scottish",
+     "describe": "The same voice reading the words with eSpeak NG's Scottish English pronunciations (monophthong vowels, rolled r): the phonemes themselves change.",
+     "voice": {
+      "generic": "human",
+      "template": "a",
+      "accent": "espeak:en-gb-scotland"
+     }
+    },
+    {
+     "id": "accent-human-029",
+     "label": "B: Caribbean",
+     "describe": "The same voice reading the words with eSpeak NG's Caribbean English pronunciations (th as t and d, open vowel endings): the phonemes themselves change.",
+     "voice": {
+      "generic": "human",
+      "template": "a",
+      "accent": "espeak:en-029"
+     }
+    },
+    {
+     "id": "accent-human-gbclan",
+     "label": "C: Lancashire",
+     "describe": "The same voice reading the words with eSpeak NG's Lancashire pronunciations (flat monophthong vowels): the phonemes themselves change.",
+     "voice": {
+      "generic": "human",
+      "template": "a",
+      "accent": "espeak:en-gb-x-gbclan"
+     }
+    }
+   ]
+  },
+  {
+   "id": "accent-klykk",
+   "title": "Accent: Klykk",
+   "subject": "race-klykk",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "clips": [
+    {
+     "generic": "klykk",
+     "index": 1
+    }
+   ],
+   "options": [
+    {
+     "id": "accent-klykk-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "generic": "klykk",
+      "template": "a"
+     }
+    },
+    {
+     "id": "accent-klykk-scotland",
+     "label": "A: Scottish",
+     "describe": "The same voice reading the words with eSpeak NG's Scottish English pronunciations (monophthong vowels, rolled r): the phonemes themselves change.",
+     "voice": {
+      "generic": "klykk",
+      "template": "a",
+      "accent": "espeak:en-gb-scotland"
+     }
+    },
+    {
+     "id": "accent-klykk-em-alex",
+     "label": "B: Spanish colour",
+     "describe": "Kokoro's Spanish voice (em_alex) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "generic": "klykk",
+      "template": "a",
+      "mix": [
+       [
+        "em_alex",
+        0.45
+       ]
+      ]
+     }
+    },
+    {
+     "id": "accent-klykk-jm-kumo",
+     "label": "C: Japanese colour",
+     "describe": "Kokoro's Japanese voice (jm_kumo) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "generic": "klykk",
+      "template": "a",
+      "mix": [
+       [
+        "jm_kumo",
+        0.45
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "accent-glubbi",
+   "title": "Accent: Glubbi",
+   "subject": "race-glubbi",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "clips": [
+    {
+     "generic": "glubbi",
+     "index": 1
+    }
+   ],
+   "options": [
+    {
+     "id": "accent-glubbi-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "generic": "glubbi",
+      "template": "a"
+     }
+    },
+    {
+     "id": "accent-glubbi-029",
+     "label": "A: Caribbean",
+     "describe": "The same voice reading the words with eSpeak NG's Caribbean English pronunciations (th as t and d, open vowel endings): the phonemes themselves change.",
+     "voice": {
+      "generic": "glubbi",
+      "template": "a",
+      "accent": "espeak:en-029"
+     }
+    },
+    {
+     "id": "accent-glubbi-nyc",
+     "label": "B: New York",
+     "describe": "The same voice reading the words with eSpeak NG's New York City pronunciations (non-rhotic, \"boid\" vowels): the phonemes themselves change.",
+     "voice": {
+      "generic": "glubbi",
+      "template": "a",
+      "accent": "espeak:en-us-nyc"
+     }
+    },
+    {
+     "id": "accent-glubbi-em-alex",
+     "label": "C: Spanish colour",
+     "describe": "Kokoro's Spanish voice (em_alex) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "generic": "glubbi",
+      "template": "a",
+      "mix": [
+       [
+        "em_alex",
+        0.45
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "accent-varkuun",
+   "title": "Accent: Varkuun",
+   "subject": "race-varkuun",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "clips": [
+    {
+     "generic": "varkuun",
+     "index": 1
+    }
+   ],
+   "options": [
+    {
+     "id": "accent-varkuun-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "generic": "varkuun",
+      "template": "a"
+     }
+    },
+    {
+     "id": "accent-varkuun-029",
+     "label": "A: Caribbean",
+     "describe": "The same voice reading the words with eSpeak NG's Caribbean English pronunciations (th as t and d, open vowel endings): the phonemes themselves change.",
+     "voice": {
+      "generic": "varkuun",
+      "template": "a",
+      "accent": "espeak:en-029"
+     }
+    },
+    {
+     "id": "accent-varkuun-pm-alex",
+     "label": "B: Brazilian Portuguese colour",
+     "describe": "Kokoro's Brazilian Portuguese voice (pm_alex) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "generic": "varkuun",
+      "template": "a",
+      "mix": [
+       [
+        "pm_alex",
+        0.45
+       ]
+      ]
+     }
+    },
+    {
+     "id": "accent-varkuun-zm-yunjian",
+     "label": "C: Mandarin colour",
+     "describe": "Kokoro's Mandarin voice (zm_yunjian) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "generic": "varkuun",
+      "template": "a",
+      "mix": [
+       [
+        "zm_yunjian",
+        0.45
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "accent-ool",
+   "title": "Accent: Ool",
+   "subject": "race-ool",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "clips": [
+    {
+     "generic": "ool",
+     "index": 1
+    }
+   ],
+   "options": [
+    {
+     "id": "accent-ool-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "generic": "ool",
+      "template": "a"
+     }
+    },
+    {
+     "id": "accent-ool-gbclan",
+     "label": "A: Lancashire",
+     "describe": "The same voice reading the words with eSpeak NG's Lancashire pronunciations (flat monophthong vowels): the phonemes themselves change.",
+     "voice": {
+      "generic": "ool",
+      "template": "a",
+      "accent": "espeak:en-gb-x-gbclan"
+     }
+    },
+    {
+     "id": "accent-ool-hm-omega",
+     "label": "B: Hindi colour",
+     "describe": "Kokoro's Hindi voice (hm_omega) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "generic": "ool",
+      "template": "a",
+      "mix": [
+       [
+        "hm_omega",
+        0.45
+       ]
+      ]
+     }
+    },
+    {
+     "id": "accent-ool-em-alex",
+     "label": "C: Spanish colour",
+     "describe": "Kokoro's Spanish voice (em_alex) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "generic": "ool",
+      "template": "a",
+      "mix": [
+       [
+        "em_alex",
+        0.45
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "accent-nimbri",
+   "title": "Accent: Nimbri",
+   "subject": "race-nimbri",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "clips": [
+    {
+     "generic": "nimbri",
+     "index": 1
+    }
+   ],
+   "options": [
+    {
+     "id": "accent-nimbri-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "generic": "nimbri",
+      "template": "a"
+     }
+    },
+    {
+     "id": "accent-nimbri-em-alex",
+     "label": "A: Spanish colour",
+     "describe": "Kokoro's Spanish voice (em_alex) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "generic": "nimbri",
+      "template": "a",
+      "mix": [
+       [
+        "em_alex",
+        0.45
+       ]
+      ]
+     }
+    },
+    {
+     "id": "accent-nimbri-im-nicola",
+     "label": "B: Italian colour",
+     "describe": "Kokoro's Italian voice (im_nicola) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "generic": "nimbri",
+      "template": "a",
+      "mix": [
+       [
+        "im_nicola",
+        0.45
+       ]
+      ]
+     }
+    },
+    {
+     "id": "accent-nimbri-pm-alex",
+     "label": "C: Brazilian Portuguese colour",
+     "describe": "Kokoro's Brazilian Portuguese voice (pm_alex) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "generic": "nimbri",
+      "template": "a",
+      "mix": [
+       [
+        "pm_alex",
+        0.45
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "accent-thrum",
+   "title": "Accent: Thrum",
+   "subject": "race-thrum",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "clips": [
+    {
+     "generic": "thrum",
+     "index": 1
+    }
+   ],
+   "options": [
+    {
+     "id": "accent-thrum-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "generic": "thrum",
+      "template": "a"
+     }
+    },
+    {
+     "id": "accent-thrum-gbcwmd",
+     "label": "A: West Midlands",
+     "describe": "The same voice reading the words with eSpeak NG's West Midlands (Birmingham) pronunciations (\"moind\", \"noo\"): the phonemes themselves change.",
+     "voice": {
+      "generic": "thrum",
+      "template": "a",
+      "accent": "espeak:en-gb-x-gbcwmd"
+     }
+    },
+    {
+     "id": "accent-thrum-scotland",
+     "label": "B: Scottish",
+     "describe": "The same voice reading the words with eSpeak NG's Scottish English pronunciations (monophthong vowels, rolled r): the phonemes themselves change.",
+     "voice": {
+      "generic": "thrum",
+      "template": "a",
+      "accent": "espeak:en-gb-scotland"
+     }
+    },
+    {
+     "id": "accent-thrum-im-nicola",
+     "label": "C: Italian colour",
+     "describe": "Kokoro's Italian voice (im_nicola) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "generic": "thrum",
+      "template": "a",
+      "mix": [
+       [
+        "im_nicola",
+        0.45
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "accent-quor",
+   "title": "Accent: Quor",
+   "subject": "race-quor",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "clips": [
+    {
+     "generic": "quor",
+     "index": 1
+    }
+   ],
+   "options": [
+    {
+     "id": "accent-quor-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "generic": "quor",
+      "template": "a"
+     }
+    },
+    {
+     "id": "accent-quor-gbcwmd",
+     "label": "A: West Midlands",
+     "describe": "The same voice reading the words with eSpeak NG's West Midlands (Birmingham) pronunciations (\"moind\", \"noo\"): the phonemes themselves change.",
+     "voice": {
+      "generic": "quor",
+      "template": "a",
+      "accent": "espeak:en-gb-x-gbcwmd"
+     }
+    },
+    {
+     "id": "accent-quor-scotland",
+     "label": "B: Scottish",
+     "describe": "The same voice reading the words with eSpeak NG's Scottish English pronunciations (monophthong vowels, rolled r): the phonemes themselves change.",
+     "voice": {
+      "generic": "quor",
+      "template": "a",
+      "accent": "espeak:en-gb-scotland"
+     }
+    },
+    {
+     "id": "accent-quor-ff-siwis",
+     "label": "C: French colour",
+     "describe": "Kokoro's French voice (ff_siwis) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "generic": "quor",
+      "template": "a",
+      "mix": [
+       [
+        "ff_siwis",
+        0.45
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "accent-tessel",
+   "title": "Accent: Tessel",
+   "subject": "race-tessel",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "clips": [
+    {
+     "generic": "tessel",
+     "index": 1
+    }
+   ],
+   "options": [
+    {
+     "id": "accent-tessel-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "generic": "tessel",
+      "template": "a"
+     }
+    },
+    {
+     "id": "accent-tessel-gbclan",
+     "label": "A: Lancashire",
+     "describe": "The same voice reading the words with eSpeak NG's Lancashire pronunciations (flat monophthong vowels): the phonemes themselves change.",
+     "voice": {
+      "generic": "tessel",
+      "template": "a",
+      "accent": "espeak:en-gb-x-gbclan"
+     }
+    },
+    {
+     "id": "accent-tessel-ff-siwis",
+     "label": "B: French colour",
+     "describe": "Kokoro's French voice (ff_siwis) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "generic": "tessel",
+      "template": "a",
+      "mix": [
+       [
+        "ff_siwis",
+        0.45
+       ]
+      ]
+     }
+    },
+    {
+     "id": "accent-tessel-hm-omega",
+     "label": "C: Hindi colour",
+     "describe": "Kokoro's Hindi voice (hm_omega) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "generic": "tessel",
+      "template": "a",
+      "mix": [
+       [
+        "hm_omega",
+        0.45
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "accent-morrow",
+   "title": "Accent: Morrow",
+   "subject": "race-morrow",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "clips": [
+    {
+     "generic": "morrow",
+     "index": 1
+    }
+   ],
+   "options": [
+    {
+     "id": "accent-morrow-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "generic": "morrow",
+      "template": "a"
+     }
+    },
+    {
+     "id": "accent-morrow-em-alex",
+     "label": "A: Spanish colour",
+     "describe": "Kokoro's Spanish voice (em_alex) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "generic": "morrow",
+      "template": "a",
+      "mix": [
+       [
+        "em_alex",
+        0.45
+       ]
+      ]
+     }
+    },
+    {
+     "id": "accent-morrow-hm-omega",
+     "label": "B: Hindi colour",
+     "describe": "Kokoro's Hindi voice (hm_omega) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "generic": "morrow",
+      "template": "a",
+      "mix": [
+       [
+        "hm_omega",
+        0.45
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "accent-pelagi",
+   "title": "Accent: Pelagi",
+   "subject": "race-pelagi",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "clips": [
+    {
+     "generic": "pelagi",
+     "index": 1
+    }
+   ],
+   "options": [
+    {
+     "id": "accent-pelagi-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "generic": "pelagi",
+      "template": "a"
+     }
+    },
+    {
+     "id": "accent-pelagi-029",
+     "label": "A: Caribbean",
+     "describe": "The same voice reading the words with eSpeak NG's Caribbean English pronunciations (th as t and d, open vowel endings): the phonemes themselves change.",
+     "voice": {
+      "generic": "pelagi",
+      "template": "a",
+      "accent": "espeak:en-029"
+     }
+    },
+    {
+     "id": "accent-pelagi-ff-siwis",
+     "label": "B: French colour",
+     "describe": "Kokoro's French voice (ff_siwis) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "generic": "pelagi",
+      "template": "a",
+      "mix": [
+       [
+        "ff_siwis",
+        0.45
+       ]
+      ]
+     }
+    },
+    {
+     "id": "accent-pelagi-zm-yunjian",
+     "label": "C: Mandarin colour",
+     "describe": "Kokoro's Mandarin voice (zm_yunjian) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "generic": "pelagi",
+      "template": "a",
+      "mix": [
+       [
+        "zm_yunjian",
+        0.45
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "accent-eidu",
+   "title": "Accent: Eidu",
+   "subject": "race-eidu",
+   "note": "Owner idea: \"select certain races to have different earthly accents, if possible, just to add more variance.\" Generic template A saying the people's generic line: as cast now, then accent candidates. Not applied to the cast; pick none, one or several.",
+   "clips": [
+    {
+     "generic": "eidu",
+     "index": 1
+    }
+   ],
+   "options": [
+    {
+     "id": "accent-eidu-0",
+     "label": "0: as cast now",
+     "describe": "Generic template A exactly as cast, no accent: the reference.",
+     "voice": {
+      "generic": "eidu",
+      "template": "a"
+     }
+    },
+    {
+     "id": "accent-eidu-nyc",
+     "label": "A: New York",
+     "describe": "The same voice reading the words with eSpeak NG's New York City pronunciations (non-rhotic, \"boid\" vowels): the phonemes themselves change.",
+     "voice": {
+      "generic": "eidu",
+      "template": "a",
+      "accent": "espeak:en-us-nyc"
+     }
+    },
+    {
+     "id": "accent-eidu-hm-omega",
+     "label": "B: Hindi colour",
+     "describe": "Kokoro's Hindi voice (hm_omega) mixed into the blend at 45%: its rhythm and tone colour the voice, but the words are still read with English phonemes.",
+     "voice": {
+      "generic": "eidu",
+      "template": "a",
+      "mix": [
+       [
+        "hm_omega",
+        0.45
+       ]
+      ]
+     }
+    },
+    {
+     "id": "accent-eidu-gbcwmd",
+     "label": "C: West Midlands",
+     "describe": "The same voice reading the words with eSpeak NG's West Midlands (Birmingham) pronunciations (\"moind\", \"noo\"): the phonemes themselves change.",
+     "voice": {
+      "generic": "eidu",
+      "template": "a",
+      "accent": "espeak:en-gb-x-gbcwmd"
+     }
+    }
+   ]
+  }
+ ]
+}

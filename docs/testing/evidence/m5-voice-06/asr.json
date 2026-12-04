@@ -1,0 +1,789 @@
+{
+ "note": "Whisper base.en (tools/voice/asr-check.py), M5-VOICE-06. changed: every re-rendered clip (11 Prism-Under-Rain dialogue clips, 20 auditions), before (M5-VOICE-05, from git) and after. options: every option clip. wer: numbers spelled out, % as percent, hyphens split. QA only, a machine stand-in for a listener.",
+ "changed": [
+  {
+   "clip": "audio/voice/auditions/character.prism-under-rain.1.mp3",
+   "when": "before",
+   "ref": "The vault has said nothing for a thousand years. Then three of its beacons in the Nursery began to shout. Now it is listening.",
+   "heard": "The vault has said nothing for a thousand years. Then three of its pieces in the nursery began to shout. Now it is listening.",
+   "wer": 0.042
+  },
+  {
+   "clip": "audio/voice/auditions/character.prism-under-rain.1.mp3",
+   "when": "after",
+   "ref": "The vault has said nothing for a thousand years. Then three of its beacons in the Nursery began to shout. Now it is listening.",
+   "heard": "The vault has said nothing for a thousand years. Then three of its pieces in the nursery began to shout. Now it is listening.",
+   "wer": 0.042
+  },
+  {
+   "clip": "audio/voice/auditions/character.prism-under-rain.2.mp3",
+   "when": "before",
+   "ref": "Your ship rings a little steadier now. The vault is still silent. The rubble is still poetry.",
+   "heard": "Your ship rings a little steady, you know. The vol- it's still silent. The rubble is still poetry.",
+   "wer": 0.294
+  },
+  {
+   "clip": "audio/voice/auditions/character.prism-under-rain.2.mp3",
+   "when": "after",
+   "ref": "Your ship rings a little steadier now. The vault is still silent. The rubble is still poetry.",
+   "heard": "Your ship rings a little steady here now. The vault is still silent. The rubble is still poetry.",
+   "wer": 0.118
+  },
+  {
+   "clip": "audio/voice/auditions/generic.pelagi.a.mp3",
+   "when": "before",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "The Plomathies, like water captain, it finds the crack.",
+   "wer": 0.333
+  },
+  {
+   "clip": "audio/voice/auditions/generic.pelagi.a.mp3",
+   "when": "after",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplomacy is like water captain. It finds the cracks.",
+   "wer": 0.0
+  },
+  {
+   "clip": "audio/voice/auditions/generic.pelagi.b.mp3",
+   "when": "before",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplomacy is like water captain. It burns the crack.",
+   "wer": 0.222
+  },
+  {
+   "clip": "audio/voice/auditions/generic.pelagi.b.mp3",
+   "when": "after",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplomacy is like water captain. It burns the cracks.",
+   "wer": 0.111
+  },
+  {
+   "clip": "audio/voice/auditions/generic.pelagi.npc-1.mp3",
+   "when": "before",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "The flomacy is looked like water, Captain. It finds the crack.",
+   "wer": 0.444
+  },
+  {
+   "clip": "audio/voice/auditions/generic.pelagi.npc-1.mp3",
+   "when": "after",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplomacy is what's like water captain. It finds the cracks.",
+   "wer": 0.111
+  },
+  {
+   "clip": "audio/voice/auditions/generic.pelagi.npc-2.mp3",
+   "when": "before",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "The diplomacy is like water capital. It finds the crack.",
+   "wer": 0.333
+  },
+  {
+   "clip": "audio/voice/auditions/generic.pelagi.npc-2.mp3",
+   "when": "after",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplomacy is like water captain. It finds the cracks.",
+   "wer": 0.0
+  },
+  {
+   "clip": "audio/voice/auditions/generic.pelagi.npc-3.mp3",
+   "when": "before",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplomacy is like water captain. It finds the craft.",
+   "wer": 0.111
+  },
+  {
+   "clip": "audio/voice/auditions/generic.pelagi.npc-3.mp3",
+   "when": "after",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplomacy is like water captain. It finds the craft.",
+   "wer": 0.111
+  },
+  {
+   "clip": "audio/voice/auditions/generic.quor.a.mp3",
+   "when": "before",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "\"Resonant confirmed, the rock is telling the truth\"",
+   "wer": 0.125
+  },
+  {
+   "clip": "audio/voice/auditions/generic.quor.a.mp3",
+   "when": "after",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "The resonance confirmed. The rock is telling the truth.",
+   "wer": 0.125
+  },
+  {
+   "clip": "audio/voice/auditions/generic.quor.b.mp3",
+   "when": "before",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "Resonance confirmed, the rock is telling the truth.",
+   "wer": 0.0
+  },
+  {
+   "clip": "audio/voice/auditions/generic.quor.b.mp3",
+   "when": "after",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "Resonance confirmed, the rock is telling the truth.",
+   "wer": 0.0
+  },
+  {
+   "clip": "audio/voice/auditions/generic.quor.npc-1.mp3",
+   "when": "before",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "Resonance confirmed. The rock is telling the truth.",
+   "wer": 0.0
+  },
+  {
+   "clip": "audio/voice/auditions/generic.quor.npc-1.mp3",
+   "when": "after",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "Resonance confirmed. The rock is telling the truth.",
+   "wer": 0.0
+  },
+  {
+   "clip": "audio/voice/auditions/generic.quor.npc-2.mp3",
+   "when": "before",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "Rather than just confirm, the rock is telling the truth.",
+   "wer": 0.5
+  },
+  {
+   "clip": "audio/voice/auditions/generic.quor.npc-2.mp3",
+   "when": "after",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "Redman is confirmed, the rock is telling the truth.",
+   "wer": 0.25
+  },
+  {
+   "clip": "audio/voice/auditions/generic.quor.npc-3.mp3",
+   "when": "before",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "Revenant confirmed, the rock is telling the truth.",
+   "wer": 0.125
+  },
+  {
+   "clip": "audio/voice/auditions/generic.quor.npc-3.mp3",
+   "when": "after",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "The resonance confirmed. The rock is telling the truth.",
+   "wer": 0.125
+  },
+  {
+   "clip": "audio/voice/auditions/generic.tessel.a.mp3",
+   "when": "before",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete your reactor is fine. I am less certain about myself",
+   "wer": 0.0
+  },
+  {
+   "clip": "audio/voice/auditions/generic.tessel.a.mp3",
+   "when": "after",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "wer": 0.0
+  },
+  {
+   "clip": "audio/voice/auditions/generic.tessel.b.mp3",
+   "when": "before",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "wer": 0.0
+  },
+  {
+   "clip": "audio/voice/auditions/generic.tessel.b.mp3",
+   "when": "after",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete, your reactor is fine, I am less certain about myself.",
+   "wer": 0.0
+  },
+  {
+   "clip": "audio/voice/auditions/generic.tessel.npc-1.mp3",
+   "when": "before",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "wer": 0.0
+  },
+  {
+   "clip": "audio/voice/auditions/generic.tessel.npc-1.mp3",
+   "when": "after",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnosticly complete. Your reactor is fine. I am less certain about myself.",
+   "wer": 0.083
+  },
+  {
+   "clip": "audio/voice/auditions/generic.tessel.npc-2.mp3",
+   "when": "before",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic to complete your reactor is fine. I am I am less certain about myself",
+   "wer": 0.25
+  },
+  {
+   "clip": "audio/voice/auditions/generic.tessel.npc-2.mp3",
+   "when": "after",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "wer": 0.0
+  },
+  {
+   "clip": "audio/voice/auditions/generic.tessel.npc-3.mp3",
+   "when": "before",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete. The reactor is fine. I am amp amp amp letting her out about myself.",
+   "wer": 0.583
+  },
+  {
+   "clip": "audio/voice/auditions/generic.tessel.npc-3.mp3",
+   "when": "after",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "wer": 0.0
+  },
+  {
+   "clip": "audio/voice/auditions/species.pelagi.mp3",
+   "when": "before",
+   "ref": "My colours say I am comfortable. Please do not read them too closely.",
+   "heard": "My colors say I am comfortable. Please do not read them too closely.",
+   "wer": 0.077
+  },
+  {
+   "clip": "audio/voice/auditions/species.pelagi.mp3",
+   "when": "after",
+   "ref": "My colours say I am comfortable. Please do not read them too closely.",
+   "heard": "My colors say I am comfortable. Please do not read them too closely.",
+   "wer": 0.077
+  },
+  {
+   "clip": "audio/voice/auditions/species.quor.mp3",
+   "when": "before",
+   "ref": "This deposit sings in a minor key. Mine it gently.",
+   "heard": "This deposit sings in a minor key. Mine it gently.",
+   "wer": 0.0
+  },
+  {
+   "clip": "audio/voice/auditions/species.quor.mp3",
+   "when": "after",
+   "ref": "This deposit sings in a minor key. Mine it gently.",
+   "heard": "This deposit sings in a minor key. Mine it gently.",
+   "wer": 0.0
+  },
+  {
+   "clip": "audio/voice/auditions/species.tessel.mp3",
+   "when": "before",
+   "ref": "Unit zero four, formerly zero three. I was repaired, not replaced. Probably.",
+   "heard": "Unit 0444-03. I was repaired not replaced probably.",
+   "wer": 0.333
+  },
+  {
+   "clip": "audio/voice/auditions/species.tessel.mp3",
+   "when": "after",
+   "ref": "Unit zero four, formerly zero three. I was repaired, not replaced. Probably.",
+   "heard": "Unit 0444-03. I was repaired, not replaced, probably.",
+   "wer": 0.333
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.again.mp3",
+   "when": "before",
+   "ref": "Your ship rings a little steadier now. The vault is still silent. The rubble is still poetry.",
+   "heard": "Your ship rings a little steady, you know. The vol- it's still silent. The rubble is still poetry.",
+   "wer": 0.294
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.again.mp3",
+   "when": "after",
+   "ref": "Your ship rings a little steadier now. The vault is still silent. The rubble is still poetry.",
+   "heard": "Your ship rings a little steady here now. The vault is still silent. The rubble is still poetry.",
+   "wer": 0.118
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.beacons.mp3",
+   "when": "before",
+   "ref": "At her, through her, past her. A lock does not shout at a key; a lock shouts for one. I think the vault wanted someone to come and quiet it, and someone did. You have a quiet sort of ring.",
+   "heard": "At her through her posture, a lock does not shout at me, a lock shouts for one. I think the volt wants someone to come and quiet quiet it and someone did. You have a quiet sort of ring.",
+   "wer": 0.175
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.beacons.mp3",
+   "when": "after",
+   "ref": "At her, through her, past her. A lock does not shout at a key; a lock shouts for one. I think the vault wanted someone to come and quiet it, and someone did. You have a quiet sort of ring.",
+   "heard": "At her through her posture, a lock does not shout at me, a lock shouts for one. I think the vault wanted someone to come and quiet quiet it, and someone did. You have a quiet sort of brain.",
+   "wer": 0.15
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.heart.mp3",
+   "when": "before",
+   "ref": "A chart, I think: old songs are mostly directions. And something that rings like a name written on a deed. Bring me back the pitch of it, if you can.",
+   "heard": "A char, I think. Old songs are mostly directions. And something that rings like a name written on a D. Bring me back the pitch of it if you can.",
+   "wer": 0.067
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.heart.mp3",
+   "when": "after",
+   "ref": "A chart, I think: old songs are mostly directions. And something that rings like a name written on a deed. Bring me back the pitch of it, if you can.",
+   "heard": "A chart, I think. Old songs are mostly directions. And something that rings like a name written on a deed. Bring me back the pitch of it if you can.",
+   "wer": 0.0
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.meet.mp3",
+   "when": "before",
+   "ref": "Ah. A ship, ringing at a low and anxious pitch. I am Prism-Under-Rain. I mine the rubble here for relic stone, which reads like old poetry with the vowels taken out.",
+   "heard": "Ah, a ship, ringing out of the low and anxious pitch. I am prism under rain. I mind the rubble here for relic stone, which reads like old poetry with the bowels taken out.",
+   "wer": 0.152
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.meet.mp3",
+   "when": "after",
+   "ref": "Ah. A ship, ringing at a low and anxious pitch. I am Prism-Under-Rain. I mine the rubble here for relic stone, which reads like old poetry with the vowels taken out.",
+   "heard": "Ah, a ship, ringing out of the low and anxious pitch. I am prism under rain. I mine the rubble here for relic stone, which reads like old poetry with the bowels taken out.",
+   "wer": 0.121
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.meet.p2.mp3",
+   "when": "before",
+   "ref": "The vault has said nothing for a thousand years. Then three of its beacons in the Nursery began to shout. Now it is listening.",
+   "heard": "The vault has said nothing for a thousand years. Then three of its pieces in the nursery began to shout. Now it is listening.",
+   "wer": 0.042
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.meet.p2.mp3",
+   "when": "after",
+   "ref": "The vault has said nothing for a thousand years. Then three of its beacons in the Nursery began to shout. Now it is listening.",
+   "heard": "The vault has said nothing for a thousand years. Then three of its pieces in the nursery began to shout. Now it is listening.",
+   "wer": 0.042
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.opened.mp3",
+   "when": "before",
+   "ref": "It sang. The whole Nave sang one chord, and then it was silent again: a bell's silence now, after the strike. Whatever the Heart told you, the rubble is louder now. The poetry has vowels.",
+   "heard": "It's sad, the whole maid sang one chord, and then it was silent again. A bell's silence now after the strike. Whatever the heart told you, the rubble is louder now. The poetry has vowels.",
+   "wer": 0.086
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.opened.mp3",
+   "when": "after",
+   "ref": "It sang. The whole Nave sang one chord, and then it was silent again: a bell's silence now, after the strike. Whatever the Heart told you, the rubble is louder now. The poetry has vowels.",
+   "heard": "It's sang, the whole maid sang one chord, and then it was silent again. A bell's silence now after the strike. Whatever the heart told you, the rubble is louder now. The poetry has vowels.",
+   "wer": 0.057
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.order.mp3",
+   "when": "before",
+   "ref": "Your scanner can. SCAN a console and it reads where its glyph falls. Guess wrong and the vault shouts: every console goes dark, the sentries wake again and your hull rings.",
+   "heard": "You'll scan a can, scan a console, and it reads where it's glissed all. Guess wrong and the vault shouts. Every console go go dark. The sentries wait again and your whole ring.",
+   "wer": 0.355
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.order.mp3",
+   "when": "after",
+   "ref": "Your scanner can. SCAN a console and it reads where its glyph falls. Guess wrong and the vault shouts: every console goes dark, the sentries wake again and your hull rings.",
+   "heard": "You'll scan a can, scan a console, and it reads where it's glissed all. Guess wrong and the vault shouts. Every console goes dark. The sentries wait again and your hull rings.",
+   "wer": 0.226
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.order.p2.mp3",
+   "when": "before",
+   "ref": "Nothing breaks. You simply begin again. The sentries are Meridian; an ion pulse keeps one quiet until the next shout.",
+   "heard": "*beep* nothing breaks. You simply begin again. The sentries are Meridian, and Iron Pulse keeps one quiet until the next shout.",
+   "wer": 0.15
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.order.p2.mp3",
+   "when": "after",
+   "ref": "Nothing breaks. You simply begin again. The sentries are Meridian; an ion pulse keeps one quiet until the next shout.",
+   "heard": "Nothing breaks. You simply begin again. The sentries are Meridian. And I am Paul to keep one quiet until the next shout.",
+   "wer": 0.3
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.vault.mp3",
+   "when": "before",
+   "ref": "Eighteen pylons, three doors, one Heart, and three consoles inside the ring: north, south-east and south-west. Give them POWER in the right order and the seal on the Heart opens.",
+   "heard": "18 pylons, three doors, one hot, and three comfortable inside the ring. North, south, east, and south, west. Give them power in the right order and the seal on the hot open.",
+   "wer": 0.125
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.vault.mp3",
+   "when": "after",
+   "ref": "Eighteen pylons, three doors, one Heart, and three consoles inside the ring: north, south-east and south-west. Give them POWER in the right order and the seal on the Heart opens.",
+   "heard": "18 pylons, three floors, one heart, and three compound consoles inside the ring, North, South, East, and South, West. Give them power in the right order and the seal on the heart open.",
+   "wer": 0.094
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.vault.p2.mp3",
+   "when": "before",
+   "ref": "Each console wears a glyph: Root, Ember, Tide. The sigil across the causeway repeats the three words. I can hear that they rhyme. I cannot hear their order.",
+   "heard": "Each console wears a glyph, root and the tide. The sigil across the causeway repeats the three words. I can hear that they rhyme, I cannot hear their order.",
+   "wer": 0.071
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.vault.p2.mp3",
+   "when": "after",
+   "ref": "Each console wears a glyph: Root, Ember, Tide. The sigil across the causeway repeats the three words. I can hear that they rhyme. I cannot hear their order.",
+   "heard": "Each console wears a glyph, root, and the tide. The sigil across the causeway repeats the three words. I can hear that they rhyme, I cannot hear their order better.",
+   "wer": 0.107
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.waiting.mp3",
+   "when": "before",
+   "ref": "The vault is still silent. Your scanner is not. Read the glyphs, captain, then wake the consoles.",
+   "heard": "The vault is still silent. Your scanner is not. Read the glyphs, Captains, then wake the console.",
+   "wer": 0.118
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.waiting.mp3",
+   "when": "after",
+   "ref": "The vault is still silent. Your scanner is not. Read the glyphs, captain, then wake the consoles.",
+   "heard": "The vault is still silent. Your scanner is not. Read the glyphs, captions, then wake the console.",
+   "wer": 0.118
+  }
+ ],
+ "options": [
+  {
+   "clip": "pip-a.1.mp3",
+   "ref": "Brrk's click rate is up forty percent. I'd call that pointed.",
+   "heard": "Burks click rate is up 40%. I'd call that pointed.",
+   "wer": 0.091
+  },
+  {
+   "clip": "pip-a.2.mp3",
+   "ref": "I find it reassuring that some ships are partly grown. Nobody grew me. I was assembled, with care.",
+   "heard": "I find it reassuring that some ships are partly grown. Nobody grew me. I was assembled with care.",
+   "wer": 0.0
+  },
+  {
+   "clip": "pip-b.1.mp3",
+   "ref": "Brrk's click rate is up forty percent. I'd call that pointed.",
+   "heard": "\"Berg's click rate is up 30% I'd call that pointed\"",
+   "wer": 0.182
+  },
+  {
+   "clip": "pip-b.2.mp3",
+   "ref": "I find it reassuring that some ships are partly grown. Nobody grew me. I was assembled, with care.",
+   "heard": "I find it reassuring that some ships are partly grown. Nobody grew me. I was assembled with care.",
+   "wer": 0.0
+  },
+  {
+   "clip": "pip-c.1.mp3",
+   "ref": "Brrk's click rate is up forty percent. I'd call that pointed.",
+   "heard": "\"Works click rate is up 40% I'd call that pointed\"",
+   "wer": 0.091
+  },
+  {
+   "clip": "pip-c.2.mp3",
+   "ref": "I find it reassuring that some ships are partly grown. Nobody grew me. I was assembled, with care.",
+   "heard": "I find it reassuring that some ships are partly grown. Nobody grew me. I was assembled with care.",
+   "wer": 0.0
+  },
+  {
+   "clip": "pip-d.1.mp3",
+   "ref": "Brrk's click rate is up forty percent. I'd call that pointed.",
+   "heard": "Birk's click rate is up 40%. I'd call that pointed.",
+   "wer": 0.091
+  },
+  {
+   "clip": "pip-d.2.mp3",
+   "ref": "I find it reassuring that some ships are partly grown. Nobody grew me. I was assembled, with care.",
+   "heard": "I find it reassuring that some ships are partly grown. Nobody grew me. I was assembled with care.",
+   "wer": 0.0
+  },
+  {
+   "clip": "translator-a.1.mp3",
+   "ref": "Diagnostic running. Time remaining: three hours, fifty-nine minutes. Please enjoy this silence.",
+   "heard": "Diagnostic running Time remaining Three hours 59 minutes Please enjoy this silence",
+   "wer": 0.0
+  },
+  {
+   "clip": "translator-b.1.mp3",
+   "ref": "Diagnostic running. Time remaining: three hours, fifty-nine minutes. Please enjoy this silence.",
+   "heard": "diagnostic running time remaining three hours 59 minutes please enjoy the silence",
+   "wer": 0.077
+  },
+  {
+   "clip": "translator-c.1.mp3",
+   "ref": "Diagnostic running. Time remaining: three hours, fifty-nine minutes. Please enjoy this silence.",
+   "heard": "diagnostic running time remaining three hours 59 minutes please enjoy this silence",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-human-0.1.mp3",
+   "ref": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "heard": "Copy that patience. Birth six is yours. Mind the drones they bite.",
+   "wer": 0.083
+  },
+  {
+   "clip": "accent-human-scotland.1.mp3",
+   "ref": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "heard": "Copy that, patients. Best six is yours. Mind the drones they bite.",
+   "wer": 0.167
+  },
+  {
+   "clip": "accent-human-029.1.mp3",
+   "ref": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "heard": "Copy that, patients. Earth-6 is yours. Mind the drones, they bite.",
+   "wer": 0.167
+  },
+  {
+   "clip": "accent-human-gbclan.1.mp3",
+   "ref": "Copy that, Patience. Berth six is yours. Mind the drones; they bite.",
+   "heard": "Copy that patience. Birth six is yours. Mind the drones they bite.",
+   "wer": 0.083
+  },
+  {
+   "clip": "accent-klykk-0.1.mp3",
+   "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "heard": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-klykk-scotland.1.mp3",
+   "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "heard": "Half a sandwich no, half a sandwich later. Nobody can complain.",
+   "wer": 0.091
+  },
+  {
+   "clip": "accent-klykk-em-alex.1.mp3",
+   "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "heard": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-klykk-jm-kumo.1.mp3",
+   "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "heard": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-glubbi-0.1.mp3",
+   "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "heard": "Our communal memory says you owe us nothing. One of them disagrees, re-rears wildly.",
+   "wer": 0.308
+  },
+  {
+   "clip": "accent-glubbi-029.1.mp3",
+   "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "heard": "What communal memory says you owe us nothing? One of us disagrees loudly.",
+   "wer": 0.077
+  },
+  {
+   "clip": "accent-glubbi-nyc.1.mp3",
+   "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "heard": "A communal memory says you owe us nothing. One of us disagrees loudly.",
+   "wer": 0.077
+  },
+  {
+   "clip": "accent-glubbi-em-alex.1.mp3",
+   "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+   "heard": "Our character, communal memory says you owe us nothing. One of us disagrees loudly.",
+   "wer": 0.077
+  },
+  {
+   "clip": "accent-varkuun-0.1.mp3",
+   "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "heard": "Bring me Steve Capsule's contractor, my little garden demands tribute.",
+   "wer": 0.2
+  },
+  {
+   "clip": "accent-varkuun-029.1.mp3",
+   "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "heard": "Bring me seed capsules, contractor, my little god and demands tribute.",
+   "wer": 0.2
+  },
+  {
+   "clip": "accent-varkuun-pm-alex.1.mp3",
+   "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "heard": "Bring me Sea Capsule's contractor, my little garden demands tribute.",
+   "wer": 0.2
+  },
+  {
+   "clip": "accent-varkuun-zm-yunjian.1.mp3",
+   "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+   "heard": "Bring me Steve capsule contractor my little garden demands tribute",
+   "wer": 0.2
+  },
+  {
+   "clip": "accent-ool-0.1.mp3",
+   "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+   "heard": "Do not hurry dear. Our trade is confusing.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-ool-gbclan.1.mp3",
+   "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+   "heard": "Do not hurry, dear. Hurry trade is confusing.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-ool-hm-omega.1.mp3",
+   "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+   "heard": "Do not hurry dear. Hurry trade is confusing.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-ool-em-alex.1.mp3",
+   "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+   "heard": "Do not hurry, dear. Hurry trade is confusing.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-nimbri-0.1.mp3",
+   "ref": "Signal courier Rill, carrying one song and two complaints.",
+   "heard": "Signal, no, no career real. Carrying one song and two complaints.",
+   "wer": 0.444
+  },
+  {
+   "clip": "accent-nimbri-em-alex.1.mp3",
+   "ref": "Signal courier Rill, carrying one song and two complaints.",
+   "heard": "Signal courier will, carrying one song and two complaints.",
+   "wer": 0.111
+  },
+  {
+   "clip": "accent-nimbri-im-nicola.1.mp3",
+   "ref": "Signal courier Rill, carrying one song and two complaints.",
+   "heard": "Signal Courier Reel carrying one song and two complaints.",
+   "wer": 0.111
+  },
+  {
+   "clip": "accent-nimbri-pm-alex.1.mp3",
+   "ref": "Signal courier Rill, carrying one song and two complaints.",
+   "heard": "Signal Courier-Real carrying one song and two complaints.",
+   "wer": 0.111
+  },
+  {
+   "clip": "accent-thrum-0.1.mp3",
+   "ref": "The colony has voted. The soup is evidence.",
+   "heard": "The colony has voted. The soup is evidence.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-thrum-gbcwmd.1.mp3",
+   "ref": "The colony has voted. The soup is evidence.",
+   "heard": "The colony has voted. The soap is evidence.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-thrum-scotland.1.mp3",
+   "ref": "The colony has voted. The soup is evidence.",
+   "heard": "The colony has watered. The soup is evidence.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-thrum-im-nicola.1.mp3",
+   "ref": "The colony has voted. The soup is evidence.",
+   "heard": "The colony has voted the soup is evidence.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-quor-0.1.mp3",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "Resonance confirmed! The rock is telling the truth, truth, truth!",
+   "wer": 0.25
+  },
+  {
+   "clip": "accent-quor-gbcwmd.1.mp3",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "\"Resonance confirmed, the rock is telling the truth.\"",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-quor-scotland.1.mp3",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "The resonance confirmed, the rock is telling the truth.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-quor-ff-siwis.1.mp3",
+   "ref": "Resonance confirmed. The rock is telling the truth.",
+   "heard": "Revenant confirmed, the Rock is telling the truth.",
+   "wer": 0.125
+  },
+  {
+   "clip": "accent-tessel-0.1.mp3",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-tessel-gbclan.1.mp3",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete. Your reactor is fine. I'm less certain about myself.",
+   "wer": 0.167
+  },
+  {
+   "clip": "accent-tessel-ff-siwis.1.mp3",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete, your reactor is fine, I am less certain about myself.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-tessel-hm-omega.1.mp3",
+   "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "heard": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-morrow-0.1.mp3",
+   "ref": "Lot nine, sold, to the captain who did not blink.",
+   "heard": "Lot 9 sold to the captain who did not blink.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-morrow-em-alex.1.mp3",
+   "ref": "Lot nine, sold, to the captain who did not blink.",
+   "heard": "Lot 9 sold to the captain who did not blink.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-morrow-hm-omega.1.mp3",
+   "ref": "Lot nine, sold, to the captain who did not blink.",
+   "heard": "Lot, lot 9 sold to the captain who did not blink.",
+   "wer": 0.1
+  },
+  {
+   "clip": "accent-pelagi-0.1.mp3",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplomacy is like water captain. It finds the cracks.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-pelagi-029.1.mp3",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplomacy is like water captain. It finds the craft.",
+   "wer": 0.111
+  },
+  {
+   "clip": "accent-pelagi-ff-siwis.1.mp3",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplomacy is like water captain, it finds the cracks.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-pelagi-zm-yunjian.1.mp3",
+   "ref": "Diplomacy is like water, captain. It finds the cracks.",
+   "heard": "Diplomacy is like water captain. It finds the cracks.",
+   "wer": 0.0
+  },
+  {
+   "clip": "accent-eidu-0.1.mp3",
+   "ref": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "heard": "Nim wants adventure. Tabe wants a signature. Both of us want one of you.",
+   "wer": 0.25
+  },
+  {
+   "clip": "accent-eidu-nyc.1.mp3",
+   "ref": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "heard": "Nim wants adventure. Tails wants a signature. Both of us want you.",
+   "wer": 0.083
+  },
+  {
+   "clip": "accent-eidu-hm-omega.1.mp3",
+   "ref": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "heard": "Nim wants adventure. Tae wants a signature. Both of us want you.",
+   "wer": 0.083
+  },
+  {
+   "clip": "accent-eidu-gbcwmd.1.mp3",
+   "ref": "Nim wants adventure. Tave wants a signature. Both of us want you.",
+   "heard": "Nim wants adventure, tape wants the signature, both of us want you.",
+   "wer": 0.167
+  }
+ ]
+}

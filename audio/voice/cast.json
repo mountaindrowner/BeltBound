@@ -20,7 +20,11 @@
     "stretch": { "words": "drawn-out words", "glitch": {"stretch": {"perSecond": 0.15, "ms": [120, 220], "factor": [1.6, 2.2]}} },
     "chorus-light": { "words": "a faint second voice under it", "colour": {"chorus": {"voices": 1, "semitones": 0.2, "mix": 0.25}} },
     "comb": { "words": "a metallic resonance", "colour": {"comb": {"freq": 700, "feedback": 0.45, "mix": 0.15}} },
-    "buzz": { "words": "a low buzz", "colour": {"ring": {"freq": 40, "mix": 0.12}} }
+    "buzz": { "words": "a low buzz", "colour": {"ring": {"freq": 40, "mix": 0.12}} },
+    "drone-low": { "words": "a lower machine note (Tessel)", "motion": {"flatten": {"hz": 108}}, "colour": {"vocoder": {"hz": 108}} },
+    "drone-high": { "words": "a higher machine note (Tessel)", "motion": {"flatten": {"hz": 158}}, "colour": {"vocoder": {"hz": 158}} },
+    "drone-top": { "words": "a high, thin machine note (Tessel)", "motion": {"flatten": {"hz": 185}}, "colour": {"vocoder": {"hz": 185}} },
+    "deep-water": { "words": "the deeper Pelagi muffle of M5-VOICE-05 (Ink-in-a-Cup, kept until the owner reviews her)", "colour": {"body": {"lowpass": 2800, "peaks": [{"freq": 350, "gain": 0.6, "q": 1.2}], "comb": {"freq": 200, "feedback": 0, "mix": 0}, "room": {"ms": [], "decay": 0, "mix": 0}}} }
   },
   "pronounce": {
     "Brrk": "bˈɜɹk",
@@ -80,7 +84,7 @@
       "pool": ["jumpy", "drift", "repeats", "grit", "deadpan", "tape", "buzz", "wobble", "chorus-light", "comb"],
       "variation": { "semitones": 3.5, "formant": 0.08, "speed": 0.1, "blend": [0.15, 0.45], "effects": [2, 3], "voices": ["af_bella", "af_nicole", "af_sky", "am_michael", "am_echo", "am_fenrir"], "voiceWeight": [0.15, 0.35] },
       "lines": ["A favour for a favour, and the ledger stays open. That is how Klykk make friends.", "Half a sandwich now, half a sandwich later. Nobody can complain."],
-      "review": { "status": "candidate", "note": "M5-VOICE-05: the Klykk voice is approved (owner, 2026-12-04); generic NPCs now vary more widely after the note on Brrk (\"I’d like more variants for different characters but good so far\")." }
+      "review": { "status": "approved", "note": "Owner, round 2 (M5-VOICE-06): approved, no change (the wider generic NPC variety of M5-VOICE-05 kept)." }
     },
     "glubbi": {
       "a": {
@@ -105,7 +109,7 @@
       },
       "pool": ["chorus-light", "wobble", "drift", "stretch", "tape", "comb"],
       "lines": ["We are delighted to broker this. We are also thinking about lunch. Ignore that.", "Our communal memory says you owe us nothing. One of us disagrees, loudly."],
-      "review": { "status": "candidate", "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"More sounding more childlike and fun and silly maybe splashes And a wetness to the voice\")." }
+      "review": { "status": "approved", "note": "Owner, round 2 (M5-VOICE-06): approved, no change." }
     },
     "varkuun": {
       "a": {
@@ -130,7 +134,7 @@
       },
       "pool": ["grit", "buzz", "deadpan", "jumpy", "comb", "tape"],
       "lines": ["You salvaged this alone? Impressive. Tell no one I said so.", "Bring me seed capsules, contractor. My little garden demands tribute."],
-      "review": { "status": "candidate", "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Add more low end just like a nice base rumble\")." }
+      "review": { "status": "approved", "note": "Owner, round 2 (M5-VOICE-06): approved, no change." }
     },
     "ool": {
       "a": {
@@ -155,7 +159,7 @@
       },
       "pool": ["drift", "stretch", "wobble", "comb", "tape"],
       "lines": ["Little captain... the hazard route is safe. Mostly.", "Do not hurry, dear. Hurried trade is... confusing."],
-      "review": { "status": "candidate", "note": "M5-VOICE-05: redone after the owner's redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")." }
+      "review": { "status": "approved", "note": "Owner, round 2 (M5-VOICE-06): approved, no change." }
     },
     "nimbri": {
       "a": {
@@ -229,8 +233,9 @@
         "effects": []
       },
       "pool": ["comb", "deadpan", "drift", "chorus-light", "buzz"],
+      "variation": { "semitones": 2, "formant": 0.04, "speed": 0.06, "blend": [0.1, 0.35], "effects": [2, 3], "lean": { "voices": ["bf_isabella", "bf_emma", "af_nicole", "af_bella", "af_sky"], "share": 0.6, "weight": [0.5, 0.7], "semitones": 2.5, "formant": 1.05 } },
       "lines": ["This deposit sings in a minor key. Mine it gently.", "Resonance confirmed. The rock is telling the truth."],
-      "review": { "status": "candidate", "note": "M5-VOICE-05: redone after the owner's redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")." }
+      "review": { "status": "approved", "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Solid style\"; \"add some female variants\"). M5-VOICE-06: half the generic NPCs now lean to a woman's voice (50-70% of the blend); fewer chimes and less ring with the Prism note. Listen to the new seeded NPCs." }
     },
     "tessel": {
       "a": {
@@ -253,9 +258,10 @@
         "formant": 1.0,
         "effects": []
       },
-      "pool": ["deadpan", "grit", "repeats", "buzz", "comb"],
+      "pool": ["deadpan", "grit", "repeats", "buzz", "comb", "drone-low", "drone-high", "drone-top", "chorus-light"],
+      "variation": { "semitones": 3.5, "formant": 0.08, "speed": 0.1, "blend": [0.15, 0.45], "effects": [2, 3], "lean": { "voices": ["af_bella", "af_nicole", "af_sky", "bf_isabella", "am_fenrir", "am_onyx", "bm_lewis", "bm_daniel"], "share": 1, "weight": [0.3, 0.45], "semitones": 0, "formant": 1 } },
       "lines": ["Unit zero four, formerly zero three. I was repaired, not replaced. Probably.", "Diagnostic complete. Your reactor is fine. I am less certain about myself."],
-      "review": { "status": "candidate", "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Close I like to beep and stuff, but we are more robotic\")." }
+      "review": { "status": "approved", "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"great stuff just lower the volume of the beeps and chirps and add more variants\"). M5-VOICE-06: beeps 6 dB quieter, the translator's data chirps under Tessel halved, and generic NPCs vary much more (wider pitch, formant and speed, an extra voice in every blend, one of three machine notes)." }
     },
     "morrow": {
       "a": {
@@ -304,8 +310,9 @@
         "effects": []
       },
       "pool": ["chorus-light", "wobble", "comb", "drift", "jumpy"],
+      "variation": { "semitones": 2, "formant": 0.04, "speed": 0.06, "blend": [0.1, 0.35], "effects": [2, 3], "lean": { "voices": ["am_michael", "am_onyx", "am_fenrir", "bm_george", "bm_lewis"], "share": 0.5, "weight": [0.5, 0.7], "semitones": -2, "formant": 0.96 } },
       "lines": ["My colours say I am comfortable. Please do not read them too closely.", "Diplomacy is like water, captain. It finds the cracks."],
-      "review": { "status": "candidate", "note": "M5-VOICE-05: redone after the owner's redo (\"This is close, but I think it should be more muffled\")." }
+      "review": { "status": "approved", "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Still muffled so maybe just lower the mid-high frequencies and add some male variants\"). M5-VOICE-06: the 2.8 kHz muffle replaced by a dip around 1.5-4 kHz with the top kept for consonants, and half the generic NPCs lean to a man's voice. Listen to the new sound." }
     },
     "eidu": {
       "a": {
@@ -347,7 +354,7 @@
       "effects": [],
       "card": "The Clicktrade module talking about itself: officious, form-letter, deadpan, faintly sarcastic. M5-VOICE-05 (owner's redo): a gender-neutral blend held to a flat mid monotone, slow and dry, ring-modulated and crushed: a machine that is not impressed. Speaks every bracketed [TRANSLATOR: ...] part.",
       "audition": ["brrk-first-contact.diagnostic"],
-      "review": { "status": "candidate", "note": "M5-VOICE-05: re-cast after the owner's redo (\"This could be a more sarcastic monotone robotic gender neutral voice\")." }
+      "review": { "status": "candidate", "note": "Owner, round 2: still redo (\"a more sarcastic monotone robotic gender neutral voice\"). M5-VOICE-06: three options to choose from in audio/voice/auditions/options/ (group translator); this voice stays as M5-VOICE-05 made it until the owner picks." }
     },
     "PIP": {
       "id": "pip",
@@ -362,7 +369,7 @@
       "effects": [],
       "card": "Navigation assistant on emergency power: dry, literal, log-entry phrasing, loyal. M5-VOICE-05 (owner's redo): a small, eager, buzzy robot on the ship's intercom: high, stepped pitch with playful lifts, half vocoder, bit-crushed, servo whirrs and bleeps between phrases. The translator is mid, flat and dry, so the two never sound alike (T23).",
       "audition": ["brrk-first-contact.diagnostic.p2", "pip-farwatch.plates.p2"],
-      "review": { "status": "candidate", "note": "M5-VOICE-05: re-cast after the owner's redo (\"Way too British and boring, make quirky and more robotic and buzzy and higher pitched. Think WALL·E\")." }
+      "review": { "status": "candidate", "note": "Owner, round 2: redo (\"He now sounds too feminine, I need fun young robot, maybe look into other tools? Or filters?\"). M5-VOICE-06: four options to choose from in audio/voice/auditions/options/ (group pip); this voice stays as M5-VOICE-05 made it until the owner picks." }
     },
     "Mara Venn": {
       "id": "mara-venn",
@@ -632,7 +639,7 @@
       "effects": ["comb"],
       "card": "Ool route-reader: half oracle, half aunt, trailing pauses, 'dear'. The slow, bubbly Ool voice speaking from inside its jar (M5-VOICE-05), a little slower still, with a faint metallic resonance (her breathing harness). The directions must be heard: no extra pitch wander.",
       "audition": ["auntie-ool-procession-watch.scarf", "auntie-ool-procession-watch.good"],
-      "review": { "status": "candidate", "note": "M5-VOICE-05: redone with the Ool redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")." }
+      "review": { "status": "approved", "note": "Owner, round 2 (M5-VOICE-06): approved, no change." }
     },
     "Tuesday": {
       "id": "tuesday",
@@ -659,8 +666,8 @@
       "accent": "us",
       "semitones": 0.3,
       "formant": 1.0,
-      "effects": [],
-      "card": "Pelagi diplomat, she: courteous, complete sentences, names her colours as facts. The Pelagi voice (muffled by water since M5-VOICE-05) leaning female and a shade slower, measured.",
+      "effects": ["deep-water"],
+      "card": "Pelagi diplomat, she: courteous, complete sentences, names her colours as facts. The Pelagi voice (muffled by water since M5-VOICE-05) leaning female and a shade slower, measured. M5-VOICE-06: keeps the deeper M5-VOICE-05 muffle (`deep-water`) until the owner reviews her; generic Pelagi moved to the mid-high dip.",
       "audition": ["ink-in-a-cup-nursery.meet", "ink-in-a-cup-nursery.colours.p2"],
       "review": { "status": "candidate", "note": "M5-VOICE-05: redone with the Pelagi redo (\"This is close, but I think it should be more muffled\")." }
     },
@@ -677,7 +684,7 @@
       "effects": [],
       "card": "Quor relic miner, she: calm, measured, images of sound only. The resonant Quor voice (lower, slower, gravelled and shining since M5-VOICE-05), led by a lighter female voice than the generic Quor (af_sky).",
       "audition": ["prism-under-rain-vault.meet.p2", "prism-under-rain-vault.again"],
-      "review": { "status": "candidate", "note": "M5-VOICE-05: redone with the Quor redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")." }
+      "review": { "status": "approved", "note": "Owner, round 2 (M5-VOICE-06): approved with notes (\"Too much ringing too frequently\"). M5-VOICE-06: chimes about half as often and quieter, the crystal shine and the comb ring less. Listen to the new clips." }
     }
   }
 }

@@ -31,6 +31,10 @@
  * --shard i/n --entries <file>: render every n-th clip and write its index entries to <file> (parallel runs);
  *   --merge <file,file,...> folds those files into audio/voice/clean/index.json.
  * --auditions <dir>: the owner's audition set (species samples, generic A/B and seeded NPCs, character clips) with index.json.
+ * --options [--wer <asr.json>]: the owner's voice options (M5-VOICE-06, audio/voice/options.json; tools/voice/options.ts)
+ *   into audio/voice/auditions/options/ with index.json; --wer folds a speech recogniser's word error rates (the
+ *   output of tools/voice/asr-check.py, `wer_norm` where present) into the index, per option the mean over its clips.
+ *   Options are never cast and never shipped.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -43,6 +47,7 @@ import { readProfiles, readRecipes, VOICE_ROOT, type Profile, type Profiles, typ
 import { withPronunciations } from './speech.ts';
 import { pickStim, stim, type Stims } from './stims.ts';
 import { body } from './timbre.ts';
+import { groupClips, optionSegments, optionSound, optionVoice, readOptions } from './options.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 /** Lines per engine batch (progress is written after each). */
@@ -392,6 +397,55 @@ function renderAuditions(dir: string, c: Casting, recipes: Recipes, profiles: Pr
   writeFileSync(join(dir, 'index.json'), JSON.stringify({ note: "The owner's audition set (M5-VOICE-03), written by node tools/voice/render.ts --auditions from audio/voice/cast.json and audio/voice/profiles.json. kind species: the people's profile (template A) saying its sample line; character: a named speaker's real dialogue clip, as shipped; generic: templates A and B and three seeded NPC voices saying one line. `cast` is the voice in plain words; `review` is the verdict on file (the owner's, M5-VOICE-05). Not shipped in the game.", clips: out }, null, 1) + '\n');
 }
 
+/**
+ * The owner's voice options (M5-VOICE-06) into `dir`: every option of every group saying the group's clips, and an
+ * index.json shaped for the review page (groups, options, clips, and the recogniser's WER when `werFile` is given).
+ */
+function renderOptions(dir: string, c: Casting, recipes: Recipes, profiles: Profiles, work: string, werFile: string | null): void {
+  mkdirSync(dir, { recursive: true });
+  const opts = readOptions(c.cast, profiles, recipes);
+  const P: Record<string, Profile> = { ...c.profiles.profiles };
+  const presets: Record<string, Recipes['presets'][string]> = { ...c.recipes.presets };
+  const lists: (SpeechList & { file: string; text: string })[] = [];
+  for (const g of opts.groups) {
+    const clips = groupClips(g, c.cast, recipes);
+    for (const o of g.options) {
+      const key = `@opt:${o.id}`;
+      const sound = optionSound(o, c.cast, profiles, recipes);
+      P[key] = sound.profile;
+      presets[key] = sound.preset;
+      clips.forEach((clip, i) => lists.push({ key: `${o.id}.${i + 1}`, segments: optionSegments(o, clip.say), profile: key, file: `${o.id}.${i + 1}.mp3`, text: clip.text }));
+    }
+  }
+  const optProfiles: Profiles = { ...c.profiles, profiles: P };
+  const optRecipes: Recipes = { ...c.recipes, presets };
+  const wavs = renderSpeech(lists, optRecipes, optProfiles, work);
+  const seconds = new Map<string, number>();
+  for (const l of lists) {
+    const m = finish(assemble(l.key, l.segments, { preset: l.profile!, species: l.profile }, optRecipes, optProfiles, wavs, true), join(dir, l.file), recipes, work);
+    seconds.set(l.file, m.seconds);
+    console.log(`option ${l.key}: ${m.seconds.toFixed(2)} s`);
+  }
+  const wer = new Map<string, number>();
+  if (werFile) for (const r of JSON.parse(readFileSync(werFile, 'utf8')) as { file: string; wer: number; wer_norm?: number }[]) wer.set(r.file.split('/').pop()!, r.wer_norm ?? r.wer);
+  const groups = opts.groups.map((g) => {
+    const clips = groupClips(g, c.cast, recipes);
+    return {
+      id: g.id,
+      title: g.title,
+      subject: g.subject,
+      note: g.note,
+      options: g.options.map((o) => {
+        const files = clips.map((clip, i) => ({ file: `${o.id}.${i + 1}.mp3`, text: clip.text, seconds: seconds.get(`${o.id}.${i + 1}.mp3`) }));
+        const got = files.map((f) => wer.get(f.file)).filter((v): v is number => v !== undefined);
+        const v = optionVoice(o, c.cast);
+        return { id: o.id, label: o.label, describe: o.describe, voice: { blend: v.blend, speed: v.speed, accent: v.accent }, clips: files, wer: got.length === files.length ? round(got.reduce((a, b) => a + b, 0) / got.length, 3) : null };
+      }),
+    };
+  });
+  writeFileSync(join(dir, 'index.json'), JSON.stringify({ note: "The owner's voice options (M5-VOICE-06), written by node tools/voice/render.ts --options from audio/voice/options.json. Each group is one choice; each option says the same clips. `wer`: Whisper base.en word error rate (numbers spelled out), the mean over the option's clips; a machine stand-in for a listener. Not cast and not shipped in the game.", groups }, null, 1) + '\n');
+}
+
 {
   const args = process.argv.slice(2);
   const take = (flag: string, n: number): string[] | null => {
@@ -405,6 +459,8 @@ function renderAuditions(dir: string, c: Casting, recipes: Recipes, profiles: Pr
   const variations = take('--variations', 1)?.[0] ?? null;
   const samples = take('--samples', 1)?.[0] ?? null;
   const auditions = take('--auditions', 1)?.[0] ?? null;
+  const werFile = take('--wer', 1)?.[0] ?? null;
+  const options = args.includes('--options');
   const entriesOut = take('--entries', 1)?.[0] ?? null;
   const shardArg = take('--shard', 1)?.[0] ?? null;
   const shard = shardArg ? (shardArg.split('/').map(Number) as [number, number]) : null;
@@ -424,6 +480,8 @@ function renderAuditions(dir: string, c: Casting, recipes: Recipes, profiles: Pr
       for (const f of merge) for (const e of (JSON.parse(readFileSync(f, 'utf8')) as { entries: VoiceEntry[] }).entries) index.set(e.id, e);
       writeIndex(index, recipes);
       console.log(`merged ${merge.length} shard file(s): ${index.size} clips in the index`);
+    } else if (options) {
+      renderOptions(join(VOICE_ROOT, 'auditions/options'), cast, recipes, profiles, work, werFile);
     } else if (!noLines) {
       const index = readIndex();
       let lines = cast.lines.filter((l) => only.size === 0 || only.has(l.id));

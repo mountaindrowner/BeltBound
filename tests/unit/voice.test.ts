@@ -10,7 +10,7 @@ import { loadContent } from '../../src/content/load.ts';
 import { buildAudio, contentVoices, readVoiceIndex, VOICE_PROVENANCE } from '../../tools/audio/build.ts';
 import { band, biquad, crush, limit, peak, rng, seedOf, stutters, translate, type Preset, type VoiceProfile } from '../../tools/voice/chain.ts';
 import { body, fry, shine, sub, vocoder, wet } from '../../tools/voice/timbre.ts';
-import { grainStretch, motionControl, onsets, pitchMarks, pitchTrack, psola, tape, wordRepeats } from '../../tools/voice/motion.ts';
+import { grainStretch, motionControl, onsets, phraseFall, pitchMarks, pitchTrack, psola, tape, wordRepeats } from '../../tools/voice/motion.ts';
 import { readProfiles, readRecipes, spokenWithin, words } from '../../tools/voice/recipes.ts';
 import { nodePageVoices } from '../../src/application/selectors.ts';
 import { pageTexts, readAloud } from '../../tools/voice/speech.ts';
@@ -342,6 +342,34 @@ describe('the translator chain (tools/voice/chain.ts)', () => {
     // An approved profile carries none of the stages, so it renders exactly as before they existed (byte-identical clips).
     const plain = profiles.profiles['klykk']!;
     expect(Object.keys(plain.colour).sort()).toEqual(['chorus', 'comb', 'double', 'ring']);
+  });
+
+  it('M5-VOICE-06: a negative body peak dips its band, phrase ends fall, and a voice can soften the data chirps', () => {
+    const sine = (hz: number): Float32Array => Float32Array.from({ length: RATE }, (_, i) => 0.3 * Math.sin((2 * Math.PI * hz * i) / RATE));
+    const flat = { lowpass: 0, comb: { freq: 300, feedback: 0, mix: 0 }, room: { ms: [], decay: 0, mix: 0 } };
+    // Pelagi's mid-high dip: 2.4 kHz loses most of its level, 400 Hz and 6 kHz far less.
+    const dip = (hz: number): number => energy(body(sine(hz), RATE, { ...flat, peaks: [{ freq: 2400, gain: -0.6, q: 0.75 }] })) / energy(sine(hz));
+    expect(dip(2400)).toBeLessThan(0.25);
+    expect(dip(400)).toBeGreaterThan(0.6);
+    expect(dip(6000)).toBeGreaterThan(0.5);
+    // The falling line end: two voiced phrases with a gap; each one's last frames go down, the start is untouched.
+    const f0 = new Float32Array(400);
+    f0.fill(150, 10, 150);
+    f0.fill(150, 250, 380);
+    const fall = phraseFall({ hop: 120, f0 }, RATE, { semitones: 4, ms: 300 });
+    expect(fall[20]).toBe(0);
+    expect(fall[149]).toBeCloseTo(4, 5);
+    expect(fall[379]).toBeCloseTo(4, 5);
+    expect(fall[130]!).toBeGreaterThan(0);
+    expect(fall[200]).toBe(0);
+    // Data chirps scaled by the voice: 0 leaves no chirp energy over what the voice has.
+    const preset: Preset = { ...(recipes.presets['working'] as Preset), chirp: { perSecond: 4, ms: [40, 40], level: 0.5 } };
+    const p = profiles.profiles['tessel']!;
+    const vp = (chirps: number | undefined): VoiceProfile => ({ motion: p.motion, glitch: p.glitch, colour: { ...p.colour, chirps }, stims: null });
+    const quiet = Float32Array.from({ length: RATE }, (_, i) => 0.001 * Math.sin((2 * Math.PI * 200 * i) / RATE));
+    const loud = energy(translate(Float32Array.from(quiet), RATE, preset, vp(1), rng(3)));
+    const soft = energy(translate(Float32Array.from(quiet), RATE, preset, vp(0.5), rng(3)));
+    expect(soft).toBeLessThan(loud * 0.5);
   });
 
   it('every stim kind is short, finite, at most its level, and never silent', () => {

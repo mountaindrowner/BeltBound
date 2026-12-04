@@ -18,6 +18,12 @@ Phonemes: misaki's English lexicon (us_gold/us_silver or gb_gold/gb_silver JSON,
 misaki 0.9.4 wheel; none of misaki's code is imported) and, for words it does not list, eSpeak NG's IPA
 (the system espeak-ng binary) mapped to Kokoro's symbols the way misaki's own espeak fallback maps them.
 A word can carry its own phonemes inline as [Word](/phonemes/), Kokoro's convention, for alien names.
+
+Regional English (M5-VOICE-06, accent options only): a job's accent may be `espeak:<variant>`, one of eSpeak NG's
+regional English voices (ACCENTS below; never an MBROLA voice). Then every phrase is phonemised by eSpeak NG in that
+variant (Scottish, Lancashire, West Midlands, RP, Caribbean, New York City) and only the diphthongs and affricates
+are mapped to Kokoro's symbols, so the variant's own vowels, r and th survive: a real accent in the phonemes, not
+just in the voice's colour.
 """
 import hashlib
 import json
@@ -40,6 +46,11 @@ E2M = sorted({
     'ɔ^ɪ': 'Y', 'ə^l': 'ᵊl', 'ʲo': 'jo', 'ʲə': 'jə', 'ʲ': '', 'ɚ': 'əɹ', 'r': 'ɹ', 'x': 'k', 'ç': 'k', 'ɐ': 'ə',
     'ɬ': 'l', '̃': '',
 }.items(), key=lambda kv: -len(kv[0]))
+
+# eSpeak NG regional English voices allowed for accent options (M5-VOICE-06); all gmw/, none MBROLA.
+ACCENTS = {'en-gb-scotland', 'en-gb-x-gbclan', 'en-gb-x-gbcwmd', 'en-gb-x-rp', 'en-029', 'en-us-nyc', 'en-us', 'en-gb'}
+# Regional IPA to Kokoro symbols: only the diphthongs and affricates Kokoro writes as one symbol; everything else kept.
+ACCENT_MAP = [('a^ɪ', 'I'), ('a^ʊ', 'W'), ('e^ɪ', 'A'), ('ɔ^ɪ', 'Y'), ('o^ʊ', 'O'), ('ə^ʊ', 'Q'), ('d^ʒ', 'ʤ'), ('t^ʃ', 'ʧ'), ('ʉ', 'u'), ('ɚ', 'əɹ'), ('^', '')]
 
 PUNCT = set(';:,.!?—…"()“”')
 TOKEN = re.compile(r"\[([^\]]+)\]\(/([^/]+)/\)|([A-Za-z][A-Za-z']*)|([0-9]+)|([;:,.!?—…\"()“”])")
@@ -150,6 +161,46 @@ class G2P:
         return ''.join(c for c in out.strip() if c in VOCAB)
 
 
+class RegionalG2P:
+    """Phonemes from an eSpeak NG regional English voice, phrase by phrase (M5-VOICE-06 accent options)."""
+
+    def __init__(self, variant):
+        if variant not in ACCENTS:
+            raise SystemExit(f'kokoro.py: accent espeak:{variant} is not an allowed regional English voice')
+        self.variant = variant
+
+    def phrase(self, words):
+        out = subprocess.run(['espeak-ng', '-q', '--ipa', '--tie=^', '-v', self.variant, ' '.join(words)], capture_output=True, text=True, check=True).stdout
+        ps = ' '.join(out.split())
+        ps = re.sub(r'(\S)̩', r'ᵊ\1', ps)
+        for old, new in ACCENT_MAP:
+            ps = ps.replace(old, new)
+        return ps
+
+    def __call__(self, text):
+        text = text.replace('...', '…').replace(' - ', ' — ')
+        out = ''
+        run = []
+
+        def flush():
+            nonlocal out, run
+            if run:
+                out += self.phrase(run) + ' '
+                run = []
+        for m in TOKEN.finditer(text):
+            override, phon, word, number, punct = m.groups()
+            if override:
+                flush()
+                out += phon + ' '
+            elif word or number:
+                run.append(word or number)
+            else:
+                flush()
+                out = out.rstrip() + punct + ' '
+        flush()
+        return ''.join(c for c in out.strip() if c in VOCAB)
+
+
 def chunks(ps, limit=400):
     """Split a long phoneme string at sentence ends so each piece stays in the model's best range."""
     if len(ps) <= limit:
@@ -170,6 +221,15 @@ def main():
     spec = json.load(open(sys.argv[1], encoding='utf-8'))
     sess = ort.InferenceSession(checked(spec['model'], spec['modelSha256']), providers=['CPUExecutionProvider'])
     g2p = {False: G2P(spec['lexicon'], False), True: G2P(spec['lexicon'], True)}
+    regional = {}
+
+    def phonemise(text, accent):
+        if accent and accent.startswith('espeak:'):
+            variant = accent.split(':', 1)[1]
+            if variant not in regional:
+                regional[variant] = RegionalG2P(variant)
+            return regional[variant](text)
+        return g2p[accent == 'gb'](text)
     styles = {}
     report = []
     def style_of(name):
@@ -184,7 +244,7 @@ def main():
         if total <= 0:
             raise SystemExit('kokoro.py: a blend needs a positive total weight')
         mixed = sum(style_of(name).astype(np.float64) * (w / total) for name, w in blend).astype(np.float32)
-        ps = g2p[job.get('accent') == 'gb'](job['text'])
+        ps = phonemise(job['text'], job.get('accent'))
         audio = []
         for piece in chunks(ps):
             ids = [VOCAB[c] for c in piece][:510]

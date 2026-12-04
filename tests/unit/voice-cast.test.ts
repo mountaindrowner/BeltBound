@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { castPreset, castProfile, clash, npcVoice, primaryVoice, readCast, tooClose, variationOf, type CastVoice } from '../../tools/voice/cast.ts';
-import { readProfiles, readRecipes } from '../../tools/voice/recipes.ts';
+import { optionSound, optionVoice, readOptions } from '../../tools/voice/options.ts';
+import { profileSchema, readProfiles, readRecipes } from '../../tools/voice/recipes.ts';
 
 /**
  * The casting sheet (audio/voice/cast.json, M5-VOICE-03): every speaker cast, every named character told apart from
@@ -90,8 +91,10 @@ describe('the casting sheet', () => {
         const v = npcVoice(cast, people, `npc.${people}.${i}`);
         expect(npcVoice(cast, people, `npc.${people}.${i}`)).toEqual(v);
         const t = g[v.template];
-        expect(Math.abs(v.semitones - t.semitones), `${people} ${i} pitch`).toBeLessThanOrEqual(vr.semitones + 1e-9);
-        expect(Math.abs(v.formant / t.formant - 1), `${people} ${i} formant`).toBeLessThanOrEqual(vr.formant + 1e-3);
+        // A people whose NPCs may lean to the other sex (M5-VOICE-06) moves those further by the lean's own offsets.
+        const lean = vr.lean ?? { semitones: 0, formant: 1 };
+        expect(Math.abs(v.semitones - t.semitones), `${people} ${i} pitch`).toBeLessThanOrEqual(vr.semitones + Math.abs(lean.semitones) + 1e-9);
+        expect(Math.abs(v.formant / t.formant - 1), `${people} ${i} formant`).toBeLessThanOrEqual((1 + vr.formant) * Math.max(lean.formant, 1 / lean.formant) - 1 + 1e-3);
         expect(Math.abs(v.speed / t.speed - 1), `${people} ${i} speed`).toBeLessThanOrEqual(vr.speed + 1e-3);
         expect(v.effects.length, `${people} ${i} effects`).toBeGreaterThanOrEqual(vr.effects[0]);
         expect(v.effects.length, `${people} ${i} effects`).toBeLessThanOrEqual(vr.effects[1]);
@@ -127,6 +130,93 @@ describe('the casting sheet', () => {
     }
     const used = new Set(voices.flatMap((v) => v.blend.map(([n]) => n)));
     for (const extra of vr.voices!) expect(used.has(extra), extra).toBe(true);
+  });
+
+  it('owner round 2 (M5-VOICE-06): Quor NPCs include women, Pelagi NPCs men, Tessel NPCs vary widely; Ink keeps her muffle', () => {
+    const share = (people: string, sex: 'f' | 'm'): { leaning: number; voices: ReturnType<typeof npcVoice>[] } => {
+      const voices = Array.from({ length: 60 }, (_, i) => npcVoice(cast, people, `npc.${people}.${i}`));
+      const lean = variationOf(cast, people).lean!;
+      // An NPC that leans: one of the lean voices holds at least half the blend.
+      const leaning = voices.filter((v) => v.blend.some(([n, w]) => lean.voices.includes(n) && n[1] === sex && w >= 0.45)).length;
+      return { leaning, voices };
+    };
+    const quor = share('quor', 'f');
+    expect(quor.leaning).toBeGreaterThanOrEqual(20);
+    expect(quor.leaning).toBeLessThan(60);
+    const pelagi = share('pelagi', 'm');
+    expect(pelagi.leaning).toBeGreaterThanOrEqual(20);
+    expect(pelagi.leaning).toBeLessThan(60);
+    // The audition's seeded NPCs show the new variants.
+    expect(['npc-1', 'npc-2', 'npc-3'].some((s) => npcVoice(cast, 'quor', s).blend.some(([n, w]) => ['bf_isabella', 'af_nicole', 'af_bella'].includes(n) && w >= 0.45))).toBe(true);
+    expect(['npc-1', 'npc-2', 'npc-3'].some((s) => npcVoice(cast, 'pelagi', s).blend.some(([n, w]) => n[1] === 'm' && n !== 'am_michael' && w >= 0.45) || npcVoice(cast, 'pelagi', s).blend.some(([n, w]) => n === 'am_michael' && w >= 0.7))).toBe(true);
+    // Tessel: wider than the plan, an extra voice in every blend, one of the machine notes on many, every profile valid.
+    const tv = variationOf(cast, 'tessel');
+    expect(tv.semitones).toBeGreaterThan(cast.variation.semitones);
+    const tessel = Array.from({ length: 60 }, (_, i) => npcVoice(cast, 'tessel', `npc.tessel.${i}`));
+    for (const v of tessel) {
+      expect(v.blend.some(([n]) => tv.lean!.voices.includes(n)), JSON.stringify(v.blend)).toBe(true);
+      profileSchema.parse({ ...castProfile(profiles.profiles['tessel']!, v, cast), samples: [] });
+    }
+    const notes = new Set(tessel.flatMap((v) => v.effects.filter((e) => e.startsWith('drone-'))));
+    expect(notes.size).toBe(3);
+    expect(new Set(tessel.flatMap((v) => v.blend.map(([n]) => n))).size).toBeGreaterThanOrEqual(8);
+    // Beeps 6 dB down and the data chirps halved under a Tessel.
+    expect(profiles.profiles['tessel']!.stims!.level).toBeCloseTo(0.15, 5);
+    expect(profiles.profiles['tessel']!.colour.chirps).toBe(0.5);
+    // Pelagi: no broad muffle any more, a mid-high dip; Ink-in-a-Cup keeps the M5-VOICE-05 muffle until she is reviewed.
+    const pb = profiles.profiles['pelagi']!.colour.body!;
+    expect(pb.lowpass).toBe(0);
+    expect(pb.peaks.some((p) => p.gain < 0 && p.freq >= 1500 && p.freq <= 4000)).toBe(true);
+    const ink = castProfile(profiles.profiles['pelagi']!, cast.speakers['Ink-in-a-Cup']!, cast).colour.body!;
+    expect(ink.lowpass).toBe(2800);
+    expect(ink.peaks).toEqual([{ freq: 350, gain: 0.6, q: 1.2 }]);
+    // Quor rings less and chimes less often (owner on Prism-Under-Rain).
+    const q = profiles.profiles['quor']!;
+    expect(q.colour.shine!.feedback).toBeLessThanOrEqual(0.5);
+    expect(q.stims!.betweenPhrases).toBeLessThanOrEqual(0.3);
+    expect(q.stims!.atPauses).toBeLessThanOrEqual(0.3);
+  });
+
+  it('the owner options (M5-VOICE-06) resolve, are rendered and indexed, and never reach the cast or the build', () => {
+    const opts = readOptions(cast, profiles, recipes);
+    const groups = new Map(opts.groups.map((g) => [g.id, g]));
+    expect(groups.get('pip')!.options.length).toBe(4);
+    expect(groups.get('translator')!.options.length).toBe(3);
+    const sexShare = (v: CastVoice, sex: 'f' | 'm'): number => v.blend.filter(([n]) => n[1] === sex).reduce((a, [, w]) => a + w, 0) / v.blend.reduce((a, [, w]) => a + w, 0);
+    for (const o of groups.get('pip')!.options) {
+      // Young, male-leaning, higher: no woman's voice in the blend, pitched up, formants not raised (boyish, not feminine).
+      const v = optionVoice(o, cast);
+      expect(sexShare(v, 'm'), o.id).toBe(1);
+      const { profile } = optionSound(o, cast, profiles, recipes);
+      expect(profile.motion.semitones, o.id).toBeGreaterThanOrEqual(3);
+      expect(profile.motion.formant, o.id).toBeLessThanOrEqual(1);
+    }
+    for (const o of groups.get('translator')!.options) {
+      const v = optionVoice(o, cast);
+      expect(sexShare(v, 'f'), o.id).toBeGreaterThanOrEqual(0.4);
+      expect(sexShare(v, 'm'), o.id).toBeGreaterThanOrEqual(0.4);
+      const { profile } = optionSound(o, cast, profiles, recipes);
+      expect(profile.motion.flatten.amount, o.id).toBeGreaterThanOrEqual(0.9);
+      expect(profile.motion.fall, o.id).toBeDefined();
+    }
+    const accents = opts.groups.filter((g) => g.id.startsWith('accent-'));
+    expect(accents.length).toBeGreaterThanOrEqual(6);
+    for (const g of accents) expect(g.options.length, g.id).toBeGreaterThanOrEqual(2);
+    // Rendered, and the index matches the recipe.
+    const index = JSON.parse(readFileSync('audio/voice/auditions/options/index.json', 'utf8')) as { groups: { id: string; options: { id: string; clips: { file: string; text: string }[]; wer: number | null }[] }[] };
+    expect(index.groups.map((g) => g.id)).toEqual(opts.groups.map((g) => g.id));
+    for (const g of index.groups) {
+      for (const o of g.options) {
+        for (const c of o.clips) {
+          expect(existsSync(`audio/voice/auditions/options/${c.file}`), c.file).toBe(true);
+          expect(c.text.length).toBeGreaterThan(0);
+        }
+        expect(o.wer, o.id).not.toBeNull();
+      }
+    }
+    // Options are never cast: no cast voice names an option, and the audio build reads only audio/voice/clean.
+    expect(JSON.stringify(cast)).not.toMatch(/espeak:|"pip-[a-d]"|"translator-[a-c]"/);
+    expect(readFileSync('tools/audio/build.ts', 'utf8')).not.toMatch(/auditions|options\.json/);
   });
 
   it('every voice carries a review status the owner can change, and every species profile too', () => {

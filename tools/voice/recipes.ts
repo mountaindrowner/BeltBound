@@ -161,6 +161,8 @@ export const profileSchema = z
       formantWobble: z.strictObject({ rate: z.number().min(0).max(10), amount: z.number().min(0).max(0.2) }),
       flatten: z.strictObject({ amount: z.number().min(0).max(1), hz: z.number().min(60).max(400) }),
       quantize: z.number().min(0).max(12),
+      /** M5-VOICE-06: each phrase's last `ms` of voice glides down by `semitones`, after any flattening (a dry, falling line end). */
+      fall: z.strictObject({ semitones: z.number().min(0).max(12), ms: z.number().min(50).max(1500) }).optional(),
     }),
     glitch: z.strictObject({
       repeats: z.strictObject({ perSecond: z.number().min(0).max(2), ms: range, steps: z.array(z.number().min(-12).max(12)).max(4), gapMs: z.number().min(0).max(200) }),
@@ -181,7 +183,8 @@ export const profileSchema = z
       /** The space the voice is in, after the comms band: muffle, peaks, a tuned body, early reflections. */
       body: z.strictObject({
         lowpass: z.number().min(0).max(11000),
-        peaks: z.array(z.strictObject({ freq: z.number().min(40).max(8000), gain: z.number().min(0).max(4), q: z.number().min(0.3).max(20) })).max(4),
+        // A negative gain takes the band out instead (a dip, M5-VOICE-06: Pelagi's mid-high cut).
+        peaks: z.array(z.strictObject({ freq: z.number().min(40).max(8000), gain: z.number().min(-0.95).max(4), q: z.number().min(0.3).max(20) })).max(4),
         comb: z.strictObject({ freq: z.number().min(50).max(4000), feedback: z.number().min(0).max(0.95), mix: z.number().min(0).max(1) }),
         room: z.strictObject({ ms: z.array(z.number().min(1).max(120)).max(8), decay: z.number().min(0).max(1), mix: z.number().min(0).max(1) }),
       }).optional(),
@@ -189,6 +192,8 @@ export const profileSchema = z
       sub: z.strictObject({ fundamental: z.number().min(0).max(2), octave: z.number().min(0).max(2), growl: z.number().min(0).max(1), lowpass: z.number().min(80).max(400) }).optional(),
       /** A crystal shine over the voice, after the comms band. */
       shine: z.strictObject({ from: z.number().min(500).max(6000), freq: z.number().min(200).max(6000), feedback: z.number().min(0).max(0.95), shift: z.number().min(0).max(2000), shimmer: z.number().min(0).max(20), mix: z.number().min(0).max(2) }).optional(),
+      /** M5-VOICE-06: scales the translator's data chirps under this voice (Tessel: quieter); absent = as the preset has them. */
+      chirps: z.number().min(0).max(2).optional(),
     }),
     /** Mandible clicks for `{ clicks: n }` segments (Klik-klik!); null for peoples without them. */
     clicks: z.strictObject({ freq: z.number().min(500).max(9000), level: z.number().min(0).max(1) }).nullable(),

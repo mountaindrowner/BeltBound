@@ -313,7 +313,8 @@ export function translate(input: Float32Array, rate: number, p: Preset, profile:
   if (profile?.colour.body) x = body(x, rate, profile.colour.body);
   x = crush(x, rate, p.crush);
   x = dropouts(x, rate, p.dropout, r);
-  x = chirps(x, rate, p.chirp, r);
+  // A voice may soften the translator's data chirps (M5-VOICE-06, Tessel); absent, the preset's own.
+  x = chirps(x, rate, profile?.colour.chirps !== undefined ? { ...p.chirp, level: p.chirp.level * profile.colour.chirps } : p.chirp, r);
   x = crackle(x, rate, p.crackle, r);
   // The crush and the pops alias up to the top of the spectrum: a last gentle low-pass keeps the digital grit and loses the fizz.
   return biquad(x, rate, 'lowpass', Math.min(rate * 0.4, p.band.high * 2), 0.6);

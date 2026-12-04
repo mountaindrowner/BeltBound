@@ -1,0 +1,23 @@
+{
+  "source": "Owner's second voice review round (after M5-VOICE-05), relayed 2026-12-04. Owner notes verbatim; the round-1 note for PIP is repeated for context.",
+  "redo": {
+    "char-pip": "He now sounds too feminine, I need fun young robot, maybe look into other tools? Or filters?",
+    "char-translator": "a more sarcastic monotone robotic gender neutral voice"
+  },
+  "round1": {
+    "char-pip": "Way too British and boring, make quirky and more robotic and buzzy and higher pitched. Think WALL·E"
+  },
+  "approve_with_notes": {
+    "char-prism-under-rain": "Too much ringing too frequently",
+    "race-quor": "Solid style; add some female variants",
+    "race-pelagi": "Still muffled so maybe just lower the mid-high frequencies and add some male variants",
+    "race-tessel": "great stuff just lower the volume of the beeps and chirps and add more variants"
+  },
+  "approve": ["race-ool", "char-auntie-ool", "race-glubbi", "race-klykk", "race-varkuun"],
+  "not_reviewed": ["char-vess-nine", "char-ink-in-a-cup"],
+  "requests": {
+    "pip-options": "Build 4 distinct PIP options (young, male-leaning, fun small robot, clearly robotic, intelligible) for the owner to choose between.",
+    "translator-options": "Build 3 translator options: monotone, robotic, gender-neutral, dry and sarcastic.",
+    "accents": "select certain races to have different earthly accents, if possible, just to add more variance."
+  }
+}

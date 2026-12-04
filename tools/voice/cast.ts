@@ -61,6 +61,19 @@ const variationSchema = z.strictObject({
    */
   voices: z.array(kokoroVoice).min(2).max(12).optional(),
   voiceWeight: z.tuple([z.number().min(0).max(0.5), z.number().min(0).max(0.5)]).optional(),
+  /**
+   * M5-VOICE-06 (owner: Quor "add some female variants", Pelagi "add some male variants"): a `share` of the NPCs lean
+   * to one voice from `voices`, which takes `weight` of the blend, so that share sounds like a woman (or a man) whatever
+   * template it started from, with its pitch moved by `semitones` and its formants by `formant` (a profile pitched for
+   * one sex needs that to sound like the other). Absent: no lean, and no extra random draws.
+   */
+  lean: z.strictObject({
+    voices: z.array(kokoroVoice).min(1).max(12),
+    share: z.number().min(0).max(1),
+    weight: z.tuple([z.number().min(0.3).max(0.9), z.number().min(0.3).max(0.9)]).refine(([a, b]) => b >= a, 'a range runs low to high'),
+    semitones: z.number().min(-4).max(4),
+    formant: z.number().min(0.9).max(1.1),
+  }).optional(),
 });
 export type Variation = z.infer<typeof variationSchema>;
 
@@ -139,8 +152,8 @@ export function npcVoice(cast: Cast, people: string, seed: string): CastVoice & 
   const other = primaryVoice(useA ? g.b : g.a);
   const vr = variationOf(cast, people);
   const spread = (): number => r.next() * 2 - 1;
-  const semitones = round(clamp(t.semitones + spread() * vr.semitones, -6, 6), 2);
-  const formant = round(clamp(t.formant * (1 + spread() * vr.formant), 0.85, 1.15), 3);
+  let semitones = round(clamp(t.semitones + spread() * vr.semitones, -6, 6), 2);
+  let formant = round(clamp(t.formant * (1 + spread() * vr.formant), 0.85, 1.15), 3);
   const speed = round(clamp(t.speed * (1 + spread() * vr.speed), 0.7, 1.4), 3);
   // A different blend: the other template's lead voice mixed in when it is the same sex (a woman's template never
   // turns androgynous by accident), else the template's own voices reweighted.
@@ -166,6 +179,18 @@ export function npcVoice(cast: Cast, people: string, seed: string): CastVoice & 
     if (picks.length > 0) {
       for (const [v, wt] of blend) blend.set(v, wt * (1 - w));
       for (const v of picks) blend.set(v, (blend.get(v) ?? 0) + w / picks.length);
+    }
+  }
+  // A people whose NPCs partly lean to a woman's or a man's voice (M5-VOICE-06).
+  if (vr.lean) {
+    const leans = r.next() < vr.lean.share;
+    const w = vr.lean.weight[0] + r.next() * (vr.lean.weight[1] - vr.lean.weight[0]);
+    const v = vr.lean.voices[Math.floor(r.next() * vr.lean.voices.length)]!;
+    if (leans) {
+      for (const [k, wt] of blend) blend.set(k, wt * (1 - w));
+      blend.set(v, (blend.get(v) ?? 0) + w);
+      semitones = round(clamp(semitones + vr.lean.semitones, -6, 6), 2);
+      formant = round(clamp(formant * vr.lean.formant, 0.85, 1.15), 3);
     }
   }
   const pool = [...g.pool];
