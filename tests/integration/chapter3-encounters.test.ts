@@ -38,7 +38,7 @@ describe('surrender (masterplan 3.2 "broker a surrender"; §9 "may surrender whe
   it('a beaten Red Wake crew takes its price: the hull is parked like a capture, without the bounty, for less standing', () => {
     const s = beaten('enemy.red-wake.skirmisher');
     const view = selectTarget(content, s)!;
-    // No pod: the terms sit beside ATTACK, with the price on the button and where the hull will go.
+    // No pod: the terms sit beside FIRE, with the price on the button and where the hull will go.
     expect(view.secondary).toEqual({ kind: 'surrender', label: 'TERMS · 1,500 Cr', enabled: true, reason: 'Pay 1,500 Cr: the crew abandons ship and the hull goes to Dock Nine' });
     const r = applyCommand(content, s, cmd({ type: 'OfferSurrender', enemy: 'enemy.instance.5' }));
     if (!r.ok) throw new Error(r.detail);

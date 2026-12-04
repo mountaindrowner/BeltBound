@@ -167,7 +167,7 @@ export function sporesAlert(state: GameState): string | null {
   return parts.length === 0 ? null : parts.join(' · ');
 }
 
-/** The ATTACK button's reason at a core its limbs guard. */
+/** The FIRE button's reason at a core its limbs guard. */
 export function guardedReason(state: GameState, def: EnemyDef, boss: EnemyState): string | null {
   if (!coreGuarded(def, state, boss)) return null;
   return `Guns strike the nearest limb (${limbsOut(state, boss.id).length} standing)`;

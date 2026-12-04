@@ -233,13 +233,13 @@ describe('just-in-time lessons', () => {
     expect(learnedBy(out.events)).toEqual(['lesson.drones']);
   });
 
-  it('the first raider: tap it, then ATTACK; learned when the guns are on', () => {
+  it('the first raider: tap it, then FIRE; learned when the guns are on', () => {
     let s = claimed();
     s = flyTo(content, s, 520, 260, 20);
     s = steps(content, { ...s, encounter: { ...s.encounter, nextSpawnTick: s.tick + 1 } }, HOLD, 2);
     const enemy = s.encounter.enemy!;
     expect(due(s)[0]).toBe('lesson.raider');
-    // Not selected yet: the raider itself; selected (an arriving raider takes the selection): ATTACK.
+    // Not selected yet: the raider itself; selected (an arriving raider takes the selection): FIRE.
     expect(first({ ...s, target: null })!.point).toMatchObject({ kind: 'world', id: enemy.id });
     if (s.target !== enemy.id) s = must(content, s, { type: 'SelectTarget', target: enemy.id });
     expect(selectorsOf(first(s))).toEqual(['#btn-action']);

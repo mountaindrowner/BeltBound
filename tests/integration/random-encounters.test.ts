@@ -210,7 +210,7 @@ describe('random encounters: in the world (stepWorld)', () => {
     expect(randomGroupOf(lead.group)).toEqual({ entry: entry.id, window: k, lineup: entry.lineups.indexOf(lineup) });
     expect(s.encounter.wing.map((e) => e.def).sort()).toEqual(lineup.enemies.slice(1).sort());
     for (const e of s.encounter.wing) expect(e.group).toBe(`escort:${lead.id}`);
-    // The lead is selected: ATTACK is one tap away.
+    // The lead is selected: FIRE is one tap away.
     expect(s.target).toBe(lead.id);
     // Spawned at the encounter's distance from the ship.
     for (const e of [lead, ...s.encounter.wing]) expect(Math.hypot(e.x - s.ship.x, e.y - s.ship.y)).toBeGreaterThan(rules.spawnDistance - 80);

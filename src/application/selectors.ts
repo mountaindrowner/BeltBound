@@ -363,12 +363,12 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const guns = stats.weapons.length;
     const reach = reaching > 0 && bearing === 0 ? OUT_OF_ARC : guns > 1 && reaching > 0 && bearing < reaching ? `${bearing} of ${guns} guns bear · ${reaching - bearing} out of arc` : guns > 1 && reaching > 0 && reaching < guns ? `${reaching} of ${guns} guns in range` : null;
     const action: ContextAction = weapon === null
-      ? { kind: 'attack', label: 'ATTACK', enabled: false, reason: 'No weapon fitted' }
+      ? { kind: 'attack', label: 'FIRE', enabled: false, reason: 'No weapon fitted' }
       : state.combat.firing
         ? { kind: 'cease', label: 'CEASE FIRE', enabled: true, reason: state.systems.overheatedTick !== null ? 'Guns locked: overheated, cooling down' : subsystemDown(state.systems.subsystems, 'weapons', state.tick) ? GUNS_OFFLINE : inRange ? (reach ?? (guns > 1 ? `All ${guns} guns firing` : 'Your guns are firing')) : 'Out of range: close in' }
         : patrolling
-          ? { kind: 'attack', label: 'ATTACK', enabled: true, reason: `Not hostile: firing on it costs ${-(def.patrol?.provokedReputation ?? 0)} ${factionName(content, def.faction)} standing` }
-          : { kind: 'attack', label: 'ATTACK', enabled: true, reason: guardedReason(state, def, enemy) ?? (inRange ? (reach ?? 'In range') : 'Auto-fires once in range') };
+          ? { kind: 'attack', label: 'FIRE', enabled: true, reason: `Not hostile: firing on it costs ${-(def.patrol?.provokedReputation ?? 0)} ${factionName(content, def.faction)} standing` }
+          : { kind: 'attack', label: 'FIRE', enabled: true, reason: guardedReason(state, def, enemy) ?? (inRange ? (reach ?? 'In range') : 'Auto-fires once in range') };
     let secondary: ContextAction | undefined;
     const lure = def.creature ? lureAction(content, state) : null;
     // A creature with a catalogue entry can be read by a focused scan (masterplan 6.1 "scan three organisms").
@@ -401,7 +401,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     }
     // While boarding, the link is the thing to watch.
     const shown = state.boarding !== null ? secondary! : action;
-    // Without a pod, the terms sit beside ATTACK; with one, they come third.
+    // Without a pod, the terms sit beside FIRE; with one, they come third.
     const second = state.boarding === null ? (secondary ?? terms) : undefined;
     const third = state.boarding === null && secondary !== undefined ? terms : undefined;
     const status: TargetStatus[] = disabled

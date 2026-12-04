@@ -130,7 +130,7 @@ function moveEnemy(sector: SectorDef, state: GameState, def: EnemyDef, e: EnemyS
   return { ...e, x: moved.x, y: moved.y, heading };
 }
 
-/** Selecting the newcomer makes ATTACK one tap away, unless that would cut off mining or a deep scan. */
+/** Selecting the newcomer makes FIRE one tap away, unless that would cut off mining or a deep scan. */
 export function takeSelection(state: GameState, enemy: EnemyState, events: GameEvent[]): GameState {
   if (state.target !== null && (state.mining.active || state.scanner.deep !== null)) return state;
   events.push({ type: 'TargetChanged', target: enemy.id });
@@ -139,9 +139,9 @@ export function takeSelection(state: GameState, enemy: EnemyState, events: GameE
 
 /**
  * Auto-targeting (M6-COMBAT-03; owner: "you see that you're targeting the enemy and firing"): a hostile shooting at a
- * ship with nothing selected becomes its target, so the lock-on reticle and ATTACK are on it at once. It never takes the
+ * ship with nothing selected becomes its target, so the lock-on reticle and FIRE are on it at once. It never takes the
  * selection from anything the pilot chose (a rock being mined, a station, another hostile), and never while docked.
- * Opening fire stays the pilot's choice (ATTACK). Pure: the new state and a TargetChanged event, or the state untouched.
+ * Opening fire stays the pilot's choice (FIRE). Pure: the new state and a TargetChanged event, or the state untouched.
  */
 export function autoTarget(state: GameState, enemyId: string, events: GameEvent[]): GameState {
   if (state.target !== null || state.dockedAt !== null) return state;

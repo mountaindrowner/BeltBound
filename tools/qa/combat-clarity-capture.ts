@@ -3,12 +3,15 @@
  *
  * M6-COMBAT-03 evidence: prepared saves in a fight, loaded into the production build in headless Chromium at a
  * landscape phone (844x390, touch) and a PC window (1600x900). Stills of each scenario and a frame strip of a fight
- * starting go to docs/testing/evidence/m6-combat-03/<label>/, and the offline render of the combat cues to
- * <label>/audio.json. Read-only: the saves are built here through the same pure functions the game uses and put in the
+ * starting go to docs/testing/evidence/<ticket>/<label>/, and the offline render of the combat cues to
+ * <label>/audio.json. M6-COMBAT-03b added the FIRE button scenarios (fire-*), a strip of the button's glow, and a
+ * check that the big button and its glow overlap no other visible HUD part (logged as "overlap"). Read-only: the saves are built here through the same pure functions the game uses and put in the
  * game's IndexedDB; the page is only watched (?e2e=1 probe), never driven.
  *
  * QA_LABEL names the output folder (default "after"); QA_ROOT is the project folder whose dist/ is served (default this
  * one), so the same script can capture a build of the base commit as "before". QA_PORT picks the preview port (4183).
+ * QA_TICKET names the evidence folder (default m6-combat-03); QA_VIEWS=phone,pc,laptop picks the windows (laptop is
+ * 1280x720; default phone,pc); QA_AUDIO=0 skips the audio render.
  * Browser emulation is not device verification (masterplan §16.1).
  */
 import { spawn } from 'node:child_process';
@@ -29,13 +32,18 @@ const ROOT = resolve(import.meta.dirname, '../..');
 const LABEL = process.env['QA_LABEL'] ?? 'after';
 if (!/^[a-z0-9-]+$/.test(LABEL)) throw new Error(`QA_LABEL must be lowercase letters, digits and dashes, got ${LABEL}`);
 const SERVE = resolve(process.env['QA_ROOT'] ?? ROOT);
-const OUT = join(ROOT, 'docs/testing/evidence/m6-combat-03', LABEL);
+const TICKET = process.env['QA_TICKET'] ?? 'm6-combat-03';
+if (!/^[a-z0-9-]+$/.test(TICKET)) throw new Error(`QA_TICKET must be lowercase letters, digits and dashes, got ${TICKET}`);
+const OUT = join(ROOT, 'docs/testing/evidence', TICKET, LABEL);
+const VIEWS = process.env['QA_VIEWS']?.split(',') ?? ['phone', 'pc'];
+const AUDIO = process.env['QA_AUDIO'] !== '0';
 const PORT = Number(process.env['QA_PORT'] ?? 4183);
 if (!Number.isInteger(PORT) || PORT < 1024 || PORT > 65535) throw new Error(`QA_PORT must be a port number, got ${process.env['QA_PORT']}`);
 const BASE = `http://127.0.0.1:${PORT}/`;
 const SHALE = 'sector.anchor.shale-belt';
 const SKIRMISHER = 'enemy.red-wake.skirmisher';
 const AC = 'module.weapon.autocannon-mk1';
+const SHARDLING = 'enemy.fauna.shardling';
 const MOTION_KEY = 'beltborn.settings.reduce-motion';
 /** QA_ONLY=firing,behind: only these scenarios (a quick look while fixing; evidence runs take them all). */
 const ONLY = process.env['QA_ONLY']?.split(',') ?? null;
@@ -68,16 +76,21 @@ function pilot(hull: string | null = null, fit: Readonly<Record<string, string>>
 
 type Stage = 'approach' | 'charging' | 'firing' | 'repositioning';
 
-/** A skirmisher `dx`,`dy` from the ship (north is -y), facing it. */
-function raider(s: GameState, dx: number, dy: number, stage: Stage): EnemyState {
-  const d = content.enemies.get(SKIRMISHER)!;
-  const base: EnemyState = { id: 'enemy.instance.70', def: SKIRMISHER, x: s.ship.x + dx, y: s.ship.y + dy, heading: Math.atan2(-dx, dy), hull: d.hull * 1000, shield: d.shield * 1000, lastHitTick: 0, mode: stage === 'approach' ? 'approach' : 'attack', cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null, ...ENEMY_EXTRAS };
+/** A skirmisher (or `def`) `dx`,`dy` from the ship (north is -y), facing it. */
+function raider(s: GameState, dx: number, dy: number, stage: Stage, def = SKIRMISHER, patch: Partial<EnemyState> = {}): EnemyState {
+  const d = content.enemies.get(def)!;
+  const base: EnemyState = { id: 'enemy.instance.70', def, x: s.ship.x + dx, y: s.ship.y + dy, heading: Math.atan2(-dx, dy), hull: d.hull * 1000, shield: d.shield * 1000, lastHitTick: 0, mode: stage === 'approach' ? 'approach' : 'attack', cycle: 0, disable: 0, disabledUntilTick: 0, phase: 0, regroupUntilTick: 0, encounter: null, ...ENEMY_EXTRAS, ...patch };
   const r = enemyRhythm(d, base);
   return { ...base, cycle: stage === 'firing' ? r.charge : stage === 'repositioning' ? r.charge + r.fire : 0 };
 }
 
 function fight(s: GameState, enemy: EnemyState, opts: { target?: boolean; firing?: boolean } = {}): GameState {
   return { ...s, target: opts.target === false ? null : enemy.id, combat: { ...s.combat, firing: opts.firing ?? false }, encounter: { ...s.encounter, enemy, wing: [], nextEnemy: 71 } };
+}
+
+/** PIP's raider lesson already learned, so its card and pointer stay off the FIRE button (M6-COMBAT-03b stills). */
+function learned(s: GameState): GameState {
+  return { ...s, tutorial: { ...s.tutorial, lessons: [...s.tutorial.lessons, 'lesson.raider'] } };
 }
 
 interface Scenario {
@@ -92,10 +105,11 @@ function scenarios(): Scenario[] {
   const k = pilot();
   const jackal = pilot('hull.ragline.jackal', { 'weapon-1': AC, 'weapon-2': AC, 'weapon-3': AC });
   const jammedBase = fight(k, raider(k, 0, -150, 'repositioning'), { firing: true });
+  const boarder = pilot('hull.union.kestrel', { 'mining-1': 'module.mining.laser-mk1', 'weapon-1': AC, 'utility-1': 'module.utility.boarding-pod' });
   return [
     // A raider closing with nothing selected: it charges, fires, and the fight starts (strip).
     { name: 'start', state: fight(k, raider(k, 60, -300, 'approach'), { target: false }), at: [] },
-    // Selected, ATTACK on, the raider ahead in the fixed gun's cone: lock reticle, muzzle flash, firing state.
+    // Selected, FIRE on, the raider ahead in the fixed gun's cone: lock reticle, muzzle flash, firing state.
     { name: 'firing', state: fight(k, raider(k, 45, -150, 'repositioning'), { firing: true }), at: [150, 1400] },
     // The raider behind: the fixed gun parks at the edge of its cone, dimmed, with the arc-edge tick.
     { name: 'behind', state: fight(k, raider(k, 40, 160, 'repositioning'), { firing: true }), at: [300, 900] },
@@ -105,6 +119,24 @@ function scenarios(): Scenario[] {
     { name: 'outage', state: { ...jammedBase, systems: { ...jammedBase.systems, subsystems: { engines: 0, weapons: jammedBase.tick + 5 * 30, shields: 0 } } }, at: [400, 2400] },
     // Reduce motion: no recoil, no reticle snap, static banner and edge.
     { name: 'reduce-motion', state: fight(k, raider(k, 45, -150, 'firing'), { firing: true }), at: [150, 700], reduceMotion: true },
+    // M6-COMBAT-03b, the FIRE button. A raider selected ahead, guns not on: the big red glowing FIRE (with a glow strip).
+    { name: 'fire-ready', state: fight(k, raider(k, 45, -150, 'repositioning')), at: [300, 1600] },
+    // The same once PIP's raider lesson is learned (no lesson card or pointer round the button): the glow on its own.
+    { name: 'fire-glow', state: learned(fight(k, raider(k, 45, -150, 'repositioning'))), at: [300] },
+    // Out of range, not firing: still FIRE and glowing (arming is the useful tap).
+    { name: 'fire-far', state: learned(fight(k, raider(k, 60, -420, 'approach'))), at: [300] },
+    // Firing on it: FIRING, lit and steady, with the dashed ring (and the badge with how many guns bear on the Jackal).
+    { name: 'fire-firing', state: learned(fight(k, raider(k, 45, -150, 'repositioning'), { firing: true })), at: [300, 1600] },
+    { name: 'fire-jackal', state: learned(fight(jackal, raider(jackal, 150, 70, 'repositioning'), { firing: true })), at: [300] },
+    // Blocked: firing with the raider behind (NO ARC), and knocked out before pressing FIRE: dimmed and dashed.
+    { name: 'fire-no-arc', state: learned(fight(k, raider(k, 40, 160, 'repositioning'), { firing: true })), at: [300] },
+    { name: 'fire-offline', state: learned({ ...fight(k, raider(k, 45, -150, 'repositioning')), systems: { ...k.systems, subsystems: { engines: 0, weapons: k.tick + 6 * 30, shields: 0 } } }), at: [400] },
+    // A boarding pod: BOARD beside the big button, the widest cluster.
+    { name: 'fire-board', state: learned(fight(boarder, raider(boarder, 45, -150, 'repositioning'))), at: [300] },
+    // A calm creature: FIRE, plain (no glow); SCAN may come first while it is new to the catalogue.
+    { name: 'fire-calm', state: learned(fight(k, raider(k, 40, -170, 'repositioning', SHARDLING, { mode: 'idle' }))), at: [300] },
+    // Reduce motion: the glow is steady.
+    { name: 'fire-reduce-motion', state: learned(fight(k, raider(k, 45, -150, 'repositioning'))), at: [300], reduceMotion: true },
   ];
 }
 
@@ -203,6 +235,36 @@ interface Probe {
   encounter: { enemy: { mode: string; cycle: number } | null };
 }
 
+/**
+ * The big button's word, look, size and computed colours, and every other visible HUD part (and the coach card) that
+ * its box or its glow (12 px round it) overlaps. "overlap none" is the pass.
+ */
+async function fireButtonReport(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const b = document.querySelector<HTMLElement>('#action-cluster .act.ctx:not([hidden])');
+    if (b === null) return 'no big button';
+    const r = b.getBoundingClientRect();
+    const glow = 12;
+    const css = getComputedStyle(b);
+    const visible = (e: Element): boolean => {
+      const s = getComputedStyle(e);
+      const q = e.getBoundingClientRect();
+      return !(e as HTMLElement).hidden && s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) > 0.05 && q.width > 0 && q.height > 0;
+    };
+    const ids = ['status', 'center-top', 'objective', 'boss-bar', 'banners', 'sector-name', 'minimap', 'course', 'top-buttons', 'target-card', 'outages', 'toast', 'target-info', 'stick-base', 'combat-alert', 'coach'];
+    const parts = [...ids.map((id) => document.getElementById(id)), ...document.querySelectorAll<HTMLElement>('#action-cluster > :not([hidden])')].filter((e): e is HTMLElement => e !== null && e !== b && visible(e));
+    const hits = parts
+      .filter((e) => {
+        const q = e.getBoundingClientRect();
+        const pad = e.parentElement?.id === 'action-cluster' ? 0 : glow;
+        return q.left < r.right + pad && q.right > r.left - pad && q.top < r.bottom + pad && q.bottom > r.top - pad;
+      })
+      .map((e) => e.id || e.className);
+    const edge = r.right > innerWidth || r.bottom > innerHeight || r.left < 0 || r.top < 0;
+    return `button "${b.innerText.replace(/\s+/g, ' ').trim()}" look ${b.dataset['look'] ?? '-'} fire ${b.dataset['fire'] ?? '-'} ${Math.round(r.width)}x${Math.round(r.height)} at ${Math.round(r.left)},${Math.round(r.top)} bg ${css.backgroundColor} color ${css.color} anim ${css.animationName} overlap ${hits.length === 0 ? 'none' : hits.join(',')}${edge ? ' OFF-SCREEN' : ''}`;
+  });
+}
+
 async function main(): Promise<void> {
   const server = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { cwd: SERVE, stdio: 'ignore' });
   const log: string[] = [];
@@ -213,10 +275,11 @@ async function main(): Promise<void> {
     const views = [
       { name: 'phone', options: { viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } },
       { name: 'pc', options: { viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 } },
-    ] as const;
+      { name: 'laptop', options: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 } },
+    ].filter((v) => VIEWS.includes(v.name));
     for (const view of views) {
       for (const sc of scenarios().filter((x) => ONLY === null || ONLY.includes(x.name))) {
-        if (sc.reduceMotion === true && view.name === 'pc') continue;
+        if (sc.reduceMotion === true && view.name !== 'phone') continue;
         const context = await browser.newContext(view.options);
         if (sc.reduceMotion === true) await context.addInitScript((key) => localStorage.setItem(key, '1'), MOTION_KEY);
         const page = await openWith(context, encodeSave(sc.state, 1000, Date.now()), errors);
@@ -246,6 +309,28 @@ async function main(): Promise<void> {
             const p = await page.evaluate(() => (window as unknown as { beltbornState: () => Probe }).beltbornState());
             const hud = await page.evaluate(() => ({ outages: document.getElementById('outages')?.innerText ?? '', fire: document.querySelector<HTMLElement>('#action-cluster [data-fire]')?.dataset['fire'] ?? null, guns: JSON.stringify((window as unknown as { beltbornGuns?: () => unknown }).beltbornGuns?.() ?? null) }));
             log.push(`${view.name} ${sc.name}-${i + 1}: +${Date.now() - t0}ms tick ${p.tick} target ${p.target} firing ${p.combat.firing} outages "${hud.outages.replace(/\s+/g, ' ').trim()}" fire ${hud.fire} guns ${hud.guns}`);
+            if (sc.name.startsWith('fire-')) log.push(`${view.name} ${sc.name}-${i + 1}: ${await fireButtonReport(page)}`);
+            // The glow over 2.4 s, cropped round the button: stepped frames, a pulse every 2 s.
+            if (i === 0 && (sc.name === 'fire-ready' || sc.name === 'fire-glow' || sc.name === 'fire-reduce-motion')) {
+              const box = await page.locator('#action-cluster .act.ctx:not([hidden])').boundingBox();
+              if (box !== null) {
+                const pad = 28;
+                const size = page.viewportSize()!;
+                const x = Math.max(0, box.x - pad);
+                const y = Math.max(0, box.y - pad);
+                const clip = { x, y, width: Math.min(size.width, box.x + box.width + pad) - x, height: Math.min(size.height, box.y + box.height + pad) - y };
+                const shots: Buffer[] = [];
+                const when: string[] = [];
+                const b0 = Date.now();
+                for (let n = 0; n < 12; n++) {
+                  const wait = b0 + n * 200 - Date.now();
+                  if (wait > 0) await page.waitForTimeout(wait);
+                  when.push(`+${Date.now() - b0}ms`);
+                  shots.push(await page.screenshot({ clip }));
+                }
+                writeFileSync(join(OUT, `${view.name}-${sc.name}-glow.png`), await strip(browser, shots, 6, 1, when));
+              }
+            }
             // Right after the first still, a burst of a firing gun (muzzle flash, recoil, reticle beat) around the ship.
             if (i === 0 && (sc.name === 'firing' || sc.name === 'jackal')) {
               const shots: Buffer[] = [];
@@ -264,11 +349,13 @@ async function main(): Promise<void> {
       }
     }
     // The combat cues rendered offline (synthesis layers; recorded samples are measured in audio/pixellab/clean/index.json).
-    const context = await browser.newContext();
-    const page = await openWith(context, encodeSave(pilot(), 1000, Date.now()), errors);
-    const audio = (await page.evaluate(() => (window as unknown as { beltbornAudioCheck: (wav: boolean) => Promise<{ stats: { id: string; source: string; peakDb: number; rmsDb: number }[] }> }).beltbornAudioCheck(false))) as { stats: { id: string; source: string; peakDb: number; rmsDb: number }[] };
-    writeFileSync(join(OUT, 'audio.json'), `${JSON.stringify(audio.stats.filter((s) => s.id.startsWith('combat.')), null, 2)}\n`);
-    await context.close();
+    if (AUDIO) {
+      const context = await browser.newContext();
+      const page = await openWith(context, encodeSave(pilot(), 1000, Date.now()), errors);
+      const audio = (await page.evaluate(() => (window as unknown as { beltbornAudioCheck: (wav: boolean) => Promise<{ stats: { id: string; source: string; peakDb: number; rmsDb: number }[] }> }).beltbornAudioCheck(false))) as { stats: { id: string; source: string; peakDb: number; rmsDb: number }[] };
+      writeFileSync(join(OUT, 'audio.json'), `${JSON.stringify(audio.stats.filter((s) => s.id.startsWith('combat.')), null, 2)}\n`);
+      await context.close();
+    }
     await browser.close();
   } finally {
     server.kill();

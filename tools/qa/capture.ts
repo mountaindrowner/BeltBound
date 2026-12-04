@@ -351,7 +351,7 @@ class Player {
     return s.encounter.enemy !== null && s.encounter.enemy.encounter !== null;
   }
 
-  /** If a raider is here: make sure it is selected, tap ATTACK, and chase it until it is destroyed or gone. Story encounters are left alone. */
+  /** If a raider is here: make sure it is selected, tap FIRE, and chase it until it is destroyed or gone. Story encounters are left alone. */
   async repel(): Promise<void> {
     for (let round = 0; round < 4; round++) {
       const s = (await this.state()) as Probe & { encounter: { enemy: { id: string; def: string; x: number; y: number; encounter: string | null } | null }; combat: { firing: boolean } };
@@ -377,7 +377,7 @@ class Player {
         if (t.encounter.enemy !== null && t.target !== t.encounter.enemy.id) await this.tapWorld(t.encounter.enemy.x, t.encounter.enemy.y);
         continue;
       }
-      if (!s.combat.firing && (await this.actionText()) === 'ATTACK') await this.page.locator('#btn-action').tap();
+      if (!s.combat.firing && (await this.actionText()) === 'FIRE') await this.page.locator('#btn-action').tap();
       const gone = await this.chaseEnemy(90_000);
       if (gone) this.raiders++;
       else {
@@ -453,7 +453,7 @@ class Player {
       }
       // Guns stop on their own when a hit puts its engines out (so terms or boarding can be offered): finish it.
       // The thumb comes off the stick for the button and goes back down after (a tap's touch would end the stick's).
-      if (!(s as unknown as { combat: { firing: boolean } }).combat.firing && s.target === (e as unknown as { id: string }).id && (await this.actionText()) === 'ATTACK' && (await this.page.locator('#btn-action').isVisible())) {
+      if (!(s as unknown as { combat: { firing: boolean } }).combat.firing && s.target === (e as unknown as { id: string }).id && (await this.actionText()) === 'FIRE' && (await this.page.locator('#btn-action').isVisible())) {
         await this.touch('touchEnd', []);
         await this.page.locator('#btn-action').tap({ timeout: 1500 }).catch(() => undefined);
         await this.touch('touchStart', [{ ...STICK, id }]);
@@ -1699,7 +1699,7 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
   check(post !== undefined && post.sector === 'sector.drift.glass-shoal', 'the Jackal waits in the Shoal');
   const arrived = await travelTo(player, post.x, post.y, 40);
   check(arrived === 'scripted', 'flying into its patch should bring the marked Jackal out');
-  // Close in until it is on screen, tap it, ATTACK, then hold it at ion range until shields are down and its engines dark.
+  // Close in until it is on screen, tap it, FIRE, then hold it at ion range until shields are down and its engines dark.
   type Jackal = Campaign & { encounter: { enemy: { id: string; x: number; y: number; shield: number; hull: number; disabledUntilTick: number; encounter: string | null } | null } };
   let beaten: Jackal | null = null;
   const sid = 870;
@@ -1718,7 +1718,7 @@ async function chapterThree(context: BrowserContext, page0: Page, player0: Playe
     const t = (await player.state()) as Jackal;
     if (t.encounter.enemy === null) break;
     if (t.target !== t.encounter.enemy.id) await player.tapWorld(t.encounter.enemy.x, t.encounter.enemy.y);
-    if ((await player.actionText()) === 'ATTACK') await page.locator('#btn-action').tap();
+    if ((await player.actionText()) === 'FIRE') await page.locator('#btn-action').tap();
     const until2 = Date.now() + 60_000;
     while (Date.now() < until2) {
       const u = (await player.state()) as Jackal;
@@ -1887,7 +1887,7 @@ async function breakerRetreat(browser: Browser, seals: string): Promise<void> {
   check(engaged, 'the Breaker should come about at once');
   s = await state();
   if (s.encounter.enemy && s.target !== s.encounter.enemy.id) await player.tapWorld(s.encounter.enemy.x, s.encounter.enemy.y);
-  if ((await player.actionText()) === 'ATTACK') await page.locator('#btn-action').tap();
+  if ((await player.actionText()) === 'FIRE') await page.locator('#btn-action').tap();
   // Hold off at range until its first telegraph shows on the card; meanwhile the card must never sit on the boss.
   const sid = 880;
   let warned = false;
@@ -1948,7 +1948,7 @@ async function breakerRetreat(browser: Browser, seals: string): Promise<void> {
   await page.waitForTimeout(300);
   await player.shot('109-breaker-withdrew.png');
   check(errors.length === 0, `Breaker console errors: ${errors.join(' | ')}`);
-  log.push(`chapter 3.3 Breaker (from the seals save): refused Kade to his face; the Breaker came about; ATTACK; its telegraph read "${warning}" on the card; the card never covered it (${frames} samples); ran west past the leash ${where} from its post: it pulled back and waits, no tow, hull ${Math.ceil(s.combat.hull / 1000)}`);
+  log.push(`chapter 3.3 Breaker (from the seals save): refused Kade to his face; the Breaker came about; FIRE; its telegraph read "${warning}" on the card; the card never covered it (${frames} samples); ran west past the leash ${where} from its post: it pulled back and waits, no tow, hull ${Math.ceil(s.combat.hull / 1000)}`);
   await fresh.close();
 }
 
@@ -1980,7 +1980,7 @@ function groupHostiles(s: Kepler, group: string): Hostile[] {
 
 /**
  * Fight off a set piece's raiders by touch: the one nearest `guard` first. Close in until it is on screen, tap it,
- * ATTACK, and hold it inside gun range until it is gone, then the next. Deadline in game time. Returns how many went.
+ * FIRE, and hold it inside gun range until it is gone, then the next. Deadline in game time. Returns how many went.
  */
 async function fightGroup(page: Page, player: Player, group: string, guard: (s: Kepler) => { x: number; y: number }, seconds = 150): Promise<number> {
   const state = async (): Promise<Kepler> => (await player.state()) as unknown as Kepler;
@@ -2027,7 +2027,7 @@ async function fightGroup(page: Page, player: Player, group: string, guard: (s: 
       if (trace.length < 12) trace.push(`${h.id} ${e ? `at ${Math.round(e.x - s.ship.x)},${Math.round(e.y - s.ship.y)}` : 'gone'} → ${selected ? 'selected' : `target ${(await state()).target}`}`);
       continue;
     }
-    if ((await player.actionText()) === 'ATTACK' && (await page.locator('#btn-action').isVisible())) await page.locator('#btn-action').tap({ timeout: 1500 }).catch(() => undefined);
+    if ((await player.actionText()) === 'FIRE' && (await page.locator('#btn-action').isVisible())) await page.locator('#btn-action').tap({ timeout: 1500 }).catch(() => undefined);
     // Hold it at gun range until it goes (or the selection moves on).
     const fightUntil = s.tick + 60 * 30;
     for (;;) {
@@ -2670,7 +2670,7 @@ async function flyJackal(page: Page, player: Player, jackal: string): Promise<vo
 /**
  * The Crownbreaker, on its own page from the save made at the start of 4.3. Prepared: the Jackal taken in 3.2 is
  * parked at Crown Watch with the pilot's spare guns (as tests/integration/chapter4.test.ts parks it); everything else
- * is the campaign's own save. By touch: dock, fly the Jackal, refuse Kade to his face, ATTACK; pickets first, the heat
+ * is the campaign's own save. By touch: dock, fly the Jackal, refuse Kade to his face, FIRE; pickets first, the heat
  * bar to an overheat lockout, the defence line, the card never on the boss; when the hull runs low, a run past the
  * leash (it goes back to its post and waits from the phase it reached), a repair at Crown Watch and back in, until
  * the first phase change (the shield wall). The later phases are met from the game's own checkpoint (a boss
@@ -2781,7 +2781,7 @@ async function crownbreakerFight(browser: Browser, crownSave: string): Promise<v
           await player.tapHostile(aim.id);
           continue;
         }
-      } else if (!t.combat.firing && (await player.actionText()) === 'ATTACK' && (await page.locator('#btn-action').isVisible())) {
+      } else if (!t.combat.firing && (await player.actionText()) === 'FIRE' && (await page.locator('#btn-action').isVisible())) {
         // Off the stick for the button (a tap's touch would end the stick's), back on it next time round.
         await player.releaseStick();
         await page.locator('#btn-action').tap({ timeout: 1500 }).catch(() => undefined);
@@ -2938,7 +2938,7 @@ async function crownbreakerFight(browser: Browser, crownSave: string): Promise<v
   check((await objectiveOf(page)) === FIGHT_HUD, `the fight should still be the job: ${await objectiveOf(page)}`);
   await page.waitForTimeout(300);
   await player.shot('137-crownbreaker-withdrew.png');
-  log.push(`chapter 4.3 Crownbreaker (from the 4.3 save; prepared: the Jackal parked at Crown Watch with the spare ${guns.map((g) => g.replace('module.weapon.', '')).join(', ')}): flew the Jackal out of the hangar by touch; refused Kade to his face; the card read "${cardName}" and "${cardDefence}"; ATTACK, pickets first; ${retreats} retreat(s) past the leash with a repair at Crown Watch, ${tows} tow(s); the shield wall came up (${wallBy}); ran ${where} from its post: it went back and waits from phase ${reached + 1}, no tow, hull ${Math.ceil(s.combat.hull / 1000)}`);
+  log.push(`chapter 4.3 Crownbreaker (from the 4.3 save; prepared: the Jackal parked at Crown Watch with the spare ${guns.map((g) => g.replace('module.weapon.', '')).join(', ')}): flew the Jackal out of the hangar by touch; refused Kade to his face; the card read "${cardName}" and "${cardDefence}"; FIRE, pickets first; ${retreats} retreat(s) past the leash with a repair at Crown Watch, ${tows} tow(s); the shield wall came up (${wallBy}); ran ${where} from its post: it went back and waits from phase ${reached + 1}, no tow, hull ${Math.ceil(s.combat.hull / 1000)}`);
 
   // The later phases from the checkpoint, saved just above the next threshold.
   for (const [phase, hullPermille, shotName] of [[1, 560, '138-crownbreaker-ram-run.png'], [2, 190, '139-crownbreaker-missile-salvo.png']] as const) {
@@ -3381,7 +3381,7 @@ try {
     await page.waitForFunction(() => (window as unknown as { beltbornState: () => { encounter: { enemy: unknown } } }).beltbornState().encounter.enemy !== null, undefined, { timeout: 15_000 });
     const raider = (await story()).encounter.enemy!;
     if ((await player.state()).target !== raider.id) await player.tapWorld(raider.x, raider.y);
-    check(((await page.locator('#btn-action').getAttribute('data-label')) ?? '') === 'ATTACK', 'the raider should be selectable with ATTACK');
+    check(((await page.locator('#btn-action').getAttribute('data-label')) ?? '') === 'FIRE', 'the raider should be selectable with FIRE');
     await page.locator('#btn-action').tap();
     const drove = await player.chaseEnemy(70_000);
     check(drove && (await story()).encounter.defeated === 1, 'the raider at the Tallow should have been destroyed');
@@ -3714,7 +3714,7 @@ try {
       const { page, player, errors } = await open(fresh, '?e2e=1');
       await page.waitForFunction(() => (window as unknown as { beltbornState: () => { encounter: { enemy: unknown } } }).beltbornState().encounter.enemy !== null, undefined, { timeout: 10_000 });
       await page.waitForTimeout(400);
-      check(((await page.locator('#btn-action').getAttribute('data-label')) ?? '') === 'ATTACK', 'the pirate should be auto-selected with ATTACK offered');
+      check(((await page.locator('#btn-action').getAttribute('data-label')) ?? '') === 'FIRE', 'the pirate should be auto-selected with FIRE offered');
       await player.shot('18-pirate-inbound.png');
       const before = await player.state();
       await page.locator('#btn-action').tap();
@@ -3726,7 +3726,7 @@ try {
       check(after.credits === before.credits + 350, `bounty should be exactly 350 Cr (got ${after.credits - before.credits})`);
       await page.waitForTimeout(300);
       await player.shot('20-pirate-destroyed.png');
-      log.push(`first pirate: auto-selected, fought with ATTACK and the stick, destroyed for +350 Cr; Kestrel finished at hull ${Math.ceil(after.combat.hull / 1000)}, shield ${Math.ceil(after.combat.shield / 1000)}`);
+      log.push(`first pirate: auto-selected, fought with FIRE and the stick, destroyed for +350 Cr; Kestrel finished at hull ${Math.ceil(after.combat.hull / 1000)}, shield ${Math.ceil(after.combat.shield / 1000)}`);
       check(errors.length === 0, `combat console errors: ${errors.join(' | ')}`);
       await fresh.close();
     }
@@ -3742,7 +3742,7 @@ try {
       const { page, player, errors } = await open(fresh, '?e2e=1');
       await page.waitForFunction(() => (window as unknown as { beltbornState: () => { encounter: { enemy: unknown } } }).beltbornState().encounter.enemy !== null, undefined, { timeout: 10_000 });
       await page.waitForTimeout(400);
-      check(((await page.locator('#btn-action2').getAttribute('data-label')) ?? '') === 'BOARD', 'a boarding pod should offer BOARD beside ATTACK');
+      check(((await page.locator('#btn-action2').getAttribute('data-label')) ?? '') === 'BOARD', 'a boarding pod should offer BOARD beside FIRE');
       check(await page.locator('#btn-action2').isDisabled(), 'BOARD should be unavailable while its shields are up');
       await page.locator('#btn-action').tap();
       // Hold the pirate in the stick's sights until the ion cannon knocks its engines out.

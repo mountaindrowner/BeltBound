@@ -1,0 +1,68 @@
+phone fire-ready-1: +508ms tick 15 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":0,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+phone fire-ready-1: button "FIRE" look glow fire ready 130x90 at 702,290 bg rgb(195, 84, 84) color rgb(255, 214, 168) anim fire-glow overlap none
+phone fire-ready-2: +3146ms tick 94 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}]
+phone fire-ready-2: button "FIRE" look glow fire ready 130x90 at 702,290 bg rgb(195, 84, 84) color rgb(255, 214, 168) anim fire-glow overlap none
+phone fire-glow-1: +451ms tick 13 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":0,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+phone fire-glow-1: button "FIRE" look glow fire ready 130x90 at 702,290 bg rgb(195, 84, 84) color rgb(255, 214, 168) anim fire-glow overlap none
+phone fire-far-1: +433ms tick 17 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":0,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+phone fire-far-1: button "FIRE" look glow fire ready 130x90 at 702,290 bg rgb(195, 84, 84) color rgb(255, 214, 168) anim fire-glow overlap none
+phone fire-firing-1: +477ms tick 14 target enemy.instance.70 firing true outages "" fire firing guns [{"slot":"weapon-1","degrees":0,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1333}]
+phone fire-firing-1: button "FIRING" look lit fire firing 130x90 at 702,290 bg rgb(239, 130, 105) color rgb(8, 13, 25) anim none overlap none
+phone fire-firing-2: +1818ms tick 54 target enemy.instance.70 firing true outages "" fire no-arc guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}]
+phone fire-firing-2: button "NO ARC" look blocked fire no-arc 130x90 at 702,290 bg rgba(8, 13, 25, 0.8) color rgb(255, 225, 160) anim none overlap none
+phone fire-jackal-1: +534ms tick 18 target enemy.instance.70 firing true outages "" fire firing guns [{"slot":"weapon-1","degrees":101,"parked":false,"tick":null,"visible":true,"x":-1498,"y":1338},{"slot":"weapon-2","degrees":169,"parked":true,"tick":14855512,"visible":true,"x":-1510,"y":1356},{"slot":"weapon-3","degrees":101,"parked":false,"tick":null,"visible":true,"x":-1484,"y":1341}]
+phone fire-jackal-1: button "FIRING 2/3" look lit fire firing 130x90 at 702,290 bg rgb(239, 130, 105) color rgb(8, 13, 25) anim none overlap none
+phone fire-no-arc-1: +477ms tick 16 target enemy.instance.70 firing true outages "" fire no-arc guns [{"slot":"weapon-1","degrees":17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}]
+phone fire-no-arc-1: button "NO ARC" look blocked fire no-arc 130x90 at 702,290 bg rgba(8, 13, 25, 0.8) color rgb(255, 225, 160) anim none overlap none
+phone fire-offline-1: +547ms tick 17 target enemy.instance.70 firing false outages "GUNS OFFLINE 6s Heavy hull damage jammed your guns. They restart by themselves." fire guns-down guns [{"slot":"weapon-1","degrees":-6,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+phone fire-offline-1: button "FIRE" look blocked fire guns-down 130x90 at 702,290 bg rgba(8, 13, 25, 0.8) color rgb(255, 225, 160) anim none overlap none
+phone fire-board-1: +440ms tick 15 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":0,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+phone fire-board-1: button "FIRE" look glow fire ready 130x90 at 702,290 bg rgb(195, 84, 84) color rgb(255, 214, 168) anim fire-glow overlap none
+phone fire-calm-1: +431ms tick 16 target enemy.instance.70 firing false outages "" fire null guns [{"slot":"weapon-1","degrees":11,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+phone fire-calm-1: button "SCAN" look - fire - 104x72 at 728,308 bg rgba(9, 15, 30, 0.8) color rgb(116, 197, 179) anim none overlap none
+phone fire-reduce-motion-1: +437ms tick 19 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":-6,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+phone fire-reduce-motion-1: button "FIRE" look glow fire ready 130x90 at 702,290 bg rgb(195, 84, 84) color rgb(255, 214, 168) anim none overlap none
+pc fire-ready-1: +413ms tick 15 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":0,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+pc fire-ready-1: button "FIRE" look glow fire ready 169x117 at 1419,773 bg rgb(195, 84, 84) color rgb(255, 214, 168) anim fire-glow overlap none
+pc fire-ready-2: +2910ms tick 90 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}]
+pc fire-ready-2: button "FIRE" look glow fire ready 169x117 at 1419,773 bg rgb(195, 84, 84) color rgb(255, 214, 168) anim fire-glow overlap none
+pc fire-glow-1: +415ms tick 16 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":0,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+pc fire-glow-1: button "FIRE" look glow fire ready 169x117 at 1419,773 bg rgb(195, 84, 84) color rgb(255, 214, 168) anim fire-glow overlap none
+pc fire-far-1: +437ms tick 14 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":0,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+pc fire-far-1: button "FIRE" look glow fire ready 169x117 at 1419,773 bg rgb(195, 84, 84) color rgb(255, 214, 168) anim fire-glow overlap none
+pc fire-firing-1: +432ms tick 16 target enemy.instance.70 firing true outages "" fire firing guns [{"slot":"weapon-1","degrees":0,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+pc fire-firing-1: button "FIRING" look lit fire firing 169x117 at 1419,773 bg rgb(239, 130, 105) color rgb(8, 13, 25) anim none overlap none
+pc fire-firing-2: +1752ms tick 55 target enemy.instance.70 firing true outages "" fire no-arc guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}]
+pc fire-firing-2: button "NO ARC" look blocked fire no-arc 169x117 at 1419,773 bg rgba(8, 13, 25, 0.8) color rgb(255, 225, 160) anim none overlap none
+pc fire-jackal-1: +484ms tick 16 target enemy.instance.70 firing true outages "" fire firing guns [{"slot":"weapon-1","degrees":101,"parked":false,"tick":null,"visible":true,"x":-1498,"y":1338},{"slot":"weapon-2","degrees":169,"parked":true,"tick":14855512,"visible":true,"x":-1510,"y":1356},{"slot":"weapon-3","degrees":101,"parked":false,"tick":null,"visible":true,"x":-1485,"y":1341}]
+pc fire-jackal-1: button "FIRING 2/3" look lit fire firing 169x117 at 1419,773 bg rgb(239, 130, 105) color rgb(8, 13, 25) anim none overlap none
+pc fire-no-arc-1: +438ms tick 17 target enemy.instance.70 firing true outages "" fire no-arc guns [{"slot":"weapon-1","degrees":17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}]
+pc fire-no-arc-1: button "NO ARC" look blocked fire no-arc 169x117 at 1419,773 bg rgba(8, 13, 25, 0.8) color rgb(255, 225, 160) anim none overlap none
+pc fire-offline-1: +575ms tick 19 target enemy.instance.70 firing false outages "GUNS OFFLINE 6s Heavy hull damage jammed your guns. They restart by themselves." fire guns-down guns [{"slot":"weapon-1","degrees":-6,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+pc fire-offline-1: button "FIRE" look blocked fire guns-down 169x117 at 1419,773 bg rgba(8, 13, 25, 0.8) color rgb(255, 225, 160) anim none overlap none
+pc fire-board-1: +436ms tick 14 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":0,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+pc fire-board-1: button "FIRE" look glow fire ready 169x117 at 1419,773 bg rgb(195, 84, 84) color rgb(255, 214, 168) anim fire-glow overlap none
+pc fire-calm-1: +446ms tick 15 target enemy.instance.70 firing false outages "" fire null guns [{"slot":"weapon-1","degrees":11,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+pc fire-calm-1: button "SCAN" look - fire - 135x94 at 1453,796 bg rgba(9, 15, 30, 0.8) color rgb(116, 197, 179) anim none overlap none
+laptop fire-ready-1: +436ms tick 15 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":0,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+laptop fire-ready-1: button "FIRE" look glow fire ready 150x104 at 1119,607 bg rgb(195, 84, 84) color rgb(255, 214, 168) anim fire-glow overlap none
+laptop fire-ready-2: +2975ms tick 91 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}]
+laptop fire-ready-2: button "FIRE" look glow fire ready 150x104 at 1119,607 bg rgb(195, 84, 84) color rgb(255, 214, 168) anim fire-glow overlap none
+laptop fire-glow-1: +436ms tick 13 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":0,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+laptop fire-glow-1: button "FIRE" look glow fire ready 150x104 at 1119,607 bg rgb(195, 84, 84) color rgb(255, 214, 168) anim fire-glow overlap none
+laptop fire-far-1: +464ms tick 14 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":0,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+laptop fire-far-1: button "FIRE" look glow fire ready 150x104 at 1119,607 bg rgb(195, 84, 84) color rgb(255, 214, 168) anim fire-glow overlap none
+laptop fire-firing-1: +457ms tick 12 target enemy.instance.70 firing true outages "" fire firing guns [{"slot":"weapon-1","degrees":0,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+laptop fire-firing-1: button "FIRING" look lit fire firing 150x104 at 1119,607 bg rgb(239, 130, 105) color rgb(8, 13, 25) anim none overlap none
+laptop fire-firing-2: +1749ms tick 50 target enemy.instance.70 firing true outages "" fire no-arc guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}]
+laptop fire-firing-2: button "NO ARC" look blocked fire no-arc 150x104 at 1119,607 bg rgba(8, 13, 25, 0.8) color rgb(255, 225, 160) anim none overlap none
+laptop fire-jackal-1: +460ms tick 18 target enemy.instance.70 firing true outages "" fire firing guns [{"slot":"weapon-1","degrees":101,"parked":false,"tick":null,"visible":true,"x":-1498,"y":1338},{"slot":"weapon-2","degrees":169,"parked":true,"tick":14855512,"visible":true,"x":-1510,"y":1356},{"slot":"weapon-3","degrees":101,"parked":false,"tick":null,"visible":true,"x":-1484,"y":1341}]
+laptop fire-jackal-1: button "FIRING 2/3" look lit fire firing 150x104 at 1119,607 bg rgb(239, 130, 105) color rgb(8, 13, 25) anim none overlap none
+laptop fire-no-arc-1: +452ms tick 17 target enemy.instance.70 firing true outages "" fire no-arc guns [{"slot":"weapon-1","degrees":17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}]
+laptop fire-no-arc-1: button "NO ARC" look blocked fire no-arc 150x104 at 1119,607 bg rgba(8, 13, 25, 0.8) color rgb(255, 225, 160) anim none overlap none
+laptop fire-offline-1: +537ms tick 18 target enemy.instance.70 firing false outages "GUNS OFFLINE 6s Heavy hull damage jammed your guns. They restart by themselves." fire guns-down guns [{"slot":"weapon-1","degrees":-6,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+laptop fire-offline-1: button "FIRE" look blocked fire guns-down 150x104 at 1119,607 bg rgba(8, 13, 25, 0.8) color rgb(255, 225, 160) anim none overlap none
+laptop fire-board-1: +396ms tick 17 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":-6,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+laptop fire-board-1: button "FIRE" look glow fire ready 150x104 at 1119,607 bg rgb(195, 84, 84) color rgb(255, 214, 168) anim fire-glow overlap none
+laptop fire-calm-1: +397ms tick 16 target enemy.instance.70 firing false outages "" fire null guns [{"slot":"weapon-1","degrees":11,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+laptop fire-calm-1: button "SCAN" look - fire - 120x83 at 1148,627 bg rgba(9, 15, 30, 0.8) color rgb(116, 197, 179) anim none overlap none
