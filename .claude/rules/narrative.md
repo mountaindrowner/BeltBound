@@ -16,3 +16,4 @@ paths:
 - Verify every number, distance, direction and UI claim against content and code.
 - A speaker needs a voice card before lines are written; new cards go to the owner for review.
 - Every dialogue line is voiced (M5-VOICE-03, one clip per page; recipes in `audio/voice/lines/`). A wording change means re-rendering that clip (`tools/voice/lines.ts`, then `tools/voice/render.ts`) in the same change; a new speaker needs a `cast.json` entry that passes `tests/unit/voice-cast.test.ts`.
+- Tension from pauses (owner, 2026-12-04): write emotion and tension with pauses, ellipses (`…`), short sentences and fragments, not emotion labels or "not X, but Y" contrasts. Applies to most of the cast and to writing generally; see the skill's house voice 4a.

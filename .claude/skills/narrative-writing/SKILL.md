@@ -46,6 +46,7 @@ More than three forced conversations without play in between: review the sequenc
 2. Each speaker has a present goal, a knowledge limit, a relationship, a way of thinking. Let them disagree.
 3. Information once, when it matters. Leave the inferable unsaid.
 4. Ordinary punctuation, varied syntax. **No em dashes** in new player-facing text unless the owner approves a voice-specific use; don't swap them mechanically for commas or colons, rebuild the sentence.
+4a. **Tension from pauses (owner, 2026-12-04, from the voice review of Rook; applies to most of the cast and to writing generally).** Build emotion and tension with rhythm and grammar, not with labels or contrasts: tactical pauses, an ellipsis (`…`) where a speaker hesitates, trails off or lets a threat sit, a short sentence after a long one, a fragment, a question left unanswered. Pauses are voiced: the voice renderer reads `…` as a pause; listen to the clip to check the space is heard. Use them where the moment earns it, not on every line; comic and brisk speakers (Klykk patter, Nimbri jingles) still move fast. The owner flagged the opposite as AI-sounding: "not X, but Y" contrasts (T04) and mirrored cadence (T06) on Varga and Quill.
 5. Cut stock emphasis, interchangeable metaphor, emotion labels, filler reactions, generic wisdom, recaps.
 6. The scene changes something concrete; control returns to the player as soon as its job is done.
 7. Ideas come from the Reach's rules, the player's verbs, resources and character motives, not genre tropes.
