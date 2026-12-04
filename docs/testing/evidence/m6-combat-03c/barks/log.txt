@@ -1,0 +1,22 @@
+phone start 0.2s approach
+phone start 1.0s approach
+phone start 1.8s approach
+phone start 2.6s attack ALERT PIP
+phone start 3.6s attack ALERT tgt PIP
+phone start 4.6s attack ALERT tgt PIP
+phone start bark 2.4s approach PIP "Recording, in case of a tow."
+phone outage-1: +623ms tick 18 target enemy.instance.70 firing true outages "GUNS OFFLINE 5s Heavy hull damage jammed your guns. They restart by themselves." fire guns-down guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":16769440,"visible":true,"x":-1495,"y":1332}] bark -
+phone outage-2: +2631ms tick 76 target enemy.instance.70 firing true outages "GUNS OFFLINE 3s Heavy hull damage jammed your guns. They restart by themselves." fire guns-down guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}] bark bark.system-out.1 "That hit tripped a breaker." at 2
+phone hull-1: +758ms tick 21 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":0,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}] bark bark.hull-low.1 "Hull 25%, and I live here." at 1
+phone hull-2: +1687ms tick 48 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}] bark bark.hull-low.1 "Hull 25%, and I live here." at 0
+pc start 0.3s approach
+pc start 1.0s approach
+pc start 1.8s approach
+pc start 2.6s attack ALERT PIP
+pc start 3.5s attack ALERT tgt PIP
+pc start 4.4s attack ALERT tgt PIP
+pc start bark 2.6s attack ALERT PIP "Recording, in case of a tow."
+pc outage-1: +572ms tick 16 target enemy.instance.70 firing true outages "GUNS OFFLINE 5s Heavy hull damage jammed your guns. They restart by themselves." fire guns-down guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":16769440,"visible":true,"x":-1495,"y":1332}] bark -
+pc outage-2: +2554ms tick 69 target enemy.instance.70 firing true outages "GUNS OFFLINE 3s Heavy hull damage jammed your guns. They restart by themselves." fire guns-down guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}] bark bark.system-out.1 "That hit tripped a breaker." at 1
+pc hull-1: +753ms tick 17 target null firing false outages "" fire null guns [{"slot":"weapon-1","degrees":0,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}] bark bark.hull-low.1 "Hull 25%, and I live here." at 1
+pc hull-2: +1664ms tick 41 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":16769440,"visible":true,"x":-1495,"y":1332}] bark bark.hull-low.1 "Hull 25%, and I live here." at 1

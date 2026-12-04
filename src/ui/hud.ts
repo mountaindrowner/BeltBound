@@ -16,7 +16,7 @@ import './flight-hud.css';
  */
 
 /** The HUD boxes edge markers must not sit under (M4-12). */
-const BOX_IDS = ['status', 'objective', 'expedition', 'boss-bar', 'banners', 'top-buttons', 'minimap', 'course', 'target-card', 'action-cluster', 'sector-name', 'coach', 'combat-alert'] as const;
+const BOX_IDS = ['status', 'objective', 'expedition', 'boss-bar', 'banners', 'top-buttons', 'minimap', 'course', 'target-card', 'action-cluster', 'sector-name', 'coach', 'combat-alert', 'pip-bark'] as const;
 /** The boxes the target chip keeps off. */
 const CHIP_AVOID = ['status', 'objective', 'expedition', 'boss-bar', 'banners', 'top-buttons', 'minimap', 'course', 'action-cluster', 'toast'] as const;
 /** HUD geometry is re-measured this often (frames), and at once after a layout change. */

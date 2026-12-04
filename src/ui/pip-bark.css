@@ -1,0 +1,49 @@
+/* PIP's combat barks (M6-COMBAT-03c): his name and one short line, styled like his lesson cards in flight (coach.css
+   .coach-card.compact) but smaller and with no buttons. Placed by src/ui/pip-bark.ts; never takes a tap. */
+#pip-bark {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: min(calc(300px * var(--ui-k)), 40vw);
+  padding: 4px 10px 5px 8px;
+  font-size: 0.86em;
+  line-height: 1.3;
+  color: var(--steel-4);
+  background: rgb(8 13 25 / 92%);
+  border: 1px solid var(--teal-3);
+  box-shadow: 0 0 0 2px rgb(8 13 25 / 70%);
+  pointer-events: none;
+}
+
+#pip-bark b {
+  flex: none;
+  font-size: 0.86em;
+  font-weight: normal;
+  letter-spacing: 0.16em;
+  color: var(--teal-3);
+}
+
+body.info-open #pip-bark {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion) #pip-bark.show {
+    animation: pip-bark-in 0.15s steps(3, end) both;
+  }
+}
+
+@keyframes pip-bark-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
