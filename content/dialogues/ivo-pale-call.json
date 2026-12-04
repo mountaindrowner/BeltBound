@@ -5,7 +5,7 @@
     "call": {
       "voice": "ivo-pale-call.call",
       "speaker": "Ivo Serrat",
-      "text": "Ivo, at Ore Crown. You've heard Rill's song; the Union hall has been humming it all morning.\nHere's why I care: a power core needs xenon, and the only xenon in the Reach is frozen into that comet.\nNo xenon, no cores. No cores, no shipyard.",
+      "text": "Ivo, at Ore Crown. You've heard Rill's song; the Union hall has been humming it all morning.\nHere's why I care: a power core needs xenon, and the only xenon in the Reach is frozen into that comet.\nAnd a shipyard needs cores.",
       "choices": [
         {"id": "licence", "text": "What do you need from me?", "next": "licence", "effects": []},
         {"id": "cores", "text": "Cores for what?", "next": "cores", "effects": []}

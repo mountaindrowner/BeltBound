@@ -101,7 +101,7 @@
     "register": {
       "voice": "banda-crown-watch.register",
       "speaker": "Oriel Banda",
-      "text": "A settled deed for Ore Crown. I am going to register it, and then I am going to sit very still for a moment.\nWhoever it came from, this office registers a valid deed. Charter, section one: the oldest rule we have.",
+      "text": "A settled deed for Ore Crown. I am going to register it.\nAnd then… I am going to sit very still for a moment.\nWhoever it came from, this office registers a valid deed. Charter, section one: the oldest rule we have.",
       "choices": [{ "id": "register", "text": "Register it.", "next": "registered", "effects": [{ "type": "flag", "key": "deed.registered" }] }]
     },
     "registered": {

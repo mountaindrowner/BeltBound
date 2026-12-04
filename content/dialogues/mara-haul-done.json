@@ -39,7 +39,7 @@
       "voice": "mara-haul-done.sore-winner",
       "speaker": "Mara Venn",
       "expression": "pleased",
-      "text": "Venn. You finished. I'd already won, but you finished. That's the bit I'll remember.",
+      "text": "Venn. You finished. I'd already won… but you finished. That's the bit I'll remember.",
       "choices": [
         {"id": "ok", "text": "Me too.", "next": null, "effects": []}
       ]

@@ -20,7 +20,7 @@
     "hail": {
       "voice": ["vess-salvage-broker.hail", "vess-salvage-broker.hail.p2"],
       "speaker": "Vess Nine",
-      "text": "Vess Nine, salvage broker. Do not mind the size of the ship; mind the price on the board.\n\nI buy what the Armada gives up, by weight and by proof.\nBring me what you pulled off a hull, not what you heard was on one.",
+      "text": "Vess Nine, salvage broker. Do not mind the size of the ship; mind the price on the board.\n\nI buy what the Armada gives up, by weight and by proof.\nBring me what you pulled off a hull.\nWhat you heard was on one, I can hear for free.",
       "choices": [
         {
           "id": "offer",
@@ -110,7 +110,7 @@
     "cut": {
       "voice": ["vess-salvage-broker.cut", "vess-salvage-broker.cut.p2"],
       "speaker": "Vess Nine",
-      "text": "Six in the hundred, the same as anyone off the ledger. Sorrel's captains pay two.\n\nI cannot change what the Compact's brokers charge. I can change what you know.\nThe four in the hundred you lose on a hold of carbon is less than one good hull is worth, and I know where the good hulls are.\nAsk anyone I have outbid.",
+      "text": "Six in the hundred, the same as anyone off the ledger. Sorrel's captains pay two.\n\nI cannot change what the Compact's brokers charge.\nThe four in the hundred you lose on a hold of carbon is less than one good hull is worth, and I know where the good hulls are.\nAsk anyone I have outbid.",
       "choices": [
         {
           "id": "deal",
@@ -135,7 +135,7 @@
     "dealt-now": {
       "voice": ["vess-salvage-broker.dealt-now", "vess-salvage-broker.dealt-now.p2"],
       "speaker": "Vess Nine",
-      "text": "Done. The manifest is on your [[MAP]], and the charges are in your hold; do not sell them, they are a gift and I will know.\n\nOne more thing, nobody's captain.\nKade of the Red Wake sits in the middle of the Armada like a tax.\nPilots with no papers find him easier to talk to. Pilots with papers find him harder to forget.",
+      "text": "Done. The manifest is on your [[MAP]], and the charges are in your hold; do not sell them, they are a gift and I will know.\n\nOne more thing, nobody's captain.\nKade of the Red Wake sits in the middle of the Armada like a tax.\nPilots with no papers find him easier to talk to.\nCount your fingers after.",
       "choices": [
         {
           "id": "bye",

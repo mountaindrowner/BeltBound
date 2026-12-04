@@ -5,7 +5,7 @@
     "call": {
       "voice": "auntie-ool-route-call.call",
       "speaker": "Auntie Ool",
-      "text": "...Four hundred and twelve. ...You launched. I felt the Watch's books open, like a window. ...Here is your route, dear. It is true.",
+      "text": "…Four hundred and twelve. …You launched. I felt the Watch's books open, like a window. …Here is your route, dear. It is true.",
       "choices": [
         {"id": "go", "text": "Go on, Auntie.", "next": "route", "effects": []}
       ]
@@ -13,7 +13,7 @@
     "route": {
       "voice": ["auntie-ool-route-call.route", "auntie-ool-route-call.route.p2", "auntie-ool-route-call.route.p3", "auntie-ool-route-call.route.p4"],
       "speaker": "Auntie Ool",
-      "text": "...The Tail Field: its ice falls from the north in walls.\nTwo columns of clear water: one three hundred east of the middle, one fourteen hundred west of it.\n\n...Half a turn later the crosswind comes, blowing west along the Sweep.\nSit in the Sweep's own channel and it passes you by.\n\n...In the Deep Core the shards come up from the south-west.\nOne channel runs through the heart.\n\n...Wear a scarf. Comets can smell fear.",
+      "text": "…The Tail Field: its ice falls from the north in walls.\nTwo columns of clear water: one three hundred east of the middle, one fourteen hundred west of it.\n\n…Half a turn later the crosswind comes, blowing west along the Sweep.\nSit in the Sweep's own channel and it passes you by.\n\n…In the Deep Core the shards come up from the south-west.\nOne channel runs through the heart.\n\n…Wear a scarf. Comets can smell fear.",
       "choices": [
         {"id": "advice", "text": "And the advice?", "next": "advice", "effects": []},
         {"id": "ok", "text": "Thank you, Auntie.", "next": null, "effects": []}
@@ -23,7 +23,7 @@
       "voice": "auntie-ool-route-call.advice",
       "speaker": "Auntie Ool",
       "expression": "pleased",
-      "text": "...Never haul hungry.\nNever trust a comet that is quiet.\nNever sell ice to an Ool; we only want to look at it.\n...One of those is wrong. Possibly two.",
+      "text": "…Never haul hungry.\nNever trust a comet that is quiet.\nNever sell ice to an Ool; we only want to look at it.\n…One of those is wrong. Possibly two.",
       "choices": [
         {"id": "which", "text": "Which ones?", "next": "which", "effects": []},
         {"id": "ok", "text": "I'll remember.", "next": null, "effects": []}
@@ -32,7 +32,7 @@
     "which": {
       "voice": "auntie-ool-route-call.which",
       "speaker": "Auntie Ool",
-      "text": "...The ones you will remember, dear.",
+      "text": "…The ones you will remember, dear.",
       "choices": [
         {"id": "ok", "text": "Of course, Auntie.", "next": null, "effects": []}
       ]

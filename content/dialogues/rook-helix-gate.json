@@ -26,7 +26,7 @@
     "costed": {
       "voice": ["rook-helix-gate.costed", "rook-helix-gate.costed.p2"],
       "speaker": "Director Sable Rook",
-      "text": "The costed version, then. Helix filed on the Crown one day before the Union. Under our charter that settles it; under theirs nothing does.\n\nEleven years of lawyers has cost us more than the first decade of nickel would have earned.\nAn asset that produces nothing is not a dispute, captain. It is a write-off with a beacon on it.",
+      "text": "The costed version, then. Helix filed on the Crown one day before the Union. Under our charter that settles it; under theirs nothing does.\n\nEleven years of lawyers has cost us more than the first decade of nickel would have earned.\nAn asset that produces nothing, captain… is a write-off with a beacon on it.",
       "choices": [
         { "id": "price", "text": "So what is Helix offering?", "next": "price", "effects": [{ "type": "flag", "key": "crown.helix-heard" }] },
         { "id": "union", "text": "The Union says work makes a claim.", "next": "union-view", "effects": [{ "type": "flag", "key": "crown.helix-heard" }] }
@@ -120,7 +120,7 @@
     "why": {
       "voice": ["rook-helix-gate.why", "rook-helix-gate.why.p2"],
       "speaker": "Director Sable Rook",
-      "text": "Because the Union buying Helix alloy to supply a Union outpost is the most profitable sentence I have heard this year.\n\nHelix does not need to own the Crown, captain. We need the Crown to produce.\nWho signs the forms is a detail.",
+      "text": "Because the Union buying Helix alloy to supply a Union outpost is the most profitable sentence I have heard this year.\n\nHelix needs the Crown to produce, captain.\nWho signs the forms is a detail.",
       "choices": [{ "id": "bye", "text": "A detail.", "next": null, "effects": [] }]
     },
     "permit-holder": {
@@ -154,7 +154,7 @@
     "ship": {
       "voice": ["rook-helix-gate.ship", "rook-helix-gate.ship.p2"],
       "speaker": "Director Sable Rook",
-      "text": "Slowly. It was built to survive fleets, not one captain.\nIts generator throws a shield wall when it is hurt, and ion fire overloads a generator fastest.\n\nAnd it rams, which is not in the design specification. I would know; I signed it.",
+      "text": "Slowly.\nIt was built to survive fleets… and you are one captain.\nIts generator throws a shield wall when it is hurt, and ion fire overloads a generator fastest.\n\nAnd it rams, which is not in the design specification. I would know.\n…I signed it.",
       "choices": [{ "id": "bye", "text": "Ion fire. Understood.", "next": null, "effects": [] }]
     },
     "after": {

@@ -17,7 +17,7 @@
       "voice": ["kade-after-breaker.hurt", "kade-after-breaker.hurt.p2"],
       "speaker": "Captain Kade",
       "expression": "rueful",
-      "text": "I am fine. The Breaker is not, and I have entered her under losses. It is a short column, and your name is the only one in it.\n\nThe Red Wake does not die in lifeboats; it gets picked up, and then it builds something bigger.\nYou will see it. I will make sure you are the first to.",
+      "text": "I am fine. The Breaker is not, and I have entered her under losses. It is a short column, and your name is the only one in it.\n\nThe Red Wake does not die in lifeboats; it gets picked up, and then it builds something bigger.\nYou will see it.\n…I will make sure you are the first to.",
       "choices": [{ "id": "ok", "text": "I'll be watching.", "next": null, "effects": [] }]
     },
     "carbon": {

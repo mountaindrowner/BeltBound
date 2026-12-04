@@ -20,7 +20,7 @@
       "voice": ["quill-glass-after.hunted", "quill-glass-after.hunted.p2"],
       "speaker": "Dr. Lian Quill",
       "expression": "grave",
-      "text": "She is down. The shoals settled within the minute; it was the ringing, after all.\nI am not going to tell you it was wrong, captain. She was in pain and you ended it.\n\nHer chitin is good shell; the Lab will buy it, or an advanced lab will use it.\nFarwatch will keep her song in the archive.",
+      "text": "She is down. The shoals settled within the minute; it was the ringing, after all.\nI am not going to tell you it was wrong, captain. She was in pain… and you ended it.\n\nHer chitin is good shell; the Lab will buy it, or an advanced lab will use it.\nFarwatch will keep her song in the archive.",
       "choices": [
         { "id": "beacons", "text": "She deserved better than those beacons.", "next": "beacons", "effects": [] },
         { "id": "bye", "text": "Later, doctor.", "next": null, "effects": [] }
@@ -30,7 +30,7 @@
       "voice": "quill-glass-after.beacons",
       "speaker": "Dr. Lian Quill",
       "expression": "alarmed",
-      "text": "Then let us find out who built them. Those beacons were not left there, captain: they were pointed. Something in the Silent Vault, past the Nursery's east gate, has been ringing at her for a very long time.",
+      "text": "Then let us find out who built them. Those beacons were pointed, captain.\nAt her. Something in the Silent Vault, past the Nursery's east gate, has been ringing at her for a very long time.",
       "choices": [
         { "id": "bye", "text": "I'll go and look.", "next": null, "effects": [] }
       ]

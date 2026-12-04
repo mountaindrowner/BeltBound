@@ -469,7 +469,7 @@
       "voice": "brrk-first-contact.mole",
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
-      "text": "A Mole! A digger!\nKlykk hands, Klykk speed, three arms each... There. Done.\nIt is in the [[HANGAR]]. The favour is noted on the ledger, beside the sandwich.",
+      "text": "A Mole! A digger!\nKlykk hands, Klykk speed, three arms each… There. Done.\nIt is in the [[HANGAR]]. The favour is noted on the ledger, beside the sandwich.",
       "choices": [
         {
           "id": "fast",
@@ -501,7 +501,7 @@
       "voice": "brrk-first-contact.mule",
       "speaker": "Brrk-of-Seven",
       "expression": "pleased",
-      "text": "A Mule! Three hundred units of hold! Klykk love a Mule; it is a ledger with engines.\nPlates, coils, cores... There. Done.\nIt is in the [[HANGAR]], and it is enormous.",
+      "text": "A Mule! Three hundred units of hold! Klykk love a Mule; it is a ledger with engines.\nPlates, coils, cores… There. Done.\nIt is in the [[HANGAR]], and it is enormous.",
       "choices": [
         {
           "id": "fast",

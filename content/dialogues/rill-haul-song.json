@@ -9,7 +9,7 @@
       "voice": ["rill-haul-song.news", "rill-haul-song.news.p2"],
       "speaker": "Rill",
       "expression": "singing",
-      "text": "(Sung, on every Choir beacon.)\nThe haul goes on, the haul goes on,\na thousand tons and the comet's half gone...\n\nThis is Rill. Somebody out on the tail is still hauling. I'm told it's you.\nStill not famous, but the Watch's books are getting long.",
+      "text": "(Sung, on every Choir beacon.)\nThe haul goes on, the haul goes on,\na thousand tons and the comet's half gone…\n\nThis is Rill. Somebody out on the tail is still hauling. I'm told it's you.\nStill not famous, but the Watch's books are getting long.",
       "choices": [
         {"id": "ok", "text": "Keep singing, Rill.", "next": null, "effects": []}
       ]
@@ -18,7 +18,7 @@
       "voice": ["rill-haul-song.jingle", "rill-haul-song.jingle.p2"],
       "speaker": "Rill",
       "expression": "singing",
-      "text": "(Sung, on every Choir beacon.)\nWho hauls the tail when the tail hauls back?\nYou do, Captain, and you're never coming back...\n\nYou paid for it, so here it is: your jingle, on every beacon in the Reach, twice an hour, until somebody pays me to stop.",
+      "text": "(Sung, on every Choir beacon.)\nWho hauls the tail when the tail hauls back?\nYou do, Captain, and you're never coming back…\n\nYou paid for it, so here it is: your jingle, on every beacon in the Reach, twice an hour, until somebody pays me to stop.",
       "choices": [
         {"id": "twice", "text": "Twice an hour?", "next": "twice", "effects": []},
         {"id": "ok", "text": "Perfect.", "next": null, "effects": []}
@@ -28,7 +28,7 @@
       "voice": "rill-haul-song.twice",
       "speaker": "Rill",
       "expression": "unimpressed",
-      "text": "You paid for a jingle, not for mercy. Still not impressed, by the way.",
+      "text": "You paid for a jingle. Mercy is extra. Still not impressed, by the way.",
       "choices": [
         {"id": "ok", "text": "Fair.", "next": null, "effects": []}
       ]

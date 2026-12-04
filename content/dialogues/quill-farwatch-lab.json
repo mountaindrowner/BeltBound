@@ -15,7 +15,7 @@
     "meet": {
       "voice": ["quill-farwatch-lab.meet", "quill-farwatch-lab.meet.p2"],
       "speaker": "Dr. Lian Quill",
-      "text": "You came. Lian Quill, Farwatch. I study what lives out here, and lately what lives out here has been studying us.\n\nNacre has creatures and it has people, and from a cockpit they can look alike.\n[[SCAN]] before you cut. If the reading says person, you say hello.",
+      "text": "You came. Lian Quill, Farwatch. I study what lives out here.\nLately… it has been studying us.\n\nNacre has creatures and it has people, and from a cockpit they can look alike.\n[[SCAN]] before you cut. If the reading says person, you say hello.",
       "choices": [
         { "id": "probe", "text": "What happened to your probe?", "next": "job", "effects": [{ "type": "flag", "key": "quill.met" }] },
         { "id": "creatures", "text": "Tell me about the creatures first.", "next": "creatures", "effects": [{ "type": "flag", "key": "quill.met" }] }
@@ -25,7 +25,7 @@
       "voice": ["quill-farwatch-lab.creatures", "quill-farwatch-lab.creatures.p2"],
       "speaker": "Dr. Lian Quill",
       "expression": "fascinated",
-      "text": "Three kinds near the Lab.\nShardlings school on the shoal east of here: blind, but they feel heat, so a hot hull draws them.\nSpore rays guard the spawning reef to the south-east; their spores cling, burn and foul a scanner.\nCrawlers graze under shells that turn lasers.\n\nNone of them hunts you. All of them answer what you do.",
+      "text": "Three kinds near the Lab.\nShardlings school on the shoal east of here: blind, but they feel heat, so a hot hull draws them.\nSpore rays guard the spawning reef to the south-east; their spores cling, burn and foul a scanner.\nCrawlers graze under shells that turn lasers.\n\nThey will leave you alone.\nUntil you do something… and then they answer.",
       "choices": [
         { "id": "probe", "text": "And the probe?", "next": "job", "effects": [] }
       ]
@@ -34,7 +34,7 @@
       "voice": ["quill-farwatch-lab.job", "quill-farwatch-lab.job.p2", "quill-farwatch-lab.job.p3"],
       "speaker": "Dr. Lian Quill",
       "expression": "grave",
-      "text": "FW-7 went to sample the reef and stopped talking. Its beacon says it is tumbling past the Reef Fringe, beyond the rays.\n\nBring it home, and on the way give me three focused scans:\na shardling, a ray and a crawler, from close in.\nThey tell me what has them on edge. The probe may tell me why.\n\nYour Comet Maw readings came over from the Choir, by the way; they are in the catalogue now.",
+      "text": "FW-7 went to sample the reef and stopped talking. Its beacon says it is tumbling past the Reef Fringe, beyond the rays.\n\nBring it home, and on the way give me three focused scans:\na shardling, a ray and a crawler, from close in.\nThe scans tell me what has them on edge.\nWith luck, the probe knows why.\n\nYour Comet Maw readings came over from the Choir, by the way; they are in the catalogue now.",
       "choices": [
         { "id": "go", "text": "I will scan three kinds and bring FW-7 home.", "next": null, "effects": [{ "type": "flag", "key": "farwatch.briefed" }, { "type": "catalogue", "entry": "codex.comet-maw" }] },
         { "id": "careful", "text": "How do I scan without starting a fight?", "next": "careful", "effects": [{ "type": "flag", "key": "farwatch.briefed" }, { "type": "catalogue", "entry": "codex.comet-maw" }] }
@@ -61,7 +61,7 @@
       "voice": "quill-farwatch-lab.report",
       "speaker": "Dr. Lian Quill",
       "expression": "fascinated",
-      "text": "FW-7! Still recording, too. And your scans are clean: every creature you read is on edge at the same pitch, as if something is ringing at all of them at once. The probe heard what. Shall we listen?",
+      "text": "FW-7! Still recording, too. And your scans are clean: every creature you read is on edge at the same pitch, as if something is ringing at all of them at once. The probe heard what.\n…Shall we listen?",
       "choices": [
         { "id": "play", "text": "Play it.", "next": "recording", "effects": [] }
       ]
@@ -79,7 +79,7 @@
       "voice": ["quill-farwatch-lab.plan", "quill-farwatch-lab.plan.p2"],
       "speaker": "Dr. Lian Quill",
       "expression": "grave",
-      "text": "Farwatch does not kill what it studies. I will not pretend she is safe, and I will not pretend she is a person.\n\nInk-in-a-Cup of the Verdant Accord keeps the Nursery; she will meet you there.\nHunt her or calm her: either way, she stops hurting.\nAnd here is what Farwatch owes you.",
+      "text": "Farwatch does not kill what it studies.\nBut she is dangerous… and she is no person.\nI will not pretend otherwise.\n\nInk-in-a-Cup of the Verdant Accord keeps the Nursery; she will meet you there.\nHunt her or calm her: either way, she stops hurting.\nAnd here is what Farwatch owes you.",
       "choices": [
         { "id": "bye", "text": "Thank you, doctor.", "next": null, "effects": [] }
       ]

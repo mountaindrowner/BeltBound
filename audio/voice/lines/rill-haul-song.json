@@ -6,6 +6,6 @@
     {"id":"rill-haul-song.news.p2","dialogue":"dialogue.rill.haul-song","node":"news","page":2,"speaker":"rill","preset":"working","species":"nimbri","subtitle":"exact","segments":[{"engine":"kokoro","say":"This is Rill. Somebody out on the tail is still hauling. I'm told it's you. Still not famous, but the Watch's books are getting long."}]},
     {"id":"rill-haul-song.jingle","dialogue":"dialogue.rill.haul-song","node":"jingle","page":1,"speaker":"rill","preset":"working","species":"nimbri","subtitle":"exact","segments":[{"engine":"kokoro","say":"Who hauls the tail when the tail hauls back? You do, Captain, and you're never coming back...","sung":true}]},
     {"id":"rill-haul-song.jingle.p2","dialogue":"dialogue.rill.haul-song","node":"jingle","page":2,"speaker":"rill","preset":"working","species":"nimbri","subtitle":"exact","segments":[{"engine":"kokoro","say":"You paid for it, so here it is: your jingle, on every beacon in the Reach, twice an hour, until somebody pays me to stop."}]},
-    {"id":"rill-haul-song.twice","dialogue":"dialogue.rill.haul-song","node":"twice","speaker":"rill","preset":"working","species":"nimbri","subtitle":"exact","segments":[{"engine":"kokoro","say":"You paid for a jingle, not for mercy. Still not impressed, by the way."}]}
+    {"id":"rill-haul-song.twice","dialogue":"dialogue.rill.haul-song","node":"twice","speaker":"rill","preset":"working","species":"nimbri","subtitle":"exact","segments":[{"engine":"kokoro","say":"You paid for a jingle. Mercy is extra. Still not impressed, by the way."}]}
   ]
 }

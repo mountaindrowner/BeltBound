@@ -1,0 +1,831 @@
+{
+ "note": "Whisper base.en (tools/voice/asr-check.py), M6-TEXT-05. Every re-rendered clip, before (git HEAD 3827c88, its old text) and after (its new text); ref = the recipe's spoken text. QA only, a machine stand-in for a listener.",
+ "clips": [
+  {
+   "clip": "audio/voice/clean/achterberg-survey.job.mp3",
+   "when": "before",
+   "ref": "Everyone works for Director Rook, eventually. I measure rocks; she measures people. My numbers go up to her office, and what she does with them is above my grade. I just want whoever digs here to dig it properly. Rocks like this only happen once.",
+   "heard": "Everyone works for Director Rook eventually. I measure rocks. She measures people. My numbers go up to her office and what she does with them is above my grade. I just want to whoever digs here to dig it properly. Rocks like this only happen once.",
+   "wer": 0.022
+  },
+  {
+   "clip": "audio/voice/clean/achterberg-survey.job.mp3",
+   "when": "after",
+   "ref": "Everyone works for Director Rook, eventually. I measure rocks. She measures everything else, people included. My numbers go up to her office, and what she does with them is above my grade. I just want whoever digs here to dig it properly. Rocks like this only happen once.",
+   "heard": "Everyone works for Director Rook eventually. I measure rocks. She measures everything else people included. My numbers go up to her office and what she does with them is above my grade. I just want whoever digs here to dig it properly. Rocks like this only happen once.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/auntie-ool-procession-watch.patient.mp3",
+   "when": "before",
+   "ref": "...Good. ...You waited. The comet has waited forty years; you can wait four breaths. ...Four hundred and twelve, then. I will give you the true route, dear, and I will give you advice. Half of my advice is wrong. All of my routes are true.",
+   "heard": "Good, you waited. The comet has waited 40 years. You can wait for breath. 412 then. I will give you the true root here and I will give you advice. Half of my advice is wrong. All of my roots are true.",
+   "wer": 0.222
+  },
+  {
+   "clip": "audio/voice/clean/auntie-ool-procession-watch.patient.mp3",
+   "when": "after",
+   "ref": "...Good. ...You waited. The comet has waited forty years; you can wait four breaths. ...Four hundred and twelve, then. I will give you the true route, dear, and I will give you advice. Half of my advice is wrong, dear. ...The routes are always true.",
+   "heard": "Good, you waited. The comet has waited for years. You can wait for breath. 412 then. I will give you the true root, dear, and I will give you a bite. Half of my regarding strong, dear. The roots are always true.",
+   "wer": 0.311
+  },
+  {
+   "clip": "audio/voice/clean/banda-crown-watch.register.mp3",
+   "when": "before",
+   "ref": "A settled deed for Ore Crown. I am going to register it, and then I am going to sit very still for a moment. Whoever it came from, this office registers a valid deed. Charter, section one: the oldest rule we have.",
+   "heard": "A settled deed for O'er Crown. I am going to register it, and then I am going to sit very still for a moment. Whoever it came from, this office registers a valid deed. Charter, section 1. The oldest rule we have.",
+   "wer": 0.048
+  },
+  {
+   "clip": "audio/voice/clean/banda-crown-watch.register.mp3",
+   "when": "after",
+   "ref": "A settled deed for Ore Crown. I am going to register it. And then... I am going to sit very still for a moment. Whoever it came from, this office registers a valid deed. Charter, section one: the oldest rule we have.",
+   "heard": "A settled deed for O'er Crown. I am going to register it. And then, I am going to sit very still for a moment. Whoever it came from, this office registers a valid deed. Charter, section 1. The oldest rule we have.",
+   "wer": 0.048
+  },
+  {
+   "clip": "audio/voice/clean/ink-in-a-cup-nursery.after-hunt.mp3",
+   "when": "before",
+   "ref": "She is gone, and the reef is quiet. My colour is grey; it will be green again. You did not do it for her chitin, and the Accord knows the difference. The shoals will find another mother. They always have.",
+   "heard": "She is gone and the wreath is quiet. My color is gray. It will be green again. You did not do it for her kite and the only accorded knows the difference. The shoals will find another mother. They always have.",
+   "wer": 0.15
+  },
+  {
+   "clip": "audio/voice/clean/ink-in-a-cup-nursery.after-hunt.mp3",
+   "when": "after",
+   "ref": "She is gone, and the reef is quiet. My colour is grey; it will be green again. You did not do it for her chitin, and the Accord knows the difference. The shoals will find another mother. ...They always have.",
+   "heard": "She is gone and the wreath is quiet. My color is gray. It will be green in a girl. You did not do it for her kite and the amia cord knows the difference. The shoals will find another mother. They always have.",
+   "wer": 0.225
+  },
+  {
+   "clip": "audio/voice/clean/ivo-drone-bay.call.mp3",
+   "when": "before",
+   "ref": "Ivo [Serrat](/səɹˈæt/). Your rock is registered and producing, and you are still flying every load yourself. That's a hobby, not a claim.",
+   "heard": "Ivo Sarat, your rock is registered and producing and you are still flying every load yourself. That's a hobby, not a claim.",
+   "wer": 0.087
+  },
+  {
+   "clip": "audio/voice/clean/ivo-drone-bay.call.mp3",
+   "when": "after",
+   "ref": "Ivo [Serrat](/səɹˈæt/). Your rock is registered and producing, and you are still flying every load yourself. That's a hobby.",
+   "heard": "I've o'Sarrad. Your rock is registered and producing and you are still flying every load yourself. That's a hobby.",
+   "wer": 0.15
+  },
+  {
+   "clip": "audio/voice/clean/ivo-first-hull.sold.mp3",
+   "when": "before",
+   "ref": "Ivo. You sold her. Good. A yard that sells its first hull is a yard that means to build a second. Ask me how I know.",
+   "heard": "Ivo, you sold her. Good. A yard that sells its first hull is a yard that means to build a second. Ask me how I know.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/ivo-first-hull.sold.mp3",
+   "when": "after",
+   "ref": "Ivo. You sold her. Good. Selling the first means you intend to build a second. Ask me how I know.",
+   "heard": "I vote you sold her. Good. Selling the first means you intend to build a second. Ask me how I know.",
+   "wer": 0.1
+  },
+  {
+   "clip": "audio/voice/clean/ivo-ore-crown.helix.mp3",
+   "when": "before",
+   "ref": "Helix wants the Crown so it can sell us our own alloy at Helix prices. That's not a conspiracy; it's their business plan, and Rook will show you the slides. Between us, I'd rather lose to a better claim than win on paper. But I'd rather not lose.",
+   "heard": "Helix wants the crown so it can sell us our own alloy at Helix prices. That's not a conspiracy. It's their business plan and Rook will show you the slides. Between us, I'd rather lose to a better claim than win on paper, but I'd rather not lose.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/ivo-ore-crown.helix.mp3",
+   "when": "after",
+   "ref": "Helix wants the Crown so it can sell us our own alloy at Helix prices. It's in their business plan, and Rook will show you the slides. Between us, I'd rather lose to a better claim than win on paper. But I'd rather not lose.",
+   "heard": "Helix wants the crown so it can sell us our own ally at Helix prices. It's in their business plan and Rook will show you the slides. Between us, I'd rather lose to a better claim than win on paper, but I'd rather not lose.",
+   "wer": 0.022
+  },
+  {
+   "clip": "audio/voice/clean/ivo-pale-call.call.mp3",
+   "when": "before",
+   "ref": "Ivo, at Ore Crown. You've heard Rill's song; the Union hall has been humming it all morning. Here's why I care: a power core needs xenon, and the only xenon in the Reach is frozen into that comet. No xenon, no cores. No cores, no shipyard.",
+   "heard": "I vote at all crown. You've heard real song. The Union Hall has been humming it all morning. Here's why I care. A power corps needs xenon and the only xenon in the reach is frozen into that comet. No xenon, no cause. No cause, no shipyard.",
+   "wer": 0.152
+  },
+  {
+   "clip": "audio/voice/clean/ivo-pale-call.call.mp3",
+   "when": "after",
+   "ref": "Ivo, at Ore Crown. You've heard Rill's song; the Union hall has been humming it all morning. Here's why I care: a power core needs xenon, and the only xenon in the Reach is frozen into that comet. And a shipyard needs cores.",
+   "heard": "I vote at all crown. You've heard real song. The Union Hall has been humming it all morning. Here's why I care. A power corps needs xenon and the only xenon in the reaches frozen into that comet. And a shipyard needs cause.",
+   "wer": 0.186
+  },
+  {
+   "clip": "audio/voice/clean/kade-after-breaker.hurt.p2.mp3",
+   "when": "before",
+   "ref": "The Red Wake does not die in lifeboats; it gets picked up, and then it builds something bigger. You will see it. I will make sure you are the first to.",
+   "heard": "The red weight does not die in lifeboats. It gets picked up and then it builds something bigger. You will see it. I will make sure you are the first two.",
+   "wer": 0.065
+  },
+  {
+   "clip": "audio/voice/clean/kade-after-breaker.hurt.p2.mp3",
+   "when": "after",
+   "ref": "The Red Wake does not die in lifeboats; it gets picked up, and then it builds something bigger. You will see it. ...I will make sure you are the first to.",
+   "heard": "The red weight does not die in lifeboats. It gets picked up and then it builds something bigger. You will see it. I will make sure you are the first two.",
+   "wer": 0.065
+  },
+  {
+   "clip": "audio/voice/clean/kade-after-crownbreaker.call.p3.mp3",
+   "when": "before",
+   "ref": "I will not tell you what I build next. I will tell you it will be smarter.",
+   "heard": "I will not tell you what I build next. I will tell you it will be smarter.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/kade-after-crownbreaker.call.p3.mp3",
+   "when": "after",
+   "ref": "What I build next... you will see. It will be smarter.",
+   "heard": "What I build next you will see it will be smarter",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/kade-claim-held.call.mp3",
+   "when": "before",
+   "ref": "Contractor. My crews came home with nothing but stories about your beacon, and stories do not pay. A claim that will not break is not worth breaking.",
+   "heard": "Contractor, my crews came home with nothing but stories about your beacon, and stories do not pay. A claim that will not break is not worth breaking.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/kade-claim-held.call.mp3",
+   "when": "after",
+   "ref": "Contractor. My crews came home with nothing but stories about your beacon, and stories do not pay. Your claim held. I have stopped paying crews to test it.",
+   "heard": "Contractor, my crews came home with nothing but stories about your beacon. And stories do not pay, your claim held. I have stopped paying crews to test it.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/kade-crown-call.call.p2.mp3",
+   "when": "before",
+   "ref": "Look at the Crown commons, south-east of your rock. Then come and talk about what you owe me. Owners always owe someone.",
+   "heard": "Look at the Crown Commons southeast of your rock, then come and talk about what you owe me. Owners always owe someone.",
+   "wer": 0.087
+  },
+  {
+   "clip": "audio/voice/clean/kade-crown-call.call.p2.mp3",
+   "when": "after",
+   "ref": "Look at the Crown commons, south-east of your rock. Then come and talk about what you owe me. Owners... always owe someone.",
+   "heard": "Look at the Crown Commons southeast of Iraq, then come and talk about what you owe me. Owners always owe someone.",
+   "wer": 0.174
+  },
+  {
+   "clip": "audio/voice/clean/kade-first-call.call.p3.mp3",
+   "when": "before",
+   "ref": "I am not angry. Anger is a cost, and I keep my costs low. I only want you to know that I know.",
+   "heard": "I am not angry. Anger is a cost and I keep my costs low. I only want you to know that I know.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/kade-first-call.call.p3.mp3",
+   "when": "after",
+   "ref": "I am not angry. Anger is a cost, and I keep my costs low. I only want you to know... that I know.",
+   "heard": "I am not angry. Anger is a cost and I keep my costs low. I only want you to know that I know.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/kade-first-call.call-terms.p3.mp3",
+   "when": "before",
+   "ref": "I am not angry. Anger is a cost, and I keep my costs low. I only want you to know that I know.",
+   "heard": "I am not angry. Anger is a cost and I keep my costs low. I only want you to know that I know.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/kade-first-call.call-terms.p3.mp3",
+   "when": "after",
+   "ref": "I am not angry. Anger is a cost, and I keep my costs low. I only want you to know... that I know.",
+   "heard": "I am not angry. Anger is a cost and I keep my costs low. I only want you to know that I know.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/kade-first-call.back.mp3",
+   "when": "before",
+   "ref": "Ships are cheap. Pilots who can take ships are not. Keep it. Come out to the Armada when you have a reason; everyone does, sooner or later, and I am always there.",
+   "heard": "Ships are cheap, pilots who can take ships are not, keep it. Come out to the Armada when you have a reason. Everyone does sooner or later, and I am always there.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/kade-first-call.back.mp3",
+   "when": "after",
+   "ref": "Keep it. Ships are cheap. A pilot who can take one... I remember. Come out to the Armada when you have a reason; everyone does, sooner or later, and I am always there.",
+   "heard": "Keep it ships are cheap a pilot who can take one I remember come out to the Armada when you have a reason everyone does sooner or later and I am always there",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/kade-hearing.kade.mp3",
+   "when": "before",
+   "ref": "So. Rock. Three years of bounty hunters for a rock and a form. I knew we did not do it; I did not know a customs stamp did.",
+   "heard": "So rock, three years of bounty hunters for rock in a form. I knew we did not do it. I did not know a custom stamp did.",
+   "wer": 0.107
+  },
+  {
+   "clip": "audio/voice/clean/kade-hearing.kade.mp3",
+   "when": "after",
+   "ref": "So. Rock. Three years of bounty hunters... for a rock and a form. I knew we did not do it; I did not know a customs stamp did.",
+   "heard": "So rock, three years of bounty hunters for a rock in a form. I knew we did not do it. I did not know a custom stamp did.",
+   "wer": 0.071
+  },
+  {
+   "clip": "audio/voice/clean/kade-hearing.rook.p2.mp3",
+   "when": "before",
+   "ref": "Helix does not apologise, Captain Kade. It reconciles its accounts. Yours is reconciled.",
+   "heard": "Helix does not apologise, Captain Cade. It reconciles its accounts. Yours is reconciled.",
+   "wer": 0.077
+  },
+  {
+   "clip": "audio/voice/clean/kade-hearing.rook.p2.mp3",
+   "when": "after",
+   "ref": "Helix reconciles its accounts, Captain Kade. Yours... is reconciled.",
+   "heard": "Helix reconciles its accounts, Captain Cade. Yours is reconciled.",
+   "wer": 0.111
+  },
+  {
+   "clip": "audio/voice/clean/kade-tail-call.business.p2.mp3",
+   "when": "before",
+   "ref": "This is business too: my skimmers work the tail, and you are hauling through it. I will not call them off. I will not send them either.",
+   "heard": "This is business too. My skimmers work the tail and you are hauling through it. I will not call them off. I will not send them either.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/kade-tail-call.business.p2.mp3",
+   "when": "after",
+   "ref": "This is business too: my skimmers work the tail, and you are hauling through it. I will not call them off. What they do out there is their own business.",
+   "heard": "This is business too. My skimmers work the tail and you are hauling through it. I will not call them off. What they do out there is their own business.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/mara-crownbreaker.held.p2.mp3",
+   "when": "before",
+   "ref": "You held a rock against a fleet. I've never owned anything worth that. It suits you.",
+   "heard": "You held a rock against a fleet. I've never owned anything worth that. It suits you.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/mara-crownbreaker.held.p2.mp3",
+   "when": "after",
+   "ref": "You held a rock against a fleet. I've never owned anything worth that. ...It suits you.",
+   "heard": "You held a rock against a fleet. I've never owned anything worth that. It suits you.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/mara-empty-rock.better.mp3",
+   "when": "before",
+   "ref": "Credits, and something you can stand on. Bring me the transponder and you'll see. I don't do speeches, Kestrel; I do salvage.",
+   "heard": "Credits and something you can stand on. Bring me the transponder and you'll see. I don't do speeches, Castro. I do salvage.",
+   "wer": 0.045
+  },
+  {
+   "clip": "audio/voice/clean/mara-empty-rock.better.mp3",
+   "when": "after",
+   "ref": "Credits, and something you can stand on. Bring me the transponder and you'll see. Speeches aren't in the contract, Kestrel.",
+   "heard": "Credits and something you can stand on. Bring the transponder and you'll see. Speeches aren't in the contract, Kestrel.",
+   "wer": 0.05
+  },
+  {
+   "clip": "audio/voice/clean/mara-haul-done.sore-winner.mp3",
+   "when": "before",
+   "ref": "Venn. You finished. I'd already won, but you finished. That's the bit I'll remember.",
+   "heard": "Then, you finished. I'd already won, but you finished. That's the bit I'll remember.",
+   "wer": 0.071
+  },
+  {
+   "clip": "audio/voice/clean/mara-haul-done.sore-winner.mp3",
+   "when": "after",
+   "ref": "Venn. You finished. I'd already won... but you finished. That's the bit I'll remember.",
+   "heard": "Then, you finished. I'd already won, but you finished. That's the bit I'll remember.",
+   "wer": 0.071
+  },
+  {
+   "clip": "audio/voice/clean/mara-no-captain.kade.mp3",
+   "when": "before",
+   "ref": "Captain Kade runs the Red Wake in the Drift. He sits in the middle of the Armada and charges the dead for parking. He's polite, he's patient, and he has never once lost money. I'd rather owe him nothing. We'll see how that goes.",
+   "heard": "Captain Cade runs the red wake in the drift. He sits in the middle of the armada and charges the dead for parking. He's polite, he's patient, and he has never once lost money. I'd rather owe him nothing. We'll see how that goes.",
+   "wer": 0.023
+  },
+  {
+   "clip": "audio/voice/clean/mara-no-captain.kade.mp3",
+   "when": "after",
+   "ref": "Captain Kade runs the Red Wake in the Drift. He sits in the middle of the Armada and charges the dead for parking. He's polite and he's patient. He has never once lost money. I'd rather owe him nothing. We'll see how that goes.",
+   "heard": "Captain Cade runs the red wake in the drift. He sits in the middle of the armada and charges the dead for parking. He's polite and he's patient. He has never once lost money. I'd rather owe him nothing. We'll see how that goes.",
+   "wer": 0.023
+  },
+  {
+   "clip": "audio/voice/clean/mara-no-captain.full.mp3",
+   "when": "before",
+   "ref": "Then make a berth before the Jackal needs one: sell a hull at the broker where it's parked. Six ships is the most the Compact will let one captain register, papers or not. A ship you can't park isn't a prize. It's a problem with an engine.",
+   "heard": "Then make a berth before the jackal needs one. Sell a hole at the broker when it's parked. Six ships is the most the compact will let one captain register, papers or not. A ship you can't park is an apprise. It's a problem with an engine.",
+   "wer": 0.106
+  },
+  {
+   "clip": "audio/voice/clean/mara-no-captain.full.mp3",
+   "when": "after",
+   "ref": "Then make a berth before the Jackal needs one: sell a hull at the broker where it's parked. Six ships is the most the Compact will let one captain register, papers or not. A ship you can't park is a problem with an engine.",
+   "heard": "and make a berth before the jackal needs one. Sell a haul at the broker when it's parked. Six ships is the most the compact will let one captain register. Papers or not. A ship you can't park is a problem with an engine.",
+   "wer": 0.068
+  },
+  {
+   "clip": "audio/voice/clean/mara-no-captain.kepler.mp3",
+   "when": "before",
+   "ref": "Kepler's lane on the Compact's paper, and your name next to it. When I said I wanted it to be us who opened the Drift, I didn't mean you'd do all of it. Don't let it go to your head. Let it go to your hangar.",
+   "heard": "Kepler's laying on the comprox paper and your name next to it. When I said I wanted it to be us who opened the drift, I didn't mean you'd do all of it. Don't let it go to your head. Let it go to your hanger.",
+   "wer": 0.065
+  },
+  {
+   "clip": "audio/voice/clean/mara-no-captain.kepler.mp3",
+   "when": "after",
+   "ref": "Kepler's lane on the Compact's paper, and your name next to it. When I said I wanted it to be us who opened the Drift, I didn't mean you'd do all of it. Don't let it go to your head. Your hangar has more room.",
+   "heard": "Kepler's laying on the complex paper and your name next to it. When I said I wanted it to be us who opened the drift, I didn't mean you'd do all of it. Don't let it go to your head. Your hanger has more room.",
+   "wer": 0.067
+  },
+  {
+   "clip": "audio/voice/clean/nim-tave-tail-field.nim-dead.mp3",
+   "when": "before",
+   "ref": "It was the only one, you know. Probably. Nobody counted. ...Tave's right that you're safer. I'm right that it was beautiful. We're both right. I hate that.",
+   "heard": "It was the only one, you know, probably nobody counted. Tails write that you're safer. I'm right that it was beautiful. Or both right, I hate that.",
+   "wer": 0.111
+  },
+  {
+   "clip": "audio/voice/clean/nim-tave-tail-field.nim-dead.mp3",
+   "when": "after",
+   "ref": "It was the only one, you know. Probably. Nobody counted. ...Tave's right that you're safer. And it was beautiful. We're both right. I hate that.",
+   "heard": "It was the only one, you know, probably nobody counted. Taves right that you're safer, and it was beautiful. We're both right, I hate that.",
+   "wer": 0.04
+  },
+  {
+   "clip": "audio/voice/clean/pip-chapter-six.good.mp3",
+   "when": "before",
+   "ref": "You scanned before you cut. You came home with the probe. You opened a door that had been shut for a thousand years, without breaking it. I am keeping this one too.",
+   "heard": "You scanned before you cut. You came home with the probe. You opened a door that had been shut for a thousand years without breaking it. I am copying this one too.",
+   "wer": 0.031
+  },
+  {
+   "clip": "audio/voice/clean/pip-chapter-six.good.mp3",
+   "when": "after",
+   "ref": "You scanned before you cut. You came home with the probe. You opened a door that had been shut for a thousand years. Without breaking it. I am keeping this one too.",
+   "heard": "You scanned before you cut. You came home with the probe. You opened a door that had been shut for a thousand years without breaking it. I am keeping this one too.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.beacons.mp3",
+   "when": "before",
+   "ref": "At her, through her, past her. A lock does not shout at a key; a lock shouts for one. I think the vault wanted someone to come and quiet it, and someone did. You have a quiet sort of ring.",
+   "heard": "At her through her posture, a lock does not shout at a key, a lock shouts the one. I think the vote wanted someone to come and quiet it and someone did. You have a quiet sort of ring.",
+   "wer": 0.1
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.beacons.mp3",
+   "when": "after",
+   "ref": "At her, through her, past her. A lock that shouts... is calling for its key. I think the vault wanted someone to come and quiet it, and someone did. You have a quiet sort of ring.",
+   "heard": "At her through her past her, a lock that shouts is calling for its keys. I think the vault wanted someone to come and quiet it and someone did. You have a quiet sort of ring.",
+   "wer": 0.028
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.vault.p2.mp3",
+   "when": "before",
+   "ref": "Each console wears a glyph: Root, Ember, Tide. The sigil across the causeway repeats the three words. I can hear that they rhyme. I cannot hear their order.",
+   "heard": "Each console wears a glist, root and bow tight. The sigil across the causeway repeats the three words. I can hear that they rhyme. I cannot hear their order.",
+   "wer": 0.143
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.vault.p2.mp3",
+   "when": "after",
+   "ref": "Each console wears a glyph: Root, Ember, Tide. The sigil across the causeway repeats the three words. I can hear that they rhyme. In what order... I cannot tell.",
+   "heard": "Each console wears a glitz, root and bow tied. The sigil across the causeway repeats the three words. I can hear that they rise, in what order I cannot tell.",
+   "wer": 0.172
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.waiting.mp3",
+   "when": "before",
+   "ref": "The vault is still silent. Your scanner is not. Read the glyphs, captain, then wake the consoles.",
+   "heard": "The vault is still silent, your scanner is not. Read the glyphs, Captain, then wait the console.",
+   "wer": 0.118
+  },
+  {
+   "clip": "audio/voice/clean/prism-under-rain-vault.waiting.mp3",
+   "when": "after",
+   "ref": "The vault is still silent... so let your scanner speak. Read the glyphs, captain, then wake the consoles.",
+   "heard": "The vault is still silent, so let your ghost canonist seek. Read the glyphs, Captain, then wake the conge tolls.",
+   "wer": 0.278
+  },
+  {
+   "clip": "audio/voice/clean/quill-distress-call.why.mp3",
+   "when": "before",
+   "ref": "Because the Choir says you brought everyone home from the Procession, and that is rarer than it should be. Out here, patience keeps more pilots alive than guns do. Also, you are the only ship on the lane that answered.",
+   "heard": "Because the choir says you brought everyone home from the procession, and that is rarer than it should be. Out here, patience keeps more pilots alive than guns do. Also, you are the only ship on the lane that answered.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/quill-distress-call.why.mp3",
+   "when": "after",
+   "ref": "Because the Choir says you brought everyone home from the Procession, and that is rarer than it should be. Also, you are the only ship on the lane that answered.",
+   "heard": "Because the choir says you brought everyone home from the procession, and that is rarer than it should be. Also, you are the only ship on the lane that answered.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/quill-false-moon-report.report.mp3",
+   "when": "before",
+   "ref": "Captain, your readings are in. It is real, it is alive, and it went back to sleep on its own, which is the best thing a specimen can do.",
+   "heard": "Captain, your readings are in. It is real, it is alive, and it went back to sleep on its own, which is the best thing a specimen can do.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/quill-false-moon-report.report.mp3",
+   "when": "after",
+   "ref": "Captain, your readings are in. It is alive. And it went back to sleep on its own, which is the best thing a specimen can do.",
+   "heard": "Captain, your readings are in. It is alive. And it went back to sleep on its own, which is the best thing a specimen can do.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/quill-farwatch-lab.meet.mp3",
+   "when": "before",
+   "ref": "You came. [Lian](/lˈiæn/) Quill, Farwatch. I study what lives out here, and lately what lives out here has been studying us.",
+   "heard": "You came, Lee-Ann Quill far watch. I study what lives out here and lately what lives out here has been studying us.",
+   "wer": 0.182
+  },
+  {
+   "clip": "audio/voice/clean/quill-farwatch-lab.meet.mp3",
+   "when": "after",
+   "ref": "You came. [Lian](/lˈiæn/) Quill, Farwatch. I study what lives out here. Lately... it has been studying us.",
+   "heard": "You came, Lee-Ann Quill Farwatch. I study what lives out here. Lately, it has been studying us.",
+   "wer": 0.111
+  },
+  {
+   "clip": "audio/voice/clean/quill-farwatch-lab.creatures.p2.mp3",
+   "when": "before",
+   "ref": "None of them hunts you. All of them answer what you do.",
+   "heard": "None of them hunts you. All of them answer what you do.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/quill-farwatch-lab.creatures.p2.mp3",
+   "when": "after",
+   "ref": "They will leave you alone. Until you do something... and then they answer.",
+   "heard": "They will leave you alone until you do something and then they answer.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/quill-farwatch-lab.job.p2.mp3",
+   "when": "before",
+   "ref": "Bring it home, and on the way give me three focused scans: a shardling, a ray and a crawler, from close in. They tell me what has them on edge. The probe may tell me why.",
+   "heard": "Bring it home and on the way give me three focused scans. A shoddling, a ray and a crawler from close in. They tell me what has them on edge. The probe may tell me why.",
+   "wer": 0.028
+  },
+  {
+   "clip": "audio/voice/clean/quill-farwatch-lab.job.p2.mp3",
+   "when": "after",
+   "ref": "Bring it home, and on the way give me three focused scans: a shardling, a ray and a crawler, from close in. The scans tell me what has them on edge. With luck, the probe knows why.",
+   "heard": "Bring it home and on the way give me three focused scans. A shardling, a ray and a crawler from close in. The scans tell me what has them on edge. With luck, the probe knows why.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/quill-farwatch-lab.report.mp3",
+   "when": "before",
+   "ref": "FW-7! Still recording, too. And your scans are clean: every creature you read is on edge at the same pitch, as if something is ringing at all of them at once. The probe heard what. Shall we listen?",
+   "heard": "Fw7, still recording too, and your scans are clean. Every creature you read is on edge at the same pitch, as if something is ringing at all of them at once. The probe heard what, shall we listen?",
+   "wer": 0.051
+  },
+  {
+   "clip": "audio/voice/clean/quill-farwatch-lab.report.mp3",
+   "when": "after",
+   "ref": "FW-7! Still recording, too. And your scans are clean: every creature you read is on edge at the same pitch, as if something is ringing at all of them at once. The probe heard what. ...Shall we listen?",
+   "heard": "Fw7, still recording too, and your scans are clean. Every creature you read is on edge at the same pitch, as if something is ringing at all of them at once. The probe heard what? Shall we listen?",
+   "wer": 0.051
+  },
+  {
+   "clip": "audio/voice/clean/quill-farwatch-lab.plan.mp3",
+   "when": "before",
+   "ref": "Farwatch does not kill what it studies. I will not pretend she is safe, and I will not pretend she is a person.",
+   "heard": "Far watch does not kill what it studies. I will not pretend she is safe and I will not pretend she is a person.",
+   "wer": 0.087
+  },
+  {
+   "clip": "audio/voice/clean/quill-farwatch-lab.plan.mp3",
+   "when": "after",
+   "ref": "Farwatch does not kill what it studies. But she is dangerous... and she is no person. I will not pretend otherwise.",
+   "heard": "Far watch does not kill what it studies, but she is dangerous and she is no person. I will not pretend otherwise.",
+   "wer": 0.095
+  },
+  {
+   "clip": "audio/voice/clean/quill-glass-after.hunted.mp3",
+   "when": "before",
+   "ref": "She is down. The shoals settled within the minute; it was the ringing, after all. I am not going to tell you it was wrong, captain. She was in pain and you ended it.",
+   "heard": "She is down. The shoal settled within the minute. It was the ringing after all. I am not going to tell you it was wrong, Captain. She was in pain and you ended it.",
+   "wer": 0.029
+  },
+  {
+   "clip": "audio/voice/clean/quill-glass-after.hunted.mp3",
+   "when": "after",
+   "ref": "She is down. The shoals settled within the minute; it was the ringing, after all. I am not going to tell you it was wrong, captain. She was in pain... and you ended it.",
+   "heard": "She is down. The shoal settled within the minute. It was the ringing after all. I am not going to tell you it was wrong, Captain. She was in pain and you ended it.",
+   "wer": 0.029
+  },
+  {
+   "clip": "audio/voice/clean/quill-glass-after.beacons.mp3",
+   "when": "before",
+   "ref": "Then let us find out who built them. Those beacons were not left there, captain: they were pointed. Something in the Silent Vault, past the Nursery's east gate, has been ringing at her for a very long time.",
+   "heard": "Then let us find out who built them. Those beacons were not left there. Captain, they were pointed. Something in the silent vault, past the nursery's east gate, has been ringing at her for a very long time.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/quill-glass-after.beacons.mp3",
+   "when": "after",
+   "ref": "Then let us find out who built them. Those beacons were pointed, captain. At her. Something in the Silent Vault, past the Nursery's east gate, has been ringing at her for a very long time.",
+   "heard": "Then let us find out who built them. Those beacons were pointed, Captain, at her. Something in the silent vault, past the nursery's east gate, has been ringing at her for a very long time.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/quill-glass-call.call.p2.mp3",
+   "when": "before",
+   "ref": "One warning. The Glassmother is not a raider: she will not chase you past her nest. She will make you very sorry inside it.",
+   "heard": "One morning, the glass mother is not a waiter. She will not chase you past her nest. She will make you very sorry inside it.",
+   "wer": 0.167
+  },
+  {
+   "clip": "audio/voice/clean/quill-glass-call.call.p2.mp3",
+   "when": "after",
+   "ref": "One warning. The Glassmother will not chase you past her nest. Inside it... she will make you very sorry.",
+   "heard": "One warning, the glass mother will not chase you past her nest. Inside it, she will make you very sorry.",
+   "wer": 0.105
+  },
+  {
+   "clip": "audio/voice/clean/quill-glass-call.want.mp3",
+   "when": "before",
+   "ref": "I want her to stop hurting. As a scientist I would rather she lived and I could watch her for another twenty years. As a person, I have heard that recording forty times. Choose what you can do well.",
+   "heard": "I want her to stop hurting. As a scientist, I would rather she lived and I could watch her for another 20 years. As a person, I have heard that recording 40 times. Choose what you can do well.",
+   "wer": 0.051
+  },
+  {
+   "clip": "audio/voice/clean/quill-glass-call.want.mp3",
+   "when": "after",
+   "ref": "I want her to stop hurting. I would rather she lived. I could watch her for another twenty years. But I have heard that recording... forty times. Choose what you can do well.",
+   "heard": "I want her to stop hurting. I would rather she lived. I could watch her for another 20 years. But I have heard that recording 40 times. Choose what you can do well.",
+   "wer": 0.061
+  },
+  {
+   "clip": "audio/voice/clean/rill-haul-song.twice.mp3",
+   "when": "before",
+   "ref": "You paid for a jingle, not for mercy. Still not impressed, by the way.",
+   "heard": "You paid for a jingle not for mercy. Still not impressed by the way.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/rill-haul-song.twice.mp3",
+   "when": "after",
+   "ref": "You paid for a jingle. Mercy is extra. Still not impressed, by the way.",
+   "heard": "You paid for a jingle, Mercy is extra. Still not impressed, by the way.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/rill-lane-beacon.fix.mp3",
+   "when": "before",
+   "ref": "Yes. That's the hook. Nobody remembers a jingle about coming home safely. Everybody remembers one about not.",
+   "heard": "Yes, that's the hook. Nobody remembers a jingle about coming home safely. Everybody remembers one about outnot.",
+   "wer": 0.059
+  },
+  {
+   "clip": "audio/voice/clean/rill-lane-beacon.fix.mp3",
+   "when": "after",
+   "ref": "Yes. That's the hook. Nobody remembers a jingle about coming home safely. I've tried. Twice.",
+   "heard": "Yes, that's the hook. Nobody remembers a jingle about coming home safely. I've tried twice.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/rook-comet-patent.call.p2.mp3",
+   "when": "before",
+   "ref": "A courtesy. Our patent on the Procession's chemistry is still pending, and Helix Gate still pays the posted price for specimens. The price is generous. The patent is a formality.",
+   "heard": "A courtesy. Our patent on the procession's chemistry is still pending and Helix Gate still pays the posted price for specimens. The price is generous. The patent is a formality.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/rook-comet-patent.call.p2.mp3",
+   "when": "after",
+   "ref": "A courtesy. Our patent on the Procession's chemistry is still pending, and Helix Gate still pays the posted price for specimens. The price is generous. And the patent is... a formality.",
+   "heard": "A courtesy. Our patent on the processions chemistry is still pending and Helix Gate still pays the posted price for specimens. The price is generous and the patent is a formality.",
+   "wer": 0.032
+  },
+  {
+   "clip": "audio/voice/clean/rook-comet-patent.patent.mp3",
+   "when": "before",
+   "ref": "We have not patented the comet. We have patented what it is made of, in certain arrangements.",
+   "heard": "We have not patented the comet. We have patented what it is made of in certain arrangements.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/rook-comet-patent.patent.mp3",
+   "when": "after",
+   "ref": "We have patented what the comet is made of... in certain arrangements.",
+   "heard": "We have patented what the comet is made of in certain arrangements.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/rook-helix-gate.costed.p2.mp3",
+   "when": "before",
+   "ref": "Eleven years of lawyers has cost us more than the first decade of nickel would have earned. An asset that produces nothing is not a dispute, captain. It is a write-off with a beacon on it.",
+   "heard": "Eleven years of lawyers have cost us more than the first decade of nickel would have earned. An asset that produces nothing is not a dispute, Captain. It is a write-off with a beacon on it.",
+   "wer": 0.027
+  },
+  {
+   "clip": "audio/voice/clean/rook-helix-gate.costed.p2.mp3",
+   "when": "after",
+   "ref": "Eleven years of lawyers has cost us more than the first decade of nickel would have earned. An asset that produces nothing, captain... is a write-off with a beacon on it.",
+   "heard": "Eleven years of lawyers has cost us more than the first decade of nickel would have earned. An asset that produces nothing, Captain, is a write-off with a beacon on it.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/rook-helix-gate.why.p2.mp3",
+   "when": "before",
+   "ref": "Helix does not need to own the Crown, captain. We need the Crown to produce. Who signs the forms is a detail.",
+   "heard": "Helix does not need to own the Crown Captain. We need the Crown to produce. Who signs the forms is a detail.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/rook-helix-gate.why.p2.mp3",
+   "when": "after",
+   "ref": "Helix needs the Crown to produce, captain. Who signs the forms is a detail.",
+   "heard": "Helix needs the crown to produce captain, who signs the forms as a detail.",
+   "wer": 0.071
+  },
+  {
+   "clip": "audio/voice/clean/rook-helix-gate.ship.mp3",
+   "when": "before",
+   "ref": "Slowly. It was built to survive fleets, not one captain. Its generator throws a shield wall when it is hurt, and ion fire overloads a generator fastest.",
+   "heard": "Slowly, it was built to survive fleets, not one captain. Its generator throws a shield wall when it is hurt, and iron fire overloads a generator fastest.",
+   "wer": 0.037
+  },
+  {
+   "clip": "audio/voice/clean/rook-helix-gate.ship.mp3",
+   "when": "after",
+   "ref": "Slowly. It was built to survive fleets... and you are one captain. Its generator throws a shield wall when it is hurt, and ion fire overloads a generator fastest.",
+   "heard": "Slowly, it was built to survive fleets, and you are one captain. Its generator throws a shield wall when it is hurt, and iron fire overloads a generator fastest.",
+   "wer": 0.034
+  },
+  {
+   "clip": "audio/voice/clean/rook-helix-gate.ship.p2.mp3",
+   "when": "before",
+   "ref": "And it rams, which is not in the design specification. I would know; I signed it.",
+   "heard": "and it rams which is not in the design specification. I would know I find it.",
+   "wer": 0.062
+  },
+  {
+   "clip": "audio/voice/clean/rook-helix-gate.ship.p2.mp3",
+   "when": "after",
+   "ref": "And it rams, which is not in the design specification. I would know. ...I signed it.",
+   "heard": "And it rams, which is not in the design specification. I would know, I find it.",
+   "wer": 0.062
+  },
+  {
+   "clip": "audio/voice/clean/rook-permit.note.p3.mp3",
+   "when": "before",
+   "ref": "Larger ships, captain. You will need them. The Reach does not get smaller from here.",
+   "heard": "Larger ships, Captain, you will need them. The Reach does not get smaller from here.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/rook-permit.note.p3.mp3",
+   "when": "after",
+   "ref": "Larger ships, captain. You will need them.",
+   "heard": "Not a ship, Captain. You will need them.",
+   "wer": 0.429
+  },
+  {
+   "clip": "audio/voice/clean/sorrel-harbourmaster.rules.p2.mp3",
+   "when": "before",
+   "ref": "Prices move with what a market holds: buy a hold and each unit costs a little more than the last. Carry what the next station lacks and you are a trader. Carry what it has and you are a delivery service.",
+   "heard": "Prices move with what a market holds. Buy a hold and each unit costs a little more than the last. Carry with the next station lacks and you are a trader. Carry what it has and you are a delivery service.",
+   "wer": 0.024
+  },
+  {
+   "clip": "audio/voice/clean/sorrel-harbourmaster.rules.p2.mp3",
+   "when": "after",
+   "ref": "Prices move with what a market holds: buy a hold and each unit costs a little more than the last. Carry what the next station lacks and you are a trader. Otherwise, a delivery service.",
+   "heard": "Prices move with what a market holds. Buy a hold in each unit off of the little more than the last. Carry with the next station lacks and you are a trader. Otherwise, a delivery service.",
+   "wer": 0.143
+  },
+  {
+   "clip": "audio/voice/clean/varga-checkpoint.convoy.p2.mp3",
+   "when": "before",
+   "ref": "Pending is not the same as forgotten. It is just quieter.",
+   "heard": "Pending is not the same as forgotten. It is just quieter.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/varga-checkpoint.convoy.p2.mp3",
+   "when": "after",
+   "ref": "Pending files stay on my desk. This one has been there... three years.",
+   "heard": "Pending files stay on my desk. This one has been there three years.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/varga-checkpoint.why.p2.mp3",
+   "when": "before",
+   "ref": "Customs answers questions. It does not ask them. That is the job, and some days it is a bad job.",
+   "heard": "Customs answers questions. It does not ask them. That is the job, and some days it is a bad job.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/varga-checkpoint.why.p2.mp3",
+   "when": "after",
+   "ref": "Customs answers questions. That is the job. Some days... it is a bad job.",
+   "heard": "Customs answers questions. That is the job. Some days it is a bad job.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/varga-checkpoint.enter.p3.mp3",
+   "when": "before",
+   "ref": "The directive is mine; I signed it. I am entering both as evidence, under my seal, with my name on them.",
+   "heard": "The directive is mine. I find it. I am entering both as evidence under my seal with my name on them.",
+   "wer": 0.048
+  },
+  {
+   "clip": "audio/voice/clean/varga-checkpoint.enter.p3.mp3",
+   "when": "after",
+   "ref": "The directive is mine. ...I signed it. I am entering both as evidence, under my seal, with my name on them.",
+   "heard": "The directive is mine. I find it. I am entering both as evidence under my seal with my name on them.",
+   "wer": 0.048
+  },
+  {
+   "clip": "audio/voice/clean/varga-checkpoint.evidence.mp3",
+   "when": "before",
+   "ref": "The manifests are sealed and in your hold. The corridor starts just east of this post. I am filing nothing until they reach Crown Watch, which is unusual for me. I find I do not mind.",
+   "heard": "The manifests are sealed and in your hold. The corridor starts just east of this post. I am filing nothing until they reach Crown Watch, which is unusual for me. I find I do not mind.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/varga-checkpoint.evidence.mp3",
+   "when": "after",
+   "ref": "The manifests are sealed and in your hold. The corridor starts just east of this post. I am filing nothing until they reach Crown Watch. Unusual, for me. The stamp can wait.",
+   "heard": "The manifests are sealed and in your hold. The corridor starts just east of this post. I am filing nothing until they reach Crown Watch. Unusual for me. The stamp can wait.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/varga-checkpoint.quiet.p2.mp3",
+   "when": "before",
+   "ref": "The convoy file stays pending. Pending is not the same as forgotten.",
+   "heard": "The convoy file stays pending. Pending is not the same as forgotten.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/varga-checkpoint.quiet.p2.mp3",
+   "when": "after",
+   "ref": "The convoy file stays pending. Still on my desk.",
+   "heard": "The convoy file stays pending. Still on my desk.",
+   "wer": 0
+  },
+  {
+   "clip": "audio/voice/clean/vess-salvage-broker.hail.p2.mp3",
+   "when": "before",
+   "ref": "I buy what the Armada gives up, by weight and by proof. Bring me what you pulled off a hull, not what you heard was on one.",
+   "heard": "I buy what the Armada gives up by weight and by proof. Bring me which which you pulled off a hull, not what you heard was on one.",
+   "wer": 0.074
+  },
+  {
+   "clip": "audio/voice/clean/vess-salvage-broker.hail.p2.mp3",
+   "when": "after",
+   "ref": "I buy what the Armada gives up, by weight and by proof. Bring me what you pulled off a hull. What you heard was on one, I can hear for free.",
+   "heard": "I buy what the Armada gives up, by weight and by proof. Bring me what you pulled off off a hull. What you heard was on one, I can hear for free.",
+   "wer": 0.032
+  },
+  {
+   "clip": "audio/voice/clean/vess-salvage-broker.cut.p2.mp3",
+   "when": "before",
+   "ref": "I cannot change what the Compact's brokers charge. I can change what you know. The four in the hundred you lose on a hold of carbon is less than one good hull is worth, and I know where the good hulls are. Ask anyone I have outbid.",
+   "heard": "I cannot change what the compacts brokers charge. I can change what you need to know. The form and the hundred you lose on a whole fold of carbon is less than one good hole is worth. And I know where the good holes are. Ask anyone I have outbid.",
+   "wer": 0.191
+  },
+  {
+   "clip": "audio/voice/clean/vess-salvage-broker.cut.p2.mp3",
+   "when": "after",
+   "ref": "I cannot change what the Compact's brokers charge. The four in the hundred you lose on a hold of carbon is less than one good hull is worth, and I know where the good hulls are. Ask anyone I have outbid.",
+   "heard": "I cannot change what the conom packs brokers charge. The 4 in the 100's red you lose on a mold of carbon and in less than one good hull it's worth. And I know where the good hulls are. Ask anyone I have outbid.",
+   "wer": 0.22
+  },
+  {
+   "clip": "audio/voice/clean/vess-salvage-broker.dealt-now.p2.mp3",
+   "when": "before",
+   "ref": "One more thing, nobody's captain. Kade of the Red Wake sits in the middle of the Armada like a tax. Pilots with no papers find him easier to talk to. Pilots with papers find him harder to forget.",
+   "heard": "One more thing, nobody's captain. Cade of the red wake sic in the middle of the armarmada like a tack. Pilots with no papers find him easier to talk to. Pilots with papers find him harder to forget.",
+   "wer": 0.105
+  },
+  {
+   "clip": "audio/voice/clean/vess-salvage-broker.dealt-now.p2.mp3",
+   "when": "after",
+   "ref": "One more thing, nobody's captain. Kade of the Red Wake sits in the middle of the Armada like a tax. Pilots with no papers find him easier to talk to. Count your fingers after.",
+   "heard": "One more thing, nobody's captain. Cade of the Red Wind sits in the middle of the armada like a tack. Pilots with no papers find him easier to talk to. Count your fingers after.",
+   "wer": 0.088
+  },
+  {
+   "clip": "audio/voice/clean/zekk-comet-claims.banda.mp3",
+   "when": "before",
+   "ref": "Oriel Banda, Union claims. Crown Watch needs VOLATILE ICE for FUEL CELLS, and the Union has pickets to fly. Our claim: we help everyone haul, and everyone sells us a little ice. That is not a claim, Zekk. It is a supply contract.",
+   "heard": "Oriol Banda, Union Claims. Crown Watch needs volatile ice for fuel cells and the Union has pickets to fly. Our claim, we help everyone haul and everyone sells us a little ice. That is not a claim, Zack. It is a supply contract.",
+   "wer": 0.047
+  },
+  {
+   "clip": "audio/voice/clean/zekk-comet-claims.banda.mp3",
+   "when": "after",
+   "ref": "Oriel Banda, Union claims. Crown Watch needs VOLATILE ICE for FUEL CELLS, and the Union has pickets to fly. Our claim: we help everyone haul, and everyone sells us a little ice. Strictly, Zekk, that is a supply contract.",
+   "heard": "Oriol banda, Union claims. Crown watch needs volatile ice for fuel cells and the Union has pickets to fly. Our claim, we help everyone all and everyone sells us a little ice. Strictly, Zack. That is a supply contract.",
+   "wer": 0.077
+  }
+ ]
+}

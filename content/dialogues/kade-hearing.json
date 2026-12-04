@@ -12,13 +12,13 @@
       "voice": ["kade-hearing.kade", "kade-hearing.kade.p2"],
       "speaker": "Captain Kade",
       "expression": "stern",
-      "text": "So. Rock. Three years of bounty hunters for a rock and a form.\nI knew we did not do it; I did not know a customs stamp did.\n\nDirector Rook, you are on this channel. I am listening for the word 'sorry', or failing that, for the word 'withdrawn'.",
+      "text": "So. Rock.\nThree years of bounty hunters… for a rock and a form.\nI knew we did not do it; I did not know a customs stamp did.\n\nDirector Rook, you are on this channel. I am listening for the word 'sorry', or failing that, for the word 'withdrawn'.",
       "choices": [{ "id": "listen", "text": "(Listen.)", "next": "rook", "effects": [] }]
     },
     "rook": {
       "voice": ["kade-hearing.rook", "kade-hearing.rook.p2"],
       "speaker": "Director Sable Rook",
-      "text": "Withdrawn. The Consortium posted its bounty on the evidence it had, and it has better evidence now. Customs will amend the file; Inspector Varga has already asked to sign the amendment.\n\nHelix does not apologise, Captain Kade. It reconciles its accounts.\nYours is reconciled.",
+      "text": "Withdrawn. The Consortium posted its bounty on the evidence it had, and it has better evidence now. Customs will amend the file; Inspector Varga has already asked to sign the amendment.\n\nHelix reconciles its accounts, Captain Kade.\nYours… is reconciled.",
       "choices": [{ "id": "toll", "text": "Then the toll, Kade?", "next": "deal", "effects": [] }]
     },
     "deal": {

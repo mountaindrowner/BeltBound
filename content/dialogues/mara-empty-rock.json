@@ -78,7 +78,7 @@
     "better": {
       "voice": "mara-empty-rock.better",
       "speaker": "Mara Venn",
-      "text": "Credits, and something you can stand on. Bring me the transponder and you'll see. I don't do speeches, Kestrel; I do salvage.",
+      "text": "Credits, and something you can stand on. Bring me the transponder and you'll see. Speeches aren't in the contract, Kestrel.",
       "choices": [
         {
           "id": "ok",
@@ -129,7 +129,7 @@
       "voice": "mara-empty-rock.handover",
       "speaker": "Mara Venn",
       "expression": "pleased",
-      "text": "Good silicate, too. And the transponder... That's a claim filing in the Hollow-17 survey crew's name, and that crew isn't coming back for it. Under Union rules a recovered filing goes to whoever recovers it.\nCongratulations: you own a rock.",
+      "text": "Good silicate, too. And the transponder… That's a claim filing in the Hollow-17 survey crew's name, and that crew isn't coming back for it. Under Union rules a recovered filing goes to whoever recovers it.\nCongratulations: you own a rock.",
       "choices": [
         {
           "id": "take",

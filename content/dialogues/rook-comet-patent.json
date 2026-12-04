@@ -6,7 +6,7 @@
       "voice": ["rook-comet-patent.call", "rook-comet-patent.call.p2"],
       "speaker": "Director Sable Rook",
       "expression": "wry",
-      "text": "Director Rook. Four hundred units: the Consortium's analysts have noticed you, which is rarer than it sounds.\n\nA courtesy. Our patent on the Procession's chemistry is still pending, and Helix Gate still pays the posted price for specimens.\nThe price is generous. The patent is a formality.",
+      "text": "Director Rook. Four hundred units: the Consortium's analysts have noticed you, which is rarer than it sounds.\n\nA courtesy. Our patent on the Procession's chemistry is still pending, and Helix Gate still pays the posted price for specimens.\nThe price is generous.\nAnd the patent is… a formality.",
       "choices": [
         {"id": "patent", "text": "You can't patent a comet.", "next": "patent", "effects": []},
         {"id": "price", "text": "What do specimens pay?", "next": "price", "effects": []}
@@ -25,7 +25,7 @@
       "voice": ["rook-comet-patent.patent", "rook-comet-patent.patent.p2"],
       "speaker": "Director Sable Rook",
       "expression": "cold",
-      "text": "We have not patented the comet. We have patented what it is made of, in certain arrangements.\n\nA licence is a thousand credits. Nobody has bought one.\nI mention that in case you would like to be first.",
+      "text": "We have patented what the comet is made of… in certain arrangements.\n\nA licence is a thousand credits. Nobody has bought one.\nI mention that in case you would like to be first.",
       "choices": [
         {"id": "buy", "text": "I'll be first. (1,000 Cr)", "next": "licensed", "effects": [], "requires": [{"type": "credits", "amount": 1000}]},
         {"id": "no", "text": "It's a comet, Director.", "next": "refused", "effects": []},
@@ -36,7 +36,7 @@
       "voice": ["rook-comet-patent.licensed", "rook-comet-patent.licensed.p2"],
       "speaker": "Director Sable Rook",
       "expression": "pleased",
-      "text": "...You have bought a licence to a pending patent on a moving comet.\nI am, briefly, moved.\n\nThe Consortium will remember it. So, regrettably, will its lawyers.",
+      "text": "…You have bought a licence to a pending patent on a moving comet.\nI am, briefly, moved.\n\nThe Consortium will remember it. So, regrettably, will its lawyers.",
       "choices": [
         {"id": "ok", "text": "Glad to help.", "next": null, "effects": [{"type": "pay", "amount": 1000}, {"type": "reputation", "faction": "faction.helix-consortium", "amount": 8}, {"type": "flag", "key": "rook.licence"}], "requires": [{"type": "credits", "amount": 1000}]}
       ]

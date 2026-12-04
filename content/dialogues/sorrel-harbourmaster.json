@@ -81,7 +81,7 @@
     "rules": {
       "voice": ["sorrel-harbourmaster.rules", "sorrel-harbourmaster.rules.p2"],
       "speaker": "Sorrel Vane",
-      "text": "Anyone may dock. Anyone may trade.\nThe brokers take six in the hundred on every trade, and the board shows it before you sign.\n\nPrices move with what a market holds: buy a hold and each unit costs a little more than the last.\nCarry what the next station lacks and you are a trader. Carry what it has and you are a delivery service.",
+      "text": "Anyone may dock. Anyone may trade.\nThe brokers take six in the hundred on every trade, and the board shows it before you sign.\n\nPrices move with what a market holds: buy a hold and each unit costs a little more than the last.\nCarry what the next station lacks and you are a trader.\nOtherwise, a delivery service.",
       "choices": [
         {
           "id": "trade",

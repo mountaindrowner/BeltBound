@@ -15,7 +15,7 @@
       "voice": "pip-chapter-six.good",
       "speaker": "PIP",
       "expression": "pleased",
-      "text": "You scanned before you cut.\nYou came home with the probe.\nYou opened a door that had been shut for a thousand years, without breaking it.\nI am keeping this one too.",
+      "text": "You scanned before you cut.\nYou came home with the probe.\nYou opened a door that had been shut for a thousand years.\nWithout breaking it.\nI am keeping this one too.",
       "choices": [
         { "id": "ok", "text": "Keep them all.", "next": null, "effects": [] }
       ]

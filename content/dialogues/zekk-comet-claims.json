@@ -14,7 +14,7 @@
     "banda": {
       "voice": "zekk-comet-claims.banda",
       "speaker": "Oriel Banda",
-      "text": "Oriel Banda, Union claims. Crown Watch needs [[VOLATILE ICE]] for [[FUEL CELLS]], and the Union has pickets to fly.\nOur claim: we help everyone haul, and everyone sells us a little ice.\nThat is not a claim, Zekk. It is a supply contract.",
+      "text": "Oriel Banda, Union claims. Crown Watch needs [[VOLATILE ICE]] for [[FUEL CELLS]], and the Union has pickets to fly.\nOur claim: we help everyone haul, and everyone sells us a little ice.\nStrictly, Zekk, that is a supply contract.",
       "choices": [
         {"id": "listen", "text": "(Listen.)", "next": "rook", "effects": []}
       ]
@@ -40,7 +40,7 @@
     "ool": {
       "voice": "zekk-comet-claims.ool",
       "speaker": "Auntie Ool",
-      "text": "...Auntie Ool, for the Choir.\n...The comet belongs to its road. You may take what it drops.\n...The Choir claims only that everyone comes home.",
+      "text": "…Auntie Ool, for the Choir.\n…The comet belongs to its road. You may take what it drops.\n…The Choir claims only that everyone comes home.",
       "choices": [
         {"id": "listen", "text": "(Listen.)", "next": "ruling", "effects": []}
       ]

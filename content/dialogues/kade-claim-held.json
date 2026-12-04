@@ -6,7 +6,7 @@
       "voice": ["kade-claim-held.call", "kade-claim-held.call.p2"],
       "speaker": "Captain Kade",
       "expression": "stern",
-      "text": "Contractor. My crews came home with nothing but stories about your beacon, and stories do not pay.\nA claim that will not break is not worth breaking.\n\nI keep my word: no toll on the Crown. The Crownbreaker is leaving the commons.\nDo not take it personally. I am taking it very personally.",
+      "text": "Contractor. My crews came home with nothing but stories about your beacon, and stories do not pay.\nYour claim held. I have stopped paying crews to test it.\n\nI keep my word: no toll on the Crown. The Crownbreaker is leaving the commons.\nDo not take it personally. I am taking it very personally.",
       "choices": [
         { "id": "ok", "text": "Fly safe, Kade.", "next": null, "effects": [] },
         { "id": "next", "text": "Where will you go?", "next": "next", "effects": [] }

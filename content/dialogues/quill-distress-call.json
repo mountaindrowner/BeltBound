@@ -15,7 +15,7 @@
     "why": {
       "voice": "quill-distress-call.why",
       "speaker": "Dr. Lian Quill",
-      "text": "Because the Choir says you brought everyone home from the Procession, and that is rarer than it should be. Out here, patience keeps more pilots alive than guns do.\nAlso, you are the only ship on the lane that answered.",
+      "text": "Because the Choir says you brought everyone home from the Procession, and that is rarer than it should be.\nAlso, you are the only ship on the lane that answered.",
       "choices": [
         {"id": "go", "text": "Fair. On my way.", "next": null, "effects": []}
       ]

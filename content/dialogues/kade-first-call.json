@@ -9,7 +9,7 @@
     "call": {
       "voice": ["kade-first-call.call", "kade-first-call.call.p2", "kade-first-call.call.p3"],
       "speaker": "Captain Kade",
-      "text": "Contractor. Kade, of the Red Wake, calling from the Armada.\n\nYou boarded one of my Jackals. My crew are walking home, and they are telling everyone how polite your boarding team was, which I find irritating.\n\nI am not angry. Anger is a cost, and I keep my costs low.\nI only want you to know that I know.",
+      "text": "Contractor. Kade, of the Red Wake, calling from the Armada.\n\nYou boarded one of my Jackals. My crew are walking home, and they are telling everyone how polite your boarding team was, which I find irritating.\n\nI am not angry. Anger is a cost, and I keep my costs low.\nI only want you to know… that I know.",
       "choices": [
         { "id": "back", "text": "Come and take it back.", "next": "back", "effects": [] },
         { "id": "honest", "text": "It was a fair prize.", "next": "honest", "effects": [] },
@@ -19,7 +19,7 @@
     "call-terms": {
       "voice": ["kade-first-call.call-terms", "kade-first-call.call-terms.p2", "kade-first-call.call-terms.p3"],
       "speaker": "Captain Kade",
-      "text": "Contractor. Kade, of the Red Wake, calling from the Armada.\n\nMy Jackal's crew sold you their ship for fifteen hundred credits and a lift home. They are delighted.\nI paid that crew more than that to keep it.\n\nI am not angry. Anger is a cost, and I keep my costs low.\nI only want you to know that I know.",
+      "text": "Contractor. Kade, of the Red Wake, calling from the Armada.\n\nMy Jackal's crew sold you their ship for fifteen hundred credits and a lift home. They are delighted.\nI paid that crew more than that to keep it.\n\nI am not angry. Anger is a cost, and I keep my costs low.\nI only want you to know… that I know.",
       "choices": [
         { "id": "back", "text": "Come and take it back.", "next": "back", "effects": [] },
         { "id": "honest", "text": "It was a fair price.", "next": "honest", "effects": [] },
@@ -39,7 +39,7 @@
     "back": {
       "voice": "kade-first-call.back",
       "speaker": "Captain Kade",
-      "text": "Ships are cheap. Pilots who can take ships are not. Keep it. Come out to the Armada when you have a reason; everyone does, sooner or later, and I am always there.",
+      "text": "Keep it. Ships are cheap.\nA pilot who can take one… I remember. Come out to the Armada when you have a reason; everyone does, sooner or later, and I am always there.",
       "choices": [{ "id": "ok", "text": "Maybe I will.", "next": null, "effects": [] }]
     },
     "honest": {

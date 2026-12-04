@@ -46,7 +46,7 @@
       "voice": "ivo-ore-crown.helix",
       "speaker": "Ivo Serrat",
       "expression": "wary",
-      "text": "Helix wants the Crown so it can sell us our own alloy at Helix prices. That's not a conspiracy; it's their business plan, and Rook will show you the slides.\nBetween us, I'd rather lose to a better claim than win on paper. But I'd rather not lose.",
+      "text": "Helix wants the Crown so it can sell us our own alloy at Helix prices. It's in their business plan, and Rook will show you the slides.\nBetween us, I'd rather lose to a better claim than win on paper. But I'd rather not lose.",
       "choices": [{ "id": "bye", "text": "Then let's not lose.", "next": null, "effects": [] }]
     },
     "again": {

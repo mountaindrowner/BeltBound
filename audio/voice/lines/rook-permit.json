@@ -4,7 +4,7 @@
   "lines": [
     {"id":"rook-permit.note","dialogue":"dialogue.rook.permit","node":"note","page":1,"speaker":"sable-rook","preset":"comms","species":"human","subtitle":"exact","segments":[{"engine":"kokoro","say":"Captain, Sable Rook. The Consortium has placed its trade permit on your transponder without expiry, for the captain who made Ore Crown boring, which is the highest compliment in my vocabulary."}]},
     {"id":"rook-permit.note.p2","dialogue":"dialogue.rook.permit","node":"note","page":2,"speaker":"sable-rook","preset":"comms","species":"human","subtitle":"exact","segments":[{"engine":"kokoro","say":"It opens our restricted list: alloy, the ION CANNON, and the Specter, Bastion and Leviathan at the Gate's broker."}]},
-    {"id":"rook-permit.note.p3","dialogue":"dialogue.rook.permit","node":"note","page":3,"speaker":"sable-rook","preset":"comms","species":"human","subtitle":"exact","segments":[{"engine":"kokoro","say":"Larger ships, captain. You will need them. The Reach does not get smaller from here."}]},
+    {"id":"rook-permit.note.p3","dialogue":"dialogue.rook.permit","node":"note","page":3,"speaker":"sable-rook","preset":"comms","species":"human","subtitle":"exact","segments":[{"engine":"kokoro","say":"Larger ships, captain. You will need them."}]},
     {"id":"rook-permit.leviathan","dialogue":"dialogue.rook.permit","node":"leviathan","speaker":"sable-rook","preset":"comms","species":"human","subtitle":"exact","segments":[{"engine":"kokoro","say":"Ours come without rams, and with the buyer's name spelled correctly. Do pay cash."}]}
   ]
 }

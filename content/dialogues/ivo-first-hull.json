@@ -9,7 +9,7 @@
       "voice": "ivo-first-hull.kept",
       "speaker": "Ivo Serrat",
       "expression": "pleased",
-      "text": "Ivo. I heard. You kept her.\nTwenty years I've built hulls out of other people's parts, and today one came together out of xenon from a comet, with my signature somewhere in the paperwork, and her captain flew her out.\n...Sorry. The hall is very loud.",
+      "text": "Ivo. I heard. You kept her.\nTwenty years I've built hulls out of other people's parts, and today one came together out of xenon from a comet, with my signature somewhere in the paperwork, and her captain flew her out.\n…Sorry. The hall is very loud.",
       "choices": [
         {"id": "good", "text": "It's a good hull, Ivo.", "next": "licence", "effects": []}
       ]
@@ -17,7 +17,7 @@
     "sold": {
       "voice": "ivo-first-hull.sold",
       "speaker": "Ivo Serrat",
-      "text": "Ivo. You sold her. Good. A yard that sells its first hull is a yard that means to build a second.\nAsk me how I know.",
+      "text": "Ivo. You sold her. Good. Selling the first means you intend to build a second.\nAsk me how I know.",
       "choices": [
         {"id": "how", "text": "How do you know?", "next": "know", "effects": []}
       ]

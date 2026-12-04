@@ -10,7 +10,7 @@
     "call": {
       "voice": ["kade-crown-call.call", "kade-crown-call.call.p2"],
       "speaker": "Captain Kade",
-      "text": "Contractor. Kade. I promised you would be the first to see something bigger, and I keep my word.\n\nLook at the Crown commons, south-east of your rock. Then come and talk about what you owe me.\nOwners always owe someone.",
+      "text": "Contractor. Kade. I promised you would be the first to see something bigger, and I keep my word.\n\nLook at the Crown commons, south-east of your rock. Then come and talk about what you owe me.\nOwners… always owe someone.",
       "choices": [
         { "id": "ok", "text": "I'll come and look.", "next": null, "effects": [] },
         { "id": "what", "text": "What do you want, Kade?", "next": "what", "effects": [] }

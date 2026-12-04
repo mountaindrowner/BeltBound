@@ -22,7 +22,7 @@
       "voice": "prism-under-rain-vault.beacons",
       "speaker": "Prism-Under-Rain",
       "expression": "resonant",
-      "text": "At her, through her, past her. A lock does not shout at a key; a lock shouts for one. I think the vault wanted someone to come and quiet it, and someone did. You have a quiet sort of ring.",
+      "text": "At her, through her, past her. A lock that shouts… is calling for its key. I think the vault wanted someone to come and quiet it, and someone did. You have a quiet sort of ring.",
       "choices": [
         { "id": "vault", "text": "Then how do I get in?", "next": "vault", "effects": [] }
       ]
@@ -31,7 +31,7 @@
       "voice": ["prism-under-rain-vault.vault", "prism-under-rain-vault.vault.p2"],
       "speaker": "Prism-Under-Rain",
       "expression": "listening",
-      "text": "Eighteen pylons, three doors, one Heart, and three consoles inside the ring: north, south-east and south-west.\nGive them [[POWER]] in the right order and the seal on the Heart opens.\n\nEach console wears a glyph: Root, Ember, Tide.\nThe sigil across the causeway repeats the three words.\nI can hear that they rhyme. I cannot hear their order.",
+      "text": "Eighteen pylons, three doors, one Heart, and three consoles inside the ring: north, south-east and south-west.\nGive them [[POWER]] in the right order and the seal on the Heart opens.\n\nEach console wears a glyph: Root, Ember, Tide.\nThe sigil across the causeway repeats the three words.\nI can hear that they rhyme.\nIn what order… I cannot tell.",
       "choices": [
         { "id": "order", "text": "How do I find the order?", "next": "order", "effects": [] }
       ]
@@ -59,7 +59,7 @@
       "voice": "prism-under-rain-vault.waiting",
       "speaker": "Prism-Under-Rain",
       "expression": "listening",
-      "text": "The vault is still silent. Your scanner is not. Read the glyphs, captain, then wake the consoles.",
+      "text": "The vault is still silent… so let your scanner speak. Read the glyphs, captain, then wake the consoles.",
       "choices": [
         { "id": "vault", "text": "Tell me about the consoles again.", "next": "vault", "effects": [] },
         { "id": "bye", "text": "Just listening.", "next": null, "effects": [] }

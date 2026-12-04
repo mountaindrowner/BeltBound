@@ -14,7 +14,7 @@
     "meet": {
       "voice": "auntie-ool-procession-watch.meet",
       "speaker": "Auntie Ool",
-      "text": "...Ah. ...A new one. ...Welcome to Procession Watch, little captain.\nI am Auntie Ool, navigator to the Choir of Routes, and aunt, so far, to four hundred and eleven captains.\nYou may be four hundred and twelve.\n...Do not answer quickly. Quick answers sound like leaving.",
+      "text": "…Ah. …A new one. …Welcome to Procession Watch, little captain.\nI am Auntie Ool, navigator to the Choir of Routes, and aunt, so far, to four hundred and eleven captains.\nYou may be four hundred and twelve.\n…Do not answer quickly. Quick answers sound like leaving.",
       "choices": [
         {"id": "wait", "text": "(Wait. Let her finish.)", "next": "patient", "effects": []},
         {"id": "hurry", "text": "Sorry, I'm in a hurry. The comet?", "next": "hurried", "effects": []}
@@ -24,7 +24,7 @@
       "voice": "auntie-ool-procession-watch.patient",
       "speaker": "Auntie Ool",
       "expression": "pleased",
-      "text": "...Good. ...You waited. The comet has waited forty years; you can wait four breaths.\n...Four hundred and twelve, then.\nI will give you the true route, dear, and I will give you advice. Half of my advice is wrong. All of my routes are true.",
+      "text": "…Good. …You waited. The comet has waited forty years; you can wait four breaths.\n…Four hundred and twelve, then.\nI will give you the true route, dear, and I will give you advice. Half of my advice is wrong, dear.\n…The routes are always true.",
       "choices": [
         {"id": "manifest", "text": "Then tell me about the haul.", "next": "manifest", "effects": [{"type": "flag", "key": "ool.patient"}, {"type": "reputation", "faction": "faction.choir-of-routes", "amount": 5}]}
       ]
@@ -33,7 +33,7 @@
       "voice": "auntie-ool-procession-watch.hurried",
       "speaker": "Auntie Ool",
       "expression": "concerned",
-      "text": "...Hurry? ...The comet does not hurry, dear. It has been coming for forty years.\n...Now I have lost my place.\n...You are... a captain. Yes. You want the manifest. Everyone in a hurry wants the manifest.",
+      "text": "…Hurry? …The comet does not hurry, dear. It has been coming for forty years.\n…Now I have lost my place.\n…You are… a captain. Yes. You want the manifest. Everyone in a hurry wants the manifest.",
       "choices": [
         {"id": "manifest", "text": "Yes. The manifest, please.", "next": "manifest", "effects": []}
       ]
@@ -41,7 +41,7 @@
     "manifest": {
       "voice": ["auntie-ool-procession-watch.manifest", "auntie-ool-procession-watch.manifest.p2"],
       "speaker": "Auntie Ool",
-      "text": "...The Great Haul. Every forty years the Procession comes close enough to touch, and someone tries to carry it home.\n\nThe Watch keeps the manifest:\ntwo [[FUEL CELLS]],\nroom in your [[HOLD]],\na hull that will not mind the ice.\n[[COOLANT]], if you are wise. Friends, if you have them.\n...No clock runs until you launch.",
+      "text": "…The Great Haul. Every forty years the Procession comes close enough to touch, and someone tries to carry it home.\n\nThe Watch keeps the manifest:\ntwo [[FUEL CELLS]],\nroom in your [[HOLD]],\na hull that will not mind the ice.\n[[COOLANT]], if you are wise. Friends, if you have them.\n…No clock runs until you launch.",
       "choices": [
         {"id": "go", "text": "I'll fill the manifest and launch.", "next": null, "effects": [{"type": "expedition", "expedition": "expedition.great-haul", "action": "offer"}, {"type": "flag", "key": "comet.briefed"}]},
         {"id": "comet", "text": "Tell me about the comet first.", "next": "procession", "effects": [{"type": "expedition", "expedition": "expedition.great-haul", "action": "offer"}, {"type": "flag", "key": "comet.briefed"}]}
@@ -50,7 +50,7 @@
     "procession": {
       "voice": ["auntie-ool-procession-watch.procession", "auntie-ool-procession-watch.procession.p2"],
       "speaker": "Auntie Ool",
-      "text": "...The Procession. Older than the gates.\nIts tail runs out past the Watch into the Tail Field, where the ice falls in walls that move.\nIts heart is the Deep Core, and something lives in the Hollow there.\n\n...Nobody has tagged the core in forty years. The last tag froze silent.",
+      "text": "…The Procession. Older than the gates.\nIts tail runs out past the Watch into the Tail Field, where the ice falls in walls that move.\nIts heart is the Deep Core, and something lives in the Hollow there.\n\n…Nobody has tagged the core in forty years. The last tag froze silent.",
       "choices": [
         {"id": "first", "text": "Who tagged it last?", "next": "first-haul", "effects": []},
         {"id": "routes", "text": "Where are the safe ways?", "next": "routes", "effects": []},
@@ -61,7 +61,7 @@
       "voice": "auntie-ool-procession-watch.first-haul",
       "speaker": "Auntie Ool",
       "expression": "concerned",
-      "text": "...Captain thirty-eight. Hesper Long, of the First Haul, a bulk excavator.\nShe cut the core, and the core went quiet around her, and she never came home.\nHer bins are still full, dear.\n...If you go to the Deep Core, say hello.",
+      "text": "…Captain thirty-eight. Hesper Long, of the First Haul, a bulk excavator.\nShe cut the core, and the core went quiet around her, and she never came home.\nHer bins are still full, dear.\n…If you go to the Deep Core, say hello.",
       "choices": [
         {"id": "routes", "text": "I will. The safe ways?", "next": "routes", "effects": []},
         {"id": "bye", "text": "I'm sorry, Auntie.", "next": null, "effects": []}
@@ -70,7 +70,7 @@
     "routes": {
       "voice": ["auntie-ool-procession-watch.routes", "auntie-ool-procession-watch.routes.p2", "auntie-ool-procession-watch.routes.p3", "auntie-ool-procession-watch.routes.p4"],
       "speaker": "Auntie Ool",
-      "text": "...The Tail Field: its ice falls from the north in walls.\nTwo columns of clear water: one three hundred east of the middle, one fourteen hundred west of it.\n\n...Half a turn later the crosswind comes, blowing west along the Sweep.\nSit in the Sweep's own channel and it passes you by.\n\n...In the Deep Core the shards come up from the south-west.\nOne channel runs through the heart.\n\n...Wear a scarf. Comets can smell fear.",
+      "text": "…The Tail Field: its ice falls from the north in walls.\nTwo columns of clear water: one three hundred east of the middle, one fourteen hundred west of it.\n\n…Half a turn later the crosswind comes, blowing west along the Sweep.\nSit in the Sweep's own channel and it passes you by.\n\n…In the Deep Core the shards come up from the south-west.\nOne channel runs through the heart.\n\n…Wear a scarf. Comets can smell fear.",
       "choices": [
         {"id": "smell", "text": "Comets can't smell.", "next": "scarf", "effects": []},
         {"id": "bye", "text": "Thank you, Auntie.", "next": null, "effects": []}
@@ -80,7 +80,7 @@
       "voice": "auntie-ool-procession-watch.scarf",
       "speaker": "Auntie Ool",
       "expression": "pleased",
-      "text": "...That is the wrong half, dear. ...Wear the scarf anyway.",
+      "text": "…That is the wrong half, dear. …Wear the scarf anyway.",
       "choices": [
         {"id": "bye", "text": "Yes, Auntie.", "next": null, "effects": []}
       ]
@@ -88,7 +88,7 @@
     "waiting": {
       "voice": "auntie-ool-procession-watch.waiting",
       "speaker": "Auntie Ool",
-      "text": "...Four hundred and twelve. ...You are still here.\nThe manifest is on the Watch's [[EXPEDITION]] board.\n[[LAUNCH]] when you are ready: the comet is patient, and I am more patient than the comet.",
+      "text": "…Four hundred and twelve. …You are still here.\nThe manifest is on the Watch's [[EXPEDITION]] board.\n[[LAUNCH]] when you are ready: the comet is patient, and I am more patient than the comet.",
       "choices": [
         {"id": "routes", "text": "The routes again?", "next": "routes", "effects": []},
         {"id": "comet", "text": "The comet again?", "next": "procession", "effects": []},
@@ -99,7 +99,7 @@
       "voice": "auntie-ool-procession-watch.tagged",
       "speaker": "Auntie Ool",
       "expression": "pleased",
-      "text": "...You tagged it. ...I heard the new tag sing from here. A little flat; Rill will fix it. ...Forty years, dear. Tell me everything. Slowly.",
+      "text": "…You tagged it. …I heard the new tag sing from here. A little flat; Rill will fix it. …Forty years, dear. Tell me everything. Slowly.",
       "choices": [
         {"id": "tell", "text": "(Tell her. Slowly.)", "next": "reported", "effects": []}
       ]
@@ -107,7 +107,7 @@
     "reported": {
       "voice": ["auntie-ool-procession-watch.reported", "auntie-ool-procession-watch.reported.p2"],
       "speaker": "Auntie Ool",
-      "text": "...Hesper's marker, silent. Your tag, singing. The Hollow, kept clear.\n...Good. The Choir pays for a true tag.\n\nAnd I have a plan for your chemists: bio-gel, for a plant that can make it. Nobody can, yet.\n...Take it anyway. Advice and plans are both better kept than needed.",
+      "text": "…Hesper's marker, silent. Your tag, singing. The Hollow, kept clear.\n…Good. The Choir pays for a true tag.\n\nAnd I have a plan for your chemists: bio-gel, for a plant that can make it. Nobody can, yet.\n…Take it anyway. Advice and plans are both better kept than needed.",
       "choices": [
         {"id": "thanks", "text": "Thank you, Auntie.", "next": null, "effects": [{"type": "flag", "key": "comet.reported"}]},
         {"id": "gel", "text": "Bio-gel?", "next": "gel", "effects": [{"type": "flag", "key": "comet.reported"}]}
@@ -116,7 +116,7 @@
     "gel": {
       "voice": "auntie-ool-procession-watch.gel",
       "speaker": "Auntie Ool",
-      "text": "...Made from living things. Biomass. Nobody sells it this side of Nacre, wherever that is. ...The plan will wait. Plans are patient. Like aunts.",
+      "text": "…Made from living things. Biomass. Nobody sells it this side of Nacre, wherever that is. …The plan will wait. Plans are patient. Like aunts.",
       "choices": [
         {"id": "bye", "text": "Like aunts.", "next": null, "effects": []}
       ]
@@ -124,7 +124,7 @@
     "terms": {
       "voice": "auntie-ool-procession-watch.terms",
       "speaker": "Auntie Ool",
-      "text": "...Now everybody wants the comet. The Union, the Consortium, the Mutual, a Wake captain or two.\n...The Choir offers a compact: share the lanes, share the escorts, share the thanks.\nOr you may haul alone. Both are allowed.\n...Only one is kind.",
+      "text": "…Now everybody wants the comet. The Union, the Consortium, the Mutual, a Wake captain or two.\n…The Choir offers a compact: share the lanes, share the escorts, share the thanks.\nOr you may haul alone. Both are allowed.\n…Only one is kind.",
       "choices": [
         {"id": "sign", "text": "I'll sign the compact.", "next": "sign", "effects": []},
         {"id": "alone", "text": "I'll haul alone.", "next": "alone", "effects": []},
@@ -135,7 +135,7 @@
       "voice": "auntie-ool-procession-watch.sign",
       "speaker": "Auntie Ool",
       "expression": "pleased",
-      "text": "...Then you are one of many, dear, which is the safest thing to be on a comet.\nThe Union flies pickets, the Mutual counts favours, Helix files paperwork, and the Choir sings everyone home.\n...Haul well, four hundred and twelve.",
+      "text": "…Then you are one of many, dear, which is the safest thing to be on a comet.\nThe Union flies pickets, the Mutual counts favours, Helix files paperwork, and the Choir sings everyone home.\n…Haul well, four hundred and twelve.",
       "choices": [
         {"id": "bye", "text": "Haul well, Auntie.", "next": null, "effects": [{"type": "flag", "key": "haul.compact"}]}
       ]
@@ -144,7 +144,7 @@
       "voice": "auntie-ool-procession-watch.alone",
       "speaker": "Auntie Ool",
       "expression": "concerned",
-      "text": "...Alone. ...Some captains must. You will keep every credit and every risk. ...I will sing your lanes anyway, dear. Aunts are not part of anybody's terms.",
+      "text": "…Alone. …Some captains must. You will keep every credit and every risk. …I will sing your lanes anyway, dear. Aunts are not part of anybody's terms.",
       "choices": [
         {"id": "bye", "text": "Thank you, Auntie.", "next": null, "effects": [{"type": "flag", "key": "haul.solo"}]}
       ]
@@ -152,7 +152,7 @@
     "hauling": {
       "voice": "auntie-ool-procession-watch.hauling",
       "speaker": "Auntie Ool",
-      "text": "...Four hundred and twelve. The haul goes on. The Watch keeps your books: every ton you sell anywhere that buys the comet.\n...Did you eat? You did not.\n...The routes, if you want them.",
+      "text": "…Four hundred and twelve. The haul goes on. The Watch keeps your books: every ton you sell anywhere that buys the comet.\n…Did you eat? You did not.\n…The routes, if you want them.",
       "choices": [
         {"id": "routes", "text": "The routes, please.", "next": "routes", "effects": []},
         {"id": "bye", "text": "I'll eat. Later.", "next": null, "effects": []}
@@ -162,7 +162,7 @@
       "voice": "auntie-ool-procession-watch.after",
       "speaker": "Auntie Ool",
       "expression": "pleased",
-      "text": "...A thousand tons, near enough, and every hauler came home. ...Forty years from now, someone young will come to the Watch, and I will tell them about you. Slowly.",
+      "text": "…A thousand tons, near enough, and every hauler came home. …Forty years from now, someone young will come to the Watch, and I will tell them about you. Slowly.",
       "choices": [
         {"id": "good", "text": "Make me sound good.", "next": "good", "effects": []},
         {"id": "bye", "text": "Goodbye, Auntie.", "next": null, "effects": []}
@@ -171,7 +171,7 @@
     "good": {
       "voice": "auntie-ool-procession-watch.good",
       "speaker": "Auntie Ool",
-      "text": "...I will make you sound like you ate properly. That is the best thing an aunt can say about anyone.",
+      "text": "…I will make you sound like you ate properly. That is the best thing an aunt can say about anyone.",
       "choices": [
         {"id": "bye", "text": "Goodbye, Auntie.", "next": null, "effects": []}
       ]

@@ -39,7 +39,7 @@
       "voice": ["kade-tail-call.business", "kade-tail-call.business.p2"],
       "speaker": "Captain Kade",
       "expression": "stern",
-      "text": "Contractor. Kade. You held your claim against my crews on the Crown, and held it well. That was business.\n\nThis is business too: my skimmers work the tail, and you are hauling through it.\nI will not call them off. I will not send them either.",
+      "text": "Contractor. Kade. You held your claim against my crews on the Crown, and held it well. That was business.\n\nThis is business too: my skimmers work the tail, and you are hauling through it.\nI will not call them off.\nWhat they do out there is their own business.",
       "choices": [
         {"id": "understood", "text": "Then we understand each other.", "next": null, "effects": []},
         {"id": "another", "text": "Tell them to find another comet.", "next": "another", "effects": []}

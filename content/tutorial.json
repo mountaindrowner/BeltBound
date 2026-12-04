@@ -40,7 +40,7 @@
       "text": "Open [[WORKSHOP]]: buy a module and fit it to a free slot.",
       "short": "Fit a module",
       "target": "fit",
-      "detail": "I'd start with a [[CARGO RACK]]. Twenty more units a trip means fewer trips, and fewer trips means fewer dents."
+      "detail": "I'd start with a [[CARGO RACK]]. Twenty more units a trip means fewer trips, and fewer dents."
     },
     {
       "id": "talk",

@@ -42,7 +42,7 @@
       "voice": "ivo-yard-call.granted",
       "speaker": "Ivo Serrat",
       "expression": "pleased",
-      "text": "Filed. The grant is in your registry, and your next medium build spends it by itself.\nDon't waste it on a Mole.\n...Actually, do. Moles are good.",
+      "text": "Filed. The grant is in your registry, and your next medium build spends it by itself.\nDon't waste it on a Mole.\n…Actually, do. Moles are good.",
       "choices": [
         {"id": "ok", "text": "Thanks, Ivo.", "next": null, "effects": [{"type": "voucher", "id": "voucher.ch5.starter-medium", "hull": null, "hullClass": "M", "partsPermille": 400, "assemblyPermille": 1000, "text": "Union starter grant: 40% of the parts and the assembly fee of a medium hull"}]}
       ]

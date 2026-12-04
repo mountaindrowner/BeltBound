@@ -51,7 +51,7 @@
       "voice": ["rill-lane-beacon.commission", "rill-lane-beacon.commission.p2"],
       "speaker": "Rill",
       "expression": "singing",
-      "text": "(Sung.)\nWho hauls the tail when the tail hauls back?\nYou do, Captain, and you're never coming back...\n\nDone. Paid is paid. It goes on the beacons when you've done something worth singing about.",
+      "text": "(Sung.)\nWho hauls the tail when the tail hauls back?\nYou do, Captain, and you're never coming back…\n\nDone. Paid is paid. It goes on the beacons when you've done something worth singing about.",
       "choices": [
         {"id": "love", "text": "That's terrible. I love it.", "next": null, "effects": [{"type": "pay", "amount": 250}, {"type": "flag", "key": "rill.jingle-bought"}], "requires": [{"type": "credits", "amount": 250}]},
         {"id": "fix", "text": "Does it have to say 'never coming back'?", "next": "fix", "effects": [{"type": "pay", "amount": 250}, {"type": "flag", "key": "rill.jingle-bought"}], "requires": [{"type": "credits", "amount": 250}]}
@@ -61,7 +61,7 @@
       "voice": "rill-lane-beacon.fix",
       "speaker": "Rill",
       "expression": "unimpressed",
-      "text": "Yes. That's the hook. Nobody remembers a jingle about coming home safely. Everybody remembers one about not.",
+      "text": "Yes. That's the hook. Nobody remembers a jingle about coming home safely. I've tried. Twice.",
       "choices": [
         {"id": "bye", "text": "Fair.", "next": null, "effects": []}
       ]

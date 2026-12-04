@@ -40,7 +40,7 @@
       "voice": ["varga-checkpoint.convoy", "varga-checkpoint.convoy.p2"],
       "speaker": "Inspector Ilse Varga",
       "expression": "stern",
-      "text": "Three ships, three years ago, cleared at this post and never reached the Crown.\nThe lead hauler's vault is under a customs seal, mine, and the file is marked pending, also mine.\n\nPending is not the same as forgotten. It is just quieter.",
+      "text": "Three ships, three years ago, cleared at this post and never reached the Crown.\nThe lead hauler's vault is under a customs seal, mine, and the file is marked pending, also mine.\n\nPending files stay on my desk.\nThis one has been there… three years.",
       "choices": [{ "id": "bye", "text": "I'll leave the seal alone.", "next": null, "effects": [] }]
     },
     "again": {
@@ -66,13 +66,13 @@
     "why": {
       "voice": ["varga-checkpoint.why", "varga-checkpoint.why.p2"],
       "speaker": "Inspector Ilse Varga",
-      "text": "Because the wrecks are in open water and my corvettes are on the corridor, and because nobody asked.\n\nCustoms answers questions. It does not ask them.\nThat is the job, and some days it is a bad job.",
+      "text": "Because the wrecks are in open water and my corvettes are on the corridor, and because nobody asked.\n\nCustoms answers questions. That is the job.\nSome days… it is a bad job.",
       "choices": [{ "id": "bye", "text": "Then I'm asking.", "next": null, "effects": [] }]
     },
     "enter": {
       "voice": ["varga-checkpoint.enter", "varga-checkpoint.enter.p2", "varga-checkpoint.enter.p3"],
       "speaker": "Inspector Ilse Varga",
-      "text": "Honest Weight, hauler: manifest intact.\nQuiet Tally, escort: log intact.\n\nRead together, they say the convoy took the Breakwater on a corridor directive from this post, because the corridor was closed that day for a Consortium transit. No raiders. Rock.\n\nThe directive is mine; I signed it.\nI am entering both as evidence, under my seal, with my name on them.",
+      "text": "Honest Weight, hauler: manifest intact.\nQuiet Tally, escort: log intact.\n\nRead together, they say the convoy took the Breakwater on a corridor directive from this post, because the corridor was closed that day for a Consortium transit. No raiders. Rock.\n\nThe directive is mine.\n…I signed it.\nI am entering both as evidence, under my seal, with my name on them.",
       "choices": [{ "id": "seal", "text": "Seal them.", "next": "sealed", "effects": [{ "type": "flag", "key": "carry.manifests" }, { "type": "evasion", "run": "run.kepler.manifest-run", "action": "arm" }], "requires": [{ "type": "flag", "key": "salvaged.landmark.honest-weight", "text": "Recover the Honest Weight's manifest first (south-east, by the Breakwater)" }, { "type": "flag", "key": "salvaged.landmark.quiet-tally", "text": "Recover the Quiet Tally's manifest first (south-east, by the Breakwater)" }, { "type": "standing", "faction": "faction.helix-consortium", "min": -59, "text": "Customs takes no evidence from a pilot Helix calls hostile: ask the Mutual arbiter at Ore Crown" }] }]
     },
     "sealed": {
@@ -84,13 +84,13 @@
     "evidence": {
       "voice": "varga-checkpoint.evidence",
       "speaker": "Inspector Ilse Varga",
-      "text": "The manifests are sealed and in your hold. The corridor starts just east of this post.\nI am filing nothing until they reach Crown Watch, which is unusual for me. I find I do not mind.",
+      "text": "The manifests are sealed and in your hold. The corridor starts just east of this post.\nI am filing nothing until they reach Crown Watch.\nUnusual, for me.\nThe stamp can wait.",
       "choices": [{ "id": "bye", "text": "On my way.", "next": null, "effects": [] }]
     },
     "quiet": {
       "voice": ["varga-checkpoint.quiet", "varga-checkpoint.quiet.p2"],
       "speaker": "Inspector Ilse Varga",
-      "text": "Transponder: read.\nThe Crownbreaker has left the commons and the corridor is quiet again, which on my forms is the best box there is.\n\nThe convoy file stays pending. Pending is not the same as forgotten.",
+      "text": "Transponder: read.\nThe Crownbreaker has left the commons and the corridor is quiet again, which on my forms is the best box there is.\n\nThe convoy file stays pending.\nStill on my desk.",
       "choices": [{ "id": "bye", "text": "Nothing to declare.", "next": null, "effects": [] }]
     },
     "closed": {

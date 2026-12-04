@@ -33,7 +33,7 @@
       "voice": ["mara-crownbreaker.held", "mara-crownbreaker.held.p2"],
       "speaker": "Mara Venn",
       "expression": "pleased",
-      "text": "Mara. They're saying in the Drift that a claim beacon in Kepler outlasted three Red Wake waves with a Leviathan watching.\n\nYou held a rock against a fleet. I've never owned anything worth that. It suits you.",
+      "text": "Mara. They're saying in the Drift that a claim beacon in Kepler outlasted three Red Wake waves with a Leviathan watching.\n\nYou held a rock against a fleet. I've never owned anything worth that.\n…It suits you.",
       "choices": [{ "id": "ok", "text": "Thanks, Mara.", "next": null, "effects": [] }]
     },
     "talked": {

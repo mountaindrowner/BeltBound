@@ -37,7 +37,7 @@
       "voice": "nim-tave-tail-field.core",
       "speaker": "Nim",
       "expression": "eager",
-      "text": "The old marker's on the Hollow's edge, south-west side. [[DEEP SCAN]] it and you'll read the First Haul's last log, then plant yours right beside it!\nThe Hollow itself is... big. Clear. Something's in it.\nI'd love to see it. Tave would love me not to.",
+      "text": "The old marker's on the Hollow's edge, south-west side. [[DEEP SCAN]] it and you'll read the First Haul's last log, then plant yours right beside it!\nThe Hollow itself is… big. Clear. Something's in it.\nI'd love to see it. Tave would love me not to.",
       "choices": [
         {"id": "hollow", "text": "What's in it?", "next": "hollow", "effects": []},
         {"id": "bye", "text": "I'll tell you what I find.", "next": null, "effects": []}
@@ -158,7 +158,7 @@
     "nim-dead": {
       "voice": "nim-tave-tail-field.nim-dead",
       "speaker": "Nim",
-      "text": "It was the only one, you know. Probably. Nobody counted. ...Tave's right that you're safer. I'm right that it was beautiful. We're both right. I hate that.",
+      "text": "It was the only one, you know. Probably. Nobody counted. …Tave's right that you're safer.\nAnd it was beautiful.\nWe're both right. I hate that.",
       "choices": [
         {"id": "bye", "text": "I'm sorry, Nim.", "next": null, "effects": []}
       ]

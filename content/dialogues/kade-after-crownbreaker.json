@@ -6,7 +6,7 @@
       "voice": ["kade-after-crownbreaker.call", "kade-after-crownbreaker.call.p2", "kade-after-crownbreaker.call.p3"],
       "speaker": "Captain Kade",
       "expression": "rueful",
-      "text": "Contractor. Kade, from a lifeboat. The lifeboat, at least, is paid for.\n\nYou are becoming my most expensive habit.\nI keep my word, so here it is: no toll on the Crown, not from me and not from my crews.\n\nI will not tell you what I build next. I will tell you it will be smarter.",
+      "text": "Contractor. Kade, from a lifeboat. The lifeboat, at least, is paid for.\n\nYou are becoming my most expensive habit.\nI keep my word, so here it is: no toll on the Crown, not from me and not from my crews.\n\nWhat I build next… you will see.\nIt will be smarter.",
       "choices": [
         { "id": "hurt", "text": "Anyone hurt?", "next": "hurt", "effects": [] },
         { "id": "done", "text": "Stay away from the Crown.", "next": "done", "effects": [] }

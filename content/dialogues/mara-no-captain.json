@@ -22,7 +22,7 @@
       "voice": "mara-no-captain.kade",
       "speaker": "Mara Venn",
       "expression": "wary",
-      "text": "Captain Kade runs the Red Wake in the Drift. He sits in the middle of the Armada and charges the dead for parking. He's polite, he's patient, and he has never once lost money.\nI'd rather owe him nothing. We'll see how that goes.",
+      "text": "Captain Kade runs the Red Wake in the Drift. He sits in the middle of the Armada and charges the dead for parking. He's polite and he's patient.\nHe has never once lost money.\nI'd rather owe him nothing. We'll see how that goes.",
       "choices": [{ "id": "ways", "text": "And the Jackal?", "next": "ways", "effects": [] }]
     },
     "ways": {
@@ -37,7 +37,7 @@
     "full": {
       "voice": "mara-no-captain.full",
       "speaker": "Mara Venn",
-      "text": "Then make a berth before the Jackal needs one: sell a hull at the broker where it's parked. Six ships is the most the Compact will let one captain register, papers or not. A ship you can't park isn't a prize. It's a problem with an engine.",
+      "text": "Then make a berth before the Jackal needs one: sell a hull at the broker where it's parked. Six ships is the most the Compact will let one captain register, papers or not. A ship you can't park is a problem with an engine.",
       "choices": [{ "id": "which", "text": "Understood. Which way would you take it?", "next": "loaner", "effects": [] }]
     },
     "loaner": {
@@ -100,7 +100,7 @@
     "kepler": {
       "voice": "mara-no-captain.kepler",
       "speaker": "Mara Venn",
-      "text": "Kepler's lane on the Compact's paper, and your name next to it. When I said I wanted it to be us who opened the Drift, I didn't mean you'd do all of it.\nDon't let it go to your head. Let it go to your hangar.",
+      "text": "Kepler's lane on the Compact's paper, and your name next to it. When I said I wanted it to be us who opened the Drift, I didn't mean you'd do all of it.\nDon't let it go to your head. Your hangar has more room.",
       "choices": [{ "id": "bye", "text": "Thanks, Mara.", "next": null, "effects": [] }]
     }
   }

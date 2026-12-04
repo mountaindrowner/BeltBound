@@ -79,7 +79,7 @@
       "voice": "ink-in-a-cup-nursery.after-hunt",
       "speaker": "Ink-in-a-Cup",
       "expression": "neutral",
-      "text": "She is gone, and the reef is quiet. My colour is grey; it will be green again. You did not do it for her chitin, and the Accord knows the difference. The shoals will find another mother. They always have.",
+      "text": "She is gone, and the reef is quiet. My colour is grey; it will be green again. You did not do it for her chitin, and the Accord knows the difference. The shoals will find another mother.\n…They always have.",
       "choices": [
         { "id": "bye", "text": "I'm sorry it came to that.", "next": null, "effects": [] }
       ]

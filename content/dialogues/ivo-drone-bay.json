@@ -6,7 +6,7 @@
       "voice": ["ivo-drone-bay.call", "ivo-drone-bay.call.p2"],
       "speaker": "Ivo Serrat",
       "expression": "stern",
-      "text": "Ivo Serrat. Your rock is registered and producing, and you are still flying every load yourself. That's a hobby, not a claim.\n\nThe Union has sent [[DRONE BAY]] parts out on the freight sled. Put the bay on a free socket and I'll have two basic drones in the cradles the day it's up.",
+      "text": "Ivo Serrat. Your rock is registered and producing, and you are still flying every load yourself. That's a hobby.\n\nThe Union has sent [[DRONE BAY]] parts out on the freight sled. Put the bay on a free socket and I'll have two basic drones in the cradles the day it's up.",
       "choices": [
         { "id": "drones", "text": "What do the drones actually do?", "next": "drones", "effects": [] },
         { "id": "free", "text": "Free parts? What's the catch?", "next": "free", "effects": [] },
