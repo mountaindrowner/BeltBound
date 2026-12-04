@@ -1,0 +1,30 @@
+phone start 0.2s approach
+phone start 0.9s approach
+phone start 1.7s approach
+phone start 2.6s attack
+phone start 3.3s attack
+phone start 4.1s attack
+phone firing-1: +288ms tick 13 target enemy.instance.70 firing true outages "" fire null guns null
+phone firing-2: +1552ms tick 51 target enemy.instance.70 firing true outages "" fire null guns null
+phone behind-1: +448ms tick 18 target enemy.instance.70 firing true outages "" fire null guns null
+phone behind-2: +1031ms tick 35 target enemy.instance.70 firing true outages "" fire null guns null
+phone jackal-1: +304ms tick 12 target enemy.instance.70 firing true outages "" fire null guns null
+phone jackal-2: +1537ms tick 49 target enemy.instance.70 firing true outages "" fire null guns null
+phone outage-1: +612ms tick 22 target enemy.instance.70 firing true outages "" fire null guns null
+phone outage-2: +2609ms tick 82 target enemy.instance.70 firing true outages "" fire null guns null
+phone reduce-motion-1: +351ms tick 13 target enemy.instance.70 firing true outages "" fire null guns null
+phone reduce-motion-2: +855ms tick 28 target enemy.instance.70 firing true outages "" fire null guns null
+pc start 0.2s approach
+pc start 0.9s approach
+pc start 1.7s approach
+pc start 2.5s attack
+pc start 3.3s attack
+pc start 4.1s attack
+pc firing-1: +328ms tick 12 target enemy.instance.70 firing true outages "" fire null guns null
+pc firing-2: +1537ms tick 48 target enemy.instance.70 firing true outages "" fire null guns null
+pc behind-1: +422ms tick 14 target enemy.instance.70 firing true outages "" fire null guns null
+pc behind-2: +1012ms tick 32 target enemy.instance.70 firing true outages "" fire null guns null
+pc jackal-1: +285ms tick 10 target enemy.instance.70 firing true outages "" fire null guns null
+pc jackal-2: +1518ms tick 47 target enemy.instance.70 firing true outages "" fire null guns null
+pc outage-1: +511ms tick 19 target enemy.instance.70 firing true outages "" fire null guns null
+pc outage-2: +2523ms tick 79 target enemy.instance.70 firing true outages "" fire null guns null

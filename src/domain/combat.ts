@@ -137,6 +137,18 @@ export function takeSelection(state: GameState, enemy: EnemyState, events: GameE
   return { ...state, target: enemy.id };
 }
 
+/**
+ * Auto-targeting (M6-COMBAT-03; owner: "you see that you're targeting the enemy and firing"): a hostile shooting at a
+ * ship with nothing selected becomes its target, so the lock-on reticle and ATTACK are on it at once. It never takes the
+ * selection from anything the pilot chose (a rock being mined, a station, another hostile), and never while docked.
+ * Opening fire stays the pilot's choice (ATTACK). Pure: the new state and a TargetChanged event, or the state untouched.
+ */
+export function autoTarget(state: GameState, enemyId: string, events: GameEvent[]): GameState {
+  if (state.target !== null || state.dockedAt !== null) return state;
+  events.push({ type: 'TargetChanged', target: enemyId });
+  return { ...state, target: enemyId };
+}
+
 /** A boss phase's escorts: launched as the phase opens or a fight resumes in it, topped up to the phase's count. */
 function launchEscorts(content: Content, state: GameState, def: EnemyDef, enemy: EnemyState, phase: BossPhaseDef | null, events: GameEvent[]): GameState {
   if (phase?.escorts == null) return state;
@@ -736,9 +748,12 @@ export function stepCombat(content: Content, state: GameState, events: GameEvent
           combat = { ...combat, shield: blow.shield, hull: blow.hull, lastHitTick: s.tick };
           events.push({ type: 'ShipHit', shield: blow.toShield, hull: blow.toHull }, { type: 'RamHit', enemy: enemy.id });
         }
+        s = autoTarget(s, enemy.id, events);
       }
     } else if (firing && range <= weaponNow.range && hostileBears(content.combat, def, enemy, s.ship.x, s.ship.y)) {
       ({ combat, systems } = enemyFireAtPlayer(content, s, { combat, systems }, enemy, weaponNow, stats, events));
+      // Shooting at a ship with nothing selected makes it the target (M6-COMBAT-03).
+      s = autoTarget(s, enemy.id, events);
     }
 
     // Player fire: every gun in range, auto-aimed at the selected hostile.
@@ -936,7 +951,7 @@ function stepWing(content: Content, sector: SectorDef, stats: ShipStats, state: 
     const toAim = Math.hypot(tx - enemy.x, ty - enemy.y);
     if (!disabled && enemy.hull > 0 && !subsystemDown(enemy.subsystems, 'weapons', s.tick) && mode === 'attack' && enemyIntent(enemy, def, s.tick) === 'firing' && toAim <= weapon.range + (point?.radius ?? 0) && hostileBears(content.combat, def, enemy, tx, ty) && s.dialogue === null) {
       if (aim === null) {
-        if (s.dockedAt === null) s = { ...s, ...enemyFireAtPlayer(content, s, { combat: s.combat, systems: s.systems }, enemy, weapon, stats, events, def.wildlife?.spores ?? null) };
+        if (s.dockedAt === null) s = autoTarget({ ...s, ...enemyFireAtPlayer(content, s, { combat: s.combat, systems: s.systems }, enemy, weapon, stats, events, def.wildlife?.spores ?? null) }, enemy.id, events);
       } else s = hitAim(content, s, aim, weapon, events);
     }
 

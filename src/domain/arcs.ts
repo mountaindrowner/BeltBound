@@ -27,13 +27,15 @@ export function bearingInArc(rules: CombatRulesDef, kind: MountKind, bearing: nu
 }
 
 /**
- * Where a gun on this mount points, relative to the hull (radians): a tracking mount (side, turret, broadside) follows
- * its target inside its arcs and rests on the nearest edge when the target is outside them (a turret swung as far as it
- * goes); a fixed or omni mount points along its arc's centre (the nose).
+ * Where a gun on this mount points, relative to the hull (radians). Every mount follows its target inside its own arcs
+ * and parks on the nearest edge when the target is outside them (M6-COMBAT-03, the owner's rule "a mount's art shows
+ * what it can reach"): a turret or side mount swings as far as it goes; a fixed forward mount gimbals inside its narrow
+ * cone and stops at the cone's edge; an all-round mount always follows. The renderer draws this pose; whether a gun
+ * fires is `bearingInArc`, so the pose and the rule cannot disagree. (`tracks` in content now only says whether the
+ * mount swivels on a ring, which the renderer draws, or gimbals in place.)
  */
 export function mountAim(rules: CombatRulesDef, kind: MountKind, bearing: number): number {
   const mount = rules.mounts[kind];
-  if (!mount.tracks) return mount.arcs[0]!.centre * DEG;
   if (bearingInArc(rules, kind, bearing)) return normalizeAngle(bearing);
   let best = 0;
   let bestOff = Infinity;

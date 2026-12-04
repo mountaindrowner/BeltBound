@@ -305,8 +305,15 @@ export function actionWord(kind: LiveAction['kind']): { readonly word: string; r
 /** The target line when guns are in reach but none is inside its mount's arc (M6-COMBAT-01). */
 export const OUT_OF_ARC = 'Out of arc: turn to bring guns to bear';
 
-/** Firing with every gun out of its arc, the big button says so instead of FIRING (M6-COMBAT-01). */
-const wordsFor = (action: LiveAction): { readonly word: string; readonly icon: HudIcon } => (action.kind === 'cease' && action.reason === OUT_OF_ARC ? { word: 'NO ARC', icon: 'warn' } : WORDS[action.kind]);
+/** The target line while ATTACK is on but your guns are knocked out by hull damage (M6-COMBAT-03). */
+export const GUNS_OFFLINE = 'Guns offline: weapons subsystem hit';
+
+/**
+ * Firing with every gun out of its arc, the big button says so instead of FIRING (M6-COMBAT-01); with the guns knocked
+ * out it says OFFLINE (M6-COMBAT-03: "your guns are offline … I don't even know what that was").
+ */
+const wordsFor = (action: LiveAction): { readonly word: string; readonly icon: HudIcon } =>
+  action.kind === 'cease' && action.reason === OUT_OF_ARC ? { word: 'NO ARC', icon: 'warn' } : action.kind === 'cease' && action.reason === GUNS_OFFLINE ? { word: 'OFFLINE', icon: 'warn' } : WORDS[action.kind];
 
 const slotOf = (slot: ActionSlot['slot'], action: ContextAction | undefined): ActionSlot | null =>
   action === undefined || action.kind === 'none' ? null : { slot, action, ...wordsFor(action), fresh: action.kind === 'deep-scan' && action.label.includes('NEW') };

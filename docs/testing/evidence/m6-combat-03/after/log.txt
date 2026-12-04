@@ -1,0 +1,30 @@
+phone start 0.2s approach
+phone start 0.9s approach
+phone start 1.7s approach
+phone start 2.5s attack ALERT
+phone start 3.4s attack ALERT tgt
+phone start 4.2s attack ALERT tgt
+phone firing-1: +352ms tick 15 target enemy.instance.70 firing true outages "" fire firing guns [{"slot":"weapon-1","degrees":0,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+phone firing-2: +1623ms tick 53 target enemy.instance.70 firing true outages "" fire no-arc guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}]
+phone behind-1: +429ms tick 15 target enemy.instance.70 firing true outages "" fire no-arc guns [{"slot":"weapon-1","degrees":17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}]
+phone behind-2: +1045ms tick 34 target enemy.instance.70 firing true outages "" fire no-arc guns [{"slot":"weapon-1","degrees":17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}]
+phone jackal-1: +333ms tick 12 target enemy.instance.70 firing true outages "" fire firing guns [{"slot":"weapon-1","degrees":113,"parked":false,"tick":null,"visible":true,"x":-1498,"y":1338},{"slot":"weapon-2","degrees":169,"parked":true,"tick":14855512,"visible":true,"x":-1510,"y":1356},{"slot":"weapon-3","degrees":113,"parked":false,"tick":null,"visible":true,"x":-1484,"y":1341}]
+phone jackal-2: +1551ms tick 49 target enemy.instance.70 firing true outages "" fire firing guns [{"slot":"weapon-1","degrees":68,"parked":false,"tick":null,"visible":true,"x":-1498,"y":1338},{"slot":"weapon-2","degrees":11,"parked":true,"tick":14855512,"visible":true,"x":-1510,"y":1356},{"slot":"weapon-3","degrees":56,"parked":false,"tick":null,"visible":true,"x":-1484,"y":1341}]
+phone outage-1: +580ms tick 19 target enemy.instance.70 firing true outages "GUNS OFFLINE 5s Heavy hull damage jammed your guns. They restart by themselves." fire guns-down guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":16769440,"visible":true,"x":-1495,"y":1332}]
+phone outage-2: +2653ms tick 81 target enemy.instance.70 firing true outages "GUNS OFFLINE 3s Heavy hull damage jammed your guns. They restart by themselves." fire guns-down guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}]
+phone reduce-motion-1: +299ms tick 12 target enemy.instance.70 firing true outages "" fire firing guns [{"slot":"weapon-1","degrees":0,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+phone reduce-motion-2: +851ms tick 28 target enemy.instance.70 firing true outages "" fire firing guns [{"slot":"weapon-1","degrees":-17,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+pc start 0.1s approach
+pc start 0.9s approach
+pc start 1.7s approach
+pc start 2.5s attack ALERT
+pc start 3.3s attack ALERT tgt
+pc start 4.1s attack ALERT tgt
+pc firing-1: +265ms tick 11 target enemy.instance.70 firing true outages "" fire firing guns [{"slot":"weapon-1","degrees":6,"parked":false,"tick":null,"visible":true,"x":-1495,"y":1332}]
+pc firing-2: +1535ms tick 49 target enemy.instance.70 firing true outages "" fire no-arc guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}]
+pc behind-1: +420ms tick 16 target enemy.instance.70 firing true outages "" fire no-arc guns [{"slot":"weapon-1","degrees":17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}]
+pc behind-2: +1017ms tick 34 target enemy.instance.70 firing true outages "" fire no-arc guns [{"slot":"weapon-1","degrees":17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}]
+pc jackal-1: +308ms tick 12 target enemy.instance.70 firing true outages "" fire firing guns [{"slot":"weapon-1","degrees":113,"parked":false,"tick":null,"visible":true,"x":-1498,"y":1338},{"slot":"weapon-2","degrees":169,"parked":true,"tick":14855512,"visible":true,"x":-1510,"y":1356},{"slot":"weapon-3","degrees":113,"parked":false,"tick":null,"visible":true,"x":-1484,"y":1341}]
+pc jackal-2: +1515ms tick 49 target enemy.instance.70 firing true outages "" fire firing guns [{"slot":"weapon-1","degrees":68,"parked":false,"tick":null,"visible":true,"x":-1498,"y":1338},{"slot":"weapon-2","degrees":11,"parked":true,"tick":14855512,"visible":true,"x":-1510,"y":1356},{"slot":"weapon-3","degrees":56,"parked":false,"tick":null,"visible":true,"x":-1484,"y":1341}]
+pc outage-1: +517ms tick 20 target enemy.instance.70 firing true outages "GUNS OFFLINE 5s Heavy hull damage jammed your guns. They restart by themselves." fire guns-down guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":16769440,"visible":true,"x":-1495,"y":1332}]
+pc outage-2: +2502ms tick 80 target enemy.instance.70 firing true outages "GUNS OFFLINE 3s Heavy hull damage jammed your guns. They restart by themselves." fire guns-down guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}]

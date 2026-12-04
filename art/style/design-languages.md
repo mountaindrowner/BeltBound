@@ -10,6 +10,7 @@ Why each culture's ships look the way they do, and the rules that keep them reco
 - Detail is structural, never noise: every cluster is a plate, seam, vent, window, joint, tank or light.
 - No language may borrow another's signature shape. If two hulls could swap makers unnoticed, one is wrong.
 - Species are not monocultures: these are *engineering traditions*. Anyone can fly anything.
+- **A gun's art shows what it can reach** (owner, 2026-12-04; M6-COMBAT-03). Every weapon kit is drawn so it can turn on its mount: a turret swivels on its ring through its whole arc, a side or broadside mount through its flank, and a fixed forward gun gimbals a few degrees inside its narrow cone (`content/combat.json` `mounts`). Poses are whole steps (a swivel in the hull's 32 headings, a gimbal in 64 finer steps), nearest-neighbour, never smoothed, and never past the arc's edge. A target outside the arc parks the gun at its limit, drawn in a darker palette shade with a short ochre tick at the arc edge it stopped at: the player sees the gun cannot bear, not only a line of text. So a kit's pivot sits on the turning centre and its barrel reads clearly at every step of its arc; each shot kicks the gun back a pixel (two for a heavy gun). Code: `src/render/gun-pose.ts`.
 
 ## The Reach Standard Frame (mass-produced human ships)
 

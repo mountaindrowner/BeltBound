@@ -626,3 +626,16 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Base building | A design paper first for building upgrades and the visual home rock (conduits, power, flows), with a visual design language | owner review of the paper |
 | Phases | P1–P10 accepted as the order of the playtest work | owner |
 
+
+## 2026-12-04 — combat clarity (M6-COMBAT-03; no schema change)
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Fixed guns gimbal | `mountAim` follows the target inside every mount's arcs, fixed mounts included (the Kestrel's gun sweeps its 40° cone); `tracks` now only says whether a gun swivels on a ring (32 hull headings) or gimbals (64 finer steps, seven poses in a 40° cone). Combat rules unchanged: a fixed gun already fired at anything inside its cone | owner: the gimbal should be hidden or coarser |
+| A mount's art shows what it can reach | Outside its arcs a gun parks at its limit (never drawn past it), drawn in steel 2 as a multiply tint, with an ochre tick on a navy rim past the barrel (ochre 4 for 450 ms, then ochre 3; never blinks). Recorded in `art/style/design-languages.md` | owner art review; a remapped dark ramp instead of a tint |
+| Your fire bigger | Player flash 2 (3 heavy) and rimmed, light 42 (50); hostile flash 1 (boss 2), light 28 (boss 40); a 1–2 px recoil for a tick. Hostile shots keep their shapes | owner |
+| Your fire louder | Every player shot cue at least 3 dB over a hostile shot with its hit sound (measured sample RMS × gain, held by a test): autocannon, pulse laser and plasma samples mixed hotter; the hostile shot cue at most 4 a second (gap 140 → 250 ms), hit cues 220 ms; a shared missile launch at 1.8 (yours) and 0.6 (theirs) | owner listens |
+| Auto-target | A hostile that shoots at or rams a ship with nothing selected becomes its target in the domain step (`autoTarget`, a `TargetChanged` event); never over a selection the pilot made, never while docked. Opening fire stays ATTACK | owner: auto-fire instead |
+| Combat-start alert | Once per engagement (presentation memory in `src/app/main.ts`, never saved): starts when a hostile first charges or fires at you; ends with no hostile left, docking, or 12 s with nothing engaging. Banner below the ship, a 4 px coral frame pulsing twice in 1.2 s then fading over 2.6 s, a synth sting. Reduce motion and Screen effects off: steady frame, no slide | owner |
+| Screens in flight | Each screen pauses or shows the alert with one tap out: the colony sheet (does not pause) gets the banner for 6 s with Back to flight; the rotate hint now pauses the game. Dialogue stops the world; docking stops attacks | — |
+| Outages | Their own HUD row: icon, words with the countdown, a bar and one reason line; the big button says OFFLINE while the guns are down. Words plain UI (`narrative/passes/2026-12-04-combat-clarity.md`), not voiced | owner: a PIP bark (would need voicing) |

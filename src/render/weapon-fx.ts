@@ -46,6 +46,31 @@ export const SIDE_LOOKS: Readonly<Record<ShotSide, SideLook>> = {
   theirs: { outline: 0xc4557f, rim: 0x4a1f45, trail: 0xef8269, head: 'diamond', trailStyle: 'broken', flash: 0xef8269, flashShape: 'star' },
 };
 
+/**
+ * How big and bright a shot is drawn, by who fired it (M6-COMBAT-03; owner: "what the player shoots should be a little
+ * bigger, louder, more obvious and flashier than what the enemy does"). The player's own guns get a larger muzzle flash
+ * with a dark rim, a longer bolt with a dark rim under its teal outline, rimmed beams and a stronger gun light; hostile
+ * and allied fire keep their size, so a hostile's telegraph and the side coding still read first.
+ */
+export interface ShotScale {
+  /** drawFlash size (1 small, 2 heavy, 3 the player's heavy gun). */
+  readonly flash: number;
+  /** The short-lived gun light's radius (world units). */
+  readonly light: number;
+  /** Pixels added to a bolt's dash. */
+  readonly boltBonus: number;
+  /** Drawn with the player's extra rim (bolts, beams, flash). */
+  readonly rimmed: boolean;
+}
+
+export type Shooter = 'player' | 'ally' | 'hostile';
+
+export function shotScale(who: Shooter, heavy: boolean, boss = false): ShotScale {
+  if (who === 'player') return { flash: heavy ? 3 : 2, light: heavy ? 50 : 42, boltBonus: 3, rimmed: true };
+  if (who === 'hostile') return { flash: boss ? 2 : 1, light: boss ? 40 : 28, boltBonus: 0, rimmed: false };
+  return { flash: heavy ? 2 : 1, light: 24 + (heavy ? 6 : 0), boltBonus: 0, rimmed: false };
+}
+
 /** A hostile bolt's hot core (hazard-red 4): the same for every hostile gun, so "theirs" is one look. */
 export const HOSTILE_CORE = 0xffd6a8;
 /**

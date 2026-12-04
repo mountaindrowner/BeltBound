@@ -35,6 +35,7 @@ import { AudioDirector } from './audio-director.ts';
 import { FrontEnd } from './front-end.ts';
 import { selectSaveSummary } from '../application/save-summary.ts';
 import { panelEffect } from '../application/panel-events.ts';
+import { NO_ENGAGEMENT, stepEngagement, type EngagementMemory } from '../application/combat-clarity.ts';
 import pkg from '../../package.json' with { type: 'json' };
 import { audioManifest } from '../audio/manifest.ts';
 import { voiceFile } from '../audio/voices.ts';
@@ -340,6 +341,11 @@ async function boot(): Promise<void> {
         input.cancelAll();
         info.open(targetInfo(t), t.speaker ?? null);
       },
+      // The combat alert over a sheet that does not pause the game (the colony sheet): one tap back to flight (M6-COMBAT-03).
+      onBackToFlight: () => {
+        if (panels.kind === 'colony') panels.back();
+        input.cancelAll();
+      },
       onNextHull: () => {
         reviewIndex = (reviewIndex + 1) % hulls.length;
         hud.showToast(hulls[reviewIndex]!);
@@ -531,6 +537,8 @@ async function boot(): Promise<void> {
     // QA: where a world point is on screen in CSS pixels, and CSS pixels per world unit, as last drawn (the camera leads
     // the ship and widens at speed since M6-FEEL-01, so the ship is no longer always in the middle).
     (window as unknown as { beltbornWorldToScreen: (x: number, y: number) => unknown }).beltbornWorldToScreen = (x, y) => scene.worldToScreen(x, y);
+    // QA: your guns' drawn poses (M6-COMBAT-03): angle to the hull and whether each is parked at its arc's limit.
+    (window as unknown as { beltbornGuns: () => unknown }).beltbornGuns = () => scene.gunPoses;
     // QA: the flight camera's state (lead in view pixels, zoom, logical canvas size) and whether "Hull breached" is showing.
     (window as unknown as { beltbornCamera: () => unknown }).beltbornCamera = () => ({ ...scene.cameraState(), canvas: { width: phaser.canvas.width, height: phaser.canvas.height }, defeat: defeat.isOpen });
     // QA: frame timing ring (simulation, scene update, draw submission, frame interval in ms), oldest first; `since` is a frame count from an earlier read.
@@ -559,7 +567,12 @@ async function boot(): Promise<void> {
   /** The fit at rest, and the logical height the flight camera has widened the view to (M6-FEEL-01). */
   let fitNow = view;
   let viewHeight = view.height;
-  const isPaused = (): boolean => menuPaused || infoPaused || defeatPaused || document.hidden || (front?.blocking ?? false);
+  // A phone held upright shows "Rotate your device" over the game (index.html #rotate-hint): the game waits under it
+  // rather than flying on unseen (M6-COMBAT-03: no screen leaves you being shot unaware).
+  const rotateHint = window.matchMedia('(orientation: portrait) and (max-width: 600px)');
+  const isPaused = (): boolean => menuPaused || infoPaused || defeatPaused || document.hidden || rotateHint.matches || (front?.blocking ?? false);
+  /** Once per engagement: the combat-start alert's memory (presentation only, never saved; M6-COMBAT-03). */
+  let engagement: EngagementMemory = NO_ENGAGEMENT;
   // Things to say when the game first appears (a skipped save, colony output while away): after the title, if there is one.
   let greeting: (() => void) | null = null;
   const waypoint = (): { x: number; y: number; label: string; distance: number; viaGate: boolean } | null => (course ? courseWaypoint(content, game.state, course) : null);
@@ -642,6 +655,18 @@ async function boot(): Promise<void> {
       const bossAt = bossEnemy ? scene.worldToScreen(bossEnemy.x, bossEnemy.y) : null;
       const bossRadius = bossEnemy ? (content.enemies.get(bossEnemy.def)?.collisionRadius ?? 24) : 0;
       hud.update(hudView, objectiveChip(content, game.state, hudView), targetView, bossView, input.stick, input.braking, targetView && onScreen ? { x: onScreen.x, y: onScreen.y, r: Math.max(8, targetView.radius) * onScreen.scale } : null, bossAt ? { x: bossAt.x, y: bossAt.y, r: Math.max(8, bossRadius) * bossAt.scale } : null);
+      // A fight starting (M6-COMBAT-03): the banner, the edge cue and the sting, once per engagement. Every screen that can
+      // be open in flight either pauses the game (menu, journal, map, codex, info panel, "Hull breached", the rotate
+      // hint, the app in the background) or stops the fight (a conversation); the colony sheet does neither, so the
+      // banner shows over it with "Back to flight".
+      if (!(front?.blocking ?? false)) {
+        const fight = stepEngagement(engagement, content, game.state);
+        engagement = fight.memory;
+        if (fight.alert !== null) {
+          hud.combatAlert(fight.alert, panels.isOpen && !isPaused());
+          audio.engaged();
+        }
+      }
       // PIP's coaching: which cards could show is re-read a few times a second; the highlight follows every frame.
       if (liveCounter % 3 === 0 || coachRevision !== game.state.revision) {
         coachRevision = game.state.revision;

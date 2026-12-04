@@ -202,13 +202,24 @@ export class WebAudioEngine {
     this.master.gain.setTargetAtTime(this.settings.muted ? 0 : 0.9, now, 0.05);
   }
 
-  play(cueId: string): void {
+  /** Play a cue; `level` scales it for one side of a fight (src/audio/routing.ts `SHOT_LEVEL`, M6-COMBAT-03). */
+  play(cueId: string, level = 1): void {
     const cue = this.cues.get(cueId);
     if (!cue || !this.ctx || !this.groups || this.ctx.state !== 'running') return;
     const pitch = VARIATION[this.variation++ % VARIATION.length]!;
     const buffer = cue.sample ? this.bank.get(cue.sample.file) : null;
-    if (cue.sample && buffer) playSample(this.ctx, this.groups[cue.group], buffer, cue.sample.gain, this.ctx.currentTime + 0.005, cue.ui ? 1 : pitch);
-    else playCue(this.ctx, this.groups[cue.group], cue, this.ctx.currentTime + 0.005, cue.ui ? 1 : pitch);
+    if (cue.sample && buffer) playSample(this.ctx, this.groups[cue.group], buffer, cue.sample.gain * level, this.ctx.currentTime + 0.005, cue.ui ? 1 : pitch);
+    else {
+      let out: AudioNode = this.groups[cue.group];
+      if (level !== 1) {
+        const g = this.ctx.createGain();
+        g.gain.value = level;
+        g.connect(out);
+        out = g;
+        window.setTimeout(() => g.disconnect(), (cueDuration(cue) + 0.5) * 1000);
+      }
+      playCue(this.ctx, out, cue, this.ctx.currentTime + 0.005, cue.ui ? 1 : pitch);
+    }
   }
 
   /** What the translator is saying, for QA: the clip file, or null. */
