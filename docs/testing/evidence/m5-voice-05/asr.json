@@ -1,0 +1,2815 @@
+{
+ "note": "Whisper base.en (tools/voice/asr-check.py) on every re-rendered dialogue clip (133) and on the re-cast peoples species/generic auditions (42), before (the M5-VOICE-04 clips) and after M5-VOICE-05. wer_norm: numbers spelled out, hyphens split, and dropped; QA only.",
+ "lines": {
+  "before": [
+   {
+    "id": "brrk-first-contact.static",
+    "speaker": "brrk-of-seven",
+    "ref": "Klik tak! Vrrk tisk tisk, kaka ka! Sandvik vek, tak tak TAK! No language detected.",
+    "heard": "No language detected.",
+    "wer": 0.8,
+    "wer_norm": 0.8
+   },
+   {
+    "id": "brrk-first-contact.static-wave",
+    "speaker": "brrk-of-seven",
+    "ref": "Vrrk ka tak?! Still no language detected. Waving is not a language.",
+    "heard": "Still no language detected. Waving is not a language.",
+    "wer": 0.25,
+    "wer_norm": 0.25
+   },
+   {
+    "id": "brrk-first-contact.booting",
+    "speaker": "brrk-of-seven",
+    "ref": "Translator rebooting. Click trade, thirty-one percent. Con, con, con... contraption! Bonjour, contraption! Contractor! This is a sandwich... correction: distress call! Repeat: distress! Also, slightly, sandwich.",
+    "heard": "Translator rebooting, click trade 31%. Contractor, this is a sandwich correction and the stress call, repeat distress. Also slightly sandwich.",
+    "wer": 0.462,
+    "wer_norm": 0.308
+   },
+   {
+    "id": "auntie-ool-procession-watch.meet",
+    "speaker": "auntie-ool",
+    "ref": "...Ah. ...A new one. ...Welcome to Procession Watch, little captain. I am Auntie Ool, navigator to the Choir of Routes, and aunt, so far, to four hundred and eleven captains. You may be four hundred and twelve. ...Do not answer quickly. Quick answers sound like leaving.",
+    "heard": "Ah, a new one. Welcome to procession watch, little captain. I am Auntie All navigated to the choir, a choir of roots, and aunts, so far, to 411 captains. You may be 412. Do not answer quickly. Quick answers sound like leaving.",
+    "wer": 0.304,
+    "wer_norm": 0.14
+   },
+   {
+    "id": "auntie-ool-procession-watch.patient",
+    "speaker": "auntie-ool",
+    "ref": "...Good. ...You waited. The comet has waited forty years; you can wait four breaths. ...Four hundred and twelve, then. I will give you the true route, dear, and I will give you advice. Half of my advice is wrong. All of my routes are true.",
+    "heard": "Good, you wait. The comet has waited for 50 years. You can wait for breath. 412 then. I will give you the true root here and I will give you advice. Half of my advice is wrong. All of my roots improve.",
+    "wer": 0.311,
+    "wer_norm": 0.233
+   },
+   {
+    "id": "auntie-ool-procession-watch.hurried",
+    "speaker": "auntie-ool",
+    "ref": "...Hurry? ...The comet does not hurry, dear. It has been coming for forty years. ...Now I have lost my place. ...You are... a captain. Yes. You want the manifest. Everyone in a hurry wants the manifest.",
+    "heard": "Hurry, the comet does not hurry, dear. It has been calming for 30 years. Now I have lost my place. You are a captain. Yes, you want the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the man the",
+    "wer": 3.472,
+    "wer_norm": 3.472
+   },
+   {
+    "id": "auntie-ool-procession-watch.manifest",
+    "speaker": "auntie-ool",
+    "ref": "...The Great Haul. Every forty years the Procession comes close enough to touch, and someone tries to carry it home.",
+    "heard": "With a great haul, every 40 years the recession comes close enough to touch and someone tries to carry it home.",
+    "wer": 0.2,
+    "wer_norm": 0.158
+   },
+   {
+    "id": "auntie-ool-procession-watch.manifest.p2",
+    "speaker": "auntie-ool",
+    "ref": "The Watch keeps the manifest: two FUEL CELLS, room in your HOLD, a hull that will not mind the ice. COOLANT, if you are wise. Friends, if you have them. ...No clock runs until you launch.",
+    "heard": "The watch keeps the manifest. Two fuel cells room in your hold, a hole. Not mind the ice. Coolant if you are wise. Friends, if you have them, no clock runs until you launch.",
+    "wer": 0.083,
+    "wer_norm": 0.083
+   },
+   {
+    "id": "auntie-ool-procession-watch.procession",
+    "speaker": "auntie-ool",
+    "ref": "...The Procession. Older than the gates. Its tail runs out past the Watch into the Tail Field, where the ice falls in walls that move. Its heart is the Deep Core, and something lives in the Hollow there.",
+    "heard": "The procession, older than the gate, its tail runs out past the watch into the tail field where the ice falls in walls and moves. Its heart is to keep core and something lives in the hollow there.",
+    "wer": 0.132,
+    "wer_norm": 0.135
+   },
+   {
+    "id": "auntie-ool-procession-watch.procession.p2",
+    "speaker": "auntie-ool",
+    "ref": "...Nobody has tagged the core in forty years. The last tag froze silent.",
+    "heard": "Nobody has heard the call in front of you. The last tag for all of silence.",
+    "wer": 0.692,
+    "wer_norm": 0.692
+   },
+   {
+    "id": "auntie-ool-procession-watch.first-haul",
+    "speaker": "auntie-ool",
+    "ref": "...Captain thirty-eight. Hesper Long, of the First Haul, a bulk excavator. She cut the core, and the core went quiet around her, and she never came home. Her bins are still full, dear. ...If you go to the Deep Core, say hello.",
+    "heard": "Captain 38. Hest along of the first hall of bulk excavator. She cut the core and the core went quiet around her and she never came home. Her bins were still full dear. If you go to the deep floor, say hello.",
+    "wer": 0.186,
+    "wer_norm": 0.146
+   },
+   {
+    "id": "auntie-ool-procession-watch.routes",
+    "speaker": "auntie-ool",
+    "ref": "...The Tail Field: its ice falls from the north in walls. Two columns of clear water: one three hundred east of the middle, one fourteen hundred west of it.",
+    "heard": "The tail fields, its orange falls from the north of the walls. Two columns of pure water, one 300 east of the middle, one 1400 west.",
+    "wer": 0.379,
+    "wer_norm": 0.345
+   },
+   {
+    "id": "auntie-ool-procession-watch.routes.p2",
+    "speaker": "auntie-ool",
+    "ref": "...Half a turn later the crosswind comes, blowing west along the Sweep. Sit in the Sweep's own channel and it passes you by.",
+    "heard": "Half a turn later the cross comes, blowing west along the sea. Sit in the Simma Sleep Zone channel and it passes by.",
+    "wer": 0.261,
+    "wer_norm": 0.273
+   },
+   {
+    "id": "auntie-ool-procession-watch.routes.p3",
+    "speaker": "auntie-ool",
+    "ref": "...In the Deep Core the shards come up from the south-west. One channel runs through the heart.",
+    "heard": "In the deep floor the shards come up from the west. One channel runs through the heart.",
+    "wer": 0.111,
+    "wer_norm": 0.111
+   },
+   {
+    "id": "auntie-ool-procession-watch.routes.p4",
+    "speaker": "auntie-ool",
+    "ref": "...Wear a scarf. Comets can smell fear.",
+    "heard": "Where a star comets can fall fear",
+    "wer": 0.429,
+    "wer_norm": 0.429
+   },
+   {
+    "id": "auntie-ool-procession-watch.scarf",
+    "speaker": "auntie-ool",
+    "ref": "...That is the wrong half, dear. ...Wear the scarf anyway.",
+    "heard": "That is the long half, dear, where the scarf anyway.",
+    "wer": 0.2,
+    "wer_norm": 0.2
+   },
+   {
+    "id": "auntie-ool-procession-watch.waiting",
+    "speaker": "auntie-ool",
+    "ref": "...Four hundred and twelve. ...You are still here. The manifest is on the Watch's EXPEDITION board. LAUNCH when you are ready: the comet is patient, and I am more patient than the comet.",
+    "heard": "412. You are still here. The manifest on the Watches Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex-Ex",
+    "wer": 2.424,
+    "wer_norm": 2.452
+   },
+   {
+    "id": "auntie-ool-procession-watch.tagged",
+    "speaker": "auntie-ool",
+    "ref": "...You tagged it. ...I heard the new tag sing from here. A little flat; Rill will fix it. ...Forty years, dear. Tell me everything. Slowly.",
+    "heard": "You tagged it. I heard new tags from here. A little flat real will fix it. 40 years dear tell me everything. Slowly.",
+    "wer": 0.2,
+    "wer_norm": 0.16
+   },
+   {
+    "id": "auntie-ool-procession-watch.reported",
+    "speaker": "auntie-ool",
+    "ref": "...Hesper's marker, silent. Your tag, singing. The Hollow, kept clear. ...Good. The Choir pays for a true tag.",
+    "heard": "Hespers marker silence will tag singing the hollow kept clear. Good, the choir pays for a true tag.",
+    "wer": 0.167,
+    "wer_norm": 0.167
+   },
+   {
+    "id": "auntie-ool-procession-watch.reported.p2",
+    "speaker": "auntie-ool",
+    "ref": "And I have a plan for your chemists: bio-gel, for a plant that can make it. Nobody can, yet. ...Take it anyway. Advice and plans are both better kept than needed.",
+    "heard": "And I have a plan for your chemist. Biogel for a plant that can make it. Nobody can yet. Take it anyway. Advice and plan for both of the two kept needed.",
+    "wer": 0.281,
+    "wer_norm": 0.3
+   },
+   {
+    "id": "auntie-ool-procession-watch.gel",
+    "speaker": "auntie-ool",
+    "ref": "...Made from living things. Biomass. Nobody sells it this side of Nacre, wherever that is. ...The plan will wait. Plans are patient. Like aunts.",
+    "heard": "Made from living things, by or by. Nobody sells it this night of nature wherever that is. The plan will wait. Plans are patience like ants.",
+    "wer": 0.292,
+    "wer_norm": 0.292
+   },
+   {
+    "id": "auntie-ool-procession-watch.terms",
+    "speaker": "auntie-ool",
+    "ref": "...Now everybody wants the comet. The Union, the Consortium, the Mutual, a Wake captain or two. ...The Choir offers a compact: share the lanes, share the escorts, share the thanks. Or you may haul alone. Both are allowed. ...Only one is kind.",
+    "heard": "Now everybody wants to come at the union the consortium the mutual awaits in order the choir offers a compact share the lily lanes share the f-ports share the f-ck or you may haul alone both are allowed only one is fine",
+    "wer": 0.333,
+    "wer_norm": 0.333
+   },
+   {
+    "id": "auntie-ool-procession-watch.sign",
+    "speaker": "auntie-ool",
+    "ref": "...Then you are one of many, dear, which is the safest thing to be on a comet. The Union flies pickets, the Mutual counts favours, Helix files paperwork, and the Choir sings everyone home. ...Haul well, four hundred and twelve.",
+    "heard": "Then you are one of many pieces which is the safest thing to be on a comic. The Union's Fly Picket, the mutual accounts' favour, Elex filed paperwork and the choir sings everyone home. Hall Well, B-112.",
+    "wer": 0.35,
+    "wer_norm": 0.316
+   },
+   {
+    "id": "auntie-ool-procession-watch.alone",
+    "speaker": "auntie-ool",
+    "ref": "...Alone. ...Some captains must. You will keep every credit and every risk. ...I will sing your lanes anyway, dear. Aunts are not part of anybody's terms.",
+    "heard": "Alone, I'm Captain Snow. You will keep every credit and every roof. I will send your names anyway dear, and do not part of any bodies' terms.",
+    "wer": 0.385,
+    "wer_norm": 0.4
+   },
+   {
+    "id": "auntie-ool-procession-watch.hauling",
+    "speaker": "auntie-ool",
+    "ref": "...Four hundred and twelve. The haul goes on. The Watch keeps your books: every ton you sell anywhere that buys the comet. ...Did you eat? You did not. ...The routes, if you want them.",
+    "heard": "412. The hall goes on. The watch keeps your books every time you sell it or anywhere that buys the comet. Did you eat? You did not. The roof if you want them.",
+    "wer": 0.265,
+    "wer_norm": 0.152
+   },
+   {
+    "id": "auntie-ool-procession-watch.after",
+    "speaker": "auntie-ool",
+    "ref": "...A thousand tons, near enough, and every hauler came home. ...Forty years from now, someone young will come to the Watch, and I will tell them about you. Slowly.",
+    "heard": "A thousand tons near enough and every hauler came home. Forty years from now, someone young will come to the watch and I will tell them about you. Slowly.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "auntie-ool-procession-watch.good",
+    "speaker": "auntie-ool",
+    "ref": "...I will make you sound like you ate properly. That is the best thing an aunt can say about anyone.",
+    "heard": "I will make you sound like you ate properly. That is the best thing and aren't considering about anyone.",
+    "wer": 0.2,
+    "wer_norm": 0.2
+   },
+   {
+    "id": "auntie-ool-route-call.call",
+    "speaker": "auntie-ool",
+    "ref": "...Four hundred and twelve. ...You launched. I felt the Watch's books open, like a window. ...Here is your route, dear. It is true.",
+    "heard": "412 you launch I felt I felt the watches open like a window here is your route here it is true",
+    "wer": 0.391,
+    "wer_norm": 0.273
+   },
+   {
+    "id": "auntie-ool-route-call.route",
+    "speaker": "auntie-ool",
+    "ref": "...The Tail Field: its ice falls from the north in walls. Two columns of clear water: one three hundred east of the middle, one fourteen hundred west of it.",
+    "heard": "The tail field is ice falls from the north of the wall. Two columns of clear water, 1 300 east of the middle, 1 1400 west.",
+    "wer": 0.414,
+    "wer_norm": 0.31
+   },
+   {
+    "id": "auntie-ool-route-call.route.p2",
+    "speaker": "auntie-ool",
+    "ref": "...Half a turn later the crosswind comes, blowing west along the Sweep. Sit in the Sweep's own channel and it passes you by.",
+    "heard": "Half a tupper turn later the cross comes, blowing west along the sea. Fit in the sweet stream channel and it passes by.",
+    "wer": 0.304,
+    "wer_norm": 0.318
+   },
+   {
+    "id": "auntie-ool-route-call.route.p3",
+    "speaker": "auntie-ool",
+    "ref": "...In the Deep Core the shards come up from the south-west. One channel runs through the heart.",
+    "heard": "In a deep feel the shards come up. One channel runs from the heart.",
+    "wer": 0.389,
+    "wer_norm": 0.389
+   },
+   {
+    "id": "auntie-ool-route-call.route.p4",
+    "speaker": "auntie-ool",
+    "ref": "...Wear a scarf. Comets can smell fear.",
+    "heard": "Where a scarf combaments can smell fear",
+    "wer": 0.286,
+    "wer_norm": 0.286
+   },
+   {
+    "id": "auntie-ool-route-call.advice",
+    "speaker": "auntie-ool",
+    "ref": "...Never haul hungry. Never trust a comet that is quiet. Never sell ice to an Ool; we only want to look at it. ...One of those is wrong. Possibly two.",
+    "heard": "Never haul hungry, never trust a comet, quiet. Never sell ice to a pool we only want to look at it. One of those is wrong, possibly two.",
+    "wer": 0.133,
+    "wer_norm": 0.133
+   },
+   {
+    "id": "auntie-ool-route-call.which",
+    "speaker": "auntie-ool",
+    "ref": "...The ones you will remember, dear.",
+    "heard": "Are the ones you will remember dear?",
+    "wer": 0.167,
+    "wer_norm": 0.167
+   },
+   {
+    "id": "brrk-first-contact.pip-fix",
+    "speaker": "pip",
+    "ref": "Translator's been dark since the contract folded. Manual says: run a full diagnostic. Previous owner's note, taped inside the manual, says: hit it on the left, by the dent.",
+    "heard": "Translate has been dark since the contract folded manual says run a full diagnostic previous owners note taped inside the manual says hit it on the left by the dent.",
+    "wer": 0.103,
+    "wer_norm": 0.103
+   },
+   {
+    "id": "brrk-first-contact.diagnostic",
+    "speaker": "pip",
+    "ref": "Diagnostic running. Time remaining: three hours, fifty-nine minutes. Please enjoy this silence.",
+    "heard": "Diagnostic running. Time remaining 3 hours 59 minutes. Please enjoy this silence.",
+    "wer": 0.231,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "brrk-first-contact.diagnostic.p2",
+    "speaker": "pip",
+    "ref": "Brrk's click rate is up forty percent. I'd call that pointed.",
+    "heard": "Birxclick rate is up 40%. I'd call that pointed.",
+    "wer": 0.364,
+    "wer_norm": 0.182
+   },
+   {
+    "id": "brrk-first-contact.mostly",
+    "speaker": "pip",
+    "ref": "Translation at 81 percent. The voice is the translator's, not Brrk's, and it has opinions about vowels. Trust the subtitles.",
+    "heard": "Translation at 81%, the voice is the translators not Birx and it has opinions about vowels, trust the subtitles.",
+    "wer": 0.15,
+    "wer_norm": 0.1
+   },
+   {
+    "id": "ink-in-a-cup-nursery.meet",
+    "speaker": "ink-in-a-cup",
+    "ref": "Your hull is a very loud colour, captain; mine is going a polite green, which means welcome, and a little bit of worry.",
+    "heard": "Your hull is a very loud color captain mine is going a polite green which means welcome and a little bit of worry",
+    "wer": 0.043,
+    "wer_norm": 0.045
+   },
+   {
+    "id": "ink-in-a-cup-nursery.meet.p2",
+    "speaker": "ink-in-a-cup",
+    "ref": "Ink-in-a-Cup, of the Verdant Accord. We negotiate what may be taken from living places, and what may not. Dr. Quill said you would come about the Glassmother. My colour has been worry for a week.",
+    "heard": "Ink in a cup of the verdant accord. We negotiate what may be taken from living places and what may not. Doctor. Quill said you would come about the glass mother. My color has been worry for a week.",
+    "wer": 0.105,
+    "wer_norm": 0.108
+   },
+   {
+    "id": "ink-in-a-cup-nursery.mother",
+    "speaker": "ink-in-a-cup",
+    "ref": "She is the oldest thing on the reef, and she is not a person: no language, no claim, no vote. She is also the reef's mother; half the shoals in Nacre hatched under her.",
+    "heard": "She is the oldest thing on the reef and she is not a person. No language, no claim, no vote. She is also the weak mother. Half the trolls and naked hatched under her.",
+    "wer": 0.118,
+    "wer_norm": 0.121
+   },
+   {
+    "id": "ink-in-a-cup-nursery.mother.p2",
+    "speaker": "ink-in-a-cup",
+    "ref": "Since the beacons woke she rings all day, and anything that comes into the Cradle, she breaks.",
+    "heard": "Since the beacons woke she rings all day and anything that comes into the cradle she breaks.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "ink-in-a-cup-nursery.accord",
+    "speaker": "ink-in-a-cup",
+    "ref": "Reef that regrows, and shell a creature has finished with. Never the garden at the reef's edge: that is Tuesday, and Tuesday is people. Never a creature for profit. A creature in pain is a different question, and the Accord has argued about it for a week.",
+    "heard": "Reef that regrows and shell a creature has finished with. Never the garden at the reef ledge. That is Tuesday and Tuesday is people. Never a creature for profit. A creature in pain is a different question, and the accord has argued about it for a week.",
+    "wer": 0.043,
+    "wer_norm": 0.045
+   },
+   {
+    "id": "ink-in-a-cup-nursery.ways",
+    "speaker": "ink-in-a-cup",
+    "ref": "Two ways, captain. Break her four armoured limbs, then her core, and she ends. Or read the three nodules that ring while she chimes, knock out the three beacons round her nest, and she quiets.",
+    "heard": "Two waves at him. Break her four armored limbs, then her core, and she ends. Or read the three nodules that ring while she chime. Knock out the three breezy pins round her neck, and she quiet.",
+    "wer": 0.257,
+    "wer_norm": 0.273
+   },
+   {
+    "id": "ink-in-a-cup-nursery.ways.p2",
+    "speaker": "ink-in-a-cup",
+    "ref": "I would like the second. I will not stop you choosing the first: she is hurting, and you are the one in the Cradle.",
+    "heard": "I would like the second. I will not stop you choosing the first. She is hurting and you are the one in the cradle.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "ink-in-a-cup-nursery.colours",
+    "speaker": "ink-in-a-cup",
+    "ref": "Green is welcome. Green with a grey edge is welcome and worry: that is me now. Blue is a truth told carefully. If I go orange, I have said something I did not mean to. Purple is a word Trade Basic does not have.",
+    "heard": "Green is welcome. Green with a gray edge is welcome and worry. That is me now. Blue is a truth told carefully. If I go orange, I have said something that I did not mean to. Purple is a word trade basic does not have.",
+    "wer": 0.045,
+    "wer_norm": 0.047
+   },
+   {
+    "id": "ink-in-a-cup-nursery.colours.p2",
+    "speaker": "ink-in-a-cup",
+    "ref": "Your hull, captain, is permanently orange. We forgive it.",
+    "heard": "Your hull captain is permanently orange. We forgive it.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "ink-in-a-cup-nursery.waiting",
+    "speaker": "ink-in-a-cup",
+    "ref": "She is in the Cradle, east of here. If you mean to calm her, the nodules ring only while she chimes: hold close and wait for it. Tuesday says they worked that out first. Tuesday says a great many things.",
+    "heard": "She is in the cradle, east of here. If you mean to calm her, the nodules ring only while she chimes. Hold close and wait for it. Tuesday says they worked that out first. Tuesday says a great many things.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "ink-in-a-cup-nursery.after-calm",
+    "speaker": "ink-in-a-cup",
+    "ref": "She is sleeping. I have never seen her sleep. My colour, captain, is a green you do not have a word for. The Accord will remember who did this, and how.",
+    "heard": "She is sleeping. I have never seen her sleep. My color, Captain, is agreeing you to do not have a word for. The accord will remember who did this and how.",
+    "wer": 0.129,
+    "wer_norm": 0.133
+   },
+   {
+    "id": "ink-in-a-cup-nursery.after-hunt",
+    "speaker": "ink-in-a-cup",
+    "ref": "She is gone, and the reef is quiet. My colour is grey; it will be green again. You did not do it for her chitin, and the Accord knows the difference. The shoals will find another mother. They always have.",
+    "heard": "She is gone and the reef is quiet. My color is gray. It will be green again. You did not do it for her kite and the accord knows the difference. The shoals will find another mother. They always have.",
+    "wer": 0.075,
+    "wer_norm": 0.079
+   },
+   {
+    "id": "ink-in-a-cup-nursery.again",
+    "speaker": "ink-in-a-cup",
+    "ref": "Captain. A calmer colour on you today. The Accord notices these things, and so do I.",
+    "heard": "Captain, a calmer color on you today. The Accord notices these things, and so we do I.",
+    "wer": 0.125,
+    "wer_norm": 0.133
+   },
+   {
+    "id": "pip-chapter-five.note",
+    "speaker": "pip",
+    "ref": "From Rock to Ship: logged. 12000 credits. New in your registry: a shipyard licence , heavy hull plans , and a drone fabricator plan. No drone fabricator exists in the Reach yet; the plan is filed.",
+    "heard": "From rock to ship, logged 12,000 credits, new in your registry, a shipyard license heavy hull plans and a drone fabricator plan. No drone fabricator exists in the reach yet, the plan is filed.",
+    "wer": 0.088,
+    "wer_norm": 0.029
+   },
+   {
+    "id": "pip-chapter-five.note.p2",
+    "speaker": "pip",
+    "ref": "The Choir has also sung you a lane to Nacre, and its beacons have woken: the Nacre lane leaves Comet Approach from the Procession roadstead, a FUEL CELL each way. Farwatch Lab is on the other side, and it sells BIOMASS, so your bio-gel plan can run.",
+    "heard": "The choir has also sung you a lane to Naka, and its beacons have woken. The Naka lane leaves Comet approach from the procession Roadstead, a fuel cell each way. Farwatch Lab is on the other side and it sells biomass, so your bio gel plan can run.",
+    "wer": 0.042,
+    "wer_norm": 0.043
+   },
+   {
+    "id": "pip-chapter-five.good",
+    "speaker": "pip",
+    "ref": "You hauled a comet and made a ship out of it. I do not keep chapters. If I did, I would keep this one.",
+    "heard": "You hold a comet and made a ship out of it. I do not keep chapters. If I did, I would keep this one.",
+    "wer": 0.042,
+    "wer_norm": 0.043
+   },
+   {
+    "id": "pip-chapter-four.note",
+    "speaker": "pip",
+    "ref": "Kepler: settled. 10000 credits. New in your registry: a shipyard project authorization, a Helix permit without expiry, and survey codes for the lane to Pale. The codes have woken the Pale lane's beacons: the lanes out of the Freeport and the Helix Gate are open, a FUEL CELL each.",
+    "heard": "Kepler settled 10,000 credits. New in your registry, a shipyard project authorization, a helix permit without expiry and survey codes for the lane to pale. The codes have woken the pale lanes beacons, the lanes out of the free port and the helix gate are open, a fuel cell each.",
+    "wer": 0.102,
+    "wer_norm": 0.062
+   },
+   {
+    "id": "pip-chapter-four.note.p2",
+    "speaker": "pip",
+    "ref": "No yard in the Reach can take the authorization yet; I will tell you when that changes.",
+    "heard": "No yard in the reach can take the authorization yet, I will tell you when that changes.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-chapter-four.good",
+    "speaker": "pip",
+    "ref": "Net worth up. One flagship fewer on the commons. One rock boring on purpose. I do not keep weeks. If I did, that would be a good one.",
+    "heard": "Net worth up one flagship fewer on the commons one rock boring on purpose I do not keep weeks if I did that would be a good one.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-chapter-six.note",
+    "speaker": "pip",
+    "ref": "Silent Vault: logged. 18000 credits. The relic core plan is in your registry: an advanced lab presses 3 RELIC FRAGMENTS, 2 OPTICAL LATTICE and a POWER CORE into one relic core. Farwatch's research clearance is on file with the Heart's coordinates and the Reliquary's claim.",
+    "heard": "Silent vault logged 18,000 credits the relic core plan is in your registry and advanced lab presses three relic fragments to optical lattice and a power core into one relic core far watches research clearance is on file with the hearts coordinates and the reliquaries claim.",
+    "wer": 0.2,
+    "wer_norm": 0.136
+   },
+   {
+    "id": "pip-chapter-six.note.p2",
+    "speaker": "pip",
+    "ref": "Two new names in your registry: Red Meridian and capital projects. Red Meridian's lane beacons are still dark and no capital yard has opened in the Reach yet; both are filed for when they do.",
+    "heard": "Two new names in your registry, Red Meridian and Capital Projects. Red Meridian's Lane Beacons are still dark and no Capital Yard has opened in the reach yet, both are filed for when they do.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-chapter-six.good",
+    "speaker": "pip",
+    "ref": "You scanned before you cut. You came home with the probe. You opened a door that had been shut for a thousand years, without breaking it. I am keeping this one too.",
+    "heard": "You scanned before you cut, you came home with the probe, you opened a door that had been shut for a thousand years without breaking it. I am keeping this one too.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-comet.note",
+    "speaker": "pip",
+    "ref": "Tail of the Giant: logged. 10000 credits from the Choir, and a bio-gel plan for the chemical plant. The plan cannot run yet: bio-gel needs BIOMASS, and no market in the Reach sells any. I will tell you when one does.",
+    "heard": "Tail of the giant, logged, 10,000 credits from the choir and a bio gel plan for the chemical plant. The plan cannot run yet, bio gel needs biomass and no market in the reach sells any. I will tell you when one does.",
+    "wer": 0.047,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-comet.note.p2",
+    "speaker": "pip",
+    "ref": "The expedition stays open, and its clock runs only while you are out in Pale.",
+    "heard": "The expedition stays open, and its clock runs only while you are out in pale.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-comet.more",
+    "speaker": "pip",
+    "ref": "The haul's books are open: every comet good you sell, anywhere that buys it, counts toward 800 units. For a full hold, XENON GAS pays best. COMET SPECIMENS pay the most per unit. Also, your tag on the core is slightly flat.",
+    "heard": "The halls books are open. Every comet good you sell anywhere that buys it counts toward 800 units. For a full hold xenon gas pays best. Comet specimens pay the most per unit. Also your tag on the core is slightly flat.",
+    "wer": 0.024,
+    "wer_norm": 0.023
+   },
+   {
+    "id": "pip-false-moon.note",
+    "speaker": "pip",
+    "ref": "Log entry: the moon moved. Correction. The moon rolled over. It is not a moon.",
+    "heard": "Log entry the moon moved, correction. The moon rolled over, it is not a moon.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-false-moon.note.p2",
+    "speaker": "pip",
+    "ref": "It is the size of one, though, and it is guarding the place where it lay. Leave its reach and it should settle. I am revising the chart.",
+    "heard": "It is the size of one though and it is guarding the place where it lay. Leave its reach and it should settle. I am revising the chart.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-farwatch.note",
+    "speaker": "pip",
+    "ref": "Distress at Farwatch: logged. 12000 credits. Four ADAPTIVE PLATES are in your first claim's storage. The advanced lab plan is in your registry: 9000 credits, 20 ALLOY PLATES and 4 SHIELD COILS to build, and it draws 30 power.",
+    "heard": "Distress at FarWatch, logged 12,000 credits. Four adaptive plates are in your first claim storage. The advanced lab plan is in your registry, 9,000 credits, 20 alli plates and four shield coils to build and it draws 30 power.",
+    "wer": 0.179,
+    "wer_norm": 0.051
+   },
+   {
+    "id": "pip-farwatch.note.p2",
+    "speaker": "pip",
+    "ref": "The lab presses CHITIN, alloy and BIO-GEL into more adaptive plates. Your scans are in the Farwatch catalogue, under Creatures in the CODEX. A creature's card says what draws it.",
+    "heard": "The lab presses Kaitin, Alla and Biojail into more adaptive plates. Your scans are in the far watch catalogue under creatures in the codecs. A creature's card says what draws it.",
+    "wer": 0.226,
+    "wer_norm": 0.233
+   },
+   {
+    "id": "pip-farwatch.plates",
+    "speaker": "pip",
+    "ref": "Biology hulls. Pelagi shipwrights grow their hulls round them, and their plans ask for a few beyond the usual bill. If anyone ever hands you a Pelagi plan, you have the plates.",
+    "heard": "Biology holes, Pelagi shipwrights grow their holes round them and their plans ask for a few beyond the usual bill. If anyone ever hands you a Pelagi plan, you have the plates.",
+    "wer": 0.062,
+    "wer_norm": 0.065
+   },
+   {
+    "id": "pip-farwatch.plates.p2",
+    "speaker": "pip",
+    "ref": "I find it reassuring that some ships are partly grown. Nobody grew me. I was assembled, with care.",
+    "heard": "I find it reassuring that some ships are partly grown, nobody grew me, I was assembled with care.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-first-hull.note",
+    "speaker": "pip",
+    "ref": "First hull from components: confirmed. It waits in the HANGAR where it was made, unfitted and yours. Now decide. Sell it to a ship broker. Or keep it: take it out of the hangar and fly it once, and the registry will call it yours.",
+    "heard": "First hull from components confirmed. It waits in the hangar where it was made unfitted and yours. Now decide, sell it to a shipbroker, or keep it. Take it out of the hangar and fly it once and the registry will call it yours.",
+    "wer": 0.044,
+    "wer_norm": 0.048
+   },
+   {
+    "id": "pip-first-hull.why",
+    "speaker": "pip",
+    "ref": "It does not, to me. To the hall at Ore Crown it matters a great deal. Ivo has asked to be told which. He used the word 'first' four times.",
+    "heard": "It does not to me, to the hall at all crown it matters a great deal. Ivo has asked to be told which. He used the word first four times.",
+    "wer": 0.033,
+    "wer_norm": 0.067
+   },
+   {
+    "id": "pip-glassmother.note",
+    "speaker": "pip",
+    "ref": "The Glassmother: logged. 15000 credits. The Manta's blueprint is in your registry: a Pelagi biology scout, medium class, built at your shipyard from the medium bill plus four ADAPTIVE PLATES. Farwatch's four will do.",
+    "heard": "The glass mother logged 15,000 credits. The Manta's blueprint is in your registry. A Pelagi Biology Scout medium class built at your shipyard from the medium build plus four adaptive plates. Far Watches 4 will do.",
+    "wer": 0.235,
+    "wer_norm": 0.143
+   },
+   {
+    "id": "pip-glassmother.calmed",
+    "speaker": "pip",
+    "ref": "The Glassmother: calmed, and logged. 15000 credits. The Manta's blueprint is in your registry: a Pelagi biology scout, medium class, built at your shipyard from the medium bill plus four ADAPTIVE PLATES. Farwatch's four will do.",
+    "heard": "The glass mother calmed and logged 15,000 credits. The Manta's blueprint is in your registry. A Pelagi biology scout medium class built at your shipyard from the medium bill plus four adaptive plates. Far Watches 4 will do.",
+    "wer": 0.194,
+    "wer_norm": 0.111
+   },
+   {
+    "id": "pip-glassmother.calmed.p2",
+    "speaker": "pip",
+    "ref": "Her RESEARCH SAMPLES are in your HOLD, or paid for where the hold was full. Farwatch Lab buys them.",
+    "heard": "Her research samples are in your hold or paid for where the hold was full. Far Watch Lab buys them.",
+    "wer": 0.105,
+    "wer_norm": 0.105
+   },
+   {
+    "id": "pip-glassmother.hunted",
+    "speaker": "pip",
+    "ref": "The Glassmother: brought down, and logged. 15000 credits. The Manta's blueprint is in your registry: a Pelagi biology scout, medium class, built at your shipyard from the medium bill plus four ADAPTIVE PLATES. Farwatch's four will do.",
+    "heard": "The glass mother brought down and logged 15,000 credits the manta's blueprint is in your registry a pelagi biology scout medium class built at your shipyard from the medium bill plus four adaptive plates far watches for will do.",
+    "wer": 0.189,
+    "wer_norm": 0.135
+   },
+   {
+    "id": "pip-glassmother.hunted.p2",
+    "speaker": "pip",
+    "ref": "Her CHITIN is in your HOLD, or paid for where the hold was full. Farwatch Lab buys it.",
+    "heard": "A kite is in your hold or paid for where the hold was full, Farwatch Lab buys it.",
+    "wer": 0.111,
+    "wer_norm": 0.111
+   },
+   {
+    "id": "pip-glassmother.feel",
+    "speaker": "pip",
+    "ref": "The shoals have stopped ringing at your hull, so: lighter. I logged her song before it ended. Dr. Quill asked for a copy. I gave her two, in case she plays the first one out.",
+    "heard": "The shoals have stopped ringing at your hull so lighter. I logged her song before it ended. Dr. Quill asked for a copy. I gave her two in case she plays the first one out.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-glintback.note",
+    "speaker": "pip",
+    "ref": "That rock had a pulse. I logged it as FERRITE ORE with a rich lode. I was wrong about the ore part. Pilots call these glintbacks: grazers that grow a crust and wait for a miner.",
+    "heard": "That rock had a pulse, I logged it as ferrite ore with a rich load, I was wrong about the ore part, pilots call these glintbacks, grazers that grow a crust and wait for a miner.",
+    "wer": 0.028,
+    "wer_norm": 0.029
+   },
+   {
+    "id": "pip-glintback.note.p2",
+    "speaker": "pip",
+    "ref": "The tell: a DEEP SCAN reads a faint bio signal before you cut. Also, real rocks do not drift against the field.",
+    "heard": "The tail, a deep scan reads a faint bio signal before you cut. Also, real rocks do not drift against the field.",
+    "wer": 0.045,
+    "wer_norm": 0.045
+   },
+   {
+    "id": "pip-glintback.inside",
+    "speaker": "pip",
+    "ref": "A warm soft body, very interested in our engines. The crust breaks into real FERRITE ORE. The gut holds something I have no entry for. I have filed it as LURE ORE, pending a better name.",
+    "heard": "A warm soft body very interested in our engines. The crust breaks into real ferrite ore. The gut holds something I have no entry for. I have filed it as lure ore pending a better name.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-handshake.note",
+    "speaker": "pip",
+    "ref": "Seals aboard: three. Red Wake interference: resolved. The Ninth Hour's handshake is a deep scan. Target the tender and hold DEEP SCAN within 1500. Recommendation: do not do this next to anything that shoots.",
+    "heard": "Seals aboard three red-waked interference, resolved. The ninth hour's handshake is a deep scan. Target the tender and hold deep scan within 1,500. Recommendation do not do this next to anything that shoots.",
+    "wer": 0.088,
+    "wer_norm": 0.028
+   },
+   {
+    "id": "pip-handshake.why",
+    "speaker": "pip",
+    "ref": "Meridian systems answer questions with questions. A deep scan is a very long question. The seals provide the answer. I am told this is how most of their architecture worked.",
+    "heard": "Meridian systems answer questions with questions a deep scan is a very long question the seals provide the answer i am told this is how most of their architecture worked.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-licences.note",
+    "speaker": "pip",
+    "ref": "Compact credentials job: closed. New in your registry: a smelter licence and a chemical licence. Both buildings can now go up at your rock. Their inputs, NICKEL ORE and VOLATILE ICE, are not mined in the Drift.",
+    "heard": "Compact credentials job closed new in your registry a smelter license and a chemical license both buildings can now go up at your rock their inputs nickel or and volatile ice are not mind in the drift.",
+    "wer": 0.108,
+    "wer_norm": 0.114
+   },
+   {
+    "id": "pip-licences.note.p2",
+    "speaker": "pip",
+    "ref": "The Kepler lanes now accept your transponder: one from the Freeport's north edge, one from the Foundry Exchange's east side, a FUEL CELL each way. Nickel is mined in Kepler.",
+    "heard": "The Kepler lanes now accept your transponder, one from the Freeport's North Edge, one from the Foundry Exchanges East Side, a fuel cell each way. Nickel is mined in Kepler.",
+    "wer": 0.033,
+    "wer_norm": 0.033
+   },
+   {
+    "id": "pip-licences.proud",
+    "speaker": "pip",
+    "ref": "I have logged a measurable rise in your net worth and no hull breaches this hour. If that is what pride is, then yes.",
+    "heard": "I have logged a measurable rise in your net worth and no hull breaches this hour. If that is what pride is, then yes.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-next-steps.report",
+    "speaker": "pip",
+    "ref": "Contract status: void, technically. There is no company left to hold it. Ship status: yours. Credits: up 300 on an hour ago. I put a REPAIR KIT in the locker; use it from the MENU if the hull takes a beating.",
+    "heard": "Contract status void technically there is no company left to hold it ship status yours credits up 300 on an hour ago I put a repair kit in the locker use it from the menu of the whole takes a beating.",
+    "wer": 0.049,
+    "wer_norm": 0.048
+   },
+   {
+    "id": "pip-next-steps.report.p2",
+    "speaker": "pip",
+    "ref": "Two leads on the station board. A salvage captain, Mara Venn, is asking for a pilot. And Dock Nine's JOBS board always has work.",
+    "heard": "Two leads on the station board, a salvage captain Mara Ven is asking for a pilot, and Doc Nine's jobs board always has work.",
+    "wer": 0.083,
+    "wer_norm": 0.087
+   },
+   {
+    "id": "pip-next-steps.jobs",
+    "speaker": "pip",
+    "ref": "Dock at Dock Nine and open JOBS. Deliveries, bounties, surveys: the pay is printed and the Union keeps its word. Mara's offer stays in your JOURNAL; pin it from the MENU when you want it.",
+    "heard": "Doc at Doc 9 and open jobs. Deliveries bounties surveys. The pay is printed and the union keeps its word. Mara's offer stays in your journal. Pin it from the menu when you want it.",
+    "wer": 0.086,
+    "wer_norm": 0.061
+   },
+   {
+    "id": "pip-next-steps.free",
+    "speaker": "pip",
+    "ref": "Understood. I will stop talking. Mara's offer stays in your JOURNAL; pin it from the MENU when you want it back on the screen.",
+    "heard": "Understood I will stop talking. Mara's offer stays in your journal, pin it from the menu when you want it back on the screen.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-pebble-mites.note",
+    "speaker": "pip",
+    "ref": "We have passengers. Pebble mites: the gravel back there was not gravel. They are drinking our heat. Each one costs about an eighth of our speed.",
+    "heard": "We have passengers, pebble mites, the gravel back there was not gravel, they are drinking our heat, each one costs about an eighth of our speed.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-pebble-mites.note.p2",
+    "speaker": "pip",
+    "ref": "They let go when they are full, after 8 seconds. A dock scrapes them off sooner. If gravel shines and drifts, fly round it.",
+    "heard": "They let go when they are full after 8 seconds, a doc scrapes them off sooner, if gravel shines and drifts fly round it.",
+    "wer": 0.042,
+    "wer_norm": 0.043
+   },
+   {
+    "id": "pip-pebble-mites.shoot",
+    "speaker": "pip",
+    "ref": "Not once they are on. Before they land, one hit each. I would prefer we did not shoot at our own hull.",
+    "heard": "Not once they are on, before they land one hit each, I would prefer we did not shoot at our own hull.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-second-claim.note",
+    "speaker": "pip",
+    "ref": "Ore Crown dispute: closed. Deed registered to you; claim licence widened to two rocks.",
+    "heard": "Or Crown Dispute Closed, deed registered to you, claim license widened to two rocks.",
+    "wer": 0.143,
+    "wer_norm": 0.143
+   },
+   {
+    "id": "pip-second-claim.note.p2",
+    "speaker": "pip",
+    "ref": "Staking Ore Crown is optional: nothing in the Union's or Helix's plans requires a second base. If you want one, I have a plan.",
+    "heard": "Staking or Crown is optional. Nothing in the unions or helix's plans requires a second base. If you want one, I have a plan.",
+    "wer": 0.083,
+    "wer_norm": 0.083
+   },
+   {
+    "id": "pip-second-claim.plan",
+    "speaker": "pip",
+    "ref": "One: fly within 160 of Ore Crown and press CLAIM. Two: a SOLAR ARRAY, then a refinery for plates or a SMELTER for alloy; the Shoulder's nickel is next door. Three: drones to mine it while you fly.",
+    "heard": "1. Fly within 160 of all crown and press claim 2. A solo array then a refinery for plates or a smelter for allay The shoulders nickel is next door 3. Drones to mine it while you fly",
+    "wer": 0.184,
+    "wer_norm": 0.103
+   },
+   {
+    "id": "pip-second-claim.plan.p2",
+    "speaker": "pip",
+    "ref": "The Union's next contract will want plate and alloy. I will point at the rock when you are near it.",
+    "heard": "The union's next contract will want plate and aloe. I will point at the rock when you are near it.",
+    "wer": 0.05,
+    "wer_norm": 0.053
+   },
+   {
+    "id": "pip-thousand-tons.note",
+    "speaker": "pip",
+    "ref": "A Thousand Tons: logged. 18000 credits, and two items in your registry. A Hammerhead fabrication voucher: thirty percent of every base part, spent by itself on your first Hammerhead build. Heavy hull plans are still closed; they open with the end of this chapter.",
+    "heard": "A thousand tons, logged, 18,000 credits and two items in your registry. A hammerhead fabrication voucher, 30% of every base part spent by itself on your first hammerhead build. Heavy hull plans are still closed, they open with the end of this chapter.",
+    "wer": 0.091,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-thousand-tons.note.p2",
+    "speaker": "pip",
+    "ref": "And a shipyard parts kit: the next SHIPYARD you build on your first claim costs nothing.",
+    "heard": "and a shipyard parts kit the next shipyard you build on your first claim costs nothing.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-thousand-tons.claim",
+    "speaker": "pip",
+    "ref": "The kit is filed against your oldest rock. If that rock has no free socket, build the yard elsewhere and pay for it, or use an allied yard. Ivo has opinions about sockets.",
+    "heard": "The kit is filed against your oldest rock. If that rock has no free socket, build the yard elsewhere and pay for it or use an allied yard. Ivo has opinions about sockets.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-vault-heart.note",
+    "speaker": "pip",
+    "ref": "Copied. The Heart holds a Meridian star chart, its coordinates fixed on a place no Reach chart shows. And a deed: the registry of the Reliquary half-buried outside the south-east door, made out to whoever opened the Heart. That is you.",
+    "heard": "Copied the heart holds a Meridian Star chart, its coordinates fixed on a place no reach chart shows. And indeed, the registry of the Reliquary half-buried outside the Southeast Door made out to whoever opened the heart. That is you.",
+    "wer": 0.093,
+    "wer_norm": 0.095
+   },
+   {
+    "id": "pip-vault-heart.note.p2",
+    "speaker": "pip",
+    "ref": "I have filed the wreck claim. Pulling a heavy science hull out of a wall is another matter. Dr. Quill will want the chart.",
+    "heard": "I have filed the rec claim, pulling a heavy science hull out of a wall is another matter. Dr. Quill will want the chart.",
+    "wer": 0.042,
+    "wer_norm": 0.042
+   },
+   {
+    "id": "pip-vault-heart.deed",
+    "speaker": "pip",
+    "ref": "Someone who expected to be dead for a long time and wanted to be polite about it. I approve of the paperwork.",
+    "heard": "Someone who expected to be dead for a long time and wanted to be polite about it. I approve of the paperwork.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "prism-under-rain-vault.meet",
+    "speaker": "prism-under-rain",
+    "ref": "Ah. A ship, ringing at a low and anxious pitch. I am Prism-Under-Rain. I mine the rubble here for relic stone, which reads like old poetry with the vowels taken out.",
+    "heard": "Ah, a ship bringing at a low and anxious pitch. I am prism under rain. I mine the rubble here for relic stone, which reads like old poetry with the vowels taken out.",
+    "wer": 0.03,
+    "wer_norm": 0.031
+   },
+   {
+    "id": "prism-under-rain-vault.meet.p2",
+    "speaker": "prism-under-rain",
+    "ref": "The vault has said nothing for a thousand years. Then three of its beacons in the Nursery began to shout. Now it is listening.",
+    "heard": "The vault has said nothing for a thousand years. Then three of its beacons in the nursery began to shout. Now, now it is listening.",
+    "wer": 0.042,
+    "wer_norm": 0.042
+   },
+   {
+    "id": "prism-under-rain-vault.beacons",
+    "speaker": "prism-under-rain",
+    "ref": "At her, through her, past her. A lock does not shout at a key; a lock shouts for one. I think the vault wanted someone to come and quiet it, and someone did. You have a quiet sort of ring.",
+    "heard": "At her through her posture, a lock does not shout at a kitty, a lock shouts for one. I think the vault wanted someone to come and quiet quiet it, and someone did. You have a quiet sort of ring.",
+    "wer": 0.1,
+    "wer_norm": 0.105
+   },
+   {
+    "id": "prism-under-rain-vault.vault",
+    "speaker": "prism-under-rain",
+    "ref": "Eighteen pylons, three doors, one Heart, and three consoles inside the ring: north, south-east and south-west. Give them POWER in the right order and the seal on the Heart opens.",
+    "heard": "18 pylons, three doors, one heart and three con-fun-fun-soles inside the ring, north, south, east and southwest. Give them power in the right order and the seal on the heart opens.",
+    "wer": 0.219,
+    "wer_norm": 0.207
+   },
+   {
+    "id": "prism-under-rain-vault.vault.p2",
+    "speaker": "prism-under-rain",
+    "ref": "Each console wears a glyph: Root, Ember, Tide. The sigil across the causeway repeats the three words. I can hear that they rhyme. I cannot hear their order.",
+    "heard": "Each console where the glyph, root, and the tide. The sigil across the causeway repeats the three words. I can hear that they rhyme, I cannot hear that or order.",
+    "wer": 0.214,
+    "wer_norm": 0.179
+   },
+   {
+    "id": "prism-under-rain-vault.order",
+    "speaker": "prism-under-rain",
+    "ref": "Your scanner can. SCAN a console and it reads where its glyph falls. Guess wrong and the vault shouts: every console goes dark, the sentries wake again and your hull rings.",
+    "heard": "You scan a can scan a console and it reads where it's glyph all guess wrong and the vault shout out every console go go go go the sentries wait again and you'll hell rings",
+    "wer": 0.452,
+    "wer_norm": 0.5
+   },
+   {
+    "id": "prism-under-rain-vault.order.p2",
+    "speaker": "prism-under-rain",
+    "ref": "Nothing breaks. You simply begin again. The sentries are Meridian; an ion pulse keeps one quiet until the next shout.",
+    "heard": "Nothing breaks. You simply begin again. The sentries are meridian, and iron pulse keeps one quiet until the next shout.",
+    "wer": 0.1,
+    "wer_norm": 0.1
+   },
+   {
+    "id": "prism-under-rain-vault.heart",
+    "speaker": "prism-under-rain",
+    "ref": "A chart, I think: old songs are mostly directions. And something that rings like a name written on a deed. Bring me back the pitch of it, if you can.",
+    "heard": "A chart, I think, old songs are mostly directions. And something that rings like a name written on a deed. Bring me back the pitch of it if you can.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "prism-under-rain-vault.waiting",
+    "speaker": "prism-under-rain",
+    "ref": "The vault is still silent. Your scanner is not. Read the glyphs, captain, then wake the consoles.",
+    "heard": "The vault is still silent, your scanner is not. Read the glyphs, Captain, then wake the console.",
+    "wer": 0.059,
+    "wer_norm": 0.059
+   },
+   {
+    "id": "prism-under-rain-vault.opened",
+    "speaker": "prism-under-rain",
+    "ref": "It sang. The whole Nave sang one chord, and then it was silent again: a bell's silence now, after the strike. Whatever the Heart told you, the rubble is louder now. The poetry has vowels.",
+    "heard": "It sang! The whole nave sang one chord, and then it was silent again. A bell's silence now, after the strike. Whatever the heart told you, the rubble is louder now. The poetry has vowels.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "prism-under-rain-vault.again",
+    "speaker": "prism-under-rain",
+    "ref": "Your ship rings a little steadier now. The vault is still silent. The rubble is still poetry.",
+    "heard": "Your ship rings a little steady, you know. The vault is still silent. The rubble is still puppetry.",
+    "wer": 0.235,
+    "wer_norm": 0.235
+   },
+   {
+    "id": "vess-salvage-broker.hail",
+    "speaker": "vess-nine",
+    "ref": "Vess Nine, salvage broker. Do not mind the size of the ship; mind the price on the board.",
+    "heard": "Best 9 salvage which broker. Do not mind the size of the ship. Mind the price on the board.",
+    "wer": 0.167,
+    "wer_norm": 0.111
+   },
+   {
+    "id": "vess-salvage-broker.hail.p2",
+    "speaker": "vess-nine",
+    "ref": "I buy what the Armada gives up, by weight and by proof. Bring me what you pulled off a hull, not what you heard was on one.",
+    "heard": "I buy what the Armada gives up, by weight and by proof. Bring me which which which you pulled off a whole, not what you heard was on one.",
+    "wer": 0.148,
+    "wer_norm": 0.154
+   },
+   {
+    "id": "vess-salvage-broker.garden",
+    "speaker": "vess-nine",
+    "ref": "Seed trays. Eleven of them, bolted where the gun used to be. The tallest thing in them comes up to my second knuckle, and it took eleven years.",
+    "heard": "Seated trays, eleven of them, bolted, what a gun used to be. The tallest thing in them comes up to my second knuckle, and it took eleven years.",
+    "wer": 0.107,
+    "wer_norm": 0.111
+   },
+   {
+    "id": "vess-salvage-broker.garden.p2",
+    "speaker": "vess-nine",
+    "ref": "Do not tell the other brokers; they think I collect antique torpedoes. If you ever find a seed capsule out there, sealed, any kind, bring it to me first.",
+    "heard": "Do not tell the other of their brokers. They think I collolept and take torpedoes. If you ever find a speed capsule out there, shield any kind. Bring it to me first.",
+    "wer": 0.241,
+    "wer_norm": 0.207
+   },
+   {
+    "id": "vess-salvage-broker.offer",
+    "speaker": "vess-nine",
+    "ref": "No papers, no ledger, no Compact stamp: then you are nobody's, and nobody's is my favourite kind of customer.",
+    "heard": "No creepers, no ledger, jirger, no compact stamp. Then you are nobodies, and nobodies is my favorite kind of customer.",
+    "wer": 0.263,
+    "wer_norm": 0.278
+   },
+   {
+    "id": "vess-salvage-broker.offer.p2",
+    "speaker": "vess-nine",
+    "ref": "My offer: my Armada manifest, every hull out there worth the fuel, charted for you; two BOARDING CHARGES from my own lockers, because a pilot with no ledger needs friends with tools.",
+    "heard": "My a-a-offer, my armada manifest. Every hull out there worth the fuel charted for you. Two boarding charmed crews from my own lockers. Because a pilot with no ledger needs friends with new ones.",
+    "wer": 0.188,
+    "wer_norm": 0.188
+   },
+   {
+    "id": "vess-salvage-broker.offer.p3",
+    "speaker": "vess-nine",
+    "ref": "In return you stay off Sorrel's books and bring your salvage to my board first.",
+    "heard": "In return, you stay off Sorrel's books and bring your salvage to my board first.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "vess-salvage-broker.cut",
+    "speaker": "vess-nine",
+    "ref": "Six in the hundred, the same as anyone off the ledger. Sorrel's captains pay two.",
+    "heard": "6, 6, 6 in the 100, the same as anyone off the ledger. Sorrels captains may too.",
+    "wer": 0.467,
+    "wer_norm": 0.4
+   },
+   {
+    "id": "vess-salvage-broker.cut.p2",
+    "speaker": "vess-nine",
+    "ref": "I cannot change what the Compact's brokers charge. I can change what you know. The four in the hundred you lose on a hold of carbon is less than one good hull is worth, and I know where the good hulls are. Ask anyone I have outbid.",
+    "heard": "I cannot change what the compacts brokers charge. I can change what you know. The form the hundred you lose on a whole fold of carbon is less than one good hole is worth, and I know where the good holes are. Ask anyone I have outbid.",
+    "wer": 0.149,
+    "wer_norm": 0.152
+   },
+   {
+    "id": "vess-salvage-broker.dealt-now",
+    "speaker": "vess-nine",
+    "ref": "Done. The manifest is on your MAP, and the charges are in your hold; do not sell them, they are a gift and I will know.",
+    "heard": "Done, the manifest is on your map and the chargers are in your hole. Do not sell them, they are a gift and I will know.",
+    "wer": 0.077,
+    "wer_norm": 0.083
+   },
+   {
+    "id": "vess-salvage-broker.dealt-now.p2",
+    "speaker": "vess-nine",
+    "ref": "One more thing, nobody's captain. Kade of the Red Wake sits in the middle of the Armada like a tax. Pilots with no papers find him easier to talk to. Pilots with papers find him harder to forget.",
+    "heard": "One more thing, nobody's captain. Cade of the red wake, sicch in the middle of the arm armada like a tach. Pilots with no papers find him easier to talk to. Pilots with papers find him harder to forget.",
+    "wer": 0.105,
+    "wer_norm": 0.105
+   },
+   {
+    "id": "vess-salvage-broker.dealt",
+    "speaker": "vess-nine",
+    "ref": "Nobody's captain. Bring me salvage, or bring me a seed capsule. I pay well for one and very well for the other.",
+    "heard": "Nobody's captain. Bring me salvage or bring me a seed capsule. I pay well for one and very well for the other.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "vess-salvage-broker.papered",
+    "speaker": "vess-nine",
+    "ref": "Vess Nine, salvage broker. You are Sorrel's newest registered captain; the whole harbour heard the stamp.",
+    "heard": "Veth 9 salvage broker. You are Sorrel's newest registered captain. The whole harbor heard the stamp.",
+    "wer": 0.188,
+    "wer_norm": 0.125
+   },
+   {
+    "id": "vess-salvage-broker.papered.p2",
+    "speaker": "vess-nine",
+    "ref": "My terms are for pilots who are on nobody's list, so all I can sell you is the board, and the board is the same for everyone. Mind the price, not the size of the ship.",
+    "heard": "My terms are for pilots who are on nobody's list, so all I can tell you is the board, and the board is the same for everyone. Mind the price, not the size, the ship.",
+    "wer": 0.056,
+    "wer_norm": 0.057
+   },
+   {
+    "id": "vess-salvage-broker.garden-papered",
+    "speaker": "vess-nine",
+    "ref": "Seed trays, where the gun used to be. The tallest thing in them took eleven years to reach my second knuckle. Papers or no papers, if you find a sealed seed capsule out there, bring it to me first.",
+    "heard": "Seed trays were the gun and used to be. The tallest thing in them took 11 years to reach my second knuckle. Papers or no papers if you find a sealed seed capsule out there. Bring it to me first.",
+    "wer": 0.077,
+    "wer_norm": 0.026
+   },
+   {
+    "id": "vess-salvage-broker.kade",
+    "speaker": "vess-nine",
+    "ref": "Kade sells the Armada back to anyone who wants a piece of it, and he has never once been robbed, because he does the robbing first, very politely.",
+    "heard": "Cave sells the armada back to anyone who wants a piece of it. And he has never once been robbed because he does the robbing first, very politely.",
+    "wer": 0.036,
+    "wer_norm": 0.037
+   },
+   {
+    "id": "vess-salvage-broker.kade.p2",
+    "speaker": "vess-nine",
+    "ref": "He keeps his word. He also keeps count. I would rather have Kade owe me than the other way round, and nobody has ever managed either.",
+    "heard": "He keeps his word. He also keeps count. I would rather have catered Omi than the other other way round, and nobody has ever managed either.",
+    "wer": 0.154,
+    "wer_norm": 0.16
+   },
+   {
+    "id": "vess-salvage-broker.again",
+    "speaker": "vess-nine",
+    "ref": "Back from the graveyard? Show me the proof and I will show you the price. Or are you here about my offer?",
+    "heard": "Back from the graveyard, show me the proof and I will show you the price. Or are you here about my offer?",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "vess-salvage-broker.shake",
+    "speaker": "vess-nine",
+    "ref": "Then we shake on it. Mind the claws; they are only for show. Mostly.",
+    "heard": "Then we shake on it and mine the claws they are only for show, mostly.",
+    "wer": 0.143,
+    "wer_norm": 0.071
+   },
+   {
+    "id": "zekk-comet-claims.ool",
+    "speaker": "auntie-ool",
+    "ref": "...Auntie Ool, for the Choir. ...The comet belongs to its road. You may take what it drops. ...The Choir claims only that everyone comes home.",
+    "heard": "Auntie all for the choir. The comet belongs to it its road. You may take what it drops. The choir claims only that everyone comes home.",
+    "wer": 0.08,
+    "wer_norm": 0.08
+   }
+  ],
+  "after": [
+   {
+    "id": "brrk-first-contact.static",
+    "speaker": "brrk-of-seven",
+    "ref": "Klik tak! Vrrk tisk tisk, kaka ka! Sandvik vek, tak tak TAK! No language detected.",
+    "heard": "No language detected.",
+    "wer": 0.8,
+    "wer_norm": 0.8
+   },
+   {
+    "id": "brrk-first-contact.static-wave",
+    "speaker": "brrk-of-seven",
+    "ref": "Vrrk ka tak?! Still no language detected. Waving is not a language.",
+    "heard": "Still no language detected. Waving is not a language.",
+    "wer": 0.25,
+    "wer_norm": 0.25
+   },
+   {
+    "id": "brrk-first-contact.booting",
+    "speaker": "brrk-of-seven",
+    "ref": "Translator rebooting. Click trade, thirty-one percent. Con, con, con... contraption! Bonjour, contraption! Contractor! This is a sandwich... correction: distress call! Repeat: distress! Also, slightly, sandwich.",
+    "heard": "Translator rebooting. Click trade 31%. Contractor this is a sandwich correction. Distress call. Repeat distress. Also slightly sandwich.",
+    "wer": 0.346,
+    "wer_norm": 0.231
+   },
+   {
+    "id": "auntie-ool-procession-watch.meet",
+    "speaker": "auntie-ool",
+    "ref": "...Ah. ...A new one. ...Welcome to Procession Watch, little captain. I am Auntie Ool, navigator to the Choir of Routes, and aunt, so far, to four hundred and eleven captains. You may be four hundred and twelve. ...Do not answer quickly. Quick answers sound like leaving.",
+    "heard": "Ah, a new one. Welcome to procession watch, little captain. I am auntie all navigated to the choir, a fire of roots and arms, so far, to four hundred and eleven captains. You may be four hundred and twelve. Do not answer quickly. Quick answers sound like leaving.",
+    "wer": 0.13,
+    "wer_norm": 0.14
+   },
+   {
+    "id": "auntie-ool-procession-watch.patient",
+    "speaker": "auntie-ool",
+    "ref": "...Good. ...You waited. The comet has waited forty years; you can wait four breaths. ...Four hundred and twelve, then. I will give you the true route, dear, and I will give you advice. Half of my advice is wrong. All of my routes are true.",
+    "heard": "Good, you waited. The comet is waited for years. You can wait for breath. 412. I will give you the true root here and I will give you a fight. Half of my advice is wrong. All of my roots are true.",
+    "wer": 0.311,
+    "wer_norm": 0.233
+   },
+   {
+    "id": "auntie-ool-procession-watch.hurried",
+    "speaker": "auntie-ool",
+    "ref": "...Hurry? ...The comet does not hurry, dear. It has been coming for forty years. ...Now I have lost my place. ...You are... a captain. Yes. You want the manifest. Everyone in a hurry wants the manifest.",
+    "heard": "Hurry, the comet does not hurry, dear. It has been coming for 40 years. Now I have lost my place. You are a captain. Yes, you want the man to manifest. Everyone in a hurry wants the man to manifest.",
+    "wer": 0.139,
+    "wer_norm": 0.111
+   },
+   {
+    "id": "auntie-ool-procession-watch.manifest",
+    "speaker": "auntie-ool",
+    "ref": "...The Great Haul. Every forty years the Procession comes close enough to touch, and someone tries to carry it home.",
+    "heard": "The Great Hall, every 40 years the procession comes close enough to touch and someone tries to carry it home.",
+    "wer": 0.1,
+    "wer_norm": 0.053
+   },
+   {
+    "id": "auntie-ool-procession-watch.manifest.p2",
+    "speaker": "auntie-ool",
+    "ref": "The Watch keeps the manifest: two FUEL CELLS, room in your HOLD, a hull that will not mind the ice. COOLANT, if you are wise. Friends, if you have them. ...No clock runs until you launch.",
+    "heard": "The watch keeps the manifest. Two fuel cells room in your hold, a hole. Not my de-eye. Coolant is your wife. Friend, if you have them. No clock runs from launch.",
+    "wer": 0.361,
+    "wer_norm": 0.361
+   },
+   {
+    "id": "auntie-ool-procession-watch.procession",
+    "speaker": "auntie-ool",
+    "ref": "...The Procession. Older than the gates. Its tail runs out past the Watch into the Tail Field, where the ice falls in walls that move. Its heart is the Deep Core, and something lives in the Hollow there.",
+    "heard": "The persersion, older than the gate, its tail runs out past the watch into the tail field where the ice falls and walls run loose. Its heart is the deep core and something lies in the hollow there.",
+    "wer": 0.158,
+    "wer_norm": 0.162
+   },
+   {
+    "id": "auntie-ool-procession-watch.procession.p2",
+    "speaker": "auntie-ool",
+    "ref": "...Nobody has tagged the core in forty years. The last tag froze silent.",
+    "heard": "Nobody has tagged the Corps in 40 years. The last tag for those silence.",
+    "wer": 0.385,
+    "wer_norm": 0.308
+   },
+   {
+    "id": "auntie-ool-procession-watch.first-haul",
+    "speaker": "auntie-ool",
+    "ref": "...Captain thirty-eight. Hesper Long, of the First Haul, a bulk excavator. She cut the core, and the core went quiet around her, and she never came home. Her bins are still full, dear. ...If you go to the Deep Core, say hello.",
+    "heard": "Captain 38. Hept the long of the first hall of Volkswagen beta. She cut the core and the core went quiet around her and she never came home. Her bins are still full, dear. If you go to the deep hall, say hello.",
+    "wer": 0.186,
+    "wer_norm": 0.171
+   },
+   {
+    "id": "auntie-ool-procession-watch.routes",
+    "speaker": "auntie-ool",
+    "ref": "...The Tail Field: its ice falls from the north in walls. Two columns of clear water: one three hundred east of the middle, one fourteen hundred west of it.",
+    "heard": "The tail field is Earth's falls north in the wall. Two columns clear water, 1 300 east of the middle, 1 1400 west of it.",
+    "wer": 0.448,
+    "wer_norm": 0.345
+   },
+   {
+    "id": "auntie-ool-procession-watch.routes.p2",
+    "speaker": "auntie-ool",
+    "ref": "...Half a turn later the crosswind comes, blowing west along the Sweep. Sit in the Sweep's own channel and it passes you by.",
+    "heard": "Half a turn later the cross would come, blowing wet along the swoosh. Sit in the sleep zone channel and it passes you by.",
+    "wer": 0.304,
+    "wer_norm": 0.318
+   },
+   {
+    "id": "auntie-ool-procession-watch.routes.p3",
+    "speaker": "auntie-ool",
+    "ref": "...In the Deep Core the shards come up from the south-west. One channel runs through the heart.",
+    "heard": "In the Deep Core the shards come up from the sughed west. One channel runs through the heart.",
+    "wer": 0.056,
+    "wer_norm": 0.056
+   },
+   {
+    "id": "auntie-ool-procession-watch.routes.p4",
+    "speaker": "auntie-ool",
+    "ref": "...Wear a scarf. Comets can smell fear.",
+    "heard": "Where's Garth? Comet can smell fear.",
+    "wer": 0.571,
+    "wer_norm": 0.571
+   },
+   {
+    "id": "auntie-ool-procession-watch.scarf",
+    "speaker": "auntie-ool",
+    "ref": "...That is the wrong half, dear. ...Wear the scarf anyway.",
+    "heard": "That is the wrong half, dear. We're the staff anyway.",
+    "wer": 0.2,
+    "wer_norm": 0.2
+   },
+   {
+    "id": "auntie-ool-procession-watch.waiting",
+    "speaker": "auntie-ool",
+    "ref": "...Four hundred and twelve. ...You are still here. The manifest is on the Watch's EXPEDITION board. LAUNCH when you are ready: the comet is patient, and I am more patient than the comet.",
+    "heard": "412. You are still here. The manifest is on the watch's ex-expedition board. Launch weapons are ready. The comet is patient and I am more patient than the comet.",
+    "wer": 0.212,
+    "wer_norm": 0.097
+   },
+   {
+    "id": "auntie-ool-procession-watch.tagged",
+    "speaker": "auntie-ool",
+    "ref": "...You tagged it. ...I heard the new tag sing from here. A little flat; Rill will fix it. ...Forty years, dear. Tell me everything. Slowly.",
+    "heard": "You tagged me. I heard the new talent sing from here. A little flat. Real will fix it. 40 years here. I'll meet everything. Slowly.",
+    "wer": 0.28,
+    "wer_norm": 0.24
+   },
+   {
+    "id": "auntie-ool-procession-watch.reported",
+    "speaker": "auntie-ool",
+    "ref": "...Hesper's marker, silent. Your tag, singing. The Hollow, kept clear. ...Good. The Choir pays for a true tag.",
+    "heard": "Head of marker silent, your tag singing the hollow kept clear. Good, the choir pays for a true tag.",
+    "wer": 0.111,
+    "wer_norm": 0.111
+   },
+   {
+    "id": "auntie-ool-procession-watch.reported.p2",
+    "speaker": "auntie-ool",
+    "ref": "And I have a plan for your chemists: bio-gel, for a plant that can make it. Nobody can, yet. ...Take it anyway. Advice and plans are both better kept than needed.",
+    "heard": "And I have a plan for your chemist, bio gel for a plant that can make it. Nobody can yet take it anyway. Advice and plans are both better kept than needed.",
+    "wer": 0.031,
+    "wer_norm": 0.033
+   },
+   {
+    "id": "auntie-ool-procession-watch.gel",
+    "speaker": "auntie-ool",
+    "ref": "...Made from living things. Biomass. Nobody sells it this side of Nacre, wherever that is. ...The plan will wait. Plans are patient. Like aunts.",
+    "heard": "Made from living things by a matter. Nobody sells it inside of nature wherever that is. The plan will wait. Plan for the patience like ants.",
+    "wer": 0.458,
+    "wer_norm": 0.458
+   },
+   {
+    "id": "auntie-ool-procession-watch.terms",
+    "speaker": "auntie-ool",
+    "ref": "...Now everybody wants the comet. The Union, the Consortium, the Mutual, a Wake captain or two. ...The Choir offers a compact: share the lanes, share the escorts, share the thanks. Or you may haul alone. Both are allowed. ...Only one is kind.",
+    "heard": "Now everybody wants the comments. The union, the consortium, the mutual awake captain or two. The choir offers a compact. Share the lane, share the escorts, share the bank. Or you may haul alone. Both are allowed. Only one is tied.",
+    "wer": 0.143,
+    "wer_norm": 0.143
+   },
+   {
+    "id": "auntie-ool-procession-watch.sign",
+    "speaker": "auntie-ool",
+    "ref": "...Then you are one of many, dear, which is the safest thing to be on a comet. The Union flies pickets, the Mutual counts favours, Helix files paperwork, and the Choir sings everyone home. ...Haul well, four hundred and twelve.",
+    "heard": "Then you are one and a many dear, which is the safest thing to be on a comet. The Union flies in the mutual counts favors, helix files paperwork and the choir sings everyone's own. Paul Wells, four hundred and twelve.",
+    "wer": 0.2,
+    "wer_norm": 0.184
+   },
+   {
+    "id": "auntie-ool-procession-watch.alone",
+    "speaker": "auntie-ool",
+    "ref": "...Alone. ...Some captains must. You will keep every credit and every risk. ...I will sing your lanes anyway, dear. Aunts are not part of anybody's terms.",
+    "heard": "Alone, some captains must. You will keep every credit from every risk. I will think in your lane anyway dear. Answer not part of any of your body's terms.",
+    "wer": 0.385,
+    "wer_norm": 0.4
+   },
+   {
+    "id": "auntie-ool-procession-watch.hauling",
+    "speaker": "auntie-ool",
+    "ref": "...Four hundred and twelve. The haul goes on. The Watch keeps your books: every ton you sell anywhere that buys the comet. ...Did you eat? You did not. ...The routes, if you want them.",
+    "heard": "412, the hall goes on. The watch keeps your books every time you sell anywhere that buys the comet. Did you eat? We did not. The Roo, if you want.",
+    "wer": 0.265,
+    "wer_norm": 0.152
+   },
+   {
+    "id": "auntie-ool-procession-watch.after",
+    "speaker": "auntie-ool",
+    "ref": "...A thousand tons, near enough, and every hauler came home. ...Forty years from now, someone young will come to the Watch, and I will tell them about you. Slowly.",
+    "heard": "A thousand tons near enough and every hauler came home. Forty years from now, someone young will come to the watch and I will tell them about you. Slowly.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "auntie-ool-procession-watch.good",
+    "speaker": "auntie-ool",
+    "ref": "...I will make you sound like you ate properly. That is the best thing an aunt can say about anyone.",
+    "heard": "I will make you sound like you ate properly. That is the best thing an aunt can say about anyone.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "auntie-ool-route-call.call",
+    "speaker": "auntie-ool",
+    "ref": "...Four hundred and twelve. ...You launched. I felt the Watch's books open, like a window. ...Here is your route, dear. It is true.",
+    "heard": "412 you launched I felt I felt the watches book open like a window here is your roof in it it is true",
+    "wer": 0.478,
+    "wer_norm": 0.318
+   },
+   {
+    "id": "auntie-ool-route-call.route",
+    "speaker": "auntie-ool",
+    "ref": "...The Tail Field: its ice falls from the north in walls. Two columns of clear water: one three hundred east of the middle, one fourteen hundred west of it.",
+    "heard": "The tail field its ice falls from the north in the north. Two columns of clear water, one 300, east of the middle, and 1400 west of the north.",
+    "wer": 0.31,
+    "wer_norm": 0.207
+   },
+   {
+    "id": "auntie-ool-route-call.route.p2",
+    "speaker": "auntie-ool",
+    "ref": "...Half a turn later the crosswind comes, blowing west along the Sweep. Sit in the Sweep's own channel and it passes you by.",
+    "heard": "Half a taper turn late across when to come, blowing west along the sweep. Sit in the sweep burn channel and it passes the bike.",
+    "wer": 0.435,
+    "wer_norm": 0.455
+   },
+   {
+    "id": "auntie-ool-route-call.route.p3",
+    "speaker": "auntie-ool",
+    "ref": "...In the Deep Core the shards come up from the south-west. One channel runs through the heart.",
+    "heard": "In the day before the shards come up from the southwest, one channel runs through the heart.",
+    "wer": 0.222,
+    "wer_norm": 0.222
+   },
+   {
+    "id": "auntie-ool-route-call.route.p4",
+    "speaker": "auntie-ool",
+    "ref": "...Wear a scarf. Comets can smell fear.",
+    "heard": "Whereas our comments can smell fear.",
+    "wer": 0.571,
+    "wer_norm": 0.571
+   },
+   {
+    "id": "auntie-ool-route-call.advice",
+    "speaker": "auntie-ool",
+    "ref": "...Never haul hungry. Never trust a comet that is quiet. Never sell ice to an Ool; we only want to look at it. ...One of those is wrong. Possibly two.",
+    "heard": "Never haul hungry, never trust a comet that is quiet. Never sell ice to an all we only want to look at it. One of those is wrong, possibly two.",
+    "wer": 0.033,
+    "wer_norm": 0.033
+   },
+   {
+    "id": "auntie-ool-route-call.which",
+    "speaker": "auntie-ool",
+    "ref": "...The ones you will remember, dear.",
+    "heard": "But one that you will remember dear.",
+    "wer": 0.5,
+    "wer_norm": 0.5
+   },
+   {
+    "id": "brrk-first-contact.pip-fix",
+    "speaker": "pip",
+    "ref": "Translator's been dark since the contract folded. Manual says: run a full diagnostic. Previous owner's note, taped inside the manual, says: hit it on the left, by the dent.",
+    "heard": "Translator's been dark since the contract folded. Manual says \"Run a full diagnostic.\" Previous owners note taped inside the manual says \"Hit it on the left by the dent.\"",
+    "wer": 0.034,
+    "wer_norm": 0.034
+   },
+   {
+    "id": "brrk-first-contact.diagnostic",
+    "speaker": "pip",
+    "ref": "Diagnostic running. Time remaining: three hours, fifty-nine minutes. Please enjoy this silence.",
+    "heard": "Diagnostic running. Time remaining. Three hours. 59 minutes. Please enjoy this silence.",
+    "wer": 0.154,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "brrk-first-contact.diagnostic.p2",
+    "speaker": "pip",
+    "ref": "Brrk's click rate is up forty percent. I'd call that pointed.",
+    "heard": "Birx click rate is up 40%. I call that pointed.",
+    "wer": 0.364,
+    "wer_norm": 0.182
+   },
+   {
+    "id": "brrk-first-contact.mostly",
+    "speaker": "pip",
+    "ref": "Translation at 81 percent. The voice is the translator's, not Brrk's, and it has opinions about vowels. Trust the subtitles.",
+    "heard": "Translation at 81%. The voice is the translators, not Birx, and it has opinions about vowels. Trust the subtitles.",
+    "wer": 0.15,
+    "wer_norm": 0.1
+   },
+   {
+    "id": "ink-in-a-cup-nursery.meet",
+    "speaker": "ink-in-a-cup",
+    "ref": "Your hull is a very loud colour, captain; mine is going a polite green, which means welcome, and a little bit of worry.",
+    "heard": "Your hull is a very loud color captain mine is going a polite green which means welcome and a little bit of worry",
+    "wer": 0.043,
+    "wer_norm": 0.045
+   },
+   {
+    "id": "ink-in-a-cup-nursery.meet.p2",
+    "speaker": "ink-in-a-cup",
+    "ref": "Ink-in-a-Cup, of the Verdant Accord. We negotiate what may be taken from living places, and what may not. Dr. Quill said you would come about the Glassmother. My colour has been worry for a week.",
+    "heard": "Ink in a cup of the verdant accord. We negotiate what may be taken from living places and what may not. Doctor. Quill said you would come about the glass mother. My color has been worry for a week.",
+    "wer": 0.105,
+    "wer_norm": 0.108
+   },
+   {
+    "id": "ink-in-a-cup-nursery.mother",
+    "speaker": "ink-in-a-cup",
+    "ref": "She is the oldest thing on the reef, and she is not a person: no language, no claim, no vote. She is also the reef's mother; half the shoals in Nacre hatched under her.",
+    "heard": "She is the oldest thing on the reef and she is not a person. No language, no claim, no vote. She is also the weak mother. Half the shoals in nature hatched under her.",
+    "wer": 0.059,
+    "wer_norm": 0.061
+   },
+   {
+    "id": "ink-in-a-cup-nursery.mother.p2",
+    "speaker": "ink-in-a-cup",
+    "ref": "Since the beacons woke she rings all day, and anything that comes into the Cradle, she breaks.",
+    "heard": "Since the beacons woke she rings all day and anything that comes into the cradle she breaks.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "ink-in-a-cup-nursery.accord",
+    "speaker": "ink-in-a-cup",
+    "ref": "Reef that regrows, and shell a creature has finished with. Never the garden at the reef's edge: that is Tuesday, and Tuesday is people. Never a creature for profit. A creature in pain is a different question, and the Accord has argued about it for a week.",
+    "heard": "Reef that regrows and shell a creature has finished with. Know who the garden at the Reef's edge. That is Tuesday and two Tuesday is people. Never a creature for profit. A creature in pain is a different question, and the accord has argued about it for a week.",
+    "wer": 0.064,
+    "wer_norm": 0.068
+   },
+   {
+    "id": "ink-in-a-cup-nursery.ways",
+    "speaker": "ink-in-a-cup",
+    "ref": "Two ways, captain. Break her four armoured limbs, then her core, and she ends. Or read the three nodules that ring while she chimes, knock out the three beacons round her nest, and she quiets.",
+    "heard": "Two waves gap. Break her four armored limbs, then her core, and she ends. Or read the three nodules that ring while she chime. Knock out the three beasties, pins round her neck, and she quiet.",
+    "wer": 0.229,
+    "wer_norm": 0.242
+   },
+   {
+    "id": "ink-in-a-cup-nursery.ways.p2",
+    "speaker": "ink-in-a-cup",
+    "ref": "I would like the second. I will not stop you choosing the first: she is hurting, and you are the one in the Cradle.",
+    "heard": "I would like the second. I will not stop you choosing the first. She is hurting and you are the one in the cradle.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "ink-in-a-cup-nursery.colours",
+    "speaker": "ink-in-a-cup",
+    "ref": "Green is welcome. Green with a grey edge is welcome and worry: that is me now. Blue is a truth told carefully. If I go orange, I have said something I did not mean to. Purple is a word Trade Basic does not have.",
+    "heard": "Green is welcome. Green with a gray edge is welcome and worry. That is me now. Blue is a truth told carefully. If I go to orange, I have said something that I did not mean to. Purple is a word trade basic does not have.",
+    "wer": 0.068,
+    "wer_norm": 0.07
+   },
+   {
+    "id": "ink-in-a-cup-nursery.colours.p2",
+    "speaker": "ink-in-a-cup",
+    "ref": "Your hull, captain, is permanently orange. We forgive it.",
+    "heard": "Your whole captain is permanently orange. We forgive it.",
+    "wer": 0.111,
+    "wer_norm": 0.111
+   },
+   {
+    "id": "ink-in-a-cup-nursery.waiting",
+    "speaker": "ink-in-a-cup",
+    "ref": "She is in the Cradle, east of here. If you mean to calm her, the nodules ring only while she chimes: hold close and wait for it. Tuesday says they worked that out first. Tuesday says a great many things.",
+    "heard": "She is in the cradle and has appeared. If you mean to calm her, the nodules ring only while she chimes. Hold close and wait for it. Tuesday says they worked that out for her. Tuesday says a great many things.",
+    "wer": 0.125,
+    "wer_norm": 0.128
+   },
+   {
+    "id": "ink-in-a-cup-nursery.after-calm",
+    "speaker": "ink-in-a-cup",
+    "ref": "She is sleeping. I have never seen her sleep. My colour, captain, is a green you do not have a word for. The Accord will remember who did this, and how.",
+    "heard": "She is sleeping. I have never seen her sleep. My color, Captain, is agreeing you do not have a word for. The accord will remember who did this and how.",
+    "wer": 0.097,
+    "wer_norm": 0.1
+   },
+   {
+    "id": "ink-in-a-cup-nursery.after-hunt",
+    "speaker": "ink-in-a-cup",
+    "ref": "She is gone, and the reef is quiet. My colour is grey; it will be green again. You did not do it for her chitin, and the Accord knows the difference. The shoals will find another mother. They always have.",
+    "heard": "She is gone and the wreath is quiet. My color is gray. It will be green again. You did not do it for her kite and the only accorded knows the difference. The shoals will find another mother. They always have.",
+    "wer": 0.15,
+    "wer_norm": 0.158
+   },
+   {
+    "id": "ink-in-a-cup-nursery.again",
+    "speaker": "ink-in-a-cup",
+    "ref": "Captain. A calmer colour on you today. The Accord notices these things, and so do I.",
+    "heard": "Captain, a calmer color on you today. The Accord notices these things and moves you on.",
+    "wer": 0.25,
+    "wer_norm": 0.267
+   },
+   {
+    "id": "pip-chapter-five.note",
+    "speaker": "pip",
+    "ref": "From Rock to Ship: logged. 12000 credits. New in your registry: a shipyard licence , heavy hull plans , and a drone fabricator plan. No drone fabricator exists in the Reach yet; the plan is filed.",
+    "heard": "From rock to ship, log, 12,000 credits. New in your registry, a shipyard license, heavy hull plans, and a drone fabricator plan. No drone fabricator exists in the reach yet. The plan is filed.",
+    "wer": 0.118,
+    "wer_norm": 0.059
+   },
+   {
+    "id": "pip-chapter-five.note.p2",
+    "speaker": "pip",
+    "ref": "The Choir has also sung you a lane to Nacre, and its beacons have woken: the Nacre lane leaves Comet Approach from the Procession roadstead, a FUEL CELL each way. Farwatch Lab is on the other side, and it sells BIOMASS, so your bio-gel plan can run.",
+    "heard": "The choir has also sung you a lane to naker, and its beacons have woken. The naker lane leaves comet approach from the procession roadstead, a fuel cell each way. Farwatch Lab is on the other side, and it sells biomass, so your bio gel plan can run.",
+    "wer": 0.042,
+    "wer_norm": 0.043
+   },
+   {
+    "id": "pip-chapter-five.good",
+    "speaker": "pip",
+    "ref": "You hauled a comet and made a ship out of it. I do not keep chapters. If I did, I would keep this one.",
+    "heard": "You hauled a comet and made a ship out of it. I do not do chapters. If I did, I would pick this one.",
+    "wer": 0.083,
+    "wer_norm": 0.087
+   },
+   {
+    "id": "pip-chapter-four.note",
+    "speaker": "pip",
+    "ref": "Kepler: settled. 10000 credits. New in your registry: a shipyard project authorization, a Helix permit without expiry, and survey codes for the lane to Pale. The codes have woken the Pale lane's beacons: the lanes out of the Freeport and the Helix Gate are open, a FUEL CELL each.",
+    "heard": "Kepler settled 10,000 credits. New in your registry, a shipyard project authorization, the helix permit without expiry and survey codes for the lane to pale. The codes have woken the pale lanes beacons, the lanes out of the free port and the helix cater open, a fuel cell each.",
+    "wer": 0.163,
+    "wer_norm": 0.125
+   },
+   {
+    "id": "pip-chapter-four.note.p2",
+    "speaker": "pip",
+    "ref": "No yard in the Reach can take the authorization yet; I will tell you when that changes.",
+    "heard": "No yard in the reach can take the authorization yet. I will tell you when that changes.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-chapter-four.good",
+    "speaker": "pip",
+    "ref": "Net worth up. One flagship fewer on the commons. One rock boring on purpose. I do not keep weeks. If I did, that would be a good one.",
+    "heard": "Net worth up one flagship fewer on the commons, one rock boring on purpose. I do not keep weak. If I did that would be a good one.",
+    "wer": 0.036,
+    "wer_norm": 0.036
+   },
+   {
+    "id": "pip-chapter-six.note",
+    "speaker": "pip",
+    "ref": "Silent Vault: logged. 18000 credits. The relic core plan is in your registry: an advanced lab presses 3 RELIC FRAGMENTS, 2 OPTICAL LATTICE and a POWER CORE into one relic core. Farwatch's research clearance is on file with the Heart's coordinates and the Reliquary's claim.",
+    "heard": "Silent Vault logged 18,000 credits. The Relic Core plan is in your registry. An advanced lab passes three Relic fragments, two optical lattice, and a power core into one Relic Core. Far Watch's research clearance is on file with the heart's coordinates and the Reliquaries name.",
+    "wer": 0.2,
+    "wer_norm": 0.114
+   },
+   {
+    "id": "pip-chapter-six.note.p2",
+    "speaker": "pip",
+    "ref": "Two new names in your registry: Red Meridian and capital projects. Red Meridian's lane beacons are still dark and no capital yard has opened in the Reach yet; both are filed for when they do.",
+    "heard": "Two new names in your registry, Red Meridian and Capital Projects. Red Meridian's lane beacons are still dark and no Capital Yard has opened in the reach yet, both are filed for when they do.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-chapter-six.good",
+    "speaker": "pip",
+    "ref": "You scanned before you cut. You came home with the probe. You opened a door that had been shut for a thousand years, without breaking it. I am keeping this one too.",
+    "heard": "You scanned before you cut. You came home with the probe. You opened a door that had been shut for a thousand years without breaking it. I am keeping this one too.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-comet.note",
+    "speaker": "pip",
+    "ref": "Tail of the Giant: logged. 10000 credits from the Choir, and a bio-gel plan for the chemical plant. The plan cannot run yet: bio-gel needs BIOMASS, and no market in the Reach sells any. I will tell you when one does.",
+    "heard": "Tail of the giant, log, 10,000 credits from the choir, and a bio-gel plan for the chemical plant. The plan cannot run yet, bio-gel needs biomass and no market in the reach sells any. I will tell you when one does.",
+    "wer": 0.07,
+    "wer_norm": 0.024
+   },
+   {
+    "id": "pip-comet.note.p2",
+    "speaker": "pip",
+    "ref": "The expedition stays open, and its clock runs only while you are out in Pale.",
+    "heard": "The expedition stays open and its clock runs only while you are out in pale.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-comet.more",
+    "speaker": "pip",
+    "ref": "The haul's books are open: every comet good you sell, anywhere that buys it, counts toward 800 units. For a full hold, XENON GAS pays best. COMET SPECIMENS pay the most per unit. Also, your tag on the core is slightly flat.",
+    "heard": "The halls books are open. Every comic good you sell anywhere that buys it counts toward 800 units. For a full hold, xenon gas pays best. Comet specimens pay the most per unit. Also, your tag on the core is slightly flat.",
+    "wer": 0.048,
+    "wer_norm": 0.047
+   },
+   {
+    "id": "pip-false-moon.note",
+    "speaker": "pip",
+    "ref": "Log entry: the moon moved. Correction. The moon rolled over. It is not a moon.",
+    "heard": "Log entry the moon moved, correction. The moon rolled over, it is not a moon.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-false-moon.note.p2",
+    "speaker": "pip",
+    "ref": "It is the size of one, though, and it is guarding the place where it lay. Leave its reach and it should settle. I am revising the chart.",
+    "heard": "It is the size of one though and it is guarding the place where it lay. Leave its reach and it should settle. I am revising the chart.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-farwatch.note",
+    "speaker": "pip",
+    "ref": "Distress at Farwatch: logged. 12000 credits. Four ADAPTIVE PLATES are in your first claim's storage. The advanced lab plan is in your registry: 9000 credits, 20 ALLOY PLATES and 4 SHIELD COILS to build, and it draws 30 power.",
+    "heard": "Distress at FarWatch, logged, 12,000 credit. Four adaptive plates are in your first claims storage. The advanced lab plan is in your registry. 9,000 credit, 20 alloy plates and four shield coils to build and it draws 30 power.",
+    "wer": 0.205,
+    "wer_norm": 0.077
+   },
+   {
+    "id": "pip-farwatch.note.p2",
+    "speaker": "pip",
+    "ref": "The lab presses CHITIN, alloy and BIO-GEL into more adaptive plates. Your scans are in the Farwatch catalogue, under Creatures in the CODEX. A creature's card says what draws it.",
+    "heard": "The lab presses Kaiton, Alloy, and BioGel into more adaptive plates. Your scans are in the Far Watch catalog under creatures in the codex. A creature's card says what draws it.",
+    "wer": 0.194,
+    "wer_norm": 0.2
+   },
+   {
+    "id": "pip-farwatch.plates",
+    "speaker": "pip",
+    "ref": "Biology hulls. Pelagi shipwrights grow their hulls round them, and their plans ask for a few beyond the usual bill. If anyone ever hands you a Pelagi plan, you have the plates.",
+    "heard": "Biology hulls, Pelagi ship rates grow their hulls round them and their plans ask for a fee beyond the usual bill. If anyone ever hands you a Pelagi plan, you have the plates.",
+    "wer": 0.094,
+    "wer_norm": 0.097
+   },
+   {
+    "id": "pip-farwatch.plates.p2",
+    "speaker": "pip",
+    "ref": "I find it reassuring that some ships are partly grown. Nobody grew me. I was assembled, with care.",
+    "heard": "I find it reassuring that some ships are partly grown. Nobody grew me, I was assembled with care.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-first-hull.note",
+    "speaker": "pip",
+    "ref": "First hull from components: confirmed. It waits in the HANGAR where it was made, unfitted and yours. Now decide. Sell it to a ship broker. Or keep it: take it out of the hangar and fly it once, and the registry will call it yours.",
+    "heard": "First haul from components confirmed. It waits in the hangar where it was made unfitted and yours. Now decide, sell it to a shipbroker or keep it. Take it out of the hangar and fly it once and the registry will call it yours.",
+    "wer": 0.067,
+    "wer_norm": 0.071
+   },
+   {
+    "id": "pip-first-hull.why",
+    "speaker": "pip",
+    "ref": "It does not, to me. To the hall at Ore Crown it matters a great deal. Ivo has asked to be told which. He used the word 'first' four times.",
+    "heard": "It does not to me, for the hall at Orcrown it matters a great deal. Ivo has asked to be told which. He used the word first four times.",
+    "wer": 0.1,
+    "wer_norm": 0.133
+   },
+   {
+    "id": "pip-glassmother.note",
+    "speaker": "pip",
+    "ref": "The Glassmother: logged. 15000 credits. The Manta's blueprint is in your registry: a Pelagi biology scout, medium class, built at your shipyard from the medium bill plus four ADAPTIVE PLATES. Farwatch's four will do.",
+    "heard": "The glass mother logged 15,000 credits. The Mantis Blueprint is in your registry. A Pelagi Biology Scout medium class built at your shipyard from the medium bill plus four adaptive plates. Far Watches 4 will do.",
+    "wer": 0.235,
+    "wer_norm": 0.143
+   },
+   {
+    "id": "pip-glassmother.calmed",
+    "speaker": "pip",
+    "ref": "The Glassmother: calmed, and logged. 15000 credits. The Manta's blueprint is in your registry: a Pelagi biology scout, medium class, built at your shipyard from the medium bill plus four ADAPTIVE PLATES. Farwatch's four will do.",
+    "heard": "The Glass Mother calmed and logged 15,000 credits. The Mantis Blueprint is in your registry. A Pelagi Biology Scout medium class built at your shipyard from the medium build plus four adaptable plates. Far Watches 4 will do.",
+    "wer": 0.278,
+    "wer_norm": 0.194
+   },
+   {
+    "id": "pip-glassmother.calmed.p2",
+    "speaker": "pip",
+    "ref": "Her RESEARCH SAMPLES are in your HOLD, or paid for where the hold was full. Farwatch Lab buys them.",
+    "heard": "Her research samples are in your hold, or paid for where the hold was full. Far Watch Lab buys them.",
+    "wer": 0.105,
+    "wer_norm": 0.105
+   },
+   {
+    "id": "pip-glassmother.hunted",
+    "speaker": "pip",
+    "ref": "The Glassmother: brought down, and logged. 15000 credits. The Manta's blueprint is in your registry: a Pelagi biology scout, medium class, built at your shipyard from the medium bill plus four ADAPTIVE PLATES. Farwatch's four will do.",
+    "heard": "The glass mother brought down and logged 15,000 credits. The Mantis blueprint is in your registry. A Pelagi Biology Scout medium class built at your shipyard from the medium bill plus four adaptive plates. Far Watches 4 will do.",
+    "wer": 0.216,
+    "wer_norm": 0.135
+   },
+   {
+    "id": "pip-glassmother.hunted.p2",
+    "speaker": "pip",
+    "ref": "Her CHITIN is in your HOLD, or paid for where the hold was full. Farwatch Lab buys it.",
+    "heard": "Her kite is in your hold or paid for where the hold was full. Far Watch Lab buys it.",
+    "wer": 0.167,
+    "wer_norm": 0.167
+   },
+   {
+    "id": "pip-glassmother.feel",
+    "speaker": "pip",
+    "ref": "The shoals have stopped ringing at your hull, so: lighter. I logged her song before it ended. Dr. Quill asked for a copy. I gave her two, in case she plays the first one out.",
+    "heard": "The shoals have stopped ringing at your hull, so, lighter. I logged her song before it ended. Dr. Phil asked her copy. I gave her two in case she plays the first one out.",
+    "wer": 0.086,
+    "wer_norm": 0.086
+   },
+   {
+    "id": "pip-glintback.note",
+    "speaker": "pip",
+    "ref": "That rock had a pulse. I logged it as FERRITE ORE with a rich lode. I was wrong about the ore part. Pilots call these glintbacks: grazers that grow a crust and wait for a miner.",
+    "heard": "That rock had a pulse, I logged it as ferrite ore with a rich load. I was wrong about the ore part. Pilots call these glintbacks, grazers that grow a crust and wait for a miner.",
+    "wer": 0.028,
+    "wer_norm": 0.029
+   },
+   {
+    "id": "pip-glintback.note.p2",
+    "speaker": "pip",
+    "ref": "The tell: a DEEP SCAN reads a faint bio signal before you cut. Also, real rocks do not drift against the field.",
+    "heard": "The tail, a deep scan, reads a faint biosignal before you cut. Also, real rocks do not drift against the field.",
+    "wer": 0.136,
+    "wer_norm": 0.136
+   },
+   {
+    "id": "pip-glintback.inside",
+    "speaker": "pip",
+    "ref": "A warm soft body, very interested in our engines. The crust breaks into real FERRITE ORE. The gut holds something I have no entry for. I have filed it as LURE ORE, pending a better name.",
+    "heard": "A warm soft body, very interested in our engines. The crust breaks into real ferrite ore. The gut holds something I have no entry for. I have filed it as lure ore, pending a better name.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-handshake.note",
+    "speaker": "pip",
+    "ref": "Seals aboard: three. Red Wake interference: resolved. The Ninth Hour's handshake is a deep scan. Target the tender and hold DEEP SCAN within 1500. Recommendation: do not do this next to anything that shoots.",
+    "heard": "Seals aboard three red-wake interference. Resolve. The ninth hour's handshake is a deep scan. Target the tender and hold deep scan within 1,500. Recommendation. Do not do this next to anything that shoots.",
+    "wer": 0.088,
+    "wer_norm": 0.028
+   },
+   {
+    "id": "pip-handshake.why",
+    "speaker": "pip",
+    "ref": "Meridian systems answer questions with questions. A deep scan is a very long question. The seals provide the answer. I am told this is how most of their architecture worked.",
+    "heard": "Meridian systems answer questions with questions. A deep scan is a very long question. The seals provide the answer. I am told this is how most of their architecture worked.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-licences.note",
+    "speaker": "pip",
+    "ref": "Compact credentials job: closed. New in your registry: a smelter licence and a chemical licence. Both buildings can now go up at your rock. Their inputs, NICKEL ORE and VOLATILE ICE, are not mined in the Drift.",
+    "heard": "Compact credentials job, closed, new in your registry, a smelter license and a chemical license. Both buildings can now go up at your rock. Their inputs, nickel ore and volatile ice are not mined in the drift.",
+    "wer": 0.054,
+    "wer_norm": 0.057
+   },
+   {
+    "id": "pip-licences.note.p2",
+    "speaker": "pip",
+    "ref": "The Kepler lanes now accept your transponder: one from the Freeport's north edge, one from the Foundry Exchange's east side, a FUEL CELL each way. Nickel is mined in Kepler.",
+    "heard": "The Kepler lanes now accept your transponder. One from the Freeport's North Edge. One from the Foundry Exchanges East Side. A fuel cell each way. Nickel is mined in Kepler.",
+    "wer": 0.033,
+    "wer_norm": 0.033
+   },
+   {
+    "id": "pip-licences.proud",
+    "speaker": "pip",
+    "ref": "I have logged a measurable rise in your net worth and no hull breaches this hour. If that is what pride is, then yes.",
+    "heard": "I have logged a measurable rise in your net worth and no hull breaches this hour. If that is what Pride is, then yes.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-next-steps.report",
+    "speaker": "pip",
+    "ref": "Contract status: void, technically. There is no company left to hold it. Ship status: yours. Credits: up 300 on an hour ago. I put a REPAIR KIT in the locker; use it from the MENU if the hull takes a beating.",
+    "heard": "Contract status void technically there is no company left to hold it ship status yours credits up 300 on an hour ago I put a repair kit in the locker use it from the menu if the hull takes beating",
+    "wer": 0.024,
+    "wer_norm": 0.024
+   },
+   {
+    "id": "pip-next-steps.report.p2",
+    "speaker": "pip",
+    "ref": "Two leads on the station board. A salvage captain, Mara Venn, is asking for a pilot. And Dock Nine's JOBS board always has work.",
+    "heard": "Two leads on the station board. A salvage captain, Mara Ven is asking for a pilot, and Doc Nine's jobs board always has work.",
+    "wer": 0.083,
+    "wer_norm": 0.087
+   },
+   {
+    "id": "pip-next-steps.jobs",
+    "speaker": "pip",
+    "ref": "Dock at Dock Nine and open JOBS. Deliveries, bounties, surveys: the pay is printed and the Union keeps its word. Mara's offer stays in your JOURNAL; pin it from the MENU when you want it.",
+    "heard": "Doc at Doc 9 and open jobs, deliveries, bounties, surveys, the pay is printed and the union keeps its word. Mara's offer stays in your journal. Hit it from the menu when you want it.",
+    "wer": 0.114,
+    "wer_norm": 0.091
+   },
+   {
+    "id": "pip-next-steps.free",
+    "speaker": "pip",
+    "ref": "Understood. I will stop talking. Mara's offer stays in your JOURNAL; pin it from the MENU when you want it back on the screen.",
+    "heard": "Understood, I will stop talking. Mara's offer stays in your journal, pin it from the menu when you want it back on the screen.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-pebble-mites.note",
+    "speaker": "pip",
+    "ref": "We have passengers. Pebble mites: the gravel back there was not gravel. They are drinking our heat. Each one costs about an eighth of our speed.",
+    "heard": "We have passengers, pebble mites, the gravel backer was not gravel. They are drinking our heat. Each one costs about an eighth of our speed.",
+    "wer": 0.077,
+    "wer_norm": 0.077
+   },
+   {
+    "id": "pip-pebble-mites.note.p2",
+    "speaker": "pip",
+    "ref": "They let go when they are full, after 8 seconds. A dock scrapes them off sooner. If gravel shines and drifts, fly round it.",
+    "heard": "They let go when they are full after 8 seconds. A doc scrapes them off sooner. If gravel shines and drift, fly round it.",
+    "wer": 0.083,
+    "wer_norm": 0.087
+   },
+   {
+    "id": "pip-pebble-mites.shoot",
+    "speaker": "pip",
+    "ref": "Not once they are on. Before they land, one hit each. I would prefer we did not shoot at our own hull.",
+    "heard": "Not once they are on before they land when hit each. I would prefer we did not shoot at our own hull.",
+    "wer": 0.045,
+    "wer_norm": 0.045
+   },
+   {
+    "id": "pip-second-claim.note",
+    "speaker": "pip",
+    "ref": "Ore Crown dispute: closed. Deed registered to you; claim licence widened to two rocks.",
+    "heard": "Or Crown Dispute Closed. Deed Register to you. Claim License Widen to 2 Rock.",
+    "wer": 0.429,
+    "wer_norm": 0.357
+   },
+   {
+    "id": "pip-second-claim.note.p2",
+    "speaker": "pip",
+    "ref": "Staking Ore Crown is optional: nothing in the Union's or Helix's plans requires a second base. If you want one, I have a plan.",
+    "heard": "Staking or crown is optional. Nothing in the unions or helix's plans requires a second base. If you want one, I have a plan.",
+    "wer": 0.083,
+    "wer_norm": 0.083
+   },
+   {
+    "id": "pip-second-claim.plan",
+    "speaker": "pip",
+    "ref": "One: fly within 160 of Ore Crown and press CLAIM. Two: a SOLAR ARRAY, then a refinery for plates or a SMELTER for alloy; the Shoulder's nickel is next door. Three: drones to mine it while you fly.",
+    "heard": "One, fly within 160 of ore, crown, and press claim. Two, a solar array, then a refinery for plates or a smelter for alloy. The shoulders nickel is next door. Three, drones to mine it while you fly.",
+    "wer": 0.026,
+    "wer_norm": 0.026
+   },
+   {
+    "id": "pip-second-claim.plan.p2",
+    "speaker": "pip",
+    "ref": "The Union's next contract will want plate and alloy. I will point at the rock when you are near it.",
+    "heard": "The Union's next contract will want plate and alloy. I will point at the rock when you are near it.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-thousand-tons.note",
+    "speaker": "pip",
+    "ref": "A Thousand Tons: logged. 18000 credits, and two items in your registry. A Hammerhead fabrication voucher: thirty percent of every base part, spent by itself on your first Hammerhead build. Heavy hull plans are still closed; they open with the end of this chapter.",
+    "heard": "A thousand tons logged, 18,000 credits and two items in your registry. A hammerhead fabrication voucher, 30% of every base part spent by itself on your first hammerhead build. Heavy hull plans are still closed, they open with the end of this chapter.",
+    "wer": 0.091,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-thousand-tons.note.p2",
+    "speaker": "pip",
+    "ref": "And a shipyard parts kit: the next SHIPYARD you build on your first claim costs nothing.",
+    "heard": "And a shipyard parts kit. The next shipyard you build on your first claim costs nothing.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "pip-thousand-tons.claim",
+    "speaker": "pip",
+    "ref": "The kit is filed against your oldest rock. If that rock has no free socket, build the yard elsewhere and pay for it, or use an allied yard. Ivo has opinions about sockets.",
+    "heard": "The kid is filed against your oldest rock. If that rock has no free socket, build the yard elsewhere and pay for it or use an allied yard. Ivo has opinions about sockets.",
+    "wer": 0.03,
+    "wer_norm": 0.031
+   },
+   {
+    "id": "pip-vault-heart.note",
+    "speaker": "pip",
+    "ref": "Copied. The Heart holds a Meridian star chart, its coordinates fixed on a place no Reach chart shows. And a deed: the registry of the Reliquary half-buried outside the south-east door, made out to whoever opened the Heart. That is you.",
+    "heard": "Cop it, the heart holds a Meridian Star Chart. It's coordinates based on a place no reach chart shows. And indeed, the registry of the Reliquary Half buried outside the Southeast Door made out to whoever opened the heart. That is you.",
+    "wer": 0.186,
+    "wer_norm": 0.19
+   },
+   {
+    "id": "pip-vault-heart.note.p2",
+    "speaker": "pip",
+    "ref": "I have filed the wreck claim. Pulling a heavy science hull out of a wall is another matter. Dr. Quill will want the chart.",
+    "heard": "I have filed the rec claim. Pulling a heavy science hull out of a wall is another matter. Doctor Quill will want the chart.",
+    "wer": 0.083,
+    "wer_norm": 0.083
+   },
+   {
+    "id": "pip-vault-heart.deed",
+    "speaker": "pip",
+    "ref": "Someone who expected to be dead for a long time and wanted to be polite about it. I approve of the paperwork.",
+    "heard": "Someone who expected to be dead for a long time and wanted to be polite about it. I approve of the paperwork.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "prism-under-rain-vault.meet",
+    "speaker": "prism-under-rain",
+    "ref": "Ah. A ship, ringing at a low and anxious pitch. I am Prism-Under-Rain. I mine the rubble here for relic stone, which reads like old poetry with the vowels taken out.",
+    "heard": "Ah, a ship, ringing out of the low and anxious pitch. I am prism under rain. I mind the rubble here for relic stone, which reads like old poetry with the bowels taken out.",
+    "wer": 0.152,
+    "wer_norm": 0.156
+   },
+   {
+    "id": "prism-under-rain-vault.meet.p2",
+    "speaker": "prism-under-rain",
+    "ref": "The vault has said nothing for a thousand years. Then three of its beacons in the Nursery began to shout. Now it is listening.",
+    "heard": "The vault has said nothing for a thousand years. Then three of its pieces in the nursery began to shout. Now it is listening.",
+    "wer": 0.042,
+    "wer_norm": 0.042
+   },
+   {
+    "id": "prism-under-rain-vault.beacons",
+    "speaker": "prism-under-rain",
+    "ref": "At her, through her, past her. A lock does not shout at a key; a lock shouts for one. I think the vault wanted someone to come and quiet it, and someone did. You have a quiet sort of ring.",
+    "heard": "At her through her posture, a lock does not shout at me, a lock shouts for one. I think the volt wants someone to come and quiet quiet it and someone did. You have a quiet sort of ring.",
+    "wer": 0.175,
+    "wer_norm": 0.184
+   },
+   {
+    "id": "prism-under-rain-vault.vault",
+    "speaker": "prism-under-rain",
+    "ref": "Eighteen pylons, three doors, one Heart, and three consoles inside the ring: north, south-east and south-west. Give them POWER in the right order and the seal on the Heart opens.",
+    "heard": "18 pylons, three doors, one hot, and three comfortable inside the ring. North, south, east, and south, west. Give them power in the right order and the seal on the hot open.",
+    "wer": 0.156,
+    "wer_norm": 0.138
+   },
+   {
+    "id": "prism-under-rain-vault.vault.p2",
+    "speaker": "prism-under-rain",
+    "ref": "Each console wears a glyph: Root, Ember, Tide. The sigil across the causeway repeats the three words. I can hear that they rhyme. I cannot hear their order.",
+    "heard": "Each console wears a glyph, root and the tide. The sigil across the causeway repeats the three words. I can hear that they rhyme, I cannot hear their order.",
+    "wer": 0.071,
+    "wer_norm": 0.036
+   },
+   {
+    "id": "prism-under-rain-vault.order",
+    "speaker": "prism-under-rain",
+    "ref": "Your scanner can. SCAN a console and it reads where its glyph falls. Guess wrong and the vault shouts: every console goes dark, the sentries wake again and your hull rings.",
+    "heard": "You'll scan a can, scan a console, and it reads where it's glissed all. Guess wrong and the vault shouts. Every console go go dark. The sentries wait again and your whole ring.",
+    "wer": 0.355,
+    "wer_norm": 0.393
+   },
+   {
+    "id": "prism-under-rain-vault.order.p2",
+    "speaker": "prism-under-rain",
+    "ref": "Nothing breaks. You simply begin again. The sentries are Meridian; an ion pulse keeps one quiet until the next shout.",
+    "heard": "*beep* nothing breaks. You simply begin again. The sentries are Meridian, and Iron Pulse keeps one quiet until the next shout.",
+    "wer": 0.15,
+    "wer_norm": 0.15
+   },
+   {
+    "id": "prism-under-rain-vault.heart",
+    "speaker": "prism-under-rain",
+    "ref": "A chart, I think: old songs are mostly directions. And something that rings like a name written on a deed. Bring me back the pitch of it, if you can.",
+    "heard": "A char, I think. Old songs are mostly directions. And something that rings like a name written on a D. Bring me back the pitch of it if you can.",
+    "wer": 0.067,
+    "wer_norm": 0.069
+   },
+   {
+    "id": "prism-under-rain-vault.waiting",
+    "speaker": "prism-under-rain",
+    "ref": "The vault is still silent. Your scanner is not. Read the glyphs, captain, then wake the consoles.",
+    "heard": "The vault is still silent. Your scanner is not. Read the glyphs, Captains, then wake the console.",
+    "wer": 0.118,
+    "wer_norm": 0.118
+   },
+   {
+    "id": "prism-under-rain-vault.opened",
+    "speaker": "prism-under-rain",
+    "ref": "It sang. The whole Nave sang one chord, and then it was silent again: a bell's silence now, after the strike. Whatever the Heart told you, the rubble is louder now. The poetry has vowels.",
+    "heard": "It's sad, the whole maid sang one chord, and then it was silent again. A bell's silence now after the strike. Whatever the heart told you, the rubble is louder now. The poetry has vowels.",
+    "wer": 0.086,
+    "wer_norm": 0.088
+   },
+   {
+    "id": "prism-under-rain-vault.again",
+    "speaker": "prism-under-rain",
+    "ref": "Your ship rings a little steadier now. The vault is still silent. The rubble is still poetry.",
+    "heard": "Your ship rings a little steady, you know. The vol- it's still silent. The rubble is still poetry.",
+    "wer": 0.294,
+    "wer_norm": 0.294
+   },
+   {
+    "id": "vess-salvage-broker.hail",
+    "speaker": "vess-nine",
+    "ref": "Vess Nine, salvage broker. Do not mind the size of the ship; mind the price on the board.",
+    "heard": "Best 9 salvage which broker. Do not mind the size of the ship. Mind the price on the board.",
+    "wer": 0.167,
+    "wer_norm": 0.111
+   },
+   {
+    "id": "vess-salvage-broker.hail.p2",
+    "speaker": "vess-nine",
+    "ref": "I buy what the Armada gives up, by weight and by proof. Bring me what you pulled off a hull, not what you heard was on one.",
+    "heard": "I buy what the Armada gives up by weight and by proof. Bring me which which you pulled off a hull, not what you heard was on one.",
+    "wer": 0.074,
+    "wer_norm": 0.077
+   },
+   {
+    "id": "vess-salvage-broker.garden",
+    "speaker": "vess-nine",
+    "ref": "Seed trays. Eleven of them, bolted where the gun used to be. The tallest thing in them comes up to my second knuckle, and it took eleven years.",
+    "heard": "See the trays, eleven of them bolted, the gun used to be. The tallest thing in them comes up to my second knuckle, and it took eleven years.",
+    "wer": 0.107,
+    "wer_norm": 0.111
+   },
+   {
+    "id": "vess-salvage-broker.garden.p2",
+    "speaker": "vess-nine",
+    "ref": "Do not tell the other brokers; they think I collect antique torpedoes. If you ever find a seed capsule out there, sealed, any kind, bring it to me first.",
+    "heard": "Do not tell the other brokers they think I collabelect and teak torpedoes. If you ever find a sheet capsule out there, sealed any kind, bring it to me first.",
+    "wer": 0.138,
+    "wer_norm": 0.103
+   },
+   {
+    "id": "vess-salvage-broker.offer",
+    "speaker": "vess-nine",
+    "ref": "No papers, no ledger, no Compact stamp: then you are nobody's, and nobody's is my favourite kind of customer.",
+    "heard": "No papers, no ledger, dirt, or no compact stamp. Then you are nobodies, and nobodies is my favorite kind of customer.",
+    "wer": 0.263,
+    "wer_norm": 0.278
+   },
+   {
+    "id": "vess-salvage-broker.offer.p2",
+    "speaker": "vess-nine",
+    "ref": "My offer: my Armada manifest, every hull out there worth the fuel, charted for you; two BOARDING CHARGES from my own lockers, because a pilot with no ledger needs friends with tools.",
+    "heard": "My a-a-offer, my Armada manifest, every hull out there worth the fuel charted for you. Two boarding charges for my own lockers, because a pilot with no ledger needs friends or tools.",
+    "wer": 0.125,
+    "wer_norm": 0.125
+   },
+   {
+    "id": "vess-salvage-broker.offer.p3",
+    "speaker": "vess-nine",
+    "ref": "In return you stay off Sorrel's books and bring your salvage to my board first.",
+    "heard": "In return, you stay off Sorrel's books and bring your salvage to my board first.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "vess-salvage-broker.cut",
+    "speaker": "vess-nine",
+    "ref": "Six in the hundred, the same as anyone off the ledger. Sorrel's captains pay two.",
+    "heard": "6, 6, 6, and not 100, the same as anyone off the ledger. SORLES CAPTINS, May 2.",
+    "wer": 0.667,
+    "wer_norm": 0.467
+   },
+   {
+    "id": "vess-salvage-broker.cut.p2",
+    "speaker": "vess-nine",
+    "ref": "I cannot change what the Compact's brokers charge. I can change what you know. The four in the hundred you lose on a hold of carbon is less than one good hull is worth, and I know where the good hulls are. Ask anyone I have outbid.",
+    "heard": "I cannot change what the compacts brokers charge. I can change what you need to know. The form and the hundred you lose on a whole fold of carbon is less than one good hole is worth. And I know where the good holes are. Ask anyone I have outbid.",
+    "wer": 0.191,
+    "wer_norm": 0.196
+   },
+   {
+    "id": "vess-salvage-broker.dealt-now",
+    "speaker": "vess-nine",
+    "ref": "Done. The manifest is on your MAP, and the charges are in your hold; do not sell them, they are a gift and I will know.",
+    "heard": "Done, the manifest is on your map and the chargers are in your hold. Do not sell them. They are a gift and I will know.",
+    "wer": 0.038,
+    "wer_norm": 0.042
+   },
+   {
+    "id": "vess-salvage-broker.dealt-now.p2",
+    "speaker": "vess-nine",
+    "ref": "One more thing, nobody's captain. Kade of the Red Wake sits in the middle of the Armada like a tax. Pilots with no papers find him easier to talk to. Pilots with papers find him harder to forget.",
+    "heard": "One more thing, nobody's captain. Cade of the red wake sic in the middle of the armarmada like a tack. Pilots with no papers find him easier to talk to. Pilots with papers find him harder to forget.",
+    "wer": 0.105,
+    "wer_norm": 0.105
+   },
+   {
+    "id": "vess-salvage-broker.dealt",
+    "speaker": "vess-nine",
+    "ref": "Nobody's captain. Bring me salvage, or bring me a seed capsule. I pay well for one and very well for the other.",
+    "heard": "Nobody's captain. Bring me salvage or bring me a seed capsule. I pay well for one and very well for the other.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "vess-salvage-broker.papered",
+    "speaker": "vess-nine",
+    "ref": "Vess Nine, salvage broker. You are Sorrel's newest registered captain; the whole harbour heard the stamp.",
+    "heard": "Bethnine, salvage broker. You are Sorrel's newest registered captain. The whole harbor heard the stamp.",
+    "wer": 0.188,
+    "wer_norm": 0.188
+   },
+   {
+    "id": "vess-salvage-broker.papered.p2",
+    "speaker": "vess-nine",
+    "ref": "My terms are for pilots who are on nobody's list, so all I can sell you is the board, and the board is the same for everyone. Mind the price, not the size of the ship.",
+    "heard": "My terms are for pilots who are on nobody's list, so all I can sell you is the board, and the board is the name for everyone. Mind the price, not the size of the ship.",
+    "wer": 0.028,
+    "wer_norm": 0.029
+   },
+   {
+    "id": "vess-salvage-broker.garden-papered",
+    "speaker": "vess-nine",
+    "ref": "Seed trays, where the gun used to be. The tallest thing in them took eleven years to reach my second knuckle. Papers or no papers, if you find a sealed seed capsule out there, bring it to me first.",
+    "heard": "Seed trays were the gun unused to be. The tallest thing in them took 11 years to reach my second knuckle. Papers or no papers if you find a sealed seed capsule out. Bring it to me first.",
+    "wer": 0.103,
+    "wer_norm": 0.077
+   },
+   {
+    "id": "vess-salvage-broker.kade",
+    "speaker": "vess-nine",
+    "ref": "Kade sells the Armada back to anyone who wants a piece of it, and he has never once been robbed, because he does the robbing first, very politely.",
+    "heard": "Cade sells the Armada back to anyone who wants a piece of it. And he has never once been robbed because he does the robbing first, very politely.",
+    "wer": 0.036,
+    "wer_norm": 0.037
+   },
+   {
+    "id": "vess-salvage-broker.kade.p2",
+    "speaker": "vess-nine",
+    "ref": "He keeps his word. He also keeps count. I would rather have Kade owe me than the other way round, and nobody has ever managed either.",
+    "heard": "He keeps his word. He also keeps count. I would rather have catered Omi than the other other way round, than nobody has ever managed either.",
+    "wer": 0.192,
+    "wer_norm": 0.2
+   },
+   {
+    "id": "vess-salvage-broker.again",
+    "speaker": "vess-nine",
+    "ref": "Back from the graveyard? Show me the proof and I will show you the price. Or are you here about my offer?",
+    "heard": "Back from the graveyard, show me the proof and I will show you the price. Or are you here about my offer?",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "vess-salvage-broker.shake",
+    "speaker": "vess-nine",
+    "ref": "Then we shake on it. Mind the claws; they are only for show. Mostly.",
+    "heard": "Then we shake on it and mine the claws they are only for show, mostly.",
+    "wer": 0.143,
+    "wer_norm": 0.071
+   },
+   {
+    "id": "zekk-comet-claims.ool",
+    "speaker": "auntie-ool",
+    "ref": "...Auntie Ool, for the Choir. ...The comet belongs to its road. You may take what it drops. ...The Choir claims only that everyone comes home.",
+    "heard": "Aren't you all the choir? The common it belongs to its road. You may take what it dropped. The choir claims only that everyone comes home.",
+    "wer": 0.24,
+    "wer_norm": 0.24
+   }
+  ]
+ },
+ "auditions": {
+  "before": [
+   {
+    "id": "species.glubbi",
+    "speaker": "glubbi",
+    "ref": "We are delighted to broker this. We are also thinking about lunch. Ignore that.",
+    "heard": "We are delighted to talk with it. We are also thinking about lunch. Ignore that.",
+    "wer": 0.214,
+    "wer_norm": 0.214
+   },
+   {
+    "id": "species.klykk",
+    "speaker": "klykk",
+    "ref": "A favour for a favour, and the ledger stays open. That is how Klykk make friends.",
+    "heard": "favor for a favor and the litager stays open that is how click make friends",
+    "wer": 0.312,
+    "wer_norm": 0.333
+   },
+   {
+    "id": "species.ool",
+    "speaker": "ool",
+    "ref": "Little captain... the hazard route is safe. Mostly.",
+    "heard": "Little Captain in the hazard route is safe. Most of them.",
+    "wer": 0.5,
+    "wer_norm": 0.5
+   },
+   {
+    "id": "species.pelagi",
+    "speaker": "pelagi",
+    "ref": "My colours say I am comfortable. Please do not read them too closely.",
+    "heard": "My colors say I am comfortable. Please do not read them too closely.",
+    "wer": 0.077,
+    "wer_norm": 0.077
+   },
+   {
+    "id": "species.quor",
+    "speaker": "quor",
+    "ref": "This deposit sings in a minor key. Mine it gently.",
+    "heard": "This deposit sings in an e-minor key. Mine it gently.",
+    "wer": 0.2,
+    "wer_norm": 0.2
+   },
+   {
+    "id": "species.tessel",
+    "speaker": "tessel",
+    "ref": "Unit zero four, formerly zero three. I was repaired, not replaced. Probably.",
+    "heard": "Unit 0444, MURLY 03. I was repaired, not replaced, probably.",
+    "wer": 0.417,
+    "wer_norm": 0.417
+   },
+   {
+    "id": "species.varkuun",
+    "speaker": "varkuun",
+    "ref": "You salvaged this alone? Impressive. Tell no one I said so.",
+    "heard": "You salvaged this alone and pressed, pressed, pressed it. Tell no one I said so.",
+    "wer": 0.455,
+    "wer_norm": 0.364
+   },
+   {
+    "id": "generic.glubbi.a",
+    "speaker": "glubbi",
+    "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+    "heard": "Our communal memory says you owe us nothing. One of us disagrees loudly.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "generic.glubbi.b",
+    "speaker": "glubbi",
+    "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+    "heard": "Our communal memory says you owe us nothing. One of us just disagrees, loudly.",
+    "wer": 0.077,
+    "wer_norm": 0.077
+   },
+   {
+    "id": "generic.glubbi.npc-1",
+    "speaker": "glubbi",
+    "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+    "heard": "Our communal memory says you owe us nothing. One of us disagrees loudly.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "generic.glubbi.npc-2",
+    "speaker": "glubbi",
+    "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+    "heard": "Our communal memory says you owe us nothing. One of us disagrees. LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOUD LOU",
+    "wer": 3.769,
+    "wer_norm": 3.769
+   },
+   {
+    "id": "generic.glubbi.npc-3",
+    "speaker": "glubbi",
+    "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+    "heard": "Our communal memory says you owe us nothing. One of us just disagrees loudly.",
+    "wer": 0.077,
+    "wer_norm": 0.077
+   },
+   {
+    "id": "generic.klykk.a",
+    "speaker": "klykk",
+    "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+    "heard": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "generic.klykk.b",
+    "speaker": "klykk",
+    "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+    "heard": "Half of the sandwich now, half a sandwich later. Nobody can complain.",
+    "wer": 0.182,
+    "wer_norm": 0.182
+   },
+   {
+    "id": "generic.klykk.npc-1",
+    "speaker": "klykk",
+    "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+    "heard": "Half-off was sandwich now, half a sandwich later. Nobody can complain.",
+    "wer": 0.182,
+    "wer_norm": 0.182
+   },
+   {
+    "id": "generic.klykk.npc-2",
+    "speaker": "klykk",
+    "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+    "heard": "Half a sandwich now, half a spoon which later, nobody can complain.",
+    "wer": 0.182,
+    "wer_norm": 0.182
+   },
+   {
+    "id": "generic.klykk.npc-3",
+    "speaker": "klykk",
+    "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+    "heard": "Half a family which now half a sandwich later. Nobody can complain.",
+    "wer": 0.182,
+    "wer_norm": 0.182
+   },
+   {
+    "id": "generic.ool.a",
+    "speaker": "ool",
+    "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+    "heard": "Do not hurry dear, how a trade is confusing.",
+    "wer": 0.25,
+    "wer_norm": 0.25
+   },
+   {
+    "id": "generic.ool.b",
+    "speaker": "ool",
+    "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+    "heard": "Do not hurry, dear, or hurry, trade is confusing.",
+    "wer": 0.25,
+    "wer_norm": 0.25
+   },
+   {
+    "id": "generic.ool.npc-1",
+    "speaker": "ool",
+    "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+    "heard": "Do not hurry, though. How a trade is fusing.",
+    "wer": 0.5,
+    "wer_norm": 0.5
+   },
+   {
+    "id": "generic.ool.npc-2",
+    "speaker": "ool",
+    "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+    "heard": "Do not hurry.",
+    "wer": 0.625,
+    "wer_norm": 0.625
+   },
+   {
+    "id": "generic.ool.npc-3",
+    "speaker": "ool",
+    "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+    "heard": "Do not hurry dear, hurried trade is confusing.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "generic.pelagi.a",
+    "speaker": "pelagi",
+    "ref": "Diplomacy is like water, captain. It finds the cracks.",
+    "heard": "Diplomacy is like water captain. It finds the cracks.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "generic.pelagi.b",
+    "speaker": "pelagi",
+    "ref": "Diplomacy is like water, captain. It finds the cracks.",
+    "heard": "Diplomacy is like water captain. It burns the cracks.",
+    "wer": 0.111,
+    "wer_norm": 0.111
+   },
+   {
+    "id": "generic.pelagi.npc-1",
+    "speaker": "pelagi",
+    "ref": "Diplomacy is like water, captain. It finds the cracks.",
+    "heard": "Diplomacy is looks like water, Captain. It finds the cracks.",
+    "wer": 0.111,
+    "wer_norm": 0.111
+   },
+   {
+    "id": "generic.pelagi.npc-2",
+    "speaker": "pelagi",
+    "ref": "Diplomacy is like water, captain. It finds the cracks.",
+    "heard": "Diplomacy is like water capital. It finds the cracks.",
+    "wer": 0.111,
+    "wer_norm": 0.111
+   },
+   {
+    "id": "generic.pelagi.npc-3",
+    "speaker": "pelagi",
+    "ref": "Diplomacy is like water, captain. It finds the cracks.",
+    "heard": "Diplomacy is like water captain. It finds the craft.",
+    "wer": 0.111,
+    "wer_norm": 0.111
+   },
+   {
+    "id": "generic.quor.a",
+    "speaker": "quor",
+    "ref": "Resonance confirmed. The rock is telling the truth.",
+    "heard": "Resonance confirmed. The rock is telling the truth.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "generic.quor.b",
+    "speaker": "quor",
+    "ref": "Resonance confirmed. The rock is telling the truth.",
+    "heard": "Residence confirmed, the rock is telling the truth.",
+    "wer": 0.125,
+    "wer_norm": 0.125
+   },
+   {
+    "id": "generic.quor.npc-1",
+    "speaker": "quor",
+    "ref": "Resonance confirmed. The rock is telling the truth.",
+    "heard": "Resonance confirmed. The rock is telling the truth.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "generic.quor.npc-2",
+    "speaker": "quor",
+    "ref": "Resonance confirmed. The rock is telling the truth.",
+    "heard": "Resonance confirms the rock is telling the truth.",
+    "wer": 0.125,
+    "wer_norm": 0.125
+   },
+   {
+    "id": "generic.quor.npc-3",
+    "speaker": "quor",
+    "ref": "Resonance confirmed. The rock is telling the truth.",
+    "heard": "Resonance confirms the rock is telling the truth.",
+    "wer": 0.125,
+    "wer_norm": 0.125
+   },
+   {
+    "id": "generic.tessel.a",
+    "speaker": "tessel",
+    "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+    "heard": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "generic.tessel.b",
+    "speaker": "tessel",
+    "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+    "heard": "Diagnostic completely, your reactor is fine, I am less certain about myself.",
+    "wer": 0.083,
+    "wer_norm": 0.083
+   },
+   {
+    "id": "generic.tessel.npc-1",
+    "speaker": "tessel",
+    "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+    "heard": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "generic.tessel.npc-2",
+    "speaker": "tessel",
+    "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+    "heard": "Diagnostic complete your reactor is fine. I am I am less certain about myself",
+    "wer": 0.167,
+    "wer_norm": 0.167
+   },
+   {
+    "id": "generic.tessel.npc-3",
+    "speaker": "tessel",
+    "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+    "heard": "Diagnostic complete. Your reactor is fine. I am I am less certain about myself",
+    "wer": 0.167,
+    "wer_norm": 0.167
+   },
+   {
+    "id": "generic.varkuun.a",
+    "speaker": "varkuun",
+    "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+    "heard": "Bring me Steve Capacule's contractor, my little garden demands tribute.",
+    "wer": 0.2,
+    "wer_norm": 0.2
+   },
+   {
+    "id": "generic.varkuun.b",
+    "speaker": "varkuun",
+    "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+    "heard": "Bring me seed capsules contractor my little garden demands tribute",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "generic.varkuun.npc-1",
+    "speaker": "varkuun",
+    "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+    "heard": "Bring me some capsules and contractor. My little garden demands tribute.",
+    "wer": 0.2,
+    "wer_norm": 0.1
+   },
+   {
+    "id": "generic.varkuun.npc-2",
+    "speaker": "varkuun",
+    "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+    "heard": "Bring me seed capsules contractor my little garden demands tribute",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "generic.varkuun.npc-3",
+    "speaker": "varkuun",
+    "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+    "heard": "Bring me seed capsules contractor my water garden demand demands tribute",
+    "wer": 0.2,
+    "wer_norm": 0.2
+   }
+  ],
+  "after": [
+   {
+    "id": "species.glubbi",
+    "speaker": "glubbi",
+    "ref": "We are delighted to broker this. We are also thinking about lunch. Ignore that.",
+    "heard": "We are delighted to broker this. We are also thinking about lunch. Ignore that.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "species.klykk",
+    "speaker": "klykk",
+    "ref": "A favour for a favour, and the ledger stays open. That is how Klykk make friends.",
+    "heard": "favor for a favor and the litager stays open that is how click make friends",
+    "wer": 0.312,
+    "wer_norm": 0.333
+   },
+   {
+    "id": "species.ool",
+    "speaker": "ool",
+    "ref": "Little captain... the hazard route is safe. Mostly.",
+    "heard": "Little Captain the Hazard route is made safe. Mostly.",
+    "wer": 0.125,
+    "wer_norm": 0.125
+   },
+   {
+    "id": "species.pelagi",
+    "speaker": "pelagi",
+    "ref": "My colours say I am comfortable. Please do not read them too closely.",
+    "heard": "My colors say I am comfortable. Please do not read them too closely.",
+    "wer": 0.077,
+    "wer_norm": 0.077
+   },
+   {
+    "id": "species.quor",
+    "speaker": "quor",
+    "ref": "This deposit sings in a minor key. Mine it gently.",
+    "heard": "This deposit sings in a minor key. Mine it gently.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "species.tessel",
+    "speaker": "tessel",
+    "ref": "Unit zero four, formerly zero three. I was repaired, not replaced. Probably.",
+    "heard": "Unit 0444-03. I was repaired not replaced probably.",
+    "wer": 0.417,
+    "wer_norm": 0.333
+   },
+   {
+    "id": "species.varkuun",
+    "speaker": "varkuun",
+    "ref": "You salvaged this alone? Impressive. Tell no one I said so.",
+    "heard": "You salvage this alone and press press press. Tell no one I said so.",
+    "wer": 0.455,
+    "wer_norm": 0.364
+   },
+   {
+    "id": "generic.glubbi.a",
+    "speaker": "glubbi",
+    "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+    "heard": "Our communal memory says you owe us your thanks. One of us disagrees loudly.",
+    "wer": 0.154,
+    "wer_norm": 0.154
+   },
+   {
+    "id": "generic.glubbi.b",
+    "speaker": "glubbi",
+    "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+    "heard": "Our communal memory says you owe us nothing. One of us to 50 degrees, loudly.",
+    "wer": 0.231,
+    "wer_norm": 0.231
+   },
+   {
+    "id": "generic.glubbi.npc-1",
+    "speaker": "glubbi",
+    "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+    "heard": "Our communal memory has you owe us nothing. One of us is agreed loudly.",
+    "wer": 0.231,
+    "wer_norm": 0.231
+   },
+   {
+    "id": "generic.glubbi.npc-2",
+    "speaker": "glubbi",
+    "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+    "heard": "Our communal memory did you owe us nothing. One of us could disagree, lalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalalal",
+    "wer": 0.308,
+    "wer_norm": 0.308
+   },
+   {
+    "id": "generic.glubbi.npc-3",
+    "speaker": "glubbi",
+    "ref": "Our communal memory says you owe us nothing. One of us disagrees, loudly.",
+    "heard": "Our communal memory says you owe us nothing. One of us is disagreeing loudly.",
+    "wer": 0.154,
+    "wer_norm": 0.154
+   },
+   {
+    "id": "generic.klykk.a",
+    "speaker": "klykk",
+    "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+    "heard": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "generic.klykk.b",
+    "speaker": "klykk",
+    "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+    "heard": "Half of the sandwich now, half a sandwich later. Nobody can complain.",
+    "wer": 0.182,
+    "wer_norm": 0.182
+   },
+   {
+    "id": "generic.klykk.npc-1",
+    "speaker": "klykk",
+    "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+    "heard": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "generic.klykk.npc-2",
+    "speaker": "klykk",
+    "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+    "heard": "half a sandwich now, half a sandwich later. Nobody can complain.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "generic.klykk.npc-3",
+    "speaker": "klykk",
+    "ref": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+    "heard": "Half a sandwich now, half a sandwich later. Nobody can complain.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "generic.ool.a",
+    "speaker": "ool",
+    "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+    "heard": "Do not hurry dear. Hurry trade is confusing.",
+    "wer": 0.125,
+    "wer_norm": 0.125
+   },
+   {
+    "id": "generic.ool.b",
+    "speaker": "ool",
+    "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+    "heard": "Do not hurry, Duro. Hurry, trade, confusing.",
+    "wer": 0.375,
+    "wer_norm": 0.375
+   },
+   {
+    "id": "generic.ool.npc-1",
+    "speaker": "ool",
+    "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+    "heard": "Do not hurry dear. Horror trade is confusing.",
+    "wer": 0.125,
+    "wer_norm": 0.125
+   },
+   {
+    "id": "generic.ool.npc-2",
+    "speaker": "ool",
+    "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+    "heard": "Do not hurry, dear. Hurry trade is confusing.",
+    "wer": 0.125,
+    "wer_norm": 0.125
+   },
+   {
+    "id": "generic.ool.npc-3",
+    "speaker": "ool",
+    "ref": "Do not hurry, dear. Hurried trade is... confusing.",
+    "heard": "Do not hurry dear. Hurry trade is confusing.",
+    "wer": 0.125,
+    "wer_norm": 0.125
+   },
+   {
+    "id": "generic.pelagi.a",
+    "speaker": "pelagi",
+    "ref": "Diplomacy is like water, captain. It finds the cracks.",
+    "heard": "The Plomathies, like water captain, it finds the crack.",
+    "wer": 0.333,
+    "wer_norm": 0.333
+   },
+   {
+    "id": "generic.pelagi.b",
+    "speaker": "pelagi",
+    "ref": "Diplomacy is like water, captain. It finds the cracks.",
+    "heard": "Diplomacy is like water captain. It burns the crack.",
+    "wer": 0.222,
+    "wer_norm": 0.222
+   },
+   {
+    "id": "generic.pelagi.npc-1",
+    "speaker": "pelagi",
+    "ref": "Diplomacy is like water, captain. It finds the cracks.",
+    "heard": "The flomacy is looked like water, Captain. It finds the crack.",
+    "wer": 0.444,
+    "wer_norm": 0.444
+   },
+   {
+    "id": "generic.pelagi.npc-2",
+    "speaker": "pelagi",
+    "ref": "Diplomacy is like water, captain. It finds the cracks.",
+    "heard": "The diplomacy is like water capital. It finds the crack.",
+    "wer": 0.333,
+    "wer_norm": 0.333
+   },
+   {
+    "id": "generic.pelagi.npc-3",
+    "speaker": "pelagi",
+    "ref": "Diplomacy is like water, captain. It finds the cracks.",
+    "heard": "Diplomacy is like water captain. It finds the craft.",
+    "wer": 0.111,
+    "wer_norm": 0.111
+   },
+   {
+    "id": "generic.quor.a",
+    "speaker": "quor",
+    "ref": "Resonance confirmed. The rock is telling the truth.",
+    "heard": "\"Resonant confirmed, the rock is telling the truth\"",
+    "wer": 0.125,
+    "wer_norm": 0.125
+   },
+   {
+    "id": "generic.quor.b",
+    "speaker": "quor",
+    "ref": "Resonance confirmed. The rock is telling the truth.",
+    "heard": "Resonance confirmed, the rock is telling the truth.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "generic.quor.npc-1",
+    "speaker": "quor",
+    "ref": "Resonance confirmed. The rock is telling the truth.",
+    "heard": "Resonance confirmed. The rock is telling the truth.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "generic.quor.npc-2",
+    "speaker": "quor",
+    "ref": "Resonance confirmed. The rock is telling the truth.",
+    "heard": "Rather than just confirm, the rock is telling the truth.",
+    "wer": 0.5,
+    "wer_norm": 0.5
+   },
+   {
+    "id": "generic.quor.npc-3",
+    "speaker": "quor",
+    "ref": "Resonance confirmed. The rock is telling the truth.",
+    "heard": "Revenant confirmed, the rock is telling the truth.",
+    "wer": 0.125,
+    "wer_norm": 0.125
+   },
+   {
+    "id": "generic.tessel.a",
+    "speaker": "tessel",
+    "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+    "heard": "Diagnostic complete your reactor is fine. I am less certain about myself",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "generic.tessel.b",
+    "speaker": "tessel",
+    "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+    "heard": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "generic.tessel.npc-1",
+    "speaker": "tessel",
+    "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+    "heard": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+    "wer": 0.0,
+    "wer_norm": 0.0
+   },
+   {
+    "id": "generic.tessel.npc-2",
+    "speaker": "tessel",
+    "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+    "heard": "Diagnostic to complete your reactor is fine. I am I am less certain about myself",
+    "wer": 0.25,
+    "wer_norm": 0.25
+   },
+   {
+    "id": "generic.tessel.npc-3",
+    "speaker": "tessel",
+    "ref": "Diagnostic complete. Your reactor is fine. I am less certain about myself.",
+    "heard": "Diagnostic complete. The reactor is fine. I am amp amp amp letting her out about myself.",
+    "wer": 0.583,
+    "wer_norm": 0.583
+   },
+   {
+    "id": "generic.varkuun.a",
+    "speaker": "varkuun",
+    "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+    "heard": "Bring me Steve, capsule contractor. My little garden demands tribute.",
+    "wer": 0.2,
+    "wer_norm": 0.2
+   },
+   {
+    "id": "generic.varkuun.b",
+    "speaker": "varkuun",
+    "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+    "heard": "Bring me seed capsule's contractor, my little garden demands tribute.",
+    "wer": 0.1,
+    "wer_norm": 0.1
+   },
+   {
+    "id": "generic.varkuun.npc-1",
+    "speaker": "varkuun",
+    "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+    "heard": "Bring me see you, a capsule's contractor. My little garden demands tribute.",
+    "wer": 0.4,
+    "wer_norm": 0.4
+   },
+   {
+    "id": "generic.varkuun.npc-2",
+    "speaker": "varkuun",
+    "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+    "heard": "Bring me Steve Capsule's contractor. My little garden demands trippy.",
+    "wer": 0.3,
+    "wer_norm": 0.3
+   },
+   {
+    "id": "generic.varkuun.npc-3",
+    "speaker": "varkuun",
+    "ref": "Bring me seed capsules, contractor. My little garden demands tribute.",
+    "heard": "Bring me Sea Capsules Contractor, my Water Garden Demand's tribute.",
+    "wer": 0.3,
+    "wer_norm": 0.3
+   }
+  ]
+ }
+}

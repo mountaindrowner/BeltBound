@@ -54,7 +54,7 @@
         "Dock Nine traffic, this is the hauler Patience. Two hundred tons of ice inbound, and one very tired pilot.",
         "Copy that, Patience. Berth six is yours. Mind the drones; they bite."
       ],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "klykk": {
       "a": {
@@ -77,16 +77,17 @@
         "formant": 1.0,
         "effects": []
       },
-      "pool": ["jumpy", "drift", "repeats", "grit", "deadpan", "tape", "buzz"],
+      "pool": ["jumpy", "drift", "repeats", "grit", "deadpan", "tape", "buzz", "wobble", "chorus-light", "comb"],
+      "variation": { "semitones": 3.5, "formant": 0.08, "speed": 0.1, "blend": [0.15, 0.45], "effects": [2, 3], "voices": ["af_bella", "af_nicole", "af_sky", "am_michael", "am_echo", "am_fenrir"], "voiceWeight": [0.15, 0.35] },
       "lines": ["A favour for a favour, and the ledger stays open. That is how Klykk make friends.", "Half a sandwich now, half a sandwich later. Nobody can complain."],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "candidate", "note": "M5-VOICE-05: the Klykk voice is approved (owner, 2026-12-04); generic NPCs now vary more widely after the note on Brrk (\"I’d like more variants for different characters but good so far\")." }
     },
     "glubbi": {
       "a": {
         "profile": "glubbi",
         "preset": "working",
         "blend": [["af_bella", 0.6], ["am_fenrir", 0.4]],
-        "speed": 1.0,
+        "speed": 1.06,
         "accent": "us",
         "semitones": 0,
         "formant": 1.0,
@@ -96,7 +97,7 @@
         "profile": "glubbi",
         "preset": "working",
         "blend": [["af_nicole", 0.6], ["am_fenrir", 0.4]],
-        "speed": 0.98,
+        "speed": 1.04,
         "accent": "us",
         "semitones": 0.8,
         "formant": 1.0,
@@ -104,7 +105,7 @@
       },
       "pool": ["chorus-light", "wobble", "drift", "stretch", "tape", "comb"],
       "lines": ["We are delighted to broker this. We are also thinking about lunch. Ignore that.", "Our communal memory says you owe us nothing. One of us disagrees, loudly."],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "candidate", "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"More sounding more childlike and fun and silly maybe splashes And a wetness to the voice\")." }
     },
     "varkuun": {
       "a": {
@@ -129,7 +130,7 @@
       },
       "pool": ["grit", "buzz", "deadpan", "jumpy", "comb", "tape"],
       "lines": ["You salvaged this alone? Impressive. Tell no one I said so.", "Bring me seed capsules, contractor. My little garden demands tribute."],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "candidate", "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Add more low end just like a nice base rumble\")." }
     },
     "ool": {
       "a": {
@@ -154,7 +155,7 @@
       },
       "pool": ["drift", "stretch", "wobble", "comb", "tape"],
       "lines": ["Little captain... the hazard route is safe. Mostly.", "Do not hurry, dear. Hurried trade is... confusing."],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "candidate", "note": "M5-VOICE-05: redone after the owner's redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")." }
     },
     "nimbri": {
       "a": {
@@ -179,7 +180,7 @@
       },
       "pool": ["jumpy", "wobble", "repeats", "comb", "deadpan"],
       "lines": ["This jingle is for your corporation. Please hold your applause. I insist.", "Signal courier Rill, carrying one song and two complaints."],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "thrum": {
       "a": {
@@ -204,14 +205,14 @@
       },
       "pool": ["chorus-light", "drift", "stretch", "tape", "wobble"],
       "lines": ["We are Tuesday. Some of us would like to cook for you. Some of us suspect you.", "The colony has voted. The soup is evidence."],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\"" }
     },
     "quor": {
       "a": {
         "profile": "quor",
         "preset": "working",
         "blend": [["bf_emma", 0.5], ["bm_george", 0.5]],
-        "speed": 0.98,
+        "speed": 0.88,
         "accent": "gb",
         "semitones": 0,
         "formant": 1.0,
@@ -221,7 +222,7 @@
         "profile": "quor",
         "preset": "working",
         "blend": [["bm_george", 0.5], ["af_sky", 0.5]],
-        "speed": 0.98,
+        "speed": 0.88,
         "accent": "gb",
         "semitones": 0.5,
         "formant": 1.0,
@@ -229,7 +230,7 @@
       },
       "pool": ["comb", "deadpan", "drift", "chorus-light", "buzz"],
       "lines": ["This deposit sings in a minor key. Mine it gently.", "Resonance confirmed. The rock is telling the truth."],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "candidate", "note": "M5-VOICE-05: redone after the owner's redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")." }
     },
     "tessel": {
       "a": {
@@ -254,7 +255,7 @@
       },
       "pool": ["deadpan", "grit", "repeats", "buzz", "comb"],
       "lines": ["Unit zero four, formerly zero three. I was repaired, not replaced. Probably.", "Diagnostic complete. Your reactor is fine. I am less certain about myself."],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "candidate", "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Close I like to beep and stuff, but we are more robotic\")." }
     },
     "morrow": {
       "a": {
@@ -279,7 +280,7 @@
       },
       "pool": ["drift", "deadpan", "stretch", "wobble", "tape"],
       "lines": ["Quietly now. This hull has a warranty. It covers Tuesdays, and only in the dark.", "Lot nine, sold, to the captain who did not blink."],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "pelagi": {
       "a": {
@@ -304,7 +305,7 @@
       },
       "pool": ["chorus-light", "wobble", "comb", "drift", "jumpy"],
       "lines": ["My colours say I am comfortable. Please do not read them too closely.", "Diplomacy is like water, captain. It finds the cracks."],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "candidate", "note": "M5-VOICE-05: redone after the owner's redo (\"This is close, but I think it should be more muffled\")." }
     },
     "eidu": {
       "a": {
@@ -329,7 +330,7 @@
       },
       "pool": ["jumpy", "deadpan", "wobble", "drift", "chorus-light"],
       "lines": ["We should explore the far side! We should insure the far side first.", "Nim wants adventure. Tave wants a signature. Both of us want you."],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
     }
   },
   "speakers": {
@@ -338,30 +339,30 @@
       "named": false,
       "profile": "translator",
       "preset": "system",
-      "blend": [["bf_emma", 1]],
-      "speed": 1.0,
-      "accent": "gb",
+      "blend": [["am_echo", 0.5], ["af_nicole", 0.5]],
+      "speed": 0.9,
+      "accent": "us",
       "semitones": 0,
       "formant": 1.0,
       "effects": [],
-      "card": "The Clicktrade module talking about itself: officious, form-letter, a little smug. The M5-VOICE-01 voice, unchanged, so it stays the same machine. Speaks every bracketed [TRANSLATOR: ...] part.",
+      "card": "The Clicktrade module talking about itself: officious, form-letter, deadpan, faintly sarcastic. M5-VOICE-05 (owner's redo): a gender-neutral blend held to a flat mid monotone, slow and dry, ring-modulated and crushed: a machine that is not impressed. Speaks every bracketed [TRANSLATOR: ...] part.",
       "audition": ["brrk-first-contact.diagnostic"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "candidate", "note": "M5-VOICE-05: re-cast after the owner's redo (\"This could be a more sarcastic monotone robotic gender neutral voice\")." }
     },
     "PIP": {
       "id": "pip",
       "named": true,
       "profile": "pip",
       "preset": "intercom",
-      "blend": [["bm_daniel", 0.75], ["am_echo", 0.25]],
-      "speed": 1.03,
-      "accent": "gb",
+      "blend": [["am_puck", 0.6], ["af_sky", 0.4]],
+      "speed": 1.06,
+      "accent": "us",
       "semitones": 0,
       "formant": 1.0,
       "effects": [],
-      "card": "Navigation assistant on emergency power: dry, literal, log-entry phrasing, loyal. A calm British male on the ship's intercom, pulled toward one pitch so he reads as an instrument; the translator is the female British voice, so the two never sound alike (T23).",
+      "card": "Navigation assistant on emergency power: dry, literal, log-entry phrasing, loyal. M5-VOICE-05 (owner's redo): a small, eager, buzzy robot on the ship's intercom: high, stepped pitch with playful lifts, half vocoder, bit-crushed, servo whirrs and bleeps between phrases. The translator is mid, flat and dry, so the two never sound alike (T23).",
       "audition": ["brrk-first-contact.diagnostic.p2", "pip-farwatch.plates.p2"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "candidate", "note": "M5-VOICE-05: re-cast after the owner's redo (\"Way too British and boring, make quirky and more robotic and buzzy and higher pitched. Think WALL·E\")." }
     },
     "Mara Venn": {
       "id": "mara-venn",
@@ -376,7 +377,7 @@
       "effects": ["narrow-radio", "hiss"],
       "card": "Independent salvage captain: brief radio register, dry understatement, a working life. A low, slightly husky woman on a cheap narrow set, a touch quick because radio time is money.",
       "audition": ["mara-empty-rock.bye.p2", "mara-crownbreaker.symmetry"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "Dory Kask": {
       "id": "dory-kask",
@@ -391,7 +392,7 @@
       "effects": ["dropouts", "crunch"],
       "card": "Stranded Union hauler: younger, quick, gallows humour about her ship. A light voice on a failing radio (the Good Enough, which isn't).",
       "audition": ["dory-stranded.plea", "dory-stranded.claim"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "Director Sable Rook": {
       "id": "sable-rook",
@@ -406,7 +407,7 @@
       "effects": ["wide-radio"],
       "card": "Helix Director of Acquisitions: corporate-polite, measured, cold. A lower British woman, unhurried, on the best channel money buys (wide and clean).",
       "audition": ["rook-helix-gate.meet.p2", "rook-helix-gate.view.p2"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04, voice approved; note: \"When wanting to create more emotion, use tactical pauses and … to create space and tension\" (a writing note, handled separately)" }
     },
     "Inspector Ilse Varga": {
       "id": "ilse-varga",
@@ -421,7 +422,7 @@
       "effects": ["mains-hum", "crunch"],
       "card": "Helix customs inspector: clipped checklist, then plain speech; deadpan about her job. A lower, firmer woman on the customs post's humming set.",
       "audition": ["varga-checkpoint.convoy.p2", "varga-checkpoint.rules.p2"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04, voice approved; note: \"AI writing detected, the contrasting is so cliche\" (a writing note, handled separately)" }
     },
     "Oriel Banda": {
       "id": "oriel-banda",
@@ -436,7 +437,7 @@
       "effects": ["cabin"],
       "card": "Union claims officer, eleven years on one filing: formal, careful long sentences, quiet devotion. A soft, close voice, a little slow, from an office with hard walls.",
       "audition": ["banda-crown-watch.registered", "banda-crown-watch.bye"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "Dr. Lian Quill": {
       "id": "lian-quill",
@@ -451,7 +452,7 @@
       "effects": ["wide-radio", "flutter"],
       "card": "Farwatch researcher: formal, exact, dry understatement; more exact under pressure. A clear, warm, mid-pitched woman on a research station's good but old link.",
       "audition": ["quill-farwatch-lab.creatures.p2", "quill-distress-call.call.p3"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04, voice approved; note: \"I don’t like the text itself, this None of it… All of it cadence is very AI\" (a writing note, handled separately)" }
     },
     "Ivo Serrat": {
       "id": "ivo-serrat",
@@ -466,7 +467,7 @@
       "effects": ["narrow-radio", "mains-hum"],
       "card": "Belt Union engineer at the claims office: plain lists and numbers, bureaucratic jokes. A grounded, low man on the Union's ordinary radio.",
       "audition": ["ivo-hollow-17.call", "ivo-supply-call.licences.p2"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "Captain Kade": {
       "id": "captain-kade",
@@ -481,7 +482,7 @@
       "effects": ["cabin", "crunch"],
       "card": "Red Wake raider captain: formal, no contractions, menace through calm accounting; never shouts. A deep, slow man in a hard bridge, on a raider's rough set.",
       "audition": ["kade-first-call.call.p3", "kade-crownbreaker.ship"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "Pell Achterberg": {
       "id": "pell-achterberg",
@@ -496,7 +497,7 @@
       "effects": ["wide-radio", "hiss"],
       "card": "Helix surveyor, second grade: eager, apologetic, academic earnestness in a war zone. A younger, brighter man who talks a little fast.",
       "audition": ["achterberg-survey.rock", "achterberg-survey.crownbreaker.p2"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "Brrk-of-Seven": {
       "id": "brrk-of-seven",
@@ -511,7 +512,7 @@
       "effects": [],
       "card": "Klykk shopkeeper at Dock Nine: loud, sincere, never in on the joke; lunch. The Klykk profile itself as the owner heard it in chapter 1 (androgynous, mid-pitched, busy pitch life, clicks and trills).",
       "audition": ["brrk-first-contact.hail", "brrk-haul-ledger.crying"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04, voice approved; note: \"I’d like more variants for different characters but good so far\" (wider generic Klykk variation in M5-VOICE-05; Brrk unchanged)" }
     },
     "Tikk-of-Two": {
       "id": "tikk-of-two",
@@ -526,7 +527,7 @@
       "effects": ["deadpan", "buzz"],
       "card": "Brrk's uncle at the crucible office: deadpan counting, no exclamations, older. Still androgynous but lower, slower and flat, with a low foundry buzz under him.",
       "audition": ["tikk-ember-run.nephew", "tikk-ember-run.bye"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "Zekk-of-Nine": {
       "id": "zekk-of-nine",
@@ -541,7 +542,7 @@
       "effects": ["drift", "chorus-light"],
       "card": "Klykk arbiter of the Mutual: calm, ritual counting, admires beautiful disputes. Clearly higher and smoother than Brrk, a slow wandering pitch and a faint second voice, like a voice in a hall.",
       "audition": ["zekk-arbiter.meet", "zekk-comet-claims.open.p2"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "Sorrel Vane": {
       "id": "sorrel-vane",
@@ -556,7 +557,7 @@
       "effects": ["jumpy"],
       "card": "Nimbri harbourmaster and registrar: formal clerk, warm, delighted by forms; the crest gives her excitement away. Quick and bright, with excited pitch leaps.",
       "audition": ["sorrel-harbourmaster.hail.p2", "sorrel-harbourmaster.four"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "Rill": {
       "id": "rill",
@@ -571,7 +572,7 @@
       "effects": ["deadpan"],
       "card": "Nimbri singer and beacon keeper, unimpressed by your fame: quick, short, showbusiness pragmatism. Lower than Sorrel and flat when she talks; her jingles are sung (whole-tone steps with vibrato).",
       "audition": ["rill-haul-song.jingle", "rill-haul-song.twice"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "Nim": {
       "id": "nim",
@@ -586,7 +587,7 @@
       "effects": ["jumpy"],
       "card": "Eidu explorer half: run-on enthusiasm, exclamations, questions in a row. Bright and quick, leaping pitch.",
       "audition": ["nim-tave-tail-field.maw-alive", "nim-tave-tail-field.nim-kits"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "Tave": {
       "id": "tave",
@@ -601,7 +602,7 @@
       "effects": ["deadpan"],
       "card": "Eidu insurer half: formal, no contractions, deadpan contract words; never exclaims. A British-led blend, lower and slower than Nim, flat delivery.",
       "audition": ["nim-tave-tail-field.policy", "nim-tave-tail-field.tave-note"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "Vess Nine": {
       "id": "vess-nine",
@@ -614,9 +615,9 @@
       "semitones": 0.8,
       "formant": 1.0,
       "effects": ["buzz"],
-      "card": "Varkuun salvage broker, she: huge and intimidating, secretly tends seed trays. The deep Varkuun voice with a soft female voice inside it, and a low buzz.",
+      "card": "Varkuun salvage broker, she: huge and intimidating, secretly tends seed trays. The deep Varkuun voice with a soft female voice inside it, a low buzz, and since M5-VOICE-05 the Varkuun bass rumble with growls and plates between words.",
       "audition": ["vess-salvage-broker.hail.p2", "vess-salvage-broker.shake"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "candidate", "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Some of the chips from this one sound like others more base and rumble\"): the Varkuun bass rumble and their own growl and plate sounds." }
     },
     "Auntie Ool": {
       "id": "auntie-ool",
@@ -629,9 +630,9 @@
       "semitones": 0,
       "formant": 1.0,
       "effects": ["comb"],
-      "card": "Ool route-reader: half oracle, half aunt, trailing pauses, 'dear'. The slow, breathy Ool voice, a little slower still, with a faint metallic resonance (her breathing harness). The directions must be heard: no extra pitch wander.",
+      "card": "Ool route-reader: half oracle, half aunt, trailing pauses, 'dear'. The slow, bubbly Ool voice speaking from inside its jar (M5-VOICE-05), a little slower still, with a faint metallic resonance (her breathing harness). The directions must be heard: no extra pitch wander.",
       "audition": ["auntie-ool-procession-watch.scarf", "auntie-ool-procession-watch.good"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "candidate", "note": "M5-VOICE-05: redone with the Ool redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")." }
     },
     "Tuesday": {
       "id": "tuesday",
@@ -646,7 +647,7 @@
       "effects": [],
       "card": "A Thrum, plural: gentle, literal, polite; parts that disagree. The Thrum profile itself (a gentle chorus of voices).",
       "audition": ["tuesday-garden.licked", "tuesday-garden.again"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "approved", "note": "Owner, 2026-12-04 (M5-VOICE-05 review)." }
     },
     "Ink-in-a-Cup": {
       "id": "ink-in-a-cup",
@@ -659,9 +660,9 @@
       "semitones": 0.3,
       "formant": 1.0,
       "effects": [],
-      "card": "Pelagi diplomat, she: courteous, complete sentences, names her colours as facts. The Pelagi voice leaning female and a shade slower, measured.",
+      "card": "Pelagi diplomat, she: courteous, complete sentences, names her colours as facts. The Pelagi voice (muffled by water since M5-VOICE-05) leaning female and a shade slower, measured.",
       "audition": ["ink-in-a-cup-nursery.meet", "ink-in-a-cup-nursery.colours.p2"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "candidate", "note": "M5-VOICE-05: redone with the Pelagi redo (\"This is close, but I think it should be more muffled\")." }
     },
     "Prism-Under-Rain": {
       "id": "prism-under-rain",
@@ -669,14 +670,14 @@
       "profile": "quor",
       "preset": "working",
       "blend": [["af_sky", 0.55], ["bm_george", 0.45]],
-      "speed": 0.96,
+      "speed": 0.86,
       "accent": "gb",
       "semitones": 0.5,
       "formant": 1.0,
       "effects": [],
-      "card": "Quor relic miner, she: calm, measured, images of sound only. The resonant Quor voice, led by a lighter female voice instead of the translator's own (bf_emma).",
+      "card": "Quor relic miner, she: calm, measured, images of sound only. The resonant Quor voice (lower, slower, gravelled and shining since M5-VOICE-05), led by a lighter female voice than the generic Quor (af_sky).",
       "audition": ["prism-under-rain-vault.meet.p2", "prism-under-rain-vault.again"],
-      "review": { "status": "candidate", "note": "" }
+      "review": { "status": "candidate", "note": "M5-VOICE-05: redone with the Quor redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")." }
     }
   }
 }

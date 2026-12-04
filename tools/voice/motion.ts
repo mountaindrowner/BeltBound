@@ -15,6 +15,7 @@
  * - `grainStretch`: a granular stretch of a word (drawn out, pitch kept, smeared).
  */
 import { biquad, envelope, join, type Rng } from './dsp.ts';
+import type { Body, Fry, Shine, Sub, Vocoder, Wet } from './timbre.ts';
 
 const between = (r: Rng, lo: number, hi: number): number => lo + (hi - lo) * r.next();
 const semis = (st: number): number => 2 ** (st / 12);
@@ -424,6 +425,13 @@ export interface Colour {
   readonly chorus: { readonly voices: number; readonly semitones: number; readonly mix: number };
   /** A second voice at an interval, slightly late: a symbiont echoing its host. */
   readonly double: { readonly semitones: number; readonly mix: number; readonly delayMs: number };
+  /** M5-VOICE-05 timbre stages (tools/voice/timbre.ts), each optional: absent, the voice renders as before. */
+  readonly vocoder?: Vocoder | undefined;
+  readonly fry?: Fry | undefined;
+  readonly wet?: Wet | undefined;
+  readonly body?: Body | undefined;
+  readonly sub?: Sub | undefined;
+  readonly shine?: Shine | undefined;
 }
 
 export function comb(x: Float32Array, rate: number, c: Colour['comb']): Float32Array {

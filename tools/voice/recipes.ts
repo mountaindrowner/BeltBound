@@ -172,6 +172,23 @@ export const profileSchema = z
       comb: z.strictObject({ freq: z.number().min(50).max(4000), feedback: z.number().min(0).max(0.95), mix: z.number().min(0).max(1) }),
       chorus: z.strictObject({ voices: z.number().int().min(0).max(3), semitones: z.number().min(0).max(2), mix: z.number().min(0).max(1) }),
       double: z.strictObject({ semitones: z.number().min(-12).max(12), mix: z.number().min(0).max(1), delayMs: z.number().min(0).max(120) }),
+      /** M5-VOICE-05 timbre stages (tools/voice/timbre.ts), each optional. A channel vocoder on a buzzy carrier: */
+      vocoder: z.strictObject({ bands: z.number().int().min(6).max(40), low: z.number().min(60).max(1000), high: z.number().min(2000).max(10000), mix: z.number().min(0).max(1), carrier: z.enum(['saw', 'square']), hz: z.number().min(50).max(600), follow: z.number().min(0).max(1), quantize: z.number().min(0).max(12), noise: z.number().min(0).max(1) }).optional(),
+      /** Vocal fry and grit (gravel). */
+      fry: z.strictObject({ rate: z.number().min(10).max(120), depth: z.number().min(0).max(1), jitter: z.number().min(0).max(1), grit: z.number().min(0).max(1) }).optional(),
+      /** A sweeping resonance (a liquid wobble). */
+      wet: z.strictObject({ rate: z.number().min(0.5).max(20), freq: z.number().min(150).max(4000), depth: z.number().min(0).max(0.9), mix: z.number().min(0).max(1) }).optional(),
+      /** The space the voice is in, after the comms band: muffle, peaks, a tuned body, early reflections. */
+      body: z.strictObject({
+        lowpass: z.number().min(0).max(11000),
+        peaks: z.array(z.strictObject({ freq: z.number().min(40).max(8000), gain: z.number().min(0).max(4), q: z.number().min(0.3).max(20) })).max(4),
+        comb: z.strictObject({ freq: z.number().min(50).max(4000), feedback: z.number().min(0).max(0.95), mix: z.number().min(0).max(1) }),
+        room: z.strictObject({ ms: z.array(z.number().min(1).max(120)).max(8), decay: z.number().min(0).max(1), mix: z.number().min(0).max(1) }),
+      }).optional(),
+      /** A bass rumble rebuilt from the pitch, after the comms band. */
+      sub: z.strictObject({ fundamental: z.number().min(0).max(2), octave: z.number().min(0).max(2), growl: z.number().min(0).max(1), lowpass: z.number().min(80).max(400) }).optional(),
+      /** A crystal shine over the voice, after the comms band. */
+      shine: z.strictObject({ from: z.number().min(500).max(6000), freq: z.number().min(200).max(6000), feedback: z.number().min(0).max(0.95), shift: z.number().min(0).max(2000), shimmer: z.number().min(0).max(20), mix: z.number().min(0).max(2) }).optional(),
     }),
     /** Mandible clicks for `{ clicks: n }` segments (Klik-klik!); null for peoples without them. */
     clicks: z.strictObject({ freq: z.number().min(500).max(9000), level: z.number().min(0).max(1) }).nullable(),

@@ -42,6 +42,7 @@ import { castPreset, castProfile, describeVoice, npcVoice, primaryVoice, readCas
 import { readProfiles, readRecipes, VOICE_ROOT, type Profile, type Profiles, type Recipes, type SaySegment, type Segment, type VoiceLine } from './recipes.ts';
 import { withPronunciations } from './speech.ts';
 import { pickStim, stim, type Stims } from './stims.ts';
+import { body } from './timbre.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 /** Lines per engine batch (progress is written after each). */
@@ -210,7 +211,7 @@ function assemble(key: string, segments: readonly Segment[], line: { preset: str
     else if ('clicks' in s) {
       if (processed && speaker.clicks) pieces.push(clickRun(RATE, s.clicks, { ...speaker.clicks, level: s.level ?? speaker.clicks.level, atPauses: 0 }, r));
     } else if ('stim' in s) {
-      if (processed && speaker.stims) pieces.push(stim(s.stim, RATE, speaker.stims as Stims, r));
+      if (processed && speaker.stims) pieces.push(inBody(stim(s.stim, RATE, speaker.stims as Stims, r), speaker));
     } else {
       let pcm = decodeWav(wavs.get(`${key}#${i}`)!);
       // Each piece of speech enters the chain at the same level, so presets and stims balance the same way everywhere.
@@ -219,16 +220,22 @@ function assemble(key: string, segments: readonly Segment[], line: { preset: str
       const profile = 'sung' in s && s.sung ? sungProfile(profileOf(s, line.species, profiles)) : profileOf(s, line.species, profiles);
       if (processed) pcm = translate(pcm, RATE, recipes.presets[s.preset ?? line.preset]! as Preset, chainProfile(profile), r);
       pieces.push(pcm);
-      // Between this phrase and the next, the speaker's own stims sometimes come through (never the translator's).
+      // Between this phrase and the next, the speaker's own stims sometimes come through (never the translator's, which
+      // has none; PIP's motors and bleeps since M5-VOICE-05).
       const next = segments[i + 1];
       const stims = profile.stims as Stims | null;
-      if (processed && stims && profile.species !== null && next && 'say' in next && r.next() < stims.betweenPhrases) {
+      if (processed && stims && next && 'say' in next && r.next() < stims.betweenPhrases) {
         const kind = pickStim(stims, r);
-        if (kind) pieces.push(stim(kind, RATE, stims, r));
+        if (kind) pieces.push(inBody(stim(kind, RATE, stims, r), profile));
       }
     }
   });
   return joinPcm(pieces, RATE, 0.06);
+}
+
+/** A stim heard in the same space as the voice (M5-VOICE-05: an Ool's bubbles inside the jar); unchanged without a body. */
+function inBody(pcm: Float32Array, p: Profile): Float32Array {
+  return p.colour.body ? body(pcm, RATE, p.colour.body) : pcm;
 }
 
 /** Level to the target loudness under the true-peak ceiling, add the lead-in, encode, and measure the file. */
@@ -299,11 +306,15 @@ function withCast(cast: Cast, profiles: Profiles, recipes: Recipes): Casting {
   return { cast, profiles: { ...profiles, profiles: P }, recipes: { ...recipes, presets }, lines };
 }
 
+/** A profile's words about itself (M5-VOICE-05): changing a note or the owner's verdict never re-renders a clip. */
+const PROFILE_WORDS = new Set(['note', 'brief', 'review', 'samples']);
+const sound = (p: Profile | undefined): unknown => (p ? Object.fromEntries(Object.entries(p).filter(([k]) => !PROFILE_WORDS.has(k))) : p);
+
 /** What a clip is rendered from, hashed: a change to the line, its speaker's cast voice, profile or preset re-renders it. */
 function recipeHash(l: CastLine, c: Casting): string {
-  const segProfiles = l.segments.flatMap((s) => ('say' in s && s.profile ? [c.profiles.profiles[s.profile]] : []));
+  const segProfiles = l.segments.flatMap((s) => ('say' in s && s.profile ? [sound(c.profiles.profiles[s.profile])] : []));
   const segPresets = l.segments.flatMap((s) => ('say' in s && s.preset ? [c.recipes.presets[s.preset]] : []));
-  const spec = { line: { ...l, species: undefined, preset: l.basePreset }, profile: c.profiles.profiles[l.species ?? 'translator'], preset: c.recipes.presets[l.preset], segProfiles, segPresets, loudness: c.recipes.loudness };
+  const spec = { line: { ...l, species: undefined, preset: l.basePreset }, profile: sound(c.profiles.profiles[l.species ?? 'translator']), preset: c.recipes.presets[l.preset], segProfiles, segPresets, loudness: c.recipes.loudness };
   return createHash('sha256').update(JSON.stringify(spec)).digest('hex');
 }
 
@@ -378,7 +389,7 @@ function renderAuditions(dir: string, c: Casting, recipes: Recipes, profiles: Pr
   }
   const order = { species: 0, character: 1, generic: 2 } as const;
   out.sort((a, b) => order[a['kind'] as keyof typeof order] - order[b['kind'] as keyof typeof order] || String(a['species']).localeCompare(String(b['species'])) || String(a['id']).localeCompare(String(b['id'])));
-  writeFileSync(join(dir, 'index.json'), JSON.stringify({ note: "The owner's audition set (M5-VOICE-03), written by node tools/voice/render.ts --auditions from audio/voice/cast.json and audio/voice/profiles.json. kind species: the people's profile (template A) saying its sample line; character: a named speaker's real dialogue clip, as shipped; generic: templates A and B and three seeded NPC voices saying one line. `cast` is the voice in plain words; `review` is the verdict on file (all candidate). Not shipped in the game.", clips: out }, null, 1) + '\n');
+  writeFileSync(join(dir, 'index.json'), JSON.stringify({ note: "The owner's audition set (M5-VOICE-03), written by node tools/voice/render.ts --auditions from audio/voice/cast.json and audio/voice/profiles.json. kind species: the people's profile (template A) saying its sample line; character: a named speaker's real dialogue clip, as shipped; generic: templates A and B and three seeded NPC voices saying one line. `cast` is the voice in plain words; `review` is the verdict on file (the owner's, M5-VOICE-05). Not shipped in the game.", clips: out }, null, 1) + '\n');
 }
 
 {

@@ -1,34 +1,38 @@
 {
-  "note": "Vocal profiles (M5-VOICE-02): how each people sounds through the Kestrel's translator, one per people in content/species.json (validated by tools/voice/recipes.ts readProfiles), plus the translator's own voice. Rendered by node tools/voice/render.ts (authoring only). voice.blend: Kokoro style vectors averaged by weight. motion: base pitch (semitones) and formant ratio, drift, wobble, jumps at stressed onsets, formant wobble, flatten toward one pitch, quantize to a step. glitch: word repeats with pitch steps, tape slow-downs, granular stretches (rates per second at the working preset; each preset scales them). colour: species ring, comb, chorus and double voice. stims: the species' own small sounds, procedural. All synthetic; candidate until the owner approves them. M5-VOICE-03: PIP's own voice (`pip`: the ship's assistant, not the translator); every profile carries the owner's review status; characters and generic NPCs are cast on top of these profiles in audio/voice/cast.json.",
+  "note": "Vocal profiles (M5-VOICE-02): how each people sounds through the Kestrel's translator, one per people in content/species.json (validated by tools/voice/recipes.ts readProfiles), plus the translator's own voice. Rendered by node tools/voice/render.ts (authoring only). voice.blend: Kokoro style vectors averaged by weight. motion: base pitch (semitones) and formant ratio, drift, wobble, jumps at stressed onsets, formant wobble, flatten toward one pitch, quantize to a step. glitch: word repeats with pitch steps, tape slow-downs, granular stretches (rates per second at the working preset; each preset scales them). colour: species ring, comb, chorus and double voice. stims: the species' own small sounds, procedural. All synthetic; candidate until the owner approves them. M5-VOICE-03: PIP's own voice (`pip`: the ship's assistant, not the translator); every profile carries the owner's review status; characters and generic NPCs are cast on top of these profiles in audio/voice/cast.json. M5-VOICE-05: optional timbre stages (vocoder, fry, wet, body, sub, shine; tools/voice/timbre.ts) and new stims (servo, blip, glug, splash, plate, growl) for the owner's re-casts; a profile's words (note, brief, review, samples) no longer change a clip's recipe hash.",
   "profiles": {
     "translator": {
       "species": null,
-      "note": "The Kestrel's translator speaking for itself (status, diagnostics, 'no language detected'): the M5-VOICE-01 voice, bf_emma, with only a faint pitch drift so it still sounds like the same machine.",
-      "brief": "A ship instrument: flat, crisp, a little smug. Not an alien.",
+      "note": "The Kestrel's translator speaking for itself (status, diagnostics, 'no language detected'). M5-VOICE-05 (owner: \"a more sarcastic monotone robotic gender neutral voice\"): am_echo and af_nicole averaged half and half (neither a man nor a woman), slower than anyone else, pulled 95% of the way to a 165 Hz monotone so nothing it says sounds impressed, with a ring modulator and a metallic comb for the machine; the system preset adds the digital crush. Mid, flat and dry, where PIP is high, buzzy and playful.",
+      "brief": "A ship instrument: flat, dry, deadpan, faintly sarcastic. Not an alien, and not PIP.",
       "translated": true,
       "voice": {
         "blend": [
           [
-            "bf_emma",
-            1
+            "am_echo",
+            0.5
+          ],
+          [
+            "af_nicole",
+            0.5
           ]
         ],
-        "speed": 1.0,
-        "accent": "gb"
+        "speed": 0.9,
+        "accent": "us"
       },
       "motion": {
         "semitones": 0,
         "formant": 1.0,
         "drift": {
-          "semitones": 0.3,
-          "seconds": 1.5
+          "semitones": 0.1,
+          "seconds": 2.0
         },
         "wobble": {
-          "rate": 3,
-          "semitones": 0.08
+          "rate": 0,
+          "semitones": 0
         },
         "jumps": {
-          "perSecond": 0.15,
+          "perSecond": 0.0,
           "semitones": [
             1,
             2
@@ -44,8 +48,8 @@
           "amount": 0.0
         },
         "flatten": {
-          "amount": 0.0,
-          "hz": 150
+          "amount": 0.95,
+          "hz": 165
         },
         "quantize": 0
       },
@@ -81,13 +85,13 @@
       },
       "colour": {
         "ring": {
-          "freq": 30,
-          "mix": 0.0
+          "freq": 95,
+          "mix": 0.18
         },
         "comb": {
-          "freq": 500,
-          "feedback": 0.0,
-          "mix": 0.0
+          "freq": 450,
+          "feedback": 0.5,
+          "mix": 0.18
         },
         "chorus": {
           "voices": 0,
@@ -104,71 +108,73 @@
       "stims": null,
       "review": {
         "status": "candidate",
-        "note": "Heard by the owner in chapter 1 (M5-VOICE-01/02); no verdict on this voice yet."
+        "note": "M5-VOICE-05: re-cast after the owner's redo (\"This could be a more sarcastic monotone robotic gender neutral voice\")."
       },
       "samples": []
     },
     "pip": {
       "species": null,
-      "note": "PIP, the Kestrel's navigation assistant (M5-VOICE-03): a ship AI with his own voice, a dry British male (bm_daniel with a little am_echo), not the translator's bf_emma. Heard over the ship's intercom (the `intercom` preset: clean, a faint digital edge), pitch pulled slightly toward one note so he reads as an instrument, with almost no movement: he reports, he does not emote.",
-      "brief": "A cheap navigation assistant on emergency power: short declaratives, numbers, log-entry phrasing. On the player's side; literal, never pompous.",
+      "note": "PIP, the Kestrel's navigation assistant. M5-VOICE-05 (owner: \"Way too British and boring, make quirky and more robotic and buzzy and higher pitched\"): a small, cheerful, buzzy robot, not a British man. am_puck with some af_sky (American), six semitones up with formants 12% brighter (a small head), the pitch pulled toward a high note and snapped to semitone steps (a machine's melody), with playful upward lifts on stressed words. About 40% of the voice goes through a channel vocoder on a saw carrier that follows his pitch (the buzz); the intercom adds bit-crush. Little servo whirrs and bleeps between phrases. Broad direction only: a small, cute, buzzy robot; no real character's voice or sounds imitated.",
+      "brief": "A cheap navigation assistant on emergency power: short declaratives, numbers, log-entry phrasing. On the player's side; literal, never pompous. Sounds like a small, eager robot.",
       "translated": true,
       "voice": {
         "blend": [
           [
-            "bm_daniel",
-            0.75
+            "am_puck",
+            0.6
           ],
           [
-            "am_echo",
-            0.25
+            "af_sky",
+            0.4
           ]
         ],
-        "speed": 1.03,
-        "accent": "gb"
+        "speed": 1.06,
+        "accent": "us"
       },
       "motion": {
-        "semitones": -0.3,
-        "formant": 1.0,
+        "semitones": 6,
+        "formant": 1.12,
         "drift": {
-          "semitones": 0.15,
-          "seconds": 2.0
+          "semitones": 0.5,
+          "seconds": 1.2
         },
         "wobble": {
-          "rate": 2.0,
-          "semitones": 0.03
+          "rate": 0,
+          "semitones": 0
         },
         "jumps": {
-          "perSecond": 0.0,
+          "perSecond": 0.55,
           "semitones": [
-            1,
-            2
+            2,
+            5
           ],
           "ms": [
-            80,
-            140
+            90,
+            180
           ],
-          "up": 0.5
+          "up": 0.85
         },
         "formantWobble": {
-          "rate": 0.0,
-          "amount": 0.0
+          "rate": 0,
+          "amount": 0
         },
         "flatten": {
-          "amount": 0.3,
-          "hz": 112
+          "amount": 0.4,
+          "hz": 290
         },
-        "quantize": 0
+        "quantize": 1
       },
       "glitch": {
         "repeats": {
           "perSecond": 0.0,
           "ms": [
-            100,
-            180
+            70,
+            120
           ],
-          "steps": [],
-          "gapMs": 30
+          "steps": [
+            7
+          ],
+          "gapMs": 25
         },
         "tape": {
           "perSecond": 0.0,
@@ -209,13 +215,34 @@
           "semitones": 0,
           "mix": 0.0,
           "delayMs": 0
+        },
+        "vocoder": {
+          "bands": 18,
+          "low": 140,
+          "high": 6500,
+          "mix": 0.42,
+          "carrier": "saw",
+          "hz": 300,
+          "follow": 1,
+          "quantize": 1,
+          "noise": 0.1
         }
       },
       "clicks": null,
-      "stims": null,
+      "stims": {
+        "kinds": {
+          "servo": 0.45,
+          "blip": 0.55
+        },
+        "level": 0.3,
+        "atPauses": 0.3,
+        "betweenPhrases": 0.65,
+        "hz": 300,
+        "clickHz": 3200
+      },
       "review": {
         "status": "candidate",
-        "note": ""
+        "note": "M5-VOICE-05: re-cast after the owner's redo (\"Way too British and boring, make quirky and more robotic and buzzy and higher pitched. Think WALL·E\")."
       },
       "samples": []
     },
@@ -312,8 +339,8 @@
       "clicks": null,
       "stims": null,
       "review": {
-        "status": "candidate",
-        "note": ""
+        "status": "approved",
+        "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
       },
       "samples": []
     },
@@ -442,14 +469,14 @@
         "clickHz": 3200
       },
       "review": {
-        "status": "candidate",
-        "note": "Heard by the owner in chapter 1 (M5-VOICE-01/02); no verdict on this voice yet."
+        "status": "approved",
+        "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
       },
       "samples": []
     },
     "glubbi": {
       "species": "species.glubbi",
-      "note": "An ensemble speaking as one: af_bella and am_fenrir blended, a little high and bright, with a two-voice chorus, a liquid quiver (fast wobble, wobbling formants) and echoes of words a step and a fifth up, as if the others in the tank chime in. Bubbles and gurgles between words.",
+      "note": "An ensemble speaking as one: af_bella and am_fenrir blended, with a two-voice chorus, a liquid quiver and echoes of words a step and a fifth up. M5-VOICE-05 (owner: \"more childlike and fun and silly maybe splashes and a wetness to the voice\"): three and a half semitones higher with brighter formants (5 st, x1.12: a smaller, younger voice), quicker, bouncier leaps upward, a fast sweeping resonance that makes the voice wet and gurgly, and splashes with the bubbles between words.",
       "brief": "Translucent gelatinous beings in mobile tanks; communal memory; leak embarrassing thoughts. Gellic: flowing bubbles and tone.",
       "translated": true,
       "voice": {
@@ -467,8 +494,8 @@
         "accent": "us"
       },
       "motion": {
-        "semitones": 1.5,
-        "formant": 1.05,
+        "semitones": 5,
+        "formant": 1.12,
         "drift": {
           "semitones": 1.5,
           "seconds": 1.0
@@ -478,16 +505,16 @@
           "semitones": 0.6
         },
         "jumps": {
-          "perSecond": 0.25,
+          "perSecond": 0.45,
           "semitones": [
-            2,
-            4
+            3,
+            6
           ],
           "ms": [
-            100,
-            200
+            90,
+            180
           ],
-          "up": 0.6
+          "up": 0.75
         },
         "formantWobble": {
           "rate": 2.5,
@@ -551,23 +578,30 @@
           "semitones": 0,
           "mix": 0.0,
           "delayMs": 0
+        },
+        "wet": {
+          "rate": 6,
+          "freq": 1100,
+          "depth": 0.5,
+          "mix": 0.4
         }
       },
       "clicks": null,
       "stims": {
         "kinds": {
-          "bubble": 0.8,
-          "burble": 0.2
+          "splash": 0.35,
+          "bubble": 0.5,
+          "burble": 0.15
         },
-        "level": 0.3,
-        "atPauses": 0.5,
-        "betweenPhrases": 0.5,
+        "level": 0.34,
+        "atPauses": 0.55,
+        "betweenPhrases": 0.6,
         "hz": 190,
         "clickHz": 3200
       },
       "review": {
         "status": "candidate",
-        "note": ""
+        "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"More sounding more childlike and fun and silly maybe splashes And a wetness to the voice\")."
       },
       "samples": [
         {
@@ -601,7 +635,7 @@
     },
     "varkuun": {
       "species": "species.varkuun",
-      "note": "Big and plated: am_fenrir with some bm_george, three and a half semitones down and formants 10% darker (a larger body). Emphatic: frequent, mostly upward jumps on stressed words, repeats that step down. A low ring and a short metallic comb for the plates. Rumbles and plate clacks between words.",
+      "note": "Big and plated: am_fenrir with some bm_george, three and a half semitones down and formants 10% darker (a larger body). Emphatic: frequent, mostly upward jumps on stressed words, repeats that step down. A low ring and a short metallic comb for the plates. M5-VOICE-05 (owner: \"add more low end, a nice bass rumble\"): a bass rumble under every word (the fundamental the radio band cuts, rebuilt from the pitch, with the octave below and a slow growl), and their own sounds between words: low rumbles, chest growls and heavy plates shifting, no more clicks (which sounded like the Klykk).",
       "brief": "Mineral-plated, six-eyed reptilian bipeds; prestige through demonstrable achievement. Vark: emphatic stress and gestures.",
       "translated": true,
       "voice": {
@@ -703,23 +737,30 @@
           "semitones": 0,
           "mix": 0.0,
           "delayMs": 0
+        },
+        "sub": {
+          "fundamental": 0.35,
+          "octave": 0.25,
+          "growl": 0.5,
+          "lowpass": 220
         }
       },
       "clicks": null,
       "stims": {
         "kinds": {
-          "rumble": 0.7,
-          "click": 0.3
+          "rumble": 0.35,
+          "growl": 0.35,
+          "plate": 0.3
         },
-        "level": 0.34,
+        "level": 0.36,
         "atPauses": 0.45,
         "betweenPhrases": 0.5,
-        "hz": 75,
+        "hz": 70,
         "clickHz": 1400
       },
       "review": {
         "status": "candidate",
-        "note": ""
+        "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Add more low end just like a nice base rumble\")."
       },
       "samples": [
         {
@@ -749,7 +790,7 @@
     },
     "ool": {
       "species": "species.ool",
-      "note": "Floating and slow: bf_isabella with bm_fable, spoken at 0.9 speed, a little low, formants softened. Big slow pitch contours (1.8 semitones of drift over 2.5 s), long pauses written into the lines, the most tape sags and grain stretches of any people (a word drawn out is respect, not a fault). Breaths between words.",
+      "note": "Floating and slow: bf_isabella with bm_fable, spoken at 0.9 speed, a little low, formants softened, big slow pitch contours, long pauses, the most tape sags and grain stretches of any people. M5-VOICE-05 (owner: \"Slow and bubbly almost like they're speaking in a jar\"): the breaths are gone; bubbles and big rising glugs between and under the words instead, a slow liquid wobble in the voice, and the whole voice inside a jar: a 3.2 kHz muffle, a hollow cavity peak at 650 Hz with a glassy one at 1.9 kHz, a short tuned body at 310 Hz and a few close reflections off the glass. The stims sit in the same jar.",
       "brief": "Floating gas-sac beings with ribbons and breathing harnesses; long pauses signal respect; hurried trade is confusing. Harmonic: contour and pitch.",
       "translated": true,
       "voice": {
@@ -850,22 +891,59 @@
           "semitones": 0,
           "mix": 0.0,
           "delayMs": 0
+        },
+        "wet": {
+          "rate": 3.0,
+          "freq": 900,
+          "depth": 0.45,
+          "mix": 0.15
+        },
+        "body": {
+          "lowpass": 3200,
+          "peaks": [
+            {
+              "freq": 650,
+              "gain": 0.6,
+              "q": 4
+            },
+            {
+              "freq": 1900,
+              "gain": 0.4,
+              "q": 6
+            }
+          ],
+          "comb": {
+            "freq": 310,
+            "feedback": 0.55,
+            "mix": 0.22
+          },
+          "room": {
+            "ms": [
+              6,
+              11,
+              17,
+              26
+            ],
+            "decay": 0.6,
+            "mix": 0.25
+          }
         }
       },
       "clicks": null,
       "stims": {
         "kinds": {
-          "breath": 1
+          "bubble": 0.55,
+          "glug": 0.45
         },
-        "level": 0.3,
+        "level": 0.34,
         "atPauses": 0.6,
-        "betweenPhrases": 0.7,
+        "betweenPhrases": 0.75,
         "hz": 120,
         "clickHz": 3200
       },
       "review": {
         "status": "candidate",
-        "note": ""
+        "note": "M5-VOICE-05: redone after the owner's redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")."
       },
       "samples": [
         {
@@ -1030,8 +1108,8 @@
         "clickHz": 3200
       },
       "review": {
-        "status": "candidate",
-        "note": ""
+        "status": "approved",
+        "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
       },
       "samples": [
         {
@@ -1180,8 +1258,8 @@
         "clickHz": 3200
       },
       "review": {
-        "status": "candidate",
-        "note": ""
+        "status": "approved",
+        "note": "Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\""
       },
       "samples": [
         {
@@ -1215,7 +1293,7 @@
     },
     "quor": {
       "species": "species.quor",
-      "note": "Crystal and resonance: bf_emma and bm_george, plain placement, no wobble; the pitch snapped to whole tones (quantize 2) and jumps of a fourth or fifth, so the line rings in steps. A tuned comb at 880 Hz with high feedback rings through every vowel. Struck-crystal chimes between words.",
+      "note": "Crystal and resonance: bf_emma and bm_george, the pitch snapped to whole tones (quantize 2) and jumps of a fourth or fifth, so the line rings in steps. M5-VOICE-05 (owner: \"lower and slower and more gravel to it and more of a high pitch or mid high shine\"): three semitones lower with darker formants, spoken slower (cast speeds about 0.87), gravel from an irregular 32 Hz vocal fry with a little rasp, the tuned comb moved up to 1320 Hz, and a crystal shine over the top: the voice above 1.8 kHz rung through a 2640 Hz comb and shimmering at 7 Hz. Struck-crystal chimes between words.",
       "brief": "Silicon crystalline beings with shifting internal light; interpret resonance as speech and evidence. Resonant: geometric frequency patterns.",
       "translated": true,
       "voice": {
@@ -1233,8 +1311,8 @@
         "accent": "gb"
       },
       "motion": {
-        "semitones": 0,
-        "formant": 1.02,
+        "semitones": -3,
+        "formant": 0.95,
         "drift": {
           "semitones": 0.5,
           "seconds": 2.0
@@ -1304,9 +1382,9 @@
           "mix": 0.0
         },
         "comb": {
-          "freq": 880,
-          "feedback": 0.6,
-          "mix": 0.3
+          "freq": 1320,
+          "feedback": 0.55,
+          "mix": 0.25
         },
         "chorus": {
           "voices": 0,
@@ -1317,6 +1395,20 @@
           "semitones": 0,
           "mix": 0.0,
           "delayMs": 0
+        },
+        "fry": {
+          "rate": 32,
+          "depth": 0.45,
+          "jitter": 0.45,
+          "grit": 0.1
+        },
+        "shine": {
+          "from": 1800,
+          "freq": 2640,
+          "feedback": 0.75,
+          "shift": 0,
+          "shimmer": 7,
+          "mix": 0.5
         }
       },
       "clicks": null,
@@ -1332,7 +1424,7 @@
       },
       "review": {
         "status": "candidate",
-        "note": ""
+        "note": "M5-VOICE-05: redone after the owner's redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")."
       },
       "samples": [
         {
@@ -1365,7 +1457,7 @@
     },
     "tessel": {
       "species": "species.tessel",
-      "note": "Synthetic: am_michael with some bf_emma, the pitch pulled 85% of the way to a 135 Hz monotone, then broken by sudden glitch steps of a third to a fifth; repeats at the same pitch (a buffer replaying). A 60 Hz ring and a short comb for the machine. Data beeps between words.",
+      "note": "Synthetic: am_michael with some bf_emma, a 60 Hz ring and a short comb for the machine, repeats at the same pitch (a buffer replaying), data beeps between words. M5-VOICE-05 (owner: \"I like the beeps, but more robotic\"): the pitch pulled 92% of the way to a 130 Hz monotone, and nearly half the voice through a channel vocoder on a square carrier held near that note (the buzz of a machine reading aloud); louder beeps. Low, square and level, where PIP is high and leaping and the translator is mid, dry and ring-modulated.",
       "brief": "Modular geometric synthetic people; repair versus replacement raises questions of identity. Tesscript: compact logic and symbols.",
       "translated": true,
       "voice": {
@@ -1410,8 +1502,8 @@
           "amount": 0
         },
         "flatten": {
-          "amount": 0.85,
-          "hz": 135
+          "amount": 0.92,
+          "hz": 130
         },
         "quantize": 0
       },
@@ -1451,7 +1543,7 @@
       "colour": {
         "ring": {
           "freq": 60,
-          "mix": 0.15
+          "mix": 0.2
         },
         "comb": {
           "freq": 400,
@@ -1467,6 +1559,17 @@
           "semitones": 0,
           "mix": 0.0,
           "delayMs": 0
+        },
+        "vocoder": {
+          "bands": 16,
+          "low": 120,
+          "high": 5000,
+          "mix": 0.45,
+          "carrier": "square",
+          "hz": 130,
+          "follow": 0.3,
+          "quantize": 0,
+          "noise": 0.1
         }
       },
       "clicks": null,
@@ -1474,7 +1577,7 @@
         "kinds": {
           "beep": 1
         },
-        "level": 0.26,
+        "level": 0.3,
         "atPauses": 0.45,
         "betweenPhrases": 0.6,
         "hz": 135,
@@ -1482,7 +1585,7 @@
       },
       "review": {
         "status": "candidate",
-        "note": ""
+        "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Close I like to beep and stuff, but we are more robotic\")."
       },
       "samples": [
         {
@@ -1632,8 +1735,8 @@
         "clickHz": 3200
       },
       "review": {
-        "status": "candidate",
-        "note": ""
+        "status": "approved",
+        "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
       },
       "samples": [
         {
@@ -1670,7 +1773,7 @@
     },
     "pelagi": {
       "species": "species.pelagi",
-      "note": "Through water and an exosuit: af_heart with some am_michael, placed in the middle, formants that waver like a colour pattern shifting (8% at 1.8 Hz), a gentle wobble, one chorus voice for the suit speaker. Burbles and bubbles between words.",
+      "note": "Through water and an exosuit: af_heart with some am_michael, placed in the middle, formants that waver like a colour pattern shifting, a gentle wobble, one chorus voice for the suit speaker; burbles and bubbles between words. M5-VOICE-05 (owner: \"close, but should be more muffled\"): the voice now comes through water: a 2.8 kHz muffle at 24 dB per octave (on top of the translator band) and a boomy lift at 350 Hz.",
       "brief": "Aquatic cephalopod people in powered exosuits; colour patterns communicate intent. Prismcant: colour and shape tags.",
       "translated": true,
       "voice": {
@@ -1771,6 +1874,26 @@
           "semitones": 0,
           "mix": 0.0,
           "delayMs": 0
+        },
+        "body": {
+          "lowpass": 2800,
+          "peaks": [
+            {
+              "freq": 350,
+              "gain": 0.6,
+              "q": 1.2
+            }
+          ],
+          "comb": {
+            "freq": 200,
+            "feedback": 0,
+            "mix": 0
+          },
+          "room": {
+            "ms": [],
+            "decay": 0,
+            "mix": 0
+          }
         }
       },
       "clicks": null,
@@ -1787,7 +1910,7 @@
       },
       "review": {
         "status": "candidate",
-        "note": ""
+        "note": "M5-VOICE-05: more muffled after the owner's redo (\"This is close, but I think it should be more muffled\")."
       },
       "samples": [
         {
@@ -1932,8 +2055,8 @@
         "clickHz": 3200
       },
       "review": {
-        "status": "candidate",
-        "note": ""
+        "status": "approved",
+        "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
       },
       "samples": [
         {
