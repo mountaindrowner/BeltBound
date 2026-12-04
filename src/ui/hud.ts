@@ -1,4 +1,5 @@
 import { actionBar, alertIcon, chipHint, distanceText, heatIcon, KIND_ICON, STATUS_ICON, STATUS_WORDS, toastIcon, toastShort, vitalsView, withControlSide, type ActionSlot, type BossBarView, type HudIcon, type HudView, type ObjectiveChip, type SpeedGauge, type TargetView } from '../application/selectors.ts';
+import type { CombatAlert } from '../application/combat-clarity.ts';
 import type { StickView } from '../platform/input/touch-controls.ts';
 import type { Rect } from '../render/edge-markers.ts';
 import { el } from './dom.ts';
@@ -15,7 +16,7 @@ import './flight-hud.css';
  */
 
 /** The HUD boxes edge markers must not sit under (M4-12). */
-const BOX_IDS = ['status', 'objective', 'expedition', 'boss-bar', 'banners', 'top-buttons', 'minimap', 'course', 'target-card', 'action-cluster', 'sector-name', 'coach'] as const;
+const BOX_IDS = ['status', 'objective', 'expedition', 'boss-bar', 'banners', 'top-buttons', 'minimap', 'course', 'target-card', 'action-cluster', 'sector-name', 'coach', 'combat-alert'] as const;
 /** The boxes the target chip keeps off. */
 const CHIP_AVOID = ['status', 'objective', 'expedition', 'boss-bar', 'banners', 'top-buttons', 'minimap', 'course', 'action-cluster', 'toast'] as const;
 /** HUD geometry is re-measured this often (frames), and at once after a layout change. */
@@ -41,7 +42,13 @@ export interface HudCallbacks {
   readonly onObjective: () => void;
   /** The info button on the target chip or the boss bar. */
   readonly onInfo: () => void;
+  /** The combat alert's "Back to flight" (shown only over a sheet that does not pause the game): close that sheet. */
+  readonly onBackToFlight: () => void;
 }
+
+/** How long the combat-start banner shows (ms), and longer when it sits over a sheet so there is time to tap it. */
+export const COMBAT_ALERT_MS = 2600;
+export const COMBAT_ALERT_OVER_SHEET_MS = 6000;
 
 const rectOf = (node: Element | null): Rect | null => {
   if (!node || (node instanceof HTMLElement && node.hidden) || node.closest('[hidden]')) return null;
@@ -96,6 +103,13 @@ export class Hud {
   private readonly shipAlert = el('ship-alert');
   private readonly alertIconEl = el('alert-icon');
   private readonly alertText = el('alert-text');
+  private readonly outages = el('outages');
+  private readonly combatAlertEl = el('combat-alert');
+  private readonly combatEdge = el('combat-edge');
+  private readonly combatTitle = el('combat-alert-title');
+  private readonly combatLine = el('combat-alert-line');
+  private readonly combatBack = el<HTMLButtonElement>('combat-alert-back');
+  private combatTimer = 0;
   private readonly sectorName = el('sector-name');
   private readonly comms = el<HTMLButtonElement>('btn-comms');
   private readonly commsCount = el('comms-count');
@@ -142,6 +156,10 @@ export class Hud {
     this.objective.addEventListener('click', () => callbacks.onObjective());
     el('btn-info').addEventListener('click', () => callbacks.onInfo());
     el('boss-info').addEventListener('click', () => callbacks.onInfo());
+    this.combatBack.addEventListener('click', () => {
+      this.hideCombatAlert();
+      callbacks.onBackToFlight();
+    });
     const hull = el('btn-hull');
     hull.hidden = !reviewMode;
     hull.addEventListener('click', () => callbacks.onNextHull());
@@ -197,6 +215,38 @@ export class Hud {
     this.toastTimer = window.setTimeout(() => {
       this.toast.hidden = true;
     }, Math.max(1600, Math.min(ms, 4000)));
+  }
+
+  /**
+   * A fight has started (M6-COMBAT-03): the "UNDER ATTACK" banner with who started it, over everything (the menu sheets
+   * included), and a coral frame round the screen's edge that pulses twice (once, steady, with Reduce motion or Screen
+   * effects off; never a full-screen flash). `overSheet`: a sheet that does not pause the game covers the flight HUD, so
+   * the banner offers "Back to flight". Once per engagement: the caller decides when (src/application/combat-clarity.ts).
+   */
+  combatAlert(alert: CombatAlert, overSheet: boolean): void {
+    setText(this.combatTitle, alert.title);
+    setText(this.combatLine, alert.line);
+    this.combatAlertEl.classList.toggle('boss', alert.boss);
+    this.combatAlertEl.setAttribute('aria-label', `${alert.title}: ${alert.line}`);
+    this.combatBack.hidden = !overSheet;
+    for (const node of [this.combatAlertEl, this.combatEdge]) {
+      node.classList.remove('show');
+      node.hidden = false;
+      void node.offsetWidth;
+      node.classList.add('show');
+    }
+    window.clearTimeout(this.combatTimer);
+    this.combatTimer = window.setTimeout(() => this.hideCombatAlert(), overSheet ? COMBAT_ALERT_OVER_SHEET_MS : COMBAT_ALERT_MS);
+  }
+
+  hideCombatAlert(): void {
+    window.clearTimeout(this.combatTimer);
+    this.combatAlertEl.hidden = true;
+    this.combatEdge.hidden = true;
+  }
+
+  get combatAlertShown(): boolean {
+    return !this.combatAlertEl.hidden;
   }
 
   /** The sector's name, shown on arrival and fading after a few seconds. */
@@ -351,6 +401,27 @@ export class Hud {
       setIcon(this.alertIconEl, alertIcon(view.alert));
       this.shipAlert.setAttribute('aria-label', view.alert);
     }
+    // Your knocked-out systems (M6-COMBAT-03): an icon, the countdown, a bar running down, and why.
+    this.outages.hidden = view.outages.length === 0;
+    const outageKey = view.outages.map((o) => `${o.system}:${o.seconds}:${Math.round(o.left * 20)}`).join('|');
+    if (this.outages.dataset['key'] !== outageKey) {
+      this.outages.dataset['key'] = outageKey;
+      this.outages.replaceChildren(
+        ...view.outages.map((o) => {
+          const row = document.createElement('div');
+          row.className = 'outage';
+          row.dataset['system'] = o.system;
+          const bar = Object.assign(document.createElement('span'), { className: 'bar' });
+          const fill = document.createElement('i');
+          fill.style.width = `${Math.round(o.left * 100)}%`;
+          bar.append(fill);
+          bar.setAttribute('aria-hidden', 'true');
+          row.append(icon(o.icon, 24), Object.assign(document.createElement('b'), { textContent: o.label }), bar, Object.assign(document.createElement('small'), { textContent: o.reason }));
+          row.setAttribute('aria-label', `${o.label}. ${o.reason}`);
+          return row;
+        }),
+      );
+    }
 
     // ---- Scan pulse, phase screen.
     const bar = actionBar(target);
@@ -373,6 +444,23 @@ export class Hud {
     if (bar.primary) {
       this.renderAct(bar.primary, true, 10);
       shown.add(bar.primary.slot);
+    }
+    // Your guns' state on the big button (M6-COMBAT-03): lit while they fire, with how many bear.
+    const fireButton = bar.primary !== null && (bar.primary.action.kind === 'cease' || bar.primary.action.kind === 'attack') ? this.acts[bar.primary.slot] : null;
+    for (const b of Object.values(this.acts)) if (b !== fireButton) delete b.dataset['fire'];
+    if (fireButton) {
+      fireButton.dataset['fire'] = view.fire?.mode ?? '';
+      let badge = fireButton.querySelector<HTMLElement>('.guns');
+      const count = view.fire !== null && view.fire.mode === 'firing' && view.fire.total > 1 ? `${view.fire.bearing}/${view.fire.total}` : '';
+      if (count !== '' && badge === null) {
+        badge = Object.assign(document.createElement('b'), { className: 'guns' });
+        badge.setAttribute('aria-hidden', 'true');
+        fireButton.append(badge);
+      }
+      if (badge) {
+        badge.hidden = count === '';
+        setText(badge, count);
+      }
     }
     bar.extras.forEach((s, i) => {
       this.renderAct(s, false, 6 - i);

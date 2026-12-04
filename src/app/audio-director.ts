@@ -1,5 +1,5 @@
 import { audioManifest } from '../audio/manifest.ts';
-import { bossCharging, cueForEventIn, jumpCue, loopLevels, MIN_GAP_MS, nextMood, playerFires, systemCues, telegraphCue, wantedMood, type Mood } from '../audio/routing.ts';
+import { bossCharging, cueForEventIn, ENGAGED_CUE, jumpCue, levelForEvent, loopLevels, MIN_GAP_MS, nextMood, playerFires, systemCues, telegraphCue, wantedMood, type Mood } from '../audio/routing.ts';
 import type { Content } from '../domain/content-types.ts';
 import type { GameEvent, GameState } from '../domain/state.ts';
 import { phaseActive, subsystemDown } from '../domain/systems.ts';
@@ -29,12 +29,17 @@ export class AudioDirector {
     this.now = now;
   }
 
-  cue(id: string): void {
+  cue(id: string, level = 1): void {
     const t = this.now();
     const gap = MIN_GAP_MS[id] ?? 30;
     if (t - (this.lastPlayed.get(id) ?? -Infinity) < gap) return;
     this.lastPlayed.set(id, t);
-    this.engine.play(id);
+    this.engine.play(id, level);
+  }
+
+  /** A fight has started (M6-COMBAT-03): the sting, once per engagement (the caller decides when). */
+  engaged(): void {
+    this.cue(ENGAGED_CUE);
   }
 
   onEvents(events: readonly GameEvent[], state: GameState): void {
@@ -46,7 +51,7 @@ export class AudioDirector {
         this.cue('combat.enemy-fire');
       }
       const id = cueForEventIn(this.content, state, e);
-      if (id) this.cue(id);
+      if (id) this.cue(id, levelForEvent(e));
     }
   }
 
@@ -78,7 +83,7 @@ export class AudioDirector {
     this.systemsBefore = systemsNow;
     for (const fire of paused ? [] : playerFires(this.content, state)) {
       if (t < (this.nextShotAt.get(fire.slot) ?? 0)) continue;
-      this.engine.play(fire.cue);
+      this.engine.play(fire.cue, fire.level);
       this.nextShotAt.set(fire.slot, t + 1000 / fire.perSecond);
     }
     const system = this.content.sectors.get(state.sectorId)!.system;

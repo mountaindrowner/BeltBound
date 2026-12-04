@@ -544,7 +544,7 @@
     {
       "id": "combat.autocannon",
       "group": "effects",
-      "gain": 0.62,
+      "gain": 1,
       "layers": [
         {
           "kind": "noise",
@@ -579,13 +579,13 @@
       ],
       "sample": {
         "file": "combat.autocannon.mp3",
-        "gain": 0.169
+        "gain": 0.327
       }
     },
     {
       "id": "combat.pulse-laser",
       "group": "effects",
-      "gain": 0.36,
+      "gain": 0.59,
       "layers": [
         {
           "kind": "tone",
@@ -606,7 +606,7 @@
       ],
       "sample": {
         "file": "combat.pulse-laser.mp3",
-        "gain": 0.229
+        "gain": 0.378
       }
     },
     {
@@ -798,6 +798,77 @@
         "file": "combat.alarm.mp3",
         "gain": 0.425
       }
+    },
+    {
+      "id": "combat.engaged",
+      "group": "effects",
+      "gain": 0.31,
+      "layers": [
+        {
+          "kind": "noise",
+          "color": "brown",
+          "attack": 0.002,
+          "hold": 0.04,
+          "release": 0.2,
+          "gain": 0.8,
+          "filter": {
+            "type": "lowpass",
+            "from": 1400,
+            "to": 200,
+            "q": 1
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 294,
+          "to": 294,
+          "attack": 0.003,
+          "hold": 0.09,
+          "release": 0.03,
+          "gain": 0.45,
+          "filter": {
+            "type": "lowpass",
+            "from": 2200,
+            "to": 2200,
+            "q": 1
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "square",
+          "from": 440,
+          "to": 415,
+          "start": 0.13,
+          "attack": 0.003,
+          "hold": 0.2,
+          "release": 0.12,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "from": 2600,
+            "to": 1600,
+            "q": 1.5
+          }
+        },
+        {
+          "kind": "tone",
+          "wave": "sawtooth",
+          "from": 110,
+          "to": 70,
+          "start": 0.13,
+          "attack": 0.003,
+          "hold": 0.08,
+          "release": 0.2,
+          "gain": 0.4,
+          "filter": {
+            "type": "lowpass",
+            "from": 600,
+            "to": 300,
+            "q": 1
+          }
+        }
+      ]
     },
     {
       "id": "combat.disabled",
@@ -1919,7 +1990,7 @@
       "id": "combat.plasma",
       "group": "effects",
       "ui": false,
-      "gain": 0.3,
+      "gain": 0.54,
       "layers": [
         {
           "kind": "tone",
@@ -1956,7 +2027,7 @@
       ],
       "sample": {
         "file": "combat.plasma.mp3",
-        "gain": 0.202
+        "gain": 0.43
       }
     },
     {

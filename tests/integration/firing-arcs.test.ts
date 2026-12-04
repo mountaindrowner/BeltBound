@@ -91,17 +91,21 @@ describe('firing arcs (M6-COMBAT-01)', () => {
     expect(relativeBearing(0, 0, 0, -100, 0)).toBeCloseTo(-Math.PI / 2);
   });
 
-  it('a turret tracks its target inside its arc and rests at the edge of its blind arc; a fixed gun points along the nose', () => {
+  it('a turret tracks its target inside its arc and rests at the edge of its blind arc; a fixed gun gimbals inside its cone (M6-COMBAT-03)', () => {
     for (const deg of [-140, -60, 0, 35, 120]) expect(mountAim(rules, 'turret', deg * DEG)).toBeCloseTo(deg * DEG);
     // Dead astern (blind): it swings as far as it goes, to the nearer edge (150° either way).
     expect(Math.abs(mountAim(rules, 'turret', 179 * DEG))).toBeCloseTo(150 * DEG);
     expect(mountAim(rules, 'turret', 170 * DEG)).toBeCloseTo(150 * DEG);
     expect(mountAim(rules, 'turret', -170 * DEG)).toBeCloseTo(-150 * DEG);
-    // A side gun swivels on its own flank; a fixed gun never turns.
+    // A side gun swivels on its own flank; a fixed gun gimbals inside its 40° cone and parks on the cone's edge when the
+    // target is outside it (the owner's rule: the gun's movement shows what it cannot reach).
     expect(mountAim(rules, 'starboard', 60 * DEG)).toBeCloseTo(60 * DEG);
     expect(mountAim(rules, 'starboard', -90 * DEG)).toBeCloseTo(-20 * DEG);
-    expect(mountAim(rules, 'fixed', 15 * DEG)).toBe(0);
-    expect(mountAim(rules, 'fixed', -90 * DEG)).toBe(0);
+    expect(mountAim(rules, 'fixed', 15 * DEG)).toBeCloseTo(15 * DEG);
+    expect(mountAim(rules, 'fixed', -90 * DEG)).toBeCloseTo(-20 * DEG);
+    expect(mountAim(rules, 'fixed', 170 * DEG)).toBeCloseTo(20 * DEG);
+    // An all-round mount always follows.
+    expect(mountAim(rules, 'omni', 135 * DEG)).toBeCloseTo(135 * DEG);
     // Hull mounts come from content: the Jackal's turret on top and a gun on each flank; the Kestrel's fixed nose gun.
     expect(content.hulls.get('hull.ragline.jackal')!.slots.filter((x) => x.type === 'weapon').map((x) => x.mount)).toEqual(['turret', 'port', 'starboard']);
     expect(content.hulls.get('hull.union.kestrel')!.slots.find((x) => x.type === 'weapon')!.mount).toBe('fixed');
@@ -124,7 +128,7 @@ describe('firing arcs (M6-COMBAT-01)', () => {
     const shot = fire(ahead, 15, STEER_NORTH);
     expect(hits(shot.events)).toBe(1);
     expect(selectTarget(content, ahead)!.action).toMatchObject({ kind: 'cease', reason: 'Your guns are firing' });
-    expect(playerFires(content, ahead)).toEqual([{ cue: 'combat.autocannon', perSecond: 2, slot: 'weapon-1' }]);
+    expect(playerFires(content, ahead)).toEqual([{ cue: 'combat.autocannon', perSecond: 2, slot: 'weapon-1', level: 1 }]);
   });
 
   it('a side gun cannot fire across the hull; a turret on top tracks round to the flank', () => {

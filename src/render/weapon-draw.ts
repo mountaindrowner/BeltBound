@@ -11,8 +11,9 @@ type G = Phaser.GameObjects.Graphics;
 /**
  * One bolt `progress` (0..1) of the way from (x0, y0) to (x1, y1): ours a long dash, outlined teal, with a solid trail;
  * theirs a diamond head, outlined coral, with a broken trail. `core` is the weapon's own colour; `length` its dash.
+ * `rimmed` (the player's own guns, M6-COMBAT-03): a dark rim under the outline and a longer, brighter trail.
  */
-export function drawBolt(g: G, side: ShotSide, x0: number, y0: number, x1: number, y1: number, progress: number, core: number, length: number): void {
+export function drawBolt(g: G, side: ShotSide, x0: number, y0: number, x1: number, y1: number, progress: number, core: number, length: number, rimmed = false): void {
   const look = SIDE_LOOKS[side];
   const d = Math.hypot(x1 - x0, y1 - y0) || 1;
   const ux = (x1 - x0) / d;
@@ -20,9 +21,9 @@ export function drawBolt(g: G, side: ShotSide, x0: number, y0: number, x1: numbe
   const hx = Math.round(x0 + ux * d * progress);
   const hy = Math.round(y0 + uy * d * progress);
   // The trail: a solid fading line (ours) or dots with gaps (theirs), behind the head.
-  const trail = Math.min(d * progress, side === 'ours' ? 10 : 12);
+  const trail = Math.min(d * progress, side === 'ours' ? (rimmed ? 16 : 10) : 12);
   if (look.trailStyle === 'solid') {
-    if (trail > 1) g.lineStyle(1, look.trail, 0.55).lineBetween(hx, hy, Math.round(hx - ux * trail), Math.round(hy - uy * trail));
+    if (trail > 1) g.lineStyle(rimmed ? 2 : 1, look.trail, rimmed ? 0.7 : 0.55).lineBetween(hx, hy, Math.round(hx - ux * trail), Math.round(hy - uy * trail));
   } else {
     for (let k = 4; k <= trail; k += 4) g.fillStyle(look.trail, 1 - k / 16).fillRect(Math.round(hx - ux * k), Math.round(hy - uy * k), 1, 1);
   }
@@ -30,6 +31,8 @@ export function drawBolt(g: G, side: ShotSide, x0: number, y0: number, x1: numbe
     const len = Math.max(3, length);
     const tx = Math.round(hx - ux * len);
     const ty = Math.round(hy - uy * len);
+    // The player's own: a dark rim first (5 px wide), so the dash stands off any sky.
+    if (rimmed) g.lineStyle(5, look.rim, 1).lineBetween(tx, ty, hx, hy);
     // Outline first (3 px wide), the core on top (1 px): a pale dash in a teal border.
     g.lineStyle(3, look.outline, 1).lineBetween(tx, ty, hx, hy);
     g.lineStyle(1, core, 1).lineBetween(tx, ty, hx, hy);
@@ -43,9 +46,10 @@ export function drawBolt(g: G, side: ShotSide, x0: number, y0: number, x1: numbe
 
 /**
  * A beam from (x0, y0) to (x1, y1): its own colour and core in the middle; edged on both sides by the side's outline,
- * solid for ours and broken (dashed) for theirs. `width` is the beam's own body.
+ * solid for ours and broken (dashed) for theirs. `width` is the beam's own body. `rimmed` (the player's own guns): a
+ * dark rim outside the outline on both sides.
  */
-export function drawBeam(g: G, side: ShotSide, x0: number, y0: number, x1: number, y1: number, colour: number, core: number, width: number, alpha = 1): void {
+export function drawBeam(g: G, side: ShotSide, x0: number, y0: number, x1: number, y1: number, colour: number, core: number, width: number, alpha = 1, rimmed = false): void {
   const look = SIDE_LOOKS[side];
   const d = Math.hypot(x1 - x0, y1 - y0) || 1;
   const nx = -(y1 - y0) / d;
@@ -54,6 +58,7 @@ export function drawBeam(g: G, side: ShotSide, x0: number, y0: number, x1: numbe
   for (const s of [-1, 1]) {
     const ox = Math.round(nx * off * s);
     const oy = Math.round(ny * off * s);
+    if (rimmed) g.lineStyle(1, look.rim, alpha).lineBetween(x0 + Math.round(nx * (off + 1) * s), y0 + Math.round(ny * (off + 1) * s), x1 + Math.round(nx * (off + 1) * s), y1 + Math.round(ny * (off + 1) * s));
     if (look.trailStyle === 'solid') g.lineStyle(1, look.outline, alpha).lineBetween(x0 + ox, y0 + oy, x1 + ox, y1 + oy);
     else {
       const ux = (x1 - x0) / d;
@@ -65,10 +70,19 @@ export function drawBeam(g: G, side: ShotSide, x0: number, y0: number, x1: numbe
   g.lineStyle(1, core, alpha).lineBetween(x0, y0, x1, y1);
 }
 
-/** A muzzle flash at the gun: a pale cross (ours) or a coral star (theirs), `size` 1 (small) or 2 (a heavy gun). */
-export function drawFlash(g: G, side: ShotSide, x: number, y: number, size = 1): void {
+/**
+ * A muzzle flash at the gun: a pale cross (ours) or a coral star (theirs), `size` 1 (small) to 3 (the player's heavy
+ * gun). `rimmed` (the player's own guns, M6-COMBAT-03): a dark-rimmed 5-pixel core and diagonal sparks, so your own
+ * fire reads bigger than anything shot at you.
+ */
+export function drawFlash(g: G, side: ShotSide, x: number, y: number, size = 1, rimmed = false): void {
   const look = SIDE_LOOKS[side];
   const r = 1 + size;
+  if (rimmed) {
+    g.fillStyle(look.rim, 1).fillRect(x - 3, y - 2, 7, 5).fillRect(x - 2, y - 3, 5, 7);
+    g.fillStyle(look.outline, 1).fillRect(x - 2, y - 2, 5, 5);
+    for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) g.fillRect(x + dx * (r - 1), y + dy * (r - 1), 1, 1);
+  }
   g.fillStyle(look.flash, 1).fillRect(x - 1, y - 1, 3, 3);
   if (look.flashShape === 'cross') {
     g.fillStyle(look.outline, 1).fillRect(x - r - 1, y, 2, 1).fillRect(x + r, y, 2, 1).fillRect(x, y - r - 1, 1, 2).fillRect(x, y + r, 1, 2);

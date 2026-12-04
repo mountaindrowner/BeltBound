@@ -1,0 +1,418 @@
+[
+  {
+    "id": "combat.autocannon",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.1610204081632653,
+    "peakDb": -12.558649891749184,
+    "rmsDb": -28.703593148667117
+  },
+  {
+    "id": "combat.pulse-laser",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.21201814058956917,
+    "peakDb": -14.130620836659508,
+    "rmsDb": -27.283609514846958
+  },
+  {
+    "id": "combat.ion",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.2850113378684807,
+    "peakDb": -10.733354668390584,
+    "rmsDb": -21.815040686605442
+  },
+  {
+    "id": "combat.enemy-fire",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.19201814058956915,
+    "peakDb": -16.008624946931803,
+    "rmsDb": -33.034506402207754
+  },
+  {
+    "id": "combat.shield-hit",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.28201814058956914,
+    "peakDb": -16.64895812705103,
+    "rmsDb": -29.96217320518657
+  },
+  {
+    "id": "combat.hull-hit",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.3110204081632653,
+    "peakDb": -11.057137954442101,
+    "rmsDb": -27.712969115984727
+  },
+  {
+    "id": "combat.alarm",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.4950113378684807,
+    "peakDb": -12.195186646843696,
+    "rmsDb": -18.83044384635803
+  },
+  {
+    "id": "combat.disabled",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.8050113378684808,
+    "peakDb": -10.67265662868814,
+    "rmsDb": -22.9981461510414
+  },
+  {
+    "id": "combat.explosion",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 1.123015873015873,
+    "peakDb": -1.694714837249041,
+    "rmsDb": -18.773134232116096
+  },
+  {
+    "id": "combat.boarding",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.52,
+    "peakDb": -14.359457115375779,
+    "rmsDb": -33.8314954941371
+  },
+  {
+    "id": "combat.captured",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.953015873015873,
+    "peakDb": -12.753553846915155,
+    "rmsDb": -19.680136609874566
+  },
+  {
+    "id": "combat.telegraph",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.68,
+    "peakDb": -12.468182225905784,
+    "rmsDb": -22.913811863018676
+  },
+  {
+    "id": "combat.boss-phase",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 1.42,
+    "peakDb": -8.143700676504931,
+    "rmsDb": -18.967235369512267
+  },
+  {
+    "id": "combat.missile-launch",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.45501133786848075,
+    "peakDb": -14.554140551728302,
+    "rmsDb": -33.12847570592282
+  },
+  {
+    "id": "combat.missile-hit",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.49201814058956916,
+    "peakDb": -9.230110908635073,
+    "rmsDb": -27.04978499741241
+  },
+  {
+    "id": "combat.point-defence",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.46201814058956914,
+    "peakDb": -19.877677172977265,
+    "rmsDb": -39.3478168221737
+  },
+  {
+    "id": "combat.railgun",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.3610204081632653,
+    "peakDb": -11.57790903590289,
+    "rmsDb": -31.11298678585257
+  },
+  {
+    "id": "combat.plasma",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.21201814058956917,
+    "peakDb": -20.554418554659563,
+    "rmsDb": -40.841521256417
+  },
+  {
+    "id": "combat.shield-resist",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.41,
+    "peakDb": -16.37691180809418,
+    "rmsDb": -30.27695778713297
+  },
+  {
+    "id": "combat.deflect",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.2510204081632653,
+    "peakDb": -18.609448305458034,
+    "rmsDb": -37.52444961789018
+  },
+  {
+    "id": "combat.overheat",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 1.02,
+    "peakDb": -9.163411448117568,
+    "rmsDb": -19.84427084595146
+  },
+  {
+    "id": "combat.cooldown",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.64,
+    "peakDb": -13.876268864070136,
+    "rmsDb": -27.59508872121995
+  },
+  {
+    "id": "combat.subsystem-down",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.5820181405895691,
+    "peakDb": -9.190201762049822,
+    "rmsDb": -23.109000963583874
+  },
+  {
+    "id": "combat.subsystem-up",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.5600226757369614,
+    "peakDb": -17.30415768575288,
+    "rmsDb": -28.403314796594408
+  },
+  {
+    "id": "combat.phase-on",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.65,
+    "peakDb": -12.145418739201899,
+    "rmsDb": -20.74106845703885
+  },
+  {
+    "id": "combat.phase-off",
+    "group": "effects",
+    "source": "synth",
+    "seconds": 0.5720181405895691,
+    "peakDb": -12.98907377429412,
+    "rmsDb": -22.04437098525295
+  },
+  {
+    "id": "combat.autocannon.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 0.22002267573696146,
+    "peakDb": -18.665612786222304,
+    "rmsDb": -30.757606959541718
+  },
+  {
+    "id": "combat.pulse-laser.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 0.3,
+    "peakDb": -16.366826573245234,
+    "rmsDb": -29.067673223106944
+  },
+  {
+    "id": "combat.ion.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 0.4,
+    "peakDb": -10.591565160196259,
+    "rmsDb": -22.728841498374802
+  },
+  {
+    "id": "combat.enemy-fire.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 0.32,
+    "peakDb": -23.20182248072218,
+    "rmsDb": -34.64076402469169
+  },
+  {
+    "id": "combat.shield-hit.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 0.42,
+    "peakDb": -14.782946803500552,
+    "rmsDb": -30.798249156571455
+  },
+  {
+    "id": "combat.hull-hit.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 0.46,
+    "peakDb": -14.069336881236804,
+    "rmsDb": -28.66860387917884
+  },
+  {
+    "id": "combat.alarm.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 0.6800226757369614,
+    "peakDb": -8.774486419937045,
+    "rmsDb": -19.213691991339104
+  },
+  {
+    "id": "combat.disabled.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 1.26,
+    "peakDb": -11.618467492628595,
+    "rmsDb": -23.201505142611232
+  },
+  {
+    "id": "combat.explosion.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 1.66,
+    "peakDb": -4.445700010603141,
+    "rmsDb": -18.957572676934124
+  },
+  {
+    "id": "combat.boarding.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 1.2419727891156462,
+    "peakDb": -16.253386152047035,
+    "rmsDb": -33.952899112327856
+  },
+  {
+    "id": "combat.captured.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 1.26,
+    "peakDb": -3.585418235582554,
+    "rmsDb": -19.96356102750178
+  },
+  {
+    "id": "combat.telegraph.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 1.06,
+    "peakDb": -11.772666612732607,
+    "rmsDb": -23.098998809259555
+  },
+  {
+    "id": "combat.boss-phase.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 1.51,
+    "peakDb": -8.627059603969476,
+    "rmsDb": -19.163610593757998
+  },
+  {
+    "id": "combat.missile-launch.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 0.7401814058956916,
+    "peakDb": -14.326058123226717,
+    "rmsDb": -28.559633407046814
+  },
+  {
+    "id": "combat.missile-hit.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 1.01,
+    "peakDb": -12.264035695849307,
+    "rmsDb": -26.287606216504912
+  },
+  {
+    "id": "combat.point-defence.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 0.81,
+    "peakDb": -11.992029600852177,
+    "rmsDb": -29.571565507214007
+  },
+  {
+    "id": "combat.railgun.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 0.8838548752834468,
+    "peakDb": -7.195964183609331,
+    "rmsDb": -23.462657253747107
+  },
+  {
+    "id": "combat.plasma.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 0.2957142857142857,
+    "peakDb": -15.431122192889093,
+    "rmsDb": -30.073711334936668
+  },
+  {
+    "id": "combat.shield-resist.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 0.5600226757369614,
+    "peakDb": -20.723153198903095,
+    "rmsDb": -31.550391055381816
+  },
+  {
+    "id": "combat.deflect.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 0.51,
+    "peakDb": -17.838195366513283,
+    "rmsDb": -31.44867522521568
+  },
+  {
+    "id": "combat.overheat.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 0.76,
+    "peakDb": -10.312126691566974,
+    "rmsDb": -22.589633380181855
+  },
+  {
+    "id": "combat.cooldown.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 0.81,
+    "peakDb": -11.915164565444424,
+    "rmsDb": -27.402242982484644
+  },
+  {
+    "id": "combat.subsystem-down.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 0.91,
+    "peakDb": -7.424492912760999,
+    "rmsDb": -22.2486531614432
+  },
+  {
+    "id": "combat.subsystem-up.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 0.66,
+    "peakDb": -12.96036484659963,
+    "rmsDb": -26.628932877668213
+  },
+  {
+    "id": "combat.phase-on.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 0.8573696145124716,
+    "peakDb": -7.427155074221972,
+    "rmsDb": -23.24440935177785
+  },
+  {
+    "id": "combat.phase-off.sample",
+    "group": "effects",
+    "source": "sample",
+    "seconds": 0.730249433106576,
+    "peakDb": -4.633668887978613,
+    "rmsDb": -25.2880584987976
+  }
+]

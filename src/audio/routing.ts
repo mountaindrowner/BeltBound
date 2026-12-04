@@ -257,9 +257,13 @@ export const MIN_GAP_MS: Readonly<Record<string, number>> = {
   // A wave launches several raiders in one tick: one alarm.
   'combat.alarm': 400,
   'combat.explosion': 120,
-  'combat.shield-hit': 170,
-  'combat.hull-hit': 170,
-  'combat.enemy-fire': 140,
+  // A hostile's continuous fire lands every tick: its shot sound and your hit sounds are spaced so your own guns (two a
+  // second on the starter cannon) are not buried under them (M6-COMBAT-03, docs/testing/evidence/m6-combat-03/report.md).
+  'combat.shield-hit': 220,
+  'combat.hull-hit': 220,
+  'combat.enemy-fire': 250,
+  // Once per engagement anyway (src/application/combat-clarity.ts); the gap only guards a double call.
+  'combat.engaged': 2000,
   'industry.drone': 400,
   'ui.select': 60,
   // Hostile hits arrive every tick a gun connects: an occasional shimmer or ricochet, not a buzz.
@@ -338,6 +342,31 @@ export interface WeaponFire {
   readonly perSecond: number;
 }
 
+/**
+ * Your fire louder than theirs (M6-COMBAT-03; owner: "what the player shoots should be a little bigger, louder, more
+ * obvious and flashier than what the enemy does"; the playtester: "the enemy firing is louder"). The player's gun cues
+ * are mixed hot in content/audio.json (their own cues, nobody else plays them); a cue both sides play (a missile launch)
+ * is scaled here by who fired it. Measured per side in docs/testing/evidence/m6-combat-03/report.md and held by
+ * tests/unit/combat-clarity.test.ts: every player shot sits at least 3 dB over a hostile shot with its hit sound.
+ */
+export const SHOT_LEVEL: Readonly<Record<'player' | 'hostile', Readonly<Record<string, number>>>> = {
+  player: { 'combat.missile-launch': 1.8 },
+  hostile: { 'combat.missile-launch': 0.6 },
+};
+
+/** The level a cue plays at for one side (1 unless SHOT_LEVEL scales it). */
+export function shotLevel(side: 'player' | 'hostile', cue: string): number {
+  return SHOT_LEVEL[side][cue] ?? 1;
+}
+
+/** The level an event's cue plays at: a hostile's missile launch is theirs; everything else plays as mixed. */
+export function levelForEvent(e: GameEvent): number {
+  return e.type === 'MissileLaunched' && e.from !== 'player' ? shotLevel('hostile', 'combat.missile-launch') : 1;
+}
+
+/** The sting as a fight starts (once per engagement, src/application/combat-clarity.ts `stepEngagement`). */
+export const ENGAGED_CUE = 'combat.engaged';
+
 const WEAPON_CUE: Readonly<Record<string, WeaponFire>> = {
   // M6-COMBAT-01: the starter guns fire slower, bigger shots (content/modules.json cadences).
   'module.weapon.autocannon-mk1': { cue: 'combat.autocannon', perSecond: 2 },
@@ -359,12 +388,12 @@ export function weaponCue(module: string): WeaponFire {
  * mount's arc: the combat rule), by slot, with its cue and cadence: a gun that fires shots sounds at its own cadence
  * (a Precision edition faster), a beam at its cue's beat. The director keeps one cadence clock per slot.
  */
-export function playerFires(content: Content, state: GameState): readonly (WeaponFire & { readonly slot: string })[] {
+export function playerFires(content: Content, state: GameState): readonly (WeaponFire & { readonly slot: string; readonly level: number })[] {
   const enemy = hostileById(state, state.target);
   if (!state.combat.firing || !enemy || state.dockedAt !== null || !gunsLive(state)) return [];
   return playerGunsOn(content, state, shipStats(content, state), enemy).map((w) => {
     const cue = weaponCue(w.module);
-    return { cue: cue.cue, perSecond: w.def.cadenceTicks > 1 ? Math.round((SIM_HZ * 100) / w.def.cadenceTicks) / 100 : cue.perSecond, slot: w.slot };
+    return { cue: cue.cue, perSecond: w.def.cadenceTicks > 1 ? Math.round((SIM_HZ * 100) / w.def.cadenceTicks) / 100 : cue.perSecond, slot: w.slot, level: shotLevel('player', cue.cue) };
   });
 }
 

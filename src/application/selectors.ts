@@ -33,6 +33,7 @@ import { DAMAGE_TYPES, SUBSYSTEMS, type CombatRulesDef, type DamageType, type En
 import { hardnessWords, rockLook, type SizeClass } from '../domain/rock-looks.ts';
 import { edgeDepth } from '../domain/edge.ts';
 import { layoutText, plainText, type TextPage } from './text-layout.ts';
+import { fireView, OUTAGE_WORDS, outageViews, type FireView, type OutageView } from './combat-clarity.ts';
 
 /** Read-only views for the UI. The UI never recomputes game rules itself. */
 
@@ -55,15 +56,19 @@ export interface HudView {
   readonly comms: { readonly count: number; readonly from: string } | null;
   /** The shared heat budget (masterplan §8): a percent, a level for colour, and words that say it without colour. */
   readonly heat: { readonly percent: number; readonly level: 'cool' | 'warm' | 'hot' | 'locked'; readonly label: string };
-  /** A knocked-out subsystem of yours and missiles coming in, as one line (null when nothing is wrong). */
+  /** Missiles coming in, a hazard band, spores, the wilds, phased: one line (null when nothing is wrong). */
   readonly alert: string | null;
+  /** Your systems knocked out by hull damage, each with an icon, a countdown and why (M6-COMBAT-03). */
+  readonly outages: readonly OutageView[];
+  /** What your guns are doing at the selected hostile (M6-COMBAT-03), or null with no hostile selected. */
+  readonly fire: FireView | null;
   /** The phase screen button, when one is fitted. */
   readonly phase: { readonly label: string; readonly enabled: boolean; readonly reason: string } | null;
   /** A launched expedition's haul, clock and escort in one line (M4-15b), or null. */
   readonly expedition: string | null;
 }
 
-const SUBSYSTEM_WORDS: Readonly<Record<string, string>> = { engines: 'ENGINES HIT', weapons: 'GUNS OFFLINE', shields: 'SHIELD GENERATOR DOWN' };
+const SUBSYSTEM_WORDS = OUTAGE_WORDS;
 
 /** Heat as the HUD shows it: the same output rule the guns and cutters obey (src/domain/systems.ts). */
 export function heatView(content: Content, state: GameState): HudView['heat'] {
@@ -74,7 +79,10 @@ export function heatView(content: Content, state: GameState): HudView['heat'] {
   return { percent, level: soft ? 'hot' : percent >= 50 ? 'warm' : 'cool', label: soft ? `Heat ${percent} · guns ${Math.round(rules.heat.softOutputPermille / 10)}%` : `Heat ${percent}` };
 }
 
-/** A moving hazard band's telegraph (or you being inside one), your knocked-out subsystem with its countdown, and incoming missiles. */
+/**
+ * A moving hazard band's telegraph (or you being inside one), spores, mites, the wilds, incoming missiles and the phase
+ * screen. Your knocked-out subsystems have their own HUD row with a reason since M6-COMBAT-03 (`outages`).
+ */
 function alertLine(content: Content, state: GameState): string | null {
   const parts: string[] = [];
   // Past the beacon net (M6-WORLD-01): the wilds, and the autopilot when it has the helm.
@@ -88,7 +96,6 @@ function alertLine(content: Content, state: GameState): string | null {
   if (spores !== null) parts.push(spores);
   const mites = mitesAlert(content, state);
   if (mites !== null) parts.push(mites);
-  for (const s of SUBSYSTEMS) if (subsystemDown(state.systems.subsystems, s, state.tick)) parts.push(`${SUBSYSTEM_WORDS[s]} ${Math.ceil((state.systems.subsystems[s] - state.tick) / SIM_HZ)}s`);
   const incoming = state.systems.missiles.filter((m) => m.target === 'player').length;
   if (incoming > 0) parts.push(`${incoming} MISSILE${incoming === 1 ? '' : 'S'} INBOUND`);
   if (phaseActive(state)) parts.push(`PHASED ${Math.ceil((state.systems.phase.untilTick - state.tick) / SIM_HZ)}s`);
@@ -111,7 +118,7 @@ export function withControlSide(text: string, mirrored: boolean): string {
 export { bandAlert, bandShapes, creatureFrame, escortsHere, expeditionLine, lureAction, selectExpeditions, yardView, type BandShape, type ExpeditionView, type YardView } from './chapter5-views.ts';
 export { consoleTargetView, faunaLine, limbTurn, nacreMarks, noduleTargetView, partsNote, sporesAlert, vaultLine, type NacreMarks } from './chapter6-views.ts';
 export { OUT_OF_ARC } from './hud-views.ts';
-import { OUT_OF_ARC } from './hud-views.ts';
+import { GUNS_OFFLINE, OUT_OF_ARC } from './hud-views.ts';
 export { actionBar, actionWord, alertIcon, chipHint, distanceText, heatIcon, holdOf, HOLD_COUNT_AT, HUD_ICONS, KIND_ICON, kindLabel, objectiveChip, objectiveIcon, SPEED_FAST_AT, speedGauge, STATUS_ICON, STATUS_WORDS, targetInfo, TOAST_MAX, toastIcon, toastShort, vitalsView, wayTo, type ActionBarView, type ActionSlot, type HudIcon, type InfoLine, type ObjectiveChip, type SpeedGauge, type TargetInfoView, type VitalsView } from './hud-views.ts';
 
 export function selectHud(content: Content, state: GameState): HudView {
@@ -136,6 +143,8 @@ export function selectHud(content: Content, state: GameState): HudView {
     comms: selectComms(content, state),
     heat: heatView(content, state),
     alert: alertLine(content, state),
+    outages: state.dockedAt === null ? outageViews(content, state) : [],
+    fire: fireView(content, state),
     expedition: expeditionLine(content, state),
     phase: stats.phase === null ? null : phaseButton(stats, state),
   };
@@ -356,7 +365,7 @@ export function selectTarget(content: Content, state: GameState): TargetView | n
     const action: ContextAction = weapon === null
       ? { kind: 'attack', label: 'ATTACK', enabled: false, reason: 'No weapon fitted' }
       : state.combat.firing
-        ? { kind: 'cease', label: 'CEASE FIRE', enabled: true, reason: state.systems.overheatedTick !== null ? 'Guns locked: overheated, cooling down' : subsystemDown(state.systems.subsystems, 'weapons', state.tick) ? 'Guns offline: weapons subsystem hit' : inRange ? (reach ?? (guns > 1 ? `All ${guns} guns firing` : 'Your guns are firing')) : 'Out of range: close in' }
+        ? { kind: 'cease', label: 'CEASE FIRE', enabled: true, reason: state.systems.overheatedTick !== null ? 'Guns locked: overheated, cooling down' : subsystemDown(state.systems.subsystems, 'weapons', state.tick) ? GUNS_OFFLINE : inRange ? (reach ?? (guns > 1 ? `All ${guns} guns firing` : 'Your guns are firing')) : 'Out of range: close in' }
         : patrolling
           ? { kind: 'attack', label: 'ATTACK', enabled: true, reason: `Not hostile: firing on it costs ${-(def.patrol?.provokedReputation ?? 0)} ${factionName(content, def.faction)} standing` }
           : { kind: 'attack', label: 'ATTACK', enabled: true, reason: guardedReason(state, def, enemy) ?? (inRange ? (reach ?? 'In range') : 'Auto-fires once in range') };

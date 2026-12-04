@@ -175,7 +175,10 @@ describe('shields as a system', () => {
     let s = pilot({ 'weapon-1': AC });
     s = { ...s, combat: { ...s.combat, shield: 10_000, lastHitTick: 0 }, tick: 1000, systems: { ...s.systems, subsystems: { engines: 0, weapons: 0, shields: 1200 } } };
     expect(run(s, 30).state.combat.shield).toBe(10_000);
-    expect(selectHud(content, s).alert).toMatch(/^SHIELD GENERATOR DOWN 7s$/);
+    // Its own HUD row since M6-COMBAT-03: the countdown and why it happened.
+    expect(selectHud(content, s).outages.map((o) => o.label)).toEqual(['SHIELD GENERATOR DOWN 7s']);
+    expect(selectHud(content, s).outages[0]!.reason).toMatch(/hull damage.*No recharge/i);
+    expect(selectHud(content, s).alert).toBeNull();
   });
 });
 
@@ -406,7 +409,8 @@ describe('subsystem damage (masterplan §9)', () => {
     s = frozen({ ...s, systems: { ...s.systems, subsystems: { engines: 0, weapons: s.tick + 3 * SECOND, shields: 0 } } });
     const held = stepWorld(content, s, HOLD).state;
     expect(held.encounter.enemy!.hull).toBe(s.encounter.enemy!.hull);
-    expect(selectHud(content, s).alert).toBe('GUNS OFFLINE 3s');
+    expect(selectHud(content, s).outages.map((o) => [o.icon, o.label, o.seconds])).toEqual([['attack', 'GUNS OFFLINE 3s', 3]]);
+    expect(selectHud(content, s).fire).toMatchObject({ mode: 'guns-down', bearing: 0 });
     // A hostile's outage on its card.
     const hurt = withRaider(s, SKIRMISHER, 120, { subsystems: { engines: s.tick + 4 * SECOND, weapons: 0, shields: 0 } });
     expect(selectTarget(content, hurt)!.detail).toContain('ENGINES HIT 4s');
