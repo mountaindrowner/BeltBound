@@ -43,7 +43,7 @@ Paper designs only, nothing built; each needs the owner's yes before a build tic
 
 ## Playtest 2026-12-04: the owner watching their brother play
 
-Ideas extracted and checked against the code in `docs/design/owner-feedback-2026-12-04.md` (raw transcript beside it). Phases not assigned yet: the owner places them with the lead. Five decisions are listed at the end of that page.
+Ideas extracted and checked against the code in `docs/design/owner-feedback-2026-12-04.md` (raw transcript, two parts, beside it). Phases not assigned yet: the owner places them with the lead. Six decisions are listed at the end of that page.
 
 ## M6 — owner playtest on PC (2026-11-30): feel, ships, world, menus
 
