@@ -41,6 +41,10 @@ Paper designs only, nothing built; each needs the owner's yes before a build tic
 4. **Native spike (M0-08):** app identifier, device floor, macOS/Xcode host, Android tooling.
 5. **Repository governance:** licence, CODEOWNERS, branch protection, and whether to open a pull request so CI runs (it has never run).
 
+## Playtest 2026-12-04: the owner watching their brother play
+
+Ideas extracted and checked against the code in `docs/design/owner-feedback-2026-12-04.md` (raw transcript beside it). Phases not assigned yet: the owner places them with the lead. Five decisions are listed at the end of that page.
+
 ## M6 — owner playtest on PC (2026-11-30): feel, ships, world, menus
 
 Every idea from the session is sorted in `docs/design/owner-feedback-2026-11-30.md` (areas, tickets, waves, decisions).
