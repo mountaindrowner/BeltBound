@@ -67,3 +67,6 @@ Fixed after reviewing the captures: the tick lost over a pale moon (now opaque p
 
 ## Not verified
 Feel in motion and frame time on a phone; audio by ear; the colony sheet's Back to flight, the rotate pause and Screen effects off (not captured); the target chip can still sit over the ship or under the banner at close range (placement predates this ticket).
+
+## Fix after merge (lead)
+On the phone capture the outage row (then in the top banner band) ran under PIP's lesson card, cutting off its reason line, and covered the sector name. `#outages` now sits low in the middle above the toast line (`index.html`, `src/ui/flight-hud.css`, max width 46vw), and PIP's card placement treats it as something it must not cover (`src/ui/coach.ts`). Re-captured: `after-fix/` (outage and start scenarios, phone and PC): the row, the reason line and PIP's card are all readable. Still open: the lock reticle can sit over the sector-name label when the target is near the top (placement predates this ticket).

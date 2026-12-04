@@ -33,8 +33,6 @@
         <div id="banners">
           <div id="target-warning" role="status" hidden><i class="ico" id="warning-icon" data-icon="warn" aria-hidden="true"></i><span id="warning-text"></span></div>
           <div id="ship-alert" role="status" hidden><i class="ico" id="alert-icon" data-icon="warn" aria-hidden="true"></i><span id="alert-text"></span></div>
-          <!-- Your systems knocked out by hull damage (M6-COMBAT-03): an icon, a countdown and why. -->
-          <div id="outages" role="status" hidden></div>
         </div>
         <div id="sector-name" aria-live="polite" hidden></div>
         </div>
@@ -60,6 +58,8 @@
           <button id="btn-action2" type="button" class="act" hidden></button>
           <button id="btn-action" type="button" class="act" hidden></button>
         </div>
+        <!-- Your systems knocked out by hull damage (M6-COMBAT-03): an icon, a countdown and why; low in the middle, clear of PIP's card. -->
+        <div id="outages" role="status" hidden></div>
         <div id="toast" role="status" aria-live="polite" hidden><i class="ico" id="toast-icon" aria-hidden="true"></i><span id="toast-text"></span></div>
       </div>
       <!-- Target details (M5-HUD-01): the info button opens it; the game pauses while it is open. -->

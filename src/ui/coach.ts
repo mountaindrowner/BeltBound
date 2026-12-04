@@ -309,7 +309,7 @@ export class Coach {
     const mirrored = document.getElementById('stage')?.classList.contains('mirrored') === true;
     // The thumbs: the stick's side of the lower screen, and the action buttons with the target card above them.
     const thumb: Rect = mirrored ? { left: W - 200, top: H - 130, right: W, bottom: H } : { left: 0, top: H - 130, right: 200, bottom: H };
-    const must = [target, byId('action-cluster'), byId('target-card'), rectOf(this.stick.hidden ? null : this.stick), byId('stick-base'), byId('toast'), thumb].filter((r): r is Rect => r !== null);
+    const must = [target, byId('action-cluster'), byId('target-card'), rectOf(this.stick.hidden ? null : this.stick), byId('stick-base'), byId('toast'), byId('outages'), thumb].filter((r): r is Rect => r !== null);
     const soft = [byId('top-buttons'), minimap, course, status, objective].filter((r): r is Rect => r !== null);
     // Low in the middle: as far toward the middle as the right-hand (or, mirrored, left-hand) controls allow.
     const controls = [byId('action-cluster'), byId('target-card')].filter((r): r is Rect => r !== null);

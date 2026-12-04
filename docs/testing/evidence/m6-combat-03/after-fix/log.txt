@@ -1,0 +1,16 @@
+phone start 0.1s approach
+phone start 0.9s approach
+phone start 1.7s approach
+phone start 2.5s attack ALERT
+phone start 3.3s attack ALERT tgt
+phone start 4.2s attack ALERT tgt
+phone outage-1: +556ms tick 20 target enemy.instance.70 firing true outages "GUNS OFFLINE 5s Heavy hull damage jammed your guns. They restart by themselves." fire guns-down guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":16769440,"visible":true,"x":-1495,"y":1332}]
+phone outage-2: +2564ms tick 80 target enemy.instance.70 firing true outages "GUNS OFFLINE 3s Heavy hull damage jammed your guns. They restart by themselves." fire guns-down guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}]
+pc start 0.2s approach
+pc start 0.9s approach
+pc start 1.7s approach
+pc start 2.5s attack ALERT
+pc start 3.3s attack ALERT tgt
+pc start 4.1s attack ALERT tgt
+pc outage-1: +524ms tick 18 target enemy.instance.70 firing true outages "GUNS OFFLINE 5s Heavy hull damage jammed your guns. They restart by themselves." fire guns-down guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":16769440,"visible":true,"x":-1495,"y":1332}]
+pc outage-2: +2516ms tick 78 target enemy.instance.70 firing true outages "GUNS OFFLINE 3s Heavy hull damage jammed your guns. They restart by themselves." fire guns-down guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":14855512,"visible":true,"x":-1495,"y":1332}]

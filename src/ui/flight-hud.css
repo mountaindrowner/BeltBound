@@ -1055,9 +1055,16 @@ body.info-open #coach-layer {
 
 /* Your knocked-out systems: an icon, the countdown, a bar running down, and one line saying why. */
 #outages {
+  /* Low in the middle, above the toast line: the top band is shared with the objective, the target chip and PIP's
+     lessons, which covered the reason line on a phone. */
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--pad-b) + 50px * var(--hk));
+  transform: translateX(-50%);
   display: grid;
   gap: 4px;
   justify-items: center;
+  pointer-events: none;
 }
 
 #outages .outage {
@@ -1065,7 +1072,7 @@ body.info-open #coach-layer {
   grid-template-columns: auto 1fr calc(48px * var(--hk));
   align-items: center;
   column-gap: 8px;
-  max-width: min(70vw, calc(520px * var(--hk)));
+  max-width: min(46vw, calc(520px * var(--hk)));
   padding: 4px 12px;
   color: var(--ochre-4);
   background: rgb(8 13 25 / 86%);
