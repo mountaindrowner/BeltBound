@@ -1,0 +1,79 @@
+# M6-TEXT-05b: files under audio/voice/ whose SHA-256 changed (before = git HEAD f7b8d39 with the new ellipsis setting
+# in recipes.json; after = the re-render). recipes.json itself gains only the "ellipsis" setting (not hashed here).
+# 1025 files: 71 changed, 954 byte-identical, 0 added, 0 removed.
+# Dialogue clips: 57 (exactly `render.ts --list-stale`), by speaker: auntie-ool 19, captain-kade 7, lian-quill 7, sable-rook 6, brrk-of-seven 3, mara-venn 3, prism-under-rain 3, ilse-varga 3, ivo-serrat 2, nim 2, oriel-banda 1, ink-in-a-cup 1.
+# Auditions: the six Ool generic/species clips (their sample lines have …) and six character copies of shipped clips
+# (four changed here; character.rill.2 and character.vess-nine.1 were stale copies of clips M6-TEXT-05 re-rendered).
+# audio/voice/auditions/options/ (the owner's reference recordings) is byte-identical.
+# old-sha256 new-sha256 path
+a1b0f8d1b4912b3e 080c1ffbc8f93a29 audio/voice/auditions/character.auntie-ool.1.mp3
+7051100b2efe3f57 9a1bfe3e87715643 audio/voice/auditions/character.captain-kade.1.mp3
+5838101b0e6de229 bf6223d095fd98e0 audio/voice/auditions/character.ilse-varga.1.mp3
+90a2041f36a6c85c ce10b4f97741c344 audio/voice/auditions/character.lian-quill.1.mp3
+a961bb318c638215 5a2e3a694e2971d4 audio/voice/auditions/character.rill.2.mp3
+a7d95e5e11ddff6e e354fc0016141d4e audio/voice/auditions/character.vess-nine.1.mp3
+3431ff3777ceb19b c92d5c9a6fd67491 audio/voice/auditions/generic.ool.a.mp3
+fc98b013fd09010b 8d5be54a5b0fcd27 audio/voice/auditions/generic.ool.b.mp3
+285f53ad0e475b3f e08e38d5fd1f03b1 audio/voice/auditions/generic.ool.npc-1.mp3
+65dac3e4a11fa366 d4e3498cdb84f271 audio/voice/auditions/generic.ool.npc-2.mp3
+dbf3babba8bcc6a8 56ab1abed34d473c audio/voice/auditions/generic.ool.npc-3.mp3
+754956cca05fdbf5 9642a97349820495 audio/voice/auditions/index.json
+a16790ee99d5db7d f4a5e934f0de40ca audio/voice/auditions/species.ool.mp3
+569cc1d4284867f2 97da18615caa71d1 audio/voice/clean/auntie-ool-procession-watch.after.mp3
+fb05ca072f07f381 48fd3dae0b028d5a audio/voice/clean/auntie-ool-procession-watch.alone.mp3
+58ed033eb19e9f0c 5a14ff61c6999d37 audio/voice/clean/auntie-ool-procession-watch.first-haul.mp3
+ac8aaf23eac8208b 00803b7329225e04 audio/voice/clean/auntie-ool-procession-watch.gel.mp3
+c7b84f4b94dcabf7 abb9a97f8ddc9f59 audio/voice/clean/auntie-ool-procession-watch.hauling.mp3
+5473c8c4020b1425 167987aef31c11aa audio/voice/clean/auntie-ool-procession-watch.hurried.mp3
+d1795e42aa76f97b 242daff201272f35 audio/voice/clean/auntie-ool-procession-watch.manifest.p2.mp3
+0cba4cd31f7acda8 320824ff96d683e4 audio/voice/clean/auntie-ool-procession-watch.meet.mp3
+61e7425f5768a81f e5b68c046075e824 audio/voice/clean/auntie-ool-procession-watch.patient.mp3
+11da295ef045427a fdbed7d2098e727e audio/voice/clean/auntie-ool-procession-watch.reported.mp3
+a5d28a753533e990 b55fc1ac64c3304d audio/voice/clean/auntie-ool-procession-watch.reported.p2.mp3
+a1b0f8d1b4912b3e 080c1ffbc8f93a29 audio/voice/clean/auntie-ool-procession-watch.scarf.mp3
+d45e041edf589ce3 46afb150499f5b58 audio/voice/clean/auntie-ool-procession-watch.sign.mp3
+4cb4a01396c22694 67e23517a4b53a7b audio/voice/clean/auntie-ool-procession-watch.tagged.mp3
+bd93ef68f500d6ec d865e21105925b10 audio/voice/clean/auntie-ool-procession-watch.terms.mp3
+930263850de9d251 53eb9357afbc02b0 audio/voice/clean/auntie-ool-procession-watch.waiting.mp3
+0d6374607291aa23 6ef5652ded06a4d5 audio/voice/clean/auntie-ool-route-call.advice.mp3
+868edf625054f9cc cde3612c642bc3fc audio/voice/clean/auntie-ool-route-call.call.mp3
+6ca7565b80d8ff27 dbd6fb021976e99e audio/voice/clean/banda-crown-watch.register.mp3
+43bc76e615894f3e 4fed57ff0000797a audio/voice/clean/brrk-first-contact.booting.mp3
+969bef974c7d4875 236ea6585670fe30 audio/voice/clean/brrk-first-contact.mole.mp3
+164e8a1d003005e1 56ee9776b379728b audio/voice/clean/brrk-first-contact.mule.mp3
+1e4eee017cbe42f1 5c911059a83be65e audio/voice/clean/index.json
+b2529449819dd41a ed78a60fdb7fd831 audio/voice/clean/ink-in-a-cup-nursery.after-hunt.mp3
+5002b689a7f791b8 e7d5c7f18ba15ac7 audio/voice/clean/ivo-first-hull.kept.mp3
+434e24e4f8fc1bba 742c94f9ec62972d audio/voice/clean/ivo-yard-call.granted.mp3
+199959fc8fea6307 34e031f84c87c899 audio/voice/clean/kade-after-breaker.hurt.p2.mp3
+e62b29cd633886f5 141a01f6434590b4 audio/voice/clean/kade-after-crownbreaker.call.p3.mp3
+54ffb4976beb43e4 73218421096e8a04 audio/voice/clean/kade-crown-call.call.p2.mp3
+0db528087ea61d01 ef0f404927c15e0e audio/voice/clean/kade-first-call.back.mp3
+b354382811dfd75c bd06fe76059e979e audio/voice/clean/kade-first-call.call-terms.p3.mp3
+5883797f521ba233 9a1bfe3e87715643 audio/voice/clean/kade-first-call.call.p3.mp3
+0f561bb2eb26ba04 2032ec50d298f0cb audio/voice/clean/kade-hearing.kade.mp3
+c328d46a4d89080a 6a9d9ecba121eecb audio/voice/clean/kade-hearing.rook.p2.mp3
+3db40c8eec9a7c9e 76edc546cffad6cc audio/voice/clean/mara-crownbreaker.held.p2.mp3
+439a22fedd1af458 b13efb658e3d7063 audio/voice/clean/mara-empty-rock.handover.mp3
+80debbb3fe80f0f4 094baff5c4ad8c92 audio/voice/clean/mara-haul-done.sore-winner.mp3
+c8b33014842d4e09 08d239382539bd52 audio/voice/clean/nim-tave-tail-field.core.mp3
+84ce02bfdc365a39 c6d8db014d5f5220 audio/voice/clean/nim-tave-tail-field.nim-dead.mp3
+b19fe9c81d103b23 45648f7969b9b853 audio/voice/clean/prism-under-rain-vault.beacons.mp3
+4ec5133bbc568bad 63ecda3325905909 audio/voice/clean/prism-under-rain-vault.vault.p2.mp3
+cfda0cae94c27ad3 ceedb9a0e2e82cdd audio/voice/clean/prism-under-rain-vault.waiting.mp3
+aaba9920ab06ad06 ce10b4f97741c344 audio/voice/clean/quill-farwatch-lab.creatures.p2.mp3
+4adc91fdb384171f 0c3fefa5ff1d3c65 audio/voice/clean/quill-farwatch-lab.meet.mp3
+6ffffc30b1445c43 c8fa358f7f369216 audio/voice/clean/quill-farwatch-lab.plan.mp3
+e75e13a96a02cb2b 19cab0d2a0af10e3 audio/voice/clean/quill-farwatch-lab.report.mp3
+ee300087f849bb7e 8f8de6865ceaf88a audio/voice/clean/quill-glass-after.hunted.mp3
+c5681eb7edecaa5f e6cd2e25e392e108 audio/voice/clean/quill-glass-call.call.p2.mp3
+ca299f3e64645dfd fa06ae5047bdaf09 audio/voice/clean/quill-glass-call.want.mp3
+34ef44ff8aa1f0c6 25ca1f564c132fc7 audio/voice/clean/rook-comet-patent.call.p2.mp3
+a4894800593f689a 8f3767a89e9ef4a1 audio/voice/clean/rook-comet-patent.patent.mp3
+d48c88dddccffbf0 fc6f4424a8296ad4 audio/voice/clean/rook-helix-gate.costed.p2.mp3
+4ce9660916229dd4 3cdd39a29d32ed7a audio/voice/clean/rook-helix-gate.ship.mp3
+b1fef5b6f129630d d091b248fa36b746 audio/voice/clean/rook-helix-gate.ship.p2.mp3
+cf87b0a71e205a73 bf6223d095fd98e0 audio/voice/clean/varga-checkpoint.convoy.p2.mp3
+7fe7b4eab7ecc8bf b18e66a6d9a6aa43 audio/voice/clean/varga-checkpoint.enter.p3.mp3
+8fd40deef702c095 825f3718863c27a2 audio/voice/clean/varga-checkpoint.why.p2.mp3
+b71cb441ff0f2826 485fd55f6ffe272a audio/voice/clean/zekk-comet-claims.ool.mp3

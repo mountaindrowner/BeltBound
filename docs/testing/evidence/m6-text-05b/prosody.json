@@ -1,0 +1,738 @@
+{
+ "note": "M6-TEXT-05b prosody probe. The words before each inside … cut (the last sentence of the piece), synthesised raw by Kokoro (tools/voice/kokoro.py, no chain) in the speaker's cast voice with four endings: comma, ellipsis (the … token), none, stop (a full stop, the sentence-end reference). F0 by normalised autocorrelation (40 ms window, 10 ms hop, 60-450 Hz, voiced over 0.5, octave errors dropped outside 0.6-1.7x the median); fallSt = median F0 of the last 120 ms of voicing minus the 480 ms before it, in semitones (negative = falling). All 28 inside cuts (kade-first-call call.p3 and call-terms.p3 say the same words). A crude tracker: differences under 1 semitone are within its noise.",
+ "clips": 28,
+ "summary": {
+  "comma": {
+   "medianFallSt": -2.83,
+   "meanFallSt": -3.14,
+   "fallsOver3St": 13,
+   "medianEndVsPieceSt": -3.54,
+   "pairedVsStopMedianSt": 0.04,
+   "fallsLessThanStop": 15
+  },
+  "ellipsis": {
+   "medianFallSt": -2.33,
+   "meanFallSt": -2.86,
+   "fallsOver3St": 10,
+   "medianEndVsPieceSt": -3.3,
+   "pairedVsStopMedianSt": 0.12,
+   "fallsLessThanStop": 15
+  },
+  "none": {
+   "medianFallSt": -2.47,
+   "meanFallSt": -2.75,
+   "fallsOver3St": 12,
+   "medianEndVsPieceSt": -3.16,
+   "pairedVsStopMedianSt": 0.17,
+   "fallsLessThanStop": 20
+  },
+  "stop": {
+   "medianFallSt": -3.15,
+   "meanFallSt": -3.09,
+   "fallsOver3St": 15,
+   "medianEndVsPieceSt": -3.58
+  }
+ },
+ "cuts": [
+  {
+   "cut": "brrk-first-contact.booting.3.0",
+   "clip": "brrk-first-contact.booting",
+   "speaker": "brrk-of-seven",
+   "comma": {
+    "text": "Con, con, con,",
+    "fallSt": -7.5,
+    "endVsMedianSt": -8.93
+   },
+   "ellipsis": {
+    "text": "Con, con, con...",
+    "fallSt": -6.8,
+    "endVsMedianSt": -6.48
+   },
+   "none": {
+    "text": "Con, con, con",
+    "fallSt": -6.71,
+    "endVsMedianSt": -6.91
+   },
+   "stop": {
+    "text": "Con, con, con.",
+    "fallSt": -5.97,
+    "endVsMedianSt": -5.31
+   }
+  },
+  {
+   "cut": "brrk-first-contact.booting.6.0",
+   "clip": "brrk-first-contact.booting",
+   "speaker": "brrk-of-seven",
+   "comma": {
+    "text": "This is a sandwich,",
+    "fallSt": -7.16,
+    "endVsMedianSt": -5.59
+   },
+   "ellipsis": {
+    "text": "This is a sandwich...",
+    "fallSt": -7.56,
+    "endVsMedianSt": -5.89
+   },
+   "none": {
+    "text": "This is a sandwich",
+    "fallSt": -6.05,
+    "endVsMedianSt": -4.95
+   },
+   "stop": {
+    "text": "This is a sandwich.",
+    "fallSt": -7.23,
+    "endVsMedianSt": -5.87
+   }
+  },
+  {
+   "cut": "auntie-ool-procession-watch.hurried.0.6",
+   "clip": "auntie-ool-procession-watch.hurried",
+   "speaker": "auntie-ool",
+   "comma": {
+    "text": "You are,",
+    "fallSt": -9.26,
+    "endVsMedianSt": -8.37
+   },
+   "ellipsis": {
+    "text": "You are...",
+    "fallSt": -7.53,
+    "endVsMedianSt": -7.27
+   },
+   "none": {
+    "text": "You are",
+    "fallSt": -8.18,
+    "endVsMedianSt": -8.05
+   },
+   "stop": {
+    "text": "You are.",
+    "fallSt": -8.31,
+    "endVsMedianSt": -7.93
+   }
+  },
+  {
+   "cut": "banda-crown-watch.register.0.0",
+   "clip": "banda-crown-watch.register",
+   "speaker": "oriel-banda",
+   "comma": {
+    "text": "And then,",
+    "fallSt": -0.81,
+    "endVsMedianSt": -0.18
+   },
+   "ellipsis": {
+    "text": "And then...",
+    "fallSt": -0.81,
+    "endVsMedianSt": -0.31
+   },
+   "none": {
+    "text": "And then",
+    "fallSt": -0.19,
+    "endVsMedianSt": 0.0
+   },
+   "stop": {
+    "text": "And then.",
+    "fallSt": -0.25,
+    "endVsMedianSt": -0.13
+   }
+  },
+  {
+   "cut": "kade-after-crownbreaker.call.p3.0.0",
+   "clip": "kade-after-crownbreaker.call.p3",
+   "speaker": "captain-kade",
+   "comma": {
+    "text": "What I build next,",
+    "fallSt": -2.95,
+    "endVsMedianSt": -3.62
+   },
+   "ellipsis": {
+    "text": "What I build next...",
+    "fallSt": -1.51,
+    "endVsMedianSt": -2.07
+   },
+   "none": {
+    "text": "What I build next",
+    "fallSt": -2.7,
+    "endVsMedianSt": -3.74
+   },
+   "stop": {
+    "text": "What I build next.",
+    "fallSt": -1.88,
+    "endVsMedianSt": -2.78
+   }
+  },
+  {
+   "cut": "kade-crown-call.call.p2.0.0",
+   "clip": "kade-crown-call.call.p2",
+   "speaker": "captain-kade",
+   "comma": {
+    "text": "Owners,",
+    "fallSt": -3.62,
+    "endVsMedianSt": -2.78
+   },
+   "ellipsis": {
+    "text": "Owners...",
+    "fallSt": -3.67,
+    "endVsMedianSt": -2.75
+   },
+   "none": {
+    "text": "Owners",
+    "fallSt": -4.19,
+    "endVsMedianSt": -3.31
+   },
+   "stop": {
+    "text": "Owners.",
+    "fallSt": -3.76,
+    "endVsMedianSt": -2.96
+   }
+  },
+  {
+   "cut": "kade-first-call.call.p3.0.0",
+   "clip": "kade-first-call.call.p3",
+   "speaker": "captain-kade",
+   "comma": {
+    "text": "I only want you to know,",
+    "fallSt": -1.7,
+    "endVsMedianSt": -4.52
+   },
+   "ellipsis": {
+    "text": "I only want you to know...",
+    "fallSt": -2.09,
+    "endVsMedianSt": -4.72
+   },
+   "none": {
+    "text": "I only want you to know",
+    "fallSt": -3.03,
+    "endVsMedianSt": -5.66
+   },
+   "stop": {
+    "text": "I only want you to know.",
+    "fallSt": -3.49,
+    "endVsMedianSt": -5.28
+   }
+  },
+  {
+   "cut": "kade-first-call.call-terms.p3.0.0",
+   "clip": "kade-first-call.call-terms.p3",
+   "speaker": "captain-kade",
+   "comma": {
+    "text": "I only want you to know,",
+    "fallSt": -1.7,
+    "endVsMedianSt": -4.52
+   },
+   "ellipsis": {
+    "text": "I only want you to know...",
+    "fallSt": -2.09,
+    "endVsMedianSt": -4.72
+   },
+   "none": {
+    "text": "I only want you to know",
+    "fallSt": -3.03,
+    "endVsMedianSt": -5.66
+   },
+   "stop": {
+    "text": "I only want you to know.",
+    "fallSt": -3.49,
+    "endVsMedianSt": -5.28
+   }
+  },
+  {
+   "cut": "kade-first-call.back.0.0",
+   "clip": "kade-first-call.back",
+   "speaker": "captain-kade",
+   "comma": {
+    "text": "A pilot who can take one,",
+    "fallSt": -6.12,
+    "endVsMedianSt": -7.23
+   },
+   "ellipsis": {
+    "text": "A pilot who can take one...",
+    "fallSt": -5.96,
+    "endVsMedianSt": -7.12
+   },
+   "none": {
+    "text": "A pilot who can take one",
+    "fallSt": -4.02,
+    "endVsMedianSt": -5.21
+   },
+   "stop": {
+    "text": "A pilot who can take one.",
+    "fallSt": -4.24,
+    "endVsMedianSt": -5.29
+   }
+  },
+  {
+   "cut": "kade-hearing.kade.0.0",
+   "clip": "kade-hearing.kade",
+   "speaker": "captain-kade",
+   "comma": {
+    "text": "Three years of bounty hunters,",
+    "fallSt": -4.88,
+    "endVsMedianSt": -6.64
+   },
+   "ellipsis": {
+    "text": "Three years of bounty hunters...",
+    "fallSt": -3.42,
+    "endVsMedianSt": -5.07
+   },
+   "none": {
+    "text": "Three years of bounty hunters",
+    "fallSt": -4.4,
+    "endVsMedianSt": -6.1
+   },
+   "stop": {
+    "text": "Three years of bounty hunters.",
+    "fallSt": -5.94,
+    "endVsMedianSt": -7.74
+   }
+  },
+  {
+   "cut": "kade-hearing.rook.p2.0.0",
+   "clip": "kade-hearing.rook.p2",
+   "speaker": "sable-rook",
+   "comma": {
+    "text": "Yours,",
+    "fallSt": -3.35,
+    "endVsMedianSt": -2.82
+   },
+   "ellipsis": {
+    "text": "Yours...",
+    "fallSt": -3.1,
+    "endVsMedianSt": -2.2
+   },
+   "none": {
+    "text": "Yours",
+    "fallSt": -3.12,
+    "endVsMedianSt": -2.38
+   },
+   "stop": {
+    "text": "Yours.",
+    "fallSt": -3.52,
+    "endVsMedianSt": -2.75
+   }
+  },
+  {
+   "cut": "mara-haul-done.sore-winner.0.0",
+   "clip": "mara-haul-done.sore-winner",
+   "speaker": "mara-venn",
+   "comma": {
+    "text": "I'd already won,",
+    "fallSt": 0.15,
+    "endVsMedianSt": -0.45
+   },
+   "ellipsis": {
+    "text": "I'd already won...",
+    "fallSt": 0.66,
+    "endVsMedianSt": -0.07
+   },
+   "none": {
+    "text": "I'd already won",
+    "fallSt": -0.45,
+    "endVsMedianSt": -0.45
+   },
+   "stop": {
+    "text": "I'd already won.",
+    "fallSt": 1.04,
+    "endVsMedianSt": 0.15
+   }
+  },
+  {
+   "cut": "nim-tave-tail-field.core.0.0",
+   "clip": "nim-tave-tail-field.core",
+   "speaker": "nim",
+   "comma": {
+    "text": "The Hollow itself is,",
+    "fallSt": -6.71,
+    "endVsMedianSt": -6.91
+   },
+   "ellipsis": {
+    "text": "The Hollow itself is...",
+    "fallSt": -5.77,
+    "endVsMedianSt": -6.6
+   },
+   "none": {
+    "text": "The Hollow itself is",
+    "fallSt": -5.88,
+    "endVsMedianSt": -6.86
+   },
+   "stop": {
+    "text": "The Hollow itself is.",
+    "fallSt": -6.58,
+    "endVsMedianSt": -7.09
+   }
+  },
+  {
+   "cut": "prism-under-rain-vault.beacons.0.0",
+   "clip": "prism-under-rain-vault.beacons",
+   "speaker": "prism-under-rain",
+   "comma": {
+    "text": "A lock that shouts,",
+    "fallSt": -3.27,
+    "endVsMedianSt": -7.31
+   },
+   "ellipsis": {
+    "text": "A lock that shouts...",
+    "fallSt": -3.0,
+    "endVsMedianSt": -7.36
+   },
+   "none": {
+    "text": "A lock that shouts",
+    "fallSt": -1.38,
+    "endVsMedianSt": -6.87
+   },
+   "stop": {
+    "text": "A lock that shouts.",
+    "fallSt": -0.59,
+    "endVsMedianSt": -7.12
+   }
+  },
+  {
+   "cut": "prism-under-rain-vault.vault.p2.0.0",
+   "clip": "prism-under-rain-vault.vault.p2",
+   "speaker": "prism-under-rain",
+   "comma": {
+    "text": "In what order,",
+    "fallSt": -5.29,
+    "endVsMedianSt": -7.64
+   },
+   "ellipsis": {
+    "text": "In what order...",
+    "fallSt": -6.27,
+    "endVsMedianSt": -7.74
+   },
+   "none": {
+    "text": "In what order",
+    "fallSt": -5.34,
+    "endVsMedianSt": -7.72
+   },
+   "stop": {
+    "text": "In what order.",
+    "fallSt": -5.92,
+    "endVsMedianSt": -7.89
+   }
+  },
+  {
+   "cut": "prism-under-rain-vault.waiting.0.0",
+   "clip": "prism-under-rain-vault.waiting",
+   "speaker": "prism-under-rain",
+   "comma": {
+    "text": "The vault is still silent,",
+    "fallSt": -6.14,
+    "endVsMedianSt": -7.2
+   },
+   "ellipsis": {
+    "text": "The vault is still silent...",
+    "fallSt": -2.59,
+    "endVsMedianSt": -5.75
+   },
+   "none": {
+    "text": "The vault is still silent",
+    "fallSt": -5.88,
+    "endVsMedianSt": -6.97
+   },
+   "stop": {
+    "text": "The vault is still silent.",
+    "fallSt": -6.36,
+    "endVsMedianSt": -7.43
+   }
+  },
+  {
+   "cut": "quill-farwatch-lab.meet.0.0",
+   "clip": "quill-farwatch-lab.meet",
+   "speaker": "lian-quill",
+   "comma": {
+    "text": "Lately,",
+    "fallSt": -2.7,
+    "endVsMedianSt": -2.16
+   },
+   "ellipsis": {
+    "text": "Lately...",
+    "fallSt": -2.56,
+    "endVsMedianSt": -2.09
+   },
+   "none": {
+    "text": "Lately",
+    "fallSt": -2.62,
+    "endVsMedianSt": -2.16
+   },
+   "stop": {
+    "text": "Lately.",
+    "fallSt": -2.73,
+    "endVsMedianSt": -1.95
+   }
+  },
+  {
+   "cut": "quill-farwatch-lab.creatures.p2.0.0",
+   "clip": "quill-farwatch-lab.creatures.p2",
+   "speaker": "lian-quill",
+   "comma": {
+    "text": "Until you do something,",
+    "fallSt": 0.91,
+    "endVsMedianSt": -1.65
+   },
+   "ellipsis": {
+    "text": "Until you do something...",
+    "fallSt": 0.28,
+    "endVsMedianSt": -2.03
+   },
+   "none": {
+    "text": "Until you do something",
+    "fallSt": 1.44,
+    "endVsMedianSt": -0.77
+   },
+   "stop": {
+    "text": "Until you do something.",
+    "fallSt": 1.37,
+    "endVsMedianSt": -1.73
+   }
+  },
+  {
+   "cut": "quill-farwatch-lab.plan.0.0",
+   "clip": "quill-farwatch-lab.plan",
+   "speaker": "lian-quill",
+   "comma": {
+    "text": "But she is dangerous,",
+    "fallSt": 0.41,
+    "endVsMedianSt": -1.93
+   },
+   "ellipsis": {
+    "text": "But she is dangerous...",
+    "fallSt": 0.0,
+    "endVsMedianSt": -1.79
+   },
+   "none": {
+    "text": "But she is dangerous",
+    "fallSt": 0.42,
+    "endVsMedianSt": -1.65
+   },
+   "stop": {
+    "text": "But she is dangerous.",
+    "fallSt": 0.35,
+    "endVsMedianSt": -1.78
+   }
+  },
+  {
+   "cut": "quill-glass-after.hunted.0.0",
+   "clip": "quill-glass-after.hunted",
+   "speaker": "lian-quill",
+   "comma": {
+    "text": "She was in pain,",
+    "fallSt": -0.3,
+    "endVsMedianSt": -0.92
+   },
+   "ellipsis": {
+    "text": "She was in pain...",
+    "fallSt": -0.3,
+    "endVsMedianSt": -1.09
+   },
+   "none": {
+    "text": "She was in pain",
+    "fallSt": -0.38,
+    "endVsMedianSt": -0.84
+   },
+   "stop": {
+    "text": "She was in pain.",
+    "fallSt": -1.47,
+    "endVsMedianSt": -2.25
+   }
+  },
+  {
+   "cut": "quill-glass-call.call.p2.0.0",
+   "clip": "quill-glass-call.call.p2",
+   "speaker": "lian-quill",
+   "comma": {
+    "text": "Inside it,",
+    "fallSt": -1.49,
+    "endVsMedianSt": -1.15
+   },
+   "ellipsis": {
+    "text": "Inside it...",
+    "fallSt": -2.04,
+    "endVsMedianSt": -1.36
+   },
+   "none": {
+    "text": "Inside it",
+    "fallSt": -2.32,
+    "endVsMedianSt": -1.81
+   },
+   "stop": {
+    "text": "Inside it.",
+    "fallSt": -2.19,
+    "endVsMedianSt": -1.68
+   }
+  },
+  {
+   "cut": "quill-glass-call.want.0.0",
+   "clip": "quill-glass-call.want",
+   "speaker": "lian-quill",
+   "comma": {
+    "text": "But I have heard that recording,",
+    "fallSt": -1.63,
+    "endVsMedianSt": -1.3
+   },
+   "ellipsis": {
+    "text": "But I have heard that recording...",
+    "fallSt": -1.78,
+    "endVsMedianSt": -1.61
+   },
+   "none": {
+    "text": "But I have heard that recording",
+    "fallSt": -1.34,
+    "endVsMedianSt": -0.85
+   },
+   "stop": {
+    "text": "But I have heard that recording.",
+    "fallSt": -1.39,
+    "endVsMedianSt": -1.39
+   }
+  },
+  {
+   "cut": "rook-comet-patent.call.p2.0.0",
+   "clip": "rook-comet-patent.call.p2",
+   "speaker": "sable-rook",
+   "comma": {
+    "text": "And the patent is,",
+    "fallSt": -1.82,
+    "endVsMedianSt": -4.08
+   },
+   "ellipsis": {
+    "text": "And the patent is...",
+    "fallSt": -1.86,
+    "endVsMedianSt": -4.03
+   },
+   "none": {
+    "text": "And the patent is",
+    "fallSt": -1.08,
+    "endVsMedianSt": -3.75
+   },
+   "stop": {
+    "text": "And the patent is.",
+    "fallSt": -3.17,
+    "endVsMedianSt": -3.89
+   }
+  },
+  {
+   "cut": "rook-comet-patent.patent.0.0",
+   "clip": "rook-comet-patent.patent",
+   "speaker": "sable-rook",
+   "comma": {
+    "text": "We have patented what the comet is made of,",
+    "fallSt": -3.32,
+    "endVsMedianSt": -3.46
+   },
+   "ellipsis": {
+    "text": "We have patented what the comet is made of...",
+    "fallSt": -2.86,
+    "endVsMedianSt": -3.2
+   },
+   "none": {
+    "text": "We have patented what the comet is made of",
+    "fallSt": -2.29,
+    "endVsMedianSt": -2.57
+   },
+   "stop": {
+    "text": "We have patented what the comet is made of.",
+    "fallSt": -3.12,
+    "endVsMedianSt": -3.55
+   }
+  },
+  {
+   "cut": "rook-helix-gate.costed.p2.0.0",
+   "clip": "rook-helix-gate.costed.p2",
+   "speaker": "sable-rook",
+   "comma": {
+    "text": "An asset that produces nothing, captain,",
+    "fallSt": -0.61,
+    "endVsMedianSt": -3.2
+   },
+   "ellipsis": {
+    "text": "An asset that produces nothing, captain...",
+    "fallSt": -0.91,
+    "endVsMedianSt": -3.4
+   },
+   "none": {
+    "text": "An asset that produces nothing, captain",
+    "fallSt": -0.86,
+    "endVsMedianSt": -3.01
+   },
+   "stop": {
+    "text": "An asset that produces nothing, captain.",
+    "fallSt": -0.54,
+    "endVsMedianSt": -3.6
+   }
+  },
+  {
+   "cut": "rook-helix-gate.ship.0.0",
+   "clip": "rook-helix-gate.ship",
+   "speaker": "sable-rook",
+   "comma": {
+    "text": "It was built to survive fleets,",
+    "fallSt": -2.1,
+    "endVsMedianSt": -2.67
+   },
+   "ellipsis": {
+    "text": "It was built to survive fleets...",
+    "fallSt": -1.22,
+    "endVsMedianSt": -1.5
+   },
+   "none": {
+    "text": "It was built to survive fleets",
+    "fallSt": -1.79,
+    "endVsMedianSt": -2.07
+   },
+   "stop": {
+    "text": "It was built to survive fleets.",
+    "fallSt": -1.99,
+    "endVsMedianSt": -2.28
+   }
+  },
+  {
+   "cut": "varga-checkpoint.convoy.p2.0.0",
+   "clip": "varga-checkpoint.convoy.p2",
+   "speaker": "ilse-varga",
+   "comma": {
+    "text": "This one has been there,",
+    "fallSt": -0.41,
+    "endVsMedianSt": -1.2
+   },
+   "ellipsis": {
+    "text": "This one has been there...",
+    "fallSt": -0.54,
+    "endVsMedianSt": -0.67
+   },
+   "none": {
+    "text": "This one has been there",
+    "fallSt": -0.94,
+    "endVsMedianSt": -0.94
+   },
+   "stop": {
+    "text": "This one has been there.",
+    "fallSt": -0.49,
+    "endVsMedianSt": -1.06
+   }
+  },
+  {
+   "cut": "varga-checkpoint.why.p2.0.0",
+   "clip": "varga-checkpoint.why.p2",
+   "speaker": "ilse-varga",
+   "comma": {
+    "text": "Some days,",
+    "fallSt": -4.42,
+    "endVsMedianSt": -4.34
+   },
+   "ellipsis": {
+    "text": "Some days...",
+    "fallSt": -4.7,
+    "endVsMedianSt": -4.47
+   },
+   "none": {
+    "text": "Some days",
+    "fallSt": -0.74,
+    "endVsMedianSt": -0.52
+   },
+   "stop": {
+    "text": "Some days.",
+    "fallSt": -4.54,
+    "endVsMedianSt": -4.39
+   }
+  }
+ ]
+}

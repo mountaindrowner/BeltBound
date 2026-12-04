@@ -249,8 +249,8 @@
     "status": "candidate",
     "note": "Accent applied, pending listen (M5-VOICE-07: accent-ool-hm-omega). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 4.774,
-   "bytes": 29136
+   "seconds": 5.61,
+   "bytes": 34176
   },
   {
    "id": "species.pelagi",
@@ -595,7 +595,7 @@
    "kind": "character",
    "species": "human",
    "speaker": "Captain Kade",
-   "text": "I am not angry. Anger is a cost, and I keep my costs low. I only want you to know that I know.",
+   "text": "I am not angry. Anger is a cost, and I keep my costs low. I only want you to know... that I know.",
    "clip": "kade-first-call.call.p3",
    "cast": {
     "base": "am_onyx",
@@ -623,8 +623,8 @@
     "status": "approved",
     "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 7.015,
-   "bytes": 42672
+   "seconds": 7.42,
+   "bytes": 45120
   },
   {
    "id": "character.captain-kade.2",
@@ -735,7 +735,7 @@
    "kind": "character",
    "species": "human",
    "speaker": "Inspector Ilse Varga",
-   "text": "Pending is not the same as forgotten. It is just quieter.",
+   "text": "Pending files stay on my desk. This one has been there... three years.",
    "clip": "varga-checkpoint.convoy.p2",
    "cast": {
     "base": "af_heart",
@@ -763,8 +763,8 @@
     "status": "approved",
     "note": "Owner, 2026-12-04, voice approved; note: \"AI writing detected, the contrasting is so cliche\" (a writing note, handled separately)"
    },
-   "seconds": 4.565,
-   "bytes": 27984
+   "seconds": 5.77,
+   "bytes": 35184
   },
   {
    "id": "character.ilse-varga.2",
@@ -883,7 +883,7 @@
    "kind": "character",
    "species": "human",
    "speaker": "Dr. Lian Quill",
-   "text": "None of them hunts you. All of them answer what you do.",
+   "text": "They will leave you alone. Until you do something... and then they answer.",
    "clip": "quill-farwatch-lab.creatures.p2",
    "cast": {
     "base": "af_heart",
@@ -911,8 +911,8 @@
     "status": "approved",
     "note": "Owner, 2026-12-04, voice approved; note: \"I don’t like the text itself, this None of it… All of it cadence is very AI\" (a writing note, handled separately)"
    },
-   "seconds": 3.965,
-   "bytes": 24384
+   "seconds": 5.05,
+   "bytes": 30864
   },
   {
    "id": "character.lian-quill.2",
@@ -1529,7 +1529,7 @@
    "kind": "character",
    "species": "nimbri",
    "speaker": "Rill",
-   "text": "You paid for a jingle, not for mercy. Still not impressed, by the way.",
+   "text": "You paid for a jingle. Mercy is extra. Still not impressed, by the way.",
    "clip": "rill-haul-song.twice",
    "cast": {
     "base": "im_nicola",
@@ -1560,8 +1560,8 @@
     "status": "candidate",
     "note": "Accent applied, pending listen (M5-VOICE-07: accent-nimbri-im-nicola, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
-   "seconds": 4.742,
-   "bytes": 28992
+   "seconds": 4.842,
+   "bytes": 29568
   },
   {
    "id": "character.sorrel-vane.1",
@@ -1680,8 +1680,8 @@
     "status": "candidate",
     "note": "Accent applied, pending listen (M5-VOICE-07: accent-ool-hm-omega, the people's pick; own pitch, blend and effects kept). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 4.485,
-   "bytes": 27408
+   "seconds": 5.489,
+   "bytes": 33456
   },
   {
    "id": "character.auntie-ool.2",
@@ -2047,7 +2047,7 @@
    "kind": "character",
    "species": "varkuun",
    "speaker": "Vess Nine",
-   "text": "I buy what the Armada gives up, by weight and by proof. Bring me what you pulled off a hull, not what you heard was on one.",
+   "text": "I buy what the Armada gives up, by weight and by proof. Bring me what you pulled off a hull. What you heard was on one, I can hear for free.",
    "clip": "vess-salvage-broker.hail.p2",
    "cast": {
     "base": "am_fenrir",
@@ -2074,8 +2074,8 @@
     "status": "candidate",
     "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Some of the chips from this one sound like others more base and rumble\"): the Varkuun bass rumble and their own growl and plate sounds."
    },
-   "seconds": 9.441,
-   "bytes": 57216
+   "seconds": 10.559,
+   "bytes": 63840
   },
   {
    "id": "character.vess-nine.2",
@@ -3358,8 +3358,8 @@
     "status": "candidate",
     "note": "Accent applied, pending listen (M5-VOICE-07: accent-ool-hm-omega). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 4.621,
-   "bytes": 28272
+   "seconds": 5.341,
+   "bytes": 32592
   },
   {
    "id": "generic.ool.b",
@@ -3395,8 +3395,8 @@
     "status": "candidate",
     "note": "Accent applied, pending listen (M5-VOICE-07: accent-ool-hm-omega). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 4.826,
-   "bytes": 29568
+   "seconds": 5.186,
+   "bytes": 31728
   },
   {
    "id": "generic.ool.npc-1",
@@ -3437,8 +3437,8 @@
     "status": "candidate",
     "note": "Accent applied, pending listen (M5-VOICE-07: accent-ool-hm-omega). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 4.934,
-   "bytes": 30144
+   "seconds": 5.549,
+   "bytes": 33888
   },
   {
    "id": "generic.ool.npc-2",
@@ -3478,8 +3478,8 @@
     "status": "candidate",
     "note": "Accent applied, pending listen (M5-VOICE-07: accent-ool-hm-omega). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 4.851,
-   "bytes": 29712
+   "seconds": 5.336,
+   "bytes": 32592
   },
   {
    "id": "generic.ool.npc-3",
@@ -3519,8 +3519,8 @@
     "status": "candidate",
     "note": "Accent applied, pending listen (M5-VOICE-07: accent-ool-hm-omega). Before: approved; Owner, round 2 (M5-VOICE-06): approved, no change."
    },
-   "seconds": 4.714,
-   "bytes": 28848
+   "seconds": 5.344,
+   "bytes": 32592
   },
   {
    "id": "generic.pelagi.a",

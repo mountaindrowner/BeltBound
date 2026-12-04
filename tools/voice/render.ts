@@ -27,6 +27,9 @@
  *
  * M5-VOICE-03: lines come from audio/voice/recipes.json and the generated audio/voice/lines/*.json; a line that names a
  * cast speaker is spoken in that speaker's voice from audio/voice/cast.json (blend, pitch, formant, effects).
+ * M6-TEXT-05b: a `…` in a speaker's text is a pause (recipes.json `ellipsis`; `renderSegments` in recipes.ts): the text is
+ *   cut there, the pieces synthesised apart, trimmed of the engine's padding at the cut and joined with the pause before
+ *   the chain. The cut segments are part of the recipe hash, so only clips with a cut `…` go stale.
  * --stale: only clips whose recipe hash (in the index) changed or whose file is missing; --list-stale prints their ids
  *   and renders nothing (M5-VOICE-07).
  * --shard i/n --entries <file>: render every n-th clip and write its index entries to <file> (parallel runs);
@@ -44,7 +47,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { clickRun, join as joinPcm, limit, peak, rng, seedOf, translate, type Preset, type VoiceProfile } from './chain.ts';
 import { castPreset, castProfile, describeVoice, npcVoice, primaryVoice, readCast, speakerVoice, templateVoice, type Cast, type CastVoice } from './cast.ts';
-import { phrased, readProfiles, readRecipes, VOICE_ROOT, type Profile, type Profiles, type Recipes, type SaySegment, type Segment, type VoiceLine } from './recipes.ts';
+import { readProfiles, readRecipes, renderSegments, VOICE_ROOT, type Profile, type Profiles, type Recipes, type RenderSegment, type SaySegment, type VoiceLine } from './recipes.ts';
 import { withPronunciations } from './speech.ts';
 import { pickStim, stim, type Stims } from './stims.ts';
 import { body } from './timbre.ts';
@@ -153,7 +156,7 @@ const ADAPTERS: Readonly<Record<SaySegment['engine'], Adapter>> = { kokoro, espe
 const phonemes = new Map<string, string>();
 
 /** The profile a segment is spoken in: its own `profile`, else the line's speaker, else the translator itself. */
-function profileOf(s: Segment, lineProfile: string | null, profiles: Profiles): Profile {
+function profileOf(s: RenderSegment, lineProfile: string | null, profiles: Profiles): Profile {
   const key = ('say' in s ? s.profile : undefined) ?? lineProfile ?? 'translator';
   return profiles.profiles[key]!;
 }
@@ -177,7 +180,7 @@ function engineLabel(s: SaySegment, p: Profile): string {
 
 interface SpeechList {
   readonly key: string;
-  readonly segments: readonly Segment[];
+  readonly segments: readonly RenderSegment[];
   /** The speaker's profile key (null: the translator's own voice). */
   readonly profile: string | null;
   readonly voice?: { readonly voice: string; readonly speed: number; readonly accent: 'us' | 'gb' };
@@ -208,18 +211,29 @@ function renderSpeech(lists: readonly SpeechList[], recipes: Recipes, profiles: 
  * chain, for the raw comparison), click and stim segments synthesised, the speaker's stims sometimes between
  * two phrases, all joined.
  */
-function assemble(key: string, segments: readonly Segment[], line: { preset: string; species: string | null; seed?: number | undefined }, recipes: Recipes, profiles: Profiles, wavs: Map<string, string>, processed: boolean): Float32Array {
+function assemble(key: string, segments: readonly RenderSegment[], line: { preset: string; species: string | null; seed?: number | undefined }, recipes: Recipes, profiles: Profiles, wavs: Map<string, string>, processed: boolean): Float32Array {
   const r = rng(seedOf(line.seed ? `${key}~${line.seed}` : key));
   const speaker = profiles.profiles[line.species ?? 'translator']!;
   const pieces: Float32Array[] = [];
-  segments.forEach((s, i) => {
+  for (let i = 0; i < segments.length; i++) {
+    const s = segments[i]!;
     if ('pause' in s) pieces.push(new Float32Array(Math.round(RATE * s.pause)));
     else if ('clicks' in s) {
       if (processed && speaker.clicks) pieces.push(clickRun(RATE, s.clicks, { ...speaker.clicks, level: s.level ?? speaker.clicks.level, atPauses: 0 }, r));
     } else if ('stim' in s) {
       if (processed && speaker.stims) pieces.push(inBody(stim(s.stim, RATE, speaker.stims as Stims, r), speaker));
     } else {
-      let pcm = decodeWav(wavs.get(`${key}#${i}`)!);
+      // A sentence cut at its `…` (M6-TEXT-05b): the pieces, synthesised apart, are joined with the ellipsis pauses
+      // before the chain, so the chain hears one utterance with a pause in it (a radio's static rises in it, as in any
+      // pause) instead of separate phrases.
+      const said: Float32Array[] = [decodeWav(wavs.get(`${key}#${i}`)!)];
+      const gaps: number[] = [];
+      for (let n = segments[i + 1], m = segments[i + 2]; n && 'ellipsis' in n && m && 'say' in m; n = segments[i + 1], m = segments[i + 2]) {
+        gaps.push(n.pause);
+        said.push(decodeWav(wavs.get(`${key}#${i + 2}`)!));
+        i += 2;
+      }
+      let pcm = said.length === 1 ? said[0]! : joinPcm(said.flatMap((w, k) => [...(k > 0 ? [silence(gaps[k - 1]!)] : []), trimQuiet(w, k > 0, k < said.length - 1)]), RATE, 0);
       // Each piece of speech enters the chain at the same level, so presets and stims balance the same way everywhere.
       const p = peak(pcm);
       for (let j = 0; j < pcm.length; j++) pcm[j] = (pcm[j]! / (p || 1)) * 0.5;
@@ -235,8 +249,36 @@ function assemble(key: string, segments: readonly Segment[], line: { preset: str
         if (kind) pieces.push(inBody(stim(kind, RATE, stims, r), profile));
       }
     }
-  });
+  }
   return joinPcm(pieces, RATE, 0.06);
+}
+
+/** Kept around the words at an ellipsis cut (M6-TEXT-05b), so a soft onset or release is never clipped. */
+const CUT_MARGIN = 0.02;
+
+/**
+ * The engine's own silence at an ellipsis cut (M6-TEXT-05b): Kokoro pads every piece with about 0.3 s before and
+ * 0.3-0.5 s after the words. At a cut it is taken off, down to CUT_MARGIN around anything within 35 dB of the piece's
+ * loudest 5 ms, so the pause between the words is the pause as set. The clip's own edges keep their padding.
+ */
+function trimQuiet(pcm: Float32Array, start: boolean, end: boolean): Float32Array {
+  const frame = Math.round(RATE * 0.005);
+  const margin = Math.round(RATE * CUT_MARGIN);
+  const rms = Array.from({ length: Math.floor(pcm.length / frame) }, (_, k) => {
+    let sum = 0;
+    for (let j = k * frame; j < (k + 1) * frame; j++) sum += pcm[j]! ** 2;
+    return Math.sqrt(sum / frame);
+  });
+  const floor = Math.max(0, ...rms) * 10 ** (-35 / 20);
+  const first = rms.findIndex((v) => v > floor);
+  const last = rms.findLastIndex((v) => v > floor);
+  if (first < 0) return pcm;
+  return pcm.subarray(start ? Math.max(0, first * frame - margin) : 0, end ? Math.min(pcm.length, (last + 1) * frame + margin) : pcm.length);
+}
+
+/** An ellipsis pause: the time from the end of one piece's words to the start of the next's, margins included. */
+function silence(pause: number): Float32Array {
+  return new Float32Array(Math.max(0, Math.round(RATE * (pause - 2 * CUT_MARGIN))));
 }
 
 /** A stim heard in the same space as the voice (M5-VOICE-05: an Ool's bubbles inside the jar); unchanged without a body. */
@@ -282,7 +324,7 @@ function finish(pcm: Float32Array, out: string, recipes: Recipes, work: string):
 }
 
 /** A line with the cast folded in: `species` and `preset` name the speaker's effective profile and preset. */
-type CastLine = VoiceLine & { readonly basePreset: string };
+type CastLine = Omit<VoiceLine, 'segments'> & { readonly segments: readonly RenderSegment[]; readonly basePreset: string };
 interface Casting {
   readonly cast: Cast;
   readonly profiles: Profiles;
@@ -300,7 +342,7 @@ function withCast(cast: Cast, profiles: Profiles, recipes: Recipes): Casting {
   const presets: Record<string, Recipes['presets'][string]> = { ...recipes.presets };
   const byId = new Map(Object.values(cast.speakers).map((s) => [s.id, s]));
   const lines = recipes.lines.map((l): CastLine => {
-    if (l.speaker === undefined) return { ...l, basePreset: l.preset };
+    if (l.speaker === undefined) return { ...l, segments: renderSegments(l.segments, () => undefined, recipes.ellipsis), basePreset: l.preset };
     const sp = byId.get(l.speaker);
     if (!sp) throw new Error(`${l.id}: speaker ${l.speaker} is not cast`);
     const key = `@${sp.id}`;
@@ -309,8 +351,8 @@ function withCast(cast: Cast, profiles: Profiles, recipes: Recipes): Casting {
     const pk = `@${sp.id}~${l.preset}`;
     presets[pk] ??= castPreset(recipes.presets, sp, cast, l.preset);
     // A segment spoken in a profile with phrasing (M5-VOICE-07: the translator's own voice) becomes phrases with pauses.
-    const phrasing = (s: Segment): Profile['phrasing'] => ('say' in s ? P[s.profile ?? key]?.phrasing : undefined);
-    const segments = l.segments.some((s) => phrasing(s)) ? l.segments.flatMap((s) => ('say' in s && phrasing(s) ? phrased(s, phrasing(s)!) : [s])) : l.segments;
+    // Every other say-segment is cut at its `…`, with silence between the pieces (M6-TEXT-05b).
+    const segments = renderSegments(l.segments, (s) => P[s.profile ?? key]?.phrasing, recipes.ellipsis);
     return { ...l, segments, species: key, preset: pk, basePreset: l.preset };
   });
   return { cast, profiles: { ...profiles, profiles: P }, recipes: { ...recipes, presets }, lines };
@@ -363,7 +405,9 @@ function renderAuditions(dir: string, c: Casting, recipes: Recipes, profiles: Pr
     const key = `@aud:${j.id}`;
     P[key] = castProfile(profiles.profiles[j.voice.profile]!, j.voice, cast);
     presets[key] = castPreset(recipes.presets, j.voice, cast);
-    return { key: j.id, segments: [{ engine: 'kokoro', say: withPronunciations(j.text, cast.pronounce) }] as Segment[], profile: key, job: j };
+    // Cut at each `…` like the dialogue clips (M6-TEXT-05b).
+    const segments = renderSegments([{ engine: 'kokoro', say: withPronunciations(j.text, cast.pronounce) }], () => undefined, recipes.ellipsis);
+    return { key: j.id, segments, profile: key, job: j };
   });
   const aud: Profiles = { ...c.profiles, profiles: P };
   const audRecipes: Recipes = { ...c.recipes, presets };

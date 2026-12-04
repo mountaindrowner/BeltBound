@@ -64,6 +64,21 @@ export type Accent = z.infer<typeof accentSchema>;
 export const phrasingSchema = z.strictObject({ comma: z.number().min(0).max(1.5), sentence: z.number().min(0).max(2) });
 export type Phrasing = z.infer<typeof phrasingSchema>;
 
+/**
+ * How a `…` in spoken text is heard (M6-TEXT-05b; the owner's writing rule 4a): Kokoro reads its own `…` token like a
+ * light comma, so the text is cut at each `…` into pieces synthesised apart, with this much silence (s) between them:
+ * `inside` between two words of one sentence, `sentence` where the `…` follows a sentence end or starts a new sentence.
+ * `cue`: how the piece before an inside pause ends, so its pitch does not fall like a sentence end. One setting for
+ * every speaker; the translator's own phrasing (M5-VOICE-07) and the owner's voice options are not affected.
+ */
+export const ellipsisSchema = z.strictObject({
+  note: z.string().min(1),
+  inside: z.number().min(0.05).max(1.5),
+  sentence: z.number().min(0.05).max(2),
+  cue: z.enum(['ellipsis', 'comma', 'none']),
+});
+export type Ellipsis = z.infer<typeof ellipsisSchema>;
+
 const say = z.discriminatedUnion('engine', [
   z.strictObject({
     engine: z.literal('kokoro'),
@@ -130,6 +145,7 @@ export const recipesSchema = z.strictObject({
     espeak: z.strictObject({ note: z.string(), package: z.string(), licence: z.string() }),
   }),
   loudness: z.strictObject({ lufs: z.number().min(-30).max(-10), truePeakDb: z.number().min(-6).max(-1), kbps: z.number().int().min(32).max(96), sampleRate: z.literal(24000) }),
+  ellipsis: ellipsisSchema,
   presets: z.record(z.string().regex(/^[a-z]+$/), presetSchema),
   lines: z.array(lineSchema),
   /** The owner's listening set: a few short lines in several voices at three strengths. Not shipped. */
@@ -363,4 +379,81 @@ export function phrased(seg: SaySegment, p: Phrasing): Segment[] {
     if (i < phrases.length - 1) out.push({ pause: /[.!?…]$/.test(t) ? p.sentence : p.comma } as Segment);
   });
   return out;
+}
+
+/** A pause cut at a `…` (M6-TEXT-05b): the render joins the pieces on each side with it before the chain. */
+export interface EllipsisPause {
+  readonly pause: number;
+  readonly ellipsis: 'inside' | 'sentence';
+}
+/** A segment as rendered: a recipe segment, or an ellipsis pause between two pieces of one say-segment. */
+export type RenderSegment = Segment | EllipsisPause;
+
+const ELLIPSIS = /\.\.\.|…/;
+const SPOKEN = /[A-Za-z0-9]/;
+/** The text before the `…` ends a sentence (a closing quote or bracket may follow). */
+const SENTENCE_END = /[.!?]["”')\]]*$/;
+/** The text after the `…` starts a new sentence: a capital, except the word "I" (and I'm, I'll...). */
+const NEW_SENTENCE = /^["“(]?(?!I(?:'[a-z]+)?\b)[A-Z]/;
+const CUE: Readonly<Record<Ellipsis['cue'], string>> = { ellipsis: '...', comma: ',', none: '' };
+
+/**
+ * A say-segment cut at each `…` (M6-TEXT-05b) into pieces with an ellipsis pause between them: `inside` between two
+ * words of one sentence, `sentence` after a sentence end or before a new one. The piece before a cut ends in the
+ * setting's cue instead of the `…` (unless it already ends in punctuation). A `…` at an edge of the segment stays as
+ * Kokoro reads it, unless something else in the clip is on that side (`edges`): then it is a sentence pause there.
+ * Text with no `…` (or only at the edges of a clip) comes back as the same segment, so its recipe hash and clip stay.
+ */
+export function ellipsisSplit(seg: SaySegment, e: Ellipsis, edges: { readonly before: boolean; readonly after: boolean } = { before: false, after: false }): (SaySegment | EllipsisPause)[] {
+  const parts = seg.say.split(ELLIPSIS);
+  if (parts.length === 1) return [seg];
+  const out: (SaySegment | EllipsisPause)[] = [];
+  const pause = (kind: EllipsisPause['ellipsis']): EllipsisPause => ({ pause: kind === 'inside' ? e.inside : e.sentence, ellipsis: kind });
+  const ending = (left: string): string => (/[.!?,;:]["”')\]]*$/.test(left) ? left : left + CUE[e.cue]);
+  let text = parts[0]!;
+  for (let k = 1; k < parts.length; k++) {
+    const next = parts[k]!;
+    const left = text.trim();
+    const right = next.trim();
+    if (SPOKEN.test(left) && SPOKEN.test(right)) {
+      const kind = SENTENCE_END.test(left) || NEW_SENTENCE.test(right) ? 'sentence' : 'inside';
+      out.push({ ...seg, say: ending(left) }, pause(kind));
+      text = next;
+    } else if (left === '' && k === 1 && edges.before) {
+      // A leading `…` with something before it in the clip.
+      out.push(pause('sentence'));
+      text = next;
+    } else if (right === '' && k === parts.length - 1 && edges.after && SPOKEN.test(left)) {
+      // A trailing `…` with something after it in the clip.
+      out.push({ ...seg, say: ending(left) }, pause('sentence'));
+      text = '';
+    } else {
+      // Not a cut: the `…` stays in the text (as `...`, which the engine reads the same).
+      text = `${text}...${next}`;
+    }
+  }
+  if (out.length === 0) return [seg];
+  const rest = text.trim();
+  if (SPOKEN.test(rest)) out.push({ ...seg, say: rest });
+  else if (rest !== '') {
+    // Punctuation alone after the last cut ("…?"): it belongs to the piece before.
+    const last = out.findLastIndex((s) => 'say' in s);
+    if (last >= 0) out[last] = { ...(out[last] as SaySegment), say: (out[last] as SaySegment).say + rest };
+  }
+  return out;
+}
+
+/**
+ * A line's segments as rendered: say-segments in a profile with phrasing (the translator's own voice, M5-VOICE-07)
+ * become its phrases; every other say-segment is cut at its `…` (`ellipsisSplit`, M6-TEXT-05b). Unchanged segments
+ * stay the same objects.
+ */
+export function renderSegments(segments: readonly Segment[], phrasingOf: (s: SaySegment) => Phrasing | undefined, e: Ellipsis): RenderSegment[] {
+  const sounds = (n: Segment | undefined): boolean => n !== undefined && !('pause' in n);
+  return segments.flatMap((s, i): RenderSegment[] => {
+    if (!('say' in s)) return [s];
+    const p = phrasingOf(s);
+    if (p) return phrased(s, p);
+    return ellipsisSplit(s, e, { before: sounds(segments[i - 1]), after: sounds(segments[i + 1]) });
+  });
 }

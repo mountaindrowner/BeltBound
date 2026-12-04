@@ -11,7 +11,7 @@ import { buildAudio, contentVoices, readVoiceIndex, VOICE_PROVENANCE } from '../
 import { band, biquad, crush, limit, peak, rng, seedOf, stutters, translate, type Preset, type VoiceProfile } from '../../tools/voice/chain.ts';
 import { body, fry, shine, sub, vocoder, wet } from '../../tools/voice/timbre.ts';
 import { grainStretch, motionControl, onsets, phraseFall, pitchMarks, pitchTrack, psola, tape, wordRepeats } from '../../tools/voice/motion.ts';
-import { readProfiles, readRecipes, spokenWithin, words } from '../../tools/voice/recipes.ts';
+import { ellipsisSplit, phrased, readProfiles, readRecipes, renderSegments, spokenWithin, words, type Ellipsis, type RenderSegment, type SaySegment, type Segment } from '../../tools/voice/recipes.ts';
 import { nodePageVoices } from '../../src/application/selectors.ts';
 import { pageTexts, readAloud } from '../../tools/voice/speech.ts';
 import { STIM_KINDS, stim, type Stims } from '../../tools/voice/stims.ts';
@@ -409,5 +409,59 @@ describe('the voices group in the audio manifest', () => {
     expect(m.groups.voice).toBeGreaterThan(0);
     expect(m.duck).toBeLessThan(1);
     expect(m.cues.some((c) => c.id === 'comms.translator-smack')).toBe(true);
+  });
+});
+
+describe('voices: a … is heard as a pause (M6-TEXT-05b)', () => {
+  const e: Ellipsis = { note: 'test', inside: 0.45, sentence: 0.6, cue: 'ellipsis' };
+  const say = (text: string): SaySegment => ({ engine: 'kokoro', say: text });
+  const texts = (segs: readonly RenderSegment[]): string[] => segs.map((s) => ('say' in s ? s.say : 'ellipsis' in s ? `[${s.ellipsis} ${s.pause}]` : '[other]'));
+
+  it('cuts inside a sentence with the inside pause, the piece before ending in the cue rather than a full stop', () => {
+    expect(texts(ellipsisSplit(say('I only want you to know... that I know.'), e))).toEqual(['I only want you to know...', '[inside 0.45]', 'that I know.']);
+    expect(texts(ellipsisSplit(say('Owners… always owe someone.'), { ...e, cue: 'comma' }))).toEqual(['Owners,', '[inside 0.45]', 'always owe someone.']);
+    // A piece that already ends in a comma keeps it; "I" after the cut does not start a new sentence.
+    expect(texts(ellipsisSplit(say('Yours,... is reconciled.'), e))).toEqual(['Yours,', '[inside 0.45]', 'is reconciled.']);
+    expect(texts(ellipsisSplit(say('And then... I am going to sit.'), e))).toEqual(['And then...', '[inside 0.45]', 'I am going to sit.']);
+  });
+
+  it('cuts after a sentence end, or before a new sentence, with the sentence pause', () => {
+    expect(texts(ellipsisSplit(say('I would know. ...I signed it.'), e))).toEqual(['I would know.', '[sentence 0.6]', 'I signed it.']);
+    expect(texts(ellipsisSplit(say('Plates, coils, cores... There. Done.'), e))).toEqual(['Plates, coils, cores...', '[sentence 0.6]', 'There. Done.']);
+    // A leading … at the very start of a clip stays as the engine reads it (no pause before the first word); later ones cut.
+    expect(texts(ellipsisSplit(say('...Ah. ...A new one.'), e))).toEqual(['...Ah.', '[sentence 0.6]', 'A new one.']);
+  });
+
+  it('leaves text without a cut alone, and pauses at a segment edge only when something else in the clip is on that side', () => {
+    const plain = say('No ellipsis here, just commas.');
+    expect(ellipsisSplit(plain, e)).toEqual([plain]);
+    expect(ellipsisSplit(plain, e)[0]).toBe(plain);
+    const edges = say("...you're never coming back...");
+    expect(ellipsisSplit(edges, e)[0]).toBe(edges);
+    expect(texts(ellipsisSplit(edges, e, { before: true, after: true }))).toEqual(['[sentence 0.6]', "you're never coming back...", '[sentence 0.6]']);
+  });
+
+  it('the translator keeps its own phrasing; other speech is cut; unchanged segments stay the same objects', () => {
+    const translator: SaySegment = { engine: 'kokoro', say: 'Language pack... loading. Done.', profile: 'translator', preset: 'system' };
+    const clicks: Segment = { clicks: 2 };
+    const speaker = say('Con, con... contraption!');
+    const plain = say('Contractor!');
+    const phrasing = { comma: 0.45, sentence: 0.7 };
+    const out = renderSegments([translator, clicks, speaker, plain], (s) => (s.profile === 'translator' ? phrasing : undefined), e);
+    expect(out).toEqual([...phrased(translator, phrasing), clicks, say('Con, con...'), { pause: 0.45, ellipsis: 'inside' }, say('contraption!'), plain]);
+    expect(out.slice(0, 3).some((s) => 'ellipsis' in s)).toBe(false);
+    expect(out.at(-1)).toBe(plain);
+    // The pieces say exactly the words of the segment, in order.
+    expect(out.flatMap((s) => ('say' in s && s.profile !== 'translator' ? words(s.say) : []))).toEqual(words('Con, con... contraption! Contractor!'));
+  });
+
+  it('every voiced line still says the same words; a line without … is rendered from its own segments', () => {
+    expect(recipes.ellipsis.inside).toBeLessThan(recipes.ellipsis.sentence);
+    const said = (segs: readonly RenderSegment[]): string[] => segs.flatMap((s) => ('say' in s ? words(s.say) : []));
+    for (const l of recipes.lines) {
+      const out = renderSegments(l.segments, () => undefined, recipes.ellipsis);
+      expect(said(out), l.id).toEqual(said(l.segments));
+      if (!l.segments.some((s) => 'say' in s && /\.\.\.|…/.test(s.say))) out.forEach((s, i) => expect(s, l.id).toBe(l.segments[i]));
+    }
   });
 });

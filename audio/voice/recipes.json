@@ -73,6 +73,7 @@
     }
   },
   "loudness": { "lufs": -18, "truePeakDb": -2, "kbps": 48, "sampleRate": 24000 },
+  "ellipsis": { "note": "M6-TEXT-05b, the owner's writing rule 4a: a … in spoken text is heard as a pause. The text is cut at each … and the pieces are synthesised apart, joined with this much silence (s) before the chain: inside between two words of one sentence, sentence after a sentence end or before a new one. cue: how the piece before a cut ends. Every speaker alike; the translator keeps its own phrasing and the voice options are not affected.", "inside": 0.45, "sentence": 0.6, "cue": "ellipsis" },
   "presets": {
     "light": {
       "note": "A clear translator with a hint of digital: slight wobble, a little crush, wide band, rare pops.",
