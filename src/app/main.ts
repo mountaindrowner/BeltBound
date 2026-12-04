@@ -36,6 +36,8 @@ import { FrontEnd } from './front-end.ts';
 import { selectSaveSummary } from '../application/save-summary.ts';
 import { panelEffect } from '../application/panel-events.ts';
 import { NO_ENGAGEMENT, stepEngagement, type EngagementMemory } from '../application/combat-clarity.ts';
+import { barkQuiet, NO_BARKS, stepBarks, type BarkMemory } from '../application/combat-barks.ts';
+import { PipBark } from '../ui/pip-bark.ts';
 import pkg from '../../package.json' with { type: 'json' };
 import { audioManifest } from '../audio/manifest.ts';
 import { voiceFile } from '../audio/voices.ts';
@@ -471,9 +473,14 @@ async function boot(): Promise<void> {
     panels.openMap('sector');
   });
 
+  /** PIP's combat barks (M6-COMBAT-03c): their memory (presentation only, never saved) and the events since the last frame. */
+  let barks: BarkMemory = NO_BARKS;
+  let barkEvents: GameEvent[] = [];
   game.subscribe((events, state) => audio.onEvents(events, state));
   game.subscribe((events) => {
     coach.onEvents(events, performance.now());
+    // PIP's combat barks read them once a frame (bounded: a frame without the flight running never reads them).
+    if (barkEvents.length < 512) barkEvents.push(...events);
     // Hits on your ship ring the vitals bar that took them (M6-FEEL-01; the scene draws the pulse and sparks).
     const now = performance.now();
     for (const e of events) {
@@ -573,6 +580,7 @@ async function boot(): Promise<void> {
   const isPaused = (): boolean => menuPaused || infoPaused || defeatPaused || document.hidden || rotateHint.matches || (front?.blocking ?? false);
   /** Once per engagement: the combat-start alert's memory (presentation only, never saved; M6-COMBAT-03). */
   let engagement: EngagementMemory = NO_ENGAGEMENT;
+  const pipBark = new PipBark();
   // Things to say when the game first appears (a skipped save, colony output while away): after the title, if there is one.
   let greeting: (() => void) | null = null;
   const waypoint = (): { x: number; y: number; label: string; distance: number; viaGate: boolean } | null => (course ? courseWaypoint(content, game.state, course) : null);
@@ -666,7 +674,15 @@ async function boot(): Promise<void> {
           hud.combatAlert(fight.alert, panels.isOpen && !isPaused());
           audio.engaged();
         }
+        // PIP's few words in a fight (M6-COMBAT-03c): never over a screen, a conversation, his own coaching or a boss's telegraph.
+        const quiet = barkQuiet(game.state, { screenOpen: panels.isOpen || isPaused() || info.isOpen, coaching: coach.coaching, telegraph: bossView?.banner != null });
+        const said = stepBarks(barks, content, game.state, barkEvents, { started: fight.alert !== null, engaged: engagement.active, quiet });
+        barks = said.memory;
+        if (said.bark !== null) pipBark.show(said.bark, performance.now());
+        else if (quiet) pipBark.hide();
       }
+      barkEvents = [];
+      pipBark.update(performance.now());
       // PIP's coaching: which cards could show is re-read a few times a second; the highlight follows every frame.
       if (liveCounter % 3 === 0 || coachRevision !== game.state.revision) {
         coachRevision = game.state.revision;

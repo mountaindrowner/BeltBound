@@ -102,6 +102,11 @@ export class Coach {
     );
   }
 
+  /** PIP is coaching a tutorial step or a replay (or its success beat) now: his card is talking, so his combat barks wait. */
+  get coaching(): boolean {
+    return this.shown !== null && (this.shown.kind !== 'lesson' || this.success !== null);
+  }
+
   /** Game events: a check and a chirp (the chirp comes from audio routing) when a coached step or lesson is done. */
   onEvents(events: readonly GameEvent[], now: number): void {
     for (const e of events) {

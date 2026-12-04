@@ -7,7 +7,8 @@
  * <label>/audio.json. Read-only: the saves are built here through the same pure functions the game uses and put in the
  * game's IndexedDB; the page is only watched (?e2e=1 probe), never driven.
  *
- * QA_LABEL names the output folder (default "after"); QA_ROOT is the project folder whose dist/ is served (default this
+ * QA_LABEL names the output folder (default "after"); QA_TICKET the evidence folder it goes in (default "m6-combat-03";
+ * "m6-combat-03c" for PIP's combat barks, whose scenario "hull" and the bark stills were added for it); QA_ROOT is the project folder whose dist/ is served (default this
  * one), so the same script can capture a build of the base commit as "before". QA_PORT picks the preview port (4183).
  * Browser emulation is not device verification (masterplan §16.1).
  */
@@ -29,7 +30,9 @@ const ROOT = resolve(import.meta.dirname, '../..');
 const LABEL = process.env['QA_LABEL'] ?? 'after';
 if (!/^[a-z0-9-]+$/.test(LABEL)) throw new Error(`QA_LABEL must be lowercase letters, digits and dashes, got ${LABEL}`);
 const SERVE = resolve(process.env['QA_ROOT'] ?? ROOT);
-const OUT = join(ROOT, 'docs/testing/evidence/m6-combat-03', LABEL);
+const TICKET = process.env['QA_TICKET'] ?? 'm6-combat-03';
+if (!/^m\d+-[a-z0-9-]+$/.test(TICKET)) throw new Error(`QA_TICKET must be a ticket folder like m6-combat-03c, got ${TICKET}`);
+const OUT = join(ROOT, 'docs/testing/evidence', TICKET, LABEL);
 const PORT = Number(process.env['QA_PORT'] ?? 4183);
 if (!Number.isInteger(PORT) || PORT < 1024 || PORT > 65535) throw new Error(`QA_PORT must be a port number, got ${process.env['QA_PORT']}`);
 const BASE = `http://127.0.0.1:${PORT}/`;
@@ -103,6 +106,8 @@ function scenarios(): Scenario[] {
     { name: 'jackal', state: fight(jackal, raider(jackal, 150, 70, 'repositioning'), { firing: true }), at: [150, 1400] },
     // Guns knocked out: icon, countdown, reason.
     { name: 'outage', state: { ...jammedBase, systems: { ...jammedBase.systems, subsystems: { engines: 0, weapons: jammedBase.tick + 5 * 30, shields: 0 } } }, at: [400, 2400] },
+    // Hull at 25% as a raider starts its charge: the fight starts and PIP says the hull reading (M6-COMBAT-03c).
+    { name: 'hull', state: (() => { const s = fight(k, raider(k, 60, -170, 'charging'), { target: false }); return { ...s, combat: { ...s.combat, hull: Math.floor(s.combat.hull / 4) } }; })(), at: [500, 1500] },
     // Reduce motion: no recoil, no reticle snap, static banner and edge.
     { name: 'reduce-motion', state: fight(k, raider(k, 45, -150, 'firing'), { firing: true }), at: [150, 700], reduceMotion: true },
   ];
@@ -225,18 +230,25 @@ async function main(): Promise<void> {
           // The fight starting: a frame every 200 ms for 4.8 s from load.
           const shots: Buffer[] = [];
           const labels: string[] = [];
+          const barks: string[] = [];
           for (let i = 0; i < 24; i++) {
             const wait = t0 + i * 200 - Date.now();
             if (wait > 0) await page.waitForTimeout(wait);
             shots.push(await page.screenshot());
             const p = await page.evaluate(() => (window as unknown as { beltbornState: () => Probe }).beltbornState());
             const alert = await page.evaluate(() => !(document.getElementById('combat-alert')?.hidden ?? true));
-            labels.push(`${((Date.now() - t0) / 1000).toFixed(1)}s ${p.encounter.enemy?.mode ?? '-'}${alert ? ' ALERT' : ''}${p.target !== null ? ' tgt' : ''}`);
+            const bark = await page.evaluate(() => (document.getElementById('pip-bark')?.hidden ?? true ? '' : (document.getElementById('pip-bark-text')?.textContent ?? '')));
+            labels.push(`${((Date.now() - t0) / 1000).toFixed(1)}s ${p.encounter.enemy?.mode ?? '-'}${alert ? ' ALERT' : ''}${p.target !== null ? ' tgt' : ''}${bark ? ' PIP' : ''}`);
+            if (bark && !barks.some((b) => b.endsWith(`"${bark}"`))) barks.push(`${labels.at(-1)} "${bark}"`);
             if (i % 4 === 0) log.push(`${view.name} start ${labels.at(-1)}`);
           }
           writeFileSync(join(OUT, `${view.name}-start-strip.png`), await strip(browser, shots, 4, view.name === 'phone' ? 0.25 : 0.25, labels));
           const firstAlert = labels.findIndex((l) => l.includes('ALERT'));
           if (firstAlert >= 0) writeFileSync(join(OUT, `${view.name}-start-alert.png`), shots[firstAlert]!);
+          // PIP's bark (M6-COMBAT-03c): the frame after it was first seen (each probe runs just after its screenshot), and what it said.
+          const firstBark = labels.findIndex((l, i) => i > 0 && l.includes(' PIP') && labels[i - 1]!.includes(' PIP'));
+          if (firstBark >= 0) writeFileSync(join(OUT, `${view.name}-start-bark.png`), shots[firstBark]!);
+          log.push(...barks.map((b) => `${view.name} start bark ${b}`));
           writeFileSync(join(OUT, `${view.name}-start-last.png`), shots.at(-1)!);
         } else {
           for (const [i, at] of sc.at.entries()) {
@@ -244,8 +256,8 @@ async function main(): Promise<void> {
             if (wait > 0) await page.waitForTimeout(wait);
             writeFileSync(join(OUT, `${view.name}-${sc.name}-${i + 1}.png`), await page.screenshot());
             const p = await page.evaluate(() => (window as unknown as { beltbornState: () => Probe }).beltbornState());
-            const hud = await page.evaluate(() => ({ outages: document.getElementById('outages')?.innerText ?? '', fire: document.querySelector<HTMLElement>('#action-cluster [data-fire]')?.dataset['fire'] ?? null, guns: JSON.stringify((window as unknown as { beltbornGuns?: () => unknown }).beltbornGuns?.() ?? null) }));
-            log.push(`${view.name} ${sc.name}-${i + 1}: +${Date.now() - t0}ms tick ${p.tick} target ${p.target} firing ${p.combat.firing} outages "${hud.outages.replace(/\s+/g, ' ').trim()}" fire ${hud.fire} guns ${hud.guns}`);
+            const hud = await page.evaluate(() => ({ bark: document.getElementById('pip-bark')?.hidden ?? true ? '' : `${document.getElementById('pip-bark')?.dataset['line'] ?? ''} "${document.getElementById('pip-bark-text')?.textContent ?? ''}" at ${document.getElementById('pip-bark')?.dataset['place'] ?? ''}`, outages: document.getElementById('outages')?.innerText ?? '', fire: document.querySelector<HTMLElement>('#action-cluster [data-fire]')?.dataset['fire'] ?? null, guns: JSON.stringify((window as unknown as { beltbornGuns?: () => unknown }).beltbornGuns?.() ?? null) }));
+            log.push(`${view.name} ${sc.name}-${i + 1}: +${Date.now() - t0}ms tick ${p.tick} target ${p.target} firing ${p.combat.firing} outages "${hud.outages.replace(/\s+/g, ' ').trim()}" fire ${hud.fire} guns ${hud.guns} bark ${hud.bark || '-'}`);
             // Right after the first still, a burst of a firing gun (muzzle flash, recoil, reticle beat) around the ship.
             if (i === 0 && (sc.name === 'firing' || sc.name === 'jackal')) {
               const shots: Buffer[] = [];

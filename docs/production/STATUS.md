@@ -2,6 +2,22 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-04 — PIP's combat barks (M6-COMBAT-03c, playtest phase P1)
+
+The owner, asked whether PIP should say short lines in fights: "Minor lines or phrases". Branch `m6-combat-03c`. No save schema change. **Built, candidate, unvoiced: the words wait for the owner, then voicing.**
+
+- **Seven moments, three lines each** (`src/application/combat-barks.ts`, pass `narrative/passes/2026-12-04-pip-combat-barks.md`): the fight starting (beside the "UNDER ATTACK" banner, never its words), shields at zero, hull at or under 30% (with the reading: "Hull 25%, and I live here."), a system knocked out (with its countdown), a hostile destroyed, the fight over, and guns firing with none able to bear for 4 s. One sentence, six words or fewer each.
+- **Sparse by rule:** one at a time, 8 s of game time apart and after any other PIP line in flight; each moment once per engagement except kills; never in a conversation, docked, behind a screen, paused, during PIP's tutorial coaching or a boss's telegraph banner. Variants rotate deterministically. Presentation memory only (`src/app/main.ts`), never saved; not written to the message log.
+- **On screen** (`src/ui/pip-bark.ts`): "PIP" and the line in a small card like his lesson cards in flight, 2.8 s, no taps, under the vitals, under his lesson card or under the minimap, whichever is clear of the outage row, the alert banner, the boss bar, the target chip, the buttons and the toast.
+
+### Verified
+- `tests/unit/combat-barks.test.ts` (16 tests): each moment's trigger and readings, priority, the 8 s gap (states said after it, events dropped), a PIP news line restarting the gap, once per engagement and kills repeating, rotation, quiet rules, a tick running backwards, the alert hand-off, and the lines' budget (six words, one sentence, no em dashes, unique ids).
+- `npm run check` exit 0 (83 files, 1,122 tests); `npm run build` exit 0.
+- Captures with `tools/qa/combat-clarity-capture.ts` (`QA_TICKET=m6-combat-03c QA_LABEL=barks QA_ONLY=start,hull,outage`; new scenario `hull`): the fight-start, hull-low and system-out barks at phone 844×390 and PC 1600×900, clear of the banner, the outage row and the big button, beside or under PIP's lesson card (`docs/testing/evidence/m6-combat-03c/barks/`).
+
+### Not verified
+- Nobody has read the lines in play; the gap and the moments' choice need a playtest. Shields-down, kill, fight-over and no-arc barks were not captured (unit tests only). Unvoiced by design. `qa:capture` not run (as asked). The evidence `report.md` could not be written as a file in this run; its content is in the ticket hand-off. Found, not fixed (predates this ticket): at 844×390 the "UNDER ATTACK" banner covers the outage row for its 2.6 s when both show (`phone-outage-2.png`).
+
 ## 2026-12-04 — combat clarity (M6-COMBAT-03, playtest phase P1)
 
 From the brother playtest ("there should definitely be a warning that there's combat beginning", "the enemy firing is louder", "your guns are offline … I don't even know what that was") and the owner's asks. Branch `m6-combat-03`. No save schema change. **Built, candidate: art, words and levels wait for the owner.**
