@@ -1,0 +1,278 @@
+{
+ "source": "Voice Casting review page database, read 2026-12-04",
+ "verdicts": {
+  "char-auntie-ool": {
+   "at": "2026-12-04T05:22:50.871Z",
+   "note": "",
+   "round3": "approve",
+   "status": "pending"
+  },
+  "char-brrk-of-seven": {
+   "at": "2026-12-04T01:17:26.687Z",
+   "note": "I’d like more variants for different characters but good so far",
+   "round3": "approve",
+   "status": "pending"
+  },
+  "char-captain-kade": {
+   "at": "2026-12-04T00:59:59.059Z",
+   "note": "",
+   "status": "approve"
+  },
+  "char-dory-kask": {
+   "at": "2026-12-04T01:00:11.829Z",
+   "note": "",
+   "status": "approve"
+  },
+  "char-ilse-varga": {
+   "at": "2026-12-04T01:13:49.950Z",
+   "note": "AI writing detected, the contrasting is so cliche",
+   "status": "approve"
+  },
+  "char-ink-in-a-cup": {
+   "at": "2026-12-04T03:29:24.211Z",
+   "note": "",
+   "round1": "redo",
+   "status": "pending"
+  },
+  "char-ivo-serrat": {
+   "at": "2026-12-04T01:00:38.966Z",
+   "note": "",
+   "status": "approve"
+  },
+  "char-lian-quill": {
+   "at": "2026-12-04T01:13:16.060Z",
+   "note": "I don’t like the text itself, this None of it… All of it cadence is very AI",
+   "status": "approve"
+  },
+  "char-mara-venn": {
+   "at": "2026-12-04T01:13:56.382Z",
+   "note": "",
+   "status": "approve"
+  },
+  "char-nim": {
+   "at": "2026-12-04T01:18:55.483Z",
+   "note": "",
+   "round3": "approve",
+   "status": "pending"
+  },
+  "char-oriel-banda": {
+   "at": "2026-12-04T01:02:35.752Z",
+   "note": "",
+   "status": "approve"
+  },
+  "char-pell-achterberg": {
+   "at": "2026-12-04T01:02:46.338Z",
+   "note": "",
+   "status": "approve"
+  },
+  "char-pip": {
+   "at": "2026-12-04T05:21:26.988Z",
+   "note": "Way too British and boring, make quirky and more robotic and buzzy and higher pitched. Think WALL·E.\nHe now sounds too feminine, I need fun young robot, maybe look into other tools? Or filters?",
+   "round2": "redo",
+   "status": "pending"
+  },
+  "char-prism-under-rain": {
+   "at": "2026-12-04T05:25:09.978Z",
+   "note": "Too much ringing too frequently",
+   "round2": "approve",
+   "status": "pending"
+  },
+  "char-rill": {
+   "at": "2026-12-04T03:27:06.484Z",
+   "note": "",
+   "round3": "approve",
+   "status": "pending"
+  },
+  "char-sable-rook": {
+   "at": "2026-12-04T01:15:03.999Z",
+   "note": "When wanting to create more emotion, use tactical pauses and … to create space and tension",
+   "status": "approve"
+  },
+  "char-sorrel-vane": {
+   "at": "2026-12-04T03:27:15.577Z",
+   "note": "",
+   "round3": "approve",
+   "status": "pending"
+  },
+  "char-tave": {
+   "at": "2026-12-04T01:19:09.452Z",
+   "note": "",
+   "round3": "approve",
+   "status": "pending"
+  },
+  "char-tikk-of-two": {
+   "at": "2026-12-04T01:17:33.719Z",
+   "note": "",
+   "round3": "approve",
+   "status": "pending"
+  },
+  "char-translator": {
+   "at": "2026-12-04T05:20:42.745Z",
+   "note": "This could be a more sarcastic monotone robotic gender neutral voice",
+   "round2": "redo",
+   "status": "pending"
+  },
+  "char-tuesday": {
+   "at": "2026-12-04T03:30:59.562Z",
+   "note": "",
+   "round3": "approve",
+   "status": "pending"
+  },
+  "char-vess-nine": {
+   "at": "2026-12-04T03:32:01.248Z",
+   "note": "Some of the chips from this one sound like others more base and rumble",
+   "round1": "approve",
+   "status": "pending"
+  },
+  "char-zekk-of-nine": {
+   "at": "2026-12-04T01:17:52.756Z",
+   "note": "",
+   "round3": "approve",
+   "status": "pending"
+  },
+  "race-eidu": {
+   "at": "2026-12-04T01:18:20.254Z",
+   "note": "",
+   "round3": "approve",
+   "status": "pending"
+  },
+  "race-glubbi": {
+   "at": "2026-12-04T05:25:42.910Z",
+   "note": "More sounding more childlike and fun and silly maybe splashes And a wetness to the voice",
+   "round3": "approve",
+   "status": "pending"
+  },
+  "race-human": {
+   "at": "2026-12-04T00:59:43.073Z",
+   "note": "",
+   "round3": "approve",
+   "status": "pending"
+  },
+  "race-klykk": {
+   "at": "2026-12-04T05:22:15.288Z",
+   "note": "",
+   "round3": "approve",
+   "status": "pending"
+  },
+  "race-morrow": {
+   "at": "2026-12-04T03:33:28.307Z",
+   "note": "",
+   "round3": "approve",
+   "status": "pending"
+  },
+  "race-nimbri": {
+   "at": "2026-12-04T03:26:55.528Z",
+   "note": "",
+   "round3": "approve",
+   "status": "pending"
+  },
+  "race-ool": {
+   "at": "2026-12-04T05:22:41.872Z",
+   "note": "No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar",
+   "round3": "approve",
+   "status": "pending"
+  },
+  "race-pelagi": {
+   "at": "2026-12-04T05:24:11.703Z",
+   "note": "This is close, but I think it should be more muffled\nStill muffled so maybe just lower the mid high frequencies and add some male variants",
+   "round2": "approve",
+   "status": "pending"
+  },
+  "race-quor": {
+   "at": "2026-12-04T05:24:35.642Z",
+   "note": "Solid style add some female variants",
+   "round2": "approve",
+   "status": "pending"
+  },
+  "race-tessel": {
+   "at": "2026-12-04T05:26:13.767Z",
+   "note": "Close I like to beep and stuff, but we are more robotic, great stuff just lower the volume of the beeps and chirps and add more variants",
+   "round2": "approve",
+   "status": "pending"
+  },
+  "race-thrum": {
+   "at": "2026-12-04T03:30:49.894Z",
+   "note": "Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony",
+   "round3": "approve",
+   "status": "pending"
+  },
+  "race-varkuun": {
+   "at": "2026-12-04T05:25:31.034Z",
+   "note": "Add more low end just like a nice base rumble",
+   "round3": "approve",
+   "status": "pending"
+  }
+ },
+ "picks": {
+  "accent-eidu": {
+   "at": "2026-12-04T15:05:32.555Z",
+   "note": "",
+   "option": "accent-eidu-hm-omega"
+  },
+  "accent-glubbi": {
+   "at": "2026-12-04T15:02:28.180Z",
+   "note": "",
+   "option": "accent-glubbi-029"
+  },
+  "accent-human": {
+   "at": "2026-12-04T15:01:53.175Z",
+   "note": "",
+   "option": "accent-human-scotland"
+  },
+  "accent-klykk": {
+   "at": "2026-12-04T15:02:15.651Z",
+   "note": "",
+   "option": "accent-klykk-jm-kumo"
+  },
+  "accent-morrow": {
+   "at": "2026-12-04T15:05:00.531Z",
+   "note": "",
+   "option": "accent-morrow-hm-omega"
+  },
+  "accent-nimbri": {
+   "at": "2026-12-04T15:03:37.656Z",
+   "note": "",
+   "option": "accent-nimbri-im-nicola"
+  },
+  "accent-ool": {
+   "at": "2026-12-04T15:03:19.465Z",
+   "note": "",
+   "option": "accent-ool-hm-omega"
+  },
+  "accent-pelagi": {
+   "at": "2026-12-04T15:05:13.265Z",
+   "note": "",
+   "option": "accent-pelagi-zm-yunjian"
+  },
+  "accent-quor": {
+   "at": "2026-12-04T15:04:27.627Z",
+   "note": "",
+   "option": "accent-quor-ff-siwis"
+  },
+  "accent-tessel": {
+   "at": "2026-12-04T15:04:43.285Z",
+   "note": "",
+   "option": "accent-tessel-gbclan"
+  },
+  "accent-thrum": {
+   "at": "2026-12-04T15:04:01.207Z",
+   "note": "",
+   "option": "accent-thrum-gbcwmd"
+  },
+  "accent-varkuun": {
+   "at": "2026-12-04T15:02:57.990Z",
+   "note": "",
+   "option": "accent-varkuun-pm-alex"
+  },
+  "pip": {
+   "at": "2026-12-04T15:00:44.104Z",
+   "note": "",
+   "option": "pip-b"
+  },
+  "translator": {
+   "at": "2026-12-04T15:01:13.151Z",
+   "note": "",
+   "option": "translator-c"
+  }
+ }
+}

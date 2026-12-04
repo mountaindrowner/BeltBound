@@ -129,11 +129,16 @@ This page lists every BELTBORN idea, each checked against the code at commit 53c
 | 2 | Scan results: "it's letting you know there's stuff in the area, but I don't know what exactly it's telling you." | What a scan found was not clear to either player. | New |
 | 2 | "What's the Talk button for?" | Its purpose wasn't clear to either player. | New |
 
-## Decisions for the owner
+## The owner's answers (2026-12-04, after reading this page)
 
-1. **Gate bigger hulls** by chapter, standing or a shipyard licence, and fold this into the balance retune?
-2. **Rocks regrow in place** after a visible wait, rather than only when you leave a sector?
-3. **Misses and dodging:** a hit chance by speed, size and tracking, or keep "always hits" and give defence through shields and evasion modules?
-4. **Docking sequence and jump sequence:** how long each may take, and whether they can be skipped.
-5. **Talking portraits and death moments** need art: a PixelLab batch with a budget, or authored frames?
-6. **Building upgrades and a visual home rock:** both are large. Design paper first?
+1. **Ships at the first station.** Dock Nine sells "a small selection of ships, intro selection, with a peek into maybe a larger ship, but not even the largest ship or a full battleship". Who runs the station, where it is and what is going on in the sector shape that list; "we'll work that out later".
+2. **Rocks regrow** in the area over time, "based on internal time or whatever": eventually, not only when you leave a sector.
+3. **Misses and dodges: yes.** "The enemy ships should not be just completely 100% accurate all the time. That feels less fun."
+4. **Docking sequence:** approach (stations are still to be made bigger) → a prompt to dock → autopilot docks, or you dock by hand → the ship prepares and enters a specific entrance or docking connection. 3–5 seconds at most, **skippable**.
+5. **Jump sequence:** **not skippable**, "really cool … I want it to feel like we're really flying far" (gate powers on, portal opens, the ship is drawn in, a tunnel, arrival with where you are). A Reduce motion version is still required by the masterplan's accessibility rules.
+6. **Defeat moments** ("talking portraits" meant this, not portraits moving while speaking): more cinematic; something visibly happens to the ship when you're beaten. Scenarios: **for most of the game, enemies disable your ship and steal from you** (today's tow plus losses, made visible). **Much later, death becomes possible**: enemies "fighting for keeps … fighting to kill you", and death reloads the most recent save. "Yeah, art for" those moments; the size of any PixelLab batch still needs the owner's cap.
+7. **A design paper first** for building upgrades and the visual home rock: "really plan that out so it's really nice and aesthetically pleasing and fun and looks cool, and it's got a good visual design language."
+8. **The phase list is accepted** (written into `docs/production/NEXT.md`).
+
+Talking portraits in dialogue (portraits moving a little while speaking, item E2) were not ruled out; they stay in the dialogue phase.
+

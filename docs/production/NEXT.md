@@ -41,9 +41,25 @@ Paper designs only, nothing built; each needs the owner's yes before a build tic
 4. **Native spike (M0-08):** app identifier, device floor, macOS/Xcode host, Android tooling.
 5. **Repository governance:** licence, CODEOWNERS, branch protection, and whether to open a pull request so CI runs (it has never run).
 
-## Playtest 2026-12-04: the owner watching their brother play
+## Playtest 2026-12-04: phases (owner accepted the order)
 
-Ideas extracted and checked against the code in `docs/design/owner-feedback-2026-12-04.md` (raw transcript, two parts, beside it). Phases not assigned yet: the owner places them with the lead. Six decisions are listed at the end of that page.
+From the owner watching their brother play; every item, with what exists today and the owner's answers, is in `docs/design/owner-feedback-2026-12-04.md` (raw transcript beside it). Also checked against the whole project history: `docs/production/HISTORY_AUDIT_2026-12-04.md`. Nothing here is started. The visuals direction (`docs/design/visual-direction-2026-12-04.md`) waits on the owner's answers and runs alongside.
+
+| Phase | Ticket | Contents | Gate |
+|---|---|---|---|
+| P1 | M6-COMBAT-03 | **Combat clarity.** An obvious combat-start alert; your fire bigger, louder and flashier than the enemy's (check the mix per side); guns visibly track the target; the rule "a mount's art shows what it can reach"; explain knocked-out guns when it happens; every screen pauses or warns when an attack starts | — |
+| P1 | M6-COMBAT-04 | **Misses and dodging** (owner: yes): hostile fire can miss, the player can dodge; a hit chance from speed, size and tracking; boss times rechecked with the balance harness | design note first |
+| P2 | M6-HUD-03 | **HUD and text clarity.** Scan and Talk buttons that say what they are; scan results spelled out; bold key items and ore icons inline; prominent "full" and building-slot counts (refinery 100/100, 7/8); PIP: "your second ship waits in the Hangar; fly it" | narrative-writing skill for words |
+| P3 | M6-UI-STATION | **Station menus and Workshop rework.** Centred, screen-like layout; a layout per screen (Hangar, Market, Workshop, Jobs, People); slide-in panels in the ship's monitor theme; the ship big in the Workshop; fitting you can see and hear; louder refusals; ship role and guns at a glance in the Hangar | mockup first |
+| P4 | M6-DIALOGUE-02 | **Dialogue.** A box at 60–70% of the screen (phone-safe); a voiced PIP console monitor (lesson cards and announcements spoken); portraits that move a little while speaking | art budget for portrait frames |
+| P4 | M6-DEFEAT-02 | **Defeat moments.** Disabled and robbed, shown cinematically (something happens to the ship; the loss is visible); later chapters: lethal enemies, death reloads the latest save | design note; art budget |
+| P5 | M6-BASE-PAPER | **Design paper: building upgrades and the visual home rock.** The rock as a machine (conduits, power, what's powered and drawing, flows in and out, storage full), building upgrades, and the masterplan's unbuilt base features (socket upgrades 8 → 16 → 24, conduits, base planner, power priority, 75% deconstruct, storage filters; docking pad, sensor mast, drone fabricator, command centre, habitat module, gate relay) | owner review of the paper |
+| P5 | M6-BASE-01 | **Claims and the home rock simplified:** a picture-and-icon claim flow in plain words; the industry tutorial (M6-TUTORIAL-01) | after the paper |
+| P6 | M6-ECON-01 | **Economy pacing.** Dock Nine sells a small intro selection plus one larger peek; rocks regrow in place over game time; storage depot size; refining easy to find; trade-drone runs a little longer; folded into the balance retune (`docs/balance/FINDINGS.md`) | owner balance decision |
+| P7 | M6-WORLD-03 | **Living world.** Animated station backdrops (people, drones, lights); depth for station traffic; mined-out rocks break up; buildings that look attached; a passing freighter to attack or protect, tied to reputation; visible patrols of whoever governs; names for background bodies; background blur about 10–15% stronger | — |
+| P8 | M6-SEQ-01 | **Docking and jump sequences.** Docking: prompt, autopilot or manual, a 3–5 s entry into a specific entrance, skippable. Jump: a spectacular, unskippable sequence that feels far (Reduce motion version required) | stations made bigger first for docking |
+| P9 | M6-SHIP-MOD | **Ships and weapons.** Modularity retrofit across all hulls; side and top mounts on more hulls; a larger parts catalogue; a drone design language; weapons research (other games, Armored Core-style building), worked out later per the owner | research note first |
+| P10 | M5-VOICE-RES | **Voice research.** Other open-source voice tools and paid options worth their price, for more and higher-quality voices | report only; no spending without approval |
 
 ## M6 — owner playtest on PC (2026-11-30): feel, ships, world, menus
 

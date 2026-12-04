@@ -141,6 +141,10 @@ node_modules/                     [G,L]
 - `docs/design/owner-feedback-2026-11-30.md` [T] the owner's PC playtest ideas sorted into tickets and waves (M6)
 - `docs/design/owner-feedback-2026-12-04.md` [T] ideas from the owner watching their brother play, checked against the code; phases not yet assigned
 - `docs/design/playtest-2026-12-04-transcript.md` [T] that session's raw speech-to-text transcript
+- `docs/design/visual-direction-2026-12-04.md` [T] the stunning-pixel-art and hopeful-light discussion (not approved; open owner questions)
+- `docs/production/HISTORY_AUDIT_2026-12-04.md` [T] every owner request in the project log, where it is stored, and the masterplan base features never built
+- `docs/testing/playtest-guide-2026-11-30.html` [T] the step-by-step playtest route written 2026-11-30
+- `docs/testing/review-pages/` [T] snapshots of the review pages' databases (owner verdicts and picks)
 - `content/monitors.json` [T] monitor themes and the hull/station rules (M6-UI-CRT-01); `docs/testing/evidence/m6-ui-crt-01/` [R]
 - `audio/pixellab/manifest-m5-audio-02.json`, `audio/provenance/music.*.cyberfolk.*.md` [T] the neon cyber-folk music pilot; `docs/testing/evidence/m5-audio-02/` [R]
 - `src/render/sprite-light.ts` [T], `src/render/sprite-light-pipeline.ts`, `tools/art/lib/sprite-light.ts` [T] sprite lighting: the sector's star and local lights as palette-ramp steps, the shader, the compiler's light data and ramp table (`sprites-light.png`, `sprites-ramps.png`); `docs/testing/evidence/m6-art-light-01/` [R] (M6-ART-LIGHT-01)

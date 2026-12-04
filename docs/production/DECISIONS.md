@@ -612,3 +612,17 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Largest text on PC | Two panes from 1280×720 (phones still one pane) | owner |
 | Ship page on PC | Advanced stats unfolded | owner |
 | Tab labels | Never squeezed (the row scrolls); icon-only below 640 px of header, measured on the header (a size container), not the window | — |
+
+## 2026-12-04 — the brother playtest (`docs/design/owner-feedback-2026-12-04.md`)
+
+| Topic | Decision | Revisit |
+|---|---|---|
+| Ships at Dock Nine | A small intro selection plus a peek at one larger hull (not the largest, not a battleship); the station's owner and the sector's situation decide the list later | owner, with the station's story |
+| Rock regrowth | Rocks regrow in place over game time (not only when you leave a sector) | balance retune |
+| Accuracy | Hostile fire can miss; the player can dodge | combat design |
+| Docking | Prompt → autopilot or manual → a short entry sequence into a specific entrance; 3–5 s at most; skippable | build |
+| Gate jumps | A spectacular jump sequence, not skippable; a Reduce motion version kept for accessibility | build |
+| Defeat | Most of the game: disabled and robbed, shown cinematically; much later, enemies can kill and death reloads the latest save | design paper |
+| Base building | A design paper first for building upgrades and the visual home rock (conduits, power, flows), with a visual design language | owner review of the paper |
+| Phases | P1–P10 accepted as the order of the playtest work | owner |
+

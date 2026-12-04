@@ -1,0 +1,215 @@
+<title>Beltborn Playtest Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a pilot's route card. Chapters stack; each mission is a card with where, steps to tick, the quick route, and what it unlocks. */
+:root {
+  --bg:#eef1f4; --panel:#ffffff; --ink:#17212b; --muted:#5a6774; --line:#d4dbe2; --accent:#b4690e; --go:#1f6a4a; --go-bg:#e6f3ec; --ref:#0b5fb5; --chip:#e5eaf0; --done:#8b97a3;
+  --display:"Pixelify Sans","IBM Plex Mono",monospace; --text:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#10151b; --panel:#18202a; --ink:#e2e8ee; --muted:#98a5b2; --line:#2a3542; --accent:#f0a948; --go:#8fd8b4; --go-bg:#16271f; --ref:#7cc4ff; --chip:#243040; --done:#5d6977; color-scheme:dark; } }
+:root[data-theme="dark"] { --bg:#10151b; --panel:#18202a; --ink:#e2e8ee; --muted:#98a5b2; --line:#2a3542; --accent:#f0a948; --go:#8fd8b4; --go-bg:#16271f; --ref:#7cc4ff; --chip:#243040; --done:#5d6977; color-scheme:dark; }
+body { background:var(--bg); color:var(--ink); font:15px/1.55 var(--text); }
+.wrap { max-width:960px; margin:0 auto; padding-block:24px 64px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:grid; gap:22px; }
+h1 { font:700 clamp(28px,5vw,38px)/1.1 var(--display); margin:0; font-variant-ligatures:none; }
+h2 { font:700 22px/1.2 var(--display); margin:0; font-variant-ligatures:none; }
+h3 { font:600 17px/1.3 var(--text); margin:0; }
+.lede { color:var(--muted); margin:6px 0 0; max-width:70ch; }
+.bar { position:sticky; top:env(safe-area-inset-top, 0px); z-index:5; background:var(--bg); padding-block:8px; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; border-bottom:1px solid var(--line); }
+body::before { content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top, 0px); z-index:10; background:var(--bg); }
+.prog { flex:1 1 200px; height:8px; background:var(--chip); border-radius:4px; overflow:hidden; min-width:120px; }
+.prog i { display:block; height:100%; background:var(--go); width:0; transition:width .2s; }
+.bar span { font:500 13px var(--mono); color:var(--muted); font-variant-numeric:tabular-nums; }
+.bar nav { display:flex; flex-wrap:wrap; gap:6px; }
+.bar a { font:500 12.5px var(--mono); color:var(--ink); text-decoration:none; background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:3px 8px; }
+button.reset { font:500 12.5px var(--mono); background:none; border:1px solid var(--line); color:var(--muted); border-radius:4px; padding:3px 8px; cursor:pointer; }
+.box { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px 16px; }
+.box ul { margin:6px 0 0; padding-left:20px; display:grid; gap:4px; }
+.box p { margin:0; }
+.cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+.chapter { display:grid; gap:12px; }
+.chhead { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; }
+.chhead .unlock { font:500 12.5px var(--mono); color:var(--muted); }
+.m { background:var(--panel); border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+.m header { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; padding:10px 14px; border-bottom:1px solid var(--line); }
+.code { font:700 15px var(--mono); color:var(--accent); }
+.meta { margin-left:auto; font:12.5px var(--mono); color:var(--muted); }
+.mb { padding:10px 14px 12px; display:grid; gap:8px; }
+.where { font-size:14px; color:var(--muted); }
+.where b { color:var(--ink); font-weight:600; }
+ol.steps { margin:0; padding:0; list-style:none; display:grid; gap:2px; }
+ol.steps li { display:flex; gap:10px; align-items:flex-start; padding:5px 4px; border-radius:4px; }
+ol.steps li:hover { background:var(--chip); }
+ol.steps input { width:20px; height:20px; margin:2px 0 0; flex:none; accent-color:var(--go); cursor:pointer; }
+ol.steps label { cursor:pointer; min-width:0; }
+ol.steps li.done label { color:var(--done); text-decoration:line-through; }
+.opt { font:500 11px var(--mono); color:var(--muted); border:1px solid var(--line); border-radius:3px; padding:0 4px; margin-left:4px; }
+.ref { font-weight:600; color:var(--ref); letter-spacing:.2px; }
+.quick { background:var(--go-bg); border-radius:4px; padding:8px 10px; font-size:14px; }
+.quick b { color:var(--go); font:500 11px var(--mono); letter-spacing:.8px; text-transform:uppercase; margin-right:6px; }
+.routes { font-size:14px; color:var(--muted); }
+.routes b { color:var(--ink); }
+.reward { font-size:14px; }
+.reward b { font:500 11px var(--mono); letter-spacing:.8px; text-transform:uppercase; color:var(--accent); margin-right:6px; }
+.end { border-left:4px solid var(--accent); }
+:focus-visible { outline:2px solid var(--ref); outline-offset:2px; }
+@media (max-width:560px) { .meta { margin-left:0; } }
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Beltborn playtest guide</h1>
+  <p class="lede">Every mission in chapters 1 to 6, in order, with where to go, what to do, and the quickest route. Tick steps as you go; your ticks are remembered on this device. Built from the game's own mission data (version 0.27, play page v27).</p>
+</header>
+
+<div class="bar" aria-label="Progress and chapters">
+  <div class="prog" role="progressbar" aria-label="Steps ticked" aria-valuemin="0" aria-valuemax="100"><i id="progfill"></i></div>
+  <span id="progtext">0 of 0 steps</span>
+  <nav><a href="#ch1">Ch 1</a><a href="#ch2">Ch 2</a><a href="#ch3">Ch 3</a><a href="#ch4">Ch 4</a><a href="#ch5">Ch 5</a><a href="#ch6">Ch 6</a></nav>
+  <button class="reset" id="reset" type="button">Clear ticks</button>
+</div>
+
+<div class="cols">
+  <div class="box"><h3>Controls</h3><ul>
+    <li>Drag on the left of the screen to fly; let go to coast; hold <span class="ref">BRAKE</span> to stop. Turning is fully manual.</li>
+    <li>Tap anything to select it. The big action button changes to what you can do: <span class="ref">MINE</span>, <span class="ref">DOCK</span>, <span class="ref">TALK</span>, <span class="ref">SALVAGE</span>, <span class="ref">CLAIM</span>, <span class="ref">MANAGE</span>, <span class="ref">JUMP</span>.</li>
+    <li>The objective chip at the top shows the pinned step with an arrow and distance; tap it for the Journal.</li>
+    <li>Calls wait for you: tap <span class="ref">COMMS</span> when it lights.</li>
+  </ul></div>
+  <div class="box"><h3>Saving time</h3><ul>
+    <li><b>Skip the intro</b> with Skip; the pilot picker still comes, or Skip that too for the default pilot.</li>
+    <li><b>Docking saves.</b> So do most mission steps.</li>
+    <li><b>Gates inside a system are free.</b> A <b>lane</b> to another system burns one fuel cell each way: buy cells at any station Market and keep one for the way back.</li>
+    <li>Optional steps (marked) never block the mission.</li>
+    <li>Directions: up on the map is north. Sectors are big since they doubled; use the minimap and the chip's arrow.</li>
+  </ul></div>
+</div>
+
+<div class="box"><h3>Before you start</h3><p>The whole run is roughly 7 to 14 hours by the missions' own estimates; chapter 5's haul is the longest single step. Today's changes (the rewritten dialogue, the new text boxes, PIP's boot and the pilot picker) have not been through a full automated play-through yet, so you may be the first to see some scenes in the new boxes. If anything blocks you, note the mission code and step.</p></div>
+
+<div id="guide"></div>
+
+<div class="box end"><h3>End of current content</h3><p>After 6.3, chapter 7 (Red Meridian) and the capital projects are named in your registry but not built yet. Free flight continues: contracts, trade, mining and your claims keep working.</p></div>
+</div>
+
+<script>
+const R = (t) => `<span class="ref">${t}</span>`;
+const DATA = [
+ { id:"ch1", title:"Chapter 1: Broken Contract", unlock:"Anchor system: Dock Nine, Shale Belt, Hollow-17", missions:[
+  { code:"1.1", title:"Broken Contract", giver:"PIP", min:"5–10", where:"<b>Dock Nine</b> sector, starting right by the station.",
+    steps:[`Mine ore from the nearby rocks and sell 10 units at Dock Nine (${R("DOCK")}, then ${R("MARKET")})`, `Buy and fit a module in the ${R("WORKSHOP")} (the cargo rack, 450 Cr, is a good first buy)`, `Answer the signal south-west of the station: tap Brrk's ship, ${R("TALK")}`, {t:"Calibration buoys 1–3 near the station", opt:true}],
+    quick:"Follow PIP's card: it walks these in order and only moves on when you've done each one. Skip the buoys.",
+    reward:"300 Cr and a repair kit. PIP's next-steps call follows." },
+  { code:"1.2", title:"The Empty Rock", giver:"Mara Venn", min:"10–20", where:"Mara's tug, the <b>Second Opinion</b>, just south of Dock Nine. The Tallow is far south-west, about 2,000 out.",
+    steps:[`Talk to Mara at her tug`, `Fly to the Tallow's last position, south-west`, `${R("SALVAGE")} the Tallow's transponder`, `Carry 15 silicate (the pale rock; mine it on the way)`, {t:"Deal with the raider that turns up, or outrun it", opt:true}, `Bring both back to Mara and pick a laser`],
+    quick:"Mine the silicate on the way out. If the raider gets the better of you, run for the station: raiders break off near a dock. Take the mining laser if you want faster mining later.",
+    reward:"450 Cr, a claim deed and the laser you chose." },
+  { code:"1.3", title:"Hollow-17", giver:"Ivo Serrat", min:"15–30", where:"The big rock <b>north-east of Dock Nine</b>, in the same sector.",
+    steps:[`Fly to the rock's west, east and south faces (three markers)`, `Select the rock and ${R("CLAIM")} it`, `${R("MANAGE")}: build a solar array, place the refinery from your claim kit, build a storage depot`, `Set the refinery's recipe to ferrite plates, unload ferrite ore into the rock's storage, and let it make 12 plates`, `Answer Ivo's call (${R("COMMS")})`],
+    quick:"Bring a hold of ferrite ore with you so the refinery can start as soon as it has power.",
+    reward:"900 Cr, 20 ferrite plates, and the Cinder lane opens." } ]},
+ { id:"ch2", title:"Chapter 2: More Hands", unlock:"Cinder: Foundry Exchange, Ember Ring, Slag Fields", missions:[
+  { code:"2.1", title:"More Than One Pair of Hands", giver:"Ivo Serrat", min:"10–20", where:"Your rock, Hollow-17's claim north-east of Dock Nine.",
+    steps:[`${R("MANAGE")}: build the drone bay (the parts are free)`, `Send the mining drone to cut ore`, `Give the cargo drone a delivery run to Dock Nine`, `Wait for the cargo drone to sell its first load`],
+    quick:"Set both drones, then go and buy a fuel cell for the next mission while they work.",
+    reward:"1,200 Cr." },
+  { code:"2.2", title:"The Ember Run", giver:"Tikk-of-Two", min:"20–35", where:"<b>Getting there:</b> Dock Nine → Shale Gate (far east) → Shale Belt → Cinder Lane (east, 1 fuel cell) → Foundry Exchange. Then Ember Gate (north-east of the Exchange) → Ember Ring.",
+    steps:[`Find Tikk-of-Two by the Foundry Exchange`, `Fly to the stranded miner by the west vent in the Ember Ring`, `Talk to Dory Kask: rescue her, or take her ore`, `Pick a route: hand Tikk 80 copper ore (40, then 40), or recon the vents (salvage the scorched hauler's beacon, then touch the north vent's rim and the great vent's rim)`, `Collect your fee from Tikk and choose a tool`],
+    routes:"<b>Copper:</b> safe, just mining. <b>Recon:</b> no mining, but vents heat your ship: dart in and out.",
+    quick:"Recon if you'd rather fly than mine; copper if your hold is big.",
+    reward:"2,000 Cr, a survey scanner or a Mk II laser, and Klykk standing." },
+  { code:"2.3", title:"Second Seat", giver:"Mara Venn", min:"15–30", where:"Mara at Dock Nine; the Hangar tab at any station.",
+    steps:[`Get a second ship: Mara's Burro lease (1,500 Cr), the hangar broker, or a captured raider`, `Hire a captain for it (${R("HANGAR")})`, `Fit it with a laser (it comes bare), then send it on a mining job`, `Wait for its first load to sell`],
+    quick:"Mara's lease is the fastest. Fit the spare laser you're not using, then send it mining.",
+    reward:"2,500 Cr, and the Drift lane opens." } ]},
+ { id:"ch3", title:"Chapter 3: The Drift", unlock:"Drift: Freeport, Broken Armada, Glass Shoal", missions:[
+  { code:"3.1", title:"Freeport Passage", giver:"Sorrel Vane", min:"25–45", where:"<b>Getting there:</b> Foundry Exchange → Slag Gate (south-east) → Slag Fields → Drift Lane (east, 1 fuel cell) → Freeport.",
+    steps:[`Dock at the Freeport`, `Talk to Sorrel Vane, the harbourmaster, outside the dock`, `Buy Freeport goods and sell them in another hub for 600 Cr profit (carbon and quartz are cheap here; Foundry Exchange or Dock Nine pay more)`, `Choose: register with Sorrel (300 Cr, brokerage 6% → 2%) or take Vess Nine's terms (charts and boarding charges)`, `Collect the passage bounty from Sorrel`],
+    quick:"Fill the hold with one cheap good, sell it in Cinder, come back. Registering is simplest.",
+    reward:"4,000 Cr, four fuel cells, and the Compact's trade rules." },
+  { code:"3.2", title:"A Ship Without a Captain", giver:"Mara Venn", min:"15–35", where:"Mara west of the Freeport dock. Glass Shoal through Shoal Gate (south-east of the Freeport).",
+    steps:[`Find Mara at the Freeport and take her spare ion cannon`, `Take the Jackal: board it, beat it and pay its crew's terms (1,500 Cr), or tow the abandoned Dazzle (250 Cr tug) from the east of the Shoal`],
+    routes:"<b>Board:</b> knock its shields and engines out (the ion cannon), then a boarding pod. <b>Terms:</b> beat it, then offer terms. <b>Tow:</b> no fight at all.",
+    quick:"Tow the Dazzle: no shooting, 250 Cr.",
+    reward:"The Jackal, 3,000 Cr prize bounty and a boarding pod; Kade calls." },
+  { code:"3.3", title:"Broken Armada", giver:"Sorrel Vane", min:"30–55", where:"Broken Armada through Armada Gate (north-east of the Freeport).",
+    steps:[`${R("SALVAGE")} the picket Long Division`, `${R("SALVAGE")} the carrier Quiet Arithmetic`, `${R("SALVAGE")} the factory ark Bountiful Remainder (needs 40 free cargo)`, `Settle Kade's share: fight his Breaker, pay him (40 carbon or credits, talk to him in the core), or slip past on the dark lane`, `${R("DEEP SCAN")} the Ninth Hour with the seals aboard (within 1,500; hold steady 2 s)`, `File the credentials with Sorrel and choose from Vess's yard`],
+    routes:"<b>Fight:</b> a three-phase boss. <b>Pay:</b> quick. <b>Bypass:</b> three dark-lane markers along the east edge, then scan from the dark.",
+    quick:"Empty your hold before going in. Pay Kade.",
+    reward:"5,000 Cr, smelter and chemical licences, a Sifter or two pulse lasers, and the Kepler lane." } ]},
+ { id:"ch4", title:"Chapter 4: Kepler", unlock:"Kepler: Narrow Crossing, Helix Gate, Ore Crown", missions:[
+  { code:"4.1", title:"Ore Crown Dispute", giver:"Oriel Banda", min:"30–55", where:"<b>Getting there:</b> Kepler Lane (north side of the Freeport, or east of the Foundry Exchange) → Narrow Crossing → Ore Crown Gate (north-east) → Ore Crown. Crown Watch station sits in the south-west of Ore Crown. Helix Gate is the far-east gate of the Crossing.",
+    steps:[`Hear the Union's claim from Oriel Banda at Crown Watch`, `Hear Director Rook at Helix Gate (or on her call)`, `Win the deed: mine 40 nickel and deliver it to Banda, buy Helix's filing (4,500 Cr from Rook), call in Trusted standing (25+), or the arbiter's walk (two deep scans and the old camp's log for Zekk)`, `Register the deed with Banda`],
+    quick:"Buy it if you have 4,500 Cr. Otherwise mine nickel at the Crown Shoulder, east of the rock.",
+    reward:"6,000 Cr, the Ore Crown deed and a two-rock claim licence." },
+  { code:"4.2", title:"Supply Line", giver:"Ivo Serrat", min:"30–60", where:"Ivo at Ore Crown; Crown Watch; the Crossing.",
+    steps:[`Meet Ivo at Ore Crown and take the supply contract`, `Land 100 alloy or ferrite plates at Crown Watch: by a trade dock on Ore Crown, by a fleet trade route, or by escorting the Union convoy (Crossing Customs → Ore Crown Gate, two must survive) and selling the last 40 yourself`, `Report to Banda at Crown Watch`],
+    quick:"The convoy: one escort, then 40 plates from your own hold (you got 20 ferrite plates in 1.3; refine the rest).",
+    reward:"8,000 Cr, a free trade dock and the shield array plan." },
+  { code:"4.3", title:"Crownbreaker", giver:"Captain Kade", min:"30–60", where:"The Crown commons (Ore Crown, south-east of the rock); Narrow Crossing for the manifests.",
+    steps:[`Answer the Crownbreaker: fight it, hold your claim beacon through three waves, or prove the Wake was framed (recover the Honest Weight's and Quiet Tally's manifests in the Crossing's south-east, have Inspector Varga enter them, then run them up the corridor past Kade's pickets)`, `Collect the shipyard authorization from Ivo at Ore Crown`],
+    routes:"<b>Fight:</b> a Leviathan boss. <b>Hold:</b> defend the beacon. <b>Ceasefire:</b> two salvages, a talk and an escape run (the route the automated test plays).",
+    quick:"Ceasefire if you'd rather not fight a capital ship.",
+    reward:"10,000 Cr, shipyard authorization, the Helix permit, and the Pale lane." } ]},
+ { id:"ch5", title:"Chapter 5: Pale", unlock:"Pale: Comet Approach, Tail Field, Deep Core", missions:[
+  { code:"5.1", title:"Tail of the Giant", giver:"Auntie Ool", min:"30–50", where:"<b>Getting there:</b> Pale Lane from the Freeport (east) or from Helix Gate. Procession Watch station in Comet Approach. Tail Field gate is far east; Deep Core gate at the east end of the Tail Field.",
+    steps:[`Hear Auntie Ool at Procession Watch`, `Fill the manifest in the ${R("EXPEDITION")} tab and launch (no clock runs before)`, {t:"Advised: 10 coolant aboard, and a contract escort", opt:true}, `Cut 30 volatile ice (the Plume, south of the Sweep)`, `Cut 20 xenon (the Xenon Drifts, north-east)`, `Cross the Tail Field to the Deep Core gate: ice bands sweep on a timetable, so sit in their clear lanes`, `${R("DEEP SCAN")} the old core marker at the Hollow's edge, then fly to the tag point beside it`, {t:"The First Haul's cache, Deep Core west", opt:true}, `Report to Auntie Ool`],
+    quick:"Watch the band warning line: it says where from and how soon. Auntie Ool's route call gives the clear lanes (300 east and 1,400 west of the middle; the Sweep's channel for the crosswind).",
+    reward:"10,000 Cr and the bio-gel plan." },
+  { code:"5.2", title:"A Thousand Tons", giver:"Zekk-of-Nine", min:"60–110", where:"Comet Approach and the Tail Field. Something lives in the Hollow (Deep Core).",
+    steps:[`Choose your terms with Auntie Ool (or on Zekk's call): sign the compact, or haul alone`, `Deliver 800 units of comet goods, or 36,000 Cr of reference value, anywhere`, `Plus your haul route's step: an escort that settles, your fleet's 150 units, 60 comet specimens sold, or 600 units from your own hold`, {t:"The Comet Maw in the Hollow: fight it, or lure it off with ice", opt:true}],
+    quick:"This is the long one. Put every ship you own on comet mining from Procession Watch while you haul yourself; rarer goods count by value, so they fill the 36,000 faster than plain ice.",
+    reward:"18,000 Cr, a Hammerhead voucher and a free shipyard kit." },
+  { code:"5.3", title:"From Rock to Ship", giver:"Ivo Serrat", min:"40–80", where:"Your claim, or Brrk's berth at Dock Nine.",
+    steps:[`Make a hull: build a shipyard on your claim (the kit pays) and queue a plan (two active minutes for a medium hull), restore a damaged ship there, or have Brrk's berth assemble one from parts in your hold`, `Keep it (fly it from the ${R("HANGAR")}) or sell it`],
+    quick:"Shipyard on your rock, queue a medium plan; check its bill for what's short first.",
+    reward:"12,000 Cr, the shipyard licence, heavy hull plans, and the Nacre lane (from Comet Approach)." } ]},
+ { id:"ch6", title:"Chapter 6: Nacre", unlock:"Nacre: Farwatch Lab, Nursery, Silent Vault", missions:[
+  { code:"6.1", title:"Distress at Farwatch", giver:"Dr. Lian Quill", min:"25–45", where:"<b>Getting there:</b> Nacre Lane (east side of Comet Approach) → Farwatch Lab.",
+    steps:[`Hear Dr. Quill at Farwatch Lab`, `${R("SCAN")} three kinds of creature: shardlings, spore rays, crawlers`, `Salvage probe FW-7 past the Reef Fringe and dock with it at Farwatch`, {t:"The lost sample sled, south of the Lab", opt:true}, `Report to Dr. Quill`],
+    quick:"Scan before you shoot: creatures are drawn by heat.",
+    reward:"12,000 Cr, 4 adaptive plates and the advanced lab plan." },
+  { code:"6.2", title:"The Glassmother", giver:"Ink-in-a-Cup", min:"25–45", where:"Nursery (east of Farwatch): Ink-in-a-Cup at the Accord buffer, west; Tuesday's garden north-west; the Cradle.",
+    steps:[`Meet Ink-in-a-Cup`, {t:"Tuesday has been detecting (the clue to calming her)", opt:true}, `End the Glassmother's frenzy: hunt her (four limbs, then the core through three telegraphs), or calm her (${R("SCAN")} her three nodules while she chimes, and knock out the three Meridian beacons with ion fire)`],
+    quick:"Visit Tuesday first (and enjoy it), then calm her: scan only while she chimes.",
+    reward:"15,000 Cr and the Manta blueprint." },
+  { code:"6.3", title:"Silent Vault", giver:"Prism-Under-Rain", min:"30–50", where:"Silent Vault, through the gate east of the Nursery. Prism waits in the rubble, south-west.",
+    steps:[`Hear Prism-Under-Rain`, {t:"The door sigil across the causeway", opt:true}, `${R("ROUTE POWER")} to the three consoles in the order their glyphs give (${R("SCAN GLYPH")} reads them)`, {t:"Survive or silence the three sentries (an ion hit keeps one dark)", opt:true}, `Fly up to the open Heart`, `Take its coordinates to Dr. Quill at Farwatch`],
+    quick:"Read every glyph before routing power.",
+    reward:"18,000 Cr, the relic core plan, and Red Meridian named for chapter 7." } ]}
+];
+const KEY = 'beltborn-guide-ticks-v1';
+let ticks = {};
+try { ticks = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { ticks = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ticks)); } catch (e) {} };
+const g = document.getElementById('guide');
+let total = 0;
+for (const ch of DATA) {
+  const sec = document.createElement('section'); sec.className = 'chapter'; sec.id = ch.id;
+  sec.innerHTML = `<div class="chhead"><h2>${ch.title}</h2><span class="unlock">${ch.unlock}</span></div>`;
+  for (const m of ch.missions) {
+    const art = document.createElement('article'); art.className = 'm';
+    const steps = m.steps.map((s, i) => {
+      const t = typeof s === 'string' ? s : s.t; const opt = typeof s !== 'string' && s.opt;
+      const id = `${m.code}-${i}`; if (!opt) total++;
+      return `<li class="${ticks[id] ? 'done' : ''}"><input type="checkbox" id="c${id}" data-k="${id}" data-opt="${opt ? 1 : 0}" ${ticks[id] ? 'checked' : ''}><label for="c${id}">${t}${opt ? '<span class="opt">optional</span>' : ''}</label></li>`;
+    }).join('');
+    art.innerHTML = `<header><span class="code">${m.code}</span><h3>${m.title}</h3><span class="meta">${m.giver} · ${m.min} min</span></header>
+      <div class="mb"><div class="where">${m.where}</div><ol class="steps">${steps}</ol>
+      ${m.routes ? `<div class="routes">${m.routes}</div>` : ''}
+      <div class="quick"><b>Quick route</b>${m.quick}</div>
+      <div class="reward"><b>Reward</b>${m.reward}</div></div>`;
+    sec.appendChild(art);
+  }
+  g.appendChild(sec);
+}
+const update = () => {
+  let done = 0; document.querySelectorAll('input[data-k]').forEach((c) => { if (c.checked && c.dataset.opt === '0') done++; });
+  document.getElementById('progfill').style.width = (total ? (100 * done / total) : 0) + '%';
+  document.getElementById('progtext').textContent = `${done} of ${total} steps`;
+  document.querySelector('.prog').setAttribute('aria-valuenow', String(Math.round(total ? 100 * done / total : 0)));
+};
+g.addEventListener('change', (e) => { const c = e.target; if (!c.dataset || !c.dataset.k) return; ticks[c.dataset.k] = c.checked; c.closest('li').classList.toggle('done', c.checked); save(); update(); });
+document.getElementById('reset').addEventListener('click', () => { ticks = {}; save(); document.querySelectorAll('input[data-k]').forEach((c) => { c.checked = false; c.closest('li').classList.remove('done'); }); update(); });
+update();
+</script>
