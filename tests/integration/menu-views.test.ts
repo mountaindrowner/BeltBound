@@ -119,7 +119,7 @@ describe('Fleet page', () => {
 });
 
 describe('the info panel says each thing once and links the Codex (M5-UI-02)', () => {
-  const act = { kind: 'attack', label: 'ATTACK', enabled: true, reason: 'In range' } as const;
+  const act = { kind: 'attack', label: 'FIRE', enabled: true, reason: 'In range' } as const;
   const base: TargetView = { id: 't', kind: 'creature', name: 'Shardling', detail: 'Creature · Wild · drawn to heat over 40 · resting · Hull 40/40', sprite: 'creature.shardling', status: ['resting'], distance: 0, x: 0, y: 0, radius: 10, action: act, reading: { species: 'species.shardling', name: 'Shardling', sentient: false, label: 'Creature', text: 'Creature: a shardling.' } };
 
   it('a creature: "creature" and "resting" once each', () => {

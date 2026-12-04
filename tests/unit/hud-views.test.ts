@@ -28,15 +28,15 @@ describe('the context button and the icon buttons (M5-HUD-01)', () => {
     expect(bar.primary!.action.kind === 'cease' && bar.primary!.action.label).toBe('CEASE FIRE');
   });
 
-  it('a calm creature with something new to read offers SCAN first and keeps ATTACK one tap away; a roused one, ATTACK', () => {
-    const calm = target({ kind: 'creature', hostile: false, action: act('attack', 'ATTACK', true, 'Auto-fires once in range'), secondary: act('deep-scan', 'SCAN · NEW', true, '2 s · read it for the Farwatch catalogue') });
+  it('a calm creature with something new to read offers SCAN first and keeps FIRE one tap away; a roused one, FIRE', () => {
+    const calm = target({ kind: 'creature', hostile: false, action: act('attack', 'FIRE', true, 'Auto-fires once in range'), secondary: act('deep-scan', 'SCAN · NEW', true, '2 s · read it for the Farwatch catalogue') });
     const bar = actionBar(calm);
     expect(bar.primary).toMatchObject({ slot: 'second', word: 'SCAN', icon: 'scan', fresh: true });
     expect(bar.extras.map((s) => s.slot)).toEqual(['main']);
     const roused = actionBar({ ...calm, hostile: true });
-    expect(roused.primary).toMatchObject({ slot: 'main', word: 'ATTACK' });
+    expect(roused.primary).toMatchObject({ slot: 'main', word: 'FIRE' });
     expect(roused.extras[0]).toMatchObject({ slot: 'second', fresh: true });
-    // Read before: no dot, and ATTACK stays first.
+    // Read before: no dot, and FIRE stays first.
     expect(actionBar({ ...calm, secondary: act('deep-scan', 'SCAN', true) }).primary!.slot).toBe('main');
   });
 
@@ -83,15 +83,15 @@ describe('the target chip and the info panel (M5-HUD-01)', () => {
     expect(drawn('comms', 24)).toBe('icon.hud.comms.16');
     expect(iconFrameIds('res:resource.ferrite-ore', 24)).toEqual(['icon.res.resource.ferrite-ore.16']);
     // The BOARD line of a hostile ship's panel carries the board icon.
-    const info = targetInfo(target({ kind: 'ship', hostile: true, detail: 'Raider · Hull 40/90', action: act('attack', 'ATTACK', true, 'In range'), secondary: act('board', 'BOARD', false, 'Shields still up') }));
+    const info = targetInfo(target({ kind: 'ship', hostile: true, detail: 'Raider · Hull 40/90', action: act('attack', 'FIRE', true, 'In range'), secondary: act('board', 'BOARD', false, 'Shields still up') }));
     expect(info.lines.find((l) => l.text.startsWith('BOARD'))).toEqual({ icon: 'board', text: 'BOARD: Shields still up' });
   });
 
   it('a hostile ship shooting at you says so once (M6-FIX-01)', () => {
-    const info = targetInfo(target({ kind: 'ship', hostile: true, detail: 'Hull 40/90 · Shield 0/30 · Shooting at you', status: ['firing'], action: act('attack', 'ATTACK', true, 'In range') }));
+    const info = targetInfo(target({ kind: 'ship', hostile: true, detail: 'Hull 40/90 · Shield 0/30 · Shooting at you', status: ['firing'], action: act('attack', 'FIRE', true, 'In range') }));
     const texts = info.lines.map((l) => l.text);
     expect(texts.join(' | ').match(/Shooting at you/g)).toHaveLength(1);
-    expect(texts).toEqual(['Hull 40/90 · Shield 0/30 · Shooting at you', 'ATTACK: In range']);
+    expect(texts).toEqual(['Hull 40/90 · Shield 0/30 · Shooting at you', 'FIRE: In range']);
     // When the detail does not say it, the status line still does.
     expect(targetInfo(target({ kind: 'ship', hostile: true, detail: 'Hull 40/90', status: ['firing'] })).lines).toContainEqual({ icon: 'attack', text: 'Shooting at you' });
   });
@@ -104,14 +104,14 @@ describe('the target chip and the info panel (M5-HUD-01)', () => {
       status: ['charging'],
       defence: 'Shields resist NRG 15% · Armour 15%',
       hostile: true,
-      action: act('attack', 'ATTACK', true, 'In range'),
+      action: act('attack', 'FIRE', true, 'In range'),
       secondary: act('board', 'BOARD', false, 'Shields still up'),
       boss: { title: "Captain Kade's flagship", phase: 1, phases: 3, phaseName: 'Broadside', warning: 'Broadside charging: it fires in a moment', note: null, banner: 'BROADSIDE · BRACE', noteShort: null },
     });
     const info = targetInfo(ship);
     expect(info.title).toBe("Captain Kade's flagship");
     expect(info.kindLabel).toBe('Hostile ship');
-    expect(info.lines.map((l) => l.text)).toEqual(['Broadside (1/3) · Hull 900/900 · CHARGING', 'Charging', 'Shields resist NRG 15% · Armour 15%', 'Broadside charging: it fires in a moment', 'ATTACK: In range', 'BOARD: Shields still up']);
+    expect(info.lines.map((l) => l.text)).toEqual(['Broadside (1/3) · Hull 900/900 · CHARGING', 'Charging', 'Shields resist NRG 15% · Armour 15%', 'Broadside charging: it fires in a moment', 'FIRE: In range', 'BOARD: Shields still up']);
     const creature = targetInfo(target({ kind: 'creature', reading: { species: 'species.shardling', name: 'Shardling', sentient: false, label: 'Creature', text: 'Creature: a shardling. An animal, not a person.' } }));
     expect(creature.kindLabel).toBe('Shardling · creature, not a person');
     expect(creature.lines.at(-1)).toEqual({ icon: 'scan', text: 'Creature: a shardling. An animal, not a person.' });
@@ -125,7 +125,7 @@ describe('the target chip and the info panel (M5-HUD-01)', () => {
     expect(firing.hint).toEqual({ icon: 'attack', text: 'All 3 guns firing' });
     expect(firing.lines.map((l) => l.text)).toEqual(['Raider · Hull 40/90', 'BOARD: Shields still up']);
     // A calm creature offering SCAN first: the hint is the scan's, with its icon.
-    const scanning = targetInfo(target({ kind: 'creature', hostile: false, action: act('attack', 'ATTACK', true, 'Auto-fires once in range'), secondary: act('deep-scan', 'SCANNING 40% · NEW', false, 'Hold steady', 0.4) }));
+    const scanning = targetInfo(target({ kind: 'creature', hostile: false, action: act('attack', 'FIRE', true, 'Auto-fires once in range'), secondary: act('deep-scan', 'SCANNING 40% · NEW', false, 'Hold steady', 0.4) }));
     expect(scanning.hint).toEqual({ icon: 'scan', text: 'Hold steady' });
     // Nothing waiting: no hint, and every action keeps its line.
     const ready = targetInfo(target({}));

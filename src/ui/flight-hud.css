@@ -1132,6 +1132,86 @@ body.info-open #coach-layer {
   border-radius: 8px;
 }
 
+/* ---- The FIRE button (M6-COMBAT-03b; owner: "Clicking on the target and then a big red glowing Fire Button") ----
+   data-look from fireLook (src/application/combat-clarity.ts). Big (1.25x the context button) whenever it is about a
+   hostile: offered (glow), firing (lit) or blocked, so it does not jump in size as it toggles. Offered: solid hazard
+   red, light words, a soft red glow that swells and settles in stepped frames, one pulse every 2 s (never a flash);
+   steady under Reduce motion or Screen effects off. Firing: brighter and steady, dark words, with the dashed ring as
+   the cue that does not need colour. Blocked: dimmed and dashed, no glow. A calm creature or a patrol (plain) keeps the
+   ordinary red-outlined button. */
+.act.ctx[data-look='glow'],
+.act.ctx[data-look='lit'],
+.act.ctx[data-look='blocked'] {
+  min-width: calc(130px * var(--hk));
+  min-height: calc(90px * var(--hk));
+  border-radius: 14px;
+}
+
+.act.ctx[data-look='glow'] .word,
+.act.ctx[data-look='lit'] .word {
+  font-size: 1.25em;
+}
+
+.act.ctx[data-look='glow'] {
+  color: var(--red-4);
+  text-shadow: 1px 1px 0 var(--red-0);
+  background: var(--red-2);
+  border-color: var(--red-4);
+  box-shadow:
+    inset 0 0 0 2px var(--red-1),
+    0 0 12px 5px rgb(239 130 105 / 60%);
+}
+
+.act.ctx[data-look='lit'] {
+  color: var(--navy-0);
+  background: var(--red-3);
+  border-color: var(--red-4);
+  outline: 2px dashed var(--red-4);
+  outline-offset: 4px;
+  box-shadow:
+    inset 0 0 0 2px var(--red-4),
+    0 0 12px 5px rgb(239 130 105 / 70%);
+}
+
+.act.ctx[data-look='blocked'] {
+  color: var(--ochre-4);
+  text-shadow: none;
+  background: rgb(8 13 25 / 80%);
+  border-style: dashed;
+  border-color: var(--ochre-3);
+  box-shadow: none;
+}
+
+.act.ctx[data-look='blocked']:disabled {
+  color: var(--steel-3);
+  border-color: var(--navy-3);
+}
+
+.act.ctx[data-look='blocked'] .ico {
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion):not(.screen-fx-off) .act.ctx[data-look='glow'] {
+    animation: fire-glow 1s steps(3, jump-none) infinite alternate;
+  }
+}
+
+/* Swell and settle: 1 s each way in three held frames (a pulse every 2 s). Only the glow outside the button moves. */
+@keyframes fire-glow {
+  from {
+    box-shadow:
+      inset 0 0 0 2px var(--red-1),
+      0 0 6px 2px rgb(239 130 105 / 45%);
+  }
+
+  to {
+    box-shadow:
+      inset 0 0 0 2px var(--red-1),
+      0 0 18px 8px rgb(239 130 105 / 75%);
+  }
+}
+
 /* The fight starts: a banner over everything (sheets too) and a coral frame round the edge. Two pulses at most, under
    2 a second; never a full-screen flash. Reduce motion or Screen effects off: steady, then gone. The banner sits below
    the ship, clear of the target chip, PIP's cards (upper left) and the bottom row (captured at 844x390 and 1600x900). */

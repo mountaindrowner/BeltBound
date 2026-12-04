@@ -178,7 +178,7 @@ export class EventNews {
         const refuge = homeStation(content, content.sectors.get(state.sectorId)!).station.name;
         const enemy = state.encounter.enemy;
         const checking = enemy !== null && enemy.id === e.enemy && passing(def, enemy, state);
-        say(e, def.boss ? `${def.name}, ${def.boss.title}, comes about. Read its telegraphs; break off past its post to retreat.` : checking ? `${def.name} on scope: it is coming to check your transponder. Hold your fire.` : `${def.name} closing in! Tap ATTACK, or run for ${refuge}.`, def.boss ? 5000 : checking ? 3200 : 2200, def.boss ? `${def.name} comes about` : checking ? `${def.name} · hold fire` : `${def.name} closing in`, def.boss || !checking ? 'warn' : 'shield');
+        say(e, def.boss ? `${def.name}, ${def.boss.title}, comes about. Read its telegraphs; break off past its post to retreat.` : checking ? `${def.name} on scope: it is coming to check your transponder. Hold your fire.` : `${def.name} closing in! Tap FIRE, or run for ${refuge}.`, def.boss ? 5000 : checking ? 3200 : 2200, def.boss ? `${def.name} comes about` : checking ? `${def.name} · hold fire` : `${def.name} closing in`, def.boss || !checking ? 'warn' : 'shield');
       }
       if (e.type === 'PatrolHailed') {
         this.hailed.add(e.enemy);

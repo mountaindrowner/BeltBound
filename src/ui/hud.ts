@@ -1,5 +1,5 @@
 import { actionBar, alertIcon, chipHint, distanceText, heatIcon, KIND_ICON, STATUS_ICON, STATUS_WORDS, toastIcon, toastShort, vitalsView, withControlSide, type ActionSlot, type BossBarView, type HudIcon, type HudView, type ObjectiveChip, type SpeedGauge, type TargetView } from '../application/selectors.ts';
-import type { CombatAlert } from '../application/combat-clarity.ts';
+import { fireLook, type CombatAlert } from '../application/combat-clarity.ts';
 import type { StickView } from '../platform/input/touch-controls.ts';
 import type { Rect } from '../render/edge-markers.ts';
 import { el } from './dom.ts';
@@ -447,9 +447,14 @@ export class Hud {
     }
     // Your guns' state on the big button (M6-COMBAT-03): lit while they fire, with how many bear.
     const fireButton = bar.primary !== null && (bar.primary.action.kind === 'cease' || bar.primary.action.kind === 'attack') ? this.acts[bar.primary.slot] : null;
-    for (const b of Object.values(this.acts)) if (b !== fireButton) delete b.dataset['fire'];
+    for (const b of Object.values(this.acts)) if (b !== fireButton) {
+      delete b.dataset['fire'];
+      delete b.dataset['look'];
+    }
     if (fireButton) {
       fireButton.dataset['fire'] = view.fire?.mode ?? '';
+      // M6-COMBAT-03b: big, red and glowing when FIRE is offered at a hostile; lit while firing; dimmed when blocked.
+      fireButton.dataset['look'] = fireLook(bar.primary, target?.hostile === true, view.fire) ?? '';
       let badge = fireButton.querySelector<HTMLElement>('.guns');
       const count = view.fire !== null && view.fire.mode === 'firing' && view.fire.total > 1 ? `${view.fire.bearing}/${view.fire.total}` : '';
       if (count !== '' && badge === null) {

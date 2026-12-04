@@ -7,7 +7,7 @@ import { passing } from '../domain/patrols.ts';
 import type { GameState } from '../domain/state.ts';
 import { shipStats } from '../domain/stats.ts';
 import { subsystemDown } from '../domain/systems.ts';
-import type { HudIcon } from './hud-views.ts';
+import type { ActionSlot, HudIcon } from './hud-views.ts';
 
 /**
  * Combat clarity (M6-COMBAT-03, from the 2026-12-04 playtest: "there should definitely be a warning that there's combat
@@ -102,8 +102,8 @@ export function stepEngagement(memory: EngagementMemory, content: Content, state
 
 /**
  * What your guns are doing at the selected hostile, for the HUD's firing state: firing (and how many bear), holding
- * because none bears (out of arc) or none reaches (out of range), knocked out, locked by heat, or ready (ATTACK not
- * pressed). Null when no hostile is selected.
+ * because none bears (out of arc) or none reaches (out of range), knocked out or locked by heat (whether FIRE is
+ * pressed or not), or ready (FIRE not pressed). Null when no hostile is selected or no gun is fitted.
  */
 export interface FireView {
   readonly mode: 'firing' | 'no-arc' | 'out-of-range' | 'guns-down' | 'overheated' | 'ready';
@@ -120,12 +120,31 @@ export function fireView(content: Content, state: GameState): FireView | null {
   if (total === 0) return null;
   const d = Math.hypot(enemy.x - state.ship.x, enemy.y - state.ship.y);
   const bearing = playerGunsOn(content, state, stats, enemy).length;
-  if (!state.combat.firing) return { mode: 'ready', bearing: 0, total };
+  // Locked by heat or knocked out says so before FIRE is pressed too (M6-COMBAT-03b): the button must not glow then.
   if (state.systems.overheatedTick !== null) return { mode: 'overheated', bearing: 0, total };
   if (!gunsLive(state)) return { mode: 'guns-down', bearing: 0, total };
+  if (!state.combat.firing) return { mode: 'ready', bearing: 0, total };
   if (weaponsInRange(stats, d).length === 0) return { mode: 'out-of-range', bearing: 0, total };
   if (bearing === 0) return { mode: 'no-arc', bearing: 0, total };
   return { mode: 'firing', bearing, total };
+}
+
+/**
+ * How the big button looks when it offers or runs your guns (M6-COMBAT-03b; owner, 2026-12-04: "Clicking on the
+ * target and then a big red glowing Fire Button"). `glow`: FIRE offered at a hostile (big, solid red, a slow stepped
+ * pulse). `lit`: your guns are firing (big, brighter, steady, with the dashed ring). `blocked`: FIRE cannot do its job
+ * now (no gun fitted, out of arc, out of range, knocked out, locked by heat): big, dimmed and dashed, never glowing.
+ * `plain`: FIRE at something that is not a hostile contact (a calm creature, a patrol checking papers, where firing
+ * starts a fight or costs standing): the plain red-outlined button. Null when the big button is not FIRE.
+ */
+export type FireLook = 'glow' | 'lit' | 'blocked' | 'plain';
+
+export function fireLook(primary: ActionSlot | null, hostile: boolean, fire: FireView | null): FireLook | null {
+  if (primary === null || (primary.action.kind !== 'attack' && primary.action.kind !== 'cease')) return null;
+  if (!primary.action.enabled) return 'blocked';
+  if (fire !== null && fire.mode !== 'ready' && fire.mode !== 'firing') return 'blocked';
+  if (primary.action.kind === 'cease') return 'lit';
+  return hostile ? 'glow' : 'plain';
 }
 
 // ---------- Knocked-out systems ----------

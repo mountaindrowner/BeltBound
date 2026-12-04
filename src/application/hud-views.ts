@@ -285,7 +285,7 @@ const WORDS: Readonly<Record<LiveAction['kind'], { readonly word: string; readon
   talk: { word: 'TALK', icon: 'talk' },
   claim: { word: 'CLAIM', icon: 'objective' },
   manage: { word: 'MANAGE', icon: 'dock' },
-  attack: { word: 'ATTACK', icon: 'attack' },
+  attack: { word: 'FIRE', icon: 'attack' },
   cease: { word: 'FIRING', icon: 'attack' },
   jump: { word: 'JUMP', icon: 'gate' },
   salvage: { word: 'SALVAGE', icon: 'salvage' },
@@ -305,7 +305,7 @@ export function actionWord(kind: LiveAction['kind']): { readonly word: string; r
 /** The target line when guns are in reach but none is inside its mount's arc (M6-COMBAT-01). */
 export const OUT_OF_ARC = 'Out of arc: turn to bring guns to bear';
 
-/** The target line while ATTACK is on but your guns are knocked out by hull damage (M6-COMBAT-03). */
+/** The target line while FIRE is on but your guns are knocked out by hull damage (M6-COMBAT-03). */
 export const GUNS_OFFLINE = 'Guns offline: weapons subsystem hit';
 
 /**
@@ -320,7 +320,7 @@ const slotOf = (slot: ActionSlot['slot'], action: ContextAction | undefined): Ac
 
 /**
  * The context button and the icon buttons beside it. The target's main action is the big button, except that a calm
- * creature with something new to read offers SCAN first and keeps ATTACK one tap away (the owner's mockup).
+ * creature with something new to read offers SCAN first and keeps FIRE one tap away (the owner's mockup).
  */
 export function actionBar(target: TargetView | null): ActionBarView {
   if (target === null) return { primary: null, extras: [] };
@@ -479,6 +479,8 @@ export function toastIcon(text: string): HudIcon {
     [/Cr\b|Bounty|Restitution|escrow|Paid/i, 'credits'],
     [/Sold|bought|in the hold|Salvaged|haul|cargo|ore\b/i, 'cargo'],
     [/Raider|Pirate|destroyed|ATTACK|closing in|disabled|Engines and guns|Rammed|Wave|Ambush|Interceptor|escort|Limb|Sentry|down\b/i, 'attack'],
+    // The FIRE button by name (M6-COMBAT-03b), in capitals only: "hold your fire" is not a fight.
+    [/\bFIRE\b/, 'attack'],
     [/shield/i, 'shield'],
     [/Repaired|hull|Captured|hangar|flying your/i, 'hull'],
     [/Lane transit|gate/i, 'gate'],

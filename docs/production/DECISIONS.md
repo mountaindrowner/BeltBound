@@ -650,3 +650,25 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Where it shows | "PIP" and the line in a small card like his lesson cards in flight (`#pip-bark`, `src/ui/pip-bark.ts`), 2.8 s, no taps: under the vitals, under his lesson card when one is up, or under the minimap, whichever covers none of the outage row, the alert banner, the boss bar and banners, the target chip, the action buttons and the toast. No face (the 48 px portrait would make a bark as big as a lesson card; scaling it down would break whole-pixel art) | owner: a small face |
 | Lines and voicing | Text only, in the module's table with stable ids (`bark.<moment>.<n>`), like PIP's beacon-edge lines; **unvoiced, candidate**. Not written to the message log (they are colour, not news) | owner approves the words; then voicing (a recipe per id) |
 | Setting | None: PIP's other flight lines (beacon edge, random encounters) obey no setting either | owner: a "PIP in combat" toggle |
+
+## 2026-12-04 — the FIRE button (M6-COMBAT-03b; no schema change)
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Opening fire | Stays a tap after selecting the target (owner: "Clicking on the target and then a big red glowing Fire Button"); no auto-fire. `autoTarget` still only selects | — |
+| The word | ATTACK becomes FIRE on the button, its label and accessible name, the info panel, the raider toast and PIP's raider lesson (`[[FIRE]]`). While firing it keeps FIRING (tap again to cease), NO ARC and OFFLINE. The action kind stays `attack` in code and content (`target: attack`), so nothing saved or scripted changes | owner: a different firing word |
+| Which targets glow | Only a hostile contact (`TargetView.hostile`: not a patrol checking papers, not a calm creature). A calm creature or a passing patrol, where firing starts a fight or costs standing, keeps the plain red-outlined FIRE, normal size | owner |
+| Size | 1.25x the context button (130x90 px times the HUD scale `--hk`) whenever it is about a hostile: offered, firing or blocked, so it does not jump as it toggles. Coach placement already avoids the live action-cluster rect | owner |
+| Look | Offered: hazard red 2 fill, hazard red 4 words with a red 0 pixel shadow, red 4 border, red 1 inner ring, a red 3 glow. Firing: red 3 fill, navy words, red 4 dashed ring (the cue that needs no colour), a stronger steady glow. Blocked: dark fill, ochre dashed border, dimmed icon, no glow; no gun fitted, steel. The palette's hazard-red ramp is now `--red-0..4` in `src/ui/hud.css` (tested equal to `art/style/palette.json`) | owner art review |
+| Motion | The offered glow swells and settles in three held frames (`steps(3)`), 1 s each way: one pulse every 2 s, glow only, never the fill. Steady under Reduce motion or Screen effects off (the combat-edge rule) | owner |
+| Blocked before pressing | `fireView` now says `guns-down` or `overheated` while the guns are knocked out or heat-locked even when FIRE is not pressed, so the button dims instead of inviting a tap. Out of range or out of arc before pressing still glows: arming is the useful tap, the guns open up once they bear | owner: OFFLINE as the word then |
+
+## 2026-12-04 — the owner's answers on combat clarity (M6-COMBAT-03)
+
+| Question | Owner's answer | Where |
+|---|---|---|
+| ATTACK opens fire, or auto-fire after auto-target? | "Clicking on the target and then a big red glowing Fire Button" | M6-COMBAT-03b (built, candidate) |
+| Keep the gimbal (64 steps, ±20°) and the parked look? | "Yes" | Kept as built |
+| Levels and the sting by ear | "I'll check later" | Open: owner listens |
+| Banner and reason words; state the 30% rule? | "TBD" | Open |
+| PIP barks in fights? | "Minor lines or phrases" | M6-COMBAT-03c (built, candidate, unvoiced) |

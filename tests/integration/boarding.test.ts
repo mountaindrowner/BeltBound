@@ -219,7 +219,7 @@ describe('boarding and capture', () => {
 });
 
 describe('boarding in the HUD', () => {
-  it('offers BOARD beside ATTACK with the same blocker and odds the command uses, then ABORT while linked', () => {
+  it('offers BOARD beside FIRE with the same blocker and odds the command uses, then ABORT while linked', () => {
     let s = raiderReady();
     s = must(content, s, { type: 'SelectTarget', target: enemyOf(s).id });
     let view = selectTarget(content, s)!;

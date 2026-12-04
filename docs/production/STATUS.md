@@ -4,7 +4,7 @@
 
 ## 2026-12-04 — PIP's combat barks (M6-COMBAT-03c, playtest phase P1)
 
-The owner, asked whether PIP should say short lines in fights: "Minor lines or phrases". Branch `m6-combat-03c`. No save schema change. **Built, candidate, unvoiced: the words wait for the owner, then voicing.**
+The owner, asked whether PIP should say short lines in fights: "Minor lines or phrases". Merged from branch `m6-combat-03c`. No save schema change. **Built, candidate, unvoiced: the words wait for the owner, then voicing.**
 
 - **Seven moments, three lines each** (`src/application/combat-barks.ts`, pass `narrative/passes/2026-12-04-pip-combat-barks.md`): the fight starting (beside the "UNDER ATTACK" banner, never its words), shields at zero, hull at or under 30% (with the reading: "Hull 25%, and I live here."), a system knocked out (with its countdown), a hostile destroyed, the fight over, and guns firing with none able to bear for 4 s. One sentence, six words or fewer each.
 - **Sparse by rule:** one at a time, 8 s of game time apart and after any other PIP line in flight; each moment once per engagement except kills; never in a conversation, docked, behind a screen, paused, during PIP's tutorial coaching or a boss's telegraph banner. Variants rotate deterministically. Presentation memory only (`src/app/main.ts`), never saved; not written to the message log.
@@ -17,6 +17,21 @@ The owner, asked whether PIP should say short lines in fights: "Minor lines or p
 
 ### Not verified
 - Nobody has read the lines in play; the gap and the moments' choice need a playtest. Shields-down, kill, fight-over and no-arc barks were not captured (unit tests only). Unvoiced by design. `qa:capture` not run (as asked). The evidence `report.md` could not be written as a file in this run; its content is in the ticket hand-off. Found, not fixed (predates this ticket): at 844×390 the "UNDER ATTACK" banner covers the outage row for its 2.6 s when both show (`phone-outage-2.png`).
+
+## 2026-12-04 — the FIRE button (M6-COMBAT-03b, playtest phase P1)
+
+The owner's answer to "should ATTACK open fire, or should guns fire on their own?": "Clicking on the target and then a big red glowing Fire Button". Branch `m6-combat-03b`. No save schema change; no domain rule changed. **Built, candidate: the look and the word wait for the owner.**
+
+- **ATTACK is now FIRE** wherever the player sees it: the big button, its label and accessible name, the info panel ("FIRE: In range"), the raider toast ("Tap FIRE, or run for …"), PIP's raider lesson and the house-voice list of on-screen names (narrative pass `narrative/passes/2026-12-04-fire-button.md`). While firing it still says FIRING (tap again to cease), NO ARC or OFFLINE.
+- **Big, red and glowing** at a selected hostile: 1.25x the other context buttons (130x90 px on a phone, scaled by the HUD's PC sizes), solid hazard red with light words, and a soft red glow that swells and settles in three held frames, one pulse every 2 s; steady with Reduce motion or Screen effects off. **Firing**: brighter and steady, dark words, with the dashed ring. **Blocked** (out of arc, out of range while firing, guns knocked out or locked by heat, even before FIRE is pressed, and no gun fitted): dimmed and dashed, no glow. A calm creature or a patrol checking papers keeps the plain red-outlined FIRE (no glow). The rule is `fireLook` in `src/application/combat-clarity.ts`; the hazard-red ramp is now CSS tokens `--red-0..4`.
+
+### Verified
+- `tests/unit/fire-button.test.ts` (8 tests): the word, glow at a hostile, lit while firing, every blocked state, calm creature and patrol plain, the toast icon, the lesson text, the tokens equal the palette ramp, the size, and the stepped pulse only under motion and screen effects on. `fireView` now reports knocked-out and overheated before FIRE is pressed (existing test still passes).
+- `npm run check` exit 0 (83 files, 1,114 tests; was 82 and 1,106); `npm run build` exit 0.
+- Captures with `tools/qa/combat-clarity-capture.ts` (new `fire-*` scenarios; phone 844x390, laptop 1280x720, PC 1600x900): `docs/testing/evidence/m6-combat-03b/after/`. A probe in the tool measured the big button and its glow against every visible HUD part and the coach card: no overlap in any of the 34 stills. Two things fixed from the stills: the first glow was too faint to read (strengthened), and the glow strip's crop ran past the screen edge.
+
+### Not verified
+- On a real phone, and the pulse in motion by a person (the strip shows the frames); the glow under the coach's own pointer ring is partly hidden while PIP's raider lesson points at the button. Screen effects off was not captured (same CSS rule as Reduce motion, tested). `qa:capture` not run (needs owner approval); its `FIRE` checks are updated but unrun.
 
 ## 2026-12-04 — combat clarity (M6-COMBAT-03, playtest phase P1)
 

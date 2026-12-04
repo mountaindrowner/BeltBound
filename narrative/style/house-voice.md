@@ -46,4 +46,4 @@ When a line names something the player can find on screen or act on (a button, a
 
 ## The game's words
 
-Use the on-screen names exactly: MINE, DOCK, TALK, ATTACK, TOW, SCAN, CLAIM, MANAGE, BRAKE; Market (the station's trade tab, labelled Market since M5-UI-02), Workshop, Hangar, Journal, Menu. Credits, hold, hull, shields, ore, claim, rock (the player's colony), the Reach, Dock Nine.
+Use the on-screen names exactly: MINE, DOCK, TALK, FIRE, TOW, SCAN, CLAIM, MANAGE, BRAKE; Market (the station's trade tab, labelled Market since M5-UI-02), Workshop, Hangar, Journal, Menu. Credits, hold, hull, shields, ore, claim, rock (the player's colony), the Reach, Dock Nine.

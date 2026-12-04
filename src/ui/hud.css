@@ -9,7 +9,12 @@
   --ochre-4: #ffe1a0;
   --teal-3: #74c5b3;
   --teal-4: #c2f1da;
+  /* Hazard red (art/style/palette.json "hazard-red"), dark to light. */
+  --red-0: #512636;
+  --red-1: #883a47;
+  --red-2: #c35454;
   --red-3: #ef8269;
+  --red-4: #ffd6a8;
   /* In-game references in dialogue, tutorial and lesson text (M6-TEXT-02): a warm amber; monitor themes set their own. */
   --text-ref: #ffd27a;
   --text-scale: 1;
