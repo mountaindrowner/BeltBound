@@ -8,7 +8,8 @@ import { voiceFile } from '../../src/audio/voices.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent } from '../../src/content/load.ts';
 import { buildAudio, contentVoices, readVoiceIndex, VOICE_PROVENANCE } from '../../tools/audio/build.ts';
-import { band, crush, limit, peak, rng, seedOf, stutters, translate, type Preset, type VoiceProfile } from '../../tools/voice/chain.ts';
+import { band, biquad, crush, limit, peak, rng, seedOf, stutters, translate, type Preset, type VoiceProfile } from '../../tools/voice/chain.ts';
+import { body, fry, shine, sub, vocoder, wet } from '../../tools/voice/timbre.ts';
 import { grainStretch, motionControl, onsets, pitchMarks, pitchTrack, psola, tape, wordRepeats } from '../../tools/voice/motion.ts';
 import { readProfiles, readRecipes, spokenWithin, words } from '../../tools/voice/recipes.ts';
 import { nodePageVoices } from '../../src/application/selectors.ts';
@@ -306,6 +307,41 @@ describe('the translator chain (tools/voice/chain.ts)', () => {
     expect(tape(x, RATE, { perSecond: 1, ms: [300, 300], depth: 0.5 }, 1, rng(5)).length).toBeGreaterThan(x.length);
     expect(grainStretch(x, RATE, { perSecond: 1, ms: [200, 200], factor: [2, 2] }, 1, rng(5)).length).toBeGreaterThan(x.length);
     expect(onsets(x, RATE).length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('the timbre stages (M5-VOICE-05) do what they say: muffle, rumble, shine, buzz, gravel and wet; all deterministic', () => {
+    const hi = (x: Float32Array): number => energy(biquad(biquad(Float32Array.from(x), RATE, 'highpass', 3000, 0.7), RATE, 'highpass', 3000, 0.7));
+    const lo = (x: Float32Array): number => energy(biquad(biquad(Float32Array.from(x), RATE, 'lowpass', 180, 0.7), RATE, 'lowpass', 180, 0.7));
+    // A voice-like tone rich in harmonics, with no energy under the comms band (as after it).
+    const voice = (): Float32Array => {
+      const x = Float32Array.from({ length: RATE }, (_, i) => {
+        let v = 0;
+        for (let h = 1; h <= 20; h++) v += Math.sin((2 * Math.PI * 110 * h * i) / RATE) / h;
+        return 0.3 * v;
+      });
+      return band(x, RATE, { low: 300, high: 3800 });
+    };
+    const muffled = body(voice(), RATE, { lowpass: 1500, peaks: [], comb: { freq: 300, feedback: 0, mix: 0 }, room: { ms: [], decay: 0, mix: 0 } });
+    expect(hi(muffled)).toBeLessThan(hi(voice()) * 0.15);
+    const rumble = sub(voice(), RATE, { fundamental: 0.5, octave: 0.3, growl: 0.5, lowpass: 220 }, rng(1));
+    expect(lo(rumble)).toBeGreaterThan(lo(voice()) * 10);
+    const bright = shine(voice(), RATE, { from: 1800, freq: 2640, feedback: 0.75, shift: 0, shimmer: 7, mix: 0.5 }, rng(1));
+    expect(hi(bright)).toBeGreaterThan(hi(voice()));
+    for (const make of [
+      (r: ReturnType<typeof rng>) => vocoder(voice(), RATE, { bands: 16, low: 120, high: 5000, mix: 0.5, carrier: 'square', hz: 130, follow: 0.3, quantize: 0, noise: 0.1 }, r),
+      (r: ReturnType<typeof rng>) => fry(voice(), RATE, { rate: 32, depth: 0.45, jitter: 0.45, grit: 0.1 }, r),
+      (r: ReturnType<typeof rng>) => wet(voice(), RATE, { rate: 6, freq: 1100, depth: 0.5, mix: 0.4 }, r),
+      (r: ReturnType<typeof rng>) => sub(voice(), RATE, { fundamental: 0.5, octave: 0.3, growl: 0.5, lowpass: 220 }, r),
+    ]) {
+      const a = make(rng(5));
+      expect(a.length).toBe(RATE);
+      for (const v of a) expect(Number.isFinite(v)).toBe(true);
+      expect(Buffer.from(a.buffer).equals(Buffer.from(make(rng(5)).buffer))).toBe(true);
+      expect(energy(a)).toBeGreaterThan(energy(voice()) * 0.2);
+    }
+    // An approved profile carries none of the stages, so it renders exactly as before they existed (byte-identical clips).
+    const plain = profiles.profiles['klykk']!;
+    expect(Object.keys(plain.colour).sort()).toEqual(['chorus', 'comb', 'double', 'ring']);
   });
 
   it('every stim kind is short, finite, at most its level, and never silent', () => {

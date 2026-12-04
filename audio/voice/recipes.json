@@ -166,17 +166,17 @@
       "motion": { "pitch": 1, "jumps": 0, "glitch": 0 }
     },
     "intercom": {
-      "note": "PIP (M5-VOICE-03): the Kestrel's own intercom, not a radio and not the translator. Clean and wide, a faint mains ring and a little digital grain; no pops, no stutter.",
+      "note": "PIP (M5-VOICE-03): the Kestrel's own intercom, not a radio and not the translator. Wide, a faint mains ring; no pops, no stutter. M5-VOICE-05 (PIP re-cast as a small buzzy robot): a bit-crushed digital edge (8 bits at 12 kHz, a third of the signal), and PIP's own pitch lifts come through (jumps at 1).",
       "warble": { "rate": 0, "depthMs": 0, "driftMs": 0 },
       "ring": { "freq": 60, "mix": 0.05 },
       "flanger": { "delayMs": 1, "depthMs": 0.4, "rate": 0.15, "feedback": 0.2, "mix": 0.08 },
       "band": { "low": 160, "high": 6200 },
-      "crush": { "bits": 10, "holdHz": 16000, "mix": 0.18 },
+      "crush": { "bits": 8, "holdHz": 12000, "mix": 0.33 },
       "stutter": { "perSecond": 0, "sliceMs": [40, 80], "repeats": [1, 1] },
       "dropout": { "perSecond": 0, "ms": [20, 40], "floor": 0.4 },
       "chirp": { "perSecond": 0, "ms": [20, 40], "level": 0.1 },
       "crackle": { "perSecond": 0, "level": 0.02, "hiss": 0.0004 },
-      "motion": { "pitch": 1, "jumps": 0, "glitch": 0 }
+      "motion": { "pitch": 1, "jumps": 1, "glitch": 1 }
     }
   },
   "lines": [

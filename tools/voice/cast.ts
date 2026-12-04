@@ -47,13 +47,40 @@ const speakerSchema = castVoiceSchema.extend({
 });
 export type CastSpeaker = z.infer<typeof speakerSchema>;
 
+/** The seeded per-NPC variation (owner's casting plan): ranges either side of the template. */
+const variationSchema = z.strictObject({
+  semitones: z.number().min(0).max(4),
+  formant: z.number().min(0).max(0.1),
+  speed: z.number().min(0).max(0.15),
+  blend: z.tuple([z.number().min(0).max(0.5), z.number().min(0).max(0.5)]),
+  effects: z.tuple([z.number().int().min(0), z.number().int().min(0)]),
+  /**
+   * M5-VOICE-05 (owner: more Klykk variants): extra Kokoro voices an NPC's blend may take in, one woman's and one man's
+   * voice at `voiceWeight` between them, so an androgynous people stays androgynous while its NPCs sound like different
+   * people. Absent: the blend only moves between the two templates' voices.
+   */
+  voices: z.array(kokoroVoice).min(2).max(12).optional(),
+  voiceWeight: z.tuple([z.number().min(0).max(0.5), z.number().min(0).max(0.5)]).optional(),
+});
+export type Variation = z.infer<typeof variationSchema>;
+
 export const castSchema = z.strictObject({
   note: z.string(),
-  /** The seeded per-NPC variation (owner's casting plan): ranges either side of the template. */
-  variation: z.strictObject({ semitones: z.number().min(0).max(4), formant: z.number().min(0).max(0.1), speed: z.number().min(0).max(0.15), blend: z.tuple([z.number().min(0).max(0.5), z.number().min(0).max(0.5)]), effects: z.tuple([z.number().int().min(0), z.number().int().min(0)]) }),
+  variation: variationSchema,
   effects: z.record(z.string().regex(/^[a-z-]+$/), z.strictObject({ words: z.string().min(1), preset: overlay.optional(), motion: overlay.optional(), glitch: overlay.optional(), colour: overlay.optional() })),
   /** Per people (profile key): the generic templates A and B and the effect pool generic NPCs draw from. */
-  generic: z.record(z.string().regex(/^[a-z]+$/), z.strictObject({ a: castVoiceSchema, b: castVoiceSchema, pool: z.array(z.string().regex(/^[a-z-]+$/)).min(3).max(10), lines: z.tuple([z.string().min(1).max(200), z.string().min(1).max(200)]), review: reviewSchema })),
+  generic: z.record(
+    z.string().regex(/^[a-z]+$/),
+    z.strictObject({
+      a: castVoiceSchema,
+      b: castVoiceSchema,
+      pool: z.array(z.string().regex(/^[a-z-]+$/)).min(3).max(10),
+      /** This people's own variation ranges (M5-VOICE-05), in place of the sheet-wide `variation`. */
+      variation: variationSchema.optional(),
+      lines: z.tuple([z.string().min(1).max(200), z.string().min(1).max(200)]),
+      review: reviewSchema,
+    }),
+  ),
   /** Inline phonemes (Kokoro's symbols) for names the dictionaries do not know or the fallback reads badly. */
   pronounce: z.record(z.string().regex(/^[A-Za-z-]+$/), z.string().min(1).max(60)),
   /** Clips whose glitches are re-rolled (the recipe's `seed`) because a roll made them hard to follow: clip id to seed. */
@@ -110,7 +137,7 @@ export function npcVoice(cast: Cast, people: string, seed: string): CastVoice & 
   const useA = r.next() < 0.5;
   const t = useA ? g.a : g.b;
   const other = primaryVoice(useA ? g.b : g.a);
-  const vr = cast.variation;
+  const vr = variationOf(cast, people);
   const spread = (): number => r.next() * 2 - 1;
   const semitones = round(clamp(t.semitones + spread() * vr.semitones, -6, 6), 2);
   const formant = round(clamp(t.formant * (1 + spread() * vr.formant), 0.85, 1.15), 3);
@@ -130,6 +157,17 @@ export function npcVoice(cast: Cast, people: string, seed: string): CastVoice & 
     blend.set(lead, blend.get(lead)! - moved);
     blend.set(second, blend.get(second)! + moved);
   }
+  // A people with its own voice pool (M5-VOICE-05): one woman's and one man's voice from it join the blend.
+  if (vr.voices && vr.voiceWeight) {
+    const w = vr.voiceWeight[0] + r.next() * (vr.voiceWeight[1] - vr.voiceWeight[0]);
+    const women = vr.voices.filter((v) => v[1] === 'f');
+    const men = vr.voices.filter((v) => v[1] === 'm');
+    const picks = [women[Math.floor(r.next() * women.length)], men[Math.floor(r.next() * men.length)]].filter((v): v is string => v !== undefined);
+    if (picks.length > 0) {
+      for (const [v, wt] of blend) blend.set(v, wt * (1 - w));
+      for (const v of picks) blend.set(v, (blend.get(v) ?? 0) + w / picks.length);
+    }
+  }
   const pool = [...g.pool];
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(r.next() * (i + 1));
@@ -140,6 +178,11 @@ export function npcVoice(cast: Cast, people: string, seed: string): CastVoice & 
   const effects: string[] = [];
   for (const e of pool) if (effects.length < count && effects.every((x) => !clash(cast, x, e))) effects.push(e);
   return { ...t, semitones, formant, speed, blend: [...blend].map(([v, w]) => [v, round(w, 3)] as [string, number]), effects, template: useA ? 'a' : 'b' };
+}
+
+/** The variation ranges a people's generic NPCs use: its own (M5-VOICE-05), else the sheet-wide ones. */
+export function variationOf(cast: Cast, people: string): Variation {
+  return cast.generic[people]?.variation ?? cast.variation;
 }
 
 /** The settings an effect overlays, as paths (`preset.band`, `motion.jumps`, ...). */

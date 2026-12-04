@@ -1,5 +1,5 @@
 {
- "note": "The owner's audition set (M5-VOICE-03), written by node tools/voice/render.ts --auditions from audio/voice/cast.json and audio/voice/profiles.json. kind species: the people's profile (template A) saying its sample line; character: a named speaker's real dialogue clip, as shipped; generic: templates A and B and three seeded NPC voices saying one line. `cast` is the voice in plain words; `review` is the verdict on file (all candidate). Not shipped in the game.",
+ "note": "The owner's audition set (M5-VOICE-03), written by node tools/voice/render.ts --auditions from audio/voice/cast.json and audio/voice/profiles.json. kind species: the people's profile (template A) saying its sample line; character: a named speaker's real dialogue clip, as shipped; generic: templates A and B and three seeded NPC voices saying one line. `cast` is the voice in plain words; `review` is the verdict on file (the owner's, M5-VOICE-05). Not shipped in the game.",
  "clips": [
   {
    "id": "species.eidu",
@@ -28,8 +28,8 @@
     "words": "am_puck 50% + af_bella 50%; pitch +1 st, formants x1.02, speed 1.02; through the translator (working), eidu profile"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 4.723,
    "bytes": 28848
@@ -53,19 +53,19 @@
       0.4
      ]
     ],
-    "pitch": 1.5,
-    "formant": 1.05,
-    "speed": 1,
+    "pitch": 5,
+    "formant": 1.12,
+    "speed": 1.06,
     "chain": "working",
     "effects": [],
-    "words": "af_bella 60% + am_fenrir 40%; pitch +1.5 st, formants x1.05, speed 1; through the translator (working), glubbi profile"
+    "words": "af_bella 60% + am_fenrir 40%; pitch +5 st, formants x1.12, speed 1.06; through the translator (working), glubbi profile"
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"More sounding more childlike and fun and silly maybe splashes And a wetness to the voice\")."
    },
-   "seconds": 5.454,
-   "bytes": 33312
+   "seconds": 5.215,
+   "bytes": 31872
   },
   {
    "id": "species.human",
@@ -94,8 +94,8 @@
     "words": "am_echo 70% + bm_lewis 30%; pitch -0.5 st, formants x1, speed 1; over a distant radio link"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 7.865,
    "bytes": 47712
@@ -127,8 +127,8 @@
     "words": "af_heart 50% + am_puck 50%; pitch +0.4 st, formants x0.97, speed 1.04; through the translator (working), klykk profile"
    },
    "review": {
-    "status": "candidate",
-    "note": "Heard by the owner in chapter 1 (M5-VOICE-01/02); no verdict on this voice yet."
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 5.708,
    "bytes": 34752
@@ -160,8 +160,8 @@
     "words": "af_nicole 70% + bm_fable 30%; pitch -1.5 st, formants x0.93, speed 0.95; through the translator (working), morrow profile"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 8.098,
    "bytes": 49152
@@ -193,8 +193,8 @@
     "words": "af_nicole 50% + af_bella 50%; pitch +3 st, formants x1.08, speed 1.1; through the translator (working), nimbri profile"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 5.747,
    "bytes": 35040
@@ -227,10 +227,10 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone after the owner's redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")."
    },
-   "seconds": 4.7,
-   "bytes": 28704
+   "seconds": 4.674,
+   "bytes": 28560
   },
   {
    "id": "species.pelagi",
@@ -260,7 +260,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: more muffled after the owner's redo (\"This is close, but I think it should be more muffled\")."
    },
    "seconds": 4.972,
    "bytes": 30432
@@ -284,19 +284,19 @@
       0.5
      ]
     ],
-    "pitch": 0,
-    "formant": 1.02,
-    "speed": 0.98,
+    "pitch": -3,
+    "formant": 0.95,
+    "speed": 0.88,
     "chain": "working",
     "effects": [],
-    "words": "bf_emma 50% + bm_george 50%; pitch +0 st, formants x1.02, speed 0.98; through the translator (working), quor profile"
+    "words": "bf_emma 50% + bm_george 50%; pitch -3 st, formants x0.95, speed 0.88; through the translator (working), quor profile"
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone after the owner's redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")."
    },
-   "seconds": 4.459,
-   "bytes": 27264
+   "seconds": 4.741,
+   "bytes": 28992
   },
   {
    "id": "species.tessel",
@@ -326,10 +326,10 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Close I like to beep and stuff, but we are more robotic\")."
    },
-   "seconds": 6.245,
-   "bytes": 38064
+   "seconds": 6.164,
+   "bytes": 37488
   },
   {
    "id": "species.thrum",
@@ -358,8 +358,8 @@
     "words": "bm_fable 50% + af_nicole 50%; pitch -1 st, formants x0.96, speed 0.92; through the translator (working), thrum profile"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\""
    },
    "seconds": 6.466,
    "bytes": 39360
@@ -392,7 +392,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Add more low end just like a nice base rumble\")."
    },
    "seconds": 4.848,
    "bytes": 29568
@@ -427,8 +427,8 @@
     "words": "am_puck 60% + af_bella 40%; pitch +1.8 st, formants x1.03, speed 1.08; through the translator (working), eidu profile; excited pitch leaps"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 6.406,
    "bytes": 38928
@@ -463,8 +463,8 @@
     "words": "am_puck 60% + af_bella 40%; pitch +1.8 st, formants x1.03, speed 1.08; through the translator (working), eidu profile; excited pitch leaps"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 4.735,
    "bytes": 28992
@@ -499,8 +499,8 @@
     "words": "bf_isabella 55% + am_puck 45%; pitch -0.2 st, formants x1, speed 0.95; through the translator (working), eidu profile; a flat, unexcited delivery"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 7.126,
    "bytes": 43248
@@ -535,8 +535,8 @@
     "words": "bf_isabella 55% + am_puck 45%; pitch -0.2 st, formants x1, speed 0.95; through the translator (working), eidu profile; a flat, unexcited delivery"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 4.71,
    "bytes": 28848
@@ -572,8 +572,8 @@
     "words": "am_onyx 70% + bm_george 30%; pitch -1 st, formants x0.97, speed 0.92; over a distant radio link; a hard metal cabin, a crunchy low-bit radio"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 7.015,
    "bytes": 42672
@@ -609,8 +609,8 @@
     "words": "am_onyx 70% + bm_george 30%; pitch -1 st, formants x0.97, speed 0.92; over a distant radio link; a hard metal cabin, a crunchy low-bit radio"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 9.94,
    "bytes": 60240
@@ -642,8 +642,8 @@
     "words": "af_sky 100%; pitch +0.5 st, formants x1.01, speed 1.06; over a distant radio link; a weak signal that drops out, a crunchy low-bit radio"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 13.49,
    "bytes": 81552
@@ -675,8 +675,8 @@
     "words": "af_sky 100%; pitch +0.5 st, formants x1.01, speed 1.06; over a distant radio link; a weak signal that drops out, a crunchy low-bit radio"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 10.615,
    "bytes": 64272
@@ -712,8 +712,8 @@
     "words": "af_heart 70% + af_nicole 30%; pitch -2 st, formants x0.96, speed 1; over a distant radio link; a faint mains hum on the set, a crunchy low-bit radio"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04, voice approved; note: \"AI writing detected, the contrasting is so cliche\" (a writing note, handled separately)"
    },
    "seconds": 4.565,
    "bytes": 27984
@@ -749,8 +749,8 @@
     "words": "af_heart 70% + af_nicole 30%; pitch -2 st, formants x0.96, speed 1; over a distant radio link; a faint mains hum on the set, a crunchy low-bit radio"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04, voice approved; note: \"AI writing detected, the contrasting is so cliche\" (a writing note, handled separately)"
    },
    "seconds": 6.29,
    "bytes": 38352
@@ -786,8 +786,8 @@
     "words": "bm_lewis 70% + am_michael 30%; pitch +0 st, formants x1, speed 1.02; over a distant radio link; a narrow, tinny radio, a faint mains hum on the set"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 7.815,
    "bytes": 47424
@@ -823,8 +823,8 @@
     "words": "bm_lewis 70% + am_michael 30%; pitch +0 st, formants x1, speed 1.02; over a distant radio link; a narrow, tinny radio, a faint mains hum on the set"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 6.89,
    "bytes": 41952
@@ -860,8 +860,8 @@
     "words": "af_heart 75% + af_bella 25%; pitch +0.5 st, formants x1.01, speed 0.98; over a distant radio link; a cleaner, wider channel, a slight tape flutter"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04, voice approved; note: \"I don’t like the text itself, this None of it… All of it cadence is very AI\" (a writing note, handled separately)"
    },
    "seconds": 3.965,
    "bytes": 24384
@@ -897,8 +897,8 @@
     "words": "af_heart 75% + af_bella 25%; pitch +0.5 st, formants x1.01, speed 0.98; over a distant radio link; a cleaner, wider channel, a slight tape flutter"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04, voice approved; note: \"I don’t like the text itself, this None of it… All of it cadence is very AI\" (a writing note, handled separately)"
    },
    "seconds": 8.315,
    "bytes": 50448
@@ -934,8 +934,8 @@
     "words": "af_bella 80% + af_nicole 20%; pitch -1 st, formants x0.98, speed 1.04; over a distant radio link; a narrow, tinny radio, a hissy link with pops"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 5.415,
    "bytes": 33024
@@ -971,8 +971,8 @@
     "words": "af_bella 80% + af_nicole 20%; pitch -1 st, formants x0.98, speed 1.04; over a distant radio link; a narrow, tinny radio, a hissy link with pops"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 5.365,
    "bytes": 32736
@@ -1007,8 +1007,8 @@
     "words": "af_nicole 70% + af_heart 30%; pitch -0.5 st, formants x1, speed 0.95; over a distant radio link; a hard metal cabin"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 8.24,
    "bytes": 50016
@@ -1043,8 +1043,8 @@
     "words": "af_nicole 70% + af_heart 30%; pitch -0.5 st, formants x1, speed 0.95; over a distant radio link; a hard metal cabin"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 7.69,
    "bytes": 46704
@@ -1080,8 +1080,8 @@
     "words": "am_puck 70% + am_echo 30%; pitch +1 st, formants x1.02, speed 1.08; over a distant radio link; a cleaner, wider channel, a hissy link with pops"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 7.165,
    "bytes": 43536
@@ -1117,8 +1117,8 @@
     "words": "am_puck 70% + am_echo 30%; pitch +1 st, formants x1.02, speed 1.08; over a distant radio link; a cleaner, wider channel, a hissy link with pops"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 9.09,
    "bytes": 55056
@@ -1153,8 +1153,8 @@
     "words": "bf_isabella 85% + af_nicole 15%; pitch -3 st, formants x0.95, speed 0.94; over a distant radio link; a cleaner, wider channel"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04, voice approved; note: \"When wanting to create more emotion, use tactical pauses and … to create space and tension\" (a writing note, handled separately)"
    },
    "seconds": 9.44,
    "bytes": 57216
@@ -1189,8 +1189,8 @@
     "words": "bf_isabella 85% + af_nicole 15%; pitch -3 st, formants x0.95, speed 0.94; over a distant radio link; a cleaner, wider channel"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04, voice approved; note: \"When wanting to create more emotion, use tactical pauses and … to create space and tension\" (a writing note, handled separately)"
    },
    "seconds": 6.215,
    "bytes": 37776
@@ -1223,8 +1223,8 @@
     "words": "af_heart 50% + am_puck 50%; pitch +0.4 st, formants x0.97, speed 1.04; through the translator (working), klykk profile"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04, voice approved; note: \"I’d like more variants for different characters but good so far\" (wider generic Klykk variation in M5-VOICE-05; Brrk unchanged)"
    },
    "seconds": 11.959,
    "bytes": 72336
@@ -1257,8 +1257,8 @@
     "words": "af_heart 50% + am_puck 50%; pitch +0.4 st, formants x0.97, speed 1.04; through the translator (working), klykk profile"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04, voice approved; note: \"I’d like more variants for different characters but good so far\" (wider generic Klykk variation in M5-VOICE-05; Brrk unchanged)"
    },
    "seconds": 5.883,
    "bytes": 35904
@@ -1294,8 +1294,8 @@
     "words": "am_michael 55% + af_nicole 45%; pitch -1.2 st, formants x0.931, speed 0.94; through the translator (working), klykk profile; a flat, unexcited delivery, a low buzz"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 7.607,
    "bytes": 46128
@@ -1331,8 +1331,8 @@
     "words": "am_michael 55% + af_nicole 45%; pitch -1.2 st, formants x0.931, speed 0.94; through the translator (working), klykk profile; a flat, unexcited delivery, a low buzz"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 9.658,
    "bytes": 58512
@@ -1368,8 +1368,8 @@
     "words": "af_bella 55% + am_echo 45%; pitch +3.2 st, formants x1.009, speed 0.97; through the translator (working), klykk profile; a slow, wandering pitch, a faint second voice under it"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 8.463,
    "bytes": 51312
@@ -1405,8 +1405,8 @@
     "words": "af_bella 55% + am_echo 45%; pitch +3.2 st, formants x1.009, speed 0.97; through the translator (working), klykk profile; a slow, wandering pitch, a faint second voice under it"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 6.248,
    "bytes": 38064
@@ -1441,8 +1441,8 @@
     "words": "af_sky 60% + af_nicole 40%; pitch +2 st, formants x1.058, speed 1.04; through the translator (working), nimbri profile; a flat, unexcited delivery"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 7.195,
    "bytes": 43680
@@ -1477,8 +1477,8 @@
     "words": "af_sky 60% + af_nicole 40%; pitch +2 st, formants x1.058, speed 1.04; through the translator (working), nimbri profile; a flat, unexcited delivery"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 5.572,
    "bytes": 34032
@@ -1513,8 +1513,8 @@
     "words": "af_bella 60% + af_nicole 40%; pitch +3.5 st, formants x1.102, speed 1.12; through the translator (working), nimbri profile; excited pitch leaps"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 8.057,
    "bytes": 48864
@@ -1549,8 +1549,8 @@
     "words": "af_bella 60% + af_nicole 40%; pitch +3.5 st, formants x1.102, speed 1.12; through the translator (working), nimbri profile; excited pitch leaps"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 7.438,
    "bytes": 45120
@@ -1586,10 +1586,10 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone with the Ool redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")."
    },
-   "seconds": 4.316,
-   "bytes": 26400
+   "seconds": 4.21,
+   "bytes": 25824
   },
   {
    "id": "character.auntie-ool.2",
@@ -1622,10 +1622,10 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone with the Ool redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")."
    },
-   "seconds": 6.877,
-   "bytes": 41808
+   "seconds": 6.935,
+   "bytes": 42096
   },
   {
    "id": "character.ink-in-a-cup.1",
@@ -1656,7 +1656,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone with the Pelagi redo (\"This is close, but I think it should be more muffled\")."
    },
    "seconds": 8.406,
    "bytes": 51024
@@ -1690,7 +1690,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone with the Pelagi redo (\"This is close, but I think it should be more muffled\")."
    },
    "seconds": 4.31,
    "bytes": 26400
@@ -1704,30 +1704,30 @@
    "text": "Brrk's click rate is up forty percent. I'd call that pointed.",
    "clip": "brrk-first-contact.diagnostic.p2",
    "cast": {
-    "base": "bm_daniel",
+    "base": "am_puck",
     "blend": [
      [
-      "bm_daniel",
-      0.75
+      "am_puck",
+      0.6
      ],
      [
-      "am_echo",
-      0.25
+      "af_sky",
+      0.4
      ]
     ],
-    "pitch": -0.3,
-    "formant": 1,
-    "speed": 1.03,
+    "pitch": 6,
+    "formant": 1.12,
+    "speed": 1.06,
     "chain": "intercom",
     "effects": [],
-    "words": "bm_daniel 75% + am_echo 25%; pitch -0.3 st, formants x1, speed 1.03; ship intercom"
+    "words": "am_puck 60% + af_sky 40%; pitch +6 st, formants x1.12, speed 1.06; ship intercom"
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: re-cast after the owner's redo (\"Way too British and boring, make quirky and more robotic and buzzy and higher pitched. Think WALL·E\")."
    },
-   "seconds": 4.235,
-   "bytes": 25968
+   "seconds": 3.86,
+   "bytes": 23664
   },
   {
    "id": "character.pip.2",
@@ -1738,30 +1738,30 @@
    "text": "I find it reassuring that some ships are partly grown. Nobody grew me. I was assembled, with care.",
    "clip": "pip-farwatch.plates.p2",
    "cast": {
-    "base": "bm_daniel",
+    "base": "am_puck",
     "blend": [
      [
-      "bm_daniel",
-      0.75
+      "am_puck",
+      0.6
      ],
      [
-      "am_echo",
-      0.25
+      "af_sky",
+      0.4
      ]
     ],
-    "pitch": -0.3,
-    "formant": 1,
-    "speed": 1.03,
+    "pitch": 6,
+    "formant": 1.12,
+    "speed": 1.06,
     "chain": "intercom",
     "effects": [],
-    "words": "bm_daniel 75% + am_echo 25%; pitch -0.3 st, formants x1, speed 1.03; ship intercom"
+    "words": "am_puck 60% + af_sky 40%; pitch +6 st, formants x1.12, speed 1.06; ship intercom"
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: re-cast after the owner's redo (\"Way too British and boring, make quirky and more robotic and buzzy and higher pitched. Think WALL·E\")."
    },
-   "seconds": 5.91,
-   "bytes": 36048
+   "seconds": 6.36,
+   "bytes": 38640
   },
   {
    "id": "character.prism-under-rain.1",
@@ -1783,19 +1783,19 @@
       0.45
      ]
     ],
-    "pitch": 0.5,
-    "formant": 1.02,
-    "speed": 0.96,
+    "pitch": -2.5,
+    "formant": 0.95,
+    "speed": 0.86,
     "chain": "working",
     "effects": [],
-    "words": "af_sky 55% + bm_george 45%; pitch +0.5 st, formants x1.02, speed 0.96; through the translator (working), quor profile"
+    "words": "af_sky 55% + bm_george 45%; pitch -2.5 st, formants x0.95, speed 0.86; through the translator (working), quor profile"
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone with the Quor redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")."
    },
-   "seconds": 8.894,
-   "bytes": 53904
+   "seconds": 9.549,
+   "bytes": 57792
   },
   {
    "id": "character.prism-under-rain.2",
@@ -1817,19 +1817,19 @@
       0.45
      ]
     ],
-    "pitch": 0.5,
-    "formant": 1.02,
-    "speed": 0.96,
+    "pitch": -2.5,
+    "formant": 0.95,
+    "speed": 0.86,
     "chain": "working",
     "effects": [],
-    "words": "af_sky 55% + bm_george 45%; pitch +0.5 st, formants x1.02, speed 0.96; through the translator (working), quor profile"
+    "words": "af_sky 55% + bm_george 45%; pitch -2.5 st, formants x0.95, speed 0.86; through the translator (working), quor profile"
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone with the Quor redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")."
    },
-   "seconds": 6.874,
-   "bytes": 41808
+   "seconds": 7.487,
+   "bytes": 45408
   },
   {
    "id": "character.tuesday.1",
@@ -1859,8 +1859,8 @@
     "words": "bm_fable 50% + af_nicole 50%; pitch -1 st, formants x0.96, speed 0.92; through the translator (working), thrum profile"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 8.048,
    "bytes": 48864
@@ -1893,8 +1893,8 @@
     "words": "bm_fable 50% + af_nicole 50%; pitch -1 st, formants x0.96, speed 0.92; through the translator (working), thrum profile"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 8.871,
    "bytes": 53760
@@ -1908,26 +1908,30 @@
    "text": "Diagnostic running. Time remaining: three hours, fifty-nine minutes. Please enjoy this silence.",
    "clip": "brrk-first-contact.diagnostic",
    "cast": {
-    "base": "bf_emma",
+    "base": "am_echo",
     "blend": [
      [
-      "bf_emma",
-      1
+      "am_echo",
+      0.5
+     ],
+     [
+      "af_nicole",
+      0.5
      ]
     ],
     "pitch": 0,
     "formant": 1,
-    "speed": 1,
+    "speed": 0.9,
     "chain": "system",
     "effects": [],
-    "words": "bf_emma 100%; pitch +0 st, formants x1, speed 1; the translator itself"
+    "words": "am_echo 50% + af_nicole 50%; pitch +0 st, formants x1, speed 0.9; the translator itself"
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: re-cast after the owner's redo (\"This could be a more sarcastic monotone robotic gender neutral voice\")."
    },
-   "seconds": 6.41,
-   "bytes": 39072
+   "seconds": 8.435,
+   "bytes": 51168
   },
   {
    "id": "character.vess-nine.1",
@@ -1960,7 +1964,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Some of the chips from this one sound like others more base and rumble\"): the Varkuun bass rumble and their own growl and plate sounds."
    },
    "seconds": 9.441,
    "bytes": 57216
@@ -1996,7 +2000,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Some of the chips from this one sound like others more base and rumble\"): the Varkuun bass rumble and their own growl and plate sounds."
    },
    "seconds": 5.277,
    "bytes": 32160
@@ -2028,8 +2032,8 @@
     "words": "am_puck 50% + af_bella 50%; pitch +1 st, formants x1.02, speed 1.02; through the translator (working), eidu profile"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 4.714,
    "bytes": 28848
@@ -2061,8 +2065,8 @@
     "words": "af_sky 50% + am_puck 50%; pitch +1.4 st, formants x1.02, speed 1; through the translator (working), eidu profile"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 4.802,
    "bytes": 29424
@@ -2098,8 +2102,8 @@
     "words": "af_sky 33% + am_puck 67%; pitch +2 st, formants x1.025, speed 1.006; through the translator (working), eidu profile; excited pitch leaps, a slow, wandering pitch"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 4.578,
    "bytes": 27984
@@ -2135,8 +2139,8 @@
     "words": "af_sky 37% + am_puck 63%; pitch +1.63 st, formants x1.037, speed 0.971; through the translator (working), eidu profile; a fast pitch wobble, a faint second voice under it"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 4.631,
    "bytes": 28272
@@ -2172,8 +2176,8 @@
     "words": "am_puck 44% + af_bella 56%; pitch +2.92 st, formants x0.982, speed 0.973; through the translator (working), eidu profile; a faint second voice under it, a fast pitch wobble"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 4.734,
    "bytes": 28992
@@ -2197,19 +2201,19 @@
       0.4
      ]
     ],
-    "pitch": 1.5,
-    "formant": 1.05,
-    "speed": 1,
+    "pitch": 5,
+    "formant": 1.12,
+    "speed": 1.06,
     "chain": "working",
     "effects": [],
-    "words": "af_bella 60% + am_fenrir 40%; pitch +1.5 st, formants x1.05, speed 1; through the translator (working), glubbi profile"
+    "words": "af_bella 60% + am_fenrir 40%; pitch +5 st, formants x1.12, speed 1.06; through the translator (working), glubbi profile"
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"More sounding more childlike and fun and silly maybe splashes And a wetness to the voice\")."
    },
-   "seconds": 5.589,
-   "bytes": 34032
+   "seconds": 5.471,
+   "bytes": 33312
   },
   {
    "id": "generic.glubbi.b",
@@ -2230,19 +2234,19 @@
       0.4
      ]
     ],
-    "pitch": 2.3,
-    "formant": 1.05,
-    "speed": 0.98,
+    "pitch": 5.8,
+    "formant": 1.12,
+    "speed": 1.04,
     "chain": "working",
     "effects": [],
-    "words": "af_nicole 60% + am_fenrir 40%; pitch +2.3 st, formants x1.05, speed 0.98; through the translator (working), glubbi profile"
+    "words": "af_nicole 60% + am_fenrir 40%; pitch +5.8 st, formants x1.12, speed 1.04; through the translator (working), glubbi profile"
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"More sounding more childlike and fun and silly maybe splashes And a wetness to the voice\")."
    },
-   "seconds": 7.106,
-   "bytes": 43248
+   "seconds": 6.765,
+   "bytes": 41088
   },
   {
    "id": "generic.glubbi.npc-1",
@@ -2268,23 +2272,23 @@
       0.204
      ]
     ],
-    "pitch": 2.04,
-    "formant": 1.086,
-    "speed": 0.945,
+    "pitch": 5.54,
+    "formant": 1.158,
+    "speed": 1.003,
     "chain": "working",
     "effects": [
      "drawn-out words",
      "a slow, wandering pitch",
      "the odd tape sag"
     ],
-    "words": "af_nicole 48% + am_fenrir 32% + af_bella 20%; pitch +2.04 st, formants x1.086, speed 0.945; through the translator (working), glubbi profile; drawn-out words, a slow, wandering pitch, the odd tape sag"
+    "words": "af_nicole 48% + am_fenrir 32% + af_bella 20%; pitch +5.54 st, formants x1.158, speed 1.003; through the translator (working), glubbi profile; drawn-out words, a slow, wandering pitch, the odd tape sag"
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"More sounding more childlike and fun and silly maybe splashes And a wetness to the voice\")."
    },
-   "seconds": 7.051,
-   "bytes": 42816
+   "seconds": 6.767,
+   "bytes": 41088
   },
   {
    "id": "generic.glubbi.npc-2",
@@ -2310,23 +2314,23 @@
       0.264
      ]
     ],
-    "pitch": 0.93,
-    "formant": 1.086,
-    "speed": 1.033,
+    "pitch": 4.43,
+    "formant": 1.158,
+    "speed": 1.095,
     "chain": "working",
     "effects": [
      "a faint second voice under it",
      "a slow, wandering pitch",
      "a fast pitch wobble"
     ],
-    "words": "af_bella 44% + am_fenrir 29% + af_nicole 26%; pitch +0.93 st, formants x1.086, speed 1.033; through the translator (working), glubbi profile; a faint second voice under it, a slow, wandering pitch, a fast pitch wobble"
+    "words": "af_bella 44% + am_fenrir 29% + af_nicole 26%; pitch +4.43 st, formants x1.158, speed 1.095; through the translator (working), glubbi profile; a faint second voice under it, a slow, wandering pitch, a fast pitch wobble"
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"More sounding more childlike and fun and silly maybe splashes And a wetness to the voice\")."
    },
-   "seconds": 6.295,
-   "bytes": 38352
+   "seconds": 5.712,
+   "bytes": 34752
   },
   {
    "id": "generic.glubbi.npc-3",
@@ -2352,23 +2356,23 @@
       0.243
      ]
     ],
-    "pitch": 3.54,
-    "formant": 1.037,
-    "speed": 1.034,
+    "pitch": 7.04,
+    "formant": 1.107,
+    "speed": 1.098,
     "chain": "working",
     "effects": [
      "a slow, wandering pitch",
      "drawn-out words",
      "a faint second voice under it"
     ],
-    "words": "af_nicole 45% + am_fenrir 30% + af_bella 24%; pitch +3.54 st, formants x1.037, speed 1.034; through the translator (working), glubbi profile; a slow, wandering pitch, drawn-out words, a faint second voice under it"
+    "words": "af_nicole 45% + am_fenrir 30% + af_bella 24%; pitch +7.04 st, formants x1.107, speed 1.098; through the translator (working), glubbi profile; a slow, wandering pitch, drawn-out words, a faint second voice under it"
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"More sounding more childlike and fun and silly maybe splashes And a wetness to the voice\")."
    },
-   "seconds": 6.196,
-   "bytes": 37776
+   "seconds": 6.026,
+   "bytes": 36768
   },
   {
    "id": "generic.human.a",
@@ -2397,8 +2401,8 @@
     "words": "am_echo 70% + bm_lewis 30%; pitch -0.5 st, formants x1, speed 1; over a distant radio link"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 5.265,
    "bytes": 32160
@@ -2430,8 +2434,8 @@
     "words": "af_sky 60% + af_bella 40%; pitch +0 st, formants x1, speed 1.02; over a distant radio link"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 4.94,
    "bytes": 30144
@@ -2467,8 +2471,8 @@
     "words": "am_echo 50% + bm_lewis 51%; pitch +0.87 st, formants x1.02, speed 0.999; over a distant radio link; a slight tape flutter, a faint mains hum on the set"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 5.315,
    "bytes": 32448
@@ -2504,8 +2508,8 @@
     "words": "am_echo 60% + bm_lewis 40%; pitch +1.21 st, formants x1.017, speed 0.962; over a distant radio link; a slight tape flutter, a faint mains hum on the set"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 5.39,
    "bytes": 32880
@@ -2542,8 +2546,8 @@
     "words": "af_sky 41% + af_bella 59%; pitch +1.56 st, formants x0.997, speed 1.074; over a distant radio link; a cleaner, wider channel, a hissy link with pops, a slight tape flutter"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 4.765,
    "bytes": 29136
@@ -2576,7 +2580,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: the Klykk voice is approved (owner, 2026-12-04); generic NPCs now vary more widely after the note on Brrk (\"I’d like more variants for different characters but good so far\")."
    },
    "seconds": 4.526,
    "bytes": 27696
@@ -2609,7 +2613,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: the Klykk voice is approved (owner, 2026-12-04); generic NPCs now vary more widely after the note on Brrk (\"I’d like more variants for different characters but good so far\")."
    },
    "seconds": 5.448,
    "bytes": 33168
@@ -2627,30 +2631,37 @@
     "blend": [
      [
       "am_michael",
-      0.42
+      0.322
      ],
      [
       "af_bella",
-      0.58
+      0.506
+     ],
+     [
+      "af_sky",
+      0.086
+     ],
+     [
+      "am_echo",
+      0.086
      ]
     ],
-    "pitch": -0.4,
-    "formant": 0.979,
-    "speed": 0.967,
+    "pitch": -0.56,
+    "formant": 0.987,
+    "speed": 0.945,
     "chain": "working",
     "effects": [
-     "word starts repeated on a pitch step",
-     "a low buzz",
-     "a flat, unexcited delivery"
+     "extra digital grit",
+     "the odd tape sag"
     ],
-    "words": "am_michael 42% + af_bella 58%; pitch -0.4 st, formants x0.979, speed 0.967; through the translator (working), klykk profile; word starts repeated on a pitch step, a low buzz, a flat, unexcited delivery"
+    "words": "am_michael 32% + af_bella 51% + af_sky 9% + am_echo 9%; pitch -0.56 st, formants x0.987, speed 0.945; through the translator (working), klykk profile; extra digital grit, the odd tape sag"
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: the Klykk voice is approved (owner, 2026-12-04); generic NPCs now vary more widely after the note on Brrk (\"I’d like more variants for different characters but good so far\")."
    },
-   "seconds": 5.603,
-   "bytes": 34176
+   "seconds": 5.379,
+   "bytes": 32880
   },
   {
    "id": "generic.klykk.npc-2",
@@ -2665,29 +2676,38 @@
     "blend": [
      [
       "am_michael",
-      0.408
+      0.287
      ],
      [
       "af_bella",
-      0.592
+      0.48
+     ],
+     [
+      "af_nicole",
+      0.117
+     ],
+     [
+      "am_echo",
+      0.117
      ]
     ],
-    "pitch": 1.4,
-    "formant": 0.991,
-    "speed": 0.947,
+    "pitch": 2.6,
+    "formant": 1.012,
+    "speed": 0.912,
     "chain": "working",
     "effects": [
-     "excited pitch leaps",
-     "the odd tape sag"
+     "word starts repeated on a pitch step",
+     "a low buzz",
+     "a slow, wandering pitch"
     ],
-    "words": "am_michael 41% + af_bella 59%; pitch +1.4 st, formants x0.991, speed 0.947; through the translator (working), klykk profile; excited pitch leaps, the odd tape sag"
+    "words": "am_michael 29% + af_bella 48% + af_nicole 12% + am_echo 12%; pitch +2.6 st, formants x1.012, speed 0.912; through the translator (working), klykk profile; word starts repeated on a pitch step, a low buzz, a slow, wandering pitch"
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: the Klykk voice is approved (owner, 2026-12-04); generic NPCs now vary more widely after the note on Brrk (\"I’d like more variants for different characters but good so far\")."
    },
-   "seconds": 5.35,
-   "bytes": 32592
+   "seconds": 5.943,
+   "bytes": 36192
   },
   {
    "id": "generic.klykk.npc-3",
@@ -2702,30 +2722,37 @@
     "blend": [
      [
       "af_heart",
-      0.408
+      0.29
      ],
      [
       "am_puck",
-      0.592
+      0.484
+     ],
+     [
+      "af_bella",
+      0.113
+     ],
+     [
+      "am_michael",
+      0.113
      ]
     ],
-    "pitch": 2.05,
-    "formant": 0.997,
-    "speed": 1.054,
+    "pitch": 3.29,
+    "formant": 1.024,
+    "speed": 1.064,
     "chain": "working",
     "effects": [
-     "a low buzz",
-     "excited pitch leaps",
-     "extra digital grit"
+     "a faint second voice under it",
+     "a low buzz"
     ],
-    "words": "af_heart 41% + am_puck 59%; pitch +2.05 st, formants x0.997, speed 1.054; through the translator (working), klykk profile; a low buzz, excited pitch leaps, extra digital grit"
+    "words": "af_heart 29% + am_puck 48% + af_bella 11% + am_michael 11%; pitch +3.29 st, formants x1.024, speed 1.064; through the translator (working), klykk profile; a faint second voice under it, a low buzz"
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: the Klykk voice is approved (owner, 2026-12-04); generic NPCs now vary more widely after the note on Brrk (\"I’d like more variants for different characters but good so far\")."
    },
-   "seconds": 4.459,
-   "bytes": 27264
+   "seconds": 4.435,
+   "bytes": 27120
   },
   {
    "id": "generic.morrow.a",
@@ -2754,8 +2781,8 @@
     "words": "af_nicole 70% + bm_fable 30%; pitch -1.5 st, formants x0.93, speed 0.95; through the translator (working), morrow profile"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 5.071,
    "bytes": 31008
@@ -2787,8 +2814,8 @@
     "words": "af_sky 60% + bm_fable 40%; pitch -1.2 st, formants x0.93, speed 0.97; through the translator (working), morrow profile"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 4.02,
    "bytes": 24672
@@ -2829,8 +2856,8 @@
     "words": "af_sky 42% + bm_fable 28% + af_nicole 31%; pitch -0.96 st, formants x0.921, speed 0.989; through the translator (working), morrow profile; a fast pitch wobble, the odd tape sag, drawn-out words"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 4.15,
    "bytes": 25392
@@ -2871,8 +2898,8 @@
     "words": "af_sky 46% + bm_fable 31% + af_nicole 24%; pitch -2.33 st, formants x0.935, speed 1.011; through the translator (working), morrow profile; a flat, unexcited delivery, the odd tape sag, drawn-out words"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 4.168,
    "bytes": 25536
@@ -2912,8 +2939,8 @@
     "words": "af_nicole 58% + bm_fable 25% + af_sky 18%; pitch +0.01 st, formants x0.923, speed 0.958; through the translator (working), morrow profile; a slow, wandering pitch, drawn-out words"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 4.72,
    "bytes": 28848
@@ -2945,8 +2972,8 @@
     "words": "af_nicole 50% + af_bella 50%; pitch +3 st, formants x1.08, speed 1.1; through the translator (working), nimbri profile"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 4.973,
    "bytes": 30432
@@ -2978,8 +3005,8 @@
     "words": "af_sky 60% + af_bella 40%; pitch +2.5 st, formants x1.08, speed 1.08; through the translator (working), nimbri profile"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 4.458,
    "bytes": 27264
@@ -3020,8 +3047,8 @@
     "words": "af_nicole 38% + af_bella 38% + af_sky 24%; pitch +3.03 st, formants x1.039, speed 1.141; through the translator (working), nimbri profile; a metallic resonance, word starts repeated on a pitch step, a fast pitch wobble"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 4.735,
    "bytes": 28992
@@ -3062,8 +3089,8 @@
     "words": "af_sky 43% + af_bella 29% + af_nicole 28%; pitch +3.53 st, formants x1.055, speed 1.09; through the translator (working), nimbri profile; excited pitch leaps, a fast pitch wobble, word starts repeated on a pitch step"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 4.523,
    "bytes": 27696
@@ -3103,8 +3130,8 @@
     "words": "af_nicole 37% + af_bella 37% + af_sky 27%; pitch +4.21 st, formants x1.08, speed 1.118; through the translator (working), nimbri profile; a flat, unexcited delivery, word starts repeated on a pitch step"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04 (M5-VOICE-05 review)."
    },
    "seconds": 4.684,
    "bytes": 28704
@@ -3137,10 +3164,10 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone after the owner's redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")."
    },
-   "seconds": 4.206,
-   "bytes": 25824
+   "seconds": 4.322,
+   "bytes": 26544
   },
   {
    "id": "generic.ool.b",
@@ -3170,7 +3197,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone after the owner's redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")."
    },
    "seconds": 5.05,
    "bytes": 30864
@@ -3208,10 +3235,10 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone after the owner's redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")."
    },
-   "seconds": 5.178,
-   "bytes": 31584
+   "seconds": 5.334,
+   "bytes": 32592
   },
   {
    "id": "generic.ool.npc-2",
@@ -3245,10 +3272,10 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone after the owner's redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")."
    },
-   "seconds": 5.141,
-   "bytes": 31440
+   "seconds": 5.201,
+   "bytes": 31728
   },
   {
    "id": "generic.ool.npc-3",
@@ -3282,10 +3309,10 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone after the owner's redo (\"No, it doesn’t work because the brushing or washing sounds don’t really convey the character characteristics for this character or race Slow and bubbly almost like they’re speaking in a jar\")."
    },
-   "seconds": 4.144,
-   "bytes": 25392
+   "seconds": 4.025,
+   "bytes": 24672
   },
   {
    "id": "generic.pelagi.a",
@@ -3315,7 +3342,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone after the owner's redo (\"This is close, but I think it should be more muffled\")."
    },
    "seconds": 4.357,
    "bytes": 26688
@@ -3348,7 +3375,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone after the owner's redo (\"This is close, but I think it should be more muffled\")."
    },
    "seconds": 4.708,
    "bytes": 28848
@@ -3385,7 +3412,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone after the owner's redo (\"This is close, but I think it should be more muffled\")."
    },
    "seconds": 4.463,
    "bytes": 27264
@@ -3423,7 +3450,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone after the owner's redo (\"This is close, but I think it should be more muffled\")."
    },
    "seconds": 4.323,
    "bytes": 26544
@@ -3461,7 +3488,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone after the owner's redo (\"This is close, but I think it should be more muffled\")."
    },
    "seconds": 4.235,
    "bytes": 25968
@@ -3485,19 +3512,19 @@
       0.5
      ]
     ],
-    "pitch": 0,
-    "formant": 1.02,
-    "speed": 0.98,
+    "pitch": -3,
+    "formant": 0.95,
+    "speed": 0.88,
     "chain": "working",
     "effects": [],
-    "words": "bf_emma 50% + bm_george 50%; pitch +0 st, formants x1.02, speed 0.98; through the translator (working), quor profile"
+    "words": "bf_emma 50% + bm_george 50%; pitch -3 st, formants x0.95, speed 0.88; through the translator (working), quor profile"
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone after the owner's redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")."
    },
-   "seconds": 4.085,
-   "bytes": 25104
+   "seconds": 4.506,
+   "bytes": 27552
   },
   {
    "id": "generic.quor.b",
@@ -3518,19 +3545,19 @@
       0.5
      ]
     ],
-    "pitch": 0.5,
-    "formant": 1.02,
-    "speed": 0.98,
+    "pitch": -2.5,
+    "formant": 0.95,
+    "speed": 0.88,
     "chain": "working",
     "effects": [],
-    "words": "bm_george 50% + af_sky 50%; pitch +0.5 st, formants x1.02, speed 0.98; through the translator (working), quor profile"
+    "words": "bm_george 50% + af_sky 50%; pitch -2.5 st, formants x0.95, speed 0.88; through the translator (working), quor profile"
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone after the owner's redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")."
    },
-   "seconds": 3.986,
-   "bytes": 24528
+   "seconds": 4.285,
+   "bytes": 26256
   },
   {
    "id": "generic.quor.npc-1",
@@ -3552,23 +3579,23 @@
       0.621
      ]
     ],
-    "pitch": 1.34,
-    "formant": 0.99,
-    "speed": 0.997,
+    "pitch": -1.66,
+    "formant": 0.922,
+    "speed": 0.895,
     "chain": "working",
     "effects": [
      "a metallic resonance",
      "a faint second voice under it",
      "a flat, unexcited delivery"
     ],
-    "words": "bf_emma 38% + bm_george 62%; pitch +1.34 st, formants x0.99, speed 0.997; through the translator (working), quor profile; a metallic resonance, a faint second voice under it, a flat, unexcited delivery"
+    "words": "bf_emma 38% + bm_george 62%; pitch -1.66 st, formants x0.922, speed 0.895; through the translator (working), quor profile; a metallic resonance, a faint second voice under it, a flat, unexcited delivery"
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone after the owner's redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")."
    },
-   "seconds": 3.956,
-   "bytes": 24240
+   "seconds": 4.346,
+   "bytes": 26688
   },
   {
    "id": "generic.quor.npc-2",
@@ -3590,23 +3617,23 @@
       0.664
      ]
     ],
-    "pitch": -0.19,
-    "formant": 1.044,
-    "speed": 0.995,
+    "pitch": -3.19,
+    "formant": 0.973,
+    "speed": 0.893,
     "chain": "working",
     "effects": [
      "a faint second voice under it",
      "a metallic resonance",
      "a flat, unexcited delivery"
     ],
-    "words": "bm_george 34% + af_sky 66%; pitch -0.19 st, formants x1.044, speed 0.995; through the translator (working), quor profile; a faint second voice under it, a metallic resonance, a flat, unexcited delivery"
+    "words": "bm_george 34% + af_sky 66%; pitch -3.19 st, formants x0.973, speed 0.893; through the translator (working), quor profile; a faint second voice under it, a metallic resonance, a flat, unexcited delivery"
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone after the owner's redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")."
    },
-   "seconds": 4.401,
-   "bytes": 26976
+   "seconds": 4.312,
+   "bytes": 26400
   },
   {
    "id": "generic.quor.npc-3",
@@ -3628,23 +3655,23 @@
       0.575
      ]
     ],
-    "pitch": 2.29,
-    "formant": 1.028,
-    "speed": 0.982,
+    "pitch": -0.71,
+    "formant": 0.958,
+    "speed": 0.882,
     "chain": "working",
     "effects": [
      "a flat, unexcited delivery",
      "a low buzz",
      "a metallic resonance"
     ],
-    "words": "bm_george 43% + af_sky 57%; pitch +2.29 st, formants x1.028, speed 0.982; through the translator (working), quor profile; a flat, unexcited delivery, a low buzz, a metallic resonance"
+    "words": "bm_george 43% + af_sky 57%; pitch -0.71 st, formants x0.958, speed 0.882; through the translator (working), quor profile; a flat, unexcited delivery, a low buzz, a metallic resonance"
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: redone after the owner's redo (\"Not quite maybe lower and slower and more gravel to it and more of a high pitch or mid high shine\")."
    },
-   "seconds": 3.935,
-   "bytes": 24096
+   "seconds": 4.235,
+   "bytes": 25968
   },
   {
    "id": "generic.tessel.a",
@@ -3674,9 +3701,9 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Close I like to beep and stuff, but we are more robotic\")."
    },
-   "seconds": 5.899,
+   "seconds": 5.889,
    "bytes": 35904
   },
   {
@@ -3707,10 +3734,10 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Close I like to beep and stuff, but we are more robotic\")."
    },
-   "seconds": 6.015,
-   "bytes": 36624
+   "seconds": 5.839,
+   "bytes": 35616
   },
   {
    "id": "generic.tessel.npc-1",
@@ -3749,10 +3776,10 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Close I like to beep and stuff, but we are more robotic\")."
    },
-   "seconds": 6.159,
-   "bytes": 37488
+   "seconds": 6.144,
+   "bytes": 37344
   },
   {
    "id": "generic.tessel.npc-2",
@@ -3790,10 +3817,10 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Close I like to beep and stuff, but we are more robotic\")."
    },
-   "seconds": 5.962,
-   "bytes": 36336
+   "seconds": 5.939,
+   "bytes": 36192
   },
   {
    "id": "generic.tessel.npc-3",
@@ -3832,10 +3859,10 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Close I like to beep and stuff, but we are more robotic\")."
    },
-   "seconds": 5.874,
-   "bytes": 35760
+   "seconds": 5.931,
+   "bytes": 36192
   },
   {
    "id": "generic.thrum.a",
@@ -3864,8 +3891,8 @@
     "words": "bm_fable 50% + af_nicole 50%; pitch -1 st, formants x0.96, speed 0.92; through the translator (working), thrum profile"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\""
    },
    "seconds": 4.41,
    "bytes": 26976
@@ -3897,8 +3924,8 @@
     "words": "bm_george 50% + af_nicole 50%; pitch -1.8 st, formants x0.96, speed 0.9; through the translator (working), thrum profile"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\""
    },
    "seconds": 5.522,
    "bytes": 33744
@@ -3938,8 +3965,8 @@
     "words": "bm_george 35% + af_nicole 35% + bm_fable 29%; pitch +0.03 st, formants x0.951, speed 0.891; through the translator (working), thrum profile; a faint second voice under it, drawn-out words"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\""
    },
    "seconds": 4.73,
    "bytes": 28992
@@ -3979,8 +4006,8 @@
     "words": "bm_george 42% + af_nicole 42% + bm_fable 16%; pitch -3.71 st, formants x0.924, speed 0.894; through the translator (working), thrum profile; a slow, wandering pitch, a faint second voice under it"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\""
    },
    "seconds": 4.789,
    "bytes": 29280
@@ -4021,8 +4048,8 @@
     "words": "bm_george 39% + af_nicole 39% + bm_fable 23%; pitch -0.17 st, formants x0.926, speed 0.912; through the translator (working), thrum profile; a fast pitch wobble, the odd tape sag, a slow, wandering pitch"
    },
    "review": {
-    "status": "candidate",
-    "note": ""
+    "status": "approved",
+    "note": "Owner, 2026-12-04: \"Yeah, I like the somewhat creepy spaced out, feel for this and speaking in the third person or as the colony\""
    },
    "seconds": 4.658,
    "bytes": 28560
@@ -4055,7 +4082,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Add more low end just like a nice base rumble\")."
    },
    "seconds": 5.168,
    "bytes": 31584
@@ -4088,7 +4115,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Add more low end just like a nice base rumble\")."
    },
    "seconds": 5.379,
    "bytes": 32880
@@ -4129,7 +4156,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Add more low end just like a nice base rumble\")."
    },
    "seconds": 5.69,
    "bytes": 34752
@@ -4170,7 +4197,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Add more low end just like a nice base rumble\")."
    },
    "seconds": 5.415,
    "bytes": 33024
@@ -4211,7 +4238,7 @@
    },
    "review": {
     "status": "candidate",
-    "note": ""
+    "note": "M5-VOICE-05: adjusted after the owner's approval with notes (\"Add more low end just like a nice base rumble\")."
    },
    "seconds": 5.547,
    "bytes": 33888

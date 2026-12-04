@@ -13,6 +13,7 @@ import { biquad, envelope, join, type Rng } from './dsp.ts';
 
 import { comb, voiceMotion, type Colour, type Glitch, type Motion, type MotionScale } from './motion.ts';
 import { stimsAtPauses, type Stims } from './stims.ts';
+import { body, fry, shine, sub, vocoder, wet } from './timbre.ts';
 
 export { biquad, envelope, join, peak, rng, seedOf, type Rng } from './dsp.ts';
 export { clickRun, mandibleClick, type Clicks } from './stims.ts';
@@ -291,6 +292,10 @@ export interface VoiceProfile {
  */
 export function translate(input: Float32Array, rate: number, p: Preset, profile: VoiceProfile | null, r: Rng): Float32Array {
   let x = profile ? voiceMotion(input, rate, profile.motion, profile.glitch, profile.colour, p.motion, r) : input;
+  // The voice's own timbre (M5-VOICE-05): gravel, a vocoder's buzz, a liquid wobble. Absent keys draw no random numbers.
+  if (profile?.colour.fry) x = fry(x, rate, profile.colour.fry, r);
+  if (profile?.colour.vocoder) x = vocoder(x, rate, profile.colour.vocoder, r);
+  if (profile?.colour.wet) x = wet(x, rate, profile.colour.wet, r);
   x = stutters(x, rate, p.stutter, r);
   x = warble(x, rate, p.warble, r);
   x = ringMod(x, rate, p.ring);
@@ -302,6 +307,10 @@ export function translate(input: Float32Array, rate: number, p: Preset, profile:
   x = band(x, rate, p.band);
   if (p.radio) x = radio(x, rate, p.band, p.radio, r);
   if (profile?.stims) x = stimsAtPauses(x, rate, profile.stims, r);
+  // After the band, so the rumble's low end and the crystal's shine survive it; the space last, around everything.
+  if (profile?.colour.sub) x = sub(x, rate, profile.colour.sub, r);
+  if (profile?.colour.shine) x = shine(x, rate, profile.colour.shine, r);
+  if (profile?.colour.body) x = body(x, rate, profile.colour.body);
   x = crush(x, rate, p.crush);
   x = dropouts(x, rate, p.dropout, r);
   x = chirps(x, rate, p.chirp, r);

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { bundledContent } from '../../src/content/bundled.ts';
-import { castPreset, castProfile, clash, npcVoice, primaryVoice, readCast, tooClose, type CastVoice } from '../../tools/voice/cast.ts';
+import { castPreset, castProfile, clash, npcVoice, primaryVoice, readCast, tooClose, variationOf, type CastVoice } from '../../tools/voice/cast.ts';
 import { readProfiles, readRecipes } from '../../tools/voice/recipes.ts';
 
 /**
@@ -84,15 +84,22 @@ describe('the casting sheet', () => {
   it('generic NPCs: a pure function of the id, within the casting plan ranges, never the same voice for two seeds', () => {
     for (const [people, g] of Object.entries(cast.generic)) {
       const seen = new Set<string>();
+      // Each people's own ranges where it has them (Klykk, M5-VOICE-05), else the sheet-wide plan (2 st, 4%, 6%, 2-3 effects).
+      const vr = variationOf(cast, people);
       for (let i = 0; i < 60; i++) {
         const v = npcVoice(cast, people, `npc.${people}.${i}`);
         expect(npcVoice(cast, people, `npc.${people}.${i}`)).toEqual(v);
         const t = g[v.template];
-        expect(Math.abs(v.semitones - t.semitones), `${people} ${i} pitch`).toBeLessThanOrEqual(2 + 1e-9);
-        expect(Math.abs(v.formant / t.formant - 1), `${people} ${i} formant`).toBeLessThanOrEqual(0.04 + 1e-3);
-        expect(Math.abs(v.speed / t.speed - 1), `${people} ${i} speed`).toBeLessThanOrEqual(0.06 + 1e-3);
-        expect(v.effects.length, `${people} ${i} effects`).toBeGreaterThanOrEqual(2);
-        expect(v.effects.length, `${people} ${i} effects`).toBeLessThanOrEqual(3);
+        expect(Math.abs(v.semitones - t.semitones), `${people} ${i} pitch`).toBeLessThanOrEqual(vr.semitones + 1e-9);
+        expect(Math.abs(v.formant / t.formant - 1), `${people} ${i} formant`).toBeLessThanOrEqual(vr.formant + 1e-3);
+        expect(Math.abs(v.speed / t.speed - 1), `${people} ${i} speed`).toBeLessThanOrEqual(vr.speed + 1e-3);
+        expect(v.effects.length, `${people} ${i} effects`).toBeGreaterThanOrEqual(vr.effects[0]);
+        expect(v.effects.length, `${people} ${i} effects`).toBeLessThanOrEqual(vr.effects[1]);
+        expect(v.blend.length, `${people} ${i} blend`).toBeLessThanOrEqual(4);
+        for (const [name, w] of v.blend) {
+          expect(name in recipes.engines.kokoro.voices, `${people} ${i}: ${name}`).toBe(true);
+          expect(w, `${people} ${i}: ${name}`).toBeGreaterThan(0);
+        }
         for (const e of v.effects) expect(g.pool, `${people} ${i}`).toContain(e);
         v.effects.forEach((e, k) => v.effects.slice(k + 1).forEach((f) => expect(clash(cast, e, f), `${e} + ${f}`).toBe(false)));
         // A different blend from the template it starts from.
@@ -102,6 +109,24 @@ describe('the casting sheet', () => {
         seen.add(key);
       }
     }
+  });
+
+  it('Klykk generic NPCs vary more widely than the plan (owner, M5-VOICE-05), and stay androgynous', () => {
+    expect(variationOf(cast, 'human')).toBe(cast.variation);
+    const vr = variationOf(cast, 'klykk');
+    expect(vr.semitones).toBeGreaterThan(cast.variation.semitones);
+    expect(vr.formant).toBeGreaterThan(cast.variation.formant);
+    const voices = Array.from({ length: 60 }, (_, i) => npcVoice(cast, 'klykk', `npc.klykk.${i}`));
+    const pitches = voices.map((v) => v.semitones);
+    expect(Math.max(...pitches) - Math.min(...pitches)).toBeGreaterThan(5);
+    // Every one blends a woman's and a man's voice, and between them they use most of the extra voices.
+    for (const v of voices) {
+      const women = v.blend.filter(([n]) => n[1] === 'f').reduce((a, [, w]) => a + w, 0);
+      const men = v.blend.filter(([n]) => n[1] === 'm').reduce((a, [, w]) => a + w, 0);
+      expect(Math.min(women, men) / (women + men)).toBeGreaterThan(0.25);
+    }
+    const used = new Set(voices.flatMap((v) => v.blend.map(([n]) => n)));
+    for (const extra of vr.voices!) expect(used.has(extra), extra).toBe(true);
   });
 
   it('every voice carries a review status the owner can change, and every species profile too', () => {
