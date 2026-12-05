@@ -1,0 +1,42 @@
+phone shield-rest: update median 1.90 ms, worst 37.90 ms over 108 frames
+phone shield-rest: strip 12 frames in 1070 ms round the ship (150x150 css px), then tick 45 ship shield 52500 hull 130000 enemy shield 40000 hull 140000 generator 0
+phone shield-ours-hit: update median 1.90 ms, worst 54.00 ms over 134 frames
+phone shield-ours-hit: strip 20 frames in 1948 ms round the ship (84x84 css px), then tick 59 ship shield 42300 hull 130000 enemy shield 40000 hull 140000 generator 0
+phone shield-theirs-hit: update median 1.70 ms, worst 39.40 ms over 199 frames
+phone shield-theirs-hit: strip 20 frames in 3200 ms round the enemy (84x84 css px), then tick 96 ship shield 44400 hull 130000 enemy shield 33200 hull 140000 generator 0
+phone shield-low: update median 1.70 ms, worst 40.90 ms over 83 frames
+phone shield-low: strip 12 frames in 928 ms round the ship (84x84 css px), then tick 34 ship shield 4800 hull 130000 enemy shield 40000 hull 140000 generator 0
+phone shield-collapse: update median 1.50 ms, worst 36.10 ms over 89 frames
+phone shield-collapse: strip 20 frames in 1213 ms round the ship (84x84 css px), then tick 38 ship shield 0 hull 121000 enemy shield 40000 hull 140000 generator 0
+phone shield-theirs-collapse: update median 1.70 ms, worst 36.00 ms over 131 frames
+phone shield-theirs-collapse: strip 20 frames in 1935 ms round the enemy (84x84 css px), then tick 59 ship shield 55500 hull 130000 enemy shield 0 hull 133182 generator 0
+phone shield-plating: update median 1.50 ms, worst 34.70 ms over 134 frames
+phone shield-plating: strip 16 frames in 1788 ms round the enemy (84x84 css px), then tick 58 ship shield 55800 hull 130000 enemy shield 0 hull 131720 generator 0
+phone shield-recharge: update median 1.10 ms, worst 50.70 ms over 131 frames
+phone shield-recharge: strip 20 frames in 1205 ms round the ship (84x84 css px), then tick 179 ship shield 2400 hull 130000 enemy shield 40000 hull 140000 generator 0
+phone shield-wall: update median 1.60 ms, worst 62.60 ms over 135 frames
+phone shield-wall: strip 12 frames in 1753 ms round the enemy (200x200 css px), then tick 60 ship shield 59767 hull 130000 enemy shield 0 hull 3197700 generator 2400
+phone shield-reduce-motion: update median 1.40 ms, worst 62.00 ms over 93 frames
+phone shield-reduce-motion: strip 16 frames in 1179 ms round the ship (84x84 css px), then tick 39 ship shield 48300 hull 130000 enemy shield 40000 hull 140000 generator 0
+phone shield-minimal: update median 1.90 ms, worst 44.70 ms over 116 frames
+phone shield-minimal: strip 20 frames in 1434 ms round the ship (84x84 css px), then tick 49 ship shield 45300 hull 130000 enemy shield 40000 hull 140000 generator 0
+pc shield-rest: update median 1.70 ms, worst 35.30 ms over 100 frames
+pc shield-rest: strip 12 frames in 1000 ms round the ship (450x450 css px), then tick 42 ship shield 53400 hull 130000 enemy shield 40000 hull 140000 generator 0
+pc shield-ours-hit: update median 2.00 ms, worst 43.90 ms over 120 frames
+pc shield-ours-hit: strip 20 frames in 1722 ms round the ship (252x252 css px), then tick 52 ship shield 44400 hull 130000 enemy shield 40000 hull 140000 generator 0
+pc shield-theirs-hit: update median 1.70 ms, worst 38.80 ms over 186 frames
+pc shield-theirs-hit: strip 20 frames in 2759 ms round the enemy (252x252 css px), then tick 86 ship shield 47400 hull 130000 enemy shield 33200 hull 140000 generator 0
+pc shield-low: update median 1.90 ms, worst 61.70 ms over 82 frames
+pc shield-low: strip 12 frames in 1164 ms round the ship (252x252 css px), then tick 34 ship shield 4800 hull 130000 enemy shield 40000 hull 140000 generator 0
+pc shield-collapse: update median 1.80 ms, worst 57.90 ms over 101 frames
+pc shield-collapse: strip 20 frames in 1366 ms round the ship (252x252 css px), then tick 43 ship shield 0 hull 119500 enemy shield 40000 hull 140000 generator 0
+pc shield-theirs-collapse: update median 1.80 ms, worst 41.00 ms over 178 frames
+pc shield-theirs-collapse: strip 20 frames in 2655 ms round the enemy (252x252 css px), then tick 81 ship shield 48900 hull 130000 enemy shield 0 hull 133182 generator 0
+pc shield-plating: update median 2.10 ms, worst 43.70 ms over 165 frames
+pc shield-plating: strip 16 frames in 2661 ms round the enemy (252x252 css px), then tick 76 ship shield 50400 hull 130000 enemy shield 0 hull 131720 generator 0
+pc shield-recharge: update median 1.30 ms, worst 32.90 ms over 166 frames
+pc shield-recharge: strip 20 frames in 1798 ms round the ship (252x252 css px), then tick 196 ship shield 3760 hull 130000 enemy shield 40000 hull 140000 generator 0
+pc shield-wall: update median 2.60 ms, worst 92.60 ms over 172 frames
+pc shield-wall: strip 12 frames in 5303 ms round the enemy (600x600 css px), then tick 114 ship shield 47185 hull 130000 enemy shield 0 hull 3197700 generator 2400
+pc shield-minimal: update median 2.10 ms, worst 58.70 ms over 178 frames
+pc shield-minimal: strip 20 frames in 5014 ms round the ship (252x252 css px), then tick 95 ship shield 37800 hull 130000 enemy shield 40000 hull 140000 generator 0

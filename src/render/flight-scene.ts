@@ -48,6 +48,8 @@ import { awakeRocks, bedsHere, falserockGroup, falserockPlan, latchedMites, mimi
 import { glintTint, gravelLayout, riderSpots, sleeperDrift, stirShake, unfurlFrame } from './falserock-draw.ts';
 import { ENCOUNTER_PROPS, trafficAt, trafficPlan, type TrafficPlan } from './station-traffic.ts';
 import { activeFind } from '../domain/random-encounters.ts';
+import { ShieldFx, type ShieldBody } from './shield-fx.ts';
+import { bubbleAxes, impactSize, patternFor, rimPoint } from './shield-look.ts';
 
 /** Pixels of sky-body rendering per frame, shared by every living body in the sector (see docs/testing/evidence/performance.md). */
 const SKY_BUDGET = 6_000;
@@ -56,12 +58,12 @@ const SKY_BUDGET = 6_000;
 const LIT_ATLASES = new Set(['sprites', 'poses']);
 
 
-/** Hit feedback on your own ship (M6-FEEL-01): the shield pulse and hull sparks are shown at most this often (ms). */
+/** Hit feedback on your own ship (M6-FEEL-01): a shield impact and hull sparks are shown at most this often (ms). */
 const SHIELD_PULSE_GAP_MS = 180;
 const HULL_SPARK_GAP_MS = 150;
-/** How long the shield pulse lasts and how far its ring grows (logical pixels). */
-const SHIELD_PULSE_MS = 320;
-const SHIELD_PULSE_GROW = 6;
+
+/** A boss's shield wall stands this far off its sprite (M6-SHIELD-01): its collision ring plus 10, at least 8 px. */
+const wallMargin = (collisionRadius: number, size: readonly [number, number]): number => Math.max(8, collisionRadius + 10 - Math.ceil(Math.max(size[0], size[1]) / 2));
 
 
 const TRADER_SPRITE = ENCOUNTER_PROPS.trader;
@@ -89,6 +91,8 @@ export interface FlightSceneDeps {
   readonly zoomView: (zoom: number) => void;
   /** Experiment (M6-ART-EXP, `?normals=1`): light normal-mapped sprites from their PixelLab normal maps. Off by default. */
   readonly normalMaps?: boolean;
+  /** Screen effects (M6-UI-CRT-01): off draws the minimal shield looks (M6-SHIELD-01). On when absent. */
+  readonly screenEffects?: () => boolean;
 }
 
 /** One piece of an explosion: drifts, spins and fades. Render-only. */
@@ -169,8 +173,8 @@ export class FlightScene extends Phaser.Scene {
    */
   private kits: { sprite: Phaser.GameObjects.Image; ax: number; ay: number; slot: string; mount: MountKind | null; tracks: boolean; angle: number; drawn: number; parkedAt: number | null; barrel: number; ring: Phaser.GameObjects.Image | null }[] = [];
   private kitKey = '';
-  /** Hostiles that just took shield, hull or deflected damage (frame count), for shimmer and sparks. */
-  private readonly shieldShimmer = new Map<string, number>();
+  /** Shield bubbles, impacts, collapse and knitting, and plating glances, for every ship (M6-SHIELD-01; render memory only). */
+  private readonly shields = new ShieldFx();
   /** Point defence kills and missile hits: a small pop where it happened. Render-only. */
   private pops: { x: number; y: number; age: number; colour: number; from: { x: number; y: number } | null }[] = [];
   private readonly rocks = new Map<string, Phaser.GameObjects.Image>();
@@ -227,11 +231,9 @@ export class FlightScene extends Phaser.Scene {
   /** The flight camera's lead, widening and thrust push (src/render/flight-camera.ts); render memory only. */
   private rig: CameraRig = REST_RIG;
   /** Top speed by fit (shipStats is not free): recomputed when the state's revision changes. */
-  private topSpeed = { revision: -1, value: 1, hullMax: 1 };
+  private topSpeed = { revision: -1, value: 1, hullMax: 1, shieldMax: 0 };
   /** Near-field dust and speed streaks, drawn behind the play layer. */
   private dust!: Phaser.GameObjects.Graphics;
-  /** Your shield taking a hit: a ring that flares and grows, brightest toward the shooter (real ms since it started). */
-  private shieldPulse: { age: number; toward: number | null } | null = null;
   private lastShieldPulseAt = -Infinity;
   private lastHullSparkAt = -Infinity;
   /** How long softening this sector's far layers took when it was entered (ms; 0 once they are cached). */
@@ -313,7 +315,7 @@ export class FlightScene extends Phaser.Scene {
     this.hostileFx.clear();
     this.kits = [];
     this.kitKey = '';
-    this.shieldShimmer.clear();
+    this.shields.clear();
     this.pops = [];
     this.shipSpriteId = '';
     this.landmarkSprites.clear();
@@ -1266,7 +1268,10 @@ export class FlightScene extends Phaser.Scene {
         if (lost) this.explode(lost.x, lost.y);
         this.shake(2, 240);
       }
-      if (e.type === 'AllyHit') this.allyHitFrame.set(e.ship, this.frameCount);
+      if (e.type === 'AllyHit') {
+        this.allyHitFrame.set(e.ship, this.frameCount);
+        if (e.shield > 0) this.allyShieldHit(e.ship, e.shield);
+      }
       if (e.type === 'StructureHit') this.structureHitFrame = this.frameCount;
       if (e.type === 'RamHit') this.shake(4, 420);
       if (e.type === 'GeneratorDown' || e.type === 'EscortsLaunched') this.shake(1.5, 200);
@@ -1286,12 +1291,7 @@ export class FlightScene extends Phaser.Scene {
         this.playerFx?.setDocked(1);
       }
       if (e.type === 'ScanPulsed') this.pulseAge = 0;
-      if (e.type === 'HostileHit' && (e.shield > 0 || e.deflected > 0)) {
-        if (e.shield > 0) this.shieldShimmer.set(e.enemy, this.frameCount);
-        // Armour turning a hit aside: a few sparks off the plate, on the side facing you (fixed fan, no randomness).
-        const target = hostileById(this.deps.game.state, e.enemy);
-        if (target && e.deflected > 0 && this.frameCount % 3 === 0) this.sparks(target, e.damageType === 'kinetic' ? 0xffe1a0 : 0xd7e0de);
-      }
+      if (e.type === 'HostileHit') this.hostileShieldHit(e.enemy, e.shield, e.hull, e.deflected);
       if (e.type === 'MissileIntercepted') {
         const st = this.deps.game.state;
         const by = e.by === 'player' ? st.ship : hostileById(st, e.by);
@@ -1330,9 +1330,38 @@ export class FlightScene extends Phaser.Scene {
   }
 
   /**
-   * A hit on your ship (M6-FEEL-01), rate-limited in real time: the shield's share flares a pulse round the hull
-   * (brightest toward the shooter); the hull's share throws sparks off the side it came from, with the flash and a
-   * small shake (those two are off with Reduce motion).
+   * A hostile hit (M6-SHIELD-01): its shield's share lights an impact patch on its bubble facing you (sized by the hit);
+   * a hit its shield wall soaked lights the wall; armour turning a hit aside glints on the plate and sparks glance off.
+   */
+  private hostileShieldHit(id: string, shield: number, hull: number, deflected: number): void {
+    const { game } = this.deps;
+    const enemy = hostileById(game.state, id);
+    if (!enemy) return;
+    const def = game.content.enemies.get(enemy.def)!;
+    const toward = Math.atan2(game.state.ship.y - enemy.y, game.state.ship.x - enemy.x);
+    if (shield > 0) this.shields.impact(id, toward, impactSize(shield, def.shield * 1000));
+    else if (hull > 0 && wallUp(def, enemy, game.state.tick)) this.shields.impact(`${id}#wall`, toward, 'medium');
+    if (deflected > 0 && enemy.shield <= 0) {
+      const size = this.deps.registry.sprites[def.sprite]?.size ?? [def.collisionRadius * 2, def.collisionRadius * 2];
+      this.shields.glance(id, enemy.x, enemy.y, toward, Math.max(4, Math.min(def.collisionRadius, Math.ceil(Math.max(size[0], size[1]) / 2) - 3)));
+    }
+  }
+
+  /** An allied freighter's shield hit (M6-SHIELD-01): a patch on its bubble facing the nearest hostile. */
+  private allyShieldHit(id: string, shield: number): void {
+    const { game } = this.deps;
+    const ally = alliesHere(game.content, game.state).find((a) => a.ship.id === id);
+    if (!ally) return;
+    const foe = hostiles(game.state).map((h) => ({ h, d: Math.hypot(h.x - ally.ship.x, h.y - ally.ship.y) })).sort((a, b) => a.d - b.d)[0];
+    const toward = foe ? Math.atan2(foe.h.y - ally.ship.y, foe.h.x - ally.ship.x) : (this.frameCount % 8) * (Math.PI / 4);
+    this.shields.impact(id, toward, impactSize(shield, ally.shieldMax * 1000));
+  }
+
+  /**
+   * A hit on your ship (M6-FEEL-01), rate-limited in real time: the shield's share lights an impact patch on the
+   * bubble on the shooter's side (M6-SHIELD-01, sized by the hit); the hull's share throws sparks off the side it came
+   * from, with the flash and a small shake (those two are off with Reduce motion), and plating, if fitted, glints and
+   * turns sparks aside.
    */
   private shipHit(shield: number, hull: number): void {
     const state = this.deps.game.state;
@@ -1345,7 +1374,11 @@ export class FlightScene extends Phaser.Scene {
     const toward = foe ? Math.atan2(foe.h.y - ship.y, foe.h.x - ship.x) : null;
     if (shield > 0 && now - this.lastShieldPulseAt >= SHIELD_PULSE_GAP_MS) {
       this.lastShieldPulseAt = now;
-      this.shieldPulse = { age: 0, toward };
+      const stats = shipStats(this.deps.game.content, state);
+      this.shields.impact('player', toward ?? (this.frameCount % 8) * (Math.PI / 4), impactSize(shield, stats.shieldMax * 1000));
+    }
+    if (hull > 0 && state.combat.shield <= 0 && shipStats(this.deps.game.content, state).defences.armourPermille > 0) {
+      this.shields.glance('player', ship.x, ship.y, toward ?? 0, Math.max(6, Math.ceil(Math.max(this.shipMeta.size[0], this.shipMeta.size[1]) / 2) - 3));
     }
     if (hull > 0 && now - this.lastHullSparkAt >= HULL_SPARK_GAP_MS) {
       this.lastHullSparkAt = now;
@@ -1408,8 +1441,10 @@ export class FlightScene extends Phaser.Scene {
     const state = game.state;
     const aimed = state.combat.firing && state.dockedAt === null && gunsLive(state) ? hostileById(state, state.target) : null;
     if (!aimed) return;
-    const tx = Math.round(aimed.x);
-    const ty = Math.round(aimed.y);
+    // Shots stop on its shield while it holds (M6-SHIELD-01).
+    const land = this.shotLands(aimed.id, sx, sy);
+    const tx = Math.round(land?.x ?? aimed.x);
+    const ty = Math.round(land?.y ?? aimed.y);
     const stats = shipStats(game.content, state);
     const bearings = gunBearings(game.content, stats, state.ship, aimed.x, aimed.y, Math.hypot(aimed.x - state.ship.x, aimed.y - state.ship.y));
     const mounts = weaponMounts(this.shipMeta, stats.weapons.map((w) => w.slot));
@@ -1656,16 +1691,13 @@ export class FlightScene extends Phaser.Scene {
       const hy = -Math.cos(enemy.heading);
       for (let k = 1; k <= 4; k++) g.fillStyle(k % 2 ? 0xffd6a8 : 0xef8269, 1 - k * 0.2).fillRect(Math.round(ex - hx * (def.collisionRadius + k * 8)) - 1, Math.round(ey - hy * (def.collisionRadius + k * 8)) - 1, 3, 3);
     }
-    // A shield wall: a slow teal hex shimmer while the generator holds; sparks and a broken ring once it is down.
+    // A shield wall: the wall itself is a hostile bubble drawn by the shield looks (M6-SHIELD-01, drawShields); here
+    // the generator meter while it holds, and sparks on a broken ring once it is down.
     if (phase?.shieldWall) {
       // Round the whole hull: half the sprite's long side, never inside its collision ring.
       const size = this.deps.registry.sprites[def.sprite]?.size ?? [0, 0];
       const r = Math.max(def.collisionRadius + 10, Math.ceil(Math.max(size[0], size[1]) / 2) + 4);
       if (wallUp(def, enemy, state.tick)) {
-        const turn = (this.frameCount % 240) / 240;
-        g.lineStyle(1, 0x74c5b3, 0.55 + (this.frameCount % 40 < 20 ? 0.2 : 0));
-        const pts = Array.from({ length: 6 }, (_, k) => ({ x: Math.round(ex + Math.cos(turn * Math.PI * 2 + (k * Math.PI) / 3) * r), y: Math.round(ey + Math.sin(turn * Math.PI * 2 + (k * Math.PI) / 3) * r) }));
-        g.strokePoints(pts, true);
         // The generator meter as a filling arc.
         const meter = enemy.generator / (phase.shieldWall.strength * 1000);
         if (meter > 0) {
@@ -1679,18 +1711,10 @@ export class FlightScene extends Phaser.Scene {
         if (this.frameCount % 6 < 3) g.fillStyle(0xbba5e5, 1).fillRect(Math.round(ex + Math.cos(this.frameCount) * r) - 1, Math.round(ey + Math.sin(this.frameCount) * r) - 1, 2, 2);
       }
     }
-    // A shield taking hits: segmented teal arcs round the hull that rotate and fade (palette, hard pixels, no blur).
-    const shimmer = this.shieldShimmer.get(enemy.id);
-    if (shimmer !== undefined && this.frameCount - shimmer < 12 && enemy.shield > 0) {
-      const size = this.deps.registry.sprites[def.sprite]?.size ?? [0, 0];
-      const r = Math.max(def.collisionRadius + 4, Math.ceil(Math.max(size[0], size[1]) / 2) + 2);
-      const resisted = def.defence.shieldResist.energy > 0 || def.defence.shieldResist.kinetic > 0;
-      this.dashedRing(g, ex, ey, r, resisted ? 0xbba5e5 : 0x74c5b3, 0.85 - (this.frameCount - shimmer) * 0.06, this.deps.reducedMotion() ? 0 : (this.frameCount % 60) / 60);
-    }
     // A knocked-out subsystem: a slow red blink on its hull edge so the target card's warning has a place in space.
     if (Object.values(enemy.subsystems).some((until) => state.tick < until) && this.frameCount % 30 < 15) g.fillStyle(0xef8269, 1).fillRect(ex - 1, ey - def.collisionRadius - 4, 3, 2);
-    // Regrouping: shields coming back up, a slow teal shimmer.
-    if (intent === 'regrouping' && this.frameCount % 20 < 12) g.lineStyle(1, 0x74c5b3, 0.8).strokeCircle(ex, ey, def.collisionRadius + 6);
+    // Regrouping: a slow ring in their colour (M6-SHIELD-01: teal is ours); its shield knitting back is drawn by drawShields.
+    if (intent === 'regrouping' && this.frameCount % 20 < 12) g.lineStyle(1, 0xc35454, 0.8).strokeCircle(ex, ey, def.collisionRadius + 6);
     // Its fire: at you, or at the freighter or structure it is after.
     const point = enemy.aim === null ? null : aimPoint(game.content, state, enemy.aim);
     const ax = point?.x ?? sx;
@@ -1701,6 +1725,8 @@ export class FlightScene extends Phaser.Scene {
     if (intent === 'firing' && !phase?.ram && gun.missile === null && da <= gun.range + (point?.radius ?? 0) && state.dockedAt === null && hostileBears(game.content.combat, def, enemy, ax, ay)) {
       const bearing = relativeBearing(enemy.heading, enemy.x, enemy.y, ax, ay);
       const flight = flightTicks(da, HOSTILE_BOLT_SPEED);
+      // At you with your shield up: the bolts stop on your bubble (M6-SHIELD-01).
+      const land = enemy.aim === null ? this.shotLands('player', ex, ey) : null;
       for (let k = flight; k >= 0; k--) {
         const t = state.tick - k;
         if (t % HOSTILE_BOLT_EVERY !== 0) continue;
@@ -1708,7 +1734,7 @@ export class FlightScene extends Phaser.Scene {
         const muzzle = this.hostileMuzzle(enemy, def, bearing, Math.floor(t / HOSTILE_BOLT_EVERY));
         const mx = ex + Math.round(muzzle.x);
         const my = ey + Math.round(muzzle.y);
-        drawBolt(g, 'theirs', mx, my, Math.round(ax), Math.round(ay), k / flight, HOSTILE_CORE, 4);
+        drawBolt(g, 'theirs', mx, my, Math.round(land?.x ?? ax), Math.round(land?.y ?? ay), k / flight, HOSTILE_CORE, 4);
         if (k <= 1) {
           const scale = shotScale('hostile', false, def.boss !== null);
           drawFlash(g, 'theirs', mx, my, scale.flash);
@@ -1874,7 +1900,8 @@ export class FlightScene extends Phaser.Scene {
       const top = ay - a.radius - 9;
       g.fillStyle(0x74c5b3, 1).fillTriangle(ax - 3, top - 4, ax + 3, top - 4, ax, top - 1);
       this.bar(g, ax - 10, top + 1, 20, a.ship.hull / (a.hullMax * 1000), a.shieldMax > 0 ? a.ship.shield / (a.shieldMax * 1000) : null, 0x74c5b3);
-      if (this.frameCount - (this.allyHitFrame.get(a.ship.id) ?? -100) < 6) g.lineStyle(1, 0x74c5b3, 0.9).strokeCircle(ax, ay, a.radius + 4);
+      // A hit on an unshielded ally: a ring (shielded ones show the impact on their bubble, drawShields).
+      if (a.shieldMax <= 0 && this.frameCount - (this.allyHitFrame.get(a.ship.id) ?? -100) < 6) g.lineStyle(1, 0x74c5b3, 0.9).strokeCircle(ax, ay, a.radius + 4);
     }
     // The interceptors' lock on you: a red arc round the ship that fills as it builds.
     for (const r of state.scenarios.runs) {
@@ -1888,53 +1915,88 @@ export class FlightScene extends Phaser.Scene {
   }
 
   /**
-   * Your shield taking a hit (M6-FEEL-01): a segmented ring round the hull flares and grows as it fades, with a bright
-   * solid arc on the side facing the shooter. Palette colours, whole pixels. Reduce motion keeps it still (no growth,
-   * no turn) and shorter; it still shows, since it is information, not decoration.
+   * Where a shot from (fromX, fromY) at this ship lands (M6-SHIELD-01): on its bubble's rim facing the shooter while its
+   * shield (or a boss's wall) is up, so the hit is drawn on the shield, not the hull; null (its centre) otherwise.
+   * `key` is 'player' or an enemy id. Presentation only: the hit itself was decided by the simulation.
    */
-  private drawShieldPulse(g: Phaser.GameObjects.Graphics, sx: number, sy: number, delta: number): void {
-    const p = this.shieldPulse;
-    if (p === null) return;
-    const still = this.deps.reducedMotion();
-    p.age += delta;
-    const life = still ? SHIELD_PULSE_MS * 0.7 : SHIELD_PULSE_MS;
-    if (p.age >= life || this.deps.game.state.dockedAt !== null) {
-      this.shieldPulse = null;
-      return;
+  private shotLands(key: string, fromX: number, fromY: number): { x: number; y: number } | null {
+    const { game, registry } = this.deps;
+    const state = game.state;
+    let x: number;
+    let y: number;
+    let rot: number;
+    let meta: RegistrySprite | undefined;
+    let margin = 2;
+    if (key === 'player') {
+      if (state.combat.shield <= 0) return null;
+      ({ x, y, rotation: rot } = this.ship);
+      meta = this.shipMeta;
+    } else {
+      const enemy = hostileById(state, key);
+      const entry = this.hostileSprites.get(key);
+      if (!enemy || !entry) return null;
+      const def = game.content.enemies.get(enemy.def)!;
+      meta = registry.sprites[def.sprite];
+      const wall = wallUp(def, enemy, state.tick);
+      if (!meta || (!wall && enemy.shield <= 0)) return null;
+      if (wall) margin = wallMargin(def.collisionRadius, meta.size);
+      ({ x, y, rotation: rot } = entry.sprite);
     }
-    const t = p.age / life;
-    const base = Math.max(14, Math.ceil(Math.max(this.shipMeta.size[0], this.shipMeta.size[1]) / 2) + 4);
-    const r = base + (still ? 0 : Math.round(t * SHIELD_PULSE_GROW));
-    const fade = t < 0.25 ? 1 : 1 - (t - 0.25) / 0.75;
-    // The whole shell: segments, first bright then the shield blue.
-    this.dashedRing(g, sx, sy, r, t < 0.3 ? 0xc2f1da : 0x7fb4ff, 0.95 * fade, still ? 0 : t * 0.15);
-    // The first instant: a solid flash of the whole shell, so the hit reads at phone size.
-    if (t < 0.3) g.lineStyle(2, 0xd6ecff, 0.75).strokeCircle(sx, sy, r);
-    // Where it was struck: a thick solid arc toward the shooter.
-    if (p.toward !== null) {
-      const span = 0.75;
-      g.lineStyle(2, t < 0.3 ? 0xffffff : 0xc2f1da, fade);
-      g.beginPath();
-      g.arc(sx, sy, r, p.toward - span / 2, p.toward + span / 2);
-      g.strokePath();
+    const off = rotateAnchor(meta.size[0] / 2 - meta.pivot[0], meta.size[1] / 2 - meta.pivot[1], rot);
+    const cx = Math.round(x + off.x);
+    const cy = Math.round(y + off.y);
+    const { rx, ry } = bubbleAxes(meta.size[0], meta.size[1], margin);
+    const p = rimPoint(rx, ry, rot, Math.atan2(fromY - cy, fromX - cx));
+    return { x: cx + p.x, y: cy + p.y };
+  }
+
+  /**
+   * Shields (M6-SHIELD-01, src/render/shield-fx.ts): a bubble fitted to every shielded hull (yours and allies teal
+   * honeycomb, hostiles coral in their maker's pattern), quiet at rest and shown only in a fight; impact patches and
+   * ripples, segments under 30%, a shatter at zero, knitting back from zero; a boss's shield wall while it holds.
+   * Reads shares from state; never changes it. Lit by the sprite light (impacts and collapses add local lights).
+   */
+  private drawShields(g: Phaser.GameObjects.Graphics, sx: number, sy: number, heading: number, delta: number): void {
+    const { game, registry } = this.deps;
+    const state = game.state;
+    const all = hostiles(state);
+    const fight = all.length > 0 && state.dockedAt === null;
+    const bodies: ShieldBody[] = [];
+    const centre = (x: number, y: number, h: number, size: readonly [number, number], pivot: readonly [number, number]): { x: number; y: number } => {
+      const off = rotateAnchor(size[0] / 2 - pivot[0], size[1] / 2 - pivot[1], h);
+      return { x: Math.round(x + off.x), y: Math.round(y + off.y) };
+    };
+    if (state.dockedAt === null) {
+      // The fit's shield maximum, cached by state revision with the top speed (speedShare runs earlier this frame).
+      const max = this.topSpeed.revision === state.revision ? this.topSpeed.shieldMax : shipStats(game.content, state).shieldMax;
+      const c = centre(sx, sy, heading, this.shipMeta.size, this.shipMeta.pivot);
+      if (max > 0) bodies.push({ key: 'player', x: c.x, y: c.y, w: this.shipMeta.size[0], h: this.shipMeta.size[1], heading, share: state.combat.shield / (max * 1000), side: 'ours', pattern: 'hex', margin: 2, rest: fight });
     }
+    for (const enemy of all) {
+      const def = game.content.enemies.get(enemy.def)!;
+      const entry = this.hostileSprites.get(enemy.id);
+      const meta = registry.sprites[def.sprite];
+      if (!entry || !meta) continue;
+      const c = centre(entry.sprite.x, entry.sprite.y, entry.sprite.rotation, meta.size, meta.pivot);
+      const base = { x: c.x, y: c.y, w: meta.size[0], h: meta.size[1], heading: entry.sprite.rotation, side: 'theirs' as const, pattern: patternFor('theirs', def.sprite) };
+      const wall = bossPhase(def, enemy)?.shieldWall != null;
+      const up = wall && wallUp(def, enemy, state.tick);
+      if (def.shield > 0) bodies.push({ ...base, key: enemy.id, share: enemy.shield / (def.shield * 1000), margin: 2, rest: !up });
+      if (wall || this.shields.knows(`${enemy.id}#wall`)) bodies.push({ ...base, key: `${enemy.id}#wall`, share: up ? 1 : 0, margin: wallMargin(def.collisionRadius, meta.size), rest: true, wall: true });
+    }
+    for (const a of alliesHere(game.content, state)) {
+      const sprite = this.allySprites.get(a.ship.id);
+      const meta = registry.sprites[a.sprite];
+      if (!sprite || !meta || a.shieldMax <= 0) continue;
+      const c = centre(sprite.x, sprite.y, sprite.rotation, meta.size, meta.pivot);
+      bodies.push({ key: a.ship.id, x: c.x, y: c.y, w: meta.size[0], h: meta.size[1], heading: sprite.rotation, share: a.ship.shield / (a.shieldMax * 1000), side: 'ours', pattern: 'hex', margin: 2, rest: fight });
+    }
+    const sink = { fill: (colour: number, x: number, y: number, w: number, h: number): void => void g.fillStyle(colour, 1).fillRect(x, y, w, h) };
+    const sun = this.lightPipe?.sun ?? [0, 0];
+    this.shields.frame(sink, bodies, this.deps.isPaused() ? 0 : delta, { still: this.deps.reducedMotion(), minimal: !(this.deps.screenEffects?.() ?? true), sun }, (x, y, r, k) => this.light(x, y, r, k));
   }
 
   /** A pirate breaks up: a flash, a ring, hull plates flying apart, embers and smoke. */
-  /** Armour sparks: a short fan of hot pixels off the hull on the side facing the player. */
-  private sparks(enemy: EnemyState, colour: number): void {
-    const state = this.deps.game.state;
-    const def = this.deps.game.content.enemies.get(enemy.def)!;
-    const toward = Math.atan2(state.ship.y - enemy.y, state.ship.x - enemy.x);
-    const x = enemy.x + Math.cos(toward) * def.collisionRadius * 0.8;
-    const y = enemy.y + Math.sin(toward) * def.collisionRadius * 0.8;
-    for (let i = 0; i < 4; i++) {
-      const a = toward + ((i - 1.5) * 0.45);
-      const speed = 50 + ((this.frameCount * 7 + i * 31) % 40);
-      this.debris.push({ x, y, age: 0, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life: 0.25 + i * 0.04, size: 1, colour: i % 2 ? colour : 0xffffff });
-    }
-  }
-
   private explode(x: number, y: number): void {
     this.bursts.push({ x, y, age: 0 });
     this.fireballs.push({ x, y, age: 0 });
@@ -2194,7 +2256,7 @@ export class FlightScene extends Phaser.Scene {
     const state = game.state;
     if (this.topSpeed.revision !== state.revision) {
       const stats = shipStats(game.content, state);
-      this.topSpeed = { revision: state.revision, value: stats.maxSpeed, hullMax: Math.max(1, stats.hullMax) };
+      this.topSpeed = { revision: state.revision, value: stats.maxSpeed, hullMax: Math.max(1, stats.hullMax), shieldMax: stats.shieldMax };
     }
     const top = this.topSpeed.value;
     return top > 0 ? Math.min(1, Math.hypot(state.ship.vx, state.ship.vy) / top) : 0;
@@ -2355,7 +2417,7 @@ export class FlightScene extends Phaser.Scene {
     for (const enemy of all) this.drawHostile(g, enemy, sx, sy);
     // The player's guns: every fitted weapon in reach and in arc fires from its own muzzle, in its own style and cadence.
     this.drawPlayerGuns(g, sx, sy, heading);
-    this.drawShieldPulse(g, sx, sy, delta);
+    this.drawShields(g, sx, sy, heading, delta);
     // Missiles in flight, out of the muzzle that launched them.
     this.drawMissiles(g, heading);
     // Point defence kills and missile hits: a tracer from the gun and a small ring that grows and fades.

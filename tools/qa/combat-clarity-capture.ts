@@ -12,6 +12,10 @@
  * "m6-combat-03c" for PIP's combat barks, whose scenario "hull" and the bark stills were added for it); QA_ROOT is the project folder whose dist/ is served (default this
  * one), so the same script can capture a build of the base commit as "before". QA_PORT picks the preview port (4183).
  * QA_VIEWS=phone,pc,laptop picks the windows (laptop is 1280x720; default phone,pc); QA_AUDIO=0 skips the audio render.
+ * M6-SHIELD-01 added the shield-* scenarios (QA_TICKET=m6-shield-01 QA_ONLY=shield-*): shields at rest, impacts on
+ * yours and a hostile's, low-shield flicker, collapse, recharge, a boss's shield wall, plating glances, Reduce motion and
+ * Screen effects off, each as a full still and a zoomed frame strip round the ship or the hostile (`<view>-<name>-strip.png`).
+ * QA_ONLY entries ending in `*` match by prefix; QA_DPR=4 captures the phone at four device pixels per CSS pixel.
  * Browser emulation is not device verification (masterplan §16.1).
  */
 import { spawn } from 'node:child_process';
@@ -38,6 +42,9 @@ const OUT = join(ROOT, 'docs/testing/evidence', TICKET, LABEL);
 const VIEWS = process.env['QA_VIEWS']?.split(',') ?? ['phone', 'pc'];
 const AUDIO = process.env['QA_AUDIO'] !== '0';
 const PORT = Number(process.env['QA_PORT'] ?? 4183);
+/** QA_DPR overrides the phone's device pixel ratio (e.g. 4 for close-up strips of pixel work). */
+const DPR = process.env['QA_DPR'] === undefined ? null : Number(process.env['QA_DPR']);
+if (DPR !== null && !(DPR >= 1 && DPR <= 6)) throw new Error(`QA_DPR must be 1..6, got ${process.env['QA_DPR']}`);
 if (!Number.isInteger(PORT) || PORT < 1024 || PORT > 65535) throw new Error(`QA_PORT must be a port number, got ${process.env['QA_PORT']}`);
 const BASE = `http://127.0.0.1:${PORT}/`;
 const SHALE = 'sector.anchor.shale-belt';
@@ -45,6 +52,7 @@ const SKIRMISHER = 'enemy.red-wake.skirmisher';
 const AC = 'module.weapon.autocannon-mk1';
 const SHARDLING = 'enemy.fauna.shardling';
 const MOTION_KEY = 'beltborn.settings.reduce-motion';
+const SCREEN_FX_KEY = 'beltborn.settings.screen-effects';
 /** QA_ONLY=firing,behind: only these scenarios (a quick look while fixing; evidence runs take them all). */
 const ONLY = process.env['QA_ONLY']?.split(',') ?? null;
 
@@ -99,6 +107,13 @@ interface Scenario {
   /** Milliseconds after load for each still. */
   readonly at: readonly number[];
   readonly reduceMotion?: boolean;
+  /** Screen effects off (M6-UI-CRT-01 setting; the shields' minimal version). */
+  readonly screenFxOff?: boolean;
+  /**
+   * M6-SHIELD-01: a frame strip cropped round the player's ship or the lead hostile, `box` world pixels square, from
+   * `from` ms after load, `frames` frames as fast as the browser gives them (each labelled with its time).
+   */
+  readonly strip?: { readonly who: 'ship' | 'enemy'; readonly from: number; readonly frames: number; readonly box: number };
 }
 
 function scenarios(): Scenario[] {
@@ -139,7 +154,85 @@ function scenarios(): Scenario[] {
     { name: 'fire-calm', state: learned(fight(k, raider(k, 40, -170, 'repositioning', SHARDLING, { mode: 'idle' }))), at: [300] },
     // Reduce motion: the glow is steady.
     { name: 'fire-reduce-motion', state: learned(fight(k, raider(k, 45, -150, 'repositioning'))), at: [300], reduceMotion: true },
+    ...shieldScenarios(k),
   ];
+}
+
+/** The ship's shield at `share` of its maximum, its last hit `ago` ticks back (recharge waits 5 s after a hit). */
+function shielded(s: GameState, share: number, ago = 0): GameState {
+  const max = shipStats(content, s).shieldMax * 1000;
+  // Far enough into the game that the last hit can be `ago` ticks back.
+  const tick = Math.max(s.tick, ago);
+  return { ...s, tick, combat: { ...s.combat, shield: Math.floor(max * share), lastHitTick: tick - ago } };
+}
+
+/** M6-SHIELD-01 scenarios: learned (no lesson card), a skirmisher (Ragline net shield, armour 10%) or a Crownbreaker (shield wall). */
+function shieldScenarios(k: GameState): Scenario[] {
+  const sk = content.enemies.get(SKIRMISHER)!;
+  const crown = content.enemies.get('enemy.red-wake.crownbreaker')!;
+  const strip = (who: 'ship' | 'enemy', from: number, frames = 16, box = 84) => ({ who, from, frames, box });
+  // Facing east, so a hostile ahead sits right of the ship, clear of the sector name and objective at the top.
+  const e: GameState = { ...k, ship: { ...k.ship, heading: Math.PI / 2 } };
+  return [
+    // At rest in a fight: the raider closing, nobody hit yet. Both bubbles quiet (crescent and glint).
+    { name: 'shield-rest', state: learned(fight(e, raider(e, 120, -30, 'approach'))), at: [], strip: strip('ship', 400, 12, 150) },
+    // A raider firing at you: impact patches and ripples on your bubble, from its side.
+    { name: 'shield-ours-hit', state: learned(fight(e, raider(e, 130, -40, 'firing'))), at: [], strip: strip('ship', 150, 20) },
+    // You firing at a raider that holds its fire: impacts on its bubble (coral diamond net).
+    { name: 'shield-theirs-hit', state: learned(fight(e, raider(e, 140, 20, 'repositioning'), { firing: true })), at: [], strip: strip('enemy', 150, 20) },
+    // Your shield at 15% with the raider charging: segments, the weakest blinking.
+    { name: 'shield-low', state: shielded(learned(fight(e, raider(e, 170, -40, 'charging'))), 0.15), at: [], strip: strip('ship', 200, 12) },
+    // Your shield at 4% under fire: it shatters.
+    { name: 'shield-collapse', state: shielded(learned(fight(e, raider(e, 130, -40, 'firing'))), 0.04), at: [], strip: strip('ship', 100, 20) },
+    // A raider's shield at 3% while you fire: it shatters, then plating glances.
+    { name: 'shield-theirs-collapse', state: learned(fight(e, raider(e, 140, 20, 'repositioning', SKIRMISHER, { shield: Math.floor(sk.shield * 1000 * 0.03) }), { firing: true })), at: [], strip: strip('enemy', 100, 20) },
+    // Plating: a raider with no shield left; your hits glance off its armour (no bubble).
+    { name: 'shield-plating', state: learned(fight(e, raider(e, 140, 20, 'repositioning', SKIRMISHER, { shield: 0 }), { firing: true })), at: [], strip: strip('enemy', 150, 16) },
+    // Recharge from zero: your shield at 0, last hit 4 s ago (it starts in 1 s), the raider far off: knitting.
+    { name: 'shield-recharge', state: shielded(learned(fight(e, raider(e, 380, -60, 'approach'), { target: false })), 0, 4 * 30), at: [], strip: strip('ship', 800, 20) },
+    // A Crownbreaker's shield wall (phase 2) while you fire on it: the wall, its impacts and the generator meter.
+    { name: 'shield-wall', state: learned(fight(e, raider(e, 150, 0, 'repositioning', crown.id, { phase: 1, hull: Math.floor(crown.hull * 1000 * 0.8), shield: 0 }), { firing: true })), at: [], strip: strip('enemy', 300, 12, 200) },
+    // Reduce motion and Screen effects off: impacts on your bubble.
+    { name: 'shield-reduce-motion', state: learned(fight(e, raider(e, 130, -40, 'firing'))), at: [], reduceMotion: true, strip: strip('ship', 150, 16) },
+    { name: 'shield-minimal', state: learned(fight(e, raider(e, 130, -40, 'firing'))), at: [], screenFxOff: true, strip: strip('ship', 150, 20) },
+  ];
+}
+
+/** A full still, then a zoomed strip round the ship or the lead hostile, then a last full still (M6-SHIELD-01). */
+async function shieldStrip(page: Page, browser: Browser, view: string, sc: Scenario, t0: number, log: string[]): Promise<void> {
+  const st = sc.strip!;
+  const wait = t0 + st.from - Date.now();
+  if (wait > 0) await page.waitForTimeout(wait);
+  writeFileSync(join(OUT, `${view}-${sc.name}-1.png`), await page.screenshot());
+  const size = page.viewportSize()!;
+  // The crop follows the ship or the hostile frame by frame (a hostile repositions while you fire).
+  const clipNow = async (): Promise<{ x: number; y: number; width: number; height: number }> => {
+    const p = await page.evaluate(() => (window as unknown as { beltbornState: () => { ship: { x: number; y: number }; encounter: { enemy: { x: number; y: number } | null } } }).beltbornState());
+    const at = st.who === 'ship' || p.encounter.enemy === null ? p.ship : p.encounter.enemy;
+    const scr = await page.evaluate(([x, y]) => (window as unknown as { beltbornWorldToScreen: (x: number, y: number) => { x: number; y: number; scale: number } }).beltbornWorldToScreen(x!, y!), [at.x, at.y] as const);
+    const half = Math.round((st.box / 2) * scr.scale);
+    const x = Math.max(0, Math.min(size.width - half * 2, Math.round(scr.x - half)));
+    const y = Math.max(0, Math.min(size.height - half * 2, Math.round(scr.y - half)));
+    return { x, y, width: half * 2, height: half * 2 };
+  };
+  const shots: Buffer[] = [];
+  const when: string[] = [];
+  const b0 = Date.now();
+  let clip = await clipNow();
+  for (let n = 0; n < st.frames; n++) {
+    if (st.who === 'enemy') clip = await clipNow();
+    when.push(`+${Date.now() - t0}ms`);
+    shots.push(await page.screenshot({ clip }));
+  }
+  const p1 = await page.evaluate(() => (window as unknown as { beltbornState: () => { tick: number; combat: { shield: number; hull: number }; encounter: { enemy: { shield: number; hull: number; generator: number } | null } } }).beltbornState());
+  writeFileSync(join(OUT, `${view}-${sc.name}-strip.png`), await strip(browser, shots, 5, 1, when));
+  writeFileSync(join(OUT, `${view}-${sc.name}-2.png`), await page.screenshot());
+  // Frame cost while the strip ran (scene update ms, the shields included): median and worst.
+  const timing = await page.evaluate(() => (window as unknown as { beltbornTiming: () => { update: number[] } }).beltbornTiming());
+  const up = [...timing.update].sort((a, b) => a - b);
+  const cost = up.length === 0 ? '-' : `update median ${up[Math.floor(up.length / 2)]!.toFixed(2)} ms, worst ${up.at(-1)!.toFixed(2)} ms over ${up.length} frames`;
+  log.push(`${view} ${sc.name}: ${cost}`);
+  log.push(`${view} ${sc.name}: strip ${st.frames} frames in ${Date.now() - b0} ms round the ${st.who} (${clip.width}x${clip.height} css px), then tick ${p1.tick} ship shield ${p1.combat.shield} hull ${p1.combat.hull} enemy ${p1.encounter.enemy === null ? '-' : `shield ${p1.encounter.enemy.shield} hull ${p1.encounter.enemy.hull} generator ${p1.encounter.enemy.generator}`}`);
 }
 
 async function waitForServer(server: ReturnType<typeof spawn>): Promise<void> {
@@ -275,15 +368,16 @@ async function main(): Promise<void> {
     await waitForServer(server);
     const browser = await chromium.launch();
     const views = [
-      { name: 'phone', options: { viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } },
+      { name: 'phone', options: { viewport: { width: 844, height: 390 }, deviceScaleFactor: DPR ?? 2, hasTouch: true, isMobile: true } },
       { name: 'pc', options: { viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 } },
       { name: 'laptop', options: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 } },
     ].filter((v) => VIEWS.includes(v.name));
     for (const view of views) {
-      for (const sc of scenarios().filter((x) => ONLY === null || ONLY.includes(x.name))) {
+      for (const sc of scenarios().filter((x) => ONLY === null || ONLY.some((o) => (o.endsWith('*') ? x.name.startsWith(o.slice(0, -1)) : o === x.name)))) {
         if (sc.reduceMotion === true && view.name !== 'phone') continue;
         const context = await browser.newContext(view.options);
         if (sc.reduceMotion === true) await context.addInitScript((key) => localStorage.setItem(key, '1'), MOTION_KEY);
+        if (sc.screenFxOff === true) await context.addInitScript((key) => localStorage.setItem(key, '0'), SCREEN_FX_KEY);
         const page = await openWith(context, encodeSave(sc.state, 1000, Date.now()), errors);
         const t0 = Date.now();
         if (sc.name === 'start') {
@@ -310,6 +404,8 @@ async function main(): Promise<void> {
           if (firstBark >= 0) writeFileSync(join(OUT, `${view.name}-start-bark.png`), shots[firstBark]!);
           log.push(...barks.map((b) => `${view.name} start bark ${b}`));
           writeFileSync(join(OUT, `${view.name}-start-last.png`), shots.at(-1)!);
+        } else if (sc.strip !== undefined) {
+          await shieldStrip(page, browser, view.name, sc, t0, log);
         } else {
           for (const [i, at] of sc.at.entries()) {
             const wait = t0 + at - Date.now();

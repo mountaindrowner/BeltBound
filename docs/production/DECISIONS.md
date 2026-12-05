@@ -672,3 +672,23 @@ Owner instruction: "make sure that every section is massive, large, explorable. 
 | Levels and the sting by ear | "I'll check later" | Open: owner listens |
 | Banner and reason words; state the 30% rule? | "TBD" | Open |
 | PIP barks in fights? | "Minor lines or phrases" | M6-COMBAT-03c (built, candidate, unvoiced) |
+
+## 2026-12-05 — shield visuals (M6-SHIELD-01; no schema change)
+
+Owner, 2026-12-05: "…and also the way that shields look, because right now they don't look like much." Render only (`src/render/{shield-look,shield-fx}.ts`); no domain rule, content or save change. **Built, candidate: the look waits for the owner.**
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| The bubble | A pixel ellipse fitted to each shielded hull's sprite (half-size plus 2 px, at least 6, aspect at most 1.5), turning with the hull; drawn as hard 1 px fills in the overlay, palette colours only, no alpha | owner |
+| Ours and theirs | Ours (you and shielded allies): coolant teal, honeycomb. Theirs: hazard red to coral, a pattern per maker: Ragline and most pirates a diagonal net, Helix slits, Meridian arcs. Teal is now only ours: a boss's wall, a hostile's shield shimmer and the regroup ring moved off teal | owner: per-maker patterns for player hulls too |
+| At rest | Only in a fight (a hostile present, undocked): a sparse dotted crescent on the star's side (every other pixel, tone 1), longer with more charge, and a 2 px glint crawling along it; nothing at zero; nothing out of a fight | owner: always show, or never |
+| A hit | The cells of the pattern light round where the shot lands (radius 6/8/11 px for small/medium/large hits: 2.5% and 8% of the shield maximum), a bright core for the first steps, the whole rim shown dotted for a moment, and a ripple running both ways along the rim; stepped every 70 ms, palette ramp tones, ordered dither only between two ramp tones. Bigger bubbles get a slightly bigger patch | owner |
+| Shots stop on it | While a shield (or a boss's wall) holds, player and hostile bolts are drawn to the bubble's rim facing the shooter, not the hull. Presentation only: the simulation decided the hit | owner |
+| Low shield | Under 30%: the rim shows as segments with 1 px gaps (fewer as it drains, dropping in a fixed scattered order), the weakest blinking (220 ms) | owner |
+| Collapse | At zero: the whole rim and pattern flash, then shards (one per half-segment) fly outward and dim over 640 ms, with motes; the loudest shield moment, by design | owner: loudness |
+| Recharge | From zero: the rim knits from the star's side round both ways over 560 ms, then the rest look; a segment coming back flares | — |
+| Plating | Armour turning a hit aside (no shield left): a steel tick on the plate and five ochre sparks glancing off; no bubble | — |
+| Flashes | Top-tone flashes (impact core, collapse) at most one per 340 ms across all ships (under 3 a second); later hits get their patch without the brightest tone. Patches per body 3, total 18, shards 56, sparks 32, glances 8; impacts per ship at most every 110 ms | — |
+| Reduce motion | No ripple travelling; patches steady at full size; shards stay in place and fade; blink off | — |
+| Screen effects off | Minimal: impacts at most 4 steps, no ripple, no dither blends, no top tone, a short dim shell; at zero the rim shows once and goes (no shards, no motes); no rest glint; no knitting sweep | — |
+| Light | Lit by the sprite light: impacts and collapses add short local lights; the rest crescent sits on the star's side | — |
