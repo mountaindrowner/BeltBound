@@ -154,3 +154,13 @@ Sorted into P1 tickets:
 - **M6-COMBAT-04** (build) accuracy per gun for both sides, hostiles 75%, bosses 80%, misses drawn passing by, a side boost on some hulls only, difficulty presets unchanged.
 - **M6-SHIELD-01** shields that read: a bubble, impact ripples, collapse and recharge.
 - **M6-COMBAT-02** the combat mini-game (`docs/design/combat-timing-minigame.md`), reshaped toward "extra hits or extra vital hits"; built after M6-COMBAT-04, which it sits on.
+
+
+## The owner on hardpoints, 2026-12-05
+
+> You know what might help? If you could give me the ships on a grid, and I can tell you where the weapon grids might be best to attach.
+
+> And maybe a part of that is also adding hardpoints. So like it costs to add hardpoints to your car or to your ship, but then some of them have pre-built, but there's only so many options.
+
+- Answered with the Hardpoint Grid page (all 31 hulls, pins for guns and the mining laser, built-in vs extra-spot pins, notes; saved to the page's database).
+- Paid extra hardpoints are recorded as an owner idea in `docs/production/NEXT.md` (likely P9, M6-SHIP-MOD); not designed or built yet.
