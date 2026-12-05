@@ -142,3 +142,15 @@ This page lists every BELTBORN idea, each checked against the code at commit 53c
 
 Talking portraits in dialogue (portraits moving a little while speaking, item E2) were not ruled out; they stay in the dialogue phase.
 
+
+## The owner on combat, 2026-12-05 (after playing the P1 build)
+
+Verbatim, minus one aside to someone in the room:
+
+> Did we already work on the way that fighting feels? If we did, it still doesn't feel very great. … The gun doesn't feel like it. Like there's not a deep enough shot sound. It doesn't feel like it's firing cannons in space, that kind of thing. The ship doesn't seem to be blasting. Also, the gun parabola doesn't seem to swivel enough. It should swivel at least in every area as far as it doesn't cross over the main ship. Or the mining laser. When it comes to missing dodging, I think some ships could come with like a strafe button or like a boost, a side boost, but not all. When it comes to missing, I think there should be a certain percentage of chance that like accuracy based on the gun or the gun part, so that it shoots and it misses, that there's some certain percentages. Same thing with my guns. There should be a accuracy percentage miss. I think enemies should be at least 75% accurate. Bosses maybe 80. Yeah, misses are shown by shots passing by and zooming past, either to the left or right above or below. I think difficulty should stay the same for now. Let's stay in P1 for now. Maybe possibly we can start working on that combat minigame or whatever it is, something that it makes combat more interactive by the player, other than just movement, but also their ability to attack or score extra hits or extra vital hits, and also the way that shields look, because right now they don't look like much.
+
+Sorted into P1 tickets:
+- **M6-COMBAT-05** cannon feel (deep shot sound, the ship visibly blasting) and gun and mining-laser arcs as wide as the hull allows.
+- **M6-COMBAT-04** (build) accuracy per gun for both sides, hostiles 75%, bosses 80%, misses drawn passing by, a side boost on some hulls only, difficulty presets unchanged.
+- **M6-SHIELD-01** shields that read: a bubble, impact ripples, collapse and recharge.
+- **M6-COMBAT-02** the combat mini-game (`docs/design/combat-timing-minigame.md`), reshaped toward "extra hits or extra vital hits"; built after M6-COMBAT-04, which it sits on.
