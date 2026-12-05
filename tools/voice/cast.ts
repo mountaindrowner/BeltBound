@@ -51,6 +51,12 @@ const speakerSchema = castVoiceSchema.extend({
    * share of the blend for this character only, where the people's share garbled their lines.
    */
   peopleAccent: z.strictObject({ off: z.literal(true).optional(), mix: z.number().positive().max(0.8).optional(), note: z.string().min(1) }).optional(),
+  /**
+   * M6-VOICE-PIP-02: inline phonemes (Kokoro's symbols) for this speaker's own words only, over the sheet-wide
+   * `pronounce`: a word the dictionaries know but this voice's chain blurs (PIP's "hull", heard as "whole" through his
+   * talkbox). Never applied to another speaker, or to the translator's parts of this speaker's pages.
+   */
+  pronounce: z.record(z.string().regex(/^[A-Za-z-]+$/), z.string().regex(/^[^/\]]+$/).min(1).max(60)).optional(),
 });
 export type CastSpeaker = z.infer<typeof speakerSchema>;
 
@@ -141,6 +147,11 @@ export function merge<T>(base: T, over: Json | undefined): T {
   const out: Json = { ...(base as Json) };
   for (const [k, v] of Object.entries(over)) out[k] = isObj(v) && isObj(out[k]) ? merge(out[k], v) : v;
   return out as T;
+}
+
+/** The pronunciations a speaker's own words are read with: the sheet-wide table, then the speaker's own over it (M6-VOICE-PIP-02). */
+export function speakerPronounce(cast: Cast, s: Pick<CastSpeaker, 'pronounce'>): Readonly<Record<string, string>> {
+  return s.pronounce ? { ...cast.pronounce, ...s.pronounce } : cast.pronounce;
 }
 
 /** The voice a blend leads with: the heaviest weight, the first listed on a tie. */

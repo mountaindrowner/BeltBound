@@ -1,7 +1,7 @@
 import type { Content } from '../domain/content-types.ts';
 import { INTRO_BEATS } from '../render/intro-script.ts';
 import { fillBark, PIP_BARKS, type BarkMoment } from './combat-barks.ts';
-import { EDGE_RECALL, EDGE_WARNING } from './event-news.ts';
+import { EDGE_RECALL, EDGE_WARNING, TUTORIAL_REPLAY_DONE } from './event-news.ts';
 import { withControlSide, CONTROL_SIDE_PLACEHOLDER } from './selectors.ts';
 import { plainText } from './text-layout.ts';
 
@@ -116,6 +116,8 @@ export function pipLines(content: Content): readonly PipLine[] {
     add(`pipnews.${name}-announce`, 'news', `content/random-encounters.json ${e.id} announce`, e.announce);
     if (e.done !== null) add(`pipnews.${name}-done`, 'news', `content/random-encounters.json ${e.id} done`, e.done);
   }
+  // The end of a tutorial replay (M6-VOICE-PIP-02: the owner confirmed it is his line).
+  add('pipnews.tutorial-replay-done', 'news', 'src/application/event-news.ts TUTORIAL_REPLAY_DONE', TUTORIAL_REPLAY_DONE);
   // The story's last beat and his boot sequence (content/pilot.json; the two choices are the player's words, not his).
   for (const beat of INTRO_BEATS) if (beat.speaker === 'PIP') add('pipboot.hello', 'boot', `src/render/intro-script.ts ${beat.id}`, beat.text);
   const boot = content.pilot.lines;

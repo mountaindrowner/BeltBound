@@ -76,6 +76,11 @@ export const EDGE_RECALL: readonly string[] = [
   "PIP: Disengaging. That's the wilds, and we don't have the paperwork. Turning us round.",
   "PIP: Disengaging. Past the beacons a distress call reaches nobody. I'm being sensible for both of us.",
 ];
+/**
+ * PIP at the end of a tutorial replay. The owner, 2026-12-05 (M6-VOICE-PIP-02): "Is 'That was the basics…' PIP's line?" "Yes."
+ * Told as his (voiced in his voice); the words are unchanged.
+ */
+export const TUTORIAL_REPLAY_DONE = 'That was the basics. The rest is in the [[JOURNAL]] lessons.';
 /** The HUD's few words for a random encounter starting. */
 const RANDOM_SHORT: Readonly<Record<string, string>> = { raiders: 'Raiders closing', distress: 'Distress call', salvage: 'Cargo pod marked', creature: 'Something alive, closing' };
 const RANDOM_ICON: Readonly<Record<string, HudIcon>> = { raiders: 'warn', distress: 'comms', salvage: 'salvage', creature: 'creature' };
@@ -121,7 +126,7 @@ export class EventNews {
       return d.nodes[d.start]!.speaker;
     };
     for (const e of events) {
-      if (e.type === 'TutorialReplayed' && e.finished) say(e, 'That was the basics. The rest is in the [[JOURNAL]] lessons.', 3500);
+      if (e.type === 'TutorialReplayed' && e.finished) pipSays(e, TUTORIAL_REPLAY_DONE, 3500);
     }
     for (const e of events) {
       if (e.type === 'MiningStopped' && REASONS[e.reason]) say(e, REASONS[e.reason]!, 2200, SHORT_REASONS[e.reason], e.reason === 'cargo-full' ? 'cargo' : 'mine');

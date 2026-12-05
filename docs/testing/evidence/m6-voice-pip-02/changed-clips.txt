@@ -1,0 +1,21 @@
+# M6-VOICE-PIP-02: files under audio/voice/ whose SHA-256 changed (before = audio/voice/ at the branch point 4bdb869;
+# after = this branch).
+# No existing clip was re-rendered: no "hull" pronunciation passed the recogniser check (asr.json), so none was applied.
+# One clip was added: PIP's line at the end of a tutorial replay (the owner: it is his), rendered with `render.ts --stale`.
+# 1233 files before: 4 changed, 1229 byte-identical, 0 removed; 1 added.
+# Changed clips (.mp3): 0. Changed files: PIP's recipes (pip/lines.json, one line added), the index, and review words (PIP's voice accepted: `review` in cast.json and profiles.json, never part of a recipe hash).
+# clean/index.json: 1 entry added (pipnews.tutorial-replay-done), 0 existing entries changed, other keys unchanged: True.
+# `render.ts --list-stale` listed exactly pipnews.tutorial-replay-done before the render and 0 after.
+# The "hull" trial renders (35 candidate pronunciations, results in asr.json) were made in the worktree and restored from the recipes; the restored set re-rendered byte-identical.
+# Not shipped: the ear-test copies in listening/ (5 clips x current, comma, long).
+
+## changed
+audio/voice/cast.json
+audio/voice/clean/index.json
+audio/voice/pip/lines.json
+audio/voice/profiles.json
+
+## removed
+
+## added
+audio/voice/clean/pipnews.tutorial-replay-done.mp3

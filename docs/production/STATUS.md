@@ -2,7 +2,43 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
-## 2026-12-05 — PIP voiced everywhere (M6-VOICE-PIP-01, P4 dialogue)
+## 2026-12-05 — the owner's answers on PIP's voice; "hull" tried, not fixed (M6-VOICE-PIP-02, P4 dialogue)
+
+The owner answered M6-VOICE-PIP-01's questions. Branch `m6-voice-pip-02`. **Partly done: the answers are recorded and acted on; the clearer "hull" was tried and not applied (no candidate passed).** No on-screen words, game rules or saves changed.
+
+- **Answers.**
+  - PIP's voice is accepted: option B "talkbox robot", `review` approved in `cast.json` and `profiles.json`. His clips stay candidate.
+  - Values shown but not said: fine.
+  - The two outcome lines without their middle sentence: later.
+  - PIP talks when his card is folded to the chip: it already did; now under test.
+  - "That was the basics. The rest is in the JOURNAL lessons." is his: told as his and voiced (`pipnews.tutorial-replay-done`); the words are unchanged.
+  - About 5 MB more voice: OK.
+  - Rules are in DECISIONS.
+- **"Hull."**
+  - Owner: yes, make him say it more clearly.
+  - A speaker can now carry their own pronunciations, for their words only (`pronounce` on a `cast.json` speaker, `speakerPronounce` in `tools/voice/cast.ts`, used by `lines.ts` and `pip-lines.ts`).
+  - 35 phoneme candidates for PIP's "hull" were rendered through the unchanged pipeline and checked with Whisper base.en: crisp, long, open and central vowels, clear and palatal l, aspiration, a stronger onset, glides, stress, a small pause.
+  - None made Whisper hear "hull" in any of his 90 hull-low barks ("Hull 1 percent, and I live here." is heard as "Whole", "Hole", "Hold", "Hall" or "Hell").
+  - On all 108 clips the best, a small pause (`hˈʌl,`), moves "hull" from 6 to 8 of 109 and mean WER from 24.3% to 21.8%.
+  - A bare "Hull" opening a line fails even without his effects: Kokoro raw gave "Hole 1%"; eSpeak dropped the word.
+  - So nothing was applied, and no existing clip changed.
+  - Ear test (current, small pause, long vowel; five clips) for the owner: `docs/testing/evidence/m6-voice-pip-02/listening/`.
+- **Other speakers.** 44 non-PIP clips say "hull" (Mara 15, Ivo 10, Brrk 4, Vess 3, eight others 1–2). Whisper hears it in 21 of 47 uses (humans 11/32, aliens 10/15). The same mechanism could give them their own reading; owner decision. None were changed.
+
+### Verified
+- `render.ts --list-stale` listed only `pipnews.tutorial-replay-done` before the render, nothing after.
+- Every file under `audio/voice/` against 4bdb869: 1,229 of 1,233 byte-identical. Changed: PIP's recipes (one line added), the index (one PIP entry added, none changed), and the two review notes. Added: the one clip (23 KB). Evidence: `docs/testing/evidence/m6-voice-pip-02/changed-clips.txt`.
+- Whisper: the new clip WER 0%. Every "hull" trial (rounds 1–5, before and candidates per clip) and the other speakers' clips are in `asr.json`. Trial renders were restored; unchanged recipes re-render byte-identical.
+- Unit tests:
+  - `pip-voice.test.ts`: a card folded to the chip is voiced like a docked card (said at once, not repeated on open or close, "Why?" plays its detail, stopped over a conversation; `Coach.spoken` never reads the fold); the replay line is told as PIP's with unchanged words, found by them, and has a rendered, recorded, shipped clip.
+  - `voice-cast.test.ts`: a speaker's own pronunciations apply only to their own words; PIP's voice is approved.
+- `npm run check` (96 files, 1,273 tests) and `npm run build` exit 0; the new clip is in `dist/assets/audio/voice/`.
+- `node tools/qa/pip-voice-check.ts` (production build, headless Chromium 1280×720): all rows ok, no console errors (`docs/testing/evidence/m6-voice-pip-02/headless.json`; the M6-VOICE-PIP-01 screenshots were left as they were).
+
+### Not verified
+- Nobody has listened to the new clip, the trials or the ear-test set. Whisper base.en stands in for a listener and may be harsher on a line-opening "Hull" than a person.
+- Not on a device. The replay clip and the chip's voice are checked by unit tests, not in a browser. `qa:capture` not run.
+- "Hull" is not fixed. Owner choice is in NEXT.
 
 The owner: "That access strip on the top is much better. Especially if we include voice for those lines. Basically anything he says, it would be good." Merged (cc1f8ca). **Built, candidate audio (nobody has listened).** No words, game state or saves changed; rules in DECISIONS.
 

@@ -1,9 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { bundledContent } from '../../src/content/bundled.ts';
-import { castPreset, castProfile, clash, npcVoice, primaryVoice, readCast, speakerVoice, templateVoice, tooClose, variationOf, type CastVoice } from '../../tools/voice/cast.ts';
+import { castPreset, castProfile, castSchema, clash, npcVoice, primaryVoice, readCast, speakerPronounce, speakerVoice, templateVoice, tooClose, variationOf, type CastVoice } from '../../tools/voice/cast.ts';
 import { optionSound, optionVoice, readOptions } from '../../tools/voice/options.ts';
 import { profileSchema, readProfiles, readRecipes } from '../../tools/voice/recipes.ts';
+import { withPronunciations } from '../../tools/voice/speech.ts';
 
 /**
  * The casting sheet (audio/voice/cast.json, M5-VOICE-03): every speaker cast, every named character told apart from
@@ -248,7 +249,8 @@ describe('the casting sheet', () => {
       expect(profile, name).toEqual(want);
       expect(phrasing, name).toEqual(o.phrasing);
       expect(castPreset(recipes.presets, s, cast), name).toEqual(sound.preset);
-      expect(s.review.status, name).toBe('candidate');
+      // The owner accepted PIP's voice on 2026-12-05 (M6-VOICE-PIP-02: "Does PIP sound right?" "Yes."); the translator's is still a candidate.
+      expect(s.review.status, name).toBe(name === 'PIP' ? 'approved' : 'candidate');
     }
     // The translator's own parts of alien lines speak in the same profile (no cast speaker of their own).
     expect(profiles.profiles['translator']!.voice).toEqual({ blend: cast.speakers['Translator']!.blend, speed: 0.84, accent: 'gb' });
@@ -293,6 +295,25 @@ describe('the casting sheet', () => {
     void _accent;
     const plain = { ...cast, generic: { ...cast.generic, human: unaccented } };
     for (let i = 0; i < 30; i++) expect({ ...npcVoice(cast, 'human', `npc.human.${i}`), accent: 'us' }).toEqual(npcVoice(plain, 'human', `npc.human.${i}`));
+  });
+
+  it("a speaker's own pronunciations read only that speaker's words, over the sheet's (M6-VOICE-PIP-02)", () => {
+    // No speaker carries any yet: PIP's "hull" trials did not pass the recogniser check, so no clip changed.
+    for (const [name, s] of Object.entries(cast.speakers)) expect(s.pronounce, name).toBeUndefined();
+    for (const [name, s] of Object.entries(cast.speakers)) expect(speakerPronounce(cast, s), name).toBe(cast.pronounce);
+    const trial = structuredClone(cast);
+    trial.speakers['PIP']!.pronounce = { hull: 'hˈʌːl', hulls: 'hˈʌːlz', Brrk: 'bˈɜːk' };
+    expect(() => castSchema.parse(trial)).not.toThrow();
+    const pip = speakerPronounce(trial, trial.speakers['PIP']!);
+    expect(withPronunciations('Hull 1 percent. Biology hulls. Our own hull.', pip)).toBe('[Hull](/hˈʌːl/) 1 percent. Biology [hulls](/hˈʌːlz/). Our own [hull](/hˈʌːl/).');
+    // His own entry wins over the sheet's; the sheet's other names still apply to him.
+    expect(pip['Brrk']).toBe('bˈɜːk');
+    expect(pip['Klykk']).toBe(cast.pronounce['Klykk']);
+    // Nobody else hears his: Mara's "hull" stays the dictionary's.
+    expect(withPronunciations('Our own hull.', speakerPronounce(trial, trial.speakers['Mara Venn']!))).toBe('Our own hull.');
+    // Phonemes that would break the inline [word](/phonemes/) form are refused.
+    trial.speakers['PIP']!.pronounce = { hull: 'h/ʌl' };
+    expect(() => castSchema.parse(trial)).toThrow();
   });
 
   it('every voice carries a review status the owner can change, and every species profile too', () => {
