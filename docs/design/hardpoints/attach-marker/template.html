@@ -1,0 +1,205 @@
+<title>Gun Attachment Marker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a marking bench where the owner shows where each gun part joins the ship
+   IDEA a parts inspection sheet: one part on a big pixel grid, coloured pens for each kind of joint
+   PICTURE the chosen part drawn huge with empty cells around it where the ship can be painted in
+   COLOUR game navy ground, light ink, four pen colours (ship grey, orange touch, cyan join, pink turn)
+   TYPE Space Grotesk title + Inter
+   LAYOUT laptop: guns and parts across the top, grid left, pens and note right; phone: guns, parts, grid, pens, note, send */
+:root{color-scheme:dark;--bg:#0b0f1c;--panel:#131a2c;--line:#26304a;--ink:#eef2fb;--soft:#a9b4cc;--acc:#ff9a3c}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink);margin:0}
+body{font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:10px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px));max-width:1280px;margin:0 auto}
+h1{font:700 clamp(26px,3.4vw,36px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+.lede{color:var(--soft);margin:0;max-width:80ch}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+button{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 11px;min-height:40px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none}
+button:hover{border-color:var(--soft)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.35;cursor:default}
+.gunchips button{border-radius:999px}
+.part{flex-direction:column;min-height:78px;min-width:86px;padding:6px 8px;font-size:12px;gap:4px}
+.part img{image-rendering:pixelated;pointer-events:none}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.stage{background:#070a14;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;padding:10px;min-height:300px}
+canvas{display:block;touch-action:none;cursor:crosshair;max-width:100%}
+.side{display:grid;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.card h2{font:600 14px Inter,sans-serif;margin:0 0 8px;color:var(--soft)}
+.pens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.pens button{justify-content:flex-start;white-space:normal;text-align:left;min-height:44px;line-height:1.15}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+label.tg{display:flex;gap:8px;align-items:center;min-height:34px;cursor:pointer;font-size:14px}
+label.tg input{width:18px;height:18px}
+textarea{width:100%;min-height:80px;font:16px Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.hint{font-size:13px;color:var(--soft);margin:6px 0 0}
+.title{font-size:15px;margin:0 0 2px}
+.title b{color:var(--acc)}
+.primary{background:var(--acc);color:#2a1300;border-color:var(--acc)}
+.big{width:100%;min-height:52px;font-size:17px}
+.sendcard{border-color:var(--acc)}
+.ask{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.ask p{margin:0 0 8px}
+.sent{margin:8px 0 0;font-size:14px;font-weight:600}
+.sent.ok{color:#5fd68c}
+.sent.bad{color:#ffb547}
+@media(max-width:860px){.work{grid-template-columns:1fr}}
+</style>
+
+<div class="band">
+  <h1>Gun Attachment Marker</h1>
+  <p class="lede">Show where each gun part joins the ship. Pick a gun and a part, then paint on the grid: where the ship is, which pixels of the part touch it, where the barrel joins the base, and where the barrel turns. Press Send to Claude when you're done.</p>
+</div>
+<div class="band" style="padding-block:0">
+  <nav class="chips gunchips" id="guns" aria-label="Guns"></nav>
+  <nav class="chips" id="parts" aria-label="Parts" style="margin-top:4px"></nav>
+</div>
+<div class="band work">
+  <div>
+    <div class="stage" id="stage"><canvas id="cv"></canvas></div>
+    <p class="hint" id="about"></p>
+  </div>
+  <div class="side">
+    <div class="card">
+      <p class="title" id="ttl"></p>
+      <h2 style="margin-top:8px">Pen</h2>
+      <div class="pens" id="pens">
+        <button data-k="ship" aria-pressed="true"><span class="sw" style="background:repeating-linear-gradient(45deg,#8592ad 0 3px,#3a4560 3px 6px)"></span>Ship is here</button>
+        <button data-k="touch"><span class="sw" style="background:#ff9a3c"></span>Touches the ship</button>
+        <button data-k="join"><span class="sw" style="background:#4fd8ff"></span>Barrel joins here</button>
+        <button data-k="turn"><span class="sw" style="background:#ff4fae;border-radius:50%"></span>Turns here (one spot)</button>
+        <button data-k="erase">Eraser</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="undo">Undo</button><button id="clear">Clear part</button>
+      </div>
+      <label class="tg"><input type="checkbox" id="twin" checked> <span id="twinLbl">Copy marks to the other side, mirrored</span></label>
+      <label class="tg"><input type="checkbox" id="pivot" checked> Show where the game anchors it today</label>
+      <label class="tg"><input type="checkbox" id="outl"> Dark outline</label>
+      <button id="all" style="width:100%;margin-top:6px">Use these marks on every gun</button>
+      <p class="hint" id="allSt" role="status"></p>
+    </div>
+    <div class="card">
+      <h2 id="nmLbl">Note for this part</h2>
+      <textarea id="note" placeholder="e.g. the whole left edge sits on the hull; the barrel stands on the middle of the top edge"></textarea>
+      <p class="hint" id="st">Not saved yet</p>
+    </div>
+    <div class="card sendcard">
+      <h2>Finished?</h2>
+      <p class="hint" style="margin:0 0 8px">Sends every part you've marked to Claude in one go.</p>
+      <button class="primary big" id="send">Send to Claude</button>
+      <div id="ask" class="ask" hidden><p id="askTxt"></p><div class="row"><button class="primary" id="yes">Yes, send</button><button id="no">Not yet</button></div></div>
+      <p class="sent" id="sendSt" role="status"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const D=/*DATA*/null;
+const $=id=>document.getElementById(id);
+const MG=3,COL={touch:'#ff9a3c',join:'#4fd8ff',turn:'#ff4fae'};
+const PARTS={};for(const g of D.guns)for(const p of g.parts){p.gun=g.id;PARTS[p.id]=p}
+const M={};const hist={};
+let gun=D.guns[0],part=gun.parts[0],pen='ship',z=40,db=null,timer=null;
+const imgs={};
+const st=id=>M[id]||(M[id]={marks:{},note:''});
+const cv=$('cv'),cx=cv.getContext('2d');
+function load(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+const marked=id=>M[id]&&(Object.keys(M[id].marks).length||M[id].note);
+function gunsBar(){$('guns').innerHTML='';for(const g of D.guns){const b=document.createElement('button');b.textContent=g.name+(g.parts.some(p=>marked(p.id))?' \u25cf':'');b.setAttribute('aria-pressed',g===gun);b.onclick=()=>{gun=g;part=g.parts[0];render()};$('guns').append(b)}}
+function partsBar(){$('parts').innerHTML='';for(const p of gun.parts){const b=document.createElement('button');b.className='part';b.setAttribute('aria-pressed',p===part);
+  const i=document.createElement('img');const k=Math.max(3,Math.floor(36/Math.max(p.w,p.h)));i.src=$('outl').checked?p.src:p.bare;i.width=p.w*k;i.height=p.h*k;i.alt='';
+  b.append(i,document.createTextNode(p.label+(marked(p.id)?' \u25cf':'')));b.onclick=()=>{part=p;render()};$('parts').append(b)}}
+function fit(){const w=$('stage').clientWidth-22,h=innerWidth>860?innerHeight*0.66:innerHeight*0.55;return Math.max(18,Math.min(64,Math.floor(w/(part.w+2*MG)),Math.floor(h/(part.h+2*MG))))}
+function hatch(x,y){cx.save();cx.beginPath();cx.rect(x,y,z,z);cx.clip();cx.fillStyle='#3a4560';cx.fillRect(x,y,z,z);cx.strokeStyle='#8592ad';cx.lineWidth=Math.max(2,z/10);
+  for(let t=-z;t<z;t+=z/3){cx.beginPath();cx.moveTo(x+t,y+z);cx.lineTo(x+t+z,y);cx.stroke()}cx.restore()}
+function draw(){
+  const p=part,W=(p.w+2*MG)*z,H=(p.h+2*MG)*z;cv.width=W;cv.height=H;cx.imageSmoothingEnabled=false;
+  cx.fillStyle='#070a14';cx.fillRect(0,0,W,H);
+  cx.fillStyle='#0f1526';cx.fillRect(MG*z,MG*z,p.w*z,p.h*z);
+  const m=st(p.id).marks;
+  for(const [k,v] of Object.entries(m))if(v==='ship'){const [x,y]=k.split(',').map(Number);hatch((x+MG)*z,(y+MG)*z)}
+  const im=imgs[p.id+($('outl').checked?'s':'b')];if(im)cx.drawImage(im,MG*z,MG*z,p.w*z,p.h*z);
+  for(const [k,v] of Object.entries(m)){const [x,y]=k.split(',').map(Number),X=(x+MG)*z,Y=(y+MG)*z;
+    if(v==='touch'||v==='join'){cx.globalAlpha=.62;cx.fillStyle=COL[v];cx.fillRect(X,Y,z,z);cx.globalAlpha=1;cx.strokeStyle=COL[v];cx.lineWidth=2;cx.strokeRect(X+1,Y+1,z-2,z-2)}
+    if(v==='turn'){cx.fillStyle=COL.turn;cx.beginPath();cx.arc(X+z/2,Y+z/2,z*.32,0,7);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke()}}
+  cx.strokeStyle='rgba(169,180,204,.16)';cx.lineWidth=1;cx.beginPath();
+  for(let x=0;x<=p.w+2*MG;x++){cx.moveTo(x*z+.5,0);cx.lineTo(x*z+.5,H)}for(let y=0;y<=p.h+2*MG;y++){cx.moveTo(0,y*z+.5);cx.lineTo(W,y*z+.5)}cx.stroke();
+  cx.strokeStyle='rgba(238,242,251,.55)';cx.setLineDash([6,5]);cx.strokeRect(MG*z+.5,MG*z+.5,p.w*z,p.h*z);cx.setLineDash([]);
+  if($('pivot').checked){const X=(p.pv[0]+MG)*z,Y=(p.pv[1]+MG)*z;cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.moveTo(X-z*.45,Y);cx.lineTo(X+z*.45,Y);cx.moveTo(X,Y-z*.45);cx.lineTo(X,Y+z*.45);cx.stroke();cx.beginPath();cx.arc(X,Y,z*.18,0,7);cx.stroke()}
+}
+function info(){const p=part;$('ttl').innerHTML='';const b=document.createElement('b');b.textContent=gun.name;$('ttl').append(b,document.createTextNode(' \u00b7 '+p.label));
+  const n=Object.values(st(p.id).marks).reduce((a,v)=>(a[v]=(a[v]||0)+1,a),{});
+  const extra=p.uses.length>1&&p.kind==='barrel'?' The same picture is used for the barrel hinged on the left, right and middle; today the game only moves its anchor.':'';
+  $('about').textContent=`${p.w} \u00d7 ${p.h} pixels. The dashed box is the part; the empty cells around it are for painting the ship. The white cross is where the game anchors this part today.${extra}`;
+  $('twin').parentElement.hidden=!p.twin;$('nmLbl').textContent='Note for the '+gun.name.toLowerCase()+' '+p.label.toLowerCase();$('note').value=st(p.id).note||'';status()}
+function render(){gunsBar();partsBar();z=fit();info();draw()}
+function cell(e){const r=cv.getBoundingClientRect();return [Math.floor((e.clientX-r.left)/r.width*(part.w+2*MG))-MG,Math.floor((e.clientY-r.top)/r.height*(part.h+2*MG))-MG]}
+function snap(){(hist[part.id]||(hist[part.id]=[])).push(JSON.stringify(st(part.id).marks));if(hist[part.id].length>80)hist[part.id].shift()}
+function setMark(id,x,y,k){const p=PARTS[id],m=st(id).marks;if(x<-MG||y<-MG||x>=p.w+MG||y>=p.h+MG)return;const key=x+','+y;
+  if(k==='erase'){delete m[key];return}
+  if(k==='turn')for(const [a,v] of Object.entries(m))if(v==='turn')delete m[a];
+  m[key]=k}
+function paint(x,y){setMark(part.id,x,y,pen);
+  if(part.twin&&$('twin').checked&&PARTS[part.twin]){const t=PARTS[part.twin];setMark(t.id,t.w-1-x,y,pen)}
+  draw();queue()}
+let drag=null;
+cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);snap();const [x,y]=cell(e);
+  const cur=st(part.id).marks[x+','+y];
+  if(cur===pen&&pen!=='erase'){const keep=pen;pen='erase';paint(x,y);pen=keep;drag={last:x+','+y,erase:true};return}
+  drag={last:x+','+y};paint(x,y)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const [x,y]=cell(e),k=x+','+y;if(k===drag.last||pen==='turn')return;
+  const [lx,ly]=drag.last.split(',').map(Number),n=Math.max(Math.abs(x-lx),Math.abs(y-ly));drag.last=k;const keep=pen;if(drag.erase)pen='erase';
+  for(let i=1;i<=n;i++)paint(Math.round(lx+(x-lx)*i/n),Math.round(ly+(y-ly)*i/n));pen=keep});
+const end=()=>{if(drag){drag=null;gunsBar();partsBar();info()}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+$('pens').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pen=b.dataset.k;for(const x of $('pens').children)x.setAttribute('aria-pressed',x===b)});
+$('undo').onclick=()=>{const h=hist[part.id];if(!h||!h.length)return;st(part.id).marks=JSON.parse(h.pop());draw();queue();render()};
+$('clear').onclick=()=>{snap();st(part.id).marks={};if(part.twin&&$('twin').checked&&M[part.twin])M[part.twin].marks={};queue();render()};
+$('pivot').onchange=draw;$('outl').onchange=render;
+$('note').oninput=()=>{st(part.id).note=$('note').value.slice(0,3000);queue()};
+$('all').onclick=()=>{const src=st(part.id).marks;let n=0,skip=[];
+  for(const g of D.guns){if(g===gun)continue;const q=g.parts.find(p=>p.kind===part.kind);if(!q)continue;
+    if(q.w!==part.w||q.h!==part.h){skip.push(g.name);continue}(hist[q.id]||(hist[q.id]=[])).push(JSON.stringify(st(q.id).marks));st(q.id).marks={...src};n++;
+    if(q.twin&&$('twin').checked&&PARTS[q.twin]){const t=PARTS[q.twin];st(t.id).marks={};for(const [k,v] of Object.entries(src)){const [x,y]=k.split(',').map(Number);setMark(t.id,t.w-1-x,y,v)}}}
+  $('allSt').textContent=`Copied to ${n} other gun${n===1?'':'s'}.`+(skip.length?` Not copied (different size): ${skip.join(', ')}.`:'');queue();render()};
+function docOf(p){const s=st(p.id);return {part:p.id,gun:p.gun,kind:p.kind,label:p.label,size:[p.w,p.h],anchorToday:p.pv,
+  marks:Object.entries(s.marks).map(([k,v])=>{const [x,y]=k.split(',').map(Number);return [x,y,v]}),note:s.note||'',
+  coords:'x,y: pixel cells of the part, 0,0 top-left, ship facing up; negative or past the size = outside the part (ship cells)',updated:Date.now()}}
+const key=id=>id.replace(/[^a-z0-9-]/gi,'-');
+function status(){$('st').textContent=db?(timer?'Saving\u2026':(marked(part.id)?'Saved':'Nothing marked yet')):'Saved in this browser only'}
+function queue(){clearTimeout(timer);timer=setTimeout(saveAll,700);status()}
+async function saveAll(){timer=null;const ids=Object.keys(M);
+  if(db){for(const id of ids){try{await db.collection('parts').doc(key(id)).set(docOf(PARTS[id]))}catch(e){}}}
+  else{try{localStorage.setItem('gam',JSON.stringify(M))}catch(e){}}
+  status()}
+const worked=()=>Object.keys(M).filter(marked).map(id=>PARTS[id]);
+$('send').onclick=()=>{const w=worked(),t=$('sendSt');t.className='sent';
+  if(!w.length){t.textContent='Nothing to send yet: paint some marks first.';return}
+  const gs=[...new Set(w.map(p=>PARTS[p.id].gun))].map(g=>D.guns.find(x=>x.id===g).name);
+  $('askTxt').textContent=`Send ${w.length} part${w.length===1?'':'s'} (${gs.join(', ')}) to Claude?`;$('ask').hidden=false};
+$('no').onclick=()=>{$('ask').hidden=true};
+$('yes').onclick=async()=>{$('ask').hidden=true;const t=$('sendSt');t.className='sent';t.textContent='Sending\u2026';
+  clearTimeout(timer);await saveAll();
+  const pack={sentAt:new Date().toISOString(),parts:worked().map(docOf)};
+  if(db){try{await db.collection('sent').doc('latest').set(pack)}catch(e){}try{await db.collection('sends').doc('s'+Date.now()).set(pack)}catch(e){}}
+  let art=null;try{art=window.claude&&window.claude.use?await window.claude.use('artifact'):null}catch(e){art=null}
+  if(art){try{await art.publish({'sent.json':JSON.stringify(pack,null,1)});t.className='sent ok';t.textContent=`Sent \u2713 Claude has been told and has your ${pack.parts.length} part${pack.parts.length===1?'':'s'}.`;return}
+    catch(e){if(e&&e.code==='rate_limited'){t.className='sent bad';t.textContent='Sent too often. Wait a minute and press Send again.';return}}}
+  t.className='sent '+(db?'ok':'bad');t.textContent=db?'Saved \u2713 Claude can read it now. Say "sent" in the chat so Claude knows to look.':'Saved in this browser only. Open this page from claude.ai to send it.'};
+addEventListener('resize',()=>{if(!drag){const f=fit();if(f!==z){z=f;draw()}}});
+async function boot(){
+  await Promise.all(Object.values(PARTS).map(async p=>{imgs[p.id+'s']=await load(p.src);imgs[p.id+'b']=await load(p.bare)}));
+  render();
+  try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
+  const apply=v=>{const p=PARTS[v.part];if(!p||!Array.isArray(v.marks))return;const m={};for(const a of v.marks)if(Array.isArray(a)&&['ship','touch','join','turn'].includes(a[2]))m[Number(a[0])+','+Number(a[1])]=a[2];M[p.id]={marks:m,note:typeof v.note==='string'?v.note:''}};
+  if(db){try{const s=await db.collection('parts').get();for(const d of s.docs){const v=d.data();if(v&&typeof v.part==='string')apply(v)}}catch(e){}}
+  else{try{const v=JSON.parse(localStorage.getItem('gam')||'null');if(v)for(const [id,s] of Object.entries(v))if(PARTS[id]&&s&&s.marks)M[id]={marks:s.marks,note:String(s.note||'')}}catch(e){}}
+  render()}
+boot();
+}
+</script>
