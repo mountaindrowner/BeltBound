@@ -1,5 +1,5 @@
-import { bearingInArc, mountAim } from '../domain/arcs.ts';
-import type { CombatRulesDef, MountKind } from '../domain/content-types.ts';
+import { aimWithin, arcsContain, swingWay } from '../domain/arc-set.ts';
+import type { ArcDef } from '../domain/content-types.ts';
 import { normalizeAngle } from '../domain/flight.ts';
 import { HEADING_STEPS } from './pixel-math.ts';
 
@@ -7,8 +7,10 @@ import { HEADING_STEPS } from './pixel-math.ts';
  * How a gun's art shows what it can reach (M6-COMBAT-03; owner: "when an enemy is behind you and a gun can't fire, the
  * gun's movement should show it … make this a design and functionality rule"). Pure; the scene draws it.
  *
- * - Every gun aims at the selected hostile inside its own arcs (the domain's `mountAim`): a turret or side mount swivels
- *   on its ring, a fixed forward mount gimbals inside its narrow cone.
+ * - Every gun aims at the selected hostile inside its own arcs (the domain's `aimWithin`): a turret or side mount swivels
+ *   on its ring, a fixed forward mount gimbals. Since M6-COMBAT-05 a gun's arcs are its hardpoint's, cast from the hull
+ *   (content/hull-arcs.json): it swings wherever its line of fire clears the ship, inside its mount's cap, and turns the
+ *   long way round rather than sweep its barrel across the hull (`easeWithin`).
  * - Outside its arcs the gun parks on the arc's edge (its limit) and shows it cannot bear: the kit is drawn in a dark
  *   palette shade and a short tick marks the edge it stopped at, bright for a moment and then dim while it stays parked.
  * - Poses are whole steps of a turn (a swivel in the hull's 32 headings, a gimbal in 64 finer steps so a 40° cone shows
@@ -38,20 +40,32 @@ export function aimSteps(swivels: boolean): number {
 }
 
 /**
- * A gun's drawn angle relative to the hull: `angle` (radians) to the nearest whole step, kept inside the mount's arcs
+ * A gun's drawn angle relative to the hull: `angle` (radians) to the nearest whole step, kept inside the gun's arcs
  * (the step toward the arc's middle when the nearest one would cross the edge).
  */
-export function quantizeAim(rules: CombatRulesDef, kind: MountKind, angle: number, steps: number): number {
+export function quantizeAim(arcs: readonly ArcDef[], angle: number, steps: number): number {
   const step = (Math.PI * 2) / steps;
   // An eased angle can be on its way through the blind arc: it is drawn at the edge it would stop at.
-  const a = mountAim(rules, kind, angle);
+  const a = aimWithin(arcs, angle);
   const k = Math.round(a / step);
   for (const n of [k, k - 1, k + 1]) {
     const q = normalizeAngle(n * step) + 0;
-    if (bearingInArc(rules, kind, q)) return q;
+    if (arcsContain(arcs, q)) return q;
   }
-  // An arc narrower than a step (none today): the edge itself.
+  // An arc narrower than a step: the edge itself.
   return a;
+}
+
+/**
+ * Ease a drawn gun's angle toward `target` (radians per frame at most `maxStep`), turning the way that keeps its barrel
+ * inside its arcs: a wide gun swinging from one flank to the other goes round by the nose, never across the hull.
+ */
+export function easeWithin(arcs: readonly ArcDef[], current: number, target: number, maxStep: number): number {
+  const d = normalizeAngle(target - current);
+  const way = swingWay(arcs, current, target);
+  if (way === 0) return current + d;
+  const span = way === Math.sign(d) ? Math.abs(d) : Math.PI * 2 - Math.abs(d);
+  return normalizeAngle(current + way * Math.min(maxStep, span));
 }
 
 export interface GunPose {
@@ -62,12 +76,40 @@ export interface GunPose {
 }
 
 /**
- * Where a gun points for a target at `bearing` (relative to the hull), or at rest (straight along its mount's first arc
- * centre for a fixed gun, forward for the rest) with nothing to aim at (`bearing` null).
+ * Where a gun with these arcs points for a target at `bearing` (relative to the hull), or at rest (forward, or the
+ * nearest it gets to forward) with nothing to aim at (`bearing` null).
  */
-export function gunPose(rules: CombatRulesDef, kind: MountKind, bearing: number | null): GunPose {
-  if (bearing === null) return { aim: rules.mounts[kind].tracks ? 0 : rules.mounts[kind].arcs[0]!.centre * (Math.PI / 180), bears: true };
-  return { aim: mountAim(rules, kind, bearing), bears: bearingInArc(rules, kind, bearing) };
+export function gunPose(arcs: readonly ArcDef[], bearing: number | null): GunPose {
+  if (bearing === null) return { aim: aimWithin(arcs, 0), bears: true };
+  return { aim: aimWithin(arcs, bearing), bears: arcsContain(arcs, bearing) };
+}
+
+/** One pixel of the mining emitter's head, relative to its anchor; `tip` is the lens the beam leaves from. */
+export interface CutterPixel {
+  readonly x: number;
+  readonly y: number;
+  readonly tip: boolean;
+}
+
+/**
+ * The mining emitter's head (M6-COMBAT-05: the cutter swivels like a gun, as far as its beam clears the hull): its
+ * anchor rotated onto the hull at `heading`, the head's pixels (a 3-pixel stalk, its last pixel the lens) turned to
+ * the rock's `bearing` inside the cutter's arcs in gimbal steps, and the lens point the beam leaves from. At rest (no
+ * rock, `bearing` null) it points forward; with the rock outside its arcs it parks at its limit (`bears` false).
+ */
+export function cutterHead(cutter: { readonly at: readonly [number, number]; readonly arcs: readonly ArcDef[] }, heading: number, bearing: number | null): { base: { x: number; y: number }; pixels: CutterPixel[]; tip: { x: number; y: number }; bears: boolean } {
+  const pose = gunPose(cutter.arcs, bearing);
+  const a = heading + quantizeAim(cutter.arcs, pose.aim, GIMBAL_STEPS);
+  const cos = Math.cos(heading);
+  const sin = Math.sin(heading);
+  const base = { x: Math.round(cutter.at[0] * cos - cutter.at[1] * sin) + 0, y: Math.round(cutter.at[0] * sin + cutter.at[1] * cos) + 0 };
+  const pixels: CutterPixel[] = [];
+  for (let t = 0; t <= 2; t++) {
+    const p = { x: Math.round(Math.sin(a) * t) + 0, y: Math.round(-Math.cos(a) * t) + 0, tip: t === 2 };
+    if (!pixels.some((q) => q.x === p.x && q.y === p.y)) pixels.push(p);
+  }
+  const lens = pixels[pixels.length - 1]!;
+  return { base, pixels, tip: { x: lens.x, y: lens.y }, bears: pose.bears };
 }
 
 /** Pixels a player's gun kicks back `ticksSince` ticks after it fired (null: no recent shot). */

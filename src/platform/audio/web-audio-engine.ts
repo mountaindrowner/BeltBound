@@ -6,6 +6,7 @@ import { FADE_SECONDS, layerGains } from '../../audio/routing.ts';
 import { effectFiles, loopPosition, mapPosition, takeFor, takeLevel, themeTakes, wantedTake, type Take } from '../../audio/samples.ts';
 import { loopSource, playSample, seamCheck, startSampleLoop } from '../../audio/sample-voice.ts';
 import { playCue, playVoice, startLoop, type LoopHandle } from '../../audio/synth.ts';
+import { bodyGate, CANNON_VARIANTS, nextVariant, renderCannonBody, variantSeed, type CannonFamily } from '../../audio/cannon-body.ts';
 import { SampleBank } from './sample-bank.ts';
 
 /**
@@ -202,10 +203,39 @@ export class WebAudioEngine {
     this.master.gain.setTargetAtTime(this.settings.muted ? 0 : 0.9, now, 0.05);
   }
 
+  /** Rendered low-end variants per gun family (M6-COMBAT-05), made on first use in this context. */
+  private readonly bodies = new Map<CannonFamily, AudioBuffer[]>();
+  /** Per cue: when its body last played (context seconds), which variant, and how many shots so far. */
+  private readonly bodyLast = new Map<string, { at: number; variant: number; shots: number }>();
+
+  /** A gun shot's synthesised low end under its sample (src/audio/cannon-body.ts): a seeded variant, thinned in rapid fire. */
+  private playBody(cueId: string, family: CannonFamily, gain: number): void {
+    if (!this.ctx || !this.groups) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const last = this.bodyLast.get(cueId) ?? { at: -Infinity, variant: 0, shots: 0 };
+    const gate = bodyGate((now - last.at) * 1000);
+    if (gate <= 0) return;
+    let set = this.bodies.get(family);
+    if (!set) {
+      set = Array.from({ length: CANNON_VARIANTS }, (_, n) => {
+        const data = renderCannonBody(family, ctx.sampleRate, variantSeed(family, n));
+        const buf = ctx.createBuffer(1, data.length, ctx.sampleRate);
+        buf.copyToChannel(data, 0);
+        return buf;
+      });
+      this.bodies.set(family, set);
+    }
+    const variant = nextVariant(last.variant, last.shots);
+    this.bodyLast.set(cueId, { at: now, variant, shots: last.shots + 1 });
+    playSample(ctx, this.groups.effects, set[variant]!, gain * gate, now + 0.005);
+  }
+
   /** Play a cue; `level` scales it for one side of a fight (src/audio/routing.ts `SHOT_LEVEL`, M6-COMBAT-03). */
   play(cueId: string, level = 1): void {
     const cue = this.cues.get(cueId);
     if (!cue || !this.ctx || !this.groups || this.ctx.state !== 'running') return;
+    if (cue.body) this.playBody(cue.id, cue.body.family, cue.body.gain * level);
     const pitch = VARIATION[this.variation++ % VARIATION.length]!;
     const buffer = cue.sample ? this.bank.get(cue.sample.file) : null;
     if (cue.sample && buffer) playSample(this.ctx, this.groups[cue.group], buffer, cue.sample.gain * level, this.ctx.currentTime + 0.005, cue.ui ? 1 : pitch);
@@ -596,6 +626,15 @@ export async function renderAll(manifest: AudioManifest, wantWav: boolean): Prom
     const ctx = new OfflineAudioContext(1, Math.ceil((cueDuration(cue) + 0.1) * rate), rate);
     playCue(ctx, chain(ctx, cue.group), cue, 0.01, 1);
     keep(cue.id, cue.group, await ctx.startRendering());
+    if (cue.body) {
+      // The gun's low end (M6-COMBAT-05), its first variant, through the same chain.
+      const data = renderCannonBody(cue.body.family, rate, variantSeed(cue.body.family, 0));
+      const b = new OfflineAudioContext(1, data.length + Math.ceil(0.05 * rate), rate);
+      const buf = b.createBuffer(1, data.length, rate);
+      buf.copyToChannel(data, 0);
+      playSample(b, chain(b, cue.group), buf, cue.body.gain, 0.01);
+      keep(`${cue.id}.body`, cue.group, await b.startRendering());
+    }
   }
   for (const loop of manifest.loops) {
     const ctx = new OfflineAudioContext(1, rate * 2, rate);

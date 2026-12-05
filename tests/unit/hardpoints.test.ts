@@ -51,10 +51,11 @@ describe('hardpoints match the art (M6-FIX-02)', () => {
       }
       flying++;
       const meta = art.sprites.get(def.sprite)!;
+      const clears = hull.slots.filter((s) => s.type === 'weapon').map((s) => s.clear);
       for (const bearing of [-2.5, -Math.PI / 2, -0.1, 0, 0.3, Math.PI / 2, 3]) {
         for (let beat = 0; beat < 6; beat++) {
           const a = hostileHardpoint(content, def, bearing, beat)!;
-          expect({ x: a[0], y: a[1] }, `${def.id} ${bearing} ${beat}`).toEqual(hostileGunAnchor(meta, def.mount.kind, bearing, beat));
+          expect({ x: a[0], y: a[1] }, `${def.id} ${bearing} ${beat}`).toEqual(hostileGunAnchor(meta, def.mount.kind, bearing, beat, clears));
         }
       }
     }

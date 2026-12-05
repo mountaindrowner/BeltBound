@@ -1,5 +1,6 @@
+import { aimWithin, arcsContain } from './arc-set.ts';
 import { SIM_HZ } from './clock.ts';
-import type { CombatRulesDef, Content, EnemyDef, HullMountKind, MountKind } from './content-types.ts';
+import type { ArcDef, CombatRulesDef, Content, EnemyDef, HullMountKind, MountKind } from './content-types.ts';
 import { normalizeAngle } from './flight.ts';
 import type { FittedWeapon, ShipStats } from './stats.ts';
 
@@ -21,7 +22,10 @@ export function relativeBearing(heading: number, x: number, y: number, tx: numbe
   return normalizeAngle(Math.atan2(tx - x, -(ty - y)) - heading);
 }
 
-/** Is a relative bearing (radians) inside one of this mount's arcs? */
+/**
+ * Is a relative bearing (radians) inside one of this mount kind's arcs (its cap)? Hired escorts fire by the cap alone;
+ * a gun on a hull hardpoint fires by its own arcs (`FittedWeapon.arcs`, M6-COMBAT-05), a hostile by `EnemyDef.arcs`.
+ */
 export function bearingInArc(rules: CombatRulesDef, kind: MountKind, bearing: number): boolean {
   return rules.mounts[kind].arcs.some((a) => Math.abs(normalizeAngle(bearing - a.centre * DEG)) <= (a.width * DEG) / 2 + EDGE);
 }
@@ -35,20 +39,7 @@ export function bearingInArc(rules: CombatRulesDef, kind: MountKind, bearing: nu
  * mount swivels on a ring, which the renderer draws, or gimbals in place.)
  */
 export function mountAim(rules: CombatRulesDef, kind: MountKind, bearing: number): number {
-  const mount = rules.mounts[kind];
-  if (bearingInArc(rules, kind, bearing)) return normalizeAngle(bearing);
-  let best = 0;
-  let bestOff = Infinity;
-  for (const a of mount.arcs) {
-    for (const edge of [a.centre - a.width / 2, a.centre + a.width / 2]) {
-      const off = Math.abs(normalizeAngle(bearing - edge * DEG));
-      if (off < bestOff) {
-        bestOff = off;
-        best = normalizeAngle(edge * DEG);
-      }
-    }
-  }
-  return best;
+  return aimWithin(rules.mounts[kind].arcs, bearing);
 }
 
 /** One fitted gun against one target: in reach, in arc, and where its mount points. */
@@ -57,16 +48,18 @@ export interface GunBearing {
   readonly mount: HullMountKind;
   readonly inRange: boolean;
   readonly inArc: boolean;
-  /** Where the gun points relative to the hull (radians): see `mountAim`. */
+  /** Where the gun points relative to the hull (radians): see `mountAim`, inside the gun's own arcs. */
   readonly aim: number;
 }
 
-/** Every fitted gun of the ship at (x, y, heading) against a target at (tx, ty) `distance` away, in slot order. */
+/**
+ * Every fitted gun of the ship at (x, y, heading) against a target at (tx, ty) `distance` away, in slot order. Each gun
+ * by its own hardpoint's arcs (M6-COMBAT-05: as far as its line of fire clears the hull, inside its mount's cap).
+ */
 export function gunBearings(content: Content, stats: ShipStats, ship: { readonly x: number; readonly y: number; readonly heading: number }, tx: number, ty: number, distance: number): GunBearing[] {
+  void content;
   const bearing = relativeBearing(ship.heading, ship.x, ship.y, tx, ty);
-  return stats.weapons.map((w) => {
-    return { weapon: w, mount: w.mount, inRange: distance <= w.def.range, inArc: bearingInArc(content.combat, w.mount, bearing), aim: mountAim(content.combat, w.mount, bearing) };
-  });
+  return stats.weapons.map((w) => ({ weapon: w, mount: w.mount, inRange: distance <= w.def.range, inArc: arcsContain(w.arcs, bearing), aim: aimWithin(w.arcs, bearing) }));
 }
 
 /** The guns that can fire on the target now: in reach and in arc (slot order). */
@@ -80,9 +73,10 @@ export function turnToward(heading: number, desired: number, maxTurn: number): n
   return normalizeAngle(heading + Math.max(-maxTurn, Math.min(maxTurn, diff))) + 0;
 }
 
-/** Can a hostile's guns bear on (tx, ty) from where it is, at its heading? */
+/** Can a hostile's guns bear on (tx, ty) from where it is, at its heading? By its own arcs (`EnemyDef.arcs`, M6-COMBAT-05). */
 export function hostileBears(rules: CombatRulesDef, def: EnemyDef, hostile: { readonly x: number; readonly y: number; readonly heading: number }, tx: number, ty: number): boolean {
-  return bearingInArc(rules, def.mount.kind, relativeBearing(hostile.heading, hostile.x, hostile.y, tx, ty));
+  void rules;
+  return arcsContain(def.arcs, relativeBearing(hostile.heading, hostile.x, hostile.y, tx, ty));
 }
 
 /**
@@ -91,7 +85,7 @@ export function hostileBears(rules: CombatRulesDef, def: EnemyDef, hostile: { re
  * turret, side or all-round mount flies its path, unless the target sits outside its arcs, when it turns to face.
  * Hostiles (`hostileFacing`) and hired escorts (src/domain/expeditions.ts, M6-FIX-02) both steer by it.
  */
-export function mountFacing(rules: CombatRulesDef, kind: MountKind, ship: { readonly x: number; readonly y: number }, along: number, tx: number, ty: number): number {
+export function mountFacing(rules: CombatRulesDef, kind: MountKind, ship: { readonly x: number; readonly y: number }, along: number, tx: number, ty: number, arcs: readonly ArcDef[] = rules.mounts[kind].arcs): number {
   const toward = Math.atan2(tx - ship.x, -(ty - ship.y));
   if (kind === 'fixed') return toward;
   if (kind === 'broadside') {
@@ -99,7 +93,7 @@ export function mountFacing(rules: CombatRulesDef, kind: MountKind, ship: { read
     const side = normalizeAngle(toward - along) >= 0 ? 1 : -1;
     return normalizeAngle(toward - side * (Math.PI / 2));
   }
-  return bearingInArc(rules, kind, normalizeAngle(toward - along)) ? along : toward;
+  return arcsContain(arcs, normalizeAngle(toward - along)) ? along : toward;
 }
 
 /**
@@ -107,7 +101,7 @@ export function mountFacing(rules: CombatRulesDef, kind: MountKind, ship: { read
  * this at its own rate (`hostileTurn`).
  */
 export function hostileFacing(rules: CombatRulesDef, def: EnemyDef, hostile: { readonly x: number; readonly y: number }, along: number, tx: number, ty: number): number {
-  return mountFacing(rules, def.mount.kind, hostile, along, tx, ty);
+  return mountFacing(rules, def.mount.kind, hostile, along, tx, ty, def.arcs);
 }
 
 /** A hostile's hull turning one tick toward `desired` at its mount's turn rate. */
@@ -148,17 +142,31 @@ export const HOSTILE_GUN_BEAT = 9;
  * Null for a creature or a construct (no hull, no hardpoints): its shots leave its centre.
  */
 export function hostileHardpoint(content: Content, def: EnemyDef, bearing: number, beat: number): readonly [number, number] | null {
-  let guns: (readonly [number, number])[] = [];
+  let all: { readonly at: readonly [number, number]; readonly clear: readonly ArcDef[] | undefined }[] = [];
   for (const hull of content.hulls.values()) {
     if (hull.sprite !== def.sprite) continue;
-    guns = hull.slots.flatMap((x) => (x.type === 'weapon' && x.at !== undefined ? [x.at] : []));
+    all = hull.slots.flatMap((x) => (x.type === 'weapon' && x.at !== undefined ? [{ at: x.at, clear: x.clear }] : []));
     break;
   }
-  if (guns.length === 0) return null;
+  if (all.length === 0) return null;
+  // Only guns whose line of fire to the target clears the hull (M6-COMBAT-05), when any does.
+  const clearing = all.filter((g) => g.clear === undefined || arcsContain(g.clear, bearing));
+  const guns = (clearing.length > 0 ? clearing : all).map((g) => g.at);
   if (def.mount.kind === 'broadside') {
     const side = guns.filter((a) => (bearing >= 0 ? a[0] > 0 : a[0] < 0));
     const pool = side.length > 0 ? side : guns;
     return pool[Math.abs(beat) % pool.length]!;
   }
   return guns[0]!;
+}
+
+/**
+ * Can the mining emitter cut a rock at (tx, ty) (M6-COMBAT-05: the cutter, like a gun, reaches as far as its beam clears
+ * the hull)? Measured from the emitter on the hull at its heading. A hull without cast arcs cuts all round.
+ */
+export function cutterBears(content: Content, hullId: string, ship: { readonly x: number; readonly y: number; readonly heading: number }, tx: number, ty: number): boolean {
+  const cutter = content.hulls.get(hullId)?.cutter ?? null;
+  if (cutter === null) return true;
+  const at = hardpointOffset(cutter.at, ship.heading);
+  return arcsContain(cutter.arcs, relativeBearing(ship.heading, ship.x + at.x, ship.y + at.y, tx, ty));
 }

@@ -1,4 +1,4 @@
-import type { CombatRulesDef, Content, HullClass, HullMountKind, ModuleDef, ModuleSize, TypeTable, WeaponDef } from './content-types.ts';
+import type { ArcDef, CombatRulesDef, Content, HullClass, HullMountKind, ModuleDef, ModuleSize, TypeTable, WeaponDef } from './content-types.ts';
 import { DAMAGE_TYPES } from './content-types.ts';
 import { defencesFor, type Defences } from './damage.ts';
 import { SIM_HZ } from './clock.ts';
@@ -12,6 +12,8 @@ export interface FittedWeapon {
   readonly def: WeaponDef;
   /** Its hardpoint's mount (the hull slot's): where it can fire (src/domain/arcs.ts). */
   readonly mount: HullMountKind;
+  /** Where it can fire (M6-COMBAT-05): its hardpoint's arcs, its mount's cap inside what the hull clears (src/domain/arcs.ts). */
+  readonly arcs: readonly ArcDef[];
 }
 
 export interface ShipStats {
@@ -123,7 +125,9 @@ export function evaluateFit(content: Content, hullId: string, fittedModuleIds: r
     scan = Math.max(scan, e.scanRange ?? 0);
     if (e.weapon) {
       const slot = slots[i] ?? `weapon-${weapons.length + 1}`;
-      weapons.push({ slot, module: id, def: e.weapon, mount: hull.slots.find((x) => x.id === slot)?.mount ?? 'fixed' });
+      const hardpoint = hull.slots.find((x) => x.id === slot);
+      const mount = hardpoint?.mount ?? 'fixed';
+      weapons.push({ slot, module: id, def: e.weapon, mount, arcs: hardpoint?.arcs ?? rules.mounts[mount].arcs });
     }
     pod += e.boarding ?? 0;
     if (e.miningRateMilli) miningHeat += e.heatPerSecond ?? 0;

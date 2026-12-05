@@ -141,8 +141,9 @@ describe('routing', () => {
     // Two heavy rounds a second (M6-COMBAT-01: slower, bigger starter shots).
     expect(playerFire(content, firing)).toEqual({ cue: 'combat.autocannon', perSecond: 2 });
     expect(playerFire(content, { ...firing, combat: { ...firing.combat, firing: false } })).toBeNull();
-    // Abeam of the fixed gun (out of its arc): silent.
-    const abeam = { x: s.ship.x + Math.cos(s.ship.heading) * 100, y: s.ship.y + Math.sin(s.ship.heading) * 100 };
+    // Abeam to port, where the Kestrel's own hull stands between its fixed gun and the target (out of its arc,
+    // M6-COMBAT-05): silent.
+    const abeam = { x: s.ship.x - Math.cos(s.ship.heading) * 100, y: s.ship.y - Math.sin(s.ship.heading) * 100 };
     expect(playerFire(content, { ...firing, encounter: { ...firing.encounter, enemy: { ...enemy, ...abeam } } })).toBeNull();
     expect(playerFire(content, { ...firing, encounter: { ...firing.encounter, enemy: { ...enemy, x: s.ship.x + 900 } } })).toBeNull();
   });

@@ -27,7 +27,12 @@ const sampleFile = z.string().regex(/^[a-z0-9.-]+\.(mp3|wav)$/);
 const sample = z.strictObject({ file: sampleFile, gain: z.number().min(0).max(2) });
 /** A looping sample: play to `loopEnd`, jump back to `loopStart` (seconds in the file). */
 const loopSample = z.strictObject({ file: sampleFile, gain: z.number().min(0).max(2), loopStart: z.number().min(0), loopEnd: z.number().positive() }).refine((s) => s.loopEnd - s.loopStart >= 0.5, 'a loop body must be at least 0.5 s');
-const cue = z.strictObject({ id: z.string().regex(/^[a-z]+\.[a-z-]+$/), group: z.enum(['effects', 'ambience', 'dialogue']), ui: z.boolean().default(false), gain: z.number().min(0).max(1), layers: z.array(layer).min(1).max(6), sample: sample.optional() });
+/**
+ * A synthesised low end played with the cue, sample or not (M6-COMBAT-05, src/audio/cannon-body.ts): the player's gun
+ * shots get a sub thump, a body and a crack by weapon family, at `gain` in the cue's group.
+ */
+const body = z.strictObject({ family: z.enum(['autocannon', 'railgun', 'plasma', 'pulse', 'ion']), gain: z.number().min(0).max(2) });
+const cue = z.strictObject({ id: z.string().regex(/^[a-z]+\.[a-z-]+$/), group: z.enum(['effects', 'ambience', 'dialogue']), ui: z.boolean().default(false), gain: z.number().min(0).max(1), layers: z.array(layer).min(1).max(6), sample: sample.optional(), body: body.optional() });
 const loopFilter = z.strictObject({ type: z.enum(['lowpass', 'highpass', 'bandpass']), freq: z.number().positive(), q: z.number().positive() });
 const loopLayer = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('tone'), wave: z.enum(['sine', 'square', 'sawtooth', 'triangle']), freq: z.number().min(20).max(12000), gain: z.number().min(0).max(1), filter: loopFilter.optional(), lfo: z.strictObject({ rate: z.number().positive().max(40), depth: z.number().min(0).max(1) }).optional() }),

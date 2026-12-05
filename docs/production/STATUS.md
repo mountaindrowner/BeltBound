@@ -2,6 +2,24 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-05 — cannon feel and wide gun arcs (M6-COMBAT-05, playtest phase P1)
+
+The owner after M6-COMBAT-03: the shots are not deep enough, the ship does not seem to blast, and guns (and the mining laser) should swivel wherever they do not cross the ship. Branch `m6-combat-05`. No save schema change. **Built, candidate: arcs, sound and blast wait for the owner.**
+
+- **Gun arcs from the hull.** `node tools/art/hull-arcs.ts` casts each gun hardpoint's and mining emitter's clear bearings from the compiled hull art into `content/hull-arcs.json` (checked by `validate:content`). A gun reaches its mount's base arcs plus every bearing inside its cap (fixed 180° forward, side mounts 300°, turrets 300° as before) its line of fire clears the hull. The Kestrel's fixed autocannon now swings from 46° to port round to dead abeam to starboard (was ±20°). Hostiles follow the same rule. Drawn guns turn the long way round rather than sweep across the hull; the arc-edge tick marks where the hull stops them.
+- **The mining emitter swivels** toward its rock inside the arcs its beam clears the hull; a rock behind parks it and the beam leaves the hull's edge, no longer drawn across the ship. Presentation only: mining itself is unchanged.
+- **Deep cannon shots.** A synthesised low end per weapon family under each of your shots (sub thump, body, crack; ≤ 300 ms, seeded, thinned in rapid fire). Low band 40–120 Hz up 9 dB (autocannon), 19 (pulse), 7 (ion), 10 (railgun), 12 (plasma); still well over a hostile shot.
+- **Blast.** Muzzle flash cone, expanding ring and smoke, sparks and a casing for cannon rounds; heavier slugs; the hull shoves a pixel; heavy guns kick the view a pixel (off under Reduce motion and with Screen effects off).
+
+### Verified
+- New tests: `tests/unit/arc-set.test.ts` (4), `tests/integration/hull-arcs.test.ts` (4: the caster on synthetic hulls, caps and base arcs kept, the cutter, nine content refusals), `tests/unit/cannon-body.test.ts` (4), `tests/unit/muzzle-blast.test.ts` (5); updated `firing-arcs`, `combat-clarity`, `audio` and `hardpoints` tests to the new rule (same intent: abeam across the hull still holds). `npm run check` exit 0 (88 files, 1,148 tests); `npm run build` exit 0.
+- Balance: `node tools/balance/ttk.ts` before and after are **identical** (every ordinary fight, boss and pacify row); the asserted boss windows pass.
+- Audio measured offline (`tools/audio/cannon-report.ts`, `docs/testing/evidence/m6-combat-05/after/cannon-report.md`) and in the browser render (`after/audio.json`).
+- Captures with `tools/qa/combat-clarity-capture.ts` (`QA_TICKET=m6-combat-05`, before from the base commit's build): phone 844×390 and PC 1600×900 stills and burst strips in `docs/testing/evidence/m6-combat-05/{before,after}/`. The evidence `report.md` could not be written as a file in this run; its content is in the ticket hand-off.
+
+### Not verified
+- Nobody has heard the low end on a phone speaker or seen the blast at play speed; levels by ear wait for the owner. The emitter's head is three pixels and hard to see at phone scale. The cast arcs of hulls other than the Kestrel and Jackal were checked only as data (`content/hull-arcs.json`), not in captures. `qa:capture` not run (as asked).
+
 ## 2026-12-04 — PIP's combat barks (M6-COMBAT-03c, playtest phase P1)
 
 The owner, asked whether PIP should say short lines in fights: "Minor lines or phrases". Merged from branch `m6-combat-03c`. No save schema change. **Built, candidate, unvoiced: the words wait for the owner, then voicing.**

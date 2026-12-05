@@ -1,0 +1,106 @@
+{
+  "windowMs": 300,
+  "rows": [
+    {
+      "gun": "module.weapon.autocannon-mk1",
+      "cue": "combat.autocannon",
+      "family": "autocannon",
+      "before": {
+        "rmsDb": -28.8,
+        "lowDb": -33,
+        "peakDb": -14.5
+      },
+      "after": {
+        "rmsDb": -21.1,
+        "lowDb": -24,
+        "peakDb": -8.5
+      },
+      "bodyAlone": {
+        "rmsDb": -21.2,
+        "lowDb": -23.9
+      }
+    },
+    {
+      "gun": "module.weapon.pulse-laser-mk1",
+      "cue": "combat.pulse-laser",
+      "family": "pulse",
+      "before": {
+        "rmsDb": -27.1,
+        "lowDb": -46.6,
+        "peakDb": -13.2
+      },
+      "after": {
+        "rmsDb": -23,
+        "lowDb": -27.4,
+        "peakDb": -9.2
+      },
+      "bodyAlone": {
+        "rmsDb": -25.1,
+        "lowDb": -27.4
+      }
+    },
+    {
+      "gun": "module.weapon.ion-cannon-mk1",
+      "cue": "combat.ion",
+      "family": "ion",
+      "before": {
+        "rmsDb": -24.5,
+        "lowDb": -30.9,
+        "peakDb": -13.7
+      },
+      "after": {
+        "rmsDb": -20.6,
+        "lowDb": -24.2,
+        "peakDb": -9.5
+      },
+      "bodyAlone": {
+        "rmsDb": -23.1,
+        "lowDb": -25.4
+      }
+    },
+    {
+      "gun": "module.weapon.railgun-mk1",
+      "cue": "combat.railgun",
+      "family": "railgun",
+      "before": {
+        "rmsDb": -23.4,
+        "lowDb": -35.3,
+        "peakDb": -10.6
+      },
+      "after": {
+        "rmsDb": -19.9,
+        "lowDb": -25.3,
+        "peakDb": -9.1
+      },
+      "bodyAlone": {
+        "rmsDb": -22.1,
+        "lowDb": -25.4
+      }
+    },
+    {
+      "gun": "module.weapon.plasma-lance-mk1",
+      "cue": "combat.plasma",
+      "family": "plasma",
+      "before": {
+        "rmsDb": -26.7,
+        "lowDb": -35.5,
+        "peakDb": -12.2
+      },
+      "after": {
+        "rmsDb": -20.3,
+        "lowDb": -23.6,
+        "peakDb": -8.9
+      },
+      "bodyAlone": {
+        "rmsDb": -21.5,
+        "lowDb": -24
+      }
+    }
+  ],
+  "hostile": {
+    "shotRmsDb": -36.9,
+    "shotLowDb": -40.5,
+    "withHitRmsDb": -28.9,
+    "withHitLowDb": -38.3
+  }
+}

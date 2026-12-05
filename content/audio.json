@@ -580,6 +580,10 @@
       "sample": {
         "file": "combat.autocannon.mp3",
         "gain": 0.327
+      },
+      "body": {
+        "family": "autocannon",
+        "gain": 0.55
       }
     },
     {
@@ -607,6 +611,10 @@
       "sample": {
         "file": "combat.pulse-laser.mp3",
         "gain": 0.378
+      },
+      "body": {
+        "family": "pulse",
+        "gain": 0.3
       }
     },
     {
@@ -646,6 +654,10 @@
       "sample": {
         "file": "combat.ion.mp3",
         "gain": 0.368
+      },
+      "body": {
+        "family": "ion",
+        "gain": 0.4
       }
     },
     {
@@ -1984,6 +1996,10 @@
       "sample": {
         "file": "combat.railgun.mp3",
         "gain": 0.502
+      },
+      "body": {
+        "family": "railgun",
+        "gain": 0.5
       }
     },
     {
@@ -2028,6 +2044,10 @@
       "sample": {
         "file": "combat.plasma.mp3",
         "gain": 0.43
+      },
+      "body": {
+        "family": "plasma",
+        "gain": 0.35
       }
     },
     {

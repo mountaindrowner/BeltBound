@@ -1,7 +1,8 @@
 import { HOSTILE_GUN_BEAT } from '../domain/arcs.ts';
 import { SIM_HZ } from '../domain/clock.ts';
 import { GUN_STAGGER } from '../domain/combat.ts';
-import type { MountKind, WeaponDef } from '../domain/content-types.ts';
+import { arcsContain } from '../domain/arc-set.ts';
+import type { ArcDef, MountKind, WeaponDef } from '../domain/content-types.ts';
 import { firesOn } from '../domain/damage.ts';
 import type { RegistrySprite } from './asset-registry.ts';
 import { rotateAnchor } from './pixel-math.ts';
@@ -151,11 +152,15 @@ export function easeGun(current: number, target: number, maxStep: number): numbe
  * Which of a hostile's art anchors its fire leaves from (it has one abstract gun in the simulation): the gun anchors
  * (`weapon-N`) on its sprite; a broadside fires from the flank facing the target (relative bearing sign), taking the
  * anchors on that side in turn; a fixed or turret mount from its first gun anchor; without gun anchors, the nose (a
- * creature's maw). Ship-local pixels from the pivot, ship facing north.
+ * creature's maw). Only guns whose line of fire clears the hull toward the target take part, when any does (M6-COMBAT-05:
+ * `clears[i]` is gun i's cast arcs from content/hull-arcs.json, as `hostileHardpoint` reads them). Ship-local pixels
+ * from the pivot, ship facing north.
  */
-export function hostileGunAnchor(meta: Pick<RegistrySprite, 'anchors' | 'pivot'>, mount: MountKind, bearing: number, beat: number): { x: number; y: number } {
-  const guns = meta.anchors.filter((a) => /^weapon-\d+$/.test(a.id)).sort((a, b) => Number(a.id.slice(7)) - Number(b.id.slice(7)));
-  if (guns.length === 0) return { x: 0, y: -meta.pivot[1] + 2 };
+export function hostileGunAnchor(meta: Pick<RegistrySprite, 'anchors' | 'pivot'>, mount: MountKind, bearing: number, beat: number, clears: readonly (readonly ArcDef[] | undefined)[] = []): { x: number; y: number } {
+  const all = meta.anchors.filter((a) => /^weapon-\d+$/.test(a.id)).sort((a, b) => Number(a.id.slice(7)) - Number(b.id.slice(7)));
+  if (all.length === 0) return { x: 0, y: -meta.pivot[1] + 2 };
+  const clearing = all.filter((_, i) => clears[i] === undefined || arcsContain(clears[i]!, bearing));
+  const guns = clearing.length > 0 ? clearing : all;
   if (mount === 'broadside') {
     const side = guns.filter((a) => (bearing >= 0 ? a.x > 0 : a.x < 0));
     const pool = side.length > 0 ? side : guns;

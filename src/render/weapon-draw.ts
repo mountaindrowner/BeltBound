@@ -13,7 +13,7 @@ type G = Phaser.GameObjects.Graphics;
  * theirs a diamond head, outlined coral, with a broken trail. `core` is the weapon's own colour; `length` its dash.
  * `rimmed` (the player's own guns, M6-COMBAT-03): a dark rim under the outline and a longer, brighter trail.
  */
-export function drawBolt(g: G, side: ShotSide, x0: number, y0: number, x1: number, y1: number, progress: number, core: number, length: number, rimmed = false): void {
+export function drawBolt(g: G, side: ShotSide, x0: number, y0: number, x1: number, y1: number, progress: number, core: number, length: number, rimmed = false, slug = false): void {
   const look = SIDE_LOOKS[side];
   const d = Math.hypot(x1 - x0, y1 - y0) || 1;
   const ux = (x1 - x0) / d;
@@ -36,6 +36,12 @@ export function drawBolt(g: G, side: ShotSide, x0: number, y0: number, x1: numbe
     // Outline first (3 px wide), the core on top (1 px): a pale dash in a teal border.
     g.lineStyle(3, look.outline, 1).lineBetween(tx, ty, hx, hy);
     g.lineStyle(1, core, 1).lineBetween(tx, ty, hx, hy);
+    // A cannon's slug (M6-COMBAT-05): a hot 3-pixel head in the outline colour round a core square, so it reads heavy.
+    if (slug) {
+      if (rimmed) g.fillStyle(look.rim, 1).fillRect(hx - 2, hy - 2, 5, 5);
+      g.fillStyle(look.outline, 1).fillRect(hx - 1, hy - 1, 3, 3);
+      g.fillStyle(core, 1).fillRect(hx, hy, 1, 1);
+    }
   } else {
     // A diamond: a coral border round a hot core pixel.
     g.fillStyle(look.rim, 1).fillRect(hx - 1, hy - 2, 3, 5).fillRect(hx - 2, hy - 1, 5, 3);

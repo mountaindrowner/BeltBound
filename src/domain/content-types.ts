@@ -154,7 +154,28 @@ export interface HullDef {
    * hardpoint sits on the hull (`at`, world units from the hull's pivot with the ship facing north, x right, y down:
    * the art's slot anchor, kept equal to it by tests/unit/hardpoints.test.ts). Missiles leave from there (M6-FIX-02).
    */
-  readonly slots: readonly { readonly id: string; readonly type: SlotType; readonly mount?: HullMountKind | undefined; readonly at?: readonly [number, number] | undefined }[];
+  readonly slots: readonly HullSlotDef[];
+  /**
+   * The mining emitter (M6-COMBAT-05): where the cutter beam leaves the hull (the art's first `beam` anchor, else the
+   * nose) and the bearings it can cut without its beam crossing the hull (content/hull-arcs.json). Null without a
+   * mining slot, or for content loaded without hull arcs (then the cutter reaches all round).
+   */
+  readonly cutter: { readonly at: readonly [number, number]; readonly arcs: readonly ArcDef[] } | null;
+}
+
+/** One slot of a hull. */
+export interface HullSlotDef {
+  readonly id: string;
+  readonly type: SlotType;
+  readonly mount?: HullMountKind | undefined;
+  readonly at?: readonly [number, number] | undefined;
+  /**
+   * Weapon slots (M6-COMBAT-05): the bearings its line of fire clears the hull (content/hull-arcs.json, cast from the
+   * art by tools/art/hull-arcs.ts) and where its gun can fire: that clearance inside its mount kind's cap
+   * (content/combat.json `mounts`). Absent for content loaded without hull arcs: the cap alone.
+   */
+  readonly clear?: readonly ArcDef[] | undefined;
+  readonly arcs?: readonly ArcDef[] | undefined;
 }
 
 export interface StationDef {
@@ -367,6 +388,11 @@ export interface EnemyDef {
   readonly weapon: WeaponDef;
   /** Where its guns sit and how fast it turns to bring them to bear (M6-COMBAT-01). */
   readonly mount: EnemyMountDef;
+  /**
+   * Where its guns can fire (M6-COMBAT-05): its mount kind's cap, inside the bearings its hull's gun hardpoints clear
+   * (the hull whose art it flies, content/hull-arcs.json); the cap alone for a creature or a construct.
+   */
+  readonly arcs: readonly ArcDef[];
   readonly bounty: number;
   /** The hull a successful boarding adds to your hangar. */
   readonly captureHull: string | null;
@@ -674,7 +700,10 @@ export interface ArcDef {
 
 export interface MountRuleDef {
   readonly name: string;
+  /** The reach every gun on this mount always has (M6-COMBAT-01); the whole reach of hired escorts and creatures. */
   readonly arcs: readonly ArcDef[];
+  /** The widest a gun on this mount may swivel where its hardpoint clears the hull (M6-COMBAT-05); absent = `arcs`. */
+  readonly cap?: readonly ArcDef[] | undefined;
   /** The gun swivels to follow its target inside its arcs (drawn turning); a fixed gun only nudges its bolts. */
   readonly tracks: boolean;
 }

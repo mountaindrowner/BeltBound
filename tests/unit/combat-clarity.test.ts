@@ -14,7 +14,8 @@ import { createNewGame } from '../../src/domain/new-game.ts';
 import type { EnemyState, GameEvent, GameState } from '../../src/domain/state.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { aimSteps, EDGE_TICK_BRIGHT, EDGE_TICK_BRIGHT_MS, EDGE_TICK_COLOUR, EDGE_TICK_RIM, edgeTickColour, GIMBAL_STEPS, GUN_PARKED_TINT, gunPose, quantizeAim, recoilPixels } from '../../src/render/gun-pose.ts';
+import { aimSteps, easeWithin, EDGE_TICK_BRIGHT, EDGE_TICK_BRIGHT_MS, EDGE_TICK_COLOUR, EDGE_TICK_RIM, edgeTickColour, GIMBAL_STEPS, GUN_PARKED_TINT, gunPose, quantizeAim, recoilPixels } from '../../src/render/gun-pose.ts';
+import { arcsContain } from '../../src/domain/arc-set.ts';
 import { brackets, firingMarks, lockNotches, SHOT_SNAP, snapFor } from '../../src/render/lock-reticle.ts';
 import { HEADING_STEPS } from '../../src/render/pixel-math.ts';
 import { shotScale } from '../../src/render/weapon-fx.ts';
@@ -178,7 +179,7 @@ describe('a gun shows what it can reach', () => {
     const step = (Math.PI * 2) / GIMBAL_STEPS;
     const poses = new Set<number>();
     for (const a of sweep) {
-      const q = quantizeAim(rules, 'fixed', a, aimSteps(false));
+      const q = quantizeAim(rules.mounts.fixed.arcs, a, aimSteps(false));
       expect(Math.abs(q)).toBeLessThanOrEqual(20 * DEG + 1e-9);
       expect(Math.abs(q / step - Math.round(q / step))).toBeLessThan(1e-9);
       poses.add(Math.round(q / step));
@@ -189,28 +190,54 @@ describe('a gun shows what it can reach', () => {
   it('a turret swivels in the hull headings and parks at its limit for a target behind it', () => {
     const step = (Math.PI * 2) / HEADING_STEPS;
     for (const a of sweep) {
-      const q = quantizeAim(rules, 'turret', a, aimSteps(true));
+      const q = quantizeAim(rules.mounts.turret.arcs, a, aimSteps(true));
       expect(bearingInArc(rules, 'turret', q)).toBe(true);
       expect(Math.abs(q / step - Math.round(q / step))).toBeLessThan(1e-9);
     }
-    const behind = gunPose(rules, 'turret', 179 * DEG);
+    const behind = gunPose(rules.mounts.turret.arcs, 179 * DEG);
     expect(behind.bears).toBe(false);
     expect(behind.aim).toBeCloseTo(150 * DEG, 6);
-    expect(quantizeAim(rules, 'turret', behind.aim, HEADING_STEPS)).toBeCloseTo(146.25 * DEG, 6);
-    expect(gunPose(rules, 'turret', 90 * DEG)).toEqual({ aim: 90 * DEG, bears: true });
+    expect(quantizeAim(rules.mounts.turret.arcs, behind.aim, HEADING_STEPS)).toBeCloseTo(146.25 * DEG, 6);
+    expect(gunPose(rules.mounts.turret.arcs, 90 * DEG)).toEqual({ aim: 90 * DEG, bears: true });
   });
 
   it('a side mount covers its own flank only; across the hull it parks on an edge of its arc', () => {
-    const across = gunPose(rules, 'starboard', -90 * DEG);
+    const across = gunPose(rules.mounts.starboard.arcs, -90 * DEG);
     expect(across.bears).toBe(false);
     expect(bearingInArc(rules, 'starboard', across.aim)).toBe(true);
-    for (const a of sweep) expect(bearingInArc(rules, 'port', quantizeAim(rules, 'port', a, aimSteps(true)))).toBe(true);
+    for (const a of sweep) expect(bearingInArc(rules, 'port', quantizeAim(rules.mounts.port.arcs, a, aimSteps(true)))).toBe(true);
   });
 
   it('at rest a fixed gun points along its mount, the rest forward', () => {
-    expect(gunPose(rules, 'fixed', null)).toEqual({ aim: 0, bears: true });
-    expect(gunPose(rules, 'turret', null)).toEqual({ aim: 0, bears: true });
-    expect(gunPose(rules, 'fixed', 30 * DEG)).toEqual({ aim: 20 * DEG, bears: false });
+    expect(gunPose(rules.mounts.fixed.arcs, null)).toEqual({ aim: 0, bears: true });
+    expect(gunPose(rules.mounts.turret.arcs, null)).toEqual({ aim: 0, bears: true });
+    expect(gunPose(rules.mounts.fixed.arcs, 30 * DEG)).toEqual({ aim: 20 * DEG, bears: false });
+    // A side gun whose arcs leave out the nose rests at the nearest it gets to forward.
+    expect(gunPose([{ centre: 90, width: 120 }], null).aim).toBeCloseTo(30 * DEG, 9);
+  });
+
+  it('a wide gun on its hull (M6-COMBAT-05) swings round by the nose, never across the hull, and parks where the hull blocks it', () => {
+    // The Kestrel's fixed gun: its hardpoint clears 46° to port round to dead abeam to starboard.
+    const kestrel = content.hulls.get('hull.union.kestrel')!.slots.find((s) => s.id === 'weapon-1')!.arcs!;
+    expect(gunPose(kestrel, 80 * DEG)).toEqual({ aim: 80 * DEG, bears: true });
+    const astern = gunPose(kestrel, 170 * DEG);
+    expect(astern.bears).toBe(false);
+    expect(astern.aim).toBeCloseTo(90 * DEG, 6);
+    expect(gunPose(kestrel, -120 * DEG).aim).toBeCloseTo(-46 * DEG, 6);
+    for (const a of sweep) expect(arcsContain(kestrel, quantizeAim(kestrel, a, aimSteps(false)))).toBe(true);
+    // A turret blind astern swinging from one quarter to the other goes the long way, by the nose, a step at a time.
+    const turret = rules.mounts.turret.arcs;
+    let angle = 140 * DEG;
+    const path: number[] = [];
+    for (let i = 0; i < 200 && Math.abs(angle - -140 * DEG) > 1e-9; i++) {
+      angle = easeWithin(turret, angle, -140 * DEG, 5 * DEG);
+      path.push(angle);
+      expect(arcsContain(turret, angle)).toBe(true);
+    }
+    expect(angle).toBeCloseTo(-140 * DEG, 9);
+    expect(path.some((a) => Math.abs(a) < 3 * DEG)).toBe(true);
+    // All round, the short way (across the stern).
+    expect(easeWithin([{ centre: 0, width: 360 }], 170 * DEG, -170 * DEG, 5 * DEG)).toBeCloseTo(175 * DEG, 9);
   });
 
   it('recoil: one or two pixels for a tick or two, none under Reduce motion', () => {
