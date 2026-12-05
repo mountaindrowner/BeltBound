@@ -2,6 +2,36 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-05 — the owner's hardpoints (M6-HARDPOINTS-01, P9 ships)
+
+The owner marked guns, extra spots and mining emitters on all 31 hulls (Hardpoint Grid, `docs/design/hardpoints/owner-marks-2026-12-05.json`). They then explained the intent: symmetry where the ship is symmetric, and guns on top of the ship that fire in any direction. Branch `m6-hardpoints-01`. **Save schema 27.** **Built, candidate: placements, mount kinds, the Maw retune and the extra spots wait for the owner.** The rules and numbers are in DECISIONS.
+
+- **Hardpoints from the marks.** `node tools/art/hardpoint-plan.ts` reads the taps and applies the notes' shifts. It mirrors pairs exactly about each symmetric hull's axis, puts centre marks on the axis, and keeps the five asymmetric hulls (Jackal, Sifter, Gnat, Chimera, Shade) as placed. It moves points onto solid hull, then picks the mount: a gun on top is a **turret** (now 360°); an edge gun is **port**, **starboard** or **fixed** at the nose. The plan (`content/hardpoint-plan.json`, every move as a remark) is applied to `content/hulls.json` and to the hull recipes' anchors. Arcs are recast and art recompiled (no pixel hash changed).
+- **Mining: one emitter per slot.** Each mining slot has its own emitter and cast arcs; each fitted laser draws its own head and beam. The mining rate rule is unchanged. Slot counts moved with the marks: Burro 1 → 2, Jackal 0 → 2, Dredger 3 → 2, Titan 5 → 4, Worldbreaker 6 → 4, Mothership 0 → 2, and others (table in `docs/testing/evidence/m6-hardpoints-01/mining-economy.md`). The Mule had no mining marks and keeps its one slot (owner question).
+- **Extra spots, planned only.** 68 spots across the hulls, each `{id, mount, at, size}`, sized to the class's largest (S, M, L, L). The loader validates them and their arcs are cast. `withOpenedSpots` makes an opened spot an ordinary weapon slot. Nothing in the game opens one yet: buying them is M6-HARDPOINTS-02.
+- **The Jackal has 2 guns** (both starboard) where it had 3, kept by the owner's decision ("We should be able to upgrade it. With fists.", read as fees). Boss-window tests fly the intended chapter 4–6 pilot: a Jackal with one bought spot holding the old third gun.
+- **Save schema 27.** A v26 save's module fitted to a slot its hull lost (Jackal weapon-3, Chimera weapons 3–6, Worldbreaker weapons 3–4 and lasers 5–6…) is unfitted and kept, on the flown ship and in the hangar.
+- **Comet Maw hull 8,800 → 13,000.** With the owner's placement the intended fit's fight fell from 5.9 to 3.7 min: the railgun now bears 94% of the time, against 55%. The retune brings it back to 6.1 (window 5–8 unchanged).
+
+### Verified
+- `tests/unit/hardpoint-plan.test.ts` (10 tests). It covers note shifts, the mirror axis, solidity and snapping, mount kinds, and pairs, centres, spreads, shifts and asymmetric hulls on synthetic masks. It also holds the tracked plan, `content/hulls.json` and the recipes equal to a recompute, puts every mining emitter and extra spot on its hull and on its art anchors, and checks the spot sizes.
+- `tests/integration/hardpoints-v27.test.ts` (7 tests). It covers the v26 fixture's migration (written by the dc08e61 build), its round trip, `fitOnHull`, a refused ghost fit, extra spots that cannot be fitted, `withOpenedSpots` (fit, power, firing), and loader refusals.
+- Chapter and combat tests re-piloted (DECISIONS). No bound loosened. `assertInvariants` now also refuses a fitted slot the hull lacks.
+- `npm run check` exit 0 (93 files, 1,232 tests; 17 new); `npm run build` exit 0 (the usual chunk-size warning). `node tools/art/hardpoint-plan.ts --check` passes; `art:compile -- --update-hashes` changed no hash.
+- `node tools/balance/ttk.ts` before and after (`docs/testing/evidence/m6-hardpoints-01/ttk-{before,after}.md`). Every old Jackal fit is shown three ways (Jackal now, Jackal with a spot, Shade). Duels against every non-Jackal pilot are unchanged.
+- Economy harness, 8 seeds × 90 min (`mining-economy.md`): the miner's and contractor's mining income falls 3% and 11%, because the Dredger has 2 cutters. They buy the same ships in the same order.
+- Review sheets from the compiled art (`tools/qa/hardpoint-sheet.ts`, 4x): `contact-sheet-after.png` (31 hulls with the owner's taps), `before/contact-sheet-before.png`, `before-after-pairs.png` (8 hulls), and `extras-filled.png` (6 hulls, every spot filled, presentation only).
+- Phone-size capture of the production build (`node tools/qa/hardpoint-capture.ts`, 844×390, DPR 2, `capture/`): the Hammerhead and Titan cutting with four beams from four emitters, the Hammerhead with two of four fitted, the Jackal's two starboard guns, and the Bastion's turret firing astern. Ore accrues, raider shields fall, no console errors.
+
+### Not verified
+- Not seen on a device or in motion by a person (headless stills only). `qa:capture` not run.
+- The hull descriptions and Mara's voiced line still state the old counts. Corrections are proposed for the owner and not applied.
+- The reading "fists" = fees is unconfirmed.
+- The ch4 unarmoured Jackal AC+PL with the ION in a spot no longer beats the Maw (34 overheats). No test flies that fit.
+- The bare 2-gun Jackal takes 8.46 min on the Crownbreaker with the test pilot. That is over its 3–8 window, so the window test flies the one-spot Jackal.
+- The economy run is short (8 seeds) and never reaches the Titan or Worldbreaker.
+- The evidence `report.md` could not be written as a file in this run; its content is in the ticket hand-off.
+
 ## 2026-12-05 — shields that look like shields (M6-SHIELD-01, playtest phase P1)
 
 The owner: "…and also the way that shields look, because right now they don't look like much." Branch `m6-shield-01`. Render only: no domain rule, content or save schema change. **Built, candidate: the look waits for the owner.**

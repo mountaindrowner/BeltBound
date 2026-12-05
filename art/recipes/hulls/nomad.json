@@ -137,6 +137,12 @@
     "............................................................"
   ],
   "anchors": [
+    { "id": "weapon-1", "type": "utility", "x": 0, "y": -22, "layer": 30 },
+    { "id": "weapon-2", "type": "utility", "x": -24, "y": -14, "layer": 30 },
+    { "id": "weapon-3", "type": "utility", "x": 24, "y": -14, "layer": 30 },
+    { "id": "weapon-4", "type": "utility", "x": 0, "y": 2, "layer": 30 },
+    { "id": "mining-1", "type": "mining", "x": -15, "y": -30, "layer": 30 },
+    { "id": "mining-2", "type": "mining", "x": 15, "y": -30, "layer": 30 },
     { "id": "exhaust-1", "type": "exhaust", "x": -14, "y": 45, "layer": 5 },
     { "id": "exhaust-2", "type": "exhaust", "x": -6, "y": 45, "layer": 5 },
     { "id": "exhaust-3", "type": "exhaust", "x": 6, "y": 45, "layer": 5 },
@@ -145,10 +151,6 @@
     { "id": "tool-1", "type": "mining", "x": -14, "y": -35, "layer": 30 },
     { "id": "tool-2", "type": "mining", "x": 14, "y": -35, "layer": 30 },
     { "id": "beam", "type": "beam", "x": -14, "y": -36, "layer": 50 },
-    { "id": "weapon-1", "type": "utility", "x": -9, "y": -24, "layer": 30 },
-    { "id": "weapon-2", "type": "utility", "x": 9, "y": -24, "layer": 30 },
-    { "id": "weapon-3", "type": "utility", "x": -22, "y": -13, "layer": 30 },
-    { "id": "weapon-4", "type": "utility", "x": 22, "y": -13, "layer": 30 },
     { "id": "utility-1", "type": "utility", "x": -8, "y": 3, "layer": 25 },
     { "id": "utility-2", "type": "utility", "x": 8, "y": 3, "layer": 25 },
     { "id": "utility-3", "type": "utility", "x": -8, "y": 19, "layer": 25 },

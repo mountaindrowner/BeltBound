@@ -217,8 +217,8 @@ describe('save schema 26: side thrusters', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
-    expect(SAVE_SCHEMA_VERSION).toBe(26);
-    expect(s.schemaVersion).toBe(26);
+    expect(SAVE_SCHEMA_VERSION).toBe(27);
+    expect(s.schemaVersion).toBe(27);
     expect(s.systems.strafe).toEqual({ readyTick: 0, side: null });
     // Everything the fight had is as written.
     expect({ ...s.systems, strafe: undefined }).toEqual(raw.systems);
@@ -234,7 +234,7 @@ describe('save schema 26: side thrusters', () => {
     const s = flying();
     const forge = (strafe: unknown): string => {
       const payload = JSON.stringify({ ...JSON.parse((JSON.parse(encodeSave(s, 2, 1)) as { payload: string }).payload), systems: { ...s.systems, strafe } });
-      return JSON.stringify({ schemaVersion: 26, contentVersion: s.contentVersion, revision: 2, savedAtUtcMs: 1, checksum: checksum(payload), payload });
+      return JSON.stringify({ schemaVersion: SAVE_SCHEMA_VERSION, contentVersion: s.contentVersion, revision: 2, savedAtUtcMs: 1, checksum: checksum(payload), payload });
     };
     expect(decodeSave(forge({ readyTick: s.tick + 60 * 30 + 1, side: 'left' }), content)).toMatchObject({ ok: false, detail: 'the side thrusters are inconsistent' });
     expect(decodeSave(forge({ readyTick: 0, side: 'up' }), content)).toMatchObject({ ok: false });

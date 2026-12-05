@@ -20,7 +20,7 @@ import type { EnemyState } from '../domain/state.ts';
 import { kitPlacements, tracerStyle, weaponMounts } from './weapon-mounts.ts';
 import { barrelLength, boltsInFlight, flightTicks, HOSTILE_BOLT_EVERY, HOSTILE_BOLT_SPEED, HOSTILE_CORE, hostileGunAnchor, launchingGun, missileDrawPoint, missileLaunchTick, missKey, missLift, missLine, muzzleOffset, shotScale, type ShotSide } from './weapon-fx.ts';
 import { drawBeam, drawBolt, drawBoltShadow, drawFlash, drawMissile } from './weapon-draw.ts';
-import { gunBearings, hardpointOffset, HOSTILE_GUN_BEAT, hostileBears, hostileHardpoint, relativeBearing, slotHardpoint } from '../domain/arcs.ts';
+import { gunBearings, hardpointOffset, HOSTILE_GUN_BEAT, hostileBears, hostileHardpoint, miningEmitters, relativeBearing, slotHardpoint } from '../domain/arcs.ts';
 import { aimSteps, cutterHead, easeWithin, EDGE_TICK_RIM, edgeTickColour, GUN_PARKED_TINT, gunPose, quantizeAim, recoilPixels } from './gun-pose.ts';
 import { brackets, firingMarks, lockNotches, snapFor, type Segment } from './lock-reticle.ts';
 import { gunArcs } from '../domain/arc-set.ts';
@@ -2657,48 +2657,57 @@ export class FlightScene extends Phaser.Scene {
       g.lineStyle(1, state.tick % 6 < 3 ? 0xef8269 : 0xffd6a8, 1).lineBetween(bx, by, Math.round(bx + ((rock.x - bx) / dist) * reach), Math.round(by + ((rock.y - by) / dist) * reach));
     }
 
-    // The mining emitter (M6-COMBAT-05): a small head on the cutter's anchor that swivels toward the selected rock inside
-    // the arcs its beam clears the hull (content/hull-arcs.json), and parks at its limit (ochre tip) when the rock is
-    // where its beam would cross the ship. Shown while a rock is selected. Presentation only: the simulation cuts as before.
-    const cutter = game.content.hulls.get(state.hullId)?.cutter ?? null;
+    // The mining emitters (M6-COMBAT-05, M6-HARDPOINTS-01): one small head per fitted mining module, on its own slot's
+    // emitter, that swivels toward the selected rock inside the arcs its beam clears the hull (content/hull-arcs.json)
+    // and parks at its limit (ochre tip) when the rock is where its beam would cross the ship. Shown while a rock is
+    // selected; each fitted module cuts with its own beam. Presentation only: the simulation cuts as before (the mining
+    // rate is the fitted modules' sum, src/domain/stats.ts).
+    const hullDef = game.content.hulls.get(state.hullId);
     const rock = state.asteroids.find((a) => a.id === state.target);
-    const cutAt = cutter === null ? null : rotateAnchor(cutter.at[0], cutter.at[1], heading);
-    const emitter = cutter === null || cutAt === null || rock === undefined || state.dockedAt !== null ? null : cutterHead(cutter, heading, relativeBearing(heading, sx + cutAt.x, sy + cutAt.y, rock.x, rock.y));
-    if (emitter !== null && this.ship.visible) {
-      const ox = sx + emitter.base.x;
-      const oy = sy + emitter.base.y;
-      g.fillStyle(EDGE_TICK_RIM, 1);
-      for (const p of emitter.pixels) g.fillRect(ox + p.x - 1, oy + p.y - 1, 3, 3);
-      for (const p of emitter.pixels) g.fillStyle(p.tip ? (emitter.bears ? 0xffd6a8 : 0xe2ad58) : 0xa7bbc4, 1).fillRect(ox + p.x, oy + p.y, 1, 1);
+    const emitters = hullDef === undefined || rock === undefined || state.dockedAt !== null ? [] : miningEmitters(hullDef).filter((e) => state.fit[e.slot] !== undefined);
+    const heads = emitters.map((e) => {
+      const at = rotateAnchor(e.at[0], e.at[1], heading);
+      return { at, head: cutterHead(e, heading, relativeBearing(heading, sx + at.x, sy + at.y, rock!.x, rock!.y)) };
+    });
+    if (this.ship.visible) {
+      for (const { head } of heads) {
+        const ox = sx + head.base.x;
+        const oy = sy + head.base.y;
+        g.fillStyle(EDGE_TICK_RIM, 1);
+        for (const p of head.pixels) g.fillRect(ox + p.x - 1, oy + p.y - 1, 3, 3);
+        for (const p of head.pixels) g.fillStyle(p.tip ? (head.bears ? 0xffd6a8 : 0xe2ad58) : 0xa7bbc4, 1).fillRect(ox + p.x, oy + p.y, 1, 1);
+      }
     }
     if (state.mining.active && target) {
-      // Beam from the cutter's emitter head (its tip) to the rock face; with the rock where the head cannot turn, from
-      // the hull's edge facing it, so the beam is never drawn across the ship.
-      const beam = this.shipMeta.anchors.find((a) => a.type === 'beam') ?? { x: 0, y: -this.shipMeta.pivot[1] };
-      const off = rotateAnchor(beam.x, beam.y, heading);
-      let bx = sx + Math.round(off.x);
-      let by = sy + Math.round(off.y);
-      if (emitter !== null && emitter.bears) {
-        bx = sx + emitter.base.x + emitter.tip.x;
-        by = sy + emitter.base.y + emitter.tip.y;
-      } else if (emitter !== null) {
-        const rim = Math.max(4, this.shipMeta.collisionRadius ?? Math.max(this.shipMeta.size[0], this.shipMeta.size[1]) / 2);
-        const t = Math.hypot(target.x - sx, target.y - sy) || 1;
-        bx = Math.round(sx + ((target.x - sx) / t) * rim);
-        by = Math.round(sy + ((target.y - sy) / t) * rim);
+      // A beam from each fitted emitter's head (its tip) to the rock face; with the rock where a head cannot turn, from
+      // the hull's edge facing it, so no beam is drawn across the ship. A hull with no emitter data cuts from its nose.
+      const fallback = this.shipMeta.anchors.find((a) => a.type === 'beam') ?? { x: 0, y: -this.shipMeta.pivot[1] };
+      const origins: { x: number; y: number }[] = heads.length === 0 ? [{ x: sx + Math.round(rotateAnchor(fallback.x, fallback.y, heading).x), y: sy + Math.round(rotateAnchor(fallback.x, fallback.y, heading).y) }] : [];
+      const rim = Math.max(4, this.shipMeta.collisionRadius ?? Math.max(this.shipMeta.size[0], this.shipMeta.size[1]) / 2);
+      let parked = false;
+      for (const { head } of heads) {
+        if (head.bears) origins.push({ x: sx + head.base.x + head.tip.x, y: sy + head.base.y + head.tip.y });
+        else if (!parked) {
+          // Every parked head shares the one beam from the hull's edge (several there would draw one thick line).
+          parked = true;
+          const t = Math.hypot(target.x - sx, target.y - sy) || 1;
+          origins.push({ x: Math.round(sx + ((target.x - sx) / t) * rim), y: Math.round(sy + ((target.y - sy) / t) * rim) });
+        }
       }
-      const d = Math.hypot(target.x - bx, target.y - by) || 1;
-      const reach = Math.max(0, d - target.radius * 0.7);
-      const ex = Math.round(bx + ((target.x - bx) / d) * reach);
-      const ey = Math.round(by + ((target.y - by) / d) * reach);
       const pulse = state.tick % 6 < 3;
-      g.lineStyle(3, pulse ? 0xc35454 : 0xef8269, 0.9).lineBetween(bx, by, ex, ey);
-      g.lineStyle(1, 0xffd6a8, 1).lineBetween(bx, by, ex, ey);
-      // Endpoint sparks, positions derived from the tick (no gameplay effect).
-      for (let i = 0; i < 4; i++) {
-        const k = (state.tick * 7 + i * 13) % 11;
-        g.fillStyle(i % 2 ? 0xffe1a0 : 0xffffff, 1).fillRect(ex + (k % 5) - 2, ey + ((k * 3) % 5) - 2, 1, 1);
-      }
+      origins.forEach(({ x: bx, y: by }, i) => {
+        const d = Math.hypot(target.x - bx, target.y - by) || 1;
+        const reach = Math.max(0, d - target.radius * 0.7);
+        const ex = Math.round(bx + ((target.x - bx) / d) * reach);
+        const ey = Math.round(by + ((target.y - by) / d) * reach);
+        g.lineStyle(3, pulse ? 0xc35454 : 0xef8269, 0.9).lineBetween(bx, by, ex, ey);
+        g.lineStyle(1, 0xffd6a8, 1).lineBetween(bx, by, ex, ey);
+        // Endpoint sparks, positions derived from the tick and the beam (no gameplay effect).
+        for (let k = 0; k < 4; k++) {
+          const n = (state.tick * 7 + k * 13 + i * 5) % 11;
+          g.fillStyle(k % 2 ? 0xffe1a0 : 0xffffff, 1).fillRect(ex + (n % 5) - 2, ey + ((n * 3) % 5) - 2, 1, 1);
+        }
+      });
     }
 
     // Edge markers for off-screen places: square = station, diamond = contact, triangle = current target.

@@ -193,7 +193,8 @@ function mine(state: GameState, resource: string, units: number, near: { x: numb
 /**
  * A pilot who has just filed Kepler's credentials (3.3 done by paying Kade): chapters 1–3 complete, the home
  * claim staked with a refinery, a Kestrel (mining laser, autocannon, cargo rack) in flight in Narrow Crossing
- * by the Cinder lane, and the Jackal from 3.2 parked at Crown Watch with three guns.
+ * by the Cinder lane, and the Jackal from 3.2 parked at Crown Watch with its two guns (M6-HARDPOINTS-01: the ion cannon
+ * it carried on its old third mount is in storage).
  */
 function chapterThreeDone(credits = 20_000): GameState {
   let s = must(content, openWorld(createNewGame(content)), { type: 'SkipTutorial' });
@@ -201,7 +202,7 @@ function chapterThreeDone(credits = 20_000): GameState {
   s = flyTo(content, s, home.x, home.y, home.manageRadius - 25);
   s = must(content, s, { type: 'Claim', site: HOME_SITE });
   const modules = { ...s.modules, 'module-instance.80': 'module.utility.cargo-rack', 'module-instance.81': AC, 'module-instance.82': PL, 'module-instance.83': ION };
-  const jackal: StoredShip = { id: 'ship.instance.3', hullId: 'hull.ragline.jackal', name: 'Jackal', fit: { 'weapon-1': 'module-instance.81', 'weapon-2': 'module-instance.82', 'weapon-3': 'module-instance.83' }, fitVersion: 1, hull: 250_000, station: crownWatch.id, job: null };
+  const jackal: StoredShip = { id: 'ship.instance.3', hullId: 'hull.ragline.jackal', name: 'Jackal', fit: { 'weapon-1': 'module-instance.81', 'weapon-2': 'module-instance.82' }, fitVersion: 1, hull: 250_000, station: crownWatch.id, job: null };
   s = { ...s, credits, modules, fit: { ...s.fit, 'utility-1': 'module-instance.80' }, fitVersion: s.fitVersion + 1, hangar: [jackal], nextShip: 4 };
   // Every flag chapters 1–3 reward (a save is filled in with them on load), and how 3.3 went.
   const rewarded = Object.fromEntries(CHAPTERS_1_3.flatMap((m) => content.missions.get(m)!.rewards.flatMap((e) => (e.type === 'flag' ? [[e.key, true] as const] : []))));
@@ -518,10 +519,10 @@ describe('chapter 4.2, Supply Line', () => {
 
   it('by hand with allied transport: a lost convoy forms again; the Jackal escorts it up the corridor; 40 Helix plates sold at Crown Watch', () => {
     let s = contractTaken();
-    // Into the Jackal parked at Crown Watch: three guns for the corridor, room for forty plates.
+    // Into the Jackal parked at Crown Watch: two guns for the corridor (M6-HARDPOINTS-01), room for forty plates.
     s = dock(go(s, CROWN));
     s = must(content, s, { type: 'SwitchShip', ship: 'ship.instance.3' });
-    expect(shipStats(content, s).weapons).toHaveLength(3);
+    expect(shipStats(content, s).weapons).toHaveLength(2);
     s = buy(dock(go(s, GATE)), PLATES, 40);
     s = calm(go(s, CROSSING));
     // The waiting convoy is an offer: from Helix Gate the strip kept the routes; here beside it, it names the escort.

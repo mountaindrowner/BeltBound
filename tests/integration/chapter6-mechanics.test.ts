@@ -15,7 +15,7 @@ import { shipStats } from '../../src/domain/stats.ts';
 import { consoleTarget, sealedDoors, vaultOf } from '../../src/domain/vaults.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { bossFight, pacifyFight, pilot as ttkPilot, type Loadout } from '../../tools/balance/ttk.ts';
+import { bossFight, contentFor, pacifyFight, pilot as ttkPilot, type Loadout } from '../../tools/balance/ttk.ts';
 import { assertInvariants, cmd, must, openWorld, rawContent } from './helpers.ts';
 
 /**
@@ -255,8 +255,9 @@ describe('Nacre fauna: wildlife at nests', () => {
     const behind = volley(-1800, -1100 + 110, { 'weapon-1': PL });
     expect(front.cracked).toBe(false);
     expect(behind.body).toBeGreaterThan(front.body * 5);
-    // Autocannons crack it from the front, and then the body is open.
-    const cracked = volley(-1800, -1100 - 110, { 'weapon-1': AC, 'weapon-2': AC, 'weapon-3': AC }, 3 * SECOND);
+    // Autocannons crack it from the front, and then the body is open. (Astern of the ship: before M6-HARDPOINTS-01 two of
+    // the Jackal's three autocannons bore there, its side guns; now both of its two starboard guns do.)
+    const cracked = volley(-1800, -1100 - 110, { 'weapon-1': AC, 'weapon-2': AC }, 3 * SECOND);
     expect(cracked.cracked).toBe(true);
     // Its turn rate: it cannot face a ship that circles it at speed.
     expect(def.wildlife!.shell!.turnDegreesPerSecond).toBeLessThan(90);
@@ -293,7 +294,7 @@ describe('Nacre fauna: wildlife at nests', () => {
   });
 
   it('kills leave biomass and chitin (hold first, the rest paid at reference); the nest is one short until it regrows; a grazer costs a little Farwatch standing, nothing else does', () => {
-    const placed = withCrawler(content, pilot(content, -1800, -980, { 'weapon-1': AC, 'weapon-2': AC, 'weapon-3': AC }));
+    const placed = withCrawler(content, pilot(content, -1800, -980, { 'weapon-1': AC, 'weapon-2': AC }));
     const crawler = placed.crawler;
     let s = must(content, placed.state, { type: 'SelectTarget', target: crawler.id });
     s = must(content, s, { type: 'SetFiring', firing: true });
@@ -310,7 +311,7 @@ describe('Nacre fauna: wildlife at nests', () => {
     expect(later.fauna.nests['nest.test.floor']).toBeUndefined();
     expect(inNest(later, 'nest.test.floor')).toHaveLength(1);
     // A full hold: the chitin's worth in credits instead (never lost).
-    let full = withCrawler(content, pilot(content, -1800, -980, { 'weapon-1': AC, 'weapon-2': AC, 'weapon-3': AC })).state;
+    let full = withCrawler(content, pilot(content, -1800, -980, { 'weapon-1': AC, 'weapon-2': AC })).state;
     full = { ...full, cargo: { [R('ferrite-ore')]: shipStats(content, full).cargoCapacity } };
     full = must(content, full, { type: 'SelectTarget', target: inNest(full, 'nest.test.floor')[0]!.id });
     full = must(content, full, { type: 'SetFiring', firing: true });
@@ -410,7 +411,7 @@ describe('the stranded probe', () => {
 // ---------------------------------------------------------------------------------------------------
 
 /** Armed and engaged: the Glassmother at its post (0, 900) in the Shale Belt, the ship 300 south of it. */
-function engaged(c: Content, fit: Record<string, string> = { 'weapon-1': AC, 'weapon-2': AC, 'weapon-3': ION }): GameState {
+function engaged(c: Content, fit: Record<string, string> = { 'weapon-1': AC, 'weapon-2': AC }): GameState {
   let s = pilot(c, 0, 1250, fit);
   s = applyEffects(c, s, [glassPost], []);
   s = run(c, s, 2).state;
@@ -491,9 +492,12 @@ describe('the Glassmother: limbs, telegraphs, beacons', () => {
   });
 
   it('the hunt: limbs, then the core, in 5-8 minutes with the chapter 6 fit; it falls (destroyed, a win) and leaves its chitin', { timeout: 30_000 }, () => {
-    const l: Loadout = { id: 't', chapter: 6, hull: 'hull.ragline.jackal', fit: { 'weapon-1': AC, 'weapon-2': 'module.weapon.railgun-mk1', 'weapon-3': ION, 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' } };
+    // M6-HARDPOINTS-01: on a Jackal with its extra spot opened (owner: upgraded for a fee, M6-HARDPOINTS-02), the ion
+    // there (its old third mount); the chapter 4-6 player the boss windows are measured with.
+    const l: Loadout = { id: 't', chapter: 6, hull: 'hull.ragline.jackal', fit: { 'weapon-1': AC, 'weapon-2': 'module.weapon.railgun-mk1', 'extra-1': ION, 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' }, extraSpots: ['extra-1'] };
     const events: GameEvent[] = [];
-    const r = bossFight(shipped, ttkPilot(shipped, l)!, GLASS, 14, 0.3, (_t, _s, e) => events.push(...e));
+    const spotted = contentFor(shipped, l);
+    const r = bossFight(spotted, ttkPilot(spotted, l)!, GLASS, 14, 0.3, (_t, _s, e) => events.push(...e));
     // Masterplan §9: a boss runs 5-8 minutes (tools/balance/ttk.ts measures every fit; this is the chapter 6 baseline).
     expect(r.minutes).toBeGreaterThanOrEqual(5);
     expect(r.minutes).toBeLessThanOrEqual(8);
@@ -547,8 +551,9 @@ describe('the Glassmother: the pacify route', () => {
   });
 
   it('the pacify pilot calms it in the real simulation without ever shooting it', { timeout: 30_000 }, () => {
-    const l: Loadout = { id: 't', chapter: 6, hull: 'hull.ragline.jackal', fit: { 'weapon-1': ION, 'weapon-2': ION, 'weapon-3': AC, 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' } };
-    const r = pacifyFight(shipped, ttkPilot(shipped, l)!, GLASS);
+    const l: Loadout = { id: 't', chapter: 6, hull: 'hull.ragline.jackal', fit: { 'weapon-1': ION, 'weapon-2': ION, 'extra-1': AC, 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' }, extraSpots: ['extra-1'] };
+    const spotted = contentFor(shipped, l);
+    const r = pacifyFight(spotted, ttkPilot(spotted, l)!, GLASS);
     expect(r.outcome).toBe('pacified');
     expect(r.minutes).toBeGreaterThan(2);
     expect(r.minutes).toBeLessThan(8);
@@ -570,7 +575,7 @@ describe('the Glassmother: the pacify route', () => {
 // ---------------------------------------------------------------------------------------------------
 
 /** In the test vault's south-west, armed (the mission's start effect). */
-function inVault(c: Content, x = 1200, y = -300, fit: Record<string, string> = { 'weapon-1': ION, 'weapon-2': ION, 'weapon-3': AC }): GameState {
+function inVault(c: Content, x = 1200, y = -300, fit: Record<string, string> = { 'weapon-1': ION, 'weapon-2': ION }): GameState {
   let s = pilot(c, x, y, fit);
   s = applyEffects(c, s, [{ type: 'vault', vault: VAULT, action: 'arm' }], []);
   return run(c, s, 1).state;
@@ -808,7 +813,7 @@ describe('save schema 19', () => {
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(SAVE_SCHEMA_VERSION).toBe(26);
+    expect(SAVE_SCHEMA_VERSION).toBe(27);
     expect(s.edgeRecall).toBeNull();
     expect(s.messageLog).toEqual([]);
     expect(s.fauna).toEqual(NO_FAUNA);

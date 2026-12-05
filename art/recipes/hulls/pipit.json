@@ -70,11 +70,15 @@
     "............................"
   ],
   "anchors": [
+    { "id": "weapon-1", "type": "utility", "x": -12, "y": -1, "layer": 30 },
+    { "id": "weapon-2", "type": "utility", "x": 12, "y": -1, "layer": 30 },
+    { "id": "mining-1", "type": "mining", "x": 0, "y": -13, "layer": 30 },
+    { "id": "extra-1", "type": "utility", "x": -12, "y": 8, "layer": 30 },
+    { "id": "extra-2", "type": "utility", "x": 12, "y": 8, "layer": 30 },
     { "id": "exhaust-left", "type": "exhaust", "x": -9, "y": 16, "layer": 5 },
     { "id": "exhaust-center", "type": "exhaust", "x": 0, "y": 16, "layer": 5 },
     { "id": "exhaust-right", "type": "exhaust", "x": 9, "y": 16, "layer": 5 },
     { "id": "cockpit-light", "type": "emission", "x": 0, "y": -10, "layer": 40 },
-    { "id": "weapon-1", "type": "utility", "x": 0, "y": -16, "layer": 30 },
     { "id": "utility-1", "type": "utility", "x": 0, "y": -1, "layer": 25 },
     { "id": "utility-2", "type": "utility", "x": -9, "y": 2, "layer": 25 },
     { "id": "utility-3", "type": "utility", "x": 9, "y": 2, "layer": 25 }

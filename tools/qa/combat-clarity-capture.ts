@@ -142,7 +142,7 @@ interface Scenario {
 /** M6-COMBAT-04 scenarios: misses drawn passing by, and STRAFE. */
 function missScenarios(): Scenario[] {
   const needle = pilot('hull.vela.needle', { 'weapon-1': AC, 'weapon-2': AC });
-  const jackal = pilot('hull.ragline.jackal', { 'weapon-1': AC, 'weapon-2': AC, 'weapon-3': AC });
+  const jackal = pilot('hull.ragline.jackal', { 'weapon-1': AC, 'weapon-2': AC });
   // The raider's whole fire window from load: it shoots at the Needle once a beat; about one in four misses.
   const incoming = learned(fight(needle, raider(needle, 30, -150, 'firing'), { target: false }));
   return [
@@ -160,7 +160,7 @@ function missScenarios(): Scenario[] {
 function scenarios(): Scenario[] {
   if (TICKET === 'm6-combat-04') return missScenarios();
   const k = pilot();
-  const jackal = pilot('hull.ragline.jackal', { 'weapon-1': AC, 'weapon-2': AC, 'weapon-3': AC });
+  const jackal = pilot('hull.ragline.jackal', { 'weapon-1': AC, 'weapon-2': AC });
   const jammedBase = fight(k, raider(k, 0, -150, 'repositioning'), { firing: true });
   const boarder = pilot('hull.union.kestrel', { 'mining-1': 'module.mining.laser-mk1', 'weapon-1': AC, 'utility-1': 'module.utility.boarding-pod' });
   return [
@@ -170,7 +170,7 @@ function scenarios(): Scenario[] {
     { name: 'firing', state: fight(k, raider(k, 45, -150, 'repositioning'), { firing: true }), at: [150, 1400] },
     // The raider behind: the fixed gun parks at the edge of its cone, dimmed, with the arc-edge tick.
     { name: 'behind', state: fight(k, raider(k, 40, 160, 'repositioning'), { firing: true }), at: [300, 900] },
-    // The Jackal (turret, port and starboard mounts), the raider off the starboard quarter: two bear, the port gun parks.
+    // The Jackal (two starboard mounts since M6-HARDPOINTS-01), the raider off the starboard quarter: both bear.
     { name: 'jackal', state: fight(jackal, raider(jackal, 150, 70, 'repositioning'), { firing: true }), at: [150, 1400] },
     // Guns knocked out: icon, countdown, reason.
     { name: 'outage', state: { ...jammedBase, systems: { ...jammedBase.systems, subsystems: { engines: 0, weapons: jammedBase.tick + 5 * 30, shields: 0 } } }, at: [400, 2400] },
@@ -204,7 +204,7 @@ function scenarios(): Scenario[] {
 /** M6-COMBAT-05: wide hull-cast arcs and the cannon blast. */
 function combat05(): Scenario[] {
   const k = pilot();
-  const jackal = pilot('hull.ragline.jackal', { 'weapon-1': AC, 'weapon-2': AC, 'weapon-3': AC });
+  const jackal = pilot('hull.ragline.jackal', { 'weapon-1': AC, 'weapon-2': AC });
   const rail = pilot('hull.union.kestrel', { 'mining-1': 'module.mining.laser-mk1', 'weapon-1': RAIL });
   const ion = pilot('hull.union.kestrel', { 'mining-1': 'module.mining.laser-mk1', 'weapon-1': ION });
   return [
@@ -212,7 +212,7 @@ function combat05(): Scenario[] {
     { name: 'wide-starboard', state: learned(fight(k, raider(k, 140, -50, 'repositioning'), { firing: true })), at: [300, 1400] },
     // A raider off the port bow, across the hull from the gun: it parks at its limit with the tick.
     { name: 'wide-port', state: learned(fight(k, raider(k, -140, -40, 'repositioning'), { firing: true })), at: [300, 1400] },
-    // The Jackal with a raider astern: its turret fires back over the hull between its engines; the side guns too.
+    // The Jackal with a raider astern: its starboard guns (M6-HARDPOINTS-01) fire back past the hull.
     { name: 'jackal-astern', state: learned(fight(jackal, raider(jackal, 10, 160, 'repositioning'), { firing: true })), at: [300, 1400] },
     // A railgun slug: the heavy blast, the hull shove and the view's one-pixel kick.
     { name: 'rail', state: learned(fight(rail, raider(rail, 30, -170, 'repositioning'), { firing: true })), at: [150, 2100] },

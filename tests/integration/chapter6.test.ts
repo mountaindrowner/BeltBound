@@ -172,8 +172,13 @@ function act(s: GameState, body: Parameters<typeof cmd>[0]): { state: GameState;
   return { state: r.value.state, events: r.value.events };
 }
 
-/** The chapter 6 fit: a Jackal with autocannon, railgun and ion cannon, thermal sink, shield booster and armour tile. */
-const FIT = { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.railgun-mk1', 'weapon-3': 'module.weapon.ion-cannon-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' };
+/**
+ * The chapter 6 fit: a Jackal with autocannon and railgun, thermal sink, shield booster and armour tile; its ion cannon
+ * in storage (M6-HARDPOINTS-01: the Jackal has two gun mounts; the ion goes on its extra spot once a shipyard sells
+ * it, M6-HARDPOINTS-02, which saves cannot record yet).
+ */
+const FIT = { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.railgun-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' };
+const STORED = ['module.weapon.ion-cannon-mk1'];
 
 /**
  * A pilot who has just closed chapter 5: chapters 1-5 complete (every flag and blueprint their rewards set), the home
@@ -195,6 +200,7 @@ function chapterFiveDone(credits = 20_000): GameState {
     modules[`module-instance.${300 + i}`] = m;
     fit[slot] = `module-instance.${300 + i}`;
   });
+  STORED.forEach((m, i) => (modules[`module-instance.${350 + i}`] = m));
   s = { ...s, credits, hullId: 'hull.ragline.jackal', shipName: 'Jackal', modules, fit, fitVersion: s.fitVersion + 1, claimSlots: 2, reputation: {}, missions: { active: {}, completed: CH1_5, pinned: null } };
   const lane = sector(APPROACH).gates.find((g) => g.id === 'gate.approach.nacre-lane')!;
   s = enterSector(content, { ...s, cargo: { [FUEL_CELL]: 3 } }, APPROACH, lane.x - 120, lane.y, Math.PI / 2, []);

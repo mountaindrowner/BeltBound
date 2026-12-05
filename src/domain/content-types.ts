@@ -167,11 +167,27 @@ export interface HullDef {
    */
   readonly strafe: StrafeDef | null;
   /**
-   * The mining emitter (M6-COMBAT-05): where the cutter beam leaves the hull (the art's first `beam` anchor, else the
-   * nose) and the bearings it can cut without its beam crossing the hull (content/hull-arcs.json). Null without a
-   * mining slot, or for content loaded without hull arcs (then the cutter reaches all round).
+   * Extra spots (M6-HARDPOINTS-01, the owner's Hardpoint Grid "extra" marks): hardpoints a shipyard could fit a gun to
+   * later, for a price. PLANNED ONLY: nothing in the game can fit them yet (the shipyard rules are an open owner
+   * question); they are hull data with arcs so that work can start from them. Empty for most content.
    */
-  readonly cutter: { readonly at: readonly [number, number]; readonly arcs: readonly ArcDef[] } | null;
+  readonly extraMounts: readonly ExtraMountDef[];
+}
+
+/**
+ * A planned extra hardpoint (see `HullDef.extraMounts`): not a slot, nothing can be fitted to it yet. Once a shipyard
+ * opens it (M6-HARDPOINTS-02, owner 2026-12-05: "We should be able to upgrade it", for a fee) it becomes an ordinary
+ * weapon slot with this id, mount, position and arcs (`withOpenedSpots`, src/domain/arcs.ts).
+ */
+export interface ExtraMountDef {
+  readonly id: string;
+  readonly mount: HullMountKind;
+  readonly at: readonly [number, number];
+  /** The largest module size the hull's class takes (content/combat.json `sizes`), as for its own weapon slots. */
+  readonly size: ModuleSize;
+  /** Bearings it clears the hull and where a gun there could fire (content/hull-arcs.json), as for a weapon slot. */
+  readonly clear?: readonly ArcDef[] | undefined;
+  readonly arcs?: readonly ArcDef[] | undefined;
 }
 
 export interface StrafeDef {
@@ -184,11 +200,16 @@ export interface HullSlotDef {
   readonly id: string;
   readonly type: SlotType;
   readonly mount?: HullMountKind | undefined;
+  /**
+   * Where the slot's hardpoint sits (world units from the pivot, ship facing north, x right, y down): a gun's mount, or
+   * a mining slot's emitter (M6-HARDPOINTS-01: each fitted mining module cuts from its own emitter).
+   */
   readonly at?: readonly [number, number] | undefined;
   /**
    * Weapon slots (M6-COMBAT-05): the bearings its line of fire clears the hull (content/hull-arcs.json, cast from the
    * art by tools/art/hull-arcs.ts) and where its gun can fire: that clearance inside its mount kind's cap
-   * (content/combat.json `mounts`). Absent for content loaded without hull arcs: the cap alone.
+   * (content/combat.json `mounts`). Absent for content loaded without hull arcs: the cap alone. Mining slots
+   * (M6-HARDPOINTS-01): the bearings its emitter's beam clears the hull, which are also where it can cut (`arcs`).
    */
   readonly clear?: readonly ArcDef[] | undefined;
   readonly arcs?: readonly ArcDef[] | undefined;

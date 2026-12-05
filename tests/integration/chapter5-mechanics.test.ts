@@ -15,7 +15,7 @@ import type { EnemyState, GameEvent, GameState } from '../../src/domain/state.ts
 import { shipStats } from '../../src/domain/stats.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { bossFight, pilot as ttkPilot, type Loadout } from '../../tools/balance/ttk.ts';
+import { bossFight, contentFor, pilot as ttkPilot, type Loadout } from '../../tools/balance/ttk.ts';
 import { aimAtTarget, assertInvariants, cmd, must, openWorld, rawContent } from './helpers.ts';
 
 /**
@@ -508,10 +508,13 @@ describe('the Comet Maw', () => {
   });
 
   it("killing it changes nobody's standing, and the fight takes 5-8 minutes with a chapter 5 fit (measured like the TTK harness)", () => {
-    const fit: Loadout = { id: 'ch5 Jackal AC+RAIL+ION sink+shield+armour', chapter: 5, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.railgun-mk1', 'weapon-3': 'module.weapon.ion-cannon-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' } };
-    const p = ttkPilot(shipped, fit)!;
+    // M6-HARDPOINTS-01: the chapter 5 fit on a Jackal with its extra spot opened (owner: the Jackal is upgraded for a
+    // fee, M6-HARDPOINTS-02), the ion there (its old third mount). As tools/balance/ttk.ts flies it.
+    const fit: Loadout = { id: 'ch5 Jackal AC+RAIL+spot ION sink+shield+armour', chapter: 5, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.railgun-mk1', 'extra-1': 'module.weapon.ion-cannon-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' }, extraSpots: ['extra-1'] };
+    const spotted = contentFor(shipped, fit);
+    const p = ttkPilot(spotted, fit)!;
     const before = { ...p.reputation };
-    const r = bossFight(shipped, p, MAW);
+    const r = bossFight(spotted, p, MAW);
     expect(r.minutes).not.toBeNull();
     expect(r.minutes!).toBeGreaterThanOrEqual(5);
     expect(r.minutes!).toBeLessThanOrEqual(8);
