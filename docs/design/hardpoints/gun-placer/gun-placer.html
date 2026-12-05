@@ -1,0 +1,237 @@
+<title>Gun Placer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a hands-on bench where the owner fits guns on a ship so the lead can read the logic
+   IDEA a fitting bench: the bare hull on a pixel grid, gun parts in a tray, pick one up and set it down
+   PICTURE the chosen ship large at integer scale, with the placed parts, mirror line and a tap cursor
+   COLOUR game navy; orange accent for the selection; the four mark colours from the sketch tool
+   TYPE Space Grotesk title + Inter
+   LAYOUT laptop: bench left, tray and controls right; phone: ships, bench, selected-part controls, tray, note */
+:root{color-scheme:dark;--bg:#0b0f1c;--panel:#131a2c;--line:#26304a;--ink:#eef2fb;--soft:#a9b4cc;--acc:#ff9a3c}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink);margin:0}
+body{font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:12px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px));max-width:1360px;margin:0 auto}
+h1{font:700 clamp(26px,3.4vw,36px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+.lede{color:var(--soft);margin:0;max-width:78ch}
+.ships{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.ships .sep{flex:none;color:var(--soft);font-size:13px;align-self:center;padding:0 4px}
+button{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 11px;min-height:40px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover{border-color:var(--soft)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.35;cursor:default}
+.ships button{flex:none;border-radius:999px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.stage{background:#070a14;border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:80vh;display:grid;place-items:center;padding:10px}
+canvas{display:block;touch-action:none;cursor:pointer}
+.stage.scroll canvas{touch-action:auto;cursor:grab}
+.side{display:grid;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.card h2{font:600 14px Inter,sans-serif;margin:0 0 8px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sel{font-size:14px;margin:0 0 8px;min-height:2.9em}
+.sel b{color:var(--acc)}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.part{flex-direction:column;min-height:84px;padding:6px;gap:4px;font-size:12px;white-space:normal;text-align:center;line-height:1.2}
+.part canvas{image-rendering:pixelated;pointer-events:none}
+select{font:16px Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 8px;width:100%;margin-bottom:8px}
+label.tg{display:flex;gap:8px;align-items:center;min-height:34px;cursor:pointer;font-size:14px}
+label.tg input{width:18px;height:18px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+textarea{width:100%;min-height:90px;font:16px Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.save{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--soft)}
+.primary{background:var(--acc);color:#2a1300;border-color:var(--acc)}
+.hint{font-size:13px;color:var(--soft);margin:6px 0 0}
+@media(max-width:860px){.work{grid-template-columns:1fr}.stage{max-height:none}}
+</style>
+
+<div class="band">
+  <h1>Gun Placer</h1>
+  <p class="lede">Put the game's real gun parts on a ship the way you want them. Pick a part, tap the ship where it goes, then drag, turn, flip or mirror it. Paint marks if they help, write a note, and Save. I read every saved ship back.</p>
+</div>
+<div class="band" style="padding-block:0 6px"><nav class="ships" id="ships" aria-label="Ships"></nav></div>
+<div class="band work">
+  <div>
+    <div class="stage" id="stage"><canvas id="cv"></canvas></div>
+    <div class="row" style="margin-top:8px">
+      <button id="mPlace" aria-pressed="true">Place parts</button>
+      <button id="mMark">Paint marks</button>
+      <button id="mScroll">Scroll</button>
+      <button id="zout" aria-label="Zoom out">&minus;</button><button id="zin" aria-label="Zoom in">+</button>
+      <button id="undo">Undo</button>
+      <label class="tg"><input type="checkbox" id="today"> Show today's guns</label>
+    </div>
+  </div>
+  <div class="side">
+    <div class="card" id="selCard">
+      <h2>Selected part</h2>
+      <p class="sel" id="sel">Nothing selected. Tap a part on the ship.</p>
+      <div class="grid4" id="selBtns">
+        <button data-a="r-90">&#8634; 90&deg;</button><button data-a="r-15">&#8634; 15&deg;</button><button data-a="r15">&#8635; 15&deg;</button><button data-a="r90">&#8635; 90&deg;</button>
+        <button data-a="left" aria-label="Move left">&larr;</button><button data-a="up" aria-label="Move up">&uarr;</button><button data-a="down" aria-label="Move down">&darr;</button><button data-a="right" aria-label="Move right">&rarr;</button>
+        <button data-a="flip">Flip</button><button data-a="mirror">Mirror</button><button data-a="dup">Copy</button><button data-a="del">Delete</button>
+        <button data-a="front">Front</button><button data-a="back">Back</button><button data-a="detach">Detach</button><button data-a="deselect">Done</button>
+      </div>
+      <p class="hint">Arrows and dragging move the part and anything joined to it. Turning and Flip change only the selected part, about its own pivot. Mirror adds a matching copy on the other side that follows it.</p>
+    </div>
+    <div class="card" id="markCard" hidden>
+      <h2>Paint marks</h2>
+      <div class="row" id="marks">
+        <button data-k="base" aria-pressed="true"><span class="sw" style="background:#ff9a3c"></span>Base</button>
+        <button data-k="face"><span class="sw" style="background:#ff4fae"></span>Flat edge</button>
+        <button data-k="hinge"><span class="sw" style="background:#4fd8ff"></span>Hinge</button>
+        <button data-k="barrel"><span class="sw" style="background:#fff"></span>Barrel</button>
+        <button data-k="erase">Erase</button>
+      </div>
+      <label class="tg"><input type="checkbox" id="mmirror" checked> Mirror marks</label>
+    </div>
+    <div class="card">
+      <h2>Add a part</h2>
+      <select id="gun" aria-label="Gun model"></select>
+      <div class="row" style="margin-bottom:8px">
+        <button id="addEdge" class="primary">Add side gun (base + barrel)</button>
+        <button id="addTurret">Add turret (ring + gun)</button>
+        <button id="addSq">Add turret on a square plate</button>
+      </div>
+      <div class="parts" id="parts"></div>
+      <p class="hint">The square plates are a quick sketch of your idea (square base, round swivel on top), not finished art. New parts go where you last tapped an empty spot on the ship (the small cross).</p>
+    </div>
+    <div class="card">
+      <h2 id="nm">Note</h2>
+      <textarea id="note" placeholder="e.g. side guns sit in the notch behind the nub, barrels hinge on the outer corner"></textarea>
+      <div class="save"><span id="st">Not saved yet</span><button id="clear">Clear ship</button><button class="primary" id="save">Save</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const MC={base:'#ff9a3c',face:'#ff4fae',hinge:'#4fd8ff',barrel:'#ffffff'};
+let D=null,cur=null,z=10,db=null,mode='place',mk='base',selId=null,cursor=null,nextId=1,dirty=false;
+const S={};       // hull id -> {pieces:[], marks:{}, note, saved}
+const hist={};
+const img={},alpha={},hulls={};
+const cv=$('cv'),cx=cv.getContext('2d');
+const st=()=>S[cur.id]||(S[cur.id]={pieces:[],marks:{},note:'',saved:0});
+const P=()=>st().pieces;
+const sel=()=>P().find(p=>p.id===selId)||null;
+function load(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+function snap(){(hist[cur.id]||(hist[cur.id]=[])).push(JSON.stringify({p:st().pieces,m:st().marks}));if(hist[cur.id].length>80)hist[cur.id].shift();dirty=true}
+function twin(p){return {...p,x:2*cur.axis-p.x,rot:-p.rot,flip:!p.flip,tw:true}}
+function all(){const out=[];for(const p of P()){out.push(p);if(p.mirror&&cur.axis!=null)out.push(twin(p))}return out}
+function fitZoom(){const w=$('stage').clientWidth-22,h=innerWidth>860?innerHeight*0.76:9999;return Math.max(5,Math.min(24,Math.floor(w/cur.w),Math.floor(h/cur.h)))}
+function drawPiece(p,ctx,k){const s=D.sprites[p.sid];ctx.save();ctx.translate(p.x*k,p.y*k);ctx.rotate(p.rot*Math.PI/180);if(p.flip)ctx.scale(-1,1);ctx.drawImage(img[p.sid],-s.pv[0]*k,-s.pv[1]*k,s.w*k,s.h*k);ctx.restore()}
+function outline(p){const s=D.sprites[p.sid];cx.save();cx.translate(p.x*z,p.y*z);cx.rotate(p.rot*Math.PI/180);if(p.flip)cx.scale(-1,1);
+  cx.strokeStyle=p.tw?'rgba(255,154,60,.5)':'#ff9a3c';cx.lineWidth=2;cx.setLineDash(p.tw?[4,3]:[]);cx.strokeRect(-s.pv[0]*z-2,-s.pv[1]*z-2,s.w*z+4,s.h*z+4);cx.restore();
+  cx.fillStyle='#ff9a3c';cx.beginPath();cx.arc(p.x*z,p.y*z,3,0,7);cx.fill()}
+function draw(){
+  if(!cur)return;const W=cur.w*z,H=cur.h*z;cv.width=W;cv.height=H;cx.imageSmoothingEnabled=false;
+  cx.fillStyle='#070a14';cx.fillRect(0,0,W,H);
+  const h=hulls[cur.id];if(h)cx.drawImage($('today').checked?h.g:h.h,0,0,W,H);
+  cx.strokeStyle='rgba(169,180,204,.1)';cx.lineWidth=1;cx.beginPath();
+  for(let x=0;x<=cur.w;x++){cx.moveTo(x*z+.5,0);cx.lineTo(x*z+.5,H)}for(let y=0;y<=cur.h;y++){cx.moveTo(0,y*z+.5);cx.lineTo(W,y*z+.5)}cx.stroke();
+  if(cur.axis!=null){cx.strokeStyle='rgba(238,242,251,.4)';cx.setLineDash([6,5]);cx.beginPath();cx.moveTo(cur.axis*z,0);cx.lineTo(cur.axis*z,H);cx.stroke();cx.setLineDash([])}
+  for(const p of all())drawPiece(p,cx,z);
+  for(const [k,v] of Object.entries(st().marks)){const [x,y]=k.split(',').map(Number);cx.globalAlpha=.7;cx.fillStyle=MC[v];cx.fillRect(x*z,y*z,z,z);cx.globalAlpha=1}
+  const s=sel();if(s){const g=all().filter(p=>p.group&&p.group===s.group&&p.id!==s.id);for(const p of g){cx.globalAlpha=.4;outline(p);cx.globalAlpha=1}outline(s);if(s.mirror&&cur.axis!=null)outline(twin(s))}
+  if(cursor){cx.strokeStyle='#4fd8ff';cx.lineWidth=2;const a=cursor[0]*z,b=cursor[1]*z;cx.beginPath();cx.moveTo(a-8,b);cx.lineTo(a+8,b);cx.moveTo(a,b-8);cx.lineTo(a,b+8);cx.stroke()}
+  info();
+}
+function partName(p){for(const g of D.guns)for(const q of g.parts)if(q.id===p.sid)return g.name+' '+q.label.toLowerCase();return p.sid===D.ring?'Turret ring':D.sprites[p.sid]&&D.sprites[p.sid].label?D.sprites[p.sid].label:p.sid}
+function info(){const s=sel();
+  if(!s){$('sel').textContent='Nothing selected. Tap a part on the ship.'}
+  else{const r=((s.rot%360)+360)%360;$('sel').innerHTML='';const b=document.createElement('b');b.textContent=partName(s);$('sel').append(b,document.createTextNode(` at ${s.x-cur.px}, ${s.y-cur.py} from the ship's centre, turned ${r}\u00b0${s.flip?', flipped':''}${s.mirror?', mirrored':''}${s.group?', joined':''}`))}
+  for(const b of $('selBtns').children)b.disabled=!s&&b.dataset.a!=='deselect';
+}
+function hit(cxp,cyp){const list=all();for(let i=list.length-1;i>=0;i--){const p=list[i],s=D.sprites[p.sid];
+  let dx=cxp-p.x,dy=cyp-p.y;const a=-p.rot*Math.PI/180;let rx=dx*Math.cos(a)-dy*Math.sin(a),ry=dx*Math.sin(a)+dy*Math.cos(a);if(p.flip)rx=-rx;
+  const sx=Math.floor(rx+s.pv[0]),sy=Math.floor(ry+s.pv[1]);
+  if(sx>=0&&sy>=0&&sx<s.w&&sy<s.h&&alpha[p.sid][sy*s.w+sx]>0)return p.tw?P().find(q=>q.id===p.id):p}return null}
+function pt(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*cur.w,(e.clientY-r.top)/r.height*cur.h]}
+let drag=null;
+cv.addEventListener('pointerdown',e=>{if(mode==='scroll'||!cur)return;e.preventDefault();cv.setPointerCapture(e.pointerId);const [fx,fy]=pt(e);
+  if(mode==='mark'){snap();drag={mark:true,last:''};markAt(fx,fy);return}
+  const p=hit(fx,fy);
+  if(p){selId=p.id;const grp=P().filter(q=>p.group?q.group===p.group:q.id===p.id);drag={sx:fx,sy:fy,orig:grp.map(q=>[q,q.x,q.y]),moved:false}}
+  else{selId=null;cursor=[Math.round(fx),Math.round(fy)]}
+  draw()});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const [fx,fy]=pt(e);
+  if(drag.mark){markAt(fx,fy);return}
+  const dx=Math.round(fx-drag.sx),dy=Math.round(fy-drag.sy);if(!dx&&!dy&&!drag.moved)return;
+  if(!drag.moved){snap();drag.moved=true}for(const [q,x,y] of drag.orig){q.x=x+dx;q.y=y+dy}draw()});
+const end=()=>{if(drag){drag=null;status();shipsBar()}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+function markAt(fx,fy){const x=Math.floor(fx),y=Math.floor(fy),k=x+','+y;if(k===drag.last)return;drag.last=k;const m=st().marks;
+  const set=(a,b)=>{if(a<0||b<0||a>=cur.w||b>=cur.h)return;if(mk==='erase')delete m[a+','+b];else m[a+','+b]=mk};
+  set(x,y);if($('mmirror').checked&&cur.axis!=null)set(2*cur.axis-x-1,y);draw()}
+function add(sids){snap();const at=cursor||[cur.px,cur.py-6];const g=sids.length>1?'g'+(nextId++):null;let last=null;
+  for(const sid of sids){last={id:'p'+(nextId++),sid,x:at[0],y:at[1],rot:0,flip:false,mirror:false,group:g};P().push(last)}
+  selId=last.id;setMode('place');draw();status();shipsBar()}
+function gun(){return D.guns.find(g=>g.id===$('gun').value)}
+function partsTray(){const g=gun();$('parts').innerHTML='';
+  const items=[...g.parts.map(p=>[p.id,p.label]),[D.ring,'Turret ring'],...D.plates.map(id=>[id,D.sprites[id].label+' (sketch)'])];
+  for(const [sid,label] of items){const s=D.sprites[sid],b=document.createElement('button');b.className='part';
+    const c=document.createElement('canvas'),k=Math.max(2,Math.min(4,Math.floor(40/Math.max(s.w,s.h))));c.width=s.w*k;c.height=s.h*k;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(img[sid],0,0,c.width,c.height);
+    b.append(c,document.createTextNode(label));b.onclick=()=>add([sid]);$('parts').append(b)}
+  const base=g.parts.find(p=>p.kind==='base.starboard'),bar=g.parts.find(p=>p.kind==='barrel.starboard'),tur=g.parts.find(p=>p.kind==='turret');
+  $('addEdge').disabled=!base;$('addEdge').onclick=()=>add(bar?[base.id,bar.id]:[base.id]);
+  $('addTurret').disabled=!tur;$('addTurret').onclick=()=>add([D.ring,tur.id]);$('addSq').disabled=!tur;$('addSq').onclick=()=>add([D.plates[0],D.ring,tur.id])}
+$('selBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,s=sel();
+  if(a==='deselect'){selId=null;draw();return}if(!s)return;snap();
+  const grp=P().filter(q=>s.group?q.group===s.group:q.id===s.id),list=P();
+  if(a[0]==='r'&&a!=='right')s.rot=(s.rot+Number(a.slice(1)))%360;
+  else if(a==='left'||a==='right'||a==='up'||a==='down'){const [dx,dy]={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[a];for(const q of grp){q.x+=dx;q.y+=dy}}
+  else if(a==='flip')s.flip=!s.flip;
+  else if(a==='mirror'){const v=!s.mirror;for(const q of grp)q.mirror=v}
+  else if(a==='dup'){const g=s.group?'g'+(nextId++):null;let last;for(const q of grp){last={...q,id:'p'+(nextId++),group:g,x:q.x+3,y:q.y+3};list.push(last)}selId=grp.length>1?last.id:last.id}
+  else if(a==='del'){S[cur.id].pieces=list.filter(q=>q.id!==s.id);selId=null}
+  else if(a==='front'){list.splice(list.indexOf(s),1);list.push(s)}
+  else if(a==='back'){list.splice(list.indexOf(s),1);list.unshift(s)}
+  else if(a==='detach')s.group=null;
+  draw();status();shipsBar()});
+function setMode(m){mode=m;$('mPlace').setAttribute('aria-pressed',m==='place');$('mMark').setAttribute('aria-pressed',m==='mark');$('mScroll').setAttribute('aria-pressed',m==='scroll');
+  $('stage').classList.toggle('scroll',m==='scroll');$('markCard').hidden=m!=='mark'}
+$('mPlace').onclick=()=>setMode('place');$('mMark').onclick=()=>setMode('mark');$('mScroll').onclick=()=>setMode('scroll');
+$('marks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mk=b.dataset.k;for(const x of $('marks').children)x.setAttribute('aria-pressed',x===b)});
+$('zin').onclick=()=>{z=Math.min(40,z+2);draw()};$('zout').onclick=()=>{z=Math.max(3,z-2);draw()};
+$('today').onchange=draw;$('gun').onchange=partsTray;
+$('undo').onclick=()=>{const h=hist[cur.id];if(!h||!h.length)return;const v=JSON.parse(h.pop());st().pieces=v.p;st().marks=v.m;selId=null;dirty=true;draw();status();shipsBar()};
+$('clear').onclick=()=>{snap();st().pieces=[];st().marks={};selId=null;draw();status();shipsBar()};
+$('note').oninput=()=>{st().note=$('note').value.slice(0,3000);dirty=true;status()};
+function status(){$('st').textContent=dirty?'Unsaved changes':st().saved?'Saved':(db?'Not saved yet':'Not saved yet (this browser only)')}
+function shipsBar(){let h='',sep=false;for(const s of D.ships){if(s.feat===99&&!sep){h+='<span class="sep">All ships:</span>';sep=true}
+  const n=(S[s.id]&&(S[s.id].pieces.length||Object.keys(S[s.id].marks).length));h+=`<button data-id="${s.id}" aria-pressed="${cur&&cur.id===s.id}">${s.name.replace(/[&<>"']/g,'')}${n?' \u25cf':''}</button>`}
+  $('ships').innerHTML=h}
+$('ships').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.id)});
+async function pick(id){cur=D.ships.find(s=>s.id===id)||D.ships[0];selId=null;cursor=[cur.px,cur.py-6];
+  if(!hulls[cur.id]){const [g,h]=await Promise.all([load(cur.guns),load(cur.hull)]);hulls[cur.id]={g,h}}
+  z=fitZoom();$('nm').textContent='Note for the '+cur.name;$('note').value=st().note||'';status();shipsBar();draw()}
+$('save').onclick=async()=>{const s=st(),rel=p=>({part:p.sid,name:partName(p),x:p.x-cur.px,y:p.y-cur.py,rot:((p.rot%360)+360)%360,flip:p.flip,mirror:!!p.mirror,group:p.group||null});
+  const doc={hull:cur.id,name:cur.name,pieces:s.pieces.map(rel),twins:s.pieces.filter(p=>p.mirror&&cur.axis!=null).map(p=>({...rel(twin(p)),twinOf:p.id})),
+    marks:Object.entries(s.marks).map(([k,v])=>{const [x,y]=k.split(',').map(Number);return [x-cur.px,y-cur.py,v]}),note:s.note||'',
+    coords:'x,y: pixel-edge offsets from the hull pivot, ship facing up; a part is placed by its own pivot; marks are pixel cells',updated:Date.now()};
+  if(db){$('st').textContent='Saving...';try{await db.collection('placements').doc(cur.id.replace(/[^a-z0-9-]/gi,'-')).set(doc)}catch(e){$('st').textContent='Could not save, try again';return}}
+  else{try{localStorage.setItem('gp-'+cur.id,JSON.stringify(doc))}catch(e){}}
+  s.saved=1;dirty=false;status()};
+addEventListener('resize',()=>{if(cur&&!drag){const f=fitZoom();if(f!==z){z=f;draw()}}});
+async function boot(){
+  try{D=await (await fetch('data.json')).json()}catch(e){$('sel').textContent='Could not load the ships.';return}
+  await Promise.all(Object.entries(D.sprites).map(async([sid,s])=>{img[sid]=await load(s.src);const c=document.createElement('canvas');c.width=s.w;c.height=s.h;const x=c.getContext('2d');x.drawImage(img[sid],0,0);
+    const d=x.getImageData(0,0,s.w,s.h).data;alpha[sid]=new Uint8Array(s.w*s.h);for(let i=0;i<s.w*s.h;i++)alpha[sid][i]=d[i*4+3]}));
+  $('gun').innerHTML=D.guns.map(g=>`<option value="${g.id}">${g.name}</option>`).join('');partsTray();
+  await pick('hull.union.kestrel');setMode('place');
+  try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
+  const apply=v=>{const s=D.ships.find(x=>x.id===v.hull);if(!s||!Array.isArray(v.pieces))return;const pieces=[];
+    for(const q of v.pieces){if(!D.sprites[q.part])continue;pieces.push({id:'p'+(nextId++),sid:q.part,x:q.x+s.px,y:q.y+s.py,rot:Number(q.rot)||0,flip:!!q.flip,mirror:!!q.mirror,group:typeof q.group==='string'?q.group:null})}
+    const marks={};for(const m of v.marks||[])if(Array.isArray(m)&&MC[m[2]])marks[(m[0]+s.px)+','+(m[1]+s.py)]=m[2];
+    S[s.id]={pieces,marks,note:typeof v.note==='string'?v.note:'',saved:1}};
+  if(db){try{const snap=await db.collection('placements').get();for(const d of snap.docs){const v=d.data();if(v&&typeof v.hull==='string')apply(v)}}catch(e){}}
+  else for(const s of D.ships){try{const v=JSON.parse(localStorage.getItem('gp-'+s.id)||'null');if(v)apply(v)}catch(e){}}
+  for(const v of Object.values(S))for(const p of v.pieces){const n=Number(String(p.group||'').slice(1));if(n>=nextId)nextId=n+1}
+  $('note').value=st().note||'';status();shipsBar();draw();
+}
+boot();
+}
+</script>
