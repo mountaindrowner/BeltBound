@@ -1,3 +1,4 @@
+import { SIM_HZ } from './clock.ts';
 import { awakeRocks, disturbMoon } from './falserocks.ts';
 import { acceptSurrender, boardingBlocker, boardingBlockerText, contest, MAX_SHIPS, surrenderBlocker, surrenderBlockerText } from './boarding.ts';
 import { parkHull, standDown } from './encounters.ts';
@@ -15,7 +16,8 @@ import { arrivalAt, enterSector, gateOpen, presentLandmarks, visibleContacts } f
 import { applyEffects, choiceBlocker, openingNode, stepMissions } from './missions.ts';
 import { cargoUsed, fail, isQuantity, type ColonyState, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result, type TradeOrder } from './state.ts';
 import { evaluateFit, shipStats, slotBlocker } from './stats.ts';
-import { addHeat, phaseBlocker } from './systems.ts';
+import { addHeat, phaseBlocker, strafeBlocker } from './systems.ts';
+import { driftSide, sideKick } from './flight.ts';
 import { hostileById, withdrawWing } from './hostiles.ts';
 import { convoyOfAlly } from './scenarios.ts';
 import { advanceTutorial, firstReplayStep, isLearned, lastTutorialStep, replayBlocker } from './tutorial.ts';
@@ -85,6 +87,11 @@ export type Command =
   | { readonly id: string; readonly type: 'RecoverWreck'; readonly landmark: string }
   /** Trigger the fitted phase screen (masterplan defence "temporary evasion"): incoming fire misses for a few seconds. */
   | { readonly id: string; readonly type: 'ActivatePhase' }
+  /**
+   * Fire the hull's side thrusters (M6-COMBAT-04, STRAFE): a kick across the nose toward `side` without turning; null =
+   * the way the ship already drifts across its nose (20 u/s or more), else the other side from the last kick. Only hulls with side thrusters (content/hulls.json `strafe`).
+   */
+  | { readonly id: string; readonly type: 'Strafe'; readonly side: 'left' | 'right' | null }
   /** Start an offered expedition's clock (docked where it launches, every required manifest line ticked). */
   | { readonly id: string; readonly type: 'LaunchExpedition'; readonly expedition: string }
   /** Hire an expedition's escort wing: its escrow leaves your credits now and is paid out on arrival. */
@@ -577,6 +584,19 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const untilTick = state.tick + phase.seconds * 30;
       const systems = addHeat({ ...state.systems, phase: { untilTick, readyTick: state.tick + phase.cooldownSeconds * 30 } }, phase.heat * 1000, state.tick);
       return done({ ...state, systems }, { type: 'PhaseActivated', untilTick });
+    }
+
+    case 'Strafe': {
+      if (command.side !== 'left' && command.side !== 'right' && command.side !== null) return fail('invalid-side', 'strafe left, right or to the other side');
+      const blocked = strafeBlocker(content, state);
+      if (blocked !== null) return fail('strafe-unavailable', blocked);
+      const thrusters = content.hulls.get(state.hullId)!.strafe!;
+      // No side asked: on across the nose the way the ship already drifts (a dodge keeps its crossing speed), else the
+      // other side from last time.
+      const side = command.side ?? driftSide(state.ship) ?? (state.systems.strafe.side === 'left' ? 'right' : 'left');
+      const readyTick = state.tick + Math.round(thrusters.cooldownSeconds * SIM_HZ);
+      const ship = sideKick(state.ship, side, thrusters.kick, shipStats(content, state).maxSpeed);
+      return done({ ...state, ship, systems: { ...state.systems, strafe: { readyTick, side } } }, { type: 'Strafed', side, readyTick });
     }
 
     case 'SetFiring': {

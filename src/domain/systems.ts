@@ -130,3 +130,16 @@ export function phaseBlocker(stats: ShipStats, state: GameState): string | null 
   if (isOverheated(state)) return 'Overheated: wait for the heat to fall';
   return null;
 }
+
+/**
+ * Why STRAFE cannot fire now, or null (M6-COMBAT-04). The Strafe command and the HUD button share it. Only hulls with
+ * side thrusters have it (content/hulls.json `strafe`); it needs working engines and open space, and waits its cooldown.
+ */
+export function strafeBlocker(content: Content, state: GameState): string | null {
+  if ((content.hulls.get(state.hullId)?.strafe ?? null) === null) return 'No side thrusters on this hull';
+  if (state.dockedAt !== null) return 'Undock first';
+  if (state.edgeRecall !== null) return 'The autopilot has the helm';
+  if (subsystemDown(state.systems.subsystems, 'engines', state.tick)) return 'Engines knocked out';
+  if (state.tick < state.systems.strafe.readyTick) return `Recharging ${Math.ceil((state.systems.strafe.readyTick - state.tick) / SIM_HZ)}s`;
+  return null;
+}

@@ -289,6 +289,8 @@ export interface ShipSystemsState {
   readonly adaptive: { readonly type: DamageType | null; readonly permille: number };
   /** Phase screen: incoming fire misses until `untilTick`; it can be used again from `readyTick`. */
   readonly phase: { readonly untilTick: number; readonly readyTick: number };
+  /** Side thrusters (schema 26, M6-COMBAT-04): STRAFE can fire again from `readyTick`; `side` the last kick's (null = none yet). */
+  readonly strafe: { readonly readyTick: number; readonly side: 'left' | 'right' | null };
   readonly missiles: readonly MissileState[];
   readonly nextMissile: number;
   /** Spores burning on the hull and fouling the scanner (schema 19). */
@@ -545,7 +547,7 @@ export interface PilotState {
 }
 
 export interface GameState {
-  readonly schemaVersion: 25;
+  readonly schemaVersion: 26;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -776,6 +778,15 @@ export type GameEvent =
   | { readonly type: 'PhaseActivated'; readonly untilTick: number }
   /** Incoming fire passed through the phase screen. */
   | { readonly type: 'PhaseEvaded' }
+  /**
+   * A shot that missed (M6-COMBAT-04): fired on `tick` by `shooter` (`player` or a hostile's id) with its gun `gun` (the
+   * player's fitting index; 0 for a hostile's one gun) at `target`; `pass` is the way the renderer draws it going by.
+   */
+  | { readonly type: 'ShotMissed'; readonly shooter: string; readonly target: string; readonly gun: number; readonly tick: number; readonly pass: 'left' | 'right' | 'over' | 'under' }
+  /** A rolled shot that hit (M6-COMBAT-04): the counterpart of ShotMissed, for hit rates (the damage itself is ShipHit or HostileHit). */
+  | { readonly type: 'ShotLanded'; readonly shooter: string; readonly target: string; readonly gun: number; readonly tick: number }
+  /** Side thrusters fired (M6-COMBAT-04): the ship kicked toward `side` of its nose; STRAFE is ready again from `readyTick`. */
+  | { readonly type: 'Strafed'; readonly side: 'left' | 'right'; readonly readyTick: number }
   /** A set piece is armed (waiting for the player) or under way: a convoy, a defended zone, an evasion run. */
   | { readonly type: 'ScenarioArmed'; readonly kind: ScenarioKind; readonly id: string }
   | { readonly type: 'ScenarioStarted'; readonly kind: ScenarioKind; readonly id: string }
@@ -879,7 +890,7 @@ export type GameEvent =
 export type ScenarioKind = 'convoy' | 'defence' | 'run';
 
 /** Fresh systems: cool, every subsystem working, nothing in flight. */
-export const QUIET_SYSTEMS: ShipSystemsState = Object.freeze({ heat: 0, overheatedTick: null, heatedTick: 0, subsystems: Object.freeze({ engines: 0, weapons: 0, shields: 0 }), hullLoss: 0, nextSubsystem: 0, adaptive: Object.freeze({ type: null, permille: 0 }), phase: Object.freeze({ untilTick: 0, readyTick: 0 }), missiles: Object.freeze([]) as readonly MissileState[], nextMissile: 1, spores: Object.freeze({ untilTick: 0, sensorsUntilTick: 0, milliPerTick: 0 }) });
+export const QUIET_SYSTEMS: ShipSystemsState = Object.freeze({ heat: 0, overheatedTick: null, heatedTick: 0, subsystems: Object.freeze({ engines: 0, weapons: 0, shields: 0 }), hullLoss: 0, nextSubsystem: 0, adaptive: Object.freeze({ type: null, permille: 0 }), phase: Object.freeze({ untilTick: 0, readyTick: 0 }), strafe: Object.freeze({ readyTick: 0, side: null }), missiles: Object.freeze([]) as readonly MissileState[], nextMissile: 1, spores: Object.freeze({ untilTick: 0, sensorsUntilTick: 0, milliPerTick: 0 }) });
 export type ScenarioOutcome = 'arrived' | 'lost' | 'held' | 'fell' | 'escaped' | 'caught';
 
 export function cargoUsed(cargo: Readonly<Record<string, number>>): number {

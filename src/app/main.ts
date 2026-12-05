@@ -3,12 +3,12 @@ import Phaser from 'phaser';
 import { Game } from '../application/game.ts';
 import { SaveService } from '../application/save-service.ts';
 import { courseWaypoint, selectSectorMap, type Course } from '../application/navigation.ts';
-import { objectiveChip, pickEntity, selectBossBar, selectHud, selectTarget, speedGauge, targetInfo } from '../application/selectors.ts';
+import { objectiveChip, pickEntity, selectBossBar, selectHud, selectTarget, speedGauge, strafeButton, targetInfo } from '../application/selectors.ts';
 import { EventNews, newsDrafts } from '../application/event-news.ts';
 import type { MessageCategory } from '../domain/message-log.ts';
 import { drawSector } from '../ui/map-draw.ts';
 import { bundledContent } from '../content/bundled.ts';
-import { NO_INPUT } from '../domain/flight.ts';
+import { NO_INPUT, strafeSideFor } from '../domain/flight.ts';
 import { createNewGame } from '../domain/new-game.ts';
 import { sectorOfSite } from '../domain/world.ts';
 import type { GameEvent } from '../domain/state.ts';
@@ -279,6 +279,11 @@ async function boot(): Promise<void> {
     game.logMessages(newsDrafts([{ text, category, toast: true }]));
   };
   const input = new DomInput(el('surface'), el('btn-brake'), mirrored);
+  // STRAFE (M6-COMBAT-04): toward the side the stick pushes across the nose, else the other side from last time.
+  const strafe = (): void => {
+    const r = game.dispatch({ type: 'Strafe', side: strafeSideFor(input.read().thrust, game.state.ship.heading) });
+    if (!r.ok) hud.showToast(r.detail);
+  };
   const doAction = (which: 'main' | 'second' | 'third' = 'main'): void => {
     const target = selectTarget(content, game.state);
     const action = which === 'second' ? target?.secondary : which === 'third' ? target?.tertiary : target?.action;
@@ -324,6 +329,7 @@ async function boot(): Promise<void> {
         const r = game.dispatch({ type: 'ActivatePhase' });
         if (!r.ok) hud.showToast(r.detail);
       },
+      onStrafe: () => strafe(),
       onMenu: () => {
         closeInfo();
         menuPaused = true;
@@ -546,6 +552,8 @@ async function boot(): Promise<void> {
     (window as unknown as { beltbornWorldToScreen: (x: number, y: number) => unknown }).beltbornWorldToScreen = (x, y) => scene.worldToScreen(x, y);
     // QA: your guns' drawn poses (M6-COMBAT-03): angle to the hull and whether each is parked at its arc's limit.
     (window as unknown as { beltbornGuns: () => unknown }).beltbornGuns = () => scene.gunPoses;
+    // QA: the shots drawn as misses now (M6-COMBAT-04): shooter:gun@tick=pass, newest last.
+    (window as unknown as { beltbornMisses: () => string[] }).beltbornMisses = () => scene.missesInFlight;
     // QA: the flight camera's state (lead in view pixels, zoom, logical canvas size) and whether "Hull breached" is showing.
     (window as unknown as { beltbornCamera: () => unknown }).beltbornCamera = () => ({ ...scene.cameraState(), canvas: { width: phaser.canvas.width, height: phaser.canvas.height }, defeat: defeat.isOpen });
     // QA: frame timing ring (simulation, scene update, draw submission, frame interval in ms), oldest first; `since` is a frame count from an earlier read.
@@ -627,9 +635,11 @@ async function boot(): Promise<void> {
           if (target !== undefined) game.dispatch({ type: 'SelectTarget', target });
         }
         if (input.takeActionRequest()) doAction();
+        if (input.takeStrafeRequest() && strafeButton(content, game.state) !== null) strafe();
       } else {
         input.takeTaps();
         input.takeActionRequest();
+        input.takeStrafeRequest();
       }
       // The menu system's sheets cover the screen (M5-UI-02): the flight HUD hides under any of them.
       hud.setFlightVisible(panels.kind === 'none');

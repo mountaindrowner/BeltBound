@@ -8,7 +8,7 @@ import { loadIllustrations } from './illustrations.ts';
 import { pageCount } from '../application/text-layout.ts';
 import { insideNet } from '../domain/edge.ts';
 import { ASTEROID_KINDS } from '../domain/sector.ts';
-import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type BandDef, type ExpeditionDef, type HullBillDef, type HullClass, type HullPlanDef, type ShipyardDef, type CombatRulesDef, type TypeTable, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type SpeciesDef, type TutorialStepDef } from '../domain/content-types.ts';
+import { COACH_TARGETS, LESSON_CONDITIONS, MAX_CLAIM_SLOTS, type BandDef, type ExpeditionDef, type HullBillDef, type HullClass, type HullPlanDef, type ShipyardDef, type CombatRulesDef, type TypeTable, type BuildingDef, type Content, type Effect, type LessonDef, type MissionDef, type PortraitDef, type SupplyDef, type ContractTemplateDef, type FactionDef, type FleetDef, type FluencyRank, type LanguageDef, type UtteranceDef, type DroneDef, type EnemyDef, type ConvoyDef, type DefenceDef, type RunDef, type ScenariosDef, type SystemDef, type DialogueDef, type HullDef, type ModuleDef, type RecipeDef, type ResourceDef, type SectorDef, type SpeciesDef, type TutorialStepDef, type WeaponDef } from '../domain/content-types.ts';
 
 /**
  * Parse and cross-check raw content JSON. Used at boot, by tests and by
@@ -53,7 +53,18 @@ const weaponSchema = z.strictObject({
   trackingPermille: z.number().int().min(100).max(1000).default(1000),
   cadenceTicks: z.number().int().min(1).max(300).default(1),
   missile: z.strictObject({ speed: z.number().int().min(60).max(800), lifeSeconds: z.number().int().min(1).max(10) }).nullable().default(null),
-});
+  /**
+   * Its share of shots on a target holding course, permille (M6-COMBAT-04). Every gun states it; a missile rack never
+   * does (missiles home: point defence and the phase screen are their counters) and is given 1000. The accuracy
+   * rule's floor and ceiling are checked against content/combat.json after parsing.
+   */
+  accuracyPermille: z.number().int().min(100).max(1000).optional(),
+})
+  .superRefine((w, ctx) => {
+    if (w.missile === null && w.accuracyPermille === undefined) ctx.addIssue({ code: 'custom', path: ['accuracyPermille'], message: 'every gun states its accuracy (accuracyPermille, M6-COMBAT-04)' });
+    if (w.missile !== null && w.accuracyPermille !== undefined) ctx.addIssue({ code: 'custom', path: ['accuracyPermille'], message: 'a missile rack homes and has no accuracy' });
+  })
+  .transform((w) => ({ ...w, accuracyPermille: w.accuracyPermille ?? 1000 }));
 const editionId = z.enum(['efficient', 'heavy', 'precision']);
 const moduleSchema = z.strictObject({
   id: id('module'),
@@ -103,6 +114,9 @@ const combatSchema = z.strictObject({
   }),
   subsystems: z.strictObject({ everyHullPermille: z.number().int().min(50).max(1000), playerSeconds: z.number().int().min(1).max(30), enemySeconds: z.number().int().min(1).max(30), order: z.array(z.enum(['engines', 'weapons', 'shields'])).min(1).max(3), enginesSpeedPermille: permille, enginesThrustPermille: permille }),
   tracking: z.strictObject({ smallRadius: z.number().int().min(1).max(100), largeRadius: z.number().int().min(2).max(400) }),
+  accuracy: z
+    .strictObject({ evSmallPermille: permille, evLargePermille: permille, fullCrossing: z.number().int().min(10).max(1000), rangeNearPermille: z.number().int().min(100).max(3000), rangeFarPermille: z.number().int().min(100).max(3000), floorPermille: z.number().int().min(0).max(1000), ceilingPermille: z.number().int().min(100).max(1000), playerReferencePermille: z.number().int().min(0).max(500) })
+    .refine((a) => a.floorPermille <= a.ceilingPermille && a.evLargePermille <= a.evSmallPermille, 'accuracy: floor at most the ceiling, small ships at least as evasive as large ones'),
   sizes: z.strictObject({ S: z.array(z.enum(['S', 'M', 'L'])).min(1), M: z.array(z.enum(['S', 'M', 'L'])).min(1), H: z.array(z.enum(['S', 'M', 'L'])).min(1), C: z.array(z.enum(['S', 'M', 'L'])).min(1) }),
   editions: z.strictObject({ efficient: editionRuleSchema, heavy: editionRuleSchema, precision: editionRuleSchema }),
   mounts: z.strictObject({ fixed: mountRuleSchema, port: mountRuleSchema, starboard: mountRuleSchema, turret: mountRuleSchema, broadside: mountRuleSchema, omni: mountRuleSchema }),
@@ -121,6 +135,8 @@ const hullSchema = z.strictObject({
   collisionRadius: z.number().positive(),
   base: z.strictObject({ cargo: quantity, power: quantity, hull: z.number().int().min(1).max(100_000), shield: z.number().int().min(0).max(100_000), speed: z.number().positive().max(400) }),
   slots: z.array(z.strictObject({ id: z.string().regex(/^[a-z]+-\d+$/), type: slotType, mount: z.enum(['fixed', 'port', 'starboard', 'turret']).optional(), at: z.tuple([z.number().int().min(-200).max(200), z.number().int().min(-200).max(200)]).optional() })).min(1),
+  /** Side thrusters (M6-COMBAT-04): STRAFE's kick across the nose (units a second) and its wait. Absent = none. */
+  strafe: z.strictObject({ kick: z.number().int().min(20).max(300), cooldownSeconds: z.number().min(0.5).max(20) }).nullable().default(null),
 });
 const weighted = z.array(z.strictObject({ resource: id('resource'), weight: z.number().int().min(1) })).min(1);
 const sectorSchema = z.strictObject({
@@ -867,6 +883,10 @@ export function loadContent(raw: RawContent): Content {
     }
   }
   // A creature's bite or a construct's pulse has no gun to point; a crewed ship's guns always do.
+  // Every gun's accuracy inside the rule's floor and ceiling (M6-COMBAT-04); a missile rack is 1000 and never rolled.
+  const aimOk = (w: WeaponDef): boolean => w.missile !== null || (w.accuracyPermille >= combat.accuracy.floorPermille && w.accuracyPermille <= combat.accuracy.ceilingPermille);
+  for (const e of enemies.values()) for (const w of [e.weapon, ...(e.boss?.phases.map((p) => p.weapon) ?? [])]) if (!aimOk(w)) errors.push(`${e.id}: accuracy ${w.accuracyPermille} outside ${combat.accuracy.floorPermille}-${combat.accuracy.ceilingPermille}`);
+  for (const m of modules.values()) if (m.effects.weapon && !aimOk(m.effects.weapon)) errors.push(`${m.id}: accuracy ${m.effects.weapon.accuracyPermille} outside ${combat.accuracy.floorPermille}-${combat.accuracy.ceilingPermille}`);
   for (const e of enemies.values()) if (e.mount.kind === 'omni' && !e.creature && !e.construct) errors.push(`${e.id}: only a creature or a construct fires all round (omni); a ship's guns need a mount with arcs`);
   const allStationDefs = [...sectors.values()].flatMap((x) => x.stations);
   for (const x of expeditions.values()) {

@@ -15,10 +15,11 @@ import { isOverheated, phaseActive } from '../domain/systems.ts';
 import { bossPhase, enemyRhythm, enemyWeapon } from '../domain/encounters.ts';
 import { hostileById, hostiles } from '../domain/hostiles.ts';
 import { aimPoint, defenceCentre, RUN_LOCK_FULL } from '../domain/scenarios.ts';
+import type { MissPass } from '../domain/accuracy.ts';
 import type { EnemyState } from '../domain/state.ts';
 import { kitPlacements, tracerStyle, weaponMounts } from './weapon-mounts.ts';
-import { barrelLength, boltsInFlight, easeGun, flightTicks, HOSTILE_BOLT_EVERY, HOSTILE_BOLT_SPEED, HOSTILE_CORE, hostileGunAnchor, launchingGun, missileDrawPoint, missileLaunchTick, muzzleOffset, shotScale } from './weapon-fx.ts';
-import { drawBeam, drawBolt, drawFlash, drawMissile } from './weapon-draw.ts';
+import { barrelLength, boltsInFlight, easeGun, flightTicks, HOSTILE_BOLT_EVERY, HOSTILE_BOLT_SPEED, HOSTILE_CORE, hostileGunAnchor, launchingGun, missileDrawPoint, missileLaunchTick, missKey, missLift, missLine, muzzleOffset, shotScale, type ShotSide } from './weapon-fx.ts';
+import { drawBeam, drawBolt, drawBoltShadow, drawFlash, drawMissile } from './weapon-draw.ts';
 import { gunBearings, hardpointOffset, HOSTILE_GUN_BEAT, hostileBears, hostileHardpoint, relativeBearing, slotHardpoint } from '../domain/arcs.ts';
 import { aimSteps, EDGE_TICK_RIM, edgeTickColour, GUN_PARKED_TINT, gunPose, quantizeAim, recoilPixels } from './gun-pose.ts';
 import { brackets, firingMarks, lockNotches, snapFor, type Segment } from './lock-reticle.ts';
@@ -171,6 +172,10 @@ export class FlightScene extends Phaser.Scene {
   private kitKey = '';
   /** Hostiles that just took shield, hull or deflected damage (frame count), for shimmer and sparks. */
   private readonly shieldShimmer = new Map<string, number>();
+  /** Shots that missed (M6-COMBAT-04), by `missKey` of shooter, gun and tick: drawn passing by. Pruned as they fly off. */
+  private readonly misses = new Map<string, { pass: MissPass; tick: number }>();
+  /** Shots passing under a ship: drawn beneath every hull sprite (M6-COMBAT-04). Cleared each frame. */
+  private underShots!: Phaser.GameObjects.Graphics;
   /** Point defence kills and missile hits: a small pop where it happened. Render-only. */
   private pops: { x: number; y: number; age: number; colour: number; from: { x: number; y: number } | null }[] = [];
   private readonly rocks = new Map<string, Phaser.GameObjects.Image>();
@@ -314,6 +319,7 @@ export class FlightScene extends Phaser.Scene {
     this.kits = [];
     this.kitKey = '';
     this.shieldShimmer.clear();
+    this.misses.clear();
     this.pops = [];
     this.shipSpriteId = '';
     this.landmarkSprites.clear();
@@ -459,6 +465,8 @@ export class FlightScene extends Phaser.Scene {
     this.syncLandmarks();
     this.syncNacre();
 
+    // Shots passing under the ship (M6-COMBAT-04): beneath the hull sprites, above the sky.
+    this.underShots = this.add.graphics();
     this.ship = this.add.image(0, 0, 'sprites', 'ship.kestrel.base');
     this.fx = new ShipFxLayer(this);
     this.fx.reset();
@@ -1271,6 +1279,8 @@ export class FlightScene extends Phaser.Scene {
       if (e.type === 'RamHit') this.shake(4, 420);
       if (e.type === 'GeneratorDown' || e.type === 'EscortsLaunched') this.shake(1.5, 200);
       if (e.type === 'ShipHit') this.shipHit(e.shield, e.hull);
+      if (e.type === 'ShotMissed') this.misses.set(missKey(e.shooter, e.gun, e.tick), { pass: e.pass, tick: e.tick });
+      if (e.type === 'Strafed') this.strafePuff(e.side);
       if (e.type === 'ShipDisabled') this.shake(4, 450);
       if (e.type === 'BoardingStarted' || e.type === 'EnemyDisabled') this.shake(1, 120);
       if (e.type === 'Docked') {
@@ -1410,6 +1420,7 @@ export class FlightScene extends Phaser.Scene {
     if (!aimed) return;
     const tx = Math.round(aimed.x);
     const ty = Math.round(aimed.y);
+    const aimedDef = game.content.enemies.get(aimed.def)!;
     const stats = shipStats(game.content, state);
     const bearings = gunBearings(game.content, stats, state.ship, aimed.x, aimed.y, Math.hypot(aimed.x - state.ship.x, aimed.y - state.ship.y));
     const mounts = weaponMounts(this.shipMeta, stats.weapons.map((w) => w.slot));
@@ -1444,6 +1455,17 @@ export class FlightScene extends Phaser.Scene {
         // A rail's streak or a pulse the whole way on each shot, fading over a few ticks.
         const since = [0, 1, 2, 3].find((k) => fired(k));
         if (since === undefined) return;
+        // A miss streaks past the hull (M6-COMBAT-04): the beam drawn to beside it and on, with no spark.
+        const missed = this.misses.get(missKey('player', i, state.tick - since));
+        if (missed !== undefined) {
+          const line = missLine(mx, my, tx, ty, missed.pass, aimedDef.collisionRadius + 6, this.deps.reducedMotion());
+          drawBeam(missed.pass === 'under' ? this.underShots : g, 'ours', mx, my, line.x1, line.y1, style.colour, style.core, style.kind === 'rail' ? (since === 0 ? 3 : 2) : style.width + 2, 1 - since * 0.22, since <= 1);
+          if (since <= 1) {
+            drawFlash(g, 'ours', mx, my, scale.flash, true);
+            this.light(mx, my, scale.light, 0.8);
+          }
+          return;
+        }
         drawBeam(g, 'ours', mx, my, tx, ty, style.colour, style.core, style.kind === 'rail' ? (since === 0 ? 3 : 2) : style.width + 2, 1 - since * 0.22, since <= 1);
         if (since <= 1) {
           drawFlash(g, 'ours', mx, my, scale.flash, true);
@@ -1452,18 +1474,57 @@ export class FlightScene extends Phaser.Scene {
         if (since === 0) g.fillStyle(0xffffff, 1).fillRect(tx - 1, ty - 1, 3, 3);
         return;
       }
-      // Bolts in flight: one per shot fired, muzzle to target.
+      // Bolts in flight: one per shot fired, muzzle to target; a miss flies on past it (M6-COMBAT-04).
       const flight = flightTicks(Math.hypot(tx - mx, ty - my), style.speed);
-      for (const progress of boltsInFlight(fired, flight)) {
+      for (const progress of boltsInFlight((k) => fired(k) && !this.misses.has(missKey('player', i, state.tick - k)), flight)) {
         drawBolt(g, 'ours', mx, my, tx, ty, progress, style.core, style.length + scale.boltBonus, true);
         // Arrived: a spark on the target.
         if (progress >= 1) g.fillStyle(0xffffff, 1).fillRect(tx - 1 + ((state.tick * 3 + i * 5) % 5) - 2, ty - 1 + ((state.tick * 7 + i * 3) % 5) - 2, 2, 2);
+      }
+      for (let k = Math.ceil(flight * 1.8) + 2; k >= 0; k--) {
+        const missed = fired(k) ? this.misses.get(missKey('player', i, state.tick - k)) : undefined;
+        if (missed !== undefined) this.drawMissedBolt(g, 'ours', mx, my, tx, ty, k, style.speed, missed.pass, aimedDef.collisionRadius + 6, style.core, style.length + scale.boltBonus, true);
       }
       if (fired(0) || fired(1)) {
         drawFlash(g, 'ours', mx, my, scale.flash, true);
         this.light(mx, my, scale.light, 0.8);
       }
     });
+  }
+
+  /**
+   * One missed bolt `k` ticks after it was fired (M6-COMBAT-04, src/render/weapon-fx.ts `missLine`): beside the target
+   * and on past it with no spark; lifted with its shadow when it passes over; beneath the hull sprites when it passes
+   * under. Nothing once it has flown its run.
+   */
+  private drawMissedBolt(g: Phaser.GameObjects.Graphics, side: ShotSide, mx: number, my: number, tx: number, ty: number, k: number, speed: number, pass: MissPass, clearance: number, core: number, length: number, rimmed: boolean): void {
+    const line = missLine(mx, my, tx, ty, pass, clearance, this.deps.reducedMotion());
+    const run = flightTicks(Math.hypot(line.x1 - mx, line.y1 - my), speed);
+    if (k > run) return;
+    const progress = k / run;
+    if (line.layer === 'under') drawBolt(this.underShots, side, mx, my, line.x1, line.y1, progress, core, length, rimmed);
+    else if (line.layer === 'over') {
+      const lift = missLift(progress, line.passAt, 6);
+      if (lift > 1) drawBoltShadow(g, mx, my, line.x1, line.y1, progress, 1);
+      drawBolt(g, side, mx, my - lift, line.x1, line.y1 - lift, progress, core, length + Math.floor(lift / 3), rimmed);
+    } else drawBolt(g, side, mx, my, line.x1, line.y1, progress, core, length, rimmed);
+  }
+
+  /**
+   * STRAFE (M6-COMBAT-04): a burst of pale gas from the side thrusters opposite the kick (they push the hull the other
+   * way). Particles in the shared budget; fewer with reduced motion.
+   */
+  private strafePuff(side: 'left' | 'right'): void {
+    const ship = this.deps.game.state.ship;
+    const s = side === 'right' ? -1 : 1;
+    const dx = Math.cos(ship.heading) * s;
+    const dy = Math.sin(ship.heading) * s;
+    const count = this.deps.reducedMotion() ? 3 : 7;
+    for (let k = 0; k < count; k++) {
+      const along = (k - (count - 1) / 2) * 3;
+      const spread = ((k * 7) % 5 - 2) / 10;
+      this.fx.emit({ x: ship.x + dx * 8 - dy * along, y: ship.y + dy * 8 + dx * along, vx: ship.vx * 0.6 + (dx - dy * spread) * 60, vy: ship.vy * 0.6 + (dy + dx * spread) * 60, age: 0, life: 0.22 + (k % 3) * 0.05, size: 2, colours: [0xd7e0de, 0xa7bbc4, 0x70889a], grow: true });
+    }
   }
 
   /** Ticks since one of your guns last fired on the selected hostile (0 or 1), or null when none fired that recently. */
@@ -1701,14 +1762,20 @@ export class FlightScene extends Phaser.Scene {
     if (intent === 'firing' && !phase?.ram && gun.missile === null && da <= gun.range + (point?.radius ?? 0) && state.dockedAt === null && hostileBears(game.content.combat, def, enemy, ax, ay)) {
       const bearing = relativeBearing(enemy.heading, enemy.x, enemy.y, ax, ay);
       const flight = flightTicks(da, HOSTILE_BOLT_SPEED);
-      for (let k = flight; k >= 0; k--) {
+      // A shot at you that missed flies on past (M6-COMBAT-04): beside your hull, over it or under it.
+      const clearance = (game.content.hulls.get(state.hullId)?.collisionRadius ?? 14) + 6;
+      const longest = point === null ? Math.ceil(flight * 1.8) + 2 : flight;
+      for (let k = longest; k >= 0; k--) {
         const t = state.tick - k;
         if (t % HOSTILE_BOLT_EVERY !== 0) continue;
+        const missed = point === null ? this.misses.get(missKey(enemy.id, 0, t)) : undefined;
+        if (k > flight && missed === undefined) continue;
         // From the tip of the gun kit on that anchor (turned as it is drawn), else the anchor itself.
         const muzzle = this.hostileMuzzle(enemy, def, bearing, Math.floor(t / HOSTILE_BOLT_EVERY));
         const mx = ex + Math.round(muzzle.x);
         const my = ey + Math.round(muzzle.y);
-        drawBolt(g, 'theirs', mx, my, Math.round(ax), Math.round(ay), k / flight, HOSTILE_CORE, 4);
+        if (missed !== undefined) this.drawMissedBolt(g, 'theirs', mx, my, Math.round(ax), Math.round(ay), k, HOSTILE_BOLT_SPEED, missed.pass, clearance, HOSTILE_CORE, 4, false);
+        else drawBolt(g, 'theirs', mx, my, Math.round(ax), Math.round(ay), k / flight, HOSTILE_CORE, 4);
         if (k <= 1) {
           const scale = shotScale('hostile', false, def.boss !== null);
           drawFlash(g, 'theirs', mx, my, scale.flash);
@@ -1977,6 +2044,12 @@ export class FlightScene extends Phaser.Scene {
   }
 
   /** QA: each of your guns as last drawn (slot, angle to the hull in degrees, parked at its limit), for the capture script. */
+  /** QA (M6-COMBAT-04): the misses being drawn now, as `shooter:gun@tick=pass`, fired within the last second. */
+  get missesInFlight(): string[] {
+    const tick = this.deps.game.state.tick;
+    return [...this.misses].filter(([, m]) => tick - m.tick <= 30).map(([k, m]) => `${k.replace('enemy.instance.', 'e')}=${m.pass}`);
+  }
+
   get gunPoses(): readonly { slot: string; degrees: number; parked: boolean; tick: number | null; visible: boolean; x: number; y: number }[] {
     return this.kits.filter((k) => k.mount !== null).map((k) => ({ slot: k.slot, degrees: Math.round((k.drawn * 180) / Math.PI), parked: k.parkedAt !== null, tick: edgeTickColour(k.parkedAt === null ? null : this.time.now - k.parkedAt), visible: k.sprite.visible, x: k.sprite.x, y: k.sprite.y }));
   }
@@ -2230,6 +2303,9 @@ export class FlightScene extends Phaser.Scene {
     const state = game.state;
     const g = this.overlay;
     g.clear();
+    this.underShots.clear();
+    // Misses are drawn while they fly past; anything older than four seconds is gone.
+    for (const [k, m] of this.misses) if (state.tick - m.tick > 120 || m.tick > state.tick) this.misses.delete(k);
 
     // Signal ring on contacts the player has not finished talking to.
     const sector = sectorOf(game.content, state);

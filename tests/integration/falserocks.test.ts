@@ -365,7 +365,7 @@ describe('Falserocks: determinism and saves (schema 25)', () => {
     t = { ...t, fauna: { ...t.fauna, latched: [t.tick + 100], beds: { [falserockPlan(content, SHALE).beds[0]!.key]: t.tick + 50 } } };
     const back = decodeSave(encodeSave(t, 2, 1, content), content);
     expect(back.ok && back.value.state).toEqual(t);
-    expect(SAVE_SCHEMA_VERSION).toBe(25);
+    expect(SAVE_SCHEMA_VERSION).toBe(26);
     let m = pilot(CROWN, fr.moon!.x - 200, fr.moon!.y);
     m = { ...m, fauna: { ...m.fauna, moonHits: { [MOON_ROCK]: 1 } } };
     const mb = decodeSave(encodeSave(m, 2, 1, content), content);
@@ -391,7 +391,7 @@ describe('Falserocks: determinism and saves (schema 25)', () => {
     const r = decodeSave(text, content);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.value.state.schemaVersion).toBe(25);
+    expect(r.value.state.schemaVersion).toBe(26);
     expect(r.value.state.fauna).toMatchObject({ beds: {}, moonHits: {}, dwell: null, latched: [] });
     expect(r.value.state.sectorId).toBe(CROWN);
     expect(r.value.state.asteroids.filter((a) => a.id === MOON_ROCK)).toHaveLength(1);

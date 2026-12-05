@@ -657,6 +657,11 @@ body.info-open #coach-layer {
   order: 3;
 }
 
+/* STRAFE (M6-COMBAT-04): beside the phase screen, on hulls with side thrusters, in a fight. */
+#btn-strafe {
+  order: 4;
+}
+
 #btn-brake.active {
   border-color: var(--ochre-3);
   background: rgb(72 48 34 / 70%);

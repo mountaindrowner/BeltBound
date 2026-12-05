@@ -8,6 +8,11 @@
  * check that the big button and its glow overlap no other visible HUD part (logged as "overlap"). Read-only: the saves are built here through the same pure functions the game uses and put in the
  * game's IndexedDB; the page is only watched (?e2e=1 probe), never driven.
  *
+ * M6-COMBAT-04 (QA_TICKET=m6-combat-04 takes only its own scenarios): misses drawn passing by (frame strips round the
+ * ship of a raider's fire at a Needle, and of a Jackal's own guns at a raider, each frame labelled with the shots that
+ * missed and their pass), and the STRAFE button: stills, a layout check of the action cluster, and a strip of one
+ * kick (the scenario taps STRAFE on the phone and presses Shift on the PC: these few scenarios drive the page).
+ *
  * QA_LABEL names the output folder (default "after"); QA_TICKET the evidence folder it goes in (default "m6-combat-03";
  * "m6-combat-03c" for PIP's combat barks, whose scenario "hull" and the bark stills were added for it); QA_ROOT is the project folder whose dist/ is served (default this
  * one), so the same script can capture a build of the base commit as "before". QA_PORT picks the preview port (4183).
@@ -99,9 +104,30 @@ interface Scenario {
   /** Milliseconds after load for each still. */
   readonly at: readonly number[];
   readonly reduceMotion?: boolean;
+  /** M6-COMBAT-04: a frame strip round the ship (`frames` every `every` ms from load), STRAFE pressed at `strafeAt` ms. */
+  readonly strip?: { readonly frames: number; readonly every: number; readonly strafeAt?: number };
+}
+
+/** M6-COMBAT-04 scenarios: misses drawn passing by, and STRAFE. */
+function missScenarios(): Scenario[] {
+  const needle = pilot('hull.vela.needle', { 'weapon-1': AC, 'weapon-2': AC });
+  const jackal = pilot('hull.ragline.jackal', { 'weapon-1': AC, 'weapon-2': AC, 'weapon-3': AC });
+  // The raider's whole fire window from load: it shoots at the Needle once a beat; about one in four misses.
+  const incoming = learned(fight(needle, raider(needle, 30, -150, 'firing'), { target: false }));
+  return [
+    { name: 'miss-incoming', state: incoming, at: [], strip: { frames: 30, every: 90 } },
+    { name: 'miss-incoming-pass', state: learned(fight(needle, raider(needle, -120, -90, 'firing'), { target: false })), at: [], strip: { frames: 30, every: 90 } },
+    // Your own guns at a raider crossing ahead: misses fly on past it.
+    { name: 'miss-own', state: learned(fight(jackal, raider(jackal, 40, -170, 'repositioning'), { firing: true })), at: [], strip: { frames: 30, every: 90 } },
+    // STRAFE: shown on the Needle in a fight (stills and a cluster layout check), and one kick (strip).
+    { name: 'strafe-button', state: learned(fight(needle, raider(needle, 45, -150, 'repositioning'))), at: [300, 1500] },
+    { name: 'strafe-kick', state: learned(fight(needle, raider(needle, 45, -150, 'charging'))), at: [], strip: { frames: 16, every: 100, strafeAt: 300 } },
+    { name: 'miss-reduce-motion', state: incoming, at: [], strip: { frames: 20, every: 100 }, reduceMotion: true },
+  ];
 }
 
 function scenarios(): Scenario[] {
+  if (TICKET === 'm6-combat-04') return missScenarios();
   const k = pilot();
   const jackal = pilot('hull.ragline.jackal', { 'weapon-1': AC, 'weapon-2': AC, 'weapon-3': AC });
   const jammedBase = fight(k, raider(k, 0, -150, 'repositioning'), { firing: true });
@@ -267,6 +293,22 @@ async function fireButtonReport(page: Page): Promise<string> {
   });
 }
 
+/** The action cluster's visible buttons (M6-COMBAT-04: STRAFE among them): each one's box, and any pair that overlap or leave the screen. */
+async function clusterReport(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const parts = [...document.querySelectorAll<HTMLElement>('#action-cluster > :not([hidden])')];
+    const boxes = parts.map((e) => ({ id: e.id, r: e.getBoundingClientRect(), label: e.dataset['label'] ?? e.innerText.replace(/\s+/g, ' ').trim() }));
+    const clash: string[] = [];
+    for (const [i, a] of boxes.entries()) {
+      for (const b of boxes.slice(i + 1)) if (a.r.left < b.r.right && a.r.right > b.r.left && a.r.top < b.r.bottom && a.r.bottom > b.r.top) clash.push(`${a.id}/${b.id}`);
+      if (a.r.left < 0 || a.r.right > innerWidth || a.r.top < 0 || a.r.bottom > innerHeight) clash.push(`${a.id} off-screen`);
+    }
+    const others = ['target-card', 'outages', 'toast', 'stick-base', 'coach', 'pip-bark', 'minimap'].map((id) => document.getElementById(id)).filter((e): e is HTMLElement => e !== null && !e.hidden && e.getBoundingClientRect().width > 0);
+    for (const a of boxes) for (const o of others) { const q = o.getBoundingClientRect(); if (a.r.left < q.right && a.r.right > q.left && a.r.top < q.bottom && a.r.bottom > q.top) clash.push(`${a.id}/${o.id}`); }
+    return `cluster ${boxes.map((b) => `${b.id}"${b.label}" ${Math.round(b.r.width)}x${Math.round(b.r.height)}@${Math.round(b.r.left)},${Math.round(b.r.top)}`).join(' ')} overlap ${clash.length === 0 ? 'none' : clash.join(',')}`;
+  });
+}
+
 async function main(): Promise<void> {
   const server = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { cwd: SERVE, stdio: 'ignore' });
   const log: string[] = [];
@@ -286,7 +328,37 @@ async function main(): Promise<void> {
         if (sc.reduceMotion === true) await context.addInitScript((key) => localStorage.setItem(key, '1'), MOTION_KEY);
         const page = await openWith(context, encodeSave(sc.state, 1000, Date.now()), errors);
         const t0 = Date.now();
-        if (sc.name === 'start') {
+        if (sc.strip !== undefined) {
+          // M6-COMBAT-04: frames round the ship, each labelled with the time and the misses the game reported since the last.
+          // Centred on the ship as first drawn (the camera leads it), close enough to see a bolt go by.
+          await page.waitForTimeout(50);
+          const at = await page.evaluate(() => { const w = window as unknown as { beltbornState: () => { ship: { x: number; y: number } }; beltbornWorldToScreen: (x: number, y: number) => { x: number; y: number } }; const sh = w.beltbornState().ship; return w.beltbornWorldToScreen(sh.x, sh.y); });
+          const size = view.name === 'phone' ? { width: 240, height: 190 } : { width: 360, height: 280 };
+          const vp = page.viewportSize()!;
+          const clip = { x: Math.max(0, Math.min(vp.width - size.width, Math.round(at.x - size.width / 2))), y: Math.max(0, Math.min(vp.height - size.height, Math.round(at.y - size.height / 2 - 20))), ...size };
+          const shots: Buffer[] = [];
+          const labels: string[] = [];
+          let pressed = false;
+          for (let i = 0; i < sc.strip.frames; i++) {
+            const wait = t0 + i * sc.strip.every - Date.now();
+            if (wait > 0) await page.waitForTimeout(wait);
+            if (sc.strip.strafeAt !== undefined && !pressed && Date.now() - t0 >= sc.strip.strafeAt) {
+              pressed = true;
+              const before = await page.evaluate(() => (window as unknown as { beltbornState: () => { ship: { vx: number; vy: number } } }).beltbornState().ship);
+              if (view.name === 'phone') await page.locator('#btn-strafe').tap();
+              else await page.keyboard.press('Shift');
+              await page.waitForTimeout(60);
+              const after = await page.evaluate(() => (window as unknown as { beltbornState: () => { ship: { vx: number; vy: number }; systems: { strafe: unknown } } }).beltbornState());
+              log.push(`${view.name} ${sc.name}: STRAFE ${view.name === 'phone' ? 'tapped' : 'Shift'} at +${Date.now() - t0}ms: velocity ${before.vx.toFixed(0)},${before.vy.toFixed(0)} -> ${after.ship.vx.toFixed(0)},${after.ship.vy.toFixed(0)} strafe ${JSON.stringify(after.systems.strafe)}`);
+            }
+            shots.push(await page.screenshot({ clip }));
+            const misses = await page.evaluate(() => (window as unknown as { beltbornMisses?: () => string[] }).beltbornMisses?.() ?? []);
+            const button = await page.evaluate(() => { const b = document.getElementById('btn-strafe'); return b === null || b.hidden ? '' : ` [${b.dataset['label'] ?? ''}${(b as HTMLButtonElement).disabled ? ' off' : ''}]`; });
+            labels.push(`${((Date.now() - t0) / 1000).toFixed(1)}s${misses.length > 0 ? ` miss ${misses.join(' ')}` : ''}${button}`);
+          }
+          writeFileSync(join(OUT, `${view.name}-${sc.name}-strip.png`), await strip(browser, shots, 6, view.name === 'phone' ? 1 : 1.5, labels));
+          log.push(...labels.filter((l) => l.includes('miss')).map((l) => `${view.name} ${sc.name}: ${l}`));
+        } else if (sc.name === 'start') {
           // The fight starting: a frame every 200 ms for 4.8 s from load.
           const shots: Buffer[] = [];
           const labels: string[] = [];
@@ -318,7 +390,8 @@ async function main(): Promise<void> {
             const p = await page.evaluate(() => (window as unknown as { beltbornState: () => Probe }).beltbornState());
             const hud = await page.evaluate(() => ({ bark: document.getElementById('pip-bark')?.hidden ?? true ? '' : `${document.getElementById('pip-bark')?.dataset['line'] ?? ''} "${document.getElementById('pip-bark-text')?.textContent ?? ''}" at ${document.getElementById('pip-bark')?.dataset['place'] ?? ''}`, outages: document.getElementById('outages')?.innerText ?? '', fire: document.querySelector<HTMLElement>('#action-cluster [data-fire]')?.dataset['fire'] ?? null, guns: JSON.stringify((window as unknown as { beltbornGuns?: () => unknown }).beltbornGuns?.() ?? null) }));
             log.push(`${view.name} ${sc.name}-${i + 1}: +${Date.now() - t0}ms tick ${p.tick} target ${p.target} firing ${p.combat.firing} outages "${hud.outages.replace(/\s+/g, ' ').trim()}" fire ${hud.fire} guns ${hud.guns} bark ${hud.bark || '-'}`);
-            if (sc.name.startsWith('fire-')) log.push(`${view.name} ${sc.name}-${i + 1}: ${await fireButtonReport(page)}`);
+            if (sc.name.startsWith('fire-') || sc.name.startsWith('strafe-')) log.push(`${view.name} ${sc.name}-${i + 1}: ${await fireButtonReport(page)}`);
+            if (sc.name.startsWith('strafe-')) log.push(`${view.name} ${sc.name}-${i + 1}: ${await clusterReport(page)}`);
             // The glow over 2.4 s, cropped round the button: stepped frames, a pulse every 2 s.
             if (i === 0 && (sc.name === 'fire-ready' || sc.name === 'fire-glow' || sc.name === 'fire-reduce-motion')) {
               const box = await page.locator('#action-cluster .act.ctx:not([hidden])').boundingBox();

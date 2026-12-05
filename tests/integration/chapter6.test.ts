@@ -731,6 +731,10 @@ describe('chapter 6.3, Silent Vault', () => {
   it('survive or silence: an ion EMP knocks the sentries dark for good, until a surge wakes them; the optional objective counts them', { timeout: 30_000 }, () => {
     let s = vaultBriefed(soothe(at(accordDone(undefined, false), 1300, 400), []).state);
     s = run(at(s, 1050, -150), 2);
+    // Repaired in full first, as a dock would: the calming run before it leaves the hull wherever its last retreat did
+    // (M6-COMBAT-04: misses move where that falls), and this checks the sentries, not that run.
+    const repaired = shipStats(content, s);
+    s = { ...s, combat: { ...s.combat, hull: repaired.hullMax * 1000, shield: repaired.shieldMax * 1000 } };
     const events: GameEvent[] = [];
     for (let guard = 0; guard < 3 && sentriesOut(s).length > 0; guard++) {
       const target = sentriesOut(s)[0]!;

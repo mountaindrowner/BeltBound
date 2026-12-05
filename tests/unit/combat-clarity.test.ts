@@ -152,7 +152,8 @@ describe('auto-target: a hostile that shoots at you with nothing selected', () =
       s = out.state;
       events.push(...out.events);
     }
-    expect(events.some((e) => e.type === 'ShipHit')).toBe(true);
+    // From its first shot, hit or miss (M6-COMBAT-04: a hostile's gun fires on its beat, and a shot can miss).
+    expect(events.some((e) => (e.type === 'ShotLanded' || e.type === 'ShotMissed') && e.shooter === 'enemy.instance.50')).toBe(true);
     expect(s.target).toBe('enemy.instance.50');
     expect(events).toContainEqual({ type: 'TargetChanged', target: 'enemy.instance.50' });
     expect(s.combat.firing).toBe(false);

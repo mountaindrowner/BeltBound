@@ -105,3 +105,35 @@ export function stepShip(ship: ShipState, rawInput: FlightInput, profile: Flight
   // `+ 0` turns -0 into 0 so state survives a JSON save round-trip exactly.
   return { x: ship.x + vx * dt + 0, y: ship.y + vy * dt + 0, vx: vx + 0, vy: vy + 0, heading: heading + 0, throttle: applied + 0 };
 }
+
+/**
+ * Side thrusters (M6-COMBAT-04, STRAFE): `kick` units a second straight across the nose to `side`, the heading untouched
+ * so fixed guns stay on target; the result is held to `cap` (the hull's top speed, which the flight step keeps anyway).
+ * Pure: returns a new state.
+ */
+export function sideKick(ship: ShipState, side: 'left' | 'right', kick: number, cap: number): ShipState {
+  const s = side === 'right' ? 1 : -1;
+  let vx = ship.vx + Math.cos(ship.heading) * kick * s;
+  let vy = ship.vy + Math.sin(ship.heading) * kick * s;
+  const speed = Math.hypot(vx, vy);
+  if (speed > cap && speed > 0) {
+    vx *= cap / speed;
+    vy *= cap / speed;
+  }
+  return { ...ship, vx: vx + 0, vy: vy + 0 };
+}
+
+/** The side the ship drifts across its nose, at 20 units a second or more (null below that). */
+export function driftSide(ship: Pick<ShipState, 'vx' | 'vy' | 'heading'>): 'left' | 'right' | null {
+  const across = ship.vx * Math.cos(ship.heading) + ship.vy * Math.sin(ship.heading);
+  return across >= 20 ? 'right' : across <= -20 ? 'left' : null;
+}
+
+/**
+ * Which side a STRAFE goes when the stick is held (M6-COMBAT-04): the stick's push across the nose, if it is a clear
+ * one (a third of a full push or more); null otherwise (the Strafe command then alternates sides).
+ */
+export function strafeSideFor(thrust: { readonly x: number; readonly y: number }, heading: number): 'left' | 'right' | null {
+  const across = (Number.isFinite(thrust.x) ? thrust.x : 0) * Math.cos(heading) + (Number.isFinite(thrust.y) ? thrust.y : 0) * Math.sin(heading);
+  return across >= 0.33 ? 'right' : across <= -0.33 ? 'left' : null;
+}

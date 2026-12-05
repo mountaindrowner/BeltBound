@@ -108,7 +108,7 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(SAVE_SCHEMA_VERSION).toBe(25);
+    expect(SAVE_SCHEMA_VERSION).toBe(26);
     // The ship: the same place in the doubled corridor, its speed and heading kept.
     expect(s.ship).toEqual({ ...raw.ship, x: raw.ship.x * 2, y: raw.ship.y * 2 });
     const dx = raw.ship.x;
@@ -127,10 +127,10 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
     expect(s.colonies[0]!.drones).toEqual(raw.colonies[0]!.drones.map((dr) => ({ ...dr, x: dr.x * 2, y: dr.y * 2, rock: null })));
     // Everything else is the v21 save as written.
     // (v23 added the pilot: the default one, checked in pilot.test.ts.)
-    // (v25 added the Falserocks' state to `fauna`.)
+    // (v25 added the Falserocks' state to `fauna`; v26 the side thrusters to `systems`.)
     const moved = ['schemaVersion', 'ship', 'asteroids', 'sectorRocks', 'colonies', 'encounter', 'scenarios', 'pilot', 'fauna'] as const;
     const rest = (x: Record<string, unknown>): Record<string, unknown> => Object.fromEntries(Object.entries(x).filter(([k]) => !(moved as readonly string[]).includes(k)));
-    expect(rest({ ...s, markets: withoutNewListings(s.markets) } as unknown as Record<string, unknown>)).toEqual(rest(raw as unknown as Record<string, unknown>));
+    expect(rest({ ...s, systems: { ...s.systems, strafe: undefined }, markets: withoutNewListings(s.markets) } as unknown as Record<string, unknown>)).toEqual(rest(raw as unknown as Record<string, unknown>));
     expect({ ...s.encounter, wing: [], scripted: [] }).toEqual({ ...raw.encounter, wing: [], scripted: [] });
     assertInvariants(content, s);
     // It plays on: the convoy runs, the drone works, and a save mid-way round-trips exactly.
@@ -156,7 +156,7 @@ describe('save schema 22: the v21 world moved into the doubled sectors', () => {
       target: rock.id,
       mining: { active: true, accumulator: 300 },
       scanner: { ...fresh.scanner, deep: { target: rock.id, ticks: 10 }, knownRocks: [rock.id] },
-      systems: { ...fresh.systems, missiles: [missile], nextMissile: 2 },
+      systems: { ...fresh.systems, missiles: [missile], nextMissile: 2, strafe: undefined }, // v26 added the side thrusters
       encounter: { ...fresh.encounter, enemy: raider, nextEnemy: 2 },
     } as unknown as Record<string, unknown>;
     const d = decodeSave(envelope(v21, 21), content);

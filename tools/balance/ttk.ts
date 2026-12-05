@@ -1,6 +1,7 @@
 import { applyCommand, type Command } from '../../src/domain/commands.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { enemyIntent } from '../../src/domain/combat.ts';
+import { strafeBlocker } from '../../src/domain/systems.ts';
 import type { Content } from '../../src/domain/content-types.ts';
 import { enemyWeapon, LEASH_MARGIN } from '../../src/domain/encounters.ts';
 import type { FlightInput } from '../../src/domain/flight.ts';
@@ -20,6 +21,11 @@ import { stepWorld } from '../../src/domain/world-step.ts';
  * light touch on the stick (turning is fully manual, M6-COMBAT-01b: `aim`). Bosses are fought by a pilot that
  * reads telegraphs (breaks away from heavy charges, sidesteps rams, clears escorts first) and retreats to
  * repair below 30% hull, as the integration tests do. Game time only; it proves nothing about fun.
+ *
+ * Misses (M6-COMBAT-04): every duel and boss fight counts rolled shots (ShotLanded, ShotMissed), so the tables show your
+ * guns' hit rate on it and its hit rate on you. Two pilots fly the duels: **holds** (above; never dodges, the worst case)
+ * and **strafes** (the same, plus STRAFE across their line whenever it charges or fires and the thrusters are ready,
+ * coasting a moment on the kick before braking again). Only hulls with side thrusters can strafe.
  *
  * Usage: node tools/balance/ttk.ts [--markdown]
  */
@@ -78,6 +84,9 @@ export const NEW_LOADOUTS: readonly Loadout[] = [
   { id: 'ch5 Jackal PL+PL+PL sink+shield+armour', chapter: 5, hull: 'hull.ragline.jackal', fit: { 'weapon-1': 'module.weapon.pulse-laser-mk1', 'weapon-2': 'module.weapon.pulse-laser-mk1', 'weapon-3': 'module.weapon.pulse-laser-mk1', 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' } },
 ];
 
+/** Extra fits for the strafe pilot (hulls with side thrusters; the Needle is the chapter 2 fighter). */
+export const STRAFE_LOADOUTS: readonly Loadout[] = [{ id: 'ch2 Needle AC+AC', chapter: 2, hull: 'hull.vela.needle', fit: { 'weapon-1': 'module.weapon.autocannon-mk1', 'weapon-2': 'module.weapon.autocannon-mk1' } }];
+
 export const ORDINARY = ['enemy.scavenger.gnat', 'enemy.red-wake.skirmisher', 'enemy.red-wake.runner', 'enemy.red-wake.missile-raider', 'enemy.helix.patrol-corvette', 'enemy.helix.shield-frigate'] as const;
 
 /** A pilot past onboarding in open Shale space flying `l` at full hull and shield. Null if this build lacks a module. */
@@ -99,17 +108,52 @@ export function pilot(content: Content, l: Loadout): GameState | null {
   return { ...s, combat: { ...s.combat, hull: stats.hullMax * 1000, shield: stats.shieldMax * 1000, lastHitTick: 0, firing: false } };
 }
 
+/** Rolled shots seen in a fight (M6-COMBAT-04): yours at it, and its at you. */
+export interface HitCount {
+  mine: number;
+  mineHit: number;
+  theirs: number;
+  theirsHit: number;
+}
+
+export const noHits = (): HitCount => ({ mine: 0, mineHit: 0, theirs: 0, theirsHit: 0 });
+
+/** Add this tick's rolled shots to `n`. */
+export function countShots(n: HitCount, events: readonly GameEvent[]): void {
+  for (const e of events) {
+    if (e.type !== 'ShotLanded' && e.type !== 'ShotMissed') continue;
+    const hit = e.type === 'ShotLanded' ? 1 : 0;
+    if (e.shooter === 'player') {
+      n.mine++;
+      n.mineHit += hit;
+    } else if (e.target === 'player') {
+      n.theirs++;
+      n.theirsHit += hit;
+    }
+  }
+}
+
+/** "84%/76%": your hit rate on it, then its on you ("-" with no shots). */
+export const rates = (n: HitCount): string => `${n.mine === 0 ? '-' : `${Math.round((n.mineHit * 100) / n.mine)}%`}/${n.theirs === 0 ? '-' : `${Math.round((n.theirsHit * 100) / n.theirs)}%`}`;
+
 export interface Duel {
   readonly seconds: number | null;
   readonly outcome: 'killed' | 'fled' | 'lost' | 'timeout';
   /** Share of the player's hull + shield lost, percent. */
   readonly damagePercent: number;
   readonly overheats: number;
+  readonly shots: HitCount;
 }
 
-export function duel(content: Content, start: GameState, enemyId: string, maxSeconds = 120): Duel {
+export type Pilot = 'holds' | 'strafes';
+
+/** Strafe pilot: coast this many ticks on a kick (light steering, no brake) before braking to aim again. */
+const STRAFE_COAST = 36;
+
+export function duel(content: Content, start: GameState, enemyId: string, maxSeconds = 120, flier: Pilot = 'holds'): Duel {
   const def = content.enemies.get(enemyId);
-  if (!def) return { seconds: null, outcome: 'timeout', damagePercent: 0, overheats: 0 };
+  const shots = noHits();
+  if (!def) return { seconds: null, outcome: 'timeout', damagePercent: 0, overheats: 0, shots };
   const enemy = { ...freshEnemy(def, 'enemy.instance.900', start.ship.x + 260, start.ship.y, -Math.PI / 2, null, null, null), mode: 'approach' as const };
   let s: GameState = { ...start, encounter: { ...start.encounter, enemy, nextEnemy: 901 } };
   s = must(content, s, { type: 'SelectTarget', target: enemy.id });
@@ -117,6 +161,7 @@ export function duel(content: Content, start: GameState, enemyId: string, maxSec
   const stats = shipStats(content, s);
   const full = stats.hullMax * 1000 + stats.shieldMax * 1000;
   let overheats = 0;
+  let kicked = -1_000;
   for (let t = 0; t < maxSeconds * 30; t++) {
     const e = s.encounter.enemy;
     let input = HOLD;
@@ -125,30 +170,42 @@ export function duel(content: Content, start: GameState, enemyId: string, maxSec
       const dx = e.x - s.ship.x;
       const dy = e.y - s.ship.y;
       const d = Math.hypot(dx, dy) || 1;
-      input = d > shipStats(content, s).weaponMinRange - 15 ? { thrust: { x: dx / d, y: dy / d }, brake: false } : aim(dx, dy);
+      const closing = d > shipStats(content, s).weaponMinRange - 15;
+      input = closing ? { thrust: { x: dx / d, y: dy / d }, brake: false } : aim(dx, dy);
+      if (flier === 'strafes' && !closing) {
+        // Across their line as they charge or fire, whenever the thrusters are ready; coast on the kick, nose on target.
+        const intent = enemyIntent(e, def, s.tick);
+        if ((intent === 'charging' || intent === 'firing') && strafeBlocker(content, s) === null) {
+          s = must(content, s, { type: 'Strafe', side: null });
+          kicked = t;
+        }
+        if (t - kicked < STRAFE_COAST) input = { thrust: { x: (dx / d) * 0.1, y: (dy / d) * 0.1 }, brake: false };
+      }
     }
     const out = stepWorld(content, s, input);
     s = out.state;
+    countShots(shots, out.events);
     overheats += out.events.filter((x) => (x.type as string) === 'Overheated').length;
     const lost = out.events.find((x) => x.type === 'ShipDisabled');
-    if (lost) return { seconds: (t + 1) / 30, outcome: 'lost', damagePercent: 100, overheats };
+    if (lost) return { seconds: (t + 1) / 30, outcome: 'lost', damagePercent: 100, overheats, shots };
     const dead = out.events.find((x) => x.type === 'EnemyDestroyed');
     const left = out.events.find((x) => x.type === 'EnemyLeft');
     const dmg = Math.round(((full - s.combat.hull - s.combat.shield) * 100) / full);
-    if (dead) return { seconds: (t + 1) / 30, outcome: 'killed', damagePercent: dmg, overheats };
-    if (left) return { seconds: (t + 1) / 30, outcome: 'fled', damagePercent: dmg, overheats };
+    if (dead) return { seconds: (t + 1) / 30, outcome: 'killed', damagePercent: dmg, overheats, shots };
+    if (left) return { seconds: (t + 1) / 30, outcome: 'fled', damagePercent: dmg, overheats, shots };
   }
-  return { seconds: null, outcome: 'timeout', damagePercent: Math.round(((full - s.combat.hull - s.combat.shield) * 100) / full), overheats };
+  return { seconds: null, outcome: 'timeout', damagePercent: Math.round(((full - s.combat.hull - s.combat.shield) * 100) / full), overheats, shots };
 }
 
 /** A boss fight from its post: telegraph-reading pilot with retreats (see the file comment). */
-export function bossFight(content: Content, start: GameState, enemyId: string, maxMinutes = 14, retreatBelow = 0.3, log: (t: number, s: GameState, events: readonly GameEvent[]) => void = () => {}): { minutes: number | null; retreats: number; phases: number; overheats: number } {
+export function bossFight(content: Content, start: GameState, enemyId: string, maxMinutes = 14, retreatBelow = 0.3, log: (t: number, s: GameState, events: readonly GameEvent[]) => void = () => {}): { minutes: number | null; retreats: number; phases: number; overheats: number; shots: HitCount } {
   const post = { id: 'encounter.ttk-boss', enemy: enemyId, sector: SHALE, x: -2400, y: 600, radius: 600, hullPermille: 1000 };
   let s = applyEffects(content, start, [{ type: 'encounter', ...post }], []);
   let retreats = 0;
   let retreating = false;
   let overheats = 0;
   let phases = 0;
+  const shots = noHits();
   const events: GameEvent[] = [];
   for (let t = 0; t < maxMinutes * 1800; t++) {
     const boss = s.encounter.enemy;
@@ -200,12 +257,13 @@ export function bossFight(content: Content, start: GameState, enemyId: string, m
     s = out.state;
     events.push(...out.events);
     log(t, s, out.events);
+    countShots(shots, out.events);
     overheats += out.events.filter((x) => (x.type as string) === 'Overheated').length;
     phases += out.events.filter((x) => x.type === 'BossPhaseChanged').length;
-    if (out.events.some((e) => e.type === 'EncounterResolved')) return { minutes: (t + 1) / 1800, retreats, phases, overheats };
-    if (out.events.some((e) => e.type === 'ShipDisabled')) return { minutes: null, retreats, phases, overheats };
+    if (out.events.some((e) => e.type === 'EncounterResolved')) return { minutes: (t + 1) / 1800, retreats, phases, overheats, shots };
+    if (out.events.some((e) => e.type === 'ShipDisabled')) return { minutes: null, retreats, phases, overheats, shots };
   }
-  return { minutes: null, retreats, phases, overheats };
+  return { minutes: null, retreats, phases, overheats, shots };
 }
 
 /**
@@ -282,8 +340,10 @@ const isMain = process.argv[1] !== undefined && import.meta.url.endsWith(process
 if (isMain) {
   const content = bundledContent();
   const all = [...LOADOUTS, ...NEW_LOADOUTS];
-  const fmt = (d: Duel): string => (d.outcome === 'killed' ? `${d.seconds!.toFixed(1)}s` : d.outcome === 'fled' ? `fled ${d.seconds!.toFixed(0)}s` : d.outcome === 'lost' ? `LOST ${d.seconds!.toFixed(0)}s` : 'timeout') + ` (-${d.damagePercent}%${d.overheats > 0 ? `, ${d.overheats} OH` : ''})`;
+  const fmt = (d: Duel): string => (d.outcome === 'killed' ? `${d.seconds!.toFixed(1)}s` : d.outcome === 'fled' ? `fled ${d.seconds!.toFixed(0)}s` : d.outcome === 'lost' ? `LOST ${d.seconds!.toFixed(0)}s` : 'timeout') + ` (-${d.damagePercent}%${d.overheats > 0 ? `, ${d.overheats} OH` : ''}; ${rates(d.shots)})`;
   const enemies = ORDINARY.filter((e) => content.enemies.has(e));
+  console.log('Duels, pilot holds. Each cell: time to kill (hull and shield lost, overheats; your hit rate on it / its hit rate on you).');
+  console.log('');
   console.log(`| Loadout | ${enemies.map((e) => e.replace('enemy.', '')).join(' | ')} |`);
   console.log(`|---|${enemies.map(() => '---').join('|')}|`);
   for (const l of all) {
@@ -292,8 +352,19 @@ if (isMain) {
     console.log(`| ${l.id} | ${enemies.map((e) => fmt(duel(content, p, e))).join(' | ')} |`);
   }
   console.log('');
-  console.log('| Boss | Loadout | Minutes | Retreats | Phase changes | Overheats |');
-  console.log('|---|---|---|---|---|---|');
+  console.log('Duels, pilot strafes (hulls with side thrusters only, content/hulls.json `strafe`); the same fit holding in brackets.');
+  console.log('');
+  console.log(`| Loadout | ${enemies.map((e) => e.replace('enemy.', '')).join(' | ')} |`);
+  console.log(`|---|${enemies.map(() => '---').join('|')}|`);
+  for (const l of [...all, ...STRAFE_LOADOUTS]) {
+    if ((content.hulls.get(l.hull)?.strafe ?? null) === null) continue;
+    const p = pilot(content, l);
+    if (p === null) continue;
+    console.log(`| ${l.id} | ${enemies.map((e) => `${fmt(duel(content, p, e, 120, 'strafes'))} [holds ${fmt(duel(content, p, e))}]`).join(' | ')} |`);
+  }
+  console.log('');
+  console.log('| Boss | Loadout | Minutes | Retreats | Phase changes | Overheats | Hit rates (yours/its) |');
+  console.log('|---|---|---|---|---|---|---|');
   const bosses: [string, string][] = [
     ['enemy.red-wake.breaker', 'ch3 Jackal AC'],
     ['enemy.red-wake.breaker', 'ch3 Jackal AC+ION'],
@@ -322,7 +393,7 @@ if (isMain) {
     const p = pilot(content, l);
     if (p === null) continue;
     const r = bossFight(content, p, boss);
-    console.log(`| ${boss.replace('enemy.', '')} | ${lid} | ${r.minutes === null ? 'not beaten' : r.minutes.toFixed(1)} | ${r.retreats} | ${r.phases} | ${r.overheats} |`);
+    console.log(`| ${boss.replace('enemy.', '')} | ${lid} | ${r.minutes === null ? 'not beaten' : r.minutes.toFixed(1)} | ${r.retreats} | ${r.phases} | ${r.overheats} | ${rates(r.shots)} |`);
   }
   console.log('');
   console.log('| Pacify route | Loadout | Minutes | Retreats | Outcome |');

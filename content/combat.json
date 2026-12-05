@@ -1,5 +1,5 @@
 {
-  "note": "Combat rule tables (src/domain/damage.ts, heat.ts, stats.ts; masterplan Part IV §9 combat rules, §13.3). Damage = base x the weapon's own hull/shield multiplier x hit rate x heat output x (1 - mitigation), at least 1 milli-point on a hit. Shields meet the shield resistance for the weapon's type; hull meets armour and the hull resistance combined multiplicatively, mitigation capped. Resistances and armour are permille. Mounts (M6-COMBAT-01): a gun fires only at a target inside its mount's arcs, in degrees from the nose clockwise (starboard +90); every hull mount covers the nose.",
+  "note": "Combat rule tables (src/domain/damage.ts, heat.ts, stats.ts; masterplan Part IV §9 combat rules, §13.3). Damage = base x the weapon's own hull/shield multiplier x heat output x (1 - mitigation), at least 1 milli-point on a hit. Misses (M6-COMBAT-04, src/domain/accuracy.ts): every gun but a missile rack has an accuracy; `accuracy` sets how much a target's evasion (its size between the tracking radii, its speed across the line of fire up to fullCrossing, the range as a share of the gun's reach, the gun's tracking) takes from it, inside floor and ceiling; a hit lands the shot over the gun's accuracy (your guns: less the playerReferencePermille evasion hostiles show circling), so dps holds. Shields meet the shield resistance for the weapon's type; hull meets armour and the hull resistance combined multiplicatively, mitigation capped. Resistances and armour are permille. Mounts (M6-COMBAT-01): a gun fires only at a target inside its mount's arcs, in degrees from the nose clockwise (starboard +90); every hull mount covers the nose.",
   "damageTypes": [
     { "id": "kinetic", "name": "Kinetic", "short": "KIN", "summary": "Slugs and rails: chew through hull, weaker on shields. Armour plating resists it." },
     { "id": "energy", "name": "Energy", "short": "NRG", "summary": "Lasers and plasma: strip shields fast. Helix shields resist it." },
@@ -23,6 +23,7 @@
   },
   "subsystems": { "everyHullPermille": 300, "playerSeconds": 6, "enemySeconds": 5, "order": ["engines", "weapons", "shields"], "enginesSpeedPermille": 500, "enginesThrustPermille": 250 },
   "tracking": { "smallRadius": 10, "largeRadius": 40 },
+  "accuracy": { "evSmallPermille": 240, "evLargePermille": 80, "fullCrossing": 160, "rangeNearPermille": 800, "rangeFarPermille": 1200, "floorPermille": 250, "ceilingPermille": 950, "playerReferencePermille": 140 },
   "sizes": { "S": ["S"], "M": ["S", "M"], "H": ["S", "M", "L"], "C": ["S", "M", "L"] },
   "editions": {
     "efficient": { "name": "Efficient", "line": "Efficient edition: draws 15% less power for 8% less effect.", "primaryPermille": 920, "powerPermille": 850, "heatPermille": 1000, "massPermille": 850, "precisionPermille": 1000, "cadencePermille": 1000, "pricePermille": 1050 },

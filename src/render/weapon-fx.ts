@@ -164,3 +164,52 @@ export function hostileGunAnchor(meta: Pick<RegistrySprite, 'anchors' | 'pivot'>
   }
   return { x: guns[0]!.x, y: guns[0]!.y };
 }
+
+/**
+ * A missed shot, drawn passing by (M6-COMBAT-04; owner: "misses are shown by shots passing by and zooming past, either
+ * to the left or right above or below"). The simulation decides the miss when the shot is fired (a ShotMissed event
+ * with its pass, src/domain/accuracy.ts `missPass`); this is only where the bolt goes:
+ *
+ * - **left / right**: aimed `clearance` pixels beside the target (its signature plus a gap), across the line of fire,
+ *   and on past it: no spark, no shield ring;
+ * - **over**: across the hull, lifted toward the camera (drawn above the ship, its shadow on the hull);
+ * - **under**: across the hull beneath it (drawn under the ship sprite, so the hull hides it as it passes).
+ *
+ * It flies on past the target for 60% of its run again (at least 24 px), or stops 8 px past it with reduced motion.
+ */
+export interface MissLine {
+  /** Where the bolt is drawn to (its whole run): past the target. */
+  readonly x1: number;
+  readonly y1: number;
+  /** The share of the run at which it passes the target. */
+  readonly passAt: number;
+  readonly layer: 'level' | 'over' | 'under';
+}
+
+export function missLine(x0: number, y0: number, tx: number, ty: number, pass: 'left' | 'right' | 'over' | 'under', clearance: number, reduced: boolean): MissLine {
+  const d = Math.hypot(tx - x0, ty - y0) || 1;
+  const ux = (tx - x0) / d;
+  const uy = (ty - y0) / d;
+  // Left of the line of fire as the shooter looks down it (y grows down the screen); over and under cross near the middle.
+  const level = pass === 'left' || pass === 'right';
+  const side = pass === 'left' || pass === 'over' ? 1 : -1;
+  const off = level ? Math.max(4, clearance) : Math.max(2, Math.round(clearance * 0.2));
+  const ax = tx + uy * off * side;
+  const ay = ty - ux * off * side;
+  const da = Math.hypot(ax - x0, ay - y0) || 1;
+  const extra = reduced ? 8 : Math.max(24, d * 0.6);
+  const run = da + extra;
+  return { x1: Math.round(x0 + ((ax - x0) / da) * run), y1: Math.round(y0 + ((ay - y0) / da) * run), passAt: da / run, layer: level ? 'level' : pass };
+}
+
+/** How far (px, up the screen) a bolt passing over is lifted at `progress`: rising to `peak` as it crosses the hull. */
+export function missLift(progress: number, passAt: number, peak: number): number {
+  const p = Math.max(0, Math.min(1, progress));
+  const a = Math.max(0.01, Math.min(0.99, passAt));
+  return Math.round(peak * (p <= a ? p / a : Math.max(0, (1 - p) / (1 - a))));
+}
+
+/** The key a ShotMissed is filed under, so the bolt drawn for that shot of that gun knows it missed. */
+export function missKey(shooter: string, gun: number, tick: number): string {
+  return `${shooter}:${gun}@${tick}`;
+}

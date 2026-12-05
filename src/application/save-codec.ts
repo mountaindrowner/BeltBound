@@ -59,9 +59,12 @@ import { falserockGroup, falserockPlan, MOON_ROCK } from '../domain/falserocks.t
  *      on a dormant false moon), `dwell` (the Lurker a ship hovers by, and since when) and `latched` (mites on the
  *      hull: the tick each drops off). The false moon is a rock appended to its sector's layout; a list stored whole
  *      gains it in the migration. Wing ships may fly in `lurk:`, `moon:` and `bed:` groups.
+ * 26 = side thrusters (M6-COMBAT-04): `systems.strafe` holds when STRAFE is ready again and the side of the last kick
+ *      (null before the first). Older saves start ready, with no kick yet. Misses themselves save nothing: every roll
+ *      is a stateless hash of the seed, the tick and the shooter.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 25;
+export const SAVE_SCHEMA_VERSION = 26;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -414,7 +417,7 @@ const stateV23Schema = z.strictObject(stateV23Shape);
 const stateV24Shape = { ...stateV23Shape, schemaVersion: z.literal(24), wholeRocks: z.array(z.string()).max(64).optional() };
 const stateV24Schema = z.strictObject(stateV24Shape);
 /** Schema 25: the Falserocks' state in `fauna` (mite beds woken, cuts on the false moon, a Lurker stirring, mites on the hull). */
-const stateSchema = z.strictObject({
+const stateV25Shape = {
   ...stateV24Shape,
   schemaVersion: z.literal(25),
   fauna: z.strictObject({
@@ -424,6 +427,13 @@ const stateSchema = z.strictObject({
     dwell: z.strictObject({ rock: z.string(), tick: q }).nullable(),
     latched: z.array(q).max(8),
   }),
+};
+const stateV25Schema = z.strictObject(stateV25Shape);
+/** Schema 26: side thrusters' cooldown and last side in `systems.strafe` (M6-COMBAT-04). */
+const stateSchema = z.strictObject({
+  ...stateV25Shape,
+  schemaVersion: z.literal(26),
+  systems: z.strictObject({ ...systemsV19Schema.shape, strafe: z.strictObject({ readyTick: q, side: z.enum(['left', 'right']).nullable() }) }),
 });
 
 /**
@@ -547,7 +557,7 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
   // (The chapter 5 lessons read expeditions and the industry state, which v13 saves never had.)
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 25, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 26, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -697,7 +707,7 @@ function migrateV23toV24(v23: z.infer<typeof stateV23Schema>): z.infer<typeof st
   return { ...v23, schemaVersion: 24 };
 }
 
-function migrateV24toV25(v24: z.infer<typeof stateV24Schema>, content: Content): z.infer<typeof stateSchema> {
+function migrateV24toV25(v24: z.infer<typeof stateV24Schema>, content: Content): z.infer<typeof stateV25Schema> {
   // v25 adds the Falserocks' state (M6-FAUNA-MIMIC): nothing woken, cut, stirring or latched yet. The false moon is a
   // rock appended to its sector's layout: a compact v24 list was laid out with it already; a list stored whole (an
   // older save) gets it now, as first found, so every save meets the same moon.
@@ -714,6 +724,11 @@ function migrateV24toV25(v24: z.infer<typeof stateV24Schema>, content: Content):
     sectorRocks: Object.fromEntries(Object.entries(v24.sectorRocks).map(([id, r]) => [id, { ...r, asteroids: withMoon(id, r.asteroids) }])),
     fauna: { nests: v24.fauna.nests, beds: {}, moonHits: {}, dwell: null, latched: [] },
   };
+}
+
+function migrateV25toV26(v25: z.infer<typeof stateV25Schema>): z.infer<typeof stateSchema> {
+  // v26 adds side thrusters (M6-COMBAT-04): ready now, no kick yet. Hulls without them never use it.
+  return { ...v25, schemaVersion: 26, systems: { ...v25.systems, strafe: { readyTick: 0, side: null } } };
 }
 
 /** Generated rock layouts, once per content and sector (a save writes and reads them for every sector it holds). */
@@ -780,7 +795,7 @@ function expandRocks(content: Content, saved: z.infer<typeof stateSchema>): Resu
   });
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateSchema } as const;
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -809,6 +824,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 22: return migrateV22toV23(s as z.infer<typeof stateV22Schema>, content);
     case 23: return migrateV23toV24(s as z.infer<typeof stateV23Schema>);
     case 24: return migrateV24toV25(s as z.infer<typeof stateV24Schema>, content);
+    case 25: return migrateV25toV26(s as z.infer<typeof stateV25Schema>);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -1222,6 +1238,7 @@ function checkHostilesAndScenarios(content: Content, state: GameState): string |
   const sys = state.systems;
   if (Object.values(sys.subsystems).some((until) => until > state.tick + 60 * SIM_HZ) || sys.overheatedTick !== null && sys.overheatedTick > state.tick || sys.heatedTick > state.tick) return 'ship systems are inconsistent';
   if (sys.phase.untilTick > state.tick + 60 * SIM_HZ || sys.phase.readyTick > state.tick + 600 * SIM_HZ) return 'the phase screen is inconsistent';
+  if (sys.strafe.readyTick > state.tick + 60 * SIM_HZ) return 'the side thrusters are inconsistent';
   if (state.dockedAt !== null && sys.missiles.length > 0) return 'missiles in flight while docked';
   const hostileIds = new Set([...(lead ? [lead.id] : []), ...state.encounter.wing.map((e) => e.id)]);
   const missileIds = new Set<string>();

@@ -7,7 +7,8 @@ import { makeEdition } from '../../src/content/editions.ts';
 import { loadContent } from '../../src/content/load.ts';
 import { applyCommand } from '../../src/domain/commands.ts';
 import type { Content, DamageType } from '../../src/domain/content-types.ts';
-import { applyDamage, applyHit, defencesFor, hitPermille, NO_DEFENCES, passThrough, recharge, shotDamage, tickDamage } from '../../src/domain/damage.ts';
+import { evasionPermille } from '../../src/domain/accuracy.ts';
+import { applyDamage, applyHit, defencesFor, NO_DEFENCES, passThrough, recharge, shotDamage, tickDamage } from '../../src/domain/damage.ts';
 import { ENEMY_EXTRAS } from '../../src/domain/hostiles.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import { QUIET_SYSTEMS, type EnemyState, type GameEvent, type GameState } from '../../src/domain/state.ts';
@@ -143,11 +144,15 @@ describe('damage types and resistances (content/combat.json; masterplan §9 caps
     expect(sk.shield).toBeLessThan(sk.hull / 2);
   });
 
-  it('slow-tracking guns lose damage on small ships, never on big ones', () => {
+  it('slow-tracking guns miss small, quick ships more (M6-COMBAT-04: tracking scales evasion), and nothing still', () => {
     const rail = content.modules.get(RAIL)!.effects.weapon!;
-    expect(hitPermille(rail, 9, content.combat.tracking)).toBe(rail.trackingPermille);
-    expect(hitPermille(rail, 50, content.combat.tracking)).toBe(1000);
-    expect(hitPermille(content.modules.get(AC)!.effects.weapon!, 9, content.combat.tracking)).toBe(1000);
+    const ac = content.modules.get(AC)!.effects.weapon!;
+    const quick = (w: typeof rail, radius: number): number => evasionPermille(content.combat, radius, 160, 100, w);
+    expect(quick(rail, 9)).toBeGreaterThan(quick(ac, 9));
+    expect(quick(rail, 9)).toBe(Math.floor((quick({ ...rail, trackingPermille: 1000 }, 9) * (2000 - rail.trackingPermille)) / 1000));
+    // A big ship slips less than a small one; a target holding course slips nothing.
+    expect(quick(rail, 50)).toBeLessThan(quick(rail, 9));
+    expect(evasionPermille(content.combat, 9, 0, 100, rail)).toBe(0);
   });
 });
 

@@ -7,7 +7,10 @@ import { selectSectorMap, selectSystemMap } from '../../src/application/navigati
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent, type RawContent } from '../../src/content/load.ts';
 import { burnTicks, colonyAt, powerReport, stepColony, storageUsed } from '../../src/domain/colony.ts';
+import { hitDamage } from '../../src/domain/accuracy.ts';
+import { HOSTILE_GUN_BEAT } from '../../src/domain/arcs.ts';
 import { applyHit, CYCLE } from '../../src/domain/combat.ts';
+import { applyDamage, shotDamage } from '../../src/domain/damage.ts';
 import { applyCommand } from '../../src/domain/commands.ts';
 import type { Content } from '../../src/domain/content-types.ts';
 import { shieldCover, turretShots } from '../../src/domain/defence.ts';
@@ -560,15 +563,27 @@ describe('shield array', () => {
     const shielded = underFire(defended(SHIELD));
     expect(shieldCover(content, shielded, shielded.ship.x, shielded.ship.y)).toMatchObject({ reductionPermille: 400, radius: 260 });
     expect(Math.hypot(shielded.ship.x - at.x, shielded.ship.y - at.y)).toBeLessThan(260);
-    const hitInside = stepWorld(content, shielded, HOLD).events.find((e) => e.type === 'ShipHit') as Extract<GameEvent, { type: 'ShipHit' }>;
-    const expected = applyHit(def.weapon, shielded.combat, 600);
-    expect(hitInside).toEqual({ type: 'ShipHit', shield: expected.toShield, hull: expected.toHull });
+    // Its first shot that lands (M6-COMBAT-04: a raider's gun fires one shot a beat, and a shot can miss; a hit is the
+    // beat's share of its dps over its accuracy), scaled by the field.
+    const firstHit = (s: GameState): GameEvent | undefined => {
+      let t = s;
+      for (let i = 0; i < 4 * HOSTILE_GUN_BEAT; i++) {
+        const out = stepWorld(content, t, HOLD);
+        const hit = out.events.find((e) => e.type === 'ShipHit');
+        if (hit) return hit;
+        t = out.state;
+      }
+      return undefined;
+    };
+    const shot = hitDamage(shotDamage({ dps: def.weapon.dps, cadenceTicks: HOSTILE_GUN_BEAT }), def.weapon.accuracyPermille);
+    const expected = applyDamage(Math.floor((shot * 600) / 1000), def.weapon, shielded.combat);
+    expect(firstHit(shielded)).toEqual({ type: 'ShipHit', shield: expected.toShield, hull: expected.toHull });
     // The same fire with no array (or no power) lands in full.
     const bare = { ...shielded, colonies: shielded.colonies.map((c) => ({ ...c, buildings: c.buildings.filter((b) => b.def !== SOLAR) })) };
     expect(shieldCover(content, bare, bare.ship.x, bare.ship.y)).toBeNull();
-    const full = applyHit(def.weapon, bare.combat);
-    expect(stepWorld(content, bare, HOLD).events.find((e) => e.type === 'ShipHit')).toEqual({ type: 'ShipHit', shield: full.toShield, hull: full.toHull });
-    expect(expected.toShield).toBe(Math.floor((Math.floor((def.weapon.dps * 1000) / 30) * 600) / 1000 * def.weapon.shieldPermille / 1000));
+    const full = applyDamage(shot, def.weapon, bare.combat);
+    expect(firstHit(bare)).toEqual({ type: 'ShipHit', shield: full.toShield, hull: full.toHull });
+    expect(expected.toShield).toBe(Math.floor((Math.floor((shot * 600) / 1000) * def.weapon.shieldPermille) / 1000));
     // Outside the field: no cover.
     expect(shieldCover(content, shielded, at.x + 400, at.y)).toBeNull();
     expect(selectColony(content, shielded)!.buildings.find((b) => b.name === 'Shield array')!.status).toBe('Field up · raiders do 40% less damage within 260');

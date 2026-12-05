@@ -15,7 +15,8 @@
         "hullPermille": 1000,
         "shieldPermille": 1000,
         "disablePermille": 0,
-        "type": "kinetic"
+        "type": "kinetic",
+        "accuracyPermille": 750
       },
       "mount": {
         "kind": "fixed",
@@ -61,7 +62,8 @@
         "hullPermille": 1000,
         "shieldPermille": 1000,
         "disablePermille": 0,
-        "type": "kinetic"
+        "type": "kinetic",
+        "accuracyPermille": 750
       },
       "mount": {
         "kind": "fixed",
@@ -95,7 +97,8 @@
         "hullPermille": 1100,
         "shieldPermille": 900,
         "disablePermille": 0,
-        "type": "energy"
+        "type": "energy",
+        "accuracyPermille": 750
       },
       "mount": {
         "kind": "fixed",
@@ -196,7 +199,8 @@
         "hullPermille": 1000,
         "shieldPermille": 1000,
         "disablePermille": 0,
-        "type": "kinetic"
+        "type": "kinetic",
+        "accuracyPermille": 800
       },
       "mount": {
         "kind": "broadside",
@@ -222,7 +226,8 @@
               "hullPermille": 1000,
               "shieldPermille": 1000,
               "disablePermille": 0,
-              "type": "kinetic"
+              "type": "kinetic",
+              "accuracyPermille": 800
             },
             "speedPercent": 100,
             "rhythm": {
@@ -244,7 +249,8 @@
               "hullPermille": 1200,
               "shieldPermille": 900,
               "disablePermille": 0,
-              "type": "kinetic"
+              "type": "kinetic",
+              "accuracyPermille": 800
             },
             "speedPercent": 120,
             "rhythm": {
@@ -266,7 +272,8 @@
               "hullPermille": 1000,
               "shieldPermille": 1000,
               "disablePermille": 0,
-              "type": "explosive"
+              "type": "explosive",
+              "accuracyPermille": 800
             },
             "speedPercent": 125,
             "rhythm": {
@@ -324,7 +331,8 @@
         "hullPermille": 1000,
         "shieldPermille": 1000,
         "disablePermille": 0,
-        "type": "kinetic"
+        "type": "kinetic",
+        "accuracyPermille": 800
       },
       "mount": {
         "kind": "broadside",
@@ -350,7 +358,8 @@
               "hullPermille": 1000,
               "shieldPermille": 1000,
               "disablePermille": 0,
-              "type": "kinetic"
+              "type": "kinetic",
+              "accuracyPermille": 800
             },
             "speedPercent": 100,
             "rhythm": {
@@ -376,7 +385,8 @@
               "hullPermille": 1000,
               "shieldPermille": 1000,
               "disablePermille": 0,
-              "type": "energy"
+              "type": "energy",
+              "accuracyPermille": 800
             },
             "speedPercent": 80,
             "rhythm": {
@@ -403,7 +413,8 @@
               "hullPermille": 1200,
               "shieldPermille": 900,
               "disablePermille": 0,
-              "type": "kinetic"
+              "type": "kinetic",
+              "accuracyPermille": 800
             },
             "speedPercent": 110,
             "rhythm": {
@@ -511,7 +522,8 @@
         "hullPermille": 1000,
         "shieldPermille": 1100,
         "disablePermille": 0,
-        "type": "energy"
+        "type": "energy",
+        "accuracyPermille": 750
       },
       "mount": {
         "kind": "fixed",
@@ -567,7 +579,8 @@
         "hullPermille": 900,
         "shieldPermille": 1300,
         "disablePermille": 0,
-        "type": "energy"
+        "type": "energy",
+        "accuracyPermille": 750
       },
       "mount": {
         "kind": "turret",
@@ -631,7 +644,8 @@
         "hullPermille": 1000,
         "shieldPermille": 1000,
         "disablePermille": 0,
-        "type": "kinetic"
+        "type": "kinetic",
+        "accuracyPermille": 800
       },
       "mount": {
         "kind": "omni",
@@ -665,7 +679,8 @@
               "hullPermille": 1000,
               "shieldPermille": 1000,
               "disablePermille": 0,
-              "type": "kinetic"
+              "type": "kinetic",
+              "accuracyPermille": 800
             },
             "speedPercent": 100,
             "rhythm": {
@@ -703,7 +718,8 @@
               "hullPermille": 1000,
               "shieldPermille": 1000,
               "disablePermille": 0,
-              "type": "kinetic"
+              "type": "kinetic",
+              "accuracyPermille": 800
             },
             "speedPercent": 105,
             "rhythm": {
@@ -729,7 +745,8 @@
               "hullPermille": 1100,
               "shieldPermille": 900,
               "disablePermille": 0,
-              "type": "explosive"
+              "type": "explosive",
+              "accuracyPermille": 800
             },
             "speedPercent": 110,
             "rhythm": {
@@ -768,7 +785,8 @@
         "hullPermille": 1000,
         "shieldPermille": 1000,
         "disablePermille": 0,
-        "type": "kinetic"
+        "type": "kinetic",
+        "accuracyPermille": 750
       },
       "mount": {
         "kind": "omni",
@@ -871,7 +889,8 @@
         "hullPermille": 1000,
         "shieldPermille": 1000,
         "disablePermille": 0,
-        "type": "kinetic"
+        "type": "kinetic",
+        "accuracyPermille": 750
       },
       "mount": {
         "kind": "omni",
@@ -928,7 +947,8 @@
         "hullPermille": 1000,
         "shieldPermille": 1000,
         "disablePermille": 0,
-        "type": "kinetic"
+        "type": "kinetic",
+        "accuracyPermille": 750
       },
       "mount": {
         "kind": "omni",
@@ -966,7 +986,8 @@
         "hullPermille": 1000,
         "shieldPermille": 1000,
         "disablePermille": 0,
-        "type": "kinetic"
+        "type": "kinetic",
+        "accuracyPermille": 750
       },
       "mount": {
         "kind": "omni",
@@ -1002,7 +1023,8 @@
         "hullPermille": 1000,
         "shieldPermille": 1000,
         "disablePermille": 0,
-        "type": "energy"
+        "type": "energy",
+        "accuracyPermille": 750
       },
       "mount": {
         "kind": "turret",
@@ -1038,7 +1060,8 @@
         "hullPermille": 1000,
         "shieldPermille": 1000,
         "disablePermille": 0,
-        "type": "kinetic"
+        "type": "kinetic",
+        "accuracyPermille": 800
       },
       "mount": {
         "kind": "omni",
@@ -1147,7 +1170,8 @@
               "hullPermille": 1000,
               "shieldPermille": 1000,
               "disablePermille": 0,
-              "type": "kinetic"
+              "type": "kinetic",
+              "accuracyPermille": 800
             },
             "speedPercent": 100,
             "rhythm": {
@@ -1169,7 +1193,8 @@
               "hullPermille": 1000,
               "shieldPermille": 1000,
               "disablePermille": 0,
-              "type": "kinetic"
+              "type": "kinetic",
+              "accuracyPermille": 800
             },
             "speedPercent": 105,
             "rhythm": {
@@ -1195,7 +1220,8 @@
               "hullPermille": 1100,
               "shieldPermille": 900,
               "disablePermille": 0,
-              "type": "explosive"
+              "type": "explosive",
+              "accuracyPermille": 800
             },
             "speedPercent": 110,
             "rhythm": {
@@ -1234,7 +1260,8 @@
         "hullPermille": 1000,
         "shieldPermille": 1000,
         "disablePermille": 0,
-        "type": "kinetic"
+        "type": "kinetic",
+        "accuracyPermille": 750
       },
       "mount": {
         "kind": "omni",
@@ -1283,7 +1310,8 @@
         "hullPermille": 1000,
         "shieldPermille": 1000,
         "disablePermille": 0,
-        "type": "kinetic"
+        "type": "kinetic",
+        "accuracyPermille": 750
       },
       "mount": {
         "kind": "omni",
@@ -1328,7 +1356,8 @@
         "hullPermille": 1000,
         "shieldPermille": 1000,
         "disablePermille": 0,
-        "type": "kinetic"
+        "type": "kinetic",
+        "accuracyPermille": 750
       },
       "mount": {
         "kind": "omni",

@@ -1,0 +1,162 @@
+phone miss-incoming: 0.9s miss e70:0@27=right [Strafe]
+phone miss-incoming: 1.0s miss e70:0@27=right [Strafe]
+phone miss-incoming: 1.0s miss e70:0@27=right [Strafe]
+phone miss-incoming: 1.1s miss e70:0@27=right [Strafe]
+phone miss-incoming: 1.2s miss e70:0@27=right [Strafe]
+phone miss-incoming: 1.3s miss e70:0@27=right [Strafe]
+phone miss-incoming: 1.4s miss e70:0@27=right [Strafe]
+phone miss-incoming: 1.5s miss e70:0@27=right [Strafe]
+phone miss-incoming: 1.6s miss e70:0@27=right [Strafe]
+phone miss-incoming: 1.7s miss e70:0@27=right [Strafe]
+phone miss-incoming: 1.8s miss e70:0@27=right [Strafe]
+phone miss-incoming: 2.4s miss e70:0@72=right [Strafe]
+phone miss-incoming: 2.5s miss e70:0@72=right [Strafe]
+phone miss-incoming: 2.6s miss e70:0@72=right [Strafe]
+phone miss-incoming: 2.7s miss e70:0@72=right [Strafe]
+phone miss-incoming-pass: 0.7s miss e70:0@27=right [Strafe]
+phone miss-incoming-pass: 0.8s miss e70:0@27=right [Strafe]
+phone miss-incoming-pass: 0.9s miss e70:0@27=right [Strafe]
+phone miss-incoming-pass: 1.0s miss e70:0@27=right [Strafe]
+phone miss-incoming-pass: 1.0s miss e70:0@27=right [Strafe]
+phone miss-incoming-pass: 1.1s miss e70:0@27=right [Strafe]
+phone miss-incoming-pass: 1.2s miss e70:0@27=right [Strafe]
+phone miss-incoming-pass: 1.3s miss e70:0@27=right [Strafe]
+phone miss-incoming-pass: 1.4s miss e70:0@27=right [Strafe]
+phone miss-incoming-pass: 1.5s miss e70:0@27=right [Strafe]
+phone miss-incoming-pass: 1.6s miss e70:0@27=right [Strafe]
+phone miss-incoming-pass: 2.2s miss e70:0@72=right [Strafe]
+phone miss-incoming-pass: 2.3s miss e70:0@72=right [Strafe]
+phone miss-incoming-pass: 2.4s miss e70:0@72=right [Strafe]
+phone miss-incoming-pass: 2.5s miss e70:0@72=right [Strafe]
+phone miss-incoming-pass: 2.6s miss e70:0@72=right [Strafe]
+phone miss-incoming-pass: 2.7s miss e70:0@72=right [Strafe]
+phone miss-own: 0.4s miss player:2@16=over
+phone miss-own: 0.6s miss player:2@16=over
+phone miss-own: 0.6s miss player:2@16=over player:1@23=left
+phone miss-own: 0.7s miss player:2@16=over player:1@23=left
+phone miss-own: 0.8s miss player:2@16=over player:1@23=left
+phone miss-own: 0.9s miss player:2@16=over player:1@23=left player:0@30=right
+phone miss-own: 1.0s miss player:2@16=over player:1@23=left player:0@30=right
+phone miss-own: 1.0s miss player:2@16=over player:1@23=left player:0@30=right
+phone miss-own: 1.1s miss player:2@16=over player:1@23=left player:0@30=right
+phone miss-own: 1.2s miss player:2@16=over player:1@23=left player:0@30=right
+phone miss-own: 1.3s miss player:2@16=over player:1@23=left player:0@30=right
+phone miss-own: 1.4s miss player:2@16=over player:1@23=left player:0@30=right
+phone miss-own: 1.5s miss player:1@23=left player:0@30=right
+phone miss-own: 1.6s miss player:1@23=left player:0@30=right
+phone miss-own: 1.7s miss player:0@30=right
+phone miss-own: 1.8s miss player:0@30=right
+phone miss-own: 1.9s miss player:0@30=right
+phone miss-own: 2.1s miss player:1@68=under
+phone miss-own: 2.2s miss player:1@68=under
+phone miss-own: 2.3s miss player:1@68=under e70:0@72=right
+phone miss-own: 2.4s miss player:1@68=under e70:0@72=right player:0@75=left
+phone miss-own: 2.5s miss player:1@68=under e70:0@72=right player:0@75=left
+phone miss-own: 2.6s miss player:1@68=under e70:0@72=right player:0@75=left
+phone miss-own: 2.7s miss player:1@68=under e70:0@72=right player:0@75=left
+phone strafe-button-1: +452ms tick 17 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":6,"parked":false,"tick":null,"visible":true,"x":-1513,"y":1342},{"slot":"weapon-2","degrees":-6,"parked":false,"tick":null,"visible":true,"x":-1487,"y":1342}] bark -
+phone strafe-button-1: button "FIRE" look glow fire ready 130x90 at 702,290 bg rgb(195, 84, 84) color rgb(255, 214, 168) anim fire-glow overlap none
+phone strafe-button-1: cluster btn-brake"" 44x44@546,336 btn-scan"Scan" 44x44@598,336 btn-strafe"Strafe" 44x44@650,336 btn-action"FIRE" 130x90@702,290 overlap none
+phone strafe-button-2: +1702ms tick 54 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":14855512,"visible":true,"x":-1513,"y":1342},{"slot":"weapon-2","degrees":-17,"parked":true,"tick":14855512,"visible":true,"x":-1487,"y":1342}] bark bark.fight-start.1 "Logging this one as hostile." at 0
+phone strafe-button-2: button "FIRE" look glow fire ready 130x90 at 702,290 bg rgb(195, 84, 84) color rgb(255, 214, 168) anim fire-glow overlap none
+phone strafe-button-2: cluster btn-brake"" 44x44@546,336 btn-scan"Scan" 44x44@598,336 btn-strafe"Strafe" 44x44@650,336 btn-action"FIRE" 130x90@702,290 overlap none
+phone strafe-kick: STRAFE tapped at +579ms: velocity 0,0 -> -107,0 strafe {"readyTick":90,"side":"left"}
+phone strafe-kick: 0.9s miss e70:0@27=right [Strafe 3s off]
+phone strafe-kick: 1.0s miss e70:0@27=right [Strafe 2s off]
+phone strafe-kick: 1.1s miss e70:0@27=right [Strafe 2s off]
+phone strafe-kick: 1.1s miss e70:0@27=right [Strafe 2s off]
+phone strafe-kick: 1.2s miss e70:0@27=right [Strafe 2s off]
+phone strafe-kick: 1.3s miss e70:0@27=right [Strafe 2s off]
+phone strafe-kick: 1.4s miss e70:0@27=right [Strafe 2s off]
+phone strafe-kick: 1.4s miss e70:0@27=right [Strafe 2s off]
+phone strafe-kick: 1.5s miss e70:0@27=right [Strafe 2s off]
+phone strafe-kick: 1.6s miss e70:0@27=right [Strafe 2s off]
+phone strafe-kick: 1.6s miss e70:0@27=right [Strafe 2s off]
+phone strafe-kick: 1.7s miss e70:0@27=right [Strafe 2s off]
+phone miss-reduce-motion: 0.9s miss e70:0@27=right [Strafe]
+phone miss-reduce-motion: 1.0s miss e70:0@27=right [Strafe]
+phone miss-reduce-motion: 1.1s miss e70:0@27=right [Strafe]
+phone miss-reduce-motion: 1.2s miss e70:0@27=right [Strafe]
+phone miss-reduce-motion: 1.3s miss e70:0@27=right [Strafe]
+phone miss-reduce-motion: 1.4s miss e70:0@27=right [Strafe]
+phone miss-reduce-motion: 1.5s miss e70:0@27=right [Strafe]
+phone miss-reduce-motion: 1.6s miss e70:0@27=right [Strafe]
+phone miss-reduce-motion: 1.7s miss e70:0@27=right [Strafe]
+phone miss-reduce-motion: 1.8s miss e70:0@27=right [Strafe]
+phone miss-reduce-motion: 1.9s miss e70:0@27=right [Strafe]
+pc miss-incoming: 0.9s miss e70:0@27=right [Strafe]
+pc miss-incoming: 1.0s miss e70:0@27=right [Strafe]
+pc miss-incoming: 1.0s miss e70:0@27=right [Strafe]
+pc miss-incoming: 1.1s miss e70:0@27=right [Strafe]
+pc miss-incoming: 1.2s miss e70:0@27=right [Strafe]
+pc miss-incoming: 1.3s miss e70:0@27=right [Strafe]
+pc miss-incoming: 1.4s miss e70:0@27=right [Strafe]
+pc miss-incoming: 1.5s miss e70:0@27=right [Strafe]
+pc miss-incoming: 1.6s miss e70:0@27=right [Strafe]
+pc miss-incoming: 1.7s miss e70:0@27=right [Strafe]
+pc miss-incoming: 1.8s miss e70:0@27=right [Strafe]
+pc miss-incoming: 1.8s miss e70:0@27=right [Strafe]
+pc miss-incoming: 2.4s miss e70:0@72=right [Strafe]
+pc miss-incoming: 2.5s miss e70:0@72=right [Strafe]
+pc miss-incoming: 2.6s miss e70:0@72=right [Strafe]
+pc miss-incoming: 2.7s miss e70:0@72=right [Strafe]
+pc miss-incoming-pass: 0.8s miss e70:0@27=right [Strafe]
+pc miss-incoming-pass: 0.9s miss e70:0@27=right [Strafe]
+pc miss-incoming-pass: 0.9s miss e70:0@27=right [Strafe]
+pc miss-incoming-pass: 1.0s miss e70:0@27=right [Strafe]
+pc miss-incoming-pass: 1.1s miss e70:0@27=right [Strafe]
+pc miss-incoming-pass: 1.2s miss e70:0@27=right [Strafe]
+pc miss-incoming-pass: 1.3s miss e70:0@27=right [Strafe]
+pc miss-incoming-pass: 1.4s miss e70:0@27=right [Strafe]
+pc miss-incoming-pass: 1.5s miss e70:0@27=right [Strafe]
+pc miss-incoming-pass: 1.6s miss e70:0@27=right [Strafe]
+pc miss-incoming-pass: 1.7s miss e70:0@27=right [Strafe]
+pc miss-incoming-pass: 1.8s miss e70:0@27=right [Strafe]
+pc miss-incoming-pass: 2.2s miss e70:0@72=right [Strafe]
+pc miss-incoming-pass: 2.3s miss e70:0@72=right [Strafe]
+pc miss-incoming-pass: 2.4s miss e70:0@72=right [Strafe]
+pc miss-incoming-pass: 2.5s miss e70:0@72=right [Strafe]
+pc miss-incoming-pass: 2.6s miss e70:0@72=right [Strafe]
+pc miss-incoming-pass: 2.7s miss e70:0@72=right [Strafe]
+pc miss-own: 0.4s miss player:2@16=over
+pc miss-own: 0.5s miss player:2@16=over
+pc miss-own: 0.6s miss player:2@16=over player:1@23=left
+pc miss-own: 0.7s miss player:2@16=over player:1@23=left
+pc miss-own: 0.8s miss player:2@16=over player:1@23=left
+pc miss-own: 0.9s miss player:2@16=over player:1@23=left player:0@30=right
+pc miss-own: 1.0s miss player:2@16=over player:1@23=left player:0@30=right
+pc miss-own: 1.0s miss player:2@16=over player:1@23=left player:0@30=right
+pc miss-own: 1.1s miss player:2@16=over player:1@23=left player:0@30=right
+pc miss-own: 1.2s miss player:2@16=over player:1@23=left player:0@30=right
+pc miss-own: 1.3s miss player:2@16=over player:1@23=left player:0@30=right
+pc miss-own: 1.4s miss player:1@23=left player:0@30=right
+pc miss-own: 1.5s miss player:1@23=left player:0@30=right
+pc miss-own: 1.6s miss player:1@23=left player:0@30=right
+pc miss-own: 1.7s miss player:0@30=right
+pc miss-own: 1.8s miss player:0@30=right
+pc miss-own: 2.1s miss player:1@68=under
+pc miss-own: 2.2s miss player:1@68=under e70:0@72=right
+pc miss-own: 2.3s miss player:1@68=under e70:0@72=right player:0@75=left
+pc miss-own: 2.4s miss player:1@68=under e70:0@72=right player:0@75=left
+pc miss-own: 2.5s miss player:1@68=under e70:0@72=right player:0@75=left
+pc miss-own: 2.6s miss player:1@68=under e70:0@72=right player:0@75=left
+pc miss-own: 2.7s miss player:1@68=under e70:0@72=right player:0@75=left
+pc strafe-button-1: +468ms tick 16 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":6,"parked":false,"tick":null,"visible":true,"x":-1513,"y":1342},{"slot":"weapon-2","degrees":-6,"parked":false,"tick":null,"visible":true,"x":-1487,"y":1342}] bark -
+pc strafe-button-1: button "FIRE" look glow fire ready 169x117 at 1419,773 bg rgb(195, 84, 84) color rgb(255, 214, 168) anim fire-glow overlap none
+pc strafe-button-1: cluster btn-brake"" 57x57@1223,833 btn-scan"Scan" 57x57@1289,833 btn-strafe"Strafe" 57x57@1354,833 btn-action"FIRE" 169x117@1419,773 overlap none
+pc strafe-button-2: +1736ms tick 49 target enemy.instance.70 firing false outages "" fire ready guns [{"slot":"weapon-1","degrees":-17,"parked":true,"tick":14855512,"visible":true,"x":-1513,"y":1342},{"slot":"weapon-2","degrees":-17,"parked":true,"tick":14855512,"visible":true,"x":-1487,"y":1342}] bark bark.fight-start.1 "Logging this one as hostile." at 1
+pc strafe-button-2: button "FIRE" look glow fire ready 169x117 at 1419,773 bg rgb(195, 84, 84) color rgb(255, 214, 168) anim fire-glow overlap none
+pc strafe-button-2: cluster btn-brake"" 57x57@1223,833 btn-scan"Scan" 57x57@1289,833 btn-strafe"Strafe" 57x57@1354,833 btn-action"FIRE" 169x117@1419,773 overlap none
+pc strafe-kick: STRAFE Shift at +511ms: velocity 0,0 -> -108,0 strafe {"readyTick":83,"side":"left"}
+pc strafe-kick: 1.6s miss e70:0@27=right [Strafe 2s off]
+pc strafe-kick: 1.7s miss e70:0@27=right [Strafe 2s off]
+pc strafe-kick: 1.8s miss e70:0@27=right [Strafe 2s off]
+pc strafe-kick: 2.0s miss e70:0@27=right [Strafe 2s off]
+pc strafe-kick: 2.1s miss e70:0@27=right [Strafe 2s off]
+pc strafe-kick: 2.3s miss e70:0@27=right [Strafe 2s off]
+pc strafe-kick: 2.5s miss e70:0@27=right e70:0@54=under [Strafe 1s off]
+pc strafe-kick: 2.6s miss e70:0@54=under [Strafe 1s off]
+pc strafe-kick: 2.6s miss e70:0@54=under [Strafe 1s off]
+pc strafe-kick: 2.7s miss e70:0@54=under [Strafe 1s off]
+pc strafe-kick: 2.9s miss e70:0@54=under [Strafe 1s off]
+pc strafe-kick: 3.0s miss e70:0@54=under [Strafe 1s off]
