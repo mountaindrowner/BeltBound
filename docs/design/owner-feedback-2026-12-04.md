@@ -164,3 +164,10 @@ Sorted into P1 tickets:
 
 - Answered with the Hardpoint Grid page (all 31 hulls, pins for guns and the mining laser, built-in vs extra-spot pins, notes; saved to the page's database).
 - Paid extra hardpoints are recorded as an owner idea in `docs/production/NEXT.md` (likely P9, M6-SHIP-MOD); not designed or built yet.
+
+
+## The owner on a ship builder, 2026-12-05
+
+> It would also be wonderful if we can customize the ships to be able to expand a little bit … add sections … like more of a custom ship builder kind of thing … customize the ship with parts and change colors … I'd like for you to think that through, but let me do this first. … a full custom ship suite within reason and logic, and the concept of expanding ships with more fuselage or more boosters or faster boosters or whatever. But that would require you to create more of a catalog to be used.
+
+- Thought through in `docs/design/ship-builder.md` (draft). Nothing built; the Hardpoint Grid comes first.
