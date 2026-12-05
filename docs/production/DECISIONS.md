@@ -815,3 +815,16 @@ The owner: "That access strip on the top is much better. Especially if we includ
 | News | Voiced in full while the toast may show its short form (the full line is the toast's title and in the message log) | owner |
 | Settings and first touch | The Voices setting off: nothing is asked for (and everything on screen counts as heard, so turning it on does not replay it). Voice volume and Master apply as for dialogue. Before the first touch (browsers start sound on a gesture) or in the background, a card line waits rather than being lost | — |
 | Boot sequence | The front end asks for each of his boot lines as it appears (cutting his last) and stops his line when the game starts; Skip stops it too | — |
+
+## 2026-12-05 — PIP's header strip first, the Workshop stats beside the ship (M6-UI-MOBILE-02)
+
+The owner's answers to M6-UI-MOBILE-01's questions. Branch `m6-ui-mobile-02`. **Built, candidate.** Layout only: no words, game state or save change.
+
+| Topic | Decision | Revisit when |
+|---|---|---|
+| Strip first | On a sheet the card first tries the header strip: the `.fr-space` gap between the title (with its sub line and tabs) and the chips, the header's inner height. It needs at least 240 px (× the UI scale); it takes the whole gap up to 760 px, placed as near the target's x as the gap allows and centred in the header's height. Two looks are tried: the usual docked card (head row, then the line), then `.strip` (the line on the left in one or two lines, the speaker over the buttons on the right, the middle 28 px of PIP's crop at its whole-pixel scale, 2 px padding). It fits when it is no taller than the header's inside and covers no blocked box (the M6-UI-MOBILE-01 list: words, buttons, chips, the target with 10 px). Otherwise the free-space search (four widths), then the chip, unchanged. A strip card is `data-place="sheet"` (so `qa:capture`'s docked-card rule applies) with `data-dock="strip"` | owner: the colony header on phones (too full for the strip) |
+| Stats placement | The padlock note, the six stats and Advanced go beside the ship when the screen is not a PC size (1280×720 and up) and is at least 700 px wide: under the detail (after its button), stats first, then the note; at the Largest text size on those screens, where the detail replaces the list, under the list. PC sizes and single-pane screens keep them below the ship, the note first (PC proportions unchanged, as the owner asked; at 1920 they already show under the ship, at 1280 most of them do). Chosen when the Workshop is drawn. The ship's column keeps its width; with nothing below it the figure fills the column (`flex: 1 1 0`) | owner review on a phone |
+| Ship page | The hub's Ship page draws the ship with `shipCallout` (as the Workshop), its column `minmax(0, 1.15fr)` beside a detail of `minmax(240px, 1fr)` (18em on PC), about 53 / 47%; at the Largest text size on phones 50 / 50. Read-only as before. `shipFigure` and `spreadSockets` are removed (no other users) | — |
+| Sub lines | A list row's sub line wraps between words up to three lines instead of one line with an ellipsis; job rows and expedition lines stay unclamped | — |
+| Highlight | The coach highlight (and the lit socket) is cut to its sheet's screen; when cut, its pulse rings inward. A target already wholly in view is not scrolled to the centre | — |
+

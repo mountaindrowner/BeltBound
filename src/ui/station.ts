@@ -10,7 +10,7 @@ import { hullMonitorName } from './monitor.ts';
 import type { PanelHost } from './panels.ts';
 import { glyphText, itemPicture } from './art-pictures.ts';
 import { portraitFull, portraitSmall } from './portraits.ts';
-import { btn, confirmBtn, detailPane, facts, ico, listDetail, listHead, listRow, note, picBox, segmented, type Fact, type IconName } from './sheet.ts';
+import { btn, confirmBtn, detailPane, facts, ico, listDetail, listHead, listRow, note, pcSize, picBox, segmented, twoPane, type Fact, type IconName } from './sheet.ts';
 
 /**
  * The station screens on the bottom-nav frame (M5-UI-02): Market, Workshop, Hangar, Jobs, Expedition (where
@@ -166,10 +166,20 @@ function workshopPage(host: PanelHost): HTMLElement {
     left.push(h('div', { class: 'repair' }, h('span', { class: 'warn' }, `Hull ${r.hull}/${r.hullMax}`), btn(label, 'hull', () => host.run(game.dispatch({ type: 'Repair' })), { id: 'btn-repair', disabled: r.affordableHull === 0 }, true)));
   }
   left.push(fig);
-  if (view.lockedSpots.length > 0) left.push(note(SPOT_WORDS.figureNote, '', 'ws-spots-note'));
-  // Six large stats (masterplan §06.2 basic view), the advanced view folded away, both from the fit's own stats.
-  left.push(h('div', { class: 'stats6', id: 'ship-stats' }, ...view.basic.map((c) => h('span', {}, h('small', {}, c.label), ' ', h('b', {}, c.value), c.note ? h('small', { class: 'sub' }, ` ${c.note}`) : null))));
-  left.push(h('details', { class: 'advanced', id: 'ship-advanced', open: host.mem.get('ws.advanced') === 'open', toggle: (e?: Event) => { host.mem.set('ws.advanced', (e?.currentTarget as HTMLDetailsElement | undefined)?.open ? 'open' : 'shut'); } }, h('summary', {}, 'Advanced'), h('dl', {}, ...view.advanced.flatMap((r) => [h('dt', {}, r.label), h('dd', {}, r.value)]))));
+  // The padlock note, six large stats (masterplan §06.2 basic view) and the advanced view folded away, all from the
+  // fit's own stats. Where they go (M6-UI-MOBILE-02, owner: "Stats go to the right hand column"): on a phone or tablet
+  // the column right of the ship (the detail, under its button; at the Largest text size, the list, since the detail
+  // then replaces the list), so the ship keeps its column and both are seen without scrolling the ship away. On a PC
+  // screen, and on a single pane, below the ship as before.
+  const statsAt: 'ship' | 'detail' | 'list' = pcSize() || window.innerWidth < 700 ? 'ship' : twoPane() ? 'detail' : 'list';
+  const stats: HTMLElement[] = [];
+  const spotsNote = view.lockedSpots.length > 0 ? note(SPOT_WORDS.figureNote, '', 'ws-spots-note') : null;
+  // Below the ship the note comes first (it is about the picture); beside it the stats lead, so more of them show.
+  if (spotsNote && statsAt === 'ship') stats.push(spotsNote);
+  stats.push(h('div', { class: 'stats6', id: 'ship-stats' }, ...view.basic.map((c) => h('span', {}, h('small', {}, c.label), ' ', h('b', {}, c.value), c.note ? h('small', { class: 'sub' }, ` ${c.note}`) : null))));
+  if (spotsNote && statsAt !== 'ship') stats.push(spotsNote);
+  stats.push(h('details', { class: 'advanced', id: 'ship-advanced', open: host.mem.get('ws.advanced') === 'open', toggle: (e?: Event) => { host.mem.set('ws.advanced', (e?.currentTarget as HTMLDetailsElement | undefined)?.open ? 'open' : 'shut'); } }, h('summary', {}, 'Advanced'), h('dl', {}, ...view.advanced.flatMap((r) => [h('dt', {}, r.label), h('dd', {}, r.value)]))));
+  if (statsAt === 'ship') left.push(...stats);
 
   const list: HTMLElement[] = [];
   let detail: HTMLElement = note('This hull has no sockets.');
@@ -201,7 +211,14 @@ function workshopPage(host: PanelHost): HTMLElement {
     } else if (undo) detail = detailPane({ icon: 'workshop', title: 'Fitted', actions: [undo] });
   }
   void hull;
-  return h('div', { class: `ld workshop${host.showDetail ? ' show-detail' : ''}` }, h('div', { class: 'ld-list ws-ship' }, ...left), h('div', { class: 'ld-list' }, ...list), h('div', { class: 'ld-detail' }, h('button', { type: 'button', class: 'ld-back', click: () => host.toList() }, ico('back'), h('span', {}, 'List')), detail));
+  const beside = statsAt === 'ship' ? null : h('div', { class: 'ws-stats' }, ...stats);
+  return h(
+    'div',
+    { class: `ld workshop${host.showDetail ? ' show-detail' : ''}${statsAt === 'ship' ? '' : ' stats-beside'}` },
+    h('div', { class: 'ld-list ws-ship' }, ...left),
+    h('div', { class: 'ld-list' }, ...list, statsAt === 'list' ? beside : null),
+    h('div', { class: 'ld-detail' }, h('button', { type: 'button', class: 'ld-back', click: () => host.toList() }, ico('back'), h('span', {}, 'List')), detail, statsAt === 'detail' ? beside : null),
+  );
 }
 
 /**
