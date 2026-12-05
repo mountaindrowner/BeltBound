@@ -2,6 +2,33 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-05 — extra spots bought at a shipyard (M6-HARDPOINTS-02, P9 ships)
+
+The owner: extra hardpoints are bought at a shipyard for a fee. Branch `m6-hardpoints-02`. **Save schema 28.** **Built, candidate: the fee rule, the words (unvoiced) and the cutter rule wait for the owner.** Rules in DECISIONS.
+
+- **Fee.** max(class floor, 12% of list) × 1.5 per spot already opened on that ship, to the nearest 50 Cr; floors S 500, M 1,500, H 4,000, C 10,000 (`content/shipyard.json` `extraSpots`). Jackal 1,700 then 2,500; Kestrel 500 then 750. Standing applies, as for other yard services.
+- **Where and how.** The Workshop at any station that sells hulls (all but Crossing Customs). Locked spots are padlock sockets at their anchors; tapping one shows the place, what it takes and the fee; Open asks "Pay … Cr?" first. The `OpenExtraSpot` command validates everything (stale fit or quote, credits, a hangar ship parked elsewhere, on a job or in a yard). Close sockets on the ship picture are now spread apart so each can be tapped (the Jackal's two spots overlapped).
+- **Permanent, per ship.** `openedSpots` on the flown ship and each hangar ship; SwitchShip carries it. Resale unchanged (the fee is not refunded).
+- **What fits.** A gun of the spot's size and mount; point defence on any spot; a cutting laser on a fixed spot only, and no extra spot is fixed today. Power applies.
+- **Flight.** A fitted spot draws its weapon kit at its `extra-N` anchor and fires from it.
+- **Words.** Padlock note, spot card, Open/confirm, refusals, toast and one PIP lesson (`narrative/passes/2026-12-05-extra-spots.md`), candidate and unvoiced.
+- **Balance tools.** Boss-window tests and `tools/balance/ttk.ts` open the spot with the real command; the balance hunter opens the Kestrel's first spot for its spare autocannon; `tools/balance/run.ts` reports when each pilot can first afford a spot per hull.
+
+### Verified
+- `tests/unit/extra-spot-price.test.ts` (9 tests): the content numbers, the Jackal and Kestrel examples, floors, list price 0, rounding, bad counts, which stations are yards, `slotTakes`, spot order.
+- `tests/integration/extra-spots.test.ts` (13 tests): the v27 fixture's migration and round trip, forged saves refused, opening and the second price, every refusal, replay, a hangar ship carried through SwitchShip, standing, a gun in a spot (mount, arcs, power, size), simulation damage from the spot alone, point defence and the cutter rule, the Workshop view, the lesson.
+- The Crownbreaker, Comet Maw and Glassmother window tests open the spot through `OpenExtraSpot`; no bound changed.
+- `node tools/balance/ttk.ts` before and after: every number identical (`docs/testing/evidence/m6-hardpoints-02/ttk-{before,after}.md`); the "+spot" rows are now bought spots.
+- Economy, 20 seeds × 90 min (`economy-{before,after}.md`): miner, contractor and colonist identical. The hunter opens a spot in 9 of 20 runs (median minute 5.2); skirmisher kills 29 → 39 and their time to kill 24.5 → 10.3 s; runner kills 8 → 22; its median net worth is unchanged. Every pilot can pay for the Kestrel's first spot from the start; the miner can pay for the Mole's first at 14.6 min and the Dredger's at 38.1.
+- `node tools/qa/extra-spots-capture.ts` on the production build, phone 844×390 DPR 2 and PC 1280×720: padlocks with prices, the fee card, the confirm, opened, fitted (all by taps), the disabled Open with "Needs 1,700 Cr", PIP's lesson card, and the Jackal in flight firing from the turret on `extra-1` at a raider off the port bow, where its built-in starboard guns cannot bear (checked in the simulation: without the spot gun the raider is untouched over the same 80 ticks; in the browser its shield falls from 40,000 to 472 in under 3 s), and off the starboard bow with all three guns. PIP's lesson card and its "Why?". Contact sheets per view; no console errors.
+- `npm run check` and `npm run build` exit 0 (see the ticket hand-off for counts).
+
+### Not verified
+- Not seen on a device or by a person; `qa:capture` not run. The toast was not captured.
+- No scripted agent flies the Jackal or plays the campaign, so "when can a chapter 4 pilot afford one" is not measured; the miner earns about 31,000 Cr an hour, so 1,700 is a few minutes of mining.
+- The cutting-laser rule applies to no real spot (none is fixed).
+- The economy run is 20 seeds, not the 100 of the committed report.
+
 ## 2026-12-05 — the owner's hardpoints (M6-HARDPOINTS-01, P9 ships)
 
 The owner marked guns, extra spots and mining emitters on all 31 hulls (Hardpoint Grid, `docs/design/hardpoints/owner-marks-2026-12-05.json`). They then explained the intent: symmetry where the ship is symmetric, and guns on top of the ship that fire in any direction. Branch `m6-hardpoints-01`. **Save schema 27.** **Built, candidate: placements, mount kinds, the Maw retune and the extra spots wait for the owner.** The rules and numbers are in DECISIONS.

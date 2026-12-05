@@ -1,0 +1,19 @@
+phone workshop padlocks: extra-1: extra-1: locked extra spot, 1,700 Cr | extra-2: extra-2: locked extra spot, 1,700 Cr
+phone spot card: "Dock Nine 20,000 Padlocks are extra spots. A shipyard opens them for a fee. Hull 250/250 Shield 110 Damage 34/s Speed 100% Cargo 60 Power 24/72 Advanced EXTRA-1 · LOCKED SPOT Turret on top small and medium guns or point defence 1,700 Extra spot · Turret on top Locked · yard fee 1,700 Cr The yard cuts a new hardpoint here. It stays with this ship for good and takes small and medium guns or point defence. Whatever you fit here draws power like any other module. Open · −1,700 Market Workshop Hangar Jobs People Undock"
+phone after one tap: button "Pay 1,700 Cr?", armed yes, credits 20000 (was 20000)
+phone after the second tap: openedSpots ["extra-1"], credits 18300 (paid 1700), fitVersion 5 -> 6
+phone fitted: extra-1 -> module.weapon.autocannon-mk1, fit {"weapon-1":"module.weapon.autocannon-mk1","weapon-2":"module.weapon.pulse-laser-mk1","extra-1":"module.weapon.autocannon-mk1"}
+phone blocked: disabled true, title "Needs 1,700 Cr"
+phone lesson card: "shown"
+phone flight, raider off the port bow: raider shield 472 hull 140000 after 85 ticks (started shield 40000 hull 140000); fit {"weapon-1":"module.weapon.autocannon-mk1","weapon-2":"module.weapon.pulse-laser-mk1","extra-1":"module.weapon.autocannon-mk1"}
+phone flight, raider off the starboard bow: raider shield 0 hull 30860 after 78 ticks (started shield 40000 hull 140000); fit {"weapon-1":"module.weapon.autocannon-mk1","weapon-2":"module.weapon.pulse-laser-mk1","extra-1":"module.weapon.autocannon-mk1"}
+pc workshop padlocks: extra-1: extra-1: locked extra spot, 1,700 Cr | extra-2: extra-2: locked extra spot, 1,700 Cr
+pc spot card: "Dock Nine 20,000 Padlocks are extra spots. A shipyard opens them for a fee. Hull 250/250 Shield 110 Damage 34/s Speed 100% Cargo 60 Power 24/72 Advanced EXTRA-1 · LOCKED SPOT Turret on top small and medium guns or point defence 1,700 Extra spot · Turret on top Locked · yard fee 1,700 Cr The yard cuts a new hardpoint here. It stays with this ship for good and takes small and medium guns or point defence. Whatever you fit here draws power like any other module. Open · −1,700 Market Workshop Hangar Jobs People Undock"
+pc after one tap: button "Pay 1,700 Cr?", armed yes, credits 20000 (was 20000)
+pc after the second tap: openedSpots ["extra-1"], credits 18300 (paid 1700), fitVersion 5 -> 6
+pc fitted: extra-1 -> module.weapon.autocannon-mk1, fit {"weapon-1":"module.weapon.autocannon-mk1","weapon-2":"module.weapon.pulse-laser-mk1","extra-1":"module.weapon.autocannon-mk1"}
+pc blocked: disabled true, title "Needs 1,700 Cr"
+pc lesson card: "shown"
+pc flight, raider off the port bow: raider shield 472 hull 140000 after 78 ticks (started shield 40000 hull 140000); fit {"weapon-1":"module.weapon.autocannon-mk1","weapon-2":"module.weapon.pulse-laser-mk1","extra-1":"module.weapon.autocannon-mk1"}
+pc flight, raider off the starboard bow: raider shield 0 hull 42070 after 71 ticks (started shield 40000 hull 140000); fit {"weapon-1":"module.weapon.autocannon-mk1","weapon-2":"module.weapon.pulse-laser-mk1","extra-1":"module.weapon.autocannon-mk1"}
+console errors: none
