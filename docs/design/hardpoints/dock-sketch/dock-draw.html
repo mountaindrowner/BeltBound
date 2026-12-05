@@ -1,0 +1,163 @@
+<title>Gun Dock Sketch</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a quick sketch pad for the owner to show the lead where a gun should dock
+   IDEA a pixel slab: the ship drawn large on its grid, paint straight onto it
+   PICTURE the chosen ship at integer scale with grid, mirror line and the owner's marks
+   COLOUR the game's space navy; orange base, pink flat face, cyan hinge, white barrel
+   TYPE Space Grotesk title + Inter
+   LAYOUT laptop: canvas left, tools and note right; phone: ship picker, tools bar, canvas, note */
+:root{color-scheme:dark;--bg:#0b0f1c;--panel:#131a2c;--line:#26304a;--ink:#eef2fb;--soft:#a9b4cc;--base:#ff9a3c;--face:#ff4fae;--hinge:#4fd8ff;--barrel:#ffffff}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink);margin:0}
+body{font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:14px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1{font:700 clamp(26px,3.4vw,36px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+.lede{color:var(--soft);margin:0;max-width:72ch}
+.ships{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.ships button,.tool,.act{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:40px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.ships button[aria-pressed=true],.tool[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ships button{flex:none}
+.ships .sep{flex:none;color:var(--soft);font-size:13px;align-self:center;padding:0 4px;white-space:nowrap}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.stage{background:#070a14;border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:78vh;display:grid;place-items:center;padding:12px}
+canvas{display:block;image-rendering:pixelated;touch-action:none;cursor:crosshair}
+.stage.pan canvas{touch-action:auto;cursor:grab}
+.side{display:grid;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.card h2{font:600 14px Inter,sans-serif;margin:0 0 8px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tool small{font-weight:400;color:inherit;opacity:.75}
+textarea{width:100%;min-height:96px;font:16px Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.save{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--soft)}
+.act.primary{background:var(--base);color:#2a1300;border-color:var(--base)}
+label.tg{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
+label.tg input{width:18px;height:18px}
+.hint{font-size:13px;color:var(--soft);margin:6px 0 0}
+@media(max-width:820px){.work{grid-template-columns:1fr}.stage{max-height:none}}
+</style>
+
+<div class="band">
+  <h1>Gun Dock Sketch</h1>
+  <p class="lede">Paint straight onto the ship to show where a gun's base should sit, the flat edge it should dock against, and where the barrel should hinge. Then tap Save. I read every saved ship back.</p>
+</div>
+<div class="band" style="padding-block:0 8px"><nav class="ships" id="ships" aria-label="Ships"></nav></div>
+<div class="band work">
+  <div class="stage" id="stage"><canvas id="cv"></canvas></div>
+  <div class="side">
+    <div class="card">
+      <h2>Paint</h2>
+      <div class="row" id="tools">
+        <button class="tool" data-k="base" aria-pressed="true"><span class="sw" style="background:var(--base)"></span>Gun base</button>
+        <button class="tool" data-k="face"><span class="sw" style="background:var(--face)"></span>Flat edge</button>
+        <button class="tool" data-k="hinge"><span class="sw" style="background:var(--hinge)"></span>Hinge</button>
+        <button class="tool" data-k="barrel"><span class="sw" style="background:var(--barrel)"></span>Barrel</button>
+        <button class="tool" data-k="erase">Erase</button>
+        <button class="tool" data-k="pan">Move <small>(scroll)</small></button>
+      </div>
+      <label class="tg"><input type="checkbox" id="mirror" checked> Mirror to the other side</label>
+      <label class="tg"><input type="checkbox" id="guns" checked> Show today's guns</label>
+      <div class="row" style="margin-top:6px">
+        <button class="act" id="zout" aria-label="Zoom out">&minus;</button>
+        <button class="act" id="zin" aria-label="Zoom in">+</button>
+        <button class="act" id="undo">Undo</button>
+        <button class="act" id="clear">Clear ship</button>
+      </div>
+      <p class="hint" id="hint">Tap or drag to paint pixels. The dashed line is the ship's mirror line.</p>
+    </div>
+    <div class="card">
+      <h2 id="nm">Note</h2>
+      <textarea id="note" placeholder="e.g. the base should sit in the notch, flush with the flat part, not on the round corner"></textarea>
+      <div class="save"><span id="st">Not saved yet</span><button class="act primary" id="save">Save</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const COL={base:'#ff9a3c',face:'#ff4fae',hinge:'#4fd8ff',barrel:'#ffffff'};
+let ships=[],cur=null,tool='base',z=10,db=null,dirty=false;
+const marks={};      // hull id -> {cells:{"x,y":kind}, note, saved}
+const hist={};       // hull id -> stack of cell snapshots
+const imgs={};
+const cv=$('cv'),cx=cv.getContext('2d');
+const M=()=>marks[cur.id]||(marks[cur.id]={cells:{},note:'',saved:0});
+function load(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+function fitZoom(){const w=$('stage').clientWidth-26,h=window.innerWidth>820?window.innerHeight*0.74:9999;return Math.max(4,Math.min(20,Math.floor(w/cur.w),Math.floor(h/cur.h)))}
+function draw(){
+  if(!cur)return;
+  const W=cur.w*z,H=cur.h*z;cv.width=W;cv.height=H;
+  cx.imageSmoothingEnabled=false;cx.fillStyle='#070a14';cx.fillRect(0,0,W,H);
+  const im=imgs[cur.id];
+  if(im){cx.drawImage($('guns').checked?im.g:im.h,0,0,W,H)}
+  if(z>=6){cx.strokeStyle='rgba(169,180,204,.12)';cx.lineWidth=1;cx.beginPath();
+    for(let x=0;x<=cur.w;x++){cx.moveTo(x*z+.5,0);cx.lineTo(x*z+.5,H)}
+    for(let y=0;y<=cur.h;y++){cx.moveTo(0,y*z+.5);cx.lineTo(W,y*z+.5)}cx.stroke()}
+  if(cur.axis!=null){cx.strokeStyle='rgba(238,242,251,.45)';cx.setLineDash([6,5]);cx.beginPath();cx.moveTo(cur.axis*z,0);cx.lineTo(cur.axis*z,H);cx.stroke();cx.setLineDash([])}
+  for(const [k,v] of Object.entries(M().cells)){const [x,y]=k.split(',').map(Number);
+    cx.fillStyle=COL[v];cx.globalAlpha=.78;cx.fillRect(x*z,y*z,z,z);cx.globalAlpha=1;
+    cx.strokeStyle='#070a14';cx.strokeRect(x*z+.5,y*z+.5,z-1,z-1)}
+}
+function shipsBar(){
+  let h='',sep=false;
+  for(const s of ships){
+    if(s.feat===99&&!sep){h+='<span class="sep">All ships:</span>';sep=true}
+    const n=Object.keys((marks[s.id]||{}).cells||{}).length;
+    h+=`<button data-id="${s.id}" aria-pressed="${cur&&cur.id===s.id}">${s.name.replace(/[&<>"']/g,'')}${n?' \u25cf':''}</button>`;
+  }
+  $('ships').innerHTML=h;
+}
+async function pick(id){
+  cur=ships.find(s=>s.id===id)||ships[0];
+  if(!imgs[cur.id]){const [g,h]=await Promise.all([load(cur.guns),load(cur.hull)]);imgs[cur.id]={g,h}}
+  z=fitZoom();$('nm').textContent='Note for the '+cur.name;$('note').value=M().note||'';
+  status();shipsBar();draw();
+}
+function status(){const m=M();$('st').textContent=dirty?'Unsaved changes':m.saved?'Saved':(db?'Not saved yet':'Not saved yet (this browser only)')}
+function cellAt(e){const r=cv.getBoundingClientRect();return [Math.floor((e.clientX-r.left)/r.width*cur.w),Math.floor((e.clientY-r.top)/r.height*cur.h)]}
+function paint(x,y){
+  if(x<0||y<0||x>=cur.w||y>=cur.h)return;
+  const c=M().cells,set=(a,b)=>{if(a<0||a>=cur.w)return;const k=a+','+b;if(tool==='erase')delete c[k];else c[k]=tool};
+  set(x,y);
+  if($('mirror').checked&&cur.axis!=null)set(2*cur.axis-x-1,y);
+  dirty=true;
+}
+let down=false,last=null;
+cv.addEventListener('pointerdown',e=>{if(tool==='pan'||!cur)return;e.preventDefault();down=true;cv.setPointerCapture(e.pointerId);
+  (hist[cur.id]||(hist[cur.id]=[])).push(JSON.stringify(M().cells));const [x,y]=cellAt(e);last=x+','+y;paint(x,y);draw();status()});
+cv.addEventListener('pointermove',e=>{if(!down)return;const [x,y]=cellAt(e);if(x+','+y===last)return;last=x+','+y;paint(x,y);draw()});
+const up=()=>{if(down){down=false;status();shipsBar()}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+$('tools').addEventListener('click',e=>{const b=e.target.closest('.tool');if(!b)return;tool=b.dataset.k;
+  for(const x of $('tools').children)x.setAttribute('aria-pressed',x===b);$('stage').classList.toggle('pan',tool==='pan')});
+$('ships').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.id)});
+$('guns').onchange=draw;
+$('zin').onclick=()=>{z=Math.min(32,z+2);draw()};$('zout').onclick=()=>{z=Math.max(3,z-2);draw()};
+$('undo').onclick=()=>{const h=hist[cur.id];if(h&&h.length){M().cells=JSON.parse(h.pop());dirty=true;draw();status();shipsBar()}};
+$('clear').onclick=()=>{(hist[cur.id]||(hist[cur.id]=[])).push(JSON.stringify(M().cells));M().cells={};dirty=true;draw();status();shipsBar()};
+$('note').oninput=()=>{M().note=$('note').value.slice(0,2000);dirty=true;status()};
+$('save').onclick=async()=>{
+  const m=M(),cells=Object.entries(m.cells).map(([k,v])=>{const [x,y]=k.split(',').map(Number);return [x-cur.ox,y-cur.oy,v]});
+  const doc={hull:cur.id,name:cur.name,cells,note:m.note||'',coords:'hull sprite pixels from its top-left; negative is outside the sprite',updated:Date.now()};
+  if(db){try{$('st').textContent='Saving...';await db.collection('sketches').doc(cur.id.replace(/[^a-z0-9-]/gi,'-')).set(doc);m.saved=1;dirty=false}catch(e){$('st').textContent='Could not save, try again';return}}
+  else{try{localStorage.setItem('dd-'+cur.id,JSON.stringify(doc));m.saved=1;dirty=false}catch(e){}}
+  status();
+};
+window.addEventListener('resize',()=>{if(cur){const f=fitZoom();if(f!==z&&!down){z=f;draw()}}});
+async function boot(){
+  try{ships=await (await fetch('data.json')).json()}catch(e){$('hint').textContent='Could not load the ships.';return}
+  await pick('hull.union.kestrel');
+  try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
+  const apply=v=>{const s=ships.find(x=>x.id===v.hull);if(!s||!Array.isArray(v.cells))return;
+    const c={};for(const a of v.cells){if(Array.isArray(a)&&COL[a[2]])c[(a[0]+s.ox)+','+(a[1]+s.oy)]=a[2]}
+    marks[s.id]={cells:c,note:typeof v.note==='string'?v.note:'',saved:1}};
+  if(db){try{const snap=await db.collection('sketches').get();for(const d of snap.docs){const v=d.data();if(v&&typeof v.hull==='string')apply(v)}}catch(e){}}
+  else{for(const s of ships){try{const v=JSON.parse(localStorage.getItem('dd-'+s.id)||'null');if(v)apply(v)}catch(e){}}}
+  $('note').value=M().note||'';status();shipsBar();draw();
+}
+boot();
+}
+</script>

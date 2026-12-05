@@ -1,0 +1,182 @@
+<title>BELTBORN Gun Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an inspection sheet the owner signs off ship by ship
+   IDEA a dry-dock inspection card: the ship on the slab, the docking marks, a pass or rework stamp
+   PICTURE the chosen hull before and after at 6x, drawn crisp, the same overlay marks as the review tool
+   COLOUR the game's deep space navy, ink white; pink, orange and cyan are the overlay's own marks; green pass, amber rework
+   TYPE Space Grotesk display + Inter text
+   LAYOUT laptop: ship picker row, then before|after pictures beside the mount list; phone: picker, one picture with a before/after switch, list below */
+:root{color-scheme:dark;--bg:#0b0f1c;--panel:#131a2c;--line:#26304a;--ink:#eef2fb;--soft:#a9b4cc;--pink:#ff4fae;--orange:#ff9a3c;--cyan:#4fd8ff;--ok:#5fd68c;--fix:#ffb547}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:20px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1{font:700 clamp(30px,4vw,44px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+h2{font:700 24px/1.1 'Space Grotesk',sans-serif;margin:0}
+.lede{color:var(--soft);max-width:70ch;margin:0}
+.figs{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:14px}
+.fig1 b{font:700 26px/1 'Space Grotesk',sans-serif;display:block}
+.fig1 span{color:var(--soft);font-size:13px}
+.look{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px;margin-top:16px}
+.look div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px}
+.look i{display:inline-block;width:14px;height:4px;vertical-align:middle;margin-right:6px;font-style:normal}
+.picker{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.picker .mk{color:var(--soft);font-size:13px;margin:0 2px 0 10px}
+.picker .mk:first-child{margin-left:0}
+.chip{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 11px;min-height:36px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip:hover{border-color:var(--soft)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{width:8px;height:8px;border-radius:50%;background:transparent;border:1px solid var(--soft)}
+.dot.ok{background:var(--ok);border-color:var(--ok)}
+.dot.fix{background:var(--fix);border-color:var(--fix)}
+.warn{color:var(--fix);font-size:12px}
+.chip[aria-pressed=true] .warn{color:#8a4b00}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;top:8px}
+.pics figure{margin:0;background:#0a0e1a;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.pics img{display:block;max-width:100%;height:auto;margin:0 auto;image-rendering:pixelated}
+.pics figcaption{font-size:13px;color:var(--soft);padding:6px 10px;border-top:1px solid var(--line)}
+.seg{display:none;gap:4px;margin-bottom:8px}
+.seg button{flex:1;font:600 15px Inter,sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.side{display:grid;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.verdict{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 8px}
+.verdict button{flex:1 1 9em;min-height:44px;font:600 15px Inter,sans-serif;border-radius:8px;cursor:pointer;border:2px solid var(--line);background:transparent;color:var(--ink)}
+.verdict button.ok[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#06210f}
+.verdict button.fix[aria-pressed=true]{background:var(--fix);border-color:var(--fix);color:#2d1a00}
+textarea{width:100%;min-height:72px;font:16px Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.save{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--soft)}
+.save button{min-height:40px;padding:0 16px;font:600 14px Inter,sans-serif;border-radius:8px;border:1px solid var(--soft);background:transparent;color:var(--ink);cursor:pointer}
+.mount{border-top:1px solid var(--line);padding:10px 0}
+.mount:first-of-type{border-top:0}
+.mount h3{font:600 15px Inter,sans-serif;margin:0 0 2px;display:flex;justify-content:space-between;gap:8px}
+.mount p{margin:0;font-size:14px;color:var(--soft)}
+.mount .tag{font-size:12px;border-radius:4px;padding:1px 6px;white-space:nowrap}
+.tag.good{background:#123b25;color:var(--ok)}
+.tag.cmp{background:#3d2a06;color:var(--fix)}
+.flag{margin-top:4px;font-size:13px;color:var(--fix)}
+.note{font-size:13px;color:var(--soft)}
+@media(max-width:860px){.main{grid-template-columns:1fr}.pics{position:static}}
+@media(max-width:600px){.seg{display:flex}.pics{grid-template-columns:1fr}.pics figure.off{display:none}}
+</style>
+
+<div class="band">
+  <h1>Gun Review</h1>
+  <p class="lede">Every gun's base now docks flush on the nearest straight face of the hull, and its barrel turns on a hinge at the base's hull-side corner. Pairs mirror pixel for pixel. Pick a ship, compare before and after, then mark it.</p>
+  <div class="figs" id="figs"></div>
+  <div class="look">
+    <div><i style="background:var(--pink)"></i><b>Pink line</b>: the hull face the base docks onto. The base should touch it with no gap and no overhang.</div>
+    <div><i style="background:var(--orange)"></i><b>Orange dot</b>: the barrel's hinge, or where a base only touches a rounded edge.</div>
+    <div><i style="background:var(--cyan)"></i><b>Cyan cross</b>: a turret's swivel, kept on its ring.</div>
+    <div><i style="background:repeating-linear-gradient(90deg,var(--soft) 0 3px,transparent 3px 6px)"></i><b>Dashed line</b>: the mirror line. Guns on each side should match exactly.</div>
+  </div>
+</div>
+
+<div class="band"><nav class="picker" id="picker" aria-label="Ships"></nav></div>
+
+<div class="band main">
+  <div>
+    <div class="seg" id="seg"><button data-v="before">Before</button><button data-v="after" aria-pressed="true">After</button></div>
+    <div class="pics">
+      <figure id="fb"><img id="ib" alt=""><figcaption>Before: guns as placed in the first pass</figcaption></figure>
+      <figure id="fa"><img id="ia" alt=""><figcaption>After: base docked, barrel hinged at the edge</figcaption></figure>
+    </div>
+  </div>
+  <div class="side">
+    <div class="card">
+      <h2 id="hname"></h2>
+      <p class="note" id="hsub"></p>
+      <div class="verdict">
+        <button class="ok" id="vok" aria-pressed="false">Looks right</button>
+        <button class="fix" id="vfix" aria-pressed="false">Needs work</button>
+      </div>
+      <label class="note" for="vnote">What should change? (optional)</label>
+      <textarea id="vnote" placeholder="e.g. the left front gun floats; move it down one pixel"></textarea>
+      <div class="save"><span id="vstate">Not marked yet</span><button id="vsave">Save note</button></div>
+    </div>
+    <div class="card" id="mounts"></div>
+  </div>
+</div>
+<div class="band"><p class="note" id="foot">Candidate art. Each picture is shown at 3x (three screen pixels per ship pixel), from the review tool on the merged build.</p></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ships=[],cur=null,db=null,marks={},pending=new Set(),view='after';
+const key=id=>id.replace(/[^a-z0-9-]/gi,'-');
+const label=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function figs(){
+  const e=ships.reduce((a,s)=>a+s.edge.length,0),t=ships.reduce((a,s)=>a+s.turrets,0),c=ships.reduce((a,s)=>a+s.compromise,0);
+  const ok=Object.values(marks).filter(m=>m.verdict==='ok').length,fx=Object.values(marks).filter(m=>m.verdict==='fix').length;
+  const f=[[ships.length,'ships'],[e,'edge guns docked'],[t,'turrets on rings'],[c,'compromise seats to check'],[ok+' / '+fx,'marked right / needs work']];
+  $('figs').innerHTML=f.map(([n,l])=>`<div class="fig1"><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('');
+}
+function picker(){
+  let html='',last='';
+  for(const s of ships){
+    if(s.maker!==last){html+=`<span class="mk">${esc(s.maker)}</span>`;last=s.maker}
+    const m=marks[s.id],d=m?`dot ${m.verdict==='ok'?'ok':'fix'}`:'dot';
+    html+=`<button class="chip" data-id="${esc(s.id)}" aria-pressed="${cur&&cur.id===s.id}"><span class="${d}"></span>${esc(s.name)}${s.compromise?` <span class="warn">${s.compromise} to check</span>`:''}</button>`;
+  }
+  $('picker').innerHTML=html;
+}
+function mountRow(e){
+  const cmp=e.flags.some(f=>/^(compromise|no flat)/.test(f));
+  const pair=e.partner?(e.same?`Mirrors ${e.partner} exactly`:`Paired with ${e.partner}`):'On its own';
+  const flags=e.flags.filter(f=>!/^asymmetric/.test(f)).map(f=>`<div class="flag">${esc(f.replace(/^compromise: /,'Compromise: ').replace(/^odd-width feature: /,'Note: ').replace(/^no flat face: /,'No flat face: ').replace(/^lone /,'Lone '))}</div>`).join('');
+  return `<div class="mount"><h3><span>${esc(e.id)} \u00b7 ${esc(label(e.side))}</span><span class="tag ${cmp?'cmp':'good'}">${cmp?'compromise':'flush'}</span></h3>
+  <p>Docked on ${esc(e.feature)}; ${esc(e.align)}. ${esc(pair)}.${e.moved>2?` Moved ${e.moved} px to reach this face.`:''}</p>${flags}</div>`;
+}
+function show(id){
+  cur=ships.find(s=>s.id===id)||ships[0];
+  try{localStorage.setItem('gr-ship',cur.id)}catch(e){}
+  $('ib').style.width=$('ia').style.width='';$('ib').src=cur.before;$('ia').src=cur.after;
+  $('ib').alt=cur.name+' before';$('ia').alt=cur.name+' after';
+  $('hname').textContent=cur.name;
+  $('hsub').textContent=`${cur.maker} \u00b7 ${cur.edge.length} edge gun${cur.edge.length===1?'':'s'}, ${cur.turrets} turret${cur.turrets===1?'':'s'}${cur.sym?'':' \u00b7 not a mirrored hull: only local pairs match'}`;
+  $('mounts').innerHTML=(cur.edge.length?cur.edge.map(mountRow).join(''):'<p class="note">No edge guns on this ship.</p>')+(cur.turrets?`<div class="mount"><h3><span>${cur.turrets} turret${cur.turrets===1?'':'s'}</span><span class="tag good">on ring</span></h3><p>Kept on their rings, swivelling on the centre (cyan cross). Unchanged this pass.</p></div>`:'');
+  verdict();picker();
+}
+function verdict(){
+  const m=marks[cur.id]||{};
+  $('vok').setAttribute('aria-pressed',m.verdict==='ok');$('vfix').setAttribute('aria-pressed',m.verdict==='fix');
+  if(document.activeElement!==$('vnote'))$('vnote').value=m.note||'';
+  $('vstate').textContent=m.verdict?(m.verdict==='ok'?'Marked: looks right':'Marked: needs work')+(db?'':' (this browser only)'):'Not marked yet';
+}
+async function save(v){
+  const m=Object.assign({},marks[cur.id]||{});
+  if(v)m.verdict=v;m.note=$('vnote').value.slice(0,2000);m.hull=cur.id;m.name=cur.name;m.updated=Date.now();
+  if(!m.verdict)m.verdict='fix';
+  marks[cur.id]=m;verdict();picker();figs();
+  if(db){pending.add(cur.id);const id=cur.id;try{await db.collection('reviews').doc(key(id)).set(m)}catch(e){$('vstate').textContent='Could not save: '+(e&&e.code||'error')}finally{pending.delete(id)}}
+  else{try{localStorage.setItem('gr-marks',JSON.stringify(marks))}catch(e){}}
+}
+$('picker').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)show(b.dataset.id)});
+$('vok').onclick=()=>save('ok');$('vfix').onclick=()=>save('fix');$('vsave').onclick=()=>save();
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;
+  for(const x of $('seg').children)x.setAttribute('aria-pressed',x===b);
+  $('fb').classList.toggle('off',view!=='before');$('fa').classList.toggle('off',view!=='after')});
+$('fb').classList.add('off');
+for(const im of [$('ib'),$('ia')])im.addEventListener('load',()=>{im.style.width=(im.naturalWidth/2)+'px'});
+async function boot(){
+  try{const r=await fetch('data.json');ships=await r.json()}catch(e){$('foot').textContent='Could not load the ship list.';return}
+  try{marks=JSON.parse(localStorage.getItem('gr-marks')||'{}')||{}}catch(e){marks={}}
+  let start='hull.union.kestrel';try{start=localStorage.getItem('gr-ship')||start}catch(e){}
+  figs();show(start);
+  try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
+  if(!db){verdict();return}
+  marks={};
+  db.collection('reviews').onSnapshot(snap=>{
+    for(const d of snap.docs){const v=d.data();if(!v||typeof v.hull!=='string'||pending.has(v.hull))continue;
+      if(v.verdict==='ok'||v.verdict==='fix')marks[v.hull]={verdict:v.verdict,note:typeof v.note==='string'?v.note:'',hull:v.hull,name:v.name,updated:v.updated}}
+    figs();picker();verdict();
+  },()=>{db=null;verdict()});
+}
+boot();
+}
+</script>
