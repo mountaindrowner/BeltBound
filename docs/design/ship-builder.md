@@ -53,6 +53,21 @@ Stats update live: speed, turning, cargo, hull, power and price. Paint is a sepa
 
 **Paint is cheap.** Ship art already uses indexed palette ramps, so a colour scheme is a palette swap with no new art. Three zones (main, trim, accent) with a curated swatch set per maker keep every result looking hand-made. This can ship before the rest.
 
+## Extra spots take different weapons (owner, 2026-12-05)
+
+> Of course, those extra slots could be used for different weapons or different types of weapons, obviously. So let's keep that in mind too, what that would look like.
+
+The owner has finished marking the Hardpoint Grid: 109 built-in guns, 68 extra spots and 45 mining lasers across 31 hulls (`docs/design/hardpoints/owner-marks-2026-12-05.json`). The lead's proposal for what an extra spot is:
+
+- **An extra spot is an empty hardpoint with a mount kind.** It takes the mount (fixed, side or turret) that its position implies, the same as a built-in gun. It is empty and locked until a shipyard opens it for a price. After that it behaves like any other slot.
+- **What it takes.** An opened spot takes any weapon of its size: autocannon, pulse laser, ion cannon, railgun, missile rack or plasma lance. It also takes the hardpoint-mounted defences: **point defence** (shoots down missiles) and the **phase emitter**. Those are utility modules today; they would be allowed on a weapon spot as well. A spot near the nose can instead take a **mining laser**, so a miner can trade firepower for a second cutter.
+- **Size gates the big guns.** Spot sizes follow the hull's class, as the combat content already does (`combat.json` `sizes`: Small takes S only, Medium S/M, Heavy and Capital up to L). A Small hull's extra spot can't carry a plasma lance. A Heavy's can.
+- **What it looks like.** Each weapon already has its own snap-on kit sprite (`art/recipes/kits/`: autocannon, pulse laser, railgun, ion cannon, plasma lance, missile pod, point defence, phase emitter, turret ring). A fitted extra spot draws that kit on the hull at the spot, swivels within its arc and fires from its muzzle, so a ship with a missile pod on one wing and a railgun on the other reads at a glance. An unopened spot is drawn as a small capped socket plate, so the player can see where the ship could grow.
+- **Price.** Opening a spot costs more each time and scales with hull class. It is a one-off yard fee, separate from the price of the weapon.
+- **Power still rules.** More guns draw more power, so an over-gunned ship needs a better generator or runs guns in turns. That keeps "fill every spot" a real choice.
+
+A sheet from M6-HARDPOINTS-01 shows six hulls with their extra spots filled with different weapon kits, so the owner can see the idea before any of it is built.
+
 ## The logic ("within reason")
 
 1. **The build box by class.** A ship may grow up to about one class step:
