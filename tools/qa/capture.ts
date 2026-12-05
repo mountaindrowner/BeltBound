@@ -1032,7 +1032,7 @@ const objectiveOf = async (page: Page): Promise<string> => (await page.locator('
  * PIP's coaching: the card showing is `id`, its highlight is on `target` ("element:<selector>", "world:<id>",
  * "stick:<side>"), the frame really sits on that element, and the card covers neither the highlight, the
  * stick hint nor the action buttons. In a panel the card docks in the sheet's free space (M6-UI-MOBILE-01) or
- * folds to PIP's chip, and neither may cover the sheet's tab bar.
+ * folds to PIP's chip; neither may cover the sheet's tab bar, and a docked card covers no button, row, price or ship.
  */
 async function coachOn(page: Page, id: string, target: string, timeout = 4000): Promise<void> {
   const ok = await page.waitForFunction(([i, t]) => document.body.dataset['coach'] === i && document.body.dataset['coachTarget'] === t, [id, target] as const, { timeout }).then(() => true, () => false);
@@ -1056,6 +1056,15 @@ async function coachOn(page: Page, id: string, target: string, timeout = 4000): 
       clip: sel ? rect(document.querySelector(sel)?.closest('.ld-list, .ld-detail, .scroll, .body') ?? null) : null,
       actions: document.body.dataset['panel'] === 'none' ? rect(document.getElementById('action-cluster')) : null,
       tabs: rect(document.querySelector('#panel .fr-bottom')),
+      // A card docked on a sheet (not PIP's chip opened by the player) covers no button, row, price chip or ship
+      // picture; each is clipped to its list's visible area first, so rows scrolled out of view do not count.
+      docked: document.getElementById('coach')?.dataset['place'] === 'sheet',
+      covered: Array.from(document.querySelectorAll('#panel button, #panel .li, #panel .job-row, #panel .fr-chip, #panel .ship-fig')).flatMap((n) => {
+        const r = rect(n);
+        const c = rect(n.closest('.ld-list, .ld-detail, .scroll, .fr-body'));
+        const v = r && c ? { l: Math.max(r.l, c.l), t: Math.max(r.t, c.t), r: Math.min(r.r, c.r), b: Math.min(r.b, c.b) } : r;
+        return v && v.r > v.l && v.b > v.t ? [{ v, name: (n.textContent ?? '').trim().slice(0, 24) || n.className }] : [];
+      }),
       side: window.innerWidth / 2,
     };
   }, target);
@@ -1071,6 +1080,10 @@ async function coachOn(page: Page, id: string, target: string, timeout = 4000): 
   check(!hit(g.card, g.frame), `coach "${id}": the card covers what it points at`);
   check(!hit(g.card, g.actions), `coach "${id}": the card covers the action buttons`);
   check(!hit(g.card, g.tabs), `coach "${id}": the card covers the sheet's tab bar`);
+  if (g.docked) {
+    const under = g.covered.filter((c) => hit(g.card, c.v)).map((c) => c.name);
+    check(under.length === 0, `coach "${id}": the card docked on the sheet covers ${under.join(', ')}`);
+  }
 }
 
 /**
