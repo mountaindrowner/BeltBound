@@ -1,0 +1,31 @@
+{
+  "id": "kit.module.pulse-laser.barrel",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Pulse laser Mk I, edge-mount barrel (M6-HARDPOINTS-04): a teal lens on a short sleeve with two cooling rings. It turns on its root, which sits on its base's top edge; pivot on the root's centre column, muzzle anchor at the tip. The seat variants (pivot on the root's hull-side edge) and the even-width variant are generated (tools/art/lib/kit-parts.ts).",
+  "forward": "north",
+  "size": [3, 6],
+  "pivot": [1, 6],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": { "ramp": "steel", "tone": 2, "shade": "auto" },
+    "C": { "ramp": "coolant-teal", "tone": 4, "shade": "flat" },
+    "T": { "ramp": "coolant-teal", "tone": 2, "shade": "flat" }
+  },
+  "rows": [
+    "...",
+    ".C.",
+    ".T.",
+    ".S.",
+    ".T.",
+    ".S."
+  ],
+  "anchors": [
+    { "id": "muzzle", "type": "beam", "x": 0, "y": -5, "layer": 50 }
+  ]
+}

@@ -170,7 +170,7 @@ describe('the tracked plan, content and art agree with the marks (M6-HARDPOINTS-
     expect(Object.keys(UNMARKED_MINING_KEPT)).toEqual(['hull.union.mule']);
   });
 
-  it('every mining emitter and extra spot sits on solid hull art, and on its recipe anchor', { timeout: 60_000 }, () => {
+  it('every mining emitter and turret extra spot sits on solid hull art (an edge spot docks beside it, M6-HARDPOINTS-04), each on its recipe anchor', { timeout: 60_000 }, () => {
     const a = built();
     let checked = 0;
     for (const hull of content.hulls.values()) {
@@ -185,7 +185,9 @@ describe('the tracked plan, content and art agree with the marks (M6-HARDPOINTS-
         checked++;
       }
       for (const e of hull.extraMounts) {
-        expect(onHull(mask, e.at), `${hull.id} ${e.id} at ${e.at.join(',')}`).toBe(true);
+        // A turret spot swivels on the deck; an edge spot's point is its seated barrel's hinge, beside the hull (tests/unit/hardpoint-seat.test.ts).
+        expect(e.seat, `${hull.id} ${e.id} seat`).toBeDefined();
+        if (e.seat!.on === 'top') expect(onHull(mask, e.at), `${hull.id} ${e.id} at ${e.at.join(',')}`).toBe(true);
         expect(anchors.find((x) => x.id === e.id), `${hull.id} ${e.id} anchor`).toMatchObject({ x: e.at[0], y: e.at[1] });
         // Sized for the hull's class: what its own weapon slots take (content/combat.json sizes).
         expect(e.size).toBe(spotSize(sizes, hull.class));

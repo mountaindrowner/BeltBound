@@ -107,13 +107,13 @@ describe('extra spots: planned hull data, opened later as ordinary weapon slots'
     expect(applyCommand(content, s, cmd({ type: 'Install', slot: 'extra-1', instance: 'module-instance.600', expectedFitVersion: s.fitVersion }))).toMatchObject({ ok: false, code: 'unknown-slot' });
   });
 
-  it('withOpenedSpots: an opened spot is a weapon slot after the hull’s own, with its id, mount, place and arcs; unknown or repeated ids are refused', () => {
+  it('withOpenedSpots: an opened spot is a weapon slot after the hull’s own, with its id, mount, place, kit seat and arcs; unknown or repeated ids are refused', () => {
     expect(withOpenedSpots(hull, [])).toBe(hull);
     const opened = withOpenedSpots(hull, ['extra-2', 'extra-1'])!;
     expect(opened.slots.slice(0, hull.slots.length)).toEqual(hull.slots);
     expect(opened.slots.slice(hull.slots.length)).toEqual([
-      { id: 'extra-2', type: 'weapon', mount: 'turret', at: [4, -5], clear: hull.extraMounts[1]!.clear, arcs: hull.extraMounts[1]!.arcs },
-      { id: 'extra-1', type: 'weapon', mount: 'turret', at: [-4, -5], clear: hull.extraMounts[0]!.clear, arcs: hull.extraMounts[0]!.arcs },
+      { id: 'extra-2', type: 'weapon', mount: 'turret', at: [4, -5], seat: { on: 'top', hand: 'right' }, clear: hull.extraMounts[1]!.clear, arcs: hull.extraMounts[1]!.arcs },
+      { id: 'extra-1', type: 'weapon', mount: 'turret', at: [-4, -5], seat: { on: 'top' }, clear: hull.extraMounts[0]!.clear, arcs: hull.extraMounts[0]!.arcs },
     ]);
     expect(withOpenedSpots(hull, ['extra-3'])).toBeNull();
     expect(withOpenedSpots(hull, ['extra-1', 'extra-1'])).toBeNull();

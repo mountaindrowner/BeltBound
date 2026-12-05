@@ -74,12 +74,12 @@
     "................"
   ],
   "anchors": [
-    { "id": "weapon-1", "type": "utility", "x": -14, "y": -6, "layer": 32 },
-    { "id": "weapon-2", "type": "utility", "x": 14, "y": -6, "layer": 32 },
+    { "id": "weapon-1", "type": "utility", "x": -15, "y": -8, "layer": 32 },
+    { "id": "weapon-2", "type": "utility", "x": 15, "y": -8, "layer": 32 },
     { "id": "extra-1", "type": "utility", "x": -4, "y": 3, "layer": 32 },
     { "id": "extra-2", "type": "utility", "x": 4, "y": 3, "layer": 32 },
-    { "id": "extra-3", "type": "utility", "x": -14, "y": 15, "layer": 32 },
-    { "id": "extra-4", "type": "utility", "x": 14, "y": 15, "layer": 32 },
+    { "id": "extra-3", "type": "utility", "x": -16, "y": 14, "layer": 32 },
+    { "id": "extra-4", "type": "utility", "x": 16, "y": 14, "layer": 32 },
     { "id": "exhaust-left", "type": "exhaust", "x": -13, "y": 21, "layer": 5 },
     { "id": "exhaust-right", "type": "exhaust", "x": 13, "y": 21, "layer": 5 },
     { "id": "exhaust-center", "type": "exhaust", "x": 0, "y": 21, "layer": 5 },

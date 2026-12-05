@@ -128,6 +128,8 @@ const combatSchema = z.strictObject({
   editions: z.strictObject({ efficient: editionRuleSchema, heavy: editionRuleSchema, precision: editionRuleSchema }),
   mounts: z.strictObject({ fixed: mountRuleSchema, port: mountRuleSchema, starboard: mountRuleSchema, turret: mountRuleSchema, broadside: mountRuleSchema, omni: mountRuleSchema }),
 });
+/** How a gun kit docks on the hull (M6-HARDPOINTS-04, `HullSlotDef.seat`). */
+const kitSeat = z.strictObject({ on: z.enum(['port', 'starboard', 'fore', 'top']), hand: z.enum(['right', 'centre']).optional() });
 const hullSchema = z.strictObject({
   id: id('hull'),
   name: z.string().min(1),
@@ -141,9 +143,9 @@ const hullSchema = z.strictObject({
   spriteByModule: z.record(id('module'), z.string().min(1)).default({}),
   collisionRadius: z.number().positive(),
   base: z.strictObject({ cargo: quantity, power: quantity, hull: z.number().int().min(1).max(100_000), shield: z.number().int().min(0).max(100_000), speed: z.number().positive().max(400) }),
-  slots: z.array(z.strictObject({ id: z.string().regex(/^[a-z]+-\d+$/), type: slotType, mount: z.enum(['fixed', 'port', 'starboard', 'turret']).optional(), at: z.tuple([z.number().int().min(-200).max(200), z.number().int().min(-200).max(200)]).optional() })).min(1),
+  slots: z.array(z.strictObject({ id: z.string().regex(/^[a-z]+-\d+$/), type: slotType, mount: z.enum(['fixed', 'port', 'starboard', 'turret']).optional(), at: z.tuple([z.number().int().min(-200).max(200), z.number().int().min(-200).max(200)]).optional(), seat: kitSeat.optional() })).min(1),
   /** Extra spots (M6-HARDPOINTS-01): planned hardpoints a shipyard could fit later. Not purchasable yet. */
-  extraMounts: z.array(z.strictObject({ id: z.string().regex(/^extra-\d+$/), mount: z.enum(['fixed', 'port', 'starboard', 'turret']), at: z.tuple([z.number().int().min(-200).max(200), z.number().int().min(-200).max(200)]), size: z.enum(['S', 'M', 'L']) })).max(12).default([]),
+  extraMounts: z.array(z.strictObject({ id: z.string().regex(/^extra-\d+$/), mount: z.enum(['fixed', 'port', 'starboard', 'turret']), at: z.tuple([z.number().int().min(-200).max(200), z.number().int().min(-200).max(200)]), size: z.enum(['S', 'M', 'L']), seat: kitSeat.optional() })).max(12).default([]),
   /** Side thrusters (M6-COMBAT-04): STRAFE's kick across the nose (units a second) and its wait. Absent = none. */
   strafe: z.strictObject({ kick: z.number().int().min(20).max(300), cooldownSeconds: z.number().min(0.5).max(20) }).nullable().default(null),
 });
@@ -892,6 +894,14 @@ export function loadContent(raw: RawContent): Content {
       if (slot.type === 'weapon' && slot.at === undefined) errors.push(`${hull.id}: weapon slot ${slot.id} needs its hardpoint position (at)`);
       // A mining slot's emitter (M6-HARDPOINTS-01) has a place too; a utility slot has none.
       if (slot.type === 'utility' && slot.at !== undefined) errors.push(`${hull.id}: ${slot.id} is a utility slot and has no hardpoint position`);
+      if (slot.seat !== undefined && slot.type !== 'weapon') errors.push(`${hull.id}: ${slot.id} is not a weapon slot and has no kit seat`);
+    }
+    // A gun kit docks where its mount can (M6-HARDPOINTS-04): a turret on top, an edge mount on a side or forward face.
+    for (const s of [...hull.slots, ...hull.extraMounts]) {
+      if (s.seat === undefined || s.mount === undefined) continue;
+      const ok = s.mount === 'turret' ? s.seat.on === 'top' : s.seat.on !== 'top' && !(s.mount === 'port' && s.seat.on === 'starboard') && !(s.mount === 'starboard' && s.seat.on === 'port');
+      if (!ok) errors.push(`${hull.id}: ${s.id} is a ${s.mount} mount and cannot dock its kit on ${s.seat.on}`);
+      if (s.seat.hand !== undefined && (s.seat.on === 'port' || s.seat.on === 'starboard')) errors.push(`${hull.id}: ${s.id} docks on a side face, which has no hand`);
     }
     const extraIds = hull.extraMounts.map((e) => e.id);
     if (new Set(extraIds).size !== extraIds.length) errors.push(`${hull.id}: duplicate extra spot ids`);

@@ -1,0 +1,33 @@
+{
+  "id": "kit.module.autocannon.barrel",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Autocannon Mk I, edge-mount barrel (M6-HARDPOINTS-04): one heavy pale barrel with a dark muzzle brake, eight pixels. It turns on its root, which sits on its base's top edge; pivot on the root's centre column, muzzle anchor at the tip. The seat variants (pivot on the root's hull-side edge) and the even-width variant are generated (tools/art/lib/kit-parts.ts).",
+  "forward": "north",
+  "size": [3, 9],
+  "pivot": [1, 9],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "D": { "ramp": "steel", "tone": 0, "shade": "flat" },
+    "B": { "ramp": "steel", "tone": 4, "shade": "flat" }
+  },
+  "rows": [
+    "...",
+    ".D.",
+    ".B.",
+    ".B.",
+    ".B.",
+    ".B.",
+    ".B.",
+    ".B.",
+    ".B."
+  ],
+  "anchors": [
+    { "id": "muzzle", "type": "beam", "x": 0, "y": -8, "layer": 50 }
+  ]
+}

@@ -1,0 +1,9 @@
+kestrel-rest +400ms: tick 15, mining false, hold {}
+kestrel-rest +1500ms: tick 47, mining false, hold {}
+kestrel-aimed +400ms: tick 18, mining false, hold {}, raider shield 30118 hull 140000 (started 40000 / 140000)
+kestrel-aimed +1500ms: tick 51, mining false, hold {}, raider shield 20236 hull 140000 (started 40000 / 140000)
+kestrel-aimed-port +400ms: tick 16, mining false, hold {}, raider shield 30118 hull 140000 (started 40000 / 140000)
+kestrel-aimed-port +1500ms: tick 49, mining false, hold {}, raider shield 30118 hull 140000 (started 40000 / 140000)
+hostile-skirmisher +400ms: tick 16, mining false, hold {}, raider shield 30118 hull 140000 (started 40000 / 140000)
+hostile-skirmisher +1500ms: tick 49, mining false, hold {}, raider shield 20236 hull 140000 (started 40000 / 140000)
+console errors: none

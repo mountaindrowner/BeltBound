@@ -1,4 +1,5 @@
 import type { RegistrySprite } from './asset-registry.ts';
+import { barrelLength } from './weapon-fx.ts';
 
 /**
  * Where each fitted gun's tracer leaves the hull (art rules: "beam and exhaust origins come from anchors,
@@ -99,4 +100,72 @@ export function kitPlacements(meta: Pick<RegistrySprite, 'anchors'>, fitted: rea
     out.push({ kit: f.kit, slot: f.slot, x: a.x, y: a.y });
   }
   return out;
+}
+
+/** A kit part as drawn: its sprite and the pivot it turns about (mirrored for a right-hand kit). */
+export interface KitPart {
+  readonly sprite: string;
+  readonly pivot: readonly [number, number];
+  readonly size: readonly [number, number];
+}
+
+/**
+ * A gun kit as drawn on its seat (M6-HARDPOINTS-04; the rule is in tools/art/lib/hardpoint-seat.ts). `base` is fixed to
+ * the hull (an edge mount's base, a turret's ring) and turns only with the hull; `gun` is the part that aims (an edge
+ * mount's barrel, hinged on the base's hull-side corner; a turret's gun, swivelling on its ring's centre), null for a
+ * kit that is all base. The muzzle is `barrel` px along the gun from its pivot and `lateral` px across it (a twin
+ * barrel's centre line beside its edge hinge). Both parts are drawn with their pivot on the slot's hardpoint.
+ */
+export interface SeatedKit {
+  readonly base: KitPart | null;
+  readonly gun: KitPart | null;
+  readonly barrel: number;
+  readonly lateral: number;
+}
+
+/** How content/hulls.json says a slot's kit is drawn (M6-HARDPOINTS-04, `HullSlotDef.seat`). */
+export interface KitSeat {
+  readonly on: 'port' | 'starboard' | 'fore' | 'top';
+  readonly hand?: 'right' | 'centre' | undefined;
+}
+
+export const TURRET_RING = 'kit.mount.turret-ring';
+
+/**
+ * The parts to draw for `kit` on a slot with `seat` and `mount`. Side seats: that side's base and its edge-pivoted
+ * barrel. Fore seats: the fore base and the barrel (even-width for the centre hand). Turrets (`top`): the ring and the
+ * whole kit (even-width for the centre hand). A right hand mirrors each part's pivot, so a mirrored pair are exact pixel
+ * mirrors; side seats need no hand (the port base is mirrored art, each barrel pivoted on its hull side). A kit without
+ * the parts its seat needs (a utility kit) or a slot without a seat is drawn whole on its own pivot, on a ring if its
+ * mount is a turret, as before. Pure.
+ */
+export function seatedKit(sprites: Readonly<Record<string, Pick<RegistrySprite, 'size' | 'pivot' | 'anchors'> | undefined>>, kit: string, seat: KitSeat | undefined, mount: string | null): SeatedKit {
+  const right = seat?.hand === 'right';
+  const centre = seat?.hand === 'centre';
+  const part = (id: string | null, mirror: boolean): KitPart | null => {
+    const m = id === null ? undefined : sprites[id];
+    if (id === null || !m) return null;
+    return { sprite: id, size: m.size, pivot: mirror ? [m.size[0] - m.pivot[0], m.pivot[1]] : m.pivot };
+  };
+  const muzzle = (p: KitPart | null, mirror: boolean): { barrel: number; lateral: number } => {
+    const a = p === null ? undefined : sprites[p.sprite]?.anchors.find((x) => x.id === 'muzzle');
+    if (a) return { barrel: -a.y, lateral: mirror ? -a.x : a.x };
+    return { barrel: barrelLength(p === null ? undefined : { pivot: p.pivot }), lateral: 0 };
+  };
+  const whole = (): SeatedKit => {
+    const gun = part(kit, false);
+    return { base: mount === 'turret' ? part(TURRET_RING, false) : null, gun, ...muzzle(gun, false) };
+  };
+  if (seat === undefined || !sprites[kit]) return whole();
+  if (seat.on === 'top') {
+    const gun = part(centre && sprites[`${kit}.wide`] ? `${kit}.wide` : kit, right);
+    const ring = part(centre && sprites[`${TURRET_RING}.wide`] ? `${TURRET_RING}.wide` : TURRET_RING, right);
+    return { base: ring, gun, ...muzzle(gun, right) };
+  }
+  const baseId = seat.on === 'fore' ? `${kit}.base.fore${centre ? '.wide' : ''}` : `${kit}.base.${seat.on}`;
+  if (!sprites[baseId]) return whole();
+  const barrelId = seat.on === 'fore' ? `${kit}.barrel${centre ? '.wide' : ''}` : `${kit}.barrel.${seat.on}`;
+  const mirror = seat.on === 'fore' && right;
+  const gun = part(sprites[barrelId] ? barrelId : null, mirror);
+  return { base: part(baseId, mirror), gun, ...muzzle(gun, mirror) };
 }

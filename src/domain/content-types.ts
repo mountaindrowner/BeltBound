@@ -186,6 +186,14 @@ export interface ExtraMountDef {
   readonly at: readonly [number, number];
   /** The largest module size the hull's class takes (content/combat.json `sizes`), as for its own weapon slots. */
   readonly size: ModuleSize;
+  /**
+   * How its gun kit docks on the hull (M6-HARDPOINTS-04, owner 2026-12-05: "imagining these parts magnetically docking
+   * with parts of the ship"), placed by tools/art/hardpoint-plan.ts: `port`/`starboard`, a base flush beside a side face
+   * of the hull, `fore`, a base flush on a forward face, `top`, a turret on its ring. `at` is then the barrel's hinge on
+   * the base's hull-side corner (a turret's swivel). `hand`: `right` mirrors the kit (the starboard partner of a mirrored
+   * pair), `centre` draws the even-width kit centred on an integer mirror axis. Render only: no rule reads it.
+   */
+  readonly seat?: KitSeatDef | undefined;
   /** Bearings it clears the hull and where a gun there could fire (content/hull-arcs.json), as for a weapon slot. */
   readonly clear?: readonly ArcDef[] | undefined;
   readonly arcs?: readonly ArcDef[] | undefined;
@@ -206,6 +214,14 @@ export interface HullSlotDef {
    * a mining slot's emitter (M6-HARDPOINTS-01: each fitted mining module cuts from its own emitter).
    */
   readonly at?: readonly [number, number] | undefined;
+  /**
+   * How its gun kit docks on the hull (M6-HARDPOINTS-04, owner 2026-12-05: "imagining these parts magnetically docking
+   * with parts of the ship"), placed by tools/art/hardpoint-plan.ts: `port`/`starboard`, a base flush beside a side face
+   * of the hull, `fore`, a base flush on a forward face, `top`, a turret on its ring. `at` is then the barrel's hinge on
+   * the base's hull-side corner (a turret's swivel). `hand`: `right` mirrors the kit (the starboard partner of a mirrored
+   * pair), `centre` draws the even-width kit centred on an integer mirror axis. Render only: no rule reads it.
+   */
+  readonly seat?: KitSeatDef | undefined;
   /**
    * Weapon slots (M6-COMBAT-05): the bearings its line of fire clears the hull (content/hull-arcs.json, cast from the
    * art by tools/art/hull-arcs.ts) and where its gun can fire: that clearance inside its mount kind's cap
@@ -754,6 +770,11 @@ export interface AccuracyRulesDef {
 export type MountKind = 'fixed' | 'port' | 'starboard' | 'turret' | 'broadside' | 'omni';
 /** The mounts a hull's weapon slot may have (a player ship's guns are single guns). */
 export type HullMountKind = 'fixed' | 'port' | 'starboard' | 'turret';
+/** How a gun kit docks on its hull (`HullSlotDef.seat`, M6-HARDPOINTS-04). */
+export interface KitSeatDef {
+  readonly on: 'port' | 'starboard' | 'fore' | 'top';
+  readonly hand?: 'right' | 'centre' | undefined;
+}
 export const HULL_MOUNTS: readonly HullMountKind[] = ['fixed', 'port', 'starboard', 'turret'];
 export const MOUNT_KINDS: readonly MountKind[] = ['fixed', 'port', 'starboard', 'turret', 'broadside', 'omni'];
 

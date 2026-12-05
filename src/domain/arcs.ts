@@ -188,7 +188,7 @@ export function withOpenedSpots(hull: HullDef, opened: readonly string[], rules:
     const e = hull.extraMounts.find((x) => x.id === id);
     if (e === undefined) return null;
     const also = (rules?.alsoTakes ?? []).filter((t) => t.mounts.includes(e.mount)).flatMap((t) => t.families);
-    added.push({ id: e.id, type: 'weapon', mount: e.mount, at: e.at, ...(e.clear === undefined ? {} : { clear: e.clear }), ...(e.arcs === undefined ? {} : { arcs: e.arcs }), ...(also.length === 0 ? {} : { alsoTakes: also }) });
+    added.push({ id: e.id, type: 'weapon', mount: e.mount, at: e.at, ...(e.seat === undefined ? {} : { seat: e.seat }), ...(e.clear === undefined ? {} : { clear: e.clear }), ...(e.arcs === undefined ? {} : { arcs: e.arcs }), ...(also.length === 0 ? {} : { alsoTakes: also }) });
   }
   return { ...hull, slots: [...hull.slots, ...added] };
 }

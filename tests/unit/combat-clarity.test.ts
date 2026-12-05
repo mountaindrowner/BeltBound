@@ -222,13 +222,13 @@ describe('a gun shows what it can reach', () => {
   });
 
   it('a wide gun on its hull (M6-COMBAT-05) swings round by the nose, never across the hull, and parks where the hull blocks it', () => {
-    // The Kestrel's fixed gun: its hardpoint clears 46° to port round to dead abeam to starboard.
+    // The Kestrel's fixed gun: its hardpoint (seated beside the starboard nub, M6-HARDPOINTS-04) clears 61° to port round to dead abeam to starboard.
     const kestrel = content.hulls.get('hull.union.kestrel')!.slots.find((s) => s.id === 'weapon-1')!.arcs!;
     expect(gunPose(kestrel, 80 * DEG)).toEqual({ aim: 80 * DEG, bears: true });
     const astern = gunPose(kestrel, 170 * DEG);
     expect(astern.bears).toBe(false);
     expect(astern.aim).toBeCloseTo(90 * DEG, 6);
-    expect(gunPose(kestrel, -120 * DEG).aim).toBeCloseTo(-46 * DEG, 6);
+    expect(gunPose(kestrel, -120 * DEG).aim).toBeCloseTo(-61 * DEG, 6);
     for (const a of sweep) expect(arcsContain(kestrel, quantizeAim(kestrel, a, aimSteps(false)))).toBe(true);
     // A gun blind astern (a 300° gimbal) swinging from one quarter to the other goes the long way, by the nose, a step at a time.
     const turret = [{ centre: 0, width: 300 }];

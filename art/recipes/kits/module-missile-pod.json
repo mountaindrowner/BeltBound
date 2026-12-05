@@ -3,14 +3,14 @@
   "assetVersion": 1,
   "kind": "kit",
   "approval": "candidate",
-  "description": "Missile rack: a boxed pod of four tubes, red warhead noses showing at the mouths.",
+  "description": "Missile rack: a boxed pod of four tubes, red warhead noses showing at the mouths (M6-HARDPOINTS-04: seven pixels wide, odd like every gun kit, so a pair mirrors exactly and a lone pod centres on the axis with its generated even-width variant).",
   "forward": "north",
   "size": [
-    8,
+    7,
     9
   ],
   "pivot": [
-    4,
+    3,
     4
   ],
   "mirror": false,
@@ -36,15 +36,15 @@
     }
   },
   "rows": [
-    "........",
-    ".RR..RR.",
-    ".DDSSDD.",
-    ".SSSSSS.",
-    ".RRSSRR.",
-    ".DDSSDD.",
-    ".SSSSSS.",
-    "..SDDS..",
-    "........"
+    ".......",
+    ".RR.RR.",
+    ".DDSDD.",
+    ".SSSSS.",
+    ".RRSRR.",
+    ".DDSDD.",
+    ".SSSSS.",
+    "..SDS..",
+    "......."
   ],
   "anchors": []
 }
