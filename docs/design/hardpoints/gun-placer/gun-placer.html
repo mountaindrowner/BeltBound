@@ -44,12 +44,19 @@ textarea{width:100%;min-height:90px;font:16px Inter,sans-serif;background:var(--
 .save{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--soft)}
 .primary{background:var(--acc);color:#2a1300;border-color:var(--acc)}
 .hint{font-size:13px;color:var(--soft);margin:6px 0 0}
+.sendcard{border-color:var(--acc)}
+.big{width:100%;min-height:52px;font-size:17px}
+.ask{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.ask p{margin:0 0 8px}
+.sent{margin:8px 0 0;font-size:14px;font-weight:600}
+.sent.ok{color:#5fd68c}
+.sent.bad{color:#ffb547}
 @media(max-width:860px){.work{grid-template-columns:1fr}.stage{max-height:none}}
 </style>
 
 <div class="band">
   <h1>Gun Placer</h1>
-  <p class="lede">Put the game's real gun parts on a ship the way you want them. Pick a part, tap the ship where it goes, then drag, turn, flip or mirror it. Paint marks if they help, write a note, and Save. I read every saved ship back.</p>
+  <p class="lede">Put the game's real gun parts on a ship the way you want them. Pick a part, tap the ship where it goes, then drag, turn, flip or mirror it. Paint marks if they help and write a note. When you're done, press Send to Claude at the bottom right (on a phone, the bottom).</p>
 </div>
 <div class="band" style="padding-block:0 6px"><nav class="ships" id="ships" aria-label="Ships"></nav></div>
 <div class="band work">
@@ -62,6 +69,8 @@ textarea{width:100%;min-height:90px;font:16px Inter,sans-serif;background:var(--
       <button id="zout" aria-label="Zoom out">&minus;</button><button id="zin" aria-label="Zoom in">+</button>
       <button id="undo">Undo</button>
       <label class="tg"><input type="checkbox" id="today"> Show today's guns</label>
+      <label class="tg"><input type="checkbox" id="outl"> Dark outlines</label>
+      <button class="primary" id="send2">Send to Claude</button>
     </div>
   </div>
   <div class="side">
@@ -103,6 +112,13 @@ textarea{width:100%;min-height:90px;font:16px Inter,sans-serif;background:var(--
       <textarea id="note" placeholder="e.g. side guns sit in the notch behind the nub, barrels hinge on the outer corner"></textarea>
       <div class="save"><span id="st">Not saved yet</span><button id="clear">Clear ship</button><button class="primary" id="save">Save</button></div>
     </div>
+    <div class="card sendcard">
+      <h2>Finished?</h2>
+      <p class="hint" style="margin:0 0 8px">Send every ship you've worked on to Claude in one go. Claude is told straight away and reads exactly what you placed.</p>
+      <button class="primary big" id="send">Send to Claude</button>
+      <div id="ask" class="ask" hidden><p id="askTxt"></p><div class="row"><button class="primary" id="yes">Yes, send</button><button id="no">Not yet</button></div></div>
+      <p class="sent" id="sendSt" role="status"></p>
+    </div>
   </div>
 </div>
 
@@ -113,7 +129,8 @@ const MC={base:'#ff9a3c',face:'#ff4fae',hinge:'#4fd8ff',barrel:'#ffffff'};
 let D=null,cur=null,z=10,db=null,mode='place',mk='base',selId=null,cursor=null,nextId=1,dirty=false;
 const S={};       // hull id -> {pieces:[], marks:{}, note, saved}
 const hist={};
-const img={},alpha={},hulls={};
+const img={},imgB={},alpha={},hulls={};
+const pic=sid=>($('outl').checked?img:imgB)[sid]||img[sid];
 const cv=$('cv'),cx=cv.getContext('2d');
 const st=()=>S[cur.id]||(S[cur.id]={pieces:[],marks:{},note:'',saved:0});
 const P=()=>st().pieces;
@@ -123,7 +140,7 @@ function snap(){(hist[cur.id]||(hist[cur.id]=[])).push(JSON.stringify({p:st().pi
 function twin(p){return {...p,x:2*cur.axis-p.x,rot:-p.rot,flip:!p.flip,tw:true}}
 function all(){const out=[];for(const p of P()){out.push(p);if(p.mirror&&cur.axis!=null)out.push(twin(p))}return out}
 function fitZoom(){const w=$('stage').clientWidth-22,h=innerWidth>860?innerHeight*0.76:9999;return Math.max(5,Math.min(24,Math.floor(w/cur.w),Math.floor(h/cur.h)))}
-function drawPiece(p,ctx,k){const s=D.sprites[p.sid];ctx.save();ctx.translate(p.x*k,p.y*k);ctx.rotate(p.rot*Math.PI/180);if(p.flip)ctx.scale(-1,1);ctx.drawImage(img[p.sid],-s.pv[0]*k,-s.pv[1]*k,s.w*k,s.h*k);ctx.restore()}
+function drawPiece(p,ctx,k){const s=D.sprites[p.sid];ctx.save();ctx.translate(p.x*k,p.y*k);ctx.rotate(p.rot*Math.PI/180);if(p.flip)ctx.scale(-1,1);ctx.drawImage(pic(p.sid),-s.pv[0]*k,-s.pv[1]*k,s.w*k,s.h*k);ctx.restore()}
 function outline(p){const s=D.sprites[p.sid];cx.save();cx.translate(p.x*z,p.y*z);cx.rotate(p.rot*Math.PI/180);if(p.flip)cx.scale(-1,1);
   cx.strokeStyle=p.tw?'rgba(255,154,60,.5)':'#ff9a3c';cx.lineWidth=2;cx.setLineDash(p.tw?[4,3]:[]);cx.strokeRect(-s.pv[0]*z-2,-s.pv[1]*z-2,s.w*z+4,s.h*z+4);cx.restore();
   cx.fillStyle='#ff9a3c';cx.beginPath();cx.arc(p.x*z,p.y*z,3,0,7);cx.fill()}
@@ -173,7 +190,7 @@ function gun(){return D.guns.find(g=>g.id===$('gun').value)}
 function partsTray(){const g=gun();$('parts').innerHTML='';
   const items=[...g.parts.map(p=>[p.id,p.label]),[D.ring,'Turret ring'],...D.plates.map(id=>[id,D.sprites[id].label+' (sketch)'])];
   for(const [sid,label] of items){const s=D.sprites[sid],b=document.createElement('button');b.className='part';
-    const c=document.createElement('canvas'),k=Math.max(2,Math.min(4,Math.floor(40/Math.max(s.w,s.h))));c.width=s.w*k;c.height=s.h*k;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(img[sid],0,0,c.width,c.height);
+    const c=document.createElement('canvas'),k=Math.max(2,Math.min(4,Math.floor(40/Math.max(s.w,s.h))));c.width=s.w*k;c.height=s.h*k;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(pic(sid),0,0,c.width,c.height);
     b.append(c,document.createTextNode(label));b.onclick=()=>add([sid]);$('parts').append(b)}
   const base=g.parts.find(p=>p.kind==='base.starboard'),bar=g.parts.find(p=>p.kind==='barrel.starboard'),tur=g.parts.find(p=>p.kind==='turret');
   $('addEdge').disabled=!base;$('addEdge').onclick=()=>add(bar?[base.id,bar.id]:[base.id]);
@@ -196,7 +213,7 @@ function setMode(m){mode=m;$('mPlace').setAttribute('aria-pressed',m==='place');
 $('mPlace').onclick=()=>setMode('place');$('mMark').onclick=()=>setMode('mark');$('mScroll').onclick=()=>setMode('scroll');
 $('marks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mk=b.dataset.k;for(const x of $('marks').children)x.setAttribute('aria-pressed',x===b)});
 $('zin').onclick=()=>{z=Math.min(40,z+2);draw()};$('zout').onclick=()=>{z=Math.max(3,z-2);draw()};
-$('today').onchange=draw;$('gun').onchange=partsTray;
+$('today').onchange=draw;$('outl').onchange=()=>{draw();partsTray()};$('gun').onchange=partsTray;
 $('undo').onclick=()=>{const h=hist[cur.id];if(!h||!h.length)return;const v=JSON.parse(h.pop());st().pieces=v.p;st().marks=v.m;selId=null;dirty=true;draw();status();shipsBar()};
 $('clear').onclick=()=>{snap();st().pieces=[];st().marks={};selId=null;draw();status();shipsBar()};
 $('note').oninput=()=>{st().note=$('note').value.slice(0,3000);dirty=true;status()};
@@ -208,17 +225,37 @@ $('ships').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 async function pick(id){cur=D.ships.find(s=>s.id===id)||D.ships[0];selId=null;cursor=[cur.px,cur.py-6];
   if(!hulls[cur.id]){const [g,h]=await Promise.all([load(cur.guns),load(cur.hull)]);hulls[cur.id]={g,h}}
   z=fitZoom();$('nm').textContent='Note for the '+cur.name;$('note').value=st().note||'';status();shipsBar();draw()}
-$('save').onclick=async()=>{const s=st(),rel=p=>({part:p.sid,name:partName(p),x:p.x-cur.px,y:p.y-cur.py,rot:((p.rot%360)+360)%360,flip:p.flip,mirror:!!p.mirror,group:p.group||null});
-  const doc={hull:cur.id,name:cur.name,pieces:s.pieces.map(rel),twins:s.pieces.filter(p=>p.mirror&&cur.axis!=null).map(p=>({...rel(twin(p)),twinOf:p.id})),
-    marks:Object.entries(s.marks).map(([k,v])=>{const [x,y]=k.split(',').map(Number);return [x-cur.px,y-cur.py,v]}),note:s.note||'',
-    coords:'x,y: pixel-edge offsets from the hull pivot, ship facing up; a part is placed by its own pivot; marks are pixel cells',updated:Date.now()};
-  if(db){$('st').textContent='Saving...';try{await db.collection('placements').doc(cur.id.replace(/[^a-z0-9-]/gi,'-')).set(doc)}catch(e){$('st').textContent='Could not save, try again';return}}
-  else{try{localStorage.setItem('gp-'+cur.id,JSON.stringify(doc))}catch(e){}}
-  s.saved=1;dirty=false;status()};
+function docOf(ship){const s=S[ship.id],ax=ship.axis;
+  const tw=p=>({...p,x:2*ax-p.x,rot:-p.rot,flip:!p.flip});
+  const rel=p=>({part:p.sid,name:partName(p),x:p.x-ship.px,y:p.y-ship.py,rot:((p.rot%360)+360)%360,flip:p.flip,mirror:!!p.mirror,group:p.group||null});
+  return {hull:ship.id,name:ship.name,pieces:s.pieces.map(rel),twins:s.pieces.filter(p=>p.mirror&&ax!=null).map(p=>({...rel(tw(p)),twinOf:p.id})),
+    marks:Object.entries(s.marks).map(([k,v])=>{const [x,y]=k.split(',').map(Number);return [x-ship.px,y-ship.py,v]}),note:s.note||'',outlines:$('outl').checked,
+    coords:'x,y: pixel-edge offsets from the hull pivot, ship facing up; a part is placed by its own pivot; marks are pixel cells',updated:Date.now()}}
+async function store(ship){const doc=docOf(ship);
+  if(db){await db.collection('placements').doc(ship.id.replace(/[^a-z0-9-]/gi,'-')).set(doc)}
+  else{try{localStorage.setItem('gp-'+ship.id,JSON.stringify(doc))}catch(e){}}
+  S[ship.id].saved=1;return doc}
+$('save').onclick=async()=>{$('st').textContent='Saving...';try{await store(cur)}catch(e){$('st').textContent='Could not save, try again';return}dirty=false;status()};
+const worked=()=>D.ships.filter(x=>S[x.id]&&(S[x.id].pieces.length||Object.keys(S[x.id].marks).length||S[x.id].note));
+$('send').onclick=()=>{const w=worked();const t=$('sendSt');t.className='sent';
+  if(!w.length){t.textContent='Nothing to send yet: place a part on a ship first.';return}
+  $('askTxt').textContent=`Send ${w.length} ship${w.length===1?'':'s'} to Claude: ${w.map(x=>x.name).join(', ')}?`;$('ask').hidden=false};
+$('send2').onclick=()=>{$('send').click();document.querySelector('.sendcard').scrollIntoView({behavior:'smooth',block:'center'})};
+$('no').onclick=()=>{$('ask').hidden=true};
+$('yes').onclick=async()=>{$('ask').hidden=true;const t=$('sendSt');t.className='sent';t.textContent='Sending...';
+  const w=worked(),docs=[];
+  try{for(const x of w)docs.push(await store(x))}catch(e){t.className='sent bad';t.textContent='Could not save. Try again in a moment.';return}
+  dirty=false;status();
+  const pack={sentAt:new Date().toISOString(),ships:docs};
+  let art=null;try{art=window.claude&&window.claude.use?await window.claude.use('artifact'):null}catch(e){art=null}
+  if(db){try{await db.collection('sent').doc('latest').set(pack)}catch(e){}}
+  if(art){try{await art.publish({'sent.json':JSON.stringify(pack,null,1)});t.className='sent ok';t.textContent=`Sent \u2713 Claude has been told and has your ${w.length} ship${w.length===1?'':'s'}.`;return}
+    catch(e){if(e&&e.code==='rate_limited'){t.className='sent bad';t.textContent='Sent too often. Wait a minute and press Send again.';return}}}
+  t.className='sent '+(db?'ok':'bad');t.textContent=db?'Saved \u2713 Claude can read it now. Say "sent" in the chat so Claude knows to look.':'Saved in this browser only. Open this page from claude.ai to send it.'};
 addEventListener('resize',()=>{if(cur&&!drag){const f=fitZoom();if(f!==z){z=f;draw()}}});
 async function boot(){
   try{D=await (await fetch('data.json')).json()}catch(e){$('sel').textContent='Could not load the ships.';return}
-  await Promise.all(Object.entries(D.sprites).map(async([sid,s])=>{img[sid]=await load(s.src);const c=document.createElement('canvas');c.width=s.w;c.height=s.h;const x=c.getContext('2d');x.drawImage(img[sid],0,0);
+  await Promise.all(Object.entries(D.sprites).map(async([sid,s])=>{img[sid]=await load(s.src);imgB[sid]=s.bare?await load(s.bare):img[sid];const c=document.createElement('canvas');c.width=s.w;c.height=s.h;const x=c.getContext('2d');x.drawImage(img[sid],0,0);
     const d=x.getImageData(0,0,s.w,s.h).data;alpha[sid]=new Uint8Array(s.w*s.h);for(let i=0;i<s.w*s.h;i++)alpha[sid][i]=d[i*4+3]}));
   $('gun').innerHTML=D.guns.map(g=>`<option value="${g.id}">${g.name}</option>`).join('');partsTray();
   await pick('hull.union.kestrel');setMode('place');

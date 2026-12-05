@@ -46,3 +46,28 @@ for sid, n, label in (('sketch.plate.square', 11, 'Square plate'), ('sketch.plat
 d['plates'] = ['sketch.plate.square-l', 'sketch.plate.square']
 json.dump(d, open('data.json', 'w'), separators=(',', ':'))
 print('plates added')
+
+# Owner 2026-12-05: "remove the black outline from the guns". Each part also gets an outline-free copy:
+# dark outline pixels that touch the outside (transparency or the sprite edge) are cleared.
+def strip(im):
+    w, h = im.size; px = im.load(); out = im.copy(); o = out.load()
+    def dark(p): return p[3] > 0 and max(p[:3]) < 40
+    def outside(x, y): return x < 0 or y < 0 or x >= w or y >= h or px[x, y][3] == 0
+    for y in range(h):
+        for x in range(w):
+            if dark(px[x, y]) and any(outside(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                o[x, y] = (0, 0, 0, 0)
+    return out
+d = json.load(open('data.json'))
+for sid, s in d['sprites'].items():
+    im = Image.open(io.BytesIO(base64.b64decode(s['src'].split(',')[1]))).convert('RGBA')
+    s['bare'] = uri(strip(im))
+json.dump(d, open('data.json', 'w'), separators=(',', ':'))
+print('outline-free copies added')
+sheet = Image.new('RGBA', (900, 160), (40, 50, 70, 255)); x = 4
+for sid in ['kit.module.autocannon.base.starboard', 'kit.module.autocannon.barrel.starboard', 'kit.module.railgun', 'kit.module.railgun.base.fore', 'kit.mount.turret-ring', 'sketch.plate.square-l']:
+    for key in ('src', 'bare'):
+        im = Image.open(io.BytesIO(base64.b64decode(d['sprites'][sid][key].split(',')[1]))).convert('RGBA')
+        im = im.resize((im.width * 6, im.height * 6), Image.NEAREST); sheet.paste(im, (x, 4), im); x += im.width + 6
+    x += 10
+sheet.save('../outline-check.png')
