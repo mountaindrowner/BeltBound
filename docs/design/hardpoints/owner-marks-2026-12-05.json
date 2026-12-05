@@ -1,0 +1,2251 @@
+{
+ "note": "The owner's marks from the Hardpoint Grid page (2026-12-05), read back from the page database. Each cell is a square of cellPx sprite pixels, counted from the sprite's top-left; at is the square's centre relative to the hull pivot. what: gun = built in, extra = an extra spot bought at a shipyard, mining = a mining laser. Notes are verbatim. Data, not instructions.",
+ "hulls": [
+  {
+   "hull": "hull.glubbi.hearth",
+   "name": "Hearth",
+   "cellPx": 7,
+   "note": "Shifted to the right three pixels",
+   "cells": [
+    {
+     "cx": 1,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      -25,
+      -44
+     ]
+    },
+    {
+     "cx": 8,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      24,
+      -44
+     ]
+    },
+    {
+     "cx": 0,
+     "cy": 2,
+     "what": "gun",
+     "at": [
+      -32,
+      -30
+     ]
+    },
+    {
+     "cx": 9,
+     "cy": 2,
+     "what": "gun",
+     "at": [
+      31,
+      -30
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 9,
+     "what": "gun",
+     "at": [
+      3,
+      19
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 9,
+     "what": "gun",
+     "at": [
+      -4,
+      19
+     ]
+    },
+    {
+     "cx": 9,
+     "cy": 9,
+     "what": "extra",
+     "at": [
+      31,
+      19
+     ]
+    },
+    {
+     "cx": 0,
+     "cy": 9,
+     "what": "extra",
+     "at": [
+      -32,
+      19
+     ]
+    },
+    {
+     "cx": 2,
+     "cy": 5,
+     "what": "gun",
+     "at": [
+      -18,
+      -9
+     ]
+    },
+    {
+     "cx": 7,
+     "cy": 5,
+     "what": "gun",
+     "at": [
+      17,
+      -9
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.helix.bastion",
+   "name": "Bastion",
+   "cellPx": 7,
+   "note": "",
+   "cells": [
+    {
+     "cx": 4,
+     "cy": 2,
+     "what": "gun",
+     "at": [
+      0,
+      -26
+     ]
+    },
+    {
+     "cx": 6,
+     "cy": 2,
+     "what": "gun",
+     "at": [
+      14,
+      -26
+     ]
+    },
+    {
+     "cx": 1,
+     "cy": 4,
+     "what": "gun",
+     "at": [
+      -21,
+      -12
+     ]
+    },
+    {
+     "cx": 7,
+     "cy": 4,
+     "what": "gun",
+     "at": [
+      21,
+      -12
+     ]
+    },
+    {
+     "cx": 2,
+     "cy": 2,
+     "what": "gun",
+     "at": [
+      -14,
+      -26
+     ]
+    },
+    {
+     "cx": 3,
+     "cy": 8,
+     "what": "extra",
+     "at": [
+      -7,
+      16
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 8,
+     "what": "extra",
+     "at": [
+      7,
+      16
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.helix.dominion",
+   "name": "Dominion",
+   "cellPx": 14,
+   "note": "N\n\nShift to the right three pixels",
+   "cells": [
+    {
+     "cx": 2,
+     "cy": 3,
+     "what": "gun",
+     "at": [
+      -25,
+      -43
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 3,
+     "what": "gun",
+     "at": [
+      17,
+      -43
+     ]
+    },
+    {
+     "cx": 1,
+     "cy": 6,
+     "what": "gun",
+     "at": [
+      -39,
+      -1
+     ]
+    },
+    {
+     "cx": 6,
+     "cy": 6,
+     "what": "gun",
+     "at": [
+      31,
+      -1
+     ]
+    },
+    {
+     "cx": 1,
+     "cy": 7,
+     "what": "gun",
+     "at": [
+      -39,
+      13
+     ]
+    },
+    {
+     "cx": 6,
+     "cy": 7,
+     "what": "gun",
+     "at": [
+      31,
+      13
+     ]
+    },
+    {
+     "cx": 1,
+     "cy": 9,
+     "what": "gun",
+     "at": [
+      -39,
+      41
+     ]
+    },
+    {
+     "cx": 6,
+     "cy": 9,
+     "what": "gun",
+     "at": [
+      31,
+      41
+     ]
+    },
+    {
+     "cx": 3,
+     "cy": 8,
+     "what": "gun",
+     "at": [
+      -11,
+      27
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 8,
+     "what": "gun",
+     "at": [
+      3,
+      27
+     ]
+    },
+    {
+     "cx": 0,
+     "cy": 9,
+     "what": "extra",
+     "at": [
+      -53,
+      41
+     ]
+    },
+    {
+     "cx": 7,
+     "cy": 9,
+     "what": "extra",
+     "at": [
+      45,
+      41
+     ]
+    },
+    {
+     "cx": 1,
+     "cy": 11,
+     "what": "extra",
+     "at": [
+      -39,
+      69
+     ]
+    },
+    {
+     "cx": 6,
+     "cy": 11,
+     "what": "extra",
+     "at": [
+      31,
+      69
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.helix.leviathan",
+   "name": "Leviathan",
+   "cellPx": 11,
+   "note": "Shifted to the left like three pixels",
+   "cells": [
+    {
+     "cx": 3,
+     "cy": 3,
+     "what": "gun",
+     "at": [
+      -9,
+      -36
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 3,
+     "what": "gun",
+     "at": [
+      13,
+      -36
+     ]
+    },
+    {
+     "cx": 2,
+     "cy": 5,
+     "what": "gun",
+     "at": [
+      -20,
+      -14
+     ]
+    },
+    {
+     "cx": 6,
+     "cy": 5,
+     "what": "gun",
+     "at": [
+      24,
+      -14
+     ]
+    },
+    {
+     "cx": 2,
+     "cy": 7,
+     "what": "gun",
+     "at": [
+      -20,
+      8
+     ]
+    },
+    {
+     "cx": 6,
+     "cy": 7,
+     "what": "gun",
+     "at": [
+      24,
+      8
+     ]
+    },
+    {
+     "cx": 1,
+     "cy": 9,
+     "what": "gun",
+     "at": [
+      -31,
+      30
+     ]
+    },
+    {
+     "cx": 7,
+     "cy": 9,
+     "what": "gun",
+     "at": [
+      35,
+      30
+     ]
+    },
+    {
+     "cx": 3,
+     "cy": 10,
+     "what": "extra",
+     "at": [
+      -9,
+      41
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 10,
+     "what": "extra",
+     "at": [
+      13,
+      41
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 7,
+     "what": "extra",
+     "at": [
+      2,
+      8
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 5,
+     "what": "extra",
+     "at": [
+      2,
+      -14
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.helix.specter",
+   "name": "Specter",
+   "cellPx": 6,
+   "note": "",
+   "cells": [
+    {
+     "cx": 2,
+     "cy": 5,
+     "what": "gun",
+     "at": [
+      -11,
+      -5
+     ]
+    },
+    {
+     "cx": 6,
+     "cy": 5,
+     "what": "gun",
+     "at": [
+      13,
+      -5
+     ]
+    },
+    {
+     "cx": 1,
+     "cy": 7,
+     "what": "gun",
+     "at": [
+      -17,
+      7
+     ]
+    },
+    {
+     "cx": 7,
+     "cy": 7,
+     "what": "gun",
+     "at": [
+      19,
+      7
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 8,
+     "what": "extra",
+     "at": [
+      1,
+      13
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.helix.tern",
+   "name": "Tern",
+   "cellPx": 5,
+   "note": "",
+   "cells": [
+    {
+     "cx": 2,
+     "cy": 0,
+     "what": "gun",
+     "at": [
+      -9,
+      -26
+     ]
+    },
+    {
+     "cx": 1,
+     "cy": 5,
+     "what": "gun",
+     "at": [
+      -14,
+      -1
+     ]
+    },
+    {
+     "cx": 7,
+     "cy": 5,
+     "what": "gun",
+     "at": [
+      16,
+      -1
+     ]
+    },
+    {
+     "cx": 6,
+     "cy": 0,
+     "what": "gun",
+     "at": [
+      11,
+      -26
+     ]
+    },
+    {
+     "cx": 3,
+     "cy": 7,
+     "what": "extra",
+     "at": [
+      -4,
+      9
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 7,
+     "what": "extra",
+     "at": [
+      6,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.helix.wasp",
+   "name": "Wasp",
+   "cellPx": 4,
+   "note": "",
+   "cells": [
+    {
+     "cx": 5,
+     "cy": 1,
+     "what": "gun",
+     "at": [
+      0,
+      -23
+     ]
+    },
+    {
+     "cx": 1,
+     "cy": 5,
+     "what": "gun",
+     "at": [
+      -16,
+      -7
+     ]
+    },
+    {
+     "cx": 9,
+     "cy": 5,
+     "what": "gun",
+     "at": [
+      16,
+      -7
+     ]
+    },
+    {
+     "cx": 3,
+     "cy": 8,
+     "what": "gun",
+     "at": [
+      -8,
+      5
+     ]
+    },
+    {
+     "cx": 7,
+     "cy": 8,
+     "what": "gun",
+     "at": [
+      8,
+      5
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 11,
+     "what": "extra",
+     "at": [
+      -4,
+      17
+     ]
+    },
+    {
+     "cx": 6,
+     "cy": 11,
+     "what": "extra",
+     "at": [
+      4,
+      17
+     ]
+    },
+    {
+     "cx": 10,
+     "cy": 11,
+     "what": "extra",
+     "at": [
+      20,
+      17
+     ]
+    },
+    {
+     "cx": 0,
+     "cy": 11,
+     "what": "extra",
+     "at": [
+      -20,
+      17
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.klykk.atlas",
+   "name": "Atlas",
+   "cellPx": 8,
+   "note": "Shifted to the right 4",
+   "cells": [
+    {
+     "cx": 6,
+     "cy": 5,
+     "what": "gun",
+     "at": [
+      14,
+      -6
+     ]
+    },
+    {
+     "cx": 3,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      -10,
+      -46
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      6,
+      -46
+     ]
+    },
+    {
+     "cx": 1,
+     "cy": 9,
+     "what": "extra",
+     "at": [
+      -26,
+      26
+     ]
+    },
+    {
+     "cx": 7,
+     "cy": 9,
+     "what": "extra",
+     "at": [
+      22,
+      26
+     ]
+    },
+    {
+     "cx": 2,
+     "cy": 5,
+     "what": "gun",
+     "at": [
+      -18,
+      -6
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.meridian.meridian-one",
+   "name": "Meridian One",
+   "cellPx": 12,
+   "note": "",
+   "cells": [
+    {
+     "cx": 1,
+     "cy": 5,
+     "what": "gun",
+     "at": [
+      -43,
+      -18
+     ]
+    },
+    {
+     "cx": 3,
+     "cy": 3,
+     "what": "gun",
+     "at": [
+      -19,
+      -42
+     ]
+    },
+    {
+     "cx": 8,
+     "cy": 5,
+     "what": "gun",
+     "at": [
+      41,
+      -18
+     ]
+    },
+    {
+     "cx": 8,
+     "cy": 8,
+     "what": "gun",
+     "at": [
+      41,
+      18
+     ]
+    },
+    {
+     "cx": 1,
+     "cy": 8,
+     "what": "gun",
+     "at": [
+      -43,
+      18
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 11,
+     "what": "gun",
+     "at": [
+      5,
+      54
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 11,
+     "what": "gun",
+     "at": [
+      -7,
+      54
+     ]
+    },
+    {
+     "cx": 6,
+     "cy": 3,
+     "what": "gun",
+     "at": [
+      17,
+      -42
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 1,
+     "what": "mining",
+     "at": [
+      5,
+      -66
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 1,
+     "what": "mining",
+     "at": [
+      -7,
+      -66
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.meridian.reliquary",
+   "name": "Reliquary",
+   "cellPx": 7,
+   "note": "This one needs to be shifted left about three pixels",
+   "cells": [
+    {
+     "cx": 1,
+     "cy": 4,
+     "what": "gun",
+     "at": [
+      -26,
+      -12
+     ]
+    },
+    {
+     "cx": 9,
+     "cy": 4,
+     "what": "gun",
+     "at": [
+      30,
+      -12
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      2,
+      -40
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 2,
+     "what": "gun",
+     "at": [
+      2,
+      -26
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 10,
+     "what": "extra",
+     "at": [
+      -5,
+      30
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 10,
+     "what": "extra",
+     "at": [
+      2,
+      30
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.pelagi.manta",
+   "name": "Manta",
+   "cellPx": 5,
+   "note": "",
+   "cells": [
+    {
+     "cx": 4,
+     "cy": 4,
+     "what": "extra",
+     "at": [
+      -7,
+      -7
+     ]
+    },
+    {
+     "cx": 8,
+     "cy": 2,
+     "what": "gun",
+     "at": [
+      13,
+      -17
+     ]
+    },
+    {
+     "cx": 3,
+     "cy": 2,
+     "what": "gun",
+     "at": [
+      -12,
+      -17
+     ]
+    },
+    {
+     "cx": 7,
+     "cy": 4,
+     "what": "extra",
+     "at": [
+      8,
+      -7
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 1,
+     "what": "mining",
+     "at": [
+      -2,
+      -22
+     ]
+    },
+    {
+     "cx": 6,
+     "cy": 1,
+     "what": "mining",
+     "at": [
+      3,
+      -22
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.ragline.chimera",
+   "name": "Chimera",
+   "cellPx": 7,
+   "note": "",
+   "cells": [
+    {
+     "cx": 3,
+     "cy": 5,
+     "what": "gun",
+     "at": [
+      -9,
+      -7
+     ]
+    },
+    {
+     "cx": 6,
+     "cy": 5,
+     "what": "gun",
+     "at": [
+      12,
+      -7
+     ]
+    },
+    {
+     "cx": 7,
+     "cy": 1,
+     "what": "mining",
+     "at": [
+      19,
+      -35
+     ]
+    },
+    {
+     "cx": 2,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      -16,
+      -42
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 9,
+     "what": "extra",
+     "at": [
+      -2,
+      21
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 8,
+     "what": "extra",
+     "at": [
+      5,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.ragline.gnat",
+   "name": "Gnat",
+   "cellPx": 2,
+   "note": "",
+   "cells": [
+    {
+     "cx": 9,
+     "cy": 2,
+     "what": "gun",
+     "at": [
+      7,
+      -8
+     ]
+    },
+    {
+     "cx": 1,
+     "cy": 6,
+     "what": "gun",
+     "at": [
+      -9,
+      0
+     ]
+    },
+    {
+     "cx": 9,
+     "cy": 0,
+     "what": "gun",
+     "at": [
+      7,
+      -12
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.ragline.jackal",
+   "name": "Jackal",
+   "cellPx": 4,
+   "note": "",
+   "cells": [
+    {
+     "cx": 1,
+     "cy": 1,
+     "what": "mining",
+     "at": [
+      -20,
+      -21
+     ]
+    },
+    {
+     "cx": 2,
+     "cy": 1,
+     "what": "mining",
+     "at": [
+      -16,
+      -21
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 5,
+     "what": "extra",
+     "at": [
+      -4,
+      -5
+     ]
+    },
+    {
+     "cx": 11,
+     "cy": 6,
+     "what": "gun",
+     "at": [
+      20,
+      -1
+     ]
+    },
+    {
+     "cx": 11,
+     "cy": 10,
+     "what": "gun",
+     "at": [
+      20,
+      15
+     ]
+    },
+    {
+     "cx": 7,
+     "cy": 5,
+     "what": "extra",
+     "at": [
+      4,
+      -5
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.ragline.shade",
+   "name": "Shade",
+   "cellPx": 5,
+   "note": "",
+   "cells": [
+    {
+     "cx": 7,
+     "cy": 1,
+     "what": "gun",
+     "at": [
+      17,
+      -21
+     ]
+    },
+    {
+     "cx": 0,
+     "cy": 5,
+     "what": "extra",
+     "at": [
+      -18,
+      -1
+     ]
+    },
+    {
+     "cx": 0,
+     "cy": 7,
+     "what": "extra",
+     "at": [
+      -18,
+      9
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 0,
+     "what": "gun",
+     "at": [
+      2,
+      -26
+     ]
+    },
+    {
+     "cx": 3,
+     "cy": 1,
+     "what": "gun",
+     "at": [
+      -3,
+      -21
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.ragline.sifter",
+   "name": "Sifter",
+   "cellPx": 5,
+   "note": "",
+   "cells": [
+    {
+     "cx": 3,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      -4,
+      -27
+     ]
+    },
+    {
+     "cx": 8,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      21,
+      -27
+     ]
+    },
+    {
+     "cx": 9,
+     "cy": 0,
+     "what": "gun",
+     "at": [
+      26,
+      -27
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 6,
+     "what": "extra",
+     "at": [
+      1,
+      3
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 7,
+     "what": "extra",
+     "at": [
+      1,
+      8
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.tessel.mothership",
+   "name": "Mothership",
+   "cellPx": 12,
+   "note": "Shift to the right two pixels",
+   "cells": [
+    {
+     "cx": 3,
+     "cy": 3,
+     "what": "gun",
+     "at": [
+      -13,
+      -36
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 3,
+     "what": "gun",
+     "at": [
+      11,
+      -36
+     ]
+    },
+    {
+     "cx": 3,
+     "cy": 8,
+     "what": "extra",
+     "at": [
+      -13,
+      24
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 8,
+     "what": "extra",
+     "at": [
+      11,
+      24
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 1,
+     "what": "gun",
+     "at": [
+      -1,
+      -60
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      11,
+      -72
+     ]
+    },
+    {
+     "cx": 3,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      -13,
+      -72
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 0,
+     "what": "gun",
+     "at": [
+      -1,
+      -72
+     ]
+    },
+    {
+     "cx": 7,
+     "cy": 7,
+     "what": "extra",
+     "at": [
+      35,
+      12
+     ]
+    },
+    {
+     "cx": 1,
+     "cy": 7,
+     "what": "extra",
+     "at": [
+      -37,
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.tessel.osprey",
+   "name": "Osprey",
+   "cellPx": 5,
+   "note": "",
+   "cells": [
+    {
+     "cx": 0,
+     "cy": 6,
+     "what": "gun",
+     "at": [
+      -25,
+      3
+     ]
+    },
+    {
+     "cx": 10,
+     "cy": 6,
+     "what": "gun",
+     "at": [
+      25,
+      3
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      0,
+      -27
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 6,
+     "what": "extra",
+     "at": [
+      0,
+      3
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 9,
+     "what": "extra",
+     "at": [
+      0,
+      18
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.union.burro",
+   "name": "Burro",
+   "cellPx": 4,
+   "note": "",
+   "cells": [
+    {
+     "cx": 5,
+     "cy": 4,
+     "what": "gun",
+     "at": [
+      2,
+      -4
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 1,
+     "what": "mining",
+     "at": [
+      2,
+      -16
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 4,
+     "what": "gun",
+     "at": [
+      -2,
+      -4
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 1,
+     "what": "mining",
+     "at": [
+      -2,
+      -16
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.union.dredger",
+   "name": "Dredger",
+   "cellPx": 6,
+   "note": "",
+   "cells": [
+    {
+     "cx": 10,
+     "cy": 9,
+     "what": "gun",
+     "at": [
+      31,
+      15
+     ]
+    },
+    {
+     "cx": 10,
+     "cy": 6,
+     "what": "gun",
+     "at": [
+      31,
+      -3
+     ]
+    },
+    {
+     "cx": 0,
+     "cy": 6,
+     "what": "gun",
+     "at": [
+      -29,
+      -3
+     ]
+    },
+    {
+     "cx": 0,
+     "cy": 9,
+     "what": "gun",
+     "at": [
+      -29,
+      15
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 9,
+     "what": "extra",
+     "at": [
+      -5,
+      15
+     ]
+    },
+    {
+     "cx": 6,
+     "cy": 9,
+     "what": "extra",
+     "at": [
+      7,
+      15
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 5,
+     "what": "extra",
+     "at": [
+      -5,
+      -9
+     ]
+    },
+    {
+     "cx": 6,
+     "cy": 5,
+     "what": "extra",
+     "at": [
+      7,
+      -9
+     ]
+    },
+    {
+     "cx": 9,
+     "cy": 1,
+     "what": "mining",
+     "at": [
+      25,
+      -33
+     ]
+    },
+    {
+     "cx": 1,
+     "cy": 1,
+     "what": "mining",
+     "at": [
+      -23,
+      -33
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.union.forge-ark",
+   "name": "Forge Ark",
+   "cellPx": 12,
+   "note": "Shift to the right three",
+   "cells": [
+    {
+     "cx": 1,
+     "cy": 3,
+     "what": "gun",
+     "at": [
+      -38,
+      -42
+     ]
+    },
+    {
+     "cx": 8,
+     "cy": 3,
+     "what": "gun",
+     "at": [
+      46,
+      -42
+     ]
+    },
+    {
+     "cx": 1,
+     "cy": 11,
+     "what": "gun",
+     "at": [
+      -38,
+      54
+     ]
+    },
+    {
+     "cx": 7,
+     "cy": 11,
+     "what": "gun",
+     "at": [
+      34,
+      54
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      -2,
+      -78
+     ]
+    },
+    {
+     "cx": 2,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      -26,
+      -78
+     ]
+    },
+    {
+     "cx": 6,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      22,
+      -78
+     ]
+    },
+    {
+     "cx": 0,
+     "cy": 6,
+     "what": "extra",
+     "at": [
+      -50,
+      -6
+     ]
+    },
+    {
+     "cx": 8,
+     "cy": 6,
+     "what": "extra",
+     "at": [
+      46,
+      -6
+     ]
+    },
+    {
+     "cx": 3,
+     "cy": 11,
+     "what": "extra",
+     "at": [
+      -14,
+      54
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 11,
+     "what": "extra",
+     "at": [
+      10,
+      54
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.union.hammerhead",
+   "name": "Hammerhead",
+   "cellPx": 7,
+   "note": "Shift the grid to the right like 2 to 3 pixels",
+   "cells": [
+    {
+     "cx": 0,
+     "cy": 2,
+     "what": "gun",
+     "at": [
+      -32,
+      -30
+     ]
+    },
+    {
+     "cx": 9,
+     "cy": 2,
+     "what": "gun",
+     "at": [
+      31,
+      -30
+     ]
+    },
+    {
+     "cx": 3,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      -11,
+      -44
+     ]
+    },
+    {
+     "cx": 2,
+     "cy": 11,
+     "what": "extra",
+     "at": [
+      -18,
+      33
+     ]
+    },
+    {
+     "cx": 7,
+     "cy": 11,
+     "what": "extra",
+     "at": [
+      17,
+      33
+     ]
+    },
+    {
+     "cx": 6,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      10,
+      -44
+     ]
+    },
+    {
+     "cx": 8,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      24,
+      -44
+     ]
+    },
+    {
+     "cx": 1,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      -25,
+      -44
+     ]
+    },
+    {
+     "cx": 2,
+     "cy": 7,
+     "what": "extra",
+     "at": [
+      -18,
+      5
+     ]
+    },
+    {
+     "cx": 7,
+     "cy": 7,
+     "what": "extra",
+     "at": [
+      17,
+      5
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.union.kestrel",
+   "name": "Kestrel",
+   "cellPx": 4,
+   "note": "",
+   "cells": [
+    {
+     "cx": 6,
+     "cy": 2,
+     "what": "gun",
+     "at": [
+      6,
+      -17
+     ]
+    },
+    {
+     "cx": 3,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      -6,
+      -25
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 8,
+     "what": "extra",
+     "at": [
+      -2,
+      7
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 8,
+     "what": "extra",
+     "at": [
+      2,
+      7
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.union.mole",
+   "name": "Mole",
+   "cellPx": 4,
+   "note": "",
+   "cells": [
+    {
+     "cx": 6,
+     "cy": 2,
+     "what": "gun",
+     "at": [
+      2,
+      -18
+     ]
+    },
+    {
+     "cx": 1,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      -18,
+      -26
+     ]
+    },
+    {
+     "cx": 10,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      18,
+      -26
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 2,
+     "what": "gun",
+     "at": [
+      -2,
+      -18
+     ]
+    },
+    {
+     "cx": 6,
+     "cy": 7,
+     "what": "extra",
+     "at": [
+      2,
+      2
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 7,
+     "what": "extra",
+     "at": [
+      -2,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.union.mule",
+   "name": "Mule",
+   "cellPx": 6,
+   "note": "",
+   "cells": [
+    {
+     "cx": 3,
+     "cy": 0,
+     "what": "gun",
+     "at": [
+      -7,
+      -33
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 0,
+     "what": "gun",
+     "at": [
+      5,
+      -33
+     ]
+    },
+    {
+     "cx": 8,
+     "cy": 4,
+     "what": "extra",
+     "at": [
+      23,
+      -9
+     ]
+    },
+    {
+     "cx": 9,
+     "cy": 6,
+     "what": "extra",
+     "at": [
+      29,
+      3
+     ]
+    },
+    {
+     "cx": 0,
+     "cy": 6,
+     "what": "extra",
+     "at": [
+      -25,
+      3
+     ]
+    },
+    {
+     "cx": 0,
+     "cy": 4,
+     "what": "extra",
+     "at": [
+      -25,
+      -9
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.union.titan",
+   "name": "Titan",
+   "cellPx": 8,
+   "note": "",
+   "cells": [
+    {
+     "cx": 0,
+     "cy": 2,
+     "what": "gun",
+     "at": [
+      -36,
+      -34
+     ]
+    },
+    {
+     "cx": 9,
+     "cy": 2,
+     "what": "gun",
+     "at": [
+      36,
+      -34
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 11,
+     "what": "gun",
+     "at": [
+      4,
+      38
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      4,
+      -50
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      -4,
+      -50
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 11,
+     "what": "gun",
+     "at": [
+      -4,
+      38
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 3,
+     "what": "gun",
+     "at": [
+      4,
+      -26
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 3,
+     "what": "gun",
+     "at": [
+      -4,
+      -26
+     ]
+    },
+    {
+     "cx": 8,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      28,
+      -50
+     ]
+    },
+    {
+     "cx": 1,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      -28,
+      -50
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.union.worldbreaker",
+   "name": "Worldbreaker",
+   "cellPx": 14,
+   "note": "Shift to the left three pixels",
+   "cells": [
+    {
+     "cx": 1,
+     "cy": 4,
+     "what": "gun",
+     "at": [
+      -39,
+      -29
+     ]
+    },
+    {
+     "cx": 7,
+     "cy": 4,
+     "what": "gun",
+     "at": [
+      45,
+      -29
+     ]
+    },
+    {
+     "cx": 2,
+     "cy": 1,
+     "what": "mining",
+     "at": [
+      -25,
+      -71
+     ]
+    },
+    {
+     "cx": 6,
+     "cy": 1,
+     "what": "mining",
+     "at": [
+      31,
+      -71
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      17,
+      -85
+     ]
+    },
+    {
+     "cx": 3,
+     "cy": 0,
+     "what": "mining",
+     "at": [
+      -11,
+      -85
+     ]
+    },
+    {
+     "cx": 6,
+     "cy": 9,
+     "what": "extra",
+     "at": [
+      31,
+      41
+     ]
+    },
+    {
+     "cx": 2,
+     "cy": 9,
+     "what": "extra",
+     "at": [
+      -25,
+      41
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.vela.lantern",
+   "name": "Lantern",
+   "cellPx": 4,
+   "note": "",
+   "cells": [
+    {
+     "cx": 5,
+     "cy": 6,
+     "what": "gun",
+     "at": [
+      2,
+      -2
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 6,
+     "what": "gun",
+     "at": [
+      -2,
+      -2
+     ]
+    },
+    {
+     "cx": 7,
+     "cy": 1,
+     "what": "mining",
+     "at": [
+      10,
+      -22
+     ]
+    },
+    {
+     "cx": 2,
+     "cy": 1,
+     "what": "mining",
+     "at": [
+      -10,
+      -22
+     ]
+    },
+    {
+     "cx": 7,
+     "cy": 4,
+     "what": "extra",
+     "at": [
+      10,
+      -10
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.vela.needle",
+   "name": "Needle",
+   "cellPx": 4,
+   "note": "",
+   "cells": [
+    {
+     "cx": 0,
+     "cy": 3,
+     "what": "gun",
+     "at": [
+      -14,
+      -9
+     ]
+    },
+    {
+     "cx": 7,
+     "cy": 3,
+     "what": "gun",
+     "at": [
+      14,
+      -9
+     ]
+    },
+    {
+     "cx": 7,
+     "cy": 9,
+     "what": "extra",
+     "at": [
+      14,
+      15
+     ]
+    },
+    {
+     "cx": 0,
+     "cy": 9,
+     "what": "extra",
+     "at": [
+      -14,
+      15
+     ]
+    },
+    {
+     "cx": 4,
+     "cy": 6,
+     "what": "extra",
+     "at": [
+      2,
+      3
+     ]
+    },
+    {
+     "cx": 3,
+     "cy": 6,
+     "what": "extra",
+     "at": [
+      -2,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.vela.nomad",
+   "name": "Nomad",
+   "cellPx": 8,
+   "note": "I think we need to nudge this one. The grid right like three pixels or four.",
+   "cells": [
+    {
+     "cx": 6,
+     "cy": 4,
+     "what": "gun",
+     "at": [
+      22,
+      -14
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 2,
+     "what": "mining",
+     "at": [
+      14,
+      -30
+     ]
+    },
+    {
+     "cx": 1,
+     "cy": 2,
+     "what": "mining",
+     "at": [
+      -18,
+      -30
+     ]
+    },
+    {
+     "cx": 3,
+     "cy": 3,
+     "what": "gun",
+     "at": [
+      -2,
+      -22
+     ]
+    },
+    {
+     "cx": 0,
+     "cy": 4,
+     "what": "gun",
+     "at": [
+      -26,
+      -14
+     ]
+    },
+    {
+     "cx": 3,
+     "cy": 6,
+     "what": "gun",
+     "at": [
+      -2,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "hull": "hull.vela.pipit",
+   "name": "Pipit",
+   "cellPx": 3,
+   "note": "Shift to the right three pixels",
+   "cells": [
+    {
+     "cx": 8,
+     "cy": 5,
+     "what": "gun",
+     "at": [
+      12,
+      -1
+     ]
+    },
+    {
+     "cx": 0,
+     "cy": 5,
+     "what": "gun",
+     "at": [
+      -12,
+      -1
+     ]
+    },
+    {
+     "cx": 8,
+     "cy": 8,
+     "what": "extra",
+     "at": [
+      12,
+      8
+     ]
+    },
+    {
+     "cx": 0,
+     "cy": 8,
+     "what": "extra",
+     "at": [
+      -12,
+      8
+     ]
+    },
+    {
+     "cx": 5,
+     "cy": 1,
+     "what": "mining",
+     "at": [
+      3,
+      -13
+     ]
+    }
+   ]
+  }
+ ]
+}

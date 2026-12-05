@@ -1,0 +1,194 @@
+<meta charset="utf-8">
+<title>Hardpoint Grid</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, a shipyard bench, as plain as a sticker sheet
+   IDEA a blueprint on squared paper: tap a square to stick a gun on it
+   PICTURE the picked ship large on a coarse grid, stickers on its squares
+   COLOUR blueprint navy, pale ink, gun amber, extra spot amber outline, mining cyan, done green
+   TYPE Pixelify Sans display + Inter
+   LAYOUT laptop: ship list | grid | short panel; 720px: strip on top, grid beside panel; phone: strip, grid, buttons */
+:root{color-scheme:dark;--bg:#0d1830;--deck:#13213f;--line:#25365c;--ink:#e8eefc;--dim:#9fb0d4;--gun:#ffc94a;--mine:#4cc9f0;--ok:#3ddc84}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;padding:18px max(3vw,16px,env(safe-area-inset-right,0px)) 12px max(3vw,16px,env(safe-area-inset-left,0px))}
+h1{font:700 clamp(28px,4vw,40px)/1.05 "Pixelify Sans",Inter,sans-serif;margin:0}
+.lede{color:var(--dim);margin:6px 0 0;max-width:60ch}
+.prog{font-size:15px;color:var(--dim)}
+.prog b{color:var(--ink);font:700 22px "Pixelify Sans",sans-serif}
+.bench{display:grid;grid-template-columns:220px minmax(0,1fr) 280px;gap:14px;padding:0 max(3vw,16px,env(safe-area-inset-right,0px)) 24px max(3vw,16px,env(safe-area-inset-left,0px))}
+.ships{background:var(--deck);border:1px solid var(--line);border-radius:10px;padding:10px;max-height:min(78vh,760px);overflow:auto}
+.ships h3{font:600 13px Inter,sans-serif;color:var(--dim);margin:10px 4px 6px}
+.ships h3:first-child{margin-top:0}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ship{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 5px;border-radius:8px;border:1px solid transparent;position:relative;text-align:center}
+.ship:hover{background:#1a2b52}
+.ship:focus-visible{outline:2px solid var(--mine)}
+.ship[aria-current=true]{background:#1f3363;border-color:#4a6bb0}
+.ship .pic{height:44px;display:flex;align-items:center}
+.ship img{image-rendering:pixelated;max-height:44px;max-width:64px}
+.ship span{font-size:13px;line-height:1.2}
+.ship i{position:absolute;top:4px;right:6px;font:700 13px Inter,sans-serif;font-style:normal;color:var(--ok)}
+.table{position:relative;background:var(--deck);border:1px solid var(--line);border-radius:10px;height:min(78vh,760px);overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
+.panel{background:var(--deck);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:14px;align-self:start}
+.panel h2{font:700 26px/1.1 "Pixelify Sans",sans-serif;margin:0}
+.meta{color:var(--dim);font-size:14px;margin:2px 0 0}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.steps li{display:flex;align-items:center;gap:10px;font-size:15px}
+.chip{width:28px;height:28px;border-radius:6px;flex:none;display:grid;place-items:center;font:700 15px Inter,sans-serif}
+.c-gun{background:var(--gun);color:#2a1d00}
+.c-extra{border:2px dashed var(--gun);color:var(--gun)}
+.c-mine{background:var(--mine);color:#00222e}
+.c-none{border:1px solid var(--line)}
+.count{font-size:15px;margin:0}
+textarea{width:100%;min-height:64px;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:#0f1b36;border:1px solid var(--line);border-radius:8px;padding:8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{all:unset;cursor:pointer;padding:11px 14px;border-radius:8px;border:1px solid var(--line);font-size:15px;font-weight:600;text-align:center}
+.btn:hover{background:#1a2b52}
+.btn:focus-visible{outline:2px solid var(--ink)}
+.btn.done{background:#174a33;border-color:var(--ok);flex:1}
+.save{font-size:13px;color:var(--dim);margin:0}
+@media(max-width:1060px){.bench{grid-template-columns:minmax(0,1fr) 280px}.ships{grid-column:1/-1;max-height:none;display:flex;gap:6px;overflow-x:auto;padding:8px}.ships h3{display:none}.row{display:flex;gap:6px;flex:none}.ship{flex:none;min-width:76px}.table{height:min(66vh,640px)}}
+@media(max-width:680px){.bench{grid-template-columns:minmax(0,1fr)}.table{height:min(60vh,520px)}}
+</style>
+
+<header class="top">
+  <div>
+    <h1>Hardpoint Grid</h1>
+    <p class="lede">Tap a square to put a gun there. Tap again to change it. I'll line everything up, pick the mount type and work out the rules.</p>
+  </div>
+  <div class="prog" id="prog"></div>
+</header>
+
+<main class="bench">
+  <nav class="ships" id="ships" aria-label="Ships"></nav>
+  <section class="table" aria-label="Ship grid"><canvas id="cv"></canvas></section>
+  <aside class="panel">
+    <div>
+      <h2 id="name">…</h2>
+      <p class="meta" id="meta"></p>
+    </div>
+    <ul class="steps" aria-label="What each tap does">
+      <li><span class="chip c-gun">●</span>Tap once: gun, comes with the ship</li>
+      <li><span class="chip c-extra">+</span>Tap twice: extra spot, bought at a shipyard</li>
+      <li><span class="chip c-mine">M</span>Tap three times: mining laser</li>
+      <li><span class="chip c-none"></span>Tap four times: empty again</li>
+    </ul>
+    <p class="count" id="count"></p>
+    <textarea id="note" aria-label="Notes for this ship" placeholder="Anything else? (optional)"></textarea>
+    <div class="acts">
+      <button class="btn" id="reset">Start over</button>
+      <button class="btn done" id="done">Done, next ship →</button>
+    </div>
+    <p class="save" id="save"></p>
+  </aside>
+</main>
+
+<script>
+{
+const CLS={S:'Small',M:'Medium',H:'Heavy',C:'Capital'};
+const CYCLE=['','gun','extra','mining'];
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+let ships=[],marks={},cur=0,db=null,dbState='wait',geo=null;
+const timers={},pending=new Set(),imgs={},masks={};
+const key=id=>id.replace(/\./g,'_');
+const cellPx=s=>Math.max(2,Math.ceil(Math.max(s.w,s.h)/14));
+const dims=s=>{const k=cellPx(s);return{k,cols:Math.ceil(s.w/k),rows:Math.ceil(s.h/k)}};
+function solid(s,cx,cy){const{k}=dims(s),m=masks[s.id];if(!m)return true;
+  for(let y=cy*k;y<Math.min(s.h,cy*k+k);y++)for(let x=cx*k;x<Math.min(s.w,cx*k+k);x++)if(m[(y*s.w+x)*4+3]>0)return true;return false}
+function startCells(s){const{k}=dims(s),out={};
+  const put=(at,w)=>{const cx=Math.floor((s.pivot[0]+at[0])/k),cy=Math.floor((s.pivot[1]+at[1])/k),c=cx+','+cy;if(!out[c]||w==='gun')out[c]=w};
+  s.guns.forEach(g=>put(g.at,'gun'));if(s.cutter)put(s.cutter.at,'mining');return out}
+const mark=s=>marks[s.id]||(marks[s.id]={cells:startCells(s),done:false,note:''});
+const changed=s=>{const a=mark(s).cells,b=startCells(s),ka=Object.keys(a).filter(c=>a[c]),kb=Object.keys(b);return ka.length!==kb.length||ka.some(c=>a[c]!==b[c])};
+const tally=s=>{const n={gun:0,extra:0,mining:0};Object.values(mark(s).cells).forEach(v=>{if(n[v]!==undefined)n[v]++});return n};
+
+function draw(){
+  if(!ships.length)return;const s=ships[cur],r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+  const{k,cols,rows}=dims(s),px=Math.max(2,Math.floor(Math.min((r.width-24)/(cols*k),(r.height-40)/(rows*k)))),cell=k*px;
+  const ox=Math.floor((r.width-cols*cell)/2),oy=Math.floor((r.height-rows*cell)/2)+8;geo={ox,oy,cell,cols,rows};
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);ctx.imageSmoothingEnabled=false;
+  if(imgs[s.id])ctx.drawImage(imgs[s.id],ox,oy,s.w*px,s.h*px);
+  const m=mark(s);
+  for(let cy=0;cy<rows;cy++)for(let cx=0;cx<cols;cx++){
+    if(!solid(s,cx,cy))continue;const x=ox+cx*cell,y=oy+cy*cell,v=m.cells[cx+','+cy]||'';
+    ctx.strokeStyle='rgba(200,220,255,.35)';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,cell-1,cell-1);
+    if(!v)continue;const pad=Math.max(2,cell*.12),w=cell-pad*2;
+    ctx.font='700 '+Math.round(w*.55)+'px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    if(v==='gun'){ctx.fillStyle='#ffc94a';ctx.fillRect(x+pad,y+pad,w,w);ctx.strokeStyle='#2a1d00';ctx.lineWidth=2;ctx.strokeRect(x+pad,y+pad,w,w);ctx.fillStyle='#2a1d00';ctx.fillText('●',x+cell/2,y+cell/2+1)}
+    else if(v==='extra'){ctx.fillStyle='rgba(13,24,48,.8)';ctx.fillRect(x+pad,y+pad,w,w);ctx.setLineDash([Math.max(3,w/6),Math.max(2,w/10)]);ctx.strokeStyle='#ffc94a';ctx.lineWidth=2.5;ctx.strokeRect(x+pad,y+pad,w,w);ctx.setLineDash([]);ctx.fillStyle='#ffc94a';ctx.fillText('+',x+cell/2,y+cell/2+1)}
+    else{ctx.fillStyle='#4cc9f0';ctx.fillRect(x+pad,y+pad,w,w);ctx.strokeStyle='#00222e';ctx.lineWidth=2;ctx.strokeRect(x+pad,y+pad,w,w);ctx.fillStyle='#00222e';ctx.fillText('M',x+cell/2,y+cell/2+1)}
+  }
+  ctx.fillStyle='#e8eefc';ctx.font='600 13px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText('▲ front',ox+cols*cell/2,Math.max(16,oy-6));
+}
+function renderShips(){
+  const nav=$('ships');nav.textContent='';const groups={};ships.forEach((s,i)=>(groups[s.cls]=groups[s.cls]||[]).push([s,i]));
+  Object.keys(CLS).forEach(c=>{if(!groups[c])return;const h=document.createElement('h3');h.textContent=CLS[c]+' ships';nav.append(h);
+    const row=document.createElement('div');row.className='row';
+    groups[c].forEach(([s,i])=>{const b=document.createElement('button');b.className='ship';b.setAttribute('aria-current',i===cur);
+      const pic=document.createElement('div');pic.className='pic';const im=document.createElement('img');im.src=s.png;im.alt='';pic.append(im);
+      const n=document.createElement('span');n.textContent=s.name;b.append(pic,n);
+      if(marks[s.id]&&marks[s.id].done){const d=document.createElement('i');d.textContent='✓';d.title='Done';b.append(d)}
+      b.onclick=()=>{cur=i;render()};row.append(b)});
+    nav.append(row)});
+  const on=nav.querySelector('[aria-current=true]');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});
+  const done=ships.filter(s=>marks[s.id]&&marks[s.id].done).length;
+  $('prog').innerHTML='<b>'+done+'</b> of '+ships.length+' ships done';
+}
+function renderPanel(){
+  const s=ships[cur],m=mark(s),n=tally(s);
+  $('name').textContent=s.name;$('meta').textContent=CLS[s.cls]+' ship · '+s.maker.replace(/-/g,' ');
+  const parts=[n.gun+' gun'+(n.gun===1?'':'s'),n.extra+' extra spot'+(n.extra===1?'':'s'),n.mining+' mining laser'+(n.mining===1?'':'s')];
+  $('count').textContent='On this ship: '+parts.join(', ')+(changed(s)?'.':' (as in the game today).');
+  const note=$('note');if(document.activeElement!==note)note.value=m.note;
+  $('done').textContent=m.done?'Done ✓  Next ship →':'Done, next ship →';
+  $('save').textContent=pending.has(s.id)?'Saving…':dbState==='on'?'Saved.':dbState==='off'?'Not saving here. Open the page while signed in to save.':'Connecting…';
+}
+function render(){renderShips();renderPanel();draw()}
+
+function save(s){
+  if(!db)return;pending.add(s.id);clearTimeout(timers[s.id]);
+  timers[s.id]=setTimeout(async()=>{const m=mark(s),{k}=dims(s);
+    const cells=Object.entries(m.cells).filter(([,v])=>v).map(([c,v])=>{const[cx,cy]=c.split(',').map(Number);
+      return{cx,cy,what:v,at:[Math.round(cx*k+k/2-s.pivot[0]),Math.round(cy*k+k/2-s.pivot[1])]}});
+    try{await db.collection('cells').doc(key(s.id)).set({hull:s.id,name:s.name,cellPx:k,cells,done:!!m.done,note:m.note.slice(0,2000),changed:changed(s),updated:Date.now()})}catch(e){dbState='off'}
+    pending.delete(s.id);if(ships[cur]===s)renderPanel()},400);
+}
+cv.addEventListener('click',e=>{
+  if(!geo)return;const s=ships[cur],r=cv.getBoundingClientRect();
+  const cx=Math.floor((e.clientX-r.left-geo.ox)/geo.cell),cy=Math.floor((e.clientY-r.top-geo.oy)/geo.cell);
+  if(cx<0||cy<0||cx>=geo.cols||cy>=geo.rows||!solid(s,cx,cy))return;
+  const m=mark(s),c=cx+','+cy,v=CYCLE[(CYCLE.indexOf(m.cells[c]||'')+1)%CYCLE.length];
+  if(v)m.cells[c]=v;else delete m.cells[c];save(s);renderPanel();draw();
+});
+$('note').addEventListener('input',e=>{const s=ships[cur];mark(s).note=e.target.value;save(s)});
+$('reset').onclick=()=>{const s=ships[cur],m=mark(s);m.cells=startCells(s);m.done=false;save(s);render()};
+$('done').onclick=()=>{const s=ships[cur];mark(s).done=true;save(s);
+  const open=i=>!(marks[ships[i].id]&&marks[ships[i].id].done);
+  let next=-1;for(let j=1;j<=ships.length;j++){const i=(cur+j)%ships.length;if(open(i)){next=i;break}}
+  if(next>=0)cur=next;render()};
+const ro=new ResizeObserver(()=>draw());ro.observe(cv);
+
+async function boot(){
+  try{ships=await (await fetch('hulls.json')).json()}catch(e){$('name').textContent='Could not load the ships.';return}
+  await Promise.all(ships.map(s=>new Promise(res=>{const im=new Image();im.onload=()=>{imgs[s.id]=im;const c=document.createElement('canvas');c.width=s.w;c.height=s.h;
+    const x=c.getContext('2d');x.drawImage(im,0,0);masks[s.id]=x.getImageData(0,0,s.w,s.h).data;res()};im.onerror=res;im.src=s.png})));
+  cur=Math.max(0,ships.findIndex(s=>s.name==='Kestrel'));render();
+  const t=setTimeout(()=>{if(dbState==='wait'){dbState='off';renderPanel()}},10000);
+  try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
+  if(!db){clearTimeout(t);dbState='off';renderPanel();return}
+  db.collection('cells').onSnapshot(snap=>{clearTimeout(t);dbState='on';
+    snap.docs.forEach(d=>{const v=d.data();if(!v||typeof v.hull!=='string'||pending.has(v.hull))return;const s=ships.find(x=>x.id===v.hull);if(!s)return;
+      const cells={};(Array.isArray(v.cells)?v.cells:[]).forEach(c=>{if(c&&Number.isInteger(c.cx)&&Number.isInteger(c.cy)&&CYCLE.includes(c.what)&&c.what)cells[c.cx+','+c.cy]=c.what});
+      marks[v.hull]={cells,done:v.done===true,note:typeof v.note==='string'?v.note:''}});
+    render()},()=>{clearTimeout(t);dbState='off';renderPanel()});
+}
+boot();
+}
+</script>
