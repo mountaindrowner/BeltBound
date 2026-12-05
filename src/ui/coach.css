@@ -1,9 +1,9 @@
 /* PIP's coaching (masterplan §06.3): a compact card, a highlight on what it points at, and a drag hint. */
 
 :root {
-  /* M6-UI-PC: the card grows with the type on big screens (--ui-k is 1 on phones). */
-  --coach-w: min(calc(372px * var(--ui-k)), 46vw);
-  --coach-side-w: calc(260px * var(--ui-k));
+  /* M6-UI-PC: the card grows with the type on big screens (--ui-k is 1 on phones). M6-UI-MOBILE-01: at most 40% of the
+     width, so on a landscape phone it stays clear of the ship in the middle. */
+  --coach-w: min(calc(372px * var(--ui-k)), 40vw);
 }
 
 #coach-layer {
@@ -17,27 +17,8 @@ body.coaching #objective {
   visibility: hidden;
 }
 
-/* A panel is open: the sheet makes room and the card sits in a column beside it, never over it. */
-body.coach-side #panel {
-  padding-right: calc(var(--coach-side-w) + max(14px, env(safe-area-inset-right)) + 10px);
-}
-
-/* The narrowed sheet's header tightens so the station name, the tabs and Undock still share one row (M5-F1). */
-body.coach-side .sheet header,
-body.coach-side .sheet .header-controls {
-  gap: 6px;
-}
-
-body.coach-side .sheet header h2 {
-  font-size: 1em;
-  letter-spacing: 0.04em;
-}
-
-body.coach-side .sheet header button {
-  min-width: 0;
-  padding: 0 8px;
-  letter-spacing: 0.02em;
-}
+/* M6-UI-MOBILE-01: an open sheet keeps its whole width while PIP coaches. The card sits in the sheet's free space
+   (src/ui/coach.ts placeOnSheet), smaller, or folds to PIP's chip when the sheet has no room for it. */
 
 .coach-card {
   position: absolute;
@@ -54,12 +35,81 @@ body.coach-side .sheet header button {
   line-height: 1.35;
 }
 
-.coach-card.side {
-  left: auto !important;
-  top: 50% !important;
-  right: max(14px, env(safe-area-inset-right));
-  width: var(--coach-side-w);
-  transform: translateY(-50%);
+.coach-card.docked {
+  gap: 7px;
+  padding: 3px 8px 4px 6px;
+  font-size: 0.86em;
+  line-height: 1.3;
+  box-shadow: 0 0 0 2px rgb(8 13 25 / 70%), 0 4px 0 0 rgb(8 13 25 / 45%);
+}
+
+/* PIP's face on a sheet: the middle 32 px of the 48 px crop, at 1x (cropped, never scaled). */
+.coach-card.docked .coach-face,
+.coach-chip-face {
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+}
+
+.coach-card.docked .coach-face > .coach-avatar,
+.coach-chip-face > .coach-avatar {
+  margin: -8px;
+}
+
+.coach-card.docked .coach-face > .coach-avatar.portrait-frame,
+.coach-chip-face > .coach-avatar.portrait-frame {
+  margin: -9px;
+}
+
+.coach-card.docked .coach-head {
+  min-height: 20px;
+}
+
+/* Slimmer buttons on a docked card (the hit area still reaches past the frame, see .coach-button::before). */
+.coach-card.docked .coach-button {
+  min-height: 24px;
+}
+
+.coach-card.docked .coach-button::before {
+  inset: -10px -4px;
+}
+
+.coach-card.docked .coach-line {
+  margin-top: 2px;
+}
+
+/* PIP folded to a chip (no free space on the sheet): his face and a blinking dot; a tap opens the card. */
+.coach-chip {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  pointer-events: auto;
+  border: 2px solid var(--teal-3);
+  background: rgb(8 13 25 / 92%);
+  box-shadow: 0 0 0 2px rgb(8 13 25 / 70%);
+}
+
+.coach-chip.open {
+  border-color: var(--ochre-4);
+}
+
+.coach-chip-dot {
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  background: var(--ochre-4);
+  box-shadow: 0 0 0 2px var(--navy-0);
+}
+
+.coach-chip.open .coach-chip-dot {
+  display: none;
 }
 
 .coach-face {
@@ -307,7 +357,8 @@ body.reduce-motion #coach-stick .finger {
     animation: coach-breathe 1.2s ease-in-out infinite;
   }
 
-  body:not(.reduce-motion) #coach-edge {
+  body:not(.reduce-motion) #coach-edge,
+  body:not(.reduce-motion) .coach-chip-dot {
     animation: coach-blink 1s steps(2, jump-none) infinite;
   }
 
@@ -419,7 +470,8 @@ details.lesson .note {
 
 /* M6-UI-PC: PIP's face at 2x on a desktop monitor (whole pixels; the card is placed by src/ui/coach.ts, the face only grows). */
 @media (min-width: 1500px) and (min-height: 850px) {
-  .coach-face {
+  .coach-face,
+  .coach-chip {
     zoom: var(--ui-px);
   }
 }

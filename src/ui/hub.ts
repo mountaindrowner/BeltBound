@@ -7,7 +7,7 @@ import { MESSAGE_LOG_SIZE } from '../domain/message-log.ts';
 import { replayBlocker } from '../domain/tutorial.ts';
 import { plainText } from '../application/text-layout.ts';
 import { h } from './dom.ts';
-import { drawSprite, hasSprite } from './icons.ts';
+import { drawSprite, drawSpriteScaled, hasSprite } from './icons.ts';
 import { drawReach, drawSector, drawSystem, ROCK_COLOUR } from './map-draw.ts';
 import type { Open, PanelHost } from './panels.ts';
 import { pilotEditor, pilotFace } from './pilot.ts';
@@ -186,6 +186,127 @@ export function shipFigure(host: PanelHost, hullId: string, fitted: readonly str
       ),
     );
   });
+  return wrap;
+}
+
+/**
+ * The Workshop's socket buttons beside the ship (M6-UI-MOBILE-01): rows 2 px and lanes 6 px further apart than a button
+ * is wide (44 px on a phone, 64 px on a desktop monitor, from menus.css), 10 px clear of the hull, the hull at most
+ * 12 CSS px per sprite pixel.
+ */
+const CALLOUT = { row: 2, lane: 6, gap: 10, maxScale: 12 } as const;
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/**
+ * The Workshop's ship (M6-UI-MOBILE-01, owner: "for the ship to be bigger"; the icons "all hard to see. It's all
+ * covered"): the hull as large as its column allows at a whole number of device pixels per sprite pixel (never
+ * smoothed), and its sockets in a column on each side of it, each joined to its anchor on the hull by a thin leader
+ * line with a tick, so neither hides the other. A socket goes to the side of the hull its anchor is on (centre-line
+ * anchors fill the shorter side), in the anchors' top-to-bottom order, pushed apart to 46 px rows; a side with more
+ * sockets than rows uses a second, staggered lane. Laid out when the column is measured and again when it resizes.
+ * Tapping a socket only selects it, as on shipFigure.
+ */
+export function shipCallout(host: PanelHost, hullId: string, fitted: readonly string[], sockets: readonly SocketMark[]): HTMLElement {
+  const id = shipSprite(host.game.content, hullId, fitted);
+  const meta = host.sprite(id);
+  const canvas = h('canvas', { class: 'sprite-pic', 'aria-hidden': 'true' }) as HTMLCanvasElement;
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'leaders');
+  svg.setAttribute('aria-hidden', 'true');
+  const buttons = sockets.map((s) =>
+    h(
+      'button',
+      { type: 'button', class: `socket${s.selected ? ' on' : ''}${s.filled ? ' filled' : ''}${s.locked ? ' locked' : ''}`, 'data-socket': s.slot, ...(s.locked ? { 'data-extra-spot': s.slot } : {}), 'aria-pressed': String(s.selected), 'aria-label': `${s.slot}: ${s.label}`, title: `${s.slot}: ${s.label}`, click: s.onClick },
+      ico(s.locked ? 'lock' : (SOCKET_ICON[s.type] ?? 'workshop')),
+    ),
+  );
+  const fallback = hasSprite(id) ? null : h('div', { class: 'pic-fallback', style: 'position:absolute;inset:0' }, ico('ship', 24));
+  const wrap = h('div', { class: 'ship-fig callout', 'data-hull': hullId }, fallback ?? canvas, svg, ...buttons);
+  let done = '';
+  const layout = (): void => {
+    if (!wrap.isConnected) {
+      observer.disconnect();
+      return;
+    }
+    const W = Math.floor(wrap.clientWidth);
+    const H = Math.floor(wrap.clientHeight);
+    const dpr = Math.max(1, Math.round(window.devicePixelRatio || 1));
+    const key = `${W}x${H}@${dpr}`;
+    if (W === 0 || H === 0 || key === done) return;
+    done = key;
+    const sw = meta?.size[0] ?? 32;
+    const sh = meta?.size[1] ?? 32;
+    const pivot = meta?.pivot ?? [sw / 2, sh / 2];
+    const size = buttons[0]?.offsetWidth || 44;
+    const rowH = size + CALLOUT.row;
+    const laneW = size + CALLOUT.lane;
+    // Which side each socket goes to, from where its anchor sits on the hull.
+    let count = [0, 0];
+    const marks = sockets.map((s, i) => {
+      const a = meta?.anchors.find((x) => x.id === s.slot);
+      const fx = a ? pivot[0] + a.x : null;
+      const fy = a ? pivot[1] + a.y : sh / 2;
+      const side = fx === null || Math.abs(fx - sw / 2) < 1 ? (count[0]! <= count[1]! ? 0 : 1) : fx < sw / 2 ? 0 : 1;
+      count = side === 0 ? [count[0]! + 1, count[1]!] : [count[0]!, count[1]! + 1];
+      return { i, side, fx, fy, x: 0, y: 0 };
+    });
+    const rows = Math.max(1, Math.floor((H - 4) / rowH));
+    const lanes = sockets.length === 0 ? 0 : Math.max(1, Math.ceil(Math.max(count[0]!, count[1]!) / rows));
+    const margin = lanes === 0 ? 8 : lanes * laneW + CALLOUT.gap;
+    // The hull at the largest whole device scale that fits between the socket columns.
+    const scale = Math.max(1, Math.min(CALLOUT.maxScale * dpr, Math.floor(Math.min(((W - 2 * margin) * dpr) / sw, ((H - 12) * dpr) / sh))));
+    const k = scale / dpr;
+    if (!fallback) drawSpriteScaled(canvas, id, W, H, scale, dpr);
+    canvas.dataset['scale'] = `${scale}`;
+    canvas.dataset['dpr'] = `${dpr}`;
+    const ox = Math.round((W * dpr - sw * scale) / 2) / dpr;
+    const oy = Math.round((H * dpr - sh * scale) / 2) / dpr;
+    for (const m of marks) {
+      m.x = m.fx === null ? (m.side === 0 ? ox : ox + sw * k) : ox + m.fx * k;
+      m.y = oy + m.fy * k;
+    }
+    svg.replaceChildren();
+    for (const side of [0, 1]) {
+      const col = marks.filter((m) => m.side === side).sort((a, b) => a.y - b.y || a.i - b.i);
+      const step = rowH / Math.max(1, lanes);
+      const top = size / 2 + 2;
+      const bottom = H - size / 2 - 2;
+      const ys = col.map((m) => m.y);
+      for (let j = 0; j < ys.length; j++) ys[j] = Math.max(ys[j]!, j === 0 ? top : ys[j - 1]! + step);
+      for (let j = ys.length - 1; j >= 0; j--) ys[j] = Math.min(ys[j]!, j === ys.length - 1 ? bottom : ys[j + 1]! - step);
+      for (let j = 0; j < ys.length; j++) ys[j] = Math.max(ys[j]!, j === 0 ? top : ys[j - 1]! + step);
+      col.forEach((m, j) => {
+        const lane = j % Math.max(1, lanes);
+        const edge = side === 0 ? ox - CALLOUT.gap - size / 2 - lane * laneW : ox + sw * k + CALLOUT.gap + size / 2 + lane * laneW;
+        const x = Math.max(size / 2, Math.min(W - size / 2, edge));
+        const y = Math.round(ys[j]!);
+        const button = buttons[m.i]!;
+        button.style.left = `${Math.round(x)}px`;
+        button.style.top = `${y}px`;
+        // The leader: from the socket's plate to its anchor on the hull, ending in a small tick.
+        const s = sockets[m.i]!;
+        const g = document.createElementNS(SVG_NS, 'g');
+        g.setAttribute('class', `${s.filled ? 'filled' : ''}${s.locked ? ' locked' : ''}${s.selected ? ' on' : ''}`.trim());
+        const line = document.createElementNS(SVG_NS, 'line');
+        // The visible plate is inset 9 px (menus.css .socket::before; 12 px for the larger PC socket).
+        const plate = size / 2 - (size > 50 ? 12 : 9);
+        const from = Math.round(x + (side === 0 ? plate : -plate));
+        line.setAttribute('x1', String(from + 0.5));
+        line.setAttribute('y1', String(y + 0.5));
+        line.setAttribute('x2', String(Math.round(m.x) + 0.5));
+        line.setAttribute('y2', String(Math.round(m.y) + 0.5));
+        const tick = document.createElementNS(SVG_NS, 'rect');
+        tick.setAttribute('x', String(Math.round(m.x) - 1));
+        tick.setAttribute('y', String(Math.round(m.y) - 1));
+        tick.setAttribute('width', '3');
+        tick.setAttribute('height', '3');
+        g.append(line, tick);
+        svg.append(g);
+      });
+    }
+  };
+  const observer = new ResizeObserver(layout);
+  observer.observe(wrap);
   return wrap;
 }
 

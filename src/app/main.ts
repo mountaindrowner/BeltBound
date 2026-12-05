@@ -722,6 +722,7 @@ async function boot(): Promise<void> {
   const coach = new Coach(el('stage'), el('rotate-hint'), {
     portrait: coachPortrait(portraits),
     worldToScreen: (x, y) => scene.worldToScreen(x, y),
+    ship: () => scene.worldToScreen(game.state.ship.x, game.state.ship.y),
     stickActive: () => input.stick.active,
     onDismiss: (lesson) => {
       game.dispatch({ type: 'DismissLesson', lesson });

@@ -13,15 +13,6 @@
   background: rgb(7 11 22 / 97%);
 }
 
-/* PIP's card beside an open sheet (src/ui/coach.css pads the panel on the right): the frame narrows. */
-body.coach-side .ld.workshop {
-  grid-template-columns: 170px minmax(150px, 190px) minmax(0, 1fr);
-}
-
-body.coach-side .ld.market {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 .frame {
   /* The hub's icon rail (M6-UI-PC: wider on PC sizes, where its icons are drawn at 2x). */
   --rail-w: 60px;
@@ -462,7 +453,9 @@ body.coach-side .ld.market {
 
 .li .grow {
   flex: 1;
-  min-width: 0;
+  /* M6-UI-MOBILE-01: never narrower than the name's longest word (the sub line below does not count, see .li-sub), so
+     a name wraps only between words; the badge or button beside it gives way first. */
+  min-width: auto;
   display: flex;
   flex-direction: column;
 }
@@ -470,13 +463,17 @@ body.coach-side .ld.market {
 .li-label {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   overflow: hidden;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
 }
 
 .li-sub {
   display: block;
+  /* Its own width is no reason to widen the row: it ends in an ellipsis instead. */
+  contain: inline-size;
   font-size: 0.8em;
   color: var(--steel-3);
   white-space: nowrap;
@@ -1003,13 +1000,25 @@ body.coach-side .ld.market {
 
 .job-row .grow {
   flex: 1;
-  min-width: 0;
+  min-width: auto;
   display: flex;
   flex-direction: column;
 }
 
 .job-row .li-sub {
   white-space: normal;
+}
+
+/* A recipe, route or plan is read whole: its line wraps between words and is never cut; its button gives way first. */
+.job-row .li-label {
+  display: block;
+  -webkit-line-clamp: none;
+}
+
+.job-row > button {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0 10px;
 }
 
 .fleet-status {
@@ -1261,13 +1270,73 @@ body.coach-side .ld.market {
   grid-template-columns: minmax(200px, 1fr) minmax(200px, 1fr) minmax(0, 1.25fr);
 }
 
+/* M6-UI-MOBILE-01 (owner: "the actual window that has the picture of the ship, for the ship to be bigger"): the ship
+   takes the largest column, about 46% on a landscape phone; the list and the detail share the rest. */
 .ld.workshop {
-  grid-template-columns: minmax(200px, 230px) minmax(200px, 250px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 26%) minmax(200px, 28%);
 }
 
 .ws-ship {
   align-items: stretch;
   gap: 8px;
+}
+
+/* The Workshop's ship fills its column's height; the stats follow below it. */
+.ship-fig.callout {
+  width: 100%;
+  height: 100%;
+  min-height: 220px;
+  /* The stats start just below the fold, not as a sliver of cut text under the ship. */
+  margin: 0 0 8px;
+}
+
+.ship-fig.callout .leaders {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  shape-rendering: crispEdges;
+}
+
+.leaders line {
+  stroke: var(--steel-3);
+  stroke-width: 1;
+  opacity: 0.85;
+}
+
+.leaders rect {
+  fill: var(--steel-4);
+}
+
+.leaders .filled line {
+  stroke: var(--teal-3);
+}
+
+.leaders .filled rect {
+  fill: var(--teal-3);
+}
+
+.leaders .locked line {
+  stroke: var(--ochre-3);
+  stroke-dasharray: 2 3;
+  opacity: 0.7;
+}
+
+.leaders .locked rect {
+  fill: var(--ochre-3);
+}
+
+.leaders .on line {
+  stroke: var(--ochre-4);
+  stroke-width: 2;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+
+.leaders .on rect {
+  fill: var(--ochre-4);
 }
 
 .repair {
@@ -1568,7 +1637,7 @@ body:not(.reduce-motion) .dialogue-frame .dlg-next {
 }
 
 #stage.mirrored .ld.workshop {
-  grid-template-columns: minmax(0, 1fr) minmax(200px, 250px) minmax(200px, 230px);
+  grid-template-columns: minmax(200px, 28%) minmax(180px, 26%) minmax(0, 1fr);
 }
 
 #stage.mirrored .ld.workshop > .ws-ship {
@@ -1854,14 +1923,19 @@ body.reduce-motion .fr-bottom-item {
     grid-template-columns: minmax(0, 1fr) minmax(19em, 34%);
   }
 
-  /* The ship's column is never narrower than its (larger) figure. */
+  /* The ship's column is the largest here too (M6-UI-MOBILE-01); its figure keeps to two thirds of the screen's height. */
   .ld.workshop {
-    grid-template-columns: minmax(max-content, 22%) minmax(16em, 26%) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(16em, 24%) minmax(18em, 30%);
   }
 
   #stage.mirrored .ld.workshop {
-    grid-template-columns: minmax(0, 1fr) minmax(16em, 26%) minmax(max-content, 22%);
+    grid-template-columns: minmax(18em, 30%) minmax(16em, 24%) minmax(0, 1fr);
   }
+
+  .ship-fig.callout {
+    height: min(100%, 66vh);
+  }
+
 
   .split-fig {
     grid-template-columns: minmax(max-content, 34%) minmax(0, 1fr);
@@ -1900,11 +1974,6 @@ body.reduce-motion .fr-bottom-item {
     background:
       linear-gradient(to right, color-mix(in srgb, var(--navy-0) 86%, transparent) 0 22%, color-mix(in srgb, var(--navy-0) 70%, transparent) 34%),
       linear-gradient(to bottom, color-mix(in srgb, var(--navy-0) 25%, transparent), transparent 40%);
-  }
-
-  /* PIP's card beside the market: the detail keeps the larger share. */
-  body.coach-side .ld.market {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr) minmax(0, 1.35fr);
   }
 
   /* A narrow detail (three columns and PIP's card): the picture above the words, not beside them. */
@@ -1949,6 +2018,34 @@ body.reduce-motion .fr-bottom-item {
 }
 
 @media (min-width: 1500px) and (min-height: 850px) {
+  /* The Workshop's sockets beside a ship drawn this large: 64 px, their icons at 2x (M6-UI-MOBILE-01). */
+  .ship-fig.callout .socket {
+    width: 64px;
+    min-width: 64px !important;
+    height: 64px;
+  }
+
+  .ship-fig.callout .socket::before {
+    inset: 12px;
+  }
+
+  .ship-fig.callout .socket.locked::before {
+    inset: 16px;
+  }
+
+  .ship-fig.callout .socket.locked.on::before {
+    inset: 12px;
+  }
+
+  .ship-fig.callout .socket .ico {
+    transform: scale(2);
+  }
+
+  /* A padlock stays at 1x: smaller than a real socket, still whole pixels. */
+  .ship-fig.callout .socket.locked .ico {
+    transform: none;
+  }
+
   .frame {
     --rail-w: 84px;
   }
