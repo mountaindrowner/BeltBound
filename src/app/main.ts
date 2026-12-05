@@ -607,6 +607,7 @@ async function boot(): Promise<void> {
     reviewSprite: () => (reviewIndex >= 0 ? hulls[reviewIndex]! : null),
     waypoint: () => waypoint(),
     reducedMotion: () => reducedMotion,
+    screenEffects: () => screenEffects,
     hudBoxes,
     // Experiment (M6-ART-EXP): normal-mapped sprite lighting, only with ?normals=1; the default look is unchanged.
     normalMaps: new URLSearchParams(location.search).get('normals') === '1',
