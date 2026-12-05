@@ -37,6 +37,7 @@ import { selectSaveSummary } from '../application/save-summary.ts';
 import { panelEffect } from '../application/panel-events.ts';
 import { NO_ENGAGEMENT, stepEngagement, type EngagementMemory } from '../application/combat-clarity.ts';
 import { barkQuiet, NO_BARKS, stepBarks, type BarkMemory } from '../application/combat-barks.ts';
+import { NO_PIP_VOICE, pipClipFor, pipLines, pipVoiceBook, stepPipVoice, type PipVoiceMemory } from '../application/pip-voice.ts';
 import { PipBark } from '../ui/pip-bark.ts';
 import pkg from '../../package.json' with { type: 'json' };
 import { audioManifest } from '../audio/manifest.ts';
@@ -482,6 +483,18 @@ async function boot(): Promise<void> {
   /** PIP's combat barks (M6-COMBAT-03c): their memory (presentation only, never saved) and the events since the last frame. */
   let barks: BarkMemory = NO_BARKS;
   let barkEvents: GameEvent[] = [];
+  /**
+   * PIP's voice outside conversations (M6-VOICE-PIP-01): his clips are found by their words; when one plays is
+   * src/application/pip-voice.ts's call (presentation memory, never saved), and the engine only plays or stops it.
+   */
+  const pipBook = pipVoiceBook(pipLines(content));
+  let pipVoice: PipVoiceMemory = NO_PIP_VOICE;
+  let pipNewsClip: string | null = null;
+  let pipBarkClip: string | null = null;
+  const pipFile = (text: string | null): string | null => {
+    const clip = pipClipFor(pipBook, text);
+    return clip === null ? null : voiceFile(clip);
+  };
   game.subscribe((events, state) => audio.onEvents(events, state));
   game.subscribe((events) => {
     coach.onEvents(events, performance.now());
@@ -520,6 +533,7 @@ async function boot(): Promise<void> {
         });
         continue;
       }
+      if (n.pip) pipNewsClip = pipClipFor(pipBook, n.text) ?? pipNewsClip;
       if (!n.toast) continue;
       if (n.delayMs === undefined) hud.showToast(n.text, n.ms, n.short, n.icon);
       else window.setTimeout(() => hud.showToast(n.text, n.ms, n.short, n.icon), n.delayMs);
@@ -689,7 +703,10 @@ async function boot(): Promise<void> {
         const quiet = barkQuiet(game.state, { screenOpen: panels.isOpen || isPaused() || info.isOpen, coaching: coach.coaching, telegraph: bossView?.banner != null });
         const said = stepBarks(barks, content, game.state, barkEvents, { started: fight.alert !== null, engaged: engagement.active, quiet });
         barks = said.memory;
-        if (said.bark !== null) pipBark.show(said.bark, performance.now());
+        if (said.bark !== null) {
+          pipBark.show(said.bark, performance.now());
+          pipBarkClip = pipClipFor(pipBook, said.bark.text);
+        }
         else if (quiet) pipBark.hide();
       }
       barkEvents = [];
@@ -700,6 +717,26 @@ async function boot(): Promise<void> {
         coachCards = selectCoach(content, game.state, { ...panels.coachContext, mirrored, hints });
       }
       coach.update(coachCards, panels.isOpen, performance.now());
+      // PIP's voice (M6-VOICE-PIP-01): his card's line (or its "Why?"), a bark or a news line, by the rules in pip-voice.ts.
+      if (!(front?.blocking ?? false)) {
+        const spoken = coach.spoken;
+        const said = stepPipVoice(pipVoice, {
+          now: performance.now(),
+          voices: sound.voices,
+          audible: audioEngine.running,
+          card: spoken ? { id: spoken.card.id, clip: pipClipFor(pipBook, spoken.card.text), detail: pipClipFor(pipBook, spoken.card.detail), detailOpen: spoken.detail } : null,
+          bark: pipBarkClip,
+          news: pipNewsClip,
+          conversation: game.state.dialogue !== null || panels.kind === 'dialogue',
+          telegraph: bossView?.banner != null,
+          playing: (clip) => audioEngine.voiceOn === voiceFile(clip),
+        });
+        pipVoice = said.memory;
+        if (said.action.kind === 'say') audioEngine.speak(voiceFile(said.action.clip));
+        else if (said.action.kind === 'stop') audioEngine.hush(voiceFile(said.action.clip));
+      }
+      pipBarkClip = null;
+      pipNewsClip = null;
       document.body.dataset['tutorial'] = content.tutorialSteps[game.state.tutorial.step]!.id;
       if (!saving && game.state.tick - lastSavedTick >= AUTOSAVE_TICKS) save();
     },
@@ -770,6 +807,7 @@ async function boot(): Promise<void> {
   applyFit();
   window.addEventListener('resize', applyFit);
 
+  let frontPipFile: string | null = null;
   if (front) {
     void front.ready({
       content,
@@ -782,6 +820,13 @@ async function boot(): Promise<void> {
       version: pkg.version,
       newGame: (pilot) => startNewGame(pilot),
       faces: portraits,
+      // PIP's lines in the story's last beat and his boot sequence (M6-VOICE-PIP-01): each says its clip, cutting his last.
+      pipSay: (text) => {
+        const file = pipFile(text);
+        if (file !== null) audioEngine.speak(file);
+        else if (frontPipFile !== null) audioEngine.hush(frontPipFile);
+        frontPipFile = file;
+      },
       enterGame: () => {
         menuPaused = false;
         hasGame = true;

@@ -36,6 +36,8 @@ export interface News {
   readonly toast: boolean;
   /** Your ship was beaten and towed (M6-FEEL-01): the card that explains it (the text is its log line). */
   readonly defeat?: DefeatView;
+  /** A line PIP says (M6-VOICE-PIP-01): voiced in his voice when it is told (src/application/pip-voice.ts). */
+  readonly pip?: true;
 }
 
 /** The category of each event's news, where the event says something (the set pieces' and chapter 6's included). */
@@ -108,6 +110,11 @@ export class EventNews {
       // Toasts and the log are one line: layout markup (M6-TEXT-02) is stripped, references kept in capitals.
       out.push({ text: plainText(text), category: EVENT_CATEGORY[e.type] ?? 'system', toast: true, ...(ms === undefined ? {} : { ms }), ...(short === undefined ? {} : { short: plainText(short) }), ...(icon === undefined ? {} : { icon }), ...(delayMs === undefined ? {} : { delayMs }) });
     };
+    /** The same, for a line PIP says (M6-VOICE-PIP-01: voiced as it is told). */
+    const pipSays = (e: GameEvent, text: string, ms?: number, short?: string, icon?: HudIcon): void => {
+      say(e, text, ms, short, icon);
+      out[out.length - 1] = { ...out[out.length - 1]!, pip: true };
+    };
     const stationName = (id: string): string => [...content.sectors.values()].flatMap((x) => x.stations).find((x) => x.id === id)?.name ?? 'the station';
     const speakerOf = (dialogue: string): string => {
       const d = content.dialogues.get(dialogue)!;
@@ -130,8 +137,8 @@ export class EventNews {
         out.push({ text: events.some((x) => x.type === 'LaneJumped') ? `Entered ${content.systems.get(to.system)!.name}: ${to.name}` : `Entered ${to.name}`, category: 'discovery', toast: false });
       }
       // The wilds (M6-WORLD-01): PIP warns once per sector, and says so each time he takes the helm at the limit.
-      if (e.type === 'EdgeEntered' && e.first) say(e, EDGE_WARNING, 5000, 'PIP: comms end here. The wilds.', 'warn');
-      if (e.type === 'EdgeRecall') say(e, EDGE_RECALL[state.tick % EDGE_RECALL.length]!, 4000, 'Disengaging. Beacon net ends here.', 'warn');
+      if (e.type === 'EdgeEntered' && e.first) pipSays(e, EDGE_WARNING, 5000, 'PIP: comms end here. The wilds.', 'warn');
+      if (e.type === 'EdgeRecall') pipSays(e, EDGE_RECALL[state.tick % EDGE_RECALL.length]!, 4000, 'Disengaging. Beacon net ends here.', 'warn');
       if (e.type === 'HazardEntered') {
         const hz = [...content.sectors.values()].flatMap((x) => x.hazards).find((x) => x.id === e.hazard);
         say(e, `Shields burning. Get clear of the ${(hz?.name ?? 'heat vent').toLowerCase()}.`, 3000);
@@ -144,18 +151,19 @@ export class EventNews {
       // Random encounters (M6-WORLD-02): PIP's lines from content/random-encounters.json.
       if (e.type === 'RandomEncounter') {
         const def = content.randomEncounters.encounters.get(e.encounter);
-        if (def) say(e, def.announce, 5000, RANDOM_SHORT[e.kind], RANDOM_ICON[e.kind]);
+        if (def) pipSays(e, def.announce, 5000, RANDOM_SHORT[e.kind], RANDOM_ICON[e.kind]);
       }
       if (e.type === 'RandomEncounterCleared') {
         const def = content.randomEncounters.encounters.get(e.encounter);
-        if (def?.done) say(e, def.done.replaceAll('{credits}', fmt(e.credits)), 4000, `Cleared · +${fmt(e.credits)} Cr`, 'attack');
+        if (def?.done) pipSays(e, def.done.replaceAll('{credits}', fmt(e.credits)), 4000, `Cleared · +${fmt(e.credits)} Cr`, 'attack');
       }
       if (e.type === 'RandomFindTaken') {
         const def = content.randomEncounters.encounters.get(e.encounter);
         const items = [e.credits > 0 ? `${fmt(e.credits)} Cr` : '', ...Object.entries(e.cargo).map(([r, n]) => `${n} ${content.resources.get(r)!.name.toLowerCase()}`)].filter(Boolean).join(', ') || 'nothing';
-        say(e, def?.done ? def.done.replaceAll('{items}', items) : `Cargo pod aboard: ${items}`, 4000, 'Cargo pod aboard', 'salvage');
+        if (def?.done) pipSays(e, def.done.replaceAll('{items}', items), 4000, 'Cargo pod aboard', 'salvage');
+        else say(e, `Cargo pod aboard: ${items}`, 4000, 'Cargo pod aboard', 'salvage');
       }
-      if (e.type === 'TutorialAdvanced' && e.step === content.tutorialSteps.length - 1 && !state.tutorial.skipped && !events.some((x) => x.type === 'MissionCompleted')) say(e, withControlSide(content.tutorialSteps[e.step]!.text, mirrored));
+      if (e.type === 'TutorialAdvanced' && e.step === content.tutorialSteps.length - 1 && !state.tutorial.skipped && !events.some((x) => x.type === 'MissionCompleted')) pipSays(e, withControlSide(content.tutorialSteps[e.step]!.text, mirrored));
       const piece = setPieceToast(content, state, e);
       if (piece) say(e, piece.text, piece.ms, piece.short);
       const nacre = chapter6Toast(content, state, e);

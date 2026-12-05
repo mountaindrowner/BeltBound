@@ -257,6 +257,16 @@ export class WebAudioEngine {
     return this.voice?.source ? this.voice.file : null;
   }
 
+  /** The clip the voice channel is on: asked for (still decoding) or playing, or null (M6-VOICE-PIP-01). */
+  get voiceOn(): string | null {
+    return this.voice?.file ?? null;
+  }
+
+  /** Stop this clip if the voice channel is still on it; any other line (a conversation's) is left alone (M6-VOICE-PIP-01). */
+  hush(file: string): void {
+    if (this.voice?.file === file) this.speak(null);
+  }
+
   /**
    * Start decoding the clips near the current line so its pages speak on time, and drop decoded clips no longer near
    * it (M5-VOICE-03: every line is voiced, so a whole campaign's clips must never pile up decoded). Safe before the

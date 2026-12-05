@@ -1,0 +1,1572 @@
+{
+ "note": "Whisper base.en (tools/voice/asr-check.py, ONNX, greedy, QA only) on every new PIP clip (M6-VOICE-PIP-01). ref = what the clip says (the recipe's spoken text). wer = word error rate with both sides normalised the same way (numbers spelled out, % as percent, hyphens as spaces, punctuation dropped); werRaw = the tool's own WER without that. A machine stand-in for a listener: it says whether the words survive the talkbox chain, not whether it sounds right.",
+ "summary": {
+  "all": {
+   "clips": 207,
+   "medianWer": 0.143,
+   "meanWer": 0.175,
+   "seconds": 888.7,
+   "bytes": 5445360
+  },
+  "tutorial": {
+   "clips": 17,
+   "medianWer": 0.077,
+   "meanWer": 0.15,
+   "seconds": 78.7,
+   "bytes": 481632
+  },
+  "lesson": {
+   "clips": 60,
+   "medianWer": 0.067,
+   "meanWer": 0.088,
+   "seconds": 375.9,
+   "bytes": 2288160
+  },
+  "bark": {
+   "clips": 113,
+   "medianWer": 0.2,
+   "meanWer": 0.24,
+   "seconds": 325.4,
+   "bytes": 2013936
+  },
+  "news": {
+   "clips": 11,
+   "medianWer": 0.056,
+   "meanWer": 0.085,
+   "seconds": 60.1,
+   "bytes": 366432
+  },
+  "boot": {
+   "clips": 6,
+   "medianWer": 0.055,
+   "meanWer": 0.064,
+   "seconds": 48.6,
+   "bytes": 295200
+  },
+  "worst": [
+   {
+    "id": "pipbark.hull-low-1-1",
+    "wer": 0.714,
+    "said": "Hull 1 percent, and I live here.",
+    "heard": "Whole 1% in my life."
+   },
+   {
+    "id": "pipbark.kill-1",
+    "wer": 0.667,
+    "said": "One fewer contact.",
+    "heard": "One for your contact."
+   },
+   {
+    "id": "pipbark.shields-down-1",
+    "wer": 0.6,
+    "said": "Shields at zero, hull next.",
+    "heard": "Shield and Zero, home next."
+   },
+   {
+    "id": "pipbark.hull-low-1-4",
+    "wer": 0.571,
+    "said": "Hull 4 percent, and I live here.",
+    "heard": "Hold 4% in my life here."
+   },
+   {
+    "id": "pipbark.hull-low-1-8",
+    "wer": 0.571,
+    "said": "Hull 8 percent, and I live here.",
+    "heard": "whole 8% in my life here"
+   },
+   {
+    "id": "pipbark.hull-low-1-12",
+    "wer": 0.571,
+    "said": "Hull 12 percent, and I live here.",
+    "heard": "Whole 12% in my life here."
+   },
+   {
+    "id": "pipbark.hull-low-1-15",
+    "wer": 0.571,
+    "said": "Hull 15 percent, and I live here.",
+    "heard": "Whole 15% alive here."
+   },
+   {
+    "id": "pipbark.hull-low-1-16",
+    "wer": 0.571,
+    "said": "Hull 16 percent, and I live here.",
+    "heard": "Hole 16% in my life here."
+   },
+   {
+    "id": "pipbark.hull-low-2-29",
+    "wer": 0.571,
+    "said": "Hull 29 percent... nearest dock, perhaps?",
+    "heard": "Hold 29% near as dark perhaps."
+   },
+   {
+    "id": "pipbark.hull-low-2-2",
+    "wer": 0.5,
+    "said": "Hull 2 percent... nearest dock, perhaps?",
+    "heard": "Hold 2%! Mirrors talk perhaps."
+   },
+   {
+    "id": "pipbark.hull-low-2-10",
+    "wer": 0.5,
+    "said": "Hull 10 percent... nearest dock, perhaps?",
+    "heard": "Hold 10% *meers* dog perhaps"
+   },
+   {
+    "id": "pipbark.hull-low-3-24",
+    "wer": 0.5,
+    "said": "Hull 24 percent, rounded down.",
+    "heard": "Hole 24% down and down."
+   }
+  ]
+ },
+ "clips": [
+  {
+   "id": "pipcard.step-move-left",
+   "said": "Drag on the left side of the screen to fly.",
+   "heard": "Drag on the left side of the screen to fly.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.step-move-right",
+   "said": "Drag on the right side of the screen to fly.",
+   "heard": "Drag on the right side of the screen to fly.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.step-move-why",
+   "said": "The stick appears under your thumb. Let go to coast; hold BRAKE to stop. You can skip this tutorial from the MENU.",
+   "heard": "The stick appears under your thumb. Let go to coast. Hold break to stop. You can skip this tutorial from the menu.",
+   "wer": 0.045,
+   "werRaw": 0.045
+  },
+  {
+   "id": "pipcard.step-select",
+   "said": "Tap the nearby asteroid to select it.",
+   "heard": "Tap the nearby Asteroid Selector.",
+   "wer": 0.429,
+   "werRaw": 0.429
+  },
+  {
+   "id": "pipcard.step-select-why",
+   "said": "Tap anything in space to see what it is. The big button changes to whatever you can do with it.",
+   "heard": "Tap anything in space to see what it is. The big button changes to whatever you can do with it.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.step-mine",
+   "said": "Fly close and press MINE. Gather 10 ore.",
+   "heard": "Fly close and press mine, gather 10 more.",
+   "wer": 0.125,
+   "werRaw": 0.125
+  },
+  {
+   "id": "pipcard.step-mine-why",
+   "said": "MINE lights up once you are in range. Ore goes straight into the HOLD.",
+   "heard": "Mine lights up once you are in range or goes straight into the hold.",
+   "wer": 0.071,
+   "werRaw": 0.071
+  },
+  {
+   "id": "pipcard.step-dock",
+   "said": "Tap Dock Nine, fly into range and press DOCK.",
+   "heard": "Tap Doc 9 Flight to range and press Doc.",
+   "wer": 0.444,
+   "werRaw": 0.556
+  },
+  {
+   "id": "pipcard.step-dock-why",
+   "said": "Docking saves your game. Stations also buy ore, fit modules and repair your hull.",
+   "heard": "Docking saves your game. Stations also buy ore, fit modules, and repair your hull.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.step-sell",
+   "said": "Open MARKET and sell your ore.",
+   "heard": "Open market and sell your war.",
+   "wer": 0.167,
+   "werRaw": 0.167
+  },
+  {
+   "id": "pipcard.step-sell-why",
+   "said": "The button shows the exact total before you press it. Prices dip a little as a station fills up.",
+   "heard": "The button shows the exact total before you press it. Price that dip a little as a station fills up.",
+   "wer": 0.105,
+   "werRaw": 0.105
+  },
+  {
+   "id": "pipcard.step-fit",
+   "said": "Open WORKSHOP: buy a module and fit it to a free slot.",
+   "heard": "Open Workshop by a module and fit into a free slot.",
+   "wer": 0.25,
+   "werRaw": 0.25
+  },
+  {
+   "id": "pipcard.step-fit-why",
+   "said": "I'd start with a CARGO RACK. Twenty more units a trip means fewer trips, and fewer dents.",
+   "heard": "I'd start with a cargo rack, 20 more units of trip means fewer trips and fewer dents.",
+   "wer": 0.059,
+   "werRaw": 0.118
+  },
+  {
+   "id": "pipcard.step-talk",
+   "said": "Someone is signalling to the south-west. Tap their ship, then TALK.",
+   "heard": "Someone is signaling to the Southwest, tap their ship and talk.",
+   "wer": 0.333,
+   "werRaw": 0.333
+  },
+  {
+   "id": "pipcard.step-talk-docked",
+   "said": "UNDOCK. Someone is signalling to the south-west. Tap their ship, then TALK.",
+   "heard": "Undox someone is signaling to the southwest. Tap their ship and talk.",
+   "wer": 0.385,
+   "werRaw": 0.385
+  },
+  {
+   "id": "pipcard.step-talk-why",
+   "said": "Strangers out here are worth a hello. What you say can change what you are offered later.",
+   "heard": "Strangers out here are worth a hello. Would you say can change what you are offered later?",
+   "wer": 0.059,
+   "werRaw": 0.059
+  },
+  {
+   "id": "pipcard.step-free",
+   "said": "Free flight: mine, trade and take jobs. Your JOURNAL is in the MENU.",
+   "heard": "Free flight, mind, trade, and take jobs. Your journal is in the menu.",
+   "wer": 0.077,
+   "werRaw": 0.077
+  },
+  {
+   "id": "pipcard.lesson-raider",
+   "said": "Raider! Tap it, then FIRE. Your guns fire on their own in range.",
+   "heard": "Raider, tap it, then fire. Your guns fire on their own range.",
+   "wer": 0.077,
+   "werRaw": 0.077
+  },
+  {
+   "id": "pipcard.lesson-raider-why",
+   "said": "Shields come back by themselves; hull needs a yard or a REPAIR KIT. If it goes badly, run for a station: raiders break off near a dock.",
+   "heard": "Shields come back by themselves. Hell needs a yard or a repair kit. If it goes badly, run for a station. Raiders break off near a dock.",
+   "wer": 0.037,
+   "werRaw": 0.037
+  },
+  {
+   "id": "pipcard.lesson-boss",
+   "said": "A flagship. When red text flashes on its card, move: that is its telegraph.",
+   "heard": "A flagship when red text flashes on its card move, that is its telegraph.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.lesson-boss-why",
+   "said": "Bosses fight in phases and regroup between them. Fly back past its post to break off; it waits for you, damage and all.",
+   "heard": "Bosses fight in phases and regroup between them. Fly back past its post to break off. It waits for you damage and all.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.lesson-beaten",
+   "said": "Its engines are down. Offer TERMS, BOARD it with a pod, or finish it.",
+   "heard": "Its engines are down. Offer terms, board it with a pod or a finisher.",
+   "wer": 0.143,
+   "werRaw": 0.143
+  },
+  {
+   "id": "pipcard.lesson-beaten-why",
+   "said": "Terms cost credits and less standing than a capture; boarding can fail at the bridge. Either way the hull goes to a hangar.",
+   "heard": "Terms cost credits unless standing in a capture. Boarding can fail at the bridge. Either way the hell goes to a hanger.",
+   "wer": 0.217,
+   "werRaw": 0.217
+  },
+  {
+   "id": "pipcard.lesson-tow",
+   "said": "This wreck is whole. TOW brings it home to your hangar instead of stripping it.",
+   "heard": "This wreck is whole. Toe brings it home to your hangar instead of stripping it.",
+   "wer": 0.067,
+   "werRaw": 0.067
+  },
+  {
+   "id": "pipcard.lesson-tow-why",
+   "said": "Salvage or tow, not both: stripping it pays now, a towed hull can fly again.",
+   "heard": "salvage your toe not both stripping it pays now a toad hulk and fly again",
+   "wer": 0.333,
+   "werRaw": 0.333
+  },
+  {
+   "id": "pipcard.lesson-comms",
+   "said": "Someone is calling. Tap COMMS to answer.",
+   "heard": "Someone is calling \"Bapcoms\" to answer.",
+   "wer": 0.286,
+   "werRaw": 0.286
+  },
+  {
+   "id": "pipcard.lesson-comms-why",
+   "said": "Calls wait until you are ready, and the JOURNAL keeps every one you have heard.",
+   "heard": "Calls wait until you are ready, and the journal keeps everyone you've heard.",
+   "wer": 0.267,
+   "werRaw": 0.267
+  },
+  {
+   "id": "pipcard.lesson-claim",
+   "said": "That rock can be yours. Tap it, fly close and press CLAIM.",
+   "heard": "That rock can be yours, tap it, fly, close and press claim.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.lesson-claim-why",
+   "said": "A claim is a home base: sockets for buildings, storage for ore, and machines that keep working while you fly.",
+   "heard": "A claim is a home base. Sockets for buildings, storage for ore and machines that keep working while you fly.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.lesson-manage",
+   "said": "Your rock. Fly close and press MANAGE to build, refine and store.",
+   "heard": "You're rocked by clothes and press manage to build, refine and store.",
+   "wer": 0.333,
+   "werRaw": 0.333
+  },
+  {
+   "id": "pipcard.lesson-manage-why",
+   "said": "Orders need you nearby for now. Production keeps running wherever you are.",
+   "heard": "Orders need you nearby for now. Production keeps running wherever you are.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.lesson-build",
+   "said": "BUILD snaps onto the next free socket. Machines need power: a SOLAR ARRAY first.",
+   "heard": "Build snaps onto the next free socket. Machines need power, a solar ray first.",
+   "wer": 0.071,
+   "werRaw": 0.071
+  },
+  {
+   "id": "pipcard.lesson-build-why",
+   "said": "Every building shows its cost and what it adds before you press Build. Nothing is bought for you.",
+   "heard": "Every building shows its cost and what it adds before you press build. Nothing is bought for you.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.lesson-recipe",
+   "said": "Pick a recipe: the refinery repeats it while it has ore and power.",
+   "heard": "Pick a recipe, the refinery repeats it while it has or in power.",
+   "wer": 0.154,
+   "werRaw": 0.154
+  },
+  {
+   "id": "pipcard.lesson-recipe-why",
+   "said": "Tap it again to stop. Inputs it has already taken come back to storage.",
+   "heard": "Tap it again to stop. Inputs it is already taken come back to storage.",
+   "wer": 0.071,
+   "werRaw": 0.071
+  },
+  {
+   "id": "pipcard.lesson-unload",
+   "said": "UNLOAD your ore here: machines only work from the rock's own storage.",
+   "heard": "Unload your work here. Machines only work from the rock zone storage.",
+   "wer": 0.25,
+   "werRaw": 0.25
+  },
+  {
+   "id": "pipcard.lesson-unload-why",
+   "said": "LOAD takes goods back aboard to sell. Depots add storage when it fills up.",
+   "heard": "Load takes goods back aboard to sell. Depos adds storage when it fills up.",
+   "wer": 0.143,
+   "werRaw": 0.143
+  },
+  {
+   "id": "pipcard.lesson-advice",
+   "said": "The top line says what is holding the rock back. SHOW points at the fix.",
+   "heard": "The top line says what is holding the rock back. Show points at the fence.",
+   "wer": 0.067,
+   "werRaw": 0.067
+  },
+  {
+   "id": "pipcard.lesson-advice-why",
+   "said": "It never buys anything: it only scrolls to the row that fixes it. Flow has the numbers if you want them.",
+   "heard": "It never buys anything. It only scrolls to the road that fixes it. Flow has the numbers if you want them.",
+   "wer": 0.048,
+   "werRaw": 0.048
+  },
+  {
+   "id": "pipcard.lesson-drones",
+   "said": "Give each drone a job: miners fetch ore, haulers sell it. They work while you fly.",
+   "heard": "Give each drone a job, miners fetch or haul or sell it. They work while you fly.",
+   "wer": 0.188,
+   "werRaw": 0.188
+  },
+  {
+   "id": "pipcard.lesson-drones-why",
+   "said": "A miner picks the nearest rock of its ore and moves on when it runs dry.",
+   "heard": "A minor picks the nearest rock of its ore and moves on when it runs dry.",
+   "wer": 0.063,
+   "werRaw": 0.062
+  },
+  {
+   "id": "pipcard.lesson-scan",
+   "said": "Something out here is not on the chart. Tap SCAN to pulse for signals.",
+   "heard": "Something out here is not on the chart. Tap scan to pulse for signal.",
+   "wer": 0.071,
+   "werRaw": 0.071
+  },
+  {
+   "id": "pipcard.lesson-scan-why",
+   "said": "A pulse finds signals within 1500 and recharges in eight seconds. Tap a signal and fly closer to see what it is.",
+   "heard": "A pulse finds signals within 1500 and recharges in 8 seconds. Tap a signal and fly closer to see what it is.",
+   "wer": 0,
+   "werRaw": 0.045
+  },
+  {
+   "id": "pipcard.lesson-deep-scan",
+   "said": "DEEP SCAN reads what is inside. Hold steady for two seconds.",
+   "heard": "Deep scan reads what is inside. Hold steady for two seconds.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.lesson-deep-scan-why",
+   "said": "Works on rocks, wrecks and signals within 1500: yield, salvage, sometimes a phrase someone left behind.",
+   "heard": "Works on rocks, wrecks, and signals within 1,500. Yield, salvage, sometimes a phrase someone left behind.",
+   "wer": 0,
+   "werRaw": 0.125
+  },
+  {
+   "id": "pipcard.lesson-map",
+   "said": "New space. Tap the minimap for this sector, the system and its gates; GO sets a waypoint.",
+   "heard": "New space, tap the minimum app for this sector, the system and its gates go set to waypoint.",
+   "wer": 0.235,
+   "werRaw": 0.235
+  },
+  {
+   "id": "pipcard.lesson-map-why",
+   "said": "MAP, in the MENU, opens the system chart. A course guides you through gates on the way.",
+   "heard": "Map in the menu opens the system chart. A course guides you through gates on the way.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.lesson-gate",
+   "said": "A jump gate. Fly into its ring and press JUMP to cross to the next sector.",
+   "heard": "A jump gate fly into its ring and press jump to cross to the next sector.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.lesson-gate-why",
+   "said": "Gates inside a system cost nothing. Rocks you left half-mined are still there when you come back.",
+   "heard": "Gates inside a system cost nothing. Rocks you left half-minor still there when you come back.",
+   "wer": 0.111,
+   "werRaw": 0.111
+  },
+  {
+   "id": "pipcard.lesson-lane",
+   "said": "A lane to another system. Each jump burns a FUEL CELL: buy them at a station.",
+   "heard": "Alaying to another system. Each jump burns a fuel cell by the meditation.",
+   "wer": 0.438,
+   "werRaw": 0.438
+  },
+  {
+   "id": "pipcard.lesson-lane-why",
+   "said": "Keep one for the way back. The gate's card shows how many cells you carry.",
+   "heard": "Keep one for the way back. The Gates card shows how many cells you carry.",
+   "wer": 0.067,
+   "werRaw": 0.067
+  },
+  {
+   "id": "pipcard.lesson-journal",
+   "said": "Two jobs on the go. The JOURNAL, in the MENU, lists them; PIN picks the one on your HUD.",
+   "heard": "Two jobs on the go. The journal in the menu lists them. Pin picks the one on your HUD.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.lesson-journal-why",
+   "said": "Every objective is listed with what it pays. Calls you have heard can be read again there.",
+   "heard": "Every objective is listed with what it pays. Calls you have heard can be read again there.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.lesson-contracts",
+   "said": "This station posts JOBS. They pay credits and standing, and never expire.",
+   "heard": "The station posts jobs, they pay credits and standing and never expire.",
+   "wer": 0.083,
+   "werRaw": 0.083
+  },
+  {
+   "id": "pipcard.lesson-contracts-why",
+   "said": "Hand them in where you took them. Abandoning one costs a little standing with whoever posted it.",
+   "heard": "Hand them in where you took them. Abandoning one costs a little standing with whoever posted it.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.lesson-standing",
+   "said": "Factions remember what you do. Your standing with each is under Factions, in the CODEX.",
+   "heard": "Factions remember what you do. You're standing with each is under factions in the Codex.",
+   "wer": 0.067,
+   "werRaw": 0.067
+  },
+  {
+   "id": "pipcard.lesson-standing-why",
+   "said": "Good standing lowers prices and opens jobs. Raiding and taking ships lower it with their owners.",
+   "heard": "Good standing lowers prices and opens jobs, raiding and taking ships lower it with their owners.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.lesson-hangar",
+   "said": "Your second ship waits in the HANGAR. Fly it, or hire a captain to send it on jobs.",
+   "heard": "Your second ship waits in the hangar, fly it or hire a captain to send it on jobs.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.lesson-hangar-why",
+   "said": "Each ship keeps its own fit and damage. Captains use command points, which grow with the campaign.",
+   "heard": "Each ship keeps its own fit and damage. Captains use command points which grow with the campaign.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.lesson-trade-memory",
+   "said": "I keep every price you have seen. MARKET shows the best run you know from here.",
+   "heard": "I keep every price you have seen. Market shows the best run you know from here.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.lesson-trade-memory-why",
+   "said": "Logged prices go stale: other ships trade too. Runs are sized for a full HOLD.",
+   "heard": "Locked prices go stale, other ships trade too. Runs are sized in full hold.",
+   "wer": 0.2,
+   "werRaw": 0.2
+  },
+  {
+   "id": "pipcard.lesson-second-claim",
+   "said": "Your licence now covers two rocks. Tap the open one, fly close and press CLAIM.",
+   "heard": "Your license now covers two rocks. Tap the open one, fly close and press game.",
+   "wer": 0.133,
+   "werRaw": 0.133
+  },
+  {
+   "id": "pipcard.lesson-second-claim-why",
+   "said": "Each rock keeps its own storage, power and drones. A trade dock reaches the stations in its own rock's system.",
+   "heard": "Each rock keeps its own storage, power and drone. A trade dock reaches the stations in its own rock system.",
+   "wer": 0.1,
+   "werRaw": 0.1
+  },
+  {
+   "id": "pipcard.lesson-trade-dock",
+   "said": "Your trade dock runs one route: goods, a station in this system, and what to keep.",
+   "heard": "Your trade dock runs one route, goods, a station in the system, and what to keep.",
+   "wer": 0.063,
+   "werRaw": 0.062
+  },
+  {
+   "id": "pipcard.lesson-trade-dock-why",
+   "said": "Set it in MANAGE, on the dock's row. The shuttle flies only while the dock has power and the game is open, and sells at the live price.",
+   "heard": "Set it in Manage on the Docs Row. The shuttle flies only while the Doc has power and the game is open and sells at the live price.",
+   "wer": 0.071,
+   "werRaw": 0.071
+  },
+  {
+   "id": "pipcard.lesson-fusion",
+   "said": "Fusion burns one FUEL CELL from storage every ten minutes, and only while the rock needs power.",
+   "heard": "Fusion burns one fuel cell from storage every 10 minutes and only while the rock needs power.",
+   "wer": 0,
+   "werRaw": 0.059
+  },
+  {
+   "id": "pipcard.lesson-fusion-why",
+   "said": "Keep fuel cells in the rock's storage. Closed-game time neither burns nor powers it; solar arrays still work then.",
+   "heard": "Keep fuel cells in the rock storage. Closed game time neither burns nor powers it. Solar arrays still work then.",
+   "wer": 0.05,
+   "werRaw": 0.05
+  },
+  {
+   "id": "pipcard.lesson-expedition",
+   "said": "The EXPEDITION tab is the trip's manifest, line by line. No clock runs until you press LAUNCH.",
+   "heard": "The Expedition tab is the trip's manifest line by line. No clock runs until you press launch.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.lesson-expedition-why",
+   "said": "Required lines must read READY. Advised ones are your call: COOLANT vents an overheat, an escort takes fire for you. The clock only counts time you spend out in the expedition's sectors.",
+   "heard": "Required lines must read ready. Advised ones are your call. Coolant vents and overheat in escort takes fire for you. The clock only counts time you spend out in the expedition sectors.",
+   "wer": 0.094,
+   "werRaw": 0.094
+  },
+  {
+   "id": "pipcard.lesson-escrow",
+   "said": "Escorts are paid into escrow. They get it only when you deliver a load.",
+   "heard": "Ask courts are paid into escrow. They get it only when you deliver a load.",
+   "wer": 0.143,
+   "werRaw": 0.143
+  },
+  {
+   "id": "pipcard.lesson-escrow-why",
+   "said": "If an escort is lost, their share comes back. Dismiss them while docked, get towed or recall the trip, and all of it does.",
+   "heard": "If an escort is lost, your share comes back. Dismiss them while docked, get towed or recall the trip and all of it does.",
+   "wer": 0.042,
+   "werRaw": 0.042
+  },
+  {
+   "id": "pipcard.lesson-bands",
+   "said": "Ice bands sweep this sector on a timetable. The warning line says where from, and how soon.",
+   "heard": "Ice Band sweep this sector on a timetable. The warning line says we're from and how soon.",
+   "wer": 0.118,
+   "werRaw": 0.118
+  },
+  {
+   "id": "pipcard.lesson-bands-why",
+   "said": "Inside a band you burn and slow. Its lanes are open corridors on your chart: sit in one and it passes either side, or wait out the sweep.",
+   "heard": "Inside a band you burn and slow. Its lanes are open corridors on your chart. Sit in one and it passes either side or wait out the sweep.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.lesson-shipyard",
+   "said": "Your shipyard builds hulls from this rock's storage. SHOW PLANS: each bill says what is short.",
+   "heard": "Your shipyard builds holes from this rock storage. Show plans. Each build says what is short.",
+   "wer": 0.188,
+   "werRaw": 0.188
+  },
+  {
+   "id": "pipcard.lesson-shipyard-why",
+   "said": "The job holds its materials and fee, so a cancel returns all of it. A medium hull takes two active minutes, then waits in the hangar at this rock's station.",
+   "heard": "The job holds its materials in fee, so it cancel returns all of it. A medium hull takes two active minutes, then waits in the hangar at this rock station.",
+   "wer": 0.1,
+   "werRaw": 0.1
+  },
+  {
+   "id": "pipcard.lesson-extra-spots",
+   "said": "Tap a padlock in the WORKSHOP. This yard opens extra spots for a fee.",
+   "heard": "Tap a padlock in the workshop. This yard opens extra spots for a fee.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipcard.lesson-extra-spots-why",
+   "said": "An opened spot stays with this ship. Each new one costs half as much again as the last. Anything fitted there draws power. The reactor has been informed.",
+   "heard": "An open spot stays with this ship. Each new one costs half as much again as the last. Anything fitted their draws power. The reactor has been informed.",
+   "wer": 0.071,
+   "werRaw": 0.071
+  },
+  {
+   "id": "pipbark.fight-start-1",
+   "said": "Logging this one as hostile.",
+   "heard": "Logging this one is hostile.",
+   "wer": 0.2,
+   "werRaw": 0.2
+  },
+  {
+   "id": "pipbark.fight-start-2",
+   "said": "Recording, in case of a tow.",
+   "heard": "Recording in case of a tell.",
+   "wer": 0.167,
+   "werRaw": 0.167
+  },
+  {
+   "id": "pipbark.fight-start-3",
+   "said": "Odds of a friendly visit: revised.",
+   "heard": "Odds of a friendly visit revised.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipbark.shields-down-1",
+   "said": "Shields at zero, hull next.",
+   "heard": "Shield and Zero, home next.",
+   "wer": 0.6,
+   "werRaw": 0.6
+  },
+  {
+   "id": "pipbark.shields-down-2",
+   "said": "Shield reading: zero.",
+   "heard": "She'll reading zero.",
+   "wer": 0.333,
+   "werRaw": 0.333
+  },
+  {
+   "id": "pipbark.shields-down-3",
+   "said": "Shields recharge once the shooting stops.",
+   "heard": "Shields recharge once the shooting stops.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipbark.hull-low-1-1",
+   "said": "Hull 1 percent, and I live here.",
+   "heard": "Whole 1% in my life.",
+   "wer": 0.714,
+   "werRaw": 0.857
+  },
+  {
+   "id": "pipbark.hull-low-1-2",
+   "said": "Hull 2 percent, and I live here.",
+   "heard": "Hold 2% and I live here.",
+   "wer": 0.143,
+   "werRaw": 0.286
+  },
+  {
+   "id": "pipbark.hull-low-1-3",
+   "said": "Hull 3 percent, and I live here.",
+   "heard": "Whole 3% and I live here.",
+   "wer": 0.143,
+   "werRaw": 0.286
+  },
+  {
+   "id": "pipbark.hull-low-1-4",
+   "said": "Hull 4 percent, and I live here.",
+   "heard": "Hold 4% in my life here.",
+   "wer": 0.571,
+   "werRaw": 0.714
+  },
+  {
+   "id": "pipbark.hull-low-1-5",
+   "said": "Hull 5 percent, and I live here.",
+   "heard": "Whole 5% and I live here.",
+   "wer": 0.143,
+   "werRaw": 0.286
+  },
+  {
+   "id": "pipbark.hull-low-1-6",
+   "said": "Hull 6 percent, and I live here.",
+   "heard": "Whole 6% am I live here.",
+   "wer": 0.286,
+   "werRaw": 0.429
+  },
+  {
+   "id": "pipbark.hull-low-1-7",
+   "said": "Hull 7 percent, and I live here.",
+   "heard": "Whole 7% and I live here.",
+   "wer": 0.143,
+   "werRaw": 0.286
+  },
+  {
+   "id": "pipbark.hull-low-1-8",
+   "said": "Hull 8 percent, and I live here.",
+   "heard": "whole 8% in my life here",
+   "wer": 0.571,
+   "werRaw": 0.714
+  },
+  {
+   "id": "pipbark.hull-low-1-9",
+   "said": "Hull 9 percent, and I live here.",
+   "heard": "whole 9% live here",
+   "wer": 0.429,
+   "werRaw": 0.571
+  },
+  {
+   "id": "pipbark.hull-low-1-10",
+   "said": "Hull 10 percent, and I live here.",
+   "heard": "Whole 10% and I live here.",
+   "wer": 0.143,
+   "werRaw": 0.286
+  },
+  {
+   "id": "pipbark.hull-low-1-11",
+   "said": "Hull 11 percent, and I live here.",
+   "heard": "Hole 11% and I live here.",
+   "wer": 0.143,
+   "werRaw": 0.286
+  },
+  {
+   "id": "pipbark.hull-low-1-12",
+   "said": "Hull 12 percent, and I live here.",
+   "heard": "Whole 12% in my life here.",
+   "wer": 0.571,
+   "werRaw": 0.714
+  },
+  {
+   "id": "pipbark.hull-low-1-13",
+   "said": "Hull 13 percent, and I live here.",
+   "heard": "Hold 13% and I live here.",
+   "wer": 0.143,
+   "werRaw": 0.286
+  },
+  {
+   "id": "pipbark.hull-low-1-14",
+   "said": "Hull 14 percent, and I live here.",
+   "heard": "Hole 14% and I live here.",
+   "wer": 0.143,
+   "werRaw": 0.286
+  },
+  {
+   "id": "pipbark.hull-low-1-15",
+   "said": "Hull 15 percent, and I live here.",
+   "heard": "Whole 15% alive here.",
+   "wer": 0.571,
+   "werRaw": 0.714
+  },
+  {
+   "id": "pipbark.hull-low-1-16",
+   "said": "Hull 16 percent, and I live here.",
+   "heard": "Hole 16% in my life here.",
+   "wer": 0.571,
+   "werRaw": 0.714
+  },
+  {
+   "id": "pipbark.hull-low-1-17",
+   "said": "Hull 17 percent, and I live here.",
+   "heard": "Hold 17% and I live here.",
+   "wer": 0.143,
+   "werRaw": 0.286
+  },
+  {
+   "id": "pipbark.hull-low-1-18",
+   "said": "Hull 18 percent, and I live here.",
+   "heard": "Whole 18% and I live here.",
+   "wer": 0.143,
+   "werRaw": 0.286
+  },
+  {
+   "id": "pipbark.hull-low-1-19",
+   "said": "Hull 19 percent, and I live here.",
+   "heard": "Whole 19% but I live here.",
+   "wer": 0.286,
+   "werRaw": 0.429
+  },
+  {
+   "id": "pipbark.hull-low-1-20",
+   "said": "Hull 20 percent, and I live here.",
+   "heard": "Whole 20% and I live here.",
+   "wer": 0.143,
+   "werRaw": 0.286
+  },
+  {
+   "id": "pipbark.hull-low-1-21",
+   "said": "Hull 21 percent, and I live here.",
+   "heard": "Hole 21% and I live here.",
+   "wer": 0.125,
+   "werRaw": 0.286
+  },
+  {
+   "id": "pipbark.hull-low-1-22",
+   "said": "Hull 22 percent, and I live here.",
+   "heard": "Whole 22% and I live here.",
+   "wer": 0.125,
+   "werRaw": 0.286
+  },
+  {
+   "id": "pipbark.hull-low-1-23",
+   "said": "Hull 23 percent, and I live here.",
+   "heard": "Whole 23% that I live here.",
+   "wer": 0.25,
+   "werRaw": 0.429
+  },
+  {
+   "id": "pipbark.hull-low-1-24",
+   "said": "Hull 24 percent, and I live here.",
+   "heard": "Hall 24% when I live here.",
+   "wer": 0.25,
+   "werRaw": 0.429
+  },
+  {
+   "id": "pipbark.hull-low-1-25",
+   "said": "Hull 25 percent, and I live here.",
+   "heard": "Hold 25% and I live here.",
+   "wer": 0.125,
+   "werRaw": 0.286
+  },
+  {
+   "id": "pipbark.hull-low-1-26",
+   "said": "Hull 26 percent, and I live here.",
+   "heard": "Hold 26% and I live here.",
+   "wer": 0.125,
+   "werRaw": 0.286
+  },
+  {
+   "id": "pipbark.hull-low-1-27",
+   "said": "Hull 27 percent, and I live here.",
+   "heard": "Hold 27% and I live here.",
+   "wer": 0.125,
+   "werRaw": 0.286
+  },
+  {
+   "id": "pipbark.hull-low-1-28",
+   "said": "Hull 28 percent, and I live here.",
+   "heard": "Whole 28% and I live here.",
+   "wer": 0.125,
+   "werRaw": 0.286
+  },
+  {
+   "id": "pipbark.hull-low-1-29",
+   "said": "Hull 29 percent, and I live here.",
+   "heard": "Hold 29% and I live here.",
+   "wer": 0.125,
+   "werRaw": 0.286
+  },
+  {
+   "id": "pipbark.hull-low-1-30",
+   "said": "Hull 30 percent, and I live here.",
+   "heard": "Whole 30% and I live here.",
+   "wer": 0.143,
+   "werRaw": 0.286
+  },
+  {
+   "id": "pipbark.hull-low-2-1",
+   "said": "Hull 1 percent... nearest dock, perhaps?",
+   "heard": "How 1% nearest dog perhaps?",
+   "wer": 0.333,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-2",
+   "said": "Hull 2 percent... nearest dock, perhaps?",
+   "heard": "Hold 2%! Mirrors talk perhaps.",
+   "wer": 0.5,
+   "werRaw": 0.667
+  },
+  {
+   "id": "pipbark.hull-low-2-3",
+   "said": "Hull 3 percent... nearest dock, perhaps?",
+   "heard": "All 3% nearest dog perhaps",
+   "wer": 0.333,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-4",
+   "said": "Hull 4 percent... nearest dock, perhaps?",
+   "heard": "How 4% nearest dog perhaps?",
+   "wer": 0.333,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-5",
+   "said": "Hull 5 percent... nearest dock, perhaps?",
+   "heard": "Whole 5% nearest dog perhaps",
+   "wer": 0.333,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-6",
+   "said": "Hull 6 percent... nearest dock, perhaps?",
+   "heard": "All 6% nearest dog perhaps",
+   "wer": 0.333,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-7",
+   "said": "Hull 7 percent... nearest dock, perhaps?",
+   "heard": "Hall 7% nearest dog perhaps.",
+   "wer": 0.333,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-8",
+   "said": "Hull 8 percent... nearest dock, perhaps?",
+   "heard": "Hall 8% nearest dog perhaps",
+   "wer": 0.333,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-9",
+   "said": "Hull 9 percent... nearest dock, perhaps?",
+   "heard": "Whole 9% nearest dog perhaps",
+   "wer": 0.333,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-10",
+   "said": "Hull 10 percent... nearest dock, perhaps?",
+   "heard": "Hold 10% *meers* dog perhaps",
+   "wer": 0.5,
+   "werRaw": 0.667
+  },
+  {
+   "id": "pipbark.hull-low-2-11",
+   "said": "Hull 11 percent... nearest dock, perhaps?",
+   "heard": "Hall 11% nearest dog perhaps",
+   "wer": 0.333,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-12",
+   "said": "Hull 12 percent... nearest dock, perhaps?",
+   "heard": "Whole 12% nearest dog perhaps.",
+   "wer": 0.333,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-13",
+   "said": "Hull 13 percent... nearest dock, perhaps?",
+   "heard": "All 13% nearest dog perhaps",
+   "wer": 0.333,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-14",
+   "said": "Hull 14 percent... nearest dock, perhaps?",
+   "heard": "How 14% Nearest Dog Perhaps?",
+   "wer": 0.333,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-15",
+   "said": "Hull 15 percent... nearest dock, perhaps?",
+   "heard": "All 15% nearest dog perhaps",
+   "wer": 0.333,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-16",
+   "said": "Hull 16 percent... nearest dock, perhaps?",
+   "heard": "All 16% nearest dog perhaps",
+   "wer": 0.333,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-17",
+   "said": "Hull 17 percent... nearest dock, perhaps?",
+   "heard": "Hall 17% nearest dog perhaps",
+   "wer": 0.333,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-18",
+   "said": "Hull 18 percent... nearest dock, perhaps?",
+   "heard": "Hall 18% nearest dog perhaps",
+   "wer": 0.333,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-19",
+   "said": "Hull 19 percent... nearest dock, perhaps?",
+   "heard": "Whole 19% nearest dog perhaps",
+   "wer": 0.333,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-20",
+   "said": "Hull 20 percent... nearest dock, perhaps?",
+   "heard": "Whole 20% nearest dog perhaps",
+   "wer": 0.333,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-21",
+   "said": "Hull 21 percent... nearest dock, perhaps?",
+   "heard": "Hole 21% nearest dog perhaps",
+   "wer": 0.286,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-22",
+   "said": "Hull 22 percent... nearest dock, perhaps?",
+   "heard": "Hold 22% nearest dog perhaps",
+   "wer": 0.286,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-23",
+   "said": "Hull 23 percent... nearest dock, perhaps?",
+   "heard": "All 23% nearest dog perhaps",
+   "wer": 0.286,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-24",
+   "said": "Hull 24 percent... nearest dock, perhaps?",
+   "heard": "Hole 24% nearest dog perhaps",
+   "wer": 0.286,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-25",
+   "said": "Hull 25 percent... nearest dock, perhaps?",
+   "heard": "Whole 25% nearest dog perhaps",
+   "wer": 0.286,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-26",
+   "said": "Hull 26 percent... nearest dock, perhaps?",
+   "heard": "Hold 26% nearest dog perhaps",
+   "wer": 0.286,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-27",
+   "said": "Hull 27 percent... nearest dock, perhaps?",
+   "heard": "Hall 27%, nearest dog perhaps.",
+   "wer": 0.286,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-28",
+   "said": "Hull 28 percent... nearest dock, perhaps?",
+   "heard": "Hall 28% nearest dog perhaps",
+   "wer": 0.286,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-2-29",
+   "said": "Hull 29 percent... nearest dock, perhaps?",
+   "heard": "Hold 29% near as dark perhaps.",
+   "wer": 0.571,
+   "werRaw": 0.667
+  },
+  {
+   "id": "pipbark.hull-low-2-30",
+   "said": "Hull 30 percent... nearest dock, perhaps?",
+   "heard": "All 30% nearest dog perhaps",
+   "wer": 0.333,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.hull-low-3-1",
+   "said": "Hull 1 percent, rounded down.",
+   "heard": "Hole 1% rounded down.",
+   "wer": 0.2,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-2",
+   "said": "Hull 2 percent, rounded down.",
+   "heard": "Hold 2% rounded down.",
+   "wer": 0.2,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-3",
+   "said": "Hull 3 percent, rounded down.",
+   "heard": "Whole 3% rounded down.",
+   "wer": 0.2,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-4",
+   "said": "Hull 4 percent, rounded down.",
+   "heard": "Whole 4% rounded down.",
+   "wer": 0.2,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-5",
+   "said": "Hull 5 percent, rounded down.",
+   "heard": "Whole 5% rounded down.",
+   "wer": 0.2,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-6",
+   "said": "Hull 6 percent, rounded down.",
+   "heard": "Hole 6% rounded down.",
+   "wer": 0.2,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-7",
+   "said": "Hull 7 percent, rounded down.",
+   "heard": "Whole 7% rounded down.",
+   "wer": 0.2,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-8",
+   "said": "Hull 8 percent, rounded down.",
+   "heard": "whole 8% rounded down.",
+   "wer": 0.2,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-9",
+   "said": "Hull 9 percent, rounded down.",
+   "heard": "Hold 9% rounded down.",
+   "wer": 0.2,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-10",
+   "said": "Hull 10 percent, rounded down.",
+   "heard": "Whole 10% rounded down.",
+   "wer": 0.2,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-11",
+   "said": "Hull 11 percent, rounded down.",
+   "heard": "All 11% rounded down.",
+   "wer": 0.2,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-12",
+   "said": "Hull 12 percent, rounded down.",
+   "heard": "Whole 12% rounded down.",
+   "wer": 0.2,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-13",
+   "said": "Hull 13 percent, rounded down.",
+   "heard": "Hole 13% rounded down.",
+   "wer": 0.2,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-14",
+   "said": "Hull 14 percent, rounded down.",
+   "heard": "Hole 14% rounded down.",
+   "wer": 0.2,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-15",
+   "said": "Hull 15 percent, rounded down.",
+   "heard": "Whole 15% rounded down.",
+   "wer": 0.2,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-16",
+   "said": "Hull 16 percent, rounded down.",
+   "heard": "Hole 16% rounded down.",
+   "wer": 0.2,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-17",
+   "said": "Hull 17 percent, rounded down.",
+   "heard": "Hole 17% rounded down.",
+   "wer": 0.2,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-18",
+   "said": "Hull 18 percent, rounded down.",
+   "heard": "Hall 18% rounded down.",
+   "wer": 0.2,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-19",
+   "said": "Hull 19 percent, rounded down.",
+   "heard": "Whole 19% rounded down.",
+   "wer": 0.2,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-20",
+   "said": "Hull 20 percent, rounded down.",
+   "heard": "Whole 20% rounded down.",
+   "wer": 0.2,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-21",
+   "said": "Hull 21 percent, rounded down.",
+   "heard": "Hole 21% rounded down.",
+   "wer": 0.167,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-22",
+   "said": "Hull 22 percent, rounded down.",
+   "heard": "Whole 22% rounded down.",
+   "wer": 0.167,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-23",
+   "said": "Hull 23 percent, rounded down.",
+   "heard": "Hold 23% rounded down.",
+   "wer": 0.167,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-24",
+   "said": "Hull 24 percent, rounded down.",
+   "heard": "Hole 24% down and down.",
+   "wer": 0.5,
+   "werRaw": 0.6
+  },
+  {
+   "id": "pipbark.hull-low-3-25",
+   "said": "Hull 25 percent, rounded down.",
+   "heard": "Whole 25% rounded down.",
+   "wer": 0.167,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-26",
+   "said": "Hull 26 percent, rounded down.",
+   "heard": "Hole 26% rounded down.",
+   "wer": 0.167,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-27",
+   "said": "Hull 27 percent, rounded down.",
+   "heard": "Hole 27% rounded down.",
+   "wer": 0.167,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-28",
+   "said": "Hull 28 percent, rounded down.",
+   "heard": "Hole 28% rounded down.",
+   "wer": 0.167,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-29",
+   "said": "Hull 29 percent, rounded down.",
+   "heard": "Whole 29% rounded down.",
+   "wer": 0.167,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.hull-low-3-30",
+   "said": "Hull 30 percent, rounded down.",
+   "heard": "Whole 30% rounded down.",
+   "wer": 0.2,
+   "werRaw": 0.4
+  },
+  {
+   "id": "pipbark.system-out-1",
+   "said": "That hit tripped a breaker.",
+   "heard": "That hit tripped a breaker.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipbark.system-out-2",
+   "said": "Something important just went quiet.",
+   "heard": "Something important just went quiet.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipbark.system-out-3-1",
+   "said": "Back in 1 second... I'm counting.",
+   "heard": "Back in one second. I'm counting.",
+   "wer": 0,
+   "werRaw": 0.167
+  },
+  {
+   "id": "pipbark.system-out-3-2",
+   "said": "Back in 2 seconds... I'm counting.",
+   "heard": "Back in two seconds. I'm counting.",
+   "wer": 0,
+   "werRaw": 0.167
+  },
+  {
+   "id": "pipbark.system-out-3-3",
+   "said": "Back in 3 seconds... I'm counting.",
+   "heard": "Back in three seconds. I'm counting.",
+   "wer": 0,
+   "werRaw": 0.167
+  },
+  {
+   "id": "pipbark.system-out-3-4",
+   "said": "Back in 4 seconds... I'm counting.",
+   "heard": "Back in 4 seconds. I'm counting.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipbark.system-out-3-5",
+   "said": "Back in 5 seconds... I'm counting.",
+   "heard": "Back in five seconds. I'm counting.",
+   "wer": 0,
+   "werRaw": 0.167
+  },
+  {
+   "id": "pipbark.system-out-3-6",
+   "said": "Back in 6 seconds... I'm counting.",
+   "heard": "Back in 6 seconds. I'm counting.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipbark.kill-1",
+   "said": "One fewer contact.",
+   "heard": "One for your contact.",
+   "wer": 0.667,
+   "werRaw": 0.667
+  },
+  {
+   "id": "pipbark.kill-2",
+   "said": "Off my scope.",
+   "heard": "Off my scope!",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipbark.kill-3",
+   "said": "Logged.",
+   "heard": "logged",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipbark.fight-over-1",
+   "said": "Scope's clear.",
+   "heard": "Scopes clear.",
+   "wer": 0.5,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipbark.fight-over-2",
+   "said": "Clear... I'll start counting dents.",
+   "heard": "Clear, I'll start counting dense.",
+   "wer": 0.2,
+   "werRaw": 0.2
+  },
+  {
+   "id": "pipbark.fight-over-3",
+   "said": "Incident log closed.",
+   "heard": "incident log clove",
+   "wer": 0.333,
+   "werRaw": 0.333
+  },
+  {
+   "id": "pipbark.no-arc-1",
+   "said": "Turn us; the guns can't bear.",
+   "heard": "Turn us the guns can't bear.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipbark.no-arc-2",
+   "said": "They're outside our gun arcs.",
+   "heard": "They're outside our gun arms.",
+   "wer": 0.2,
+   "werRaw": 0.2
+  },
+  {
+   "id": "pipbark.no-arc-3",
+   "said": "No angle from here.",
+   "heard": "No angle from here.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipnews.edge-warning",
+   "said": "That's the end of the beacon net. Past it: no comms, no charts, no tow. The wilds. I'd turn round.",
+   "heard": "That's the end of the beacon net. Past it. No comms, no charts, no toe, the wilds. I turn round.",
+   "wer": 0.1,
+   "werRaw": 0.1
+  },
+  {
+   "id": "pipnews.edge-recall-1",
+   "said": "Disengaging. Beacon net ends here. I have the helm until we're back inside.",
+   "heard": "Disengaging beacon net ends here. I have the helm until we're back inside.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipnews.edge-recall-2",
+   "said": "Disengaging. That's the wilds, and we don't have the paperwork. Turning us round.",
+   "heard": "Disengaging, that's the wilds and we don't have the paperwork. Turning us round.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipnews.edge-recall-3",
+   "said": "Disengaging. Past the beacons a distress call reaches nobody. I'm being sensible for both of us.",
+   "heard": "Disengaging past the beacons a distress call reaches nobody. I'm being sensible for both of us",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipnews.raiders-announce",
+   "said": "Contacts closing with transponders off. My log lists every ship that did that. None came to trade.",
+   "heard": "contacts closing with transponders are my log lists every ship that did that none came to trade",
+   "wer": 0.059,
+   "werRaw": 0.059
+  },
+  {
+   "id": "pipnews.raiders-done",
+   "said": "Contacts gone. Hull still attached. I've logged both.",
+   "heard": "Contacts gone, holes still attached. I've logged both.",
+   "wer": 0.125,
+   "werRaw": 0.125
+  },
+  {
+   "id": "pipnews.distress-announce",
+   "said": "Distress call. A hauler has raiders on it and wants help from anyone nearby. We are anyone nearby.",
+   "heard": "Distress call, a holler has raiders on it and wants help from anyone nearby. We are anyone nearby.",
+   "wer": 0.056,
+   "werRaw": 0.056
+  },
+  {
+   "id": "pipnews.distress-done",
+   "said": "The hauler's away safe. I've filed the thank-you too.",
+   "heard": "The hauler's away safe. I've filed a thank you too.",
+   "wer": 0.1,
+   "werRaw": 0.1
+  },
+  {
+   "id": "pipnews.salvage-announce",
+   "said": "A loose cargo pod on the scanner. Marked. Fly into it to take it aboard before it drifts off.",
+   "heard": "A loose cargo pod on the scanner, marked, fly into it to take it aboard before it drifts off.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipnews.salvage-done",
+   "said": "Pod aboard. Finders' rights. I checked.",
+   "heard": "Potterboard Finders writes I checked.",
+   "wer": 0.5,
+   "werRaw": 0.5
+  },
+  {
+   "id": "pipnews.nacre-creature-announce",
+   "said": "No engine signature, but it's keeping pace with us. So it's alive. And interested.",
+   "heard": "No engine signature, but it's keeping pace with us. So it's alive and interested.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipboot.hello",
+   "said": "Emergency power. Hello. I am PIP.",
+   "heard": "Emergency power. Hello, I am Pip.",
+   "wer": 0,
+   "werRaw": 0
+  },
+  {
+   "id": "pipboot.self-check",
+   "said": "Self-check. Hull: in one piece. Navigation: working. Translator: dark. Not my department. Lights on the dash: one. That one is me.",
+   "heard": "Self-check hull in one piece navigation working translator dark not my default lights on the -1 that one is me",
+   "wer": 0.091,
+   "werRaw": 0.136
+  },
+  {
+   "id": "pipboot.record",
+   "said": "Seat sensor: occupied. Pilot record: unreadable. It lived on Calloway's servers, and Calloway's servers went with Calloway. Who is flying? The cabin camera is dead, so I will take your word for the face.",
+   "heard": "Seat sensor occupied. Pilot record. Unreadable. It lived on Callaway servers and Callaway servers went with Callaway. Who is flying? The cabin camera is dead so I will take your word for the face.",
+   "wer": 0.088,
+   "werRaw": 0.088
+  },
+  {
+   "id": "pipboot.name-ask",
+   "said": "And a name for the record. The label holds sixteen characters.",
+   "heard": "And a name for the record, the label holds 16 characters.",
+   "wer": 0,
+   "werRaw": 0.091
+  },
+  {
+   "id": "pipboot.confirm",
+   "said": "Logged. Pilot record: one face, one name, no complaints on file.",
+   "heard": "Log pilot record. One face, one name, new complaints on file.",
+   "wer": 0.182,
+   "werRaw": 0.182
+  },
+  {
+   "id": "pipboot.answer",
+   "said": "The manual says Pilot Interface Programme. The previous owner called me Pip. I was the one light on the dash that never went out. A pip is also the dot that marks your ship on the scope. I have logged both as compliments.",
+   "heard": "The manual says Pilot Interface Program. The previous owner called me Pip. I was the one light on the dash that never went out. A Pip is also the dot that marks your ship on the scope. I have logged both as compliments.",
+   "wer": 0.023,
+   "werRaw": 0.023
+  }
+ ]
+}
