@@ -2,6 +2,36 @@
 
 **Phase:** M4 well under way: chapters 1–5 of the campaign and six systems (Anchor, Cinder, the Drift, Kepler, Pale, Nacre) are built, with chapter 6's mechanics (fauna, the Glassmother, the Silent Vault) ready for its missions, with several claims, chapter 4's set pieces and combat depth (damage types, shields, armour, heat, subsystems, missiles, a 42-module catalogue) (M4-01, M4-02, M4-06…M4-09, M4-13); chapters 1–3 are played by touch in the e2e (M4-05, M4-10). M5 presentation done (title and story intro, PixelLab portraits for every speaker and the title key art, PixelLab music and sound effects with the synthesis as fallback, PIP's coached tutorial, living planets). M3 complete in engineering; quality passes under way (sound, game feel and a balance harness done; balance tuning awaits an owner decision). Every M3 engineering item on the masterplan list is built (two systems, salvage, boarding and capture, contracts, faction standing, active scanning, fleet orders, the language prototype). The M3 gate (masterplan: capture and recover, multiple career paths, saves at boundaries, two systems tested) needs human play, which has not happened. **All M2 engineering tickets are done**; the M2 gate (a 1–2 hour slice played by real people on real devices) is **not passed** because **no human has played any build**. The M0/M1 gates that need people and devices also remain open.
 
+## 2026-12-05 — the header strip, stats beside the ship, the Ship page figure (M6-UI-MOBILE-02, P2 HUD/UI clarity)
+
+The owner's answers to M6-UI-MOBILE-01: "That access strip on the top is much better"; "Stats go to the right hand column"; PC proportions stay; "Yes" to the Workshop's ship on the hub's Ship page. Branch `m6-ui-mobile-02` (from e44d141). **Built, candidate.** No words, saves or game state changed; the UI only reads, and writes only through the existing commands. Rules in DECISIONS.
+
+- **PIP's card on a sheet: the header strip first** (`placeOnStrip` in `src/ui/coach.ts`). The gap in the header between the title (and its tabs) and the chips, the header's own height, at least 240 px (at the type's scale): the card goes there at the gap's width (up to 760 px), as near its target's x as the gap allows, first in its usual docked look, then with the speaker and buttons in a column at its right so the line takes one or two lines (`.coach-card.docked.strip`, the middle 28 px of PIP's crop). It must cover nothing blocked (title, sub line, chips, the target and its 10 px margin). Otherwise the M6-UI-MOBILE-01 free-space search, then the chip, as before. Opening "Why?" makes the card taller than a header, so it moves to free space.
+- **Workshop stats beside the ship on phones and tablets** (`src/ui/station.ts`). The stats, the padlock note and Advanced go to the column right of the ship: under the detail and its Buy & fit button; at the Largest text size (two columns, the detail replacing the list) under the list. The ship's column then holds only the ship (and a price or repair note when there is one). PC screens (1280×720 and up) and single-pane screens keep them below the ship.
+- **Hub Ship page:** the Workshop's `shipCallout` figure (sockets beside the hull with leader lines, whole device-pixel scale) in a column of about 53% (`.split-fig`), read-only as before (a tap shows what is fitted); the old `shipFigure` and `spreadSockets` are gone.
+- **Leftovers from 01:** a list's sub line wraps between words, up to three lines (no ellipsis cutting a word; job rows and expedition lines still unclamped). A coach highlight is cut to its sheet's screen, and its pulse rings inward there (the colony Overview tab reached onto the bezel). The highlight no longer scrolls a target that is already wholly in view (a taller Workshop detail was scrolled to centre Buy & fit, hiding the module's name).
+
+| View | Workshop Kestrel drawn, before → after | Jackal | Stats in view beside the whole ship (Kestrel / Jackal), before → after |
+|---|---|---|---|
+| 844×390, DPR 3 | 200×240 (15) → same | 208×230 (13) → same | 0 / 0% (below the ship) → 0 / 25% (detail column, scrolls on its own; the ship stays) |
+| 932×430, DPR 3 | 227×272 (17) → 240×288 (18) | 240×265 (15) → 256×283 (16) | 0 / 0% → 87 / 100% |
+| 844 / 932 Largest, DPR 2 | 200×240 (10) / 220×264 (11) → same | 192×212 (8) → 216×239 (9) / 240×265 (10) → same | 0% → Kestrel 0% (six offers fill the list), Jackal 100% |
+| 1280×720, 1920×1080 | unchanged (360×432, 480×576) | unchanged (384×424, 576×636) | unchanged (below the ship; 72% / 100%) |
+
+Workshop columns unchanged (ship 46%). Hub Ship page, ship / detail columns and the Jackal drawn, before → after: 844 300/470 px, 144×159 → 412/358, 240×265 (DPR 2; 256×283 at DPR 3); 932 300/558 → 459/399, 288×318; 1280 401/777, 192×212 → 630/548, 384×424; 1920 610/1184, 192×212 → 960/834, 576×636. Its sockets: before 34–35 px apart, 4 over the hull; after ≥46 px apart (66 at 1920), ≥44 px (64), none over the hull.
+
+Where PIP's card landed (after): the header strip on the Market, both Workshops and both Workshops at Largest, on all four views (before: Market and the phone Kestrel in the header by chance, the Kestrel at Largest folded to the chip on phones, the rest in free space); the colony recipe picker and Build tab on PC in the strip, **on phones still in free space**: the colony header's gap (after "Home rock · Dock Nine · Claim 1 of 1 · licence 1/1" and before the power, storage and credits chips) is about 160–180 px, under the 240 px minimum.
+
+### Verified
+- `node tools/qa/mobile-layout-capture.ts before|after` (`QA_SCENES=market-sell,workshop-kestrel,workshop-jackal,workshop-kestrel-largest,workshop-jackal-largest,colony-recipe,colony-build,hub-ship QA_PHONE_DPR=2`; `before` with `QA_DIST` on a clean build of e44d141 in a temporary worktree, removed afterwards), headless Chromium at 844×390 and 932×430 (touch; DPR 3 for the Workshop Kestrel and Jackal pair, DPR 2 otherwise), 1280×720 and 1920×1080. Problems found: **before 33** (29 sub lines cut short, 4 highlights past the sheet's screen), **after 0**; no console errors. New checks: where the card docked, a card covering the header's title, sub line or chips, sub lines cut short, a highlight past the sheet's screen, the stats' column and share on screen, the Ship page's columns, hull and sockets; text under the card is now clipped to its scrolling column first, as `qa:capture` does. Every after image looked at.
+- `npm run check` (95 files, 1254 tests) and `npm run build` exit 0.
+
+### Not verified
+- Not on a device or by a person; headless emulation only. `qa:capture` not run (needs the owner's approval); its coach checks are unchanged and treat a strip card as a docked card (`data-place="sheet"`), so it checks the strip by the same content rule.
+- The stats' place is chosen when the Workshop is drawn; resizing a window across 1280×720 (or turning a tablet) moves them at the next redraw, not at once.
+- Not captured: the mirrored (left-handed) layout, 1600×900, other sheets' strips (Hangar, Jobs, People, hub pages, the colony's other tabs on phones), "Why?" opened on a strip card.
+- Evidence PNGs other than the DPR 3 Workshop pair are reduced to 256 colours (no dithering) to keep the set at 17 MB.
+
 ## 2026-12-05 — room on phones: the ship and PIP's card (M6-UI-MOBILE-01, P2 HUD/UI clarity)
 
 From the owner's phone screenshots (`docs/testing/evidence/m6-ui-mobile-01/owner/`): on a landscape phone the sheets shrank to make room for PIP's card, the Workshop ship was small with sockets over the hull, and names broke mid-word. Merged into `claude/optimistic-newton-c2ems9` (merge 2efdbda). **Built, candidate.** No words, saves or game state changed; the UI only reads. Rules in DECISIONS.
@@ -28,7 +58,7 @@ Sockets: before, closest centres 34–35 px and 3–9 drawn over the hull; after
 ### Not verified
 - Not on a device or by a person; headless browser emulation only. `qa:capture` not run (brief), so its changed coach check has only been type-checked.
 - Not captured: the mirrored (left-handed) layout, 1600×900, the colony Yard tab (disabled without a yard), Expedition.
-- Left as they were: a list sub line's ellipsis can cut mid-word ("hot work i…"; names are whole); on phones the Workshop stats sit below the ship (scroll); the coach highlight on the colony Overview tab reaches past the sheet's edge (it did before).
+- Left as they were: a list sub line's ellipsis can cut mid-word ("hot work i…"; names are whole); on phones the Workshop stats sit below the ship (scroll); the coach highlight on the colony Overview tab reaches past the sheet's edge (it did before). All three addressed in M6-UI-MOBILE-02.
 
 ## 2026-12-05 — extra spots bought at a shipyard (M6-HARDPOINTS-02, P9 ships)
 

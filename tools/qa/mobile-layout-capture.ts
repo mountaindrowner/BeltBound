@@ -1,6 +1,16 @@
 /**
  * node tools/qa/mobile-layout-capture.ts <before|after>   (requires a prior `npm run build`)
  *
+ * Options (environment): QA_TICKET picks the evidence folder (default m6-ui-mobile-02; m6-ui-mobile-01 for the first
+ * set); QA_DIST previews another build's dist folder (a clean build of the base commit, for `before`); QA_SCENES is a
+ * comma list of scene names (default: every scene); QA_PHONE_DPR is the phones' device pixel ratio for every scene but
+ * the measuring Workshop pair (default 3; workshop-kestrel and workshop-jackal are always captured at 3).
+ *
+ * M6-UI-MOBILE-02 adds: workshop-kestrel-largest; hub-ship (the hub's Ship page, the Jackal, undocked); where PIP's card
+ * docked on a sheet (the header strip, free space or the chip); where the Workshop's stats are and how much of them
+ * shows beside the whole ship without scrolling; the Ship page's columns and hull; list sub lines cut short; a coach
+ * highlight reaching past its sheet's screen; and a card covering the header's title or a chip.
+ *
  * M6-UI-MOBILE-01 evidence, focused (not `npm run qa:capture`): the production build in headless Chromium at two
  * landscape phones (844x390 and 932x430, touch, 3 device pixels per CSS pixel) and two PC windows (1280x720 and
  * 1920x1080). To docs/testing/evidence/m6-ui-mobile-01/<label>/, one still per view and scene:
@@ -37,13 +47,19 @@ import type { GameState } from '../../src/domain/state.ts';
 const ROOT = resolve(import.meta.dirname, '../..');
 const LABEL = process.argv[2] ?? 'after';
 if (!/^[a-z0-9-]+$/.test(LABEL)) throw new Error(`label must be a plain word, got ${LABEL}`);
-const OUT = join(ROOT, 'docs/testing/evidence/m6-ui-mobile-01', LABEL);
+const TICKET = process.env['QA_TICKET'] ?? 'm6-ui-mobile-02';
+if (!/^[a-z0-9-]+$/.test(TICKET)) throw new Error(`QA_TICKET must be a plain word, got ${TICKET}`);
+const OUT = join(ROOT, 'docs/testing/evidence', TICKET, LABEL);
+const DIST = resolve(process.env['QA_DIST'] ?? join(ROOT, 'dist'));
+const ONLY = process.env['QA_SCENES'] ? new Set(process.env['QA_SCENES'].split(',').map((x) => x.trim())) : null;
+const PHONE_DPR = Number(process.env['QA_PHONE_DPR'] ?? 3);
+if (![1, 2, 3].includes(PHONE_DPR)) throw new Error(`QA_PHONE_DPR must be 1, 2 or 3, got ${process.env['QA_PHONE_DPR']}`);
 const PORT = Number(process.env['QA_PORT'] ?? 4187);
 if (!Number.isInteger(PORT) || PORT < 1024 || PORT > 65535) throw new Error(`QA_PORT must be a port number, got ${process.env['QA_PORT']}`);
 const BASE = `http://127.0.0.1:${PORT}/`;
 const FERRITE = 'resource.ferrite-ore';
 
-if (!existsSync(join(ROOT, 'dist/index.html'))) throw new Error('dist is missing; run `npm run build` first');
+if (!existsSync(join(DIST, 'index.html'))) throw new Error(`${DIST} has no build; run \`npm run build\` first`);
 mkdirSync(OUT, { recursive: true });
 
 const content = bundledContent();
@@ -89,6 +105,11 @@ function jackal(except: string | null): GameState {
     s = must(s, { type: 'Install', slot, instance: `module-instance.${s.nextInstance - 1}`, expectedFitVersion: s.fitVersion });
   }
   return allLessonsBut({ ...s, credits: 20_000 }, except);
+}
+
+/** The Jackal (as above) just undocked, for the hub's Ship page. */
+function jackalFlying(): GameState {
+  return must(jackal(null), { type: 'Undock' });
 }
 
 function colony(): GameState {
@@ -152,9 +173,9 @@ async function openWith(context: BrowserContext, state: GameState, errors: strin
 
 type R = { left: number; top: number; right: number; bottom: number };
 interface Measure {
-  coach: { id: string; target: string; place: string; card: R | null; chip: R | null; targetRect: R | null; tabBar: R | null; problems: string[] };
-  names: { checked: number; problems: string[] };
-  workshop: null | { columns: number[]; columnShare: number[]; hull: { w: number; h: number } | null; scale: string | null; sockets: number; minSocket: number; minGap: number; overHull: number };
+  coach: { id: string; target: string; place: string; dock: string; card: R | null; chip: R | null; targetRect: R | null; tabBar: R | null; problems: string[] };
+  names: { checked: number; subs: number; problems: string[] };
+  workshop: null | { page: string; columns: number[]; columnShare: number[]; hull: { w: number; h: number } | null; scale: string | null; dpr: string | null; sockets: number; minSocket: number; minGap: number; overHull: number; hullShown: number; stats: null | { column: string; shown: number } };
 }
 
 /** Everything measured in the page: the coach card against what it must not cover, list names, and the Workshop. */
@@ -192,10 +213,24 @@ async function measure(page: Page, flight: boolean): Promise<Measure> {
         return b.width > 0 ? { left: b.left, top: b.top, right: b.right, bottom: b.bottom } : null;
       };
       // Buttons, prices and the ship by their boxes; names, titles and kinds by their words.
-      for (const el of Array.from(document.querySelectorAll('#panel .li-label, #panel .li-badge, #panel button, #panel .dt-head h3, #panel .dt-kind, #panel .ship-fig'))) {
-        const r = el.matches('button, .ship-fig') ? rect(el) : textRect(el);
-        if (r && overlap(shown, r) > 4) problems.push(`card covers ${el.className || el.tagName}: "${(el.textContent ?? '').trim().slice(0, 30)}"`);
+      for (const el of Array.from(document.querySelectorAll('#panel .li-label, #panel .li-badge, #panel button, #panel .dt-head h3, #panel .dt-kind, #panel .ship-fig, #panel .fr-title h2, #panel .fr-sub, #panel .fr-chip'))) {
+        const whole = el.matches('button, .ship-fig, .fr-chip') ? rect(el) : textRect(el);
+        // Clipped to its scrolling column first (M6-UI-MOBILE-02), as qa:capture does: words scrolled out of view are
+        // not under the card.
+        const c = rect(el.closest('.ld-list, .ld-detail, .scroll, .fr-body'));
+        const r = whole && c ? { left: Math.max(whole.left, c.left), top: Math.max(whole.top, c.top), right: Math.min(whole.right, c.right), bottom: Math.min(whole.bottom, c.bottom) } : whole;
+        if (r && r.right > r.left && r.bottom > r.top && overlap(shown, r) > 4) problems.push(`card covers ${el.className || el.tagName}: "${(el.textContent ?? '').trim().slice(0, 30)}"`);
       }
+    }
+    // The highlight stays on its sheet's screen (inside the bezel).
+    const frameEl = document.querySelector<HTMLElement>('#panel .frame');
+    const spotEl = document.getElementById('coach-spot');
+    if (frameEl && rect(frameEl) && spotEl && rect(spotEl)) {
+      const f = frameEl.getBoundingClientRect();
+      const screen = { left: f.left + frameEl.clientLeft, top: f.top + frameEl.clientTop, right: f.left + frameEl.clientLeft + frameEl.clientWidth, bottom: f.top + frameEl.clientTop + frameEl.clientHeight };
+      const sp = rect(spotEl)!;
+      const past = Math.max(screen.left - sp.left, screen.top - sp.top, sp.right - screen.right, sp.bottom - screen.bottom);
+      if (past > 0.5) problems.push(`highlight reaches ${Math.round(past)} px past the sheet's screen`);
     }
     if (shipAt && shown) {
       const s = { left: shipAt.x - 24, top: shipAt.y - 24, right: shipAt.x + 24, bottom: shipAt.y + 24 };
@@ -242,10 +277,25 @@ async function measure(page: Page, flight: boolean): Promise<Measure> {
         }
       }
     }
-    // The Workshop: columns, the hull's drawn size (the canvas's opaque pixels), sockets.
+    // Sub lines under names: never cut short (M6-UI-MOBILE-02; before, one line with an ellipsis that could cut a word).
+    let subs = 0;
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>('#panel .li-sub'))) {
+      if (!rect(el)) continue;
+      subs++;
+      if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) names.push(`sub line cut short: "${(el.textContent ?? '').trim()}"`);
+    }
+    // The Workshop or the hub's Ship page: columns, the hull's drawn size (the canvas's opaque pixels), sockets, and
+    // how much of the hull and of the stats show at once (each clipped to its scrolling column).
     let workshop: Measure['workshop'] = null;
-    const ws = document.querySelector('#panel .ld.workshop');
+    const ws = document.querySelector('#panel .ld.workshop') ?? document.querySelector('#panel .split-fig');
     if (ws) {
+      const shownShare = (el: Element | null): number => {
+        if (!el || !rect(el)) return 0;
+        const r = el.getBoundingClientRect();
+        const c = el.parentElement?.closest('.ld-list, .ld-detail, .scroll, .fig-col')?.getBoundingClientRect() ?? r;
+        const vis = Math.max(0, Math.min(r.bottom, c.bottom) - Math.max(r.top, c.top)) * Math.max(0, Math.min(r.right, c.right) - Math.max(r.left, c.left));
+        return Math.round((vis / Math.max(1, r.width * r.height)) * 100);
+      };
       const cols = Array.from(ws.children).map((c) => (c as HTMLElement).getBoundingClientRect().width);
       const total = ws.getBoundingClientRect().width;
       const canvas = ws.querySelector<HTMLCanvasElement>('.ship-fig canvas');
@@ -271,11 +321,16 @@ async function measure(page: Page, flight: boolean): Promise<Measure> {
       }
       // Sockets drawn over the hull: their visible plate (the middle 26 px) inside the hull's box.
       const overHull = hullRect ? sockets.filter((s) => overlap({ left: s.left + 9, top: s.top + 9, right: s.right - 9, bottom: s.bottom - 9 }, hullRect!) > 0).length : 0;
-      workshop = { columns: cols.map(Math.round), columnShare: cols.map((c) => Math.round((c / total) * 100)), hull, scale: canvas?.dataset['scale'] ?? null, sockets: sockets.length, minSocket: sockets.length ? Math.round(Math.min(...sockets.map((s) => Math.min(s.width, s.height)))) : 0, minGap: Number.isFinite(minGap) ? Math.round(minGap) : 0, overHull };
+      const statsEl = ws.querySelector('#ship-stats, #ship-status-stats');
+      const statsCol = statsEl?.closest('.ws-ship') ? 'ship' : statsEl?.closest('.ld-detail') ? 'detail' : statsEl?.closest('.ld-list') ? 'list' : statsEl ? 'other' : 'none';
+      // The hull's share on screen: its opaque box against its column's visible area.
+      const col = canvas?.closest('.ld-list, .fig-col')?.getBoundingClientRect() ?? null;
+      const hullShown = hullRect && col ? Math.round((Math.max(0, Math.min(hullRect.bottom, col.bottom) - Math.max(hullRect.top, col.top)) * Math.max(0, Math.min(hullRect.right, col.right) - Math.max(hullRect.left, col.left)) * 100) / Math.max(1, (hullRect.right - hullRect.left) * (hullRect.bottom - hullRect.top))) : 0;
+      workshop = { page: ws.matches('.split-fig') ? 'ship' : 'workshop', columns: cols.map(Math.round), columnShare: cols.map((c) => Math.round((c / total) * 100)), hull, scale: canvas?.dataset['scale'] ?? null, dpr: canvas?.dataset['dpr'] ?? null, sockets: sockets.length, minSocket: sockets.length ? Math.round(Math.min(...sockets.map((s) => Math.min(s.width, s.height)))) : 0, minGap: Number.isFinite(minGap) ? Math.round(minGap) : 0, overHull, hullShown, stats: statsEl ? { column: statsCol, shown: shownShare(statsEl) } : null };
     }
     return {
-      coach: { id: document.body.dataset['coach'] ?? '', target: document.body.dataset['coachTarget'] ?? '', place: document.getElementById('coach')?.dataset['place'] ?? '', card, chip, targetRect, tabBar, problems },
-      names: { checked, problems: names },
+      coach: { id: document.body.dataset['coach'] ?? '', target: document.body.dataset['coachTarget'] ?? '', place: document.getElementById('coach')?.dataset['place'] ?? '', dock: card ? (document.getElementById('coach')?.dataset['dock'] ?? '') : chip ? 'chip' : '', card, chip, targetRect, tabBar, problems },
+      names: { checked, subs, problems: names },
       workshop,
     };
   }, ship);
@@ -283,6 +338,8 @@ async function measure(page: Page, flight: boolean): Promise<Measure> {
 
 interface Scene {
   readonly name: string;
+  /** Captured at 3 device pixels per CSS pixel on the phones whatever QA_PHONE_DPR says (the pixel-scale measurement). */
+  readonly measuring?: boolean;
   readonly state: () => GameState;
   readonly prepare: (page: Page) => Promise<void>;
   readonly flight?: boolean;
@@ -298,8 +355,8 @@ const tapIf = async (page: Page, selector: string): Promise<void> => {
 const SCENES: readonly Scene[] = [
   { name: 'market-sell', state: () => onboarding('sell', { [FERRITE]: 50 }), prepare: async (p) => tapIf(p, '#tab-trade') },
   { name: 'market-sell-largest', state: () => onboarding('sell', { [FERRITE]: 50 }), prepare: async (p) => tapIf(p, '#tab-trade'), textSize: 'largest' },
-  { name: 'workshop-kestrel', state: () => ({ ...onboarding('fit', {}), credits: 2_500 }), prepare: async (p) => tapIf(p, '#tab-workshop') },
-  { name: 'workshop-jackal', state: () => jackal('lesson.extra-spots'), prepare: async (p) => tapIf(p, '#tab-workshop') },
+  { name: 'workshop-kestrel', state: () => ({ ...onboarding('fit', {}), credits: 2_500 }), prepare: async (p) => tapIf(p, '#tab-workshop'), measuring: true },
+  { name: 'workshop-jackal', state: () => jackal('lesson.extra-spots'), prepare: async (p) => tapIf(p, '#tab-workshop'), measuring: true },
   // The fold to PIP's chip, forced: the card's words drawn three times larger leave it no free space on the sheet.
   {
     name: 'workshop-kestrel-chip',
@@ -310,6 +367,15 @@ const SCENES: readonly Scene[] = [
     },
   },
   { name: 'workshop-jackal-largest', state: () => jackal('lesson.extra-spots'), prepare: async (p) => tapIf(p, '#tab-workshop'), textSize: 'largest' },
+  { name: 'workshop-kestrel-largest', state: () => ({ ...onboarding('fit', {}), credits: 2_500 }), prepare: async (p) => tapIf(p, '#tab-workshop'), textSize: 'largest' },
+  {
+    name: 'hub-ship',
+    state: jackalFlying,
+    prepare: async (p) => {
+      await p.locator('#btn-pause').tap();
+      await p.locator('#btn-ship').tap();
+    },
+  },
   {
     name: 'colony-recipe',
     state: colony,
@@ -338,7 +404,7 @@ const SCENES: readonly Scene[] = [
 ];
 
 async function main(): Promise<void> {
-  const server = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
+  const server = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--outDir', DIST, '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
   const log: string[] = [];
   const errors: string[] = [];
   const all: Record<string, Measure> = {};
@@ -354,7 +420,9 @@ async function main(): Promise<void> {
     ];
     for (const view of views) {
       for (const scene of SCENES) {
-        const context = await browser.newContext(view.options);
+        if (ONLY && !ONLY.has(scene.name)) continue;
+        const phone = 'isMobile' in view.options && view.options.isMobile === true;
+        const context = await browser.newContext(phone ? { ...view.options, deviceScaleFactor: scene.measuring ? 3 : PHONE_DPR } : view.options);
         const page = await openWith(context, scene.state(), errors, scene.textSize ?? null);
         await scene.prepare(page);
         await page.waitForTimeout(900);
@@ -364,13 +432,13 @@ async function main(): Promise<void> {
         all[`${view.name}/${scene.name}`] = m;
         const c = m.coach;
         const rr = (r: R | null): string => (r ? `${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.right - r.left)}x${Math.round(r.bottom - r.top)}` : 'none');
-        log.push(`${file}: coach ${c.id || 'none'} -> ${c.target || 'none'} (${c.place || (c.chip ? 'chip' : '-')}), card ${rr(c.card)}${c.chip ? `, chip ${rr(c.chip)}` : ''}, target ${rr(c.targetRect)}`);
+        log.push(`${file}: coach ${c.id || 'none'} -> ${c.target || 'none'} (${c.place || (c.chip ? 'chip' : '-')}${c.dock ? `, ${c.dock}` : ''}), card ${rr(c.card)}${c.chip ? `, chip ${rr(c.chip)}` : ''}, target ${rr(c.targetRect)}`);
         for (const p of c.problems) log.push(`  COACH: ${p}`);
-        log.push(`  names checked ${m.names.checked}${m.names.problems.length === 0 ? ', all whole' : ''}`);
+        log.push(`  names checked ${m.names.checked}, sub lines ${m.names.subs}${m.names.problems.length === 0 ? ', all whole' : ''}`);
         for (const p of m.names.problems) log.push(`  NAME: ${p}`);
         if (m.workshop) {
           const w = m.workshop;
-          log.push(`  workshop columns ${w.columns.join(' | ')} px (${w.columnShare.join(' / ')} %), hull drawn ${w.hull ? `${w.hull.w}x${w.hull.h}` : '?'} CSS px, scale ${w.scale ?? 'n/a'}, ${w.sockets} sockets, smallest ${w.minSocket} px, closest centres ${w.minGap} px, ${w.overHull} drawn over the hull`);
+          log.push(`  ${w.page} columns ${w.columns.join(' | ')} px (${w.columnShare.join(' / ')} %), hull drawn ${w.hull ? `${w.hull.w}x${w.hull.h}` : '?'} CSS px (${w.hullShown}% on screen), scale ${w.scale ?? 'n/a'} at DPR ${w.dpr ?? '?'}, ${w.sockets} sockets, smallest ${w.minSocket} px, closest centres ${w.minGap} px, ${w.overHull} drawn over the hull${w.stats ? `; stats in the ${w.stats.column} column, ${w.stats.shown}% on screen` : ''}`);
         }
         failures += c.problems.length + m.names.problems.length;
         if (c.chip) {

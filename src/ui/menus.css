@@ -471,14 +471,17 @@
 }
 
 .li-sub {
-  display: block;
-  /* Its own width is no reason to widen the row: it ends in an ellipsis instead. */
+  /* Its own width is no reason to widen the row. M6-UI-MOBILE-02: it wraps between words to a second line rather than
+     an ellipsis cutting a word ("hot work i…"), up to three lines like the name. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
   contain: inline-size;
   font-size: 0.8em;
   color: var(--steel-3);
-  white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .li-sub.good,
@@ -837,9 +840,11 @@
   border: 2px solid var(--ochre-4);
 }
 
+/* The hub's Ship page (M6-UI-MOBILE-02): the ship's column is the larger, about 54% of the sheet, with the Workshop's
+   figure (src/ui/hub.ts shipCallout) filling it; the detail takes the rest. */
 .split-fig {
   display: grid;
-  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(240px, 1fr);
   height: 100%;
   min-height: 0;
 }
@@ -849,6 +854,13 @@
   place-items: center;
   border-right: 1px solid var(--line);
   padding: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.fig-col > .ship-fig.callout {
+  place-self: stretch;
+  margin: 0;
 }
 
 .stat-bars {
@@ -1006,7 +1018,9 @@
 }
 
 .job-row .li-sub {
+  display: block;
   white-space: normal;
+  -webkit-line-clamp: none;
 }
 
 /* A recipe, route or plan is read whole: its line wraps between words and is never cut; its button gives way first. */
@@ -1290,6 +1304,38 @@
   margin: 0 0 8px;
 }
 
+/* M6-UI-MOBILE-02 (owner: "Stats go to the right hand column"): on phones and tablets the stats sit in the column
+   right of the ship (src/ui/station.ts workshopPage), so the ship takes its whole column with nothing below it. */
+.ld.workshop.stats-beside > .ws-ship {
+  padding-bottom: 8px;
+}
+
+.ld.workshop.stats-beside .ship-fig.callout {
+  flex: 1 1 0;
+  height: auto;
+  margin: 0;
+}
+
+.ws-stats {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.ld-list > .ws-stats {
+  margin: 10px 4px 0;
+}
+
+.ws-stats .stats6 {
+  grid-template-columns: repeat(auto-fill, minmax(5.4em, 1fr));
+}
+
+.ws-stats .note {
+  margin: 0;
+}
+
 .ship-fig.callout .leaders {
   position: absolute;
   inset: 0;
@@ -1372,6 +1418,11 @@
   white-space: normal;
 }
 
+.exp-head .li-sub {
+  display: block;
+  -webkit-line-clamp: none;
+}
+
 .exp-cols {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1397,7 +1448,9 @@
 }
 
 .exp-line .li-sub {
+  display: block;
   white-space: normal;
+  -webkit-line-clamp: none;
 }
 
 .exp-line.good { color: var(--teal-3); }
@@ -1728,7 +1781,7 @@ body:not(.reduce-motion) .dialogue-frame .dlg-next {
   }
 
   :root[data-text-size='largest'] .split-fig {
-    grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 
@@ -1938,7 +1991,11 @@ body.reduce-motion .fr-bottom-item {
 
 
   .split-fig {
-    grid-template-columns: minmax(max-content, 34%) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(18em, 1fr);
+  }
+
+  .fig-col > .ship-fig.callout {
+    place-self: center stretch;
   }
 
   .ld-list {

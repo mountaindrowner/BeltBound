@@ -37,11 +37,26 @@ const CELL = 6;
 /** What a card on a sheet keeps clear of everything it must not cover, and of its target (CSS px). */
 const CLEAR = 4;
 const TARGET_CLEAR = 10;
+/** The narrowest header strip the card is tried in (CSS px at the phone type scale). */
+const STRIP_MIN = 240;
 const rectOf = (node: Element | null): Rect | null => {
   if (!node) return null;
   const r = node.getBoundingClientRect();
   return r.width > 0 && r.height > 0 ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null;
 };
+
+/**
+ * `r` cut to the screen of the sheet `node` is on (the frame's padding box, inside its bezel); unchanged off a sheet.
+ * Presentation only (M6-UI-MOBILE-02).
+ */
+function toSheet(node: Element, r: Rect): Rect {
+  const frame = node.closest<HTMLElement>('#panel .frame');
+  if (!frame) return r;
+  const f = frame.getBoundingClientRect();
+  const left = f.left + frame.clientLeft;
+  const top = f.top + frame.clientTop;
+  return { left: Math.max(r.left, left), top: Math.max(r.top, top), right: Math.min(r.right, left + frame.clientWidth), bottom: Math.min(r.bottom, top + frame.clientHeight) };
+}
 
 /** The coach's face: the coach speaker's portrait through the same speaker → portrait mapping as dialogue, or null. */
 export function coachPortrait(book: PortraitBook): HTMLElement | null {
@@ -70,7 +85,7 @@ export class Coach {
   private readonly chip = h('button', { type: 'button', id: 'coach-chip', class: 'coach-chip', hidden: true, 'aria-expanded': 'false' });
   private chipOpen = false;
   /** Where the card (or chip) sits on the current sheet, and what it was placed for. */
-  private sheetSpot: { key: string; mode: 'card' | 'chip'; x: number; y: number; w: number } | null = null;
+  private sheetSpot: { key: string; mode: 'card' | 'chip'; dock: 'strip' | 'space'; x: number; y: number; w: number } | null = null;
   private sheetScan = 0;
   private shown: CoachCard | null = null;
   private shownKey = '';
@@ -273,18 +288,30 @@ export class Coach {
       const key = `${this.shown?.id}|${point.selectors.join(',')}`;
       if (key !== this.elementKey) {
         this.elementKey = key;
-        element.scrollIntoView({ block: 'center', inline: 'nearest' });
+        // Only when it is not wholly in view already (M6-UI-MOBILE-02: a taller Workshop detail with the stats under
+        // it was scrolled to centre its button, hiding the module's name above).
+        const box = rectOf(element);
+        const view = rectOf(element.closest('.ld-list, .ld-detail, .scroll, .body'));
+        const whole = box !== null && box.top >= Math.max(0, view?.top ?? 0) && box.bottom <= Math.min(window.innerHeight, view?.bottom ?? Infinity) && box.left >= 0 && box.right <= window.innerWidth;
+        if (!whole) element.scrollIntoView({ block: 'center', inline: 'nearest' });
       }
       // Inside a scrolling panel, the frame stops at the panel's edge like the rows do.
       const clip = rectOf(element.closest('.ld-list, .ld-detail, .scroll, .body'));
       const within = (x: Rect): Rect => (clip ? { left: Math.max(x.left, clip.left), top: Math.max(x.top, clip.top), right: Math.min(x.right, clip.right), bottom: Math.min(x.bottom, clip.bottom) } : x);
       const r = within(rectOf(element)!);
-      this.box(this.spot, r, clip ? 2 : 4);
+      // On a sheet the frame stops at the sheet's screen, never reaching onto its bezel (M6-UI-MOBILE-02: the colony
+      // Overview tab's frame reached past the sheet's edge).
+      const pad = clip ? 2 : 4;
+      const padded = { left: r.left - pad, top: r.top - pad, right: r.right + pad, bottom: r.bottom + pad };
+      const onSheet = toSheet(element, padded);
+      this.box(this.spot, onSheet, 0);
+      // Cut at the sheet's edge: its pulse rings inward there, so it does not reach onto the bezel either.
+      this.spot.classList.toggle('at-edge', onSheet.left !== padded.left || onSheet.top !== padded.top || onSheet.right !== padded.right || onSheet.bottom !== padded.bottom);
       // A lit slot: the old sheet's slot box, or (M5-UI-02) the socket on the Workshop's ship the module snaps onto.
       const socket = element.getAttribute('data-slot');
       const slot = point.lit ? (element.closest('.slot') ?? (socket ? document.querySelector(`[data-socket="${socket}"]`) : null)) : null;
       const sr = rectOf(slot);
-      if (sr) this.box(this.lit, slot?.classList.contains('slot') ? within(sr) : sr, 0);
+      if (sr && slot) this.box(this.lit, toSheet(slot, slot.classList.contains('slot') ? within(sr) : sr), 0);
       return { left: r.left - 6, top: r.top - 6, right: r.right + 6, bottom: r.bottom + 6 };
     }
     this.elementKey = '';
@@ -326,6 +353,10 @@ export class Coach {
   private place(side: boolean, target: Rect | null): void {
     const card = this.card;
     card.classList.toggle('docked', side);
+    if (!side) {
+      card.classList.remove('strip');
+      delete card.dataset['dock'];
+    }
     card.classList.toggle('compact', this.shown?.kind === 'lesson' && !side);
     if (side) {
       card.classList.remove('faded');
@@ -430,26 +461,31 @@ export class Coach {
       card.hidden = false;
       return;
     }
-    const grid = freeGrid(area, sheetBlocks(panel, target));
-    // Still clear where it is (same card, same target)? Then it stays.
-    const keep = this.sheetSpot;
-    if (keep && keep.key === key) {
-      const h = keep.mode === 'card' ? card.offsetHeight : this.chip.offsetHeight;
-      if (grid.cost(keep.x, keep.y, keep.w, h) === 0) return;
-    }
+    const blocks = sheetBlocks(panel, target);
     const W = window.innerWidth;
     const k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-k')) || 1;
     const goal = target ? { x: (target.left + target.right) / 2, y: (target.top + target.bottom) / 2 } : { x: area.right, y: area.top };
-    // The card at a few widths, widest first (a slim strip, e.g. along the header, then narrower and taller); the first
+    card.hidden = false;
+    // The strip across the header first (M6-UI-MOBILE-02, owner: "That access strip on the top is much better").
+    if (!this.chipOpen && this.placeOnStrip(panel, area, blocks, goal.x, k, key)) return;
+    const grid = freeGrid(area, blocks);
+    // Still clear where it is (same card, same target)? Then it stays.
+    const keep = this.sheetSpot;
+    if (keep && keep.key === key && keep.dock === 'space') {
+      // The strip's try left its own width on the card: back to the width it was placed at.
+      if (keep.mode === 'card') card.style.width = `${keep.w}px`;
+      const h = keep.mode === 'card' ? card.offsetHeight : this.chip.offsetHeight;
+      if (grid.cost(keep.x, keep.y, keep.w, h) === 0) return;
+    }
+    // Else the sheet's free space: the card at a few widths, widest first (slim, then narrower and taller); the first
     // width with any clear spot wins, at the spot nearest the target.
     const widths = [Math.min(520 * k, W * 0.62), Math.min(320 * k, W * 0.42), Math.min(260 * k, W * 0.34), Math.min(210 * k, W * 0.28)].map(Math.round);
-    card.hidden = false;
     if (!this.chipOpen) {
       for (const w of widths) {
         card.style.width = `${w}px`;
         const best = grid.best(w, card.offsetHeight, goal, false);
         if (best) {
-          this.sheetSpot = { key, mode: 'card', x: best.x, y: best.y, w };
+          this.sheetSpot = { key, mode: 'card', dock: 'space', x: best.x, y: best.y, w };
           this.showOnSheet('card', best.x, best.y);
           return;
         }
@@ -466,7 +502,7 @@ export class Coach {
     this.chip.style.top = `${Math.round(spot.y)}px`;
     this.chip.classList.toggle('open', open);
     this.chip.setAttribute('aria-expanded', String(open));
-    this.sheetSpot = { key, mode: 'chip', x: spot.x, y: spot.y, w: cw };
+    this.sheetSpot = { key, mode: 'chip', dock: 'space', x: spot.x, y: spot.y, w: cw };
     if (open) {
       const w = widths[1]!;
       card.style.width = `${w}px`;
@@ -478,8 +514,48 @@ export class Coach {
     this.showOnSheet('chip', spot.x, spot.y);
   }
 
-  private showOnSheet(mode: 'card' | 'chip' | 'chip-open', x: number, y: number): void {
+  /**
+   * The slim strip across the sheet's header (M6-UI-MOBILE-02): the gap between the title (and its tabs) and the chips
+   * on the right, the header's own height. The card goes there at the gap's width (as wide as 760 px at the type's
+   * scale), as near its target's x as the gap allows, first in its usual docked look (a head row, then the line), then
+   * with the speaker and buttons in a column at its right so the line has the width for one or two lines. It fits when
+   * it is no taller than the header's inside and covers nothing on the blocked list (the title, the chips, the target
+   * and its margin); otherwise false and the free-space search runs.
+   */
+  private placeOnStrip(panel: HTMLElement, area: Rect, blocks: readonly Rect[], goalX: number, k: number, key: string): boolean {
     const card = this.card;
+    card.classList.remove('strip');
+    const head = panel.querySelector<HTMLElement>('.frame > .fr-head');
+    const space = head?.querySelector<HTMLElement>(':scope > .fr-space') ?? null;
+    if (!head || !space) return false;
+    const hr = head.getBoundingClientRect();
+    const sr = space.getBoundingClientRect();
+    const top = Math.max(area.top, hr.top + head.clientTop);
+    const bottom = Math.min(area.bottom, hr.top + head.clientTop + head.clientHeight);
+    const left = Math.max(area.left, sr.left);
+    const right = Math.min(area.right, sr.right);
+    const w = Math.round(Math.min(right - left, 760 * k));
+    if (w < Math.round(STRIP_MIN * k) || bottom - top < 24) return false;
+    const x = Math.round(Math.max(left, Math.min(right - w, goalX - w / 2)));
+    card.style.width = `${w}px`;
+    for (const compact of [false, true]) {
+      card.classList.toggle('strip', compact);
+      const hgt = card.offsetHeight;
+      if (hgt > bottom - top) continue;
+      const y = Math.round(top + (bottom - top - hgt) / 2);
+      const r = { left: x, top: y, right: x + w, bottom: y + hgt };
+      if (blocks.some((b) => r.left < b.right + CLEAR && r.right > b.left - CLEAR && r.top < b.bottom + CLEAR && r.bottom > b.top - CLEAR)) continue;
+      this.sheetSpot = { key, mode: 'card', dock: 'strip', x, y, w };
+      this.showOnSheet('card', x, y, true);
+      return true;
+    }
+    card.classList.remove('strip');
+    return false;
+  }
+
+  private showOnSheet(mode: 'card' | 'chip' | 'chip-open', x: number, y: number, strip = false): void {
+    const card = this.card;
+    card.dataset['dock'] = mode === 'card' && strip ? 'strip' : mode === 'card' ? 'space' : mode;
     card.dataset['place'] = mode === 'card' ? 'sheet' : mode;
     card.hidden = mode === 'chip';
     this.chip.hidden = mode === 'card';

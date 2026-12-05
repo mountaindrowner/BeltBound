@@ -379,6 +379,22 @@ body.reduce-motion #coach-stick .finger {
   }
 }
 
+/* M6-UI-MOBILE-02: a highlight cut at its sheet's edge pulses inward (src/ui/coach.ts toSheet). */
+#coach-spot.at-edge::after {
+  inset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion) #coach-spot.at-edge::after {
+    animation-name: coach-ping-in;
+  }
+}
+
+@keyframes coach-ping-in {
+  0% { opacity: 0.9; inset: 2px; }
+  100% { opacity: 0; inset: 10px; }
+}
+
 @keyframes coach-ping {
   0% { opacity: 0.9; inset: -2px; }
   100% { opacity: 0; inset: -12px; }
@@ -474,4 +490,59 @@ details.lesson .note {
   .coach-chip {
     zoom: var(--ui-px);
   }
+}
+
+/* M6-UI-MOBILE-02: the card in the header strip when its usual docked look is too tall there. The speaker and the
+   buttons stack in a column at the right, so the line has the rest of the width (one or two lines). */
+.coach-card.docked.strip {
+  align-items: center;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+/* The middle 28 px of PIP's crop, at the same whole-pixel scale (2x on a desktop monitor), so the strip fits a header. */
+.coach-card.docked.strip .coach-face {
+  width: 28px;
+  height: 28px;
+}
+
+.coach-card.docked.strip .coach-face > .coach-avatar {
+  margin: -10px;
+}
+
+.coach-card.docked.strip .coach-face > .coach-avatar.portrait-frame {
+  margin: -11px;
+}
+
+.coach-card.docked.strip .coach-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 10px;
+  align-items: center;
+}
+
+.coach-card.docked.strip .coach-head {
+  display: contents;
+}
+
+.coach-card.docked.strip .coach-speaker {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: right;
+}
+
+.coach-card.docked.strip .coach-actions {
+  grid-column: 2;
+  grid-row: 2;
+  justify-content: flex-end;
+}
+
+.coach-card.docked.strip .coach-line {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  margin: 0;
+}
+
+.coach-card.docked.strip .coach-detail {
+  grid-column: 1 / -1;
 }

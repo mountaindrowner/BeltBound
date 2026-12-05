@@ -119,76 +119,6 @@ export interface SocketMark {
 
 const SOCKET_ICON: Record<string, HudIcon> = { weapon: 'attack', mining: 'mine', utility: 'workshop' };
 
-/** Closest two socket centres may sit (CSS px): more than half a 44 px socket, so a tap on either centre hits that one. */
-const SOCKET_GAP = 34;
-
-/**
- * Push sockets whose anchors sit closer than SOCKET_GAP apart (two extra spots side by side, two emitters at the nose)
- * away from each other until each centre is its own, inside the figure. Small moves; the order of `at` is kept.
- */
-function spreadSockets(at: { x: number; y: number }[], box: number): void {
-  const edge = 16;
-  for (let pass = 0; pass < 12; pass++) {
-    let moved = false;
-    for (let i = 0; i < at.length; i++) {
-      for (let j = i + 1; j < at.length; j++) {
-        const a = at[i]!;
-        const b = at[j]!;
-        let dx = b.x - a.x;
-        let dy = b.y - a.y;
-        let d = Math.hypot(dx, dy);
-        if (d >= SOCKET_GAP) continue;
-        if (d < 0.5) [dx, dy, d] = [1, 0, 1];
-        const push = (SOCKET_GAP - d) / 2 + 0.5;
-        a.x -= (dx / d) * push;
-        a.y -= (dy / d) * push;
-        b.x += (dx / d) * push;
-        b.y += (dy / d) * push;
-        moved = true;
-      }
-    }
-    for (const p of at) {
-      p.x = Math.max(edge, Math.min(box - edge, p.x));
-      p.y = Math.max(edge, Math.min(box - edge, p.y));
-    }
-    if (!moved) return;
-  }
-}
-
-/**
- * The ship as a silhouette with its sockets (the Ship page and the Workshop): the sprite at a whole scale, each socket
- * on the art anchor named after its slot when there is one, otherwise beside the hull. Tapping a socket only selects it.
- */
-export function shipFigure(host: PanelHost, hullId: string, fitted: readonly string[], sockets: readonly SocketMark[], box: number): HTMLElement {
-  const id = shipSprite(host.game.content, hullId, fitted);
-  const meta = host.sprite(id);
-  const wrap = h('div', { class: 'ship-fig', style: `width:${box}px;height:${box}px` }, spritePicture(id, box, 'ship'));
-  const k = meta ? Math.max(1, Math.min(4, Math.floor((box - 16) / Math.max(meta.size[0], meta.size[1])))) : 1;
-  const left = meta ? (box - meta.size[0] * k) / 2 : box / 2;
-  const top = meta ? (box - meta.size[1] * k) / 2 : box / 2;
-  let spare = 0;
-  const loose = sockets.filter((s) => !meta?.anchors.some((a) => a.id === s.slot)).length;
-  const at = sockets.map((s) => {
-    const a = meta?.anchors.find((x) => x.id === s.slot);
-    if (a && meta) return { x: left + (meta.pivot[0] + a.x) * k, y: top + (meta.pivot[1] + a.y) * k };
-    // Beside the hull: alternate sides, spread down the height.
-    const i = spare++;
-    return { x: i % 2 === 0 ? 20 : box - 20, y: 24 + Math.floor(i / 2) * Math.min(48, (box - 48) / Math.max(1, Math.ceil(loose / 2) - 1 || 1)) };
-  });
-  spreadSockets(at, box);
-  sockets.forEach((s, i) => {
-    const { x, y } = at[i]!;
-    wrap.append(
-      h(
-        'button',
-        { type: 'button', class: `socket${s.selected ? ' on' : ''}${s.filled ? ' filled' : ''}${s.locked ? ' locked' : ''}`, 'data-socket': s.slot, ...(s.locked ? { 'data-extra-spot': s.slot } : {}), 'aria-pressed': String(s.selected), 'aria-label': `${s.slot}: ${s.label}`, title: `${s.slot}: ${s.label}`, style: `left:${Math.round(x)}px;top:${Math.round(y)}px`, click: s.onClick },
-        ico(s.locked ? 'lock' : (SOCKET_ICON[s.type] ?? 'workshop')),
-      ),
-    );
-  });
-  return wrap;
-}
-
 /**
  * The Workshop's socket buttons beside the ship (M6-UI-MOBILE-01): rows 2 px and lanes 6 px further apart than a button
  * is wide (44 px on a phone, 64 px on a desktop monitor, from menus.css), 10 px clear of the hull, the hull at most
@@ -204,7 +134,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
  * line with a tick, so neither hides the other. A socket goes to the side of the hull its anchor is on (centre-line
  * anchors fill the shorter side), in the anchors' top-to-bottom order, pushed apart to 46 px rows; a side with more
  * sockets than rows uses a second, staggered lane. Laid out when the column is measured and again when it resizes.
- * Tapping a socket only selects it, as on shipFigure.
+ * Tapping a socket only selects it. Also the hub's Ship page (M6-UI-MOBILE-02).
  */
 export function shipCallout(host: PanelHost, hullId: string, fitted: readonly string[], sockets: readonly SocketMark[]): HTMLElement {
   const id = shipSprite(host.game.content, hullId, fitted);
@@ -595,7 +525,9 @@ function shipPage(host: PanelHost): HTMLElement {
   const view = selectShipStatus(game.content, game.state);
   const focus = host.mem.get('ship.socket') ?? null;
   const socket = view.sockets.find((s) => s.slot === focus) ?? null;
-  const fig = shipFigure(host, view.hullId, view.fitted, view.sockets.map((s) => ({ slot: s.slot, type: s.type, label: s.module ?? 'empty', selected: s.slot === focus, filled: s.module !== null, onClick: () => { host.mem.set('ship.socket', s.slot); host.rerender(); } })), picBox(220, 1.5));
+  // M6-UI-MOBILE-02 (owner: "Yes" to the Workshop's figure here): the ship as large as its column allows at a whole
+  // device scale, its sockets beside it with leader lines. Tapping a socket only shows what is fitted there.
+  const fig = shipCallout(host, view.hullId, view.fitted, view.sockets.map((s) => ({ slot: s.slot, type: s.type, label: s.module ?? 'empty', selected: s.slot === focus, filled: s.module !== null, onClick: () => { host.mem.set('ship.socket', s.slot); host.rerender(); } })));
   const bar = (iconName: IconName, share: number, tone: 'hull' | 'shield' | 'heat' | 'dim', text: string, id?: string): HTMLElement => h('div', { class: 'stat-bar', id }, ico(iconName), meter(share, tone, true), h('span', {}, text));
   const bars = h(
     'div',

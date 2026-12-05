@@ -1,0 +1,1603 @@
+{
+ "phone-844/market-sell": {
+  "coach": {
+   "id": "sell",
+   "target": "element:#btn-sell-all",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 124,
+    "top": 10,
+    "right": 644,
+    "bottom": 62.65625
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 12,
+    "top": 91,
+    "right": 255,
+    "bottom": 139
+   },
+   "tabBar": {
+    "left": 6,
+    "top": 339,
+    "right": 838,
+    "bottom": 384
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 14,
+   "subs": 13,
+   "problems": []
+  },
+  "workshop": null
+ },
+ "phone-844/workshop-kestrel": {
+  "coach": {
+   "id": "fit",
+   "target": "element:button[data-module=\"module.utility.cargo-rack\"][data-slot=\"utility-1\"]:not([disabled])",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 220,
+    "top": 10,
+    "right": 740,
+    "bottom": 62.65625
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 617,
+    "top": 269,
+    "right": 803,
+    "bottom": 317
+   },
+   "tabBar": {
+    "left": 6,
+    "top": 339,
+    "right": 838,
+    "bottom": 384
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 6,
+   "subs": 0,
+   "problems": []
+  },
+  "workshop": {
+   "page": "workshop",
+   "columns": [
+    383,
+    216,
+    233
+   ],
+   "columnShare": [
+    46,
+    26,
+    28
+   ],
+   "hull": {
+    "w": 200,
+    "h": 240
+   },
+   "scale": "15",
+   "dpr": "3",
+   "sockets": 6,
+   "minSocket": 44,
+   "minGap": 46,
+   "overHull": 0,
+   "hullShown": 100,
+   "stats": {
+    "column": "ship",
+    "shown": 0
+   }
+  }
+ },
+ "phone-844/workshop-jackal": {
+  "coach": {
+   "id": "lesson.extra-spots",
+   "target": "element:button[data-extra-spot]",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 388,
+    "top": 148,
+    "right": 598,
+    "bottom": 247.625
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 33,
+    "top": 176,
+    "right": 81,
+    "bottom": 224
+   },
+   "tabBar": {
+    "left": 6,
+    "top": 339,
+    "right": 838,
+    "bottom": 384
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 1,
+   "subs": 0,
+   "problems": []
+  },
+  "workshop": {
+   "page": "workshop",
+   "columns": [
+    383,
+    216,
+    233
+   ],
+   "columnShare": [
+    46,
+    26,
+    28
+   ],
+   "hull": {
+    "w": 208,
+    "h": 230
+   },
+   "scale": "13",
+   "dpr": "3",
+   "sockets": 9,
+   "minSocket": 44,
+   "minGap": 46,
+   "overHull": 0,
+   "hullShown": 100,
+   "stats": {
+    "column": "ship",
+    "shown": 0
+   }
+  }
+ },
+ "phone-844/workshop-jackal-largest": {
+  "coach": {
+   "id": "lesson.extra-spots",
+   "target": "element:button[data-extra-spot]",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 418,
+    "top": 148,
+    "right": 738,
+    "bottom": 246.03125
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 58,
+    "top": 175,
+    "right": 106,
+    "bottom": 223
+   },
+   "tabBar": {
+    "left": 6,
+    "top": 336,
+    "right": 838,
+    "bottom": 384
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 1,
+   "subs": 0,
+   "problems": []
+  },
+  "workshop": {
+   "page": "workshop",
+   "columns": [
+    416,
+    416,
+    0
+   ],
+   "columnShare": [
+    50,
+    50,
+    0
+   ],
+   "hull": {
+    "w": 192,
+    "h": 212
+   },
+   "scale": "8",
+   "dpr": "2",
+   "sockets": 9,
+   "minSocket": 44,
+   "minGap": 46,
+   "overHull": 0,
+   "hullShown": 100,
+   "stats": {
+    "column": "ship",
+    "shown": 0
+   }
+  }
+ },
+ "phone-844/workshop-kestrel-largest": {
+  "coach": {
+   "id": "fit",
+   "target": "element:button[data-module=\"module.utility.cargo-rack\"][data-slot=\"utility-1\"]:not([disabled])",
+   "place": "chip",
+   "dock": "chip",
+   "card": null,
+   "chip": {
+    "left": 688,
+    "top": 10,
+    "right": 732,
+    "bottom": 54
+   },
+   "targetRect": {
+    "left": 58,
+    "top": 175,
+    "right": 106,
+    "bottom": 223
+   },
+   "tabBar": {
+    "left": 6,
+    "top": 336,
+    "right": 838,
+    "bottom": 384
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 6,
+   "subs": 0,
+   "problems": []
+  },
+  "workshop": {
+   "page": "workshop",
+   "columns": [
+    416,
+    416,
+    0
+   ],
+   "columnShare": [
+    50,
+    50,
+    0
+   ],
+   "hull": {
+    "w": 200,
+    "h": 240
+   },
+   "scale": "10",
+   "dpr": "2",
+   "sockets": 6,
+   "minSocket": 44,
+   "minGap": 46,
+   "overHull": 0,
+   "hullShown": 87,
+   "stats": {
+    "column": "ship",
+    "shown": 0
+   }
+  }
+ },
+ "phone-844/hub-ship": {
+  "coach": {
+   "id": "",
+   "target": "",
+   "place": "",
+   "dock": "",
+   "card": null,
+   "chip": null,
+   "targetRect": null,
+   "tabBar": null,
+   "problems": []
+  },
+  "names": {
+   "checked": 0,
+   "subs": 0,
+   "problems": []
+  },
+  "workshop": {
+   "page": "ship",
+   "columns": [
+    300,
+    470
+   ],
+   "columnShare": [
+    39,
+    61
+   ],
+   "hull": {
+    "w": 144,
+    "h": 159
+   },
+   "scale": null,
+   "dpr": null,
+   "sockets": 7,
+   "minSocket": 44,
+   "minGap": 34,
+   "overHull": 4,
+   "hullShown": 100,
+   "stats": {
+    "column": "detail",
+    "shown": 100
+   }
+  }
+ },
+ "phone-844/colony-recipe": {
+  "coach": {
+   "id": "lesson.recipe",
+   "target": "element:button[data-recipe]:not([disabled])",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 509,
+    "top": 77,
+    "right": 829,
+    "bottom": 145.3125
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 759,
+    "top": 169,
+    "right": 818,
+    "bottom": 217
+   },
+   "tabBar": {
+    "left": 7,
+    "top": 338,
+    "right": 837,
+    "bottom": 383
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 8,
+   "subs": 3,
+   "problems": []
+  },
+  "workshop": null
+ },
+ "phone-844/colony-build": {
+  "coach": {
+   "id": "lesson.recipe",
+   "target": "element:#colony-tab-overview",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 305,
+    "top": 227,
+    "right": 825,
+    "bottom": 295.3125
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 3,
+    "top": 335,
+    "right": 149,
+    "bottom": 387
+   },
+   "tabBar": {
+    "left": 7,
+    "top": 338,
+    "right": 837,
+    "bottom": 383
+   },
+   "problems": [
+    "highlight reaches 4 px past the sheet's screen"
+   ]
+  },
+  "names": {
+   "checked": 13,
+   "subs": 13,
+   "problems": [
+    "sub line cut short: \"Needs a smelter licence: hot work in the Reach is licensed\"",
+    "sub line cut short: \"Needs a chemical licence: reactive work in the Reach is licensed\"",
+    "sub line cut short: \"Needs 8 alloy plates + 3 glass in storage\"",
+    "sub line cut short: \"Needs a shield array plan: projector fields are licensed work\"",
+    "sub line cut short: \"Needs a trade dock licence: automated trade in the Reach is licensed\"",
+    "sub line cut short: \"Needs a fusion licence: reactors in the Reach are licensed\"",
+    "sub line cut short: \"Needs a shipyard project authorization (chapter 4)\"",
+    "sub line cut short: \"Needs the advanced lab plan (Dr. Quill's reward for chapter 6.1)\""
+   ]
+  },
+  "workshop": null
+ },
+ "phone-932/market-sell": {
+  "coach": {
+   "id": "sell",
+   "target": "element:#btn-sell-all",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 124,
+    "top": 10,
+    "right": 644,
+    "bottom": 62.65625
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 12,
+    "top": 91,
+    "right": 282,
+    "bottom": 139
+   },
+   "tabBar": {
+    "left": 6,
+    "top": 379,
+    "right": 926,
+    "bottom": 424
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 14,
+   "subs": 13,
+   "problems": []
+  },
+  "workshop": null
+ },
+ "phone-932/workshop-kestrel": {
+  "coach": {
+   "id": "fit",
+   "target": "element:button[data-module=\"module.utility.cargo-rack\"][data-slot=\"utility-1\"]:not([disabled])",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 310,
+    "top": 10,
+    "right": 830,
+    "bottom": 62.65625
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 680,
+    "top": 251,
+    "right": 866,
+    "bottom": 299
+   },
+   "tabBar": {
+    "left": 6,
+    "top": 379,
+    "right": 926,
+    "bottom": 424
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 6,
+   "subs": 0,
+   "problems": []
+  },
+  "workshop": {
+   "page": "workshop",
+   "columns": [
+    423,
+    239,
+    258
+   ],
+   "columnShare": [
+    46,
+    26,
+    28
+   ],
+   "hull": {
+    "w": 227,
+    "h": 272
+   },
+   "scale": "17",
+   "dpr": "3",
+   "sockets": 6,
+   "minSocket": 44,
+   "minGap": 46,
+   "overHull": 0,
+   "hullShown": 100,
+   "stats": {
+    "column": "ship",
+    "shown": 0
+   }
+  }
+ },
+ "phone-932/workshop-jackal": {
+  "coach": {
+   "id": "lesson.extra-spots",
+   "target": "element:button[data-extra-spot]",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 430,
+    "top": 286,
+    "right": 750,
+    "bottom": 354.3125
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 36,
+    "top": 182,
+    "right": 84,
+    "bottom": 230
+   },
+   "tabBar": {
+    "left": 6,
+    "top": 379,
+    "right": 926,
+    "bottom": 424
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 1,
+   "subs": 0,
+   "problems": []
+  },
+  "workshop": {
+   "page": "workshop",
+   "columns": [
+    423,
+    239,
+    258
+   ],
+   "columnShare": [
+    46,
+    26,
+    28
+   ],
+   "hull": {
+    "w": 240,
+    "h": 265
+   },
+   "scale": "15",
+   "dpr": "3",
+   "sockets": 9,
+   "minSocket": 44,
+   "minGap": 46,
+   "overHull": 0,
+   "hullShown": 100,
+   "stats": {
+    "column": "ship",
+    "shown": 0
+   }
+  }
+ },
+ "phone-932/workshop-jackal-largest": {
+  "coach": {
+   "id": "lesson.extra-spots",
+   "target": "element:button[data-extra-spot]",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 466,
+    "top": 154,
+    "right": 786,
+    "bottom": 252.03125
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 55,
+    "top": 181,
+    "right": 103,
+    "bottom": 229
+   },
+   "tabBar": {
+    "left": 6,
+    "top": 376,
+    "right": 926,
+    "bottom": 424
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 1,
+   "subs": 0,
+   "problems": []
+  },
+  "workshop": {
+   "page": "workshop",
+   "columns": [
+    460,
+    460,
+    0
+   ],
+   "columnShare": [
+    50,
+    50,
+    0
+   ],
+   "hull": {
+    "w": 240,
+    "h": 265
+   },
+   "scale": "10",
+   "dpr": "2",
+   "sockets": 9,
+   "minSocket": 44,
+   "minGap": 46,
+   "overHull": 0,
+   "hullShown": 100,
+   "stats": {
+    "column": "ship",
+    "shown": 0
+   }
+  }
+ },
+ "phone-932/workshop-kestrel-largest": {
+  "coach": {
+   "id": "fit",
+   "target": "element:button[data-module=\"module.utility.cargo-rack\"][data-slot=\"utility-1\"]:not([disabled])",
+   "place": "chip",
+   "dock": "chip",
+   "card": null,
+   "chip": {
+    "left": 772,
+    "top": 10,
+    "right": 816,
+    "bottom": 54
+   },
+   "targetRect": {
+    "left": 70,
+    "top": 195,
+    "right": 118,
+    "bottom": 243
+   },
+   "tabBar": {
+    "left": 6,
+    "top": 376,
+    "right": 926,
+    "bottom": 424
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 6,
+   "subs": 0,
+   "problems": []
+  },
+  "workshop": {
+   "page": "workshop",
+   "columns": [
+    460,
+    460,
+    0
+   ],
+   "columnShare": [
+    50,
+    50,
+    0
+   ],
+   "hull": {
+    "w": 220,
+    "h": 264
+   },
+   "scale": "11",
+   "dpr": "2",
+   "sockets": 6,
+   "minSocket": 44,
+   "minGap": 46,
+   "overHull": 0,
+   "hullShown": 91,
+   "stats": {
+    "column": "ship",
+    "shown": 0
+   }
+  }
+ },
+ "phone-932/hub-ship": {
+  "coach": {
+   "id": "",
+   "target": "",
+   "place": "",
+   "dock": "",
+   "card": null,
+   "chip": null,
+   "targetRect": null,
+   "tabBar": null,
+   "problems": []
+  },
+  "names": {
+   "checked": 0,
+   "subs": 0,
+   "problems": []
+  },
+  "workshop": {
+   "page": "ship",
+   "columns": [
+    300,
+    558
+   ],
+   "columnShare": [
+    35,
+    65
+   ],
+   "hull": {
+    "w": 144,
+    "h": 159
+   },
+   "scale": null,
+   "dpr": null,
+   "sockets": 7,
+   "minSocket": 44,
+   "minGap": 34,
+   "overHull": 4,
+   "hullShown": 100,
+   "stats": {
+    "column": "detail",
+    "shown": 100
+   }
+  }
+ },
+ "phone-932/colony-recipe": {
+  "coach": {
+   "id": "lesson.recipe",
+   "target": "element:button[data-recipe]:not([disabled])",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 593,
+    "top": 77,
+    "right": 913,
+    "bottom": 145.3125
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 847,
+    "top": 169,
+    "right": 906,
+    "bottom": 217
+   },
+   "tabBar": {
+    "left": 7,
+    "top": 378,
+    "right": 925,
+    "bottom": 423
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 8,
+   "subs": 3,
+   "problems": []
+  },
+  "workshop": null
+ },
+ "phone-932/colony-build": {
+  "coach": {
+   "id": "lesson.recipe",
+   "target": "element:#colony-tab-overview",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 317,
+    "top": 299,
+    "right": 837,
+    "bottom": 367.3125
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 3,
+    "top": 375,
+    "right": 164,
+    "bottom": 427
+   },
+   "tabBar": {
+    "left": 7,
+    "top": 378,
+    "right": 925,
+    "bottom": 423
+   },
+   "problems": [
+    "highlight reaches 4 px past the sheet's screen"
+   ]
+  },
+  "names": {
+   "checked": 13,
+   "subs": 13,
+   "problems": [
+    "sub line cut short: \"Needs a smelter licence: hot work in the Reach is licensed\"",
+    "sub line cut short: \"Needs a chemical licence: reactive work in the Reach is licensed\"",
+    "sub line cut short: \"Needs 8 alloy plates + 3 glass in storage\"",
+    "sub line cut short: \"Needs a shield array plan: projector fields are licensed work\"",
+    "sub line cut short: \"Needs a trade dock licence: automated trade in the Reach is licensed\"",
+    "sub line cut short: \"Needs a fusion licence: reactors in the Reach are licensed\"",
+    "sub line cut short: \"Needs a shipyard project authorization (chapter 4)\"",
+    "sub line cut short: \"Needs the advanced lab plan (Dr. Quill's reward for chapter 6.1)\""
+   ]
+  },
+  "workshop": null
+ },
+ "pc-1280/market-sell": {
+  "coach": {
+   "id": "sell",
+   "target": "element:#btn-sell-all",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 148,
+    "top": 22,
+    "right": 746,
+    "bottom": 76.984375
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 26,
+    "top": 107,
+    "right": 392,
+    "bottom": 155
+   },
+   "tabBar": {
+    "left": 18,
+    "top": 656,
+    "right": 1262,
+    "bottom": 702
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 14,
+   "subs": 13,
+   "problems": []
+  },
+  "workshop": null
+ },
+ "pc-1280/workshop-kestrel": {
+  "coach": {
+   "id": "fit",
+   "target": "element:button[data-module=\"module.utility.cargo-rack\"][data-slot=\"utility-1\"]:not([disabled])",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 658,
+    "top": 394,
+    "right": 1256,
+    "bottom": 448.984375
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 911,
+    "top": 269,
+    "right": 1117,
+    "bottom": 317
+   },
+   "tabBar": {
+    "left": 18,
+    "top": 656,
+    "right": 1262,
+    "bottom": 702
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 6,
+   "subs": 0,
+   "problems": []
+  },
+  "workshop": {
+   "page": "workshop",
+   "columns": [
+    572,
+    299,
+    373
+   ],
+   "columnShare": [
+    46,
+    24,
+    30
+   ],
+   "hull": {
+    "w": 360,
+    "h": 432
+   },
+   "scale": "9",
+   "dpr": "1",
+   "sockets": 6,
+   "minSocket": 44,
+   "minGap": 46,
+   "overHull": 0,
+   "hullShown": 100,
+   "stats": {
+    "column": "ship",
+    "shown": 72
+   }
+  }
+ },
+ "pc-1280/workshop-jackal": {
+  "coach": {
+   "id": "lesson.extra-spots",
+   "target": "element:button[data-extra-spot]",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 586,
+    "top": 304,
+    "right": 1184,
+    "bottom": 376.96875
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 48,
+    "top": 259,
+    "right": 96,
+    "bottom": 307
+   },
+   "tabBar": {
+    "left": 18,
+    "top": 656,
+    "right": 1262,
+    "bottom": 702
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 1,
+   "subs": 0,
+   "problems": []
+  },
+  "workshop": {
+   "page": "workshop",
+   "columns": [
+    572,
+    299,
+    373
+   ],
+   "columnShare": [
+    46,
+    24,
+    30
+   ],
+   "hull": {
+    "w": 384,
+    "h": 424
+   },
+   "scale": "8",
+   "dpr": "1",
+   "sockets": 9,
+   "minSocket": 44,
+   "minGap": 46,
+   "overHull": 0,
+   "hullShown": 100,
+   "stats": {
+    "column": "ship",
+    "shown": 72
+   }
+  }
+ },
+ "pc-1280/workshop-jackal-largest": {
+  "coach": {
+   "id": "lesson.extra-spots",
+   "target": "element:button[data-extra-spot]",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 574,
+    "top": 388,
+    "right": 1172,
+    "bottom": 471.78125
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 41,
+    "top": 259,
+    "right": 89,
+    "bottom": 307
+   },
+   "tabBar": {
+    "left": 18,
+    "top": 653,
+    "right": 1262,
+    "bottom": 702
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 1,
+   "subs": 0,
+   "problems": []
+  },
+  "workshop": {
+   "page": "workshop",
+   "columns": [
+    559,
+    311,
+    373
+   ],
+   "columnShare": [
+    45,
+    25,
+    30
+   ],
+   "hull": {
+    "w": 384,
+    "h": 424
+   },
+   "scale": "8",
+   "dpr": "1",
+   "sockets": 9,
+   "minSocket": 44,
+   "minGap": 46,
+   "overHull": 0,
+   "hullShown": 100,
+   "stats": {
+    "column": "ship",
+    "shown": 24
+   }
+  }
+ },
+ "pc-1280/workshop-kestrel-largest": {
+  "coach": {
+   "id": "fit",
+   "target": "element:button[data-module=\"module.utility.cargo-rack\"][data-slot=\"utility-1\"]:not([disabled])",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 658,
+    "top": 424,
+    "right": 1256,
+    "bottom": 507.78125
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 911,
+    "top": 332,
+    "right": 1163,
+    "bottom": 380
+   },
+   "tabBar": {
+    "left": 18,
+    "top": 653,
+    "right": 1262,
+    "bottom": 702
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 6,
+   "subs": 0,
+   "problems": []
+  },
+  "workshop": {
+   "page": "workshop",
+   "columns": [
+    559,
+    311,
+    373
+   ],
+   "columnShare": [
+    45,
+    25,
+    30
+   ],
+   "hull": {
+    "w": 360,
+    "h": 432
+   },
+   "scale": "9",
+   "dpr": "1",
+   "sockets": 6,
+   "minSocket": 44,
+   "minGap": 46,
+   "overHull": 0,
+   "hullShown": 100,
+   "stats": {
+    "column": "ship",
+    "shown": 24
+   }
+  }
+ },
+ "pc-1280/hub-ship": {
+  "coach": {
+   "id": "",
+   "target": "",
+   "place": "",
+   "dock": "",
+   "card": null,
+   "chip": null,
+   "targetRect": null,
+   "tabBar": null,
+   "problems": []
+  },
+  "names": {
+   "checked": 0,
+   "subs": 0,
+   "problems": []
+  },
+  "workshop": {
+   "page": "ship",
+   "columns": [
+    401,
+    777
+   ],
+   "columnShare": [
+    34,
+    66
+   ],
+   "hull": {
+    "w": 192,
+    "h": 212
+   },
+   "scale": null,
+   "dpr": null,
+   "sockets": 7,
+   "minSocket": 44,
+   "minGap": 35,
+   "overHull": 4,
+   "hullShown": 100,
+   "stats": {
+    "column": "detail",
+    "shown": 100
+   }
+  }
+ },
+ "pc-1280/colony-recipe": {
+  "coach": {
+   "id": "lesson.recipe",
+   "target": "element:button[data-recipe]:not([disabled])",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 655,
+    "top": 97,
+    "right": 1253,
+    "bottom": 169.96875
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 1166,
+    "top": 196,
+    "right": 1230,
+    "bottom": 244
+   },
+   "tabBar": {
+    "left": 21,
+    "top": 653,
+    "right": 1259,
+    "bottom": 699
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 8,
+   "subs": 3,
+   "problems": []
+  },
+  "workshop": null
+ },
+ "pc-1280/colony-build": {
+  "coach": {
+   "id": "lesson.recipe",
+   "target": "element:#colony-tab-overview",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 397,
+    "top": 571,
+    "right": 995,
+    "bottom": 643.96875
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 17,
+    "top": 650,
+    "right": 231,
+    "bottom": 703
+   },
+   "tabBar": {
+    "left": 21,
+    "top": 653,
+    "right": 1259,
+    "bottom": 699
+   },
+   "problems": [
+    "highlight reaches 4 px past the sheet's screen"
+   ]
+  },
+  "names": {
+   "checked": 13,
+   "subs": 13,
+   "problems": [
+    "sub line cut short: \"Needs a smelter licence: hot work in the Reach is licensed\"",
+    "sub line cut short: \"Needs a chemical licence: reactive work in the Reach is licensed\"",
+    "sub line cut short: \"Needs a shield array plan: projector fields are licensed work\"",
+    "sub line cut short: \"Needs a trade dock licence: automated trade in the Reach is licensed\"",
+    "sub line cut short: \"Needs a fusion licence: reactors in the Reach are licensed\"",
+    "sub line cut short: \"Needs a shipyard project authorization (chapter 4)\"",
+    "sub line cut short: \"Needs the advanced lab plan (Dr. Quill's reward for chapter 6.1)\""
+   ]
+  },
+  "workshop": null
+ },
+ "pc-1920/market-sell": {
+  "coach": {
+   "id": "sell",
+   "target": "element:#btn-sell-all",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 172,
+    "top": 22,
+    "right": 926,
+    "bottom": 97
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 26,
+    "top": 124,
+    "right": 589,
+    "bottom": 172
+   },
+   "tabBar": {
+    "left": 18,
+    "top": 989,
+    "right": 1902,
+    "bottom": 1062
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 14,
+   "subs": 13,
+   "problems": []
+  },
+  "workshop": null
+ },
+ "pc-1920/workshop-kestrel": {
+  "coach": {
+   "id": "fit",
+   "target": "element:button[data-module=\"module.utility.cargo-rack\"][data-slot=\"utility-1\"]:not([disabled])",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 1102,
+    "top": 412,
+    "right": 1856,
+    "bottom": 487
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 1359,
+    "top": 320,
+    "right": 1605,
+    "bottom": 368
+   },
+   "tabBar": {
+    "left": 18,
+    "top": 989,
+    "right": 1902,
+    "bottom": 1062
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 6,
+   "subs": 0,
+   "problems": []
+  },
+  "workshop": {
+   "page": "workshop",
+   "columns": [
+    867,
+    452,
+    565
+   ],
+   "columnShare": [
+    46,
+    24,
+    30
+   ],
+   "hull": {
+    "w": 480,
+    "h": 576
+   },
+   "scale": "12",
+   "dpr": "1",
+   "sockets": 6,
+   "minSocket": 64,
+   "minGap": 66,
+   "overHull": 0,
+   "hullShown": 100,
+   "stats": {
+    "column": "ship",
+    "shown": 100
+   }
+  }
+ },
+ "pc-1920/workshop-jackal": {
+  "coach": {
+   "id": "lesson.extra-spots",
+   "target": "element:button[data-extra-spot]",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 880,
+    "top": 352,
+    "right": 1634,
+    "bottom": 434.375
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 75,
+    "top": 362,
+    "right": 143,
+    "bottom": 430
+   },
+   "tabBar": {
+    "left": 18,
+    "top": 989,
+    "right": 1902,
+    "bottom": 1062
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 1,
+   "subs": 0,
+   "problems": []
+  },
+  "workshop": {
+   "page": "workshop",
+   "columns": [
+    867,
+    452,
+    565
+   ],
+   "columnShare": [
+    46,
+    24,
+    30
+   ],
+   "hull": {
+    "w": 576,
+    "h": 636
+   },
+   "scale": "12",
+   "dpr": "1",
+   "sockets": 9,
+   "minSocket": 64,
+   "minGap": 66,
+   "overHull": 0,
+   "hullShown": 100,
+   "stats": {
+    "column": "ship",
+    "shown": 100
+   }
+  }
+ },
+ "pc-1920/workshop-jackal-largest": {
+  "coach": {
+   "id": "lesson.extra-spots",
+   "target": "element:button[data-extra-spot]",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 880,
+    "top": 400,
+    "right": 1634,
+    "bottom": 500.1875
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 75,
+    "top": 362,
+    "right": 143,
+    "bottom": 430
+   },
+   "tabBar": {
+    "left": 18,
+    "top": 984,
+    "right": 1902,
+    "bottom": 1062
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 1,
+   "subs": 0,
+   "problems": []
+  },
+  "workshop": {
+   "page": "workshop",
+   "columns": [
+    867,
+    452,
+    565
+   ],
+   "columnShare": [
+    46,
+    24,
+    30
+   ],
+   "hull": {
+    "w": 576,
+    "h": 636
+   },
+   "scale": "12",
+   "dpr": "1",
+   "sockets": 9,
+   "minSocket": 64,
+   "minGap": 66,
+   "overHull": 0,
+   "hullShown": 100,
+   "stats": {
+    "column": "ship",
+    "shown": 100
+   }
+  }
+ },
+ "pc-1920/workshop-kestrel-largest": {
+  "coach": {
+   "id": "fit",
+   "target": "element:button[data-module=\"module.utility.cargo-rack\"][data-slot=\"utility-1\"]:not([disabled])",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 1132,
+    "top": 442,
+    "right": 1886,
+    "bottom": 542.1875
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 1359,
+    "top": 374,
+    "right": 1663,
+    "bottom": 422
+   },
+   "tabBar": {
+    "left": 18,
+    "top": 984,
+    "right": 1902,
+    "bottom": 1062
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 6,
+   "subs": 0,
+   "problems": []
+  },
+  "workshop": {
+   "page": "workshop",
+   "columns": [
+    867,
+    452,
+    565
+   ],
+   "columnShare": [
+    46,
+    24,
+    30
+   ],
+   "hull": {
+    "w": 480,
+    "h": 576
+   },
+   "scale": "12",
+   "dpr": "1",
+   "sockets": 6,
+   "minSocket": 64,
+   "minGap": 66,
+   "overHull": 0,
+   "hullShown": 100,
+   "stats": {
+    "column": "ship",
+    "shown": 100
+   }
+  }
+ },
+ "pc-1920/hub-ship": {
+  "coach": {
+   "id": "",
+   "target": "",
+   "place": "",
+   "dock": "",
+   "card": null,
+   "chip": null,
+   "targetRect": null,
+   "tabBar": null,
+   "problems": []
+  },
+  "names": {
+   "checked": 0,
+   "subs": 0,
+   "problems": []
+  },
+  "workshop": {
+   "page": "ship",
+   "columns": [
+    610,
+    1184
+   ],
+   "columnShare": [
+    34,
+    66
+   ],
+   "hull": {
+    "w": 192,
+    "h": 212
+   },
+   "scale": null,
+   "dpr": null,
+   "sockets": 7,
+   "minSocket": 44,
+   "minGap": 35,
+   "overHull": 4,
+   "hullShown": 100,
+   "stats": {
+    "column": "detail",
+    "shown": 100
+   }
+  }
+ },
+ "pc-1920/colony-recipe": {
+  "coach": {
+   "id": "lesson.recipe",
+   "target": "element:button[data-recipe]:not([disabled])",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 1135,
+    "top": 121,
+    "right": 1889,
+    "bottom": 203.375
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 1796,
+    "top": 227,
+    "right": 1870,
+    "bottom": 275
+   },
+   "tabBar": {
+    "left": 21,
+    "top": 986,
+    "right": 1899,
+    "bottom": 1059
+   },
+   "problems": []
+  },
+  "names": {
+   "checked": 8,
+   "subs": 3,
+   "problems": []
+  },
+  "workshop": null
+ },
+ "pc-1920/colony-build": {
+  "coach": {
+   "id": "lesson.recipe",
+   "target": "element:#colony-tab-overview",
+   "place": "sheet",
+   "dock": "",
+   "card": {
+    "left": 25,
+    "top": 883,
+    "right": 779,
+    "bottom": 965.375
+   },
+   "chip": null,
+   "targetRect": {
+    "left": 17,
+    "top": 983,
+    "right": 338,
+    "bottom": 1063
+   },
+   "tabBar": {
+    "left": 21,
+    "top": 986,
+    "right": 1899,
+    "bottom": 1059
+   },
+   "problems": [
+    "highlight reaches 4 px past the sheet's screen"
+   ]
+  },
+  "names": {
+   "checked": 13,
+   "subs": 13,
+   "problems": [
+    "sub line cut short: \"Needs a smelter licence: hot work in the Reach is licensed\"",
+    "sub line cut short: \"Needs a chemical licence: reactive work in the Reach is licensed\"",
+    "sub line cut short: \"Needs a shield array plan: projector fields are licensed work\"",
+    "sub line cut short: \"Needs a trade dock licence: automated trade in the Reach is licensed\"",
+    "sub line cut short: \"Needs a fusion licence: reactors in the Reach are licensed\"",
+    "sub line cut short: \"Needs the advanced lab plan (Dr. Quill's reward for chapter 6.1)\""
+   ]
+  },
+  "workshop": null
+ }
+}
