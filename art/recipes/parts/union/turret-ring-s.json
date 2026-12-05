@@ -1,0 +1,72 @@
+{
+  "id": "part.union.turret-ring-s",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Ship builder mock-up part (D-SHIPBUILDER-03; candidate; not in the game build). Union Works turret ring S: an octagonal bolted deck plinth with a dark socket and one turret mount at its centre. Sits on a top connector (deck), the pivot at its centre.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "size": [
+    10,
+    10
+  ],
+  "pivot": [
+    5,
+    5
+  ],
+  "mirror": true,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "Y": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    },
+    "K": {
+      "ramp": "space-navy",
+      "tone": 1,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    ".....",
+    "..SSS",
+    ".SSYS",
+    ".SYDD",
+    ".SDDK",
+    ".SDDK",
+    ".SYDD",
+    ".SSYS",
+    "..SSS",
+    "....."
+  ],
+  "anchors": [
+    {
+      "id": "joint-deck",
+      "type": "utility",
+      "x": 0,
+      "y": 0,
+      "layer": 20
+    },
+    {
+      "id": "turret",
+      "type": "utility",
+      "x": 0,
+      "y": 0,
+      "layer": 32
+    }
+  ]
+}

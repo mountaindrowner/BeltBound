@@ -1,0 +1,785 @@
+<meta charset="utf-8">
+<title>Kestrel Ship Builder</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool: a Union Works yard bench, plain and exact (D-SHIPBUILDER-03 mock-up, every number a proposal)
+   IDEA the Workshop's Build mode: the ship on a dark slipway, lit connectors, a tray of parts, the stat chips
+   PICTURE the Kestrel at whole-pixel scale in its build box, parts docking on teal connectors
+   COLOUR slipway navy, steel ink, ochre for change, teal for a fit, hazard red for a refusal
+   TYPE Pixelify Sans display + Inter
+   LAYOUT laptop and phone landscape: slipway left, chips and tray right; phone portrait: slipway, chips, tray stacked */
+:root{color-scheme:light;--bg:#EEF2F1;--panel:#FFFFFF;--line:#C5D0D4;--ink:#152137;--dim:#47596B;--accent:#81502E;--accent-bg:#F6E7CF;--ok:#235F67;--ok-bg:#DDF1EC;--no:#883A47;--no-bg:#F8E1DE;--space:#080D19;--space-line:#253651}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0B1222;--panel:#111C33;--line:#253651;--ink:#D7E0DE;--dim:#A7BBC4;--accent:#E2AD58;--accent-bg:#3A2A18;--ok:#74C5B3;--ok-bg:#12383E;--no:#EF8269;--no-bg:#3B1E26}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0B1222;--panel:#111C33;--line:#253651;--ink:#D7E0DE;--dim:#A7BBC4;--accent:#E2AD58;--accent-bg:#3A2A18;--ok:#74C5B3;--ok-bg:#12383E;--no:#EF8269;--no-bg:#3B1E26}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{margin:0;font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.gut{padding-left:max(16px,2.5vw,env(safe-area-inset-left,0px));padding-right:max(16px,2.5vw,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 18px;padding-block:14px 10px}
+h1{font:700 clamp(24px,3.2vw,36px)/1.05 "Pixelify Sans",Inter,sans-serif;margin:0;letter-spacing:-.01em}
+.lede{color:var(--dim);margin:0;font-size:14px;max-width:70ch}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,460px);gap:12px;padding-bottom:16px}
+.yard{position:sticky;top:8px;align-self:start;background:var(--space);border:1px solid var(--space-line);border-radius:10px;display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:420px;height:min(72vh,640px);overflow:hidden}
+.slip{position:relative}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:crosshair}
+.hint{position:absolute;left:10px;top:8px;right:10px;color:#A7BBC4;font-size:13px;pointer-events:none;margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-top:1px solid var(--space-line);background:#0D1528}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:14px;text-align:center;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:var(--dim)}
+.btn:focus-visible{outline:2px solid var(--ok);outline-offset:1px}
+.btn[disabled]{opacity:.45;cursor:default}
+.bar .btn{background:#152137;border-color:#253651;color:#D7E0DE}
+.bar .btn[aria-pressed="true"]{background:#12383E;border-color:#74C5B3;color:#C2F1DA}
+.bar .sep{flex:1}
+.bar .ex{font-size:13px;min-height:36px;padding:6px 10px}
+.load{display:flex;align-items:center;gap:8px;color:#A7BBC4;font-size:13px;white-space:nowrap}
+.load i{display:block;width:84px;height:8px;border-radius:4px;background:#253651;overflow:hidden}
+.load b{display:block;height:100%;background:#E2AD58}
+.side{display:flex;flex-direction:column;gap:10px;min-height:0}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 7px;line-height:1.2}
+.chip span{display:block;font-size:12px;color:var(--dim)}
+.chip b{display:block;font:700 15px/1.2 Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.up b,.chip.down b{color:var(--accent)}
+.chip.up{background:var(--accent-bg)}
+.chip.down{background:var(--accent-bg)}
+.facts{font-size:13px;color:var(--dim);margin:0;font-variant-numeric:tabular-nums}
+.msg{border-radius:8px;padding:8px 10px;font-size:14px;border:1px solid var(--line);background:var(--panel);min-height:40px;margin:0}
+.msg.no{background:var(--no-bg);border-color:var(--no);color:var(--ink)}
+.msg.ok{background:var(--ok-bg);border-color:var(--ok)}
+.msg .rule{font:700 12px Inter,sans-serif;border-radius:4px;padding:1px 5px;margin-right:6px;background:var(--no);color:var(--bg)}
+.msg.ok .rule{background:var(--ok)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.panel h2{font:700 18px/1.1 "Pixelify Sans",Inter,sans-serif;margin:0}
+.panel .sub{font-size:13px;color:var(--dim);margin:0}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;overflow:auto}
+.part{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:40px minmax(0,1fr);gap:2px 8px;align-items:center;padding:6px;border-radius:8px;border:1px solid var(--line)}
+.part:hover{border-color:var(--dim)}
+.part:focus-visible{outline:2px solid var(--ok)}
+.part[aria-pressed="true"]{border-color:var(--ok);background:var(--ok-bg)}
+.part.no{opacity:.6}
+.part .pic{grid-row:span 2;width:40px;height:40px;display:grid;place-items:center;background:var(--space);border-radius:6px}
+.part .pic img{image-rendering:pixelated}
+.part .pic em{font:700 12px Inter,sans-serif;font-style:normal;color:#E2AD58}
+.part b{font-size:13px;line-height:1.2}
+.part small{font-size:12px;color:var(--dim);line-height:1.25}
+.part small.why{color:var(--no)}
+.onship{display:flex;flex-wrap:wrap;gap:5px}
+.tag{all:unset;cursor:pointer;font-size:13px;padding:4px 8px;border-radius:6px;border:1px solid var(--line)}
+.tag[aria-current="true"]{border-color:var(--accent);background:var(--accent-bg)}
+.tag:focus-visible{outline:2px solid var(--ok)}
+.mounts{display:grid;gap:6px}
+.mounts label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;font-size:13px}
+select,input[type=text],textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:16px;min-height:38px;width:100%}
+.confirm{border:1px solid var(--no);background:var(--no-bg);border-radius:8px;padding:8px;font-size:14px;display:grid;gap:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.fb{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;padding-block:8px 32px}
+.fb h2{font:700 22px/1.1 "Pixelify Sans",Inter,sans-serif;margin:0 0 4px}
+.fb .sub{color:var(--dim);margin:0 0 10px;font-size:14px}
+.marks{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.mark{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px 10px}
+.mark .pic{width:40px;height:40px;background:var(--space);border-radius:6px;display:grid;place-items:center}
+.mark .pic img{image-rendering:pixelated}
+.mark .pic em{font:700 12px Inter,sans-serif;font-style:normal;color:#E2AD58}
+.mark b{font-size:14px}
+.mark .vote{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.mark .vote button{all:unset;cursor:pointer;text-align:center;font-size:13px;font-weight:600;padding:7px 4px;border-radius:6px;border:1px solid var(--line)}
+.mark .vote button:focus-visible{outline:2px solid var(--ok)}
+.mark .vote button[aria-pressed="true"][data-v="like"]{background:var(--ok-bg);border-color:var(--ok)}
+.mark .vote button[aria-pressed="true"][data-v="change"]{background:var(--accent-bg);border-color:var(--accent)}
+.mark .vote button[aria-pressed="true"][data-v="drop"]{background:var(--no-bg);border-color:var(--no)}
+.mark input{grid-column:1/-1}
+.builds{display:grid;gap:6px;margin-top:8px}
+.build{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+.build small{color:var(--dim);font-size:12px;grid-column:1/2}
+.save{font-size:13px;color:var(--dim);margin:8px 0 0}
+@media (max-width:980px){.bench{grid-template-columns:minmax(0,1fr) minmax(300px,380px)}.fb{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.bench{grid-template-columns:minmax(0,1fr)}.yard{position:static;height:auto;min-height:0;grid-template-rows:340px auto}.tray{max-height:none}.chips{grid-template-columns:repeat(4,minmax(0,1fr))}.chip b{font-size:14px}.chip{padding:4px 6px}}
+@media (max-height:520px) and (orientation:landscape){
+  .top{padding-block:6px 4px}.lede{display:none}h1{font-size:20px}
+  .bench{grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:8px;height:calc(100svh - 40px);padding-bottom:8px}
+  .yard{position:static;height:100%;min-height:0}
+  .bar{padding:5px;gap:4px}.bar .btn{min-height:34px;padding:4px 8px;font-size:13px}.bar .ex{min-height:30px}.load i{width:50px}
+  .side{overflow:auto;gap:6px}
+  .chips{position:sticky;top:0;z-index:1;background:var(--bg);padding-bottom:2px}
+  .chip{padding:3px 6px}.chip span{font-size:11px}.chip b{font-size:14px}
+  .msg{min-height:0;padding:5px 8px;font-size:13px}
+  .panel{padding:8px}
+  .tray{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));overflow:visible}
+}
+@media (prefers-reduced-motion:no-preference){.part,.chip,.btn{transition:background-color .15s,border-color .15s}}
+</style>
+
+<header class="top gut">
+  <h1>Kestrel Ship Builder</h1>
+  <p class="lede">Design mock-up (D-SHIPBUILDER-03). Pick a part, then a lit connector, or tap a connector to see what fits. Every number is a proposal from the design paper; the art is candidate.</p>
+</header>
+
+<main class="bench gut">
+  <section class="yard" aria-label="The ship">
+    <div class="slip">
+      <canvas id="cv" aria-label="The Kestrel and its parts. Tap a lit square (a connector) to add the chosen part; tap a part to select it."></canvas>
+      <p class="hint" id="hint"></p>
+    </div>
+    <div class="bar">
+      <button class="btn" id="mirror" aria-pressed="true" title="Mirror: guns fitted to one side are copied to the twin, extra spots open in pairs">Mirror</button>
+      <button class="btn" id="undo" title="Undo (Ctrl+Z)">Undo</button>
+      <button class="btn" id="redo" title="Redo (Ctrl+Y)">Redo</button>
+      <button class="btn" id="remove" disabled>Remove</button>
+      <button class="btn" id="reset">Stock</button>
+      <span class="load" id="load"></span>
+      <span class="sep"></span>
+      <span class="row" id="examples" aria-label="Examples"></span>
+    </div>
+  </section>
+
+  <section class="side" aria-label="Stats and parts">
+    <div class="chips" id="chips"></div>
+    <p class="facts" id="facts"></p>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    <div class="panel" id="sel"></div>
+    <div class="panel">
+      <h2 id="trayhead">Parts</h2>
+      <p class="sub" id="traysub"></p>
+      <div class="tray" id="tray"></div>
+    </div>
+  </section>
+</main>
+
+<section class="fb gut" aria-label="Feedback">
+  <div>
+    <h2>Your marks on the parts</h2>
+    <p class="sub">Like it, want it changed, or drop it. Add a note if you like. Saved as you go.</p>
+    <div class="marks" id="marks"></div>
+  </div>
+  <div>
+    <h2>Saved builds</h2>
+    <p class="sub">Name the build on the slipway and save it. Load one to see it again.</p>
+    <form class="row" id="saveform">
+      <input type="text" id="bname" maxlength="40" placeholder="Build name" aria-label="Build name" style="flex:1 1 160px">
+      <button class="btn" type="submit" id="bsave">Save build</button>
+    </form>
+    <div class="builds" id="builds"></div>
+    <h2 style="margin-top:18px">Anything else?</h2>
+    <textarea id="note" rows="4" aria-label="General notes" placeholder="Notes on the rules, the numbers or the look (optional)"></textarea>
+    <p class="save" id="status">Connecting…</p>
+  </div>
+</section>
+
+<script type="application/json" id="sb-data">{"generated":"node tools/art/shipbuilder-mockup.ts","frame":{"hullId":"hull.union.kestrel","name":"Kestrel","class":"S","classWord":"Small","maker":"Union Works","frameType":"standard","sprite":"ship.kestrel.base","mass":20,"load":30,"pips":8,"speed":110,"turnPercent":100,"cargo":50,"hull":130,"shield":60,"coolingPerSecond":9,"boxPercent":25,"caps":{"sections":2,"bays":1,"gunMounts":6,"miningSlots":2,"utilityPods":1,"cargoAddedPercent":100,"speedRatioMax":1.2,"speedRatioMin":0.4,"turnRatioMax":1.1,"turnRatioMin":0.6},"slots":[{"id":"nose","label":"nose","accepts":["nose"],"face":"up","at":[[0,-12]]},{"id":"side","label":"side pair","accepts":["side"],"face":"left","pair":true,"at":[[-19,3],[19,3]]},{"id":"spot-1","label":"extra spot (port)","accepts":["spot"],"face":"deck","at":[[-4,7]],"spot":"extra-1"},{"id":"spot-2","label":"extra spot (starboard)","accepts":["spot"],"face":"deck","at":[[4,7]],"spot":"extra-2","hand":"right"},{"id":"core","label":"core socket","accepts":["core"],"face":"inside","at":[[0,1]]},{"id":"spine","label":"aft spine","accepts":["spine","section"],"face":"down","at":[[0,20]],"group":"stern"},{"id":"rear","label":"rear pair","accepts":["rear"],"face":"down","pair":true,"at":[[-6,20],[6,20]],"group":"stern"}],"mounts":[{"id":"weapon-1","kind":"gun","mount":"fixed","seat":"starboard","at":[8,-20],"stock":"autocannon"},{"id":"mining-1","kind":"mining","stock":"laser-mk1"}],"core":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAArCAYAAAAKasrDAAAHUUlEQVR4Ac3BUWgb9wHA4d/JGlUN15UVNgTbsEYcLLnhmAWT3T3Ej20fCgWX1UsLqQdtYHnqvCc/yHrQoEzkYeRBzCDrIasIYhobRvQlAT8k1wPfzVf3Trd2VLdu2ZE0TtvJ3DTP3c1/x1dummXLWjf2fQwrISeDhJwMOEFCTgYJORkwpBGGkJCTwWqjTvLMk2xqG8t7uzsFjpCQk8Fqo07yzJNsahvLe7s7BU5phFNKyMlgtVGnWqlx/+5dnnnhRTa1jeW93Z0CEQk5Gaw26lQrNe7fvcszL7zIpraxvLe7U+AUYgxB021W5rYx3t7gOJpuY7y9wcrcNsOKMaTsYhu9lOIkeilFdrHNsGIMSS+lyC62OUl2sY1eSjGsOEPIZTNc0eHCa9AyTfrJZTPw2g+48j60TJNhxBiCpts0r1+jef0aaUWhH023aV6/RvP6NdKKwjBi/J+TOIWEnAwuLRVomSYXF+YRNN1GKBfzRK026mi6TS6bQahWaqQVhXIxT7fjSQxIYkAJORm8Vz2P4BguTXmBQbVMk5W5bQTHcHnuZ3+g2/EkBjDCABJyMniveh7HcLnvfYIwvvtbvvLUBe54H9EyTZIvfBv1zh+5E+tyJ9bl68GjCC3TZGVuG8dwue99gjCfe5z65mfLe7s7BU4QY0iq5SO0TJNzl5/mVz9f441Xn+eNV5/nu09l0EY+ph/V8hnUCCdIyMngvep5HMMl6k8f/Z3fj6S4f/cuX/vOGR78bY+/PhLjd/e2uXXb5t67H/CPP39EWlGYeaLNfe8TQt/46peYzz1OffOz5b3dnQLHiHFKquXTz63bNrdu2/SjWj4h1fIZRIxTUC0fYWJqjKhbt21Oolo+wsTUGKcR5wvwmPEhf5n6Jvfe/YDQmd04X4Q4hxJyMiCi2/EkTpDLZhBapsljxoc8RpyoiwvzVCs1GOdECTkZENHteBL74uxLyMlgtVEnpOk25WI+6HY8iX2O4aJaPiHHcIm6uDDPUTTdRnAMl5BjuKiWT1RCTgarjTohTbcpF/NBt+NJUkJOBquNOtVKjai0olAu5hEuLRXolctmqFZqDOLiwjyabtOrXMwjrDbqVCs1otKKQrmYJ84+TbdZmdsm5BguTRRCr4/fJMoxXJr6Am1ni0FousLr4zeJcgyXMg9pus3K3DYhx3BpoiDEiXAMF0G1fJjmXziGS0i1fJjmwHNXf8zW1bc4yrnLT/Obyz8l5BguIdXy6eUYLoJq+TDNgTh95LIZco06mm4DN+ln6+pb9LN19S2Os9qoI1QrNRjnSHEiVMsnqlqpcWCc/wpNt2mZJiHV8ukV55BjuIRmJkdp6jbraw0OzJ2nn7azxbDKxTzCpaUCjlEhNDM5SpOH4gxItXxmJkcJ5bIZctmfMIhqpQbjfE61fAYVZwCO4SJMTI3hGC6haqVGWlE4Tss0iVItH2FmchRucKIYQ9J0GyGXzdBPyzQR0orCsOJEzEyOIqiWD9P8z81MjiKolg/THIhxaGJqjAtvBkxMjXHVfJSoiakxXnk5g2O4/KdmJkd55eUMquUTdeHNgImpMS68GfDKyxlCMQ5lF9vopRTZxTZ6KUUvx3D5ojiGSy+9lCK72EYvpcgutgnFOaSXUgh6KYVjuORmM+QadTTdBm7SK5fNkMtm0HSbftKKQi6boVqpwTj/ZrVRR6hWajAOeimF8IvvSzR5KE6EY7gIquVzdhaqlRqC03FRLZ9emm5zEk23ERzDRbV8ojTdpmWahBzDRVAtH6Y5EKcPTbdZX2sgpJcK5H6YIUrTbYSWaXKctKKQVhS2s/OcneVzmm5TLuYRLi0VgJscJc4Juh1PKhfzQa5Rp1qp0avtbHGciwvzVCs1WqZJ1Ppag27HkxJyMuAYcQ45hotq+fSj6TY/+pbOxNQYgmO4NOUF2s4WqYlzCG1nCyE1cQ6h7Wyh6TYrc9uEHMOlKS+wvtYgyjFcVMunV5x95WKeMj1u5Al1O55ULuYDlgpgVFAtnwPTDMQxXFTLR/h4+jLlYp5ux5M4VC7mKdPjRh4hzr7VRh1Nt+lVLubptT1b4uwsB6qVGkLb2SKq7WwRymUzbFPi7CwHqpUavVYbdTTdple5mCfOPk23ebZTYWJqDMExXJryAlHdjieVi/mApQJCyzQRnv3eS4Ry2QyCptuEqpUaQlpRaJkm62sNuh1PIkLTbZ7tVJiYGkNwDJemvIAQ59D2bIkruo2Qm83QqtTo1e14UrmYDy4tFQi1TJOolmnSz/pag27HkzjC9myJK7qNkJvN0KrUEOLdjieVi/mApQLN69d46CXW1xp0O55EH21ni15tZ4t+0orCUbodTyoX8wFLBZrXr/HQS6yvNeh2PGmEffFH5OV73h1C71vv8OmDB+zt7hTosbe7U9jUNpa//JUnOI0bv/4l3Y4ncYT4I/LyPe8Oofetd/j0wQP2dncKEocScjIgotvxJI6RkJMBp9DteBLHSMjJgIhux5PY90/GRlnjvhaCsAAAAABJRU5ErkJggg==","w":40,"h":43,"pivot":[20,22]},"cutter":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAICAYAAADaxo44AAAAj0lEQVR4AWOAAQ5eyf8cvJL/GaCAmQEIOHgl/z8vDWAosdZgmHjmacOfX18aGTl4Jf/PX7ea4eTZawwwMKO1noGJAQhOnr3GsG3lEoZtK5cwwAALAxTsqZFiAIG+2wxgwMIABS4tzxhAwCucAQxYGIDA3FiLwdy4jQEEFsxbzgACLAxAcPLsNYbrFy8yIAMA85gnRZTmeVcAAAAASUVORK5CYII=","w":6,"h":8,"pivot":[3,8],"at":[-5,-19]},"stockBox":[40,48],"box":[50,60]},"parts":[{"id":"part.union.coupler-s","name":"Coupler S","type":"spine","mass":1,"pips":0,"price":150,"effect":"Joins one section","slots":[{"id":"socket","label":"coupler socket","accepts":["section"],"face":"down","anchors":["conn-socket"]}],"pieces":{"port":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAECAYAAAC6Jt6KAAAAaUlEQVR4AWNkAAIOXsn/DESAH5+fMzJy8Er+z6huZChS3cfQd9uJARsoUt3H0HfbiWFGaz0DCwMQXL94kaGPwYnh+sWLDPdvXGZABooaugx9DE4M1y9eZAABRgYg4OCV/M9ABPjx+TkjAEVxHkDV6uC7AAAAAElFTkSuQmCC","w":12,"h":4,"points":{"pivot":[6,0],"joint-top":[6,0],"conn-socket":[6,3]}},"star":null}},{"id":"part.union.midsection-s","name":"Midsection S","type":"section","section":"midsection","mass":4,"pips":0,"price":1000,"effect":"+30 hull; a side pair, a top and an aft spine","gives":{"hull":30},"slots":[{"id":"flank","label":"flank pair","accepts":["side","rear"],"face":"left","pair":true,"anchors":["conn-flank-l","conn-flank-r"]},{"id":"top","label":"top","accepts":["top"],"face":"deck","anchors":["conn-top"]},{"id":"spine","label":"aft spine","accepts":["spine","section"],"face":"down","anchors":["conn-spine"]}],"pieces":{"port":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAKCAYAAAC5Sw6hAAAA+klEQVR4Aa3BMWrCUACA4T+hQxRyALc4CM9ICMRBvIIXcKgd6hG8QKfewKGbg9Cl0NHRNWRI4BES32Y2DyAEtzQPDASHLPb7DGqWPah4wu16MQzLHlS73x+iOKdtNnWJ4py22dQlinMefX1+8EItinM2oyOaSgq0Q7zmJCVnlaINhYe2GR1RSYEIHFRScLDXaCYtu31OmJV0UUlBmJVoYVbSMOlwVimNs0rpYvJPTDoMhUdjKDy6mNyppECbT/qEWUmX+aTPbp/TZnInAoet7CECh63soY19n8VyxWK5Yuz7nKTk9btCBA5b2eP9zaVhULPsQcUTbteL8QcyuFNn4x6mWAAAAABJRU5ErkJggg==","w":18,"h":10,"points":{"pivot":[9,0],"joint-top":[9,0],"conn-flank-l":[1,1],"conn-flank-r":[17,1],"conn-top":[9,5],"conn-spine":[9,9]}},"star":null}},{"id":"part.union.cargo-bay-s","name":"Cargo bay S","type":"section","section":"bay","mass":4,"pips":0,"price":900,"effect":"+30 cargo; a side pair (pods or boosters)","gives":{"cargo":30},"slots":[{"id":"flank","label":"flank pair","accepts":["side","rear"],"face":"left","pair":true,"anchors":["conn-flank-l","conn-flank-r"]}],"pieces":{"port":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAKCAYAAAC9vt6cAAABGElEQVR4AZ3BoW7CQACA4b9koqYPUDO1CmoQiPIM9xhoVF9gau8wdeAQJKgF2WSqOXEkJ+7aZBNkBjlxyQXXcQlNsOP7Eq7SLB94wMWfkyTN8mG936G0I6rmJUo7ompeEintiKp5idKO0fvbKxOulHbURYPwEqUdddEgvCTayC3CS4SXKO0QXiK8ZDThpj+eaG0g6o8nWhsYtTYwam3gXpJm+bDe71Da8R+dMXx+7JlwpbSjLhqEl0R10SC8pJqXdMYgvER4SSS8RHjJdDYjmnDTH0+0NhD1xxOtDYxaGxi1NnDviZtDtoQFdMbAbAkL2Mgt0e9ixQHojGG6WHEAOmOIkjTLh+eXgkf8fH+RcJVm+cADLv6c/AF9e39EZ/0KEQAAAABJRU5ErkJggg==","w":16,"h":10,"points":{"pivot":[8,0],"joint-top":[8,0],"conn-flank-l":[1,1],"conn-flank-r":[15,1]}},"star":null}},{"id":"part.union.cargo-pod-s","name":"Cargo pod pair S","type":"side","pair":true,"mass":2,"pips":0,"price":600,"effect":"+20 cargo","gives":{"cargo":20},"pieces":{"port":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAKCAYAAACXDi8zAAAAoklEQVR4AU3BrQ2DQACA0e8uCAwDMAACDAIBMzAGI7BAVXeoogZDmlQisQRxJAh+JI4BSAiOHgkkfU+gmZZ98GdfFyFMyz7e3w+NGri9ng8kWqMGUqciXjNuksvUztT9xs1ACwOPUiUQwdh1nCRaowZSpyJeM1zf5yS5TO1M3W/cDLQw8ChVAhGMXcdJojVqoCxyyiLH9X1OAs207IM/+7qIH8jgNn9XoehXAAAAAElFTkSuQmCC","w":6,"h":10,"points":{"pivot":[6,1],"joint-right":[6,1]}},"star":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAKCAYAAACXDi8zAAAAlklEQVR4AU3BoQ2EMABA0d8GgWEARgCDQLBDZ2GHU7fDKc5gyCUnuwKpqKiAG4EBmhAc1yaQ9D1BkBflSeLwmxB5UZ7v7wdjV26v5wNJYOyK8gPKD9wkl3nZSWUEXVtj6NHAzzkiSWDsivIDyg9UTUMkuczLTioj6NoaQ48Gfs4RSQJjV/Q0oqeRqmmIBEFelCeJw2/iD88CMhu+2I4OAAAAAElFTkSuQmCC","w":6,"h":10,"points":{"pivot":[0,1],"joint-left":[0,1]}}}},{"id":"part.union.booster-s","name":"Booster pair S","type":"rear","pair":true,"mass":3,"pips":1,"price":1200,"effect":"+8 thrust (speed and turn back)","gives":{"thrust":8},"pieces":{"port":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAKCAYAAAB4zEQNAAAAw0lEQVR4AX3BMUuEUADA8f8zBwkcanv7OSQHDg6tN99X6AO0+wWuhrZwCuoGvcU4JGp0vDkhIRcd+gBO0vAa5DiwJyhEw/1+As2yZc8/nWqEsGzZb95eyIuKv57uVhhoeVERODue1xGBs2Niol36LmEBV9cQfkFdlgwMtLyoWKqYs/cHlirmwvMYGBxhMmoX93zbFa3vUsdbBieH/c/tZ/5xI2dzsjTh9FzyGj3SqUYYjLI0YZClCRPByLJlz6hTjUD7BapuPXp6QTr5AAAAAElFTkSuQmCC","w":7,"h":10,"points":{"pivot":[1,0],"joint-top":[1,0],"joint-right":[7,1],"exhaust":[3,9]}},"star":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAKCAYAAAB4zEQNAAAAw0lEQVR4AX3BMUuEUADA8f8zBwkcanv7OSQHDg6tN99X6AO0+wWuhrZwCuoGvcU4JGp0vDkhIRcd+gBO0vAa5DiwJyhEw/1+As2yZc8/nWqEsGzZb95eyIuKv57uVhhoeVERODue1xGBs2Niol36LmEBV9cQfkFdlgwMtLyoWKqYs/cHlirmwvMYGBxhMmoX93zbFa3vUsdbBieH/c/tZ/5xI2dzsjTh9FzyGj3SqUYYjLI0YZClCRPByLJlz6hTjUD7BapuPXp6QTr5AAAAAElFTkSuQmCC","w":7,"h":10,"points":{"pivot":[6,0],"joint-top":[6,0],"joint-left":[0,1],"exhaust":[4,9]}}}},{"id":"part.union.gun-wing-s","name":"Gun wing pair S","type":"side","pair":true,"mass":3,"pips":0,"price":1400,"effect":"2 pylons: side mounts for S guns","mounts":[{"id":"pylon","anchor":"pylon","kind":"gun","mount":"side"}],"pieces":{"port":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAKCAYAAACXDi8zAAAArElEQVR4AWXBsQqCQAAG4N+z4Rbbb4mGhoJA6C3yEfIBWtob06F3aLIlgggam4OIOFDwhhTamlqDkwgRrgs8EPo+Cxp1mELDRz4tizpMrQ978CSDsVouQKDxJIMnI3gygkFQ64+68LcKRgu1S3sGf5ohFwI/dlUWYcrjgPWG8GSEV2eM+HwCQcP19oZhQ6vKIkx5HAwnc+RC4HHPQdBw3G0wcF38oQ5T1GEK2hdRDDk2Te2+vQAAAABJRU5ErkJggg==","w":6,"h":10,"points":{"pivot":[6,1],"joint-right":[6,1],"pylon":[0,1]}},"star":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAKCAYAAACXDi8zAAAAn0lEQVR4AWXBoQrCQACA4f+OhZXZrxll0YW9w17BaLD4Dkt7h6VZRBFhSewGkQsXDJ6PsAc4kLXzhA0Gfp8giBPlmehdJ0ScKL9rz2hjGdVViSTQxlK4hsI1jCSD1cGzWM4ZRQR5lsJmzX2W8n4e+ZEE2lgK16CN5XZp6V0nJIPH68NURJBnKZotdVXSu04QSAJtLNfTnj9xonycKM/EF5h0M8RvyEXhAAAAAElFTkSuQmCC","w":6,"h":10,"points":{"pivot":[0,1],"joint-left":[0,1],"pylon":[6,1]}}}},{"id":"part.union.turret-ring-s","name":"Turret ring S","type":"top","mass":1,"pips":0,"price":1000,"effect":"1 turret mount (all round)","mounts":[{"id":"turret","anchor":"turret","kind":"gun","mount":"turret"}],"pieces":{"port":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAA/klEQVR4AY3BsUrDUABA0fui0AymtGO6OXTQpYOCUwUln+BHOHTqakCFSDdnQbAOQpFKJhGHEHAoEjBgqLwIDm7JpC1kSaeYB+nWwXMEFd0wC1bIs1RQEpR0wyyG7pgglOztbKMEoUS5ujglz1KxphtmMXTH3N6MGHQlDx8beM8eg67k9XeT3f0D3oO3M41SEEquj36wnISn+zu+P6dYTkK/7bOkUbGcBGU2XzCbL1AsJ2FJ4580Kp7dQmk2ajQbNRTPbrG0TuXy6xDP9pnUewShpN/2mdR7xNEIRVDSDbM4PjlHiaMIZavTIY4iXh5d8iwVgopumAUr5FkqKP0BRyhZMcmgB2sAAAAASUVORK5CYII=","w":10,"h":10,"points":{"pivot":[5,5],"joint-deck":[5,5],"turret":[5,5]}},"star":null}},{"id":"part.union.cutter-fork-s","name":"Cutter fork S","type":"nose","mass":2,"pips":0,"price":1100,"effect":"+1 mining slot, fixed forward","mounts":[{"id":"emitter","anchor":"emitter","kind":"mining"}],"pieces":{"port":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAICAYAAADaxo44AAAAhUlEQVR4AXXBIQ7CMABA0d8GUdMDVCIQYCYmOBACT+ZROIIGQTBDLCTISXxFxUwnEMgdYGaudAlNZnhPECltAhND3wmhtAm35wPrPMn5sEcSWefZLV7cL1cSyU9efHDHOcmMaJ2vYLvh9Ia2aRhJIus8dVVSVyXLLGMk+UMQKW0CE0PfiS+EJiQS6GiiIQAAAABJRU5ErkJggg==","w":6,"h":8,"points":{"pivot":[3,8],"joint-bottom":[3,8],"emitter":[3,3]}},"star":null}},{"id":"part.union.armour-skirt-s","name":"Armour skirt pair S","type":"side","pair":true,"mass":4,"pips":0,"price":1000,"effect":"+40 hull, +10% armour","gives":{"hull":40,"armourPermille":100},"pieces":{"port":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAKCAYAAACXDi8zAAAAjElEQVR4AU3BIQ7CMABA0d8GUdMD1E0OzJIhuMNOsjtMkArugOIIKC6ARLCkhk3O7QA1c2VN2qTvCRKlTSDZ/CoEO6VN6AfL5Xzi8/1xv105KG1CP1gm54gm54gkhc4/ODYNkaRQtxWZpDCPC5mkULcVmaQwjwuZYKe0Cf1giSbneL+eCBKlTSDZ/Cr+unYmUtJFT98AAAAASUVORK5CYII=","w":6,"h":10,"points":{"pivot":[6,1],"joint-right":[6,1]}},"star":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAKCAYAAACXDi8zAAAAlklEQVR4AU3BoQrCQBzA4d+dhiv3ANeGGCYIwp7EpN1kNxrU4DuY1GYQjL7DwA1XdHFtDzDDEGFe+If7PoVnrOsQbVMrvJ6xrjvdrkznM9xwzDN9bH/fz04jzscL76Jgud5hrOs0Xpq9WA0yQhoRJxEhjSjzipBGxElESCPKvCLUR9ztgtEEDvsNbVMrhWes6xBtUyu8PzkTKZruR6N/AAAAAElFTkSuQmCC","w":6,"h":10,"points":{"pivot":[0,1],"joint-left":[0,1]}}}},{"id":"part.union.shield-mast-s","name":"Shield mast S","type":"top","mass":1,"pips":1,"price":900,"effect":"+30 shield","gives":{"shield":30},"pieces":{"port":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAlUlEQVR4AW3BIQ7CMBiA0e/fJmp6gBoUaAQX4AIYTjFOgJggE9yBcAkEp5hANCGZGEFgmmAmaupKSSYawnvCRGkTyQTvhERIlDaxblpyp+OB4J0USptYNy1dObLdrenKkWt/o25alDaxILM/X/hVMXnfn/xTkfTWslmuyPXW8iUkSps4my/IvR4DwTsRJkqbSCZ4JyQfcVQr+Cj8jI4AAAAASUVORK5CYII=","w":8,"h":8,"points":{"pivot":[4,4],"joint-deck":[4,4]}},"star":null}},{"id":"part.union.radiator-s","name":"Radiator pair S","type":"side","pair":true,"mass":2,"pips":0,"price":800,"effect":"+4 cooling a second","gives":{"cooling":4},"pieces":{"port":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAKCAYAAACXDi8zAAAAgElEQVR4AV3BoRHCMBSA4T93T8RkgMi6ROSyBwtgGIAdEByCHRgAwwLs0augrrID1NSFF5G7Xr7PoKzzhYN9W42xzpfr7cHR63lHUN/Pm+Z0vlAJagiJnqCWeaKJOVMJagiJnqCWeaKJOVMJagiJnqBizjS/caQyKOt84WDfVvMHXHUZ0fB3J3sAAAAASUVORK5CYII=","w":6,"h":10,"points":{"pivot":[6,1],"joint-right":[6,1]}},"star":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAKCAYAAACXDi8zAAAAgElEQVR4AU3BIQrDMBiA0S/wi5ocIDIuE6FHnNod5mZmxqBqzE9WVBVKoYFCTA9QU5dVJJD3FKdGm0Tl2DelGm3So3vTDxPF/XZFOPXDxPf1pCZk1nmKGBaEbJ1HakJmnaeIYUHI1nmkJmTWeYoYFoTs0rYUv0+H4tRok6gc+6b+gNMkp0Z2sCcAAAAASUVORK5CYII=","w":6,"h":10,"points":{"pivot":[0,1],"joint-left":[0,1]}}}},{"id":"core.hot-s","name":"Hot core S","type":"core","art":false,"mass":1,"pips":0,"price":1500,"effect":"+2 pips; cooling -20%","gives":{"pipsMade":2,"coolingPermille":-200},"pieces":null},{"id":"spot.extra","name":"Extra spot","type":"spot","art":false,"mass":0,"pips":0,"price":500,"priceStepPermille":1500,"effect":"Opens a turret mount (yard fee; half back on resale)","mounts":[{"id":"turret","kind":"gun","mount":"turret"}],"pieces":null}],"guns":[{"id":"autocannon","module":"module.weapon.autocannon-mk1","name":"Autocannon","kit":"autocannon","size":"S","pips":2,"price":600,"dps":16},{"id":"pulse-laser","module":"module.weapon.pulse-laser-mk1","name":"Pulse laser","kit":"pulse-laser","size":"S","pips":3,"price":850,"dps":18},{"id":"ion-cannon","module":"module.weapon.ion-cannon-mk1","name":"Ion cannon","kit":"ion-cannon","size":"S","pips":3,"price":1400,"dps":9},{"id":"missile-rack","module":"module.weapon.missile-rack-mk1","name":"Missile rack","kit":"missile-pod","size":"S","pips":4,"price":1900,"dps":22},{"id":"railgun","module":"module.weapon.railgun-mk1","name":"Railgun","kit":"railgun","size":"M","pips":5,"price":2600,"dps":24}],"mining":[{"id":"laser-mk1","module":"module.mining.laser-mk1","name":"Cutting laser Mk I","pips":2,"price":400,"rate":2},{"id":"laser-mk2","module":"module.mining.laser-mk2","name":"Cutting laser Mk II","pips":4,"price":900,"rate":3}],"examples":[{"name":"Hauler","why":"The paper's worked Small example (§5): a cargo bay (its coupler included) with the booster pair on the bay.","steps":[{"place":"part.union.cargo-bay-s","on":"core","slot":"spine"},{"place":"part.union.booster-s","on":"part.union.cargo-bay-s","slot":"flank"}]},{"name":"Interceptor","mirror":false,"why":"Boosters on the stern, one extra spot with a pulse laser, the mining laser taken out: light and quick.","steps":[{"place":"part.union.booster-s","on":"core","slot":"rear"},{"place":"spot.extra","on":"core","slot":"spot-2"},{"fit":"pulse-laser","on":"spot.extra","mount":"turret"},{"fit":null,"on":"core","mount":"mining-1"}]},{"name":"Artillery","why":"Two missile racks on gun wings and a hot core to feed them, the mining laser taken out: hits hard, slow.","steps":[{"place":"part.union.gun-wing-s","on":"core","slot":"side"},{"place":"core.hot-s","on":"core","slot":"core"},{"fit":null,"on":"core","mount":"mining-1"},{"fit":"missile-rack","on":"part.union.gun-wing-s","mount":"pylon-l"}]}],"gunDraw":{"autocannon":{"port":{"base":{"sprite":"kit.module.autocannon.base.port","pivot":[4,1],"flip":false},"gun":{"sprite":"kit.module.autocannon.barrel.port","pivot":[2,9],"flip":false}},"starboard":{"base":{"sprite":"kit.module.autocannon.base.starboard","pivot":[1,1],"flip":false},"gun":{"sprite":"kit.module.autocannon.barrel.starboard","pivot":[1,9],"flip":false}},"top":{"base":{"sprite":"kit.mount.turret-ring","pivot":[5,5],"flip":false},"gun":{"sprite":"kit.module.autocannon","pivot":[3,10],"flip":false}},"top-right":{"base":{"sprite":"kit.mount.turret-ring","pivot":[6,5],"flip":true},"gun":{"sprite":"kit.module.autocannon","pivot":[4,10],"flip":true}},"centre":{"base":{"sprite":"kit.mount.turret-ring.wide","pivot":[6,5],"flip":false},"gun":{"sprite":"kit.module.autocannon.wide","pivot":[4,10],"flip":false}}},"pulse-laser":{"port":{"base":{"sprite":"kit.module.pulse-laser.base.port","pivot":[4,1],"flip":false},"gun":{"sprite":"kit.module.pulse-laser.barrel.port","pivot":[2,6],"flip":false}},"starboard":{"base":{"sprite":"kit.module.pulse-laser.base.starboard","pivot":[1,1],"flip":false},"gun":{"sprite":"kit.module.pulse-laser.barrel.starboard","pivot":[1,6],"flip":false}},"top":{"base":{"sprite":"kit.mount.turret-ring","pivot":[5,5],"flip":false},"gun":{"sprite":"kit.module.pulse-laser","pivot":[3,5],"flip":false}},"top-right":{"base":{"sprite":"kit.mount.turret-ring","pivot":[6,5],"flip":true},"gun":{"sprite":"kit.module.pulse-laser","pivot":[4,5],"flip":true}},"centre":{"base":{"sprite":"kit.mount.turret-ring.wide","pivot":[6,5],"flip":false},"gun":{"sprite":"kit.module.pulse-laser.wide","pivot":[4,5],"flip":false}}},"ion-cannon":{"port":{"base":{"sprite":"kit.module.ion-cannon.base.port","pivot":[4,1],"flip":false},"gun":{"sprite":"kit.module.ion-cannon.barrel.port","pivot":[4,4],"flip":false}},"starboard":{"base":{"sprite":"kit.module.ion-cannon.base.starboard","pivot":[1,1],"flip":false},"gun":{"sprite":"kit.module.ion-cannon.barrel.starboard","pivot":[1,4],"flip":false}},"top":{"base":{"sprite":"kit.mount.turret-ring","pivot":[5,5],"flip":false},"gun":{"sprite":"kit.module.ion-cannon","pivot":[3,5],"flip":false}},"top-right":{"base":{"sprite":"kit.mount.turret-ring","pivot":[6,5],"flip":true},"gun":{"sprite":"kit.module.ion-cannon","pivot":[4,5],"flip":true}},"centre":{"base":{"sprite":"kit.mount.turret-ring.wide","pivot":[6,5],"flip":false},"gun":{"sprite":"kit.module.ion-cannon.wide","pivot":[4,5],"flip":false}}},"missile-rack":{"port":{"base":{"sprite":"kit.module.missile-pod.base.port","pivot":[4,1],"flip":false},"gun":{"sprite":"kit.module.missile-pod.barrel.port","pivot":[4,6],"flip":false}},"starboard":{"base":{"sprite":"kit.module.missile-pod.base.starboard","pivot":[1,1],"flip":false},"gun":{"sprite":"kit.module.missile-pod.barrel.starboard","pivot":[1,6],"flip":false}},"top":{"base":{"sprite":"kit.mount.turret-ring","pivot":[5,5],"flip":false},"gun":{"sprite":"kit.module.missile-pod","pivot":[3,4],"flip":false}},"top-right":{"base":{"sprite":"kit.mount.turret-ring","pivot":[6,5],"flip":true},"gun":{"sprite":"kit.module.missile-pod","pivot":[4,4],"flip":true}},"centre":{"base":{"sprite":"kit.mount.turret-ring.wide","pivot":[6,5],"flip":false},"gun":{"sprite":"kit.module.missile-pod.wide","pivot":[4,4],"flip":false}}},"railgun":{"port":{"base":{"sprite":"kit.module.railgun.base.port","pivot":[4,1],"flip":false},"gun":{"sprite":"kit.module.railgun.barrel.port","pivot":[4,10],"flip":false}},"starboard":{"base":{"sprite":"kit.module.railgun.base.starboard","pivot":[1,1],"flip":false},"gun":{"sprite":"kit.module.railgun.barrel.starboard","pivot":[1,10],"flip":false}},"top":{"base":{"sprite":"kit.mount.turret-ring","pivot":[5,5],"flip":false},"gun":{"sprite":"kit.module.railgun","pivot":[3,11],"flip":false}},"top-right":{"base":{"sprite":"kit.mount.turret-ring","pivot":[6,5],"flip":true},"gun":{"sprite":"kit.module.railgun","pivot":[4,11],"flip":true}},"centre":{"base":{"sprite":"kit.mount.turret-ring.wide","pivot":[6,5],"flip":false},"gun":{"sprite":"kit.module.railgun.wide","pivot":[4,11],"flip":false}}}},"ring":{"right":{"sprite":"kit.mount.turret-ring","pivot":[6,5],"flip":true},"left":{"sprite":"kit.mount.turret-ring","pivot":[5,5],"flip":false}},"sprites":{"kit.module.autocannon":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAANCAYAAABlyXS1AAAAqElEQVR4AX3BMQsBUQDA8f+9M7zlDWxvIWIz3qyUyWqw+AC+g+WU78FgkSIlGey6okhhs7FZGCT1nLqry/B+P5Kk0oYEQUQqbbLFElJpQ0SQMJsOSBJYCCwEFgILgYVLSCpt2p0uXrmAk8mxCzb+5/3sulJp05+MWS1XNNJz1vc8XqXKLtj4glCwPXI5H6j1rixGQ2IpIvVmi9hpv+fHISSVNvx5PW7OF0kJK5elJiYMAAAAAElFTkSuQmCC","w":7,"h":13,"pivot":[3,10]},"kit.module.autocannon.barrel.port":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAAJCAYAAAD3s5bZAAAAO0lEQVR4AU3BqxWAMBREwcuqmFfAM6ik73SQQz2gaCQftzMcJXKyXSVy3rXxfy9ie0bnEEYYYYQRRpgFv9MHavHwEd8AAAAASUVORK5CYII=","w":3,"h":9,"pivot":[2,9]},"kit.module.autocannon.barrel.starboard":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAAJCAYAAAD3s5bZAAAAO0lEQVR4AU3BqxWAMBREwcuqmFfAM6ik73SQQz2gaCQftzMcJXKyXSVy3rXxfy9ie0bnEEYYYYQRRpgFv9MHavHwEd8AAAAASUVORK5CYII=","w":3,"h":9,"pivot":[1,9]},"kit.module.autocannon.base.port":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAVklEQVR4AWNkAAIOXsn/DFDw4/NzRmYOXsn/89etZpBU0WFYlvyfYfr2tw0sDEBw8uw1hm0rlzBc19BlAAEmBijwCo9hgAFGBiDg4JX8zwAFPz4/ZwQAKOcW9ZRg+nsAAAAASUVORK5CYII=","w":5,"h":5,"pivot":[4,1]},"kit.module.autocannon.base.starboard":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAU0lEQVR4AWNkAAIOXsn/DFDw4/NzRkYOXsn/txbYM/TddmIAgRmt9QxMDECQukaYYdvKJQwwwMQABV7hMQzXL15kAAFGBiDg4JX8zwAFPz4/ZwQAXrcU0u57dQQAAAAASUVORK5CYII=","w":5,"h":5,"pivot":[1,1]},"kit.module.autocannon.wide":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAANCAYAAACUwi84AAAAwUlEQVR4AYXBsWrCQACA4T8XKbccRTvdoljq5ugsFJyydnDxAXwHlwR8j2boVlCEDg46S8CCQWjdHLN1UUGCcCaQ4YbCfR82qbSRShssPhWptGm+dHhsPHG55OEtP0cUBJbFPGYxj7EJHAQOAgeBg8DBpyCVNuNJRK/7TMlrtNgl2/CWnyNfKm3eZ5+slive6l88ZGs2f216/Vd2yTasUUi+fzge9gymVD4IhiNKNSrBcITtN00peRSk0oZ/XE+ZdweD/zT/01qVbQAAAABJRU5ErkJggg==","w":8,"h":13,"pivot":[4,10]},"kit.module.ion-cannon":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAICAYAAAA1BOUGAAAAl0lEQVR4AV3BIQ7CMBiA0W9joogeoIIDwbAEBMdAoTjGHAZDSDDLTxC7wJKSUMMOUIEkAYMrXbIlC+/RU9oEIqVNoJMSKW1CWViUNqEsLEqbQJTSES+0xAu9lIGysAyNlDZhfz5RXSte4zeNc0wXK+613WVE9e3BZr6llU9yxAutjI544XI8MFuuaZyjlRApbQJ/vp9n8gNLtTDSlk1OdwAAAABJRU5ErkJggg==","w":7,"h":8,"pivot":[3,5]},"kit.module.ion-cannon.barrel.port":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAECAYAAABGM/VAAAAAO0lEQVR4ATXBQQ0AMAgEsAsvPgjAOT4ILnAxITdIthZLzYmh5sQQNWdGQ82Z0VBzCkadwqpTWIIno/Fd55IQx8BN1e8AAAAASUVORK5CYII=","w":5,"h":4,"pivot":[4,4]},"kit.module.ion-cannon.barrel.starboard":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAECAYAAABGM/VAAAAAO0lEQVR4ATXBQQ0AMAgEsAsvPgjAOT4ILnAxITdIthZLzYmh5sQQNWdGQ82Z0VBzCkadwqpTWIIno/Fd55IQx8BN1e8AAAAASUVORK5CYII=","w":5,"h":4,"pivot":[1,4]},"kit.module.ion-cannon.base.port":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAATUlEQVR4AWNkAAIOXsn/DFDw4/NzRkYOXsn/GdWNDN6y3gxbH29lmNFaz8DEgASuX7zIAAJMDFCQ3RPJAAOMDEDAwSv5nwEKfnx+zggAL5kS/hLchCsAAAAASUVORK5CYII=","w":5,"h":5,"pivot":[4,1]},"kit.module.ion-cannon.base.starboard":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAATUlEQVR4AWNkAAIOXsn/DFDw4/NzRkYOXsn/GdWNDN6y3gxbH29lmNFaz8DEAATXL15kQAZMDFCQ3RPJAAOMDEDAwSv5nwEKfnx+zggAQ2ES/qbpNtwAAAAASUVORK5CYII=","w":5,"h":5,"pivot":[1,1]},"kit.module.ion-cannon.wide":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAoUlEQVR4AW3BIQ7CMBQG4H9jooh3gCc4EAxLQHAMFIpjzGEwhASzPILYBZaUhBomJiuQJMPgSpu0CYLvQ6KIHSJF7BDl8BSxqysNRewUsasrDUXs4OWIxAoSsYKkwI+60gjECpKRInb78wnNtcFrPKAfenTGYLpY4d7qXQGvvT2wmW+RlJMSYgVBgUis4HI8IJgt1+iMQZDBU8QOf3zez+wLl8Y29hQeBN4AAAAASUVORK5CYII=","w":8,"h":8,"pivot":[4,5]},"kit.module.missile-pod":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAJCAYAAAD+WDajAAAAv0lEQVR4ATXBIW4CQRSA4X/KhkyajKl7BkVdDYo7jMKNmWugtytAwAX2ADUoUFUYJIGEIkhFq2r2AFSQDckwL4HvQ1knyTpJZNZJsk4SmbFOUjMeoWS+ohmPUDJfYayT1Ou/onyIfC4+UH+/PxRkPkQefIioelJSkJXtAVV1B5TtAVUDBdlweUL5MGC4PPHwROZDpJpN+T4eqWZTfIiozrX9r762+3fpv7HbrHl+EepJyeXcGMOddZK4u5wbQ3YDiEU6Gx0bjwQAAAAASUVORK5CYII=","w":7,"h":9,"pivot":[3,4]},"kit.module.missile-pod.barrel.port":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAGCAYAAAAL+1RLAAAAZElEQVR4AS3BsQmAMBBA0W9sbATbTBJb21R2IriGta7gJClcQ0iVEcQBRBAbvQPfyxBFaV9+93lkeVHa9xhbrqZnrSuWbZ8NwoWEciGhDMJ3A8p3A8ogpieipieiDMKFhHIhoT7YTxmoCFKjUAAAAABJRU5ErkJggg==","w":5,"h":6,"pivot":[4,6]},"kit.module.missile-pod.barrel.starboard":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAGCAYAAAAL+1RLAAAAZElEQVR4AS3BsQmAMBBA0W9sbATbTBJb21R2IriGta7gJClcQ0iVEcQBRBAbvQPfyxBFaV9+93lkeVHa9xhbrqZnrSuWbZ8NwoWEciGhDMJ3A8p3A8ogpieipieiDMKFhHIhoT7YTxmoCFKjUAAAAABJRU5ErkJggg==","w":5,"h":6,"pivot":[1,6]},"kit.module.missile-pod.base.port":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAU0lEQVR4AWNkAAIOXsn/DFDw4/NzRkYOXsn/89etZjh59hoDCMxorWdgYgCCk2evMdT/Os9w/eJFBhBgYoAC8/VXGWCAkQEIOHgl/zNAwY/PzxkBSnMYHWUYDrgAAAAASUVORK5CYII=","w":5,"h":5,"pivot":[4,1]},"kit.module.missile-pod.base.starboard":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAASklEQVR4AWNkAAIOXsn/DFDw4/NzRkYOXsn/GdWNDDAwo7WegYkBCK5fvMhQ/+s8AwwwMUCB+fqrDDDAyAAEHLyS/xmg4Mfn54wA884SsW77CUcAAAAASUVORK5CYII=","w":5,"h":5,"pivot":[1,1]},"kit.module.missile-pod.wide":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAJCAYAAAAPU20uAAAA4ElEQVR4AU3BMUsCYRjA8f/hQS/Cu7g9S5MNQbv4FZzcLDpobqoGW88bdMgvcJM4BNakUzQ0FE1HSi261ORyEA2BDSLh2/uEQb8fylhxxopjw1hxxorDC4wVlzfrKOmOUHmzjpLuiMBYcdvlHVRy0SGbzLi5vkTN314J8WqNCJVNZqhaI0Kl7ZgQL149o26rh/R7A65216gUCPEqwykqqfKrMpzypxBu2dbB8QnR0T793gB1dn5KsSSMH+8pfK++kpds3JLyHk8Pd3x+vFMsCWk7ZrnIg4ANY8Xxz3KRB3g/hQpFPYbADJUAAAAASUVORK5CYII=","w":8,"h":9,"pivot":[4,4]},"kit.module.pulse-laser":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAICAYAAAA1BOUGAAAAoklEQVR4AV3BMQqCUACA4V9teBFvcAneIja2hRCeoQMEHaEbNLToNVraWoKaggiXRsFAl7xA0BRBNUQkLwsH6fuoE1JpakwqQiq9O+0RUmkqFiUhlR5PQ7p9l1azQxonwfv1CE1qJrM1dZaQSs9XS6JtRK/tkmcZg+GINE6CBqX4cOTmOcRcwXOg4Mek4hc2l8UGv7DJs4wvg5KQSvPneT8bHzFGL1k961o3AAAAAElFTkSuQmCC","w":7,"h":8,"pivot":[3,5]},"kit.module.pulse-laser.barrel.port":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAAGCAYAAAAG5SQMAAAAQUlEQVR4ARXBoRGAQAxFwTfBxEScTCVXGr3QBB6HpA88FdyEn12aRxZiHlnXe+ORZch+nDRD5ho0Q57toxky16D9DNsL9pmvdFYAAAAASUVORK5CYII=","w":3,"h":6,"pivot":[2,6]},"kit.module.pulse-laser.barrel.starboard":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAAGCAYAAAAG5SQMAAAAQUlEQVR4ARXBoRGAQAxFwTfBxEScTCVXGr3QBB6HpA88FdyEn12aRxZiHlnXe+ORZch+nDRD5ho0Q57toxky16D9DNsL9pmvdFYAAAAASUVORK5CYII=","w":3,"h":6,"pivot":[1,6]},"kit.module.pulse-laser.base.port":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAVklEQVR4AWNkAAIOXsn/DFDw4/NzRmYOXsn/89etZpBU0WH462jA8ObE1QYmBiA4efYaQ1CmAwPfuUcMIMDEAAXrph9ggAFGBiDg4JX8zwAFPz4/ZwQAGMgXOXzwczkAAAAASUVORK5CYII=","w":5,"h":5,"pivot":[4,1]},"kit.module.pulse-laser.base.starboard":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAU0lEQVR4AWNkAAIOXsn/DFDw4/NzRkYOXsn/hnUFDOZ/BRlAYEZrPQMTAxDwnXvEEJTpwAADTAxQsG76AYbrFy8ygAAjAxBw8Er+Z4CCH5+fMwIAHMsUbFD6oSAAAAAASUVORK5CYII=","w":5,"h":5,"pivot":[1,1]},"kit.module.pulse-laser.wide":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAuUlEQVR4AW3BMQsBUQDA8T9neNIbblGvJEablO4z+ADKYrCZLQbL3YewWGwMxKQki/GKcgtfQJmkuEFyPXeibvD7ESek0kIqTYzBl5BKr04bmp0W4/7Ufj19h5BBSEil2z2HUrVAJJMusne39uvpOyliuoM5EQuTH0NIpYezCevlmnK2QE6nOXoetXqDvbu1U4Tc3YFbJY/LlY9KHgI+knxZgclltOAyWmAFJkfPI5IgJKTS/PG4nxNv3kg6EzutSNEAAAAASUVORK5CYII=","w":8,"h":8,"pivot":[4,5]},"kit.module.railgun":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAOCAYAAADjXQYbAAAAy0lEQVR4AX3BsWrCUBSA4T+nDpfCXToIZ+jmIhSy+BbW98gDOOlQM/QZzFLboVBKqYvEdxAimEVHBwcXNztIKdzeQIQ75fu4MlYdnrHqqAmeseqScYqx6pJxirHq8IQGQmCRFYSEwCDpERIaCIFFVhASAoOkR0hoEBmr7nX+xdvsg24csytLunFM9vxEC2+13jJ8HFHp3/fJDzkVoXZq78kPOaf2nl1ZUrn5+/1JN6tiop0Hlp/v3N4p3y9TLudjFFEzVh21y/kY4f0DT+85xS8WhzIAAAAASUVORK5CYII=","w":7,"h":14,"pivot":[3,11]},"kit.module.railgun.barrel.port":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAKCAYAAAB8OZQwAAAAXElEQVR4AW3BMQ3AIBBA0Z/rwoIAfNRGfZwHFnCBD1SQMNCpcmibHBvv8XM+TD7Oh8nncD5MjZnRetKYGa0nYUMwtXQWwVx6sggbgqmlswjm0pNF2BCMxsxz3/xeDaoWCv5agBQAAAAASUVORK5CYII=","w":5,"h":10,"pivot":[4,10]},"kit.module.railgun.barrel.starboard":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAKCAYAAAB8OZQwAAAAXElEQVR4AW3BMQ3AIBBA0Z/rwoIAfNRGfZwHFnCBD1SQMNCpcmibHBvv8XM+TD7Oh8nncD5MjZnRetKYGa0nYUMwtXQWwVx6sggbgqmlswjm0pNF2BCMxsxz3/xeDaoWCv5agBQAAAAASUVORK5CYII=","w":5,"h":10,"pivot":[1,10]},"kit.module.railgun.base.port":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAUUlEQVR4AWNkAAIOXsn/DFDw4/NzRkYOXsn/GdWNDN6y3gxbH29lmNFaz8DCAAXZPZEMihq6DCDAxAAFU0uWM8AAIwMQcPBK/meAgh+fnzMCAB7wEq1Hvu4rAAAAAElFTkSuQmCC","w":5,"h":5,"pivot":[4,1]},"kit.module.railgun.base.starboard":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAUUlEQVR4AWNkAAIOXsn/DFDw4/NzRkYOXsn/GdWNDN6y3gxbH29lmNFaz8DEAATXL15kyO6JZIABJgYomFqynAEGGBmAgINX8j8DFPz4/JwRAJTfFK4eyA9zAAAAAElFTkSuQmCC","w":5,"h":5,"pivot":[1,1]},"kit.module.railgun.wide":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAOCAYAAAASVl2WAAAA6ElEQVR4AYXBv0rDQADA4V/SA4Nwi4Nwg5tLRchgwYeofY88gJMZzA0+g1n8Mwgioks93yGQQiLYDg4OGbq4tUMphZiDHGTL9+EEUtW0AqlqWgMagVR1FGuKLE/EnkyiWFNkebLbrrVPD0HHNM2xTGVwBB2TaIQVxRrHp4egY5rmWKYyOIKOSTTCimKN49PDC6SqH95febx/ZhiGWIuyZBiGpDfXCBrZbM7lxRXO+GiMqQyWoPV3+Es2m2Odn52w+CixBrvtWhdZnqjjUz5fnvj5/mL/QPF2d8tmtfQ8WoFUNR2b1dKj8Q+siEncMGKYXwAAAABJRU5ErkJggg==","w":8,"h":14,"pivot":[4,11]},"kit.mount.turret-ring":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAALCAYAAACprHcmAAAA9UlEQVR4AV3BIUvEUADA8f+b5YH3EGwvGg4sfgbh4jBZVvYBzFcNesF62bZyZZwsjcXB4sLCUHbCBRE8FowzDBGeG+zB434/gUMqbTjSd61gIphIpU2UbHGVVcPz0wN91woGJwyk0iZKtpRVw6H9JpjFvLzNGJ2enXP4/Hr8+/1ZCam0iZItZdUwyuINlh+EjHZ1TZEmeDiyeIMrize4PCbLeY51cXmFtZznWB6T9X6B9fH+irXeL7A8BmXVMPKDEJcfhLgEA6m0ubtfYS3nOev9gtGurinShL5rhWAilTbXN7ccK9KEvmsFA4FDKm040netYPIP31NWTEE9/joAAAAASUVORK5CYII=","w":11,"h":11,"pivot":[5,5]},"kit.mount.turret-ring.wide":{"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAALCAYAAABLcGxfAAABBElEQVR4AW3BoWrDQACA4f8yc7Aeg7kzg4pCTZ9hUFmmZmL6ANO1E1vFbHVdTE3oiCqVgcoMIkJHWqgog5WIyUxkY3BLIAeh5PsEDVJpQ4sizwQ1QU0qbbxgybkoTpm/PFHkmaB0QUkqbbxgSRSnnLIv3I7Pzc8br+8dKpdX15w+Pp//fr+nQiptvGBJFKdU1v6CppE7prJLEjarAIeGtb/g3Npf0ORQm/RCrG5/QLc/wJr0QiyH2uwwxDrutxz3W6zZYYjlUIrilMrIHXNu5I5pEpSk0ubhcYo16YVUZochlV2SsFkFFHkmBDWptLm9u6fNZhVQ5JmgJGiQShtaFHkmqP0DlpJbLY9uJIYAAAAASUVORK5CYII=","w":12,"h":11,"pivot":[6,5]}}}</script>
+
+<script>
+{
+const D = JSON.parse(document.getElementById('sb-data').textContent);
+const F = D.frame;
+const PART = Object.fromEntries(D.parts.map(p => [p.id, p]));
+const GUN = Object.fromEntries(D.guns.map(g => [g.id, g]));
+const MIN = Object.fromEntries(D.mining.map(m => [m.id, m]));
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString('en-US');
+const clone = o => JSON.parse(JSON.stringify(o));
+const JOINT = { up: 'joint-bottom', down: 'joint-top', left: 'joint-right', right: 'joint-left', deck: 'joint-deck' };
+const TYPEWORD = { nose: 'the nose', side: 'a side pair', rear: 'a rear pair (or a section flank)', top: 'a top connector on a midsection', spine: 'an aft spine', section: 'an aft spine or a coupler socket', core: 'the core socket', spot: 'an extra spot' };
+const VIEW = { x: -32, y: -31, w: 64, h: 70 };
+let BOX = null; // set once the stock ship is laid out: centred, from the stock ship's nose
+
+// ---------------------------------------------------------------- images
+const IMG = {};
+const loads = [];
+function loadImg(key, src) { const im = new Image(); loads.push(new Promise(res => { im.onload = res; im.onerror = res; })); im.src = src; IMG[key] = im; }
+loadImg('core', F.core.png); loadImg('cutter', F.cutter.png);
+for (const [id, s] of Object.entries(D.sprites)) loadImg(id, s.png);
+for (const p of D.parts) if (p.pieces) { loadImg(p.id + ':port', p.pieces.port.png); if (p.pieces.star) loadImg(p.id + ':star', p.pieces.star.png); }
+
+// ---------------------------------------------------------------- state and history
+const STOCK = () => ({ nodes: [], guns: { 'core:weapon-1': 'autocannon' }, mining: { 'core:mining-1': 'laser-mk1' }, next: 1 });
+let S = STOCK(), hist = [clone(S)], hi = 0, mirror = true;
+let armed = null, selSlot = null, selNode = null, confirmRemove = false, lastMsg = null;
+
+function slotDefs(owner, st) {
+  if (owner === 'core') return F.slots;
+  const n = st.nodes.find(x => x.id === owner);
+  return n ? (PART[n.part].slots || []) : [];
+}
+const slotDef = (owner, id, st) => slotDefs(owner, st).find(s => s.id === id);
+const nodeAt = (st, owner, slot) => st.nodes.find(n => n.parent === owner && n.slot === slot);
+const kidsOf = (st, id) => st.nodes.filter(n => n.parent === id);
+function descendants(st, id) { const out = []; const walk = p => kidsOf(st, p).forEach(k => { out.push(k); walk(k.id); }); walk(id); return out; }
+
+// ---------------------------------------------------------------- layout: where every piece, connector and mount sits
+function layout(st) {
+  const L = { pieces: [], order: [], slots: [], mounts: [], fixed: [], by: {} };
+  const core = { node: 'core', img: 'core', x0: -F.core.pivot[0], y0: -F.core.pivot[1], w: F.core.w, h: F.core.h };
+  L.by.core = { pieces: [core], slots: F.slots.map(s => ({ ...s, owner: 'core', points: s.at })) };
+  const put = (n, part, side, joint, at) => {
+    const pc = part.pieces[side]; const j = pc.points[joint];
+    return { node: n.id, img: part.id + ':' + side, part: part.id, side, x0: at[0] - j[0], y0: at[1] - j[1], w: pc.w, h: pc.h, pts: pc.points };
+  };
+  const pointOf = (p, a) => [p.x0 + p.pts[a][0], p.y0 + p.pts[a][1]];
+  const visit = parent => kidsOf(st, parent).forEach(n => {
+    const part = PART[n.part]; const ps = L.by[n.parent].slots.find(s => s.id === n.slot); const me = { pieces: [], slots: [] };
+    if (part.pieces) {
+      if (part.pair) {
+        me.pieces.push(put(n, part, 'port', JOINT[ps.face === 'down' ? 'down' : 'left'], ps.points[0]));
+        me.pieces.push(put(n, part, 'star', JOINT[ps.face === 'down' ? 'down' : 'right'], ps.points[1]));
+      } else me.pieces.push(put(n, part, 'port', JOINT[ps.face], ps.points[0]));
+      for (const s of part.slots || []) me.slots.push({ ...s, owner: n.id, points: s.anchors.map(a => pointOf(me.pieces[0], a)) });
+      for (const m of part.mounts || []) {
+        if (part.pair) {
+          me.pieces.forEach((pc, i) => L.mounts.push({ key: `${n.id}:${m.id}-${i ? 'r' : 'l'}`, twin: `${n.id}:${m.id}-${i ? 'l' : 'r'}`, kind: m.kind, seat: i ? 'starboard' : 'port', at: pointOf(pc, m.anchor), node: n.id, label: `${m.id === 'pylon' ? 'Pylon' : m.id}, ${i ? 'starboard' : 'port'}` }));
+        } else L.mounts.push({ key: `${n.id}:${m.id}`, kind: m.kind, seat: m.kind === 'gun' ? 'centre' : null, at: pointOf(me.pieces[0], m.anchor), node: n.id, label: m.kind === 'gun' ? 'Turret' : 'Mining slot (fork)', cutter: m.kind === 'mining' });
+      }
+    } else if (part.type === 'spot') {
+      const other = st.nodes.find(x => x.part === 'spot.extra' && x.id !== n.id);
+      L.mounts.push({ key: `${n.id}:turret`, twin: other ? `${other.id}:turret` : null, kind: 'gun', seat: ps.hand === 'right' ? 'top-right' : 'top', at: ps.points[0], node: n.id, ring: ps.hand === 'right' ? 'right' : 'left', label: `Turret, ${ps.label}` });
+    }
+    L.by[n.id] = me;
+    visit(n.id);
+  });
+  visit('core');
+  L.mounts.unshift({ key: 'core:weapon-1', kind: 'gun', seat: 'starboard', at: F.mounts[0].at, node: 'core', label: 'Built-in gun (fixed, starboard)' });
+  L.mounts.unshift({ key: 'core:mining-1', kind: 'mining', at: F.cutter.at, node: 'core', label: 'Mining slot (built in)', cutter: true });
+  // Draw order: children on a face sit under their parent (the shared outline is the parent's); deck parts go over.
+  const draw = id => {
+    const me = L.by[id];
+    const kids = kidsOf(st, id);
+    const face = k => (slotDefs(id, st).find(s => s.id === k.slot) || {}).face;
+    kids.filter(k => face(k) !== 'deck').forEach(k => draw(k.id));
+    me.pieces.forEach(p => L.order.push(p));
+    kids.filter(k => face(k) === 'deck').forEach(k => draw(k.id));
+  };
+  draw('core');
+  for (const [id, me] of Object.entries(L.by)) { me.pieces.forEach(p => L.pieces.push(p)); me.slots.forEach(s => L.slots.push(s)); }
+  for (const m of L.mounts) if (m.cutter && st.mining[m.key]) L.fixed.push({ img: 'cutter', x0: m.at[0] - F.cutter.pivot[0], y0: m.at[1] - F.cutter.pivot[1], w: F.cutter.w, h: F.cutter.h });
+  return L;
+}
+
+function bounds(L) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of [...L.pieces, ...L.fixed]) { x0 = Math.min(x0, p.x0); y0 = Math.min(y0, p.y0); x1 = Math.max(x1, p.x0 + p.w); y1 = Math.max(y1, p.y0 + p.h); }
+  return { x0, y0, w: x1 - x0, h: y1 - y0 };
+}
+
+// ---------------------------------------------------------------- the numbers (ship-builder.md §5)
+function stats(st) {
+  const L = layout(st);
+  const s = { mass: F.mass, thrust: F.mass, pipsMade: F.pips, pipsUsed: 0, cargo: F.cargo, hull: F.hull, shield: F.shield, armour: 0, coolAdd: 0, coolPermille: 0, sections: 0, bays: 0, gunMounts: 0, gunsFitted: 0, dps: 0, miningSlots: 0, parts: 0, modules: 0 };
+  let spots = 0;
+  for (const n of st.nodes) {
+    const p = PART[n.part], g = p.gives || {};
+    s.mass += p.mass; s.pipsUsed += p.pips;
+    s.thrust += g.thrust || 0; s.pipsMade += g.pipsMade || 0; s.cargo += g.cargo || 0; s.hull += g.hull || 0; s.shield += g.shield || 0;
+    s.armour += g.armourPermille || 0; s.coolAdd += g.cooling || 0; s.coolPermille += g.coolingPermille || 0;
+    if (p.type === 'section') { s.sections++; if (p.section === 'bay') s.bays++; }
+    s.parts += p.type === 'spot' ? Math.round(p.price * Math.pow(p.priceStepPermille / 1000, spots++) / 50) * 50 : p.price;
+  }
+  for (const m of L.mounts) {
+    if (m.kind === 'gun') { s.gunMounts++; const g = GUN[st.guns[m.key]]; if (g) { s.gunsFitted++; s.dps += g.dps; s.pipsUsed += g.pips; if (!(m.key === 'core:weapon-1' && g.id === 'autocannon')) s.modules += g.price; } }
+    else { s.miningSlots++; const t = MIN[st.mining[m.key]]; if (t) { s.pipsUsed += t.pips; if (!(m.key === 'core:mining-1' && t.id === 'laser-mk1')) s.modules += t.price; } }
+  }
+  const r = s.thrust / s.mass, c = F.caps;
+  s.ratio = r;
+  s.speed = Math.round(F.speed * Math.min(c.speedRatioMax, Math.max(c.speedRatioMin, r)));
+  s.turn = Math.round(F.turnPercent * Math.min(c.turnRatioMax, Math.max(c.turnRatioMin, r)));
+  s.cooling = Math.round((F.coolingPerSecond * (1000 + s.coolPermille) / 1000 + s.coolAdd) * 10) / 10;
+  s.cargoAdded = s.cargo - F.cargo;
+  const b = bounds(L); s.size = [b.w, b.h];
+  return s;
+}
+const STOCK_STATS = stats(STOCK());
+{ const b = bounds(layout(STOCK())); BOX = { x: -F.box[0] / 2, y: b.y0, w: F.box[0], h: F.box[1] }; }
+
+/** The flight check: the first rule a build breaks, or null (R6-R9; R7 in its parts). */
+function broken(st) {
+  const s = stats(st), c = F.caps;
+  if (s.sections > c.sections) return { rule: 'R7', text: `The ${F.name} takes ${c.sections} sections. This would be ${s.sections}.` };
+  if (s.bays > c.bays) return { rule: 'R7', text: `The ${F.name} takes ${c.bays} bay. This would be ${s.bays}.` };
+  if (s.gunMounts > c.gunMounts) return { rule: 'R7', text: `A ${F.classWord} takes ${c.gunMounts} gun mounts. This would be ${s.gunMounts}.` };
+  if (s.miningSlots > c.miningSlots) return { rule: 'R7', text: `A ${F.classWord} takes ${c.miningSlots} mining slots. This would be ${s.miningSlots}.` };
+  const maxAdd = Math.round(F.cargo * c.cargoAddedPercent / 100);
+  if (s.cargoAdded > maxAdd) return { rule: 'R7', text: `A build can at most double its hold: +${maxAdd} cargo. This would add +${s.cargoAdded}.` };
+  if (s.size[1] > F.box[1]) return { rule: 'R6', text: `Outside the build box: a ${F.classWord} grows about a quarter at most. This would be ${s.size[1]} of ${F.box[1]} px long.` };
+  if (s.size[0] > F.box[0]) return { rule: 'R6', text: `Outside the build box: a ${F.classWord} grows about a quarter at most. This would be ${s.size[0]} of ${F.box[0]} px wide.` };
+  if (s.mass > F.load) return { rule: 'R8', text: `Too heavy for the ${F.name} frame: ${s.mass} of ${F.load} t. Take off a part or fit a lighter one.` };
+  if (s.pipsUsed > s.pipsMade) return { rule: 'R9', text: `Not enough power: ${s.pipsUsed} of ${s.pipsMade} pips. Take off a gun, or fit a hotter core.` };
+  return null;
+}
+
+// ---------------------------------------------------------------- commands (each validates first, then returns a new state)
+const no = (rule, text) => ({ ok: false, rule, text });
+function tryPlace(st0, partId, owner, slotId, mir = mirror) {
+  const part = PART[partId], slot = slotDef(owner, slotId, st0);
+  if (!part || !slot) return no('R1', 'That connector is not there.');
+  if (!slot.accepts.includes(part.type)) return no('R1', `${part.name} goes on ${TYPEWORD[part.type]}. This is the ${slot.label}.`);
+  const taken = nodeAt(st0, owner, slotId);
+  if (taken) {
+    if (slotId === 'nose') return no('R10', 'Only one ram, clamp or fork on the nose.');
+    if (slotId === 'core') return no('R10', 'One power core per ship.');
+    return no('R1', `Taken: the ${slot.label} has the ${PART[taken.part].name}. Remove it first.`);
+  }
+  const st = clone(st0), notes = [];
+  let moving = null;
+  if (slot.group) {
+    const other = st.nodes.find(n => n.parent === owner && n.slot !== slotId && (slotDef(owner, n.slot, st) || {}).group === slot.group);
+    if (other) {
+      const op = PART[other.part];
+      if (part.type === 'section' && op.type === 'rear') moving = other;
+      else if (op.type === 'rear') return no('R1', 'The stern has the booster pair. Fit a cargo bay or a midsection here instead (the boosters move onto it), or take them off.');
+      else return no('R1', `The stern takes one thing: it has the ${op.name}. Boosters go on a section's flanks.`);
+    }
+  }
+  if (part.section === 'midsection') {
+    const viaCoupler = slotId === 'socket';
+    const host = viaCoupler ? (st.nodes.find(n => n.id === owner) || {}).parent : owner;
+    if (host !== 'core') return no('R3', 'A midsection can only join the core.');
+  }
+  const add = (p, parent, s) => { const n = { id: 'n' + st.next++, part: p, parent, slot: s }; st.nodes.push(n); return n; };
+  let node;
+  if (part.type === 'section' && slotId === 'spine') {
+    const c = add('part.union.coupler-s', owner, 'spine');
+    node = add(partId, c.id, 'socket');
+    notes.push({ rule: 'R2', text: `Coupler included: a section joins through a coupler (+${fmt(PART['part.union.coupler-s'].price)} Cr).` });
+  } else node = add(partId, owner, slotId);
+  if (moving) { moving.parent = node.id; moving.slot = 'flank'; notes.push({ rule: 'R4', text: 'The booster pair moved to the new stern.' }); }
+  if (part.type === 'spot' && mir) {
+    const twin = owner === 'core' && slotId === 'spot-1' ? 'spot-2' : 'spot-1';
+    if (!nodeAt(st, 'core', twin)) { add(partId, 'core', twin); notes.push({ rule: 'R5', text: 'Mirror on: both extra spots opened.' }); }
+  }
+  if (part.pair && !mir) notes.push({ rule: 'R5', text: 'Side parts always come in matched pairs. Mirror off only lets the guns on each side differ.' });
+  const bad = broken(st);
+  if (bad) return no(bad.rule, bad.text);
+  return { ok: true, st, node: node.id, text: `${part.name} added.`, notes };
+}
+
+function tryFit(st0, mountKey, choice, mir = mirror) {
+  const L = layout(st0), m = L.mounts.find(x => x.key === mountKey);
+  if (!m) return no('R1', 'That mount is not there.');
+  const st = clone(st0), keys = [mountKey];
+  if (mir && m.twin && L.mounts.some(x => x.key === m.twin)) keys.push(m.twin);
+  if (m.kind === 'gun') {
+    const g = choice ? GUN[choice] : null;
+    if (g && g.size !== F.class) return no('R1', `Size ${g.size}: a ${F.classWord} frame's guns take ${F.class}.`);
+    keys.forEach(k => { if (choice) st.guns[k] = choice; else delete st.guns[k]; });
+  } else keys.forEach(k => { if (choice) st.mining[k] = choice; else delete st.mining[k]; });
+  const bad = broken(st);
+  if (bad) return no(bad.rule, bad.text);
+  const what = choice ? (GUN[choice] || MIN[choice]).name : 'Nothing';
+  return { ok: true, st, text: `${what} on ${keys.length > 1 ? 'both sides' : m.label.toLowerCase()}.`, notes: keys.length > 1 ? [{ rule: 'R5', text: 'Mirror on: copied to the twin.' }] : [] };
+}
+
+function removeNode(st0, id) {
+  const st = clone(st0), gone = [st.nodes.find(n => n.id === id), ...descendants(st, id)].filter(Boolean);
+  const ids = new Set(gone.map(n => n.id));
+  st.nodes = st.nodes.filter(n => !ids.has(n.id));
+  let guns = 0;
+  for (const k of Object.keys(st.guns)) if (ids.has(k.split(':')[0])) { delete st.guns[k]; guns++; }
+  for (const k of Object.keys(st.mining)) if (ids.has(k.split(':')[0])) { delete st.mining[k]; guns++; }
+  const bad = broken(st);
+  if (bad) return no(bad.rule, `Can't take it off: ${bad.text}`);
+  return { ok: true, st, text: `Took off ${gone.map(n => PART[n.part].name).join(', ')}.`, notes: guns ? [{ rule: 'R4', text: `${guns === 1 ? 'Its module comes' : 'Its modules come'} off with it, to storage.` }] : [] };
+}
+
+function commit(res, sel) {
+  if (!res.ok) { say(res); render(); return false; }
+  S = res.st; hist = hist.slice(0, hi + 1); hist.push(clone(S)); hi = hist.length - 1;
+  if (sel !== undefined) selNode = sel;
+  if (selNode && selNode !== 'core' && !S.nodes.some(n => n.id === selNode)) selNode = null;
+  say(res); saveDraft(); render(); return true;
+}
+function say(res) { lastMsg = res; }
+
+// ---------------------------------------------------------------- examples (the same commands, one undo step)
+function example(ex) {
+  let st = STOCK(); const mir = ex.mirror !== false;
+  const nodeOf = (s, on) => on === 'core' ? 'core' : (s.nodes.find(n => n.part === on) || {}).id;
+  for (const step of ex.steps) {
+    let r;
+    if (step.place) r = tryPlace(st, step.place, nodeOf(st, step.on), step.slot, mir);
+    else { const owner = nodeOf(st, step.on); const k = owner === 'core' ? `core:${step.mount}` : `${owner}:${step.mount}`; r = tryFit(st, k, step.fit, mir); }
+    if (!r.ok) return commit(r);
+    st = r.st;
+  }
+  selSlot = null; armed = null; confirmRemove = false;
+  return commit({ ok: true, st, text: `${ex.name}: ${ex.why}`, notes: [] }, null);
+}
+
+// ---------------------------------------------------------------- drawing
+const cv = $('cv'), ctx = cv.getContext('2d');
+const off = document.createElement('canvas'); off.width = VIEW.w; off.height = VIEW.h;
+const octx = off.getContext('2d');
+let geo = null;
+function blit(c, im, x, y, flip, w) {
+  if (!im || !im.complete) return;
+  if (!flip) { c.drawImage(im, x - VIEW.x, y - VIEW.y); return; }
+  c.save(); c.translate(x - VIEW.x + w, y - VIEW.y); c.scale(-1, 1); c.drawImage(im, 0, 0); c.restore();
+}
+function drawKit(c, d, at) { if (!d) return; const s = D.sprites[d.sprite]; blit(c, IMG[d.sprite], at[0] - d.pivot[0], at[1] - d.pivot[1], d.flip, s.w); }
+/** Compose a build at 1x onto a canvas the size of VIEW (also used for the evidence pictures). */
+function compose(c, st, opts = {}) {
+  const L = layout(st);
+  c.clearRect(0, 0, VIEW.w, VIEW.h);
+  c.imageSmoothingEnabled = false;
+  for (const p of L.order) blit(c, IMG[p.img], p.x0, p.y0);
+  for (const f of L.fixed) blit(c, IMG[f.img], f.x0, f.y0);
+  for (const m of L.mounts) if (m.ring) { const d = D.ring[m.ring]; drawKit(c, d, m.at); }
+  for (const m of L.mounts) {
+    const g = st.guns[m.key]; if (m.kind !== 'gun' || !g) continue;
+    const gd = D.gunDraw[g][m.seat]; if (!gd) continue;
+    if (m.seat !== 'centre' && !m.ring && gd.base) drawKit(c, gd.base, m.at);
+    if (m.ring && gd.gun) drawKit(c, gd.gun, m.at);
+    else if (gd.gun) drawKit(c, gd.gun, m.at);
+  }
+  return L;
+}
+function markerAt(s, i) {
+  const [x, y] = s.points[i];
+  const f = s.face === 'left' ? (i ? 'right' : 'left') : s.face;
+  if (f === 'up') return [x, y - 3];
+  if (f === 'down') return [x + (s.points.length > 1 ? (i ? 2 : -2) : 0), y + 3];
+  if (f === 'left') return [x - 3, y + 4];
+  if (f === 'right') return [x + 3, y + 4];
+  return [x, y];
+}
+function openSlots(st, L) { return L.slots.filter(s => !nodeAt(st, s.owner, s.id)); }
+function draw() {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const k = Math.max(1, Math.floor(Math.min(W / VIEW.w, (H - 40 * dpr) / VIEW.h)));
+  const ox = Math.floor((W - VIEW.w * k) / 2), oy = Math.floor((H - VIEW.h * k) / 2);
+  geo = { k, ox, oy, dpr };
+  const L = compose(octx, S);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#080D19'; ctx.fillRect(0, 0, W, H);
+  ctx.imageSmoothingEnabled = false;
+  const sx = x => ox + (x - VIEW.x) * k, sy = y => oy + (y - VIEW.y) * k;
+  // The build box (R6), anchored on the stock ship's nose and centred.
+  ctx.setLineDash([4 * dpr, 4 * dpr]); ctx.strokeStyle = 'rgba(167,187,196,.35)'; ctx.lineWidth = dpr;
+  ctx.strokeRect(sx(BOX.x) + .5, sy(BOX.y) + .5, BOX.w * k, BOX.h * k); ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(167,187,196,.6)'; ctx.font = `${11 * dpr}px Inter,sans-serif`; ctx.textBaseline = 'top';
+  ctx.fillText(`build box ${F.box[0]}×${F.box[1]}`, sx(BOX.x) + 2 * dpr, sy(BOX.y + BOX.h) + 3 * dpr);
+  ctx.drawImage(off, ox, oy, VIEW.w * k, VIEW.h * k);
+  // Selection.
+  if (selNode) {
+    const ps = selNode === 'core' ? [L.by.core.pieces[0]] : (L.by[selNode] || { pieces: [] }).pieces;
+    ctx.strokeStyle = '#E2AD58'; ctx.lineWidth = 2 * dpr; ctx.setLineDash([3 * dpr, 3 * dpr]);
+    ps.forEach(p => ctx.strokeRect(sx(p.x0) - dpr, sy(p.y0) - dpr, p.w * k + 2 * dpr, p.h * k + 2 * dpr));
+    ctx.setLineDash([]);
+    if (!ps.length) { const n = S.nodes.find(x => x.id === selNode); const m = L.mounts.find(x => x.node === selNode); if (n && m) { ctx.strokeRect(sx(m.at[0] - 5), sy(m.at[1] - 5), 10 * k, 10 * k); } }
+  }
+  // Connectors: lit (teal) where the armed part fits, dim where it is refused, ochre when nothing is armed.
+  const marks = [];
+  for (const s of openSlots(S, L)) for (let i = 0; i < s.points.length; i++) {
+    const [mx, my] = markerAt(s, i);
+    let state = 'idle';
+    if (armed) state = tryPlace(S, armed, s.owner, s.id).ok ? 'ok' : 'no';
+    if (selSlot && selSlot.owner === s.owner && selSlot.id === s.id) state = 'sel';
+    marks.push({ s, x: mx, y: my, state });
+  }
+  for (const m of marks) {
+    const size = Math.max(3, Math.round(10 * dpr / k)) * k / 1, half = size / 2;
+    const cx = sx(m.x), cy = sy(m.y);
+    const col = { ok: '#74C5B3', no: 'rgba(239,130,105,.55)', idle: 'rgba(226,173,88,.75)', sel: '#FFE1A0' }[m.state];
+    ctx.fillStyle = m.state === 'ok' || m.state === 'sel' ? col : 'rgba(8,13,25,.7)';
+    ctx.strokeStyle = col; ctx.lineWidth = 2 * dpr;
+    ctx.fillRect(cx - half, cy - half, size, size); ctx.strokeRect(cx - half, cy - half, size, size);
+    if (m.state === 'no') { ctx.beginPath(); ctx.moveTo(cx - half + 3 * dpr, cy - half + 3 * dpr); ctx.lineTo(cx + half - 3 * dpr, cy + half - 3 * dpr); ctx.stroke(); }
+  }
+  geo.marks = marks; geo.L = L;
+}
+
+// ---------------------------------------------------------------- panels
+const GUNLESS = { id: '', name: 'Empty' };
+function chip(label, from, to, extra = '', better = 0) {
+  const d = document.createElement('div'); d.className = 'chip' + (from !== to ? (better >= 0 ? ' up' : ' down') : '');
+  const a = document.createElement('span'); a.textContent = label;
+  const b = document.createElement('b'); b.textContent = (from === to ? `${to}` : `${from}→${to}`) + extra;
+  b.title = b.textContent; d.append(a, b); return d;
+}
+function renderChips() {
+  const s = stats(S), o = STOCK_STATS, c = $('chips'); c.textContent = '';
+  c.append(
+    chip('Power', o.pipsUsed, s.pipsUsed, `/${s.pipsMade}`),
+    chip('Mass', o.mass, s.mass, ' t'),
+    chip('Speed', o.speed, s.speed, '', s.speed - o.speed),
+    chip('Turn', o.turn, s.turn, '%', s.turn - o.turn),
+    chip('Cargo', o.cargo, s.cargo),
+    chip('Hull', o.hull, s.hull, s.armour ? ` +${s.armour / 10}%` : ''),
+    chip('Shield', o.shield, s.shield),
+    chip(`Guns · ${s.dps} dps`, o.gunMounts, s.gunMounts),
+  );
+  $('facts').textContent = `Parts ${fmt(s.parts)} Cr · modules ${fmt(s.modules)} Cr · drive ${s.ratio.toFixed(2)} · cooling ${o.cooling}→${s.cooling}/s · mining slots ${s.miningSlots} · size ${s.size[0]}×${s.size[1]} of ${F.box[0]}×${F.box[1]}`;
+  const lo = $('load'); lo.textContent = '';
+  const i = document.createElement('i'), b = document.createElement('b'); b.style.width = Math.min(100, s.mass / F.load * 100) + '%'; i.append(b);
+  const t = document.createElement('span'); t.textContent = `Load ${s.mass}/${F.load} t`;
+  lo.append(i, t);
+}
+function renderMsg() {
+  const m = $('msg'); m.textContent = ''; m.className = 'msg';
+  if (!lastMsg) { m.textContent = armed ? `${PART[armed].name}: tap a lit connector.` : 'Pick a part below, or tap a connector on the ship.'; return; }
+  m.classList.add(lastMsg.ok ? 'ok' : 'no');
+  const add = (rule, text) => { const p = document.createElement('div'); if (rule) { const r = document.createElement('span'); r.className = 'rule'; r.textContent = rule; p.append(r); } p.append(document.createTextNode(text)); m.append(p); };
+  add(lastMsg.ok ? '' : lastMsg.rule, lastMsg.text);
+  for (const n of lastMsg.notes || []) add(n.rule, n.text);
+}
+function partPic(p, cls = 'pic') {
+  const d = document.createElement('span'); d.className = cls;
+  if (p.pieces) { const pc = p.pieces.port, k = Math.max(1, Math.floor(36 / Math.max(pc.w, pc.h))); const im = document.createElement('img'); im.alt = ''; im.src = pc.png; im.width = pc.w * k; im.height = pc.h * k; d.append(im); }
+  else { const e = document.createElement('em'); e.textContent = p.type === 'core' ? '+2⚡' : 'SPOT'; d.append(e); }
+  return d;
+}
+function renderTray() {
+  const t = $('tray'); t.textContent = '';
+  $('trayhead').textContent = selSlot ? `Fits the ${selSlot.label}?` : 'Parts';
+  $('traysub').textContent = selSlot ? 'Greyed parts show why not. Tap one to add it here.' : armed ? 'Now tap a lit connector on the ship. Tap the part again to put it back.' : 'Tap a part, then a lit connector.';
+  const spots = S.nodes.filter(n => n.part === 'spot.extra').length;
+  for (const p of D.parts) {
+    const b = document.createElement('button'); b.className = 'part'; b.type = 'button';
+    b.setAttribute('aria-pressed', String(armed === p.id)); b.dataset.part = p.id;
+    const price = p.type === 'spot' ? Math.round(p.price * Math.pow(p.priceStepPermille / 1000, spots) / 50) * 50 : p.price;
+    const nm = document.createElement('b'); nm.textContent = `${p.name} · ${fmt(price)} Cr`;
+    const ef = document.createElement('small'); ef.textContent = `${p.effect} · ${p.mass} t${p.pips ? ` · ${p.pips} pip` : ''}`;
+    if (selSlot) { const r = tryPlace(S, p.id, selSlot.owner, selSlot.id); if (!r.ok) { b.classList.add('no'); ef.className = 'why'; ef.textContent = r.text; } }
+    b.append(partPic(p), nm, ef);
+    b.onclick = () => {
+      if (selSlot) { const r = tryPlace(S, p.id, selSlot.owner, selSlot.id); if (r.ok) { selSlot = null; armed = null; commit(r, r.node); } else { say(r); render(); } return; }
+      armed = armed === p.id ? null : p.id; lastMsg = null; selNode = null; confirmRemove = false; render();
+    };
+    t.append(b);
+  }
+}
+function mountSelect(m) {
+  const lab = document.createElement('label'); const sp = document.createElement('span'); sp.textContent = m.label;
+  const sel = document.createElement('select'); sel.id = 'fit-' + m.key.replace(/[^a-z0-9-]/gi, '_');
+  const opts = m.kind === 'gun' ? [GUNLESS, ...D.guns] : [GUNLESS, ...D.mining];
+  const cur = (m.kind === 'gun' ? S.guns : S.mining)[m.key] || '';
+  for (const o of opts) {
+    const op = document.createElement('option'); op.value = o.id;
+    op.textContent = o.id ? `${o.name} · ${o.pips} pips · ${fmt(o.price)} Cr${o.size && o.size !== 'S' ? ` · size ${o.size}` : ''}` : 'Empty';
+    if (o.id === cur) op.selected = true; sel.append(op);
+  }
+  sel.onchange = () => { const r = tryFit(S, m.key, sel.value || null); if (!commit(r)) sel.value = cur; };
+  lab.append(sp, sel); return lab;
+}
+function renderSel() {
+  const p = $('sel'); p.textContent = '';
+  const h = document.createElement('h2'); const sub = document.createElement('p'); sub.className = 'sub';
+  const L = layout(S);
+  if (!selNode) { h.textContent = 'On this ship'; sub.textContent = 'Tap a part here or on the ship to fit guns or take it off.'; }
+  else if (selNode === 'core') { h.textContent = `${F.name} core`; sub.textContent = `${F.maker} · ${F.classWord} · ${F.frameType} frame · ${F.mass} t, load ${F.load} t, ${F.pips} pips. The core can't be removed.`; }
+  else { const n = S.nodes.find(x => x.id === selNode); const pt = PART[n.part]; h.textContent = pt.name; sub.textContent = `${pt.effect} · ${pt.mass} t${pt.pips ? ` · ${pt.pips} pip` : ''} · on the ${(slotDef(n.parent, n.slot, S) || {}).label}`; }
+  p.append(h, sub);
+  const list = document.createElement('div'); list.className = 'onship';
+  const tag = (id, name) => { const b = document.createElement('button'); b.className = 'tag'; b.type = 'button'; b.textContent = name; b.setAttribute('aria-current', String(selNode === id)); b.onclick = () => { selNode = selNode === id ? null : id; armed = null; selSlot = null; confirmRemove = false; lastMsg = null; render(); }; return b; };
+  list.append(tag('core', `${F.name} core`));
+  S.nodes.forEach(n => list.append(tag(n.id, PART[n.part].name)));
+  p.append(list);
+  if (selNode) {
+    const ms = L.mounts.filter(m => m.node === selNode);
+    if (ms.length) { const box = document.createElement('div'); box.className = 'mounts'; ms.forEach(m => box.append(mountSelect(m))); p.append(box); }
+  }
+  if (selNode && selNode !== 'core' && confirmRemove) {
+    const gone = [S.nodes.find(n => n.id === selNode), ...descendants(S, selNode)];
+    const guns = Object.keys(S.guns).filter(k => gone.some(n => k.startsWith(n.id + ':'))).length;
+    const c = document.createElement('div'); c.className = 'confirm';
+    const t = document.createElement('div'); t.textContent = `Take off ${gone.map(n => PART[n.part].name).join(', ')}?${guns ? ` The guns on ${gone.length > 1 ? 'them' : 'it'} come off too.` : ''} ${gone.length > 1 ? 'They go' : 'It goes'} to storage.`;
+    const row = document.createElement('div'); row.className = 'row';
+    const yes = document.createElement('button'); yes.className = 'btn'; yes.type = 'button'; yes.textContent = 'Take off'; yes.id = 'confirm-remove';
+    yes.onclick = () => { const id = selNode; confirmRemove = false; commit(removeNode(S, id), null); };
+    const nope = document.createElement('button'); nope.className = 'btn'; nope.type = 'button'; nope.textContent = 'Keep';
+    nope.onclick = () => { confirmRemove = false; render(); };
+    row.append(yes, nope); c.append(t, row); p.append(c);
+  }
+}
+function renderBar() {
+  $('undo').disabled = hi === 0; $('redo').disabled = hi >= hist.length - 1;
+  $('remove').disabled = !selNode || selNode === 'core';
+  $('mirror').setAttribute('aria-pressed', String(mirror)); $('mirror').textContent = mirror ? 'Mirror on' : 'Mirror off';
+  $('hint').textContent = armed ? `Adding: ${PART[armed].name}` : selSlot ? `Connector: ${selSlot.label}` : '';
+}
+function render() { renderChips(); renderMsg(); renderSel(); renderTray(); renderBar(); draw(); }
+
+// ---------------------------------------------------------------- input
+function hitTest(e) {
+  if (!geo) return null;
+  const r = cv.getBoundingClientRect(), dpr = geo.dpr;
+  const px = (e.clientX - r.left) * dpr, py = (e.clientY - r.top) * dpr;
+  const x = (px - geo.ox) / geo.k + VIEW.x, y = (py - geo.oy) / geo.k + VIEW.y;
+  const reach = Math.max(4, 22 * dpr / geo.k);
+  let best = null, bd = Infinity;
+  for (const m of geo.marks) { const d = Math.hypot(m.x - x, m.y - y); if (d < reach && d < bd) { bd = d; best = m; } }
+  if (best) return { mark: best };
+  // A part under the finger: the topmost opaque piece.
+  for (let i = geo.L.order.length - 1; i >= 0; i--) {
+    const p = geo.L.order[i]; const lx = Math.floor(x - p.x0), ly = Math.floor(y - p.y0);
+    if (lx < 0 || ly < 0 || lx >= p.w || ly >= p.h) continue;
+    if (opaque(p.img, lx, ly)) return { node: p.node };
+  }
+  const sp = geo.L.mounts.find(m => m.ring && Math.hypot(m.at[0] - x, m.at[1] - y) < 5);
+  return sp ? { node: sp.node } : null;
+}
+const masks = {};
+function opaque(key, x, y) {
+  if (!masks[key]) { const im = IMG[key]; const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0); masks[key] = { w: c.width, d: g.getImageData(0, 0, c.width, c.height).data }; }
+  const m = masks[key]; return m.d[(y * m.w + x) * 4 + 3] > 0;
+}
+cv.addEventListener('click', e => {
+  const h = hitTest(e); confirmRemove = false;
+  if (h && h.mark) {
+    const s = h.mark.s;
+    if (armed) { const r = tryPlace(S, armed, s.owner, s.id); if (r.ok) { armed = null; commit(r, r.node); } else { say(r); render(); } return; }
+    selSlot = selSlot && selSlot.owner === s.owner && selSlot.id === s.id ? null : { owner: s.owner, id: s.id, label: s.label }; selNode = null; lastMsg = null; render(); return;
+  }
+  if (h && h.node) { selNode = h.node; selSlot = null; armed = null; lastMsg = null; render(); return; }
+  selNode = null; selSlot = null; render();
+});
+$('mirror').onclick = () => { mirror = !mirror; lastMsg = { ok: true, text: mirror ? 'Mirror on: guns fitted to one side are copied to the twin, and extra spots open in pairs.' : 'Mirror off: each side\'s guns can differ. Side parts still come in pairs.', notes: [] }; render(); };
+$('undo').onclick = () => { if (hi > 0) { S = clone(hist[--hi]); fixSel(); lastMsg = { ok: true, text: 'Undone.', notes: [] }; saveDraft(); render(); } };
+$('redo').onclick = () => { if (hi < hist.length - 1) { S = clone(hist[++hi]); fixSel(); lastMsg = { ok: true, text: 'Redone.', notes: [] }; saveDraft(); render(); } };
+$('remove').onclick = () => { if (selNode && selNode !== 'core') { confirmRemove = true; render(); } };
+$('reset').onclick = () => { armed = null; selSlot = null; commit({ ok: true, st: STOCK(), text: `The stock ${F.name}, as bought.`, notes: [] }, null); };
+function fixSel() { if (selNode && selNode !== 'core' && !S.nodes.some(n => n.id === selNode)) selNode = null; confirmRemove = false; }
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,textarea,select')) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); (e.shiftKey ? $('redo') : $('undo')).click(); }
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); $('redo').click(); }
+  else if (e.key === 'Escape') { armed = null; selSlot = null; selNode = null; confirmRemove = false; render(); }
+});
+for (const ex of D.examples) { const b = document.createElement('button'); b.className = 'btn ex'; b.type = 'button'; b.textContent = ex.name; b.title = ex.why; b.onclick = () => example(ex); $('examples').append(b); }
+const ro = new ResizeObserver(() => draw()); ro.observe(cv);
+
+// ---------------------------------------------------------------- the owner's marks and builds (artifact db, or this browser only)
+let db = null, dbState = 'wait';
+const marks = {}, builds = {}; let pageNote = '';
+const pending = new Set(), timers = {}, chains = {};
+const key = id => id.replace(/[^A-Za-z0-9_-]/g, '_');
+const LOCAL = 'beltborn-shipbuilder-mockup-v1';
+function local(save) {
+  try {
+    if (save) localStorage.setItem(LOCAL, JSON.stringify({ marks, builds, pageNote }));
+    else { const v = JSON.parse(localStorage.getItem(LOCAL) || 'null'); if (v) { Object.assign(marks, v.marks || {}); Object.assign(builds, v.builds || {}); pageNote = typeof v.pageNote === 'string' ? v.pageNote : ''; } }
+  } catch (e) { /* storage may be blocked: the page still works for this visit */ }
+}
+function write(path, data, del = false) {
+  if (!db) { local(true); status(); return; }
+  pending.add(path); status(); clearTimeout(timers[path]);
+  timers[path] = setTimeout(() => {
+    chains[path] = (chains[path] || Promise.resolve()).then(async () => {
+      try { const [c, d] = path.split('/'); const ref = db.collection(c).doc(d); if (del) await ref.delete(); else await ref.set(data); }
+      catch (e) { dbState = e && (e.code === 'invalid_argument' || e.code === 'not_granted') ? 'ro' : 'err'; }
+      pending.delete(path); status();
+    });
+  }, del ? 0 : 500);
+}
+function status() {
+  $('status').textContent = pending.size ? 'Saving…' : dbState === 'on' ? 'Saved to this page. The lead reads your marks and builds from here.' : dbState === 'ro' ? 'This view can only read: your marks are not being saved.' : dbState === 'err' ? 'A save failed. Try again in a moment.' : dbState === 'off' ? 'Not saving to the page here: kept in this browser only.' : 'Connecting…';
+}
+function saveDraft() {
+  if (dbState !== 'on') return;
+  write('drafts/current', snapshot('Current draft'));
+}
+function snapshot(name) {
+  const s = stats(S);
+  return { name, frame: F.hullId, nodes: S.nodes.map(n => ({ id: n.id, part: n.part, parent: n.parent, slot: n.slot })), guns: { ...S.guns }, mining: { ...S.mining }, mirror, legal: broken(S) === null,
+    stats: { mass: s.mass, load: F.load, pipsUsed: s.pipsUsed, pipsMade: s.pipsMade, speed: s.speed, turnPercent: s.turn, cargo: s.cargo, hull: s.hull, armourPermille: s.armour, shield: s.shield, gunMounts: s.gunMounts, gunsFitted: s.gunsFitted, dps: s.dps, miningSlots: s.miningSlots, coolingPerSecond: s.cooling, partsCr: s.parts, modulesCr: s.modules, size: s.size, box: F.box },
+    updated: Date.now() };
+}
+/** A saved build back into a state, checked node by node with the page's own rules; null if it does not hold. */
+function restore(v) {
+  if (!v || !Array.isArray(v.nodes)) return null;
+  const st = STOCK(); st.guns = {}; st.mining = {};
+  const ids = new Set(['core']);
+  for (const n of v.nodes) {
+    if (!n || typeof n.id !== 'string' || !/^n\d+$/.test(n.id) || !PART[n.part] || !ids.has(n.parent) || !slotDef(n.parent, n.slot, st) || nodeAt(st, n.parent, n.slot)) return null;
+    st.nodes.push({ id: n.id, part: n.part, parent: n.parent, slot: n.slot }); ids.add(n.id);
+    st.next = Math.max(st.next, Number(n.id.slice(1)) + 1);
+  }
+  const L = layout(st);
+  for (const [k, g] of Object.entries(v.guns || {})) if (GUN[g] && L.mounts.some(m => m.key === k && m.kind === 'gun')) st.guns[k] = g;
+  for (const [k, g] of Object.entries(v.mining || {})) if (MIN[g] && L.mounts.some(m => m.key === k && m.kind === 'mining')) st.mining[k] = g;
+  return broken(st) === null ? st : null;
+}
+function renderMarks() {
+  const box = $('marks'); box.textContent = '';
+  for (const p of D.parts) {
+    const m = marks[p.id] || { verdict: '', note: '' };
+    const card = document.createElement('div'); card.className = 'mark';
+    const t = document.createElement('div'); const nm = document.createElement('b'); nm.textContent = p.name; const ef = document.createElement('div'); ef.className = 'sub'; ef.style.fontSize = '12px'; ef.style.color = 'var(--dim)'; ef.textContent = p.effect; t.append(nm, ef);
+    const v = document.createElement('div'); v.className = 'vote';
+    for (const [val, word] of [['like', 'Like'], ['change', 'Change'], ['drop', 'Drop']]) {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.v = val; b.textContent = word; b.setAttribute('aria-pressed', String(m.verdict === val));
+      b.onclick = () => { const cur = marks[p.id] || { verdict: '', note: '' }; marks[p.id] = { ...cur, verdict: cur.verdict === val ? '' : val }; saveMark(p); renderMarks(); };
+      v.append(b);
+    }
+    const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 300; inp.placeholder = 'Note (optional)'; inp.value = m.note || ''; inp.id = 'note-' + key(p.id); inp.setAttribute('aria-label', `Note on ${p.name}`);
+    inp.oninput = () => { marks[p.id] = { ...(marks[p.id] || { verdict: '' }), note: inp.value }; saveMark(p); };
+    card.append(partPic(p), t, v, inp); box.append(card);
+  }
+}
+function saveMark(p) { const m = marks[p.id]; write('marks/' + key(p.id), { part: p.id, name: p.name, verdict: m.verdict || '', note: (m.note || '').slice(0, 300), updated: Date.now() }); }
+function renderBuilds() {
+  const box = $('builds'); box.textContent = '';
+  const list = Object.values(builds).filter(b => b && typeof b.name === 'string').sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  if (!list.length) { const e = document.createElement('p'); e.className = 'sub'; e.textContent = 'No saved builds yet. The examples on the slipway are a start.'; box.append(e); return; }
+  for (const b of list) {
+    const row = document.createElement('div'); row.className = 'build';
+    const nm = document.createElement('b'); nm.textContent = b.name;
+    const acts = document.createElement('div'); acts.className = 'row';
+    const ld = document.createElement('button'); ld.className = 'btn'; ld.type = 'button'; ld.textContent = 'Load';
+    ld.onclick = () => { const st = restore(b); if (!st) { lastMsg = { ok: false, rule: '', text: `"${b.name}" no longer fits these rules, so it can't load.` }; render(); return; } armed = null; selSlot = null; commit({ ok: true, st, text: `Loaded "${b.name}".`, notes: [] }, null); window.scrollTo({ top: 0 }); };
+    const del = document.createElement('button'); del.className = 'btn'; del.type = 'button'; del.textContent = 'Delete';
+    del.onclick = () => { const id = key(b.name.toLowerCase()); delete builds[id]; write('builds/' + id, null, true); renderBuilds(); };
+    acts.append(ld, del);
+    const sm = document.createElement('small'); const s = b.stats || {};
+    sm.textContent = `${(b.nodes || []).length} parts · ${s.mass}/${s.load} t · speed ${s.speed} · cargo ${s.cargo} · power ${s.pipsUsed}/${s.pipsMade} · guns ${s.gunMounts}`;
+    row.append(nm, acts, sm); box.append(row);
+  }
+}
+$('saveform').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('bname').value.trim().slice(0, 40);
+  if (!name) { $('bname').focus(); return; }
+  const id = key(name.toLowerCase());
+  builds[id] = snapshot(name); write('builds/' + id, builds[id]); renderBuilds();
+  lastMsg = { ok: true, text: `Saved "${name}".`, notes: [] }; renderMsg(); $('bname').value = '';
+});
+$('note').addEventListener('input', e => { pageNote = e.target.value; write('notes/page', { note: pageNote.slice(0, 4000), updated: Date.now() }); });
+
+async function connect() {
+  const t = setTimeout(() => { if (dbState === 'wait') { dbState = 'off'; local(false); renderMarks(); renderBuilds(); $('note').value = pageNote; status(); } }, 10000);
+  try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) { clearTimeout(t); dbState = 'off'; local(false); renderMarks(); renderBuilds(); $('note').value = pageNote; status(); return; }
+  const fail = () => { clearTimeout(t); if (dbState === 'wait') dbState = 'off'; status(); };
+  db.collection('marks').onSnapshot(snap => {
+    clearTimeout(t); dbState = 'on';
+    snap.docs.forEach(d => { const v = d.data(); if (!v || typeof v.part !== 'string' || !PART[v.part] || pending.has('marks/' + d.id)) return; marks[v.part] = { verdict: ['like', 'change', 'drop'].includes(v.verdict) ? v.verdict : '', note: typeof v.note === 'string' ? v.note : '' }; });
+    if (!document.activeElement || !document.activeElement.id || !document.activeElement.id.startsWith('note-')) renderMarks();
+    status();
+  }, fail);
+  db.collection('builds').onSnapshot(snap => {
+    clearTimeout(t); dbState = 'on';
+    for (const k of Object.keys(builds)) delete builds[k];
+    snap.docs.forEach(d => { const v = d.data(); if (v && typeof v.name === 'string') builds[d.id] = v; });
+    renderBuilds(); status();
+  }, fail);
+  db.collection('notes').onSnapshot(snap => {
+    const d = snap.docs.find(x => x.id === 'page'); const v = d && d.data();
+    if (v && typeof v.note === 'string' && document.activeElement !== $('note') && !pending.has('notes/page')) { pageNote = v.note; $('note').value = pageNote; }
+  }, fail);
+}
+
+// ---------------------------------------------------------------- test and evidence hooks (no game logic here)
+window.__sb = {
+  state: () => clone(S), stats: () => stats(S), broken: () => broken(S),
+  slotScreen(owner, id, i = 0) { const m = (geo.marks || []).filter(x => x.s.owner === owner && x.s.id === id)[i]; if (!m) return null; const r = cv.getBoundingClientRect(); return { x: r.left + (geo.ox + (m.x - VIEW.x) * geo.k) / geo.dpr, y: r.top + (geo.oy + (m.y - VIEW.y) * geo.k) / geo.dpr }; },
+  nodeOf: part => (S.nodes.find(n => n.part === part) || {}).id || null,
+  example: name => example(D.examples.find(e => e.name === name)),
+  picture(scale = 8) { const c = document.createElement('canvas'); c.width = VIEW.w; c.height = VIEW.h; const g = c.getContext('2d'); const L = compose(g, S); const b = bounds(L); let x0 = b.x0, y0 = b.y0, x1 = b.x0 + b.w, y1 = b.y0 + b.h; for (const m of L.mounts) { x0 = Math.min(x0, m.at[0] - 6); x1 = Math.max(x1, m.at[0] + 6); y0 = Math.min(y0, m.at[1] - 12); y1 = Math.max(y1, m.at[1] + 6); } x0 = Math.max(VIEW.x, x0 - 2); y0 = Math.max(VIEW.y, y0 - 2); x1 = Math.min(VIEW.x + VIEW.w, x1 + 2); y1 = Math.min(VIEW.y + VIEW.h, y1 + 2); const o = document.createElement('canvas'); o.width = (x1 - x0) * scale; o.height = (y1 - y0) * scale; const og = o.getContext('2d'); og.fillStyle = '#080D19'; og.fillRect(0, 0, o.width, o.height); og.imageSmoothingEnabled = false; og.drawImage(c, x0 - VIEW.x, y0 - VIEW.y, x1 - x0, y1 - y0, 0, 0, o.width, o.height); return o.toDataURL('image/png'); },
+};
+
+Promise.all(loads).then(() => { render(); renderMarks(); renderBuilds(); status(); connect(); });
+}
+</script>

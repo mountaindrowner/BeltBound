@@ -1,0 +1,96 @@
+{
+  "note": "Ship builder mock-up data (D-SHIPBUILDER-03). Proposal numbers from docs/design/ship-builder.md v2 §3-§5 (Small column) for the interactive page docs/design/shipbuilder/mockup.html; nothing here is game content. Positions: logical pixels, pixel-edge coordinates relative to the frame sprite's pivot (x right, y down, ship facing north). A slot's `face` is the side of its parent the part sits on: up (nose), down (stern), left (port flank), right (starboard flank), deck (on top, drawn over), inside (no art). A part on a left/right/up/down face docks flush: its own outline line is the parent's outline line. Part art and joint/connector anchors are the candidate recipes in art/recipes/parts/union/. Compiled into the page by node tools/art/shipbuilder-mockup.ts.",
+  "frame": {
+    "hullId": "hull.union.kestrel",
+    "name": "Kestrel",
+    "class": "S",
+    "classWord": "Small",
+    "maker": "Union Works",
+    "frameType": "standard",
+    "sprite": "ship.kestrel.base",
+    "mass": 20,
+    "load": 30,
+    "pips": 8,
+    "speed": 110,
+    "turnPercent": 100,
+    "cargo": 50,
+    "hull": 130,
+    "shield": 60,
+    "coolingPerSecond": 9,
+    "boxPercent": 25,
+    "caps": { "sections": 2, "bays": 1, "gunMounts": 6, "miningSlots": 2, "utilityPods": 1, "cargoAddedPercent": 100, "speedRatioMax": 1.2, "speedRatioMin": 0.4, "turnRatioMax": 1.1, "turnRatioMin": 0.6 },
+    "slots": [
+      { "id": "nose", "label": "nose", "accepts": ["nose"], "face": "up", "at": [[0, -12]] },
+      { "id": "side", "label": "side pair", "accepts": ["side"], "face": "left", "pair": true, "at": [[-19, 3], [19, 3]] },
+      { "id": "spot-1", "label": "extra spot (port)", "accepts": ["spot"], "face": "deck", "at": [[-4, 7]], "spot": "extra-1" },
+      { "id": "spot-2", "label": "extra spot (starboard)", "accepts": ["spot"], "face": "deck", "at": [[4, 7]], "spot": "extra-2", "hand": "right" },
+      { "id": "core", "label": "core socket", "accepts": ["core"], "face": "inside", "at": [[0, 1]] },
+      { "id": "spine", "label": "aft spine", "accepts": ["spine", "section"], "face": "down", "at": [[0, 20]], "group": "stern" },
+      { "id": "rear", "label": "rear pair", "accepts": ["rear"], "face": "down", "pair": true, "at": [[-6, 20], [6, 20]], "group": "stern" }
+    ],
+    "mounts": [
+      { "id": "weapon-1", "kind": "gun", "mount": "fixed", "seat": "starboard", "at": [8, -20], "stock": "autocannon" },
+      { "id": "mining-1", "kind": "mining", "stock": "laser-mk1" }
+    ]
+  },
+  "parts": [
+    { "id": "part.union.coupler-s", "name": "Coupler S", "type": "spine", "mass": 1, "pips": 0, "price": 150, "effect": "Joins one section",
+      "slots": [{ "id": "socket", "label": "coupler socket", "accepts": ["section"], "face": "down", "anchors": ["conn-socket"] }] },
+    { "id": "part.union.midsection-s", "name": "Midsection S", "type": "section", "section": "midsection", "mass": 4, "pips": 0, "price": 1000, "effect": "+30 hull; a side pair, a top and an aft spine",
+      "gives": { "hull": 30 },
+      "slots": [
+        { "id": "flank", "label": "flank pair", "accepts": ["side", "rear"], "face": "left", "pair": true, "anchors": ["conn-flank-l", "conn-flank-r"] },
+        { "id": "top", "label": "top", "accepts": ["top"], "face": "deck", "anchors": ["conn-top"] },
+        { "id": "spine", "label": "aft spine", "accepts": ["spine", "section"], "face": "down", "anchors": ["conn-spine"] }
+      ] },
+    { "id": "part.union.cargo-bay-s", "name": "Cargo bay S", "type": "section", "section": "bay", "mass": 4, "pips": 0, "price": 900, "effect": "+30 cargo; a side pair (pods or boosters)",
+      "gives": { "cargo": 30 },
+      "slots": [{ "id": "flank", "label": "flank pair", "accepts": ["side", "rear"], "face": "left", "pair": true, "anchors": ["conn-flank-l", "conn-flank-r"] }] },
+    { "id": "part.union.cargo-pod-s", "name": "Cargo pod pair S", "type": "side", "pair": true, "mass": 2, "pips": 0, "price": 600, "effect": "+20 cargo", "gives": { "cargo": 20 } },
+    { "id": "part.union.booster-s", "name": "Booster pair S", "type": "rear", "pair": true, "mass": 3, "pips": 1, "price": 1200, "effect": "+8 thrust (speed and turn back)", "gives": { "thrust": 8 } },
+    { "id": "part.union.gun-wing-s", "name": "Gun wing pair S", "type": "side", "pair": true, "mass": 3, "pips": 0, "price": 1400, "effect": "2 pylons: side mounts for S guns",
+      "mounts": [{ "id": "pylon", "anchor": "pylon", "kind": "gun", "mount": "side" }] },
+    { "id": "part.union.turret-ring-s", "name": "Turret ring S", "type": "top", "mass": 1, "pips": 0, "price": 1000, "effect": "1 turret mount (all round)",
+      "mounts": [{ "id": "turret", "anchor": "turret", "kind": "gun", "mount": "turret" }] },
+    { "id": "part.union.cutter-fork-s", "name": "Cutter fork S", "type": "nose", "mass": 2, "pips": 0, "price": 1100, "effect": "+1 mining slot, fixed forward",
+      "mounts": [{ "id": "emitter", "anchor": "emitter", "kind": "mining" }] },
+    { "id": "part.union.armour-skirt-s", "name": "Armour skirt pair S", "type": "side", "pair": true, "mass": 4, "pips": 0, "price": 1000, "effect": "+40 hull, +10% armour", "gives": { "hull": 40, "armourPermille": 100 } },
+    { "id": "part.union.shield-mast-s", "name": "Shield mast S", "type": "top", "mass": 1, "pips": 1, "price": 900, "effect": "+30 shield", "gives": { "shield": 30 } },
+    { "id": "part.union.radiator-s", "name": "Radiator pair S", "type": "side", "pair": true, "mass": 2, "pips": 0, "price": 800, "effect": "+4 cooling a second", "gives": { "cooling": 4 } },
+    { "id": "core.hot-s", "name": "Hot core S", "type": "core", "art": false, "mass": 1, "pips": 0, "price": 1500, "effect": "+2 pips; cooling -20%", "gives": { "pipsMade": 2, "coolingPermille": -200 } },
+    { "id": "spot.extra", "name": "Extra spot", "type": "spot", "art": false, "mass": 0, "pips": 0, "price": 500, "priceStepPermille": 1500, "effect": "Opens a turret mount (yard fee; half back on resale)",
+      "mounts": [{ "id": "turret", "kind": "gun", "mount": "turret" }] }
+  ],
+  "guns": [
+    { "id": "autocannon", "module": "module.weapon.autocannon-mk1", "name": "Autocannon", "kit": "autocannon", "size": "S", "pips": 2, "price": 600, "dps": 16 },
+    { "id": "pulse-laser", "module": "module.weapon.pulse-laser-mk1", "name": "Pulse laser", "kit": "pulse-laser", "size": "S", "pips": 3, "price": 850, "dps": 18 },
+    { "id": "ion-cannon", "module": "module.weapon.ion-cannon-mk1", "name": "Ion cannon", "kit": "ion-cannon", "size": "S", "pips": 3, "price": 1400, "dps": 9 },
+    { "id": "missile-rack", "module": "module.weapon.missile-rack-mk1", "name": "Missile rack", "kit": "missile-pod", "size": "S", "pips": 4, "price": 1900, "dps": 22 },
+    { "id": "railgun", "module": "module.weapon.railgun-mk1", "name": "Railgun", "kit": "railgun", "size": "M", "pips": 5, "price": 2600, "dps": 24 }
+  ],
+  "mining": [
+    { "id": "laser-mk1", "module": "module.mining.laser-mk1", "name": "Cutting laser Mk I", "pips": 2, "price": 400, "rate": 2 },
+    { "id": "laser-mk2", "module": "module.mining.laser-mk2", "name": "Cutting laser Mk II", "pips": 4, "price": 900, "rate": 3 }
+  ],
+  "examples": [
+    { "name": "Hauler", "why": "The paper's worked Small example (§5): a cargo bay (its coupler included) with the booster pair on the bay.",
+      "steps": [
+        { "place": "part.union.cargo-bay-s", "on": "core", "slot": "spine" },
+        { "place": "part.union.booster-s", "on": "part.union.cargo-bay-s", "slot": "flank" }
+      ] },
+    { "name": "Interceptor", "mirror": false, "why": "Boosters on the stern, one extra spot with a pulse laser, the mining laser taken out: light and quick.",
+      "steps": [
+        { "place": "part.union.booster-s", "on": "core", "slot": "rear" },
+        { "place": "spot.extra", "on": "core", "slot": "spot-2" },
+        { "fit": "pulse-laser", "on": "spot.extra", "mount": "turret" },
+        { "fit": null, "on": "core", "mount": "mining-1" }
+      ] },
+    { "name": "Artillery", "why": "Two missile racks on gun wings and a hot core to feed them, the mining laser taken out: hits hard, slow.",
+      "steps": [
+        { "place": "part.union.gun-wing-s", "on": "core", "slot": "side" },
+        { "place": "core.hot-s", "on": "core", "slot": "core" },
+        { "fit": null, "on": "core", "mount": "mining-1" },
+        { "fit": "missile-rack", "on": "part.union.gun-wing-s", "mount": "pylon-l" }
+      ] }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "part.union.coupler-s",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Ship builder mock-up part (D-SHIPBUILDER-03; candidate; not in the game build). Union Works coupler S: a bolted collar that joins one section to a spine connector. Joint on its top edge (the pivot); the section socket on its bottom edge.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "size": [
+    12,
+    4
+  ],
+  "pivot": [
+    6,
+    0
+  ],
+  "mirror": false,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "s": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "Y": {
+      "ramp": "industrial-ochre",
+      "tone": 3,
+      "shade": "flat"
+    }
+  },
+  "rows": [
+    "............",
+    ".SYSSSSSSYS.",
+    ".sSsDDDDsSs.",
+    "............"
+  ],
+  "anchors": [
+    {
+      "id": "joint-top",
+      "type": "utility",
+      "x": 0,
+      "y": 0,
+      "layer": 20
+    },
+    {
+      "id": "conn-socket",
+      "type": "utility",
+      "x": 0,
+      "y": 3,
+      "layer": 20
+    }
+  ]
+}

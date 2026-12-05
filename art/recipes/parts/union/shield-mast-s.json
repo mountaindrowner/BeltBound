@@ -1,0 +1,63 @@
+{
+  "id": "part.union.shield-mast-s",
+  "assetVersion": 1,
+  "kind": "kit",
+  "approval": "candidate",
+  "description": "Ship builder mock-up part (D-SHIPBUILDER-03; candidate; not in the game build). Union Works shield mast S: a teal emitter dome in a steel collar on a dark foot. Sits on a top connector (deck), the pivot at its centre.",
+  "forward": "north",
+  "manufacturer": "union-works",
+  "size": [
+    8,
+    8
+  ],
+  "pivot": [
+    4,
+    4
+  ],
+  "mirror": true,
+  "outline": {
+    "ramp": "space-navy",
+    "tone": 0
+  },
+  "legend": {
+    "S": {
+      "ramp": "steel",
+      "tone": 2,
+      "shade": "auto"
+    },
+    "s": {
+      "ramp": "steel",
+      "tone": 1,
+      "shade": "flat"
+    },
+    "D": {
+      "ramp": "steel",
+      "tone": 0,
+      "shade": "flat"
+    },
+    "G": {
+      "ramp": "coolant-teal",
+      "tone": 2,
+      "shade": "round"
+    }
+  },
+  "rows": [
+    "....",
+    "..SS",
+    ".SGG",
+    ".SGG",
+    ".SGG",
+    ".sSS",
+    "..DD",
+    "...."
+  ],
+  "anchors": [
+    {
+      "id": "joint-deck",
+      "type": "utility",
+      "x": 0,
+      "y": 0,
+      "layer": 20
+    }
+  ]
+}
