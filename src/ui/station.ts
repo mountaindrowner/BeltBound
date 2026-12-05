@@ -9,6 +9,9 @@ import { fleetBlock, shipCallout, spritePicture } from './hub.ts';
 import { hullMonitorName } from './monitor.ts';
 import type { PanelHost } from './panels.ts';
 import { glyphText, itemPicture } from './art-pictures.ts';
+import { selectSim, selectSimCard, SIM_PIP, SIM_WORDS, type SimPanelView } from '../application/sim-view.ts';
+import { pipClipFor, pipLines, pipVoiceBook } from '../application/pip-voice.ts';
+import type { SimResult, TrialFit } from '../domain/sim.ts';
 import { portraitFull, portraitSmall } from './portraits.ts';
 import { btn, confirmBtn, detailPane, facts, ico, listDetail, listHead, listRow, note, picBox, segmented, twoPane, type Fact, type IconName } from './sheet.ts';
 
@@ -170,12 +173,16 @@ function workshopPage(host: PanelHost): HTMLElement {
   const slot: SlotView | undefined = locked ? undefined : (view.slots.find((s) => s.slot === preferred) ?? firstEmpty);
   const setSocket = (s: string): void => {
     host.mem.set('ws.socket', s);
+    host.mem.delete('ws.mode');
     host.setFocus(null);
     host.rerender();
   };
+  // The battle sim (M6-SIM-01): at a station that sells hulls, the SIM button swaps the list for the three tiers.
+  const sim = selectSim(game.content, game.state, trialOf(host));
+  const simMode = sim.here && host.mem.get('ws.mode') === 'sim';
   const sockets = [
-    ...view.slots.map((s) => ({ slot: s.slot, type: s.type, label: s.fitted?.name ?? 'empty', selected: s.slot === slot?.slot, filled: s.fitted !== null, onClick: () => setSocket(s.slot) })),
-    ...view.lockedSpots.map((s) => ({ slot: s.spot, type: 'weapon', label: s.price === null ? SPOT_WORDS.socket : `${SPOT_WORDS.socket}, ${fmt(s.price)} Cr`, selected: s.spot === locked?.spot, filled: false, locked: true, onClick: () => setSocket(s.spot) })),
+    ...view.slots.map((s) => ({ slot: s.slot, type: s.type, label: s.fitted?.name ?? 'empty', selected: !simMode && s.slot === slot?.slot, filled: s.fitted !== null, onClick: () => setSocket(s.slot) })),
+    ...view.lockedSpots.map((s) => ({ slot: s.spot, type: 'weapon', label: s.price === null ? SPOT_WORDS.socket : `${SPOT_WORDS.socket}, ${fmt(s.price)} Cr`, selected: !simMode && s.spot === locked?.spot, filled: false, locked: true, onClick: () => setSocket(s.spot) })),
   ];
   // M6-UI-MOBILE-01: the ship fills its column (the largest), its sockets beside it with leaders to their anchors.
   const fig = shipCallout(host, game.state.hullId, Object.values(game.state.fit).map((i) => game.state.modules[i]!), sockets);
@@ -187,6 +194,10 @@ function workshopPage(host: PanelHost): HTMLElement {
     left.push(h('div', { class: 'repair' }, h('span', { class: 'warn' }, `Hull ${r.hull}/${r.hullMax}`), btn(label, 'hull', () => host.run(game.dispatch({ type: 'Repair' })), { id: 'btn-repair', disabled: r.affordableHull === 0 }, true)));
   }
   left.push(fig);
+  if (sim.here) {
+    left.push(btn(SIM_WORDS.button, 'attack', () => openSimList(host), { id: 'btn-sim', class: simMode ? 'on' : '', 'aria-pressed': String(simMode), disabled: sim.blocked !== null, title: sim.blocked ?? 'Battle sim' }));
+    if (sim.blocked !== null) left.push(note(sim.blocked, '', 'sim-locked'));
+  }
   // The six large stats (masterplan §06.2 basic view). Owner, 2026-12-05: "They just need to be appropriate"; the
   // standing rule (DECISIONS, M6-UI-MOBILE-03): the key stats are on screen without scrolling while shopping, with the
   // chosen module's change on them. With the list beside the ship (every screen 700 px wide and up: phones, tablets and
@@ -205,7 +216,11 @@ function workshopPage(host: PanelHost): HTMLElement {
   // The offer in the detail, if any: the strip shows the stats with it fitted.
   let chosen: ModuleOffer | null = null;
   let detail: HTMLElement = note('This hull has no sockets.');
-  if (locked) {
+  if (simMode) {
+    const page = simPage(host, sim);
+    list.push(...page.list);
+    detail = page.detail;
+  } else if (locked) {
     list.push(listHead(`${locked.spot.toUpperCase()} · ${SPOT_WORDS.head}`));
     list.push(listRow({ key: 'open', icon: 'lock', label: locked.place, sub: locked.takes, badge: locked.price === null ? '—' : fmt(locked.price), badgeTone: locked.blocked ? 'warn' : 'gold', dim: locked.blocked !== null, attrs: { 'data-spot-row': locked.spot } }, true, (k) => host.select(k)));
     detail = spotDetail(host, locked);
@@ -292,10 +307,27 @@ function spotDetail(host: PanelHost, s: LockedSpotView): HTMLElement {
 }
 
 function offerDetail(host: PanelHost, slot: SlotView, offer: ModuleOffer, fitVersion: number, undo: HTMLElement | null, besideStrip: boolean): HTMLElement {
-  const { game } = host;
   const owned = offer.instance !== null;
   const before = slot.fitted;
-  const act = (): void => {
+  const act = buyAndFit(host, slot.slot, offer, fitVersion);
+  // M6-SIM-01: fly it in the battle sim first, not bought (only where the sim is open, and a fit the ship can fly).
+  const sim = selectSim(host.game.content, host.game.state, { [slot.slot]: offer.module.id });
+  const tryIt = sim.here && sim.blocked === null && sim.trial?.blocked === null ? btn(SIM_WORDS.tryIt, 'attack', () => pickTrial(host, slot.slot, offer.module.id), { 'data-try': offer.module.id, 'data-slot': slot.slot }) : null;
+  return detailPane({
+    icon: 'workshop',
+    title: offer.module.name,
+    kind: `${slot.slot} socket · ${before ? `replaces the ${before.name}` : 'empty now'}${owned ? ' · in your locker' : ` · ${fmt(offer.price)} Cr`}`,
+    text: offer.line,
+    body: [besideStrip ? (offer.deltaRest === '' ? null : deltaLines(offer.deltaRest)) : deltaLines(offer.delta), h('p', { class: 'dt-text sub' }, offer.effects), offer.blocked ? note(offer.blocked, 'warn') : null],
+    actions: [btn(owned ? 'Fit (owned)' : `Buy & fit · −${offer.price}`, 'workshop', act, { 'data-module': offer.module.id, 'data-slot': slot.slot, disabled: offer.blocked !== null, title: offer.blocked ?? '' }, true), tryIt, undo],
+  });
+}
+
+/** Buy (unless owned), then snap onto the socket: the Workshop's one decision, two real commands. Shared by the sim's card. */
+function buyAndFit(host: PanelHost, slotId: string, offer: ModuleOffer, fitVersion: number): () => void {
+  const { game } = host;
+  const slot = { slot: slotId };
+  return (): void => {
     const previous = game.state.fit[slot.slot] ?? null;
     const remember = (): void => {
       const now = game.state.fit[slot.slot];
@@ -318,13 +350,119 @@ function offerDetail(host: PanelHost, slot: SlotView, offer: ModuleOffer, fitVer
     remember();
     host.rerender();
   };
+}
+
+// ---------- Battle sim (M6-SIM-01) ----------
+
+const TRIAL_KEY = 'sim.trial';
+
+/** The trial fit picked in the Workshop (`slot=module`), or none. */
+function trialOf(host: PanelHost): TrialFit {
+  const raw = host.mem.get(TRIAL_KEY);
+  const at = raw?.indexOf('=') ?? -1;
+  return raw === undefined || at <= 0 ? {} : { [raw.slice(0, at)]: raw.slice(at + 1) };
+}
+
+/** PIP's clip for one of his sim lines (src/application/pip-voice.ts), cached per content. */
+const pipBooks = new WeakMap<object, ReturnType<typeof pipVoiceBook>>();
+function sayPip(host: PanelHost, text: string): void {
+  let book = pipBooks.get(host.game.content);
+  if (!book) pipBooks.set(host.game.content, (book = pipVoiceBook(pipLines(host.game.content))));
+  const clip = pipClipFor(book, text);
+  if (clip !== null) host.menu.speak(clip, []);
+}
+
+/** The SIM button: the three tiers in the list (the lesson pointing at it is learned). */
+function openSimList(host: PanelHost): void {
+  const { game } = host;
+  if (!game.state.tutorial.lessons.includes('lesson.sim') && game.content.lessons.some((l) => l.id === 'lesson.sim')) game.dispatch({ type: 'DismissLesson', lesson: 'lesson.sim' });
+  host.mem.set('ws.mode', 'sim');
+  host.setFocus(null);
+  host.rerender();
+}
+
+/** "Try in sim" on a module offer: the sim list with that module as the trial fit, and PIP's note about it. */
+function pickTrial(host: PanelHost, slot: string, module: string): void {
+  host.mem.set(TRIAL_KEY, `${slot}=${module}`);
+  sayPip(host, SIM_PIP.trial);
+  openSimList(host);
+}
+
+/** The sim's list (the last card, the three tiers) and the focused one's detail. */
+function simPage(host: PanelHost, sim: SimPanelView): { list: HTMLElement[]; detail: HTMLElement } {
+  const { game } = host;
+  const report = game.simReport;
+  const keys = [...(report ? ['sim:card'] : []), ...sim.tiers.map((t) => `sim:${t.tier}`)];
+  const fallback = sim.tiers.find((t) => t.opponent !== null);
+  const focus = host.focus !== null && keys.includes(host.focus) ? host.focus : report ? 'sim:card' : `sim:${fallback?.tier ?? 'basic'}`;
+  const list: HTMLElement[] = [listHead(SIM_WORDS.head)];
+  if (report) list.push(listRow({ key: 'sim:card', icon: 'journal', label: SIM_WORDS.lastRound, sub: selectSimCard(game.content, game.state, report.result, report.previous).title, attrs: { 'data-sim-card': '' } }, focus === 'sim:card', (k) => host.select(k)));
+  for (const t of sim.tiers) list.push(listRow({ key: `sim:${t.tier}`, icon: 'attack', label: t.label, sub: t.sub, dim: t.opponent === null, attrs: { 'data-sim-tier': t.tier } }, focus === `sim:${t.tier}`, (k) => host.select(k)));
+  if (focus === 'sim:card' && report) return { list, detail: simCardDetail(host, report.result, report.previous) };
+  const tier = sim.tiers.find((t) => `sim:${t.tier}` === focus) ?? sim.tiers[0]!;
+  const trial = sim.trial;
+  const start = (): void => {
+    const r = game.openSim(tier.tier, trialOf(host));
+    if (!r.ok) host.notify(r.detail);
+  };
+  const blocked = sim.blocked ?? (tier.opponent === null ? SIM_WORDS.empty : null) ?? trial?.blocked ?? null;
+  const pip = trial ? h('p', { class: 'dt-text sub pip-line' }, h('b', {}, 'PIP '), SIM_PIP.trial) : null;
+  const drop = (): void => {
+    host.mem.delete(TRIAL_KEY);
+    host.rerender();
+  };
+  return {
+    list,
+    detail: detailPane({
+      icon: 'attack',
+      title: tier.opponent === null ? tier.label : `${tier.label}: ${tier.sub}`,
+      kind: tier.limit,
+      text: tier.text,
+      body: [note(trial ? trial.line : SIM_WORDS.asFitted, trial?.blocked ? 'warn' : '', 'sim-fit'), pip, h('p', { class: 'dt-text sub' }, SIM_WORDS.rules), trial?.blocked ? note(trial.blocked, 'warn') : null],
+      actions: [btn(SIM_WORDS.start, 'attack', start, { id: 'btn-sim-start', 'data-sim-start': tier.tier, disabled: blocked !== null, title: blocked ?? '' }, true), trial ? btn(SIM_WORDS.dropTrial, 'close', drop, { id: 'btn-sim-drop-trial' }) : null],
+    }),
+  };
+}
+
+/** The card at the end of a round (§10), with Buy & fit for a trial module (the normal quote), Again and Done. */
+function simCardDetail(host: PanelHost, result: SimResult, previous: SimResult | null): HTMLElement {
+  const { game } = host;
+  const card = selectSimCard(game.content, game.state, result, previous);
+  const again = (): void => {
+    const r = game.openSim(result.opponent.tier, result.trial);
+    if (!r.ok) host.notify(r.detail);
+  };
+  const offer = card.offer;
+  const buy = offer ? buyAndFit(host, offer.slot, offer.offer, selectWorkshop(game.content, game.state)!.fitVersion) : null;
+  const buyBtn =
+    offer && buy
+      ? btn(
+          offer.offer.instance !== null ? 'Fit (owned)' : `Buy & fit · −${offer.offer.price}`,
+          'workshop',
+          () => {
+            host.mem.delete(TRIAL_KEY);
+            buy();
+          },
+          { id: 'btn-sim-buy', 'data-module': offer.offer.module.id, 'data-slot': offer.slot, disabled: offer.offer.blocked !== null, title: offer.offer.blocked ?? '' },
+          true,
+        )
+      : null;
+  const done = (): void => {
+    host.mem.delete('ws.mode');
+    host.setFocus(null);
+    host.rerender();
+  };
   return detailPane({
-    icon: 'workshop',
-    title: offer.module.name,
-    kind: `${slot.slot} socket · ${before ? `replaces the ${before.name}` : 'empty now'}${owned ? ' · in your locker' : ` · ${fmt(offer.price)} Cr`}`,
-    text: offer.line,
-    body: [besideStrip ? (offer.deltaRest === '' ? null : deltaLines(offer.deltaRest)) : deltaLines(offer.delta), h('p', { class: 'dt-text sub' }, offer.effects), offer.blocked ? note(offer.blocked, 'warn') : null],
-    actions: [btn(owned ? 'Fit (owned)' : `Buy & fit · −${offer.price}`, 'workshop', act, { 'data-module': offer.module.id, 'data-slot': slot.slot, disabled: offer.blocked !== null, title: offer.blocked ?? '' }, true), undo],
+    icon: 'attack',
+    title: card.title,
+    kind: card.kind,
+    body: [
+      h('dl', { class: 'sim-card', id: 'sim-card' }, ...card.facts.flatMap((f) => [h('dt', {}, f.label), h('dd', {}, f.value)])),
+      card.since ? note(`${SIM_WORDS.since} ${card.since}`, '', 'sim-since') : null,
+      offer ? note(SIM_WORDS.trialFlown(offer.offer.module.name, offer.slot), '', 'sim-trial-note') : null,
+      offer?.offer.blocked ? note(offer.offer.blocked, 'warn') : null,
+    ],
+    actions: [buyBtn, btn(SIM_WORDS.again, 'attack', again, { id: 'btn-sim-again' }, offer === null), btn(SIM_WORDS.done, 'back', done, { id: 'btn-sim-done' })],
   });
 }
 

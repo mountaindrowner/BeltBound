@@ -1042,6 +1042,18 @@ The owner (2026-12-05) accepted PIP's voice ("Does PIP sound right?" "Yes."; opt
 |---|---|---|---|---|---|---|---|
 | `pipnews.tutorial-replay-done` | PIP | intercom | 3.86 s | 23 KB | -18.07 | -3.16 | `39aec7055473` |
 
+## The battle sim's PIP lines (M6-SIM-01; 5 clips, 131 KB, 22.1 s)
+
+The Workshop's battle sim (`docs/design/ship-builder.md` §10) gives PIP a lesson card with its "Why?" and three news lines (a trial fit, a round's end, the first Hardest round): candidate words from the design, writing pass `narrative/passes/2026-12-05-battle-sim.md`. Recipes from `node tools/voice/pip-lines.ts`, rendered with `node tools/voice/render.ts --stale` (`--list-stale` listed exactly these five before and nothing after), in PIP's accepted cast voice through the same local tools, model, voices and dictionaries as above; nothing was downloaded and nothing was paid for. Whisper base.en (`tools/voice/asr-check.py`): "Sim over" and "Hardest" word for word (WER 0%); the trial line 9.1% ("bought" heard as "bot"); the lesson 18.2% ("SIM" heard as "some", "fought" as "gone"); its "Why?" 20.8% ("sim rig" heard as "simmering", "logs" as "lungs", "checked" as "check"). Mean 9.6%, against the batch's 8.6%. Not re-rolled: the misheard words are the vocoder's consonants, as with "hull" (M6-VOICE-PIP-02). Nobody has listened to these clips: candidate.
+
+| Clip | Speaker | Preset | Length | Size | LUFS | True peak dBTP | SHA-256 (first 12) |
+|---|---|---|---|---|---|---|---|
+| `pipcard.lesson-sim` | PIP | intercom | 3.44 s | 21 KB | -18.09 | -3.01 | `56dfdc5ad31a` |
+| `pipcard.lesson-sim-why` | PIP | intercom | 8.01 s | 47 KB | -18.2 | -2.12 | `944f48d21df2` |
+| `pipnews.sim-trial` | PIP | intercom | 3.74 s | 22 KB | -18.06 | -4.77 | `166652950e6d` |
+| `pipnews.sim-over` | PIP | intercom | 3.01 s | 18 KB | -18.23 | -3.4 | `b52e2ce1495a` |
+| `pipnews.sim-hardest` | PIP | intercom | 3.86 s | 23 KB | -17.99 | -6.26 | `d4699dea100c` |
+
 ## Checks
 
 - Whisper base.en (ONNX, QA only; `tools/voice/asr-check.py`) transcribed a round-robin sample of 72 clips across all 22 named speakers: median word error 6.7%, mean 8.6% (11.9% counting one recogniser loop on an Auntie Ool clip whose words are there when transcribed in halves). Two Auntie Ool clips were re-rolled and her extra pitch wander removed after this check. Full transcripts: `docs/testing/evidence/m5-voice-03/asr.md`.

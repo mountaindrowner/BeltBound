@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { Game as GameController } from '../application/game.ts';
+import type { FlightView as GameController } from '../application/game.ts';
 import { alliesHere, bandShapes, creatureFrame, escortsHere, limbTurn, nacreMarks, scenarioMarkers, selectTarget } from '../application/selectors.ts';
 import { sporesBurning } from '../domain/fauna.ts';
 import { guardingLimb } from '../domain/parts.ts';
@@ -74,6 +74,7 @@ const TRADER_SPRITE = ENCOUNTER_PROPS.trader;
 const POD_SPRITE = ENCOUNTER_PROPS.pod;
 
 export interface FlightSceneDeps {
+  /** The game as flown (M6-SIM-01: the battle sim's arena while a round runs, else the real game). */
   readonly game: GameController;
   readonly registry: AssetRegistry;
   readonly readInput: () => FlightInput;

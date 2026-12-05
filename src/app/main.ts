@@ -39,6 +39,7 @@ import { NO_ENGAGEMENT, stepEngagement, type EngagementMemory } from '../applica
 import { barkQuiet, NO_BARKS, stepBarks, type BarkMemory } from '../application/combat-barks.ts';
 import { NO_PIP_VOICE, pipClipFor, pipLines, pipVoiceBook, stepPipVoice, type PipVoiceMemory } from '../application/pip-voice.ts';
 import { PipBark } from '../ui/pip-bark.ts';
+import { clock, SIM_PIP } from '../application/sim-view.ts';
 import pkg from '../../package.json' with { type: 'json' };
 import { audioManifest } from '../audio/manifest.ts';
 import { voiceFile } from '../audio/voices.ts';
@@ -282,11 +283,13 @@ async function boot(): Promise<void> {
   const input = new DomInput(el('surface'), el('btn-brake'), mirrored);
   // STRAFE (M6-COMBAT-04): toward the side the stick pushes across the nose, else the other side from last time.
   const strafe = (): void => {
-    const r = game.dispatch({ type: 'Strafe', side: strafeSideFor(input.read().thrust, game.state.ship.heading) });
+    const r = game.dispatch({ type: 'Strafe', side: strafeSideFor(input.read().thrust, game.flight.state.ship.heading) });
     if (!r.ok) hud.showToast(r.detail);
   };
   const doAction = (which: 'main' | 'second' | 'third' = 'main'): void => {
-    const target = selectTarget(content, game.state);
+    // The flown game (M6-SIM-01: the battle sim's arena while a round runs); the commands go through dispatch either way.
+    const flown = game.flight.state;
+    const target = selectTarget(content, flown);
     const action = which === 'second' ? target?.secondary : which === 'third' ? target?.tertiary : target?.action;
     if (!target || !action || action.kind === 'none') return;
     const result =
@@ -304,10 +307,11 @@ async function boot(): Promise<void> {
       : action.kind === 'deep-scan' ? game.dispatch({ type: 'StartDeepScan' })
       : action.kind === 'surrender' ? game.dispatch({ type: 'OfferSurrender', enemy: target.id })
       : action.kind === 'recover' ? game.dispatch({ type: 'RecoverWreck', landmark: target.id })
-      : action.kind === 'lure' ? game.dispatch({ type: 'ReleaseLure', encounter: game.state.encounter.enemy?.encounter ?? '' })
-      : action.kind === 'power' ? game.dispatch({ type: 'RouteVaultPower', vault: consoleAt(content, game.state, target.id)?.def.id ?? '', console: consoleAt(content, game.state, target.id)?.console.id ?? '' })
+      : action.kind === 'lure' ? game.dispatch({ type: 'ReleaseLure', encounter: flown.encounter.enemy?.encounter ?? '' })
+      : action.kind === 'power' ? game.dispatch({ type: 'RouteVaultPower', vault: consoleAt(content, flown, target.id)?.def.id ?? '', console: consoleAt(content, flown, target.id)?.console.id ?? '' })
       : null;
     if (result === null) {
+      if (game.simOpen) return;
       input.cancelAll();
       panels.openColony();
       return;
@@ -344,7 +348,7 @@ async function boot(): Promise<void> {
         panels.openJournal();
       },
       onInfo: () => {
-        const t = selectTarget(content, game.state);
+        const t = selectTarget(content, game.flight.state);
         if (t === null) return;
         infoPaused = true;
         input.cancelAll();
@@ -354,6 +358,11 @@ async function boot(): Promise<void> {
       onBackToFlight: () => {
         if (panels.kind === 'colony') panels.back();
         input.cancelAll();
+      },
+      // The battle sim's tag (M6-SIM-01): end the round; its card waits in the Workshop.
+      onEndSim: () => {
+        input.cancelAll();
+        game.stopSim();
       },
       onNextHull: () => {
         reviewIndex = (reviewIndex + 1) % hulls.length;
@@ -495,9 +504,11 @@ async function boot(): Promise<void> {
     const clip = pipClipFor(pipBook, text);
     return clip === null ? null : voiceFile(clip);
   };
-  game.subscribe((events, state) => audio.onEvents(events, state));
-  game.subscribe((events) => {
-    coach.onEvents(events, performance.now());
+  // Sound, hit rings and PIP's barks follow the game as flown (M6-SIM-01: the arena while a round runs); coaching,
+  // news and saves below follow the real game only, so nothing a sim round does is told, logged or saved.
+  game.flight.subscribe((events, state) => audio.onEvents(events, state));
+  game.subscribe((events) => coach.onEvents(events, performance.now()));
+  game.flight.subscribe((events) => {
     // PIP's combat barks read them once a frame (bounded: a frame without the flight running never reads them).
     if (barkEvents.length < 512) barkEvents.push(...events);
     // Hits on your ship ring the vitals bar that took them (M6-FEEL-01; the scene draws the pulse and sparks).
@@ -547,6 +558,8 @@ async function boot(): Promise<void> {
   // Read-only state probe for the browser play-through script. Off unless asked for; it cannot change anything.
   if (new URLSearchParams(location.search).get('e2e') === '1') {
     (window as unknown as { beltbornState: () => unknown }).beltbornState = () => game.state;
+    // QA (M6-SIM-01): the battle sim as the player sees it: whether a round is flying, its arena and tally, and the last card.
+    (window as unknown as { beltbornSim: () => unknown }).beltbornSim = () => ({ open: game.simOpen, round: game.simRound === null ? null : { opponent: game.simRound.opponent, outcome: game.simRound.outcome, ticks: game.simRound.tally.ticks, sector: game.simRound.state.sectorId, hull: game.simRound.state.combat.hull, foes: game.simRound.foes }, report: game.simReport });
     // QA: sprite lighting quality for A/B frame timing (M6-ART-LIGHT-01); render only, no game state.
     (window as unknown as { beltbornLighting: (q: 'full' | 'star' | 'off') => void }).beltbornLighting = (q) => scene.setLightQuality(q);
     // QA: render every cue and music layer offline and report peaks (no sound is played).
@@ -622,7 +635,7 @@ async function boot(): Promise<void> {
     return hudView;
   };
   const scene = new FlightScene({
-    game,
+    game: game.flight,
     registry,
     readInput: () => (panels.isOpen ? NO_INPUT : input.read()),
     isPaused,
@@ -641,16 +654,20 @@ async function boot(): Promise<void> {
       }
     },
     onFrame: () => {
-      if (!front?.blocking) audio.onFrame(game.state, isPaused() || panels.kind === 'map');
+      // What is flown and drawn: the arena while a battle sim round runs (M6-SIM-01), else the real game.
+      const flown = game.flight.state;
+      const sim = game.simRound;
+      hud.setSim(sim === null ? null : `${clock(sim.tally.ticks / 30)} / ${clock(sim.opponent.capSeconds)}`);
+      if (!front?.blocking) audio.onFrame(flown, isPaused() || panels.kind === 'map');
       if (!panels.isOpen) {
         for (const tap of input.takeTaps()) {
           const world = scene.screenToWorld(tap.x, tap.y);
           // A brush of the stick never clears the target; a tap on an object anywhere selects it.
-          const target = resolveTap(tap, pickEntity(content, game.state, world.x, world.y, 14), game.state.target);
+          const target = resolveTap(tap, pickEntity(content, flown, world.x, world.y, 14), flown.target);
           if (target !== undefined) game.dispatch({ type: 'SelectTarget', target });
         }
         if (input.takeActionRequest()) doAction();
-        if (input.takeStrafeRequest() && strafeButton(content, game.state) !== null) strafe();
+        if (input.takeStrafeRequest() && strafeButton(content, flown) !== null) strafe();
       } else {
         input.takeTaps();
         input.takeActionRequest();
@@ -659,49 +676,49 @@ async function boot(): Promise<void> {
       // The menu system's sheets cover the screen (M5-UI-02): the flight HUD hides under any of them.
       hud.setFlightVisible(panels.kind === 'none');
       // The info panel describes the target as it was when opened: a target gone (or a panel over it) closes it.
-      if (info.isOpen && (panels.isOpen || game.state.target === null)) closeInfo();
+      if (info.isOpen && (panels.isOpen || flown.target === null)) closeInfo();
       if (++liveCounter % 20 === 0) panels.refreshLive();
       // Course: arrive, or show where to go next.
-      const wp = waypoint();
+      const wp = sim === null ? waypoint() : null;
       if (course && wp && !wp.viaGate && wp.distance < 90) {
         tell('system', `Arrived: ${course.label}`);
         course = null;
       }
-      const courseText = course && wp ? `${wp.label} · ${wp.distance.toLocaleString('en-US')}` : course ? `${course.label} · no route` : '';
+      const courseText = sim !== null ? '' : course && wp ? `${wp.label} · ${wp.distance.toLocaleString('en-US')}` : course ? `${course.label} · no route` : '';
       const courseEl = el('course');
       if (courseEl.textContent !== courseText) courseEl.textContent = courseText;
       // The sector's name on arrival (and when the game first shows), fading after a few seconds.
-      if (announcedSector !== game.state.sectorId && !panels.isOpen && !(front?.blocking ?? false)) {
+      if (sim === null && announcedSector !== game.state.sectorId && !panels.isOpen && !(front?.blocking ?? false)) {
         const here = content.sectors.get(game.state.sectorId)!;
         hud.arrive(here.name, content.systems.get(here.system)?.name ?? null);
         announcedSector = game.state.sectorId;
       }
       document.body.dataset['sector'] = game.state.sectorId;
-      if (liveCounter % 6 === 0 && !panels.isOpen) drawSector(minimap, selectSectorMap(content, game.state), { compact: true, waypoint: wp, selected: game.state.target });
-      const targetView = selectTarget(content, game.state);
-      const hudView = selectHud(content, game.state);
-      hud.setSpeed(speedGauge(content, game.state));
-      const bossView = selectBossBar(content, game.state);
+      if (liveCounter % 6 === 0 && !panels.isOpen) drawSector(minimap, selectSectorMap(content, flown), { compact: true, waypoint: wp, selected: flown.target });
+      const targetView = selectTarget(content, flown);
+      const hudView = selectHud(content, flown);
+      hud.setSpeed(speedGauge(content, flown));
+      const bossView = selectBossBar(content, flown);
       // Where the target and a boss are on screen, so the target chip and the boss bar never sit on them (M4-12, M5-HUD-01).
       const onScreen = targetView ? scene.worldToScreen(targetView.x, targetView.y) : null;
-      const bossEnemy = bossView ? game.state.encounter.enemy : null;
+      const bossEnemy = bossView ? flown.encounter.enemy : null;
       const bossAt = bossEnemy ? scene.worldToScreen(bossEnemy.x, bossEnemy.y) : null;
       const bossRadius = bossEnemy ? (content.enemies.get(bossEnemy.def)?.collisionRadius ?? 24) : 0;
-      hud.update(hudView, objectiveChip(content, game.state, hudView), targetView, bossView, input.stick, input.braking, targetView && onScreen ? { x: onScreen.x, y: onScreen.y, r: Math.max(8, targetView.radius) * onScreen.scale } : null, bossAt ? { x: bossAt.x, y: bossAt.y, r: Math.max(8, bossRadius) * bossAt.scale } : null);
+      hud.update(hudView, objectiveChip(content, flown, hudView), targetView, bossView, input.stick, input.braking, targetView && onScreen ? { x: onScreen.x, y: onScreen.y, r: Math.max(8, targetView.radius) * onScreen.scale } : null, bossAt ? { x: bossAt.x, y: bossAt.y, r: Math.max(8, bossRadius) * bossAt.scale } : null);
       // A fight starting (M6-COMBAT-03): the banner, the edge cue and the sting, once per engagement. Every screen that can
       // be open in flight either pauses the game (menu, journal, map, codex, info panel, "Hull breached", the rotate
       // hint, the app in the background) or stops the fight (a conversation); the colony sheet does neither, so the
       // banner shows over it with "Back to flight".
       if (!(front?.blocking ?? false)) {
-        const fight = stepEngagement(engagement, content, game.state);
+        const fight = stepEngagement(engagement, content, flown);
         engagement = fight.memory;
         if (fight.alert !== null) {
           hud.combatAlert(fight.alert, panels.isOpen && !isPaused());
           audio.engaged();
         }
         // PIP's few words in a fight (M6-COMBAT-03c): never over a screen, a conversation, his own coaching or a boss's telegraph.
-        const quiet = barkQuiet(game.state, { screenOpen: panels.isOpen || isPaused() || info.isOpen, coaching: coach.coaching, telegraph: bossView?.banner != null });
-        const said = stepBarks(barks, content, game.state, barkEvents, { started: fight.alert !== null, engaged: engagement.active, quiet });
+        const quiet = barkQuiet(flown, { screenOpen: panels.isOpen || isPaused() || info.isOpen, coaching: coach.coaching, telegraph: bossView?.banner != null });
+        const said = stepBarks(barks, content, flown, barkEvents, { started: fight.alert !== null, engaged: engagement.active, quiet });
         barks = said.memory;
         if (said.bark !== null) {
           pipBark.show(said.bark, performance.now());
@@ -714,7 +731,8 @@ async function boot(): Promise<void> {
       // PIP's coaching: which cards could show is re-read a few times a second; the highlight follows every frame.
       if (liveCounter % 3 === 0 || coachRevision !== game.state.revision) {
         coachRevision = game.state.revision;
-        coachCards = selectCoach(content, game.state, { ...panels.coachContext, mirrored, hints });
+        // No coaching over a sim round: the arena is not the real game, and its lessons would point at the wrong ship.
+        coachCards = sim !== null ? [] : selectCoach(content, game.state, { ...panels.coachContext, mirrored, hints });
       }
       coach.update(coachCards, panels.isOpen, performance.now());
       // PIP's voice (M6-VOICE-PIP-01): his card's line (or its "Why?"), a bark or a news line, by the rules in pip-voice.ts.
@@ -771,6 +789,35 @@ async function boot(): Promise<void> {
   });
   let coachCards: readonly CoachCard[] = [];
   let coachRevision = -1;
+
+  // The Workshop's battle sim (M6-SIM-01): a round takes the screen from the station sheet and gives it back with its card.
+  let saidHardest = false;
+  game.onSim((change) => {
+    input.cancelAll();
+    closeInfo();
+    engagement = NO_ENGAGEMENT;
+    barks = NO_BARKS;
+    barkEvents = [];
+    coachRevision = -1;
+    if (change.kind === 'opened') {
+      panels.sync();
+      scene.scene.restart();
+      // The first Hardest round this session: PIP's line about his log.
+      if (change.round.opponent.tier === 'hardest' && !saidHardest) {
+        saidHardest = true;
+        hud.showToast(SIM_PIP.hardest, 3600);
+        pipNewsClip = pipClipFor(pipBook, SIM_PIP.hardest) ?? pipNewsClip;
+      }
+    } else if (change.kind === 'ended') {
+      hud.showToast(SIM_PIP.over, 3000);
+      pipNewsClip = pipClipFor(pipBook, SIM_PIP.over) ?? pipNewsClip;
+    } else {
+      pipBark.hide();
+      hud.setSim(null);
+      scene.scene.restart();
+      panels.showSimCard();
+    }
+  });
 
   const phaser = new Phaser.Game({
     type: Phaser.WEBGL,

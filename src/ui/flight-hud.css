@@ -286,6 +286,45 @@
   pointer-events: auto;
 }
 
+/* The battle sim's tag (M6-SIM-01): where the objective chip sits, in the alert colour so the arena is never mistaken for the real fight. */
+#sim-tag {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: calc(36px * var(--hk));
+  padding: 4px 12px;
+  font-size: 0.93em;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: var(--steel-4);
+  background: var(--hud-bg);
+  border: 1px solid var(--ochre-3);
+  border-radius: 18px;
+  pointer-events: auto;
+}
+
+#sim-tag::before {
+  content: '';
+  position: absolute;
+  inset: -4px -2px;
+}
+
+#sim-tag b {
+  color: var(--ochre-3);
+}
+
+#sim-tag .sim-end {
+  padding-left: 8px;
+  border-left: 1px solid var(--hud-line);
+  color: var(--steel-3);
+  font-size: 0.85em;
+}
+
+body.sim #objective {
+  display: none;
+}
+
 /* The visible chip is small; its touch area reaches 44 px. */
 #objective::before {
   content: '';

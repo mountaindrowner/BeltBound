@@ -2,6 +2,7 @@ import type { Content } from '../domain/content-types.ts';
 import { INTRO_BEATS } from '../render/intro-script.ts';
 import { fillBark, PIP_BARKS, type BarkMoment } from './combat-barks.ts';
 import { EDGE_RECALL, EDGE_WARNING, TUTORIAL_REPLAY_DONE } from './event-news.ts';
+import { SIM_PIP } from './sim-view.ts';
 import { withControlSide, CONTROL_SIDE_PLACEHOLDER } from './selectors.ts';
 import { plainText } from './text-layout.ts';
 
@@ -118,6 +119,8 @@ export function pipLines(content: Content): readonly PipLine[] {
   }
   // The end of a tutorial replay (M6-VOICE-PIP-02: the owner confirmed it is his line).
   add('pipnews.tutorial-replay-done', 'news', 'src/application/event-news.ts TUTORIAL_REPLAY_DONE', TUTORIAL_REPLAY_DONE);
+  // The Workshop's battle sim (M6-SIM-01): the trial fit, a round's end, the first Hardest round.
+  for (const [key, text] of Object.entries(SIM_PIP)) add(`pipnews.sim-${key}`, 'news', `src/application/sim-view.ts SIM_PIP.${key}`, text);
   // The story's last beat and his boot sequence (content/pilot.json; the two choices are the player's words, not his).
   for (const beat of INTRO_BEATS) if (beat.speaker === 'PIP') add('pipboot.hello', 'boot', `src/render/intro-script.ts ${beat.id}`, beat.text);
   const boot = content.pilot.lines;

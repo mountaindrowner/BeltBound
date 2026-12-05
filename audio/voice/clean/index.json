@@ -10852,6 +10852,40 @@
    "sha256": "53ada19e0aadbe1998b6c72c1616df2649e9c6f9f1f61ba43a7077e25af2af7c"
   },
   {
+   "id": "pipcard.lesson-sim",
+   "file": "pipcard.lesson-sim.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "c924547d474d6f150df90af58a431caff3f2de40e793d2d95ca50c109a9d6169",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 16.75,
+   "seconds": 3.435,
+   "peakDb": -3.02,
+   "lufs": -18.09,
+   "truePeakDb": -3.01,
+   "bytes": 21216,
+   "sha256": "56dfdc5ad31a371d9a6cc1c43ede4a835af6745acb383e04bf234da3c060954f"
+  },
+  {
+   "id": "pipcard.lesson-sim-why",
+   "file": "pipcard.lesson-sim-why.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "4a099cb61936bbd94a2ebd967d0098a310eba750a7507ee456b358c5d6552b7e",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 13.94,
+   "seconds": 8.01,
+   "peakDb": -2.14,
+   "lufs": -18.2,
+   "truePeakDb": -2.12,
+   "bytes": 48576,
+   "sha256": "944f48d21df2aa879ef09e5d4a90653e290c436fd23c4ee5f69ec690562fc05d"
+  },
+  {
    "id": "pipcard.lesson-standing",
    "file": "pipcard.lesson-standing.mp3",
    "preset": "intercom",
@@ -11496,6 +11530,57 @@
    "truePeakDb": -3.41,
    "bytes": 17040,
    "sha256": "89409c7ee8d0b9fcc5113143d62c8dbf1a1186461ce32c574578f51786f03f11"
+  },
+  {
+   "id": "pipnews.sim-hardest",
+   "file": "pipnews.sim-hardest.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "d9c24439ed14519f58e400761cd747c142340243740b2acd7bb97ad3ba4d035a",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 9.92,
+   "seconds": 3.86,
+   "peakDb": -6.37,
+   "lufs": -17.99,
+   "truePeakDb": -6.26,
+   "bytes": 23664,
+   "sha256": "d4699dea100c2cb4ff219f228a7df84ae53e8fcfe9a53b20ff04181f902a3e91"
+  },
+  {
+   "id": "pipnews.sim-over",
+   "file": "pipnews.sim-over.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "773abc82b3081ebf6abc9d55b9c53ba810fbd7571dde943392287199a2e3c87d",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 14.57,
+   "seconds": 3.01,
+   "peakDb": -3.42,
+   "lufs": -18.23,
+   "truePeakDb": -3.4,
+   "bytes": 18624,
+   "sha256": "b52e2ce1495a42341b3d2b5fc7e10d19a210290d180778ba4f645b39c35f0d1d"
+  },
+  {
+   "id": "pipnews.sim-trial",
+   "file": "pipnews.sim-trial.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "13649429ac94c25bb9fcebe3bae44f324aa60b49ab9ec57b34086995402d930a",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 11.24,
+   "seconds": 3.735,
+   "peakDb": -4.77,
+   "lufs": -18.06,
+   "truePeakDb": -4.77,
+   "bytes": 22944,
+   "sha256": "166652950e6daa010c425fbce8e4f4100dc943f8a72c8a7c7db94444747b24cb"
   },
   {
    "id": "pipnews.tutorial-replay-done",

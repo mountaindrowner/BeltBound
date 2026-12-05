@@ -214,6 +214,12 @@ export class Panels implements PanelHost {
   /** Make the visible panel match game state (docked -> station, talking -> dialogue). */
   sync(): void {
     const state = this.game.state;
+    // A battle sim round is flying (M6-SIM-01): the station sheet steps aside for the arena and comes back after.
+    if (this.game.simOpen) {
+      if (this.open.kind === 'station' || this.open.kind === 'colony') this.open = { kind: 'none' };
+      this.render();
+      return;
+    }
     if (state.dialogue !== null) {
       if (this.open.kind !== 'dialogue') this.dialogueShow = 'none';
       this.open = { kind: 'dialogue' };
@@ -232,6 +238,18 @@ export class Panels implements PanelHost {
       }
     }
     if (this.open.kind === 'station' && this.open.tab === 'expedition' && selectExpeditions(this.game.content, state).length === 0) this.goto({ kind: 'station', tab: 'trade' });
+    this.render();
+  }
+
+  /** Back from a battle sim round (M6-SIM-01): the Workshop's sim list, the round's card open. */
+  showSimCard(): void {
+    if (this.game.simOpen || this.game.state.dockedAt === null) {
+      this.sync();
+      return;
+    }
+    this.mem.set('ws.mode', 'sim');
+    this.goto({ kind: 'station', tab: 'workshop' }, 'sim:card');
+    this.showDetail = true;
     this.render();
   }
 
