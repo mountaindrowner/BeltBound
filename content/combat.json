@@ -31,10 +31,10 @@
     "precision": { "name": "Precision", "line": "Precision edition: 15% more range, tracking or recharge, guns cycle 30% faster, 8% less effect.", "primaryPermille": 920, "powerPermille": 1000, "heatPermille": 1000, "massPermille": 1000, "precisionPermille": 1150, "cadencePermille": 700, "pricePermille": 1100 }
   },
   "mounts": {
-    "fixed": { "name": "Fixed forward", "arcs": [{ "centre": 0, "width": 40 }], "tracks": false },
-    "port": { "name": "Port side", "arcs": [{ "centre": -90, "width": 220 }], "tracks": true },
-    "starboard": { "name": "Starboard side", "arcs": [{ "centre": 90, "width": 220 }], "tracks": true },
-    "turret": { "name": "Dorsal turret", "arcs": [{ "centre": 0, "width": 300 }], "tracks": true },
+    "fixed": { "name": "Fixed forward", "arcs": [{ "centre": 0, "width": 40 }], "cap": [{ "centre": 0, "width": 180 }], "tracks": false },
+    "port": { "name": "Port side", "arcs": [{ "centre": -90, "width": 220 }], "cap": [{ "centre": -90, "width": 300 }], "tracks": true },
+    "starboard": { "name": "Starboard side", "arcs": [{ "centre": 90, "width": 220 }], "cap": [{ "centre": 90, "width": 300 }], "tracks": true },
+    "turret": { "name": "Dorsal turret", "arcs": [{ "centre": 0, "width": 300 }], "cap": [{ "centre": 0, "width": 300 }], "tracks": true },
     "broadside": { "name": "Broadside", "arcs": [{ "centre": -90, "width": 120 }, { "centre": 90, "width": 120 }], "tracks": true },
     "omni": { "name": "All round", "arcs": [{ "centre": 0, "width": 360 }], "tracks": false }
   }

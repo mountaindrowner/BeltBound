@@ -21,6 +21,9 @@
  * yours and a hostile's, low-shield flicker, collapse, recharge, a boss's shield wall, plating glances, Reduce motion and
  * Screen effects off, each as a full still and a zoomed frame strip round the ship or the hostile (`<view>-<name>-strip.png`).
  * QA_ONLY entries ending in `*` match by prefix; QA_DPR=4 captures the phone at four device pixels per CSS pixel.
+ * M6-COMBAT-05 (QA_TICKET=m6-combat-05) adds the wide-arc and cannon-blast scenarios: a fixed gun swung round to
+ * starboard and parked where the hull blocks it, the Jackal's turret firing back over its hull, a railgun's blast and
+ * kick, and the mining emitter's head swivelling (and parked) toward a rock; each with a burst strip.
  * Browser emulation is not device verification (masterplan §16.1).
  */
 import { spawn } from 'node:child_process';
@@ -56,6 +59,8 @@ const SHALE = 'sector.anchor.shale-belt';
 const SKIRMISHER = 'enemy.red-wake.skirmisher';
 const AC = 'module.weapon.autocannon-mk1';
 const SHARDLING = 'enemy.fauna.shardling';
+const RAIL = 'module.weapon.railgun-mk1';
+const ION = 'module.weapon.ion-cannon-mk1';
 const MOTION_KEY = 'beltborn.settings.reduce-motion';
 const SCREEN_FX_KEY = 'beltborn.settings.screen-effects';
 /** QA_ONLY=firing,behind: only these scenarios (a quick look while fixing; evidence runs take them all). */
@@ -104,6 +109,17 @@ function fight(s: GameState, enemy: EnemyState, opts: { target?: boolean; firing
 /** PIP's raider lesson already learned, so its card and pointer stay off the FIRE button (M6-COMBAT-03b stills). */
 function learned(s: GameState): GameState {
   return { ...s, tutorial: { ...s.tutorial, lessons: [...s.tutorial.lessons, 'lesson.raider'] } };
+}
+
+/** The pilot (new-game Kestrel, its mining laser fitted) mining a rock `dx`,`dy` from the ship (M6-COMBAT-05). */
+function miner(dx: number, dy: number): GameState {
+  const r = applyCommand(content, createNewGame(content), { type: 'SkipTutorial', id: `qa.combat-clarity.${cmdId++}` });
+  if (!r.ok) throw new Error(`SkipTutorial failed: ${r.code}`);
+  let s: GameState = { ...r.value.state, flags: { ...r.value.state.flags, 'deed.first-claim': true, 'unlock.cinder': true } };
+  s = enterSector(content, s, SHALE, -1500, 1350, 0, []);
+  const rock = s.asteroids.find((a) => a.kind === 'medium' && a.loose === undefined) ?? s.asteroids[0]!;
+  const moved = { ...rock, x: s.ship.x + dx, y: s.ship.y + dy };
+  return { ...s, asteroids: [moved], target: moved.id, mining: { active: true, accumulator: 0 }, encounter: { ...s.encounter, nextSpawnTick: null } };
 }
 
 interface Scenario {
@@ -181,6 +197,32 @@ function scenarios(): Scenario[] {
     // Reduce motion: the glow is steady.
     { name: 'fire-reduce-motion', state: learned(fight(k, raider(k, 45, -150, 'repositioning'))), at: [300], reduceMotion: true },
     ...shieldScenarios(k),
+    ...(TICKET === 'm6-combat-05' ? combat05() : []),
+  ];
+}
+
+/** M6-COMBAT-05: wide hull-cast arcs and the cannon blast. */
+function combat05(): Scenario[] {
+  const k = pilot();
+  const jackal = pilot('hull.ragline.jackal', { 'weapon-1': AC, 'weapon-2': AC, 'weapon-3': AC });
+  const rail = pilot('hull.union.kestrel', { 'mining-1': 'module.mining.laser-mk1', 'weapon-1': RAIL });
+  const ion = pilot('hull.union.kestrel', { 'mining-1': 'module.mining.laser-mk1', 'weapon-1': ION });
+  return [
+    // The Kestrel's fixed gun swung round to starboard (a raider 70° off the nose): before, out of its 40° cone.
+    { name: 'wide-starboard', state: learned(fight(k, raider(k, 140, -50, 'repositioning'), { firing: true })), at: [300, 1400] },
+    // A raider off the port bow, across the hull from the gun: it parks at its limit with the tick.
+    { name: 'wide-port', state: learned(fight(k, raider(k, -140, -40, 'repositioning'), { firing: true })), at: [300, 1400] },
+    // The Jackal with a raider astern: its turret fires back over the hull between its engines; the side guns too.
+    { name: 'jackal-astern', state: learned(fight(jackal, raider(jackal, 10, 160, 'repositioning'), { firing: true })), at: [300, 1400] },
+    // A railgun slug: the heavy blast, the hull shove and the view's one-pixel kick.
+    { name: 'rail', state: learned(fight(rail, raider(rail, 30, -170, 'repositioning'), { firing: true })), at: [150, 2100] },
+    // An ion cannon's heavy round.
+    { name: 'ion', state: learned(fight(ion, raider(ion, 30, -170, 'repositioning'), { firing: true })), at: [150, 900] },
+    // Reduce motion with a railgun: a small flash only, nothing shoved or kicked.
+    { name: 'rail-reduce-motion', state: learned(fight(rail, raider(rail, 30, -170, 'repositioning'), { firing: true })), at: [150, 2100], reduceMotion: true },
+    // Mining a rock off the starboard beam: the emitter's head turns to it; astern, it parks and the beam leaves the hull's edge.
+    { name: 'mining-side', state: miner(50, -6), at: [300, 1200] },
+    { name: 'mining-astern', state: miner(-12, 52), at: [300, 1200] },
   ];
 }
 
@@ -510,12 +552,14 @@ async function main(): Promise<void> {
               }
             }
             // Right after the first still, a burst of a firing gun (muzzle flash, recoil, reticle beat) around the ship.
-            if (i === 0 && (sc.name === 'firing' || sc.name === 'jackal')) {
+            const bursts = ['firing', 'jackal', 'wide-starboard', 'wide-port', 'jackal-astern', 'rail', 'ion', 'rail-reduce-motion', 'mining-side', 'mining-astern'];
+            if (i === 0 && bursts.includes(sc.name)) {
               const shots: Buffer[] = [];
               const b0 = Date.now();
               const when: string[] = [];
               const clip = view.name === 'phone' ? { x: 272, y: 45, width: 300, height: 260 } : { x: 600, y: 200, width: 400, height: 400 };
-              for (let n = 0; n < 8; n++) {
+              const frames = sc.name === 'rail' || sc.name === 'rail-reduce-motion' ? 16 : 8;
+              for (let n = 0; n < frames; n++) {
                 when.push(`+${Date.now() - b0}ms`);
                 shots.push(await page.screenshot({ clip }));
               }

@@ -18,19 +18,21 @@ import { aimPoint, defenceCentre, RUN_LOCK_FULL } from '../domain/scenarios.ts';
 import type { MissPass } from '../domain/accuracy.ts';
 import type { EnemyState } from '../domain/state.ts';
 import { kitPlacements, tracerStyle, weaponMounts } from './weapon-mounts.ts';
-import { barrelLength, boltsInFlight, easeGun, flightTicks, HOSTILE_BOLT_EVERY, HOSTILE_BOLT_SPEED, HOSTILE_CORE, hostileGunAnchor, launchingGun, missileDrawPoint, missileLaunchTick, missKey, missLift, missLine, muzzleOffset, shotScale, type ShotSide } from './weapon-fx.ts';
+import { barrelLength, boltsInFlight, flightTicks, HOSTILE_BOLT_EVERY, HOSTILE_BOLT_SPEED, HOSTILE_CORE, hostileGunAnchor, launchingGun, missileDrawPoint, missileLaunchTick, missKey, missLift, missLine, muzzleOffset, shotScale, type ShotSide } from './weapon-fx.ts';
 import { drawBeam, drawBolt, drawBoltShadow, drawFlash, drawMissile } from './weapon-draw.ts';
 import { gunBearings, hardpointOffset, HOSTILE_GUN_BEAT, hostileBears, hostileHardpoint, relativeBearing, slotHardpoint } from '../domain/arcs.ts';
-import { aimSteps, EDGE_TICK_RIM, edgeTickColour, GUN_PARKED_TINT, gunPose, quantizeAim, recoilPixels } from './gun-pose.ts';
+import { aimSteps, cutterHead, easeWithin, EDGE_TICK_RIM, edgeTickColour, GUN_PARKED_TINT, gunPose, quantizeAim, recoilPixels } from './gun-pose.ts';
 import { brackets, firingMarks, lockNotches, snapFor, type Segment } from './lock-reticle.ts';
-import type { EnemyDef, MountKind } from '../domain/content-types.ts';
+import { gunArcs } from '../domain/arc-set.ts';
+import type { ArcDef, EnemyDef, MountKind } from '../domain/content-types.ts';
 import { sectorOf } from '../domain/commands.ts';
 import { edgeDepth } from '../domain/edge.ts';
 import { rockLook } from '../domain/rock-looks.ts';
 import { pulseSignals } from '../domain/scanner.ts';
 import { NO_INPUT, type FlightInput } from '../domain/flight.ts';
 import type { GameEvent } from '../domain/state.ts';
-import { fittedModuleIds, shipStats } from '../domain/stats.ts';
+import { fittedModuleIds, shipStats, type FittedWeapon } from '../domain/stats.ts';
+import { blastTicks, cameraKick, hullShove, muzzleBlast } from './muzzle-blast.ts';
 import type { AssetRegistry, RegistryBackground, RegistrySprite } from './asset-registry.ts';
 import { edgeMarkerPoint, type Rect } from './edge-markers.ts';
 import { lerp, lerpAngle, LOGICAL_HEIGHT, quantizeHeading, rotateAnchor } from './pixel-math.ts';
@@ -83,6 +85,8 @@ export interface FlightSceneDeps {
   readonly waypoint: () => { x: number; y: number } | null;
   /** Accessibility: no camera shake or flashes. */
   readonly reducedMotion: () => boolean;
+  /** Screen effects (M6-UI-CRT-01) on; off draws the minimal shield looks (M6-SHIELD-01) and drops a heavy gun's one-pixel camera kick (M6-COMBAT-05). On when absent. */
+  readonly screenEffects?: () => boolean;
   /** The HUD's boxes in view pixels, which edge markers keep out from under (M4-12). */
   readonly hudBoxes: () => readonly Rect[];
   /**
@@ -92,8 +96,6 @@ export interface FlightSceneDeps {
   readonly zoomView: (zoom: number) => void;
   /** Experiment (M6-ART-EXP, `?normals=1`): light normal-mapped sprites from their PixelLab normal maps. Off by default. */
   readonly normalMaps?: boolean;
-  /** Screen effects (M6-UI-CRT-01): off draws the minimal shield looks (M6-SHIELD-01). On when absent. */
-  readonly screenEffects?: () => boolean;
 }
 
 /** One piece of an explosion: drifts, spins and fades. Render-only. */
@@ -743,7 +745,8 @@ export class FlightScene extends Phaser.Scene {
         const tx = aim?.x ?? game.state.ship.x;
         const ty = aim?.y ?? game.state.ship.y;
         // Their guns obey the same rule as yours (M6-COMBAT-03): aim inside the arc, park at its edge; a fixed gun gimbals.
-        k.rotation = k.gun && enemy.mode === 'attack' ? eh + quantizeAim(game.content.combat, def.mount.kind, relativeBearing(eh, kx, ky, tx, ty), aimSteps(tracks)) : eh;
+        // Each gun by its own hardpoint's line of fire past the hull (M6-COMBAT-05).
+        k.rotation = k.gun && enemy.mode === 'attack' ? eh + quantizeAim(this.hostileGunArcs(def, k.ax, k.ay), relativeBearing(eh, kx, ky, tx, ty), aimSteps(tracks)) : eh;
         k.sprite.setPosition(kx, ky).setRotation(k.rotation);
         if (isDisabled(enemy, game.state.tick)) k.sprite.setTint(0x6c7a93);
         else k.sprite.clearTint();
@@ -1509,12 +1512,14 @@ export class FlightScene extends Phaser.Scene {
           this.light(mx, my, scale.light, 0.8);
         }
         if (since === 0) g.fillStyle(0xffffff, 1).fillRect(tx - 1, ty - 1, 3, 3);
+        if (style.kind === 'rail') this.drawBlast(g, w, i, mx, my, heading, tx, ty);
         return;
       }
       // Bolts in flight: one per shot fired, muzzle to target; a miss flies on past it (M6-COMBAT-04).
       const flight = flightTicks(Math.hypot(tx - mx, ty - my), style.speed);
       for (const progress of boltsInFlight((k) => fired(k) && !this.misses.has(missKey('player', i, state.tick - k)), flight)) {
-        drawBolt(g, 'ours', mx, my, tx, ty, progress, style.core, style.length + scale.boltBonus, true);
+        // A cannon round is a heavy slug (M6-COMBAT-05): a hot square head on the dash.
+        drawBolt(g, 'ours', mx, my, tx, ty, progress, style.core, style.length + scale.boltBonus, true, true);
         // Arrived: a spark on the target.
         if (progress >= 1) g.fillStyle(0xffffff, 1).fillRect(tx - 1 + ((state.tick * 3 + i * 5) % 5) - 2, ty - 1 + ((state.tick * 7 + i * 3) % 5) - 2, 2, 2);
       }
@@ -1526,6 +1531,7 @@ export class FlightScene extends Phaser.Scene {
         drawFlash(g, 'ours', mx, my, scale.flash, true);
         this.light(mx, my, scale.light, 0.8);
       }
+      this.drawBlast(g, w, i, mx, my, heading, tx, ty);
     });
   }
 
@@ -1562,6 +1568,50 @@ export class FlightScene extends Phaser.Scene {
       const spread = ((k * 7) % 5 - 2) / 10;
       this.fx.emit({ x: ship.x + dx * 8 - dy * along, y: ship.y + dy * 8 + dx * along, vx: ship.vx * 0.6 + (dx - dy * spread) * 60, vy: ship.vy * 0.6 + (dy + dx * spread) * 60, age: 0, life: 0.22 + (k % 3) * 0.05, size: 2, colours: [0xd7e0de, 0xa7bbc4, 0x70889a], grow: true });
     }
+  }
+
+  /** Is this gun a cannon (a round or a slug: autocannon, ion, railgun), and a heavy one (M6-COMBAT-05)? Null for beams and missiles. */
+  private cannonOf(w: FittedWeapon): { heavy: boolean } | null {
+    const style = tracerStyle(w.module);
+    if (style.kind === 'missile' || style.kind === 'lance' || (style.beam && style.kind !== 'rail')) return null;
+    return { heavy: w.def.cadenceTicks >= 24 };
+  }
+
+  /** The angle a gun's barrel points (its drawn kit), else straight at the target. */
+  private barrelAngle(slot: string, heading: number, mx: number, my: number, tx: number, ty: number): number {
+    const kit = this.kits.find((k) => k.slot === slot);
+    return kit ? heading + kit.drawn : Math.atan2(tx - mx, -(ty - my));
+  }
+
+  /** A cannon's blast at its muzzle for the few ticks after each round (src/render/muzzle-blast.ts). */
+  private drawBlast(g: Phaser.GameObjects.Graphics, w: FittedWeapon, i: number, mx: number, my: number, heading: number, tx: number, ty: number): void {
+    const cannon = this.cannonOf(w);
+    if (cannon === null) return;
+    const tick = this.deps.game.state.tick;
+    const since = Array.from({ length: blastTicks(cannon.heavy) }, (_, t) => t).find((t) => firesOn(w.def, tick - t, i * GUN_STAGGER));
+    if (since === undefined) return;
+    const pixels = muzzleBlast(since, this.barrelAngle(w.slot, heading, mx, my, tx, ty), cannon.heavy, tick - since + i * 31, this.deps.reducedMotion());
+    for (const p of pixels) g.fillStyle(p.colour, 1).fillRect(mx + p.x, my + p.y, p.size, p.size);
+  }
+
+  /** Your most recent cannon round on the selected hostile within its blast: ticks since, the barrel's angle, heavy or not. */
+  private latestCannonShot(): { since: number; angle: number; heavy: boolean } | null {
+    const { game } = this.deps;
+    const state = game.state;
+    const aimed = state.combat.firing && state.dockedAt === null && gunsLive(state) ? hostileById(state, state.target) : null;
+    if (aimed === null) return null;
+    const stats = shipStats(game.content, state);
+    const bearings = gunBearings(game.content, stats, state.ship, aimed.x, aimed.y, Math.hypot(aimed.x - state.ship.x, aimed.y - state.ship.y));
+    let best: { since: number; angle: number; heavy: boolean } | null = null;
+    stats.weapons.forEach((w, i) => {
+      const b = bearings[i]!;
+      const cannon = this.cannonOf(w);
+      if (!b.inRange || !b.inArc || cannon === null) return;
+      const since = [0, 1].find((t) => firesOn(w.def, state.tick - t, i * GUN_STAGGER));
+      if (since === undefined || (best !== null && best.since <= since && (best.heavy || !cannon.heavy))) return;
+      best = { since, angle: this.barrelAngle(w.slot, state.ship.heading, state.ship.x, state.ship.y, aimed.x, aimed.y), heavy: cannon.heavy };
+    });
+    return best;
   }
 
   /** Ticks since one of your guns last fired on the selected hostile (0 or 1), or null when none fired that recently. */
@@ -1642,12 +1692,33 @@ export class FlightScene extends Phaser.Scene {
     return kit ? muzzleOffset(kit.ax, kit.ay, heading, heading + kit.drawn, kit.barrel) : rotateAnchor(mount.x, mount.y, heading);
   }
 
+  /** Each hostile gun kit's arcs by def and anchor (M6-COMBAT-05), worked out once. */
+  private readonly hostileArcCache = new Map<string, readonly ArcDef[]>();
+
+  /**
+   * The arcs a hostile's gun kit on anchor (ax, ay) is drawn inside: its mount kind's base arcs widened to where that
+   * hardpoint clears its hull (the hull it flies, found by sprite), as yours are; the kind's arcs off a known hardpoint.
+   */
+  private hostileGunArcs(def: EnemyDef, ax: number, ay: number): readonly ArcDef[] {
+    const key = `${def.id}@${ax},${ay}`;
+    let arcs = this.hostileArcCache.get(key);
+    if (arcs === undefined) {
+      const hull = [...this.deps.game.content.hulls.values()].find((h) => h.sprite === def.sprite);
+      const slot = hull?.slots.find((x) => x.type === 'weapon' && x.at !== undefined && x.at[0] === ax && x.at[1] === ay);
+      arcs = slot?.clear === undefined ? def.arcs : gunArcs(this.deps.game.content.combat, def.mount.kind, slot.clear);
+      this.hostileArcCache.set(key, arcs);
+    }
+    return arcs;
+  }
+
   /** A hostile gun's muzzle as an offset from its pivot: the gun kit's tip on the anchor firing on `beat`, else the anchor. */
   private hostileMuzzle(enemy: EnemyState, def: EnemyDef, bearing: number, beat: number): { x: number; y: number } {
     const meta = this.deps.registry.sprites[def.sprite];
     const eh = quantizeHeading(enemy.heading);
     const kits = this.hostileSprites.get(enemy.id)?.kits ?? [];
-    const anchor = meta ? hostileGunAnchor(meta, def.mount.kind, bearing, beat) : { x: 0, y: 0 };
+    const hull = [...this.deps.game.content.hulls.values()].find((h) => h.sprite === def.sprite);
+    const clears = hull?.slots.filter((x) => x.type === 'weapon').map((x) => x.clear) ?? [];
+    const anchor = meta ? hostileGunAnchor(meta, def.mount.kind, bearing, beat, clears) : { x: 0, y: 0 };
     const kit = kits.find((x) => x.ax === anchor.x && x.ay === anchor.y);
     return muzzleOffset(anchor.x, anchor.y, eh, kit?.rotation ?? eh, kit?.barrel ?? 1);
   }
@@ -2225,6 +2296,11 @@ export class FlightScene extends Phaser.Scene {
       const knock = this.playerFx.offset;
       if (knock.x !== 0 || knock.y !== 0) this.ship.setPosition(sx + knock.x, sy + knock.y);
     }
+    // A cannon round shoves the hull a pixel back from its barrel on the tick it fires (M6-COMBAT-05,
+    // src/render/muzzle-blast.ts); its guns ride the shove. None under Reduce motion.
+    const blast = this.latestCannonShot();
+    const shove = blast === null ? { x: 0, y: 0 } : hullShove(blast.since, blast.angle, this.deps.reducedMotion());
+    if (shove.x !== 0 || shove.y !== 0) this.ship.setPosition(this.ship.x + shove.x, this.ship.y + shove.y);
     // Every gun aims at the selected hostile inside its own arcs (M6-COMBAT-03, src/render/gun-pose.ts): turrets and side
     // mounts swivel, fixed mounts gimbal in their cone; outside its arcs a gun parks at its limit, dims and shows a tick
     // at the edge. Each shot kicks the gun back a pixel. Eased on real time; Reduce motion snaps and keeps it still.
@@ -2234,8 +2310,9 @@ export class FlightScene extends Phaser.Scene {
     const inReach = aimAt !== null && Math.hypot(aimAt.x - x, aimAt.y - y) <= reach;
     const hot = aimAt !== null && state.combat.firing && gunsLive(state);
     const still = this.deps.reducedMotion();
-    // Guns ride the part they are mounted on and the hull's knock-back (M6-SHIP-ANIM-01).
-    const knock = this.playerFx?.offset ?? { x: 0, y: 0 };
+    // Guns ride the part they are mounted on and the hull's knock-back (M6-SHIP-ANIM-01), and a shot's shove.
+    const knocked = this.playerFx?.offset ?? { x: 0, y: 0 };
+    const knock = { x: knocked.x + shove.x, y: knocked.y + shove.y };
     for (const k of this.kits) {
       const moved = this.playerFx?.mountShift(k.ax, k.ay) ?? { dx: 0, dy: 0 };
       const off = rotateAnchor(k.ax + moved.dx, k.ay + moved.dy, heading);
@@ -2246,10 +2323,11 @@ export class FlightScene extends Phaser.Scene {
       let rotation = heading;
       let parked = false;
       if (k.mount !== null) {
-        const rules = game.content.combat;
-        const pose = gunPose(rules, k.mount, inReach && aimAt !== null ? relativeBearing(heading, px, py, aimAt.x, aimAt.y) : null);
-        k.angle = still ? pose.aim : easeGun(k.angle, pose.aim, (delta / 1000) * (k.tracks ? 6 : 4));
-        k.drawn = quantizeAim(rules, k.mount, k.angle, aimSteps(k.tracks));
+        // The gun's own arcs: its hardpoint's, cast from the hull (M6-COMBAT-05), the same the simulation fires by.
+        const arcs = armed.weapons.find((w) => w.slot === k.slot)?.arcs ?? game.content.combat.mounts[k.mount].arcs;
+        const pose = gunPose(arcs, inReach && aimAt !== null ? relativeBearing(heading, px, py, aimAt.x, aimAt.y) : null);
+        k.angle = still ? pose.aim : easeWithin(arcs, k.angle, pose.aim, (delta / 1000) * (k.tracks ? 6 : 4));
+        k.drawn = quantizeAim(arcs, k.angle, aimSteps(k.tracks));
         rotation = heading + k.drawn;
         parked = !pose.bears;
         if (!parked) k.parkedAt = null;
@@ -2288,6 +2366,10 @@ export class FlightScene extends Phaser.Scene {
         cam.setScroll(cam.scrollX + jx * amp, cam.scrollY + jy * amp);
       }
     }
+    // A heavy gun's kick (M6-COMBAT-05): the view a pixel back from the shot for one frame; off under Reduce motion and
+    // with Screen effects off.
+    const kick = blast === null ? { x: 0, y: 0 } : cameraKick(blast.since, blast.angle, blast.heavy, this.deps.reducedMotion(), this.deps.screenEffects?.() ?? true);
+    if (kick.x !== 0 || kick.y !== 0) cam.setScroll(cam.scrollX + kick.x, cam.scrollY + kick.y);
     // Hit flashes in palette colours (none with reduced motion).
     this.shipFlashLeft = Math.max(0, this.shipFlashLeft - delta);
     if (this.shipFlashLeft > 0 && !this.deps.reducedMotion()) this.ship.setTint(0xef8269);
@@ -2575,12 +2657,36 @@ export class FlightScene extends Phaser.Scene {
       g.lineStyle(1, state.tick % 6 < 3 ? 0xef8269 : 0xffd6a8, 1).lineBetween(bx, by, Math.round(bx + ((rock.x - bx) / dist) * reach), Math.round(by + ((rock.y - by) / dist) * reach));
     }
 
+    // The mining emitter (M6-COMBAT-05): a small head on the cutter's anchor that swivels toward the selected rock inside
+    // the arcs its beam clears the hull (content/hull-arcs.json), and parks at its limit (ochre tip) when the rock is
+    // where its beam would cross the ship. Shown while a rock is selected. Presentation only: the simulation cuts as before.
+    const cutter = game.content.hulls.get(state.hullId)?.cutter ?? null;
+    const rock = state.asteroids.find((a) => a.id === state.target);
+    const cutAt = cutter === null ? null : rotateAnchor(cutter.at[0], cutter.at[1], heading);
+    const emitter = cutter === null || cutAt === null || rock === undefined || state.dockedAt !== null ? null : cutterHead(cutter, heading, relativeBearing(heading, sx + cutAt.x, sy + cutAt.y, rock.x, rock.y));
+    if (emitter !== null && this.ship.visible) {
+      const ox = sx + emitter.base.x;
+      const oy = sy + emitter.base.y;
+      g.fillStyle(EDGE_TICK_RIM, 1);
+      for (const p of emitter.pixels) g.fillRect(ox + p.x - 1, oy + p.y - 1, 3, 3);
+      for (const p of emitter.pixels) g.fillStyle(p.tip ? (emitter.bears ? 0xffd6a8 : 0xe2ad58) : 0xa7bbc4, 1).fillRect(ox + p.x, oy + p.y, 1, 1);
+    }
     if (state.mining.active && target) {
-      // Beam from the cutter's emitter anchor to the rock face.
+      // Beam from the cutter's emitter head (its tip) to the rock face; with the rock where the head cannot turn, from
+      // the hull's edge facing it, so the beam is never drawn across the ship.
       const beam = this.shipMeta.anchors.find((a) => a.type === 'beam') ?? { x: 0, y: -this.shipMeta.pivot[1] };
       const off = rotateAnchor(beam.x, beam.y, heading);
-      const bx = sx + Math.round(off.x);
-      const by = sy + Math.round(off.y);
+      let bx = sx + Math.round(off.x);
+      let by = sy + Math.round(off.y);
+      if (emitter !== null && emitter.bears) {
+        bx = sx + emitter.base.x + emitter.tip.x;
+        by = sy + emitter.base.y + emitter.tip.y;
+      } else if (emitter !== null) {
+        const rim = Math.max(4, this.shipMeta.collisionRadius ?? Math.max(this.shipMeta.size[0], this.shipMeta.size[1]) / 2);
+        const t = Math.hypot(target.x - sx, target.y - sy) || 1;
+        bx = Math.round(sx + ((target.x - sx) / t) * rim);
+        by = Math.round(sy + ((target.y - sy) / t) * rim);
+      }
       const d = Math.hypot(target.x - bx, target.y - by) || 1;
       const reach = Math.max(0, d - target.radius * 0.7);
       const ex = Math.round(bx + ((target.x - bx) / d) * reach);

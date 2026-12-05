@@ -5,6 +5,8 @@ import { loadMonitors } from './monitors.ts';
 import { loadPilot } from './pilot.ts';
 import { loadRandomEncounters } from './random-encounters.ts';
 import { loadIllustrations } from './illustrations.ts';
+import { enemyArcs, withHullArcs } from './hull-arcs.ts';
+import { arcsSpan, intersectArcs } from '../domain/arc-set.ts';
 import { pageCount } from '../application/text-layout.ts';
 import { insideNet } from '../domain/edge.ts';
 import { ASTEROID_KINDS } from '../domain/sector.ts';
@@ -97,7 +99,12 @@ const coolingSchema = z.strictObject({ active: z.number().int().min(0).max(100),
 const editionRuleSchema = z.strictObject({ name: z.string().min(1).max(20), line: z.string().min(1).max(100), primaryPermille: z.number().int().min(500).max(1500), powerPermille: z.number().int().min(500).max(1500), heatPermille: z.number().int().min(500).max(1500), massPermille: z.number().int().min(500).max(1500), precisionPermille: z.number().int().min(500).max(1500), cadencePermille: z.number().int().min(500).max(1500), pricePermille: z.number().int().min(500).max(2000) });
 /** A firing arc: centre in degrees from the nose (clockwise), whole width in degrees (M6-COMBAT-01). */
 const arcSchema = z.strictObject({ centre: z.number().int().min(-180).max(180), width: z.number().int().min(1).max(360) });
-const mountRuleSchema = z.strictObject({ name: z.string().min(1).max(24), arcs: z.array(arcSchema).min(1).max(4), tracks: z.boolean() });
+/**
+ * A mount kind (M6-COMBAT-05): `arcs` is the reach every gun on it always has (M6-COMBAT-01's arcs, and the whole reach
+ * of hired escorts and creatures); `cap` is the widest it may swivel where its hardpoint's line of fire clears the hull
+ * (content/hull-arcs.json). No cap: the arcs are the cap.
+ */
+const mountRuleSchema = z.strictObject({ name: z.string().min(1).max(24), arcs: z.array(arcSchema).min(1).max(4), cap: z.array(arcSchema).min(1).max(4).optional(), tracks: z.boolean() });
 const mountKind = z.enum(['fixed', 'port', 'starboard', 'turret', 'broadside', 'omni']);
 const combatSchema = z.strictObject({
   note: z.string().optional(),
@@ -626,6 +633,8 @@ export interface RawContent {
   readonly randomEncounters?: unknown;
   /** content/illustrations.json: bespoke dock backdrops, item art, species plates and glyph fonts (absent = none). */
   readonly illustrations?: unknown;
+  /** content/hull-arcs.json: the bearings each hull's hardpoints clear its own hull (M6-COMBAT-05; absent = mount caps only). */
+  readonly hullArcs?: unknown;
 }
 
 /** People, creatures and growths (masterplan v1.1 §3 and §10): `sentient` is the flag; `form` must agree with it. */
@@ -680,14 +689,14 @@ export function loadContent(raw: RawContent): Content {
   const authored = z.strictObject({ note: z.string().optional(), modules: z.array(moduleSchema) }).parse(raw.modules).modules.map((m) => ({ ...m, edition: 'standard' as const, family: m.id }));
   const modules = index<ModuleDef>('module', expandEditions(authored as Parameters<typeof expandEditions>[0], combat), errors);
   errors.push(...checkCombatContent(combat, authored as unknown as (ModuleDef & { editions: readonly string[] })[]));
-  const hulls = index<HullDef>('hull', z.strictObject({ hulls: z.array(hullSchema) }).parse(raw.hulls).hulls, errors);
+  const hulls = index<HullDef>('hull', withHullArcs(z.strictObject({ hulls: z.array(hullSchema) }).parse(raw.hulls).hulls, raw.hullArcs, combat, errors), errors);
   const sectors = index<SectorDef>('sector', z.strictObject({ sectors: z.array(sectorSchema) }).parse(raw.sectors).sectors, errors);
   const dialogues = index<DialogueDef>('dialogue', raw.dialogues.map((d) => dialogueSchema.parse(d)), errors);
   const buildings = index<BuildingDef>('building', z.strictObject({ buildings: z.array(buildingSchema) }).parse(raw.buildings).buildings, errors);
   const recipes = index<RecipeDef>('recipe', z.strictObject({ recipes: z.array(recipeSchema) }).parse(raw.recipes).recipes, errors);
   const drones = index<DroneDef>('drone', z.strictObject({ drones: z.array(droneSchema) }).parse(raw.drones).drones, errors);
   const species = index<SpeciesDef>('species', raw.species === undefined ? [] : speciesSchema.parse(raw.species).species, errors);
-  const enemies = index<EnemyDef>('enemy', z.strictObject({ enemies: z.array(enemySchema) }).parse(raw.enemies).enemies, errors);
+  const enemies = index<EnemyDef>('enemy', z.strictObject({ enemies: z.array(enemySchema) }).parse(raw.enemies).enemies.map((e) => ({ ...e, arcs: enemyArcs(e as Omit<EnemyDef, 'arcs'>, hulls, combat) })), errors);
   const factions = index<FactionDef>(
     'faction',
     z.strictObject({ factions: z.array(z.strictObject({ id: id('faction'), name: z.string().min(1).max(40), agenda: z.string().min(1).max(160), benefit: z.string().min(1).max(160), conflict: z.string().min(1).max(160), minor: z.boolean() })) }).parse(raw.factions).factions,
@@ -1554,9 +1563,10 @@ function checkCombatContent(combat: CombatRulesDef, authored: readonly (ModuleDe
 }
 
 /**
- * Firing arcs (M6-COMBAT-01): every hull mount covers the nose, so pointing at a target brings every gun to bear; a
- * side mount covers its own flank and never the other one (it cannot fire through the hull); a fixed mount is
- * narrower than a turret; a broadside covers both flanks and not the nose; omni covers everything.
+ * Firing arcs (M6-COMBAT-01; caps since M6-COMBAT-05): each mount kind's arcs are the cap on its guns, inside which the
+ * hull's own art decides (src/content/hull-arcs.ts). Every hull mount's cap covers the nose; a side mount's cap covers
+ * its own flank and never the other one; a fixed mount is narrower than a turret; a broadside covers both flanks and
+ * not the nose; omni covers everything.
  */
 function checkMounts(mounts: CombatRulesDef['mounts']): string[] {
   const errors: string[] = [];
@@ -1568,6 +1578,8 @@ function checkMounts(mounts: CombatRulesDef['mounts']): string[] {
   if (span('fixed') >= span('turret')) errors.push('combat: a fixed mount must be narrower than a turret');
   if (!covers('broadside', 90) || !covers('broadside', -90) || covers('broadside', 0)) errors.push('combat: a broadside covers both flanks and not the nose');
   if (span('omni') < 360) errors.push('combat: an omni mount covers all round (360°)');
+  // A cap only widens: every bearing in a kind's arcs is inside its cap (M6-COMBAT-05).
+  for (const [kind, m] of Object.entries(mounts)) if (m.cap !== undefined && arcsSpan(intersectArcs(m.arcs, m.cap)) < arcsSpan(m.arcs)) errors.push(`combat: the ${kind} mount's cap must contain its arcs`);
   if (mounts.fixed.tracks) errors.push('combat: a fixed mount does not track');
   if (!mounts.turret.tracks) errors.push('combat: a turret tracks');
   return errors;
