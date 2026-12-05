@@ -5,7 +5,8 @@ import { voiceFile } from '../../src/audio/voices.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { selectCoach, type CoachContext } from '../../src/application/coach.ts';
 import { fillBark, PIP_BARKS } from '../../src/application/combat-barks.ts';
-import { EDGE_RECALL, EDGE_WARNING } from '../../src/application/event-news.ts';
+import { EDGE_RECALL, EDGE_WARNING, EventNews, TUTORIAL_REPLAY_DONE } from '../../src/application/event-news.ts';
+import { plainText } from '../../src/application/text-layout.ts';
 import { CARD_GONE_MS, CARD_REPEAT_MS, countdownReadings, fixedPart, HULL_LOW_READINGS, NO_PIP_VOICE, pipClipFor, pipKey, pipLines, pipVoiceBook, stepPipVoice, type PipVoiceFrame, type PipVoiceMemory } from '../../src/application/pip-voice.ts';
 import { withControlSide } from '../../src/application/selectors.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
@@ -67,6 +68,29 @@ describe("PIP's voice: playback rules (M6-VOICE-PIP-01)", () => {
     run(m, ch, { now: 1000 + CARD_GONE_MS, card: null });
     expect(lastAction).toEqual({ kind: 'stop', clip: 'pipcard.lesson-raider' });
     expect(ch.on).toBeNull();
+  });
+
+  it('a card folded to PIP\'s chip is voiced like a docked card (owner, 2026-12-05: "Should PIP talk when his tip is folded into the chip?" "Yes.")', () => {
+    // The coach hands over the card whether it is docked, on the strip or folded to the chip: the voice never sees the fold.
+    const coach = readFileSync('src/ui/coach.ts', 'utf8');
+    const at = coach.indexOf('get spoken()');
+    const getter = at < 0 ? '' : coach.slice(coach.indexOf('\n', at), coach.indexOf('\n  }', at));
+    expect(getter).toMatch(/this\.shown/);
+    expect(getter).not.toMatch(/chip|sheetSpot|hidden/i);
+    const ch: Channel = { on: null };
+    // Shown already folded (a sheet with no room): said at once, as a docked card is.
+    let m = run(NO_PIP_VOICE, ch, { now: 0, card: card('lesson.extra-spots', 'pipcard.lesson-extra-spots', 'pipcard.lesson-extra-spots-why') });
+    expect(lastAction).toEqual({ kind: 'say', clip: 'pipcard.lesson-extra-spots' });
+    // Opening and closing the chip is the same card: not said again, not stopped.
+    m = run(m, ch, { now: 400, card: card('lesson.extra-spots', 'pipcard.lesson-extra-spots', 'pipcard.lesson-extra-spots-why') });
+    expect(lastAction).toEqual({ kind: 'none' });
+    expect(ch.on).toBe('pipcard.lesson-extra-spots');
+    // "Why?" from the opened chip plays its detail; a bark meanwhile waits its turn (one line at a time).
+    m = run(m, ch, { now: 800, card: card('lesson.extra-spots', 'pipcard.lesson-extra-spots', 'pipcard.lesson-extra-spots-why', true), bark: 'pipbark.kill-1' });
+    expect(lastAction).toEqual({ kind: 'say', clip: 'pipcard.lesson-extra-spots-why' });
+    // Over a conversation the folded card's line is stopped, as a docked card's is.
+    run(m, ch, { now: 1200, card: card('lesson.extra-spots', 'pipcard.lesson-extra-spots', 'pipcard.lesson-extra-spots-why', true), conversation: true });
+    expect(lastAction).toEqual({ kind: 'stop', clip: 'pipcard.lesson-extra-spots-why' });
   });
 
   it('a card line is not said again within CARD_REPEAT_MS however often the card comes back', () => {
@@ -192,7 +216,8 @@ describe("PIP's voice: every line he says has a clip (M6-VOICE-PIP-01)", () => {
     // Tutorial steps with their docked and left/right variants and "Why?", lessons with "Why?", the 21 barks with one clip per reading.
     expect(count('lesson')).toBe(content.lessons.length + content.lessons.filter((l) => l.detail !== null).length);
     expect(count('bark')).toBe(17 + 3 * HULL_LOW_READINGS.length + countdownReadings(content).length);
-    expect(count('news')).toBe(1 + EDGE_RECALL.length + [...content.randomEncounters.encounters.values()].reduce((n, e) => n + 1 + (e.done === null ? 0 : 1), 0));
+    // News: the edge warning and recalls, each random encounter's announce and outcome, the end of a tutorial replay (M6-VOICE-PIP-02).
+    expect(count('news')).toBe(1 + EDGE_RECALL.length + [...content.randomEncounters.encounters.values()].reduce((n, e) => n + 1 + (e.done === null ? 0 : 1), 0) + 1);
     expect(count('tutorial')).toBeGreaterThanOrEqual(content.tutorialSteps.length);
     expect(count('boot')).toBe(6);
     for (const l of lines) expect(l.id).toMatch(/^pip(card|bark|news|boot)\.[a-z0-9-]+$/);
@@ -265,6 +290,13 @@ describe("PIP's voice: every line he says has a clip (M6-VOICE-PIP-01)", () => {
     expect(pipClipFor(book, fillBark("Back in {left}… I'm counting.", { hull: 1, left: 1 }))).toBe('pipbark.system-out-3-1');
     // News as told (plain text, "PIP:" in front), with any value in a partial line.
     expect(pipClipFor(book, EDGE_WARNING)).toBe('pipnews.edge-warning');
+    // The end of a tutorial replay is his (owner, 2026-12-05), told as his with the words unchanged, and found by them.
+    const replayDone = new EventNews(content).read(createNewGame(content), [{ type: 'TutorialReplayed', step: null, finished: true }], false);
+    expect(replayDone).toHaveLength(1);
+    expect(replayDone[0]!.pip).toBe(true);
+    expect(replayDone[0]!.text).toBe('That was the basics. The rest is in the JOURNAL lessons.');
+    expect(replayDone[0]!.text).toBe(plainText(TUTORIAL_REPLAY_DONE));
+    expect(pipClipFor(book, replayDone[0]!.text)).toBe('pipnews.tutorial-replay-done');
     EDGE_RECALL.forEach((t, i) => expect(pipClipFor(book, t)).toBe(`pipnews.edge-recall-${i + 1}`));
     const raiders = content.randomEncounters.encounters.get('encounter.random.raiders')!;
     expect(pipClipFor(book, raiders.done!.replaceAll('{credits}', '1,250'))).toBe('pipnews.raiders-done');

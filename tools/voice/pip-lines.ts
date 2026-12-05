@@ -15,7 +15,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { pipLines } from '../../src/application/pip-voice.ts';
-import { readCast } from './cast.ts';
+import { readCast, speakerPronounce } from './cast.ts';
 import { PIP_LINES, readPipLines, readProfiles, readRecipes, type PipVoiceLine, type Segment } from './recipes.ts';
 import { speechParts, withPronunciations } from './speech.ts';
 
@@ -29,7 +29,8 @@ import { speechParts, withPronunciations } from './speech.ts';
   const lines: PipVoiceLine[] = pipLines(bundledContent()).map((l) => {
     const segments = speechParts(l.say, false).map((p): Segment => {
       if (p.kind !== 'say' || p.who !== 'speaker') throw new Error(`${l.id}: PIP's lines are his own words (no clicks, no translator parts)`);
-      return { engine: 'kokoro', say: withPronunciations(p.text, cast.pronounce) };
+      // His own pronunciations over the sheet's (M6-VOICE-PIP-02: "hull"), as on his dialogue pages.
+      return { engine: 'kokoro', say: withPronunciations(p.text, speakerPronounce(cast, pip)) };
     });
     if (segments.length === 0) throw new Error(`${l.id}: nothing to say`);
     return { id: l.id, kind: l.kind, source: l.source, text: l.text, partial: l.partial, speaker: 'pip', preset: pip.preset as 'intercom', species: pip.profile as 'pip', subtitle: 'exact', ...(cast.reseed[l.id] ? { seed: cast.reseed[l.id] } : {}), segments };

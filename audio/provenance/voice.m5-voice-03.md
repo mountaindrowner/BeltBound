@@ -1032,6 +1032,16 @@ The owner (2026-12-05): "Especially if we include voice for those lines. Basical
 | `pipboot.confirm` | PIP | intercom | 4.81 s | 29 KB | -18.01 | -2.86 | `16a50e2b67e3` |
 | `pipboot.answer` | PIP | intercom | 14.34 s | 85 KB | -18.28 | -4.51 | `fe27db5573de` |
 
+## PIP's voice accepted, his replay line, and "hull" trials (M6-VOICE-PIP-02; 1 clip, 23 KB, 3.9 s)
+
+The owner (2026-12-05) accepted PIP's voice ("Does PIP sound right?" "Yes."; option B "talkbox robot"): `review` approved in `cast.json` and `profiles.json` for the voice; each clip stays candidate until approved on its own. The owner also said "That was the basics. The rest is in the JOURNAL lessons." (the end of a tutorial replay) is PIP's: it is now told as his and voiced, words unchanged. Recipe from `node tools/voice/pip-lines.ts`, rendered with `node tools/voice/render.ts --stale` (`--list-stale` listed only this clip before and nothing after), same tools, model, voices and dictionaries as above; nothing was downloaded and nothing was paid for. Whisper base.en heard it word for word (WER 0%).
+
+"Hull" (the owner asked for it said more clearly): 35 candidate pronunciations of PIP's "hull" were rendered locally through the unchanged pipeline and checked with Whisper base.en; none made it hear "hull" in his hull-low barks, so **no clip was re-rendered** and every other voice file is byte-identical. Results and the five-clip ear test (not shipped): `docs/testing/evidence/m6-voice-pip-02/`. Nobody has listened to the new clip: candidate.
+
+| Clip | Speaker | Preset | Length | Size | LUFS | True peak dBTP | SHA-256 (first 12) |
+|---|---|---|---|---|---|---|---|
+| `pipnews.tutorial-replay-done` | PIP | intercom | 3.86 s | 23 KB | -18.07 | -3.16 | `39aec7055473` |
+
 ## Checks
 
 - Whisper base.en (ONNX, QA only; `tools/voice/asr-check.py`) transcribed a round-robin sample of 72 clips across all 22 named speakers: median word error 6.7%, mean 8.6% (11.9% counting one recogniser loop on an Auntie Ool clip whose words are there when transcribed in halves). Two Auntie Ool clips were re-rolled and her extra pitch wander removed after this check. Full transcripts: `docs/testing/evidence/m5-voice-03/asr.md`.

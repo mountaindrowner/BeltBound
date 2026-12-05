@@ -381,7 +381,7 @@
       "effects": [],
       "card": "Navigation assistant on emergency power: dry, literal, log-entry phrasing, loyal. M5-VOICE-05 (owner's redo): a small, eager, buzzy robot on the ship's intercom: high, stepped pitch with playful lifts, half vocoder, bit-crushed, servo whirrs and bleeps between phrases. The translator is mid, flat and dry, so the two never sound alike (T23). M5-VOICE-07 (owner's round-3 pick, pip-b \"B: talkbox robot\"): a young man's voice (am_puck with am_michael) 4 semitones up, held almost on one note (220 Hz), about 60% heard through a 24-band vocoder on a saw carrier locked to that note, a little dry voice under it for the consonants, a lighter crush.",
       "audition": ["brrk-first-contact.diagnostic.p2", "pip-farwatch.plates.p2"],
-      "review": { "status": "candidate", "note": "Owner's round-3 pick (2026-12-04): pip-b \"B: talkbox robot\", applied as audio/voice/options.json defines it (M5-VOICE-07). Pending the owner's listen in context (all of PIP's dialogue clips)." }
+      "review": { "status": "approved", "note": "Owner's round-3 pick (2026-12-04): pip-b \"B: talkbox robot\", applied as audio/voice/options.json defines it (M5-VOICE-07). Owner, 2026-12-05 (M6-VOICE-PIP-02), asked \"Does PIP sound right?\": \"Yes.\" PIP's voice is accepted; each of his clips stays candidate audio until approved on its own." }
     },
     "Mara Venn": {
       "id": "mara-venn",

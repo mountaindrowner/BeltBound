@@ -1,0 +1,4635 @@
+{
+ "note": "M6-VOICE-PIP-02: can a pronunciation alone make Whisper base.en (tools/voice/asr-check.py, ONNX, greedy, QA only) hear PIP say \"hull\"? Each candidate set PIP's own phonemes for hull/hulls (cast.json speaker `pronounce`, Kokoro symbols), regenerated his recipes and rendered the clips through the unchanged pipeline (same voice, chain and seeds; the \"current\" set re-rendered byte-identical). wer: word error rate, both sides normalised (numbers spelled out, % as percent, punctuation dropped). hullHeard: how many hull/hulls words the recogniser wrote as hull/hulls. No candidate made it hear \"hull\" in any of the 90 hull-low barks, so none was applied and no clip changed. A machine stand-in for a listener, not a verdict on how it sounds.",
+ "decision": "not applied: no candidate passed (hull heard in pipbark.hull-low-1-1, and in the hull-low barks generally)",
+ "rounds": [
+  {
+   "round": "round 1: 14 clips (10 hull-low and shields-down barks, two lesson \"Why?\" cards, one dialogue page)",
+   "candidates": [
+    {
+     "name": "current",
+     "hull": "hˈʌl (misaki us_gold, unchanged)",
+     "clips": 14,
+     "meanWer": 0.488,
+     "medianWer": 0.571,
+     "hullWords": 14,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 10,
+      "meanWer": 0.564,
+      "hullHeard": "0/10"
+     },
+     "otherClips": {
+      "clips": 4,
+      "meanWer": 0.299,
+      "hullHeard": "0/4"
+     },
+     "hullLow11": {
+      "heard": "Whole 1% in my life.",
+      "wer": 0.714
+     }
+    },
+    {
+     "name": "long",
+     "hull": "hˈʌːl",
+     "clips": 14,
+     "meanWer": 0.246,
+     "medianWer": 0.209,
+     "hullWords": 14,
+     "hullHeard": 1,
+     "hullLow": {
+      "clips": 10,
+      "meanWer": 0.243,
+      "hullHeard": "0/10"
+     },
+     "otherClips": {
+      "clips": 4,
+      "meanWer": 0.254,
+      "hullHeard": "1/4"
+     },
+     "hullLow11": {
+      "heard": "Whole 1% and I live here.",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "open",
+     "hull": "hˈɐl",
+     "clips": 14,
+     "meanWer": 0.297,
+     "medianWer": 0.276,
+     "hullWords": 14,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 10,
+      "meanWer": 0.283,
+      "hullHeard": "0/10"
+     },
+     "otherClips": {
+      "clips": 4,
+      "meanWer": 0.332,
+      "hullHeard": "0/4"
+     },
+     "hullLow11": {
+      "heard": "Hell 1% and I live here.",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "openlong",
+     "hull": "hˈɐːl",
+     "clips": 14,
+     "meanWer": 0.286,
+     "medianWer": 0.309,
+     "hullWords": 14,
+     "hullHeard": 1,
+     "hullLow": {
+      "clips": 10,
+      "meanWer": 0.286,
+      "hullHeard": "0/10"
+     },
+     "otherClips": {
+      "clips": 4,
+      "meanWer": 0.287,
+      "hullHeard": "1/4"
+     },
+     "hullLow11": {
+      "heard": "Whole 1% and I live here.",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "stress",
+     "hull": "ˈhʌl",
+     "clips": 14,
+     "meanWer": 0.312,
+     "medianWer": 0.252,
+     "hullWords": 14,
+     "hullHeard": 1,
+     "hullLow": {
+      "clips": 10,
+      "meanWer": 0.269,
+      "hullHeard": "0/10"
+     },
+     "otherClips": {
+      "clips": 4,
+      "meanWer": 0.421,
+      "hullHeard": "1/4"
+     },
+     "hullLow11": {
+      "heard": "Whole 1% in my life here.",
+      "wer": 0.571
+     }
+    },
+    {
+     "name": "asp",
+     "hull": "hʰˈʌl",
+     "clips": 14,
+     "meanWer": 0.304,
+     "medianWer": 0.187,
+     "hullWords": 14,
+     "hullHeard": 1,
+     "hullLow": {
+      "clips": 10,
+      "meanWer": 0.329,
+      "hullHeard": "0/10"
+     },
+     "otherClips": {
+      "clips": 4,
+      "meanWer": 0.243,
+      "hullHeard": "1/4"
+     },
+     "hullLow11": {
+      "heard": "Whole 1% in my life.",
+      "wer": 0.714
+     }
+    },
+    {
+     "name": "asplong",
+     "hull": "hʰˈʌːl",
+     "clips": 14,
+     "meanWer": 0.232,
+     "medianWer": 0.192,
+     "hullWords": 14,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 10,
+      "meanWer": 0.212,
+      "hullHeard": "0/10"
+     },
+     "otherClips": {
+      "clips": 4,
+      "meanWer": 0.282,
+      "hullHeard": "0/4"
+     },
+     "hullLow11": {
+      "heard": "Whole 1% and I live here.",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "ae",
+     "hull": "hˈæl",
+     "clips": 14,
+     "meanWer": 0.39,
+     "medianWer": 0.333,
+     "hullWords": 14,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 10,
+      "meanWer": 0.426,
+      "hullHeard": "0/10"
+     },
+     "otherClips": {
+      "clips": 4,
+      "meanWer": 0.299,
+      "hullHeard": "0/4"
+     },
+     "hullLow11": {
+      "heard": "How I want percent and I live here.",
+      "wer": 0.429
+     }
+    },
+    {
+     "name": "split",
+     "hull": "hˈʌ l",
+     "clips": 14,
+     "meanWer": 0.301,
+     "medianWer": 0.273,
+     "hullWords": 14,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 10,
+      "meanWer": 0.298,
+      "hullHeard": "0/10"
+     },
+     "otherClips": {
+      "clips": 4,
+      "meanWer": 0.31,
+      "hullHeard": "0/4"
+     },
+     "hullLow11": {
+      "heard": "Whole 1% and I live here.",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "comma",
+     "hull": "hˈʌl,",
+     "clips": 14,
+     "meanWer": 0.245,
+     "medianWer": 0.17,
+     "hullWords": 14,
+     "hullHeard": 1,
+     "hullLow": {
+      "clips": 10,
+      "meanWer": 0.226,
+      "hullHeard": "0/10"
+     },
+     "otherClips": {
+      "clips": 4,
+      "meanWer": 0.293,
+      "hullHeard": "1/4"
+     },
+     "hullLow11": {
+      "heard": "Whole 1% and I live here.",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "schwa",
+     "hull": "hˈʌlə",
+     "clips": 14,
+     "meanWer": 0.312,
+     "medianWer": 0.309,
+     "hullWords": 14,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 10,
+      "meanWer": 0.305,
+      "hullHeard": "0/10"
+     },
+     "otherClips": {
+      "clips": 4,
+      "meanWer": 0.332,
+      "hullHeard": "0/4"
+     },
+     "hullLow11": {
+      "heard": "Hello 1% in my life here.",
+      "wer": 0.571
+     }
+    }
+   ]
+  },
+  {
+   "round": "round 2: 4 clips",
+   "candidates": [
+    {
+     "name": "palj",
+     "hull": "hˈʌlʲ",
+     "clips": 4,
+     "meanWer": 0.371,
+     "medianWer": 0.309,
+     "hullWords": 4,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.309,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 2,
+      "meanWer": 0.433,
+      "hullHeard": "0/2"
+     },
+     "hullLow11": {
+      "heard": "Holly 1% am I live here?",
+      "wer": 0.286
+     }
+    },
+    {
+     "name": "pallat",
+     "hull": "hˈʌʎ",
+     "clips": 4,
+     "meanWer": 0.338,
+     "medianWer": 0.333,
+     "hullWords": 4,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.309,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 2,
+      "meanWer": 0.367,
+      "hullHeard": "0/2"
+     },
+     "hullLow11": {
+      "heard": "I was 1% and I live here.",
+      "wer": 0.286
+     }
+    },
+    {
+     "name": "openpalj",
+     "hull": "hˈɐlʲ",
+     "clips": 4,
+     "meanWer": 0.567,
+     "medianWer": 0.467,
+     "hullWords": 4,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.666,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 2,
+      "meanWer": 0.467,
+      "hullHeard": "0/2"
+     },
+     "hullLow11": {
+      "heard": "*Bark*",
+      "wer": 1.0
+     }
+    },
+    {
+     "name": "mid",
+     "hull": "hˈəl",
+     "clips": 4,
+     "meanWer": 0.352,
+     "medianWer": 0.333,
+     "hullWords": 4,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.238,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 2,
+      "meanWer": 0.467,
+      "hullHeard": "0/2"
+     },
+     "hullLow11": {
+      "heard": "Whole 1% and I live here.",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "er",
+     "hull": "hˈɜl",
+     "clips": 4,
+     "meanWer": 0.478,
+     "medianWer": 0.467,
+     "hullWords": 4,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.523,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 2,
+      "meanWer": 0.433,
+      "hullHeard": "0/2"
+     },
+     "hullLow11": {
+      "heard": "Whole 1% in my life.",
+      "wer": 0.714
+     }
+    },
+    {
+     "name": "glide",
+     "hull": "hˈɐʌl",
+     "clips": 4,
+     "meanWer": 0.286,
+     "medianWer": 0.3,
+     "hullWords": 4,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.238,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 2,
+      "meanWer": 0.334,
+      "hullHeard": "0/2"
+     },
+     "hullLow11": {
+      "heard": "Hole 1% and I live here.",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "longl",
+     "hull": "hˈʌlː",
+     "clips": 4,
+     "meanWer": 0.286,
+     "medianWer": 0.3,
+     "hullWords": 4,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.238,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 2,
+      "meanWer": 0.334,
+      "hullHeard": "0/2"
+     },
+     "hullLow11": {
+      "heard": "Hello 1% and I live here.",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "aspopen",
+     "hull": "hʰˈɐl",
+     "clips": 4,
+     "meanWer": 0.336,
+     "medianWer": 0.3,
+     "hullWords": 4,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.238,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 2,
+      "meanWer": 0.433,
+      "hullHeard": "0/2"
+     },
+     "hullLow11": {
+      "heard": "Hell 1% and I live here.",
+      "wer": 0.143
+     }
+    }
+   ]
+  },
+  {
+   "round": "round 3: 3 clips",
+   "candidates": [
+    {
+     "name": "hood",
+     "hull": "hˈʊl",
+     "clips": 3,
+     "meanWer": 0.359,
+     "medianWer": 0.333,
+     "hullWords": 3,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.238,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 1,
+      "meanWer": 0.6,
+      "hullHeard": "0/1"
+     },
+     "hullLow11": {
+      "heard": "Whole 1% and I live here.",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "unr",
+     "hull": "hˈɤl",
+     "clips": 3,
+     "meanWer": 0.359,
+     "medianWer": 0.333,
+     "hullWords": 3,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.238,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 1,
+      "meanWer": 0.6,
+      "hullHeard": "0/1"
+     },
+     "hullLow11": {
+      "heard": "Whole 1% and I live here.",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "unrhi",
+     "hull": "hˈɯl",
+     "clips": 3,
+     "meanWer": 0.473,
+     "medianWer": 0.333,
+     "hullWords": 3,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.309,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 1,
+      "meanWer": 0.8,
+      "hullHeard": "0/1"
+     },
+     "hullLow11": {
+      "heard": "Who won percent and I live here?",
+      "wer": 0.286
+     }
+    },
+    {
+     "name": "barred",
+     "hull": "hˈɨl",
+     "clips": 3,
+     "meanWer": 0.406,
+     "medianWer": 0.333,
+     "hullWords": 3,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.309,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 1,
+      "meanWer": 0.6,
+      "hullHeard": "0/1"
+     },
+     "hullLow11": {
+      "heard": "Who will 1% and I live here?",
+      "wer": 0.286
+     }
+    },
+    {
+     "name": "double",
+     "hull": "hˈʌʌl",
+     "clips": 3,
+     "meanWer": 0.292,
+     "medianWer": 0.333,
+     "hullWords": 3,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.238,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 1,
+      "meanWer": 0.4,
+      "hullHeard": "0/1"
+     },
+     "hullLow11": {
+      "heard": "Hole 1% and I live here.",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "schwauh",
+     "hull": "hˈəʌl",
+     "clips": 3,
+     "meanWer": 0.359,
+     "medianWer": 0.333,
+     "hullWords": 3,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.238,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 1,
+      "meanWer": 0.6,
+      "hullHeard": "0/1"
+     },
+     "hullLow11": {
+      "heard": "Hello 1% and I live here",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "uhschwa",
+     "hull": "hˈʌəl",
+     "clips": 3,
+     "meanWer": 0.501,
+     "medianWer": 0.571,
+     "hullWords": 3,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.452,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 1,
+      "meanWer": 0.6,
+      "hullHeard": "0/1"
+     },
+     "hullLow11": {
+      "heard": "Whole 1% in my life here.",
+      "wer": 0.571
+     }
+    },
+    {
+     "name": "openschwa",
+     "hull": "hˈɐəl",
+     "clips": 3,
+     "meanWer": 0.414,
+     "medianWer": 0.5,
+     "hullWords": 3,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.322,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 1,
+      "meanWer": 0.6,
+      "hullHeard": "0/1"
+     },
+     "hullLow11": {
+      "heard": "Hello 1% and I live here.",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "excl",
+     "hull": "hˈʌl!",
+     "clips": 3,
+     "meanWer": 0.359,
+     "medianWer": 0.333,
+     "hullWords": 3,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.238,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 1,
+      "meanWer": 0.6,
+      "hullHeard": "0/1"
+     },
+     "hullLow11": {
+      "heard": "Whole 1% and I live here.",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "ah",
+     "hull": "hˈɑl",
+     "clips": 3,
+     "meanWer": 0.616,
+     "medianWer": 0.714,
+     "hullWords": 3,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.523,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 1,
+      "meanWer": 0.8,
+      "hullHeard": "0/1"
+     },
+     "hullLow11": {
+      "heard": "Hall 1% in my life.",
+      "wer": 0.714
+     }
+    }
+   ]
+  },
+  {
+   "round": "round 4: 3 clips",
+   "candidates": [
+    {
+     "name": "velar",
+     "hull": "xˈʌl",
+     "clips": 3,
+     "meanWer": 0.359,
+     "medianWer": 0.333,
+     "hullWords": 3,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.238,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 1,
+      "meanWer": 0.6,
+      "hullHeard": "0/1"
+     },
+     "hullLow11": {
+      "heard": "whole one percent and I live here",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "uvular",
+     "hull": "χˈʌl",
+     "clips": 3,
+     "meanWer": 0.425,
+     "medianWer": 0.333,
+     "hullWords": 3,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.238,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 1,
+      "meanWer": 0.8,
+      "hullHeard": "0/1"
+     },
+     "hullLow11": {
+      "heard": "Know 1% and I live here.",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "hvelar",
+     "hull": "hxˈʌl",
+     "clips": 3,
+     "meanWer": 0.359,
+     "medianWer": 0.333,
+     "hullWords": 3,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.238,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 1,
+      "meanWer": 0.6,
+      "hullHeard": "0/1"
+     },
+     "hullLow11": {
+      "heard": "Whole 1% and I live here.",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "velarlong",
+     "hull": "xˈʌːl",
+     "clips": 3,
+     "meanWer": 0.501,
+     "medianWer": 0.571,
+     "hullWords": 3,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.452,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 1,
+      "meanWer": 0.6,
+      "hullHeard": "0/1"
+     },
+     "hullLow11": {
+      "heard": "Hole 1% my life here.",
+      "wer": 0.571
+     }
+    },
+    {
+     "name": "velaropen",
+     "hull": "xˈɐl",
+     "clips": 3,
+     "meanWer": 0.359,
+     "medianWer": 0.333,
+     "hullWords": 3,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.238,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 1,
+      "meanWer": 0.6,
+      "hullHeard": "0/1"
+     },
+     "hullLow11": {
+      "heard": "Hell 1% and I live here.",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "hh",
+     "hull": "hhˈʌl",
+     "clips": 3,
+     "meanWer": 0.425,
+     "medianWer": 0.333,
+     "hullWords": 3,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.238,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 1,
+      "meanWer": 0.8,
+      "hullHeard": "0/1"
+     },
+     "hullLow11": {
+      "heard": "Whole 1% and I live here.",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "velardbl",
+     "hull": "xˈʌʌl",
+     "clips": 3,
+     "meanWer": 0.359,
+     "medianWer": 0.333,
+     "hullWords": 3,
+     "hullHeard": 0,
+     "hullLow": {
+      "clips": 2,
+      "meanWer": 0.238,
+      "hullHeard": "0/2"
+     },
+     "otherClips": {
+      "clips": 1,
+      "meanWer": 0.6,
+      "hullHeard": "0/1"
+     },
+     "hullLow11": {
+      "heard": "Hole 1% and I live here.",
+      "wer": 0.143
+     }
+    }
+   ]
+  },
+  {
+   "round": "round 5: all 108 PIP clips that say hull/hulls (99 outside conversations, 9 dialogue pages)",
+   "candidates": [
+    {
+     "name": "current",
+     "hull": "hˈʌl (misaki us_gold, unchanged)",
+     "clips": 108,
+     "meanWer": 0.243,
+     "medianWer": 0.2,
+     "hullWords": 109,
+     "hullHeard": 6,
+     "hullLow": {
+      "clips": 90,
+      "meanWer": 0.265,
+      "hullHeard": "0/90"
+     },
+     "otherClips": {
+      "clips": 18,
+      "meanWer": 0.13,
+      "hullHeard": "6/19"
+     },
+     "hullLow11": {
+      "heard": "Whole 1% in my life.",
+      "wer": 0.714
+     }
+    },
+    {
+     "name": "long",
+     "hull": "hˈʌːl",
+     "clips": 108,
+     "meanWer": 0.24,
+     "medianWer": 0.2,
+     "hullWords": 109,
+     "hullHeard": 4,
+     "hullLow": {
+      "clips": 90,
+      "meanWer": 0.264,
+      "hullHeard": "0/90"
+     },
+     "otherClips": {
+      "clips": 18,
+      "meanWer": 0.121,
+      "hullHeard": "4/19"
+     },
+     "hullLow11": {
+      "heard": "Whole 1% and I live here.",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "asplong",
+     "hull": "hʰˈʌːl",
+     "clips": 108,
+     "meanWer": 0.227,
+     "medianWer": 0.2,
+     "hullWords": 109,
+     "hullHeard": 3,
+     "hullLow": {
+      "clips": 90,
+      "meanWer": 0.248,
+      "hullHeard": "0/90"
+     },
+     "otherClips": {
+      "clips": 18,
+      "meanWer": 0.12,
+      "hullHeard": "3/19"
+     },
+     "hullLow11": {
+      "heard": "Whole 1% and I live here.",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "comma",
+     "hull": "hˈʌl,",
+     "clips": 108,
+     "meanWer": 0.218,
+     "medianWer": 0.2,
+     "hullWords": 109,
+     "hullHeard": 8,
+     "hullLow": {
+      "clips": 90,
+      "meanWer": 0.239,
+      "hullHeard": "0/90"
+     },
+     "otherClips": {
+      "clips": 18,
+      "meanWer": 0.115,
+      "hullHeard": "8/19"
+     },
+     "hullLow11": {
+      "heard": "Whole 1% and I live here.",
+      "wer": 0.143
+     }
+    },
+    {
+     "name": "stress",
+     "hull": "ˈhʌl",
+     "clips": 108,
+     "meanWer": 0.243,
+     "medianWer": 0.2,
+     "hullWords": 109,
+     "hullHeard": 5,
+     "hullLow": {
+      "clips": 90,
+      "meanWer": 0.256,
+      "hullHeard": "0/90"
+     },
+     "otherClips": {
+      "clips": 18,
+      "meanWer": 0.176,
+      "hullHeard": "5/19"
+     },
+     "hullLow11": {
+      "heard": "Whole 1% in my life here.",
+      "wer": 0.571
+     }
+    }
+   ]
+  }
+ ],
+ "clips": [
+  {
+   "id": "pip-chapter-five.note",
+   "said": "From Rock to Ship: logged. 12000 credits. New in your registry: a shipyard licence , heavy hull plans , and a drone fabricator plan. No drone fabricator exists in the Reach yet; the plan is filed.",
+   "hull": 1,
+   "current": {
+    "heard": "From rock to ship, log to 12,000 credits. New in your registry, a shipyard license, heavy hole plans and a drone fabricator plan. No drone fabricator exists in the reach yet. The plan is fine.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "From rock to ship logged 12,000 credits New in your registry a shipyard license heavy hole plans and a drone fabricator plan No drone fabricator exists in the reach yet the plan is filed",
+    "wer": 0.057,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "From rock to ship logged 12,000 credits New in your registry, a shipyard license, heavy hole plans and a drone fabricator plan No drone fabricator exists in the reach yet, the plan is filed",
+    "wer": 0.057,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "From rock to ship logged 12,000 credits New in your registry, a shipyard license, heavy hull plans and a drone fabricator plan No drone fabricator exists in the reach yet, the plan is filed",
+    "wer": 0.029,
+    "hullHeard": 1
+   },
+   "stress": {
+    "heard": "From rock to ship, log 12,000 credits New in your registry, shipyard license, heavy hull plans and a drone fabricator plan No drone fabricator exists in the reach yet, the plan is fine",
+    "wer": 0.114,
+    "hullHeard": 1
+   }
+  },
+  {
+   "id": "pip-farwatch.plates",
+   "said": "Biology hulls. Pelagi shipwrights grow their hulls round them, and their plans ask for a few beyond the usual bill. If anyone ever hands you a Pelagi plan, you have the plates.",
+   "hull": 2,
+   "current": {
+    "heard": "Biology Holes. Pelagi ship rates grow their holes round them and their plans ask for a few beyond the usual bill. If anyone ever hands you a Pelagi plan, you have the place.",
+    "wer": 0.156,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Biology holes. Pelagi ship rates grow their holes round them and their fans ask for a few beyond the usual bill. If anyone ever hands you a Pelagi plan, you have the plates.",
+    "wer": 0.156,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Biology Holes. Pelagi ship rates grow their holes round them and their plans ask for a few beyond the usual bill. If anyone ever hands you a Pelagi plan, you have the plates.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Biology holes, Pelagi shipwrights grow their holes, round them, and their plans ask for a few beyond the usual bill. If anyone ever hands you a Pelagi plan, you have the plates.",
+    "wer": 0.062,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Biology holes. Pelagi shipwrights grow their holes round them and their plans ask the few beyond the usual bill. If anyone ever hands you a Pelagi plan, you have the plates.",
+    "wer": 0.125,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pip-first-hull.note",
+   "said": "First hull from components: confirmed. It waits in the HANGAR where it was made, unfitted and yours. Now decide. Sell it to a ship broker. Or keep it: take it out of the hangar and fly it once, and the registry will call it yours.",
+   "hull": 1,
+   "current": {
+    "heard": "First haul from components confirmed. It waits in the hangar where it was made unfitted and yours. Now decide. Sell it to a shipbroker. Or keep it. Take it out of the hangar and fly it once and the registry will call it yours.",
+    "wer": 0.067,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "First haul from components confirmed. It waits in the hangar where it was made unfitted and yours. Now decide. Sell it to a shipbroker. Or keep it. Take it out of the hangar and fly it once and the registry will call it yours.",
+    "wer": 0.067,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "First haul from components confirmed. It waits in the hangar where it was made unfitted and yours. Now decide. Sell it to a shipbroker or keep it. Take it out of the hangar and fly it once and the registry will call it yours.",
+    "wer": 0.067,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "First call from components confirmed. It waits in the hangar where it was made, unfitted, and yours. Now decide. Sell it to a ship broker, or keep it. Take it out of the hangar and fly it once, and the registry will call it yours.",
+    "wer": 0.022,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "First a hall from components confirmed it waits in the hangar where it was made unfitted and yours now decide Sell it to a ship broker or keep it take it out of the hangar and fly it once and the registry will call it yours",
+    "wer": 0.044,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pip-glassmother.feel",
+   "said": "The shoals have stopped ringing at your hull, so: lighter. I logged her song before it ended. Dr. Quill asked for a copy. I gave her two, in case she plays the first one out.",
+   "hull": 1,
+   "current": {
+    "heard": "The shoals have stopped ringing at your hull so lighter. I logged her song before it ended. Dr. Quill asked her a copy. I gave her two in case she plays the first one out.",
+    "wer": 0.029,
+    "hullHeard": 1
+   },
+   "long": {
+    "heard": "The shoals have stopped ringing at your hole so, lighter. I logged her song before it ended. Dr. Quill asked for a copy. I gave her two in case she plays the first one out.",
+    "wer": 0.029,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "The shoals have stopped ringing at your hole so, lighter. I logged her song before it ended. Dr. Will asked her a copy. I gave her two in case she plays the first one out.",
+    "wer": 0.086,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "The shoals have stopped ringing at your hull so lighter. I logged her song before it ended. Doc Quill asked for a copy. I gave her two in case she plays the first one out.",
+    "wer": 0.029,
+    "hullHeard": 1
+   },
+   "stress": {
+    "heard": "The shoals have stopped ringing at your hall so lighter. I logged her song before it ended. Dr. Cole asked for a copy. I gave her two in case she plays the first one out.",
+    "wer": 0.057,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pip-licences.proud",
+   "said": "I have logged a measurable rise in your net worth and no hull breaches this hour. If that is what pride is, then yes.",
+   "hull": 1,
+   "current": {
+    "heard": "I have logged a measurable rise in your net worth no hole breaches this hour. If that is what pride is, then yes.",
+    "wer": 0.083,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "I have logged a measurable rise in your net worth and no hole breaches this hour. If that is what pride is, then yes.",
+    "wer": 0.042,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "I have logged a measurable rise in your net worth and no hole breaches this hour. If that is what pride is, then yes.",
+    "wer": 0.042,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "I have logged a measurable rise in your net worth and no hull breaches this hour. If that is what pride is, then yes.",
+    "wer": 0.0,
+    "hullHeard": 1
+   },
+   "stress": {
+    "heard": "I have logged a measurable rise in your net worth and no hope reaches this hour. If that is what pride is, then yes.",
+    "wer": 0.083,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pip-next-steps.report",
+   "said": "Contract status: void, technically. There is no company left to hold it. Ship status: yours. Credits: up 300 on an hour ago. I put a REPAIR KIT in the locker; use it from the MENU if the hull takes a beating.",
+   "hull": 1,
+   "current": {
+    "heard": "Contract status void technically there is no company left to hold it ship status yours credits up 300 on an hour ago I put a repair kit in the locker use it from the menu if the hull takes a beating",
+    "wer": 0.0,
+    "hullHeard": 1
+   },
+   "long": {
+    "heard": "Contract status void technically there is no company left to hold it. Ship status, yours, credits up 300 on an hour ago. I put a repair kit in the locker, use it from the menu if the hole takes a beating.",
+    "wer": 0.024,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Contract status void technically there is no company left to hold it. Ship status, yours, credits, up 300 on an hour ago. I put a repair kit in the locker, use it from the menu if the hole takes a beating.",
+    "wer": 0.024,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Contract status void technically there is no company left to hold it. Ship status, yours, credits up 300 on an hour ago. I put a repair kit in the locker, use it from the menu if the hall takes a beating.",
+    "wer": 0.024,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Contract status void technically there is no company left to hold it. Ship status, yours, credits up 300 on an hour ago. I put a repair kit in the locker, use it from the menu if the hall takes a beating.",
+    "wer": 0.024,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pip-pebble-mites.shoot",
+   "said": "Not once they are on. Before they land, one hit each. I would prefer we did not shoot at our own hull.",
+   "hull": 1,
+   "current": {
+    "heard": "Not once they are on, before they land one hit each. I would prefer we did not shoot at our own home.",
+    "wer": 0.045,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Not once they are on, before they land one hit each. I would prefer we did not shoot at our own hull.",
+    "wer": 0.0,
+    "hullHeard": 1
+   },
+   "asplong": {
+    "heard": "Not once they are on, before they land one hit each. I would prefer we did not shoot at our own home.",
+    "wer": 0.045,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Not once they are on, before they land one hit each, I would prefer we did not shoot at our own hull.",
+    "wer": 0.0,
+    "hullHeard": 1
+   },
+   "stress": {
+    "heard": "Not once they are on, before they land one hit each, I would prefer we did not shoot at our own hull.",
+    "wer": 0.0,
+    "hullHeard": 1
+   }
+  },
+  {
+   "id": "pip-thousand-tons.note",
+   "said": "A Thousand Tons: logged. 18000 credits, and two items in your registry. A Hammerhead fabrication voucher: thirty percent of every base part, spent by itself on your first Hammerhead build. Heavy hull plans are still closed; they open with the end of this chapter.",
+   "hull": 1,
+   "current": {
+    "heard": "A thousand tons, logged, 18,000 credits and two items in your registry. A hammerhead fabrication voucher, 30% of every base part spent by itself on your first hammerhead build. Heavy hull plans are still closed. They open with the end of this chapter.",
+    "wer": 0.0,
+    "hullHeard": 1
+   },
+   "long": {
+    "heard": "A thousand tons, logged, 18,000 credits and two items in your registry. A hammerhead fabrication voucher, 30% of every base part sent by itself on your first hammerhead build. Heavy hull plans are still closed. They open with the end of this chapter.",
+    "wer": 0.022,
+    "hullHeard": 1
+   },
+   "asplong": {
+    "heard": "A thousand tons, logged, 18,000 credits and two items in your registry. A hammerhead fabrication voucher, 30% of every base part spent by itself on your first hammerhead build. Heavy hull pans are still closed, they open with the end of the chapter.",
+    "wer": 0.044,
+    "hullHeard": 1
+   },
+   "comma": {
+    "heard": "A thousand tons, logged, 18,000 credits and two items in your registry. A hammerhead fabrication voucher, 30% of every base part spent by itself on your first hammerhead bill. Heavy hull plans are still closed. They open with the end of this chapter.",
+    "wer": 0.022,
+    "hullHeard": 1
+   },
+   "stress": {
+    "heard": "A thousand tons, logged, 18,000 credits, and two items in your registry. A hammerhead fabrication voucher, 30% of every base part spent by itself on your first hammerhead build. Heavy hull plans are still closed. They open with the end of this chapter.",
+    "wer": 0.0,
+    "hullHeard": 1
+   }
+  },
+  {
+   "id": "pip-vault-heart.note.p2",
+   "said": "I have filed the wreck claim. Pulling a heavy science hull out of a wall is another matter. Dr. Quill will want the chart.",
+   "hull": 1,
+   "current": {
+    "heard": "I have filed the red claim. Pulling a heavy science hole out of a wall is another matter. Doctor Quill will want the chart.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "I have filed the red claim. Pulling a heavy science hole out of a wall is another matter. Doctor Quill will want the chart.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "I have filed the rec claim. Pulling a heavy science hole out of a wall is another matter. Dr. Quill will want the charge.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "I filed the red claim, pulling a heavy science hole out of a wall is another matter. Dr. Quill will want the chart.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "I have filed the right claim. Pulling a heavy science hull out of a wall is another matter. Doctor Quill will want the chart.",
+    "wer": 0.083,
+    "hullHeard": 1
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-1",
+   "said": "Hull 1 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 1% in my life.",
+    "wer": 0.714,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 1% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 1% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Whole 1% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Whole 1% in my life here.",
+    "wer": 0.571,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-10",
+   "said": "Hull 10 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 10% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 10% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hold 10% my life here.",
+    "wer": 0.571,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 10% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Whole 10% by live here.",
+    "wer": 0.429,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-11",
+   "said": "Hull 11 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Hole 11% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hole 11% in my life here.",
+    "wer": 0.571,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 11% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hole 11% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Hole 11% and I live here",
+    "wer": 0.143,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-12",
+   "said": "Hull 12 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 12% in my life here.",
+    "wer": 0.571,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 12% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 12% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 12% by live here.",
+    "wer": 0.429,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Whole 12% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-13",
+   "said": "Hull 13 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Hold 13% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hold 13% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 13% of my life here.",
+    "wer": 0.571,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Whole 13% that I live here.",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 13% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-14",
+   "said": "Hull 14 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Hole 14% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 14% by my life here.",
+    "wer": 0.571,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 14% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hole 14% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 14% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-15",
+   "said": "Hull 15 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 15% alive here.",
+    "wer": 0.571,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 15% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 15% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Whole 15% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 15% live here.",
+    "wer": 0.429,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-16",
+   "said": "Hull 16 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Hole 16% in my life here.",
+    "wer": 0.571,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hole 16% when I live here.",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 16% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "All 16% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Hole 16% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-17",
+   "said": "Hull 17 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Hold 17% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hold 17% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 17% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 17% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 17% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-18",
+   "said": "Hull 18 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 18% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "whole 18% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 18% my life here",
+    "wer": 0.571,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Whole 18% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "whole 18% and I live here",
+    "wer": 0.143,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-19",
+   "said": "Hull 19 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 19% but I live here.",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 19% that I live here.",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "whole 19% that I live here",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Whole 19% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "whole 19% I live here",
+    "wer": 0.286,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-2",
+   "said": "Hull 2 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Hold 2% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 2% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 2% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 2% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Hold 2% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-20",
+   "said": "Hull 20 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 20% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 20% in my life here.",
+    "wer": 0.571,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 20% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 20% when I live here.",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Whole 20% in my life.",
+    "wer": 0.714,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-21",
+   "said": "Hull 21 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Hole 21% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hold 21% and I live f*ck.",
+    "wer": 0.375,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 21% and I live here",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Whole 21% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Hole 21% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-22",
+   "said": "Hull 22 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 22% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 22% is alive here.",
+    "wer": 0.5,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 22% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 22% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 22% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-23",
+   "said": "Hull 23 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 23% that I live here.",
+    "wer": 0.25,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 23% when I live here.",
+    "wer": 0.25,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 23% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 23% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 23% in my life here.",
+    "wer": 0.5,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-24",
+   "said": "Hull 24 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Hall 24% when I live here.",
+    "wer": 0.25,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 24% when I live here.",
+    "wer": 0.25,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hall 24% my life here.",
+    "wer": 0.5,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 24% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Hold 24% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-25",
+   "said": "Hull 25 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Hold 25% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 25% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 25% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 25% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 25% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-26",
+   "said": "Hull 26 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Hold 26% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hold 26% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 26% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 26% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 26% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-27",
+   "said": "Hull 27 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Hold 27% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hold 27% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hall 27% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 27% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "A whole 27% and I live here.",
+    "wer": 0.25,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-28",
+   "said": "Hull 28 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 28% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 28% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 28% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 28% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Hole 28% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-29",
+   "said": "Hull 29 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Hold 29% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hold 29% and I live",
+    "wer": 0.25,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 29% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 29% and I live here.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "A whole 29% and I live here.",
+    "wer": 0.25,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-3",
+   "said": "Hull 3 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 3% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 3% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 3% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Whole 3% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Whole 3% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-30",
+   "said": "Hull 30 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 30% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 30% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 30% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Whole 30% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Whole 30% my life here.",
+    "wer": 0.571,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-4",
+   "said": "Hull 4 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Hold 4% in my life here.",
+    "wer": 0.571,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 4% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 4% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "whole 4% and I live here",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 4% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-5",
+   "said": "Hull 5 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 5% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "A whole 5% and I live here.",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 5% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Whole 5% am I live here?",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "A whole 5% and I live here.",
+    "wer": 0.286,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-6",
+   "said": "Hull 6 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 6% am I live here.",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 6% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 6% in my life here.",
+    "wer": 0.571,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 6% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 6% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-7",
+   "said": "Hull 7 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 7% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 7% my life here.",
+    "wer": 0.571,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 7% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Whole 7% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 7% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-8",
+   "said": "Hull 8 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "whole 8% in my life here",
+    "wer": 0.571,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "whole 8% and I live here",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hold a percent and I live here",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hall 8% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "I'll 8% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-1-9",
+   "said": "Hull 9 percent, and I live here.",
+   "hull": 1,
+   "current": {
+    "heard": "whole 9% live here",
+    "wer": 0.429,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 9% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 9% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Whole 9% in my life.",
+    "wer": 0.714,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 9% and I live here.",
+    "wer": 0.143,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-1",
+   "said": "Hull 1 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "How 1% nearest dog perhaps?",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "*bark* Hole 1% nearest dog perhaps",
+    "wer": 0.5,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hall 1%! nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "How 1% nearest dog perhaps?",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 1% nearest dog perhaps.",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-10",
+   "said": "Hull 10 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "Hold 10% *meers* dog perhaps",
+    "wer": 0.5,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hold 10% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 10% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 10% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Hold 10% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-11",
+   "said": "Hull 11 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "Hall 11% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hole 11% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hall 11% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hall 11% nearest dog perhaps.",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 11% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-12",
+   "said": "Hull 12 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 12% nearest dog perhaps.",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "All 12% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 12% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 12%! nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 12% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-13",
+   "said": "Hull 13 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "All 13% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "All 13% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hall 13%, nearest dog perhaps.",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 13%! nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 13% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-14",
+   "said": "Hull 14 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "How 14% Nearest Dog Perhaps?",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hole 14% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hall 14% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hall 14% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 14% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-15",
+   "said": "Hull 15 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "All 15% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hall 15% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hall 15% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "All 15% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 15% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-16",
+   "said": "Hull 16 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "All 16% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hall 16% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hall 16% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 16% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 16% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-17",
+   "said": "Hull 17 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "Hall 17% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hall 17% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hall 17% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hall 17% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 17% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-18",
+   "said": "Hull 18 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "Hall 18% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hole 18% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hall 18% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hall 18% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 18% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-19",
+   "said": "Hull 19 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 19% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 19% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 19%! nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "All 19% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 19% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-2",
+   "said": "Hull 2 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "Hold 2%! Mirrors talk perhaps.",
+    "wer": 0.5,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hall 2% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hold 2% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 2%! nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 2% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-20",
+   "said": "Hull 20 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 20% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "All 20% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hall 20% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "All 20% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 20% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-21",
+   "said": "Hull 21 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "Hole 21% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hole 21% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 21% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 21% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 21% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-22",
+   "said": "Hull 22 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "Hold 22% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hall 22% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hall 22% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 22% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 22% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-23",
+   "said": "Hull 23 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "All 23% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hall 23% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hall 23% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 23% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 23% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-24",
+   "said": "Hull 24 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "Hole 24% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hall 24%, nearest dog perhaps.",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hall 24% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 24%. Near as doc perhaps.",
+    "wer": 0.571,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 24% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-25",
+   "said": "Hull 25 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 25% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 25% nearest dot perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hold 25% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 25% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 25% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-26",
+   "said": "Hull 26 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "Hold 26% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hall 26%! nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hall 26% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 26%! nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 26% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-27",
+   "said": "Hull 27 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "Hall 27%, nearest dog perhaps.",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hall 27% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hall 27% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 27%! Nearest dog perhaps.",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 27% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-28",
+   "said": "Hull 28 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "Hall 28% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hall 28% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "*squeak* Hall 28%. nearest dog perhaps",
+    "wer": 0.429,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 28%! nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 28% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-29",
+   "said": "Hull 29 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "Hold 29% near as dark perhaps.",
+    "wer": 0.571,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "*squeak* Hole 29% nearest dog perhaps",
+    "wer": 0.429,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hold 29% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 29% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Hold 29% nearest dog perhaps",
+    "wer": 0.286,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-3",
+   "said": "Hull 3 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "All 3% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "All 3% nearest doc perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hall 3% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "All 3% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 3%! nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-30",
+   "said": "Hull 30 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "All 30% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hall 30%! nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hall 30% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "All 30% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 30% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-4",
+   "said": "Hull 4 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "How 4% nearest dog perhaps?",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hello 4%! nearest doc perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 4% nearest dog perhaps.",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "How 4% nearest dog perhaps?",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 4% nearest dog perhaps.",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-5",
+   "said": "Hull 5 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 5% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 5% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 5% nearest dog perhaps.",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "*whistles* Whole 5% nearest dog perhaps.",
+    "wer": 0.5,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Oh 5% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-6",
+   "said": "Hull 6 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "All 6% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hold 6% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hall 6%! nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 6% near as dark perhaps.",
+    "wer": 0.667,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 6% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-7",
+   "said": "Hull 7 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "Hall 7% nearest dog perhaps.",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hall 7% nearest dog perhaps.",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hall 7%, nearest dog perhaps.",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hall 7% nearest dog perhaps.",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 7% nearest dog perhaps.",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-8",
+   "said": "Hull 8 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "Hall 8% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hall 8% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hall 8% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hall 8% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 8% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-2-9",
+   "said": "Hull 9 percent... nearest dock, perhaps?",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 9% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "*squeak* Whole 9%! nearest dog perhaps!",
+    "wer": 0.5,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 9% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 9%! nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 9% nearest dog perhaps",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-1",
+   "said": "Hull 1 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Hole 1% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hole 1% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 1% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Whole 1% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Hole 1% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-10",
+   "said": "Hull 10 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 10% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 10% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 10% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Whole 10% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Whole 10% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-11",
+   "said": "Hull 11 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "All 11% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hole 11% down.",
+    "wer": 0.4,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 11% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hall 11% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "whole 11% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-12",
+   "said": "Hull 12 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 12% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hold 12% rounded down",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 12% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 12% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "*Bark* Whole 12% rounded down.",
+    "wer": 0.4,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-13",
+   "said": "Hull 13 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Hole 13% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hole 13% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 13% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Whole 13% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 13% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-14",
+   "said": "Hull 14 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Hole 14% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hole 14% rounded down",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 14% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 14% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 14% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-15",
+   "said": "Hull 15 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 15% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 15% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 15% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Whole 15% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Whole 15% funded down.",
+    "wer": 0.4,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-16",
+   "said": "Hull 16 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Hole 16% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hole 16% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 16% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hole 16% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Hole 16% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-17",
+   "said": "Hull 17 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Hole 17% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hole 17% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hold 17% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 17% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 17% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-18",
+   "said": "Hull 18 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Hall 18% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hole 18% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 18% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hole 18% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 18% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-19",
+   "said": "Hull 19 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 19% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 19% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 19% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "whole 19% rounded down",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Whole 19% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-2",
+   "said": "Hull 2 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Hold 2% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 2% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 2% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Whole 2% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Whole 2% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-20",
+   "said": "Hull 20 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 20% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 20% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 20% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 20% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Whole 20% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-21",
+   "said": "Hull 21 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Hole 21% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hole 21% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 21% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 21% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Hole 21% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-22",
+   "said": "Hull 22 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 22% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 22% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hold 22% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 22% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "The whole 22% rounded down.",
+    "wer": 0.333,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-23",
+   "said": "Hull 23 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Hold 23% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hole 23% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 23% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 23% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 23% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-24",
+   "said": "Hull 24 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Hole 24% down and down.",
+    "wer": 0.5,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hold 24% bounded down.",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 24% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 24% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Whole 24% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-25",
+   "said": "Hull 25 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 25% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 25% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 25% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 25% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Whole 25% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-26",
+   "said": "Hull 26 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Hole 26% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hole 26% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 26% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 26% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 26% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-27",
+   "said": "Hull 27 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Hole 27% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hold 27% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 27% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 27% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Whole 27% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-28",
+   "said": "Hull 28 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Hole 28% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hole 28% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 28% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hole 28% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Hole 28% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-29",
+   "said": "Hull 29 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 29% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 29% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 29% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 29% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Hold 29% rounded down.",
+    "wer": 0.167,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-3",
+   "said": "Hull 3 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 3% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "A whole 3% rounded down.",
+    "wer": 0.4,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 3% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Whole 3% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Whole 3% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-30",
+   "said": "Hull 30 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 30% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 30% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 30% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Whole 30% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 30% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-4",
+   "said": "Hull 4 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 4% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 4% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 4% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "whole 4% rounded down",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Whole 4% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-5",
+   "said": "Hull 5 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 5% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Whole 5% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Whole 5% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Whole 5% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "a whole 5% rounded down.",
+    "wer": 0.4,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-6",
+   "said": "Hull 6 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Hole 6% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "A whole 6% rounded down.",
+    "wer": 0.4,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 6% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hole 6% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 6% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-7",
+   "said": "Hull 7 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Whole 7% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hole 7% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Hole 7% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 7% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 7% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-8",
+   "said": "Hull 8 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "whole 8% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Hole 8% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Holy percent rounded down",
+    "wer": 0.4,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 8% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "All 8% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.hull-low-3-9",
+   "said": "Hull 9 percent, rounded down.",
+   "hull": 1,
+   "current": {
+    "heard": "Hold 9% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "whole 9% rounded down",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "whole night percent rounded down",
+    "wer": 0.4,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Hold 9% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "whole 9% rounded down.",
+    "wer": 0.2,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipbark.shields-down-1",
+   "said": "Shields at zero, hull next.",
+   "hull": 1,
+   "current": {
+    "heard": "Shield and Zero, home next.",
+    "wer": 0.6,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Shielded zero, whole next.",
+    "wer": 0.6,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Shielded Zero Hall next.",
+    "wer": 0.6,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Shielded Zero Hall next.",
+    "wer": 0.6,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Shielded zero, a whole neck.",
+    "wer": 1.0,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipboot.self-check",
+   "said": "Self-check. Hull: in one piece. Navigation: working. Translator: dark. Not my department. Lights on the dash: one. That one is me.",
+   "hull": 1,
+   "current": {
+    "heard": "Self-check hull in one piece navigation working translator dark not my default lights on the -1 that one is me",
+    "wer": 0.091,
+    "hullHeard": 1
+   },
+   "long": {
+    "heard": "Self-check hull in one piece, navigation working, translator dark not my department, lights on the dash one that one is me.",
+    "wer": 0.0,
+    "hullHeard": 1
+   },
+   "asplong": {
+    "heard": "Self-check full in one piece. Navigation working. Translator dark not my department. Lights on the dash one that one is me.",
+    "wer": 0.045,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Self-check hull in one piece navigation working translator dark not my department lights on the - one that one is me",
+    "wer": 0.045,
+    "hullHeard": 1
+   },
+   "stress": {
+    "heard": "Self-check a hull in one piece, navigation working, translator dark out my department, lights on the dash one that one is me.",
+    "wer": 0.091,
+    "hullHeard": 1
+   }
+  },
+  {
+   "id": "pipcard.lesson-beaten-why",
+   "said": "Terms cost credits and less standing than a capture; boarding can fail at the bridge. Either way the hull goes to a hangar.",
+   "hull": 1,
+   "current": {
+    "heard": "Terms cost credits unless standing in a capture. Boarding can fail at the bridge. Either way the hell goes to a hanger.",
+    "wer": 0.217,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Terms cost credits unless standing in a capture. Boarding can fail at the bridge. Either way the hole goes to a hanger.",
+    "wer": 0.217,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Terms cost credits unless standing in a capture boarding can fail at the bridge either way the hole goes to a hanger",
+    "wer": 0.217,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Terms cost credits unless standing in a capture. Boarding can fail at the bridge. Either way the hall goes to a hangar.",
+    "wer": 0.174,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Terms cost credits unless standing in a capture. Boarding can fail at the bridge. Either way the hole goes to a hanger.",
+    "wer": 0.217,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipcard.lesson-raider-why",
+   "said": "Shields come back by themselves; hull needs a yard or a REPAIR KIT. If it goes badly, run for a station: raiders break off near a dock.",
+   "hull": 1,
+   "current": {
+    "heard": "Shields come back by themselves. Hell needs a yard or a repair kit. If it goes badly, run for a station. Raiders break off near a dock.",
+    "wer": 0.037,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Shields come back by themselves, whole needs a yard or a repair kit. If it goes badly run for a station, raiders break off your adopt.",
+    "wer": 0.148,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Shields come back by themselves, whole needs a yard or a repair kit. If it goes badly run for a station, raiders break off near a dock.",
+    "wer": 0.037,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Shields come back by themselves, Hall needs a yard or a repair kit. If it goes badly run for a station, raiders break off near a dock.",
+    "wer": 0.037,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Shields come back for themselves, a hole needs a yard or a repair kit. If it goes badly run for a station, raiders break off on a dock.",
+    "wer": 0.148,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipcard.lesson-shipyard-why",
+   "said": "The job holds its materials and fee, so a cancel returns all of it. A medium hull takes two active minutes, then waits in the hangar at this rock's station.",
+   "hull": 1,
+   "current": {
+    "heard": "The job holds its materials in fee, so it cancel returns all of it. A medium hull takes two active minutes, then waits in the hangar at this rock station.",
+    "wer": 0.1,
+    "hullHeard": 1
+   },
+   "long": {
+    "heard": "The job holds its materials in fee, so it cancel returns all of it. A medium hull takes two active minutes, then waits in the hangar at this rock station.",
+    "wer": 0.1,
+    "hullHeard": 1
+   },
+   "asplong": {
+    "heard": "The job holds its materials and fee, so it cancel returns all of it. A medium hull takes two active minutes, then waits in the hangar at this rock station.",
+    "wer": 0.067,
+    "hullHeard": 1
+   },
+   "comma": {
+    "heard": "The job holds its materials in fee, so a pencil returns all of them. A medium hull takes two active minutes, then waits in the hangar at this rock station.",
+    "wer": 0.133,
+    "hullHeard": 1
+   },
+   "stress": {
+    "heard": "The job holds its materials and fee, so it cancel returns all of it. A medium at home takes a few active minutes, then waits in the hangar at this rock station.",
+    "wer": 0.2,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipcard.lesson-shipyard",
+   "said": "Your shipyard builds hulls from this rock's storage. SHOW PLANS: each bill says what is short.",
+   "hull": 1,
+   "current": {
+    "heard": "Your shipyard builds holes from this rock storage. Show plans. Each build says what is short.",
+    "wer": 0.188,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Your shipyard builds holes from this rock storage. Show plans, each build says what is short.",
+    "wer": 0.188,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Your shipyard builds holes from this rock storage. Show plans, each build says what is short.",
+    "wer": 0.188,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Your shipyard builds halls from this rock storage. Show plans. Each bill says what is short.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Your shipyard builds all sorts of rock storage. Show plans, each build says what is short.",
+    "wer": 0.312,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipcard.lesson-tow-why",
+   "said": "Salvage or tow, not both: stripping it pays now, a towed hull can fly again.",
+   "hull": 1,
+   "current": {
+    "heard": "salvage your toe not both stripping it pays now a toad hulk and fly again",
+    "wer": 0.333,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Salvage or toe not both. Stripping it pays now a toad hole can fly again.",
+    "wer": 0.2,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "salvage your toe not both stripping it pays now a toad pull can fly again",
+    "wer": 0.267,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "salvage your toe not boat stripping it pays now a toad haul fly again",
+    "wer": 0.4,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "salvage your toe not boat stripping it pays now a toe to hulk and fly again",
+    "wer": 0.467,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipcard.step-dock-why",
+   "said": "Docking saves your game. Stations also buy ore, fit modules and repair your hull.",
+   "hull": 1,
+   "current": {
+    "heard": "Docking saves your game. Stations also buy ore, fit modules, and repair your hull.",
+    "wer": 0.0,
+    "hullHeard": 1
+   },
+   "long": {
+    "heard": "Docking saves your game. Stations also buy ore. Fit modules and repair your haul.",
+    "wer": 0.071,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Docking saves your game. Stations also buy ore, fit modules and repair your hull.",
+    "wer": 0.0,
+    "hullHeard": 1
+   },
+   "comma": {
+    "heard": "Docking saves your game. Stations also buy ore, fit modules, and repair your hull.",
+    "wer": 0.0,
+    "hullHeard": 1
+   },
+   "stress": {
+    "heard": "Docking saves your game. Stations also buy ore, fit modules and repair your haul.",
+    "wer": 0.071,
+    "hullHeard": 0
+   }
+  },
+  {
+   "id": "pipnews.raiders-done",
+   "said": "Contacts gone. Hull still attached. I've logged both.",
+   "hull": 1,
+   "current": {
+    "heard": "Contacts gone, holes still attached. I've logged both.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "long": {
+    "heard": "Contacts gone, holes still attached. I've logged both.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "asplong": {
+    "heard": "Contacts gone, holes still attached. I've logged both.",
+    "wer": 0.125,
+    "hullHeard": 0
+   },
+   "comma": {
+    "heard": "Context gone, whole still attached. I've logged both.",
+    "wer": 0.25,
+    "hullHeard": 0
+   },
+   "stress": {
+    "heard": "Contacts gone, whole still attached. I've logged both.",
+    "wer": 0.125,
+    "hullHeard": 0
+   }
+  }
+ ],
+ "otherSpeakers": {
+  "note": "Every non-PIP clip whose words contain hull/hulls, as shipped (not re-rendered): what the recogniser heard.",
+  "clips": 44,
+  "hullWords": 47,
+  "hullHeard": 21,
+  "rows": [
+   {
+    "id": "auntie-ool-procession-watch.manifest.p2",
+    "speaker": "auntie-ool",
+    "said": "The Watch keeps the manifest: two FUEL CELLS, room in your HOLD, a hull that will not mind the ice. COOLANT, if you are wise. Friends, if you have them. ...No clock runs until you launch.",
+    "heard": "The watch keeps on manifest. Two fuel cells rumen in your hold, a hull that will not mind the eye. Cooling if you are wise. Friend if you have them. Metal clock runs and you kill you launch.",
+    "wer": 0.25,
+    "hull": 1,
+    "hullHeard": 1
+   },
+   {
+    "id": "brrk-ember-run.brave",
+    "speaker": "brrk-of-seven",
+    "said": "Hot rock. Cooking hulls. You have a ship and no sense of self-preservation that I have observed. It is a compliment. Mostly.",
+    "heard": "Hot rock, cooking hull, you have a shift and no sense of self-preservation that I have observed. It is a compliment, mostly.",
+    "wer": 0.087,
+    "hull": 1,
+    "hullHeard": 1
+   },
+   {
+    "id": "brrk-first-contact.berth-order",
+    "speaker": "brrk-of-seven",
+    "said": "Name the plan! The parts come out of your HOLD, the fee out of your account, and the hull goes into the Dock Nine HANGAR before your sandwich cools.",
+    "heard": "Name the plan. The parts come out of your hold, the \"see out of your account\" and the hull goes into the .9 hang here before your sandwich cool.",
+    "wer": 0.172,
+    "hull": 1,
+    "hullHeard": 1
+   },
+   {
+    "id": "brrk-first-contact.berth",
+    "speaker": "brrk-of-seven",
+    "said": "Contractor! The hull-maker! Ivo has told the whole Dock.",
+    "heard": "Contractor is the Hallmaker. Ivo has told the whole old dog.",
+    "wer": 0.5,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "brrk-haul-ledger.owe.p2",
+    "speaker": "brrk-of-seven",
+    "said": "Also, a thing for later: when the haul is done and you want a hull, the Mutual keeps an assembly berth at Dock Nine. Klykk build fast. We have three arms each, and nothing to do with the third one.",
+    "heard": "Also, a thing for later. When the hall is done and you want a hole, the mutual keeps an assembly berth at dog nine. Click Build fast. We have three arms each and nothing to do with the third one.",
+    "wer": 0.1,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "ink-in-a-cup-nursery.colours.p2",
+    "speaker": "ink-in-a-cup",
+    "said": "Your hull, captain, is permanently orange. We forgive it.",
+    "heard": "Your whole captain is permanently orange. We forgive it.",
+    "wer": 0.111,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "ink-in-a-cup-nursery.meet",
+    "speaker": "ink-in-a-cup",
+    "said": "Your hull is a very loud colour, captain; mine is going a polite green, which means welcome, and a little bit of worry.",
+    "heard": "Your hull is a very loud color captain mine is going a polite green which means welcome and a little bit of worry",
+    "wer": 0.043,
+    "hull": 1,
+    "hullHeard": 1
+   },
+   {
+    "id": "ivo-drones-working.next",
+    "speaker": "ivo-serrat",
+    "said": "Next is copper. Klykk money is moving in Cinder, and somebody called Brrk keeps ringing my office asking for you by hull number. I told him the Union doesn't give out frequencies. He said he already had yours.",
+    "heard": "Next is copper. Click money is moving in cinder and somebody called Burke keeps ringing my office asking for you by whole number. I told him the union doesn't give out frequencies. He said he already had yours.",
+    "wer": 0.079,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "ivo-first-hull.kept",
+    "speaker": "ivo-serrat",
+    "said": "Ivo. I heard. You kept her. Twenty years I've built hulls out of other people's parts, and today one came together out of xenon from a comet, with my signature somewhere in the paperwork, and her captain flew her out. ...Sorry. The hall is very loud.",
+    "heard": "I vote, I heard. You kept her. Twenty years I've built holes out of other people's parts, and today one came together out of Xenon from a comet with my signature somewhere in the paperwork and a captain flew her out. Sorry, the hole is very loud.",
+    "wer": 0.109,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "ivo-first-hull.licence",
+    "speaker": "ivo-serrat",
+    "said": "The Union has done the paperwork. A shipyard licence, so your yard takes light hull plans too. Heavy plans are open, and the Hammerhead voucher is live. And a drone fabricator plan, for a building nobody in the Reach has built yet; it's on file for when someone does.",
+    "heard": "The Union has done the paperwork. A shipyard license so your yard takes light hull plans too. Heavy plans are open and the hammerhead voucher is live. And a drone fabricate a plan for a building nobody in the reach has built yet. It's on file for when someone does.",
+    "wer": 0.061,
+    "hull": 1,
+    "hullHeard": 1
+   },
+   {
+    "id": "ivo-ore-crown.kade",
+    "speaker": "ivo-serrat",
+    "said": "That's a Leviathan on the commons. A Helix capital hull in Red Wake paint with a ram welded on the front, and Kade is calling it a toll.",
+    "heard": "That's a Leviathan on the commons. A helix capital hull in Red Wake, paint with a ram welded on the front, and Cade is calling it a toll.",
+    "wer": 0.036,
+    "hull": 1,
+    "hullHeard": 1
+   },
+   {
+    "id": "ivo-pale-call.cores",
+    "speaker": "ivo-serrat",
+    "said": "Ships, eventually. A shipyard wants four power cores before it lays a keel, and every medium hull wants four more. I've built hulls from other people's parts for twenty years. I'd like to see you build one from your own.",
+    "heard": "Ships, eventually. A shipyard wants four power cores before it lays a keel, and every medium howl wants four more. I've built hulls from other people's parts for 20 years. I'd like to see you build one from your own.",
+    "wer": 0.025,
+    "hull": 2,
+    "hullHeard": 1
+   },
+   {
+    "id": "ivo-registered.cinder",
+    "speaker": "ivo-serrat",
+    "said": "Copper, Klykk traders who haggle in clicks, and heat vents that cook careless hulls. Buy a FUEL CELL before you go: the lane burns one per jump. The gate is in Shale Belt.",
+    "heard": "Copper, click traders who haggle in clicks and heat vents that cook careless holes. Buy a fuel cell before you go. The lane burns one per jump. The gate is in shale belt.",
+    "wer": 0.061,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "ivo-yard-call.call",
+    "speaker": "ivo-serrat",
+    "said": "Ivo. You hauled a thousand tons out of a comet, and the Union hall is still talking about it. Now the part I've been waiting for: you have a yard authorization, a parts kit, an assembler licence and xenon. Make a hull. From components. Yours.",
+    "heard": "Ivo, you hold a thousand tons out of a comet and the Union Hall is still talking about it. Now the part I've been waiting for. You have a yard authorisation, a parts kit, an assembler license and xenon. Make a hull from components. Yours.",
+    "wer": 0.067,
+    "hull": 1,
+    "hullHeard": 1
+   },
+   {
+    "id": "ivo-yard-call.grant",
+    "speaker": "ivo-serrat",
+    "said": "The Union keeps a starter grant for first builds: forty percent of every part and the whole assembly fee, on your first medium hull, at your own yard or at the berth. It's there if you need it.",
+    "heard": "The Union keeps a starter ground for first builds. 40% of every part and the whole assembly fee on your first medium hull at your own yard or at the birth. It's there if you need it.",
+    "wer": 0.053,
+    "hull": 1,
+    "hullHeard": 1
+   },
+   {
+    "id": "ivo-yard-call.own",
+    "speaker": "ivo-serrat",
+    "said": "Your own parts, your own hull. The hall will like that. And if you change your mind, too late: I've already told them.",
+    "heard": "Your own parts, your own howl. The hall will like that. And if you change your mind too late, I've already told them.",
+    "wer": 0.043,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "ivo-yard-call.start",
+    "speaker": "ivo-serrat",
+    "said": "Build the SHIPYARD on your claim; the kit pays for it. Make the parts: alloy, composite, circuits, four cores and three coils for a medium hull. Queue a plan, and two active minutes later there's a ship in your HANGAR.",
+    "heard": "Build the shipyard on your claim, the kit pays for it. Make the parts, ally, composite circuits, four cores and three coils for a medium hull. Cue a plan and two active minutes later there's a ship in your hangar.",
+    "wer": 0.05,
+    "hull": 1,
+    "hullHeard": 1
+   },
+   {
+    "id": "kade-armada.clever",
+    "speaker": "captain-kade",
+    "said": "Clever, then. My lookouts watch the core and every lane out of it. They do not watch the dark side of the big hulls on the east edge; nobody can see a thing in there, which is why I do not bother.",
+    "heard": "Clever then, my lookouts watch the core and every lane out of it. They do not watch the dark side of the big holes on the east edge. Nobody can see a thing in there, which is why I do not bother.",
+    "wer": 0.024,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "mara-empty-rock.brief.p3",
+    "speaker": "mara-venn",
+    "said": "Bring me that, and 15 SILICATE for my hull patches, and you'll be paid better than credits.",
+    "heard": "Bring me that, and 15 silicate for my whole patches, and you'll be paid better than credits.",
+    "wer": 0.059,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "mara-empty-rock.lease",
+    "speaker": "mara-venn",
+    "said": "Signed. She's in the Dock Nine hangar under your name. Fit her, crew her, put her to work. And Kestrel: the WORKSHOP does repairs too. Use it before your hull looks like my nose.",
+    "heard": "Find she's in the doc 9 hanger under your name. Sit her, crew her, put her to work. And Kestrel, the workshop does repairs too. Use it before your hull looks like my nose.",
+    "wer": 0.118,
+    "hull": 1,
+    "hullHeard": 1
+   },
+   {
+    "id": "mara-empty-rock.seat",
+    "speaker": "mara-venn",
+    "said": "The Burro lease. The Union fronts the hull, you put fifteen hundred down, and I sign as guarantor, which means if you skip, I come and find you. The Burro's slow, ugly, and holds more than anything your size. She'd be parked at Dock Nine.",
+    "heard": "The borough lease. The union fumps the hall, you put 1,500 down, and I sign as guarantor, which means if you skip, I come and find you. The borough's slow, ugly, and holds more than anything your size. She'd be parked at dock nine.",
+    "wer": 0.156,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "mara-hail.who",
+    "speaker": "mara-venn",
+    "said": "Dock Nine's traffic board, same as everyone. You're the only new hull in the registry this week. That makes you either lucky or cheap, and I can use either.",
+    "heard": "Doc 9's traffic board, same as everyone. You're the only new hall in the registry this week. That makes you either lucky or cheap, and I can use either.",
+    "wer": 0.138,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "mara-no-captain.brief.p2",
+    "speaker": "mara-venn",
+    "said": "A ship without a captain worth the name, and you without a hull that can fight. I'd like to introduce you.",
+    "heard": "A ship without a captain worth the name, and you without a hull that can fight. I'd like to introduce you.",
+    "wer": 0.0,
+    "hull": 1,
+    "hullHeard": 1
+   },
+   {
+    "id": "mara-no-captain.full-again",
+    "speaker": "mara-venn",
+    "said": "Then sell a hull at the broker where it's parked. Six is the limit, and I don't make the limits; I just get blamed for them.",
+    "heard": "Then sell a haul at the broker where it's parked. Six is the limit, and I don't make the limits. I just get blamed for them.",
+    "wer": 0.038,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "mara-no-captain.full",
+    "speaker": "mara-venn",
+    "said": "Then make a berth before the Jackal needs one: sell a hull at the broker where it's parked. Six ships is the most the Compact will let one captain register, papers or not. A ship you can't park is a problem with an engine.",
+    "heard": "and make a berth before the jackal needs one. Sell a haul at the broker when it's parked. Six ships is the most the compact will let one captain register. Papers or not. A ship you can't park is a problem with an engine.",
+    "wer": 0.068,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "mara-no-captain.loaner",
+    "speaker": "mara-venn",
+    "said": "I'd take it without getting shot. Here: my spare ION CANNON. It strips shields and puts out engines and guns without breaking the hull, which matters when you want to keep the hull. Fit it in place of something you love less. It's a loan.",
+    "heard": "I take it without getting shot. Here, my spare iron cannon. It strips shields and puts out engines and guns without breaking the hull, which matters when you want to keep the hull. Sit it in place of something you love less. It's alone.",
+    "wer": 0.111,
+    "hull": 2,
+    "hullHeard": 2
+   },
+   {
+    "id": "mara-no-captain.terms",
+    "speaker": "mara-venn",
+    "said": "Then you still have to make them want to stop. A crew takes TERMS when its shields are down and its engines are out, or when it's under a quarter hull.",
+    "heard": "Then you still have to make them want to stop. A crew takes turns when its shields are down and its engines are out, or when it's under a quarter hull.",
+    "wer": 0.032,
+    "hull": 1,
+    "hullHeard": 1
+   },
+   {
+    "id": "mara-prize.report-terms.p2",
+    "speaker": "mara-venn",
+    "said": "The Compact's prize court pays three thousand for a Wake hull brought in whole. I put your name down before you'd finished docking.",
+    "heard": "The Compax Prize Court pays 3,000 for a wake hole brought in hole. I put your name down before you finish docking.",
+    "wer": 0.217,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "mara-prize.report-towed.p2",
+    "speaker": "mara-venn",
+    "said": "The prize court pays three thousand for a Wake hull brought in whole. I put your name down.",
+    "heard": "The prize court pays three thousand for a weight call brought in whole. I put your name down.",
+    "wer": 0.111,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "mara-prize.report",
+    "speaker": "mara-venn",
+    "said": "Saw your prize come into the Freeport hangar with a boarding collar still on its flank. Ragline hull, three gun mounts, room for cargo, and Kade's paint on it.",
+    "heard": "Saw your prize come into the Freeport hangar with a boarding collar still on its flank. Raglan Hall, three gun mounts, room for cargo, and caves paint on it.",
+    "wer": 0.103,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "mara-prize.report.p2",
+    "speaker": "mara-venn",
+    "said": "The Compact's prize court pays three thousand for a Wake hull brought in whole. I put your name down before you'd finished docking.",
+    "heard": "The Compax Prize Court pays 3,000 for a wake hole brought in hole. I put your name down before you finish docking.",
+    "wer": 0.217,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "mara-second-seat.hail",
+    "speaker": "mara-venn",
+    "said": "Kestrel, Mara. Word is your rock runs itself now and the Klykk have written you down. Both of those make you a target, so you'd better be two targets. Get a second hull. Put a captain in it and let it work while you don't.",
+    "heard": "Kestrel Mara, where does your rock lends itself now and the click have written you down? Both of those make you a target, so you'd better be two targets. Get a second haul. Put a captain in it and let it work while you don't.",
+    "wer": 0.111,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "mara-second-seat.where",
+    "speaker": "mara-venn",
+    "said": "Three ways. The HANGAR broker at Dock Nine, prices on the board. Or wait for the Wake: disable a raider, board it, and the hull's yours by law if not by manners.",
+    "heard": "Three ways. The hanger broker at dock nine, prices on the board. Oh wait for the wake. Disable a raider, board it, and the whole of yours by law if not by manners.",
+    "wer": 0.125,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "nim-tave-tail-field.again",
+    "speaker": "tave",
+    "said": "Captain. Your hull is still in one piece, which I note, professionally. Nim wants to know if you have been to the Deep Core yet. Do not encourage Nim.",
+    "heard": "Captain, your hull is still in one piece which I know professionally. Name one to not know if you have been to the deep core of you. Do not encourage them.",
+    "wer": 0.241,
+    "hull": 1,
+    "hullHeard": 1
+   },
+   {
+    "id": "nim-tave-tail-field.policy-terms",
+    "speaker": "tave",
+    "said": "A hull policy for the haul: six hundred credits. In lieu of a payout, the insured receives, in advance, the means of not needing one. I find it is the only kind of policy that pays out on a comet.",
+    "heard": "A whole policy for the whole 600 credits. In view of a payout, the insurer would receive, in advance, the means of not needing one. I find it it is the only kind of policy that pays out on a comment.",
+    "wer": 0.2,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "prism-under-rain-vault.order",
+    "speaker": "prism-under-rain",
+    "said": "Your scanner can. SCAN a console and it reads where its glyph falls. Guess wrong and the vault shouts: every console goes dark, the sentries wake again and your hull rings.",
+    "heard": "Your scanner can, scanner console and it reads where it's glyph falls. Guess wrong and the vault shouts, every conference until it goes dark, the sentries wait again and your whole range.",
+    "wer": 0.29,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "quill-farwatch-lab.careful.p2",
+    "speaker": "lian-quill",
+    "said": "If you do get spored, dock: the Lab washes hulls for nothing. And fly round the reef to the probe, not through it.",
+    "heard": "If you do get spored, dock the lab washes holds for nothing and fly around the reef to the probe not through it.",
+    "wer": 0.087,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "quill-farwatch-lab.creatures",
+    "speaker": "lian-quill",
+    "said": "Three kinds near the Lab. Shardlings school on the shoal east of here: blind, but they feel heat, so a hot hull draws them. Spore rays guard the spawning reef to the south-east; their spores cling, burn and foul a scanner. Crawlers graze under shells that turn lasers.",
+    "heard": "Three kinds near the lab, shardling school on the show east of here, blind, but they feel heat, so a hot hole draws them. Spore rays guard the spawning leaf to the southeast. Their spores cling, burn, and foul a scanner. Crawlers graze under shells that turn lasers.",
+    "wer": 0.122,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "rook-helix-gate.helix",
+    "speaker": "sable-rook",
+    "said": "Standards. Every ALLOY PLATE from this station is the same plate, to the micron, which is why a Helix hull does not come apart when someone shoots at it.",
+    "heard": "Standards, every alley plate from this station is the same plate to the micron, which is why a helix hole does not come apart when someone shoots at it.",
+    "wer": 0.069,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "rook-helix-gate.permit.p2",
+    "speaker": "sable-rook",
+    "said": "A permit holder pays one per cent brokerage at the Gate and buys from our restricted list: alloy, the ION CANNON, our heavier hulls. I find people choose the faster way.",
+    "heard": "A permit holder pays 1% brokerage at the gate and buys from our restricted list. Alloy, the iron cannon, our heavier holes. I find people choose the faster way.",
+    "wer": 0.129,
+    "hull": 1,
+    "hullHeard": 0
+   },
+   {
+    "id": "tikk-ember-run.heat",
+    "speaker": "tikk-of-two",
+    "said": "Hot enough to strip your shields, then your hull. Fly in, count to five, fly out. If you count slower than that, the Mutual's tow will find you, and the Mutual's tow sends an invoice.",
+    "heard": "Hot hot enough to strip your sheet you old, then your hull. Fly in, count to five, fly out. If you count slower than that, the mutual's toe will find you, and the mutual's toe sends the infusion voice.",
+    "wer": 0.257,
+    "hull": 1,
+    "hullHeard": 1
+   },
+   {
+    "id": "vess-salvage-broker.cut.p2",
+    "speaker": "vess-nine",
+    "said": "I cannot change what the Compact's brokers charge. The four in the hundred you lose on a hold of carbon is less than one good hull is worth, and I know where the good hulls are. Ask anyone I have outbid.",
+    "heard": "I cannot change what the conom packs brokers charge. The 4 in the 100's red you lose on a mold of carbon and in less than one good hull it's worth. And I know where the good hulls are. Ask anyone I have outbid.",
+    "wer": 0.22,
+    "hull": 2,
+    "hullHeard": 2
+   },
+   {
+    "id": "vess-salvage-broker.hail.p2",
+    "speaker": "vess-nine",
+    "said": "I buy what the Armada gives up, by weight and by proof. Bring me what you pulled off a hull. What you heard was on one, I can hear for free.",
+    "heard": "I buy what the Armada gives up, by weight and by proof. Bring me what you pulled off off a hull. What you heard was on one, I can hear for free.",
+    "wer": 0.032,
+    "hull": 1,
+    "hullHeard": 1
+   },
+   {
+    "id": "vess-salvage-broker.offer.p2",
+    "speaker": "vess-nine",
+    "said": "My offer: my Armada manifest, every hull out there worth the fuel, charted for you; two BOARDING CHARGES from my own lockers, because a pilot with no ledger needs friends with tools.",
+    "heard": "My a-a-offer, my Armada manifest, every hull out there worth the fuel charted for you. Two boarding charges for my own lockers, because a pilot with no ledger needs friends or tools.",
+    "wer": 0.125,
+    "hull": 1,
+    "hullHeard": 1
+   }
+  ]
+ },
+ "newClip": {
+  "id": "pipnews.tutorial-replay-done",
+  "said": "That was the basics. The rest is in the JOURNAL lessons.",
+  "heard": "That was the basics. The rest is in the journal lessons.",
+  "wer": 0.0,
+  "hull": 0,
+  "hullHeard": 0
+ },
+ "rawCheck": {
+  "note": "render.ts --raw (Kokoro in PIP's voice, no chain) and eSpeak NG, same line",
+  "pipbark.hull-low-1-1 raw": "Hole 1% and I live here.",
+  "pipbark.hull-low-2-2 raw": "Hull 2% Nearest Doc perhaps",
+  "pipbark.shields-down-1 raw": "Shields at zero, haul next.",
+  "eSpeak NG en-us \"Hull 1 percent, and I live here.\"": "1% and I live here."
+ }
+}

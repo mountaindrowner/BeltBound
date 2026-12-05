@@ -11498,6 +11498,23 @@
    "sha256": "89409c7ee8d0b9fcc5113143d62c8dbf1a1186461ce32c574578f51786f03f11"
   },
   {
+   "id": "pipnews.tutorial-replay-done",
+   "file": "pipnews.tutorial-replay-done.mp3",
+   "preset": "intercom",
+   "speaker": "pip",
+   "recipe": "89cf5a0ddeb33f61ca5162324d501e246a81be4bf3e2f3351f386dac938d9fe0",
+   "engines": [
+    "kokoro:am_puck*0.6+am_michael*0.4@1.02"
+   ],
+   "gainDb": 16.32,
+   "seconds": 3.86,
+   "peakDb": -3.23,
+   "lufs": -18.07,
+   "truePeakDb": -3.16,
+   "bytes": 23664,
+   "sha256": "39aec705547327509df3d1071540998d39f04be418b8ee686882d9e0b7ab9fb3"
+  },
+  {
    "id": "prism-under-rain-vault.again",
    "file": "prism-under-rain-vault.again.mp3",
    "preset": "working",

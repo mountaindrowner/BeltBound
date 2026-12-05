@@ -12,7 +12,7 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { readCast, type Cast } from './cast.ts';
+import { readCast, speakerPronounce, type Cast } from './cast.ts';
 import { LINES_DIR, readProfiles, readRecipes, type Profiles, type Segment, type VoiceLine } from './recipes.ts';
 import { pageTexts, speechParts, withPronunciations } from './speech.ts';
 
@@ -44,8 +44,9 @@ export function pageSegments(pageText: string, speaker: Cast['speakers'][string]
   const clicks = profiles.profiles[speaker.profile]!.clicks !== null;
   return speechParts(pageText, clicks).map((p): Segment => {
     if (p.kind === 'clicks') return { clicks: p.count };
-    const say = withPronunciations(p.text, cast.pronounce);
-    if (p.who === 'translator') return { engine: 'kokoro', say, profile: 'translator', preset: 'system' };
+    // The translator's parts in the sheet-wide pronunciations; the speaker's own words with theirs too (M6-VOICE-PIP-02).
+    if (p.who === 'translator') return { engine: 'kokoro', say: withPronunciations(p.text, cast.pronounce), profile: 'translator', preset: 'system' };
+    const say = withPronunciations(p.text, speakerPronounce(cast, speaker));
     return p.sung ? { engine: 'kokoro', say, sung: true } : { engine: 'kokoro', say };
   });
 }

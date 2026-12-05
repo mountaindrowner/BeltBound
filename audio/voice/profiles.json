@@ -249,8 +249,8 @@
         "clickHz": 3200
       },
       "review": {
-        "status": "candidate",
-        "note": "Owner's round-3 pick (2026-12-04): pip-b \"B: talkbox robot\", applied in M5-VOICE-07. Pending the owner's listen in context."
+        "status": "approved",
+        "note": "Owner's round-3 pick (2026-12-04): pip-b \"B: talkbox robot\", applied in M5-VOICE-07. Owner, 2026-12-05 (M6-VOICE-PIP-02), asked \"Does PIP sound right?\": \"Yes.\" The voice is accepted; each clip stays candidate audio until approved on its own."
       },
       "samples": []
     },
