@@ -16,7 +16,7 @@ import './flight-hud.css';
  */
 
 /** The HUD boxes edge markers must not sit under (M4-12). */
-const BOX_IDS = ['status', 'objective', 'expedition', 'boss-bar', 'banners', 'top-buttons', 'minimap', 'course', 'target-card', 'action-cluster', 'sector-name', 'coach', 'combat-alert', 'pip-bark'] as const;
+const BOX_IDS = ['status', 'sim-tag', 'objective', 'expedition', 'boss-bar', 'banners', 'top-buttons', 'minimap', 'course', 'target-card', 'action-cluster', 'sector-name', 'coach', 'combat-alert', 'pip-bark'] as const;
 /** The boxes the target chip keeps off. */
 const CHIP_AVOID = ['status', 'objective', 'expedition', 'boss-bar', 'banners', 'top-buttons', 'minimap', 'course', 'action-cluster', 'toast'] as const;
 /** HUD geometry is re-measured this often (frames), and at once after a layout change. */
@@ -46,6 +46,8 @@ export interface HudCallbacks {
   readonly onInfo: () => void;
   /** The combat alert's "Back to flight" (shown only over a sheet that does not pause the game): close that sheet. */
   readonly onBackToFlight: () => void;
+  /** The battle sim's tag (M6-SIM-01): end the round now. */
+  readonly onEndSim: () => void;
 }
 
 /** How long the combat-start banner shows (ms), and longer when it sits over a sheet so there is time to tap it. */
@@ -87,6 +89,8 @@ export class Hud {
   private readonly cargoText = el('cargo-text');
   private readonly creditPop = el('credit-pop');
   private readonly objective = el<HTMLButtonElement>('objective');
+  private readonly simTag = el<HTMLButtonElement>('sim-tag');
+  private readonly simClock = el('sim-clock');
   private readonly objectiveIcon = el('objective-icon');
   private readonly objectiveText = el('objective-text');
   private readonly objectiveCount = el('objective-count');
@@ -158,6 +162,7 @@ export class Hud {
     this.strafe.addEventListener('click', () => callbacks.onStrafe());
     this.comms.addEventListener('click', () => callbacks.onComms());
     this.objective.addEventListener('click', () => callbacks.onObjective());
+    this.simTag.addEventListener('click', () => callbacks.onEndSim());
     el('btn-info').addEventListener('click', () => callbacks.onInfo());
     el('boss-info').addEventListener('click', () => callbacks.onInfo());
     this.combatBack.addEventListener('click', () => {
@@ -200,6 +205,20 @@ export class Hud {
 
   setFlightVisible(visible: boolean): void {
     this.hud.hidden = !visible;
+  }
+
+  /**
+   * The battle sim's tag over the arena (M6-SIM-01): "SIM", the round's clock against its limit, and End. Null hides
+   * it. The objective chip steps aside while it shows (the arena has no objective).
+   */
+  setSim(clock: string | null): void {
+    const show = clock !== null;
+    if (this.simTag.hidden === show) {
+      this.simTag.hidden = !show;
+      document.body.classList.toggle('sim', show);
+      this.boxesAt = -MEASURE_EVERY;
+    }
+    if (show && this.simClock.textContent !== clock) this.simClock.textContent = clock;
   }
 
   /**

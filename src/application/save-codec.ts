@@ -20,6 +20,8 @@ import { knocksLoose, MAX_DRIFT, MAX_DRIFT_SPEED } from '../domain/rocks.ts';
 import { generateSectorRocks } from '../domain/new-game.ts';
 import { defaultPilot, isPilotName } from '../domain/pilot.ts';
 import { falserockGroup, falserockPlan, MOON_ROCK } from '../domain/falserocks.ts';
+import { HOSTILE_LOG_MAX } from '../domain/hostile-log.ts';
+import { outcomeFlag } from '../domain/encounters.ts';
 
 /**
  * 1 = M1 first loop. 2 = adds `colony`. 3 = adds drones and `wallClockMs` (offline production).
@@ -70,9 +72,13 @@ import { falserockGroup, falserockPlan, MOON_ROCK } from '../domain/falserocks.t
  * 29 = half the spot fees back on resale (M6-HARDPOINTS-03): `spotFees` on the flown ship and on every hangar ship,
  *      the credits paid to open each opened spot, by spot id (standing included). A v28 save kept no record, so its
  *      opened spots are taken to have cost the list fee with no standing, in the hull's order (`listSpotFees`).
+ * 30 = PIP's log of hostiles fought (M6-SIM-01): `hostileLog`, enemy definition ids, least recently fought first; the
+ *      Workshop's battle sim picks its opponents from it. A v29 save kept no record of raiders by kind, so the log
+ *      starts with the hostiles of the mission encounters the save shows were met (resolved other than stood down, or
+ *      fought into a later phase), in content order (`metScripted`); random raiders are logged from the next fight.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 29;
+export const SAVE_SCHEMA_VERSION = 30;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -466,11 +472,21 @@ const stateV28Schema = z.strictObject(stateV28Shape);
  * on each parked ship. That its keys are exactly the ship's opened spots is checked after parsing.
  */
 const spotFeesSchema = z.record(z.string().regex(/^extra-\d+$/), z.number().int().min(0).max(MAX_CREDITS));
-const stateSchema = z.strictObject({
+const stateV29Shape = {
   ...stateV28Shape,
   schemaVersion: z.literal(29),
   spotFees: spotFeesSchema,
   hangar: z.array(z.strictObject({ ...storedShipSchema.shape, openedSpots: openedSpotsSchema, spotFees: spotFeesSchema, job: z.strictObject({ ...fleetJob.shape, order: fleetOrderV16 }).nullable() })).max(16),
+};
+const stateV29Schema = z.strictObject(stateV29Shape);
+/**
+ * Schema 30 (M6-SIM-01): PIP's log of hostiles fought (`hostileLog`, enemy definition ids, each at most once). Ids this
+ * build's content no longer has are dropped on load (`withNewContent`): it is only a log.
+ */
+const stateSchema = z.strictObject({
+  ...stateV29Shape,
+  schemaVersion: z.literal(30),
+  hostileLog: z.array(z.string().min(1).max(120)).max(HOSTILE_LOG_MAX).refine((ids) => new Set(ids).size === ids.length, 'a hostile is logged twice'),
 });
 
 /**
@@ -594,7 +610,7 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
   // (The chapter 5 lessons read expeditions and the industry state, which v13 saves never had.)
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 29, openedSpots: [], spotFees: {}, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 30, openedSpots: [], spotFees: {}, hostileLog: [], colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -801,7 +817,7 @@ function migrateV27toV28(v27: z.infer<typeof stateV27Schema>): z.infer<typeof st
   return { ...v27, schemaVersion: 28, openedSpots: [], hangar: v27.hangar.map((sh) => ({ ...sh, openedSpots: [] })) };
 }
 
-function migrateV28toV29(v28: z.infer<typeof stateV28Schema>, content: Content): z.infer<typeof stateSchema> {
+function migrateV28toV29(v28: z.infer<typeof stateV28Schema>, content: Content): z.infer<typeof stateV29Schema> {
   // v29 (M6-HARDPOINTS-03): selling a ship refunds half of what its opened spots cost, so each ship keeps the fee paid
   // per spot. A v28 save kept no record: each opened spot is taken to have cost the list fee with no standing, the
   // spots in the hull's order (the same total as any order). A hull the content lacks is refused after migration.
@@ -811,6 +827,31 @@ function migrateV28toV29(v28: z.infer<typeof stateV28Schema>, content: Content):
     spotFees: listSpotFees(content, v28.hullId, v28.openedSpots),
     hangar: v28.hangar.map((sh) => ({ ...sh, spotFees: listSpotFees(content, sh.hullId, sh.openedSpots) })),
   };
+}
+
+function migrateV29toV30(v29: z.infer<typeof stateV29Schema>, content: Content): z.infer<typeof stateSchema> {
+  // v30 (M6-SIM-01): PIP's log of hostiles fought. A v29 save recorded no random raider by kind, so only the mission
+  // encounters it shows were met start the log; random raiders are logged from the next fight (no guessing which).
+  return { ...v29, schemaVersion: 30, hostileLog: metScripted(content, v29) };
+}
+
+/**
+ * The hostile kinds of the scripted encounters a save shows were met, in content order (missions in order with their
+ * stages, routes and rewards, then conversations' choices): a scripted encounter resolved (destroyed, captured, surrendered, decoyed or pacified;
+ * not stood down, which can happen unmet) or still armed past its first phase.
+ */
+export function metScripted(content: Content, state: Pick<GameState, 'flags'> & { readonly encounter: { readonly scripted: readonly { readonly id: string; readonly phase: number }[] } }): string[] {
+  const out: string[] = [];
+  const effects = [
+    ...[...content.missions.values()].flatMap((m) => [...m.startEffects, ...m.stages.flatMap((st) => [...st.effects, ...st.routes.flatMap((r) => r.effects)]), ...m.rewards]),
+    ...[...content.dialogues.values()].flatMap((d) => Object.values(d.nodes).flatMap((n) => n.choices.flatMap((c) => c.effects))),
+  ];
+  for (const e of effects) {
+    if (e.type !== 'encounter' || out.includes(e.enemy) || !content.enemies.has(e.enemy)) continue;
+    const met = (['destroyed', 'captured', 'surrendered', 'decoyed', 'pacified'] as const).some((o) => state.flags[outcomeFlag(o, e.id)] === true) || state.encounter.scripted.some((x) => x.id === e.id && x.phase > 0);
+    if (met) out.push(e.enemy);
+  }
+  return out.slice(-HOSTILE_LOG_MAX);
 }
 
 /** Generated rock layouts, once per content and sector (a save writes and reads them for every sector it holds). */
@@ -877,7 +918,7 @@ function expandRocks(content: Content, saved: z.infer<typeof stateSchema>): Resu
   });
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateV27Schema, 28: stateV28Schema, 29: stateSchema } as const;
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateV27Schema, 28: stateV28Schema, 29: stateV29Schema, 30: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -910,6 +951,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 26: return migrateV26toV27(s as z.infer<typeof stateV26Schema>, content);
     case 27: return migrateV27toV28(s as z.infer<typeof stateV27Schema>);
     case 28: return migrateV28toV29(s as z.infer<typeof stateV28Schema>, content);
+    case 29: return migrateV29toV30(s as z.infer<typeof stateV29Schema>, content);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -955,8 +997,10 @@ function withNewContent(content: Content, state: GameState): GameState {
   const encounter = lead === state.encounter.enemy && wing.every((e, i) => e === state.encounter.wing[i]) ? state.encounter : { ...state.encounter, enemy: lead, wing };
   // A pilot face this build no longer lists (the picker's art changed) falls back to the default face; the name stays.
   const pilot = content.pilot.portraits.includes(state.pilot.portrait) ? state.pilot : { ...state.pilot, portrait: content.pilot.defaultPortrait };
-  if (markets === state.markets && flags === state.flags && memory === state.marketMemory && tutorial === state.tutorial && encounter === state.encounter && pilot === state.pilot) return state;
-  return { ...state, markets, flags, marketMemory: memory, tutorial, encounter, pilot };
+  // A hostile this build no longer has leaves PIP's log (M6-SIM-01): the log only picks the sim's opponents.
+  const hostileLog = state.hostileLog.every((id) => content.enemies.has(id)) ? state.hostileLog : state.hostileLog.filter((id) => content.enemies.has(id));
+  if (markets === state.markets && flags === state.flags && memory === state.marketMemory && tutorial === state.tutorial && encounter === state.encounter && pilot === state.pilot && hostileLog === state.hostileLog) return state;
+  return { ...state, markets, flags, marketMemory: memory, tutorial, encounter, pilot, hostileLog };
 }
 
 export interface DecodedSave {

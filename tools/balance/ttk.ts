@@ -5,15 +5,14 @@ import { strafeBlocker } from '../../src/domain/systems.ts';
 import type { Content } from '../../src/domain/content-types.ts';
 import { enemyWeapon, LEASH_MARGIN } from '../../src/domain/encounters.ts';
 import type { FlightInput } from '../../src/domain/flight.ts';
-import { freshEnemy } from '../../src/domain/hostiles.ts';
 import { guardingLimb, nodulesHere } from '../../src/domain/parts.ts';
-import { applyEffects } from '../../src/domain/missions.ts';
 import { openSpotQuote } from '../../src/domain/extra-spots.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
+import { aim, postBoss, postDuel } from '../../src/domain/sim.ts';
 
 /**
  * Time-to-kill harness (M4-13): each chapter's standard loadouts against every enemy, in the real simulation.
@@ -44,12 +43,10 @@ const HOLD: FlightInput = { thrust: { x: 0, y: 0 }, brake: true };
 
 /**
  * Holding station and steering to aim (M6-COMBAT-01b, no turn assist): a light touch on the stick toward (dx, dy),
- * braking, turns the nose at the hull's own rate without surging; turning is the pilot's job, as in play.
+ * braking, turns the nose at the hull's own rate without surging; turning is the pilot's job, as in play. Shared with
+ * the Workshop's battle sim (src/domain/sim.ts, M6-SIM-01), as are the duel and boss posts below.
  */
-export function aim(dx: number, dy: number): FlightInput {
-  const d = Math.hypot(dx, dy);
-  return d === 0 ? HOLD : { thrust: { x: (dx / d) * 0.2, y: (dy / d) * 0.2 }, brake: true };
-}
+export { aim };
 
 export interface Loadout {
   readonly id: string;
@@ -209,7 +206,7 @@ export function duel(content: Content, start: GameState, enemyId: string, maxSec
   const def = content.enemies.get(enemyId);
   const shots = noHits();
   if (!def) return { seconds: null, outcome: 'timeout', damagePercent: 0, overheats: 0, shots };
-  const enemy = { ...freshEnemy(def, 'enemy.instance.900', start.ship.x + 260, start.ship.y, -Math.PI / 2, null, null, null), mode: 'approach' as const };
+  const enemy = postDuel(start, def, 'enemy.instance.900');
   let s: GameState = { ...start, encounter: { ...start.encounter, enemy, nextEnemy: 901 } };
   s = must(content, s, { type: 'SelectTarget', target: enemy.id });
   s = must(content, s, { type: 'SetFiring', firing: true });
@@ -255,7 +252,7 @@ export function duel(content: Content, start: GameState, enemyId: string, maxSec
 /** A boss fight from its post: telegraph-reading pilot with retreats (see the file comment). */
 export function bossFight(content: Content, start: GameState, enemyId: string, maxMinutes = 14, retreatBelow = 0.3, log: (t: number, s: GameState, events: readonly GameEvent[]) => void = () => {}): { minutes: number | null; retreats: number; phases: number; overheats: number; shots: HitCount } {
   const post = { id: 'encounter.ttk-boss', enemy: enemyId, sector: SHALE, x: -2400, y: 600, radius: 600, hullPermille: 1000 };
-  let s = applyEffects(content, start, [{ type: 'encounter', ...post }], []);
+  let s = postBoss(content, start, enemyId, post.id, post.x, post.y, post.radius);
   let retreats = 0;
   let retreating = false;
   let overheats = 0;
@@ -328,7 +325,7 @@ export function bossFight(content: Content, start: GameState, enemyId: string, m
  */
 export function pacifyFight(content: Content, start: GameState, enemyId: string, maxMinutes = 14, retreatBelow = 0.3): { minutes: number | null; retreats: number; outcome: string | null } {
   const post = { id: 'encounter.ttk-pacify', enemy: enemyId, sector: SHALE, x: -2400, y: 600, radius: 600, hullPermille: 1000 };
-  let s = applyEffects(content, start, [{ type: 'encounter', ...post }], []);
+  let s = postBoss(content, start, enemyId, post.id, post.x, post.y, post.radius);
   let retreats = 0;
   let retreating = false;
   for (let t = 0; t < maxMinutes * 1800; t++) {

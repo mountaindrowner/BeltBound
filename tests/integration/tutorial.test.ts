@@ -418,7 +418,9 @@ describe('just-in-time lessons', () => {
   it('every lesson in the content has a test above (a new lesson needs one)', () => {
     const covered = ['lesson.raider', 'lesson.boss', 'lesson.beaten', 'lesson.tow', 'lesson.comms', 'lesson.claim', 'lesson.manage', 'lesson.build', 'lesson.recipe', 'lesson.unload', 'lesson.advice', 'lesson.drones', 'lesson.scan', 'lesson.deep-scan', 'lesson.map', 'lesson.gate', 'lesson.lane', 'lesson.journal', 'lesson.contracts', 'lesson.standing', 'lesson.hangar', 'lesson.trade-memory', 'lesson.second-claim', 'lesson.trade-dock', 'lesson.fusion', 'lesson.expedition', 'lesson.escrow', 'lesson.bands', 'lesson.shipyard',
       // M6-HARDPOINTS-02: tested in tests/integration/extra-spots.test.ts (the yard, the padlocks, learned by opening a spot).
-      'lesson.extra-spots'];
+      'lesson.extra-spots',
+      // M6-SIM-01: tested in tests/integration/sim.test.ts (docked at a yard after the first fight, points at SIM).
+      'lesson.sim'];
     expect(content.lessons.map((l) => l.id).sort()).toEqual([...covered].sort());
   });
 

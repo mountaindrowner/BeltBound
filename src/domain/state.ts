@@ -551,7 +551,7 @@ export interface PilotState {
 }
 
 export interface GameState {
-  readonly schemaVersion: 29;
+  readonly schemaVersion: 30;
   readonly contentVersion: string;
   /** Bumped by every accepted command; used to order saves. */
   readonly revision: number;
@@ -640,6 +640,11 @@ export interface GameState {
   readonly edgeRecall: number | null;
   /** The player's pilot: a face and a name (M6-PILOT-01, schema 23). Set only by the SetPilot command (src/domain/pilot.ts). */
   readonly pilot: PilotState;
+  /**
+   * PIP's log of hostiles fought (M6-SIM-01, schema 30; src/domain/hostile-log.ts): enemy definition ids, least recently
+   * fought first. The Workshop's battle sim picks its opponents from it. Written only by stepWorld (`noteFought`).
+   */
+  readonly hostileLog: readonly string[];
 
   /** Recently applied command ids, for idempotent replays. */
   readonly processedCommands: readonly string[];
@@ -785,12 +790,17 @@ export type GameEvent =
   | { readonly type: 'HeatRecovered' }
   /** Sustained hull damage knocked a subsystem out until `untilTick` (`ship` 'player' or a hostile instance id). */
   | { readonly type: 'SubsystemDown'; readonly ship: string; readonly subsystem: SubsystemId; readonly untilTick: number }
-  | { readonly type: 'MissileLaunched'; readonly missile: string; readonly from: string; readonly target: string }
+  /** `gun`: the player's rack that fired it, by fitting index (M6-SIM-01); absent for a hostile's missile. */
+  | { readonly type: 'MissileLaunched'; readonly missile: string; readonly from: string; readonly target: string; readonly gun?: number }
   /** Shot down by point defence (`by` is whose point defence: 'player' or a hostile id). */
   | { readonly type: 'MissileIntercepted'; readonly missile: string; readonly by: string; readonly x: number; readonly y: number }
   | { readonly type: 'MissileHit'; readonly missile: string; readonly target: string; readonly shield: number; readonly hull: number; readonly x: number; readonly y: number }
   /** A hit on a hostile: what the shields took, what reached the hull, what armour turned aside (for sparks and shimmer). */
-  | { readonly type: 'HostileHit'; readonly enemy: string; readonly shield: number; readonly hull: number; readonly deflected: number; readonly damageType: DamageType }
+  /**
+   * `guns` (M6-SIM-01) only on your own guns' volley: what each of your guns (by fitting index, ShipStats.weapons) put
+   * into its shield and hull this tick, in milli-points. Absent on missiles, escorts and turrets.
+   */
+  | { readonly type: 'HostileHit'; readonly enemy: string; readonly shield: number; readonly hull: number; readonly deflected: number; readonly damageType: DamageType; readonly guns?: readonly number[] }
   | { readonly type: 'PhaseActivated'; readonly untilTick: number }
   /** Incoming fire passed through the phase screen. */
   | { readonly type: 'PhaseEvaded' }

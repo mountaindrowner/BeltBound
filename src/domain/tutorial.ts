@@ -8,6 +8,7 @@ import { presentLandmarks } from './world.ts';
 import { bandsIn, bandStatus } from './bands.ts';
 import { launchesFrom } from './expeditions.ts';
 import { hasShipyard } from './extra-spots.ts';
+import { simBlocker } from './hostile-log.ts';
 
 /**
  * Onboarding and lessons (masterplan §06.3). The five-minute onboarding is a step pointer moved only
@@ -241,6 +242,8 @@ export function lessonCondition(content: Content, state: GameState, condition: L
       const station = state.dockedAt === null ? undefined : sector.stations.find((st) => st.id === state.dockedAt);
       return station !== undefined && hasShipyard(station) && content.shipyard.extraSpots !== null && (content.hulls.get(state.hullId)?.extraMounts.length ?? 0) > state.openedSpots.length;
     }
+    case 'sim-at-yard':
+      return simBlocker(content, state) === null;
     case 'spot-opened':
       return state.flags['did.open-spot'] === true || happened((e) => e.type === 'ExtraSpotOpened');
     case 'hull-queued':

@@ -1358,7 +1358,7 @@ export interface PortraitDef {
  * name against the state and the open screen into a concrete highlight: a world object, a HUD
  * or panel element, or the thumbstick zone.
  */
-export const COACH_TARGETS = ['none', 'stick', 'asteroid', 'mine', 'dock', 'sell', 'fit', 'talk', 'claim', 'manage', 'build', 'recipe', 'unload', 'advice', 'drones', 'attack', 'scan', 'deep-scan', 'map', 'jump', 'journal', 'comms', 'contracts', 'standing', 'hangar', 'best-run', 'terms', 'tow', 'boss', 'expedition', 'escrow', 'band', 'yard', 'extra-spot'] as const;
+export const COACH_TARGETS = ['none', 'stick', 'asteroid', 'mine', 'dock', 'sell', 'fit', 'talk', 'claim', 'manage', 'build', 'recipe', 'unload', 'advice', 'drones', 'attack', 'scan', 'deep-scan', 'map', 'jump', 'journal', 'comms', 'contracts', 'standing', 'hangar', 'best-run', 'terms', 'tow', 'boss', 'expedition', 'escrow', 'band', 'yard', 'extra-spot', 'sim'] as const;
 export type CoachTarget = (typeof COACH_TARGETS)[number];
 
 /** Named state tests a lesson is triggered or completed by (implemented in tutorial.ts; content may only name these). */
@@ -1374,6 +1374,8 @@ export const LESSON_CONDITIONS = [
   'expedition-offered', 'expedition-launched', 'band-incoming', 'escort-offered', 'escort-hired', 'has-shipyard', 'hull-queued',
   // M6-HARDPOINTS-02: docked at a station shipyard with a ship that has a locked extra spot; a spot opened.
   'spots-at-yard', 'spot-opened',
+  // M6-SIM-01: docked at a station shipyard with a fight in PIP's log (the Workshop's battle sim is open).
+  'sim-at-yard',
 ] as const;
 export type LessonCondition = (typeof LESSON_CONDITIONS)[number];
 

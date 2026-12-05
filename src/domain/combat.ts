@@ -345,6 +345,8 @@ interface Launch {
   readonly spores?: { readonly dps: number; readonly seconds: number; readonly sensorSeconds: number } | null;
   /** Where it leaves from: the launching gun's hardpoint (M6-FIX-02); the launcher's centre when absent. */
   readonly origin?: { readonly x: number; readonly y: number };
+  /** The player's rack that fired it, by fitting index (M6-SIM-01: the battle sim's damage per gun); absent for hostiles. */
+  readonly gun?: number;
 }
 
 /**
@@ -368,6 +370,8 @@ function playerVolley(content: Content, def: EnemyDef, enemy: EnemyState, stats:
   const heat = guns.reduce((n, g) => n + heatPerTick(g.def.heatPerSecond), 0);
   const launches: Launch[] = [];
   const tally: Tally = { shield: 0, hull: 0, deflected: 0, type: 'kinetic' };
+  // What each gun put into its shield and hull this tick (M6-SIM-01: the battle sim's damage per gun), by fitting index.
+  const byGun: number[] = stats.weapons.map(() => 0);
   let ceaseFire = false;
   const target = { x: enemy.x, y: enemy.y, vx: moving.vx, vy: moving.vy, radius: def.collisionRadius };
   for (const g of guns) {
@@ -377,7 +381,7 @@ function playerVolley(content: Content, def: EnemyDef, enemy: EnemyState, stats:
     const nominal = Math.floor((raw * output) / 1000);
     if (g.def.missile !== null) {
       // From its rack's hardpoint on the hull, turned with the ship (M6-FIX-02), as the renderer draws it. Missiles home: no roll.
-      launches.push({ weapon: g.def, base: nominal, origin: playerLaunchPoint(content, state, g.slot) });
+      launches.push({ weapon: g.def, base: nominal, origin: playerLaunchPoint(content, state, g.slot), gun: index });
       continue;
     }
     // M6-COMBAT-04: a shot hits or misses as it is fired; a beam lands its chance as a share of each tick.
@@ -393,7 +397,9 @@ function playerVolley(content: Content, def: EnemyDef, enemy: EnemyState, stats:
       events.push({ type: 'ShotLanded', shooter: 'player', target: enemy.id, gun: index, tick });
       base = hitDamage(nominal, g.def.accuracyPermille, rules.accuracy.playerReferencePermille);
     } else base = beamDamage(nominal, g.def.accuracyPermille, chance, rules.accuracy.playerReferencePermille);
+    const dealt = tally.shield + tally.hull;
     const r = strikeHostile(content, def, e, base, g.def, tick, disabledAtStart, tally, events, state.ship, guarded);
+    byGun[index] = (byGun[index] ?? 0) + tally.shield + tally.hull - dealt;
     e = r.enemy;
     if (e.hull <= 0) break;
     if (r.ceaseFire) {
@@ -401,7 +407,7 @@ function playerVolley(content: Content, def: EnemyDef, enemy: EnemyState, stats:
       break;
     }
   }
-  if (tally.shield + tally.hull + tally.deflected > 0) events.push({ type: 'HostileHit', enemy: e.id, shield: tally.shield, hull: tally.hull, deflected: tally.deflected, damageType: tally.type });
+  if (tally.shield + tally.hull + tally.deflected > 0) events.push({ type: 'HostileHit', enemy: e.id, shield: tally.shield, hull: tally.hull, deflected: tally.deflected, damageType: tally.type, guns: byGun });
   return { enemy: e, struck: true, ceaseFire, heat, launches };
 }
 
@@ -439,7 +445,7 @@ function launch(state: GameState, systems: ShipSystemsState, from: string, targe
     const x = shot.origin?.x ?? cx;
     const y = shot.origin?.y ?? cy;
     added.push({ id, from, target, x, y, heading: Math.atan2(tx - x, -(ty - y)) + 0, speed: m.speed, damage: shot.base, type: shot.weapon.type, hullPermille: shot.weapon.hullPermille, shieldPermille: shot.weapon.shieldPermille, disablePermille: shot.weapon.disablePermille, expiresTick: state.tick + m.lifeSeconds * SIM_HZ, spores: shot.spores ?? null });
-    events.push({ type: 'MissileLaunched', missile: id, from, target });
+    events.push({ type: 'MissileLaunched', missile: id, from, target, ...(shot.gun === undefined ? {} : { gun: shot.gun }) });
   }
   // A bounded sky: the oldest missiles give way past 32.
   return { ...systems, missiles: [...systems.missiles, ...added].slice(-32), nextMissile: next };

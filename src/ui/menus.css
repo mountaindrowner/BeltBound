@@ -1322,6 +1322,12 @@
   margin: 0;
 }
 
+/* M6-SIM-01: the SIM button (and its locked note) under the ship. On a landscape phone the column is about 276px tall,
+   so the ship gives up a little of its 220px floor rather than push the button below the fold. */
+.ld.workshop.stats-beside > .ws-ship:has(> #btn-sim) .ship-fig.callout {
+  min-height: 160px;
+}
+
 .ws-stats {
   display: grid;
   gap: 8px;
@@ -2292,4 +2298,22 @@ body.reduce-motion .fr-bottom-item {
     width: 384px;
     height: 384px;
   }
+}
+
+/* M6-SIM-01: the battle sim's result card, a label and a value per line (as the Advanced list). */
+dl.sim-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 12px;
+  margin: 2px 0 8px;
+}
+
+dl.sim-card dt {
+  color: var(--steel-3);
+}
+
+dl.sim-card dd {
+  margin: 0;
+  max-width: 11em;
+  text-align: right;
 }

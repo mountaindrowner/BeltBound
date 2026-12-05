@@ -1,0 +1,41 @@
+phone workshop: SIM button visible true, disabled false; button y 287-331, ship column y 63-339 (scrolls no)
+phone offer buttons: Buy & fit · −1400 | Try in sim
+phone tiers: Basic Scavenger swarm skiff | Harder Helix patrol corvette | Hardest Breaker
+phone basic detail: "Your ship flies with the Ion cannon Mk I in WEAPON-2, not bought."; start "Start round"
+phone flying: open true, sector sector.anchor.shale-belt, opponent ["enemy.scavenger.gnat"], SIM tag "SIM 0:01 / 3:00 End" visible true, station sheet open false
+phone real tick while the round flew: 78 at Start, 83 flying, 83 at the round's end (arena ticks 233)
+phone round over: outcome beaten, toast "Sim over. The damage was imaginary"
+phone card: "Beaten in 0:07 Basic · Scavenger swarm skiff Shield damage taken 26/110 Hull damage taken 0/250 Damage per second 6 Accuracy 71% WEAPON-1 Autocannon Mk I 40 damage WEAPON-2 Ion cannon Mk I 5 damage Peak heat 0% Heat lock-out 0 s Power 26/72 Flown with the Ion cannon Mk I in WEAPON-2 on trial. Buy & fit pays this yard's price. Buy & fit · −1400 Again Done"
+phone report: {"opponent":{"tier":"basic","enemies":["enemy.scavenger.gnat"],"boss":false,"capSeconds":180,"key":"basic:enemy.scavenger.gnat"},"trial":{"weapon-2":"module.weapon.ion-cannon-mk1"},"outcome":"beaten","seconds":7.766666666666667,"capSeconds":180,"shieldTaken":26,"hullTaken":0,"shieldMax":110,"hullMax":250,"dps":6,"accuracy":71,"guns":[{"slot":"weapon-1","module":"module.weapon.autocannon-mk1","damage":40},{"slot":"weapon-2","module":"module.weapon.ion-cannon-mk1","damage":5}],"peakHeatPercent":0,"lockedSeconds":0,"powerUsed":26,"powerBudget":72}
+phone real state before Start vs after the card: hash b16a78548be12e50 vs f1aa1fd8c497f73c; keys changed: ["tick"]; credits 20000 -> 20000; weapon-2 module.weapon.pulse-laser-mk1 -> module.weapon.pulse-laser-mk1; sector sector.anchor.dock-nine, docked station.anchor.dock-nine, tick 78 -> 102
+phone Buy & fit button: "Buy & fit · −1400" disabled false
+phone after Buy & fit: credits 20000 -> 18600 (paid 1400); weapon-2 module.weapon.ion-cannon-mk1; keys changed: ["revision","tick","credits","fit","fitVersion","modules","nextInstance","processedCommands","wallClockMs","messageLog"]
+phone hardest detail: "Hardest: Breaker 8:00 limit The last boss you met, at its real strength. Your ship flies as fitted. No rewards and no costs. Nothing from a round is saved. Start round"
+phone hardest flying: opponent {"tier":"hardest","enemies":["enemy.red-wake.breaker"],"boss":true,"capSeconds":480,"key":"hardest:enemy.red-wake.breaker"}, ticks 106, toast "Hardest: the worst thing in my log", boss bar "Breaker", tag "SIM 0:03 / 8:00 End"
+phone hardest card: "Stopped at 0:03 Hardest · Breaker Shield damage taken 0/110 Hull damage taken 0/250 Damage per second 0 Accuracy No shots fired WEAPON-1 Autocannon Mk I 0 damage WEAPON-2 Pulse laser Mk I 0 damage Peak heat 0% Heat lock-out 0 s Power 24/72 Again Done"
+phone hardest real state: keys changed ["tick"], hash b69361385a77dd92 vs 312af02f27323484
+phone during a round: station sheet open false, Undock reachable false
+phone locked: SIM disabled true, note "Opens after your first fight"
+phone lesson card: "PIP Why? Got it Tap SIM to test this fit against ships you have fought."
+phone lesson why: "PIP Less Got it Tap SIM to test this fit against ships you have fought. The yard's sim rig plays back my logs. Every ship we have met, at full strength. None of it is real. I checked twice."
+pc workshop: SIM button visible true, disabled false; button y 604-648, ship column y 75-656 (scrolls no)
+pc offer buttons: Buy & fit · −1400 | Try in sim
+pc tiers: Basic Scavenger swarm skiff | Harder Helix patrol corvette | Hardest Breaker
+pc basic detail: "Your ship flies with the Ion cannon Mk I in WEAPON-2, not bought."; start "Start round"
+pc flying: open true, sector sector.anchor.shale-belt, opponent ["enemy.scavenger.gnat"], SIM tag "SIM 0:01 / 3:00 End" visible true, station sheet open false
+pc real tick while the round flew: 73 at Start, 76 flying, 76 at the round's end (arena ticks 233)
+pc round over: outcome beaten, toast "Sim over. The damage was imaginary"
+pc card: "Beaten in 0:07 Basic · Scavenger swarm skiff Shield damage taken 26/110 Hull damage taken 0/250 Damage per second 6 Accuracy 71% WEAPON-1 Autocannon Mk I 40 damage WEAPON-2 Ion cannon Mk I 5 damage Peak heat 0% Heat lock-out 0 s Power 26/72 Flown with the Ion cannon Mk I in WEAPON-2 on trial. Buy & fit pays this yard's price. Buy & fit · −1400 Again Done"
+pc report: {"opponent":{"tier":"basic","enemies":["enemy.scavenger.gnat"],"boss":false,"capSeconds":180,"key":"basic:enemy.scavenger.gnat"},"trial":{"weapon-2":"module.weapon.ion-cannon-mk1"},"outcome":"beaten","seconds":7.766666666666667,"capSeconds":180,"shieldTaken":26,"hullTaken":0,"shieldMax":110,"hullMax":250,"dps":6,"accuracy":71,"guns":[{"slot":"weapon-1","module":"module.weapon.autocannon-mk1","damage":40},{"slot":"weapon-2","module":"module.weapon.ion-cannon-mk1","damage":5}],"peakHeatPercent":0,"lockedSeconds":0,"powerUsed":26,"powerBudget":72}
+pc real state before Start vs after the card: hash 0108d6b48bd7552c vs 8b31457dc99b2c9c; keys changed: ["tick"]; credits 20000 -> 20000; weapon-2 module.weapon.pulse-laser-mk1 -> module.weapon.pulse-laser-mk1; sector sector.anchor.dock-nine, docked station.anchor.dock-nine, tick 73 -> 94
+pc Buy & fit button: "Buy & fit · −1400" disabled false
+pc after Buy & fit: credits 20000 -> 18600 (paid 1400); weapon-2 module.weapon.ion-cannon-mk1; keys changed: ["revision","tick","credits","fit","fitVersion","modules","nextInstance","processedCommands","wallClockMs","messageLog"]
+pc hardest detail: "Hardest: Breaker 8:00 limit The last boss you met, at its real strength. Your ship flies as fitted. No rewards and no costs. Nothing from a round is saved. Start round"
+pc hardest flying: opponent {"tier":"hardest","enemies":["enemy.red-wake.breaker"],"boss":true,"capSeconds":480,"key":"hardest:enemy.red-wake.breaker"}, ticks 104, toast "Hardest: the worst thing in my log", boss bar "Breaker", tag "SIM 0:03 / 8:00 End"
+pc hardest card: "Stopped at 0:03 Hardest · Breaker Shield damage taken 0/110 Hull damage taken 0/250 Damage per second 0 Accuracy No shots fired WEAPON-1 Autocannon Mk I 0 damage WEAPON-2 Pulse laser Mk I 0 damage Peak heat 0% Heat lock-out 0 s Power 24/72 Again Done"
+pc hardest real state: keys changed ["tick"], hash 18d4d20e5ae8c640 vs 4b83eab61806135d
+pc during a round: station sheet open false, Undock reachable false
+pc locked: SIM disabled true, note "Opens after your first fight"
+pc lesson card: "PIP Why? Got it Tap SIM to test this fit against ships you have fought."
+pc lesson why: "PIP Less Got it Tap SIM to test this fit against ships you have fought. The yard's sim rig plays back my logs. Every ship we have met, at full strength. None of it is real. I checked twice."
+console errors: none

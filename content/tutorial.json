@@ -297,6 +297,14 @@
       "target": "extra-spot",
       "text": "Tap a padlock in the [[WORKSHOP]]. This yard opens extra spots for a fee.",
       "detail": "An opened spot stays with this ship. Each new one costs half as much again as the last.\nAnything fitted there draws power. The reactor has been informed."
+    },
+    {
+      "id": "lesson.sim",
+      "trigger": "sim-at-yard",
+      "done": null,
+      "target": "sim",
+      "text": "Tap [[SIM]] to test this fit against ships you have fought.",
+      "detail": "The yard's sim rig plays back my logs. Every ship we have met, at full strength. None of it is real. I checked twice."
     }
   ]
 }

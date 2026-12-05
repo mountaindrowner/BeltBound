@@ -217,6 +217,9 @@ export function coachPoint(content: Content, state: GameState, ctx: CoachContext
     // M6-HARDPOINTS-02: the Workshop's locked sockets (or the Open button once one is picked).
     case 'extra-spot':
       return tab('workshop', el(['button[data-open-spot]:not([disabled])', 'button[data-extra-spot]', '#ws-spots-note'], false, true));
+    // M6-SIM-01: the Workshop's SIM button.
+    case 'sim':
+      return tab('workshop', el('#btn-sim:not([disabled])'));
   }
 }
 

@@ -35,7 +35,7 @@ export function createNewGame(content: Content): GameState {
   const active = Object.fromEntries(opening.map((m) => [m.id, { stage: 0, counts: {}, done: [], missed: [], startedTick: 0 }]));
 
   return {
-    schemaVersion: 29,
+    schemaVersion: 30,
     contentVersion: def.contentVersion,
     revision: 0,
     tick: 0,
@@ -88,6 +88,7 @@ export function createNewGame(content: Content): GameState {
     messageLog: [],
     edgeRecall: null,
     pilot: defaultPilot(content.pilot),
+    hostileLog: [],
     processedCommands: [],
   };
 }
