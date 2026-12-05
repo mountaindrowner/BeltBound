@@ -217,8 +217,8 @@ describe('save schema 26: side thrusters', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
-    expect(SAVE_SCHEMA_VERSION).toBe(27);
-    expect(s.schemaVersion).toBe(27);
+    expect(SAVE_SCHEMA_VERSION).toBe(28);
+    expect(s.schemaVersion).toBe(28);
     expect(s.systems.strafe).toEqual({ readyTick: 0, side: null });
     // Everything the fight had is as written.
     expect({ ...s.systems, strafe: undefined }).toEqual(raw.systems);

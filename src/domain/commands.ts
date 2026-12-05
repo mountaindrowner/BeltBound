@@ -16,6 +16,7 @@ import { arrivalAt, enterSector, gateOpen, presentLandmarks, visibleContacts } f
 import { applyEffects, choiceBlocker, openingNode, stepMissions } from './missions.ts';
 import { cargoUsed, fail, isQuantity, type ColonyState, type DroneTask, type FleetOrder, MAX_CREDITS, ok, type GameEvent, type GameState, type Result, type TradeOrder } from './state.ts';
 import { evaluateFit, shipStats, slotBlocker } from './stats.ts';
+import { openSpotQuote, shipHull, slotTakes, sortedSpots, spotShipById } from './extra-spots.ts';
 import { addHeat, phaseBlocker, strafeBlocker } from './systems.ts';
 import { driftSide, sideKick } from './flight.ts';
 import { hostileById, withdrawWing } from './hostiles.ts';
@@ -42,6 +43,12 @@ export type Command =
   | { readonly id: string; readonly type: 'BuyModule'; readonly module: string }
   | { readonly id: string; readonly type: 'Install'; readonly slot: string; readonly instance: string; readonly expectedFitVersion: number }
   | { readonly id: string; readonly type: 'Uninstall'; readonly slot: string; readonly expectedFitVersion: number }
+  /**
+   * Have this station's shipyard open an extra spot on one of your ships for its yard fee (M6-HARDPOINTS-02): the ship
+   * being flown or one parked here. Made against the ship's fit version and the fee the Workshop showed; refused if
+   * either moved.
+   */
+  | { readonly id: string; readonly type: 'OpenExtraSpot'; readonly ship: string; readonly spot: string; readonly expectedFitVersion: number; readonly quotedPrice: number }
   | { readonly id: string; readonly type: 'Talk'; readonly contact: string }
   | { readonly id: string; readonly type: 'ResolveChoice'; readonly dialogue: string; readonly node: string; readonly choice: string }
   | { readonly id: string; readonly type: 'SkipTutorial' }
@@ -340,7 +347,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
     case 'Install': {
       if (state.dockedAt === null) return fail('not-docked', 'dock to refit');
       if (command.expectedFitVersion !== state.fitVersion) return fail('stale-fit', 'the fit changed; review it again');
-      const hull = content.hulls.get(state.hullId)!;
+      const hull = shipHull(content, state);
       const slot = hull.slots.find((s) => s.id === command.slot);
       if (!slot) return fail('unknown-slot', `no slot ${command.slot}`);
       const defId = state.modules[command.instance];
@@ -349,9 +356,9 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (Object.values(state.fit).includes(command.instance)) return fail('already-fitted', 'that module is already fitted');
       const elsewhere = state.hangar.find((sh) => Object.values(sh.fit).includes(command.instance));
       if (elsewhere) return fail('fitted-elsewhere', `that module is fitted to your ${elsewhere.name}; remove it there first`);
-      if (def.slotType !== slot.type) return fail('wrong-slot', `${def.name} needs a ${def.slotType} slot`);
+      if (!slotTakes(slot, def)) return fail('wrong-slot', `${def.name} needs a ${def.slotType} slot`);
       const others = Object.fromEntries(Object.entries(state.fit).map(([s, i]) => [s, state.modules[i]!]));
-      const blocked = slotBlocker(content, state.hullId, slot.id, def.id, others);
+      const blocked = slotBlocker(content, state.hullId, slot.id, def.id, others, state.openedSpots);
       if (blocked !== null) return fail(def.unique && !blocked.startsWith('Size') ? 'unique-module' : 'wrong-size', blocked);
       const fit = { ...state.fit, [slot.id]: command.instance };
       const check = checkFit(content, state, fit);
@@ -372,6 +379,23 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       const check = checkFit(content, state, fit);
       if (!check.ok) return check;
       return done(clampToFit(content, { ...state, fit, fitVersion: state.fitVersion + 1 }), { type: 'ModuleRemoved', slot: command.slot, module: state.modules[instance]! });
+    }
+
+    case 'OpenExtraSpot': {
+      if (typeof command.ship !== 'string' || typeof command.spot !== 'string' || !Number.isSafeInteger(command.quotedPrice) || command.quotedPrice < 0) return fail('bad-command', 'a ship, a spot and a price are required');
+      const quote = openSpotQuote(content, state, command.ship, command.spot);
+      if (quote.blocker !== null) return fail(quote.blocker.code, quote.blocker.text);
+      const ship = spotShipById(state, command.ship)!;
+      if (command.expectedFitVersion !== ship.fitVersion) return fail('stale-fit', 'the fit changed; review it again');
+      if (quote.price !== command.quotedPrice) return fail('stale-quote', `the fee is now ${quote.price!.toLocaleString('en-US')} Cr; review it again`);
+      const hull = content.hulls.get(ship.hullId)!;
+      const openedSpots = sortedSpots(hull, [...(ship.openedSpots ?? []), command.spot]);
+      const event: GameEvent = { type: 'ExtraSpotOpened', ship: command.ship, hull: hull.id, spot: command.spot, credits: quote.price! };
+      const paid = state.credits - quote.price!;
+      // The ship's hardpoints changed, so its fit version moves (a fit made against the old slots is stale).
+      if (ship.parked === null) return done(setFlag({ ...state, credits: paid, openedSpots, fitVersion: state.fitVersion + 1 }, 'did.open-spot'), event);
+      const hangar = state.hangar.map((sh) => (sh.id === command.ship ? { ...sh, openedSpots, fitVersion: sh.fitVersion + 1 } : sh));
+      return done(setFlag({ ...state, credits: paid, hangar }, 'did.open-spot'), event);
     }
 
     case 'Talk': {
@@ -675,7 +699,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (price > state.credits) return fail('insufficient-credits', `needs ${price} Cr`);
       const id = `ship.instance.${state.nextShip}`;
       const sameKind = 1 + state.hangar.filter((sh) => sh.hullId === hull.id).length + (state.hullId === hull.id ? 1 : 0);
-      const stored = { id, hullId: hull.id, name: sameKind > 1 ? `${hull.name} ${sameKind}` : hull.name, fit: {}, fitVersion: 1, hull: hull.base.hull * 1000, station: station.id, job: null };
+      const stored = { id, hullId: hull.id, name: sameKind > 1 ? `${hull.name} ${sameKind}` : hull.name, fit: {}, fitVersion: 1, openedSpots: [], hull: hull.base.hull * 1000, station: station.id, job: null };
       return done({ ...state, credits: state.credits - price, hangar: [...state.hangar, stored], nextShip: state.nextShip + 1 }, { type: 'HullBought', ship: id, hull: hull.id, credits: price });
     }
 
@@ -687,9 +711,9 @@ function execute(content: Content, state: GameState, command: Command): Exec {
       if (target.station !== station.id) return fail('elsewhere', 'that ship is parked at another station');
       if (target.job !== null) return fail('on-a-job', `the ${target.name} is out on a job: recall it first`);
       if (inYard(state, target.id)) return fail('in-yard', `the ${target.name} is in the shipyard`);
-      const targetStats = evaluateFit(content, target.hullId, Object.values(target.fit).map((i) => state.modules[i]!));
+      const targetStats = evaluateFit(content, target.hullId, Object.values(target.fit).map((i) => state.modules[i]!), Object.keys(target.fit), target.openedSpots);
       if (cargoUsed(state.cargo) > targetStats.cargoCapacity) return fail('cargo-over-capacity', `sell cargo first: the ${target.name} holds ${targetStats.cargoCapacity}`);
-      const parked = { id: state.activeShipId, hullId: state.hullId, name: state.shipName, fit: state.fit, fitVersion: state.fitVersion, hull: state.combat.hull, station: station.id, job: null };
+      const parked = { id: state.activeShipId, hullId: state.hullId, name: state.shipName, fit: state.fit, fitVersion: state.fitVersion, openedSpots: state.openedSpots, hull: state.combat.hull, station: station.id, job: null };
       const next: GameState = {
         ...state,
         activeShipId: target.id,
@@ -697,6 +721,7 @@ function execute(content: Content, state: GameState, command: Command): Exec {
         hullId: target.hullId,
         fit: target.fit,
         fitVersion: state.fitVersion + target.fitVersion + 1,
+        openedSpots: target.openedSpots,
         hangar: state.hangar.map((sh) => (sh.id === target.id ? parked : sh)),
         combat: { hull: target.hull, shield: targetStats.shieldMax * 1000, lastHitTick: state.tick, firing: false },
         mining: { active: false, accumulator: 0 },
@@ -1044,7 +1069,7 @@ function clampToFit(content: Content, state: GameState): GameState {
 }
 
 export function checkFit(content: Content, state: GameState, fit: Readonly<Record<string, string>>): Result<null> {
-  const stats = evaluateFit(content, state.hullId, Object.values(fit).map((instance) => state.modules[instance]!));
+  const stats = evaluateFit(content, state.hullId, Object.values(fit).map((instance) => state.modules[instance]!), Object.keys(fit), state.openedSpots);
   if (stats.powerUsed > stats.powerBudget) return fail('power-deficit', `needs ${stats.powerUsed} power, reactor supplies ${stats.powerBudget}`);
   if (cargoUsed(state.cargo) > stats.cargoCapacity) return fail('cargo-over-capacity', 'sell or store cargo first: the hold would overflow');
   return ok(null);

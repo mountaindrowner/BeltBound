@@ -15,7 +15,7 @@ import { shipStats } from '../../src/domain/stats.ts';
 import { consoleTarget, sealedDoors, vaultOf } from '../../src/domain/vaults.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
-import { bossFight, contentFor, pacifyFight, pilot as ttkPilot, type Loadout } from '../../tools/balance/ttk.ts';
+import { bossFight, pacifyFight, pilot as ttkPilot, type Loadout } from '../../tools/balance/ttk.ts';
 import { assertInvariants, cmd, must, openWorld, rawContent } from './helpers.ts';
 
 /**
@@ -496,8 +496,9 @@ describe('the Glassmother: limbs, telegraphs, beacons', () => {
     // there (its old third mount); the chapter 4-6 player the boss windows are measured with.
     const l: Loadout = { id: 't', chapter: 6, hull: 'hull.ragline.jackal', fit: { 'weapon-1': AC, 'weapon-2': 'module.weapon.railgun-mk1', 'extra-1': ION, 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' }, extraSpots: ['extra-1'] };
     const events: GameEvent[] = [];
-    const spotted = contentFor(shipped, l);
-    const r = bossFight(spotted, ttkPilot(spotted, l)!, GLASS, 14, 0.3, (_t, _s, e) => events.push(...e));
+    const p = ttkPilot(shipped, l)!; // opens extra-1 with the real OpenExtraSpot command at Dock Nine
+    expect(p.openedSpots).toEqual(['extra-1']);
+    const r = bossFight(shipped, p, GLASS, 14, 0.3, (_t, _s, e) => events.push(...e));
     // Masterplan §9: a boss runs 5-8 minutes (tools/balance/ttk.ts measures every fit; this is the chapter 6 baseline).
     expect(r.minutes).toBeGreaterThanOrEqual(5);
     expect(r.minutes).toBeLessThanOrEqual(8);
@@ -552,8 +553,7 @@ describe('the Glassmother: the pacify route', () => {
 
   it('the pacify pilot calms it in the real simulation without ever shooting it', { timeout: 30_000 }, () => {
     const l: Loadout = { id: 't', chapter: 6, hull: 'hull.ragline.jackal', fit: { 'weapon-1': ION, 'weapon-2': ION, 'extra-1': AC, 'utility-1': 'module.defence.thermal-sink', 'utility-2': 'module.defence.shield-booster', 'utility-3': 'module.defence.armour-tile' }, extraSpots: ['extra-1'] };
-    const spotted = contentFor(shipped, l);
-    const r = pacifyFight(spotted, ttkPilot(spotted, l)!, GLASS);
+    const r = pacifyFight(shipped, ttkPilot(shipped, l)!, GLASS); // extra-1 opened with the real command
     expect(r.outcome).toBe('pacified');
     expect(r.minutes).toBeGreaterThan(2);
     expect(r.minutes).toBeLessThan(8);
@@ -813,7 +813,7 @@ describe('save schema 19', () => {
     if (!d.ok) throw new Error(d.detail);
     const s = d.value.state;
     expect(s.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
-    expect(SAVE_SCHEMA_VERSION).toBe(27);
+    expect(SAVE_SCHEMA_VERSION).toBe(28);
     expect(s.edgeRecall).toBeNull();
     expect(s.messageLog).toEqual([]);
     expect(s.fauna).toEqual(NO_FAUNA);

@@ -3,6 +3,7 @@ import { colonyAt } from '../../src/domain/colony.ts';
 import { applyCommand, brokerOffer, type Command } from '../../src/domain/commands.ts';
 import type { Content } from '../../src/domain/content-types.ts';
 import type { FlightInput } from '../../src/domain/flight.ts';
+import { openSpotQuote, shipHull } from '../../src/domain/extra-spots.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import { cargoUsed, type GameEvent, type GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
@@ -33,6 +34,9 @@ export interface Milestones {
   mediumHull?: number;
   bigHull?: number;
   heavyHull?: number;
+  /** M6-HARDPOINTS-02: first time docked at a yard with a locked spot on the flown ship and the fee in hand; first spot opened. */
+  spotAffordable?: number;
+  firstSpot?: number;
 }
 
 export interface RunResult {
@@ -49,6 +53,8 @@ export interface RunResult {
   readonly ttk: Record<string, number[]>;
   /** The longest stretch, in minutes, between purchases or milestones (masterplan: no repetitive stretch over 30 minutes). */
   readonly longestFlat: number;
+  /** M6-HARDPOINTS-02: per hull flown, the first minute the pilot was docked at a yard with its next spot's fee in hand. */
+  readonly spotAffordable: Readonly<Record<string, number>>;
   /** Minutes at which each purchase happened, in order. */
   readonly purchases: { readonly what: string; readonly minute: number }[];
 }
@@ -147,7 +153,8 @@ interface Plan {
   readonly name: string;
   /** Upgrades bought in order when affordable with a cushion. */
   /** Bought in order when affordable with a cushion; a new hull gets every mining slot filled with Mk II lasers and a rack. */
-  readonly upgrades: readonly ({ readonly kind: 'module'; readonly module: string; readonly slot: string; readonly replace?: boolean } | { readonly kind: 'hull'; readonly hull: string })[];
+  /** A `spot` upgrade opens an extra spot at the yard (OpenExtraSpot, M6-HARDPOINTS-02) and fits `module` there (a spare one first). */
+  readonly upgrades: readonly ({ readonly kind: 'module'; readonly module: string; readonly slot: string; readonly replace?: boolean } | { readonly kind: 'hull'; readonly hull: string } | { readonly kind: 'spot'; readonly spot: string; readonly module: string })[];
   readonly contracts: boolean;
   readonly colony: boolean;
   readonly hunt: boolean;
@@ -187,7 +194,11 @@ export const PLANS: Readonly<Record<string, Plan>> = {
   },
   hunter: {
     name: 'hunter',
-    upgrades: [{ kind: 'module', module: 'module.weapon.pulse-laser-mk1', slot: 'weapon-1', replace: true }],
+    // The pulse laser replaces the starter autocannon; then the Kestrel's first extra spot (500 Cr) takes that spare gun.
+    upgrades: [
+      { kind: 'module', module: 'module.weapon.pulse-laser-mk1', slot: 'weapon-1', replace: true },
+      { kind: 'spot', spot: 'extra-1', module: 'module.weapon.autocannon-mk1' },
+    ],
     contracts: false,
     // Raiders only come once there is a claim worth raiding: hunters stake one, then patrol.
     colony: true,
@@ -211,6 +222,7 @@ export function play(content: Content, planName: string, seed: number, minutes: 
   const ttk: Record<string, number[]> = {};
   const worthSamples: number[] = [];
   const purchases: { what: string; minute: number }[] = [];
+  const spotAffordable: Record<string, number> = {};
   let engagedAt: { id: string; def: string; tick: number } | null = null;
   let upgradeIndex = 0;
   let wait = 0;
@@ -315,10 +327,29 @@ export function play(content: Content, planName: string, seed: number, minutes: 
           else if (board[0]) sim.cmd({ type: 'DeclineContract', contract: board[0].id });
         }
       }
+      // When could this pilot first pay for an extra spot on the ship it flies (whether or not its plan buys one)?
+      const locked = shipHull(content, sim.s).extraMounts.find((m) => !sim.s.openedSpots.includes(m.id));
+      if (locked && openSpotQuote(content, sim.s, sim.s.activeShipId, locked.id).blocker === null) {
+        stamp('spotAffordable');
+        spotAffordable[sim.s.hullId] ??= sim.tick / TICKS_PER_MINUTE;
+      }
       const next = plan.upgrades[upgradeIndex];
       if (next) {
         const cushion = 150;
-        if (next.kind === 'module') {
+        if (next.kind === 'spot') {
+          const quote = openSpotQuote(content, sim.s, sim.s.activeShipId, next.spot);
+          const spare = (): string | undefined => Object.entries(sim.s.modules).find(([i, d]) => d === next.module && !Object.values(sim.s.fit).includes(i) && !sim.s.hangar.some((h) => Object.values(h.fit).includes(i)))?.[0];
+          const extra = spare() === undefined ? content.modules.get(next.module)!.price : 0;
+          if (quote.blocker === null && quote.price !== null && sim.s.credits >= quote.price + extra + cushion && sim.cmd({ type: 'OpenExtraSpot', ship: sim.s.activeShipId, spot: next.spot, expectedFitVersion: sim.s.fitVersion, quotedPrice: quote.price })) {
+            stamp('firstSpot');
+            purchases.push({ what: `extra spot ${next.spot}`, minute: sim.tick / TICKS_PER_MINUTE });
+            if (spare() === undefined) sim.cmd({ type: 'BuyModule', module: next.module });
+            const inst = spare();
+            if (inst) sim.cmd({ type: 'Install', slot: next.spot, instance: inst, expectedFitVersion: sim.s.fitVersion });
+            progress();
+            upgradeIndex++;
+          }
+        } else if (next.kind === 'module') {
           const price = content.modules.get(next.module)!.price;
           if (sim.s.credits >= price + cushion && sim.cmd({ type: 'BuyModule', module: next.module })) {
             const inst = Object.entries(sim.s.modules).filter(([, d]) => d === next.module).map(([i]) => i).find((i) => !Object.values(sim.s.fit).includes(i))!;
@@ -455,7 +486,7 @@ export function play(content: Content, planName: string, seed: number, minutes: 
   }
   worthSamples.push(worth(content, sim.s));
   longestFlat = Math.max(longestFlat, (sim.tick - lastProgressTick) / TICKS_PER_MINUTE);
-  return { agent: planName, seed, minutes, worth: worthSamples, credits: sim.s.credits, milestones, income, losses, ttk, longestFlat, purchases };
+  return { agent: planName, seed, minutes, worth: worthSamples, credits: sim.s.credits, milestones, income, losses, ttk, longestFlat, purchases, spotAffordable };
 }
 
 /** Hunters only stake the claim (to draw raiders); they build nothing. */

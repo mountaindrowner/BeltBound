@@ -202,7 +202,7 @@ function chapterThreeDone(credits = 20_000): GameState {
   s = flyTo(content, s, home.x, home.y, home.manageRadius - 25);
   s = must(content, s, { type: 'Claim', site: HOME_SITE });
   const modules = { ...s.modules, 'module-instance.80': 'module.utility.cargo-rack', 'module-instance.81': AC, 'module-instance.82': PL, 'module-instance.83': ION };
-  const jackal: StoredShip = { id: 'ship.instance.3', hullId: 'hull.ragline.jackal', name: 'Jackal', fit: { 'weapon-1': 'module-instance.81', 'weapon-2': 'module-instance.82' }, fitVersion: 1, hull: 250_000, station: crownWatch.id, job: null };
+  const jackal: StoredShip = { id: 'ship.instance.3', hullId: 'hull.ragline.jackal', name: 'Jackal', fit: { 'weapon-1': 'module-instance.81', 'weapon-2': 'module-instance.82' }, fitVersion: 1, openedSpots: [], hull: 250_000, station: crownWatch.id, job: null };
   s = { ...s, credits, modules, fit: { ...s.fit, 'utility-1': 'module-instance.80' }, fitVersion: s.fitVersion + 1, hangar: [jackal], nextShip: 4 };
   // Every flag chapters 1–3 reward (a save is filled in with them on load), and how 3.3 went.
   const rewarded = Object.fromEntries(CHAPTERS_1_3.flatMap((m) => content.missions.get(m)!.rewards.flatMap((e) => (e.type === 'flag' ? [[e.key, true] as const] : []))));

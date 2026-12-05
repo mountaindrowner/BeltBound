@@ -7,7 +7,24 @@ import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
+import { openSpotQuote } from '../../src/domain/extra-spots.ts';
 import { must, openWorld } from './helpers.ts';
+
+/**
+ * The pilot's ship with an extra spot opened through the real OpenExtraSpot command (M6-HARDPOINTS-02) at Dock Nine's
+ * shipyard: the boss-window tests fly the intended chapter 4-6 Jackal, which has bought one. A test shortcut takes the
+ * ship to the yard and back (it is put back where it was, sector, dock and all) and pays the fee from credits it is
+ * given first, so the fight starts with the same credits; the purchase itself is the command's, refusals and all.
+ */
+export function boughtSpot(content: Content, s0: GameState, spot: string): GameState {
+  const yard = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
+  const atYard: GameState = { ...s0, sectorId: 'sector.anchor.dock-nine', dockedAt: yard.id };
+  const price = openSpotQuote(content, { ...atYard, credits: Number.MAX_SAFE_INTEGER }, s0.activeShipId, spot).price;
+  if (price === null) throw new Error(`no yard fee for ${spot}`);
+  const paid = must(content, { ...atYard, credits: s0.credits + price }, { type: 'OpenExtraSpot', ship: s0.activeShipId, spot, expectedFitVersion: s0.fitVersion, quotedPrice: price });
+  if (paid.credits !== s0.credits) throw new Error('the yard fee was not what it quoted');
+  return { ...paid, sectorId: s0.sectorId, dockedAt: s0.dockedAt };
+}
 
 /** The Breaker's post for these tests: open space in the Shale Belt (no station, so no safe zone). */
 export const POST = { id: 'encounter.test-breaker', enemy: 'enemy.red-wake.breaker', sector: 'sector.anchor.shale-belt', x: -1200, y: 300, radius: 600, hullPermille: 1000 } as const;

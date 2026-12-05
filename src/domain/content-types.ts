@@ -167,17 +167,18 @@ export interface HullDef {
    */
   readonly strafe: StrafeDef | null;
   /**
-   * Extra spots (M6-HARDPOINTS-01, the owner's Hardpoint Grid "extra" marks): hardpoints a shipyard could fit a gun to
-   * later, for a price. PLANNED ONLY: nothing in the game can fit them yet (the shipyard rules are an open owner
-   * question); they are hull data with arcs so that work can start from them. Empty for most content.
+   * Extra spots (M6-HARDPOINTS-01, the owner's Hardpoint Grid "extra" marks): hardpoints a station shipyard opens for a
+   * yard fee (M6-HARDPOINTS-02, src/domain/extra-spots.ts). Each ship keeps a record of the spots opened on it; an
+   * opened spot is an ordinary weapon slot (`withOpenedSpots`, src/domain/arcs.ts).
    */
   readonly extraMounts: readonly ExtraMountDef[];
 }
 
 /**
- * A planned extra hardpoint (see `HullDef.extraMounts`): not a slot, nothing can be fitted to it yet. Once a shipyard
- * opens it (M6-HARDPOINTS-02, owner 2026-12-05: "We should be able to upgrade it", for a fee) it becomes an ordinary
- * weapon slot with this id, mount, position and arcs (`withOpenedSpots`, src/domain/arcs.ts).
+ * An extra hardpoint (see `HullDef.extraMounts`): not a slot until a shipyard opens it on a ship (M6-HARDPOINTS-02,
+ * owner 2026-12-05: "We should be able to upgrade it", for a fee). Then it is an ordinary weapon slot with this id,
+ * mount, position and arcs (`withOpenedSpots`, src/domain/arcs.ts), which also takes the modules the yard rules list
+ * (`ExtraSpotRulesDef.alsoTakes`).
  */
 export interface ExtraMountDef {
   readonly id: string;
@@ -213,6 +214,12 @@ export interface HullSlotDef {
    */
   readonly clear?: readonly ArcDef[] | undefined;
   readonly arcs?: readonly ArcDef[] | undefined;
+  /**
+   * An opened extra spot (M6-HARDPOINTS-02): module families it takes besides its own `type`'s (point defence on any
+   * spot, a mining laser on a fixed spot near the nose; content/shipyard.json `extraSpots.alsoTakes`). Absent on a
+   * hull's own slots.
+   */
+  readonly alsoTakes?: readonly string[] | undefined;
 }
 
 export interface StationDef {
@@ -1330,7 +1337,7 @@ export interface PortraitDef {
  * name against the state and the open screen into a concrete highlight: a world object, a HUD
  * or panel element, or the thumbstick zone.
  */
-export const COACH_TARGETS = ['none', 'stick', 'asteroid', 'mine', 'dock', 'sell', 'fit', 'talk', 'claim', 'manage', 'build', 'recipe', 'unload', 'advice', 'drones', 'attack', 'scan', 'deep-scan', 'map', 'jump', 'journal', 'comms', 'contracts', 'standing', 'hangar', 'best-run', 'terms', 'tow', 'boss', 'expedition', 'escrow', 'band', 'yard'] as const;
+export const COACH_TARGETS = ['none', 'stick', 'asteroid', 'mine', 'dock', 'sell', 'fit', 'talk', 'claim', 'manage', 'build', 'recipe', 'unload', 'advice', 'drones', 'attack', 'scan', 'deep-scan', 'map', 'jump', 'journal', 'comms', 'contracts', 'standing', 'hangar', 'best-run', 'terms', 'tow', 'boss', 'expedition', 'escrow', 'band', 'yard', 'extra-spot'] as const;
 export type CoachTarget = (typeof COACH_TARGETS)[number];
 
 /** Named state tests a lesson is triggered or completed by (implemented in tutorial.ts; content may only name these). */
@@ -1344,6 +1351,8 @@ export const LESSON_CONDITIONS = [
   'two-jobs', 'comms-waiting', 'comms-opened', 'board-here', 'contract-taken', 'standing-changed', 'second-ship', 'ship-crewed', 'markets-known',
   'second-claim-ready', 'has-second-colony', 'has-trade-dock', 'route-set', 'has-fusion',
   'expedition-offered', 'expedition-launched', 'band-incoming', 'escort-offered', 'escort-hired', 'has-shipyard', 'hull-queued',
+  // M6-HARDPOINTS-02: docked at a station shipyard with a ship that has a locked extra spot; a spot opened.
+  'spots-at-yard', 'spot-opened',
 ] as const;
 export type LessonCondition = (typeof LESSON_CONDITIONS)[number];
 
@@ -1565,6 +1574,22 @@ export interface ShipyardDef {
   readonly plans: ReadonlyMap<string, HullPlanDef>;
   /** Masterplan §5 salvage: "common hulls require ~40% of normal parts value, rare hulls ~60%". */
   readonly restoration: { readonly belowPermille: number; readonly commonPermille: number; readonly rarePermille: number; readonly secondsPermille: number; readonly rare: readonly string[] };
+  /** Opening extra spots at a station shipyard (M6-HARDPOINTS-02); null = no yard opens them. */
+  readonly extraSpots: ExtraSpotRulesDef | null;
+}
+
+/**
+ * The yard fee for opening a hull's extra spot (M6-HARDPOINTS-02, src/domain/extra-spots.ts `extraSpotPrice`): the
+ * larger of the class floor and `listPermille` of the hull's list price, times `stepPermille` for each spot already
+ * opened on that ship, rounded to the nearest `roundTo`. Then the station's standing price, like every yard service.
+ */
+export interface ExtraSpotRulesDef {
+  readonly listPermille: number;
+  readonly floors: Readonly<Record<HullClass, number>>;
+  readonly stepPermille: number;
+  readonly roundTo: number;
+  /** Module families an opened spot takes besides guns, and on which mounts. */
+  readonly alsoTakes: readonly { readonly families: readonly string[]; readonly mounts: readonly HullMountKind[] }[];
 }
 
 export interface ScenariosDef {

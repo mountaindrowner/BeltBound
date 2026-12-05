@@ -4,6 +4,7 @@ import { defencesFor, type Defences } from './damage.ts';
 import { SIM_HZ } from './clock.ts';
 import type { FlightProfile } from './flight.ts';
 import type { GameState } from './state.ts';
+import { hullOf, slotTakes } from './extra-spots.ts';
 
 /** One fitted gun: the slot it sits in (its mount and art anchor), its module and its profile. */
 export interface FittedWeapon {
@@ -92,9 +93,9 @@ export function sizesFor(content: Content, hullClass: HullClass): readonly Modul
  * Single source of truth for what a fit does. Used by the simulation, by
  * fitting validation and by UI previews (dry runs), so they can never disagree.
  */
-export function evaluateFit(content: Content, hullId: string, fittedModuleIds: readonly string[], slots: readonly string[] = []): ShipStats {
-  const hull = content.hulls.get(hullId);
-  if (!hull) throw new Error(`unknown hull ${hullId}`);
+export function evaluateFit(content: Content, hullId: string, fittedModuleIds: readonly string[], slots: readonly string[] = [], openedSpots: readonly string[] = []): ShipStats {
+  // The hull with the ship's opened extra spots (M6-HARDPOINTS-02): a gun in one fires from its mount and arcs.
+  const hull = hullOf(content, hullId, openedSpots);
   const rules = content.combat;
   let cargo = hull.base.cargo;
   let powerUsed = 0;
@@ -200,8 +201,8 @@ export function fittedModuleIds(state: Pick<GameState, 'fit' | 'modules'>): stri
   });
 }
 
-export function shipStats(content: Content, state: Pick<GameState, 'hullId' | 'fit' | 'modules'>): ShipStats {
-  return evaluateFit(content, state.hullId, fittedModuleIds(state), fittedSlots(state));
+export function shipStats(content: Content, state: Pick<GameState, 'hullId' | 'fit' | 'modules'> & { readonly openedSpots?: readonly string[] | undefined }): ShipStats {
+  return evaluateFit(content, state.hullId, fittedModuleIds(state), fittedSlots(state), state.openedSpots ?? []);
 }
 
 /**
@@ -209,12 +210,13 @@ export function shipStats(content: Content, state: Pick<GameState, 'hullId' | 'f
  * mapped to module ids), or null: slot family, size rating, and one-per-ship modules. The Install command and
  * the Workshop share it (masterplan §06.2 "incompatible modules explain the reason").
  */
-export function slotBlocker(content: Content, hullId: string, slotId: string, moduleId: string, others: Readonly<Record<string, string>>): string | null {
-  const hull = content.hulls.get(hullId);
+export function slotBlocker(content: Content, hullId: string, slotId: string, moduleId: string, others: Readonly<Record<string, string>>, openedSpots: readonly string[] = []): string | null {
+  const hull = content.hulls.has(hullId) ? hullOf(content, hullId, openedSpots) : undefined;
   const def = content.modules.get(moduleId);
   const slot = hull?.slots.find((s) => s.id === slotId);
   if (!hull || !def || !slot) return 'Unknown slot or module';
-  if (def.slotType !== slot.type) return `${def.name} needs a ${def.slotType} slot`;
+  // An opened extra spot also takes point defence, and a mining laser on a fixed spot (M6-HARDPOINTS-02).
+  if (!slotTakes(slot, def)) return `${def.name} needs a ${def.slotType} slot`;
   const sizes = sizesFor(content, hull.class);
   if (!sizes.includes(def.size)) return `Size ${def.size}: needs a ${def.size === 'L' ? 'heavy or capital' : 'medium or larger'} hull (the ${hull.name} takes size ${sizes.join('/')})`;
   if (def.unique && Object.entries(others).some(([s, m]) => s !== slotId && content.modules.get(m)?.family === def.family)) return `Only one ${content.modules.get(def.family)?.name ?? def.name} per ship`;

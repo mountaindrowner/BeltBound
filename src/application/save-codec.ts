@@ -5,6 +5,8 @@ import { routeBlocker } from '../domain/trade-dock.ts';
 import { SIM_HZ } from '../domain/clock.ts';
 import { cargoUsed, fail, NO_FAUNA, NO_INDUSTRY, ok, type AsteroidState, type GameState, type Result } from '../domain/state.ts';
 import { evaluateFit } from '../domain/stats.ts';
+import { shipHull, slotTakes, sortedSpots } from '../domain/extra-spots.ts';
+import { withOpenedSpots } from '../domain/arcs.ts';
 import { MAX_ACCEPTED } from '../domain/contracts.ts';
 import { lessonsAlreadyLearned } from '../domain/tutorial.ts';
 import { MAX_WING } from '../domain/hostiles.ts';
@@ -62,9 +64,12 @@ import { falserockGroup, falserockPlan, MOON_ROCK } from '../domain/falserocks.t
  * 26 = side thrusters (M6-COMBAT-04): `systems.strafe` holds when STRAFE is ready again and the side of the last kick
  *      (null before the first). Older saves start ready, with no kick yet. Misses themselves save nothing: every roll
  *      is a stateless hash of the seed, the tick and the shooter.
+ * 27 = the owner's hardpoints (M6-HARDPOINTS-01): same fields; a fit on a slot its hull lost goes to storage.
+ * 28 = extra spots bought at a shipyard (M6-HARDPOINTS-02): `openedSpots` on the flown ship and on every hangar
+ *      ship, the spot ids opened on it in the hull's order. Older saves have none opened.
  * Every shipped version keeps a migration and a fixture in tests/fixtures.
  */
-export const SAVE_SCHEMA_VERSION = 27;
+export const SAVE_SCHEMA_VERSION = 28;
 
 /** On-disk wrapper (masterplan §05.3). The checksum catches corruption, not tampering. */
 export interface SnapshotEnvelope {
@@ -440,7 +445,18 @@ const stateV26Schema = z.strictObject(stateV26Shape);
  * Schema 27 (M6-HARDPOINTS-01): the same fields. The owner's hardpoints changed how many gun and mining slots some
  * hulls have; a v26 fit may name a slot its hull no longer has, and the migration moves that module to storage.
  */
-const stateSchema = z.strictObject({ ...stateV26Shape, schemaVersion: z.literal(27) });
+const stateV27Schema = z.strictObject({ ...stateV26Shape, schemaVersion: z.literal(27) });
+/**
+ * Schema 28 (M6-HARDPOINTS-02): the extra spots a shipyard opened on each ship (`openedSpots`, the flown ship's at the
+ * top level, each parked ship's on it). Which ids a hull has is checked after parsing, against content.
+ */
+const openedSpotsSchema = z.array(z.string().regex(/^extra-\d+$/)).max(12);
+const stateSchema = z.strictObject({
+  ...stateV26Shape,
+  schemaVersion: z.literal(28),
+  openedSpots: openedSpotsSchema,
+  hangar: z.array(z.strictObject({ ...storedShipSchema.shape, openedSpots: openedSpotsSchema, job: z.strictObject({ ...fleetJob.shape, order: fleetOrderV16 }).nullable() })).max(16),
+});
 
 /**
  * Deterministic migrations, oldest first. Each takes a validated older payload
@@ -563,7 +579,7 @@ function migrateV13toV14(v13: z.infer<typeof stateV13Schema>, content: Content):
   // The lesson rules read today's state shape: the one colony is shown to them as a one-element list.
   const colonies = v13.colony === null ? [] : [{ ...v13.colony, id: 'colony.1', buildings: v13.colony.buildings.map((b) => ({ ...b, route: null, yard: null })) }];
   // (The chapter 5 lessons read expeditions and the industry state, which v13 saves never had.)
-  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 27, colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
+  const lessons = lessonsAlreadyLearned(content, { ...(v13 as unknown as GameState), schemaVersion: 28, openedSpots: [], colonies, tutorial, expeditions: [], industry: NO_INDUSTRY, fauna: NO_FAUNA, vaults: [], messageLog: [], edgeRecall: null, pilot: defaultPilot(content.pilot) });
   return { ...v13, schemaVersion: 14, tutorial: { ...tutorial, lessons } };
 }
 
@@ -753,7 +769,7 @@ export function fitOnHull(content: Content, hullId: string, fit: Readonly<Record
   return { fit: kept, fitVersion: stored.length > 0 ? fitVersion + 1 : fitVersion, stored };
 }
 
-function migrateV26toV27(v26: z.infer<typeof stateV26Schema>, content: Content): z.infer<typeof stateSchema> {
+function migrateV26toV27(v26: z.infer<typeof stateV26Schema>, content: Content): z.infer<typeof stateV27Schema> {
   // v27 (M6-HARDPOINTS-01): hulls take the owner's hardpoints. A gun or mining laser fitted to a slot its hull lost
   // (the Chimera's guns 3-6, the Worldbreaker's guns 3-4 and mining lasers 5-6, the Jackal's third gun...) is taken
   // off and kept in storage, on the ship being flown and on every ship in the hangar. Nothing is sold or lost.
@@ -763,6 +779,11 @@ function migrateV26toV27(v26: z.infer<typeof stateV26Schema>, content: Content):
     return { ...sh, fit: f.fit, fitVersion: f.fitVersion };
   });
   return { ...v26, schemaVersion: 27, fit: flown.fit, fitVersion: flown.fitVersion, hangar };
+}
+
+function migrateV27toV28(v27: z.infer<typeof stateV27Schema>): z.infer<typeof stateSchema> {
+  // v28 (M6-HARDPOINTS-02): extra spots can be bought at a shipyard. No ship had any opened before.
+  return { ...v27, schemaVersion: 28, openedSpots: [], hangar: v27.hangar.map((sh) => ({ ...sh, openedSpots: [] })) };
 }
 
 /** Generated rock layouts, once per content and sector (a save writes and reads them for every sector it holds). */
@@ -829,7 +850,7 @@ function expandRocks(content: Content, saved: z.infer<typeof stateSchema>): Resu
   });
 }
 
-const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateSchema } as const;
+const SCHEMAS = { 1: stateV1Schema, 2: stateV2Schema, 3: stateV3Schema, 4: stateV4Schema, 5: stateV5Schema, 6: stateV6Schema, 7: stateV7Schema, 8: stateV8Schema, 9: stateV9Schema, 10: stateV10Schema, 11: stateV11Schema, 12: stateV12Schema, 13: stateV13Schema, 14: stateV14Schema, 15: stateV15Schema, 16: stateV16Schema, 17: stateV17Schema, 18: stateV18Schema, 19: stateV19Schema, 20: stateV20Schema, 21: stateV21Schema, 22: stateV22Schema, 23: stateV23Schema, 24: stateV24Schema, 25: stateV25Schema, 26: stateV26Schema, 27: stateV27Schema, 28: stateSchema } as const;
 
 /** One migration step from version `from` to `from + 1`. The input has been validated against its own version's schema. */
 function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Content): unknown {
@@ -860,6 +881,7 @@ function migrateStep(from: number, s: unknown, savedAtUtcMs: number, content: Co
     case 24: return migrateV24toV25(s as z.infer<typeof stateV24Schema>, content);
     case 25: return migrateV25toV26(s as z.infer<typeof stateV25Schema>);
     case 26: return migrateV26toV27(s as z.infer<typeof stateV26Schema>, content);
+    case 27: return migrateV27toV28(s as z.infer<typeof stateV27Schema>);
     default: throw new Error(`no migration from save schema ${from}`);
   }
 }
@@ -974,16 +996,24 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
   if (new Set(everyFitted).size !== everyFitted.length) return fail('invalid', 'a module is fitted twice');
   const shipIds = [state.activeShipId, ...state.hangar.map((sh) => sh.id)];
   if (new Set(shipIds).size !== shipIds.length) return fail('invalid', 'duplicate ship ids');
+  // Opened extra spots (M6-HARDPOINTS-02): each one the hull's own, once, in the hull's order.
+  const spotsOk = (hullId: string, ids: readonly string[]): boolean => {
+    const h = content.hulls.get(hullId);
+    return h !== undefined && withOpenedSpots(h, ids) !== null && sortedSpots(h, ids).join() === ids.join();
+  };
+  if (!spotsOk(state.hullId, state.openedSpots)) return fail('invalid', 'the extra spots of your ship do not match its hull');
   for (const sh of state.hangar) {
-    const h = content.hulls.get(sh.hullId);
-    if (!h) return fail('unknown-content', `save references unknown hull ${sh.hullId}`);
+    const h0 = content.hulls.get(sh.hullId);
+    if (!h0) return fail('unknown-content', `save references unknown hull ${sh.hullId}`);
+    if (!spotsOk(sh.hullId, sh.openedSpots)) return fail('invalid', `the extra spots of your ${sh.name} do not match its hull`);
+    const h = shipHull(content, sh);
     if (![...content.sectors.values()].some((sec) => sec.stations.some((st) => st.id === sh.station))) return fail('invalid', 'a ship is parked at an unknown station');
     for (const [slot, instance] of Object.entries(sh.fit)) {
       const def = content.modules.get(state.modules[instance] ?? '');
       const sl = h.slots.find((x) => x.id === slot);
-      if (!def || !sl || def.slotType !== sl.type) return fail('invalid', `the fit of your ${sh.name} is inconsistent`);
+      if (!def || !sl || !slotTakes(sl, def)) return fail('invalid', `the fit of your ${sh.name} is inconsistent`);
     }
-    const st = evaluateFit(content, sh.hullId, Object.values(sh.fit).map((i) => state.modules[i]!));
+    const st = evaluateFit(content, sh.hullId, Object.values(sh.fit).map((i) => state.modules[i]!), Object.keys(sh.fit), sh.openedSpots);
     if (st.powerUsed > st.powerBudget) return fail('invalid', `the fit of your ${sh.name} exceeds its reactor`);
     if (sh.hull === 0 || sh.hull > st.hullMax * 1000) return fail('invalid', `the hull of your ${sh.name} is out of range`);
     if (sh.job !== null) {
@@ -996,12 +1026,13 @@ export function decodeSave(text: string, content: Content): Result<DecodedSave> 
       if (Object.values(j.cargo).reduce((a, b) => a + b, 0) > st.cargoCapacity) return fail('invalid', `your ${sh.name} carries more than it can`);
     }
   }
+  const flownHull = shipHull(content, state);
   for (const [slot, instance] of fitted) {
-    const s = hull.slots.find((x) => x.id === slot);
+    const s = flownHull.slots.find((x) => x.id === slot);
     const def = content.modules.get(state.modules[instance] ?? '');
-    if (!s || !def || def.slotType !== s.type) return fail('invalid', 'fit is inconsistent with the hull');
+    if (!s || !def || !slotTakes(s, def)) return fail('invalid', 'fit is inconsistent with the hull');
   }
-  const stats = evaluateFit(content, state.hullId, fitted.map(([, i]) => state.modules[i]!));
+  const stats = evaluateFit(content, state.hullId, fitted.map(([, i]) => state.modules[i]!), fitted.map(([s]) => s), state.openedSpots);
   if (stats.powerUsed > stats.powerBudget || cargoUsed(state.cargo) > stats.cargoCapacity) return fail('invalid', 'fit or cargo exceeds ship limits');
   if (state.dockedAt !== null && !sector.stations.some((s) => s.id === state.dockedAt)) return fail('invalid', 'docked at an unknown station');
   for (const s of [...content.sectors.values()].flatMap((x) => x.stations)) if (!state.markets[s.id]) return fail('invalid', 'market data is missing');

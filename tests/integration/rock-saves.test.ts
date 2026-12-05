@@ -44,11 +44,11 @@ describe('save schema 24: rock fields saved as changes', () => {
     expect(rocksOf(raw).filter((a) => a.remaining === 0).length).toBeGreaterThan(20);
     expect(rocksOf(raw).filter((a) => a.loose !== undefined)).toHaveLength(1);
     const s = load(text);
-    expect(SAVE_SCHEMA_VERSION).toBe(27);
-    expect(s.schemaVersion).toBe(27);
+    expect(SAVE_SCHEMA_VERSION).toBe(28);
+    expect(s.schemaVersion).toBe(28);
     // Nothing moves: the whole state, every rock list included, is the v23 save as written.
-    // (v25 added the Falserocks to `fauna`, checked in falserocks.test.ts; v26 the side thrusters, in strafe.test.ts.)
-    expect({ ...s, schemaVersion: 23, fauna: (raw as Record<string, unknown>)['fauna'], systems: { ...s.systems, strafe: undefined }, markets: withoutNewListings(s.markets) }).toEqual(raw);
+    // (v25 added the Falserocks to `fauna`, checked in falserocks.test.ts; v26 the side thrusters, in strafe.test.ts; v28 the opened extra spots, in extra-spots.test.ts.)
+    expect({ ...s, schemaVersion: 23, fauna: (raw as Record<string, unknown>)['fauna'], systems: { ...s.systems, strafe: undefined }, openedSpots: undefined, hangar: s.hangar.map((sh) => ({ ...sh, openedSpots: undefined })), markets: withoutNewListings(s.markets) }).toEqual(raw);
     assertInvariants(content, s);
     // Written again it is a fraction of the size, and loads back to the same state.
     const again = encodeSave(s, 9, 1, content);

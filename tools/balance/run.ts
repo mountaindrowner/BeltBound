@@ -49,11 +49,11 @@ if (!isMainThread) {
   const contentHash = hash.digest('hex').slice(0, 12);
 
   mkdirSync(join(ROOT, 'docs/balance'), { recursive: true });
-  const csv = ['commit,content_hash,agent,seed,minutes,worth_30,worth_60,worth_90,mining,contracts,bounties,drones,first_sale,first_upgrade,second_ship,medium_hull,big_hull,first_drone,first_contract,first_kill,tows,longest_flat'];
+  const csv = ['commit,content_hash,agent,seed,minutes,worth_30,worth_60,worth_90,mining,contracts,bounties,drones,first_sale,first_upgrade,second_ship,medium_hull,big_hull,first_drone,first_contract,first_kill,tows,longest_flat,spot_affordable,first_spot'];
   const at = (r: RunResult, min: number): number | '' => r.worth[Math.floor(min / 5)] ?? '';
   const m = (v: number | undefined): string => (v === undefined ? '' : v.toFixed(1));
   for (const r of results) {
-    csv.push([commit, contentHash, r.agent, r.seed, r.minutes, at(r, 30), at(r, 60), at(r, 90), r.income.mining, r.income.contracts, r.income.bounties, r.income.drones, m(r.milestones.firstSale), m(r.milestones.firstUpgrade), m(r.milestones.secondShip), m(r.milestones.mediumHull), m(r.milestones.bigHull), m(r.milestones.firstDrone), m(r.milestones.firstContract), m(r.milestones.firstKill), r.losses.tows, r.longestFlat.toFixed(1)].join(','));
+    csv.push([commit, contentHash, r.agent, r.seed, r.minutes, at(r, 30), at(r, 60), at(r, 90), r.income.mining, r.income.contracts, r.income.bounties, r.income.drones, m(r.milestones.firstSale), m(r.milestones.firstUpgrade), m(r.milestones.secondShip), m(r.milestones.mediumHull), m(r.milestones.bigHull), m(r.milestones.firstDrone), m(r.milestones.firstContract), m(r.milestones.firstKill), r.losses.tows, r.longestFlat.toFixed(1), m(r.milestones.spotAffordable), m(r.milestones.firstSpot)].join(','));
   }
   writeFileSync(join(ROOT, 'docs/balance/runs.csv'), `${csv.join('\n')}\n`);
 
@@ -76,14 +76,27 @@ if (!isMainThread) {
   lines.push('');
   lines.push('Values are median (10th–90th percentile) across seeds. Net worth is credits, the hold at reference price and every owned ship at the Dock Nine broker\'s price. Credits/hour is the gain in net worth over the first hour.');
   lines.push('');
-  lines.push('| Agent | Credits/hour, first 60 min | Net worth at 30 / 60 min | First sale (min) | First upgrade | Second ship | Medium hull | 18k+ hull | First drone | Tows |');
-  lines.push('|---|---|---|---|---|---|---|---|---|---|');
+  lines.push('"Spot affordable" is the first minute the pilot is docked at a yard with a locked extra spot on the ship it flies and the fee in hand (M6-HARDPOINTS-02); only the hunter\'s plan buys one (the Kestrel\'s first spot, for its spare autocannon).');
+  lines.push('');
+  lines.push('| Agent | Credits/hour, first 60 min | Net worth at 30 / 60 min | First sale (min) | First upgrade | Second ship | Medium hull | 18k+ hull | First drone | Spot affordable | First spot | Tows |');
+  lines.push('|---|---|---|---|---|---|---|---|---|---|---|---|');
   for (const agent of agents) {
     const rs = results.filter((r) => r.agent === agent);
     const perHour = rs.map((r) => (r.worth[12] ?? r.worth.at(-1)!) - r.worth[0]!);
     const ms = (k: keyof RunResult['milestones']): number[] => rs.map((r) => r.milestones[k]).filter((v): v is number => v !== undefined);
     const reached = (k: keyof RunResult['milestones']): string => `${span(ms(k), 1)}${ms(k).length < rs.length ? ` · ${ms(k).length}/${rs.length} runs` : ''}`;
-    lines.push(`| ${agent} | ${span(perHour)} | ${fmt(pct(rs.map((r) => r.worth[6] ?? NaN), 50))} / ${fmt(pct(rs.map((r) => r.worth[12] ?? NaN), 50))} | ${reached('firstSale')} | ${reached('firstUpgrade')} | ${reached('secondShip')} | ${reached('mediumHull')} | ${reached('bigHull')} | ${reached('firstDrone')} | ${span(rs.map((r) => r.losses.tows))} |`);
+    lines.push(`| ${agent} | ${span(perHour)} | ${fmt(pct(rs.map((r) => r.worth[6] ?? NaN), 50))} / ${fmt(pct(rs.map((r) => r.worth[12] ?? NaN), 50))} | ${reached('firstSale')} | ${reached('firstUpgrade')} | ${reached('secondShip')} | ${reached('mediumHull')} | ${reached('bigHull')} | ${reached('firstDrone')} | ${reached('spotAffordable')} | ${reached('firstSpot')} | ${span(rs.map((r) => r.losses.tows))} |`);
+  }
+  lines.push('');
+  // M6-HARDPOINTS-02: when each hull's next extra spot was first affordable while docked at a yard.
+  lines.push('## Extra spots: first affordable, by hull flown (minutes, median of the runs that flew it)');
+  lines.push('');
+  lines.push('| Agent | Hull | Runs | Minute |');
+  lines.push('|---|---|---|---|');
+  for (const agent of agents) {
+    const byHull = new Map<string, number[]>();
+    for (const r of results.filter((x) => x.agent === agent)) for (const [h, t] of Object.entries(r.spotAffordable)) byHull.set(h, [...(byHull.get(h) ?? []), t]);
+    for (const [h, ts] of byHull) lines.push(`| ${agent} | ${h.replace('hull.', '')} | ${ts.length} | ${span(ts, 1)} |`);
   }
   lines.push('');
   // Combat: time to kill each pirate type with the starting autocannon (colonist) or a pulse laser (hunter).

@@ -8,7 +8,6 @@ import { cueForEvent, playerFire, playerFires } from '../../src/audio/routing.ts
 import { bundledContent } from '../../src/content/bundled.ts';
 import { loadContent, type RawContent } from '../../src/content/load.ts';
 import { hitDamage } from '../../src/domain/accuracy.ts';
-import { withOpenedSpots } from '../../src/domain/arcs.ts';
 import { GUN_STAGGER } from '../../src/domain/combat.ts';
 import { applyCommand } from '../../src/domain/commands.ts';
 import type { Content } from '../../src/domain/content-types.ts';
@@ -24,7 +23,7 @@ import { shipStats } from '../../src/domain/stats.ts';
 import { enterSector } from '../../src/domain/world.ts';
 import { stepWorld } from '../../src/domain/world-step.ts';
 import { weaponMounts } from '../../src/render/weapon-mounts.ts';
-import { armedPilot, fightFlagship } from './encounter-helpers.ts';
+import { armedPilot, boughtSpot, fightFlagship } from './encounter-helpers.ts';
 import { aimAtTarget, assertInvariants, cmd, must, openWorld, rawContent } from './helpers.ts';
 
 /**
@@ -254,15 +253,13 @@ describe('every fitted weapon fires (masterplan §8 "many weapon mounts")', () =
 // ---------------------------------------------------------------------------------------------------
 
 /**
- * The shipped content with the Jackal's first extra spot (the turret amidships) opened, as a shipyard will sell it
- * (owner 2026-12-05, M6-HARDPOINTS-01: the Jackal keeps the two guns the owner marked, "We should be able to upgrade it"
- * for a fee, M6-HARDPOINTS-02). The chapter 4-6 player the boss windows are measured with.
+ * The Crownbreaker armed at the chapter 3 test post in the Shale Belt; `spot` fits a gun to the Jackal's extra-1, which
+ * the pilot has bought at a shipyard through the OpenExtraSpot command (owner 2026-12-05: the Jackal keeps the two guns
+ * the owner marked, "We should be able to upgrade it" for a fee, M6-HARDPOINTS-02). The chapter 4-6 player the boss
+ * windows are measured with.
  */
-const spotted: Content = { ...shipped, hulls: new Map(shipped.hulls).set('hull.ragline.jackal', withOpenedSpots(shipped.hulls.get('hull.ragline.jackal')!, ['extra-1'])!) };
-
-/** The Crownbreaker armed at the chapter 3 test post in the Shale Belt; `spot` fits a gun to the Jackal's opened extra-1. */
 function flagshipPilot(guns: readonly string[], spot?: string): GameState {
-  const s = armedPilot(shipped, 'jackal');
+  const s = spot === undefined ? armedPilot(shipped, 'jackal') : boughtSpot(shipped, armedPilot(shipped, 'jackal'), 'extra-1');
   const modules: Record<string, string> = {};
   const fit: Record<string, string> = {};
   guns.forEach((m, i) => {
@@ -396,7 +393,8 @@ describe('the Crownbreaker (masterplan §9 boss roster: chapter 4 raider flagshi
     // M6-HARDPOINTS-01: the chapter 4 fit (autocannon, pulse laser, ion) on a Jackal with its extra spot opened, the ion
     // there (its old third mount). The bare two-gun Jackal is slower; tools/balance/ttk.ts lists both.
     const start = flagshipPilot([AC, PL], ION);
-    const log = fightFlagship(spotted, start, 30 * 60 * 12, 0.3);
+    expect(start.openedSpots).toEqual(['extra-1']);
+    const log = fightFlagship(shipped, start, 30 * 60 * 12, 0.3);
     expect(log.events).toContainEqual({ type: 'EncounterResolved', encounter: 'encounter.test-crownbreaker', outcome: 'destroyed' });
     const minutes = log.ticks / (30 * 60);
     expect(minutes).toBeGreaterThan(3);
@@ -408,7 +406,7 @@ describe('the Crownbreaker (masterplan §9 boss roster: chapter 4 raider flagshi
     // The flagship's bounty, once.
     expect(log.events.filter((e) => e.type === 'EnemyDestroyed' && e.bounty === def.bounty)).toHaveLength(1);
     expect(log.state.flags['won.encounter.test-crownbreaker']).toBe(true);
-    assertInvariants(spotted, log.state);
+    assertInvariants(shipped, log.state);
   });
 
   it('a save mid-fight keeps the flagship, its escorts and its generator meter exactly', () => {
@@ -726,7 +724,7 @@ describe('fleet trade routes (masterplan v1.0 §7 fleet order "trade route"; 4.2
     s = enterSector(shipped, s, sector.id, st.x, st.y + 40, 0, []);
     s = { ...s, credits, flags: { ...s.flags, 'unlock.kepler': true } };
     s = must(shipped, s, { type: 'Dock', station: st.id });
-    const ship: StoredShip = { id: 'ship.instance.9', hullId: 'hull.union.burro', name: 'Burro', fit: {}, fitVersion: 1, hull: 170_000, station: st.id, job: null };
+    const ship: StoredShip = { id: 'ship.instance.9', hullId: 'hull.union.burro', name: 'Burro', fit: {}, fitVersion: 1, openedSpots: [], hull: 170_000, station: st.id, job: null };
     s = { ...s, hangar: [ship], nextShip: 10, flags: { ...s.flags, [`captain.${ship.id}`]: true } };
     return { s, ship };
   }
@@ -859,23 +857,25 @@ describe('chapter 4 hooks as shipped (content/scenarios.json)', () => {
   });
 
   it('the Ore Crown claim defence holds against its waves with a fighting pilot', () => {
-    let s = must(spotted, openWorld(createNewGame(spotted)), { type: 'SkipTutorial' });
+    let s = must(shipped, openWorld(createNewGame(shipped)), { type: 'SkipTutorial' });
     const def = shipped.scenarios.defences.get('defence.kepler.crown-claim')!;
     const site = shipped.sectors.get(def.sector)!.claimSites.find((c) => c.id === def.site)!;
-    s = enterSector(spotted, s, def.sector, site.x - 150, site.y + 150, 0, []);
-    // The chapter 4 player (M6-HARDPOINTS-01): a Jackal with its extra spot opened, the ion there (its old third mount).
+    s = enterSector(shipped, s, def.sector, site.x - 150, site.y + 150, 0, []);
+    // The chapter 4 player (M6-HARDPOINTS-01): a Jackal with its extra spot bought at a yard (M6-HARDPOINTS-02), the ion
+    // there (its old third mount).
+    s = boughtSpot(shipped, { ...s, hullId: 'hull.ragline.jackal', fit: {}, fitVersion: s.fitVersion + 1 }, 'extra-1');
     const fit = { 'weapon-1': 'module-instance.100', 'weapon-2': 'module-instance.101', 'extra-1': 'module-instance.102' };
     s = { ...s, hullId: 'hull.ragline.jackal', modules: { ...s.modules, 'module-instance.100': AC, 'module-instance.101': PL, 'module-instance.102': ION }, fit, fitVersion: s.fitVersion + 1, encounter: { ...s.encounter, nextSpawnTick: null } };
     s = { ...s, combat: { hull: 250_000, shield: 110_000, lastHitTick: 0, firing: false } };
-    s = applyEffects(spotted, s, [{ type: 'defence', defence: def.id, action: 'arm' }], []);
+    s = applyEffects(shipped, s, [{ type: 'defence', defence: def.id, action: 'arm' }], []);
     let events: GameEvent[] = [];
     for (let i = 0; i < 30 * 60 * 4 && s.scenarios.defences.length > 0; i++) {
       const raider = [...s.encounter.wing].sort((a, b) => Math.hypot(a.x - site.x, a.y - site.y) - Math.hypot(b.x - site.x, b.y - site.y))[0];
       if (raider) {
-        if (s.target !== raider.id) s = must(spotted, s, { type: 'SelectTarget', target: raider.id });
-        if (!s.combat.firing) s = must(spotted, s, { type: 'SetFiring', firing: true });
+        if (s.target !== raider.id) s = must(shipped, s, { type: 'SelectTarget', target: raider.id });
+        if (!s.combat.firing) s = must(shipped, s, { type: 'SetFiring', firing: true });
       }
-      const out = stepWorld(spotted, s, raider ? toward(s, raider.x, raider.y, 140) : toward(s, site.x - 150, site.y + 150, 30));
+      const out = stepWorld(shipped, s, raider ? toward(s, raider.x, raider.y, 140) : toward(s, site.x - 150, site.y + 150, 30));
       s = out.state;
       events = [...events, ...out.events];
     }

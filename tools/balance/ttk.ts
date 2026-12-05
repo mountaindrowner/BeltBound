@@ -1,5 +1,4 @@
 import { applyCommand, type Command } from '../../src/domain/commands.ts';
-import { withOpenedSpots } from '../../src/domain/arcs.ts';
 import { bundledContent } from '../../src/content/bundled.ts';
 import { enemyIntent } from '../../src/domain/combat.ts';
 import { strafeBlocker } from '../../src/domain/systems.ts';
@@ -9,6 +8,7 @@ import type { FlightInput } from '../../src/domain/flight.ts';
 import { freshEnemy } from '../../src/domain/hostiles.ts';
 import { guardingLimb, nodulesHere } from '../../src/domain/parts.ts';
 import { applyEffects } from '../../src/domain/missions.ts';
+import { openSpotQuote } from '../../src/domain/extra-spots.ts';
 import { createNewGame } from '../../src/domain/new-game.ts';
 import type { GameEvent, GameState } from '../../src/domain/state.ts';
 import { shipStats } from '../../src/domain/stats.ts';
@@ -58,8 +58,8 @@ export interface Loadout {
   /** slot id -> module id */
   readonly fit: Readonly<Record<string, string>>;
   /**
-   * Planned extra spots (content/hulls.json `extraMounts`, M6-HARDPOINTS-01) this harness fits as if bought. Extra spots
-   * are not purchasable in the game yet; the harness adds each as a weapon slot to a copy of the content (`contentFor`).
+   * Extra spots (content/hulls.json `extraMounts`) this pilot has opened at a yard before the fight: bought with the
+   * real OpenExtraSpot command (M6-HARDPOINTS-02) at Dock Nine, the fee given first so the fight starts with the same credits.
    */
   readonly extraSpots?: readonly string[];
 }
@@ -101,7 +101,7 @@ const guns = (id: string): string => id.split(' ')[2]!;
  * M6-HARDPOINTS-01: the owner's marks give the Jackal two gun mounts (weapon-1 and weapon-2, both starboard) and two
  * planned extra spots. Each fit written with a third gun is flown three ways, so the change shows rather than hides:
  * - the Jackal as it now is, the third gun dropped (named for the guns it really carries, e.g. `ch4 Jackal AC+PL sink+shield+armour`);
- * - the Jackal with its first extra spot (a turret amidships) filled by the old third gun, as if the spot were bought (`... +spot ION`);
+ * - the Jackal with its first extra spot (a turret amidships) bought at a yard and filled by the old third gun (`... +spot ION`);
  * - the Shade (the other Ragline raider, three gun mounts) with the same three guns and utilities (`ch4 Shade AC+PL+ION ...`).
  */
 export function twoGunJackal(l: Loadout): Loadout {
@@ -125,15 +125,16 @@ export const SPOT_LOADOUTS: readonly Loadout[] = [...AS_WRITTEN, ...NEW_AS_WRITT
 export const SHADE_LOADOUTS: readonly Loadout[] = [...AS_WRITTEN, ...NEW_AS_WRITTEN].filter(threeGunJackal).map(shadeCopy);
 
 /**
- * The content a loadout flies in: as loaded, or (with `extraSpots`) a copy whose hull has each named extra spot as a
- * weapon slot with the spot's own mount, position and arcs. Harness only: the game has no way to buy a spot yet.
+ * Open `spot` on the flown ship through the real command at Dock Nine's yard (M6-HARDPOINTS-02). The fee is given
+ * first, so credits are unchanged; sector and dock are put back. Throws if the yard refuses.
  */
-export function contentFor(content: Content, l: Loadout): Content {
-  if (l.extraSpots === undefined || l.extraSpots.length === 0) return content;
-  const hull = content.hulls.get(l.hull);
-  const opened = hull === undefined ? null : withOpenedSpots(hull, l.extraSpots);
-  if (opened === null) throw new Error(`${l.hull} cannot open extra spots ${l.extraSpots.join(', ')}`);
-  return { ...content, hulls: new Map(content.hulls).set(l.hull, opened) };
+export function openSpot(content: Content, s0: GameState, spot: string): GameState {
+  const yard = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
+  const atYard: GameState = { ...s0, sectorId: 'sector.anchor.dock-nine', dockedAt: yard.id };
+  const price = openSpotQuote(content, { ...atYard, credits: Number.MAX_SAFE_INTEGER }, s0.activeShipId, spot).price;
+  if (price === null) throw new Error(`no yard fee for ${spot}`);
+  const paid = must(content, { ...atYard, credits: s0.credits + price }, { type: 'OpenExtraSpot', ship: s0.activeShipId, spot, expectedFitVersion: s0.fitVersion, quotedPrice: price });
+  return { ...paid, sectorId: s0.sectorId, dockedAt: s0.dockedAt };
 }
 
 /** Extra fits for the strafe pilot (hulls with side thrusters; the Needle is the chapter 2 fighter). */
@@ -145,6 +146,8 @@ export const ORDINARY = ['enemy.scavenger.gnat', 'enemy.red-wake.skirmisher', 'e
 export function pilot(content: Content, l: Loadout): GameState | null {
   if (Object.values(l.fit).some((m) => !content.modules.has(m)) || !content.hulls.has(l.hull)) return null;
   let s = must(content, { ...createNewGame(content), flags: { ...createNewGame(content).flags, 'deed.first-claim': true, 'unlock.cinder': true } }, { type: 'SkipTutorial' });
+  s = { ...s, hullId: l.hull, modules: {}, fit: {}, fitVersion: s.fitVersion + 1 };
+  for (const spot of l.extraSpots ?? []) s = openSpot(content, s, spot);
   // Open Shale space 1,100 west of the boss post below (both doubled with the sector in M6-WORLD-SCALE: -2300, 300 and
   // -1200, 300 before), so a boss fight starts the same flight away from its post as before.
   s = enterSector(content, s, SHALE, -3500, 600, Math.PI / 2, []);
@@ -392,7 +395,7 @@ const isMain = process.argv[1] !== undefined && import.meta.url.endsWith(process
 if (isMain) {
   const content = bundledContent();
   const all = [...LOADOUTS, ...NEW_LOADOUTS, ...SPOT_LOADOUTS, ...SHADE_LOADOUTS];
-  console.log('M6-HARDPOINTS-01: the Jackal now has two gun mounts. Each fit written with a third gun is flown as the Jackal now is (third gun dropped), with the third gun on a bought extra spot (planned only, not in the game yet), and on the Shade:');
+  console.log('M6-HARDPOINTS-01: the Jackal now has two gun mounts. Each fit written with a third gun is flown as the Jackal now is (third gun dropped), with the third gun on an extra spot bought at a yard (OpenExtraSpot, M6-HARDPOINTS-02), and on the Shade:');
   console.log('');
   console.log('| Fit as written before | Jackal now | Jackal + extra spot | Shade |');
   console.log('|---|---|---|---|');
@@ -405,13 +408,12 @@ if (isMain) {
   console.log(`| Loadout | ${enemies.map((e) => e.replace('enemy.', '')).join(' | ')} |`);
   console.log(`|---|${enemies.map(() => '---').join('|')}|`);
   for (const l of all) {
-    const c = contentFor(content, l);
-    const p = pilot(c, l);
+    const p = pilot(content, l);
     if (p === null) {
       console.log(`| ${l.id} | ${enemies.map(() => 'over power budget').join(' | ')} |`);
       continue;
     }
-    console.log(`| ${l.id} | ${enemies.map((e) => fmt(duel(c, p, e))).join(' | ')} |`);
+    console.log(`| ${l.id} | ${enemies.map((e) => fmt(duel(content, p, e))).join(' | ')} |`);
   }
   console.log('');
   console.log('Duels, pilot strafes (hulls with side thrusters only, content/hulls.json `strafe`); the same fit holding in brackets.');
@@ -420,10 +422,9 @@ if (isMain) {
   console.log(`|---|${enemies.map(() => '---').join('|')}|`);
   for (const l of [...all, ...STRAFE_LOADOUTS]) {
     if ((content.hulls.get(l.hull)?.strafe ?? null) === null) continue;
-    const c = contentFor(content, l);
-    const p = pilot(c, l);
+    const p = pilot(content, l);
     if (p === null) continue;
-    console.log(`| ${l.id} | ${enemies.map((e) => `${fmt(duel(c, p, e, 120, 'strafes'))} [holds ${fmt(duel(c, p, e))}]`).join(' | ')} |`);
+    console.log(`| ${l.id} | ${enemies.map((e) => `${fmt(duel(content, p, e, 120, 'strafes'))} [holds ${fmt(duel(content, p, e))}]`).join(' | ')} |`);
   }
   console.log('');
   console.log('| Boss | Loadout | Minutes | Retreats | Phase changes | Overheats | Hit rates (yours/its) |');
@@ -459,13 +460,12 @@ if (isMain) {
   for (const [boss, written] of bosses) {
     for (const lid of variants(written)) {
       const l = all.find((x) => x.id === lid)!;
-      const c = contentFor(content, l);
-      const p = pilot(c, l);
+      const p = pilot(content, l);
       if (p === null) {
         console.log(`| ${boss.replace('enemy.', '')} | ${lid} | over power budget | - | - | - | - |`);
         continue;
       }
-      const r = bossFight(c, p, boss);
+      const r = bossFight(content, p, boss);
       console.log(`| ${boss.replace('enemy.', '')} | ${lid} | ${r.minutes === null ? 'not beaten' : r.minutes.toFixed(1)} | ${r.retreats} | ${r.phases} | ${r.overheats} | ${rates(r.shots)} |`);
     }
   }
@@ -474,10 +474,9 @@ if (isMain) {
   console.log('|---|---|---|---|---|');
   for (const lid of ['ch6 Jackal AC+RAIL+ION sink+shield+armour', 'ch6 Jackal ION+ION+AC sink+shield+armour', 'ch5 Jackal PL+PL+PL sink+shield+armour'].flatMap(variants)) {
     const l = all.find((x) => x.id === lid)!;
-    const c = contentFor(content, l);
-    const p = pilot(c, l);
+    const p = pilot(content, l);
     if (p === null) continue;
-    const r = pacifyFight(c, p, 'enemy.creature.glassmother');
+    const r = pacifyFight(content, p, 'enemy.creature.glassmother');
     console.log(`| creature.glassmother | ${lid} | ${r.minutes === null ? 'not calmed' : r.minutes.toFixed(1)} | ${r.retreats} | ${r.outcome ?? '-'} |`);
   }
 }

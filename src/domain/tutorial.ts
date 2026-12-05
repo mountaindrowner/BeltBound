@@ -7,6 +7,7 @@ import { cargoUsed, type GameEvent, type GameState, type TutorialState } from '.
 import { presentLandmarks } from './world.ts';
 import { bandsIn, bandStatus } from './bands.ts';
 import { launchesFrom } from './expeditions.ts';
+import { hasShipyard } from './extra-spots.ts';
 
 /**
  * Onboarding and lessons (masterplan §06.3). The five-minute onboarding is a step pointer moved only
@@ -236,6 +237,12 @@ export function lessonCondition(content: Content, state: GameState, condition: L
       return anyFlag(state, 'escort.hired.') || happened((e) => e.type === 'EscortHired');
     case 'has-shipyard':
       return state.colonies.some((c) => c.buildings.some((b) => content.buildings.get(b.def)!.shipyard !== null));
+    case 'spots-at-yard': {
+      const station = state.dockedAt === null ? undefined : sector.stations.find((st) => st.id === state.dockedAt);
+      return station !== undefined && hasShipyard(station) && content.shipyard.extraSpots !== null && (content.hulls.get(state.hullId)?.extraMounts.length ?? 0) > state.openedSpots.length;
+    }
+    case 'spot-opened':
+      return state.flags['did.open-spot'] === true || happened((e) => e.type === 'ExtraSpotOpened');
     case 'hull-queued':
       return state.industry.built + state.industry.restored > 0 || state.colonies.some((c) => c.buildings.some((b) => (b.yard?.jobs.length ?? 0) > 0)) || happened((e) => e.type === 'YardQueued');
   }

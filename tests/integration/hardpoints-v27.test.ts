@@ -33,8 +33,8 @@ describe('save schema 27: modules on lost slots go to storage', () => {
     const d = decodeSave(text, content);
     if (!d.ok) throw new Error(`${d.code}: ${d.detail}`);
     const s = d.value.state;
-    expect(SAVE_SCHEMA_VERSION).toBe(27);
-    expect(s.schemaVersion).toBe(27);
+    expect(SAVE_SCHEMA_VERSION).toBe(28);
+    expect(s.schemaVersion).toBe(28);
     // Nothing owned is lost: the same modules, only fewer of them fitted.
     expect(s.modules).toEqual(raw.modules);
     // The flown Jackal keeps the two guns on the mounts the owner marked; the ion on its old third mount is stored.
@@ -100,7 +100,7 @@ describe('extra spots: planned hull data, opened later as ordinary weapon slots'
     for (const e of hull.extraMounts) expect(e.arcs).toEqual([{ centre: 0, width: 360 }]);
     const spots = [...content.hulls.values()].reduce((n, h) => n + h.extraMounts.length, 0);
     expect(spots).toBeGreaterThanOrEqual(60);
-    // Docked with a spare gun: the shipyard cannot open a spot yet, so Install refuses it.
+    // Docked with a spare gun: a spot the yard has not opened (M6-HARDPOINTS-02) is not a slot, so Install refuses it.
     const dock = content.sectors.get('sector.anchor.dock-nine')!.stations[0]!;
     let s = jackal(content, { 'weapon-1': AC });
     s = { ...s, modules: { ...s.modules, 'module-instance.600': ION }, ship: { ...s.ship, x: dock.x, y: dock.y }, dockedAt: dock.id };
